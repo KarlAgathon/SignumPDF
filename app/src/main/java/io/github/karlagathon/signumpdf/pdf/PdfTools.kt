@@ -616,4 +616,94 @@ object PdfTools {
     }
 
     @Suppress("unused") private fun unused(b: BitmapFactory.Options) = b
+
+    // ------------------------------------------------------------------ crop / form-field authoring
+
+    /**
+     * Crops pages by margins given in points as the user sees the page (left, top, right, bottom of the
+     * displayed page). Sets the CropBox only – content outside stays in the file (crop is not redaction).
+     */
+    fun crop(src: File, out: File, indices: Collection<Int>, l: Float, t: Float, r: Float, b: Float, password: String? = null) =
+        PdfEngine.withDoc(src, password) { d ->
+            indices.forEach { i ->
+                val page = d.getPage(i)
+                val g = PdfEngine.geom(page)
+                require(l + r < g.width - 10f && t + b < g.height - 10f) { "crop larger than page" }
+                val p1 = g.toUser(l, t); val p2 = g.toUser(g.width - r, g.height - b)
+                page.cropBox = PDRectangle(min(p1[0], p2[0]), min(p1[1], p2[1]), kotlin.math.abs(p2[0] - p1[0]), kotlin.math.abs(p2[1] - p1[1]))
+            }
+            PdfEngine.saveVerified(d, out)
+        }
+
+    enum class NewField { TEXT, CHECKBOX }
+
+    /** Adds a standard AcroForm field (with appearance streams) at a display-space rectangle. */
+    fun addField(src: File, out: File, pageIndex: Int, rect: RectF2, type: NewField, name: String, password: String? = null) =
+        PdfEngine.withDoc(src, password) { d ->
+            val cat = d.documentCatalog
+            val form = cat.acroForm ?: com.tom_roush.pdfbox.pdmodel.interactive.form.PDAcroForm(d).also { cat.acroForm = it }
+            require(form.getField(name) == null) { "field name exists" }
+            if (form.defaultResources == null) form.defaultResources = PDResources()
+            val font = com.tom_roush.pdfbox.pdmodel.font.PDType1Font.HELVETICA
+            val fontName = form.defaultResources.add(font)
+            form.defaultAppearance = "/${fontName.name} 0 Tf 0 g"
+            val page = d.getPage(pageIndex)
+            val g = PdfEngine.geom(page)
+            val a = g.toUser(rect.left, rect.top); val bb = g.toUser(rect.right, rect.bottom)
+            val r = PDRectangle(min(a[0], bb[0]), min(a[1], bb[1]), kotlin.math.abs(bb[0] - a[0]), kotlin.math.abs(bb[1] - a[1]))
+            val field: PDField = when (type) {
+                NewField.TEXT -> PDTextField(form).also { it.defaultAppearance = "/${fontName.name} 11 Tf 0 g" }
+                NewField.CHECKBOX -> PDCheckBox(form)
+            }
+            field.partialName = name
+            val w = field.widgets.first()
+            w.rectangle = r
+            w.page = page
+            w.isPrinted = true
+            w.appearanceCharacteristics = com.tom_roush.pdfbox.pdmodel.interactive.annotation.PDAppearanceCharacteristicsDictionary(COSDictionary()).apply {
+                borderColour = PDColor(floatArrayOf(0.2f, 0.2f, 0.2f), PDDeviceRGB.INSTANCE)
+                if (g.rotation != 0) rotation = g.rotation
+            }
+            if (type == NewField.CHECKBOX) {
+                // explicit on/off appearances so every viewer shows and prints the state
+                fun ap(on: Boolean) = PDAppearanceStream(d).also { st ->
+                    st.bBox = PDRectangle(r.width, r.height); st.resources = PDResources()
+                    PDPageContentStream(d, st).use { cs ->
+                        cs.setStrokingColor(0.2f, 0.2f, 0.2f); cs.setLineWidth(1f); cs.addRect(0.5f, 0.5f, r.width - 1f, r.height - 1f); cs.stroke()
+                        if (on) { cs.setLineWidth(max(1.2f, r.width / 10f)); cs.moveTo(r.width * 0.2f, r.height * 0.5f); cs.lineTo(r.width * 0.42f, r.height * 0.22f); cs.lineTo(r.width * 0.8f, r.height * 0.8f); cs.stroke() }
+                    }
+                }
+                val normal = COSDictionary()
+                normal.setItem(COSName.getPDFName("Yes"), ap(true).cosObject)
+                normal.setItem(COSName.Off, ap(false).cosObject)
+                val apd = PDAppearanceDictionary()
+                apd.cosObject.setItem(COSName.N, normal)
+                w.appearance = apd
+                w.cosObject.setItem(COSName.AS, COSName.Off)
+            }
+            val annots = page.annotations; annots.add(w); page.annotations = annots
+            form.fields = form.fields + field
+            if (type == NewField.TEXT) runCatching { (field as PDTextField).setValue("") }
+            PdfEngine.saveVerified(d, out)
+        }
+
+    /** Removes a field and its widgets from all pages. */
+    fun deleteField(src: File, out: File, name: String, password: String? = null) = PdfEngine.withDoc(src, password) { d ->
+        val form = d.documentCatalog.acroForm ?: error("no form")
+        val f = form.getField(name) ?: error("no such field")
+        val widgets = f.widgets.map { it.cosObject }.toSet()
+        d.pages.forEach { p -> val a = p.annotations; if (a.removeAll { it.cosObject in widgets }) p.annotations = a }
+        val parent = f.parent
+        if (parent == null) form.fields = form.fields.filter { it.fullyQualifiedName != f.fullyQualifiedName }
+        else parent.children = parent.children.filter { it.fullyQualifiedName != f.fullyQualifiedName }
+        PdfEngine.saveVerified(d, out)
+    }
+
+    fun renameField(src: File, out: File, name: String, newPartial: String, password: String? = null) = PdfEngine.withDoc(src, password) { d ->
+        val form = d.documentCatalog.acroForm ?: error("no form")
+        val f = form.getField(name) ?: error("no such field")
+        require(newPartial.isNotBlank() && !newPartial.contains('.')) { "invalid name" }
+        f.partialName = newPartial
+        PdfEngine.saveVerified(d, out)
+    }
 }

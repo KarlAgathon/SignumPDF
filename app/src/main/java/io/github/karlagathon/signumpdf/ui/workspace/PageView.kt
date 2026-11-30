@@ -239,7 +239,7 @@ private fun OverlayBox(o: Overlay, scale: Float, selected: Boolean, cb: androidx
                 }
                 OverlayKind.REDACT -> Canvas(Modifier.requiredSize(wDp, hDp)) {
                     drawRect(Color.Black.copy(alpha = 0.55f))
-                    drawRect(Color(0xFFD32F2F), style = Stroke(1.5f * density))
+                    drawRect(Color(0xFFD32F2F), style = Stroke(1.5.dp.toPx()))
                 }
                 OverlayKind.INK -> Unit
             }

@@ -1,0 +1,65 @@
+#!/usr/bin/env bash
+# Runs on the CI emulator (Android 14, x86_64). Produces emu-out/: instrumentation results, real screenshots,
+# release-APK smoke results and logcat crash scan. Exits non-zero if any check failed.
+set -u
+OUT=emu-out; mkdir -p "$OUT/screenshots"
+FAIL=0
+DBG=io.github.karlagathon.signumpdf.debug
+REL=io.github.karlagathon.signumpdf
+
+adb wait-for-device
+adb shell settings put system screen_off_timeout 1800000 || true
+adb shell input keyevent 82 || true
+adb logcat -c || true
+
+# ---------------------------------------------------------------- 1) instrumented end-to-end tests (debug variant)
+adb install -r app/build/outputs/apk/debug/app-debug.apk
+adb install -r app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
+adb shell am instrument -w -r -e class io.github.karlagathon.signumpdf.DeviceSmokeTest \
+  "$DBG.test/androidx.test.runner.AndroidJUnitRunner" > "$OUT/instrumentation.txt" 2>&1
+cat "$OUT/instrumentation.txt" | grep -E "INSTRUMENTATION_STATUS: (test|stack)=|INSTRUMENTATION_STATUS_CODE|OK \(|FAILURES|Tests run" | head -80
+if ! grep -q "^OK (" "$OUT/instrumentation.txt"; then echo "::error::Instrumented device tests failed"; FAIL=1; fi
+adb exec-out run-as "$DBG" tar -cf - -C files screens > "$OUT/screens.tar" 2>/dev/null && tar -xf "$OUT/screens.tar" -C "$OUT/screenshots" --strip-components=1 || echo "no screenshots pulled"
+rm -f "$OUT/screens.tar"
+adb logcat -d > "$OUT/logcat-debug.txt" || true
+if grep -E "FATAL EXCEPTION" -A3 "$OUT/logcat-debug.txt" | grep -q "signumpdf"; then echo "::error::Crash in debug run"; FAIL=1; fi
+adb uninstall "$DBG.test" >/dev/null 2>&1 || true
+adb uninstall "$DBG" >/dev/null 2>&1 || true
+
+# ---------------------------------------------------------------- 2) release APK (minified, SIGNUM-signed) smoke test
+RAPK=$(ls dist/*.apk 2>/dev/null | head -1)
+if [ -n "$RAPK" ]; then
+  adb logcat -c || true
+  adb install -r "$RAPK" > "$OUT/release-install.txt" 2>&1; cat "$OUT/release-install.txt"
+  grep -q Success "$OUT/release-install.txt" || { echo "::error::Release APK install failed"; FAIL=1; }
+  adb shell am start -W -n "$REL/.MainActivity" | tee "$OUT/release-start.txt"
+  sleep 6
+  adb exec-out screencap -p > "$OUT/screenshots/20_release_home.png"
+  # open a real PDF through Android's MediaStore content URI (ACTION_VIEW), as another app would
+  adb push app/src/androidTest/assets/sample.docx /sdcard/Download/smoke.docx >/dev/null 2>&1 || true
+  cp "$OUT/../dist/engine-output/docx.pdf" /tmp/smoke.pdf 2>/dev/null || cp app/build/test-output/docx.pdf /tmp/smoke.pdf 2>/dev/null || true
+  if [ -f /tmp/smoke.pdf ]; then
+    adb push /tmp/smoke.pdf /sdcard/Download/smoke.pdf >/dev/null
+    sleep 4
+    ID=$(adb shell content query --uri content://media/external/file --projection _id --where "_display_name=\'smoke.pdf\'" | grep -o "_id=[0-9]*" | head -1 | cut -d= -f2)
+    echo "media id: $ID"
+    if [ -n "$ID" ]; then
+      adb shell am start -W -a android.intent.action.VIEW -t application/pdf -d "content://media/external/file/$ID" --grant-read-uri-permission -n "$REL/.MainActivity" | tee "$OUT/release-view.txt"
+      sleep 7
+      adb exec-out screencap -p > "$OUT/screenshots/21_release_open_via_view_intent.png"
+    else
+      echo "release VIEW-intent check skipped: file not indexed by MediaStore" | tee -a "$OUT/release-notes.txt"
+    fi
+  fi
+  PID=$(adb shell pidof "$REL" | tr -d '\r')
+  echo "release pid: ${PID:-none}" | tee -a "$OUT/release-notes.txt"
+  [ -n "$PID" ] || { echo "::error::Release app not running after launch"; FAIL=1; }
+  adb logcat -d > "$OUT/logcat-release.txt" || true
+  if grep -E "FATAL EXCEPTION" -A3 "$OUT/logcat-release.txt" | grep -q "signumpdf"; then echo "::error::Crash in release run"; FAIL=1; fi
+  adb shell dumpsys package "$REL" | grep -E "versionName|versionCode|targetSdk|minSdk|requested permissions" -A0 > "$OUT/release-package.txt" || true
+else
+  echo "::warning::release APK not available for smoke test"; FAIL=1
+fi
+
+echo "emulator checks failed=$FAIL"
+exit $FAIL
