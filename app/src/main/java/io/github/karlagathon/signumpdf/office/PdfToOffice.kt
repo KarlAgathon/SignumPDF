@@ -163,7 +163,7 @@ object PdfToOffice {
                 }
                 st.sortByPosition = true; st.startPage = p + 1; st.endPage = p + 1
                 st.getText(d)
-                if (segs.isEmpty()) { empty++; sheets += emptyList(); continue }
+                if (segs.isEmpty()) { empty++; sheets.add(emptyList()); continue }
                 // rows by baseline
                 val rows = ArrayList<MutableList<Seg>>()
                 for (s in segs.sortedWith(compareBy({ it.y }, { it.x0 }))) {

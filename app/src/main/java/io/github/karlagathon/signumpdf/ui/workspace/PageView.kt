@@ -237,6 +237,10 @@ private fun OverlayBox(o: Overlay, scale: Float, selected: Boolean, cb: androidx
                 OverlayKind.LINE -> Canvas(Modifier.requiredSize(wDp, hDp)) {
                     drawLine(Color(o.color), Offset(0f, size.height / 2), Offset(size.width, size.height / 2), o.strokeWidth * scale, cap = StrokeCap.Round)
                 }
+                OverlayKind.REDACT -> Canvas(Modifier.requiredSize(wDp, hDp)) {
+                    drawRect(Color.Black.copy(alpha = 0.55f))
+                    drawRect(Color(0xFFD32F2F), style = Stroke(1.5f * density))
+                }
                 OverlayKind.INK -> Unit
             }
         }

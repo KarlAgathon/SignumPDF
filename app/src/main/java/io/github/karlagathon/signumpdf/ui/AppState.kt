@@ -19,7 +19,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
 
-enum class WsMode { VIEW, EDIT, ANNOTATE, SIGN }
+enum class WsMode { VIEW, EDIT, ANNOTATE, SIGN, REDACT }
 enum class StartAction { NONE, SIGN, OCR, FORMS, WATERMARK }
 enum class ToolKind { MERGE, COMPARE, PROTECT, UNLOCK, COMPRESS, EXTRACT_PAGES, SPLIT }
 

@@ -110,7 +110,7 @@ fun ToolsScreen() {
         R.string.g_security to listOf(
             ToolEntry(Icons.Outlined.Shield, R.string.t_protect, R.string.d_protect) { App.go(Screen.Tool(ToolKind.PROTECT)) },
             ToolEntry(Icons.Outlined.LockOpen, R.string.unlock, R.string.d_unlock) { App.go(Screen.Tool(ToolKind.UNLOCK)) },
-            ToolEntry(Icons.Outlined.Block, R.string.redact, R.string.d_redact_unavailable, enabled = false) { },
+            ToolEntry(Icons.Outlined.Block, R.string.redact, R.string.d_redact) { ws(WsMode.REDACT) },
         ),
     )
 

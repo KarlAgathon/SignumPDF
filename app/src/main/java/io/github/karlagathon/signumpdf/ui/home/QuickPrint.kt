@@ -25,6 +25,7 @@ object QuickPrint {
             val raw = File(dir, "in_${System.nanoTime()}")
             withContext(Dispatchers.IO) { FileIO.copyToFile(ctx, uri, raw) }
             val name = FileIO.baseName(meta.name)
+            val office = withContext(Dispatchers.IO) { io.github.karlagathon.signumpdf.office.OfficeConvert.detect(raw) }
             when {
                 FileIO.looksLikePdf(raw) -> {
                     FileIO.persist(ctx, uri)
@@ -44,6 +45,14 @@ object QuickPrint {
                     val pdf = File(dir, "txt_${System.nanoTime()}.pdf")
                     val text = withContext(Dispatchers.IO) { raw.readText(Charsets.UTF_8) }
                     withContext(Dispatchers.IO) { PdfTools.textToPdf(text, pdf) }
+                    send(pdf, name)
+                }
+                office == io.github.karlagathon.signumpdf.office.OfficeConvert.Kind.LEGACY_BINARY -> App.info = App.str(R.string.cv_legacy_office)
+                office != io.github.karlagathon.signumpdf.office.OfficeConvert.Kind.UNKNOWN -> {
+                    val pdf = File(dir, "office_${System.nanoTime()}.pdf")
+                    val rep = withContext(Dispatchers.IO) { runCatching { io.github.karlagathon.signumpdf.office.OfficeConvert.toPdf(raw, pdf) } }
+                        .getOrElse { App.info = App.str(R.string.err_convert); return@launchBusy }
+                    App.info = io.github.karlagathon.signumpdf.ui.tools.officeReport(rep)
                     send(pdf, name)
                 }
                 else -> App.toast(App.str(R.string.print_unsupported_type))

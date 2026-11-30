@@ -116,7 +116,8 @@ class DocumentSession(
         withContext(Dispatchers.IO) {
             val dirOut = File(ctx.cacheDir, "export").apply { mkdirs() }
             val out = File(dirOut, "${id}_${System.nanoTime()}.pdf")
-            val e = current
+            val e0 = current
+            val e = HistEntry(e0.rev, e0.overlays.filter { it.kind != OverlayKind.REDACT })
             if (e.overlays.isEmpty() && encryptWith == null) {
                 e.rev.copyTo(out, overwrite = true)
             } else {

@@ -180,7 +180,7 @@ fun WorkspaceScreen(scr: Screen.Workspace) {
     }
     // in edit mode show editable lines/images of visible pages
     LaunchedEffect(st.mode, s.current.rev, listState.firstVisibleItemIndex) {
-        if (st.mode == WsMode.EDIT || st.mode == WsMode.ANNOTATE) {
+        if (st.mode == WsMode.EDIT || st.mode == WsMode.ANNOTATE || st.mode == WsMode.REDACT) {
             val f = listState.firstVisibleItemIndex
             (f..(f + 2)).filter { it < s.geoms.size }.forEach { loadScan(it) }
         }
@@ -232,6 +232,16 @@ fun WorkspaceScreen(scr: Screen.Workspace) {
                 }
                 Tool.NOTE -> st.dialog = Dlg.Note(page, x, y)
                 else -> if (hit != null) st.selected = hit.id
+            }
+            WsMode.REDACT -> {
+                if (hit != null) { st.selected = hit.id; return }
+                st.selected = null
+                loadScan(page) { sc ->
+                    val run = sc.runs.firstOrNull { it.bounds.contains(x, y, 2f) }
+                    val r = run?.bounds?.let { io.github.karlagathon.signumpdf.pdf.RectF2(it.left - 1f, it.top - 1f, it.right + 1f, it.bottom + 1f) }
+                        ?: io.github.karlagathon.signumpdf.pdf.RectF2(x - 60f, y - 12f, x + 60f, y + 12f)
+                    st.add(Overlay(newId(), OverlayKind.REDACT, page, (r.left + r.right) / 2, (r.top + r.bottom) / 2, r.width, r.height, color = 0xFF000000.toInt(), lockAspect = false))
+                }
             }
         }
     }
@@ -343,7 +353,7 @@ fun WorkspaceScreen(scr: Screen.Workspace) {
                         PageView(
                             index = i, geom = g, renderer = s.renderer, widthDp = pageW, overlays = pageOverlays,
                             selectedId = st.selected, scan = st.scans[st.scanKey(i)],
-                            showRuns = st.mode == WsMode.EDIT && st.tool == Tool.SELECT,
+                            showRuns = (st.mode == WsMode.EDIT || st.mode == WsMode.REDACT) && st.tool == Tool.SELECT,
                             inkMode = st.tool == Tool.INK, inkColor = st.inkColor, inkWidth = st.inkWidth,
                             nativeSel = ns?.let { it.img to it.bounds }, cb = cb,
                         )
@@ -385,11 +395,11 @@ fun WorkspaceScreen(scr: Screen.Workspace) {
                         Text(stringResource(R.string.native_image_hint), color = c.muted, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(horizontal = 8.dp))
                     }
                     sel != null -> {
-                        if (sel.kind != OverlayKind.INK) ToolButton(Icons.Outlined.Tune, stringResource(R.string.properties), { st.dialog = Dlg.Props(sel) })
+                        if (sel.kind != OverlayKind.INK && sel.kind != OverlayKind.REDACT) ToolButton(Icons.Outlined.Tune, stringResource(R.string.properties), { st.dialog = Dlg.Props(sel) })
                         ToolButton(Icons.Outlined.FilterNone, stringResource(R.string.duplicate), {
                             st.add(sel.copy(id = newId(), cx = sel.cx + 12, cy = sel.cy + 12, points = sel.points.mapIndexed { i, v -> v + 12f }))
                         })
-                        ToolButton(Icons.Outlined.Pages, stringResource(R.string.copy_to_pages), { st.dialog = Dlg.CopyPages(sel) })
+                        if (sel.kind != OverlayKind.REDACT) ToolButton(Icons.Outlined.Pages, stringResource(R.string.copy_to_pages), { st.dialog = Dlg.CopyPages(sel) })
                         ToolButton(Icons.Outlined.ContentCopy, stringResource(R.string.copy), { OverlayClipboard.item = sel; App.toast(App.str(R.string.copied)) })
                         ToolButton(Icons.Outlined.FlipToFront, stringResource(R.string.bring_front), {
                             s.setOverlays(s.current.overlays.filter { it.id != sel.id } + sel)
@@ -456,6 +466,11 @@ fun WorkspaceScreen(scr: Screen.Workspace) {
                                 ToolButton(Icons.Outlined.StickyNote2, stringResource(R.string.note), { st.tool = Tool.NOTE }, selected = st.tool == Tool.NOTE)
                                 ToolButton(Icons.Outlined.Gesture, stringResource(R.string.draw), { st.tool = Tool.INK })
                                 more()
+                            }
+                            WsMode.REDACT -> {
+                                ToolButton(Icons.Outlined.Check, stringResource(R.string.redact_apply), { st.dialog = Dlg.RedactConfirm })
+                                ToolButton(Icons.Outlined.Close, stringResource(R.string.redact_exit), { st.mode = WsMode.VIEW; st.selected = null })
+                                Text(stringResource(R.string.redact_hint), color = c.muted, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(horizontal = 8.dp))
                             }
                             WsMode.SIGN -> {
                                 ToolButton(Icons.Outlined.Draw, stringResource(R.string.signature), { st.dialog = Dlg.SigChooser })

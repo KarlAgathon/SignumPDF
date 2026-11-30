@@ -28,6 +28,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.MenuBook
+import androidx.compose.material.icons.outlined.Block
 import androidx.compose.material.icons.outlined.BorderColor
 import androidx.compose.material.icons.outlined.Collections
 import androidx.compose.material.icons.outlined.Compress
@@ -139,6 +140,7 @@ fun ActionsSheet(st: WsState, a: DocActions) {
                 Triple(Icons.Outlined.Compress, R.string.compress) { st.dialog = Dlg.Compress },
                 Triple(Icons.Outlined.WaterDrop, R.string.watermark) { st.dialog = Dlg.Watermark },
                 Triple(Icons.Outlined.Collections, R.string.extract_images) { a.extractImages() },
+                Triple(Icons.Outlined.Block, R.string.redact) { st.mode = WsMode.REDACT; App.toast(App.str(R.string.redact_hint)) },
                 Triple(Icons.Outlined.LayersClear, R.string.flatten_annotations) { a.flattenAnnotations() },
                 Triple(Icons.Outlined.Info, R.string.doc_info) { st.dialog = Dlg.Info },
             )
@@ -440,6 +442,13 @@ fun WorkspaceDialogs(st: WsState, a: DocActions, list: LazyListState, scope: Cor
 
         Dlg.SigWarn -> SignumDialog(stringResource(R.string.notice), dismiss, stringResource(R.string.ok), dismiss) {
             Text(stringResource(R.string.sig_warning), color = c.text)
+        }
+
+        Dlg.RedactConfirm -> SignumDialog(stringResource(R.string.redact_apply), dismiss, stringResource(R.string.redact_create_copy), {
+            st.dialog = null; a.applyRedaction()
+        }) {
+            val n = st.overlays.count { it.kind == io.github.karlagathon.signumpdf.pdf.OverlayKind.REDACT }
+            Text(if (n == 0) stringResource(R.string.redact_none) else stringResource(R.string.redact_confirm, n), color = c.text)
         }
 
         Dlg.Restricted -> SignumDialog(stringResource(R.string.notice), dismiss, stringResource(R.string.ok), dismiss) {

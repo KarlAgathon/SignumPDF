@@ -1,5 +1,9 @@
 package io.github.karlagathon.signumpdf.ui.tools
 
+import io.github.karlagathon.signumpdf.office.ConversionReport
+import io.github.karlagathon.signumpdf.office.OfficeConvert
+import io.github.karlagathon.signumpdf.office.PdfToOffice
+
 import android.annotation.SuppressLint
 import android.content.Context
 import android.net.Uri
@@ -121,6 +125,44 @@ fun ConvertScreen() {
             pdfImg = p
         }
     }
+    val saveDocx = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument(OFFICE_MIMES[0])) { u ->
+        val f = pendingOut; pendingOut = null
+        if (u != null && f != null) App.launchBusy(App.str(R.string.saving)) { withContext(Dispatchers.IO) { FileIO.writeToUri(App.appCtx, f, u); f.delete() }; App.toast(App.str(R.string.saved)) }
+    }
+    val saveXlsx = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument(OFFICE_MIMES[1])) { u ->
+        val f = pendingOut; pendingOut = null
+        if (u != null && f != null) App.launchBusy(App.str(R.string.saving)) { withContext(Dispatchers.IO) { FileIO.writeToUri(App.appCtx, f, u); f.delete() }; App.toast(App.str(R.string.saved)) }
+    }
+    val pickOffice = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { u ->
+        u ?: return@rememberLauncherForActivityResult
+        App.launchBusy(App.str(R.string.converting)) {
+            val (f, name) = copyTemp(u)
+            val out = File(App.appCtx.cacheDir, "tmp/office_${System.nanoTime()}.pdf")
+            val res = withContext(Dispatchers.IO) { runCatching { OfficeConvert.toPdf(f, out) }.also { f.delete() } }
+            val rep = res.getOrElse { e ->
+                out.delete()
+                App.info = App.str(if (e.message == "legacy") R.string.cv_legacy_office else if (e.message == "unknown") R.string.cv_unknown_office else R.string.err_convert)
+                return@launchBusy
+            }
+            App.openFile(out, FileIO.baseName(name) + ".pdf") { App.go(Screen.Workspace(it.id, WsMode.VIEW)) }
+            App.info = officeReport(rep)
+        }
+    }
+    fun pdfToOffice(xlsx: Boolean): (Uri?) -> Unit = { u: Uri? ->
+        if (u != null) App.launchBusy(App.str(R.string.converting)) {
+            val (f, name) = copyTemp(u)
+            if (withContext(Dispatchers.IO) { PdfEngine.needsPassword(f) }) { f.delete(); App.toast(App.str(R.string.unlock_first)); return@launchBusy }
+            val out = File(App.appCtx.cacheDir, "tmp/recon_${System.nanoTime()}." + if (xlsx) "xlsx" else "docx")
+            val r = withContext(Dispatchers.IO) { runCatching { if (xlsx) PdfToOffice.toXlsx(f, out) else PdfToOffice.toDocx(f, out) }.also { f.delete() } }
+                .getOrElse { out.delete(); App.info = App.str(R.string.err_convert); return@launchBusy }
+            App.info = (if (xlsx) App.str(R.string.cv_xlsx_done, r.paragraphs, r.pages) else App.str(R.string.cv_recon_done, r.paragraphs, r.images, r.pages)) +
+                (if (r.emptyPages > 0) "\n" + App.str(R.string.cv_recon_empty, r.emptyPages) else "")
+            pendingOut = out
+            if (xlsx) saveXlsx.launch(FileIO.baseName(name) + ".xlsx") else saveDocx.launch(FileIO.baseName(name) + ".docx")
+        }
+    }
+    val pickPdfDocx = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument(), pdfToOffice(false))
+    val pickPdfXlsx = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument(), pdfToOffice(true))
     val pickScanned = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { u ->
         u?.let { App.openDocument(it) { s -> App.go(Screen.Workspace(s.id, WsMode.VIEW, StartAction.OCR)) } }
     }
@@ -131,15 +173,15 @@ fun ConvertScreen() {
             Direction(R.string.cv_txt_pdf, true, R.string.cv_txt_pdf_note) { pickTxt.launch(arrayOf("text/plain")) },
             Direction(R.string.cv_html_pdf, true, R.string.cv_html_pdf_note) { pickHtml.launch(arrayOf("text/html")) },
             Direction(R.string.cv_scan_searchable, true, R.string.cv_scan_searchable_note) { pickScanned.launch(arrayOf("application/pdf")) },
-            Direction(R.string.cv_docx_pdf, false, R.string.cv_office_to_pdf_note) { info = R.string.cv_office_to_pdf_detail },
-            Direction(R.string.cv_xlsx_pdf, false, R.string.cv_office_to_pdf_note) { info = R.string.cv_office_to_pdf_detail },
-            Direction(R.string.cv_pptx_pdf, false, R.string.cv_office_to_pdf_note) { info = R.string.cv_office_to_pdf_detail },
+            Direction(R.string.cv_docx_pdf, true, R.string.cv_office_to_pdf_note) { pickOffice.launch(OFFICE_PICK) },
+            Direction(R.string.cv_xlsx_pdf, true, R.string.cv_office_to_pdf_note) { pickOffice.launch(OFFICE_PICK) },
+            Direction(R.string.cv_pptx_pdf, true, R.string.cv_office_to_pdf_note) { pickOffice.launch(OFFICE_PICK) },
         ),
         R.string.g_from_pdf to listOf(
             Direction(R.string.cv_pdf_images, true, R.string.cv_pdf_images_note) { pickPdfImg.launch(arrayOf("application/pdf")) },
             Direction(R.string.cv_pdf_txt, true, R.string.cv_pdf_txt_note) { pickPdfTxt.launch(arrayOf("application/pdf")) },
-            Direction(R.string.cv_pdf_docx, false, R.string.cv_pdf_office_note) { info = R.string.cv_pdf_office_detail },
-            Direction(R.string.cv_pdf_xlsx, false, R.string.cv_pdf_office_note) { info = R.string.cv_pdf_office_detail },
+            Direction(R.string.cv_pdf_docx, true, R.string.cv_pdf_docx_note) { pickPdfDocx.launch(arrayOf("application/pdf")) },
+            Direction(R.string.cv_pdf_xlsx, true, R.string.cv_pdf_xlsx_note) { pickPdfXlsx.launch(arrayOf("application/pdf")) },
         ),
     )
 
@@ -160,6 +202,8 @@ fun ConvertScreen() {
                     HorizontalDivider(color = c.separator)
                 }
             }
+            Text(stringResource(R.string.cv_office_to_pdf_detail), color = c.muted, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(top = 12.dp))
+            Text(stringResource(R.string.cv_pdf_office_detail), color = c.muted, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(top = 8.dp))
             Spacer(Modifier.height(24.dp))
         }
     }
@@ -364,3 +408,15 @@ fun UriThumb(u: Uri) {
     }
 }
 
+val OFFICE_MIMES = arrayOf(
+    "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+    "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+)
+/** Legacy types are accepted only to explain that they are not supported (detected by content). */
+val OFFICE_PICK = OFFICE_MIMES + arrayOf("application/msword", "application/vnd.ms-excel", "application/vnd.ms-powerpoint")
+
+fun officeReport(r: ConversionReport): String =
+    App.str(R.string.cv_result_ok, r.pages) +
+        (if (r.notRendered.isNotEmpty()) "\n\n" + App.str(R.string.cv_result_notes, r.notRendered.joinToString(", ")) else "") +
+        (if (r.replacedChars > 0) "\n" + App.str(R.string.cv_chars_replaced, r.replacedChars) else "")

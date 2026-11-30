@@ -44,7 +44,12 @@ class DocActions(val st: WsState, val ctx: Context) {
 
     private val base get() = FileIO.baseName(s.name)
 
+    private fun warnPendingRedaction() {
+        if (s.current.overlays.any { it.kind == io.github.karlagathon.signumpdf.pdf.OverlayKind.REDACT }) App.toast(App.str(R.string.redact_marks_pending))
+    }
+
     fun requestSave() {
+        warnPendingRedaction()
         if (s.sourceUri != null && s.sourceWritable) st.dialog = Dlg.Save
         else { App.toast(App.str(R.string.read_only_save_as)); saveAs() }
     }
@@ -75,6 +80,7 @@ class DocActions(val st: WsState, val ctx: Context) {
     }
 
     fun share() {
+        warnPendingRedaction()
         App.launchBusy(App.str(R.string.preparing)) {
             val out = s.exportCurrent(ctx, stampSignatures = !Prefs.flattenOnSave)
             val staged = withContext(Dispatchers.IO) { FileIO.stageForShare(ctx, out, "$base.pdf").also { out.delete() } }
@@ -83,6 +89,7 @@ class DocActions(val st: WsState, val ctx: Context) {
     }
 
     fun print() {
+        warnPendingRedaction()
         if (s.dirty || s.current.overlays.isNotEmpty() || s.pointer > 0) st.dialog = Dlg.PrintChoice
         else QuickPrint.printSession(s)
     }
@@ -306,6 +313,37 @@ class DocActions(val st: WsState, val ctx: Context) {
             s.commitNative { _, b -> out.copyTo(b, overwrite = true); out.delete() }
             s.setOverlays(emptyList())
             then()
+        }
+    }
+
+    /** Applies all redaction marks into a NEW verified copy and opens it; the working document is unchanged. */
+    fun applyRedaction() {
+        val marks = s.current.overlays.filter { it.kind == io.github.karlagathon.signumpdf.pdf.OverlayKind.REDACT }
+        if (marks.isEmpty()) { App.toast(App.str(R.string.redact_none)); return }
+        App.launchBusy(App.str(R.string.redacting)) {
+            val src = s.exportCurrent(ctx, stampSignatures = false)
+            val out = File(ctx.cacheDir, "export/redacted_${System.nanoTime()}.pdf").apply { parentFile?.mkdirs() }
+            val areas = marks.groupBy { it.page }.mapValues { (_, l) ->
+                l.map { io.github.karlagathon.signumpdf.pdf.RectF2(it.cx - it.w / 2, it.cy - it.h / 2, it.cx + it.w / 2, it.cy + it.h / 2) }
+            }
+            val res = runCatching {
+                withContext(Dispatchers.IO) {
+                    PageRenderer(src).use { r ->
+                        io.github.karlagathon.signumpdf.pdf.Redactor.redact(src, out, areas, 200, { p, w, h -> r.renderBlocking(p, w, h, print = true) })
+                    }
+                }
+            }
+            src.delete()
+            val r = res.getOrNull()
+            if (r == null || !r.verified) {
+                out.delete()
+                App.info = App.str(R.string.redact_failed_verify) + (res.exceptionOrNull()?.let { "\n" + it.javaClass.simpleName } ?: "")
+                return@launchBusy
+            }
+            s.setOverlays(s.current.overlays.filter { it.kind != io.github.karlagathon.signumpdf.pdf.OverlayKind.REDACT })
+            st.mode = WsMode.VIEW
+            App.openFile(out, "$base-redacted.pdf") { ns -> App.go(Screen.Workspace(ns.id, WsMode.VIEW)) }
+            App.info = App.str(R.string.redact_done, r.pages)
         }
     }
 }

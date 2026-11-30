@@ -135,7 +135,7 @@ fun HomeScreen() {
             HomeAction.CREATE -> App.go(Screen.Create)
             HomeAction.CONVERT -> App.go(Screen.Convert)
             HomeAction.SCAN -> App.go(Screen.Scan)
-            HomeAction.PRINT -> pickPrintable.launch(arrayOf("application/pdf", "image/*", "text/plain"))
+            HomeAction.PRINT -> pickPrintable.launch(arrayOf("application/pdf", "image/*", "text/plain") + io.github.karlagathon.signumpdf.ui.tools.OFFICE_MIMES)
             HomeAction.PROTECT -> App.go(Screen.Tool(ToolKind.PROTECT))
             else -> { pending = a; pickPdf.launch(arrayOf("application/pdf")) }
         }

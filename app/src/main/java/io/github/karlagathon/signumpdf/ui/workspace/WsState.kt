@@ -42,6 +42,7 @@ sealed interface Dlg {
     data object SigWarn : Dlg
     data object SigChooser : Dlg
     data object Restricted : Dlg
+    data object RedactConfirm : Dlg
 }
 
 class WsState(val s: DocumentSession, initialMode: WsMode) {

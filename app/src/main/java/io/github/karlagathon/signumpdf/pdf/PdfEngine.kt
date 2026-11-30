@@ -385,6 +385,7 @@ object PdfEngine {
                             cs.stroke()
                             cs.restoreGraphicsState()
                         }
+                        OverlayKind.REDACT -> Unit // marks are applied only by Redactor
                         OverlayKind.INK -> {
                             if (o.points.size < 4) continue
                             cs.saveGraphicsState()
