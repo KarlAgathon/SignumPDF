@@ -1,0 +1,56 @@
+SIGNUM PDF 1.0.0 (versionCode 1) – first release
+Package io.github.karlagathon.signumpdf · Android 8.0+ · universal APK (arm64-v8a, armeabi-v7a, x86, x86_64)
+Signed with the independent SIGNUM release key (RSA 4096, CN=Signum PDF, O=Signum, C=DE).
+Certificate SHA-256: c62672aa3282d152ccdc62426bce3e01822f7ed0a68ce8ee831bf7baf600929b
+
+WHAT IT DOES
+- Open PDFs from Downloads, any document provider, "Open with" and Share. Fast viewer: zoom, search, go to page,
+  outline, links (confirmed before opening), reading position, password-protected files.
+- Real editing of existing text: tap a line, change it. Signum rewrites the PDF content (no white box over old
+  text). If the embedded font lacks a character, an embedded DejaVu font is used and you are told.
+  Move / resize / delete existing images. Add text, images, shapes, drawings. Undo/redo.
+- Sign: import your transparent PNG signature once (stored encrypted on the device, optional fingerprint lock),
+  place it, move/resize/rotate it, copy it to other pages. Saved as a real transparent image – no white box.
+- Print from Home, from any open document (prints the current edited version), from Recents and from
+  scan/conversion results, through Android's own print dialog (printer list, paper, copies, duplex, colour,
+  Save as PDF come from Android's print services).
+- OCR offline (Latin script: English, German, Bosnian/Croatian/Serbian Latin with č ć š đ ž): searchable PDF,
+  separately labelled editable reconstruction, or text export.
+- Smart Read: reflowed single-column reading view with font size, spacing, margins, themes, outline, search,
+  read-aloud with the phone's voices, jump back to the original page.
+- Convert: images/TXT/HTML → PDF; Word (DOCX), Excel (XLSX), PowerPoint (PPTX) → PDF with Signum's own offline
+  layout engine; PDF → PNG/JPEG, TXT, Word (DOCX reconstruction), Excel (XLSX table extraction).
+- Pages: reorder, rotate, crop, duplicate, delete, insert blank/other PDF, extract, merge, split.
+- Forms: fill (values visible in every viewer and in print), add text fields and checkboxes, rename, delete,
+  optional flatten. Annotations: highlight, underline, strike-out, notes, drawing, flatten.
+- Protect (AES-256 password, permissions) / Unlock with the password. Compress with real before/after sizes.
+  Watermark. Compare two PDFs (text). Extract text/images.
+- Redact: permanent removal into a NEW verified copy (details below).
+- Scan with the camera app or from the gallery: 4-corner perspective correction (with automatic edge
+  detection), rotate, grayscale, reorder, then PDF and optional OCR.
+- Dark (black, white icons, thin gold outlines) and Light (white, dark icons, thin sky-blue outlines) themes,
+  English and German.
+
+PRIVACY
+No internet permission at all, no ads, no analytics, no account, no cloud. Documents are processed on the phone.
+Only permission requested: biometric (optional signature lock).
+
+KNOWN LIMITATIONS – PLEASE READ
+- Office → PDF is a basic layout engine, not Microsoft Office: fonts become DejaVu Sans, so line breaks differ.
+  Headers/footers, footnotes, Word text boxes, charts, SmartArt, EMF/WMF pictures, merged Excel cells and
+  PowerPoint theme graphics are not drawn; each conversion lists what was left out. Old binary .doc/.xls/.ppt
+  files are not supported (save as .docx/.xlsx/.pptx first).
+- PDF → Word/Excel are reconstructions (text in reading order / cells by position), not layout copies.
+- Text editing works line by line on text that the PDF stores as text. Text inside nested objects (form
+  XObjects), Type3 fonts, and whole-paragraph reflow are not editable; scanned pages need OCR first.
+- Existing form fields can be filled, renamed and deleted; to move or resize one, delete and add it again.
+  XFA (dynamic) forms are detected and not modified.
+- Redaction turns each redacted page into an image of the page (text outside the boxes stays searchable as an
+  invisible layer); vector quality on those pages becomes raster at 200 dpi, and annotations/form fields on those
+  pages, metadata, bookmarks, attachments and accessibility tags are removed from the redacted copy.
+- OCR: no Cyrillic and no handwriting (the bundled model is Latin-only).
+- Image signatures are not certificate-based digital signatures (no identity proof, no eIDAS status).
+  Certificate signing is not included. Editing a PDF that already has a digital signature invalidates it; Signum
+  warns first.
+- Printing was verified with Android's print dialog and preview on an Android 14 emulator. It was NOT tested on a
+  physical phone with a physical printer; printer discovery depends on your phone's print services.

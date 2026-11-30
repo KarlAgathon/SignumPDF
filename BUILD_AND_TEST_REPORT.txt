@@ -1,0 +1,96 @@
+SIGNUM PDF 1.0.0 – BUILD AND TEST REPORT
+Date: 2026-11-30 · CI: GitHub Actions (ubuntu-latest), workflow .github/workflows/build.yml
+Evidence of every run: branch ci-evidence/<branch> (screenshots, engine outputs, logs, apksigner output).
+
+1. BUILD
+- Kotlin 2.0.21, AGP 8.7.3, Gradle 8.9, JDK 17, compileSdk/targetSdk 35, minSdk 26.
+- Release variant: minified + resource shrinking, not debuggable (manifest checked), allowBackup=false,
+  usesCleartextTraffic=false.
+- APK: universal, arm64-v8a / armeabi-v7a / x86 / x86_64, ~52.5 MB (ML Kit OCR model and native libs bundled).
+- Lint (release): 0 errors, 54 warnings (deprecations / translation hints; none security-relevant).
+
+2. SIGNING
+- Independent SIGNUM key from GitHub secrets SIGNUM_KEYSTORE_B64 / SIGNUM_KEY_PASSWORD; PKCS12, alias "signum".
+  No LEAD/PRETORIAN credentials. Keystore written only during the job, deleted afterwards, never printed or committed.
+- apksigner verify: "Verifies", v1/v2/v3 schemes. Signer DN: CN=Signum PDF, O=Signum, C=DE; RSA 4096.
+  Certificate SHA-256: c62672aa3282d152ccdc62426bce3e01822f7ed0a68ce8ee831bf7baf600929b
+- CI refuses the STABLE name unless the APK verifies with this key and all tests passed (debug-key builds are
+  named TEST-debugkey).
+
+3. PERMISSIONS / PRIVACY (aapt2 dump permissions of the release APK)
+- USE_BIOMETRIC, USE_FINGERPRINT (from androidx.biometric), app-internal DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION.
+- NO INTERNET, no ACCESS_NETWORK_STATE (removed from ML Kit's merged manifest; CI fails if INTERNET appears),
+  no storage permission (Storage Access Framework only), no camera permission (system camera app), no location.
+- Exported components: the launcher/open-with activity and androidx ProfileInstaller receiver (DUMP-protected).
+- No ads, analytics, crash reporters or accounts.
+
+4. ENGINE TESTS (JVM/Robolectric, real PDFs and independent Office fixtures) – 24 of 24 PASSED
+  EngineTest: native text replacement in original font; replacement in subset font; substitution removes old
+  text and keeps new text searchable; signature embedded with soft-mask alpha on rotated page; signature as
+  editable stamp annotation; added text is real searchable content; existing image moved and deleted; OCR layer
+  searchable and not duplicated on rerun; page operations and ranges; protect + unlock (AES-256); compare.
+  GeometryTest: display<->PDF coordinate round trip for 0/90/180/270; rotated page sizes; affine inverse.
+  FormsCropTest: create text field + checkbox, fill (with č ć đ via embedded Unicode font), appearance streams,
+  rename, delete; crop sets CropBox in display space on a rotated page.
+  OfficeAndRedactionTest: DOCX->PDF (headings, bold/italic, diacritics, bullet/numbered lists, table, image,
+  page break, page size); XLSX->PDF (values, dates, formula results, 2 sheets, pagination); formula without
+  stored result reported; PPTX->PDF (3 slides at 720x540, placeholders, bullets, text box, picture, shape text);
+  malformed Office file rejected; PDF->DOCX reconstruction; PDF->XLSX cells incl. German number format;
+  permanent redaction on a /Rotate 90 page (secret absent from extracted text, from every decompressed object
+  and from the raw file; metadata removed; public text still searchable).
+
+5. INDEPENDENT SOFTWARE CHECK (tools/interop_check.py on the engine outputs of the CI run) – ALL PASS
+  poppler pdfinfo/pdftotext open docx.pdf (2 pages), xlsx.pdf (3), pptx.pdf (3), redacted.pdf (2);
+  python-docx reads recon.docx; openpyxl reads table.xlsx (numbers numeric: 950.5, 1200);
+  LibreOffice 24.2.7.2 headless opens and renders recon.docx and table.xlsx;
+  qpdf --qdf: redacted secret absent from all uncompressed objects.
+
+6. ON-DEVICE TESTS – Android 14 (API 34) x86_64 emulator, pixel_6 profile – OK (4 tests), 112 s
+  a_homeDarkAndLight: Home/Tools/Settings/Convert in Dark and Light (screenshots).
+  b_editSignExportOnDevice: transparent PNG signature into the encrypted vault; open PDF in Edit; native
+     text edit; place signature; export; text extraction confirms new text and old text gone; Android's own
+     PdfRenderer render of the exported page: signature strokes visible AND corners of the signature box are
+     white (no opaque box); Smart Read opens; Quick Print of the edited document opens Android's print dialog
+     (com.android.printspooler PrintActivity, Default Print Service started) – preview shows edits + signature.
+  c_ocrOfflineOnDevice: ML Kit bundled model recognises "Rechnung Nummer 4711" offline.
+  d_officeAndRedactionOnDevice: DOCX->PDF on device; redaction rendered with Android's PdfRenderer, verified.
+  Signed RELEASE APK (minified, SIGNUM key) on the same emulator: install Success; launch; open a PDF from
+  MediaStore via ACTION_VIEW content URI (as another app would) – opened in the viewer; process alive; no FATAL
+  EXCEPTION in logcat for the debug or release run.
+  Real screenshots: docs/screenshots/ (01–13 debug build, 20–21 signed release build).
+
+7. NOT TESTED / LIMITS OF THIS VERIFICATION
+- No physical phone was available; all device tests ran on the emulator. Performance targets (cold start < 2 s,
+  first page < 2 s) were not measured on real hardware (the emulator is software-rendered and not
+  representative).
+- No physical printer: printing is verified up to Android's print dialog and preview (Save as PDF destination
+  available). Real paper output on HP/Brother/Canon/Epson etc. is UNVERIFIED – owner test below.
+- Tablet / landscape / large-font layouts were not captured in this run (layouts are responsive, but no
+  screenshots exist as evidence). TalkBack was not exercised by automation.
+- 100+ page and very large scans were not part of the automated suite.
+
+8. FEATURE MATRIX
+  Implemented and tested (engine + device): open/view, native text edit, image move/delete, add text/image/
+    shapes/ink, undo/redo, transparent signature library + placement + export, Quick Print to Android print
+    dialog, save/export, OCR (Latin, offline), Smart Read, DOCX/XLSX/PPTX->PDF (basic layout), PDF->DOCX
+    (reconstruction), PDF->XLSX (table extraction), redaction, forms fill/create/rename/delete, crop,
+    page operations, protect/unlock, compare, theme switching.
+  Implemented, engine-tested only (UI not driven by automation): merge/split/extract, compress, watermark,
+    annotations + flatten, image/TXT/HTML->PDF, PDF->PNG/JPEG/TXT, share sheet, scan + perspective correction,
+    biometric signature lock, crash-draft recovery.
+  Partial (documented in RELEASE_NOTES): Office conversion fidelity; text editing per line only; fields cannot
+    be moved/resized in place; redaction rasterises redacted pages.
+  Not included: legacy .doc/.xls/.ppt, Cyrillic and handwriting OCR, certificate-based digital signatures,
+    XFA form editing, physical-printer certification.
+
+9. OWNER TEST PROCEDURE (physical phone + printer)
+  Install the APK; Home -> Print -> pick a PDF -> select your printer in Android's dialog -> print 1 page.
+  Open a PDF -> Edit a line -> place your PNG signature -> Print -> check the paper shows the edit and the
+  signature without a white box. If no printer appears: Android Settings -> Connected devices -> Printing ->
+  enable Default Print Service / Mopria or install your printer maker's plug-in.
+
+10. REPRODUCE
+  gradle testReleaseUnitTest assembleRelease lintRelease   (with SIGNUM_KEY_PASSWORD + app/signum-release.p12)
+  apksigner verify --verbose --print-certs app/build/outputs/apk/release/app-release.apk
+  gradle assembleDebug assembleDebugAndroidTest && bash .github/scripts/emulator-tests.sh   (emulator attached)
+  python3 tools/interop_check.py app/build/test-output
