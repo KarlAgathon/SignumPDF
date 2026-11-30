@@ -1,0 +1,27 @@
+name: APK drop
+# One-off: copies the verified, SIGNUM-signed APK of main run 46512467640 (commit 802067a) to branch apk-drop-out.
+on:
+  push:
+    branches: ["apk-drop"]
+permissions:
+  contents: write
+  actions: read
+jobs:
+  drop:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: signum-pdf-15
+          run-id: 46512467640
+          github-token: ${{ github.token }}
+          path: out
+      - name: Push APK branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd out
+          ls -l
+          git init -q -b out && git add *.apk SHA256SUMS.txt APKSIGNER_VERIFY.txt PACKAGE_INFO.txt PERMISSIONS.txt
+          git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm "verified APK from run 46512467640"
+          git push -qf "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git" out:refs/heads/apk-drop-out
