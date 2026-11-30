@@ -1,0 +1,535 @@
+package io.github.karlagathon.signumpdf.ui.workspace
+
+import android.content.Intent
+import android.net.Uri
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.MenuBook
+import androidx.compose.material.icons.outlined.BorderColor
+import androidx.compose.material.icons.outlined.Collections
+import androidx.compose.material.icons.outlined.Compress
+import androidx.compose.material.icons.outlined.Draw
+import androidx.compose.material.icons.outlined.Edit
+import androidx.compose.material.icons.outlined.FactCheck
+import androidx.compose.material.icons.outlined.FileDownload
+import androidx.compose.material.icons.outlined.Info
+import androidx.compose.material.icons.outlined.Layers
+import androidx.compose.material.icons.outlined.LayersClear
+import androidx.compose.material.icons.outlined.Print
+import androidx.compose.material.icons.outlined.Save
+import androidx.compose.material.icons.outlined.SaveAs
+import androidx.compose.material.icons.outlined.Share
+import androidx.compose.material.icons.outlined.Shield
+import androidx.compose.material.icons.outlined.SwapHoriz
+import androidx.compose.material.icons.outlined.TextFields
+import androidx.compose.material.icons.outlined.WaterDrop
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.Slider
+import androidx.compose.material3.SliderDefaults
+import androidx.compose.material3.Text
+import androidx.compose.material3.rememberModalBottomSheetState
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.mutableStateMapOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import io.github.karlagathon.signumpdf.R
+import io.github.karlagathon.signumpdf.data.Prefs
+import io.github.karlagathon.signumpdf.io.FileIO
+import io.github.karlagathon.signumpdf.pdf.CompressLevel
+import io.github.karlagathon.signumpdf.pdf.EditMode
+import io.github.karlagathon.signumpdf.pdf.FieldInfo
+import io.github.karlagathon.signumpdf.pdf.FieldType
+import io.github.karlagathon.signumpdf.pdf.Overlay
+import io.github.karlagathon.signumpdf.pdf.OverlayKind
+import io.github.karlagathon.signumpdf.pdf.PdfEngine
+import io.github.karlagathon.signumpdf.pdf.PdfTools
+import io.github.karlagathon.signumpdf.pdf.SearchHit
+import io.github.karlagathon.signumpdf.sign.SignatureVault
+import io.github.karlagathon.signumpdf.ui.App
+import io.github.karlagathon.signumpdf.ui.Screen
+import io.github.karlagathon.signumpdf.ui.WsMode
+import io.github.karlagathon.signumpdf.ui.components.Hint
+import io.github.karlagathon.signumpdf.ui.components.SButton
+import io.github.karlagathon.signumpdf.ui.components.STextField
+import io.github.karlagathon.signumpdf.ui.components.SignumDialog
+import io.github.karlagathon.signumpdf.ui.components.SwitchRow
+import io.github.karlagathon.signumpdf.ui.components.ToolButton
+import io.github.karlagathon.signumpdf.ui.home.QuickPrint
+import io.github.karlagathon.signumpdf.ui.sign.SignatureLibraryScreen
+import io.github.karlagathon.signumpdf.ui.theme.LocalSignum
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun ActionsSheet(st: WsState, a: DocActions) {
+    val c = LocalSignum.current
+    val s = st.s
+    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    fun act(f: () -> Unit) { st.sheet = false; f() }
+    ModalBottomSheet(
+        onDismissRequest = { st.sheet = false }, sheetState = sheetState, containerColor = c.surface,
+        shape = RoundedCornerShape(topStart = 16.dp, topEnd = 16.dp),
+        modifier = Modifier.border(BorderStroke(1.dp, c.accent), RoundedCornerShape(topStart = 16.dp, topEnd = 16.dp)),
+    ) {
+        Column(Modifier.padding(horizontal = 14.dp).windowInsetsPadding(WindowInsets.navigationBars).verticalScroll(rememberScrollState())) {
+            Text(s.name, color = c.text2, style = MaterialTheme.typography.bodySmall, maxLines = 1)
+            Spacer(Modifier.height(10.dp))
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+                ToolButton(Icons.Outlined.Save, stringResource(R.string.save), { act { a.requestSave() } }, Modifier.weight(1f), outlined = true)
+                ToolButton(Icons.Outlined.Edit, stringResource(R.string.t_edit), { act { st.mode = WsMode.EDIT } }, Modifier.weight(1f), outlined = true)
+                ToolButton(Icons.Outlined.Draw, stringResource(R.string.t_sign), { act { st.mode = WsMode.SIGN; st.dialog = Dlg.SigChooser } }, Modifier.weight(1f), outlined = true)
+                ToolButton(Icons.Outlined.Print, stringResource(R.string.t_print), { act { a.print() } }, Modifier.weight(1f), outlined = true)
+            }
+            Spacer(Modifier.height(12.dp))
+            HorizontalDivider(color = c.separator)
+            val items: List<Triple<androidx.compose.ui.graphics.vector.ImageVector, Int, () -> Unit>> = listOf(
+                Triple(Icons.Outlined.SaveAs, R.string.save_as) { a.saveAs() },
+                Triple(Icons.Outlined.Share, R.string.share) { a.share() },
+                Triple(Icons.Outlined.FileDownload, R.string.export) { st.dialog = Dlg.Export },
+                Triple(Icons.Outlined.SwapHoriz, R.string.t_convert) { App.go(Screen.Convert) },
+                Triple(Icons.Outlined.TextFields, R.string.t_ocr) { st.dialog = Dlg.Ocr },
+                Triple(Icons.AutoMirrored.Outlined.MenuBook, R.string.t_smart_read) { App.go(Screen.SmartRead(s.id)) },
+                Triple(Icons.Outlined.Layers, R.string.t_pages) { a.embedOverlays { App.go(Screen.Pages(s.id)) } },
+                Triple(Icons.Outlined.FactCheck, R.string.t_forms) { st.dialog = Dlg.Forms },
+                Triple(Icons.Outlined.Shield, R.string.t_protect) { st.dialog = Dlg.Protect },
+                Triple(Icons.Outlined.BorderColor, R.string.annotate) { st.mode = WsMode.ANNOTATE },
+                Triple(Icons.Outlined.Compress, R.string.compress) { st.dialog = Dlg.Compress },
+                Triple(Icons.Outlined.WaterDrop, R.string.watermark) { st.dialog = Dlg.Watermark },
+                Triple(Icons.Outlined.Collections, R.string.extract_images) { a.extractImages() },
+                Triple(Icons.Outlined.LayersClear, R.string.flatten_annotations) { a.flattenAnnotations() },
+                Triple(Icons.Outlined.Info, R.string.doc_info) { st.dialog = Dlg.Info },
+            )
+            BoxWithConstraints(Modifier.fillMaxWidth()) {
+                val cols = if (maxWidth > 560.dp) 6 else 4
+                Column(Modifier.padding(top = 8.dp)) {
+                    items.chunked(cols).forEach { row ->
+                        Row(Modifier.fillMaxWidth()) {
+                            row.forEach { (icon, label, f) -> ToolButton(icon, stringResource(label), { act(f) }, Modifier.weight(1f)) }
+                            repeat(cols - row.size) { Spacer(Modifier.weight(1f)) }
+                        }
+                    }
+                }
+            }
+            Spacer(Modifier.height(16.dp))
+        }
+    }
+}
+
+@Composable
+fun WorkspaceDialogs(st: WsState, a: DocActions, list: LazyListState, scope: CoroutineScope) {
+    val c = LocalSignum.current
+    val ctx = LocalContext.current
+    val s = st.s
+    val dismiss = { st.dialog = null }
+    when (val d = st.dialog) {
+        null -> Unit
+
+        is Dlg.EditRun -> {
+            var text by remember(d) { mutableStateOf(d.run.text) }
+            SignumDialog(stringResource(R.string.edit_text), dismiss, stringResource(R.string.replace), {
+                st.dialog = null
+                App.launchBusy(App.str(R.string.applying)) {
+                    var res: io.github.karlagathon.signumpdf.pdf.EditResult? = null
+                    s.commitNative { src, out -> res = PdfEngine.replaceText(src, out, d.page, d.run.opIndices, text) }
+                    val r = res!!
+                    App.info = App.str(if (r.mode == EditMode.NATIVE) R.string.edit_native_ok else R.string.edit_substituted, r.note.ifEmpty { "?" }) +
+                        if (!r.verified) "\n" + App.str(R.string.edit_verify_warn) else ""
+                }
+            }, extraLabel = stringResource(R.string.delete), onExtra = {
+                st.dialog = null
+                App.launchBusy(App.str(R.string.applying)) { s.commitNative { src, out -> PdfEngine.replaceText(src, out, d.page, d.run.opIndices, "") } }
+            }) {
+                Hint(stringResource(R.string.edit_text_hint, d.run.fontName.ifEmpty { "?" }, d.run.fontSize.toInt()))
+                if (!d.run.unicodeComplete) Text(stringResource(R.string.edit_no_unicode), color = c.error)
+                STextField(text, { text = it }, stringResource(R.string.text), singleLine = false)
+            }
+        }
+
+        is Dlg.NewText -> {
+            val ex = d.existing
+            var text by remember(d) { mutableStateOf(ex?.text ?: "") }
+            var size by remember(d) { mutableFloatStateOf(ex?.fontSize ?: 12f) }
+            var bold by remember(d) { mutableStateOf(ex?.bold ?: false) }
+            var color by remember(d) { mutableStateOf(ex?.color ?: 0xFF000000.toInt()) }
+            SignumDialog(stringResource(if (ex == null) R.string.add_text else R.string.edit_text), dismiss, stringResource(R.string.ok), {
+                st.dialog = null
+                if (text.isNotBlank()) {
+                    val (w, h) = OverlayRender.measureText(ctx, text, size, bold)
+                    if (ex == null) st.add(Overlay(newId(), OverlayKind.TEXT, d.page, d.x + w / 2, d.y + h / 2, w, h, text = text, fontSize = size, bold = bold, color = color))
+                    else st.update(ex.copy(text = text, fontSize = size, bold = bold, color = color, w = w, h = h))
+                }
+                st.tool = Tool.SELECT
+            }, confirmEnabled = text.isNotBlank()) {
+                STextField(text, { text = it }, stringResource(R.string.text), singleLine = false)
+                Text(stringResource(R.string.font_size, size.toInt()), color = c.text2, modifier = Modifier.padding(top = 8.dp))
+                Slider(size, { size = it }, valueRange = 6f..48f, colors = sliderColors())
+                SwitchRow(stringResource(R.string.bold), null, bold) { bold = it }
+                ColorRow(color) { color = it }
+            }
+        }
+
+        is Dlg.Note -> {
+            var text by remember(d) { mutableStateOf("") }
+            SignumDialog(stringResource(R.string.note), dismiss, stringResource(R.string.ok), {
+                st.dialog = null
+                App.launchBusy(App.str(R.string.applying)) { s.commitNative { src, out -> PdfTools.addNote(src, out, d.page, d.x, d.y, text) } }
+            }, confirmEnabled = text.isNotBlank()) { STextField(text, { text = it }, stringResource(R.string.note), singleLine = false) }
+        }
+
+        is Dlg.Props -> {
+            val o = d.overlay
+            if (o.kind == OverlayKind.TEXT) {
+                LaunchedEffect(d) { st.dialog = Dlg.NewText(o.page, o.cx - o.w / 2, o.cy - o.h / 2, o) }
+                return
+            }
+            var w by remember(d) { mutableStateOf("%.1f".format(o.w)) }
+            var h by remember(d) { mutableStateOf("%.1f".format(o.h)) }
+            var x by remember(d) { mutableStateOf("%.1f".format(o.cx - o.w / 2)) }
+            var y by remember(d) { mutableStateOf("%.1f".format(o.cy - o.h / 2)) }
+            var r by remember(d) { mutableStateOf("%.0f".format(o.rotation)) }
+            var lock by remember(d) { mutableStateOf(o.lockAspect) }
+            var color by remember(d) { mutableStateOf(o.color) }
+            var sw by remember(d) { mutableFloatStateOf(o.strokeWidth) }
+            fun num(v: String) = v.replace(',', '.').toFloatOrNull()
+            SignumDialog(stringResource(R.string.properties), dismiss, stringResource(R.string.apply), {
+                val nw = num(w) ?: o.w; var nh = num(h) ?: o.h
+                if (lock && nw != o.w && (num(h) ?: o.h) == o.h) nh = o.h * nw / o.w
+                val nx = num(x) ?: (o.cx - o.w / 2); val ny = num(y) ?: (o.cy - o.h / 2)
+                st.update(o.copy(w = nw.coerceAtLeast(2f), h = nh.coerceAtLeast(2f), cx = nx + nw / 2, cy = ny + nh / 2,
+                    rotation = num(r) ?: o.rotation, lockAspect = lock, color = color, strokeWidth = sw))
+                st.dialog = null
+            }) {
+                Hint(stringResource(R.string.units_points))
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Box(Modifier.weight(1f)) { STextField(x, { x = it }, "X") }; Box(Modifier.weight(1f)) { STextField(y, { y = it }, "Y") }
+                }
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Box(Modifier.weight(1f)) { STextField(w, { w = it }, stringResource(R.string.width)) }; Box(Modifier.weight(1f)) { STextField(h, { h = it }, stringResource(R.string.height)) }
+                }
+                STextField(r, { r = it }, stringResource(R.string.rotation_deg))
+                SwitchRow(stringResource(R.string.lock_aspect), null, lock) { lock = it }
+                if (o.kind in setOf(OverlayKind.RECT, OverlayKind.ELLIPSE, OverlayKind.LINE)) {
+                    ColorRow(color) { color = it }
+                    Text(stringResource(R.string.stroke_width, sw), color = c.text2)
+                    Slider(sw, { sw = it }, valueRange = 0.5f..8f, colors = sliderColors())
+                }
+            }
+        }
+
+        is Dlg.CopyPages -> {
+            var spec by remember(d) { mutableStateOf("1-${s.geoms.size}") }
+            SignumDialog(stringResource(R.string.copy_to_pages), dismiss, stringResource(R.string.apply), {
+                val groups = PdfTools.parseRanges(spec, s.geoms.size)
+                if (groups == null) App.toast(App.str(R.string.bad_range)) else {
+                    val pages = groups.flatten().distinct().filter { it != d.overlay.page }
+                    s.setOverlays(s.current.overlays + pages.map { p -> d.overlay.copy(id = newId(), page = p) })
+                    App.toast(App.str(R.string.copied_to_pages, pages.size)); st.dialog = null
+                }
+            }) {
+                Hint(stringResource(R.string.copy_to_pages_hint))
+                STextField(spec, { spec = it }, stringResource(R.string.pages_range))
+            }
+        }
+
+        is Dlg.Link -> SignumDialog(stringResource(R.string.open_link), dismiss, stringResource(R.string.open), {
+            st.dialog = null
+            val u = Uri.parse(d.uri)
+            if (u.scheme in setOf("http", "https", "mailto", "tel")) runCatching { ctx.startActivity(Intent(Intent.ACTION_VIEW, u)) }
+            else App.toast(App.str(R.string.link_blocked))
+        }) { Text(d.uri, color = c.text2); Hint(stringResource(R.string.link_warning)) }
+
+        is Dlg.Outline -> SignumDialog(stringResource(R.string.outline), dismiss, dismissLabel = stringResource(R.string.close)) {
+            d.items.forEach { o ->
+                Text(o.title, color = if (o.page >= 0) c.text else c.muted, modifier = Modifier.fillMaxWidth().clickable(enabled = o.page >= 0) {
+                    st.dialog = null; scope.launch { list.animateScrollToItem(o.page) }
+                }.padding(start = (o.level * 14).dp, top = 10.dp, bottom = 10.dp))
+            }
+        }
+
+        Dlg.Search -> {
+            var q by remember { mutableStateOf("") }
+            var hits by remember { mutableStateOf<List<SearchHit>?>(null) }
+            SignumDialog(stringResource(R.string.search), dismiss, stringResource(R.string.search), {
+                scope.launch { hits = PdfTools.search(a.pageTexts(), q) }
+            }, dismissLabel = stringResource(R.string.close), confirmEnabled = q.isNotBlank()) {
+                STextField(q, { q = it }, stringResource(R.string.search_in_document))
+                hits?.let { h ->
+                    Text(stringResource(R.string.hits_n, h.size), color = c.text2, modifier = Modifier.padding(vertical = 6.dp))
+                    if (h.isEmpty()) Hint(stringResource(R.string.search_none_hint))
+                    h.take(200).forEach { hit ->
+                        Text(stringResource(R.string.page_n, hit.page + 1) + " · " + hit.snippet, color = c.text, maxLines = 2,
+                            modifier = Modifier.fillMaxWidth().clickable { st.dialog = null; scope.launch { list.animateScrollToItem(hit.page) } }.padding(vertical = 8.dp))
+                    }
+                }
+            }
+        }
+
+        Dlg.GoTo -> {
+            var n by remember { mutableStateOf("") }
+            SignumDialog(stringResource(R.string.go_to_page), dismiss, stringResource(R.string.ok), {
+                val p = n.toIntOrNull()
+                if (p == null || p < 1 || p > s.geoms.size) App.toast(App.str(R.string.bad_page)) else { st.dialog = null; scope.launch { list.scrollToItem(p - 1) } }
+            }) { STextField(n, { n = it.filter { ch -> ch.isDigit() } }, stringResource(R.string.page_of, s.geoms.size)) }
+        }
+
+        Dlg.Save -> SignumDialog(stringResource(R.string.save), dismiss, stringResource(R.string.replace_original), {
+            st.dialog = null; s.sourceUri?.let { a.saveTo(it, newCopy = false) }
+        }, extraLabel = stringResource(R.string.save_as), onExtra = { st.dialog = null; a.saveAs() }) {
+            Text(stringResource(R.string.replace_confirm), color = c.text)
+            SwitchRow(stringResource(R.string.keep_signatures_editable), stringResource(R.string.keep_signatures_editable_sub), !Prefs.flattenOnSave) { Prefs.setFlatten(!it) }
+            if (s.password != null) SwitchRow(stringResource(R.string.keep_protection), null, a.keepProtection) { a.keepProtection = it }
+        }
+
+        Dlg.Close -> SignumDialog(stringResource(R.string.unsaved_title), dismiss, stringResource(R.string.save), {
+            st.dialog = null; a.closeAfterSave = true; a.requestSave()
+        }, extraLabel = stringResource(R.string.discard), onExtra = { st.dialog = null; a.finishClose() }) {
+            Text(stringResource(R.string.unsaved_text), color = c.text)
+        }
+
+        Dlg.PrintChoice -> SignumDialog(stringResource(R.string.t_print), dismiss, stringResource(R.string.print_current), {
+            st.dialog = null; QuickPrint.printSession(s)
+        }, extraLabel = stringResource(R.string.print_original), onExtra = { st.dialog = null; QuickPrint.printSession(s, original = true) }) {
+            Text(stringResource(R.string.print_choice_text), color = c.text)
+        }
+
+        Dlg.Ocr -> {
+            var scope2 by remember { mutableStateOf(0) } // 0 = this page, 1 = all, 2 = range
+            var range by remember { mutableStateOf("1-${s.geoms.size}") }
+            var out by remember { mutableStateOf(OcrOutput.SEARCHABLE) }
+            var force by remember { mutableStateOf(false) }
+            SignumDialog(stringResource(R.string.t_ocr), dismiss, stringResource(R.string.start), {
+                val pages = when (scope2) {
+                    0 -> listOf(list.firstVisibleItemIndex)
+                    1 -> s.geoms.indices.toList()
+                    else -> PdfTools.parseRanges(range, s.geoms.size)?.flatten()?.distinct()
+                }
+                if (pages == null) App.toast(App.str(R.string.bad_range)) else { st.dialog = null; a.runOcr(pages, out, force) }
+            }) {
+                Hint(stringResource(R.string.ocr_info))
+                Text(stringResource(R.string.pages), color = c.text2)
+                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    listOf(R.string.this_page, R.string.all_pages, R.string.range).forEachIndexed { i, l -> SButton(stringResource(l), { scope2 = i }, selected = scope2 == i) }
+                }
+                if (scope2 == 2) STextField(range, { range = it }, stringResource(R.string.pages_range))
+                Spacer(Modifier.height(8.dp))
+                Text(stringResource(R.string.output), color = c.text2)
+                listOf(OcrOutput.SEARCHABLE to R.string.ocr_out_searchable, OcrOutput.RECONSTRUCT to R.string.ocr_out_reconstruct, OcrOutput.TEXT to R.string.ocr_out_text).forEach { (o, l) ->
+                    SButton(stringResource(l), { out = o }, Modifier.fillMaxWidth().padding(vertical = 3.dp), selected = out == o)
+                }
+                if (out == OcrOutput.SEARCHABLE) SwitchRow(stringResource(R.string.ocr_force), stringResource(R.string.ocr_force_sub), force) { force = it }
+            }
+        }
+
+        Dlg.Forms -> FormsDialog(st, dismiss)
+
+        Dlg.Watermark -> {
+            var text by remember { mutableStateOf("") }
+            var op by remember { mutableFloatStateOf(0.25f) }
+            var size by remember { mutableFloatStateOf(54f) }
+            var angle by remember { mutableFloatStateOf(45f) }
+            SignumDialog(stringResource(R.string.watermark), dismiss, stringResource(R.string.apply), {
+                st.dialog = null; a.watermark(text, op, size, angle)
+            }, confirmEnabled = text.isNotBlank()) {
+                STextField(text, { text = it }, stringResource(R.string.text))
+                Text(stringResource(R.string.opacity_pct, (op * 100).toInt()), color = c.text2); Slider(op, { op = it }, valueRange = 0.05f..1f, colors = sliderColors())
+                Text(stringResource(R.string.font_size, size.toInt()), color = c.text2); Slider(size, { size = it }, valueRange = 12f..120f, colors = sliderColors())
+                Text(stringResource(R.string.rotation_deg), color = c.text2)
+                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) { listOf(0f, 45f, 90f).forEach { v -> SButton("${v.toInt()}°", { angle = v }, selected = angle == v) } }
+                Hint(stringResource(R.string.watermark_note))
+            }
+        }
+
+        Dlg.Protect -> {
+            var p1 by remember { mutableStateOf("") }
+            var p2 by remember { mutableStateOf("") }
+            var owner by remember { mutableStateOf("") }
+            var pr by remember { mutableStateOf(true) }
+            var cp by remember { mutableStateOf(true) }
+            var md by remember { mutableStateOf(false) }
+            SignumDialog(stringResource(R.string.t_protect), dismiss, stringResource(R.string.protect_save_as), {
+                st.dialog = null; a.protect(p1, owner, pr, cp, md)
+            }, confirmEnabled = p1.length >= 4 && p1 == p2) {
+                STextField(p1, { p1 = it }, stringResource(R.string.password), password = true)
+                STextField(p2, { p2 = it }, stringResource(R.string.password_repeat), password = true)
+                if (p2.isNotEmpty() && p1 != p2) Text(stringResource(R.string.password_mismatch), color = c.error)
+                STextField(owner, { owner = it }, stringResource(R.string.owner_password_optional), password = true)
+                SwitchRow(stringResource(R.string.allow_print), null, pr) { pr = it }
+                SwitchRow(stringResource(R.string.allow_copy), null, cp) { cp = it }
+                SwitchRow(stringResource(R.string.allow_modify), null, md) { md = it }
+                Hint(stringResource(R.string.protect_hint))
+            }
+        }
+
+        Dlg.Compress -> {
+            var level by remember { mutableStateOf(CompressLevel.BALANCED) }
+            SignumDialog(stringResource(R.string.compress), dismiss, stringResource(R.string.start), { st.dialog = null; a.compress(level) }) {
+                listOf(CompressLevel.LOSSLESS to R.string.compress_lossless, CompressLevel.BALANCED to R.string.compress_balanced, CompressLevel.STRONG to R.string.compress_strong).forEach { (l, t) ->
+                    SButton(stringResource(t), { level = l }, Modifier.fillMaxWidth().padding(vertical = 3.dp), selected = level == l)
+                }
+                Hint(stringResource(R.string.compress_hint))
+            }
+        }
+
+        Dlg.Export -> SignumDialog(stringResource(R.string.export), dismiss, dismissLabel = stringResource(R.string.close)) {
+            SButton(stringResource(R.string.export_png), { st.dialog = null; a.exportImages(true, 150) }, Modifier.fillMaxWidth().padding(vertical = 3.dp))
+            SButton(stringResource(R.string.export_jpg), { st.dialog = null; a.exportImages(false, 150) }, Modifier.fillMaxWidth().padding(vertical = 3.dp))
+            SButton(stringResource(R.string.export_png_hi), { st.dialog = null; a.exportImages(true, 300) }, Modifier.fillMaxWidth().padding(vertical = 3.dp))
+            SButton(stringResource(R.string.export_txt), { st.dialog = null; a.exportText() }, Modifier.fillMaxWidth().padding(vertical = 3.dp))
+            SButton(stringResource(R.string.extract_images), { st.dialog = null; a.extractImages() }, Modifier.fillMaxWidth().padding(vertical = 3.dp))
+        }
+
+        Dlg.Info -> {
+            val inf = s.info
+            SignumDialog(stringResource(R.string.doc_info), dismiss, dismissLabel = stringResource(R.string.close)) {
+                Text(s.name, color = c.text)
+                Text(stringResource(R.string.info_pages, s.geoms.size), color = c.text2)
+                Text(stringResource(R.string.info_size, FileIO.human(s.current.rev.length())), color = c.text2)
+                if (inf != null) {
+                    if (s.password != null) Text(stringResource(R.string.info_was_protected), color = c.text2)
+                    if (inf.hasForm) Text(stringResource(R.string.info_form), color = c.text2)
+                    if (inf.hasXfa) Text(stringResource(R.string.xfa_warning), color = c.error)
+                    if (inf.hasSignatures) Text(stringResource(R.string.info_signed), color = c.error)
+                    if (!inf.canModify) Text(stringResource(R.string.info_restricted), color = c.error)
+                }
+                if (!s.sourceWritable) Hint(stringResource(R.string.info_read_only))
+            }
+        }
+
+        Dlg.SigWarn -> SignumDialog(stringResource(R.string.notice), dismiss, stringResource(R.string.ok), dismiss) {
+            Text(stringResource(R.string.sig_warning), color = c.text)
+        }
+
+        Dlg.Restricted -> SignumDialog(stringResource(R.string.notice), dismiss, stringResource(R.string.ok), dismiss) {
+            Text(stringResource(R.string.restricted_text), color = c.text)
+        }
+
+        Dlg.SigChooser -> SignumDialogFull(dismiss) {
+            SignatureLibraryScreen(pickMode = true, onPicked = { sig ->
+                st.dialog = null
+                val w = 150f; val h = w * sig.h / maxOf(1, sig.w)
+                st.pendingPlace = Overlay(newId(), OverlayKind.SIGNATURE, 0, 0f, 0f, w, h, ref = sig.id, lockAspect = true)
+                if (st.mode == WsMode.VIEW || st.mode == WsMode.ANNOTATE) st.mode = WsMode.SIGN
+            }, onClose = dismiss)
+        }
+    }
+}
+
+@Composable
+fun SignumDialogFull(onDismiss: () -> Unit, content: @Composable () -> Unit) {
+    androidx.compose.ui.window.Dialog(onDismissRequest = onDismiss, properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false)) {
+        Box(Modifier.fillMaxWidth().heightIn(max = 2000.dp).background(LocalSignum.current.background)) { content() }
+    }
+}
+
+@Composable
+fun sliderColors() = LocalSignum.current.let { c ->
+    SliderDefaults.colors(thumbColor = c.text, activeTrackColor = c.text, inactiveTrackColor = c.separator)
+}
+
+@Composable
+fun ColorRow(selected: Int, onPick: (Int) -> Unit) {
+    val c = LocalSignum.current
+    Row(Modifier.padding(vertical = 6.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        listOf(0xFF000000.toInt(), 0xFF1A237E.toInt(), 0xFF1565C0.toInt(), 0xFFD32F2F.toInt(), 0xFF2E7D32.toInt(), 0xFF757575.toInt()).forEach { col ->
+            Box(
+                Modifier.size(36.dp).clip(RoundedCornerShape(18.dp)).background(Color(col))
+                    .border(if (selected == col) 3.dp else 1.dp, if (selected == col) c.accent else c.separator, RoundedCornerShape(18.dp))
+                    .clickable { onPick(col) }
+            )
+        }
+    }
+}
+
+@Composable
+private fun FormsDialog(st: WsState, dismiss: () -> Unit) {
+    val c = LocalSignum.current
+    val s = st.s
+    var fields by remember { mutableStateOf<List<FieldInfo>?>(null) }
+    val values = remember { mutableStateMapOf<String, String>() }
+    var flatten by remember { mutableStateOf(false) }
+    LaunchedEffect(s.current.rev) {
+        fields = runCatching { withContext(Dispatchers.IO) { PdfTools.readFields(s.current.rev) } }.getOrDefault(emptyList())
+        fields?.forEach { values[it.name] = it.value }
+    }
+    val editable = fields.orEmpty().filter { it.type != FieldType.SIGNATURE }
+    SignumDialog(stringResource(R.string.t_forms), dismiss, if (editable.isNotEmpty()) stringResource(R.string.apply) else null, {
+        val changed = editable.filter { values[it.name] != it.value && !it.readOnly }.associate { it.name to (values[it.name] ?: "") }
+        st.dialog = null
+        if (changed.isEmpty() && !flatten) return@SignumDialog
+        App.launchBusy(App.str(R.string.applying)) {
+            var failed = emptyList<String>()
+            s.commitNative { a, b -> failed = PdfTools.fillFields(a, b, changed, flatten) }
+            App.toast(if (failed.isEmpty()) App.str(R.string.forms_saved) else App.str(R.string.forms_partial, failed.size))
+        }
+    }) {
+        val f = fields
+        when {
+            f == null -> Text(stringResource(R.string.loading), color = c.text2)
+            s.info?.hasXfa == true && f.isEmpty() -> Text(stringResource(R.string.xfa_warning), color = c.error)
+            f.isEmpty() -> Text(stringResource(R.string.no_form_fields), color = c.text2)
+            else -> {
+                if (s.info?.hasXfa == true) Text(stringResource(R.string.xfa_warning), color = c.error)
+                f.forEach { fi ->
+                    val label = fi.name + if (fi.page >= 0) " · " + stringResource(R.string.page_n, fi.page + 1) else ""
+                    when (fi.type) {
+                        FieldType.TEXT -> STextField(values[fi.name] ?: "", { values[fi.name] = it }, label)
+                        FieldType.CHECK -> SwitchRow(label, null, (values[fi.name] ?: "").let { it.isNotEmpty() && it != "Off" && it != "false" }) { values[fi.name] = it.toString() }
+                        FieldType.RADIO, FieldType.CHOICE -> {
+                            Text(label, color = c.text2, modifier = Modifier.padding(top = 8.dp))
+                            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                fi.options.take(6).forEach { o -> SButton(o, { values[fi.name] = o }, selected = values[fi.name] == o) }
+                            }
+                        }
+                        FieldType.SIGNATURE -> Hint(stringResource(R.string.cert_sig_field, fi.name))
+                        FieldType.OTHER -> Unit
+                    }
+                }
+                SwitchRow(stringResource(R.string.flatten_form), stringResource(R.string.flatten_form_sub), flatten) { flatten = it }
+            }
+        }
+    }
+}
+

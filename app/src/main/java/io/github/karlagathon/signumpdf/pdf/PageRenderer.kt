@@ -1,0 +1,65 @@
+package io.github.karlagathon.signumpdf.pdf
+
+import android.graphics.Bitmap
+import android.graphics.Color
+import android.graphics.pdf.PdfRenderer
+import android.os.ParcelFileDescriptor
+import android.util.LruCache
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
+import java.io.Closeable
+import java.io.File
+
+/**
+ * Renders pages of one revision file with the platform PDF renderer (PDFium). Bitmaps are derived data only;
+ * the PDF file is the canonical document. Memory is bounded by an LRU cache sized in bytes.
+ */
+class PageRenderer(val file: File) : Closeable {
+    private val pfd = ParcelFileDescriptor.open(file, ParcelFileDescriptor.MODE_READ_ONLY)
+    private val renderer = PdfRenderer(pfd)
+    private val lock = Mutex()
+    private val cacheBytes = (Runtime.getRuntime().maxMemory() / 6).toInt().coerceIn(16 shl 20, 160 shl 20)
+    private val cache = object : LruCache<String, Bitmap>(cacheBytes) {
+        override fun sizeOf(key: String, value: Bitmap) = value.byteCount
+    }
+    @Volatile private var closed = false
+    val pageCount: Int = renderer.pageCount
+
+    fun cached(page: Int, widthPx: Int): Bitmap? = cache.get("$page@$widthPx")
+
+    suspend fun render(page: Int, widthPx: Int, heightPx: Int): Bitmap? = withContext(Dispatchers.IO) {
+        val key = "$page@$widthPx"
+        cache.get(key)?.let { return@withContext it }
+        lock.withLock {
+            if (closed || page !in 0 until pageCount) return@withLock null
+            val w = widthPx.coerceIn(16, 4096); val h = heightPx.coerceIn(16, 6144)
+            val bmp = try { Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888) } catch (e: OutOfMemoryError) { cache.evictAll(); return@withLock null }
+            bmp.eraseColor(Color.WHITE)
+            renderer.openPage(page).use { it.render(bmp, null, null, PdfRenderer.Page.RENDER_MODE_FOR_DISPLAY) }
+            cache.put(key, bmp)
+            bmp
+        }
+    }
+
+    /** Blocking render for exports / OCR (caller already on a worker thread). */
+    fun renderBlocking(page: Int, widthPx: Int, heightPx: Int, print: Boolean = false): Bitmap? = synchronized(this) {
+        if (closed) return null
+        val bmp = Bitmap.createBitmap(widthPx.coerceIn(16, 5000), heightPx.coerceIn(16, 7000), Bitmap.Config.ARGB_8888)
+        bmp.eraseColor(Color.WHITE)
+        kotlinx.coroutines.runBlocking {
+            lock.withLock {
+                renderer.openPage(page).use {
+                    it.render(bmp, null, null, if (print) PdfRenderer.Page.RENDER_MODE_FOR_PRINT else PdfRenderer.Page.RENDER_MODE_FOR_DISPLAY)
+                }
+            }
+        }
+        bmp
+    }
+
+    override fun close() {
+        if (closed) return
+        kotlinx.coroutines.runBlocking { lock.withLock { closed = true; cache.evictAll(); runCatching { renderer.close() }; runCatching { pfd.close() } } }
+    }
+}

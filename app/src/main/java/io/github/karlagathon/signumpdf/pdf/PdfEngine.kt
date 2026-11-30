@@ -1,0 +1,439 @@
+package io.github.karlagathon.signumpdf.pdf
+
+import android.content.Context
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
+import com.tom_roush.pdfbox.contentstream.operator.Operator
+import com.tom_roush.pdfbox.cos.COSArray
+import com.tom_roush.pdfbox.cos.COSBase
+import com.tom_roush.pdfbox.cos.COSFloat
+import com.tom_roush.pdfbox.cos.COSName
+import com.tom_roush.pdfbox.cos.COSString
+import com.tom_roush.pdfbox.io.MemoryUsageSetting
+import com.tom_roush.pdfbox.pdfparser.PDFStreamParser
+import com.tom_roush.pdfbox.pdfwriter.ContentStreamWriter
+import com.tom_roush.pdfbox.pdmodel.PDDocument
+import com.tom_roush.pdfbox.pdmodel.PDPage
+import com.tom_roush.pdfbox.pdmodel.PDPageContentStream
+import com.tom_roush.pdfbox.pdmodel.common.PDRectangle
+import com.tom_roush.pdfbox.pdmodel.common.PDStream
+import com.tom_roush.pdfbox.pdmodel.encryption.AccessPermission
+import com.tom_roush.pdfbox.pdmodel.encryption.InvalidPasswordException
+import com.tom_roush.pdfbox.pdmodel.encryption.StandardProtectionPolicy
+import com.tom_roush.pdfbox.pdmodel.font.PDFont
+import com.tom_roush.pdfbox.pdmodel.font.PDType0Font
+import com.tom_roush.pdfbox.pdmodel.font.PDVectorFont
+import com.tom_roush.pdfbox.pdmodel.graphics.image.JPEGFactory
+import com.tom_roush.pdfbox.pdmodel.graphics.image.LosslessFactory
+import com.tom_roush.pdfbox.pdmodel.graphics.image.PDImageXObject
+import com.tom_roush.pdfbox.pdmodel.graphics.state.PDExtendedGraphicsState
+import com.tom_roush.pdfbox.pdmodel.interactive.action.PDActionGoTo
+import com.tom_roush.pdfbox.pdmodel.interactive.action.PDActionURI
+import com.tom_roush.pdfbox.pdmodel.interactive.annotation.PDAnnotationLink
+import com.tom_roush.pdfbox.pdmodel.interactive.annotation.PDAnnotationRubberStamp
+import com.tom_roush.pdfbox.pdmodel.interactive.annotation.PDAppearanceDictionary
+import com.tom_roush.pdfbox.pdmodel.interactive.annotation.PDAppearanceStream
+import com.tom_roush.pdfbox.pdmodel.interactive.documentnavigation.destination.PDPageDestination
+import com.tom_roush.pdfbox.pdmodel.interactive.form.PDSignatureField
+import com.tom_roush.pdfbox.text.PDFTextStripper
+import com.tom_roush.pdfbox.util.Matrix
+import java.io.ByteArrayInputStream
+import java.io.File
+import java.io.InputStream
+import kotlin.math.cos
+import kotlin.math.max
+import kotlin.math.sin
+
+/**
+ * Real PDF engine operations on files (PdfBox-Android). Every operation reads one file and writes a NEW file;
+ * the input is never modified. Callers run these off the main thread.
+ */
+object PdfEngine {
+    private lateinit var app: Context
+    fun init(ctx: Context) { app = ctx.applicationContext }
+
+    fun fontStream(bold: Boolean = false): InputStream =
+        app.assets.open(if (bold) "fonts/DejaVuSans-Bold.ttf" else "fonts/DejaVuSans.ttf")
+
+    fun loadFont(doc: PDDocument, bold: Boolean = false): PDType0Font = fontStream(bold).use { PDType0Font.load(doc, it) }
+
+    fun open(file: File, password: String? = null): PDDocument = try {
+        PDDocument.load(file, password ?: "", MemoryUsageSetting.setupMixed(48L * 1024 * 1024))
+    } catch (e: InvalidPasswordException) {
+        throw PdfPasswordException()
+    }
+
+    inline fun <T> withDoc(file: File, password: String? = null, block: (PDDocument) -> T): T {
+        val d = open(file, password)
+        try { return block(d) } finally { d.close() }
+    }
+
+    /** Saves to [out] and checks the result opens again with the expected page count. */
+    fun saveVerified(doc: PDDocument, out: File, expectPages: Int = doc.numberOfPages) {
+        out.parentFile?.mkdirs()
+        val tmp = File(out.parentFile, out.name + ".part")
+        doc.save(tmp)
+        val n = withDoc(tmp) { it.numberOfPages }
+        if (n != expectPages) { tmp.delete(); error("verification failed: $n != $expectPages pages") }
+        if (out.exists()) out.delete()
+        if (!tmp.renameTo(out)) { tmp.copyTo(out, overwrite = true); tmp.delete() }
+    }
+
+    fun geom(page: PDPage): PageGeom {
+        val cb = page.cropBox
+        val r = ((page.rotation % 360) + 360) % 360
+        return PageGeom(cb.lowerLeftX, cb.lowerLeftY, cb.upperRightX, cb.upperRightY, if (r % 90 == 0) r else 0)
+    }
+
+    fun geoms(file: File): List<PageGeom> = withDoc(file) { d -> d.pages.map { geom(it) } }
+
+    fun needsPassword(file: File): Boolean = try { withDoc(file) { false } } catch (e: PdfPasswordException) { true }
+
+    fun info(file: File): DocInfo = withDoc(file) { d ->
+        val form = d.documentCatalog.acroForm
+        val sigs = runCatching { form?.fieldTree?.any { it is PDSignatureField && it.cosObject.getDictionaryObject(COSName.V) != null } ?: false }.getOrDefault(false)
+        DocInfo(
+            pageCount = d.numberOfPages,
+            encrypted = d.isEncrypted,
+            hasSignatures = sigs,
+            hasXfa = runCatching { form?.hasXFA() ?: false }.getOrDefault(false),
+            hasForm = form != null && runCatching { form.fields.isNotEmpty() }.getOrDefault(false),
+            canModify = runCatching { d.currentAccessPermission.canModify() }.getOrDefault(true),
+        )
+    }
+
+    /** Removes the protection of a file the user has the password for (working copy only). */
+    fun decryptTo(src: File, password: String, out: File) {
+        withDoc(src, password) { d ->
+            d.isAllSecurityToBeRemoved = true
+            saveVerified(d, out)
+        }
+    }
+
+    // ---------------------------------------------------------------- scanning
+
+    fun scanPage(file: File, pageIndex: Int): PageScan = withDoc(file) { d ->
+        val page = d.getPage(pageIndex)
+        val g = geom(page)
+        val sc = ContentScanner(page, g).scan()
+        val runs = sc.runs().map { it.first }
+        val imgs = sc.images.map { ImageObj(it.opIndex, it.bounds, it.pxW, it.pxH) }
+        val links = runCatching {
+            page.annotations.filterIsInstance<PDAnnotationLink>().mapNotNull { l ->
+                val r = l.rectangle ?: return@mapNotNull null
+                val p1 = g.toDisplay(r.lowerLeftX, r.lowerLeftY); val p2 = g.toDisplay(r.upperRightX, r.upperRightY)
+                val bounds = RectF2(minOf(p1[0], p2[0]), minOf(p1[1], p2[1]), maxOf(p1[0], p2[0]), maxOf(p1[1], p2[1]))
+                when (val a = runCatching { l.action }.getOrNull()) {
+                    is PDActionURI -> LinkObj(bounds, a.uri, null)
+                    is PDActionGoTo -> (a.destination as? PDPageDestination)?.let { LinkObj(bounds, null, it.retrievePageNumber()) }
+                    else -> (runCatching { l.destination }.getOrNull() as? PDPageDestination)?.let { LinkObj(bounds, null, it.retrievePageNumber()) }
+                }
+            }
+        }.getOrDefault(emptyList())
+        PageScan(runs, imgs, links, runs.isNotEmpty() || sc.nestedTextSeen)
+    }
+
+    // ---------------------------------------------------------------- native content editing
+
+    private class Tokens(val list: MutableList<Any>) {
+        val opPos: IntArray = list.indices.filter { list[it] is Operator }.toIntArray()
+        fun pos(opIndex: Int) = opPos.getOrElse(opIndex) { -1 }
+    }
+
+    private fun tokens(page: PDPage): Tokens {
+        val p = PDFStreamParser(page)
+        p.parse()
+        @Suppress("UNCHECKED_CAST")
+        return Tokens(ArrayList(p.tokens as List<Any>))
+    }
+
+    private fun writeTokens(doc: PDDocument, page: PDPage, list: List<Any>) {
+        val s = PDStream(doc)
+        s.createOutputStream(COSName.FLATE_DECODE).use { ContentStreamWriter(it).writeTokens(list) }
+        page.setContents(s)
+    }
+
+    /** Encodes text in the run's own font; null when the embedded font cannot show every character. */
+    private fun encodeNative(font: PDFont, text: String): ByteArray? {
+        val bytes = try { font.encode(text) } catch (e: Exception) { return null }
+        val ins = ByteArrayInputStream(bytes)
+        val decoded = StringBuilder()
+        while (ins.available() > 0) {
+            val code = try { font.readCode(ins) } catch (e: Exception) { return null }
+            if (font is PDVectorFont && !runCatching { font.hasGlyph(code) }.getOrDefault(false)) return null
+            decoded.append(runCatching { font.toUnicode(code) }.getOrNull() ?: return null)
+        }
+        return if (decoded.toString() == text) bytes else null
+    }
+
+    private fun setOpText(t: Tokens, opIndex: Int, bytes: ByteArray) {
+        val p = t.pos(opIndex)
+        if (p <= 0) throw UnsupportedEditException("operator not found")
+        val op = (t.list[p] as Operator).name
+        when (op) {
+            "Tj", "'", "\"" -> t.list[p - 1] = COSString(bytes)
+            "TJ" -> t.list[p - 1] = COSArray().apply { add(COSString(bytes)) }
+            else -> throw UnsupportedEditException("not a text operator: $op")
+        }
+    }
+
+    private fun pageText(doc: PDDocument, pageIndex: Int): String {
+        val s = PDFTextStripper(); s.startPage = pageIndex + 1; s.endPage = pageIndex + 1
+        return s.getText(doc)
+    }
+
+    private fun norm(s: String) = s.replace(Regex("\\s+"), "")
+
+    /**
+     * Replaces the text of an existing line. First tries the original embedded font (true native edit);
+     * if it lacks glyphs, removes the original operators and writes the new text with an embedded licensed
+     * font at the same position/size (reported as SUBSTITUTED). Result is verified by text re-extraction.
+     */
+    fun replaceText(src: File, out: File, pageIndex: Int, opIndices: List<Int>, newText: String, password: String? = null): EditResult =
+        withDoc(src, password) { d ->
+            val page = d.getPage(pageIndex)
+            val g = geom(page)
+            val sc = ContentScanner(page, g).scan()
+            val run = sc.runs().firstOrNull { it.first.opIndices == opIndices } ?: throw UnsupportedEditException("text changed")
+            val glyphs = run.second
+            val oldText = run.first.text
+            val before = pageText(d, pageIndex)
+            val t = tokens(page)
+            val font = glyphs.first().font
+            val native = if (glyphs.all { it.font === font }) encodeNative(font, newText) else null
+            val mode: EditMode
+            if (native != null) {
+                setOpText(t, opIndices.first(), native)
+                opIndices.drop(1).forEach { setOpText(t, it, ByteArray(0)) }
+                writeTokens(d, page, t.list)
+                mode = EditMode.NATIVE
+            } else {
+                opIndices.forEach { setOpText(t, it, ByteArray(0)) }
+                writeTokens(d, page, t.list)
+                if (newText.isNotEmpty()) {
+                    val f = glyphs.first()
+                    val m = f.trm
+                    val newFont = loadFont(d)
+                    PDPageContentStream(d, page, PDPageContentStream.AppendMode.APPEND, true, true).use { cs ->
+                        cs.beginText()
+                        cs.setFont(newFont, 1f)
+                        setFill(cs, f.color)
+                        cs.setTextMatrix(Matrix(m[0], m[1], m[2], m[3], m[4], m[5]))
+                        cs.showText(newText)
+                        cs.endText()
+                    }
+                }
+                mode = EditMode.SUBSTITUTED
+            }
+            saveVerified(d, out)
+            // verification: new text extractable, old occurrence removed
+            val verified = withDoc(out) { o ->
+                val after = pageText(o, pageIndex)
+                val newOk = newText.isBlank() || norm(after).contains(norm(newText))
+                val oldGone = norm(newText).contains(norm(oldText)) ||
+                    Regex.escape(norm(oldText)).toRegex().findAll(norm(after)).count() < Regex.escape(norm(oldText)).toRegex().findAll(norm(before)).count()
+                newOk && oldGone
+            }
+            EditResult(mode, verified, run.first.fontName)
+        }
+
+    /** Removes an image drawn by the page (the Do operator), or moves/resizes it by rewriting its matrix. */
+    fun transformImage(src: File, out: File, pageIndex: Int, opIndex: Int, newBounds: RectF2?, password: String? = null) =
+        withDoc(src, password) { d ->
+            val page = d.getPage(pageIndex)
+            val g = geom(page)
+            val sc = ContentScanner(page, g).scan()
+            val img = sc.images.firstOrNull { it.opIndex == opIndex } ?: throw UnsupportedEditException("image changed")
+            val t = tokens(page)
+            val p = t.pos(opIndex)
+            if (p <= 0 || (t.list[p] as Operator).name != "Do") throw UnsupportedEditException("not an image operator")
+            val nameTok = t.list[p - 1]
+            if (newBounds == null) {
+                t.list.removeAt(p); t.list.removeAt(p - 1)
+            } else {
+                // old/new boxes in user space (axis-aligned because /Rotate is a multiple of 90)
+                fun userBox(r: RectF2): FloatArray {
+                    val a = g.toUser(r.left, r.top); val b = g.toUser(r.right, r.bottom)
+                    return floatArrayOf(minOf(a[0], b[0]), minOf(a[1], b[1]), maxOf(a[0], b[0]), maxOf(a[1], b[1]))
+                }
+                val o = userBox(img.bounds); val n = userBox(newBounds)
+                val sx = (n[2] - n[0]) / max(0.01f, o[2] - o[0]); val sy = (n[3] - n[1]) / max(0.01f, o[3] - o[1])
+                val pMat = floatArrayOf(sx, 0f, 0f, sy, n[0] - sx * o[0], n[1] - sy * o[1])
+                val nMat = Affine.mul(Affine.mul(img.ctm, pMat), Affine.inv(img.ctm))
+                val repl = ArrayList<Any>()
+                repl += Operator.getOperator("q")
+                nMat.forEach { repl += COSFloat(it) }
+                repl += Operator.getOperator("cm")
+                repl += nameTok
+                repl += Operator.getOperator("Do")
+                repl += Operator.getOperator("Q")
+                t.list.removeAt(p); t.list.removeAt(p - 1)
+                t.list.addAll(p - 1, repl)
+            }
+            writeTokens(d, page, t.list)
+            saveVerified(d, out)
+        }
+
+    // ---------------------------------------------------------------- overlays -> real PDF content
+
+    private fun setFill(cs: PDPageContentStream, argb: Int) {
+        cs.setNonStrokingColor(((argb shr 16) and 255) / 255f, ((argb shr 8) and 255) / 255f, (argb and 255) / 255f)
+    }
+
+    private fun setStroke(cs: PDPageContentStream, argb: Int) {
+        cs.setStrokingColor(((argb shr 16) and 255) / 255f, ((argb shr 8) and 255) / 255f, (argb and 255) / 255f)
+    }
+
+    /** Corners of an overlay (display space): bottom-left, bottom-right, top-left in the object's own frame. */
+    private fun frame(o: Overlay, g: PageGeom): FloatArray {
+        val rad = Math.toRadians(o.rotation.toDouble())
+        val cs = cos(rad).toFloat(); val sn = sin(rad).toFloat()
+        fun rot(x: Float, y: Float) = floatArrayOf(o.cx + x * cs - y * sn, o.cy + x * sn + y * cs)
+        val bl = rot(-o.w / 2, o.h / 2); val br = rot(o.w / 2, o.h / 2); val tl = rot(-o.w / 2, -o.h / 2)
+        val ubl = g.toUser(bl[0], bl[1]); val ubr = g.toUser(br[0], br[1]); val utl = g.toUser(tl[0], tl[1])
+        // image-unit-square matrix: (0,0)->bl, (1,0)->br, (0,1)->tl
+        return floatArrayOf(ubr[0] - ubl[0], ubr[1] - ubl[1], utl[0] - ubl[0], utl[1] - ubl[1], ubl[0], ubl[1])
+    }
+
+    private fun unitFrame(o: Overlay, g: PageGeom): FloatArray {
+        val f = frame(o, g)
+        return floatArrayOf(f[0] / o.w, f[1] / o.w, f[2] / o.h, f[3] / o.h, f[4], f[5])
+    }
+
+    private fun imageFor(doc: PDDocument, bmp: Bitmap): PDImageXObject =
+        if (bmp.hasAlpha()) LosslessFactory.createFromImage(doc, bmp) else JPEGFactory.createFromImage(doc, bmp, 0.92f)
+
+    private fun bboxUser(o: Overlay, g: PageGeom): PDRectangle {
+        val f = frame(o, g)
+        val xs = floatArrayOf(f[4], f[4] + f[0], f[4] + f[2], f[4] + f[0] + f[2])
+        val ys = floatArrayOf(f[5], f[5] + f[1], f[5] + f[3], f[5] + f[1] + f[3])
+        return PDRectangle(xs.min(), ys.min(), xs.max() - xs.min(), ys.max() - ys.min())
+    }
+
+    /**
+     * Writes all overlays into [out]. Signatures/images are image XObjects with soft-mask alpha (no white box).
+     * If [stampSignatures] is true, signatures become standard rubber-stamp annotations (movable in other PDF apps).
+     */
+    fun export(
+        src: File, out: File, overlays: List<Overlay>, bitmapFor: (Overlay) -> Bitmap?,
+        stampSignatures: Boolean, password: String? = null, encryptWith: String? = null,
+    ) = withDoc(src, password) { d ->
+        if (d.isEncrypted) d.isAllSecurityToBeRemoved = true
+        val fonts = HashMap<Boolean, PDType0Font>()
+        overlays.groupBy { it.page }.forEach { (pi, list) ->
+            if (pi !in 0 until d.numberOfPages) return@forEach
+            val page = d.getPage(pi)
+            val g = geom(page)
+            PDPageContentStream(d, page, PDPageContentStream.AppendMode.APPEND, true, true).use { cs ->
+                for (o in list) {
+                    when (o.kind) {
+                        OverlayKind.IMAGE, OverlayKind.SIGNATURE -> {
+                            val bmp = bitmapFor(o) ?: continue
+                            val img = imageFor(d, bmp)
+                            val m = frame(o, g)
+                            if (o.kind == OverlayKind.SIGNATURE && stampSignatures) {
+                                val stamp = PDAnnotationRubberStamp()
+                                val rect = bboxUser(o, g)
+                                stamp.rectangle = rect
+                                stamp.annotationName = "signum-sig-" + o.id
+                                stamp.isPrinted = true
+                                val ap = PDAppearanceStream(d)
+                                ap.bBox = rect
+                                ap.resources = com.tom_roush.pdfbox.pdmodel.PDResources()
+                                PDPageContentStream(d, ap).use { acs ->
+                                    acs.saveGraphicsState()
+                                    acs.transform(Matrix(m[0], m[1], m[2], m[3], m[4], m[5]))
+                                    acs.drawImage(img, 0f, 0f, 1f, 1f)
+                                    acs.restoreGraphicsState()
+                                }
+                                stamp.appearance = PDAppearanceDictionary().apply { setNormalAppearance(ap) }
+                                val annots = page.annotations
+                                annots.add(stamp)
+                                page.annotations = annots
+                            } else {
+                                cs.saveGraphicsState()
+                                cs.transform(Matrix(m[0], m[1], m[2], m[3], m[4], m[5]))
+                                cs.drawImage(img, 0f, 0f, 1f, 1f)
+                                cs.restoreGraphicsState()
+                            }
+                        }
+                        OverlayKind.TEXT -> {
+                            val font = fonts.getOrPut(o.bold) { loadFont(d, o.bold) }
+                            val u = unitFrame(o, g)
+                            val lines = o.text.split('\n')
+                            cs.beginText()
+                            cs.setFont(font, o.fontSize)
+                            setFill(cs, o.color)
+                            lines.forEachIndexed { i, line ->
+                                val down = o.h - (o.fontSize * 1.0f + i * o.fontSize * 1.25f) // from bottom-left upwards
+                                cs.setTextMatrix(Matrix(u[0], u[1], u[2], u[3], u[4] + u[2] * down + u[0] * 2f, u[5] + u[3] * down + u[1] * 2f))
+                                cs.showText(line)
+                            }
+                            cs.endText()
+                        }
+                        OverlayKind.RECT, OverlayKind.ELLIPSE, OverlayKind.LINE -> {
+                            val u = unitFrame(o, g)
+                            cs.saveGraphicsState()
+                            cs.transform(Matrix(u[0], u[1], u[2], u[3], u[4], u[5]))
+                            setStroke(cs, o.color)
+                            cs.setLineWidth(o.strokeWidth)
+                            when (o.kind) {
+                                OverlayKind.RECT -> cs.addRect(0f, 0f, o.w, o.h)
+                                OverlayKind.ELLIPSE -> ellipse(cs, o.w, o.h)
+                                else -> { cs.moveTo(0f, o.h / 2); cs.lineTo(o.w, o.h / 2) }
+                            }
+                            cs.stroke()
+                            cs.restoreGraphicsState()
+                        }
+                        OverlayKind.INK -> {
+                            if (o.points.size < 4) continue
+                            cs.saveGraphicsState()
+                            setStroke(cs, o.color)
+                            cs.setLineWidth(o.strokeWidth)
+                            cs.setLineCapStyle(1); cs.setLineJoinStyle(1)
+                            val p0 = g.toUser(o.points[0], o.points[1])
+                            cs.moveTo(p0[0], p0[1])
+                            var i = 2
+                            while (i + 1 < o.points.size) {
+                                val p = g.toUser(o.points[i], o.points[i + 1]); cs.lineTo(p[0], p[1]); i += 2
+                            }
+                            cs.stroke()
+                            cs.restoreGraphicsState()
+                        }
+                    }
+                }
+            }
+        }
+        if (encryptWith != null) protect(d, encryptWith, encryptWith)
+        saveVerified(d, out)
+    }
+
+    private fun ellipse(cs: PDPageContentStream, w: Float, h: Float) {
+        val k = 0.5523f; val rx = w / 2; val ry = h / 2; val cx = rx; val cy = ry
+        cs.moveTo(cx + rx, cy)
+        cs.curveTo(cx + rx, cy + k * ry, cx + k * rx, cy + ry, cx, cy + ry)
+        cs.curveTo(cx - k * rx, cy + ry, cx - rx, cy + k * ry, cx - rx, cy)
+        cs.curveTo(cx - rx, cy - k * ry, cx - k * rx, cy - ry, cx, cy - ry)
+        cs.curveTo(cx + k * rx, cy - ry, cx + rx, cy - k * ry, cx + rx, cy)
+        cs.closePath()
+    }
+
+    fun protect(d: PDDocument, userPw: String, ownerPw: String, allowPrint: Boolean = true, allowCopy: Boolean = true, allowModify: Boolean = true) {
+        val ap = AccessPermission()
+        ap.setCanPrint(allowPrint); ap.setCanExtractContent(allowCopy); ap.setCanModify(allowModify)
+        val pol = StandardProtectionPolicy(ownerPw, userPw, ap)
+        pol.encryptionKeyLength = 256
+        d.protect(pol)
+    }
+
+    fun decodeBitmapFile(path: String, maxSide: Int = 2400): Bitmap? {
+        val o = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+        BitmapFactory.decodeFile(path, o)
+        var s = 1
+        while (max(o.outWidth, o.outHeight) / s > maxSide) s *= 2
+        return BitmapFactory.decodeFile(path, BitmapFactory.Options().apply { inSampleSize = s })
+    }
+
+    @Suppress("unused")
+    private fun cos0(b: COSBase?) = b
+}

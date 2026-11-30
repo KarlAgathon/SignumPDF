@@ -1,0 +1,366 @@
+package io.github.karlagathon.signumpdf.ui.tools
+
+import android.annotation.SuppressLint
+import android.content.Context
+import android.net.Uri
+import android.print.PrintAttributes
+import android.print.PrintManager
+import android.webkit.WebResourceRequest
+import android.webkit.WebResourceResponse
+import android.webkit.WebView
+import android.webkit.WebViewClient
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Block
+import androidx.compose.material.icons.outlined.CheckCircleOutline
+import androidx.compose.material.icons.outlined.Print
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.viewinterop.AndroidView
+import androidx.compose.ui.graphics.asImageBitmap
+import com.tom_roush.pdfbox.pdmodel.PDDocument
+import com.tom_roush.pdfbox.pdmodel.PDPage
+import com.tom_roush.pdfbox.pdmodel.common.PDRectangle
+import io.github.karlagathon.signumpdf.R
+import io.github.karlagathon.signumpdf.io.FileIO
+import io.github.karlagathon.signumpdf.pdf.PageRenderer
+import io.github.karlagathon.signumpdf.pdf.PdfEngine
+import io.github.karlagathon.signumpdf.pdf.PdfTools
+import io.github.karlagathon.signumpdf.ui.App
+import io.github.karlagathon.signumpdf.ui.Screen
+import io.github.karlagathon.signumpdf.ui.StartAction
+import io.github.karlagathon.signumpdf.ui.WsMode
+import io.github.karlagathon.signumpdf.ui.components.Hint
+import io.github.karlagathon.signumpdf.ui.components.SButton
+import io.github.karlagathon.signumpdf.ui.components.STextField
+import io.github.karlagathon.signumpdf.ui.components.ScreenColumn
+import io.github.karlagathon.signumpdf.ui.components.SectionTitle
+import io.github.karlagathon.signumpdf.ui.components.SignumDialog
+import io.github.karlagathon.signumpdf.ui.components.SignumTopBar
+import io.github.karlagathon.signumpdf.ui.theme.Dims
+import io.github.karlagathon.signumpdf.ui.theme.LocalSignum
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import java.io.ByteArrayInputStream
+import java.io.File
+import kotlin.math.roundToInt
+
+private class Direction(val title: Int, val available: Boolean, val note: Int, val run: () -> Unit)
+
+@Composable
+fun ConvertScreen() {
+    val c = LocalSignum.current
+    var htmlUri by remember { mutableStateOf<Uri?>(null) }
+    var info by remember { mutableStateOf<Int?>(null) }
+    var pdfImg by remember { mutableStateOf<Pair<File, String>?>(null) }
+    var pendingOut by remember { mutableStateOf<File?>(null) }
+
+    val saveZip = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/zip")) { u ->
+        val f = pendingOut; pendingOut = null
+        if (u != null && f != null) App.launchBusy(App.str(R.string.saving)) { withContext(Dispatchers.IO) { FileIO.writeToUri(App.appCtx, f, u); f.delete() }; App.toast(App.str(R.string.saved)) }
+    }
+    val saveTxt = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("text/plain")) { u ->
+        val f = pendingOut; pendingOut = null
+        if (u != null && f != null) App.launchBusy(App.str(R.string.saving)) { withContext(Dispatchers.IO) { FileIO.writeToUri(App.appCtx, f, u); f.delete() }; App.toast(App.str(R.string.saved)) }
+    }
+    val pickTxt = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { u ->
+        u ?: return@rememberLauncherForActivityResult
+        App.launchBusy(App.str(R.string.converting)) {
+            val (f, name) = copyTemp(u)
+            if (f.length() > 8L shl 20) { App.toast(App.str(R.string.err_too_large)); return@launchBusy }
+            val out = File(App.appCtx.cacheDir, "tmp/txt_${System.nanoTime()}.pdf")
+            withContext(Dispatchers.IO) { PdfTools.textToPdf(f.readText(Charsets.UTF_8), out); f.delete() }
+            App.openFile(out, FileIO.baseName(name) + ".pdf") { App.go(Screen.Workspace(it.id, WsMode.VIEW)) }
+        }
+    }
+    val pickHtml = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { u -> htmlUri = u }
+    val pickPdfTxt = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { u ->
+        u ?: return@rememberLauncherForActivityResult
+        App.launchBusy(App.str(R.string.converting)) {
+            val (f, name) = copyTemp(u)
+            if (withContext(Dispatchers.IO) { PdfEngine.needsPassword(f) }) { App.toast(App.str(R.string.unlock_first)); return@launchBusy }
+            val out = File(App.appCtx.cacheDir, "tmp/text_${System.nanoTime()}.txt")
+            withContext(Dispatchers.IO) { out.writeText(PdfTools.extractText(f), Charsets.UTF_8); f.delete() }
+            pendingOut = out; saveTxt.launch(FileIO.baseName(name) + ".txt")
+        }
+    }
+    val pickPdfImg = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { u ->
+        u ?: return@rememberLauncherForActivityResult
+        App.launchBusy(App.str(R.string.loading)) {
+            val p = copyTemp(u)
+            if (withContext(Dispatchers.IO) { PdfEngine.needsPassword(p.first) }) { App.toast(App.str(R.string.unlock_first)); return@launchBusy }
+            pdfImg = p
+        }
+    }
+    val pickScanned = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { u ->
+        u?.let { App.openDocument(it) { s -> App.go(Screen.Workspace(s.id, WsMode.VIEW, StartAction.OCR)) } }
+    }
+
+    val directions = listOf(
+        R.string.g_to_pdf to listOf(
+            Direction(R.string.cv_images_pdf, true, R.string.cv_images_pdf_note) { App.go(Screen.ImagesToPdf(emptyList())) },
+            Direction(R.string.cv_txt_pdf, true, R.string.cv_txt_pdf_note) { pickTxt.launch(arrayOf("text/plain")) },
+            Direction(R.string.cv_html_pdf, true, R.string.cv_html_pdf_note) { pickHtml.launch(arrayOf("text/html")) },
+            Direction(R.string.cv_scan_searchable, true, R.string.cv_scan_searchable_note) { pickScanned.launch(arrayOf("application/pdf")) },
+            Direction(R.string.cv_docx_pdf, false, R.string.cv_office_to_pdf_note) { info = R.string.cv_office_to_pdf_detail },
+            Direction(R.string.cv_xlsx_pdf, false, R.string.cv_office_to_pdf_note) { info = R.string.cv_office_to_pdf_detail },
+            Direction(R.string.cv_pptx_pdf, false, R.string.cv_office_to_pdf_note) { info = R.string.cv_office_to_pdf_detail },
+        ),
+        R.string.g_from_pdf to listOf(
+            Direction(R.string.cv_pdf_images, true, R.string.cv_pdf_images_note) { pickPdfImg.launch(arrayOf("application/pdf")) },
+            Direction(R.string.cv_pdf_txt, true, R.string.cv_pdf_txt_note) { pickPdfTxt.launch(arrayOf("application/pdf")) },
+            Direction(R.string.cv_pdf_docx, false, R.string.cv_pdf_office_note) { info = R.string.cv_pdf_office_detail },
+            Direction(R.string.cv_pdf_xlsx, false, R.string.cv_pdf_office_note) { info = R.string.cv_pdf_office_detail },
+        ),
+    )
+
+    ScreenColumn {
+        SignumTopBar(stringResource(R.string.t_convert), onBack = { App.back() })
+        Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = Dims.margin).windowInsetsPadding(WindowInsets.navigationBars)) {
+            directions.forEach { (g, list) ->
+                SectionTitle(stringResource(g))
+                list.forEach { d ->
+                    Row(Modifier.fillMaxWidth().heightIn(min = 60.dp).clickable(onClick = d.run).padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Icon(if (d.available) Icons.Outlined.CheckCircleOutline else Icons.Outlined.Block, null, tint = if (d.available) c.text else c.muted, modifier = Modifier.size(22.dp))
+                        Spacer(Modifier.width(14.dp))
+                        Column(Modifier.weight(1f)) {
+                            Text(stringResource(d.title), color = if (d.available) c.text else c.muted, style = MaterialTheme.typography.bodyLarge)
+                            Text(stringResource(d.note), color = c.muted, style = MaterialTheme.typography.bodySmall)
+                        }
+                    }
+                    HorizontalDivider(color = c.separator)
+                }
+            }
+            Spacer(Modifier.height(24.dp))
+        }
+    }
+
+    info?.let { SignumDialog(stringResource(R.string.not_available), { info = null }, dismissLabel = stringResource(R.string.close)) { Text(stringResource(it), color = c.text) } }
+    htmlUri?.let { HtmlPrintDialog(it) { htmlUri = null } }
+    pdfImg?.let { (file, name) ->
+        var png by remember { mutableStateOf(true) }
+        var dpi by remember { mutableIntStateOf(150) }
+        var range by remember { mutableStateOf("") }
+        SignumDialog(stringResource(R.string.cv_pdf_images), { pdfImg = null; file.delete() }, stringResource(R.string.start), {
+            pdfImg = null
+            App.launchBusy(App.str(R.string.converting)) {
+                val out = File(App.appCtx.cacheDir, "tmp/img_${System.nanoTime()}.zip")
+                val ok = withContext(Dispatchers.IO) {
+                    val geoms = PdfEngine.geoms(file)
+                    val pages = if (range.isBlank()) geoms.indices.toList() else PdfTools.parseRanges(range, geoms.size)?.flatten()?.distinct() ?: return@withContext false
+                    PageRenderer(file).use { r ->
+                        PdfTools.renderPagesToZip(file, out, pages, png, dpi) { p, d ->
+                            val g = geoms[p]; val k = d / 72f
+                            val b = r.renderBlocking(p, (g.width * k).roundToInt(), (g.height * k).roundToInt(), print = true)
+                            if (!png && b != null) android.graphics.Bitmap.createBitmap(b.width, b.height, android.graphics.Bitmap.Config.RGB_565).also {
+                                android.graphics.Canvas(it).apply { drawColor(android.graphics.Color.WHITE); drawBitmap(b, 0f, 0f, null) }
+                            } else b
+                        }
+                    }
+                    file.delete(); true
+                }
+                if (!ok) { App.toast(App.str(R.string.bad_range)); return@launchBusy }
+                pendingOut = out; saveZip.launch(FileIO.baseName(name) + "-pages.zip")
+            }
+        }) {
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                SButton("PNG", { png = true }, selected = png); SButton("JPEG", { png = false }, selected = !png)
+            }
+            Spacer(Modifier.height(8.dp))
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                listOf(96, 150, 300).forEach { v -> SButton("$v dpi", { dpi = v }, selected = dpi == v) }
+            }
+            STextField(range, { range = it }, stringResource(R.string.pages_range_optional))
+            Hint(stringResource(if (png) R.string.png_note else R.string.jpeg_note))
+        }
+    }
+}
+
+/** HTML -> PDF through Android's print system ("Save as PDF"), with scripts and network loads disabled. */
+@SuppressLint("SetJavaScriptEnabled")
+@Composable
+private fun HtmlPrintDialog(uri: Uri, close: () -> Unit) {
+    var web by remember { mutableStateOf<WebView?>(null) }
+    var ready by remember { mutableStateOf(false) }
+    SignumDialog(stringResource(R.string.cv_html_pdf), close, stringResource(R.string.t_print), {
+        val w = web ?: return@SignumDialog
+        val pm = App.activity?.getSystemService(Context.PRINT_SERVICE) as? PrintManager ?: return@SignumDialog
+        pm.print("HTML", w.createPrintDocumentAdapter("HTML"), PrintAttributes.Builder().build())
+        close()
+    }, confirmEnabled = ready) {
+        Hint(stringResource(R.string.cv_html_hint))
+        AndroidView(factory = { ctx ->
+            WebView(ctx).apply {
+                settings.javaScriptEnabled = false
+                settings.allowFileAccess = false
+                settings.allowContentAccess = true
+                settings.blockNetworkLoads = true
+                webViewClient = object : WebViewClient() {
+                    override fun shouldInterceptRequest(view: WebView, request: WebResourceRequest): WebResourceResponse? {
+                        val s = request.url.scheme
+                        return if (s == "http" || s == "https") WebResourceResponse("text/plain", "utf-8", ByteArrayInputStream(ByteArray(0))) else null
+                    }
+                    override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest) = true
+                    override fun onPageFinished(view: WebView, url: String?) { ready = true }
+                }
+                val html = runCatching { ctx.contentResolver.openInputStream(uri)!!.use { it.readBytes().take(8 shl 20).toByteArray().toString(Charsets.UTF_8) } }.getOrDefault("")
+                loadDataWithBaseURL(null, html, "text/html", "utf-8", null)
+                web = this
+            }
+        }, modifier = Modifier.fillMaxWidth().height(320.dp))
+    }
+}
+
+@Composable
+fun CreateScreen() {
+    val c = LocalSignum.current
+    var sizeIdx by remember { mutableIntStateOf(0) }
+    var landscape by remember { mutableStateOf(false) }
+    var pages by remember { mutableStateOf("1") }
+    var text by remember { mutableStateOf("") }
+    val sizes = listOf("A4" to PDRectangle.A4, "Letter" to PDRectangle.LETTER, "A5" to PDRectangle.A5, "Legal" to PDRectangle.LEGAL)
+    ScreenColumn {
+        SignumTopBar(stringResource(R.string.t_create), onBack = { App.back() })
+        Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = Dims.margin).windowInsetsPadding(WindowInsets.navigationBars)) {
+            SectionTitle(stringResource(R.string.blank_pdf))
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) { sizes.forEachIndexed { i, (n, _) -> SButton(n, { sizeIdx = i }, selected = sizeIdx == i) } }
+            Spacer(Modifier.height(8.dp))
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                SButton(stringResource(R.string.portrait), { landscape = false }, selected = !landscape)
+                SButton(stringResource(R.string.landscape), { landscape = true }, selected = landscape)
+            }
+            STextField(pages, { pages = it.filter { ch -> ch.isDigit() }.take(3) }, stringResource(R.string.page_count))
+            Spacer(Modifier.height(8.dp))
+            SButton(stringResource(R.string.create_and_edit), {
+                val n = (pages.toIntOrNull() ?: 1).coerceIn(1, 200)
+                val r = sizes[sizeIdx].second
+                val size = if (landscape) PDRectangle(r.height, r.width) else r
+                App.launchBusy(App.str(R.string.creating)) {
+                    val out = File(App.appCtx.cacheDir, "tmp/blank_${System.nanoTime()}.pdf").apply { parentFile?.mkdirs() }
+                    withContext(Dispatchers.IO) { PDDocument().use { d -> repeat(n) { d.addPage(PDPage(size)) }; PdfEngine.saveVerified(d, out, n) } }
+                    App.openFile(out, App.str(R.string.new_document) + ".pdf") { App.go(Screen.Workspace(it.id, WsMode.EDIT)) }
+                }
+            }, Modifier.fillMaxWidth())
+
+            SectionTitle(stringResource(R.string.from_images))
+            SButton(stringResource(R.string.tool_images_pdf), { App.go(Screen.ImagesToPdf(emptyList())) }, Modifier.fillMaxWidth())
+            Spacer(Modifier.height(8.dp))
+            SButton(stringResource(R.string.t_scan), { App.go(Screen.Scan) }, Modifier.fillMaxWidth())
+
+            SectionTitle(stringResource(R.string.from_text))
+            STextField(text, { text = it }, stringResource(R.string.text), singleLine = false, modifier = Modifier.heightIn(min = 140.dp))
+            Spacer(Modifier.height(8.dp))
+            SButton(stringResource(R.string.create_pdf), {
+                App.launchBusy(App.str(R.string.creating)) {
+                    val out = File(App.appCtx.cacheDir, "tmp/text_${System.nanoTime()}.pdf").apply { parentFile?.mkdirs() }
+                    withContext(Dispatchers.IO) { PdfTools.textToPdf(text, out) }
+                    App.openFile(out, App.str(R.string.new_document) + ".pdf") { App.go(Screen.Workspace(it.id, WsMode.VIEW)) }
+                }
+            }, Modifier.fillMaxWidth(), enabled = text.isNotBlank())
+            Hint(stringResource(R.string.no_watermark_note))
+            Spacer(Modifier.height(24.dp))
+            Text("", color = c.text)
+        }
+    }
+}
+
+@Composable
+fun ImagesToPdfScreen(initial: List<Uri>) {
+    val c = LocalSignum.current
+    val items = remember { androidx.compose.runtime.mutableStateListOf<Uri>().apply { addAll(initial) } }
+    var a4 by remember { mutableStateOf(true) }
+    var quality by remember { mutableStateOf(0.9f) }
+    val pick = rememberLauncherForActivityResult(ActivityResultContracts.GetMultipleContents()) { items.addAll(it) }
+    ScreenColumn {
+        SignumTopBar(stringResource(R.string.tool_images_pdf), onBack = { App.back() })
+        Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = Dims.margin).windowInsetsPadding(WindowInsets.navigationBars)) {
+            Spacer(Modifier.height(10.dp))
+            SButton(stringResource(R.string.add_images), { pick.launch("image/*") }, Modifier.fillMaxWidth())
+            Hint(stringResource(R.string.images_order_hint))
+            items.forEachIndexed { i, u ->
+                Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                    UriThumb(u)
+                    Text("${i + 1}", color = c.text, modifier = Modifier.padding(horizontal = 12.dp).weight(1f))
+                    SButton("↑", { if (i > 0) { val t = items[i - 1]; items[i - 1] = u; items[i] = t } }, enabled = i > 0, outlined = false)
+                    SButton("↓", { if (i < items.size - 1) { val t = items[i + 1]; items[i + 1] = u; items[i] = t } }, enabled = i < items.size - 1, outlined = false)
+                    SButton("✕", { items.removeAt(i) }, outlined = false)
+                }
+                HorizontalDivider(color = c.separator)
+            }
+            SectionTitle(stringResource(R.string.options))
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                SButton(stringResource(R.string.page_a4), { a4 = true }, selected = a4)
+                SButton(stringResource(R.string.page_fit_image), { a4 = false }, selected = !a4)
+            }
+            Text(stringResource(R.string.jpeg_quality, (quality * 100).roundToInt()), color = c.text2, modifier = Modifier.padding(top = 8.dp))
+            androidx.compose.material3.Slider(quality, { quality = it }, valueRange = 0.5f..1f, colors = io.github.karlagathon.signumpdf.ui.workspace.sliderColors())
+            Hint(stringResource(R.string.png_alpha_note))
+            Spacer(Modifier.height(10.dp))
+            SButton(stringResource(R.string.create_pdf), {
+                val list = items.toList()
+                App.launchBusy(App.str(R.string.creating)) {
+                    val files = list.mapIndexed { i, u ->
+                        App.busy = App.busy?.copy(fraction = i.toFloat() / (list.size * 2))
+                        val (f, name) = copyTemp(u, "img")
+                        val ext = if (name.endsWith(".png", true) || FileIO.meta(App.appCtx, u).mime.contains("png")) "png" else "jpg"
+                        File(f.parentFile, f.name + "." + ext).also { f.renameTo(it) }
+                    }
+                    val out = File(App.appCtx.cacheDir, "tmp/images_${System.nanoTime()}.pdf")
+                    withContext(Dispatchers.IO) {
+                        PdfTools.imagesToPdf(files, out, a4, quality) { n -> App.busy = App.busy?.copy(fraction = 0.5f + n.toFloat() / (files.size * 2)) }
+                        files.forEach { it.delete() }
+                    }
+                    App.openFile(out, App.str(R.string.images_document) + ".pdf") { App.replace(Screen.Workspace(it.id, WsMode.VIEW)) }
+                }
+            }, Modifier.fillMaxWidth(), enabled = items.isNotEmpty())
+            Spacer(Modifier.height(24.dp))
+        }
+    }
+}
+
+@Composable
+fun UriThumb(u: Uri) {
+    var bmp by remember(u) { mutableStateOf<android.graphics.Bitmap?>(null) }
+    androidx.compose.runtime.LaunchedEffect(u) {
+        bmp = withContext(Dispatchers.IO) {
+            runCatching {
+                App.appCtx.contentResolver.openInputStream(u)!!.use {
+                    android.graphics.BitmapFactory.decodeStream(it, null, android.graphics.BitmapFactory.Options().apply { inSampleSize = 8 })
+                }
+            }.getOrNull()
+        }
+    }
+    androidx.compose.foundation.layout.Box(Modifier.size(56.dp)) {
+        bmp?.let { androidx.compose.foundation.Image(it.asImageBitmap(), null, Modifier.size(56.dp), contentScale = androidx.compose.ui.layout.ContentScale.Crop) }
+    }
+}
+

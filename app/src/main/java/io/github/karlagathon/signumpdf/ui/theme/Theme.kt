@@ -1,0 +1,105 @@
+package io.github.karlagathon.signumpdf.ui.theme
+
+import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Typography
+import androidx.compose.material3.darkColorScheme
+import androidx.compose.material3.lightColorScheme
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import io.github.karlagathon.signumpdf.data.Prefs
+import io.github.karlagathon.signumpdf.data.ThemeMode
+
+/** Every colour of the app comes from here. Accent = thin structural outline only (gold in Dark, blue in Light). */
+@Immutable
+data class SignumColors(
+    val dark: Boolean,
+    val background: Color,
+    val surface: Color,
+    val surface2: Color,
+    val text: Color,
+    val text2: Color,
+    val muted: Color,
+    val accent: Color,
+    val separator: Color,
+    val selectedFill: Color,
+    val brandRed: Color,
+    val error: Color,
+    val handle: Color,
+)
+
+val DarkTokens = SignumColors(
+    dark = true,
+    background = Color(0xFF000000), surface = Color(0xFF101010), surface2 = Color(0xFF161616),
+    text = Color(0xFFFFFFFF), text2 = Color(0xFFB5B5B5), muted = Color(0xFF969696),
+    accent = Color(0xFFB79A58), separator = Color(0xFF292929), selectedFill = Color(0xFF1F1F1F),
+    brandRed = Color(0xFFE01B24), error = Color(0xFFFF6B6B), handle = Color(0xFF4DA3FF),
+)
+
+val LightTokens = SignumColors(
+    dark = false,
+    background = Color(0xFFFFFFFF), surface = Color(0xFFF7F9FB), surface2 = Color(0xFFF0F3F6),
+    text = Color(0xFF111111), text2 = Color(0xFF4B5563), muted = Color(0xFF5F6B7A),
+    // #58A8CF is a little light for focus states on white; this deeper sky/ocean blue keeps 3:1 contrast.
+    accent = Color(0xFF3C8DB8), separator = Color(0xFFDDE3EA), selectedFill = Color(0xFFE8EEF3),
+    brandRed = Color(0xFFD0161F), error = Color(0xFFB3261E), handle = Color(0xFF1A73E8),
+)
+
+object Dims {
+    val border = 1.dp
+    val tileRadius = 13.dp
+    val panelRadius = 14.dp
+    val margin = 16.dp
+    val gap = 10.dp
+    val pad = 14.dp
+    val icon = 26.dp
+    val touch = 48.dp
+}
+
+val LocalSignum = staticCompositionLocalOf { DarkTokens }
+
+@Composable
+fun isDarkUi(): Boolean = when (Prefs.themeMode) {
+    ThemeMode.DARK -> true
+    ThemeMode.LIGHT -> false
+    ThemeMode.SYSTEM -> isSystemInDarkTheme()
+}
+
+@Composable
+fun SignumTheme(content: @Composable () -> Unit) {
+    val t = if (isDarkUi()) DarkTokens else LightTokens
+    val scheme = if (t.dark) darkColorScheme(
+        primary = t.text, onPrimary = t.background, secondary = t.text2, background = t.background,
+        surface = t.surface, onSurface = t.text, onBackground = t.text, surfaceVariant = t.surface2,
+        onSurfaceVariant = t.text2, outline = t.accent, outlineVariant = t.separator, error = t.error,
+        surfaceContainer = t.surface, surfaceContainerHigh = t.surface2, surfaceContainerHighest = t.surface2,
+        surfaceContainerLow = t.surface, secondaryContainer = t.selectedFill, onSecondaryContainer = t.text,
+        primaryContainer = t.selectedFill, onPrimaryContainer = t.text,
+    ) else lightColorScheme(
+        primary = t.text, onPrimary = t.background, secondary = t.text2, background = t.background,
+        surface = t.surface, onSurface = t.text, onBackground = t.text, surfaceVariant = t.surface2,
+        onSurfaceVariant = t.text2, outline = t.accent, outlineVariant = t.separator, error = t.error,
+        surfaceContainer = t.surface, surfaceContainerHigh = t.surface2, surfaceContainerHighest = t.surface2,
+        surfaceContainerLow = t.surface, secondaryContainer = t.selectedFill, onSecondaryContainer = t.text,
+        primaryContainer = t.selectedFill, onPrimaryContainer = t.text,
+    )
+    val type = Typography(
+        titleLarge = TextStyle(fontSize = 22.sp, fontWeight = FontWeight.SemiBold),
+        titleMedium = TextStyle(fontSize = 18.sp, fontWeight = FontWeight.Medium),
+        bodyLarge = TextStyle(fontSize = 16.sp),
+        bodyMedium = TextStyle(fontSize = 15.sp),
+        bodySmall = TextStyle(fontSize = 13.sp),
+        labelLarge = TextStyle(fontSize = 15.sp, fontWeight = FontWeight.Medium),
+        labelMedium = TextStyle(fontSize = 13.sp),
+    )
+    CompositionLocalProvider(LocalSignum provides t) {
+        MaterialTheme(colorScheme = scheme, typography = type, content = content)
+    }
+}

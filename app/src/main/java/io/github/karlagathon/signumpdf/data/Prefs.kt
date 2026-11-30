@@ -1,0 +1,97 @@
+package io.github.karlagathon.signumpdf.data
+
+import android.content.Context
+import android.content.SharedPreferences
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import org.json.JSONArray
+import org.json.JSONObject
+
+enum class ThemeMode { DARK, LIGHT, SYSTEM }
+enum class ReadTheme { LIGHT, DARK, SEPIA }
+
+data class RecentDoc(
+    val uri: String,
+    val name: String,
+    val size: Long,
+    val mime: String,
+    val lastOpened: Long,
+)
+
+/** Small app-side settings store. No document content is ever written here. */
+object Prefs {
+    private lateinit var sp: SharedPreferences
+
+    var themeMode by mutableStateOf(ThemeMode.DARK)
+        private set
+    var recents by mutableStateOf<List<RecentDoc>>(emptyList())
+        private set
+    var keepHistory by mutableStateOf(true)
+        private set
+    var signatureLock by mutableStateOf(false)
+        private set
+    var readFontSize by mutableStateOf(19f)
+    var readLineSpacing by mutableStateOf(1.45f)
+    var readMargin by mutableStateOf(20f)
+    var readTheme by mutableStateOf(ReadTheme.DARK)
+    var flattenOnSave by mutableStateOf(true)
+
+    fun init(ctx: Context) {
+        sp = ctx.getSharedPreferences("signum", Context.MODE_PRIVATE)
+        themeMode = runCatching { ThemeMode.valueOf(sp.getString("theme", "DARK")!!) }.getOrDefault(ThemeMode.DARK)
+        keepHistory = sp.getBoolean("history", true)
+        signatureLock = sp.getBoolean("sig_lock", false)
+        readFontSize = sp.getFloat("r_size", 19f)
+        readLineSpacing = sp.getFloat("r_line", 1.45f)
+        readMargin = sp.getFloat("r_margin", 20f)
+        readTheme = runCatching { ReadTheme.valueOf(sp.getString("r_theme", "DARK")!!) }.getOrDefault(ReadTheme.DARK)
+        flattenOnSave = sp.getBoolean("flatten", true)
+        recents = loadRecents()
+    }
+
+    fun setTheme(m: ThemeMode) { themeMode = m; sp.edit().putString("theme", m.name).apply() }
+    fun setSignatureLock(on: Boolean) { signatureLock = on; sp.edit().putBoolean("sig_lock", on).apply() }
+    fun setFlatten(on: Boolean) { flattenOnSave = on; sp.edit().putBoolean("flatten", on).apply() }
+    fun saveReader() {
+        sp.edit().putFloat("r_size", readFontSize).putFloat("r_line", readLineSpacing)
+            .putFloat("r_margin", readMargin).putString("r_theme", readTheme.name).apply()
+    }
+
+    fun setKeepHistory(on: Boolean) {
+        keepHistory = on
+        sp.edit().putBoolean("history", on).apply()
+        if (!on) clearRecents()
+    }
+
+    fun addRecent(doc: RecentDoc) {
+        if (!keepHistory) return
+        recents = (listOf(doc) + recents.filter { it.uri != doc.uri }).take(30)
+        storeRecents()
+    }
+
+    fun removeRecent(uri: String) { recents = recents.filter { it.uri != uri }; storeRecents() }
+    fun renameRecent(uri: String, newName: String) {
+        recents = recents.map { if (it.uri == uri) it.copy(name = newName) else it }; storeRecents()
+    }
+    fun clearRecents() { recents = emptyList(); storeRecents() }
+
+    fun readingPosition(key: String): Int = sp.getInt("pos_$key", 0)
+    fun setReadingPosition(key: String, v: Int) { sp.edit().putInt("pos_$key", v).apply() }
+
+    private fun storeRecents() {
+        val arr = JSONArray()
+        recents.forEach {
+            arr.put(JSONObject().put("u", it.uri).put("n", it.name).put("s", it.size).put("m", it.mime).put("t", it.lastOpened))
+        }
+        sp.edit().putString("recents", arr.toString()).apply()
+    }
+
+    private fun loadRecents(): List<RecentDoc> = runCatching {
+        val arr = JSONArray(sp.getString("recents", "[]"))
+        (0 until arr.length()).map {
+            val o = arr.getJSONObject(it)
+            RecentDoc(o.getString("u"), o.getString("n"), o.optLong("s"), o.optString("m"), o.optLong("t"))
+        }
+    }.getOrDefault(emptyList())
+}

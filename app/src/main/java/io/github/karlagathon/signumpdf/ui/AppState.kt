@@ -1,0 +1,122 @@
+package io.github.karlagathon.signumpdf.ui
+
+import android.app.Activity
+import android.content.Context
+import android.net.Uri
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import io.github.karlagathon.signumpdf.R
+import io.github.karlagathon.signumpdf.data.DocumentSession
+import io.github.karlagathon.signumpdf.data.OpenResult
+import io.github.karlagathon.signumpdf.data.PendingOpen
+import io.github.karlagathon.signumpdf.data.Sessions
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.launch
+
+enum class WsMode { VIEW, EDIT, ANNOTATE, SIGN }
+enum class StartAction { NONE, SIGN, OCR, FORMS, WATERMARK }
+enum class ToolKind { MERGE, COMPARE, PROTECT, UNLOCK, COMPRESS, EXTRACT_PAGES, SPLIT }
+
+sealed interface Screen {
+    data object Home : Screen
+    data object Tools : Screen
+    data object Settings : Screen
+    data object Signatures : Screen
+    data object Create : Screen
+    data object Convert : Screen
+    data object Scan : Screen
+    data class Workspace(val sessionId: String, val mode: WsMode, val action: StartAction = StartAction.NONE) : Screen
+    data class Pages(val sessionId: String) : Screen
+    data class SmartRead(val sessionId: String) : Screen
+    data class Tool(val kind: ToolKind) : Screen
+    data class ImagesToPdf(val uris: List<Uri>) : Screen
+}
+
+data class Busy(val text: String, val fraction: Float? = null, val cancel: (() -> Unit)? = null)
+
+/** App-wide UI state: navigation stack, progress, messages and the document-open flow (incl. passwords). */
+object App {
+    val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
+    val snack = SnackbarHostState()
+    val stack = mutableStateListOf<Screen>(Screen.Home)
+    var busy by mutableStateOf<Busy?>(null)
+    var passwordRequest by mutableStateOf<PasswordRequest?>(null)
+    var info by mutableStateOf<String?>(null)
+    var activity: Activity? = null
+    lateinit var appCtx: Context
+
+    val top: Screen get() = stack.last()
+
+    fun go(s: Screen) { stack.add(s) }
+    fun replace(s: Screen) { stack[stack.size - 1] = s }
+    fun back(): Boolean { if (stack.size <= 1) return false; stack.removeAt(stack.size - 1); return true }
+    fun home() { while (stack.size > 1) stack.removeAt(stack.size - 1) }
+
+    fun str(id: Int, vararg args: Any): String = (activity ?: appCtx).getString(id, *args)
+
+    fun toast(msg: String) { scope.launch { snack.currentSnackbarData?.dismiss(); snack.showSnackbar(msg) } }
+
+    /** Shows the real error kind without leaking file names or content. */
+    fun fail(e: Throwable?, fallback: Int = R.string.err_generic) {
+        busy = null
+        val msg = when (e) {
+            is OutOfMemoryError -> str(R.string.err_memory)
+            is io.github.karlagathon.signumpdf.pdf.UnsupportedEditException -> str(R.string.err_unsupported_edit)
+            is io.github.karlagathon.signumpdf.pdf.PdfPasswordException -> str(R.string.err_password)
+            is java.io.IOException -> str(R.string.err_io)
+            else -> str(fallback)
+        }
+        toast(msg)
+    }
+
+    fun launchBusy(text: String, block: suspend CoroutineScope.() -> Unit): Job {
+        lateinit var job: Job
+        job = scope.launch {
+            busy = Busy(text, null) { job.cancel() }
+            try { block() } catch (e: kotlinx.coroutines.CancellationException) { toast(str(R.string.cancelled)) }
+            catch (e: Throwable) { fail(e) } finally { busy = null }
+        }
+        return job
+    }
+
+    /** Opens a PDF into a working session, asking for a password if needed. */
+    fun openDocument(uri: Uri, then: (DocumentSession) -> Unit) {
+        launchBusy(str(R.string.opening)) { handle(Sessions.open(appCtx, uri), then) }
+    }
+
+    fun openFile(file: java.io.File, name: String, then: (DocumentSession) -> Unit) {
+        launchBusy(str(R.string.opening)) { handle(Sessions.openFile(appCtx, file, name), then) }
+    }
+
+    private fun handle(r: OpenResult, then: (DocumentSession) -> Unit) {
+        when (r) {
+            is OpenResult.Ok -> then(r.session)
+            is OpenResult.NeedPassword -> passwordRequest = PasswordRequest(r.pending, false, then)
+            is OpenResult.Error -> toast(
+                when (r.reason) {
+                    "notpdf" -> str(R.string.err_not_pdf)
+                    "read" -> str(R.string.err_read)
+                    else -> str(R.string.err_damaged)
+                }
+            )
+        }
+    }
+
+    fun submitPassword(req: PasswordRequest, pw: String) {
+        passwordRequest = null
+        launchBusy(str(R.string.unlocking)) {
+            when (val r = Sessions.unlock(req.pending, pw)) {
+                is OpenResult.NeedPassword -> passwordRequest = PasswordRequest(req.pending, true, req.then)
+                else -> handle(r, req.then)
+            }
+        }
+    }
+}
+
+class PasswordRequest(val pending: PendingOpen, val wrong: Boolean, val then: (DocumentSession) -> Unit)

@@ -1,0 +1,121 @@
+package io.github.karlagathon.signumpdf.pdf
+
+import org.json.JSONArray
+import org.json.JSONObject
+
+/**
+ * Page geometry. "Display space" = the page as the user sees it (CropBox, /Rotate applied), origin top-left,
+ * y down, unit = PDF point. It is a fixed affine function of PDF user space, independent of zoom/screen,
+ * so every edit is stored in page coordinates and converted exactly when written into the PDF.
+ */
+data class PageGeom(
+    val llx: Float, val lly: Float, val urx: Float, val ury: Float,
+    val rotation: Int,
+) {
+    val cropW get() = urx - llx
+    val cropH get() = ury - lly
+    val width get() = if (rotation == 90 || rotation == 270) cropH else cropW
+    val height get() = if (rotation == 90 || rotation == 270) cropW else cropH
+
+    /** display -> PDF user space */
+    fun toUser(dx: Float, dy: Float): FloatArray = when (rotation) {
+        90 -> floatArrayOf(llx + dy, lly + dx)
+        180 -> floatArrayOf(urx - dx, lly + dy)
+        270 -> floatArrayOf(urx - dy, ury - dx)
+        else -> floatArrayOf(llx + dx, ury - dy)
+    }
+
+    /** PDF user space -> display */
+    fun toDisplay(x: Float, y: Float): FloatArray = when (rotation) {
+        90 -> floatArrayOf(y - lly, x - llx)
+        180 -> floatArrayOf(urx - x, y - lly)
+        270 -> floatArrayOf(ury - y, urx - x)
+        else -> floatArrayOf(x - llx, ury - y)
+    }
+}
+
+data class RectF2(val left: Float, val top: Float, val right: Float, val bottom: Float) {
+    val width get() = right - left
+    val height get() = bottom - top
+    fun contains(x: Float, y: Float, slop: Float = 0f) = x >= left - slop && x <= right + slop && y >= top - slop && y <= bottom + slop
+    fun toJson(): JSONArray = JSONArray().put(left.toDouble()).put(top.toDouble()).put(right.toDouble()).put(bottom.toDouble())
+    companion object {
+        fun fromJson(a: JSONArray) = RectF2(a.getDouble(0).toFloat(), a.getDouble(1).toFloat(), a.getDouble(2).toFloat(), a.getDouble(3).toFloat())
+    }
+}
+
+enum class OverlayKind { TEXT, IMAGE, SIGNATURE, RECT, ELLIPSE, LINE, INK }
+
+/**
+ * An object placed by the user that is not yet written into the PDF content. Lives in the draft (undoable,
+ * movable, survives restarts) and is written as real page content (or an editable stamp) on Save/Print/Share.
+ * Geometry is in display space (points): centre, size, clockwise rotation in degrees.
+ */
+data class Overlay(
+    val id: String,
+    val kind: OverlayKind,
+    val page: Int,
+    val cx: Float, val cy: Float, val w: Float, val h: Float,
+    val rotation: Float = 0f,
+    val text: String = "",
+    val fontSize: Float = 14f,
+    val bold: Boolean = false,
+    val color: Int = 0xFF000000.toInt(),
+    val strokeWidth: Float = 2f,
+    val ref: String = "",          // signature id or image file path
+    val points: List<Float> = emptyList(), // INK: x0,y0,x1,y1... display space
+    val lockAspect: Boolean = true,
+) {
+    fun toJson(): JSONObject = JSONObject()
+        .put("id", id).put("k", kind.name).put("p", page).put("cx", cx.toDouble()).put("cy", cy.toDouble())
+        .put("w", w.toDouble()).put("h", h.toDouble()).put("r", rotation.toDouble()).put("t", text)
+        .put("fs", fontSize.toDouble()).put("b", bold).put("c", color).put("sw", strokeWidth.toDouble())
+        .put("ref", ref).put("pts", JSONArray().apply { points.forEach { put(it.toDouble()) } }).put("la", lockAspect)
+
+    companion object {
+        fun fromJson(o: JSONObject): Overlay {
+            val pts = o.optJSONArray("pts")
+            return Overlay(
+                id = o.getString("id"), kind = OverlayKind.valueOf(o.getString("k")), page = o.getInt("p"),
+                cx = o.getDouble("cx").toFloat(), cy = o.getDouble("cy").toFloat(), w = o.getDouble("w").toFloat(),
+                h = o.getDouble("h").toFloat(), rotation = o.optDouble("r", 0.0).toFloat(), text = o.optString("t"),
+                fontSize = o.optDouble("fs", 14.0).toFloat(), bold = o.optBoolean("b"), color = o.optInt("c", 0xFF000000.toInt()),
+                strokeWidth = o.optDouble("sw", 2.0).toFloat(), ref = o.optString("ref"),
+                points = if (pts == null) emptyList() else (0 until pts.length()).map { pts.getDouble(it).toFloat() },
+                lockAspect = o.optBoolean("la", true),
+            )
+        }
+    }
+}
+
+/** A line/run of existing text on a page, mapped back to the content-stream operators that draw it. */
+data class TextRun(
+    val opIndices: List<Int>,
+    val text: String,
+    val bounds: RectF2,          // display space
+    val fontName: String,
+    val fontSize: Float,
+    val unicodeComplete: Boolean,
+)
+
+/** An existing image XObject drawn directly in the page content stream. */
+data class ImageObj(val opIndex: Int, val bounds: RectF2, val pxW: Int, val pxH: Int)
+
+data class LinkObj(val bounds: RectF2, val uri: String?, val pageIndex: Int?)
+
+data class PageScan(val runs: List<TextRun>, val images: List<ImageObj>, val links: List<LinkObj>, val hasText: Boolean)
+
+data class DocInfo(
+    val pageCount: Int,
+    val encrypted: Boolean,
+    val hasSignatures: Boolean,
+    val hasXfa: Boolean,
+    val hasForm: Boolean,
+    val canModify: Boolean,
+)
+
+enum class EditMode { NATIVE, SUBSTITUTED }
+data class EditResult(val mode: EditMode, val verified: Boolean, val note: String = "")
+
+class PdfPasswordException : Exception("password")
+class UnsupportedEditException(msg: String) : Exception(msg)

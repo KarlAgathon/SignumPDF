@@ -1,0 +1,258 @@
+package io.github.karlagathon.signumpdf.ui.home
+
+import android.content.Intent
+import android.net.Uri
+import android.provider.DocumentsContract
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.MenuBook
+import androidx.compose.material.icons.outlined.Close
+import androidx.compose.material.icons.outlined.Draw
+import androidx.compose.material.icons.outlined.Edit
+import androidx.compose.material.icons.outlined.FactCheck
+import androidx.compose.material.icons.outlined.FolderOpen
+import androidx.compose.material.icons.outlined.DocumentScanner
+import androidx.compose.material.icons.outlined.GridView
+import androidx.compose.material.icons.outlined.Layers
+import androidx.compose.material.icons.outlined.NoteAdd
+import androidx.compose.material.icons.outlined.Print
+import androidx.compose.material.icons.outlined.Search
+import androidx.compose.material.icons.outlined.Settings
+import androidx.compose.material.icons.outlined.Shield
+import androidx.compose.material.icons.outlined.SwapHoriz
+import androidx.compose.material.icons.outlined.TextFields
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import io.github.karlagathon.signumpdf.R
+import io.github.karlagathon.signumpdf.data.Prefs
+import io.github.karlagathon.signumpdf.data.RecentDoc
+import io.github.karlagathon.signumpdf.data.Sessions
+import io.github.karlagathon.signumpdf.io.FileIO
+import io.github.karlagathon.signumpdf.ui.App
+import io.github.karlagathon.signumpdf.ui.Screen
+import io.github.karlagathon.signumpdf.ui.StartAction
+import io.github.karlagathon.signumpdf.ui.ToolKind
+import io.github.karlagathon.signumpdf.ui.WsMode
+import io.github.karlagathon.signumpdf.ui.components.ActionTile
+import io.github.karlagathon.signumpdf.ui.components.DocRow
+import io.github.karlagathon.signumpdf.ui.components.EmptyState
+import io.github.karlagathon.signumpdf.ui.components.MenuEntry
+import io.github.karlagathon.signumpdf.ui.components.Panel
+import io.github.karlagathon.signumpdf.ui.components.SButton
+import io.github.karlagathon.signumpdf.ui.components.STextField
+import io.github.karlagathon.signumpdf.ui.components.ScreenColumn
+import io.github.karlagathon.signumpdf.ui.components.SignumDialog
+import io.github.karlagathon.signumpdf.ui.components.Wordmark
+import io.github.karlagathon.signumpdf.ui.theme.Dims
+import io.github.karlagathon.signumpdf.ui.theme.LocalSignum
+import java.text.DateFormat
+import java.util.Date
+
+enum class HomeAction { OPEN, EDIT, SIGN, PRINT, CREATE, CONVERT, OCR, SCAN, SMART_READ, PAGES, FORMS, PROTECT }
+
+data class HomeTile(val action: HomeAction, val icon: ImageVector, val label: Int)
+
+val homeTiles = listOf(
+    HomeTile(HomeAction.OPEN, Icons.Outlined.FolderOpen, R.string.t_open),
+    HomeTile(HomeAction.EDIT, Icons.Outlined.Edit, R.string.t_edit),
+    HomeTile(HomeAction.SIGN, Icons.Outlined.Draw, R.string.t_sign),
+    HomeTile(HomeAction.PRINT, Icons.Outlined.Print, R.string.t_print),
+    HomeTile(HomeAction.CREATE, Icons.Outlined.NoteAdd, R.string.t_create),
+    HomeTile(HomeAction.CONVERT, Icons.Outlined.SwapHoriz, R.string.t_convert),
+    HomeTile(HomeAction.OCR, Icons.Outlined.TextFields, R.string.t_ocr),
+    HomeTile(HomeAction.SCAN, Icons.Outlined.DocumentScanner, R.string.t_scan),
+    HomeTile(HomeAction.SMART_READ, Icons.AutoMirrored.Outlined.MenuBook, R.string.t_smart_read),
+    HomeTile(HomeAction.PAGES, Icons.Outlined.Layers, R.string.t_pages),
+    HomeTile(HomeAction.FORMS, Icons.Outlined.FactCheck, R.string.t_forms),
+    HomeTile(HomeAction.PROTECT, Icons.Outlined.Shield, R.string.t_protect),
+)
+
+/** What happens after a PDF is chosen for a home action. */
+fun afterPick(action: HomeAction, uri: Uri) {
+    when (action) {
+        HomeAction.PRINT -> QuickPrint.printUri(uri)
+        HomeAction.PROTECT -> App.openDocument(uri) { App.go(Screen.Workspace(it.id, WsMode.VIEW)); App.info = App.str(R.string.protect_from_sheet) }
+        else -> App.openDocument(uri) { s ->
+            App.go(
+                when (action) {
+                    HomeAction.EDIT -> Screen.Workspace(s.id, WsMode.EDIT)
+                    HomeAction.SIGN -> Screen.Workspace(s.id, WsMode.SIGN, StartAction.SIGN)
+                    HomeAction.OCR -> Screen.Workspace(s.id, WsMode.VIEW, StartAction.OCR)
+                    HomeAction.FORMS -> Screen.Workspace(s.id, WsMode.SIGN, StartAction.FORMS)
+                    HomeAction.SMART_READ -> Screen.SmartRead(s.id)
+                    HomeAction.PAGES -> Screen.Pages(s.id)
+                    else -> Screen.Workspace(s.id, WsMode.VIEW)
+                }
+            )
+        }
+    }
+}
+
+@Composable
+fun HomeScreen() {
+    val c = LocalSignum.current
+    val ctx = LocalContext.current
+    var pending by remember { mutableStateOf(HomeAction.OPEN) }
+    var searching by remember { mutableStateOf(false) }
+    var query by remember { mutableStateOf("") }
+    var renameTarget by remember { mutableStateOf<RecentDoc?>(null) }
+    var drafts by remember { mutableStateOf(Sessions.recoverable(ctx)) }
+
+    val pickPdf = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri -> uri?.let { afterPick(pending, it) } }
+    val pickPrintable = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri -> uri?.let { QuickPrint.printUri(it) } }
+
+    fun run(a: HomeAction) {
+        when (a) {
+            HomeAction.CREATE -> App.go(Screen.Create)
+            HomeAction.CONVERT -> App.go(Screen.Convert)
+            HomeAction.SCAN -> App.go(Screen.Scan)
+            HomeAction.PRINT -> pickPrintable.launch(arrayOf("application/pdf", "image/*", "text/plain"))
+            HomeAction.PROTECT -> App.go(Screen.Tool(ToolKind.PROTECT))
+            else -> { pending = a; pickPdf.launch(arrayOf("application/pdf")) }
+        }
+    }
+
+    fun openRecent(r: RecentDoc, a: HomeAction) {
+        val uri = Uri.parse(r.uri)
+        if (a == HomeAction.PRINT) QuickPrint.printUri(uri) else afterPick(a, uri)
+    }
+
+    ScreenColumn {
+        Column(Modifier.windowInsetsPadding(WindowInsets.statusBars)) {
+            Row(Modifier.fillMaxWidth().height(60.dp).padding(start = Dims.margin, end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                Wordmark(Modifier.weight(1f))
+                IconButton(onClick = { searching = !searching; query = "" }) {
+                    Icon(if (searching) Icons.Outlined.Close else Icons.Outlined.Search, stringResource(R.string.search), tint = c.text)
+                }
+                IconButton(onClick = { App.go(Screen.Settings) }) { Icon(Icons.Outlined.Settings, stringResource(R.string.settings), tint = c.text) }
+            }
+            HorizontalDivider(color = c.separator)
+        }
+        Column(
+            Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = Dims.margin)
+                .windowInsetsPadding(WindowInsets.navigationBars)
+        ) {
+            Spacer(Modifier.height(Dims.margin))
+            if (searching) {
+                STextField(query, { query = it }, stringResource(R.string.search_hint))
+                Spacer(Modifier.height(10.dp))
+            }
+            val q = query.trim()
+            val tiles = if (q.isEmpty()) homeTiles else homeTiles.filter { stringResource(it.label).contains(q, true) }
+            BoxWithConstraints(Modifier.fillMaxWidth()) {
+                val cols = when { maxWidth >= 840.dp -> 6; maxWidth >= 560.dp -> 4; else -> 3 }
+                Column(verticalArrangement = Arrangement.spacedBy(Dims.gap)) {
+                    tiles.chunked(cols).forEach { row ->
+                        Row(horizontalArrangement = Arrangement.spacedBy(Dims.gap)) {
+                            row.forEach { t -> ActionTile(t.icon, stringResource(t.label), { run(t.action) }, Modifier.weight(1f)) }
+                            repeat(cols - row.size) { Spacer(Modifier.weight(1f)) }
+                        }
+                    }
+                }
+            }
+            Spacer(Modifier.height(Dims.gap))
+            SButton(stringResource(R.string.all_tools), { App.go(Screen.Tools) }, Modifier.fillMaxWidth(), icon = Icons.Outlined.GridView)
+
+            if (drafts.isNotEmpty() && q.isEmpty()) {
+                Spacer(Modifier.height(16.dp))
+                Panel(Modifier.fillMaxWidth()) {
+                    Text(stringResource(R.string.recover_title), color = c.text, style = MaterialTheme.typography.titleMedium)
+                    drafts.forEach { d ->
+                        Text(d.name + " · " + DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.SHORT).format(Date(d.time)), color = c.text2, modifier = Modifier.padding(top = 8.dp))
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(top = 6.dp)) {
+                            SButton(stringResource(R.string.restore), {
+                                App.launchBusy(App.str(R.string.opening)) {
+                                    val s = Sessions.recover(ctx, d.id)
+                                    drafts = Sessions.recoverable(ctx)
+                                    if (s != null) App.go(Screen.Workspace(s.id, WsMode.EDIT)) else App.toast(App.str(R.string.err_damaged))
+                                }
+                            })
+                            SButton(stringResource(R.string.discard), { Sessions.discard(ctx, d.id); drafts = Sessions.recoverable(ctx) }, outlined = false)
+                        }
+                    }
+                }
+            }
+
+            Spacer(Modifier.height(20.dp))
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(stringResource(R.string.recent_documents), color = c.text, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
+                if (Prefs.recents.isNotEmpty()) SButton(stringResource(R.string.clear), { Prefs.clearRecents() }, outlined = false)
+            }
+            HorizontalDivider(color = c.separator, modifier = Modifier.padding(top = 6.dp))
+            val recents = if (q.isEmpty()) Prefs.recents else Prefs.recents.filter { it.name.contains(q, true) }
+            if (recents.isEmpty()) {
+                EmptyState(
+                    stringResource(if (Prefs.keepHistory) R.string.no_recents else R.string.history_off),
+                    stringResource(R.string.t_open)
+                ) { run(HomeAction.OPEN) }
+            }
+            recents.forEach { r ->
+                val meta = listOf(
+                    DateFormat.getDateInstance(DateFormat.SHORT).format(Date(r.lastOpened)), FileIO.human(r.size)
+                ).filter { it.isNotEmpty() }.joinToString(" · ")
+                DocRow(
+                    r.name, meta, onClick = { openRecent(r, HomeAction.OPEN) },
+                    menu = listOf(
+                        MenuEntry(stringResource(R.string.t_open)) { openRecent(r, HomeAction.OPEN) },
+                        MenuEntry(stringResource(R.string.t_edit)) { openRecent(r, HomeAction.EDIT) },
+                        MenuEntry(stringResource(R.string.t_sign)) { openRecent(r, HomeAction.SIGN) },
+                        MenuEntry(stringResource(R.string.t_print)) { openRecent(r, HomeAction.PRINT) },
+                        MenuEntry(stringResource(R.string.share)) {
+                            runCatching {
+                                val i = Intent(Intent.ACTION_SEND).setType("application/pdf").putExtra(Intent.EXTRA_STREAM, Uri.parse(r.uri))
+                                    .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                                ctx.startActivity(Intent.createChooser(i, null))
+                            }.onFailure { App.toast(App.str(R.string.err_read)) }
+                        },
+                        MenuEntry(stringResource(R.string.rename)) { renameTarget = r },
+                        MenuEntry(stringResource(R.string.remove_from_recents)) { Prefs.removeRecent(r.uri) },
+                    ),
+                )
+                HorizontalDivider(color = c.separator)
+            }
+            Spacer(Modifier.height(24.dp))
+        }
+    }
+
+    renameTarget?.let { r ->
+        var name by remember(r) { mutableStateOf(r.name) }
+        SignumDialog(stringResource(R.string.rename), { renameTarget = null }, stringResource(R.string.ok), {
+            val newName = FileIO.sanitize(name)
+            runCatching {
+                val nu = DocumentsContract.renameDocument(ctx.contentResolver, Uri.parse(r.uri), newName)
+                if (nu != null && nu.toString() != r.uri) { Prefs.removeRecent(r.uri); Prefs.addRecent(r.copy(uri = nu.toString(), name = newName)) }
+                else Prefs.renameRecent(r.uri, newName)
+            }.onFailure { App.toast(App.str(R.string.rename_unsupported)) }
+            renameTarget = null
+        }) { STextField(name, { name = it }, stringResource(R.string.file_name)) }
+    }
+}

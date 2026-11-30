@@ -1,0 +1,311 @@
+package io.github.karlagathon.signumpdf.ui.workspace
+
+import android.content.Context
+import android.net.Uri
+import io.github.karlagathon.signumpdf.R
+import io.github.karlagathon.signumpdf.data.Prefs
+import io.github.karlagathon.signumpdf.data.RecentDoc
+import io.github.karlagathon.signumpdf.data.Sessions
+import io.github.karlagathon.signumpdf.io.FileIO
+import io.github.karlagathon.signumpdf.ocr.OcrEngine
+import io.github.karlagathon.signumpdf.pdf.CompressLevel
+import io.github.karlagathon.signumpdf.pdf.OcrLine
+import io.github.karlagathon.signumpdf.pdf.Overlay
+import io.github.karlagathon.signumpdf.pdf.OverlayKind
+import io.github.karlagathon.signumpdf.pdf.PageRenderer
+import io.github.karlagathon.signumpdf.pdf.PdfEngine
+import io.github.karlagathon.signumpdf.pdf.PdfTools
+import io.github.karlagathon.signumpdf.ui.App
+import io.github.karlagathon.signumpdf.ui.Busy
+import io.github.karlagathon.signumpdf.ui.Screen
+import io.github.karlagathon.signumpdf.ui.WsMode
+import io.github.karlagathon.signumpdf.ui.home.QuickPrint
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.withContext
+import java.io.File
+import kotlin.math.max
+import kotlin.math.roundToInt
+
+enum class OcrOutput { SEARCHABLE, RECONSTRUCT, TEXT }
+
+/** Save / Save As / Share / Print / Export / OCR actions of an open document. */
+class DocActions(val st: WsState, val ctx: Context) {
+    private val s get() = st.s
+    var saveAsLauncher: (String) -> Unit = {}
+    var zipLauncher: (String) -> Unit = {}
+    var txtLauncher: (String) -> Unit = {}
+    var pdfLauncher: (String) -> Unit = {}
+    var pendingZip: ((Uri) -> Unit)? = null
+    var pendingTxt: ((Uri) -> Unit)? = null
+    var pendingPdf: ((Uri) -> Unit)? = null
+    var closeAfterSave = false
+    var keepProtection = true
+
+    private val base get() = FileIO.baseName(s.name)
+
+    fun requestSave() {
+        if (s.sourceUri != null && s.sourceWritable) st.dialog = Dlg.Save
+        else { App.toast(App.str(R.string.read_only_save_as)); saveAs() }
+    }
+
+    fun saveAs() = saveAsLauncher("$base.pdf")
+
+    /** Writes the current version. Never reports success before the write and a re-open check succeeded. */
+    fun saveTo(uri: Uri, newCopy: Boolean) {
+        App.launchBusy(App.str(R.string.saving)) {
+            val enc = if (keepProtection) s.password else null
+            val out = s.exportCurrent(ctx, stampSignatures = !Prefs.flattenOnSave, encryptWith = enc)
+            withContext(Dispatchers.IO) {
+                // validation: parse with the engine and open with the platform renderer
+                PdfEngine.withDoc(out, enc) { require(it.numberOfPages == s.geoms.size) }
+                if (enc == null) PageRenderer(out).close()
+                FileIO.writeToUri(ctx, out, uri)
+                out.delete()
+            }
+            s.markSaved()
+            if (newCopy) {
+                FileIO.persist(ctx, uri)
+                val m = withContext(Dispatchers.IO) { FileIO.meta(ctx, uri) }
+                Prefs.addRecent(RecentDoc(uri.toString(), m.name, m.size, "application/pdf", System.currentTimeMillis()))
+            }
+            App.toast(App.str(R.string.saved))
+            if (closeAfterSave) { closeAfterSave = false; finishClose() }
+        }
+    }
+
+    fun share() {
+        App.launchBusy(App.str(R.string.preparing)) {
+            val out = s.exportCurrent(ctx, stampSignatures = !Prefs.flattenOnSave)
+            val staged = withContext(Dispatchers.IO) { FileIO.stageForShare(ctx, out, "$base.pdf").also { out.delete() } }
+            App.activity?.startActivity(FileIO.shareIntent(ctx, listOf(staged), "application/pdf"))
+        }
+    }
+
+    fun print() {
+        if (s.dirty || s.current.overlays.isNotEmpty() || s.pointer > 0) st.dialog = Dlg.PrintChoice
+        else QuickPrint.printSession(s)
+    }
+
+    fun close() {
+        if (s.dirty) st.dialog = Dlg.Close else finishClose()
+    }
+
+    fun finishClose() {
+        Sessions.close(s.id)
+        OverlayRender.forget()
+        App.back()
+    }
+
+    fun showOutline() {
+        App.launchBusy(App.str(R.string.loading)) {
+            val items = withContext(Dispatchers.IO) { PdfTools.outline(s.current.rev) }
+            if (items.isEmpty()) App.toast(App.str(R.string.no_outline)) else st.dialog = Dlg.Outline(items)
+        }
+    }
+
+    suspend fun pageTexts(): List<String> {
+        val key = s.current.rev.name
+        st.pageTexts?.takeIf { it.first == key }?.let { return it.second }
+        val t = withContext(Dispatchers.IO) { PdfTools.pageTexts(s.current.rev) }
+        st.pageTexts = key to t
+        return t
+    }
+
+    fun prepareImage(uri: Uri) {
+        App.launchBusy(App.str(R.string.loading)) {
+            val m = withContext(Dispatchers.IO) { FileIO.meta(ctx, uri) }
+            val ext = if (m.mime.contains("png")) "png" else if (m.mime.contains("webp")) "webp" else "jpg"
+            val f = File(s.dir, "img_${newId()}.$ext")
+            withContext(Dispatchers.IO) { FileIO.copyToFile(ctx, uri, f, 40L shl 20) }
+            val bmp = withContext(Dispatchers.IO) { PdfEngine.decodeBitmapFile(f.absolutePath, 400) } ?: run { App.toast(App.str(R.string.err_image)); return@launchBusy }
+            val w = 200f; val h = w * bmp.height / max(1, bmp.width)
+            st.pendingPlace = Overlay(newId(), OverlayKind.IMAGE, 0, 0f, 0f, w, h, ref = f.absolutePath, lockAspect = true)
+            if (st.mode == WsMode.VIEW) st.mode = WsMode.EDIT
+        }
+    }
+
+    fun applyNativeImage(n: NativeSel, delete: Boolean) {
+        st.nativeSel = null
+        App.launchBusy(App.str(R.string.applying)) {
+            s.commitNative { a, b -> PdfEngine.transformImage(a, b, n.page, n.img.opIndex, if (delete) null else n.bounds) }
+            App.toast(App.str(if (delete) R.string.image_removed else R.string.image_moved))
+        }
+    }
+
+    fun exportImages(png: Boolean, dpi: Int) {
+        pendingZip = { uri ->
+            App.launchBusy(App.str(R.string.exporting)) {
+                val pdf = s.exportCurrent(ctx, stampSignatures = false)
+                withContext(Dispatchers.IO) {
+                    val zip = File(ctx.cacheDir, "export/pages_${System.nanoTime()}.zip")
+                    PageRenderer(pdf).use { r ->
+                        PdfTools.renderPagesToZip(pdf, zip, s.geoms.indices.toList(), png, dpi) { p, d ->
+                            val g = s.geoms[p]; val k = d / 72f
+                            val w = (g.width * k).roundToInt(); val h = (g.height * k).roundToInt()
+                            val bmp = r.renderBlocking(p, w, h, print = true)
+                            if (!png && bmp != null) {
+                                // JPEG has no alpha: flatten onto an intentional white background
+                                val opaque = android.graphics.Bitmap.createBitmap(bmp.width, bmp.height, android.graphics.Bitmap.Config.RGB_565)
+                                android.graphics.Canvas(opaque).apply { drawColor(android.graphics.Color.WHITE); drawBitmap(bmp, 0f, 0f, null) }
+                                opaque
+                            } else bmp
+                        }
+                    }
+                    FileIO.writeToUri(ctx, zip, uri); zip.delete(); pdf.delete()
+                }
+                App.toast(App.str(R.string.exported))
+            }
+        }
+        zipLauncher("$base-pages.zip")
+    }
+
+    fun exportText() {
+        pendingTxt = { uri ->
+            App.launchBusy(App.str(R.string.exporting)) {
+                withContext(Dispatchers.IO) {
+                    val t = PdfTools.extractText(s.current.rev)
+                    val f = File(ctx.cacheDir, "export/text_${System.nanoTime()}.txt").apply { parentFile?.mkdirs() }
+                    f.writeText(t, Charsets.UTF_8); FileIO.writeToUri(ctx, f, uri); f.delete()
+                }
+                App.toast(App.str(R.string.exported))
+            }
+        }
+        txtLauncher("$base.txt")
+    }
+
+    fun extractImages() {
+        pendingZip = { uri ->
+            App.launchBusy(App.str(R.string.exporting)) {
+                val n = withContext(Dispatchers.IO) {
+                    val zip = File(ctx.cacheDir, "export/images_${System.nanoTime()}.zip").apply { parentFile?.mkdirs() }
+                    val n = PdfTools.extractImages(s.current.rev, zip)
+                    FileIO.writeToUri(ctx, zip, uri); zip.delete(); n
+                }
+                App.toast(App.str(R.string.images_extracted, n))
+            }
+        }
+        zipLauncher("$base-images.zip")
+    }
+
+    /** Writes a separately produced PDF (protect/compress results) to a user-chosen place. */
+    fun saveResultAs(file: File, suggested: String) {
+        pendingPdf = { uri ->
+            App.launchBusy(App.str(R.string.saving)) {
+                withContext(Dispatchers.IO) { FileIO.writeToUri(ctx, file, uri) }
+                App.toast(App.str(R.string.saved))
+            }
+        }
+        pdfLauncher(suggested)
+    }
+
+    fun runOcr(pages: List<Int>, output: OcrOutput, force: Boolean) {
+        App.launchBusy(App.str(R.string.ocr_running)) {
+            val lines = HashMap<Int, List<OcrLine>>()
+            var skipped = 0
+            val confs = ArrayList<Float>()
+            val rev = s.current.rev
+            val r = s.renderer ?: return@launchBusy
+            pages.forEachIndexed { i, p ->
+                ensureActive()
+                App.busy = App.busy?.copy(text = App.str(R.string.ocr_page, p + 1, s.geoms.size), fraction = i.toFloat() / pages.size)
+                if (output == OcrOutput.SEARCHABLE && !force) {
+                    val has = withContext(Dispatchers.IO) { PdfTools.hasOcrLayer(rev, p) || PdfEngine.scanPage(rev, p).hasText }
+                    if (has) { skipped++; return@forEachIndexed }
+                }
+                val g = s.geoms[p]
+                val k = 2200f / max(g.width, g.height)
+                val bmp = withContext(Dispatchers.IO) { r.renderBlocking(p, (g.width * k).roundToInt(), (g.height * k).roundToInt(), print = true) } ?: return@forEachIndexed
+                val res = OcrEngine.recognize(bmp, 1f / k)
+                bmp.recycle()
+                lines[p] = res.lines
+                res.confidence?.let { confs += it }
+            }
+            App.busy = Busy(App.str(R.string.ocr_writing), null, null)
+            val total = lines.values.sumOf { it.size }
+            val lowConf = confs.isNotEmpty() && confs.average() < 0.6
+            if (total == 0) { App.info = App.str(if (skipped > 0) R.string.ocr_nothing_skipped else R.string.ocr_no_text); return@launchBusy }
+            when (output) {
+                OcrOutput.SEARCHABLE -> {
+                    s.commitNative { a, b -> PdfTools.addOcrLayer(a, b, lines) }
+                    // verify the text layer is really extractable now
+                    val ok = withContext(Dispatchers.IO) { PdfTools.pageTexts(s.current.rev).filterIndexed { i, _ -> i in lines.keys }.any { it.isNotBlank() } }
+                    App.info = App.str(R.string.ocr_done_searchable, lines.size, total) +
+                        (if (skipped > 0) "\n" + App.str(R.string.ocr_skipped, skipped) else "") +
+                        (if (lowConf) "\n" + App.str(R.string.ocr_low_conf) else "") +
+                        (if (!ok) "\n" + App.str(R.string.ocr_verify_failed) else "")
+                }
+                OcrOutput.RECONSTRUCT -> {
+                    val out = File(ctx.cacheDir, "export/recon_${System.nanoTime()}.pdf").apply { parentFile?.mkdirs() }
+                    withContext(Dispatchers.IO) { PdfTools.reconstruct(s.geoms, lines, out) }
+                    App.openFile(out, "$base-reconstructed.pdf") { ns -> App.go(Screen.Workspace(ns.id, WsMode.EDIT)) }
+                    App.info = App.str(R.string.ocr_reconstruct_note) + if (lowConf) "\n" + App.str(R.string.ocr_low_conf) else ""
+                }
+                OcrOutput.TEXT -> {
+                    val text = lines.toSortedMap().values.joinToString("\n\n") { l -> l.joinToString("\n") { it.text } }
+                    pendingTxt = { uri ->
+                        App.launchBusy(App.str(R.string.saving)) {
+                            withContext(Dispatchers.IO) {
+                                val f = File(ctx.cacheDir, "export/ocr_${System.nanoTime()}.txt").apply { parentFile?.mkdirs() }
+                                f.writeText(text, Charsets.UTF_8); FileIO.writeToUri(ctx, f, uri); f.delete()
+                            }
+                            App.toast(App.str(R.string.saved))
+                        }
+                    }
+                    txtLauncher("$base-ocr.txt")
+                }
+            }
+        }
+    }
+
+    fun compress(level: CompressLevel) {
+        App.launchBusy(App.str(R.string.compressing)) {
+            val src = s.exportCurrent(ctx, stampSignatures = !Prefs.flattenOnSave)
+            val out = File(ctx.cacheDir, "export/compressed_${System.nanoTime()}.pdf")
+            val changed = withContext(Dispatchers.IO) { PdfTools.compress(src, out, level) }
+            val before = src.length(); val after = out.length()
+            src.delete()
+            if (after >= before) {
+                App.info = App.str(R.string.compress_no_gain, FileIO.human(before), FileIO.human(after)); out.delete()
+            } else {
+                App.info = App.str(R.string.compress_result, FileIO.human(before), FileIO.human(after), changed) +
+                    if (level != CompressLevel.LOSSLESS) "\n" + App.str(R.string.compress_quality_note) else ""
+                saveResultAs(out, "$base-compressed.pdf")
+            }
+        }
+    }
+
+    fun protect(userPw: String, ownerPw: String, print: Boolean, copy: Boolean, modify: Boolean) {
+        App.launchBusy(App.str(R.string.protecting)) {
+            val src = s.exportCurrent(ctx, stampSignatures = !Prefs.flattenOnSave)
+            val out = File(ctx.cacheDir, "export/protected_${System.nanoTime()}.pdf")
+            withContext(Dispatchers.IO) {
+                PdfTools.protect(src, out, userPw, ownerPw, print, copy, modify)
+                PdfEngine.withDoc(out, userPw) { require(it.isEncrypted) }
+                src.delete()
+            }
+            App.info = App.str(R.string.protect_note)
+            saveResultAs(out, "$base-protected.pdf")
+        }
+    }
+
+    fun watermark(text: String, opacity: Float, size: Float, angle: Float) {
+        App.launchBusy(App.str(R.string.applying)) {
+            s.commitNative { a, b -> PdfTools.watermark(a, b, text, opacity, size, angle, null) }
+        }
+    }
+
+    fun flattenAnnotations() {
+        App.launchBusy(App.str(R.string.applying)) { s.commitNative { a, b -> PdfTools.flattenAnnotations(a, b) } }
+    }
+
+    fun embedOverlays(then: () -> Unit) {
+        if (s.current.overlays.isEmpty()) { then(); return }
+        App.launchBusy(App.str(R.string.applying)) {
+            val out = s.exportCurrent(ctx, stampSignatures = false)
+            s.commitNative { _, b -> out.copyTo(b, overwrite = true); out.delete() }
+            s.setOverlays(emptyList())
+            then()
+        }
+    }
+}

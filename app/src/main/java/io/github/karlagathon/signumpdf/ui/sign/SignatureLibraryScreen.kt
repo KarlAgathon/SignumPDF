@@ -1,0 +1,298 @@
+package io.github.karlagathon.signumpdf.ui.sign
+
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
+import android.os.Build
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.biometric.BiometricManager
+import androidx.biometric.BiometricPrompt
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectDragGestures
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Draw
+import androidx.compose.material.icons.outlined.FileUpload
+import androidx.compose.material.icons.outlined.Star
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Slider
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.StrokeJoin
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.IntSize
+import androidx.compose.ui.unit.dp
+import androidx.core.content.ContextCompat
+import androidx.fragment.app.FragmentActivity
+import io.github.karlagathon.signumpdf.MainActivity
+import io.github.karlagathon.signumpdf.R
+import io.github.karlagathon.signumpdf.data.Prefs
+import io.github.karlagathon.signumpdf.sign.SavedSignature
+import io.github.karlagathon.signumpdf.sign.SignatureVault
+import io.github.karlagathon.signumpdf.ui.App
+import io.github.karlagathon.signumpdf.ui.components.EmptyState
+import io.github.karlagathon.signumpdf.ui.components.Hint
+import io.github.karlagathon.signumpdf.ui.components.MenuEntry
+import io.github.karlagathon.signumpdf.ui.components.Panel
+import io.github.karlagathon.signumpdf.ui.components.SButton
+import io.github.karlagathon.signumpdf.ui.components.SMenu
+import io.github.karlagathon.signumpdf.ui.components.STextField
+import io.github.karlagathon.signumpdf.ui.components.ScreenColumn
+import io.github.karlagathon.signumpdf.ui.components.SignumDialog
+import io.github.karlagathon.signumpdf.ui.components.SignumTopBar
+import io.github.karlagathon.signumpdf.ui.theme.Dims
+import io.github.karlagathon.signumpdf.ui.theme.LocalSignum
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+
+/** Unlock state of the signature vault for this app run (re-locks after 5 minutes). */
+object VaultGate {
+    var unlockedAt = 0L
+    val open get() = !Prefs.signatureLock || System.currentTimeMillis() - unlockedAt < 5 * 60_000
+
+    fun authenticate(onOk: () -> Unit, onFail: () -> Unit) {
+        val act = App.activity as? FragmentActivity ?: return onFail()
+        val auth = if (Build.VERSION.SDK_INT >= 30) BiometricManager.Authenticators.BIOMETRIC_STRONG or BiometricManager.Authenticators.DEVICE_CREDENTIAL
+        else BiometricManager.Authenticators.BIOMETRIC_WEAK or BiometricManager.Authenticators.DEVICE_CREDENTIAL
+        if (BiometricManager.from(act).canAuthenticate(auth) != BiometricManager.BIOMETRIC_SUCCESS) {
+            App.toast(App.str(R.string.no_screen_lock)); return onFail()
+        }
+        val prompt = BiometricPrompt(act, ContextCompat.getMainExecutor(act), object : BiometricPrompt.AuthenticationCallback() {
+            override fun onAuthenticationSucceeded(result: BiometricPrompt.AuthenticationResult) { unlockedAt = System.currentTimeMillis(); onOk() }
+            override fun onAuthenticationError(errorCode: Int, errString: CharSequence) { onFail() }
+        })
+        prompt.authenticate(
+            BiometricPrompt.PromptInfo.Builder().setTitle(App.str(R.string.unlock_signatures)).setAllowedAuthenticators(auth).build()
+        )
+    }
+}
+
+@Composable
+fun SignatureLibraryScreen(pickMode: Boolean, onPicked: (SavedSignature) -> Unit, onClose: () -> Unit = { App.back() }) {
+    val c = LocalSignum.current
+    val ctx = LocalContext.current
+    var unlocked by remember { mutableStateOf(VaultGate.open) }
+    var importBmp by remember { mutableStateOf<Pair<ByteArray, Bitmap>?>(null) }
+    var drawing by remember { mutableStateOf(false) }
+    var renameTarget by remember { mutableStateOf<SavedSignature?>(null) }
+    var deleteTarget by remember { mutableStateOf<SavedSignature?>(null) }
+
+    DisposableEffect(Prefs.signatureLock) {
+        (App.activity as? MainActivity)?.setSecure(Prefs.signatureLock)
+        onDispose { (App.activity as? MainActivity)?.setSecure(false) }
+    }
+    LaunchedEffect(Unit) { if (!unlocked) VaultGate.authenticate({ unlocked = true }, { onClose() }) }
+
+    val pick = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        uri ?: return@rememberLauncherForActivityResult
+        runCatching {
+            val bytes = ctx.contentResolver.openInputStream(uri)!!.use { it.readBytes() }
+            require(bytes.size < 30 shl 20)
+            val bmp = BitmapFactory.decodeByteArray(bytes, 0, bytes.size)!!
+            importBmp = bytes to bmp
+        }.onFailure { App.toast(App.str(R.string.err_image)) }
+    }
+
+    ScreenColumn {
+        SignumTopBar(stringResource(R.string.my_signatures), onBack = onClose)
+        if (!unlocked) { EmptyState(stringResource(R.string.signatures_locked)); return@ScreenColumn }
+        Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(Dims.margin).windowInsetsPadding(WindowInsets.navigationBars)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                SButton(stringResource(R.string.import_png), { pick.launch(arrayOf("image/png", "image/jpeg", "image/webp")) }, Modifier.weight(1f), icon = Icons.Outlined.FileUpload)
+                SButton(stringResource(R.string.draw_signature), { drawing = true }, Modifier.weight(1f), icon = Icons.Outlined.Draw)
+            }
+            Hint(stringResource(R.string.signature_import_hint))
+            Spacer(Modifier.height(10.dp))
+            if (SignatureVault.items.isEmpty()) EmptyState(stringResource(R.string.no_signatures))
+            SignatureVault.items.sortedByDescending { it.isDefault }.forEach { sig ->
+                var menu by remember { mutableStateOf(false) }
+                var bmp by remember(sig.id) { mutableStateOf<Bitmap?>(null) }
+                LaunchedEffect(sig.id) { bmp = withContext(Dispatchers.IO) { SignatureVault.loadBitmap(sig.id) } }
+                Panel(Modifier.fillMaxWidth().padding(vertical = 5.dp).clickable { if (pickMode) onPicked(sig) else menu = true }) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Box(Modifier.width(150.dp).height(64.dp).clip(RoundedCornerShape(8.dp)).background(Color(0xFFF2F2F2)), contentAlignment = Alignment.Center) {
+                            bmp?.let { Image(it.asImageBitmap(), sig.name, Modifier.fillMaxSize().padding(4.dp), contentScale = ContentScale.Fit) }
+                        }
+                        Spacer(Modifier.width(12.dp))
+                        Column(Modifier.weight(1f)) {
+                            Text(sig.name, color = c.text, style = MaterialTheme.typography.bodyLarge)
+                            Text("${sig.w} × ${sig.h} px", color = c.muted, style = MaterialTheme.typography.bodySmall)
+                            if (sig.isDefault) Row(verticalAlignment = Alignment.CenterVertically) {
+                                Icon(Icons.Outlined.Star, null, tint = c.text2, modifier = Modifier.size(14.dp))
+                                Text(" " + stringResource(R.string.default_label), color = c.text2, style = MaterialTheme.typography.bodySmall)
+                            }
+                        }
+                        Box {
+                            SButton(stringResource(if (pickMode) R.string.use else R.string.more), { if (pickMode) onPicked(sig) else menu = true }, outlined = false)
+                            SMenu(menu, { menu = false }, listOf(
+                                MenuEntry(App.str(R.string.rename)) { renameTarget = sig },
+                                MenuEntry(App.str(R.string.set_default)) { SignatureVault.setDefault(sig.id) },
+                                MenuEntry(App.str(R.string.delete)) { deleteTarget = sig },
+                            ))
+                        }
+                    }
+                }
+            }
+            Spacer(Modifier.height(10.dp))
+            Hint(stringResource(R.string.signature_legal_note))
+        }
+    }
+
+    importBmp?.let { (bytes, bmp) -> ImportDialog(bytes, bmp) { importBmp = null } }
+    if (drawing) DrawPadDialog { drawing = false }
+    renameTarget?.let { r ->
+        var n by remember(r) { mutableStateOf(r.name) }
+        SignumDialog(stringResource(R.string.rename), { renameTarget = null }, stringResource(R.string.ok), { SignatureVault.rename(r.id, n.trim().ifEmpty { r.name }); renameTarget = null }) {
+            STextField(n, { n = it }, stringResource(R.string.name))
+        }
+    }
+    deleteTarget?.let { r ->
+        SignumDialog(stringResource(R.string.delete_signature), { deleteTarget = null }, stringResource(R.string.delete), { SignatureVault.delete(r.id); deleteTarget = null }) {
+            Text(stringResource(R.string.delete_signature_text, r.name), color = c.text)
+        }
+    }
+}
+
+@Composable
+private fun ImportDialog(bytes: ByteArray, bmp: Bitmap, close: () -> Unit) {
+    val c = LocalSignum.current
+    val transparent = bmp.hasAlpha() && run {
+        // a PNG that really uses its alpha channel (corner pixel or any sampled pixel not opaque)
+        val step = maxOf(1, bmp.width * bmp.height / 4000)
+        var i = 0; var found = false
+        while (i < bmp.width * bmp.height && !found) { if (android.graphics.Color.alpha(bmp.getPixel(i % bmp.width, i / bmp.width)) < 250) found = true; i += step }
+        found
+    }
+    var name by remember { mutableStateOf(App.str(R.string.signature_default_name, SignatureVault.items.size + 1)) }
+    var clean by remember { mutableStateOf(false) }
+    var threshold by remember { mutableFloatStateOf(200f) }
+    var cleaned by remember { mutableStateOf<Bitmap?>(null) }
+    LaunchedEffect(clean, threshold) {
+        cleaned = if (clean) withContext(Dispatchers.Default) { SignatureVault.trim(SignatureVault.removeBackground(scaledForPreview(bmp, 1600), threshold.toInt())) } else null
+    }
+    SignumDialog(stringResource(R.string.import_signature), close, stringResource(R.string.save), {
+        runCatching {
+            if (clean && cleaned != null) {
+                val full = SignatureVault.trim(SignatureVault.removeBackground(bmp, threshold.toInt()))
+                SignatureVault.addBitmap(name.trim(), full)
+            } else SignatureVault.addPng(name.trim(), if (transparent) bytes else toPng(bmp))
+        }.onSuccess { App.toast(App.str(R.string.signature_saved)) }.onFailure { App.toast(App.str(R.string.err_image)) }
+        close()
+    }) {
+        Box(Modifier.fillMaxWidth().heightIn(max = 180.dp).aspectRatio(bmp.width.toFloat() / bmp.height).clip(RoundedCornerShape(8.dp)).background(Color(0xFFE9E9E9))) {
+            Image((cleaned ?: bmp).asImageBitmap(), null, Modifier.fillMaxSize(), contentScale = ContentScale.Fit)
+        }
+        Text(stringResource(if (transparent) R.string.png_transparent_ok else R.string.png_not_transparent), color = if (transparent) c.text2 else c.error, modifier = Modifier.padding(vertical = 6.dp))
+        if (!transparent) {
+            io.github.karlagathon.signumpdf.ui.components.SwitchRow(stringResource(R.string.remove_background), stringResource(R.string.remove_background_sub), clean) { clean = it }
+            if (clean) {
+                Text(stringResource(R.string.threshold, threshold.toInt()), color = c.text2)
+                Slider(threshold, { threshold = it }, valueRange = 120f..250f, colors = io.github.karlagathon.signumpdf.ui.workspace.sliderColors())
+            }
+        }
+        STextField(name, { name = it }, stringResource(R.string.name))
+    }
+}
+
+private fun scaledForPreview(b: Bitmap, max: Int): Bitmap {
+    val s = minOf(1f, max.toFloat() / maxOf(b.width, b.height))
+    return if (s >= 1f) b else Bitmap.createScaledBitmap(b, (b.width * s).toInt(), (b.height * s).toInt(), true)
+}
+
+private fun toPng(b: Bitmap): ByteArray = java.io.ByteArrayOutputStream().also { b.compress(Bitmap.CompressFormat.PNG, 100, it) }.toByteArray()
+
+@Composable
+private fun DrawPadDialog(close: () -> Unit) {
+    val strokes = remember { mutableStateListOf<List<Offset>>() }
+    val current = remember { mutableStateListOf<Offset>() }
+    var size by remember { mutableStateOf(IntSize.Zero) }
+    var name by remember { mutableStateOf(App.str(R.string.signature_default_name, SignatureVault.items.size + 1)) }
+    val c = LocalSignum.current
+    SignumDialog(stringResource(R.string.draw_signature), close, stringResource(R.string.save), {
+        if (strokes.isNotEmpty() && size.width > 0) {
+            // render at 3x for a crisp transparent PNG
+            val k = 3f
+            val bmp = Bitmap.createBitmap((size.width * k).toInt(), (size.height * k).toInt(), Bitmap.Config.ARGB_8888)
+            val cv = android.graphics.Canvas(bmp)
+            val p = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
+                color = 0xFF0D1B4C.toInt(); style = android.graphics.Paint.Style.STROKE; strokeWidth = 3.2f * k
+                strokeCap = android.graphics.Paint.Cap.ROUND; strokeJoin = android.graphics.Paint.Join.ROUND
+            }
+            strokes.forEach { s ->
+                val path = android.graphics.Path()
+                s.forEachIndexed { i, o -> if (i == 0) path.moveTo(o.x * k, o.y * k) else path.lineTo(o.x * k, o.y * k) }
+                cv.drawPath(path, p)
+            }
+            SignatureVault.addBitmap(name.trim(), SignatureVault.trim(bmp))
+            App.toast(App.str(R.string.signature_saved))
+        }
+        close()
+    }, extraLabel = stringResource(R.string.clear), onExtra = { strokes.clear() }, confirmEnabled = strokes.isNotEmpty()) {
+        Box(
+            Modifier.fillMaxWidth().height(200.dp).clip(RoundedCornerShape(10.dp)).background(Color.White).border(1.dp, c.accent, RoundedCornerShape(10.dp))
+                .onSizeChanged { size = it }
+                .pointerInput(Unit) {
+                    detectDragGestures(
+                        onDragStart = { current.clear(); current.add(it) },
+                        onDrag = { ch, _ -> ch.consume(); current.add(ch.position) },
+                        onDragEnd = { strokes.add(current.toList()); current.clear() },
+                    )
+                }
+        ) {
+            Canvas(Modifier.fillMaxSize()) {
+                (strokes + listOf(current.toList())).forEach { s ->
+                    if (s.size > 1) {
+                        val path = Path(); path.moveTo(s[0].x, s[0].y); s.drop(1).forEach { path.lineTo(it.x, it.y) }
+                        drawPath(path, Color(0xFF0D1B4C), style = Stroke(3.2f * density, cap = StrokeCap.Round, join = StrokeJoin.Round))
+                    }
+                }
+            }
+        }
+        Hint(stringResource(R.string.draw_hint))
+        STextField(name, { name = it }, stringResource(R.string.name))
+    }
+}

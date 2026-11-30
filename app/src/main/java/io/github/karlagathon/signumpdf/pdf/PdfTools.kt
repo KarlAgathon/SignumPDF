@@ -1,0 +1,619 @@
+package io.github.karlagathon.signumpdf.pdf
+
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
+import com.tom_roush.pdfbox.cos.COSDictionary
+import com.tom_roush.pdfbox.cos.COSName
+import com.tom_roush.pdfbox.io.MemoryUsageSetting
+import com.tom_roush.pdfbox.multipdf.PDFMergerUtility
+import com.tom_roush.pdfbox.pdmodel.PDDocument
+import com.tom_roush.pdfbox.pdmodel.PDPage
+import com.tom_roush.pdfbox.pdmodel.PDPageContentStream
+import com.tom_roush.pdfbox.pdmodel.PDResources
+import com.tom_roush.pdfbox.pdmodel.common.PDRectangle
+import com.tom_roush.pdfbox.pdmodel.font.PDFont
+import com.tom_roush.pdfbox.pdmodel.graphics.blend.BlendMode
+import com.tom_roush.pdfbox.pdmodel.graphics.color.PDColor
+import com.tom_roush.pdfbox.pdmodel.graphics.color.PDDeviceRGB
+import com.tom_roush.pdfbox.pdmodel.graphics.form.PDFormXObject
+import com.tom_roush.pdfbox.pdmodel.graphics.image.JPEGFactory
+import com.tom_roush.pdfbox.pdmodel.graphics.image.LosslessFactory
+import com.tom_roush.pdfbox.pdmodel.graphics.image.PDImageXObject
+import com.tom_roush.pdfbox.pdmodel.graphics.state.PDExtendedGraphicsState
+import com.tom_roush.pdfbox.pdmodel.graphics.state.RenderingMode
+import com.tom_roush.pdfbox.pdmodel.interactive.annotation.PDAnnotationText
+import com.tom_roush.pdfbox.pdmodel.interactive.annotation.PDAnnotationTextMarkup
+import com.tom_roush.pdfbox.pdmodel.interactive.annotation.PDAnnotationWidget
+import com.tom_roush.pdfbox.pdmodel.interactive.annotation.PDAppearanceDictionary
+import com.tom_roush.pdfbox.pdmodel.interactive.annotation.PDAppearanceStream
+import com.tom_roush.pdfbox.pdmodel.interactive.documentnavigation.outline.PDOutlineItem
+import com.tom_roush.pdfbox.pdmodel.interactive.documentnavigation.outline.PDOutlineNode
+import com.tom_roush.pdfbox.pdmodel.interactive.form.PDCheckBox
+import com.tom_roush.pdfbox.pdmodel.interactive.form.PDChoice
+import com.tom_roush.pdfbox.pdmodel.interactive.form.PDField
+import com.tom_roush.pdfbox.pdmodel.interactive.form.PDRadioButton
+import com.tom_roush.pdfbox.pdmodel.interactive.form.PDSignatureField
+import com.tom_roush.pdfbox.pdmodel.interactive.form.PDTextField
+import com.tom_roush.pdfbox.text.PDFTextStripper
+import com.tom_roush.pdfbox.util.Matrix
+import java.io.File
+import java.util.zip.ZipEntry
+import java.util.zip.ZipOutputStream
+import kotlin.math.max
+import kotlin.math.min
+
+enum class FieldType { TEXT, CHECK, RADIO, CHOICE, SIGNATURE, OTHER }
+data class FieldInfo(val name: String, val type: FieldType, val value: String, val options: List<String>, val readOnly: Boolean, val page: Int)
+data class OutlineEntry(val title: String, val page: Int, val level: Int)
+data class SearchHit(val page: Int, val snippet: String)
+data class OcrLine(val text: String, val box: RectF2) // display space of the page
+enum class MarkupType { HIGHLIGHT, UNDERLINE, STRIKEOUT }
+enum class CompressLevel { LOSSLESS, BALANCED, STRONG }
+data class DiffLine(val page: Int, val kind: Char, val text: String) // '+', '-'
+
+object PdfTools {
+    private fun clonePage(p: PDPage, dropWidgets: Boolean): PDPage {
+        val dict = COSDictionary(p.cosObject)
+        val copy = PDPage(dict)
+        if (dropWidgets) runCatching {
+            val annots = p.annotations.filter { it !is PDAnnotationWidget }
+            copy.annotations = annots
+        }
+        return copy
+    }
+
+    /** Rebuilds the page order in place. [order] lists source page indices; repeats become copies. */
+    fun reorder(src: File, out: File, order: List<Int>, password: String? = null) = PdfEngine.withDoc(src, password) { d ->
+        val pages = (0 until d.numberOfPages).map { d.getPage(it) }
+        pages.forEach { d.pages.remove(it) }
+        val used = HashSet<Int>()
+        order.forEach { i -> d.addPage(if (used.add(i)) pages[i] else clonePage(pages[i], true)) }
+        PdfEngine.saveVerified(d, out, order.size)
+    }
+
+    fun rotate(src: File, out: File, indices: Collection<Int>, deg: Int, password: String? = null) = PdfEngine.withDoc(src, password) { d ->
+        indices.forEach { i -> val p = d.getPage(i); p.rotation = (((p.rotation + deg) % 360) + 360) % 360 }
+        PdfEngine.saveVerified(d, out)
+    }
+
+    fun insertBlank(src: File, out: File, at: Int, size: PDRectangle, password: String? = null) = PdfEngine.withDoc(src, password) { d ->
+        val page = PDPage(size)
+        if (at >= d.numberOfPages) d.addPage(page) else d.pages.insertBefore(page, d.getPage(at))
+        PdfEngine.saveVerified(d, out)
+    }
+
+    fun insertFrom(src: File, other: File, out: File, at: Int, password: String? = null) = PdfEngine.withDoc(src, password) { d ->
+        PdfEngine.withDoc(other) { o ->
+            val n0 = d.numberOfPages
+            o.pages.forEach { d.importPage(it) }
+            val added = d.numberOfPages - n0
+            val order = (0 until at.coerceAtMost(n0)) + (n0 until n0 + added) + (at.coerceAtMost(n0) until n0)
+            val pages = (0 until d.numberOfPages).map { d.getPage(it) }
+            pages.forEach { d.pages.remove(it) }
+            order.forEach { d.addPage(pages[it]) }
+            PdfEngine.saveVerified(d, out, n0 + added)
+        }
+    }
+
+    /** Keeps only [indices] (document-level structure retained). */
+    fun extract(src: File, out: File, indices: List<Int>, password: String? = null) = PdfEngine.withDoc(src, password) { d ->
+        val keep = indices.toSet()
+        (d.numberOfPages - 1 downTo 0).forEach { if (it !in keep) d.removePage(it) }
+        if (d.isEncrypted) d.isAllSecurityToBeRemoved = true
+        PdfEngine.saveVerified(d, out, keep.size)
+    }
+
+    fun delete(src: File, out: File, indices: Collection<Int>, password: String? = null) = PdfEngine.withDoc(src, password) { d ->
+        val n = d.numberOfPages
+        indices.sortedDescending().forEach { d.removePage(it) }
+        PdfEngine.saveVerified(d, out, n - indices.size)
+    }
+
+    fun merge(files: List<File>, out: File) {
+        val m = PDFMergerUtility()
+        m.destinationFileName = out.absolutePath
+        files.forEach { m.addSource(it) }
+        m.mergeDocuments(MemoryUsageSetting.setupMixed(48L * 1024 * 1024))
+        PdfEngine.withDoc(out) { require(it.numberOfPages > 0) }
+    }
+
+    /** Parses "1-3, 5, 8-" style ranges (1-based) into 0-based groups. */
+    fun parseRanges(spec: String, pageCount: Int): List<List<Int>>? {
+        val groups = ArrayList<List<Int>>()
+        for (part in spec.split(',', ';').map { it.trim() }.filter { it.isNotEmpty() }) {
+            val m = Regex("^(\\d*)\\s*-\\s*(\\d*)$").find(part)
+            val (a, b) = if (m != null) {
+                (m.groupValues[1].toIntOrNull() ?: 1) to (m.groupValues[2].toIntOrNull() ?: pageCount)
+            } else { val v = part.toIntOrNull() ?: return null; v to v }
+            if (a < 1 || b > pageCount || a > b) return null
+            groups += (a - 1 until b).toList()
+        }
+        return groups.ifEmpty { null }
+    }
+
+    // ------------------------------------------------------------------ creation / conversion
+
+    fun loadBitmapOriented(path: String, maxSide: Int): Bitmap? {
+        val bmp = PdfEngine.decodeBitmapFile(path, maxSide) ?: return null
+        val deg = runCatching {
+            when (androidx.exifinterface.media.ExifInterface(path).getAttributeInt(
+                androidx.exifinterface.media.ExifInterface.TAG_ORIENTATION, 1)) {
+                6 -> 90; 3 -> 180; 8 -> 270; else -> 0
+            }
+        }.getOrDefault(0)
+        if (deg == 0) return bmp
+        val m = android.graphics.Matrix().apply { postRotate(deg.toFloat()) }
+        return Bitmap.createBitmap(bmp, 0, 0, bmp.width, bmp.height, m, true)
+    }
+
+    /** One page per image. a4 = A4 portrait/landscape with margin, otherwise page = image aspect. */
+    fun imagesToPdf(images: List<File>, out: File, a4: Boolean, quality: Float, progress: (Int) -> Unit = {}) {
+        PDDocument().use { d ->
+            images.forEachIndexed { i, f ->
+                val bmp = loadBitmapOriented(f.absolutePath, 3000) ?: error("unreadable image ${i + 1}")
+                val img: PDImageXObject = if (bmp.hasAlpha() && f.name.endsWith(".png", true)) LosslessFactory.createFromImage(d, bmp)
+                else JPEGFactory.createFromImage(d, bmp, quality)
+                val land = bmp.width > bmp.height
+                val size = if (a4) (if (land) PDRectangle(PDRectangle.A4.height, PDRectangle.A4.width) else PDRectangle.A4)
+                else { val s = 842f / max(bmp.width, bmp.height); PDRectangle(bmp.width * s, bmp.height * s) }
+                val page = PDPage(size); d.addPage(page)
+                val margin = if (a4) 24f else 0f
+                val sc = min((size.width - 2 * margin) / bmp.width, (size.height - 2 * margin) / bmp.height)
+                val w = bmp.width * sc; val h = bmp.height * sc
+                PDPageContentStream(d, page).use { it.drawImage(img, (size.width - w) / 2, (size.height - h) / 2, w, h) }
+                bmp.recycle()
+                progress(i + 1)
+            }
+            PdfEngine.saveVerified(d, out, images.size)
+        }
+    }
+
+    private fun safeText(font: PDFont, s: String): String = buildString {
+        s.forEach { ch -> append(if (runCatching { font.encode(ch.toString()) }.isSuccess) ch else '?') }
+    }
+
+    fun textToPdf(text: String, out: File, fontSize: Float = 11f) {
+        PDDocument().use { d ->
+            val font = PdfEngine.loadFont(d)
+            val page0 = PDRectangle.A4
+            val margin = 56f; val leading = fontSize * 1.35f
+            val maxW = page0.width - 2 * margin
+            val lines = ArrayList<String>()
+            text.replace("\r\n", "\n").replace('\t', ' ').split('\n').forEach { para ->
+                if (para.isEmpty()) { lines += ""; return@forEach }
+                var line = StringBuilder()
+                para.split(' ').forEach { word ->
+                    val w = safeText(font, word)
+                    val trial = if (line.isEmpty()) w else "$line $w"
+                    if (font.getStringWidth(trial) / 1000f * fontSize <= maxW) { line = StringBuilder(trial) }
+                    else {
+                        if (line.isNotEmpty()) lines += line.toString()
+                        var rest = w
+                        while (font.getStringWidth(rest) / 1000f * fontSize > maxW && rest.length > 1) {
+                            var k = rest.length
+                            while (k > 1 && font.getStringWidth(rest.substring(0, k)) / 1000f * fontSize > maxW) k--
+                            lines += rest.substring(0, k); rest = rest.substring(k)
+                        }
+                        line = StringBuilder(rest)
+                    }
+                }
+                lines += line.toString()
+            }
+            val perPage = ((page0.height - 2 * margin) / leading).toInt()
+            lines.chunked(max(1, perPage)).ifEmpty { listOf(listOf("")) }.forEach { chunk ->
+                val page = PDPage(page0); d.addPage(page)
+                PDPageContentStream(d, page).use { cs ->
+                    cs.beginText(); cs.setFont(font, fontSize); cs.setLeading(leading)
+                    cs.newLineAtOffset(margin, page0.height - margin - fontSize)
+                    chunk.forEach { cs.showText(it); cs.newLine() }
+                    cs.endText()
+                }
+            }
+            PdfEngine.saveVerified(d, out)
+        }
+    }
+
+    fun extractText(src: File, password: String? = null, sorted: Boolean = true): String = PdfEngine.withDoc(src, password) { d ->
+        val s = PDFTextStripper(); s.sortByPosition = sorted
+        val sb = StringBuilder()
+        for (i in 0 until d.numberOfPages) {
+            s.startPage = i + 1; s.endPage = i + 1
+            sb.append(s.getText(d)).append("\n\u000C\n")
+        }
+        sb.toString()
+    }
+
+    fun pageTexts(src: File, password: String? = null): List<String> = PdfEngine.withDoc(src, password) { d ->
+        val s = PDFTextStripper(); s.sortByPosition = true
+        (0 until d.numberOfPages).map { s.startPage = it + 1; s.endPage = it + 1; s.getText(d) }
+    }
+
+    /** Writes the actual embedded image objects (JPEG bytes unchanged; other filters decoded losslessly to PNG). */
+    fun extractImages(src: File, zipOut: File, password: String? = null): Int = PdfEngine.withDoc(src, password) { d ->
+        var n = 0
+        val seen = HashSet<Any>()
+        ZipOutputStream(zipOut.outputStream().buffered()).use { zip ->
+            fun walk(res: PDResources?, pageNo: Int, depth: Int) {
+                if (res == null || depth > 4) return
+                for (name in res.xObjectNames) {
+                    val x = runCatching { res.getXObject(name) }.getOrNull() ?: continue
+                    if (!seen.add(x.cosObject)) continue
+                    when (x) {
+                        is PDImageXObject -> {
+                            val filters = x.cosObject.filters
+                            val isJpeg = filters?.toString()?.contains("DCTDecode") == true
+                            n++
+                            if (isJpeg) {
+                                zip.putNextEntry(ZipEntry("page${pageNo}_image$n.jpg"))
+                                x.cosObject.createRawInputStream().use { it.copyTo(zip) }
+                            } else {
+                                val bmp = runCatching { x.image }.getOrNull() ?: continue
+                                zip.putNextEntry(ZipEntry("page${pageNo}_image$n.png"))
+                                bmp.compress(Bitmap.CompressFormat.PNG, 100, zip)
+                            }
+                            zip.closeEntry()
+                        }
+                        is PDFormXObject -> walk(x.resources, pageNo, depth + 1)
+                        else -> Unit
+                    }
+                }
+            }
+            d.pages.forEachIndexed { i, p -> walk(p.resources, i + 1, 0) }
+        }
+        n
+    }
+
+    // ------------------------------------------------------------------ forms
+
+    fun readFields(src: File, password: String? = null): List<FieldInfo> = PdfEngine.withDoc(src, password) { d ->
+        val form = d.documentCatalog.acroForm ?: return@withDoc emptyList()
+        form.fieldTree.mapNotNull { f -> info(d, f) }
+    }
+
+    private fun info(d: PDDocument, f: PDField): FieldInfo? {
+        val type = when (f) {
+            is PDTextField -> FieldType.TEXT
+            is PDCheckBox -> FieldType.CHECK
+            is PDRadioButton -> FieldType.RADIO
+            is PDChoice -> FieldType.CHOICE
+            is PDSignatureField -> FieldType.SIGNATURE
+            else -> return null
+        }
+        val options = when (f) {
+            is PDRadioButton -> runCatching { f.exportValues.ifEmpty { f.onValues.toList() } }.getOrDefault(emptyList())
+            is PDChoice -> runCatching { f.optionsDisplayValues }.getOrDefault(emptyList())
+            else -> emptyList()
+        }
+        val page = runCatching {
+            val w = f.widgets.firstOrNull()
+            val p = w?.page
+            if (p != null) d.pages.indexOf(p) else -1
+        }.getOrDefault(-1)
+        return FieldInfo(f.fullyQualifiedName ?: "", type, runCatching { f.valueAsString ?: "" }.getOrDefault(""), options, f.isReadOnly, page)
+    }
+
+    /** Fills fields and regenerates their appearance streams so every viewer and printer shows the values. */
+    fun fillFields(src: File, out: File, values: Map<String, String>, flatten: Boolean, password: String? = null): List<String> =
+        PdfEngine.withDoc(src, password) { d ->
+            val form = d.documentCatalog.acroForm ?: error("no form")
+            val failed = ArrayList<String>()
+            values.forEach { (name, v) ->
+                val f = form.getField(name) ?: return@forEach
+                runCatching {
+                    when (f) {
+                        is PDCheckBox -> if (v == "true") f.check() else f.unCheck()
+                        is PDRadioButton -> if (v.isNotEmpty()) f.setValue(v)
+                        is PDChoice -> f.setValue(v)
+                        is PDTextField -> f.setValue(v)
+                        else -> Unit
+                    }
+                }.onFailure { failed += name }
+            }
+            form.needAppearances = false
+            if (flatten) runCatching { form.flatten() }.onFailure { failed += "flatten" }
+            PdfEngine.saveVerified(d, out)
+            failed
+        }
+
+    // ------------------------------------------------------------------ security / optimisation
+
+    fun protect(src: File, out: File, userPw: String, ownerPw: String, allowPrint: Boolean, allowCopy: Boolean, allowModify: Boolean, password: String? = null) =
+        PdfEngine.withDoc(src, password) { d ->
+            if (d.isEncrypted) d.isAllSecurityToBeRemoved = true
+            PdfEngine.protect(d, userPw, ownerPw.ifEmpty { userPw }, allowPrint, allowCopy, allowModify)
+            PdfEngine.saveVerified(d, out)
+        }
+
+    /** Removes protection only with the right password and owner rights (or modify+copy permission). */
+    fun unlock(src: File, out: File, password: String): Boolean = PdfEngine.withDoc(src, password) { d ->
+        val ap = d.currentAccessPermission
+        if (!ap.isOwnerPermission && !(ap.canModify() && ap.canExtractContent())) return@withDoc false
+        d.isAllSecurityToBeRemoved = true
+        PdfEngine.saveVerified(d, out)
+        true
+    }
+
+    fun compress(src: File, out: File, level: CompressLevel, password: String? = null): Int = PdfEngine.withDoc(src, password) { d ->
+        var changed = 0
+        if (level != CompressLevel.LOSSLESS) {
+            val maxSide = if (level == CompressLevel.BALANCED) 1700 else 1100
+            val q = if (level == CompressLevel.BALANCED) 0.72f else 0.55f
+            val done = HashSet<Any>()
+            fun walk(res: PDResources?, depth: Int) {
+                if (res == null || depth > 4) return
+                for (name in res.xObjectNames.toList()) {
+                    val x = runCatching { res.getXObject(name) }.getOrNull() ?: continue
+                    when (x) {
+                        is PDImageXObject -> {
+                            if (!done.add(x.cosObject)) continue
+                            // keep masked/transparent images untouched (transparency must survive)
+                            if (x.cosObject.getDictionaryObject(COSName.SMASK) != null || x.isStencil ||
+                                x.cosObject.getDictionaryObject(COSName.MASK) != null) continue
+                            if (max(x.width, x.height) <= maxSide && x.cosObject.filters?.toString()?.contains("DCTDecode") == true) continue
+                            val bmp = runCatching { x.image }.getOrNull() ?: continue
+                            val s = min(1f, maxSide.toFloat() / max(bmp.width, bmp.height))
+                            val scaled = if (s < 1f) Bitmap.createScaledBitmap(bmp, (bmp.width * s).toInt().coerceAtLeast(1), (bmp.height * s).toInt().coerceAtLeast(1), true) else bmp
+                            val opaque = scaled.copy(Bitmap.Config.ARGB_8888, false)
+                            val nimg = JPEGFactory.createFromImage(d, opaque, q)
+                            if (nimg.cosObject.length < x.cosObject.length) { res.put(name, nimg); changed++ }
+                        }
+                        is PDFormXObject -> walk(x.resources, depth + 1)
+                        else -> Unit
+                    }
+                }
+            }
+            d.pages.forEach { walk(it.resources, 0) }
+        }
+        PdfEngine.saveVerified(d, out)
+        changed
+    }
+
+    fun watermark(src: File, out: File, text: String, opacity: Float, sizePt: Float, angle: Float, pages: Collection<Int>?, password: String? = null) =
+        PdfEngine.withDoc(src, password) { d ->
+            val font = PdfEngine.loadFont(d, bold = true)
+            val gs = PDExtendedGraphicsState().apply { nonStrokingAlphaConstant = opacity; strokingAlphaConstant = opacity }
+            d.pages.forEachIndexed { i, page ->
+                if (pages != null && i !in pages) return@forEachIndexed
+                val g = PdfEngine.geom(page)
+                val c = g.toUser(g.width / 2, g.height / 2)
+                val tw = font.getStringWidth(text) / 1000f * sizePt
+                // angle is counter-clockwise as the user sees the page; map display directions to user space
+                val t = Math.toRadians(angle.toDouble())
+                val ct = kotlin.math.cos(t).toFloat(); val st = kotlin.math.sin(t).toFloat()
+                val cd = floatArrayOf(g.width / 2, g.height / 2)
+                fun dir(dx: Float, dy: Float): FloatArray {
+                    val p1 = g.toUser(cd[0] + dx, cd[1] + dy); return floatArrayOf(p1[0] - c[0], p1[1] - c[1])
+                }
+                val u = dir(ct, -st); val v = dir(-st, -ct)
+                val ox = c[0] - u[0] * tw / 2 - v[0] * sizePt / 3; val oy = c[1] - u[1] * tw / 2 - v[1] * sizePt / 3
+                PDPageContentStream(d, page, PDPageContentStream.AppendMode.APPEND, true, true).use { cs ->
+                    cs.saveGraphicsState()
+                    cs.setGraphicsStateParameters(gs)
+                    cs.setNonStrokingColor(0.5f, 0.5f, 0.5f)
+                    cs.beginText(); cs.setFont(font, sizePt)
+                    cs.setTextMatrix(Matrix(u[0], u[1], v[0], v[1], ox, oy))
+                    cs.showText(text)
+                    cs.endText()
+                    cs.restoreGraphicsState()
+                }
+            }
+            PdfEngine.saveVerified(d, out)
+        }
+
+    // ------------------------------------------------------------------ OCR output
+
+    private val OCR_KEY: COSName = COSName.getPDFName("SignumOCR")
+
+    fun hasOcrLayer(src: File, pageIndex: Int): Boolean = PdfEngine.withDoc(src) { it.getPage(pageIndex).cosObject.getBoolean(OCR_KEY, false) }
+
+    /** Adds an invisible, correctly placed text layer over the scan. The visible page is untouched. */
+    fun addOcrLayer(src: File, out: File, linesByPage: Map<Int, List<OcrLine>>, password: String? = null) = PdfEngine.withDoc(src, password) { d ->
+        val font = PdfEngine.loadFont(d)
+        linesByPage.forEach { (pi, lines) ->
+            val page = d.getPage(pi)
+            if (page.cosObject.getBoolean(OCR_KEY, false) || lines.isEmpty()) return@forEach
+            val g = PdfEngine.geom(page)
+            PDPageContentStream(d, page, PDPageContentStream.AppendMode.APPEND, true, true).use { cs ->
+                cs.beginText()
+                cs.setRenderingMode(RenderingMode.NEITHER)
+                for (l in lines) {
+                    val txt = safeText(font, l.text)
+                    if (txt.isBlank()) continue
+                    val size = (l.box.height * 0.82f).coerceAtLeast(2f)
+                    val natural = font.getStringWidth(txt) / 1000f * size
+                    val o = g.toUser(l.box.left, l.box.bottom - l.box.height * 0.18f)
+                    val ux = g.toUser(l.box.left + 1f, l.box.bottom); val uy = g.toUser(l.box.left, l.box.bottom - 1f)
+                    val base = g.toUser(l.box.left, l.box.bottom)
+                    val u = floatArrayOf(ux[0] - base[0], ux[1] - base[1]); val v = floatArrayOf(uy[0] - base[0], uy[1] - base[1])
+                    cs.setFont(font, size)
+                    cs.setHorizontalScaling(if (natural > 0) (l.box.width / natural * 100f).coerceIn(20f, 400f) else 100f)
+                    cs.setTextMatrix(Matrix(u[0], u[1], v[0], v[1], o[0], o[1]))
+                    cs.showText(txt)
+                }
+                cs.endText()
+            }
+            page.cosObject.setBoolean(OCR_KEY, true)
+        }
+        PdfEngine.saveVerified(d, out)
+    }
+
+    /** Separate, clearly labelled editable reconstruction: visible text at the recognised positions, no scan image. */
+    fun reconstruct(geoms: List<PageGeom>, linesByPage: Map<Int, List<OcrLine>>, out: File) {
+        PDDocument().use { d ->
+            val font = PdfEngine.loadFont(d)
+            geoms.forEachIndexed { pi, g ->
+                val page = PDPage(PDRectangle(g.width, g.height)); d.addPage(page)
+                val lines = linesByPage[pi].orEmpty()
+                if (lines.isEmpty()) return@forEachIndexed
+                PDPageContentStream(d, page).use { cs ->
+                    cs.beginText()
+                    for (l in lines) {
+                        val txt = safeText(font, l.text)
+                        if (txt.isBlank()) continue
+                        val size = (l.box.height * 0.8f).coerceIn(4f, 72f)
+                        cs.setFont(font, size)
+                        cs.setTextMatrix(Matrix(1f, 0f, 0f, 1f, l.box.left, g.height - l.box.bottom + l.box.height * 0.18f))
+                        cs.showText(txt)
+                    }
+                    cs.endText()
+                }
+            }
+            PdfEngine.saveVerified(d, out, geoms.size)
+        }
+    }
+
+    // ------------------------------------------------------------------ annotations
+
+    private fun rgb(argb: Int) = PDColor(floatArrayOf(((argb shr 16) and 255) / 255f, ((argb shr 8) and 255) / 255f, (argb and 255) / 255f), PDDeviceRGB.INSTANCE)
+
+    /** Standard text-markup annotation with its own appearance stream (shows in every viewer and in print). */
+    fun addMarkup(src: File, out: File, pageIndex: Int, bounds: RectF2, type: MarkupType, argb: Int, password: String? = null) = PdfEngine.withDoc(src, password) { d ->
+        val page = d.getPage(pageIndex)
+        val g = PdfEngine.geom(page)
+        val a = g.toUser(bounds.left, bounds.top); val b = g.toUser(bounds.right, bounds.bottom)
+        val x0 = min(a[0], b[0]); val x1 = max(a[0], b[0]); val y0 = min(a[1], b[1]); val y1 = max(a[1], b[1])
+        val rect = PDRectangle(x0, y0, x1 - x0, y1 - y0)
+        val sub = when (type) { MarkupType.HIGHLIGHT -> PDAnnotationTextMarkup.SUB_TYPE_HIGHLIGHT; MarkupType.UNDERLINE -> PDAnnotationTextMarkup.SUB_TYPE_UNDERLINE; MarkupType.STRIKEOUT -> PDAnnotationTextMarkup.SUB_TYPE_STRIKEOUT }
+        val ann = PDAnnotationTextMarkup(sub)
+        ann.rectangle = rect
+        ann.quadPoints = floatArrayOf(x0, y1, x1, y1, x0, y0, x1, y0)
+        ann.color = rgb(argb)
+        ann.isPrinted = true
+        ann.constantOpacity = if (type == MarkupType.HIGHLIGHT) 0.45f else 1f
+        val ap = PDAppearanceStream(d)
+        ap.bBox = rect
+        ap.resources = PDResources()
+        PDPageContentStream(d, ap).use { cs ->
+            val r = ((argb shr 16) and 255) / 255f; val gg = ((argb shr 8) and 255) / 255f; val bb = (argb and 255) / 255f
+            if (type == MarkupType.HIGHLIGHT) {
+                val gs = PDExtendedGraphicsState().apply { nonStrokingAlphaConstant = 0.45f; blendMode = BlendMode.MULTIPLY }
+                cs.setGraphicsStateParameters(gs)
+                cs.setNonStrokingColor(r, gg, bb); cs.addRect(x0, y0, x1 - x0, y1 - y0); cs.fill()
+            } else {
+                cs.setStrokingColor(r, gg, bb)
+                val h = y1 - y0
+                cs.setLineWidth(max(0.8f, h * 0.07f))
+                val y = if (type == MarkupType.UNDERLINE) y0 + h * 0.12f else y0 + h * 0.45f
+                cs.moveTo(x0, y); cs.lineTo(x1, y); cs.stroke()
+            }
+        }
+        ann.appearance = PDAppearanceDictionary().apply { setNormalAppearance(ap) }
+        val list = page.annotations; list.add(ann); page.annotations = list
+        PdfEngine.saveVerified(d, out)
+    }
+
+    fun addNote(src: File, out: File, pageIndex: Int, dx: Float, dy: Float, text: String, password: String? = null) = PdfEngine.withDoc(src, password) { d ->
+        val page = d.getPage(pageIndex)
+        val g = PdfEngine.geom(page)
+        val p = g.toUser(dx, dy)
+        val rect = PDRectangle(p[0], p[1] - 20f, 20f, 20f)
+        val ann = PDAnnotationText()
+        ann.rectangle = rect
+        ann.contents = text
+        ann.color = rgb(0xFFF2C94C.toInt())
+        ann.isPrinted = true
+        val ap = PDAppearanceStream(d)
+        ap.bBox = rect
+        ap.resources = PDResources()
+        PDPageContentStream(d, ap).use { cs ->
+            cs.setNonStrokingColor(0.95f, 0.79f, 0.30f); cs.setStrokingColor(0.35f, 0.3f, 0.1f); cs.setLineWidth(0.8f)
+            cs.addRect(rect.lowerLeftX + 1, rect.lowerLeftY + 1, 18f, 18f); cs.fillAndStroke()
+            cs.moveTo(rect.lowerLeftX + 5, rect.lowerLeftY + 14); cs.lineTo(rect.lowerLeftX + 15, rect.lowerLeftY + 14)
+            cs.moveTo(rect.lowerLeftX + 5, rect.lowerLeftY + 10); cs.lineTo(rect.lowerLeftX + 15, rect.lowerLeftY + 10)
+            cs.moveTo(rect.lowerLeftX + 5, rect.lowerLeftY + 6); cs.lineTo(rect.lowerLeftX + 12, rect.lowerLeftY + 6); cs.stroke()
+        }
+        ann.appearance = PDAppearanceDictionary().apply { setNormalAppearance(ap) }
+        val list = page.annotations; list.add(ann); page.annotations = list
+        PdfEngine.saveVerified(d, out)
+    }
+
+    /** Merges annotations into page content (optional, explicit). */
+    fun flattenAnnotations(src: File, out: File, password: String? = null) = PdfEngine.withDoc(src, password) { d ->
+        d.pages.forEach { page ->
+            val keep = ArrayList<com.tom_roush.pdfbox.pdmodel.interactive.annotation.PDAnnotation>()
+            val annots = page.annotations
+            PDPageContentStream(d, page, PDPageContentStream.AppendMode.APPEND, true, true).use { cs ->
+                for (a in annots) {
+                    val ap = a.normalAppearanceStream
+                    if (a is PDAnnotationWidget || a.subtype == "Link" || ap == null || a.isHidden || a.isNoView) { keep += a; continue }
+                    val rect = a.rectangle ?: continue
+                    val bbox = ap.bBox ?: rect
+                    val form = PDFormXObject(ap.cosObject)
+                    cs.saveGraphicsState()
+                    cs.transform(Matrix(rect.width / bbox.width, 0f, 0f, rect.height / bbox.height,
+                        rect.lowerLeftX - bbox.lowerLeftX * rect.width / bbox.width, rect.lowerLeftY - bbox.lowerLeftY * rect.height / bbox.height))
+                    cs.drawForm(form)
+                    cs.restoreGraphicsState()
+                }
+            }
+            page.annotations = keep
+        }
+        PdfEngine.saveVerified(d, out)
+    }
+
+    // ------------------------------------------------------------------ navigation / search / compare
+
+    fun outline(src: File, password: String? = null): List<OutlineEntry> = PdfEngine.withDoc(src, password) { d ->
+        val out = ArrayList<OutlineEntry>()
+        fun walk(node: PDOutlineNode, level: Int) {
+            for (item: PDOutlineItem in node.children()) {
+                val page = runCatching { item.findDestinationPage(d)?.let { d.pages.indexOf(it) } }.getOrNull() ?: -1
+                out += OutlineEntry(item.title ?: "", page, level)
+                if (level < 6) walk(item, level + 1)
+            }
+        }
+        d.documentCatalog.documentOutline?.let { walk(it, 0) }
+        out
+    }
+
+    fun search(texts: List<String>, query: String): List<SearchHit> {
+        if (query.isBlank()) return emptyList()
+        val hits = ArrayList<SearchHit>()
+        texts.forEachIndexed { i, t ->
+            var idx = t.indexOf(query, ignoreCase = true)
+            while (idx >= 0 && hits.size < 500) {
+                val s = max(0, idx - 30); val e = min(t.length, idx + query.length + 30)
+                hits += SearchHit(i, t.substring(s, e).replace('\n', ' '))
+                idx = t.indexOf(query, idx + query.length, ignoreCase = true)
+            }
+        }
+        return hits
+    }
+
+    /** Line-level text comparison per page (LCS). Visual-only differences are not detected. */
+    fun compare(a: List<String>, b: List<String>): List<DiffLine> {
+        val out = ArrayList<DiffLine>()
+        for (p in 0 until max(a.size, b.size)) {
+            val la = a.getOrElse(p) { "" }.lines().map { it.trim() }.filter { it.isNotEmpty() }
+            val lb = b.getOrElse(p) { "" }.lines().map { it.trim() }.filter { it.isNotEmpty() }
+            if (la.size * lb.size > 4_000_000) { out += DiffLine(p, '?', "page too large to compare line by line"); continue }
+            val dp = Array(la.size + 1) { IntArray(lb.size + 1) }
+            for (i in la.indices.reversed()) for (j in lb.indices.reversed())
+                dp[i][j] = if (la[i] == lb[j]) dp[i + 1][j + 1] + 1 else max(dp[i + 1][j], dp[i][j + 1])
+            var i = 0; var j = 0
+            while (i < la.size && j < lb.size) {
+                when {
+                    la[i] == lb[j] -> { i++; j++ }
+                    dp[i + 1][j] >= dp[i][j + 1] -> { out += DiffLine(p, '-', la[i]); i++ }
+                    else -> { out += DiffLine(p, '+', lb[j]); j++ }
+                }
+            }
+            while (i < la.size) { out += DiffLine(p, '-', la[i++]) }
+            while (j < lb.size) { out += DiffLine(p, '+', lb[j++]) }
+        }
+        return out
+    }
+
+    fun renderPagesToZip(src: File, zip: File, pages: List<Int>, png: Boolean, dpi: Int, renderer: (Int, Int) -> Bitmap?) {
+        ZipOutputStream(zip.outputStream().buffered()).use { z ->
+            pages.forEach { p ->
+                val bmp = renderer(p, dpi) ?: return@forEach
+                z.putNextEntry(ZipEntry("page_${p + 1}." + if (png) "png" else "jpg"))
+                bmp.compress(if (png) Bitmap.CompressFormat.PNG else Bitmap.CompressFormat.JPEG, if (png) 100 else 90, z)
+                z.closeEntry(); bmp.recycle()
+            }
+        }
+    }
+
+    @Suppress("unused") private fun unused(b: BitmapFactory.Options) = b
+}
