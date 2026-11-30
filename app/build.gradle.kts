@@ -17,18 +17,23 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
-    // Owner-controlled release key (same LEAD key as his other apps). GitHub Actions writes it from the
-    // secrets LEAD_KEYSTORE_B64 / LEAD_KEY_PASSWORD to app/release.keystore. Never committed (.gitignore).
-    val keyPass: String? = System.getenv("LEAD_KEY_PASSWORD")
-    val keyFile = file("release.keystore")
+    // Independent SIGNUM release key (PKCS12, alias "signum"). CI decodes secret SIGNUM_KEYSTORE_B64 into
+    // app/signum-release.p12 and passes SIGNUM_KEY_PASSWORD via the environment. Never committed (.gitignore),
+    // never printed. No LEAD / PRETORIAN credentials are used.
+    val keyPass: String? = System.getenv("SIGNUM_KEY_PASSWORD")?.takeIf { it.isNotEmpty() }
+    val keyFile = file("signum-release.p12")
     val hasReleaseKey = keyPass != null && keyFile.exists()
     signingConfigs {
         if (hasReleaseKey) {
-            create("lead") {
+            create("signum") {
                 storeFile = keyFile
+                storeType = "PKCS12"
                 storePassword = keyPass
-                keyAlias = System.getenv("LEAD_KEY_ALIAS") ?: "lead"
+                keyAlias = "signum"
                 keyPassword = keyPass
+                enableV1Signing = true
+                enableV2Signing = true
+                enableV3Signing = true
             }
         }
     }
@@ -39,7 +44,7 @@ android {
             isDebuggable = false
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
             // Without the owner key the build is signed with the debug key and labelled TEST by CI, never Stable.
-            signingConfig = if (hasReleaseKey) signingConfigs.getByName("lead") else signingConfigs.getByName("debug")
+            signingConfig = if (hasReleaseKey) signingConfigs.getByName("signum") else signingConfigs.getByName("debug")
             buildConfigField("boolean", "OWNER_SIGNED", hasReleaseKey.toString())
         }
         getByName("debug") {

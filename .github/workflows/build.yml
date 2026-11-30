@@ -1,11 +1,13 @@
-name: Build APK
+name: Build, test, sign
 
-# Every push: compile, unit/engine tests, lint, signed release APK (owner LEAD key when the secrets exist),
-# apksigner verification, SHA-256, and a private pre-release with the APK for direct download on the phone.
-# Nothing is published to any store. Without the key the APK is debug-signed and labelled TEST-debugkey.
+# Every push: compile, JVM/Robolectric engine tests on real generated PDFs, lint, release APK signed with the
+# independent SIGNUM key, apksigner verification, SHA-256. Result is a workflow artifact only.
+# A GitHub Release is created ONLY when a tag v* is pushed AND tests passed AND the APK is verified as signed
+# with the SIGNUM key (never with a debug key). Credentials are read from secrets and never printed.
 on:
   push:
     branches: ["**"]
+    tags: ["v*"]
   workflow_dispatch:
 
 concurrency:
@@ -18,6 +20,10 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: 60
+    outputs:
+      apk: ${{ steps.out.outputs.name }}
+      signed: ${{ steps.out.outputs.signed }}
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-java@v5
@@ -33,64 +39,139 @@ jobs:
           path: ~/.m2/repository/org/robolectric
           key: robolectric-4.14.1
 
-      - name: Signing key (owner-controlled, from secrets)
+      - name: Write SIGNUM signing key (from secrets, not logged)
         env:
-          KS: ${{ secrets.LEAD_KEYSTORE_B64 }}
+          KS: ${{ secrets.SIGNUM_KEYSTORE_B64 }}
         run: |
-          if [ -n "$KS" ]; then echo "$KS" | base64 -d > app/release.keystore; echo "KEY=yes" >> "$GITHUB_ENV"; else echo "KEY=no" >> "$GITHUB_ENV"; echo "::warning::No signing secrets – APK will be debug-signed (TEST)"; fi
-
-      - name: Compile and assemble release
-        env:
-          LEAD_KEY_PASSWORD: ${{ secrets.LEAD_KEY_PASSWORD }}
-        run: gradle assembleRelease --no-daemon --stacktrace
+          if [ -n "$KS" ]; then
+            printf '%s' "$KS" | base64 -d > app/signum-release.p12
+            chmod 600 app/signum-release.p12
+            echo "KEY=yes" >> "$GITHUB_ENV"
+          else
+            echo "KEY=no" >> "$GITHUB_ENV"
+            echo "::warning::SIGNUM_KEYSTORE_B64 not available - APK is debug-signed and labelled TEST"
+          fi
 
       - name: Unit and engine tests (real PDFs)
         id: tests
         continue-on-error: true
+        run: |
+          set -o pipefail
+          gradle testReleaseUnitTest --no-daemon --stacktrace 2>&1 | tee test-log.txt
+
+      - name: Assemble release
         env:
-          LEAD_KEY_PASSWORD: ${{ secrets.LEAD_KEY_PASSWORD }}
-        run: gradle testReleaseUnitTest --no-daemon -i 2>&1 | grep -E "Test.*(PASSED|FAILED|SKIPPED)|subset-font|tests completed|FAILURE|BUILD" | tee test-summary.txt; exit ${PIPESTATUS[0]}
+          SIGNUM_KEY_PASSWORD: ${{ secrets.SIGNUM_KEY_PASSWORD }}
+        run: gradle assembleRelease --no-daemon --stacktrace
 
       - name: Lint
         continue-on-error: true
-        env:
-          LEAD_KEY_PASSWORD: ${{ secrets.LEAD_KEY_PASSWORD }}
         run: gradle lintRelease --no-daemon
 
       - name: Remove signing key
         if: always()
-        run: rm -f app/release.keystore
+        run: rm -f app/signum-release.p12
 
-      - name: Verify, checksum, package info
+      - name: Verify signature, checksum, package info
         id: out
         run: |
           APK=$(ls app/build/outputs/apk/release/*.apk | head -1)
           BT=$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -1)
-          if [ "$KEY" = "yes" ]; then NAME="SIGNUM-PDF-v1.0.0-TEST.apk"; else NAME="SIGNUM-PDF-v1.0.0-TEST-debugkey.apk"; fi
-          mkdir -p dist; cp "$APK" "dist/$NAME"
-          "$ANDROID_HOME/build-tools/$BT/apksigner" verify --verbose --print-certs "dist/$NAME" | tee dist/APKSIGNER_VERIFY.txt
-          "$ANDROID_HOME/build-tools/$BT/aapt2" dump badging "dist/$NAME" | grep -E "^package:|sdkVersion|targetSdkVersion|native-code|application-label:" | tee dist/PACKAGE_INFO.txt
+          mkdir -p dist
+          "$ANDROID_HOME/build-tools/$BT/apksigner" verify --verbose --print-certs "$APK" > dist/APKSIGNER_VERIFY.txt
+          cat dist/APKSIGNER_VERIFY.txt
+          SIGNED=no
+          if [ "$KEY" = "yes" ] && grep -q "Verifies" dist/APKSIGNER_VERIFY.txt && ! grep -q "CN=Android Debug" dist/APKSIGNER_VERIFY.txt; then SIGNED=yes; fi
+          if [ "$SIGNED" = "yes" ]; then NAME="SIGNUM-PDF-v1.0.0-TEST.apk"; else NAME="SIGNUM-PDF-v1.0.0-TEST-debugkey.apk"; fi
+          if [ "$SIGNED" = "yes" ] && [ "${{ steps.tests.outcome }}" = "success" ] && [[ "$GITHUB_REF" == refs/tags/v* ]]; then NAME="SIGNUM-PDF-v1.0.0-STABLE.apk"; fi
+          cp "$APK" "dist/$NAME"
+          "$ANDROID_HOME/build-tools/$BT/aapt2" dump badging "dist/$NAME" | grep -E "^package:|sdkVersion|targetSdkVersion|native-code|application-label:" > dist/PACKAGE_INFO.txt || true
           (cd dist && sha256sum "$NAME" > SHA256SUMS.txt && ls -l "$NAME" >> PACKAGE_INFO.txt)
-          cp test-summary.txt dist/TEST_SUMMARY.txt || true
-          cp -r app/build/test-results dist/test-results 2>/dev/null || true
+          cat dist/PACKAGE_INFO.txt
+          grep -E "tests completed|BUILD|FAILED" test-log.txt > dist/TEST_SUMMARY.txt || true
+          mkdir -p dist/test-results && cp -r app/build/test-results/* dist/test-results/ 2>/dev/null || true
           cp app/build/reports/lint-results-release.txt dist/ 2>/dev/null || true
+          cp -r app/build/test-output dist/engine-output 2>/dev/null || true
           echo "name=$NAME" >> "$GITHUB_OUTPUT"
-          echo "### $NAME" >> "$GITHUB_STEP_SUMMARY"; cat dist/SHA256SUMS.txt >> "$GITHUB_STEP_SUMMARY"
-          echo "Tests: ${{ steps.tests.outcome }}" >> "$GITHUB_STEP_SUMMARY"
+          echo "signed=$SIGNED" >> "$GITHUB_OUTPUT"
+          {
+            echo "### $NAME"; cat dist/SHA256SUMS.txt
+            echo "Signed with SIGNUM key: $SIGNED"; echo "Tests: ${{ steps.tests.outcome }}"
+          } >> "$GITHUB_STEP_SUMMARY"
+          if [ "${{ steps.tests.outcome }}" != "success" ]; then echo "::error::Engine tests failed"; fi
 
       - uses: actions/upload-artifact@v4
         with:
           name: signum-pdf-${{ github.run_number }}
           path: dist/
 
-      - name: Private pre-release for phone download
-        if: github.ref == 'refs/heads/main'
-        uses: softprops/action-gh-release@v2
+      - name: Fail job if tests failed
+        if: steps.tests.outcome != 'success'
+        run: exit 1
+
+  # Instrumented smoke tests + real screenshots on an emulator, using the same release-signed build type.
+  emulator:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
         with:
-          tag_name: test-${{ github.run_number }}
-          name: Signum PDF 1.0.0 TEST build ${{ github.run_number }}
-          prerelease: true
-          body: "TEST build – not marked Stable. See BUILD_AND_TEST_REPORT.txt in the repository. Tests: ${{ steps.tests.outcome }}"
+          distribution: temurin
+          java-version: "17"
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.9"
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - name: Build test APKs
+        run: gradle assembleDebug assembleDebugAndroidTest --no-daemon
+      - name: Run on emulator (API 34, x86_64)
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          arch: x86_64
+          target: google_apis
+          profile: pixel_6
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim
+          script: bash .github/scripts/emulator-tests.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: signum-pdf-emulator-${{ github.run_number }}
+          path: emu-out/
+
+  release:
+    needs: [build, emulator]
+    if: startsWith(github.ref, 'refs/tags/v') && needs.build.outputs.signed == 'yes'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/download-artifact@v4
+        with:
+          name: signum-pdf-${{ github.run_number }}
+          path: dist
+      - uses: actions/download-artifact@v4
+        with:
+          name: signum-pdf-emulator-${{ github.run_number }}
+          path: emu-out
+      - name: Package screenshots
+        run: cd emu-out && zip -qr ../dist/SCREENSHOTS.zip screenshots || true
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ github.ref_name }}
+          name: Signum PDF 1.0.0 Stable
+          prerelease: false
+          make_latest: "true"
+          body_path: RELEASE_NOTES.txt
           files: |
-            dist/${{ steps.out.outputs.name }}
+            dist/${{ needs.build.outputs.apk }}
             dist/SHA256SUMS.txt
+            dist/APKSIGNER_VERIFY.txt
+            BUILD_AND_TEST_REPORT.txt
+            RELEASE_NOTES.txt
+            dist/SCREENSHOTS.zip

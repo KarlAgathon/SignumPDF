@@ -326,12 +326,13 @@ fun WorkspaceScreen(scr: Screen.Workspace) {
                     }
                 }
         ) {
-            val pageW = (maxWidth - 16.dp) * st.zoom
+            val boxW = maxWidth
+            val pageW = (boxW - 16.dp) * st.zoom
             val hScroll = rememberScrollState()
             Box(Modifier.fillMaxSize().horizontalScroll(hScroll, enabled = st.zoom > 1.01f)) {
                 LazyColumn(
                     state = listState,
-                    modifier = Modifier.width(maxOf(maxWidth, pageW + 16.dp)).fillMaxSize(),
+                    modifier = Modifier.width(maxOf(boxW, pageW + 16.dp)).fillMaxSize(),
                     contentPadding = PaddingValues(8.dp),
                     verticalArrangement = Arrangement.spacedBy(10.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,
