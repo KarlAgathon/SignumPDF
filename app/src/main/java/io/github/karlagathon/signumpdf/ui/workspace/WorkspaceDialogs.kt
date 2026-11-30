@@ -393,7 +393,7 @@ fun WorkspaceDialogs(st: WsState, a: DocActions, list: LazyListState, scope: Cor
                     listOf("DejaVuSans" to "Sans", "DejaVuSans-Bold" to "Sans Bold", "DejaVuSerif" to "Serif", "DejaVuSerif-Bold" to "Serif Bold", "DejaVuSansMono" to "Mono")
                         .forEach { (f, l) -> SButton(l, { font = f }, selected = font == f) }
                 }
-                Row(Modifier.horizontalScroll(rememberScrollState()), verticalAlignment = Alignment.CenterVertically) { ColorRow(color) { color = it } }
+                Row(Modifier.horizontalScroll(rememberScrollState()), verticalAlignment = Alignment.CenterVertically) { PaletteRow(color) { color = it } }
                 Text(stringResource(R.string.font_size, size.toInt()), color = c.text2); Slider(size, { size = it }, valueRange = 12f..160f, colors = sliderColors())
                 Text(stringResource(R.string.opacity_pct, (op * 100).toInt()), color = c.text2); Slider(op, { op = it }, valueRange = 0.05f..1f, colors = sliderColors())
                 Text(stringResource(R.string.rotation_deg), color = c.text2)
@@ -514,8 +514,8 @@ fun sliderColors() = LocalSignum.current.let { c ->
 @Composable
 fun ColorRow(selected: Int, onPick: (Int) -> Unit) {
     val c = LocalSignum.current
-    Row(Modifier.padding(vertical = 6.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        listOf(0xFF000000.toInt(), 0xFF1A237E.toInt(), 0xFF1565C0.toInt(), 0xFFD32F2F.toInt(), 0xFF2E7D32.toInt(), 0xFF757575.toInt()).forEach { col ->
+    Row(Modifier.padding(vertical = 6.dp).horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        PALETTE.forEach { col ->
             Box(
                 Modifier.size(36.dp).clip(RoundedCornerShape(18.dp)).background(Color(col))
                     .border(if (selected == col) 3.dp else 1.dp, if (selected == col) c.accent else c.separator, RoundedCornerShape(18.dp))

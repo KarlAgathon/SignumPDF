@@ -468,7 +468,7 @@ fun WorkspaceScreen(scr: Screen.Workspace) {
                         ToolButton(Icons.Outlined.FormatBold, stringResource(R.string.bold), { st.inlineEdit = e.copy(bold = !e.bold) }, selected = e.bold)
                         ToolButton(Icons.Outlined.TextDecrease, stringResource(R.string.smaller), { st.inlineEdit = e.copy(sizeFactor = (e.sizeFactor - 0.1f).coerceAtLeast(0.4f)) })
                         ToolButton(Icons.Outlined.TextIncrease, stringResource(R.string.larger), { st.inlineEdit = e.copy(sizeFactor = (e.sizeFactor + 0.1f).coerceAtMost(4f)) })
-                        ColorRow(e.color ?: 0xFF000000.toInt()) { st.inlineEdit = e.copy(color = it) }
+                        PaletteRow(e.color ?: 0xFF000000.toInt()) { st.inlineEdit = e.copy(color = it) }
                         ToolButton(Icons.Outlined.Delete, stringResource(R.string.delete), { st.inlineEdit = e.copy(text = ""); actions.applyInline() })
                         ToolButton(Icons.Outlined.Close, stringResource(R.string.cancel), { st.inlineEdit = null })
                     }
@@ -480,7 +480,7 @@ fun WorkspaceScreen(scr: Screen.Workspace) {
                         ToolButton(Icons.Outlined.FormatStrikethrough, stringResource(R.string.strikeout), { actions.markSelection(ts, MarkupType.STRIKEOUT, null) })
                         ToolButton(Icons.Outlined.StickyNote2, stringResource(R.string.comment), { st.dialog = Dlg.Comment(ts) })
                         ToolButton(Icons.Outlined.Edit, stringResource(R.string.t_edit), { actions.editSelection(ts) })
-                        ColorRow(st.markColor) { st.markColor = it }
+                        PaletteRow(st.markColor) { st.markColor = it }
                         ToolButton(Icons.Outlined.Close, stringResource(R.string.cancel), { st.textSel = null })
                     }
                     st.pendingField != null -> {
@@ -514,7 +514,7 @@ fun WorkspaceScreen(scr: Screen.Workspace) {
                         ToolButton(Icons.Outlined.Delete, stringResource(R.string.delete), { st.remove(sel.id) })
                         ToolButton(Icons.Outlined.Check, stringResource(R.string.done), { st.selected = null })
                         if (sel.kind in setOf(OverlayKind.RECT, OverlayKind.ELLIPSE, OverlayKind.LINE, OverlayKind.ARROW, OverlayKind.TRIANGLE, OverlayKind.INK, OverlayKind.TEXT)) {
-                            ColorRow(sel.color and 0x00FFFFFF or (0xFF shl 24)) { col ->
+                            PaletteRow((sel.color and 0x00FFFFFF) or (0xFF shl 24)) { col ->
                                 val keepAlpha = sel.color and 0xFF000000.toInt()
                                 st.update(sel.copy(color = (col and 0x00FFFFFF) or keepAlpha))
                             }
@@ -534,13 +534,13 @@ fun WorkspaceScreen(scr: Screen.Workspace) {
                             SButton(if (w < 1f) "${w}" else "${w.toInt()}", { st.inkWidth = w }, selected = st.inkWidth == w)
                             Spacer(Modifier.width(4.dp))
                         }
-                        ColorRow(st.inkColor) { st.inkColor = it }
+                        PaletteRow(st.inkColor) { st.inkColor = it }
                         ToolButton(Icons.Outlined.Check, stringResource(R.string.done), { st.tool = Tool.SELECT })
                     }
                     st.tool in setOf(Tool.RECT, Tool.ELLIPSE, Tool.LINE, Tool.ARROW, Tool.TRIANGLE) -> {
                         Text(stringResource(R.string.tap_to_place), color = c.text, modifier = Modifier.padding(horizontal = 8.dp))
                         listOf(1f, 2f, 4f, 8f).forEach { w -> SButton("${w.toInt()}", { st.shapeWidth = w }, selected = st.shapeWidth == w); Spacer(Modifier.width(4.dp)) }
-                        ColorRow(st.shapeColor) { st.shapeColor = it }
+                        PaletteRow(st.shapeColor) { st.shapeColor = it }
                         ToolButton(Icons.Outlined.Close, stringResource(R.string.cancel), { st.tool = Tool.SELECT })
                     }
                     else -> {
@@ -596,7 +596,7 @@ fun WorkspaceScreen(scr: Screen.Workspace) {
                                         MenuEntry(App.str(R.string.triangle)) { st.tool = Tool.TRIANGLE },
                                     ))
                                 }
-                                ColorRow(st.markColor) { st.markColor = it }
+                                PaletteRow(st.markColor) { st.markColor = it }
                                 more()
                             }
                             WsMode.REDACT -> {
@@ -634,7 +634,7 @@ fun WorkspaceScreen(scr: Screen.Workspace) {
 
 /** Row of colour dots; the chosen one shows a ring. */
 @Composable
-fun ColorRow(selected: Int, onPick: (Int) -> Unit) {
+fun PaletteRow(selected: Int, onPick: (Int) -> Unit) {
     val c = LocalSignum.current
     PALETTE.forEach { col ->
         val on = (selected and 0x00FFFFFF) == (col and 0x00FFFFFF)
