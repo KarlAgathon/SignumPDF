@@ -111,8 +111,19 @@ class InteractionTest {
         val k = scale()
         page().performTouchInput { click(Offset(120f * k, lineY(0) * k)) }
         waitRev(id, before)
-        Thread.sleep(5000)
+        rule.waitUntil(20_000) { s.renderer?.file == s.current.rev }
+        // what the user sees: highlight-yellow pixels in a real screenshot of the app
+        var seen = 0
+        for (i in 0 until 20) {
+            rule.mainClock.advanceTimeBy(500); rule.waitForIdle(); Thread.sleep(300)
+            val scr = instr.uiAutomation.takeScreenshot() ?: continue
+            seen = 0
+            var y = 0
+            while (y < scr.height) { var x = 0; while (x < scr.width) { val p = scr.getPixel(x, y); if (Color.red(p) > 230 && Color.green(p) > 225 && Color.blue(p) < 200) seen++; x += 3 }; y += 3 }
+            if (seen > 60) break
+        }
         shot("30_annotate_highlight_visible")
+        assertTrue("highlight must be visible on screen ($seen)", seen > 60)
         PdfEngine.withDoc(s.current.rev) { d -> assertEquals(1, d.getPage(0).annotations.size) }
         // what the viewer shows: yellow pixels on the highlighted line
         PageRenderer(s.current.rev).use { r ->
