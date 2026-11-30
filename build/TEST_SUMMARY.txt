@@ -1,0 +1,2 @@
+> Task :app:testReleaseUnitTest FAILED
+BUILD FAILED in 16s
