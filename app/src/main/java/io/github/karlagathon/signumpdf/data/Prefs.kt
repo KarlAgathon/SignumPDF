@@ -28,9 +28,9 @@ object Prefs {
     var recents by mutableStateOf<List<RecentDoc>>(emptyList())
         private set
     var keepHistory by mutableStateOf(true)
-        private set
+        @JvmName("putKeepHistoryState") private set
     var signatureLock by mutableStateOf(false)
-        private set
+        @JvmName("putSignatureLockState") private set
     var readFontSize by mutableStateOf(19f)
     var readLineSpacing by mutableStateOf(1.45f)
     var readMargin by mutableStateOf(20f)
