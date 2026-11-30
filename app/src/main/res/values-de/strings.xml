@@ -58,7 +58,6 @@
     <string name="create_pdf">PDF erstellen</string>
     <string name="creating">Wird erstellt…</string>
     <string name="crop">Zuschneiden</string>
-    <string name="crop_hint">Ziehen Sie die Ecken. Automatische Kantenerkennung und Perspektivkorrektur sind in dieser Version nicht verfügbar.</string>
     <string name="cv_docx_pdf">Word (DOCX) → PDF</string>
     <string name="cv_html_hint">Skripte und Netzwerkinhalte sind blockiert. Tippen Sie auf Drucken und wählen Sie \"Als PDF speichern\" als Drucker.</string>
     <string name="cv_html_pdf">HTML → PDF</string>
@@ -456,4 +455,8 @@
     <string name="crop_right">Rechts (mm)</string>
     <string name="crop_bottom">Unten (mm)</string>
     <string name="crop_invalid">Ränder in Millimetern eingeben (0 oder mehr).</string>
+    <string name="pages_crop_hint">Gilt für %1$d ausgewählte Seiten. Zuschneiden blendet die Ränder aus (CropBox); der ausgeblendete Inhalt bleibt in der Datei – zum Entfernen „Schwärzen“ verwenden.</string>
+    <string name="scan_auto_edges">Kanten automatisch erkennen</string>
+    <string name="scan_no_edges">Keine Seitenkanten gefunden – Ecken bitte von Hand ziehen.</string>
+    <string name="scan_perspective_hint">Ziehen Sie die vier Ecken auf die Seitenecken. Die Seite wird beim Erstellen des PDFs entzerrt (Perspektivkorrektur); das Originalfoto bleibt bis dahin erhalten.</string>
 </resources>

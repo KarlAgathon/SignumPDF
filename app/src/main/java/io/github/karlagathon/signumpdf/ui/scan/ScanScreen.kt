@@ -75,13 +75,12 @@ import java.io.FileOutputStream
 import kotlin.math.roundToInt
 
 /** One scanned page: original photo stays untouched; edits are applied only when the PDF is made. */
-data class ScanPage(val file: File, val rotation: Int = 0, val crop: FloatArray = floatArrayOf(0f, 0f, 1f, 1f), val gray: Boolean = false)
+/** crop = document corners TL, TR, BR, BL (normalized); a non-rectangular quad is perspective-corrected. */
+data class ScanPage(val file: File, val rotation: Int = 0, val crop: FloatArray = io.github.karlagathon.signumpdf.scan.Perspective.FULL.copyOf(), val gray: Boolean = false)
 
 private fun processed(p: ScanPage, maxSide: Int): Bitmap? {
     val src = PdfTools.loadBitmapOriented(p.file.absolutePath, maxSide) ?: return null
-    val l = (p.crop[0] * src.width).toInt().coerceIn(0, src.width - 1); val t = (p.crop[1] * src.height).toInt().coerceIn(0, src.height - 1)
-    val r = (p.crop[2] * src.width).toInt().coerceIn(l + 1, src.width); val b = (p.crop[3] * src.height).toInt().coerceIn(t + 1, src.height)
-    var bmp = Bitmap.createBitmap(src, l, t, r - l, b - t)
+    var bmp = io.github.karlagathon.signumpdf.scan.Perspective.warp(src, p.crop)
     if (p.rotation != 0) bmp = Bitmap.createBitmap(bmp, 0, 0, bmp.width, bmp.height, android.graphics.Matrix().apply { postRotate(p.rotation.toFloat()) }, true)
     if (p.gray) {
         val out = Bitmap.createBitmap(bmp.width, bmp.height, Bitmap.Config.ARGB_8888)
@@ -182,36 +181,45 @@ private fun CropDialog(p: ScanPage, onDone: (FloatArray) -> Unit, onCancel: () -
     val c = LocalSignum.current
     var bmp by remember { mutableStateOf<Bitmap?>(null) }
     LaunchedEffect(p.file) { bmp = withContext(Dispatchers.IO) { PdfTools.loadBitmapOriented(p.file.absolutePath, 1200) } }
-    val crop = remember { mutableStateListOf(*p.crop.toTypedArray()) }
+    val q = remember { mutableStateListOf(*p.crop.toTypedArray()) }
     var box by remember { mutableStateOf(IntSize.Zero) }
     val density = LocalDensity.current
-    SignumDialog(stringResource(R.string.crop), onCancel, stringResource(R.string.apply), { onDone(crop.toFloatArray()) },
-        extraLabel = stringResource(R.string.reset), onExtra = { crop[0] = 0f; crop[1] = 0f; crop[2] = 1f; crop[3] = 1f }) {
+    SignumDialog(stringResource(R.string.crop), onCancel, stringResource(R.string.apply), { onDone(q.toFloatArray()) }) {
         val b = bmp
         if (b == null) Text(stringResource(R.string.loading), color = c.text2) else {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                SButton(stringResource(R.string.scan_auto_edges), {
+                    val d = io.github.karlagathon.signumpdf.scan.Perspective.detect(b)
+                    if (d == null) App.toast(App.str(R.string.scan_no_edges)) else d.forEachIndexed { i, v -> q[i] = v }
+                })
+                SButton(stringResource(R.string.reset), { io.github.karlagathon.signumpdf.scan.Perspective.FULL.forEachIndexed { i, v -> q[i] = v } })
+            }
+            Spacer(Modifier.height(8.dp))
             Box(Modifier.fillMaxWidth().aspectRatio(b.width.toFloat() / b.height).onSizeChanged { box = it }) {
                 Image(b.asImageBitmap(), null, Modifier.fillMaxSize(), contentScale = ContentScale.FillBounds)
                 if (box.width > 0) {
-                    val l = crop[0] * box.width; val t = crop[1] * box.height; val r = crop[2] * box.width; val bt = crop[3] * box.height
-                    Box(Modifier.offset { IntOffset(l.roundToInt(), t.roundToInt()) }.size(with(density) { (r - l).toDp() }, with(density) { (bt - t).toDp() }).border(2.dp, c.handle))
-                    listOf(0 to 1, 2 to 3, 2 to 1, 0 to 3).forEach { (xi, yi) ->
-                        val x = crop[xi] * box.width; val y = crop[yi] * box.height
+                    val handle = c.handle
+                    androidx.compose.foundation.Canvas(Modifier.fillMaxSize()) {
+                        val pts = (0 until 4).map { androidx.compose.ui.geometry.Offset(q[it * 2] * size.width, q[it * 2 + 1] * size.height) }
+                        for (i in 0 until 4) drawLine(handle, pts[i], pts[(i + 1) % 4], 2.dp.toPx())
+                    }
+                    for (k in 0 until 4) {
+                        val x = q[k * 2] * box.width; val y = q[k * 2 + 1] * box.height
                         Box(
-                            Modifier.offset { IntOffset((x - with(density) { 16.dp.toPx() }).roundToInt(), (y - with(density) { 16.dp.toPx() }).roundToInt()) }
-                                .size(32.dp).background(c.handle.copy(alpha = 0.85f), CircleShape)
-                                .pointerInput(xi, yi) {
+                            Modifier.offset { IntOffset((x - with(density) { 18.dp.toPx() }).roundToInt(), (y - with(density) { 18.dp.toPx() }).roundToInt()) }
+                                .size(36.dp).background(c.handle.copy(alpha = 0.85f), CircleShape)
+                                .pointerInput(k) {
                                     detectDragGestures { ch, d ->
                                         ch.consume()
-                                        val nx = (crop[xi] + d.x / box.width).coerceIn(0f, 1f); val ny = (crop[yi] + d.y / box.height).coerceIn(0f, 1f)
-                                        if (xi == 0 && nx < crop[2] - 0.05f || xi == 2 && nx > crop[0] + 0.05f) crop[xi] = nx
-                                        if (yi == 1 && ny < crop[3] - 0.05f || yi == 3 && ny > crop[1] + 0.05f) crop[yi] = ny
+                                        q[k * 2] = (q[k * 2] + d.x / box.width).coerceIn(0f, 1f)
+                                        q[k * 2 + 1] = (q[k * 2 + 1] + d.y / box.height).coerceIn(0f, 1f)
                                     }
                                 }
                         )
                     }
                 }
             }
-            Hint(stringResource(R.string.crop_hint))
+            Hint(stringResource(R.string.scan_perspective_hint))
         }
     }
 }

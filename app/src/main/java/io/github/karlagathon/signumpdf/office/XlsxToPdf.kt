@@ -68,7 +68,7 @@ object XlsxToPdf {
                         next = col + 1
                         val t = cell.attr("t")
                         val v = cell.child("v")?.text?.toString()
-                        if (cell.child("f") != null && v == null) noCache++
+                        if (cell.child("f") != null && v.isNullOrEmpty()) noCache++
                         val xf = cell.attr("s")?.toIntOrNull()?.let { xfs.getOrNull(it) }
                         val fmtId = xf?.attr("numFmtId") ?: "0"
                         val bold = xf?.attr("fontId")?.toIntOrNull()?.let { fontsBold.getOrNull(it) } ?: false
@@ -86,7 +86,13 @@ object XlsxToPdf {
                     if (cells.isNotEmpty()) rows += rn to cells
                 }
                 if (rows.isEmpty()) continue
-                val widths = (0..maxCol).map { colW[it] ?: defW }
+                // columns without an explicit width grow to fit their content (like Excel's display of dates/numbers)
+                val need = HashMap<Int, Float>()
+                for ((_, cells) in rows) for (cl in cells) {
+                    val tw = c.width(cl.text, TStyle(bold = cl.bold, size = 9f)) + 6f
+                    if (tw > (need[cl.col] ?: 0f)) need[cl.col] = tw
+                }
+                val widths = (0..maxCol).map { i -> colW[i] ?: maxOf(defW, minOf(need[i] ?: 0f, 280f)) }
                 pages += drawSheet(c, sh.attr("name") ?: "", rows, widths)
             }
             if (pages == 0) { d.addPage(PDPage(PDRectangle.A4)); pages = 1; notes += "workbook has no visible cell values" }

@@ -53,7 +53,7 @@ class OfficeAndRedactionTest {
         return f
     }
 
-    private fun text(f: File) = PdfEngine.withDoc(f) { PDFTextStripper().getText(it) }
+    private fun text(f: File) = PdfEngine.withDoc(f) { PDFTextStripper().getText(it) }.replace(Regex("\\s+"), " ")
     private fun pageText(f: File, p: Int) = PdfEngine.withDoc(f) { PDFTextStripper().apply { startPage = p + 1; endPage = p + 1 }.getText(it) }
     private fun imagesOn(f: File, p: Int) = PdfEngine.withDoc(f) { d -> d.getPage(p).resources.xObjectNames.count { d.getPage(p).resources.getXObject(it) is PDImageXObject } }
     private fun keep(f: File) = f.copyTo(File(outDir, f.name), overwrite = true)
@@ -170,9 +170,14 @@ class OfficeAndRedactionTest {
             d.documentInformation = PDDocumentInformation().apply { title = "TOPSECRET title" }
             d.save(src)
         }
-        val run = PdfEngine.scanPage(src, 0).runs.first { it.text.contains("TOPSECRET") }
+        // area around the secret line, defined in PDF user space and mapped to display space (page has /Rotate 90)
+        val area = PdfEngine.withDoc(src) { d ->
+            val g = PdfEngine.geom(d.getPage(0))
+            val p1 = g.toDisplay(66f, 694f); val p2 = g.toDisplay(262f, 718f)
+            io.github.karlagathon.signumpdf.pdf.RectF2(minOf(p1[0], p2[0]), minOf(p1[1], p2[1]), maxOf(p1[0], p2[0]), maxOf(p1[1], p2[1]))
+        }
         val out = File(dir, "redacted.pdf")
-        val res = Redactor.redact(src, out, mapOf(0 to listOf(run.bounds)), 150, { _, w, h -> Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888) })
+        val res = Redactor.redact(src, out, mapOf(0 to listOf(area)), 150, { _, w, h -> Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888) })
         keep(out)
         assertTrue(res.verified)
         assertTrue(res.removedText.any { it.contains("TOPSECRET") })

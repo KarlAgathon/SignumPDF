@@ -59,7 +59,6 @@
     <string name="create_pdf">Create PDF</string>
     <string name="creating">Creating…</string>
     <string name="crop">Crop</string>
-    <string name="crop_hint">Drag the corners. Automatic edge detection and perspective correction are not available in this version.</string>
     <string name="cv_docx_pdf">Word (DOCX) → PDF</string>
     <string name="cv_html_hint">Scripts and network content are blocked. Tap Print and choose \"Save as PDF\" as the printer.</string>
     <string name="cv_html_pdf">HTML → PDF</string>
@@ -457,4 +456,8 @@
     <string name="crop_right">Right (mm)</string>
     <string name="crop_bottom">Bottom (mm)</string>
     <string name="crop_invalid">Enter margins in millimetres (0 or more).</string>
+    <string name="pages_crop_hint">Applies to %1$d selected pages. Cropping hides the margins (CropBox); the hidden content is still in the file – use Redact to remove content.</string>
+    <string name="scan_auto_edges">Auto-detect edges</string>
+    <string name="scan_no_edges">No page edges found – drag the corners by hand.</string>
+    <string name="scan_perspective_hint">Drag the four corners onto the page corners. The page is straightened (perspective correction) when the PDF is made; the original photo is kept until then.</string>
 </resources>

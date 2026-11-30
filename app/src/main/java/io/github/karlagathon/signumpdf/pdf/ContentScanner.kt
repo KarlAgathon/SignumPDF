@@ -54,6 +54,7 @@ class GlyphRec(
     val font: PDFont,
     val color: Int,
     val trm: FloatArray,                                         // a b c d e f in user space
+    val adv: Float = 0f,                                         // advance along the text direction (user space)
 )
 
 class ImageRec(val opIndex: Int, val ctm: FloatArray, val bounds: RectF2, val pxW: Int, val pxH: Int)
@@ -110,6 +111,7 @@ class ContentScanner(private val page: PDPage, private val geom: PageGeom) : PDF
             opIndex, unicode,
             p.minOf { it[0] }, p.minOf { it[1] }, p.maxOf { it[0] }, p.maxOf { it[1] },
             o[0], o[1], size, font, color, floatArrayOf(a, b, c, d, e, f),
+            hypot(a.toDouble(), b.toDouble()).toFloat() * w,
         )
     }
 

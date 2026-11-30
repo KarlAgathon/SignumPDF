@@ -69,11 +69,11 @@ object PdfEngine {
     }
 
     /** Saves to [out] and checks the result opens again with the expected page count. */
-    fun saveVerified(doc: PDDocument, out: File, expectPages: Int = doc.numberOfPages) {
+    fun saveVerified(doc: PDDocument, out: File, expectPages: Int = doc.numberOfPages, password: String? = null) {
         out.parentFile?.mkdirs()
         val tmp = File(out.parentFile, out.name + ".part")
         doc.save(tmp)
-        val n = withDoc(tmp) { it.numberOfPages }
+        val n = withDoc(tmp, password) { it.numberOfPages }
         if (n != expectPages) { tmp.delete(); error("verification failed: $n != $expectPages pages") }
         if (out.exists()) out.delete()
         if (!tmp.renameTo(out)) { tmp.copyTo(out, overwrite = true); tmp.delete() }
@@ -406,7 +406,7 @@ object PdfEngine {
             }
         }
         if (encryptWith != null) protect(d, encryptWith, encryptWith)
-        saveVerified(d, out)
+        saveVerified(d, out, password = encryptWith)
     }
 
     private fun ellipse(cs: PDPageContentStream, w: Float, h: Float) {

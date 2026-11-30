@@ -86,12 +86,20 @@ object Redactor {
                 val u = gl.unicode ?: continue
                 kept++
                 val l = last
-                val sameLine = l != null && cur != null && abs(gl.baseY - l.baseY) < max(1f, min(gl.size, l.size) * 0.35f) &&
-                    gl.x0 - l.x1 > -l.size * 0.6f && gl.x0 - l.x1 < l.size * 2.2f && abs(gl.size - l.size) < 0.5f
+                // same line = continues along the previous glyph's own text direction (works for any /Rotate)
+                var gap = 0f
+                val sameLine = l != null && cur != null && abs(gl.size - l.size) < 0.5f && run {
+                    val dl = hypot(l.trm[0].toDouble(), l.trm[1].toDouble()).toFloat().coerceAtLeast(0.001f)
+                    val ux = l.trm[0] / dl; val uy = l.trm[1] / dl
+                    val dx = gl.trm[4] - l.trm[4]; val dy = gl.trm[5] - l.trm[5]
+                    val along = dx * ux + dy * uy; val perp = abs(-dx * uy + dy * ux)
+                    gap = along - l.adv
+                    perp < max(1f, l.size * 0.35f) && gap > -l.size * 0.6f && gap < l.size * 2.2f
+                }
                 if (!sameLine) {
                     cur = gl to StringBuilder(u); keepGroups += cur!!; groupEnd += gl
                 } else {
-                    if (gl.x0 - l!!.x1 > l.size * 0.18f && u != " ") cur!!.second.append(' ')
+                    if (gap > l!!.size * 0.18f && u != " ") cur!!.second.append(' ')
                     cur!!.second.append(u); groupEnd[groupEnd.size - 1] = gl
                 }
                 last = gl
@@ -137,8 +145,7 @@ object Redactor {
                         val t = first.trm
                         val size = hypot(t[2].toDouble(), t[3].toDouble()).toFloat().coerceAtLeast(1f)
                         val ux = t[0] / size; val uy = t[1] / size; val vx = t[2] / size; val vy = t[3] / size
-                        val span = hypot((end.trm[4] - t[4]).toDouble(), (end.trm[5] - t[5]).toDouble()).toFloat() +
-                            (end.x1 - end.x0).coerceAtLeast(0f)
+                        val span = hypot((end.trm[4] - t[4]).toDouble(), (end.trm[5] - t[5]).toDouble()).toFloat() + end.adv
                         val natural = font.getStringWidth(txt) / 1000f * size
                         cs.setFont(font, size)
                         cs.setHorizontalScaling(if (natural > 0f && span > 0f) (span / natural * 100f).coerceIn(10f, 500f) else 100f)

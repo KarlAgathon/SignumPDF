@@ -227,7 +227,7 @@ fun PagesScreen(sessionId: String) {
         listOf(R.string.crop_left, R.string.crop_top, R.string.crop_right, R.string.crop_bottom).forEachIndexed { i, lab ->
             STextField(cropMm[i], { v -> cropMm = cropMm.toMutableList().also { it[i] = v } }, stringResource(lab))
         }
-        Hint(stringResource(R.string.crop_hint, sel.size))
+        Hint(stringResource(R.string.pages_crop_hint, sel.size))
     }
 
     if (splitDialog) SignumDialog(stringResource(R.string.split), { splitDialog = false }, stringResource(R.string.choose_folder), {

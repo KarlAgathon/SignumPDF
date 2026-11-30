@@ -328,7 +328,7 @@ object PdfTools {
         PdfEngine.withDoc(src, password) { d ->
             if (d.isEncrypted) d.isAllSecurityToBeRemoved = true
             PdfEngine.protect(d, userPw, ownerPw.ifEmpty { userPw }, allowPrint, allowCopy, allowModify)
-            PdfEngine.saveVerified(d, out)
+            PdfEngine.saveVerified(d, out, password = userPw)
         }
 
     /** Removes protection only with the right password and owner rights (or modify+copy permission). */
@@ -709,7 +709,8 @@ object PdfTools {
         val form = d.documentCatalog.acroForm ?: error("no form")
         val f = form.getField(name) ?: error("no such field")
         val widgets = f.widgets.map { it.cosObject }.toSet()
-        d.pages.forEach { p -> val a = p.annotations; if (a.removeAll { it.cosObject in widgets }) p.annotations = a }
+        // build a NEW list: PdfBox's COSArrayList does not write in-place removals back to the page
+        d.pages.forEach { p -> val a = p.annotations; val keep = a.filter { it.cosObject !in widgets }; if (keep.size != a.size) p.annotations = ArrayList(keep) }
         val parent = f.parent
         if (parent == null) form.fields = form.fields.filter { it.fullyQualifiedName != f.fullyQualifiedName }
         else parent.children = parent.children.filter { it.fullyQualifiedName != f.fullyQualifiedName }
