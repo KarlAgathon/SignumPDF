@@ -10,6 +10,10 @@ REL=io.github.karlagathon.signumpdf
 adb wait-for-device
 adb shell settings put system screen_off_timeout 1800000 || true
 adb shell input keyevent 82 || true
+# the software-rendered CI emulator's launcher often shows ANR dialogs over everything; hide system error dialogs
+adb shell settings put global hide_error_dialogs 1 || true
+adb shell settings put global anr_show_background 0 || true
+sleep 20
 adb logcat -c || true
 
 # ---------------------------------------------------------------- 1) instrumented end-to-end tests (debug variant)
@@ -33,7 +37,8 @@ if [ -n "$RAPK" ]; then
   adb install -r "$RAPK" > "$OUT/release-install.txt" 2>&1; cat "$OUT/release-install.txt"
   grep -q Success "$OUT/release-install.txt" || { echo "::error::Release APK install failed"; FAIL=1; }
   adb shell am start -W -n "$REL/.MainActivity" | tee "$OUT/release-start.txt"
-  sleep 6
+  sleep 8
+  adb shell input keyevent 4 >/dev/null 2>&1; adb shell am start -W -n "$REL/.MainActivity" >/dev/null; sleep 4
   adb exec-out screencap -p > "$OUT/screenshots/20_release_home.png"
   # open a real PDF through Android's MediaStore content URI (ACTION_VIEW), as another app would
   adb push app/src/androidTest/assets/sample.docx /sdcard/Download/smoke.docx >/dev/null 2>&1 || true

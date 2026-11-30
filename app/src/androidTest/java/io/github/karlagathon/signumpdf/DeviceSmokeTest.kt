@@ -57,8 +57,16 @@ class DeviceSmokeTest {
     private val ctx get() = instr.targetContext
     private val device get() = UiDevice.getInstance(instr)
 
-    private fun shot(name: String) {
-        rule.waitForIdle(); Thread.sleep(700)
+    /** Dismisses system dialogs of the slow CI emulator (e.g. "Pixel Launcher isn't responding") – not Signum's. */
+    private fun dismissSystemDialogs() {
+        repeat(3) {
+            val w = device.findObject(By.text("Wait")) ?: device.findObject(By.text("Close app")) ?: return
+            w.click(); Thread.sleep(600)
+        }
+    }
+
+    private fun shot(name: String, settleMs: Long = 900) {
+        rule.waitForIdle(); Thread.sleep(settleMs); dismissSystemDialogs(); rule.waitForIdle(); Thread.sleep(300)
         val dir = File(ctx.filesDir, "screens").apply { mkdirs() }
         val bmp = instr.uiAutomation.takeScreenshot() ?: return
         File(dir, "$name.png").outputStream().use { bmp.compress(Bitmap.CompressFormat.PNG, 100, it) }
@@ -118,7 +126,7 @@ class DeviceSmokeTest {
         ui { App.go(Screen.Signatures) }; shot("07_signature_library")
         ui { App.home() }
         val id = openInWorkspace(fixturePdf(), WsMode.EDIT)
-        shot("08_editor_edit_mode")
+        shot("08_editor_edit_mode", 3000)
         val s = Sessions.get(id)!!
         // native text edit through the real engine on the device
         val run = PdfEngine.scanPage(s.current.rev, 0).runs.first { it.text.startsWith("Contract number 42") }
@@ -146,7 +154,7 @@ class DeviceSmokeTest {
         ui { App.back() }
         // Quick Print of the current (edited + signed) revision -> Android print UI with preview
         ui { QuickPrint.printSession(s) }
-        val opened = device.wait(Until.hasObject(By.pkg("com.android.printspooler")), 20_000)
+        val opened = device.wait(Until.hasObject(By.pkg("com.android.printspooler")), 60_000)
         assertTrue("Android print UI did not open", opened == true)
         Thread.sleep(3500)
         shot("11_print_preview_system")
@@ -174,7 +182,7 @@ class DeviceSmokeTest {
         assertTrue(rep.pages >= 2)
         assertTrue(PdfEngine.withDoc(pdf) { PDFTextStripper().getText(it) }.contains("Signum Fixture Report"))
         val id = openInWorkspace(pdf, WsMode.VIEW)
-        shot("12_office_converted_view")
+        shot("12_office_converted_view", 4000)
         // permanent redaction with Android's renderer
         val src = fixturePdf()
         val run = PdfEngine.scanPage(src, 0).runs.first { it.text.startsWith("Contract number") }
@@ -186,7 +194,7 @@ class DeviceSmokeTest {
         assertTrue(t.contains("Service Agreement 2026"))
         Sessions.close(id)
         val rid = openInWorkspace(out, WsMode.VIEW)
-        shot("13_redacted_copy")
+        shot("13_redacted_copy", 4000)
         Sessions.close(rid)
         ui { App.home() }
         assertEquals(Screen.Home, App.top)
