@@ -1,0 +1,178 @@
+package io.github.karlagathon.signumpdf
+
+import android.content.ClipboardManager
+import android.graphics.Bitmap
+import android.graphics.Color
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.test.click
+import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.longClick
+import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTextReplacement
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.pinch
+import androidx.compose.ui.test.swipe
+import androidx.compose.ui.test.hasSetTextAction
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.platform.app.InstrumentationRegistry
+import com.tom_roush.pdfbox.pdmodel.PDDocument
+import com.tom_roush.pdfbox.pdmodel.PDPage
+import com.tom_roush.pdfbox.pdmodel.PDPageContentStream
+import com.tom_roush.pdfbox.pdmodel.common.PDRectangle
+import com.tom_roush.pdfbox.pdmodel.font.PDType0Font
+import com.tom_roush.pdfbox.text.PDFTextStripper
+import io.github.karlagathon.signumpdf.data.Sessions
+import io.github.karlagathon.signumpdf.pdf.Overlay
+import io.github.karlagathon.signumpdf.pdf.OverlayKind
+import io.github.karlagathon.signumpdf.pdf.PageRenderer
+import io.github.karlagathon.signumpdf.pdf.PdfEngine
+import io.github.karlagathon.signumpdf.ui.App
+import io.github.karlagathon.signumpdf.ui.Screen
+import io.github.karlagathon.signumpdf.ui.WsMode
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.FixMethodOrder
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.junit.runners.MethodSorters
+import java.io.File
+
+/**
+ * Drives the real touch UI on a device: annotate (highlight by tap), long-press text selection + Copy,
+ * selection -> Underline, inline editing directly on the page, pinch-to-resize of a placed signature,
+ * and checks the visible result with Android's renderer (annotations must be visible in the viewer).
+ */
+@RunWith(AndroidJUnit4::class)
+@FixMethodOrder(MethodSorters.NAME_ASCENDING)
+class InteractionTest {
+    @get:Rule val rule = createAndroidComposeRule<MainActivity>()
+    private val instr get() = InstrumentationRegistry.getInstrumentation()
+    private val ctx get() = instr.targetContext
+
+    private fun shot(name: String) {
+        rule.waitForIdle(); Thread.sleep(1500)
+        val dir = File(ctx.filesDir, "screens").apply { mkdirs() }
+        instr.uiAutomation.takeScreenshot()?.let { b -> File(dir, "$name.png").outputStream().use { b.compress(Bitmap.CompressFormat.PNG, 100, it) } }
+    }
+
+    private fun ui(block: () -> Unit) { instr.runOnMainSync(block); rule.waitForIdle() }
+
+    private fun fixture(): File {
+        val f = File(ctx.cacheDir, "interaction.pdf")
+        PDDocument().use { d ->
+            val p = PDPage(PDRectangle.A4); d.addPage(p)
+            val font = PdfEngine.fontStream().use { PDType0Font.load(d, it) }
+            PDPageContentStream(d, p).use { cs ->
+                listOf("Highlight target line", "Selectable second line", "Editable third line", "Underline fourth line").forEachIndexed { i, t ->
+                    cs.beginText(); cs.setFont(font, 22f); cs.newLineAtOffset(60f, 760f - i * 60f); cs.showText(t); cs.endText()
+                }
+            }
+            d.save(f)
+        }
+        return f
+    }
+
+    private fun open(mode: WsMode): String {
+        var id: String? = null
+        ui { App.openFile(fixture(), "Interaction.pdf") { s -> id = s.id; App.go(Screen.Workspace(s.id, mode)) } }
+        rule.waitUntil(30_000) { id != null && App.top is Screen.Workspace }
+        Thread.sleep(2500); rule.waitForIdle()
+        return id!!
+    }
+
+    /** Page node + px-per-point scale. Line i baseline is at display y = 842 - (760 - 60 i). */
+    private fun page() = rule.onNodeWithContentDescription("Page 1")
+    private fun scale(): Float = page().fetchSemanticsNode().size.width / 595.28f
+    private fun lineY(i: Int) = 842f - (760f - 60f * i) - 7f
+
+    private fun waitRev(id: String, before: String) = rule.waitUntil(20_000) { Sessions.get(id)?.current?.rev?.name != before }
+
+    @Test fun a_annotateHighlightIsVisible() {
+        val id = open(WsMode.ANNOTATE)
+        val s = Sessions.get(id)!!
+        rule.onNodeWithText("Highlight").performClick()
+        val before = s.current.rev.name
+        val k = scale()
+        page().performTouchInput { click(Offset(120f * k, lineY(0) * k)) }
+        waitRev(id, before)
+        Thread.sleep(2500)
+        shot("30_annotate_highlight_visible")
+        PdfEngine.withDoc(s.current.rev) { d -> assertEquals(1, d.getPage(0).annotations.size) }
+        // what the viewer shows: yellow pixels on the highlighted line
+        PageRenderer(s.current.rev).use { r ->
+            val bmp = r.renderBlocking(0, 595, 842)!!
+            var yellow = 0
+            for (x in 60..300) { val px = bmp.getPixel(x, lineY(0).toInt()); if (Color.red(px) > 200 && Color.green(px) > 200 && Color.red(px) - Color.blue(px) > 25) yellow++ }
+            assertTrue("highlight must be visible in the viewer ($yellow)", yellow > 20)
+        }
+        ui { Sessions.close(id); App.home() }
+    }
+
+    @Test fun b_longPressSelectCopyAndUnderline() {
+        val id = open(WsMode.VIEW)
+        val k = scale()
+        page().performTouchInput {
+            down(Offset(80f * k, lineY(1) * k)); advanceEventTime(900)
+            moveTo(Offset(250f * k, lineY(1) * k)); advanceEventTime(100); up()
+        }
+        rule.waitUntil(10_000) { rule.onAllNodesWithText("Copy").fetchSemanticsNodes().isNotEmpty() }
+        shot("31_text_selection_blue")
+        rule.onNodeWithText("Copy").performClick()
+        val clip = ctx.getSystemService(ClipboardManager::class.java).primaryClip?.getItemAt(0)?.text?.toString() ?: ""
+        assertTrue("clipboard: $clip", clip.startsWith("Selectable"))
+        // select again and underline
+        page().performTouchInput { down(Offset(80f * k, lineY(3) * k)); advanceEventTime(900); moveTo(Offset(300f * k, lineY(3) * k)); advanceEventTime(100); up() }
+        rule.waitUntil(10_000) { rule.onAllNodesWithText("Underline").fetchSemanticsNodes().isNotEmpty() }
+        val s = Sessions.get(id)!!
+        val before = s.current.rev.name
+        rule.onNodeWithText("Underline").performClick()
+        waitRev(id, before)
+        PdfEngine.withDoc(s.current.rev) { d -> assertEquals("Underline", d.getPage(0).annotations.single().subtype) }
+        ui { Sessions.close(id); App.home() }
+    }
+
+    @Test fun c_inlineEditOnPage() {
+        val id = open(WsMode.EDIT)
+        val s = Sessions.get(id)!!
+        val k = scale()
+        page().performTouchInput { click(Offset(100f * k, lineY(2) * k)) }
+        rule.waitUntil(10_000) { rule.onAllNodes(hasSetTextAction()).fetchSemanticsNodes().isNotEmpty() }
+        shot("32_inline_edit")
+        rule.onAllNodes(hasSetTextAction())[0].performTextReplacement("Edited directly on the page")
+        val before = s.current.rev.name
+        rule.onNodeWithText("Apply").performClick()
+        waitRev(id, before)
+        val t = PdfEngine.withDoc(s.current.rev) { PDFTextStripper().getText(it) }
+        assertTrue(t.contains("Edited directly on the page")); assertFalse(t.contains("Editable third line"))
+        shot("33_inline_edit_saved")
+        ui { Sessions.close(id); App.home() }
+    }
+
+    @Test fun d_pinchResizesSignature() {
+        val id = open(WsMode.SIGN)
+        val s = Sessions.get(id)!!
+        val bmp = Bitmap.createBitmap(300, 100, Bitmap.Config.ARGB_8888).apply { eraseColor(Color.argb(255, 20, 30, 120)) }
+        val sig = io.github.karlagathon.signumpdf.sign.SignatureVault.addBitmap("Pinch test", bmp)
+        ui { s.setOverlays(listOf(Overlay("p1", OverlayKind.SIGNATURE, 0, 300f, 500f, 150f, 50f, ref = sig.id, lockAspect = true))) }
+        Thread.sleep(1500)
+        val k = scale()
+        val c = Offset(300f * k, 500f * k)
+        page().performTouchInput { pinch(c - Offset(20f, 0f), c - Offset(120f, 0f), c + Offset(20f, 0f), c + Offset(120f, 0f), durationMillis = 600) }
+        rule.waitForIdle(); Thread.sleep(800)
+        val w = s.current.overlays.single().w
+        assertTrue("pinch must enlarge the signature (w=$w)", w > 200f)
+        // one-finger drag moves it with the finger
+        val o0 = s.current.overlays.single()
+        page().performTouchInput { swipe(Offset(300f * k, 500f * k), Offset(300f * k + 100f * k, 500f * k + 50f * k), 500) }
+        rule.waitForIdle(); Thread.sleep(500)
+        val o1 = s.current.overlays.single()
+        assertEquals(o0.cx + 100f, o1.cx, 15f); assertEquals(o0.cy + 50f, o1.cy, 15f)
+        shot("34_signature_pinched")
+        ui { Sessions.close(id); App.home() }
+    }
+}

@@ -296,9 +296,10 @@ class DocActions(val st: WsState, val ctx: Context) {
         }
     }
 
-    fun watermark(text: String, opacity: Float, size: Float, angle: Float) {
+    fun watermark(text: String, opacity: Float, size: Float, angle: Float, color: Int, font: String, image: File?, imageFrac: Float) {
         App.launchBusy(App.str(R.string.applying)) {
-            s.commitNative { a, b -> PdfTools.watermark(a, b, text, opacity, size, angle, null) }
+            val bmp = image?.let { withContext(Dispatchers.IO) { PdfTools.loadBitmapOriented(it.absolutePath, 2000) } }
+            s.commitNative { a, b -> PdfTools.watermark(a, b, text, opacity, size, angle, null, color = color, fontName = font, image = bmp, imageWidthFrac = imageFrac) }
         }
     }
 
@@ -363,4 +364,55 @@ class DocActions(val st: WsState, val ctx: Context) {
 
     fun deleteField(name: String) = App.launchBusy(App.str(R.string.applying)) { s.commitNative { a, b -> PdfTools.deleteField(a, b, name) } }
     fun renameField(name: String, to: String) = App.launchBusy(App.str(R.string.applying)) { s.commitNative { a, b -> PdfTools.renameField(a, b, name, to) } }
+
+    // ------------------------------------------------------------------ text selection / inline editing
+
+    fun copySelection(sel: TextSel) {
+        val sc = st.scans[st.scanKey(sel.page)] ?: return
+        val text = selectionText(sc, sel)
+        ctx.getSystemService(android.content.ClipboardManager::class.java)?.setPrimaryClip(android.content.ClipData.newPlainText("text", text))
+        App.toast(App.str(R.string.copied_chars, text.length))
+        st.textSel = null
+    }
+
+    fun markSelection(sel: TextSel, type: io.github.karlagathon.signumpdf.pdf.MarkupType, comment: String?) {
+        val sc = st.scans[st.scanKey(sel.page)] ?: return
+        val lines = selectionLines(sc, sel)
+        val color = if (type == io.github.karlagathon.signumpdf.pdf.MarkupType.HIGHLIGHT || st.markColor != 0xFFFFEB3B.toInt()) st.markColor else 0xFFD32F2F.toInt()
+        st.textSel = null
+        App.launchBusy(App.str(R.string.applying)) {
+            s.commitNative { a, b -> PdfTools.addMarkup(a, b, sel.page, lines, type, color, comment) }
+        }
+    }
+
+    /** Opens inline editing for the first line touched by the selection. */
+    fun editSelection(sel: TextSel) {
+        val sc = st.scans[st.scanKey(sel.page)] ?: return
+        val run = sc.runs.getOrNull(sc.chars[sel.norm().a].run) ?: return
+        st.textSel = null
+        if (s.info?.canModify == false) { st.dialog = Dlg.Restricted; return }
+        if (st.mode == WsMode.VIEW || st.mode == WsMode.ANNOTATE) st.mode = WsMode.EDIT
+        st.inlineEdit = InlineEdit(sel.page, run, run.text, run.fontName.contains("Bold", true), 1f, null)
+    }
+
+    /** Writes the inline edit into the PDF (real content change, verified by re-extraction). */
+    fun applyInline() {
+        val e = st.inlineEdit ?: return
+        st.inlineEdit = null
+        val styled = e.bold != e.run.fontName.contains("Bold", true) || e.sizeFactor != 1f || e.color != null
+        if (e.text == e.run.text && !styled) return
+        App.launchBusy(App.str(R.string.applying)) {
+            var res: io.github.karlagathon.signumpdf.pdf.EditResult? = null
+            s.commitNative { src, out ->
+                res = PdfEngine.replaceText(src, out, e.page, e.run.opIndices, e.text,
+                    format = if (styled) io.github.karlagathon.signumpdf.pdf.TextFormat(e.bold, e.sizeFactor, e.color) else null)
+            }
+            val r = res ?: return@launchBusy
+            when {
+                !r.verified -> App.info = App.str(R.string.edit_verify_warn)
+                r.mode == io.github.karlagathon.signumpdf.pdf.EditMode.SUBSTITUTED && !styled -> App.toast(App.str(R.string.edit_substituted_short))
+                else -> App.toast(App.str(R.string.edit_saved_short))
+            }
+        }
+    }
 }

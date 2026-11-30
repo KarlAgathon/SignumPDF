@@ -103,16 +103,25 @@ fun ScanScreen() {
     var cropIndex by remember { mutableStateOf<Int?>(null) }
     var ocrAfter by remember { mutableStateOf(false) }
 
+    var autoEdges by remember { mutableStateOf(io.github.karlagathon.signumpdf.data.Prefs.scanAutoEdges) }
+    /** Adds a page; with automatic edge detection the document corners are found and straightened right away. */
+    suspend fun addPage(f: File) {
+        val quad = if (!autoEdges) null else withContext(Dispatchers.IO) {
+            PdfTools.loadBitmapOriented(f.absolutePath, 900)?.let { b -> io.github.karlagathon.signumpdf.scan.Perspective.detect(b).also { b.recycle() } }
+        }
+        pages += if (quad != null) ScanPage(f, crop = quad) else ScanPage(f)
+        if (autoEdges && quad == null) App.toast(App.str(R.string.scan_no_edges))
+    }
     val takePicture = rememberLauncherForActivityResult(ActivityResultContracts.TakePicture()) { ok ->
         val f = pendingShot; pendingShot = null
-        if (ok && f != null && f.length() > 0) pages += ScanPage(f) else f?.delete()
+        if (ok && f != null && f.length() > 0) App.launchBusy(App.str(R.string.scan_detecting)) { addPage(f) } else f?.delete()
     }
     val gallery = rememberLauncherForActivityResult(ActivityResultContracts.GetMultipleContents()) { list ->
         App.launchBusy(App.str(R.string.loading)) {
             list.forEach { u: Uri ->
                 val f = File(ctx.cacheDir, "camera/g_${System.nanoTime()}.jpg").apply { parentFile?.mkdirs() }
                 withContext(Dispatchers.IO) { FileIO.copyToFile(ctx, u, f, 40L shl 20) }
-                pages += ScanPage(f)
+                addPage(f)
             }
         }
     }
@@ -129,6 +138,9 @@ fun ScanScreen() {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 SButton(stringResource(R.string.camera), { shoot() }, Modifier.weight(1f), icon = Icons.Outlined.CameraAlt)
                 SButton(stringResource(R.string.gallery), { gallery.launch("image/*") }, Modifier.weight(1f), icon = Icons.Outlined.PhotoLibrary)
+            }
+            SwitchRow(stringResource(R.string.scan_auto_edges), stringResource(R.string.scan_auto_edges_sub), autoEdges) {
+                autoEdges = it; io.github.karlagathon.signumpdf.data.Prefs.putScanAutoEdges(it)
             }
             Hint(stringResource(R.string.scan_hint))
             if (pages.isEmpty()) EmptyState(stringResource(R.string.scan_empty))

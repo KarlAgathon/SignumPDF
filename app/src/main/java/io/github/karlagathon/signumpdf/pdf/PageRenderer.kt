@@ -17,7 +17,13 @@ import java.io.File
  * the PDF file is the canonical document. Memory is bounded by an LRU cache sized in bytes.
  */
 class PageRenderer(val file: File) : Closeable {
-    private val pfd = ParcelFileDescriptor.open(file, ParcelFileDescriptor.MODE_READ_ONLY)
+    /**
+     * Android's PdfRenderer does not draw annotations or form-field appearances. When the file has any, a
+     * view-only copy with their appearance streams painted into the page is rendered instead. The document
+     * itself is never changed by this.
+     */
+    private val viewFile: File? = runCatching { PdfTools.displayCopy(file) }.getOrNull()
+    private val pfd = ParcelFileDescriptor.open(viewFile ?: file, ParcelFileDescriptor.MODE_READ_ONLY)
     private val renderer = PdfRenderer(pfd)
     private val lock = Mutex()
     private val cacheBytes = (Runtime.getRuntime().maxMemory() / 6).toInt().coerceIn(16 shl 20, 160 shl 20)
@@ -59,6 +65,7 @@ class PageRenderer(val file: File) : Closeable {
     }
 
     override fun close() {
+        viewFile?.let { f -> kotlin.concurrent.thread { Thread.sleep(500); f.delete() } }
         if (closed) return
         kotlinx.coroutines.runBlocking { lock.withLock { closed = true; cache.evictAll(); runCatching { renderer.close() }; runCatching { pfd.close() } } }
     }

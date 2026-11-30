@@ -459,4 +459,25 @@
     <string name="scan_auto_edges">Kanten automatisch erkennen</string>
     <string name="scan_no_edges">Keine Seitenkanten gefunden – Ecken bitte von Hand ziehen.</string>
     <string name="scan_perspective_hint">Ziehen Sie die vier Ecken auf die Seitenecken. Die Seite wird beim Erstellen des PDFs entzerrt (Perspektivkorrektur); das Originalfoto bleibt bis dahin erhalten.</string>
+    <string name="comment">Kommentar</string>
+    <string name="comment_hint">Der markierte Text wird hervorgehoben und Ihr Kommentar daran angehängt (in jeder PDF-App sichtbar).</string>
+    <string name="arrow">Pfeil</string>
+    <string name="triangle">Dreieck</string>
+    <string name="smaller">Kleiner</string>
+    <string name="larger">Größer</string>
+    <string name="copied_chars">Kopiert (%1$d Zeichen)</string>
+    <string name="pen_pen">Stift</string>
+    <string name="pen_marker">Marker</string>
+    <string name="pen_brush">Pinsel</string>
+    <string name="edit_substituted_short">Gespeichert – der Originalschrift fehlte ein Zeichen, DejaVu Sans wurde verwendet</string>
+    <string name="edit_saved_short">Text geändert</string>
+    <string name="mode_view_hint">Ansicht: nur lesen – nichts kann versehentlich geändert werden. Text lange drücken zum Markieren und Kopieren.</string>
+    <string name="mode_edit_hint">Bearbeiten: Zeile antippen zum Ändern, oder Text, Bilder, Unterschriften, Formen und Zeichnungen hinzufügen.</string>
+    <string name="mode_annotate_hint">Kommentieren: hervorheben, unterstreichen, durchstreichen, Notizen, Stifte und Formen. Lange drücken und ziehen, um Text zu markieren.</string>
+    <string name="mode_sign_hint">Ausfüllen &amp; Unterschreiben: Unterschrift, Text und Datum platzieren, Formularfelder ausfüllen.</string>
+    <string name="scan_detecting">Seitenkanten werden erkannt…</string>
+    <string name="scan_auto_edges_sub">Seitenecken in jedem neuen Foto finden und die Seite automatisch begradigen. Die Ecken lassen sich weiterhin anpassen.</string>
+    <string name="wm_add_image">Bild hinzufügen</string>
+    <string name="wm_change_image">Bild ändern</string>
+    <string name="wm_image_size">Bildbreite: %1$d %% der Seite</string>
 </resources>

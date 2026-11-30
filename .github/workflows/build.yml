@@ -83,8 +83,10 @@ jobs:
           cat dist/APKSIGNER_VERIFY.txt
           SIGNED=no
           if [ "$KEY" = "yes" ] && grep -q "Verifies" dist/APKSIGNER_VERIFY.txt && ! grep -q "CN=Android Debug" dist/APKSIGNER_VERIFY.txt; then SIGNED=yes; fi
-          if [ "$SIGNED" = "yes" ]; then NAME="SIGNUM-PDF-v1.0.0-TEST.apk"; else NAME="SIGNUM-PDF-v1.0.0-TEST-debugkey.apk"; fi
-          if [ "$SIGNED" = "yes" ] && [ "${{ steps.tests.outcome }}" = "success" ] && [[ "$GITHUB_REF" == refs/tags/v* ]]; then NAME="SIGNUM-PDF-v1.0.0-STABLE.apk"; fi
+          VER=$("$ANDROID_HOME/build-tools/$BT/aapt2" dump badging "$APK" | sed -n "s/.*versionName='\([^']*\)'.*/\1/p" | head -1)
+          if [ "$SIGNED" = "yes" ]; then NAME="SIGNUM-PDF-v$VER-TEST.apk"; else NAME="SIGNUM-PDF-v$VER-TEST-debugkey.apk"; fi
+          # STABLE only for main or a v* tag, SIGNUM-signed, all engine tests passed (device tests gate the release job)
+          if [ "$SIGNED" = "yes" ] && [ "${{ steps.tests.outcome }}" = "success" ] && { [[ "$GITHUB_REF" == refs/tags/v* ]] || [ "$GITHUB_REF" = "refs/heads/main" ]; }; then NAME="SIGNUM-PDF-v$VER-STABLE.apk"; fi
           cp "$APK" "dist/$NAME"
           "$ANDROID_HOME/build-tools/$BT/aapt2" dump badging "dist/$NAME" | grep -E "^package:|sdkVersion|targetSdkVersion|native-code|application-label:" > dist/PACKAGE_INFO.txt || true
           (cd dist && sha256sum "$NAME" > SHA256SUMS.txt && ls -l "$NAME" >> PACKAGE_INFO.txt)
@@ -208,7 +210,7 @@ jobs:
       - uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ github.ref_name }}
-          name: Signum PDF 1.0.0 Stable
+          name: Signum PDF ${{ github.ref_name }} Stable
           prerelease: false
           make_latest: "true"
           body_path: RELEASE_NOTES.txt

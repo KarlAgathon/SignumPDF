@@ -57,6 +57,10 @@ object PdfEngine {
 
     fun loadFont(doc: PDDocument, bold: Boolean = false): PDType0Font = fontStream(bold).use { PDType0Font.load(doc, it) }
 
+    /** Bundled DejaVu faces (Bitstream Vera licence): DejaVuSans, DejaVuSans-Bold, DejaVuSerif, DejaVuSerif-Bold, DejaVuSansMono. */
+    fun loadFontNamed(doc: PDDocument, name: String): PDType0Font =
+        runCatching { app.assets.open("fonts/$name.ttf").use { PDType0Font.load(doc, it) } }.getOrElse { loadFont(doc, true) }
+
     fun open(file: File, password: String? = null): PDDocument = try {
         PDDocument.load(file, password ?: "", MemoryUsageSetting.setupMixed(48L * 1024 * 1024))
     } catch (e: InvalidPasswordException) {
@@ -116,7 +120,18 @@ object PdfEngine {
         val page = d.getPage(pageIndex)
         val g = geom(page)
         val sc = ContentScanner(page, g).scan()
-        val runs = sc.runs().map { it.first }
+        val pairs = sc.runs()
+        val runs = pairs.map { it.first }
+        val chars = ArrayList<CharBox>()
+        pairs.forEachIndexed { ri, (_, glyphs) ->
+            glyphs.forEachIndexed { gi, gl ->
+                val u = gl.unicode ?: return@forEachIndexed
+                if (u.isBlank()) return@forEachIndexed
+                val prev = glyphs.getOrNull(gi - 1)
+                val gap = prev != null && (prev.unicode?.isBlank() == true || gl.x0 - prev.x1 > prev.size * 0.18f)
+                chars += CharBox(u, RectF2(gl.x0, gl.y0, gl.x1, gl.y1), ri, gap)
+            }
+        }
         val imgs = sc.images.map { ImageObj(it.opIndex, it.bounds, it.pxW, it.pxH) }
         val links = runCatching {
             page.annotations.filterIsInstance<PDAnnotationLink>().mapNotNull { l ->
@@ -130,7 +145,7 @@ object PdfEngine {
                 }
             }
         }.getOrDefault(emptyList())
-        PageScan(runs, imgs, links, runs.isNotEmpty() || sc.nestedTextSeen)
+        PageScan(runs, imgs, links, runs.isNotEmpty() || sc.nestedTextSeen, chars)
     }
 
     // ---------------------------------------------------------------- native content editing
@@ -189,7 +204,7 @@ object PdfEngine {
      * if it lacks glyphs, removes the original operators and writes the new text with an embedded licensed
      * font at the same position/size (reported as SUBSTITUTED). Result is verified by text re-extraction.
      */
-    fun replaceText(src: File, out: File, pageIndex: Int, opIndices: List<Int>, newText: String, password: String? = null): EditResult =
+    fun replaceText(src: File, out: File, pageIndex: Int, opIndices: List<Int>, newText: String, password: String? = null, format: TextFormat? = null): EditResult =
         withDoc(src, password) { d ->
             val page = d.getPage(pageIndex)
             val g = geom(page)
@@ -200,7 +215,7 @@ object PdfEngine {
             val before = pageText(d, pageIndex)
             val t = tokens(page)
             val font = glyphs.first().font
-            val native = if (glyphs.all { it.font === font }) encodeNative(font, newText) else null
+            val native = if (format == null && glyphs.all { it.font === font }) encodeNative(font, newText) else null
             val mode: EditMode
             if (native != null) {
                 setOpText(t, opIndices.first(), native)
@@ -213,12 +228,13 @@ object PdfEngine {
                 if (newText.isNotEmpty()) {
                     val f = glyphs.first()
                     val m = f.trm
-                    val newFont = loadFont(d)
+                    val newFont = loadFont(d, format?.bold ?: run.first.fontName.contains("Bold", ignoreCase = true))
+                    val k = format?.sizeFactor ?: 1f
                     PDPageContentStream(d, page, PDPageContentStream.AppendMode.APPEND, true, true).use { cs ->
                         cs.beginText()
                         cs.setFont(newFont, 1f)
-                        setFill(cs, f.color)
-                        cs.setTextMatrix(Matrix(m[0], m[1], m[2], m[3], m[4], m[5]))
+                        setFill(cs, format?.color ?: f.color)
+                        cs.setTextMatrix(Matrix(m[0] * k, m[1] * k, m[2] * k, m[3] * k, m[4], m[5]))
                         cs.showText(newText)
                         cs.endText()
                     }
@@ -278,6 +294,12 @@ object PdfEngine {
 
     private fun setFill(cs: PDPageContentStream, argb: Int) {
         cs.setNonStrokingColor(((argb shr 16) and 255) / 255f, ((argb shr 8) and 255) / 255f, (argb and 255) / 255f)
+    }
+
+    /** Applies the colour's alpha (marker pens, translucent shapes) as a graphics state. */
+    private fun alpha(cs: PDPageContentStream, argb: Int) {
+        val a = (argb ushr 24) and 255
+        if (a in 1..254) cs.setGraphicsStateParameters(PDExtendedGraphicsState().apply { strokingAlphaConstant = a / 255f; nonStrokingAlphaConstant = a / 255f })
     }
 
     private fun setStroke(cs: PDPageContentStream, argb: Int) {
@@ -371,15 +393,23 @@ object PdfEngine {
                             }
                             cs.endText()
                         }
-                        OverlayKind.RECT, OverlayKind.ELLIPSE, OverlayKind.LINE -> {
+                        OverlayKind.RECT, OverlayKind.ELLIPSE, OverlayKind.LINE, OverlayKind.ARROW, OverlayKind.TRIANGLE -> {
                             val u = unitFrame(o, g)
                             cs.saveGraphicsState()
+                            alpha(cs, o.color)
                             cs.transform(Matrix(u[0], u[1], u[2], u[3], u[4], u[5]))
                             setStroke(cs, o.color)
                             cs.setLineWidth(o.strokeWidth)
+                            cs.setLineCapStyle(1); cs.setLineJoinStyle(1)
                             when (o.kind) {
                                 OverlayKind.RECT -> cs.addRect(0f, 0f, o.w, o.h)
                                 OverlayKind.ELLIPSE -> ellipse(cs, o.w, o.h)
+                                OverlayKind.TRIANGLE -> { cs.moveTo(0f, 0f); cs.lineTo(o.w, 0f); cs.lineTo(o.w / 2, o.h); cs.closePath() }
+                                OverlayKind.ARROW -> {
+                                    val head = (o.strokeWidth * 4f + 6f).coerceAtMost(o.w * 0.45f)
+                                    cs.moveTo(0f, o.h / 2); cs.lineTo(o.w, o.h / 2)
+                                    cs.moveTo(o.w - head, o.h / 2 + head * 0.6f); cs.lineTo(o.w, o.h / 2); cs.lineTo(o.w - head, o.h / 2 - head * 0.6f)
+                                }
                                 else -> { cs.moveTo(0f, o.h / 2); cs.lineTo(o.w, o.h / 2) }
                             }
                             cs.stroke()
@@ -388,15 +418,17 @@ object PdfEngine {
                         OverlayKind.REDACT -> Unit // marks are applied only by Redactor
                         OverlayKind.INK -> {
                             if (o.points.size < 4) continue
+                            val pts = o.inkPoints(withRotation = true)
                             cs.saveGraphicsState()
+                            alpha(cs, o.color)
                             setStroke(cs, o.color)
                             cs.setLineWidth(o.strokeWidth)
                             cs.setLineCapStyle(1); cs.setLineJoinStyle(1)
-                            val p0 = g.toUser(o.points[0], o.points[1])
+                            val p0 = g.toUser(pts[0], pts[1])
                             cs.moveTo(p0[0], p0[1])
                             var i = 2
-                            while (i + 1 < o.points.size) {
-                                val p = g.toUser(o.points[i], o.points[i + 1]); cs.lineTo(p[0], p[1]); i += 2
+                            while (i + 1 < pts.size) {
+                                val p = g.toUser(pts[i], pts[i + 1]); cs.lineTo(p[0], p[1]); i += 2
                             }
                             cs.stroke()
                             cs.restoreGraphicsState()

@@ -460,4 +460,25 @@
     <string name="scan_auto_edges">Auto-detect edges</string>
     <string name="scan_no_edges">No page edges found – drag the corners by hand.</string>
     <string name="scan_perspective_hint">Drag the four corners onto the page corners. The page is straightened (perspective correction) when the PDF is made; the original photo is kept until then.</string>
+    <string name="comment">Comment</string>
+    <string name="comment_hint">The selected text is highlighted and your comment is attached to it (visible in every PDF app).</string>
+    <string name="arrow">Arrow</string>
+    <string name="triangle">Triangle</string>
+    <string name="smaller">Smaller</string>
+    <string name="larger">Larger</string>
+    <string name="copied_chars">Copied (%1$d characters)</string>
+    <string name="pen_pen">Pen</string>
+    <string name="pen_marker">Marker</string>
+    <string name="pen_brush">Brush</string>
+    <string name="edit_substituted_short">Saved – the original font lacked a character, DejaVu Sans was used</string>
+    <string name="edit_saved_short">Text changed</string>
+    <string name="mode_view_hint">View: reading only – nothing can change by accident. Long-press text to select and copy.</string>
+    <string name="mode_edit_hint">Edit: tap a line to change it, or add text, images, signatures, shapes and drawings.</string>
+    <string name="mode_annotate_hint">Annotate: highlight, underline, strike out, notes, pens and shapes. Long-press and drag to select text.</string>
+    <string name="mode_sign_hint">Fill &amp; Sign: place your signature, text and date, fill form fields.</string>
+    <string name="scan_detecting">Detecting page edges…</string>
+    <string name="scan_auto_edges_sub">Find the page corners in every new photo and straighten the page automatically. You can still adjust the corners.</string>
+    <string name="wm_add_image">Add image</string>
+    <string name="wm_change_image">Change image</string>
+    <string name="wm_image_size">Image width: %1$d %% of the page</string>
 </resources>

@@ -12,6 +12,8 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -372,14 +374,35 @@ fun WorkspaceDialogs(st: WsState, a: DocActions, list: LazyListState, scope: Cor
             var op by remember { mutableFloatStateOf(0.25f) }
             var size by remember { mutableFloatStateOf(54f) }
             var angle by remember { mutableFloatStateOf(45f) }
+            var color by remember { mutableIntStateOf(0xFF757575.toInt()) }
+            var font by remember { mutableStateOf("DejaVuSans-Bold") }
+            var image by remember { mutableStateOf<java.io.File?>(null) }
+            var imgFrac by remember { mutableFloatStateOf(0.5f) }
+            val pick = androidx.activity.compose.rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.GetContent()) { u ->
+                if (u != null) App.launchBusy(App.str(R.string.loading)) {
+                    val f = java.io.File(s.dir, "wm_${newId()}.img")
+                    withContext(Dispatchers.IO) { io.github.karlagathon.signumpdf.io.FileIO.copyToFile(ctx, u, f, 40L shl 20) }
+                    image = f
+                }
+            }
             SignumDialog(stringResource(R.string.watermark), dismiss, stringResource(R.string.apply), {
-                st.dialog = null; a.watermark(text, op, size, angle)
-            }, confirmEnabled = text.isNotBlank()) {
+                st.dialog = null; a.watermark(text, op, size, angle, color, font, image, imgFrac)
+            }, confirmEnabled = text.isNotBlank() || image != null) {
                 STextField(text, { text = it }, stringResource(R.string.text))
+                Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    listOf("DejaVuSans" to "Sans", "DejaVuSans-Bold" to "Sans Bold", "DejaVuSerif" to "Serif", "DejaVuSerif-Bold" to "Serif Bold", "DejaVuSansMono" to "Mono")
+                        .forEach { (f, l) -> SButton(l, { font = f }, selected = font == f) }
+                }
+                Row(Modifier.horizontalScroll(rememberScrollState()), verticalAlignment = Alignment.CenterVertically) { ColorRow(color) { color = it } }
+                Text(stringResource(R.string.font_size, size.toInt()), color = c.text2); Slider(size, { size = it }, valueRange = 12f..160f, colors = sliderColors())
                 Text(stringResource(R.string.opacity_pct, (op * 100).toInt()), color = c.text2); Slider(op, { op = it }, valueRange = 0.05f..1f, colors = sliderColors())
-                Text(stringResource(R.string.font_size, size.toInt()), color = c.text2); Slider(size, { size = it }, valueRange = 12f..120f, colors = sliderColors())
                 Text(stringResource(R.string.rotation_deg), color = c.text2)
-                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) { listOf(0f, 45f, 90f).forEach { v -> SButton("${v.toInt()}°", { angle = v }, selected = angle == v) } }
+                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) { listOf(0f, 30f, 45f, 90f).forEach { v -> SButton("${v.toInt()}°", { angle = v }, selected = angle == v) } }
+                Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+                    SButton(stringResource(if (image == null) R.string.wm_add_image else R.string.wm_change_image), { pick.launch("image/*") })
+                    if (image != null) SButton(stringResource(R.string.delete), { image = null })
+                }
+                if (image != null) { Text(stringResource(R.string.wm_image_size, (imgFrac * 100).toInt()), color = c.text2); Slider(imgFrac, { imgFrac = it }, valueRange = 0.1f..1.2f, colors = sliderColors()) }
                 Hint(stringResource(R.string.watermark_note))
             }
         }
@@ -442,6 +465,16 @@ fun WorkspaceDialogs(st: WsState, a: DocActions, list: LazyListState, scope: Cor
 
         Dlg.SigWarn -> SignumDialog(stringResource(R.string.notice), dismiss, stringResource(R.string.ok), dismiss) {
             Text(stringResource(R.string.sig_warning), color = c.text)
+        }
+
+        is Dlg.Comment -> {
+            var text by remember(d) { mutableStateOf("") }
+            SignumDialog(stringResource(R.string.comment), dismiss, stringResource(R.string.apply), {
+                st.dialog = null; a.markSelection(d.sel, io.github.karlagathon.signumpdf.pdf.MarkupType.HIGHLIGHT, text)
+            }, confirmEnabled = text.isNotBlank()) {
+                STextField(text, { text = it }, stringResource(R.string.comment), singleLine = false)
+                Hint(stringResource(R.string.comment_hint))
+            }
         }
 
         Dlg.RedactConfirm -> SignumDialog(stringResource(R.string.redact_apply), dismiss, stringResource(R.string.redact_create_copy), {

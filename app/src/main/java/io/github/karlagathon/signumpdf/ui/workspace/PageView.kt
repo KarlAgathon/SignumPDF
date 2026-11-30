@@ -8,6 +8,16 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Box
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.ui.input.pointer.positionChanged
+import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress
+import androidx.compose.foundation.gestures.calculateZoom
+import androidx.compose.foundation.gestures.calculateRotation
+import androidx.compose.foundation.gestures.calculatePan
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.layout.size
@@ -73,6 +83,12 @@ class PageCallbacks(
     val onLive: (Overlay) -> Unit,
     val onCommit: (Overlay) -> Unit,
     val onNativeLive: (RectF2) -> Unit,
+    val onSelStart: (page: Int, x: Float, y: Float) -> Unit = { _, _, _ -> },
+    val onSelMove: (page: Int, x: Float, y: Float) -> Unit = { _, _, _ -> },
+    val onSelHandle: (page: Int, start: Boolean, x: Float, y: Float) -> Unit = { _, _, _, _ -> },
+    val onInlineText: (String) -> Unit = {},
+    val onInlineDone: () -> Unit = {},
+    val onObjectGesture: (Boolean) -> Unit = {},
 )
 
 /** One page: rendered bitmap (derived data) + editable layers positioned in page points × scale. */
@@ -91,6 +107,9 @@ fun PageView(
     inkWidth: Float,
     nativeSel: Pair<ImageObj, RectF2>?,
     cb: PageCallbacks,
+    textSel: TextSel? = null,
+    inline: InlineEdit? = null,
+    selectEnabled: Boolean = true,
 ) {
     val c = LocalSignum.current
     val density = LocalDensity.current
@@ -113,8 +132,14 @@ fun PageView(
             .pointerInput(index, inkMode) {
                 if (!inkMode) detectTapGestures(
                     onTap = { o -> cbState.value.onTap(index, o.x / scale, o.y / scale) },
-                    onLongPress = { o -> cbState.value.onLongPress(index, o.x / scale, o.y / scale) },
                     onDoubleTap = { cbState.value.onDoubleTap() },
+                )
+            }
+            .pointerInput(index, inkMode, selectEnabled) {
+                // long-press starts a text selection, keep the finger down and drag to extend it
+                if (!inkMode && selectEnabled) detectDragGesturesAfterLongPress(
+                    onDragStart = { o -> cbState.value.onSelStart(index, o.x / scale, o.y / scale) },
+                    onDrag = { ch, _ -> ch.consume(); cbState.value.onSelMove(index, ch.position.x / scale, ch.position.y / scale) },
                 )
             }
     ) {
@@ -134,19 +159,36 @@ fun PageView(
             }
         }
 
-        // freehand drawings of this page
-        val inks = overlays.filter { it.kind == OverlayKind.INK }
+        // text selection: thin translucent blue layer over the selected characters + two drag handles
+        val chars = scan?.chars.orEmpty()
+        val sel = textSel?.takeIf { it.page == index }?.norm()
+        if (sel != null && chars.isNotEmpty()) {
+            val a = sel.a.coerceIn(0, chars.size - 1); val b = sel.b.coerceIn(0, chars.size - 1)
+            val lines = chars.subList(a, b + 1).groupBy { it.run }.values.map { l ->
+                RectF2(l.minOf { it.box.left }, l.minOf { it.box.top }, l.maxOf { it.box.right }, l.maxOf { it.box.bottom })
+            }
+            Canvas(Modifier.requiredSize(widthDp, heightDp)) {
+                lines.forEach { r ->
+                    drawRect(Color(0x552196F3), Offset(r.left * scale, r.top * scale), androidx.compose.ui.geometry.Size(r.width * scale, r.height * scale))
+                }
+            }
+            val first = chars[a].box; val last = chars[b].box
+            SelHandle(first.left * scale, first.bottom * scale, true) { dx, dy -> cbState.value.onSelHandle(index, true, dx / scale, dy / scale) }
+            SelHandle(last.right * scale, last.bottom * scale, false) { dx, dy -> cbState.value.onSelHandle(index, false, dx / scale, dy / scale) }
+        }
+
+        // inline editing of an existing line directly on the page
+        if (inline != null && inline.page == index) InlineEditor(inline, scale, cbState)
+
+        // live freehand stroke while drawing (finished strokes become movable objects)
         val current = remember(index) { mutableStateListOf<Float>() }
         Canvas(Modifier.requiredSize(widthDp, heightDp)) {
-            fun strokePath(pts: List<Float>, color: Int, w: Float, sel: Boolean) {
-                if (pts.size < 4) return
+            val pts = current.toList()
+            if (pts.size >= 4) {
                 val p = Path(); p.moveTo(pts[0] * scale, pts[1] * scale)
                 var i = 2; while (i + 1 < pts.size) { p.lineTo(pts[i] * scale, pts[i + 1] * scale); i += 2 }
-                drawPath(p, Color(color), style = Stroke(w * scale, cap = StrokeCap.Round, join = StrokeJoin.Round))
-                if (sel) drawPath(p, c.handle.copy(alpha = 0.35f), style = Stroke(w * scale + 8f, cap = StrokeCap.Round))
+                drawPath(p, Color(inkColor), style = Stroke(inkWidth * scale, cap = StrokeCap.Round, join = StrokeJoin.Round))
             }
-            inks.forEach { strokePath(it.points, it.color, it.strokeWidth, it.id == selectedId) }
-            strokePath(current.toList(), inkColor, inkWidth, false)
         }
         if (inkMode) {
             Box(Modifier.requiredSize(widthDp, heightDp).pointerInput(index) {
@@ -159,11 +201,58 @@ fun PageView(
             })
         }
 
-        overlays.filter { it.kind != OverlayKind.INK }.forEach { o ->
+        overlays.forEach { o ->
             OverlayBox(o, scale, o.id == selectedId, cbState)
         }
 
         nativeSel?.let { (img, b) -> NativeImageBox(img, b, scale, cbState) }
+    }
+}
+
+/** Draggable selection handle; reports the finger position in page pixels. */
+@Composable
+private fun SelHandle(x: Float, y: Float, start: Boolean, onMove: (Float, Float) -> Unit) {
+    val density = LocalDensity.current
+    val r = with(density) { 11.dp.toPx() }
+    var pos by remember { mutableStateOf(Offset.Zero) }
+    Box(
+        Modifier.offset { IntOffset(if (start) (x - 2 * r).roundToInt() else x.roundToInt(), y.roundToInt()) }
+            .size(22.dp).background(Color(0xFF2196F3), if (start) androidx.compose.foundation.shape.RoundedCornerShape(11.dp, 0.dp, 11.dp, 11.dp) else androidx.compose.foundation.shape.RoundedCornerShape(0.dp, 11.dp, 11.dp, 11.dp))
+            .pointerInput(start) {
+                detectDragGestures(
+                    onDragStart = { pos = Offset(x, y - r) },
+                    onDrag = { ch, d -> ch.consume(); pos += d; onMove(pos.x, pos.y) },
+                )
+            }
+    )
+}
+
+/** The line being edited, as a text field exactly over the original text (original hidden underneath). */
+@Composable
+private fun InlineEditor(e: InlineEdit, scale: Float, cb: androidx.compose.runtime.State<PageCallbacks>) {
+    val density = LocalDensity.current
+    val focus = remember { androidx.compose.ui.focus.FocusRequester() }
+    val b = e.run.bounds
+    val fsPx = e.run.fontSize * e.sizeFactor * scale
+    var value by remember(e.page, e.run.opIndices) { mutableStateOf(androidx.compose.ui.text.input.TextFieldValue(e.text, androidx.compose.ui.text.TextRange(e.text.length))) }
+    LaunchedEffect(e.page, e.run.opIndices) { runCatching { focus.requestFocus() } }
+    Box(
+        Modifier.offset { IntOffset((b.left * scale).roundToInt() - 4, (b.top * scale).roundToInt() - 4) }
+            .background(Color.White).border(1.5.dp, Color(0xFF2196F3)).padding(horizontal = 4.dp, vertical = 2.dp)
+    ) {
+        androidx.compose.foundation.text.BasicTextField(
+            value = value,
+            onValueChange = { value = it; cb.value.onInlineText(it.text) },
+            singleLine = true,
+            textStyle = androidx.compose.ui.text.TextStyle(
+                color = Color(e.color ?: 0xFF000000.toInt()),
+                fontSize = with(density) { fsPx.toSp() },
+                fontWeight = if (e.bold) androidx.compose.ui.text.font.FontWeight.Bold else androidx.compose.ui.text.font.FontWeight.Normal,
+            ),
+            keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(imeAction = androidx.compose.ui.text.input.ImeAction.Done),
+            keyboardActions = androidx.compose.foundation.text.KeyboardActions(onDone = { cb.value.onInlineDone() }),
+            modifier = Modifier.focusRequester(focus).widthIn(min = with(density) { (b.width * scale).toDp() } + 16.dp),
+        )
     }
 }
 
@@ -188,11 +277,6 @@ private fun OverlayBox(o: Overlay, scale: Float, selected: Boolean, cb: androidx
     if (o.kind == OverlayKind.SIGNATURE || o.kind == OverlayKind.IMAGE) {
         LaunchedEffect(o.ref) { bitmap = withContext(Dispatchers.IO) { OverlayRender.bitmap(o) } }
     }
-    fun drag(dxPx: Float, dyPx: Float) {
-        val base = work ?: cur.value
-        val (dx, dy) = rot(dxPx / scale, dyPx / scale, base.rotation)
-        work = base.copy(cx = base.cx + dx, cy = base.cy + dy); cb.value.onLive(work!!)
-    }
     Box(
         Modifier
             .offset { IntOffset(((o.cx - o.w / 2) * scale - padPx).roundToInt(), ((o.cy - o.h / 2) * scale - padPx).roundToInt()) }
@@ -204,14 +288,38 @@ private fun OverlayBox(o: Overlay, scale: Float, selected: Boolean, cb: androidx
                 .offset(pad, pad)
                 .requiredSize(wDp, hDp)
                 .then(if (selected) Modifier.border(1.dp, c.handle) else Modifier)
-                .pointerInput(o.id) { detectTapGestures(onTap = { cb.value.onSelect(cur.value.id) }) }
                 .pointerInput(o.id) {
-                    detectDragGestures(
-                        onDragStart = { work = cur.value; cb.value.onSelect(cur.value.id) },
-                        onDrag = { ch, d -> ch.consume(); drag(d.x, d.y) },
-                        onDragEnd = { work?.let { cb.value.onCommit(it) }; work = null },
-                        onDragCancel = { work?.let { cb.value.onCommit(it) }; work = null },
-                    )
+                    // one finger moves 1:1 with the finger; two fingers pinch to resize and twist to rotate
+                    awaitEachGesture {
+                        awaitFirstDown(requireUnconsumed = false)
+                        cb.value.onSelect(cur.value.id); cb.value.onObjectGesture(true)
+                        var moved = 0f
+                        var active = false
+                        var held = Offset.Zero
+                        do {
+                            val ev = awaitPointerEvent()
+                            var pan = ev.calculatePan(); val zoom = ev.calculateZoom()
+                            if (!active) { held += pan }
+                            val turn = if (ev.changes.count { it.pressed } >= 2) ev.calculateRotation() else 0f
+                            moved += pan.getDistance()
+                            if (!active && (moved > viewConfiguration.touchSlop || zoom != 1f)) { active = true; pan = held } // include the slop: 1:1 with the finger
+                            if (active) {
+                                val b = work ?: cur.value
+                                val (dx, dy) = rot(pan.x / scale, pan.y / scale, b.rotation)
+                                var z = zoom
+                                if (b.w * z < 8f || b.h * z < 6f) z = 1f
+                                val fs = if (b.kind == OverlayKind.TEXT) b.fontSize * z else b.fontSize
+                                work = b.copy(cx = b.cx + dx, cy = b.cy + dy, w = b.w * z, h = b.h * z, fontSize = fs,
+                                    rotation = if (b.kind == OverlayKind.REDACT) 0f else (b.rotation + turn) % 360f)
+                                cb.value.onLive(work!!)
+                                ev.changes.forEach { if (it.positionChanged()) it.consume() }
+                            }
+                            // a plain tap on an object only selects it; the page must not treat it as a tap too
+                            if (!active && ev.changes.none { it.pressed }) ev.changes.forEach { it.consume() }
+                        } while (ev.changes.any { it.pressed })
+                        work?.let { cb.value.onCommit(it) }; work = null
+                        cb.value.onObjectGesture(false)
+                    }
                 }
         ) {
             when (o.kind) {
@@ -241,7 +349,27 @@ private fun OverlayBox(o: Overlay, scale: Float, selected: Boolean, cb: androidx
                     drawRect(Color.Black.copy(alpha = 0.55f))
                     drawRect(Color(0xFFD32F2F), style = Stroke(1.5.dp.toPx()))
                 }
-                OverlayKind.INK -> Unit
+                OverlayKind.ARROW -> Canvas(Modifier.requiredSize(wDp, hDp)) {
+                    val sw = o.strokeWidth * scale; val head = ((o.strokeWidth * 4f + 6f) * scale).coerceAtMost(size.width * 0.45f)
+                    val y = size.height / 2
+                    drawLine(Color(o.color), Offset(0f, y), Offset(size.width, y), sw, cap = StrokeCap.Round)
+                    drawLine(Color(o.color), Offset(size.width - head, y - head * 0.6f), Offset(size.width, y), sw, cap = StrokeCap.Round)
+                    drawLine(Color(o.color), Offset(size.width - head, y + head * 0.6f), Offset(size.width, y), sw, cap = StrokeCap.Round)
+                }
+                OverlayKind.TRIANGLE -> Canvas(Modifier.requiredSize(wDp, hDp)) {
+                    val sw = o.strokeWidth * scale
+                    val p = Path(); p.moveTo(sw / 2, size.height - sw / 2); p.lineTo(size.width - sw / 2, size.height - sw / 2); p.lineTo(size.width / 2, sw / 2); p.close()
+                    drawPath(p, Color(o.color), style = Stroke(sw, join = StrokeJoin.Round))
+                }
+                OverlayKind.INK -> Canvas(Modifier.requiredSize(wDp, hDp)) {
+                    val pts = o.inkPoints(withRotation = false)
+                    if (pts.size >= 4) {
+                        val ox = o.cx - o.w / 2; val oy = o.cy - o.h / 2
+                        val p = Path(); p.moveTo((pts[0] - ox) * scale, (pts[1] - oy) * scale)
+                        var i = 2; while (i + 1 < pts.size) { p.lineTo((pts[i] - ox) * scale, (pts[i + 1] - oy) * scale); i += 2 }
+                        drawPath(p, Color(o.color), style = Stroke(o.strokeWidth * scale, cap = StrokeCap.Round, join = StrokeJoin.Round))
+                    }
+                }
             }
         }
         if (selected) {

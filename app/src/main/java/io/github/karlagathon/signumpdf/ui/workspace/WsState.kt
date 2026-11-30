@@ -15,9 +15,18 @@ import io.github.karlagathon.signumpdf.pdf.RectF2
 import io.github.karlagathon.signumpdf.pdf.TextRun
 import io.github.karlagathon.signumpdf.ui.WsMode
 
-enum class Tool { SELECT, TEXT, IMAGE, SIGNATURE, RECT, ELLIPSE, LINE, INK, HIGHLIGHT, UNDERLINE, STRIKE, NOTE }
+enum class Tool { SELECT, TEXT, IMAGE, SIGNATURE, RECT, ELLIPSE, LINE, ARROW, TRIANGLE, INK, HIGHLIGHT, UNDERLINE, STRIKE, NOTE }
+
+/** Pen styles for freehand drawing: width multiplier and opacity. */
+enum class PenStyle(val alpha: Int) { PEN(255), MARKER(110), BRUSH(200) }
 
 data class NativeSel(val page: Int, val img: ImageObj, val bounds: RectF2)
+
+/** Text selection on one page: indices into PageScan.chars, inclusive, a <= b after [norm]. */
+data class TextSel(val page: Int, val a: Int, val b: Int) { fun norm() = if (a <= b) this else TextSel(page, b, a) }
+
+/** Inline (on-page) editing of an existing text line. */
+data class InlineEdit(val page: Int, val run: io.github.karlagathon.signumpdf.pdf.TextRun, val text: String, val bold: Boolean, val sizeFactor: Float, val color: Int?)
 
 sealed interface Dlg {
     data class EditRun(val page: Int, val run: TextRun) : Dlg
@@ -42,6 +51,7 @@ sealed interface Dlg {
     data object SigWarn : Dlg
     data object SigChooser : Dlg
     data object Restricted : Dlg
+    data class Comment(val sel: TextSel) : Dlg
     data object RedactConfirm : Dlg
 }
 
@@ -54,11 +64,20 @@ class WsState(val s: DocumentSession, initialMode: WsMode) {
     val scans = mutableStateMapOf<String, PageScan>()
     var nativeSel by mutableStateOf<NativeSel?>(null)
     var pendingPlace by mutableStateOf<Overlay?>(null)
+    var textSel by mutableStateOf<TextSel?>(null)
+    var selAnchor = 0
+    var objectGesture = false
+    /** Pen colour including the pen style's transparency (marker). */
+    fun penColor(): Int = (inkColor and 0x00FFFFFF) or (penStyle.alpha shl 24)
+    var inlineEdit by mutableStateOf<InlineEdit?>(null)
     var pendingField by mutableStateOf<io.github.karlagathon.signumpdf.pdf.PdfTools.NewField?>(null)
     var dialog by mutableStateOf<Dlg?>(null)
     var sheet by mutableStateOf(false)
     var inkColor by mutableIntStateOf(0xFF1A237E.toInt())
     var inkWidth by mutableFloatStateOf(1.6f)
+    var penStyle by mutableStateOf(PenStyle.PEN)
+    var shapeColor by mutableIntStateOf(0xFF1A237E.toInt())
+    var shapeWidth by mutableFloatStateOf(2f)
     var markColor by mutableIntStateOf(0xFFFFEB3B.toInt())
     var sigWarned = false
     var pageTexts: Pair<String, List<String>>? = null

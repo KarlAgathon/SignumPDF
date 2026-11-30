@@ -45,7 +45,7 @@ data class RectF2(val left: Float, val top: Float, val right: Float, val bottom:
 }
 
 /** REDACT = a pending redaction mark; never written by export, only applied by Redactor into a new copy. */
-enum class OverlayKind { TEXT, IMAGE, SIGNATURE, RECT, ELLIPSE, LINE, INK, REDACT }
+enum class OverlayKind { TEXT, IMAGE, SIGNATURE, RECT, ELLIPSE, LINE, ARROW, TRIANGLE, INK, REDACT }
 
 /**
  * An object placed by the user that is not yet written into the PDF content. Lives in the draft (undoable,
@@ -67,6 +67,27 @@ data class Overlay(
     val points: List<Float> = emptyList(), // INK: x0,y0,x1,y1... display space
     val lockAspect: Boolean = true,
 ) {
+    /**
+     * INK points mapped from where they were drawn into the object's current box (after move/resize), optionally
+     * rotated about the centre – so freehand drawings can be moved, scaled and rotated like other objects.
+     */
+    fun inkPoints(withRotation: Boolean): List<Float> {
+        if (points.size < 2) return points
+        val xs = points.filterIndexed { i, _ -> i % 2 == 0 }; val ys = points.filterIndexed { i, _ -> i % 2 == 1 }
+        val x0 = xs.min(); val y0 = ys.min()
+        val pw = (xs.max() - x0).coerceAtLeast(0.001f); val ph = (ys.max() - y0).coerceAtLeast(0.001f)
+        val sx = if (xs.max() - x0 < 0.01f) 0f else w / pw; val sy = if (ys.max() - y0 < 0.01f) 0f else h / ph
+        val r = Math.toRadians(rotation.toDouble()); val c = kotlin.math.cos(r).toFloat(); val s = kotlin.math.sin(r).toFloat()
+        val out = ArrayList<Float>(points.size)
+        var i = 0
+        while (i + 1 < points.size) {
+            val lx = (points[i] - x0) * sx - w / 2; val ly = (points[i + 1] - y0) * sy - h / 2
+            if (withRotation) { out += cx + lx * c - ly * s; out += cy + lx * s + ly * c } else { out += cx + lx; out += cy + ly }
+            i += 2
+        }
+        return out
+    }
+
     fun toJson(): JSONObject = JSONObject()
         .put("id", id).put("k", kind.name).put("p", page).put("cx", cx.toDouble()).put("cy", cy.toDouble())
         .put("w", w.toDouble()).put("h", h.toDouble()).put("r", rotation.toDouble()).put("t", text)
@@ -104,7 +125,13 @@ data class ImageObj(val opIndex: Int, val bounds: RectF2, val pxW: Int, val pxH:
 
 data class LinkObj(val bounds: RectF2, val uri: String?, val pageIndex: Int?)
 
-data class PageScan(val runs: List<TextRun>, val images: List<ImageObj>, val links: List<LinkObj>, val hasText: Boolean)
+/** One selectable character (display space). [spaceBefore] = a word gap precedes it on the same line. */
+data class CharBox(val text: String, val box: RectF2, val run: Int, val spaceBefore: Boolean)
+
+data class PageScan(val runs: List<TextRun>, val images: List<ImageObj>, val links: List<LinkObj>, val hasText: Boolean, val chars: List<CharBox> = emptyList())
+
+/** Optional formatting for a text replacement (forces drawing with the embedded DejaVu font). */
+data class TextFormat(val bold: Boolean, val sizeFactor: Float = 1f, val color: Int? = null)
 
 data class DocInfo(
     val pageCount: Int,

@@ -375,37 +375,53 @@ object PdfTools {
         changed
     }
 
-    fun watermark(src: File, out: File, text: String, opacity: Float, sizePt: Float, angle: Float, pages: Collection<Int>?, password: String? = null) =
-        PdfEngine.withDoc(src, password) { d ->
-            val font = PdfEngine.loadFont(d, bold = true)
-            val gs = PDExtendedGraphicsState().apply { nonStrokingAlphaConstant = opacity; strokingAlphaConstant = opacity }
-            d.pages.forEachIndexed { i, page ->
-                if (pages != null && i !in pages) return@forEachIndexed
-                val g = PdfEngine.geom(page)
-                val c = g.toUser(g.width / 2, g.height / 2)
-                val tw = font.getStringWidth(text) / 1000f * sizePt
-                // angle is counter-clockwise as the user sees the page; map display directions to user space
-                val t = Math.toRadians(angle.toDouble())
-                val ct = kotlin.math.cos(t).toFloat(); val st = kotlin.math.sin(t).toFloat()
-                val cd = floatArrayOf(g.width / 2, g.height / 2)
-                fun dir(dx: Float, dy: Float): FloatArray {
-                    val p1 = g.toUser(cd[0] + dx, cd[1] + dy); return floatArrayOf(p1[0] - c[0], p1[1] - c[1])
+    /**
+     * Text and/or image watermark on [pages] (null = all), centred, rotated by [angle] as the user sees the page.
+     * Drawn into the page content with the given opacity; the original content stays underneath.
+     */
+    fun watermark(
+        src: File, out: File, text: String, opacity: Float, sizePt: Float, angle: Float, pages: Collection<Int>?,
+        password: String? = null, color: Int = 0xFF808080.toInt(), fontName: String = "DejaVuSans-Bold",
+        image: Bitmap? = null, imageWidthFrac: Float = 0.5f,
+    ) = PdfEngine.withDoc(src, password) { d ->
+        val font = if (text.isNotBlank()) PdfEngine.loadFontNamed(d, fontName) else null
+        val img = image?.let { if (it.hasAlpha()) LosslessFactory.createFromImage(d, it) else JPEGFactory.createFromImage(d, it, 0.9f) }
+        val gs = PDExtendedGraphicsState().apply { nonStrokingAlphaConstant = opacity; strokingAlphaConstant = opacity }
+        d.pages.forEachIndexed { i, page ->
+            if (pages != null && i !in pages) return@forEachIndexed
+            val g = PdfEngine.geom(page)
+            val c = g.toUser(g.width / 2, g.height / 2)
+            val t = Math.toRadians(angle.toDouble())
+            val ct = kotlin.math.cos(t).toFloat(); val st = kotlin.math.sin(t).toFloat()
+            val cd = floatArrayOf(g.width / 2, g.height / 2)
+            fun dir(dx: Float, dy: Float): FloatArray { val p1 = g.toUser(cd[0] + dx, cd[1] + dy); return floatArrayOf(p1[0] - c[0], p1[1] - c[1]) }
+            val u = dir(ct, -st); val v = dir(-st, -ct)
+            PDPageContentStream(d, page, PDPageContentStream.AppendMode.APPEND, true, true).use { cs ->
+                cs.saveGraphicsState()
+                cs.setGraphicsStateParameters(gs)
+                if (img != null) {
+                    val w = g.width * imageWidthFrac.coerceIn(0.05f, 1.5f); val h = w * img.height / max(1, img.width)
+                    // unit square -> centred, rotated image
+                    val ox = c[0] - u[0] * w / 2 - v[0] * h / 2; val oy = c[1] - u[1] * w / 2 - v[1] * h / 2
+                    cs.transform(Matrix(u[0] * w, u[1] * w, v[0] * h, v[1] * h, ox, oy))
+                    cs.drawImage(img, 0f, 0f, 1f, 1f)
+                    cs.restoreGraphicsState(); cs.saveGraphicsState(); cs.setGraphicsStateParameters(gs)
                 }
-                val u = dir(ct, -st); val v = dir(-st, -ct)
-                val ox = c[0] - u[0] * tw / 2 - v[0] * sizePt / 3; val oy = c[1] - u[1] * tw / 2 - v[1] * sizePt / 3
-                PDPageContentStream(d, page, PDPageContentStream.AppendMode.APPEND, true, true).use { cs ->
-                    cs.saveGraphicsState()
-                    cs.setGraphicsStateParameters(gs)
-                    cs.setNonStrokingColor(0.5f, 0.5f, 0.5f)
+                if (font != null) {
+                    val txt = safeText(font, text)
+                    val tw = font.getStringWidth(txt) / 1000f * sizePt
+                    val ox = c[0] - u[0] * tw / 2 - v[0] * sizePt / 3; val oy = c[1] - u[1] * tw / 2 - v[1] * sizePt / 3
+                    cs.setNonStrokingColor(((color shr 16) and 255) / 255f, ((color shr 8) and 255) / 255f, (color and 255) / 255f)
                     cs.beginText(); cs.setFont(font, sizePt)
                     cs.setTextMatrix(Matrix(u[0], u[1], v[0], v[1], ox, oy))
-                    cs.showText(text)
+                    cs.showText(txt)
                     cs.endText()
-                    cs.restoreGraphicsState()
                 }
+                cs.restoreGraphicsState()
             }
-            PdfEngine.saveVerified(d, out)
         }
+        PdfEngine.saveVerified(d, out)
+    }
 
     // ------------------------------------------------------------------ OCR output
 
@@ -473,41 +489,61 @@ object PdfTools {
 
     private fun rgb(argb: Int) = PDColor(floatArrayOf(((argb shr 16) and 255) / 255f, ((argb shr 8) and 255) / 255f, (argb and 255) / 255f), PDDeviceRGB.INSTANCE)
 
-    /** Standard text-markup annotation with its own appearance stream (shows in every viewer and in print). */
-    fun addMarkup(src: File, out: File, pageIndex: Int, bounds: RectF2, type: MarkupType, argb: Int, password: String? = null) = PdfEngine.withDoc(src, password) { d ->
-        val page = d.getPage(pageIndex)
-        val g = PdfEngine.geom(page)
-        val a = g.toUser(bounds.left, bounds.top); val b = g.toUser(bounds.right, bounds.bottom)
-        val x0 = min(a[0], b[0]); val x1 = max(a[0], b[0]); val y0 = min(a[1], b[1]); val y1 = max(a[1], b[1])
-        val rect = PDRectangle(x0, y0, x1 - x0, y1 - y0)
-        val sub = when (type) { MarkupType.HIGHLIGHT -> PDAnnotationTextMarkup.SUB_TYPE_HIGHLIGHT; MarkupType.UNDERLINE -> PDAnnotationTextMarkup.SUB_TYPE_UNDERLINE; MarkupType.STRIKEOUT -> PDAnnotationTextMarkup.SUB_TYPE_STRIKEOUT }
-        val ann = PDAnnotationTextMarkup(sub)
-        ann.rectangle = rect
-        ann.quadPoints = floatArrayOf(x0, y1, x1, y1, x0, y0, x1, y0)
-        ann.color = rgb(argb)
-        ann.isPrinted = true
-        ann.constantOpacity = if (type == MarkupType.HIGHLIGHT) 0.45f else 1f
-        val ap = PDAppearanceStream(d)
-        ap.bBox = rect
-        ap.resources = PDResources()
-        PDPageContentStream(d, ap).use { cs ->
-            val r = ((argb shr 16) and 255) / 255f; val gg = ((argb shr 8) and 255) / 255f; val bb = (argb and 255) / 255f
-            if (type == MarkupType.HIGHLIGHT) {
-                val gs = PDExtendedGraphicsState().apply { nonStrokingAlphaConstant = 0.45f; blendMode = BlendMode.MULTIPLY }
-                cs.setGraphicsStateParameters(gs)
-                cs.setNonStrokingColor(r, gg, bb); cs.addRect(x0, y0, x1 - x0, y1 - y0); cs.fill()
-            } else {
-                cs.setStrokingColor(r, gg, bb)
-                val h = y1 - y0
-                cs.setLineWidth(max(0.8f, h * 0.07f))
-                val y = if (type == MarkupType.UNDERLINE) y0 + h * 0.12f else y0 + h * 0.45f
-                cs.moveTo(x0, y); cs.lineTo(x1, y); cs.stroke()
+    fun addMarkup(src: File, out: File, pageIndex: Int, bounds: RectF2, type: MarkupType, argb: Int, password: String? = null) =
+        addMarkup(src, out, pageIndex, listOf(bounds), type, argb, null, password)
+
+    /**
+     * Standard text-markup annotation (one per selection, one quad per line) with its own appearance stream so it
+     * shows in every viewer and in print. [comment] becomes the annotation's note text.
+     */
+    fun addMarkup(src: File, out: File, pageIndex: Int, lines: List<RectF2>, type: MarkupType, argb: Int, comment: String?, password: String? = null) =
+        PdfEngine.withDoc(src, password) { d ->
+            require(lines.isNotEmpty())
+            val page = d.getPage(pageIndex)
+            val g = PdfEngine.geom(page)
+            // each line rectangle -> user-space quad (x1,y1 top-left ... per spec order: TL, TR, BL, BR)
+            val quads = lines.map { r ->
+                val tl = g.toUser(r.left, r.top); val tr = g.toUser(r.right, r.top); val bl = g.toUser(r.left, r.bottom); val br = g.toUser(r.right, r.bottom)
+                floatArrayOf(tl[0], tl[1], tr[0], tr[1], bl[0], bl[1], br[0], br[1])
             }
+            val xs = quads.flatMap { q -> listOf(q[0], q[2], q[4], q[6]) }; val ys = quads.flatMap { q -> listOf(q[1], q[3], q[5], q[7]) }
+            val x0 = xs.min(); val x1 = xs.max(); val y0 = ys.min(); val y1 = ys.max()
+            val rect = PDRectangle(x0, y0, x1 - x0, y1 - y0)
+            val sub = when (type) { MarkupType.HIGHLIGHT -> PDAnnotationTextMarkup.SUB_TYPE_HIGHLIGHT; MarkupType.UNDERLINE -> PDAnnotationTextMarkup.SUB_TYPE_UNDERLINE; MarkupType.STRIKEOUT -> PDAnnotationTextMarkup.SUB_TYPE_STRIKEOUT }
+            val ann = PDAnnotationTextMarkup(sub)
+            ann.rectangle = rect
+            ann.quadPoints = quads.flatMap { it.toList() }.toFloatArray()
+            ann.color = rgb(argb)
+            ann.isPrinted = true
+            if (!comment.isNullOrBlank()) ann.contents = comment
+            ann.annotationName = "signum-" + System.nanoTime()
+            val ap = PDAppearanceStream(d)
+            ap.bBox = rect
+            ap.resources = PDResources()
+            PDPageContentStream(d, ap).use { cs ->
+                val r = ((argb shr 16) and 255) / 255f; val gg = ((argb shr 8) and 255) / 255f; val bb = (argb and 255) / 255f
+                if (type == MarkupType.HIGHLIGHT) {
+                    cs.setGraphicsStateParameters(PDExtendedGraphicsState().apply { nonStrokingAlphaConstant = 0.42f; blendMode = BlendMode.MULTIPLY })
+                    cs.setNonStrokingColor(r, gg, bb)
+                    for (q in quads) { cs.moveTo(q[0], q[1]); cs.lineTo(q[2], q[3]); cs.lineTo(q[6], q[7]); cs.lineTo(q[4], q[5]); cs.closePath() }
+                    cs.fill()
+                } else {
+                    cs.setStrokingColor(r, gg, bb)
+                    for (q in quads) {
+                        // baseline/middle line along the quad's bottom/centre edge (works for rotated pages)
+                        val h = kotlin.math.hypot((q[0] - q[4]).toDouble(), (q[1] - q[5]).toDouble()).toFloat()
+                        cs.setLineWidth(max(0.8f, h * 0.07f))
+                        val t = if (type == MarkupType.UNDERLINE) 0.12f else 0.45f
+                        val ax = q[4] + (q[0] - q[4]) * t; val ay = q[5] + (q[1] - q[5]) * t
+                        val bx = q[6] + (q[2] - q[6]) * t; val by = q[7] + (q[3] - q[7]) * t
+                        cs.moveTo(ax, ay); cs.lineTo(bx, by); cs.stroke()
+                    }
+                }
+            }
+            ann.appearance = PDAppearanceDictionary().apply { setNormalAppearance(ap) }
+            val list = page.annotations; list.add(ann); page.annotations = list
+            PdfEngine.saveVerified(d, out)
         }
-        ann.appearance = PDAppearanceDictionary().apply { setNormalAppearance(ap) }
-        val list = page.annotations; list.add(ann); page.annotations = list
-        PdfEngine.saveVerified(d, out)
-    }
 
     fun addNote(src: File, out: File, pageIndex: Int, dx: Float, dy: Float, text: String, password: String? = null) = PdfEngine.withDoc(src, password) { d ->
         val page = d.getPage(pageIndex)
@@ -723,5 +759,51 @@ object PdfTools {
         require(newPartial.isNotBlank() && !newPartial.contains('.')) { "invalid name" }
         f.partialName = newPartial
         PdfEngine.saveVerified(d, out)
+    }
+
+    // ------------------------------------------------------------------ view copy with visible annotations
+
+    /** Draws an annotation's normal appearance into [cs] per PDF 32000 12.5.5 (BBox x Matrix mapped onto Rect). */
+    private fun drawAppearance(cs: PDPageContentStream, a: com.tom_roush.pdfbox.pdmodel.interactive.annotation.PDAnnotation): Boolean {
+        val ap = a.normalAppearanceStream ?: return false
+        val rect = a.rectangle ?: return false
+        val bbox = ap.bBox ?: return false
+        if (rect.width <= 0f || rect.height <= 0f || bbox.width <= 0f || bbox.height <= 0f) return false
+        val m = ap.matrix
+        val pts = listOf(bbox.lowerLeftX to bbox.lowerLeftY, bbox.upperRightX to bbox.lowerLeftY, bbox.upperRightX to bbox.upperRightY, bbox.lowerLeftX to bbox.upperRightY)
+            .map { (x, y) -> m.transformPoint(x, y) }
+        val tx0 = pts.minOf { it.x }; val ty0 = pts.minOf { it.y }; val tx1 = pts.maxOf { it.x }; val ty1 = pts.maxOf { it.y }
+        if (tx1 - tx0 <= 0f || ty1 - ty0 <= 0f) return false
+        val sx = rect.width / (tx1 - tx0); val sy = rect.height / (ty1 - ty0)
+        cs.saveGraphicsState()
+        a.cosObject.getFloat(COSName.CA, 1f).takeIf { it < 1f }?.let { op ->
+            cs.setGraphicsStateParameters(PDExtendedGraphicsState().apply { nonStrokingAlphaConstant = op; strokingAlphaConstant = op })
+        }
+        cs.transform(Matrix(sx, 0f, 0f, sy, rect.lowerLeftX - tx0 * sx, rect.lowerLeftY - ty0 * sy))
+        cs.drawForm(PDFormXObject(ap.cosObject))
+        cs.restoreGraphicsState()
+        return true
+    }
+
+    /**
+     * Returns a view-only copy of [src] in which every visible annotation (markup, notes, stamps, ink, form
+     * widgets with their current values) is painted into the page, or null when the file has none.
+     */
+    fun displayCopy(src: File): File? = PdfEngine.withDoc(src) { d ->
+        var any = false
+        for (page in d.pages) {
+            val annots = runCatching { page.annotations }.getOrDefault(emptyList())
+            val drawable = annots.filter { it.subtype != "Link" && it.subtype != "Popup" && !it.isHidden && !it.isNoView && it.normalAppearanceStream != null }
+            if (drawable.isEmpty()) continue
+            PDPageContentStream(d, page, PDPageContentStream.AppendMode.APPEND, true, true).use { cs ->
+                drawable.forEach { a -> if (runCatching { drawAppearance(cs, a) }.getOrDefault(false)) any = true }
+            }
+            page.annotations = annots.filter { it.subtype == "Link" }
+        }
+        if (!any) return@withDoc null
+        if (d.isEncrypted) d.isAllSecurityToBeRemoved = true
+        val out = File(src.parentFile, src.nameWithoutExtension + ".view" + System.nanoTime() + ".pdf")
+        d.save(out)
+        out
     }
 }

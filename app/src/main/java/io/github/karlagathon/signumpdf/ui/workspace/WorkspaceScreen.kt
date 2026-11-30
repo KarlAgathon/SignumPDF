@@ -42,6 +42,10 @@ import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.ContentCopy
 import androidx.compose.material.icons.outlined.ContentPaste
 import androidx.compose.material.icons.outlined.Delete
+import androidx.compose.material.icons.outlined.Edit
+import androidx.compose.material.icons.outlined.TextIncrease
+import androidx.compose.material.icons.outlined.TextDecrease
+import androidx.compose.material.icons.outlined.FormatBold
 import androidx.compose.material.icons.outlined.Draw
 import androidx.compose.material.icons.outlined.Event
 import androidx.compose.material.icons.outlined.FactCheck
@@ -117,10 +121,54 @@ import kotlin.math.sin
 
 fun newId() = UUID.randomUUID().toString().take(10)
 
+/** Colour palette for pens, shapes, text and markup. */
+val PALETTE = listOf(0xFF000000, 0xFF1A237E, 0xFF1565C0, 0xFF00838F, 0xFF2E7D32, 0xFFF9A825, 0xFFFFEB3B, 0xFFEF6C00, 0xFFD32F2F, 0xFFAD1457, 0xFF6A1B9A, 0xFF795548, 0xFF757575, 0xFFFFFFFF).map { it.toInt() }
+
+/** Character under or nearest to a page point (within 30 pt), for text selection. */
+fun charAt(sc: PageScan, x: Float, y: Float): Int? {
+    val ch = sc.chars
+    if (ch.isEmpty()) return null
+    ch.indexOfFirst { it.box.contains(x, y, 1.5f) }.takeIf { it >= 0 }?.let { return it }
+    var best = -1; var bd = Float.MAX_VALUE
+    ch.forEachIndexed { i, c ->
+        val dx = maxOf(c.box.left - x, 0f, x - c.box.right); val dy = maxOf(c.box.top - y, 0f, y - c.box.bottom)
+        val d = dx * dx + dy * dy * 4f
+        if (d < bd) { bd = d; best = i }
+    }
+    return if (best >= 0 && bd < 900f) best else null
+}
+
+/** Word around a character: same line, up to the word gaps. */
+fun wordAt(sc: PageScan, i: Int): Pair<Int, Int> {
+    val ch = sc.chars
+    var a = i; var b = i
+    while (a > 0 && ch[a - 1].run == ch[i].run && !ch[a].spaceBefore) a--
+    while (b < ch.size - 1 && ch[b + 1].run == ch[i].run && !ch[b + 1].spaceBefore) b++
+    return a to b
+}
+
+fun selectionText(sc: PageScan, sel: TextSel): String {
+    val n = sel.norm(); val sb = StringBuilder()
+    for (i in n.a..n.b.coerceAtMost(sc.chars.size - 1)) {
+        val c = sc.chars[i]
+        if (i > n.a) { if (c.run != sc.chars[i - 1].run) sb.append('\n') else if (c.spaceBefore) sb.append(' ') }
+        sb.append(c.text)
+    }
+    return sb.toString()
+}
+
+fun selectionLines(sc: PageScan, sel: TextSel): List<io.github.karlagathon.signumpdf.pdf.RectF2> {
+    val n = sel.norm()
+    return sc.chars.subList(n.a, n.b.coerceAtMost(sc.chars.size - 1) + 1).groupBy { it.run }.values.map { l ->
+        io.github.karlagathon.signumpdf.pdf.RectF2(l.minOf { it.box.left }, l.minOf { it.box.top }, l.maxOf { it.box.right }, l.maxOf { it.box.bottom })
+    }
+}
+
 fun hitOverlay(o: Overlay, x: Float, y: Float): Boolean {
     if (o.kind == OverlayKind.INK) {
+        val p = o.inkPoints(withRotation = true)
         var i = 0
-        while (i + 1 < o.points.size) { if (abs(o.points[i] - x) < 8 && abs(o.points[i + 1] - y) < 8) return true; i += 2 }
+        while (i + 1 < p.size) { if (abs(p[i] - x) < 10 && abs(p[i + 1] - y) < 10) return true; i += 2 }
         return false
     }
     val r = Math.toRadians(-o.rotation.toDouble()); val dx = x - o.cx; val dy = y - o.cy
@@ -193,6 +241,8 @@ fun WorkspaceScreen(scr: Screen.Workspace) {
     }
 
     fun onTap(page: Int, x: Float, y: Float) {
+        if (st.textSel != null) { st.textSel = null; return }
+        if (st.inlineEdit != null) { actions.applyInline(); return }
         st.pendingPlace?.let { place(it, page, x, y); return }
         st.pendingField?.let { t -> st.pendingField = null; actions.addField(page, x, y, t); return }
         if (st.nativeSel != null) return
@@ -214,21 +264,22 @@ fun WorkspaceScreen(scr: Screen.Workspace) {
                         val img = sc.images.lastOrNull { it.bounds.contains(x, y) }
                         val run = sc.runs.firstOrNull { it.bounds.contains(x, y, 2f) }
                         when {
-                            run != null -> st.dialog = Dlg.EditRun(page, run)
+                            run != null -> st.inlineEdit = InlineEdit(page, run, run.text, run.fontName.contains("Bold", true), 1f, null)
                             img != null -> st.nativeSel = NativeSel(page, img, img.bounds)
                         }
                     }
                 }
                 Tool.TEXT -> st.dialog = Dlg.NewText(page, x, y, null)
-                Tool.RECT, Tool.ELLIPSE, Tool.LINE -> {
-                    val k = when (st.tool) { Tool.RECT -> OverlayKind.RECT; Tool.ELLIPSE -> OverlayKind.ELLIPSE; else -> OverlayKind.LINE }
-                    place(Overlay(newId(), k, page, x, y, 140f, if (k == OverlayKind.LINE) 16f else 90f, color = 0xFF1A237E.toInt(), strokeWidth = 2f, lockAspect = false), page, x, y)
+                Tool.RECT, Tool.ELLIPSE, Tool.LINE, Tool.ARROW, Tool.TRIANGLE -> {
+                    val k = when (st.tool) { Tool.RECT -> OverlayKind.RECT; Tool.ELLIPSE -> OverlayKind.ELLIPSE; Tool.ARROW -> OverlayKind.ARROW; Tool.TRIANGLE -> OverlayKind.TRIANGLE; else -> OverlayKind.LINE }
+                    val flat = k == OverlayKind.LINE || k == OverlayKind.ARROW
+                    place(Overlay(newId(), k, page, x, y, 140f, if (flat) 24f else 90f, color = st.shapeColor, strokeWidth = st.shapeWidth, lockAspect = false), page, x, y)
                 }
                 Tool.HIGHLIGHT, Tool.UNDERLINE, Tool.STRIKE -> loadScan(page) { sc ->
                     val run = sc.runs.firstOrNull { it.bounds.contains(x, y, 2f) }
                     if (run == null) { App.toast(App.str(R.string.tap_on_text)); return@loadScan }
                     val type = when (st.tool) { Tool.HIGHLIGHT -> MarkupType.HIGHLIGHT; Tool.UNDERLINE -> MarkupType.UNDERLINE; else -> MarkupType.STRIKEOUT }
-                    val color = if (type == MarkupType.HIGHLIGHT) st.markColor else 0xFFD32F2F.toInt()
+                    val color = if (type == MarkupType.HIGHLIGHT || st.markColor != 0xFFFFEB3B.toInt()) st.markColor else 0xFFD32F2F.toInt()
                     App.launchBusy(App.str(R.string.applying)) { s.commitNative { a, b -> PdfTools.addMarkup(a, b, page, run.bounds, type, color) } }
                 }
                 Tool.NOTE -> st.dialog = Dlg.Note(page, x, y)
@@ -264,7 +315,7 @@ fun WorkspaceScreen(scr: Screen.Workspace) {
             if (pts.size >= 4) {
                 val xs = pts.filterIndexed { i, _ -> i % 2 == 0 }; val ys = pts.filterIndexed { i, _ -> i % 2 == 1 }
                 st.add(Overlay(newId(), OverlayKind.INK, page, (xs.min() + xs.max()) / 2, (ys.min() + ys.max()) / 2,
-                    (xs.max() - xs.min()).coerceAtLeast(1f), (ys.max() - ys.min()).coerceAtLeast(1f), color = st.inkColor, strokeWidth = st.inkWidth, points = pts))
+                    (xs.max() - xs.min()).coerceAtLeast(1f), (ys.max() - ys.min()).coerceAtLeast(1f), color = st.penColor(), strokeWidth = st.inkWidth, points = pts, lockAspect = false))
                 st.selected = null
             }
         },
@@ -272,6 +323,25 @@ fun WorkspaceScreen(scr: Screen.Workspace) {
         onLive = { st.live = it },
         onCommit = { st.update(it) },
         onNativeLive = { r -> st.nativeSel = st.nativeSel?.copy(bounds = r) },
+        onSelStart = { page, x, y ->
+            st.selected = null
+            loadScan(page) { sc -> charAt(sc, x, y)?.let { i -> val (a, b) = wordAt(sc, i); st.textSel = TextSel(page, a, b); st.selAnchor = a } }
+        },
+        onSelMove = { page, x, y ->
+            val sc = st.scans[st.scanKey(page)]
+            val cur = st.textSel
+            if (sc != null && cur != null && cur.page == page) charAt(sc, x, y)?.let { i -> st.textSel = TextSel(page, st.selAnchor, i) }
+        },
+        onSelHandle = { page, start, x, y ->
+            val sc = st.scans[st.scanKey(page)]
+            val cur = st.textSel?.norm()
+            if (sc != null && cur != null && cur.page == page) charAt(sc, x, y)?.let { i ->
+                st.textSel = if (start) TextSel(page, minOf(i, cur.b), cur.b) else TextSel(page, cur.a, maxOf(i, cur.a))
+            }
+        },
+        onInlineText = { t -> st.inlineEdit = st.inlineEdit?.copy(text = t) },
+        onInlineDone = { actions.applyInline() },
+        onObjectGesture = { st.objectGesture = it },
     )
 
     BackHandler {
@@ -316,7 +386,8 @@ fun WorkspaceScreen(scr: Screen.Workspace) {
         ) {
             listOf(WsMode.VIEW to R.string.mode_view, WsMode.EDIT to R.string.mode_edit, WsMode.ANNOTATE to R.string.annotate, WsMode.SIGN to R.string.mode_fill_sign).forEach { (m, l) ->
                 SButton(stringResource(l), {
-                    st.mode = m; st.tool = Tool.SELECT; st.selected = null; st.nativeSel = null; st.pendingPlace = null
+                    if (st.mode != m) App.toast(App.str(when (m) { WsMode.VIEW -> R.string.mode_view_hint; WsMode.EDIT -> R.string.mode_edit_hint; WsMode.ANNOTATE -> R.string.mode_annotate_hint; else -> R.string.mode_sign_hint }))
+                    st.mode = m; st.tool = Tool.SELECT; st.selected = null; st.nativeSel = null; st.pendingPlace = null; st.inlineEdit = null
                 }, selected = st.mode == m, outlined = st.mode == m)
             }
         }
@@ -328,9 +399,13 @@ fun WorkspaceScreen(scr: Screen.Workspace) {
                 .pointerInput(Unit) {
                     awaitEachGesture {
                         awaitFirstDown(requireUnconsumed = false)
+                        var multiSeen = false
                         do {
                             val ev = awaitPointerEvent(PointerEventPass.Initial)
-                            if (ev.changes.count { it.pressed } >= 2) {
+                            // first two-finger event is skipped so a pinch that starts on an object goes to the object
+                            val two = ev.changes.count { it.pressed } >= 2
+                            if (two && !multiSeen) { multiSeen = true; continue }
+                            if (!st.objectGesture && two) {
                                 val z = ev.calculateZoom()
                                 if (z != 1f) { st.zoom = (st.zoom * z).coerceIn(0.5f, 5f); ev.changes.forEach { it.consume() } }
                             }
@@ -356,8 +431,10 @@ fun WorkspaceScreen(scr: Screen.Workspace) {
                             index = i, geom = g, renderer = s.renderer, widthDp = pageW, overlays = pageOverlays,
                             selectedId = st.selected, scan = st.scans[st.scanKey(i)],
                             showRuns = (st.mode == WsMode.EDIT || st.mode == WsMode.REDACT) && st.tool == Tool.SELECT,
-                            inkMode = st.tool == Tool.INK, inkColor = st.inkColor, inkWidth = st.inkWidth,
+                            inkMode = st.tool == Tool.INK, inkColor = st.penColor(), inkWidth = st.inkWidth,
                             nativeSel = ns?.let { it.img to it.bounds }, cb = cb,
+                            textSel = st.textSel, inline = st.inlineEdit,
+                            selectEnabled = st.tool == Tool.SELECT && st.mode != WsMode.REDACT && st.inlineEdit == null && st.pendingPlace == null,
                         )
                     }
                 }
@@ -385,6 +462,27 @@ fun WorkspaceScreen(scr: Screen.Workspace) {
                 horizontalArrangement = Arrangement.spacedBy(2.dp), verticalAlignment = Alignment.CenterVertically,
             ) {
                 when {
+                    st.inlineEdit != null -> {
+                        val e = st.inlineEdit!!
+                        ToolButton(Icons.Outlined.Check, stringResource(R.string.apply), { actions.applyInline() })
+                        ToolButton(Icons.Outlined.FormatBold, stringResource(R.string.bold), { st.inlineEdit = e.copy(bold = !e.bold) }, selected = e.bold)
+                        ToolButton(Icons.Outlined.TextDecrease, stringResource(R.string.smaller), { st.inlineEdit = e.copy(sizeFactor = (e.sizeFactor - 0.1f).coerceAtLeast(0.4f)) })
+                        ToolButton(Icons.Outlined.TextIncrease, stringResource(R.string.larger), { st.inlineEdit = e.copy(sizeFactor = (e.sizeFactor + 0.1f).coerceAtMost(4f)) })
+                        ColorRow(e.color ?: 0xFF000000.toInt()) { st.inlineEdit = e.copy(color = it) }
+                        ToolButton(Icons.Outlined.Delete, stringResource(R.string.delete), { st.inlineEdit = e.copy(text = ""); actions.applyInline() })
+                        ToolButton(Icons.Outlined.Close, stringResource(R.string.cancel), { st.inlineEdit = null })
+                    }
+                    st.textSel != null -> {
+                        val ts = st.textSel!!
+                        ToolButton(Icons.Outlined.ContentCopy, stringResource(R.string.copy), { actions.copySelection(ts) })
+                        ToolButton(Icons.Outlined.HighlightAlt, stringResource(R.string.highlight), { actions.markSelection(ts, MarkupType.HIGHLIGHT, null) })
+                        ToolButton(Icons.Outlined.FormatUnderlined, stringResource(R.string.underline), { actions.markSelection(ts, MarkupType.UNDERLINE, null) })
+                        ToolButton(Icons.Outlined.FormatStrikethrough, stringResource(R.string.strikeout), { actions.markSelection(ts, MarkupType.STRIKEOUT, null) })
+                        ToolButton(Icons.Outlined.StickyNote2, stringResource(R.string.comment), { st.dialog = Dlg.Comment(ts) })
+                        ToolButton(Icons.Outlined.Edit, stringResource(R.string.t_edit), { actions.editSelection(ts) })
+                        ColorRow(st.markColor) { st.markColor = it }
+                        ToolButton(Icons.Outlined.Close, stringResource(R.string.cancel), { st.textSel = null })
+                    }
                     st.pendingField != null -> {
                         Text(stringResource(R.string.tap_to_place_field), color = c.text, modifier = Modifier.padding(horizontal = 12.dp))
                         ToolButton(Icons.Outlined.Close, stringResource(R.string.cancel), { st.pendingField = null })
@@ -415,20 +513,35 @@ fun WorkspaceScreen(scr: Screen.Workspace) {
                         })
                         ToolButton(Icons.Outlined.Delete, stringResource(R.string.delete), { st.remove(sel.id) })
                         ToolButton(Icons.Outlined.Check, stringResource(R.string.done), { st.selected = null })
+                        if (sel.kind in setOf(OverlayKind.RECT, OverlayKind.ELLIPSE, OverlayKind.LINE, OverlayKind.ARROW, OverlayKind.TRIANGLE, OverlayKind.INK, OverlayKind.TEXT)) {
+                            ColorRow(sel.color and 0x00FFFFFF or (0xFF shl 24)) { col ->
+                                val keepAlpha = sel.color and 0xFF000000.toInt()
+                                st.update(sel.copy(color = (col and 0x00FFFFFF) or keepAlpha))
+                            }
+                            if (sel.kind != OverlayKind.TEXT) listOf(1f, 2f, 4f, 8f).forEach { w ->
+                                SButton("${w.toInt()}", { st.update(sel.copy(strokeWidth = w)) }, selected = sel.strokeWidth == w); Spacer(Modifier.width(4.dp))
+                            }
+                        }
                     }
                     st.tool == Tool.INK -> {
-                        listOf(0xFF1A237E.toInt(), 0xFF000000.toInt(), 0xFFD32F2F.toInt(), 0xFF2E7D32.toInt()).forEach { col ->
-                            Box(
-                                Modifier.padding(6.dp).size(36.dp).clip(RoundedCornerShape(18.dp)).background(androidx.compose.ui.graphics.Color(col))
-                                    .then(if (st.inkColor == col) Modifier.padding(3.dp).background(c.background, RoundedCornerShape(18.dp)).padding(3.dp).background(androidx.compose.ui.graphics.Color(col), RoundedCornerShape(15.dp)) else Modifier)
-                                    .clickable { st.inkColor = col },
-                            )
-                        }
-                        listOf(1f, 1.6f, 3f).forEach { w ->
-                            SButton("${w}pt", { st.inkWidth = w }, selected = st.inkWidth == w)
+                        PenStyle.entries.forEach { p ->
+                            SButton(stringResource(when (p) { PenStyle.PEN -> R.string.pen_pen; PenStyle.MARKER -> R.string.pen_marker; PenStyle.BRUSH -> R.string.pen_brush }),
+                                { st.penStyle = p; if (p == PenStyle.MARKER && st.inkWidth < 6f) st.inkWidth = 10f; if (p == PenStyle.PEN && st.inkWidth > 6f) st.inkWidth = 1.6f },
+                                selected = st.penStyle == p)
                             Spacer(Modifier.width(4.dp))
                         }
+                        listOf(0.8f, 1.6f, 3f, 6f, 12f).forEach { w ->
+                            SButton(if (w < 1f) "${w}" else "${w.toInt()}", { st.inkWidth = w }, selected = st.inkWidth == w)
+                            Spacer(Modifier.width(4.dp))
+                        }
+                        ColorRow(st.inkColor) { st.inkColor = it }
                         ToolButton(Icons.Outlined.Check, stringResource(R.string.done), { st.tool = Tool.SELECT })
+                    }
+                    st.tool in setOf(Tool.RECT, Tool.ELLIPSE, Tool.LINE, Tool.ARROW, Tool.TRIANGLE) -> {
+                        Text(stringResource(R.string.tap_to_place), color = c.text, modifier = Modifier.padding(horizontal = 8.dp))
+                        listOf(1f, 2f, 4f, 8f).forEach { w -> SButton("${w.toInt()}", { st.shapeWidth = w }, selected = st.shapeWidth == w); Spacer(Modifier.width(4.dp)) }
+                        ColorRow(st.shapeColor) { st.shapeColor = it }
+                        ToolButton(Icons.Outlined.Close, stringResource(R.string.cancel), { st.tool = Tool.SELECT })
                     }
                     else -> {
                         val more = @Composable { ToolButton(Icons.Outlined.MoreHoriz, stringResource(R.string.more), { st.sheet = true }) }
@@ -460,6 +573,8 @@ fun WorkspaceScreen(scr: Screen.Workspace) {
                                         MenuEntry(App.str(R.string.rectangle)) { st.tool = Tool.RECT; App.toast(App.str(R.string.tap_to_place)) },
                                         MenuEntry(App.str(R.string.ellipse)) { st.tool = Tool.ELLIPSE; App.toast(App.str(R.string.tap_to_place)) },
                                         MenuEntry(App.str(R.string.line)) { st.tool = Tool.LINE; App.toast(App.str(R.string.tap_to_place)) },
+                                        MenuEntry(App.str(R.string.arrow)) { st.tool = Tool.ARROW; App.toast(App.str(R.string.tap_to_place)) },
+                                        MenuEntry(App.str(R.string.triangle)) { st.tool = Tool.TRIANGLE; App.toast(App.str(R.string.tap_to_place)) },
                                     ))
                                 }
                                 ToolButton(Icons.Outlined.Gesture, stringResource(R.string.draw), { st.tool = Tool.INK })
@@ -471,6 +586,17 @@ fun WorkspaceScreen(scr: Screen.Workspace) {
                                 ToolButton(Icons.Outlined.FormatStrikethrough, stringResource(R.string.strikeout), { st.tool = Tool.STRIKE }, selected = st.tool == Tool.STRIKE)
                                 ToolButton(Icons.Outlined.StickyNote2, stringResource(R.string.note), { st.tool = Tool.NOTE }, selected = st.tool == Tool.NOTE)
                                 ToolButton(Icons.Outlined.Gesture, stringResource(R.string.draw), { st.tool = Tool.INK })
+                                Box {
+                                    ToolButton(Icons.Outlined.Square, stringResource(R.string.shape), { shapeMenu = true }, selected = st.tool in setOf(Tool.RECT, Tool.ELLIPSE, Tool.LINE, Tool.ARROW, Tool.TRIANGLE))
+                                    SMenu(shapeMenu, { shapeMenu = false }, listOf(
+                                        MenuEntry(App.str(R.string.rectangle)) { st.tool = Tool.RECT },
+                                        MenuEntry(App.str(R.string.ellipse)) { st.tool = Tool.ELLIPSE },
+                                        MenuEntry(App.str(R.string.line)) { st.tool = Tool.LINE },
+                                        MenuEntry(App.str(R.string.arrow)) { st.tool = Tool.ARROW },
+                                        MenuEntry(App.str(R.string.triangle)) { st.tool = Tool.TRIANGLE },
+                                    ))
+                                }
+                                ColorRow(st.markColor) { st.markColor = it }
                                 more()
                             }
                             WsMode.REDACT -> {
@@ -504,4 +630,20 @@ fun WorkspaceScreen(scr: Screen.Workspace) {
 
     if (st.sheet) ActionsSheet(st, actions)
     WorkspaceDialogs(st, actions, listState, scope)
+}
+
+/** Row of colour dots; the chosen one shows a ring. */
+@Composable
+fun ColorRow(selected: Int, onPick: (Int) -> Unit) {
+    val c = LocalSignum.current
+    PALETTE.forEach { col ->
+        val on = (selected and 0x00FFFFFF) == (col and 0x00FFFFFF)
+        Box(
+            Modifier.padding(4.dp).size(30.dp).clip(RoundedCornerShape(15.dp))
+                .background(if (on) c.text else c.separator)
+                .padding(if (on) 3.dp else 1.dp).clip(RoundedCornerShape(15.dp))
+                .background(androidx.compose.ui.graphics.Color(col))
+                .clickable(onClickLabel = "colour") { onPick(col) },
+        )
+    }
 }

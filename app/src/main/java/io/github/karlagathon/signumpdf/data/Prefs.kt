@@ -36,6 +36,8 @@ object Prefs {
     var readMargin by mutableStateOf(20f)
     var readTheme by mutableStateOf(ReadTheme.DARK)
     var flattenOnSave by mutableStateOf(true)
+    var scanAutoEdges = true
+        private set
 
     fun init(ctx: Context) {
         sp = ctx.getSharedPreferences("signum", Context.MODE_PRIVATE)
@@ -47,11 +49,13 @@ object Prefs {
         readMargin = sp.getFloat("r_margin", 20f)
         readTheme = runCatching { ReadTheme.valueOf(sp.getString("r_theme", "DARK")!!) }.getOrDefault(ReadTheme.DARK)
         flattenOnSave = sp.getBoolean("flatten", true)
+        scanAutoEdges = sp.getBoolean("scan_auto", true)
         recents = loadRecents()
     }
 
     fun setTheme(m: ThemeMode) { themeMode = m; sp.edit().putString("theme", m.name).apply() }
     fun setSignatureLock(on: Boolean) { signatureLock = on; sp.edit().putBoolean("sig_lock", on).apply() }
+    fun putScanAutoEdges(on: Boolean) { scanAutoEdges = on; sp.edit().putBoolean("scan_auto", on).apply() }
     fun setFlatten(on: Boolean) { flattenOnSave = on; sp.edit().putBoolean("flatten", on).apply() }
     fun saveReader() {
         sp.edit().putFloat("r_size", readFontSize).putFloat("r_line", readLineSpacing)
