@@ -28,6 +28,7 @@ import androidx.compose.material.icons.outlined.AddBox
 import androidx.compose.material.icons.outlined.ArrowBack
 import androidx.compose.material.icons.outlined.ArrowForward
 import androidx.compose.material.icons.outlined.CallSplit
+import androidx.compose.material.icons.outlined.Crop
 import androidx.compose.material.icons.outlined.ContentCut
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.FilterNone
@@ -85,6 +86,8 @@ fun PagesScreen(sessionId: String) {
     val sel = remember { mutableStateListOf<Int>() }
     var confirmDelete by remember { mutableStateOf(false) }
     var splitDialog by remember { mutableStateOf(false) }
+    var cropDialog by remember { mutableStateOf(false) }
+    var cropMm by remember { mutableStateOf(listOf("10", "10", "10", "10")) }
     var splitSpec by remember { mutableStateOf("") }
     var splitEach by remember { mutableStateOf(true) }
     val n = s.geoms.size
@@ -202,6 +205,7 @@ fun PagesScreen(sessionId: String) {
                 }
             }, enabled = any)
             ToolButton(Icons.Outlined.CallSplit, stringResource(R.string.split), { splitDialog = true })
+            ToolButton(Icons.Outlined.Crop, stringResource(R.string.crop), { cropDialog = true }, enabled = any)
         }
     }
 
@@ -209,6 +213,22 @@ fun PagesScreen(sessionId: String) {
         confirmDelete = false
         val t = sel.toList(); op({ a, b -> PdfTools.delete(a, b, t) }) { sel.clear() }
     }) { Text(stringResource(R.string.delete_pages_text, sel.size), color = c.text); Hint(stringResource(R.string.undo_available)) }
+
+    if (cropDialog) SignumDialog(stringResource(R.string.crop), { cropDialog = false }, stringResource(R.string.apply), {
+        val mm = cropMm.map { it.replace(',', '.').toFloatOrNull() }
+        if (mm.any { it == null || it < 0f }) App.toast(App.str(R.string.crop_invalid))
+        else {
+            cropDialog = false
+            val pt = mm.map { it!! * 72f / 25.4f }
+            val t = sel.toList()
+            op({ a, b -> PdfTools.crop(a, b, t, pt[0], pt[1], pt[2], pt[3]) })
+        }
+    }) {
+        listOf(R.string.crop_left, R.string.crop_top, R.string.crop_right, R.string.crop_bottom).forEachIndexed { i, lab ->
+            STextField(cropMm[i], { v -> cropMm = cropMm.toMutableList().also { it[i] = v } }, stringResource(lab))
+        }
+        Hint(stringResource(R.string.crop_hint, sel.size))
+    }
 
     if (splitDialog) SignumDialog(stringResource(R.string.split), { splitDialog = false }, stringResource(R.string.choose_folder), {
         splitDialog = false; splitTree.launch(null)

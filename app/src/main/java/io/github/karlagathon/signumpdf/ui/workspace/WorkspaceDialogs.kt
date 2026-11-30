@@ -365,7 +365,7 @@ fun WorkspaceDialogs(st: WsState, a: DocActions, list: LazyListState, scope: Cor
             }
         }
 
-        Dlg.Forms -> FormsDialog(st, dismiss)
+        Dlg.Forms -> FormsDialog(st, a, dismiss)
 
         Dlg.Watermark -> {
             var text by remember { mutableStateOf("") }
@@ -493,12 +493,14 @@ fun ColorRow(selected: Int, onPick: (Int) -> Unit) {
 }
 
 @Composable
-private fun FormsDialog(st: WsState, dismiss: () -> Unit) {
+private fun FormsDialog(st: WsState, a: DocActions, dismiss: () -> Unit) {
     val c = LocalSignum.current
     val s = st.s
     var fields by remember { mutableStateOf<List<FieldInfo>?>(null) }
     val values = remember { mutableStateMapOf<String, String>() }
     var flatten by remember { mutableStateOf(false) }
+    var manage by remember { mutableStateOf(false) }
+    val renames = remember { mutableStateMapOf<String, String>() }
     LaunchedEffect(s.current.rev) {
         fields = runCatching { withContext(Dispatchers.IO) { PdfTools.readFields(s.current.rev) } }.getOrDefault(emptyList())
         fields?.forEach { values[it.name] = it.value }
@@ -515,7 +517,28 @@ private fun FormsDialog(st: WsState, dismiss: () -> Unit) {
         }
     }) {
         val f = fields
-        when {
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            SButton(stringResource(R.string.add_text_field), {
+                st.dialog = null; if (st.mode == WsMode.VIEW) st.mode = WsMode.SIGN
+                st.pendingField = io.github.karlagathon.signumpdf.pdf.PdfTools.NewField.TEXT; App.toast(App.str(R.string.tap_to_place_field))
+            })
+            SButton(stringResource(R.string.add_checkbox), {
+                st.dialog = null; if (st.mode == WsMode.VIEW) st.mode = WsMode.SIGN
+                st.pendingField = io.github.karlagathon.signumpdf.pdf.PdfTools.NewField.CHECKBOX; App.toast(App.str(R.string.tap_to_place_field))
+            })
+        }
+        if (!f.isNullOrEmpty()) SwitchRow(stringResource(R.string.manage_fields), stringResource(R.string.manage_fields_sub), manage) { manage = it }
+        if (manage && f != null) {
+            f.forEach { fi ->
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    STextField(renames[fi.name] ?: fi.name.substringAfterLast('.'), { renames[fi.name] = it }, stringResource(R.string.field_name), Modifier.weight(1f))
+                    val nn = renames[fi.name]
+                    if (nn != null && nn.isNotBlank() && nn != fi.name.substringAfterLast('.')) SButton(stringResource(R.string.rename), { st.dialog = null; a.renameField(fi.name, nn.trim()) })
+                    SButton(stringResource(R.string.delete), { st.dialog = null; a.deleteField(fi.name) })
+                }
+            }
+            Hint(stringResource(R.string.field_move_hint))
+        } else when {
             f == null -> Text(stringResource(R.string.loading), color = c.text2)
             s.info?.hasXfa == true && f.isEmpty() -> Text(stringResource(R.string.xfa_warning), color = c.error)
             f.isEmpty() -> Text(stringResource(R.string.no_form_fields), color = c.text2)

@@ -443,4 +443,17 @@
     <string name="redact_marks_pending">Schwärzungsmarkierungen werden von Speichern, Drucken und Teilen nicht angewendet – „Schwärzung anwenden“ verwenden.</string>
     <string name="print_office_note">Gedruckt über das Signum-Basislayout für Office.</string>
     <string name="err_convert">Die Umwandlung ist fehlgeschlagen. Die Datei ist evtl. beschädigt oder nutzt Funktionen, die Signum nicht lesen kann.</string>
+    <string name="tap_to_place_field">Tippen Sie auf die Stelle der Seite für das neue Feld</string>
+    <string name="field_added">Feld %1$s hinzugefügt</string>
+    <string name="add_text_field">Textfeld hinzufügen</string>
+    <string name="add_checkbox">Kontrollkästchen hinzufügen</string>
+    <string name="manage_fields">Felder umbenennen oder löschen</string>
+    <string name="manage_fields_sub">Formularstruktur bearbeiten</string>
+    <string name="field_name">Feldname</string>
+    <string name="field_move_hint">Um ein Feld zu verschieben oder in der Größe zu ändern, löschen Sie es und fügen es an der neuen Stelle wieder hinzu.</string>
+    <string name="crop_left">Links (mm)</string>
+    <string name="crop_top">Oben (mm)</string>
+    <string name="crop_right">Rechts (mm)</string>
+    <string name="crop_bottom">Unten (mm)</string>
+    <string name="crop_invalid">Ränder in Millimetern eingeben (0 oder mehr).</string>
 </resources>

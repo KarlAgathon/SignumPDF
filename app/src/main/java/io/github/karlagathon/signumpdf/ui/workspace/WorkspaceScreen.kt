@@ -194,6 +194,7 @@ fun WorkspaceScreen(scr: Screen.Workspace) {
 
     fun onTap(page: Int, x: Float, y: Float) {
         st.pendingPlace?.let { place(it, page, x, y); return }
+        st.pendingField?.let { t -> st.pendingField = null; actions.addField(page, x, y, t); return }
         if (st.nativeSel != null) return
         val hit = st.overlays.lastOrNull { it.page == page && hitOverlay(it, x, y) }
         when (st.mode) {
@@ -277,6 +278,7 @@ fun WorkspaceScreen(scr: Screen.Workspace) {
         when {
             st.sheet -> st.sheet = false
             st.pendingPlace != null -> { st.pendingPlace = null; st.tool = Tool.SELECT }
+            st.pendingField != null -> st.pendingField = null
             st.nativeSel != null -> st.nativeSel = null
             st.selected != null -> st.selected = null
             st.tool != Tool.SELECT -> st.tool = Tool.SELECT
@@ -383,6 +385,10 @@ fun WorkspaceScreen(scr: Screen.Workspace) {
                 horizontalArrangement = Arrangement.spacedBy(2.dp), verticalAlignment = Alignment.CenterVertically,
             ) {
                 when {
+                    st.pendingField != null -> {
+                        Text(stringResource(R.string.tap_to_place_field), color = c.text, modifier = Modifier.padding(horizontal = 12.dp))
+                        ToolButton(Icons.Outlined.Close, stringResource(R.string.cancel), { st.pendingField = null })
+                    }
                     st.pendingPlace != null -> {
                         Text(stringResource(R.string.tap_to_place), color = c.text, modifier = Modifier.padding(horizontal = 12.dp))
                         ToolButton(Icons.Outlined.Close, stringResource(R.string.cancel), { st.pendingPlace = null; st.tool = Tool.SELECT })

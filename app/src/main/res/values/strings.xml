@@ -444,4 +444,17 @@
     <string name="redact_marks_pending">Redaction marks are not applied by Save, Print or Share – use Apply redaction.</string>
     <string name="print_office_note">Printed via Signum basic Office layout.</string>
     <string name="err_convert">The conversion failed. The file may be damaged or use features Signum cannot read.</string>
+    <string name="tap_to_place_field">Tap on the page where the new field should go</string>
+    <string name="field_added">Field %1$s added</string>
+    <string name="add_text_field">Add text field</string>
+    <string name="add_checkbox">Add checkbox</string>
+    <string name="manage_fields">Rename or delete fields</string>
+    <string name="manage_fields_sub">Edit the form structure</string>
+    <string name="field_name">Field name</string>
+    <string name="field_move_hint">To move or resize a field, delete it and add it again at the new place.</string>
+    <string name="crop_left">Left (mm)</string>
+    <string name="crop_top">Top (mm)</string>
+    <string name="crop_right">Right (mm)</string>
+    <string name="crop_bottom">Bottom (mm)</string>
+    <string name="crop_invalid">Enter margins in millimetres (0 or more).</string>
 </resources>

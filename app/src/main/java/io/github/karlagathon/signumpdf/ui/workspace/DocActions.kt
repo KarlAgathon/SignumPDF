@@ -346,4 +346,21 @@ class DocActions(val st: WsState, val ctx: Context) {
             App.info = App.str(R.string.redact_done, r.pages)
         }
     }
+
+    /** Adds a new form field centred on the tapped point (display space), with a unique name. */
+    fun addField(page: Int, x: Float, y: Float, type: io.github.karlagathon.signumpdf.pdf.PdfTools.NewField) {
+        App.launchBusy(App.str(R.string.applying)) {
+            val existing = withContext(Dispatchers.IO) { runCatching { PdfTools.readFields(s.current.rev) }.getOrDefault(emptyList()) }.map { it.name }.toSet()
+            val base = if (type == io.github.karlagathon.signumpdf.pdf.PdfTools.NewField.TEXT) "Text" else "Check"
+            var n = 1; while ("$base$n" in existing) n++
+            val (w, h) = if (type == io.github.karlagathon.signumpdf.pdf.PdfTools.NewField.TEXT) 180f to 22f else 14f to 14f
+            val g = s.geoms[page]
+            val l = (x - w / 2).coerceIn(0f, g.width - w); val t = (y - h / 2).coerceIn(0f, g.height - h)
+            s.commitNative { a, b -> PdfTools.addField(a, b, page, io.github.karlagathon.signumpdf.pdf.RectF2(l, t, l + w, t + h), type, "$base$n") }
+            App.toast(App.str(R.string.field_added, "$base$n"))
+        }
+    }
+
+    fun deleteField(name: String) = App.launchBusy(App.str(R.string.applying)) { s.commitNative { a, b -> PdfTools.deleteField(a, b, name) } }
+    fun renameField(name: String, to: String) = App.launchBusy(App.str(R.string.applying)) { s.commitNative { a, b -> PdfTools.renameField(a, b, name, to) } }
 }

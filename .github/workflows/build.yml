@@ -152,6 +152,33 @@ jobs:
           name: signum-pdf-emulator-${{ github.run_number }}
           path: emu-out/
 
+  # Publishes the evidence of this run (screenshots, engine outputs, reports) to the branch ci-evidence/<branch>
+  # so it can be reviewed without artifact downloads. Contains only synthetic test data, never keys.
+  evidence:
+    needs: [build, emulator]
+    if: always() && needs.build.outputs.apk != ''
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: signum-pdf-${{ github.run_number }}
+          path: ev/build
+      - uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          name: signum-pdf-emulator-${{ github.run_number }}
+          path: ev/emulator
+      - name: Push evidence branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd ev
+          rm -f build/*.apk
+          echo "run ${{ github.run_number }} commit ${{ github.sha }} ref ${{ github.ref_name }}" > RUN.txt
+          git init -q -b evidence && git add -A
+          git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm "evidence run ${{ github.run_number }}"
+          git push -qf "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git" "evidence:refs/heads/ci-evidence/${{ github.ref_name }}"
+
   release:
     needs: [build, emulator]
     if: startsWith(github.ref, 'refs/tags/v') && needs.build.outputs.signed == 'yes'

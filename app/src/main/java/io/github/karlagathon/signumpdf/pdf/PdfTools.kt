@@ -307,6 +307,13 @@ object PdfTools {
                         is PDTextField -> f.setValue(v)
                         else -> Unit
                     }
+                }.recoverCatching {
+                    // the field's font cannot show a character (e.g. ć in Helvetica): use the embedded Unicode font
+                    if (f !is PDTextField) throw it
+                    val fn = unicodeFormFont(d, form)
+                    val size = Regex("([0-9.]+)\\s+Tf").find(f.defaultAppearance ?: "")?.groupValues?.get(1) ?: "0"
+                    f.defaultAppearance = "/${fn.name} $size Tf 0 g"
+                    f.setValue(v)
                 }.onFailure { failed += name }
             }
             form.needAppearances = false
@@ -643,10 +650,8 @@ object PdfTools {
             val cat = d.documentCatalog
             val form = cat.acroForm ?: com.tom_roush.pdfbox.pdmodel.interactive.form.PDAcroForm(d).also { cat.acroForm = it }
             require(form.getField(name) == null) { "field name exists" }
-            if (form.defaultResources == null) form.defaultResources = PDResources()
-            val font = com.tom_roush.pdfbox.pdmodel.font.PDType1Font.HELVETICA
-            val fontName = form.defaultResources.add(font)
-            form.defaultAppearance = "/${fontName.name} 0 Tf 0 g"
+            val fontName = unicodeFormFont(d, form)
+            if (form.defaultAppearance.isNullOrEmpty()) form.defaultAppearance = "/${fontName.name} 0 Tf 0 g"
             val page = d.getPage(pageIndex)
             val g = PdfEngine.geom(page)
             val a = g.toUser(rect.left, rect.top); val bb = g.toUser(rect.right, rect.bottom)
@@ -686,6 +691,18 @@ object PdfTools {
             if (type == NewField.TEXT) runCatching { (field as PDTextField).setValue("") }
             PdfEngine.saveVerified(d, out)
         }
+
+    /**
+     * Full (not subset) embedded DejaVu Sans in the form's default resources, so field values can use any
+     * Latin/Cyrillic character (ć, č, đ, š, ž …) and appearance streams can be generated now and later.
+     */
+    private fun unicodeFormFont(d: PDDocument, form: com.tom_roush.pdfbox.pdmodel.interactive.form.PDAcroForm): COSName {
+        if (form.defaultResources == null) form.defaultResources = PDResources()
+        val dr = form.defaultResources
+        dr.fontNames.firstOrNull { n -> runCatching { dr.getFont(n)?.name?.contains("DejaVu") == true }.getOrDefault(false) }?.let { return it }
+        val font = PdfEngine.fontStream().use { com.tom_roush.pdfbox.pdmodel.font.PDType0Font.load(d, it, false) }
+        return dr.add(font)
+    }
 
     /** Removes a field and its widgets from all pages. */
     fun deleteField(src: File, out: File, name: String, password: String? = null) = PdfEngine.withDoc(src, password) { d ->

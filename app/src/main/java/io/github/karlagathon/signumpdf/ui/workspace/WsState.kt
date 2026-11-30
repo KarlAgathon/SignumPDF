@@ -54,6 +54,7 @@ class WsState(val s: DocumentSession, initialMode: WsMode) {
     val scans = mutableStateMapOf<String, PageScan>()
     var nativeSel by mutableStateOf<NativeSel?>(null)
     var pendingPlace by mutableStateOf<Overlay?>(null)
+    var pendingField by mutableStateOf<io.github.karlagathon.signumpdf.pdf.PdfTools.NewField?>(null)
     var dialog by mutableStateOf<Dlg?>(null)
     var sheet by mutableStateOf(false)
     var inkColor by mutableIntStateOf(0xFF1A237E.toInt())
