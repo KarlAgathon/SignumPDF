@@ -63,7 +63,7 @@ class OoxmlPackage private constructor(private val entries: Map<String, ByteArra
         }
 
         fun parse(bytes: ByteArray): XNode {
-            val s = String(bytes, Charsets.UTF_8).let { if (it.startsWith("﻿")) it.substring(1) else it }
+            val s = String(bytes, Charsets.UTF_8).let { if (it.startsWith("\uFEFF")) it.substring(1) else it }
             if (s.contains("<!DOCTYPE", ignoreCase = true) || s.contains("<!ENTITY", ignoreCase = true)) throw OfficeFormatException("DTD not allowed")
             val f = XmlPullParserFactory.newInstance(); f.isNamespaceAware = true
             val p = f.newPullParser()
