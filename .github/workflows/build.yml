@@ -57,7 +57,8 @@ jobs:
         continue-on-error: true
         run: |
           set -o pipefail
-          gradle testReleaseUnitTest --no-daemon --stacktrace 2>&1 | tee test-log.txt
+          # retry once: Maven Central sometimes answers 429 while Robolectric jars are fetched
+          gradle testReleaseUnitTest --no-daemon --stacktrace 2>&1 | tee test-log.txt || { sleep 30; gradle testReleaseUnitTest --no-daemon --stacktrace 2>&1 | tee test-log.txt; }
 
       - name: Assemble release
         env:
