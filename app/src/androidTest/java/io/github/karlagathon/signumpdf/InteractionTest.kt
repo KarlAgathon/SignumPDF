@@ -92,6 +92,17 @@ class InteractionTest {
 
     private fun waitRev(id: String, before: String) = rule.waitUntil(20_000) { Sessions.get(id)?.current?.rev?.name != before }
 
+    /** Finger down, held past the long-press timeout (real time), then dragged and lifted – like a person does. */
+    private fun longPressDrag(from: Offset, to: Offset) {
+        page().performTouchInput { down(from) }
+        rule.mainClock.advanceTimeBy(1200); Thread.sleep(1200); rule.waitForIdle()
+        rule.waitUntil(8_000) { App.top is Screen.Workspace }
+        page().performTouchInput { moveTo(Offset((from.x + to.x) / 2, to.y)); moveTo(to) }
+        rule.mainClock.advanceTimeBy(100)
+        page().performTouchInput { up() }
+        rule.waitForIdle()
+    }
+
     @Test fun a_annotateHighlightIsVisible() {
         val id = open(WsMode.ANNOTATE)
         val s = Sessions.get(id)!!
@@ -100,7 +111,7 @@ class InteractionTest {
         val k = scale()
         page().performTouchInput { click(Offset(120f * k, lineY(0) * k)) }
         waitRev(id, before)
-        Thread.sleep(2500)
+        Thread.sleep(5000)
         shot("30_annotate_highlight_visible")
         PdfEngine.withDoc(s.current.rev) { d -> assertEquals(1, d.getPage(0).annotations.size) }
         // what the viewer shows: yellow pixels on the highlighted line
@@ -116,17 +127,14 @@ class InteractionTest {
     @Test fun b_longPressSelectCopyAndUnderline() {
         val id = open(WsMode.VIEW)
         val k = scale()
-        page().performTouchInput {
-            down(Offset(80f * k, lineY(1) * k)); advanceEventTime(900)
-            moveTo(Offset(250f * k, lineY(1) * k)); advanceEventTime(100); up()
-        }
+        longPressDrag(Offset(80f * k, lineY(1) * k), Offset(250f * k, lineY(1) * k))
         rule.waitUntil(10_000) { rule.onAllNodesWithText("Copy").fetchSemanticsNodes().isNotEmpty() }
         shot("31_text_selection_blue")
         rule.onNodeWithText("Copy").performClick()
         val clip = ctx.getSystemService(ClipboardManager::class.java).primaryClip?.getItemAt(0)?.text?.toString() ?: ""
         assertTrue("clipboard: $clip", clip.startsWith("Selectable"))
         // select again and underline
-        page().performTouchInput { down(Offset(80f * k, lineY(3) * k)); advanceEventTime(900); moveTo(Offset(300f * k, lineY(3) * k)); advanceEventTime(100); up() }
+        longPressDrag(Offset(80f * k, lineY(3) * k), Offset(300f * k, lineY(3) * k))
         rule.waitUntil(10_000) { rule.onAllNodesWithText("Underline").fetchSemanticsNodes().isNotEmpty() }
         val s = Sessions.get(id)!!
         val before = s.current.rev.name
