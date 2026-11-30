@@ -195,7 +195,7 @@ object DocxToPdf {
         for (pc in pieces) {
             if (pc is Piece.Txt && pc.text.contains('\u000C')) {
                 val parts = pc.text.split('\u000C')
-                parts.forEachIndexed { i, s -> if (s.isNotEmpty()) segments.last() += Piece.Txt(s, pc.st); if (i < parts.size - 1) segments += ArrayList() }
+                parts.forEachIndexed { i, s -> if (s.isNotEmpty()) segments.last() += Piece.Txt(s, pc.st); if (i < parts.size - 1) segments.add(ArrayList()) }
             } else segments.last() += pc
         }
         val w = width - indent
