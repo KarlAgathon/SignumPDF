@@ -1,0 +1,18 @@
+SIGNUM PDF 1.0.0 – THIRD-PARTY COMPONENTS (shipped in the APK)
+
+com.tom-roush:pdfbox-android 2.0.27.0      Apache-2.0   PDF parsing, content-stream editing, forms, encryption, writing
+                                                        (Android port of Apache PDFBox; includes fontbox)
+androidx.* (Compose BOM 2025.06.01, activity, core, fragment, biometric, exifinterface)   Apache-2.0
+org.jetbrains.kotlin / kotlinx-coroutines-android 1.8.1  Apache-2.0
+Material icons (compose material-icons-extended)         Apache-2.0
+com.google.mlkit:text-recognition 16.0.1   Google ML Kit Terms of Service (proprietary, free of charge).
+                                           Bundled Latin model, runs offline. The app has no INTERNET
+                                           permission, so the SDK's optional usage metrics cannot be sent.
+DejaVu Sans / DejaVu Sans Bold             Bitstream Vera Fonts licence + public-domain DejaVu changes
+                                           (docs/FONT_LICENSE_DejaVu.txt). Embedded into PDFs for new text.
+
+Test-only (not shipped): JUnit 4.13.2 (EPL-1.0), Robolectric 4.14.1 (MIT), AndroidX Test (Apache-2.0).
+Fixture generators (tools/, not shipped): python-docx (MIT), openpyxl (MIT), python-pptx (MIT), LibreOffice (MPL-2.0).
+
+No Adobe code, SDK, fonts or branding are used. "Acrobat" and "Liquid Mode" are trademarks of Adobe and are
+mentioned only in the owner's specification, not in the app. No commercial PDF/Office SDK and no trial key is used.
