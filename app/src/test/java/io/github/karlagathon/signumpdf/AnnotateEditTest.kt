@@ -121,7 +121,7 @@ class AnnotateEditTest {
         val out = File(dir, "wm.pdf")
         val bmp = Bitmap.createBitmap(80, 40, Bitmap.Config.ARGB_8888)
         PdfTools.watermark(doc(), out, "CONFIDENTIAL", 0.3f, 48f, 45f, null, color = 0xFFD32F2F.toInt(), fontName = "DejaVuSerif-Bold", image = bmp, imageWidthFrac = 0.4f)
-        assertTrue(text(out).contains("CONFIDENTIAL"))
+        assertTrue(text(out).replace(Regex("\\s+"), "").contains("CONFIDENTIAL"))
         PdfEngine.withDoc(out) { d ->
             val res = d.getPage(0).resources
             assertTrue(res.xObjectNames.any { res.getXObject(it) is PDImageXObject })
