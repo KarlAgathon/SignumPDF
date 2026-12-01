@@ -494,7 +494,6 @@
     <string name="sel_copy_text">Text kopieren</string>
     <string name="sel_read_aloud">Vorlesen</string>
     <string name="sel_stop_reading">Vorlesen stoppen</string>
-    <string name="tts_unavailable">Auf diesem Gerät ist keine Offline-Stimme installiert (Einstellungen → Sprachausgabe).</string>
     <string name="sel_colour">Farbe</string>
     <string name="sel_edit_hint_bar">Text lange drücken und markieren, um ihn zu bearbeiten, zu kopieren oder zu markieren.</string>
 </resources>

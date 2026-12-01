@@ -495,7 +495,6 @@
     <string name="sel_copy_text">Copy text</string>
     <string name="sel_read_aloud">Read aloud</string>
     <string name="sel_stop_reading">Stop reading</string>
-    <string name="tts_unavailable">No offline voice is installed on this device (Settings → Text-to-speech).</string>
     <string name="sel_colour">Colour</string>
     <string name="sel_edit_hint_bar">Select text (long-press) to edit, copy or mark it.</string>
 </resources>
