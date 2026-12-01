@@ -192,10 +192,10 @@ class DeviceSmokeTest {
         val t = PdfEngine.withDoc(out) { PDFTextStripper().getText(it) }
         assertFalse(t.contains("Contract number"))
         assertTrue(t.contains("Service Agreement 2026"))
-        Sessions.close(id)
+        ui { Sessions.close(id) }
         val rid = openInWorkspace(out, WsMode.VIEW)
         shot("13_redacted_copy", 4000)
-        Sessions.close(rid)
+        ui { Sessions.close(rid) }
         ui { App.home() }
         assertEquals(Screen.Home, App.top)
     }
