@@ -78,7 +78,11 @@ object PdfToOffice {
             if (pb.all { it.type == BlockType.NO_TEXT }) empty++
             for (b in pb) {
                 val style = when (b.type) { BlockType.HEADING -> "Heading1"; BlockType.LIST_ITEM -> "ListParagraph"; else -> null }
-                val text = if (b.type == BlockType.LIST_ITEM && !b.text.trimStart().startsWith("•")) "• " + b.text else b.text
+                val text = when {
+                    b.type == BlockType.LIST_ITEM && !b.text.trimStart().startsWith("•") -> "• " + b.text
+                    b.type == BlockType.TOC_ENTRY -> b.text.replace('\t', ' ').let { t -> t.substringBeforeLast(' ') + " … " + t.substringAfterLast(' ') }
+                    else -> b.text
+                }
                 if (b.type == BlockType.NO_TEXT) continue
                 body.append("<w:p>")
                 if (style != null) body.append("<w:pPr><w:pStyle w:val=\"$style\"/></w:pPr>")

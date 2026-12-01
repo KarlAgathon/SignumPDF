@@ -185,6 +185,13 @@ fun SmartReadScreen(sessionId: String) {
                         val isTts = ttsIndex >= 0 && b.getOrNull(ttsIndex) === blk && speaking
                         when (blk.type) {
                             BlockType.HEADING -> Text(blk.text, color = fg, fontSize = (size * 1.3f).sp, lineHeight = (size * 1.3f * 1.25f).sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(top = 10.dp, bottom = 8.dp))
+                            BlockType.TOC_ENTRY -> Row(
+                                Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalAlignment = Alignment.Bottom,
+                            ) {
+                                val parts = blk.text.split('\t')
+                                Text(parts[0], color = fg, fontSize = size.sp, lineHeight = lh, modifier = Modifier.weight(1f))
+                                Text(parts.getOrElse(1) { "" }, color = fg2, fontSize = size.sp, modifier = Modifier.padding(start = 12.dp))
+                            }
                             BlockType.NO_TEXT -> Panel(Modifier.fillMaxWidth().padding(vertical = 8.dp)) {
                                 Text(stringResource(R.string.page_no_text, blk.page + 1), color = c.text2)
                                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(top = 8.dp)) {

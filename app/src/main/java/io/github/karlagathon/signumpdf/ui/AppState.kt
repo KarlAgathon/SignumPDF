@@ -96,7 +96,7 @@ object App {
 
     private fun handle(r: OpenResult, then: (DocumentSession) -> Unit) {
         when (r) {
-            is OpenResult.Ok -> then(r.session)
+            is OpenResult.Ok -> { then(r.session); if (r.session.openedFromCopy) info = str(R.string.opened_recent_copy) }
             is OpenResult.NeedPassword -> passwordRequest = PasswordRequest(r.pending, false, then)
             is OpenResult.Error -> toast(
                 when (r.reason) {

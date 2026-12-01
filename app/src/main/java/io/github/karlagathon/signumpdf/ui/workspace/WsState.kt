@@ -15,7 +15,7 @@ import io.github.karlagathon.signumpdf.pdf.RectF2
 import io.github.karlagathon.signumpdf.pdf.TextRun
 import io.github.karlagathon.signumpdf.ui.WsMode
 
-enum class Tool { SELECT, TEXT, IMAGE, SIGNATURE, RECT, ELLIPSE, LINE, ARROW, TRIANGLE, INK, HIGHLIGHT, UNDERLINE, STRIKE, NOTE }
+enum class Tool { SELECT, SELECT_TEXT, TEXT, IMAGE, SIGNATURE, RECT, ELLIPSE, LINE, ARROW, TRIANGLE, INK, HIGHLIGHT, UNDERLINE, STRIKE, NOTE }
 
 /** Pen styles for freehand drawing: width multiplier and opacity. */
 enum class PenStyle(val alpha: Int) { PEN(255), MARKER(110), BRUSH(200) }
@@ -65,6 +65,7 @@ class WsState(val s: DocumentSession, initialMode: WsMode) {
     var nativeSel by mutableStateOf<NativeSel?>(null)
     var pendingPlace by mutableStateOf<Overlay?>(null)
     var textSel by mutableStateOf<TextSel?>(null)
+    var ocrOffer by mutableStateOf(false)
     var selAnchor = 0
     var objectGesture = false
     /** Pen colour including the pen style's transparency (marker). */

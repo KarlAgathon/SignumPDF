@@ -55,6 +55,7 @@ class GlyphRec(
     val color: Int,
     val trm: FloatArray,                                         // a b c d e f in user space
     val adv: Float = 0f,                                         // advance along the text direction (user space)
+    val invisible: Boolean = false,                              // rendering mode 3 (e.g. OCR text layer)
 )
 
 class ImageRec(val opIndex: Int, val ctm: FloatArray, val bounds: RectF2, val pxW: Int, val pxH: Int)
@@ -112,6 +113,7 @@ class ContentScanner(private val page: PDPage, private val geom: PageGeom) : PDF
             p.minOf { it[0] }, p.minOf { it[1] }, p.maxOf { it[0] }, p.maxOf { it[1] },
             o[0], o[1], size, font, color, floatArrayOf(a, b, c, d, e, f),
             hypot(a.toDouble(), b.toDouble()).toFloat() * w,
+            graphicsState.textState.renderingMode == com.tom_roush.pdfbox.pdmodel.graphics.state.RenderingMode.NEITHER,
         )
     }
 
@@ -166,6 +168,7 @@ class ContentScanner(private val page: PDPage, private val geom: PageGeom) : PDF
                     fontName = runCatching { f.font.name ?: "" }.getOrDefault(""),
                     fontSize = f.size,
                     unicodeComplete = complete,
+                    invisible = cur.all { it.invisible },
                 ) to ArrayList(cur)
             }
             cur = ArrayList()

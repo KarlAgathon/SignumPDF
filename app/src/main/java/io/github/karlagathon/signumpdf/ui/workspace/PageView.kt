@@ -110,6 +110,7 @@ fun PageView(
     textSel: TextSel? = null,
     inline: InlineEdit? = null,
     selectEnabled: Boolean = true,
+    dragSelect: Boolean = false,
 ) {
     val c = LocalSignum.current
     val density = LocalDensity.current
@@ -134,6 +135,23 @@ fun PageView(
                     onTap = { o -> cbState.value.onTap(index, o.x / scale, o.y / scale) },
                     onDoubleTap = { cbState.value.onDoubleTap() },
                 )
+            }
+            .pointerInput(index, dragSelect, scan) {
+                // "Select text" tool: a drag that starts on text selects it right away (no long-press);
+                // a drag that starts beside the text is left to the page so it still scrolls.
+                if (dragSelect) awaitEachGesture {
+                    val down = awaitFirstDown(requireUnconsumed = false)
+                    val x0 = down.position.x / scale; val y0 = down.position.y / scale
+                    val onText = scan?.chars?.any { it.box.contains(x0, y0, 4f) } == true
+                    if (!onText) return@awaitEachGesture
+                    down.consume()
+                    cbState.value.onSelStart(index, x0, y0)
+                    do {
+                        val ev = awaitPointerEvent()
+                        val ch = ev.changes.firstOrNull { it.id == down.id } ?: break
+                        if (ch.positionChanged()) { ch.consume(); cbState.value.onSelMove(index, ch.position.x / scale, ch.position.y / scale) }
+                    } while (ch.pressed)
+                }
             }
             .pointerInput(index, inkMode, selectEnabled) {
                 // long-press starts a text selection, keep the finger down and drag to extend it

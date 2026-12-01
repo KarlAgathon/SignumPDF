@@ -385,14 +385,36 @@ class DocActions(val st: WsState, val ctx: Context) {
         }
     }
 
-    /** Opens inline editing for the first line touched by the selection. */
+    /** Opens the edit box for the line touched by the selection. */
     fun editSelection(sel: TextSel) {
         val sc = st.scans[st.scanKey(sel.page)] ?: return
-        val run = sc.runs.getOrNull(sc.chars[sel.norm().a].run) ?: return
+        val ch = sc.chars.getOrNull(sel.norm().a) ?: return
         st.textSel = null
         if (s.info?.canModify == false) { st.dialog = Dlg.Restricted; return }
         if (st.mode == WsMode.VIEW || st.mode == WsMode.ANNOTATE) st.mode = WsMode.EDIT
-        st.inlineEdit = InlineEdit(sel.page, run, run.text, run.fontName.contains("Bold", true), 1f, null)
+        editAt(sel.page, (ch.box.left + ch.box.right) / 2, (ch.box.top + ch.box.bottom) / 2)
+    }
+
+    /**
+     * Opens the edit box for the text line at a point. Text inside nested objects (form XObjects) is first moved
+     * into the page content (same look) so that every line becomes editable.
+     */
+    fun editAt(page: Int, x: Float, y: Float) {
+        App.launchBusy(App.str(R.string.loading)) {
+            fun runAt(sc: io.github.karlagathon.signumpdf.pdf.PageScan) = sc.runs.firstOrNull { it.bounds.contains(x, y, 2f) }
+                ?: sc.runs.minByOrNull { r -> val dy = maxOf(r.bounds.top - y, 0f, y - r.bounds.bottom); val dx = maxOf(r.bounds.left - x, 0f, x - r.bounds.right); dx + dy * 3 }
+                    ?.takeIf { r -> r.bounds.contains(x, y, 6f) }
+            var sc = withContext(Dispatchers.IO) { PdfEngine.scanPage(s.current.rev, page) }
+            var run = runAt(sc)
+            if (run == null && sc.chars.any { it.box.contains(x, y, 3f) }) {
+                App.busy = App.busy?.copy(text = App.str(R.string.preparing_edit))
+                var changed = false
+                s.commitNative { a, b -> changed = PdfTools.inlineForms(a, b, page); if (!changed) a.copyTo(b, overwrite = true) }
+                if (changed) { sc = withContext(Dispatchers.IO) { PdfEngine.scanPage(s.current.rev, page) }; run = runAt(sc) }
+                else s.undo()
+            }
+            if (run != null) st.dialog = Dlg.EditRun(page, run) else App.toast(App.str(R.string.edit_not_here))
+        }
     }
 
     /** Writes the inline edit into the PDF (real content change, verified by re-extraction). */

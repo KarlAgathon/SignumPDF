@@ -8,7 +8,8 @@ import kotlin.math.abs
 import kotlin.math.max
 import kotlin.math.min
 
-enum class BlockType { HEADING, PARAGRAPH, LIST_ITEM, NO_TEXT }
+/** TOC_ENTRY text is "title\tpage" (dot leaders removed). */
+enum class BlockType { HEADING, PARAGRAPH, LIST_ITEM, TOC_ENTRY, NO_TEXT }
 data class ReadBlock(val type: BlockType, val text: String, val page: Int, val uncertain: Boolean = false)
 
 private class Seg(val text: String, val x0: Float, val x1: Float, val y: Float, val size: Float)
@@ -79,13 +80,25 @@ object Reflow {
             cur.setLength(0); curType = BlockType.PARAGRAPH
         }
         val bullet = Regex("^(\\u2022|\\u25CF|\\u25AA|-|\\*|\\d{1,3}[.)]|[a-z][.)])\\s+")
+        // table of contents: "Title ........ 12" (dots, middle dots, ellipses or underscores as leaders)
+        val leader = Regex("^(.*?\\S)\\s*(?:[.·…_]\\s?){4,}\\s*([0-9]{1,4}|[ivxlcIVXLC]{1,6})\\s*$")
+        // right edge of the text column a line belongs to (lines starting near the same x)
+        fun colRight(l: Line) = ordered.filter { abs(it.x0 - l.x0) < body * 2.5f }.maxOf { it.x1 }
         for ((i, ln) in ordered.withIndex()) {
             val prev = ordered.getOrNull(i - 1)
+            val toc = leader.find(ln.text.trim())
+            if (toc != null) {
+                flush()
+                out += ReadBlock(BlockType.TOC_ENTRY, toc.groupValues[1].trim().trimEnd('.', '·', '…', ' ') + "\t" + toc.groupValues[2], page)
+                continue
+            }
+            // a previous line that ended clearly before the column edge closes its paragraph
+            val prevShort = prev != null && cur.isNotEmpty() && prev.x1 < colRight(prev) - body * 5f
             val heading = ln.size >= body * 1.22f && ln.text.length < 140
             val isBullet = bullet.containsMatchIn(ln.text.trim())
             val gap = if (prev == null) 0f else ln.y - prev.y
             val newBlock = prev == null || heading != (curType == BlockType.HEADING) || isBullet ||
-                gap > lineGap * 1.55f || gap < 0 || abs(ln.size - prev.size) > body * 0.15f ||
+                gap > lineGap * 1.55f || gap < 0 || abs(ln.size - prev.size) > body * 0.15f || prevShort ||
                 (ln.x0 - minX > body * 1.5f && (prev.x1 - prev.x0) < (ln.x1 - ln.x0) * 0.8f)
             if (newBlock) {
                 flush()

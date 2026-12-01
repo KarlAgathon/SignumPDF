@@ -130,7 +130,7 @@
     <string name="err_memory">Not enough memory for this operation.</string>
     <string name="err_not_pdf">This is not a PDF file.</string>
     <string name="err_password">Wrong password.</string>
-    <string name="err_read">The file could not be opened (permission or storage).</string>
+    <string name="err_read">The file can no longer be opened. The app that shared it gave only temporary access, or it was moved. Open it again with Open – then Signum keeps access.</string>
     <string name="err_too_large">The file is too large.</string>
     <string name="err_unsupported_edit">This element cannot be changed directly. Nothing was modified.</string>
     <string name="export">Export</string>
@@ -481,4 +481,13 @@
     <string name="wm_add_image">Add image</string>
     <string name="wm_change_image">Change image</string>
     <string name="wm_image_size">Image width: %1$d %% of the page</string>
+    <string name="opened_recent_copy">The original file can no longer be reached – the app that shared it gave only temporary access. Signum opened its private copy from when you last opened it. Use Save As to keep a copy where you want it.</string>
+    <string name="preparing_edit">Preparing the text for editing…</string>
+    <string name="edit_not_here">No editable text line here. For a scanned page, use Recognize text (OCR) first.</string>
+    <string name="edit_scan_covered">Scanned text changed: the old text area of the scan was painted white and your new text was written as real, searchable text. The picture pixels are still underneath – use Redact if the old text must be removed for good.</string>
+    <string name="edit_scan_hint">This line comes from text recognition over a scanned picture. Saving paints the old area white and writes new text.</string>
+    <string name="select_text">Select text</string>
+    <string name="select_text_hint">Drag over text to select it, then choose Copy, Highlight, Underline, Strike out, Comment or Edit.</string>
+    <string name="ocr_offer">Scanned document: recognize the text to select, copy and edit it.</string>
+    <string name="ocr_offer_go">Recognize text</string>
 </resources>

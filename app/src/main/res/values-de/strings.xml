@@ -129,7 +129,7 @@
     <string name="err_memory">Nicht genug Speicher für diesen Vorgang.</string>
     <string name="err_not_pdf">Dies ist keine PDF-Datei.</string>
     <string name="err_password">Falsches Passwort.</string>
-    <string name="err_read">Die Datei konnte nicht geöffnet werden (Berechtigung oder Speicher).</string>
+    <string name="err_read">Die Datei kann nicht mehr geöffnet werden. Die teilende App gab nur vorübergehenden Zugriff, oder sie wurde verschoben. Erneut über „Öffnen“ öffnen – dann behält Signum den Zugriff.</string>
     <string name="err_too_large">Die Datei ist zu groß.</string>
     <string name="err_unsupported_edit">Dieses Element kann nicht direkt geändert werden. Es wurde nichts verändert.</string>
     <string name="export">Exportieren</string>
@@ -480,4 +480,13 @@
     <string name="wm_add_image">Bild hinzufügen</string>
     <string name="wm_change_image">Bild ändern</string>
     <string name="wm_image_size">Bildbreite: %1$d %% der Seite</string>
+    <string name="opened_recent_copy">Die Originaldatei ist nicht mehr erreichbar – die App, die sie geteilt hat, gab nur vorübergehenden Zugriff. Signum hat seine private Kopie vom letzten Öffnen geöffnet. Mit „Speichern unter“ an einem gewünschten Ort sichern.</string>
+    <string name="preparing_edit">Text wird zum Bearbeiten vorbereitet…</string>
+    <string name="edit_not_here">Hier ist keine bearbeitbare Textzeile. Bei gescannten Seiten zuerst Text erkennen (OCR).</string>
+    <string name="edit_scan_covered">Gescannter Text geändert: Der alte Textbereich des Scans wurde weiß übermalt und Ihr neuer Text als echter, durchsuchbarer Text geschrieben. Die Bildpunkte liegen noch darunter – zum endgültigen Entfernen „Schwärzen“ verwenden.</string>
+    <string name="edit_scan_hint">Diese Zeile stammt aus der Texterkennung über einem gescannten Bild. Beim Speichern wird der alte Bereich weiß übermalt und neuer Text geschrieben.</string>
+    <string name="select_text">Text markieren</string>
+    <string name="select_text_hint">Über den Text ziehen zum Markieren, dann Kopieren, Hervorheben, Unterstreichen, Durchstreichen, Kommentar oder Bearbeiten wählen.</string>
+    <string name="ocr_offer">Gescanntes Dokument: Text erkennen, um ihn zu markieren, zu kopieren und zu bearbeiten.</string>
+    <string name="ocr_offer_go">Text erkennen</string>
 </resources>

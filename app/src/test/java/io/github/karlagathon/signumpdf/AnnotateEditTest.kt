@@ -128,4 +128,81 @@ class AnnotateEditTest {
             assertTrue(res.fontNames.any { res.getFont(it).name.contains("Serif") })
         }
     }
+
+    /** Text drawn inside a form XObject (as Word/InDesign exports do). */
+    private fun nestedDoc(): File {
+        val f = File(dir, "nested.pdf")
+        PDDocument().use { d ->
+            val p = PDPage(PDRectangle.A4); d.addPage(p)
+            val font = PdfEngine.loadFont(d)
+            val form = com.tom_roush.pdfbox.pdmodel.graphics.form.PDFormXObject(d)
+            form.bBox = PDRectangle(0f, 0f, 400f, 100f)
+            form.resources = com.tom_roush.pdfbox.pdmodel.PDResources()
+            PDPageContentStream(d, form).use { cs ->
+                cs.beginText(); cs.setFont(font, 14f); cs.newLineAtOffset(10f, 50f); cs.showText("Nested form text line"); cs.endText()
+            }
+            PDPageContentStream(d, p).use { cs ->
+                cs.saveGraphicsState(); cs.transform(com.tom_roush.pdfbox.util.Matrix.getTranslateInstance(60f, 600f)); cs.drawForm(form); cs.restoreGraphicsState()
+            }
+            d.save(f)
+        }
+        return f
+    }
+
+    @Test fun nestedTextIsSelectableAndBecomesEditable() {
+        val src = nestedDoc()
+        val sc = PdfEngine.scanPage(src, 0)
+        assertTrue("no top-level runs before", sc.runs.isEmpty())
+        val sel = sc.chars.joinToString("") { (if (it.spaceBefore) " " else "") + it.text }
+        assertEquals("Nested form text line", sel)
+        // char boxes sit where the text is drawn: x ~ 70.., display y ~ 842-650 = 192
+        assertTrue(sc.chars.first().box.left in 65f..75f)
+        assertTrue(sc.chars.first().box.bottom in 185f..200f)
+        val flat = File(dir, "flat.pdf")
+        assertTrue(PdfTools.inlineForms(src, flat, 0))
+        val run = PdfEngine.scanPage(flat, 0).runs.single()
+        assertEquals("Nested form text line", run.text)
+        assertEquals(sc.chars.first().box.left, run.bounds.left, 1.5f)    // same place on the page
+        val out = File(dir, "nested-edited.pdf")
+        assertTrue(PdfEngine.replaceText(flat, out, 0, run.opIndices, "Edited nested line").verified)
+        val t = text(out)
+        assertTrue(t.contains("Edited nested line")); assertFalse(t.contains("Nested form text"))
+    }
+
+    @Test fun scannedOcrTextIsEditedVisibly() {
+        // a "scan": OCR-style invisible text over an image
+        val f = File(dir, "scan.pdf")
+        PDDocument().use { d ->
+            val p = PDPage(PDRectangle.A4); d.addPage(p)
+            val font = PdfEngine.loadFont(d)
+            PDPageContentStream(d, p).use { cs ->
+                cs.beginText(); cs.setRenderingMode(com.tom_roush.pdfbox.pdmodel.graphics.state.RenderingMode.NEITHER)
+                cs.setFont(font, 14f); cs.newLineAtOffset(72f, 700f); cs.showText("Scanned invoice 4711"); cs.endText()
+            }
+            d.save(f)
+        }
+        val run = PdfEngine.scanPage(f, 0).runs.single()
+        assertTrue(run.invisible)
+        val out = File(dir, "scan-edited.pdf")
+        val r = PdfEngine.replaceText(f, out, 0, run.opIndices, "Scanned invoice 4712")
+        assertEquals(EditMode.SCAN_COVERED, r.mode); assertTrue(r.verified)
+        val after = PdfEngine.scanPage(out, 0).runs.single { it.text.contains("4712") }
+        assertFalse("new text must be visible", after.invisible)
+    }
+
+    @Test fun tableOfContentsReflowsAsEntries() {
+        val f = File(dir, "toc.pdf")
+        PDDocument().use { d ->
+            val p = PDPage(PDRectangle.A4); d.addPage(p)
+            val font = PdfEngine.loadFont(d)
+            PDPageContentStream(d, p).use { cs ->
+                listOf("Introduction ........................ 1", "Indications for use ................. 1", "Contraindications ................... 2", "Adverse effects ..................... 2")
+                    .forEachIndexed { i, t -> cs.beginText(); cs.setFont(font, 11f); cs.newLineAtOffset(72f, 700f - i * 16f); cs.showText(t); cs.endText() }
+            }
+            d.save(f)
+        }
+        val blocks = io.github.karlagathon.signumpdf.read.Reflow.extract(f)
+        val toc = blocks.filter { it.type == io.github.karlagathon.signumpdf.read.BlockType.TOC_ENTRY }
+        assertEquals(listOf("Introduction\t1", "Indications for use\t1", "Contraindications\t2", "Adverse effects\t2"), toc.map { it.text })
+    }
 }

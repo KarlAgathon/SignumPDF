@@ -262,10 +262,11 @@ fun WorkspaceScreen(scr: Screen.Workspace) {
                     st.selected = null
                     if (st.mode == WsMode.EDIT) loadScan(page) { sc ->
                         val img = sc.images.lastOrNull { it.bounds.contains(x, y) }
-                        val run = sc.runs.firstOrNull { it.bounds.contains(x, y, 2f) }
+                        val onText = sc.runs.any { it.bounds.contains(x, y, 2f) } || sc.chars.any { it.box.contains(x, y, 2f) }
                         when {
-                            run != null -> st.inlineEdit = InlineEdit(page, run, run.text, run.fontName.contains("Bold", true), 1f, null)
+                            onText -> actions.editAt(page, x, y)
                             img != null -> st.nativeSel = NativeSel(page, img, img.bounds)
+                            !sc.hasText && sc.chars.isEmpty() -> st.ocrOffer = true
                         }
                     }
                 }
@@ -276,8 +277,11 @@ fun WorkspaceScreen(scr: Screen.Workspace) {
                     place(Overlay(newId(), k, page, x, y, 140f, if (flat) 24f else 90f, color = st.shapeColor, strokeWidth = st.shapeWidth, lockAspect = false), page, x, y)
                 }
                 Tool.HIGHLIGHT, Tool.UNDERLINE, Tool.STRIKE -> loadScan(page) { sc ->
-                    val run = sc.runs.firstOrNull { it.bounds.contains(x, y, 2f) }
-                    if (run == null) { App.toast(App.str(R.string.tap_on_text)); return@loadScan }
+                    // the whole line under the finger, from all readable text (also nested and OCR text)
+                    val hitChar = charAt(sc, x, y)?.takeIf { sc.chars[it].box.contains(x, y, 6f) }
+                    if (hitChar == null) { App.toast(App.str(R.string.tap_on_text)); return@loadScan }
+                    val lineChars = sc.chars.filter { it.run == sc.chars[hitChar].run }
+                    val run = io.github.karlagathon.signumpdf.pdf.TextRun(emptyList(), "", io.github.karlagathon.signumpdf.pdf.RectF2(lineChars.minOf { it.box.left }, lineChars.minOf { it.box.top }, lineChars.maxOf { it.box.right }, lineChars.maxOf { it.box.bottom }), "", 0f, true)
                     val type = when (st.tool) { Tool.HIGHLIGHT -> MarkupType.HIGHLIGHT; Tool.UNDERLINE -> MarkupType.UNDERLINE; else -> MarkupType.STRIKEOUT }
                     val color = if (type == MarkupType.HIGHLIGHT || st.markColor != 0xFFFFEB3B.toInt()) st.markColor else 0xFFD32F2F.toInt()
                     App.launchBusy(App.str(R.string.applying)) { s.commitNative { a, b -> PdfTools.addMarkup(a, b, page, run.bounds, type, color) } }
@@ -344,14 +348,17 @@ fun WorkspaceScreen(scr: Screen.Workspace) {
         onObjectGesture = { st.objectGesture = it },
     )
 
+    LaunchedEffect(st.mode) { if (st.mode == WsMode.ANNOTATE && st.tool == Tool.SELECT) st.tool = Tool.SELECT_TEXT }
+
     BackHandler {
         when {
             st.sheet -> st.sheet = false
+            st.textSel != null -> st.textSel = null
             st.pendingPlace != null -> { st.pendingPlace = null; st.tool = Tool.SELECT }
             st.pendingField != null -> st.pendingField = null
             st.nativeSel != null -> st.nativeSel = null
             st.selected != null -> st.selected = null
-            st.tool != Tool.SELECT -> st.tool = Tool.SELECT
+            st.tool != Tool.SELECT && st.tool != Tool.SELECT_TEXT -> st.tool = if (st.mode == WsMode.ANNOTATE) Tool.SELECT_TEXT else Tool.SELECT
             else -> actions.close()
         }
     }
@@ -387,11 +394,27 @@ fun WorkspaceScreen(scr: Screen.Workspace) {
             listOf(WsMode.VIEW to R.string.mode_view, WsMode.EDIT to R.string.mode_edit, WsMode.ANNOTATE to R.string.annotate, WsMode.SIGN to R.string.mode_fill_sign).forEach { (m, l) ->
                 SButton(stringResource(l), {
                     if (st.mode != m) App.toast(App.str(when (m) { WsMode.VIEW -> R.string.mode_view_hint; WsMode.EDIT -> R.string.mode_edit_hint; WsMode.ANNOTATE -> R.string.mode_annotate_hint; else -> R.string.mode_sign_hint }))
-                    st.mode = m; st.tool = Tool.SELECT; st.selected = null; st.nativeSel = null; st.pendingPlace = null; st.inlineEdit = null
+                    st.mode = m; st.tool = if (m == WsMode.ANNOTATE) Tool.SELECT_TEXT else Tool.SELECT; st.selected = null; st.nativeSel = null; st.pendingPlace = null; st.inlineEdit = null
                 }, selected = st.mode == m, outlined = st.mode == m)
             }
         }
         HorizontalDivider(color = c.separator)
+
+        // ---------------- scanned document: offer text recognition so text can be selected, copied and edited
+        LaunchedEffect(s.id) {
+            val first = withContext(Dispatchers.IO) { runCatching { PdfEngine.scanPage(s.current.rev, 0) }.getOrNull() }
+            if (first != null && first.chars.isEmpty() && !first.hasText && first.images.isNotEmpty()) st.ocrOffer = true
+        }
+        if (st.ocrOffer) Row(
+            Modifier.fillMaxWidth().background(c.surface).padding(horizontal = 12.dp, vertical = 8.dp),
+            verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            Text(stringResource(R.string.ocr_offer), color = c.text, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
+            SButton(stringResource(R.string.ocr_offer_go), {
+                st.ocrOffer = false; actions.runOcr(s.geoms.indices.toList(), OcrOutput.SEARCHABLE, false)
+            }, outlined = true)
+            ToolButton(Icons.Outlined.Close, stringResource(R.string.cancel), { st.ocrOffer = false })
+        }
 
         // ---------------- document
         BoxWithConstraints(
@@ -434,7 +457,8 @@ fun WorkspaceScreen(scr: Screen.Workspace) {
                             inkMode = st.tool == Tool.INK, inkColor = st.penColor(), inkWidth = st.inkWidth,
                             nativeSel = ns?.let { it.img to it.bounds }, cb = cb,
                             textSel = st.textSel, inline = st.inlineEdit,
-                            selectEnabled = st.tool == Tool.SELECT && st.mode != WsMode.REDACT && st.inlineEdit == null && st.pendingPlace == null,
+                            selectEnabled = (st.tool == Tool.SELECT || st.tool == Tool.SELECT_TEXT) && st.mode != WsMode.REDACT && st.pendingPlace == null,
+                            dragSelect = st.tool == Tool.SELECT_TEXT && st.mode == WsMode.ANNOTATE,
                         )
                     }
                 }
@@ -581,6 +605,7 @@ fun WorkspaceScreen(scr: Screen.Workspace) {
                                 paste(); more()
                             }
                             WsMode.ANNOTATE -> {
+                                ToolButton(Icons.Outlined.TextFields, stringResource(R.string.select_text), { st.tool = Tool.SELECT_TEXT; App.toast(App.str(R.string.select_text_hint)) }, selected = st.tool == Tool.SELECT_TEXT)
                                 ToolButton(Icons.Outlined.HighlightAlt, stringResource(R.string.highlight), { st.tool = Tool.HIGHLIGHT }, selected = st.tool == Tool.HIGHLIGHT)
                                 ToolButton(Icons.Outlined.FormatUnderlined, stringResource(R.string.underline), { st.tool = Tool.UNDERLINE }, selected = st.tool == Tool.UNDERLINE)
                                 ToolButton(Icons.Outlined.FormatStrikethrough, stringResource(R.string.strikeout), { st.tool = Tool.STRIKE }, selected = st.tool == Tool.STRIKE)
@@ -619,9 +644,9 @@ fun WorkspaceScreen(scr: Screen.Workspace) {
                     }
                 }
             }
-            if (st.tool != Tool.SELECT && st.tool != Tool.INK && st.pendingPlace == null && st.selected == null) {
+            if (st.tool != Tool.SELECT && st.tool != Tool.INK && st.pendingPlace == null && st.selected == null && st.textSel == null) {
                 Text(
-                    stringResource(R.string.tool_active_hint), color = c.muted, style = MaterialTheme.typography.bodySmall,
+                    stringResource(if (st.tool == Tool.SELECT_TEXT) R.string.select_text_hint else R.string.tool_active_hint), color = c.muted, style = MaterialTheme.typography.bodySmall,
                     maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(horizontal = Dims.margin, vertical = 2.dp),
                 )
             }

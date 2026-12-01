@@ -806,4 +806,82 @@ object PdfTools {
         d.save(out)
         out
     }
+
+    // ------------------------------------------------------------------ make nested text editable
+
+    /**
+     * Copies the content of form XObjects used on the page into the page's own content stream (q, cm, BBox clip,
+     * the form's operators with resources renamed into the page, Q). The page looks the same, but all text is
+     * then top-level content that can be edited line by line. Returns false when the page has no forms.
+     */
+    fun inlineForms(src: File, out: File, pageIndex: Int, password: String? = null): Boolean = PdfEngine.withDoc(src, password) { d ->
+        val page = d.getPage(pageIndex)
+        val pageRes = page.resources ?: return@withDoc false
+        var counter = 0
+        var changed = false
+        val catFor = mapOf(
+            "Tf" to COSName.FONT, "gs" to COSName.EXT_G_STATE, "Do" to COSName.XOBJECT, "cs" to COSName.COLORSPACE,
+            "CS" to COSName.COLORSPACE, "sh" to COSName.SHADING, "scn" to COSName.PATTERN, "SCN" to COSName.PATTERN,
+            "BDC" to COSName.PROPERTIES, "DP" to COSName.PROPERTIES,
+        )
+        fun importName(cat: COSName, name: COSName, from: PDResources): COSName {
+            val sd = from.cosObject.getCOSDictionary(cat) ?: return name
+            val v = sd.getItem(name) ?: return name
+            val dd = pageRes.cosObject.getCOSDictionary(cat) ?: COSDictionary().also { pageRes.cosObject.setItem(cat, it) }
+            var n: COSName
+            do { n = COSName.getPDFName("Sg${counter++}") } while (dd.containsKey(n))
+            dd.setItem(n, v)
+            return n
+        }
+        fun process(tokens: List<Any>, res: PDResources, depth: Int, outTok: MutableList<Any>) {
+            val operands = ArrayList<Any>()
+            for (t in tokens) {
+                if (t !is com.tom_roush.pdfbox.contentstream.operator.Operator) { operands += t; continue }
+                val op = t.name
+                if (op == "Do" && depth < 5) {
+                    val nm = operands.lastOrNull() as? COSName
+                    val x = nm?.let { runCatching { res.getXObject(it) }.getOrNull() }
+                    if (x is PDFormXObject) {
+                        val ft = runCatching { com.tom_roush.pdfbox.pdfparser.PDFStreamParser(x).let { p -> p.parse(); p.tokens } }.getOrNull()
+                        if (ft != null) {
+                            val m = x.matrix
+                            outTok += com.tom_roush.pdfbox.contentstream.operator.Operator.getOperator("q")
+                            listOf(m.scaleX, m.shearY, m.shearX, m.scaleY, m.translateX, m.translateY).forEach { outTok += com.tom_roush.pdfbox.cos.COSFloat(it) }
+                            outTok += com.tom_roush.pdfbox.contentstream.operator.Operator.getOperator("cm")
+                            x.bBox?.let { bb ->
+                                listOf(bb.lowerLeftX, bb.lowerLeftY, bb.width, bb.height).forEach { outTok += com.tom_roush.pdfbox.cos.COSFloat(it) }
+                                outTok += com.tom_roush.pdfbox.contentstream.operator.Operator.getOperator("re")
+                                outTok += com.tom_roush.pdfbox.contentstream.operator.Operator.getOperator("W")
+                                outTok += com.tom_roush.pdfbox.contentstream.operator.Operator.getOperator("n")
+                            }
+                            process(ft, x.resources ?: res, depth + 1, outTok)
+                            outTok += com.tom_roush.pdfbox.contentstream.operator.Operator.getOperator("Q")
+                            operands.clear(); changed = true
+                            continue
+                        }
+                    }
+                }
+                if (depth > 0) {
+                    val cat = catFor[op]
+                    if (cat != null) for (i in operands.indices) {
+                        val o = operands[i]
+                        if (o is COSName && !(cat == COSName.COLORSPACE && o.name in setOf("DeviceRGB", "DeviceGray", "DeviceCMYK", "Pattern"))) {
+                            operands[i] = importName(cat, o, res)
+                        }
+                    }
+                }
+                outTok.addAll(operands); outTok += t; operands.clear()
+            }
+            outTok.addAll(operands)
+        }
+        val tokens = com.tom_roush.pdfbox.pdfparser.PDFStreamParser(page).let { p -> p.parse(); p.tokens }
+        val outTok = ArrayList<Any>()
+        process(tokens, pageRes, 0, outTok)
+        if (!changed) return@withDoc false
+        val stream = com.tom_roush.pdfbox.pdmodel.common.PDStream(d)
+        stream.createOutputStream(COSName.FLATE_DECODE).use { os -> com.tom_roush.pdfbox.pdfwriter.ContentStreamWriter(os).writeTokens(outTok) }
+        page.setContents(stream)
+        PdfEngine.saveVerified(d, out)
+        true
+    }
 }

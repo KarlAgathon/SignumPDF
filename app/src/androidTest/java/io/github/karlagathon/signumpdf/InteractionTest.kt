@@ -155,20 +155,35 @@ class InteractionTest {
         ui { Sessions.close(id); App.home() }
     }
 
-    @Test fun c_inlineEditOnPage() {
+    @Test fun c_editBoxOnTap() {
         val id = open(WsMode.EDIT)
         val s = Sessions.get(id)!!
         val k = scale()
         page().performTouchInput { click(Offset(100f * k, lineY(2) * k)) }
-        rule.waitUntil(10_000) { rule.onAllNodes(hasSetTextAction()).fetchSemanticsNodes().isNotEmpty() }
-        shot("32_inline_edit")
-        rule.onAllNodes(hasSetTextAction())[0].performTextReplacement("Edited directly on the page")
+        rule.waitUntil(15_000) { rule.onAllNodes(hasSetTextAction()).fetchSemanticsNodes().isNotEmpty() }
+        shot("32_edit_box")
+        rule.onAllNodes(hasSetTextAction())[0].performTextReplacement("Edited in the box")
         val before = s.current.rev.name
-        rule.onNodeWithText("Apply").performClick()
+        rule.onNodeWithText("Save").performClick()
         waitRev(id, before)
         val t = PdfEngine.withDoc(s.current.rev) { PDFTextStripper().getText(it) }
-        assertTrue(t.contains("Edited directly on the page")); assertFalse(t.contains("Editable third line"))
-        shot("33_inline_edit_saved")
+        assertTrue(t.contains("Edited in the box")); assertFalse(t.contains("Editable third line"))
+        shot("33_edit_saved")
+        ui { Sessions.close(id); App.home() }
+    }
+
+    @Test fun e_annotateSelectByDragThenHighlight() {
+        val id = open(WsMode.ANNOTATE)
+        val s = Sessions.get(id)!!
+        Thread.sleep(1500)
+        val k = scale()
+        page().performTouchInput { swipe(Offset(70f * k, lineY(1) * k), Offset(260f * k, lineY(1) * k), 600) }
+        rule.waitUntil(10_000) { rule.onAllNodesWithText("Copy").fetchSemanticsNodes().isNotEmpty() }
+        shot("35_annotate_drag_selection")
+        val before = s.current.rev.name
+        rule.onNodeWithText("Highlight").performClick()
+        waitRev(id, before)
+        PdfEngine.withDoc(s.current.rev) { d -> assertEquals("Highlight", d.getPage(0).annotations.single().subtype) }
         ui { Sessions.close(id); App.home() }
     }
 

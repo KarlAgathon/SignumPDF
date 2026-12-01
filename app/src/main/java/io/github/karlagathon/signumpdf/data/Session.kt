@@ -41,6 +41,9 @@ class DocumentSession(
     var sourceWritable: Boolean,
     var password: String?,
 ) {
+    /** Opened from Signum's private Recents copy because the original was no longer reachable. */
+    var openedFromCopy = false
+
     var name by mutableStateOf(name)
     val history = mutableStateListOf<HistEntry>()
     var pointer by mutableIntStateOf(0)
@@ -148,7 +151,7 @@ sealed class OpenResult {
     data class Error(val reason: String) : OpenResult()
 }
 
-class PendingOpen(val dir: File, val uri: Uri?, val name: String, val writable: Boolean, val source: File)
+class PendingOpen(val dir: File, val uri: Uri?, val name: String, val writable: Boolean, val source: File, val fromCopy: Boolean = false)
 
 object Sessions {
     private val map = HashMap<String, DocumentSession>()
@@ -160,14 +163,20 @@ object Sessions {
         val id = UUID.randomUUID().toString().take(12)
         val dir = File(root(ctx), id).apply { mkdirs() }
         val src = File(dir, "source.pdf")
+        RecentCopies.init(ctx)
+        var fromCopy = false
         try {
             FileIO.copyToFile(ctx, uri, src)
         } catch (e: Exception) {
-            dir.deleteRecursively(); return@withContext OpenResult.Error("read")
+            // the sharing app's temporary permission has expired: use Signum's private copy if there is one
+            val copy = RecentCopies.fileFor(uri.toString())
+            if (copy != null && copy.exists() && copy.length() > 0) { copy.copyTo(src, overwrite = true); fromCopy = true }
+            else { dir.deleteRecursively(); return@withContext OpenResult.Error("read") }
         }
         if (!FileIO.looksLikePdf(src)) { dir.deleteRecursively(); return@withContext OpenResult.Error("notpdf") }
-        FileIO.persist(ctx, uri)
-        val pending = PendingOpen(dir, uri, m.name.let { if (it.endsWith(".pdf", true)) it else "$it.pdf" }, m.writable, src)
+        if (!fromCopy) { FileIO.persist(ctx, uri); RecentCopies.remember(ctx, uri, src) }
+        val recentName = Prefs.recents.firstOrNull { it.uri == uri.toString() }?.name
+        val pending = PendingOpen(dir, uri, (if (fromCopy && recentName != null) recentName else m.name).let { if (it.endsWith(".pdf", true)) it else "$it.pdf" }, m.writable && !fromCopy, src, fromCopy)
         if (PdfEngine.needsPassword(src)) return@withContext OpenResult.NeedPassword(pending)
         Prefs.addRecent(RecentDoc(uri.toString(), pending.name, m.size, "application/pdf", System.currentTimeMillis()))
         finish(pending, null)
@@ -200,6 +209,7 @@ object Sessions {
             p.dir.deleteRecursively(); return OpenResult.Error("damaged")
         }
         val s = DocumentSession(p.dir.name, p.dir, p.uri, p.name, p.writable, password)
+        s.openedFromCopy = p.fromCopy
         s.history.add(HistEntry(rev0, emptyList()))
         try { s.reload(rev0) } catch (e: Throwable) { p.dir.deleteRecursively(); return OpenResult.Error("render") }
         s.persistDraft()

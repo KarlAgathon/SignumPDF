@@ -173,22 +173,42 @@ fun WorkspaceDialogs(st: WsState, a: DocActions, list: LazyListState, scope: Cor
 
         is Dlg.EditRun -> {
             var text by remember(d) { mutableStateOf(d.run.text) }
-            SignumDialog(stringResource(R.string.edit_text), dismiss, stringResource(R.string.replace), {
+            val wasBold = d.run.fontName.contains("Bold", true)
+            var bold by remember(d) { mutableStateOf(wasBold) }
+            var sizeF by remember(d) { mutableFloatStateOf(1f) }
+            var color by remember(d) { mutableStateOf<Int?>(null) }
+            SignumDialog(stringResource(R.string.edit_text), dismiss, stringResource(R.string.save), {
                 st.dialog = null
+                val styled = bold != wasBold || sizeF != 1f || color != null
+                if (text == d.run.text && !styled && !d.run.invisible) return@SignumDialog
                 App.launchBusy(App.str(R.string.applying)) {
                     var res: io.github.karlagathon.signumpdf.pdf.EditResult? = null
-                    s.commitNative { src, out -> res = PdfEngine.replaceText(src, out, d.page, d.run.opIndices, text) }
+                    s.commitNative { src, out ->
+                        res = PdfEngine.replaceText(src, out, d.page, d.run.opIndices, text,
+                            format = if (styled) io.github.karlagathon.signumpdf.pdf.TextFormat(bold, sizeF, color) else null)
+                    }
                     val r = res!!
-                    App.info = App.str(if (r.mode == EditMode.NATIVE) R.string.edit_native_ok else R.string.edit_substituted, r.note.ifEmpty { "?" }) +
-                        if (!r.verified) "\n" + App.str(R.string.edit_verify_warn) else ""
+                    when {
+                        !r.verified -> App.info = App.str(R.string.edit_verify_warn)
+                        r.mode == EditMode.SCAN_COVERED -> App.info = App.str(R.string.edit_scan_covered)
+                        r.mode == EditMode.SUBSTITUTED && !styled -> App.toast(App.str(R.string.edit_substituted_short))
+                        else -> App.toast(App.str(R.string.edit_saved_short))
+                    }
                 }
             }, extraLabel = stringResource(R.string.delete), onExtra = {
                 st.dialog = null
                 App.launchBusy(App.str(R.string.applying)) { s.commitNative { src, out -> PdfEngine.replaceText(src, out, d.page, d.run.opIndices, "") } }
             }) {
-                Hint(stringResource(R.string.edit_text_hint, d.run.fontName.ifEmpty { "?" }, d.run.fontSize.toInt()))
                 if (!d.run.unicodeComplete) Text(stringResource(R.string.edit_no_unicode), color = c.error)
                 STextField(text, { text = it }, stringResource(R.string.text), singleLine = false)
+                Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+                    SButton(stringResource(R.string.bold), { bold = !bold }, selected = bold)
+                    SButton("A−", { sizeF = (sizeF - 0.1f).coerceAtLeast(0.4f) })
+                    Text("${(sizeF * 100).toInt()} %", color = c.text2)
+                    SButton("A+", { sizeF = (sizeF + 0.1f).coerceAtMost(4f) })
+                }
+                PaletteRow(color ?: 0xFF000000.toInt()) { color = it }
+                Hint(if (d.run.invisible) stringResource(R.string.edit_scan_hint) else stringResource(R.string.edit_text_hint, d.run.fontName.ifEmpty { "?" }, d.run.fontSize.toInt()))
             }
         }
 

@@ -55,6 +55,45 @@ object PdfEngine {
     fun fontStream(bold: Boolean = false): InputStream =
         app.assets.open(if (bold) "fonts/DejaVuSans-Bold.ttf" else "fonts/DejaVuSans.ttf")
 
+    /**
+     * Every character on the page that a text extractor can read – also text inside nested form XObjects,
+     * annotations-free page content and the invisible OCR layer – in reading order, one group per line.
+     */
+    fun selectableChars(d: PDDocument, pageIndex: Int, g: PageGeom): List<CharBox> {
+        val out = ArrayList<CharBox>()
+        var line = -1
+        val st = object : com.tom_roush.pdfbox.text.PDFTextStripper() {
+            override fun writeString(text: String, positions: MutableList<com.tom_roush.pdfbox.text.TextPosition>) {
+                line++
+                var gapNext = false
+                var prevRight = Float.NaN; var prevSize = 0f
+                for (tp in positions) {
+                    val u = tp.unicode ?: continue
+                    if (u.isBlank()) { gapNext = true; continue }
+                    val m = tp.textMatrix
+                    val a = m.scaleX; val b = m.shearY; val c = m.shearX; val dd = m.scaleY
+                    val hu = kotlin.math.hypot(a.toDouble(), b.toDouble()).toFloat().coerceAtLeast(0.001f)
+                    val hv = kotlin.math.hypot(c.toDouble(), dd.toDouble()).toFloat().coerceAtLeast(0.001f)
+                    val ux = a / hu; val uy = b / hu; val vx = c / hv; val vy = dd / hv
+                    val w = tp.widthDirAdj.coerceAtLeast(hv * 0.2f)
+                    val ox = m.translateX; val oy = m.translateY
+                    val pts = listOf(
+                        floatArrayOf(ox - vx * hv * 0.22f, oy - vy * hv * 0.22f), floatArrayOf(ox + ux * w - vx * hv * 0.22f, oy + uy * w - vy * hv * 0.22f),
+                        floatArrayOf(ox + vx * hv * 0.9f, oy + vy * hv * 0.9f), floatArrayOf(ox + ux * w + vx * hv * 0.9f, oy + uy * w + vy * hv * 0.9f),
+                    ).map { g.toDisplay(it[0], it[1]) }
+                    val box = RectF2(pts.minOf { it[0] }, pts.minOf { it[1] }, pts.maxOf { it[0] }, pts.maxOf { it[1] })
+                    val gap = gapNext || (!prevRight.isNaN() && box.left - prevRight > prevSize * 0.18f)
+                    out += CharBox(u, box, line, gap && out.lastOrNull()?.run == line)
+                    gapNext = false; prevRight = box.right; prevSize = hv
+                }
+            }
+        }
+        st.sortByPosition = true
+        st.startPage = pageIndex + 1; st.endPage = pageIndex + 1
+        runCatching { st.getText(d) }
+        return out
+    }
+
     fun loadFont(doc: PDDocument, bold: Boolean = false): PDType0Font = fontStream(bold).use { PDType0Font.load(doc, it) }
 
     /** Bundled DejaVu faces (Bitstream Vera licence): DejaVuSans, DejaVuSans-Bold, DejaVuSerif, DejaVuSerif-Bold, DejaVuSansMono. */
@@ -122,16 +161,7 @@ object PdfEngine {
         val sc = ContentScanner(page, g).scan()
         val pairs = sc.runs()
         val runs = pairs.map { it.first }
-        val chars = ArrayList<CharBox>()
-        pairs.forEachIndexed { ri, (_, glyphs) ->
-            glyphs.forEachIndexed { gi, gl ->
-                val u = gl.unicode ?: return@forEachIndexed
-                if (u.isBlank()) return@forEachIndexed
-                val prev = glyphs.getOrNull(gi - 1)
-                val gap = prev != null && (prev.unicode?.isBlank() == true || gl.x0 - prev.x1 > prev.size * 0.18f)
-                chars += CharBox(u, RectF2(gl.x0, gl.y0, gl.x1, gl.y1), ri, gap)
-            }
-        }
+        val chars = selectableChars(d, pageIndex, g)
         val imgs = sc.images.map { ImageObj(it.opIndex, it.bounds, it.pxW, it.pxH) }
         val links = runCatching {
             page.annotations.filterIsInstance<PDAnnotationLink>().mapNotNull { l ->
@@ -215,7 +245,8 @@ object PdfEngine {
             val before = pageText(d, pageIndex)
             val t = tokens(page)
             val font = glyphs.first().font
-            val native = if (format == null && glyphs.all { it.font === font }) encodeNative(font, newText) else null
+            val scanned = run.first.invisible
+            val native = if (format == null && !scanned && glyphs.all { it.font === font }) encodeNative(font, newText) else null
             val mode: EditMode
             if (native != null) {
                 setOpText(t, opIndices.first(), native)
@@ -231,15 +262,23 @@ object PdfEngine {
                     val newFont = loadFont(d, format?.bold ?: run.first.fontName.contains("Bold", ignoreCase = true))
                     val k = format?.sizeFactor ?: 1f
                     PDPageContentStream(d, page, PDPageContentStream.AppendMode.APPEND, true, true).use { cs ->
+                        if (scanned) {
+                            // OCR text sits over a picture: cover the old picture text, then write visible text
+                            val b = run.first.bounds
+                            val c1 = g.toUser(b.left - 1f, b.top - 1f); val c2 = g.toUser(b.right + 1f, b.bottom + 1f)
+                            cs.setNonStrokingColor(1f, 1f, 1f)
+                            cs.addRect(minOf(c1[0], c2[0]), minOf(c1[1], c2[1]), kotlin.math.abs(c2[0] - c1[0]), kotlin.math.abs(c2[1] - c1[1])); cs.fill()
+                        }
                         cs.beginText()
+                        if (scanned) cs.setRenderingMode(com.tom_roush.pdfbox.pdmodel.graphics.state.RenderingMode.FILL)
                         cs.setFont(newFont, 1f)
-                        setFill(cs, format?.color ?: f.color)
+                        setFill(cs, format?.color ?: if (scanned) 0xFF000000.toInt() else f.color)
                         cs.setTextMatrix(Matrix(m[0] * k, m[1] * k, m[2] * k, m[3] * k, m[4], m[5]))
                         cs.showText(newText)
                         cs.endText()
                     }
                 }
-                mode = EditMode.SUBSTITUTED
+                mode = if (scanned) EditMode.SCAN_COVERED else EditMode.SUBSTITUTED
             }
             saveVerified(d, out)
             // verification: new text extractable, old occurrence removed

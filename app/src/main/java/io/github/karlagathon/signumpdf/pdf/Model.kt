@@ -118,6 +118,8 @@ data class TextRun(
     val fontName: String,
     val fontSize: Float,
     val unicodeComplete: Boolean,
+    /** Invisible text (OCR layer over a scanned image): editing it must also change what is visible. */
+    val invisible: Boolean = false,
 )
 
 /** An existing image XObject drawn directly in the page content stream. */
@@ -142,7 +144,7 @@ data class DocInfo(
     val canModify: Boolean,
 )
 
-enum class EditMode { NATIVE, SUBSTITUTED }
+enum class EditMode { NATIVE, SUBSTITUTED, SCAN_COVERED }
 data class EditResult(val mode: EditMode, val verified: Boolean, val note: String = "")
 
 class PdfPasswordException : Exception("password")

@@ -74,11 +74,11 @@ object Prefs {
         storeRecents()
     }
 
-    fun removeRecent(uri: String) { recents = recents.filter { it.uri != uri }; storeRecents() }
+    fun removeRecent(uri: String) { recents = recents.filter { it.uri != uri }; storeRecents(); RecentCopies.delete(uri) }
     fun renameRecent(uri: String, newName: String) {
         recents = recents.map { if (it.uri == uri) it.copy(name = newName) else it }; storeRecents()
     }
-    fun clearRecents() { recents = emptyList(); storeRecents() }
+    fun clearRecents() { recents = emptyList(); storeRecents(); RecentCopies.clear() }
 
     fun readingPosition(key: String): Int = sp.getInt("pos_$key", 0)
     fun setReadingPosition(key: String, v: Int) { sp.edit().putInt("pos_$key", v).apply() }
