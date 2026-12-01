@@ -1,3 +1,33 @@
+SIGNUM PDF 1.0.3 (versionCode 4) – update, installs over 1.0.x (same SIGNUM key, data kept)
+
+CHANGED
+- No more View / Edit / Annotate / Fill & Sign modes. The document is always open for reading; one toolbar
+  gives Signature, Text, Draw, Shape, Note, Image, Date, Forms, Search, Smart Read, More. Save / Print / Share
+  stay in More. Documents that do not allow changes show a reduced bar (Search, Smart Read, Print, More).
+- A plain tap on text no longer opens an editor (taps follow links). Text is changed through selection.
+- Long-press a word selects it; drag to extend. A floating menu appears next to the selection (above it, or
+  below when there is no room): Comment, Highlight, Underline, Strike out, colour; Edit text, Copy text,
+  Read aloud. Tap outside to close it.
+- Edit text shows only the selected text. Saving changes only that part; the rest of the line stays as it is.
+  Bold, size and colour apply to the selected part.
+- Read aloud uses the phone's installed text-to-speech voice; no network voices are requested.
+
+SMART READ (reflow)
+- Keeps the document's look: heading sizes and colours, bold and italic words, coloured text.
+- Pictures appear in place (icons and photos, sized like in the PDF).
+- Sections can be collapsed and expanded (tap the heading); the Sections menu jumps to any heading and has
+  Expand all / Collapse all.
+- White paper by default; dark and sepia remain in the reading settings.
+- Fully offline, no AI: the text is never summarised or reworded.
+
+KNOWN LIMITS
+- Smart Read does not yet draw coloured warning boxes or table grids (vector graphics); their text appears as
+  normal paragraphs, tables are flagged "layout uncertain" with a link to the original page.
+- Pictures on rotated pages may be placed a little off in Smart Read.
+- Read aloud needs an installed offline voice (Android Settings > Text-to-speech).
+- Not tested on a physical printer or phone by the developer pipeline (emulator only).
+
+
 SIGNUM PDF 1.0.1 (versionCode 2) – update, installs over 1.0.0 (same SIGNUM key, data kept)
 
 FIXED
