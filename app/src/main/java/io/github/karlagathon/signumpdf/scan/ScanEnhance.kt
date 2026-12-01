@@ -6,7 +6,7 @@ import kotlin.math.pow
 import kotlin.math.roundToInt
 
 /** How a scanned page should look. */
-enum class ScanFilter { SCAN, GRAY, BW, ORIGINAL }
+enum class ScanFilter { SCAN, GRAY, BW, ORIGINAL, WHITEBOARD }
 
 /**
  * "Scanned, not photographed": estimates the paper colour across the page (bright 15 % of every block, smoothed),
@@ -60,6 +60,14 @@ object ScanEnhance {
                         var r = lut[(nr * 255).roundToInt()]; var g = lut[(ng * 255).roundToInt()]; var b = lut[(nb * 255).roundToInt()]
                         val m = (r + g + b) / 3f // a little more colour for stamps and logos
                         r = (m + (r - m) * 1.15f).coerceIn(0f, 1f); g = (m + (g - m) * 1.15f).coerceIn(0f, 1f); b = (m + (b - m) * 1.15f).coerceIn(0f, 1f)
+                        argb(r, g, b)
+                    }
+                    ScanFilter.WHITEBOARD -> {
+                        // the board becomes pure white (glare and grey haze gone), marker colours get stronger
+                        fun wb(v: Float) = if (v >= 0.78f) 1f else (v / 0.78f).pow(1.6f)
+                        var r = wb(nr); var g = wb(ng); var b = wb(nb)
+                        val m = (r + g + b) / 3f
+                        r = (m + (r - m) * 1.7f).coerceIn(0f, 1f); g = (m + (g - m) * 1.7f).coerceIn(0f, 1f); b = (m + (b - m) * 1.7f).coerceIn(0f, 1f)
                         argb(r, g, b)
                     }
                     ScanFilter.GRAY -> { val l = lut[((0.299f * nr + 0.587f * ng + 0.114f * nb) * 255).roundToInt()]; argb(l, l, l) }

@@ -511,8 +511,8 @@
     <string name="scan_card_back_btn">Scan back side</string>
     <string name="scan_start">Scan</string>
     <string name="scan_more">Scan more pages</string>
-    <string name="scan_smart">Smart scanner</string>
-    <string name="scan_smart_sub">Finds the page edges live, captures automatically and straightens the page. Runs on the phone (Google Play services). Off = your camera app.</string>
+    <string name="scan_smart">Google scanner</string>
+    <string name="scan_smart_sub">Use the Google Play services scanner instead of Signum\'s own camera.</string>
     <string name="scan_smart_unavailable">Smart scanner is not available on this phone – using the camera app.</string>
     <string name="scan_kind_doc">Document</string>
     <string name="scan_kind_card">ID card</string>
@@ -580,4 +580,24 @@
     <string name="erase_nothing">Nothing to delete was found in this area. If it is text in a picture, recognise the page first.</string>
     <string name="erase_done">Deleted from the document (%1$d parts)</string>
     <string name="erase_done_partly">Deleted (%1$d parts); drawings that only partly overlapped the area are covered white</string>
+    <string name="camera_failed">The photo could not be taken</string>
+    <string name="cam_auto_on">Auto</string>
+    <string name="cam_auto_off">Manual</string>
+    <string name="cam_flash">Flash</string>
+    <string name="cam_capturing">Capturing… hold steady</string>
+    <string name="cam_looking">Looking for the document…</string>
+    <string name="cam_hold">Hold steady – captures automatically</string>
+    <string name="cam_tap">Tap the button to capture</string>
+    <string name="scan_kind_whiteboard">Whiteboard</string>
+    <string name="scan_kind_business">Business card</string>
+    <string name="f_whiteboard">Board</string>
+    <string name="card_contact">Business card</string>
+    <string name="card_save_contact">Save as contact</string>
+    <string name="no_contacts_app">No contacts app found</string>
+    <string name="card_name">Name</string>
+    <string name="card_company">Company</string>
+    <string name="card_phone">Phone</string>
+    <string name="card_email">Email</string>
+    <string name="card_web">Website</string>
+    <string name="card_address">Address</string>
 </resources>

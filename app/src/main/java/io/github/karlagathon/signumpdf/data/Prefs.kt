@@ -58,7 +58,7 @@ object Prefs {
     var flattenOnSave by mutableStateOf(true)
     var scanAutoEdges = true
     /** use the phone's smart document scanner (Google Play services, on-device) when available */
-    var scanSmart by mutableStateOf(true)
+    var scanSmart by mutableStateOf(false)
         private set
 
     fun init(ctx: Context) {
@@ -72,7 +72,7 @@ object Prefs {
         readTheme = runCatching { ReadTheme.valueOf(sp.getString("r_theme2", "LIGHT")!!) }.getOrDefault(ReadTheme.LIGHT)
         flattenOnSave = sp.getBoolean("flatten", true)
         scanAutoEdges = sp.getBoolean("scan_auto", true)
-        scanSmart = sp.getBoolean("scan_smart", true)
+        scanSmart = sp.getBoolean("scan_smart2", false)
         recents = loadRecents()
         toolbar = loadToolbar()
     }
@@ -80,7 +80,7 @@ object Prefs {
     fun setTheme(m: ThemeMode) { themeMode = m; sp.edit().putString("theme", m.name).apply() }
     fun setSignatureLock(on: Boolean) { signatureLock = on; sp.edit().putBoolean("sig_lock", on).apply() }
     fun putScanAutoEdges(on: Boolean) { scanAutoEdges = on; sp.edit().putBoolean("scan_auto", on).apply() }
-    fun putScanSmart(on: Boolean) { scanSmart = on; sp.edit().putBoolean("scan_smart", on).apply() }
+    fun putScanSmart(on: Boolean) { scanSmart = on; sp.edit().putBoolean("scan_smart2", on).apply() }
     fun setFlatten(on: Boolean) { flattenOnSave = on; sp.edit().putBoolean("flatten", on).apply() }
     fun saveReader() {
         sp.edit().putFloat("r_size", readFontSize).putFloat("r_line", readLineSpacing)
@@ -116,6 +116,9 @@ object Prefs {
     var dt24: Boolean
         get() = sp.getBoolean("dt_24", true)
         set(v) { sp.edit().putBoolean("dt_24", v).apply() }
+    var scanAutoCapture: Boolean
+        get() = sp.getBoolean("scan_autocap", true)
+        set(v) { sp.edit().putBoolean("scan_autocap", v).apply() }
     var permsAsked: Boolean
         get() = sp.getBoolean("perms_asked", false)
         set(v) { sp.edit().putBoolean("perms_asked", v).apply() }

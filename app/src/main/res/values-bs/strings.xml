@@ -510,8 +510,8 @@
     <string name="scan_card_back_btn">Skeniraj zadnju stranu</string>
     <string name="scan_start">Skeniraj</string>
     <string name="scan_more">Skeniraj još stranica</string>
-    <string name="scan_smart">Pametni skener</string>
-    <string name="scan_smart_sub">Pronalazi rubove stranice uživo, slika automatski i ispravlja stranicu. Radi na telefonu (Google Play servisi). Isključeno = tvoja aplikacija kamere.</string>
+    <string name="scan_smart">Google skener</string>
+    <string name="scan_smart_sub">Koristi skener Google Play servisa umjesto Signumove kamere.</string>
     <string name="scan_smart_unavailable">Pametni skener nije dostupan na ovom telefonu – koristi se aplikacija kamere.</string>
     <string name="scan_kind_doc">Dokument</string>
     <string name="scan_kind_card">Lična karta</string>
@@ -579,4 +579,24 @@
     <string name="erase_nothing">U ovom području nije pronađeno ništa za brisanje. Ako je to tekst na slici, prvo prepoznaj stranicu.</string>
     <string name="erase_done">Obrisano iz dokumenta (%1$d dijelova)</string>
     <string name="erase_done_partly">Obrisano (%1$d dijelova); crteži koji su samo djelimično u području prekriveni su bijelim</string>
+    <string name="camera_failed">Slika nije uspjela</string>
+    <string name="cam_auto_on">Auto</string>
+    <string name="cam_auto_off">Ručno</string>
+    <string name="cam_flash">Blic</string>
+    <string name="cam_capturing">Slikam… drži mirno</string>
+    <string name="cam_looking">Tražim dokument…</string>
+    <string name="cam_hold">Drži mirno – slika automatski</string>
+    <string name="cam_tap">Dodirni dugme za slikanje</string>
+    <string name="scan_kind_whiteboard">Whiteboard</string>
+    <string name="scan_kind_business">Vizitka</string>
+    <string name="f_whiteboard">Tabla</string>
+    <string name="card_contact">Vizitka</string>
+    <string name="card_save_contact">Sačuvaj kao kontakt</string>
+    <string name="no_contacts_app">Nema aplikacije za kontakte</string>
+    <string name="card_name">Ime</string>
+    <string name="card_company">Firma</string>
+    <string name="card_phone">Telefon</string>
+    <string name="card_email">Email</string>
+    <string name="card_web">Web stranica</string>
+    <string name="card_address">Adresa</string>
 </resources>

@@ -510,8 +510,8 @@
     <string name="scan_card_back_btn">Rückseite scannen</string>
     <string name="scan_start">Scannen</string>
     <string name="scan_more">Weitere Seiten scannen</string>
-    <string name="scan_smart">Intelligenter Scanner</string>
-    <string name="scan_smart_sub">Erkennt die Seitenränder live, löst automatisch aus und richtet die Seite gerade aus. Läuft auf dem Telefon (Google Play-Dienste). Aus = Kamera-App.</string>
+    <string name="scan_smart">Google-Scanner</string>
+    <string name="scan_smart_sub">Den Scanner der Google Play-Dienste statt Signums eigener Kamera verwenden.</string>
     <string name="scan_smart_unavailable">Intelligenter Scanner auf diesem Telefon nicht verfügbar – Kamera-App wird verwendet.</string>
     <string name="scan_kind_doc">Dokument</string>
     <string name="scan_kind_card">Ausweis</string>
@@ -579,4 +579,24 @@
     <string name="erase_nothing">In diesem Bereich wurde nichts zum Löschen gefunden. Ist es Text in einem Bild, zuerst die Seite erkennen.</string>
     <string name="erase_done">Aus dem Dokument gelöscht (%1$d Teile)</string>
     <string name="erase_done_partly">Gelöscht (%1$d Teile); nur teilweise betroffene Zeichnungen sind weiß abgedeckt</string>
+    <string name="camera_failed">Das Foto konnte nicht aufgenommen werden</string>
+    <string name="cam_auto_on">Auto</string>
+    <string name="cam_auto_off">Manuell</string>
+    <string name="cam_flash">Blitz</string>
+    <string name="cam_capturing">Aufnahme… ruhig halten</string>
+    <string name="cam_looking">Dokument wird gesucht…</string>
+    <string name="cam_hold">Ruhig halten – löst automatisch aus</string>
+    <string name="cam_tap">Zum Aufnehmen tippen</string>
+    <string name="scan_kind_whiteboard">Whiteboard</string>
+    <string name="scan_kind_business">Visitenkarte</string>
+    <string name="f_whiteboard">Tafel</string>
+    <string name="card_contact">Visitenkarte</string>
+    <string name="card_save_contact">Als Kontakt speichern</string>
+    <string name="no_contacts_app">Keine Kontakte-App gefunden</string>
+    <string name="card_name">Name</string>
+    <string name="card_company">Firma</string>
+    <string name="card_phone">Telefon</string>
+    <string name="card_email">E-Mail</string>
+    <string name="card_web">Webseite</string>
+    <string name="card_address">Adresse</string>
 </resources>

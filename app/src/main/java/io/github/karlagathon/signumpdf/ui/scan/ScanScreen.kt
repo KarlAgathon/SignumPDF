@@ -84,7 +84,7 @@ import java.io.FileOutputStream
 import kotlin.math.roundToInt
 
 /** What is being scanned: a normal page, an ID / plastic card (front + back on one A4 page) or a book (two pages). */
-enum class ScanKind { DOCUMENT, CARD, BOOK }
+enum class ScanKind { DOCUMENT, CARD, BOOK, WHITEBOARD, BUSINESS }
 
 /**
  * One scanned page. The original photo stays untouched; corners (TL, TR, BR, BL normalized), rotation and the
@@ -97,6 +97,7 @@ data class ScanPage(
     val filter: ScanFilter = ScanFilter.SCAN,
     val back: File? = null,
     val backCrop: FloatArray = Perspective.FULL.copyOf(),
+    val kind: ScanKind = ScanKind.DOCUMENT,
 )
 
 private fun straight(f: File, crop: FloatArray, rotation: Int, maxSide: Int): Bitmap? {
@@ -125,21 +126,29 @@ fun ScanScreen() {
     var ocrAfter by remember { mutableStateOf(true) }
     var kind by remember { mutableStateOf(ScanKind.DOCUMENT) }
     var cardFront by remember { mutableStateOf<Pair<File, FloatArray>?>(null) }
+    var camera by remember { mutableStateOf(false) }
+    var contactFrom by remember { mutableStateOf<Int?>(null) }
+    var contact by remember { mutableStateOf<io.github.karlagathon.signumpdf.scan.CardContact?>(null) }
+    var docName by remember { mutableStateOf("") }
+    var nameTouched by remember { mutableStateOf(false) }
+    var thumb by remember { mutableStateOf<Bitmap?>(null) }
 
     var autoEdges by remember { mutableStateOf(io.github.karlagathon.signumpdf.data.Prefs.scanAutoEdges) }
     /** Adds a page; with automatic edge detection the document corners are found and straightened right away. */
-    /** Adds a shot. [cropped] = it already comes straightened from the document scanner. */
-    suspend fun addPage(f: File, cropped: Boolean = false) {
+    /** Adds a shot. [cropped] = it already comes straightened from the document scanner; [hint] = corners seen live. */
+    suspend fun addPage(f: File, cropped: Boolean = false, hint: FloatArray? = null) {
         val k = kind
         val quad = if (cropped || !autoEdges) null else withContext(Dispatchers.IO) {
             PdfTools.loadBitmapOriented(f.absolutePath, 1200)?.let { b ->
-                Perspective.detect(b, if (k == ScanKind.CARD) QuadDetector.Kind.CARD else QuadDetector.Kind.DOCUMENT).also { b.recycle() }
+                Perspective.detect(b, if (k == ScanKind.CARD || k == ScanKind.BUSINESS) QuadDetector.Kind.CARD else QuadDetector.Kind.DOCUMENT).also { b.recycle() }
             }
-        }
+        } ?: hint
         if (!cropped && autoEdges && quad == null) App.toast(App.str(R.string.scan_no_edges))
         val q = quad ?: Perspective.FULL.copyOf()
         when (k) {
             ScanKind.DOCUMENT -> pages += ScanPage(f, crop = q)
+            ScanKind.WHITEBOARD -> pages += ScanPage(f, crop = q, filter = ScanFilter.WHITEBOARD, kind = k)
+            ScanKind.BUSINESS -> { pages += ScanPage(f, crop = q, kind = k); contactFrom = pages.size - 1 }
             ScanKind.BOOK -> { val (l, r) = QuadDetector.splitBook(q); pages += ScanPage(f, crop = l); pages += ScanPage(f, crop = r) }
             ScanKind.CARD -> {
                 val fr = cardFront
@@ -184,7 +193,8 @@ fun ScanScreen() {
     /** Smart scanner (live edge detection, auto-capture) from Google Play services on the phone; own camera flow otherwise. */
     fun scan() {
         val act = App.activity
-        if (act == null || !io.github.karlagathon.signumpdf.data.Prefs.scanSmart) { shoot(); return }
+        if (!io.github.karlagathon.signumpdf.data.Prefs.scanSmart) { camera = true; return }
+        if (act == null) { shoot(); return }
         val opts = GmsDocumentScannerOptions.Builder()
             .setGalleryImportAllowed(true)
             .setResultFormats(GmsDocumentScannerOptions.RESULT_FORMAT_JPEG)
@@ -201,13 +211,34 @@ fun ScanScreen() {
     var autoStarted by remember { mutableStateOf(false) }
     LaunchedEffect(Unit) { if (!autoStarted && pages.isEmpty()) { autoStarted = true; scan() } }
 
+    // a business card was scanned: read name, phone, email... once, offer to save it as a contact
+    LaunchedEffect(contactFrom) {
+        val idx = contactFrom ?: return@LaunchedEffect
+        val p = pages.getOrNull(idx) ?: return@LaunchedEffect
+        val lines = withContext(Dispatchers.IO) { processed(p, 1600) }?.let { b -> runCatching { io.github.karlagathon.signumpdf.ocr.OcrEngine.recognize(b, 1f).lines.map { it.text } }.getOrNull() }.orEmpty()
+        val cc = io.github.karlagathon.signumpdf.scan.ScanText.parseCard(lines)
+        if (!cc.isEmpty()) contact = cc
+        contactFrom = null
+    }
+    // suggested file name from the date and the first page's most prominent line
+    LaunchedEffect(pages.firstOrNull()) {
+        val p = pages.firstOrNull() ?: return@LaunchedEffect
+        val b = withContext(Dispatchers.IO) { processed(p, 1600) } ?: return@LaunchedEffect
+        thumb = Bitmap.createScaledBitmap(b, 120, (120f * b.height / b.width).toInt().coerceAtLeast(1), true)
+        if (!nameTouched) {
+            val lines = runCatching { io.github.karlagathon.signumpdf.ocr.OcrEngine.recognize(b, 1f).lines.map { it.text to (it.box.bottom - it.box.top) } }.getOrNull().orEmpty()
+            docName = io.github.karlagathon.signumpdf.scan.ScanText.suggestName(lines)
+        }
+    }
+
     ScreenColumn {
         SignumTopBar(stringResource(R.string.t_scan), onBack = { App.back() })
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = Dims.margin).windowInsetsPadding(WindowInsets.navigationBars)) {
             Spacer(Modifier.height(10.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                listOf(ScanKind.DOCUMENT to R.string.scan_kind_doc, ScanKind.CARD to R.string.scan_kind_card, ScanKind.BOOK to R.string.scan_kind_book).forEach { (k, l) ->
-                    SButton(stringResource(l), { flushCard(); kind = k }, Modifier.weight(1f), selected = kind == k, outlined = false)
+            Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                listOf(ScanKind.DOCUMENT to R.string.scan_kind_doc, ScanKind.WHITEBOARD to R.string.scan_kind_whiteboard, ScanKind.BOOK to R.string.scan_kind_book,
+                    ScanKind.CARD to R.string.scan_kind_card, ScanKind.BUSINESS to R.string.scan_kind_business).forEach { (k, l) ->
+                    SButton(stringResource(l), { flushCard(); kind = k }, selected = kind == k, outlined = false)
                 }
             }
             Spacer(Modifier.height(6.dp))
@@ -238,7 +269,7 @@ fun ScanScreen() {
                             SButton("✕", { pages.removeAt(i) }, outlined = false)
                         }
                         Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                            listOf(ScanFilter.SCAN to R.string.f_scan, ScanFilter.GRAY to R.string.f_gray, ScanFilter.BW to R.string.f_bw, ScanFilter.ORIGINAL to R.string.f_original).forEach { (f, l) ->
+                            listOf(ScanFilter.SCAN to R.string.f_scan, ScanFilter.WHITEBOARD to R.string.f_whiteboard, ScanFilter.GRAY to R.string.f_gray, ScanFilter.BW to R.string.f_bw, ScanFilter.ORIGINAL to R.string.f_original).forEach { (f, l) ->
                                 SButton(stringResource(l), { pages[i] = p.copy(filter = f) }, selected = p.filter == f, outlined = false)
                             }
                         }
@@ -248,6 +279,7 @@ fun ScanScreen() {
                 HorizontalDivider(color = c.separator)
             }
             if (pages.isNotEmpty()) {
+                io.github.karlagathon.signumpdf.ui.components.STextField(docName, { docName = it; nameTouched = true }, stringResource(R.string.file_name), Modifier.padding(top = 8.dp))
                 SwitchRow(stringResource(R.string.ocr_after_scan), stringResource(R.string.ocr_after_scan_sub), ocrAfter) { ocrAfter = it }
                 SButton(stringResource(R.string.create_pdf), {
                     val list = pages.toList()
@@ -259,8 +291,10 @@ fun ScanScreen() {
                             }
                         }
                         val out = File(ctx.cacheDir, "tmp/scan_${System.nanoTime()}.pdf").apply { parentFile?.mkdirs() }
-                        withContext(Dispatchers.IO) { PdfTools.imagesToPdf(files, out, a4 = true, quality = 0.9f); files.forEach { it.delete() } }
-                        App.openFile(out, App.str(R.string.scan_name) + ".pdf") {
+                        val a4 = !list.all { it.kind == ScanKind.BUSINESS }
+                        withContext(Dispatchers.IO) { PdfTools.imagesToPdf(files, out, a4 = a4, quality = 0.9f); files.forEach { it.delete() } }
+                        val nm = docName.trim().ifEmpty { App.str(R.string.scan_name) }.replace(Regex("[\\\\/:*?\"<>|]"), " ")
+                        App.openFile(out, "$nm.pdf") {
                             App.replace(Screen.Workspace(it.id, WsMode.VIEW, if (ocrAfter) StartAction.OCR else StartAction.NONE))
                         }
                     }
@@ -270,6 +304,45 @@ fun ScanScreen() {
     }
 
     cropIndex?.let { i -> pages.getOrNull(i)?.let { p -> CropDialog(p, { pages[i] = p.copy(crop = it); cropIndex = null }, { cropIndex = null }) } }
+
+    if (camera) androidx.compose.ui.window.Dialog({ camera = false }, androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
+        CameraScan(kind, { flushCard(); kind = it }, pages.size, thumb,
+            onShot = { f, q -> App.launchBusy(App.str(R.string.scan_detecting)) { addPage(f, hint = q) } },
+            onGallery = { camera = false; gallery.launch("image/*") },
+            onDone = { flushCard(); camera = false; if (pages.isEmpty()) App.back() },
+            onNoCamera = { camera = false; shoot() })
+    }
+    contact?.let { cc -> ContactDialog(cc) { contact = null } }
+}
+
+@Composable
+private fun ContactDialog(cc0: io.github.karlagathon.signumpdf.scan.CardContact, onClose: () -> Unit) {
+    val ctx = androidx.compose.ui.platform.LocalContext.current
+    var name by remember { mutableStateOf(cc0.name) }; var company by remember { mutableStateOf(cc0.company) }
+    var phone by remember { mutableStateOf(cc0.phones.joinToString(", ")) }; var mail by remember { mutableStateOf(cc0.emails.joinToString(", ")) }
+    var web by remember { mutableStateOf(cc0.website) }; var addr by remember { mutableStateOf(cc0.address) }
+    SignumDialog(stringResource(R.string.card_contact), onClose, stringResource(R.string.card_save_contact), {
+        val i = android.content.Intent(android.provider.ContactsContract.Intents.Insert.ACTION).apply {
+            type = android.provider.ContactsContract.RawContacts.CONTENT_TYPE
+            putExtra(android.provider.ContactsContract.Intents.Insert.NAME, name)
+            putExtra(android.provider.ContactsContract.Intents.Insert.COMPANY, company)
+            phone.split(',').map { it.trim() }.firstOrNull { it.isNotEmpty() }?.let { putExtra(android.provider.ContactsContract.Intents.Insert.PHONE, it) }
+            phone.split(',').map { it.trim() }.getOrNull(1)?.let { putExtra(android.provider.ContactsContract.Intents.Insert.SECONDARY_PHONE, it) }
+            mail.split(',').map { it.trim() }.firstOrNull { it.isNotEmpty() }?.let { putExtra(android.provider.ContactsContract.Intents.Insert.EMAIL, it) }
+            putExtra(android.provider.ContactsContract.Intents.Insert.NOTES, listOf(web, addr).filter { it.isNotBlank() }.joinToString("\n"))
+            if (addr.isNotBlank()) putExtra(android.provider.ContactsContract.Intents.Insert.POSTAL, addr)
+        }
+        runCatching { ctx.startActivity(i) }.onFailure { App.toast(App.str(R.string.no_contacts_app)) }
+        onClose()
+    }) {
+        val f = Modifier.padding(vertical = 2.dp)
+        io.github.karlagathon.signumpdf.ui.components.STextField(name, { name = it }, stringResource(R.string.card_name), f)
+        io.github.karlagathon.signumpdf.ui.components.STextField(company, { company = it }, stringResource(R.string.card_company), f)
+        io.github.karlagathon.signumpdf.ui.components.STextField(phone, { phone = it }, stringResource(R.string.card_phone), f)
+        io.github.karlagathon.signumpdf.ui.components.STextField(mail, { mail = it }, stringResource(R.string.card_email), f)
+        io.github.karlagathon.signumpdf.ui.components.STextField(web, { web = it }, stringResource(R.string.card_web), f)
+        io.github.karlagathon.signumpdf.ui.components.STextField(addr, { addr = it }, stringResource(R.string.card_address), f)
+    }
 }
 
 @Composable
