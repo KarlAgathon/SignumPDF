@@ -93,6 +93,15 @@ object Reflow {
                 val segs = ArrayList<Seg>()
                 val colors = IdentityHashMap<TextPosition, Int>()
                 val st = object : PDFTextStripper() {
+                    init {
+                        // the text stripper ignores colour operators by default; register them so the reader sees colours
+                        addOperator(com.tom_roush.pdfbox.contentstream.operator.color.SetNonStrokingColorSpace())
+                        addOperator(com.tom_roush.pdfbox.contentstream.operator.color.SetNonStrokingColor())
+                        addOperator(com.tom_roush.pdfbox.contentstream.operator.color.SetNonStrokingColorN())
+                        addOperator(com.tom_roush.pdfbox.contentstream.operator.color.SetNonStrokingDeviceRGBColor())
+                        addOperator(com.tom_roush.pdfbox.contentstream.operator.color.SetNonStrokingDeviceGrayColor())
+                        addOperator(com.tom_roush.pdfbox.contentstream.operator.color.SetNonStrokingDeviceCMYKColor())
+                    }
                     override fun processTextPosition(text: TextPosition) {
                         colors[text] = runCatching { graphicsState.nonStrokingColor.toRGB() or BLACK }.getOrDefault(BLACK)
                         super.processTextPosition(text)
