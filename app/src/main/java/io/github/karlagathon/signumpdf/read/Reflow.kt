@@ -48,6 +48,7 @@ data class ReadBlock(
 )
 
 private const val BLACK = 0xFF000000.toInt()
+private val COLOR_OPS = setOf("cs", "sc", "scn", "rg", "g", "k")
 private fun style(bold: Boolean, italic: Boolean, color: Int) = Triple(bold, italic, color)
 private typealias Sty = Triple<Boolean, Boolean, Int>
 private val PLAIN: Sty = style(false, false, BLACK)
@@ -101,6 +102,11 @@ object Reflow {
                         addOperator(com.tom_roush.pdfbox.contentstream.operator.color.SetNonStrokingDeviceRGBColor())
                         addOperator(com.tom_roush.pdfbox.contentstream.operator.color.SetNonStrokingDeviceGrayColor())
                         addOperator(com.tom_roush.pdfbox.contentstream.operator.color.SetNonStrokingDeviceCMYKColor())
+                    }
+                    override fun processOperator(operator: Operator, operands: MutableList<COSBase>) {
+                        // colour is only a nice-to-have here: an odd colour space must never stop the text extraction
+                        if (operator.name in COLOR_OPS) { runCatching { super.processOperator(operator, operands) }; return }
+                        super.processOperator(operator, operands)
                     }
                     override fun processTextPosition(text: TextPosition) {
                         colors[text] = runCatching { graphicsState.nonStrokingColor.toRGB() or BLACK }.getOrDefault(BLACK)
