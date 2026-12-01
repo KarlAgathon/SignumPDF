@@ -15,6 +15,7 @@ import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.pinch
 import androidx.compose.ui.test.swipe
+import androidx.compose.ui.test.doubleClick
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
@@ -180,6 +181,23 @@ class InteractionTest {
         val t = PdfEngine.withDoc(s.current.rev) { PDFTextStripper().getText(it) }
         assertTrue(t, t.contains("Changed third line")); assertFalse(t.contains("Editable"))
         shot("33_edit_saved")
+        ui { Sessions.close(id); App.home() }
+    }
+
+    @Test fun f_selectionHitsTheTouchedLineAfterZoom() {
+        val id = open(WsMode.EDIT)
+        val k0 = scale()
+        // zoom in (double tap) – the page becomes wider, the touch must still map to the line under the finger
+        page().performTouchInput { doubleClick(Offset(300f * k0, 400f * k0)) }
+        rule.waitForIdle(); Thread.sleep(800); rule.waitForIdle()
+        val k = scale()
+        assertTrue("zoomed ($k0 -> $k)", k > k0 * 1.5f)
+        longPressDrag(Offset(90f * k, lineY(0) * k), Offset(200f * k, lineY(0) * k))
+        waitMenu()
+        rule.onNodeWithText("Copy").performClick()
+        val clip = ctx.getSystemService(ClipboardManager::class.java).primaryClip?.getItemAt(0)?.text?.toString() ?: ""
+        shot("36_select_after_zoom")
+        assertTrue("selected '$clip' instead of the first line", clip.startsWith("Highlight"))
         ui { Sessions.close(id); App.home() }
     }
 
