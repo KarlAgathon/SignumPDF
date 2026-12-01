@@ -78,6 +78,8 @@ object Prefs {
         favorites = sp.getStringSet("favs", emptySet())!!.toSet()
         profileName = sp.getString("p_name", "")!!; profileEmail = sp.getString("p_mail", "")!!
         profilePhoto = sp.getString("p_photo", "")!!.ifEmpty { null }
+        appLock = sp.getBoolean("app_lock", false)
+        nightView = sp.getBoolean("night_view", false)
     }
 
     fun setTheme(m: ThemeMode) { themeMode = m; sp.edit().putString("theme", m.name).apply() }
@@ -133,8 +135,37 @@ object Prefs {
     var profilePhoto by mutableStateOf<String?>(null)
     fun putProfile(name: String, email: String, photo: String?) {
         profileName = name; profileEmail = email; profilePhoto = photo
+        io.github.karlagathon.signumpdf.pdf.PdfTools.author = name
         sp.edit().putString("p_name", name).putString("p_mail", email).putString("p_photo", photo ?: "").apply()
     }
+    /** privacy mode: biometric / device PIN lock on open and hidden from recents + screenshots */
+    var appLock by mutableStateOf(false)
+        private set
+    fun putAppLock(on: Boolean) { appLock = on; sp.edit().putBoolean("app_lock", on).apply() }
+    /** night view for documents (inverted page colours) */
+    var nightView by mutableStateOf(false)
+        private set
+    fun putNightView(on: Boolean) { nightView = on; sp.edit().putBoolean("night_view", on).apply() }
+    /** AI summary: 0 offline (extractive), 1 on-device Gemini Nano, 2 cloud with own key */
+    var aiMode: Int
+        get() = sp.getInt("ai_mode", 0)
+        set(v) { sp.edit().putInt("ai_mode", v).apply() }
+    var aiProvider: Int
+        get() = sp.getInt("ai_provider", 0)
+        set(v) { sp.edit().putInt("ai_provider", v).apply() }
+    /** API key, encrypted with the phone's keystore (never part of a backup) */
+    var aiKey: String
+        get() = runCatching { sp.getString("ai_key", null)?.let { String(Crypto.localDecrypt(android.util.Base64.decode(it, 0))) } }.getOrNull() ?: ""
+        set(v) { sp.edit().apply { if (v.isBlank()) remove("ai_key") else putString("ai_key", android.util.Base64.encodeToString(Crypto.localEncrypt(v.trim().toByteArray()), android.util.Base64.NO_WRAP)) }.apply() }
+    var pageNumFormat: Int
+        get() = sp.getInt("pn_fmt", 0)
+        set(v) { sp.edit().putInt("pn_fmt", v).apply() }
+    var pageNumPos: Int
+        get() = sp.getInt("pn_pos", 4)
+        set(v) { sp.edit().putInt("pn_pos", v).apply() }
+    var officeExact: Boolean
+        get() = sp.getBoolean("office_exact", false)
+        set(v) { sp.edit().putBoolean("office_exact", v).apply() }
     var permsAsked: Boolean
         get() = sp.getBoolean("perms_asked", false)
         set(v) { sp.edit().putBoolean("perms_asked", v).apply() }

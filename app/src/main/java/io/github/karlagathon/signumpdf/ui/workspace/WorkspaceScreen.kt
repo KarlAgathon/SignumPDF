@@ -222,7 +222,23 @@ fun WorkspaceScreen(scr: Screen.Workspace) {
             StartAction.OCR -> st.dialog = Dlg.Ocr
             StartAction.FORMS -> st.dialog = Dlg.Forms
             StartAction.WATERMARK -> st.dialog = Dlg.Watermark
+            StartAction.CERT_SIGN -> st.dialog = Dlg.CertSign
+            StartAction.VERIFY -> actions.verifySignatures()
+            StartAction.STAMP -> st.dialog = Dlg.Stamp
+            StartAction.REPEAT_MONTH -> st.dialog = Dlg.RepeatMonth
+            StartAction.PAGE_NUMBERS -> st.dialog = Dlg.PageNumbers
+            StartAction.READ_ALOUD -> App.go(Screen.SmartRead(s.id, autoPlay = true))
+            StartAction.SUMMARY -> actions.summary()
+            StartAction.SAVE_FORMAT -> st.dialog = Dlg.SaveFormat
+            StartAction.TRANSLATE -> App.launchBusy(App.str(R.string.loading)) { st.dialog = Dlg.TranslatePick(actions.pageTexts().joinToString("\n\n").take(20000)) }
             StartAction.NONE -> Unit
+        }
+    }
+    // periodic autosave of the working state (crash / battery-death recovery); cheap: only a small JSON is written
+    LaunchedEffect(s) {
+        while (true) {
+            kotlinx.coroutines.delay(10_000)
+            if (s.dirty || s.current.overlays.isNotEmpty()) kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { s.persistDraft() }
         }
     }
     // No separate View/Edit/Annotate/Sign modes any more: the document is always shown for reading and the tools
@@ -526,6 +542,10 @@ fun WorkspaceScreen(scr: Screen.Workspace) {
                                                 val t = st.scans[st.scanKey(ts.page)]?.let { sc -> selectionText(sc, ts) }.orEmpty()
                                                 if (t.isBlank()) App.toast(App.str(R.string.tts_nothing)) else { App.toast(App.str(R.string.tts_starting)); speaker.value.speak(t) }
                                             }
+                                        },
+                                        onTranslate = {
+                                            val t = st.scans[st.scanKey(ts.page)]?.let { sc -> selectionText(sc, ts) }.orEmpty()
+                                            if (t.isBlank()) App.toast(App.str(R.string.tts_nothing)) else { st.textSel = null; st.dialog = Dlg.TranslatePick(t) }
                                         },
                                     )
                                 }

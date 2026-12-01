@@ -12,8 +12,8 @@ android {
         applicationId = "io.github.karlagathon.signumpdf"
         minSdk = 26
         targetSdk = 35
-        versionCode = 7
-        versionName = "1.0.6"
+        versionCode = 8
+        versionName = "1.1.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
@@ -58,7 +58,7 @@ android {
     }
     kotlinOptions { jvmTarget = "17" }
     buildFeatures { compose = true; buildConfig = true }
-    packaging { resources { excludes += setOf("META-INF/DEPENDENCIES", "META-INF/LICENSE*", "META-INF/NOTICE*") } }
+    packaging { resources { excludes += setOf("META-INF/DEPENDENCIES", "META-INF/LICENSE*", "META-INF/NOTICE*", "META-INF/versions/9/OSGI-INF/MANIFEST.MF") } }
     lint { abortOnError = false; checkReleaseBuilds = true }
     testOptions { unitTests.isReturnDefaultValues = true; unitTests.isIncludeAndroidResources = true }
 }
@@ -79,9 +79,10 @@ dependencies {
     implementation("androidx.activity:activity-compose:1.10.1")
     implementation("androidx.core:core-ktx:1.13.1")
     implementation("androidx.fragment:fragment-ktx:1.8.5")
-    implementation("androidx.biometric:biometric:1.1.0")
     implementation("androidx.exifinterface:exifinterface:1.3.7")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.8.1")
+    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-play-services:1.8.1")
+    implementation("androidx.biometric:biometric:1.1.0")
     // PDF engine: PdfBox-Android (Apache-2.0) for parsing, content-stream editing, forms, encryption, writing.
     implementation("com.tom-roush:pdfbox-android:2.0.27.0")
     // Offline OCR: ML Kit text recognition, Latin script, model bundled in the APK (no download).
@@ -100,6 +101,9 @@ dependencies {
     implementation("com.google.mlkit:translate:17.0.3")
     // On-device AI summary (Gemini Nano via AICore) where the phone supports it
     implementation("com.google.mlkit:genai-summarization:1.0.0-beta1")
+    // Certificate-based PDF signatures (CMS / PKCS#7) and their verification
+    implementation("org.bouncycastle:bcprov-jdk18on:1.78.1")
+    implementation("org.bouncycastle:bcpkix-jdk18on:1.78.1")
     testImplementation("junit:junit:4.13.2")
     androidTestImplementation(composeBom)
     androidTestImplementation("androidx.compose.ui:ui-test-junit4")

@@ -67,7 +67,8 @@ class DocActions(val st: WsState, val ctx: Context) {
             "zip_jpg" -> { exportImages(false, 200); return }
         }
         val (name, mime) = when (fmt) {
-            "docx" -> "$base.docx" to "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+            "docx", "docx_exact" -> "$base.docx" to "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+            "pptx", "pptx_exact" -> "$base.pptx" to "application/vnd.openxmlformats-officedocument.presentationml.presentation"
             "xlsx" -> "$base.xlsx" to "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
             "txt" -> "$base.txt" to "text/plain"
             "png" -> "$base.png" to "image/png"
@@ -81,7 +82,10 @@ class DocActions(val st: WsState, val ctx: Context) {
                         val out = File(ctx.cacheDir, "export/conv_${System.nanoTime()}_$name").apply { parentFile?.mkdirs() }
                         when (fmt) {
                             "docx" -> io.github.karlagathon.signumpdf.office.PdfToOffice.toDocx(pdf, out)
-                            "xlsx" -> io.github.karlagathon.signumpdf.office.PdfToOffice.toXlsx(pdf, out)
+                            "docx_exact" -> io.github.karlagathon.signumpdf.office.PdfToLayout.toDocxExact(pdf, out, renderer(pdf))
+                            "pptx" -> io.github.karlagathon.signumpdf.office.PdfToLayout.toPptx(pdf, out, exact = false, renderer(pdf))
+                            "pptx_exact" -> io.github.karlagathon.signumpdf.office.PdfToLayout.toPptx(pdf, out, exact = true, renderer(pdf))
+                            "xlsx" -> io.github.karlagathon.signumpdf.office.PdfToOffice.toXlsx(pdf, out, ocr = ocrForEmptyPages(pdf))
                             "txt" -> out.writeText(PdfTools.extractText(pdf), Charsets.UTF_8)
                             else -> {
                                 // one page as one image (first page, or the page in view for multi-page files)
@@ -416,12 +420,14 @@ class DocActions(val st: WsState, val ctx: Context) {
     fun addField(page: Int, x: Float, y: Float, type: io.github.karlagathon.signumpdf.pdf.PdfTools.NewField) {
         App.launchBusy(App.str(R.string.applying)) {
             val existing = withContext(Dispatchers.IO) { runCatching { PdfTools.readFields(s.current.rev) }.getOrDefault(emptyList()) }.map { it.name }.toSet()
-            val base = if (type == io.github.karlagathon.signumpdf.pdf.PdfTools.NewField.TEXT) "Text" else "Check"
+            val NF = io.github.karlagathon.signumpdf.pdf.PdfTools.NewField
+            val base = when (type) { NF.TEXT -> "Text"; NF.CHECKBOX -> "Check"; NF.DROPDOWN -> "Choice"; NF.DATE -> "Date"; NF.NUMBER -> "Number" }
             var n = 1; while ("$base$n" in existing) n++
-            val (w, h) = if (type == io.github.karlagathon.signumpdf.pdf.PdfTools.NewField.TEXT) 180f to 22f else 14f to 14f
+            val (w, h) = when (type) { NF.CHECKBOX -> 14f to 14f; NF.DATE, NF.NUMBER -> 110f to 22f; NF.DROPDOWN -> 150f to 22f; else -> 180f to 22f }
+            val opts = st.pendingFieldOptions
             val g = s.geoms[page]
             val l = (x - w / 2).coerceIn(0f, g.width - w); val t = (y - h / 2).coerceIn(0f, g.height - h)
-            s.commitNative { a, b -> PdfTools.addField(a, b, page, io.github.karlagathon.signumpdf.pdf.RectF2(l, t, l + w, t + h), type, "$base$n") }
+            s.commitNative { a, b -> PdfTools.addField(a, b, page, io.github.karlagathon.signumpdf.pdf.RectF2(l, t, l + w, t + h), type, "$base$n", options = opts) }
             App.toast(App.str(R.string.field_added, "$base$n"))
         }
     }
@@ -468,6 +474,28 @@ class DocActions(val st: WsState, val ctx: Context) {
      * Long-press where there is no text: find the drawn object there (logo, drawn signature, stamp, picture),
      * also inside nested page parts. Null -> nothing drawn there either.
      */
+    /** local OCR for pages without a text layer (scanned tables → Excel) */
+    private suspend fun ocrForEmptyPages(pdf: File): Map<Int, List<OcrLine>> {
+        val texts = runCatching { PdfTools.pageTexts(pdf) }.getOrDefault(emptyList())
+        val empty = texts.indices.filter { texts[it].isBlank() }
+        if (empty.isEmpty()) return emptyMap()
+        val geoms = PdfEngine.geoms(pdf)
+        val out = HashMap<Int, List<OcrLine>>()
+        PageRenderer(pdf).use { r ->
+            for (p in empty) {
+                val g = geoms[p]; val k = 2200f / max(g.width, g.height)
+                val bmp = r.renderBlocking(p, (g.width * k).roundToInt(), (g.height * k).roundToInt(), print = true) ?: continue
+                runCatching { out[p] = OcrEngine.recognize(bmp, 1f / k).lines }
+                bmp.recycle()
+            }
+        }
+        return out
+    }
+
+    fun sanitizeText(r: io.github.karlagathon.signumpdf.pdf.PdfExtra.SanitizeReport): String =
+        if (r.total == 0) App.str(R.string.sanitize_nothing) else App.str(R.string.sanitize_done, r.javascript, r.attachments, r.actions, r.thumbnails + r.privateData, r.hiddenLayers) +
+            (if (r.metadata) "\n" + App.str(R.string.sanitize_meta) else "")
+
     fun pickGraphic(page: Int, x: Float, y: Float, onNone: () -> Unit) {
         App.launchBusy(App.str(R.string.loading)) {
             var obj = withContext(Dispatchers.IO) { runCatching { io.github.karlagathon.signumpdf.pdf.Graphics.objectAt(s.current.rev, page, x, y) }.getOrNull() }
@@ -610,6 +638,172 @@ class DocActions(val st: WsState, val ctx: Context) {
                 r.mode == io.github.karlagathon.signumpdf.pdf.EditMode.SUBSTITUTED && !styled -> App.toast(App.str(R.string.edit_substituted_short))
                 else -> App.toast(App.str(R.string.edit_saved_short))
             }
+        }
+    }
+
+    // ------------------------------------------------------------------ 1.1.0 document tools
+
+    private fun renderer(pdf: File): (Int, Int, Int) -> android.graphics.Bitmap? {
+        val r = PageRenderer(pdf)
+        return { p, w, h -> r.renderBlocking(p, w, h, print = true) }
+    }
+
+    /** Digital certificate signature over the current version (with everything placed on it) → saved as a new file. */
+    fun certSign(certId: String, reason: String, location: String) {
+        App.launchBusy(App.str(R.string.signing)) {
+            val src = s.exportCurrent(ctx, stampSignatures = false)
+            val out = File(ctx.cacheDir, "export/signed_${System.nanoTime()}.pdf")
+            val ok = withContext(Dispatchers.IO) {
+                runCatching {
+                    val id = io.github.karlagathon.signumpdf.sign.CertStore.identity(certId)
+                    io.github.karlagathon.signumpdf.sign.PdfSigner.sign(src, out, id, reason.ifBlank { null }, location.ifBlank { null }, Prefs.profileEmail.ifBlank { null })
+                    io.github.karlagathon.signumpdf.sign.PdfSigner.verify(out).lastOrNull()?.valid == true
+                }.also { src.delete() }
+            }
+            if (ok.getOrDefault(false)) { App.info = App.str(R.string.cert_signed_note); saveResultAs(out, "$base-signed.pdf") }
+            else App.fail(ok.exceptionOrNull())
+        }
+    }
+
+    fun verifySignatures() {
+        App.launchBusy(App.str(R.string.checking)) {
+            val r = withContext(Dispatchers.IO) { runCatching { io.github.karlagathon.signumpdf.sign.PdfSigner.verify(File(s.dir, "rev_0.pdf").takeIf { it.exists() } ?: s.current.rev) }.getOrDefault(emptyList()) }
+            st.dialog = Dlg.Verify(r)
+        }
+    }
+
+    /** Stamp / initials as an image the user places and resizes like any other object. */
+    fun placeStamp(text: String, color: Int, framed: Boolean) {
+        App.launchBusy(App.str(R.string.loading)) {
+            val f = File(s.dir, "stamp_${newId()}.png")
+            val (w, h) = withContext(Dispatchers.IO) { Stamps.render(text, color, framed, f) }
+            st.pendingPlace = Overlay(newId(), OverlayKind.IMAGE, 0, 0f, 0f, w, h, ref = f.absolutePath, lockAspect = true)
+            if (st.mode == WsMode.VIEW) st.mode = WsMode.EDIT
+            App.toast(App.str(R.string.tap_to_place))
+        }
+    }
+
+    fun repeatMonth(months: Int) {
+        App.launchBusy(App.str(R.string.applying)) {
+            val src = s.exportCurrent(ctx, stampSignatures = false)
+            val out = File(ctx.cacheDir, "export/month_${System.nanoTime()}.pdf")
+            val n = withContext(Dispatchers.IO) { io.github.karlagathon.signumpdf.pdf.PdfExtra.repeatMonth(src, out, months).also { src.delete() } }
+            if (n == 0) { App.info = App.str(R.string.repeat_none); out.delete(); return@launchBusy }
+            App.info = App.str(R.string.repeat_done, n)
+            val name = io.github.karlagathon.signumpdf.pdf.PdfExtra.shiftDates(base, months).let { if (it == base) "$base-next" else it }
+            saveResultAs(out, "$name.pdf")
+        }
+    }
+
+    fun pageNumbers(format: Int, position: Int, start: Int, skipFirst: Boolean, header: String, footer: String, size: Float) {
+        Prefs.pageNumFormat = format; Prefs.pageNumPos = position
+        App.launchBusy(App.str(R.string.applying)) {
+            s.commitNative { a, b -> io.github.karlagathon.signumpdf.pdf.PdfExtra.addPageNumbers(a, b, format, position, start, skipFirst, header, footer, size, App.str(R.string.pn_page), App.str(R.string.pn_of)) }
+            App.toast(App.str(R.string.done))
+        }
+    }
+
+    fun addBookmark(page: Int, title: String) {
+        App.launchBusy(App.str(R.string.applying)) {
+            s.commitNative { a, b -> io.github.karlagathon.signumpdf.pdf.PdfExtra.addBookmark(a, b, page, title) }
+            App.toast(App.str(R.string.bookmark_added))
+        }
+    }
+
+    fun sanitize() {
+        App.launchBusy(App.str(R.string.sanitizing)) {
+            val src = s.exportCurrent(ctx, stampSignatures = false)
+            val out = File(ctx.cacheDir, "export/clean_${System.nanoTime()}.pdf")
+            val r = withContext(Dispatchers.IO) { io.github.karlagathon.signumpdf.pdf.PdfExtra.sanitize(src, out).also { src.delete() } }
+            App.info = sanitizeText(r)
+            saveResultAs(out, "$base-clean.pdf")
+        }
+    }
+
+    /** Share as a smaller file: images recompressed when that makes the file smaller, otherwise the original. */
+    fun shareSmall() {
+        App.launchBusy(App.str(R.string.preparing)) {
+            val src = s.exportCurrent(ctx, stampSignatures = !Prefs.flattenOnSave)
+            val small = File(ctx.cacheDir, "export/small_${System.nanoTime()}.pdf")
+            val use = withContext(Dispatchers.IO) {
+                runCatching { PdfTools.compress(src, small, CompressLevel.BALANCED) }
+                if (small.exists() && small.length() < src.length()) small else src
+            }
+            App.toast(App.str(R.string.share_small_info, FileIO.human(src.length()), FileIO.human(use.length())))
+            val staged = withContext(Dispatchers.IO) { FileIO.stageForShare(ctx, use, "$base.pdf").also { src.delete(); small.delete() } }
+            App.activity?.startActivity(FileIO.shareIntent(ctx, listOf(staged), "application/pdf"))
+        }
+    }
+
+    /** removes the password: the working copy is already decrypted, so the current version is saved unprotected */
+    fun removePassword() {
+        App.launchBusy(App.str(R.string.preparing)) {
+            val out = s.exportCurrent(ctx, stampSignatures = !Prefs.flattenOnSave)
+            saveResultAs(out, "$base-unlocked.pdf")
+        }
+    }
+
+    fun translateText(text: String, to: io.github.karlagathon.signumpdf.ai.Translate.Lang) {
+        App.launchBusy(App.str(R.string.translating)) {
+            val from = io.github.karlagathon.signumpdf.ai.Translate.guess(text)
+            val r = runCatching { io.github.karlagathon.signumpdf.ai.Translate.translate(text, from, to) }
+            r.onSuccess { st.dialog = Dlg.Translated(text, it, from, to) }.onFailure { App.info = App.str(R.string.translate_failed) }
+        }
+    }
+
+    /** AI summary in the mode chosen in settings (A offline, B Gemini Nano, C cloud with own key after confirmation). */
+    fun summary(confirmedCloud: Boolean = false) {
+        val mode = Prefs.aiMode
+        if (mode == 2 && Prefs.aiKey.isBlank()) { App.info = App.str(R.string.ai_no_key); return }
+        if (mode == 2 && !confirmedCloud) { st.dialog = Dlg.CloudConfirm; return }
+        App.launchBusy(App.str(R.string.summarizing)) {
+            val text = pageTexts().joinToString("\n\n")
+            if (text.isBlank()) { App.info = App.str(R.string.summary_no_text); return@launchBusy }
+            val res: Result<String> = when (mode) {
+                1 -> runCatching { io.github.karlagathon.signumpdf.ai.NanoSummary.summarize(ctx, text) }
+                2 -> runCatching {
+                    val lang = when (java.util.Locale.getDefault().language) { "de" -> "German"; "bs", "hr", "sr" -> "Bosnian"; else -> "English" }
+                    io.github.karlagathon.signumpdf.ai.CloudAi.ask(io.github.karlagathon.signumpdf.ai.CloudAi.Provider.entries[Prefs.aiProvider], Prefs.aiKey, io.github.karlagathon.signumpdf.ai.CloudAi.summaryPrompt(text, lang))
+                }
+                else -> runCatching { withContext(Dispatchers.Default) { io.github.karlagathon.signumpdf.ai.ExtractiveSummary.summarize(text).joinToString("\n") { "• $it" } } }
+            }
+            res.onSuccess { st.dialog = Dlg.Summary(it, mode) }.onFailure { e ->
+                val fallback = io.github.karlagathon.signumpdf.ai.ExtractiveSummary.summarize(text).joinToString("\n") { "• $it" }
+                App.toast(App.str(if (mode == 1) R.string.ai_nano_failed else R.string.ai_cloud_failed) + (e.message?.let { " ($it)" } ?: ""))
+                st.dialog = Dlg.Summary(fallback, 0)
+            }
+        }
+    }
+
+    fun exportFormData(kind: String) {
+        val (name, mime) = when (kind) { "fdf" -> "$base.fdf" to "application/vnd.fdf"; "xml" -> "$base.xml" to "text/xml"; else -> "$base.xfdf" to "application/vnd.adobe.xfdf" }
+        pendingAny = { uri ->
+            App.launchBusy(App.str(R.string.exporting)) {
+                val pdf = s.exportCurrent(ctx, stampSignatures = false)
+                val r = withContext(Dispatchers.IO) { runCatching {
+                    val out = File(ctx.cacheDir, "export/fd_${System.nanoTime()}_$name")
+                    io.github.karlagathon.signumpdf.pdf.FormData.export(pdf, out, kind, s.name)
+                    FileIO.writeToUri(ctx, out, uri); out.delete()
+                }.also { pdf.delete() } }
+                App.toast(App.str(if (r.isSuccess) R.string.exported else R.string.export_failed))
+            }
+        }
+        anyLauncher(name, mime)
+    }
+
+    fun importFormData(uri: Uri) {
+        App.launchBusy(App.str(R.string.applying)) {
+            val bytes = withContext(Dispatchers.IO) { ctx.contentResolver.openInputStream(uri)?.use { it.readBytes() } } ?: return@launchBusy
+            val values = withContext(Dispatchers.IO) {
+                runCatching {
+                    val raw = io.github.karlagathon.signumpdf.pdf.FormData.parse(bytes)
+                    io.github.karlagathon.signumpdf.pdf.FormData.match(raw, PdfTools.readFields(s.current.rev).map { it.name })
+                }.getOrDefault(emptyMap())
+            }
+            if (values.isEmpty()) { App.info = App.str(R.string.formdata_none); return@launchBusy }
+            var missing = emptyList<String>()
+            s.commitNative { a, b -> missing = PdfTools.fillFields(a, b, values, flatten = false) }
+            App.info = App.str(R.string.formdata_imported, values.size - missing.size, values.size)
         }
     }
 }

@@ -94,7 +94,7 @@ object VaultGate {
     var unlockedAt = 0L
     val open get() = !Prefs.signatureLock || System.currentTimeMillis() - unlockedAt < 5 * 60_000
 
-    fun authenticate(onOk: () -> Unit, onFail: () -> Unit) {
+    fun authenticate(onOk: () -> Unit, onFail: () -> Unit, title: Int = R.string.unlock_signatures) {
         val act = App.activity as? FragmentActivity ?: return onFail()
         val auth = if (Build.VERSION.SDK_INT >= 30) BiometricManager.Authenticators.BIOMETRIC_STRONG or BiometricManager.Authenticators.DEVICE_CREDENTIAL
         else BiometricManager.Authenticators.BIOMETRIC_WEAK or BiometricManager.Authenticators.DEVICE_CREDENTIAL
@@ -106,7 +106,7 @@ object VaultGate {
             override fun onAuthenticationError(errorCode: Int, errString: CharSequence) { onFail() }
         })
         prompt.authenticate(
-            BiometricPrompt.PromptInfo.Builder().setTitle(App.str(R.string.unlock_signatures)).setAllowedAuthenticators(auth).build()
+            BiometricPrompt.PromptInfo.Builder().setTitle(App.str(title)).setAllowedAuthenticators(auth).build()
         )
     }
 }
@@ -123,7 +123,7 @@ fun SignatureLibraryScreen(pickMode: Boolean, onPicked: (SavedSignature) -> Unit
 
     DisposableEffect(Prefs.signatureLock) {
         (App.activity as? MainActivity)?.setSecure(Prefs.signatureLock)
-        onDispose { (App.activity as? MainActivity)?.setSecure(false) }
+        onDispose { (App.activity as? MainActivity)?.setSecure(Prefs.appLock) }
     }
     LaunchedEffect(Unit) { if (!unlocked) VaultGate.authenticate({ unlocked = true }, { onClose() }) }
 

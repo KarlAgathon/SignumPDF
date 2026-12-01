@@ -92,7 +92,7 @@ import java.util.Locale
 
 /** Reflowed reading view. Appearance only — the PDF itself is never changed by Smart Read. */
 @Composable
-fun SmartReadScreen(sessionId: String) {
+fun SmartReadScreen(sessionId: String, autoPlay: Boolean = false) {
     val s = Sessions.get(sessionId)
     if (s == null) { LaunchedEffect(Unit) { App.back() }; return }
     val c = LocalSignum.current
@@ -145,7 +145,14 @@ fun SmartReadScreen(sessionId: String) {
             var engine: TextToSpeech? = null
             engine = TextToSpeech(ctx) { status ->
                 if (status != TextToSpeech.SUCCESS) { App.toast(App.str(R.string.tts_unavailable)); return@TextToSpeech }
-                val r = engine?.setLanguage(Locale.getDefault())
+                // voice in the document's language (German, English or Bosnian/Croatian)
+                val sample = blocks.orEmpty().take(40).joinToString(" ") { it.text }
+                val docLoc = when (io.github.karlagathon.signumpdf.ai.Translate.guess(sample)) {
+                    io.github.karlagathon.signumpdf.ai.Translate.Lang.DE -> Locale.GERMAN
+                    io.github.karlagathon.signumpdf.ai.Translate.Lang.EN -> Locale.ENGLISH
+                    else -> Locale("hr")
+                }
+                val r = engine?.setLanguage(docLoc).let { if (it == TextToSpeech.LANG_MISSING_DATA || it == TextToSpeech.LANG_NOT_SUPPORTED) engine?.setLanguage(Locale.getDefault()) else it }
                 if (r == TextToSpeech.LANG_MISSING_DATA || r == TextToSpeech.LANG_NOT_SUPPORTED) {
                     App.toast(App.str(R.string.tts_missing_voice))
                     runCatching { ctx.startActivity(Intent(TextToSpeech.Engine.ACTION_INSTALL_TTS_DATA)) }
@@ -161,6 +168,11 @@ fun SmartReadScreen(sessionId: String) {
                 speakFrom(firstShown())
             }
         } else { speaking = true; speakFrom(firstShown()) }
+    }
+
+    var autoStarted by remember { mutableStateOf(false) }
+    LaunchedEffect(blocks, shownNow.size) {
+        if (autoPlay && !autoStarted && blocks != null && shownNow.isNotEmpty()) { autoStarted = true; toggleSpeech() }
     }
 
     val (bg, fg, fg2) = when (Prefs.readTheme) {

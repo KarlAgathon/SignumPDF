@@ -29,6 +29,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import io.github.karlagathon.signumpdf.BuildConfig
 import io.github.karlagathon.signumpdf.R
+import io.github.karlagathon.signumpdf.MainActivity
 import androidx.compose.foundation.layout.Box
 import io.github.karlagathon.signumpdf.ui.components.MenuEntry
 import io.github.karlagathon.signumpdf.ui.components.SMenu
@@ -57,12 +58,17 @@ fun SettingsScreen() {
     ScreenColumn {
         SignumTopBar(stringResource(R.string.settings), onBack = { App.back() })
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = Dims.margin).windowInsetsPadding(WindowInsets.navigationBars)) {
+            SectionTitle(stringResource(R.string.profile))
+            SButton(stringResource(R.string.profile_backup_certs), { App.go(Screen.Profile) }, Modifier.fillMaxWidth())
+
             SectionTitle(stringResource(R.string.appearance))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
                 listOf(ThemeMode.DARK to R.string.theme_dark, ThemeMode.LIGHT to R.string.theme_light, ThemeMode.SYSTEM to R.string.theme_system).forEach { (m, l) ->
                     SButton(stringResource(l), { Prefs.setTheme(m) }, Modifier.weight(1f), selected = Prefs.themeMode == m)
                 }
             }
+
+            SwitchRow(stringResource(R.string.night_view), stringResource(R.string.night_view_sub), Prefs.nightView) { Prefs.putNightView(it) }
 
             SectionTitle(stringResource(R.string.perm_settings))
             var showPerms by remember { mutableStateOf(false) }
@@ -98,6 +104,10 @@ fun SettingsScreen() {
             }, Modifier.fillMaxWidth())
 
             SectionTitle(stringResource(R.string.privacy))
+            SwitchRow(stringResource(R.string.app_lock), stringResource(R.string.app_lock_sub), Prefs.appLock) { on ->
+                // confirm with the screen lock first, so nobody locks the owner out
+                io.github.karlagathon.signumpdf.ui.sign.VaultGate.authenticate({ Prefs.putAppLock(on); (App.activity as? MainActivity)?.setSecure(on) }, {}, R.string.unlock_app)
+            }
             SwitchRow(stringResource(R.string.keep_history), stringResource(R.string.keep_history_sub), Prefs.keepHistory) { Prefs.setKeepHistory(it) }
             SButton(stringResource(R.string.clear_temp), {
                 listOf("share", "print", "export", "camera", "tmp").forEach { File(ctx.cacheDir, it).deleteRecursively() }
@@ -105,6 +115,9 @@ fun SettingsScreen() {
                 App.toast(App.str(R.string.cleared))
             }, Modifier.fillMaxWidth())
             Hint(stringResource(R.string.privacy_note))
+
+            SectionTitle(stringResource(R.string.ai_summary))
+            AiSettings()
 
             SectionTitle(stringResource(R.string.about))
             Panel(Modifier.fillMaxWidth()) {

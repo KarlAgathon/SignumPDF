@@ -1,5 +1,8 @@
 package io.github.karlagathon.signumpdf.ui.workspace
 
+import androidx.compose.foundation.magnifier
+import androidx.compose.ui.geometry.isSpecified
+
 import android.graphics.Bitmap
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.fillMaxSize
@@ -132,9 +135,15 @@ fun PageView(
     }
     val cbState = rememberUpdatedState(cb)
     val desc = stringResource(R.string.page_n, index + 1)
+    // magnifier ("loupe") above the finger while a selection is dragged, like in other PDF apps
+    var loupe by remember { mutableStateOf(androidx.compose.ui.geometry.Offset.Unspecified) }
+    val loupeLift = with(LocalDensity.current) { 70.dp.toPx() }
 
     Box(
-        Modifier.requiredSize(widthDp, heightDp).background(Color.White).clipToBounds()
+        Modifier.requiredSize(widthDp, heightDp).background(if (io.github.karlagathon.signumpdf.data.Prefs.nightView) Color(0xFF141414) else Color.White)
+            .magnifier(sourceCenter = { loupe }, magnifierCenter = { if (loupe.isSpecified) loupe - androidx.compose.ui.geometry.Offset(0f, loupeLift) else androidx.compose.ui.geometry.Offset.Unspecified },
+                zoom = 1.8f, size = androidx.compose.ui.unit.DpSize(170.dp, 64.dp), cornerRadius = 12.dp)
+            .clipToBounds()
             .semantics { contentDescription = desc }
             .pointerInput(index, inkMode) {
                 if (!inkMode) detectTapGestures(
@@ -151,26 +160,28 @@ fun PageView(
                     val onText = scan?.chars?.any { it.box.contains(x0, y0, 4f) } == true
                     if (!onText) return@awaitEachGesture
                     down.consume()
-                    cbState.value.onSelStart(index, x0, y0)
+                    cbState.value.onSelStart(index, x0, y0); loupe = down.position
                     do {
                         val ev = awaitPointerEvent()
                         val ch = ev.changes.firstOrNull { it.id == down.id } ?: break
-                        if (ch.positionChanged()) { ch.consume(); cbState.value.onSelMove(index, ch.position.x / sNow.value, ch.position.y / sNow.value) }
+                        if (ch.positionChanged()) { ch.consume(); loupe = ch.position; cbState.value.onSelMove(index, ch.position.x / sNow.value, ch.position.y / sNow.value) }
                     } while (ch.pressed)
+                    loupe = androidx.compose.ui.geometry.Offset.Unspecified
                     cbState.value.onSelEnd()
                 }
             }
             .pointerInput(index, inkMode, selectEnabled) {
                 // long-press starts a text selection, keep the finger down and drag to extend it
                 if (!inkMode && selectEnabled) detectDragGesturesAfterLongPress(
-                    onDragStart = { o -> cbState.value.onSelStart(index, o.x / sNow.value, o.y / sNow.value) },
-                    onDrag = { ch, _ -> ch.consume(); cbState.value.onSelMove(index, ch.position.x / sNow.value, ch.position.y / sNow.value) },
-                    onDragEnd = { cbState.value.onSelEnd() },
-                    onDragCancel = { cbState.value.onSelEnd() },
+                    onDragStart = { o -> loupe = o; cbState.value.onSelStart(index, o.x / sNow.value, o.y / sNow.value) },
+                    onDrag = { ch, _ -> ch.consume(); loupe = ch.position; cbState.value.onSelMove(index, ch.position.x / sNow.value, ch.position.y / sNow.value) },
+                    onDragEnd = { loupe = androidx.compose.ui.geometry.Offset.Unspecified; cbState.value.onSelEnd() },
+                    onDragCancel = { loupe = androidx.compose.ui.geometry.Offset.Unspecified; cbState.value.onSelEnd() },
                 )
             }
     ) {
-        bmp?.let { Image(it.asImageBitmap(), null, Modifier.requiredSize(widthDp, heightDp), contentScale = ContentScale.FillBounds) }
+        bmp?.let { Image(it.asImageBitmap(), null, Modifier.requiredSize(widthDp, heightDp), contentScale = ContentScale.FillBounds,
+            colorFilter = if (io.github.karlagathon.signumpdf.data.Prefs.nightView) NIGHT else null) }
 
         if (showRuns && scan != null) {
             Canvas(Modifier.requiredSize(widthDp, heightDp)) {
@@ -207,8 +218,8 @@ fun PageView(
                 }
             }
             val first = chars[a].box; val last = chars[b].box
-            SelHandle(first.left * scale, first.bottom * scale, true) { dx, dy -> cbState.value.onSelHandle(index, true, dx / sNow.value, dy / sNow.value) }
-            SelHandle(last.right * scale, last.bottom * scale, false) { dx, dy -> cbState.value.onSelHandle(index, false, dx / sNow.value, dy / sNow.value) }
+            SelHandle(first.left * scale, first.bottom * scale, true, onActive = { a -> loupe = if (a) androidx.compose.ui.geometry.Offset(first.left * scale, (first.top + first.bottom) / 2 * scale) else androidx.compose.ui.geometry.Offset.Unspecified }) { dx, dy -> cbState.value.onSelHandle(index, true, dx / sNow.value, dy / sNow.value) }
+            SelHandle(last.right * scale, last.bottom * scale, false, onActive = { a -> loupe = if (a) androidx.compose.ui.geometry.Offset(last.right * scale, (last.top + last.bottom) / 2 * scale) else androidx.compose.ui.geometry.Offset.Unspecified }) { dx, dy -> cbState.value.onSelHandle(index, false, dx / sNow.value, dy / sNow.value) }
             // floating menu next to the selection (above it, or below when there is no room above)
             if (selMenu != null) {
                 val top = lines.minOf { it.top } * scale; val bottom = lines.maxOf { it.bottom } * scale
@@ -270,7 +281,7 @@ fun PageView(
 
 /** Draggable selection handle; reports the finger position in page pixels. */
 @Composable
-private fun SelHandle(x: Float, y: Float, start: Boolean, onMove: (Float, Float) -> Unit) {
+private fun SelHandle(x: Float, y: Float, start: Boolean, onActive: (Boolean) -> Unit = {}, onMove: (Float, Float) -> Unit) {
     val density = LocalDensity.current
     val r = with(density) { 11.dp.toPx() }
     var pos by remember { mutableStateOf(Offset.Zero) }
@@ -279,8 +290,10 @@ private fun SelHandle(x: Float, y: Float, start: Boolean, onMove: (Float, Float)
             .size(22.dp).background(Color(0xFF2196F3), if (start) androidx.compose.foundation.shape.RoundedCornerShape(11.dp, 0.dp, 11.dp, 11.dp) else androidx.compose.foundation.shape.RoundedCornerShape(0.dp, 11.dp, 11.dp, 11.dp))
             .pointerInput(start) {
                 detectDragGestures(
-                    onDragStart = { pos = Offset(x, y - r) },
+                    onDragStart = { pos = Offset(x, y - r); onActive(true) },
                     onDrag = { ch, d -> ch.consume(); pos += d; onMove(pos.x, pos.y) },
+                    onDragEnd = { onActive(false) },
+                    onDragCancel = { onActive(false) },
                 )
             }
     )
@@ -520,3 +533,11 @@ private fun NativeImageBox(img: ImageObj, b: RectF2, scale: Float, cb: androidx.
         ) { Icon(Icons.Outlined.OpenInFull, null, tint = Color.White, modifier = Modifier.size(16.dp)) }
     }
 }
+
+/** night view: inverted page colours, slightly softened (paper becomes dark grey, black text light grey) */
+private val NIGHT = androidx.compose.ui.graphics.ColorFilter.colorMatrix(androidx.compose.ui.graphics.ColorMatrix(floatArrayOf(
+    -0.86f, 0f, 0f, 0f, 235f,
+    0f, -0.86f, 0f, 0f, 235f,
+    0f, 0f, -0.86f, 0f, 235f,
+    0f, 0f, 0f, 1f, 0f,
+)))

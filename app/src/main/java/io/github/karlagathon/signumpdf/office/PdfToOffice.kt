@@ -144,7 +144,10 @@ object PdfToOffice {
 
     private class Seg(val text: String, val x0: Float, val x1: Float, val y: Float, val h: Float)
 
-    fun toXlsx(src: File, out: File, password: String? = null): Result {
+    /**
+     * [ocr]: text lines of scanned pages (display space, points) from local OCR; used for pages without a text layer.
+     */
+    fun toXlsx(src: File, out: File, password: String? = null, ocr: Map<Int, List<io.github.karlagathon.signumpdf.pdf.OcrLine>> = emptyMap()): Result {
         val sheets = ArrayList<List<List<String>>>()
         var empty = 0
         PdfEngine.withDoc(src, password) { d ->
@@ -167,6 +170,18 @@ object PdfToOffice {
                 }
                 st.sortByPosition = true; st.startPage = p + 1; st.endPage = p + 1
                 st.getText(d)
+                if (segs.isEmpty()) ocr[p]?.forEach { l ->
+                    // OCR lines: split at wide gaps (estimated from character width) so columns stay apart
+                    val words = l.text.split(Regex("\\s{2,}")).filter { it.isNotBlank() }
+                    val cw = (l.box.right - l.box.left) / l.text.length.coerceAtLeast(1)
+                    var x = l.box.left
+                    var idx = 0
+                    for (w in words) {
+                        val at = l.text.indexOf(w, idx).coerceAtLeast(idx); idx = at + w.length
+                        x = l.box.left + at * cw
+                        segs += Seg(w.trim(), x, x + w.length * cw, l.box.bottom, max(1f, l.box.bottom - l.box.top))
+                    }
+                }
                 if (segs.isEmpty()) { empty++; sheets.add(emptyList()); continue }
                 // rows by baseline
                 val rows = ArrayList<MutableList<Seg>>()
@@ -210,9 +225,13 @@ object PdfToOffice {
                 (1..n).joinToString("") { "<Relationship Id=\"rId$it\" Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet\" Target=\"worksheets/sheet$it.xml\"/>" } +
                 "<Relationship Id=\"rIdS\" Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles\" Target=\"styles.xml\"/></Relationships>")
             zipText(z, "xl/styles.xml", "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?><styleSheet xmlns=\"http://schemas.openxmlformats.org/spreadsheetml/2006/main\">" +
+                "<numFmts count=\"1\"><numFmt numFmtId=\"164\" formatCode=\"dd.mm.yyyy\"/></numFmts>" +
                 "<fonts count=\"1\"><font><sz val=\"11\"/><name val=\"Calibri\"/></font></fonts><fills count=\"2\"><fill><patternFill patternType=\"none\"/></fill><fill><patternFill patternType=\"gray125\"/></fill></fills>" +
                 "<borders count=\"1\"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count=\"1\"><xf numFmtId=\"0\" fontId=\"0\" fillId=\"0\" borderId=\"0\"/></cellStyleXfs>" +
-                "<cellXfs count=\"1\"><xf numFmtId=\"0\" fontId=\"0\" fillId=\"0\" borderId=\"0\" xfId=\"0\"/></cellXfs><cellStyles count=\"1\"><cellStyle name=\"Normal\" xfId=\"0\" builtinId=\"0\"/></cellStyles></styleSheet>")
+                "<cellXfs count=\"4\"><xf numFmtId=\"0\" fontId=\"0\" fillId=\"0\" borderId=\"0\" xfId=\"0\"/>" +
+                "<xf numFmtId=\"164\" fontId=\"0\" fillId=\"0\" borderId=\"0\" xfId=\"0\" applyNumberFormat=\"1\"/>" +
+                "<xf numFmtId=\"10\" fontId=\"0\" fillId=\"0\" borderId=\"0\" xfId=\"0\" applyNumberFormat=\"1\"/>" +
+                "<xf numFmtId=\"4\" fontId=\"0\" fillId=\"0\" borderId=\"0\" xfId=\"0\" applyNumberFormat=\"1\"/></cellXfs><cellStyles count=\"1\"><cellStyle name=\"Normal\" xfId=\"0\" builtinId=\"0\"/></cellStyles></styleSheet>")
             for (i in 0 until n) {
                 val rows = sheets.getOrElse(i) { emptyList() }
                 val sb = StringBuilder("<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?><worksheet xmlns=\"http://schemas.openxmlformats.org/spreadsheetml/2006/main\">")
@@ -233,7 +252,13 @@ object PdfToOffice {
                         cellsTotal++
                         val ref = colName(ci) + (ri + 1)
                         val num = parseNumber(v)
+                        val date = if (num == null) excelDate(v) else null
+                        val pct = if (num == null && date == null) parsePercent(v) else null
+                        val money = if (num == null && date == null && pct == null) parseMoney(v) else null
                         if (num != null) sb.append("<c r=\"$ref\"><v>$num</v></c>")
+                        else if (date != null) sb.append("<c r=\"$ref\" s=\"1\"><v>$date</v></c>")
+                        else if (pct != null) sb.append("<c r=\"$ref\" s=\"2\"><v>$pct</v></c>")
+                        else if (money != null) sb.append("<c r=\"$ref\" s=\"3\"><v>$money</v></c>")
                         else sb.append("<c r=\"$ref\" t=\"inlineStr\"><is><t xml:space=\"preserve\">").append(xmlEsc(v)).append("</t></is></c>")
                     }
                     sb.append("</row>")
@@ -245,6 +270,26 @@ object PdfToOffice {
         OoxmlPackage.open(tmp).xml("xl/workbook.xml") ?: run { tmp.delete(); error("XLSX validation failed") }
         if (out.exists()) out.delete(); tmp.renameTo(out)
         return Result(sheets.size, cellsTotal, 0, empty)
+    }
+
+    /** dd.mm.yyyy, dd/mm/yyyy, yyyy-mm-dd, dd.mm.yy → Excel serial day number */
+    fun excelDate(s0: String): Long? {
+        val s = s0.trim()
+        val (d, m, y) = Regex("^(\\d{1,2})[./](\\d{1,2})[./](\\d{4}|\\d{2})$").find(s)?.destructured?.let { (a, b, c) -> Triple(a.toInt(), b.toInt(), if (c.length == 2) 2000 + c.toInt() else c.toInt()) }
+            ?: Regex("^(\\d{4})-(\\d{2})-(\\d{2})$").find(s)?.destructured?.let { (a, b, c) -> Triple(c.toInt(), b.toInt(), a.toInt()) } ?: return null
+        if (m !in 1..12 || d !in 1..31 || y !in 1900..2200) return null
+        val date = runCatching { java.time.LocalDate.of(y, m, d) }.getOrNull() ?: return null
+        return java.time.temporal.ChronoUnit.DAYS.between(java.time.LocalDate.of(1899, 12, 30), date)
+    }
+
+    fun parsePercent(s: String): String? {
+        val t = s.trim(); if (!t.endsWith("%")) return null
+        return parseNumber(t.removeSuffix("%").trim())?.toBigDecimalOrNull()?.movePointLeft(2)?.toPlainString()
+    }
+
+    fun parseMoney(s: String): String? {
+        val t = s.trim().replace(Regex("^(€|EUR|\\$|USD|KM|BAM|CHF|£)\\s*|\\s*(€|EUR|\\$|USD|KM|BAM|CHF|£)$"), "")
+        return if (t == s.trim()) null else parseNumber(t)
     }
 
     fun colName(i0: Int): String { var i = i0 + 1; val sb = StringBuilder(); while (i > 0) { val r = (i - 1) % 26; sb.insert(0, 'A' + r); i = (i - 1) / 26 }; return sb.toString() }

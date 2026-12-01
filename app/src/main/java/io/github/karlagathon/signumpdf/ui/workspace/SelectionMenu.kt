@@ -21,6 +21,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Translate
 import androidx.compose.material.icons.automirrored.outlined.VolumeUp
 import androidx.compose.material.icons.outlined.ChatBubbleOutline
 import androidx.compose.material.icons.outlined.ContentCopy
@@ -72,6 +73,7 @@ fun SelectionMenu(
     onErase: () -> Unit,
     onCopy: () -> Unit,
     onSpeak: () -> Unit,
+    onTranslate: () -> Unit = {},
 ) {
     val c = LocalSignum.current
     var palette by remember { mutableStateOf(false) }
@@ -110,6 +112,7 @@ fun SelectionMenu(
             if (canEdit) MenuRow(Icons.Outlined.Backspace, stringResource(R.string.sel_erase_short), onErase)
             MenuRow(Icons.Outlined.ContentCopy, stringResource(R.string.sel_copy_short), onCopy)
             MenuRow(Icons.AutoMirrored.Outlined.VolumeUp, stringResource(if (speaking) R.string.sel_stop_short else R.string.sel_read_short), onSpeak)
+            MenuRow(Icons.Outlined.Translate, stringResource(R.string.translate), onTranslate)
         }
     }
 }

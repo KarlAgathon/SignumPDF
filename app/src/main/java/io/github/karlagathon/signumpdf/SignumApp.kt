@@ -10,9 +10,12 @@ class SignumApp : Application() {
         super.onCreate()
         PDFBoxResourceLoader.init(applicationContext)
         Prefs.init(this)
+        io.github.karlagathon.signumpdf.pdf.PdfTools.author = Prefs.profileName
         io.github.karlagathon.signumpdf.ui.App.appCtx = applicationContext
         io.github.karlagathon.signumpdf.pdf.PdfEngine.init(this)
         io.github.karlagathon.signumpdf.sign.SignatureVault.init(this)
+        runCatching { io.github.karlagathon.signumpdf.data.MyData.init(this) }
+        runCatching { io.github.karlagathon.signumpdf.sign.CertStore.init(this) }
         // Leftover share/print/export temp files from an earlier run are never needed again.
         listOf("share", "print", "export", "camera", "tmp").forEach { File(cacheDir, it).deleteRecursively() }
     }

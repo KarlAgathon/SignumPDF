@@ -20,7 +20,7 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
 
 enum class WsMode { VIEW, EDIT, ANNOTATE, SIGN, REDACT }
-enum class StartAction { NONE, SIGN, OCR, FORMS, WATERMARK, CERT_SIGN, VERIFY, STAMP, REPEAT_MONTH, PAGE_NUMBERS, READ_ALOUD, SUMMARY }
+enum class StartAction { NONE, SIGN, OCR, FORMS, WATERMARK, CERT_SIGN, VERIFY, STAMP, REPEAT_MONTH, PAGE_NUMBERS, READ_ALOUD, SUMMARY, SAVE_FORMAT, TRANSLATE }
 enum class ToolKind { MERGE, COMPARE, PROTECT, UNLOCK, COMPRESS, EXTRACT_PAGES, SPLIT, SANITIZE }
 
 sealed interface Screen {
@@ -33,7 +33,7 @@ sealed interface Screen {
     data object Scan : Screen
     data class Workspace(val sessionId: String, val mode: WsMode, val action: StartAction = StartAction.NONE) : Screen
     data class Pages(val sessionId: String) : Screen
-    data class SmartRead(val sessionId: String) : Screen
+    data class SmartRead(val sessionId: String, val autoPlay: Boolean = false) : Screen
     data class Tool(val kind: ToolKind) : Screen
     data class ImagesToPdf(val uris: List<Uri>) : Screen
     data class Batch(val uris: List<Uri>) : Screen
@@ -51,6 +51,8 @@ object App {
     var busy by mutableStateOf<Busy?>(null)
     var passwordRequest by mutableStateOf<PasswordRequest?>(null)
     var info by mutableStateOf<String?>(null)
+    /** privacy mode: app content hidden until biometric / PIN unlock */
+    var locked by mutableStateOf(false)
     var activity: Activity? = null
     lateinit var appCtx: Context
 

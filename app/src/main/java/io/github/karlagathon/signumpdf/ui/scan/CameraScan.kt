@@ -162,7 +162,12 @@ fun CameraScan(
                                         .setResolutionStrategy(ResolutionStrategy(Size(640, 480), ResolutionStrategy.FALLBACK_RULE_CLOSEST_LOWER_THEN_HIGHER)).build())
                                     .setBackpressureStrategy(ImageAnalysis.STRATEGY_KEEP_ONLY_LATEST).build()
                                 var last: FloatArray? = null; var stableSince = 0L; var cooldown = 0L
+                                var lastRun = 0L
                                 ana.setAnalyzer(exec) { img ->
+                                    // battery: edge detection ~6 times per second is enough for a steady frame
+                                    val now0 = android.os.SystemClock.elapsedRealtime()
+                                    if (now0 - lastRun < 160) { img.close(); return@setAnalyzer }
+                                    lastRun = now0
                                     try {
                                         val rot = img.imageInfo.rotationDegrees
                                         val y = img.planes[0]; val buf = y.buffer; val rs = y.rowStride

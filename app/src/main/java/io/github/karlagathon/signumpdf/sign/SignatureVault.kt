@@ -105,6 +105,9 @@ object SignatureVault {
     }
     fun clearCache() = cache.clear()
 
+    /** decrypted PNG of a saved signature (for the password-encrypted backup) */
+    fun pngBytes(id: String): ByteArray? = runCatching { decrypt(File(dir, "$id.bin").readBytes()) }.getOrNull()
+
     // -------------------------------------------------- optional helpers for photos of a signature (explicit opt-in)
 
     /** Makes near-white pixels transparent (soft edge) and keeps ink colour. Returns a new bitmap; input untouched. */

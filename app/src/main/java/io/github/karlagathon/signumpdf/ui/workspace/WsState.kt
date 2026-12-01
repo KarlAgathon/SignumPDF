@@ -59,6 +59,19 @@ sealed interface Dlg {
     data class NoteView(val page: Int, val hit: io.github.karlagathon.signumpdf.pdf.AnnotHit) : Dlg
     data class Comment(val sel: TextSel) : Dlg
     data object RedactConfirm : Dlg
+    data object CertSign : Dlg
+    data class Verify(val results: List<io.github.karlagathon.signumpdf.sign.SigCheck>) : Dlg
+    data object Stamp : Dlg
+    data object RepeatMonth : Dlg
+    data object PageNumbers : Dlg
+    data object Thumbs : Dlg
+    data class Bookmark(val page: Int) : Dlg
+    data object CloudConfirm : Dlg
+    data class Summary(val text: String, val mode: Int) : Dlg
+    data class Translated(val src: String, val text: String, val from: io.github.karlagathon.signumpdf.ai.Translate.Lang, val to: io.github.karlagathon.signumpdf.ai.Translate.Lang) : Dlg
+    data class TranslatePick(val text: String) : Dlg
+    data object FormData : Dlg
+    data object MyDataPick : Dlg
 }
 
 class WsState(val s: DocumentSession, initialMode: WsMode) {
@@ -84,6 +97,7 @@ class WsState(val s: DocumentSession, initialMode: WsMode) {
     fun penColor(): Int = (inkColor and 0x00FFFFFF) or (penStyle.alpha shl 24)
     var inlineEdit by mutableStateOf<InlineEdit?>(null)
     var pendingField by mutableStateOf<io.github.karlagathon.signumpdf.pdf.PdfTools.NewField?>(null)
+    var pendingFieldOptions: List<String> = emptyList()
     var dialog by mutableStateOf<Dlg?>(null)
     var sheet by mutableStateOf(false)
     var inkColor by mutableIntStateOf(0xFF1A237E.toInt())

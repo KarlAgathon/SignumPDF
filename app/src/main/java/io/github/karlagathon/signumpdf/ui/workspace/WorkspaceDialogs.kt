@@ -29,6 +29,18 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.DarkMode
+import androidx.compose.material.icons.outlined.CleaningServices
+import androidx.compose.material.icons.outlined.Translate
+import androidx.compose.material.icons.outlined.RecordVoiceOver
+import androidx.compose.material.icons.outlined.Summarize
+import androidx.compose.material.icons.outlined.VerifiedUser
+import androidx.compose.material.icons.outlined.WorkspacePremium
+import androidx.compose.material.icons.outlined.EventRepeat
+import androidx.compose.material.icons.outlined.Approval
+import androidx.compose.material.icons.outlined.FormatListNumbered
+import androidx.compose.material.icons.outlined.BookmarkAdd
+import androidx.compose.material.icons.outlined.GridView
 import androidx.compose.material.icons.automirrored.outlined.MenuBook
 import androidx.compose.material.icons.outlined.KeyboardArrowDown
 import androidx.compose.material.icons.outlined.KeyboardArrowUp
@@ -82,6 +94,8 @@ import androidx.compose.ui.unit.dp
 import io.github.karlagathon.signumpdf.R
 import io.github.karlagathon.signumpdf.data.Prefs
 import io.github.karlagathon.signumpdf.io.FileIO
+import io.github.karlagathon.signumpdf.ui.components.SMenu
+import io.github.karlagathon.signumpdf.ui.components.MenuEntry
 import io.github.karlagathon.signumpdf.pdf.CompressLevel
 import io.github.karlagathon.signumpdf.pdf.EditMode
 import io.github.karlagathon.signumpdf.pdf.FieldInfo
@@ -147,6 +161,19 @@ fun ActionsSheet(st: WsState, a: DocActions) {
                 Triple(Icons.Outlined.Collections, R.string.extract_images) { a.extractImages() },
                 Triple(Icons.Outlined.Block, R.string.redact) { st.mode = WsMode.REDACT; App.toast(App.str(R.string.redact_hint)) },
                 Triple(Icons.Outlined.LayersClear, R.string.flatten_annotations) { a.flattenAnnotations() },
+                Triple(Icons.Outlined.GridView, R.string.page_thumbs) { st.dialog = Dlg.Thumbs },
+                Triple(Icons.Outlined.BookmarkAdd, R.string.bookmark_add) { st.dialog = Dlg.Bookmark(s.lastPage.coerceIn(0, s.geoms.size - 1)) },
+                Triple(Icons.Outlined.FormatListNumbered, R.string.t_page_numbers) { st.dialog = Dlg.PageNumbers },
+                Triple(Icons.Outlined.Approval, R.string.t_stamps) { st.dialog = Dlg.Stamp },
+                Triple(Icons.Outlined.EventRepeat, R.string.t_repeat_month) { st.dialog = Dlg.RepeatMonth },
+                Triple(Icons.Outlined.WorkspacePremium, R.string.t_cert_sign) { st.dialog = Dlg.CertSign },
+                Triple(Icons.Outlined.VerifiedUser, R.string.t_verify) { a.verifySignatures() },
+                Triple(Icons.Outlined.Summarize, R.string.t_summary) { a.summary() },
+                Triple(Icons.Outlined.RecordVoiceOver, R.string.read_aloud) { App.go(Screen.SmartRead(s.id, autoPlay = true)) },
+                Triple(Icons.Outlined.Translate, R.string.translate) { App.launchBusy(App.str(R.string.loading)) { st.dialog = Dlg.TranslatePick(a.pageTexts().joinToString("\n\n").take(20000)) } },
+                Triple(Icons.Outlined.CleaningServices, R.string.t_sanitize) { a.sanitize() },
+                Triple(Icons.Outlined.Compress, R.string.share_small) { a.shareSmall() },
+                Triple(Icons.Outlined.DarkMode, R.string.night_view) { Prefs.putNightView(!Prefs.nightView) },
                 Triple(Icons.Outlined.Info, R.string.doc_info) { st.dialog = Dlg.Info },
             )
             BoxWithConstraints(Modifier.fillMaxWidth()) {
@@ -254,6 +281,13 @@ fun WorkspaceDialogs(st: WsState, a: DocActions, list: LazyListState, scope: Cor
                 st.tool = Tool.SELECT
             }, confirmEnabled = text.isNotBlank()) {
                 STextField(text, { text = it }, stringResource(R.string.text), singleLine = false)
+                val md = io.github.karlagathon.signumpdf.data.MyData.items.filter { it.second.isNotBlank() }
+                if (md.isNotEmpty()) {
+                    Text(stringResource(R.string.my_data), color = c.text2, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(top = 6.dp))
+                    Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        md.forEach { (k, v) -> SButton(k.ifBlank { v.take(14) }, { text = if (text.isBlank()) v else "$text $v" }, outlined = false) }
+                    }
+                }
                 Text(stringResource(R.string.font_size, size.toInt()), color = c.text2, modifier = Modifier.padding(top = 8.dp))
                 Slider(size, { size = it }, valueRange = 6f..48f, colors = sliderColors())
                 SwitchRow(stringResource(R.string.bold), null, bold) { bold = it }
@@ -460,9 +494,12 @@ fun WorkspaceDialogs(st: WsState, a: DocActions, list: LazyListState, scope: Cor
             var pr by remember { mutableStateOf(true) }
             var cp by remember { mutableStateOf(true) }
             var md by remember { mutableStateOf(false) }
-            SignumDialog(stringResource(R.string.t_protect), dismiss, stringResource(R.string.protect_save_as), {
+            val hasPw = s.password != null
+            SignumDialog(stringResource(if (hasPw) R.string.change_password else R.string.t_protect), dismiss, stringResource(R.string.protect_save_as), {
                 st.dialog = null; a.protect(p1, owner, pr, cp, md)
-            }, confirmEnabled = p1.length >= 4 && p1 == p2) {
+            }, confirmEnabled = p1.length >= 4 && p1 == p2,
+                extraLabel = if (hasPw) stringResource(R.string.remove_password) else null, onExtra = { st.dialog = null; a.removePassword() }) {
+                if (hasPw) Hint(stringResource(R.string.change_password_hint))
                 STextField(p1, { p1 = it }, stringResource(R.string.password), password = true)
                 STextField(p2, { p2 = it }, stringResource(R.string.password_repeat), password = true)
                 if (p2.isNotEmpty() && p1 != p2) Text(stringResource(R.string.password_mismatch), color = c.error)
@@ -573,7 +610,8 @@ fun WorkspaceDialogs(st: WsState, a: DocActions, list: LazyListState, scope: Cor
 
         Dlg.SaveFormat -> SignumDialog(stringResource(R.string.save_as_format), dismiss) {
             listOf(
-                "pdf" to R.string.fmt_pdf, "docx" to R.string.fmt_docx, "xlsx" to R.string.fmt_xlsx, "txt" to R.string.fmt_txt,
+                "pdf" to R.string.fmt_pdf, "docx" to R.string.fmt_docx, "docx_exact" to R.string.fmt_docx_exact,
+                "pptx" to R.string.fmt_pptx, "pptx_exact" to R.string.fmt_pptx_exact, "xlsx" to R.string.fmt_xlsx, "txt" to R.string.fmt_txt,
                 "jpg" to R.string.fmt_jpg, "png" to R.string.fmt_png, "zip_jpg" to R.string.fmt_zip_jpg, "zip_png" to R.string.fmt_zip_png,
             ).forEach { (f, l) ->
                 Text(stringResource(l), color = c.text, modifier = Modifier.fillMaxWidth().clickable { st.dialog = null; a.saveAsFormat(f) }.padding(vertical = 12.dp))
@@ -613,6 +651,7 @@ fun WorkspaceDialogs(st: WsState, a: DocActions, list: LazyListState, scope: Cor
                 Unit
             }, onClose = dismiss)
         }
+        else -> ExtraDialogs(st, a, list, scope)
     }
 }
 
@@ -667,15 +706,67 @@ private fun FormsDialog(st: WsState, a: DocActions, dismiss: () -> Unit) {
         }
     }) {
         val f = fields
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            SButton(stringResource(R.string.add_text_field), {
-                st.dialog = null
-                st.pendingField = io.github.karlagathon.signumpdf.pdf.PdfTools.NewField.TEXT; App.toast(App.str(R.string.tap_to_place_field))
+        val ctx = LocalContext.current
+        val NF = io.github.karlagathon.signumpdf.pdf.PdfTools.NewField
+        var addOpen by remember { mutableStateOf(false) }
+        var dataOpen by remember { mutableStateOf(false) }
+        var tplOpen by remember { mutableStateOf(false) }
+        var askOptions by remember { mutableStateOf(false) }
+        var saveTpl by remember { mutableStateOf<String?>(null) }
+        val importer = androidx.activity.compose.rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.OpenDocument()) { u -> if (u != null) { st.dialog = null; a.importFormData(u) } }
+        fun place(t: io.github.karlagathon.signumpdf.pdf.PdfTools.NewField) { st.dialog = null; st.pendingField = t; App.toast(App.str(R.string.tap_to_place_field)) }
+        Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            Box {
+                SButton(stringResource(R.string.add_field) + " ▾", { addOpen = true })
+                SMenu(addOpen, { addOpen = false }, listOf(
+                    MenuEntry(ctx.getString(R.string.add_text_field)) { place(NF.TEXT) },
+                    MenuEntry(ctx.getString(R.string.add_checkbox)) { place(NF.CHECKBOX) },
+                    MenuEntry(ctx.getString(R.string.add_dropdown)) { askOptions = true },
+                    MenuEntry(ctx.getString(R.string.add_date_field)) { place(NF.DATE) },
+                    MenuEntry(ctx.getString(R.string.add_number_field)) { place(NF.NUMBER) },
+                ))
+            }
+            Box {
+                SButton(stringResource(R.string.form_data) + " ▾", { dataOpen = true })
+                SMenu(dataOpen, { dataOpen = false }, listOf(
+                    MenuEntry(ctx.getString(R.string.formdata_import)) { importer.launch(arrayOf("*/*")) },
+                    MenuEntry(ctx.getString(R.string.formdata_export_xfdf)) { st.dialog = null; a.exportFormData("xfdf") },
+                    MenuEntry(ctx.getString(R.string.formdata_export_fdf)) { st.dialog = null; a.exportFormData("fdf") },
+                    MenuEntry(ctx.getString(R.string.formdata_export_xml)) { st.dialog = null; a.exportFormData("xml") },
+                ))
+            }
+            if (!f.isNullOrEmpty()) Box {
+                SButton(stringResource(R.string.form_templates) + " ▾", { tplOpen = true })
+                SMenu(tplOpen, { tplOpen = false }, listOf(MenuEntry(ctx.getString(R.string.tpl_save)) { saveTpl = FileIO.baseName(s.name) }) +
+                    io.github.karlagathon.signumpdf.data.FormTemplates.list(ctx).map { n ->
+                        MenuEntry("↺ $n") {
+                            val m = io.github.karlagathon.signumpdf.pdf.FormData.match(io.github.karlagathon.signumpdf.data.FormTemplates.load(ctx, n), f.map { it.name })
+                            m.forEach { (k, v) -> values[k] = v }; App.toast(App.str(R.string.tpl_loaded, m.size))
+                        }
+                    })
+            }
+            if (!f.isNullOrEmpty() && io.github.karlagathon.signumpdf.data.MyData.items.isNotEmpty()) SButton(stringResource(R.string.fill_my_data), {
+                val m = io.github.karlagathon.signumpdf.data.MyDataMatch.fill(f.filter { it.type == FieldType.TEXT && !it.readOnly }.map { it.name }, io.github.karlagathon.signumpdf.data.MyData.items)
+                m.forEach { (k, v) -> values[k] = v }
+                App.toast(App.str(R.string.my_data_filled, m.size))
             })
-            SButton(stringResource(R.string.add_checkbox), {
-                st.dialog = null
-                st.pendingField = io.github.karlagathon.signumpdf.pdf.PdfTools.NewField.CHECKBOX; App.toast(App.str(R.string.tap_to_place_field))
-            })
+        }
+        if (askOptions) {
+            var opts by remember { mutableStateOf("") }
+            SignumDialog(stringResource(R.string.add_dropdown), { askOptions = false }, stringResource(R.string.ok), {
+                askOptions = false; st.pendingFieldOptions = opts.split('\n', ';').map { it.trim() }.filter { it.isNotEmpty() }; place(NF.DROPDOWN)
+            }, confirmEnabled = opts.isNotBlank()) {
+                STextField(opts, { opts = it }, stringResource(R.string.dropdown_options), singleLine = false)
+            }
+        }
+        saveTpl?.let { nm ->
+            var name by remember { mutableStateOf(nm) }
+            SignumDialog(stringResource(R.string.tpl_save), { saveTpl = null }, stringResource(R.string.save), {
+                io.github.karlagathon.signumpdf.data.FormTemplates.save(ctx, name, values.toMap()); saveTpl = null; App.toast(App.str(R.string.saved))
+            }, confirmEnabled = name.isNotBlank()) {
+                STextField(name, { name = it }, stringResource(R.string.name))
+                Hint(stringResource(R.string.tpl_hint))
+            }
         }
         if (!f.isNullOrEmpty()) SwitchRow(stringResource(R.string.manage_fields), stringResource(R.string.manage_fields_sub), manage) { manage = it }
         if (manage && f != null) {
@@ -690,7 +781,7 @@ private fun FormsDialog(st: WsState, a: DocActions, dismiss: () -> Unit) {
             Hint(stringResource(R.string.field_move_hint))
         } else when {
             f == null -> Text(stringResource(R.string.loading), color = c.text2)
-            s.info?.hasXfa == true && f.isEmpty() -> Text(stringResource(R.string.xfa_warning), color = c.error)
+            s.info?.hasXfa == true && f.isEmpty() -> { Text(stringResource(R.string.xfa_dynamic), color = c.error); SButton(stringResource(R.string.formdata_export_xml), { st.dialog = null; a.exportFormData("xml") }, Modifier.fillMaxWidth()) }
             f.isEmpty() -> Text(stringResource(R.string.no_form_fields), color = c.text2)
             else -> {
                 if (s.info?.hasXfa == true) Text(stringResource(R.string.xfa_warning), color = c.error)
@@ -701,8 +792,14 @@ private fun FormsDialog(st: WsState, a: DocActions, dismiss: () -> Unit) {
                         FieldType.CHECK -> SwitchRow(label, null, (values[fi.name] ?: "").let { it.isNotEmpty() && it != "Off" && it != "false" }) { values[fi.name] = it.toString() }
                         FieldType.RADIO, FieldType.CHOICE -> {
                             Text(label, color = c.text2, modifier = Modifier.padding(top = 8.dp))
-                            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                                fi.options.take(6).forEach { o -> SButton(o, { values[fi.name] = o }, selected = values[fi.name] == o) }
+                            if (fi.options.size <= 4) Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                fi.options.forEach { o -> SButton(o, { values[fi.name] = o }, selected = values[fi.name] == o) }
+                            } else {
+                                var open by remember(fi.name) { mutableStateOf(false) }
+                                Box {
+                                    SButton((values[fi.name]?.ifEmpty { null } ?: "—") + "  ▾", { open = true }, Modifier.fillMaxWidth())
+                                    SMenu(open, { open = false }, fi.options.map { o -> MenuEntry(o) { values[fi.name] = o } })
+                                }
                             }
                         }
                         FieldType.SIGNATURE -> Hint(stringResource(R.string.cert_sig_field, fi.name))

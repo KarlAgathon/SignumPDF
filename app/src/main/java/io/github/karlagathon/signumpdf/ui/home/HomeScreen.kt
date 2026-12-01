@@ -205,6 +205,7 @@ fun HomeScreen() {
                 Spacer(Modifier.height(16.dp))
                 Panel(Modifier.fillMaxWidth()) {
                     Text(stringResource(R.string.recover_title), color = c.text, style = MaterialTheme.typography.titleMedium)
+                    Text(stringResource(R.string.recover_hint), color = c.muted, style = MaterialTheme.typography.bodySmall)
                     drafts.forEach { d ->
                         Text(d.name + " · " + DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.SHORT).format(Date(d.time)), color = c.text2, modifier = Modifier.padding(top = 8.dp))
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(top = 6.dp)) {

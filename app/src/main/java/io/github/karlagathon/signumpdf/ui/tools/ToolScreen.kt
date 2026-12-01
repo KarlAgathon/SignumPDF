@@ -1,5 +1,9 @@
 package io.github.karlagathon.signumpdf.ui.tools
 
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.ui.graphics.asImageBitmap
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -67,7 +71,7 @@ fun ToolScreen(kind: ToolKind) {
     val title = when (kind) {
         ToolKind.MERGE -> R.string.merge; ToolKind.COMPARE -> R.string.compare; ToolKind.PROTECT -> R.string.t_protect
         ToolKind.UNLOCK -> R.string.unlock; ToolKind.COMPRESS -> R.string.compress; ToolKind.EXTRACT_PAGES -> R.string.extract_pages
-        ToolKind.SPLIT -> R.string.split
+        ToolKind.SPLIT -> R.string.split; ToolKind.SANITIZE -> R.string.t_sanitize
     }
     val files = remember { mutableStateListOf<Picked>() }
     var range by remember { mutableStateOf("") }
@@ -226,6 +230,18 @@ fun ToolScreen(kind: ToolKind) {
                         }, Modifier.fillMaxWidth(), enabled = pw.isNotEmpty())
                     }
                 }
+                ToolKind.SANITIZE -> if (one != null && !one.encrypted) {
+                    Hint(stringResource(R.string.sanitize_hint))
+                    SButton(stringResource(R.string.t_sanitize), {
+                        App.launchBusy(App.str(R.string.sanitizing)) {
+                            val out = File(App.appCtx.cacheDir, "tmp/clean_${System.nanoTime()}.pdf")
+                            val r = withContext(Dispatchers.IO) { io.github.karlagathon.signumpdf.pdf.PdfExtra.sanitize(one.file, out) }
+                            result = if (r.total == 0) App.str(R.string.sanitize_nothing) else App.str(R.string.sanitize_done, r.javascript, r.attachments, r.actions, r.thumbnails + r.privateData, r.hiddenLayers) +
+                                (if (r.metadata) "\n" + App.str(R.string.sanitize_meta) else "")
+                            pendingOut = out; save.launch(FileIO.baseName(one.name) + "-clean.pdf")
+                        }
+                    }, Modifier.fillMaxWidth())
+                }
                 ToolKind.COMPARE -> if (files.size == 2) {
                     SButton(stringResource(R.string.compare), {
                         if (files.any { it.encrypted }) { App.toast(App.str(R.string.unlock_first)); return@SButton }
@@ -238,6 +254,10 @@ fun ToolScreen(kind: ToolKind) {
                 }
             }
             result?.let { Spacer(Modifier.height(10.dp)); Text(it, color = c.text) }
+            if (kind == ToolKind.COMPARE && files.size == 2 && diff != null && files.none { it.encrypted }) {
+                SectionTitle(stringResource(R.string.compare_visual))
+                VisualCompare(files[0].file, files[1].file)
+            }
             diff?.let { d ->
                 SectionTitle(stringResource(R.string.compare_result, d.count { it.kind == '+' }, d.count { it.kind == '-' }))
                 if (d.isEmpty()) Text(stringResource(R.string.compare_same_text), color = c.text2)
@@ -254,6 +274,55 @@ fun ToolScreen(kind: ToolKind) {
             }
             Spacer(Modifier.height(24.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {}
+        }
+    }
+}
+
+
+/** Side-by-side page comparison; differences are marked red on the second document. */
+@Composable
+private fun VisualCompare(a: File, b: File) {
+    val c = LocalSignum.current
+    var page by remember { mutableStateOf(0) }
+    val pagesA = remember(a) { runCatching { PdfEngine.withDoc(a) { it.numberOfPages } }.getOrDefault(0) }
+    val pagesB = remember(b) { runCatching { PdfEngine.withDoc(b) { it.numberOfPages } }.getOrDefault(0) }
+    val n = maxOf(pagesA, pagesB)
+    var imgs by remember { mutableStateOf<Triple<android.graphics.Bitmap?, android.graphics.Bitmap?, Int>?>(null) }
+    LaunchedEffect(a, b, page) {
+        imgs = withContext(Dispatchers.IO) {
+            val w = 700
+            fun rend(f: File, p: Int, h: Int): android.graphics.Bitmap? = if (p >= runCatching { PdfEngine.withDoc(f) { it.numberOfPages } }.getOrDefault(0)) null
+                else io.github.karlagathon.signumpdf.pdf.PageRenderer(f).use { it.renderBlocking(p, w, h, print = true) }
+            val g = runCatching { PdfEngine.geoms(if (page < pagesA) a else b)[page] }.getOrNull() ?: return@withContext null
+            val h = (w * g.height / g.width).toInt()
+            val ba = rend(a, page, h); val bb = rend(b, page, h)
+            var changed = 0
+            val marked = bb?.copy(android.graphics.Bitmap.Config.ARGB_8888, true)
+            if (ba != null && marked != null) {
+                val pa = IntArray(w * h); val pb = IntArray(w * h)
+                ba.getPixels(pa, 0, w, 0, 0, w, h); marked.getPixels(pb, 0, w, 0, 0, w, h)
+                for (i in pa.indices) {
+                    fun lum(p: Int) = ((p shr 16 and 255) * 3 + (p shr 8 and 255) * 6 + (p and 255)) / 10
+                    if (kotlin.math.abs(lum(pa[i]) - lum(pb[i])) > 48) { pb[i] = (0xFFE53935).toInt(); changed++ }
+                }
+                marked.setPixels(pb, 0, w, 0, 0, w, h)
+            }
+            Triple(ba, marked, changed)
+        }
+    }
+    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        SButton("‹", { if (page > 0) page-- }, enabled = page > 0, outlined = false)
+        Text(stringResource(R.string.page_n, page + 1) + " / $n", color = c.text, modifier = Modifier.weight(1f))
+        SButton("›", { if (page < n - 1) page++ }, enabled = page < n - 1, outlined = false)
+    }
+    val t = imgs
+    if (t == null) Text(stringResource(R.string.loading), color = c.text2) else {
+        Text(if (t.third == 0) stringResource(R.string.compare_page_same) else stringResource(R.string.compare_page_diff), color = if (t.third == 0) c.text2 else c.error, style = MaterialTheme.typography.bodySmall)
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            listOf(t.first, t.second).forEach { bmp ->
+                if (bmp != null) androidx.compose.foundation.Image(bmp.asImageBitmap(), null, Modifier.weight(1f).aspectRatio(bmp.width.toFloat() / bmp.height))
+                else Box(Modifier.weight(1f).aspectRatio(0.7f), contentAlignment = Alignment.Center) { Text("—", color = c.muted) }
+            }
         }
     }
 }

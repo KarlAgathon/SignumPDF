@@ -36,6 +36,8 @@ import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Translate
+import androidx.compose.material.icons.outlined.Slideshow
 import androidx.compose.material.icons.automirrored.outlined.MenuBook
 import androidx.compose.material.icons.outlined.CallMerge
 import androidx.compose.material.icons.outlined.CallSplit
@@ -133,6 +135,8 @@ fun ToolsBody(embedded: Boolean) {
         ToolEntry(Icons.Outlined.Compare, R.string.compare, R.string.d_compare, C_READ) { App.go(Screen.Tool(ToolKind.COMPARE)) },
         ToolEntry(Icons.Outlined.SwapHoriz, R.string.t_convert, R.string.d_convert, C_CONVERT) { App.go(Screen.Convert) },
         ToolEntry(Icons.Outlined.TextFields, R.string.t_ocr, R.string.d_ocr, C_CONVERT) { ws(WsMode.VIEW, StartAction.OCR) },
+        ToolEntry(Icons.Outlined.Slideshow, R.string.t_export_office, R.string.d_export_office, C_CONVERT) { ws(WsMode.VIEW, StartAction.SAVE_FORMAT) },
+        ToolEntry(Icons.Outlined.Translate, R.string.translate, R.string.d_translate, C_READ) { ws(WsMode.VIEW, StartAction.TRANSLATE) },
         ToolEntry(Icons.AutoMirrored.Outlined.MenuBook, R.string.t_smart_read, R.string.d_smart_read, C_READ) { withPdf { u -> App.openDocument(u) { App.go(Screen.SmartRead(it.id)) } } },
         ToolEntry(Icons.Outlined.RecordVoiceOver, R.string.read_aloud, R.string.d_read_aloud, C_READ) { ws(WsMode.VIEW, StartAction.READ_ALOUD) },
         ToolEntry(Icons.Outlined.Summarize, R.string.t_summary, R.string.d_summary, C_READ) { ws(WsMode.VIEW, StartAction.SUMMARY) },

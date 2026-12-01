@@ -52,6 +52,9 @@ enum class CompressLevel { LOSSLESS, BALANCED, STRONG }
 data class DiffLine(val page: Int, val kind: Char, val text: String) // '+', '-'
 
 object PdfTools {
+    /** author written into new notes and comments (from the profile) */
+    @Volatile var author: String = ""
+
     private fun clonePage(p: PDPage, dropWidgets: Boolean): PDPage {
         val dict = COSDictionary(p.cosObject)
         val copy = PDPage(dict)
@@ -316,6 +319,7 @@ object PdfTools {
                     f.setValue(v)
                 }.onFailure { failed += name }
             }
+            runCatching { FormData.recalculate(d) }
             form.needAppearances = false
             if (flatten) runCatching { form.flatten() }.onFailure { failed += "flatten" }
             PdfEngine.saveVerified(d, out)
@@ -511,6 +515,7 @@ object PdfTools {
             val rect = PDRectangle(x0, y0, x1 - x0, y1 - y0)
             val sub = when (type) { MarkupType.HIGHLIGHT -> PDAnnotationTextMarkup.SUB_TYPE_HIGHLIGHT; MarkupType.UNDERLINE -> PDAnnotationTextMarkup.SUB_TYPE_UNDERLINE; MarkupType.STRIKEOUT -> PDAnnotationTextMarkup.SUB_TYPE_STRIKEOUT }
             val ann = PDAnnotationTextMarkup(sub)
+            if (author.isNotBlank()) ann.titlePopup = author
             ann.rectangle = rect
             ann.quadPoints = quads.flatMap { it.toList() }.toFloatArray()
             ann.color = rgb(argb)
@@ -553,6 +558,7 @@ object PdfTools {
         val ann = PDAnnotationText()
         ann.rectangle = rect
         ann.contents = text
+        if (author.isNotBlank()) ann.titlePopup = author
         ann.color = rgb(0xFFF2C94C.toInt())
         ann.isPrinted = true
         val ap = PDAppearanceStream(d)
@@ -678,10 +684,10 @@ object PdfTools {
             PdfEngine.saveVerified(d, out)
         }
 
-    enum class NewField { TEXT, CHECKBOX }
+    enum class NewField { TEXT, CHECKBOX, DROPDOWN, DATE, NUMBER }
 
     /** Adds a standard AcroForm field (with appearance streams) at a display-space rectangle. */
-    fun addField(src: File, out: File, pageIndex: Int, rect: RectF2, type: NewField, name: String, password: String? = null) =
+    fun addField(src: File, out: File, pageIndex: Int, rect: RectF2, type: NewField, name: String, password: String? = null, options: List<String> = emptyList()) =
         PdfEngine.withDoc(src, password) { d ->
             val cat = d.documentCatalog
             val form = cat.acroForm ?: com.tom_roush.pdfbox.pdmodel.interactive.form.PDAcroForm(d).also { cat.acroForm = it }
@@ -693,8 +699,11 @@ object PdfTools {
             val a = g.toUser(rect.left, rect.top); val bb = g.toUser(rect.right, rect.bottom)
             val r = PDRectangle(min(a[0], bb[0]), min(a[1], bb[1]), kotlin.math.abs(bb[0] - a[0]), kotlin.math.abs(bb[1] - a[1]))
             val field: PDField = when (type) {
-                NewField.TEXT -> PDTextField(form).also { it.defaultAppearance = "/${fontName.name} 11 Tf 0 g" }
+                NewField.TEXT, NewField.DATE, NewField.NUMBER -> PDTextField(form).also { it.defaultAppearance = "/${fontName.name} 11 Tf 0 g" }
                 NewField.CHECKBOX -> PDCheckBox(form)
+                NewField.DROPDOWN -> com.tom_roush.pdfbox.pdmodel.interactive.form.PDComboBox(form).also {
+                    it.defaultAppearance = "/${fontName.name} 11 Tf 0 g"; it.setOptions(options.ifEmpty { listOf("—") })
+                }
             }
             field.partialName = name
             val w = field.widgets.first()
@@ -724,7 +733,19 @@ object PdfTools {
             }
             val annots = page.annotations; annots.add(w); page.annotations = annots
             form.fields = form.fields + field
-            if (type == NewField.TEXT) runCatching { (field as PDTextField).setValue("") }
+            // Acrobat-compatible format / keystroke actions: date and number fields keep working in other viewers
+            fun jsAction(code: String) = COSDictionary().apply { setItem(COSName.S, COSName.getPDFName("JavaScript")); setString(COSName.getPDFName("JS"), code) }
+            when (type) {
+                NewField.DATE -> field.cosObject.setItem(COSName.AA, COSDictionary().apply {
+                    setItem(COSName.getPDFName("F"), jsAction("AFDate_FormatEx(\"dd.mm.yyyy\");")); setItem(COSName.getPDFName("K"), jsAction("AFDate_KeystrokeEx(\"dd.mm.yyyy\");"))
+                })
+                NewField.NUMBER -> field.cosObject.setItem(COSName.AA, COSDictionary().apply {
+                    setItem(COSName.getPDFName("F"), jsAction("AFNumber_Format(2, 2, 0, 0, \"\", true);")); setItem(COSName.getPDFName("K"), jsAction("AFNumber_Keystroke(2, 2, 0, 0, \"\", true);"))
+                })
+                else -> Unit
+            }
+            if (type == NewField.TEXT || type == NewField.DATE || type == NewField.NUMBER) runCatching { (field as PDTextField).setValue("") }
+            if (type == NewField.DROPDOWN) runCatching { (field as com.tom_roush.pdfbox.pdmodel.interactive.form.PDComboBox).setValue(options.firstOrNull() ?: "—") }
             PdfEngine.saveVerified(d, out)
         }
 
