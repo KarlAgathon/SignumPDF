@@ -707,7 +707,6 @@ private fun FormsDialog(st: WsState, a: DocActions, dismiss: () -> Unit) {
     }) {
         val f = fields
         val ctx = LocalContext.current
-        val NF = io.github.karlagathon.signumpdf.pdf.PdfTools.NewField
         var addOpen by remember { mutableStateOf(false) }
         var dataOpen by remember { mutableStateOf(false) }
         var tplOpen by remember { mutableStateOf(false) }
@@ -719,11 +718,11 @@ private fun FormsDialog(st: WsState, a: DocActions, dismiss: () -> Unit) {
             Box {
                 SButton(stringResource(R.string.add_field) + " ▾", { addOpen = true })
                 SMenu(addOpen, { addOpen = false }, listOf(
-                    MenuEntry(ctx.getString(R.string.add_text_field)) { place(NF.TEXT) },
-                    MenuEntry(ctx.getString(R.string.add_checkbox)) { place(NF.CHECKBOX) },
+                    MenuEntry(ctx.getString(R.string.add_text_field)) { place(io.github.karlagathon.signumpdf.pdf.PdfTools.NewField.TEXT) },
+                    MenuEntry(ctx.getString(R.string.add_checkbox)) { place(io.github.karlagathon.signumpdf.pdf.PdfTools.NewField.CHECKBOX) },
                     MenuEntry(ctx.getString(R.string.add_dropdown)) { askOptions = true },
-                    MenuEntry(ctx.getString(R.string.add_date_field)) { place(NF.DATE) },
-                    MenuEntry(ctx.getString(R.string.add_number_field)) { place(NF.NUMBER) },
+                    MenuEntry(ctx.getString(R.string.add_date_field)) { place(io.github.karlagathon.signumpdf.pdf.PdfTools.NewField.DATE) },
+                    MenuEntry(ctx.getString(R.string.add_number_field)) { place(io.github.karlagathon.signumpdf.pdf.PdfTools.NewField.NUMBER) },
                 ))
             }
             Box {
@@ -754,7 +753,7 @@ private fun FormsDialog(st: WsState, a: DocActions, dismiss: () -> Unit) {
         if (askOptions) {
             var opts by remember { mutableStateOf("") }
             SignumDialog(stringResource(R.string.add_dropdown), { askOptions = false }, stringResource(R.string.ok), {
-                askOptions = false; st.pendingFieldOptions = opts.split('\n', ';').map { it.trim() }.filter { it.isNotEmpty() }; place(NF.DROPDOWN)
+                askOptions = false; st.pendingFieldOptions = opts.split('\n', ';').map { it.trim() }.filter { it.isNotEmpty() }; place(io.github.karlagathon.signumpdf.pdf.PdfTools.NewField.DROPDOWN)
             }, confirmEnabled = opts.isNotBlank()) {
                 STextField(opts, { opts = it }, stringResource(R.string.dropdown_options), singleLine = false)
             }

@@ -31,7 +31,7 @@ object MyDataMatch {
         setOf("name", "vollername", "fullname", "imeiprezime", "nachname", "surname", "lastname", "prezime"),
         setOf("vorname", "firstname", "givenname", "ime"),
         setOf("strasse", "straße", "street", "address", "adresse", "anschrift", "ulica", "hausnummer"),
-        setOf("plz", "ort", "zip", "postcode", "city", "stadt", "wohnort", "grad", "postanskibroj"),
+        setOf("plz", "ort", "plzort", "plzundort", "plzstadt", "zip", "postcode", "city", "stadt", "wohnort", "grad", "postanskibroj"),
         setOf("telefon", "phone", "tel", "mobile", "handy", "mobil"),
         setOf("email", "mail", "emailadresse"),
         setOf("kennzeichen", "licenseplate", "kfz", "registarska", "registracija"),

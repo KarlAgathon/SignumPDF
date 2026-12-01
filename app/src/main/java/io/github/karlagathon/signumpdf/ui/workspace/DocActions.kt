@@ -420,10 +420,9 @@ class DocActions(val st: WsState, val ctx: Context) {
     fun addField(page: Int, x: Float, y: Float, type: io.github.karlagathon.signumpdf.pdf.PdfTools.NewField) {
         App.launchBusy(App.str(R.string.applying)) {
             val existing = withContext(Dispatchers.IO) { runCatching { PdfTools.readFields(s.current.rev) }.getOrDefault(emptyList()) }.map { it.name }.toSet()
-            val NF = io.github.karlagathon.signumpdf.pdf.PdfTools.NewField
-            val base = when (type) { NF.TEXT -> "Text"; NF.CHECKBOX -> "Check"; NF.DROPDOWN -> "Choice"; NF.DATE -> "Date"; NF.NUMBER -> "Number" }
+            val base = when (type) { io.github.karlagathon.signumpdf.pdf.PdfTools.NewField.TEXT -> "Text"; io.github.karlagathon.signumpdf.pdf.PdfTools.NewField.CHECKBOX -> "Check"; io.github.karlagathon.signumpdf.pdf.PdfTools.NewField.DROPDOWN -> "Choice"; io.github.karlagathon.signumpdf.pdf.PdfTools.NewField.DATE -> "Date"; io.github.karlagathon.signumpdf.pdf.PdfTools.NewField.NUMBER -> "Number" }
             var n = 1; while ("$base$n" in existing) n++
-            val (w, h) = when (type) { NF.CHECKBOX -> 14f to 14f; NF.DATE, NF.NUMBER -> 110f to 22f; NF.DROPDOWN -> 150f to 22f; else -> 180f to 22f }
+            val (w, h) = when (type) { io.github.karlagathon.signumpdf.pdf.PdfTools.NewField.CHECKBOX -> 14f to 14f; io.github.karlagathon.signumpdf.pdf.PdfTools.NewField.DATE, io.github.karlagathon.signumpdf.pdf.PdfTools.NewField.NUMBER -> 110f to 22f; io.github.karlagathon.signumpdf.pdf.PdfTools.NewField.DROPDOWN -> 150f to 22f; else -> 180f to 22f }
             val opts = st.pendingFieldOptions
             val g = s.geoms[page]
             val l = (x - w / 2).coerceIn(0f, g.width - w); val t = (y - h / 2).coerceIn(0f, g.height - h)

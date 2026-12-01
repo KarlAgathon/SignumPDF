@@ -27,7 +27,12 @@ object Translate {
         try {
             tr.downloadModelIfNeeded(DownloadConditions.Builder().build()).await()
             // translate paragraph by paragraph (long inputs are cut by the model)
-            return text.split("\n").joinToString("\n") { line -> if (line.isBlank()) line else tr.translate(line).await() }
+            val sb = StringBuilder()
+            for ((i, line) in text.split("\n").withIndex()) {
+                if (i > 0) sb.append('\n')
+                sb.append(if (line.isBlank()) line else tr.translate(line).await())
+            }
+            return sb.toString()
         } finally { tr.close() }
     }
 }

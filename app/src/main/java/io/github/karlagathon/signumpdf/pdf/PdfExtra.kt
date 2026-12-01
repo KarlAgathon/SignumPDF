@@ -153,7 +153,7 @@ object PdfExtra {
         // hidden layers: content inside /OC of switched-off groups is removed, then layer config dropped
         val off = HashSet<COSBase>()
         (cat.getDictionaryObject(OCPROPS) as? COSDictionary)?.let { oc ->
-            ((oc.getDictionaryObject(COSName.D) as? COSDictionary)?.getDictionaryObject(COSName.OFF) as? COSArray)?.forEach { off += deref(it) }
+            ((oc.getDictionaryObject(COSName.D) as? COSDictionary)?.getDictionaryObject(COSName.OFF) as? COSArray)?.forEach { b -> deref(b)?.let { off.add(it) } }
         }
         d.pages.forEachIndexed { pi, page ->
             val pd = page.cosObject

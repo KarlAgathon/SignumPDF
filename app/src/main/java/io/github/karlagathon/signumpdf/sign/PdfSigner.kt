@@ -118,7 +118,7 @@ object PdfSigner {
                     val cms = CMSSignedData(CMSProcessableByteArray(signed), contents)
                     val si = cms.signerInfos.signers.first()
                     @Suppress("UNCHECKED_CAST")
-                    val holder = cms.certificates.getMatches(si.sid).first() as X509CertificateHolder
+                    val holder = cms.certificates.getMatches(null).first { si.sid.match(it) } as X509CertificateHolder
                     val cert = JcaX509CertificateConverter().getCertificate(holder)
                     val ok = si.verify(JcaSimpleSignerInfoVerifierBuilder().build(holder))
                     val br = sig.byteRange
