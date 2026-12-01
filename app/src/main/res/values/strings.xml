@@ -507,4 +507,20 @@
     <string name="sel_stop_short">Stop</string>
     <string name="tts_nothing">Nothing to read in the selection</string>
     <string name="tts_starting">Reading aloud…</string>
+    <string name="scan_card_back">Front side done – now turn the card over and scan the back.</string>
+    <string name="scan_card_back_btn">Scan back side</string>
+    <string name="scan_start">Scan</string>
+    <string name="scan_more">Scan more pages</string>
+    <string name="scan_smart">Smart scanner</string>
+    <string name="scan_smart_sub">Finds the page edges live, captures automatically and straightens the page. Runs on the phone (Google Play services). Off = your camera app.</string>
+    <string name="scan_smart_unavailable">Smart scanner is not available on this phone – using the camera app.</string>
+    <string name="scan_kind_doc">Document</string>
+    <string name="scan_kind_card">ID card</string>
+    <string name="scan_kind_book">Book</string>
+    <string name="scan_hint2">Pages get a clean scanned look: white paper, sharp text, no shadows. ID card: front and back are placed on one A4 page at real size. Book: the two facing pages become two pages.</string>
+    <string name="f_scan">Scan</string>
+    <string name="f_gray">Gray</string>
+    <string name="f_bw">B&amp;W</string>
+    <string name="f_original">Photo</string>
+    <string name="scan_card_both">Front + back on one page</string>
 </resources>

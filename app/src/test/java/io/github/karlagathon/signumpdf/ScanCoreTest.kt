@@ -1,0 +1,106 @@
+package io.github.karlagathon.signumpdf
+
+import io.github.karlagathon.signumpdf.scan.QuadDetector
+import io.github.karlagathon.signumpdf.scan.ScanEnhance
+import io.github.karlagathon.signumpdf.scan.ScanFilter
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import kotlin.math.abs
+
+/** Pure-Kotlin scanner core: page-edge detection and the "scanned look". */
+class ScanCoreTest {
+    private val W = 600; private val H = 800
+    // a tilted page: TL, TR, BR, BL in pixels
+    private val page = floatArrayOf(130f, 110f, 470f, 95f, 495f, 560f, 150f, 585f)
+
+    private fun inside(x: Float, y: Float, q: FloatArray): Boolean {
+        var sign = 0
+        for (i in 0 until 4) {
+            val ax = q[i * 2]; val ay = q[i * 2 + 1]; val bx = q[(i + 1) % 4 * 2]; val by = q[(i + 1) % 4 * 2 + 1]
+            val c = (bx - ax) * (y - ay) - (by - ay) * (x - ax)
+            val s = if (c >= 0) 1 else -1
+            if (sign == 0) sign = s else if (s != sign) return false
+        }
+        return true
+    }
+
+    /** white paper with "text" and table lines on a light desk, a strong desk edge below, plus noise */
+    private fun scene(desk: Int, paper: Int): IntArray {
+        val g = IntArray(W * H)
+        val rnd = java.util.Random(7)
+        for (y in 0 until H) for (x in 0 until W) {
+            var v = if (y > 660) 95 else desk                                       // desk front edge / floor
+            if (inside(x + 0f, y + 0f, page)) {
+                v = paper
+                val u = (x - 150) ; val r = (y - 140)
+                if (r in 0..380 && r % 22 in 0..3 && u in 20..300 && (u / 7) % 3 != 0) v = 40     // text rows
+                if (r in 200..202 && u in 0..320) v = 30                             // a table line
+            }
+            g[y * W + x] = (v + rnd.nextInt(7) - 3).coerceIn(0, 255)
+        }
+        return g
+    }
+
+    private fun assertNear(exp: FloatArray, got: FloatArray, tol: Float) {
+        for (i in 0 until 8) assertTrue("corner $i: ${got.toList()} vs ${exp.toList()}", abs(exp[i] - got[i]) < tol)
+    }
+
+    @Test fun findsWhitePageOnLightDeskNotTheDeskEdgeOrTableLines() {
+        val q = QuadDetector.detect(scene(desk = 205, paper = 222), W, H)
+        assertNotNull(q)
+        val exp = FloatArray(8) { page[it] / if (it % 2 == 0) W else H }
+        assertNear(exp, q!!, 0.035f)
+    }
+
+    @Test fun findsPageOnDarkDesk() {
+        val q = QuadDetector.detect(scene(desk = 70, paper = 230), W, H)
+        assertNotNull(q)
+        assertNear(FloatArray(8) { page[it] / if (it % 2 == 0) W else H }, q!!, 0.035f)
+    }
+
+    @Test fun nothingOnAnEmptyDesk() {
+        val g = IntArray(W * H) { 200 + (it * 31 % 5) }
+        assertEquals(null, QuadDetector.detect(g, W, H))
+    }
+
+    @Test fun bookSplitsIntoTwoHalves() {
+        val (l, r) = QuadDetector.splitBook(floatArrayOf(0f, 0f, 1f, 0f, 1f, 1f, 0f, 1f))
+        assertEquals(0.5f, l[2], 1e-4f); assertEquals(0.5f, l[4], 1e-4f)
+        assertEquals(0.5f, r[0], 1e-4f); assertEquals(1f, r[2], 1e-4f)
+    }
+
+    @Test fun scanLookMakesShadowedPaperWhiteAndKeepsInkDark() {
+        val w = 400; val h = 300
+        val px = IntArray(w * h) { i ->
+            val x = i % w; val y = i / w
+            // paper with a shadow from dark (left) to bright (right) and a yellowish cast
+            val light = 140 + (x * 100 / w)
+            var r = light; var g = light - 6; var b = light - 30
+            if (y in 140..150 && x in 40..360) { r = light / 4; g = light / 4; b = light / 4 } // ink line
+            (0xFF shl 24) or (r shl 16) or (g shl 8) or b
+        }
+        val out = ScanEnhance.apply(px, w, h, ScanFilter.SCAN)
+        fun lum(c: Int) = ((c shr 16) and 255) * 0.299 + ((c shr 8) and 255) * 0.587 + (c and 255) * 0.114
+        // paper in the shadow and in the light both become (almost) white, without the yellow cast
+        for (x in listOf(10, 200, 390)) {
+            val c = out[60 * w + x]
+            assertTrue("paper at x=$x is ${Integer.toHexString(c)}", lum(c) > 245 && abs(((c shr 16) and 255) - (c and 255)) < 12)
+        }
+        // ink stays dark
+        assertTrue(lum(out[145 * w + 200]) < 90)
+        val bw = ScanEnhance.apply(px, w, h, ScanFilter.BW)
+        assertEquals(0xFFFFFFFF.toInt(), bw[60 * w + 20]); assertEquals(0xFF000000.toInt(), bw[145 * w + 200])
+    }
+
+    @Test fun idCardFrontAndBackOnOneA4Page() {
+        val card = IntArray(856 * 540) { 0xFF336699.toInt() } to intArrayOf(856, 540)
+        val (p, w, h) = ScanEnhance.idCardPage(card, card)
+        assertEquals(1654, w); assertEquals(2339, h)
+        assertEquals(0xFF336699.toInt(), p[(h * 0.12f + 10).toInt() * w + w / 2])           // front
+        assertEquals(-1, p[(h * 0.12f - 20).toInt() * w + w / 2])                           // white above
+        val backY = (h * 0.12f).toInt() + (54f / 297f * h).toInt() + (h * 0.06f).toInt() + 10
+        assertEquals(0xFF336699.toInt(), p[backY * w + w / 2])                               // back
+    }
+}

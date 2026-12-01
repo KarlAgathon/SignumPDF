@@ -1,0 +1,118 @@
+package io.github.karlagathon.signumpdf.scan
+
+import kotlin.math.max
+import kotlin.math.min
+import kotlin.math.pow
+import kotlin.math.roundToInt
+
+/** How a scanned page should look. */
+enum class ScanFilter { SCAN, GRAY, BW, ORIGINAL }
+
+/**
+ * "Scanned, not photographed": estimates the paper colour across the page (bright 15 % of every block, smoothed),
+ * divides it out — which removes shadows, yellow/blue light and uneven lighting — then pushes paper to pure
+ * white and darkens ink slightly. Colour stamps and logos keep their colour (SCAN), or the page becomes
+ * grayscale (GRAY) or clean black-and-white (BW). Works on ARGB pixels so it is testable without Android.
+ */
+object ScanEnhance {
+    fun apply(px: IntArray, w: Int, h: Int, filter: ScanFilter): IntArray {
+        if (filter == ScanFilter.ORIGINAL || w < 8 || h < 8) return px
+        val bs = max(8, max(w, h) / 48)
+        val gw = (w + bs - 1) / bs; val gh = (h + bs - 1) / bs
+        val bgR = FloatArray(gw * gh); val bgG = FloatArray(gw * gh); val bgB = FloatArray(gw * gh)
+        val hist = IntArray(256)
+        for (gy in 0 until gh) for (gx in 0 until gw) {
+            val x0 = gx * bs; val y0 = gy * bs; val x1 = min(w, x0 + bs); val y1 = min(h, y0 + bs)
+            hist.fill(0); var n = 0
+            for (y in y0 until y1) for (x in x0 until x1) { hist[lum(px[y * w + x])]++; n++ }
+            // luminance at the 85th percentile = start of the "paper" pixels in this block
+            var acc = 0; var t = 255; val want = (n * 0.85f).toInt()
+            for (v in 0..255) { acc += hist[v]; if (acc > want) { t = v; break } }
+            var r = 0L; var g = 0L; var b = 0L; var k = 0
+            for (y in y0 until y1) for (x in x0 until x1) {
+                val c = px[y * w + x]; if (lum(c) < t) continue
+                r += (c shr 16) and 255; g += (c shr 8) and 255; b += c and 255; k++
+            }
+            val i = gy * gw + gx
+            if (k == 0) { bgR[i] = 255f; bgG[i] = 255f; bgB[i] = 255f } else { bgR[i] = r.toFloat() / k; bgG[i] = g.toFloat() / k; bgB[i] = b.toFloat() / k }
+        }
+        val sr = smooth(median(bgR, gw, gh), gw, gh); val sg = smooth(median(bgG, gw, gh), gw, gh); val sb = smooth(median(bgB, gw, gh), gw, gh)
+        val out = IntArray(px.size)
+        // curve: paper (>= 0.86 of the local background) -> white; ink a bit darker
+        val lut = FloatArray(256) { v -> val n = v / 255f; if (n >= 0.86f) 1f else (n / 0.86f).pow(1.35f) }
+        for (y in 0 until h) {
+            val fy = ((y + 0.5f) / bs - 0.5f).coerceIn(0f, (gh - 1).toFloat())
+            val y0 = fy.toInt(); val y1 = min(gh - 1, y0 + 1); val ty = fy - y0
+            for (x in 0 until w) {
+                val fx = ((x + 0.5f) / bs - 0.5f).coerceIn(0f, (gw - 1).toFloat())
+                val x0 = fx.toInt(); val x1 = min(gw - 1, x0 + 1); val tx = fx - x0
+                fun bil(a: FloatArray): Float {
+                    val top = a[y0 * gw + x0] * (1 - tx) + a[y0 * gw + x1] * tx
+                    val bot = a[y1 * gw + x0] * (1 - tx) + a[y1 * gw + x1] * tx
+                    return max(1f, top * (1 - ty) + bot * ty)
+                }
+                val c = px[y * w + x]
+                val nr = (((c shr 16) and 255) / bil(sr)).coerceIn(0f, 1f)
+                val ng = (((c shr 8) and 255) / bil(sg)).coerceIn(0f, 1f)
+                val nb = ((c and 255) / bil(sb)).coerceIn(0f, 1f)
+                out[y * w + x] = when (filter) {
+                    ScanFilter.SCAN -> {
+                        var r = lut[(nr * 255).roundToInt()]; var g = lut[(ng * 255).roundToInt()]; var b = lut[(nb * 255).roundToInt()]
+                        val m = (r + g + b) / 3f // a little more colour for stamps and logos
+                        r = (m + (r - m) * 1.15f).coerceIn(0f, 1f); g = (m + (g - m) * 1.15f).coerceIn(0f, 1f); b = (m + (b - m) * 1.15f).coerceIn(0f, 1f)
+                        argb(r, g, b)
+                    }
+                    ScanFilter.GRAY -> { val l = lut[((0.299f * nr + 0.587f * ng + 0.114f * nb) * 255).roundToInt()]; argb(l, l, l) }
+                    else -> { val l = ((0.299f * nr + 0.587f * ng + 0.114f * nb - 0.6f) / 0.2f).coerceIn(0f, 1f); argb(l, l, l) }
+                }
+            }
+        }
+        return out
+    }
+
+    private fun lum(c: Int) = (((c shr 16) and 255) * 299 + ((c shr 8) and 255) * 587 + (c and 255) * 114) / 1000
+    private fun argb(r: Float, g: Float, b: Float) =
+        (0xFF shl 24) or ((r * 255).roundToInt() shl 16) or ((g * 255).roundToInt() shl 8) or (b * 255).roundToInt()
+
+    private fun median(a: FloatArray, w: Int, h: Int): FloatArray {
+        val o = FloatArray(a.size); val buf = FloatArray(9)
+        for (y in 0 until h) for (x in 0 until w) {
+            var n = 0
+            for (k in -1..1) for (l in -1..1) { val yy = (y + k).coerceIn(0, h - 1); val xx = (x + l).coerceIn(0, w - 1); buf[n++] = a[yy * w + xx] }
+            buf.sort(0, n); o[y * w + x] = buf[n / 2]
+        }
+        return o
+    }
+
+    private fun smooth(a: FloatArray, w: Int, h: Int): FloatArray {
+        val o = FloatArray(a.size)
+        for (y in 0 until h) for (x in 0 until w) {
+            var s = 0f; var n = 0
+            for (k in -1..1) for (l in -1..1) { val yy = y + k; val xx = x + l; if (yy in 0 until h && xx in 0 until w) { s += a[yy * w + xx]; n++ } }
+            o[y * w + x] = s / n
+        }
+        return o
+    }
+
+    /** ID card: front and back at real size (85.6 x 54 mm) on one A4 page, 200 dpi. Inputs are ARGB card images. */
+    fun idCardPage(front: Pair<IntArray, IntArray>?, back: Pair<IntArray, IntArray>?): Triple<IntArray, Int, Int> {
+        // each Pair = (pixels, [w, h])
+        val W = 1654; val H = 2339
+        val out = IntArray(W * H) { -1 }
+        val cw = (85.6f / 210f * W).roundToInt(); val ch = (54f / 297f * H).roundToInt()
+        fun put(card: Pair<IntArray, IntArray>, top: Int) {
+            val (p, d) = card; val w = d[0]; val h = d[1]
+            // landscape cards: rotate portrait shots
+            val portrait = h > w
+            val left = (W - cw) / 2
+            for (y in 0 until ch) for (x in 0 until cw) {
+                val sx: Int; val sy: Int
+                if (!portrait) { sx = x * w / cw; sy = y * h / ch } else { sx = (ch - 1 - y) * w / ch; sy = x * h / cw }
+                out[(top + y) * W + left + x] = p[sy.coerceIn(0, h - 1) * w + sx.coerceIn(0, w - 1)]
+            }
+        }
+        front?.let { put(it, (H * 0.12f).roundToInt()) }
+        back?.let { put(it, (H * 0.12f).roundToInt() + ch + (H * 0.06f).roundToInt()) }
+        return Triple(out, W, H)
+    }
+}
