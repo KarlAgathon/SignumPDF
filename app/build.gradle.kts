@@ -96,8 +96,6 @@ dependencies {
     implementation("androidx.camera:camera-camera2:$camerax")
     implementation("androidx.camera:camera-lifecycle:$camerax")
     implementation("androidx.camera:camera-view:$camerax")
-    // Google Drive sign-in (user-initiated only): Google Identity authorization for the drive.file scope
-    implementation("com.google.android.gms:play-services-auth:21.3.0")
     // Offline translation of selected text (language packs are downloaded once, on request)
     implementation("com.google.mlkit:translate:17.0.3")
     // On-device AI summary (Gemini Nano via AICore) where the phone supports it

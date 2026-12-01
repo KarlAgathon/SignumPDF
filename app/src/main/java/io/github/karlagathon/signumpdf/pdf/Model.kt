@@ -48,7 +48,7 @@ data class RectF2(val left: Float, val top: Float, val right: Float, val bottom:
 enum class OverlayKind { TEXT, IMAGE, SIGNATURE, RECT, ELLIPSE, LINE, ARROW, TRIANGLE, INK, REDACT, WHITEOUT }
 
 /** An annotation that already exists in the PDF (old signature stamp, ink, shape, comment...), in display space. */
-data class AnnotHit(val index: Int, val bounds: RectF2, val subtype: String)
+data class AnnotHit(val index: Int, val bounds: RectF2, val subtype: String, val contents: String = "")
 
 /**
  * An object placed by the user that is not yet written into the PDF content. Lives in the draft (undoable,

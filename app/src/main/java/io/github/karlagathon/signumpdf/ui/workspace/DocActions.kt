@@ -456,6 +456,11 @@ class DocActions(val st: WsState, val ctx: Context) {
         App.launchBusy(App.str(R.string.applying)) { s.commitNative { x, y -> PdfTools.deleteAnnotation(x, y, page, a.index) } }
     }
 
+    fun setNoteText(page: Int, a: io.github.karlagathon.signumpdf.pdf.AnnotHit, text: String) {
+        st.annotSel = null
+        App.launchBusy(App.str(R.string.applying)) { s.commitNative { x, y -> PdfTools.setAnnotationText(x, y, page, a.index, text) } }
+    }
+
     fun editSelection(sel: TextSel, erase: Boolean = false) {
         val cached = st.scans[st.scanKey(sel.page)] ?: return
         val n = sel.norm()

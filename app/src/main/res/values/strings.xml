@@ -564,4 +564,13 @@
     <string name="perm_allow_all">Allow all</string>
     <string name="perm_ok">Allowed</string>
     <string name="perm_settings">Permissions</string>
+    <string name="note_title">Note</string>
+    <string name="note_text">Text of the note</string>
+    <string name="note_edit">Edit</string>
+    <string name="note_empty">This note has no text yet. Write it here – every PDF app will show it.</string>
+    <string name="date_time">Date / Time</string>
+    <string name="dt_date">Date</string>
+    <string name="dt_time">Time</string>
+    <string name="dt_both">Both</string>
+    <string name="insert">Insert</string>
 </resources>

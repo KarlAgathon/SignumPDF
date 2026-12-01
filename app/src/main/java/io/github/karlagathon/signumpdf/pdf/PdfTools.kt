@@ -748,8 +748,17 @@ object PdfTools {
             if (st == "Widget" || st == "Link" || st == "Popup") return@mapIndexedNotNull null
             val r = a.rectangle ?: return@mapIndexedNotNull null
             val c1 = g.toDisplay(r.lowerLeftX, r.lowerLeftY); val c2 = g.toDisplay(r.upperRightX, r.upperRightY)
-            AnnotHit(i, RectF2(minOf(c1[0], c2[0]), minOf(c1[1], c2[1]), maxOf(c1[0], c2[0]), maxOf(c1[1], c2[1])), st)
+            AnnotHit(i, RectF2(minOf(c1[0], c2[0]), minOf(c1[1], c2[1]), maxOf(c1[0], c2[0]), maxOf(c1[1], c2[1])), st, a.contents.orEmpty())
         }
+    }
+
+    /** Changes the text of a note / comment (its pop-up shows the same text in every PDF app). */
+    fun setAnnotationText(src: File, out: File, page: Int, index: Int, text: String, password: String? = null) = PdfEngine.withDoc(src, password) { d ->
+        val a = d.getPage(page).annotations.getOrNull(index) ?: error("no such annotation")
+        a.contents = text
+        (a.cosObject.getDictionaryObject(COSName.getPDFName("Popup")) as? com.tom_roush.pdfbox.cos.COSDictionary)?.setString(COSName.CONTENTS, text)
+        a.modifiedDate = java.util.Calendar.getInstance().let { c -> "D:%04d%02d%02d%02d%02d%02d".format(c.get(1), c.get(2) + 1, c.get(5), c.get(11), c.get(12), c.get(13)) }
+        PdfEngine.saveVerified(d, out)
     }
 
     /** Removes one annotation (index on the page) and the pop-ups that belong to it. */

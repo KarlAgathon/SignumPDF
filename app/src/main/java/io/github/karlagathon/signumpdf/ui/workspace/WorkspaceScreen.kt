@@ -193,6 +193,9 @@ fun WorkspaceScreen(scr: Screen.Workspace) {
     val st = remember(s) { WsState(s, scr.mode) }
     val listState = rememberLazyListState(initialFirstVisibleItemIndex = s.lastPage.coerceAtMost((s.geoms.size - 1).coerceAtLeast(0)))
     var overflow by remember { mutableStateOf(false) }
+    // the bottom bar always starts at its first button when what it shows changes (e.g. Remove after a tap)
+    val barScroll = rememberScrollState()
+    LaunchedEffect(st.annotSel, st.nativeSel, st.selected, st.pendingPlace, st.tool) { barScroll.scrollTo(0) }
     var shapeMenu by remember { mutableStateOf(false) }
     var speaking by remember { mutableStateOf(false) }
     val speaker = remember { lazy { Speaker(ctx).also { sp -> sp.onState = { speaking = it } } } }
@@ -288,7 +291,12 @@ fun WorkspaceScreen(scr: Screen.Workspace) {
                         scope.launch {
                             val ann = withContext(Dispatchers.IO) { runCatching { PdfTools.annotations(s.current.rev, page) }.getOrDefault(emptyList()) }
                                 .lastOrNull { it.bounds.contains(x, y, 3f) }
-                            if (ann != null) { st.annotSel = page to ann; return@launch }
+                            if (ann != null) {
+                                st.annotSel = page to ann
+                                // notes and comments open with their text, ready to read or change
+                                if (ann.subtype in setOf("Text", "FreeText") || ann.contents.isNotBlank()) st.dialog = Dlg.NoteView(page, ann)
+                                return@launch
+                            }
                             val g = s.geoms[page]
                             val onText = sc.chars.any { it.box.contains(x, y, 1f) }
                             val img = sc.images.lastOrNull { it.bounds.contains(x, y) && it.bounds.width * it.bounds.height < g.width * g.height * 0.6f }
@@ -544,7 +552,7 @@ fun WorkspaceScreen(scr: Screen.Workspace) {
 
             val sel = st.selectedOverlay()
             Row(
-                Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 6.dp, vertical = 4.dp).heightIn(min = 60.dp),
+                Modifier.fillMaxWidth().horizontalScroll(barScroll).padding(horizontal = 6.dp, vertical = 4.dp).heightIn(min = 60.dp),
                 horizontalArrangement = Arrangement.spacedBy(2.dp), verticalAlignment = Alignment.CenterVertically,
             ) {
                 when {
@@ -569,6 +577,8 @@ fun WorkspaceScreen(scr: Screen.Workspace) {
                     st.annotSel != null -> {
                         val (pg, an) = st.annotSel!!
                         ToolButton(Icons.Outlined.Delete, stringResource(R.string.remove), { actions.deleteAnnotation(pg, an) })
+                        if (an.subtype in setOf("Text", "FreeText", "Highlight", "Underline", "StrikeOut", "Squiggly", "Square", "Circle", "Ink", "Stamp"))
+                            ToolButton(Icons.Outlined.Edit, stringResource(R.string.note_edit), { st.dialog = Dlg.NoteView(pg, an) })
                         ToolButton(Icons.Outlined.Close, stringResource(R.string.cancel), { st.annotSel = null })
                         Text(stringResource(R.string.annot_selected, annotName(an.subtype)), color = c.muted, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(horizontal = 8.dp))
                     }
@@ -662,11 +672,7 @@ fun WorkspaceScreen(scr: Screen.Workspace) {
                                         }
                                         BarItem.NOTE -> ToolButton(Icons.Outlined.StickyNote2, stringResource(R.string.note), { st.tool = Tool.NOTE; App.toast(App.str(R.string.tap_to_place)) }, selected = st.tool == Tool.NOTE)
                                         BarItem.IMAGE -> ToolButton(Icons.Outlined.Image, stringResource(R.string.image), { pickImage.launch("image/*") })
-                                        BarItem.DATE -> ToolButton(Icons.Outlined.Event, stringResource(R.string.date), {
-                                            val t = DateFormat.getDateInstance(DateFormat.MEDIUM).format(Date())
-                                            val (w, h) = OverlayRender.measureText(ctx, t, 12f, false)
-                                            st.pendingPlace = Overlay(newId(), OverlayKind.TEXT, 0, 0f, 0f, w, h, text = t, fontSize = 12f)
-                                        })
+                                        BarItem.DATE -> ToolButton(Icons.Outlined.Event, stringResource(R.string.date_time), { st.dialog = Dlg.DateTime })
                                         BarItem.ERASER -> ToolButton(Icons.Outlined.AutoFixNormal, stringResource(R.string.eraser), { st.tool = Tool.ERASER; App.toast(App.str(R.string.eraser_hint)) }, selected = st.tool == Tool.ERASER)
                                         BarItem.FORMS -> ToolButton(Icons.Outlined.FactCheck, stringResource(R.string.t_forms), { st.dialog = Dlg.Forms })
                                         BarItem.SEARCH -> ToolButton(Icons.Outlined.Search, stringResource(R.string.search), { st.dialog = Dlg.Search })

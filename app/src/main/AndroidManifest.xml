@@ -3,7 +3,7 @@
     xmlns:tools="http://schemas.android.com/tools">
 
     <uses-permission android:name="android.permission.USE_BIOMETRIC" />
-    <!-- Internet is used ONLY for things the user turns on: Google Drive (sign-in, sync, backup), cloud AI summary
+    <!-- Internet is used ONLY for things the user turns on: cloud AI summary
          with the user's own key and downloading offline translation packs. Without them nothing leaves the phone. -->
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />

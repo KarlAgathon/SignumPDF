@@ -29,6 +29,9 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import io.github.karlagathon.signumpdf.BuildConfig
 import io.github.karlagathon.signumpdf.R
+import androidx.compose.foundation.layout.Box
+import io.github.karlagathon.signumpdf.ui.components.MenuEntry
+import io.github.karlagathon.signumpdf.ui.components.SMenu
 import io.github.karlagathon.signumpdf.data.Prefs
 import io.github.karlagathon.signumpdf.data.Sessions
 import io.github.karlagathon.signumpdf.data.ThemeMode
@@ -70,10 +73,14 @@ fun SettingsScreen() {
             if (Build.VERSION.SDK_INT >= 33) {
                 val lm = ctx.getSystemService(LocaleManager::class.java)
                 val cur = lm?.applicationLocales?.toLanguageTags().orEmpty()
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
-                    listOf("" to R.string.lang_system, "en" to R.string.lang_en, "de" to R.string.lang_de, "bs" to R.string.lang_bs).forEach { (tag, l) ->
-                        SButton(stringResource(l), { lm?.applicationLocales = if (tag.isEmpty()) LocaleList.getEmptyLocaleList() else LocaleList.forLanguageTags(tag) }, Modifier.weight(1f), selected = cur == tag)
-                    }
+                val langs = listOf(Triple("", "🌐", R.string.lang_system), Triple("bs", "🇧🇦", R.string.lang_bs), Triple("de", "🇩🇪", R.string.lang_de), Triple("en", "🇬🇧", R.string.lang_en))
+                var langOpen by remember { mutableStateOf(false) }
+                val now = langs.firstOrNull { cur.startsWith(it.first) && it.first.isNotEmpty() } ?: langs[0]
+                Box {
+                    SButton("${now.second}  ${stringResource(now.third)}  ▾", { langOpen = true }, Modifier.fillMaxWidth())
+                    SMenu(langOpen, { langOpen = false }, langs.map { (tag, flag, l) ->
+                        MenuEntry("$flag  ${ctx.getString(l)}") { lm?.applicationLocales = if (tag.isEmpty()) LocaleList.getEmptyLocaleList() else LocaleList.forLanguageTags(tag) }
+                    })
                 }
             } else Hint(stringResource(R.string.lang_follows_system))
 

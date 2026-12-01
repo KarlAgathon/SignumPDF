@@ -106,6 +106,16 @@ object Prefs {
     fun setFavorite(uri: String, on: Boolean) { recents = recents.map { if (it.uri == uri) it.copy(favorite = on) else it }; storeRecents() }
     /** keeps the favourite flag when a document is opened again */
     private fun mergeFav(doc: RecentDoc) = doc.copy(favorite = doc.favorite || recents.any { it.uri == doc.uri && it.favorite }, path = doc.path ?: recents.firstOrNull { it.uri == doc.uri }?.path)
+    /** date/time insert: kind 0 date, 1 time, 2 both; pattern index; 24h clock */
+    var dtKind: Int
+        get() = sp.getInt("dt_kind", 0)
+        set(v) { sp.edit().putInt("dt_kind", v).apply() }
+    var dtPattern: Int
+        get() = sp.getInt("dt_pat", 0)
+        set(v) { sp.edit().putInt("dt_pat", v).apply() }
+    var dt24: Boolean
+        get() = sp.getBoolean("dt_24", true)
+        set(v) { sp.edit().putBoolean("dt_24", v).apply() }
     var permsAsked: Boolean
         get() = sp.getBoolean("perms_asked", false)
         set(v) { sp.edit().putBoolean("perms_asked", v).apply() }

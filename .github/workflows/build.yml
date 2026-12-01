@@ -91,7 +91,7 @@ jobs:
           "$ANDROID_HOME/build-tools/$BT/aapt2" dump badging "dist/$NAME" | grep -E "^package:|sdkVersion|targetSdkVersion|native-code|application-label:" > dist/PACKAGE_INFO.txt || true
           (cd dist && sha256sum "$NAME" > SHA256SUMS.txt && ls -l "$NAME" >> PACKAGE_INFO.txt)
           "$ANDROID_HOME/build-tools/$BT/aapt2" dump permissions "dist/$NAME" > dist/PERMISSIONS.txt; cat dist/PERMISSIONS.txt
-          if grep -q "android.permission.INTERNET" dist/PERMISSIONS.txt; then echo "::notice::INTERNET present (opt-in Drive / cloud AI / translation only)"; fi
+          if grep -q "android.permission.INTERNET" dist/PERMISSIONS.txt; then echo "::notice::INTERNET present (opt-in cloud AI / translation packs only)"; fi
           "$ANDROID_HOME/build-tools/$BT/aapt2" dump xmltree --file AndroidManifest.xml "dist/$NAME" | grep -E "debuggable|exported|allowBackup|usesCleartextTraffic" > dist/MANIFEST_FLAGS.txt || true
           cat dist/PACKAGE_INFO.txt
           grep -E "tests completed|BUILD|FAILED" test-log.txt > dist/TEST_SUMMARY.txt || true

@@ -530,6 +530,47 @@ fun WorkspaceDialogs(st: WsState, a: DocActions, list: LazyListState, scope: Cor
             Text(if (n == 0) stringResource(R.string.redact_none) else stringResource(R.string.redact_confirm, n), color = c.text)
         }
 
+        is Dlg.NoteView -> {
+            var t by remember(d) { mutableStateOf(d.hit.contents) }
+            SignumDialog(stringResource(R.string.note_title), { st.dialog = null; st.annotSel = null }, stringResource(R.string.save), {
+                st.dialog = null; a.setNoteText(d.page, d.hit, t)
+            }, extraLabel = stringResource(R.string.remove), onExtra = { st.dialog = null; a.deleteAnnotation(d.page, d.hit) }) {
+                if (d.hit.contents.isBlank()) Text(stringResource(R.string.note_empty), color = c.text2, style = androidx.compose.material3.MaterialTheme.typography.bodySmall)
+                STextField(t, { t = it }, stringResource(R.string.note_text), Modifier.fillMaxWidth().heightIn(min = 120.dp), singleLine = false)
+            }
+        }
+
+        Dlg.DateTime -> {
+            var kind by remember { mutableStateOf(Prefs.dtKind) }
+            var pat by remember { mutableStateOf(Prefs.dtPattern.coerceIn(0, DATE_PATTERNS.size - 1)) }
+            var h24 by remember { mutableStateOf(Prefs.dt24) }
+            val text = formatDateTime(java.util.Date(), kind, pat, h24)
+            SignumDialog(stringResource(R.string.date_time), dismiss, stringResource(R.string.insert), {
+                Prefs.dtKind = kind; Prefs.dtPattern = pat; Prefs.dt24 = h24
+                st.dialog = null
+                val (w, h) = OverlayRender.measureText(ctx, text, 12f, false)
+                st.pendingPlace = Overlay(newId(), OverlayKind.TEXT, 0, 0f, 0f, w, h, text = text, fontSize = 12f)
+            }) {
+                Text(text, color = c.accent, style = androidx.compose.material3.MaterialTheme.typography.titleLarge, modifier = Modifier.padding(vertical = 8.dp))
+                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    listOf(R.string.dt_date, R.string.dt_time, R.string.dt_both).forEachIndexed { i, l -> SButton(stringResource(l), { kind = i }, Modifier.weight(1f), selected = kind == i, outlined = false) }
+                }
+                if (kind != 1) Column(Modifier.heightIn(max = 260.dp).verticalScroll(rememberScrollState()).padding(top = 8.dp)) {
+                    DATE_PATTERNS.indices.forEach { i ->
+                        val sample = formatDateTime(java.util.Date(), 0, i, h24)
+                        Row(Modifier.fillMaxWidth().clickable { pat = i }.padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                            androidx.compose.material3.RadioButton(pat == i, { pat = i })
+                            Text(sample, color = c.text)
+                        }
+                    }
+                }
+                if (kind != 0) Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.padding(top = 8.dp)) {
+                    SButton("24h · 23:10", { h24 = true }, Modifier.weight(1f), selected = h24, outlined = false)
+                    SButton("12h · 11:10 PM", { h24 = false }, Modifier.weight(1f), selected = !h24, outlined = false)
+                }
+            }
+        }
+
         Dlg.SaveFormat -> SignumDialog(stringResource(R.string.save_as_format), dismiss) {
             listOf(
                 "pdf" to R.string.fmt_pdf, "docx" to R.string.fmt_docx, "xlsx" to R.string.fmt_xlsx, "txt" to R.string.fmt_txt,
@@ -690,4 +731,14 @@ private fun barLabel(b: io.github.karlagathon.signumpdf.data.BarItem): Int = whe
     io.github.karlagathon.signumpdf.data.BarItem.PRINT -> R.string.t_print
     io.github.karlagathon.signumpdf.data.BarItem.SHARE -> R.string.share
     io.github.karlagathon.signumpdf.data.BarItem.SAVE -> R.string.save
+}
+
+/** Date patterns offered when inserting a date (the month and day names follow the app language). */
+val DATE_PATTERNS = listOf("dd.MM.yyyy", "d.M.yyyy", "dd/MM/yyyy", "MM/dd/yyyy", "yyyy-MM-dd", "d. MMMM yyyy", "EEEE, d. MMMM yyyy", "d MMM yyyy", "MMMM yyyy", "dd.MM.yy")
+
+fun formatDateTime(d: java.util.Date, kind: Int, pattern: Int, h24: Boolean): String {
+    val loc = java.util.Locale.getDefault()
+    val date = java.text.SimpleDateFormat(DATE_PATTERNS[pattern.coerceIn(0, DATE_PATTERNS.size - 1)], loc).format(d)
+    val time = java.text.SimpleDateFormat(if (h24) "HH:mm" else "h:mm a", loc).format(d)
+    return when (kind) { 1 -> time; 2 -> "$date $time"; else -> date }
 }

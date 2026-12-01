@@ -55,6 +55,8 @@ sealed interface Dlg {
     data object Restricted : Dlg
     data object Toolbar : Dlg
     data object SaveFormat : Dlg
+    data object DateTime : Dlg
+    data class NoteView(val page: Int, val hit: io.github.karlagathon.signumpdf.pdf.AnnotHit) : Dlg
     data class Comment(val sel: TextSel) : Dlg
     data object RedactConfirm : Dlg
 }

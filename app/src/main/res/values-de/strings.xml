@@ -563,4 +563,13 @@
     <string name="perm_allow_all">Alle erlauben</string>
     <string name="perm_ok">Erlaubt</string>
     <string name="perm_settings">Berechtigungen</string>
+    <string name="note_title">Notiz</string>
+    <string name="note_text">Text der Notiz</string>
+    <string name="note_edit">Bearbeiten</string>
+    <string name="note_empty">Diese Notiz hat noch keinen Text. Hier schreiben – jede PDF-App zeigt ihn an.</string>
+    <string name="date_time">Datum / Uhrzeit</string>
+    <string name="dt_date">Datum</string>
+    <string name="dt_time">Uhrzeit</string>
+    <string name="dt_both">Beides</string>
+    <string name="insert">Einfügen</string>
 </resources>

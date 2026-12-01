@@ -563,4 +563,13 @@
     <string name="perm_allow_all">Dozvoli sve</string>
     <string name="perm_ok">Dozvoljeno</string>
     <string name="perm_settings">Dozvole</string>
+    <string name="note_title">Bilješka</string>
+    <string name="note_text">Tekst bilješke</string>
+    <string name="note_edit">Uredi</string>
+    <string name="note_empty">Ova bilješka još nema teksta. Upiši ga ovdje – svaka PDF aplikacija će ga prikazati.</string>
+    <string name="date_time">Datum / Vrijeme</string>
+    <string name="dt_date">Datum</string>
+    <string name="dt_time">Vrijeme</string>
+    <string name="dt_both">Oboje</string>
+    <string name="insert">Ubaci</string>
 </resources>
