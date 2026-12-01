@@ -1,5 +1,24 @@
 package io.github.karlagathon.signumpdf.ui.home
 
+import androidx.compose.foundation.border
+import androidx.compose.foundation.background
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.outlined.CleaningServices
+import androidx.compose.material.icons.outlined.DynamicFeed
+import androidx.compose.material.icons.outlined.Badge
+import androidx.compose.material.icons.outlined.Approval
+import androidx.compose.material.icons.outlined.Summarize
+import androidx.compose.material.icons.outlined.FormatListNumbered
+import androidx.compose.material.icons.outlined.EventRepeat
+import androidx.compose.material.icons.outlined.RecordVoiceOver
+import androidx.compose.material.icons.outlined.VerifiedUser
+import androidx.compose.material.icons.outlined.WorkspacePremium
+import androidx.compose.ui.text.style.TextOverflow
+import io.github.karlagathon.signumpdf.ui.components.SButton
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.clickable
@@ -66,79 +85,94 @@ import io.github.karlagathon.signumpdf.ui.components.SignumTopBar
 import io.github.karlagathon.signumpdf.ui.theme.Dims
 import io.github.karlagathon.signumpdf.ui.theme.LocalSignum
 
-private class ToolEntry(val icon: ImageVector, val title: Int, val sub: Int, val enabled: Boolean = true, val run: () -> Unit)
+private class ToolEntry(val icon: ImageVector, val title: Int, val sub: Int, val cat: Int, val run: () -> Unit)
+
+private const val C_CREATE = 1; private const val C_EDIT = 2; private const val C_PAGES = 3; private const val C_CONVERT = 4; private const val C_READ = 5; private const val C_SECURE = 6
 
 @Composable
 fun ToolsScreen() {
+    ScreenColumn {
+        SignumTopBar(stringResource(R.string.all_tools), onBack = { App.back() })
+        Box(Modifier.weight(1f).windowInsetsPadding(WindowInsets.navigationBars)) { ToolsBody(embedded = false) }
+    }
+}
+
+/** All tools as cards, filtered by category tabs (Sve · Napravi · Uredi · Stranice · Pretvori · Čitaj · Zaštita). */
+@Composable
+fun ToolsBody(embedded: Boolean) {
     val c = LocalSignum.current
     var query by remember { mutableStateOf("") }
+    var cat by remember { mutableStateOf(0) }
     var after by remember { mutableStateOf<(android.net.Uri) -> Unit>({}) }
     val pick = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { it?.let(after) }
     fun withPdf(block: (android.net.Uri) -> Unit) { after = block; pick.launch(arrayOf("application/pdf")) }
     fun ws(mode: WsMode, act: StartAction = StartAction.NONE) = withPdf { u -> App.openDocument(u) { App.go(Screen.Workspace(it.id, mode, act)) } }
 
-    val groups: List<Pair<Int, List<ToolEntry>>> = listOf(
-        R.string.g_create to listOf(
-            ToolEntry(Icons.Outlined.NoteAdd, R.string.t_create, R.string.d_create) { App.go(Screen.Create) },
-            ToolEntry(Icons.Outlined.DocumentScanner, R.string.t_scan, R.string.d_scan) { App.go(Screen.Scan) },
-            ToolEntry(Icons.Outlined.Image, R.string.tool_images_pdf, R.string.d_images_pdf) { App.go(Screen.ImagesToPdf(emptyList())) },
-        ),
-        R.string.g_edit to listOf(
-            ToolEntry(Icons.Outlined.Edit, R.string.t_edit, R.string.d_edit) { ws(WsMode.EDIT) },
-            ToolEntry(Icons.Outlined.Draw, R.string.t_sign, R.string.d_sign) { ws(WsMode.SIGN, StartAction.SIGN) },
-            ToolEntry(Icons.Outlined.Gesture, R.string.my_signatures, R.string.d_signatures) { App.go(Screen.Signatures) },
-            ToolEntry(Icons.Outlined.BorderColor, R.string.annotate, R.string.d_annotate) { ws(WsMode.ANNOTATE) },
-            ToolEntry(Icons.Outlined.FactCheck, R.string.t_forms, R.string.d_forms) { ws(WsMode.SIGN, StartAction.FORMS) },
-            ToolEntry(Icons.Outlined.WaterDrop, R.string.watermark, R.string.d_watermark) { ws(WsMode.VIEW, StartAction.WATERMARK) },
-        ),
-        R.string.g_pages to listOf(
-            ToolEntry(Icons.Outlined.Layers, R.string.t_pages, R.string.d_pages) { withPdf { u -> App.openDocument(u) { App.go(Screen.Pages(it.id)) } } },
-            ToolEntry(Icons.Outlined.CallMerge, R.string.merge, R.string.d_merge) { App.go(Screen.Tool(ToolKind.MERGE)) },
-            ToolEntry(Icons.Outlined.CallSplit, R.string.split, R.string.d_split) { App.go(Screen.Tool(ToolKind.SPLIT)) },
-            ToolEntry(Icons.Outlined.ContentCut, R.string.extract_pages, R.string.d_extract_pages) { App.go(Screen.Tool(ToolKind.EXTRACT_PAGES)) },
-            ToolEntry(Icons.Outlined.Compress, R.string.compress, R.string.d_compress) { App.go(Screen.Tool(ToolKind.COMPRESS)) },
-            ToolEntry(Icons.Outlined.Compare, R.string.compare, R.string.d_compare) { App.go(Screen.Tool(ToolKind.COMPARE)) },
-        ),
-        R.string.g_convert to listOf(
-            ToolEntry(Icons.Outlined.SwapHoriz, R.string.t_convert, R.string.d_convert) { App.go(Screen.Convert) },
-            ToolEntry(Icons.Outlined.TextFields, R.string.t_ocr, R.string.d_ocr) { ws(WsMode.VIEW, StartAction.OCR) },
-        ),
-        R.string.g_read to listOf(
-            ToolEntry(Icons.AutoMirrored.Outlined.MenuBook, R.string.t_smart_read, R.string.d_smart_read) { withPdf { u -> App.openDocument(u) { App.go(Screen.SmartRead(it.id)) } } },
-            ToolEntry(Icons.Outlined.Print, R.string.t_print, R.string.d_print) { withPdf { QuickPrint.printUri(it) } },
-        ),
-        R.string.g_security to listOf(
-            ToolEntry(Icons.Outlined.Shield, R.string.t_protect, R.string.d_protect) { App.go(Screen.Tool(ToolKind.PROTECT)) },
-            ToolEntry(Icons.Outlined.LockOpen, R.string.unlock, R.string.d_unlock) { App.go(Screen.Tool(ToolKind.UNLOCK)) },
-            ToolEntry(Icons.Outlined.Block, R.string.redact, R.string.d_redact) { ws(WsMode.REDACT) },
-        ),
+    val tools = listOf(
+        ToolEntry(Icons.Outlined.DocumentScanner, R.string.t_scan, R.string.d_scan, C_CREATE) { App.go(Screen.Scan) },
+        ToolEntry(Icons.Outlined.NoteAdd, R.string.t_create, R.string.d_create, C_CREATE) { App.go(Screen.Create) },
+        ToolEntry(Icons.Outlined.Image, R.string.tool_images_pdf, R.string.d_images_pdf, C_CREATE) { App.go(Screen.ImagesToPdf(emptyList())) },
+        ToolEntry(Icons.Outlined.Edit, R.string.t_edit, R.string.d_edit, C_EDIT) { ws(WsMode.EDIT) },
+        ToolEntry(Icons.Outlined.Draw, R.string.t_sign, R.string.d_sign, C_EDIT) { ws(WsMode.SIGN, StartAction.SIGN) },
+        ToolEntry(Icons.Outlined.WorkspacePremium, R.string.t_cert_sign, R.string.d_cert_sign, C_SECURE) { ws(WsMode.EDIT, StartAction.CERT_SIGN) },
+        ToolEntry(Icons.Outlined.VerifiedUser, R.string.t_verify, R.string.d_verify, C_SECURE) { ws(WsMode.VIEW, StartAction.VERIFY) },
+        ToolEntry(Icons.Outlined.Gesture, R.string.my_signatures, R.string.d_signatures, C_EDIT) { App.go(Screen.Signatures) },
+        ToolEntry(Icons.Outlined.Approval, R.string.t_stamps, R.string.d_stamps, C_EDIT) { ws(WsMode.EDIT, StartAction.STAMP) },
+        ToolEntry(Icons.Outlined.Badge, R.string.t_my_data, R.string.d_my_data, C_EDIT) { App.go(Screen.MyData) },
+        ToolEntry(Icons.Outlined.FactCheck, R.string.t_forms, R.string.d_forms, C_EDIT) { ws(WsMode.SIGN, StartAction.FORMS) },
+        ToolEntry(Icons.Outlined.EventRepeat, R.string.t_repeat_month, R.string.d_repeat_month, C_EDIT) { ws(WsMode.EDIT, StartAction.REPEAT_MONTH) },
+        ToolEntry(Icons.Outlined.BorderColor, R.string.annotate, R.string.d_annotate, C_EDIT) { ws(WsMode.EDIT) },
+        ToolEntry(Icons.Outlined.WaterDrop, R.string.watermark, R.string.d_watermark, C_EDIT) { ws(WsMode.VIEW, StartAction.WATERMARK) },
+        ToolEntry(Icons.Outlined.FormatListNumbered, R.string.t_page_numbers, R.string.d_page_numbers, C_PAGES) { ws(WsMode.EDIT, StartAction.PAGE_NUMBERS) },
+        ToolEntry(Icons.Outlined.Layers, R.string.t_pages, R.string.d_pages, C_PAGES) { withPdf { u -> App.openDocument(u) { App.go(Screen.Pages(it.id)) } } },
+        ToolEntry(Icons.Outlined.CallMerge, R.string.merge, R.string.d_merge, C_PAGES) { App.go(Screen.Tool(ToolKind.MERGE)) },
+        ToolEntry(Icons.Outlined.CallSplit, R.string.split, R.string.d_split, C_PAGES) { App.go(Screen.Tool(ToolKind.SPLIT)) },
+        ToolEntry(Icons.Outlined.ContentCut, R.string.extract_pages, R.string.d_extract_pages, C_PAGES) { App.go(Screen.Tool(ToolKind.EXTRACT_PAGES)) },
+        ToolEntry(Icons.Outlined.Compress, R.string.compress, R.string.d_compress, C_PAGES) { App.go(Screen.Tool(ToolKind.COMPRESS)) },
+        ToolEntry(Icons.Outlined.DynamicFeed, R.string.batch_title, R.string.d_batch, C_PAGES) { App.go(Screen.Batch(emptyList())) },
+        ToolEntry(Icons.Outlined.Compare, R.string.compare, R.string.d_compare, C_READ) { App.go(Screen.Tool(ToolKind.COMPARE)) },
+        ToolEntry(Icons.Outlined.SwapHoriz, R.string.t_convert, R.string.d_convert, C_CONVERT) { App.go(Screen.Convert) },
+        ToolEntry(Icons.Outlined.TextFields, R.string.t_ocr, R.string.d_ocr, C_CONVERT) { ws(WsMode.VIEW, StartAction.OCR) },
+        ToolEntry(Icons.AutoMirrored.Outlined.MenuBook, R.string.t_smart_read, R.string.d_smart_read, C_READ) { withPdf { u -> App.openDocument(u) { App.go(Screen.SmartRead(it.id)) } } },
+        ToolEntry(Icons.Outlined.RecordVoiceOver, R.string.read_aloud, R.string.d_read_aloud, C_READ) { ws(WsMode.VIEW, StartAction.READ_ALOUD) },
+        ToolEntry(Icons.Outlined.Summarize, R.string.t_summary, R.string.d_summary, C_READ) { ws(WsMode.VIEW, StartAction.SUMMARY) },
+        ToolEntry(Icons.Outlined.Print, R.string.t_print, R.string.d_print, C_READ) { withPdf { QuickPrint.printUri(it) } },
+        ToolEntry(Icons.Outlined.Shield, R.string.t_protect, R.string.d_protect, C_SECURE) { App.go(Screen.Tool(ToolKind.PROTECT)) },
+        ToolEntry(Icons.Outlined.LockOpen, R.string.unlock, R.string.d_unlock, C_SECURE) { App.go(Screen.Tool(ToolKind.UNLOCK)) },
+        ToolEntry(Icons.Outlined.CleaningServices, R.string.t_sanitize, R.string.d_sanitize, C_SECURE) { App.go(Screen.Tool(ToolKind.SANITIZE)) },
+        ToolEntry(Icons.Outlined.Block, R.string.redact, R.string.d_redact, C_SECURE) { ws(WsMode.REDACT) },
     )
-
-    ScreenColumn {
-        SignumTopBar(stringResource(R.string.all_tools), onBack = { App.back() })
-        Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = Dims.margin).windowInsetsPadding(WindowInsets.navigationBars)) {
-            Spacer(Modifier.size(12.dp))
-            STextField(query, { query = it }, stringResource(R.string.search_tools))
-            groups.forEach { (title, entries) ->
-                val shown = entries.filter { query.isBlank() || stringResource(it.title).contains(query, true) || stringResource(it.sub).contains(query, true) }
-                if (shown.isEmpty()) return@forEach
-                SectionTitle(stringResource(title))
-                shown.forEach { e ->
-                    Row(
-                        Modifier.fillMaxWidth().heightIn(min = 60.dp).clickable(enabled = e.enabled, onClick = e.run).padding(vertical = 8.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Icon(e.icon, null, tint = if (e.enabled) c.text else c.muted, modifier = Modifier.size(26.dp))
-                        Spacer(Modifier.width(16.dp))
-                        Column(Modifier.weight(1f)) {
-                            Text(stringResource(e.title), color = if (e.enabled) c.text else c.muted, style = MaterialTheme.typography.bodyLarge)
-                            Text(stringResource(e.sub), color = c.muted, style = MaterialTheme.typography.bodySmall)
-                        }
-                    }
-                    HorizontalDivider(color = c.separator)
+    val cats = listOf(0 to R.string.cat_all, C_CREATE to R.string.g_create, C_EDIT to R.string.g_edit, C_PAGES to R.string.g_pages, C_CONVERT to R.string.g_convert, C_READ to R.string.g_read, C_SECURE to R.string.g_security)
+    Column(Modifier.fillMaxSize()) {
+        if (!embedded) Spacer(Modifier.size(8.dp))
+        Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = Dims.margin, vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+            cats.forEach { (k, l) ->
+                Column(Modifier.clickable { cat = k }, horizontalAlignment = Alignment.CenterHorizontally) {
+                    Text(stringResource(l), color = if (cat == k) c.text else c.muted, style = MaterialTheme.typography.titleMedium)
+                    Box(Modifier.padding(top = 4.dp).size(28.dp, 2.dp).background(if (cat == k) c.accent else androidx.compose.ui.graphics.Color.Transparent))
                 }
             }
-            Spacer(Modifier.size(24.dp))
+        }
+        STextField(query, { query = it }, stringResource(R.string.search_tools), Modifier.padding(horizontal = Dims.margin))
+        val shown = tools.filter { (cat == 0 || it.cat == cat) && (query.isBlank() || stringResource(it.title).contains(query, true) || stringResource(it.sub).contains(query, true)) }
+        Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = Dims.margin, vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(Dims.gap)) {
+            shown.chunked(2).forEach { row ->
+                Row(horizontalArrangement = Arrangement.spacedBy(Dims.gap)) {
+                    row.forEach { e ->
+                        Column(Modifier.weight(1f).heightIn(min = 132.dp).border(Dims.border, c.accent, RoundedCornerShape(Dims.tileRadius))
+                            .clickable(onClick = e.run).padding(14.dp)) {
+                            Box(Modifier.size(44.dp).background(c.surface2, RoundedCornerShape(10.dp)), contentAlignment = Alignment.Center) {
+                                Icon(e.icon, null, tint = c.accent, modifier = Modifier.size(26.dp))
+                            }
+                            Spacer(Modifier.size(10.dp))
+                            Text(stringResource(e.title), color = c.text, style = MaterialTheme.typography.titleSmall, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                            Text(stringResource(e.sub), color = c.muted, style = MaterialTheme.typography.bodySmall, maxLines = 3, overflow = TextOverflow.Ellipsis)
+                        }
+                    }
+                    if (row.size == 1) Spacer(Modifier.weight(1f))
+                }
+            }
+            Spacer(Modifier.size(16.dp))
         }
     }
 }

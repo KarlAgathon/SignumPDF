@@ -1,5 +1,19 @@
 package io.github.karlagathon.signumpdf.ui.home
 
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.size
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.border
+import androidx.compose.foundation.Image
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.material.icons.outlined.Home
+import androidx.compose.material.icons.outlined.Folder
 import android.content.Intent
 import android.net.Uri
 import android.provider.DocumentsContract
@@ -126,6 +140,7 @@ fun HomeScreen() {
     var query by remember { mutableStateOf("") }
     var renameTarget by remember { mutableStateOf<RecentDoc?>(null) }
     var drafts by remember { mutableStateOf(Sessions.recoverable(ctx)) }
+    var tab by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(0) }
     var askPerms by remember { mutableStateOf(!io.github.karlagathon.signumpdf.data.Prefs.permsAsked && !underTest()) }
     if (askPerms) PermissionsDialog { io.github.karlagathon.signumpdf.data.Prefs.permsAsked = true; askPerms = false }
 
@@ -156,12 +171,14 @@ fun HomeScreen() {
                     Icon(if (searching) Icons.Outlined.Close else Icons.Outlined.Search, stringResource(R.string.search), tint = c.text)
                 }
                 IconButton(onClick = { App.go(Screen.Settings) }) { Icon(Icons.Outlined.Settings, stringResource(R.string.settings), tint = c.text) }
+                ProfileAvatar { App.go(Screen.Profile) }
             }
             HorizontalDivider(color = c.separator)
         }
-        Column(
+        if (tab == 1) Box(Modifier.weight(1f)) { ToolsBody(embedded = true) }
+        if (tab == 2) Box(Modifier.weight(1f)) { FilesScreen() }
+        if (tab == 0) Column(
             Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = Dims.margin)
-                .windowInsetsPadding(WindowInsets.navigationBars)
         ) {
             Spacer(Modifier.height(Dims.margin))
             if (searching) {
@@ -243,6 +260,7 @@ fun HomeScreen() {
             }
             Spacer(Modifier.height(24.dp))
         }
+        BottomNav(tab, { tab = it }) { run(HomeAction.SCAN) }
     }
 
     renameTarget?.let { r ->
@@ -261,3 +279,44 @@ fun HomeScreen() {
 
 /** Instrumented tests drive the app themselves; the first-run permission sheet would only get in their way. */
 internal fun underTest(): Boolean = runCatching { Class.forName("androidx.test.platform.app.InstrumentationRegistry"); true }.getOrDefault(false)
+
+@Composable
+private fun BottomNav(tab: Int, onTab: (Int) -> Unit, onScan: () -> Unit) {
+    val c = LocalSignum.current
+    Column(Modifier.fillMaxWidth().background(c.surface)) {
+        HorizontalDivider(color = c.separator)
+        Row(Modifier.fillMaxWidth().windowInsetsPadding(WindowInsets.navigationBars).height(68.dp), verticalAlignment = Alignment.CenterVertically) {
+            NavItem(Icons.Outlined.Home, stringResource(R.string.nav_home), tab == 0, Modifier.weight(1f)) { onTab(0) }
+            NavItem(Icons.Outlined.GridView, stringResource(R.string.nav_tools), tab == 1, Modifier.weight(1f)) { onTab(1) }
+            Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
+                Box(Modifier.size(58.dp).background(c.accent, androidx.compose.foundation.shape.CircleShape).clickable(onClick = onScan)
+                    .semantics { contentDescription = "scan" }, contentAlignment = Alignment.Center) {
+                    Icon(Icons.Outlined.DocumentScanner, stringResource(R.string.nav_scan), tint = c.background, modifier = Modifier.size(28.dp))
+                }
+            }
+            NavItem(Icons.Outlined.Folder, stringResource(R.string.nav_files), tab == 2, Modifier.weight(1f)) { onTab(2) }
+        }
+    }
+}
+
+@Composable
+private fun NavItem(icon: androidx.compose.ui.graphics.vector.ImageVector, label: String, on: Boolean, modifier: Modifier, onClick: () -> Unit) {
+    val c = LocalSignum.current
+    Column(modifier.fillMaxHeight().clickable(onClick = onClick), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
+        Icon(icon, null, tint = if (on) c.accent else c.text)
+        Text(label, color = if (on) c.accent else c.text, style = MaterialTheme.typography.labelMedium)
+    }
+}
+
+/** Round avatar from the profile (photo or initials); opens the profile. */
+@Composable
+fun ProfileAvatar(onClick: () -> Unit) {
+    val c = LocalSignum.current
+    val photo = Prefs.profilePhoto
+    val bmp = remember(photo) { photo?.let { runCatching { android.graphics.BitmapFactory.decodeFile(it) }.getOrNull() } }
+    Box(Modifier.padding(horizontal = 6.dp).size(36.dp).clip(androidx.compose.foundation.shape.CircleShape).border(1.5.dp, c.accent, androidx.compose.foundation.shape.CircleShape)
+        .clickable(onClick = onClick).semantics { contentDescription = "profile" }, contentAlignment = Alignment.Center) {
+        if (bmp != null) Image(bmp.asImageBitmap(), null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+        else Text(Prefs.profileName.split(" ").filter { it.isNotEmpty() }.take(2).joinToString("") { it.take(1).uppercase() }.ifEmpty { "👤" }, color = c.text, style = MaterialTheme.typography.labelLarge)
+    }
+}

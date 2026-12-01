@@ -75,6 +75,9 @@ object Prefs {
         scanSmart = sp.getBoolean("scan_smart2", false)
         recents = loadRecents()
         toolbar = loadToolbar()
+        favorites = sp.getStringSet("favs", emptySet())!!.toSet()
+        profileName = sp.getString("p_name", "")!!; profileEmail = sp.getString("p_mail", "")!!
+        profilePhoto = sp.getString("p_photo", "")!!.ifEmpty { null }
     }
 
     fun setTheme(m: ThemeMode) { themeMode = m; sp.edit().putString("theme", m.name).apply() }
@@ -119,6 +122,19 @@ object Prefs {
     var scanAutoCapture: Boolean
         get() = sp.getBoolean("scan_autocap", true)
         set(v) { sp.edit().putBoolean("scan_autocap", v).apply() }
+    /** favourite files (device paths) */
+    var favorites by mutableStateOf(setOf<String>())
+        private set
+    fun toggleFavorite(path: String) { favorites = if (path in favorites) favorites - path else favorites + path; sp.edit().putStringSet("favs", favorites).apply() }
+    fun moveFavorite(from: String, to: String) { if (from in favorites) { favorites = favorites - from + to; sp.edit().putStringSet("favs", favorites).apply() } }
+    // profile (local only)
+    var profileName by mutableStateOf("")
+    var profileEmail by mutableStateOf("")
+    var profilePhoto by mutableStateOf<String?>(null)
+    fun putProfile(name: String, email: String, photo: String?) {
+        profileName = name; profileEmail = email; profilePhoto = photo
+        sp.edit().putString("p_name", name).putString("p_mail", email).putString("p_photo", photo ?: "").apply()
+    }
     var permsAsked: Boolean
         get() = sp.getBoolean("perms_asked", false)
         set(v) { sp.edit().putBoolean("perms_asked", v).apply() }

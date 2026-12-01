@@ -20,8 +20,8 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
 
 enum class WsMode { VIEW, EDIT, ANNOTATE, SIGN, REDACT }
-enum class StartAction { NONE, SIGN, OCR, FORMS, WATERMARK }
-enum class ToolKind { MERGE, COMPARE, PROTECT, UNLOCK, COMPRESS, EXTRACT_PAGES, SPLIT }
+enum class StartAction { NONE, SIGN, OCR, FORMS, WATERMARK, CERT_SIGN, VERIFY, STAMP, REPEAT_MONTH, PAGE_NUMBERS, READ_ALOUD, SUMMARY }
+enum class ToolKind { MERGE, COMPARE, PROTECT, UNLOCK, COMPRESS, EXTRACT_PAGES, SPLIT, SANITIZE }
 
 sealed interface Screen {
     data object Home : Screen
@@ -36,6 +36,9 @@ sealed interface Screen {
     data class SmartRead(val sessionId: String) : Screen
     data class Tool(val kind: ToolKind) : Screen
     data class ImagesToPdf(val uris: List<Uri>) : Screen
+    data class Batch(val uris: List<Uri>) : Screen
+    data object Profile : Screen
+    data object MyData : Screen
 }
 
 data class Busy(val text: String, val fraction: Float? = null, val cancel: (() -> Unit)? = null)
