@@ -38,6 +38,9 @@ import androidx.compose.material.icons.automirrored.outlined.MenuBook
 import androidx.compose.material.icons.automirrored.outlined.Redo
 import androidx.compose.material.icons.automirrored.outlined.Undo
 import androidx.compose.material.icons.outlined.Check
+import androidx.compose.material.icons.outlined.AutoFixNormal
+import androidx.compose.material.icons.outlined.Share
+import androidx.compose.material.icons.outlined.Save
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.ContentCopy
 import androidx.compose.material.icons.outlined.ContentPaste
@@ -202,6 +205,8 @@ fun WorkspaceScreen(scr: Screen.Workspace) {
     actions.zipLauncher = { exportZip.launch(it) }
     actions.txtLauncher = { exportTxt.launch(it) }
     actions.pdfLauncher = { exportPdf.launch(it) }
+    val exportAny = rememberLauncherForActivityResult(CreateAnyDocument()) { u -> u?.let { actions.pendingAny?.invoke(it) } }
+    actions.anyLauncher = { name, mime -> exportAny.launch(name to mime) }
     val pickImage = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { u -> u?.let { actions.prepareImage(it) } }
 
     // start actions / safety notices
@@ -267,14 +272,30 @@ fun WorkspaceScreen(scr: Screen.Workspace) {
                 Tool.SELECT, Tool.SELECT_TEXT -> {
                     if (hit != null) { st.selected = hit.id; return }
                     st.selected = null
-                    // a plain tap only follows links; text is changed via selection -> Edit
+                    // a plain tap follows links, or picks an object that is already in the PDF (old signature, drawing,
+                    // comment, picture) so it can be removed; text is changed via selection -> Edit
+                    st.annotSel = null
                     loadScan(page) { sc ->
-                        val l = sc.links.firstOrNull { it.bounds.contains(x, y, 2f) } ?: return@loadScan
-                        if (l.pageIndex != null) scope.launch { listState.animateScrollToItem(l.pageIndex.coerceIn(0, s.geoms.size - 1)) }
-                        else if (l.uri != null) st.dialog = Dlg.Link(l.uri)
+                        val l = sc.links.firstOrNull { it.bounds.contains(x, y, 2f) }
+                        if (l != null) {
+                            if (l.pageIndex != null) scope.launch { listState.animateScrollToItem(l.pageIndex.coerceIn(0, s.geoms.size - 1)) }
+                            else if (l.uri != null) st.dialog = Dlg.Link(l.uri)
+                            return@loadScan
+                        }
+                        if (s.info?.canModify == false) return@loadScan
+                        scope.launch {
+                            val ann = withContext(Dispatchers.IO) { runCatching { PdfTools.annotations(s.current.rev, page) }.getOrDefault(emptyList()) }
+                                .lastOrNull { it.bounds.contains(x, y, 3f) }
+                            if (ann != null) { st.annotSel = page to ann; return@launch }
+                            val g = s.geoms[page]
+                            val onText = sc.chars.any { it.box.contains(x, y, 1f) }
+                            val img = sc.images.lastOrNull { it.bounds.contains(x, y) && it.bounds.width * it.bounds.height < g.width * g.height * 0.6f }
+                            if (img != null && !onText) st.nativeSel = NativeSel(page, img, img.bounds)
+                        }
                     }
                 }
                 Tool.TEXT -> st.dialog = Dlg.NewText(page, x, y, null)
+                Tool.ERASER -> place(Overlay(newId(), OverlayKind.WHITEOUT, page, x, y, 140f, 40f, color = 0xFFFFFFFF.toInt(), lockAspect = false), page, x, y)
                 Tool.RECT, Tool.ELLIPSE, Tool.LINE, Tool.ARROW, Tool.TRIANGLE -> {
                     val k = when (st.tool) { Tool.RECT -> OverlayKind.RECT; Tool.ELLIPSE -> OverlayKind.ELLIPSE; Tool.ARROW -> OverlayKind.ARROW; Tool.TRIANGLE -> OverlayKind.TRIANGLE; else -> OverlayKind.LINE }
                     val flat = k == OverlayKind.LINE || k == OverlayKind.ARROW
@@ -368,6 +389,7 @@ fun WorkspaceScreen(scr: Screen.Workspace) {
             st.textSel != null -> st.textSel = null
             st.pendingPlace != null -> { st.pendingPlace = null; st.tool = Tool.SELECT }
             st.pendingField != null -> st.pendingField = null
+            st.annotSel != null -> st.annotSel = null
             st.nativeSel != null -> st.nativeSel = null
             st.selected != null -> st.selected = null
             st.tool != Tool.SELECT -> st.tool = Tool.SELECT
@@ -389,7 +411,12 @@ fun WorkspaceScreen(scr: Screen.Workspace) {
             }
             Box {
                 IconButton(onClick = { overflow = true }) { Icon(Icons.Outlined.MoreVert, stringResource(R.string.more_actions), tint = c.text) }
-                SMenu(overflow, { overflow = false }, listOf(
+                SMenu(overflow, { overflow = false }, listOfNotNull(
+                    MenuEntry(App.str(R.string.save)) { actions.requestSave() },
+                    MenuEntry(App.str(R.string.save_as_format)) { st.dialog = Dlg.SaveFormat },
+                    MenuEntry(App.str(R.string.t_print)) { actions.print() },
+                    MenuEntry(App.str(R.string.share)) { actions.share() },
+                    if (s.info?.canModify != false) MenuEntry(App.str(R.string.t_sign)) { st.dialog = Dlg.SigChooser } else null,
                     MenuEntry(App.str(R.string.search)) { st.dialog = Dlg.Search },
                     MenuEntry(App.str(R.string.outline)) { actions.showOutline() },
                     MenuEntry(App.str(R.string.go_to_page)) { st.dialog = Dlg.GoTo },
@@ -463,6 +490,7 @@ fun WorkspaceScreen(scr: Screen.Workspace) {
                         PageView(
                             index = i, geom = g, renderer = s.renderer, widthDp = pageW, overlays = pageOverlays,
                             selectedId = st.selected, scan = st.scans[st.scanKey(i)],
+                            mark = st.annotSel?.takeIf { it.first == i }?.second?.bounds,
                             showRuns = st.mode == WsMode.REDACT,
                             inkMode = st.tool == Tool.INK, inkColor = st.penColor(), inkWidth = st.inkWidth,
                             nativeSel = ns?.let { it.img to it.bounds }, cb = cb,
@@ -479,6 +507,7 @@ fun WorkspaceScreen(scr: Screen.Workspace) {
                                         onStrike = { actions.markSelection(ts, MarkupType.STRIKEOUT, null) },
                                         onColor = { st.markColor = it },
                                         onEdit = { actions.editSelection(ts) },
+                                        onErase = { actions.eraseSelection(ts) },
                                         onCopy = { actions.copySelection(ts) },
                                         onSpeak = {
                                             if (speaking) speaker.value.stop()
@@ -534,6 +563,12 @@ fun WorkspaceScreen(scr: Screen.Workspace) {
                     st.pendingPlace != null -> {
                         Text(stringResource(R.string.tap_to_place), color = c.text, modifier = Modifier.padding(horizontal = 12.dp))
                         ToolButton(Icons.Outlined.Close, stringResource(R.string.cancel), { st.pendingPlace = null; st.tool = Tool.SELECT })
+                    }
+                    st.annotSel != null -> {
+                        val (pg, an) = st.annotSel!!
+                        ToolButton(Icons.Outlined.Delete, stringResource(R.string.remove), { actions.deleteAnnotation(pg, an) })
+                        ToolButton(Icons.Outlined.Close, stringResource(R.string.cancel), { st.annotSel = null })
+                        Text(stringResource(R.string.annot_selected, annotName(an.subtype)), color = c.muted, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(horizontal = 8.dp))
                     }
                     st.nativeSel != null -> {
                         val n = st.nativeSel!!
@@ -608,29 +643,38 @@ fun WorkspaceScreen(scr: Screen.Workspace) {
                                 more()
                             }
                             WsMode.EDIT, WsMode.ANNOTATE, WsMode.SIGN -> {
-                                ToolButton(Icons.Outlined.Draw, stringResource(R.string.signature), { st.dialog = Dlg.SigChooser })
-                                ToolButton(Icons.Outlined.TextFields, stringResource(R.string.text), { st.tool = Tool.TEXT; App.toast(App.str(R.string.tap_to_add_text)) }, selected = st.tool == Tool.TEXT)
-                                ToolButton(Icons.Outlined.Gesture, stringResource(R.string.draw), { st.tool = Tool.INK })
-                                Box {
-                                    ToolButton(Icons.Outlined.Square, stringResource(R.string.shape), { shapeMenu = true }, selected = st.tool in setOf(Tool.RECT, Tool.ELLIPSE, Tool.LINE, Tool.ARROW, Tool.TRIANGLE))
-                                    SMenu(shapeMenu, { shapeMenu = false }, listOf(
-                                        MenuEntry(App.str(R.string.rectangle)) { st.tool = Tool.RECT },
-                                        MenuEntry(App.str(R.string.ellipse)) { st.tool = Tool.ELLIPSE },
-                                        MenuEntry(App.str(R.string.line)) { st.tool = Tool.LINE },
-                                        MenuEntry(App.str(R.string.arrow)) { st.tool = Tool.ARROW },
-                                        MenuEntry(App.str(R.string.triangle)) { st.tool = Tool.TRIANGLE },
-                                    ))
+                                Prefs.toolbar.filter { it.second }.forEach { (item, _) ->
+                                    when (item) {
+                                        BarItem.SIGNATURE -> ToolButton(Icons.Outlined.Draw, stringResource(R.string.signature), { st.dialog = Dlg.SigChooser })
+                                        BarItem.TEXT -> ToolButton(Icons.Outlined.TextFields, stringResource(R.string.text), { st.tool = Tool.TEXT; App.toast(App.str(R.string.tap_to_add_text)) }, selected = st.tool == Tool.TEXT)
+                                        BarItem.DRAW -> ToolButton(Icons.Outlined.Gesture, stringResource(R.string.draw), { st.tool = Tool.INK })
+                                        BarItem.SHAPE -> Box {
+                                            ToolButton(Icons.Outlined.Square, stringResource(R.string.shape), { shapeMenu = true }, selected = st.tool in setOf(Tool.RECT, Tool.ELLIPSE, Tool.LINE, Tool.ARROW, Tool.TRIANGLE))
+                                            SMenu(shapeMenu, { shapeMenu = false }, listOf(
+                                                MenuEntry(App.str(R.string.rectangle)) { st.tool = Tool.RECT },
+                                                MenuEntry(App.str(R.string.ellipse)) { st.tool = Tool.ELLIPSE },
+                                                MenuEntry(App.str(R.string.line)) { st.tool = Tool.LINE },
+                                                MenuEntry(App.str(R.string.arrow)) { st.tool = Tool.ARROW },
+                                                MenuEntry(App.str(R.string.triangle)) { st.tool = Tool.TRIANGLE },
+                                            ))
+                                        }
+                                        BarItem.NOTE -> ToolButton(Icons.Outlined.StickyNote2, stringResource(R.string.note), { st.tool = Tool.NOTE; App.toast(App.str(R.string.tap_to_place)) }, selected = st.tool == Tool.NOTE)
+                                        BarItem.IMAGE -> ToolButton(Icons.Outlined.Image, stringResource(R.string.image), { pickImage.launch("image/*") })
+                                        BarItem.DATE -> ToolButton(Icons.Outlined.Event, stringResource(R.string.date), {
+                                            val t = DateFormat.getDateInstance(DateFormat.MEDIUM).format(Date())
+                                            val (w, h) = OverlayRender.measureText(ctx, t, 12f, false)
+                                            st.pendingPlace = Overlay(newId(), OverlayKind.TEXT, 0, 0f, 0f, w, h, text = t, fontSize = 12f)
+                                        })
+                                        BarItem.ERASER -> ToolButton(Icons.Outlined.AutoFixNormal, stringResource(R.string.eraser), { st.tool = Tool.ERASER; App.toast(App.str(R.string.eraser_hint)) }, selected = st.tool == Tool.ERASER)
+                                        BarItem.FORMS -> ToolButton(Icons.Outlined.FactCheck, stringResource(R.string.t_forms), { st.dialog = Dlg.Forms })
+                                        BarItem.SEARCH -> ToolButton(Icons.Outlined.Search, stringResource(R.string.search), { st.dialog = Dlg.Search })
+                                        BarItem.SMART_READ -> ToolButton(Icons.AutoMirrored.Outlined.MenuBook, stringResource(R.string.t_smart_read), { App.go(Screen.SmartRead(s.id)) })
+                                        BarItem.PRINT -> ToolButton(Icons.Outlined.Print, stringResource(R.string.t_print), { actions.print() })
+                                        BarItem.SHARE -> ToolButton(Icons.Outlined.Share, stringResource(R.string.share), { actions.share() })
+                                        BarItem.SAVE -> ToolButton(Icons.Outlined.Save, stringResource(R.string.save), { actions.requestSave() })
+                                    }
                                 }
-                                ToolButton(Icons.Outlined.StickyNote2, stringResource(R.string.note), { st.tool = Tool.NOTE; App.toast(App.str(R.string.tap_to_place)) }, selected = st.tool == Tool.NOTE)
-                                ToolButton(Icons.Outlined.Image, stringResource(R.string.image), { pickImage.launch("image/*") })
-                                ToolButton(Icons.Outlined.Event, stringResource(R.string.date), {
-                                    val t = DateFormat.getDateInstance(DateFormat.MEDIUM).format(Date())
-                                    val (w, h) = OverlayRender.measureText(ctx, t, 12f, false)
-                                    st.pendingPlace = Overlay(newId(), OverlayKind.TEXT, 0, 0f, 0f, w, h, text = t, fontSize = 12f)
-                                })
-                                ToolButton(Icons.Outlined.FactCheck, stringResource(R.string.t_forms), { st.dialog = Dlg.Forms })
-                                ToolButton(Icons.Outlined.Search, stringResource(R.string.search), { st.dialog = Dlg.Search })
-                                ToolButton(Icons.AutoMirrored.Outlined.MenuBook, stringResource(R.string.t_smart_read), { App.go(Screen.SmartRead(s.id)) })
+                                ToolButton(Icons.Outlined.Tune, stringResource(R.string.bar_edit), { st.dialog = Dlg.Toolbar })
                                 paste(); more()
                             }
                             WsMode.REDACT -> {
@@ -669,4 +713,21 @@ fun PaletteRow(selected: Int, onPick: (Int) -> Unit) {
                 .clickable(onClickLabel = "colour") { onPick(col) },
         )
     }
+}
+
+/** Readable name of a PDF annotation type for the "selected" hint. */
+@Composable
+private fun annotName(subtype: String): String = stringResource(when (subtype) {
+    "Stamp" -> R.string.an_stamp; "Ink" -> R.string.an_ink; "FreeText" -> R.string.an_text
+    "Square", "Circle", "Line", "Polygon", "PolyLine" -> R.string.an_shape
+    "Highlight", "Underline", "StrikeOut", "Squiggly" -> R.string.an_markup
+    "Text" -> R.string.an_note; else -> R.string.an_other
+})
+
+/** "Save as" for any type: the file name and MIME type are given per call. */
+class CreateAnyDocument : androidx.activity.result.contract.ActivityResultContract<Pair<String, String>, android.net.Uri?>() {
+    override fun createIntent(context: android.content.Context, input: Pair<String, String>) =
+        android.content.Intent(android.content.Intent.ACTION_CREATE_DOCUMENT).addCategory(android.content.Intent.CATEGORY_OPENABLE)
+            .setType(input.second).putExtra(android.content.Intent.EXTRA_TITLE, input.first)
+    override fun parseResult(resultCode: Int, intent: android.content.Intent?) = if (resultCode == android.app.Activity.RESULT_OK) intent?.data else null
 }

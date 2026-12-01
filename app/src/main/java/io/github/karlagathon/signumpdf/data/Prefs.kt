@@ -20,7 +20,24 @@ data class RecentDoc(
 )
 
 /** Small app-side settings store. No document content is ever written here. */
+/** Buttons of the document's bottom bar; order and visibility are chosen by the user. */
+enum class BarItem { SIGNATURE, TEXT, DRAW, SHAPE, NOTE, IMAGE, DATE, ERASER, FORMS, SEARCH, SMART_READ, PRINT, SHARE, SAVE }
+
 object Prefs {
+    private val defaultBarOff = setOf(BarItem.PRINT, BarItem.SHARE, BarItem.SAVE)
+    /** (item, shown) in the user's order; new items appear at the end */
+    var toolbar by mutableStateOf(BarItem.entries.map { it to (it !in defaultBarOff) })
+        private set
+    fun putToolbar(list: List<Pair<BarItem, Boolean>>) {
+        toolbar = list
+        sp.edit().putString("toolbar", list.joinToString(",") { "${it.first.name}:${if (it.second) 1 else 0}" }).apply()
+    }
+    private fun loadToolbar(): List<Pair<BarItem, Boolean>> {
+        val raw = sp.getString("toolbar", null) ?: return BarItem.entries.map { it to (it !in defaultBarOff) }
+        val saved = raw.split(',').mapNotNull { e -> val (n, v) = e.split(':').let { it.getOrNull(0) to it.getOrNull(1) }; runCatching { BarItem.valueOf(n!!) to (v == "1") }.getOrNull() }
+        return saved + BarItem.entries.filter { b -> saved.none { it.first == b } }.map { it to false }
+    }
+
     private lateinit var sp: SharedPreferences
 
     var themeMode by mutableStateOf(ThemeMode.DARK)
@@ -54,6 +71,7 @@ object Prefs {
         scanAutoEdges = sp.getBoolean("scan_auto", true)
         scanSmart = sp.getBoolean("scan_smart", true)
         recents = loadRecents()
+        toolbar = loadToolbar()
     }
 
     fun setTheme(m: ThemeMode) { themeMode = m; sp.edit().putString("theme", m.name).apply() }

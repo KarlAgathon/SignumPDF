@@ -2,6 +2,7 @@ package io.github.karlagathon.signumpdf.ui.workspace
 
 import android.graphics.Bitmap
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -109,6 +110,7 @@ fun PageView(
     nativeSel: Pair<ImageObj, RectF2>?,
     cb: PageCallbacks,
     textSel: TextSel? = null,
+    mark: RectF2? = null,
     inline: InlineEdit? = null,
     selectEnabled: Boolean = true,
     dragSelect: Boolean = false,
@@ -182,6 +184,13 @@ fun PageView(
                         androidx.compose.ui.geometry.Size(im.bounds.width * scale, im.bounds.height * scale), style = Stroke(1f, pathEffect = dash))
                 }
             }
+        }
+
+        // an object already in the PDF that was tapped (old signature, drawing...): dashed gold frame
+        if (mark != null) Canvas(Modifier.fillMaxSize()) {
+            drawRect(Color(0xFFB79A58), topLeft = Offset(mark.left * scale - 3f, mark.top * scale - 3f),
+                size = androidx.compose.ui.geometry.Size((mark.right - mark.left) * scale + 6f, (mark.bottom - mark.top) * scale + 6f),
+                style = Stroke(2.dp.toPx(), pathEffect = androidx.compose.ui.graphics.PathEffect.dashPathEffect(floatArrayOf(14f, 8f))))
         }
 
         // text selection: thin translucent blue layer over the selected characters + two drag handles
@@ -395,6 +404,10 @@ private fun OverlayBox(o: Overlay, scale: Float, selected: Boolean, cb: androidx
                 }
                 OverlayKind.LINE -> Canvas(Modifier.requiredSize(wDp, hDp)) {
                     drawLine(Color(o.color), Offset(0f, size.height / 2), Offset(size.width, size.height / 2), o.strokeWidth * scale, cap = StrokeCap.Round)
+                }
+                OverlayKind.WHITEOUT -> Canvas(Modifier.requiredSize(wDp, hDp)) {
+                    drawRect(Color.White)
+                    if (selected) drawRect(Color(0xFF9E9E9E), style = Stroke(1.dp.toPx(), pathEffect = androidx.compose.ui.graphics.PathEffect.dashPathEffect(floatArrayOf(8f, 6f))))
                 }
                 OverlayKind.REDACT -> Canvas(Modifier.requiredSize(wDp, hDp)) {
                     drawRect(Color.Black.copy(alpha = 0.55f))

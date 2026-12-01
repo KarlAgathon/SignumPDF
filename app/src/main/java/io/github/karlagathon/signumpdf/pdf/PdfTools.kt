@@ -740,6 +740,28 @@ object PdfTools {
         return dr.add(font)
     }
 
+    /** Annotations on a page that can be removed (not form fields, not links), display space, topmost last. */
+    fun annotations(src: File, page: Int, password: String? = null): List<AnnotHit> = PdfEngine.withDoc(src, password) { d ->
+        val p = d.getPage(page); val g = PdfEngine.geom(p)
+        p.annotations.mapIndexedNotNull { i, a ->
+            val st = a.subtype ?: ""
+            if (st == "Widget" || st == "Link" || st == "Popup") return@mapIndexedNotNull null
+            val r = a.rectangle ?: return@mapIndexedNotNull null
+            val c1 = g.toDisplay(r.lowerLeftX, r.lowerLeftY); val c2 = g.toDisplay(r.upperRightX, r.upperRightY)
+            AnnotHit(i, RectF2(minOf(c1[0], c2[0]), minOf(c1[1], c2[1]), maxOf(c1[0], c2[0]), maxOf(c1[1], c2[1])), st)
+        }
+    }
+
+    /** Removes one annotation (index on the page) and the pop-ups that belong to it. */
+    fun deleteAnnotation(src: File, out: File, page: Int, index: Int, password: String? = null) = PdfEngine.withDoc(src, password) { d ->
+        val p = d.getPage(page)
+        val list = p.annotations
+        val target = list.getOrNull(index) ?: error("no such annotation")
+        val popup = target.cosObject.getDictionaryObject(COSName.getPDFName("Popup"))
+        p.annotations = ArrayList(list.filter { it !== target && it.cosObject !== popup && it.cosObject.getDictionaryObject(COSName.getPDFName("Parent")) !== target.cosObject })
+        PdfEngine.saveVerified(d, out)
+    }
+
     /** Removes a field and its widgets from all pages. */
     fun deleteField(src: File, out: File, name: String, password: String? = null) = PdfEngine.withDoc(src, password) { d ->
         val form = d.documentCatalog.acroForm ?: error("no form")

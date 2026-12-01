@@ -40,6 +40,8 @@ class DocActions(val st: WsState, val ctx: Context) {
     var pendingZip: ((Uri) -> Unit)? = null
     var pendingTxt: ((Uri) -> Unit)? = null
     var pendingPdf: ((Uri) -> Unit)? = null
+    var anyLauncher: (String, String) -> Unit = { _, _ -> }
+    var pendingAny: ((Uri) -> Unit)? = null
     var closeAfterSave = false
     var keepProtection = true
 
@@ -56,6 +58,49 @@ class DocActions(val st: WsState, val ctx: Context) {
     }
 
     fun saveAs() = saveAsLauncher("$base.pdf")
+
+    /** Save as in another format: the current version (with everything placed on it) converted and written. */
+    fun saveAsFormat(fmt: String) {
+        when (fmt) {
+            "pdf" -> { saveAs(); return }
+            "zip_png" -> { exportImages(true, 200); return }
+            "zip_jpg" -> { exportImages(false, 200); return }
+        }
+        val (name, mime) = when (fmt) {
+            "docx" -> "$base.docx" to "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+            "xlsx" -> "$base.xlsx" to "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+            "txt" -> "$base.txt" to "text/plain"
+            "png" -> "$base.png" to "image/png"
+            else -> "$base.jpg" to "image/jpeg"
+        }
+        pendingAny = { uri ->
+            App.launchBusy(App.str(R.string.exporting)) {
+                val pdf = s.exportCurrent(ctx, stampSignatures = false)
+                val r = withContext(Dispatchers.IO) {
+                    runCatching {
+                        val out = File(ctx.cacheDir, "export/conv_${System.nanoTime()}_$name").apply { parentFile?.mkdirs() }
+                        when (fmt) {
+                            "docx" -> io.github.karlagathon.signumpdf.office.PdfToOffice.toDocx(pdf, out)
+                            "xlsx" -> io.github.karlagathon.signumpdf.office.PdfToOffice.toXlsx(pdf, out)
+                            "txt" -> out.writeText(PdfTools.extractText(pdf), Charsets.UTF_8)
+                            else -> {
+                                // one page as one image (first page, or the page in view for multi-page files)
+                                val p = s.lastPage.coerceIn(0, s.geoms.size - 1)
+                                val g = s.geoms[p]; val k = 200 / 72f
+                                val bmp = PageRenderer(pdf).use { it.renderBlocking(p, (g.width * k).roundToInt(), (g.height * k).roundToInt(), print = true) } ?: error("render")
+                                val opaque = android.graphics.Bitmap.createBitmap(bmp.width, bmp.height, android.graphics.Bitmap.Config.ARGB_8888)
+                                android.graphics.Canvas(opaque).apply { drawColor(android.graphics.Color.WHITE); drawBitmap(bmp, 0f, 0f, null) }
+                                out.outputStream().use { o -> opaque.compress(if (fmt == "png") android.graphics.Bitmap.CompressFormat.PNG else android.graphics.Bitmap.CompressFormat.JPEG, 92, o) }
+                            }
+                        }
+                        FileIO.writeToUri(ctx, out, uri); out.delete()
+                    }.also { pdf.delete() }
+                }
+                App.toast(if (r.isSuccess) App.str(R.string.exported) else App.str(R.string.export_failed))
+            }
+        }
+        anyLauncher(name, mime)
+    }
 
     /** Writes the current version. Never reports success before the write and a re-open check succeeded. */
     fun saveTo(uri: Uri, newCopy: Boolean) {
@@ -402,7 +447,16 @@ class DocActions(val st: WsState, val ctx: Context) {
     }
 
     /** Opens the edit box with exactly the selected text (nested text is made editable first). */
-    fun editSelection(sel: TextSel) {
+    /** Removes the selected text itself (only the selection; scanned text is covered white). */
+    fun eraseSelection(sel: TextSel) = editSelection(sel, erase = true)
+
+    fun deleteAnnotation(page: Int, a: io.github.karlagathon.signumpdf.pdf.AnnotHit) {
+        st.annotSel = null
+        if (s.info?.canModify == false) { st.dialog = Dlg.Restricted; return }
+        App.launchBusy(App.str(R.string.applying)) { s.commitNative { x, y -> PdfTools.deleteAnnotation(x, y, page, a.index) } }
+    }
+
+    fun editSelection(sel: TextSel, erase: Boolean = false) {
         val cached = st.scans[st.scanKey(sel.page)] ?: return
         val n = sel.norm()
         val text = selectionText(cached, n)
@@ -423,7 +477,8 @@ class DocActions(val st: WsState, val ctx: Context) {
             }
             val ok = parts.filter { it.second != null }
             if (ok.isEmpty()) { App.toast(App.str(R.string.edit_not_here)); return@launchBusy }
-            st.dialog = Dlg.EditSel(sel.page, text, ok.map { it.second!!.opIndices to it.first }, ok.any { it.second!!.invisible })
+            val d = Dlg.EditSel(sel.page, text, ok.map { it.second!!.opIndices to it.first }, ok.any { it.second!!.invisible })
+            if (erase) saveSelectionEdit(d, "", null) else st.dialog = d
         }
     }
 

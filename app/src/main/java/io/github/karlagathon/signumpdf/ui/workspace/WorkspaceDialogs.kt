@@ -30,6 +30,8 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.MenuBook
+import androidx.compose.material.icons.outlined.KeyboardArrowDown
+import androidx.compose.material.icons.outlined.KeyboardArrowUp
 import androidx.compose.material.icons.outlined.Block
 import androidx.compose.material.icons.outlined.BorderColor
 import androidx.compose.material.icons.outlined.Collections
@@ -51,6 +53,8 @@ import androidx.compose.material.icons.outlined.TextFields
 import androidx.compose.material.icons.outlined.WaterDrop
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Slider
@@ -526,6 +530,36 @@ fun WorkspaceDialogs(st: WsState, a: DocActions, list: LazyListState, scope: Cor
             Text(if (n == 0) stringResource(R.string.redact_none) else stringResource(R.string.redact_confirm, n), color = c.text)
         }
 
+        Dlg.SaveFormat -> SignumDialog(stringResource(R.string.save_as_format), dismiss) {
+            listOf(
+                "pdf" to R.string.fmt_pdf, "docx" to R.string.fmt_docx, "xlsx" to R.string.fmt_xlsx, "txt" to R.string.fmt_txt,
+                "jpg" to R.string.fmt_jpg, "png" to R.string.fmt_png, "zip_jpg" to R.string.fmt_zip_jpg, "zip_png" to R.string.fmt_zip_png,
+            ).forEach { (f, l) ->
+                Text(stringResource(l), color = c.text, modifier = Modifier.fillMaxWidth().clickable { st.dialog = null; a.saveAsFormat(f) }.padding(vertical = 12.dp))
+            }
+            Text(stringResource(R.string.fmt_hint), color = c.text2, style = androidx.compose.material3.MaterialTheme.typography.bodySmall)
+        }
+
+        Dlg.Toolbar -> SignumDialog(stringResource(R.string.bar_edit), dismiss, stringResource(R.string.done), dismiss,
+            extraLabel = stringResource(R.string.bar_reset), onExtra = { Prefs.putToolbar(io.github.karlagathon.signumpdf.data.BarItem.entries.map { it to (it !in setOf(io.github.karlagathon.signumpdf.data.BarItem.PRINT, io.github.karlagathon.signumpdf.data.BarItem.SHARE, io.github.karlagathon.signumpdf.data.BarItem.SAVE)) }) }) {
+            Text(stringResource(R.string.bar_hint), color = c.text2, style = androidx.compose.material3.MaterialTheme.typography.bodySmall)
+            val list = Prefs.toolbar
+            Column(Modifier.heightIn(max = 460.dp).verticalScroll(rememberScrollState())) {
+                list.forEachIndexed { i, (item, on) ->
+                    Row(Modifier.fillMaxWidth().padding(vertical = 2.dp), verticalAlignment = Alignment.CenterVertically) {
+                        androidx.compose.material3.Checkbox(on, { v -> Prefs.putToolbar(list.toMutableList().also { it[i] = item to v }) })
+                        Text(stringResource(barLabel(item)), color = c.text, modifier = Modifier.weight(1f))
+                        IconButton(onClick = { if (i > 0) Prefs.putToolbar(list.toMutableList().also { val t = it[i - 1]; it[i - 1] = it[i]; it[i] = t }) }, enabled = i > 0) {
+                            Icon(Icons.Outlined.KeyboardArrowUp, stringResource(R.string.move_up), tint = if (i > 0) c.text else c.muted)
+                        }
+                        IconButton(onClick = { if (i < list.size - 1) Prefs.putToolbar(list.toMutableList().also { val t = it[i + 1]; it[i + 1] = it[i]; it[i] = t }) }, enabled = i < list.size - 1) {
+                            Icon(Icons.Outlined.KeyboardArrowDown, stringResource(R.string.move_down), tint = if (i < list.size - 1) c.text else c.muted)
+                        }
+                    }
+                }
+            }
+        }
+
         Dlg.Restricted -> SignumDialog(stringResource(R.string.notice), dismiss, stringResource(R.string.ok), dismiss) {
             Text(stringResource(R.string.restricted_text), color = c.text)
         }
@@ -640,3 +674,20 @@ private fun FormsDialog(st: WsState, a: DocActions, dismiss: () -> Unit) {
     }
 }
 
+
+private fun barLabel(b: io.github.karlagathon.signumpdf.data.BarItem): Int = when (b) {
+    io.github.karlagathon.signumpdf.data.BarItem.SIGNATURE -> R.string.signature
+    io.github.karlagathon.signumpdf.data.BarItem.TEXT -> R.string.text
+    io.github.karlagathon.signumpdf.data.BarItem.DRAW -> R.string.draw
+    io.github.karlagathon.signumpdf.data.BarItem.SHAPE -> R.string.shape
+    io.github.karlagathon.signumpdf.data.BarItem.NOTE -> R.string.note
+    io.github.karlagathon.signumpdf.data.BarItem.IMAGE -> R.string.image
+    io.github.karlagathon.signumpdf.data.BarItem.DATE -> R.string.date
+    io.github.karlagathon.signumpdf.data.BarItem.ERASER -> R.string.eraser
+    io.github.karlagathon.signumpdf.data.BarItem.FORMS -> R.string.t_forms
+    io.github.karlagathon.signumpdf.data.BarItem.SEARCH -> R.string.search
+    io.github.karlagathon.signumpdf.data.BarItem.SMART_READ -> R.string.t_smart_read
+    io.github.karlagathon.signumpdf.data.BarItem.PRINT -> R.string.t_print
+    io.github.karlagathon.signumpdf.data.BarItem.SHARE -> R.string.share
+    io.github.karlagathon.signumpdf.data.BarItem.SAVE -> R.string.save
+}

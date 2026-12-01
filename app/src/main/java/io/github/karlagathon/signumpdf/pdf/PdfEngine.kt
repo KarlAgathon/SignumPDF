@@ -497,6 +497,15 @@ object PdfEngine {
                             cs.restoreGraphicsState()
                         }
                         OverlayKind.REDACT -> Unit // marks are applied only by Redactor
+                        OverlayKind.WHITEOUT -> {
+                            // covers what is underneath with white (paper colour); text below is removed separately
+                            val u = unitFrame(o, g)
+                            cs.saveGraphicsState()
+                            cs.transform(Matrix(u[0], u[1], u[2], u[3], u[4], u[5]))
+                            cs.setNonStrokingColor(1f, 1f, 1f)
+                            cs.addRect(0f, 0f, o.w, o.h); cs.fill()
+                            cs.restoreGraphicsState()
+                        }
                         OverlayKind.INK -> {
                             if (o.points.size < 4) continue
                             val pts = o.inkPoints(withRotation = true)

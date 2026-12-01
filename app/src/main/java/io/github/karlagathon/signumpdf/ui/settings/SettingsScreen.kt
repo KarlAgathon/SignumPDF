@@ -66,7 +66,7 @@ fun SettingsScreen() {
                 val lm = ctx.getSystemService(LocaleManager::class.java)
                 val cur = lm?.applicationLocales?.toLanguageTags().orEmpty()
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
-                    listOf("" to R.string.lang_system, "en" to R.string.lang_en, "de" to R.string.lang_de).forEach { (tag, l) ->
+                    listOf("" to R.string.lang_system, "en" to R.string.lang_en, "de" to R.string.lang_de, "bs" to R.string.lang_bs).forEach { (tag, l) ->
                         SButton(stringResource(l), { lm?.applicationLocales = if (tag.isEmpty()) LocaleList.getEmptyLocaleList() else LocaleList.forLanguageTags(tag) }, Modifier.weight(1f), selected = cur == tag)
                     }
                 }

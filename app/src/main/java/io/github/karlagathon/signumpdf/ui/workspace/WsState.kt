@@ -15,7 +15,7 @@ import io.github.karlagathon.signumpdf.pdf.RectF2
 import io.github.karlagathon.signumpdf.pdf.TextRun
 import io.github.karlagathon.signumpdf.ui.WsMode
 
-enum class Tool { SELECT, SELECT_TEXT, TEXT, IMAGE, SIGNATURE, RECT, ELLIPSE, LINE, ARROW, TRIANGLE, INK, HIGHLIGHT, UNDERLINE, STRIKE, NOTE }
+enum class Tool { SELECT, SELECT_TEXT, TEXT, IMAGE, SIGNATURE, RECT, ELLIPSE, LINE, ARROW, TRIANGLE, INK, HIGHLIGHT, UNDERLINE, STRIKE, NOTE, ERASER }
 
 /** Pen styles for freehand drawing: width multiplier and opacity. */
 enum class PenStyle(val alpha: Int) { PEN(255), MARKER(110), BRUSH(200) }
@@ -53,6 +53,8 @@ sealed interface Dlg {
     data object SigWarn : Dlg
     data object SigChooser : Dlg
     data object Restricted : Dlg
+    data object Toolbar : Dlg
+    data object SaveFormat : Dlg
     data class Comment(val sel: TextSel) : Dlg
     data object RedactConfirm : Dlg
 }
@@ -65,6 +67,8 @@ class WsState(val s: DocumentSession, initialMode: WsMode) {
     var zoom by mutableFloatStateOf(1f)
     val scans = mutableStateMapOf<String, PageScan>()
     var nativeSel by mutableStateOf<NativeSel?>(null)
+    /** an annotation already in the PDF (old signature, ink, shape, comment) chosen for removal */
+    var annotSel by mutableStateOf<Pair<Int, io.github.karlagathon.signumpdf.pdf.AnnotHit>?>(null)
     var pendingPlace by mutableStateOf<Overlay?>(null)
     var textSel by mutableStateOf<TextSel?>(null)
     var ocrOffer by mutableStateOf(false)
