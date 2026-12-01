@@ -118,8 +118,6 @@ fun PageView(
     val density = LocalDensity.current
     val pxW = with(density) { widthDp.toPx() }
     val scale = pxW / geom.width                 // px per pt
-    // gestures run in long-lived coroutines: always read the current scale (zoom / layout changes), never a stale one
-    val sNow = rememberUpdatedState(scale)
     val heightDp = widthDp * (geom.height / geom.width)
     val bucket = ((pxW.coerceAtMost(2600f) / 320f).roundToInt().coerceAtLeast(1) * 320)
     var bmp by remember(renderer, index) { mutableStateOf<Bitmap?>(renderer?.cached(index, bucket)) }
@@ -136,7 +134,7 @@ fun PageView(
             .semantics { contentDescription = desc }
             .pointerInput(index, inkMode) {
                 if (!inkMode) detectTapGestures(
-                    onTap = { o -> cbState.value.onTap(index, o.x / sNow.value, o.y / sNow.value) },
+                    onTap = { o -> cbState.value.onTap(index, o.x / scale, o.y / scale) },
                     onDoubleTap = { cbState.value.onDoubleTap() },
                 )
             }
@@ -145,7 +143,7 @@ fun PageView(
                 // a drag that starts beside the text is left to the page so it still scrolls.
                 if (dragSelect) awaitEachGesture {
                     val down = awaitFirstDown(requireUnconsumed = false)
-                    val x0 = down.position.x / sNow.value; val y0 = down.position.y / sNow.value
+                    val x0 = down.position.x / scale; val y0 = down.position.y / scale
                     val onText = scan?.chars?.any { it.box.contains(x0, y0, 4f) } == true
                     if (!onText) return@awaitEachGesture
                     down.consume()
@@ -153,7 +151,7 @@ fun PageView(
                     do {
                         val ev = awaitPointerEvent()
                         val ch = ev.changes.firstOrNull { it.id == down.id } ?: break
-                        if (ch.positionChanged()) { ch.consume(); cbState.value.onSelMove(index, ch.position.x / sNow.value, ch.position.y / sNow.value) }
+                        if (ch.positionChanged()) { ch.consume(); cbState.value.onSelMove(index, ch.position.x / scale, ch.position.y / scale) }
                     } while (ch.pressed)
                     cbState.value.onSelEnd()
                 }
@@ -161,8 +159,8 @@ fun PageView(
             .pointerInput(index, inkMode, selectEnabled) {
                 // long-press starts a text selection, keep the finger down and drag to extend it
                 if (!inkMode && selectEnabled) detectDragGesturesAfterLongPress(
-                    onDragStart = { o -> cbState.value.onSelStart(index, o.x / sNow.value, o.y / sNow.value) },
-                    onDrag = { ch, _ -> ch.consume(); cbState.value.onSelMove(index, ch.position.x / sNow.value, ch.position.y / sNow.value) },
+                    onDragStart = { o -> cbState.value.onSelStart(index, o.x / scale, o.y / scale) },
+                    onDrag = { ch, _ -> ch.consume(); cbState.value.onSelMove(index, ch.position.x / scale, ch.position.y / scale) },
                     onDragEnd = { cbState.value.onSelEnd() },
                     onDragCancel = { cbState.value.onSelEnd() },
                 )
@@ -198,8 +196,8 @@ fun PageView(
                 }
             }
             val first = chars[a].box; val last = chars[b].box
-            SelHandle(first.left * scale, first.bottom * scale, true) { dx, dy -> cbState.value.onSelHandle(index, true, dx / sNow.value, dy / sNow.value) }
-            SelHandle(last.right * scale, last.bottom * scale, false) { dx, dy -> cbState.value.onSelHandle(index, false, dx / sNow.value, dy / sNow.value) }
+            SelHandle(first.left * scale, first.bottom * scale, true) { dx, dy -> cbState.value.onSelHandle(index, true, dx / scale, dy / scale) }
+            SelHandle(last.right * scale, last.bottom * scale, false) { dx, dy -> cbState.value.onSelHandle(index, false, dx / scale, dy / scale) }
             // floating menu next to the selection (above it, or below when there is no room above)
             if (selMenu != null) {
                 val top = lines.minOf { it.top } * scale; val bottom = lines.maxOf { it.bottom } * scale
@@ -243,8 +241,8 @@ fun PageView(
         if (inkMode) {
             Box(Modifier.requiredSize(widthDp, heightDp).pointerInput(index) {
                 detectDragGestures(
-                    onDragStart = { o -> current.clear(); current.add(o.x / sNow.value); current.add(o.y / sNow.value) },
-                    onDrag = { ch, _ -> ch.consume(); current.add(ch.position.x / sNow.value); current.add(ch.position.y / sNow.value) },
+                    onDragStart = { o -> current.clear(); current.add(o.x / scale); current.add(o.y / scale) },
+                    onDrag = { ch, _ -> ch.consume(); current.add(ch.position.x / scale); current.add(ch.position.y / scale) },
                     onDragEnd = { cbState.value.onInk(index, current.toList()); current.clear() },
                     onDragCancel = { current.clear() },
                 )
@@ -313,7 +311,6 @@ private fun rot(dx: Float, dy: Float, deg: Float): Pair<Float, Float> {
 
 @Composable
 private fun OverlayBox(o: Overlay, scale: Float, selected: Boolean, cb: androidx.compose.runtime.State<PageCallbacks>) {
-    val sNow = rememberUpdatedState(scale)
     val c = LocalSignum.current
     val ctx = LocalContext.current
     val density = LocalDensity.current
@@ -356,7 +353,7 @@ private fun OverlayBox(o: Overlay, scale: Float, selected: Boolean, cb: androidx
                             if (!active && (moved > viewConfiguration.touchSlop || zoom != 1f)) { active = true; pan = held } // include the slop: 1:1 with the finger
                             if (active) {
                                 val b = work ?: cur.value
-                                val (dx, dy) = rot(pan.x / sNow.value, pan.y / sNow.value, b.rotation)
+                                val (dx, dy) = rot(pan.x / scale, pan.y / scale, b.rotation)
                                 var z = zoom
                                 if (b.w * z < 8f || b.h * z < 6f) z = 1f
                                 val fs = if (b.kind == OverlayKind.TEXT) b.fontSize * z else b.fontSize
@@ -434,8 +431,8 @@ private fun OverlayBox(o: Overlay, scale: Float, selected: Boolean, cb: androidx
                             onDrag = { ch, d ->
                                 ch.consume()
                                 val b = work ?: cur.value
-                                var nw = (b.w + d.x / sNow.value).coerceAtLeast(8f)
-                                var nh = (b.h + d.y / sNow.value).coerceAtLeast(6f)
+                                var nw = (b.w + d.x / scale).coerceAtLeast(8f)
+                                var nh = (b.h + d.y / scale).coerceAtLeast(6f)
                                 if (b.lockAspect || b.kind == OverlayKind.TEXT) { val f = nw / b.w; nw = b.w * f; nh = b.h * f }
                                 val (sx, sy) = rot((nw - b.w) / 2, (nh - b.h) / 2, b.rotation)
                                 val fs = if (b.kind == OverlayKind.TEXT) b.fontSize * (nw / b.w) else b.fontSize
@@ -473,7 +470,6 @@ private fun OverlayBox(o: Overlay, scale: Float, selected: Boolean, cb: androidx
 /** Selection for an image that already exists in the PDF content: move / resize, written back to its matrix. */
 @Composable
 private fun NativeImageBox(img: ImageObj, b: RectF2, scale: Float, cb: androidx.compose.runtime.State<PageCallbacks>) {
-    val sNow = rememberUpdatedState(scale)
     val c = LocalSignum.current
     val density = LocalDensity.current
     val cur = rememberUpdatedState(b)
@@ -490,7 +486,7 @@ private fun NativeImageBox(img: ImageObj, b: RectF2, scale: Float, cb: androidx.
                 .pointerInput(img.opIndex) {
                     detectDragGestures { ch, d ->
                         ch.consume(); val r = cur.value
-                        cb.value.onNativeLive(RectF2(r.left + d.x / sNow.value, r.top + d.y / sNow.value, r.right + d.x / sNow.value, r.bottom + d.y / sNow.value))
+                        cb.value.onNativeLive(RectF2(r.left + d.x / scale, r.top + d.y / scale, r.right + d.x / scale, r.bottom + d.y / scale))
                     }
                 }
         )
@@ -499,7 +495,7 @@ private fun NativeImageBox(img: ImageObj, b: RectF2, scale: Float, cb: androidx.
                 .pointerInput(img.opIndex) {
                     detectDragGestures { ch, d ->
                         ch.consume(); val r = cur.value
-                        val nw = (r.width + d.x / sNow.value).coerceAtLeast(8f); val nh = r.height * nw / r.width
+                        val nw = (r.width + d.x / scale).coerceAtLeast(8f); val nh = r.height * nw / r.width
                         cb.value.onNativeLive(RectF2(r.left, r.top, r.left + nw, r.top + nh))
                     }
                 },
