@@ -258,12 +258,13 @@ class AnnotateEditTest {
         val f = doc()
         val sc = PdfEngine.scanPage(f, 0)
         val run = sc.runs.single { it.text.startsWith("First line") }
-        val boxes = sc.chars.filter { it.run == sc.chars.first().run }.subList(5, 10) // "line "
+        val boxes = sc.chars.filter { it.run == sc.chars.first().run }.subList(5, 9) // "line"
         val sel = RectF2(boxes.minOf { it.box.left }, boxes.minOf { it.box.top }, boxes.maxOf { it.box.right }, boxes.maxOf { it.box.bottom })
         val out = File(dir, "erase.pdf")
         assertTrue(PdfEngine.replaceInRun(f, out, 0, run.opIndices, sel, "").verified)
         val t = text(out)
-        assertTrue(t, t.contains("First of the contract")); assertTrue(t, t.contains("Second line continues here"))
+        assertTrue(t, t.replace(Regex(" +"), " ").contains("First of the contract")); assertFalse(t, t.contains("First line"))
+        assertTrue(t, t.contains("Second line continues here"))
     }
 
     @Test fun eraseWholeLine() {
