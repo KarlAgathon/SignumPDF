@@ -297,7 +297,7 @@ object PdfExtra {
                     .filter { !it.invisible && it.unicodeComplete && shiftDates(it.text, months) != it.text }
                     .sortedByDescending { it.opIndices.maxOrNull() ?: 0 }
                 for (r in runs) {
-                    val next = File.createTempFile("rm", ".pdf", src.parentFile).also { tmp += it }
+                    val next = File.createTempFile("rmonth", ".pdf", src.parentFile).also { tmp += it }
                     val ok = runCatching { PdfEngine.replaceText(cur, next, p, r.opIndices, shiftDates(r.text, months)) }.isSuccess
                     if (ok) { cur = next; changed++ }
                 }

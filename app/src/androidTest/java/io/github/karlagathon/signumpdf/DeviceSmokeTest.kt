@@ -118,6 +118,10 @@ class DeviceSmokeTest {
         ui { App.home(); Prefs.setTheme(ThemeMode.DARK); App.go(Screen.Tools) }; shot("04_tools_dark")
         ui { App.home(); App.go(Screen.Settings) }; shot("05_settings_dark")
         ui { App.home(); App.go(Screen.Convert) }; shot("06_convert_dark")
+        ui { App.home(); App.go(Screen.Profile) }; shot("06b_profile_backup_certs")
+        ui { App.home(); App.go(Screen.MyData) }; shot("06c_my_data")
+        ui { App.home(); App.go(Screen.Batch(emptyList())) }; shot("06d_batch")
+        ui { App.home(); App.go(Screen.Tool(io.github.karlagathon.signumpdf.ui.ToolKind.SANITIZE)) }; shot("06e_sanitize")
         ui { App.home() }
     }
 

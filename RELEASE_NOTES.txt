@@ -1,3 +1,104 @@
+SIGNUM PDF 1.1.0 (versionCode 8) – update, installs over 1.0.x (same SIGNUM key, same package, data kept)
+"Your documents. Your device. Your privacy."
+
+START / NAVIGATION
+- Bottom navigation Home · Tools · Scan · Files. Tools in category tabs. Overflowing options go into
+  dropdown menus.
+- First start asks once for the permissions (all files, camera, photos) so Recents always reopen.
+- Language as a dropdown with flags (System, Bosanski, Deutsch, English).
+
+FILES
+- Files screen (device only): thumbnails, search, sort, folders, favourites, multi-select (share, move,
+  batch, delete). Sources: Device, Favourites, Photos, Browse.
+
+PROFILE, BACKUP, PRIVACY
+- Profile (name, photo, email). The name is the author of new notes and comments.
+- "My data" (encrypted on the phone) for quick form filling and text insertion.
+- Backup to ONE file on the phone + restore from file: settings, bar, signatures, stamps, my data,
+  certificates. The whole file is AES-256 encrypted with your backup password (PBKDF2, 210 000 rounds);
+  a wrong password opens nothing. API keys are never in a backup.
+- Privacy mode: fingerprint / face / PIN to open the app, content hidden in recent apps, screenshots blocked.
+
+EDITING
+- Erase: white box OR real deletion, in the selection menu and as a tool where you mark an area. Real
+  deletion removes text, vector graphics and image pixels from the file (not copyable, not searchable).
+  If nothing can be selected the app says so and offers OCR.
+- Logos and graphics are selectable objects: move, resize, delete, white box, OCR.
+- Magnifier while dragging a selection or its handles.
+- Insert date/time: 12/24 h, many formats, live preview, last choice remembered.
+- Stamps and initials (GEPRÜFT, ERLEDIGT, KOPIE, BEZAHLT … or own text, optional date).
+- Page numbers, header and footer. Bookmarks stored in the PDF. Page overview (thumbnails).
+- "Repeat last month": copy of a monthly form with all dates moved (also "Januar 2027" → "Februar 2027").
+- Notes/comments: tapping a note shows its text, it can be edited, Remove is visible (bug fixed).
+
+FORMS
+- Fill, edit, save, flatten AcroForm forms: text, checkbox, radio, dropdown (long lists as dropdown menu).
+- New fields: text, checkbox, dropdown, date (dd.mm.yyyy), number. Simple calculated fields (sum, product,
+  average, min, max) are recalculated.
+- Form data import/export: FDF, XFDF, XML. Saved entries ("templates", encrypted) to fill the same form again.
+  Fill with "My data" (Name/Vorname/Straße/PLZ/Telefon … matched automatically).
+- XFA: static XFA forms with AcroForm work; dynamic XFA (Adobe LiveCycle) cannot be shown by any Android
+  app – the app says so and can export its data as XML.
+
+SCANNER
+- Own camera: Document, Book, ID card, Business card (→ contact / vCard), Whiteboard; quick scan with
+  auto-capture switch, flash, gallery, thumbnail with count. Google scanner remains selectable.
+- Smart file name, e.g. "03.10.2026 - ST NICOLAI KIEL".
+
+READ, AI, TRANSLATE
+- Read whole document aloud (voice in the document's language).
+- Translate DE ↔ BS ↔ EN on the phone (ML Kit; each language pack ~30 MB downloaded once).
+- AI summary, your choice: A offline (any language), B Gemini Nano on the phone, C cloud AI (Gemini,
+  Claude, OpenAI) with your own key – stored encrypted, "Check key", you confirm before any text is sent.
+- Night view.
+
+CONVERT, SHARE, SECURITY
+- Save as PowerPoint (.pptx): editable text boxes at the same place, or exact look.
+- Word (.docx) exact look option. Excel: real number, date, percent and money cells; scanned tables
+  through local OCR.
+- Share as smaller file.
+- Digital certificate signatures (like Adobe): sign with your imported .p12/.pfx or a self-made certificate;
+  verify signatures (valid / changed after signing / broken).
+- Sanitizer: new file without hidden data (metadata, XMP, JavaScript, attachments, auto actions, thumbnails,
+  hidden layers).
+- Password: change or remove in one place. Visual side-by-side comparison with differences in red.
+- Batch processing: compress, protect, OCR, page numbers, watermark, sanitize for many files; an error on
+  one file does not stop the others, results listed per file.
+- Autosave every 10 s while editing + recovery card on Home.
+- Battery: camera edge detection throttled (~6/s).
+
+OFFLINE FIRST / NETWORK
+- No analytics, ads, trackers or accounts. The INTERNET permission is used ONLY for two things you start
+  yourself: downloading a translation language pack, and cloud AI summary with your own key.
+- ML Kit usage statistics can never be uploaded (upload services removed from the app manifest).
+
+AUTOMATED TESTS ADDED (Release110Test, run on every build)
+- Erased area: text not extractable, not searchable, not in the content stream; white box alone is NOT deletion.
+- Sanitizer: metadata, XMP, JavaScript, attachments and open action are physically gone from the bytes.
+- Backup: encrypted, wrong password and damaged file give no access.
+- Batch: a broken file fails alone, the others finish.
+- Offline: source scan – network only in CloudAi to the three AI hosts, no tracker libraries, telemetry
+  upload removed.
+- Certificate signature: valid; tampering breaks it; later change detected.
+- Page numbers/header/footer, bookmarks, date shifting, repeat month, form data XFDF/FDF/XML roundtrip and
+  sum calculation, My data matching, Excel numbers/dates, PPTX/DOCX layout export, summary, scan name,
+  business card, note text, graphic objects move/delete.
+
+KNOWN LIMITS (honest)
+- Gemini Nano (B) works only on supported phones (Pixel 9+, some Galaxy S24/S25) and only for English text.
+- A self-made certificate proves the document was not changed, but it is NOT a qualified (eIDAS) signature
+  and the name is not confirmed by anyone. For qualified signatures a certificate from a trust provider is needed.
+- The white box covers; only "Delete for real" removes content.
+- Translation: Bosnian uses ML Kit's Croatian model (no Bosnian model exists).
+- PPTX "editable": fonts are replaced by Arial; layout is very close, not pixel-identical. "Exact look" is
+  1:1 but the text is a picture.
+- Automatic page-edge detection can miss white paper on a white desk – corners can be adjusted, or use
+  the Google scanner option.
+- Own camera and Gemini Nano were tested in automated tests and on the emulator, not on a real phone camera.
+- Calculated form fields: only Acrobat's simple calculations (sum/product/average/min/max); custom
+  JavaScript calculations are not run.
+
+
 SIGNUM PDF 1.0.6 (versionCode 7) – update, installs over 1.0.x (same SIGNUM key, data kept)
 
 NEW

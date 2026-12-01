@@ -39,7 +39,15 @@ object MyDataMatch {
         setOf("geburtsdatum", "dateofbirth", "birthdate", "geboren", "datumrodjenja", "datumrođenja"),
     )
     private fun norm(s: String) = s.lowercase().substringAfterLast('.').replace("ß", "ss").replace(Regex("[^\\p{L}\\p{N}]"), "")
-    private fun group(s: String): Int { val n = norm(s); return SYN.indexOfFirst { g -> g.any { n == it.replace("ß", "ss") || (it.length >= 4 && n.contains(it.replace("ß", "ss"))) } } }
+    private fun group(s: String): Int {
+        val n = norm(s)
+        val exact = SYN.indexOfFirst { g -> g.any { n == it.replace("ß", "ss") } }
+        if (exact >= 0) return exact
+        // longest contained synonym wins ("vorname" contains "name", but "vorname" itself is the better hit)
+        var best = -1; var len = 0
+        SYN.forEachIndexed { i, g -> g.forEach { w0 -> val w = w0.replace("ß", "ss"); if (w.length >= 4 && n.contains(w) && w.length > len) { best = i; len = w.length } } }
+        return best
+    }
 
     fun fill(fieldNames: List<String>, data: List<Pair<String, String>>): Map<String, String> {
         val out = LinkedHashMap<String, String>()

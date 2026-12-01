@@ -152,7 +152,7 @@ class OfficeAndRedactionTest {
         val rentRow = cells.entries.first { it.value == "Rent" }.key.filter { it.isDigit() }
         assertEquals("950.50", cells["B$rentRow"])
         assertEquals("1200.00", cells["B${rentRow.toInt() + 1}"])
-        assertEquals("15.01.2026", cells["C$rentRow"])
+        assertEquals("46037", cells["C$rentRow"]) // real Excel date (serial) shown as 15.01.2026
         assertEquals(null, PdfToOffice.parseNumber("00123"))
         assertEquals("1234.5", PdfToOffice.parseNumber("1.234,5"))
     }

@@ -314,7 +314,7 @@ class Release110Test {
     @Test fun excelCellsAreRealNumbersAndDates() {
         assertEquals(46388L, PdfToOffice.excelDate("01.01.2027"))
         assertEquals("0.45", PdfToOffice.parsePercent("45 %"))
-        assertEquals("12.5", PdfToOffice.parseMoney("12,50 €"))
+        assertEquals(12.5, PdfToOffice.parseMoney("12,50 €")!!.toDouble(), 0.0001)
         val src = File(dir, "table.pdf")
         PDDocument().use { d ->
             val p = PDPage(PDRectangle.A4); d.addPage(p); val font = PdfEngine.loadFont(d)
