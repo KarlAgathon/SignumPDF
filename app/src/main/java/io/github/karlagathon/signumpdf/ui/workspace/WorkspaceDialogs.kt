@@ -207,7 +207,7 @@ fun WorkspaceDialogs(st: WsState, a: DocActions, list: LazyListState, scope: Cor
                     Text("${(sizeF * 100).toInt()} %", color = c.text2)
                     SButton("A+", { sizeF = (sizeF + 0.1f).coerceAtMost(4f) })
                 }
-                PaletteRow(color ?: 0xFF000000.toInt()) { color = it }
+                Row(Modifier.horizontalScroll(rememberScrollState()), verticalAlignment = Alignment.CenterVertically) { PaletteRow(color ?: 0xFF000000.toInt()) { color = it } }
                 Hint(if (d.run.invisible) stringResource(R.string.edit_scan_hint) else stringResource(R.string.edit_text_hint, d.run.fontName.ifEmpty { "?" }, d.run.fontSize.toInt()))
             }
         }
