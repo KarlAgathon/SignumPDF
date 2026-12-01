@@ -75,7 +75,7 @@ fun SelectionMenu(
     var palette by remember { mutableStateOf(false) }
     val shape = RoundedCornerShape(12.dp)
     Column(
-        Modifier.testTag("selMenu").widthIn(max = 300.dp).clip(shape).background(c.surface).border(BorderStroke(1.dp, c.accent), shape),
+        Modifier.testTag("selMenu").widthIn(max = 340.dp).clip(shape).background(c.surface).border(BorderStroke(1.dp, c.accent), shape),
     ) {
         if (canEdit) Row(Modifier.padding(horizontal = 4.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
             if (canEdit) {
@@ -102,9 +102,12 @@ fun SelectionMenu(
             }
         }
         if (canEdit) HorizontalDivider(color = c.separator)
-        if (canEdit) MenuRow(Icons.Outlined.Edit, stringResource(R.string.sel_edit_text), onEdit)
-        MenuRow(Icons.Outlined.ContentCopy, stringResource(R.string.sel_copy_text), onCopy)
-        MenuRow(Icons.AutoMirrored.Outlined.VolumeUp, stringResource(if (speaking) R.string.sel_stop_reading else R.string.sel_read_aloud), onSpeak)
+        // compact second row so the menu covers as little of the page as possible
+        Row(Modifier.padding(horizontal = 2.dp), verticalAlignment = Alignment.CenterVertically) {
+            if (canEdit) MenuRow(Icons.Outlined.Edit, stringResource(R.string.sel_edit_short), onEdit)
+            MenuRow(Icons.Outlined.ContentCopy, stringResource(R.string.sel_copy_short), onCopy)
+            MenuRow(Icons.AutoMirrored.Outlined.VolumeUp, stringResource(if (speaking) R.string.sel_stop_short else R.string.sel_read_short), onSpeak)
+        }
     }
 }
 
@@ -120,12 +123,12 @@ private fun MenuIcon(icon: ImageVector, label: String, onClick: () -> Unit) {
 private fun MenuRow(icon: ImageVector, label: String, onClick: () -> Unit) {
     val c = LocalSignum.current
     Row(
-        Modifier.fillMaxWidth().clickable(onClick = onClick).padding(horizontal = 14.dp, vertical = 11.dp),
+        Modifier.clip(RoundedCornerShape(8.dp)).clickable(onClick = onClick).padding(horizontal = 10.dp, vertical = 9.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Icon(icon, null, tint = c.text, modifier = Modifier.size(20.dp))
-        Spacer(Modifier.width(14.dp))
-        Text(label, color = c.text, style = MaterialTheme.typography.bodyMedium)
+        Icon(icon, null, tint = c.text, modifier = Modifier.size(18.dp))
+        Spacer(Modifier.width(6.dp))
+        Text(label, color = c.text, style = MaterialTheme.typography.labelLarge, maxLines = 1)
     }
 }
 
@@ -144,19 +147,26 @@ class Speaker(ctx: Context) {
         tts.setOnUtteranceProgressListener(object : android.speech.tts.UtteranceProgressListener() {
             override fun onStart(id: String?) { App.scope.launch { onState(true) } }
             override fun onDone(id: String?) { App.scope.launch { onState(false) } }
-            @Deprecated("Deprecated in Java") override fun onError(id: String?) { App.scope.launch { onState(false) } }
+            @Deprecated("Deprecated in Java") override fun onError(id: String?) { App.scope.launch { onState(false); App.toast(App.str(R.string.tts_unavailable)) } }
+            override fun onError(id: String?, code: Int) { App.scope.launch { onState(false); App.toast(App.str(R.string.tts_unavailable)) } }
         })
     }
 
     val speaking get() = runCatching { tts.isSpeaking }.getOrDefault(false)
 
     fun speak(text: String) {
+        if (text.isBlank()) return
         if (!ready) { pending = text; return }
-        val loc = Locale.getDefault()
-        if (tts.isLanguageAvailable(loc) >= TextToSpeech.LANG_AVAILABLE) tts.language = loc
-        val params = android.os.Bundle().apply { putBoolean(TextToSpeech.Engine.KEY_FEATURE_NETWORK_SYNTHESIS, false) }
+        // voice language: the text's own language when it looks German or English, else the phone's language
+        val de = Regex("\\b(der|die|das|und|nicht|ist|mit|für|ein|eine|sie)\\b", RegexOption.IGNORE_CASE).findAll(text).count()
+        val en = Regex("\\b(the|and|is|are|not|with|for|this|you|your|of)\\b", RegexOption.IGNORE_CASE).findAll(text).count()
+        val want = when { en > de && en >= 1 -> Locale.ENGLISH; de > en -> Locale.GERMAN; else -> Locale.getDefault() }
+        val loc = listOf(want, Locale.getDefault(), Locale.ENGLISH).firstOrNull { runCatching { tts.isLanguageAvailable(it) >= TextToSpeech.LANG_AVAILABLE }.getOrDefault(false) }
+        if (loc != null) runCatching { tts.language = loc }
         val chunks = text.chunked((TextToSpeech.getMaxSpeechInputLength() - 10).coerceAtLeast(500))
-        chunks.forEachIndexed { i, ch -> tts.speak(ch, if (i == 0) TextToSpeech.QUEUE_FLUSH else TextToSpeech.QUEUE_ADD, params, "signum$i") }
+        var failed = false
+        chunks.forEachIndexed { i, ch -> if (tts.speak(ch, if (i == 0) TextToSpeech.QUEUE_FLUSH else TextToSpeech.QUEUE_ADD, null, "signum$i") != TextToSpeech.SUCCESS) failed = true }
+        if (failed || loc == null) App.toast(App.str(R.string.tts_unavailable))
     }
 
     fun stop() { runCatching { tts.stop() }; onState(false) }

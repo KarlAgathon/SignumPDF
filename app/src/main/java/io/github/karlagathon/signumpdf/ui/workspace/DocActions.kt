@@ -14,6 +14,7 @@ import io.github.karlagathon.signumpdf.pdf.Overlay
 import io.github.karlagathon.signumpdf.pdf.OverlayKind
 import io.github.karlagathon.signumpdf.pdf.PageRenderer
 import io.github.karlagathon.signumpdf.pdf.PdfEngine
+import io.github.karlagathon.signumpdf.pdf.RectF2
 import io.github.karlagathon.signumpdf.pdf.PdfTools
 import io.github.karlagathon.signumpdf.ui.App
 import io.github.karlagathon.signumpdf.ui.Busy
@@ -206,6 +207,17 @@ class DocActions(val st: WsState, val ctx: Context) {
         pdfLauncher(suggested)
     }
 
+    /** true when less than a third of the OCR line is already covered by real text */
+    private fun notCovered(b: RectF2, ex: List<RectF2>): Boolean {
+        val area = ((b.right - b.left) * (b.bottom - b.top)).coerceAtLeast(1f)
+        var cov = 0f
+        for (e in ex) {
+            val w = minOf(b.right, e.right) - maxOf(b.left, e.left); val h = minOf(b.bottom, e.bottom) - maxOf(b.top, e.top)
+            if (w > 0 && h > 0) { cov += w * h; if (cov > area * 0.33f) return false }
+        }
+        return true
+    }
+
     fun runOcr(pages: List<Int>, output: OcrOutput, force: Boolean) {
         App.launchBusy(App.str(R.string.ocr_running)) {
             val lines = HashMap<Int, List<OcrLine>>()
@@ -216,16 +228,20 @@ class DocActions(val st: WsState, val ctx: Context) {
             pages.forEachIndexed { i, p ->
                 ensureActive()
                 App.busy = App.busy?.copy(text = App.str(R.string.ocr_page, p + 1, s.geoms.size), fraction = i.toFloat() / pages.size)
-                if (output == OcrOutput.SEARCHABLE && !force) {
-                    val has = withContext(Dispatchers.IO) { PdfTools.hasOcrLayer(rev, p) || PdfEngine.scanPage(rev, p).hasText }
-                    if (has) { skipped++; return@forEachIndexed }
+                // pages that already have text: with "also logos and pictures" only the parts that are not text yet are added
+                var existing: List<RectF2>? = null
+                if (output == OcrOutput.SEARCHABLE) {
+                    val sc = withContext(Dispatchers.IO) { runCatching { PdfEngine.scanPage(rev, p) }.getOrNull() }
+                    val has = sc != null && (sc.hasText || sc.chars.isNotEmpty())
+                    if (has && !force) { skipped++; return@forEachIndexed }
+                    if (has) existing = sc!!.chars.map { it.box }
                 }
                 val g = s.geoms[p]
                 val k = 2200f / max(g.width, g.height)
                 val bmp = withContext(Dispatchers.IO) { r.renderBlocking(p, (g.width * k).roundToInt(), (g.height * k).roundToInt(), print = true) } ?: return@forEachIndexed
                 val res = OcrEngine.recognize(bmp, 1f / k)
                 bmp.recycle()
-                lines[p] = res.lines
+                lines[p] = existing?.let { ex -> res.lines.filter { l -> notCovered(l.box, ex) } } ?: res.lines
                 res.confidence?.let { confs += it }
             }
             App.busy = Busy(App.str(R.string.ocr_writing), null, null)

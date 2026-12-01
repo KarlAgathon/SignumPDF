@@ -129,9 +129,11 @@ fun charAt(sc: PageScan, x: Float, y: Float): Int? {
     val ch = sc.chars
     if (ch.isEmpty()) return null
     ch.indexOfFirst { it.box.contains(x, y, 1.5f) }.takeIf { it >= 0 }?.let { return it }
+    // snap only along the line the finger is on: never jump to a line above or below
     var best = -1; var bd = Float.MAX_VALUE
     ch.forEachIndexed { i, c ->
         val dx = maxOf(c.box.left - x, 0f, x - c.box.right); val dy = maxOf(c.box.top - y, 0f, y - c.box.bottom)
+        if (dy > (c.box.bottom - c.box.top) * 0.35f + 1f) return@forEachIndexed
         val d = dx * dx + dy * dy * 4f
         if (d < bd) { bd = d; best = i }
     }
@@ -332,7 +334,11 @@ fun WorkspaceScreen(scr: Screen.Workspace) {
         onSelEnd = { st.selDragging = false },
         onSelStart = { page, x, y ->
             st.selected = null; st.selDragging = true
-            loadScan(page) { sc -> charAt(sc, x, y)?.let { i -> val (a, b) = wordAt(sc, i); st.textSel = TextSel(page, a, b); st.selAnchor = a; st.selAnchorEnd = b } }
+            loadScan(page) { sc ->
+                val i = charAt(sc, x, y)
+                if (i == null) { st.textSel = null; st.selDragging = false; st.ocrHere = page; return@loadScan }
+                val (a, b) = wordAt(sc, i); st.textSel = TextSel(page, a, b); st.selAnchor = a; st.selAnchorEnd = b; st.ocrHere = null
+            }
         },
         onSelMove = { page, x, y ->
             val sc = st.scans[st.scanKey(page)]
@@ -399,13 +405,23 @@ fun WorkspaceScreen(scr: Screen.Workspace) {
             val first = withContext(Dispatchers.IO) { runCatching { PdfEngine.scanPage(s.current.rev, 0) }.getOrNull() }
             if (first != null && first.chars.isEmpty() && !first.hasText && first.images.isNotEmpty()) st.ocrOffer = true
         }
+        st.ocrHere?.let { pg ->
+            Row(
+                Modifier.fillMaxWidth().background(c.surface).padding(horizontal = 12.dp, vertical = 8.dp),
+                verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                Text(stringResource(R.string.ocr_here), color = c.text, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
+                SButton(stringResource(R.string.ocr_offer_go), { st.ocrHere = null; actions.runOcr(listOf(pg), OcrOutput.SEARCHABLE, true) }, outlined = true)
+                ToolButton(Icons.Outlined.Close, stringResource(R.string.cancel), { st.ocrHere = null })
+            }
+        }
         if (st.ocrOffer) Row(
             Modifier.fillMaxWidth().background(c.surface).padding(horizontal = 12.dp, vertical = 8.dp),
             verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             Text(stringResource(R.string.ocr_offer), color = c.text, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
             SButton(stringResource(R.string.ocr_offer_go), {
-                st.ocrOffer = false; actions.runOcr(s.geoms.indices.toList(), OcrOutput.SEARCHABLE, false)
+                st.ocrOffer = false; actions.runOcr(s.geoms.indices.toList(), OcrOutput.SEARCHABLE, true)
             }, outlined = true)
             ToolButton(Icons.Outlined.Close, stringResource(R.string.cancel), { st.ocrOffer = false })
         }
@@ -466,7 +482,10 @@ fun WorkspaceScreen(scr: Screen.Workspace) {
                                         onCopy = { actions.copySelection(ts) },
                                         onSpeak = {
                                             if (speaking) speaker.value.stop()
-                                            else st.scans[st.scanKey(ts.page)]?.let { sc -> speaker.value.speak(selectionText(sc, ts.norm())) }
+                                            else {
+                                                val t = st.scans[st.scanKey(ts.page)]?.let { sc -> selectionText(sc, ts) }.orEmpty()
+                                                if (t.isBlank()) App.toast(App.str(R.string.tts_nothing)) else { App.toast(App.str(R.string.tts_starting)); speaker.value.speak(t) }
+                                            }
                                         },
                                     )
                                 }

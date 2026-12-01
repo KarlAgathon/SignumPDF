@@ -241,8 +241,8 @@
     <string name="ocr_after_scan">Run OCR afterwards</string>
     <string name="ocr_after_scan_sub">Makes the scanned text searchable</string>
     <string name="ocr_done_searchable">Searchable text layer added to %1$d pages (%2$d lines). The visible scan is unchanged. Save to keep it.</string>
-    <string name="ocr_force">Also pages that already have text</string>
-    <string name="ocr_force_sub">Off by default to avoid duplicate text layers</string>
+    <string name="ocr_force">Also logos, pictures and outlined text</string>
+    <string name="ocr_force_sub">On pages that already have text, only the parts that are not text yet are recognised (no duplicates)</string>
     <string name="ocr_info">Offline recognition of Latin script (English, German, Bosnian/Croatian/Serbian Latin with č ć š đ ž). Cyrillic and handwriting are not supported by the built-in model. Nothing is uploaded. Results are not perfect – please check them.</string>
     <string name="ocr_low_conf">Recognition confidence is low on some pages. Check the result.</string>
     <string name="ocr_no_text">No text was recognised.</string>
@@ -500,4 +500,11 @@
     <string name="sections">Sections</string>
     <string name="expand_all">Expand all</string>
     <string name="collapse_all">Collapse all</string>
+    <string name="ocr_here">No selectable text here (logo, picture or outlined text). Recognise this page?</string>
+    <string name="sel_edit_short">Edit</string>
+    <string name="sel_copy_short">Copy</string>
+    <string name="sel_read_short">Read aloud</string>
+    <string name="sel_stop_short">Stop</string>
+    <string name="tts_nothing">Nothing to read in the selection</string>
+    <string name="tts_starting">Reading aloud…</string>
 </resources>

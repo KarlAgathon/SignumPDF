@@ -103,7 +103,7 @@ class InteractionTest {
         rule.waitForIdle()
     }
 
-    private fun waitMenu() = rule.waitUntil(10_000) { rule.onAllNodesWithText("Copy text").fetchSemanticsNodes().isNotEmpty() }
+    private fun waitMenu() = rule.waitUntil(10_000) { rule.onAllNodesWithText("Copy").fetchSemanticsNodes().isNotEmpty() }
 
     @Test fun a_selectThenHighlightIsVisible() {
         val id = open(WsMode.EDIT)
@@ -143,7 +143,7 @@ class InteractionTest {
         val k = scale()
         longPressDrag(Offset(80f * k, lineY(1) * k), Offset(250f * k, lineY(1) * k))
         waitMenu()
-        rule.onNodeWithText("Copy text").performClick()
+        rule.onNodeWithText("Copy").performClick()
         val clip = ctx.getSystemService(ClipboardManager::class.java).primaryClip?.getItemAt(0)?.text?.toString() ?: ""
         assertTrue("clipboard: $clip", clip.startsWith("Selectable"))
         longPressDrag(Offset(80f * k, lineY(3) * k), Offset(300f * k, lineY(3) * k))
@@ -167,7 +167,7 @@ class InteractionTest {
         // long-press on the first word selects only that word -> Edit text shows only it
         longPressDrag(Offset(90f * k, lineY(2) * k), Offset(90f * k, lineY(2) * k))
         waitMenu()
-        rule.onNodeWithText("Edit text").performClick()
+        rule.onNodeWithText("Edit").performClick()
         rule.waitUntil(15_000) { rule.onAllNodes(hasSetTextAction()).fetchSemanticsNodes().isNotEmpty() }
         val shown = rule.onAllNodes(hasSetTextAction())[0].fetchSemanticsNode().config
             .getOrElseNullable(androidx.compose.ui.semantics.SemanticsProperties.EditableText) { null }?.text

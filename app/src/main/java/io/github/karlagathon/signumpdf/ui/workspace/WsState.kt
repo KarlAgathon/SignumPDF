@@ -70,6 +70,8 @@ class WsState(val s: DocumentSession, initialMode: WsMode) {
     var ocrOffer by mutableStateOf(false)
     var selAnchor = 0
     var selAnchorEnd = 0
+    /** page where a long-press found no text (logo, outlined text, picture): offer OCR for just that page */
+    var ocrHere by mutableStateOf<Int?>(null)
     var selDragging by mutableStateOf(false)
     var objectGesture = false
     /** Pen colour including the pen style's transparency (marker). */

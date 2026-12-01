@@ -385,7 +385,7 @@ fun WorkspaceDialogs(st: WsState, a: DocActions, list: LazyListState, scope: Cor
             var scope2 by remember { mutableStateOf(0) } // 0 = this page, 1 = all, 2 = range
             var range by remember { mutableStateOf("1-${s.geoms.size}") }
             var out by remember { mutableStateOf(OcrOutput.SEARCHABLE) }
-            var force by remember { mutableStateOf(false) }
+            var force by remember { mutableStateOf(true) }
             SignumDialog(stringResource(R.string.t_ocr), dismiss, stringResource(R.string.start), {
                 val pages = when (scope2) {
                     0 -> listOf(list.firstVisibleItemIndex)
