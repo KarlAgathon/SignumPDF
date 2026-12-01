@@ -63,11 +63,6 @@ android {
     testOptions { unitTests.isReturnDefaultValues = true; unitTests.isIncludeAndroidResources = true }
 }
 
-configurations.all {
-    // ML Kit would send usage statistics through Google's data transport now that the app may use the internet
-    // (for Drive / AI the user turns on). Without this backend no such statistics can leave the phone.
-    exclude(group = "com.google.android.datatransport", module = "transport-backend-cct")
-}
 
 dependencies {
     val composeBom = platform("androidx.compose:compose-bom:2025.06.01")

@@ -122,11 +122,13 @@ class Release110Test {
             PDPageContentStream(d, p).use { cs -> cs.beginText(); cs.setFont(PdfEngine.loadFont(d), 12f); cs.newLineAtOffset(72f, 700f); cs.showText("Visible text"); cs.endText() }
             d.documentInformation.author = "AUTHORNAME_X"; d.documentInformation.creator = "SecretTool"
             d.documentCatalog.metadata = PDMetadata(d, "<x:xmpmeta>XMPSECRET</x:xmpmeta>".byteInputStream())
-            val names = PDDocumentNameDictionary(d.documentCatalog)
-            names.javascript = PDJavascriptNameTreeNode().apply { names = mapOf("x" to PDActionJavaScript("app.alert('JSSECRET')")) }
+            val nd = PDDocumentNameDictionary(d.documentCatalog)
+            val js = PDJavascriptNameTreeNode(); js.setNames(mapOf("x" to PDActionJavaScript("app.alert('JSSECRET')")))
+            nd.setJavascript(js)
             val ef = PDEmbeddedFile(d, "ATTACHSECRET".byteInputStream())
-            names.embeddedFiles = PDEmbeddedFilesNameTreeNode().apply { names = mapOf("a.txt" to PDComplexFileSpecification().apply { file = "a.txt"; embeddedFile = ef }) }
-            d.documentCatalog.names = names
+            val efs = PDEmbeddedFilesNameTreeNode(); efs.setNames(mapOf("a.txt" to PDComplexFileSpecification().apply { file = "a.txt"; embeddedFile = ef }))
+            nd.embeddedFiles = efs
+            d.documentCatalog.names = nd
             d.documentCatalog.openAction = PDActionJavaScript("app.alert('OPENSECRET')")
             d.save(src)
         }
@@ -139,7 +141,7 @@ class Release110Test {
         PdfEngine.withDoc(out) { d ->
             assertNull(d.documentInformation.author)
             assertNull(d.documentCatalog.metadata)
-            assertNull(d.documentCatalog.names?.javascript)
+            assertNull(d.documentCatalog.names?.javaScript)
             assertNull(d.documentCatalog.names?.embeddedFiles)
             assertNull(d.documentCatalog.cosObject.getDictionaryObject(COSName.getPDFName("OpenAction")))
         }
@@ -203,7 +205,10 @@ class Release110Test {
         assertEquals(listOf("CloudAi.kt"), net)
         val gradle = listOf(File("build.gradle.kts"), File("app/build.gradle.kts")).first { it.exists() }.readText()
         listOf("firebase", "crashlytics", "analytics", "sentry").forEach { assertFalse("dependency $it", gradle.contains(it, ignoreCase = true) && !gradle.contains("exclude", true)) }
-        assertTrue("ML Kit telemetry must be excluded", gradle.contains("transport-backend-cct"))
+        val manifest = listOf(File("src/main/AndroidManifest.xml"), File("app/src/main/AndroidManifest.xml")).first { it.exists() }.readText()
+        listOf("TransportBackendDiscovery", "JobInfoSchedulerService", "AlarmManagerSchedulerBroadcastReceiver").forEach {
+            assertTrue("ML Kit telemetry upload must be removed: $it", Regex("$it\"\\s+tools:node=\"remove\"").containsMatchIn(manifest))
+        }
     }
 
     // ------------------------------------------------------------------ certificate signatures
