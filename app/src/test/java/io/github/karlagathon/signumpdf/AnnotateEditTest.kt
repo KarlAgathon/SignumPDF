@@ -253,4 +253,40 @@ class AnnotateEditTest {
         val red = blocks.first { it.text.contains("Red warning") }
         assertTrue("red text keeps its colour", red.spans.any { android.graphics.Color.red(it.color) > 180 && android.graphics.Color.green(it.color) < 60 })
     }
+
+    @Test fun eraseRemovesOnlyTheSelectedWord() {
+        val f = doc()
+        val sc = PdfEngine.scanPage(f, 0)
+        val run = sc.runs.single { it.text.startsWith("First line") }
+        val boxes = sc.chars.filter { it.run == sc.chars.first().run }.subList(5, 10) // "line "
+        val sel = RectF2(boxes.minOf { it.box.left }, boxes.minOf { it.box.top }, boxes.maxOf { it.box.right }, boxes.maxOf { it.box.bottom })
+        val out = File(dir, "erase.pdf")
+        assertTrue(PdfEngine.replaceInRun(f, out, 0, run.opIndices, sel, "").verified)
+        val t = text(out)
+        assertTrue(t, t.contains("First of the contract")); assertTrue(t, t.contains("Second line continues here"))
+    }
+
+    @Test fun eraseWholeLine() {
+        val f = doc()
+        val sc = PdfEngine.scanPage(f, 0)
+        val run = sc.runs.single { it.text.startsWith("First line") }
+        val out = File(dir, "erase_all.pdf")
+        PdfEngine.replaceInRun(f, out, 0, run.opIndices, run.bounds, "")
+        val t = text(out)
+        assertFalse(t, t.contains("First line")); assertTrue(t, t.contains("Second line continues here"))
+    }
+
+    @Test fun oldAnnotationCanBeFoundAndRemoved() {
+        val f = doc()
+        val marked = File(dir, "marked.pdf")
+        val sc = PdfEngine.scanPage(f, 0)
+        val run = sc.runs.single { it.text.startsWith("First line") }
+        PdfTools.addMarkup(f, marked, 0, listOf(run.bounds), MarkupType.HIGHLIGHT, 0xFFFFEB3B.toInt(), null)
+        val list = PdfTools.annotations(marked, 0)
+        assertEquals(1, list.size); assertEquals("Highlight", list[0].subtype)
+        assertTrue(list[0].bounds.contains((run.bounds.left + run.bounds.right) / 2, (run.bounds.top + run.bounds.bottom) / 2, 2f))
+        val out = File(dir, "unmarked.pdf")
+        PdfTools.deleteAnnotation(marked, out, 0, list[0].index)
+        assertEquals(0, PdfTools.annotations(out, 0).size)
+    }
 }

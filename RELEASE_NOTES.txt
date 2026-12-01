@@ -1,3 +1,24 @@
+SIGNUM PDF 1.0.6 (versionCode 7) – update, installs over 1.0.x (same SIGNUM key, data kept)
+
+NEW
+- Bosnian (latin) language: Settings > Language > Bosanski.
+- Erase: selection menu "Erase" removes the selected text itself from the page (old and new documents;
+  scanned text is covered white). Tap an object that is already in the PDF (old signature stamp, ink
+  signature, drawing, shape, comment, highlight, picture) to select it and Remove it.
+- Eraser tool: a white box that covers anything (e.g. a signature drawn into the page or pixels of a scan);
+  move and resize it like a shape.
+- ⋮ menu: Save, Save as…, Print, Share, Sign right at the top.
+- Save as… offers PDF, Word (.docx), Excel (.xlsx), Text (.txt), JPG/PNG of the page in view and all pages
+  as JPG/PNG (.zip). Everything placed on the document is included.
+- Bottom bar can be customised: "Edit bar" chooses which tools are shown and their order (Print, Share and
+  Save can be added too).
+
+KNOWN LIMITS
+- Eraser (white box) covers content; it does not delete the drawing underneath. Use Redact for secure removal.
+- Cloud accounts (Google Drive, Dropbox…) are not built in – the app has no internet permission. Save as /
+  Open show Drive, Dropbox or OneDrive when their apps are installed.
+
+
 SIGNUM PDF 1.0.5 (versionCode 6) – update, installs over 1.0.x (same SIGNUM key, data kept)
 
 FIXED

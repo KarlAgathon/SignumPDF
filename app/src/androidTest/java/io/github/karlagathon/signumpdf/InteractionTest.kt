@@ -201,6 +201,27 @@ class InteractionTest {
         ui { Sessions.close(id); App.home() }
     }
 
+    @Test fun g_eraseSelectedWordAndPrintInMenu() {
+        val id = open(WsMode.EDIT)
+        val s = Sessions.get(id)!!
+        val k = scale()
+        longPressDrag(Offset(90f * k, lineY(2) * k), Offset(90f * k, lineY(2) * k))
+        waitMenu()
+        val before = s.current.rev.name
+        rule.onNodeWithText("Erase").performClick()
+        waitRev(id, before)
+        val t = PdfEngine.withDoc(s.current.rev) { PDFTextStripper().getText(it) }
+        assertFalse(t, t.contains("Editable")); assertTrue(t, t.contains("third line"))
+        // Print, Share, Save as are one tap away in the ⋮ menu
+        rule.onNodeWithContentDescription("More actions").performClick()
+        rule.onNodeWithText("Print").assertExists(); rule.onNodeWithText("Share").assertExists(); rule.onNodeWithText("Save as…").assertExists()
+        shot("37_overflow_menu")
+        rule.onNodeWithText("Save as…").performClick()
+        rule.onNodeWithText("Word (.docx)").assertExists()
+        shot("38_save_as_formats")
+        ui { Sessions.close(id); App.home() }
+    }
+
     @Test fun e_noModeBarOneToolbar() {
         val id = open(WsMode.EDIT)
         assertTrue(rule.onAllNodesWithText("Annotate").fetchSemanticsNodes().isEmpty())
