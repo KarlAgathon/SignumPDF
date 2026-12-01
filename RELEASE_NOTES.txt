@@ -1,3 +1,31 @@
+SIGNUM PDF 1.0.4 (versionCode 5) – update, installs over 1.0.x (same SIGNUM key, data kept)
+
+SCANNER
+- Opens the scanner straight away. Smart scanner (Google Play services on the phone, on-device): finds the
+  page edges live whatever is around the page, captures automatically when steady, straightens the page.
+  Without Play services (or switched off) the camera app is used and Signum finds the corners itself
+  (improved detection, also white paper on a light desk); corners can always be adjusted by hand.
+- Document / ID card / Book: ID card puts front and back at real size on one A4 page; Book splits the two
+  facing pages into two PDF pages.
+- New default look "Scan": white paper, shadows and coloured light removed, sharp dark text, colour stamps
+  and logos kept. Also Gray, B&W and Photo (unchanged).
+- Text recognition runs after scanning by default, so the scan is selectable and searchable.
+
+SELECTION, OCR, READ ALOUD
+- A long-press never jumps to another line any more. Where there is no real text (logo, picture, text
+  drawn as graphics) Signum says so and offers to recognise that page.
+- OCR "Also logos, pictures and outlined text" (on by default): on pages that already have text only the
+  parts that are not text yet are recognised, so there are no duplicate layers.
+- Smaller selection menu (covers less of the page): icons on top, Edit · Copy · Read aloud below.
+- Read aloud picks an English or German voice from the text and says clearly when no voice is installed.
+
+KNOWN LIMITS
+- The smart scanner needs Google Play services; on first use Play services may download its scanner
+  module once. Signum itself still has no internet permission.
+- Corner detection without the smart scanner can still miss very faint page edges; adjust by hand.
+- Not tested on a physical phone/camera by the build pipeline (emulator + unit tests only).
+
+
 SIGNUM PDF 1.0.3 (versionCode 4) – update, installs over 1.0.x (same SIGNUM key, data kept)
 
 CHANGED
