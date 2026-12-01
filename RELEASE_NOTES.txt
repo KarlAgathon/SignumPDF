@@ -1,3 +1,13 @@
+SIGNUM PDF 1.0.5 (versionCode 6) – update, installs over 1.0.x (same SIGNUM key, data kept)
+
+FIXED
+- Text selection landed lower on the page than the finger (e.g. pressing the top of the page selected text
+  near the bottom). Cause: after zooming (pinch / double tap) or a layout change the touch was converted
+  with the page size from before the zoom. All touch handling (selection, handles, drawing, moving and
+  resizing signatures, images) now uses the current page size. New device test: zoom in, long-press the
+  first line, the first line is selected.
+
+
 SIGNUM PDF 1.0.4 (versionCode 5) – update, installs over 1.0.x (same SIGNUM key, data kept)
 
 SCANNER
