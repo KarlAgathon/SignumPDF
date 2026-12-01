@@ -12,8 +12,8 @@ jobs:
     steps:
       - uses: actions/download-artifact@v4
         with:
-          name: signum-pdf-32
-          run-id: 46613683738
+          name: signum-pdf-36
+          run-id: 46638585074
           github-token: ${{ github.token }}
           path: out
       - name: Push APK branch
