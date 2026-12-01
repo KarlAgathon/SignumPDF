@@ -620,7 +620,6 @@ fun WorkspaceScreen(scr: Screen.Workspace) {
                                 Text(stringResource(R.string.redact_hint), color = c.muted, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(horizontal = 8.dp))
                             }
                         }
-                        }
                     }
                 }
             }
