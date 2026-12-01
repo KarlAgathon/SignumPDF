@@ -35,7 +35,7 @@ object Graphics {
     private val CONSTRUCT = setOf("m", "l", "c", "v", "y", "h", "re")
     private val PAINT = setOf("S", "s", "f", "F", "f*", "B", "B*", "b", "b*", "n")
 
-    fun items(page: PDPage, g: PageGeom, t: PdfEngine.Tokens): List<GfxItem> {
+    internal fun items(page: PDPage, g: PageGeom, t: PdfEngine.Tokens): List<GfxItem> {
         val out = ArrayList<GfxItem>()
         val stack = ArrayList<FloatArray>()
         var ctm = floatArrayOf(1f, 0f, 0f, 1f, 0f, 0f)
