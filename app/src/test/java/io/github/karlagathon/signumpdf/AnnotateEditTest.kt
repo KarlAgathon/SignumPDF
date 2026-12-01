@@ -135,7 +135,7 @@ class AnnotateEditTest {
         PDDocument().use { d ->
             val p = PDPage(PDRectangle.A4); d.addPage(p)
             val font = PdfEngine.loadFont(d)
-            val form = com.tom_roush.pdfbox.pdmodel.graphics.form.PDFormXObject(d)
+            val form = com.tom_roush.pdfbox.pdmodel.interactive.annotation.PDAppearanceStream(d)
             form.bBox = PDRectangle(0f, 0f, 400f, 100f)
             form.resources = com.tom_roush.pdfbox.pdmodel.PDResources()
             PDPageContentStream(d, form).use { cs ->
