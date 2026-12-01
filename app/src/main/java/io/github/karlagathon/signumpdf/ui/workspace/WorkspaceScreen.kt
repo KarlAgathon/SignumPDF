@@ -187,6 +187,9 @@ fun WorkspaceScreen(scr: Screen.Workspace) {
     val listState = rememberLazyListState(initialFirstVisibleItemIndex = s.lastPage.coerceAtMost((s.geoms.size - 1).coerceAtLeast(0)))
     var overflow by remember { mutableStateOf(false) }
     var shapeMenu by remember { mutableStateOf(false) }
+    var speaking by remember { mutableStateOf(false) }
+    val speaker = remember { lazy { Speaker(ctx).also { sp -> sp.onState = { speaking = it } } } }
+    androidx.compose.runtime.DisposableEffect(Unit) { onDispose { if (speaker.isInitialized()) speaker.value.shutdown() } }
 
     val actions = remember(st) { DocActions(st, ctx) }
     val saveAs = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/pdf")) { u -> u?.let { actions.saveTo(it, newCopy = true) } }
@@ -209,11 +212,13 @@ fun WorkspaceScreen(scr: Screen.Workspace) {
             StartAction.NONE -> Unit
         }
     }
-    LaunchedEffect(st.mode, s.info) {
+    // No separate View/Edit/Annotate/Sign modes any more: the document is always shown for reading and the tools
+    // appear where they are used. Internally one working state (EDIT); REDACT stays its own step.
+    LaunchedEffect(s.info) {
         val inf = s.info ?: return@LaunchedEffect
-        if (st.mode != WsMode.VIEW && !inf.canModify) { st.mode = WsMode.VIEW; st.dialog = Dlg.Restricted }
-        else if (st.mode != WsMode.VIEW && inf.hasSignatures && !st.sigWarned) { st.sigWarned = true; st.dialog = Dlg.SigWarn }
-        if (inf.hasXfa && st.mode != WsMode.VIEW) App.toast(App.str(R.string.xfa_warning))
+        if (st.mode != WsMode.REDACT) st.mode = if (inf.canModify) WsMode.EDIT else WsMode.VIEW
+        if (inf.hasSignatures && inf.canModify && !st.sigWarned) { st.sigWarned = true; st.dialog = Dlg.SigWarn }
+        if (inf.hasXfa) App.toast(App.str(R.string.xfa_warning))
     }
     LaunchedEffect(listState) { snapshotFlow { listState.firstVisibleItemIndex }.collect { s.lastPage = it } }
 
@@ -228,7 +233,7 @@ fun WorkspaceScreen(scr: Screen.Workspace) {
     }
     // in edit mode show editable lines/images of visible pages
     LaunchedEffect(st.mode, s.current.rev, listState.firstVisibleItemIndex) {
-        if (st.mode == WsMode.EDIT || st.mode == WsMode.ANNOTATE || st.mode == WsMode.REDACT) {
+        run {
             val f = listState.firstVisibleItemIndex
             (f..(f + 2)).filter { it < s.geoms.size }.forEach { loadScan(it) }
         }
@@ -257,17 +262,14 @@ fun WorkspaceScreen(scr: Screen.Workspace) {
                 }
             }
             WsMode.EDIT, WsMode.SIGN, WsMode.ANNOTATE -> when (st.tool) {
-                Tool.SELECT -> {
+                Tool.SELECT, Tool.SELECT_TEXT -> {
                     if (hit != null) { st.selected = hit.id; return }
                     st.selected = null
-                    if (st.mode == WsMode.EDIT) loadScan(page) { sc ->
-                        val img = sc.images.lastOrNull { it.bounds.contains(x, y) }
-                        val onText = sc.runs.any { it.bounds.contains(x, y, 2f) } || sc.chars.any { it.box.contains(x, y, 2f) }
-                        when {
-                            onText -> actions.editAt(page, x, y)
-                            img != null -> st.nativeSel = NativeSel(page, img, img.bounds)
-                            !sc.hasText && sc.chars.isEmpty() -> st.ocrOffer = true
-                        }
+                    // a plain tap only follows links; text is changed via selection -> Edit
+                    loadScan(page) { sc ->
+                        val l = sc.links.firstOrNull { it.bounds.contains(x, y, 2f) } ?: return@loadScan
+                        if (l.pageIndex != null) scope.launch { listState.animateScrollToItem(l.pageIndex.coerceIn(0, s.geoms.size - 1)) }
+                        else if (l.uri != null) st.dialog = Dlg.Link(l.uri)
                     }
                 }
                 Tool.TEXT -> st.dialog = Dlg.NewText(page, x, y, null)
@@ -327,8 +329,9 @@ fun WorkspaceScreen(scr: Screen.Workspace) {
         onLive = { st.live = it },
         onCommit = { st.update(it) },
         onNativeLive = { r -> st.nativeSel = st.nativeSel?.copy(bounds = r) },
+        onSelEnd = { st.selDragging = false },
         onSelStart = { page, x, y ->
-            st.selected = null
+            st.selected = null; st.selDragging = true
             loadScan(page) { sc -> charAt(sc, x, y)?.let { i -> val (a, b) = wordAt(sc, i); st.textSel = TextSel(page, a, b); st.selAnchor = a } }
         },
         onSelMove = { page, x, y ->
@@ -348,7 +351,6 @@ fun WorkspaceScreen(scr: Screen.Workspace) {
         onObjectGesture = { st.objectGesture = it },
     )
 
-    LaunchedEffect(st.mode) { if (st.mode == WsMode.ANNOTATE && st.tool == Tool.SELECT) st.tool = Tool.SELECT_TEXT }
 
     BackHandler {
         when {
@@ -358,7 +360,7 @@ fun WorkspaceScreen(scr: Screen.Workspace) {
             st.pendingField != null -> st.pendingField = null
             st.nativeSel != null -> st.nativeSel = null
             st.selected != null -> st.selected = null
-            st.tool != Tool.SELECT && st.tool != Tool.SELECT_TEXT -> st.tool = if (st.mode == WsMode.ANNOTATE) Tool.SELECT_TEXT else Tool.SELECT
+            st.tool != Tool.SELECT -> st.tool = Tool.SELECT
             else -> actions.close()
         }
     }
@@ -384,18 +386,6 @@ fun WorkspaceScreen(scr: Screen.Workspace) {
                     MenuEntry(App.str(R.string.doc_info)) { st.dialog = Dlg.Info },
                     MenuEntry(App.str(R.string.close_document)) { actions.close() },
                 ))
-            }
-        }
-        // ---------------- mode switch
-        Row(
-            Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 10.dp, vertical = 6.dp),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            listOf(WsMode.VIEW to R.string.mode_view, WsMode.EDIT to R.string.mode_edit, WsMode.ANNOTATE to R.string.annotate, WsMode.SIGN to R.string.mode_fill_sign).forEach { (m, l) ->
-                SButton(stringResource(l), {
-                    if (st.mode != m) App.toast(App.str(when (m) { WsMode.VIEW -> R.string.mode_view_hint; WsMode.EDIT -> R.string.mode_edit_hint; WsMode.ANNOTATE -> R.string.mode_annotate_hint; else -> R.string.mode_sign_hint }))
-                    st.mode = m; st.tool = if (m == WsMode.ANNOTATE) Tool.SELECT_TEXT else Tool.SELECT; st.selected = null; st.nativeSel = null; st.pendingPlace = null; st.inlineEdit = null
-                }, selected = st.mode == m, outlined = st.mode == m)
             }
         }
         HorizontalDivider(color = c.separator)
@@ -453,12 +443,30 @@ fun WorkspaceScreen(scr: Screen.Workspace) {
                         PageView(
                             index = i, geom = g, renderer = s.renderer, widthDp = pageW, overlays = pageOverlays,
                             selectedId = st.selected, scan = st.scans[st.scanKey(i)],
-                            showRuns = (st.mode == WsMode.EDIT || st.mode == WsMode.REDACT) && st.tool == Tool.SELECT,
+                            showRuns = st.mode == WsMode.REDACT,
                             inkMode = st.tool == Tool.INK, inkColor = st.penColor(), inkWidth = st.inkWidth,
                             nativeSel = ns?.let { it.img to it.bounds }, cb = cb,
                             textSel = st.textSel, inline = st.inlineEdit,
                             selectEnabled = (st.tool == Tool.SELECT || st.tool == Tool.SELECT_TEXT) && st.mode != WsMode.REDACT && st.pendingPlace == null,
-                            dragSelect = st.tool == Tool.SELECT_TEXT && st.mode == WsMode.ANNOTATE,
+                            dragSelect = st.tool == Tool.SELECT_TEXT,
+                            selMenu = st.textSel?.takeIf { it.page == i && !st.selDragging && st.dialog == null && !st.sheet }?.let { ts ->
+                                {
+                                    SelectionMenu(
+                                        color = st.markColor, canEdit = s.info?.canModify != false, speaking = speaking,
+                                        onComment = { st.dialog = Dlg.Comment(ts) },
+                                        onHighlight = { actions.markSelection(ts, MarkupType.HIGHLIGHT, null) },
+                                        onUnderline = { actions.markSelection(ts, MarkupType.UNDERLINE, null) },
+                                        onStrike = { actions.markSelection(ts, MarkupType.STRIKEOUT, null) },
+                                        onColor = { st.markColor = it },
+                                        onEdit = { actions.editSelection(ts) },
+                                        onCopy = { actions.copySelection(ts) },
+                                        onSpeak = {
+                                            if (speaking) speaker.value.stop()
+                                            else st.scans[st.scanKey(ts.page)]?.let { sc -> speaker.value.speak(selectionText(sc, ts.norm())) }
+                                        },
+                                    )
+                                }
+                            },
                         )
                     }
                 }
@@ -495,17 +503,6 @@ fun WorkspaceScreen(scr: Screen.Workspace) {
                         PaletteRow(e.color ?: 0xFF000000.toInt()) { st.inlineEdit = e.copy(color = it) }
                         ToolButton(Icons.Outlined.Delete, stringResource(R.string.delete), { st.inlineEdit = e.copy(text = ""); actions.applyInline() })
                         ToolButton(Icons.Outlined.Close, stringResource(R.string.cancel), { st.inlineEdit = null })
-                    }
-                    st.textSel != null -> {
-                        val ts = st.textSel!!
-                        ToolButton(Icons.Outlined.ContentCopy, stringResource(R.string.copy), { actions.copySelection(ts) })
-                        ToolButton(Icons.Outlined.HighlightAlt, stringResource(R.string.highlight), { actions.markSelection(ts, MarkupType.HIGHLIGHT, null) })
-                        ToolButton(Icons.Outlined.FormatUnderlined, stringResource(R.string.underline), { actions.markSelection(ts, MarkupType.UNDERLINE, null) })
-                        ToolButton(Icons.Outlined.FormatStrikethrough, stringResource(R.string.strikeout), { actions.markSelection(ts, MarkupType.STRIKEOUT, null) })
-                        ToolButton(Icons.Outlined.StickyNote2, stringResource(R.string.comment), { st.dialog = Dlg.Comment(ts) })
-                        ToolButton(Icons.Outlined.Edit, stringResource(R.string.t_edit), { actions.editSelection(ts) })
-                        PaletteRow(st.markColor) { st.markColor = it }
-                        ToolButton(Icons.Outlined.Close, stringResource(R.string.cancel), { st.textSel = null })
                     }
                     st.pendingField != null -> {
                         Text(stringResource(R.string.tap_to_place_field), color = c.text, modifier = Modifier.padding(horizontal = 12.dp))
@@ -581,35 +578,15 @@ fun WorkspaceScreen(scr: Screen.Workspace) {
                         }
                         when (st.mode) {
                             WsMode.VIEW -> {
+                                // file does not allow changes
                                 ToolButton(Icons.Outlined.Search, stringResource(R.string.search), { st.dialog = Dlg.Search })
-                                ToolButton(Icons.Outlined.NearMe, stringResource(R.string.go_to_page), { st.dialog = Dlg.GoTo })
                                 ToolButton(Icons.AutoMirrored.Outlined.MenuBook, stringResource(R.string.t_smart_read), { App.go(Screen.SmartRead(s.id)) })
                                 ToolButton(Icons.Outlined.Print, stringResource(R.string.t_print), { actions.print() })
                                 more()
                             }
-                            WsMode.EDIT -> {
-                                ToolButton(Icons.Outlined.TextFields, stringResource(R.string.text), { st.tool = Tool.TEXT; App.toast(App.str(R.string.tap_to_add_text)) }, selected = st.tool == Tool.TEXT)
-                                ToolButton(Icons.Outlined.Image, stringResource(R.string.image), { pickImage.launch("image/*") })
+                            WsMode.EDIT, WsMode.ANNOTATE, WsMode.SIGN -> {
                                 ToolButton(Icons.Outlined.Draw, stringResource(R.string.signature), { st.dialog = Dlg.SigChooser })
-                                Box {
-                                    ToolButton(Icons.Outlined.Square, stringResource(R.string.shape), { shapeMenu = true }, selected = st.tool in setOf(Tool.RECT, Tool.ELLIPSE, Tool.LINE))
-                                    SMenu(shapeMenu, { shapeMenu = false }, listOf(
-                                        MenuEntry(App.str(R.string.rectangle)) { st.tool = Tool.RECT; App.toast(App.str(R.string.tap_to_place)) },
-                                        MenuEntry(App.str(R.string.ellipse)) { st.tool = Tool.ELLIPSE; App.toast(App.str(R.string.tap_to_place)) },
-                                        MenuEntry(App.str(R.string.line)) { st.tool = Tool.LINE; App.toast(App.str(R.string.tap_to_place)) },
-                                        MenuEntry(App.str(R.string.arrow)) { st.tool = Tool.ARROW; App.toast(App.str(R.string.tap_to_place)) },
-                                        MenuEntry(App.str(R.string.triangle)) { st.tool = Tool.TRIANGLE; App.toast(App.str(R.string.tap_to_place)) },
-                                    ))
-                                }
-                                ToolButton(Icons.Outlined.Gesture, stringResource(R.string.draw), { st.tool = Tool.INK })
-                                paste(); more()
-                            }
-                            WsMode.ANNOTATE -> {
-                                ToolButton(Icons.Outlined.TextFields, stringResource(R.string.select_text), { st.tool = Tool.SELECT_TEXT; App.toast(App.str(R.string.select_text_hint)) }, selected = st.tool == Tool.SELECT_TEXT)
-                                ToolButton(Icons.Outlined.HighlightAlt, stringResource(R.string.highlight), { st.tool = Tool.HIGHLIGHT }, selected = st.tool == Tool.HIGHLIGHT)
-                                ToolButton(Icons.Outlined.FormatUnderlined, stringResource(R.string.underline), { st.tool = Tool.UNDERLINE }, selected = st.tool == Tool.UNDERLINE)
-                                ToolButton(Icons.Outlined.FormatStrikethrough, stringResource(R.string.strikeout), { st.tool = Tool.STRIKE }, selected = st.tool == Tool.STRIKE)
-                                ToolButton(Icons.Outlined.StickyNote2, stringResource(R.string.note), { st.tool = Tool.NOTE }, selected = st.tool == Tool.NOTE)
+                                ToolButton(Icons.Outlined.TextFields, stringResource(R.string.text), { st.tool = Tool.TEXT; App.toast(App.str(R.string.tap_to_add_text)) }, selected = st.tool == Tool.TEXT)
                                 ToolButton(Icons.Outlined.Gesture, stringResource(R.string.draw), { st.tool = Tool.INK })
                                 Box {
                                     ToolButton(Icons.Outlined.Square, stringResource(R.string.shape), { shapeMenu = true }, selected = st.tool in setOf(Tool.RECT, Tool.ELLIPSE, Tool.LINE, Tool.ARROW, Tool.TRIANGLE))
@@ -621,25 +598,24 @@ fun WorkspaceScreen(scr: Screen.Workspace) {
                                         MenuEntry(App.str(R.string.triangle)) { st.tool = Tool.TRIANGLE },
                                     ))
                                 }
-                                PaletteRow(st.markColor) { st.markColor = it }
-                                more()
-                            }
-                            WsMode.REDACT -> {
-                                ToolButton(Icons.Outlined.Check, stringResource(R.string.redact_apply), { st.dialog = Dlg.RedactConfirm })
-                                ToolButton(Icons.Outlined.Close, stringResource(R.string.redact_exit), { st.mode = WsMode.VIEW; st.selected = null })
-                                Text(stringResource(R.string.redact_hint), color = c.muted, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(horizontal = 8.dp))
-                            }
-                            WsMode.SIGN -> {
-                                ToolButton(Icons.Outlined.Draw, stringResource(R.string.signature), { st.dialog = Dlg.SigChooser })
-                                ToolButton(Icons.Outlined.TextFields, stringResource(R.string.text), { st.tool = Tool.TEXT; App.toast(App.str(R.string.tap_to_add_text)) }, selected = st.tool == Tool.TEXT)
+                                ToolButton(Icons.Outlined.StickyNote2, stringResource(R.string.note), { st.tool = Tool.NOTE; App.toast(App.str(R.string.tap_to_place)) }, selected = st.tool == Tool.NOTE)
+                                ToolButton(Icons.Outlined.Image, stringResource(R.string.image), { pickImage.launch("image/*") })
                                 ToolButton(Icons.Outlined.Event, stringResource(R.string.date), {
                                     val t = DateFormat.getDateInstance(DateFormat.MEDIUM).format(Date())
                                     val (w, h) = OverlayRender.measureText(ctx, t, 12f, false)
                                     st.pendingPlace = Overlay(newId(), OverlayKind.TEXT, 0, 0f, 0f, w, h, text = t, fontSize = 12f)
                                 })
                                 ToolButton(Icons.Outlined.FactCheck, stringResource(R.string.t_forms), { st.dialog = Dlg.Forms })
+                                ToolButton(Icons.Outlined.Search, stringResource(R.string.search), { st.dialog = Dlg.Search })
+                                ToolButton(Icons.AutoMirrored.Outlined.MenuBook, stringResource(R.string.t_smart_read), { App.go(Screen.SmartRead(s.id)) })
                                 paste(); more()
                             }
+                            WsMode.REDACT -> {
+                                ToolButton(Icons.Outlined.Check, stringResource(R.string.redact_apply), { st.dialog = Dlg.RedactConfirm })
+                                ToolButton(Icons.Outlined.Close, stringResource(R.string.redact_exit), { st.mode = if (s.info?.canModify == true) WsMode.EDIT else WsMode.VIEW; st.selected = null })
+                                Text(stringResource(R.string.redact_hint), color = c.muted, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(horizontal = 8.dp))
+                            }
+                        }
                         }
                     }
                 }

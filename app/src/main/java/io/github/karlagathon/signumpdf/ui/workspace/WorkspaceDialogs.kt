@@ -122,8 +122,8 @@ fun ActionsSheet(st: WsState, a: DocActions) {
             Spacer(Modifier.height(10.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
                 ToolButton(Icons.Outlined.Save, stringResource(R.string.save), { act { a.requestSave() } }, Modifier.weight(1f), outlined = true)
-                ToolButton(Icons.Outlined.Edit, stringResource(R.string.t_edit), { act { st.mode = WsMode.EDIT } }, Modifier.weight(1f), outlined = true)
-                ToolButton(Icons.Outlined.Draw, stringResource(R.string.t_sign), { act { st.mode = WsMode.SIGN; st.dialog = Dlg.SigChooser } }, Modifier.weight(1f), outlined = true)
+                ToolButton(Icons.Outlined.Share, stringResource(R.string.share), { act { a.share() } }, Modifier.weight(1f), outlined = true)
+                if (s.info?.canModify != false) ToolButton(Icons.Outlined.Draw, stringResource(R.string.t_sign), { act { st.dialog = Dlg.SigChooser } }, Modifier.weight(1f), outlined = true)
                 ToolButton(Icons.Outlined.Print, stringResource(R.string.t_print), { act { a.print() } }, Modifier.weight(1f), outlined = true)
             }
             Spacer(Modifier.height(12.dp))
@@ -138,7 +138,6 @@ fun ActionsSheet(st: WsState, a: DocActions) {
                 Triple(Icons.Outlined.Layers, R.string.t_pages) { a.embedOverlays { App.go(Screen.Pages(s.id)) } },
                 Triple(Icons.Outlined.FactCheck, R.string.t_forms) { st.dialog = Dlg.Forms },
                 Triple(Icons.Outlined.Shield, R.string.t_protect) { st.dialog = Dlg.Protect },
-                Triple(Icons.Outlined.BorderColor, R.string.annotate) { st.mode = WsMode.ANNOTATE },
                 Triple(Icons.Outlined.Compress, R.string.compress) { st.dialog = Dlg.Compress },
                 Triple(Icons.Outlined.WaterDrop, R.string.watermark) { st.dialog = Dlg.Watermark },
                 Triple(Icons.Outlined.Collections, R.string.extract_images) { a.extractImages() },
@@ -170,6 +169,29 @@ fun WorkspaceDialogs(st: WsState, a: DocActions, list: LazyListState, scope: Cor
     val dismiss = { st.dialog = null }
     when (val d = st.dialog) {
         null -> Unit
+
+        is Dlg.EditSel -> {
+            var text by remember(d) { mutableStateOf(d.text) }
+            var bold by remember(d) { mutableStateOf(false) }
+            var sizeF by remember(d) { mutableFloatStateOf(1f) }
+            var color by remember(d) { mutableStateOf<Int?>(null) }
+            SignumDialog(stringResource(R.string.edit_text), dismiss, stringResource(R.string.save), {
+                st.dialog = null
+                val styled = bold || sizeF != 1f || color != null
+                if (text == d.text && !styled) return@SignumDialog
+                a.saveSelectionEdit(d, text, if (styled) io.github.karlagathon.signumpdf.pdf.TextFormat(bold, sizeF, color) else null)
+            }) {
+                STextField(text, { text = it }, stringResource(R.string.text), singleLine = false)
+                Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+                    SButton(stringResource(R.string.bold), { bold = !bold }, selected = bold)
+                    SButton("A−", { sizeF = (sizeF - 0.1f).coerceAtLeast(0.4f) })
+                    Text("${(sizeF * 100).toInt()} %", color = c.text2)
+                    SButton("A+", { sizeF = (sizeF + 0.1f).coerceAtMost(4f) })
+                }
+                Row(Modifier.horizontalScroll(rememberScrollState()), verticalAlignment = Alignment.CenterVertically) { PaletteRow(color ?: 0xFF000000.toInt()) { color = it } }
+                Hint(stringResource(if (d.scanned) R.string.edit_scan_hint else R.string.edit_sel_hint))
+            }
+        }
 
         is Dlg.EditRun -> {
             var text by remember(d) { mutableStateOf(d.run.text) }
@@ -513,7 +535,7 @@ fun WorkspaceDialogs(st: WsState, a: DocActions, list: LazyListState, scope: Cor
                 st.dialog = null
                 val w = 150f; val h = w * sig.h / maxOf(1, sig.w)
                 st.pendingPlace = Overlay(newId(), OverlayKind.SIGNATURE, 0, 0f, 0f, w, h, ref = sig.id, lockAspect = true)
-                if (st.mode == WsMode.VIEW || st.mode == WsMode.ANNOTATE) st.mode = WsMode.SIGN
+                Unit
             }, onClose = dismiss)
         }
     }
@@ -572,11 +594,11 @@ private fun FormsDialog(st: WsState, a: DocActions, dismiss: () -> Unit) {
         val f = fields
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             SButton(stringResource(R.string.add_text_field), {
-                st.dialog = null; if (st.mode == WsMode.VIEW) st.mode = WsMode.SIGN
+                st.dialog = null
                 st.pendingField = io.github.karlagathon.signumpdf.pdf.PdfTools.NewField.TEXT; App.toast(App.str(R.string.tap_to_place_field))
             })
             SButton(stringResource(R.string.add_checkbox), {
-                st.dialog = null; if (st.mode == WsMode.VIEW) st.mode = WsMode.SIGN
+                st.dialog = null
                 st.pendingField = io.github.karlagathon.signumpdf.pdf.PdfTools.NewField.CHECKBOX; App.toast(App.str(R.string.tap_to_place_field))
             })
         }

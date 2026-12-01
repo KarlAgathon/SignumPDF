@@ -234,7 +234,34 @@ object PdfEngine {
      * if it lacks glyphs, removes the original operators and writes the new text with an embedded licensed
      * font at the same position/size (reported as SUBSTITUTED). Result is verified by text re-extraction.
      */
-    fun replaceText(src: File, out: File, pageIndex: Int, opIndices: List<Int>, newText: String, password: String? = null, format: TextFormat? = null): EditResult =
+    /**
+     * Replaces only the glyphs of a line whose centres lie inside [sel] (display space) with [newText]; the rest
+     * of the line keeps its text. [format] then applies to the replaced part only.
+     */
+    fun replaceInRun(src: File, out: File, pageIndex: Int, opIndices: List<Int>, sel: RectF2, newText: String, format: TextFormat? = null, password: String? = null): EditResult {
+        val (full, range) = withDoc(src, password) { d ->
+            val page = d.getPage(pageIndex)
+            val sc = ContentScanner(page, geom(page)).scan()
+            val glyphs = sc.runs().firstOrNull { it.first.opIndices == opIndices }?.second ?: throw UnsupportedEditException("text changed")
+            // rebuild the line text exactly as runs() does, remembering where each glyph starts and ends
+            val sb = StringBuilder(); val starts = IntArray(glyphs.size); val ends = IntArray(glyphs.size)
+            for ((i, g) in glyphs.withIndex()) {
+                if (i > 0) { val p = glyphs[i - 1]; if (g.x0 - p.x1 > p.size * 0.18f && sb.isNotEmpty() && sb.last() != ' ' && g.unicode != " ") sb.append(' ') }
+                starts[i] = sb.length; sb.append(g.unicode ?: "\uFFFD"); ends[i] = sb.length
+            }
+            val inSel = glyphs.indices.filter { i -> val g = glyphs[i]; sel.contains((g.x0 + g.x1) / 2, (g.y0 + g.y1) / 2, 1f) && g.unicode?.isNotBlank() == true }
+            if (inSel.isEmpty()) throw UnsupportedEditException("selection not on this line")
+            val text = sb.toString()
+            val lead = text.length - text.trimStart().length
+            (text to (starts[inSel.first()] - lead until ends[inSel.last()] - lead))
+        }
+        val trimmed = full.trim()
+        val newFull = trimmed.substring(0, range.first.coerceIn(0, trimmed.length)) + newText + trimmed.substring((range.last + 1).coerceIn(0, trimmed.length))
+        val styled = if (format != null) (range.first until range.first + newText.length) else null
+        return replaceText(src, out, pageIndex, opIndices, newFull, password, format, styled)
+    }
+
+    fun replaceText(src: File, out: File, pageIndex: Int, opIndices: List<Int>, newText: String, password: String? = null, format: TextFormat? = null, styledRange: IntRange? = null): EditResult =
         withDoc(src, password) { d ->
             val page = d.getPage(pageIndex)
             val g = geom(page)
@@ -259,8 +286,9 @@ object PdfEngine {
                 if (newText.isNotEmpty()) {
                     val f = glyphs.first()
                     val m = f.trm
-                    val newFont = loadFont(d, format?.bold ?: run.first.fontName.contains("Bold", ignoreCase = true))
-                    val k = format?.sizeFactor ?: 1f
+                    val baseBold = run.first.fontName.contains("Bold", ignoreCase = true)
+                    val newFont = loadFont(d, if (styledRange == null) (format?.bold ?: baseBold) else baseBold)
+                    val k = if (styledRange == null) (format?.sizeFactor ?: 1f) else 1f
                     PDPageContentStream(d, page, PDPageContentStream.AppendMode.APPEND, true, true).use { cs ->
                         if (scanned) {
                             // OCR text sits over a picture: cover the old picture text, then write visible text
@@ -273,8 +301,22 @@ object PdfEngine {
                         if (scanned) cs.setRenderingMode(com.tom_roush.pdfbox.pdmodel.graphics.state.RenderingMode.FILL)
                         cs.setFont(newFont, 1f)
                         setFill(cs, format?.color ?: if (scanned) 0xFF000000.toInt() else f.color)
-                        cs.setTextMatrix(Matrix(m[0] * k, m[1] * k, m[2] * k, m[3] * k, m[4], m[5]))
-                        cs.showText(newText)
+                        if (styledRange == null || format == null) {
+                            cs.setTextMatrix(Matrix(m[0] * k, m[1] * k, m[2] * k, m[3] * k, m[4], m[5]))
+                            cs.showText(newText)
+                        } else {
+                            // prefix / formatted part / suffix in one line; the text matrix advances after each part
+                            val fs = kotlin.math.hypot(m[2].toDouble(), m[3].toDouble()).toFloat().coerceAtLeast(0.01f)
+                            cs.setTextMatrix(Matrix(m[0] / fs, m[1] / fs, m[2] / fs, m[3] / fs, m[4], m[5]))
+                            val r0 = styledRange.first.coerceIn(0, newText.length); val r1 = (styledRange.last + 1).coerceIn(r0, newText.length)
+                            val boldFont = if (format.bold != baseBold) loadFont(d, format.bold) else newFont
+                            listOf(Triple(newText.substring(0, r0), false, 0), Triple(newText.substring(r0, r1), true, 0), Triple(newText.substring(r1), false, 0)).forEach { (part, fmt, _) ->
+                                if (part.isEmpty()) return@forEach
+                                cs.setFont(if (fmt) boldFont else newFont, fs * (if (fmt) format.sizeFactor else 1f))
+                                setFill(cs, if (fmt) (format.color ?: if (scanned) 0xFF000000.toInt() else f.color) else if (scanned) 0xFF000000.toInt() else f.color)
+                                cs.showText(part)
+                            }
+                        }
                         cs.endText()
                     }
                 }

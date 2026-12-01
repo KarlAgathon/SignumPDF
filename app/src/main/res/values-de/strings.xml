@@ -489,4 +489,12 @@
     <string name="select_text_hint">Über den Text ziehen zum Markieren, dann Kopieren, Hervorheben, Unterstreichen, Durchstreichen, Kommentar oder Bearbeiten wählen.</string>
     <string name="ocr_offer">Gescanntes Dokument: Text erkennen, um ihn zu markieren, zu kopieren und zu bearbeiten.</string>
     <string name="ocr_offer_go">Text erkennen</string>
+    <string name="edit_sel_hint">Nur der markierte Text wird geändert; der Rest der Zeile bleibt unverändert. Fett, Größe und Farbe gelten für den markierten Teil.</string>
+    <string name="sel_edit_text">Text bearbeiten</string>
+    <string name="sel_copy_text">Text kopieren</string>
+    <string name="sel_read_aloud">Vorlesen</string>
+    <string name="sel_stop_reading">Vorlesen stoppen</string>
+    <string name="tts_unavailable">Auf diesem Gerät ist keine Offline-Stimme installiert (Einstellungen → Sprachausgabe).</string>
+    <string name="sel_colour">Farbe</string>
+    <string name="sel_edit_hint_bar">Text lange drücken und markieren, um ihn zu bearbeiten, zu kopieren oder zu markieren.</string>
 </resources>

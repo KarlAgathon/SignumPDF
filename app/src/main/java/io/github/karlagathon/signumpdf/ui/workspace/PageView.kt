@@ -89,6 +89,7 @@ class PageCallbacks(
     val onInlineText: (String) -> Unit = {},
     val onInlineDone: () -> Unit = {},
     val onObjectGesture: (Boolean) -> Unit = {},
+    val onSelEnd: () -> Unit = {},
 )
 
 /** One page: rendered bitmap (derived data) + editable layers positioned in page points × scale. */
@@ -111,6 +112,7 @@ fun PageView(
     inline: InlineEdit? = null,
     selectEnabled: Boolean = true,
     dragSelect: Boolean = false,
+    selMenu: (@Composable () -> Unit)? = null,
 ) {
     val c = LocalSignum.current
     val density = LocalDensity.current
@@ -151,6 +153,7 @@ fun PageView(
                         val ch = ev.changes.firstOrNull { it.id == down.id } ?: break
                         if (ch.positionChanged()) { ch.consume(); cbState.value.onSelMove(index, ch.position.x / scale, ch.position.y / scale) }
                     } while (ch.pressed)
+                    cbState.value.onSelEnd()
                 }
             }
             .pointerInput(index, inkMode, selectEnabled) {
@@ -158,6 +161,8 @@ fun PageView(
                 if (!inkMode && selectEnabled) detectDragGesturesAfterLongPress(
                     onDragStart = { o -> cbState.value.onSelStart(index, o.x / scale, o.y / scale) },
                     onDrag = { ch, _ -> ch.consume(); cbState.value.onSelMove(index, ch.position.x / scale, ch.position.y / scale) },
+                    onDragEnd = { cbState.value.onSelEnd() },
+                    onDragCancel = { cbState.value.onSelEnd() },
                 )
             }
     ) {
@@ -193,6 +198,31 @@ fun PageView(
             val first = chars[a].box; val last = chars[b].box
             SelHandle(first.left * scale, first.bottom * scale, true) { dx, dy -> cbState.value.onSelHandle(index, true, dx / scale, dy / scale) }
             SelHandle(last.right * scale, last.bottom * scale, false) { dx, dy -> cbState.value.onSelHandle(index, false, dx / scale, dy / scale) }
+            // floating menu next to the selection (above it, or below when there is no room above)
+            if (selMenu != null) {
+                val top = lines.minOf { it.top } * scale; val bottom = lines.maxOf { it.bottom } * scale
+                val left = lines.minOf { it.left } * scale; val right = lines.maxOf { it.right } * scale
+                val gap = with(density) { 10.dp.roundToPx() }; val below = with(density) { 34.dp.roundToPx() }
+                androidx.compose.ui.window.Popup(
+                    popupPositionProvider = remember(top, bottom, left, right) {
+                        object : androidx.compose.ui.window.PopupPositionProvider {
+                            override fun calculatePosition(
+                                anchorBounds: androidx.compose.ui.unit.IntRect, windowSize: androidx.compose.ui.unit.IntSize,
+                                layoutDirection: androidx.compose.ui.unit.LayoutDirection, popupContentSize: androidx.compose.ui.unit.IntSize,
+                            ): IntOffset {
+                                val cx = anchorBounds.left + ((left + right) / 2).roundToInt() - popupContentSize.width / 2
+                                val x = cx.coerceIn(8, (windowSize.width - popupContentSize.width - 8).coerceAtLeast(8))
+                                val above = anchorBounds.top + top.roundToInt() - popupContentSize.height - gap
+                                val minTop = with(density) { 90.dp.roundToPx() }
+                                val y = if (above >= minTop) above
+                                    else (anchorBounds.top + bottom.roundToInt() + below).coerceAtMost(windowSize.height - popupContentSize.height - 8)
+                                return IntOffset(x, y)
+                            }
+                        }
+                    },
+                    properties = androidx.compose.ui.window.PopupProperties(focusable = false, clippingEnabled = false),
+                ) { selMenu() }
+            }
         }
 
         // inline editing of an existing line directly on the page

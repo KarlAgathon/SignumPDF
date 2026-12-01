@@ -385,14 +385,55 @@ class DocActions(val st: WsState, val ctx: Context) {
         }
     }
 
-    /** Opens the edit box for the line touched by the selection. */
+    /** Opens the edit box with exactly the selected text (nested text is made editable first). */
     fun editSelection(sel: TextSel) {
-        val sc = st.scans[st.scanKey(sel.page)] ?: return
-        val ch = sc.chars.getOrNull(sel.norm().a) ?: return
+        val cached = st.scans[st.scanKey(sel.page)] ?: return
+        val n = sel.norm()
+        val text = selectionText(cached, n)
+        val lineRects = selectionLines(cached, n)
         st.textSel = null
         if (s.info?.canModify == false) { st.dialog = Dlg.Restricted; return }
-        if (st.mode == WsMode.VIEW || st.mode == WsMode.ANNOTATE) st.mode = WsMode.EDIT
-        editAt(sel.page, (ch.box.left + ch.box.right) / 2, (ch.box.top + ch.box.bottom) / 2)
+        App.launchBusy(App.str(R.string.loading)) {
+            fun overlap(a: io.github.karlagathon.signumpdf.pdf.RectF2, b: io.github.karlagathon.signumpdf.pdf.RectF2) =
+                maxOf(0f, minOf(a.right, b.right) - maxOf(a.left, b.left)) * maxOf(0f, minOf(a.bottom, b.bottom) - maxOf(a.top, b.top))
+            fun map(sc: io.github.karlagathon.signumpdf.pdf.PageScan) = lineRects.map { r -> r to sc.runs.maxByOrNull { overlap(it.bounds, r) }?.takeIf { overlap(it.bounds, r) > 0f } }
+            var sc = withContext(Dispatchers.IO) { PdfEngine.scanPage(s.current.rev, sel.page) }
+            var parts = map(sc)
+            if (parts.any { it.second == null }) {
+                App.busy = App.busy?.copy(text = App.str(R.string.preparing_edit))
+                var changed = false
+                s.commitNative { a, b -> changed = PdfTools.inlineForms(a, b, sel.page); if (!changed) a.copyTo(b, overwrite = true) }
+                if (changed) { sc = withContext(Dispatchers.IO) { PdfEngine.scanPage(s.current.rev, sel.page) }; parts = map(sc) } else s.undo()
+            }
+            val ok = parts.filter { it.second != null }
+            if (ok.isEmpty()) { App.toast(App.str(R.string.edit_not_here)); return@launchBusy }
+            st.dialog = Dlg.EditSel(sel.page, text, ok.map { it.second!!.opIndices to it.first }, ok.any { it.second!!.invisible })
+        }
+    }
+
+    /** Writes the edited selection: new text replaces the selected part of the first line, other selected parts are removed. */
+    fun saveSelectionEdit(d: Dlg.EditSel, newText: String, format: io.github.karlagathon.signumpdf.pdf.TextFormat?) {
+        val clean = newText.replace('\n', ' ')
+        App.launchBusy(App.str(R.string.applying)) {
+            var res: io.github.karlagathon.signumpdf.pdf.EditResult? = null
+            s.commitNative { src, out ->
+                var cur = src
+                d.parts.forEachIndexed { i, (ops, rect) ->
+                    val next = if (i == d.parts.size - 1) out else File(out.parentFile, out.nameWithoutExtension + "_p$i.pdf")
+                    val r = PdfEngine.replaceInRun(cur, next, d.page, ops, rect, if (i == 0) clean else "", if (i == 0) format else null)
+                    if (i == 0) res = r
+                    if (cur != src) cur.delete()
+                    cur = next
+                }
+            }
+            val r = res ?: return@launchBusy
+            when {
+                !r.verified -> App.info = App.str(R.string.edit_verify_warn)
+                r.mode == io.github.karlagathon.signumpdf.pdf.EditMode.SCAN_COVERED -> App.info = App.str(R.string.edit_scan_covered)
+                r.mode == io.github.karlagathon.signumpdf.pdf.EditMode.SUBSTITUTED && format == null -> App.toast(App.str(R.string.edit_substituted_short))
+                else -> App.toast(App.str(R.string.edit_saved_short))
+            }
+        }
     }
 
     /**
