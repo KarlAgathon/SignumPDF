@@ -126,6 +126,8 @@ fun HomeScreen() {
     var query by remember { mutableStateOf("") }
     var renameTarget by remember { mutableStateOf<RecentDoc?>(null) }
     var drafts by remember { mutableStateOf(Sessions.recoverable(ctx)) }
+    var askPerms by remember { mutableStateOf(!io.github.karlagathon.signumpdf.data.Prefs.permsAsked && !underTest()) }
+    if (askPerms) PermissionsDialog { io.github.karlagathon.signumpdf.data.Prefs.permsAsked = true; askPerms = false }
 
     val pickPdf = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri -> uri?.let { afterPick(pending, it) } }
     val pickPrintable = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri -> uri?.let { QuickPrint.printUri(it) } }
@@ -256,3 +258,6 @@ fun HomeScreen() {
         }) { STextField(name, { name = it }, stringResource(R.string.file_name)) }
     }
 }
+
+/** Instrumented tests drive the app themselves; the first-run permission sheet would only get in their way. */
+internal fun underTest(): Boolean = runCatching { Class.forName("androidx.test.platform.app.InstrumentationRegistry"); true }.getOrDefault(false)

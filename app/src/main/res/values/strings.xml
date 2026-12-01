@@ -552,4 +552,16 @@
     <string name="fmt_zip_png">All pages as PNG (.zip)</string>
     <string name="fmt_hint">Everything you placed (signatures, text, drawings) is included. You choose the folder and name; Google Drive, Dropbox or OneDrive appear there when their app is installed.</string>
     <string name="lang_bs">Bosanski</string>
+    <string name="perm_title">Permissions</string>
+    <string name="perm_intro">Allow these once so Signum can open your documents again from Recents and Files, scan with its own camera and use your photos. You can change this any time in Settings.</string>
+    <string name="perm_files">All files</string>
+    <string name="perm_files_sub">Open, save and reopen PDFs anywhere on the phone</string>
+    <string name="perm_camera">Camera</string>
+    <string name="perm_camera_sub">Signum\'s own scanner</string>
+    <string name="perm_photos">Photos</string>
+    <string name="perm_photos_sub">Turn photos into PDFs, show them in Files</string>
+    <string name="perm_allow">Allow</string>
+    <string name="perm_allow_all">Allow all</string>
+    <string name="perm_ok">Allowed</string>
+    <string name="perm_settings">Permissions</string>
 </resources>

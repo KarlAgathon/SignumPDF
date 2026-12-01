@@ -551,4 +551,16 @@
     <string name="fmt_zip_png">Sve stranice kao PNG (.zip)</string>
     <string name="fmt_hint">Sve što si postavio (potpisi, tekst, crteži) je uključeno. Folder i naziv biraš sam; Google Drive, Dropbox ili OneDrive se tu pojavljuju kad je njihova aplikacija instalirana.</string>
     <string name="lang_bs">Bosanski</string>
+    <string name="perm_title">Dozvole</string>
+    <string name="perm_intro">Dozvoli jednom, da Signum može ponovo otvarati dokumente iz Nedavnih i Fajlova, skenirati svojom kamerom i koristiti tvoje slike. Možeš promijeniti bilo kad u Postavkama.</string>
+    <string name="perm_files">Svi fajlovi</string>
+    <string name="perm_files_sub">Otvaranje, čuvanje i ponovno otvaranje PDF-ova bilo gdje na telefonu</string>
+    <string name="perm_camera">Kamera</string>
+    <string name="perm_camera_sub">Signumov vlastiti skener</string>
+    <string name="perm_photos">Slike</string>
+    <string name="perm_photos_sub">Pretvaranje slika u PDF, prikaz u Fajlovima</string>
+    <string name="perm_allow">Dozvoli</string>
+    <string name="perm_allow_all">Dozvoli sve</string>
+    <string name="perm_ok">Dozvoljeno</string>
+    <string name="perm_settings">Dozvole</string>
 </resources>

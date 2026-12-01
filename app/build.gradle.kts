@@ -63,6 +63,12 @@ android {
     testOptions { unitTests.isReturnDefaultValues = true; unitTests.isIncludeAndroidResources = true }
 }
 
+configurations.all {
+    // ML Kit would send usage statistics through Google's data transport now that the app may use the internet
+    // (for Drive / AI the user turns on). Without this backend no such statistics can leave the phone.
+    exclude(group = "com.google.android.datatransport", module = "transport-backend-cct")
+}
+
 dependencies {
     val composeBom = platform("androidx.compose:compose-bom:2025.06.01")
     implementation(composeBom)
@@ -83,6 +89,19 @@ dependencies {
     // Smart document scanner (live edge detection, auto-capture) provided on the phone by Google Play services;
     // the app falls back to the camera app + its own edge detection when it is not available.
     implementation("com.google.android.gms:play-services-mlkit-document-scanner:16.0.0-beta1")
+    implementation("androidx.lifecycle:lifecycle-runtime-compose:2.8.7")
+    // Own scanner camera (live preview, edge detection, modes)
+    val camerax = "1.4.1"
+    implementation("androidx.camera:camera-core:$camerax")
+    implementation("androidx.camera:camera-camera2:$camerax")
+    implementation("androidx.camera:camera-lifecycle:$camerax")
+    implementation("androidx.camera:camera-view:$camerax")
+    // Google Drive sign-in (user-initiated only): Google Identity authorization for the drive.file scope
+    implementation("com.google.android.gms:play-services-auth:21.3.0")
+    // Offline translation of selected text (language packs are downloaded once, on request)
+    implementation("com.google.mlkit:translate:17.0.3")
+    // On-device AI summary (Gemini Nano via AICore) where the phone supports it
+    implementation("com.google.mlkit:genai-summarization:1.0.0-beta1")
     testImplementation("junit:junit:4.13.2")
     androidTestImplementation(composeBom)
     androidTestImplementation("androidx.compose.ui:ui-test-junit4")

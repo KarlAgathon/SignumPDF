@@ -551,4 +551,16 @@
     <string name="fmt_zip_png">Alle Seiten als PNG (.zip)</string>
     <string name="fmt_hint">Alles Platzierte (Unterschriften, Text, Zeichnungen) ist enthalten. Ordner und Name wählen Sie; Google Drive, Dropbox oder OneDrive erscheinen dort, wenn ihre App installiert ist.</string>
     <string name="lang_bs">Bosanski</string>
+    <string name="perm_title">Berechtigungen</string>
+    <string name="perm_intro">Einmal erlauben, damit Signum Dokumente aus „Zuletzt“ und „Dateien“ wieder öffnen, mit der eigenen Kamera scannen und Ihre Fotos verwenden kann. Jederzeit in den Einstellungen änderbar.</string>
+    <string name="perm_files">Alle Dateien</string>
+    <string name="perm_files_sub">PDFs überall auf dem Telefon öffnen, speichern und wieder öffnen</string>
+    <string name="perm_camera">Kamera</string>
+    <string name="perm_camera_sub">Signums eigener Scanner</string>
+    <string name="perm_photos">Fotos</string>
+    <string name="perm_photos_sub">Fotos in PDFs umwandeln, in Dateien anzeigen</string>
+    <string name="perm_allow">Erlauben</string>
+    <string name="perm_allow_all">Alle erlauben</string>
+    <string name="perm_ok">Erlaubt</string>
+    <string name="perm_settings">Berechtigungen</string>
 </resources>

@@ -49,6 +49,32 @@ object FileIO {
         return n.ifEmpty { "document" }.take(120)
     }
 
+    /** true when Signum may read every file on the device (Android "All files access") */
+    fun allFiles(): Boolean = android.os.Build.VERSION.SDK_INT < 30 || android.os.Environment.isExternalStorageManager()
+
+    /**
+     * Real path of a document on the device's shared storage, when it can be found (Files app, Downloads,
+     * MediaStore). Null for attachments that live inside other apps (Gmail, WhatsApp...).
+     */
+    fun realPath(ctx: Context, uri: Uri): String? = runCatching {
+        if (uri.scheme == "file") return@runCatching uri.path
+        val auth = uri.authority ?: return@runCatching null
+        val root = android.os.Environment.getExternalStorageDirectory().absolutePath
+        if (auth == "com.android.externalstorage.documents") {
+            val id = android.provider.DocumentsContract.getDocumentId(uri)
+            val (vol, rel) = id.split(':', limit = 2).let { it[0] to it.getOrElse(1) { "" } }
+            return@runCatching if (vol.equals("primary", true)) "$root/$rel" else "/storage/$vol/$rel"
+        }
+        if (auth == "com.android.providers.downloads.documents") {
+            val id = android.provider.DocumentsContract.getDocumentId(uri)
+            if (id.startsWith("raw:")) return@runCatching id.removePrefix("raw:")
+        }
+        // MediaStore and many file managers expose the path in _data
+        ctx.contentResolver.query(uri, arrayOf("_data"), null, null, null)?.use { c ->
+            if (c.moveToFirst()) c.getString(0)?.takeIf { it.startsWith("/") } else null
+        }
+    }.getOrNull()?.takeIf { File(it).exists() }
+
     fun persist(ctx: Context, uri: Uri) {
         runCatching { ctx.contentResolver.takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION) }
         runCatching { ctx.contentResolver.takePersistableUriPermission(uri, Intent.FLAG_GRANT_WRITE_URI_PERMISSION) }

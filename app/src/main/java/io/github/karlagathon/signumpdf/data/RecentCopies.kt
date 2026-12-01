@@ -11,8 +11,8 @@ import java.security.MessageDigest
  * storage, never shared, removed with the Recents entry or "Clear") and opens it when the original is gone.
  */
 object RecentCopies {
-    private const val MAX_FILES = 12
-    private const val MAX_BYTES = 80L shl 20
+    private const val MAX_FILES = 30
+    private const val MAX_BYTES = 100L shl 20
     private var root: File? = null
 
     fun init(ctx: Context) { root = File(ctx.filesDir, "recent-copies").apply { mkdirs() } }
@@ -23,11 +23,12 @@ object RecentCopies {
 
     fun has(uri: String) = fileFor(uri)?.let { it.exists() && it.length() > 0 } == true
 
-    /** Stores a copy only when Android gave no lasting permission for this document. */
+    /**
+     * Keeps a private copy of every recent document (a lasting permission can still break when the file is moved,
+     * renamed or the providing app changes), so Recents always open.
+     */
     fun remember(ctx: Context, uri: Uri, src: File) {
-        val persisted = ctx.contentResolver.persistedUriPermissions.any { it.uri == uri && it.isReadPermission }
         val f = fileFor(uri.toString()) ?: return
-        if (persisted) { f.delete(); return }
         if (src.length() > MAX_BYTES) return
         runCatching { src.copyTo(f, overwrite = true); f.setLastModified(System.currentTimeMillis()) }
         root?.listFiles()?.sortedByDescending { it.lastModified() }?.drop(MAX_FILES)?.forEach { it.delete() }

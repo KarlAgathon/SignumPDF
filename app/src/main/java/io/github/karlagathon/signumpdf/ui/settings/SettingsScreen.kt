@@ -61,6 +61,11 @@ fun SettingsScreen() {
                 }
             }
 
+            SectionTitle(stringResource(R.string.perm_settings))
+            var showPerms by remember { mutableStateOf(false) }
+            SButton(stringResource(R.string.perm_settings), { showPerms = true }, Modifier.fillMaxWidth())
+            if (showPerms) io.github.karlagathon.signumpdf.ui.home.PermissionsDialog { showPerms = false }
+
             SectionTitle(stringResource(R.string.language))
             if (Build.VERSION.SDK_INT >= 33) {
                 val lm = ctx.getSystemService(LocaleManager::class.java)

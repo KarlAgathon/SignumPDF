@@ -165,20 +165,26 @@ object Sessions {
         val src = File(dir, "source.pdf")
         RecentCopies.init(ctx)
         var fromCopy = false
+        val knownPath = Prefs.recents.firstOrNull { it.uri == uri.toString() }?.path
         try {
             FileIO.copyToFile(ctx, uri, src)
         } catch (e: Exception) {
-            // the sharing app's temporary permission has expired: use Signum's private copy if there is one
+            // the sharing app's temporary permission has expired: the real file (with all-files access), else
+            // Signum's private copy
+            val real = knownPath?.let { File(it) }?.takeIf { FileIO.allFiles() && it.canRead() && it.length() > 0 }
             val copy = RecentCopies.fileFor(uri.toString())
-            if (copy != null && copy.exists() && copy.length() > 0) { copy.copyTo(src, overwrite = true); fromCopy = true }
-            else { dir.deleteRecursively(); return@withContext OpenResult.Error("read") }
+            when {
+                real != null -> real.copyTo(src, overwrite = true)
+                copy != null && copy.exists() && copy.length() > 0 -> { copy.copyTo(src, overwrite = true); fromCopy = true }
+                else -> { dir.deleteRecursively(); return@withContext OpenResult.Error("read") }
+            }
         }
         if (!FileIO.looksLikePdf(src)) { dir.deleteRecursively(); return@withContext OpenResult.Error("notpdf") }
         if (!fromCopy) { FileIO.persist(ctx, uri); RecentCopies.remember(ctx, uri, src) }
         val recentName = Prefs.recents.firstOrNull { it.uri == uri.toString() }?.name
         val pending = PendingOpen(dir, uri, (if (fromCopy && recentName != null) recentName else m.name).let { if (it.endsWith(".pdf", true)) it else "$it.pdf" }, m.writable && !fromCopy, src, fromCopy)
         if (PdfEngine.needsPassword(src)) return@withContext OpenResult.NeedPassword(pending)
-        Prefs.addRecent(RecentDoc(uri.toString(), pending.name, m.size, "application/pdf", System.currentTimeMillis()))
+        Prefs.addRecent(RecentDoc(uri.toString(), pending.name, m.size, "application/pdf", System.currentTimeMillis(), FileIO.realPath(ctx, uri) ?: knownPath))
         finish(pending, null)
     }
 

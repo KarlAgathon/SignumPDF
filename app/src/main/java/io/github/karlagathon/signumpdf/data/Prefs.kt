@@ -17,6 +17,9 @@ data class RecentDoc(
     val size: Long,
     val mime: String,
     val lastOpened: Long,
+    /** real file path when Signum may read all files (re-opens even if the sharing app's grant expired) */
+    val path: String? = null,
+    val favorite: Boolean = false,
 )
 
 /** Small app-side settings store. No document content is ever written here. */
@@ -92,7 +95,7 @@ object Prefs {
 
     fun addRecent(doc: RecentDoc) {
         if (!keepHistory) return
-        recents = (listOf(doc) + recents.filter { it.uri != doc.uri }).take(30)
+        recents = (listOf(mergeFav(doc)) + recents.filter { it.uri != doc.uri }).take(30)
         storeRecents()
     }
 
@@ -100,6 +103,13 @@ object Prefs {
     fun renameRecent(uri: String, newName: String) {
         recents = recents.map { if (it.uri == uri) it.copy(name = newName) else it }; storeRecents()
     }
+    fun setFavorite(uri: String, on: Boolean) { recents = recents.map { if (it.uri == uri) it.copy(favorite = on) else it }; storeRecents() }
+    /** keeps the favourite flag when a document is opened again */
+    private fun mergeFav(doc: RecentDoc) = doc.copy(favorite = doc.favorite || recents.any { it.uri == doc.uri && it.favorite }, path = doc.path ?: recents.firstOrNull { it.uri == doc.uri }?.path)
+    var permsAsked: Boolean
+        get() = sp.getBoolean("perms_asked", false)
+        set(v) { sp.edit().putBoolean("perms_asked", v).apply() }
+
     fun clearRecents() { recents = emptyList(); storeRecents(); RecentCopies.clear() }
 
     fun readingPosition(key: String): Int = sp.getInt("pos_$key", 0)
@@ -108,7 +118,7 @@ object Prefs {
     private fun storeRecents() {
         val arr = JSONArray()
         recents.forEach {
-            arr.put(JSONObject().put("u", it.uri).put("n", it.name).put("s", it.size).put("m", it.mime).put("t", it.lastOpened))
+            arr.put(JSONObject().put("u", it.uri).put("n", it.name).put("s", it.size).put("m", it.mime).put("t", it.lastOpened).put("p", it.path ?: "").put("f", it.favorite))
         }
         sp.edit().putString("recents", arr.toString()).apply()
     }
@@ -117,7 +127,7 @@ object Prefs {
         val arr = JSONArray(sp.getString("recents", "[]"))
         (0 until arr.length()).map {
             val o = arr.getJSONObject(it)
-            RecentDoc(o.getString("u"), o.getString("n"), o.optLong("s"), o.optString("m"), o.optLong("t"))
+            RecentDoc(o.getString("u"), o.getString("n"), o.optLong("s"), o.optString("m"), o.optLong("t"), o.optString("p").ifEmpty { null }, o.optBoolean("f"))
         }
     }.getOrDefault(emptyList())
 }

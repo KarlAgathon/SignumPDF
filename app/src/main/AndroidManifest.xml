@@ -2,12 +2,17 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 
-    <!-- No INTERNET, no broad storage, no location. Camera scanning uses the system camera app. -->
     <uses-permission android:name="android.permission.USE_BIOMETRIC" />
-    <!-- Offline by design: network permissions that libraries (ML Kit's usage-metrics transport) would merge in are
-         removed, so the app cannot send any data. CI fails the build if INTERNET appears in the APK. -->
-    <uses-permission android:name="android.permission.INTERNET" tools:node="remove" />
-    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" tools:node="remove" />
+    <!-- Internet is used ONLY for things the user turns on: Google Drive (sign-in, sync, backup), cloud AI summary
+         with the user's own key and downloading offline translation packs. Without them nothing leaves the phone. -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <!-- Signum is a document manager: with the user's consent it may read all documents so Recents and Files work. -->
+    <uses-permission android:name="android.permission.MANAGE_EXTERNAL_STORAGE" tools:ignore="ScopedStorage" />
+    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="32" />
+    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="29" tools:ignore="ScopedStorage" />
+    <uses-permission android:name="android.permission.READ_MEDIA_IMAGES" />
+    <uses-permission android:name="android.permission.CAMERA" />
     <uses-feature android:name="android.hardware.camera" android:required="false" />
 
     <queries>
@@ -17,6 +22,7 @@
 
     <application
         android:name=".SignumApp"
+        android:requestLegacyExternalStorage="true"
         android:allowBackup="false"
         android:fullBackupContent="false"
         android:dataExtractionRules="@xml/data_extraction_rules"
