@@ -101,6 +101,8 @@ import io.github.karlagathon.signumpdf.pdf.OverlayKind
 import io.github.karlagathon.signumpdf.pdf.PageScan
 import io.github.karlagathon.signumpdf.pdf.PdfEngine
 import io.github.karlagathon.signumpdf.pdf.PdfTools
+import io.github.karlagathon.signumpdf.data.Prefs
+import io.github.karlagathon.signumpdf.data.BarItem
 import io.github.karlagathon.signumpdf.ui.App
 import io.github.karlagathon.signumpdf.ui.Screen
 import io.github.karlagathon.signumpdf.ui.StartAction
