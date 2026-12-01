@@ -103,13 +103,17 @@ class InteractionTest {
         rule.waitForIdle()
     }
 
-    @Test fun a_annotateHighlightIsVisible() {
-        val id = open(WsMode.ANNOTATE)
+    private fun waitMenu() = rule.waitUntil(10_000) { rule.onAllNodesWithText("Copy text").fetchSemanticsNodes().isNotEmpty() }
+
+    @Test fun a_selectThenHighlightIsVisible() {
+        val id = open(WsMode.EDIT)
         val s = Sessions.get(id)!!
-        rule.onNodeWithText("Highlight").performClick()
-        val before = s.current.rev.name
         val k = scale()
-        page().performTouchInput { click(Offset(120f * k, lineY(0) * k)) }
+        longPressDrag(Offset(70f * k, lineY(0) * k), Offset(260f * k, lineY(0) * k))
+        waitMenu()
+        shot("30_selection_menu")
+        val before = s.current.rev.name
+        rule.onNodeWithContentDescription("Highlight").performClick()
         waitRev(id, before)
         rule.waitUntil(20_000) { s.renderer?.file == s.current.rev }
         // what the user sees: highlight-yellow pixels in a real screenshot of the app
@@ -122,10 +126,9 @@ class InteractionTest {
             while (y < scr.height) { var x = 0; while (x < scr.width) { val p = scr.getPixel(x, y); if (Color.red(p) > 230 && Color.green(p) > 225 && Color.blue(p) < 200) seen++; x += 3 }; y += 3 }
             if (seen > 60) break
         }
-        shot("30_annotate_highlight_visible")
+        shot("31_highlight_visible")
         assertTrue("highlight must be visible on screen ($seen)", seen > 60)
-        PdfEngine.withDoc(s.current.rev) { d -> assertEquals(1, d.getPage(0).annotations.size) }
-        // what the viewer shows: yellow pixels on the highlighted line
+        PdfEngine.withDoc(s.current.rev) { d -> assertEquals("Highlight", d.getPage(0).annotations.single().subtype) }
         PageRenderer(s.current.rev).use { r ->
             val bmp = r.renderBlocking(0, 595, 842)!!
             var yellow = 0
@@ -136,54 +139,56 @@ class InteractionTest {
     }
 
     @Test fun b_longPressSelectCopyAndUnderline() {
-        val id = open(WsMode.VIEW)
+        val id = open(WsMode.EDIT)
         val k = scale()
         longPressDrag(Offset(80f * k, lineY(1) * k), Offset(250f * k, lineY(1) * k))
-        rule.waitUntil(10_000) { rule.onAllNodesWithText("Copy").fetchSemanticsNodes().isNotEmpty() }
-        shot("31_text_selection_blue")
-        rule.onNodeWithText("Copy").performClick()
+        waitMenu()
+        rule.onNodeWithText("Copy text").performClick()
         val clip = ctx.getSystemService(ClipboardManager::class.java).primaryClip?.getItemAt(0)?.text?.toString() ?: ""
         assertTrue("clipboard: $clip", clip.startsWith("Selectable"))
-        // select again and underline
         longPressDrag(Offset(80f * k, lineY(3) * k), Offset(300f * k, lineY(3) * k))
-        rule.waitUntil(10_000) { rule.onAllNodesWithText("Underline").fetchSemanticsNodes().isNotEmpty() }
+        waitMenu()
         val s = Sessions.get(id)!!
         val before = s.current.rev.name
-        rule.onNodeWithText("Underline").performClick()
+        rule.onNodeWithContentDescription("Underline").performClick()
         waitRev(id, before)
         PdfEngine.withDoc(s.current.rev) { d -> assertEquals("Underline", d.getPage(0).annotations.single().subtype) }
         ui { Sessions.close(id); App.home() }
     }
 
-    @Test fun c_editBoxOnTap() {
+    @Test fun c_editOnlyTheSelectedWord() {
         val id = open(WsMode.EDIT)
         val s = Sessions.get(id)!!
         val k = scale()
+        // a plain tap on text must not open an editor any more
         page().performTouchInput { click(Offset(100f * k, lineY(2) * k)) }
+        rule.waitForIdle(); Thread.sleep(1500)
+        assertTrue("tap must not open an edit box", rule.onAllNodes(hasSetTextAction()).fetchSemanticsNodes().isEmpty())
+        // long-press on the first word selects only that word -> Edit text shows only it
+        longPressDrag(Offset(90f * k, lineY(2) * k), Offset(90f * k, lineY(2) * k))
+        waitMenu()
+        rule.onNodeWithText("Edit text").performClick()
         rule.waitUntil(15_000) { rule.onAllNodes(hasSetTextAction()).fetchSemanticsNodes().isNotEmpty() }
-        shot("32_edit_box")
-        rule.onAllNodes(hasSetTextAction())[0].performTextReplacement("Edited in the box")
+        val shown = rule.onAllNodes(hasSetTextAction())[0].fetchSemanticsNode().config
+            .getOrElseNullable(androidx.compose.ui.semantics.SemanticsProperties.EditableText) { null }?.text
+        shot("32_edit_box_selection_only")
+        assertEquals("Editable", shown)
+        rule.onAllNodes(hasSetTextAction())[0].performTextReplacement("Changed")
         val before = s.current.rev.name
         rule.onNodeWithText("Save").performClick()
         waitRev(id, before)
         val t = PdfEngine.withDoc(s.current.rev) { PDFTextStripper().getText(it) }
-        assertTrue(t.contains("Edited in the box")); assertFalse(t.contains("Editable third line"))
+        assertTrue(t, t.contains("Changed third line")); assertFalse(t.contains("Editable"))
         shot("33_edit_saved")
         ui { Sessions.close(id); App.home() }
     }
 
-    @Test fun e_annotateSelectByDragThenHighlight() {
-        val id = open(WsMode.ANNOTATE)
-        val s = Sessions.get(id)!!
-        Thread.sleep(1500)
-        val k = scale()
-        page().performTouchInput { swipe(Offset(70f * k, lineY(1) * k), Offset(260f * k, lineY(1) * k), 600) }
-        rule.waitUntil(10_000) { rule.onAllNodesWithText("Copy").fetchSemanticsNodes().isNotEmpty() }
-        shot("35_annotate_drag_selection")
-        val before = s.current.rev.name
-        rule.onNodeWithText("Highlight").performClick()
-        waitRev(id, before)
-        PdfEngine.withDoc(s.current.rev) { d -> assertEquals("Highlight", d.getPage(0).annotations.single().subtype) }
+    @Test fun e_noModeBarOneToolbar() {
+        val id = open(WsMode.EDIT)
+        assertTrue(rule.onAllNodesWithText("Annotate").fetchSemanticsNodes().isEmpty())
+        assertTrue(rule.onAllNodesWithText("Fill & Sign").fetchSemanticsNodes().isEmpty())
+        rule.onNodeWithText("Signature").assertExists()
+        shot("35_one_toolbar")
         ui { Sessions.close(id); App.home() }
     }
 

@@ -497,4 +497,7 @@
     <string name="sel_stop_reading">Stop reading</string>
     <string name="sel_colour">Colour</string>
     <string name="sel_edit_hint_bar">Select text (long-press) to edit, copy or mark it.</string>
+    <string name="sections">Sections</string>
+    <string name="expand_all">Expand all</string>
+    <string name="collapse_all">Collapse all</string>
 </resources>

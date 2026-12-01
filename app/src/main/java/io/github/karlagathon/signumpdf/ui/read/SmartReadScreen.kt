@@ -24,6 +24,21 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.FormatSize
+import androidx.compose.material.icons.outlined.ExpandLess
+import androidx.compose.material.icons.outlined.ExpandMore
+import androidx.compose.material.icons.automirrored.outlined.List
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.runtime.produceState
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.text.font.FontStyle
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.material.icons.outlined.Pause
 import androidx.compose.material.icons.outlined.PlayArrow
 import androidx.compose.material.icons.outlined.Search
@@ -92,11 +107,16 @@ fun SmartReadScreen(sessionId: String) {
     var rate by remember { mutableFloatStateOf(1f) }
     var ttsIndex by remember { mutableIntStateOf(-1) }
     val list = rememberLazyListState()
+    var collapsed by remember { mutableStateOf(setOf<Int>()) }
+    var sectionMenu by remember { mutableStateOf(false) }
     val posKey = s.name.hashCode().toString() + "_" + s.geoms.size
 
     LaunchedEffect(s.current.rev) {
         blocks = runCatching {
-            withContext(Dispatchers.IO) { Reflow.extract(s.current.rev) { p, n -> progress = p.toFloat() / n } }
+            withContext(Dispatchers.IO) {
+                val dir = java.io.File(ctx.cacheDir, "smartread/" + Integer.toHexString((s.current.rev.absolutePath + s.current.rev.length()).hashCode()))
+                Reflow.extract(s.current.rev, null, dir) { p, n -> progress = p.toFloat() / n }
+            }
         }.getOrElse { App.fail(it); emptyList() }
         val pos = Prefs.readingPosition(posKey)
         if (pos > 0 && pos < (blocks?.size ?: 0)) list.scrollToItem(pos)
@@ -104,16 +124,20 @@ fun SmartReadScreen(sessionId: String) {
     LaunchedEffect(list) { snapshotFlow { list.firstVisibleItemIndex }.collect { if (blocks != null) Prefs.setReadingPosition(posKey, it) } }
 
     // ------- text to speech (installed Android voices; nothing is sent anywhere by this app)
+    var shownNow by remember { mutableStateOf(listOf<Int>()) }
     var tts by remember { mutableStateOf<TextToSpeech?>(null) }
     DisposableEffect(Unit) { onDispose { tts?.stop(); tts?.shutdown() } }
     fun speakFrom(i: Int) {
         val b = blocks ?: return
-        val idx = (i until b.size).firstOrNull { b[it].type != BlockType.NO_TEXT } ?: run { speaking = false; return }
+        val order = shownNow.filter { it >= i }
+        val idx = order.firstOrNull { b[it].text.isNotBlank() && b[it].type != BlockType.NO_TEXT && b[it].type != BlockType.IMAGE } ?: run { speaking = false; return }
         ttsIndex = idx
         tts?.setSpeechRate(rate)
-        tts?.speak(b[idx].text, TextToSpeech.QUEUE_FLUSH, null, "b$idx")
-        scope.launch { list.animateScrollToItem(idx) }
+        tts?.speak(b[idx].text.replace('\t', ' '), TextToSpeech.QUEUE_FLUSH, null, "b$idx")
+        val pos = shownNow.indexOf(idx)
+        if (pos >= 0) scope.launch { list.animateScrollToItem(pos) }
     }
+    fun firstShown() = shownNow.getOrElse(list.firstVisibleItemIndex) { 0 }
     fun toggleSpeech() {
         if (speaking) { tts?.stop(); speaking = false; return }
         val existing = tts
@@ -134,9 +158,9 @@ fun SmartReadScreen(sessionId: String) {
                 })
                 tts = engine
                 speaking = true
-                speakFrom(list.firstVisibleItemIndex)
+                speakFrom(firstShown())
             }
-        } else { speaking = true; speakFrom(list.firstVisibleItemIndex) }
+        } else { speaking = true; speakFrom(firstShown()) }
     }
 
     val (bg, fg, fg2) = when (Prefs.readTheme) {
@@ -153,6 +177,28 @@ fun SmartReadScreen(sessionId: String) {
 
     Column(Modifier.fillMaxSize().background(bg)) {
         SignumTopBar(stringResource(R.string.t_smart_read), onBack = { toPage(s.lastPage) }) {
+            Box {
+                IconButton(onClick = { sectionMenu = true }) { Icon(Icons.AutoMirrored.Outlined.List, stringResource(R.string.sections), tint = c.text) }
+                val bl = blocks.orEmpty()
+                DropdownMenu(sectionMenu, { sectionMenu = false }, modifier = Modifier.background(c.surface)) {
+                    DropdownMenuItem({ Text(stringResource(R.string.expand_all), color = c.text) }, { collapsed = emptySet(); sectionMenu = false })
+                    DropdownMenuItem({ Text(stringResource(R.string.collapse_all), color = c.text) }, {
+                        collapsed = bl.indices.filter { bl[it].type == BlockType.HEADING && bl[it].level <= 2 }.toSet(); sectionMenu = false
+                    })
+                    HorizontalDivider(color = c.separator)
+                    bl.forEachIndexed { i, h ->
+                        if (h.type == BlockType.HEADING && h.level <= 2) DropdownMenuItem(
+                            { Text(h.text.take(70), color = c.text, fontWeight = if (h.level == 1) FontWeight.SemiBold else FontWeight.Normal, maxLines = 2) },
+                            {
+                                sectionMenu = false; query = ""
+                                collapsed = collapsed - i - sectionParents(bl, i)
+                                scope.launch { kotlinx.coroutines.delay(60); visibleIndex(bl, collapsed, i)?.let { list.animateScrollToItem(it) } }
+                            },
+                            modifier = Modifier.padding(start = if (h.level == 2) 14.dp else 0.dp),
+                        )
+                    }
+                }
+            }
             IconButton(onClick = { searching = !searching }) { Icon(Icons.Outlined.Search, stringResource(R.string.search), tint = c.text) }
             IconButton(onClick = { toggleSpeech() }) { Icon(if (speaking) Icons.Outlined.Pause else Icons.Outlined.PlayArrow, stringResource(R.string.read_aloud), tint = c.text) }
             IconButton(onClick = { panel = !panel }) { Icon(Icons.Outlined.FormatSize, stringResource(R.string.reading_settings), tint = c.text) }
@@ -166,25 +212,44 @@ fun SmartReadScreen(sessionId: String) {
                 Text(stringResource(R.string.smart_read_preparing, (progress * 100).toInt()), color = fg2)
             }
         } else {
-            val shown = if (query.isBlank()) b.indices.toList() else b.indices.filter { b[it].text.contains(query, true) }
-            val percent = if (b.isEmpty()) 0 else ((list.firstVisibleItemIndex + 1) * 100 / b.size)
+            val shown = if (query.isBlank()) b.indices.filter { isVisible(b, collapsed, it) } else b.indices.filter { b[it].text.contains(query, true) }
+            shownNow = shown
+            val percent = if (b.isEmpty()) 0 else ((shown.getOrElse(list.firstVisibleItemIndex) { 0 } + 1) * 100 / b.size).coerceAtMost(100)
             Text(stringResource(R.string.read_progress, percent) + if (query.isNotBlank()) " · " + stringResource(R.string.hits_n, shown.size) else "",
                 color = fg2, fontSize = 12.sp, modifier = Modifier.padding(horizontal = Prefs.readMargin.dp, vertical = 4.dp))
+            val dark = Prefs.readTheme == ReadTheme.DARK
             SelectionContainer(Modifier.weight(1f)) {
                 LazyColumn(state = list, modifier = Modifier.fillMaxSize(), contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = Prefs.readMargin.dp, vertical = 8.dp)) {
-                    itemsIndexed(shown.map { b[it] }) { i, blk ->
+                    itemsIndexed(shown, key = { _, idx -> idx }) { i, idx ->
+                        val blk = b[idx]
                         val prev = shown.getOrNull(i - 1)?.let { b[it] }
                         if (prev == null || prev.page != blk.page) {
                             Text(
-                                stringResource(R.string.page_link, blk.page + 1), color = fg2, fontSize = 12.sp,
-                                modifier = Modifier.clickable { toPage(blk.page) }.padding(top = 14.dp, bottom = 6.dp),
+                                stringResource(R.string.page_link, blk.page + 1), color = fg2.copy(alpha = 0.7f), fontSize = 11.sp,
+                                modifier = Modifier.clickable { toPage(blk.page) }.padding(top = 12.dp, bottom = 4.dp),
                             )
                         }
                         val size = Prefs.readFontSize
                         val lh = (size * Prefs.readLineSpacing).sp
-                        val isTts = ttsIndex >= 0 && b.getOrNull(ttsIndex) === blk && speaking
+                        val isTts = ttsIndex == idx && speaking
                         when (blk.type) {
-                            BlockType.HEADING -> Text(blk.text, color = fg, fontSize = (size * 1.3f).sp, lineHeight = (size * 1.3f * 1.25f).sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(top = 10.dp, bottom = 8.dp))
+                            BlockType.HEADING -> {
+                                val f = when (blk.level) { 1 -> 1.55f; 2 -> 1.3f; else -> 1.12f }
+                                val section = blk.level <= 2
+                                val open = idx !in collapsed
+                                Row(
+                                    Modifier.fillMaxWidth()
+                                        .then(if (section && query.isBlank()) Modifier.clickable { collapsed = if (open) collapsed + idx else collapsed - idx } else Modifier)
+                                        .padding(top = (if (blk.level == 1) 18 else 12).dp, bottom = 6.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                ) {
+                                    Text(
+                                        styled(blk, fg, dark, query, fg2, headingColor = true), color = fg, fontSize = (size * f).sp, lineHeight = (size * f * 1.25f).sp,
+                                        fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f),
+                                    )
+                                    if (section && query.isBlank()) Icon(if (open) Icons.Outlined.ExpandLess else Icons.Outlined.ExpandMore, null, tint = fg2, modifier = Modifier.padding(start = 8.dp))
+                                }
+                            }
                             BlockType.TOC_ENTRY -> Row(
                                 Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalAlignment = Alignment.Bottom,
                             ) {
@@ -192,6 +257,7 @@ fun SmartReadScreen(sessionId: String) {
                                 Text(parts[0], color = fg, fontSize = size.sp, lineHeight = lh, modifier = Modifier.weight(1f))
                                 Text(parts.getOrElse(1) { "" }, color = fg2, fontSize = size.sp, modifier = Modifier.padding(start = 12.dp))
                             }
+                            BlockType.IMAGE -> ReadImage(blk)
                             BlockType.NO_TEXT -> Panel(Modifier.fillMaxWidth().padding(vertical = 8.dp)) {
                                 Text(stringResource(R.string.page_no_text, blk.page + 1), color = c.text2)
                                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(top = 8.dp)) {
@@ -200,22 +266,12 @@ fun SmartReadScreen(sessionId: String) {
                                 }
                             }
                             else -> {
-                                val text = buildAnnotatedString {
-                                    if (blk.type == BlockType.LIST_ITEM) append("  ")
-                                    if (query.isBlank()) append(blk.text) else {
-                                        var k = 0
-                                        while (k < blk.text.length) {
-                                            val f = blk.text.indexOf(query, k, ignoreCase = true)
-                                            if (f < 0) { append(blk.text.substring(k)); break }
-                                            append(blk.text.substring(k, f))
-                                            withStyle(SpanStyle(background = fg2.copy(alpha = 0.35f), fontWeight = FontWeight.SemiBold)) { append(blk.text.substring(f, f + query.length)) }
-                                            k = f + query.length
-                                        }
-                                    }
-                                }
+                                val bulletPad = if (blk.type == BlockType.LIST_ITEM) 14.dp else 0.dp
+                                val bs = (blk.scale.coerceIn(0.8f, 1.15f))
                                 Text(
-                                    text, color = fg, fontSize = size.sp, lineHeight = lh,
-                                    modifier = Modifier.fillMaxWidth().then(if (isTts) Modifier.background(fg2.copy(alpha = 0.18f)) else Modifier).padding(bottom = (size * 0.8f).dp),
+                                    styled(blk, fg, dark, query, fg2), color = fg, fontSize = (size * bs).sp, lineHeight = lh,
+                                    modifier = Modifier.fillMaxWidth().then(if (isTts) Modifier.background(fg2.copy(alpha = 0.18f)) else Modifier)
+                                        .padding(start = bulletPad, bottom = (size * 0.8f).dp),
                                 )
                                 if (blk.uncertain) Text(stringResource(R.string.layout_uncertain), color = fg2, fontSize = 11.sp, modifier = Modifier.clickable { toPage(blk.page) }.padding(bottom = 8.dp))
                             }
@@ -262,5 +318,84 @@ fun SmartReadScreen(sessionId: String) {
                 androidx.compose.material3.Slider(rate, { rate = it }, valueRange = 0.5f..2f, colors = sliderColors())
             }
         }
+    }
+}
+
+/** Theme text for black (and white-on-colour) text; the PDF's own colour for coloured text, kept readable on dark paper. */
+private fun readable(col: Int, fg: Color, dark: Boolean): Color {
+    val c = Color(col)
+    val l = c.luminance()
+    return when {
+        l < 0.06f || l > 0.85f -> fg
+        dark && l < 0.3f -> lerp(c, Color.White, 0.45f)
+        else -> c
+    }
+}
+
+private fun styled(b: ReadBlock, fg: Color, dark: Boolean, query: String, mark: Color, headingColor: Boolean = false): AnnotatedString = buildAnnotatedString {
+    if (b.type == BlockType.LIST_ITEM && !b.text.trimStart().startsWith("•") && !Regex("^(\\d{1,3}[.)]|[a-z][.)]|[-*\u25CF\u25AA\u25A0])\\s").containsMatchIn(b.text)) append("• ")
+    val off = length
+    append(b.text)
+    for (sp in b.spans) {
+        val e = sp.end.coerceAtMost(b.text.length); if (sp.start >= e) continue
+        addStyle(SpanStyle(
+            fontWeight = if (sp.bold) FontWeight.Bold else null,
+            fontStyle = if (sp.italic) FontStyle.Italic else null,
+            color = readable(sp.color, fg, dark).takeIf { it != fg || headingColor } ?: Color.Unspecified,
+        ), off + sp.start, off + e)
+    }
+    if (query.isNotBlank()) {
+        var k = 0
+        while (true) {
+            val f = b.text.indexOf(query, k, ignoreCase = true); if (f < 0) break
+            addStyle(SpanStyle(background = mark.copy(alpha = 0.35f), fontWeight = FontWeight.SemiBold), off + f, off + f + query.length)
+            k = f + query.length
+        }
+    }
+}
+
+/** The level-1 and level-2 section heads block [i] sits under (-1 = none). */
+private fun parents(b: List<ReadBlock>, i: Int): Pair<Int, Int> {
+    var p1 = -1; var p2 = -1
+    for (k in 0 until i) {
+        val h = b[k]
+        if (h.type != BlockType.HEADING) continue
+        if (h.level == 1) { p1 = k; p2 = -1 } else if (h.level == 2) p2 = k
+    }
+    return p1 to p2
+}
+
+private fun sectionParents(b: List<ReadBlock>, i: Int): Set<Int> = parents(b, i).toList().filter { it >= 0 }.toSet()
+
+private fun isVisible(b: List<ReadBlock>, collapsed: Set<Int>, i: Int): Boolean {
+    if (collapsed.isEmpty()) return true
+    val h = b[i]
+    val (p1, p2) = parents(b, i)
+    return when {
+        h.type == BlockType.HEADING && h.level == 1 -> true
+        h.type == BlockType.HEADING && h.level == 2 -> p1 !in collapsed
+        else -> p1 !in collapsed && p2 !in collapsed
+    }
+}
+
+private fun visibleIndex(b: List<ReadBlock>, collapsed: Set<Int>, i: Int): Int? {
+    var n = 0
+    for (k in b.indices) { if (k == i) return n; if (isVisible(b, collapsed, k)) n++ }
+    return null
+}
+
+@Composable
+private fun ReadImage(b: ReadBlock) {
+    val f = b.image ?: return
+    val bmp by produceState<ImageBitmap?>(null, f) {
+        value = withContext(Dispatchers.IO) { runCatching { android.graphics.BitmapFactory.decodeFile(f.absolutePath)?.asImageBitmap() }.getOrNull() }
+    }
+    Box(Modifier.fillMaxWidth().padding(vertical = 8.dp), contentAlignment = Alignment.Center) {
+        val img = bmp
+        if (img != null) Image(
+            img, null, contentScale = ContentScale.Fit,
+            modifier = Modifier.fillMaxWidth((b.widthFrac * 1.25f).coerceIn(0.12f, 1f)).aspectRatio(b.aspect),
+        )
+        else Spacer(Modifier.fillMaxWidth((b.widthFrac * 1.25f).coerceIn(0.12f, 1f)).aspectRatio(b.aspect))
     }
 }

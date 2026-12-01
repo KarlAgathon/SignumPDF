@@ -34,7 +34,7 @@ object Prefs {
     var readFontSize by mutableStateOf(19f)
     var readLineSpacing by mutableStateOf(1.45f)
     var readMargin by mutableStateOf(20f)
-    var readTheme by mutableStateOf(ReadTheme.DARK)
+    var readTheme by mutableStateOf(ReadTheme.LIGHT)
     var flattenOnSave by mutableStateOf(true)
     var scanAutoEdges = true
         private set
@@ -47,7 +47,7 @@ object Prefs {
         readFontSize = sp.getFloat("r_size", 19f)
         readLineSpacing = sp.getFloat("r_line", 1.45f)
         readMargin = sp.getFloat("r_margin", 20f)
-        readTheme = runCatching { ReadTheme.valueOf(sp.getString("r_theme", "DARK")!!) }.getOrDefault(ReadTheme.DARK)
+        readTheme = runCatching { ReadTheme.valueOf(sp.getString("r_theme2", "LIGHT")!!) }.getOrDefault(ReadTheme.LIGHT)
         flattenOnSave = sp.getBoolean("flatten", true)
         scanAutoEdges = sp.getBoolean("scan_auto", true)
         recents = loadRecents()
@@ -59,7 +59,7 @@ object Prefs {
     fun setFlatten(on: Boolean) { flattenOnSave = on; sp.edit().putBoolean("flatten", on).apply() }
     fun saveReader() {
         sp.edit().putFloat("r_size", readFontSize).putFloat("r_line", readLineSpacing)
-            .putFloat("r_margin", readMargin).putString("r_theme", readTheme.name).apply()
+            .putFloat("r_margin", readMargin).putString("r_theme2", readTheme.name).apply()
     }
 
     fun setKeepHistory(on: Boolean) {

@@ -69,6 +69,7 @@ class WsState(val s: DocumentSession, initialMode: WsMode) {
     var textSel by mutableStateOf<TextSel?>(null)
     var ocrOffer by mutableStateOf(false)
     var selAnchor = 0
+    var selAnchorEnd = 0
     var selDragging by mutableStateOf(false)
     var objectGesture = false
     /** Pen colour including the pen style's transparency (marker). */

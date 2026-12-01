@@ -496,4 +496,7 @@
     <string name="sel_stop_reading">Vorlesen stoppen</string>
     <string name="sel_colour">Farbe</string>
     <string name="sel_edit_hint_bar">Text lange drücken und markieren, um ihn zu bearbeiten, zu kopieren oder zu markieren.</string>
+    <string name="sections">Abschnitte</string>
+    <string name="expand_all">Alle aufklappen</string>
+    <string name="collapse_all">Alle zuklappen</string>
 </resources>

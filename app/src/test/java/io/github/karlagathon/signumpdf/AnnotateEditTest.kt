@@ -205,4 +205,52 @@ class AnnotateEditTest {
         val toc = blocks.filter { it.type == io.github.karlagathon.signumpdf.read.BlockType.TOC_ENTRY }
         assertEquals(listOf("Introduction\t1", "Indications for use\t1", "Contraindications\t2", "Adverse effects\t2"), toc.map { it.text })
     }
+
+    @Test fun editOnlyTheSelectedWordKeepsTheRestOfTheLine() {
+        val f = doc()
+        val sc = PdfEngine.scanPage(f, 0)
+        val run = sc.runs.single { it.text.startsWith("First line") }
+        // select the word "line" (characters 6..9 of the page's selectable text)
+        val all = sc.chars.joinToString("") { (if (it.spaceBefore) " " else "") + it.text }
+        assertTrue(all, all.startsWith("First line"))
+        val boxes = sc.chars.filter { it.run == sc.chars.first().run }.let { l -> l.subList(5, 9) }
+        assertEquals("line", boxes.joinToString("") { it.text })
+        val sel = RectF2(boxes.minOf { it.box.left }, boxes.minOf { it.box.top }, boxes.maxOf { it.box.right }, boxes.maxOf { it.box.bottom })
+        val out = File(dir, "sel.pdf")
+        val r = PdfEngine.replaceInRun(f, out, 0, run.opIndices, sel, "row")
+        assertTrue(r.verified)
+        val t = text(out)
+        assertTrue(t, t.contains("First row of the contract"))
+        assertTrue(t, t.contains("Second line continues here"))
+    }
+
+    @Test fun smartReadKeepsBoldColourAndHeadingLevels() {
+        val f = File(dir, "styled.pdf")
+        PDDocument().use { d ->
+            val p = PDPage(PDRectangle.A4); d.addPage(p)
+            val font = PdfEngine.loadFont(d)
+            PDPageContentStream(d, p).use { cs ->
+                cs.setNonStrokingColor(0.1f, 0.3f, 0.7f)
+                cs.beginText(); cs.setFont(font, 24f); cs.newLineAtOffset(72f, 760f); cs.showText("Chapter One"); cs.endText()
+                cs.setNonStrokingColor(0f, 0f, 0f)
+                cs.beginText(); cs.setFont(font, 17f); cs.newLineAtOffset(72f, 720f); cs.showText("Part A"); cs.endText()
+                listOf("This is ordinary body text that runs over", "several lines so the body size is known and", "the paragraph is joined by the reader view.").forEachIndexed { i, t ->
+                    cs.beginText(); cs.setFont(font, 11f); cs.newLineAtOffset(72f, 690f - i * 14f); cs.showText(t); cs.endText()
+                }
+                cs.setNonStrokingColor(0.8f, 0.1f, 0.1f)
+                cs.beginText(); cs.setFont(font, 11f); cs.newLineAtOffset(72f, 630f); cs.showText("Red warning sentence inside the text."); cs.endText()
+            }
+            d.save(f)
+        }
+        val blocks = io.github.karlagathon.signumpdf.read.Reflow.extract(f)
+        val heads = blocks.filter { it.type == io.github.karlagathon.signumpdf.read.BlockType.HEADING }
+        assertEquals(listOf("Chapter One", "Part A"), heads.map { it.text })
+        assertEquals(listOf(1, 2), heads.map { it.level })
+        val c1 = heads[0].spans.single().color
+        assertTrue("heading keeps its blue", android.graphics.Color.blue(c1) > 150 && android.graphics.Color.red(c1) < 60)
+        val body = blocks.first { it.text.startsWith("This is ordinary") }
+        assertTrue(body.text, body.text.contains("known and the paragraph"))
+        val red = blocks.first { it.text.contains("Red warning") }
+        assertTrue("red text keeps its colour", red.spans.any { android.graphics.Color.red(it.color) > 180 && android.graphics.Color.green(it.color) < 60 })
+    }
 }

@@ -332,12 +332,16 @@ fun WorkspaceScreen(scr: Screen.Workspace) {
         onSelEnd = { st.selDragging = false },
         onSelStart = { page, x, y ->
             st.selected = null; st.selDragging = true
-            loadScan(page) { sc -> charAt(sc, x, y)?.let { i -> val (a, b) = wordAt(sc, i); st.textSel = TextSel(page, a, b); st.selAnchor = a } }
+            loadScan(page) { sc -> charAt(sc, x, y)?.let { i -> val (a, b) = wordAt(sc, i); st.textSel = TextSel(page, a, b); st.selAnchor = a; st.selAnchorEnd = b } }
         },
         onSelMove = { page, x, y ->
             val sc = st.scans[st.scanKey(page)]
             val cur = st.textSel
-            if (sc != null && cur != null && cur.page == page) charAt(sc, x, y)?.let { i -> st.textSel = TextSel(page, st.selAnchor, i) }
+            // the long-pressed word always stays selected; dragging extends from it like in other apps
+            if (sc != null && cur != null && cur.page == page) charAt(sc, x, y)?.let { i ->
+                val a = st.selAnchor; val e = st.selAnchorEnd
+                st.textSel = when { i < a -> TextSel(page, i, e); i > e -> TextSel(page, a, i); else -> TextSel(page, a, e) }
+            }
         },
         onSelHandle = { page, start, x, y ->
             val sc = st.scans[st.scanKey(page)]
