@@ -181,8 +181,11 @@ class DocActions(val st: WsState, val ctx: Context) {
     fun applyNativeImage(n: NativeSel, delete: Boolean) {
         st.nativeSel = null
         App.launchBusy(App.str(R.string.applying)) {
-            s.commitNative { a, b -> PdfEngine.transformImage(a, b, n.page, n.img.opIndex, if (delete) null else n.bounds) }
-            App.toast(App.str(if (delete) R.string.image_removed else R.string.image_moved))
+            val ok = runCatching {
+                if (n.graphic != null) s.commitNative { a, b -> io.github.karlagathon.signumpdf.pdf.Graphics.transform(a, b, n.graphic, if (delete) null else n.bounds) }
+                else s.commitNative { a, b -> PdfEngine.transformImage(a, b, n.page, n.img.opIndex, if (delete) null else n.bounds) }
+            }.isSuccess
+            App.toast(App.str(if (!ok) R.string.err_unsupported_edit else if (n.graphic != null) (if (delete) R.string.object_removed else R.string.object_moved) else if (delete) R.string.image_removed else R.string.image_moved))
         }
     }
 
@@ -459,6 +462,61 @@ class DocActions(val st: WsState, val ctx: Context) {
     fun setNoteText(page: Int, a: io.github.karlagathon.signumpdf.pdf.AnnotHit, text: String) {
         st.annotSel = null
         App.launchBusy(App.str(R.string.applying)) { s.commitNative { x, y -> PdfTools.setAnnotationText(x, y, page, a.index, text) } }
+    }
+
+    /**
+     * Long-press where there is no text: find the drawn object there (logo, drawn signature, stamp, picture),
+     * also inside nested page parts. Null -> nothing drawn there either.
+     */
+    fun pickGraphic(page: Int, x: Float, y: Float, onNone: () -> Unit) {
+        App.launchBusy(App.str(R.string.loading)) {
+            var obj = withContext(Dispatchers.IO) { runCatching { io.github.karlagathon.signumpdf.pdf.Graphics.objectAt(s.current.rev, page, x, y) }.getOrNull() }
+            if (obj == null && s.info?.canModify != false) {
+                // content may be packed in form XObjects: unpack this page once, then look again
+                var changed = false
+                runCatching { s.commitNative { a, b -> changed = PdfTools.inlineForms(a, b, page); if (!changed) a.copyTo(b, overwrite = true) } }
+                if (changed) obj = withContext(Dispatchers.IO) { runCatching { io.github.karlagathon.signumpdf.pdf.Graphics.objectAt(s.current.rev, page, x, y) }.getOrNull() }
+                else s.undo()
+            }
+            if (obj == null) onNone()
+            else st.nativeSel = NativeSel(page, io.github.karlagathon.signumpdf.pdf.ImageObj(-1, obj.bounds, 0, 0), obj.bounds, obj)
+        }
+    }
+
+    /** Eraser "delete for real": text, drawings and picture pixels under the white box are removed. */
+    fun eraseArea(o: io.github.karlagathon.signumpdf.pdf.Overlay) {
+        st.selected = null
+        if (s.info?.canModify == false) { st.dialog = Dlg.Restricted; return }
+        val area = RectF2(o.cx - o.w / 2, o.cy - o.h / 2, o.cx + o.w / 2, o.cy + o.h / 2)
+        App.launchBusy(App.str(R.string.applying)) {
+            var res: io.github.karlagathon.signumpdf.pdf.EraseResult? = null
+            var textRuns = 0
+            val ok = runCatching {
+                s.commitNative { src, out ->
+                    val dir = out.parentFile!!
+                    val step0 = File(dir, out.nameWithoutExtension + "_e0.pdf")
+                    if (!PdfTools.inlineForms(src, step0, o.page)) src.copyTo(step0, overwrite = true)
+                    var cur = step0
+                    // text: only the characters inside the box, run by run
+                    val runs = PdfEngine.scanPage(cur, o.page).runs.filter { it.bounds.left < area.right && it.bounds.right > area.left && it.bounds.top < area.bottom && it.bounds.bottom > area.top }
+                    // later runs first, so earlier operator indices stay valid
+                    for (r in runs.sortedByDescending { it.opIndices.maxOrNull() ?: 0 }) {
+                        val next = File(dir, out.nameWithoutExtension + "_t$textRuns.pdf")
+                        runCatching { PdfEngine.replaceInRun(cur, next, o.page, r.opIndices, area, "") }.onSuccess { if (cur != step0) cur.delete(); cur = next; textRuns++ }
+                    }
+                    res = io.github.karlagathon.signumpdf.pdf.Graphics.eraseGraphics(cur, out, o.page, area)
+                    if (cur != step0) cur.delete(); step0.delete()
+                }
+            }.isSuccess
+            st.remove(o.id)
+            val r = res
+            when {
+                !ok || r == null -> App.toast(App.str(R.string.err_unsupported_edit))
+                textRuns == 0 && r.paths == 0 && r.images == 0 -> { App.toast(App.str(R.string.erase_nothing)); st.ocrHere = o.page }
+                r.covered -> App.toast(App.str(R.string.erase_done_partly, textRuns + r.paths + r.images))
+                else -> App.toast(App.str(R.string.erase_done, textRuns + r.paths + r.images))
+            }
+        }
     }
 
     fun editSelection(sel: TextSel, erase: Boolean = false) {

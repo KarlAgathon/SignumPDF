@@ -529,7 +529,7 @@
     <string name="save_as_format">Save as…</string>
     <string name="export_failed">Could not convert this document</string>
     <string name="eraser">Eraser</string>
-    <string name="eraser_hint">Tap where something should disappear: a white box covers it (resize it like a shape). For selected text use Erase in the selection menu.</string>
+    <string name="eraser_hint">Tap where something should disappear and size the box over it. Then choose: keep the white box (covers) or Delete for real (text, drawings and picture pixels underneath are removed).</string>
     <string name="sel_erase_short">Erase</string>
     <string name="annot_selected">Selected: %1$s – remove it from the document?</string>
     <string name="an_stamp">signature / stamp</string>
@@ -573,4 +573,11 @@
     <string name="dt_time">Time</string>
     <string name="dt_both">Both</string>
     <string name="insert">Insert</string>
+    <string name="object_removed">Object removed from the page</string>
+    <string name="object_moved">Object moved</string>
+    <string name="cover_white">White box</string>
+    <string name="erase_real">Delete for real</string>
+    <string name="erase_nothing">Nothing to delete was found in this area. If it is text in a picture, recognise the page first.</string>
+    <string name="erase_done">Deleted from the document (%1$d parts)</string>
+    <string name="erase_done_partly">Deleted (%1$d parts); drawings that only partly overlapped the area are covered white</string>
 </resources>

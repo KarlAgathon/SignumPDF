@@ -20,7 +20,7 @@ enum class Tool { SELECT, SELECT_TEXT, TEXT, IMAGE, SIGNATURE, RECT, ELLIPSE, LI
 /** Pen styles for freehand drawing: width multiplier and opacity. */
 enum class PenStyle(val alpha: Int) { PEN(255), MARKER(110), BRUSH(200) }
 
-data class NativeSel(val page: Int, val img: ImageObj, val bounds: RectF2)
+data class NativeSel(val page: Int, val img: ImageObj, val bounds: RectF2, val graphic: io.github.karlagathon.signumpdf.pdf.GraphicObj? = null)
 
 /** Text selection on one page: indices into PageScan.chars, inclusive, a <= b after [norm]. */
 data class TextSel(val page: Int, val a: Int, val b: Int) { fun norm() = if (a <= b) this else TextSel(page, b, a) }

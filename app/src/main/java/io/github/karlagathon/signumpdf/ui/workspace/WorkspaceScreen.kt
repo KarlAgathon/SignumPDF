@@ -39,6 +39,7 @@ import androidx.compose.material.icons.automirrored.outlined.Redo
 import androidx.compose.material.icons.automirrored.outlined.Undo
 import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material.icons.outlined.AutoFixNormal
+import androidx.compose.material.icons.outlined.DeleteForever
 import androidx.compose.material.icons.outlined.Share
 import androidx.compose.material.icons.outlined.Save
 import androidx.compose.material.icons.outlined.Close
@@ -367,7 +368,7 @@ fun WorkspaceScreen(scr: Screen.Workspace) {
             st.selected = null; st.selDragging = true
             loadScan(page) { sc ->
                 val i = charAt(sc, x, y)
-                if (i == null) { st.textSel = null; st.selDragging = false; st.ocrHere = page; return@loadScan }
+                if (i == null) { st.textSel = null; st.selDragging = false; actions.pickGraphic(page, x, y) { st.ocrHere = page }; return@loadScan }
                 val (a, b) = wordAt(sc, i); st.textSel = TextSel(page, a, b); st.selAnchor = a; st.selAnchorEnd = b; st.ocrHere = null
             }
         },
@@ -586,6 +587,11 @@ fun WorkspaceScreen(scr: Screen.Workspace) {
                         val n = st.nativeSel!!
                         ToolButton(Icons.Outlined.Check, stringResource(R.string.apply), { actions.applyNativeImage(n, delete = false) })
                         ToolButton(Icons.Outlined.Delete, stringResource(R.string.delete), { actions.applyNativeImage(n, delete = true) })
+                        ToolButton(Icons.Outlined.AutoFixNormal, stringResource(R.string.cover_white), {
+                            val b = n.bounds; st.nativeSel = null
+                            st.add(Overlay(newId(), OverlayKind.WHITEOUT, n.page, (b.left + b.right) / 2, (b.top + b.bottom) / 2, b.width + 2f, b.height + 2f, color = 0xFFFFFFFF.toInt(), lockAspect = false))
+                        })
+                        if (n.graphic != null) ToolButton(Icons.Outlined.TextFields, stringResource(R.string.t_ocr), { st.nativeSel = null; actions.runOcr(listOf(n.page), OcrOutput.SEARCHABLE, true) })
                         ToolButton(Icons.Outlined.Close, stringResource(R.string.cancel), { st.nativeSel = null })
                         Text(stringResource(R.string.native_image_hint), color = c.muted, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(horizontal = 8.dp))
                     }
@@ -602,6 +608,7 @@ fun WorkspaceScreen(scr: Screen.Workspace) {
                         ToolButton(Icons.Outlined.FlipToBack, stringResource(R.string.send_back), {
                             s.setOverlays(listOf(sel) + s.current.overlays.filter { it.id != sel.id })
                         })
+                        if (sel.kind == OverlayKind.WHITEOUT) ToolButton(Icons.Outlined.DeleteForever, stringResource(R.string.erase_real), { actions.eraseArea(sel) })
                         ToolButton(Icons.Outlined.Delete, stringResource(R.string.delete), { st.remove(sel.id) })
                         ToolButton(Icons.Outlined.Check, stringResource(R.string.done), { st.selected = null })
                         if (sel.kind in setOf(OverlayKind.RECT, OverlayKind.ELLIPSE, OverlayKind.LINE, OverlayKind.ARROW, OverlayKind.TRIANGLE, OverlayKind.INK, OverlayKind.TEXT)) {

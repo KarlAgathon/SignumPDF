@@ -528,7 +528,7 @@
     <string name="save_as_format">Speichern als…</string>
     <string name="export_failed">Dieses Dokument konnte nicht umgewandelt werden</string>
     <string name="eraser">Radierer</string>
-    <string name="eraser_hint">Dort tippen, wo etwas verschwinden soll: ein weißes Feld deckt es ab (Größe wie bei einer Form ändern). Für markierten Text „Löschen“ im Auswahlmenü verwenden.</string>
+    <string name="eraser_hint">Dort tippen, wo etwas verschwinden soll, und das Feld darüber ziehen. Dann wählen: weißes Feld behalten (deckt ab) oder Wirklich löschen (Text, Zeichnungen und Bildpunkte darunter werden entfernt).</string>
     <string name="sel_erase_short">Löschen</string>
     <string name="annot_selected">Ausgewählt: %1$s – aus dem Dokument entfernen?</string>
     <string name="an_stamp">Unterschrift / Stempel</string>
@@ -572,4 +572,11 @@
     <string name="dt_time">Uhrzeit</string>
     <string name="dt_both">Beides</string>
     <string name="insert">Einfügen</string>
+    <string name="object_removed">Objekt von der Seite entfernt</string>
+    <string name="object_moved">Objekt verschoben</string>
+    <string name="cover_white">Weißes Feld</string>
+    <string name="erase_real">Wirklich löschen</string>
+    <string name="erase_nothing">In diesem Bereich wurde nichts zum Löschen gefunden. Ist es Text in einem Bild, zuerst die Seite erkennen.</string>
+    <string name="erase_done">Aus dem Dokument gelöscht (%1$d Teile)</string>
+    <string name="erase_done_partly">Gelöscht (%1$d Teile); nur teilweise betroffene Zeichnungen sind weiß abgedeckt</string>
 </resources>

@@ -1,0 +1,210 @@
+package io.github.karlagathon.signumpdf.pdf
+
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.graphics.Color
+import android.graphics.Paint
+import com.tom_roush.pdfbox.contentstream.operator.Operator
+import com.tom_roush.pdfbox.cos.COSFloat
+import com.tom_roush.pdfbox.cos.COSName
+import com.tom_roush.pdfbox.cos.COSNumber
+import com.tom_roush.pdfbox.pdmodel.PDPage
+import com.tom_roush.pdfbox.pdmodel.PDPageContentStream
+import com.tom_roush.pdfbox.pdmodel.graphics.image.JPEGFactory
+import com.tom_roush.pdfbox.pdmodel.graphics.image.LosslessFactory
+import com.tom_roush.pdfbox.pdmodel.graphics.image.PDImageXObject
+import java.io.File
+import kotlin.math.max
+import kotlin.math.min
+import kotlin.math.roundToInt
+
+/** One painted path or image on the page: token range [start, end] (operands included), display bounds, CTM. */
+data class GfxItem(val start: Int, val end: Int, val bounds: RectF2, val ctm: FloatArray, val image: Boolean)
+
+/** A graphic object as the user sees it (a logo, a drawn signature, a stamp): nearby items grouped together. */
+data class GraphicObj(val page: Int, val bounds: RectF2, val items: List<GfxItem>)
+
+data class EraseResult(val textRuns: Int, val paths: Int, val images: Int, val covered: Boolean)
+
+/**
+ * Vector drawings and images in a page's (top-level) content stream: find them, group them into objects,
+ * delete or move them, and erase an area for real (text, paths and image pixels inside it are removed).
+ * Run [PdfTools.inlineForms] first so content inside form XObjects is reachable.
+ */
+object Graphics {
+    private val CONSTRUCT = setOf("m", "l", "c", "v", "y", "h", "re")
+    private val PAINT = setOf("S", "s", "f", "F", "f*", "B", "B*", "b", "b*", "n")
+
+    fun items(page: PDPage, g: PageGeom, t: PdfEngine.Tokens): List<GfxItem> {
+        val out = ArrayList<GfxItem>()
+        val stack = ArrayList<FloatArray>()
+        var ctm = floatArrayOf(1f, 0f, 0f, 1f, 0f, 0f)
+        var inText = false
+        var pathStart = -1
+        var minX = Float.MAX_VALUE; var minY = Float.MAX_VALUE; var maxX = -Float.MAX_VALUE; var maxY = -Float.MAX_VALUE
+        var clipPending = false
+        fun addPt(x: Float, y: Float) {
+            val ux = ctm[0] * x + ctm[2] * y + ctm[4]; val uy = ctm[1] * x + ctm[3] * y + ctm[5]
+            val d = g.toDisplay(ux, uy)
+            minX = min(minX, d[0]); maxX = max(maxX, d[0]); minY = min(minY, d[1]); maxY = max(maxY, d[1])
+        }
+        var operandStart = 0
+        for (i in t.list.indices) {
+            val tok = t.list[i]
+            if (tok !is Operator) continue
+            val ops = t.list.subList(operandStart, i).map { (it as? COSNumber)?.floatValue() ?: 0f }
+            when (val n = tok.name) {
+                "q" -> stack += ctm.copyOf()
+                "Q" -> ctm = stack.removeLastOrNull() ?: ctm
+                "cm" -> if (ops.size >= 6) ctm = Affine.mul(ops.take(6).toFloatArray(), ctm)
+                "BT" -> inText = true
+                "ET" -> inText = false
+                "W", "W*" -> clipPending = true
+                "Do" -> if (!inText) {
+                    val name = t.list.getOrNull(i - 1) as? COSName
+                    val xo = runCatching { page.resources?.getXObject(name) }.getOrNull()
+                    if (xo is PDImageXObject) {
+                        minX = Float.MAX_VALUE; minY = Float.MAX_VALUE; maxX = -Float.MAX_VALUE; maxY = -Float.MAX_VALUE
+                        addPt(0f, 0f); addPt(1f, 0f); addPt(0f, 1f); addPt(1f, 1f)
+                        out += GfxItem(i - 1, i, RectF2(minX, minY, maxX, maxY), ctm.copyOf(), true)
+                    }
+                }
+                else -> if (!inText) {
+                    if (n in CONSTRUCT) {
+                        if (pathStart < 0) {
+                            pathStart = operandStart
+                            minX = Float.MAX_VALUE; minY = Float.MAX_VALUE; maxX = -Float.MAX_VALUE; maxY = -Float.MAX_VALUE
+                        }
+                        when (n) {
+                            "re" -> if (ops.size >= 4) { addPt(ops[0], ops[1]); addPt(ops[0] + ops[2], ops[1] + ops[3]); addPt(ops[0] + ops[2], ops[1]); addPt(ops[0], ops[1] + ops[3]) }
+                            "h" -> Unit
+                            else -> ops.chunked(2).forEach { if (it.size == 2) addPt(it[0], it[1]) }
+                        }
+                    } else if (n in PAINT && pathStart >= 0) {
+                        // a clipping path ("W n") is not a visible object
+                        if (!(clipPending && n == "n") && minX <= maxX) out += GfxItem(pathStart, i, RectF2(minX, minY, maxX, maxY), ctm.copyOf(), false)
+                        pathStart = -1; clipPending = false
+                    }
+                }
+            }
+            operandStart = i + 1
+        }
+        return out
+    }
+
+    private fun near(a: RectF2, b: RectF2, gap: Float) =
+        a.left - gap < b.right && b.left - gap < a.right && a.top - gap < b.bottom && b.top - gap < a.bottom
+
+    private fun union(a: RectF2, b: RectF2) = RectF2(min(a.left, b.left), min(a.top, b.top), max(a.right, b.right), max(a.bottom, b.bottom))
+
+    /**
+     * The object under (x, y): the smallest drawn item there, grown with neighbouring small items (dots and
+     * letters of a logo). Page backgrounds, frames and table lines are not grabbed.
+     */
+    fun objectAt(src: File, pageIndex: Int, x: Float, y: Float, password: String? = null): GraphicObj? = PdfEngine.withDoc(src, password) { d ->
+        val page = d.getPage(pageIndex); val g = PdfEngine.geom(page)
+        val all = items(page, g, PdfEngine.tokens(page))
+        val pageArea = g.width * g.height
+        fun small(it: GfxItem) = it.bounds.width * it.bounds.height < pageArea * 0.35f && !(it.bounds.width > g.width * 0.7f && it.bounds.height < 3f) && !(it.bounds.height > g.height * 0.7f && it.bounds.width < 3f)
+        val cand = all.filter { small(it) }
+        val hit = cand.filter { it.bounds.contains(x, y, 4f) }.minByOrNull { it.bounds.width * it.bounds.height } ?: return@withDoc null
+        val group = arrayListOf(hit); var box = hit.bounds
+        var grew = true
+        while (grew) {
+            grew = false
+            for (it in cand) {
+                if (it in group) continue
+                if (near(box, it.bounds, 6f) && it.bounds.width * it.bounds.height < pageArea * 0.12f) {
+                    val nb = union(box, it.bounds)
+                    if (nb.width * nb.height > pageArea * 0.4f) continue
+                    group += it; box = nb; grew = true
+                }
+            }
+        }
+        GraphicObj(pageIndex, box, group.sortedBy { it.start })
+    }
+
+    /** Deletes the object (newBounds == null) or moves/resizes it to [newBounds]. */
+    fun transform(src: File, out: File, obj: GraphicObj, newBounds: RectF2?, password: String? = null) = PdfEngine.withDoc(src, password) { d ->
+        val page = d.getPage(obj.page); val g = PdfEngine.geom(page)
+        val t = PdfEngine.tokens(page)
+        val now = items(page, g, t)
+        // the content must still be what was found
+        obj.items.forEach { o -> require(now.any { it.start == o.start && it.end == o.end }) { "content changed" } }
+        fun userBox(r: RectF2): FloatArray {
+            val a = g.toUser(r.left, r.top); val b = g.toUser(r.right, r.bottom)
+            return floatArrayOf(min(a[0], b[0]), min(a[1], b[1]), max(a[0], b[0]), max(a[1], b[1]))
+        }
+        val pMat = newBounds?.let {
+            val o = userBox(obj.bounds); val n = userBox(it)
+            val sx = (n[2] - n[0]) / max(0.01f, o[2] - o[0]); val sy = (n[3] - n[1]) / max(0.01f, o[3] - o[1])
+            floatArrayOf(sx, 0f, 0f, sy, n[0] - sx * o[0], n[1] - sy * o[1])
+        }
+        for (it in obj.items.sortedByDescending { it.start }) {
+            val slice = ArrayList(t.list.subList(it.start, it.end + 1))
+            repeat(it.end - it.start + 1) { _ -> t.list.removeAt(it.start) }
+            if (pMat != null) {
+                val m = Affine.mul(Affine.mul(it.ctm, pMat), Affine.inv(it.ctm))
+                val repl = ArrayList<Any>()
+                repl += Operator.getOperator("q"); m.forEach { v -> repl += COSFloat(v) }; repl += Operator.getOperator("cm")
+                repl.addAll(slice); repl += Operator.getOperator("Q")
+                t.list.addAll(it.start, repl)
+            }
+        }
+        PdfEngine.writeTokens(d, page, t.list)
+        PdfEngine.saveVerified(d, out)
+    }
+
+    /**
+     * Real erase of [area] (display space): paths mostly inside are removed, images fully inside are removed and
+     * images that only overlap get the area painted white in their pixels. Parts of drawings that only partly
+     * overlap are covered with white (reported in the result). Text is removed separately by the caller.
+     */
+    fun eraseGraphics(src: File, out: File, pageIndex: Int, area: RectF2, password: String? = null): EraseResult = PdfEngine.withDoc(src, password) { d ->
+        val page = d.getPage(pageIndex); val g = PdfEngine.geom(page)
+        val t = PdfEngine.tokens(page)
+        val all = items(page, g, t)
+        var paths = 0; var images = 0; var cover = false
+        fun inter(a: RectF2, b: RectF2): Float = max(0f, min(a.right, b.right) - max(a.left, b.left)) * max(0f, min(a.bottom, b.bottom) - max(a.top, b.top))
+        val removeRanges = ArrayList<IntRange>()
+        for (it in all) {
+            val ia = inter(it.bounds, area); if (ia <= 0f) continue
+            val frac = ia / max(0.01f, it.bounds.width * it.bounds.height)
+            if (!it.image) {
+                if (frac >= 0.7f || (it.bounds.width < 1f || it.bounds.height < 1f) && frac > 0.3f) { removeRanges += it.start..it.end; paths++ } else cover = true
+            } else if (frac >= 0.98f) { removeRanges += it.start..it.end; images++ }
+            else {
+                // paint the erased part of the picture white (e.g. a signature or a stamp on a scanned page)
+                val name = t.list[it.start] as? COSName ?: continue
+                val xo = page.resources?.getXObject(name) as? PDImageXObject ?: continue
+                val bmp0 = xo.image ?: continue
+                val bmp = bmp0.copy(Bitmap.Config.ARGB_8888, true)
+                // image unit square -> display bounds (axis-aligned images: scans, photos)
+                val bx = it.bounds
+                val fx0 = (max(area.left, bx.left) - bx.left) / bx.width; val fx1 = (min(area.right, bx.right) - bx.left) / bx.width
+                val fy0 = (max(area.top, bx.top) - bx.top) / bx.height; val fy1 = (min(area.bottom, bx.bottom) - bx.top) / bx.height
+                // the image's own orientation relative to the page (flipped matrices are common)
+                val flipX = it.ctm[0] < 0; val flipY = it.ctm[3] > 0 == (g.rotation == 0 || g.rotation == 180)
+                val px0 = (if (flipX) 1 - fx1 else fx0) * bmp.width; val px1 = (if (flipX) 1 - fx0 else fx1) * bmp.width
+                val py0 = (if (flipY) fy0 else 1 - fy1) * bmp.height; val py1 = (if (flipY) fy1 else 1 - fy0) * bmp.height
+                Canvas(bmp).drawRect(px0, py0, px1, py1, Paint().apply { color = Color.WHITE; style = Paint.Style.FILL })
+                val jpeg = xo.suffix == "jpg" || xo.suffix == "jpeg"
+                val ni = if (jpeg) JPEGFactory.createFromImage(d, bmp, 0.9f) else LosslessFactory.createFromImage(d, bmp)
+                val newName = page.resources.add(ni)
+                t.list[it.start] = newName
+                images++
+            }
+        }
+        for (r in removeRanges.sortedByDescending { it.first }) repeat(r.last - r.first + 1) { _ -> t.list.removeAt(r.first) }
+        PdfEngine.writeTokens(d, page, t.list)
+        if (cover) PDPageContentStream(d, page, PDPageContentStream.AppendMode.APPEND, true, true).use { cs ->
+            val a = g.toUser(area.left, area.top); val b = g.toUser(area.right, area.bottom)
+            cs.setNonStrokingColor(1f, 1f, 1f)
+            cs.addRect(min(a[0], b[0]), min(a[1], b[1]), kotlin.math.abs(b[0] - a[0]), kotlin.math.abs(b[1] - a[1])); cs.fill()
+        }
+        PdfEngine.saveVerified(d, out)
+        EraseResult(0, paths, images, cover)
+    }
+
+    @Suppress("unused") private fun r(v: Float) = v.roundToInt()
+}

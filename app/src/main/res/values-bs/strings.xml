@@ -528,7 +528,7 @@
     <string name="save_as_format">Sačuvaj kao…</string>
     <string name="export_failed">Ovaj dokument nije moguće pretvoriti</string>
     <string name="eraser">Gumica</string>
-    <string name="eraser_hint">Dodirni gdje nešto treba nestati: bijeli okvir ga prekriva (veličinu mijenjaš kao kod oblika). Za izabrani tekst koristi Obriši u meniju selekcije.</string>
+    <string name="eraser_hint">Dodirni gdje nešto treba nestati i namjesti okvir preko toga. Zatim izaberi: ostavi bijeli okvir (prekriva) ili Obriši potpuno (tekst, crteži i pikseli slike ispod se uklanjaju).</string>
     <string name="sel_erase_short">Obriši</string>
     <string name="annot_selected">Izabrano: %1$s – ukloniti iz dokumenta?</string>
     <string name="an_stamp">potpis / pečat</string>
@@ -572,4 +572,11 @@
     <string name="dt_time">Vrijeme</string>
     <string name="dt_both">Oboje</string>
     <string name="insert">Ubaci</string>
+    <string name="object_removed">Objekat uklonjen sa stranice</string>
+    <string name="object_moved">Objekat pomjeren</string>
+    <string name="cover_white">Bijeli okvir</string>
+    <string name="erase_real">Obriši potpuno</string>
+    <string name="erase_nothing">U ovom području nije pronađeno ništa za brisanje. Ako je to tekst na slici, prvo prepoznaj stranicu.</string>
+    <string name="erase_done">Obrisano iz dokumenta (%1$d dijelova)</string>
+    <string name="erase_done_partly">Obrisano (%1$d dijelova); crteži koji su samo djelimično u području prekriveni su bijelim</string>
 </resources>

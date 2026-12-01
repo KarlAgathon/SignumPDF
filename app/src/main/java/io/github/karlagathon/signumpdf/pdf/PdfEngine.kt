@@ -180,19 +180,19 @@ object PdfEngine {
 
     // ---------------------------------------------------------------- native content editing
 
-    private class Tokens(val list: MutableList<Any>) {
+    internal class Tokens(val list: MutableList<Any>) {
         val opPos: IntArray = list.indices.filter { list[it] is Operator }.toIntArray()
         fun pos(opIndex: Int) = opPos.getOrElse(opIndex) { -1 }
     }
 
-    private fun tokens(page: PDPage): Tokens {
+    internal fun tokens(page: PDPage): Tokens {
         val p = PDFStreamParser(page)
         p.parse()
         @Suppress("UNCHECKED_CAST")
         return Tokens(ArrayList(p.tokens as List<Any>))
     }
 
-    private fun writeTokens(doc: PDDocument, page: PDPage, list: List<Any>) {
+    internal fun writeTokens(doc: PDDocument, page: PDPage, list: List<Any>) {
         val s = PDStream(doc)
         s.createOutputStream(COSName.FLATE_DECODE).use { ContentStreamWriter(it).writeTokens(list) }
         page.setContents(s)
