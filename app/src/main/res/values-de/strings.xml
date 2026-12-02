@@ -904,4 +904,6 @@
     <string name="scanner_google_failed">Der Google-Scanner konnte nicht gestartet werden. Beim ersten Mal muss Google das Scanner-Modul eventuell laden (Internet). Sie können mit dem Signum-Scanner weitermachen.</string>
     <string name="scanner_choice_hint">Die Wahl gilt für diesen Scan; in der Überprüfung können Seiten mit dem anderen Scanner ergänzt werden. Signum lädt Scans nie hoch.</string>
     <string name="scanner_use_signum">Signum-Scanner verwenden</string>
+    <string name="scan_rot_left">Nach links drehen</string>
+    <string name="scan_rot_right">Nach rechts drehen</string>
 </resources>

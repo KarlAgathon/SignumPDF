@@ -19,7 +19,7 @@ adb logcat -c || true
 # ---------------------------------------------------------------- 1) instrumented end-to-end tests (debug variant)
 adb install -r app/build/outputs/apk/debug/app-debug.apk
 adb install -r app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
-adb shell am instrument -w -r -e class io.github.karlagathon.signumpdf.DeviceSmokeTest,io.github.karlagathon.signumpdf.InteractionTest \
+adb shell am instrument -w -r -e class io.github.karlagathon.signumpdf.DeviceSmokeTest,io.github.karlagathon.signumpdf.InteractionTest,io.github.karlagathon.signumpdf.Release111Test \
   "$DBG.test/androidx.test.runner.AndroidJUnitRunner" > "$OUT/instrumentation.txt" 2>&1
 cat "$OUT/instrumentation.txt" | grep -E "INSTRUMENTATION_STATUS: (test|stack)=|INSTRUMENTATION_STATUS_CODE|OK \(|FAILURES|Tests run" | head -80
 if ! grep -q "^OK (" "$OUT/instrumentation.txt"; then echo "::error::Instrumented device tests failed"; FAIL=1; fi
@@ -32,6 +32,25 @@ adb uninstall "$DBG" >/dev/null 2>&1 || true
 
 # ---------------------------------------------------------------- 2) release APK (minified, SIGNUM-signed) smoke test
 RAPK=$(ls dist/*.apk 2>/dev/null | head -1)
+# ---------------------------------------------------------------- 1b) in-place update from the previous stable APK (same key)
+if [ -n "$RAPK" ] && git fetch -q origin apk-drop-out 2>/dev/null; then
+  rm -f /tmp/prev.apk
+  for p in $(git ls-tree --name-only FETCH_HEAD | sort); do
+    case "$p" in *.apk) git show "FETCH_HEAD:$p" > /tmp/prev.apk ;; *.apk.part*) git show "FETCH_HEAD:$p" >> /tmp/prev.apk ;; esac
+  done
+  if [ -s /tmp/prev.apk ]; then
+    adb uninstall "$REL" >/dev/null 2>&1 || true
+    adb install /tmp/prev.apk > "$OUT/upgrade-old-install.txt" 2>&1; cat "$OUT/upgrade-old-install.txt"
+    adb shell dumpsys package "$REL" | grep -m1 versionName | tee "$OUT/upgrade.txt"
+    adb shell am start -W -n "$REL/.MainActivity" >/dev/null; sleep 6; adb shell input keyevent 3; sleep 2
+    adb install -r "$RAPK" >> "$OUT/upgrade.txt" 2>&1
+    adb shell dumpsys package "$REL" | grep -m1 versionName | tee -a "$OUT/upgrade.txt"
+    adb shell am start -W -n "$REL/.MainActivity" >> "$OUT/upgrade.txt"; sleep 6
+    adb exec-out screencap -p > "$OUT/screenshots/19_after_update_from_previous.png"
+    if grep -q Success "$OUT/upgrade.txt" && adb shell pidof "$REL" >/dev/null; then echo "update from previous stable: OK" | tee -a "$OUT/upgrade.txt"
+    else echo "::error::In-place update from previous stable failed"; FAIL=1; fi
+  else echo "previous stable APK not found, update test skipped" | tee "$OUT/upgrade.txt"; fi
+fi
 if [ -n "$RAPK" ]; then
   adb logcat -c || true
   adb install -r "$RAPK" > "$OUT/release-install.txt" 2>&1; cat "$OUT/release-install.txt"

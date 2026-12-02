@@ -904,4 +904,6 @@
     <string name="scanner_google_failed">Google skener se nije mogao pokrenuti. Pri prvom korištenju Google možda mora preuzeti modul (internet). Možeš nastaviti sa Signum skenerom.</string>
     <string name="scanner_choice_hint">Izbor važi za ovo skeniranje; u pregledu možeš dodati stranice drugim skenerom. Signum nikad ne šalje skenove.</string>
     <string name="scanner_use_signum">Koristi Signum skener</string>
+    <string name="scan_rot_left">Rotiraj lijevo</string>
+    <string name="scan_rot_right">Rotiraj desno</string>
 </resources>

@@ -1,5 +1,6 @@
 package io.github.karlagathon.signumpdf.ui.workspace
 
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.sp
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.IntrinsicSize
@@ -853,7 +854,7 @@ fun MenuTile(icon: androidx.compose.ui.graphics.vector.ImageVector, label: Strin
     val c = LocalSignum.current
     val shape = RoundedCornerShape(10.dp)
     Column(
-        modifier.heightIn(min = 84.dp).clip(shape)
+        modifier.heightIn(min = 84.dp).clip(shape).testTag("menu_tile")
             .clickable(role = androidx.compose.ui.semantics.Role.Button, onClickLabel = label, onClick = onClick)
             .padding(horizontal = 2.dp, vertical = 8.dp),
         horizontalAlignment = Alignment.CenterHorizontally,

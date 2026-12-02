@@ -501,8 +501,8 @@ private fun PagePreview(
         }
         // tool row: big icons with labels
         Row(Modifier.fillMaxWidth().padding(horizontal = 6.dp, vertical = 4.dp), horizontalArrangement = Arrangement.SpaceEvenly) {
-            ToolTile(Icons.AutoMirrored.Outlined.RotateLeft, stringResource(R.string.rotate_left)) { onChange(page.copy(rotation = (page.rotation + 270) % 360)) }
-            ToolTile(Icons.AutoMirrored.Outlined.RotateRight, stringResource(R.string.rotate_right)) { onChange(page.copy(rotation = (page.rotation + 90) % 360)) }
+            ToolTile(Icons.AutoMirrored.Outlined.RotateLeft, stringResource(R.string.scan_rot_left)) { onChange(page.copy(rotation = (page.rotation + 270) % 360)) }
+            ToolTile(Icons.AutoMirrored.Outlined.RotateRight, stringResource(R.string.scan_rot_right)) { onChange(page.copy(rotation = (page.rotation + 90) % 360)) }
             ToolTile(Icons.Outlined.Crop, stringResource(R.string.crop), onClick = onCrop)
             ToolTile(Icons.Outlined.FilterBAndW, stringResource(R.string.scan_filters), selected = filters) { filters = !filters }
             ToolTile(Icons.Outlined.Replay, stringResource(R.string.scan_retake), onClick = onRetake)

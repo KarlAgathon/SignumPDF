@@ -905,4 +905,6 @@
     <string name="scanner_google_failed">Google Scanner could not be started. On first use Google may need to download the scanner module (internet). You can continue with the Signum Scanner.</string>
     <string name="scanner_choice_hint">You choose once per scan; in the review you can add pages with the other scanner. Scans are never uploaded by Signum.</string>
     <string name="scanner_use_signum">Use Signum Scanner</string>
+    <string name="scan_rot_left">Rotate left</string>
+    <string name="scan_rot_right">Rotate right</string>
 </resources>

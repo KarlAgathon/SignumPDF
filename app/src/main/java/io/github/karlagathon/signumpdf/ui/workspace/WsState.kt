@@ -109,8 +109,7 @@ class WsState(val s: DocumentSession, initialMode: WsMode) {
     var markColor by mutableIntStateOf(0xFFFFEB3B.toInt())
     /** BUG 08: until the user picks a colour, highlight is yellow and underline / strike-through are red (shown in the menu) */
     var markColorChosen by mutableStateOf(false)
-    fun markupColor(type: io.github.karlagathon.signumpdf.pdf.MarkupType): Int =
-        if (type == io.github.karlagathon.signumpdf.pdf.MarkupType.HIGHLIGHT || markColorChosen) markColor else 0xFFD32F2F.toInt()
+    fun markupColor(type: io.github.karlagathon.signumpdf.pdf.MarkupType): Int = markupColorFor(type, markColor, markColorChosen)
     var sigWarned = false
     var pageTexts: Pair<String, List<String>>? = null
 
@@ -130,3 +129,7 @@ class WsState(val s: DocumentSession, initialMode: WsMode) {
 
 /** Overlay clipboard shared across documents. */
 object OverlayClipboard { var item: Overlay? = null }
+
+/** highlight: the chosen colour (yellow by default); underline / strike-through: red until the user picks a colour */
+fun markupColorFor(type: io.github.karlagathon.signumpdf.pdf.MarkupType, color: Int, chosen: Boolean): Int =
+    if (type == io.github.karlagathon.signumpdf.pdf.MarkupType.HIGHLIGHT || chosen) color else 0xFFD32F2F.toInt()

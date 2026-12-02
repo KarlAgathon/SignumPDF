@@ -110,7 +110,7 @@ fun Wordmark(modifier: Modifier = Modifier) {
     val c = LocalSignum.current
     Box(modifier) {
         Column(Modifier.width(IntrinsicSize.Max).semantics(mergeDescendants = true) {}) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
+            Row(Modifier.testTag("wordmark_line1"), verticalAlignment = Alignment.CenterVertically) {
                 Text("Signum", color = c.text, fontSize = 24.sp, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false)
                 Spacer(Modifier.width(6.dp))
                 Box(
@@ -302,7 +302,7 @@ fun SSelect(current: String, entries: List<SelectEntry>, modifier: Modifier = Mo
                     text = { Text(e.label, color = c.text, fontWeight = if (e.selected) FontWeight.SemiBold else FontWeight.Normal) },
                     trailingIcon = if (e.selected) ({ Icon(Icons.Outlined.Check, null, tint = c.accent) }) else null,
                     onClick = { open = false; e.onClick() },
-                    modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp),
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp).testTag("select_item"),
                 )
             }
         }
