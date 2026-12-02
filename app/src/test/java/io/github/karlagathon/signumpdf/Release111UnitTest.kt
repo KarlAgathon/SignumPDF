@@ -205,8 +205,10 @@ class Release111UnitTest {
         val allowed = setOf("Signum", "PDF", "PREMIUM", "PNG", "JPEG", "—", "?", "+", "−", "A−", "A+")
         val bad = ArrayList<String>()
         src.walkTopDown().filter { it.extension == "kt" && "/ui/" in it.path }.forEach { f ->
-            Regex("""(?:Text|SButton|Hint)\(\s*"([^"$]{2,})"""").findAll(f.readText()).forEach { m ->
-                if (m.groupValues[1] !in allowed && m.groupValues[1].any { it.isLetter() }) bad += "${f.name}: ${m.groupValues[1]}"
+            Regex("""(?<![A-Za-z])(?:Text|SButton|Hint)\(\s*"([^"$]{2,})"""").findAll(f.readText()).forEach { m ->
+                val v = m.groupValues[1]
+                // format previews like "24h · 23:10" are not words
+                if (v !in allowed && v.any { it.isLetter() } && !Regex("^[0-9hAPM :·.]+$").matches(v)) bad += "${f.name}: $v"
             }
         }
         assertTrue("hardcoded UI text: $bad", bad.isEmpty())

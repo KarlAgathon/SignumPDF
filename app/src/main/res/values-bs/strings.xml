@@ -906,4 +906,5 @@
     <string name="scanner_use_signum">Koristi Signum skener</string>
     <string name="scan_rot_left">Rotiraj lijevo</string>
     <string name="scan_rot_right">Rotiraj desno</string>
+    <string name="repeat_sample">31.01.2027 · januar 2027 · 01/2027</string>
 </resources>

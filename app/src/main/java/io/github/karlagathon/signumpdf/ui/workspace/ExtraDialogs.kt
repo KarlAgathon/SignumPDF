@@ -176,7 +176,8 @@ fun ExtraDialogs(st: WsState, a: DocActions, list: LazyListState, scope: Corouti
 
         Dlg.RepeatMonth -> {
             var months by remember { mutableIntStateOf(1) }
-            val sample = PdfExtra.shiftDates("31.01.2027 · Januar 2027 · 01/2027", months)
+            val sample0 = stringResource(R.string.repeat_sample)
+            val sample = PdfExtra.shiftDates(sample0, months)
             SignumDialog(stringResource(R.string.t_repeat_month), dismiss, stringResource(R.string.create_copy), {
                 st.dialog = null; a.repeatMonth(months)
             }) {
@@ -186,7 +187,7 @@ fun ExtraDialogs(st: WsState, a: DocActions, list: LazyListState, scope: Corouti
                     Text(stringResource(R.string.repeat_months, months), color = c.text, modifier = Modifier.weight(1f))
                     SButton("+", { if (months < 12) months++ }, outlined = false)
                 }
-                Text("31.01.2027 · Januar 2027 · 01/2027  →", color = c.muted, style = MaterialTheme.typography.bodySmall)
+                Text("$sample0  →", color = c.muted, style = MaterialTheme.typography.bodySmall)
                 Text(sample, color = c.accent)
             }
         }

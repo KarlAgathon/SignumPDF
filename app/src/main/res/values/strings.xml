@@ -907,4 +907,5 @@
     <string name="scanner_use_signum">Use Signum Scanner</string>
     <string name="scan_rot_left">Rotate left</string>
     <string name="scan_rot_right">Rotate right</string>
+    <string name="repeat_sample">31.01.2027 · January 2027 · 01/2027</string>
 </resources>
