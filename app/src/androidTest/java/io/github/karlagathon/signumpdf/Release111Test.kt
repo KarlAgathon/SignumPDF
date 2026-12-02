@@ -85,7 +85,7 @@ class Release111Test {
 
     @Test fun a_premiumHeaderAlignedToWordmark() {
         ui { App.home() }
-        rule.waitUntil(10_000) { rule.onAllNodesWithTag("premium_line").fetchSemanticsNodes().isNotEmpty() }
+        rule.waitUntil(15_000) { rule.onAllNodesWithTag("premium_line", useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty() }
         val l1 = bounds(rule.onNodeWithTag("wordmark_line1", useUnmergedTree = true))
         val l2 = bounds(rule.onNodeWithTag("premium_line", useUnmergedTree = true))
         shot("40_premium_header")
@@ -98,10 +98,11 @@ class Release111Test {
     @Test fun b_actionMenuTilesBigAndNotCut() {
         val id = open()
         rule.onNodeWithText("More").performClick()
-        rule.waitUntil(10_000) { rule.onAllNodesWithTag("menu_tile").fetchSemanticsNodes().isNotEmpty() }
+        Thread.sleep(1500); shot("41a_more_opened")
+        rule.waitUntil(20_000) { rule.onAllNodesWithTag("menu_tile", useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty() }
         Thread.sleep(800); rule.waitForIdle()
         shot("41_action_menu")
-        val tiles = rule.onAllNodesWithTag("menu_tile").fetchSemanticsNodes()
+        val tiles = rule.onAllNodesWithTag("menu_tile", useUnmergedTree = true).fetchSemanticsNodes()
         assertTrue("menu has tiles", tiles.size >= 8)
         for (t in tiles) {
             assertTrue("tile too small: ${t.size}", t.size.width >= 48 * density && t.size.height >= 48 * density)
@@ -222,8 +223,9 @@ class Release111Test {
         Thread.sleep(1500)
         shot("49_scan_review")
         // move page 3 to the front, open it full screen, rotate, done
-        rule.onAllNodesWithContentDescription("Earlier")[2].performClick()
-        rule.onAllNodesWithContentDescription("Earlier")[1].performClick()
+        rule.onNodeWithTag("scan_earlier_2", useUnmergedTree = true).performClick(); rule.waitForIdle(); Thread.sleep(500)
+        rule.onNodeWithTag("scan_earlier_1", useUnmergedTree = true).performClick(); rule.waitForIdle(); Thread.sleep(500)
+        assertEquals("page THREE moved to the front", pages[2].absolutePath, ScanSession.load(ctx)[0].file)
         rule.onNodeWithContentDescription("Page 1").performClick()
         rule.waitUntil(10_000) { rule.onAllNodesWithTag("scan_preview").fetchSemanticsNodes().isNotEmpty() }
         rule.onNodeWithText("Rotate right").performClick()

@@ -572,7 +572,7 @@ private fun Review(
                         thumb?.let { Image(it.asImageBitmap(), stringResource(R.string.page_n, i + 1), Modifier.fillMaxSize(), contentScale = ContentScale.Fit) }
                     }
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Bigicon2(Icons.AutoMirrored.Outlined.ArrowBack, stringResource(R.string.move_earlier), i > 0) { onMove(i, i - 1) }
+                        Bigicon2(Icons.AutoMirrored.Outlined.ArrowBack, stringResource(R.string.move_earlier), i > 0, "scan_earlier_$i") { onMove(i, i - 1) }
                         Text("${i + 1}", color = c.text, fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center, modifier = Modifier.weight(1f))
                         Bigicon2(Icons.AutoMirrored.Outlined.ArrowForward, stringResource(R.string.move_later), i < pages.size - 1) { onMove(i, i + 1) }
                         Bigicon2(Icons.Outlined.Delete, stringResource(R.string.delete), true) { onRemove(i) }
@@ -594,9 +594,9 @@ private fun Review(
 }
 
 @Composable
-private fun Bigicon2(icon: ImageVector, label: String, enabled: Boolean, onClick: () -> Unit) {
+private fun Bigicon2(icon: ImageVector, label: String, enabled: Boolean, tag: String = "", onClick: () -> Unit) {
     val c = LocalSignum.current
-    Box(Modifier.size(44.dp).clip(CircleShape).clickable(enabled = enabled, onClick = onClick), contentAlignment = Alignment.Center) {
+    Box(Modifier.testTag(tag).size(48.dp).clip(CircleShape).clickable(enabled = enabled, onClick = onClick), contentAlignment = Alignment.Center) {
         Icon(icon, label, tint = if (enabled) c.text else c.muted)
     }
 }
