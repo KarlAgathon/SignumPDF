@@ -12,6 +12,7 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -97,7 +98,7 @@ class Release111Test {
 
     @Test fun b_actionMenuTilesBigAndNotCut() {
         val id = open()
-        rule.onNodeWithText("More").performClick()
+        rule.onNodeWithText("More").performScrollTo().performClick()
         Thread.sleep(1500); shot("41a_more_opened")
         rule.waitUntil(20_000) { rule.onAllNodesWithTag("menu_tile", useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty() }
         Thread.sleep(800); rule.waitForIdle()
@@ -122,7 +123,7 @@ class Release111Test {
         val s = Sessions.get(id)!!
         // a redaction mark over the first line (display space, points)
         ui { s.setOverlays(listOf(Overlay("r1", OverlayKind.REDACT, 0, 160f, 842f - 767f, 220f, 30f))) }
-        rule.onNodeWithText("More").performClick()
+        rule.onNodeWithText("More").performScrollTo().performClick()
         rule.waitUntil(10_000) { rule.onAllNodesWithText("Share").fetchSemanticsNodes().isNotEmpty() }
         rule.onAllNodesWithText("Share")[0].performClick()
         rule.waitUntil(10_000) { rule.onAllNodesWithText("Redaction not applied yet").fetchSemanticsNodes().isNotEmpty() }
@@ -223,10 +224,10 @@ class Release111Test {
         Thread.sleep(1500)
         shot("49_scan_review")
         // move page 3 to the front, open it full screen, rotate, done
-        rule.onNodeWithTag("scan_earlier_2", useUnmergedTree = true).performClick(); rule.waitForIdle(); Thread.sleep(500)
-        rule.onNodeWithTag("scan_earlier_1", useUnmergedTree = true).performClick(); rule.waitForIdle(); Thread.sleep(500)
+        rule.onNodeWithTag("scan_earlier_2", useUnmergedTree = true).performScrollTo().performClick(); rule.waitForIdle(); Thread.sleep(500)
+        rule.onNodeWithTag("scan_earlier_1", useUnmergedTree = true).performScrollTo().performClick(); rule.waitForIdle(); Thread.sleep(500)
         assertEquals("page THREE moved to the front", pages[2].absolutePath, ScanSession.load(ctx)[0].file)
-        rule.onNodeWithContentDescription("Page 1").performClick()
+        rule.onNodeWithContentDescription("Page 1").performScrollTo().performClick()
         rule.waitUntil(10_000) { rule.onAllNodesWithTag("scan_preview").fetchSemanticsNodes().isNotEmpty() }
         rule.onNodeWithText("Rotate right").performClick()
         Thread.sleep(1200)
