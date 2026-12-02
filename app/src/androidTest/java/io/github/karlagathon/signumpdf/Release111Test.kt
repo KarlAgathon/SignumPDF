@@ -110,7 +110,7 @@ class Release111Test {
         val texts = rule.onAllNodesWithTag("menu_tile", useUnmergedTree = true).fetchSemanticsNodes()
         for (t in texts) for (child in t.children) {
             val layouts = ArrayList<TextLayoutResult>()
-            child.config.getOrNull(SemanticsActions.GetTextLayoutResult)?.action?.invoke(layouts)
+            child.config.getOrElseNullable(SemanticsActions.GetTextLayoutResult) { null }?.action?.invoke(layouts)
             layouts.forEach { assertFalse("label clipped: ${it.layoutInput.text}", it.hasVisualOverflow) }
         }
         ui { Sessions.close(id); App.home() }
@@ -133,7 +133,7 @@ class Release111Test {
         assertFalse("secret must be gone: $text", text.contains("SECRET"))
         assertTrue(text.contains("Public line stays"))
         // and the printed / shared export of the redacted copy has no secret either
-        val exp = red.exportCurrent(ctx, stampSignatures = false)
+        val exp = kotlinx.coroutines.runBlocking { red.exportCurrent(ctx, stampSignatures = false) }
         assertFalse(PdfEngine.withDoc(exp) { PDFTextStripper().getText(it) }.contains("SECRET"))
         ui { Sessions.close(red.id); Sessions.close(id); App.home() }
     }
