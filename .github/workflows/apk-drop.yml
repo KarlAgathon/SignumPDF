@@ -22,6 +22,7 @@ jobs:
         run: |
           cd out
           ls -l
-          git init -q -b out && git add *.apk SHA256SUMS.txt APKSIGNER_VERIFY.txt PACKAGE_INFO.txt PERMISSIONS.txt
+          for a in *.apk; do unzip -lv "$a" | sort -k1 -n -r | head -40 > APK_CONTENT_TOP.txt; split -b 45m -d "$a" "$a.part"; sha256sum "$a" > APK_SHA256.txt; rm "$a"; done
+          git init -q -b out && git add *.part* SHA256SUMS.txt APK_SHA256.txt APK_CONTENT_TOP.txt APKSIGNER_VERIFY.txt PACKAGE_INFO.txt PERMISSIONS.txt
           git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm "verified APK from run 46599883365"
           git push -qf "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git" out:refs/heads/apk-drop-out
