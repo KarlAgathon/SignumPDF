@@ -93,7 +93,8 @@ class ScanDetectV2Test {
         val hit = QuadDetector.find(g, W, H, kind)
         val ms = (System.nanoTime() - t0) / 1_000_000
         println("$name: ${hit?.quad?.let { err(it, q) }} conf=${hit?.confidence} ${ms}ms")
-        assertTrue("$name not found", hit != null)
+        val any = QuadDetector.find(g, W, H, kind, minConf = 0f)
+        assertTrue("$name not found (best without threshold: conf=${any?.confidence} err=${any?.quad?.let { err(it, q) }}, ${ms} ms)", hit != null)
         assertTrue("$name corners off: ${err(hit!!.quad, q)}", err(hit.quad, q) < 0.04f)
     }
 
@@ -108,14 +109,18 @@ class ScanDetectV2Test {
     @Test fun pageCutByTheFrame() = check("doc_cut", "knit", cut)
     @Test fun whiteboard() = check("board", "wood", board, paper = 235f)
 
+    private var maxEmpty = 0f
     @Test fun emptyBackgroundsAreNotDocuments() {
         for (bg in listOf("knit", "plaid", "carpet", "desk", "wood")) for (seed in 1L..3L) {
             val g = scene(bg, null, seed = seed * 13)
             for (k in listOf(QuadDetector.Kind.DOCUMENT, QuadDetector.Kind.CARD)) {
                 val hit = QuadDetector.find(g, W, H, k)
                 assertNull("$bg/$seed/$k reported a document (conf ${hit?.confidence})", hit)
+                maxEmpty = maxOf(maxEmpty, QuadDetector.find(g, W, H, k, minConf = 0f)?.confidence ?: 0f)
             }
         }
+        System.err.println("max confidence on empty backgrounds: $maxEmpty")
+        assertTrue("empty max $maxEmpty", maxEmpty < 0.30f)
     }
 
     @Test fun rotatedAndSmallerPages() {
