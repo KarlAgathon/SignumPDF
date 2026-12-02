@@ -1,0 +1,40 @@
+122733227         113831393   7%                            659 files
+17371632  Stored 17371632   0% 1981-01-01 01:01 11a1891e  lib/x86_64/libtranslate_jni.so
+17258012  Stored 17258012   0% 1981-01-01 01:01 39375b6f  lib/x86/libtranslate_jni.so
+16361048  Stored 16361048   0% 1981-01-01 01:01 14827751  lib/arm64-v8a/libtranslate_jni.so
+11626128  Stored 11626128   0% 1981-01-01 01:01 373295b5  lib/x86_64/libmlkit_google_ocr_pipeline.so
+11608808  Stored 11608808   0% 1981-01-01 01:01 c935b02a  lib/armeabi-v7a/libtranslate_jni.so
+11561048  Stored 11561048   0% 1981-01-01 01:01 fda1088a  lib/x86/libmlkit_google_ocr_pipeline.so
+11064544  Stored 11064544   0% 1981-01-01 01:01 5a02f1b7  lib/arm64-v8a/libmlkit_google_ocr_pipeline.so
+ 7294152  Defl:N  3259931  55% 1981-01-01 01:01 403d9e67  classes.dex
+ 6781940  Stored  6781940   0% 1981-01-01 01:01 264f5dd0  lib/armeabi-v7a/libmlkit_google_ocr_pipeline.so
+ 1006084  Stored  1006084   0% 1981-01-01 01:01 779d7b9d  resources.arsc
+  759720  Defl:N   382166  50% 1981-01-01 01:01 611423b6  assets/fonts/DejaVuSans.ttf
+  752652  Defl:N   749257   1% 1981-01-01 01:01 9bd60093  org/bouncycastle/pqc/crypto/picnic/lowmcL5.bin.properties
+  708920  Defl:N   352834  50% 1981-01-01 01:01 7a9ea8e8  assets/fonts/DejaVuSans-Bold.ttf
+  410712  Defl:N   210865  49% 1981-01-01 01:01 8d46e268  assets/com/tom_roush/pdfbox/resources/ttf/LiberationSans-Regular.ttf
+  380660  Defl:N   212381  44% 1981-01-01 01:01 43bde728  assets/fonts/DejaVuSerif.ttf
+  356668  Defl:N   195270  45% 1981-01-01 01:01 197526c4  assets/fonts/DejaVuSerif-Bold.ttf
+  350101  Defl:N   348178   1% 1981-01-01 01:01 a96787d9  org/bouncycastle/pqc/crypto/picnic/lowmcL3.bin.properties
+  343140  Defl:N   203245  41% 1981-01-01 01:01 c7c8c8a1  assets/fonts/DejaVuSansMono.ttf
+  340760  Stored   340760   0% 1981-01-01 01:01 9e027a15  assets/mlkit-google-ocr-models/taser/detector/rpn_text_detector_mobile_space_to_depth_quantized_mbv2_v1.tflite
+  326418  Defl:N   111812  66% 1981-01-01 01:01 4279c64c  assets/com/tom_roush/fontbox/resources/cmap/UniCNS-UCS2-H
+  315520  Stored   315520   0% 1981-01-01 01:01 394e5f6d  assets/mlkit-google-ocr-models/gocr/gocr_models/line_recognition_legacy_mobile/tflite_langid.tflite
+  309568  Defl:N   181609  41% 1981-01-01 01:01 56d84482  assets/mlkit-google-ocr-models/gocr/gocr_models/line_recognition_legacy_mobile/Latn_ctc/optical/lstm_model.fb
+  284124  Defl:N    98471  65% 1981-01-01 01:01 c25bd31a  assets/com/tom_roush/fontbox/resources/cmap/Adobe-Japan1-UCS2
+  274452  Defl:N    95548  65% 1981-01-01 01:01 616b3781  assets/com/tom_roush/fontbox/resources/cmap/UniGB-UCS2-H
+  265146  Defl:N    93868  65% 1981-01-01 01:01 d56b6304  assets/com/tom_roush/fontbox/resources/cmap/Adobe-CNS1-UCS2
+  252742  Defl:N    94957  62% 1981-01-01 01:01 451306bf  assets/com/tom_roush/fontbox/resources/cmap/UniCNS-UTF16-H
+  231913  Defl:N    79951  66% 1981-01-01 01:01 b22bb9ff  assets/com/tom_roush/fontbox/resources/cmap/Adobe-GB1-UCS2
+  199956  Defl:N    78100  61% 1981-01-01 01:01 066c0f36  assets/com/tom_roush/fontbox/resources/cmap/UniGB-UTF16-H
+  187728  Defl:N    71278  62% 1981-01-01 01:01 6a85c1f6  assets/com/tom_roush/fontbox/resources/cmap/UniJIS-UTF16-H
+  168666  Defl:N    58550  65% 1981-01-01 01:01 aa0932bc  assets/com/tom_roush/fontbox/resources/cmap/UniJIS-UCS2-H
+  166719  Defl:N    39158  77% 1981-01-01 01:01 8f9c1e74  assets/com/tom_roush/fontbox/resources/unicode/Scripts.txt
+  166078  Defl:N    59463  64% 1981-01-01 01:01 8adcd8e8  assets/com/tom_roush/fontbox/resources/cmap/UniKS-UCS2-H
+  161448  Defl:N   119566  26% 1981-01-01 01:01 437c9c5c  assets/mlkit-google-ocr-models/taser/segmenter/tflite_script_detector_0.3.lstm_model
+  146880  Defl:N    52333  64% 1981-01-01 01:01 79a12ae0  assets/com/tom_roush/fontbox/resources/cmap/Adobe-Korea1-UCS2
+  129612  Stored   129612   0% 1981-01-01 01:01 8c83cb60  assets/mlkit-google-ocr-models/gocr/layout/line_clustering_custom_ops/model.tflite
+  122974  Defl:N    49202  60% 1981-01-01 01:01 b2d7b407  assets/com/tom_roush/fontbox/resources/cmap/UniKS-UTF16-H
+  118306  Defl:N   117380   1% 1981-01-01 01:01 2343a779  org/bouncycastle/pqc/crypto/picnic/lowmcL1.bin.properties
+  114384  Stored   114384   0% 1981-01-01 01:01 2c61a068  assets/mlkit-google-ocr-models/gocr/layout/line_splitting_custom_ops/model.tflite
+   90995  Defl:N    33626  63% 1981-01-01 01:01 8e254c30  assets/com/tom_roush/fontbox/resources/cmap/GBK2K-H
