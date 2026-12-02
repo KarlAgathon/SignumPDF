@@ -58,11 +58,12 @@ import io.github.karlagathon.signumpdf.ui.tools.ToolScreen
 import io.github.karlagathon.signumpdf.ui.workspace.WorkspaceScreen
 
 class MainActivity : FragmentActivity() {
+    override fun attachBaseContext(newBase: android.content.Context) { super.attachBaseContext(io.github.karlagathon.signumpdf.data.AppLang.wrap(newBase)) }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         App.activity = this
         setSecure(Prefs.appLock)
-        if (savedInstanceState == null && Prefs.appLock) App.locked = true
         setContent {
             SignumTheme {
                 val dark = isDarkUi()
@@ -71,7 +72,14 @@ class MainActivity : FragmentActivity() {
                     else SystemBarStyle.light(android.graphics.Color.TRANSPARENT, android.graphics.Color.TRANSPARENT)
                     enableEdgeToEdge(statusBarStyle = style, navigationBarStyle = style)
                 }
-                AppRoot()
+                // locked: NOTHING of the app is composed (no screen, no dialog) until the user unlocked
+                if (App.locked) io.github.karlagathon.signumpdf.ui.lock.LockScreen(confirm = false, onUnlocked = { App.locked = false }, onCancel = {})
+                else AppRoot()
+                App.reauth?.let { action ->
+                    androidx.compose.ui.window.Dialog({ App.reauth = null }, androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
+                        io.github.karlagathon.signumpdf.ui.lock.LockScreen(confirm = true, onUnlocked = { App.reauth = null; action() }, onCancel = { App.reauth = null })
+                    }
+                }
             }
         }
         if (savedInstanceState == null) handleIntent(intent)
@@ -82,8 +90,8 @@ class MainActivity : FragmentActivity() {
     override fun onStop() { super.onStop(); stoppedAt = System.currentTimeMillis() }
     override fun onStart() {
         super.onStart()
-        // privacy mode: lock again after 30 s in the background
-        if (Prefs.appLock && stoppedAt > 0 && System.currentTimeMillis() - stoppedAt > 30_000) App.locked = true
+        // app lock: lock again after 30 s in the background (short trips to a file picker or the camera don't ask again)
+        if (io.github.karlagathon.signumpdf.ui.lock.AppLock.enabled && stoppedAt > 0 && System.currentTimeMillis() - stoppedAt > 30_000) App.locked = true
     }
     override fun onDestroy() { if (App.activity === this) App.activity = null; super.onDestroy() }
 
@@ -141,7 +149,6 @@ fun AppRoot() {
         ) { data -> Snackbar(containerColor = c.surface2, contentColor = c.text) { Text(data.visuals.message) } }
 
         App.busy?.let { b -> ProgressDialog(b.text, b.fraction, b.cancel) }
-        if (App.locked) LockScreen()
         App.info?.let { msg ->
             SignumDialog(title = stringResource(R.string.notice), onDismiss = { App.info = null }, confirmLabel = stringResource(R.string.ok), onConfirm = { App.info = null }, dismissLabel = null) {
                 Text(msg, color = c.text)
@@ -161,18 +168,3 @@ fun AppRoot() {
     }
 }
 
-/** Privacy mode lock: nothing of the app is visible until the user unlocks with fingerprint / face / PIN. */
-@Composable
-private fun LockScreen() {
-    val c = LocalSignum.current
-    val unlock = { io.github.karlagathon.signumpdf.ui.sign.VaultGate.authenticate({ App.locked = false }, {}, R.string.unlock_app) }
-    LaunchedEffect(Unit) { unlock() }
-    Box(Modifier.fillMaxSize().background(c.background).pointerInput(Unit) { detectTapGestures { } }, contentAlignment = Alignment.Center) {
-        androidx.compose.foundation.layout.Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            androidx.compose.material3.Icon(androidx.compose.material.icons.Icons.Outlined.Lock, null, tint = c.accent, modifier = Modifier.padding(16.dp).size(56.dp))
-            Text(stringResource(R.string.app_locked), color = c.text, style = androidx.compose.material3.MaterialTheme.typography.titleMedium)
-            androidx.compose.foundation.layout.Spacer(Modifier.size(20.dp))
-            io.github.karlagathon.signumpdf.ui.components.SButton(stringResource(R.string.unlock), { unlock() }, outlined = false)
-        }
-    }
-}

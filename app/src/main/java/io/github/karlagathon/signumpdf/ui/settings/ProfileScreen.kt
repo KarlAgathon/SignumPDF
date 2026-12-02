@@ -1,5 +1,6 @@
 package io.github.karlagathon.signumpdf.ui.settings
 
+import androidx.compose.ui.platform.testTag
 import android.graphics.Bitmap
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -71,9 +72,35 @@ import java.util.Locale
 fun ProfileScreen() {
     val c = LocalSignum.current
     val ctx = LocalContext.current
+    // BUG 04: the profile is edited in a draft and only written with "Create profile" / "Save profile"
+    var editing by remember { mutableStateOf(!Prefs.profileExists && false) }
     var name by remember { mutableStateOf(Prefs.profileName) }
     var email by remember { mutableStateOf(Prefs.profileEmail) }
     var photo by remember { mutableStateOf(Prefs.profilePhoto) }
+    var confirmDiscard by remember { mutableStateOf(false) }
+    var confirmDelete by remember { mutableStateOf(false) }
+    val dirty = editing && (name != Prefs.profileName || email != Prefs.profileEmail || photo != Prefs.profilePhoto)
+    val emailOk = email.isBlank() || Regex("^[^@\\s]+@[^@\\s]+\\.[^@\\s]{2,}$").matches(email.trim())
+    fun startEdit() { name = Prefs.profileName; email = Prefs.profileEmail; photo = Prefs.profilePhoto; editing = true }
+    fun cancelEdit() {
+        // a photo picked during editing but not saved is thrown away
+        if (photo != Prefs.profilePhoto) photo?.let { runCatching { File(it).delete() } }
+        name = Prefs.profileName; email = Prefs.profileEmail; photo = Prefs.profilePhoto; editing = false
+    }
+    fun saveProfile() {
+        val created = !Prefs.profileExists
+        val old = Prefs.profilePhoto
+        var ph = photo
+        if (ph != null && ph != old) {
+            // the new photo replaces profile.jpg only now
+            val dst = File(ctx.filesDir, "profile.jpg"); runCatching { File(ph!!).copyTo(dst, true); File(ph!!).delete() }; ph = dst.absolutePath
+        }
+        if (ph == null && old != null) runCatching { File(old).delete() }
+        Prefs.putProfile(name.trim(), email.trim(), ph)
+        photo = ph; editing = false
+        App.toast(App.str(if (created) R.string.profile_created else R.string.profile_saved))
+    }
+    androidx.activity.compose.BackHandler(enabled = dirty) { confirmDiscard = true }
     val bmp = remember(photo) { photo?.let { runCatching { android.graphics.BitmapFactory.decodeFile(it) }.getOrNull() } }
     val pickPhoto = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { u ->
         u ?: return@rememberLauncherForActivityResult
@@ -81,8 +108,8 @@ fun ProfileScreen() {
             val src = ctx.contentResolver.openInputStream(u)!!.use { android.graphics.BitmapFactory.decodeStream(it) }
             val s = 400f / maxOf(src.width, src.height)
             val small = Bitmap.createScaledBitmap(src, (src.width * s).toInt().coerceAtLeast(1), (src.height * s).toInt().coerceAtLeast(1), true)
-            val f = File(ctx.filesDir, "profile.jpg"); f.outputStream().use { small.compress(Bitmap.CompressFormat.JPEG, 88, it) }
-            photo = f.absolutePath; Prefs.putProfile(name, email, photo)
+            val f = File(ctx.filesDir, "profile_draft.jpg"); f.outputStream().use { small.compress(Bitmap.CompressFormat.JPEG, 88, it) }
+            photo = f.absolutePath
         }.onFailure { App.toast(App.str(R.string.err_image)) }
     }
     var backupPw by remember { mutableStateOf<ByteArray?>(null) }   // pending backup bytes, waiting for a file
@@ -106,18 +133,43 @@ fun ProfileScreen() {
     var makeCert by remember { mutableStateOf(false) }
 
     ScreenColumn {
-        SignumTopBar(stringResource(R.string.profile), onBack = { Prefs.putProfile(name, email, photo); App.back() })
+        SignumTopBar(stringResource(R.string.profile), onBack = { if (dirty) confirmDiscard = true else App.back() })
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = Dims.margin).windowInsetsPadding(WindowInsets.navigationBars)) {
             Spacer(Modifier.height(16.dp))
-            Box(Modifier.align(Alignment.CenterHorizontally).size(110.dp).clip(CircleShape).border(2.dp, c.accent, CircleShape).clickable { pickPhoto.launch("image/*") },
-                contentAlignment = Alignment.Center) {
-                if (bmp != null) Image(bmp.asImageBitmap(), null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
-                else Text(stringResource(R.string.profile_photo), color = c.muted, style = MaterialTheme.typography.labelMedium)
+            if (!editing && !Prefs.profileExists) {
+                // no profile yet: one clear way to create it
+                Text(stringResource(R.string.profile_none), color = c.text, style = MaterialTheme.typography.titleMedium)
+                Hint(stringResource(R.string.profile_local_hint))
+                SButton("+  " + stringResource(R.string.profile_create), { startEdit() }, Modifier.fillMaxWidth().padding(top = 8.dp).testTag("profile_create"), outlined = false)
+            } else {
+                Box(Modifier.align(Alignment.CenterHorizontally).size(110.dp).clip(CircleShape).border(2.dp, c.accent, CircleShape)
+                    .then(if (editing) Modifier.clickable { pickPhoto.launch("image/*") } else Modifier),
+                    contentAlignment = Alignment.Center) {
+                    if (bmp != null) Image(bmp.asImageBitmap(), null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+                    else Text(if (editing) stringResource(R.string.profile_photo) else io.github.karlagathon.signumpdf.ui.workspace.Stamps.initials(Prefs.profileName).ifEmpty { "?" }, color = c.muted, style = MaterialTheme.typography.labelMedium)
+                }
+                Spacer(Modifier.height(12.dp))
+                if (editing) {
+                    if (photo != null) SButton(stringResource(R.string.profile_photo_remove), { photo = null }, Modifier.align(Alignment.CenterHorizontally), outlined = false)
+                    STextField(name, { name = it }, stringResource(R.string.card_name) + " *", Modifier.testTag("profile_name"))
+                    STextField(email, { email = it }, stringResource(R.string.card_email), Modifier.padding(top = 6.dp).testTag("profile_email"))
+                    if (!emailOk) Text(stringResource(R.string.profile_email_invalid), color = c.error, style = MaterialTheme.typography.bodySmall)
+                    Hint(stringResource(R.string.profile_local_hint))
+                    Row(Modifier.fillMaxWidth().padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        SButton(stringResource(R.string.cancel), { cancelEdit() }, Modifier.weight(1f))
+                        SButton(stringResource(if (Prefs.profileExists) R.string.profile_save else R.string.profile_create), { saveProfile() }, Modifier.weight(1f).testTag("profile_save"),
+                            enabled = name.isNotBlank() && emailOk, outlined = false)
+                    }
+                } else {
+                    Text(Prefs.profileName.ifBlank { "—" }, color = c.text, style = MaterialTheme.typography.titleMedium, modifier = Modifier.align(Alignment.CenterHorizontally))
+                    if (Prefs.profileEmail.isNotBlank()) Text(Prefs.profileEmail, color = c.text2, modifier = Modifier.align(Alignment.CenterHorizontally))
+                    Text(stringResource(R.string.profile_local_badge), color = c.muted, style = MaterialTheme.typography.bodySmall, modifier = Modifier.align(Alignment.CenterHorizontally).padding(top = 4.dp))
+                    Row(Modifier.fillMaxWidth().padding(top = 10.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        SButton(stringResource(R.string.profile_edit), { startEdit() }, Modifier.weight(1f))
+                        SButton(stringResource(R.string.profile_delete), { confirmDelete = true }, Modifier.weight(1f), outlined = false)
+                    }
+                }
             }
-            Spacer(Modifier.height(12.dp))
-            STextField(name, { name = it; Prefs.putProfile(it, email, photo) }, stringResource(R.string.card_name))
-            STextField(email, { email = it; Prefs.putProfile(name, it, photo) }, stringResource(R.string.card_email), Modifier.padding(top = 6.dp))
-            Hint(stringResource(R.string.profile_hint))
 
             SectionTitle(stringResource(R.string.t_my_data))
             SButton(stringResource(R.string.t_my_data) + " (${MyData.items.size})", { App.go(Screen.MyData) }, Modifier.fillMaxWidth())
@@ -128,6 +180,7 @@ fun ProfileScreen() {
                 SButton(stringResource(R.string.backup_create), { askBackup = true }, Modifier.weight(1f))
                 SButton(stringResource(R.string.backup_restore), { openBackup.launch(arrayOf("*/*")) }, Modifier.weight(1f), outlined = false)
             }
+            Hint(stringResource(R.string.backup_manual_cloud))
 
             SectionTitle(stringResource(R.string.certs))
             Hint(stringResource(R.string.certs_hint))
@@ -149,6 +202,18 @@ fun ProfileScreen() {
         }
     }
 
+    if (confirmDiscard) SignumDialog(stringResource(R.string.profile_discard_title), { confirmDiscard = false }, stringResource(R.string.profile_save), {
+        confirmDiscard = false; if (name.isNotBlank() && emailOk) saveProfile()
+    }, extraLabel = stringResource(R.string.profile_discard), onExtra = { confirmDiscard = false; cancelEdit(); App.back() }, confirmEnabled = name.isNotBlank() && emailOk) {
+        Text(stringResource(R.string.profile_discard_text), color = c.text)
+    }
+    if (confirmDelete) SignumDialog(stringResource(R.string.profile_delete), { confirmDelete = false }, stringResource(R.string.delete), {
+        confirmDelete = false
+        io.github.karlagathon.signumpdf.ui.lock.AppLock.confirmIfLocked {
+            Prefs.deleteProfile(ctx); name = ""; email = ""; photo = null; App.toast(App.str(R.string.profile_deleted))
+        }
+    }) { Text(stringResource(R.string.profile_delete_text), color = c.text) }
+
     if (askBackup) PasswordTwice(stringResource(R.string.backup_create), stringResource(R.string.backup_pw_hint), { askBackup = false }) { pw ->
         askBackup = false
         App.launchBusy(App.str(R.string.backup_making)) {
@@ -160,12 +225,12 @@ fun ProfileScreen() {
     restoreBytes?.let { data ->
         var pw by remember { mutableStateOf("") }
         SignumDialog(stringResource(R.string.backup_restore), { restoreBytes = null }, stringResource(R.string.backup_restore), {
-            App.launchBusy(App.str(R.string.backup_restoring)) {
+            io.github.karlagathon.signumpdf.ui.lock.AppLock.confirmIfLocked { App.launchBusy(App.str(R.string.backup_restoring)) {
                 val r = withContext(Dispatchers.IO) { runCatching { Backup.restore(ctx, data, pw.toCharArray()) } }
                 r.onSuccess { res -> restoreBytes = null; name = Prefs.profileName; email = Prefs.profileEmail; photo = Prefs.profilePhoto
                     App.toast(App.str(R.string.backup_restored, res.signatures, res.certificates, res.myData)) }
-                    .onFailure { e -> App.toast(App.str(if (e is Crypto.WrongPassword) R.string.err_password else R.string.err_damaged)) }
-            }
+                    .onFailure { e -> App.info = App.str(if (e is Crypto.WrongPassword) R.string.backup_wrong_pw else R.string.backup_unsupported) + "\n" + App.str(R.string.backup_nothing_changed) }
+            } }
         }, confirmEnabled = pw.isNotEmpty()) {
             Text(stringResource(R.string.backup_restore_hint), color = c.text2, style = MaterialTheme.typography.bodySmall)
             STextField(pw, { pw = it }, stringResource(R.string.password), password = true)

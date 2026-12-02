@@ -47,20 +47,39 @@ class DocActions(val st: WsState, val ctx: Context) {
 
     private val base get() = FileIO.baseName(s.name)
 
-    private fun warnPendingRedaction() {
-        if (s.current.overlays.any { it.kind == io.github.karlagathon.signumpdf.pdf.OverlayKind.REDACT }) App.toast(App.str(R.string.redact_marks_pending))
+    /**
+     * BUG 02: redaction marks are only marks until "Apply redaction" removes the content into a new file.
+     * Save, Save as, export, share and print with marks pending would put out the UNredacted content, so they stop
+     * here and ask: apply the redaction now, or go back. Returns true when the action may continue.
+     */
+    private fun redactionGate(): Boolean {
+        if (s.current.overlays.none { it.kind == io.github.karlagathon.signumpdf.pdf.OverlayKind.REDACT }) return true
+        st.dialog = Dlg.RedactPending
+        return false
     }
 
+    /** a certificate-signed document that was changed: the signature will show the change (never claim "unchanged") */
+    private fun warnSignedEdit() {
+        val changed = s.pointer > 0 || s.current.overlays.isNotEmpty()
+        if (!changed || signedWarned) return
+        val orig = File(s.dir, "rev_0.pdf").takeIf { it.exists() } ?: return
+        val signed = runCatching { PdfTools.readFields(orig).any { it.type == io.github.karlagathon.signumpdf.pdf.FieldType.SIGNATURE && it.value.isNotEmpty() } }.getOrDefault(false)
+        if (signed) { signedWarned = true; App.info = App.str(R.string.signed_doc_changed) }
+    }
+    private var signedWarned = false
+
     fun requestSave() {
-        warnPendingRedaction()
+        if (!redactionGate()) return
+        warnSignedEdit()
         if (s.sourceUri != null && s.sourceWritable) st.dialog = Dlg.Save
         else { App.toast(App.str(R.string.read_only_save_as)); saveAs() }
     }
 
-    fun saveAs() = saveAsLauncher("$base.pdf")
+    fun saveAs() { if (redactionGate()) { warnSignedEdit(); saveAsLauncher("$base.pdf") } }
 
     /** Save as in another format: the current version (with everything placed on it) converted and written. */
     fun saveAsFormat(fmt: String) {
+        if (!redactionGate()) return
         when (fmt) {
             "pdf" -> { saveAs(); return }
             "zip_png" -> { exportImages(true, 200); return }
@@ -130,7 +149,7 @@ class DocActions(val st: WsState, val ctx: Context) {
     }
 
     fun share() {
-        warnPendingRedaction()
+        if (!redactionGate()) return
         App.launchBusy(App.str(R.string.preparing)) {
             val out = s.exportCurrent(ctx, stampSignatures = !Prefs.flattenOnSave)
             val staged = withContext(Dispatchers.IO) { FileIO.stageForShare(ctx, out, "$base.pdf").also { out.delete() } }
@@ -139,7 +158,7 @@ class DocActions(val st: WsState, val ctx: Context) {
     }
 
     fun print() {
-        warnPendingRedaction()
+        if (!redactionGate()) return
         if (s.dirty || s.current.overlays.isNotEmpty() || s.pointer > 0) st.dialog = Dlg.PrintChoice
         else QuickPrint.printSession(s)
     }
@@ -194,6 +213,7 @@ class DocActions(val st: WsState, val ctx: Context) {
     }
 
     fun exportImages(png: Boolean, dpi: Int) {
+        if (!redactionGate()) return
         pendingZip = { uri ->
             App.launchBusy(App.str(R.string.exporting)) {
                 val pdf = s.exportCurrent(ctx, stampSignatures = false)
@@ -221,6 +241,7 @@ class DocActions(val st: WsState, val ctx: Context) {
     }
 
     fun exportText() {
+        if (!redactionGate()) return
         pendingTxt = { uri ->
             App.launchBusy(App.str(R.string.exporting)) {
                 withContext(Dispatchers.IO) {
@@ -235,6 +256,7 @@ class DocActions(val st: WsState, val ctx: Context) {
     }
 
     fun extractImages() {
+        if (!redactionGate()) return
         pendingZip = { uri ->
             App.launchBusy(App.str(R.string.exporting)) {
                 val n = withContext(Dispatchers.IO) {
@@ -447,7 +469,7 @@ class DocActions(val st: WsState, val ctx: Context) {
     fun markSelection(sel: TextSel, type: io.github.karlagathon.signumpdf.pdf.MarkupType, comment: String?) {
         val sc = st.scans[st.scanKey(sel.page)] ?: return
         val lines = selectionLines(sc, sel)
-        val color = if (type == io.github.karlagathon.signumpdf.pdf.MarkupType.HIGHLIGHT || st.markColor != 0xFFFFEB3B.toInt()) st.markColor else 0xFFD32F2F.toInt()
+        val color = st.markupColor(type)
         st.textSel = null
         App.launchBusy(App.str(R.string.applying)) {
             s.commitNative { a, b -> PdfTools.addMarkup(a, b, sel.page, lines, type, color, comment) }
@@ -721,6 +743,7 @@ class DocActions(val st: WsState, val ctx: Context) {
 
     /** Share as a smaller file: images recompressed when that makes the file smaller, otherwise the original. */
     fun shareSmall() {
+        if (!redactionGate()) return
         App.launchBusy(App.str(R.string.preparing)) {
             val src = s.exportCurrent(ctx, stampSignatures = !Prefs.flattenOnSave)
             val small = File(ctx.cacheDir, "export/small_${System.nanoTime()}.pdf")

@@ -39,10 +39,8 @@ fun AiSettings() {
     var popen by remember { mutableStateOf(false) }
     val modes = listOf(R.string.ai_mode_a, R.string.ai_mode_b, R.string.ai_mode_c)
     Column {
-        Box {
-            SButton(stringResource(modes[mode]) + "  ▾", { open = true }, Modifier.fillMaxWidth())
-            SMenu(open, { open = false }, modes.mapIndexed { i, l -> MenuEntry(ctx.getString(l)) { mode = i; Prefs.aiMode = i } })
-        }
+        io.github.karlagathon.signumpdf.ui.components.SSelect(stringResource(modes[mode]), modes.mapIndexed { i, l ->
+            io.github.karlagathon.signumpdf.ui.components.SelectEntry(ctx.getString(l), i == mode) { mode = i; Prefs.aiMode = i } }, Modifier.fillMaxWidth())
         Hint(stringResource(listOf(R.string.ai_mode_a_sub, R.string.ai_mode_b_sub, R.string.ai_mode_c_sub)[mode]))
         if (mode == 1) SButton(stringResource(R.string.ai_check_device), {
             scope.launch {
@@ -52,10 +50,8 @@ fun AiSettings() {
         }, Modifier.fillMaxWidth())
         if (mode == 2) {
             val ps = CloudAi.Provider.entries
-            Box {
-                SButton(ps[provider].label + "  ▾", { popen = true }, Modifier.fillMaxWidth())
-                SMenu(popen, { popen = false }, ps.mapIndexed { i, p -> MenuEntry(p.label) { provider = i; Prefs.aiProvider = i } })
-            }
+            io.github.karlagathon.signumpdf.ui.components.SSelect(ps[provider].label, ps.mapIndexed { i, p ->
+                io.github.karlagathon.signumpdf.ui.components.SelectEntry(p.label, i == provider) { provider = i; Prefs.aiProvider = i } }, Modifier.fillMaxWidth())
             STextField(key, { key = it }, stringResource(R.string.ai_key), password = true)
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 SButton(stringResource(R.string.save), { Prefs.aiKey = key; App.toast(App.str(R.string.ai_key_saved)) }, Modifier.weight(1f))

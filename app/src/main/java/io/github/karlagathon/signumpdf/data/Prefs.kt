@@ -136,7 +136,14 @@ object Prefs {
     fun putProfile(name: String, email: String, photo: String?) {
         profileName = name; profileEmail = email; profilePhoto = photo
         io.github.karlagathon.signumpdf.pdf.PdfTools.author = name
-        sp.edit().putString("p_name", name).putString("p_mail", email).putString("p_photo", photo ?: "").apply()
+        sp.edit().putString("p_name", name).putString("p_mail", email).putString("p_photo", photo ?: "").commit()
+    }
+    /** a local profile exists once it was saved (1.1.0 profiles with a name, email or photo count as existing) */
+    val profileExists: Boolean get() = profileName.isNotBlank() || profileEmail.isNotBlank() || profilePhoto != null
+    /** removes only the local profile (name, email, photo). PDFs, my data, signatures and certificates stay. */
+    fun deleteProfile(ctx: android.content.Context) {
+        profilePhoto?.let { runCatching { java.io.File(it).delete() } }
+        putProfile("", "", null)
     }
     /** privacy mode: biometric / device PIN lock on open and hidden from recents + screenshots */
     var appLock by mutableStateOf(false)

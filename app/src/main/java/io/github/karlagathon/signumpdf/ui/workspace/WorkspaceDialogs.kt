@@ -1,5 +1,10 @@
 package io.github.karlagathon.signumpdf.ui.workspace
 
+import androidx.compose.ui.unit.sp
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.draw.drawBehind
 import android.content.Intent
 import android.net.Uri
 import androidx.compose.foundation.BorderStroke
@@ -133,7 +138,9 @@ fun ActionsSheet(st: WsState, a: DocActions) {
     ModalBottomSheet(
         onDismissRequest = { st.sheet = false }, sheetState = sheetState, containerColor = c.surface,
         shape = RoundedCornerShape(topStart = 16.dp, topEnd = 16.dp),
-        modifier = Modifier.border(BorderStroke(1.dp, c.accent), RoundedCornerShape(topStart = 16.dp, topEnd = 16.dp)),
+        // BUG 06: the old Modifier.border on the whole sheet was drawn around the sheet's full layout height while the
+        // sheet content scrolls, so its bottom edge cut through a tool row. Only the top edge gets the gold rule now.
+        modifier = Modifier.drawBehind { drawLine(c.accent, androidx.compose.ui.geometry.Offset(16.dp.toPx(), 0f), androidx.compose.ui.geometry.Offset(size.width - 16.dp.toPx(), 0f), 1.dp.toPx()) },
     ) {
         Column(Modifier.padding(horizontal = 14.dp).windowInsetsPadding(WindowInsets.navigationBars).verticalScroll(rememberScrollState())) {
             Text(s.name, color = c.text2, style = MaterialTheme.typography.bodySmall, maxLines = 1)
@@ -177,11 +184,14 @@ fun ActionsSheet(st: WsState, a: DocActions) {
                 Triple(Icons.Outlined.Info, R.string.doc_info) { st.dialog = Dlg.Info },
             )
             BoxWithConstraints(Modifier.fillMaxWidth()) {
-                val cols = if (maxWidth > 560.dp) 6 else 4
-                Column(Modifier.padding(top = 8.dp)) {
+                // BUG 01: bigger icons, whole tile tappable, labels wrap instead of "…"; fewer columns on narrow
+                // screens or with large system font so nothing gets clipped
+                val fs = LocalDensity.current.fontScale
+                val cols = when { maxWidth > 560.dp -> 6; maxWidth < 330.dp || fs >= 1.3f -> 3; else -> 4 }
+                Column(Modifier.padding(top = 8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     items.chunked(cols).forEach { row ->
-                        Row(Modifier.fillMaxWidth()) {
-                            row.forEach { (icon, label, f) -> ToolButton(icon, stringResource(label), { act(f) }, Modifier.weight(1f)) }
+                        Row(Modifier.fillMaxWidth().height(IntrinsicSize.Max), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                            row.forEach { (icon, label, f) -> MenuTile(icon, stringResource(label), { act(f) }, Modifier.weight(1f).fillMaxHeight()) }
                             repeat(cols - row.size) { Spacer(Modifier.weight(1f)) }
                         }
                     }
@@ -794,11 +804,8 @@ private fun FormsDialog(st: WsState, a: DocActions, dismiss: () -> Unit) {
                             if (fi.options.size <= 4) Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                                 fi.options.forEach { o -> SButton(o, { values[fi.name] = o }, selected = values[fi.name] == o) }
                             } else {
-                                var open by remember(fi.name) { mutableStateOf(false) }
-                                Box {
-                                    SButton((values[fi.name]?.ifEmpty { null } ?: "—") + "  ▾", { open = true }, Modifier.fillMaxWidth())
-                                    SMenu(open, { open = false }, fi.options.map { o -> MenuEntry(o) { values[fi.name] = o } })
-                                }
+                                io.github.karlagathon.signumpdf.ui.components.SSelect(values[fi.name]?.ifEmpty { null } ?: "—", fi.options.map { o ->
+                                    io.github.karlagathon.signumpdf.ui.components.SelectEntry(o, values[fi.name] == o) { values[fi.name] = o } }, Modifier.fillMaxWidth())
                             }
                         }
                         FieldType.SIGNATURE -> Hint(stringResource(R.string.cert_sig_field, fi.name))
@@ -837,4 +844,24 @@ fun formatDateTime(d: java.util.Date, kind: Int, pattern: Int, h24: Boolean): St
     val date = java.text.SimpleDateFormat(DATE_PATTERNS[pattern.coerceIn(0, DATE_PATTERNS.size - 1)], loc).format(d)
     val time = java.text.SimpleDateFormat(if (h24) "HH:mm" else "h:mm a", loc).format(d)
     return when (kind) { 1 -> time; 2 -> "$date $time"; else -> date }
+}
+
+
+/** Tile of the document action menu: 32 dp icon, up to 3 lines of label, the whole tile is the touch target. */
+@Composable
+fun MenuTile(icon: androidx.compose.ui.graphics.vector.ImageVector, label: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    val c = LocalSignum.current
+    val shape = RoundedCornerShape(10.dp)
+    Column(
+        modifier.heightIn(min = 84.dp).clip(shape)
+            .clickable(role = androidx.compose.ui.semantics.Role.Button, onClickLabel = label, onClick = onClick)
+            .padding(horizontal = 2.dp, vertical = 8.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Top,
+    ) {
+        Icon(icon, null, tint = c.text, modifier = Modifier.size(32.dp))
+        Spacer(Modifier.height(6.dp))
+        Text(label, color = c.text, fontSize = 12.sp, lineHeight = 14.sp, maxLines = 3, textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+            style = MaterialTheme.typography.bodySmall.copy(hyphens = androidx.compose.ui.text.style.Hyphens.Auto))
+    }
 }

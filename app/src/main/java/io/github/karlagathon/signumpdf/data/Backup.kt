@@ -14,7 +14,8 @@ import java.io.File
  * without the right password nothing in it can be read. Recent-document links are device specific and not included.
  */
 object Backup {
-    private val skip = listOf("recents", "pos_", "perms_asked", "ai_key", "draft_")
+    // device-only data is never in a backup: recents, positions, API key, drafts and the app lock (PIN verifier, lock state)
+    private val skip = listOf("recents", "pos_", "perms_asked", "ai_key", "draft_", "app_lock", "lock_", "onboard_")
 
     fun create(ctx: Context, password: CharArray): ByteArray {
         val root = JSONObject().put("app", "Signum PDF").put("v", 1).put("time", System.currentTimeMillis())
@@ -48,44 +49,87 @@ object Backup {
 
     data class Restored(val settings: Int, val signatures: Int, val certificates: Int, val myData: Int)
 
-    /** Throws [Crypto.WrongPassword] for a wrong password or a damaged file; nothing is changed then. */
-    fun restore(ctx: Context, data: ByteArray, password: CharArray): Restored {
+    class UnsupportedBackup(msg: String) : Exception(msg)
+
+    private class Parsed(
+        val prefs: List<Pair<String, Any>>, val photo: ByteArray?, val myData: List<Pair<String, String>>,
+        val sigs: List<Triple<String, Boolean, ByteArray>>, val certs: List<Triple<ByteArray, String, Boolean>>,
+    )
+
+    /** Decrypts AND fully validates a backup without touching anything. */
+    private fun parse(data: ByteArray, password: CharArray): Parsed {
         val root = JSONObject(String(Crypto.openWithPassword(data, password)))
-        require(root.optString("app") == "Signum PDF") { "not a Signum backup" }
-        val prefs = root.getJSONObject("prefs")
-        val ed = ctx.getSharedPreferences("signum", Context.MODE_PRIVATE).edit()
-        prefs.keys().forEach { k ->
-            val e = prefs.getJSONObject(k)
-            when (e.getString("t")) {
-                "b" -> ed.putBoolean(k, e.getBoolean("v")); "i" -> ed.putInt(k, e.getInt("v")); "l" -> ed.putLong(k, e.getLong("v"))
-                "f" -> ed.putFloat(k, e.getDouble("v").toFloat()); "s" -> ed.putString(k, e.getString("v"))
-                "set" -> ed.putStringSet(k, e.getJSONArray("v").let { a -> (0 until a.length()).map { a.getString(it) }.toSet() })
+        if (root.optString("app") != "Signum PDF") throw UnsupportedBackup("not a Signum backup")
+        if (root.optInt("v", 1) > 1) throw UnsupportedBackup("backup from a newer version")
+        val pj = root.getJSONObject("prefs")
+        val prefs = pj.keys().asSequence().filter { k -> skip.none { k.startsWith(it) } }.map { k ->
+            val e = pj.getJSONObject(k)
+            k to when (e.getString("t")) {
+                "b" -> e.getBoolean("v"); "i" -> e.getInt("v"); "l" -> e.getLong("v"); "f" -> e.getDouble("v").toFloat(); "s" -> e.getString("v")
+                "set" -> e.getJSONArray("v").let { a -> (0 until a.length()).map { a.getString(it) }.toSet() }
+                else -> throw UnsupportedBackup("type")
             }
-        }
-        if (root.has("photo")) {
-            val f = File(ctx.filesDir, "profile.jpg"); f.writeBytes(Base64.decode(root.getString("photo"), Base64.NO_WRAP))
-            ed.putString("p_photo", f.absolutePath)
-        }
-        ed.commit()
-        Prefs.init(ctx)
+        }.toList()
+        val photo = if (root.has("photo")) Base64.decode(root.getString("photo"), Base64.NO_WRAP) else null
         val md = root.optJSONArray("mydata") ?: JSONArray()
-        MyData.put((0 until md.length()).map { md.getJSONObject(it).let { o -> o.getString("k") to o.getString("v") } })
-        var sigs = 0
-        root.optJSONArray("signatures")?.let { a ->
-            for (i in 0 until a.length()) {
-                val o = a.getJSONObject(i)
-                if (SignatureVault.items.any { it.name == o.getString("n") }) continue
-                val s = SignatureVault.addPng(o.getString("n"), Base64.decode(o.getString("png"), Base64.NO_WRAP)); sigs++
-                if (o.optBoolean("d")) SignatureVault.setDefault(s.id)
+        val myData = (0 until md.length()).map { md.getJSONObject(it).let { o -> o.getString("k") to o.getString("v") } }
+        val sa = root.optJSONArray("signatures") ?: JSONArray()
+        val sigs = (0 until sa.length()).map { i -> sa.getJSONObject(i).let { o -> Triple(o.getString("n"), o.optBoolean("d"), Base64.decode(o.getString("png"), Base64.NO_WRAP)) } }
+        val ca = root.optJSONArray("certs") ?: JSONArray()
+        val certs = (0 until ca.length()).map { i -> ca.getJSONObject(i).let { o -> Triple(Base64.decode(o.getString("p12"), Base64.NO_WRAP), o.getString("pw"), o.optBoolean("s")) } }
+        // every certificate must open with its password before anything is applied
+        certs.forEach { (p12, pw, _) -> io.github.karlagathon.signumpdf.sign.SigningIdentity.fromP12(p12, pw.toCharArray()) }
+        return Parsed(prefs, photo, myData, sigs, certs)
+    }
+
+    /** Checks password and file without changing anything (used by tests and before the confirmation). */
+    fun check(data: ByteArray, password: CharArray) { parse(data, password) }
+
+    /**
+     * Throws [Crypto.WrongPassword] for a wrong password or a damaged file, [UnsupportedBackup] for other files.
+     * Atomic: the backup is decrypted and validated completely first; if applying fails half way, the previous
+     * settings, profile photo, my data, signatures and certificates are put back.
+     */
+    fun restore(ctx: Context, data: ByteArray, password: CharArray): Restored {
+        val p = parse(data, password)
+        val sp = ctx.getSharedPreferences("signum", Context.MODE_PRIVATE)
+        val oldPrefs = HashMap(sp.all)
+        val photoFile = File(ctx.filesDir, "profile.jpg")
+        val oldPhoto = if (photoFile.exists()) photoFile.readBytes() else null
+        val oldMyData = MyData.items.toList()
+        val addedSigs = ArrayList<String>(); val addedCerts = ArrayList<String>()
+        try {
+            val ed = sp.edit()
+            p.prefs.forEach { (k, v) ->
+                @Suppress("UNCHECKED_CAST")
+                when (v) { is Boolean -> ed.putBoolean(k, v); is Int -> ed.putInt(k, v); is Long -> ed.putLong(k, v); is Float -> ed.putFloat(k, v); is String -> ed.putString(k, v); is Set<*> -> ed.putStringSet(k, v as Set<String>) }
             }
-        }
-        var certs = 0
-        root.optJSONArray("certs")?.let { a ->
-            for (i in 0 until a.length()) {
-                val o = a.getJSONObject(i)
-                runCatching { CertStore.add(Base64.decode(o.getString("p12"), Base64.NO_WRAP), o.getString("pw").toCharArray(), o.optBoolean("s")) }.onSuccess { certs++ }
+            if (p.photo != null) { photoFile.writeBytes(p.photo); ed.putString("p_photo", photoFile.absolutePath) }
+            if (!ed.commit()) error("prefs")
+            Prefs.init(ctx)
+            MyData.put(p.myData)
+            for ((n, def, png) in p.sigs) {
+                if (SignatureVault.items.any { it.name == n }) continue
+                val sg = SignatureVault.addPng(n, png); addedSigs += sg.id
+                if (def) SignatureVault.setDefault(sg.id)
             }
+            for ((p12, pw, self) in p.certs) addedCerts += CertStore.add(p12, pw.toCharArray(), self).id
+        } catch (e: Throwable) {
+            // roll back to exactly what was there before
+            runCatching {
+                val ed = sp.edit().clear()
+                oldPrefs.forEach { (k, v) ->
+                    @Suppress("UNCHECKED_CAST")
+                    when (v) { is Boolean -> ed.putBoolean(k, v); is Int -> ed.putInt(k, v); is Long -> ed.putLong(k, v); is Float -> ed.putFloat(k, v); is String -> ed.putString(k, v); is Set<*> -> ed.putStringSet(k, v as Set<String>) }
+                }
+                ed.commit(); Prefs.init(ctx)
+            }
+            runCatching { if (oldPhoto != null) photoFile.writeBytes(oldPhoto) else if (p.photo != null) photoFile.delete() }
+            runCatching { MyData.put(oldMyData) }
+            addedSigs.forEach { runCatching { SignatureVault.delete(it) } }
+            addedCerts.forEach { runCatching { CertStore.delete(it) } }
+            throw e
         }
-        return Restored(prefs.length(), sigs, certs, md.length())
+        return Restored(p.prefs.size, addedSigs.size, addedCerts.size, p.myData.size)
     }
 }

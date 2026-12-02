@@ -1,5 +1,14 @@
 package io.github.karlagathon.signumpdf.ui.components
 
+import androidx.compose.material.icons.outlined.Check
+import androidx.compose.material.icons.outlined.KeyboardArrowDown
+import androidx.compose.material.icons.outlined.KeyboardArrowUp
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.foundation.layout.height
+import androidx.compose.ui.platform.testTag
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -91,16 +100,30 @@ fun SignumTopBar(
     }
 }
 
-/** Brand mark for the home bar: "Signum" + outlined red PDF box. Compact on purpose. */
+/**
+ * Brand mark for the home bar: "Signum" + outlined red PDF box, and under it one thin gold line with PREMIUM centred.
+ * The second line is exactly as wide as the first (IntrinsicSize.Max): it starts under "S" and ends at the PDF box.
+ * PREMIUM is a visual label only (no tier, no purchase).
+ */
 @Composable
 fun Wordmark(modifier: Modifier = Modifier) {
     val c = LocalSignum.current
-    Row(modifier.semantics(mergeDescendants = true) {}, verticalAlignment = Alignment.CenterVertically) {
-        Text("Signum", color = c.text, fontSize = 24.sp, fontWeight = FontWeight.Bold)
-        Spacer(Modifier.width(6.dp))
-        Box(
-            Modifier.border(1.5.dp, c.brandRed, RoundedCornerShape(5.dp)).padding(horizontal = 5.dp, vertical = 1.dp)
-        ) { Text("PDF", color = c.brandRed, fontSize = 14.sp, fontWeight = FontWeight.Bold) }
+    Box(modifier) {
+        Column(Modifier.width(IntrinsicSize.Max).semantics(mergeDescendants = true) {}) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text("Signum", color = c.text, fontSize = 24.sp, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false)
+                Spacer(Modifier.width(6.dp))
+                Box(
+                    Modifier.border(1.5.dp, c.brandRed, RoundedCornerShape(5.dp)).padding(horizontal = 5.dp, vertical = 1.dp)
+                ) { Text("PDF", color = c.brandRed, fontSize = 14.sp, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false) }
+            }
+            Row(Modifier.fillMaxWidth().testTag("premium_line"), verticalAlignment = Alignment.CenterVertically) {
+                Box(Modifier.weight(1f).height(1.dp).background(c.accent))
+                Text("PREMIUM", color = c.accent, fontSize = 11.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 1.5.sp,
+                    maxLines = 1, softWrap = false, modifier = Modifier.padding(horizontal = 6.dp))
+                Box(Modifier.weight(1f).height(1.dp).background(c.accent))
+            }
+        }
     }
 }
 
@@ -235,9 +258,53 @@ fun SMenu(expanded: Boolean, onDismiss: () -> Unit, entries: List<MenuEntry>) {
     DropdownMenu(
         expanded = expanded, onDismissRequest = onDismiss,
         containerColor = c.surface2, border = BorderStroke(Dims.border, c.accent), shape = RoundedCornerShape(12.dp),
+        modifier = Modifier.widthIn(min = 220.dp),
     ) {
         entries.forEach { e ->
-            DropdownMenuItem(text = { Text(e.label, color = c.text) }, onClick = { onDismiss(); e.onClick() })
+            DropdownMenuItem(text = { Text(e.label, color = c.text) }, onClick = { onDismiss(); e.onClick() }, modifier = Modifier.heightIn(min = 48.dp))
+        }
+    }
+}
+
+data class SelectEntry(val label: String, val selected: Boolean, val onClick: () -> Unit)
+
+/**
+ * Full-width select (BUG 07): anchor button with chevron; the popup has exactly the anchor's width, full-width rows,
+ * dividers and a check mark at the selected row. Material positions it above or below depending on space.
+ */
+@Composable
+fun SSelect(current: String, entries: List<SelectEntry>, modifier: Modifier = Modifier, testTag: String? = null) {
+    val c = LocalSignum.current
+    var open by remember { mutableStateOf(false) }
+    var w by remember { mutableIntStateOf(0) }
+    val density = LocalDensity.current
+    val shape = RoundedCornerShape(12.dp)
+    Box(modifier) {
+        Row(
+            Modifier.fillMaxWidth().heightIn(min = 52.dp).onSizeChanged { w = it.width }.clip(shape)
+                .background(c.surface).border(Dims.border, c.accent, shape)
+                .clickable(role = Role.DropdownList) { open = !open }
+                .then(if (testTag != null) Modifier.testTag(testTag) else Modifier)
+                .padding(horizontal = 16.dp, vertical = 10.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(current, color = c.text, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
+            Icon(if (open) Icons.Outlined.KeyboardArrowUp else Icons.Outlined.KeyboardArrowDown, null, tint = c.text2)
+        }
+        DropdownMenu(
+            expanded = open, onDismissRequest = { open = false },
+            modifier = Modifier.width(with(density) { w.toDp() }),
+            containerColor = c.surface2, border = BorderStroke(Dims.border, c.accent), shape = shape,
+        ) {
+            entries.forEachIndexed { i, e ->
+                if (i > 0) HorizontalDivider(color = c.separator, thickness = Dims.border)
+                DropdownMenuItem(
+                    text = { Text(e.label, color = c.text, fontWeight = if (e.selected) FontWeight.SemiBold else FontWeight.Normal) },
+                    trailingIcon = if (e.selected) ({ Icon(Icons.Outlined.Check, null, tint = c.accent) }) else null,
+                    onClick = { open = false; e.onClick() },
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp),
+                )
+            }
         }
     }
 }

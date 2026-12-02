@@ -53,6 +53,8 @@ object App {
     var info by mutableStateOf<String?>(null)
     /** privacy mode: app content hidden until biometric / PIN unlock */
     var locked by mutableStateOf(false)
+    /** sensitive action waiting for the user to unlock again (app lock) */
+    var reauth by mutableStateOf<(() -> Unit)?>(null)
     var activity: Activity? = null
     lateinit var appCtx: Context
 

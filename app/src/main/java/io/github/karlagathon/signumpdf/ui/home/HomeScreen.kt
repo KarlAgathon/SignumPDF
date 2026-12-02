@@ -142,8 +142,13 @@ fun HomeScreen() {
     var renameTarget by remember { mutableStateOf<RecentDoc?>(null) }
     var drafts by remember { mutableStateOf(Sessions.recoverable(ctx)) }
     var tab by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(0) }
+    // first start (and once after the update to 1.1.1): "Protect your Signum", then the permissions
+    var askLock by remember { mutableStateOf(!io.github.karlagathon.signumpdf.ui.lock.AppLock.onboardingDone && !underTest()) }
     var askPerms by remember { mutableStateOf(!io.github.karlagathon.signumpdf.data.Prefs.permsAsked && !underTest()) }
-    if (askPerms) PermissionsDialog { io.github.karlagathon.signumpdf.data.Prefs.permsAsked = true; askPerms = false }
+    if (askLock) androidx.compose.ui.window.Dialog({ }, androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false, dismissOnClickOutside = false)) {
+        io.github.karlagathon.signumpdf.ui.lock.ProtectScreen(onboarding = true) { if (!io.github.karlagathon.signumpdf.ui.lock.AppLock.onboardingDone) io.github.karlagathon.signumpdf.ui.lock.AppLock.skipSetup(); askLock = false }
+    }
+    else if (askPerms) PermissionsDialog { io.github.karlagathon.signumpdf.data.Prefs.permsAsked = true; askPerms = false }
 
     val pickPdf = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri -> uri?.let { afterPick(pending, it) } }
     val pickPrintable = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri -> uri?.let { QuickPrint.printUri(it) } }

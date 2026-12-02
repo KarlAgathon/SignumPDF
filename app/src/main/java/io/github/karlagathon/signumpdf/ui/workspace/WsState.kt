@@ -60,6 +60,7 @@ sealed interface Dlg {
     data class Comment(val sel: TextSel) : Dlg
     data object RedactConfirm : Dlg
     data object CertSign : Dlg
+    data object RedactPending : Dlg
     data class Verify(val results: List<io.github.karlagathon.signumpdf.sign.SigCheck>) : Dlg
     data object Stamp : Dlg
     data object RepeatMonth : Dlg
@@ -106,6 +107,10 @@ class WsState(val s: DocumentSession, initialMode: WsMode) {
     var shapeColor by mutableIntStateOf(0xFF1A237E.toInt())
     var shapeWidth by mutableFloatStateOf(2f)
     var markColor by mutableIntStateOf(0xFFFFEB3B.toInt())
+    /** BUG 08: until the user picks a colour, highlight is yellow and underline / strike-through are red (shown in the menu) */
+    var markColorChosen by mutableStateOf(false)
+    fun markupColor(type: io.github.karlagathon.signumpdf.pdf.MarkupType): Int =
+        if (type == io.github.karlagathon.signumpdf.pdf.MarkupType.HIGHLIGHT || markColorChosen) markColor else 0xFFD32F2F.toInt()
     var sigWarned = false
     var pageTexts: Pair<String, List<String>>? = null
 

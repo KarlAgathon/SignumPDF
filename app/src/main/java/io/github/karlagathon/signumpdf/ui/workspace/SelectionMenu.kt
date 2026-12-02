@@ -62,6 +62,7 @@ import java.util.Locale
 @Composable
 fun SelectionMenu(
     color: Int,
+    colorFor: (io.github.karlagathon.signumpdf.pdf.MarkupType) -> Int = { color },
     canEdit: Boolean,
     speaking: Boolean,
     onComment: () -> Unit,
@@ -84,9 +85,10 @@ fun SelectionMenu(
         if (canEdit) Row(Modifier.padding(horizontal = 4.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
             if (canEdit) {
                 MenuIcon(Icons.Outlined.ChatBubbleOutline, stringResource(R.string.comment), onComment)
-                MenuIcon(Icons.Outlined.HighlightAlt, stringResource(R.string.highlight), onHighlight)
-                MenuIcon(Icons.Outlined.FormatUnderlined, stringResource(R.string.underline), onUnderline)
-                MenuIcon(Icons.Outlined.FormatStrikethrough, stringResource(R.string.strikeout), onStrike)
+                // each markup button shows the colour it will really use (colour bar under the icon)
+                MenuIcon(Icons.Outlined.HighlightAlt, stringResource(R.string.highlight), onHighlight, colorFor(io.github.karlagathon.signumpdf.pdf.MarkupType.HIGHLIGHT))
+                MenuIcon(Icons.Outlined.FormatUnderlined, stringResource(R.string.underline), onUnderline, colorFor(io.github.karlagathon.signumpdf.pdf.MarkupType.UNDERLINE))
+                MenuIcon(Icons.Outlined.FormatStrikethrough, stringResource(R.string.strikeout), onStrike, colorFor(io.github.karlagathon.signumpdf.pdf.MarkupType.STRIKEOUT))
                 val cd = stringResource(R.string.sel_colour)
                 Box(
                     Modifier.padding(8.dp).size(24.dp).clip(CircleShape).background(Color(color)).border(1.dp, c.text2, CircleShape)
@@ -95,6 +97,7 @@ fun SelectionMenu(
             }
         }
         if (palette) {
+            Text(stringResource(R.string.sel_colour_scope), color = c.text2, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(horizontal = 12.dp, vertical = 2.dp))
             Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 8.dp, vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 PALETTE.forEach { p ->
                     Box(
@@ -118,10 +121,11 @@ fun SelectionMenu(
 }
 
 @Composable
-private fun MenuIcon(icon: ImageVector, label: String, onClick: () -> Unit) {
+private fun MenuIcon(icon: ImageVector, label: String, onClick: () -> Unit, swatch: Int? = null) {
     val c = LocalSignum.current
-    Box(Modifier.clip(RoundedCornerShape(8.dp)).clickable(onClick = onClick).padding(10.dp)) {
+    Column(Modifier.clip(RoundedCornerShape(8.dp)).clickable(onClick = onClick).padding(horizontal = 10.dp, vertical = 7.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         Icon(icon, label, tint = c.text, modifier = Modifier.size(22.dp))
+        if (swatch != null) Box(Modifier.padding(top = 3.dp).size(18.dp, 3.dp).clip(RoundedCornerShape(2.dp)).background(Color(swatch)).testTag("swatch_$label"))
     }
 }
 

@@ -1,5 +1,8 @@
 package io.github.karlagathon.signumpdf.ui.settings
 
+import androidx.compose.ui.platform.testTag
+import io.github.karlagathon.signumpdf.ui.components.SelectEntry
+import io.github.karlagathon.signumpdf.ui.components.SSelect
 import android.app.LocaleManager
 import android.content.Intent
 import android.os.Build
@@ -76,21 +79,17 @@ fun SettingsScreen() {
             if (showPerms) io.github.karlagathon.signumpdf.ui.home.PermissionsDialog { showPerms = false }
 
             SectionTitle(stringResource(R.string.language))
-            if (Build.VERSION.SDK_INT >= 33) {
-                val lm = ctx.getSystemService(LocaleManager::class.java)
-                val cur = lm?.applicationLocales?.toLanguageTags().orEmpty()
+            run {
                 val langs = listOf(Triple("", "🌐", R.string.lang_system), Triple("bs", "🇧🇦", R.string.lang_bs), Triple("de", "🇩🇪", R.string.lang_de), Triple("en", "🇬🇧", R.string.lang_en))
-                var langOpen by remember { mutableStateOf(false) }
-                val now = langs.firstOrNull { cur.startsWith(it.first) && it.first.isNotEmpty() } ?: langs[0]
-                Box {
-                    SButton("${now.second}  ${stringResource(now.third)}  ▾", { langOpen = true }, Modifier.fillMaxWidth())
-                    SMenu(langOpen, { langOpen = false }, langs.map { (tag, flag, l) ->
-                        MenuEntry("$flag  ${ctx.getString(l)}") { lm?.applicationLocales = if (tag.isEmpty()) LocaleList.getEmptyLocaleList() else LocaleList.forLanguageTags(tag) }
-                    })
-                }
-            } else Hint(stringResource(R.string.lang_follows_system))
+                val cur = io.github.karlagathon.signumpdf.data.AppLang.current(ctx)
+                val now = langs.firstOrNull { it.first == cur } ?: langs[0]
+                SSelect("${now.second}  ${stringResource(now.third)}", langs.map { (tag, flag, l) ->
+                    // native names (Bosanski, Deutsch, English) on purpose; only "System" is translated
+                    SelectEntry("$flag  ${ctx.getString(l)}", tag == now.first) { io.github.karlagathon.signumpdf.data.AppLang.set(ctx, tag) }
+                }, Modifier.fillMaxWidth(), testTag = "lang_select")
+            }
 
-            SectionTitle(stringResource(R.string.saving))
+            SectionTitle(stringResource(R.string.settings_saving_section))
             SwitchRow(stringResource(R.string.keep_signatures_editable), stringResource(R.string.keep_signatures_editable_sub), !Prefs.flattenOnSave) { Prefs.setFlatten(!it) }
 
             SectionTitle(stringResource(R.string.my_signatures))
@@ -103,11 +102,31 @@ fun SettingsScreen() {
                 runCatching { ctx.startActivity(Intent(Settings.ACTION_PRINT_SETTINGS)) }.onFailure { App.toast(App.str(R.string.print_settings_unavailable)) }
             }, Modifier.fillMaxWidth())
 
-            SectionTitle(stringResource(R.string.privacy))
-            SwitchRow(stringResource(R.string.app_lock), stringResource(R.string.app_lock_sub), Prefs.appLock) { on ->
-                // confirm with the screen lock first, so nobody locks the owner out
-                io.github.karlagathon.signumpdf.ui.sign.VaultGate.authenticate({ Prefs.putAppLock(on); (App.activity as? MainActivity)?.setSecure(on) }, {}, R.string.unlock_app)
+            SectionTitle(stringResource(R.string.security))
+            run {
+                val L = io.github.karlagathon.signumpdf.ui.lock.AppLock
+                var protect by remember { mutableStateOf(false) }
+                val status = when {
+                    L.bio && L.pin -> stringResource(R.string.lock_status_bio_pin)
+                    L.bio -> stringResource(R.string.lock_status_bio)
+                    L.pin -> stringResource(R.string.lock_status_pin)
+                    else -> stringResource(R.string.lock_status_off)
+                }
+                Text(stringResource(R.string.app_lock_title) + ": " + status, color = c.text, modifier = Modifier.padding(vertical = 6.dp).testTag("lock_status"))
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    SButton(stringResource(if (L.enabled) R.string.lock_change else R.string.lock_setup), { L.confirmIfLocked { protect = true } }, Modifier.weight(1f))
+                    if (L.enabled) SButton(stringResource(R.string.lock_turn_off), { L.confirmIfLocked { L.disable(); App.toast(App.str(R.string.lock_off_done)) } }, Modifier.weight(1f), outlined = false)
+                }
+                if (protect) androidx.compose.ui.window.Dialog({ protect = false }, androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
+                    io.github.karlagathon.signumpdf.ui.lock.ProtectScreen(onboarding = false) { protect = false }
+                }
             }
+            SwitchRow(stringResource(R.string.app_lock), stringResource(R.string.app_lock_sub), Prefs.appLock) { on ->
+                val apply = { Prefs.putAppLock(on); (App.activity as? MainActivity)?.setSecure(on) }
+                if (on) apply() else io.github.karlagathon.signumpdf.ui.lock.AppLock.confirmIfLocked(apply)
+            }
+
+            SectionTitle(stringResource(R.string.privacy))
             SwitchRow(stringResource(R.string.keep_history), stringResource(R.string.keep_history_sub), Prefs.keepHistory) { Prefs.setKeepHistory(it) }
             SButton(stringResource(R.string.clear_temp), {
                 listOf("share", "print", "export", "camera", "tmp").forEach { File(ctx.cacheDir, it).deleteRecursively() }

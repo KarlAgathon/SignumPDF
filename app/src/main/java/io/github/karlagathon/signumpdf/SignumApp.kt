@@ -6,10 +6,15 @@ import io.github.karlagathon.signumpdf.data.Prefs
 import java.io.File
 
 class SignumApp : Application() {
+    override fun attachBaseContext(base: android.content.Context) { super.attachBaseContext(io.github.karlagathon.signumpdf.data.AppLang.wrap(base)) }
+
     override fun onCreate() {
         super.onCreate()
         PDFBoxResourceLoader.init(applicationContext)
         Prefs.init(this)
+        io.github.karlagathon.signumpdf.ui.lock.AppLock.init(this)
+        // fresh process (cold start, also after Android ended the app in the background): locked if a lock is set
+        io.github.karlagathon.signumpdf.ui.App.locked = io.github.karlagathon.signumpdf.ui.lock.AppLock.enabled
         io.github.karlagathon.signumpdf.pdf.PdfTools.author = Prefs.profileName
         io.github.karlagathon.signumpdf.ui.App.appCtx = applicationContext
         io.github.karlagathon.signumpdf.pdf.PdfEngine.init(this)

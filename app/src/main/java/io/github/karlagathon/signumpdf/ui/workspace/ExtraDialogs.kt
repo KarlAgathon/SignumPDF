@@ -57,7 +57,8 @@ import java.text.DateFormat
 
 /** Stamps and initials drawn as a PNG (transparent background) that is placed like an image. */
 object Stamps {
-    val PRESETS = listOf("GEPRÜFT", "ERLEDIGT", "KOPIE", "BEZAHLT", "EINGEGANGEN", "ENTWURF", "VERTRAULICH", "APPROVED", "PAID", "PREGLEDANO", "PLAĆENO")
+    /** built-in stamps in the app language (custom text stays exactly as typed) */
+    val PRESET_IDS = listOf(R.string.stamp_checked, R.string.stamp_done, R.string.stamp_copy, R.string.stamp_paid, R.string.stamp_received, R.string.stamp_draft, R.string.stamp_confidential)
     val COLORS = listOf(0xFFC62828.toInt(), 0xFF1565C0.toInt(), 0xFF2E7D32.toInt(), 0xFF212121.toInt())
 
     fun initials(name: String) = name.split(Regex("\\s+")).filter { it.isNotEmpty() }.joinToString("") { it.first().uppercase() }.take(4)
@@ -119,6 +120,12 @@ fun ExtraDialogs(st: WsState, a: DocActions, list: LazyListState, scope: Corouti
             }
         }
 
+        Dlg.RedactPending -> SignumDialog(stringResource(R.string.redact_pending_title), dismiss, stringResource(R.string.redact_apply), {
+            st.dialog = null; a.applyRedaction()
+        }) {
+            Text(stringResource(R.string.redact_pending_text), color = c.text)
+        }
+
         is Dlg.Verify -> SignumDialog(stringResource(R.string.t_verify), dismiss, dismissLabel = stringResource(R.string.close)) {
             if (d.results.isEmpty()) Text(stringResource(R.string.verify_none), color = c.text)
             d.results.forEachIndexed { i, r ->
@@ -139,7 +146,8 @@ fun ExtraDialogs(st: WsState, a: DocActions, list: LazyListState, scope: Corouti
         }
 
         Dlg.Stamp -> {
-            var text by remember { mutableStateOf(Stamps.PRESETS[0]) }
+            val presets = Stamps.PRESET_IDS.map { stringResource(it) }
+            var text by remember { mutableStateOf(presets[0]) }
             var color by remember { mutableStateOf(Stamps.COLORS[0]) }
             var framed by remember { mutableStateOf(true) }
             var withDate by remember { mutableStateOf(true) }
@@ -150,7 +158,7 @@ fun ExtraDialogs(st: WsState, a: DocActions, list: LazyListState, scope: Corouti
             }, confirmEnabled = text.isNotBlank()) {
                 Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     if (ini.isNotEmpty()) SButton(ini, { text = ini; framed = false; withDate = false }, selected = text == ini)
-                    Stamps.PRESETS.forEach { p -> SButton(p, { text = p }, selected = text == p, outlined = false) }
+                    presets.forEach { p -> SButton(p, { text = p }, selected = text == p, outlined = false) }
                 }
                 STextField(text, { text = it }, stringResource(R.string.stamp_text))
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {

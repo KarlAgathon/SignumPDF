@@ -335,7 +335,7 @@ fun WorkspaceScreen(scr: Screen.Workspace) {
                     val lineChars = sc.chars.filter { it.run == sc.chars[hitChar].run }
                     val run = io.github.karlagathon.signumpdf.pdf.TextRun(emptyList(), "", io.github.karlagathon.signumpdf.pdf.RectF2(lineChars.minOf { it.box.left }, lineChars.minOf { it.box.top }, lineChars.maxOf { it.box.right }, lineChars.maxOf { it.box.bottom }), "", 0f, true)
                     val type = when (st.tool) { Tool.HIGHLIGHT -> MarkupType.HIGHLIGHT; Tool.UNDERLINE -> MarkupType.UNDERLINE; else -> MarkupType.STRIKEOUT }
-                    val color = if (type == MarkupType.HIGHLIGHT || st.markColor != 0xFFFFEB3B.toInt()) st.markColor else 0xFFD32F2F.toInt()
+                    val color = st.markupColor(type)
                     App.launchBusy(App.str(R.string.applying)) { s.commitNative { a, b -> PdfTools.addMarkup(a, b, page, run.bounds, type, color) } }
                 }
                 Tool.NOTE -> st.dialog = Dlg.Note(page, x, y)
@@ -527,12 +527,12 @@ fun WorkspaceScreen(scr: Screen.Workspace) {
                             selMenu = st.textSel?.takeIf { it.page == i && !st.selDragging && st.dialog == null && !st.sheet }?.let { ts ->
                                 {
                                     SelectionMenu(
-                                        color = st.markColor, canEdit = s.info?.canModify != false, speaking = speaking,
+                                        color = st.markColor, colorFor = { t -> st.markupColor(t) }, canEdit = s.info?.canModify != false, speaking = speaking,
                                         onComment = { st.dialog = Dlg.Comment(ts) },
                                         onHighlight = { actions.markSelection(ts, MarkupType.HIGHLIGHT, null) },
                                         onUnderline = { actions.markSelection(ts, MarkupType.UNDERLINE, null) },
                                         onStrike = { actions.markSelection(ts, MarkupType.STRIKEOUT, null) },
-                                        onColor = { st.markColor = it },
+                                        onColor = { st.markColor = it; st.markColorChosen = true },
                                         onEdit = { actions.editSelection(ts) },
                                         onErase = { actions.eraseSelection(ts) },
                                         onCopy = { actions.copySelection(ts) },
