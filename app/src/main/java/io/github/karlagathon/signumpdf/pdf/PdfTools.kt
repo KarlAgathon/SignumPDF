@@ -154,7 +154,7 @@ object PdfTools {
      * One page per image. a4 = A4 portrait/landscape with margin, otherwise page = image aspect.
      * [embedJpeg]: upright JPEG files made by the app are put into the PDF as they are (no second lossy encoding).
      */
-    fun imagesToPdf(images: List<File>, out: File, a4: Boolean, quality: Float, progress: (Int) -> Unit = {}, embedJpeg: Boolean = false) {
+    fun imagesToPdf(images: List<File>, out: File, a4: Boolean, quality: Float, embedJpeg: Boolean = false, progress: (Int) -> Unit = {}) {
         PDDocument().use { d ->
             images.forEachIndexed { i, f ->
                 val jpegAsIs = embedJpeg && (f.name.endsWith(".jpg", true) || f.name.endsWith(".jpeg", true))
