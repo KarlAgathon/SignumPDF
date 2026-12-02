@@ -179,6 +179,276 @@ class Release111UnitTest {
         assertTrue(ScanSession.load(ctx).isEmpty())
     }
 
+    @Test fun monochromeScanEmbedsOriginalResolutionAsOneBitImage() {
+        val output = File(dir, "mono.pdf")
+        PdfTools.scanPagesToPdf(1, output, a4 = true) {
+            val bitmap = Bitmap.createBitmap(13, 9, Bitmap.Config.ARGB_8888)
+            bitmap.eraseColor(android.graphics.Color.WHITE)
+            bitmap.setPixel(4, 4, android.graphics.Color.BLACK)
+            Triple(bitmap, true, 0.90f)
+        }
+        PdfEngine.withDoc(output) { document ->
+            val resources = document.getPage(0).resources
+            val image = resources.getXObject(resources.xObjectNames.single()) as PDImageXObject
+            assertEquals(1, image.bitsPerComponent)
+            assertEquals(13, image.width)
+            assertEquals(9, image.height)
+            assertEquals(android.graphics.Color.BLACK, image.image.getPixel(4, 4))
+            assertEquals(android.graphics.Color.WHITE, image.image.getPixel(3, 4))
+        }
+    }
+
+    @Test fun everyNewScanSessionDefaultsToDocumentBlackAndWhite() {
+        repeat(3) { session ->
+            val pages = List(3) { page ->
+                val file = ScanSession.newFile(ctx, if (page == 1) "g" else "p").apply { writeBytes(byteArrayOf(1)) }
+                ScanSession.Page(file.absolutePath)
+            }
+            ScanSession.save(ctx, pages)
+            assertEquals("Session $session", List(3) { "DOCUMENT_BW" }, ScanSession.load(ctx).map { it.filter })
+            ScanSession.clear(ctx)
+        }
+    }
+
+    @Test fun relockTimeoutsUseTimeSinceBackground() {
+        val backgroundAt = 123_456L
+        val values = listOf(0L, 30_000L, 120_000L, 300_000L, 600_000L, 900_000L, 1_800_000L, 3_600_000L)
+        val timeouts = io.github.karlagathon.signumpdf.ui.lock.RelockTimeout.entries
+        timeouts.dropLast(1).zip(values).forEach { (option, delay) ->
+            assertFalse(option.name, option.elapsedSince(backgroundAt, backgroundAt + delay - 1))
+            assertTrue(option.name, option.elapsedSince(backgroundAt, backgroundAt + delay))
+        }
+        assertFalse(timeouts.last().elapsedSince(backgroundAt, Long.MAX_VALUE))
+    }
+
+    @Test fun inlineImageAndNearbyPathsAreSelectedIndependently() {
+        val src = File(dir, "graphic.pdf")
+        val edited = File(dir, "removed.pdf")
+        PDDocument().use { document ->
+            val page = PDPage(PDRectangle(200f, 200f))
+            document.addPage(page)
+            val stream = com.tom_roush.pdfbox.pdmodel.common.PDStream(document)
+            stream.createOutputStream().use {
+                it.write("q 15 0 0 15 30 30 cm BI /W 1 /H 1 /BPC 8 /CS /RGB ID ".toByteArray())
+                it.write(byteArrayOf(120, 110, 100))
+                it.write(" EI Q 100 100 10 10 re f 113 100 10 10 re f".toByteArray())
+            }
+            page.setContents(stream)
+            document.save(src)
+        }
+        val graphics = io.github.karlagathon.signumpdf.pdf.Graphics
+        val image = graphics.objectAt(src, 0, 35f, 165f)!!
+        assertTrue(image.items.single().image)
+        val paths = graphics.objectAt(src, 0, 105f, 95f)!!
+        assertEquals(2, paths.items.size)
+        graphics.transform(src, edited, image, null)
+        assertEquals(null, graphics.objectAt(edited, 0, 35f, 165f))
+        assertEquals(2, graphics.objectAt(edited, 0, 105f, 95f)!!.items.size)
+    }
+
+    @Test fun coverUsesPageContentAndRetainsTextBelow() {
+        val source = File(dir, "paper.pdf")
+        val covered = File(dir, "cover.pdf")
+        PDDocument().use { document ->
+            val page = PDPage(PDRectangle(200f, 200f))
+            document.addPage(page)
+            PDPageContentStream(document, page).use { stream ->
+                stream.beginText()
+                stream.setFont(PdfEngine.loadFont(document), 12f)
+                stream.newLineAtOffset(20f, 145f)
+                stream.showText("Underlying")
+                stream.endText()
+            }
+            document.save(source)
+        }
+        val overlay = io.github.karlagathon.signumpdf.pdf.Overlay(
+            "cover", io.github.karlagathon.signumpdf.pdf.OverlayKind.WHITEOUT, 0,
+            60f, 50f, 90f, 24f, color = 0xffc7b48a.toInt(),
+        )
+        PdfEngine.export(source, covered, listOf(overlay), { null }, stampSignatures = false)
+        PdfEngine.withDoc(covered) { document ->
+            val page = document.getPage(0)
+            assertTrue(page.annotations.isEmpty())
+            assertTrue(PDFTextStripper().getText(document).contains("Underlying"))
+            assertTrue(PdfEngine.tokens(page).list.any { (it as? com.tom_roush.pdfbox.contentstream.operator.Operator)?.name == "f" })
+        }
+    }
+
+    @Test fun astralPageOneImageIsRemovedWhenFixtureIsProvided() {
+        val path = System.getenv("SIGNUM_ASTRAL_FIXTURE")
+        org.junit.Assume.assumeTrue("Set SIGNUM_ASTRAL_FIXTURE to run Astral regression", path != null)
+        val source = File(checkNotNull(path))
+        assertTrue("Astral fixture is unavailable", source.isFile)
+        val expanded = File(dir, "astral-expanded.pdf")
+        val edited = File(dir, "astral-edited.pdf")
+        val graphics = io.github.karlagathon.signumpdf.pdf.Graphics
+        assertTrue(PdfTools.inlineForms(source, expanded, 0))
+
+        val bounds = PdfEngine.withDoc(expanded) { document ->
+            val page = document.getPage(0)
+            graphics.items(page, PdfEngine.geom(page), PdfEngine.tokens(page)).single { it.image }.bounds
+        }
+        val candidates = listOf(0.5f, 0.25f, 0.75f).flatMap { x ->
+            listOf(0.5f, 0.25f, 0.75f).map { y ->
+                graphics.objectAt(expanded, 0, bounds.left + bounds.width * x, bounds.top + bounds.height * y)
+            }
+        }
+        val image = candidates.filterNotNull().first { it.items.singleOrNull()?.image == true }
+        graphics.transform(expanded, edited, image, null)
+        PdfEngine.withDoc(edited) { document ->
+            val page = document.getPage(0)
+            val resources = page.resources
+            assertFalse(resources.xObjectNames.any { resources.getXObject(it) is PDImageXObject })
+            assertTrue(graphics.items(page, PdfEngine.geom(page), PdfEngine.tokens(page)).none { it.image })
+        }
+    }
+
+    @Test fun removingImageFromNestedFormDoesNotChangeOtherPage() {
+        val src = File(dir, "nested.pdf")
+        val expanded = File(dir, "expanded.pdf")
+        val edited = File(dir, "edited.pdf")
+        PDDocument().use { document ->
+            val image = Bitmap.createBitmap(8, 8, Bitmap.Config.ARGB_8888)
+            val objectImage = LosslessFactory.createFromImage(document, image)
+            image.recycle()
+            val inner = com.tom_roush.pdfbox.pdmodel.graphics.form.PDFormXObject(document).apply {
+                resources = com.tom_roush.pdfbox.pdmodel.PDResources()
+                bBox = PDRectangle(100f, 100f)
+            }
+            inner.cosObject.createOutputStream().use { stream ->
+                val name = inner.resources.add(objectImage)
+                stream.write("q 50 0 0 50 10 10 cm /${name.name} Do Q".toByteArray())
+            }
+            val outer = com.tom_roush.pdfbox.pdmodel.graphics.form.PDFormXObject(document).apply {
+                resources = com.tom_roush.pdfbox.pdmodel.PDResources()
+                bBox = PDRectangle(100f, 100f)
+            }
+            outer.cosObject.createOutputStream().use { stream ->
+                val name = outer.resources.add(inner)
+                stream.write("q 1 0 0 1 5 5 cm /${name.name} Do Q".toByteArray())
+            }
+            repeat(2) {
+                val page = PDPage(PDRectangle(200f, 200f))
+                document.addPage(page)
+                PDPageContentStream(document, page).use { it.drawForm(outer) }
+            }
+            document.save(src)
+        }
+        assertTrue(PdfTools.inlineForms(src, expanded, 0))
+        val selected = io.github.karlagathon.signumpdf.pdf.Graphics.objectAt(expanded, 0, 40f, 160f)
+        assertNotNull(selected)
+        assertTrue(selected!!.items.single().image)
+        io.github.karlagathon.signumpdf.pdf.Graphics.transform(expanded, edited, selected, null)
+        assertEquals(null, io.github.karlagathon.signumpdf.pdf.Graphics.objectAt(edited, 0, 40f, 160f))
+        PdfEngine.withDoc(edited) { document ->
+            assertFalse(document.getPage(0).resources.xObjectNames.iterator().hasNext())
+            assertTrue(document.getPage(1).resources.xObjectNames.iterator().hasNext())
+        }
+        val untouched = File(dir, "other-page.pdf")
+        assertTrue(PdfTools.inlineForms(edited, untouched, 1))
+        assertNotNull(io.github.karlagathon.signumpdf.pdf.Graphics.objectAt(untouched, 1, 40f, 160f))
+    }
+
+    @Test fun dateHintsRespectAcrobatFormatAndLanguage() {
+        val date = java.util.Calendar.getInstance().apply {
+            clear()
+            set(2026, java.util.Calendar.DECEMBER, 2, 23, 1)
+        }.time
+        val hint = io.github.karlagathon.signumpdf.pdf.DateHint.field("Geburtsdatum", null)!!
+        assertEquals("02.12.2026", hint.suggestions(date, "de")[0])
+        assertEquals("12/02/2026", hint.suggestions(date, "en")[0])
+        assertEquals("23:01", hint.suggestions(date, "bs")[1])
+        val custom = io.github.karlagathon.signumpdf.pdf.DateHint.field("field", """AFDate_FormatEx("yyyy-mm-dd");""")!!
+        assertEquals("2026-12-02", custom.suggestions(date, "en")[0])
+    }
+
+    @Test fun flatPageSignaturePlacementFitsAndDateIsNearLabel() {
+        val label = io.github.karlagathon.signumpdf.pdf.CharBox("Signature", RectF2(35f, 90f, 90f, 105f), 0, false)
+        val blank = File(dir, "page.pdf")
+        PDDocument().use { document -> document.addPage(PDPage()); document.save(blank) }
+        val spot = PdfTools.signatureSpot(blank, 0, 60f, 75f, listOf(label))!!
+        val fitted = PdfTools.fitSignatureSpot(spot, 200, 80)
+        assertEquals(2.5f, fitted.width / fitted.height, 0.01f)
+        assertTrue(spot.contains(fitted.left, fitted.top))
+        assertTrue(spot.contains(fitted.right, fitted.bottom))
+
+        val date = label.copy(text = "Datum:")
+        assertNotNull(io.github.karlagathon.signumpdf.pdf.DateHint.near(listOf(date), 105f, 99f))
+        assertEquals(null, io.github.karlagathon.signumpdf.pdf.DateHint.near(listOf(date), 250f, 99f))
+    }
+
+    @Test fun localFoldersSaveRenameAndRefuseNonEmptyDeletion() {
+        val docs = io.github.karlagathon.signumpdf.io.LocalDocuments(File(dir, "documents"))
+        val folder = docs.createFolder("Scan")
+        val source = File(dir, "source.pdf").apply { writeText("bytes") }
+        val destination = docs.save(folder, "scan.pdf", source)
+        assertEquals("bytes", destination.readText())
+        val renamed = docs.renameFolder(folder, "Archive")
+        assertEquals(listOf(renamed), docs.folders())
+        assertTrue(runCatching { docs.deleteFolder(renamed) }.isFailure)
+        assertTrue(File(renamed, destination.name).delete())
+        docs.deleteFolder(renamed)
+        assertTrue(docs.folders().isEmpty())
+    }
+
+    @Test fun historyLimitAndMultiStepUndoRedo() = kotlinx.coroutines.runBlocking {
+        val document = io.github.karlagathon.signumpdf.data.DocumentSession("test", dir, null, "test.pdf", false, null)
+        document.history.add(io.github.karlagathon.signumpdf.data.HistEntry(File(dir, "current.pdf"), emptyList()))
+        repeat(35) { index ->
+            val item = io.github.karlagathon.signumpdf.pdf.Overlay(
+                "text-$index", io.github.karlagathon.signumpdf.pdf.OverlayKind.TEXT, 0,
+                10f, 10f, 10f, 10f, text = "entry $index",
+            )
+            document.setOverlays(document.current.overlays + item)
+        }
+        assertEquals(30, document.undoSteps().size)
+        assertEquals("entry 34", document.undoSteps().first().detail)
+        document.undo(4)
+        assertEquals(31, document.current.overlays.size)
+        assertEquals(4, document.redoSteps().size)
+        document.redo(2)
+        assertEquals(33, document.current.overlays.size)
+    }
+
+    @Test fun croppedPrintSelectionIsOnePageAndDashedUnderlineHasAppearance() {
+        val source = File(dir, "pages.pdf")
+        val marked = File(dir, "dashed.pdf")
+        val clipped = File(dir, "clip.pdf")
+        PDDocument().use { document -> repeat(2) { document.addPage(PDPage()) }; document.save(source) }
+        val box = RectF2(20f, 30f, 100f, 54f)
+        PdfTools.addMarkup(source, marked, 1, box, io.github.karlagathon.signumpdf.pdf.MarkupType.DASHED_UNDERLINE, 0xff000000.toInt())
+        PdfEngine.withDoc(marked) { document ->
+            val appearance = document.getPage(1).annotations.single().normalAppearanceStream
+            val parser = com.tom_roush.pdfbox.pdfparser.PDFStreamParser(appearance)
+            parser.parse()
+            assertTrue(parser.tokens.any { (it as? com.tom_roush.pdfbox.contentstream.operator.Operator)?.name == "d" })
+        }
+        PdfTools.cropSelection(marked, clipped, 1, box)
+        PdfEngine.withDoc(clipped) { document ->
+            assertEquals(1, document.numberOfPages)
+            assertEquals(box.width, document.getPage(0).cropBox.width, 0.01f)
+            assertEquals(box.height, document.getPage(0).cropBox.height, 0.01f)
+        }
+    }
+
+    @Test fun searchLocatesGlyphsAndNoteContents() {
+        val first = RectF2(0f, 0f, 10f, 10f)
+        val second = RectF2(10f, 0f, 20f, 10f)
+        val glyphs = listOf(
+            io.github.karlagathon.signumpdf.pdf.CharBox("A", first, 0, false),
+            io.github.karlagathon.signumpdf.pdf.CharBox("B", second, 0, true),
+        )
+        assertEquals(listOf(listOf(first, second)), io.github.karlagathon.signumpdf.pdf.glyphMatches(glyphs, "a b"))
+        val source = File(dir, "note-source.pdf")
+        val annotated = File(dir, "note.pdf")
+        PDDocument().use { document -> document.addPage(PDPage()); document.save(source) }
+        PdfTools.addNote(source, annotated, 0, 60f, 80f, "uniqueNoteWord")
+        val result = PdfTools.locateMatches(annotated, "uniquenoteword", emptyList()).single()
+        assertEquals(0, result.page)
+        assertEquals(io.github.karlagathon.signumpdf.pdf.SearchSource.NOTE, result.source)
+        assertTrue(result.boxes.single().contains(60f, 80f, 20f))
+    }
+
     // ------------------------------------------------------------------ BUG 03 languages
 
     @Test fun everyTextExistsInAllThreeLanguagesWithSamePlaceholders() {

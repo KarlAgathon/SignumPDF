@@ -71,11 +71,26 @@ class DocActions(val st: WsState, val ctx: Context) {
     fun requestSave() {
         if (!redactionGate()) return
         warnSignedEdit()
-        if (s.sourceUri != null && s.sourceWritable) st.dialog = Dlg.Save
-        else { App.toast(App.str(R.string.read_only_save_as)); saveAs() }
+        if (s.dirty && s.sourceUri != null && s.sourceWritable) st.dialog = Dlg.Save
+        else st.dialog = Dlg.SaveFormat
     }
 
     fun saveAs() { if (redactionGate()) { warnSignedEdit(); saveAsLauncher("$base.pdf") } }
+
+    fun saveToLocal(folder: File, name: String) {
+        if (!redactionGate()) return
+        App.launchBusy(App.str(R.string.saving)) {
+            val out = s.exportCurrent(ctx, stampSignatures = !Prefs.flattenOnSave)
+            try {
+                withContext(Dispatchers.IO) {
+                    io.github.karlagathon.signumpdf.io.LocalDocuments(File(ctx.filesDir, "documents")).save(folder, FileIO.baseName(name) + ".pdf", out)
+                }
+                App.toast(App.str(R.string.saved))
+            } finally {
+                out.delete()
+            }
+        }
+    }
 
     /** Save as in another format: the current version (with everything placed on it) converted and written. */
     fun saveAsFormat(fmt: String) {
@@ -205,7 +220,17 @@ class DocActions(val st: WsState, val ctx: Context) {
         st.nativeSel = null
         App.launchBusy(App.str(R.string.applying)) {
             val ok = runCatching {
-                if (n.graphic != null) s.commitNative { a, b -> io.github.karlagathon.signumpdf.pdf.Graphics.transform(a, b, n.graphic, if (delete) null else n.bounds) }
+                if (n.graphic != null) s.commitNative(label = io.github.karlagathon.signumpdf.data.HistoryLabel(if (delete) R.string.object_removed else R.string.object_moved, n.page)) { a, b ->
+                    if (n.graphic.requiresInlining) {
+                        val expanded = File.createTempFile("graphic_", ".pdf", s.dir)
+                        try {
+                            check(PdfTools.inlineForms(a, expanded, n.page))
+                            io.github.karlagathon.signumpdf.pdf.Graphics.transform(expanded, b, n.graphic, if (delete) null else n.bounds)
+                        } finally {
+                            expanded.delete()
+                        }
+                    } else io.github.karlagathon.signumpdf.pdf.Graphics.transform(a, b, n.graphic, if (delete) null else n.bounds)
+                }
                 else s.commitNative { a, b -> PdfEngine.transformImage(a, b, n.page, n.img.opIndex, if (delete) null else n.bounds) }
             }.isSuccess
             App.toast(App.str(if (!ok) R.string.err_unsupported_edit else if (n.graphic != null) (if (delete) R.string.object_removed else R.string.object_moved) else if (delete) R.string.image_removed else R.string.image_moved))
@@ -315,7 +340,8 @@ class DocActions(val st: WsState, val ctx: Context) {
                 val bmp = withContext(Dispatchers.IO) { r.renderBlocking(p, (g.width * k).roundToInt(), (g.height * k).roundToInt(), print = true) } ?: return@forEachIndexed
                 val res = OcrEngine.recognize(bmp, 1f / k)
                 bmp.recycle()
-                lines[p] = existing?.let { ex -> res.lines.filter { l -> notCovered(l.box, ex) } } ?: res.lines
+                val recognized = if (output == OcrOutput.SEARCHABLE) res.words.ifEmpty { res.lines } else res.lines
+                lines[p] = existing?.let { ex -> recognized.filter { notCovered(it.box, ex) } } ?: recognized
                 res.confidence?.let { confs += it }
             }
             App.busy = Busy(App.str(R.string.ocr_writing), null, null)
@@ -327,10 +353,10 @@ class DocActions(val st: WsState, val ctx: Context) {
                     s.commitNative { a, b -> PdfTools.addOcrLayer(a, b, lines) }
                     // verify the text layer is really extractable now
                     val ok = withContext(Dispatchers.IO) { PdfTools.pageTexts(s.current.rev).filterIndexed { i, _ -> i in lines.keys }.any { it.isNotBlank() } }
-                    App.info = App.str(R.string.ocr_done_searchable, lines.size, total) +
+                    App.toast(App.str(R.string.ocr_done_searchable, lines.size, total) +
                         (if (skipped > 0) "\n" + App.str(R.string.ocr_skipped, skipped) else "") +
                         (if (lowConf) "\n" + App.str(R.string.ocr_low_conf) else "") +
-                        (if (!ok) "\n" + App.str(R.string.ocr_verify_failed) else "")
+                        (if (!ok) "\n" + App.str(R.string.ocr_verify_failed) else ""))
                 }
                 OcrOutput.RECONSTRUCT -> {
                     val out = File(ctx.cacheDir, "export/recon_${System.nanoTime()}.pdf").apply { parentFile?.mkdirs() }
@@ -466,6 +492,30 @@ class DocActions(val st: WsState, val ctx: Context) {
         st.textSel = null
     }
 
+    fun printSelection(page: Int, bounds: RectF2) {
+        if (!redactionGate()) return
+        val activity = App.activity ?: return
+        if (s.info?.canPrint == false) { st.dialog = Dlg.Restricted; return }
+        App.launchBusy(App.str(R.string.preparing)) {
+            val current = s.exportCurrent(ctx, stampSignatures = !Prefs.flattenOnSave)
+            val clipped = File(ctx.cacheDir, "selection_${System.nanoTime()}.pdf")
+            try {
+                withContext(Dispatchers.IO) { PdfTools.cropSelection(current, clipped, page, bounds) }
+                io.github.karlagathon.signumpdf.print.Printing.print(activity, clipped, base)
+            } finally {
+                current.delete()
+            }
+        }
+    }
+
+    fun printSelection(selection: TextSel) {
+        val scan = st.scans[st.scanKey(selection.page)] ?: return
+        val lines = selectionLines(scan, selection)
+        if (lines.isEmpty()) return
+        val bounds = RectF2(lines.minOf { it.left }, lines.minOf { it.top }, lines.maxOf { it.right }, lines.maxOf { it.bottom })
+        printSelection(selection.page, bounds)
+    }
+
     fun markSelection(sel: TextSel, type: io.github.karlagathon.signumpdf.pdf.MarkupType, comment: String?) {
         val sc = st.scans[st.scanKey(sel.page)] ?: return
         val lines = selectionLines(sc, sel)
@@ -519,16 +569,60 @@ class DocActions(val st: WsState, val ctx: Context) {
 
     fun pickGraphic(page: Int, x: Float, y: Float, onNone: () -> Unit) {
         App.launchBusy(App.str(R.string.loading)) {
-            var obj = withContext(Dispatchers.IO) { runCatching { io.github.karlagathon.signumpdf.pdf.Graphics.objectAt(s.current.rev, page, x, y) }.getOrNull() }
-            if (obj == null && s.info?.canModify != false) {
-                // content may be packed in form XObjects: unpack this page once, then look again
-                var changed = false
-                runCatching { s.commitNative { a, b -> changed = PdfTools.inlineForms(a, b, page); if (!changed) a.copyTo(b, overwrite = true) } }
-                if (changed) obj = withContext(Dispatchers.IO) { runCatching { io.github.karlagathon.signumpdf.pdf.Graphics.objectAt(s.current.rev, page, x, y) }.getOrNull() }
-                else s.undo()
+            val obj = withContext(Dispatchers.IO) {
+                val revision = s.current.rev
+                runCatching {
+                    val direct = io.github.karlagathon.signumpdf.pdf.Graphics.objectAt(revision, page, x, y)
+                    if (s.info?.canModify == false) return@runCatching direct
+                    val expanded = File.createTempFile("graphic_", ".pdf", s.dir)
+                    try {
+                        if (!PdfTools.inlineForms(revision, expanded, page)) direct
+                        else io.github.karlagathon.signumpdf.pdf.Graphics.objectAt(expanded, page, x, y)
+                            ?.copy(requiresInlining = true) ?: direct
+                    } finally {
+                        expanded.delete()
+                    }
+                }.getOrNull()
             }
             if (obj == null) onNone()
             else st.nativeSel = NativeSel(page, io.github.karlagathon.signumpdf.pdf.ImageObj(-1, obj.bounds, 0, 0), obj.bounds, obj)
+        }
+    }
+
+    fun flattenCover(cover: io.github.karlagathon.signumpdf.pdf.Overlay) {
+        if (s.info?.canModify == false) { st.dialog = Dlg.Restricted; return }
+        App.launchBusy(App.str(R.string.applying)) {
+            val color = withContext(Dispatchers.IO) {
+                val geom = s.geoms[cover.page]
+                val width = 600
+                val height = (width * geom.height / geom.width).roundToInt().coerceIn(1, 1500)
+                val page = s.renderer?.renderBlocking(cover.page, width, height, print = true)
+                    ?: return@withContext cover.color
+                try {
+                    val left = cover.cx - cover.w / 2 - 3f
+                    val right = cover.cx + cover.w / 2 + 3f
+                    val top = cover.cy - cover.h / 2 - 3f
+                    val bottom = cover.cy + cover.h / 2 + 3f
+                    val samples = listOf(left to top, right to top, left to bottom, right to bottom, cover.cx to top, cover.cx to bottom)
+                        .mapNotNull { (x, y) ->
+                            val px = (x / geom.width * width).toInt()
+                            val py = (y / geom.height * height).toInt()
+                            if (px in 0 until width && py in 0 until height) page.getPixel(px, py) else null
+                        }.sortedBy { ((it shr 16) and 255) + ((it shr 8) and 255) + (it and 255) }
+                    samples.getOrNull(samples.size / 2) ?: cover.color
+                } finally {
+                    page.recycle()
+                }
+            }
+            s.commitNative(removeOverlay = cover.id, label = io.github.karlagathon.signumpdf.data.HistoryLabel(R.string.cover_white, cover.page)) { source, out ->
+                PdfEngine.export(source, out, listOf(cover.copy(color = color)), { null }, stampSignatures = false)
+            }
+            st.selected = null
+            val store = ctx.getSharedPreferences("signum", android.content.Context.MODE_PRIVATE)
+            if (!store.getBoolean("cover_hint_v112", false)) {
+                store.edit().putBoolean("cover_hint_v112", true).apply()
+                App.info = App.str(R.string.cover_retains_content)
+            }
         }
     }
 
@@ -561,7 +655,7 @@ class DocActions(val st: WsState, val ctx: Context) {
             val r = res
             when {
                 !ok || r == null -> App.toast(App.str(R.string.err_unsupported_edit))
-                textRuns == 0 && r.paths == 0 && r.images == 0 -> { App.toast(App.str(R.string.erase_nothing)); st.ocrHere = o.page }
+                textRuns == 0 && r.paths == 0 && r.images == 0 -> { App.toast(App.str(R.string.erase_nothing)) }
                 r.covered -> App.toast(App.str(R.string.erase_done_partly, textRuns + r.paths + r.images))
                 else -> App.toast(App.str(R.string.erase_done, textRuns + r.paths + r.images))
             }

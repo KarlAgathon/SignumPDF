@@ -101,7 +101,7 @@ fun PagesScreen(sessionId: String) {
     BackHandler { leave() }
 
     fun op(block: (File, File) -> Unit, after: () -> Unit = {}) {
-        App.launchBusy(App.str(R.string.applying)) { s.commitNative(block); after() }
+        App.launchBusy(App.str(R.string.applying)) { s.commitNative(op = block); after() }
     }
 
     val insertPdf = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->

@@ -94,6 +94,51 @@ class ScanCoreTest {
         assertEquals(0xFFFFFFFF.toInt(), bw[60 * w + 20]); assertEquals(0xFF000000.toInt(), bw[145 * w + 200])
     }
 
+    @Test fun documentFilterKeepsThinGlyphsBlackOnShadowedPaper() {
+        val width = 400
+        val height = 300
+        fun ink(x: Int, y: Int) = x in 20..379 && y in 72..228 && (x % 18 == 0 || y % 26 == 0)
+        val pixels = IntArray(width * height) { index ->
+            val x = index % width
+            val y = index / width
+            val paper = 100 + x * 145 / width
+            val level = if (ink(x, y)) paper * 3 / 5 else paper
+            0xff000000.toInt() or (level * 0x010101)
+        }
+
+        val output = ScanEnhance.apply(pixels, width, height, ScanFilter.DOCUMENT_BW)
+        var blackInk = 0
+        var totalInk = 0
+        var whitePaper = 0
+        for (i in pixels.indices) {
+            if (ink(i % width, i / width)) {
+                totalInk++
+                if (output[i] == 0xff000000.toInt()) blackInk++
+            } else if (output[i] == -1) whitePaper++
+        }
+        assertTrue("Thin-stroke coverage: ${blackInk.toFloat() / totalInk}", blackInk > totalInk * 0.99)
+        assertTrue("White paper pixels: $whitePaper", whitePaper > (pixels.size - totalInk) * 0.99)
+    }
+
+    @Test fun filterOrderAndLegacySessionNamesStayConsistent() {
+        assertEquals(listOf(ScanFilter.DOCUMENT_BW, ScanFilter.ORIGINAL, ScanFilter.GRAY, ScanFilter.SCAN), ScanFilter.documentOrder)
+        assertEquals(ScanFilter.ORIGINAL, ScanFilter.restore("ORIGINAL"))
+        assertEquals(ScanFilter.SCAN, ScanFilter.restore("SCAN"))
+        assertEquals(ScanFilter.DOCUMENT_BW, ScanFilter.restore(""))
+    }
+
+    @Test fun continuousCaptureWaitsForPageTurnAndStability() {
+        val state = io.github.karlagathon.signumpdf.scan.PageTurnCapture()
+        val first = IntArray(64) { 200 }
+        val second = IntArray(64) { 165 }
+        assertTrue(state.canCapture(first, stable = true))
+        state.captured(first)
+        repeat(5) { assertTrue(!state.canCapture(first, stable = true)) }
+        repeat(3) { assertTrue(!state.canCapture(second, stable = false)) }
+        assertTrue(!state.canCapture(second, stable = false))
+        assertTrue(state.canCapture(second, stable = true))
+    }
+
     @Test fun idCardFrontAndBackOnOneA4Page() {
         val card = IntArray(856 * 540) { 0xFF336699.toInt() } to intArrayOf(856, 540)
         val (p, w, h) = ScanEnhance.idCardPage(card, card)

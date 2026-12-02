@@ -43,12 +43,38 @@ import kotlin.math.max
 import kotlin.math.min
 
 enum class FieldType { TEXT, CHECK, RADIO, CHOICE, SIGNATURE, OTHER }
-data class FieldInfo(val name: String, val type: FieldType, val value: String, val options: List<String>, val readOnly: Boolean, val page: Int)
+data class FieldInfo(val name: String, val type: FieldType, val value: String, val options: List<String>, val readOnly: Boolean, val page: Int, val dateFormatAction: String? = null)
 data class OutlineEntry(val title: String, val page: Int, val level: Int)
 data class SearchHit(val page: Int, val snippet: String)
 data class OcrLine(val text: String, val box: RectF2) // display space of the page
-enum class MarkupType { HIGHLIGHT, UNDERLINE, STRIKEOUT }
+enum class MarkupType { HIGHLIGHT, UNDERLINE, DASHED_UNDERLINE, STRIKEOUT }
 enum class CompressLevel { LOSSLESS, BALANCED, STRONG }
+enum class SearchSource { PAGE_TEXT, NOTE, ADDED_TEXT }
+
+data class LocatedSearchHit(val page: Int, val text: String, val boxes: List<RectF2>, val source: SearchSource)
+
+internal fun glyphMatches(chars: List<CharBox>, query: String): List<List<RectF2>> {
+    val term = query.trim()
+    if (term.isEmpty()) return emptyList()
+    val text = StringBuilder()
+    val positions = ArrayList<CharBox?>()
+    chars.forEachIndexed { index, glyph ->
+        if (index > 0 && (glyph.spaceBefore || glyph.run != chars[index - 1].run)) {
+            text.append(' ')
+            positions.add(null)
+        }
+        text.append(glyph.text)
+        repeat(glyph.text.length) { positions.add(glyph) }
+    }
+    val matches = mutableListOf<List<RectF2>>()
+    var start = text.indexOf(term, ignoreCase = true)
+    while (start >= 0) {
+        matches.add(positions.subList(start, start + term.length).filterNotNull().map { it.box }.distinct())
+        start = text.indexOf(term, start + term.length, ignoreCase = true)
+    }
+    return matches
+}
+
 data class DiffLine(val page: Int, val kind: Char, val text: String) // '+', '-'
 
 object PdfTools {
@@ -170,19 +196,72 @@ object PdfTools {
                     img = if (b.hasAlpha() && f.name.endsWith(".png", true)) LosslessFactory.createFromImage(d, b) else JPEGFactory.createFromImage(d, b, quality)
                     iw = b.width; ih = b.height
                 }
-                val land = iw > ih
-                val size = if (a4) (if (land) PDRectangle(PDRectangle.A4.height, PDRectangle.A4.width) else PDRectangle.A4)
-                else { val s = 842f / max(iw, ih); PDRectangle(iw * s, ih * s) }
-                val page = PDPage(size); d.addPage(page)
-                val margin = if (a4) 24f else 0f
-                val sc = min((size.width - 2 * margin) / iw, (size.height - 2 * margin) / ih)
-                val w = iw * sc; val h = ih * sc
-                PDPageContentStream(d, page).use { it.drawImage(img, (size.width - w) / 2, (size.height - h) / 2, w, h) }
+                addImagePage(d, img, iw, ih, a4)
                 bmp?.recycle()
                 progress(i + 1)
             }
             PdfEngine.saveVerified(d, out, images.size)
         }
+    }
+
+    fun scanPagesToPdf(
+        pageCount: Int,
+        out: File,
+        a4: Boolean,
+        render: (Int) -> Triple<Bitmap, Boolean, Float>,
+    ) {
+        PDDocument().use { document ->
+            repeat(pageCount) { index ->
+                val (bitmap, monochrome, quality) = render(index)
+                try {
+                    val image = if (monochrome) monochromeImage(document, bitmap)
+                    else JPEGFactory.createFromImage(document, bitmap, quality)
+                    addImagePage(document, image, bitmap.width, bitmap.height, a4)
+                } finally {
+                    bitmap.recycle()
+                }
+            }
+            PdfEngine.saveVerified(document, out, pageCount)
+        }
+    }
+
+    private fun monochromeImage(document: PDDocument, bitmap: Bitmap): PDImageXObject {
+        val width = bitmap.width
+        val height = bitmap.height
+        val row = IntArray(width)
+        val packed = ByteArray((width + 7) / 8)
+        val bytes = java.io.ByteArrayOutputStream()
+        java.util.zip.DeflaterOutputStream(bytes).use { compressed ->
+            for (y in 0 until height) {
+                bitmap.getPixels(row, 0, width, 0, y, width, 1)
+                packed.fill(0)
+                for (x in row.indices) if ((row[x] and 255) >= 128) {
+                    val index = x / 8
+                    packed[index] = (packed[index].toInt() or (0x80 shr (x % 8))).toByte()
+                }
+                compressed.write(packed)
+            }
+        }
+        return bytes.toByteArray().inputStream().use {
+            PDImageXObject(document, it, COSName.FLATE_DECODE, width, height, 1,
+                com.tom_roush.pdfbox.pdmodel.graphics.color.PDDeviceGray.INSTANCE)
+        }
+    }
+
+    private fun addImagePage(document: PDDocument, image: PDImageXObject, width: Int, height: Int, a4: Boolean) {
+        val size = if (a4) {
+            if (width > height) PDRectangle(PDRectangle.A4.height, PDRectangle.A4.width) else PDRectangle.A4
+        } else {
+            val scale = 842f / max(width, height)
+            PDRectangle(width * scale, height * scale)
+        }
+        val page = PDPage(size)
+        document.addPage(page)
+        val margin = if (a4) 24f else 0f
+        val scale = min((size.width - 2 * margin) / width, (size.height - 2 * margin) / height)
+        val w = width * scale
+        val h = height * scale
+        PDPageContentStream(document, page).use { it.drawImage(image, (size.width - w) / 2, (size.height - h) / 2, w, h) }
     }
 
     private fun safeText(font: PDFont, s: String): String = buildString {
@@ -282,6 +361,49 @@ object PdfTools {
 
     // ------------------------------------------------------------------ forms
 
+    fun signatureSpot(src: File, pageIndex: Int, x: Float, y: Float, chars: List<CharBox>): RectF2? =
+        PdfEngine.withDoc(src) { doc ->
+            val page = doc.getPage(pageIndex)
+            val g = PdfEngine.geom(page)
+            val field = page.annotations.filterIsInstance<PDAnnotationWidget>().firstNotNullOfOrNull { widget ->
+                val fieldType = (widget.cosObject.getDictionaryObject(COSName.PARENT) as? COSDictionary)
+                    ?.getNameAsString(COSName.FT) ?: widget.cosObject.getNameAsString(COSName.FT)
+                if (fieldType != "Sig") return@firstNotNullOfOrNull null
+                val rect = widget.rectangle ?: return@firstNotNullOfOrNull null
+                val a = g.toDisplay(rect.lowerLeftX, rect.lowerLeftY)
+                val b = g.toDisplay(rect.upperRightX, rect.upperRightY)
+                RectF2(minOf(a[0], b[0]), minOf(a[1], b[1]), maxOf(a[0], b[0]), maxOf(a[1], b[1]))
+                    .takeIf { it.contains(x, y) }
+            }
+            field ?: signatureLabelSpot(chars, g, x, y)
+        }
+
+    internal fun signatureLabelSpot(chars: List<CharBox>, geom: PageGeom, x: Float, y: Float): RectF2? {
+        val label = Regex("""(?i)^(potpis|signature|unterschrift(?: des arbeitnehmers)?|signed|sign here)[:_ ]*$""")
+        if (chars.any { it.box.contains(x, y) && it.text != "_" }) return null
+        return chars.groupBy { it.run }.values.asSequence().mapNotNull { line ->
+            val text = line.joinToString("") { (if (it.spaceBefore) " " else "") + it.text }.trim()
+            if (!label.matches(text)) return@mapNotNull null
+            val left = line.minOf { it.box.left }
+            val top = line.minOf { it.box.top }
+            val bottom = line.maxOf { it.box.bottom }
+            val right = line.maxOf { it.box.right }
+            val above = RectF2(left, (top - 44f).coerceAtLeast(0f), (left + 160f).coerceAtMost(geom.width), top)
+            val beside = RectF2(right, (top - 16f).coerceAtLeast(0f), (right + 160f).coerceAtMost(geom.width), bottom)
+            listOf(above, beside).firstOrNull { box ->
+                box.width >= 35f && box.height >= 12f && box.contains(x, y) &&
+                    chars.none { it.text != "_" && box.contains((it.box.left + it.box.right) / 2, (it.box.top + it.box.bottom) / 2) }
+            }
+        }.firstOrNull()
+    }
+
+    internal fun fitSignatureSpot(spot: RectF2, width: Int, height: Int): RectF2 {
+        val scale = minOf(spot.width / width.coerceAtLeast(1), spot.height / height.coerceAtLeast(1))
+        val w = width.coerceAtLeast(1) * scale
+        val h = height.coerceAtLeast(1) * scale
+        return RectF2(spot.left, spot.bottom - h, spot.left + w, spot.bottom)
+    }
+
     fun readFields(src: File, password: String? = null): List<FieldInfo> = PdfEngine.withDoc(src, password) { d ->
         val form = d.documentCatalog.acroForm ?: return@withDoc emptyList()
         form.fieldTree.mapNotNull { f -> info(d, f) }
@@ -306,7 +428,8 @@ object PdfTools {
             val p = w?.page
             if (p != null) d.pages.indexOf(p) else -1
         }.getOrDefault(-1)
-        return FieldInfo(f.fullyQualifiedName ?: "", type, runCatching { f.valueAsString ?: "" }.getOrDefault(""), options, f.isReadOnly, page)
+        val format = f.cosObject.getCOSDictionary(COSName.AA)?.getCOSDictionary(COSName.F)?.getString(COSName.getPDFName("JS"))
+        return FieldInfo(f.fullyQualifiedName ?: "", type, runCatching { f.valueAsString ?: "" }.getOrDefault(""), options, f.isReadOnly, page, format)
     }
 
     /** Fills fields and regenerates their appearance streams so every viewer and printer shows the values. */
@@ -527,7 +650,7 @@ object PdfTools {
             val xs = quads.flatMap { q -> listOf(q[0], q[2], q[4], q[6]) }; val ys = quads.flatMap { q -> listOf(q[1], q[3], q[5], q[7]) }
             val x0 = xs.min(); val x1 = xs.max(); val y0 = ys.min(); val y1 = ys.max()
             val rect = PDRectangle(x0, y0, x1 - x0, y1 - y0)
-            val sub = when (type) { MarkupType.HIGHLIGHT -> PDAnnotationTextMarkup.SUB_TYPE_HIGHLIGHT; MarkupType.UNDERLINE -> PDAnnotationTextMarkup.SUB_TYPE_UNDERLINE; MarkupType.STRIKEOUT -> PDAnnotationTextMarkup.SUB_TYPE_STRIKEOUT }
+            val sub = when (type) { MarkupType.HIGHLIGHT -> PDAnnotationTextMarkup.SUB_TYPE_HIGHLIGHT; MarkupType.UNDERLINE, MarkupType.DASHED_UNDERLINE -> PDAnnotationTextMarkup.SUB_TYPE_UNDERLINE; MarkupType.STRIKEOUT -> PDAnnotationTextMarkup.SUB_TYPE_STRIKEOUT }
             val ann = PDAnnotationTextMarkup(sub)
             if (author.isNotBlank()) ann.titlePopup = author
             ann.rectangle = rect
@@ -548,11 +671,12 @@ object PdfTools {
                     cs.fill()
                 } else {
                     cs.setStrokingColor(r, gg, bb)
+                    if (type == MarkupType.DASHED_UNDERLINE) cs.setLineDashPattern(floatArrayOf(3f, 2f), 0f)
                     for (q in quads) {
                         // baseline/middle line along the quad's bottom/centre edge (works for rotated pages)
                         val h = kotlin.math.hypot((q[0] - q[4]).toDouble(), (q[1] - q[5]).toDouble()).toFloat()
                         cs.setLineWidth(max(0.8f, h * 0.07f))
-                        val t = if (type == MarkupType.UNDERLINE) 0.12f else 0.45f
+                        val t = if (type == MarkupType.STRIKEOUT) 0.45f else 0.12f
                         val ax = q[4] + (q[0] - q[4]) * t; val ay = q[5] + (q[1] - q[5]) * t
                         val bx = q[6] + (q[2] - q[6]) * t; val by = q[7] + (q[3] - q[7]) * t
                         cs.moveTo(ax, ay); cs.lineTo(bx, by); cs.stroke()
@@ -629,6 +753,36 @@ object PdfTools {
         out
     }
 
+    fun locateMatches(src: File, query: String, overlays: List<Overlay>): List<LocatedSearchHit> = with(PdfEngine) {
+        val term = query.trim()
+        if (term.isEmpty()) return emptyList()
+        withDoc(src) { doc ->
+            buildList {
+                for (pageIndex in 0 until doc.numberOfPages) {
+                    val page = doc.getPage(pageIndex)
+                    val geom = geom(page)
+                    glyphMatches(selectableChars(doc, pageIndex, geom), term).forEach {
+                        add(LocatedSearchHit(pageIndex, term, it, SearchSource.PAGE_TEXT))
+                    }
+                    page.annotations.forEach { annotation ->
+                        val content = annotation.contents ?: return@forEach
+                        val rect = annotation.rectangle ?: return@forEach
+                        if (!content.contains(term, ignoreCase = true)) return@forEach
+                        val a = geom.toDisplay(rect.lowerLeftX, rect.lowerLeftY)
+                        val b = geom.toDisplay(rect.upperRightX, rect.upperRightY)
+                        val box = RectF2(minOf(a[0], b[0]), minOf(a[1], b[1]), maxOf(a[0], b[0]), maxOf(a[1], b[1]))
+                        val source = if (annotation.subtype in setOf("FreeText", "Stamp")) SearchSource.ADDED_TEXT else SearchSource.NOTE
+                        add(LocatedSearchHit(pageIndex, content, listOf(box), source))
+                    }
+                    overlays.filter { it.page == pageIndex && it.kind == OverlayKind.TEXT && it.text.contains(term, ignoreCase = true) }.forEach {
+                        val box = RectF2(it.cx - it.w / 2, it.cy - it.h / 2, it.cx + it.w / 2, it.cy + it.h / 2)
+                        add(LocatedSearchHit(pageIndex, it.text, listOf(box), SearchSource.ADDED_TEXT))
+                    }
+                }
+            }
+        }
+    }
+
     fun search(texts: List<String>, query: String): List<SearchHit> {
         if (query.isBlank()) return emptyList()
         val hits = ArrayList<SearchHit>()
@@ -697,6 +851,19 @@ object PdfTools {
             }
             PdfEngine.saveVerified(d, out)
         }
+
+    fun cropSelection(src: File, out: File, pageIndex: Int, region: RectF2) = PdfEngine.withDoc(src) { doc ->
+        val page = doc.getPage(pageIndex)
+        val g = PdfEngine.geom(page)
+        val a = g.toUser(region.left.coerceIn(0f, g.width), region.top.coerceIn(0f, g.height))
+        val b = g.toUser(region.right.coerceIn(0f, g.width), region.bottom.coerceIn(0f, g.height))
+        val width = kotlin.math.abs(b[0] - a[0])
+        val height = kotlin.math.abs(b[1] - a[1])
+        require(width > 0f && height > 0f)
+        page.cropBox = PDRectangle(min(a[0], b[0]), min(a[1], b[1]), width, height)
+        for (index in doc.numberOfPages - 1 downTo 0) if (index != pageIndex) doc.removePage(index)
+        PdfEngine.saveVerified(doc, out)
+    }
 
     enum class NewField { TEXT, CHECKBOX, DROPDOWN, DATE, NUMBER }
 
@@ -882,9 +1049,11 @@ object PdfTools {
      */
     fun inlineForms(src: File, out: File, pageIndex: Int, password: String? = null): Boolean = PdfEngine.withDoc(src, password) { d ->
         val page = d.getPage(pageIndex)
-        val pageRes = page.resources ?: return@withDoc false
+        val originalResources = page.resources ?: return@withDoc false
+        val pageRes = PDResources(COSDictionary(originalResources.cosObject))
         var counter = 0
         var changed = false
+        val expandedPageForms = mutableSetOf<COSName>()
         val catFor = mapOf(
             "Tf" to COSName.FONT, "gs" to COSName.EXT_G_STATE, "Do" to COSName.XOBJECT, "cs" to COSName.COLORSPACE,
             "CS" to COSName.COLORSPACE, "sh" to COSName.SHADING, "scn" to COSName.PATTERN, "SCN" to COSName.PATTERN,
@@ -893,7 +1062,9 @@ object PdfTools {
         fun importName(cat: COSName, name: COSName, from: PDResources): COSName {
             val sd = from.cosObject.getCOSDictionary(cat) ?: return name
             val v = sd.getItem(name) ?: return name
-            val dd = pageRes.cosObject.getCOSDictionary(cat) ?: COSDictionary().also { pageRes.cosObject.setItem(cat, it) }
+            val current = pageRes.cosObject.getCOSDictionary(cat)
+            val dd = if (current != null && current !== originalResources.cosObject.getCOSDictionary(cat)) current
+                else (current?.let { COSDictionary(it) } ?: COSDictionary()).also { pageRes.cosObject.setItem(cat, it) }
             var n: COSName
             do { n = COSName.getPDFName("Sg${counter++}") } while (dd.containsKey(n))
             dd.setItem(n, v)
@@ -922,6 +1093,7 @@ object PdfTools {
                             }
                             process(ft, x.resources ?: res, depth + 1, outTok)
                             outTok += com.tom_roush.pdfbox.contentstream.operator.Operator.getOperator("Q")
+                            if (depth == 0 && nm != null) expandedPageForms += nm
                             operands.clear(); changed = true
                             continue
                         }
@@ -942,10 +1114,20 @@ object PdfTools {
         }
         val tokens = com.tom_roush.pdfbox.pdfparser.PDFStreamParser(page).let { p -> p.parse(); p.tokens }
         val outTok = ArrayList<Any>()
-        process(tokens, pageRes, 0, outTok)
+        process(tokens, originalResources, 0, outTok)
         if (!changed) return@withDoc false
+        val remainingNames = outTok.indices.mapNotNull { index ->
+            if ((outTok[index] as? com.tom_roush.pdfbox.contentstream.operator.Operator)?.name == "Do")
+                outTok.getOrNull(index - 1) as? COSName else null
+        }.toSet()
+        pageRes.cosObject.getCOSDictionary(COSName.XOBJECT)?.let { original ->
+            val xObjects = COSDictionary(original)
+            (expandedPageForms - remainingNames).forEach { xObjects.removeItem(it) }
+            pageRes.cosObject.setItem(COSName.XOBJECT, xObjects)
+        }
         val stream = com.tom_roush.pdfbox.pdmodel.common.PDStream(d)
         stream.createOutputStream(COSName.FLATE_DECODE).use { os -> com.tom_roush.pdfbox.pdfwriter.ContentStreamWriter(os).writeTokens(outTok) }
+        page.resources = pageRes
         page.setContents(stream)
         PdfEngine.saveVerified(d, out)
         true

@@ -8,6 +8,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import io.github.karlagathon.signumpdf.R
 import io.github.karlagathon.signumpdf.io.FileIO
 import io.github.karlagathon.signumpdf.pdf.DocInfo
 import io.github.karlagathon.signumpdf.pdf.Overlay
@@ -26,7 +27,9 @@ import org.json.JSONObject
 import java.io.File
 import java.util.UUID
 
-class HistEntry(val rev: File, val overlays: List<Overlay>)
+data class HistoryLabel(val resource: Int, val page: Int? = null, val detail: String? = null)
+
+class HistEntry(val rev: File, val overlays: List<Overlay>, val label: HistoryLabel = HistoryLabel(R.string.history_document_edit))
 
 /**
  * One open document: the original (never touched), a chain of working revisions (real PDF files written by the
@@ -75,26 +78,62 @@ class DocumentSession(
     }
 
     /** Runs a real engine operation on the current revision and pushes the result as a new revision. */
-    suspend fun commitNative(op: (src: File, out: File) -> Unit) = mutex.withLock {
+    suspend fun commitNative(
+        removeOverlay: String? = null,
+        label: HistoryLabel = HistoryLabel(R.string.history_document_edit),
+        op: (src: File, out: File) -> Unit,
+    ) = mutex.withLock {
         val out = newRevFile()
         val n = withContext(Dispatchers.IO) { op(current.rev, out); PdfEngine.geoms(out).size }
-        val keep = current.overlays.filter { it.page < n }
-        push(HistEntry(out, keep))
+        val keep = current.overlays.filter { it.page < n && it.id != removeOverlay }
+        push(HistEntry(out, keep, label))
         reload(out)
     }
 
-    fun setOverlays(list: List<Overlay>) = push(HistEntry(current.rev, list))
+    fun setOverlays(list: List<Overlay>) {
+        val prior = current.overlays
+        if (prior == list) return
+        val added = list.firstOrNull { item -> prior.none { it.id == item.id } }
+        val removed = prior.firstOrNull { item -> list.none { it.id == item.id } }
+        val changed = list.firstOrNull { item -> prior.any { it.id == item.id && it != item } }
+        val item = added ?: removed ?: changed
+        val resource = when {
+            added?.kind == OverlayKind.SIGNATURE -> R.string.history_signature_added
+            added?.kind == OverlayKind.TEXT -> R.string.history_text_added
+            removed != null -> R.string.object_removed
+            added != null -> R.string.history_object_added
+            else -> R.string.history_document_edit
+        }
+        push(HistEntry(current.rev, list, HistoryLabel(resource, item?.page, added?.text?.takeIf { it.isNotBlank() }?.take(40))))
+    }
 
     private fun push(e: HistEntry) {
         while (history.size > pointer + 1) history.removeAt(history.size - 1)
         if (savedPointer > pointer) savedPointer = -1
         history.add(e)
+        if (history.size > 31) {
+            history.removeAt(0)
+            if (savedPointer >= 0) savedPointer--
+        }
         pointer = history.size - 1
         persistDraft()
     }
 
-    suspend fun undo() { if (canUndo) { val prev = current.rev; pointer--; if (current.rev != prev) reload(current.rev); persistDraft() } }
-    suspend fun redo() { if (canRedo) { val prev = current.rev; pointer++; if (current.rev != prev) reload(current.rev); persistDraft() } }
+    fun undoSteps(): List<HistoryLabel> = history.subList(1, pointer + 1).asReversed().map { it.label }
+    fun redoSteps(): List<HistoryLabel> = history.subList(pointer + 1, history.size).map { it.label }
+
+    suspend fun undo(count: Int = 1) = moveHistory(-count)
+    suspend fun redo(count: Int = 1) = moveHistory(count)
+
+    private suspend fun moveHistory(delta: Int) = mutex.withLock {
+        val target = (pointer + delta).coerceIn(0, history.lastIndex)
+        if (target != pointer) {
+            val next = history[target].rev
+            if (next != current.rev) reload(next)
+            pointer = target
+            persistDraft()
+        }
+    }
 
     fun markSaved() { savedPointer = pointer; persistDraft() }
 

@@ -3,6 +3,7 @@ package io.github.karlagathon.signumpdf.ui.settings
 import androidx.compose.ui.platform.testTag
 import io.github.karlagathon.signumpdf.ui.components.SelectEntry
 import io.github.karlagathon.signumpdf.ui.components.SSelect
+import io.github.karlagathon.signumpdf.ui.lock.RelockTimeout
 import android.app.LocaleManager
 import android.content.Intent
 import android.os.Build
@@ -117,6 +118,22 @@ fun SettingsScreen() {
                     SButton(stringResource(if (L.enabled) R.string.lock_change else R.string.lock_setup), { L.confirmIfLocked { protect = true } }, Modifier.weight(1f))
                     if (L.enabled) SButton(stringResource(R.string.lock_turn_off), { L.confirmIfLocked { L.disable(); App.toast(App.str(R.string.lock_off_done)) } }, Modifier.weight(1f), outlined = false)
                 }
+                val timeoutOptions = RelockTimeout.entries.zip(listOf(
+                    R.string.lock_immediately, R.string.lock_30_seconds, R.string.lock_2_minutes,
+                    R.string.lock_5_minutes, R.string.lock_10_minutes, R.string.lock_15_minutes,
+                    R.string.lock_30_minutes, R.string.lock_1_hour, R.string.lock_cold_start,
+                ))
+                Text(stringResource(R.string.lock_again_after), color = c.text, modifier = Modifier.padding(top = 12.dp))
+                SSelect(
+                    stringResource(timeoutOptions.first { it.first == L.relockTimeout }.second),
+                    timeoutOptions.map { (timeout, label) ->
+                        SelectEntry(stringResource(label), L.relockTimeout == timeout) {
+                            if (L.relockTimeout != timeout) L.putRelockTimeout(timeout)
+                        }
+                    },
+                    Modifier.fillMaxWidth(),
+                    testTag = "relock_timeout",
+                )
                 if (protect) androidx.compose.ui.window.Dialog({ protect = false }, androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
                     io.github.karlagathon.signumpdf.ui.lock.ProtectScreen(onboarding = false) { protect = false }
                 }

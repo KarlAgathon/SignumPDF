@@ -22,6 +22,8 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Translate
+import androidx.compose.material.icons.outlined.MoreHoriz
+import androidx.compose.material.icons.outlined.Print
 import androidx.compose.material.icons.automirrored.outlined.VolumeUp
 import androidx.compose.material.icons.outlined.ChatBubbleOutline
 import androidx.compose.material.icons.outlined.ContentCopy
@@ -68,6 +70,8 @@ fun SelectionMenu(
     onComment: () -> Unit,
     onHighlight: () -> Unit,
     onUnderline: () -> Unit,
+    onDashedUnderline: () -> Unit,
+    onPrint: () -> Unit,
     onStrike: () -> Unit,
     onColor: (Int) -> Unit,
     onEdit: () -> Unit,
@@ -88,6 +92,7 @@ fun SelectionMenu(
                 // each markup button shows the colour it will really use (colour bar under the icon)
                 MenuIcon(Icons.Outlined.HighlightAlt, stringResource(R.string.highlight), onHighlight, colorFor(io.github.karlagathon.signumpdf.pdf.MarkupType.HIGHLIGHT))
                 MenuIcon(Icons.Outlined.FormatUnderlined, stringResource(R.string.underline), onUnderline, colorFor(io.github.karlagathon.signumpdf.pdf.MarkupType.UNDERLINE))
+                MenuIcon(Icons.Outlined.MoreHoriz, stringResource(R.string.dashed_underline), onDashedUnderline, colorFor(io.github.karlagathon.signumpdf.pdf.MarkupType.DASHED_UNDERLINE))
                 MenuIcon(Icons.Outlined.FormatStrikethrough, stringResource(R.string.strikeout), onStrike, colorFor(io.github.karlagathon.signumpdf.pdf.MarkupType.STRIKEOUT))
                 val cd = stringResource(R.string.sel_colour)
                 Box(
@@ -114,6 +119,7 @@ fun SelectionMenu(
             if (canEdit) MenuRow(Icons.Outlined.Edit, stringResource(R.string.sel_edit_short), onEdit)
             if (canEdit) MenuRow(Icons.Outlined.Backspace, stringResource(R.string.sel_erase_short), onErase)
             MenuRow(Icons.Outlined.ContentCopy, stringResource(R.string.sel_copy_short), onCopy)
+            MenuRow(Icons.Outlined.Print, stringResource(R.string.print_selection), onPrint)
             MenuRow(Icons.AutoMirrored.Outlined.VolumeUp, stringResource(if (speaking) R.string.sel_stop_short else R.string.sel_read_short), onSpeak)
             MenuRow(Icons.Outlined.Translate, stringResource(R.string.translate), onTranslate)
         }

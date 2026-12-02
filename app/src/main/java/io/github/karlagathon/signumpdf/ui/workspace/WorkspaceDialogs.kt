@@ -94,7 +94,10 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import io.github.karlagathon.signumpdf.R
@@ -110,7 +113,8 @@ import io.github.karlagathon.signumpdf.pdf.Overlay
 import io.github.karlagathon.signumpdf.pdf.OverlayKind
 import io.github.karlagathon.signumpdf.pdf.PdfEngine
 import io.github.karlagathon.signumpdf.pdf.PdfTools
-import io.github.karlagathon.signumpdf.pdf.SearchHit
+import io.github.karlagathon.signumpdf.pdf.LocatedSearchHit
+import io.github.karlagathon.signumpdf.pdf.SearchSource
 import io.github.karlagathon.signumpdf.sign.SignatureVault
 import io.github.karlagathon.signumpdf.ui.App
 import io.github.karlagathon.signumpdf.ui.Screen
@@ -128,6 +132,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import java.io.File
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -141,13 +146,17 @@ fun ActionsSheet(st: WsState, a: DocActions) {
         shape = RoundedCornerShape(topStart = 16.dp, topEnd = 16.dp),
         // BUG 06: the old Modifier.border on the whole sheet was drawn around the sheet's full layout height while the
         // sheet content scrolls, so its bottom edge cut through a tool row. Only the top edge gets the gold rule now.
-        modifier = Modifier.drawBehind { drawLine(c.accent, androidx.compose.ui.geometry.Offset(16.dp.toPx(), 0f), androidx.compose.ui.geometry.Offset(size.width - 16.dp.toPx(), 0f), 1.dp.toPx()) },
+        modifier = Modifier.testTag("document_actions_sheet").drawBehind { drawLine(c.accent, androidx.compose.ui.geometry.Offset(16.dp.toPx(), 0f), androidx.compose.ui.geometry.Offset(size.width - 16.dp.toPx(), 0f), 1.dp.toPx()) },
     ) {
         Column(Modifier.padding(horizontal = 14.dp).windowInsetsPadding(WindowInsets.navigationBars).verticalScroll(rememberScrollState())) {
-            Text(s.name, color = c.text2, style = MaterialTheme.typography.bodySmall, maxLines = 1)
+            Text(s.name, color = c.text2, style = MaterialTheme.typography.bodySmall, maxLines = 1, modifier = Modifier.testTag("action_sheet_filename"))
             Spacer(Modifier.height(10.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
-                ToolButton(Icons.Outlined.Save, stringResource(R.string.save), { act { a.requestSave() } }, Modifier.weight(1f), outlined = true)
+                if (s.dirty && s.sourceUri != null && s.sourceWritable) {
+                    ToolButton(Icons.Outlined.Save, stringResource(R.string.save), { act { a.requestSave() } }, Modifier.weight(1f), outlined = true)
+                } else {
+                    ToolButton(Icons.Outlined.SaveAs, stringResource(R.string.save_as), { act { st.dialog = Dlg.SaveFormat } }, Modifier.weight(1f), outlined = true)
+                }
                 ToolButton(Icons.Outlined.Share, stringResource(R.string.share), { act { a.share() } }, Modifier.weight(1f), outlined = true)
                 if (s.info?.canModify != false) ToolButton(Icons.Outlined.Draw, stringResource(R.string.t_sign), { act { st.dialog = Dlg.SigChooser } }, Modifier.weight(1f), outlined = true)
                 ToolButton(Icons.Outlined.Print, stringResource(R.string.t_print), { act { a.print() } }, Modifier.weight(1f), outlined = true)
@@ -291,7 +300,16 @@ fun WorkspaceDialogs(st: WsState, a: DocActions, list: LazyListState, scope: Cor
                 }
                 st.tool = Tool.SELECT
             }, confirmEnabled = text.isNotBlank()) {
-                STextField(text, { text = it }, stringResource(R.string.text), singleLine = false)
+                val requester = remember { FocusRequester() }
+                val keyboard = LocalSoftwareKeyboardController.current
+                d.dateHint?.let { DateSuggestionRow(it) { value -> text = value } }
+                STextField(text, { text = it }, stringResource(R.string.text), Modifier.focusRequester(requester), singleLine = false)
+                LaunchedEffect(d) {
+                    if (d.dateHint != null) {
+                        requester.requestFocus()
+                        keyboard?.show()
+                    }
+                }
                 val md = io.github.karlagathon.signumpdf.data.MyData.items.filter { it.second.isNotBlank() }
                 if (md.isNotEmpty()) {
                     Text(stringResource(R.string.my_data), color = c.text2, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(top = 6.dp))
@@ -328,13 +346,14 @@ fun WorkspaceDialogs(st: WsState, a: DocActions, list: LazyListState, scope: Cor
             var lock by remember(d) { mutableStateOf(o.lockAspect) }
             var color by remember(d) { mutableStateOf(o.color) }
             var sw by remember(d) { mutableFloatStateOf(o.strokeWidth) }
+            var filled by remember(d) { mutableStateOf(o.filled) }
             fun num(v: String) = v.replace(',', '.').toFloatOrNull()
             SignumDialog(stringResource(R.string.properties), dismiss, stringResource(R.string.apply), {
                 val nw = num(w) ?: o.w; var nh = num(h) ?: o.h
                 if (lock && nw != o.w && (num(h) ?: o.h) == o.h) nh = o.h * nw / o.w
                 val nx = num(x) ?: (o.cx - o.w / 2); val ny = num(y) ?: (o.cy - o.h / 2)
                 st.update(o.copy(w = nw.coerceAtLeast(2f), h = nh.coerceAtLeast(2f), cx = nx + nw / 2, cy = ny + nh / 2,
-                    rotation = num(r) ?: o.rotation, lockAspect = lock, color = color, strokeWidth = sw))
+                    rotation = num(r) ?: o.rotation, lockAspect = lock, color = color, strokeWidth = sw, filled = filled))
                 st.dialog = null
             }) {
                 Hint(stringResource(R.string.units_points))
@@ -346,6 +365,8 @@ fun WorkspaceDialogs(st: WsState, a: DocActions, list: LazyListState, scope: Cor
                 }
                 STextField(r, { r = it }, stringResource(R.string.rotation_deg))
                 SwitchRow(stringResource(R.string.lock_aspect), null, lock) { lock = it }
+                if (o.kind == OverlayKind.RECT || o.kind == OverlayKind.ELLIPSE)
+                    SwitchRow(stringResource(R.string.shape_filled), null, filled) { filled = it }
                 if (o.kind in setOf(OverlayKind.RECT, OverlayKind.ELLIPSE, OverlayKind.LINE)) {
                     ColorRow(color) { color = it }
                     Text(stringResource(R.string.stroke_width, sw), color = c.text2)
@@ -384,19 +405,52 @@ fun WorkspaceDialogs(st: WsState, a: DocActions, list: LazyListState, scope: Cor
             }
         }
 
+        is Dlg.History -> {
+            val steps = if (d.redo) s.redoSteps() else s.undoSteps()
+            var count by remember(d) { mutableIntStateOf(1) }
+            val action = stringResource(if (d.redo) R.string.redo else R.string.undo)
+            SignumDialog(action, dismiss, action, {
+                st.dialog = null
+                st.selected = null
+                st.nativeSel = null
+                st.textSel = null
+                scope.launch { if (d.redo) s.redo(count) else s.undo(count) }
+            }, confirmEnabled = steps.isNotEmpty()) {
+                for ((index, entry) in steps.withIndex()) {
+                    val detail = entry.detail?.let { " · $it" }.orEmpty()
+                    val page = entry.page?.let { " · " + stringResource(R.string.page_n, it + 1) }.orEmpty()
+                    SButton("${index + 1} · ${stringResource(entry.resource)}$detail$page", { count = index + 1 },
+                        Modifier.fillMaxWidth().heightIn(min = 48.dp), selected = index < count, outlined = false)
+                }
+            }
+        }
+
         Dlg.Search -> {
             var q by remember { mutableStateOf("") }
-            var hits by remember { mutableStateOf<List<SearchHit>?>(null) }
+            var hits by remember { mutableStateOf<List<LocatedSearchHit>?>(null) }
             SignumDialog(stringResource(R.string.search), dismiss, stringResource(R.string.search), {
-                scope.launch { hits = PdfTools.search(a.pageTexts(), q) }
+                val term = q
+                val revision = s.current.rev
+                val overlays = st.overlays.toList()
+                scope.launch { hits = withContext(Dispatchers.IO) { PdfTools.locateMatches(revision, term, overlays) } }
             }, dismissLabel = stringResource(R.string.close), confirmEnabled = q.isNotBlank()) {
                 STextField(q, { q = it }, stringResource(R.string.search_in_document))
                 hits?.let { h ->
                     Text(stringResource(R.string.hits_n, h.size), color = c.text2, modifier = Modifier.padding(vertical = 6.dp))
                     if (h.isEmpty()) Hint(stringResource(R.string.search_none_hint))
-                    h.take(200).forEach { hit ->
-                        Text(stringResource(R.string.page_n, hit.page + 1) + " · " + hit.snippet, color = c.text, maxLines = 2,
-                            modifier = Modifier.fillMaxWidth().clickable { st.dialog = null; scope.launch { list.animateScrollToItem(hit.page) } }.padding(vertical = 8.dp))
+                    h.take(200).forEachIndexed { index, hit ->
+                        val kind = stringResource(when (hit.source) {
+                            SearchSource.PAGE_TEXT -> R.string.search_page_text
+                            SearchSource.NOTE -> R.string.note
+                            SearchSource.ADDED_TEXT -> R.string.search_added_text
+                        })
+                        Text(stringResource(R.string.page_n, hit.page + 1) + " · " + kind + " · " + hit.text, color = c.text, maxLines = 2,
+                            modifier = Modifier.fillMaxWidth().clickable {
+                                st.searchHits = h
+                                st.searchIndex = index
+                                st.dialog = null
+                                scope.launch { list.animateScrollToItem(hit.page) }
+                            }.heightIn(min = 48.dp).padding(vertical = 8.dp))
                     }
                 }
             }
@@ -620,6 +674,8 @@ fun WorkspaceDialogs(st: WsState, a: DocActions, list: LazyListState, scope: Cor
         }
 
         Dlg.SaveFormat -> SignumDialog(stringResource(R.string.save_as_format), dismiss) {
+            val folders = remember { io.github.karlagathon.signumpdf.io.LocalDocuments(File(ctx.filesDir, "documents")).folders() }
+            if (folders.isNotEmpty()) SButton(stringResource(R.string.save_to_local_folder), { st.dialog = Dlg.SaveLocal }, Modifier.fillMaxWidth())
             listOf(
                 "pdf" to R.string.fmt_pdf, "docx" to R.string.fmt_docx, "docx_exact" to R.string.fmt_docx_exact,
                 "pptx" to R.string.fmt_pptx, "pptx_exact" to R.string.fmt_pptx_exact, "xlsx" to R.string.fmt_xlsx, "txt" to R.string.fmt_txt,
@@ -628,6 +684,17 @@ fun WorkspaceDialogs(st: WsState, a: DocActions, list: LazyListState, scope: Cor
                 Text(stringResource(l), color = c.text, modifier = Modifier.fillMaxWidth().clickable { st.dialog = null; a.saveAsFormat(f) }.padding(vertical = 12.dp))
             }
             Text(stringResource(R.string.fmt_hint), color = c.text2, style = androidx.compose.material3.MaterialTheme.typography.bodySmall)
+        }
+
+        Dlg.SaveLocal -> {
+            val folders = remember { io.github.karlagathon.signumpdf.io.LocalDocuments(File(ctx.filesDir, "documents")).folders() }
+            var name by remember { mutableStateOf(s.name.substringBeforeLast('.')) }
+            SignumDialog(stringResource(R.string.save_to_local_folder), dismiss) {
+                STextField(name, { name = it }, stringResource(R.string.file_name))
+                folders.forEach { folder ->
+                    SButton(folder.name, { st.dialog = null; a.saveToLocal(folder, name) }, Modifier.fillMaxWidth(), enabled = name.isNotBlank())
+                }
+            }
         }
 
         Dlg.Toolbar -> SignumDialog(stringResource(R.string.bar_edit), dismiss, stringResource(R.string.done), dismiss,
@@ -652,6 +719,23 @@ fun WorkspaceDialogs(st: WsState, a: DocActions, list: LazyListState, scope: Cor
 
         Dlg.Restricted -> SignumDialog(stringResource(R.string.notice), dismiss, stringResource(R.string.ok), dismiss) {
             Text(stringResource(R.string.restricted_text), color = c.text)
+        }
+
+        is Dlg.SignatureSpot -> {
+            if (d.picking) SignumDialogFull(dismiss) {
+                SignatureLibraryScreen(pickMode = true, onPicked = { sig ->
+                    val rect = PdfTools.fitSignatureSpot(d.bounds, sig.w, sig.h)
+                    st.add(Overlay(newId(), OverlayKind.SIGNATURE, d.page,
+                        (rect.left + rect.right) / 2, (rect.top + rect.bottom) / 2,
+                        rect.width, rect.height, ref = sig.id, lockAspect = true))
+                    st.dialog = null
+                }, onClose = dismiss)
+            } else SignumDialog(stringResource(R.string.signature), dismiss) {
+                SButton(stringResource(R.string.my_signatures), { st.dialog = d.copy(picking = true) }, Modifier.fillMaxWidth())
+                SButton(stringResource(R.string.text), {
+                    st.dialog = Dlg.NewText(d.page, d.bounds.left, d.bounds.top, null)
+                }, Modifier.fillMaxWidth())
+            }
         }
 
         Dlg.SigChooser -> SignumDialogFull(dismiss) {
@@ -798,7 +882,12 @@ private fun FormsDialog(st: WsState, a: DocActions, dismiss: () -> Unit) {
                 f.forEach { fi ->
                     val label = fi.name + if (fi.page >= 0) " · " + stringResource(R.string.page_n, fi.page + 1) else ""
                     when (fi.type) {
-                        FieldType.TEXT -> STextField(values[fi.name] ?: "", { values[fi.name] = it }, label)
+                        FieldType.TEXT -> {
+                            if (!fi.readOnly) io.github.karlagathon.signumpdf.pdf.DateHint.field(fi.name, fi.dateFormatAction)?.let {
+                                DateSuggestionRow(it) { value -> values[fi.name] = value }
+                            }
+                            STextField(values[fi.name] ?: "", { if (!fi.readOnly) values[fi.name] = it }, label)
+                        }
                         FieldType.CHECK -> SwitchRow(label, null, (values[fi.name] ?: "").let { it.isNotEmpty() && it != "Off" && it != "false" }) { values[fi.name] = it.toString() }
                         FieldType.RADIO, FieldType.CHOICE -> {
                             Text(label, color = c.text2, modifier = Modifier.padding(top = 8.dp))
@@ -839,6 +928,18 @@ private fun barLabel(b: io.github.karlagathon.signumpdf.data.BarItem): Int = whe
 
 /** Date patterns offered when inserting a date (the month and day names follow the app language). */
 val DATE_PATTERNS = listOf("dd.MM.yyyy", "d.M.yyyy", "dd/MM/yyyy", "MM/dd/yyyy", "yyyy-MM-dd", "d. MMMM yyyy", "EEEE, d. MMMM yyyy", "d MMM yyyy", "MMMM yyyy", "dd.MM.yy")
+
+@Composable
+private fun DateSuggestionRow(hint: io.github.karlagathon.signumpdf.pdf.DateHint, onChoose: (String) -> Unit) {
+    val context = LocalContext.current
+    val language = context.resources.configuration.locales[0].language
+    val (date, time, both) = hint.suggestions(java.util.Date(), language)
+    Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        SButton(stringResource(R.string.date_today_suggestion, date), { onChoose(date) }, outlined = false)
+        SButton(stringResource(R.string.time_now_suggestion, time), { onChoose(time) }, outlined = false)
+        SButton(stringResource(R.string.date_time), { onChoose(both) }, outlined = false)
+    }
+}
 
 fun formatDateTime(d: java.util.Date, kind: Int, pattern: Int, h24: Boolean): String {
     val loc = java.util.Locale.getDefault()

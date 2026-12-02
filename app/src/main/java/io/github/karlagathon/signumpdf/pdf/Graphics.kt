@@ -5,11 +5,12 @@ import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
 import com.tom_roush.pdfbox.contentstream.operator.Operator
+import com.tom_roush.pdfbox.cos.COSDictionary
 import com.tom_roush.pdfbox.cos.COSFloat
 import com.tom_roush.pdfbox.cos.COSName
 import com.tom_roush.pdfbox.cos.COSNumber
 import com.tom_roush.pdfbox.pdmodel.PDPage
-import com.tom_roush.pdfbox.pdmodel.PDPageContentStream
+import com.tom_roush.pdfbox.pdmodel.PDResources
 import com.tom_roush.pdfbox.pdmodel.graphics.image.JPEGFactory
 import com.tom_roush.pdfbox.pdmodel.graphics.image.LosslessFactory
 import com.tom_roush.pdfbox.pdmodel.graphics.image.PDImageXObject
@@ -22,7 +23,7 @@ import kotlin.math.roundToInt
 data class GfxItem(val start: Int, val end: Int, val bounds: RectF2, val ctm: FloatArray, val image: Boolean)
 
 /** A graphic object as the user sees it (a logo, a drawn signature, a stamp): nearby items grouped together. */
-data class GraphicObj(val page: Int, val bounds: RectF2, val items: List<GfxItem>)
+data class GraphicObj(val page: Int, val bounds: RectF2, val items: List<GfxItem>, val requiresInlining: Boolean = false)
 
 data class EraseResult(val textRuns: Int, val paths: Int, val images: Int, val covered: Boolean)
 
@@ -42,7 +43,6 @@ object Graphics {
         var inText = false
         var pathStart = -1
         var minX = Float.MAX_VALUE; var minY = Float.MAX_VALUE; var maxX = -Float.MAX_VALUE; var maxY = -Float.MAX_VALUE
-        var clipPending = false
         fun addPt(x: Float, y: Float) {
             val ux = ctm[0] * x + ctm[2] * y + ctm[4]; val uy = ctm[1] * x + ctm[3] * y + ctm[5]
             val d = g.toDisplay(ux, uy)
@@ -59,14 +59,14 @@ object Graphics {
                 "cm" -> if (ops.size >= 6) ctm = Affine.mul(ops.take(6).toFloatArray(), ctm)
                 "BT" -> inText = true
                 "ET" -> inText = false
-                "W", "W*" -> clipPending = true
-                "Do" -> if (!inText) {
+                "Do", "BI" -> if (!inText) {
                     val name = t.list.getOrNull(i - 1) as? COSName
-                    val xo = runCatching { page.resources?.getXObject(name) }.getOrNull()
-                    if (xo is PDImageXObject) {
-                        minX = Float.MAX_VALUE; minY = Float.MAX_VALUE; maxX = -Float.MAX_VALUE; maxY = -Float.MAX_VALUE
-                        addPt(0f, 0f); addPt(1f, 0f); addPt(0f, 1f); addPt(1f, 1f)
-                        out += GfxItem(i - 1, i, RectF2(minX, minY, maxX, maxY), ctm.copyOf(), true)
+                    if (n == "BI" || (name != null && page.resources?.getXObject(name) is PDImageXObject)) {
+                        val corners = listOf(0f to 0f, 1f to 0f, 0f to 1f, 1f to 1f).map { (x, y) ->
+                            g.toDisplay(ctm[0] * x + ctm[2] * y + ctm[4], ctm[1] * x + ctm[3] * y + ctm[5])
+                        }
+                        val bounds = RectF2(corners.minOf { it[0] }, corners.minOf { it[1] }, corners.maxOf { it[0] }, corners.maxOf { it[1] })
+                        out += GfxItem(if (n == "BI") i else i - 1, i, bounds, ctm.copyOf(), true)
                     }
                 }
                 else -> if (!inText) {
@@ -82,8 +82,8 @@ object Graphics {
                         }
                     } else if (n in PAINT && pathStart >= 0) {
                         // a clipping path ("W n") is not a visible object
-                        if (!(clipPending && n == "n") && minX <= maxX) out += GfxItem(pathStart, i, RectF2(minX, minY, maxX, maxY), ctm.copyOf(), false)
-                        pathStart = -1; clipPending = false
+                        if (n != "n" && minX <= maxX) out += GfxItem(pathStart, i, RectF2(minX, minY, maxX, maxY), ctm.copyOf(), false)
+                        pathStart = -1
                     }
                 }
             }
@@ -106,14 +106,15 @@ object Graphics {
         val all = items(page, g, PdfEngine.tokens(page))
         val pageArea = g.width * g.height
         fun small(it: GfxItem) = it.bounds.width * it.bounds.height < pageArea * 0.35f && !(it.bounds.width > g.width * 0.7f && it.bounds.height < 3f) && !(it.bounds.height > g.height * 0.7f && it.bounds.width < 3f)
-        val cand = all.filter { small(it) }
+        val cand = all.filter { it.image || small(it) }
         val hit = cand.filter { it.bounds.contains(x, y, 4f) }.minByOrNull { it.bounds.width * it.bounds.height } ?: return@withDoc null
+        if (hit.image) return@withDoc GraphicObj(pageIndex, hit.bounds, listOf(hit))
         val group = arrayListOf(hit); var box = hit.bounds
         var grew = true
         while (grew) {
             grew = false
             for (it in cand) {
-                if (it in group) continue
+                if (it.image || it in group) continue
                 if (near(box, it.bounds, 6f) && it.bounds.width * it.bounds.height < pageArea * 0.12f) {
                     val nb = union(box, it.bounds)
                     if (nb.width * nb.height > pageArea * 0.4f) continue
@@ -140,6 +141,7 @@ object Graphics {
             val sx = (n[2] - n[0]) / max(0.01f, o[2] - o[0]); val sy = (n[3] - n[1]) / max(0.01f, o[3] - o[1])
             floatArrayOf(sx, 0f, 0f, sy, n[0] - sx * o[0], n[1] - sy * o[1])
         }
+        val removedImages = obj.items.filter { it.image }.mapNotNull { t.list[it.start] as? COSName }.toSet()
         for (it in obj.items.sortedByDescending { it.start }) {
             val slice = ArrayList(t.list.subList(it.start, it.end + 1))
             repeat(it.end - it.start + 1) { _ -> t.list.removeAt(it.start) }
@@ -151,27 +153,41 @@ object Graphics {
                 t.list.addAll(it.start, repl)
             }
         }
+        if (newBounds == null && removedImages.isNotEmpty()) {
+            val resources = page.resources?.cosObject
+            val xObjects = resources?.getCOSDictionary(COSName.XOBJECT)
+            if (resources != null && xObjects != null) {
+                val stillUsed = t.list.indices.mapNotNull { index ->
+                    if ((t.list[index] as? Operator)?.name == "Do") t.list.getOrNull(index - 1) as? COSName else null
+                }.toSet()
+                val remaining = COSDictionary(xObjects)
+                (removedImages - stillUsed).forEach { remaining.removeItem(it) }
+                page.resources = PDResources(COSDictionary(resources).apply { setItem(COSName.XOBJECT, remaining) })
+            }
+        }
         PdfEngine.writeTokens(d, page, t.list)
         PdfEngine.saveVerified(d, out)
     }
 
     /**
      * Real erase of [area] (display space): paths mostly inside are removed, images fully inside are removed and
-     * images that only overlap get the area painted white in their pixels. Parts of drawings that only partly
-     * overlap are covered with white (reported in the result). Text is removed separately by the caller.
+     * images that only overlap have their pixels replaced. Partially intersecting vector paths are clipped.
+     * Text is removed separately by the caller.
      */
     fun eraseGraphics(src: File, out: File, pageIndex: Int, area: RectF2, password: String? = null): EraseResult = PdfEngine.withDoc(src, password) { d ->
         val page = d.getPage(pageIndex); val g = PdfEngine.geom(page)
         val t = PdfEngine.tokens(page)
         val all = items(page, g, t)
-        var paths = 0; var images = 0; var cover = false
+        var paths = 0; var images = 0
+        val clipped = mutableListOf<GfxItem>()
         fun inter(a: RectF2, b: RectF2): Float = max(0f, min(a.right, b.right) - max(a.left, b.left)) * max(0f, min(a.bottom, b.bottom) - max(a.top, b.top))
         val removeRanges = ArrayList<IntRange>()
         for (it in all) {
             val ia = inter(it.bounds, area); if (ia <= 0f) continue
             val frac = ia / max(0.01f, it.bounds.width * it.bounds.height)
             if (!it.image) {
-                if (frac >= 0.7f || (it.bounds.width < 1f || it.bounds.height < 1f) && frac > 0.3f) { removeRanges += it.start..it.end; paths++ } else cover = true
+                if (frac >= 0.98f) removeRanges += it.start..it.end else clipped += it
+                paths++
             } else if (frac >= 0.98f) { removeRanges += it.start..it.end; images++ }
             else {
                 // paint the erased part of the picture white (e.g. a signature or a stamp on a scanned page)
@@ -195,15 +211,38 @@ object Graphics {
                 images++
             }
         }
-        for (r in removeRanges.sortedByDescending { it.first }) repeat(r.last - r.first + 1) { _ -> t.list.removeAt(r.first) }
-        PdfEngine.writeTokens(d, page, t.list)
-        if (cover) PDPageContentStream(d, page, PDPageContentStream.AppendMode.APPEND, true, true).use { cs ->
-            val a = g.toUser(area.left, area.top); val b = g.toUser(area.right, area.bottom)
-            cs.setNonStrokingColor(1f, 1f, 1f)
-            cs.addRect(min(a[0], b[0]), min(a[1], b[1]), kotlin.math.abs(b[0] - a[0]), kotlin.math.abs(b[1] - a[1])); cs.fill()
+        val deletions = removeRanges.associateBy { it.first }
+        val clips = clipped.associateBy { it.start }
+        for (index in (deletions.keys + clips.keys).sortedDescending()) {
+            val deletion = deletions[index]
+            if (deletion != null) {
+                repeat(deletion.last - deletion.first + 1) { t.list.removeAt(index) }
+                continue
+            }
+            val item = clips.getValue(index)
+            val inverse = Affine.inv(item.ctm)
+            val tokens = mutableListOf<Any>(Operator.getOperator("q"))
+            fun appendPolygon(rect: RectF2) {
+                val corners = listOf(rect.left to rect.top, rect.right to rect.top, rect.right to rect.bottom, rect.left to rect.bottom)
+                corners.forEachIndexed { corner, (x, y) ->
+                    val user = g.toUser(x, y)
+                    val point = Affine.apply(inverse, user[0], user[1])
+                    tokens.add(COSFloat(point[0]))
+                    tokens.add(COSFloat(point[1]))
+                    tokens.add(Operator.getOperator(if (corner == 0) "m" else "l"))
+                }
+                tokens.add(Operator.getOperator("h"))
+            }
+            appendPolygon(RectF2(0f, 0f, g.width, g.height))
+            appendPolygon(RectF2(max(0f, area.left), max(0f, area.top), min(g.width, area.right), min(g.height, area.bottom)))
+            tokens.add(Operator.getOperator("W*"))
+            tokens.add(Operator.getOperator("n"))
+            t.list.add(item.end + 1, Operator.getOperator("Q"))
+            t.list.addAll(index, tokens)
         }
+        PdfEngine.writeTokens(d, page, t.list)
         PdfEngine.saveVerified(d, out)
-        EraseResult(0, paths, images, cover)
+        EraseResult(0, paths, images, false)
     }
 
     @Suppress("unused") private fun r(v: Float) = v.roundToInt()

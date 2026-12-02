@@ -69,6 +69,8 @@ data class Overlay(
     val ref: String = "",          // signature id or image file path
     val points: List<Float> = emptyList(), // INK: x0,y0,x1,y1... display space
     val lockAspect: Boolean = true,
+    val filled: Boolean = false,
+    val rounded: Boolean = false,
 ) {
     /**
      * INK points mapped from where they were drawn into the object's current box (after move/resize), optionally
@@ -95,7 +97,7 @@ data class Overlay(
         .put("id", id).put("k", kind.name).put("p", page).put("cx", cx.toDouble()).put("cy", cy.toDouble())
         .put("w", w.toDouble()).put("h", h.toDouble()).put("r", rotation.toDouble()).put("t", text)
         .put("fs", fontSize.toDouble()).put("b", bold).put("c", color).put("sw", strokeWidth.toDouble())
-        .put("ref", ref).put("pts", JSONArray().apply { points.forEach { put(it.toDouble()) } }).put("la", lockAspect)
+        .put("ref", ref).put("pts", JSONArray().apply { points.forEach { put(it.toDouble()) } }).put("la", lockAspect).put("fill", filled).put("rounded", rounded)
 
     companion object {
         fun fromJson(o: JSONObject): Overlay {
@@ -108,6 +110,8 @@ data class Overlay(
                 strokeWidth = o.optDouble("sw", 2.0).toFloat(), ref = o.optString("ref"),
                 points = if (pts == null) emptyList() else (0 until pts.length()).map { pts.getDouble(it).toFloat() },
                 lockAspect = o.optBoolean("la", true),
+                filled = o.optBoolean("fill"),
+                rounded = o.optBoolean("rounded"),
             )
         }
     }
@@ -145,6 +149,7 @@ data class DocInfo(
     val hasXfa: Boolean,
     val hasForm: Boolean,
     val canModify: Boolean,
+    val canPrint: Boolean = true,
 )
 
 enum class EditMode { NATIVE, SUBSTITUTED, SCAN_COVERED }

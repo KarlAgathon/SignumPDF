@@ -15,7 +15,7 @@ object ScanSession {
         val file: String,
         val rotation: Int = 0,
         val crop: FloatArray = floatArrayOf(0f, 0f, 1f, 0f, 1f, 1f, 0f, 1f),
-        val filter: String = "SCAN",
+        val filter: String = ScanFilter.DOCUMENT_BW.name,
         val back: String? = null,
         val backCrop: FloatArray = floatArrayOf(0f, 0f, 1f, 0f, 1f, 1f, 0f, 1f),
         val kind: String = "DOCUMENT",

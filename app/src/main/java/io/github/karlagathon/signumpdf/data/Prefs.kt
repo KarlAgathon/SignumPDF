@@ -74,6 +74,9 @@ object Prefs {
         scanAutoEdges = sp.getBoolean("scan_auto", true)
         scanSmart = sp.getBoolean("scan_smart2", false)
         recents = loadRecents()
+        if (!sp.getBoolean("toolbar_v112", false)) {
+            sp.edit().remove("toolbar").putBoolean("toolbar_v112", true).apply()
+        }
         toolbar = loadToolbar()
         favorites = sp.getStringSet("favs", emptySet())!!.toSet()
         profileName = sp.getString("p_name", "")!!; profileEmail = sp.getString("p_mail", "")!!

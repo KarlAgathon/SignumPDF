@@ -55,6 +55,7 @@ import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
@@ -114,6 +115,7 @@ fun PageView(
     cb: PageCallbacks,
     textSel: TextSel? = null,
     mark: RectF2? = null,
+    searchHighlights: List<Pair<RectF2, Boolean>> = emptyList(),
     inline: InlineEdit? = null,
     selectEnabled: Boolean = true,
     dragSelect: Boolean = false,
@@ -182,6 +184,16 @@ fun PageView(
     ) {
         bmp?.let { Image(it.asImageBitmap(), null, Modifier.requiredSize(widthDp, heightDp), contentScale = ContentScale.FillBounds,
             colorFilter = if (io.github.karlagathon.signumpdf.data.Prefs.nightView) NIGHT else null) }
+
+        if (searchHighlights.isNotEmpty()) Canvas(Modifier.fillMaxSize().testTag("search_highlight_$index")) {
+            for ((box, active) in searchHighlights) {
+                drawRect(
+                    Color(0xFF90CAF9).copy(alpha = if (active) 0.55f else 0.30f),
+                    Offset(box.left * scale, box.top * scale),
+                    androidx.compose.ui.geometry.Size((box.width * scale).coerceAtLeast(0f), (box.height * scale).coerceAtLeast(0f)),
+                )
+            }
+        }
 
         if (showRuns && scan != null) {
             Canvas(Modifier.requiredSize(widthDp, heightDp)) {
@@ -409,11 +421,15 @@ private fun OverlayBox(o: Overlay, scale: Float, selected: Boolean, cb: androidx
                 }
                 OverlayKind.RECT -> Canvas(Modifier.requiredSize(wDp, hDp)) {
                     val sw = o.strokeWidth * scale
-                    drawRect(Color(o.color), Offset(sw / 2, sw / 2), androidx.compose.ui.geometry.Size(size.width - sw, size.height - sw), style = Stroke(sw))
+                    val offset = Offset(sw / 2, sw / 2)
+                    val interior = androidx.compose.ui.geometry.Size((size.width - sw).coerceAtLeast(0f), (size.height - sw).coerceAtLeast(0f))
+                    val style = if (o.filled) androidx.compose.ui.graphics.drawscope.Fill else Stroke(sw)
+                    if (o.rounded) drawRoundRect(Color(o.color), offset, interior, androidx.compose.ui.geometry.CornerRadius(size.minDimension * 0.18f), style = style)
+                    else drawRect(Color(o.color), offset, interior, style = style)
                 }
                 OverlayKind.ELLIPSE -> Canvas(Modifier.requiredSize(wDp, hDp)) {
                     val sw = o.strokeWidth * scale
-                    drawOval(Color(o.color), Offset(sw / 2, sw / 2), androidx.compose.ui.geometry.Size(size.width - sw, size.height - sw), style = Stroke(sw))
+                    drawOval(Color(o.color), Offset(sw / 2, sw / 2), androidx.compose.ui.geometry.Size((size.width - sw).coerceAtLeast(0f), (size.height - sw).coerceAtLeast(0f)), style = if (o.filled) androidx.compose.ui.graphics.drawscope.Fill else Stroke(sw))
                 }
                 OverlayKind.LINE -> Canvas(Modifier.requiredSize(wDp, hDp)) {
                     drawLine(Color(o.color), Offset(0f, size.height / 2), Offset(size.width, size.height / 2), o.strokeWidth * scale, cap = StrokeCap.Round)

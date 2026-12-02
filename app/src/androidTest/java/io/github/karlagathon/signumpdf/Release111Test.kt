@@ -5,6 +5,10 @@ import android.graphics.Canvas
 import android.graphics.Paint
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.SemanticsNodeInteraction
+import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onAllNodesWithText
@@ -98,11 +102,15 @@ class Release111Test {
 
     @Test fun b_actionMenuTilesBigAndNotCut() {
         val id = open()
-        rule.onNodeWithText("More").performScrollTo().performClick()
+        rule.onNodeWithText("More").performClick()
         Thread.sleep(1500); shot("41a_more_opened")
         rule.waitUntil(20_000) { rule.onAllNodesWithTag("menu_tile", useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty() }
         Thread.sleep(800); rule.waitForIdle()
         shot("41_action_menu")
+        val sheet = bounds(rule.onNodeWithTag("document_actions_sheet", useUnmergedTree = true))
+        val filename = bounds(rule.onNodeWithTag("action_sheet_filename", useUnmergedTree = true))
+        assertTrue(filename.top > sheet.top + density && filename.bottom <= sheet.bottom)
+        assertTrue(filename.left >= sheet.left && filename.right <= sheet.right)
         val tiles = rule.onAllNodesWithTag("menu_tile", useUnmergedTree = true).fetchSemanticsNodes()
         assertTrue("menu has tiles", tiles.size >= 8)
         for (t in tiles) {
@@ -118,12 +126,37 @@ class Release111Test {
         ui { Sessions.close(id); App.home() }
     }
 
+    @Test fun b2_speedDialDisplaysAllSevenActions() {
+        val id = open()
+        val toolbar = bounds(rule.onNodeWithTag("document_speed_dial"))
+        var right = toolbar.left
+        for (label in listOf("Save as", "Edit", "Signature", "Print", "Share", "Export", "More")) {
+            val item = bounds(rule.onNodeWithText(label))
+            assertTrue("$label outside toolbar", item.left >= right - 1f && item.right <= toolbar.right + 1f)
+            assertTrue("$label outside toolbar", item.top >= toolbar.top && item.bottom <= toolbar.bottom)
+            right = item.right
+        }
+        ui { Sessions.close(id); App.home() }
+    }
+
+    @Test fun b3_searchResultDrawsHighlightOverPage() {
+        val id = open()
+        rule.onNodeWithContentDescription("More actions").performClick()
+        rule.onNodeWithText("Search").performClick()
+        rule.onNodeWithText("Search in document").performTextInput("Public")
+        rule.onNode(hasText("Search") and hasClickAction()).performClick()
+        rule.waitUntil(10_000) { rule.onAllNodesWithText("Page text", substring = true).fetchSemanticsNodes().isNotEmpty() }
+        rule.onNodeWithText("Page text", substring = true).performClick()
+        rule.waitUntil(10_000) { rule.onAllNodesWithTag("search_highlight_0", useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty() }
+        ui { Sessions.close(id); App.home() }
+    }
+
     @Test fun c_pendingRedactionBlocksShareAndApplyRemovesText() {
         val id = open()
         val s = Sessions.get(id)!!
         // a redaction mark over the first line (display space, points)
         ui { s.setOverlays(listOf(Overlay("r1", OverlayKind.REDACT, 0, 160f, 842f - 767f, 220f, 30f))) }
-        rule.onNodeWithText("More").performScrollTo().performClick()
+        rule.onNodeWithText("More").performClick()
         rule.waitUntil(10_000) { rule.onAllNodesWithText("Share").fetchSemanticsNodes().isNotEmpty() }
         rule.onAllNodesWithText("Share")[0].performClick()
         rule.waitUntil(10_000) { rule.onAllNodesWithText("Redaction not applied yet").fetchSemanticsNodes().isNotEmpty() }
@@ -202,6 +235,12 @@ class Release111Test {
         ui { ScanSession.clear(ctx); App.home(); App.go(Screen.Scan) }
         rule.waitUntil(10_000) { rule.onAllNodesWithTag("choose_signum").fetchSemanticsNodes().isNotEmpty() }
         assertTrue(rule.onAllNodesWithTag("choose_google").fetchSemanticsNodes().isNotEmpty())
+        val google = rule.onNodeWithTag("choose_google")
+        val signum = rule.onNodeWithTag("choose_signum")
+        assertTrue(bounds(google).top < bounds(signum).top)
+        val available = com.google.android.gms.common.GoogleApiAvailability.getInstance().isGooglePlayServicesAvailable(ctx) ==
+            com.google.android.gms.common.ConnectionResult.SUCCESS
+        (if (available) google else signum).assertIsSelected()
         shot("47_scanner_choice")
         rule.onNodeWithTag("choose_signum").performClick()
         rule.waitUntil(15_000) { rule.onAllNodesWithTag("cameraScan").fetchSemanticsNodes().isNotEmpty() }

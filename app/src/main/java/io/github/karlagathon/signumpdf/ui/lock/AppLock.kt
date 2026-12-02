@@ -22,6 +22,15 @@ import java.security.SecureRandom
 import javax.crypto.SecretKeyFactory
 import javax.crypto.spec.PBEKeySpec
 
+enum class RelockTimeout(val milliseconds: Long?) {
+    IMMEDIATE(0L), SECONDS_30(30_000L), MINUTES_2(120_000L), MINUTES_5(300_000L),
+    MINUTES_10(600_000L), MINUTES_15(900_000L), MINUTES_30(1_800_000L),
+    HOUR_1(3_600_000L), COLD_START(null);
+
+    fun elapsedSince(backgroundAt: Long, now: Long): Boolean =
+        milliseconds?.let { now - backgroundAt >= it } ?: false
+}
+
 /** PIN verifier and lockout rules (pure, testable). The PIN itself is never stored or logged. */
 object PinRules {
     const val LEN = 4
@@ -59,7 +68,23 @@ object AppLock {
     var bio by mutableStateOf(false); private set
     /** face unlock of class "weak" (e.g. many Samsung phones) is allowed when the user chose face recognition */
     var bioWeak by mutableStateOf(false); private set
+    var fingerprint by mutableStateOf(false); private set
     var pin by mutableStateOf(false); private set
+    var relockTimeout by mutableStateOf(RelockTimeout.SECONDS_30); private set
+    private var backgroundAt: Long? = null
+
+    fun enteredBackground(now: Long) { backgroundAt = now }
+
+    fun shouldRelockOnReturn(now: Long): Boolean {
+        val since = backgroundAt ?: return false
+        backgroundAt = null
+        return enabled && relockTimeout.elapsedSince(since, now)
+    }
+
+    fun putRelockTimeout(timeout: RelockTimeout) = confirmIfLocked {
+        sp().edit().putString("lock_timeout", timeout.name).apply()
+        relockTimeout = timeout
+    }
     val enabled get() = bio || pin
     var onboardingDone by mutableStateOf(true); private set
 
@@ -73,6 +98,8 @@ object AppLock {
             e.commit()
         }
         bio = p.getBoolean("lock_bio", false); bioWeak = p.getBoolean("lock_bio_weak", false)
+        fingerprint = p.getBoolean("lock_fingerprint", bio && !bioWeak)
+        relockTimeout = RelockTimeout.entries.firstOrNull { it.name == p.getString("lock_timeout", null) } ?: RelockTimeout.SECONDS_30
         pin = p.getString("lock_pin_v", null) != null
         onboardingDone = p.getBoolean("onboard_lock_done", false)
     }
@@ -98,12 +125,12 @@ object AppLock {
 
     // ------------------------------------------------------------------ setup
 
-    fun save(useBio: Boolean, faceWeak: Boolean, newPin: String?, keepPin: Boolean) {
+    fun save(useBio: Boolean, faceWeak: Boolean, newPin: String?, keepPin: Boolean, useFingerprint: Boolean = useBio && !faceWeak) {
         val e = sp().edit().putBoolean("lock_bio", useBio).putBoolean("lock_bio_weak", useBio && faceWeak)
-            .putBoolean("onboard_lock_done", true).remove("lock_devcred")
+            .putBoolean("lock_fingerprint", useFingerprint).putBoolean("onboard_lock_done", true).remove("lock_devcred")
         when {
             newPin != null -> e.putString("lock_pin_v", Base64.encodeToString(Crypto.localEncrypt(PinRules.verifier(newPin)), Base64.NO_WRAP)).putInt("lock_fail", 0).putLong("lock_until", 0)
-            !keepPin -> e.remove("lock_pin_v")
+            !keepPin -> e.remove("lock_pin_v").remove("lock_fail").remove("lock_until")
         }
         e.commit()
         init(appCtx)
@@ -151,7 +178,7 @@ object AppLock {
             override fun onAuthenticationSucceeded(result: BiometricPrompt.AuthenticationResult) = onOk()
             override fun onAuthenticationError(errorCode: Int, errString: CharSequence) = onOther()
         })
-        val info = BiometricPrompt.PromptInfo.Builder().setTitle(title).setAllowedAuthenticators(auth)
+        val info = BiometricPrompt.PromptInfo.Builder().setTitle(title).setAllowedAuthenticators(auth).setConfirmationRequired(false)
         if (auth and DEVICE_CREDENTIAL == 0) info.setNegativeButtonText(App.str(if (pin) R.string.lock_use_pin else R.string.cancel))
         prompt.authenticate(info.build())
     }
@@ -163,7 +190,7 @@ object AppLock {
         if (BiometricManager.from(act).canAuthenticate(a) != BiometricManager.BIOMETRIC_SUCCESS) { App.info = App.str(R.string.lock_not_enrolled); return }
         BiometricPrompt(act, ContextCompat.getMainExecutor(act), object : BiometricPrompt.AuthenticationCallback() {
             override fun onAuthenticationSucceeded(result: BiometricPrompt.AuthenticationResult) = onOk()
-        }).authenticate(BiometricPrompt.PromptInfo.Builder().setTitle(App.str(R.string.lock_test_bio)).setAllowedAuthenticators(a).setNegativeButtonText(App.str(R.string.cancel)).build())
+        }).authenticate(BiometricPrompt.PromptInfo.Builder().setTitle(App.str(R.string.lock_test_bio)).setAllowedAuthenticators(a).setConfirmationRequired(false).setNegativeButtonText(App.str(R.string.cancel)).build())
     }
 
     fun biometricUsableNow(ctx: Context) = bio && BiometricManager.from(ctx).canAuthenticate(authenticators()) == BiometricManager.BIOMETRIC_SUCCESS

@@ -32,12 +32,13 @@ sealed interface Dlg {
     data class EditRun(val page: Int, val run: TextRun) : Dlg
     /** Edit exactly the selected text: one part per selected line (run + selected area on that line). */
     data class EditSel(val page: Int, val text: String, val parts: List<Pair<List<Int>, io.github.karlagathon.signumpdf.pdf.RectF2>>, val scanned: Boolean) : Dlg
-    data class NewText(val page: Int, val x: Float, val y: Float, val existing: Overlay?) : Dlg
+    data class NewText(val page: Int, val x: Float, val y: Float, val existing: Overlay?, val dateHint: io.github.karlagathon.signumpdf.pdf.DateHint? = null) : Dlg
     data class Note(val page: Int, val x: Float, val y: Float) : Dlg
     data class Outline(val items: List<OutlineEntry>) : Dlg
     data class Props(val overlay: Overlay) : Dlg
     data class CopyPages(val overlay: Overlay) : Dlg
     data class Link(val uri: String) : Dlg
+    data class History(val redo: Boolean) : Dlg
     data object Search : Dlg
     data object GoTo : Dlg
     data object Save : Dlg
@@ -52,9 +53,11 @@ sealed interface Dlg {
     data object Info : Dlg
     data object SigWarn : Dlg
     data object SigChooser : Dlg
+    data class SignatureSpot(val page: Int, val bounds: io.github.karlagathon.signumpdf.pdf.RectF2, val picking: Boolean = false) : Dlg
     data object Restricted : Dlg
     data object Toolbar : Dlg
     data object SaveFormat : Dlg
+    data object SaveLocal : Dlg
     data object DateTime : Dlg
     data class NoteView(val page: Int, val hit: io.github.karlagathon.signumpdf.pdf.AnnotHit) : Dlg
     data class Comment(val sel: TextSel) : Dlg
@@ -87,11 +90,8 @@ class WsState(val s: DocumentSession, initialMode: WsMode) {
     var annotSel by mutableStateOf<Pair<Int, io.github.karlagathon.signumpdf.pdf.AnnotHit>?>(null)
     var pendingPlace by mutableStateOf<Overlay?>(null)
     var textSel by mutableStateOf<TextSel?>(null)
-    var ocrOffer by mutableStateOf(false)
     var selAnchor = 0
     var selAnchorEnd = 0
-    /** page where a long-press found no text (logo, outlined text, picture): offer OCR for just that page */
-    var ocrHere by mutableStateOf<Int?>(null)
     var selDragging by mutableStateOf(false)
     var objectGesture = false
     /** Pen colour including the pen style's transparency (marker). */
@@ -101,6 +101,8 @@ class WsState(val s: DocumentSession, initialMode: WsMode) {
     var pendingFieldOptions: List<String> = emptyList()
     var dialog by mutableStateOf<Dlg?>(null)
     var sheet by mutableStateOf(false)
+    var searchHits by mutableStateOf<List<io.github.karlagathon.signumpdf.pdf.LocatedSearchHit>>(emptyList())
+    var searchIndex by mutableIntStateOf(0)
     var inkColor by mutableIntStateOf(0xFF1A237E.toInt())
     var inkWidth by mutableFloatStateOf(1.6f)
     var penStyle by mutableStateOf(PenStyle.PEN)

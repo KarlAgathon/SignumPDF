@@ -6,7 +6,14 @@ import kotlin.math.pow
 import kotlin.math.roundToInt
 
 /** How a scanned page should look. */
-enum class ScanFilter { SCAN, GRAY, BW, ORIGINAL, WHITEBOARD }
+enum class ScanFilter { SCAN, GRAY, BW, ORIGINAL, WHITEBOARD, DOCUMENT_BW;
+
+    companion object {
+        val documentOrder = listOf(DOCUMENT_BW, ORIGINAL, GRAY, SCAN)
+
+        fun restore(name: String): ScanFilter = entries.firstOrNull { it.name == name } ?: DOCUMENT_BW
+    }
+}
 
 /**
  * "Scanned, not photographed": estimates the paper colour across the page (bright 15 % of every block, smoothed),
@@ -38,6 +45,7 @@ object ScanEnhance {
         }
         val sr = smooth(median(bgR, gw, gh), gw, gh); val sg = smooth(median(bgG, gw, gh), gw, gh); val sb = smooth(median(bgB, gw, gh), gw, gh)
         val out = IntArray(px.size)
+        val document = if (filter == ScanFilter.DOCUMENT_BW) ByteArray(px.size) else null
         // curve: paper (>= 0.86 of the local background) -> white; ink a bit darker
         val lut = FloatArray(256) { v -> val n = v / 255f; if (n >= 0.86f) 1f else (n / 0.86f).pow(1.35f) }
         for (y in 0 until h) {
@@ -56,6 +64,10 @@ object ScanEnhance {
                 val ng = (((c shr 8) and 255) / bil(sg)).coerceIn(0f, 1f)
                 val nb = ((c and 255) / bil(sb)).coerceIn(0f, 1f)
                 out[y * w + x] = when (filter) {
+                    ScanFilter.DOCUMENT_BW -> {
+                        document!![y * w + x] = ((0.299f * nr + 0.587f * ng + 0.114f * nb) * 255).roundToInt().toByte()
+                        0
+                    }
                     ScanFilter.SCAN -> {
                         var r = lut[(nr * 255).roundToInt()]; var g = lut[(ng * 255).roundToInt()]; var b = lut[(nb * 255).roundToInt()]
                         val m = (r + g + b) / 3f // a little more colour for stamps and logos
@@ -75,7 +87,66 @@ object ScanEnhance {
                 }
             }
         }
+        if (document != null) thresholdDocument(document, out, w, h)
         return out
+    }
+
+    /** Local Sauvola threshold with rolling sums, using O(width) extra working memory. */
+    private fun thresholdDocument(gray: ByteArray, out: IntArray, w: Int, h: Int) {
+        val radius = (min(w, h) / 50).coerceIn(8, 48)
+        val sums = IntArray(w)
+        val squares = IntArray(w)
+        fun updateRow(y: Int, sign: Int) {
+            for (x in 0 until w) {
+                val value = gray[y * w + x].toInt() and 255
+                sums[x] += sign * value
+                squares[x] += sign * value * value
+            }
+        }
+        for (y in 0 until min(radius, h)) updateRow(y, 1)
+        for (y in 0 until h) {
+            if (y + radius < h) updateRow(y + radius, 1)
+            if (y > radius) updateRow(y - radius - 1, -1)
+            val rows = min(h - 1, y + radius) - max(0, y - radius) + 1
+            var sum = 0
+            var square = 0
+            for (x in 0 until min(radius, w)) {
+                sum += sums[x]
+                square += squares[x]
+            }
+            for (x in 0 until w) {
+                if (x + radius < w) {
+                    sum += sums[x + radius]
+                    square += squares[x + radius]
+                }
+                if (x > radius) {
+                    sum -= sums[x - radius - 1]
+                    square -= squares[x - radius - 1]
+                }
+                val count = rows * (min(w - 1, x + radius) - max(0, x - radius) + 1)
+                val mean = sum.toDouble() / count
+                val deviation = kotlin.math.sqrt((square.toDouble() / count - mean * mean).coerceAtLeast(0.0))
+                val threshold = (mean * (1 + 0.18 * (deviation / 128 - 1))).coerceIn(120.0, 222.0)
+                val index = y * w + x
+                out[index] = if ((gray[index].toInt() and 255) < threshold) 0xFF000000.toInt() else -1
+            }
+        }
+    }
+
+    fun isDarkOrBlurry(gray: IntArray, w: Int, h: Int): Boolean {
+        if (w < 3 || h < 3) return false
+        if (gray.average() < 45.0) return true
+        var sum = 0.0
+        var squares = 0.0
+        for (y in 1 until h - 1) for (x in 1 until w - 1) {
+            val i = y * w + x
+            val laplacian = 4 * gray[i] - gray[i - 1] - gray[i + 1] - gray[i - w] - gray[i + w]
+            sum += laplacian
+            squares += laplacian * laplacian
+        }
+        val count = (w - 2) * (h - 2)
+        val mean = sum / count
+        return squares / count - mean * mean < 36.0
     }
 
     private fun lum(c: Int) = (((c shr 16) and 255) * 299 + ((c shr 8) and 255) * 587 + (c and 255) * 114) / 1000

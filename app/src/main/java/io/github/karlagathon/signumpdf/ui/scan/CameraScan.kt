@@ -77,6 +77,7 @@ import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import io.github.karlagathon.signumpdf.R
 import io.github.karlagathon.signumpdf.data.Prefs
+import io.github.karlagathon.signumpdf.scan.PageTurnCapture
 import io.github.karlagathon.signumpdf.scan.QuadDetector
 import io.github.karlagathon.signumpdf.ui.App
 import io.github.karlagathon.signumpdf.ui.theme.LocalSignum
@@ -96,6 +97,7 @@ fun CameraScan(
     onKind: (ScanKind) -> Unit,
     pages: Int,
     cardBack: Boolean,
+    continuous: Boolean,
     onShot: (File, FloatArray?) -> Unit,
     onGallery: () -> Unit,
     onClose: () -> Unit,
@@ -123,14 +125,18 @@ fun CameraScan(
     // the camera and the edge analysis stop as soon as this screen closes (preview, review, app in background)
     DisposableEffect(Unit) { onDispose { runCatching { providerRef.value?.unbindAll() }; exec.shutdown() } }
 
+    val pageTurn = remember { PageTurnCapture() }
+    var latestScene by remember { mutableStateOf<IntArray?>(null) }
+
     fun shoot(q: FloatArray?) {
         val cap = capture.value ?: return
         if (capturing) return
         capturing = true
+        if (continuous) latestScene?.let(pageTurn::captured)
         val f = File(ctx.cacheDir, "camera/cx_${System.nanoTime()}.jpg").apply { parentFile?.mkdirs() }
         cap.takePicture(ImageCapture.OutputFileOptions.Builder(f).build(), ContextCompat.getMainExecutor(ctx), object : ImageCapture.OnImageSavedCallback {
-            override fun onImageSaved(output: ImageCapture.OutputFileResults) { capturing = false; steady = 0f; runCatching { providerRef.value?.unbindAll() }; onShot(f, q) }
-            override fun onError(exception: ImageCaptureException) { capturing = false; f.delete(); App.toast(App.str(R.string.camera_failed)) }
+            override fun onImageSaved(output: ImageCapture.OutputFileResults) { capturing = false; steady = 0f; onShot(f, q) }
+            override fun onError(exception: ImageCaptureException) { capturing = false; pageTurn.retry(); f.delete(); App.toast(App.str(R.string.camera_failed)) }
         })
     }
     val shootNow = rememberUpdatedState<(FloatArray?) -> Unit> { q -> shoot(q) }
@@ -173,13 +179,20 @@ fun CameraScan(
                                 val provider = future.get(); providerRef.value = provider
                                 val r43 = ResolutionSelector.Builder().setAspectRatioStrategy(AspectRatioStrategy.RATIO_4_3_FALLBACK_AUTO_STRATEGY).build()
                                 val preview = Preview.Builder().setResolutionSelector(r43).build().also { it.surfaceProvider = pv.surfaceProvider }
-                                val cap = ImageCapture.Builder().setCaptureMode(ImageCapture.CAPTURE_MODE_MINIMIZE_LATENCY).setResolutionSelector(r43).build()
+                                val captureResolution = ResolutionSelector.Builder()
+                                    .setAspectRatioStrategy(AspectRatioStrategy.RATIO_4_3_FALLBACK_AUTO_STRATEGY)
+                                    .setResolutionStrategy(ResolutionStrategy.HIGHEST_AVAILABLE_STRATEGY)
+                                    .setAllowedResolutionMode(ResolutionSelector.PREFER_HIGHER_RESOLUTION_OVER_CAPTURE_RATE)
+                                    .build()
+                                val cap = ImageCapture.Builder().setCaptureMode(ImageCapture.CAPTURE_MODE_MAXIMIZE_QUALITY)
+                                    .setResolutionSelector(captureResolution).build()
                                 val ana = ImageAnalysis.Builder()
                                     .setResolutionSelector(ResolutionSelector.Builder().setAspectRatioStrategy(AspectRatioStrategy.RATIO_4_3_FALLBACK_AUTO_STRATEGY)
                                         .setResolutionStrategy(ResolutionStrategy(Size(640, 480), ResolutionStrategy.FALLBACK_RULE_CLOSEST_LOWER_THEN_HIGHER)).build())
                                     .setBackpressureStrategy(ImageAnalysis.STRATEGY_KEEP_ONLY_LATEST).build()
                                 var last: FloatArray? = null; var stableSince = 0L; var cooldown = 0L; var goodFrames = 0
                                 var lastRun = 0L
+                                var lastMetered = 0L
                                 ana.setAnalyzer(exec) { img ->
                                     // battery: edge detection ~6 times per second is enough for a steady frame
                                     val now0 = android.os.SystemClock.elapsedRealtime()
@@ -203,9 +216,29 @@ fun CameraScan(
                                         last = sm
                                         // auto capture: steady for ~0.8 s and at least 4 analysed frames in a row
                                         val st = if (q == null) 0f else ((now - stableSince) / 800f).coerceIn(0f, 1f)
+                                        val scene = if (continuous && sm != null) IntArray(64) { index ->
+                                            gu[((index / 8 * 2 + 1) * uh / 16) * uw + (index % 8 * 2 + 1) * uw / 16]
+                                        } else null
                                         ContextCompat.getMainExecutor(vc).execute {
+                                            latestScene = scene
                                             frameAspect = uw.toFloat() / uh; quad = sm; steady = st
-                                            if (autoNow.value && st >= 1f && goodFrames >= 4 && now > cooldown && sm != null && !capturing) { cooldown = now + 2600; shootNow.value(sm) }
+                                            if (sm != null && goodFrames >= 2 && now - lastMetered > 4_000 && pv.width > 0 && pv.height > 0) {
+                                                lastMetered = now
+                                                val imageWidth = minOf(pv.width.toFloat(), pv.height * frameAspect)
+                                                val imageHeight = imageWidth / frameAspect
+                                                val x = (pv.width - imageWidth) / 2 + (sm[0] + sm[2] + sm[4] + sm[6]) / 4 * imageWidth
+                                                val y = (pv.height - imageHeight) / 2 + (sm[1] + sm[3] + sm[5] + sm[7]) / 4 * imageHeight
+                                                val point = pv.meteringPointFactory.createPoint(x, y)
+                                                camera.value?.cameraControl?.startFocusAndMetering(
+                                                    androidx.camera.core.FocusMeteringAction.Builder(point, androidx.camera.core.FocusMeteringAction.FLAG_AF or androidx.camera.core.FocusMeteringAction.FLAG_AE).build()
+                                                )
+                                            }
+                                            val stable = st >= 1f && goodFrames >= 4
+                                            val ready = if (continuous) pageTurn.canCapture(scene, stable) else stable
+                                            if (autoNow.value && ready && now > cooldown && sm != null && !capturing) {
+                                                cooldown = now + 2600
+                                                shootNow.value(sm)
+                                            }
                                         }
                                     } catch (_: Throwable) {
                                     } finally { img.close() }
@@ -254,8 +287,8 @@ fun CameraScan(
                         if (auto && steady > 0f) drawArc(Color(0xFF2196F3), -90f, 360f * steady, false, style = Stroke(5.dp.toPx()))
                     }
                 }
-                Box(Modifier.size(56.dp).clickable(enabled = pages > 0) { onClose() }.border(1.dp, Color.White, RoundedCornerShape(6.dp)).testTag("cam_pages"), contentAlignment = Alignment.Center) {
-                    Text("$pages", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 18.sp)
+                Box(Modifier.size(56.dp).clickable(enabled = pages > 0 && !capturing) { onClose() }.border(1.dp, Color.White, RoundedCornerShape(6.dp)).testTag("cam_pages"), contentAlignment = Alignment.Center) {
+                    Text(if (continuous) stringResource(R.string.done) else "$pages", color = Color.White, fontWeight = FontWeight.Bold, fontSize = if (continuous) 13.sp else 18.sp)
                 }
             }
         }

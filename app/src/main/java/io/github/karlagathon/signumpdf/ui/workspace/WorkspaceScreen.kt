@@ -34,10 +34,14 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.ArrowBack
+import androidx.compose.material.icons.automirrored.outlined.ArrowForward
 import androidx.compose.material.icons.automirrored.outlined.MenuBook
 import androidx.compose.material.icons.automirrored.outlined.Redo
 import androidx.compose.material.icons.automirrored.outlined.Undo
 import androidx.compose.material.icons.outlined.Check
+import androidx.compose.material.icons.outlined.FileDownload
+import androidx.compose.material.icons.outlined.SaveAs
 import androidx.compose.material.icons.outlined.AutoFixNormal
 import androidx.compose.material.icons.outlined.DeleteForever
 import androidx.compose.material.icons.outlined.Share
@@ -89,10 +93,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import io.github.karlagathon.signumpdf.R
 import io.github.karlagathon.signumpdf.data.Sessions
 import io.github.karlagathon.signumpdf.io.FileIO
@@ -197,6 +203,7 @@ fun WorkspaceScreen(scr: Screen.Workspace) {
     // the bottom bar always starts at its first button when what it shows changes (e.g. Remove after a tap)
     val barScroll = rememberScrollState()
     LaunchedEffect(st.annotSel, st.nativeSel, st.selected, st.pendingPlace, st.tool) { barScroll.scrollTo(0) }
+    var showEditingTools by remember { mutableStateOf(false) }
     var shapeMenu by remember { mutableStateOf(false) }
     var speaking by remember { mutableStateOf(false) }
     val speaker = remember { lazy { Speaker(ctx).also { sp -> sp.onState = { speaking = it } } } }
@@ -314,14 +321,32 @@ fun WorkspaceScreen(scr: Screen.Workspace) {
                                 if (ann.subtype in setOf("Text", "FreeText") || ann.contents.isNotBlank()) st.dialog = Dlg.NoteView(page, ann)
                                 return@launch
                             }
-                            val g = s.geoms[page]
-                            val onText = sc.chars.any { it.box.contains(x, y, 1f) }
-                            val img = sc.images.lastOrNull { it.bounds.contains(x, y) && it.bounds.width * it.bounds.height < g.width * g.height * 0.6f }
-                            if (img != null && !onText) st.nativeSel = NativeSel(page, img, img.bounds)
+                            if (st.tool == Tool.SELECT) {
+                                val spot = withContext(Dispatchers.IO) {
+                                    runCatching { PdfTools.signatureSpot(s.current.rev, page, x, y, sc.chars) }.getOrNull()
+                                }
+                                if (spot != null) {
+                                    st.dialog = Dlg.SignatureSpot(page, spot)
+                                    return@launch
+                                }
+                            }
+                            val index = sc.chars.indexOfFirst { it.box.contains(x, y) }
+                            if (index >= 0) {
+                                val (start, end) = wordAt(sc, index)
+                                st.textSel = TextSel(page, start, end)
+                            } else if (st.tool == Tool.SELECT) {
+                                actions.pickGraphic(page, x, y) {
+                                    io.github.karlagathon.signumpdf.pdf.DateHint.near(sc.chars, x, y)?.let {
+                                        st.dialog = Dlg.NewText(page, x, y, null, dateHint = it)
+                                    }
+                                }
+                            }
                         }
                     }
                 }
-                Tool.TEXT -> st.dialog = Dlg.NewText(page, x, y, null)
+                Tool.TEXT -> loadScan(page) { sc ->
+                    st.dialog = Dlg.NewText(page, x, y, null, dateHint = io.github.karlagathon.signumpdf.pdf.DateHint.near(sc.chars, x, y))
+                }
                 Tool.ERASER -> place(Overlay(newId(), OverlayKind.WHITEOUT, page, x, y, 140f, 40f, color = 0xFFFFFFFF.toInt(), lockAspect = false), page, x, y)
                 Tool.RECT, Tool.ELLIPSE, Tool.LINE, Tool.ARROW, Tool.TRIANGLE -> {
                     val k = when (st.tool) { Tool.RECT -> OverlayKind.RECT; Tool.ELLIPSE -> OverlayKind.ELLIPSE; Tool.ARROW -> OverlayKind.ARROW; Tool.TRIANGLE -> OverlayKind.TRIANGLE; else -> OverlayKind.LINE }
@@ -384,8 +409,8 @@ fun WorkspaceScreen(scr: Screen.Workspace) {
             st.selected = null; st.selDragging = true
             loadScan(page) { sc ->
                 val i = charAt(sc, x, y)
-                if (i == null) { st.textSel = null; st.selDragging = false; actions.pickGraphic(page, x, y) { st.ocrHere = page }; return@loadScan }
-                val (a, b) = wordAt(sc, i); st.textSel = TextSel(page, a, b); st.selAnchor = a; st.selAnchorEnd = b; st.ocrHere = null
+                if (i == null) { st.textSel = null; st.selDragging = false; actions.pickGraphic(page, x, y) {}; return@loadScan }
+                val (a, b) = wordAt(sc, i); st.textSel = TextSel(page, a, b); st.selAnchor = a; st.selAnchorEnd = b
             }
         },
         onSelMove = { page, x, y ->
@@ -420,6 +445,7 @@ fun WorkspaceScreen(scr: Screen.Workspace) {
             st.nativeSel != null -> st.nativeSel = null
             st.selected != null -> st.selected = null
             st.tool != Tool.SELECT -> st.tool = Tool.SELECT
+            showEditingTools -> showEditingTools = false
             else -> actions.close()
         }
     }
@@ -430,16 +456,22 @@ fun WorkspaceScreen(scr: Screen.Workspace) {
             title = (if (s.dirty) "• " else "") + s.name,
             onBack = { actions.close() },
         ) {
-            IconButton(onClick = { scope.launch { st.selected = null; s.undo() } }, enabled = s.canUndo) {
+            IconButton(onClick = {
+                if (s.undoSteps().size > 1) st.dialog = Dlg.History(redo = false)
+                else scope.launch { st.selected = null; s.undo() }
+            }, enabled = s.canUndo) {
                 Icon(Icons.AutoMirrored.Outlined.Undo, stringResource(R.string.undo), tint = if (s.canUndo) c.text else c.muted)
             }
-            IconButton(onClick = { scope.launch { st.selected = null; s.redo() } }, enabled = s.canRedo) {
+            IconButton(onClick = {
+                if (s.redoSteps().size > 1) st.dialog = Dlg.History(redo = true)
+                else scope.launch { st.selected = null; s.redo() }
+            }, enabled = s.canRedo) {
                 Icon(Icons.AutoMirrored.Outlined.Redo, stringResource(R.string.redo), tint = if (s.canRedo) c.text else c.muted)
             }
             Box {
                 IconButton(onClick = { overflow = true }) { Icon(Icons.Outlined.MoreVert, stringResource(R.string.more_actions), tint = c.text) }
                 SMenu(overflow, { overflow = false }, listOfNotNull(
-                    MenuEntry(App.str(R.string.save)) { actions.requestSave() },
+                    if (s.dirty && s.sourceWritable && s.sourceUri != null) MenuEntry(App.str(R.string.save)) { actions.requestSave() } else null,
                     MenuEntry(App.str(R.string.save_as_format)) { st.dialog = Dlg.SaveFormat },
                     MenuEntry(App.str(R.string.t_print)) { actions.print() },
                     MenuEntry(App.str(R.string.share)) { actions.share() },
@@ -454,30 +486,18 @@ fun WorkspaceScreen(scr: Screen.Workspace) {
         }
         HorizontalDivider(color = c.separator)
 
-        // ---------------- scanned document: offer text recognition so text can be selected, copied and edited
-        LaunchedEffect(s.id) {
-            val first = withContext(Dispatchers.IO) { runCatching { PdfEngine.scanPage(s.current.rev, 0) }.getOrNull() }
-            if (first != null && first.chars.isEmpty() && !first.hasText && first.images.isNotEmpty()) st.ocrOffer = true
-        }
-        st.ocrHere?.let { pg ->
-            Row(
-                Modifier.fillMaxWidth().background(c.surface).padding(horizontal = 12.dp, vertical = 8.dp),
-                verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                Text(stringResource(R.string.ocr_here), color = c.text, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
-                SButton(stringResource(R.string.ocr_offer_go), { st.ocrHere = null; actions.runOcr(listOf(pg), OcrOutput.SEARCHABLE, true) }, outlined = true)
-                ToolButton(Icons.Outlined.Close, stringResource(R.string.cancel), { st.ocrHere = null })
+        if (st.searchHits.isNotEmpty()) {
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                fun move(step: Int) {
+                    st.searchIndex = (st.searchIndex + step).mod(st.searchHits.size)
+                    val target = st.searchHits[st.searchIndex].page
+                    scope.launch { listState.animateScrollToItem(target) }
+                }
+                ToolButton(Icons.AutoMirrored.Outlined.ArrowBack, stringResource(R.string.previous), { move(-1) })
+                Text(stringResource(R.string.page_of_current, st.searchIndex + 1, st.searchHits.size), color = c.text, modifier = Modifier.weight(1f))
+                ToolButton(Icons.AutoMirrored.Outlined.ArrowForward, stringResource(R.string.next), { move(1) })
+                ToolButton(Icons.Outlined.Close, stringResource(R.string.close), { st.searchHits = emptyList() })
             }
-        }
-        if (st.ocrOffer) Row(
-            Modifier.fillMaxWidth().background(c.surface).padding(horizontal = 12.dp, vertical = 8.dp),
-            verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            Text(stringResource(R.string.ocr_offer), color = c.text, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
-            SButton(stringResource(R.string.ocr_offer_go), {
-                st.ocrOffer = false; actions.runOcr(s.geoms.indices.toList(), OcrOutput.SEARCHABLE, true)
-            }, outlined = true)
-            ToolButton(Icons.Outlined.Close, stringResource(R.string.cancel), { st.ocrOffer = false })
         }
 
         // ---------------- document
@@ -517,6 +537,9 @@ fun WorkspaceScreen(scr: Screen.Workspace) {
                         PageView(
                             index = i, geom = g, renderer = s.renderer, widthDp = pageW, overlays = pageOverlays,
                             selectedId = st.selected, scan = st.scans[st.scanKey(i)],
+                            searchHighlights = st.searchHits.flatMapIndexed { index, hit ->
+                                if (hit.page == i) hit.boxes.map { it to (index == st.searchIndex) } else emptyList()
+                            },
                             mark = st.annotSel?.takeIf { it.first == i }?.second?.bounds,
                             showRuns = st.mode == WsMode.REDACT,
                             inkMode = st.tool == Tool.INK, inkColor = st.penColor(), inkWidth = st.inkWidth,
@@ -531,6 +554,8 @@ fun WorkspaceScreen(scr: Screen.Workspace) {
                                         onComment = { st.dialog = Dlg.Comment(ts) },
                                         onHighlight = { actions.markSelection(ts, MarkupType.HIGHLIGHT, null) },
                                         onUnderline = { actions.markSelection(ts, MarkupType.UNDERLINE, null) },
+                                        onDashedUnderline = { actions.markSelection(ts, MarkupType.DASHED_UNDERLINE, null) },
+                                        onPrint = { actions.printSelection(ts) },
                                         onStrike = { actions.markSelection(ts, MarkupType.STRIKEOUT, null) },
                                         onColor = { st.markColor = it; st.markColorChosen = true },
                                         onEdit = { actions.editSelection(ts) },
@@ -562,6 +587,11 @@ fun WorkspaceScreen(scr: Screen.Workspace) {
             )
         }
 
+        fun placeShapeVariant(kind: OverlayKind, width: Float, height: Float, filled: Boolean = false, rounded: Boolean = false) {
+            st.pendingPlace = Overlay(newId(), kind, 0, 0f, 0f, width, height, color = st.shapeColor,
+                strokeWidth = st.shapeWidth, lockAspect = true, filled = filled, rounded = rounded)
+        }
+
         // ---------------- bottom panel (handle: swipe up or tap → document actions)
         Column(Modifier.fillMaxWidth().background(c.background).windowInsetsPadding(WindowInsets.navigationBars)) {
             HorizontalDivider(color = c.separator)
@@ -572,7 +602,27 @@ fun WorkspaceScreen(scr: Screen.Workspace) {
             ) { Box(Modifier.size(width = 40.dp, height = 4.dp).clip(RoundedCornerShape(2.dp)).background(c.muted)) }
 
             val sel = st.selectedOverlay()
-            Row(
+            val primaryBar = !showEditingTools && st.tool == Tool.SELECT && st.mode != WsMode.REDACT &&
+                st.inlineEdit == null && st.pendingField == null && st.pendingPlace == null &&
+                st.nativeSel == null && st.annotSel == null && st.textSel == null && sel == null
+            if (primaryBar) {
+                val overwrite = s.dirty && s.sourceUri != null && s.sourceWritable
+                val editable = s.info?.canModify != false
+                Row(Modifier.fillMaxWidth().testTag("document_speed_dial"), verticalAlignment = Alignment.Top) {
+                    SpeedDialButton(Icons.Outlined.SaveAs, stringResource(if (overwrite) R.string.save else R.string.save_as), Modifier.weight(1f)) {
+                        if (overwrite) actions.requestSave() else st.dialog = Dlg.SaveFormat
+                    }
+                    SpeedDialButton(Icons.Outlined.Edit, stringResource(R.string.document_edit), Modifier.weight(1f), editable) {
+                        st.mode = WsMode.EDIT
+                        showEditingTools = true
+                    }
+                    SpeedDialButton(Icons.Outlined.Draw, stringResource(R.string.signature), Modifier.weight(1f), editable) { st.dialog = Dlg.SigChooser }
+                    SpeedDialButton(Icons.Outlined.Print, stringResource(R.string.t_print), Modifier.weight(1f)) { actions.print() }
+                    SpeedDialButton(Icons.Outlined.Share, stringResource(R.string.share), Modifier.weight(1f)) { actions.share() }
+                    SpeedDialButton(Icons.Outlined.FileDownload, stringResource(R.string.export), Modifier.weight(1f)) { st.dialog = Dlg.Export }
+                    SpeedDialButton(Icons.Outlined.MoreHoriz, stringResource(R.string.more), Modifier.weight(1f)) { st.sheet = true }
+                }
+            } else Row(
                 Modifier.fillMaxWidth().horizontalScroll(barScroll).padding(horizontal = 6.dp, vertical = 4.dp).heightIn(min = 60.dp),
                 horizontalArrangement = Arrangement.spacedBy(2.dp), verticalAlignment = Alignment.CenterVertically,
             ) {
@@ -605,13 +655,13 @@ fun WorkspaceScreen(scr: Screen.Workspace) {
                     }
                     st.nativeSel != null -> {
                         val n = st.nativeSel!!
+                        ToolButton(Icons.Outlined.Print, stringResource(R.string.print_selection), { actions.printSelection(n.page, n.bounds) })
                         ToolButton(Icons.Outlined.Check, stringResource(R.string.apply), { actions.applyNativeImage(n, delete = false) })
                         ToolButton(Icons.Outlined.Delete, stringResource(R.string.delete), { actions.applyNativeImage(n, delete = true) })
                         ToolButton(Icons.Outlined.AutoFixNormal, stringResource(R.string.cover_white), {
                             val b = n.bounds; st.nativeSel = null
                             st.add(Overlay(newId(), OverlayKind.WHITEOUT, n.page, (b.left + b.right) / 2, (b.top + b.bottom) / 2, b.width + 2f, b.height + 2f, color = 0xFFFFFFFF.toInt(), lockAspect = false))
                         })
-                        if (n.graphic != null) ToolButton(Icons.Outlined.TextFields, stringResource(R.string.t_ocr), { st.nativeSel = null; actions.runOcr(listOf(n.page), OcrOutput.SEARCHABLE, true) })
                         ToolButton(Icons.Outlined.Close, stringResource(R.string.cancel), { st.nativeSel = null })
                         Text(stringResource(R.string.native_image_hint), color = c.muted, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(horizontal = 8.dp))
                     }
@@ -630,7 +680,9 @@ fun WorkspaceScreen(scr: Screen.Workspace) {
                         })
                         if (sel.kind == OverlayKind.WHITEOUT) ToolButton(Icons.Outlined.DeleteForever, stringResource(R.string.erase_real), { actions.eraseArea(sel) })
                         ToolButton(Icons.Outlined.Delete, stringResource(R.string.delete), { st.remove(sel.id) })
-                        ToolButton(Icons.Outlined.Check, stringResource(R.string.done), { st.selected = null })
+                        ToolButton(Icons.Outlined.Check, stringResource(R.string.done), {
+                            if (sel.kind == OverlayKind.WHITEOUT) actions.flattenCover(sel) else st.selected = null
+                        })
                         if (sel.kind in setOf(OverlayKind.RECT, OverlayKind.ELLIPSE, OverlayKind.LINE, OverlayKind.ARROW, OverlayKind.TRIANGLE, OverlayKind.INK, OverlayKind.TEXT)) {
                             PaletteRow((sel.color and 0x00FFFFFF) or (0xFF shl 24)) { col ->
                                 val keepAlpha = sel.color and 0xFF000000.toInt()
@@ -694,6 +746,11 @@ fun WorkspaceScreen(scr: Screen.Workspace) {
                                                 MenuEntry(App.str(R.string.ellipse)) { st.tool = Tool.ELLIPSE },
                                                 MenuEntry(App.str(R.string.line)) { st.tool = Tool.LINE },
                                                 MenuEntry(App.str(R.string.arrow)) { st.tool = Tool.ARROW },
+                                                MenuEntry(App.str(R.string.shape_rounded_rectangle)) { placeShapeVariant(OverlayKind.RECT, 140f, 80f, rounded = true) },
+                                                MenuEntry(App.str(R.string.shape_circle)) { placeShapeVariant(OverlayKind.ELLIPSE, 80f, 80f) },
+                                                MenuEntry(App.str(R.string.shape_dot_small)) { placeShapeVariant(OverlayKind.ELLIPSE, 6f, 6f, filled = true) },
+                                                MenuEntry(App.str(R.string.shape_dot_medium)) { placeShapeVariant(OverlayKind.ELLIPSE, 10f, 10f, filled = true) },
+                                                MenuEntry(App.str(R.string.shape_dot_large)) { placeShapeVariant(OverlayKind.ELLIPSE, 16f, 16f, filled = true) },
                                                 MenuEntry(App.str(R.string.triangle)) { st.tool = Tool.TRIANGLE },
                                             ))
                                         }
@@ -711,6 +768,7 @@ fun WorkspaceScreen(scr: Screen.Workspace) {
                                 }
                                 ToolButton(Icons.Outlined.Tune, stringResource(R.string.bar_edit), { st.dialog = Dlg.Toolbar })
                                 paste(); more()
+                                ToolButton(Icons.Outlined.Check, stringResource(R.string.done), { showEditingTools = false })
                             }
                             WsMode.REDACT -> {
                                 ToolButton(Icons.Outlined.Check, stringResource(R.string.redact_apply), { st.dialog = Dlg.RedactConfirm })
@@ -732,6 +790,26 @@ fun WorkspaceScreen(scr: Screen.Workspace) {
 
     if (st.sheet) ActionsSheet(st, actions)
     WorkspaceDialogs(st, actions, listState, scope)
+}
+
+@Composable
+private fun SpeedDialButton(
+    icon: androidx.compose.ui.graphics.vector.ImageVector,
+    label: String,
+    modifier: Modifier,
+    enabled: Boolean = true,
+    onClick: () -> Unit,
+) {
+    val c = LocalSignum.current
+    val tint = if (enabled) c.text else c.muted
+    Column(
+        modifier.heightIn(min = 60.dp).clickable(enabled = enabled, onClick = onClick).padding(vertical = 5.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(3.dp),
+    ) {
+        Icon(icon, null, tint = tint, modifier = Modifier.size(24.dp))
+        Text(label, color = tint, fontSize = 10.sp, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+    }
 }
 
 /** Row of colour dots; the chosen one shows a ring. */

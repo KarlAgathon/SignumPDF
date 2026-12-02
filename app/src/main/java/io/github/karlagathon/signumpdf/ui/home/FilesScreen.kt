@@ -148,6 +148,7 @@ private enum class FilesTab { DEVICE, FAVORITES, PHOTOS }
 fun FilesScreen() {
     val c = LocalSignum.current
     val ctx = LocalContext.current
+    val local = remember { io.github.karlagathon.signumpdf.io.LocalDocuments(File(ctx.filesDir, "documents")) }
     var tab by remember { mutableStateOf(FilesTab.DEVICE) }
     var sort by remember { mutableStateOf(Sort.DATE) }
     var asc by remember { mutableStateOf(false) }
@@ -159,14 +160,31 @@ fun FilesScreen() {
     val selected = remember { mutableStateListOf<DevFile>() }
     var sortMenu by remember { mutableStateOf(false) }
     var newFolder by remember { mutableStateOf(false) }
+    var folderActions by remember { mutableStateOf<File?>(null) }
+    var renameFolder by remember { mutableStateOf<File?>(null) }
+    var deleteFolder by remember { mutableStateOf<File?>(null) }
+    var privateFolders by remember { mutableStateOf<List<File>>(emptyList()) }
     var renameT by remember { mutableStateOf<DevFile?>(null) }
     var moveT by remember { mutableStateOf<List<DevFile>?>(null) }
     var deleteT by remember { mutableStateOf<List<DevFile>?>(null) }
     LifecycleResumeEffect(Unit) { allowed = FileIO.allFiles(); reload++; onPauseOrDispose { } }
-    LaunchedEffect(reload, allowed) { files = withContext(Dispatchers.IO) { if (allowed) DeviceFiles.pdfs(ctx) else emptyList() } }
+    LaunchedEffect(reload, allowed) {
+        val (folders, documents) = withContext(Dispatchers.IO) {
+            val folders = local.folders()
+            val private = folders.flatMap { it.listFiles().orEmpty().toList() }.filter { it.isFile && it.extension.equals("pdf", true) }
+                .map { DevFile(Uri.fromFile(it), it.absolutePath, it.name, it.length(), it.lastModified()) }
+            folders to (private + if (allowed) DeviceFiles.pdfs(ctx) else emptyList())
+        }
+        privateFolders = folders
+        files = documents
+    }
     val browse = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { u -> u?.let { App.openDocument(it) { s -> App.go(Screen.Workspace(s.id, WsMode.EDIT)) } } }
 
-    fun open(f: DevFile) = App.openDocument(f.uri) { s -> App.go(Screen.Workspace(s.id, WsMode.EDIT)) }
+    fun open(f: DevFile) {
+        val openWorkspace: (io.github.karlagathon.signumpdf.data.DocumentSession) -> Unit = { App.go(Screen.Workspace(it.id, WsMode.EDIT)) }
+        if (f.uri.scheme == "file") App.openDocument(FileIO.shareUri(ctx, File(f.path)), openWorkspace)
+        else App.openDocument(f.uri, openWorkspace)
+    }
     fun share(list: List<DevFile>) = runCatching {
         val uris = ArrayList(list.map { FileIO.shareUri(ctx, File(it.path)) })
         val i = if (uris.size == 1) Intent(Intent.ACTION_SEND).putExtra(Intent.EXTRA_STREAM, uris[0]) else Intent(Intent.ACTION_SEND_MULTIPLE).putParcelableArrayListExtra(Intent.EXTRA_STREAM, uris)
@@ -207,10 +225,15 @@ fun FilesScreen() {
             }
         }
         // folders
-        val folders = files.map { it.folder }.filter { it.isNotEmpty() }.groupingBy { it }.eachCount().entries.sortedByDescending { it.value }.map { it.key }
-        if (tab == FilesTab.DEVICE && folders.size > 1) Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = Dims.margin, vertical = 6.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        val folders = (privateFolders.map { it.name } + files.map { it.folder }).filter { it.isNotEmpty() }.distinct()
+        if (tab == FilesTab.DEVICE && folders.isNotEmpty()) Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = Dims.margin, vertical = 6.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             SButton(stringResource(R.string.files_all_folders), { folder = null }, selected = folder == null, outlined = false)
-            folders.forEach { f -> SButton("📁 $f", { folder = f }, selected = folder == f, outlined = false) }
+            folders.forEach { f ->
+                SButton("📁 $f", { folder = f }, selected = folder == f, outlined = false)
+            }
+            privateFolders.firstOrNull { it.name == folder }?.let { active ->
+                SButton(stringResource(R.string.more), { folderActions = active }, outlined = false)
+            }
         }
         if (selected.isNotEmpty()) Row(Modifier.fillMaxWidth().background(c.surface).padding(horizontal = Dims.margin, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             Text(stringResource(R.string.n_selected, selected.size), color = c.text, modifier = Modifier.weight(1f))
@@ -266,27 +289,57 @@ fun FilesScreen() {
     if (newFolder) {
         var n by remember { mutableStateOf("") }
         SignumDialog(stringResource(R.string.files_new_folder), { newFolder = false }, stringResource(R.string.ok), {
-            val d = File(DeviceFiles.home(), FileIO.sanitize(n)); runCatching { d.mkdirs() }
-            App.toast(App.str(R.string.files_folder_made, d.absolutePath.substringAfter("/0/"))); newFolder = false
+            runCatching { local.createFolder(n) }.onSuccess {
+                folder = it.name
+                App.toast(App.str(R.string.files_folder_made, it.name))
+                reload++
+                newFolder = false
+            }.onFailure { App.toast(App.str(R.string.err_io)) }
         }, confirmEnabled = n.isNotBlank()) { STextField(n, { n = it }, stringResource(R.string.name)) }
+    }
+    folderActions?.let { target ->
+        SignumDialog(target.name, { folderActions = null }) {
+            SButton(stringResource(R.string.rename), { folderActions = null; renameFolder = target }, Modifier.fillMaxWidth())
+            SButton(stringResource(R.string.delete), { folderActions = null; deleteFolder = target }, Modifier.fillMaxWidth())
+        }
+    }
+    renameFolder?.let { target ->
+        var name by remember(target) { mutableStateOf(target.name) }
+        SignumDialog(stringResource(R.string.rename), { renameFolder = null }, stringResource(R.string.ok), {
+            runCatching { local.renameFolder(target, name) }.onSuccess { renamed ->
+                renamed.listFiles().orEmpty().forEach { Prefs.moveFavorite(File(target, it.name).absolutePath, it.absolutePath) }
+                folder = renamed.name
+                renameFolder = null
+                reload++
+            }.onFailure { App.toast(App.str(R.string.err_io)) }
+        }, confirmEnabled = name.isNotBlank() && name != target.name) { STextField(name, { name = it }, stringResource(R.string.name)) }
+    }
+    deleteFolder?.let { target ->
+        SignumDialog(stringResource(R.string.delete), { deleteFolder = null }, stringResource(R.string.delete), {
+            runCatching { local.deleteFolder(target) }.onSuccess {
+                folder = null
+                deleteFolder = null
+                reload++
+            }.onFailure { App.toast(App.str(R.string.err_io)) }
+        }) { Text(stringResource(R.string.files_delete_empty_folder, target.name), color = c.text) }
     }
     renameT?.let { f ->
         var n by remember(f) { mutableStateOf(f.name.removeSuffix(".pdf")) }
         SignumDialog(stringResource(R.string.rename), { renameT = null }, stringResource(R.string.ok), {
             val src = File(f.path); val dst = File(src.parentFile, FileIO.sanitize(n).removeSuffix(".pdf") + ".pdf")
-            if (runCatching { src.renameTo(dst) }.getOrDefault(false)) { DeviceFiles.rescan(ctx, src.absolutePath, dst.absolutePath); Prefs.moveFavorite(src.absolutePath, dst.absolutePath) } else App.toast(App.str(R.string.rename_unsupported))
+            if (!dst.exists() && runCatching { src.renameTo(dst) }.getOrDefault(false)) { DeviceFiles.rescan(ctx, src.absolutePath, dst.absolutePath); Prefs.moveFavorite(src.absolutePath, dst.absolutePath) } else App.toast(App.str(R.string.rename_unsupported))
             renameT = null; reload++
         }) { STextField(n, { n = it }, stringResource(R.string.file_name)) }
     }
     moveT?.let { list ->
-        val targets = (listOf(DeviceFiles.home()) + (DeviceFiles.home().listFiles()?.filter { it.isDirectory }.orEmpty()) +
+        val targets = (privateFolders + listOf(DeviceFiles.home()) + (DeviceFiles.home().listFiles()?.filter { it.isDirectory }.orEmpty()) +
             listOf(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS), Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOCUMENTS))).distinct()
         SignumDialog(stringResource(R.string.files_move), { moveT = null }) {
             targets.forEach { t ->
                 Row(Modifier.fillMaxWidth().combinedClickable(onClick = {
                     t.mkdirs(); var fails = 0
                     list.forEach { f -> val src = File(f.path); val dst = File(t, src.name)
-                        if (src.absolutePath != dst.absolutePath && runCatching { src.renameTo(dst) || (src.copyTo(dst, true).exists() && src.delete()) }.getOrDefault(false)) { DeviceFiles.rescan(ctx, src.absolutePath, dst.absolutePath); Prefs.moveFavorite(src.absolutePath, dst.absolutePath) } else fails++ }
+                        if (src.absolutePath != dst.absolutePath && !dst.exists() && runCatching { src.renameTo(dst) || (src.copyTo(dst, false).exists() && src.delete()) }.getOrDefault(false)) { DeviceFiles.rescan(ctx, src.absolutePath, dst.absolutePath); Prefs.moveFavorite(src.absolutePath, dst.absolutePath) } else fails++ }
                     if (fails > 0) App.toast(App.str(R.string.err_io))
                     moveT = null; selected.clear(); reload++
                 }).padding(vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {

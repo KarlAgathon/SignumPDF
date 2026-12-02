@@ -10,6 +10,7 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.magnifier
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
@@ -115,13 +116,11 @@ import io.github.karlagathon.signumpdf.ui.components.STextField
 import io.github.karlagathon.signumpdf.ui.components.ScreenColumn
 import io.github.karlagathon.signumpdf.ui.components.SignumDialog
 import io.github.karlagathon.signumpdf.ui.components.SignumTopBar
-import io.github.karlagathon.signumpdf.ui.components.SwitchRow
 import io.github.karlagathon.signumpdf.ui.theme.Dims
 import io.github.karlagathon.signumpdf.ui.theme.LocalSignum
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.File
-import java.io.FileOutputStream
 import kotlin.math.roundToInt
 
 /** What is being scanned: a normal page, an ID / plastic card (front + back on one A4 page) or a book (two pages). */
@@ -135,7 +134,7 @@ data class ScanPage(
     val file: File,
     val rotation: Int = 0,
     val crop: FloatArray = Perspective.FULL.copyOf(),
-    val filter: ScanFilter = ScanFilter.SCAN,
+    val filter: ScanFilter = ScanFilter.DOCUMENT_BW,
     val back: File? = null,
     val backCrop: FloatArray = Perspective.FULL.copyOf(),
     val kind: ScanKind = ScanKind.DOCUMENT,
@@ -146,22 +145,32 @@ data class ScanPage(
 )
 
 private fun ScanPage.toStore() = ScanSession.Page(file.absolutePath, rotation, crop, filter.name, back?.absolutePath, backCrop, kind.name, high)
-private fun ScanSession.Page.toPage() = ScanPage(File(file), rotation, crop, runCatching { ScanFilter.valueOf(filter) }.getOrDefault(ScanFilter.SCAN),
+private fun ScanSession.Page.toPage() = ScanPage(File(file), rotation, crop, ScanFilter.restore(filter),
     back?.let { File(it) }, backCrop, runCatching { ScanKind.valueOf(kind) }.getOrDefault(ScanKind.DOCUMENT), high)
 
 private fun straight(f: File, crop: FloatArray, rotation: Int, maxSide: Int): Bitmap? {
     val src = PdfTools.loadBitmapOriented(f.absolutePath, maxSide) ?: return null
     var bmp = Perspective.warp(src, crop)
-    if (rotation != 0) bmp = Bitmap.createBitmap(bmp, 0, 0, bmp.width, bmp.height, android.graphics.Matrix().apply { postRotate(rotation.toFloat()) }, true)
+    if (bmp !== src) src.recycle()
+    if (rotation != 0) {
+        val upright = Bitmap.createBitmap(bmp, 0, 0, bmp.width, bmp.height, android.graphics.Matrix().apply { postRotate(rotation.toFloat()) }, true)
+        if (upright !== bmp) bmp.recycle()
+        bmp = upright
+    }
     return bmp
 }
 
 internal fun processed(p: ScanPage, maxSide: Int): Bitmap? {
-    val front = straight(p.file, p.crop, p.rotation, maxSide)?.let { Perspective.filter(it, p.filter) } ?: return null
+    fun filtered(file: File, crop: FloatArray) = straight(file, crop, p.rotation, maxSide)?.let { original ->
+        Perspective.filter(original, p.filter).also { if (it !== original) original.recycle() }
+    }
+    val front = filtered(p.file, p.crop) ?: return null
     if (p.back == null) return front
-    val back = straight(p.back, p.backCrop, p.rotation, maxSide)?.let { Perspective.filter(it, p.filter) }
+    val back = filtered(p.back, p.backCrop)
     fun px(b: Bitmap) = IntArray(b.width * b.height).also { b.getPixels(it, 0, b.width, 0, 0, b.width, b.height) } to intArrayOf(b.width, b.height)
     val (out, w, h) = ScanEnhance.idCardPage(px(front), back?.let { px(it) })
+    front.recycle()
+    back?.recycle()
     return Bitmap.createBitmap(out, w, h, Bitmap.Config.ARGB_8888)
 }
 
@@ -182,7 +191,8 @@ fun ScanScreen() {
     val ctx = App.appCtx
     val pages = remember { mutableStateListOf<ScanPage>() }
     var phase by remember { mutableStateOf(Phase.CHOOSE) }
-    var scanner by remember { mutableStateOf<Scanner?>(null) }
+    val google = remember { googleAvailable() }
+    var scanner by remember { mutableStateOf(if (google) Scanner.GOOGLE else Scanner.SIGNUM) }
     var kind by remember { mutableStateOf(ScanKind.DOCUMENT) }
     var pending by remember { mutableStateOf<List<ScanPage>>(emptyList()) }
     var pendingIdx by remember { mutableIntStateOf(0) }
@@ -192,14 +202,16 @@ fun ScanScreen() {
     var editAt by remember { mutableStateOf<Int?>(null) }
     var cardFront by remember { mutableStateOf<ScanPage?>(null) }
     var cropTarget by remember { mutableStateOf<Pair<Boolean, Int>?>(null) }   // (pending?, index)
-    var ocrAfter by remember { mutableStateOf(true) }
     var docName by remember { mutableStateOf("") }
-    var nameTouched by remember { mutableStateOf(false) }
-    var contactFrom by remember { mutableStateOf<Int?>(null) }
-    var contact by remember { mutableStateOf<io.github.karlagathon.signumpdf.scan.CardContact?>(null) }
     var confirmLeave by remember { mutableStateOf(false) }
     var resumeOffer by remember { mutableStateOf(ScanSession.load(ctx)) }
     var googleProblem by remember { mutableStateOf<String?>(null) }
+    var saveChoices by remember { mutableStateOf(false) }
+    var exportChoices by remember { mutableStateOf(false) }
+    var pendingImage by remember { mutableStateOf<Pair<ScanPage, Boolean>?>(null) }
+    var imagePageChoice by remember { mutableStateOf<Boolean?>(null) }
+    var continuous by remember { mutableStateOf(false) }
+    var qualityIssue by remember { mutableStateOf(false) }
 
     fun persist() { ScanSession.save(ctx, pages.map { it.toStore() }) }
     fun pruneFiles() {
@@ -212,30 +224,47 @@ fun ScanScreen() {
         val f = ScanSession.newFile(ctx).also { withContext(Dispatchers.IO) { if (!f0.renameTo(it)) { f0.copyTo(it, true); f0.delete() } } }
         val k = kind
         val qk = if (k == ScanKind.CARD || k == ScanKind.BUSINESS) QuadDetector.Kind.CARD else QuadDetector.Kind.DOCUMENT
-        val quad = withContext(Dispatchers.Default) {
-            PdfTools.loadBitmapOriented(f.absolutePath, 1400)?.let { b -> Perspective.detect(b, qk).also { b.recycle() } }
-        } ?: hint
+        val (detected, poorQuality) = withContext(Dispatchers.Default) {
+            val b = PdfTools.loadBitmapOriented(f.absolutePath, 1400) ?: return@withContext null to false
+            try {
+                val quality = Bitmap.createScaledBitmap(b, 256, (256f * b.height / b.width).toInt().coerceIn(16, 512), true)
+                val px = IntArray(quality.width * quality.height)
+                quality.getPixels(px, 0, quality.width, 0, 0, quality.width, quality.height)
+                val poor = ScanEnhance.isDarkOrBlurry(QuadDetector.luminance(px), quality.width, quality.height)
+                if (quality !== b) quality.recycle()
+                Perspective.detect(b, qk) to poor
+            } finally {
+                b.recycle()
+            }
+        }
+        val quad = detected ?: hint
         val q = quad ?: Perspective.FULL.copyOf()
         val noEdges = quad == null
-        val filt = if (k == ScanKind.WHITEBOARD) ScanFilter.WHITEBOARD else ScanFilter.SCAN
+        val replacementFilter = replaceAt?.let { pages.getOrNull(it)?.filter } ?: ScanFilter.DOCUMENT_BW
         val fr = cardFront
         pending = when {
-            k == ScanKind.BOOK -> QuadDetector.splitBook(q).let { (l, r) -> listOf(ScanPage(f, crop = l, kind = k, noEdges = noEdges), ScanPage(f, crop = r, kind = k, noEdges = noEdges)) }
+            k == ScanKind.BOOK -> QuadDetector.splitBook(q).let { (l, r) -> listOf(ScanPage(f, crop = l, filter = replacementFilter, kind = k, noEdges = noEdges), ScanPage(f, crop = r, filter = replacementFilter, kind = k, noEdges = noEdges)) }
             k == ScanKind.CARD && fr != null -> listOf(fr.copy(back = f, backCrop = q))
-            else -> listOf(ScanPage(f, crop = q, filter = filt, kind = k, noEdges = noEdges))
+            else -> listOf(ScanPage(f, crop = q, filter = replacementFilter, kind = k, noEdges = noEdges))
+        }
+        if (continuous && !poorQuality) {
+            pages.addAll(pending)
+            pending = emptyList()
+            persist()
+            return
         }
         if (k == ScanKind.CARD && fr != null) cardFront = null
         pendingIdx = 0
         phase = Phase.PREVIEW
         // corners not found: the four corners can be set right away
-        if (noEdges && k != ScanKind.BOOK) cropTarget = true to 0
+        qualityIssue = poorQuality
+        if (noEdges && !poorQuality && k != ScanKind.BOOK) cropTarget = true to 0
     }
 
     fun accept() {
         val ra = replaceAt
         if (ra != null && pending.isNotEmpty()) { pages[ra] = pending[0]; if (pending.size > 1) pages.addAll(ra + 1, pending.drop(1)) }
         else pages.addAll(pending)
-        if (pending.any { it.kind == ScanKind.BUSINESS }) contactFrom = pages.indexOf(pending.first { it.kind == ScanKind.BUSINESS })
         pending = emptyList(); replaceAt = null
         persist(); pruneFiles()
     }
@@ -245,24 +274,32 @@ fun ScanScreen() {
         val uris = r?.pages?.map { it.imageUri }.orEmpty()
         if (uris.isEmpty()) { if (pages.isEmpty()) phase = Phase.CHOOSE; return@rememberLauncherForActivityResult }
         App.launchBusy(App.str(R.string.loading)) {
-            // Google showed its own preview; its pages come straight into Signum's review (no second filter)
-            uris.forEach { u ->
+            val replacement = replaceAt
+            uris.forEachIndexed { index, u ->
                 val f = ScanSession.newFile(ctx, "g")
                 withContext(Dispatchers.IO) { FileIO.copyToFile(ctx, u, f, 40L shl 20) }
-                pages += ScanPage(f, filter = ScanFilter.ORIGINAL)
+                if (replacement != null && index == 0 && replacement in pages.indices) {
+                    pages[replacement] = ScanPage(f, filter = pages[replacement].filter)
+                } else pages += ScanPage(f)
             }
-            persist(); phase = Phase.REVIEW
+            replaceAt = null
+            persist(); pruneFiles(); phase = Phase.REVIEW
         }
     }
     fun startGoogle() {
         val act = App.activity
-        if (!googleAvailable() || act == null) { googleProblem = App.str(R.string.scanner_google_missing); return }
+        if (!googleAvailable() || act == null) {
+            scanner = Scanner.SIGNUM
+            App.toast(App.str(R.string.scanner_google_missing))
+            phase = Phase.CAMERA
+            return
+        }
         val opts = GmsDocumentScannerOptions.Builder().setGalleryImportAllowed(true)
             .setResultFormats(GmsDocumentScannerOptions.RESULT_FORMAT_JPEG).setScannerMode(GmsDocumentScannerOptions.SCANNER_MODE_FULL).build()
         runCatching {
             GmsDocumentScanning.getClient(opts).getStartScanIntent(act)
                 .addOnSuccessListener { docScanner.launch(IntentSenderRequest.Builder(it).build()) }
-                .addOnFailureListener { e -> googleProblem = App.str(R.string.scanner_google_failed) + (e.message?.let { "\n($it)" } ?: "") }
+                .addOnFailureListener { googleProblem = App.str(R.string.scanner_google_failed) }
         }.onFailure { googleProblem = App.str(R.string.scanner_google_failed) }
     }
     fun startScan() { if (scanner == Scanner.GOOGLE) startGoogle() else phase = Phase.CAMERA }
@@ -281,22 +318,58 @@ fun ScanScreen() {
         }
     }
 
-    // a business card was accepted: read name, phone, email… once and offer it as a contact
-    LaunchedEffect(contactFrom) {
-        val idx = contactFrom ?: return@LaunchedEffect
-        val p = pages.getOrNull(idx) ?: return@LaunchedEffect
-        val lines = withContext(Dispatchers.IO) { processed(p, 1600) }?.let { b -> runCatching { io.github.karlagathon.signumpdf.ocr.OcrEngine.recognize(b, 1f).lines.map { it.text } }.getOrNull() }.orEmpty()
-        val cc = io.github.karlagathon.signumpdf.scan.ScanText.parseCard(lines)
-        if (!cc.isEmpty()) contact = cc
-        contactFrom = null
+    fun scanName() = FileIO.sanitize(docName.trim().ifEmpty { App.str(R.string.scan_name) })
+
+    fun createScanPdf(list: List<ScanPage>): File {
+        val out = File(ctx.cacheDir, "tmp/scan_${System.nanoTime()}.pdf").apply { parentFile?.mkdirs() }
+        try {
+            PdfTools.scanPagesToPdf(list.size, out, a4 = !list.all { it.kind == ScanKind.BUSINESS }) { index ->
+                val page = list[index]
+                val bitmap = processed(page, Int.MAX_VALUE) ?: error("image")
+                Triple(bitmap, page.filter == ScanFilter.DOCUMENT_BW, if (page.high) 0.93f else 0.88f)
+            }
+            return out
+        } catch (failure: Exception) {
+            out.delete()
+            throw failure
+        }
     }
-    // suggested file name from the date and the first page's most prominent line
-    LaunchedEffect(pages.firstOrNull(), phase) {
-        if (phase != Phase.REVIEW || nameTouched) return@LaunchedEffect
-        val p = pages.firstOrNull() ?: return@LaunchedEffect
-        val b = withContext(Dispatchers.IO) { processed(p, 1600) } ?: return@LaunchedEffect
-        val lines = runCatching { io.github.karlagathon.signumpdf.ocr.OcrEngine.recognize(b, 1f).lines.map { it.text to (it.box.bottom - it.box.top) } }.getOrNull().orEmpty()
-        if (!nameTouched) docName = io.github.karlagathon.signumpdf.scan.ScanText.suggestName(lines)
+
+    val saveScanAs = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/pdf")) { uri ->
+        if (uri == null) return@rememberLauncherForActivityResult
+        val list = pages.toList()
+        App.launchBusy(App.str(R.string.saving)) {
+            withContext(Dispatchers.IO) {
+                val file = createScanPdf(list)
+                try { FileIO.writeToUri(ctx, file, uri) } finally { file.delete() }
+            }
+            App.toast(App.str(R.string.saved))
+        }
+    }
+
+    val saveImage = rememberLauncherForActivityResult(io.github.karlagathon.signumpdf.ui.workspace.CreateAnyDocument()) { uri ->
+        val (page, png) = pendingImage ?: return@rememberLauncherForActivityResult
+        pendingImage = null
+        if (uri == null) return@rememberLauncherForActivityResult
+        App.launchBusy(App.str(R.string.saving)) {
+            withContext(Dispatchers.IO) {
+                val bitmap = processed(page, Int.MAX_VALUE) ?: error("image")
+                try {
+                    val stream = ctx.contentResolver.openOutputStream(uri, "wt") ?: throw java.io.IOException()
+                    stream.use { check(bitmap.compress(if (png) Bitmap.CompressFormat.PNG else Bitmap.CompressFormat.JPEG, 95, it)) }
+                } finally {
+                    bitmap.recycle()
+                }
+            }
+            App.toast(App.str(R.string.saved))
+        }
+    }
+
+    fun savePageImage(index: Int, png: Boolean) {
+        val page = pages.getOrNull(index) ?: return
+        pendingImage = page to png
+        val extension = if (png) "png" else "jpg"
+        saveImage.launch("${scanName()}-${index + 1}.$extension" to if (png) "image/png" else "image/jpeg")
     }
 
     fun leave() { ScanSession.clear(ctx); App.back() }
@@ -305,37 +378,49 @@ fun ScanScreen() {
     // ------------------------------------------------------------------ screens
     when (phase) {
         Phase.CHOOSE -> ScannerChooser(
+            google = google, selected = scanner,
             onSignum = { scanner = Scanner.SIGNUM; phase = Phase.CAMERA },
             onGoogle = { scanner = Scanner.GOOGLE; startGoogle() },
             onBack = { if (pages.isNotEmpty()) phase = Phase.REVIEW else leave() },
         )
         Phase.REVIEW -> Review(
-            pages = pages, docName = docName, onName = { docName = it; nameTouched = true }, ocr = ocrAfter, onOcr = { ocrAfter = it },
+            pages = pages, docName = docName, onName = { docName = it },
             onOpen = { editAt = it },
             onMove = { from, to -> if (to in pages.indices) { val p = pages.removeAt(from); pages.add(to, p); persist() } },
             onRemove = { pages.removeAt(it); persist(); pruneFiles() },
-            onAdd = { startScan() },
+            onAdd = { continuous = false; startScan() },
+            onMultiple = {
+                scanner = Scanner.SIGNUM
+                continuous = true
+                kind = ScanKind.DOCUMENT
+                phase = Phase.CAMERA
+            },
             onSwitch = { scanner = if (scanner == Scanner.GOOGLE) Scanner.SIGNUM else Scanner.GOOGLE; startScan() },
             otherScanner = if (scanner == Scanner.GOOGLE) R.string.scanner_signum else R.string.scanner_google,
             onBack = { if (pages.isNotEmpty()) confirmLeave = true else leave() },
-            onCreate = {
+            onShare = {
                 val list = pages.toList()
-                App.launchBusy(App.str(R.string.creating)) {
-                    val files = withContext(Dispatchers.IO) {
-                        list.mapIndexed { i, p ->
-                            val bmp = processed(p, if (p.high) 3300 else 2400) ?: error("image")
-                            File(ctx.cacheDir, "camera/proc_${i}_${System.nanoTime()}.jpg").apply { parentFile?.mkdirs() }
-                                .also { f -> FileOutputStream(f).use { bmp.compress(Bitmap.CompressFormat.JPEG, if (p.high) 93 else 88, it) }; bmp.recycle() }
+                val name = scanName()
+                App.launchBusy(App.str(R.string.preparing)) {
+                    val shared = withContext(Dispatchers.IO) {
+                        createScanPdf(list).let { temp ->
+                            try { FileIO.stageForShare(ctx, temp, "$name.pdf") } finally { temp.delete() }
                         }
                     }
-                    val out = File(ctx.cacheDir, "tmp/scan_${System.nanoTime()}.pdf").apply { parentFile?.mkdirs() }
-                    val a4 = !list.all { it.kind == ScanKind.BUSINESS }
-                    // the pages are JPEG already: put into the PDF as they are (no second lossy encoding)
-                    withContext(Dispatchers.IO) { PdfTools.imagesToPdf(files, out, a4 = a4, quality = 0.9f, embedJpeg = true); files.forEach { it.delete() } }
-                    val nm = docName.trim().ifEmpty { App.str(R.string.scan_name) }.replace(Regex("[\\\\/:*?\"<>|]"), " ")
-                    ScanSession.clear(ctx)
-                    App.openFile(out, "$nm.pdf") {
-                        App.replace(Screen.Workspace(it.id, WsMode.VIEW, if (ocrAfter) StartAction.OCR else StartAction.NONE))
+                    App.activity?.startActivity(FileIO.shareIntent(ctx, listOf(shared), "application/pdf"))
+                }
+            },
+            onSaveAs = { saveChoices = true },
+            onExport = { exportChoices = true },
+            onDiscard = { confirmLeave = true },
+            onCreate = {
+                val list = pages.toList()
+                val name = scanName()
+                App.launchBusy(App.str(R.string.creating)) {
+                    val out = withContext(Dispatchers.IO) { createScanPdf(list) }
+                    App.openFile(out, "$name.pdf") {
+                        ScanSession.clear(ctx)
+                        App.replace(Screen.Workspace(it.id, WsMode.VIEW, StartAction.NONE))
                     }
                 }
             },
@@ -345,8 +430,8 @@ fun ScanScreen() {
 
     if (phase == Phase.CAMERA) Dialog({ phase = if (pages.isNotEmpty()) Phase.REVIEW else Phase.CHOOSE; replaceAt = null },
         DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
-        CameraScan(kind, { k -> if (cardFront != null && k != ScanKind.CARD) { pages += cardFront!!; cardFront = null; persist() }; kind = k },
-            pages.size + (if (cardFront != null) 1 else 0), cardFront != null,
+        CameraScan(kind, { k -> if (continuous) return@CameraScan; if (cardFront != null && k != ScanKind.CARD) { pages += cardFront!!; cardFront = null; persist() }; kind = k },
+            pages.size + (if (cardFront != null) 1 else 0), cardFront != null, continuous,
             onShot = { f, q -> App.launchBusy(App.str(R.string.scan_detecting)) { captured(f, q) } },
             onGallery = { gallery.launch("image/*") },
             onClose = { phase = if (pages.isNotEmpty()) Phase.REVIEW else Phase.CHOOSE; replaceAt = null },
@@ -373,7 +458,7 @@ fun ScanScreen() {
             },
             onContinue = {
                 if (cardWaitingForBack) { cardFront = pending[0]; pending = emptyList(); phase = Phase.CAMERA; App.toast(App.str(R.string.scan_card_back)) }
-                else { accept(); phase = if (replaceAt != null) Phase.REVIEW else Phase.CAMERA }
+                else { val replacing = replaceAt != null; accept(); phase = if (replacing) Phase.REVIEW else Phase.CAMERA }
             },
             onFinish = { accept(); phase = Phase.REVIEW },
             finishLabel = if (cardWaitingForBack) R.string.scan_front_only else R.string.scan_finish,
@@ -389,7 +474,7 @@ fun ScanScreen() {
                     onChange = { np -> pages[idx] = np; persist() },
                     onCrop = { cropTarget = false to idx },
                     primary = R.string.done,
-                    onRetake = { editAt = null; replaceAt = idx; kind = p.kind; phase = if (scanner == Scanner.GOOGLE) { startGoogle(); Phase.REVIEW } else Phase.CAMERA },
+                    onRetake = { continuous = false; editAt = null; replaceAt = idx; kind = p.kind; phase = if (scanner == Scanner.GOOGLE) { startGoogle(); Phase.REVIEW } else Phase.CAMERA },
                     onContinue = { editAt = null },
                     onFinish = { pages.removeAt(idx); persist(); pruneFiles(); editAt = null },
                     finishLabel = R.string.scan_remove_page,
@@ -418,43 +503,86 @@ fun ScanScreen() {
             Text(stringResource(R.string.scan_resume_text, saved.size), color = c.text)
         }
     }
+    if (saveChoices || exportChoices) SignumDialog(stringResource(if (saveChoices) R.string.save_as else R.string.export), {
+        saveChoices = false
+        exportChoices = false
+    }) {
+        if (saveChoices) SButton(stringResource(R.string.fmt_pdf), { saveChoices = false; saveScanAs.launch("${scanName()}.pdf") }, Modifier.fillMaxWidth())
+        for ((png, label) in listOf(false to R.string.scan_format_jpg, true to R.string.scan_format_png)) {
+            SButton(stringResource(label), {
+                saveChoices = false
+                exportChoices = false
+                if (pages.size == 1) savePageImage(0, png) else imagePageChoice = png
+            }, Modifier.fillMaxWidth())
+        }
+        val local = remember { io.github.karlagathon.signumpdf.io.LocalDocuments(File(ctx.filesDir, "documents")) }
+        val folders = remember { local.folders() }
+        if (saveChoices && folders.isNotEmpty()) Hint(stringResource(R.string.save_to_local_folder))
+        if (saveChoices) folders.forEach { folder ->
+            SButton(folder.name, {
+                saveChoices = false
+                val list = pages.toList()
+                val name = scanName()
+                App.launchBusy(App.str(R.string.saving)) {
+                    withContext(Dispatchers.IO) {
+                        val temp = createScanPdf(list)
+                        try { local.save(folder, "$name.pdf", temp) } finally { temp.delete() }
+                    }
+                    App.toast(App.str(R.string.saved))
+                }
+            }, Modifier.fillMaxWidth())
+        }
+    }
+    imagePageChoice?.let { png ->
+        SignumDialog(stringResource(R.string.export), { imagePageChoice = null }) {
+            pages.indices.forEach { index ->
+                SButton(stringResource(R.string.page_n, index + 1), { imagePageChoice = null; savePageImage(index, png) }, Modifier.fillMaxWidth())
+            }
+        }
+    }
     if (confirmLeave) SignumDialog(stringResource(R.string.scan_leave_title), { confirmLeave = false }, stringResource(R.string.scan_keep_scanning), {
         confirmLeave = false
     }, extraLabel = stringResource(R.string.scan_discard), onExtra = { confirmLeave = false; leave() }) {
         Text(stringResource(R.string.scan_leave_text, pages.size), color = c.text)
+    }
+    if (qualityIssue && phase == Phase.PREVIEW) {
+        SignumDialog(stringResource(R.string.scan_quality_warning), { qualityIssue = false }, stringResource(R.string.scan_retake), {
+            qualityIssue = false
+            pending = emptyList()
+            pruneFiles()
+            phase = Phase.CAMERA
+        }, dismissLabel = stringResource(R.string.cancel)) {}
     }
     googleProblem?.let { msg ->
         SignumDialog(stringResource(R.string.scanner_google), { googleProblem = null }, stringResource(R.string.scanner_use_signum), {
             googleProblem = null; scanner = Scanner.SIGNUM; phase = Phase.CAMERA
         }) { Text(msg, color = c.text) }
     }
-    contact?.let { cc -> ContactDialog(cc) { contact = null } }
 }
 
 // ======================================================================================================
 
 @Composable
-private fun ScannerChooser(onSignum: () -> Unit, onGoogle: () -> Unit, onBack: () -> Unit) {
+private fun ScannerChooser(google: Boolean, selected: Scanner, onSignum: () -> Unit, onGoogle: () -> Unit, onBack: () -> Unit) {
     val c = LocalSignum.current
-    val google = remember { googleAvailable() }
     ScreenColumn {
         SignumTopBar(stringResource(R.string.t_scan), onBack = onBack)
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = Dims.margin).windowInsetsPadding(WindowInsets.navigationBars)) {
             Text(stringResource(R.string.scanner_choose), color = c.text, style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(vertical = 14.dp))
-            ChoiceCard(Icons.Outlined.DocumentScanner, stringResource(R.string.scanner_signum), stringResource(R.string.scanner_signum_sub), true, "choose_signum", onSignum)
-            ChoiceCard(Icons.Outlined.PhotoCamera, stringResource(R.string.scanner_google), stringResource(if (google) R.string.scanner_google_sub else R.string.scanner_google_missing), true, "choose_google", onGoogle)
+            ChoiceCard(Icons.Outlined.PhotoCamera, stringResource(R.string.scanner_google), stringResource(if (google) R.string.scanner_google_sub else R.string.scanner_google_missing), google, selected == Scanner.GOOGLE, "choose_google", onGoogle)
+            ChoiceCard(Icons.Outlined.DocumentScanner, stringResource(R.string.scanner_signum), stringResource(R.string.scanner_signum_sub), true, selected == Scanner.SIGNUM, "choose_signum", onSignum)
             Hint(stringResource(R.string.scanner_choice_hint))
         }
     }
 }
 
 @Composable
-private fun ChoiceCard(icon: ImageVector, title: String, sub: String, enabled: Boolean, tag: String, onClick: () -> Unit) {
+private fun ChoiceCard(icon: ImageVector, title: String, sub: String, enabled: Boolean, selected: Boolean, tag: String, onClick: () -> Unit) {
     val c = LocalSignum.current
     val shape = RoundedCornerShape(12.dp)
     Row(
         Modifier.fillMaxWidth().padding(vertical = 6.dp).heightIn(min = 76.dp).clip(shape).border(1.dp, c.accent, shape).background(c.surface)
-            .clickable(enabled = enabled, role = Role.Button, onClick = onClick).testTag(tag).padding(horizontal = 16.dp, vertical = 12.dp),
+            .selectable(selected = selected, enabled = enabled, role = Role.RadioButton, onClick = onClick).testTag(tag).padding(horizontal = 16.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Icon(icon, null, tint = c.accent, modifier = Modifier.size(32.dp))
@@ -462,7 +590,7 @@ private fun ChoiceCard(icon: ImageVector, title: String, sub: String, enabled: B
             Text(title, color = c.text, fontWeight = FontWeight.SemiBold, fontSize = 17.sp)
             Text(sub, color = c.text2, style = MaterialTheme.typography.bodySmall)
         }
-        Icon(Icons.AutoMirrored.Outlined.ArrowForward, null, tint = c.text2)
+        Icon(if (selected) Icons.Outlined.Check else Icons.AutoMirrored.Outlined.ArrowForward, null, tint = c.text2)
     }
 }
 
@@ -494,7 +622,7 @@ private fun PagePreview(
                 modifier = Modifier.align(Alignment.TopCenter).padding(8.dp).background(Color(0xCC000000), RoundedCornerShape(10.dp)).padding(10.dp))
         }
         if (filters) Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 10.dp, vertical = 6.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            listOf(ScanFilter.SCAN to R.string.f_scan, ScanFilter.WHITEBOARD to R.string.f_whiteboard, ScanFilter.GRAY to R.string.f_gray, ScanFilter.BW to R.string.f_bw, ScanFilter.ORIGINAL to R.string.f_original).forEach { (f, l) ->
+            ScanFilter.documentOrder.zip(listOf(R.string.f_document_bw, R.string.f_original, R.string.f_gray, R.string.f_enhanced_colour)).forEach { (f, l) ->
                 SButton(stringResource(l), { onChange(page.copy(filter = f)) }, selected = page.filter == f, outlined = false)
             }
             SButton(stringResource(if (page.high) R.string.scan_quality_high else R.string.scan_quality_std), { onChange(page.copy(high = !page.high)) }, icon = Icons.Outlined.HighQuality, selected = page.high, outlined = false)
@@ -555,9 +683,9 @@ private fun Bigicon(icon: ImageVector, label: String, enabled: Boolean, onClick:
 /** All accepted pages: open, reorder, remove, add more, file name, OCR, then "Create PDF". */
 @Composable
 private fun Review(
-    pages: List<ScanPage>, docName: String, onName: (String) -> Unit, ocr: Boolean, onOcr: (Boolean) -> Unit,
-    onOpen: (Int) -> Unit, onMove: (Int, Int) -> Unit, onRemove: (Int) -> Unit, onAdd: () -> Unit, onSwitch: () -> Unit, otherScanner: Int,
-    onBack: () -> Unit, onCreate: () -> Unit,
+    pages: List<ScanPage>, docName: String, onName: (String) -> Unit,
+    onOpen: (Int) -> Unit, onMove: (Int, Int) -> Unit, onRemove: (Int) -> Unit, onAdd: () -> Unit, onMultiple: () -> Unit, onSwitch: () -> Unit, otherScanner: Int,
+    onBack: () -> Unit, onShare: () -> Unit, onSaveAs: () -> Unit, onExport: () -> Unit, onDiscard: () -> Unit, onCreate: () -> Unit,
 ) {
     val c = LocalSignum.current
     ScreenColumn {
@@ -585,8 +713,17 @@ private fun Review(
                 SButton(stringResource(R.string.scan_add_pages), onAdd, Modifier.weight(1f).heightIn(min = 50.dp), icon = Icons.Outlined.Add)
                 SButton(stringResource(otherScanner), onSwitch, Modifier.weight(1f).heightIn(min = 50.dp), outlined = false)
             }
+            SButton(stringResource(R.string.scan_multiple), onMultiple, Modifier.fillMaxWidth().heightIn(min = 48.dp), outlined = false)
             STextField(docName, onName, stringResource(R.string.file_name), Modifier.padding(top = 6.dp))
-            SwitchRow(stringResource(R.string.ocr_after_scan), stringResource(R.string.ocr_after_scan_sub), ocr, onOcr)
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                SButton(stringResource(R.string.share), onShare, Modifier.weight(1f).heightIn(min = 48.dp), enabled = pages.isNotEmpty())
+                SButton(stringResource(R.string.save_as), onSaveAs, Modifier.weight(1f).heightIn(min = 48.dp), enabled = pages.isNotEmpty())
+                SButton(stringResource(R.string.export), onExport, Modifier.weight(1f).heightIn(min = 48.dp), enabled = pages.isNotEmpty())
+            }
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                SButton(stringResource(R.string.scan_discard), onDiscard, Modifier.weight(1f).heightIn(min = 48.dp), enabled = pages.isNotEmpty())
+                SButton(stringResource(R.string.cancel), onBack, Modifier.weight(1f).heightIn(min = 48.dp))
+            }
             SButton(stringResource(R.string.create_pdf), onCreate, Modifier.fillMaxWidth().heightIn(min = 54.dp).padding(bottom = 8.dp).testTag("scan_create"),
                 enabled = pages.isNotEmpty(), outlined = false)
         }

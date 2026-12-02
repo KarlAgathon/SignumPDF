@@ -52,6 +52,13 @@ jobs:
             echo "::warning::SIGNUM_KEYSTORE_B64 not available - APK is debug-signed and labelled TEST"
           fi
 
+      - name: Fetch the Astral object-editing fixture
+        run: |
+          git fetch --depth 1 origin refs/heads/test-fixtures
+          FIXTURE="$RUNNER_TEMP/astral-100-150_user-guide.pdf"
+          git show "FETCH_HEAD:astral-100-150_user-guide.pdf" > "$FIXTURE"
+          printf 'SIGNUM_ASTRAL_FIXTURE=%s\n' "$FIXTURE" >> "$GITHUB_ENV"
+
       - name: Unit and engine tests (real PDFs)
         id: tests
         continue-on-error: true

@@ -6,6 +6,7 @@ import android.provider.Settings
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
@@ -28,6 +29,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material.icons.automirrored.outlined.Backspace
 import androidx.compose.material.icons.outlined.Face
 import androidx.compose.material.icons.outlined.Fingerprint
@@ -71,15 +73,15 @@ fun ProtectScreen(onboarding: Boolean, onDone: () -> Unit) {
     val c = LocalSignum.current
     val ctx = LocalContext.current
     val caps = remember { AppLock.caps(ctx) }
-    var finger by remember { mutableStateOf(AppLock.bio && !AppLock.bioWeak && caps.fingerprintReady) }
-    var face by remember { mutableStateOf(AppLock.bio && AppLock.bioWeak && caps.faceReady) }
+    var finger by remember { mutableStateOf(AppLock.fingerprint) }
+    var face by remember { mutableStateOf(AppLock.bioWeak) }
     var pinOn by remember { mutableStateOf(AppLock.pin) }
     var none by remember { mutableStateOf(!AppLock.enabled && !onboarding) }
     var pinStep by remember { mutableStateOf(false) }
     fun finish(newPin: String?) {
         val useBio = finger || face
         val apply = {
-            if (none) AppLock.disable() else AppLock.save(useBio, face, newPin, keepPin = pinOn && newPin == null)
+            if (none) AppLock.disable() else AppLock.save(useBio, face, newPin, keepPin = pinOn && newPin == null, useFingerprint = finger)
             App.toast(App.str(if (none) R.string.lock_off_done else R.string.lock_on_done)); onDone()
         }
         // a biometric lock is only switched on after it worked once
@@ -121,7 +123,7 @@ private fun Option(icon: ImageVector, title: Int, sub: Int, on: Boolean, enabled
     Row(
         Modifier.fillMaxWidth().padding(vertical = 5.dp).heightIn(min = 64.dp).clip(shape)
             .border(1.dp, if (on) c.accent else c.separator, shape).background(if (on) c.selectedFill else c.surface)
-            .clickable(enabled = enabled, role = Role.Checkbox, onClick = onClick).testTag(tag).padding(horizontal = 14.dp, vertical = 10.dp),
+            .toggleable(value = on, enabled = enabled, role = Role.Checkbox, onValueChange = { onClick() }).testTag(tag).padding(horizontal = 14.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Icon(icon, null, tint = if (enabled) c.accent else c.muted, modifier = Modifier.size(28.dp))
@@ -129,7 +131,11 @@ private fun Option(icon: ImageVector, title: Int, sub: Int, on: Boolean, enabled
             Text(stringResource(title), color = if (enabled) c.text else c.muted, fontWeight = FontWeight.SemiBold)
             Text(stringResource(sub), color = c.text2, style = MaterialTheme.typography.bodySmall)
         }
-        Box(Modifier.size(22.dp).clip(CircleShape).border(2.dp, if (enabled) c.accent else c.muted, CircleShape).background(if (on) c.accent else c.surface))
+        val box = RoundedCornerShape(4.dp)
+        Box(Modifier.size(22.dp).clip(box).border(2.dp, if (enabled) c.accent else c.muted, box).background(if (on) c.accent else c.surface),
+            contentAlignment = Alignment.Center) {
+            if (on) Icon(Icons.Outlined.Check, null, tint = c.background, modifier = Modifier.size(16.dp))
+        }
     }
 }
 

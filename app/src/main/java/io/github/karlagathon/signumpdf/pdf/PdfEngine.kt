@@ -142,6 +142,7 @@ object PdfEngine {
             hasXfa = runCatching { form?.hasXFA() ?: false }.getOrDefault(false),
             hasForm = form != null && runCatching { form.fields.isNotEmpty() }.getOrDefault(false),
             canModify = runCatching { d.currentAccessPermission.canModify() }.getOrDefault(true),
+            canPrint = d.currentAccessPermission.canPrint(),
         )
     }
 
@@ -483,7 +484,7 @@ object PdfEngine {
                             cs.setLineWidth(o.strokeWidth)
                             cs.setLineCapStyle(1); cs.setLineJoinStyle(1)
                             when (o.kind) {
-                                OverlayKind.RECT -> cs.addRect(0f, 0f, o.w, o.h)
+                                OverlayKind.RECT -> if (o.rounded) roundedRect(cs, o.w, o.h) else cs.addRect(0f, 0f, o.w, o.h)
                                 OverlayKind.ELLIPSE -> ellipse(cs, o.w, o.h)
                                 OverlayKind.TRIANGLE -> { cs.moveTo(0f, 0f); cs.lineTo(o.w, 0f); cs.lineTo(o.w / 2, o.h); cs.closePath() }
                                 OverlayKind.ARROW -> {
@@ -493,16 +494,19 @@ object PdfEngine {
                                 }
                                 else -> { cs.moveTo(0f, o.h / 2); cs.lineTo(o.w, o.h / 2) }
                             }
-                            cs.stroke()
+                            if (o.filled && (o.kind == OverlayKind.RECT || o.kind == OverlayKind.ELLIPSE)) {
+                                setFill(cs, o.color)
+                                cs.fill()
+                            } else cs.stroke()
                             cs.restoreGraphicsState()
                         }
                         OverlayKind.REDACT -> Unit // marks are applied only by Redactor
                         OverlayKind.WHITEOUT -> {
-                            // covers what is underneath with white (paper colour); text below is removed separately
+                            // Paint a visual cover using the chosen paper colour.
                             val u = unitFrame(o, g)
                             cs.saveGraphicsState()
                             cs.transform(Matrix(u[0], u[1], u[2], u[3], u[4], u[5]))
-                            cs.setNonStrokingColor(1f, 1f, 1f)
+                            setFill(cs, o.color)
                             cs.addRect(0f, 0f, o.w, o.h); cs.fill()
                             cs.restoreGraphicsState()
                         }
@@ -529,6 +533,21 @@ object PdfEngine {
         }
         if (encryptWith != null) protect(d, encryptWith, encryptWith)
         saveVerified(d, out, password = encryptWith)
+    }
+
+    private fun roundedRect(cs: PDPageContentStream, w: Float, h: Float) {
+        val r = minOf(w, h) * 0.18f
+        val k = r * 0.5522848f
+        cs.moveTo(r, 0f)
+        cs.lineTo(w - r, 0f)
+        cs.curveTo(w - r + k, 0f, w, r - k, w, r)
+        cs.lineTo(w, h - r)
+        cs.curveTo(w, h - r + k, w - r + k, h, w - r, h)
+        cs.lineTo(r, h)
+        cs.curveTo(r - k, h, 0f, h - r + k, 0f, h - r)
+        cs.lineTo(0f, r)
+        cs.curveTo(0f, r - k, r - k, 0f, r, 0f)
+        cs.closePath()
     }
 
     private fun ellipse(cs: PDPageContentStream, w: Float, h: Float) {

@@ -86,12 +86,14 @@ class MainActivity : FragmentActivity() {
     }
 
     override fun onResume() { super.onResume(); App.activity = this }
-    private var stoppedAt = 0L
-    override fun onStop() { super.onStop(); stoppedAt = System.currentTimeMillis() }
+    override fun onStop() {
+        super.onStop()
+        if (!isChangingConfigurations) io.github.karlagathon.signumpdf.ui.lock.AppLock.enteredBackground(android.os.SystemClock.elapsedRealtime())
+    }
+
     override fun onStart() {
         super.onStart()
-        // app lock: lock again after 30 s in the background (short trips to a file picker or the camera don't ask again)
-        if (io.github.karlagathon.signumpdf.ui.lock.AppLock.enabled && stoppedAt > 0 && System.currentTimeMillis() - stoppedAt > 30_000) App.locked = true
+        if (io.github.karlagathon.signumpdf.ui.lock.AppLock.shouldRelockOnReturn(android.os.SystemClock.elapsedRealtime())) App.locked = true
     }
     override fun onDestroy() { if (App.activity === this) App.activity = null; super.onDestroy() }
 
