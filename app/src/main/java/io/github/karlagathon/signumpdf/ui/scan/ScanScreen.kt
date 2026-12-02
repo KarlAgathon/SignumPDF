@@ -508,8 +508,8 @@ private fun PagePreview(
             ToolTile(Icons.Outlined.Replay, stringResource(R.string.scan_retake), onClick = onRetake)
         }
         Column(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            SButton(stringResource(primary), onContinue, Modifier.fillMaxWidth().heightIn(min = 54.dp).testTag("scan_continue"), icon = Icons.Outlined.CameraAlt, outlined = false)
-            SButton(stringResource(finishLabel), onFinish, Modifier.fillMaxWidth().heightIn(min = 54.dp).testTag("scan_finish"), icon = Icons.Outlined.Check)
+            SButton(stringResource(primary), onContinue, Modifier.fillMaxWidth().heightIn(min = 54.dp).testTag("scan_continue"), icon = if (primary == R.string.done) Icons.Outlined.Check else Icons.Outlined.CameraAlt, outlined = false)
+            SButton(stringResource(finishLabel), onFinish, Modifier.fillMaxWidth().heightIn(min = 54.dp).testTag("scan_finish"), icon = if (finishLabel == R.string.scan_remove_page) Icons.Outlined.Delete else Icons.Outlined.Check)
         }
     }
 }
