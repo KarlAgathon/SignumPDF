@@ -17,7 +17,10 @@ import kotlin.math.sin
 class ScanDetectV2Test {
     private val W = 600; private val H = 800
     private val doc = floatArrayOf(140f, 120f, 470f, 100f, 500f, 600f, 130f, 620f)
-    private val card = floatArrayOf(180f, 300f, 420f, 280f, 430f, 430f, 185f, 450f)
+    // an ID card held as the camera screen asks: filling a good part of the picture
+    private val card = floatArrayOf(90f, 300f, 510f, 265f, 525f, 530f, 98f, 565f)
+    // a small card far away: may stay undetected (then the corners are set by hand), but never a wrong polygon
+    private val smallCard = floatArrayOf(180f, 300f, 420f, 280f, 430f, 430f, 185f, 450f)
     private val cut = floatArrayOf(80f, -30f, 560f, -10f, 540f, 640f, 60f, 660f)
     private val board = floatArrayOf(30f, 60f, 580f, 50f, 590f, 700f, 20f, 720f)
 
@@ -109,6 +112,13 @@ class ScanDetectV2Test {
     @Test fun pageWithShadowOnBlanket() = check("doc_shadow", "knit", doc, shadow = true)
     @Test fun idCardOnBlanket() = check("card_knit", "knit", card, QuadDetector.Kind.CARD, paper = 225f)
     @Test fun idCardOnCarpet() = check("card_carpet", "carpet", card, QuadDetector.Kind.CARD, paper = 230f)
+    @Test fun smallCardIsRightOrNothing() {
+        for ((bg, paper) in listOf("knit" to 225f, "carpet" to 230f)) {
+            val g = scene(bg, smallCard, paper)
+            val hit = QuadDetector.find(g, W, H, QuadDetector.Kind.CARD)
+            if (hit != null) assertTrue("$bg small card wrong polygon ${err(hit.quad, smallCard)}", err(hit.quad, smallCard) < 0.04f)
+        }
+    }
     @Test fun pageCutByTheFrame() = check("doc_cut", "knit", cut)
     @Test fun whiteboard() = check("board", "wood", board, paper = 235f)
 

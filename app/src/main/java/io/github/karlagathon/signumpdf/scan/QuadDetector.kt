@@ -214,8 +214,13 @@ object QuadDetector {
             }
             for (m in masks) components(m) { hull ->
                 // corners by the diagonal extremes, and by reducing the hull to its 4 most important corners
-                diagCorners(hull)?.let { q -> out += q; refined(q)?.let { out += it } }
-                reduceHull(hull)?.let { q -> out += q; refined(q)?.let { out += it } }
+                for (q in listOfNotNull(diagCorners(hull), reduceHull(hull))) {
+                    out += q
+                    val r = refined(q)
+                    if (r != null) out += r
+                    // a page part the region missed (dark print close to the edge): sweep each side outwards
+                    sweep(r ?: q)?.let { out += it }
+                }
             }
         }
 
@@ -260,6 +265,72 @@ object QuadDetector {
                 val dl = hypot(dx, dy); dx /= dl; dy /= dl
                 lines[side] = floatArrayOf(ax + nx * c0, ay + ny * c0, dx, dy)
             }
+            val o = FloatArray(8)
+            for (i in 0 until 4) {
+                val l1 = lines[(i + 3) % 4]; val l2 = lines[i]
+                if (l1 == null || l2 == null) { o[i * 2] = q[i * 2]; o[i * 2 + 1] = q[i * 2 + 1]; continue }
+                val det = l1[2] * (-l2[3]) - (-l2[2]) * l1[3]
+                if (abs(det) < 1e-6f) { o[i * 2] = q[i * 2]; o[i * 2 + 1] = q[i * 2 + 1]; continue }
+                val rx = l2[0] - l1[0]; val ry = l2[1] - l1[1]
+                val s = (rx * (-l2[3]) - (-l2[2]) * ry) / det
+                o[i * 2] = l1[0] + l1[2] * s; o[i * 2 + 1] = l1[1] + l1[3] * s
+            }
+            return o
+        }
+
+        /**
+         * Each side is replaced by the best supported line among parallel / slightly turned lines from 30 % inside
+         * to 8 % outside of the quad; only edges whose brightness step matches "paper inside" count.
+         */
+        private fun sweep(q: FloatArray): FloatArray? {
+            val cx = (q[0] + q[2] + q[4] + q[6]) / 4; val cy = (q[1] + q[3] + q[5] + q[7]) / 4
+            val lines = arrayOfNulls<FloatArray>(4)
+            for (side in 0 until 4) {
+                val a = side; val bb = (side + 1) % 4
+                val ax = q[a * 2]; val ay = q[a * 2 + 1]; val dx = q[bb * 2] - ax; val dy = q[bb * 2 + 1] - ay
+                val len = hypot(dx, dy)
+                if (len < 10f || onBorder(q, side)) { lines[side] = floatArrayOf(ax, ay, dx / max(len, 1e-3f), dy / max(len, 1e-3f)); continue }
+                val ux = dx / len; val uy = dy / len
+                var nx = -uy; var ny = ux
+                val mx = ax + dx / 2; val my = ay + dy / 2
+                if ((cx - mx) * nx + (cy - my) * ny < 0) { nx = -nx; ny = -ny }
+                val o1 = (side + 2) % 4; val o2 = (side + 3) % 4
+                val omx = (q[o1 * 2] + q[o2 * 2]) / 2; val omy = (q[o1 * 2 + 1] + q[o2 * 2 + 1]) / 2
+                val depth = abs((omx - mx) * nx + (omy - my) * ny)
+                var bestSc = -1f; var bestOff = 0f; var bestUx = ux; var bestUy = uy
+                var angDeg = -6
+                while (angDeg <= 6) {
+                    val th = Math.toRadians(angDeg.toDouble())
+                    val vx = (ux * cos(th) - uy * sin(th)).toFloat(); val vy = (ux * sin(th) + uy * cos(th)).toFloat()
+                    var mnx = -vy; var mny = vx
+                    if (mnx * nx + mny * ny < 0) { mnx = -mnx; mny = -mny }
+                    val mask = maskAround(atan2(mny, mnx))
+                    var off = -0.08f * depth
+                    while (off < 0.30f * depth) {
+                        val px = mx + nx * off; val py = my + ny * off
+                        var hit = 0; var ins = 0
+                        for (k in -20..20) {
+                            val t = k / 40f * len * 0.8f
+                            val x = (px + vx * t).roundToInt(); val y = (py + vy * t).roundToInt()
+                            if (x < 1 || y < 1 || x >= W - 1 || y >= H - 1) continue
+                            ins++
+                            if (dirMask[y * W + x] and mask != 0L) hit++
+                        }
+                        if (ins >= 15) {
+                            val sc = hit.toFloat() / ins - 0.002f * abs(off)
+                            if (sc > bestSc) { bestSc = sc; bestOff = off; bestUx = vx; bestUy = vy }
+                        }
+                        off += 1f
+                    }
+                    angDeg += 2
+                }
+                if (bestSc < 0.5f) continue
+                lines[side] = floatArrayOf(mx + nx * bestOff, my + ny * bestOff, bestUx, bestUy)
+            }
+            return intersectLines(q, lines)
+        }
+
+        private fun intersectLines(q: FloatArray, lines: Array<FloatArray?>): FloatArray {
             val o = FloatArray(8)
             for (i in 0 until 4) {
                 val l1 = lines[(i + 3) % 4]; val l2 = lines[i]
