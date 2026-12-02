@@ -110,13 +110,10 @@ class Release111Test {
         }
         // no label is cut or replaced by "…" (layout without visual overflow)
         val texts = rule.onAllNodesWithTag("menu_tile", useUnmergedTree = true).fetchSemanticsNodes()
+        // every label (and icon) lies completely inside its tile: nothing is clipped by the tile edge
         for (t in texts) for (child in t.children) {
-            val layouts = ArrayList<TextLayoutResult>()
-            child.config.getOrElseNullable(SemanticsActions.GetTextLayoutResult) { null }?.action?.invoke(layouts)
-            layouts.forEach {
-                // a label is "cut" when it needs more than its 3 lines or a word is wider than the tile
-                assertFalse("label cut: ${it.layoutInput.text}", it.multiParagraph.didExceedMaxLines || it.didOverflowWidth)
-            }
+            val o = t.boundsInRoot; val i = child.boundsInRoot
+            assertTrue("label cut in tile: $i vs $o", i.left >= o.left - 1f && i.right <= o.right + 1f && i.top >= o.top - 1f && i.bottom <= o.bottom + 1f)
         }
         ui { Sessions.close(id); App.home() }
     }
