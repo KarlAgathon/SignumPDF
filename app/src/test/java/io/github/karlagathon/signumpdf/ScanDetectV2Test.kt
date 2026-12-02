@@ -93,8 +93,11 @@ class ScanDetectV2Test {
         val hit = QuadDetector.find(g, W, H, kind)
         val ms = (System.nanoTime() - t0) / 1_000_000
         println("$name: ${hit?.quad?.let { err(it, q) }} conf=${hit?.confidence} ${ms}ms")
+        var dbg = ""
+        QuadDetector.debug = { dbg = it }
         val any = QuadDetector.find(g, W, H, kind, minConf = 0f)
-        assertTrue("$name not found (best without threshold: conf=${any?.confidence} err=${any?.quad?.let { err(it, q) }}, ${ms} ms)", hit != null)
+        QuadDetector.debug = null
+        assertTrue("$name not found (best without threshold: conf=${any?.confidence} err=${any?.quad?.let { err(it, q) }}, ${ms} ms; $dbg)", hit != null)
         assertTrue("$name corners off: ${err(hit!!.quad, q)}", err(hit.quad, q) < 0.04f)
     }
 

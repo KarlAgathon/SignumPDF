@@ -38,6 +38,9 @@ object QuadDetector {
     private const val ATOL = 0.35f            // ~20° orientation tolerance
     private const val BINS = 36               // 10° direction bins (full circle, polarity kept)
 
+    /** test hook: receives a short description of the best candidates of each source */
+    @Volatile internal var debug: ((String) -> Unit)? = null
+
     fun minConfidence(kind: Kind) = if (kind == Kind.CARD) 0.36f else 0.45f
 
     /** [gray] 0..255 values, row-major, [w] x [h]. */
@@ -126,11 +129,18 @@ object QuadDetector {
         fun run(minConf: Float): Hit? {
             val cands = ArrayList<FloatArray>()
             houghCandidates(cands)
+            val nHough = cands.size
             regionCandidates(cands)
             var best: FloatArray? = null; var bestScore = 0f
-            for (q in cands) {
+            var bh = 0f; var bhq: FloatArray? = null; var br = 0f; var brq: FloatArray? = null
+            for ((ci, q) in cands.withIndex()) {
                 val sc = score(q) ?: continue
+                if (ci < nHough) { if (sc > bh) { bh = sc; bhq = q } } else if (sc > br) { br = sc; brq = q }
                 if (sc > bestScore) { bestScore = sc; best = q }
+            }
+            debug?.let { d ->
+                fun f(q: FloatArray?) = q?.let { (0 until 8).joinToString(",") { i -> "%.3f".format(it[i] / if (i % 2 == 0) W else H) } }
+                d("hough ${nHough} best=$bh ${f(bhq)} | region ${cands.size - nHough} best=$br ${f(brq)}")
             }
             val q = best ?: return null
             if (bestScore < minConf) return null
