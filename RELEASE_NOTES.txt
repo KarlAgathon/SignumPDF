@@ -4,7 +4,7 @@ FIXES
 - BUG 01 Action menu: bigger icons (32dp), whole tile clickable, tiles >=48dp, labels up to 3 lines, column count adapts to width/font size.
 - BUG 02 Redaction: pending redaction marks now block save, save-as, export, print and share until applied ("Apply redaction"); applied redaction removes text, vectors and image pixels. Editing a certificate-signed PDF shows a one-time warning that the signature becomes invalid.
 - BUG 03 Language: stamps, samples and section titles follow the app language (EN/DE/BS); language switch applies immediately.
-- BUG 04 Profile: explicit Create / Save / Cancel / Delete, nothing saved on Back without confirmation; restore checks the whole backup first and rolls back on any error.
+- BUG 04 Profile (local only, no online account): explicit Create / Save / Cancel / Delete, nothing saved on Back without confirmation; restore checks the whole backup first and rolls back on any error.
 - BUG 05 "Protect your Signum": fingerprint, face, 4-digit PIN (rate-limited) or none; asked once on first start/upgrade; change or turn off in Settings > Security (needs unlock); works offline.
 - BUG 06 Gold line no longer cuts through the action menu.
 - BUG 07 Dropdowns are exactly as wide as their field, with a checkmark on the selected entry.
@@ -15,7 +15,6 @@ FIXES
 LIMITATIONS
 - Camera, fingerprint and face were tested on the emulator only, not on a physical phone.
 - Android decides whether fingerprint or face is offered; face on many phones is "weak" and then needs PIN/device credential as fallback.
-- Online profile, email verification, passkeys and automatic Google Drive backup are NOT included (needs an OAuth client/backend and owner approval). Backup to Drive works manually via the system file picker.
 - The Google scanner's screens are controlled by Google; its pages are imported into Signum's review.
 - Very small or distant cards may not be auto-detected; manual crop is always available.
 

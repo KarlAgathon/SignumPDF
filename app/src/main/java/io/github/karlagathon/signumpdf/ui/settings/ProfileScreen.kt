@@ -180,7 +180,6 @@ fun ProfileScreen() {
                 SButton(stringResource(R.string.backup_create), { askBackup = true }, Modifier.weight(1f))
                 SButton(stringResource(R.string.backup_restore), { openBackup.launch(arrayOf("*/*")) }, Modifier.weight(1f), outlined = false)
             }
-            Hint(stringResource(R.string.backup_manual_cloud))
 
             SectionTitle(stringResource(R.string.certs))
             Hint(stringResource(R.string.certs_hint))
