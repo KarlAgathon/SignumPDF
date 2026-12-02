@@ -945,4 +945,6 @@
     <string name="shape_dot_small">Small dot</string>
     <string name="shape_dot_medium">Medium dot</string>
     <string name="shape_dot_large">Large dot</string>
+    <string name="scan_cut">Cut</string>
+    <string name="scan_cut_in_half">Split this page into two equal parts?</string>
 </resources>

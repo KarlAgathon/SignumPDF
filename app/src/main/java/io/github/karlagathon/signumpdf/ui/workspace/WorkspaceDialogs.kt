@@ -96,6 +96,7 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.stringResource
@@ -931,8 +932,7 @@ val DATE_PATTERNS = listOf("dd.MM.yyyy", "d.M.yyyy", "dd/MM/yyyy", "MM/dd/yyyy",
 
 @Composable
 private fun DateSuggestionRow(hint: io.github.karlagathon.signumpdf.pdf.DateHint, onChoose: (String) -> Unit) {
-    val context = LocalContext.current
-    val language = context.resources.configuration.locales[0].language
+    val language = LocalConfiguration.current.locales[0].language
     val (date, time, both) = hint.suggestions(java.util.Date(), language)
     Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
         SButton(stringResource(R.string.date_today_suggestion, date), { onChoose(date) }, outlined = false)

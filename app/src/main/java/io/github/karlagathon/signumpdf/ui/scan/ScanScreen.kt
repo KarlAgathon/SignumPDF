@@ -49,6 +49,7 @@ import androidx.compose.material.icons.automirrored.outlined.RotateLeft
 import androidx.compose.material.icons.automirrored.outlined.RotateRight
 import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.CameraAlt
+import androidx.compose.material.icons.outlined.ContentCut
 import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material.icons.outlined.Crop
 import androidx.compose.material.icons.outlined.Delete
@@ -201,6 +202,7 @@ fun ScanScreen() {
     /** editing an accepted page from the review (full-screen preview) */
     var editAt by remember { mutableStateOf<Int?>(null) }
     var cardFront by remember { mutableStateOf<ScanPage?>(null) }
+    var cutTarget by remember { mutableStateOf<Pair<Boolean, Int>?>(null) }
     var cropTarget by remember { mutableStateOf<Pair<Boolean, Int>?>(null) }   // (pending?, index)
     var docName by remember { mutableStateOf("") }
     var confirmLeave by remember { mutableStateOf(false) }
@@ -413,6 +415,7 @@ fun ScanScreen() {
             onSaveAs = { saveChoices = true },
             onExport = { exportChoices = true },
             onDiscard = { confirmLeave = true },
+            onCancel = { phase = Phase.CHOOSE },
             onCreate = {
                 val list = pages.toList()
                 val name = scanName()
@@ -430,7 +433,7 @@ fun ScanScreen() {
 
     if (phase == Phase.CAMERA) Dialog({ phase = if (pages.isNotEmpty()) Phase.REVIEW else Phase.CHOOSE; replaceAt = null },
         DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
-        CameraScan(kind, { k -> if (continuous) return@CameraScan; if (cardFront != null && k != ScanKind.CARD) { pages += cardFront!!; cardFront = null; persist() }; kind = k },
+        CameraScan(kind, { k -> if (continuous && k !in setOf(ScanKind.DOCUMENT, ScanKind.BOOK)) return@CameraScan; if (cardFront != null && k != ScanKind.CARD) { pages += cardFront!!; cardFront = null; persist() }; kind = k },
             pages.size + (if (cardFront != null) 1 else 0), cardFront != null, continuous,
             onShot = { f, q -> App.launchBusy(App.str(R.string.scan_detecting)) { captured(f, q) } },
             onGallery = { gallery.launch("image/*") },
@@ -450,6 +453,7 @@ fun ScanScreen() {
             index = i, onIndex = { pendingIdx = it },
             onChange = { np -> pending = pending.toMutableList().also { it[i] = np } },
             onCrop = { cropTarget = true to i },
+            onCut = if (p.back == null) ({ cutTarget = true to i }) else null,
             primary = if (cardWaitingForBack) R.string.scan_card_back_btn else R.string.scan_continue,
             onRetake = {
                 // only this page is thrown away; earlier pages stay
@@ -473,6 +477,7 @@ fun ScanScreen() {
                     page = p, title = stringResource(R.string.page_n, idx + 1), pager = 1, index = 0, onIndex = {},
                     onChange = { np -> pages[idx] = np; persist() },
                     onCrop = { cropTarget = false to idx },
+                    onCut = if (p.back == null) ({ cutTarget = false to idx }) else null,
                     primary = R.string.done,
                     onRetake = { continuous = false; editAt = null; replaceAt = idx; kind = p.kind; phase = if (scanner == Scanner.GOOGLE) { startGoogle(); Phase.REVIEW } else Phase.CAMERA },
                     onContinue = { editAt = null },
@@ -494,6 +499,22 @@ fun ScanScreen() {
                 cropTarget = null
             }, onCancel = { cropTarget = null })
         }
+    }
+
+    cutTarget?.let { (isPending, index) ->
+        val page = if (isPending) pending.getOrNull(index) else pages.getOrNull(index)
+        if (page != null) SignumDialog(stringResource(R.string.scan_cut), { cutTarget = null }, stringResource(R.string.apply), {
+            val (left, right) = QuadDetector.splitBook(page.crop)
+            val split = listOf(page.copy(crop = left), page.copy(crop = right))
+            if (isPending) {
+                pending = pending.toMutableList().apply { removeAt(index); addAll(index, split) }
+            } else {
+                pages.removeAt(index)
+                pages.addAll(index, split)
+                persist()
+            }
+            cutTarget = null
+        }) { Hint(stringResource(R.string.scan_cut_in_half)) }
     }
 
     resumeOffer.takeIf { it.isNotEmpty() && pages.isEmpty() }?.let { saved ->
@@ -598,7 +619,7 @@ private fun ChoiceCard(icon: ImageVector, title: String, sub: String, enabled: B
 @Composable
 private fun PagePreview(
     page: ScanPage, title: String, pager: Int, index: Int, onIndex: (Int) -> Unit,
-    onChange: (ScanPage) -> Unit, onCrop: () -> Unit, primary: Int,
+    onChange: (ScanPage) -> Unit, onCrop: () -> Unit, onCut: (() -> Unit)?, primary: Int,
     onRetake: () -> Unit, onContinue: () -> Unit, onFinish: () -> Unit, finishLabel: Int, onBack: () -> Unit,
 ) {
     val c = LocalSignum.current
@@ -632,6 +653,7 @@ private fun PagePreview(
             ToolTile(Icons.AutoMirrored.Outlined.RotateLeft, stringResource(R.string.scan_rot_left)) { onChange(page.copy(rotation = (page.rotation + 270) % 360)) }
             ToolTile(Icons.AutoMirrored.Outlined.RotateRight, stringResource(R.string.scan_rot_right)) { onChange(page.copy(rotation = (page.rotation + 90) % 360)) }
             ToolTile(Icons.Outlined.Crop, stringResource(R.string.crop), onClick = onCrop)
+            if (onCut != null) ToolTile(Icons.Outlined.ContentCut, stringResource(R.string.scan_cut), onClick = onCut)
             ToolTile(Icons.Outlined.FilterBAndW, stringResource(R.string.scan_filters), selected = filters) { filters = !filters }
             ToolTile(Icons.Outlined.Replay, stringResource(R.string.scan_retake), onClick = onRetake)
         }
@@ -685,7 +707,7 @@ private fun Bigicon(icon: ImageVector, label: String, enabled: Boolean, onClick:
 private fun Review(
     pages: List<ScanPage>, docName: String, onName: (String) -> Unit,
     onOpen: (Int) -> Unit, onMove: (Int, Int) -> Unit, onRemove: (Int) -> Unit, onAdd: () -> Unit, onMultiple: () -> Unit, onSwitch: () -> Unit, otherScanner: Int,
-    onBack: () -> Unit, onShare: () -> Unit, onSaveAs: () -> Unit, onExport: () -> Unit, onDiscard: () -> Unit, onCreate: () -> Unit,
+    onBack: () -> Unit, onShare: () -> Unit, onSaveAs: () -> Unit, onExport: () -> Unit, onDiscard: () -> Unit, onCancel: () -> Unit, onCreate: () -> Unit,
 ) {
     val c = LocalSignum.current
     ScreenColumn {
@@ -722,7 +744,7 @@ private fun Review(
             }
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 SButton(stringResource(R.string.scan_discard), onDiscard, Modifier.weight(1f).heightIn(min = 48.dp), enabled = pages.isNotEmpty())
-                SButton(stringResource(R.string.cancel), onBack, Modifier.weight(1f).heightIn(min = 48.dp))
+                SButton(stringResource(R.string.cancel), onCancel, Modifier.weight(1f).heightIn(min = 48.dp))
             }
             SButton(stringResource(R.string.create_pdf), onCreate, Modifier.fillMaxWidth().heightIn(min = 54.dp).padding(bottom = 8.dp).testTag("scan_create"),
                 enabled = pages.isNotEmpty(), outlined = false)

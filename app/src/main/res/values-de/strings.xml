@@ -944,4 +944,6 @@
     <string name="shape_dot_small">Kleiner Punkt</string>
     <string name="shape_dot_medium">Mittlerer Punkt</string>
     <string name="shape_dot_large">Großer Punkt</string>
+    <string name="scan_cut">Teilen</string>
+    <string name="scan_cut_in_half">Diese Seite in zwei gleich große Teile teilen?</string>
 </resources>

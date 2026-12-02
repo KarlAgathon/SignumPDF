@@ -193,8 +193,11 @@ class Release111UnitTest {
             assertEquals(1, image.bitsPerComponent)
             assertEquals(13, image.width)
             assertEquals(9, image.height)
-            assertEquals(android.graphics.Color.BLACK, image.image.getPixel(4, 4))
-            assertEquals(android.graphics.Color.WHITE, image.image.getPixel(3, 4))
+            val decoded = image.cosObject.createInputStream().use { it.readBytes() }
+            assertEquals(18, decoded.size)
+            assertEquals(0xf7, decoded[4 * 2].toInt() and 255)
+            assertEquals(0xff, decoded[3 * 2].toInt() and 255)
+            assertEquals(0xf8, decoded[4 * 2 + 1].toInt() and 255)
         }
     }
 

@@ -944,4 +944,6 @@
     <string name="shape_dot_small">Mala tačka</string>
     <string name="shape_dot_medium">Srednja tačka</string>
     <string name="shape_dot_large">Velika tačka</string>
+    <string name="scan_cut">Presijeci</string>
+    <string name="scan_cut_in_half">Podijeliti ovu stranicu na dva jednaka dijela?</string>
 </resources>
