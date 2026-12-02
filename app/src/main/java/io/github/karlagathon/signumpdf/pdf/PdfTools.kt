@@ -150,21 +150,35 @@ object PdfTools {
     }
 
     /** One page per image. a4 = A4 portrait/landscape with margin, otherwise page = image aspect. */
-    fun imagesToPdf(images: List<File>, out: File, a4: Boolean, quality: Float, progress: (Int) -> Unit = {}) {
+    /**
+     * One page per image. a4 = A4 portrait/landscape with margin, otherwise page = image aspect.
+     * [embedJpeg]: upright JPEG files made by the app are put into the PDF as they are (no second lossy encoding).
+     */
+    fun imagesToPdf(images: List<File>, out: File, a4: Boolean, quality: Float, progress: (Int) -> Unit = {}, embedJpeg: Boolean = false) {
         PDDocument().use { d ->
             images.forEachIndexed { i, f ->
-                val bmp = loadBitmapOriented(f.absolutePath, 3000) ?: error("unreadable image ${i + 1}")
-                val img: PDImageXObject = if (bmp.hasAlpha() && f.name.endsWith(".png", true)) LosslessFactory.createFromImage(d, bmp)
-                else JPEGFactory.createFromImage(d, bmp, quality)
-                val land = bmp.width > bmp.height
+                val jpegAsIs = embedJpeg && (f.name.endsWith(".jpg", true) || f.name.endsWith(".jpeg", true))
+                var bmp: android.graphics.Bitmap? = null
+                val img: PDImageXObject
+                val iw: Int; val ih: Int
+                if (jpegAsIs) {
+                    img = f.inputStream().use { JPEGFactory.createFromStream(d, it) }
+                    iw = img.width; ih = img.height
+                } else {
+                    val b = loadBitmapOriented(f.absolutePath, 3000) ?: error("unreadable image ${i + 1}")
+                    bmp = b
+                    img = if (b.hasAlpha() && f.name.endsWith(".png", true)) LosslessFactory.createFromImage(d, b) else JPEGFactory.createFromImage(d, b, quality)
+                    iw = b.width; ih = b.height
+                }
+                val land = iw > ih
                 val size = if (a4) (if (land) PDRectangle(PDRectangle.A4.height, PDRectangle.A4.width) else PDRectangle.A4)
-                else { val s = 842f / max(bmp.width, bmp.height); PDRectangle(bmp.width * s, bmp.height * s) }
+                else { val s = 842f / max(iw, ih); PDRectangle(iw * s, ih * s) }
                 val page = PDPage(size); d.addPage(page)
                 val margin = if (a4) 24f else 0f
-                val sc = min((size.width - 2 * margin) / bmp.width, (size.height - 2 * margin) / bmp.height)
-                val w = bmp.width * sc; val h = bmp.height * sc
+                val sc = min((size.width - 2 * margin) / iw, (size.height - 2 * margin) / ih)
+                val w = iw * sc; val h = ih * sc
                 PDPageContentStream(d, page).use { it.drawImage(img, (size.width - w) / 2, (size.height - h) / 2, w, h) }
-                bmp.recycle()
+                bmp?.recycle()
                 progress(i + 1)
             }
             PdfEngine.saveVerified(d, out, images.size)

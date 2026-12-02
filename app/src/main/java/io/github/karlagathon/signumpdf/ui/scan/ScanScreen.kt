@@ -1,16 +1,20 @@
 package io.github.karlagathon.signumpdf.ui.scan
 
 import android.graphics.Bitmap
-import android.graphics.ColorMatrix
-import android.graphics.ColorMatrixColorFilter
-import android.graphics.Paint
 import android.net.Uri
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.IntentSenderRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.magnifier
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectDragGestures
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.gestures.detectTransformGestures
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -21,56 +25,93 @@ import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.ArrowBack
+import androidx.compose.material.icons.automirrored.outlined.ArrowForward
+import androidx.compose.material.icons.automirrored.outlined.RotateLeft
+import androidx.compose.material.icons.automirrored.outlined.RotateRight
+import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.CameraAlt
-import androidx.compose.material.icons.outlined.PhotoLibrary
+import androidx.compose.material.icons.outlined.Check
+import androidx.compose.material.icons.outlined.Crop
+import androidx.compose.material.icons.outlined.Delete
+import androidx.compose.material.icons.outlined.DocumentScanner
+import androidx.compose.material.icons.outlined.FilterBAndW
+import androidx.compose.material.icons.outlined.HighQuality
+import androidx.compose.material.icons.outlined.PhotoCamera
+import androidx.compose.material.icons.outlined.Replay
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
+import com.google.android.gms.common.ConnectionResult
+import com.google.android.gms.common.GoogleApiAvailability
+import com.google.mlkit.vision.documentscanner.GmsDocumentScannerOptions
+import com.google.mlkit.vision.documentscanner.GmsDocumentScanning
+import com.google.mlkit.vision.documentscanner.GmsDocumentScanningResult
 import io.github.karlagathon.signumpdf.R
+import io.github.karlagathon.signumpdf.io.FileIO
+import io.github.karlagathon.signumpdf.pdf.PdfTools
 import io.github.karlagathon.signumpdf.scan.Perspective
 import io.github.karlagathon.signumpdf.scan.QuadDetector
 import io.github.karlagathon.signumpdf.scan.ScanEnhance
 import io.github.karlagathon.signumpdf.scan.ScanFilter
-import androidx.activity.result.IntentSenderRequest
-import com.google.mlkit.vision.documentscanner.GmsDocumentScannerOptions
-import com.google.mlkit.vision.documentscanner.GmsDocumentScanning
-import com.google.mlkit.vision.documentscanner.GmsDocumentScanningResult
-import io.github.karlagathon.signumpdf.io.FileIO
-import io.github.karlagathon.signumpdf.pdf.PdfTools
+import io.github.karlagathon.signumpdf.scan.ScanSession
 import io.github.karlagathon.signumpdf.ui.App
 import io.github.karlagathon.signumpdf.ui.Screen
 import io.github.karlagathon.signumpdf.ui.StartAction
 import io.github.karlagathon.signumpdf.ui.WsMode
-import io.github.karlagathon.signumpdf.ui.components.EmptyState
 import io.github.karlagathon.signumpdf.ui.components.Hint
 import io.github.karlagathon.signumpdf.ui.components.SButton
+import io.github.karlagathon.signumpdf.ui.components.STextField
 import io.github.karlagathon.signumpdf.ui.components.ScreenColumn
 import io.github.karlagathon.signumpdf.ui.components.SignumDialog
 import io.github.karlagathon.signumpdf.ui.components.SignumTopBar
@@ -98,7 +139,15 @@ data class ScanPage(
     val back: File? = null,
     val backCrop: FloatArray = Perspective.FULL.copyOf(),
     val kind: ScanKind = ScanKind.DOCUMENT,
+    /** high quality: larger image in the PDF (bigger file) */
+    val high: Boolean = false,
+    /** the corners were not found automatically */
+    val noEdges: Boolean = false,
 )
+
+private fun ScanPage.toStore() = ScanSession.Page(file.absolutePath, rotation, crop, filter.name, back?.absolutePath, backCrop, kind.name, high)
+private fun ScanSession.Page.toPage() = ScanPage(File(file), rotation, crop, runCatching { ScanFilter.valueOf(filter) }.getOrDefault(ScanFilter.SCAN),
+    back?.let { File(it) }, backCrop, runCatching { ScanKind.valueOf(kind) }.getOrDefault(ScanKind.DOCUMENT), high)
 
 private fun straight(f: File, crop: FloatArray, rotation: Int, maxSide: Int): Bitmap? {
     val src = PdfTools.loadBitmapOriented(f.absolutePath, maxSide) ?: return null
@@ -107,7 +156,7 @@ private fun straight(f: File, crop: FloatArray, rotation: Int, maxSide: Int): Bi
     return bmp
 }
 
-private fun processed(p: ScanPage, maxSide: Int): Bitmap? {
+internal fun processed(p: ScanPage, maxSide: Int): Bitmap? {
     val front = straight(p.file, p.crop, p.rotation, maxSide)?.let { Perspective.filter(it, p.filter) } ?: return null
     if (p.back == null) return front
     val back = straight(p.back, p.backCrop, p.rotation, maxSide)?.let { Perspective.filter(it, p.filter) }
@@ -116,102 +165,123 @@ private fun processed(p: ScanPage, maxSide: Int): Bitmap? {
     return Bitmap.createBitmap(out, w, h, Bitmap.Config.ARGB_8888)
 }
 
+private enum class Scanner { SIGNUM, GOOGLE }
+private enum class Phase { CHOOSE, CAMERA, PREVIEW, REVIEW }
+
+private fun googleAvailable(): Boolean =
+    runCatching { GoogleApiAvailability.getInstance().isGooglePlayServicesAvailable(App.appCtx) == ConnectionResult.SUCCESS }.getOrDefault(false)
+
+/**
+ * Scanning (1.1.1): choose the scanner → capture → full-screen preview of the processed page → adjust or retake →
+ * "Continue scanning" (next page) or "Finish scanning" → review of all pages → "Create PDF". Nothing is turned into
+ * a PDF before "Create PDF". Accepted pages are kept in private storage until then.
+ */
 @Composable
 fun ScanScreen() {
     val c = LocalSignum.current
     val ctx = App.appCtx
     val pages = remember { mutableStateListOf<ScanPage>() }
-    var pendingShot by remember { mutableStateOf<File?>(null) }
-    var cropIndex by remember { mutableStateOf<Int?>(null) }
-    var ocrAfter by remember { mutableStateOf(true) }
+    var phase by remember { mutableStateOf(Phase.CHOOSE) }
+    var scanner by remember { mutableStateOf<Scanner?>(null) }
     var kind by remember { mutableStateOf(ScanKind.DOCUMENT) }
-    var cardFront by remember { mutableStateOf<Pair<File, FloatArray>?>(null) }
-    var camera by remember { mutableStateOf(false) }
-    var contactFrom by remember { mutableStateOf<Int?>(null) }
-    var contact by remember { mutableStateOf<io.github.karlagathon.signumpdf.scan.CardContact?>(null) }
+    var pending by remember { mutableStateOf<List<ScanPage>>(emptyList()) }
+    var pendingIdx by remember { mutableIntStateOf(0) }
+    /** retake of an accepted page from the review: its index */
+    var replaceAt by remember { mutableStateOf<Int?>(null) }
+    /** editing an accepted page from the review (full-screen preview) */
+    var editAt by remember { mutableStateOf<Int?>(null) }
+    var cardFront by remember { mutableStateOf<ScanPage?>(null) }
+    var cropTarget by remember { mutableStateOf<Pair<Boolean, Int>?>(null) }   // (pending?, index)
+    var ocrAfter by remember { mutableStateOf(true) }
     var docName by remember { mutableStateOf("") }
     var nameTouched by remember { mutableStateOf(false) }
-    var thumb by remember { mutableStateOf<Bitmap?>(null) }
+    var contactFrom by remember { mutableStateOf<Int?>(null) }
+    var contact by remember { mutableStateOf<io.github.karlagathon.signumpdf.scan.CardContact?>(null) }
+    var confirmLeave by remember { mutableStateOf(false) }
+    var resumeOffer by remember { mutableStateOf(ScanSession.load(ctx)) }
+    var googleProblem by remember { mutableStateOf<String?>(null) }
 
-    var autoEdges by remember { mutableStateOf(io.github.karlagathon.signumpdf.data.Prefs.scanAutoEdges) }
-    /** Adds a page; with automatic edge detection the document corners are found and straightened right away. */
-    /** Adds a shot. [cropped] = it already comes straightened from the document scanner; [hint] = corners seen live. */
-    suspend fun addPage(f: File, cropped: Boolean = false, hint: FloatArray? = null) {
+    fun persist() { ScanSession.save(ctx, pages.map { it.toStore() }) }
+    fun pruneFiles() {
+        val keep = (pages + pending + listOfNotNull(cardFront)).flatMap { listOfNotNull(it.file.absolutePath, it.back?.absolutePath) }
+        ScanSession.prune(ctx, keep)
+    }
+
+    /** a captured photo: corners found and straightened; it waits in the preview until accepted */
+    suspend fun captured(f0: File, hint: FloatArray?) {
+        val f = ScanSession.newFile(ctx).also { withContext(Dispatchers.IO) { if (!f0.renameTo(it)) { f0.copyTo(it, true); f0.delete() } } }
         val k = kind
-        val quad = if (cropped || !autoEdges) null else withContext(Dispatchers.IO) {
-            PdfTools.loadBitmapOriented(f.absolutePath, 1200)?.let { b ->
-                Perspective.detect(b, if (k == ScanKind.CARD || k == ScanKind.BUSINESS) QuadDetector.Kind.CARD else QuadDetector.Kind.DOCUMENT).also { b.recycle() }
-            }
+        val qk = if (k == ScanKind.CARD || k == ScanKind.BUSINESS) QuadDetector.Kind.CARD else QuadDetector.Kind.DOCUMENT
+        val quad = withContext(Dispatchers.Default) {
+            PdfTools.loadBitmapOriented(f.absolutePath, 1400)?.let { b -> Perspective.detect(b, qk).also { b.recycle() } }
         } ?: hint
-        if (!cropped && autoEdges && quad == null) App.toast(App.str(R.string.scan_no_edges))
         val q = quad ?: Perspective.FULL.copyOf()
-        when (k) {
-            ScanKind.DOCUMENT -> pages += ScanPage(f, crop = q)
-            ScanKind.WHITEBOARD -> pages += ScanPage(f, crop = q, filter = ScanFilter.WHITEBOARD, kind = k)
-            ScanKind.BUSINESS -> { pages += ScanPage(f, crop = q, kind = k); contactFrom = pages.size - 1 }
-            ScanKind.BOOK -> { val (l, r) = QuadDetector.splitBook(q); pages += ScanPage(f, crop = l); pages += ScanPage(f, crop = r) }
-            ScanKind.CARD -> {
-                val fr = cardFront
-                if (fr == null) { cardFront = f to q; App.toast(App.str(R.string.scan_card_back)) }
-                else { pages += ScanPage(fr.first, crop = fr.second, back = f, backCrop = q); cardFront = null }
-            }
+        val noEdges = quad == null
+        val filt = if (k == ScanKind.WHITEBOARD) ScanFilter.WHITEBOARD else ScanFilter.SCAN
+        val fr = cardFront
+        pending = when {
+            k == ScanKind.BOOK -> QuadDetector.splitBook(q).let { (l, r) -> listOf(ScanPage(f, crop = l, kind = k, noEdges = noEdges), ScanPage(f, crop = r, kind = k, noEdges = noEdges)) }
+            k == ScanKind.CARD && fr != null -> listOf(fr.copy(back = f, backCrop = q))
+            else -> listOf(ScanPage(f, crop = q, filter = filt, kind = k, noEdges = noEdges))
         }
+        if (k == ScanKind.CARD && fr != null) cardFront = null
+        pendingIdx = 0
+        phase = Phase.PREVIEW
+        // corners not found: the four corners can be set right away
+        if (noEdges && k != ScanKind.BOOK) cropTarget = true to 0
     }
-    /** a card with only the front side scanned is still kept */
-    fun flushCard() { cardFront?.let { pages += ScanPage(it.first, crop = it.second, back = null) }; cardFront = null }
-    val takePicture = rememberLauncherForActivityResult(ActivityResultContracts.TakePicture()) { ok ->
-        val f = pendingShot; pendingShot = null
-        if (ok && f != null && f.length() > 0) App.launchBusy(App.str(R.string.scan_detecting)) { addPage(f) } else f?.delete()
+
+    fun accept() {
+        val ra = replaceAt
+        if (ra != null && pending.isNotEmpty()) { pages[ra] = pending[0]; if (pending.size > 1) pages.addAll(ra + 1, pending.drop(1)) }
+        else pages.addAll(pending)
+        if (pending.any { it.kind == ScanKind.BUSINESS }) contactFrom = pages.indexOf(pending.first { it.kind == ScanKind.BUSINESS })
+        pending = emptyList(); replaceAt = null
+        persist(); pruneFiles()
     }
-    val gallery = rememberLauncherForActivityResult(ActivityResultContracts.GetMultipleContents()) { list ->
-        App.launchBusy(App.str(R.string.loading)) {
-            list.forEach { u: Uri ->
-                val f = File(ctx.cacheDir, "camera/g_${System.nanoTime()}.jpg").apply { parentFile?.mkdirs() }
-                withContext(Dispatchers.IO) { FileIO.copyToFile(ctx, u, f, 40L shl 20) }
-                addPage(f)
-            }
-        }
-    }
+
     val docScanner = rememberLauncherForActivityResult(ActivityResultContracts.StartIntentSenderForResult()) { res ->
         val r = GmsDocumentScanningResult.fromActivityResultIntent(res.data)
         val uris = r?.pages?.map { it.imageUri }.orEmpty()
-        if (uris.isEmpty()) return@rememberLauncherForActivityResult
+        if (uris.isEmpty()) { if (pages.isEmpty()) phase = Phase.CHOOSE; return@rememberLauncherForActivityResult }
         App.launchBusy(App.str(R.string.loading)) {
+            // Google showed its own preview; its pages come straight into Signum's review (no second filter)
             uris.forEach { u ->
-                val f = File(ctx.cacheDir, "camera/d_${System.nanoTime()}.jpg").apply { parentFile?.mkdirs() }
+                val f = ScanSession.newFile(ctx, "g")
                 withContext(Dispatchers.IO) { FileIO.copyToFile(ctx, u, f, 40L shl 20) }
-                addPage(f, cropped = true)
+                pages += ScanPage(f, filter = ScanFilter.ORIGINAL)
             }
-            flushCard()
+            persist(); phase = Phase.REVIEW
         }
     }
-    fun shoot() {
-        val f = File(ctx.cacheDir, "camera/scan_${System.nanoTime()}.jpg").apply { parentFile?.mkdirs() }
-        pendingShot = f
-        runCatching { takePicture.launch(FileIO.shareUri(ctx, f)) }.onFailure { App.toast(App.str(R.string.no_camera_app)) }
-    }
-    /** Smart scanner (live edge detection, auto-capture) from Google Play services on the phone; own camera flow otherwise. */
-    fun scan() {
+    fun startGoogle() {
         val act = App.activity
-        if (!io.github.karlagathon.signumpdf.data.Prefs.scanSmart) { camera = true; return }
-        if (act == null) { shoot(); return }
-        val opts = GmsDocumentScannerOptions.Builder()
-            .setGalleryImportAllowed(true)
-            .setResultFormats(GmsDocumentScannerOptions.RESULT_FORMAT_JPEG)
-            .setScannerMode(GmsDocumentScannerOptions.SCANNER_MODE_FULL)
-            .apply { if (kind == ScanKind.CARD) setPageLimit(2) }
-            .build()
+        if (!googleAvailable() || act == null) { googleProblem = App.str(R.string.scanner_google_missing); return }
+        val opts = GmsDocumentScannerOptions.Builder().setGalleryImportAllowed(true)
+            .setResultFormats(GmsDocumentScannerOptions.RESULT_FORMAT_JPEG).setScannerMode(GmsDocumentScannerOptions.SCANNER_MODE_FULL).build()
         runCatching {
             GmsDocumentScanning.getClient(opts).getStartScanIntent(act)
                 .addOnSuccessListener { docScanner.launch(IntentSenderRequest.Builder(it).build()) }
-                .addOnFailureListener { App.toast(App.str(R.string.scan_smart_unavailable)); shoot() }
-        }.onFailure { shoot() }
+                .addOnFailureListener { e -> googleProblem = App.str(R.string.scanner_google_failed) + (e.message?.let { "\n($it)" } ?: "") }
+        }.onFailure { googleProblem = App.str(R.string.scanner_google_failed) }
     }
-    // the scanner opens right away, like a scanner app
-    var autoStarted by remember { mutableStateOf(false) }
-    LaunchedEffect(Unit) { if (!autoStarted && pages.isEmpty()) { autoStarted = true; scan() } }
+    fun startScan() { if (scanner == Scanner.GOOGLE) startGoogle() else phase = Phase.CAMERA }
 
-    // a business card was scanned: read name, phone, email... once, offer to save it as a contact
+    val gallery = rememberLauncherForActivityResult(ActivityResultContracts.GetMultipleContents()) { list ->
+        if (list.isEmpty()) return@rememberLauncherForActivityResult
+        App.launchBusy(App.str(R.string.scan_detecting)) {
+            val got = ArrayList<ScanPage>()
+            list.forEach { u: Uri ->
+                val f = ScanSession.newFile(ctx, "i")
+                withContext(Dispatchers.IO) { FileIO.copyToFile(ctx, u, f, 40L shl 20) }
+                val q = withContext(Dispatchers.Default) { PdfTools.loadBitmapOriented(f.absolutePath, 1400)?.let { b -> Perspective.detect(b).also { b.recycle() } } }
+                got += ScanPage(f, crop = q ?: Perspective.FULL.copyOf(), noEdges = q == null)
+            }
+            pending = got; pendingIdx = 0; phase = Phase.PREVIEW
+        }
+    }
+
+    // a business card was accepted: read name, phone, email… once and offer it as a contact
     LaunchedEffect(contactFrom) {
         val idx = contactFrom ?: return@LaunchedEffect
         val p = pages.getOrNull(idx) ?: return@LaunchedEffect
@@ -221,99 +291,383 @@ fun ScanScreen() {
         contactFrom = null
     }
     // suggested file name from the date and the first page's most prominent line
-    LaunchedEffect(pages.firstOrNull()) {
+    LaunchedEffect(pages.firstOrNull(), phase) {
+        if (phase != Phase.REVIEW || nameTouched) return@LaunchedEffect
         val p = pages.firstOrNull() ?: return@LaunchedEffect
         val b = withContext(Dispatchers.IO) { processed(p, 1600) } ?: return@LaunchedEffect
-        thumb = Bitmap.createScaledBitmap(b, 120, (120f * b.height / b.width).toInt().coerceAtLeast(1), true)
-        if (!nameTouched) {
-            val lines = runCatching { io.github.karlagathon.signumpdf.ocr.OcrEngine.recognize(b, 1f).lines.map { it.text to (it.box.bottom - it.box.top) } }.getOrNull().orEmpty()
-            docName = io.github.karlagathon.signumpdf.scan.ScanText.suggestName(lines)
+        val lines = runCatching { io.github.karlagathon.signumpdf.ocr.OcrEngine.recognize(b, 1f).lines.map { it.text to (it.box.bottom - it.box.top) } }.getOrNull().orEmpty()
+        if (!nameTouched) docName = io.github.karlagathon.signumpdf.scan.ScanText.suggestName(lines)
+    }
+
+    fun leave() { ScanSession.clear(ctx); App.back() }
+    BackHandler(enabled = phase == Phase.REVIEW || phase == Phase.CHOOSE) { if (pages.isNotEmpty()) confirmLeave = true else leave() }
+
+    // ------------------------------------------------------------------ screens
+    when (phase) {
+        Phase.CHOOSE -> ScannerChooser(
+            onSignum = { scanner = Scanner.SIGNUM; phase = Phase.CAMERA },
+            onGoogle = { scanner = Scanner.GOOGLE; startGoogle() },
+            onBack = { if (pages.isNotEmpty()) phase = Phase.REVIEW else leave() },
+        )
+        Phase.REVIEW -> Review(
+            pages = pages, docName = docName, onName = { docName = it; nameTouched = true }, ocr = ocrAfter, onOcr = { ocrAfter = it },
+            onOpen = { editAt = it },
+            onMove = { from, to -> if (to in pages.indices) { val p = pages.removeAt(from); pages.add(to, p); persist() } },
+            onRemove = { pages.removeAt(it); persist(); pruneFiles() },
+            onAdd = { startScan() },
+            onSwitch = { scanner = if (scanner == Scanner.GOOGLE) Scanner.SIGNUM else Scanner.GOOGLE; startScan() },
+            otherScanner = if (scanner == Scanner.GOOGLE) R.string.scanner_signum else R.string.scanner_google,
+            onBack = { if (pages.isNotEmpty()) confirmLeave = true else leave() },
+            onCreate = {
+                val list = pages.toList()
+                App.launchBusy(App.str(R.string.creating)) {
+                    val files = withContext(Dispatchers.IO) {
+                        list.mapIndexed { i, p ->
+                            val bmp = processed(p, if (p.high) 3300 else 2400) ?: error("image")
+                            File(ctx.cacheDir, "camera/proc_${i}_${System.nanoTime()}.jpg").apply { parentFile?.mkdirs() }
+                                .also { f -> FileOutputStream(f).use { bmp.compress(Bitmap.CompressFormat.JPEG, if (p.high) 93 else 88, it) }; bmp.recycle() }
+                        }
+                    }
+                    val out = File(ctx.cacheDir, "tmp/scan_${System.nanoTime()}.pdf").apply { parentFile?.mkdirs() }
+                    val a4 = !list.all { it.kind == ScanKind.BUSINESS }
+                    // the pages are JPEG already: put into the PDF as they are (no second lossy encoding)
+                    withContext(Dispatchers.IO) { PdfTools.imagesToPdf(files, out, a4 = a4, quality = 0.9f, embedJpeg = true); files.forEach { it.delete() } }
+                    val nm = docName.trim().ifEmpty { App.str(R.string.scan_name) }.replace(Regex("[\\\\/:*?\"<>|]"), " ")
+                    ScanSession.clear(ctx)
+                    App.openFile(out, "$nm.pdf") {
+                        App.replace(Screen.Workspace(it.id, WsMode.VIEW, if (ocrAfter) StartAction.OCR else StartAction.NONE))
+                    }
+                }
+            },
+        )
+        else -> ScreenColumn { SignumTopBar(stringResource(R.string.t_scan), onBack = { phase = Phase.REVIEW }) }
+    }
+
+    if (phase == Phase.CAMERA) Dialog({ phase = if (pages.isNotEmpty()) Phase.REVIEW else Phase.CHOOSE; replaceAt = null },
+        DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
+        CameraScan(kind, { k -> if (cardFront != null && k != ScanKind.CARD) { pages += cardFront!!; cardFront = null; persist() }; kind = k },
+            pages.size + (if (cardFront != null) 1 else 0), cardFront != null,
+            onShot = { f, q -> App.launchBusy(App.str(R.string.scan_detecting)) { captured(f, q) } },
+            onGallery = { gallery.launch("image/*") },
+            onClose = { phase = if (pages.isNotEmpty()) Phase.REVIEW else Phase.CHOOSE; replaceAt = null },
+            onNoCamera = { phase = if (pages.isNotEmpty()) Phase.REVIEW else Phase.CHOOSE; App.info = App.str(R.string.no_camera_app) })
+    }
+
+    if (phase == Phase.PREVIEW && pending.isNotEmpty()) Dialog({ }, DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false, dismissOnBackPress = false)) {
+        val i = pendingIdx.coerceIn(0, pending.size - 1)
+        val p = pending[i]
+        val cardWaitingForBack = p.kind == ScanKind.CARD && p.back == null && kind == ScanKind.CARD
+        PagePreview(
+            page = p,
+            title = if (replaceAt != null) stringResource(R.string.page_n, replaceAt!! + 1)
+            else stringResource(R.string.scan_page_preview, pages.size + i + 1) + if (pending.size > 1) "  (${i + 1}/${pending.size})" else "",
+            pager = pending.size,
+            index = i, onIndex = { pendingIdx = it },
+            onChange = { np -> pending = pending.toMutableList().also { it[i] = np } },
+            onCrop = { cropTarget = true to i },
+            primary = if (cardWaitingForBack) R.string.scan_card_back_btn else R.string.scan_continue,
+            onRetake = {
+                // only this page is thrown away; earlier pages stay
+                pending.forEach { pp -> if (pages.none { it.file == pp.file }) pp.file.delete() }
+                pending = emptyList(); phase = Phase.CAMERA
+            },
+            onContinue = {
+                if (cardWaitingForBack) { cardFront = pending[0]; pending = emptyList(); phase = Phase.CAMERA; App.toast(App.str(R.string.scan_card_back)) }
+                else { accept(); phase = if (replaceAt != null) Phase.REVIEW else Phase.CAMERA }
+            },
+            onFinish = { accept(); phase = Phase.REVIEW },
+            finishLabel = if (cardWaitingForBack) R.string.scan_front_only else R.string.scan_finish,
+            onBack = { /* back on the preview = retake question avoided: keep the page in view */ App.toast(App.str(R.string.scan_preview_back_hint)) },
+        )
+    }
+
+    editAt?.let { idx ->
+        pages.getOrNull(idx)?.let { p ->
+            Dialog({ editAt = null }, DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
+                PagePreview(
+                    page = p, title = stringResource(R.string.page_n, idx + 1), pager = 1, index = 0, onIndex = {},
+                    onChange = { np -> pages[idx] = np; persist() },
+                    onCrop = { cropTarget = false to idx },
+                    primary = R.string.done,
+                    onRetake = { editAt = null; replaceAt = idx; kind = p.kind; phase = if (scanner == Scanner.GOOGLE) { startGoogle(); Phase.REVIEW } else Phase.CAMERA },
+                    onContinue = { editAt = null },
+                    onFinish = { pages.removeAt(idx); persist(); pruneFiles(); editAt = null },
+                    finishLabel = R.string.scan_remove_page,
+                    onBack = { editAt = null },
+                )
+            }
         }
     }
 
-    ScreenColumn {
-        SignumTopBar(stringResource(R.string.t_scan), onBack = { App.back() })
-        Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = Dims.margin).windowInsetsPadding(WindowInsets.navigationBars)) {
-            Spacer(Modifier.height(10.dp))
-            Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                listOf(ScanKind.DOCUMENT to R.string.scan_kind_doc, ScanKind.WHITEBOARD to R.string.scan_kind_whiteboard, ScanKind.BOOK to R.string.scan_kind_book,
-                    ScanKind.CARD to R.string.scan_kind_card, ScanKind.BUSINESS to R.string.scan_kind_business).forEach { (k, l) ->
-                    SButton(stringResource(l), { flushCard(); kind = k }, selected = kind == k, outlined = false)
-                }
-            }
-            Spacer(Modifier.height(6.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                SButton(stringResource(if (cardFront != null) R.string.scan_card_back_btn else if (pages.isEmpty()) R.string.scan_start else R.string.scan_more), { scan() }, Modifier.weight(1f), icon = Icons.Outlined.CameraAlt)
-                SButton(stringResource(R.string.gallery), { gallery.launch("image/*") }, Modifier.weight(1f), icon = Icons.Outlined.PhotoLibrary)
-            }
-            SwitchRow(stringResource(R.string.scan_smart), stringResource(R.string.scan_smart_sub), io.github.karlagathon.signumpdf.data.Prefs.scanSmart) {
-                io.github.karlagathon.signumpdf.data.Prefs.putScanSmart(it)
-            }
-            SwitchRow(stringResource(R.string.scan_auto_edges), stringResource(R.string.scan_auto_edges_sub), autoEdges) {
-                autoEdges = it; io.github.karlagathon.signumpdf.data.Prefs.putScanAutoEdges(it)
-            }
-            Hint(stringResource(R.string.scan_hint2))
-            if (pages.isEmpty()) EmptyState(stringResource(R.string.scan_empty))
-            pages.forEachIndexed { i, p ->
-                var preview by remember(p) { mutableStateOf<Bitmap?>(null) }
-                LaunchedEffect(p) { preview = withContext(Dispatchers.IO) { processed(p, 600) } }
-                Row(Modifier.fillMaxWidth().padding(vertical = 8.dp)) {
-                    Box(Modifier.size(96.dp).background(c.surface2)) { preview?.let { Image(it.asImageBitmap(), null, Modifier.fillMaxSize(), contentScale = ContentScale.Fit) } }
-                    Spacer(Modifier.width(10.dp))
-                    Column(Modifier.weight(1f)) {
-                        Text(stringResource(R.string.page_n, i + 1), color = c.text)
-                        Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                            SButton("↻", { pages[i] = p.copy(rotation = (p.rotation + 90) % 360) }, outlined = false)
-                            SButton(stringResource(R.string.crop), { cropIndex = i }, outlined = false)
-                            SButton("↑", { if (i > 0) { val t = pages[i - 1]; pages[i - 1] = p; pages[i] = t } }, enabled = i > 0, outlined = false)
-                            SButton("✕", { pages.removeAt(i) }, outlined = false)
-                        }
-                        Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                            listOf(ScanFilter.SCAN to R.string.f_scan, ScanFilter.WHITEBOARD to R.string.f_whiteboard, ScanFilter.GRAY to R.string.f_gray, ScanFilter.BW to R.string.f_bw, ScanFilter.ORIGINAL to R.string.f_original).forEach { (f, l) ->
-                                SButton(stringResource(l), { pages[i] = p.copy(filter = f) }, selected = p.filter == f, outlined = false)
-                            }
-                        }
-                        if (p.back != null) Text(stringResource(R.string.scan_card_both), color = c.text2, style = androidx.compose.material3.MaterialTheme.typography.bodySmall)
-                    }
-                }
-                HorizontalDivider(color = c.separator)
-            }
-            if (pages.isNotEmpty()) {
-                io.github.karlagathon.signumpdf.ui.components.STextField(docName, { docName = it; nameTouched = true }, stringResource(R.string.file_name), Modifier.padding(top = 8.dp))
-                SwitchRow(stringResource(R.string.ocr_after_scan), stringResource(R.string.ocr_after_scan_sub), ocrAfter) { ocrAfter = it }
-                SButton(stringResource(R.string.create_pdf), {
-                    val list = pages.toList()
-                    App.launchBusy(App.str(R.string.creating)) {
-                        val files = withContext(Dispatchers.IO) {
-                            list.mapIndexed { i, p ->
-                                val bmp = processed(p, 2600) ?: error("image")
-                                File(ctx.cacheDir, "camera/proc_${i}_${System.nanoTime()}.jpg").also { f -> FileOutputStream(f).use { bmp.compress(Bitmap.CompressFormat.JPEG, 90, it) }; bmp.recycle() }
-                            }
-                        }
-                        val out = File(ctx.cacheDir, "tmp/scan_${System.nanoTime()}.pdf").apply { parentFile?.mkdirs() }
-                        val a4 = !list.all { it.kind == ScanKind.BUSINESS }
-                        withContext(Dispatchers.IO) { PdfTools.imagesToPdf(files, out, a4 = a4, quality = 0.9f); files.forEach { it.delete() } }
-                        val nm = docName.trim().ifEmpty { App.str(R.string.scan_name) }.replace(Regex("[\\\\/:*?\"<>|]"), " ")
-                        App.openFile(out, "$nm.pdf") {
-                            App.replace(Screen.Workspace(it.id, WsMode.VIEW, if (ocrAfter) StartAction.OCR else StartAction.NONE))
-                        }
-                    }
-                }, Modifier.fillMaxWidth().padding(vertical = 10.dp))
-            }
+    cropTarget?.let { (isPending, i) ->
+        val p = if (isPending) pending.getOrNull(i) else pages.getOrNull(i)
+        if (p == null) cropTarget = null
+        else Dialog({ cropTarget = null }, DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
+            CropScreen(p, onDone = { q ->
+                val np = p.copy(crop = q, noEdges = false)
+                if (isPending) pending = pending.toMutableList().also { it[i] = np } else { pages[i] = np; persist() }
+                cropTarget = null
+            }, onCancel = { cropTarget = null })
         }
     }
 
-    cropIndex?.let { i -> pages.getOrNull(i)?.let { p -> CropDialog(p, { pages[i] = p.copy(crop = it); cropIndex = null }, { cropIndex = null }) } }
-
-    if (camera) androidx.compose.ui.window.Dialog({ camera = false }, androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
-        CameraScan(kind, { flushCard(); kind = it }, pages.size, thumb,
-            onShot = { f, q -> App.launchBusy(App.str(R.string.scan_detecting)) { addPage(f, hint = q) } },
-            onGallery = { camera = false; gallery.launch("image/*") },
-            onDone = { flushCard(); camera = false; if (pages.isEmpty()) App.back() },
-            onNoCamera = { camera = false; shoot() })
+    resumeOffer.takeIf { it.isNotEmpty() && pages.isEmpty() }?.let { saved ->
+        SignumDialog(stringResource(R.string.scan_resume_title), { resumeOffer = emptyList() }, stringResource(R.string.scan_resume), {
+            pages.addAll(saved.map { it.toPage() }); resumeOffer = emptyList(); scanner = Scanner.SIGNUM; phase = Phase.REVIEW
+        }, extraLabel = stringResource(R.string.scan_discard), onExtra = { ScanSession.clear(ctx); resumeOffer = emptyList() }) {
+            Text(stringResource(R.string.scan_resume_text, saved.size), color = c.text)
+        }
+    }
+    if (confirmLeave) SignumDialog(stringResource(R.string.scan_leave_title), { confirmLeave = false }, stringResource(R.string.scan_keep_scanning), {
+        confirmLeave = false
+    }, extraLabel = stringResource(R.string.scan_discard), onExtra = { confirmLeave = false; leave() }) {
+        Text(stringResource(R.string.scan_leave_text, pages.size), color = c.text)
+    }
+    googleProblem?.let { msg ->
+        SignumDialog(stringResource(R.string.scanner_google), { googleProblem = null }, stringResource(R.string.scanner_use_signum), {
+            googleProblem = null; scanner = Scanner.SIGNUM; phase = Phase.CAMERA
+        }) { Text(msg, color = c.text) }
     }
     contact?.let { cc -> ContactDialog(cc) { contact = null } }
 }
+
+// ======================================================================================================
+
+@Composable
+private fun ScannerChooser(onSignum: () -> Unit, onGoogle: () -> Unit, onBack: () -> Unit) {
+    val c = LocalSignum.current
+    val google = remember { googleAvailable() }
+    ScreenColumn {
+        SignumTopBar(stringResource(R.string.t_scan), onBack = onBack)
+        Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = Dims.margin).windowInsetsPadding(WindowInsets.navigationBars)) {
+            Text(stringResource(R.string.scanner_choose), color = c.text, style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(vertical = 14.dp))
+            ChoiceCard(Icons.Outlined.DocumentScanner, stringResource(R.string.scanner_signum), stringResource(R.string.scanner_signum_sub), true, "choose_signum", onSignum)
+            ChoiceCard(Icons.Outlined.PhotoCamera, stringResource(R.string.scanner_google), stringResource(if (google) R.string.scanner_google_sub else R.string.scanner_google_missing), true, "choose_google", onGoogle)
+            Hint(stringResource(R.string.scanner_choice_hint))
+        }
+    }
+}
+
+@Composable
+private fun ChoiceCard(icon: ImageVector, title: String, sub: String, enabled: Boolean, tag: String, onClick: () -> Unit) {
+    val c = LocalSignum.current
+    val shape = RoundedCornerShape(12.dp)
+    Row(
+        Modifier.fillMaxWidth().padding(vertical = 6.dp).heightIn(min = 76.dp).clip(shape).border(1.dp, c.accent, shape).background(c.surface)
+            .clickable(enabled = enabled, role = Role.Button, onClick = onClick).testTag(tag).padding(horizontal = 16.dp, vertical = 12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(icon, null, tint = c.accent, modifier = Modifier.size(32.dp))
+        Column(Modifier.weight(1f).padding(start = 14.dp)) {
+            Text(title, color = c.text, fontWeight = FontWeight.SemiBold, fontSize = 17.sp)
+            Text(sub, color = c.text2, style = MaterialTheme.typography.bodySmall)
+        }
+        Icon(Icons.AutoMirrored.Outlined.ArrowForward, null, tint = c.text2)
+    }
+}
+
+/** Full-screen view of the processed page with zoom, and the page controls. */
+@Composable
+private fun PagePreview(
+    page: ScanPage, title: String, pager: Int, index: Int, onIndex: (Int) -> Unit,
+    onChange: (ScanPage) -> Unit, onCrop: () -> Unit, primary: Int,
+    onRetake: () -> Unit, onContinue: () -> Unit, onFinish: () -> Unit, finishLabel: Int, onBack: () -> Unit,
+) {
+    val c = LocalSignum.current
+    var bmp by remember { mutableStateOf<Bitmap?>(null) }
+    var filters by remember { mutableStateOf(false) }
+    LaunchedEffect(page) { bmp = null; bmp = withContext(Dispatchers.IO) { processed(page, 2000) } }
+    BackHandler { onBack() }
+    Column(Modifier.fillMaxSize().background(Color.Black).windowInsetsPadding(WindowInsets.safeDrawing).testTag("scan_preview")) {
+        Row(Modifier.fillMaxWidth().height(52.dp).padding(horizontal = 14.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text(title, color = Color.White, fontWeight = FontWeight.SemiBold, fontSize = 17.sp, modifier = Modifier.weight(1f))
+            if (pager > 1) {
+                Bigicon(Icons.AutoMirrored.Outlined.ArrowBack, stringResource(R.string.previous), index > 0) { onIndex(index - 1) }
+                Bigicon(Icons.AutoMirrored.Outlined.ArrowForward, stringResource(R.string.next), index < pager - 1) { onIndex(index + 1) }
+            }
+        }
+        Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
+            val b = bmp
+            if (b == null) Text(stringResource(R.string.loading), color = Color.White)
+            else ZoomImage(b, page)
+            if (page.noEdges) Text(stringResource(R.string.scan_no_edges_adjust), color = Color.White, textAlign = TextAlign.Center,
+                modifier = Modifier.align(Alignment.TopCenter).padding(8.dp).background(Color(0xCC000000), RoundedCornerShape(10.dp)).padding(10.dp))
+        }
+        if (filters) Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 10.dp, vertical = 6.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            listOf(ScanFilter.SCAN to R.string.f_scan, ScanFilter.WHITEBOARD to R.string.f_whiteboard, ScanFilter.GRAY to R.string.f_gray, ScanFilter.BW to R.string.f_bw, ScanFilter.ORIGINAL to R.string.f_original).forEach { (f, l) ->
+                SButton(stringResource(l), { onChange(page.copy(filter = f)) }, selected = page.filter == f, outlined = false)
+            }
+            SButton(stringResource(if (page.high) R.string.scan_quality_high else R.string.scan_quality_std), { onChange(page.copy(high = !page.high)) }, icon = Icons.Outlined.HighQuality, selected = page.high, outlined = false)
+        }
+        // tool row: big icons with labels
+        Row(Modifier.fillMaxWidth().padding(horizontal = 6.dp, vertical = 4.dp), horizontalArrangement = Arrangement.SpaceEvenly) {
+            ToolTile(Icons.AutoMirrored.Outlined.RotateLeft, stringResource(R.string.rotate_left)) { onChange(page.copy(rotation = (page.rotation + 270) % 360)) }
+            ToolTile(Icons.AutoMirrored.Outlined.RotateRight, stringResource(R.string.rotate_right)) { onChange(page.copy(rotation = (page.rotation + 90) % 360)) }
+            ToolTile(Icons.Outlined.Crop, stringResource(R.string.crop), onClick = onCrop)
+            ToolTile(Icons.Outlined.FilterBAndW, stringResource(R.string.scan_filters), selected = filters) { filters = !filters }
+            ToolTile(Icons.Outlined.Replay, stringResource(R.string.scan_retake), onClick = onRetake)
+        }
+        Column(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            SButton(stringResource(primary), onContinue, Modifier.fillMaxWidth().heightIn(min = 54.dp).testTag("scan_continue"), icon = Icons.Outlined.CameraAlt, outlined = false)
+            SButton(stringResource(finishLabel), onFinish, Modifier.fillMaxWidth().heightIn(min = 54.dp).testTag("scan_finish"), icon = Icons.Outlined.Check)
+        }
+    }
+}
+
+@Composable
+private fun ZoomImage(b: Bitmap, key: Any) {
+    var scale by remember(key) { mutableFloatStateOf(1f) }
+    var offset by remember(key) { mutableStateOf(Offset.Zero) }
+    Image(
+        b.asImageBitmap(), null,
+        Modifier.fillMaxSize().padding(8.dp)
+            .pointerInput(key) {
+                detectTransformGestures { _, pan, zoom, _ ->
+                    scale = (scale * zoom).coerceIn(1f, 6f)
+                    offset = if (scale == 1f) Offset.Zero else offset + pan
+                }
+            }
+            .pointerInput(key) { detectTapGestures(onDoubleTap = { if (scale > 1f) { scale = 1f; offset = Offset.Zero } else scale = 2.5f }) }
+            .graphicsLayer { scaleX = scale; scaleY = scale; translationX = offset.x; translationY = offset.y },
+        contentScale = ContentScale.Fit,
+    )
+}
+
+@Composable
+private fun ToolTile(icon: ImageVector, label: String, selected: Boolean = false, onClick: () -> Unit) {
+    val c = LocalSignum.current
+    Column(
+        Modifier.clip(RoundedCornerShape(10.dp)).clickable(role = Role.Button, onClick = onClick).heightIn(min = 64.dp).padding(horizontal = 6.dp, vertical = 6.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Icon(icon, null, tint = if (selected) c.accent else Color.White, modifier = Modifier.size(30.dp))
+        Text(label, color = Color.White, fontSize = 12.sp, textAlign = TextAlign.Center, maxLines = 2)
+    }
+}
+
+@Composable
+private fun Bigicon(icon: ImageVector, label: String, enabled: Boolean, onClick: () -> Unit) {
+    Box(Modifier.size(48.dp).clip(CircleShape).clickable(enabled = enabled, onClick = onClick), contentAlignment = Alignment.Center) {
+        Icon(icon, label, tint = if (enabled) Color.White else Color.Gray)
+    }
+}
+
+/** All accepted pages: open, reorder, remove, add more, file name, OCR, then "Create PDF". */
+@Composable
+private fun Review(
+    pages: List<ScanPage>, docName: String, onName: (String) -> Unit, ocr: Boolean, onOcr: (Boolean) -> Unit,
+    onOpen: (Int) -> Unit, onMove: (Int, Int) -> Unit, onRemove: (Int) -> Unit, onAdd: () -> Unit, onSwitch: () -> Unit, otherScanner: Int,
+    onBack: () -> Unit, onCreate: () -> Unit,
+) {
+    val c = LocalSignum.current
+    ScreenColumn {
+        SignumTopBar(stringResource(R.string.scan_review_title, pages.size), onBack = onBack)
+        LazyVerticalGrid(GridCells.Adaptive(150.dp), Modifier.weight(1f).fillMaxWidth().padding(horizontal = 10.dp).testTag("scan_review"),
+            horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            itemsIndexed(pages, key = { _, p -> p.file.absolutePath + p.back?.absolutePath + p.crop.contentHashCode() }) { i, p ->
+                var thumb by remember(p) { mutableStateOf<Bitmap?>(null) }
+                LaunchedEffect(p) { thumb = withContext(Dispatchers.IO) { processed(p, 600) } }
+                Column(Modifier.clip(RoundedCornerShape(10.dp)).border(1.dp, c.separator, RoundedCornerShape(10.dp)).padding(6.dp)) {
+                    Box(Modifier.fillMaxWidth().aspectRatio(0.72f).background(c.surface2).clickable { onOpen(i) }, contentAlignment = Alignment.Center) {
+                        thumb?.let { Image(it.asImageBitmap(), stringResource(R.string.page_n, i + 1), Modifier.fillMaxSize(), contentScale = ContentScale.Fit) }
+                    }
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Bigicon2(Icons.AutoMirrored.Outlined.ArrowBack, stringResource(R.string.move_earlier), i > 0) { onMove(i, i - 1) }
+                        Text("${i + 1}", color = c.text, fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center, modifier = Modifier.weight(1f))
+                        Bigicon2(Icons.AutoMirrored.Outlined.ArrowForward, stringResource(R.string.move_later), i < pages.size - 1) { onMove(i, i + 1) }
+                        Bigicon2(Icons.Outlined.Delete, stringResource(R.string.delete), true) { onRemove(i) }
+                    }
+                }
+            }
+        }
+        Column(Modifier.fillMaxWidth().padding(horizontal = Dims.margin).windowInsetsPadding(WindowInsets.navigationBars)) {
+            Row(Modifier.fillMaxWidth().padding(top = 6.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                SButton(stringResource(R.string.scan_add_pages), onAdd, Modifier.weight(1f).heightIn(min = 50.dp), icon = Icons.Outlined.Add)
+                SButton(stringResource(otherScanner), onSwitch, Modifier.weight(1f).heightIn(min = 50.dp), outlined = false)
+            }
+            STextField(docName, onName, stringResource(R.string.file_name), Modifier.padding(top = 6.dp))
+            SwitchRow(stringResource(R.string.ocr_after_scan), stringResource(R.string.ocr_after_scan_sub), ocr, onOcr)
+            SButton(stringResource(R.string.create_pdf), onCreate, Modifier.fillMaxWidth().heightIn(min = 54.dp).padding(bottom = 8.dp).testTag("scan_create"),
+                enabled = pages.isNotEmpty(), outlined = false)
+        }
+    }
+}
+
+@Composable
+private fun Bigicon2(icon: ImageVector, label: String, enabled: Boolean, onClick: () -> Unit) {
+    val c = LocalSignum.current
+    Box(Modifier.size(44.dp).clip(CircleShape).clickable(enabled = enabled, onClick = onClick), contentAlignment = Alignment.Center) {
+        Icon(icon, label, tint = if (enabled) c.text else c.muted)
+    }
+}
+
+/** Full-screen corner adjustment with a magnifier under the finger. */
+@Composable
+private fun CropScreen(p: ScanPage, onDone: (FloatArray) -> Unit, onCancel: () -> Unit) {
+    val c = LocalSignum.current
+    var bmp by remember { mutableStateOf<Bitmap?>(null) }
+    LaunchedEffect(p.file) { bmp = withContext(Dispatchers.IO) { PdfTools.loadBitmapOriented(p.file.absolutePath, 1600) } }
+    val q = remember { mutableStateListOf(*p.crop.toTypedArray()) }
+    var box by remember { mutableStateOf(IntSize.Zero) }
+    var loupe by remember { mutableStateOf(Offset.Unspecified) }
+    val density = LocalDensity.current
+    BackHandler { onCancel() }
+    Column(Modifier.fillMaxSize().background(Color.Black).windowInsetsPadding(WindowInsets.safeDrawing).testTag("scan_crop")) {
+        Text(stringResource(R.string.scan_crop_title), color = Color.White, fontWeight = FontWeight.SemiBold, fontSize = 17.sp, modifier = Modifier.padding(14.dp))
+        Box(Modifier.weight(1f).fillMaxWidth().padding(20.dp), contentAlignment = Alignment.Center) {
+            val b = bmp
+            if (b == null) Text(stringResource(R.string.loading), color = Color.White) else
+                Box(Modifier.aspectRatio(b.width.toFloat() / b.height).onSizeChanged { box = it }
+                    .then(if (android.os.Build.VERSION.SDK_INT >= 28) Modifier.magnifierCompat(loupe) else Modifier)) {
+                    Image(b.asImageBitmap(), null, Modifier.fillMaxSize(), contentScale = ContentScale.FillBounds)
+                    if (box.width > 0) {
+                        androidx.compose.foundation.Canvas(Modifier.fillMaxSize()) {
+                            val pts = (0 until 4).map { Offset(q[it * 2] * size.width, q[it * 2 + 1] * size.height) }
+                            for (i in 0 until 4) drawLine(c.accent, pts[i], pts[(i + 1) % 4], 2.dp.toPx())
+                        }
+                        for (k in 0 until 4) {
+                            val x = q[k * 2] * box.width; val y = q[k * 2 + 1] * box.height
+                            val r = with(density) { 24.dp.toPx() }
+                            Box(
+                                Modifier.offset { IntOffset((x - r).roundToInt(), (y - r).roundToInt()) }.size(48.dp)
+                                    .background(c.accent.copy(alpha = 0.35f), CircleShape).border(2.dp, c.accent, CircleShape)
+                                    .testTag("corner_$k")
+                                    .pointerInput(k) {
+                                        detectDragGestures(
+                                            onDragStart = { loupe = Offset(q[k * 2] * box.width, q[k * 2 + 1] * box.height) },
+                                            onDragEnd = { loupe = Offset.Unspecified }, onDragCancel = { loupe = Offset.Unspecified },
+                                        ) { ch, d ->
+                                            ch.consume()
+                                            q[k * 2] = (q[k * 2] + d.x / box.width).coerceIn(0f, 1f)
+                                            q[k * 2 + 1] = (q[k * 2 + 1] + d.y / box.height).coerceIn(0f, 1f)
+                                            loupe = Offset(q[k * 2] * box.width, q[k * 2 + 1] * box.height)
+                                        }
+                                    }
+                            )
+                        }
+                    }
+                }
+        }
+        Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 6.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            SButton(stringResource(R.string.scan_auto_edges), {
+                val b = bmp ?: return@SButton
+                val d = Perspective.detect(b)
+                if (d == null) App.toast(App.str(R.string.scan_no_edges)) else d.forEachIndexed { i, v -> q[i] = v }
+            }, Modifier.weight(1f))
+            SButton(stringResource(R.string.scan_whole_photo), { Perspective.FULL.forEachIndexed { i, v -> q[i] = v } }, Modifier.weight(1f))
+        }
+        Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            SButton(stringResource(R.string.cancel), onCancel, Modifier.weight(1f).heightIn(min = 52.dp))
+            SButton(stringResource(R.string.apply), { onDone(q.toFloatArray()) }, Modifier.weight(1f).heightIn(min = 52.dp).testTag("crop_apply"), outlined = false)
+        }
+    }
+}
+
+private fun Modifier.magnifierCompat(at: Offset): Modifier = this.magnifier(
+    sourceCenter = { at }, magnifierCenter = { if (at.isSpecifiedCompat()) at - Offset(0f, 220f) else Offset.Unspecified },
+    zoom = 2.2f, size = androidx.compose.ui.unit.DpSize(120.dp, 120.dp), cornerRadius = 60.dp,
+)
+private fun Offset.isSpecifiedCompat() = this != Offset.Unspecified && !x.isNaN()
 
 @Composable
 private fun ContactDialog(cc0: io.github.karlagathon.signumpdf.scan.CardContact, onClose: () -> Unit) {
@@ -336,59 +690,12 @@ private fun ContactDialog(cc0: io.github.karlagathon.signumpdf.scan.CardContact,
         onClose()
     }) {
         val f = Modifier.padding(vertical = 2.dp)
-        io.github.karlagathon.signumpdf.ui.components.STextField(name, { name = it }, stringResource(R.string.card_name), f)
-        io.github.karlagathon.signumpdf.ui.components.STextField(company, { company = it }, stringResource(R.string.card_company), f)
-        io.github.karlagathon.signumpdf.ui.components.STextField(phone, { phone = it }, stringResource(R.string.card_phone), f)
-        io.github.karlagathon.signumpdf.ui.components.STextField(mail, { mail = it }, stringResource(R.string.card_email), f)
-        io.github.karlagathon.signumpdf.ui.components.STextField(web, { web = it }, stringResource(R.string.card_web), f)
-        io.github.karlagathon.signumpdf.ui.components.STextField(addr, { addr = it }, stringResource(R.string.card_address), f)
+        STextField(name, { name = it }, stringResource(R.string.card_name), f)
+        STextField(company, { company = it }, stringResource(R.string.card_company), f)
+        STextField(phone, { phone = it }, stringResource(R.string.card_phone), f)
+        STextField(mail, { mail = it }, stringResource(R.string.card_email), f)
+        STextField(web, { web = it }, stringResource(R.string.card_web), f)
+        STextField(addr, { addr = it }, stringResource(R.string.card_address), f)
     }
 }
 
-@Composable
-private fun CropDialog(p: ScanPage, onDone: (FloatArray) -> Unit, onCancel: () -> Unit) {
-    val c = LocalSignum.current
-    var bmp by remember { mutableStateOf<Bitmap?>(null) }
-    LaunchedEffect(p.file) { bmp = withContext(Dispatchers.IO) { PdfTools.loadBitmapOriented(p.file.absolutePath, 1200) } }
-    val q = remember { mutableStateListOf(*p.crop.toTypedArray()) }
-    var box by remember { mutableStateOf(IntSize.Zero) }
-    val density = LocalDensity.current
-    SignumDialog(stringResource(R.string.crop), onCancel, stringResource(R.string.apply), { onDone(q.toFloatArray()) }) {
-        val b = bmp
-        if (b == null) Text(stringResource(R.string.loading), color = c.text2) else {
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                SButton(stringResource(R.string.scan_auto_edges), {
-                    val d = Perspective.detect(b)
-                    if (d == null) App.toast(App.str(R.string.scan_no_edges)) else d.forEachIndexed { i, v -> q[i] = v }
-                })
-                SButton(stringResource(R.string.reset), { Perspective.FULL.forEachIndexed { i, v -> q[i] = v } })
-            }
-            Spacer(Modifier.height(8.dp))
-            Box(Modifier.fillMaxWidth().aspectRatio(b.width.toFloat() / b.height).onSizeChanged { box = it }) {
-                Image(b.asImageBitmap(), null, Modifier.fillMaxSize(), contentScale = ContentScale.FillBounds)
-                if (box.width > 0) {
-                    val handle = c.handle
-                    androidx.compose.foundation.Canvas(Modifier.fillMaxSize()) {
-                        val pts = (0 until 4).map { androidx.compose.ui.geometry.Offset(q[it * 2] * size.width, q[it * 2 + 1] * size.height) }
-                        for (i in 0 until 4) drawLine(handle, pts[i], pts[(i + 1) % 4], 2.dp.toPx())
-                    }
-                    for (k in 0 until 4) {
-                        val x = q[k * 2] * box.width; val y = q[k * 2 + 1] * box.height
-                        Box(
-                            Modifier.offset { IntOffset((x - with(density) { 18.dp.toPx() }).roundToInt(), (y - with(density) { 18.dp.toPx() }).roundToInt()) }
-                                .size(36.dp).background(c.handle.copy(alpha = 0.85f), CircleShape)
-                                .pointerInput(k) {
-                                    detectDragGestures { ch, d ->
-                                        ch.consume()
-                                        q[k * 2] = (q[k * 2] + d.x / box.width).coerceIn(0f, 1f)
-                                        q[k * 2 + 1] = (q[k * 2 + 1] + d.y / box.height).coerceIn(0f, 1f)
-                                    }
-                                }
-                        )
-                    }
-                }
-            }
-            Hint(stringResource(R.string.scan_perspective_hint))
-        }
-    }
-}

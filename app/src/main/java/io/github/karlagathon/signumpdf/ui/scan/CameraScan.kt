@@ -95,10 +95,10 @@ fun CameraScan(
     kind: ScanKind,
     onKind: (ScanKind) -> Unit,
     pages: Int,
-    lastThumb: Bitmap?,
+    cardBack: Boolean,
     onShot: (File, FloatArray?) -> Unit,
     onGallery: () -> Unit,
-    onDone: () -> Unit,
+    onClose: () -> Unit,
     onNoCamera: () -> Unit,
 ) {
     val ctx = LocalContext.current
@@ -119,7 +119,9 @@ fun CameraScan(
     val capture = remember { mutableStateOf<ImageCapture?>(null) }
     val camera = remember { mutableStateOf<Camera?>(null) }
     val exec = remember { Executors.newSingleThreadExecutor() }
-    DisposableEffect(Unit) { onDispose { exec.shutdown() } }
+    val providerRef = remember { mutableStateOf<ProcessCameraProvider?>(null) }
+    // the camera and the edge analysis stop as soon as this screen closes (preview, review, app in background)
+    DisposableEffect(Unit) { onDispose { runCatching { providerRef.value?.unbindAll() }; exec.shutdown() } }
 
     fun shoot(q: FloatArray?) {
         val cap = capture.value ?: return
@@ -127,7 +129,7 @@ fun CameraScan(
         capturing = true
         val f = File(ctx.cacheDir, "camera/cx_${System.nanoTime()}.jpg").apply { parentFile?.mkdirs() }
         cap.takePicture(ImageCapture.OutputFileOptions.Builder(f).build(), ContextCompat.getMainExecutor(ctx), object : ImageCapture.OnImageSavedCallback {
-            override fun onImageSaved(output: ImageCapture.OutputFileResults) { capturing = false; steady = 0f; onShot(f, q) }
+            override fun onImageSaved(output: ImageCapture.OutputFileResults) { capturing = false; steady = 0f; runCatching { providerRef.value?.unbindAll() }; onShot(f, q) }
             override fun onError(exception: ImageCaptureException) { capturing = false; f.delete(); App.toast(App.str(R.string.camera_failed)) }
         })
     }
@@ -136,8 +138,9 @@ fun CameraScan(
     Box(Modifier.fillMaxSize().background(Color.Black).testTag("cameraScan")) {
         Column(Modifier.fillMaxSize()) {
             Row(Modifier.fillMaxWidth().windowInsetsPadding(WindowInsets.statusBars).height(56.dp).padding(horizontal = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-                IconButton(onClick = onDone) { Icon(Icons.Outlined.Close, stringResource(R.string.close), tint = Color.White) }
-                Spacer(Modifier.weight(1f))
+                IconButton(onClick = onClose, modifier = Modifier.size(52.dp)) { Icon(Icons.Outlined.Close, stringResource(R.string.close), tint = Color.White, modifier = Modifier.size(28.dp)) }
+                Text(if (cardBack) stringResource(R.string.scan_card_back) else stringResource(R.string.scan_page_n_cam, pages + 1), color = Color.White, fontSize = 15.sp,
+                    modifier = Modifier.weight(1f).padding(start = 4.dp))
                 Row(Modifier.clickable { auto = !auto; Prefs.scanAutoCapture = auto }.padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
                     Icon(Icons.Outlined.AutoAwesome, null, tint = if (auto) c.accent else Color.White)
                     Text(stringResource(if (auto) R.string.cam_auto_on else R.string.cam_auto_off), color = Color.White, fontSize = 13.sp, modifier = Modifier.padding(start = 6.dp))
@@ -150,10 +153,24 @@ fun CameraScan(
                 if (granted) {
                     AndroidView(factory = { vc ->
                         val pv = PreviewView(vc).apply { scaleType = PreviewView.ScaleType.FIT_CENTER; implementationMode = PreviewView.ImplementationMode.COMPATIBLE }
+                        // tap to focus and expose on that spot (continuous autofocus otherwise)
+                        @Suppress("ClickableViewAccessibility")
+                        pv.setOnTouchListener { v, ev ->
+                            if (ev.action == android.view.MotionEvent.ACTION_UP) {
+                                runCatching {
+                                    val pt = pv.meteringPointFactory.createPoint(ev.x, ev.y)
+                                    camera.value?.cameraControl?.startFocusAndMetering(
+                                        androidx.camera.core.FocusMeteringAction.Builder(pt, androidx.camera.core.FocusMeteringAction.FLAG_AF or androidx.camera.core.FocusMeteringAction.FLAG_AE)
+                                            .setAutoCancelDuration(4, java.util.concurrent.TimeUnit.SECONDS).build())
+                                }
+                                v.performClick()
+                            }
+                            true
+                        }
                         val future = ProcessCameraProvider.getInstance(vc)
                         future.addListener({
                             runCatching {
-                                val provider = future.get()
+                                val provider = future.get(); providerRef.value = provider
                                 val r43 = ResolutionSelector.Builder().setAspectRatioStrategy(AspectRatioStrategy.RATIO_4_3_FALLBACK_AUTO_STRATEGY).build()
                                 val preview = Preview.Builder().setResolutionSelector(r43).build().also { it.surfaceProvider = pv.surfaceProvider }
                                 val cap = ImageCapture.Builder().setCaptureMode(ImageCapture.CAPTURE_MODE_MINIMIZE_LATENCY).setResolutionSelector(r43).build()
@@ -161,7 +178,7 @@ fun CameraScan(
                                     .setResolutionSelector(ResolutionSelector.Builder().setAspectRatioStrategy(AspectRatioStrategy.RATIO_4_3_FALLBACK_AUTO_STRATEGY)
                                         .setResolutionStrategy(ResolutionStrategy(Size(640, 480), ResolutionStrategy.FALLBACK_RULE_CLOSEST_LOWER_THEN_HIGHER)).build())
                                     .setBackpressureStrategy(ImageAnalysis.STRATEGY_KEEP_ONLY_LATEST).build()
-                                var last: FloatArray? = null; var stableSince = 0L; var cooldown = 0L
+                                var last: FloatArray? = null; var stableSince = 0L; var cooldown = 0L; var goodFrames = 0
                                 var lastRun = 0L
                                 ana.setAnalyzer(exec) { img ->
                                     // battery: edge detection ~6 times per second is enough for a steady frame
@@ -177,16 +194,18 @@ fun CameraScan(
                                         for (yy in 0 until h) for (xx in 0 until w) g[yy * w + xx] = buf.get(yy * step * rs + xx * step).toInt() and 255
                                         val (gu, uw, uh) = rotate(g, w, h, rot)
                                         val k = when (kindNow.value) { ScanKind.CARD, ScanKind.BUSINESS -> QuadDetector.Kind.CARD; else -> QuadDetector.Kind.DOCUMENT }
-                                        val q = QuadDetector.detect(gu, uw, uh, k)
+                                        // only a confident detection counts (a background polygon is not shown as "the document")
+                                        val q = QuadDetector.find(gu, uw, uh, k)?.quad
                                         val now = System.currentTimeMillis()
                                         val sm = if (q != null && last != null) FloatArray(8) { i -> last!![i] * 0.5f + q[i] * 0.5f } else q
                                         val moved = if (q == null || last == null) 1f else (0 until 8).maxOf { abs(q[it] - last!![it]) }
-                                        if (q == null || moved > 0.02f) stableSince = now
+                                        if (q == null || moved > 0.015f) { stableSince = now; goodFrames = 0 } else goodFrames++
                                         last = sm
-                                        val st = if (q == null) 0f else ((now - stableSince) / 1100f).coerceIn(0f, 1f)
+                                        // auto capture: steady for ~0.8 s and at least 4 analysed frames in a row
+                                        val st = if (q == null) 0f else ((now - stableSince) / 800f).coerceIn(0f, 1f)
                                         ContextCompat.getMainExecutor(vc).execute {
                                             frameAspect = uw.toFloat() / uh; quad = sm; steady = st
-                                            if (autoNow.value && st >= 1f && now > cooldown && sm != null) { cooldown = now + 2600; shootNow.value(sm) }
+                                            if (autoNow.value && st >= 1f && goodFrames >= 4 && now > cooldown && sm != null && !capturing) { cooldown = now + 2600; shootNow.value(sm) }
                                         }
                                     } catch (_: Throwable) {
                                     } finally { img.close() }
@@ -235,10 +254,8 @@ fun CameraScan(
                         if (auto && steady > 0f) drawArc(Color(0xFF2196F3), -90f, 360f * steady, false, style = Stroke(5.dp.toPx()))
                     }
                 }
-                Box(Modifier.size(56.dp).clickable(enabled = pages > 0) { onDone() }.border(1.dp, Color.White, RoundedCornerShape(6.dp)), contentAlignment = Alignment.Center) {
-                    lastThumb?.let { Image(it.asImageBitmap(), null, Modifier.fillMaxSize().padding(2.dp), contentScale = ContentScale.Crop) }
-                    if (pages > 0) Text("$pages", color = Color.White, fontWeight = FontWeight.Bold,
-                        modifier = Modifier.align(Alignment.TopEnd).background(Color(0xFF2196F3), CircleShape).padding(horizontal = 6.dp, vertical = 1.dp))
+                Box(Modifier.size(56.dp).clickable(enabled = pages > 0) { onClose() }.border(1.dp, Color.White, RoundedCornerShape(6.dp)).testTag("cam_pages"), contentAlignment = Alignment.Center) {
+                    Text("$pages", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 18.sp)
                 }
             }
         }
