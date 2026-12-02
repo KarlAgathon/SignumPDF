@@ -30,12 +30,12 @@ object Perspective {
 
     /** Finds the document's corners (see [QuadDetector]); null when nothing plausible is found. */
     fun detect(bmp: Bitmap, kind: QuadDetector.Kind = QuadDetector.Kind.DOCUMENT): FloatArray? {
-        val s = 320f / max(bmp.width, bmp.height)
+        val s = 1000f / max(bmp.width, bmp.height)
         val w = max(8, (bmp.width * s).roundToInt()); val h = max(8, (bmp.height * s).roundToInt())
         val small = Bitmap.createScaledBitmap(bmp, w, h, true)
         val px = IntArray(w * h); small.getPixels(px, 0, w, 0, 0, w, h)
         if (small !== bmp) small.recycle()
-        return QuadDetector.detect(QuadDetector.luminance(px), w, h, kind)
+        return QuadDetector.findPrecise(QuadDetector.luminance(px), w, h, kind)?.quad
     }
 
     /** Applies a [ScanFilter] to a bitmap (returns a new bitmap, or the same one for ORIGINAL). */

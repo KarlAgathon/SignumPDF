@@ -122,7 +122,7 @@ fun SettingsScreen() {
                 }
             }
             SwitchRow(stringResource(R.string.app_lock), stringResource(R.string.app_lock_sub), Prefs.appLock) { on ->
-                val apply = { Prefs.putAppLock(on); (App.activity as? MainActivity)?.setSecure(on) }
+                val apply: () -> Unit = { Prefs.putAppLock(on); (App.activity as? MainActivity)?.setSecure(on); Unit }
                 if (on) apply() else io.github.karlagathon.signumpdf.ui.lock.AppLock.confirmIfLocked(apply)
             }
 
