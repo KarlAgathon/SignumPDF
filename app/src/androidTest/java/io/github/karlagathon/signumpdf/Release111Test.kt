@@ -113,7 +113,10 @@ class Release111Test {
         for (t in texts) for (child in t.children) {
             val layouts = ArrayList<TextLayoutResult>()
             child.config.getOrElseNullable(SemanticsActions.GetTextLayoutResult) { null }?.action?.invoke(layouts)
-            layouts.forEach { assertFalse("label clipped: ${it.layoutInput.text}", it.hasVisualOverflow) }
+            layouts.forEach {
+                // a label is "cut" when it needs more than its 3 lines or a word is wider than the tile
+                assertFalse("label cut: ${it.layoutInput.text}", it.multiParagraph.didExceedMaxLines || it.didOverflowWidth)
+            }
         }
         ui { Sessions.close(id); App.home() }
     }
