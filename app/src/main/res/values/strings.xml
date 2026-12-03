@@ -1025,4 +1025,11 @@
     <string name="recents_clear_all">Clear all</string>
     <string name="recents_clear_title">Clear recent documents?</string>
     <string name="recents_clear_body">Your files will not be deleted. Only the recent document history will be cleared.</string>
+    <string name="text_size_value">Size: %1$s pt</string>
+    <string name="text_size_input">Exact size (pt)</string>
+    <string name="text_size_range">Enter a size from 6 to 48 pt.</string>
+    <string name="text_preview_label">Text preview</string>
+    <string name="text_preview_sample">Aa 123 — ČĆŽŠĐ</string>
+    <string name="text_preview_low_contrast">This ink is hard to see on white paper. The selected color stays the same.</string>
+    <string name="text_font_unavailable_named">%1$s is unavailable</string>
 </resources>

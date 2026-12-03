@@ -2,6 +2,11 @@ package io.github.karlagathon.signumpdf.ui.workspace
 
 import io.github.karlagathon.signumpdf.ui.components.SelectEntry
 import io.github.karlagathon.signumpdf.ui.components.SSelect
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.TextFieldValue
 import io.github.karlagathon.signumpdf.pdf.DocumentFonts
@@ -231,35 +236,36 @@ fun WorkspaceDialogs(st: WsState, a: DocActions, list: LazyListState, scope: Cor
         null -> Unit
 
         is Dlg.EditSel -> {
-            var field by remember(d) { mutableStateOf(TextFieldValue(d.text)) }
+            var field by rememberSaveable(d, stateSaver = TextFieldValue.Saver) { mutableStateOf(TextFieldValue(d.text)) }
             val text = field.text
-            var bold by remember(d) { mutableStateOf(false) }
-            var sizeF by remember(d) { mutableFloatStateOf(1f) }
+            var bold by rememberSaveable(d) { mutableStateOf(false) }
+            var sizeF by rememberSaveable(d) { mutableFloatStateOf(1f) }
             var selectedFont by remember(d) { mutableStateOf<String?>(null) }
-            var italic by remember(d) { mutableStateOf(false) }
+            var italic by rememberSaveable(d) { mutableStateOf(false) }
             var color by remember(d) { mutableStateOf<Int?>(null) }
+            val faceAvailable = remember(ctx, selectedFont, bold, italic) {
+                selectedFont?.let { documentTypeface(ctx, it, bold, italic) != null } ?: true
+            }
             SignumDialog(stringResource(R.string.edit_text), dismiss, stringResource(R.string.save), {
+                if (!faceAvailable) return@SignumDialog
                 st.dialog = null
                 val styled = !d.caseOnly && (bold || sizeF != 1f || color != null || selectedFont != null)
                 if (text == d.text && !styled) return@SignumDialog
                 a.saveSelectionEdit(d, text, if (styled) io.github.karlagathon.signumpdf.pdf.TextFormat(bold, sizeF, color, selectedFont, italic) else null)
-            }) {
+            }, confirmEnabled = faceAvailable) {
                 STextField(field, { field = it }, stringResource(R.string.text), singleLine = false)
                 if (d.caseOnly) CasePicker(field, { field = it }, initiallyOpen = true)
                 if (!d.caseOnly && !d.scanned && d.parts.size == 1) {
-                    SSelect(selectedFont?.let { DocumentFonts.family(it).name } ?: stringResource(R.string.document_original_font),
-                        listOf(SelectEntry(stringResource(R.string.document_original_font), selectedFont == null) {
-                            selectedFont = null
-                            italic = false
-                        }) + DocumentFonts.catalog.map { family ->
-                            SelectEntry(family.name, family.id == selectedFont) { selectedFont = family.id }
-                        }, Modifier.fillMaxWidth())
+                    DocumentFontSelect(selectedFont, allowOriginal = true) {
+                        selectedFont = it
+                        if (it == null) italic = false
+                    }
                     selectedFont?.let { family ->
                         SwitchRow(stringResource(R.string.text_italic), null, italic) { italic = it }
-                        val face = remember(family, bold, italic) { OverlayRender.typeface(ctx, bold, family, italic) }
-                        Text(text, color = androidx.compose.ui.graphics.Color(color ?: 0xff000000.toInt()), fontSize = (12 * sizeF).sp,
-                            fontFamily = androidx.compose.ui.text.font.FontFamily(face),
-                            modifier = Modifier.fillMaxWidth().background(androidx.compose.ui.graphics.Color.White).padding(10.dp))
+                        val ops = d.parts.single().first
+                        val baseSize = st.scans[st.scanKey(d.page)]?.runs
+                            ?.firstOrNull { it.opIndices == ops }?.fontSize ?: 12f
+                        DocumentTextPreview(text, family, baseSize * sizeF, bold, italic, color ?: 0xff000000.toInt())
                     }
                 }
                 if (!d.caseOnly) {
@@ -318,14 +324,25 @@ fun WorkspaceDialogs(st: WsState, a: DocActions, list: LazyListState, scope: Cor
 
         is Dlg.NewText -> {
             val ex = d.existing
-            var field by remember(d) { mutableStateOf(TextFieldValue(ex?.text.orEmpty())) }
+            var field by rememberSaveable(d, stateSaver = TextFieldValue.Saver) { mutableStateOf(TextFieldValue(ex?.text.orEmpty())) }
             val text = field.text
-            var familyId by remember(d) { mutableStateOf(ex?.fontFamilyId ?: DocumentFonts.DEFAULT_ID) }
-            var italic by remember(d) { mutableStateOf(ex?.italic ?: false) }
-            var size by remember(d) { mutableFloatStateOf(ex?.fontSize ?: 12f) }
-            var bold by remember(d) { mutableStateOf(ex?.bold ?: false) }
-            var color by remember(d) { mutableStateOf(ex?.color ?: 0xFF000000.toInt()) }
+            var familyId by rememberSaveable(d) { mutableStateOf(ex?.fontFamilyId ?: DocumentFonts.DEFAULT_ID) }
+            var italic by rememberSaveable(d) { mutableStateOf(ex?.italic ?: false) }
+            var size by rememberSaveable(d) { mutableFloatStateOf(ex?.fontSize ?: 12f) }
+            var bold by rememberSaveable(d) { mutableStateOf(ex?.bold ?: false) }
+            var color by rememberSaveable(d) { mutableStateOf(ex?.color ?: 0xFF000000.toInt()) }
+            val locale = LocalConfiguration.current.locales[0]
+            val points = remember(locale) {
+                java.text.NumberFormat.getNumberInstance(locale).apply {
+                    isGroupingUsed = false
+                    maximumFractionDigits = 7
+                }
+            }
+            var sizeInput by rememberSaveable(d) { mutableStateOf(points.format(size.toDouble())) }
+            val validSize = parseDocumentFontSize(sizeInput) != null
+            val face = remember(ctx, familyId, bold, italic) { documentTypeface(ctx, familyId, bold, italic) }
             SignumDialog(stringResource(if (ex == null) R.string.add_text else R.string.edit_text), dismiss, stringResource(R.string.ok), {
+                if (!validSize || face == null || text.isBlank()) return@SignumDialog
                 App.launchBusy(App.str(R.string.applying)) {
                     val supported = withContext(Dispatchers.IO) { PdfEngine.supportsDocumentText(text, familyId, bold, italic) }
                     if (!supported) {
@@ -340,7 +357,7 @@ fun WorkspaceDialogs(st: WsState, a: DocActions, list: LazyListState, scope: Cor
                     st.tool = Tool.SELECT
                     st.dialog = null
                 }
-            }, confirmEnabled = text.isNotBlank()) {
+            }, confirmEnabled = text.isNotBlank() && validSize && face != null) {
                 val requester = remember { FocusRequester() }
                 val keyboard = LocalSoftwareKeyboardController.current
                 d.dateHint?.let { DateSuggestionRow(it) { value -> field = TextFieldValue(value) } }
@@ -358,19 +375,24 @@ fun WorkspaceDialogs(st: WsState, a: DocActions, list: LazyListState, scope: Cor
                         md.forEach { (k, v) -> SButton(k.ifBlank { v.take(14) }, { field = TextFieldValue(if (text.isBlank()) v else "$text $v") }, outlined = false) }
                     }
                 }
-                SSelect(DocumentFonts.family(familyId).name, DocumentFonts.catalog.map { family ->
-                    SelectEntry(family.name, family.id == familyId) { familyId = family.id }
-                }, Modifier.fillMaxWidth(), testTag = "document_font_select")
-                Text(stringResource(R.string.font_size, size.toInt()), color = c.text2, modifier = Modifier.padding(top = 8.dp))
-                Slider(size, { size = it }, valueRange = 6f..48f, colors = sliderColors())
+                DocumentFontSelect(familyId) { it?.let { familyId = it } }
+                Text(stringResource(R.string.text_size_value, points.format(size.toDouble())),
+                    color = c.text2, modifier = Modifier.padding(top = 8.dp))
+                STextField(sizeInput, { value ->
+                    sizeInput = value
+                    parseDocumentFontSize(value)?.let { size = it }
+                }, stringResource(R.string.text_size_input), Modifier.testTag("document_font_size_input"),
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), isError = !validSize,
+                    supportingText = { Text(stringResource(R.string.text_size_range)) })
+                Slider(size.coerceIn(documentFontSizeRange), {
+                    size = it
+                    sizeInput = points.format(it.toDouble())
+                }, valueRange = documentFontSizeRange, colors = sliderColors(), modifier = Modifier.testTag("document_font_size_slider"))
                 SwitchRow(stringResource(R.string.bold), null, bold) { bold = it }
                 SwitchRow(stringResource(R.string.text_italic), null, italic) { italic = it }
                 CasePicker(field, { field = it })
                 ColorRow(color) { color = it }
-                val face = remember(familyId, bold, italic) { OverlayRender.typeface(ctx, bold, familyId, italic) }
-                Text(text, color = androidx.compose.ui.graphics.Color(color), fontSize = size.sp,
-                    fontFamily = androidx.compose.ui.text.font.FontFamily(face),
-                    modifier = Modifier.fillMaxWidth().background(androidx.compose.ui.graphics.Color.White).padding(10.dp))
+                DocumentTextPreview(text, familyId, size, bold, italic, color)
             }
         }
 
@@ -1024,6 +1046,54 @@ fun MenuTile(icon: androidx.compose.ui.graphics.vector.ImageVector, label: Strin
     }
 }
 
+
+private val documentFontSizeRange = 6f..48f
+private val documentFontSizePattern = Regex("""[0-9]+(?:[.,][0-9]+)?""")
+
+internal fun parseDocumentFontSize(raw: String): Float? {
+    val value = raw.trim()
+    if (!documentFontSizePattern.matches(value)) return null
+    return value.replace(',', '.').toDoubleOrNull()
+        ?.takeIf { it.isFinite() && it >= documentFontSizeRange.start && it <= documentFontSizeRange.endInclusive }
+        ?.toFloat()
+}
+
+private fun documentTypeface(context: android.content.Context, familyId: String, bold: Boolean, italic: Boolean) =
+    runCatching { OverlayRender.typeface(context, bold, familyId, italic) }.getOrNull()
+
+@Composable
+private fun DocumentFontSelect(selected: String?, allowOriginal: Boolean = false, onChange: (String?) -> Unit) {
+    val context = LocalContext.current
+    val c = LocalSignum.current
+    val original = stringResource(R.string.document_original_font)
+    val existing = if (allowOriginal) listOf(SelectEntry(original, selected == null) { onChange(null) }) else emptyList()
+    SSelect(selected?.let { DocumentFonts.family(it).name } ?: original,
+        existing + DocumentFonts.catalog.map { family ->
+            SelectEntry(family.name, family.id == selected, labelContent = {
+                val face = remember(context, family.id) { documentTypeface(context, family.id, false, false) }
+                if (face != null) Text(family.name, color = c.text, fontFamily = FontFamily(face))
+                else Text(stringResource(R.string.text_font_unavailable_named, family.name), color = c.error)
+            }) { onChange(family.id) }
+        }, Modifier.fillMaxWidth(), testTag = "document_font_select")
+}
+
+@Composable
+private fun DocumentTextPreview(text: String, familyId: String, size: Float, bold: Boolean, italic: Boolean, color: Int) {
+    val context = LocalContext.current
+    val c = LocalSignum.current
+    val ink = Color(color)
+    val face = remember(context, familyId, bold, italic) { documentTypeface(context, familyId, bold, italic) }
+    Text(stringResource(R.string.text_preview_label), color = c.text2, modifier = Modifier.padding(top = 8.dp))
+    if (face == null) {
+        Text(stringResource(R.string.text_font_unavailable_named, DocumentFonts.family(familyId).name), color = c.error)
+        return
+    }
+    Text(text.ifBlank { stringResource(R.string.text_preview_sample) }, color = ink, fontSize = size.sp,
+        fontFamily = FontFamily(face),
+        modifier = Modifier.fillMaxWidth().heightIn(min = 80.dp).background(Color.White)
+            .padding(10.dp).testTag("document_text_preview"))
+    if (ink.luminance() > 0.18f) Hint(stringResource(R.string.text_preview_low_contrast))
+}
 
 @Composable
 private fun CasePicker(value: TextFieldValue, onChange: (TextFieldValue) -> Unit, initiallyOpen: Boolean = false) {

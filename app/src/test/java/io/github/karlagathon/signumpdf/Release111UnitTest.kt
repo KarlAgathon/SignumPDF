@@ -62,6 +62,25 @@ class Release111UnitTest {
         assertFalse(Prefs.languageSetupNeeded)
     }
 
+    @Test fun documentFontSizeAcceptsLocalizedFractionsAndRejectsInvalidInput() {
+        fun parse(value: String) = io.github.karlagathon.signumpdf.ui.workspace.parseDocumentFontSize(value)
+        assertEquals(6f, parse("6"))
+        assertEquals(48f, parse("48,0"))
+        assertEquals(12.375f, parse("12,375"))
+        assertEquals(12.375f, parse("12.375"))
+        for (invalid in listOf("", "12,", "1,2.3", "12e1", "NaN", "Infinity", "-12", "0", "5.99", "48.000001")) {
+            assertEquals(invalid, null, parse(invalid))
+        }
+        val configuration = android.content.res.Configuration(ctx.resources.configuration)
+        val labels = mapOf("en" to "Size", "de" to "Größe", "bs" to "Veličina", "hr" to "Veličina", "sr-Cyrl" to "Величина")
+        for ((language, label) in labels) {
+            configuration.setLocale(java.util.Locale.forLanguageTag(language))
+            val localized = ctx.createConfigurationContext(configuration)
+            assertEquals("$label: 12 pt", localized.getString(R.string.text_size_value, "12"))
+            assertEquals("$label: 12 pt", localized.getString(R.string.font_size, 12))
+        }
+    }
+
     @Test fun recentHistoryUsesDocumentIdentityAndNeverDeletesFiles() {
         Prefs.init(ctx)
         val a = File(dir, "first/report.pdf").apply { parentFile!!.mkdirs(); writeText("first") }
@@ -115,6 +134,7 @@ class Release111UnitTest {
                     "$index-$variant", io.github.karlagathon.signumpdf.pdf.OverlayKind.TEXT, index,
                     220f, 50f + 32f * variant, 350f, 20f, text = sample,
                     bold = variant and 1 != 0, italic = variant and 2 != 0, fontFamilyId = family.id,
+                    fontSize = 12.375f, color = 0xff244a82.toInt(),
                 )
             }
         }
@@ -125,8 +145,17 @@ class Release111UnitTest {
                 val fonts = page.resources.fontNames.map { page.resources.getFont(it) }
                 assertEquals(4, fonts.size)
                 assertTrue(fonts.all { it.isEmbedded })
+                val parser = com.tom_roush.pdfbox.pdfparser.PDFStreamParser(page)
+                parser.parse()
+                val tokens = parser.tokens
+                val sizes = tokens.indices.filter {
+                    (tokens[it] as? com.tom_roush.pdfbox.contentstream.operator.Operator)?.name == "Tf"
+                }.map { (tokens[it - 1] as com.tom_roush.pdfbox.cos.COSNumber).floatValue() }
+                assertEquals(List(4) { 12.375f }, sizes)
             }
         }
+        val evidence = File("build/test-output").apply { mkdirs() }
+        output.copyTo(File(evidence, "text-editor-fonts.pdf"), overwrite = true)
         assertEquals(overlays.first(), io.github.karlagathon.signumpdf.pdf.Overlay.fromJson(overlays.first().toJson()))
     }
 

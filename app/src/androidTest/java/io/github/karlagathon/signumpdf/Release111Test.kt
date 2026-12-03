@@ -5,6 +5,9 @@ import android.graphics.Canvas
 import android.graphics.Paint
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.SemanticsNodeInteraction
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.click
+import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasAnyAncestor
@@ -18,6 +21,7 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.text.TextLayoutResult
@@ -391,6 +395,47 @@ class Release111Test {
         } finally {
             ui { io.github.karlagathon.signumpdf.data.Prefs.removeRecent(uri); App.home() }
             historyFile.delete()
+        }
+    }
+
+    @Test fun j_addTextPreviewFontAndExactSize() {
+        val id = open()
+        val session = checkNotNull(Sessions.get(id))
+        try {
+            rule.onNodeWithText("Edit").performClick()
+            rule.onNodeWithText("Text").performScrollTo().performClick()
+            rule.onNodeWithContentDescription("Page 1").performTouchInput { click(center) }
+            rule.onNodeWithTag("document_text_preview").assertExists()
+            rule.onNodeWithText("Aa 123 — ČĆŽŠĐ").assertExists()
+            rule.onNodeWithText("OK").assertIsNotEnabled()
+            rule.onNodeWithText("Cancel").performClick()
+            assertTrue(session.current.overlays.isEmpty())
+            rule.onNodeWithContentDescription("Page 1").performTouchInput { click(center) }
+            rule.onNodeWithTag("document_font_select").performScrollTo().performClick()
+            assertEquals(15, rule.onAllNodesWithTag("select_item").fetchSemanticsNodes().size)
+            shot("55_document_fonts")
+            rule.onNodeWithText("PT Sans").performScrollTo().performClick()
+            rule.onNodeWithTag("document_font_select").performScrollTo().performClick()
+            rule.onNode(hasText("PT Sans") and hasAnyAncestor(androidx.compose.ui.test.isPopup())).assertIsSelected()
+            instr.sendKeyDownUpSync(android.view.KeyEvent.KEYCODE_BACK)
+            val exact = rule.onNodeWithTag("document_font_size_input")
+            rule.onNodeWithTag("document_font_size_slider").performScrollTo()
+                .performSemanticsAction(SemanticsActions.SetProgress) { it(24f) }
+            rule.onNodeWithText("Size: 24 pt").assertExists()
+            exact.performScrollTo().performTextReplacement("49")
+            rule.onNodeWithText("OK").assertIsNotEnabled()
+            exact.performTextReplacement("12.375")
+            rule.onNodeWithText("Size: 12.375 pt").assertExists()
+            rule.onNode(hasText("Text") and androidx.compose.ui.test.hasSetTextAction()).performScrollTo().performTextInput("Čaša Љубав Straße")
+            rule.onNodeWithTag("document_text_preview").performScrollTo()
+            shot("56_text_preview")
+            rule.onNodeWithText("OK").performClick()
+            rule.waitUntil(20_000) { session.current.overlays.any { it.text == "Čaša Љубав Straße" } }
+            val overlay = session.current.overlays.single { it.text == "Čaša Љубав Straße" }
+            assertEquals("pt-sans", overlay.fontFamilyId)
+            assertEquals(12.375f, overlay.fontSize)
+        } finally {
+            ui { Sessions.close(id); App.home() }
         }
     }
 

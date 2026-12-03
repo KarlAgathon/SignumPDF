@@ -1024,4 +1024,11 @@
     <string name="recents_clear_all">Alle entfernen</string>
     <string name="recents_clear_title">Verlauf zuletzt verwendeter Dokumente löschen?</string>
     <string name="recents_clear_body">Ihre Dateien bleiben erhalten. Nur der Verlauf zuletzt verwendeter Dokumente wird gelöscht.</string>
+    <string name="text_size_value">Größe: %1$s pt</string>
+    <string name="text_size_input">Genaue Größe (pt)</string>
+    <string name="text_size_range">Geben Sie eine Größe zwischen 6 und 48 pt ein.</string>
+    <string name="text_preview_label">Textvorschau</string>
+    <string name="text_preview_sample">Aa 123 — ČĆŽŠĐ</string>
+    <string name="text_preview_low_contrast">Diese Farbe ist auf weißem Papier schwer zu erkennen. Die gewählte Farbe bleibt erhalten.</string>
+    <string name="text_font_unavailable_named">%1$s ist nicht verfügbar</string>
 </resources>

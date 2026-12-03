@@ -14,6 +14,11 @@ import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.layout.onGloballyPositioned
+import kotlinx.coroutines.launch
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -295,7 +300,13 @@ fun SMenu(expanded: Boolean, onDismiss: () -> Unit, entries: List<MenuEntry>) {
     }
 }
 
-data class SelectEntry(val label: String, val selected: Boolean, val leading: (@Composable () -> Unit)? = null, val onClick: () -> Unit)
+data class SelectEntry(
+    val label: String,
+    val selected: Boolean,
+    val leading: (@Composable () -> Unit)? = null,
+    val labelContent: (@Composable () -> Unit)? = null,
+    val onClick: () -> Unit,
+)
 
 /**
  * Full-width select (BUG 07): anchor button with chevron; the popup has exactly the anchor's width, full-width rows,
@@ -328,12 +339,26 @@ fun SSelect(current: String, entries: List<SelectEntry>, modifier: Modifier = Mo
         ) {
             entries.forEachIndexed { i, e ->
                 if (i > 0) HorizontalDivider(color = c.separator, thickness = Dims.border)
+                val reveal = if (e.selected && e.labelContent != null) {
+                    val requester = remember { BringIntoViewRequester() }
+                    val scope = rememberCoroutineScope()
+                    var positioned by remember { mutableStateOf(false) }
+                    Modifier.bringIntoViewRequester(requester).onGloballyPositioned {
+                        if (!positioned) {
+                            positioned = true
+                            scope.launch { requester.bringIntoView() }
+                        }
+                    }
+                } else Modifier
                 DropdownMenuItem(
-                    text = { Text(e.label, color = c.text, fontWeight = if (e.selected) FontWeight.SemiBold else FontWeight.Normal) },
+                    text = {
+                        if (e.labelContent != null) e.labelContent.invoke()
+                        else Text(e.label, color = c.text, fontWeight = if (e.selected) FontWeight.SemiBold else FontWeight.Normal)
+                    },
                     leadingIcon = e.leading,
                     trailingIcon = if (e.selected) ({ Icon(Icons.Outlined.Check, null, tint = c.accent) }) else null,
                     onClick = { open = false; e.onClick() },
-                    modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp).testTag("select_item"),
+                    modifier = reveal.fillMaxWidth().heightIn(min = 52.dp).semantics { selected = e.selected }.testTag("select_item"),
                 )
             }
         }
@@ -385,10 +410,15 @@ fun ProgressDialog(text: String, fraction: Float?, onCancel: (() -> Unit)?) {
 }
 
 @Composable
-fun STextField(value: String, onChange: (String) -> Unit, label: String, modifier: Modifier = Modifier, singleLine: Boolean = true, password: Boolean = false) {
+fun STextField(value: String, onChange: (String) -> Unit, label: String, modifier: Modifier = Modifier,
+    singleLine: Boolean = true, password: Boolean = false,
+    keyboardOptions: androidx.compose.foundation.text.KeyboardOptions = androidx.compose.foundation.text.KeyboardOptions.Default,
+    isError: Boolean = false, supportingText: (@Composable () -> Unit)? = null,
+) {
     val c = LocalSignum.current
     OutlinedTextField(
         value = value, onValueChange = onChange, label = { Text(label) }, singleLine = singleLine,
+        keyboardOptions = keyboardOptions, isError = isError, supportingText = supportingText,
         modifier = modifier.fillMaxWidth(),
         visualTransformation = if (password) androidx.compose.ui.text.input.PasswordVisualTransformation() else androidx.compose.ui.text.input.VisualTransformation.None,
         colors = OutlinedTextFieldDefaults.colors(

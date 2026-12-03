@@ -146,7 +146,7 @@
     <string name="flatten_annotations">сплављени пластмаси</string>
     <string name="flatten_form">рамњени облик</string>
     <string name="flatten_form_sub">Претвори поља у садржај фиксне странице (више се не може уређивати)</string>
-    <string name="font_size">Величина:%1$d pt</string>
+    <string name="font_size">Величина: %1$d pt</string>
     <string name="forms_partial">Сачувај;%1$d поља не могу да се ажурирају</string>
     <string name="forms_saved">Формирај вр› иједности сачуване појављивањем</string>
     <string name="from_images">Са слика</string>
@@ -1024,4 +1024,11 @@
     <string name="recents_clear_all">Обриши све</string>
     <string name="recents_clear_title">Обрисати историју недавних докумената?</string>
     <string name="recents_clear_body">Датотеке ће остати сачуване. Брише се само историја недавних докумената.</string>
+    <string name="text_size_value">Величина: %1$s pt</string>
+    <string name="text_size_input">Тачна величина (pt)</string>
+    <string name="text_size_range">Унесите величину од 6 до 48 pt.</string>
+    <string name="text_preview_label">Преглед текста</string>
+    <string name="text_preview_sample">Аа 123 — ЂЉЊЋЏ</string>
+    <string name="text_preview_low_contrast">Ова боја је слабо видљива на белом папиру. Изабрана боја остаје иста.</string>
+    <string name="text_font_unavailable_named">Фонт %1$s није доступан</string>
 </resources>

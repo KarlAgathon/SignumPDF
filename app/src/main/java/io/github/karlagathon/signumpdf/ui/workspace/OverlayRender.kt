@@ -13,7 +13,7 @@ import java.util.concurrent.ConcurrentHashMap
 
 /** Uses the same static face in preview and PDF export. */
 object OverlayRender {
-    private val faces = android.util.LruCache<String, Typeface>(12)
+    private val faces = android.util.LruCache<String, Typeface>(32)
     private val bitmaps = ConcurrentHashMap<String, Bitmap>()
 
     fun typeface(ctx: Context, bold: Boolean, familyId: String = DocumentFonts.DEFAULT_ID, italic: Boolean = false): Typeface {

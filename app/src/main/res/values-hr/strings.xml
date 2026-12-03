@@ -146,7 +146,7 @@
     <string name="flatten_annotations">Sjemenke</string>
     <string name="flatten_form">Obrazac u ravnom obliku</string>
     <string name="flatten_form_sub">Pretvara polja u sadržaj fiksne stranice (više se ne može uređivati)</string>
-    <string name="font_size">Veličina:%1$d t</string>
+    <string name="font_size">Veličina: %1$d pt</string>
     <string name="forms_partial">Spremi;%1$d polja nisu mogla biti ažurirana</string>
     <string name="forms_saved">Obrazac vrijednosti snimljenih s izgledima</string>
     <string name="from_images">Slike</string>
@@ -1024,4 +1024,11 @@
     <string name="recents_clear_all">Očisti sve</string>
     <string name="recents_clear_title">Očistiti popis nedavnih dokumenata?</string>
     <string name="recents_clear_body">Datoteke će ostati sačuvane. Briše se samo povijest nedavnih dokumenata.</string>
+    <string name="text_size_value">Veličina: %1$s pt</string>
+    <string name="text_size_input">Točna veličina (pt)</string>
+    <string name="text_size_range">Unesite veličinu od 6 do 48 pt.</string>
+    <string name="text_preview_label">Pretpregled teksta</string>
+    <string name="text_preview_sample">Aa 123 — ČĆŽŠĐ</string>
+    <string name="text_preview_low_contrast">Ova je boja slabo vidljiva na bijelom papiru. Odabrana boja ostaje ista.</string>
+    <string name="text_font_unavailable_named">Font %1$s nije dostupan</string>
 </resources>
