@@ -145,28 +145,28 @@ fun Panel(modifier: Modifier = Modifier, outlined: Boolean = true, content: @Com
 
 @Composable
 fun ActionTile(icon: ImageVector, label: String, onClick: () -> Unit, modifier: Modifier = Modifier,
-    enabled: Boolean = true, selected: Boolean = false, thumbnail: Bitmap? = null) {
+    enabled: Boolean = true, selected: Boolean = false, thumbnail: Bitmap? = null, home: Boolean = false) {
     val c = LocalSignum.current
     val shape = RoundedCornerShape(Dims.tileRadius)
     Column(
         modifier
             .clip(shape)
             .background(if (selected) c.selectedFill else c.surface)
-            .border(if (selected) 2.dp else Dims.border, if (selected) c.accent else if (enabled) c.cardOutline else c.separator, shape)
+            .border(if (selected) 2.dp else Dims.border, if (selected) c.accent else if (enabled && home) c.homeOutline else if (enabled) c.cardOutline else c.separator, shape)
             .semantics { this.selected = selected }
             .clickable(enabled = enabled, role = Role.Button, onClickLabel = label, onClick = onClick)
-            .heightIn(min = 92.dp)
+            .heightIn(min = if (home) 112.dp else 92.dp)
             .padding(horizontal = 6.dp, vertical = 12.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
     ) {
         if (thumbnail != null) androidx.compose.foundation.Image(thumbnail.asImageBitmap(), null, Modifier.size(56.dp))
-        else Icon(icon, null, tint = if (enabled) c.text else c.muted, modifier = Modifier.size(28.dp))
+        else Icon(icon, null, tint = if (!enabled) c.muted else if (home) c.homeIcon else c.text, modifier = Modifier.size(if (home) 44.dp else 28.dp))
         if (thumbnail != null) Box(Modifier.size(16.dp)) {
             if (selected) Icon(Icons.Outlined.Check, null, tint = c.accent, modifier = Modifier.fillMaxSize())
         }
         Spacer(Modifier.size(8.dp))
-        Text(label, color = if (enabled) c.text else c.muted, style = MaterialTheme.typography.labelLarge, textAlign = TextAlign.Center, maxLines = 2)
+        Text(label, color = if (enabled) c.text else c.muted, style = if (home) MaterialTheme.typography.titleMedium else MaterialTheme.typography.labelLarge, textAlign = TextAlign.Center, maxLines = 2)
     }
 }
 
@@ -196,6 +196,7 @@ fun SButton(
     enabled: Boolean = true,
     selected: Boolean = false,
     outlined: Boolean = true,
+    leading: (@Composable () -> Unit)? = null,
 ) {
     val c = LocalSignum.current
     val shape = RoundedCornerShape(10.dp)
@@ -212,6 +213,7 @@ fun SButton(
         horizontalArrangement = Arrangement.Center,
     ) {
         val tint = if (enabled) c.text else c.muted
+        leading?.let { it(); Spacer(Modifier.size(12.dp)) }
         if (icon != null) {
             Icon(icon, null, tint = tint, modifier = Modifier.size(20.dp)); Spacer(Modifier.width(8.dp))
         }
@@ -291,14 +293,14 @@ fun SMenu(expanded: Boolean, onDismiss: () -> Unit, entries: List<MenuEntry>) {
     }
 }
 
-data class SelectEntry(val label: String, val selected: Boolean, val onClick: () -> Unit)
+data class SelectEntry(val label: String, val selected: Boolean, val leading: (@Composable () -> Unit)? = null, val onClick: () -> Unit)
 
 /**
  * Full-width select (BUG 07): anchor button with chevron; the popup has exactly the anchor's width, full-width rows,
  * dividers and a check mark at the selected row. Material positions it above or below depending on space.
  */
 @Composable
-fun SSelect(current: String, entries: List<SelectEntry>, modifier: Modifier = Modifier, testTag: String? = null) {
+fun SSelect(current: String, entries: List<SelectEntry>, modifier: Modifier = Modifier, testTag: String? = null, leading: (@Composable () -> Unit)? = null) {
     val c = LocalSignum.current
     var open by remember { mutableStateOf(false) }
     var w by remember { mutableIntStateOf(0) }
@@ -313,6 +315,7 @@ fun SSelect(current: String, entries: List<SelectEntry>, modifier: Modifier = Mo
                 .padding(horizontal = 16.dp, vertical = 10.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
+            leading?.let { it(); Spacer(Modifier.size(12.dp)) }
             Text(current, color = c.text, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
             Icon(if (open) Icons.Outlined.KeyboardArrowUp else Icons.Outlined.KeyboardArrowDown, null, tint = c.text2)
         }
@@ -325,6 +328,7 @@ fun SSelect(current: String, entries: List<SelectEntry>, modifier: Modifier = Mo
                 if (i > 0) HorizontalDivider(color = c.separator, thickness = Dims.border)
                 DropdownMenuItem(
                     text = { Text(e.label, color = c.text, fontWeight = if (e.selected) FontWeight.SemiBold else FontWeight.Normal) },
+                    leadingIcon = e.leading,
                     trailingIcon = if (e.selected) ({ Icon(Icons.Outlined.Check, null, tint = c.accent) }) else null,
                     onClick = { open = false; e.onClick() },
                     modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp).testTag("select_item"),
@@ -379,6 +383,20 @@ fun ProgressDialog(text: String, fraction: Float?, onCancel: (() -> Unit)?) {
 
 @Composable
 fun STextField(value: String, onChange: (String) -> Unit, label: String, modifier: Modifier = Modifier, singleLine: Boolean = true, password: Boolean = false) {
+    val c = LocalSignum.current
+    OutlinedTextField(
+        value = value, onValueChange = onChange, label = { Text(label) }, singleLine = singleLine,
+        modifier = modifier.fillMaxWidth(),
+        visualTransformation = if (password) androidx.compose.ui.text.input.PasswordVisualTransformation() else androidx.compose.ui.text.input.VisualTransformation.None,
+        colors = OutlinedTextFieldDefaults.colors(
+            focusedBorderColor = c.accent, unfocusedBorderColor = c.separator, focusedTextColor = c.text,
+            unfocusedTextColor = c.text, cursorColor = c.text, focusedLabelColor = c.text2, unfocusedLabelColor = c.muted,
+        ),
+    )
+}
+
+@Composable
+fun STextField(value: androidx.compose.ui.text.input.TextFieldValue, onChange: (androidx.compose.ui.text.input.TextFieldValue) -> Unit, label: String, modifier: Modifier = Modifier, singleLine: Boolean = true, password: Boolean = false) {
     val c = LocalSignum.current
     OutlinedTextField(
         value = value, onValueChange = onChange, label = { Text(label) }, singleLine = singleLine,

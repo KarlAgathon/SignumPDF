@@ -1,5 +1,8 @@
 package io.github.karlagathon.signumpdf
 
+import io.github.karlagathon.signumpdf.diagnostics.Diagnostics
+import io.github.karlagathon.signumpdf.ui.components.languageChoices
+import io.github.karlagathon.signumpdf.ui.components.LanguageEmblem
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
@@ -92,7 +95,16 @@ class MainActivity : FragmentActivity() {
         if (savedInstanceState == null) handleIntent(intent)
     }
 
-    override fun onResume() { super.onResume(); App.activity = this }
+    override fun onResume() {
+        super.onResume()
+        App.activity = this
+        Diagnostics.start(this)
+    }
+
+    override fun onPause() {
+        Diagnostics.stop()
+        super.onPause()
+    }
     override fun onStop() {
         super.onStop()
         if (!isChangingConfigurations) io.github.karlagathon.signumpdf.ui.lock.AppLock.enteredBackground(android.os.SystemClock.elapsedRealtime())
@@ -144,10 +156,10 @@ private fun LanguageSetup() {
         },
         dismissLabel = null,
     ) {
-        for ((tag, label) in listOf("" to R.string.lang_system, "bs" to R.string.lang_bs,
-            "de" to R.string.lang_de, "en" to R.string.lang_en)) {
-            SButton(stringResource(label), { selected = tag },
-                modifier = Modifier.fillMaxWidth().padding(vertical = 3.dp), selected = selected == tag)
+        for (option in languageChoices) {
+            SButton(stringResource(option.label), { selected = option.tag },
+                modifier = Modifier.fillMaxWidth().padding(vertical = 3.dp), selected = selected == option.tag,
+                leading = { LanguageEmblem(option) })
         }
     }
 }
@@ -159,7 +171,10 @@ fun AppRoot() {
     BackHandler(enabled = App.stack.size > 1 && top !is Screen.Workspace) { App.back() }
     Box(Modifier.fillMaxSize().background(c.background)) {
         when (top) {
-            Screen.Home -> HomeScreen()
+            Screen.Home -> {
+                HomeScreen()
+                if (Diagnostics.enabled) LaunchedEffect(Unit) { androidx.compose.runtime.withFrameNanos { Diagnostics.firstHomeFrame() } }
+            }
             Screen.Tools -> ToolsScreen()
             Screen.Settings -> SettingsScreen()
             Screen.Signatures -> SignatureLibraryScreen(pickMode = false, onPicked = {})
@@ -182,6 +197,14 @@ fun AppRoot() {
                 .padding(bottom = if (top == Screen.Scan) 0.dp else 72.dp, start = 12.dp, end = if (top == Screen.Home) 78.dp else 12.dp),
         ) { data -> Snackbar(containerColor = c.surface2, contentColor = c.text) { Text(data.visuals.message) } }
 
+        if (top == Screen.Home && Diagnostics.invitationPending && !underTest() &&
+            io.github.karlagathon.signumpdf.ui.lock.AppLock.onboardingDone && Prefs.permsAsked) {
+            SignumDialog(stringResource(R.string.diag_recording), Diagnostics::dismissInvitation,
+                stringResource(R.string.diag_enable), { App.activity?.let { Diagnostics.setEnabled(it, true) } },
+                dismissLabel = stringResource(R.string.diag_not_now)) {
+                Text(stringResource(R.string.diag_local_notice), color = c.text)
+            }
+        }
         App.busy?.let { b -> ProgressDialog(b.text, b.fraction, b.cancel) }
         App.info?.let { msg ->
             SignumDialog(title = stringResource(R.string.notice), onDismiss = { App.info = null }, confirmLabel = stringResource(R.string.ok), onConfirm = { App.info = null }, dismissLabel = null) {

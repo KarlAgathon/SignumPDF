@@ -70,6 +70,59 @@ class Release111UnitTest {
         assertEquals(io.github.karlagathon.signumpdf.data.ThemeMode.LIGHT, Prefs.themeMode)
     }
 
+    @Test fun unicodeCaseConversionPreservesTheTextAndSeparators() {
+        assertEquals("ČAŠA ЉУБАВ STRASSE", io.github.karlagathon.signumpdf.pdf.TextCase.UPPER.convert("Čaša љубав Straße"))
+        assertEquals("љубав ђак", io.github.karlagathon.signumpdf.pdf.TextCase.LOWER.convert("ЉУБАВ ЂАК"))
+        assertEquals("Љубав 1.25. Ђак!  Hello.", io.github.karlagathon.signumpdf.pdf.TextCase.SENTENCE.convert("љубав 1.25. ђак!  hELLO."))
+        assertEquals("Čaša Đak", io.github.karlagathon.signumpdf.pdf.TextCase.TITLE.convert("čaša đak"))
+    }
+
+    @Test fun allBundledDocumentFacesEmbedAndKeepMixedScriptTextExtractable() {
+        val source = File(dir, "type-source.pdf")
+        val output = File(dir, "type-output.pdf")
+        val catalog = io.github.karlagathon.signumpdf.pdf.DocumentFonts.catalog
+        val sample = "Čaša — Љубав — € 1.234,56 — Straße"
+        PDDocument().use { document ->
+            repeat(catalog.size) { document.addPage(PDPage(PDRectangle.A4)) }
+            document.save(source)
+        }
+        val overlays = catalog.flatMapIndexed { index, family ->
+            (0..3).map { variant ->
+                io.github.karlagathon.signumpdf.pdf.Overlay(
+                    "$index-$variant", io.github.karlagathon.signumpdf.pdf.OverlayKind.TEXT, index,
+                    220f, 50f + 32f * variant, 350f, 20f, text = sample,
+                    bold = variant and 1 != 0, italic = variant and 2 != 0, fontFamilyId = family.id,
+                )
+            }
+        }
+        PdfEngine.export(source, output, overlays, { null }, stampSignatures = false)
+        PdfEngine.withDoc(output) { document ->
+            assertEquals(overlays.size, PDFTextStripper().getText(document).lineSequence().count { sample in it })
+            document.pages.forEach { page ->
+                val fonts = page.resources.fontNames.map { page.resources.getFont(it) }
+                assertEquals(4, fonts.size)
+                assertTrue(fonts.all { it.isEmbedded })
+            }
+        }
+        assertEquals(overlays.first(), io.github.karlagathon.signumpdf.pdf.Overlay.fromJson(overlays.first().toJson()))
+    }
+
+    @Test fun localeTagsKeepSerbianCyrillicSeparateFromSerbianLatin() {
+        val app = io.github.karlagathon.signumpdf.data.AppLang
+        assertEquals("hr", app.normalize("hr-HR"))
+        assertEquals("sr-Cyrl", app.normalize("sr-Cyrl-RS"))
+        assertEquals("sr-Cyrl", app.normalize("sr"))
+        assertEquals("", app.normalize("sr-Latn-RS"))
+        assertEquals("", app.normalize("nl-NL"))
+    }
+
+    @Test fun diagnosticsCpuUsesProcessCoreEquivalentsAndRejectsEmptyIntervals() {
+        val diagnostics = io.github.karlagathon.signumpdf.diagnostics.Diagnostics
+        assertEquals(150.0, diagnostics.cpuPercent(300, 200))
+        assertEquals(null, diagnostics.cpuPercent(10, 0))
+        assertEquals(null, diagnostics.cpuPercent(-1, 200))
+    }
+
     // ------------------------------------------------------------------ BUG 02 redaction output
 
     @Test fun redactionRemovesTextAndImagePixelsAndLeavesNoOldRevision() {
@@ -475,12 +528,12 @@ class Release111UnitTest {
 
     // ------------------------------------------------------------------ BUG 03 languages
 
-    @Test fun everyTextExistsInAllThreeLanguagesWithSamePlaceholders() {
+    @Test fun everyTextExistsInAllFiveLanguagesWithSamePlaceholders() {
         val res = listOf(File("src/main/res"), File("app/src/main/res")).first { it.exists() }
         fun keys(f: File) = Regex("""<string name="([^"]+)"([^>]*)>(.*?)</string>""", RegexOption.DOT_MATCHES_ALL).findAll(f.readText())
             .filter { !it.groupValues[2].contains("translatable=\"false\"") }.associate { it.groupValues[1] to it.groupValues[3] }
         val en = keys(File(res, "values/strings.xml"))
-        for (lang in listOf("values-de", "values-bs")) {
+        for (lang in listOf("values-de", "values-bs", "values-hr", "values-b+sr+Cyrl")) {
             val o = keys(File(res, "$lang/strings.xml"))
             val missing = en.keys.filter { it != "app_name" && it !in o }
             assertTrue("$lang missing: $missing", missing.isEmpty())

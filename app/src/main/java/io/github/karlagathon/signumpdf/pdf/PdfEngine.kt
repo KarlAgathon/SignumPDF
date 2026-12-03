@@ -97,6 +97,16 @@ object PdfEngine {
     fun loadFont(doc: PDDocument, bold: Boolean = false): PDType0Font = fontStream(bold).use { PDType0Font.load(doc, it) }
 
     /** Bundled DejaVu faces (Bitstream Vera licence): DejaVuSans, DejaVuSans-Bold, DejaVuSerif, DejaVuSerif-Bold, DejaVuSansMono. */
+    fun supportsDocumentText(text: String, familyId: String, bold: Boolean, italic: Boolean): Boolean {
+        return runCatching {
+            PDDocument().use { document ->
+                val path = DocumentFonts.family(familyId).path(bold, italic)
+                val font = app.assets.open(path).use { PDType0Font.load(document, it) }
+                text.lineSequence().forEach { font.encode(it) }
+            }
+        }.isSuccess
+    }
+
     fun loadFontNamed(doc: PDDocument, name: String): PDType0Font =
         runCatching { app.assets.open("fonts/$name.ttf").use { PDType0Font.load(doc, it) } }.getOrElse { loadFont(doc, true) }
 
@@ -239,7 +249,7 @@ object PdfEngine {
      * Replaces only the glyphs of a line whose centres lie inside [sel] (display space) with [newText]; the rest
      * of the line keeps its text. [format] then applies to the replaced part only.
      */
-    fun replaceInRun(src: File, out: File, pageIndex: Int, opIndices: List<Int>, sel: RectF2, newText: String, format: TextFormat? = null, password: String? = null): EditResult {
+    fun replaceInRun(src: File, out: File, pageIndex: Int, opIndices: List<Int>, sel: RectF2, newText: String, format: TextFormat? = null, password: String? = null, strictNative: Boolean = false): EditResult {
         val (full, range) = withDoc(src, password) { d ->
             val page = d.getPage(pageIndex)
             val sc = ContentScanner(page, geom(page)).scan()
@@ -257,12 +267,16 @@ object PdfEngine {
             (text to (starts[inSel.first()] - lead until ends[inSel.last()] - lead))
         }
         val trimmed = full.trim()
+        val explicitFont = format?.fontFamilyId != null
+        if (explicitFont && (range.first != 0 || range.last + 1 != trimmed.length)) {
+            throw UnsupportedEditException("choose a complete line for a font change")
+        }
         val newFull = trimmed.substring(0, range.first.coerceIn(0, trimmed.length)) + newText + trimmed.substring((range.last + 1).coerceIn(0, trimmed.length))
-        val styled = if (format != null) (range.first until range.first + newText.length) else null
-        return replaceText(src, out, pageIndex, opIndices, newFull, password, format, styled)
+        val styled = if (format != null && !explicitFont) (range.first until range.first + newText.length) else null
+        return replaceText(src, out, pageIndex, opIndices, newFull, password, format, styled, strictNative)
     }
 
-    fun replaceText(src: File, out: File, pageIndex: Int, opIndices: List<Int>, newText: String, password: String? = null, format: TextFormat? = null, styledRange: IntRange? = null): EditResult =
+    fun replaceText(src: File, out: File, pageIndex: Int, opIndices: List<Int>, newText: String, password: String? = null, format: TextFormat? = null, styledRange: IntRange? = null, strictNative: Boolean = false): EditResult =
         withDoc(src, password) { d ->
             val page = d.getPage(pageIndex)
             val g = geom(page)
@@ -274,7 +288,21 @@ object PdfEngine {
             val t = tokens(page)
             val font = glyphs.first().font
             val scanned = run.first.invisible
+            val explicitFace = format?.fontFamilyId?.let { DocumentFonts.family(it).path(format.bold, format.italic) }
+            val chosen = explicitFace?.let { face -> app.assets.open(face).use { PDType0Font.load(d, it) } }
+            if (chosen != null) {
+                val proposed = runCatching { chosen.getStringWidth(newText) * (format?.sizeFactor ?: 1f) }.getOrNull()
+                val original = runCatching { font.getStringWidth(oldText) }.getOrNull()
+                if (scanned || !run.first.unicodeComplete || opIndices.size != 1 || proposed == null ||
+                    original == null || proposed > original + 1f) {
+                    throw UnsupportedEditException("selected font cannot safely fit in the original line")
+                }
+            }
             val native = if (format == null && !scanned && glyphs.all { it.font === font }) encodeNative(font, newText) else null
+            if (strictNative && (native == null || opIndices.size != 1 || !run.first.unicodeComplete ||
+                    font.getStringWidth(newText) > font.getStringWidth(oldText) + 1f)) {
+                throw UnsupportedEditException("original font or space cannot safely represent replacement")
+            }
             val mode: EditMode
             if (native != null) {
                 setOpText(t, opIndices.first(), native)
@@ -288,7 +316,7 @@ object PdfEngine {
                     val f = glyphs.first()
                     val m = f.trm
                     val baseBold = run.first.fontName.contains("Bold", ignoreCase = true)
-                    val newFont = loadFont(d, if (styledRange == null) (format?.bold ?: baseBold) else baseBold)
+                    val newFont = chosen ?: loadFont(d, if (styledRange == null) (format?.bold ?: baseBold) else baseBold)
                     val k = if (styledRange == null) (format?.sizeFactor ?: 1f) else 1f
                     PDPageContentStream(d, page, PDPageContentStream.AppendMode.APPEND, true, true).use { cs ->
                         if (scanned) {
@@ -331,6 +359,10 @@ object PdfEngine {
                 val oldGone = norm(newText).contains(norm(oldText)) ||
                     Regex.escape(norm(oldText)).toRegex().findAll(norm(after)).count() < Regex.escape(norm(oldText)).toRegex().findAll(norm(before)).count()
                 newOk && oldGone
+            }
+            if ((strictNative || chosen != null) && !verified) {
+                out.delete()
+                throw UnsupportedEditException("replacement could not be verified")
             }
             EditResult(mode, verified, run.first.fontName)
         }
@@ -423,7 +455,7 @@ object PdfEngine {
         stampSignatures: Boolean, password: String? = null, encryptWith: String? = null,
     ) = withDoc(src, password) { d ->
         if (d.isEncrypted) d.isAllSecurityToBeRemoved = true
-        val fonts = HashMap<Boolean, PDType0Font>()
+        val fonts = HashMap<String, PDType0Font>()
         overlays.groupBy { it.page }.forEach { (pi, list) ->
             if (pi !in 0 until d.numberOfPages) return@forEach
             val page = d.getPage(pi)
@@ -462,7 +494,8 @@ object PdfEngine {
                             }
                         }
                         OverlayKind.TEXT -> {
-                            val font = fonts.getOrPut(o.bold) { loadFont(d, o.bold) }
+                            val face = DocumentFonts.family(o.fontFamilyId).path(o.bold, o.italic)
+                            val font = fonts.getOrPut(face) { app.assets.open(face).use { PDType0Font.load(d, it) } }
                             val u = unitFrame(o, g)
                             val lines = o.text.split('\n')
                             cs.beginText()

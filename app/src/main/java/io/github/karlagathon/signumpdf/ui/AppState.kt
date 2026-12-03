@@ -1,5 +1,6 @@
 package io.github.karlagathon.signumpdf.ui
 
+import io.github.karlagathon.signumpdf.diagnostics.Diagnostics
 import android.app.Activity
 import android.content.Context
 import android.net.Uri
@@ -72,6 +73,7 @@ object App {
     /** Shows the real error kind without leaking file names or content. */
     fun fail(e: Throwable?, fallback: Int = R.string.err_generic) {
         busy = null
+        Diagnostics.failure(e)
         val msg = when (e) {
             is OutOfMemoryError -> str(R.string.err_memory)
             is io.github.karlagathon.signumpdf.pdf.UnsupportedEditException -> str(R.string.err_unsupported_edit)
@@ -82,19 +84,44 @@ object App {
         toast(msg)
     }
 
-    fun launchBusy(text: String, block: suspend CoroutineScope.() -> Unit): Job {
+    fun launchBusy(text: String, block: suspend CoroutineScope.() -> Unit): Job =
+        launchBusy(text, null, block)
+
+    internal fun launchBusy(text: String, operation: Diagnostics.Operation?, block: suspend CoroutineScope.() -> Unit): Job {
         lateinit var job: Job
         job = scope.launch {
+            val ticket = operation?.let(Diagnostics::begin)
             busy = Busy(text, null) { job.cancel() }
-            try { block() } catch (e: kotlinx.coroutines.CancellationException) { toast(str(R.string.cancelled)) }
-            catch (e: Throwable) { fail(e) } finally { busy = null }
+            var outcome = Diagnostics.Outcome.SUCCESS
+            try {
+                block()
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                outcome = Diagnostics.Outcome.CANCELLED
+                toast(str(R.string.cancelled))
+            } catch (e: Throwable) {
+                outcome = if (e is io.github.karlagathon.signumpdf.pdf.UnsupportedEditException)
+                    Diagnostics.Outcome.UNSUPPORTED else Diagnostics.Outcome.FAILURE
+                fail(e)
+            } finally {
+                Diagnostics.finish(ticket, outcome)
+                busy = null
+            }
         }
         return job
     }
 
     /** Opens a PDF into a working session, asking for a password if needed. */
     fun openDocument(uri: Uri, then: (DocumentSession) -> Unit) {
-        launchBusy(str(R.string.opening)) { handle(Sessions.open(appCtx, uri), then) }
+        launchBusy(str(R.string.opening)) {
+            val ticket = Diagnostics.begin(Diagnostics.Operation.PDF_OPEN)
+            val result = Sessions.open(appCtx, uri)
+            Diagnostics.finish(ticket, when (result) {
+                is OpenResult.Ok -> Diagnostics.Outcome.SUCCESS
+                is OpenResult.NeedPassword -> Diagnostics.Outcome.INTERRUPTED
+                is OpenResult.Error -> Diagnostics.Outcome.FAILURE
+            })
+            handle(result, then)
+        }
     }
 
     fun openFile(file: java.io.File, name: String, then: (DocumentSession) -> Unit) {

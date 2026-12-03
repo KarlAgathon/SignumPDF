@@ -1,0 +1,509 @@
+package io.github.karlagathon.signumpdf.diagnostics
+
+import android.app.Activity
+import android.app.ActivityManager
+import android.app.ApplicationExitInfo
+import android.content.Context
+import android.content.Intent
+import android.content.IntentFilter
+import android.os.BatteryManager
+import android.os.Build
+import android.os.Debug
+import android.os.Handler
+import android.os.HandlerThread
+import android.os.Process
+import android.os.SystemClock
+import android.util.AtomicFile
+import android.view.FrameMetrics
+import android.view.Window
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import io.github.karlagathon.signumpdf.BuildConfig
+import kotlinx.coroutines.*
+import org.json.JSONObject
+import java.io.File
+import java.time.Instant
+import java.time.temporal.ChronoUnit
+import java.util.UUID
+import java.util.Locale
+import java.util.concurrent.Executors
+import java.util.concurrent.atomic.AtomicLongArray
+
+/** Records only aggregate numeric samples and enumerated operation/outcome codes. */
+internal object Diagnostics {
+    enum class Operation { PDF_OPEN, PDF_EDIT, PDF_SAVE, SCAN_IMPORT, SCAN_SAVE, SCAN_SHARE, OCR, EXPORT, PRINT, BACKUP, RESTORE }
+    enum class Outcome { SUCCESS, FAILURE, CANCELLED, UNSUPPORTED, INTERRUPTED }
+    enum class Coverage(val hours: Int) { CURRENT(0), DAY(24), WEEK(168) }
+
+    private const val MINUTE = 60_000L
+    private const val HOUR = 60 * MINUTE
+    private const val LIMIT = 5L * 1024 * 1024
+    private const val DAYS = 7 * 24 * HOUR
+    private const val FRAME_BUCKETS = 251
+    private lateinit var ctx: Context
+    private lateinit var root: File
+    private val worker = Executors.newSingleThreadExecutor().asCoroutineDispatcher()
+    private val writer = CoroutineScope(SupervisorJob() + worker)
+    private val ui = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
+    private var sampler: Job? = null
+    private var frameThread: HandlerThread? = null
+    private var window: Window? = null
+    private var listener: Window.OnFrameMetricsAvailableListener? = null
+    private var session: Session? = null
+    private var sessionId: String? = null
+    @Volatile private var generation = 0L
+    @Volatile private var cutoff = 0L
+    @Volatile private var consentEnd = Long.MAX_VALUE
+    var enabled by mutableStateOf(false)
+        private set
+    var invitationPending by mutableStateOf(false)
+        private set
+    var revision by mutableLongStateOf(0)
+        private set
+
+    private class Session(activity: Activity) {
+        val id = UUID.randomUUID().toString()
+        val date = System.currentTimeMillis() / MINUTE * MINUTE
+        val started = SystemClock.elapsedRealtime()
+        val cpuStart = Process.getElapsedCpuTime()
+        val frames = AtomicLongArray(FRAME_BUCKETS)
+        val missed = AtomicLongArray(2)
+        val ops = Array(Operation.entries.size) { LongArray(Outcome.entries.size + 2) }
+        val refresh = activity.window.decorView.display?.refreshRate?.takeIf { it > 0 }
+        val environment = JSONObject().apply {
+            val config = activity.resources.configuration
+            val metrics = activity.resources.displayMetrics
+            put("window_dp", "${config.screenWidthDp}x${config.screenHeightDp}")
+            put("density_dpi", metrics.densityDpi)
+            put("font_scale", config.fontScale.toDouble())
+            put("orientation", config.orientation)
+            put("locale", config.locales[0].toLanguageTag())
+            put("theme", if (config.uiMode and 0x30 == 0x20) "dark" else "light")
+            put("refresh_hz", refresh?.toDouble() ?: JSONObject.NULL)
+        }
+        var pssCount = 0
+        var pssTotal = 0L
+        var pssMax = 0L
+        var javaMax = 0L
+        var nativeMax = 0L
+        var lastSample = 0L
+        var foreground = 0L
+        var cpu = 0L
+        var handled = 0
+        val errors = linkedMapOf<String, Int>()
+        var firstDraw: Long? = null
+        var batteryStart: Int? = null
+        var batteryEnd: Int? = null
+        var charging: Boolean? = null
+
+        fun snapshot() = JSONObject().apply {
+            put("id", id)
+            put("bucket", date)
+            put("environment", environment)
+            put("foreground_ms", foreground)
+            put("cpu_ms", cpu)
+            put("pss_samples", pssCount)
+            put("pss_sum_kib", pssTotal)
+            put("pss_peak_kib", pssMax)
+            put("java_peak_bytes", javaMax)
+            put("native_peak_bytes", nativeMax)
+            put("samples", if (lastSample == 0L) 0 else 1)
+            put("frames", org.json.JSONArray((0 until FRAME_BUCKETS).map(frames::get)))
+            put("missed", missed.get(0))
+            put("dropped", missed.get(1))
+            put("handled", handled)
+            put("error_codes", JSONObject(errors.toMap()))
+            put("first_window_frame_ms", firstDraw ?: JSONObject.NULL)
+            put("battery_start_percent", batteryStart ?: JSONObject.NULL)
+            put("battery_end_percent", batteryEnd ?: JSONObject.NULL)
+            put("charging", charging ?: JSONObject.NULL)
+            put("operations", JSONObject().apply {
+                Operation.entries.forEach { op ->
+                    val samples = ops[op.ordinal]
+                    if (samples.any { it != 0L }) put(op.name, org.json.JSONArray(samples.toList()))
+                }
+            })
+        }
+    }
+
+    fun init(context: Context) {
+        ctx = context.applicationContext
+        root = File(ctx.noBackupFilesDir, "local-diagnostics")
+        val settings = runCatching { AtomicFile(File(root, "consent")).readFully().decodeToString().split(',') }.getOrNull()
+        cutoff = settings?.getOrNull(1)?.toLongOrNull() ?: 0L
+        consentEnd = settings?.getOrNull(2)?.toLongOrNull() ?: Long.MAX_VALUE
+        enabled = settings?.firstOrNull() == "on"
+        invitationPending = BuildConfig.DIAGNOSTICS_INVITE && settings == null
+        if (enabled) writer.launch { runCatching { prune() } }
+    }
+
+    fun dismissInvitation() {
+        invitationPending = false
+        persistConsent()
+    }
+
+    fun setEnabled(activity: Activity, value: Boolean) {
+        invitationPending = false
+        if (enabled == value) return
+        if (!value) {
+            enabled = false
+            consentEnd = System.currentTimeMillis()
+            generation++
+            stop()
+        } else {
+            enabled = true
+            cutoff = System.currentTimeMillis()
+            consentEnd = Long.MAX_VALUE
+            start(activity)
+        }
+        persistConsent()
+    }
+
+    private fun persistConsent() {
+        val status = if (enabled) "on" else "off"
+        val since = cutoff
+        val until = consentEnd
+        writer.launch { runCatching { writeAtomic(File(root, "consent"), "$status,$since,$until") } }
+    }
+
+    fun start(activity: Activity) {
+        if (!enabled || session != null) return
+        val current = Session(activity)
+        session = current
+        sessionId = current.id
+        val thread = HandlerThread("signum-frame-metrics").apply { start() }
+        val observer = Window.OnFrameMetricsAvailableListener { _, metrics, dropped ->
+            val total = metrics.getMetric(FrameMetrics.TOTAL_DURATION)
+            if (total > 0) {
+                val deadline = if (Build.VERSION.SDK_INT >= 31) metrics.getMetric(FrameMetrics.DEADLINE) else -1
+                val budget = if (deadline > 0) deadline else current.refresh?.let { (1_000_000_000 / it).toLong() }
+                if (budget != null && total > budget) current.missed.incrementAndGet(0)
+                current.frames.incrementAndGet((total / 1_000_000).coerceIn(0, FRAME_BUCKETS - 1L).toInt())
+            }
+            if (dropped > 0) current.missed.addAndGet(1, dropped.toLong())
+        }
+        frameThread = thread
+        runCatching { activity.window.addOnFrameMetricsAvailableListener(observer, Handler(thread.looper)) }
+            .onSuccess { listener = observer; window = activity.window }
+        sampler = ui.launch {
+            while (isActive) {
+                collect(current)
+                delay(25_000)
+            }
+        }
+    }
+
+    fun stop() {
+        val current = session
+        session = null
+        sampler?.cancel()
+        sampler = null
+        listener?.let { observer -> runCatching { window?.removeOnFrameMetricsAvailableListener(observer) } }
+        listener = null
+        window = null
+        frameThread?.quitSafely()
+        frameThread = null
+        if (enabled && current != null) {
+            current.foreground = SystemClock.elapsedRealtime() - current.started
+            current.cpu = Process.getElapsedCpuTime() - current.cpuStart
+            flush(current)
+        }
+    }
+
+    fun firstHomeFrame() {
+        session?.let { if (it.firstDraw == null) it.firstDraw = SystemClock.elapsedRealtime() - it.started }
+    }
+
+    data class Ticket(val op: Operation, val start: Long, val sessionId: String)
+    fun begin(op: Operation): Ticket? = session?.let { Ticket(op, SystemClock.elapsedRealtime(), it.id) }
+
+    fun finish(ticket: Ticket?, outcome: Outcome) {
+        val current = session ?: return
+        if (ticket == null || ticket.sessionId != current.id) return
+        val row = current.ops[ticket.op.ordinal]
+        row[outcome.ordinal]++
+        val duration = (SystemClock.elapsedRealtime() - ticket.start).coerceAtLeast(0)
+        row[Outcome.entries.size] += duration
+        row[Outcome.entries.size + 1] = maxOf(row[Outcome.entries.size + 1], duration)
+    }
+
+    fun failure(error: Throwable?) {
+        val current = session ?: return
+        val code = when (error) {
+            is java.io.IOException -> "IO_FAILURE"
+            is OutOfMemoryError -> "OUT_OF_MEMORY"
+            is SecurityException -> "RESTRICTED"
+            is io.github.karlagathon.signumpdf.pdf.UnsupportedEditException -> "UNSUPPORTED"
+            is kotlinx.coroutines.CancellationException -> return
+            else -> "OTHER"
+        }
+        current.handled++
+        current.errors[code] = (current.errors[code] ?: 0) + 1
+    }
+
+    private suspend fun collect(current: Session) {
+        val runtime = Runtime.getRuntime()
+        val heap = runtime.totalMemory() - runtime.freeMemory()
+        val native = Debug.getNativeHeapAllocatedSize()
+        val (pss, battery) = withContext(Dispatchers.IO) {
+            val memory = runCatching {
+                val info = Debug.MemoryInfo()
+                Debug.getMemoryInfo(info)
+                info.totalPss
+            }.getOrNull()
+            val status = runCatching {
+                ctx.registerReceiver(null, IntentFilter(Intent.ACTION_BATTERY_CHANGED))
+            }.getOrNull()
+            memory to status
+        }
+        if (!enabled || session !== current) return
+        current.lastSample = SystemClock.elapsedRealtime()
+        current.foreground = current.lastSample - current.started
+        current.cpu = Process.getElapsedCpuTime() - current.cpuStart
+        current.javaMax = maxOf(current.javaMax, heap)
+        current.nativeMax = maxOf(current.nativeMax, native)
+        if (pss != null && pss > 0) {
+            current.pssCount++
+            current.pssTotal += pss
+            current.pssMax = maxOf(current.pssMax, pss.toLong())
+        }
+        battery?.let {
+            val level = it.getIntExtra(BatteryManager.EXTRA_LEVEL, -1)
+            val scale = it.getIntExtra(BatteryManager.EXTRA_SCALE, -1)
+            if (level in 0..scale && scale > 0) {
+                val percent = level * 100 / scale
+                if (current.batteryStart == null) current.batteryStart = percent
+                current.batteryEnd = percent
+            }
+            current.charging = it.getIntExtra(BatteryManager.EXTRA_PLUGGED, -1).takeIf { p -> p >= 0 }?.let { p -> p != 0 }
+        }
+        flush(current)
+    }
+
+    private fun flush(current: Session) {
+        val epoch = generation
+        val value = current.snapshot().toString()
+        writer.launch {
+            if (epoch == generation && enabled) runCatching {
+                writeAtomic(File(root, "session-${current.id}.json"), value)
+                prune()
+            }
+        }
+        revision++
+    }
+
+    private fun writeAtomic(target: File, value: String) {
+        root.mkdirs()
+        val atomic = AtomicFile(target)
+        val stream = atomic.startWrite()
+        try {
+            stream.write(value.encodeToByteArray())
+            atomic.finishWrite(stream)
+        } catch (failure: Exception) {
+            atomic.failWrite(stream)
+            throw failure
+        }
+    }
+
+    private fun segments() = root.listFiles().orEmpty().filter {
+        it.isFile && it.name.startsWith("session-") && it.name.endsWith(".json")
+    }
+
+    private fun prune() {
+        val expiry = System.currentTimeMillis() - DAYS
+        val kept = segments().sortedByDescending(File::lastModified)
+        var size = 0L
+        for (file in kept) {
+            size += file.length()
+            if (size > LIMIT || file.lastModified() < expiry) file.delete()
+        }
+        tempReports().listFiles().orEmpty().filter { it.lastModified() < System.currentTimeMillis() - DAYS }.forEach { it.delete() }
+    }
+
+    fun clear(activity: Activity) {
+        generation++
+        cutoff = System.currentTimeMillis()
+        sampler?.cancel()
+        val wasEnabled = enabled
+        enabled = false
+        stop()
+        sessionId = null
+        writer.launch {
+            segments().forEach { AtomicFile(it).delete() }
+            tempReports().listFiles().orEmpty().forEach { it.delete() }
+            withContext(Dispatchers.Main) { revision++ }
+        }
+        enabled = wasEnabled
+        if (wasEnabled) start(activity)
+        persistConsent()
+    }
+
+    data class Status(
+        val sessions: Int, val bytes: Long, val latest: Long?, val hasCrash: Boolean,
+        val activeMs: Long?, val ramMiB: Long?, val cpu: Double?, val framesOnTime: Double?,
+        val crashes: Int?, val errors: Int,
+    )
+
+    suspend fun status(): Status = withContext(worker) {
+        val after = System.currentTimeMillis() - HOUR * 24
+        val logs = segments()
+        val data = logs.filter { it.lastModified() >= after }.sortedByDescending(File::lastModified).take(500).mapNotNull { runCatching { JSONObject(AtomicFile(it).readFully().decodeToString()) }.getOrNull() }
+        val exits = exits(after)
+        val elapsed = data.sumOf { it.optLong("foreground_ms") }
+        val pss = data.sumOf { it.optLong("pss_samples") }
+        val observedFrames = data.sumOf { record ->
+            record.optJSONArray("frames")?.let { row -> (0 until row.length()).sumOf(row::optLong) } ?: 0L
+        }
+        val missedFrames = data.sumOf { it.optLong("missed") }
+        Status(logs.size, logs.sumOf(File::length), logs.maxOfOrNull(File::lastModified),
+            exits(System.currentTimeMillis() - DAYS).any { it.first in crashReasons }, elapsed.takeIf { data.isNotEmpty() },
+            if (pss > 0) data.sumOf { it.optLong("pss_sum_kib") } / pss / 1024 else null,
+            cpuPercent(data.sumOf { it.optLong("cpu_ms") }, elapsed),
+            if (observedFrames > 0) 100.0 - missedFrames * 100.0 / observedFrames else null,
+            if (Build.VERSION.SDK_INT >= 30 && cutoff != 0L) exits.count { it.first.startsWith("CRASH") } else null,
+            data.sumOf { it.optInt("handled") })
+    }
+
+    private val crashReasons = setOf("CRASH", "CRASH_NATIVE", "ANR")
+    private fun exits(after: Long): List<Pair<String, Long>> {
+        if (Build.VERSION.SDK_INT < 30 || cutoff == 0L) return emptyList()
+        return runCatching {
+            ctx.getSystemService(ActivityManager::class.java).getHistoricalProcessExitReasons(ctx.packageName, 0, 25)
+                .filter { it.timestamp >= maxOf(cutoff, after) && it.timestamp <= consentEnd }
+                .map { result ->
+                    val reason = when (result.reason) {
+                        ApplicationExitInfo.REASON_CRASH -> "CRASH"
+                        ApplicationExitInfo.REASON_CRASH_NATIVE -> "CRASH_NATIVE"
+                        ApplicationExitInfo.REASON_ANR -> "ANR"
+                        ApplicationExitInfo.REASON_LOW_MEMORY -> "LOW_MEMORY"
+                        ApplicationExitInfo.REASON_USER_REQUESTED -> "USER_REQUESTED"
+                        ApplicationExitInfo.REASON_PACKAGE_UPDATED -> "PACKAGE_UPDATED"
+                        else -> "OTHER"
+                    }
+                    reason to (result.timestamp / HOUR * HOUR)
+                }
+        }.getOrDefault(emptyList())
+    }
+
+    internal fun cpuPercent(cpu: Long, elapsed: Long): Double? =
+        if (elapsed > 0 && cpu >= 0) cpu.toDouble() * 100 / elapsed else null
+
+    suspend fun report(coverage: Coverage, crashes: Boolean): String {
+        val snapshot = session?.snapshot()
+        val currentId = sessionId
+        val consent = enabled
+        return withContext(worker) {
+            val after = if (coverage == Coverage.CURRENT) snapshot?.optLong("bucket") ?: System.currentTimeMillis()
+                else System.currentTimeMillis() - coverage.hours * HOUR
+            val records = segments().sortedByDescending(File::lastModified)
+            val saved = records.take(500).mapNotNull { file ->
+                runCatching { JSONObject(AtomicFile(file).readFully().decodeToString()) }.getOrNull()
+            }
+            val combined = (listOfNotNull(snapshot) + saved).distinctBy { it.optString("id") }.filter {
+                if (coverage == Coverage.CURRENT) it.optString("id") == currentId else it.optLong("bucket") >= after
+            }.sortedBy { it.optLong("bucket") }
+            val exits = exits(after)
+            val count = combined.sumOf { it.optInt("pss_samples") }
+            val seconds = combined.sumOf { it.optLong("foreground_ms") }
+            val cpu = combined.sumOf { it.optLong("cpu_ms") }
+            val frameBins = LongArray(FRAME_BUCKETS) { i -> combined.sumOf { it.optJSONArray("frames")?.optLong(i) ?: 0 } }
+            val frameCount = frameBins.sum()
+            fun percentile(fraction: Double): String {
+                if (frameCount == 0L) return "N/A"
+                val target = kotlin.math.ceil(frameCount * fraction).toLong()
+                var seen = 0L
+                val bucket = frameBins.indexOfFirst { seen += it; seen >= target }
+                return if (bucket == FRAME_BUCKETS - 1) "250+" else bucket.toString()
+            }
+            val latest = combined.lastOrNull()
+            fun format(value: Double?) = value?.let { "%.2f".format(Locale.ROOT, it) } ?: "N/A"
+            fun peak(key: String) = combined.maxOfOrNull { it.optLong(key) }?.takeIf { it > 0 } ?: "N/A"
+            buildString {
+                appendLine(if (crashes) "SIGNUM PDF CRASH REPORT" else "SIGNUM PDF DIAGNOSTIC REPORT")
+                appendLine("schema_version=1")
+                appendLine("app_version=${BuildConfig.VERSION_NAME}")
+                appendLine("version_code=${BuildConfig.VERSION_CODE}")
+                appendLine("build_type=${BuildConfig.BUILD_TYPE}")
+                appendLine("report_created_utc=${Instant.now().truncatedTo(ChronoUnit.HOURS)}")
+                appendLine("coverage=${coverage.name}; recorded_sessions=${combined.size}")
+                appendLine("recording_enabled=$consent")
+                appendLine("history_truncated=${records.size > 500}")
+                appendLine("privacy=local_only; content_not_collected")
+                appendLine("\n[DEVICE_AND_ENVIRONMENT]")
+                appendLine("android_api=${Build.VERSION.SDK_INT}")
+                appendLine("manufacturer=${safe(Build.MANUFACTURER)}")
+                appendLine("model=${safe(Build.MODEL)}")
+                appendLine("primary_abi=${safe(Build.SUPPORTED_ABIS.firstOrNull().orEmpty())}")
+                appendLine("cpu_cores=${Runtime.getRuntime().availableProcessors()}")
+                val environment = latest?.optJSONObject("environment")
+                listOf("window_dp", "density_dpi", "font_scale", "orientation", "locale", "theme", "refresh_hz").forEach {
+                    appendLine("$it=${safe(environment?.optString(it).orEmpty().ifEmpty { "N/A" })}")
+                }
+                appendLine("\n[SUMMARY]")
+                appendLine("first_home_compose_frame_since_resume_ms=${latest?.opt("first_window_frame_ms") ?: "N/A"}")
+                appendLine("foreground_ms=${if (combined.isEmpty()) "N/A" else seconds}")
+                appendLine("observed_crashes=${if (Build.VERSION.SDK_INT >= 30 && cutoff != 0L) exits.count { it.first.startsWith("CRASH") } else "N/A"}")
+                appendLine("observed_anrs=${if (Build.VERSION.SDK_INT >= 30 && cutoff != 0L) exits.count { it.first == "ANR" } else "N/A"}")
+                appendLine("handled_failures=${combined.sumOf { it.optInt("handled") }}")
+                if (!crashes) {
+                    appendLine("\n[MEMORY]")
+                    appendLine("pss_sample_count=$count")
+                    appendLine("pss_avg_mib=${format(if (count > 0) combined.sumOf { it.optLong("pss_sum_kib") }.toDouble() / count / 1024 else null)}")
+                    appendLine("pss_peak_observed_kib=${peak("pss_peak_kib")}")
+                    appendLine("java_heap_peak_observed_bytes=${peak("java_peak_bytes")}")
+                    appendLine("native_heap_peak_observed_bytes=${peak("native_peak_bytes")}")
+                    appendLine("\n[CPU]")
+                    appendLine("process_cpu_ms=${if (seconds > 0) cpu else "N/A"}")
+                    appendLine("average_core_equivalent_percent=${format(cpuPercent(cpu, seconds))}")
+                    appendLine("\n[RENDERING]")
+                    appendLine("frame_count=$frameCount")
+                    appendLine("method=${if (Build.VERSION.SDK_INT >= 31) "deadline_api31_or_refresh_rate" else "approximate_refresh_rate"}")
+                    appendLine("dropped_reports=${combined.sumOf { it.optLong("dropped") }}")
+                    appendLine("missed_deadline_percent=${format(if (frameCount > 0) combined.sumOf { it.optLong("missed") } * 100.0 / frameCount else null)}")
+                    listOf(.50, .95, .99, 1.0).forEach { appendLine("frame_p${(it * 100).toInt()}_ms=${percentile(it)}") }
+                    appendLine("\n[BATTERY_DEVICE_CONTEXT]")
+                    appendLine("start_percent=${combined.firstOrNull()?.opt("battery_start_percent") ?: "N/A"}")
+                    appendLine("end_percent=${latest?.opt("battery_end_percent") ?: "N/A"}")
+                    appendLine("charging=${latest?.opt("charging") ?: "N/A"}")
+                    appendLine("attribution=whole_device_not_app_specific")
+                    appendLine("\n[OPERATIONS]")
+                    Operation.entries.forEach { op ->
+                        val values = combined.mapNotNull { it.optJSONObject("operations")?.optJSONArray(op.name) }
+                        if (values.isNotEmpty()) {
+                            val counts = Outcome.entries.joinToString(" ") { outcome -> "${outcome.name.lowercase(Locale.ROOT)}=${values.sumOf { it.optLong(outcome.ordinal) }}" }
+                            appendLine("${op.name} $counts duration_ms_total=${values.sumOf { it.optLong(Outcome.entries.size) }} max_ms=${values.maxOf { it.optLong(Outcome.entries.size + 1) }}")
+                        }
+                    }
+                }
+                appendLine("\n[ERRORS_AND_EXIT_REASONS]")
+                for ((reason, bucket) in exits) appendLine("$reason ${Instant.ofEpochMilli(bucket)}")
+                for (code in listOf("IO_FAILURE", "OUT_OF_MEMORY", "RESTRICTED", "UNSUPPORTED", "OTHER")) {
+                    val failures = combined.sumOf { it.optJSONObject("error_codes")?.optInt(code) ?: 0 }
+                    if (failures != 0) appendLine("handled_$code=$failures")
+                }
+                appendLine("\n[LIMITATIONS]")
+                appendLine("The model and display details may identify a device in combination. Missing data is N/A.")
+                appendLine("Observed process exits may be incomplete. Android 8–10 do not expose historical exit reasons. Exit history is limited to the latest consent interval.")
+                appendLine("CPU is process core-equivalent utilization during observed foreground use. Peak memory is sampled.")
+                appendLine("Frame durations are aggregated to 1 ms buckets. The last bucket includes frames 250 ms and longer.")
+                appendLine("Battery data is whole-device context. No document text, filenames or personal data collected.")
+                appendLine("END OF REPORT")
+            }.replace("=null\n", "=N/A\n")
+        }
+    }
+
+    private fun safe(s: String) = s.filter { it.isLetterOrDigit() || it in " ._-/" }.take(80)
+    private fun tempReports() = File(ctx.cacheDir, "diagnostic-reports")
+
+    suspend fun stageReport(report: String): File = withContext(worker) {
+        val directory = tempReports().apply { mkdirs() }
+        val files = directory.listFiles().orEmpty().sortedByDescending(File::lastModified)
+        files.filter { it.lastModified() < System.currentTimeMillis() - DAYS }.forEach { it.delete() }
+        val retained = directory.listFiles().orEmpty()
+        if (retained.sumOf(File::length) + report.toByteArray().size > LIMIT) throw java.io.IOException()
+        val stamp = Instant.now().toString().replace(':', '-')
+        File(directory, "SIGNUM-DIAGNOSTICS_${BuildConfig.VERSION_NAME}_$stamp.txt").apply { writeText(report) }
+    }
+}

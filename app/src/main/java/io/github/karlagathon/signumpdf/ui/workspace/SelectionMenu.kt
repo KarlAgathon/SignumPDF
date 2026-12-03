@@ -1,5 +1,6 @@
 package io.github.karlagathon.signumpdf.ui.workspace
 
+import androidx.compose.material.icons.outlined.TextFields
 import android.content.Context
 import android.speech.tts.TextToSpeech
 import androidx.compose.foundation.BorderStroke
@@ -75,6 +76,7 @@ fun SelectionMenu(
     onStrike: () -> Unit,
     onColor: (Int) -> Unit,
     onEdit: () -> Unit,
+    onCase: () -> Unit,
     onErase: () -> Unit,
     onCopy: () -> Unit,
     onSpeak: () -> Unit,
@@ -117,6 +119,7 @@ fun SelectionMenu(
         // compact second row so the menu covers as little of the page as possible
         Row(Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 2.dp), verticalAlignment = Alignment.CenterVertically) {
             if (canEdit) MenuRow(Icons.Outlined.Edit, stringResource(R.string.sel_edit_short), onEdit)
+            if (canEdit) MenuRow(Icons.Outlined.TextFields, stringResource(R.string.text_change_case), onCase)
             if (canEdit) MenuRow(Icons.Outlined.Backspace, stringResource(R.string.sel_erase_short), onErase)
             MenuRow(Icons.Outlined.ContentCopy, stringResource(R.string.sel_copy_short), onCopy)
             MenuRow(Icons.Outlined.Print, stringResource(R.string.print_selection), onPrint)

@@ -71,7 +71,12 @@ jobs:
       - name: Assemble release
         env:
           SIGNUM_KEY_PASSWORD: ${{ secrets.SIGNUM_KEY_PASSWORD }}
-        run: gradle assembleRelease --no-daemon --stacktrace
+        run: |
+          if [ "$GITHUB_REF_NAME" = "codex/1.1.6-design-language-fonts" ]; then
+            gradle assembleRelease --no-daemon --stacktrace -PsignumDiagnosticsInvite=true
+          else
+            gradle assembleRelease --no-daemon --stacktrace
+          fi
 
       - name: Lint
         continue-on-error: true
@@ -181,6 +186,16 @@ jobs:
       - name: Verify the exact SIGNUM 1.1.4 upgrade baseline
         run: |
           echo '852b75ff494ec376c30a478ce93372b7b59ed41682b84d29356cc297504d612b  baseline-114/SIGNUM-PDF-v1.1.4-TEST.apk' | sha256sum -c
+      - name: Get the delivered SIGNUM 1.1.5 upgrade baseline
+        uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 47116839277
+          name: signum-pdf-81
+          path: baseline-115
+      - name: Verify the exact SIGNUM 1.1.5 upgrade baseline
+        run: |
+          echo '32f2c5b24abbd80f8d7976e0e6a7ea954f17a9ad4cada5169c8f6080044b52fe  baseline-115/SIGNUM-PDF-v1.1.5-TEST.apk' | sha256sum -c
       - name: Build test APKs
         run: gradle assembleDebug assembleDebugAndroidTest --no-daemon
       - name: Run on emulator (API 34, x86_64)

@@ -95,10 +95,15 @@ object ScanEnhance {
         if (document != null) {
             thresholdDocument(document, out, w, h)
             if (losesFineDetail(document, out, w, h)) {
-                onDocumentFallback()
-                for (i in px.indices) {
-                    val l = lum(px[i])
-                    out[i] = 0xff000000.toInt() or (l * 0x010101)
+                val initialInk = out.count { it != -1 }
+                thresholdDocument(document, out, w, h, finePrint = true)
+                val excessInk = out.count { it != -1 } - initialInk
+                if (excessInk.toLong() * 20 > px.size || losesFineDetail(document, out, w, h)) {
+                    onDocumentFallback()
+                    for (i in px.indices) {
+                        val l = lum(px[i])
+                        out[i] = 0xff000000.toInt() or (l * 0x010101)
+                    }
                 }
             }
         }
@@ -106,7 +111,9 @@ object ScanEnhance {
     }
 
     /** Local Sauvola threshold with rolling sums, using O(width) extra working memory. */
-    private fun thresholdDocument(gray: ByteArray, out: IntArray, w: Int, h: Int) {
+    private fun thresholdDocument(gray: ByteArray, out: IntArray, w: Int, h: Int, finePrint: Boolean = false) {
+        val penalty = if (finePrint) 0.035 else 0.08
+        val ceiling = if (finePrint) 245.0 else 239.0
         val radius = (min(w, h) / 50).coerceIn(8, 48)
         val sums = IntArray(w)
         val squares = IntArray(w)
@@ -141,7 +148,7 @@ object ScanEnhance {
                 val mean = sum.toDouble() / count
                 val deviation = kotlin.math.sqrt((square.toDouble() / count - mean * mean).coerceAtLeast(0.0))
                 // A high paper estimate plus a lower contrast penalty retains fine antialiased strokes.
-                val threshold = (mean * (1 + 0.08 * (deviation / 128 - 1))).coerceIn(150.0, 239.0)
+                val threshold = (mean * (1 + penalty * (deviation / 128 - 1))).coerceIn(150.0, ceiling)
                 val index = y * w + x
                 out[index] = if ((gray[index].toInt() and 255) < threshold) 0xFF000000.toInt() else -1
             }

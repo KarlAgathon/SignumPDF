@@ -1,5 +1,6 @@
 package io.github.karlagathon.signumpdf.ui.scan
 
+import io.github.karlagathon.signumpdf.diagnostics.Diagnostics
 import android.graphics.Bitmap
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -208,7 +209,7 @@ fun ScanScreen() {
     }
 
     fun importPages(uris: List<android.net.Uri>, target: Int? = null) {
-        App.launchBusy(App.str(R.string.loading)) {
+        App.launchBusy(App.str(R.string.loading), Diagnostics.Operation.SCAN_IMPORT) {
             val files = mutableListOf<File>()
             val before = pages
             try {
@@ -303,7 +304,7 @@ fun ScanScreen() {
         pendingSave = false
         if (uri != null && pages.isNotEmpty()) {
             val snapshot = pages
-            App.launchBusy(App.str(R.string.saving)) {
+            App.launchBusy(App.str(R.string.saving), Diagnostics.Operation.SCAN_SAVE) {
                 withContext(Dispatchers.IO) {
                     val temp = File.createTempFile("scan_", ".pdf", ctx.cacheDir)
                     try {
@@ -338,7 +339,7 @@ fun ScanScreen() {
 
     fun share() {
         val snapshot = pages
-        App.launchBusy(App.str(R.string.saving)) {
+        App.launchBusy(App.str(R.string.saving), Diagnostics.Operation.SCAN_SHARE) {
             val file = withContext(Dispatchers.IO) {
                 val root = File(ctx.cacheDir, "share/scans").apply { mkdirs() }
                 val cutoff = System.currentTimeMillis() - 3L * 24 * 60 * 60 * 1000

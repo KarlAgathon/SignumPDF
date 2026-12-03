@@ -204,7 +204,7 @@ fun HomeScreen() {
                         tiles.chunked(2).forEach { row ->
                             Row(horizontalArrangement = Arrangement.spacedBy(Dims.gap)) {
                                 row.forEach { tile ->
-                                    ActionTile(tile.icon, stringResource(tile.label), { run(tile.action) }, Modifier.weight(1f))
+                                    ActionTile(tile.icon, stringResource(tile.label), { run(tile.action) }, Modifier.weight(1f), home = true)
                                 }
                             }
                         }

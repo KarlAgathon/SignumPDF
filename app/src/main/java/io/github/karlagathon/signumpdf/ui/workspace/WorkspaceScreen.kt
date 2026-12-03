@@ -561,6 +561,7 @@ fun WorkspaceScreen(scr: Screen.Workspace) {
                                         onStrike = { actions.markSelection(ts, MarkupType.STRIKEOUT, null) },
                                         onColor = { st.markColor = it; st.markColorChosen = true },
                                         onEdit = { actions.editSelection(ts) },
+                                        onCase = { actions.editSelection(ts, caseOnly = true) },
                                         onErase = { actions.eraseSelection(ts) },
                                         onCopy = { actions.copySelection(ts) },
                                         onSpeak = {

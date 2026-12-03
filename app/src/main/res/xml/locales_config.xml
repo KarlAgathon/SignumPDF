@@ -3,4 +3,6 @@
     <locale android:name="en" />
     <locale android:name="de" />
     <locale android:name="bs" />
+    <locale android:name="hr" />
+    <locale android:name="sr-Cyrl" />
 </locale-config>

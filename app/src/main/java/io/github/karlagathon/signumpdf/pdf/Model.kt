@@ -71,6 +71,8 @@ data class Overlay(
     val lockAspect: Boolean = true,
     val filled: Boolean = false,
     val rounded: Boolean = false,
+    val fontFamilyId: String = DocumentFonts.DEFAULT_ID,
+    val italic: Boolean = false,
 ) {
     /**
      * INK points mapped from where they were drawn into the object's current box (after move/resize), optionally
@@ -97,7 +99,7 @@ data class Overlay(
         .put("id", id).put("k", kind.name).put("p", page).put("cx", cx.toDouble()).put("cy", cy.toDouble())
         .put("w", w.toDouble()).put("h", h.toDouble()).put("r", rotation.toDouble()).put("t", text)
         .put("fs", fontSize.toDouble()).put("b", bold).put("c", color).put("sw", strokeWidth.toDouble())
-        .put("ref", ref).put("pts", JSONArray().apply { points.forEach { put(it.toDouble()) } }).put("la", lockAspect).put("fill", filled).put("rounded", rounded)
+        .put("ref", ref).put("pts", JSONArray().apply { points.forEach { put(it.toDouble()) } }).put("la", lockAspect).put("fill", filled).put("rounded", rounded).put("fontFamilyId", fontFamilyId).put("italic", italic)
 
     companion object {
         fun fromJson(o: JSONObject): Overlay {
@@ -112,6 +114,8 @@ data class Overlay(
                 lockAspect = o.optBoolean("la", true),
                 filled = o.optBoolean("fill"),
                 rounded = o.optBoolean("rounded"),
+                fontFamilyId = o.optString("fontFamilyId", DocumentFonts.DEFAULT_ID),
+                italic = o.optBoolean("italic"),
             )
         }
     }
@@ -140,7 +144,8 @@ data class CharBox(val text: String, val box: RectF2, val run: Int, val spaceBef
 data class PageScan(val runs: List<TextRun>, val images: List<ImageObj>, val links: List<LinkObj>, val hasText: Boolean, val chars: List<CharBox> = emptyList())
 
 /** Optional formatting for a text replacement (forces drawing with the embedded DejaVu font). */
-data class TextFormat(val bold: Boolean, val sizeFactor: Float = 1f, val color: Int? = null)
+data class TextFormat(val bold: Boolean, val sizeFactor: Float = 1f, val color: Int? = null,
+    val fontFamilyId: String? = null, val italic: Boolean = false)
 
 data class DocInfo(
     val pageCount: Int,

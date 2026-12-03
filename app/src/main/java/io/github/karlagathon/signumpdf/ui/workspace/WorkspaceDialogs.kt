@@ -1,5 +1,11 @@
 package io.github.karlagathon.signumpdf.ui.workspace
 
+import io.github.karlagathon.signumpdf.ui.components.SelectEntry
+import io.github.karlagathon.signumpdf.ui.components.SSelect
+import androidx.compose.ui.text.TextRange
+import androidx.compose.ui.text.input.TextFieldValue
+import io.github.karlagathon.signumpdf.pdf.DocumentFonts
+import io.github.karlagathon.signumpdf.pdf.TextCase
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.sp
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -222,17 +228,38 @@ fun WorkspaceDialogs(st: WsState, a: DocActions, list: LazyListState, scope: Cor
         null -> Unit
 
         is Dlg.EditSel -> {
-            var text by remember(d) { mutableStateOf(d.text) }
+            var field by remember(d) { mutableStateOf(TextFieldValue(d.text)) }
+            val text = field.text
             var bold by remember(d) { mutableStateOf(false) }
             var sizeF by remember(d) { mutableFloatStateOf(1f) }
+            var selectedFont by remember(d) { mutableStateOf<String?>(null) }
+            var italic by remember(d) { mutableStateOf(false) }
             var color by remember(d) { mutableStateOf<Int?>(null) }
             SignumDialog(stringResource(R.string.edit_text), dismiss, stringResource(R.string.save), {
                 st.dialog = null
-                val styled = bold || sizeF != 1f || color != null
+                val styled = !d.caseOnly && (bold || sizeF != 1f || color != null || selectedFont != null)
                 if (text == d.text && !styled) return@SignumDialog
-                a.saveSelectionEdit(d, text, if (styled) io.github.karlagathon.signumpdf.pdf.TextFormat(bold, sizeF, color) else null)
+                a.saveSelectionEdit(d, text, if (styled) io.github.karlagathon.signumpdf.pdf.TextFormat(bold, sizeF, color, selectedFont, italic) else null)
             }) {
-                STextField(text, { text = it }, stringResource(R.string.text), singleLine = false)
+                STextField(field, { field = it }, stringResource(R.string.text), singleLine = false)
+                if (d.caseOnly) CasePicker(field, { field = it }, initiallyOpen = true)
+                if (!d.caseOnly && !d.scanned && d.parts.size == 1) {
+                    SSelect(selectedFont?.let { DocumentFonts.family(it).name } ?: stringResource(R.string.document_original_font),
+                        listOf(SelectEntry(stringResource(R.string.document_original_font), selectedFont == null) {
+                            selectedFont = null
+                            italic = false
+                        }) + DocumentFonts.catalog.map { family ->
+                            SelectEntry(family.name, family.id == selectedFont) { selectedFont = family.id }
+                        }, Modifier.fillMaxWidth())
+                    selectedFont?.let { family ->
+                        SwitchRow(stringResource(R.string.text_italic), null, italic) { italic = it }
+                        val face = remember(family, bold, italic) { OverlayRender.typeface(ctx, bold, family, italic) }
+                        Text(text, color = androidx.compose.ui.graphics.Color(color ?: 0xff000000.toInt()), fontSize = (12 * sizeF).sp,
+                            fontFamily = androidx.compose.ui.text.font.FontFamily(face),
+                            modifier = Modifier.fillMaxWidth().background(androidx.compose.ui.graphics.Color.White).padding(10.dp))
+                    }
+                }
+                if (!d.caseOnly) {
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
                     SButton(stringResource(R.string.bold), { bold = !bold }, selected = bold)
                     SButton("A−", { sizeF = (sizeF - 0.1f).coerceAtLeast(0.4f) })
@@ -240,6 +267,7 @@ fun WorkspaceDialogs(st: WsState, a: DocActions, list: LazyListState, scope: Cor
                     SButton("A+", { sizeF = (sizeF + 0.1f).coerceAtMost(4f) })
                 }
                 Row(Modifier.horizontalScroll(rememberScrollState()), verticalAlignment = Alignment.CenterVertically) { PaletteRow(color ?: 0xFF000000.toInt()) { color = it } }
+                }
                 Hint(stringResource(if (d.scanned) R.string.edit_scan_hint else R.string.edit_sel_hint))
             }
         }
@@ -287,23 +315,33 @@ fun WorkspaceDialogs(st: WsState, a: DocActions, list: LazyListState, scope: Cor
 
         is Dlg.NewText -> {
             val ex = d.existing
-            var text by remember(d) { mutableStateOf(ex?.text ?: "") }
+            var field by remember(d) { mutableStateOf(TextFieldValue(ex?.text.orEmpty())) }
+            val text = field.text
+            var familyId by remember(d) { mutableStateOf(ex?.fontFamilyId ?: DocumentFonts.DEFAULT_ID) }
+            var italic by remember(d) { mutableStateOf(ex?.italic ?: false) }
             var size by remember(d) { mutableFloatStateOf(ex?.fontSize ?: 12f) }
             var bold by remember(d) { mutableStateOf(ex?.bold ?: false) }
             var color by remember(d) { mutableStateOf(ex?.color ?: 0xFF000000.toInt()) }
             SignumDialog(stringResource(if (ex == null) R.string.add_text else R.string.edit_text), dismiss, stringResource(R.string.ok), {
-                st.dialog = null
-                if (text.isNotBlank()) {
-                    val (w, h) = OverlayRender.measureText(ctx, text, size, bold)
-                    if (ex == null) st.add(Overlay(newId(), OverlayKind.TEXT, d.page, d.x + w / 2, d.y + h / 2, w, h, text = text, fontSize = size, bold = bold, color = color))
-                    else st.update(ex.copy(text = text, fontSize = size, bold = bold, color = color, w = w, h = h))
+                App.launchBusy(App.str(R.string.applying)) {
+                    val supported = withContext(Dispatchers.IO) { PdfEngine.supportsDocumentText(text, familyId, bold, italic) }
+                    if (!supported) {
+                        App.toast(App.str(R.string.text_font_missing_glyph))
+                        return@launchBusy
+                    }
+                    val (w, h) = OverlayRender.measureText(ctx, text, size, bold, familyId, italic)
+                    if (ex == null) st.add(Overlay(newId(), OverlayKind.TEXT, d.page, d.x + w / 2, d.y + h / 2, w, h,
+                        text = text, fontSize = size, bold = bold, color = color, fontFamilyId = familyId, italic = italic))
+                    else st.update(ex.copy(text = text, fontSize = size, bold = bold, color = color,
+                        fontFamilyId = familyId, italic = italic, w = w, h = h))
+                    st.tool = Tool.SELECT
+                    st.dialog = null
                 }
-                st.tool = Tool.SELECT
             }, confirmEnabled = text.isNotBlank()) {
                 val requester = remember { FocusRequester() }
                 val keyboard = LocalSoftwareKeyboardController.current
-                d.dateHint?.let { DateSuggestionRow(it) { value -> text = value } }
-                STextField(text, { text = it }, stringResource(R.string.text), Modifier.focusRequester(requester), singleLine = false)
+                d.dateHint?.let { DateSuggestionRow(it) { value -> field = TextFieldValue(value) } }
+                STextField(field, { field = it }, stringResource(R.string.text), Modifier.focusRequester(requester), singleLine = false)
                 LaunchedEffect(d) {
                     if (d.dateHint != null) {
                         requester.requestFocus()
@@ -314,13 +352,22 @@ fun WorkspaceDialogs(st: WsState, a: DocActions, list: LazyListState, scope: Cor
                 if (md.isNotEmpty()) {
                     Text(stringResource(R.string.my_data), color = c.text2, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(top = 6.dp))
                     Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        md.forEach { (k, v) -> SButton(k.ifBlank { v.take(14) }, { text = if (text.isBlank()) v else "$text $v" }, outlined = false) }
+                        md.forEach { (k, v) -> SButton(k.ifBlank { v.take(14) }, { field = TextFieldValue(if (text.isBlank()) v else "$text $v") }, outlined = false) }
                     }
                 }
+                SSelect(DocumentFonts.family(familyId).name, DocumentFonts.catalog.map { family ->
+                    SelectEntry(family.name, family.id == familyId) { familyId = family.id }
+                }, Modifier.fillMaxWidth(), testTag = "document_font_select")
                 Text(stringResource(R.string.font_size, size.toInt()), color = c.text2, modifier = Modifier.padding(top = 8.dp))
                 Slider(size, { size = it }, valueRange = 6f..48f, colors = sliderColors())
                 SwitchRow(stringResource(R.string.bold), null, bold) { bold = it }
+                SwitchRow(stringResource(R.string.text_italic), null, italic) { italic = it }
+                CasePicker(field, { field = it })
                 ColorRow(color) { color = it }
+                val face = remember(familyId, bold, italic) { OverlayRender.typeface(ctx, bold, familyId, italic) }
+                Text(text, color = androidx.compose.ui.graphics.Color(color), fontSize = size.sp,
+                    fontFamily = androidx.compose.ui.text.font.FontFamily(face),
+                    modifier = Modifier.fillMaxWidth().background(androidx.compose.ui.graphics.Color.White).padding(10.dp))
             }
         }
 
@@ -968,5 +1015,28 @@ fun MenuTile(icon: androidx.compose.ui.graphics.vector.ImageVector, label: Strin
         Spacer(Modifier.height(6.dp))
         Text(label, color = c.text, fontSize = 12.sp, lineHeight = 14.sp, maxLines = 3, textAlign = androidx.compose.ui.text.style.TextAlign.Center,
             style = MaterialTheme.typography.bodySmall.copy(hyphens = androidx.compose.ui.text.style.Hyphens.Auto))
+    }
+}
+
+
+@Composable
+private fun CasePicker(value: TextFieldValue, onChange: (TextFieldValue) -> Unit, initiallyOpen: Boolean = false) {
+    var open by remember { mutableStateOf(initiallyOpen) }
+    SButton(stringResource(R.string.text_change_case), { open = true }, outlined = false)
+    if (open) SignumDialog(stringResource(R.string.text_change_case), { open = false }) {
+        val start = value.selection.min
+        val end = value.selection.max
+        val range = if (start == end) 0 until value.text.length else start until end
+        for ((mode, label) in listOf(
+            TextCase.UPPER to R.string.text_case_upper, TextCase.LOWER to R.string.text_case_lower,
+            TextCase.SENTENCE to R.string.text_case_sentence, TextCase.TITLE to R.string.text_case_title,
+        )) {
+            val result = mode.convert(value.text.substring(range.first, range.last + 1))
+            SButton(stringResource(label), {
+                val changed = value.text.replaceRange(range.first, range.last + 1, result)
+                onChange(TextFieldValue(changed, TextRange(range.first, range.first + result.length)))
+                open = false
+            }, Modifier.fillMaxWidth(), outlined = false)
+        }
     }
 }

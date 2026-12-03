@@ -4,33 +4,30 @@ import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.Paint
 import android.graphics.Typeface
+import io.github.karlagathon.signumpdf.pdf.DocumentFonts
 import io.github.karlagathon.signumpdf.pdf.Overlay
 import io.github.karlagathon.signumpdf.pdf.OverlayKind
 import io.github.karlagathon.signumpdf.pdf.PdfEngine
 import io.github.karlagathon.signumpdf.sign.SignatureVault
 import java.util.concurrent.ConcurrentHashMap
 
-/** Same font and metrics on screen as in the written PDF (DejaVu Sans), so placed text looks identical. */
+/** Uses the same static face in preview and PDF export. */
 object OverlayRender {
-    private var regular: Typeface? = null
-    private var bold: Typeface? = null
+    private val faces = android.util.LruCache<String, Typeface>(12)
     private val bitmaps = ConcurrentHashMap<String, Bitmap>()
 
-    fun typeface(ctx: Context, b: Boolean): Typeface {
-        if (regular == null) {
-            regular = runCatching { Typeface.createFromAsset(ctx.assets, "fonts/DejaVuSans.ttf") }.getOrDefault(Typeface.DEFAULT)
-            bold = runCatching { Typeface.createFromAsset(ctx.assets, "fonts/DejaVuSans-Bold.ttf") }.getOrDefault(Typeface.DEFAULT_BOLD)
-        }
-        return if (b) bold!! else regular!!
+    fun typeface(ctx: Context, bold: Boolean, familyId: String = DocumentFonts.DEFAULT_ID, italic: Boolean = false): Typeface {
+        val path = DocumentFonts.family(familyId).path(bold, italic)
+        return faces.get(path) ?: Typeface.createFromAsset(ctx.assets, path).also { faces.put(path, it) }
     }
 
     fun paint(ctx: Context, o: Overlay, pxPerPt: Float) = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        typeface = typeface(ctx, o.bold); textSize = o.fontSize * pxPerPt; color = o.color
+        typeface = typeface(ctx, o.bold, o.fontFamilyId, o.italic); textSize = o.fontSize * pxPerPt; color = o.color
     }
 
     /** Text box size in points for the given content. */
-    fun measureText(ctx: Context, text: String, fontSize: Float, bold: Boolean): Pair<Float, Float> {
-        val p = Paint().apply { typeface = typeface(ctx, bold); textSize = fontSize }
+    fun measureText(ctx: Context, text: String, fontSize: Float, bold: Boolean, familyId: String = DocumentFonts.DEFAULT_ID, italic: Boolean = false): Pair<Float, Float> {
+        val p = Paint().apply { typeface = typeface(ctx, bold, familyId, italic); textSize = fontSize }
         val lines = text.split('\n')
         val w = (lines.maxOfOrNull { p.measureText(it) } ?: 0f) + 4f
         val h = fontSize * (1f + 1.25f * (lines.size - 1)) + fontSize * 0.35f

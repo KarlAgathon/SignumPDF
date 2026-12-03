@@ -1,5 +1,6 @@
 package io.github.karlagathon.signumpdf.ui.workspace
 
+import io.github.karlagathon.signumpdf.diagnostics.Diagnostics
 import android.content.Context
 import android.net.Uri
 import io.github.karlagathon.signumpdf.R
@@ -662,12 +663,12 @@ class DocActions(val st: WsState, val ctx: Context) {
         }
     }
 
-    fun editSelection(sel: TextSel, erase: Boolean = false) {
+    fun editSelection(sel: TextSel, erase: Boolean = false, caseOnly: Boolean = false) {
         val cached = st.scans[st.scanKey(sel.page)] ?: return
         val n = sel.norm()
         val text = selectionText(cached, n)
         val lineRects = selectionLines(cached, n)
-        st.textSel = null
+        if (!caseOnly) st.textSel = null
         if (s.info?.canModify == false) { st.dialog = Dlg.Restricted; return }
         App.launchBusy(App.str(R.string.loading)) {
             fun overlap(a: io.github.karlagathon.signumpdf.pdf.RectF2, b: io.github.karlagathon.signumpdf.pdf.RectF2) =
@@ -675,7 +676,7 @@ class DocActions(val st: WsState, val ctx: Context) {
             fun map(sc: io.github.karlagathon.signumpdf.pdf.PageScan) = lineRects.map { r -> r to sc.runs.maxByOrNull { overlap(it.bounds, r) }?.takeIf { overlap(it.bounds, r) > 0f } }
             var sc = withContext(Dispatchers.IO) { PdfEngine.scanPage(s.current.rev, sel.page) }
             var parts = map(sc)
-            if (parts.any { it.second == null }) {
+            if (!caseOnly && parts.any { it.second == null }) {
                 App.busy = App.busy?.copy(text = App.str(R.string.preparing_edit))
                 var changed = false
                 s.commitNative { a, b -> changed = PdfTools.inlineForms(a, b, sel.page); if (!changed) a.copyTo(b, overwrite = true) }
@@ -683,7 +684,13 @@ class DocActions(val st: WsState, val ctx: Context) {
             }
             val ok = parts.filter { it.second != null }
             if (ok.isEmpty()) { App.toast(App.str(R.string.edit_not_here)); return@launchBusy }
-            val d = Dlg.EditSel(sel.page, text, ok.map { it.second!!.opIndices to it.first }, ok.any { it.second!!.invisible })
+            if (caseOnly && (parts.size != 1 || ok.singleOrNull()?.second?.invisible != false ||
+                    s.info?.hasSignatures == true)) {
+                App.toast(App.str(R.string.edit_not_here))
+                return@launchBusy
+            }
+            val d = Dlg.EditSel(sel.page, text, ok.map { it.second!!.opIndices to it.first }, ok.any { it.second!!.invisible },
+                caseOnly, if (caseOnly) s.current.rev else null)
             if (erase) saveSelectionEdit(d, "", null) else st.dialog = d
         }
     }
@@ -691,18 +698,20 @@ class DocActions(val st: WsState, val ctx: Context) {
     /** Writes the edited selection: new text replaces the selected part of the first line, other selected parts are removed. */
     fun saveSelectionEdit(d: Dlg.EditSel, newText: String, format: io.github.karlagathon.signumpdf.pdf.TextFormat?) {
         val clean = newText.replace('\n', ' ')
-        App.launchBusy(App.str(R.string.applying)) {
+        App.launchBusy(App.str(R.string.applying), Diagnostics.Operation.PDF_EDIT) {
             var res: io.github.karlagathon.signumpdf.pdf.EditResult? = null
             s.commitNative { src, out ->
+                if (d.revision != null && src != d.revision) throw io.github.karlagathon.signumpdf.pdf.UnsupportedEditException("text changed")
                 var cur = src
                 d.parts.forEachIndexed { i, (ops, rect) ->
                     val next = if (i == d.parts.size - 1) out else File(out.parentFile, out.nameWithoutExtension + "_p$i.pdf")
-                    val r = PdfEngine.replaceInRun(cur, next, d.page, ops, rect, if (i == 0) clean else "", if (i == 0) format else null)
+                    val r = PdfEngine.replaceInRun(cur, next, d.page, ops, rect, if (i == 0) clean else "", if (i == 0) format else null, strictNative = d.caseOnly)
                     if (i == 0) res = r
                     if (cur != src) cur.delete()
                     cur = next
                 }
             }
+            if (d.caseOnly) st.textSel = null
             val r = res ?: return@launchBusy
             when {
                 !r.verified -> App.info = App.str(R.string.edit_verify_warn)
@@ -878,7 +887,7 @@ class DocActions(val st: WsState, val ctx: Context) {
             val res: Result<String> = when (mode) {
                 1 -> runCatching { io.github.karlagathon.signumpdf.ai.NanoSummary.summarize(ctx, text) }
                 2 -> runCatching {
-                    val lang = when (java.util.Locale.getDefault().language) { "de" -> "German"; "bs", "hr", "sr" -> "Bosnian"; else -> "English" }
+                    val lang = when (ctx.resources.configuration.locales[0].language) { "de" -> "German"; "bs" -> "Bosnian"; "hr" -> "Croatian"; "sr" -> "Serbian Cyrillic"; else -> "English" }
                     io.github.karlagathon.signumpdf.ai.CloudAi.ask(io.github.karlagathon.signumpdf.ai.CloudAi.Provider.entries[Prefs.aiProvider], Prefs.aiKey, io.github.karlagathon.signumpdf.ai.CloudAi.summaryPrompt(text, lang))
                 }
                 else -> runCatching { withContext(Dispatchers.Default) { io.github.karlagathon.signumpdf.ai.ExtractiveSummary.summarize(text).joinToString("\n") { "• $it" } } }

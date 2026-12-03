@@ -202,9 +202,9 @@ class Release111Test {
         rule.waitUntil(10_000) { rule.onAllNodesWithTag("select_item").fetchSemanticsNodes().size >= 4 }
         shot("43_language_dropdown")
         val items = rule.onAllNodesWithTag("select_item").fetchSemanticsNodes()
-        assertEquals(4, items.size)
+        assertEquals(6, items.size)
         for (it in items) assertTrue("item width ${it.boundsInRoot.width} vs button ${anchor.width}", it.boundsInRoot.width >= anchor.width - 24 * density)
-        listOf("Bosanski", "Deutsch", "English").forEach { n -> assertTrue(rule.onAllNodesWithText(n, substring = true).fetchSemanticsNodes().isNotEmpty()) }
+        listOf("Bosanski", "Deutsch", "English", "Hrvatski", "Српски (ћирилица)").forEach { n -> assertTrue(rule.onAllNodesWithText(n, substring = true).fetchSemanticsNodes().isNotEmpty()) }
         instr.uiAutomation.performGlobalAction(android.accessibilityservice.AccessibilityService.GLOBAL_ACTION_BACK); rule.waitForIdle()
         ui { App.home() }
     }

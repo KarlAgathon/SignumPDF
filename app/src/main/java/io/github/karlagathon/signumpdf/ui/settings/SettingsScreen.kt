@@ -1,5 +1,7 @@
 package io.github.karlagathon.signumpdf.ui.settings
 
+import io.github.karlagathon.signumpdf.ui.components.languageChoices
+import io.github.karlagathon.signumpdf.ui.components.LanguageEmblem
 import androidx.compose.ui.platform.testTag
 import androidx.activity.compose.BackHandler
 import androidx.compose.material.icons.Icons
@@ -82,6 +84,7 @@ fun SettingsScreen() {
         Triple(R.string.security, Icons.Outlined.Shield, R.string.privacy),
         Triple(R.string.backup, Icons.Outlined.Save, R.string.backup_restore),
         Triple(R.string.ai_summary, Icons.Outlined.Translate, R.string.translate),
+        Triple(R.string.diag_title, Icons.Outlined.Info, R.string.diag_recording),
         Triple(R.string.about, Icons.Outlined.Info, R.string.licenses),
     )
     BackHandler(enabled = section != null) { section = null }
@@ -93,6 +96,7 @@ fun SettingsScreen() {
                     CategoryRow(icon, stringResource(title), stringResource(subtitle), Modifier.testTag("settings_section_$title")) { section = title }
                 }
             }
+            if (section == R.string.diag_title) io.github.karlagathon.signumpdf.diagnostics.DiagnosticsScreen()
             if (section == R.string.profile || section == R.string.backup) {
                 val label = if (section == R.string.backup) R.string.backup else R.string.profile
                 SButton(stringResource(label), { App.go(Screen.Profile) }, Modifier.fillMaxWidth())
@@ -110,13 +114,13 @@ fun SettingsScreen() {
 
             SectionTitle(stringResource(R.string.language))
             run {
-                val langs = listOf(Triple("", "🌐", R.string.lang_system), Triple("bs", "🇧🇦", R.string.lang_bs), Triple("de", "🇩🇪", R.string.lang_de), Triple("en", "🇬🇧", R.string.lang_en))
-                val cur = io.github.karlagathon.signumpdf.data.AppLang.current(ctx)
-                val now = langs.firstOrNull { it.first == cur } ?: langs[0]
-                SSelect("${now.second}  ${stringResource(now.third)}", langs.map { (tag, flag, l) ->
-                    // native names (Bosanski, Deutsch, English) on purpose; only "System" is translated
-                    SelectEntry("$flag  ${ctx.getString(l)}", tag == now.first) { io.github.karlagathon.signumpdf.data.AppLang.set(ctx, tag) }
-                }, Modifier.fillMaxWidth(), testTag = "lang_select")
+                val current = io.github.karlagathon.signumpdf.data.AppLang.current(ctx)
+                val now = languageChoices.firstOrNull { it.tag == current } ?: languageChoices.first()
+                SSelect(stringResource(now.label), languageChoices.map { option ->
+                    SelectEntry(ctx.getString(option.label), option == now, leading = { LanguageEmblem(option) }) {
+                        io.github.karlagathon.signumpdf.data.AppLang.set(ctx, option.tag)
+                    }
+                }, Modifier.fillMaxWidth(), testTag = "lang_select", leading = { LanguageEmblem(now) })
             }
 
             }
@@ -218,5 +222,11 @@ fun SettingsScreen() {
     }
     if (licenses) SignumDialog(stringResource(R.string.licenses), { licenses = false }, dismissLabel = stringResource(R.string.close)) {
         Text(stringResource(R.string.licenses_text), color = c.text2)
+        val fontNotices = remember(ctx) {
+            io.github.karlagathon.signumpdf.pdf.DocumentFonts.licenseAssets.map { path ->
+                ctx.assets.open(path).bufferedReader().use { it.readText() }
+            }
+        }
+        fontNotices.forEach { Text(it, color = c.text2, modifier = Modifier.padding(vertical = 8.dp)) }
     }
 }
