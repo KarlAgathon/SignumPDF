@@ -586,6 +586,51 @@ class Release111UnitTest {
         assertTrue(kotlinx.coroutines.runBlocking { runCatching { session.exportCurrent(ctx, false) }.isFailure })
     }
 
+    @Test fun noOutputBoundaryCanBypassMarkedRedaction() = kotlinx.coroutines.runBlocking {
+        val src = File(dir, "rev_0.pdf")
+        PdfTools.textToPdf("Synthetic restricted source", src)
+        val session = io.github.karlagathon.signumpdf.data.DocumentSession("protected", dir, null, "example.pdf", false, null)
+        session.originalInfo = PdfEngine.info(src)
+        val mark = io.github.karlagathon.signumpdf.pdf.Overlay("mark", io.github.karlagathon.signumpdf.pdf.OverlayKind.REDACT, 0,
+            60f, 60f, 60f, 20f)
+        session.history.add(io.github.karlagathon.signumpdf.data.HistEntry(src, listOf(mark)))
+        assertTrue(runCatching { session.protectedCopy(ctx, true) }.isFailure)
+        for (access in io.github.karlagathon.signumpdf.data.DocumentAccess.entries)
+            assertTrue(runCatching { session.authorizedWorkingCopy(ctx, access) }.isFailure)
+        var pageWriterCalled = false
+        assertTrue(runCatching { session.commitPages(ctx) { _,_ -> pageWriterCalled = true } }.isFailure)
+        assertFalse(pageWriterCalled)
+        assertEquals(listOf(mark), session.current.overlays)
+    }
+
+    @Test fun missingDocumentPolicyFailsClosedAndUserRightsAreIndependent() {
+        val session = io.github.karlagathon.signumpdf.data.DocumentSession("rights", dir, null, "test.pdf", false, null)
+        val src = File(dir, "source.pdf")
+        PdfTools.textToPdf("Verification fixture",src)
+        val actions = io.github.karlagathon.signumpdf.data.DocumentAccess.entries
+        for (action in actions) assertTrue(runCatching { session.requireAccess(action) }.isFailure)
+        val original = PdfEngine.info(src)
+        for (allowed in actions) {
+            session.originalInfo = original.copy(canModify = allowed.name == "MODIFY",
+                canAnnotate = allowed.name == "ANNOTATE", canCopy = allowed.name == "COPY",
+                canPrint = allowed.name == "PRINT", canFill = allowed.name == "FILL", owner = allowed.name == "OWNER")
+            for (checked in actions)
+                assertEquals(allowed == checked, runCatching { session.requireAccess(checked) }.isSuccess)
+        }
+    }
+
+    @Test fun verifiedDestinationCanReplaceLongerFileAndFailureKeepsOriginalBytes() {
+        val io = io.github.karlagathon.signumpdf.io.FileIO
+        val destination = File(dir,"destination.pdf").apply { writeText("Existing destination with extra trailing bytes") }
+        val uri = android.net.Uri.fromFile(destination)
+        val staged = File(dir,"replacement.pdf").apply { writeText("short") }
+        io.writeToUri(ctx,staged,uri)
+        assertEquals("short",destination.readText())
+        val missing = File(dir,"missing.pdf")
+        assertTrue(runCatching { io.writeToUri(ctx,missing,uri) }.isFailure)
+        assertEquals("short",destination.readText())
+    }
+
     @Test fun requiredImageCannotDisappearFromPdf() {
         val src = File(dir, "source.pdf")
         PdfTools.textToPdf("Synthetic test", src)
@@ -597,7 +642,10 @@ class Release111UnitTest {
 
     @Test fun historyLimitAndMultiStepUndoRedo() = kotlinx.coroutines.runBlocking {
         val document = io.github.karlagathon.signumpdf.data.DocumentSession("test", dir, null, "test.pdf", false, null)
-        document.history.add(io.github.karlagathon.signumpdf.data.HistEntry(File(dir, "current.pdf"), emptyList()))
+        val source = File(dir, "current.pdf")
+        PdfTools.textToPdf("Synthetic source", source)
+        document.originalInfo = PdfEngine.info(source)
+        document.history.add(io.github.karlagathon.signumpdf.data.HistEntry(source, emptyList()))
         repeat(35) { index ->
             val item = io.github.karlagathon.signumpdf.pdf.Overlay(
                 "text-$index", io.github.karlagathon.signumpdf.pdf.OverlayKind.TEXT, 0,

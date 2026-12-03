@@ -4,6 +4,7 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.runtime.rememberCoroutineScope
 import kotlinx.coroutines.launch
 import io.github.karlagathon.signumpdf.scan.OpenCvScanner
+import io.github.karlagathon.signumpdf.diagnostics.Diagnostics
 import android.Manifest
 import android.content.pm.PackageManager
 import android.graphics.Bitmap
@@ -77,6 +78,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
+import androidx.core.view.doOnLayout
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import io.github.karlagathon.signumpdf.R
@@ -146,6 +148,8 @@ fun CameraScan(
         val cap = capture.value ?: return
         if (capturing || finishing || !attached.get()) return
         capturing = true
+        Diagnostics.scanEvent(if (manual) Diagnostics.ScanEvent.MANUAL_ATTEMPT else Diagnostics.ScanEvent.AUTOMATIC_ATTEMPT)
+        Diagnostics.scanEvent(Diagnostics.ScanEvent.QUEUE_ONE)
         val capturedScene = latestScene
         val shotKind = kindNow.value
         val f = File(ctx.cacheDir, "camera/cx_${System.nanoTime()}.jpg").apply { parentFile?.mkdirs() }
@@ -154,7 +158,12 @@ fun CameraScan(
                 if (!attached.get()) { f.delete(); return }
                 scope.launch {
                     try {
-                        if (accepted.value(f, shotKind, manual)) capturedScene?.let(pageTurn::captured) else pageTurn.retry()
+                        if (accepted.value(f, shotKind, manual)) {
+                            capturedScene?.let {
+                                pageTurn.captured(it)
+                                Diagnostics.scanEvent(Diagnostics.ScanEvent.DUPLICATE_WAIT)
+                            }
+                        } else if (!manual) auto = false
                     } finally {
                         f.delete()
                         capturing = false
@@ -163,7 +172,7 @@ fun CameraScan(
                     }
                 }
             }
-            override fun onError(exception: ImageCaptureException) { capturing = false; pageTurn.retry(); f.delete(); App.toast(App.str(R.string.camera_failed)); if (finishing) closeNow.value() }
+            override fun onError(exception: ImageCaptureException) { auto = false; capturing = false; f.delete(); App.toast(App.str(R.string.camera_failed)); if (finishing) closeNow.value() }
         })
     }
     val shootNow = rememberUpdatedState<() -> Unit> { shoot(false) }
@@ -264,7 +273,7 @@ fun CameraScan(
                                                     androidx.camera.core.FocusMeteringAction.Builder(point, androidx.camera.core.FocusMeteringAction.FLAG_AF or androidx.camera.core.FocusMeteringAction.FLAG_AE).build()
                                                 )
                                             }
-                                            val ready = if (continuous) pageTurn.canCapture(scene, stable) else stable
+                                            val ready = if (continuous) pageTurn.canCapture(scene, stable, moved > 0.035f) else stable
                                             if (autoNow.value && ready && now > cooldown && sm != null && !capturing) {
                                                 cooldown = now + 2600
                                                 shootNow.value()
@@ -274,9 +283,21 @@ fun CameraScan(
                                         ContextCompat.getMainExecutor(vc).execute { if (attached.get()) onNoCamera() }
                                     } finally { img.close() }
                                 }
-                                provider.unbindAll()
-                                camera.value = provider.bindToLifecycle(owner, CameraSelector.DEFAULT_BACK_CAMERA, preview, cap, ana)
-                                capture.value = cap
+                                pv.doOnLayout {
+                                    if (!attached.get()) return@doOnLayout
+                                    try {
+                                        val rotation = pv.display.rotation
+                                        preview.targetRotation = rotation
+                                        cap.targetRotation = rotation
+                                        ana.targetRotation = rotation
+                                        val group = androidx.camera.core.UseCaseGroup.Builder()
+                                            .setViewPort(requireNotNull(pv.viewPort))
+                                            .addUseCase(preview).addUseCase(cap).addUseCase(ana).build()
+                                        provider.unbindAll()
+                                        camera.value = provider.bindToLifecycle(owner, CameraSelector.DEFAULT_BACK_CAMERA, group)
+                                        capture.value = cap
+                                    } catch (failure: Exception) { onNoCamera() }
+                                }
                             }.onFailure { onNoCamera() }
                         }, ContextCompat.getMainExecutor(vc))
                         pv

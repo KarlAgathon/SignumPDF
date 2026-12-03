@@ -260,7 +260,7 @@ fun WorkspaceScreen(scr: Screen.Workspace) {
     LaunchedEffect(s) {
         while (true) {
             kotlinx.coroutines.delay(10_000)
-            if (s.dirty || s.current.overlays.isNotEmpty()) kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { s.persistDraft() }
+            if (s.dirty || s.current.overlays.isNotEmpty()) s.persistDraft()
         }
     }
     // No separate View/Edit/Annotate/Sign modes any more: the document is always shown for reading and the tools
@@ -285,7 +285,7 @@ fun WorkspaceScreen(scr: Screen.Workspace) {
     }
     // in edit mode show editable lines/images of visible pages
     LaunchedEffect(st.mode, s.current.rev, listState.firstVisibleItemIndex) {
-        run {
+        if (!readerIdle) {
             val f = listState.firstVisibleItemIndex
             (f..(f + 2)).filter { it < s.geoms.size }.forEach { loadScan(it) }
         }
@@ -297,8 +297,18 @@ fun WorkspaceScreen(scr: Screen.Workspace) {
         st.pendingPlace = null; st.tool = Tool.SELECT
     }
 
-    val hitJobs = remember(s.current.rev) { android.util.LruCache<Int, List<io.github.karlagathon.signumpdf.pdf.AnnotHit>>(12) }
+    val hitJobs = remember(s.current.rev) { android.util.LruCache<Int, Pair<List<io.github.karlagathon.signumpdf.pdf.LinkObj>, List<io.github.karlagathon.signumpdf.pdf.AnnotHit>>>(12) }
     var tapSequence by remember { mutableIntStateOf(0) }
+    LaunchedEffect(s.current.rev, listState.firstVisibleItemIndex, listState.isScrollInProgress, readerIdle) {
+        ++tapSequence
+        if (!readerIdle || listState.isScrollInProgress) return@LaunchedEffect
+        val rev = s.current.rev
+        for (page in listState.layoutInfo.visibleItemsInfo.map { it.index }) {
+            if (page !in s.geoms.indices || hitJobs.get(page) != null) continue
+            val targets = withContext(Dispatchers.IO) { runCatching { PdfTools.readerTargets(rev, page) }.getOrNull() }
+            if (targets != null && rev == s.current.rev) hitJobs.put(page, targets)
+        }
+    }
     fun onTap(page: Int, x: Float, y: Float) {
         val token = ++tapSequence
         if (st.textSel != null) { st.textSel = null; return }
@@ -308,29 +318,25 @@ fun WorkspaceScreen(scr: Screen.Workspace) {
         if (st.nativeSel != null) return
         val hit = st.overlays.lastOrNull { it.page == page && hitOverlay(it, x, y) }
         if (readerIdle && st.dialog == null) {
-            loadScan(page) { sc ->
-                if (token != tapSequence || !readerIdle) return@loadScan
-                val link = sc.links.firstOrNull { it.bounds.contains(x, y, 2f) }
-                if (link != null) {
-                    if (link.pageIndex != null) scope.launch { listState.animateScrollToItem(link.pageIndex.coerceIn(0, s.geoms.lastIndex)) }
-                    else if (link.uri != null) st.dialog = Dlg.Link(link.uri)
-                    return@loadScan
-                }
-                if (hit != null) return@loadScan
-                val rev = s.current.rev
-                scope.launch {
-                    val hits = hitJobs.get(page) ?: withContext(Dispatchers.IO) {
-                        runCatching { PdfTools.annotations(rev, page) }.getOrDefault(emptyList())
-                    }.also { hitJobs.put(page, it) }
-                    val annotation = hits.lastOrNull { it.bounds.contains(x, y, 3f) }
-                    if (token != tapSequence || rev != s.current.rev || st.dialog != null || st.sheet || st.tool != Tool.SELECT ||
-                        st.textSel != null || st.pendingPlace != null || st.pendingField != null) return@launch
-                    if (annotation == null) fullScreen = !fullScreen
-                    else if (!fullScreen && s.info?.canModify != false) {
+            val rev = s.current.rev
+            scope.launch {
+                val targets = hitJobs.get(page) ?: withContext(Dispatchers.IO) {
+                    runCatching { PdfTools.readerTargets(rev, page) }.getOrNull()
+                }?.also { hitJobs.put(page, it) } ?: return@launch
+                if (token != tapSequence || rev != s.current.rev || listState.isScrollInProgress ||
+                    st.dialog != null || st.sheet || st.tool != Tool.SELECT || st.textSel != null ||
+                    st.pendingPlace != null || st.pendingField != null || showEditingTools || st.mode == WsMode.REDACT) return@launch
+                val link = targets.first.firstOrNull { it.bounds.contains(x, y, 2f) }
+                val annotation = targets.second.lastOrNull { it.bounds.contains(x, y, 3f) }
+                when {
+                    link?.pageIndex != null -> listState.animateScrollToItem(link.pageIndex.coerceIn(0, s.geoms.lastIndex))
+                    link?.uri != null -> st.dialog = Dlg.Link(link.uri)
+                    hit != null -> Unit
+                    annotation == null -> fullScreen = !fullScreen
+                    !fullScreen && s.info?.canAnnotate == true -> {
                         st.annotSel = page to annotation
-                        if (annotation.subtype in setOf("Text", "FreeText") || annotation.contents.isNotBlank()) {
+                        if (annotation.subtype in setOf("Text", "FreeText") || annotation.contents.isNotBlank())
                             st.dialog = Dlg.NoteView(page, annotation)
-                        }
                     }
                 }
             }
@@ -525,7 +531,7 @@ fun WorkspaceScreen(scr: Screen.Workspace) {
                         MenuEntry(App.str(R.string.save_as_format)) { st.dialog = Dlg.SaveFormat },
                         MenuEntry(App.str(R.string.t_print)) { actions.print() },
                         MenuEntry(App.str(R.string.share)) { actions.share() },
-                        if (s.info?.canModify != false) MenuEntry(App.str(R.string.t_sign)) { st.dialog = Dlg.SigChooser } else null,
+                        if (s.info?.canModify == true) MenuEntry(App.str(R.string.t_sign)) { st.dialog = Dlg.SigChooser } else null,
                         MenuEntry(App.str(R.string.search)) { st.dialog = Dlg.Search },
                         MenuEntry(App.str(R.string.outline)) { actions.showOutline() },
                         MenuEntry(App.str(R.string.go_to_page)) { st.dialog = Dlg.GoTo },
@@ -609,7 +615,7 @@ fun WorkspaceScreen(scr: Screen.Workspace) {
                             selMenu = st.textSel?.takeIf { it.page == i && !st.selDragging && st.dialog == null && !st.sheet }?.let { ts ->
                                 {
                                     SelectionMenu(
-                                        color = st.markColor, colorFor = { t -> st.markupColor(t) }, canEdit = s.info?.canModify != false, speaking = speaking,
+                                        color = st.markColor, colorFor = { t -> st.markupColor(t) }, canEdit = s.info?.canModify == true, speaking = speaking,
                                         onComment = { st.dialog = Dlg.Comment(ts) },
                                         onHighlight = { actions.markSelection(ts, MarkupType.HIGHLIGHT, null) },
                                         onUnderline = { actions.markSelection(ts, MarkupType.UNDERLINE, null) },
@@ -629,7 +635,8 @@ fun WorkspaceScreen(scr: Screen.Workspace) {
                                                 if (t.isBlank()) App.toast(App.str(R.string.tts_nothing)) else { App.toast(App.str(R.string.tts_starting)); speaker.value.speak(t) }
                                             }
                                         },
-                                        onTranslate = {
+                                        onTranslate = translate@{
+                                            if (!actions.redactionGate() || s.info?.canCopy != true) return@translate
                                             val t = st.scans[st.scanKey(ts.page)]?.let { sc -> selectionText(sc, ts) }.orEmpty()
                                             if (t.isBlank()) App.toast(App.str(R.string.tts_nothing)) else { st.textSel = null; st.dialog = Dlg.TranslatePick(t) }
                                         },
@@ -672,7 +679,7 @@ fun WorkspaceScreen(scr: Screen.Workspace) {
                         .testTag("viewer_document_options"),
                     icon = Icons.Outlined.KeyboardArrowUp)
                 HorizontalDivider(color = c.separator)
-                val editable = s.info?.canModify != false
+                val editable = s.info?.canModify == true
                 Row(Modifier.fillMaxWidth().testTag("document_speed_dial"), verticalAlignment = Alignment.Top) {
                     SpeedDialButton(Icons.Outlined.SaveAs, stringResource(R.string.save_as), Modifier.weight(1f)) {
                         st.dialog = Dlg.SaveFormat
@@ -685,7 +692,13 @@ fun WorkspaceScreen(scr: Screen.Workspace) {
                     SpeedDialButton(Icons.Outlined.Share, stringResource(R.string.share), Modifier.weight(1f)) { actions.share() }
                 }
             } else Row(verticalAlignment = Alignment.CenterVertically) {
-                if (sel != null && sel.kind != OverlayKind.REDACT && st.pendingPlace == null && st.inlineEdit == null) {
+                if (st.inlineEdit != null) {
+                    ToolButton(Icons.Outlined.Check, stringResource(R.string.done), { actions.applyInline() }, selected = true)
+                } else if (st.nativeSel != null) {
+                    ToolButton(Icons.Outlined.Check, stringResource(R.string.done), {
+                        st.nativeSel?.let { actions.applyNativeImage(it, delete = false) }
+                    }, selected = true)
+                } else if (sel != null && sel.kind != OverlayKind.REDACT && st.pendingPlace == null && st.inlineEdit == null) {
                     ToolButton(Icons.Outlined.Check, stringResource(R.string.done), {
                         if (sel.kind == OverlayKind.WHITEOUT) actions.flattenCover(sel) else {
                             st.selected = null
@@ -701,7 +714,6 @@ fun WorkspaceScreen(scr: Screen.Workspace) {
                 when {
                     st.inlineEdit != null -> {
                         val e = st.inlineEdit!!
-                        ToolButton(Icons.Outlined.Check, stringResource(R.string.apply), { actions.applyInline() })
                         ToolButton(Icons.Outlined.FormatBold, stringResource(R.string.bold), { st.inlineEdit = e.copy(bold = !e.bold) }, selected = e.bold)
                         ToolButton(Icons.Outlined.TextDecrease, stringResource(R.string.smaller), { st.inlineEdit = e.copy(sizeFactor = (e.sizeFactor - 0.1f).coerceAtLeast(0.4f)) })
                         ToolButton(Icons.Outlined.TextIncrease, stringResource(R.string.larger), { st.inlineEdit = e.copy(sizeFactor = (e.sizeFactor + 0.1f).coerceAtMost(4f)) })
@@ -728,7 +740,6 @@ fun WorkspaceScreen(scr: Screen.Workspace) {
                     st.nativeSel != null -> {
                         val n = st.nativeSel!!
                         ToolButton(Icons.Outlined.Print, stringResource(R.string.print_selection), { actions.printSelection(n.page, n.bounds) })
-                        ToolButton(Icons.Outlined.Check, stringResource(R.string.apply), { actions.applyNativeImage(n, delete = false) })
                         ToolButton(Icons.Outlined.Delete, stringResource(R.string.delete), { actions.applyNativeImage(n, delete = true) })
                         ToolButton(Icons.Outlined.AutoFixNormal, stringResource(R.string.cover_white), {
                             val b = n.bounds; st.nativeSel = null

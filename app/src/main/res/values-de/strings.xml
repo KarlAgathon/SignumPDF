@@ -1044,4 +1044,8 @@
     <string name="scan_turn_page">Seite aufgenommen. Bitte umblättern.</string>
     <string name="scan_review_recovery">Einige Scandaten konnten nicht wiederhergestellt werden. Prüfen Sie die verbleibenden Seiten und ihre Reihenfolge.</string>
     <string name="scan_internal_license">OpenCV 4.13.0 · Apache-Lizenz 2.0</string>
+    <string name="native_style_limited">Schrifteinstellungen erfordern eine vollständige, bearbeitbare PDF-Textzeile.</string>
+    <string name="scan_keep_capture">Seite behalten</string>
+    <string name="crop_zoom">Zoom</string>
+    <string name="previous_write_recovered">Ein Speichervorgang wurde unterbrochen. Das wiederhergestellte Dokument enthält die vorherige Version. Wählen Sie unter Speichern unter ein Ziel.</string>
 </resources>

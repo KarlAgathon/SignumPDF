@@ -2,29 +2,44 @@ package io.github.karlagathon.signumpdf.scan
 
 import kotlin.math.abs
 
-/** Gates successive automatic captures until the page leaves the frame or the scene changes. */
+/** Decisions use rectified, exposure-normalized samples. Manual capture always remains available. */
 internal class PageTurnCapture {
-    private var capturedScene: IntArray? = null
-    val waiting get() = capturedScene != null
-    private var changedFrames = 0
+    private var accepted: IntArray? = null
+    val waiting get() = accepted != null
+    private var absentFrames = 0
+    private var clearedView = false
+    private var differentFrames = 0
+    private var movingFrames = 0
 
-    fun canCapture(scene: IntArray?, stable: Boolean): Boolean {
-        val previous = capturedScene ?: return stable && scene != null
-        val changed = scene == null || (previous.size == scene.size &&
-            previous.indices.count { abs(previous[it] - scene[it]) > 18 } >= (previous.size + 2) / 3 &&
-            previous.indices.sumOf { abs(previous[it] - scene[it]) } > previous.size * 12)
-        changedFrames = if (changed) changedFrames + 1 else 0
-        if (changedFrames >= 3) capturedScene = null
-        return false
+    fun canCapture(scene: IntArray?, stable: Boolean, movingPage: Boolean = false): Boolean {
+        val previous = accepted ?: return stable && scene != null
+        if (scene == null) {
+            absentFrames++
+            if (absentFrames >= 5) clearedView = true
+            differentFrames = 0
+            return false
+        }
+        absentFrames = 0
+        if (scene.size != previous.size || scene.isEmpty()) return false
+        val changed = scene.indices.count { abs(scene[it] - previous[it]) > 18 }
+        val difference = scene.indices.sumOf { abs(scene[it] - previous[it]) }
+        val clearlyDifferent = changed * 3 >= scene.size && difference > scene.size * 12
+        val similarNewPage = changed * 20 >= scene.size && difference > scene.size * 2
+        if (movingPage && !stable) movingFrames++
+        differentFrames = if (clearlyDifferent || (movingFrames >= 3 && similarNewPage)) differentFrames + 1 else 0
+        return stable && (clearedView || differentFrames >= 3)
     }
 
     fun captured(scene: IntArray) {
-        capturedScene = scene.copyOf()
-        changedFrames = 0
+        retry()
+        accepted = scene.copyOf()
     }
 
     fun retry() {
-        capturedScene = null
-        changedFrames = 0
+        accepted = null
+        absentFrames = 0
+        clearedView = false
+        differentFrames = 0
+        movingFrames = 0
     }
 }

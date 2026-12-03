@@ -126,6 +126,10 @@ if [ -n "$RAPK" ]; then
     FAIL=1
   fi
   adb exec-out screencap -p > "$OUT/screenshots/22_first_run_language.png"
+  if ! python3 .github/scripts/scanner-release-smoke.py "$OUT" > "$OUT/release-opencv-offline.txt" 2>&1; then
+    cat "$OUT/release-opencv-offline.txt"
+    FAIL=1
+  fi
 else
   echo "::warning::release APK not available for smoke test"; FAIL=1
 fi

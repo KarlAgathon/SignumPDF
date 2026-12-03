@@ -32,7 +32,7 @@ data class InlineEdit(val page: Int, val run: io.github.karlagathon.signumpdf.pd
 sealed interface Dlg {
     data class EditRun(val page: Int, val run: TextRun) : Dlg
     /** Edit exactly the selected text: one part per selected line (run + selected area on that line). */
-    data class EditSel(val page: Int, val text: String, val parts: List<Pair<List<Int>, io.github.karlagathon.signumpdf.pdf.RectF2>>, val scanned: Boolean, val caseOnly: Boolean = false, val revision: java.io.File? = null) : Dlg
+    data class EditSel(val page: Int, val text: String, val parts: List<Pair<List<Int>, io.github.karlagathon.signumpdf.pdf.RectF2>>, val scanned: Boolean, val caseOnly: Boolean = false, val revision: java.io.File? = null, val run: TextRun? = null) : Dlg
     data class NewText(val page: Int, val x: Float, val y: Float, val existing: Overlay?, val dateHint: io.github.karlagathon.signumpdf.pdf.DateHint? = null) : Dlg
     data class Note(val page: Int, val x: Float, val y: Float) : Dlg
     data class Outline(val items: List<OutlineEntry>) : Dlg
@@ -127,6 +127,7 @@ class WsState(val s: DocumentSession, initialMode: WsMode) {
 
     fun update(o: Overlay) { live = null; s.setOverlays(s.current.overlays.map { if (it.id == o.id) o else it }) }
     fun add(o: Overlay) {
+        if (s.info?.canModify != true) { dialog = Dlg.Restricted; return }
         val placed = try {
             when (o.kind) {
                 OverlayKind.SIGNATURE -> o.copy(ref = io.github.karlagathon.signumpdf.sign.SignatureVault.place(o.ref, s.dir))
@@ -144,7 +145,6 @@ class WsState(val s: DocumentSession, initialMode: WsMode) {
             io.github.karlagathon.signumpdf.ui.App.fail(failure)
             return
         }
-        if (s.info?.canModify != true) { dialog = Dlg.Restricted; return }
         s.setOverlays(s.current.overlays + placed)
         selected = placed.id
     }

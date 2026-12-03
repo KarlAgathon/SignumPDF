@@ -1044,4 +1044,8 @@
     <string name="scan_turn_page">Stranica je snimljena. Okrenite stranicu.</string>
     <string name="scan_review_recovery">Dio podataka nije vraćen. Pregledajte spremljene stranice i njihov redoslijed.</string>
     <string name="scan_internal_license">OpenCV 4.13.0 · licencija Apache 2.0</string>
+    <string name="native_style_limited">Za postavke fonta potreban je cijeli redak izvornog PDF teksta koji se može uređivati.</string>
+    <string name="scan_keep_capture">Zadrži stranicu</string>
+    <string name="crop_zoom">Uvećanje</string>
+    <string name="previous_write_recovered">Prethodno spremanje je prekinuto. Otvorena je verzija dokumenta prije tog spremanja. Odaberite odredište pomoću opcije Spremi kao.</string>
 </resources>

@@ -1044,4 +1044,8 @@
     <string name="scan_turn_page">Страница је снимљена. Окрените страницу.</string>
     <string name="scan_review_recovery">Дио података није враћен. Прегледајте сачуване странице и њихов редослијед.</string>
     <string name="scan_internal_license">OpenCV 4.13.0 · лиценца Apache 2.0</string>
+    <string name="native_style_limited">За подешавање фонта потребан је цео ред изворног PDF текста који може да се мења.</string>
+    <string name="scan_keep_capture">Задржи страницу</string>
+    <string name="crop_zoom">Увећање</string>
+    <string name="previous_write_recovered">Претходно чување је прекинуто. Отворена је верзија документа пре тог чувања. Изаберите одредиште помоћу опције Сачувај као.</string>
 </resources>

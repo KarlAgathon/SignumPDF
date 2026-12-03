@@ -61,6 +61,7 @@ import io.github.karlagathon.signumpdf.R
 import io.github.karlagathon.signumpdf.data.Sessions
 import io.github.karlagathon.signumpdf.io.FileIO
 import io.github.karlagathon.signumpdf.pdf.PdfTools
+import io.github.karlagathon.signumpdf.pdf.PdfEngine
 import io.github.karlagathon.signumpdf.ui.App
 import io.github.karlagathon.signumpdf.ui.Screen
 import io.github.karlagathon.signumpdf.ui.WsMode
@@ -101,7 +102,7 @@ fun PagesScreen(sessionId: String) {
     BackHandler { leave() }
 
     fun op(block: (File, File) -> Unit, after: () -> Unit = {}) {
-        App.launchBusy(App.str(R.string.applying)) { s.commitNative(op = block); after() }
+        App.launchBusy(App.str(R.string.applying)) { s.commitPages(App.appCtx, block); after() }
     }
 
     val insertPdf = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
@@ -109,16 +110,24 @@ fun PagesScreen(sessionId: String) {
         App.launchBusy(App.str(R.string.applying)) {
             val (f, _) = copyTemp(uri)
             val at = (sel.maxOrNull() ?: (n - 1)) + 1
-            try { s.commitNative { a, b -> PdfTools.insertFrom(a, f, b, at) } } finally { f.delete() }
+            try {
+                withContext(Dispatchers.IO) {
+                    if (PdfEngine.info(f).encrypted) throw io.github.karlagathon.signumpdf.data.ProtectionUnavailable()
+                }
+                s.commitPages(App.appCtx) { a, b -> PdfTools.insertFrom(a, f, b, at) } } finally { f.delete() }
             sel.clear()
         }
     }
     val saveExtract = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/pdf")) { uri ->
         val f = pendingExtract ?: return@rememberLauncherForActivityResult
         if (uri != null) App.launchBusy(App.str(R.string.saving)) {
-            withContext(Dispatchers.IO) { FileIO.writeToUri(App.appCtx, f, uri); f.delete() }
-            App.toast(App.str(R.string.saved))
-        }
+            try {
+                s.requireReadableOutput()
+                s.requireAccess(io.github.karlagathon.signumpdf.data.DocumentAccess.COPY)
+                withContext(Dispatchers.IO) { FileIO.writeToUri(App.appCtx, f, uri) }
+                App.toast(App.str(R.string.saved))
+            } finally { f.delete() }
+        } else f.delete()
         pendingExtract = null
     }
     val splitTree = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocumentTree()) { tree ->
@@ -128,16 +137,19 @@ fun PagesScreen(sessionId: String) {
         App.launchBusy(App.str(R.string.splitting)) {
             var ok = 0
             val base = FileIO.baseName(s.name)
-            groups.forEachIndexed { i, g ->
+            s.requireAccess(io.github.karlagathon.signumpdf.data.DocumentAccess.COPY)
+            val snapshot = s.exportCurrent(App.appCtx, true)
+            try { groups.forEachIndexed { i, g ->
                 App.busy = App.busy?.copy(fraction = i.toFloat() / groups.size)
                 val f = File(App.appCtx.cacheDir, "tmp/split_${System.nanoTime()}.pdf").apply { parentFile?.mkdirs() }
                 withContext(Dispatchers.IO) {
-                    PdfTools.extract(s.current.rev, f, g)
+                    PdfTools.extract(snapshot, f, g)
                     val label = if (g.size == 1) "${g[0] + 1}" else "${g.first() + 1}-${g.last() + 1}"
                     if (writeIntoTree(tree, "$base-p$label.pdf", f)) ok++
                     f.delete()
                 }
             }
+            } finally { snapshot.delete() }
             App.toast(App.str(R.string.split_done, ok, groups.size))
         }
     }
@@ -199,7 +211,10 @@ fun PagesScreen(sessionId: String) {
                 val pages = sel.sorted()
                 App.launchBusy(App.str(R.string.applying)) {
                     val f = File(App.appCtx.cacheDir, "tmp/extract_${System.nanoTime()}.pdf").apply { parentFile?.mkdirs() }
-                    withContext(Dispatchers.IO) { PdfTools.extract(s.current.rev, f, pages) }
+                    s.requireAccess(io.github.karlagathon.signumpdf.data.DocumentAccess.COPY)
+                    val snapshot = s.exportCurrent(App.appCtx, true)
+                    try { withContext(Dispatchers.IO) { PdfTools.extract(snapshot, f, pages) } }
+                    finally { snapshot.delete() }
                     pendingExtract = f
                     saveExtract.launch(FileIO.baseName(s.name) + "-extract.pdf")
                 }

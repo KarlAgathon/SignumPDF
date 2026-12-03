@@ -34,7 +34,10 @@ import java.util.concurrent.atomic.AtomicLongArray
 /** Records only aggregate numeric samples and enumerated operation/outcome codes. */
 internal object Diagnostics {
     enum class Operation { PDF_OPEN, PDF_EDIT, TEXT_CASE, PDF_SAVE, SCAN_IMPORT, SCAN_SAVE, SCAN_SHARE,
-        SCAN_EXTERNAL_FLOW, OCR, EXPORT, SHARE_PREPARE, PRINT_PREPARE, COMPRESS, BACKUP, RESTORE }
+        SCAN_EXTERNAL_FLOW, OCR, EXPORT, SHARE_PREPARE, PRINT_PREPARE, COMPRESS, BACKUP, RESTORE, OPENCV_INIT, SIGNUM_CAPTURE }
+    enum class ScanEvent { GOOGLE_SELECTED, SIGNUM_SELECTED, CAMERA_DENIED_OR_UNAVAILABLE,
+        GOOGLE_UNAVAILABLE, AUTOMATIC_ATTEMPT, MANUAL_ATTEMPT, QUALITY_REJECTED, MANUAL_QUALITY_OVERRIDE,
+        DUPLICATE_WAIT, QUEUE_ONE, UNDER_4_MP, FROM_4_TO_12_MP, AT_LEAST_12_MP }
     enum class Route { HOME, TOOLS, SETTINGS, SCAN, WORKSPACE, PAGES, READ, CONVERT, FILE_TOOL, OTHER }
     enum class Outcome { SUCCESS, FAILURE, CANCELLED, UNSUPPORTED, INTERRUPTED }
     enum class Coverage(val hours: Int) { CURRENT(0), DAY(24), WEEK(168) }
@@ -72,6 +75,7 @@ internal object Diagnostics {
         val cpuStart = Process.getElapsedCpuTime()
         val frames = AtomicLongArray(FRAME_BUCKETS)
         val missed = AtomicLongArray(3)
+        val scanEvents = LongArray(ScanEvent.entries.size)
         val routes = IntArray(Route.entries.size)
         val ops = Array(Operation.entries.size) { LongArray(Outcome.entries.size + 2) }
         val refresh = activity.window.decorView.display?.refreshRate?.takeIf { it > 0 }
@@ -124,6 +128,11 @@ internal object Diagnostics {
             put("battery_start_percent", batteryStart ?: JSONObject.NULL)
             put("battery_end_percent", batteryEnd ?: JSONObject.NULL)
             put("charging", charging ?: JSONObject.NULL)
+            put("scanner", JSONObject().apply {
+                ScanEvent.entries.forEach { event ->
+                    scanEvents[event.ordinal].takeIf { it > 0 }?.let { put(event.name, it) }
+                }
+            })
             put("operations", JSONObject().apply {
                 Operation.entries.forEach { op ->
                     val samples = ops[op.ordinal]
@@ -225,6 +234,10 @@ internal object Diagnostics {
 
     private var scanStart: Pair<Long, Long>? = null
     private var returnedScan: Triple<Long, Long, Outcome>? = null
+
+    fun scanEvent(event: ScanEvent) {
+        if (enabled) session?.scanEvents?.let { it[event.ordinal]++ }
+    }
 
     fun externalScanOpened() {
         if (enabled) scanStart = generation to SystemClock.elapsedRealtime()
@@ -508,6 +521,12 @@ internal object Diagnostics {
                     Route.entries.forEach { route ->
                         val visits = combined.sumOf { it.optJSONArray("routes")?.optInt(route.ordinal) ?: 0 }
                         if (visits > 0) appendLine("${route.name} visits=$visits")
+                    }
+                    appendLine("\n[SCANNER]")
+                    appendLine("opencv_packaged=4.13.0")
+                    ScanEvent.entries.forEach { event ->
+                        val total = combined.sumOf { it.optJSONObject("scanner")?.optLong(event.name) ?: 0L }
+                        if (total > 0) appendLine("${event.name}=$total")
                     }
                     appendLine("\n[OPERATIONS]")
                     Operation.entries.forEach { op ->

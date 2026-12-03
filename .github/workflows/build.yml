@@ -231,7 +231,7 @@ jobs:
           ram-size: 3072M
           disk-size: 4096M
           disable-animations: true
-          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back emulated
           script: bash .github/scripts/emulator-tests.sh
       - uses: actions/upload-artifact@v4
         if: always()

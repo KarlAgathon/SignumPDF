@@ -99,6 +99,9 @@ object App {
     fun launchBusy(text: String, block: suspend CoroutineScope.() -> Unit): Job =
         launchBusy(text, null, block)
 
+    private class OperationStopped(val result: Diagnostics.Outcome) : RuntimeException()
+    internal fun stopOperation(outcome: Diagnostics.Outcome): Nothing = throw OperationStopped(outcome)
+
     private val activeJobs = linkedMapOf<Job, Busy>()
 
     internal fun launchBusy(text: String, operation: Diagnostics.Operation?, block: suspend CoroutineScope.() -> Unit): Job {
@@ -111,6 +114,8 @@ object App {
             var outcome = Diagnostics.Outcome.SUCCESS
             try {
                 block()
+            } catch (e: OperationStopped) {
+                outcome = e.result
             } catch (e: kotlinx.coroutines.CancellationException) {
                 outcome = Diagnostics.Outcome.CANCELLED
                 toast(str(R.string.cancelled))
@@ -148,7 +153,8 @@ object App {
 
     internal fun handle(r: OpenResult, then: (DocumentSession) -> Unit) {
         when (r) {
-            is OpenResult.Ok -> { then(r.session); if (r.session.openedFromCopy) info = str(R.string.opened_recent_copy) }
+            is OpenResult.Ok -> { then(r.session); if (r.session.interruptedWriteRecovered) info = str(R.string.previous_write_recovered)
+                else if (r.session.openedFromCopy) info = str(R.string.opened_recent_copy) }
             is OpenResult.NeedPassword -> passwordRequest = PasswordRequest(r.pending, false, then)
             is OpenResult.Error -> toast(
                 when (r.reason) {

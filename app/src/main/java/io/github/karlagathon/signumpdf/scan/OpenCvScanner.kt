@@ -11,7 +11,12 @@ import kotlin.math.*
 internal object OpenCvScanner {
     private var ready = false
     @Synchronized fun initialize(): Boolean {
-        if (!ready) ready = try { OpenCVLoader.initLocal() } catch (_: LinkageError) { false }
+        if (!ready) ready = try {
+            if (!OpenCVLoader.initLocal()) false else {
+                val probe = Mat.ones(2, 2, CvType.CV_8UC1)
+                try { Core.countNonZero(probe) == 4 } finally { probe.release() }
+            }
+        } catch (_: LinkageError) { false } catch (_: RuntimeException) { false }
         return ready
     }
 

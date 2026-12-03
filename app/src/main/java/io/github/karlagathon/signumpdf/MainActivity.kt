@@ -112,7 +112,11 @@ class MainActivity : FragmentActivity() {
 
     override fun onStart() {
         super.onStart()
-        if (io.github.karlagathon.signumpdf.ui.lock.AppLock.shouldRelockOnReturn(android.os.SystemClock.elapsedRealtime())) App.locked = true
+        if (io.github.karlagathon.signumpdf.ui.lock.AppLock.shouldRelockOnReturn(android.os.SystemClock.elapsedRealtime())) {
+            io.github.karlagathon.signumpdf.sign.SignatureVault.clearCache()
+            io.github.karlagathon.signumpdf.ui.workspace.OverlayRender.forget()
+            App.locked = true
+        }
     }
     override fun onDestroy() { if (App.activity === this) App.activity = null; super.onDestroy() }
 

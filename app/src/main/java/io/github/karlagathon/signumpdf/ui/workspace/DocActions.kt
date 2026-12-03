@@ -56,6 +56,7 @@ class DocActions(val st: WsState, val ctx: Context) {
      */
     internal fun redactionGate(): Boolean {
         if (!s.pendingRedaction) return true
+        closeAfterSave = false
         st.dialog = Dlg.RedactPending
         return false
     }
@@ -71,8 +72,8 @@ class DocActions(val st: WsState, val ctx: Context) {
     private var signedWarned = false
 
     fun requestSave() {
+        if (!redactionGate()) return
         if (closeAfterSave && (!s.sourceWritable || s.sourceUri == null)) { saveAs(); return }
-        if (!redactionGate()) { closeAfterSave = false; return }
         warnSignedEdit()
         if (s.dirty && s.sourceUri != null && s.sourceWritable) st.dialog = Dlg.Save
         else st.dialog = Dlg.SaveFormat
@@ -235,9 +236,13 @@ class DocActions(val st: WsState, val ctx: Context) {
     }
 
     fun applyNativeImage(n: NativeSel, delete: Boolean) {
-        st.nativeSel = null
-        App.launchBusy(App.str(R.string.applying)) {
-            val ok = runCatching {
+        if (!delete && n.bounds == (n.graphic?.bounds ?: n.img.bounds)) {
+            st.nativeSel = null
+            st.tool = Tool.SELECT
+            return
+        }
+        App.launchBusy(App.str(R.string.applying), Diagnostics.Operation.PDF_EDIT) {
+
                 if (n.graphic != null) s.commitNative(label = io.github.karlagathon.signumpdf.data.HistoryLabel(if (delete) R.string.object_removed else R.string.object_moved, n.page)) { a, b ->
                     if (n.graphic.requiresInlining) {
                         val expanded = File.createTempFile("graphic_", ".pdf", s.dir)
@@ -250,8 +255,9 @@ class DocActions(val st: WsState, val ctx: Context) {
                     } else io.github.karlagathon.signumpdf.pdf.Graphics.transform(a, b, n.graphic, if (delete) null else n.bounds)
                 }
                 else s.commitNative { a, b -> PdfEngine.transformImage(a, b, n.page, n.img.opIndex, if (delete) null else n.bounds) }
-            }.isSuccess
-            App.toast(App.str(if (!ok) R.string.err_unsupported_edit else if (n.graphic != null) (if (delete) R.string.object_removed else R.string.object_moved) else if (delete) R.string.image_removed else R.string.image_moved))
+            st.nativeSel = null
+            st.tool = Tool.SELECT
+            App.toast(App.str(if (n.graphic != null) (if (delete) R.string.object_removed else R.string.object_moved) else if (delete) R.string.image_removed else R.string.image_moved))
         }
     }
 
@@ -350,7 +356,7 @@ class DocActions(val st: WsState, val ctx: Context) {
             var skipped = 0
             val confs = ArrayList<Float>()
             val rev = s.current.rev
-            val r = s.renderer ?: return@launchBusy
+            val r = s.renderer ?: throw java.io.IOException("No page renderer")
             pages.forEachIndexed { i, p ->
                 ensureActive()
                 App.busy = App.busy?.copy(text = App.str(R.string.ocr_page, p + 1, s.geoms.size), fraction = i.toFloat() / pages.size)
@@ -364,7 +370,7 @@ class DocActions(val st: WsState, val ctx: Context) {
                 }
                 val g = s.geoms[p]
                 val k = 2200f / max(g.width, g.height)
-                val bmp = withContext(Dispatchers.IO) { r.renderBlocking(p, (g.width * k).roundToInt(), (g.height * k).roundToInt(), print = true) } ?: return@forEachIndexed
+                val bmp = withContext(Dispatchers.IO) { r.renderBlocking(p, (g.width * k).roundToInt(), (g.height * k).roundToInt(), print = true) } ?: throw java.io.IOException("Page render failed")
                 val res = OcrEngine.recognize(bmp, 1f / k)
                 bmp.recycle()
                 val recognized = if (output == OcrOutput.SEARCHABLE) res.words.ifEmpty { res.lines } else res.lines
@@ -374,10 +380,13 @@ class DocActions(val st: WsState, val ctx: Context) {
             App.busy = Busy(App.str(R.string.ocr_writing), null, null)
             val total = lines.values.sumOf { it.size }
             val lowConf = confs.isNotEmpty() && confs.average() < 0.6
-            if (total == 0) { App.info = App.str(if (skipped > 0) R.string.ocr_nothing_skipped else R.string.ocr_no_text); return@launchBusy }
+            if (total == 0) { App.info = App.str(if (skipped > 0) R.string.ocr_nothing_skipped else R.string.ocr_no_text); App.stopOperation(Diagnostics.Outcome.UNSUPPORTED) }
             when (output) {
                 OcrOutput.SEARCHABLE -> {
-                    s.commitNative { a, b -> PdfTools.addOcrLayer(a, b, lines) }
+                    s.commitNative { a, b ->
+                        PdfTools.addOcrLayer(a, b, lines)
+                        check(PdfTools.pageTexts(b).filterIndexed { page, _ -> page in lines.keys }.any { it.isNotBlank() })
+                    }
                     // verify the text layer is really extractable now
                     val ok = withContext(Dispatchers.IO) { PdfTools.pageTexts(s.current.rev).filterIndexed { i, _ -> i in lines.keys }.any { it.isNotBlank() } }
                     App.toast(App.str(R.string.ocr_done_searchable, lines.size, total) +
@@ -454,13 +463,7 @@ class DocActions(val st: WsState, val ctx: Context) {
 
     fun embedOverlays(then: () -> Unit) {
         if (!redactionGate()) return
-        if (s.current.overlays.isEmpty()) { then(); return }
-        App.launchBusy(App.str(R.string.applying)) {
-            val out = s.exportCurrent(ctx, stampSignatures = false)
-            s.commitNative { _, b -> out.copyTo(b, overwrite = true); out.delete() }
-            s.setOverlays(emptyList())
-            then()
-        }
+        then()
     }
 
     /** Applies all redaction marks into a NEW verified copy and opens it; the working document is unchanged. */
@@ -513,9 +516,9 @@ class DocActions(val st: WsState, val ctx: Context) {
     fun printSelection(page: Int, bounds: RectF2) {
         if (!redactionGate()) return
         val activity = App.activity ?: return
-        if (s.info?.canPrint == false) { st.dialog = Dlg.Restricted; return }
+        if (s.info?.canPrint != true) { st.dialog = Dlg.Restricted; return }
         App.launchBusy(App.str(R.string.preparing)) {
-            val current = s.exportCurrent(ctx, stampSignatures = !Prefs.flattenOnSave)
+            val current = s.authorizedWorkingCopy(ctx, DocumentAccess.PRINT, !Prefs.flattenOnSave)
             val clipped = File(ctx.cacheDir, "selection_${System.nanoTime()}.pdf")
             try {
                 withContext(Dispatchers.IO) { PdfTools.cropSelection(current, clipped, page, bounds) }
@@ -538,9 +541,11 @@ class DocActions(val st: WsState, val ctx: Context) {
         val sc = st.scans[st.scanKey(sel.page)] ?: return
         val lines = selectionLines(sc, sel)
         val color = st.markupColor(type)
-        st.textSel = null
-        App.launchBusy(App.str(R.string.applying)) {
+        App.launchBusy(App.str(R.string.applying), Diagnostics.Operation.PDF_EDIT) {
             s.commitNative(access = DocumentAccess.ANNOTATE) { a, b -> PdfTools.addMarkup(a, b, sel.page, lines, type, color, comment) }
+            st.textSel = null
+            if (st.dialog is Dlg.Comment) st.dialog = null
+            st.tool = Tool.SELECT
         }
     }
 
@@ -549,14 +554,20 @@ class DocActions(val st: WsState, val ctx: Context) {
     fun eraseSelection(sel: TextSel) = editSelection(sel, erase = true)
 
     fun deleteAnnotation(page: Int, a: io.github.karlagathon.signumpdf.pdf.AnnotHit) {
-        st.annotSel = null
-        if (s.info?.canModify == false) { st.dialog = Dlg.Restricted; return }
-        App.launchBusy(App.str(R.string.applying)) { s.commitNative { x, y -> PdfTools.deleteAnnotation(x, y, page, a.index) } }
+        App.launchBusy(App.str(R.string.applying), Diagnostics.Operation.PDF_EDIT) {
+            s.commitNative(access = DocumentAccess.ANNOTATE) { x, y -> PdfTools.deleteAnnotation(x, y, page, a.index) }
+            st.annotSel = null
+            if (st.dialog is Dlg.NoteView) st.dialog = null
+        }
     }
 
     fun setNoteText(page: Int, a: io.github.karlagathon.signumpdf.pdf.AnnotHit, text: String) {
-        st.annotSel = null
-        App.launchBusy(App.str(R.string.applying)) { s.commitNative { x, y -> PdfTools.setAnnotationText(x, y, page, a.index, text) } }
+        App.launchBusy(App.str(R.string.applying), Diagnostics.Operation.PDF_EDIT) {
+            s.commitNative(access = DocumentAccess.ANNOTATE) { x, y -> PdfTools.setAnnotationText(x, y, page, a.index, text) }
+            st.annotSel = null
+            st.dialog = null
+            st.tool = Tool.SELECT
+        }
     }
 
     /**
@@ -591,7 +602,7 @@ class DocActions(val st: WsState, val ctx: Context) {
                 val revision = s.current.rev
                 runCatching {
                     val direct = io.github.karlagathon.signumpdf.pdf.Graphics.objectAt(revision, page, x, y)
-                    if (s.info?.canModify == false) return@runCatching direct
+                    if (s.info?.canModify != true) return@runCatching direct
                     val expanded = File.createTempFile("graphic_", ".pdf", s.dir)
                     try {
                         if (!PdfTools.inlineForms(revision, expanded, page)) direct
@@ -608,7 +619,7 @@ class DocActions(val st: WsState, val ctx: Context) {
     }
 
     fun flattenCover(cover: io.github.karlagathon.signumpdf.pdf.Overlay) {
-        if (s.info?.canModify == false) { st.dialog = Dlg.Restricted; return }
+        if (s.info?.canModify != true) { st.dialog = Dlg.Restricted; return }
         App.launchBusy(App.str(R.string.applying)) {
             val color = withContext(Dispatchers.IO) {
                 val geom = s.geoms[cover.page]
@@ -647,7 +658,7 @@ class DocActions(val st: WsState, val ctx: Context) {
     /** Eraser "delete for real": text, drawings and picture pixels under the white box are removed. */
     fun eraseArea(o: io.github.karlagathon.signumpdf.pdf.Overlay) {
         st.selected = null
-        if (s.info?.canModify == false) { st.dialog = Dlg.Restricted; return }
+        if (s.info?.canModify != true) { st.dialog = Dlg.Restricted; return }
         val area = RectF2(o.cx - o.w / 2, o.cy - o.h / 2, o.cx + o.w / 2, o.cy + o.h / 2)
         App.launchBusy(App.str(R.string.applying)) {
             var res: io.github.karlagathon.signumpdf.pdf.EraseResult? = null
@@ -686,7 +697,7 @@ class DocActions(val st: WsState, val ctx: Context) {
         val text = selectionText(cached, n)
         val lineRects = selectionLines(cached, n)
         if (!caseOnly) st.textSel = null
-        if (s.info?.canModify == false) { st.dialog = Dlg.Restricted; return }
+        if (s.info?.canModify != true) { st.dialog = Dlg.Restricted; return }
         App.launchBusy(App.str(R.string.loading)) {
             fun overlap(a: io.github.karlagathon.signumpdf.pdf.RectF2, b: io.github.karlagathon.signumpdf.pdf.RectF2) =
                 maxOf(0f, minOf(a.right, b.right) - maxOf(a.left, b.left)) * maxOf(0f, minOf(a.bottom, b.bottom) - maxOf(a.top, b.top))
@@ -707,7 +718,7 @@ class DocActions(val st: WsState, val ctx: Context) {
                 return@launchBusy
             }
             val d = Dlg.EditSel(sel.page, text, ok.map { it.second!!.opIndices to it.first }, ok.any { it.second!!.invisible },
-                caseOnly, if (caseOnly) s.current.rev else null)
+                caseOnly, s.current.rev, ok.singleOrNull()?.second)
             if (erase) saveSelectionEdit(d, "", null) else st.dialog = d
         }
     }
@@ -718,16 +729,20 @@ class DocActions(val st: WsState, val ctx: Context) {
         App.launchBusy(App.str(R.string.applying), if (d.caseOnly) Diagnostics.Operation.TEXT_CASE else Diagnostics.Operation.PDF_EDIT) {
             var res: io.github.karlagathon.signumpdf.pdf.EditResult? = null
             s.commitNative { src, out ->
-                if (d.revision != null && src != d.revision) throw io.github.karlagathon.signumpdf.pdf.UnsupportedEditException("text changed")
+                if (d.revision != null && src != d.revision) {
+                    throw io.github.karlagathon.signumpdf.pdf.UnsupportedEditException("text changed")
+                }
                 var cur = src
                 d.parts.forEachIndexed { i, (ops, rect) ->
                     val next = if (i == d.parts.size - 1) out else File(out.parentFile, out.nameWithoutExtension + "_p$i.pdf")
                     val r = PdfEngine.replaceInRun(cur, next, d.page, ops, rect, if (i == 0) clean else "", if (i == 0) format else null, strictNative = d.caseOnly)
+                    if (!r.verified) throw io.github.karlagathon.signumpdf.pdf.UnsupportedEditException("unverified selection")
                     if (i == 0) res = r
                     if (cur != src) cur.delete()
                     cur = next
                 }
             }
+            if (st.dialog == d) st.dialog = null
             if (d.caseOnly) st.textSel = null
             val r = res ?: return@launchBusy
             when {
@@ -764,15 +779,19 @@ class DocActions(val st: WsState, val ctx: Context) {
     /** Writes the inline edit into the PDF (real content change, verified by re-extraction). */
     fun applyInline() {
         val e = st.inlineEdit ?: return
-        st.inlineEdit = null
         val styled = e.bold != e.run.fontName.contains("Bold", true) || e.sizeFactor != 1f || e.color != null
-        if (e.text == e.run.text && !styled) return
+        if (e.text == e.run.text && !styled) {
+            st.inlineEdit = null
+            return
+        }
         App.launchBusy(App.str(R.string.applying)) {
             var res: io.github.karlagathon.signumpdf.pdf.EditResult? = null
             s.commitNative { src, out ->
                 res = PdfEngine.replaceText(src, out, e.page, e.run.opIndices, e.text,
                     format = if (styled) io.github.karlagathon.signumpdf.pdf.TextFormat(e.bold, e.sizeFactor, e.color) else null)
+                if (res?.verified != true) throw io.github.karlagathon.signumpdf.pdf.UnsupportedEditException("unverified text")
             }
+            st.inlineEdit = null
             val r = res ?: return@launchBusy
             when {
                 !r.verified -> App.info = App.str(R.string.edit_verify_warn)

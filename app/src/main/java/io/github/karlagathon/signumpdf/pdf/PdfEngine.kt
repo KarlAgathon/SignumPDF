@@ -178,7 +178,10 @@ object PdfEngine {
         val runs = pairs.map { it.first }
         val chars = selectableChars(d, pageIndex, g)
         val imgs = sc.images.map { ImageObj(it.opIndex, it.bounds, it.pxW, it.pxH) }
-        val links = runCatching {
+        PageScan(runs, imgs, pageLinks(page, g), runs.isNotEmpty() || sc.nestedTextSeen, chars)
+    }
+
+    internal fun pageLinks(page: PDPage, g: PageGeom): List<LinkObj> = runCatching {
             page.annotations.filterIsInstance<PDAnnotationLink>().mapNotNull { l ->
                 val r = l.rectangle ?: return@mapNotNull null
                 val p1 = g.toDisplay(r.lowerLeftX, r.lowerLeftY); val p2 = g.toDisplay(r.upperRightX, r.upperRightY)
@@ -190,8 +193,6 @@ object PdfEngine {
                 }
             }
         }.getOrDefault(emptyList())
-        PageScan(runs, imgs, links, runs.isNotEmpty() || sc.nestedTextSeen, chars)
-    }
 
     // ---------------------------------------------------------------- native content editing
 

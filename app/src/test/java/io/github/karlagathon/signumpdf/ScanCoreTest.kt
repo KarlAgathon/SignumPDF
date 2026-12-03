@@ -139,6 +139,33 @@ class ScanCoreTest {
         assertTrue(state.canCapture(second, stable = true))
     }
 
+    @Test fun passingHandDoesNotRearmStationaryPageButRemovalAllowsIntentionalDuplicate() {
+        val gate = io.github.karlagathon.signumpdf.scan.PageTurnCapture()
+        val page = IntArray(192) { (it % 32) - 16 }
+        val occlusion = IntArray(192) { 100 - it % 80 }
+        gate.captured(page)
+        repeat(5) { org.junit.Assert.assertFalse(gate.canCapture(occlusion, stable = false)) }
+        repeat(8) { org.junit.Assert.assertFalse(gate.canCapture(page, stable = true)) }
+        repeat(5) { org.junit.Assert.assertFalse(gate.canCapture(null, stable = false)) }
+        assertTrue(gate.canCapture(page, stable = true))
+    }
+
+    @Test fun googleEdgeCheckKeepsMonochromeHeadersAndOutsideMarks() {
+        val w = 500
+        val h = 500
+        fun crop(rgb: Int, marked: Boolean): FloatArray {
+            val image = IntArray(w*h) { if (it / w < 20) rgb else -1 }
+            if (marked) image[10*w+33] = android.graphics.Color.BLACK
+            return io.github.karlagathon.signumpdf.scan.GoogleScanEdges.crop(image,w,h)
+        }
+        val unchanged = floatArrayOf(0f,0f,1f,0f,1f,1f,0f,1f)
+        org.junit.Assert.assertArrayEquals(unchanged, crop(0xff242424.toInt(),false), 0f)
+        org.junit.Assert.assertArrayEquals(unchanged, crop(0xff604530.toInt(),true), 0f)
+        val cleanBorder = crop(0xff604530.toInt(),false)
+        assertTrue(cleanBorder[1] > .02f && cleanBorder[1] < .04f)
+        assertEquals(1f,cleanBorder[5],0f)
+    }
+
     @Test fun idCardFrontAndBackOnOneA4Page() {
         val card = IntArray(856 * 540) { 0xFF336699.toInt() } to intArrayOf(856, 540)
         val (p, w, h) = ScanEnhance.idCardPage(card, card)

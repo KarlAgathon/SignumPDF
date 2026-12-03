@@ -103,20 +103,74 @@ object FileIO {
         f.inputStream().use { val b = ByteArray(1024); val n = it.read(b); String(b, 0, maxOf(0, n), Charsets.ISO_8859_1).contains("%PDF-") }
     }.getOrDefault(false)
 
-    /** Writes [src] to the content URI and verifies the written length when the provider reports it. */
-    fun writeToUri(ctx: Context, src: File, uri: Uri) {
-        val os = runCatching { ctx.contentResolver.openOutputStream(uri, "wt") }.getOrNull()
-            ?: ctx.contentResolver.openOutputStream(uri, "w") ?: throw IOException("cannot write")
-        os.use { out -> src.inputStream().use { it.copyTo(out, 64 * 1024) } }
-        val written = ctx.contentResolver.openInputStream(uri)?.use { it.sha256() }
-            ?: throw IOException("Destination cannot be verified")
-        if (!src.inputStream().use { it.sha256() }.contentEquals(written)) throw IOException("Destination verification failed")
+    private fun beforeWrite(ctx: Context, uri: Uri): File {
+        val key = uri.toString().byteInputStream().use { it.sha256() }.joinToString("") { "%02x".format(it) }
+        return File(File(ctx.noBackupFilesDir, "pending-writes"), key)
+    }
+
+    /** If a provider write was interrupted, reopening the same URI can recover its prior contents. */
+    @Synchronized fun recoverInterrupted(ctx: Context, uri: Uri, destination: File): Boolean {
+        val backup = beforeWrite(ctx, uri)
+        if (!backup.isFile) return false
+        val expected = File(backup.parentFile, backup.name + ".digest")
+        val actual = runCatching { ctx.contentResolver.openInputStream(uri)?.use { it.sha256() } }.getOrNull()
+        if (actual != null && ((expected.isFile && expected.readBytes().contentEquals(actual)) ||
+                    backup.inputStream().use { it.sha256() }.contentEquals(actual))) {
+            backup.delete()
+            expected.delete()
+            return false
+        }
+        if (!looksLikePdf(backup)) return false
+        backup.copyTo(destination, overwrite = true)
+        return true
+    }
+
+    /** Keep the pre-write bytes across provider failures, short writes and process death. */
+    @Synchronized fun writeToUri(ctx: Context, src: File, uri: Uri) {
+        val expected = src.inputStream().use { it.sha256() }
+        val backup = beforeWrite(ctx, uri)
+        val directory = requireNotNull(backup.parentFile).apply { mkdirs() }
+        val journal = File(directory, backup.name + ".digest")
+        if (!backup.exists()) {
+            val stage = File.createTempFile("previous-", ".tmp", directory)
+            try {
+                val input = ctx.contentResolver.openInputStream(uri) ?: throw IOException("Destination unreadable")
+                input.use { from ->
+                    stage.outputStream().use { out ->
+                        from.copyTo(out)
+                        out.fd.sync()
+                    }
+                }
+                check(stage.renameTo(backup))
+            } finally { stage.delete() }
+        }
+        fun writeVerified(file: File, digest: ByteArray) {
+            val resolver = ctx.contentResolver
+            val stream = resolver.openOutputStream(uri, "wt") ?: throw IOException("Destination unwritable")
+            stream.use { out -> file.inputStream().use { it.copyTo(out) } }
+            val saved = resolver.openInputStream(uri)?.use { it.sha256() }
+            if (saved == null || !saved.contentEquals(digest)) throw IOException("Destination verification failed")
+        }
+        journal.replaceDurably(expected)
+        try {
+            writeVerified(src, expected)
+        } catch (failure: Exception) {
+            // If rollback also fails, preserve the original inside private storage for a later retry.
+            try {
+                writeVerified(backup, backup.inputStream().use { it.sha256() })
+                backup.delete()
+                journal.delete()
+            } catch (rollback: Exception) { failure.addSuppressed(rollback) }
+            throw failure
+        }
+        backup.delete()
+        journal.delete()
     }
 
     fun shareUri(ctx: Context, file: File): Uri = FileProvider.getUriForFile(ctx, ctx.packageName + ".files", file)
 
     fun stageForShare(ctx: Context, src: File, name: String): File {
-        val dir = File(ctx.cacheDir, "share").apply { mkdirs() }
+        val dir = File(ctx.cacheDir, "share/${java.util.UUID.randomUUID()}").apply { check(mkdirs()) }
         val out = File(dir, sanitize(name))
         src.copyTo(out, overwrite = true)
         return out

@@ -1045,4 +1045,8 @@
     <string name="scan_turn_page">Page captured. Turn the page.</string>
     <string name="scan_review_recovery">Some scan information could not be restored. Review the surviving pages and their order.</string>
     <string name="scan_internal_license">OpenCV 4.13.0 · Apache License 2.0</string>
+    <string name="native_style_limited">Font settings require a complete, editable line of native PDF text.</string>
+    <string name="scan_keep_capture">Keep this page</string>
+    <string name="crop_zoom">Zoom</string>
+    <string name="previous_write_recovered">A previous save was interrupted. The recovered document contains the version from before that save. Use Save as to choose a destination.</string>
 </resources>

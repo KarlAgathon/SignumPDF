@@ -947,7 +947,18 @@ object PdfTools {
     /** Annotations on a page that can be removed (not form fields, not links), display space, topmost last. */
     fun annotations(src: File, page: Int, password: String? = null): List<AnnotHit> = PdfEngine.withDoc(src, password) { d ->
         val p = d.getPage(page); val g = PdfEngine.geom(p)
-        p.annotations.mapIndexedNotNull { i, a ->
+        pageAnnotations(p, g)
+    }
+
+    /** Reader taps need only the page annotation dictionaries, including destinations. */
+    fun readerTargets(src: File, page: Int) = PdfEngine.withDoc(src) { doc ->
+        val p = doc.getPage(page)
+        val g = PdfEngine.geom(p)
+        PdfEngine.pageLinks(p, g) to pageAnnotations(p, g)
+    }
+
+    private fun pageAnnotations(p: com.tom_roush.pdfbox.pdmodel.PDPage, g: PageGeom): List<AnnotHit> {
+        return p.annotations.mapIndexedNotNull { i, a ->
             val st = a.subtype ?: ""
             if (st == "Widget" || st == "Link" || st == "Popup") return@mapIndexedNotNull null
             val r = a.rectangle ?: return@mapIndexedNotNull null

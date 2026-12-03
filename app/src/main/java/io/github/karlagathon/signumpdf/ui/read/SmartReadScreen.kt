@@ -399,8 +399,9 @@ private fun visibleIndex(b: List<ReadBlock>, collapsed: Set<Int>, i: Int): Int? 
 @Composable
 private fun ReadImage(b: ReadBlock) {
     val f = b.image ?: return
-    val bmp by produceState<ImageBitmap?>(null, f) {
-        value = withContext(Dispatchers.IO) { runCatching { android.graphics.BitmapFactory.decodeFile(f.absolutePath)?.asImageBitmap() }.getOrNull() }
+    var bmp by remember(f) { mutableStateOf<ImageBitmap?>(null) }
+    LaunchedEffect(f) {
+        bmp = withContext(Dispatchers.IO) { runCatching { android.graphics.BitmapFactory.decodeFile(f.absolutePath)?.asImageBitmap() }.getOrNull() }
     }
     Box(Modifier.fillMaxWidth().padding(vertical = 8.dp), contentAlignment = Alignment.Center) {
         val img = bmp

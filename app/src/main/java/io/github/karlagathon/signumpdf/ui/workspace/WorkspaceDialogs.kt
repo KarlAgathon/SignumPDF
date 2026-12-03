@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.draw.drawBehind
+import io.github.karlagathon.signumpdf.diagnostics.Diagnostics
 import android.content.Intent
 import android.net.Uri
 import androidx.compose.foundation.BorderStroke
@@ -210,16 +211,28 @@ fun ActionsSheet(st: WsState, a: DocActions) {
             )
             val icons = listOf(Icons.Outlined.Draw, Icons.Outlined.Layers, Icons.Outlined.SwapHoriz,
                 Icons.AutoMirrored.Outlined.MenuBook, Icons.Outlined.Shield, Icons.Outlined.Info)
+            fun permitted(label: Int): Boolean {
+                val info = s.info ?: return false
+                return when (label) {
+                    R.string.doc_info, R.string.night_view, R.string.page_thumbs, R.string.t_verify, R.string.share_small -> true
+                    R.string.t_print -> info.canPrint
+                    R.string.t_forms -> info.canFill || info.canModify
+                    R.string.t_protect -> info.owner
+                    R.string.t_convert, R.string.export, R.string.extract_images, R.string.t_smart_read,
+                    R.string.t_summary, R.string.read_aloud, R.string.translate, R.string.t_ocr -> info.canCopy
+                    else -> info.canModify
+                }
+            }
             fun group(title: Int) = groups.indexOfFirst { title in it }.let { if (it < 0) 5 else it }
             if (category < 0) {
-                CategoryRow(Icons.Outlined.Print, stringResource(R.string.t_print), modifier = Modifier.testTag("document_print")) { act { a.print() } }
-                CategoryRow(Icons.Outlined.FileDownload, stringResource(R.string.export), modifier = Modifier.testTag("document_export")) { act { st.dialog = Dlg.Export } }
+                CategoryRow(Icons.Outlined.Print, stringResource(R.string.t_print), modifier = Modifier.testTag("document_print"), enabled = permitted(R.string.t_print)) { act { a.print() } }
+                CategoryRow(Icons.Outlined.FileDownload, stringResource(R.string.export), modifier = Modifier.testTag("document_export"), enabled = permitted(R.string.export)) { act { st.dialog = Dlg.Export } }
                 titles.forEachIndexed { index, title ->
                     val summary = items.filter { group(it.second) == index }.take(3).map { stringResource(it.second) }.joinToString(" · ")
                     CategoryRow(icons[index], stringResource(title), summary, Modifier.testTag("document_category_$index")) { category = index }
                 }
             } else items.filter { group(it.second) == category }.forEach { (icon, label, action) ->
-                CategoryRow(icon, stringResource(label), modifier = Modifier.testTag("menu_tile")) { act(action) }
+                CategoryRow(icon, stringResource(label), modifier = Modifier.testTag("menu_tile"), enabled = permitted(label)) { act(action) }
             }
             Spacer(Modifier.height(12.dp))
         }
@@ -235,90 +248,63 @@ fun WorkspaceDialogs(st: WsState, a: DocActions, list: LazyListState, scope: Cor
     when (val d = st.dialog) {
         null -> Unit
 
-        is Dlg.EditSel -> {
-            var field by rememberSaveable(d, stateSaver = TextFieldValue.Saver) { mutableStateOf(TextFieldValue(d.text)) }
-            val text = field.text
-            var bold by rememberSaveable(d) { mutableStateOf(false) }
-            var sizeF by rememberSaveable(d) { mutableFloatStateOf(1f) }
-            var selectedFont by remember(d) { mutableStateOf<String?>(null) }
-            var italic by rememberSaveable(d) { mutableStateOf(false) }
-            var color by remember(d) { mutableStateOf<Int?>(null) }
-            val faceAvailable = remember(ctx, selectedFont, bold, italic) {
-                selectedFont?.let { documentTypeface(ctx, it, bold, italic) != null } ?: true
-            }
-            SignumDialog(stringResource(R.string.edit_text), dismiss, stringResource(R.string.save), {
-                if (!faceAvailable) return@SignumDialog
-                st.dialog = null
-                val styled = !d.caseOnly && (bold || sizeF != 1f || color != null || selectedFont != null)
-                if (text == d.text && !styled) return@SignumDialog
-                a.saveSelectionEdit(d, text, if (styled) io.github.karlagathon.signumpdf.pdf.TextFormat(bold, sizeF, color, selectedFont, italic) else null)
-            }, confirmEnabled = faceAvailable) {
-                STextField(field, { field = it }, stringResource(R.string.text), singleLine = false)
-                if (d.caseOnly) CasePicker(field, { field = it }, initiallyOpen = true)
-                if (!d.caseOnly && !d.scanned && d.parts.size == 1) {
-                    DocumentFontSelect(selectedFont, allowOriginal = true) {
-                        selectedFont = it
-                        if (it == null) italic = false
-                    }
-                    selectedFont?.let { family ->
-                        SwitchRow(stringResource(R.string.text_italic), null, italic) { italic = it }
-                        val ops = d.parts.single().first
-                        val baseSize = st.scans[st.scanKey(d.page)]?.runs
-                            ?.firstOrNull { it.opIndices == ops }?.fontSize ?: 12f
-                        DocumentTextPreview(text, family, baseSize * sizeF, bold, italic, color ?: 0xff000000.toInt())
-                    }
-                }
-                if (!d.caseOnly) {
-                Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
-                    SButton(stringResource(R.string.bold), { bold = !bold }, selected = bold)
-                    SButton("A−", { sizeF = (sizeF - 0.1f).coerceAtLeast(0.4f) })
-                    Text("${(sizeF * 100).toInt()} %", color = c.text2)
-                    SButton("A+", { sizeF = (sizeF + 0.1f).coerceAtMost(4f) })
-                }
-                Row(Modifier.horizontalScroll(rememberScrollState()), verticalAlignment = Alignment.CenterVertically) { PaletteRow(color ?: 0xFF000000.toInt()) { color = it } }
-                }
-                Hint(stringResource(if (d.scanned) R.string.edit_scan_hint else R.string.edit_sel_hint))
-            }
-        }
-
-        is Dlg.EditRun -> {
-            var text by remember(d) { mutableStateOf(d.run.text) }
-            val wasBold = d.run.fontName.contains("Bold", true)
-            var bold by remember(d) { mutableStateOf(wasBold) }
-            var sizeF by remember(d) { mutableFloatStateOf(1f) }
-            var color by remember(d) { mutableStateOf<Int?>(null) }
-            SignumDialog(stringResource(R.string.edit_text), dismiss, stringResource(R.string.save), {
-                st.dialog = null
-                val styled = bold != wasBold || sizeF != 1f || color != null
-                if (text == d.run.text && !styled && !d.run.invisible) return@SignumDialog
-                App.launchBusy(App.str(R.string.applying)) {
-                    var res: io.github.karlagathon.signumpdf.pdf.EditResult? = null
+        is Dlg.EditSel, is Dlg.EditRun -> {
+            val selection = d as? Dlg.EditSel
+            val direct = d as? Dlg.EditRun
+            val run = direct?.run ?: selection?.run
+            val original = selection?.text ?: run!!.text
+            val originalRevision = remember(d) { s.current.rev }
+            val baseSize = run?.fontSize?.takeIf { it.isFinite() && it > 0f }
+            val wasBold = run?.fontName?.contains("Bold", true) == true
+            val canStyle = run != null && !run.invisible && run.unicodeComplete && run.opIndices.size == 1 &&
+                selection?.caseOnly != true && selection?.scanned != true &&
+                (selection == null || selection.text.trim() == run.text.trim())
+            var field by rememberSaveable(d, stateSaver = TextFieldValue.Saver) { mutableStateOf(TextFieldValue(original)) }
+            var family by rememberSaveable(d) { mutableStateOf<String?>(null) }
+            var bold by rememberSaveable(d) { mutableStateOf(wasBold) }
+            var italic by rememberSaveable(d) { mutableStateOf(run?.fontName?.contains("Italic", true) == true) }
+            var color by rememberSaveable(d) { mutableStateOf<Int?>(null) }
+            var sizeInput by rememberSaveable(d) { mutableStateOf(baseSize?.toString().orEmpty()) }
+            val exact = parseDocumentFontSize(sizeInput)
+            val specified = canStyle && family != null
+            val format = if (specified) io.github.karlagathon.signumpdf.pdf.TextFormat(
+                bold, (exact ?: baseSize ?: 12f) / (baseSize ?: 12f), color, family, italic) else null
+            fun save(value: String) {
+                if (value == original && format == null) { dismiss(); return }
+                if (selection != null) { a.saveSelectionEdit(selection, value, format); return }
+                val target = direct ?: return
+                App.launchBusy(App.str(R.string.applying), Diagnostics.Operation.PDF_EDIT) {
+                    var mode = EditMode.NATIVE
                     s.commitNative { src, out ->
-                        res = PdfEngine.replaceText(src, out, d.page, d.run.opIndices, text,
-                            format = if (styled) io.github.karlagathon.signumpdf.pdf.TextFormat(bold, sizeF, color) else null)
+                        if (src != originalRevision) throw io.github.karlagathon.signumpdf.pdf.UnsupportedEditException("stale revision")
+                        val result = PdfEngine.replaceText(src, out, target.page, target.run.opIndices, value, format = format)
+                        if (!result.verified) throw io.github.karlagathon.signumpdf.pdf.UnsupportedEditException("unverified text")
+                        mode = result.mode
                     }
-                    val r = res!!
-                    when {
-                        !r.verified -> App.info = App.str(R.string.edit_verify_warn)
-                        r.mode == EditMode.SCAN_COVERED -> App.info = App.str(R.string.edit_scan_covered)
-                        r.mode == EditMode.SUBSTITUTED && !styled -> App.toast(App.str(R.string.edit_substituted_short))
-                        else -> App.toast(App.str(R.string.edit_saved_short))
+                    if (st.dialog == d) st.dialog = null
+                    if (mode == EditMode.SCAN_COVERED) App.info = App.str(R.string.edit_scan_covered)
+                    else App.toast(App.str(if (mode == EditMode.SUBSTITUTED && format == null) R.string.edit_substituted_short else R.string.edit_saved_short))
+                }
+            }
+            SignumDialog(stringResource(R.string.edit_text), dismiss, stringResource(R.string.save), {
+                save(field.text)
+            }, confirmEnabled = !specified || exact != null,
+                extraLabel = if (direct == null) null else stringResource(R.string.delete), onExtra = { save("") }) {
+                STextField(field, { field = it }, stringResource(R.string.text), singleLine = false)
+                CasePicker(field, { field = it }, initiallyOpen = selection?.caseOnly == true)
+                if (canStyle) {
+                    DocumentFontSelect(family, allowOriginal = true) { family = it }
+                    family?.let { chosen ->
+                        STextField(sizeInput, { sizeInput = it }, stringResource(R.string.text_size_input),
+                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), isError = exact == null)
+                        SwitchRow(stringResource(R.string.bold), null, bold) { bold = it }
+                        SwitchRow(stringResource(R.string.text_italic), null, italic) { italic = it }
+                        ColorRow(color ?: android.graphics.Color.BLACK) { color = it }
+                        DocumentTextPreview(field.text, chosen, exact ?: 12f, bold, italic, color ?: android.graphics.Color.BLACK)
                     }
-                }
-            }, extraLabel = stringResource(R.string.delete), onExtra = {
-                st.dialog = null
-                App.launchBusy(App.str(R.string.applying)) { s.commitNative { src, out -> PdfEngine.replaceText(src, out, d.page, d.run.opIndices, "") } }
-            }) {
-                if (!d.run.unicodeComplete) Text(stringResource(R.string.edit_no_unicode), color = c.error)
-                STextField(text, { text = it }, stringResource(R.string.text), singleLine = false)
-                Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
-                    SButton(stringResource(R.string.bold), { bold = !bold }, selected = bold)
-                    SButton("A−", { sizeF = (sizeF - 0.1f).coerceAtLeast(0.4f) })
-                    Text("${(sizeF * 100).toInt()} %", color = c.text2)
-                    SButton("A+", { sizeF = (sizeF + 0.1f).coerceAtMost(4f) })
-                }
-                Row(Modifier.horizontalScroll(rememberScrollState()), verticalAlignment = Alignment.CenterVertically) { PaletteRow(color ?: 0xFF000000.toInt()) { color = it } }
-                Hint(if (d.run.invisible) stringResource(R.string.edit_scan_hint) else stringResource(R.string.edit_text_hint, d.run.fontName.ifEmpty { "?" }, d.run.fontSize.toInt()))
+                } else if (selection?.caseOnly != true) Hint(stringResource(R.string.native_style_limited))
+                if (run?.unicodeComplete == false) Hint(stringResource(R.string.edit_no_unicode))
+                if (run?.invisible == true || selection?.scanned == true) Hint(stringResource(R.string.edit_scan_hint))
             }
         }
 
@@ -343,11 +329,11 @@ fun WorkspaceDialogs(st: WsState, a: DocActions, list: LazyListState, scope: Cor
             val face = remember(ctx, familyId, bold, italic) { documentTypeface(ctx, familyId, bold, italic) }
             SignumDialog(stringResource(if (ex == null) R.string.add_text else R.string.edit_text), dismiss, stringResource(R.string.ok), {
                 if (!validSize || face == null || text.isBlank()) return@SignumDialog
-                App.launchBusy(App.str(R.string.applying)) {
+                App.launchBusy(App.str(R.string.applying), Diagnostics.Operation.PDF_EDIT) {
                     val supported = withContext(Dispatchers.IO) { PdfEngine.supportsDocumentText(text, familyId, bold, italic) }
                     if (!supported) {
                         App.toast(App.str(R.string.text_font_missing_glyph))
-                        return@launchBusy
+                        App.stopOperation(Diagnostics.Outcome.UNSUPPORTED)
                     }
                     val (w, h) = OverlayRender.measureText(ctx, text, size, bold, familyId, italic)
                     if (ex == null) st.add(Overlay(newId(), OverlayKind.TEXT, d.page, d.x + w / 2, d.y + h / 2, w, h,
@@ -400,10 +386,14 @@ fun WorkspaceDialogs(st: WsState, a: DocActions, list: LazyListState, scope: Cor
             var text by remember(d) { mutableStateOf("") }
             SignumDialog(stringResource(R.string.note), dismiss, stringResource(R.string.ok), {
                 val note = text
-                st.dialog = null
-                st.tool = Tool.SELECT
-                st.annotSel = null
-                App.launchBusy(App.str(R.string.applying)) { s.commitNative(access = io.github.karlagathon.signumpdf.data.DocumentAccess.ANNOTATE) { src, out -> PdfTools.addNote(src, out, d.page, d.x, d.y, note) } }
+                App.launchBusy(App.str(R.string.applying), Diagnostics.Operation.PDF_EDIT) {
+                    s.commitNative(access = io.github.karlagathon.signumpdf.data.DocumentAccess.ANNOTATE) { src, out ->
+                        PdfTools.addNote(src, out, d.page, d.x, d.y, note)
+                    }
+                    st.tool = Tool.SELECT
+                    st.annotSel = null
+                    st.dialog = null
+                }
             }, confirmEnabled = text.isNotBlank()) { STextField(text, { text = it }, stringResource(R.string.note), singleLine = false) }
         }
 
@@ -697,7 +687,7 @@ fun WorkspaceDialogs(st: WsState, a: DocActions, list: LazyListState, scope: Cor
         is Dlg.Comment -> {
             var text by remember(d) { mutableStateOf("") }
             SignumDialog(stringResource(R.string.comment), dismiss, stringResource(R.string.apply), {
-                st.dialog = null; a.markSelection(d.sel, io.github.karlagathon.signumpdf.pdf.MarkupType.HIGHLIGHT, text)
+                a.markSelection(d.sel, io.github.karlagathon.signumpdf.pdf.MarkupType.HIGHLIGHT, text)
             }, confirmEnabled = text.isNotBlank()) {
                 STextField(text, { text = it }, stringResource(R.string.comment), singleLine = false)
                 Hint(stringResource(R.string.comment_hint))
@@ -714,7 +704,7 @@ fun WorkspaceDialogs(st: WsState, a: DocActions, list: LazyListState, scope: Cor
         is Dlg.NoteView -> {
             var t by remember(d) { mutableStateOf(d.hit.contents) }
             SignumDialog(stringResource(R.string.note_title), { st.dialog = null; st.annotSel = null }, stringResource(R.string.save), {
-                st.dialog = null; a.setNoteText(d.page, d.hit, t)
+                a.setNoteText(d.page, d.hit, t)
             }, extraLabel = stringResource(R.string.remove), onExtra = { st.dialog = null; a.deleteAnnotation(d.page, d.hit) }) {
                 if (d.hit.contents.isBlank()) Text(stringResource(R.string.note_empty), color = c.text2, style = androidx.compose.material3.MaterialTheme.typography.bodySmall)
                 STextField(t, { t = it }, stringResource(R.string.note_text), Modifier.fillMaxWidth().heightIn(min = 120.dp), singleLine = false)

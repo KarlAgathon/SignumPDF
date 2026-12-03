@@ -274,7 +274,8 @@ fun FilesScreen() {
                         .padding(horizontal = Dims.margin, vertical = 8.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    val th by produceState<Bitmap?>(null, f.path) { value = withContext(Dispatchers.IO) { DeviceFiles.thumb(f.path, 120) } }
+                    var th by remember(f.path) { mutableStateOf<Bitmap?>(null) }
+                    LaunchedEffect(f.path) { th = withContext(Dispatchers.IO) { DeviceFiles.thumb(f.path, 120) } }
                     Box(Modifier.width(52.dp).height(68.dp).border(1.dp, c.separator).background(Color.White), contentAlignment = Alignment.Center) {
                         th?.let { Image(it.asImageBitmap(), null, Modifier.fillMaxSize(), contentScale = ContentScale.Fit) }
                     }
@@ -386,8 +387,9 @@ private fun PhotosGrid() {
         if (picked.isNotEmpty()) SButton(stringResource(R.string.files_photos_to_pdf, picked.size), { App.go(Screen.ImagesToPdf(picked.toList())); picked.clear() }, Modifier.fillMaxWidth().padding(horizontal = Dims.margin))
         LazyVerticalGrid(GridCells.Adaptive(100.dp), Modifier.weight(1f).padding(4.dp)) {
             items(photos) { u ->
-                val bmp by produceState<Bitmap?>(null, u) {
-                    value = withContext(Dispatchers.IO) { runCatching { if (android.os.Build.VERSION.SDK_INT >= 29) ctx.contentResolver.loadThumbnail(u, android.util.Size(240, 240), null) else ctx.contentResolver.openInputStream(u)?.use { android.graphics.BitmapFactory.decodeStream(it, null, android.graphics.BitmapFactory.Options().apply { inSampleSize = 8 }) } }.getOrNull() }
+                var bmp by remember(u) { mutableStateOf<Bitmap?>(null) }
+                LaunchedEffect(u) {
+                    bmp = withContext(Dispatchers.IO) { runCatching { if (android.os.Build.VERSION.SDK_INT >= 29) ctx.contentResolver.loadThumbnail(u, android.util.Size(240, 240), null) else ctx.contentResolver.openInputStream(u)?.use { android.graphics.BitmapFactory.decodeStream(it, null, android.graphics.BitmapFactory.Options().apply { inSampleSize = 8 }) } }.getOrNull() }
                 }
                 val sel = u in picked
                 Box(Modifier.padding(2.dp).aspectRatio(1f).border(if (sel) 3.dp else 0.dp, c.accent, RoundedCornerShape(4.dp))
