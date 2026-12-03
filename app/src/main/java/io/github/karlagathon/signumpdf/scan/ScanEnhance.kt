@@ -22,7 +22,12 @@ enum class ScanFilter { SCAN, GRAY, BW, ORIGINAL, WHITEBOARD, DOCUMENT_BW;
  * grayscale (GRAY) or clean black-and-white (BW). Works on ARGB pixels so it is testable without Android.
  */
 object ScanEnhance {
-    fun apply(px: IntArray, w: Int, h: Int, filter: ScanFilter): IntArray {
+    fun apply(
+        px: IntArray, w: Int, h: Int, filter: ScanFilter,
+        onDocumentFallback: () -> Unit = {},
+    ): IntArray {
+        if (filter == ScanFilter.DOCUMENT_BW && resemblesBinarySource(px)) return px
+        if (filter == ScanFilter.GRAY) return IntArray(px.size) { 0xff000000.toInt() or (lum(px[it]) * 0x010101) }
         if (filter == ScanFilter.ORIGINAL || w < 8 || h < 8) return px
         val bs = max(8, max(w, h) / 48)
         val gw = (w + bs - 1) / bs; val gh = (h + bs - 1) / bs
@@ -87,7 +92,16 @@ object ScanEnhance {
                 }
             }
         }
-        if (document != null) thresholdDocument(document, out, w, h)
+        if (document != null) {
+            thresholdDocument(document, out, w, h)
+            if (losesFineDetail(document, out, w, h)) {
+                onDocumentFallback()
+                for (i in px.indices) {
+                    val l = lum(px[i])
+                    out[i] = 0xff000000.toInt() or (l * 0x010101)
+                }
+            }
+        }
         return out
     }
 
@@ -126,11 +140,49 @@ object ScanEnhance {
                 val count = rows * (min(w - 1, x + radius) - max(0, x - radius) + 1)
                 val mean = sum.toDouble() / count
                 val deviation = kotlin.math.sqrt((square.toDouble() / count - mean * mean).coerceAtLeast(0.0))
-                val threshold = (mean * (1 + 0.18 * (deviation / 128 - 1))).coerceIn(120.0, 222.0)
+                // A high paper estimate plus a lower contrast penalty retains fine antialiased strokes.
+                val threshold = (mean * (1 + 0.08 * (deviation / 128 - 1))).coerceIn(150.0, 239.0)
                 val index = y * w + x
                 out[index] = if ((gray[index].toInt() and 255) < threshold) 0xFF000000.toInt() else -1
             }
         }
+    }
+
+    /** Already processed black/white JPEGs can contain mild ringing around the two tones. */
+    private fun resemblesBinarySource(pixels: IntArray): Boolean {
+        var count = 0
+        var midtones = 0
+        var dark = 0
+        var colored = 0
+        for (i in pixels.indices step (pixels.size / 20_000).coerceAtLeast(1)) {
+            val p = pixels[i]
+            val l = lum(p)
+            if (l in 25..238) midtones++
+            if (l < 25) dark++
+            val r = p shr 16 and 255
+            val g = p shr 8 and 255
+            val b = p and 255
+            if (maxOf(r, g, b) - minOf(r, g, b) > 8) colored++
+            count++
+        }
+        return dark >= count * 0.002 && midtones < count * 0.012 && colored < count * 0.002
+    }
+
+    /** Reject a threshold that erases too many locally distinguishable marks or tonal regions. */
+    private fun losesFineDetail(gray: ByteArray, binary: IntArray, w: Int, h: Int): Boolean {
+        var edges = 0
+        var lost = 0
+        fun l(i: Int) = gray[i].toInt() and 255
+        for (y in 1 until h - 1) for (x in 1 until w - 1) {
+            val i = y * w + x
+            val center = l(i)
+            val neighbor = maxOf(l(i - 1), l(i + 1), l(i - w), l(i + w))
+            if (center < 248 && neighbor - center >= 10) {
+                edges++
+                if (binary[i] == -1) lost++
+            }
+        }
+        return lost >= 4 && lost.toLong() * 100 >= edges.toLong() * 4
     }
 
     fun isDarkOrBlurry(gray: IntArray, w: Int, h: Int): Boolean {

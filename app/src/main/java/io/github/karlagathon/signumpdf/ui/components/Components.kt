@@ -34,6 +34,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.KeyboardArrowRight
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.outlined.MoreVert
 import androidx.compose.material.icons.outlined.PictureAsPdf
@@ -148,7 +149,7 @@ fun ActionTile(icon: ImageVector, label: String, onClick: () -> Unit, modifier: 
         modifier
             .clip(shape)
             .background(c.surface)
-            .border(Dims.border, c.accent, shape)
+            .border(Dims.border, c.separator, shape)
             .clickable(role = Role.Button, onClickLabel = label, onClick = onClick)
             .heightIn(min = 92.dp)
             .padding(horizontal = 6.dp, vertical = 12.dp),
@@ -158,6 +159,22 @@ fun ActionTile(icon: ImageVector, label: String, onClick: () -> Unit, modifier: 
         Icon(icon, null, tint = c.text, modifier = Modifier.size(28.dp))
         Spacer(Modifier.size(8.dp))
         Text(label, color = c.text, style = MaterialTheme.typography.labelLarge, textAlign = TextAlign.Center, maxLines = 2)
+    }
+}
+
+@Composable
+fun CategoryRow(icon: ImageVector, title: String, description: String? = null, modifier: Modifier = Modifier, onClick: () -> Unit) {
+    val c = LocalSignum.current
+    val shape = RoundedCornerShape(Dims.tileRadius)
+    Row(modifier.fillMaxWidth().heightIn(min = 60.dp).clip(shape).background(c.surface)
+        .border(Dims.border, c.separator, shape).clickable(role = Role.Button, onClick = onClick).padding(14.dp),
+        horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.CenterVertically) {
+        Icon(icon, null, tint = c.text, modifier = Modifier.size(26.dp))
+        Column(Modifier.weight(1f)) {
+            Text(title, color = c.text, style = MaterialTheme.typography.titleSmall)
+            if (description != null) Text(description, color = c.muted, style = MaterialTheme.typography.bodySmall)
+        }
+        Icon(Icons.Outlined.KeyboardArrowRight, null, tint = c.muted)
     }
 }
 

@@ -36,6 +36,8 @@ import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.activity.compose.BackHandler
+import io.github.karlagathon.signumpdf.ui.components.CategoryRow
 import androidx.compose.material.icons.outlined.Translate
 import androidx.compose.material.icons.outlined.Slideshow
 import androidx.compose.material.icons.automirrored.outlined.MenuBook
@@ -132,9 +134,9 @@ fun ToolsBody(embedded: Boolean) {
         ToolEntry(Icons.Outlined.ContentCut, R.string.extract_pages, R.string.d_extract_pages, C_PAGES) { App.go(Screen.Tool(ToolKind.EXTRACT_PAGES)) },
         ToolEntry(Icons.Outlined.Compress, R.string.compress, R.string.d_compress, C_PAGES) { App.go(Screen.Tool(ToolKind.COMPRESS)) },
         ToolEntry(Icons.Outlined.DynamicFeed, R.string.batch_title, R.string.d_batch, C_PAGES) { App.go(Screen.Batch(emptyList())) },
-        ToolEntry(Icons.Outlined.Compare, R.string.compare, R.string.d_compare, C_READ) { App.go(Screen.Tool(ToolKind.COMPARE)) },
+        ToolEntry(Icons.Outlined.Compare, R.string.compare, R.string.d_compare, C_PAGES) { App.go(Screen.Tool(ToolKind.COMPARE)) },
         ToolEntry(Icons.Outlined.SwapHoriz, R.string.t_convert, R.string.d_convert, C_CONVERT) { App.go(Screen.Convert) },
-        ToolEntry(Icons.Outlined.TextFields, R.string.t_ocr, R.string.d_ocr, C_CONVERT) { ws(WsMode.VIEW, StartAction.OCR) },
+        ToolEntry(Icons.Outlined.TextFields, R.string.t_ocr, R.string.d_ocr, C_READ) { ws(WsMode.VIEW, StartAction.OCR) },
         ToolEntry(Icons.Outlined.Slideshow, R.string.t_export_office, R.string.d_export_office, C_CONVERT) { ws(WsMode.VIEW, StartAction.SAVE_FORMAT) },
         ToolEntry(Icons.Outlined.Translate, R.string.translate, R.string.d_translate, C_READ) { ws(WsMode.VIEW, StartAction.TRANSLATE) },
         ToolEntry(Icons.AutoMirrored.Outlined.MenuBook, R.string.t_smart_read, R.string.d_smart_read, C_READ) { withPdf { u -> App.openDocument(u) { App.go(Screen.SmartRead(it.id)) } } },
@@ -146,37 +148,38 @@ fun ToolsBody(embedded: Boolean) {
         ToolEntry(Icons.Outlined.CleaningServices, R.string.t_sanitize, R.string.d_sanitize, C_SECURE) { App.go(Screen.Tool(ToolKind.SANITIZE)) },
         ToolEntry(Icons.Outlined.Block, R.string.redact, R.string.d_redact, C_SECURE) { ws(WsMode.REDACT) },
     )
-    val cats = listOf(0 to R.string.cat_all, C_CREATE to R.string.g_create, C_EDIT to R.string.g_edit, C_PAGES to R.string.g_pages, C_CONVERT to R.string.g_convert, C_READ to R.string.g_read, C_SECURE to R.string.g_security)
+    val categories = listOf(
+        Triple(C_CREATE, Icons.Outlined.NoteAdd, R.string.cat_create_scan),
+        Triple(C_EDIT, Icons.Outlined.Edit, R.string.g_edit),
+        Triple(C_PAGES, Icons.Outlined.Layers, R.string.cat_pages_organise),
+        Triple(C_CONVERT, Icons.Outlined.SwapHoriz, R.string.g_convert),
+        Triple(C_READ, Icons.AutoMirrored.Outlined.MenuBook, R.string.cat_read_translate),
+        Triple(C_SECURE, Icons.Outlined.Shield, R.string.g_security),
+    )
+    BackHandler(enabled = cat != 0 || query.isNotEmpty()) { if (query.isNotEmpty()) query = "" else cat = 0 }
     Column(Modifier.fillMaxSize()) {
-        if (!embedded) Spacer(Modifier.size(8.dp))
-        Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = Dims.margin, vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-            cats.forEach { (k, l) ->
-                Column(Modifier.clickable { cat = k }, horizontalAlignment = Alignment.CenterHorizontally) {
-                    Text(stringResource(l), color = if (cat == k) c.text else c.muted, style = MaterialTheme.typography.titleMedium)
-                    Box(Modifier.padding(top = 4.dp).size(28.dp, 2.dp).background(if (cat == k) c.accent else androidx.compose.ui.graphics.Color.Transparent))
+        STextField(query, { query = it }, stringResource(R.string.search_tools), Modifier.padding(horizontal = Dims.margin, vertical = 8.dp))
+        Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = Dims.margin),
+            verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            if (cat == 0 && query.isBlank()) {
+                categories.forEach { (id, icon, title) ->
+                    val summary = tools.filter { it.cat == id }.take(3).map { stringResource(it.title) }.joinToString(" · ")
+                    CategoryRow(icon, stringResource(title), summary) { cat = id }
                 }
-            }
-        }
-        STextField(query, { query = it }, stringResource(R.string.search_tools), Modifier.padding(horizontal = Dims.margin))
-        val shown = tools.filter { (cat == 0 || it.cat == cat) && (query.isBlank() || stringResource(it.title).contains(query, true) || stringResource(it.sub).contains(query, true)) }
-        Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = Dims.margin, vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(Dims.gap)) {
-            shown.chunked(2).forEach { row ->
-                Row(horizontalArrangement = Arrangement.spacedBy(Dims.gap)) {
-                    row.forEach { e ->
-                        Column(Modifier.weight(1f).heightIn(min = 132.dp).border(Dims.border, c.accent, RoundedCornerShape(Dims.tileRadius))
-                            .clickable(onClick = e.run).padding(14.dp)) {
-                            Box(Modifier.size(44.dp).background(c.surface2, RoundedCornerShape(10.dp)), contentAlignment = Alignment.Center) {
-                                Icon(e.icon, null, tint = c.accent, modifier = Modifier.size(26.dp))
-                            }
-                            Spacer(Modifier.size(10.dp))
-                            Text(stringResource(e.title), color = c.text, style = MaterialTheme.typography.titleSmall, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                            Text(stringResource(e.sub), color = c.muted, style = MaterialTheme.typography.bodySmall, maxLines = 3, overflow = TextOverflow.Ellipsis)
-                        }
+            } else {
+                if (query.isBlank()) {
+                    val (_, icon, title) = categories.first { it.first == cat }
+                    CategoryRow(icon, stringResource(title), stringResource(R.string.all_tools)) { cat = 0 }
+                }
+                tools.forEach { entry ->
+                    val label = stringResource(entry.title)
+                    val summary = stringResource(entry.sub)
+                    if ((query.isBlank() && entry.cat == cat) || (query.isNotBlank() &&
+                            (label.contains(query.trim(), true) || summary.contains(query.trim(), true)))) {
+                        CategoryRow(entry.icon, label, summary, onClick = entry.run)
                     }
-                    if (row.size == 1) Spacer(Modifier.weight(1f))
                 }
             }
-            Spacer(Modifier.size(16.dp))
         }
     }
 }

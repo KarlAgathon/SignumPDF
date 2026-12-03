@@ -33,23 +33,46 @@ adb uninstall "$DBG" >/dev/null 2>&1 || true
 # ---------------------------------------------------------------- 2) release APK (minified, SIGNUM-signed) smoke test
 RAPK=$(ls dist/*.apk 2>/dev/null | head -1)
 # ---------------------------------------------------------------- 1b) in-place update from the previous stable APK (same key)
-if [ -n "$RAPK" ] && git fetch -q origin apk-drop-out 2>/dev/null; then
-  rm -f /tmp/prev.apk
-  for p in $(git ls-tree --name-only FETCH_HEAD | sort); do
-    case "$p" in *.apk) git show "FETCH_HEAD:$p" > /tmp/prev.apk ;; *.apk.part*) git show "FETCH_HEAD:$p" >> /tmp/prev.apk ;; esac
-  done
-  if [ -s /tmp/prev.apk ]; then
-    adb uninstall "$REL" >/dev/null 2>&1 || true
-    adb install /tmp/prev.apk > "$OUT/upgrade-old-install.txt" 2>&1; cat "$OUT/upgrade-old-install.txt"
-    adb shell dumpsys package "$REL" | grep -m1 versionName | tee "$OUT/upgrade.txt"
-    adb shell am start -W -n "$REL/.MainActivity" >/dev/null; sleep 6; adb shell input keyevent 3; sleep 2
-    adb install -r "$RAPK" >> "$OUT/upgrade.txt" 2>&1
-    adb shell dumpsys package "$REL" | grep -m1 versionName | tee -a "$OUT/upgrade.txt"
-    adb shell am start -W -n "$REL/.MainActivity" >> "$OUT/upgrade.txt"; sleep 6
-    adb exec-out screencap -p > "$OUT/screenshots/19_after_update_from_previous.png"
-    if grep -q Success "$OUT/upgrade.txt" && adb shell pidof "$REL" >/dev/null; then echo "update from previous stable: OK" | tee -a "$OUT/upgrade.txt"
-    else echo "::error::In-place update from previous stable failed"; FAIL=1; fi
-  else echo "previous stable APK not found, update test skipped" | tee "$OUT/upgrade.txt"; fi
+check_upgrade() {
+  local baseline="$1" old_version="$2" log="$3"
+  adb uninstall "$REL" >/dev/null 2>&1 || true
+  if ! adb install "$baseline" > "$log" 2>&1 ||
+     ! adb shell dumpsys package "$REL" | grep -m1 -F "versionName=$old_version" >> "$log"; then
+    echo "::error::Upgrade baseline $old_version did not install"
+    FAIL=1
+    return
+  fi
+  adb shell am start -W -n "$REL/.MainActivity" >> "$log"
+  sleep 6
+  adb shell input keyevent 3
+  if ! adb install -r "$RAPK" >> "$log" 2>&1 ||
+     ! adb shell dumpsys package "$REL" | grep -m1 -F "versionName=1.1.3" >> "$log"; then
+    echo "::error::In-place update from $old_version failed"
+    FAIL=1
+    return
+  fi
+  adb shell am start -W -n "$REL/.MainActivity" >> "$log"
+  sleep 6
+  adb exec-out screencap -p > "$OUT/screenshots/19_after_update_from_$old_version.png"
+  if adb shell pidof "$REL" >/dev/null; then
+    echo "update from $old_version: OK" | tee -a "$log"
+  else
+    echo "::error::Updated app did not launch after upgrading $old_version"
+    FAIL=1
+  fi
+}
+if [ -n "$RAPK" ]; then
+  if git fetch -q origin apk-drop-out 2>/dev/null; then
+    rm -f /tmp/prev.apk
+    for p in $(git ls-tree --name-only FETCH_HEAD | sort); do
+      case "$p" in *.apk) git show "FETCH_HEAD:$p" > /tmp/prev.apk ;; *.apk.part*) git show "FETCH_HEAD:$p" >> /tmp/prev.apk ;; esac
+    done
+    check_upgrade /tmp/prev.apk 1.1.1 "$OUT/upgrade.txt"
+  else
+    echo "::error::SIGNUM 1.1.1 upgrade baseline unavailable"
+    FAIL=1
+  fi
+  check_upgrade baseline-112/SIGNUM-PDF-v1.1.2-TEST.apk 1.1.2 "$OUT/upgrade-112.txt"
 fi
 if [ -n "$RAPK" ]; then
   adb logcat -c || true

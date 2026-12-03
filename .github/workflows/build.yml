@@ -16,6 +16,7 @@ concurrency:
 
 permissions:
   contents: write
+  actions: read
 
 jobs:
   build:
@@ -150,6 +151,16 @@ jobs:
         with:
           name: signum-pdf-${{ github.run_number }}
           path: dist
+      - name: Get the delivered SIGNUM 1.1.2 upgrade baseline
+        uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 47057545397
+          name: signum-pdf-73
+          path: baseline-112
+      - name: Verify the exact delivered upgrade baseline
+        run: |
+          echo 'e77286ccd1924e3dcc365b31665d27423822dc253fed1cd82ea472e458537593  baseline-112/SIGNUM-PDF-v1.1.2-TEST.apk' | sha256sum -c
       - name: Build test APKs
         run: gradle assembleDebug assembleDebugAndroidTest --no-daemon
       - name: Run on emulator (API 34, x86_64)

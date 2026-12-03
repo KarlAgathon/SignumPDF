@@ -148,4 +148,27 @@ class ScanCoreTest {
         val backY = (h * 0.12f).toInt() + (54f / 297f * h).toInt() + (h * 0.06f).toInt() + 10
         assertEquals(0xFF336699.toInt(), p[backY * w + w / 2])                               // back
     }
+    @Test fun documentFilterKeepsPreprocessedBlackWhiteWithoutRetoning() {
+        val width = 128
+        val height = 80
+        val source = IntArray(width * height) { if (it / width in 20..24 && it % width in 10..110) 0xff080808.toInt() else -1 }
+        org.junit.Assert.assertArrayEquals(source, ScanEnhance.apply(source, width, height, ScanFilter.DOCUMENT_BW))
+    }
+
+    @Test fun documentFilterRetainsPaleFineTableRulesOrFallsBack() {
+        val width = 240
+        val height = 160
+        fun ink(x: Int, y: Int) = x in 20..219 && (y == 40 || y == 80 || y == 120 || (y in 56..65 && x % 9 == 0))
+        val source = IntArray(width * height) {
+            val x = it % width
+            val v = if (ink(x, it / width)) 231 else 244 + x / 24
+            0xff000000.toInt() or (v * 0x010101)
+        }
+        var fallback = false
+        val result = ScanEnhance.apply(source, width, height, ScanFilter.DOCUMENT_BW) { fallback = true }
+        for (i in result.indices) if (ink(i % width, i / width)) {
+            org.junit.Assert.assertTrue((result[i] and 255) < (result[i - 1 - (i % width - 18)] and 255))
+        }
+        if (fallback) org.junit.Assert.assertArrayEquals(source, result)
+    }
 }

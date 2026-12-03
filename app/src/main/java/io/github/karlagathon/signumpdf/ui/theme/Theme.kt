@@ -39,7 +39,7 @@ val DarkTokens = SignumColors(
     dark = true,
     background = Color(0xFF000000), surface = Color(0xFF101010), surface2 = Color(0xFF161616),
     text = Color(0xFFFFFFFF), text2 = Color(0xFFB5B5B5), muted = Color(0xFF969696),
-    accent = Color(0xFFB79A58), separator = Color(0xFF292929), selectedFill = Color(0xFF1F1F1F),
+    accent = Color(0xFFB5A582), separator = Color(0xFF292929), selectedFill = Color(0xFF1F1F1F),
     brandRed = Color(0xFFE01B24), error = Color(0xFFFF6B6B), handle = Color(0xFF4DA3FF),
 )
 

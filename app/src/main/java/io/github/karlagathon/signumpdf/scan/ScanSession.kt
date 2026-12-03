@@ -33,7 +33,7 @@ object ScanSession {
         }
         val tmp = File(dir(ctx), "session.tmp")
         tmp.writeText(JSONObject().put("v", 1).put("pages", a).toString())
-        tmp.renameTo(index(ctx))   // atomic replace: a crash while saving keeps the previous list
+        if (!tmp.renameTo(index(ctx))) throw java.io.IOException("Could not update scan session")
     }
 
     fun load(ctx: Context): List<Page> = runCatching {

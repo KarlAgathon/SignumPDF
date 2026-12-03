@@ -1,6 +1,13 @@
 package io.github.karlagathon.signumpdf.ui.home
 
 import androidx.compose.foundation.layout.Box
+import androidx.activity.compose.BackHandler
+import androidx.compose.material.icons.outlined.Add
+import androidx.compose.material.icons.outlined.PhotoLibrary
+import androidx.compose.material.icons.outlined.CallMerge
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.selected
+import io.github.karlagathon.signumpdf.ui.components.SignumTopBar
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -101,14 +108,7 @@ val homeTiles = listOf(
     HomeTile(HomeAction.EDIT, Icons.Outlined.Edit, R.string.t_edit),
     HomeTile(HomeAction.SIGN, Icons.Outlined.Draw, R.string.t_sign),
     HomeTile(HomeAction.PRINT, Icons.Outlined.Print, R.string.t_print),
-    HomeTile(HomeAction.CREATE, Icons.Outlined.NoteAdd, R.string.t_create),
-    HomeTile(HomeAction.CONVERT, Icons.Outlined.SwapHoriz, R.string.t_convert),
-    HomeTile(HomeAction.OCR, Icons.Outlined.TextFields, R.string.t_ocr),
-    HomeTile(HomeAction.SCAN, Icons.Outlined.DocumentScanner, R.string.t_scan),
-    HomeTile(HomeAction.SMART_READ, Icons.AutoMirrored.Outlined.MenuBook, R.string.t_smart_read),
-    HomeTile(HomeAction.PAGES, Icons.Outlined.Layers, R.string.t_pages),
-    HomeTile(HomeAction.FORMS, Icons.Outlined.FactCheck, R.string.t_forms),
-    HomeTile(HomeAction.PROTECT, Icons.Outlined.Shield, R.string.t_protect),
+
 )
 
 /** What happens after a PDF is chosen for a home action. */
@@ -137,6 +137,8 @@ fun HomeScreen() {
     val c = LocalSignum.current
     val ctx = LocalContext.current
     var pending by remember { mutableStateOf(HomeAction.OPEN) }
+    var speedDial by remember { mutableStateOf(false) }
+    var discardDraft by remember { mutableStateOf<String?>(null) }
     var searching by remember { mutableStateOf(false) }
     var query by remember { mutableStateOf("") }
     var renameTarget by remember { mutableStateOf<RecentDoc?>(null) }
@@ -170,106 +172,135 @@ fun HomeScreen() {
     }
 
     ScreenColumn {
-        Column(Modifier.windowInsetsPadding(WindowInsets.statusBars)) {
-            Row(Modifier.fillMaxWidth().height(60.dp).padding(start = Dims.margin, end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-                Wordmark(Modifier.weight(1f))
-                IconButton(onClick = { searching = !searching; query = "" }) {
-                    Icon(if (searching) Icons.Outlined.Close else Icons.Outlined.Search, stringResource(R.string.search), tint = c.text)
-                }
-                IconButton(onClick = { App.go(Screen.Settings) }) { Icon(Icons.Outlined.Settings, stringResource(R.string.settings), tint = c.text) }
-                ProfileAvatar { App.go(Screen.Profile) }
-            }
-            HorizontalDivider(color = c.separator)
-        }
-        if (tab == 1) Box(Modifier.weight(1f)) { ToolsBody(embedded = true) }
-        if (tab == 2) Box(Modifier.weight(1f)) { FilesScreen() }
-        if (tab == 0) Column(
-            Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = Dims.margin)
-        ) {
-            Spacer(Modifier.height(Dims.margin))
-            if (searching) {
-                STextField(query, { query = it }, stringResource(R.string.search_hint))
-                Spacer(Modifier.height(10.dp))
-            }
-            val q = query.trim()
-            val tiles = if (q.isEmpty()) homeTiles else homeTiles.filter { stringResource(it.label).contains(q, true) }
-            BoxWithConstraints(Modifier.fillMaxWidth()) {
-                val cols = when { maxWidth >= 840.dp -> 6; maxWidth >= 560.dp -> 4; else -> 3 }
-                Column(verticalArrangement = Arrangement.spacedBy(Dims.gap)) {
-                    tiles.chunked(cols).forEach { row ->
-                        Row(horizontalArrangement = Arrangement.spacedBy(Dims.gap)) {
-                            row.forEach { t -> ActionTile(t.icon, stringResource(t.label), { run(t.action) }, Modifier.weight(1f)) }
-                            repeat(cols - row.size) { Spacer(Modifier.weight(1f)) }
-                        }
+        if (tab == 1) Column(Modifier.weight(1f)) { SignumTopBar(stringResource(R.string.nav_tools)); ToolsBody(embedded = true) }
+        if (tab == 2) Column(Modifier.weight(1f)) { SignumTopBar(stringResource(R.string.nav_files)); FilesScreen() }
+        if (tab == 0) Column(Modifier.weight(1f)) {
+            Column(Modifier.windowInsetsPadding(WindowInsets.statusBars)) {
+                Row(Modifier.fillMaxWidth().height(60.dp).padding(start = Dims.margin, end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Wordmark(Modifier.weight(1f))
+                    IconButton(onClick = { searching = !searching; query = "" }) {
+                        Icon(if (searching) Icons.Outlined.Close else Icons.Outlined.Search, stringResource(R.string.search), tint = c.text)
                     }
-                }
-            }
-            Spacer(Modifier.height(Dims.gap))
-            SButton(stringResource(R.string.all_tools), { App.go(Screen.Tools) }, Modifier.fillMaxWidth(), icon = Icons.Outlined.GridView)
+                    IconButton(onClick = { App.go(Screen.Settings) }) { Icon(Icons.Outlined.Settings, stringResource(R.string.settings), tint = c.text) }
 
-            if (drafts.isNotEmpty() && q.isEmpty()) {
-                Spacer(Modifier.height(16.dp))
-                Panel(Modifier.fillMaxWidth()) {
-                    Text(stringResource(R.string.recover_title), color = c.text, style = MaterialTheme.typography.titleMedium)
-                    Text(stringResource(R.string.recover_hint), color = c.muted, style = MaterialTheme.typography.bodySmall)
-                    drafts.forEach { d ->
-                        Text(d.name + " · " + DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.SHORT).format(Date(d.time)), color = c.text2, modifier = Modifier.padding(top = 8.dp))
-                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(top = 6.dp)) {
-                            SButton(stringResource(R.string.restore), {
-                                App.launchBusy(App.str(R.string.opening)) {
-                                    val s = Sessions.recover(ctx, d.id)
-                                    drafts = Sessions.recoverable(ctx)
-                                    if (s != null) App.go(Screen.Workspace(s.id, WsMode.EDIT)) else App.toast(App.str(R.string.err_damaged))
-                                }
-                            })
-                            SButton(stringResource(R.string.discard), { Sessions.discard(ctx, d.id); drafts = Sessions.recoverable(ctx) }, outlined = false)
-                        }
-                    }
                 }
-            }
-
-            Spacer(Modifier.height(20.dp))
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(stringResource(R.string.recent_documents), color = c.text, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
-                if (Prefs.recents.isNotEmpty()) SButton(stringResource(R.string.clear), { Prefs.clearRecents() }, outlined = false)
-            }
-            HorizontalDivider(color = c.separator, modifier = Modifier.padding(top = 6.dp))
-            val recents = if (q.isEmpty()) Prefs.recents else Prefs.recents.filter { it.name.contains(q, true) }
-            if (recents.isEmpty()) {
-                EmptyState(
-                    stringResource(if (Prefs.keepHistory) R.string.no_recents else R.string.history_off),
-                    stringResource(R.string.t_open)
-                ) { run(HomeAction.OPEN) }
-            }
-            recents.forEach { r ->
-                val meta = listOf(
-                    DateFormat.getDateInstance(DateFormat.SHORT).format(Date(r.lastOpened)), FileIO.human(r.size)
-                ).filter { it.isNotEmpty() }.joinToString(" · ")
-                DocRow(
-                    r.name, meta, onClick = { openRecent(r, HomeAction.OPEN) },
-                    menu = listOf(
-                        MenuEntry(stringResource(R.string.t_open)) { openRecent(r, HomeAction.OPEN) },
-                        MenuEntry(stringResource(R.string.t_edit)) { openRecent(r, HomeAction.EDIT) },
-                        MenuEntry(stringResource(R.string.t_sign)) { openRecent(r, HomeAction.SIGN) },
-                        MenuEntry(stringResource(R.string.t_print)) { openRecent(r, HomeAction.PRINT) },
-                        MenuEntry(stringResource(R.string.share)) {
-                            runCatching {
-                                val i = Intent(Intent.ACTION_SEND).setType("application/pdf").putExtra(Intent.EXTRA_STREAM, Uri.parse(r.uri))
-                                    .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-                                ctx.startActivity(Intent.createChooser(i, null))
-                            }.onFailure { App.toast(App.str(R.string.err_read)) }
-                        },
-                        MenuEntry(stringResource(R.string.rename)) { renameTarget = r },
-                        MenuEntry(stringResource(R.string.remove_from_recents)) { Prefs.removeRecent(r.uri) },
-                    ),
-                )
                 HorizontalDivider(color = c.separator)
             }
-            Spacer(Modifier.height(24.dp))
+            Box(Modifier.weight(1f)) {
+                Column(
+                    Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = Dims.margin)
+                ) {
+                    Spacer(Modifier.height(Dims.margin))
+                    if (searching) {
+                        STextField(query, { query = it }, stringResource(R.string.search_hint))
+                        Spacer(Modifier.height(10.dp))
+                    }
+                    val q = query.trim()
+                    val tiles = if (q.isEmpty()) homeTiles else emptyList()
+                    BoxWithConstraints(Modifier.fillMaxWidth()) {
+                        val cols = 2
+                        Column(verticalArrangement = Arrangement.spacedBy(Dims.gap)) {
+                            tiles.chunked(cols).forEach { row ->
+                                Row(horizontalArrangement = Arrangement.spacedBy(Dims.gap)) {
+                                    row.forEach { t -> ActionTile(t.icon, stringResource(t.label), { run(t.action) }, Modifier.weight(1f)) }
+                                    repeat(cols - row.size) { Spacer(Modifier.weight(1f)) }
+                                }
+                            }
+                        }
+                    }
+
+                    if (drafts.isNotEmpty() && q.isEmpty()) {
+                        Spacer(Modifier.height(16.dp))
+                        Panel(Modifier.fillMaxWidth()) {
+                            Text(stringResource(R.string.recover_title), color = c.text, style = MaterialTheme.typography.titleMedium)
+                            Text(stringResource(R.string.recover_hint), color = c.muted, style = MaterialTheme.typography.bodySmall)
+                            drafts.forEach { d ->
+                                Text(d.name + " · " + DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.SHORT).format(Date(d.time)), color = c.text2, modifier = Modifier.padding(top = 8.dp))
+                                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(top = 6.dp)) {
+                                    SButton(stringResource(R.string.restore), {
+                                        App.launchBusy(App.str(R.string.opening)) {
+                                            val s = Sessions.recover(ctx, d.id)
+                                            drafts = Sessions.recoverable(ctx)
+                                            if (s != null) App.go(Screen.Workspace(s.id, WsMode.EDIT)) else App.toast(App.str(R.string.err_damaged))
+                                        }
+                                    })
+                                    SButton(stringResource(R.string.discard), { discardDraft = d.id }, outlined = false)
+                                }
+                            }
+                        }
+                    }
+
+                    Spacer(Modifier.height(20.dp))
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(stringResource(R.string.recent_documents), color = c.text, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
+                        if (Prefs.recents.isNotEmpty()) SButton(stringResource(R.string.home_view_all), { tab = 2 }, outlined = false)
+                    }
+                    HorizontalDivider(color = c.separator, modifier = Modifier.padding(top = 6.dp))
+                    val recents = if (q.isEmpty()) Prefs.recents else Prefs.recents.filter { it.name.contains(q, true) }
+                    if (recents.isEmpty()) {
+                        Text(stringResource(if (Prefs.keepHistory) R.string.no_recents else R.string.history_off), color = c.muted)
+                    }
+                    recents.forEach { r ->
+                        val meta = listOf(
+                            DateFormat.getDateInstance(DateFormat.SHORT).format(Date(r.lastOpened)), FileIO.human(r.size)
+                        ).filter { it.isNotEmpty() }.joinToString(" · ")
+                        DocRow(
+                            r.name, meta, onClick = { openRecent(r, HomeAction.OPEN) },
+                            menu = listOf(
+                                MenuEntry(stringResource(R.string.t_open)) { openRecent(r, HomeAction.OPEN) },
+                                MenuEntry(stringResource(R.string.t_edit)) { openRecent(r, HomeAction.EDIT) },
+                                MenuEntry(stringResource(R.string.t_sign)) { openRecent(r, HomeAction.SIGN) },
+                                MenuEntry(stringResource(R.string.t_print)) { openRecent(r, HomeAction.PRINT) },
+                                MenuEntry(stringResource(R.string.share)) {
+                                    runCatching {
+                                        val i = Intent(Intent.ACTION_SEND).setType("application/pdf").putExtra(Intent.EXTRA_STREAM, Uri.parse(r.uri))
+                                            .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                                        ctx.startActivity(Intent.createChooser(i, null))
+                                    }.onFailure { App.toast(App.str(R.string.err_read)) }
+                                },
+                                MenuEntry(stringResource(R.string.rename)) { renameTarget = r },
+                                MenuEntry(stringResource(R.string.remove_from_recents)) { Prefs.removeRecent(r.uri) },
+                            ),
+                        )
+                        HorizontalDivider(color = c.separator)
+                    }
+                    Spacer(Modifier.height(84.dp))
+                }
+                val closeDial = { speedDial = false }
+                BackHandler(enabled = speedDial) { closeDial() }
+                if (speedDial) Box(Modifier.fillMaxSize().background(androidx.compose.ui.graphics.Color.Black.copy(alpha = 0.62f))
+                    .clickable(onClickLabel = stringResource(R.string.close), onClick = closeDial))
+                Column(Modifier.align(Alignment.BottomEnd).padding(12.dp), horizontalAlignment = Alignment.End,
+                    verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    if (speedDial) {
+                        val actions: List<Triple<ImageVector, Int, () -> Unit>> = listOf(
+                            Triple(Icons.Outlined.NoteAdd, R.string.quick_new_pdf) { App.go(Screen.Create) },
+                            Triple(Icons.Outlined.PhotoLibrary, R.string.quick_gallery) { App.go(Screen.ImagesToPdf(emptyList())) },
+                            Triple(Icons.Outlined.CallMerge, R.string.quick_merge) { App.go(Screen.Tool(ToolKind.MERGE)) },
+                            Triple(Icons.Outlined.SwapHoriz, R.string.quick_convert) { App.go(Screen.Convert) },
+                        )
+                        actions.forEach { (icon, label, action) ->
+                            SButton(stringResource(label), { closeDial(); action() }, icon = icon, outlined = false)
+                        }
+                    }
+                    Box(Modifier.size(54.dp).clip(androidx.compose.foundation.shape.CircleShape)
+                        .background(c.accent).clickable { speedDial = !speedDial }.testTag("home_speed_dial"), contentAlignment = Alignment.Center) {
+                        Icon(if (speedDial) Icons.Outlined.Close else Icons.Outlined.Add,
+                            stringResource(if (speedDial) R.string.close else R.string.quick_actions), tint = c.background)
+                    }
+                }
+            }
         }
-        BottomNav(tab, { tab = it }) { run(HomeAction.SCAN) }
+        BottomNav(tab, { speedDial = false; tab = it }) { speedDial = false; run(HomeAction.SCAN) }
     }
 
+    discardDraft?.let { id ->
+        SignumDialog(stringResource(R.string.discard), { discardDraft = null }, stringResource(R.string.discard), {
+            Sessions.discard(ctx, id)
+            drafts = Sessions.recoverable(ctx)
+            discardDraft = null
+        }, dismissLabel = stringResource(R.string.cancel)) { Text(stringResource(R.string.home_discard_draft), color = c.text) }
+    }
     renameTarget?.let { r ->
         var name by remember(r) { mutableStateOf(r.name) }
         SignumDialog(stringResource(R.string.rename), { renameTarget = null }, stringResource(R.string.ok), {
@@ -295,12 +326,7 @@ private fun BottomNav(tab: Int, onTab: (Int) -> Unit, onScan: () -> Unit) {
         Row(Modifier.fillMaxWidth().windowInsetsPadding(WindowInsets.navigationBars).height(68.dp), verticalAlignment = Alignment.CenterVertically) {
             NavItem(Icons.Outlined.Home, stringResource(R.string.nav_home), tab == 0, Modifier.weight(1f)) { onTab(0) }
             NavItem(Icons.Outlined.GridView, stringResource(R.string.nav_tools), tab == 1, Modifier.weight(1f)) { onTab(1) }
-            Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
-                Box(Modifier.size(58.dp).background(c.accent, androidx.compose.foundation.shape.CircleShape).clickable(onClick = onScan)
-                    .semantics { contentDescription = "scan" }, contentAlignment = Alignment.Center) {
-                    Icon(Icons.Outlined.DocumentScanner, stringResource(R.string.nav_scan), tint = c.background, modifier = Modifier.size(28.dp))
-                }
-            }
+            NavItem(Icons.Outlined.DocumentScanner, stringResource(R.string.nav_scan), false, Modifier.weight(1f), onScan)
             NavItem(Icons.Outlined.Folder, stringResource(R.string.nav_files), tab == 2, Modifier.weight(1f)) { onTab(2) }
         }
     }
@@ -309,7 +335,7 @@ private fun BottomNav(tab: Int, onTab: (Int) -> Unit, onScan: () -> Unit) {
 @Composable
 private fun NavItem(icon: androidx.compose.ui.graphics.vector.ImageVector, label: String, on: Boolean, modifier: Modifier, onClick: () -> Unit) {
     val c = LocalSignum.current
-    Column(modifier.fillMaxHeight().clickable(onClick = onClick), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
+    Column(modifier.fillMaxHeight().clickable(onClick = onClick).semantics { selected = on }, horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
         Icon(icon, null, tint = if (on) c.accent else c.text)
         Text(label, color = if (on) c.accent else c.text, style = MaterialTheme.typography.labelMedium)
     }

@@ -35,6 +35,8 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.activity.compose.BackHandler
+import io.github.karlagathon.signumpdf.ui.components.CategoryRow
 import androidx.compose.material.icons.outlined.DarkMode
 import androidx.compose.material.icons.outlined.CleaningServices
 import androidx.compose.material.icons.outlined.Translate
@@ -142,33 +144,26 @@ fun ActionsSheet(st: WsState, a: DocActions) {
     val s = st.s
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     fun act(f: () -> Unit) { st.sheet = false; f() }
+    var category by remember { mutableIntStateOf(-1) }
     ModalBottomSheet(
         onDismissRequest = { st.sheet = false }, sheetState = sheetState, containerColor = c.surface,
         shape = RoundedCornerShape(topStart = 16.dp, topEnd = 16.dp),
-        // BUG 06: the old Modifier.border on the whole sheet was drawn around the sheet's full layout height while the
-        // sheet content scrolls, so its bottom edge cut through a tool row. Only the top edge gets the gold rule now.
-        modifier = Modifier.testTag("document_actions_sheet").drawBehind { drawLine(c.accent, androidx.compose.ui.geometry.Offset(16.dp.toPx(), 0f), androidx.compose.ui.geometry.Offset(size.width - 16.dp.toPx(), 0f), 1.dp.toPx()) },
+        modifier = Modifier.testTag("document_actions_sheet"),
     ) {
-        Column(Modifier.padding(horizontal = 14.dp).windowInsetsPadding(WindowInsets.navigationBars).verticalScroll(rememberScrollState())) {
-            Text(s.name, color = c.text2, style = MaterialTheme.typography.bodySmall, maxLines = 1, modifier = Modifier.testTag("action_sheet_filename"))
-            Spacer(Modifier.height(10.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
-                if (s.dirty && s.sourceUri != null && s.sourceWritable) {
-                    ToolButton(Icons.Outlined.Save, stringResource(R.string.save), { act { a.requestSave() } }, Modifier.weight(1f), outlined = true)
-                } else {
-                    ToolButton(Icons.Outlined.SaveAs, stringResource(R.string.save_as), { act { st.dialog = Dlg.SaveFormat } }, Modifier.weight(1f), outlined = true)
-                }
-                ToolButton(Icons.Outlined.Share, stringResource(R.string.share), { act { a.share() } }, Modifier.weight(1f), outlined = true)
-                if (s.info?.canModify != false) ToolButton(Icons.Outlined.Draw, stringResource(R.string.t_sign), { act { st.dialog = Dlg.SigChooser } }, Modifier.weight(1f), outlined = true)
-                ToolButton(Icons.Outlined.Print, stringResource(R.string.t_print), { act { a.print() } }, Modifier.weight(1f), outlined = true)
+        BackHandler(enabled = category >= 0) { category = -1 }
+        Column(Modifier.padding(horizontal = 14.dp).windowInsetsPadding(WindowInsets.navigationBars).verticalScroll(rememberScrollState()),
+            verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            val titles = listOf(R.string.g_edit, R.string.t_pages, R.string.g_convert,
+                R.string.cat_read_translate, R.string.g_security, R.string.cat_document_management)
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                if (category >= 0) SButton(stringResource(R.string.back), { category = -1 }, outlined = false)
+                Text(stringResource(if (category >= 0) titles[category] else R.string.document_tools_header),
+                    color = c.text, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
+                SButton(stringResource(R.string.close), { st.sheet = false }, outlined = false)
             }
-            Spacer(Modifier.height(12.dp))
-            HorizontalDivider(color = c.separator)
+            Text(s.name, color = c.text2, style = MaterialTheme.typography.bodySmall, maxLines = 1, modifier = Modifier.testTag("action_sheet_filename"))
             val items: List<Triple<androidx.compose.ui.graphics.vector.ImageVector, Int, () -> Unit>> = listOf(
-                Triple(Icons.Outlined.SaveAs, R.string.save_as) { a.saveAs() },
-                Triple(Icons.Outlined.Share, R.string.share) { a.share() },
-                Triple(Icons.Outlined.FileDownload, R.string.export) { st.dialog = Dlg.Export },
-                Triple(Icons.Outlined.SwapHoriz, R.string.t_convert) { App.go(Screen.Convert) },
+                Triple(Icons.Outlined.SwapHoriz, R.string.t_convert) { st.dialog = Dlg.SaveFormat },
                 Triple(Icons.Outlined.TextFields, R.string.t_ocr) { st.dialog = Dlg.Ocr },
                 Triple(Icons.AutoMirrored.Outlined.MenuBook, R.string.t_smart_read) { App.go(Screen.SmartRead(s.id)) },
                 Triple(Icons.Outlined.Layers, R.string.t_pages) { a.embedOverlays { App.go(Screen.Pages(s.id)) } },
@@ -194,21 +189,25 @@ fun ActionsSheet(st: WsState, a: DocActions) {
                 Triple(Icons.Outlined.DarkMode, R.string.night_view) { Prefs.putNightView(!Prefs.nightView) },
                 Triple(Icons.Outlined.Info, R.string.doc_info) { st.dialog = Dlg.Info },
             )
-            BoxWithConstraints(Modifier.fillMaxWidth()) {
-                // BUG 01: bigger icons, whole tile tappable, labels wrap instead of "…"; fewer columns on narrow
-                // screens or with large system font so nothing gets clipped
-                val fs = LocalDensity.current.fontScale
-                val cols = when { maxWidth > 560.dp -> 6; maxWidth < 330.dp || fs >= 1.3f -> 3; else -> 4 }
-                Column(Modifier.padding(top = 8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    items.chunked(cols).forEach { row ->
-                        Row(Modifier.fillMaxWidth().height(IntrinsicSize.Max), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                            row.forEach { (icon, label, f) -> MenuTile(icon, stringResource(label), { act(f) }, Modifier.weight(1f).fillMaxHeight()) }
-                            repeat(cols - row.size) { Spacer(Modifier.weight(1f)) }
-                        }
-                    }
+            val groups = listOf(
+                setOf(R.string.t_forms, R.string.watermark, R.string.flatten_annotations, R.string.t_stamps, R.string.t_repeat_month),
+                setOf(R.string.t_pages, R.string.page_thumbs, R.string.bookmark_add, R.string.t_page_numbers),
+                setOf(R.string.t_convert, R.string.extract_images),
+                setOf(R.string.t_ocr, R.string.t_smart_read, R.string.t_summary, R.string.read_aloud, R.string.translate),
+                setOf(R.string.t_protect, R.string.redact, R.string.t_cert_sign, R.string.t_verify, R.string.t_sanitize),
+            )
+            val icons = listOf(Icons.Outlined.Draw, Icons.Outlined.Layers, Icons.Outlined.SwapHoriz,
+                Icons.AutoMirrored.Outlined.MenuBook, Icons.Outlined.Shield, Icons.Outlined.Info)
+            fun group(title: Int) = groups.indexOfFirst { title in it }.let { if (it < 0) 5 else it }
+            if (category < 0) {
+                titles.forEachIndexed { index, title ->
+                    val summary = items.filter { group(it.second) == index }.take(3).map { stringResource(it.second) }.joinToString(" · ")
+                    CategoryRow(icons[index], stringResource(title), summary, Modifier.testTag("document_category_$index")) { category = index }
                 }
+            } else items.filter { group(it.second) == category }.forEach { (icon, label, action) ->
+                CategoryRow(icon, stringResource(label), modifier = Modifier.testTag("menu_tile")) { act(action) }
             }
-            Spacer(Modifier.height(16.dp))
+            Spacer(Modifier.height(12.dp))
         }
     }
 }

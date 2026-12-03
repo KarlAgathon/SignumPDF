@@ -104,25 +104,24 @@ class Release111Test {
         val id = open()
         rule.onNodeWithText("More").performClick()
         Thread.sleep(1500); shot("41a_more_opened")
-        rule.waitUntil(20_000) { rule.onAllNodesWithTag("menu_tile", useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty() }
-        Thread.sleep(800); rule.waitForIdle()
-        shot("41_action_menu")
+        rule.waitUntil(20_000) { rule.onAllNodesWithTag("document_category_0").fetchSemanticsNodes().isNotEmpty() }
         val sheet = bounds(rule.onNodeWithTag("document_actions_sheet", useUnmergedTree = true))
         val filename = bounds(rule.onNodeWithTag("action_sheet_filename", useUnmergedTree = true))
         assertTrue(filename.top > sheet.top + density && filename.bottom <= sheet.bottom)
         assertTrue(filename.left >= sheet.left && filename.right <= sheet.right)
-        val tiles = rule.onAllNodesWithTag("menu_tile", useUnmergedTree = true).fetchSemanticsNodes()
-        assertTrue("menu has tiles", tiles.size >= 8)
-        for (t in tiles) {
-            assertTrue("tile too small: ${t.size}", t.size.width >= 48 * density && t.size.height >= 48 * density)
+        for (index in 0..5) {
+            val row = rule.onNodeWithTag("document_category_$index", useUnmergedTree = true).fetchSemanticsNode()
+            assertTrue(row.size.width >= 48 * density && row.size.height >= 48 * density)
+            for (child in row.children) {
+                val outer = row.boundsInRoot
+                val inner = child.boundsInRoot
+                assertTrue(inner.left >= outer.left - 1f && inner.right <= outer.right + 1f)
+                assertTrue(inner.top >= outer.top - 1f && inner.bottom <= outer.bottom + 1f)
+            }
         }
-        // no label is cut or replaced by "…" (layout without visual overflow)
-        val texts = rule.onAllNodesWithTag("menu_tile", useUnmergedTree = true).fetchSemanticsNodes()
-        // every label (and icon) lies completely inside its tile: nothing is clipped by the tile edge
-        for (t in texts) for (child in t.children) {
-            val o = t.boundsInRoot; val i = child.boundsInRoot
-            assertTrue("label cut in tile: $i vs $o", i.left >= o.left - 1f && i.right <= o.right + 1f && i.top >= o.top - 1f && i.bottom <= o.bottom + 1f)
-        }
+        shot("41_action_menu")
+        rule.onNodeWithTag("document_category_0").performClick()
+        assertTrue(rule.onAllNodesWithTag("menu_tile", useUnmergedTree = true).fetchSemanticsNodes().size >= 4)
         ui { Sessions.close(id); App.home() }
     }
 
@@ -156,9 +155,7 @@ class Release111Test {
         val s = Sessions.get(id)!!
         // a redaction mark over the first line (display space, points)
         ui { s.setOverlays(listOf(Overlay("r1", OverlayKind.REDACT, 0, 160f, 842f - 767f, 220f, 30f))) }
-        rule.onNodeWithText("More").performClick()
-        rule.waitUntil(10_000) { rule.onAllNodesWithText("Share").fetchSemanticsNodes().isNotEmpty() }
-        rule.onAllNodesWithText("Share")[0].performClick()
+        rule.onNodeWithText("Share").performClick()
         rule.waitUntil(10_000) { rule.onAllNodesWithText("Redaction not applied yet").fetchSemanticsNodes().isNotEmpty() }
         shot("42_redaction_gate")
         rule.onNodeWithText("Apply redaction").performClick()
@@ -175,6 +172,7 @@ class Release111Test {
 
     @Test fun d_languageDropdownAsWideAsItsButton() {
         ui { App.home(); App.go(Screen.Settings) }
+        rule.onNodeWithTag("settings_section_${io.github.karlagathon.signumpdf.R.string.appearance}").performClick()
         rule.waitUntil(10_000) { rule.onAllNodesWithTag("lang_select").fetchSemanticsNodes().isNotEmpty() }
         val anchor = bounds(rule.onNodeWithTag("lang_select"))
         rule.onNodeWithTag("lang_select").performClick()
@@ -230,63 +228,47 @@ class Release111Test {
         return ScanSession.newFile(ctx).also { f -> f.outputStream().use { b.compress(Bitmap.CompressFormat.JPEG, 90, it) } }
     }
 
-    @Test fun g_scannerChooserAndCameraOpens() {
-        instr.uiAutomation.grantRuntimePermission(ctx.packageName, android.Manifest.permission.CAMERA)
-        ui { ScanSession.clear(ctx); App.home(); App.go(Screen.Scan) }
-        rule.waitUntil(10_000) { rule.onAllNodesWithTag("choose_signum").fetchSemanticsNodes().isNotEmpty() }
-        assertTrue(rule.onAllNodesWithTag("choose_google").fetchSemanticsNodes().isNotEmpty())
-        val google = rule.onNodeWithTag("choose_google")
-        val signum = rule.onNodeWithTag("choose_signum")
-        assertTrue(bounds(google).top < bounds(signum).top)
-        val available = com.google.android.gms.common.GoogleApiAvailability.getInstance().isGooglePlayServicesAvailable(ctx) ==
-            com.google.android.gms.common.ConnectionResult.SUCCESS
-        (if (available) google else signum).assertIsSelected()
-        shot("47_scanner_choice")
-        rule.onNodeWithTag("choose_signum").performClick()
-        rule.waitUntil(15_000) { rule.onAllNodesWithTag("cameraScan").fetchSemanticsNodes().isNotEmpty() }
-        Thread.sleep(2500)
-        shot("48_signum_camera")
-        rule.onNodeWithContentDescription("Close").performClick()
-        rule.waitUntil(10_000) { rule.onAllNodesWithTag("choose_signum").fetchSemanticsNodes().isNotEmpty() }
-        ui { App.home() }
+    @Test fun g_scanRestoresDirectPreviewAndProtectsUnsavedPages() {
+        ui { ScanSession.clear(ctx) }
+        val source = page(android.graphics.Color.BLACK, "SAMPLE")
+        ScanSession.save(ctx, listOf(ScanSession.Page(source.absolutePath)))
+        ui { App.home(); App.go(Screen.Scan) }
+        rule.waitUntil(15_000) { rule.onAllNodesWithTag("scan_save").fetchSemanticsNodes().isNotEmpty() }
+        assertTrue(rule.onAllNodesWithTag("choose_signum").fetchSemanticsNodes().isEmpty())
+        assertTrue(rule.onAllNodesWithTag("cameraScan").fetchSemanticsNodes().isEmpty())
+        rule.onNodeWithText("Document B&W").assertIsSelected()
+        assertTrue(ScanSession.load(ctx).single().file == source.absolutePath)
+        rule.onNodeWithContentDescription("Back").performClick()
+        rule.onNodeWithText("Cancel").performClick()
+        assertTrue(ScanSession.load(ctx).single().file == source.absolutePath)
+        ui { ScanSession.clear(ctx); App.home() }
     }
 
-    @Test fun h_reviewKeepsAllPagesReorderAndCreatePdf() {
-        // an interrupted scan with three accepted pages (as written by the scanner)
+    @Test fun h_previewRetainsPageOrderFilterAndRotation() {
         ui { ScanSession.clear(ctx) }
-        val pages = listOf(page(android.graphics.Color.BLACK, "ONE"), page(android.graphics.Color.BLACK, "TWO"), page(android.graphics.Color.BLACK, "THREE"))
+        val pages = listOf(page(android.graphics.Color.BLACK, "ONE"), page(android.graphics.Color.BLACK, "TWO"))
         ScanSession.save(ctx, pages.map { ScanSession.Page(it.absolutePath, filter = "ORIGINAL") })
         ui { App.home(); App.go(Screen.Scan) }
-        rule.waitUntil(10_000) { rule.onAllNodesWithText("Unfinished scan").fetchSemanticsNodes().isNotEmpty() }
-        rule.onNodeWithText("Continue").performClick()
-        rule.waitUntil(10_000) { rule.onAllNodesWithText("Review – 3 pages").fetchSemanticsNodes().isNotEmpty() }
-        Thread.sleep(1500)
-        shot("49_scan_review")
-        // move page 3 to the front, open it full screen, rotate, done
-        rule.onNodeWithTag("scan_earlier_2", useUnmergedTree = true).performScrollTo().performClick(); rule.waitForIdle(); Thread.sleep(500)
-        rule.onNodeWithTag("scan_earlier_1", useUnmergedTree = true).performScrollTo().performClick(); rule.waitForIdle(); Thread.sleep(500)
-        assertEquals("page THREE moved to the front", pages[2].absolutePath, ScanSession.load(ctx)[0].file)
-        rule.onNodeWithContentDescription("Page 1").performScrollTo().performClick()
-        rule.waitUntil(10_000) { rule.onAllNodesWithTag("scan_preview").fetchSemanticsNodes().isNotEmpty() }
+        rule.waitUntil(15_000) { rule.onAllNodesWithTag("scan_save").fetchSemanticsNodes().isNotEmpty() }
+        rule.onNodeWithContentDescription("Next").performScrollTo().performClick()
+        rule.onNodeWithContentDescription("Edit page").assertExists()
+        rule.waitForIdle()
+        Thread.sleep(800)
+        rule.onNodeWithContentDescription("Edit page").performClick()
+        rule.onNodeWithText("Earlier").performClick()
+        rule.waitForIdle()
+        Thread.sleep(800)
+        rule.onNodeWithContentDescription("Edit page").performClick()
         rule.onNodeWithText("Rotate right").performClick()
-        Thread.sleep(1200)
+        rule.waitForIdle()
+        val restored = ScanSession.load(ctx)
+        assertEquals(listOf(pages[1].absolutePath, pages[0].absolutePath), restored.map { it.file })
+        assertEquals(90, restored[0].rotation)
+        assertEquals("ORIGINAL", restored[0].filter)
         shot("50_scan_page_preview")
-        rule.onNodeWithTag("scan_continue").performClick()   // "Done"
-        rule.waitUntil(10_000) { rule.onAllNodesWithTag("scan_review").fetchSemanticsNodes().isNotEmpty() }
-        val stored = ScanSession.load(ctx)
-        assertEquals(3, stored.size)
-        assertEquals(pages[2].absolutePath, stored[0].file)
-        assertEquals(90, stored[0].rotation)
-        rule.onNodeWithTag("scan_create").performClick()
-        rule.waitUntil(60_000) { App.top is Screen.Workspace }
-        val s = Sessions.get((App.top as Screen.Workspace).sessionId)!!
-        assertEquals(3, PdfEngine.withDoc(s.current.rev) { it.numberOfPages })
-        // the first page is the rotated "THREE" page: landscape
-        val g = PdfEngine.geoms(s.current.rev)
-        assertTrue("rotated page landscape", g[0].width > g[0].height)
-        assertTrue("session cleared after Create PDF", ScanSession.load(ctx).isEmpty())
-        ui { Sessions.close(s.id); App.home() }
+        ui { ScanSession.clear(ctx); App.home() }
     }
+
 }
 
 private fun androidx.compose.ui.test.junit4.AndroidComposeTestRule<*, *>.onAllNodesWithContentDescription(d: String) =

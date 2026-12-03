@@ -38,6 +38,8 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.activity.compose.BackHandler
+import io.github.karlagathon.signumpdf.ui.components.CategoryRow
 import androidx.compose.material.icons.outlined.CheckBox
 import androidx.compose.material.icons.outlined.CreateNewFolder
 import androidx.compose.material.icons.outlined.FolderOpen
@@ -141,7 +143,7 @@ object DeviceFiles {
 }
 
 private enum class Sort { DATE, NAME, SIZE }
-private enum class FilesTab { DEVICE, FAVORITES, PHOTOS }
+private enum class FilesTab { DEVICE, FOLDERS, FAVORITES, PHOTOS }
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
@@ -157,6 +159,7 @@ fun FilesScreen() {
     var files by remember { mutableStateOf<List<DevFile>>(emptyList()) }
     var reload by remember { mutableIntStateOf(0) }
     var allowed by remember { mutableStateOf(FileIO.allFiles()) }
+    var selecting by remember { mutableStateOf(false) }
     val selected = remember { mutableStateListOf<DevFile>() }
     var sortMenu by remember { mutableStateOf(false) }
     var newFolder by remember { mutableStateOf(false) }
@@ -192,29 +195,40 @@ fun FilesScreen() {
     }.onFailure { App.toast(App.str(R.string.err_read)) }
     fun isFav(f: DevFile) = Prefs.favorites.contains(f.path)
 
+    fun changeTab(next: FilesTab) {
+        tab = next
+        folder = null
+        selecting = false
+        selected.clear()
+    }
+    BackHandler(enabled = selecting || folder != null || tab == FilesTab.PHOTOS) {
+        if (selecting) { selecting = false; selected.clear() }
+        else if (folder != null) folder = null
+        else changeTab(FilesTab.DEVICE)
+    }
     Column(Modifier.fillMaxSize().testTag("filesScreen")) {
-        // sources
-        Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = Dims.margin, vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            SButton(stringResource(R.string.files_device), { tab = FilesTab.DEVICE; folder = null }, selected = tab == FilesTab.DEVICE, outlined = false)
-            SButton(stringResource(R.string.files_favorites), { tab = FilesTab.FAVORITES }, selected = tab == FilesTab.FAVORITES, outlined = false)
-            SButton(stringResource(R.string.files_photos), { tab = FilesTab.PHOTOS }, selected = tab == FilesTab.PHOTOS, outlined = false)
-            SButton(stringResource(R.string.files_browse), { browse.launch(arrayOf("application/pdf")) }, outlined = false)
+        Row(Modifier.fillMaxWidth().padding(horizontal = Dims.margin, vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            SButton(stringResource(R.string.files_all_tabs), { changeTab(FilesTab.DEVICE) }, Modifier.weight(1f), selected = tab == FilesTab.DEVICE, outlined = false)
+            SButton(stringResource(R.string.files_folders_tab), { changeTab(FilesTab.FOLDERS) }, Modifier.weight(1f), selected = tab == FilesTab.FOLDERS, outlined = false)
+            SButton(stringResource(R.string.files_favorites), { changeTab(FilesTab.FAVORITES) }, Modifier.weight(1f), selected = tab == FilesTab.FAVORITES, outlined = false)
         }
         if (tab == FilesTab.PHOTOS) { PhotosGrid(); return@Column }
-        if (!allowed) {
-            Column(Modifier.padding(Dims.margin)) {
-                Text(stringResource(R.string.files_need_access), color = c.text2)
-                SButton(stringResource(R.string.perm_allow), { runCatching { ctx.startActivity(Perms.allFilesIntent(ctx)) } }, Modifier.padding(top = 10.dp))
-            }
-            return@Column
-        }
         // tools row: search, select, new folder, sort
         Row(Modifier.fillMaxWidth().padding(horizontal = Dims.margin), verticalAlignment = Alignment.CenterVertically) {
             STextField(query, { query = it }, stringResource(R.string.search), Modifier.weight(1f))
-            IconButton(onClick = { if (selected.isNotEmpty()) selected.clear() else App.toast(App.str(R.string.files_select_hint)) }) {
-                Icon(Icons.Outlined.CheckBox, stringResource(R.string.files_select), tint = if (selected.isNotEmpty()) c.accent else c.text)
+            IconButton(onClick = { selecting = !selecting; if (!selecting) selected.clear() }) {
+                Icon(Icons.Outlined.CheckBox, stringResource(R.string.files_select), tint = if (selecting) c.accent else c.text)
             }
             IconButton(onClick = { newFolder = true }) { Icon(Icons.Outlined.CreateNewFolder, stringResource(R.string.files_new_folder), tint = c.text) }
+            Box {
+                var sources by remember { mutableStateOf(false) }
+                IconButton(onClick = { sources = true }) { Icon(Icons.Outlined.MoreVert, stringResource(R.string.more_actions), tint = c.text) }
+                SMenu(sources, { sources = false }, buildList {
+                    add(MenuEntry(App.str(R.string.files_browse)) { browse.launch(arrayOf("application/pdf")) })
+                    add(MenuEntry(App.str(R.string.files_photos)) { changeTab(FilesTab.PHOTOS) })
+                    if (!allowed) add(MenuEntry(App.str(R.string.perm_allow)) { runCatching { ctx.startActivity(Perms.allFilesIntent(ctx)) } })
+                })
+            }
             Box {
                 IconButton(onClick = { sortMenu = true }) { Icon(Icons.Outlined.Sort, stringResource(R.string.files_sort), tint = c.text) }
                 SMenu(sortMenu, { sortMenu = false }, listOf(
@@ -226,11 +240,9 @@ fun FilesScreen() {
         }
         // folders
         val folders = (privateFolders.map { it.name } + files.map { it.folder }).filter { it.isNotEmpty() }.distinct()
-        if (tab == FilesTab.DEVICE && folders.isNotEmpty()) Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = Dims.margin, vertical = 6.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            SButton(stringResource(R.string.files_all_folders), { folder = null }, selected = folder == null, outlined = false)
-            folders.forEach { f ->
-                SButton("📁 $f", { folder = f }, selected = folder == f, outlined = false)
-            }
+        if (folder != null) Row(Modifier.fillMaxWidth().padding(horizontal = Dims.margin), verticalAlignment = Alignment.CenterVertically) {
+            SButton(stringResource(R.string.back), { folder = null }, outlined = false)
+            Text(folder.orEmpty(), color = c.text, modifier = Modifier.weight(1f).padding(horizontal = 8.dp))
             privateFolders.firstOrNull { it.name == folder }?.let { active ->
                 SButton(stringResource(R.string.more), { folderActions = active }, outlined = false)
             }
@@ -245,15 +257,20 @@ fun FilesScreen() {
         val shown = files.filter { f -> (tab != FilesTab.FAVORITES || isFav(f)) && (folder == null || f.folder == folder) && (query.isBlank() || f.name.contains(query, true)) }
             .let { l -> when (sort) { Sort.DATE -> l.sortedBy { it.modified }; Sort.NAME -> l.sortedBy { it.name.lowercase() }; Sort.SIZE -> l.sortedBy { it.size } } }
             .let { if (asc) it else it.reversed() }
-        if (shown.isEmpty()) Text(stringResource(R.string.files_empty), color = c.muted, modifier = Modifier.padding(Dims.margin))
+        if (shown.isEmpty() && (tab != FilesTab.FOLDERS || folder != null)) Text(stringResource(R.string.files_empty), color = c.muted, modifier = Modifier.padding(Dims.margin))
         LazyColumn(Modifier.weight(1f)) {
-            items(shown, key = { it.path }) { f ->
+            if (folder == null && tab == FilesTab.FOLDERS) {
+                items(folders.filter { it.contains(query, true) }, key = { "folder_" + it }) { name ->
+                    CategoryRow(Icons.Outlined.FolderOpen, name, modifier = Modifier.padding(horizontal = Dims.margin, vertical = 3.dp)) { folder = name }
+                }
+            }
+            items(if (tab == FilesTab.FOLDERS && folder == null) emptyList() else shown, key = { it.path }) { f ->
                 var menu by remember { mutableStateOf(false) }
                 val sel = f in selected
                 Row(
                     Modifier.fillMaxWidth().background(if (sel) c.accent.copy(alpha = 0.15f) else Color.Transparent)
-                        .combinedClickable(onClick = { if (selected.isNotEmpty()) { if (sel) selected.remove(f) else selected.add(f) } else open(f) },
-                            onLongClick = { if (sel) selected.remove(f) else selected.add(f) })
+                        .combinedClickable(onClick = { if (selecting) { if (sel) selected.remove(f) else selected.add(f) } else open(f) },
+                            onLongClick = { selecting = true; if (sel) selected.remove(f) else selected.add(f) })
                         .padding(horizontal = Dims.margin, vertical = 8.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {

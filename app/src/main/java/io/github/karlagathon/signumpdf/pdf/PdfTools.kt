@@ -208,6 +208,7 @@ object PdfTools {
         pageCount: Int,
         out: File,
         a4: Boolean,
+        lossless: (Int) -> Boolean = { false },
         render: (Int) -> Triple<Bitmap, Boolean, Float>,
     ) {
         PDDocument().use { document ->
@@ -215,6 +216,7 @@ object PdfTools {
                 val (bitmap, monochrome, quality) = render(index)
                 try {
                     val image = if (monochrome) monochromeImage(document, bitmap)
+                    else if (lossless(index)) LosslessFactory.createFromImage(document, bitmap)
                     else JPEGFactory.createFromImage(document, bitmap, quality)
                     addImagePage(document, image, bitmap.width, bitmap.height, a4)
                 } finally {

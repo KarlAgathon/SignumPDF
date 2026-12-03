@@ -1,6 +1,19 @@
 package io.github.karlagathon.signumpdf.ui.settings
 
 import androidx.compose.ui.platform.testTag
+import androidx.activity.compose.BackHandler
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Person
+import androidx.compose.material.icons.outlined.DarkMode
+import androidx.compose.material.icons.outlined.DocumentScanner
+import androidx.compose.material.icons.outlined.Edit
+import androidx.compose.material.icons.outlined.Draw
+import androidx.compose.material.icons.outlined.Shield
+import androidx.compose.material.icons.outlined.Save
+import androidx.compose.material.icons.outlined.Translate
+import androidx.compose.material.icons.outlined.Info
+import androidx.compose.runtime.saveable.rememberSaveable
+import io.github.karlagathon.signumpdf.ui.components.CategoryRow
 import io.github.karlagathon.signumpdf.ui.components.SelectEntry
 import io.github.karlagathon.signumpdf.ui.components.SSelect
 import io.github.karlagathon.signumpdf.ui.lock.RelockTimeout
@@ -59,12 +72,33 @@ fun SettingsScreen() {
     val c = LocalSignum.current
     val ctx = LocalContext.current
     var licenses by remember { mutableStateOf(false) }
+    var section by rememberSaveable { mutableStateOf<Int?>(null) }
+    val sections = listOf(
+        Triple(R.string.profile, Icons.Outlined.Person, R.string.profile_backup_certs),
+        Triple(R.string.appearance, Icons.Outlined.DarkMode, R.string.language),
+        Triple(R.string.nav_scan, Icons.Outlined.DocumentScanner, R.string.scanner_google),
+        Triple(R.string.t_edit, Icons.Outlined.Edit, R.string.settings_saving_section),
+        Triple(R.string.my_signatures, Icons.Outlined.Draw, R.string.certs),
+        Triple(R.string.security, Icons.Outlined.Shield, R.string.privacy),
+        Triple(R.string.backup, Icons.Outlined.Save, R.string.backup_restore),
+        Triple(R.string.ai_summary, Icons.Outlined.Translate, R.string.translate),
+        Triple(R.string.about, Icons.Outlined.Info, R.string.licenses),
+    )
+    BackHandler(enabled = section != null) { section = null }
     ScreenColumn {
-        SignumTopBar(stringResource(R.string.settings), onBack = { App.back() })
+        SignumTopBar(stringResource(section ?: R.string.settings), onBack = { if (section != null) section = null else App.back() })
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = Dims.margin).windowInsetsPadding(WindowInsets.navigationBars)) {
-            SectionTitle(stringResource(R.string.profile))
-            SButton(stringResource(R.string.profile_backup_certs), { App.go(Screen.Profile) }, Modifier.fillMaxWidth())
-
+            if (section == null) Column(Modifier.padding(vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                sections.forEach { (title, icon, subtitle) ->
+                    CategoryRow(icon, stringResource(title), stringResource(subtitle), Modifier.testTag("settings_section_$title")) { section = title }
+                }
+            }
+            if (section == R.string.profile || section == R.string.backup) {
+                val label = if (section == R.string.backup) R.string.backup else R.string.profile
+                SButton(stringResource(label), { App.go(Screen.Profile) }, Modifier.fillMaxWidth())
+            }
+            if (section == R.string.nav_scan) Hint(stringResource(R.string.scanner_google_sub))
+            if (section == R.string.appearance) {
             SectionTitle(stringResource(R.string.appearance))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
                 listOf(ThemeMode.DARK to R.string.theme_dark, ThemeMode.LIGHT to R.string.theme_light, ThemeMode.SYSTEM to R.string.theme_system).forEach { (m, l) ->
@@ -73,11 +107,6 @@ fun SettingsScreen() {
             }
 
             SwitchRow(stringResource(R.string.night_view), stringResource(R.string.night_view_sub), Prefs.nightView) { Prefs.putNightView(it) }
-
-            SectionTitle(stringResource(R.string.perm_settings))
-            var showPerms by remember { mutableStateOf(false) }
-            SButton(stringResource(R.string.perm_settings), { showPerms = true }, Modifier.fillMaxWidth())
-            if (showPerms) io.github.karlagathon.signumpdf.ui.home.PermissionsDialog { showPerms = false }
 
             SectionTitle(stringResource(R.string.language))
             run {
@@ -90,18 +119,30 @@ fun SettingsScreen() {
                 }, Modifier.fillMaxWidth(), testTag = "lang_select")
             }
 
+            }
+            if (section == R.string.t_edit) {
             SectionTitle(stringResource(R.string.settings_saving_section))
             SwitchRow(stringResource(R.string.keep_signatures_editable), stringResource(R.string.keep_signatures_editable_sub), !Prefs.flattenOnSave) { Prefs.setFlatten(!it) }
-
-            SectionTitle(stringResource(R.string.my_signatures))
-            SButton(stringResource(R.string.manage_signatures), { App.go(Screen.Signatures) }, Modifier.fillMaxWidth())
-            SwitchRow(stringResource(R.string.protect_signatures), stringResource(R.string.protect_signatures_sub), Prefs.signatureLock) { Prefs.setSignatureLock(it) }
 
             SectionTitle(stringResource(R.string.printing))
             Hint(stringResource(R.string.printing_help))
             SButton(stringResource(R.string.open_print_settings), {
                 runCatching { ctx.startActivity(Intent(Settings.ACTION_PRINT_SETTINGS)) }.onFailure { App.toast(App.str(R.string.print_settings_unavailable)) }
             }, Modifier.fillMaxWidth())
+
+            }
+            if (section == R.string.my_signatures) {
+            SectionTitle(stringResource(R.string.my_signatures))
+            SButton(stringResource(R.string.manage_signatures), { App.go(Screen.Signatures) }, Modifier.fillMaxWidth())
+            SwitchRow(stringResource(R.string.protect_signatures), stringResource(R.string.protect_signatures_sub), Prefs.signatureLock) { Prefs.setSignatureLock(it) }
+
+                SButton(stringResource(R.string.certs), { App.go(Screen.Profile) }, Modifier.fillMaxWidth())
+            }
+            if (section == R.string.security) {
+            SectionTitle(stringResource(R.string.perm_settings))
+            var showPerms by remember { mutableStateOf(false) }
+            SButton(stringResource(R.string.perm_settings), { showPerms = true }, Modifier.fillMaxWidth())
+            if (showPerms) io.github.karlagathon.signumpdf.ui.home.PermissionsDialog { showPerms = false }
 
             SectionTitle(stringResource(R.string.security))
             run {
@@ -146,15 +187,21 @@ fun SettingsScreen() {
             SectionTitle(stringResource(R.string.privacy))
             SwitchRow(stringResource(R.string.keep_history), stringResource(R.string.keep_history_sub), Prefs.keepHistory) { Prefs.setKeepHistory(it) }
             SButton(stringResource(R.string.clear_temp), {
-                listOf("share", "print", "export", "camera", "tmp").forEach { File(ctx.cacheDir, it).deleteRecursively() }
-                Sessions.recoverable(ctx).forEach { Sessions.discard(ctx, it.id) }
+                listOf("print", "export", "camera", "tmp").forEach { File(ctx.cacheDir, it).deleteRecursively() }
+                val cutoff = System.currentTimeMillis() - 3L * 24L * 60L * 60L * 1000L
+                File(ctx.cacheDir, "share").listFiles()?.filter { it.name != "scans" && it.lastModified() < cutoff }
+                    ?.forEach { it.deleteRecursively() }
                 App.toast(App.str(R.string.cleared))
             }, Modifier.fillMaxWidth())
             Hint(stringResource(R.string.privacy_note))
 
+            }
+            if (section == R.string.ai_summary) {
             SectionTitle(stringResource(R.string.ai_summary))
             AiSettings()
 
+            }
+            if (section == R.string.about) {
             SectionTitle(stringResource(R.string.about))
             Panel(Modifier.fillMaxWidth()) {
                 Text("Signum PDF ${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})", color = c.text)
@@ -165,6 +212,7 @@ fun SettingsScreen() {
             }
             Spacer(Modifier.size(8.dp))
             SButton(stringResource(R.string.licenses), { licenses = true }, Modifier.fillMaxWidth())
+            }
             Spacer(Modifier.size(24.dp))
         }
     }
