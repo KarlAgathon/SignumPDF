@@ -36,6 +36,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.MoreVert
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.automirrored.outlined.ArrowForward
 import androidx.compose.material.icons.automirrored.outlined.RotateLeft
@@ -399,13 +400,22 @@ fun ScanScreen() {
     val previewScroll = rememberScrollState()
     val enabled = preview != null && !capturing && App.busy == null && !pendingSave && imageExport == null
 
-    if (fullPreview && page != null && preview != null) {
-        Column(Modifier.fillMaxSize().background(colors.background).windowInsetsPadding(WindowInsets.navigationBars).testTag("scan_full_preview")) {
-            SignumTopBar(stringResource(R.string.scan_preview_header), onBack = { fullPreview = false }) {
-                Text(stringResource(R.string.scan_page_counter, selected + 1, pages.size), color = colors.text)
+    if (fullPreview && page != null) {
+        Column(Modifier.fillMaxSize().background(colors.background)
+            .windowInsetsPadding(WindowInsets.safeDrawing).testTag("scan_full_preview")) {
+            Box(Modifier.fillMaxWidth().weight(1f).clipToBounds(), contentAlignment = Alignment.Center) {
+                if (preview != null) ZoomImage(preview.bitmap, page) { fullPreview = false }
+                else Text(stringResource(if (previewFailed) R.string.scan_preview_failed else R.string.loading), color = colors.text)
+                Box(Modifier.align(Alignment.CenterEnd).padding(end = 4.dp)
+                    .clip(CircleShape).background(colors.surface)) {
+                    Bigicon(Icons.Outlined.MoreVert, stringResource(R.string.viewer_show_controls), true) { fullPreview = false }
+                }
             }
-            Box(Modifier.fillMaxWidth().weight(1f).clipToBounds()) {
-                ZoomImage(preview.bitmap, page)
+            if (pages.size > 1) Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center,
+                verticalAlignment = Alignment.CenterVertically) {
+                Bigicon(Icons.AutoMirrored.Outlined.ArrowBack, stringResource(R.string.previous), selected > 0) { index = selected - 1 }
+                Text(stringResource(R.string.scan_page_counter, selected + 1, pages.size), color = colors.text)
+                Bigicon(Icons.AutoMirrored.Outlined.ArrowForward, stringResource(R.string.next), selected < pages.lastIndex) { index = selected + 1 }
             }
         }
         return
@@ -427,43 +437,49 @@ fun ScanScreen() {
                 }
             }
         } else {
-            Column(Modifier.fillMaxWidth().weight(1f).verticalScroll(previewScroll).padding(horizontal = 10.dp)) {
-                Box(Modifier.fillMaxWidth().heightIn(min = 200.dp, max = 500.dp).aspectRatio(0.82f).clip(RoundedCornerShape(4.dp)),
-                    contentAlignment = Alignment.Center) {
-                    if (preview != null) Image(
-                        preview.bitmap.asImageBitmap(), stringResource(R.string.scan_preview_header),
-                        Modifier.fillMaxSize().clickable { fullPreview = true }.padding(8.dp).testTag("scan_expand_preview"),
-                        contentScale = ContentScale.Fit,
+            androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxWidth().weight(1f)) {
+                val viewport = maxHeight
+                val bitmap = preview?.bitmap
+                val ratio = if (bitmap == null) 0.82f else bitmap.width.toFloat() / bitmap.height
+                val imageHeight = minOf(viewport * 0.8f, (maxWidth - 20.dp).coerceAtLeast(1.dp) / ratio)
+                Column(Modifier.fillMaxSize().verticalScroll(previewScroll).padding(horizontal = 10.dp)) {
+                    Box(Modifier.fillMaxWidth().height(imageHeight).clip(RoundedCornerShape(4.dp)),
+                        contentAlignment = Alignment.Center) {
+                        if (preview != null) Image(
+                            preview.bitmap.asImageBitmap(), stringResource(R.string.scan_preview_header),
+                            Modifier.fillMaxSize().clickable { fullPreview = true }.padding(8.dp).testTag("scan_expand_preview"),
+                            contentScale = ContentScale.Fit,
+                        )
+                        else Text(stringResource(if (previewFailed) R.string.scan_preview_failed else R.string.loading),
+                            color = colors.text, modifier = Modifier.padding(12.dp))
+                    }
+                    if (pages.size > 1) Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center) {
+                        Bigicon(Icons.AutoMirrored.Outlined.ArrowBack, stringResource(R.string.previous), selected > 0) { index = selected - 1 }
+                        Bigicon(Icons.AutoMirrored.Outlined.ArrowForward, stringResource(R.string.next), selected < pages.lastIndex) { index = selected + 1 }
+                    }
+                    if (preview?.fallback == true) Hint(stringResource(R.string.scan_gray_fallback))
+                    val filterLabel = scanFilterLabels[page.filter] ?: if (page.filter == ScanFilter.BW) R.string.scan_filter_bw else R.string.f_enhanced_colour
+                    Text(stringResource(if (preview?.fallback == true) R.string.scan_filter_gray else filterLabel),
+                        color = colors.accent, modifier = Modifier.padding(vertical = 8.dp))
+                    val idle = !capturing && App.busy == null && !pendingSave && imageExport == null
+                    val actions = listOf(
+                        ScanTile(Icons.Outlined.Share, R.string.share, "scan_share", enabled) { share() },
+                        ScanTile(Icons.Outlined.SaveAs, R.string.save_as, "scan_save", enabled) {
+                            pendingSave = true
+                            runCatching { save.launch(name()) }.onFailure { pendingSave = false; App.fail(it) }
+                        },
+                        ScanTile(Icons.Outlined.NoteAdd, R.string.scan_continue, "scan_continue", idle) { capture() },
+                        ScanTile(Icons.Outlined.PhotoCamera, R.string.scan_rescan, "scan_rescan", idle) { capture(selected) },
+                        ScanTile(Icons.Outlined.Tune, R.string.scan_filters, "scan_filters", idle) { filterDraft = page.filter },
+                        ScanTile(Icons.Outlined.Close, R.string.cancel, "scan_cancel", idle) { exit() },
                     )
-                    else Text(stringResource(if (previewFailed) R.string.scan_preview_failed else R.string.loading),
-                        color = colors.text, modifier = Modifier.padding(12.dp))
-                }
-                if (pages.size > 1) Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center) {
-                    Bigicon(Icons.AutoMirrored.Outlined.ArrowBack, stringResource(R.string.previous), selected > 0) { index = selected - 1 }
-                    Bigicon(Icons.AutoMirrored.Outlined.ArrowForward, stringResource(R.string.next), selected < pages.lastIndex) { index = selected + 1 }
-                }
-                if (preview?.fallback == true) Hint(stringResource(R.string.scan_gray_fallback))
-                val filterLabel = scanFilterLabels[page.filter] ?: if (page.filter == ScanFilter.BW) R.string.scan_filter_bw else R.string.f_enhanced_colour
-                Text(stringResource(if (preview?.fallback == true) R.string.scan_filter_gray else filterLabel),
-                    color = colors.accent, modifier = Modifier.padding(vertical = 8.dp))
-                val idle = !capturing && App.busy == null && !pendingSave && imageExport == null
-                val actions = listOf(
-                    ScanTile(Icons.Outlined.Share, R.string.share, "scan_share", enabled) { share() },
-                    ScanTile(Icons.Outlined.SaveAs, R.string.save_as, "scan_save", enabled) {
-                        pendingSave = true
-                        runCatching { save.launch(name()) }.onFailure { pendingSave = false; App.fail(it) }
-                    },
-                    ScanTile(Icons.Outlined.NoteAdd, R.string.scan_continue, "scan_continue", idle) { capture() },
-                    ScanTile(Icons.Outlined.PhotoCamera, R.string.scan_rescan, "scan_rescan", idle) { capture(selected) },
-                    ScanTile(Icons.Outlined.Tune, R.string.scan_filters, "scan_filters", idle) { filterDraft = page.filter },
-                    ScanTile(Icons.Outlined.Close, R.string.cancel, "scan_cancel", idle) { exit() },
-                )
-                Column(Modifier.fillMaxWidth().padding(bottom = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    actions.chunked(2).forEach { pair ->
-                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            pair.forEach { action ->
-                                ActionTile(action.icon, stringResource(action.label), action.run,
-                                    Modifier.weight(1f).testTag(action.tag), enabled = action.enabled)
+                    Column(Modifier.fillMaxWidth().padding(bottom = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        actions.chunked(2).forEach { pair ->
+                            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                pair.forEach { action ->
+                                    ActionTile(action.icon, stringResource(action.label), action.run,
+                                        Modifier.weight(1f).testTag(action.tag), enabled = action.enabled)
+                                }
                             }
                         }
                     }
@@ -561,7 +577,7 @@ private val scanFilterLabels = mapOf(
 private data class ScanTile(val icon: ImageVector, val label: Int, val tag: String, val enabled: Boolean, val run: () -> Unit)
 
 @Composable
-private fun ZoomImage(b: Bitmap, key: Any) {
+private fun ZoomImage(b: Bitmap, key: Any, onTap: () -> Unit) {
     var scale by remember(key) { mutableFloatStateOf(1f) }
     var offset by remember(key) { mutableStateOf(Offset.Zero) }
     Image(
@@ -573,7 +589,11 @@ private fun ZoomImage(b: Bitmap, key: Any) {
                     offset = if (scale == 1f) Offset.Zero else offset + pan
                 }
             }
-            .pointerInput(key) { detectTapGestures(onDoubleTap = { if (scale > 1f) { scale = 1f; offset = Offset.Zero } else scale = 2.5f }) }
+            .pointerInput(key) {
+                detectTapGestures(onTap = { onTap() }, onLongPress = {}, onDoubleTap = {
+                    if (scale > 1f) { scale = 1f; offset = Offset.Zero } else scale = 2.5f
+                })
+            }
             .graphicsLayer { scaleX = scale; scaleY = scale; translationX = offset.x; translationY = offset.y },
         contentScale = ContentScale.Fit,
     )

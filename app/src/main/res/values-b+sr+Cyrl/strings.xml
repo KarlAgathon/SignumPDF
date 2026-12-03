@@ -325,7 +325,7 @@
     <string name="redo">Понови</string>
     <string name="remove_background">Уклони лаку позадину</string>
     <string name="remove_background_sub">Опт- ин. чини папирно- беле пикселе провидним и покида ивице.</string>
-    <string name="remove_from_recents">Уклони из скоријег</string>
+    <string name="remove_from_recents">Уклони из недавних</string>
     <string name="rename">Преименуј</string>
     <string name="rename_unsupported">Локација складиштења не дозвољава преименовање.</string>
     <string name="replace">Зам› ијени</string>
@@ -1015,4 +1015,13 @@
     <string name="diag_errors">Обрађене грешке</string>
     <string name="diag_minutes">%1$d мин</string>
     <string name="diag_mib">%1$d MiB</string>
+    <string name="viewer_more_options">Више опција документа</string>
+    <string name="viewer_show_controls">Прикажи контроле документа</string>
+    <string name="viewer_full_screen">Цео екран</string>
+    <string name="viewer_exit_full_screen">Изађи из целог екрана</string>
+    <string name="viewer_document_options">Опције документа</string>
+    <string name="recents_clear">Обриши</string>
+    <string name="recents_clear_all">Обриши све</string>
+    <string name="recents_clear_title">Обрисати историју недавних докумената?</string>
+    <string name="recents_clear_body">Датотеке ће остати сачуване. Брише се само историја недавних докумената.</string>
 </resources>

@@ -155,15 +155,16 @@ fun ActionsSheet(st: WsState, a: DocActions) {
         onDismissRequest = { st.sheet = false }, sheetState = sheetState, containerColor = c.surface,
         shape = RoundedCornerShape(topStart = 16.dp, topEnd = 16.dp),
         modifier = Modifier.testTag("document_actions_sheet"),
+        dragHandle = null,
     ) {
         BackHandler(enabled = category >= 0) { category = -1 }
-        Column(Modifier.padding(horizontal = 14.dp).windowInsetsPadding(WindowInsets.navigationBars).verticalScroll(rememberScrollState()),
+        Column(Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 14.dp, vertical = 10.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp)) {
             val titles = listOf(R.string.g_edit, R.string.t_pages, R.string.g_convert,
                 R.string.cat_read_translate, R.string.g_security, R.string.cat_document_management)
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 if (category >= 0) SButton(stringResource(R.string.back), { category = -1 }, outlined = false)
-                Text(stringResource(if (category >= 0) titles[category] else R.string.document_tools_header),
+                Text(stringResource(if (category >= 0) titles[category] else R.string.viewer_document_options),
                     color = c.text, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
                 SButton(stringResource(R.string.close), { st.sheet = false }, outlined = false)
             }
@@ -206,6 +207,8 @@ fun ActionsSheet(st: WsState, a: DocActions) {
                 Icons.AutoMirrored.Outlined.MenuBook, Icons.Outlined.Shield, Icons.Outlined.Info)
             fun group(title: Int) = groups.indexOfFirst { title in it }.let { if (it < 0) 5 else it }
             if (category < 0) {
+                CategoryRow(Icons.Outlined.Print, stringResource(R.string.t_print), modifier = Modifier.testTag("document_print")) { act { a.print() } }
+                CategoryRow(Icons.Outlined.FileDownload, stringResource(R.string.export), modifier = Modifier.testTag("document_export")) { act { st.dialog = Dlg.Export } }
                 titles.forEachIndexed { index, title ->
                     val summary = items.filter { group(it.second) == index }.take(3).map { stringResource(it.second) }.joinToString(" · ")
                     CategoryRow(icons[index], stringResource(title), summary, Modifier.testTag("document_category_$index")) { category = index }

@@ -1015,4 +1015,13 @@
     <string name="diag_errors">Behandelte Fehler</string>
     <string name="diag_minutes">%1$d min</string>
     <string name="diag_mib">%1$d MiB</string>
+    <string name="viewer_more_options">Weitere Dokumentoptionen</string>
+    <string name="viewer_show_controls">Dokumentsteuerung anzeigen</string>
+    <string name="viewer_full_screen">Vollbild</string>
+    <string name="viewer_exit_full_screen">Vollbild beenden</string>
+    <string name="viewer_document_options">Dokumentoptionen</string>
+    <string name="recents_clear">Leeren</string>
+    <string name="recents_clear_all">Alle entfernen</string>
+    <string name="recents_clear_title">Verlauf zuletzt verwendeter Dokumente löschen?</string>
+    <string name="recents_clear_body">Ihre Dateien bleiben erhalten. Nur der Verlauf zuletzt verwendeter Dokumente wird gelöscht.</string>
 </resources>

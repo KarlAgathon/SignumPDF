@@ -325,7 +325,7 @@
     <string name="redo">Ponovi</string>
     <string name="remove_background">Ukloni svjetlosnu pozadinu</string>
     <string name="remove_background_sub">Opt-in. Čini papir-bijele piksele prozirnim i obrezuje rubove.</string>
-    <string name="remove_from_recents">Ukloni iz novija</string>
+    <string name="remove_from_recents">Ukloni iz nedavnih</string>
     <string name="rename">Promijeni ime</string>
     <string name="rename_unsupported">Ova lokacija pohrane ne dozvoljava preimenovanje.</string>
     <string name="replace">Zamijeni</string>
@@ -1015,4 +1015,13 @@
     <string name="diag_errors">Obrađene pogreške</string>
     <string name="diag_minutes">%1$d min</string>
     <string name="diag_mib">%1$d MiB</string>
+    <string name="viewer_more_options">Više mogućnosti dokumenta</string>
+    <string name="viewer_show_controls">Prikaži kontrole dokumenta</string>
+    <string name="viewer_full_screen">Cijeli zaslon</string>
+    <string name="viewer_exit_full_screen">Izađi iz cijelog zaslona</string>
+    <string name="viewer_document_options">Mogućnosti dokumenta</string>
+    <string name="recents_clear">Očisti</string>
+    <string name="recents_clear_all">Očisti sve</string>
+    <string name="recents_clear_title">Očistiti popis nedavnih dokumenata?</string>
+    <string name="recents_clear_body">Datoteke će ostati sačuvane. Briše se samo povijest nedavnih dokumenata.</string>
 </resources>

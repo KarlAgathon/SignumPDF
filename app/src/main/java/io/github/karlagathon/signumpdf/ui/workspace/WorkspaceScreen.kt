@@ -9,7 +9,6 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.calculateZoom
-import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -23,10 +22,11 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
@@ -34,6 +34,7 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.KeyboardArrowUp
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.automirrored.outlined.ArrowForward
 import androidx.compose.material.icons.automirrored.outlined.MenuBook
@@ -85,6 +86,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
@@ -203,7 +205,13 @@ fun WorkspaceScreen(scr: Screen.Workspace) {
     // the bottom bar always starts at its first button when what it shows changes (e.g. Remove after a tap)
     val barScroll = rememberScrollState()
     LaunchedEffect(st.annotSel, st.nativeSel, st.selected, st.pendingPlace, st.tool) { barScroll.scrollTo(0) }
-    var showEditingTools by remember { mutableStateOf(false) }
+    var showEditingTools by rememberSaveable(s.id) {
+        mutableStateOf(scr.mode in setOf(WsMode.EDIT, WsMode.SIGN, WsMode.ANNOTATE))
+    }
+    var fullScreen by rememberSaveable(s.id) { mutableStateOf(false) }
+    val readerIdle = st.mode != WsMode.REDACT && st.tool == Tool.SELECT && !showEditingTools &&
+        st.textSel == null && st.inlineEdit == null && st.pendingPlace == null &&
+        st.pendingField == null && st.selected == null && st.annotSel == null && st.nativeSel == null
     var shapeMenu by remember { mutableStateOf(false) }
     var speaking by remember { mutableStateOf(false) }
     val speaker = remember { lazy { Speaker(ctx).also { sp -> sp.onState = { speaking = it } } } }
@@ -255,6 +263,7 @@ fun WorkspaceScreen(scr: Screen.Workspace) {
     LaunchedEffect(s.info) {
         val inf = s.info ?: return@LaunchedEffect
         if (st.mode != WsMode.REDACT) st.mode = if (inf.canModify) WsMode.EDIT else WsMode.VIEW
+        if (!inf.canModify) showEditingTools = false
         if (inf.hasSignatures && inf.canModify && !st.sigWarned) { st.sigWarned = true; st.dialog = Dlg.SigWarn }
         if (inf.hasXfa) App.toast(App.str(R.string.xfa_warning))
     }
@@ -290,6 +299,34 @@ fun WorkspaceScreen(scr: Screen.Workspace) {
         st.pendingField?.let { t -> st.pendingField = null; actions.addField(page, x, y, t); return }
         if (st.nativeSel != null) return
         val hit = st.overlays.lastOrNull { it.page == page && hitOverlay(it, x, y) }
+        if (readerIdle && st.dialog == null) {
+            loadScan(page) { sc ->
+                val link = sc.links.firstOrNull { it.bounds.contains(x, y, 2f) }
+                if (link != null) {
+                    if (link.pageIndex != null) scope.launch { listState.animateScrollToItem(link.pageIndex.coerceIn(0, s.geoms.lastIndex)) }
+                    else if (link.uri != null) st.dialog = Dlg.Link(link.uri)
+                    return@loadScan
+                }
+                if (hit != null) return@loadScan
+                val rev = s.current.rev
+                scope.launch {
+                    val annotation = withContext(Dispatchers.IO) {
+                        runCatching { PdfTools.annotations(rev, page) }.getOrDefault(emptyList())
+                            .lastOrNull { it.bounds.contains(x, y, 3f) }
+                    }
+                    if (rev != s.current.rev || st.dialog != null || st.sheet || st.tool != Tool.SELECT ||
+                        st.textSel != null || st.pendingPlace != null || st.pendingField != null) return@launch
+                    if (annotation == null) fullScreen = !fullScreen
+                    else if (!fullScreen && s.info?.canModify != false) {
+                        st.annotSel = page to annotation
+                        if (annotation.subtype in setOf("Text", "FreeText") || annotation.contents.isNotBlank()) {
+                            st.dialog = Dlg.NoteView(page, annotation)
+                        }
+                    }
+                }
+            }
+            return
+        }
         when (st.mode) {
             WsMode.VIEW -> {
                 st.selected = null
@@ -440,6 +477,7 @@ fun WorkspaceScreen(scr: Screen.Workspace) {
     BackHandler {
         when {
             st.sheet -> st.sheet = false
+            fullScreen -> fullScreen = false
             st.textSel != null -> st.textSel = null
             st.pendingPlace != null -> { st.pendingPlace = null; st.tool = Tool.SELECT }
             st.pendingField != null -> st.pendingField = null
@@ -452,54 +490,58 @@ fun WorkspaceScreen(scr: Screen.Workspace) {
         }
     }
 
-    Column(Modifier.fillMaxSize().background(c.background)) {
-        // ---------------- top bar
-        io.github.karlagathon.signumpdf.ui.components.SignumTopBar(
-            title = (if (s.dirty) "• " else "") + s.name,
-            onBack = { actions.close() },
-        ) {
-            IconButton(onClick = {
-                if (s.undoSteps().size > 1) st.dialog = Dlg.History(redo = false)
-                else scope.launch { st.selected = null; s.undo() }
-            }, enabled = s.canUndo) {
-                Icon(Icons.AutoMirrored.Outlined.Undo, stringResource(R.string.undo), tint = if (s.canUndo) c.text else c.muted)
-            }
-            IconButton(onClick = {
-                if (s.redoSteps().size > 1) st.dialog = Dlg.History(redo = true)
-                else scope.launch { st.selected = null; s.redo() }
-            }, enabled = s.canRedo) {
-                Icon(Icons.AutoMirrored.Outlined.Redo, stringResource(R.string.redo), tint = if (s.canRedo) c.text else c.muted)
-            }
-            Box {
-                IconButton(onClick = { overflow = true }) { Icon(Icons.Outlined.MoreVert, stringResource(R.string.more_actions), tint = c.text) }
-                SMenu(overflow, { overflow = false }, listOfNotNull(
-                    if (s.dirty && s.sourceWritable && s.sourceUri != null) MenuEntry(App.str(R.string.save)) { actions.requestSave() } else null,
-                    MenuEntry(App.str(R.string.save_as_format)) { st.dialog = Dlg.SaveFormat },
-                    MenuEntry(App.str(R.string.t_print)) { actions.print() },
-                    MenuEntry(App.str(R.string.share)) { actions.share() },
-                    if (s.info?.canModify != false) MenuEntry(App.str(R.string.t_sign)) { st.dialog = Dlg.SigChooser } else null,
-                    MenuEntry(App.str(R.string.search)) { st.dialog = Dlg.Search },
-                    MenuEntry(App.str(R.string.outline)) { actions.showOutline() },
-                    MenuEntry(App.str(R.string.go_to_page)) { st.dialog = Dlg.GoTo },
-                    MenuEntry(App.str(R.string.doc_info)) { st.dialog = Dlg.Info },
-                    MenuEntry(App.str(R.string.close_document)) { actions.close() },
-                ))
-            }
-        }
-        HorizontalDivider(color = c.separator)
-
-        if (st.searchHits.isNotEmpty()) {
-            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                fun move(step: Int) {
-                    st.searchIndex = (st.searchIndex + step).mod(st.searchHits.size)
-                    val target = st.searchHits[st.searchIndex].page
-                    scope.launch { listState.animateScrollToItem(target) }
+    Column(Modifier.fillMaxSize().background(c.background).windowInsetsPadding(WindowInsets.safeDrawing)) {
+        if (!fullScreen) {
+            // ---------------- top bar
+            io.github.karlagathon.signumpdf.ui.components.SignumTopBar(
+                title = (if (s.dirty) "• " else "") + s.name,
+                onBack = { actions.close() },
+            ) {
+                IconButton(onClick = {
+                    if (s.undoSteps().size > 1) st.dialog = Dlg.History(redo = false)
+                    else scope.launch { st.selected = null; s.undo() }
+                }, enabled = s.canUndo) {
+                    Icon(Icons.AutoMirrored.Outlined.Undo, stringResource(R.string.undo), tint = if (s.canUndo) c.text else c.muted)
                 }
-                ToolButton(Icons.AutoMirrored.Outlined.ArrowBack, stringResource(R.string.previous), { move(-1) })
-                Text(stringResource(R.string.page_of_current, st.searchIndex + 1, st.searchHits.size), color = c.text, modifier = Modifier.weight(1f))
-                ToolButton(Icons.AutoMirrored.Outlined.ArrowForward, stringResource(R.string.next), { move(1) })
-                ToolButton(Icons.Outlined.Close, stringResource(R.string.close), { st.searchHits = emptyList() })
+                IconButton(onClick = {
+                    if (s.redoSteps().size > 1) st.dialog = Dlg.History(redo = true)
+                    else scope.launch { st.selected = null; s.redo() }
+                }, enabled = s.canRedo) {
+                    Icon(Icons.AutoMirrored.Outlined.Redo, stringResource(R.string.redo), tint = if (s.canRedo) c.text else c.muted)
+                }
+                Box {
+                    IconButton(onClick = { overflow = true }) { Icon(Icons.Outlined.MoreVert, stringResource(R.string.more_actions), tint = c.text) }
+                    SMenu(overflow, { overflow = false }, listOfNotNull(
+                        if (s.dirty && s.sourceWritable && s.sourceUri != null) MenuEntry(App.str(R.string.save)) { actions.requestSave() } else null,
+                        MenuEntry(App.str(R.string.save_as_format)) { st.dialog = Dlg.SaveFormat },
+                        MenuEntry(App.str(R.string.t_print)) { actions.print() },
+                        MenuEntry(App.str(R.string.share)) { actions.share() },
+                        if (s.info?.canModify != false) MenuEntry(App.str(R.string.t_sign)) { st.dialog = Dlg.SigChooser } else null,
+                        MenuEntry(App.str(R.string.search)) { st.dialog = Dlg.Search },
+                        MenuEntry(App.str(R.string.outline)) { actions.showOutline() },
+                        MenuEntry(App.str(R.string.go_to_page)) { st.dialog = Dlg.GoTo },
+                        MenuEntry(App.str(R.string.doc_info)) { st.dialog = Dlg.Info },
+                        if (readerIdle) MenuEntry(App.str(R.string.viewer_full_screen)) { fullScreen = true } else null,
+                        MenuEntry(App.str(R.string.close_document)) { actions.close() },
+                    ))
+                }
             }
+            HorizontalDivider(color = c.separator)
+
+            if (st.searchHits.isNotEmpty()) {
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    fun move(step: Int) {
+                        st.searchIndex = (st.searchIndex + step).mod(st.searchHits.size)
+                        val target = st.searchHits[st.searchIndex].page
+                        scope.launch { listState.animateScrollToItem(target) }
+                    }
+                    ToolButton(Icons.AutoMirrored.Outlined.ArrowBack, stringResource(R.string.previous), { move(-1) })
+                    Text(stringResource(R.string.page_of_current, st.searchIndex + 1, st.searchHits.size), color = c.text, modifier = Modifier.weight(1f))
+                    ToolButton(Icons.AutoMirrored.Outlined.ArrowForward, stringResource(R.string.next), { move(1) })
+                    ToolButton(Icons.Outlined.Close, stringResource(R.string.close), { st.searchHits = emptyList() })
+                }
+            }
+
         }
 
         // ---------------- document
@@ -523,21 +565,27 @@ fun WorkspaceScreen(scr: Screen.Workspace) {
                 }
         ) {
             val boxW = maxWidth
-            val pageW = (boxW - 16.dp) * st.zoom
+            val widthLimit = (boxW - 16.dp).coerceAtLeast(1.dp)
+            val heightLimit = (maxHeight - 16.dp).coerceAtLeast(1.dp)
+            fun pageWidth(g: io.github.karlagathon.signumpdf.pdf.PageGeom) =
+                (if (readerIdle) minOf(widthLimit, heightLimit * (g.width / g.height.coerceAtLeast(1f)))
+                else widthLimit) * st.zoom
+            val pageW = s.geoms.maxOfOrNull { pageWidth(it) } ?: widthLimit
             val hScroll = rememberScrollState()
             Box(Modifier.fillMaxSize().horizontalScroll(hScroll, enabled = st.zoom > 1.01f)) {
                 LazyColumn(
                     state = listState,
                     modifier = Modifier.width(maxOf(boxW, pageW + 16.dp)).fillMaxSize(),
                     contentPadding = PaddingValues(8.dp),
-                    verticalArrangement = Arrangement.spacedBy(10.dp),
+                    verticalArrangement = if (s.geoms.size == 1 && readerIdle && st.zoom <= 1f)
+                        Arrangement.Center else Arrangement.spacedBy(10.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
                     itemsIndexed(s.geoms, key = { i, _ -> s.current.rev.name + i }) { i, g ->
                         val pageOverlays = st.overlays.filter { it.page == i }
                         val ns = st.nativeSel?.takeIf { it.page == i }
                         PageView(
-                            index = i, geom = g, renderer = s.renderer, widthDp = pageW, overlays = pageOverlays,
+                            index = i, geom = g, renderer = s.renderer, widthDp = pageWidth(g), overlays = pageOverlays,
                             selectedId = st.selected, scan = st.scans[st.scanKey(i)],
                             searchHighlights = st.searchHits.flatMapIndexed { index, hit ->
                                 if (hit.page == i) hit.boxes.map { it to (index == st.searchIndex) } else emptyList()
@@ -583,7 +631,14 @@ fun WorkspaceScreen(scr: Screen.Workspace) {
                 }
             }
             // page indicator
-            Text(
+            if (fullScreen) {
+                IconButton(
+                    onClick = { fullScreen = false },
+                    modifier = Modifier.align(Alignment.CenterEnd).padding(end = 4.dp)
+                        .size(48.dp).clip(RoundedCornerShape(24.dp)).background(c.surface)
+                        .testTag("viewer_restore_controls"),
+                ) { Icon(Icons.Outlined.MoreVert, stringResource(R.string.viewer_show_controls), tint = c.text) }
+            } else Text(
                 "${listState.firstVisibleItemIndex + 1} / ${s.geoms.size}",
                 color = c.text, style = MaterialTheme.typography.labelMedium,
                 modifier = Modifier.align(Alignment.TopEnd).padding(10.dp).clip(RoundedCornerShape(8.dp)).background(c.background.copy(alpha = 0.75f)).padding(horizontal = 8.dp, vertical = 4.dp),
@@ -595,35 +650,29 @@ fun WorkspaceScreen(scr: Screen.Workspace) {
                 strokeWidth = st.shapeWidth, lockAspect = true, filled = filled, rounded = rounded)
         }
 
-        // ---------------- bottom panel (handle: swipe up or tap → document actions)
-        Column(Modifier.fillMaxWidth().background(c.background).windowInsetsPadding(WindowInsets.navigationBars)) {
-            HorizontalDivider(color = c.separator)
-            Box(
-                Modifier.fillMaxWidth().height(18.dp).clickable(onClickLabel = stringResource(R.string.document_actions)) { st.sheet = true }
-                    .pointerInput(Unit) { detectVerticalDragGestures { ch, d -> if (d < -12f) { ch.consume(); st.sheet = true } } },
-                contentAlignment = Alignment.Center,
-            ) { Box(Modifier.size(width = 40.dp, height = 4.dp).clip(RoundedCornerShape(2.dp)).background(c.muted)) }
-
+        if (!fullScreen) Column(Modifier.fillMaxWidth().background(c.background)) {
             val sel = st.selectedOverlay()
             val primaryBar = !showEditingTools && st.tool == Tool.SELECT && st.mode != WsMode.REDACT &&
                 st.inlineEdit == null && st.pendingField == null && st.pendingPlace == null &&
                 st.nativeSel == null && st.annotSel == null && st.textSel == null && sel == null
             if (primaryBar) {
-                val overwrite = s.dirty && s.sourceUri != null && s.sourceWritable
+                SButton(stringResource(R.string.viewer_more_options), { st.sheet = true },
+                    Modifier.align(Alignment.CenterHorizontally).padding(vertical = 4.dp, horizontal = 8.dp)
+                        .widthIn(min = 200.dp, max = 280.dp).heightIn(min = 52.dp)
+                        .testTag("viewer_document_options"),
+                    icon = Icons.Outlined.KeyboardArrowUp)
+                HorizontalDivider(color = c.separator)
                 val editable = s.info?.canModify != false
                 Row(Modifier.fillMaxWidth().testTag("document_speed_dial"), verticalAlignment = Alignment.Top) {
-                    SpeedDialButton(Icons.Outlined.SaveAs, stringResource(if (overwrite) R.string.save else R.string.save_as), Modifier.weight(1f)) {
-                        if (overwrite) actions.requestSave() else st.dialog = Dlg.SaveFormat
+                    SpeedDialButton(Icons.Outlined.SaveAs, stringResource(R.string.save_as), Modifier.weight(1f)) {
+                        st.dialog = Dlg.SaveFormat
                     }
                     SpeedDialButton(Icons.Outlined.Edit, stringResource(R.string.document_edit), Modifier.weight(1f), editable) {
                         st.mode = WsMode.EDIT
                         showEditingTools = true
                     }
                     SpeedDialButton(Icons.Outlined.Draw, stringResource(R.string.signature), Modifier.weight(1f), editable) { st.dialog = Dlg.SigChooser }
-                    SpeedDialButton(Icons.Outlined.Print, stringResource(R.string.t_print), Modifier.weight(1f)) { actions.print() }
                     SpeedDialButton(Icons.Outlined.Share, stringResource(R.string.share), Modifier.weight(1f)) { actions.share() }
-                    SpeedDialButton(Icons.Outlined.FileDownload, stringResource(R.string.export), Modifier.weight(1f)) { st.dialog = Dlg.Export }
-                    SpeedDialButton(Icons.Outlined.MoreHoriz, stringResource(R.string.more), Modifier.weight(1f)) { st.sheet = true }
                 }
             } else Row(
                 Modifier.fillMaxWidth().horizontalScroll(barScroll).padding(horizontal = 6.dp, vertical = 4.dp).heightIn(min = 60.dp),
@@ -809,12 +858,12 @@ private fun SpeedDialButton(
     val c = LocalSignum.current
     val tint = if (enabled) c.text else c.muted
     Column(
-        modifier.heightIn(min = 60.dp).clickable(enabled = enabled, onClick = onClick).padding(vertical = 5.dp),
+        modifier.heightIn(min = 56.dp).clickable(enabled = enabled, onClick = onClick).padding(vertical = 5.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(3.dp),
     ) {
-        Icon(icon, null, tint = tint, modifier = Modifier.size(24.dp))
-        Text(label, color = tint, fontSize = 10.sp, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+        Icon(icon, null, tint = tint, modifier = Modifier.size(28.dp))
+        Text(label, color = tint, fontSize = 14.sp, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
     }
 }
 

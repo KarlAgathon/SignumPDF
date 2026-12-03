@@ -196,6 +196,16 @@ jobs:
       - name: Verify the exact SIGNUM 1.1.5 upgrade baseline
         run: |
           echo '32f2c5b24abbd80f8d7976e0e6a7ea954f17a9ad4cada5169c8f6080044b52fe  baseline-115/SIGNUM-PDF-v1.1.5-TEST.apk' | sha256sum -c
+      - name: Get the delivered SIGNUM 1.1.6 upgrade baseline
+        uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 47160171278
+          name: signum-pdf-86
+          path: baseline-116
+      - name: Verify the exact SIGNUM 1.1.6 upgrade baseline
+        run: |
+          echo '7a7ecd2e26d5c77229feeb1feeeb3a7e3ee4304d1fd916167d80297ac20a4e57  baseline-116/SIGNUM-PDF-v1.1.6-TEST.apk' | sha256sum -c
       - name: Build test APKs
         run: gradle assembleDebug assembleDebugAndroidTest --no-daemon
       - name: Run on emulator (API 34, x86_64)

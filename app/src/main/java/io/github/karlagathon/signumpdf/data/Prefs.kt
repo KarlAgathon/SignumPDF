@@ -87,7 +87,19 @@ object Prefs {
         flattenOnSave = sp.getBoolean("flatten", true)
         scanAutoEdges = sp.getBoolean("scan_auto", true)
         scanSmart = sp.getBoolean("scan_smart2", false)
-        recents = loadRecents()
+        val savedRecents = loadRecents().sortedByDescending { it.lastOpened }
+        val distinctRecents = mutableListOf<RecentDoc>()
+        savedRecents.forEach { doc ->
+            val index = distinctRecents.indexOfFirst { sameRecent(it, doc) }
+            if (index < 0) distinctRecents += doc else {
+                val newest = distinctRecents[index]
+                distinctRecents[index] = newest.copy(
+                    favorite = newest.favorite || doc.favorite, path = newest.path ?: doc.path,
+                )
+            }
+        }
+        recents = distinctRecents.take(30)
+        if (recents != savedRecents) storeRecents()
         if (!sp.getBoolean("toolbar_v112", false)) {
             sp.edit().remove("toolbar").putBoolean("toolbar_v112", true).apply()
         }
@@ -109,25 +121,63 @@ object Prefs {
             .putFloat("r_margin", readMargin).putString("r_theme2", readTheme.name).apply()
     }
 
+    @Synchronized
     fun setKeepHistory(on: Boolean) {
         keepHistory = on
         sp.edit().putBoolean("history", on).apply()
-        if (!on) clearRecents()
+        if (!on) { clearRecents(); RecentCopies.clear() }
     }
 
+    @Synchronized
     fun addRecent(doc: RecentDoc) {
         if (!keepHistory) return
-        recents = (listOf(mergeFav(doc)) + recents.filter { it.uri != doc.uri }).take(30)
+        val matching = recents.filter { sameRecent(it, doc) }
+        val updated = doc.copy(
+            favorite = doc.favorite || matching.any { it.favorite },
+            path = doc.path ?: matching.firstNotNullOfOrNull { it.path },
+        )
+        recents = (listOf(updated) + recents.filterNot { it in matching }).take(30)
         storeRecents()
     }
 
-    fun removeRecent(uri: String) { recents = recents.filter { it.uri != uri }; storeRecents(); RecentCopies.delete(uri) }
-    fun renameRecent(uri: String, newName: String) {
-        recents = recents.map { if (it.uri == uri) it.copy(name = newName) else it }; storeRecents()
+    @Synchronized
+    fun removeRecent(uri: String) {
+        recents = recents.filterNot { it.uri == uri }
+        storeRecents()
     }
-    fun setFavorite(uri: String, on: Boolean) { recents = recents.map { if (it.uri == uri) it.copy(favorite = on) else it }; storeRecents() }
-    /** keeps the favourite flag when a document is opened again */
-    private fun mergeFav(doc: RecentDoc) = doc.copy(favorite = doc.favorite || recents.any { it.uri == doc.uri && it.favorite }, path = doc.path ?: recents.firstOrNull { it.uri == doc.uri }?.path)
+
+    @Synchronized
+    fun renameRecent(uri: String, newName: String) {
+        recents = recents.map { if (it.uri == uri) it.copy(name = newName) else it }
+        storeRecents()
+    }
+
+    @Synchronized
+    fun setFavorite(uri: String, on: Boolean) {
+        recents = recents.map { if (it.uri == uri) it.copy(favorite = on) else it }
+        storeRecents()
+    }
+
+    private fun sameRecent(a: RecentDoc, b: RecentDoc): Boolean {
+        if (a.uri == b.uri) return true
+        fun documentIdentity(value: String): Pair<String, String>? {
+            val uri = android.net.Uri.parse(value)
+            if (uri.scheme != "content") return null
+            val authority = uri.authority ?: return null
+            val id = runCatching { android.provider.DocumentsContract.getDocumentId(uri) }.getOrNull()
+            return id?.let { authority to it }
+        }
+        val document = documentIdentity(a.uri)
+        if (document != null && document == documentIdentity(b.uri)) return true
+        fun localIdentity(doc: RecentDoc): String? {
+            val uri = android.net.Uri.parse(doc.uri)
+            val path = doc.path ?: if (uri.scheme == "file") uri.path else null
+            if (path == null) return null
+            return runCatching { java.io.File(path).canonicalPath }.getOrNull()
+        }
+        val local = localIdentity(a)
+        return local != null && local == localIdentity(b)
+    }
     /** date/time insert: kind 0 date, 1 time, 2 both; pattern index; 24h clock */
     var dtKind: Int
         get() = sp.getInt("dt_kind", 0)
@@ -194,7 +244,8 @@ object Prefs {
         get() = sp.getBoolean("perms_asked", false)
         set(v) { sp.edit().putBoolean("perms_asked", v).apply() }
 
-    fun clearRecents() { recents = emptyList(); storeRecents(); RecentCopies.clear() }
+    @Synchronized
+    fun clearRecents() { recents = emptyList(); storeRecents() }
 
     fun readingPosition(key: String): Int = sp.getInt("pos_$key", 0)
     fun setReadingPosition(key: String, v: Int) { sp.edit().putInt("pos_$key", v).apply() }

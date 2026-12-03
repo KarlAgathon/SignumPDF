@@ -90,7 +90,7 @@ fun SettingsScreen() {
     BackHandler(enabled = section != null) { section = null }
     ScreenColumn {
         SignumTopBar(stringResource(section ?: R.string.settings), onBack = { if (section != null) section = null else App.back() })
-        Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = Dims.margin).windowInsetsPadding(WindowInsets.navigationBars)) {
+        Column(Modifier.weight(1f).windowInsetsPadding(WindowInsets.navigationBars).verticalScroll(rememberScrollState()).padding(horizontal = Dims.margin, vertical = 8.dp)) {
             if (section == null) Column(Modifier.padding(vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 sections.forEach { (title, icon, subtitle) ->
                     CategoryRow(icon, stringResource(title), stringResource(subtitle), Modifier.testTag("settings_section_$title")) { section = title }

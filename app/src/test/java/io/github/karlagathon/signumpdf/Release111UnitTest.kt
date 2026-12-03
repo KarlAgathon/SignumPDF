@@ -62,6 +62,29 @@ class Release111UnitTest {
         assertFalse(Prefs.languageSetupNeeded)
     }
 
+    @Test fun recentHistoryUsesDocumentIdentityAndNeverDeletesFiles() {
+        Prefs.init(ctx)
+        val a = File(dir, "first/report.pdf").apply { parentFile!!.mkdirs(); writeText("first") }
+        val b = File(dir, "second/report.pdf").apply { parentFile!!.mkdirs(); writeText("second") }
+        fun record(uri: String, path: String?, time: Long) =
+            io.github.karlagathon.signumpdf.data.RecentDoc(uri, "report.pdf", 12L, "application/pdf", time, path)
+        val direct = "content://example.documents/document/demo%3AA"
+        val throughTree = "content://example.documents/tree/demo%3A/document/demo%3AA"
+        Prefs.addRecent(record(direct, a.path, 10))
+        Prefs.addRecent(record(android.net.Uri.fromFile(b).toString(), b.path, 20))
+        Prefs.addRecent(record(throughTree, null, 30))
+        assertEquals(listOf(throughTree, android.net.Uri.fromFile(b).toString()), Prefs.recents.map { it.uri })
+        assertEquals(a.path, Prefs.recents.first().path)
+        Prefs.removeRecent(throughTree)
+        Prefs.init(ctx)
+        assertEquals(1, Prefs.recents.size)
+        Prefs.clearRecents()
+        Prefs.init(ctx)
+        assertTrue(Prefs.recents.isEmpty())
+        assertEquals("first", a.readText())
+        assertEquals("second", b.readText())
+    }
+
     @Test fun existingInstallKeepsChosenThemeAndSkipsLanguageSetup() {
         ctx.getSharedPreferences("signum", Context.MODE_PRIVATE).edit()
             .putBoolean("toolbar_v112", true).putString("theme", "LIGHT").commit()

@@ -1015,4 +1015,13 @@
     <string name="diag_errors">Obrađene greške</string>
     <string name="diag_minutes">%1$d min</string>
     <string name="diag_mib">%1$d MiB</string>
+    <string name="viewer_more_options">Više opcija dokumenta</string>
+    <string name="viewer_show_controls">Prikaži kontrole dokumenta</string>
+    <string name="viewer_full_screen">Cijeli ekran</string>
+    <string name="viewer_exit_full_screen">Izađi iz cijelog ekrana</string>
+    <string name="viewer_document_options">Opcije dokumenta</string>
+    <string name="recents_clear">Očisti</string>
+    <string name="recents_clear_all">Očisti sve</string>
+    <string name="recents_clear_title">Očistiti nedavne dokumente?</string>
+    <string name="recents_clear_body">Tvoje datoteke ostat će sačuvane. Briše se samo historija nedavnih dokumenata.</string>
 </resources>

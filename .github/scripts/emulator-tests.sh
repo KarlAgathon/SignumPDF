@@ -77,6 +77,7 @@ if [ -n "$RAPK" ]; then
   check_upgrade baseline-113/SIGNUM-PDF-v1.1.3-TEST.apk 1.1.3 "$OUT/upgrade-113.txt"
   check_upgrade baseline-114/SIGNUM-PDF-v1.1.4-TEST.apk 1.1.4 "$OUT/upgrade-114.txt"
   check_upgrade baseline-115/SIGNUM-PDF-v1.1.5-TEST.apk 1.1.5 "$OUT/upgrade-115.txt"
+  check_upgrade baseline-116/SIGNUM-PDF-v1.1.6-TEST.apk 1.1.6 "$OUT/upgrade-116.txt"
 fi
 if [ -n "$RAPK" ]; then
   adb logcat -c || true

@@ -19,6 +19,8 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
@@ -166,7 +168,7 @@ fun ActionTile(icon: ImageVector, label: String, onClick: () -> Unit, modifier: 
             if (selected) Icon(Icons.Outlined.Check, null, tint = c.accent, modifier = Modifier.fillMaxSize())
         }
         Spacer(Modifier.size(8.dp))
-        Text(label, color = if (enabled) c.text else c.muted, style = if (home) MaterialTheme.typography.titleMedium else MaterialTheme.typography.labelLarge, textAlign = TextAlign.Center, maxLines = 2)
+        Text(label, color = if (enabled) c.text else c.muted, style = if (home) MaterialTheme.typography.titleMedium else MaterialTheme.typography.labelLarge, textAlign = TextAlign.Center, maxLines = if (home) 2 else Int.MAX_VALUE)
     }
 }
 
@@ -177,10 +179,10 @@ fun CategoryRow(icon: ImageVector, title: String, description: String? = null, m
     Row(modifier.fillMaxWidth().heightIn(min = 60.dp).clip(shape).background(c.surface)
         .border(Dims.border, c.cardOutline, shape).clickable(role = Role.Button, onClick = onClick).padding(14.dp),
         horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.CenterVertically) {
-        Icon(icon, null, tint = c.text, modifier = Modifier.size(26.dp))
+        Icon(icon, null, tint = c.text, modifier = Modifier.size(30.dp))
         Column(Modifier.weight(1f)) {
-            Text(title, color = c.text, style = MaterialTheme.typography.titleSmall)
-            if (description != null) Text(description, color = c.muted, style = MaterialTheme.typography.bodySmall)
+            Text(title, color = c.text, style = MaterialTheme.typography.titleMedium, fontSize = 17.sp)
+            if (description != null) Text(description, color = c.muted, style = MaterialTheme.typography.bodyMedium, fontSize = 14.sp)
         }
         Icon(Icons.Outlined.KeyboardArrowRight, null, tint = c.muted)
     }
@@ -217,7 +219,7 @@ fun SButton(
         if (icon != null) {
             Icon(icon, null, tint = tint, modifier = Modifier.size(20.dp)); Spacer(Modifier.width(8.dp))
         }
-        Text(text, color = tint, style = MaterialTheme.typography.labelLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Text(text, color = tint, style = MaterialTheme.typography.labelLarge, textAlign = TextAlign.Center)
     }
 }
 
@@ -248,9 +250,9 @@ fun ToolButton(
         verticalArrangement = Arrangement.Center,
     ) {
         val tint = if (enabled) c.text else c.muted
-        Icon(icon, null, tint = tint, modifier = Modifier.size(24.dp))
+        Icon(icon, null, tint = tint, modifier = Modifier.size(26.dp))
         Spacer(Modifier.size(3.dp))
-        Text(label, color = tint, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center)
+        Text(label, color = tint, fontSize = 14.sp, textAlign = TextAlign.Center)
     }
 }
 
@@ -339,6 +341,7 @@ fun SSelect(current: String, entries: List<SelectEntry>, modifier: Modifier = Mo
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun SignumDialog(
     title: String,
@@ -354,11 +357,12 @@ fun SignumDialog(
     val c = LocalSignum.current
     BasicAlertDialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
         Panel(Modifier.padding(20.dp).widthIn(max = 560.dp).fillMaxWidth()) {
-            Text(title, color = c.text, style = MaterialTheme.typography.titleMedium)
+            Text(title, color = c.text, style = MaterialTheme.typography.titleLarge)
             Spacer(Modifier.size(12.dp))
             Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState())) { content() }
             Spacer(Modifier.size(16.dp))
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End)) {
+            FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
+                verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 if (extraLabel != null && onExtra != null) SButton(extraLabel, onExtra)
                 if (dismissLabel != null) SButton(dismissLabel, onDismiss, outlined = false)
                 if (confirmLabel != null && onConfirm != null) SButton(confirmLabel, onConfirm, enabled = confirmEnabled)

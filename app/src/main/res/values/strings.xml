@@ -1016,4 +1016,13 @@
     <string name="diag_errors">Handled errors</string>
     <string name="diag_minutes">%1$d min</string>
     <string name="diag_mib">%1$d MiB</string>
+    <string name="viewer_more_options">More document options</string>
+    <string name="viewer_show_controls">Show document controls</string>
+    <string name="viewer_full_screen">Full screen</string>
+    <string name="viewer_exit_full_screen">Exit full screen</string>
+    <string name="viewer_document_options">Document options</string>
+    <string name="recents_clear">Clear</string>
+    <string name="recents_clear_all">Clear all</string>
+    <string name="recents_clear_title">Clear recent documents?</string>
+    <string name="recents_clear_body">Your files will not be deleted. Only the recent document history will be cleared.</string>
 </resources>

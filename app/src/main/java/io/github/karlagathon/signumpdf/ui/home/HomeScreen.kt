@@ -66,6 +66,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -144,6 +145,7 @@ fun HomeScreen() {
     var discardDraft by remember { mutableStateOf<String?>(null) }
     var searching by remember { mutableStateOf(false) }
     var query by remember { mutableStateOf("") }
+    var clearRecentDialog by rememberSaveable { mutableStateOf(false) }
     var renameTarget by remember { mutableStateOf<RecentDoc?>(null) }
     var drafts by remember { mutableStateOf(Sessions.recoverable(ctx)) }
     var tab by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(0) }
@@ -175,9 +177,49 @@ fun HomeScreen() {
         if (a == HomeAction.PRINT) QuickPrint.printUri(uri) else afterPick(a, uri)
     }
 
+    @Composable
+    fun RecentRows(q: String) {
+        HorizontalDivider(color = c.separator, modifier = Modifier.padding(top = 6.dp))
+        val recents = if (q.isEmpty()) Prefs.recents else Prefs.recents.filter { it.name.contains(q, true) }
+        if (recents.isEmpty()) {
+            Text(stringResource(if (Prefs.keepHistory) R.string.no_recents else R.string.history_off), color = c.muted)
+        }
+        recents.forEach { r ->
+            val meta = listOf(
+                DateFormat.getDateInstance(DateFormat.SHORT).format(Date(r.lastOpened)), FileIO.human(r.size)
+            ).filter { it.isNotEmpty() }.joinToString(" · ")
+            DocRow(
+                r.name, meta, onClick = { openRecent(r, HomeAction.OPEN) },
+                menu = listOf(
+                    MenuEntry(stringResource(R.string.t_open)) { openRecent(r, HomeAction.OPEN) },
+                    MenuEntry(stringResource(R.string.t_edit)) { openRecent(r, HomeAction.EDIT) },
+                    MenuEntry(stringResource(R.string.t_sign)) { openRecent(r, HomeAction.SIGN) },
+                    MenuEntry(stringResource(R.string.t_print)) { openRecent(r, HomeAction.PRINT) },
+                    MenuEntry(stringResource(R.string.share)) {
+                        runCatching {
+                            val i = Intent(Intent.ACTION_SEND).setType("application/pdf").putExtra(Intent.EXTRA_STREAM, Uri.parse(r.uri))
+                                .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                            ctx.startActivity(Intent.createChooser(i, null))
+                        }.onFailure { App.toast(App.str(R.string.err_read)) }
+                    },
+                    MenuEntry(stringResource(R.string.rename)) { renameTarget = r },
+                    MenuEntry(stringResource(R.string.remove_from_recents)) { Prefs.removeRecent(r.uri) },
+                ),
+            )
+            HorizontalDivider(color = c.separator)
+        }
+    }
+
     ScreenColumn {
         if (tab == 1) Column(Modifier.weight(1f)) { SignumTopBar(stringResource(R.string.nav_tools)); ToolsBody(embedded = true) }
         if (tab == 2) Column(Modifier.weight(1f)) { SignumTopBar(stringResource(R.string.nav_files)); FilesScreen() }
+        if (tab == 3) Column(Modifier.weight(1f)) {
+            SignumTopBar(stringResource(R.string.recent_documents), onBack = { tab = 0 })
+            Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(Dims.margin)) {
+                if (Prefs.recents.isNotEmpty()) SButton(stringResource(R.string.recents_clear_all), { clearRecentDialog = true })
+                RecentRows("")
+            }
+        }
         BackHandler(enabled = tab != 0) { tab = 0 }
         if (tab == 0) Column(Modifier.weight(1f)) {
             Column(Modifier.windowInsetsPadding(WindowInsets.statusBars)) {
@@ -232,39 +274,12 @@ fun HomeScreen() {
                     }
 
                     Spacer(Modifier.height(20.dp))
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text(stringResource(R.string.recent_documents), color = c.text, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
-                        if (Prefs.recents.isNotEmpty()) SButton(stringResource(R.string.home_view_all), { tab = 2 }, outlined = false)
+                    Text(stringResource(R.string.recent_documents), color = c.text, style = MaterialTheme.typography.titleMedium)
+                    if (Prefs.recents.isNotEmpty()) Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        SButton(stringResource(R.string.recents_clear), { clearRecentDialog = true }, Modifier.weight(1f), outlined = false)
+                        SButton(stringResource(R.string.home_view_all), { tab = 3 }, Modifier.weight(1f), outlined = false)
                     }
-                    HorizontalDivider(color = c.separator, modifier = Modifier.padding(top = 6.dp))
-                    val recents = if (q.isEmpty()) Prefs.recents else Prefs.recents.filter { it.name.contains(q, true) }
-                    if (recents.isEmpty()) {
-                        Text(stringResource(if (Prefs.keepHistory) R.string.no_recents else R.string.history_off), color = c.muted)
-                    }
-                    recents.forEach { r ->
-                        val meta = listOf(
-                            DateFormat.getDateInstance(DateFormat.SHORT).format(Date(r.lastOpened)), FileIO.human(r.size)
-                        ).filter { it.isNotEmpty() }.joinToString(" · ")
-                        DocRow(
-                            r.name, meta, onClick = { openRecent(r, HomeAction.OPEN) },
-                            menu = listOf(
-                                MenuEntry(stringResource(R.string.t_open)) { openRecent(r, HomeAction.OPEN) },
-                                MenuEntry(stringResource(R.string.t_edit)) { openRecent(r, HomeAction.EDIT) },
-                                MenuEntry(stringResource(R.string.t_sign)) { openRecent(r, HomeAction.SIGN) },
-                                MenuEntry(stringResource(R.string.t_print)) { openRecent(r, HomeAction.PRINT) },
-                                MenuEntry(stringResource(R.string.share)) {
-                                    runCatching {
-                                        val i = Intent(Intent.ACTION_SEND).setType("application/pdf").putExtra(Intent.EXTRA_STREAM, Uri.parse(r.uri))
-                                            .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-                                        ctx.startActivity(Intent.createChooser(i, null))
-                                    }.onFailure { App.toast(App.str(R.string.err_read)) }
-                                },
-                                MenuEntry(stringResource(R.string.rename)) { renameTarget = r },
-                                MenuEntry(stringResource(R.string.remove_from_recents)) { Prefs.removeRecent(r.uri) },
-                            ),
-                        )
-                        HorizontalDivider(color = c.separator)
-                    }
+                    RecentRows(q)
                     Spacer(Modifier.height(16.dp))
                 }
                 val closeDial = { speedDial = false }
@@ -298,6 +313,14 @@ fun HomeScreen() {
             onExport = { speedDial = false; exportOptions = true },
             onSettings = { speedDial = false; App.go(Screen.Settings) })
     }
+
+    if (clearRecentDialog) SignumDialog(
+        stringResource(R.string.recents_clear_title), { clearRecentDialog = false },
+        stringResource(R.string.recents_clear_all), {
+            Prefs.clearRecents()
+            clearRecentDialog = false
+        },
+    ) { Text(stringResource(R.string.recents_clear_body), color = c.text) }
 
     if (exportOptions) SignumDialog(stringResource(R.string.export), { exportOptions = false }) {
         SButton(stringResource(R.string.home_open_pdf), { exportOptions = false; run(HomeAction.EXPORT) },

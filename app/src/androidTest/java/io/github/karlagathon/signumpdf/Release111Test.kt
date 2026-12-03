@@ -125,15 +125,19 @@ class Release111Test {
 
     @Test fun b_actionMenuTilesBigAndNotCut() {
         val id = open()
-        rule.onNodeWithText("More").performClick()
+        rule.onNodeWithTag("viewer_document_options").performClick()
         Thread.sleep(1500); shot("41a_more_opened")
         rule.waitUntil(20_000) { rule.onAllNodesWithTag("document_category_0").fetchSemanticsNodes().isNotEmpty() }
         val sheet = bounds(rule.onNodeWithTag("document_actions_sheet", useUnmergedTree = true))
         val filename = bounds(rule.onNodeWithTag("action_sheet_filename", useUnmergedTree = true))
         assertTrue(filename.top > sheet.top + density && filename.bottom <= sheet.bottom)
         assertTrue(filename.left >= sheet.left && filename.right <= sheet.right)
+        rule.onNodeWithTag("document_print").assertExists()
+        rule.onNodeWithTag("document_export").assertExists()
         for (index in 0..5) {
-            val row = rule.onNodeWithTag("document_category_$index", useUnmergedTree = true).fetchSemanticsNode()
+            val node = rule.onNodeWithTag("document_category_$index", useUnmergedTree = true)
+            node.performScrollTo()
+            val row = node.fetchSemanticsNode()
             assertTrue(row.size.width >= 48 * density && row.size.height >= 48 * density)
             for (child in row.children) {
                 val outer = row.boundsInRoot
@@ -143,21 +147,29 @@ class Release111Test {
             }
         }
         shot("41_action_menu")
-        rule.onNodeWithTag("document_category_0").performClick()
+        rule.onNodeWithTag("document_category_0").performScrollTo().performClick()
         assertTrue(rule.onAllNodesWithTag("menu_tile", useUnmergedTree = true).fetchSemanticsNodes().size >= 4)
         ui { Sessions.close(id); App.home() }
     }
 
-    @Test fun b2_speedDialDisplaysAllSevenActions() {
+    @Test fun b2_viewerFourActionsAndFullscreenRestore() {
         val id = open()
         val toolbar = bounds(rule.onNodeWithTag("document_speed_dial"))
         var right = toolbar.left
-        for (label in listOf("Save as", "Edit", "Signature", "Print", "Share", "Export", "More")) {
+        for (label in listOf("Save as", "Edit", "Signature", "Share")) {
             val item = bounds(rule.onNodeWithText(label))
             assertTrue("$label outside toolbar", item.left >= right - 1f && item.right <= toolbar.right + 1f)
             assertTrue("$label outside toolbar", item.top >= toolbar.top && item.bottom <= toolbar.bottom)
             right = item.right
         }
+        shot("41b_viewer")
+        rule.onNodeWithContentDescription("More actions").performClick()
+        rule.onNodeWithText("Full screen").performScrollTo().performClick()
+        rule.onNodeWithTag("viewer_restore_controls").assertExists()
+        rule.onNodeWithTag("document_speed_dial").assertDoesNotExist()
+        shot("41c_viewer_fullscreen")
+        rule.onNodeWithTag("viewer_restore_controls").performClick()
+        rule.onNodeWithTag("document_speed_dial").assertExists()
         ui { Sessions.close(id); App.home() }
     }
 
@@ -297,7 +309,8 @@ class Release111Test {
         rule.waitUntil(15_000) { rule.onAllNodesWithTag("scan_expand_preview").fetchSemanticsNodes().isNotEmpty() }
         rule.onNodeWithTag("scan_expand_preview").performClick()
         rule.onNodeWithTag("scan_full_preview").assertExists()
-        rule.onNodeWithContentDescription("Back").performClick()
+        shot("50b_scan_fullscreen")
+        rule.onNodeWithContentDescription("Show document controls").performClick()
         rule.onNodeWithTag("scan_preview").assertExists()
         listOf("scan_share", "scan_save", "scan_continue", "scan_rescan", "scan_filters", "scan_cancel").forEach { tag ->
             rule.onNodeWithTag(tag).assertExists()
@@ -341,6 +354,42 @@ class Release111Test {
         assertEquals("ORIGINAL", restored[0].filter)
         shot("50_scan_page_preview")
         ui { ScanSession.clear(ctx); App.home() }
+    }
+
+    @Test fun i_recentsClearConfirmationAndSettingsBottom() {
+        val historyFile = File(ctx.cacheDir, "SAMPLE-HISTORY.pdf")
+        fixture().copyTo(historyFile, overwrite = true)
+        val uri = android.net.Uri.fromFile(historyFile).toString()
+        ui {
+            App.home()
+            io.github.karlagathon.signumpdf.data.Prefs.addRecent(
+                io.github.karlagathon.signumpdf.data.RecentDoc(
+                    uri, historyFile.name, historyFile.length(), "application/pdf",
+                    System.currentTimeMillis(), historyFile.path,
+                )
+            )
+        }
+        try {
+            rule.onNodeWithText("View all").performScrollTo().performClick()
+            rule.onNodeWithText(historyFile.name).assertExists()
+            shot("52_recent_documents")
+            rule.onNodeWithText("Clear all").performClick()
+            rule.onNodeWithText("Clear recent documents?").assertExists()
+            shot("53_clear_recent_confirmation")
+            rule.onNodeWithText("Cancel").performClick()
+            rule.onNodeWithText(historyFile.name).assertExists()
+            rule.onNodeWithText("Clear all").performClick()
+            rule.onNodeWithText("Clear all").performClick()
+            rule.onNodeWithText(historyFile.name).assertDoesNotExist()
+            assertTrue(historyFile.isFile)
+            ui { App.home(); App.go(Screen.Settings) }
+            rule.onNodeWithTag("settings_section_${R.string.about}").performScrollTo()
+            shot("54_settings_bottom")
+            rule.onNodeWithTag("settings_section_${R.string.about}").performClick()
+        } finally {
+            ui { io.github.karlagathon.signumpdf.data.Prefs.removeRecent(uri); App.home() }
+            historyFile.delete()
+        }
     }
 
     @Test fun z_localDiagnosticReportRejectsPrivateExceptionContent() {

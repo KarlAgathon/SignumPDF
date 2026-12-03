@@ -154,11 +154,13 @@ class DocActions(val st: WsState, val ctx: Context) {
                 out.delete()
             }
             s.markSaved()
-            if (newCopy) {
-                FileIO.persist(ctx, uri)
-                val m = withContext(Dispatchers.IO) { FileIO.meta(ctx, uri) }
-                Prefs.addRecent(RecentDoc(uri.toString(), m.name, m.size, "application/pdf", System.currentTimeMillis()))
+            if (newCopy) FileIO.persist(ctx, uri)
+            val recent = withContext(Dispatchers.IO) {
+                val meta = runCatching { FileIO.meta(ctx, uri) }.getOrNull()
+                RecentDoc(uri.toString(), meta?.name ?: s.name, meta?.size ?: -1L, "application/pdf",
+                    System.currentTimeMillis(), FileIO.realPath(ctx, uri))
             }
+            Prefs.addRecent(recent)
             App.toast(App.str(R.string.saved))
             if (closeAfterSave) { closeAfterSave = false; finishClose() }
         }
