@@ -16,7 +16,10 @@ import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.pinch
 import androidx.compose.ui.test.swipe
 import androidx.compose.ui.test.doubleClick
+import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isPopup
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.tom_roush.pdfbox.pdmodel.PDDocument
@@ -214,9 +217,12 @@ class InteractionTest {
         assertFalse(t, t.contains("Editable")); assertTrue(t, t.contains("third line"))
         // Print, Share, Save as are one tap away in the ⋮ menu
         rule.onNodeWithContentDescription("More actions").performClick()
-        rule.onNodeWithText("Print").assertExists(); rule.onNodeWithText("Share").assertExists(); rule.onNodeWithText("Save as…").assertExists()
+        fun overflowItem(label: String) = rule.onNode(hasText(label) and hasAnyAncestor(isPopup()))
+        overflowItem("Print").assertExists()
+        overflowItem("Share").assertExists()
+        overflowItem("Save as…").assertExists()
         shot("37_overflow_menu")
-        rule.onNodeWithText("Save as…").performClick()
+        overflowItem("Save as…").performClick()
         rule.onNodeWithText("Word (.docx)").assertExists()
         shot("38_save_as_formats")
         ui { Sessions.close(id); App.home() }
