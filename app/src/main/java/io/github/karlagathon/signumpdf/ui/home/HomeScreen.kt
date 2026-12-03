@@ -27,7 +27,6 @@ import android.provider.DocumentsContract
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -196,13 +195,11 @@ fun HomeScreen() {
                     }
                     val q = query.trim()
                     val tiles = if (q.isEmpty()) homeTiles else emptyList()
-                    BoxWithConstraints(Modifier.fillMaxWidth()) {
-                        val cols = 2
-                        Column(verticalArrangement = Arrangement.spacedBy(Dims.gap)) {
-                            tiles.chunked(cols).forEach { row ->
-                                Row(horizontalArrangement = Arrangement.spacedBy(Dims.gap)) {
-                                    row.forEach { t -> ActionTile(t.icon, stringResource(t.label), { run(t.action) }, Modifier.weight(1f)) }
-                                    repeat(cols - row.size) { Spacer(Modifier.weight(1f)) }
+                    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(Dims.gap)) {
+                        tiles.chunked(2).forEach { row ->
+                            Row(horizontalArrangement = Arrangement.spacedBy(Dims.gap)) {
+                                row.forEach { tile ->
+                                    ActionTile(tile.icon, stringResource(tile.label), { run(tile.action) }, Modifier.weight(1f))
                                 }
                             }
                         }
