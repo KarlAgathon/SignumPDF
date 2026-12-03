@@ -7,6 +7,8 @@ import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
@@ -379,7 +381,7 @@ class Release111Test {
             rule.onNodeWithText("Cancel").performClick()
             rule.onNodeWithText(historyFile.name).assertExists()
             rule.onNodeWithText("Clear all").performClick()
-            rule.onNodeWithText("Clear all").performClick()
+            rule.onNode(hasText("Clear all") and hasAnyAncestor(isDialog())).performClick()
             rule.onNodeWithText(historyFile.name).assertDoesNotExist()
             assertTrue(historyFile.isFile)
             ui { App.home(); App.go(Screen.Settings) }
