@@ -236,6 +236,8 @@ fun WorkspaceScreen(scr: Screen.Workspace) {
             StartAction.PAGE_NUMBERS -> st.dialog = Dlg.PageNumbers
             StartAction.READ_ALOUD -> App.go(Screen.SmartRead(s.id, autoPlay = true))
             StartAction.SUMMARY -> actions.summary()
+            StartAction.SAVE_COPY -> actions.saveAs()
+            StartAction.EXPORT -> st.dialog = Dlg.Export
             StartAction.SAVE_FORMAT -> st.dialog = Dlg.SaveFormat
             StartAction.TRANSLATE -> App.launchBusy(App.str(R.string.loading)) { st.dialog = Dlg.TranslatePick(actions.pageTexts().joinToString("\n\n").take(20000)) }
             StartAction.NONE -> Unit

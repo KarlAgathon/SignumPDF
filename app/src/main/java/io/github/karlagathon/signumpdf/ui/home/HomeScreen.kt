@@ -2,7 +2,8 @@ package io.github.karlagathon.signumpdf.ui.home
 
 import androidx.compose.foundation.layout.Box
 import androidx.activity.compose.BackHandler
-import androidx.compose.material.icons.outlined.Add
+import androidx.compose.material.icons.outlined.SaveAs
+import androidx.compose.material.icons.outlined.FileDownload
 import androidx.compose.material.icons.outlined.PhotoLibrary
 import androidx.compose.material.icons.outlined.CallMerge
 import androidx.compose.ui.platform.testTag
@@ -55,7 +56,6 @@ import androidx.compose.material.icons.outlined.Print
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material.icons.outlined.Shield
-import androidx.compose.material.icons.outlined.SwapHoriz
 import androidx.compose.material.icons.outlined.TextFields
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -98,15 +98,17 @@ import io.github.karlagathon.signumpdf.ui.theme.LocalSignum
 import java.text.DateFormat
 import java.util.Date
 
-enum class HomeAction { OPEN, EDIT, SIGN, PRINT, CREATE, CONVERT, OCR, SCAN, SMART_READ, PAGES, FORMS, PROTECT }
+enum class HomeAction { OPEN, EDIT, SIGN, PRINT, CREATE, CONVERT, OCR, SCAN, SMART_READ, PAGES, FORMS, PROTECT, MORE, SAVE_COPY, EXPORT }
 
 data class HomeTile(val action: HomeAction, val icon: ImageVector, val label: Int)
 
 val homeTiles = listOf(
     HomeTile(HomeAction.OPEN, Icons.Outlined.FolderOpen, R.string.home_open_pdf),
+    HomeTile(HomeAction.SCAN, Icons.Outlined.DocumentScanner, R.string.nav_scan),
     HomeTile(HomeAction.EDIT, Icons.Outlined.Edit, R.string.home_edit_pdf),
     HomeTile(HomeAction.SIGN, Icons.Outlined.Draw, R.string.home_sign_pdf),
     HomeTile(HomeAction.PRINT, Icons.Outlined.Print, R.string.home_print_pdf),
+    HomeTile(HomeAction.MORE, Icons.Outlined.GridView, R.string.more),
 )
 
 /** What happens after a PDF is chosen for a home action. */
@@ -122,6 +124,8 @@ fun afterPick(action: HomeAction, uri: Uri) {
                     HomeAction.OCR -> Screen.Workspace(s.id, WsMode.VIEW, StartAction.OCR)
                     HomeAction.FORMS -> Screen.Workspace(s.id, WsMode.SIGN, StartAction.FORMS)
                     HomeAction.SMART_READ -> Screen.SmartRead(s.id)
+                    HomeAction.SAVE_COPY -> Screen.Workspace(s.id, WsMode.VIEW, StartAction.SAVE_COPY)
+                    HomeAction.EXPORT -> Screen.Workspace(s.id, WsMode.VIEW, StartAction.EXPORT)
                     HomeAction.PAGES -> Screen.Pages(s.id)
                     else -> Screen.Workspace(s.id, WsMode.VIEW)
                 }
@@ -134,8 +138,9 @@ fun afterPick(action: HomeAction, uri: Uri) {
 fun HomeScreen() {
     val c = LocalSignum.current
     val ctx = LocalContext.current
-    var pending by remember { mutableStateOf(HomeAction.OPEN) }
+    var pending by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(HomeAction.OPEN) }
     var speedDial by remember { mutableStateOf(false) }
+    var exportOptions by remember { mutableStateOf(false) }
     var discardDraft by remember { mutableStateOf<String?>(null) }
     var searching by remember { mutableStateOf(false) }
     var query by remember { mutableStateOf("") }
@@ -158,6 +163,7 @@ fun HomeScreen() {
             HomeAction.CREATE -> App.go(Screen.Create)
             HomeAction.CONVERT -> App.go(Screen.Convert)
             HomeAction.SCAN -> App.go(Screen.Scan)
+            HomeAction.MORE -> { App.snack.currentSnackbarData?.dismiss(); speedDial = true }
             HomeAction.PRINT -> pickPrintable.launch(arrayOf("application/pdf", "image/*", "text/plain") + io.github.karlagathon.signumpdf.ui.tools.OFFICE_MIMES)
             HomeAction.PROTECT -> App.go(Screen.Tool(ToolKind.PROTECT))
             else -> { pending = a; pickPdf.launch(arrayOf("application/pdf")) }
@@ -172,6 +178,7 @@ fun HomeScreen() {
     ScreenColumn {
         if (tab == 1) Column(Modifier.weight(1f)) { SignumTopBar(stringResource(R.string.nav_tools)); ToolsBody(embedded = true) }
         if (tab == 2) Column(Modifier.weight(1f)) { SignumTopBar(stringResource(R.string.nav_files)); FilesScreen() }
+        BackHandler(enabled = tab != 0) { tab = 0 }
         if (tab == 0) Column(Modifier.weight(1f)) {
             Column(Modifier.windowInsetsPadding(WindowInsets.statusBars)) {
                 Row(Modifier.fillMaxWidth().height(60.dp).padding(start = Dims.margin, end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -179,8 +186,6 @@ fun HomeScreen() {
                     IconButton(onClick = { searching = !searching; query = "" }) {
                         Icon(if (searching) Icons.Outlined.Close else Icons.Outlined.Search, stringResource(R.string.search), tint = c.text)
                     }
-                    IconButton(onClick = { App.go(Screen.Settings) }) { Icon(Icons.Outlined.Settings, stringResource(R.string.settings), tint = c.text) }
-
                 }
                 HorizontalDivider(color = c.separator)
             }
@@ -260,20 +265,20 @@ fun HomeScreen() {
                         )
                         HorizontalDivider(color = c.separator)
                     }
-                    Spacer(Modifier.height(84.dp))
+                    Spacer(Modifier.height(16.dp))
                 }
                 val closeDial = { speedDial = false }
                 BackHandler(enabled = speedDial) { closeDial() }
                 if (speedDial) Box(Modifier.fillMaxSize().background(androidx.compose.ui.graphics.Color.Black.copy(alpha = 0.62f))
                     .clickable(onClickLabel = stringResource(R.string.close), onClick = closeDial))
-                Column(Modifier.align(Alignment.BottomEnd).padding(12.dp), horizontalAlignment = Alignment.End,
+                if (speedDial) Column(Modifier.align(Alignment.BottomEnd).padding(12.dp).verticalScroll(rememberScrollState()), horizontalAlignment = Alignment.End,
                     verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     if (speedDial) {
                         val actions: List<Triple<ImageVector, Int, () -> Unit>> = listOf(
                             Triple(Icons.Outlined.NoteAdd, R.string.quick_new_pdf) { App.go(Screen.Create) },
                             Triple(Icons.Outlined.PhotoLibrary, R.string.quick_gallery) { App.go(Screen.ImagesToPdf(emptyList())) },
                             Triple(Icons.Outlined.CallMerge, R.string.quick_merge) { App.go(Screen.Tool(ToolKind.MERGE)) },
-                            Triple(Icons.Outlined.SwapHoriz, R.string.quick_convert) { App.go(Screen.Convert) },
+                            Triple(Icons.Outlined.Folder, R.string.nav_files) { tab = 2 },
                         )
                         actions.forEach { (icon, label, action) ->
                             SButton(stringResource(label), { closeDial(); action() }, icon = icon, outlined = false)
@@ -281,16 +286,24 @@ fun HomeScreen() {
                     }
                     Box(Modifier.size(54.dp).clip(androidx.compose.foundation.shape.CircleShape)
                         .background(c.accent).clickable {
-                            if (!speedDial) App.snack.currentSnackbarData?.dismiss()
-                            speedDial = !speedDial
+                            closeDial()
                         }.testTag("home_speed_dial"), contentAlignment = Alignment.Center) {
-                        Icon(if (speedDial) Icons.Outlined.Close else Icons.Outlined.Add,
-                            stringResource(if (speedDial) R.string.close else R.string.quick_actions), tint = c.background)
+                        Icon(Icons.Outlined.Close, stringResource(R.string.close), tint = c.background)
                     }
                 }
             }
         }
-        BottomNav(tab, { speedDial = false; tab = it }) { speedDial = false; run(HomeAction.SCAN) }
+        BottomNav(tab, { speedDial = false; tab = it },
+            onSave = { speedDial = false; run(HomeAction.SAVE_COPY) },
+            onExport = { speedDial = false; exportOptions = true },
+            onSettings = { speedDial = false; App.go(Screen.Settings) })
+    }
+
+    if (exportOptions) SignumDialog(stringResource(R.string.export), { exportOptions = false }) {
+        SButton(stringResource(R.string.home_open_pdf), { exportOptions = false; run(HomeAction.EXPORT) },
+            Modifier.fillMaxWidth(), icon = Icons.Outlined.FolderOpen)
+        SButton(stringResource(R.string.quick_convert), { exportOptions = false; run(HomeAction.CONVERT) },
+            Modifier.fillMaxWidth().padding(top = 8.dp), icon = Icons.Outlined.FileDownload)
     }
 
     discardDraft?.let { id ->
@@ -318,15 +331,16 @@ fun HomeScreen() {
 internal fun underTest(): Boolean = runCatching { Class.forName("androidx.test.platform.app.InstrumentationRegistry"); true }.getOrDefault(false)
 
 @Composable
-private fun BottomNav(tab: Int, onTab: (Int) -> Unit, onScan: () -> Unit) {
+private fun BottomNav(tab: Int, onTab: (Int) -> Unit, onSave: () -> Unit, onExport: () -> Unit, onSettings: () -> Unit) {
     val c = LocalSignum.current
     Column(Modifier.fillMaxWidth().background(c.surface)) {
         HorizontalDivider(color = c.separator)
         Row(Modifier.fillMaxWidth().windowInsetsPadding(WindowInsets.navigationBars).height(68.dp), verticalAlignment = Alignment.CenterVertically) {
             NavItem(Icons.Outlined.Home, stringResource(R.string.nav_home), tab == 0, Modifier.weight(1f)) { onTab(0) }
+            NavItem(Icons.Outlined.SaveAs, stringResource(R.string.save_as), false, Modifier.weight(1f), onSave)
+            NavItem(Icons.Outlined.FileDownload, stringResource(R.string.export), false, Modifier.weight(1f), onExport)
             NavItem(Icons.Outlined.GridView, stringResource(R.string.nav_tools), tab == 1, Modifier.weight(1f)) { onTab(1) }
-            NavItem(Icons.Outlined.DocumentScanner, stringResource(R.string.nav_scan), false, Modifier.weight(1f), onScan)
-            NavItem(Icons.Outlined.Folder, stringResource(R.string.nav_files), tab == 2, Modifier.weight(1f)) { onTab(2) }
+            NavItem(Icons.Outlined.Settings, stringResource(R.string.settings), false, Modifier.weight(1f), onSettings)
         }
     }
 }
@@ -336,7 +350,8 @@ private fun NavItem(icon: androidx.compose.ui.graphics.vector.ImageVector, label
     val c = LocalSignum.current
     Column(modifier.fillMaxHeight().clickable(onClick = onClick).semantics { selected = on }, horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
         Icon(icon, null, tint = if (on) c.accent else c.text)
-        Text(label, color = if (on) c.accent else c.text, style = MaterialTheme.typography.labelMedium)
+        Text(label, color = if (on) c.accent else c.text, style = MaterialTheme.typography.labelSmall,
+            textAlign = androidx.compose.ui.text.style.TextAlign.Center, maxLines = 2)
     }
 }
 

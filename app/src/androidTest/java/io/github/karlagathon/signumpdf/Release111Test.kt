@@ -102,19 +102,21 @@ class Release111Test {
 
     @Test fun a2_homeActionsAndGlobalNavigation() {
         ui { App.home() }
-        for (id in listOf(R.string.home_open_pdf, R.string.home_edit_pdf, R.string.home_sign_pdf, R.string.home_print_pdf)) {
+        for (id in listOf(R.string.home_open_pdf, R.string.home_edit_pdf, R.string.home_sign_pdf, R.string.home_print_pdf, R.string.nav_scan, R.string.more)) {
             rule.onNode(hasText(ctx.getString(id)) and hasClickAction()).assertExists()
         }
         ui { App.toast("Test notification") }
         rule.waitUntil(5_000) { rule.onAllNodesWithText("Test notification").fetchSemanticsNodes().isNotEmpty() }
-        rule.onNodeWithTag("home_speed_dial").performClick()
-        for (id in listOf(R.string.quick_new_pdf, R.string.quick_gallery, R.string.quick_merge, R.string.quick_convert)) {
+        rule.onNode(hasText(ctx.getString(R.string.more)) and hasClickAction()).performClick()
+        for (id in listOf(R.string.quick_new_pdf, R.string.quick_gallery, R.string.quick_merge, R.string.nav_files)) {
             rule.onNode(hasText(ctx.getString(id)) and hasClickAction()).assertExists()
         }
         shot("40b_speed_dial")
         rule.onNodeWithTag("home_speed_dial").performClick()
         rule.onNode(hasText(ctx.getString(R.string.nav_tools)) and hasClickAction()).performClick()
         shot("40c_tools")
+        rule.onNode(hasText(ctx.getString(R.string.nav_home)) and hasClickAction()).performClick()
+        rule.onNode(hasText(ctx.getString(R.string.more)) and hasClickAction()).performClick()
         rule.onNode(hasText(ctx.getString(R.string.nav_files)) and hasClickAction()).performClick()
         rule.onNodeWithText(ctx.getString(R.string.files_all_tabs)).assertIsSelected()
         shot("40d_files")

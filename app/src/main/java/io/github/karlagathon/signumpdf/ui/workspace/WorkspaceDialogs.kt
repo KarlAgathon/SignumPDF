@@ -587,6 +587,10 @@ fun WorkspaceDialogs(st: WsState, a: DocActions, list: LazyListState, scope: Cor
         }
 
         Dlg.Export -> SignumDialog(stringResource(R.string.export), dismiss, dismissLabel = stringResource(R.string.close)) {
+            listOf("docx" to R.string.fmt_docx, "docx_exact" to R.string.fmt_docx_exact, "xlsx" to R.string.fmt_xlsx,
+                "pptx" to R.string.fmt_pptx, "pptx_exact" to R.string.fmt_pptx_exact).forEach { (format, label) ->
+                SButton(stringResource(label), { st.dialog = null; a.saveAsFormat(format) }, Modifier.fillMaxWidth().padding(vertical = 3.dp))
+            }
             SButton(stringResource(R.string.export_png), { st.dialog = null; a.exportImages(true, 150) }, Modifier.fillMaxWidth().padding(vertical = 3.dp))
             SButton(stringResource(R.string.export_jpg), { st.dialog = null; a.exportImages(false, 150) }, Modifier.fillMaxWidth().padding(vertical = 3.dp))
             SButton(stringResource(R.string.export_png_hi), { st.dialog = null; a.exportImages(true, 300) }, Modifier.fillMaxWidth().padding(vertical = 3.dp))
