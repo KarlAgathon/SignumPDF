@@ -1,0 +1,10 @@
+Success
+Starting: Intent { cmp=io.github.karlagathon.signumpdf/.MainActivity }
+Status: ok
+LaunchState: COLD
+Activity: io.github.karlagathon.signumpdf/.MainActivity
+TotalTime: 2689
+WaitTime: 2793
+Complete
+UI hierchary dumped to: /sdcard/signum-language.xml
+first-run language prompt: OK
