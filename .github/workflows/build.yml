@@ -239,6 +239,25 @@ jobs:
           name: signum-pdf-emulator-${{ github.run_number }}
           path: emu-out/
 
+  # Keep a single installable file for private delivery after the device tests succeed.
+  private-test-apk:
+    needs: [build, emulator]
+    if: github.ref_name == 'codex/1.2.0-integrated' && needs.build.outputs.signed == 'yes'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: signum-pdf-${{ github.run_number }}
+          path: checked
+      - name: Confirm the tested APK checksum
+        working-directory: checked
+        run: sha256sum --check SHA256SUMS.txt
+      - uses: actions/upload-artifact@v7
+        with:
+          path: checked/${{ needs.build.outputs.apk }}
+          archive: false
+          if-no-files-found: error
+
   # Publishes the evidence of this run (screenshots, engine outputs, reports) to the branch ci-evidence/<branch>
   # so it can be reviewed without artifact downloads. Contains only synthetic test data, never keys.
   evidence:

@@ -7,6 +7,11 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -63,6 +68,7 @@ import java.util.Locale
  * Floating menu shown next to a text selection: quick markup icons on top, then
  * Edit text (only the selection), Copy text and Read aloud. Everything runs on the device.
  */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun SelectionMenu(
     color: Int,
@@ -90,7 +96,11 @@ fun SelectionMenu(
     var palette by remember { mutableStateOf(false) }
     val shape = RoundedCornerShape(12.dp)
     Column(
-        Modifier.testTag("selMenu").widthIn(max = 340.dp).clip(shape).background(c.surface).border(BorderStroke(1.dp, c.accent), shape),
+        Modifier.testTag("selMenu")
+            .widthIn(max = minOf(340.dp, LocalConfiguration.current.screenWidthDp.dp - 16.dp))
+            .heightIn(max = LocalConfiguration.current.screenHeightDp.dp * 0.6f)
+            .clip(shape).background(c.surface).border(BorderStroke(1.dp, c.accent), shape)
+            .verticalScroll(rememberScrollState()),
     ) {
         if (canAnnotate) Row(Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 4.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
             run {
@@ -116,8 +126,8 @@ fun SelectionMenu(
             }
         }
         if (canEdit) HorizontalDivider(color = c.separator)
-        // compact second row so the menu covers as little of the page as possible
-        Row(Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 2.dp), verticalAlignment = Alignment.CenterVertically) {
+        // Wrap labelled commands so their full hit targets remain inside the popup.
+        FlowRow(Modifier.fillMaxWidth().padding(horizontal = 2.dp)) {
             if (canCopy) MenuRow(Icons.Outlined.ContentCopy, stringResource(R.string.sel_copy_short), onCopy)
             if (canEdit) MenuRow(Icons.Outlined.Edit, stringResource(R.string.sel_edit_short), onEdit)
             if (canEdit) MenuRow(Icons.Outlined.TextFields, stringResource(R.string.text_change_case), onCase)
@@ -147,7 +157,7 @@ private fun MenuRow(icon: ImageVector, label: String, onClick: () -> Unit) {
     ) {
         Icon(icon, null, tint = c.text, modifier = Modifier.size(28.dp))
         Spacer(Modifier.width(6.dp))
-        Text(label, color = c.text, style = MaterialTheme.typography.labelLarge, maxLines = 1)
+        Text(label, color = c.text, style = MaterialTheme.typography.labelLarge)
     }
 }
 
