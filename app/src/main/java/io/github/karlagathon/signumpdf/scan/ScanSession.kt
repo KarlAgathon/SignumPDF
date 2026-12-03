@@ -36,6 +36,7 @@ object ScanSession {
         val records = JSONArray()
         pages.forEach { p ->
             require(validFile(ctx, p.file) && (p.back == null || validFile(ctx, p.back)))
+            require(CropGeometry.valid(p.crop) && CropGeometry.valid(p.backCrop) && p.rotation in setOf(0,90,180,270))
             records.put(JSONObject().put("f", p.file).put("r", p.rotation).put("c", JSONArray(p.crop.toList()))
                 .put("fl", p.filter).put("b", p.back.orEmpty()).put("bc", JSONArray(p.backCrop.toList()))
                 .put("k", p.kind).put("h", p.high).put("recipe", p.recipe))
@@ -64,7 +65,7 @@ object ScanSession {
             val o = records.getJSONObject(i)
             fun quad(key: String) = o.getJSONArray(key).let { array ->
                 require(array.length() == 8)
-                FloatArray(8) { array.getDouble(it).toFloat().also { n -> require(n in 0f..1f) } }
+                FloatArray(8) { array.getDouble(it).toFloat() }.also { require(CropGeometry.valid(it)) }
             }
             val recipe = o.optInt("recipe")
             require(recipe in 0..1)
@@ -79,8 +80,21 @@ object ScanSession {
         val current = index(ctx)
         val files = dir(ctx).listFiles().orEmpty().filter { it.extension == "jpg" && it.length() > 0 }
         val primary = runCatching { readIndex(ctx, current) }.getOrNull()
-        if (primary != null && !primary.needsReview) return primary
         val older = runCatching { readIndex(ctx, backup(ctx)) }.getOrNull()
+        if (primary != null && !primary.needsReview) {
+            val owned = (primary.pages + older?.pages.orEmpty()).flatMap { listOfNotNull(it.file,it.back) }.toSet()
+            val orphaned = files.filter { file ->
+                if (file.absolutePath in owned || file.length() < 4) return@filter false
+                val jpeg = file.inputStream().buffered().use { it.read() == 0xff && it.read() == 0xd8 }
+                if (!jpeg) return@filter false
+                val bounds = android.graphics.BitmapFactory.Options().apply { inJustDecodeBounds = true }
+                android.graphics.BitmapFactory.decodeFile(file.path, bounds)
+                bounds.outWidth > 0 && bounds.outHeight > 0
+            }.sortedBy { it.lastModified() }
+            if (orphaned.isEmpty()) return primary
+            return Snapshot(primary.pages + orphaned.map { Page(it.absolutePath, recipe = if (it.name.startsWith("internal_")) 1 else 0) },
+                primary.provider, needsReview = true)
+        }
         val known = (primary?.pages ?: older?.pages).orEmpty()
         val referenced = known.flatMap { listOfNotNull(it.file, it.back) }.toSet()
         val remainder = files.filterNot { it.absolutePath in referenced }.sortedBy { it.lastModified() }

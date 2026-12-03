@@ -42,6 +42,15 @@ internal object OpenCvScanner {
         val contours = ArrayList<MatOfPoint>()
         try {
             Imgproc.findContours(edge, contours, m.mat(), Imgproc.RETR_LIST, Imgproc.CHAIN_APPROX_SIMPLE)
+            // A second gradient pass retains pale paper edges lost by thresholds set for darker surroundings.
+            if (Core.mean(image).`val`[0] > 170.0) {
+                val weaker = m.mat()
+                Imgproc.Canny(smooth, weaker, 7.0, 22.0)
+                Imgproc.morphologyEx(weaker, weaker, Imgproc.MORPH_CLOSE, kernel)
+                val paleContours = ArrayList<MatOfPoint>()
+                try { Imgproc.findContours(weaker, paleContours, m.mat(), Imgproc.RETR_LIST, Imgproc.CHAIN_APPROX_SIMPLE) }
+                finally { contours.addAll(paleContours) }
+            }
             var best = 0.0
             var winner: FloatArray? = null
             for (contour in contours) {

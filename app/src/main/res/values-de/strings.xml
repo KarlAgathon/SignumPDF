@@ -1048,4 +1048,20 @@
     <string name="scan_keep_capture">Seite behalten</string>
     <string name="crop_zoom">Zoom</string>
     <string name="previous_write_recovered">Ein Speichervorgang wurde unterbrochen. Das wiederhergestellte Dokument enthält die vorherige Version. Wählen Sie unter Speichern unter ein Ziel.</string>
+    <string-array name="document_colors">
+        <item>Schwarz</item>
+        <item>Dunkelblau</item>
+        <item>Blau</item>
+        <item>Petrol</item>
+        <item>Grün</item>
+        <item>Bernstein</item>
+        <item>Gelb</item>
+        <item>Orange</item>
+        <item>Rot</item>
+        <item>Magenta</item>
+        <item>Violett</item>
+        <item>Braun</item>
+        <item>Grau</item>
+        <item>Weiß</item>
+    </string-array>
 </resources>

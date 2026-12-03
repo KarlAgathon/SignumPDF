@@ -461,10 +461,7 @@ class DocActions(val st: WsState, val ctx: Context) {
         App.launchBusy(App.str(R.string.applying)) { s.commitNative { a, b -> PdfTools.flattenAnnotations(a, b) } }
     }
 
-    fun embedOverlays(then: () -> Unit) {
-        if (!redactionGate()) return
-        then()
-    }
+
 
     /** Applies all redaction marks into a NEW verified copy and opens it; the working document is unchanged. */
     fun applyRedaction() {

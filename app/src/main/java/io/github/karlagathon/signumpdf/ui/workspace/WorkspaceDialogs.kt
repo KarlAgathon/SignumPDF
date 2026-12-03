@@ -179,7 +179,7 @@ fun ActionsSheet(st: WsState, a: DocActions) {
                 Triple(Icons.Outlined.SwapHoriz, R.string.t_convert) { st.dialog = Dlg.SaveFormat },
                 Triple(Icons.Outlined.TextFields, R.string.t_ocr) { st.dialog = Dlg.Ocr },
                 Triple(Icons.AutoMirrored.Outlined.MenuBook, R.string.t_smart_read) { App.go(Screen.SmartRead(s.id)) },
-                Triple(Icons.Outlined.Layers, R.string.t_pages) { a.embedOverlays { App.go(Screen.Pages(s.id)) } },
+                Triple(Icons.Outlined.Layers, R.string.t_pages) { App.go(Screen.Pages(s.id)) },
                 Triple(Icons.Outlined.FactCheck, R.string.t_forms) { st.dialog = Dlg.Forms },
                 Triple(Icons.Outlined.Shield, R.string.t_protect) { st.dialog = Dlg.Protect },
                 Triple(Icons.Outlined.Compress, R.string.compress) { st.dialog = Dlg.Compress },
@@ -833,16 +833,7 @@ fun sliderColors() = LocalSignum.current.let { c ->
 
 @Composable
 fun ColorRow(selected: Int, onPick: (Int) -> Unit) {
-    val c = LocalSignum.current
-    Row(Modifier.padding(vertical = 6.dp).horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        PALETTE.forEach { col ->
-            Box(
-                Modifier.size(36.dp).clip(RoundedCornerShape(18.dp)).background(Color(col))
-                    .border(if (selected == col) 3.dp else 1.dp, if (selected == col) c.accent else c.separator, RoundedCornerShape(18.dp))
-                    .clickable { onPick(col) }
-            )
-        }
-    }
+    Row(Modifier.padding(vertical = 6.dp).horizontalScroll(rememberScrollState())) { PaletteRow(selected, onPick) }
 }
 
 @Composable

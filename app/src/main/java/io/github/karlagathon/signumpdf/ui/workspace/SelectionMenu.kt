@@ -68,6 +68,9 @@ fun SelectionMenu(
     color: Int,
     colorFor: (io.github.karlagathon.signumpdf.pdf.MarkupType) -> Int = { color },
     canEdit: Boolean,
+    canAnnotate: Boolean,
+    canCopy: Boolean,
+    canPrint: Boolean,
     speaking: Boolean,
     onComment: () -> Unit,
     onHighlight: () -> Unit,
@@ -89,8 +92,8 @@ fun SelectionMenu(
     Column(
         Modifier.testTag("selMenu").widthIn(max = 340.dp).clip(shape).background(c.surface).border(BorderStroke(1.dp, c.accent), shape),
     ) {
-        if (canEdit) Row(Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 4.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-            if (canEdit) {
+        if (canAnnotate) Row(Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 4.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+            run {
                 MenuIcon(Icons.Outlined.ChatBubbleOutline, stringResource(R.string.comment), onComment)
                 // each markup button shows the colour it will really use (colour bar under the icon)
                 MenuIcon(Icons.Outlined.HighlightAlt, stringResource(R.string.highlight), onHighlight, colorFor(io.github.karlagathon.signumpdf.pdf.MarkupType.HIGHLIGHT))
@@ -108,11 +111,7 @@ fun SelectionMenu(
             Text(stringResource(R.string.sel_colour_scope), color = c.text2, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(horizontal = 12.dp, vertical = 2.dp))
             Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 8.dp, vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 PALETTE.forEach { p ->
-                    Box(
-                        Modifier.size(48.dp).clickable { onColor(p); palette = false }.padding(9.dp).clip(CircleShape).background(Color(p))
-                            .border(if (p == color) 2.dp else 1.dp, if (p == color) c.accent else c.separator, CircleShape)
-,
-                    )
+                    DocumentSwatch(p, color) { onColor(it); palette = false }
                 }
             }
         }
@@ -122,10 +121,10 @@ fun SelectionMenu(
             if (canEdit) MenuRow(Icons.Outlined.Edit, stringResource(R.string.sel_edit_short), onEdit)
             if (canEdit) MenuRow(Icons.Outlined.TextFields, stringResource(R.string.text_change_case), onCase)
             if (canEdit) MenuRow(Icons.Outlined.Backspace, stringResource(R.string.sel_erase_short), onErase)
-            MenuRow(Icons.Outlined.ContentCopy, stringResource(R.string.sel_copy_short), onCopy)
-            MenuRow(Icons.Outlined.Print, stringResource(R.string.print_selection), onPrint)
-            MenuRow(Icons.AutoMirrored.Outlined.VolumeUp, stringResource(if (speaking) R.string.sel_stop_short else R.string.sel_read_short), onSpeak)
-            MenuRow(Icons.Outlined.Translate, stringResource(R.string.translate), onTranslate)
+            if (canCopy) MenuRow(Icons.Outlined.ContentCopy, stringResource(R.string.sel_copy_short), onCopy)
+            if (canPrint) MenuRow(Icons.Outlined.Print, stringResource(R.string.print_selection), onPrint)
+            if (canCopy) MenuRow(Icons.AutoMirrored.Outlined.VolumeUp, stringResource(if (speaking) R.string.sel_stop_short else R.string.sel_read_short), onSpeak)
+            if (canCopy) MenuRow(Icons.Outlined.Translate, stringResource(R.string.translate), onTranslate)
         }
     }
 }

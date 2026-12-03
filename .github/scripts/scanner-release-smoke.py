@@ -20,9 +20,14 @@ def elements():
     return list(ElementTree.fromstring(data).iter("node"))
 
 
+def labels_for(node):
+    return {part.strip() for key in ("text", "content-desc")
+            for part in node.get(key, "").splitlines() if part.strip()}
+
+
 def tap(nodes, label):
     for node in nodes:
-        if label not in (node.get("text", ""), node.get("content-desc", "")):
+        if label not in labels_for(node):
             continue
         x1, y1, x2, y2 = map(int, re.findall(r"\d+", node.get("bounds", "")))
         shell("input", "tap", str((x1+x2)//2), str((y1+y2)//2))
@@ -36,7 +41,7 @@ try:
     selected = False
     for attempt in range(24):
         nodes = elements()
-        labels = {n.get("text", "") for n in nodes}
+        labels = {label for node in nodes for label in labels_for(node)}
         if selected and {"Book", "Document", "Auto"} & labels and "Whiteboard" in labels:
             (output / "screenshots/120_release_internal_offline.png").write_bytes(
                 subprocess.check_output(["adb", "exec-out", "screencap", "-p"]))
@@ -58,6 +63,7 @@ try:
             tap(nodes, "Scan")
         time.sleep(1)
     else:
+        (output / "scanner-last-screen.xml").write_text(shell("cat", "/sdcard/signum-scanner.xml"))
         raise RuntimeError("Release did not reach the offline camera")
 finally:
     shell("cmd", "connectivity", "airplane-mode", "disable")

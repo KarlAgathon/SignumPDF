@@ -92,6 +92,11 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.input.pointer.PointerEventPass
@@ -615,7 +620,9 @@ fun WorkspaceScreen(scr: Screen.Workspace) {
                             selMenu = st.textSel?.takeIf { it.page == i && !st.selDragging && st.dialog == null && !st.sheet }?.let { ts ->
                                 {
                                     SelectionMenu(
-                                        color = st.markColor, colorFor = { t -> st.markupColor(t) }, canEdit = s.info?.canModify == true, speaking = speaking,
+                                        color = st.markColor, colorFor = { t -> st.markupColor(t) }, canEdit = s.info?.canModify == true,
+                                        canAnnotate = s.info?.canAnnotate == true,
+                                        canCopy = s.info?.canCopy == true, canPrint = s.info?.canPrint == true, speaking = speaking,
                                         onComment = { st.dialog = Dlg.Comment(ts) },
                                         onHighlight = { actions.markSelection(ts, MarkupType.HIGHLIGHT, null) },
                                         onUnderline = { actions.markSelection(ts, MarkupType.UNDERLINE, null) },
@@ -900,17 +907,20 @@ private fun SpeedDialButton(
 /** Row of colour dots; the chosen one shows a ring. */
 @Composable
 fun PaletteRow(selected: Int, onPick: (Int) -> Unit) {
+    PALETTE.forEach { DocumentSwatch(it, selected, onPick) }
+}
+
+@Composable
+internal fun DocumentSwatch(color: Int, selectedColor: Int, onPick: (Int) -> Unit) {
     val c = LocalSignum.current
-    PALETTE.forEach { col ->
-        val on = (selected and 0x00FFFFFF) == (col and 0x00FFFFFF)
-        Box(
-            Modifier.padding(4.dp).size(30.dp).clip(RoundedCornerShape(15.dp))
-                .background(if (on) c.text else c.separator)
-                .padding(if (on) 3.dp else 1.dp).clip(RoundedCornerShape(15.dp))
-                .background(androidx.compose.ui.graphics.Color(col))
-                .clickable(onClickLabel = "colour") { onPick(col) },
-        )
-    }
+    val isSelected = (color and 0xffffff) == (selectedColor and 0xffffff)
+    val names = androidx.compose.ui.res.stringArrayResource(R.array.document_colors)
+    val label = names[PALETTE.indexOf(color)]
+    Box(Modifier.size(48.dp)
+        .selectable(selected = isSelected, role = androidx.compose.ui.semantics.Role.RadioButton) { onPick(color) }
+        .semantics { contentDescription = label }
+        .padding(8.dp).clip(CircleShape).background(if (isSelected) c.accent else c.separator)
+        .padding(if (isSelected) 3.dp else 1.dp).clip(CircleShape).background(Color(color)))
 }
 
 /** Readable name of a PDF annotation type for the "selected" hint. */

@@ -31,14 +31,13 @@ class LocalDocuments(private val root: File) {
         check(folder.parentFile == root && folder.isDirectory)
         val sanitized = FileIO.sanitize(name)
         val target = File(folder, sanitized)
-        check(target.createNewFile())
+        val stage = File.createTempFile(".save-", ".tmp", folder)
         try {
-            source.inputStream().use { input -> target.outputStream().use { out -> input.copyTo(out); out.fd.sync() } }
-            check(source.inputStream().use { it.sha256() }.contentEquals(target.inputStream().use { it.sha256() }))
-        } catch (failure: Exception) {
-            target.delete()
-            throw failure
-        }
+            source.inputStream().use { input -> stage.outputStream().use { out -> input.copyTo(out); out.fd.sync() } }
+            check(source.inputStream().use { it.sha256() }.contentEquals(stage.inputStream().use { it.sha256() }))
+            // Private Android storage supports hard links. Publish the verified inode without replacing a collision.
+            java.nio.file.Files.createLink(target.toPath(), stage.toPath())
+        } finally { stage.delete() }
         return target
     }
 }

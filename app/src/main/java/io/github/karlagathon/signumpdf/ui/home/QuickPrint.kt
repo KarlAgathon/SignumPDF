@@ -70,7 +70,10 @@ object QuickPrint {
         App.launchBusy(App.str(R.string.preparing_print)) {
             s.requireReadableOutput()
             check(s.info?.canPrint == true)
-            val f = if (original) File(s.dir, "rev_0.pdf").also { check(it.isFile) } else s.authorizedWorkingCopy(App.appCtx, io.github.karlagathon.signumpdf.data.DocumentAccess.PRINT)
+            val f = if (original) withContext(Dispatchers.IO) {
+                val snapshot = File.createTempFile("original_", ".pdf", File(App.appCtx.cacheDir, "print").apply { mkdirs() })
+                File(s.dir, "rev_0.pdf").copyTo(snapshot, overwrite = true)
+            } else s.authorizedWorkingCopy(App.appCtx, io.github.karlagathon.signumpdf.data.DocumentAccess.PRINT)
             send(f, FileIO.baseName(s.name))
             if (closeAfter) Sessions.close(s.id)
         }

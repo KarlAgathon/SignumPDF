@@ -1048,4 +1048,20 @@
     <string name="scan_keep_capture">Задржи страницу</string>
     <string name="crop_zoom">Увећање</string>
     <string name="previous_write_recovered">Претходно чување је прекинуто. Отворена је верзија документа пре тог чувања. Изаберите одредиште помоћу опције Сачувај као.</string>
+    <string-array name="document_colors">
+        <item>Црна</item>
+        <item>Тамноплава</item>
+        <item>Плава</item>
+        <item>Тиркизна</item>
+        <item>Зелена</item>
+        <item>Ћилибарна</item>
+        <item>Жута</item>
+        <item>Наранџаста</item>
+        <item>Црвена</item>
+        <item>Магента</item>
+        <item>Љубичаста</item>
+        <item>Смеђа</item>
+        <item>Сива</item>
+        <item>Бела</item>
+    </string-array>
 </resources>

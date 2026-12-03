@@ -1048,4 +1048,20 @@
     <string name="scan_keep_capture">Zadrži stranicu</string>
     <string name="crop_zoom">Uvećanje</string>
     <string name="previous_write_recovered">Prethodno spremanje je prekinuto. Otvorena je verzija dokumenta prije tog spremanja. Odaberite odredište pomoću opcije Spremi kao.</string>
+    <string-array name="document_colors">
+        <item>Crna</item>
+        <item>Tamnoplava</item>
+        <item>Plava</item>
+        <item>Tirkizna</item>
+        <item>Zelena</item>
+        <item>Jantarna</item>
+        <item>Žuta</item>
+        <item>Narančasta</item>
+        <item>Crvena</item>
+        <item>Purpurna</item>
+        <item>Ljubičasta</item>
+        <item>Smeđa</item>
+        <item>Siva</item>
+        <item>Bijela</item>
+    </string-array>
 </resources>

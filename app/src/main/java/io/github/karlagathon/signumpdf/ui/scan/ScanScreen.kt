@@ -681,12 +681,16 @@ fun ScanScreen() {
     if (page != null) filterDraft?.let { draft ->
         var thumbnails by remember(page) { mutableStateOf<Map<ScanFilter, Bitmap>>(emptyMap()) }
         LaunchedEffect(page) {
-            thumbnails = withContext(Dispatchers.Default) {
-                ScanFilter.documentOrder.associateWith { filter ->
-                    val choice = if (filter.isDocumentBw) ScanFilter.DOCUMENT_BW_EXPLICIT else filter
-                    renderScanPage(page.copy(filter = choice), 256)?.bitmap ?: throw java.io.IOException()
+            try {
+                thumbnails = withContext(Dispatchers.Default) {
+                    ScanFilter.documentOrder.associateWith { filter ->
+                        val choice = if (filter.isDocumentBw) ScanFilter.DOCUMENT_BW_EXPLICIT else filter
+                        renderScanPage(page.copy(filter = choice), 256)?.bitmap ?: throw java.io.IOException()
+                    }
                 }
-            }
+            } catch (failure: kotlinx.coroutines.CancellationException) { throw failure }
+            catch (failure: Exception) { App.fail(failure) }
+            catch (failure: OutOfMemoryError) { App.fail(failure) }
         }
         SignumDialog(stringResource(R.string.scan_filters), { filterDraft = null },
             confirmLabel = stringResource(R.string.done), onConfirm = {

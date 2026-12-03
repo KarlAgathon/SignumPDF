@@ -1049,4 +1049,20 @@
     <string name="scan_keep_capture">Keep this page</string>
     <string name="crop_zoom">Zoom</string>
     <string name="previous_write_recovered">A previous save was interrupted. The recovered document contains the version from before that save. Use Save as to choose a destination.</string>
+    <string-array name="document_colors">
+        <item>Black</item>
+        <item>Navy blue</item>
+        <item>Blue</item>
+        <item>Teal</item>
+        <item>Green</item>
+        <item>Amber</item>
+        <item>Yellow</item>
+        <item>Orange</item>
+        <item>Red</item>
+        <item>Magenta</item>
+        <item>Purple</item>
+        <item>Brown</item>
+        <item>Gray</item>
+        <item>White</item>
+    </string-array>
 </resources>

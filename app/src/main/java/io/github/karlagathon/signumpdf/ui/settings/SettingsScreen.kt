@@ -222,7 +222,21 @@ fun SettingsScreen() {
     }
     if (licenses) SignumDialog(stringResource(R.string.licenses), { licenses = false }, dismissLabel = stringResource(R.string.close)) {
         Text(stringResource(R.string.licenses_text), color = c.text2)
-        Text(stringResource(R.string.scan_internal_license), color = c.text2)
+        var showOpenCv by rememberSaveable { mutableStateOf(false) }
+        var notice by rememberSaveable { mutableStateOf<String?>(null) }
+        SButton(stringResource(R.string.scan_internal_license), { showOpenCv = !showOpenCv }, Modifier.fillMaxWidth())
+        if (showOpenCv) {
+            val paths = remember(ctx) {
+                listOf("OpenCV-LICENSE.txt") + ctx.assets.list("opencv-notices").orEmpty().sorted().map { "opencv-notices/$it" }
+            }
+            paths.forEach { path ->
+                SButton(path.substringAfterLast('/'), { notice = if (notice == path) null else path }, Modifier.fillMaxWidth())
+                if (notice == path) {
+                    val content = remember(ctx, path) { ctx.assets.open(path).bufferedReader().use { it.readText() } }
+                    Text(content, color = c.text2)
+                }
+            }
+        }
         val fontNotices = remember(ctx) {
             io.github.karlagathon.signumpdf.pdf.DocumentFonts.licenseAssets.map { path ->
                 ctx.assets.open(path).bufferedReader().use { it.readText() }

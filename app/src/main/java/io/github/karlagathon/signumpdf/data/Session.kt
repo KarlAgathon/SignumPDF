@@ -437,7 +437,13 @@ object Sessions {
             require(file.parentFile == dir.canonicalFile && file.isFile)
             PdfEngine.withDoc(file) { require(it.numberOfPages > 0) }
             val objects = record.getJSONArray("ov")
-            return HistEntry(file, List(objects.length()) { Overlay.fromJson(objects.getJSONObject(it)) })
+            return HistEntry(file, List(objects.length()) {
+                val item = Overlay.fromJson(objects.getJSONObject(it))
+                if (item.kind == OverlayKind.SIGNATURE && !item.ref.startsWith("placed:")) {
+                    // Legacy drafts may still refer to the vault. If missing, keep the mark so output fails visibly.
+                    runCatching { item.copy(ref = SignatureVault.place(item.ref, dir)) }.getOrDefault(item)
+                } else item
+            })
         }
         fun read(file: File): Pair<JSONObject, HistEntry> {
             val obj = JSONObject(file.readText())
