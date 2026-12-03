@@ -340,8 +340,7 @@ fun SSelect(current: String, entries: List<SelectEntry>, modifier: Modifier = Mo
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
-@OptIn(ExperimentalLayoutApi::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
 fun SignumDialog(
     title: String,
