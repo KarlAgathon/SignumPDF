@@ -455,7 +455,7 @@ fun ScanScreen() {
     }
     if (leaveDialog) SignumDialog(stringResource(R.string.scan_leave_title), { leaveDialog = false },
         stringResource(R.string.scan_discard_session), { ScanSession.clear(ctx); App.back() },
-        dismissLabel = stringResource(R.string.scan_keep_scanning)) { Hint(stringResource(R.string.scan_leave_text, pages.size)) }
+        dismissLabel = stringResource(R.string.scan_cancel_keep)) { Hint(stringResource(R.string.scan_leave_text, pages.size)) }
     if (discardDialog) SignumDialog(stringResource(R.string.scan_remove_page), { discardDialog = false }, stringResource(R.string.discard), {
         discardDialog = false
         val next = pages.toMutableList().apply { removeAt(selected) }

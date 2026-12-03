@@ -976,6 +976,6 @@
     <string name="files_all_tabs">Sve datoteke</string>
     <string name="files_folders_tab">Mape</string>
     <string name="scan_rescan">Skeniraj ponovo</string>
-    <string name="scan_keep_scanning">Nastavi skeniranje</string>
+    <string name="scan_cancel_keep">Nastavi skeniranje</string>
     <string name="scan_discard_session">Odbaci sesiju skeniranja</string>
 </resources>

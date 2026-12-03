@@ -976,6 +976,6 @@
     <string name="files_all_tabs">Alle Dateien</string>
     <string name="files_folders_tab">Ordner</string>
     <string name="scan_rescan">Neu scannen</string>
-    <string name="scan_keep_scanning">Weiter scannen</string>
+    <string name="scan_cancel_keep">Weiter scannen</string>
     <string name="scan_discard_session">Scansitzung verwerfen</string>
 </resources>
