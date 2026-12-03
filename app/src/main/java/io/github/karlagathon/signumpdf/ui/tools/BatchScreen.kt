@@ -84,6 +84,7 @@ fun BatchScreen(initial: List<Uri>) {
                 App.busy = App.busy?.copy(text = App.str(R.string.batch_file, i + 1, n, name), fraction = i.toFloat() / n)
             }) { src, out ->
                 withContext(Dispatchers.IO) {
+                    if (PdfEngine.info(src).encrypted) throw io.github.karlagathon.signumpdf.data.ProtectionUnavailable()
                     when (chosen) {
                         BatchOp.COMPRESS -> PdfTools.compress(src, out, CompressLevel.BALANCED).let { if (out.length() >= src.length()) src.copyTo(out, true) }
                         BatchOp.PROTECT -> PdfTools.protect(src, out, pass, "", true, true, false)

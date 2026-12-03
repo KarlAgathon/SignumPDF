@@ -43,6 +43,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
+import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
@@ -88,7 +89,7 @@ fun SelectionMenu(
     Column(
         Modifier.testTag("selMenu").widthIn(max = 340.dp).clip(shape).background(c.surface).border(BorderStroke(1.dp, c.accent), shape),
     ) {
-        if (canEdit) Row(Modifier.padding(horizontal = 4.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+        if (canEdit) Row(Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 4.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
             if (canEdit) {
                 MenuIcon(Icons.Outlined.ChatBubbleOutline, stringResource(R.string.comment), onComment)
                 // each markup button shows the colour it will really use (colour bar under the icon)
@@ -98,8 +99,8 @@ fun SelectionMenu(
                 MenuIcon(Icons.Outlined.FormatStrikethrough, stringResource(R.string.strikeout), onStrike, colorFor(io.github.karlagathon.signumpdf.pdf.MarkupType.STRIKEOUT))
                 val cd = stringResource(R.string.sel_colour)
                 Box(
-                    Modifier.padding(8.dp).size(24.dp).clip(CircleShape).background(Color(color)).border(1.dp, c.text2, CircleShape)
-                        .semantics { contentDescription = cd }.clickable { palette = !palette },
+                    Modifier.size(48.dp).clickable { palette = !palette }.padding(10.dp).clip(CircleShape).background(Color(color)).border(1.dp, c.text2, CircleShape)
+                        .semantics { contentDescription = cd },
                 )
             }
         }
@@ -108,9 +109,9 @@ fun SelectionMenu(
             Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 8.dp, vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 PALETTE.forEach { p ->
                     Box(
-                        Modifier.size(26.dp).clip(CircleShape).background(Color(p))
+                        Modifier.size(48.dp).clickable { onColor(p); palette = false }.padding(9.dp).clip(CircleShape).background(Color(p))
                             .border(if (p == color) 2.dp else 1.dp, if (p == color) c.accent else c.separator, CircleShape)
-                            .clickable { onColor(p); palette = false },
+,
                     )
                 }
             }
@@ -132,8 +133,8 @@ fun SelectionMenu(
 @Composable
 private fun MenuIcon(icon: ImageVector, label: String, onClick: () -> Unit, swatch: Int? = null) {
     val c = LocalSignum.current
-    Column(Modifier.clip(RoundedCornerShape(8.dp)).clickable(onClick = onClick).padding(horizontal = 10.dp, vertical = 7.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-        Icon(icon, label, tint = c.text, modifier = Modifier.size(22.dp))
+    Column(Modifier.sizeIn(minWidth = 48.dp, minHeight = 48.dp).clip(RoundedCornerShape(8.dp)).clickable(onClick = onClick).padding(horizontal = 10.dp, vertical = 7.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+        Icon(icon, label, tint = c.text, modifier = Modifier.size(28.dp))
         if (swatch != null) Box(Modifier.padding(top = 3.dp).size(18.dp, 3.dp).clip(RoundedCornerShape(2.dp)).background(Color(swatch)).testTag("swatch_$label"))
     }
 }
@@ -142,10 +143,10 @@ private fun MenuIcon(icon: ImageVector, label: String, onClick: () -> Unit, swat
 private fun MenuRow(icon: ImageVector, label: String, onClick: () -> Unit) {
     val c = LocalSignum.current
     Row(
-        Modifier.clip(RoundedCornerShape(8.dp)).clickable(onClick = onClick).padding(horizontal = 10.dp, vertical = 9.dp),
+        Modifier.sizeIn(minWidth = 48.dp, minHeight = 48.dp).clip(RoundedCornerShape(8.dp)).clickable(onClick = onClick).padding(horizontal = 10.dp, vertical = 9.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Icon(icon, null, tint = c.text, modifier = Modifier.size(18.dp))
+        Icon(icon, null, tint = c.text, modifier = Modifier.size(28.dp))
         Spacer(Modifier.width(6.dp))
         Text(label, color = c.text, style = MaterialTheme.typography.labelLarge, maxLines = 1)
     }

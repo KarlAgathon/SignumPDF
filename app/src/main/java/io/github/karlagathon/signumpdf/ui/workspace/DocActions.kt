@@ -54,7 +54,7 @@ class DocActions(val st: WsState, val ctx: Context) {
      * Save, Save as, export, share and print with marks pending would put out the UNredacted content, so they stop
      * here and ask: apply the redaction now, or go back. Returns true when the action may continue.
      */
-    private fun redactionGate(): Boolean {
+    internal fun redactionGate(): Boolean {
         if (!s.pendingRedaction) return true
         st.dialog = Dlg.RedactPending
         return false
@@ -91,6 +91,7 @@ class DocActions(val st: WsState, val ctx: Context) {
                 withContext(Dispatchers.IO) {
                     io.github.karlagathon.signumpdf.io.LocalDocuments(File(ctx.filesDir, "documents")).save(folder, FileIO.baseName(name) + ".pdf", out)
                 }
+                s.sourceWritable = false
                 if (s.current === intended) s.markSaved()
                 App.toast(App.str(R.string.saved))
                 if (shouldClose && s.current === intended) finishClose()
@@ -164,6 +165,7 @@ class DocActions(val st: WsState, val ctx: Context) {
                 FileIO.writeToUri(ctx, out, uri)
                 out.delete()
             }
+            if (newCopy && uri != s.sourceUri) s.sourceWritable = false
             if (s.current === intended) s.markSaved()
             if (newCopy) FileIO.persist(ctx, uri)
             val recent = withContext(Dispatchers.IO) {
@@ -865,12 +867,17 @@ class DocActions(val st: WsState, val ctx: Context) {
     /** Share as a smaller file: images recompressed when that makes the file smaller, otherwise the original. */
     fun shareSmall() {
         if (!redactionGate()) return
+        if (s.info?.encrypted == true) {
+            // Compressors reserialize the security dictionary. Deliver the protected current revision intact.
+            share()
+            return
+        }
         App.launchBusy(App.str(R.string.preparing)) {
             val src = s.exportCurrent(ctx, stampSignatures = !Prefs.flattenOnSave)
             val small = File(ctx.cacheDir, "export/small_${System.nanoTime()}.pdf")
             val use = withContext(Dispatchers.IO) {
                 runCatching { PdfTools.compress(src, small, CompressLevel.BALANCED) }
-                if (small.exists() && small.length() < src.length()) small else src
+                if (small.length() in 1 until src.length() && runCatching { PdfEngine.geoms(small).size == s.geoms.size }.getOrDefault(false)) small else src
             }
             App.toast(App.str(R.string.share_small_info, FileIO.human(src.length()), FileIO.human(use.length())))
             val staged = withContext(Dispatchers.IO) { FileIO.stageForShare(ctx, use, "$base.pdf").also { src.delete(); small.delete() } }

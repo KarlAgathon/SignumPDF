@@ -1,5 +1,9 @@
 package io.github.karlagathon.signumpdf.ui.scan
 
+import androidx.activity.compose.BackHandler
+import androidx.compose.runtime.rememberCoroutineScope
+import kotlinx.coroutines.launch
+import io.github.karlagathon.signumpdf.scan.OpenCvScanner
 import android.Manifest
 import android.content.pm.PackageManager
 import android.graphics.Bitmap
@@ -98,7 +102,7 @@ fun CameraScan(
     pages: Int,
     cardBack: Boolean,
     continuous: Boolean,
-    onShot: (File, FloatArray?) -> Unit,
+    onShot: suspend (File, ScanKind, Boolean) -> Boolean,
     onGallery: () -> Unit,
     onClose: () -> Unit,
     onNoCamera: () -> Unit,
@@ -116,6 +120,16 @@ fun CameraScan(
     var auto by remember { mutableStateOf(Prefs.scanAutoCapture) }
     var torch by remember { mutableStateOf(false) }
     var capturing by remember { mutableStateOf(false) }
+    var finishing by remember { mutableStateOf(false) }
+    val scope = rememberCoroutineScope()
+    val attached = remember { java.util.concurrent.atomic.AtomicBoolean(true) }
+    val accepted = rememberUpdatedState(onShot)
+    val closeNow = rememberUpdatedState(onClose)
+    fun finish() {
+        finishing = true
+        if (!capturing) closeNow.value()
+    }
+    BackHandler { finish() }
     val kindNow = rememberUpdatedState(kind)
     val autoNow = rememberUpdatedState(auto)
     val capture = remember { mutableStateOf<ImageCapture?>(null) }
@@ -123,29 +137,42 @@ fun CameraScan(
     val exec = remember { Executors.newSingleThreadExecutor() }
     val providerRef = remember { mutableStateOf<ProcessCameraProvider?>(null) }
     // the camera and the edge analysis stop as soon as this screen closes (preview, review, app in background)
-    DisposableEffect(Unit) { onDispose { runCatching { providerRef.value?.unbindAll() }; exec.shutdown() } }
+    DisposableEffect(Unit) { onDispose { attached.set(false); runCatching { providerRef.value?.unbindAll() }; exec.shutdown() } }
 
     val pageTurn = remember { PageTurnCapture() }
     var latestScene by remember { mutableStateOf<IntArray?>(null) }
 
-    fun shoot(q: FloatArray?) {
+    fun shoot(manual: Boolean) {
         val cap = capture.value ?: return
-        if (capturing) return
+        if (capturing || finishing || !attached.get()) return
         capturing = true
-        if (continuous) latestScene?.let(pageTurn::captured)
+        val capturedScene = latestScene
+        val shotKind = kindNow.value
         val f = File(ctx.cacheDir, "camera/cx_${System.nanoTime()}.jpg").apply { parentFile?.mkdirs() }
         cap.takePicture(ImageCapture.OutputFileOptions.Builder(f).build(), ContextCompat.getMainExecutor(ctx), object : ImageCapture.OnImageSavedCallback {
-            override fun onImageSaved(output: ImageCapture.OutputFileResults) { capturing = false; steady = 0f; onShot(f, q) }
-            override fun onError(exception: ImageCaptureException) { capturing = false; pageTurn.retry(); f.delete(); App.toast(App.str(R.string.camera_failed)) }
+            override fun onImageSaved(output: ImageCapture.OutputFileResults) {
+                if (!attached.get()) { f.delete(); return }
+                scope.launch {
+                    try {
+                        if (accepted.value(f, shotKind, manual)) capturedScene?.let(pageTurn::captured) else pageTurn.retry()
+                    } finally {
+                        f.delete()
+                        capturing = false
+                        steady = 0f
+                        if (finishing) closeNow.value()
+                    }
+                }
+            }
+            override fun onError(exception: ImageCaptureException) { capturing = false; pageTurn.retry(); f.delete(); App.toast(App.str(R.string.camera_failed)); if (finishing) closeNow.value() }
         })
     }
-    val shootNow = rememberUpdatedState<(FloatArray?) -> Unit> { q -> shoot(q) }
+    val shootNow = rememberUpdatedState<() -> Unit> { shoot(false) }
 
     Box(Modifier.fillMaxSize().background(Color.Black).testTag("cameraScan")) {
         Column(Modifier.fillMaxSize()) {
             Row(Modifier.fillMaxWidth().windowInsetsPadding(WindowInsets.statusBars).height(56.dp).padding(horizontal = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-                IconButton(onClick = onClose, modifier = Modifier.size(52.dp)) { Icon(Icons.Outlined.Close, stringResource(R.string.close), tint = Color.White, modifier = Modifier.size(28.dp)) }
-                Text(if (cardBack) stringResource(R.string.scan_card_back) else stringResource(R.string.scan_page_n_cam, pages + 1), color = Color.White, fontSize = 15.sp,
+                IconButton(onClick = { finish() }, modifier = Modifier.size(52.dp)) { Icon(Icons.Outlined.Close, stringResource(R.string.close), tint = Color.White, modifier = Modifier.size(28.dp)) }
+                Text(if (cardBack) stringResource(R.string.scan_card_back) else stringResource(R.string.scan_page_n_cam, pages), color = Color.White, fontSize = 15.sp,
                     modifier = Modifier.weight(1f).padding(start = 4.dp))
                 Row(Modifier.clickable { auto = !auto; Prefs.scanAutoCapture = auto }.padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
                     Icon(Icons.Outlined.AutoAwesome, null, tint = if (auto) c.accent else Color.White)
@@ -158,7 +185,7 @@ fun CameraScan(
             Box(Modifier.weight(1f).fillMaxWidth()) {
                 if (granted) {
                     AndroidView(factory = { vc ->
-                        val pv = PreviewView(vc).apply { scaleType = PreviewView.ScaleType.FIT_CENTER; implementationMode = PreviewView.ImplementationMode.COMPATIBLE }
+                        val pv = PreviewView(vc).apply { keepScreenOn = true; scaleType = PreviewView.ScaleType.FIT_CENTER; implementationMode = PreviewView.ImplementationMode.COMPATIBLE }
                         // tap to focus and expose on that spot (continuous autofocus otherwise)
                         @Suppress("ClickableViewAccessibility")
                         pv.setOnTouchListener { v, ev ->
@@ -176,6 +203,7 @@ fun CameraScan(
                         val future = ProcessCameraProvider.getInstance(vc)
                         future.addListener({
                             runCatching {
+                                if (!attached.get()) return@addListener
                                 val provider = future.get(); providerRef.value = provider
                                 val r43 = ResolutionSelector.Builder().setAspectRatioStrategy(AspectRatioStrategy.RATIO_4_3_FALLBACK_AUTO_STRATEGY).build()
                                 val preview = Preview.Builder().setResolutionSelector(r43).build().also { it.surfaceProvider = pv.surfaceProvider }
@@ -185,7 +213,7 @@ fun CameraScan(
                                     .setAllowedResolutionMode(ResolutionSelector.PREFER_HIGHER_RESOLUTION_OVER_CAPTURE_RATE)
                                     .build()
                                 val cap = ImageCapture.Builder().setCaptureMode(ImageCapture.CAPTURE_MODE_MAXIMIZE_QUALITY)
-                                    .setResolutionSelector(captureResolution).build()
+                                    .setJpegQuality(100).setResolutionSelector(captureResolution).build()
                                 val ana = ImageAnalysis.Builder()
                                     .setResolutionSelector(ResolutionSelector.Builder().setAspectRatioStrategy(AspectRatioStrategy.RATIO_4_3_FALLBACK_AUTO_STRATEGY)
                                         .setResolutionStrategy(ResolutionStrategy(Size(640, 480), ResolutionStrategy.FALLBACK_RULE_CLOSEST_LOWER_THEN_HIGHER)).build())
@@ -201,14 +229,17 @@ fun CameraScan(
                                     try {
                                         val rot = img.imageInfo.rotationDegrees
                                         val y = img.planes[0]; val buf = y.buffer; val rs = y.rowStride
-                                        val step = max(1, max(img.width, img.height) / 280)
-                                        val w = img.width / step; val h = img.height / step
-                                        val g = IntArray(w * h)
-                                        for (yy in 0 until h) for (xx in 0 until w) g[yy * w + xx] = buf.get(yy * step * rs + xx * step).toInt() and 255
+                                        val crop = img.cropRect
+                                        val w = crop.width()
+                                        val h = crop.height()
+                                        val offset = buf.position() + crop.top * rs + crop.left * y.pixelStride
+                                        val g = IntArray(w*h)
+                                        for (yy in 0 until h) for (xx in 0 until w) {
+                                            g[yy*w+xx] = buf.get(offset+yy*rs+xx*y.pixelStride).toInt() and 255
+                                        }
                                         val (gu, uw, uh) = rotate(g, w, h, rot)
-                                        val k = when (kindNow.value) { ScanKind.CARD, ScanKind.BUSINESS -> QuadDetector.Kind.CARD; else -> QuadDetector.Kind.DOCUMENT }
-                                        // only a confident detection counts (a background polygon is not shown as "the document")
-                                        val q = QuadDetector.find(gu, uw, uh, k)?.quad
+                                        val detection = OpenCvScanner.analyze(gu, uw, uh)
+                                        val q = detection.corners
                                         val now = System.currentTimeMillis()
                                         val sm = if (q != null && last != null) FloatArray(8) { i -> last!![i] * 0.5f + q[i] * 0.5f } else q
                                         val moved = if (q == null || last == null) 1f else (0 until 8).maxOf { abs(q[it] - last!![it]) }
@@ -216,10 +247,10 @@ fun CameraScan(
                                         last = sm
                                         // auto capture: steady for ~0.8 s and at least 4 analysed frames in a row
                                         val st = if (q == null) 0f else ((now - stableSince) / 800f).coerceIn(0f, 1f)
-                                        val scene = if (continuous && sm != null) IntArray(64) { index ->
-                                            gu[((index / 8 * 2 + 1) * uh / 16) * uw + (index % 8 * 2 + 1) * uw / 16]
-                                        } else null
+                                        val scene = detection.scene
+                                        val stable = st >= 1f && goodFrames >= 4 && detection.goodQuality
                                         ContextCompat.getMainExecutor(vc).execute {
+                                            if (!attached.get()) return@execute
                                             latestScene = scene
                                             frameAspect = uw.toFloat() / uh; quad = sm; steady = st
                                             if (sm != null && goodFrames >= 2 && now - lastMetered > 4_000 && pv.width > 0 && pv.height > 0) {
@@ -233,14 +264,14 @@ fun CameraScan(
                                                     androidx.camera.core.FocusMeteringAction.Builder(point, androidx.camera.core.FocusMeteringAction.FLAG_AF or androidx.camera.core.FocusMeteringAction.FLAG_AE).build()
                                                 )
                                             }
-                                            val stable = st >= 1f && goodFrames >= 4
                                             val ready = if (continuous) pageTurn.canCapture(scene, stable) else stable
                                             if (autoNow.value && ready && now > cooldown && sm != null && !capturing) {
                                                 cooldown = now + 2600
-                                                shootNow.value(sm)
+                                                shootNow.value()
                                             }
                                         }
-                                    } catch (_: Throwable) {
+                                    } catch (_: Exception) {
+                                        ContextCompat.getMainExecutor(vc).execute { if (attached.get()) onNoCamera() }
                                     } finally { img.close() }
                                 }
                                 provider.unbindAll()
@@ -259,12 +290,12 @@ fun CameraScan(
                         val ox = (vw - cw) / 2; val oy = (vh - ch) / 2
                         val pts = (0 until 4).map { Offset(ox + q[it * 2] * cw, oy + q[it * 2 + 1] * ch) }
                         val path = Path().apply { moveTo(pts[0].x, pts[0].y); pts.drop(1).forEach { lineTo(it.x, it.y) }; close() }
-                        drawPath(path, Color(0x332196F3))
-                        drawPath(path, Color(0xFF2196F3), style = Stroke(3.dp.toPx()))
-                        pts.forEach { drawCircle(Color(0xFF2196F3), 9.dp.toPx(), it) }
+                        drawPath(path, c.accent.copy(alpha = 0.1f))
+                        drawPath(path, c.accent, style = Stroke(3.dp.toPx()))
+                        pts.forEach { drawCircle(c.accent, 9.dp.toPx(), it) }
                     }
                 }
-                val hint = when { capturing -> R.string.cam_capturing; quad == null -> R.string.cam_looking; auto -> R.string.cam_hold; else -> R.string.cam_tap }
+                val hint = when { !capturing && pageTurn.waiting && auto -> R.string.scan_turn_page; capturing -> R.string.cam_capturing; quad == null -> R.string.cam_looking; auto -> R.string.cam_hold; else -> R.string.cam_tap }
                 Text(stringResource(hint), color = Color.White, fontSize = 15.sp,
                     modifier = Modifier.align(Alignment.Center).background(Color(0x99000000), RoundedCornerShape(20.dp)).padding(horizontal = 18.dp, vertical = 10.dp))
             }
@@ -278,16 +309,16 @@ fun CameraScan(
             }
             Row(Modifier.fillMaxWidth().windowInsetsPadding(WindowInsets.navigationBars).padding(horizontal = 24.dp, vertical = 14.dp),
                 verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
-                IconButton(onClick = onGallery) { Icon(Icons.Outlined.PhotoLibrary, stringResource(R.string.gallery), tint = Color.White, modifier = Modifier.size(30.dp)) }
+                IconButton(onClick = onGallery, enabled = !capturing && !finishing) { Icon(Icons.Outlined.PhotoLibrary, stringResource(R.string.gallery), tint = Color.White, modifier = Modifier.size(30.dp)) }
                 // shutter with the "steady" progress ring for auto capture
-                Box(Modifier.size(78.dp).clickable(enabled = !capturing) { shoot(quad) }.testTag("shutter"), contentAlignment = Alignment.Center) {
+                Box(Modifier.size(78.dp).clickable(enabled = !capturing && !finishing) { shoot(true) }.testTag("shutter"), contentAlignment = Alignment.Center) {
                     Canvas(Modifier.fillMaxSize()) {
                         drawCircle(Color.White, size.minDimension / 2 - 3.dp.toPx(), style = Stroke(4.dp.toPx()))
                         drawCircle(Color(0xFFDDDDDD), size.minDimension / 2 - 10.dp.toPx())
-                        if (auto && steady > 0f) drawArc(Color(0xFF2196F3), -90f, 360f * steady, false, style = Stroke(5.dp.toPx()))
+                        if (auto && steady > 0f) drawArc(c.accent, -90f, 360f * steady, false, style = Stroke(5.dp.toPx()))
                     }
                 }
-                Box(Modifier.size(56.dp).clickable(enabled = pages > 0 && !capturing) { onClose() }.border(1.dp, Color.White, RoundedCornerShape(6.dp)).testTag("cam_pages"), contentAlignment = Alignment.Center) {
+                Box(Modifier.size(56.dp).clickable(enabled = pages > 0 || capturing) { finish() }.border(1.dp, Color.White, RoundedCornerShape(6.dp)).testTag("cam_pages"), contentAlignment = Alignment.Center) {
                     Text(if (continuous) stringResource(R.string.done) else "$pages", color = Color.White, fontWeight = FontWeight.Bold, fontSize = if (continuous) 13.sp else 18.sp)
                 }
             }

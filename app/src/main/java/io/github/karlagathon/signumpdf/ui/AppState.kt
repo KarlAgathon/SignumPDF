@@ -83,7 +83,6 @@ object App {
 
     /** Shows the real error kind without leaking file names or content. */
     fun fail(e: Throwable?, fallback: Int = R.string.err_generic) {
-        busy = null
         Diagnostics.failure(e)
         val msg = when (e) {
             is SecurityException -> str(R.string.info_restricted)
@@ -100,11 +99,15 @@ object App {
     fun launchBusy(text: String, block: suspend CoroutineScope.() -> Unit): Job =
         launchBusy(text, null, block)
 
+    private val activeJobs = linkedMapOf<Job, Busy>()
+
     internal fun launchBusy(text: String, operation: Diagnostics.Operation?, block: suspend CoroutineScope.() -> Unit): Job {
         lateinit var job: Job
-        job = scope.launch {
+        job = scope.launch(start = kotlinx.coroutines.CoroutineStart.LAZY) {
             val ticket = operation?.let(Diagnostics::begin)
-            busy = Busy(text, null) { job.cancel() }
+            val indicator = Busy(text, null) { job.cancel() }
+            activeJobs[job] = indicator
+            busy = indicator
             var outcome = Diagnostics.Outcome.SUCCESS
             try {
                 block()
@@ -117,9 +120,11 @@ object App {
                 fail(e)
             } finally {
                 Diagnostics.finish(ticket, outcome)
-                busy = null
+                activeJobs.remove(job)
+                busy = activeJobs.values.lastOrNull()
             }
         }
+        job.start()
         return job
     }
 

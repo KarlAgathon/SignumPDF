@@ -12,8 +12,8 @@ android {
         applicationId = "io.github.karlagathon.signumpdf"
         minSdk = 26
         targetSdk = 35
-        versionCode = 15
-        versionName = "1.1.7"
+        versionCode = 16
+        versionName = "1.2.0"
         buildConfigField("boolean", "DIAGNOSTICS_INVITE", (project.findProperty("signumDiagnosticsInvite") == "true").toString())
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
@@ -90,6 +90,10 @@ dependencies {
     implementation("com.google.android.gms:play-services-mlkit-document-scanner:16.0.0-beta1")
     implementation("androidx.lifecycle:lifecycle-runtime-compose:2.8.7")
     // Own scanner camera (live preview, edge detection, modes)
+    implementation("org.opencv:opencv:4.13.0") {
+        // Kotlin 2.x already includes the JDK 8 standard library.
+        exclude(group = "org.jetbrains.kotlin", module = "kotlin-stdlib-jdk8")
+    }
     val camerax = "1.4.1"
     implementation("androidx.camera:camera-core:$camerax")
     implementation("androidx.camera:camera-camera2:$camerax")

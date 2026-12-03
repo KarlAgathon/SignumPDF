@@ -8,3 +8,6 @@
 # ML Kit ships its own consumer rules; keep text recognition entry points defensively.
 -keep class com.google.mlkit.vision.text.** { *; }
 -dontwarn com.google.mlkit.**
+
+# Java names are part of the OpenCV JNI interface.
+-keep class org.opencv.** { native <methods>; }

@@ -1,5 +1,6 @@
 package io.github.karlagathon.signumpdf.scan
 
+import io.github.karlagathon.signumpdf.io.replaceDurably
 import android.content.Context
 import org.json.JSONArray
 import org.json.JSONObject
@@ -10,7 +11,10 @@ import java.io.File
  * an interrupted scan (call, battery, app closed by Android) can be continued and accepted pages are never lost.
  * Removed when the PDF is created or the user discards the scan.
  */
+enum class ScannerProvider { GOOGLE, SIGNUM }
+
 object ScanSession {
+    data class Snapshot(val pages: List<Page>, val provider: ScannerProvider?, val needsReview: Boolean = false)
     data class Page(
         val file: String,
         val rotation: Int = 0,
@@ -20,34 +24,80 @@ object ScanSession {
         val backCrop: FloatArray = floatArrayOf(0f, 0f, 1f, 0f, 1f, 1f, 0f, 1f),
         val kind: String = "DOCUMENT",
         val high: Boolean = false,
+        val recipe: Int = 0,
     )
 
     fun dir(ctx: Context) = File(ctx.filesDir, "scan_session").apply { mkdirs() }
     private fun index(ctx: Context) = File(dir(ctx), "session.json")
 
-    fun save(ctx: Context, pages: List<Page>) {
-        val a = JSONArray()
+    private fun backup(ctx: Context) = File(dir(ctx), "previous.json")
+
+    @Synchronized fun save(ctx: Context, pages: List<Page>, provider: ScannerProvider? = ScannerProvider.GOOGLE) {
+        val records = JSONArray()
         pages.forEach { p ->
-            a.put(JSONObject().put("f", p.file).put("r", p.rotation).put("c", JSONArray(p.crop.toList())).put("fl", p.filter)
-                .put("b", p.back ?: "").put("bc", JSONArray(p.backCrop.toList())).put("k", p.kind).put("h", p.high))
+            require(validFile(ctx, p.file) && (p.back == null || validFile(ctx, p.back)))
+            records.put(JSONObject().put("f", p.file).put("r", p.rotation).put("c", JSONArray(p.crop.toList()))
+                .put("fl", p.filter).put("b", p.back.orEmpty()).put("bc", JSONArray(p.backCrop.toList()))
+                .put("k", p.kind).put("h", p.high).put("recipe", p.recipe))
         }
-        val tmp = File(dir(ctx), "session.tmp")
-        tmp.writeText(JSONObject().put("v", 1).put("pages", a).toString())
-        if (!tmp.renameTo(index(ctx))) throw java.io.IOException("Could not update scan session")
+        val data = JSONObject().put("v", 2).put("provider", provider?.name.orEmpty()).put("pages", records)
+        val current = index(ctx)
+        if (current.isFile && runCatching { readIndex(ctx, current) }.getOrNull()?.needsReview == false) {
+            backup(ctx).replaceDurably(current.readBytes())
+        }
+        current.replaceDurably(data.toString().toByteArray())
     }
 
-    fun load(ctx: Context): List<Page> = runCatching {
-        val a = JSONObject(index(ctx).readText()).getJSONArray("pages")
-        (0 until a.length()).map { i ->
-            val o = a.getJSONObject(i)
-            fun arr(k: String) = o.getJSONArray(k).let { j -> FloatArray(8) { j.getDouble(it).toFloat() } }
-            Page(o.getString("f"), o.getInt("r"), arr("c"), o.getString("fl"), o.getString("b").ifEmpty { null }, arr("bc"), o.getString("k"), o.optBoolean("h"))
-        }.filter { File(it.file).exists() }
-    }.getOrDefault(emptyList())
+    private fun validFile(ctx: Context, path: String): Boolean {
+        val file = File(path).canonicalFile
+        return file.parentFile == dir(ctx).canonicalFile && file.isFile && file.length() > 0
+    }
 
-    /** keeps only the files still used by [keep] (retaken / removed pages are deleted right away) */
-    fun prune(ctx: Context, keep: Collection<String>) {
-        dir(ctx).listFiles()?.forEach { f -> if (f.name.endsWith(".jpg") && f.absolutePath !in keep) f.delete() }
+    private fun readIndex(ctx: Context, file: File): Snapshot {
+        val data = JSONObject(file.readText())
+        val version = data.getInt("v")
+        require(version in 1..2)
+        val records = data.getJSONArray("pages")
+        val provider = if (version == 1) ScannerProvider.GOOGLE else data.getString("provider")
+            .takeIf { it.isNotBlank() }?.let(ScannerProvider::valueOf)
+        val pages = List(records.length()) { i ->
+            val o = records.getJSONObject(i)
+            fun quad(key: String) = o.getJSONArray(key).let { array ->
+                require(array.length() == 8)
+                FloatArray(8) { array.getDouble(it).toFloat().also { n -> require(n in 0f..1f) } }
+            }
+            val recipe = o.optInt("recipe")
+            require(recipe in 0..1)
+            Page(o.getString("f"), o.getInt("r"), quad("c"), o.getString("fl"),
+                o.getString("b").ifEmpty { null }, quad("bc"), o.getString("k"), o.optBoolean("h"), recipe)
+        }
+        val valid = pages.filter { validFile(ctx, it.file) && (it.back == null || validFile(ctx, it.back)) }
+        return Snapshot(valid, provider, valid.size != pages.size)
+    }
+
+    @Synchronized fun restore(ctx: Context): Snapshot {
+        val current = index(ctx)
+        val files = dir(ctx).listFiles().orEmpty().filter { it.extension == "jpg" && it.length() > 0 }
+        val primary = runCatching { readIndex(ctx, current) }.getOrNull()
+        if (primary != null && !primary.needsReview) return primary
+        val older = runCatching { readIndex(ctx, backup(ctx)) }.getOrNull()
+        val known = (primary?.pages ?: older?.pages).orEmpty()
+        val referenced = known.flatMap { listOfNotNull(it.file, it.back) }.toSet()
+        val remainder = files.filterNot { it.absolutePath in referenced }.sortedBy { it.lastModified() }
+        return Snapshot(known + remainder.map { Page(it.absolutePath) }, primary?.provider ?: older?.provider,
+            current.exists() || backup(ctx).exists() || files.isNotEmpty())
+    }
+
+    fun load(ctx: Context): List<Page> = restore(ctx).pages
+
+    @Synchronized fun prune(ctx: Context, keep: Collection<String>) {
+        val primary = runCatching { readIndex(ctx, index(ctx)) }.getOrNull() ?: return
+        if (primary.needsReview) return
+        val older = if (backup(ctx).exists()) runCatching { readIndex(ctx, backup(ctx)) }.getOrNull() ?: return else null
+        val retained = keep + listOfNotNull(primary, older).flatMap { state ->
+            state.pages.flatMap { listOfNotNull(it.file, it.back) }
+        }
+        dir(ctx).listFiles().orEmpty().filter { it.extension == "jpg" && it.absolutePath !in retained }.forEach { it.delete() }
     }
 
     fun clear(ctx: Context) { dir(ctx).deleteRecursively() }

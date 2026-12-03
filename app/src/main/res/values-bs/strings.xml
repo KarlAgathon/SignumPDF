@@ -1036,4 +1036,12 @@
     <string name="protected_rewrite">Ovim postupkom nije moguće zadržati izvornu zaštitu PDF-a. Vlasnik može napraviti posebno zaštićenu kopiju.</string>
     <string name="crop_ratio">Proporcionalno</string>
     <string name="crop_free">Slobodno izrezivanje</string>
+    <string name="scanner_choice">Odaberi skener</string>
+    <string name="scanner_internal">SIGNUM skener · BETA</string>
+    <string name="scanner_internal_sub">Koristi OpenCV. Automatsko kontinuirano skeniranje knjiga i dokumenata s više stranica bez interneta. Trenutno u fazi testiranja.</string>
+    <string name="scanner_google_subtitle">Google automatski prepoznaje dokumente i poboljšava sliku.</string>
+    <string name="scanner_internal_failed">SIGNUM skener se nije pokrenuo. Provjerite dozvolu za kameru ili pokušajte ponovo.</string>
+    <string name="scan_turn_page">Stranica je snimljena. Okrenite stranicu.</string>
+    <string name="scan_review_recovery">Dio podataka nije vraćen. Pregledajte sačuvane stranice i njihov redoslijed.</string>
+    <string name="scan_internal_license">OpenCV 4.13.0 · licenca Apache 2.0</string>
 </resources>

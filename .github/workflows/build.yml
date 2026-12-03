@@ -100,6 +100,8 @@ jobs:
           if [ "$SIGNED" = "yes" ]; then NAME="SIGNUM-PDF-v$VER-TEST.apk"; else NAME="SIGNUM-PDF-v$VER-TEST-debugkey.apk"; fi
           # STABLE only for main or a v* tag, SIGNUM-signed, all engine tests passed (device tests gate the release job)
           if [ "$SIGNED" = "yes" ] && [ "${{ steps.tests.outcome }}" = "success" ] && { [[ "$GITHUB_REF" == refs/tags/v* ]] || [ "$GITHUB_REF" = "refs/heads/main" ]; }; then NAME="SIGNUM-PDF-v$VER-STABLE.apk"; fi
+          "$ANDROID_HOME/build-tools/$BT/zipalign" -c -P 16 -v 4 "$APK" > dist/ZIPALIGN.txt
+          python3 tools/verify_scanner_abi.py "$APK" > dist/SCANNER-ABI.txt
           cp "$APK" "dist/$NAME"
           "$ANDROID_HOME/build-tools/$BT/aapt2" dump badging "dist/$NAME" | grep -E "^package:|sdkVersion|targetSdkVersion|native-code|application-label:" > dist/PACKAGE_INFO.txt || true
           (cd dist && sha256sum "$NAME" > SHA256SUMS.txt && ls -l "$NAME" >> PACKAGE_INFO.txt)
@@ -210,12 +212,12 @@ jobs:
         uses: actions/download-artifact@v4
         with:
           github-token: ${{ github.token }}
-          run-id: 47179354259
-          name: signum-pdf-89
+          run-id: 47200656711
+          name: signum-pdf-91
           path: baseline-117
       - name: Verify the exact SIGNUM 1.1.7 upgrade baseline
         run: |
-          echo '582ac7019772841c153039ddd9e7bcbb22bb88e0fae5d313388818962e8175ba  baseline-117/SIGNUM-PDF-v1.1.7-TEST.apk' | sha256sum -c
+          echo '3c3933f3f44202a0268399ee9bde5c19642e0302944b41336370fd6bd6166ac1  baseline-117/SIGNUM-PDF-v1.1.7-TEST.apk' | sha256sum -c
       - name: Build test APKs
         run: gradle assembleDebug assembleDebugAndroidTest --no-daemon
       - name: Run on emulator (API 34, x86_64)

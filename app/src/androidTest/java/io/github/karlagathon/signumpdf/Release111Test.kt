@@ -269,6 +269,54 @@ class Release111Test {
         return ScanSession.newFile(ctx).also { f -> f.outputStream().use { b.compress(Bitmap.CompressFormat.JPEG, 90, it) } }
     }
 
+    @Test fun newSessionsAlwaysShowBothScannersAndCanCancel() {
+        repeat(2) {
+            ui { ScanSession.clear(ctx); App.home(); App.go(Screen.Scan) }
+            rule.onNodeWithTag("scanner_signum").assertExists()
+            rule.onNodeWithTag("scanner_google").assertExists()
+            if (it == 0) shot("120-scanner-selection")
+            rule.onNodeWithText("Cancel").performClick()
+            rule.waitUntil(5000) { App.top == Screen.Home }
+            assertTrue(ScanSession.load(ctx).isEmpty())
+        }
+    }
+
+    @Test fun openCvProcessesSyntheticReceiptAtCaptureResolution() {
+        val engine = io.github.karlagathon.signumpdf.scan.OpenCvScanner
+        assertTrue(engine.initialize())
+        val original = Bitmap.createBitmap(960, 720, Bitmap.Config.ARGB_8888)
+        val paint = Paint(Paint.ANTI_ALIAS_FLAG)
+        Canvas(original).apply {
+            drawColor(android.graphics.Color.DKGRAY)
+            paint.color = android.graphics.Color.WHITE
+            drawRect(140f, 60f, 820f, 660f, paint)
+            paint.color = android.graphics.Color.BLACK
+            paint.textSize = 28f
+            repeat(10) { drawText("TEST 123.45  Item " + it, 190f, 140f + 48f * it, paint) }
+        }
+        val pixels = IntArray(960*720)
+        original.getPixels(pixels,0,960,0,0,960,720)
+        val detection = engine.analyze(io.github.karlagathon.signumpdf.scan.QuadDetector.luminance(pixels),960,720)
+        val corners = requireNotNull(detection.corners)
+        assertTrue(corners[0] < 0.16 && corners[0] > 0.11)
+        assertTrue(corners[4] > 0.84 && corners[5] > 0.90)
+        val flat = engine.rectify(original,corners)
+        assertTrue(flat.width in 666..715)
+        val output = engine.enhance(flat,io.github.karlagathon.signumpdf.scan.ScanFilter.DOCUMENT_BW_EXPLICIT)
+        assertTrue(output.binary && !output.fallback)
+        assertEquals(flat.width,output.bitmap.width)
+        val binary = IntArray(output.bitmap.width*output.bitmap.height)
+        output.bitmap.getPixels(binary,0,output.bitmap.width,0,0,output.bitmap.width,output.bitmap.height)
+        assertTrue(binary.all { it == -1 || it == android.graphics.Color.BLACK })
+        assertTrue(binary.count { it == android.graphics.Color.BLACK } > 1000)
+        val evidence = File(ctx.filesDir,"screens").apply { mkdirs() }
+        listOf("120-receipt-original" to original, "120-receipt-warp" to flat, "120-receipt-binary" to output.bitmap)
+            .forEach { (name,bitmap) ->
+                File(evidence,"$name.png").outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG,100,it) }
+                bitmap.recycle()
+            }
+    }
+
     @Test fun g0_scanFilterAndPdfPreserveFineRulesAtSourceResolution() {
         val width = 803
         val height = 601

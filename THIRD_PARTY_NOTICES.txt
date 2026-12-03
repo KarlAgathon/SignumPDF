@@ -16,3 +16,7 @@ Fixture generators (tools/, not shipped): python-docx (MIT), openpyxl (MIT), pyt
 
 No Adobe code, SDK, fonts or branding are used. "Acrobat" and "Liquid Mode" are trademarks of Adobe and are
 mentioned only in the owner's specification, not in the app. No commercial PDF/Office SDK and no trial key is used.
+
+OpenCV Android 4.13.0 — OpenCV contributors. Apache License 2.0.
+https://github.com/opencv/opencv/blob/4.13.0/LICENSE
+Official Android archive distributed by Maven Central as org.opencv:opencv.

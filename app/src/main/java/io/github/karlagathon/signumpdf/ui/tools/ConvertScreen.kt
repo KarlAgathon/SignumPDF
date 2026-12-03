@@ -111,7 +111,7 @@ fun ConvertScreen() {
         u ?: return@rememberLauncherForActivityResult
         App.launchBusy(App.str(R.string.converting)) {
             val (f, name) = copyTemp(u)
-            if (withContext(Dispatchers.IO) { PdfEngine.needsPassword(f) }) { App.toast(App.str(R.string.unlock_first)); return@launchBusy }
+            if (withContext(Dispatchers.IO) { (PdfEngine.needsPassword(f) || PdfEngine.info(f).canCopy.not()) }) { App.toast(App.str(R.string.unlock_first)); return@launchBusy }
             val out = File(App.appCtx.cacheDir, "tmp/text_${System.nanoTime()}.txt")
             withContext(Dispatchers.IO) { out.writeText(PdfTools.extractText(f), Charsets.UTF_8); f.delete() }
             pendingOut = out; saveTxt.launch(FileIO.baseName(name) + ".txt")
@@ -121,7 +121,7 @@ fun ConvertScreen() {
         u ?: return@rememberLauncherForActivityResult
         App.launchBusy(App.str(R.string.loading)) {
             val p = copyTemp(u)
-            if (withContext(Dispatchers.IO) { PdfEngine.needsPassword(p.first) }) { App.toast(App.str(R.string.unlock_first)); return@launchBusy }
+            if (withContext(Dispatchers.IO) { (PdfEngine.needsPassword(p.first) || PdfEngine.info(p.first).canCopy.not()) }) { App.toast(App.str(R.string.unlock_first)); return@launchBusy }
             pdfImg = p
         }
     }
@@ -151,7 +151,7 @@ fun ConvertScreen() {
     fun pdfToOffice(xlsx: Boolean): (Uri?) -> Unit = { u: Uri? ->
         if (u != null) App.launchBusy(App.str(R.string.converting)) {
             val (f, name) = copyTemp(u)
-            if (withContext(Dispatchers.IO) { PdfEngine.needsPassword(f) }) { f.delete(); App.toast(App.str(R.string.unlock_first)); return@launchBusy }
+            if (withContext(Dispatchers.IO) { (PdfEngine.needsPassword(f) || PdfEngine.info(f).canCopy.not()) }) { f.delete(); App.toast(App.str(R.string.unlock_first)); return@launchBusy }
             val out = File(App.appCtx.cacheDir, "tmp/recon_${System.nanoTime()}." + if (xlsx) "xlsx" else "docx")
             val r = withContext(Dispatchers.IO) { runCatching { if (xlsx) PdfToOffice.toXlsx(f, out) else PdfToOffice.toDocx(f, out) }.also { f.delete() } }
                 .getOrElse { out.delete(); App.info = App.str(R.string.err_convert); return@launchBusy }

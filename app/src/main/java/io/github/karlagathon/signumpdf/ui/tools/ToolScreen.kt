@@ -60,7 +60,7 @@ private class Picked(val file: File, val name: String, val pages: Int, val encry
 
 private suspend fun pickedOf(u: Uri): Picked {
     val (f, n) = copyTemp(u)
-    val enc = withContext(Dispatchers.IO) { PdfEngine.needsPassword(f) }
+    val enc = withContext(Dispatchers.IO) { PdfEngine.needsPassword(f) || PdfEngine.info(f).encrypted }
     val pages = if (enc) 0 else withContext(Dispatchers.IO) { runCatching { PdfEngine.withDoc(f) { it.numberOfPages } }.getOrDefault(0) }
     return Picked(f, n, pages, enc)
 }

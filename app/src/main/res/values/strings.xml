@@ -1037,4 +1037,12 @@
     <string name="protected_rewrite">This operation cannot retain the original PDF protection. The owner can create a separately protected copy.</string>
     <string name="crop_ratio">Proportional</string>
     <string name="crop_free">Free crop</string>
+    <string name="scanner_choice">Select scanner</string>
+    <string name="scanner_internal">SIGNUM Scanner · BETA</string>
+    <string name="scanner_internal_sub">Powered by OpenCV. Continuous automatic offline capture for books and multi-page documents. Currently in testing.</string>
+    <string name="scanner_google_subtitle">Automatic document detection and image enhancement with Google.</string>
+    <string name="scanner_internal_failed">SIGNUM Scanner could not start. Check camera access or try again.</string>
+    <string name="scan_turn_page">Page captured. Turn the page.</string>
+    <string name="scan_review_recovery">Some scan information could not be restored. Review the surviving pages and their order.</string>
+    <string name="scan_internal_license">OpenCV 4.13.0 · Apache License 2.0</string>
 </resources>

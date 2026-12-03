@@ -123,7 +123,11 @@ class Release111UnitTest {
         val source = File(dir, "type-source.pdf")
         val output = File(dir, "type-output.pdf")
         val catalog = io.github.karlagathon.signumpdf.pdf.DocumentFonts.catalog
-        val sample = "Čaša — Љубав — € 1.234,56 — Straße"
+        val lines = listOf("Čaša — Љубав — € 1.234,56 — Straße", "ABCDEFGHIJKLMNOPQRSTUVWXYZ",
+            "abcdefghijklmnopqrstuvwxyz ČĆĐŠŽ čćđšž ÄÖÜäöüß",
+            "АБВГДЂЕЖЗИЈКЛЉМНЊОПРСТЋУФХЦЧЏШ", "абвгдђежзијклљмнњопрстћуфхцчџш",
+            "0123456789 !?.,:;() – — €")
+        val sample = lines.joinToString("\n")
         PDDocument().use { document ->
             repeat(catalog.size) { document.addPage(PDPage(PDRectangle.A4)) }
             document.save(source)
@@ -132,7 +136,7 @@ class Release111UnitTest {
             (0..3).map { variant ->
                 io.github.karlagathon.signumpdf.pdf.Overlay(
                     "$index-$variant", io.github.karlagathon.signumpdf.pdf.OverlayKind.TEXT, index,
-                    220f, 50f + 32f * variant, 350f, 20f, text = sample,
+                    250f, 80f + 180f * variant, 450f, 110f, text = sample,
                     bold = variant and 1 != 0, italic = variant and 2 != 0, fontFamilyId = family.id,
                     fontSize = 12.375f, color = 0xff244a82.toInt(),
                 )
@@ -140,7 +144,8 @@ class Release111UnitTest {
         }
         PdfEngine.export(source, output, overlays, { null }, stampSignatures = false)
         PdfEngine.withDoc(output) { document ->
-            assertEquals(overlays.size, PDFTextStripper().getText(document).lineSequence().count { sample in it })
+            val extracted = PDFTextStripper().getText(document).lines()
+            lines.forEach { line -> assertEquals(line, overlays.size, extracted.count { line in it }) }
             document.pages.forEach { page ->
                 val fonts = page.resources.fontNames.map { page.resources.getFont(it) }
                 assertEquals(4, fonts.size)
@@ -518,6 +523,57 @@ class Release111UnitTest {
         assertTrue(File(renamed, destination.name).delete())
         docs.deleteFolder(renamed)
         assertTrue(docs.folders().isEmpty())
+    }
+
+    @Test fun incompleteScanIndexOffersRecoveryAndKeepsOriginals() {
+        ScanSession.clear(ctx)
+        val first = ScanSession.newFile(ctx).apply { writeBytes(byteArrayOf(1)) }
+        val second = ScanSession.newFile(ctx).apply { writeBytes(byteArrayOf(2)) }
+        val provider = io.github.karlagathon.signumpdf.scan.ScannerProvider.SIGNUM
+        ScanSession.save(ctx,listOf(ScanSession.Page(first.path, recipe = 1)),provider)
+        ScanSession.save(ctx,listOf(ScanSession.Page(first.path, recipe = 1),ScanSession.Page(second.path, recipe = 1)),provider)
+        File(ScanSession.dir(ctx),"session.json").writeText("{")
+        val restored = ScanSession.restore(ctx)
+        assertTrue(restored.needsReview)
+        assertEquals(provider,restored.provider)
+        assertEquals(listOf(first.path,second.path),restored.pages.map { it.file })
+        ScanSession.prune(ctx,emptyList())
+        assertTrue(first.exists() && second.exists())
+        ScanSession.clear(ctx)
+    }
+
+    @Test fun proportionalCropKeepsCenterAndRatioForEveryHandle() {
+        val geometry = io.github.karlagathon.signumpdf.scan.CropGeometry
+        val initial = floatArrayOf(0.1f,0.2f,0.9f,0.2f,0.9f,0.8f,0.1f,0.8f)
+        for (corner in 0..3) {
+            val result = geometry.resize(initial,corner,0.04f,0.03f,400,900)
+            assertTrue(geometry.rectangular(result))
+            assertEquals(1f, result[0]+result[4],0.0001f)
+            assertEquals(1f, result[1]+result[5],0.0001f)
+            assertEquals(0.8f/0.6f,(result[4]-result[0])/(result[5]-result[1]),0.0001f)
+            assertTrue(geometry.valid(geometry.translate(result,1f,-1f)))
+        }
+    }
+
+    @Test fun protectedCurrentRevisionRetainsOwnerUserAndRestrictions() {
+        val plain = File(dir,"plain.pdf")
+        val encrypted = File(dir,"encrypted.pdf")
+        val edited = File(dir,"edited.pdf")
+        val output = File(dir,"secured.pdf")
+        PdfTools.textToPdf("Before",plain)
+        PdfTools.protect(plain,encrypted,"reader-test","owner-test",false,false,true)
+        PdfTools.textToPdf("After",edited)
+        io.github.karlagathon.signumpdf.pdf.ProtectedOutput.write(encrypted,edited,output,"reader-test")
+        assertTrue(PdfEngine.needsPassword(output))
+        assertTrue(runCatching { PdfEngine.open(output,"wrong").close() }.isFailure)
+        PdfEngine.withDoc(output,"reader-test") {
+            assertFalse(it.currentAccessPermission.isOwnerPermission)
+            assertFalse(it.currentAccessPermission.canPrint())
+            assertFalse(it.currentAccessPermission.canExtractContent())
+            assertTrue(it.currentAccessPermission.canModify())
+            assertTrue(PDFTextStripper().getText(it).contains("After"))
+        }
+        PdfEngine.withDoc(output,"owner-test") { assertTrue(it.currentAccessPermission.isOwnerPermission) }
     }
 
     @Test fun currentExportRefusesPendingRedaction() {

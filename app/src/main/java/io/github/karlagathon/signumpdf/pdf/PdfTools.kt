@@ -164,15 +164,15 @@ object PdfTools {
 
     fun loadBitmapOriented(path: String, maxSide: Int): Bitmap? {
         val bmp = PdfEngine.decodeBitmapFile(path, maxSide) ?: return null
-        val deg = runCatching {
-            when (androidx.exifinterface.media.ExifInterface(path).getAttributeInt(
-                androidx.exifinterface.media.ExifInterface.TAG_ORIENTATION, 1)) {
-                6 -> 90; 3 -> 180; 8 -> 270; else -> 0
-            }
-        }.getOrDefault(0)
-        if (deg == 0) return bmp
-        val m = android.graphics.Matrix().apply { postRotate(deg.toFloat()) }
-        return Bitmap.createBitmap(bmp, 0, 0, bmp.width, bmp.height, m, true)
+        val exif = runCatching { androidx.exifinterface.media.ExifInterface(path) }.getOrNull() ?: return bmp
+        if (exif.rotationDegrees == 0 && !exif.isFlipped) return bmp
+        val matrix = android.graphics.Matrix().apply {
+            if (exif.isFlipped) postScale(-1f, 1f)
+            postRotate(exif.rotationDegrees.toFloat())
+        }
+        return Bitmap.createBitmap(bmp, 0, 0, bmp.width, bmp.height, matrix, true).also {
+            if (it !== bmp) bmp.recycle()
+        }
     }
 
     /** One page per image. a4 = A4 portrait/landscape with margin, otherwise page = image aspect. */
@@ -211,7 +211,7 @@ object PdfTools {
         lossless: (Int) -> Boolean = { false },
         render: (Int) -> Triple<Bitmap, Boolean, Float>,
     ) {
-        PDDocument().use { document ->
+        PDDocument(com.tom_roush.pdfbox.io.MemoryUsageSetting.setupTempFileOnly().setTempDir(out.parentFile)).use { document ->
             repeat(pageCount) { index ->
                 val (bitmap, monochrome, quality) = render(index)
                 try {

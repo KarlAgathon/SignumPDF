@@ -197,10 +197,20 @@ class DocumentSession(
     suspend fun protectedCopy(ctx: Context, stamp: Boolean): File = mutex.withLock {
         requireReadableOutput()
         if (originalInfo?.encrypted == true) {
-            if (!originalRevision) throw ProtectionUnavailable()
             withContext(Dispatchers.IO) {
                 val out = File.createTempFile("protected_", ".pdf", ctx.cacheDir)
-                originalFile.copyTo(out, overwrite = true)
+                try {
+                    if (originalRevision) originalFile.copyTo(out, overwrite = true) else {
+                        val clear = renderRevision(ctx, current, stamp, null)
+                        try {
+                            io.github.karlagathon.signumpdf.pdf.ProtectedOutput.write(originalFile, clear, out, password)
+                        } finally { clear.delete() }
+                    }
+                    out
+                } catch (failure: Throwable) {
+                    out.delete()
+                    throw failure
+                }
             }
         } else renderRevision(ctx, current, stamp, null)
     }

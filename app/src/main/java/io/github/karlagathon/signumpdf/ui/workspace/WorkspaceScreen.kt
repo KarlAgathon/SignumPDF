@@ -84,6 +84,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -223,14 +224,14 @@ fun WorkspaceScreen(scr: Screen.Workspace) {
     }
     val actions = remember(st) { DocActions(st, ctx) }
     val saveAs = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/pdf")) { u -> if (u != null) actions.saveTo(u, newCopy = true) else actions.closeAfterSave = false }
-    val exportZip = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/zip")) { u -> u?.let { actions.pendingZip?.invoke(it) } }
-    val exportTxt = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("text/plain")) { u -> u?.let { actions.pendingTxt?.invoke(it) } }
-    val exportPdf = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/pdf")) { u -> u?.let { actions.pendingPdf?.invoke(it) } }
+    val exportZip = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/zip")) { u -> val handle = actions.pendingZip; actions.pendingZip = null; if (u != null && actions.redactionGate()) handle?.invoke(u) }
+    val exportTxt = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("text/plain")) { u -> val handle = actions.pendingTxt; actions.pendingTxt = null; if (u != null && actions.redactionGate()) handle?.invoke(u) }
+    val exportPdf = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/pdf")) { u -> val handle = actions.pendingPdf; actions.pendingPdf = null; if (u != null && actions.redactionGate()) handle?.invoke(u) }
     actions.saveAsLauncher = { saveAs.launch(it) }
     actions.zipLauncher = { exportZip.launch(it) }
     actions.txtLauncher = { exportTxt.launch(it) }
     actions.pdfLauncher = { exportPdf.launch(it) }
-    val exportAny = rememberLauncherForActivityResult(CreateAnyDocument()) { u -> u?.let { actions.pendingAny?.invoke(it) } }
+    val exportAny = rememberLauncherForActivityResult(CreateAnyDocument()) { u -> val handle = actions.pendingAny; actions.pendingAny = null; if (u != null && actions.redactionGate()) handle?.invoke(u) }
     actions.anyLauncher = { name, mime -> exportAny.launch(name to mime) }
     val pickImage = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { u -> u?.let { actions.prepareImage(it) } }
 
@@ -296,7 +297,10 @@ fun WorkspaceScreen(scr: Screen.Workspace) {
         st.pendingPlace = null; st.tool = Tool.SELECT
     }
 
+    val hitJobs = remember(s.current.rev) { android.util.LruCache<Int, List<io.github.karlagathon.signumpdf.pdf.AnnotHit>>(12) }
+    var tapSequence by remember { mutableIntStateOf(0) }
     fun onTap(page: Int, x: Float, y: Float) {
+        val token = ++tapSequence
         if (st.textSel != null) { st.textSel = null; return }
         if (st.inlineEdit != null) { actions.applyInline(); return }
         st.pendingPlace?.let { place(it, page, x, y); return }
@@ -305,6 +309,7 @@ fun WorkspaceScreen(scr: Screen.Workspace) {
         val hit = st.overlays.lastOrNull { it.page == page && hitOverlay(it, x, y) }
         if (readerIdle && st.dialog == null) {
             loadScan(page) { sc ->
+                if (token != tapSequence || !readerIdle) return@loadScan
                 val link = sc.links.firstOrNull { it.bounds.contains(x, y, 2f) }
                 if (link != null) {
                     if (link.pageIndex != null) scope.launch { listState.animateScrollToItem(link.pageIndex.coerceIn(0, s.geoms.lastIndex)) }
@@ -314,11 +319,11 @@ fun WorkspaceScreen(scr: Screen.Workspace) {
                 if (hit != null) return@loadScan
                 val rev = s.current.rev
                 scope.launch {
-                    val annotation = withContext(Dispatchers.IO) {
+                    val hits = hitJobs.get(page) ?: withContext(Dispatchers.IO) {
                         runCatching { PdfTools.annotations(rev, page) }.getOrDefault(emptyList())
-                            .lastOrNull { it.bounds.contains(x, y, 3f) }
-                    }
-                    if (rev != s.current.rev || st.dialog != null || st.sheet || st.tool != Tool.SELECT ||
+                    }.also { hitJobs.put(page, it) }
+                    val annotation = hits.lastOrNull { it.bounds.contains(x, y, 3f) }
+                    if (token != tapSequence || rev != s.current.rev || st.dialog != null || st.sheet || st.tool != Tool.SELECT ||
                         st.textSel != null || st.pendingPlace != null || st.pendingField != null) return@launch
                     if (annotation == null) fullScreen = !fullScreen
                     else if (!fullScreen && s.info?.canModify != false) {
@@ -616,7 +621,8 @@ fun WorkspaceScreen(scr: Screen.Workspace) {
                                         onCase = { actions.editSelection(ts, caseOnly = true) },
                                         onErase = { actions.eraseSelection(ts) },
                                         onCopy = { actions.copySelection(ts) },
-                                        onSpeak = {
+                                        onSpeak = speak@{
+                                            if (!actions.redactionGate() || s.info?.canCopy != true) return@speak
                                             if (speaking) speaker.value.stop()
                                             else {
                                                 val t = st.scans[st.scanKey(ts.page)]?.let { sc -> selectionText(sc, ts) }.orEmpty()
