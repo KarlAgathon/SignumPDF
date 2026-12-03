@@ -1,5 +1,6 @@
 package io.github.karlagathon.signumpdf.sign
 
+import io.github.karlagathon.signumpdf.io.replaceDurably
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
@@ -31,7 +32,33 @@ object SignatureVault {
     private lateinit var dir: File
     var items by mutableStateOf<List<SavedSignature>>(emptyList())
         private set
-    private val cache = HashMap<String, Bitmap>()
+    private val cache = object : android.util.LruCache<String, Bitmap>(8 * 1024 * 1024) {
+        override fun sizeOf(key: String, value: Bitmap) = value.allocationByteCount
+    }
+
+    private fun encryptedSource(ref: String): File {
+        if (!ref.startsWith("placed:")) {
+            require(ref.matches(Regex("[A-Za-z0-9-]+")))
+            return File(dir, "$ref.bin")
+        }
+        val parts = ref.split(':')
+        require(parts.size == 3 && parts.drop(1).all { it.matches(Regex("[A-Za-z0-9-]+")) })
+        return File(dir.parentFile, "drafts/${parts[1]}/sig_${parts[2]}.bin")
+    }
+
+    /** Keep the encrypted bytes with the document for its complete undo/recovery lifetime. */
+    fun place(ref: String, sessionDir: File): String {
+        val token = ref.substringAfterLast(':')
+        val targetRef = "placed:${sessionDir.name}:$token"
+        val target = encryptedSource(targetRef)
+        require(target.parentFile.canonicalFile == sessionDir.canonicalFile)
+        if (!target.isFile) {
+            val bytes = encryptedSource(ref).readBytes()
+            require(decrypt(bytes).isNotEmpty())
+            target.replaceDurably(bytes)
+        }
+        return targetRef
+    }
 
     fun init(ctx: Context) {
         dir = File(ctx.filesDir, "signatures").apply { mkdirs() }
@@ -91,10 +118,10 @@ object SignatureVault {
         return addPng(name, bos.toByteArray())
     }
 
-    fun loadBitmap(id: String): Bitmap? = cache[id] ?: runCatching {
-        val bytes = decrypt(File(dir, "$id.bin").readBytes())
+    fun loadBitmap(id: String): Bitmap? = cache.get(id) ?: runCatching {
+        val bytes = decrypt(encryptedSource(id).readBytes())
         BitmapFactory.decodeByteArray(bytes, 0, bytes.size)
-    }.getOrNull()?.also { cache[id] = it }
+    }.getOrNull()?.also { cache.put(id, it) }
 
     fun rename(id: String, name: String) = writeIndex(items.map { if (it.id == id) it.copy(name = name) else it })
     fun setDefault(id: String) = writeIndex(items.map { it.copy(isDefault = it.id == id) })
@@ -103,7 +130,7 @@ object SignatureVault {
         val rest = items.filter { it.id != id }
         writeIndex(if (rest.isNotEmpty() && rest.none { it.isDefault }) rest.mapIndexed { i, s -> s.copy(isDefault = i == 0) } else rest)
     }
-    fun clearCache() = cache.clear()
+    fun clearCache() = cache.evictAll()
 
     /** decrypted PNG of a saved signature (for the password-encrypted backup) */
     fun pngBytes(id: String): ByteArray? = runCatching { decrypt(File(dir, "$id.bin").readBytes()) }.getOrNull()

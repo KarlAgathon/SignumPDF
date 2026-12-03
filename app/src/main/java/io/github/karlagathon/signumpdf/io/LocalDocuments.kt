@@ -33,7 +33,8 @@ class LocalDocuments(private val root: File) {
         val target = File(folder, sanitized)
         check(target.createNewFile())
         try {
-            source.copyTo(target, overwrite = true)
+            source.inputStream().use { input -> target.outputStream().use { out -> input.copyTo(out); out.fd.sync() } }
+            check(source.inputStream().use { it.sha256() }.contentEquals(target.inputStream().use { it.sha256() }))
         } catch (failure: Exception) {
             target.delete()
             throw failure

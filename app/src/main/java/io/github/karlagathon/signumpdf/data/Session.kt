@@ -1,5 +1,6 @@
 package io.github.karlagathon.signumpdf.data
 
+import io.github.karlagathon.signumpdf.io.replaceDurably
 import android.content.Context
 import android.graphics.Bitmap
 import android.net.Uri
@@ -27,6 +28,18 @@ import org.json.JSONObject
 import java.io.File
 import java.util.UUID
 
+class ProtectionUnavailable : Exception()
+enum class DocumentAccess { MODIFY, ANNOTATE, FILL, PRINT, COPY, OWNER }
+
+fun DocInfo.allows(action: DocumentAccess) = when (action) {
+    DocumentAccess.MODIFY -> canModify
+    DocumentAccess.ANNOTATE -> canAnnotate
+    DocumentAccess.FILL -> canFill
+    DocumentAccess.PRINT -> canPrint
+    DocumentAccess.COPY -> canCopy
+    DocumentAccess.OWNER -> owner
+}
+
 data class HistoryLabel(val resource: Int, val page: Int? = null, val detail: String? = null)
 
 class HistEntry(val rev: File, val overlays: List<Overlay>, val label: HistoryLabel = HistoryLabel(R.string.history_document_edit))
@@ -46,11 +59,25 @@ class DocumentSession(
 ) {
     /** Opened from Signum's private Recents copy because the original was no longer reachable. */
     var openedFromCopy = false
+    val originalFile get() = File(dir, "source.pdf")
+    internal var originalInfo: DocInfo? = null
+    val pendingRedaction get() = current.overlays.any { it.kind == OverlayKind.REDACT }
+    var partialHistory by mutableStateOf(false)
+    val originalRevision get() = current.rev.name == "rev_0.pdf" && current.overlays.isEmpty()
+
+    fun requireAccess(access: DocumentAccess) {
+        if (info?.allows(access) != true) throw SecurityException()
+    }
+
+    fun requireReadableOutput() {
+        check(!pendingRedaction) { "Pending redaction" }
+    }
+
 
     var name by mutableStateOf(name)
     val history = mutableStateListOf<HistEntry>()
     var pointer by mutableIntStateOf(0)
-        private set
+        internal set
     var savedPointer by mutableIntStateOf(0)
     var geoms by mutableStateOf<List<PageGeom>>(emptyList())
         private set
@@ -73,7 +100,7 @@ class DocumentSession(
         val inf = runCatching { PdfEngine.info(file) }.getOrNull()
         val r = PageRenderer(file)
         val old = renderer
-        withContext(Dispatchers.Main) { geoms = g; info = inf ?: info; renderer = r }
+        withContext(Dispatchers.Main) { geoms = g; info = originalInfo?.let { policy -> inf?.copy(encrypted = policy.encrypted, canModify = policy.canModify, canCopy = policy.canCopy, canAnnotate = policy.canAnnotate, canFill = policy.canFill, canPrint = policy.canPrint, owner = policy.owner) ?: policy } ?: inf; renderer = r }
         old?.close()
     }
 
@@ -81,8 +108,10 @@ class DocumentSession(
     suspend fun commitNative(
         removeOverlay: String? = null,
         label: HistoryLabel = HistoryLabel(R.string.history_document_edit),
+        access: DocumentAccess = DocumentAccess.MODIFY,
         op: (src: File, out: File) -> Unit,
     ) = mutex.withLock {
+        requireAccess(access)
         val out = newRevFile()
         val n = withContext(Dispatchers.IO) { op(current.rev, out); PdfEngine.geoms(out).size }
         val keep = current.overlays.filter { it.page < n && it.id != removeOverlay }
@@ -137,8 +166,11 @@ class DocumentSession(
 
     fun markSaved() { savedPointer = pointer; persistDraft() }
 
-    fun persistDraft() {
-        runCatching {
+    var draftWriteFailed by mutableStateOf(false)
+        private set
+
+    @Synchronized fun persistDraft() {
+        try {
             val o = JSONObject()
                 .put("uri", sourceUri?.toString() ?: "")
                 .put("name", name)
@@ -147,39 +179,96 @@ class DocumentSession(
                 .put("dirty", dirty)
                 .put("t", System.currentTimeMillis())
                 .put("ov", JSONArray().apply { current.overlays.forEach { put(it.toJson()) } })
-            val tmp = File(dir, "draft.json.tmp")
-            tmp.writeText(o.toString())
-            tmp.renameTo(File(dir, "draft.json"))
+            o.put("version", 2).put("pointer", pointer).put("saved", savedPointer).put("fromCopy", openedFromCopy)
+            o.put("history", JSONArray().apply {
+                history.forEach { entry ->
+                    put(JSONObject().put("rev", entry.rev.name)
+                        .put("ov", JSONArray().apply { entry.overlays.forEach { put(it.toJson()) } }))
+                }
+            })
+            File(dir, "draft.json").replaceDurably(o.toString().toByteArray())
+            draftWriteFailed = false
+        } catch (_: Exception) {
+            draftWriteFailed = true
         }
     }
 
     /** Builds the file that Save / Print / Share use: the current revision with all placed objects written in. */
+    suspend fun protectedCopy(ctx: Context, stamp: Boolean): File = mutex.withLock {
+        requireReadableOutput()
+        if (originalInfo?.encrypted == true) {
+            if (!originalRevision) throw ProtectionUnavailable()
+            withContext(Dispatchers.IO) {
+                val out = File.createTempFile("protected_", ".pdf", ctx.cacheDir)
+                originalFile.copyTo(out, overwrite = true)
+            }
+        } else renderRevision(ctx, current, stamp, null)
+    }
+
     suspend fun exportCurrent(ctx: Context, stampSignatures: Boolean, encryptWith: String? = null): File = mutex.withLock {
+        requireReadableOutput()
+        if (originalInfo?.encrypted == true) throw ProtectionUnavailable()
+        renderRevision(ctx, current, stampSignatures, encryptWith)
+    }
+
+    suspend fun authorizedWorkingCopy(ctx: Context, access: DocumentAccess, stamp: Boolean = false): File = mutex.withLock {
+        requireReadableOutput()
+        requireAccess(access)
+        renderRevision(ctx, current, stamp, null)
+    }
+
+    /** Only the verified redactor consumes this private working file. */
+    suspend fun applyMarkedRedactions(ctx: Context): Pair<File, Int> = mutex.withLock {
+        requireAccess(DocumentAccess.MODIFY)
+        if (originalInfo?.encrypted == true) throw ProtectionUnavailable()
+        val entry = current
+        val marks = entry.overlays.filter { it.kind == OverlayKind.REDACT }
+        require(marks.isNotEmpty())
+        val source = renderRevision(ctx, HistEntry(entry.rev, entry.overlays - marks.toSet()), false, null)
+        withContext(Dispatchers.IO) {
+            val output = File.createTempFile("redacted_", ".pdf", source.parentFile)
+            try {
+                val areas = marks.groupBy { it.page }.mapValues { (_, overlays) ->
+                    overlays.map { io.github.karlagathon.signumpdf.pdf.RectF2(it.cx-it.w/2, it.cy-it.h/2, it.cx+it.w/2, it.cy+it.h/2) }
+                }
+                PageRenderer(source).use { renderer ->
+                    val report = io.github.karlagathon.signumpdf.pdf.Redactor.redact(source, output, areas, 200,
+                        { p, w, h -> renderer.renderBlocking(p, w, h, print = true) })
+                    check(report.verified)
+                    output to report.pages
+                }
+            } catch (failure: Throwable) {
+                output.delete()
+                throw failure
+            } finally { source.delete() }
+        }
+    }
+
+    private suspend fun renderRevision(ctx: Context, e: HistEntry, stampSignatures: Boolean, encryptWith: String?): File =
+
         withContext(Dispatchers.IO) {
             val dirOut = File(ctx.cacheDir, "export").apply { mkdirs() }
             val out = File(dirOut, "${id}_${System.nanoTime()}.pdf")
-            val e0 = current
-            val e = HistEntry(e0.rev, e0.overlays.filter { it.kind != OverlayKind.REDACT })
+
             if (e.overlays.isEmpty() && encryptWith == null) {
                 e.rev.copyTo(out, overwrite = true)
             } else {
-                val bitmaps = HashMap<String, Bitmap?>()
+
                 PdfEngine.export(e.rev, out, e.overlays, { o ->
-                    bitmaps.getOrPut(o.id + o.ref) {
-                        when (o.kind) {
+                    when (o.kind) {
                             OverlayKind.SIGNATURE -> SignatureVault.loadBitmap(o.ref)
                             OverlayKind.IMAGE -> PdfEngine.decodeBitmapFile(o.ref)
                             else -> null
-                        }
                     }
                 }, stampSignatures, encryptWith = encryptWith)
             }
             out
         }
-    }
 
     fun close() {
         renderer?.close()
+        SignatureVault.clearCache()
+        io.github.karlagathon.signumpdf.ui.workspace.OverlayRender.forget()
         dir.deleteRecursively()
     }
 }
@@ -190,7 +279,7 @@ sealed class OpenResult {
     data class Error(val reason: String) : OpenResult()
 }
 
-class PendingOpen(val dir: File, val uri: Uri?, val name: String, val writable: Boolean, val source: File, val fromCopy: Boolean = false)
+class PendingOpen(val dir: File, val uri: Uri?, val name: String, val writable: Boolean, val source: File, val fromCopy: Boolean = false, val recovery: Boolean = false)
 
 object Sessions {
     private val map = HashMap<String, DocumentSession>()
@@ -237,13 +326,13 @@ object Sessions {
     }
 
     suspend fun unlock(p: PendingOpen, password: String): OpenResult = withContext(Dispatchers.IO) {
-        try { finish(p, password) } catch (e: PdfPasswordException) { OpenResult.NeedPassword(p) }
+        try { if (p.recovery) restoreDraft(p.dir, password) else finish(p, password) } catch (e: PdfPasswordException) { OpenResult.NeedPassword(p) }
     }
 
     private suspend fun finish(p: PendingOpen, password: String?): OpenResult {
         val rev0 = File(p.dir, "rev_0.pdf")
         try {
-            if (password != null) PdfEngine.decryptTo(p.source, password, rev0) else {
+            if (PdfEngine.info(p.source, password).encrypted) PdfEngine.decryptTo(p.source, password.orEmpty(), rev0) else {
                 // also validates that the engine can parse it
                 PdfEngine.withDoc(p.source) { require(it.numberOfPages > 0) }
                 p.source.copyTo(rev0, overwrite = true)
@@ -254,6 +343,7 @@ object Sessions {
             p.dir.deleteRecursively(); return OpenResult.Error("damaged")
         }
         val s = DocumentSession(p.dir.name, p.dir, p.uri, p.name, p.writable, password)
+        s.originalInfo = PdfEngine.info(p.source, password)
         s.openedFromCopy = p.fromCopy
         s.history.add(HistEntry(rev0, emptyList()))
         try { s.reload(rev0) } catch (e: Throwable) { p.dir.deleteRecursively(); return OpenResult.Error("render") }
@@ -269,27 +359,56 @@ object Sessions {
     fun recoverable(ctx: Context): List<DraftInfo> = root(ctx).listFiles().orEmpty().mapNotNull { d ->
         if (map.containsKey(d.name)) return@mapNotNull null
         val f = File(d, "draft.json")
-        if (!f.exists()) { d.deleteRecursively(); return@mapNotNull null }
+        if (!f.exists()) return@mapNotNull null
         runCatching {
             val o = JSONObject(f.readText())
-            if (!o.optBoolean("dirty")) { d.deleteRecursively(); null } else DraftInfo(d.name, o.optString("name"), o.optLong("t"))
-        }.getOrNull()
+            if (!o.optBoolean("dirty")) null else DraftInfo(d.name, o.optString("name"), o.optLong("t"))
+        }.getOrElse { DraftInfo(d.name, ctx.getString(R.string.recover_title), f.lastModified()) }
     }
 
-    suspend fun recover(ctx: Context, id: String): DocumentSession? = withContext(Dispatchers.IO) {
-        val d = File(root(ctx), id)
-        runCatching {
-            val o = JSONObject(File(d, "draft.json").readText())
-            val rev = File(d, o.getString("rev"))
-            val uri = o.optString("uri").takeIf { it.isNotEmpty() }?.let { Uri.parse(it) }
-            val s = DocumentSession(id, d, uri, o.optString("name", "document.pdf"), o.optBoolean("w"), null)
-            val ov = o.optJSONArray("ov") ?: JSONArray()
-            s.history.add(HistEntry(rev, (0 until ov.length()).map { Overlay.fromJson(ov.getJSONObject(it)) }))
-            s.savedPointer = -1
-            s.reload(rev)
-            map[id] = s
-            s
-        }.getOrNull()
+    suspend fun recoverDraft(ctx: Context, id: String): OpenResult = withContext(Dispatchers.IO) {
+        val dir = File(root(ctx), id)
+        try { restoreDraft(dir, null) } catch (_: PdfPasswordException) {
+            OpenResult.NeedPassword(PendingOpen(dir, null, "", false, File(dir, "source.pdf"), recovery = true))
+        } catch (_: Exception) { OpenResult.Error("damaged") }
+    }
+
+    private suspend fun restoreDraft(dir: File, password: String?): OpenResult {
+        val policy = PdfEngine.info(File(dir, "source.pdf"), password)
+        val data = JSONObject(File(dir, "draft.json").readText())
+        require(data.optInt("version", 1) in 1..2)
+        fun entry(record: JSONObject): HistEntry {
+            val file = File(dir, record.getString("rev")).canonicalFile
+            require(file.parentFile == dir.canonicalFile && file.isFile)
+            PdfEngine.withDoc(file) { require(it.numberOfPages > 0) }
+            val objects = record.getJSONArray("ov")
+            return HistEntry(file, List(objects.length()) { Overlay.fromJson(objects.getJSONObject(it)) })
+        }
+        val current = entry(data)
+        val uri = data.optString("uri").takeIf { it.isNotEmpty() }?.let(Uri::parse)
+        val session = DocumentSession(dir.name, dir, uri, data.getString("name"), data.optBoolean("w"), password)
+        session.originalInfo = policy
+        session.openedFromCopy = data.optBoolean("fromCopy")
+        val restored = runCatching {
+            val entries = data.getJSONArray("history")
+            require(entries.length() in 1..31)
+            val history = List(entries.length()) { entry(entries.getJSONObject(it)) }
+            val pointer = data.getInt("pointer")
+            require(history[pointer].rev == current.rev && history[pointer].overlays == current.overlays)
+            val saved = data.getInt("saved")
+            require(saved in -1..history.lastIndex)
+            session.history.addAll(history)
+            session.pointer = pointer
+            session.savedPointer = saved
+        }
+        if (restored.isFailure) {
+            session.history.add(current)
+            session.savedPointer = -1
+            session.partialHistory = true
+        }
+        session.reload(current.rev)
+        map[session.id] = session
+        return OpenResult.Ok(session)
     }
 
     fun discard(ctx: Context, id: String) { File(root(ctx), id).deleteRecursively() }

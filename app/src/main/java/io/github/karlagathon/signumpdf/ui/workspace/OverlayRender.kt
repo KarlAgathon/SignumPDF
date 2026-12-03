@@ -9,12 +9,14 @@ import io.github.karlagathon.signumpdf.pdf.Overlay
 import io.github.karlagathon.signumpdf.pdf.OverlayKind
 import io.github.karlagathon.signumpdf.pdf.PdfEngine
 import io.github.karlagathon.signumpdf.sign.SignatureVault
-import java.util.concurrent.ConcurrentHashMap
+
 
 /** Uses the same static face in preview and PDF export. */
 object OverlayRender {
     private val faces = android.util.LruCache<String, Typeface>(32)
-    private val bitmaps = ConcurrentHashMap<String, Bitmap>()
+    private val bitmaps = object : android.util.LruCache<String, Bitmap>(16 * 1024 * 1024) {
+        override fun sizeOf(key: String, value: Bitmap) = value.allocationByteCount
+    }
 
     fun typeface(ctx: Context, bold: Boolean, familyId: String = DocumentFonts.DEFAULT_ID, italic: Boolean = false): Typeface {
         val path = DocumentFonts.family(familyId).path(bold, italic)
@@ -36,15 +38,15 @@ object OverlayRender {
 
     fun bitmap(o: Overlay): Bitmap? {
         val key = o.kind.name + o.ref
-        bitmaps[key]?.let { return it }
+        bitmaps.get(key)?.let { return it }
         val b = when (o.kind) {
             OverlayKind.SIGNATURE -> SignatureVault.loadBitmap(o.ref)
             OverlayKind.IMAGE -> PdfEngine.decodeBitmapFile(o.ref, 1600)
             else -> null
         } ?: return null
-        bitmaps[key] = b
+        bitmaps.put(key, b)
         return b
     }
 
-    fun forget() = bitmaps.clear()
+    fun forget() = bitmaps.evictAll()
 }

@@ -520,6 +520,25 @@ class Release111UnitTest {
         assertTrue(docs.folders().isEmpty())
     }
 
+    @Test fun currentExportRefusesPendingRedaction() {
+        val src = File(dir, "rev_0.pdf")
+        PdfTools.textToPdf("Synthetic confidential test", src)
+        val session = io.github.karlagathon.signumpdf.data.DocumentSession("test", dir, null, "example.pdf", false, null)
+        val mark = io.github.karlagathon.signumpdf.pdf.Overlay("mark", io.github.karlagathon.signumpdf.pdf.OverlayKind.REDACT, 0,
+            60f, 60f, 60f, 20f)
+        session.history.add(io.github.karlagathon.signumpdf.data.HistEntry(src, listOf(mark)))
+        assertTrue(kotlinx.coroutines.runBlocking { runCatching { session.exportCurrent(ctx, false) }.isFailure })
+    }
+
+    @Test fun requiredImageCannotDisappearFromPdf() {
+        val src = File(dir, "source.pdf")
+        PdfTools.textToPdf("Synthetic test", src)
+        val missing = io.github.karlagathon.signumpdf.pdf.Overlay("image", io.github.karlagathon.signumpdf.pdf.OverlayKind.IMAGE,
+            0, 60f, 60f, 60f, 20f)
+        val result = runCatching { PdfEngine.export(src, File(dir, "result.pdf"), listOf(missing), { null }, false) }
+        assertTrue(result.isFailure)
+    }
+
     @Test fun historyLimitAndMultiStepUndoRedo() = kotlinx.coroutines.runBlocking {
         val document = io.github.karlagathon.signumpdf.data.DocumentSession("test", dir, null, "test.pdf", false, null)
         document.history.add(io.github.karlagathon.signumpdf.data.HistEntry(File(dir, "current.pdf"), emptyList()))

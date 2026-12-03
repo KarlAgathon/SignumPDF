@@ -231,7 +231,7 @@ fun WorkspaceDialogs(st: WsState, a: DocActions, list: LazyListState, scope: Cor
     val c = LocalSignum.current
     val ctx = LocalContext.current
     val s = st.s
-    val dismiss = { st.dialog = null }
+    val dismiss = { a.closeAfterSave = false; st.dialog = null }
     when (val d = st.dialog) {
         null -> Unit
 
@@ -403,7 +403,7 @@ fun WorkspaceDialogs(st: WsState, a: DocActions, list: LazyListState, scope: Cor
                 st.dialog = null
                 st.tool = Tool.SELECT
                 st.annotSel = null
-                App.launchBusy(App.str(R.string.applying)) { s.commitNative { src, out -> PdfTools.addNote(src, out, d.page, d.x, d.y, note) } }
+                App.launchBusy(App.str(R.string.applying)) { s.commitNative(access = io.github.karlagathon.signumpdf.data.DocumentAccess.ANNOTATE) { src, out -> PdfTools.addNote(src, out, d.page, d.x, d.y, note) } }
             }, confirmEnabled = text.isNotBlank()) { STextField(text, { text = it }, stringResource(R.string.note), singleLine = false) }
         }
 
@@ -544,7 +544,7 @@ fun WorkspaceDialogs(st: WsState, a: DocActions, list: LazyListState, scope: Cor
         }, extraLabel = stringResource(R.string.save_as), onExtra = { st.dialog = null; a.saveAs() }) {
             Text(stringResource(R.string.replace_confirm), color = c.text)
             SwitchRow(stringResource(R.string.keep_signatures_editable), stringResource(R.string.keep_signatures_editable_sub), !Prefs.flattenOnSave) { Prefs.setFlatten(!it) }
-            if (s.password != null) SwitchRow(stringResource(R.string.keep_protection), null, a.keepProtection) { a.keepProtection = it }
+
         }
 
         Dlg.Close -> SignumDialog(stringResource(R.string.unsaved_title), dismiss, stringResource(R.string.save), {
@@ -875,7 +875,7 @@ private fun FormsDialog(st: WsState, a: DocActions, dismiss: () -> Unit) {
         if (changed.isEmpty() && !flatten) return@SignumDialog
         App.launchBusy(App.str(R.string.applying)) {
             var failed = emptyList<String>()
-            s.commitNative { a, b -> failed = PdfTools.fillFields(a, b, changed, flatten) }
+            s.commitNative(access = if (flatten) io.github.karlagathon.signumpdf.data.DocumentAccess.MODIFY else io.github.karlagathon.signumpdf.data.DocumentAccess.FILL) { a, b -> failed = PdfTools.fillFields(a, b, changed, flatten) }
             App.toast(if (failed.isEmpty()) App.str(R.string.forms_saved) else App.str(R.string.forms_partial, failed.size))
         }
     }) {

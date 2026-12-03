@@ -108,9 +108,9 @@ object PdfSigner {
         }
     }
 
-    fun verify(file: File): List<SigCheck> {
+    fun verify(file: File, password: String? = null): List<SigCheck> {
         val bytes = file.readBytes()
-        return PDDocument.load(file).use { doc ->
+        return PDDocument.load(file, password.orEmpty()).use { doc ->
             doc.signatureDictionaries.map { sig ->
                 runCatching {
                     val contents = sig.getContents(bytes)

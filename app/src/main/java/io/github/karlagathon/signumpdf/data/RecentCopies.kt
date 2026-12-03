@@ -28,6 +28,7 @@ object RecentCopies {
      * renamed or the providing app changes), so Recents always open.
      */
     fun remember(ctx: Context, uri: Uri, src: File) {
+        if (!Prefs.keepHistory) return
         val f = fileFor(uri.toString()) ?: return
         if (src.length() > MAX_BYTES) return
         runCatching { src.copyTo(f, overwrite = true); f.setLastModified(System.currentTimeMillis()) }

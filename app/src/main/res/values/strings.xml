@@ -1032,4 +1032,9 @@
     <string name="text_preview_sample">Aa 123 — ČĆŽŠĐ</string>
     <string name="text_preview_low_contrast">This ink is hard to see on white paper. The selected color stays the same.</string>
     <string name="text_font_unavailable_named">%1$s is unavailable</string>
+    <string name="draft_write_failed">Recovery copy could not be updated. Save your changes before leaving.</string>
+    <string name="draft_history_partial">Recovered the current revision. Earlier undo history is unavailable.</string>
+    <string name="protected_rewrite">This operation cannot retain the original PDF protection. The owner can create a separately protected copy.</string>
+    <string name="crop_ratio">Proportional</string>
+    <string name="crop_free">Free crop</string>
 </resources>

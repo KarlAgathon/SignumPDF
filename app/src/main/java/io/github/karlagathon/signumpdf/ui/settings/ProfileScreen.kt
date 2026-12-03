@@ -70,7 +70,7 @@ import java.util.Locale
 
 /** Profile (name, email, photo – only on this phone), encrypted backup / restore and signing certificates. */
 @Composable
-fun ProfileScreen() {
+fun ProfileScreen(section: Int? = null) {
     val c = LocalSignum.current
     val ctx = LocalContext.current
     // BUG 04: the profile is edited in a draft and only written with "Create profile" / "Save profile"
@@ -134,9 +134,10 @@ fun ProfileScreen() {
     var makeCert by remember { mutableStateOf(false) }
 
     ScreenColumn {
-        SignumTopBar(stringResource(R.string.profile), onBack = { if (dirty) confirmDiscard = true else App.back() })
+        SignumTopBar(stringResource(section ?: R.string.profile), onBack = { if (dirty) confirmDiscard = true else App.back() })
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = Dims.margin).windowInsetsPadding(WindowInsets.navigationBars)) {
             Spacer(Modifier.height(16.dp))
+            if (section == null || section == R.string.profile) {
             if (!editing && !Prefs.profileExists) {
                 // no profile yet: one clear way to create it
                 Text(stringResource(R.string.profile_none), color = c.text, style = MaterialTheme.typography.titleMedium)
@@ -175,6 +176,8 @@ fun ProfileScreen() {
             SectionTitle(stringResource(R.string.t_my_data))
             SButton(stringResource(R.string.t_my_data) + " (${MyData.items.size})", { App.go(Screen.MyData) }, Modifier.fillMaxWidth())
 
+            }
+            if (section == null || section == R.string.backup) {
             SectionTitle(stringResource(R.string.backup))
             Hint(stringResource(R.string.backup_hint))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -182,6 +185,8 @@ fun ProfileScreen() {
                 SButton(stringResource(R.string.backup_restore), { openBackup.launch(arrayOf("*/*")) }, Modifier.weight(1f), outlined = false)
             }
 
+            }
+            if (section == null || section == R.string.certs) {
             SectionTitle(stringResource(R.string.certs))
             Hint(stringResource(R.string.certs_hint))
             CertStore.items.forEach { cert ->
@@ -197,6 +202,7 @@ fun ProfileScreen() {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(top = 8.dp)) {
                 SButton(stringResource(R.string.cert_import), { importP12.launch(arrayOf("application/x-pkcs12", "application/octet-stream", "*/*")) }, Modifier.weight(1f))
                 SButton(stringResource(R.string.cert_make), { makeCert = true }, Modifier.weight(1f), outlined = false)
+            }
             }
             Spacer(Modifier.height(30.dp))
         }

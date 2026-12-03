@@ -1031,4 +1031,9 @@
     <string name="text_preview_sample">Aa 123 — ČĆŽŠĐ</string>
     <string name="text_preview_low_contrast">Diese Farbe ist auf weißem Papier schwer zu erkennen. Die gewählte Farbe bleibt erhalten.</string>
     <string name="text_font_unavailable_named">%1$s ist nicht verfügbar</string>
+    <string name="draft_write_failed">Die Wiederherstellungskopie konnte nicht aktualisiert werden. Speichern Sie Ihre Änderungen vor dem Verlassen.</string>
+    <string name="draft_history_partial">Aktueller Stand wiederhergestellt. Frühere Bearbeitungsschritte sind nicht verfügbar.</string>
+    <string name="protected_rewrite">Der ursprüngliche PDF-Schutz kann bei diesem Vorgang nicht erhalten bleiben. Der Eigentümer kann eine separat geschützte Kopie erstellen.</string>
+    <string name="crop_ratio">Proportional</string>
+    <string name="crop_free">Freier Zuschnitt</string>
 </resources>

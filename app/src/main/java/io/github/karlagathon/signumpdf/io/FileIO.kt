@@ -108,8 +108,9 @@ object FileIO {
         val os = runCatching { ctx.contentResolver.openOutputStream(uri, "wt") }.getOrNull()
             ?: ctx.contentResolver.openOutputStream(uri, "w") ?: throw IOException("cannot write")
         os.use { out -> src.inputStream().use { it.copyTo(out, 64 * 1024) } }
-        val m = meta(ctx, uri)
-        if (m.size >= 0 && m.size != src.length()) throw IOException("size mismatch after write")
+        val written = ctx.contentResolver.openInputStream(uri)?.use { it.sha256() }
+            ?: throw IOException("Destination cannot be verified")
+        if (!src.inputStream().use { it.sha256() }.contentEquals(written)) throw IOException("Destination verification failed")
     }
 
     fun shareUri(ctx: Context, file: File): Uri = FileProvider.getUriForFile(ctx, ctx.packageName + ".files", file)

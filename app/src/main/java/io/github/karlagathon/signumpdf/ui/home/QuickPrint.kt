@@ -30,7 +30,7 @@ object QuickPrint {
                 FileIO.looksLikePdf(raw) -> {
                     FileIO.persist(ctx, uri)
                     Prefs.addRecent(RecentDoc(uri.toString(), meta.name, meta.size, "application/pdf", System.currentTimeMillis()))
-                    if (withContext(Dispatchers.IO) { PdfEngine.needsPassword(raw) }) {
+                    if (withContext(Dispatchers.IO) { PdfEngine.needsPassword(raw) || PdfEngine.info(raw).encrypted }) {
                         App.openFile(raw, meta.name) { s -> printSession(s, closeAfter = true) }
                     } else send(raw, name)
                 }
@@ -68,7 +68,9 @@ object QuickPrint {
     /** Prints the current revision of an open document (placed objects included). */
     fun printSession(s: DocumentSession, closeAfter: Boolean = false, original: Boolean = false) {
         App.launchBusy(App.str(R.string.preparing_print)) {
-            val f = if (original) s.history.first().rev else s.exportCurrent(App.appCtx, stampSignatures = false)
+            s.requireReadableOutput()
+            check(s.info?.canPrint == true)
+            val f = if (original) File(s.dir, "rev_0.pdf").also { check(it.isFile) } else s.authorizedWorkingCopy(App.appCtx, io.github.karlagathon.signumpdf.data.DocumentAccess.PRINT)
             send(f, FileIO.baseName(s.name))
             if (closeAfter) Sessions.close(s.id)
         }

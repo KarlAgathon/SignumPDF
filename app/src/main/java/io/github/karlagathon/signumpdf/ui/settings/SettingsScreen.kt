@@ -99,7 +99,7 @@ fun SettingsScreen() {
             if (section == R.string.diag_title) io.github.karlagathon.signumpdf.diagnostics.DiagnosticsScreen()
             if (section == R.string.profile || section == R.string.backup) {
                 val label = if (section == R.string.backup) R.string.backup else R.string.profile
-                SButton(stringResource(label), { App.go(Screen.Profile) }, Modifier.fillMaxWidth())
+                SButton(stringResource(label), { App.go(Screen.ProfileSection(label)) }, Modifier.fillMaxWidth())
             }
             if (section == R.string.nav_scan) Hint(stringResource(R.string.scanner_google_sub))
             if (section == R.string.appearance) {
@@ -140,7 +140,7 @@ fun SettingsScreen() {
             SButton(stringResource(R.string.manage_signatures), { App.go(Screen.Signatures) }, Modifier.fillMaxWidth())
             SwitchRow(stringResource(R.string.protect_signatures), stringResource(R.string.protect_signatures_sub), Prefs.signatureLock) { Prefs.setSignatureLock(it) }
 
-                SButton(stringResource(R.string.certs), { App.go(Screen.Profile) }, Modifier.fillMaxWidth())
+                SButton(stringResource(R.string.certs), { App.go(Screen.ProfileSection(R.string.certs)) }, Modifier.fillMaxWidth())
             }
             if (section == R.string.security) {
             SectionTitle(stringResource(R.string.perm_settings))

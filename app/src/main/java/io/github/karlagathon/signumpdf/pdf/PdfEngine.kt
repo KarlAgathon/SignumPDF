@@ -142,7 +142,7 @@ object PdfEngine {
 
     fun needsPassword(file: File): Boolean = try { withDoc(file) { false } } catch (e: PdfPasswordException) { true }
 
-    fun info(file: File): DocInfo = withDoc(file) { d ->
+    fun info(file: File, password: String? = null): DocInfo = withDoc(file, password) { d ->
         val form = d.documentCatalog.acroForm
         val sigs = runCatching { form?.fieldTree?.any { it is PDSignatureField && it.cosObject.getDictionaryObject(COSName.V) != null } ?: false }.getOrDefault(false)
         DocInfo(
@@ -151,7 +151,11 @@ object PdfEngine {
             hasSignatures = sigs,
             hasXfa = runCatching { form?.hasXFA() ?: false }.getOrDefault(false),
             hasForm = form != null && runCatching { form.fields.isNotEmpty() }.getOrDefault(false),
-            canModify = runCatching { d.currentAccessPermission.canModify() }.getOrDefault(true),
+            canModify = d.currentAccessPermission.canModify(),
+            canCopy = d.currentAccessPermission.canExtractContent(),
+            canAnnotate = d.currentAccessPermission.canModifyAnnotations(),
+            canFill = d.currentAccessPermission.canFillInForm(),
+            owner = d.currentAccessPermission.isOwnerPermission,
             canPrint = d.currentAccessPermission.canPrint(),
         )
     }
@@ -457,14 +461,14 @@ object PdfEngine {
         if (d.isEncrypted) d.isAllSecurityToBeRemoved = true
         val fonts = HashMap<String, PDType0Font>()
         overlays.groupBy { it.page }.forEach { (pi, list) ->
-            if (pi !in 0 until d.numberOfPages) return@forEach
+            require(pi in 0 until d.numberOfPages) { "Invalid overlay page" }
             val page = d.getPage(pi)
             val g = geom(page)
             PDPageContentStream(d, page, PDPageContentStream.AppendMode.APPEND, true, true).use { cs ->
                 for (o in list) {
                     when (o.kind) {
                         OverlayKind.IMAGE, OverlayKind.SIGNATURE -> {
-                            val bmp = bitmapFor(o) ?: continue
+                            val bmp = bitmapFor(o) ?: throw java.io.IOException("Required document image unavailable")
                             val img = imageFor(d, bmp)
                             val m = frame(o, g)
                             if (o.kind == OverlayKind.SIGNATURE && stampSignatures) {

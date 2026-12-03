@@ -38,6 +38,7 @@ sealed interface Screen {
     data class Tool(val kind: ToolKind) : Screen
     data class ImagesToPdf(val uris: List<Uri>) : Screen
     data class Batch(val uris: List<Uri>) : Screen
+    data class ProfileSection(val title: Int) : Screen
     data object Profile : Screen
     data object MyData : Screen
 }
@@ -61,7 +62,17 @@ object App {
 
     val top: Screen get() = stack.last()
 
-    fun go(s: Screen) { stack.add(s) }
+    fun go(s: Screen) {
+        if (s is Screen.Pages || s is Screen.SmartRead) {
+            val session = Sessions.get(if (s is Screen.Pages) s.sessionId else (s as Screen.SmartRead).sessionId) ?: return
+            if (session.pendingRedaction) { info = str(R.string.redact_pending_text); return }
+            if ((if (s is Screen.Pages) session.info?.canModify else session.info?.canCopy) != true) {
+                info = str(R.string.info_restricted)
+                return
+            }
+        }
+        stack.add(s)
+    }
     fun replace(s: Screen) { stack[stack.size - 1] = s }
     fun back(): Boolean { if (stack.size <= 1) return false; stack.removeAt(stack.size - 1); return true }
     fun home() { while (stack.size > 1) stack.removeAt(stack.size - 1) }
@@ -75,6 +86,8 @@ object App {
         busy = null
         Diagnostics.failure(e)
         val msg = when (e) {
+            is SecurityException -> str(R.string.info_restricted)
+            is io.github.karlagathon.signumpdf.data.ProtectionUnavailable -> str(R.string.protected_rewrite)
             is OutOfMemoryError -> str(R.string.err_memory)
             is io.github.karlagathon.signumpdf.pdf.UnsupportedEditException -> str(R.string.err_unsupported_edit)
             is io.github.karlagathon.signumpdf.pdf.PdfPasswordException -> str(R.string.err_password)
@@ -128,7 +141,7 @@ object App {
         launchBusy(str(R.string.opening)) { handle(Sessions.openFile(appCtx, file, name), then) }
     }
 
-    private fun handle(r: OpenResult, then: (DocumentSession) -> Unit) {
+    internal fun handle(r: OpenResult, then: (DocumentSession) -> Unit) {
         when (r) {
             is OpenResult.Ok -> { then(r.session); if (r.session.openedFromCopy) info = str(R.string.opened_recent_copy) }
             is OpenResult.NeedPassword -> passwordRequest = PasswordRequest(r.pending, false, then)

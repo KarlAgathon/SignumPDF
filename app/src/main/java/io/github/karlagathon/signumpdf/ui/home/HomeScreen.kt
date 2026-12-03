@@ -23,6 +23,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.outlined.Folder
 import android.content.Intent
+import androidx.compose.ui.draw.alpha
 import android.net.Uri
 import android.provider.DocumentsContract
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -141,7 +142,6 @@ fun HomeScreen() {
     val ctx = LocalContext.current
     var pending by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(HomeAction.OPEN) }
     var speedDial by remember { mutableStateOf(false) }
-    var exportOptions by remember { mutableStateOf(false) }
     var discardDraft by remember { mutableStateOf<String?>(null) }
     var searching by remember { mutableStateOf(false) }
     var query by remember { mutableStateOf("") }
@@ -262,9 +262,9 @@ fun HomeScreen() {
                                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(top = 6.dp)) {
                                     SButton(stringResource(R.string.restore), {
                                         App.launchBusy(App.str(R.string.opening)) {
-                                            val s = Sessions.recover(ctx, d.id)
+                                            val result = Sessions.recoverDraft(ctx, d.id)
                                             drafts = Sessions.recoverable(ctx)
-                                            if (s != null) App.go(Screen.Workspace(s.id, WsMode.EDIT)) else App.toast(App.str(R.string.err_damaged))
+                                            App.handle(result) { App.go(Screen.Workspace(it.id, WsMode.EDIT)) }
                                         }
                                     })
                                     SButton(stringResource(R.string.discard), { discardDraft = d.id }, outlined = false)
@@ -309,8 +309,6 @@ fun HomeScreen() {
             }
         }
         BottomNav(tab, { speedDial = false; tab = it },
-            onSave = { speedDial = false; run(HomeAction.SAVE_COPY) },
-            onExport = { speedDial = false; exportOptions = true },
             onSettings = { speedDial = false; App.go(Screen.Settings) })
     }
 
@@ -321,13 +319,6 @@ fun HomeScreen() {
             clearRecentDialog = false
         },
     ) { Text(stringResource(R.string.recents_clear_body), color = c.text) }
-
-    if (exportOptions) SignumDialog(stringResource(R.string.export), { exportOptions = false }) {
-        SButton(stringResource(R.string.home_open_pdf), { exportOptions = false; run(HomeAction.EXPORT) },
-            Modifier.fillMaxWidth(), icon = Icons.Outlined.FolderOpen)
-        SButton(stringResource(R.string.quick_convert), { exportOptions = false; run(HomeAction.CONVERT) },
-            Modifier.fillMaxWidth().padding(top = 8.dp), icon = Icons.Outlined.FileDownload)
-    }
 
     discardDraft?.let { id ->
         SignumDialog(stringResource(R.string.discard), { discardDraft = null }, stringResource(R.string.discard), {
@@ -354,24 +345,24 @@ fun HomeScreen() {
 internal fun underTest(): Boolean = runCatching { Class.forName("androidx.test.platform.app.InstrumentationRegistry"); true }.getOrDefault(false)
 
 @Composable
-private fun BottomNav(tab: Int, onTab: (Int) -> Unit, onSave: () -> Unit, onExport: () -> Unit, onSettings: () -> Unit) {
+private fun BottomNav(tab: Int, onTab: (Int) -> Unit, onSettings: () -> Unit) {
     val c = LocalSignum.current
     Column(Modifier.fillMaxWidth().background(c.surface)) {
         HorizontalDivider(color = c.separator)
         Row(Modifier.fillMaxWidth().windowInsetsPadding(WindowInsets.navigationBars).height(68.dp), verticalAlignment = Alignment.CenterVertically) {
             NavItem(Icons.Outlined.Home, stringResource(R.string.nav_home), tab == 0, Modifier.weight(1f)) { onTab(0) }
-            NavItem(Icons.Outlined.SaveAs, stringResource(R.string.save_as), false, Modifier.weight(1f), onSave)
-            NavItem(Icons.Outlined.FileDownload, stringResource(R.string.export), false, Modifier.weight(1f), onExport)
+            NavItem(Icons.Outlined.SaveAs, stringResource(R.string.save_as), false, Modifier.weight(1f), enabled = false) {}
+            NavItem(Icons.Outlined.FileDownload, stringResource(R.string.export), false, Modifier.weight(1f), enabled = false) {}
             NavItem(Icons.Outlined.GridView, stringResource(R.string.nav_tools), tab == 1, Modifier.weight(1f)) { onTab(1) }
-            NavItem(Icons.Outlined.Settings, stringResource(R.string.settings), false, Modifier.weight(1f), onSettings)
+            NavItem(Icons.Outlined.Settings, stringResource(R.string.settings), false, Modifier.weight(1f), onClick = onSettings)
         }
     }
 }
 
 @Composable
-private fun NavItem(icon: androidx.compose.ui.graphics.vector.ImageVector, label: String, on: Boolean, modifier: Modifier, onClick: () -> Unit) {
+private fun NavItem(icon: androidx.compose.ui.graphics.vector.ImageVector, label: String, on: Boolean, modifier: Modifier, enabled: Boolean = true, onClick: () -> Unit) {
     val c = LocalSignum.current
-    Column(modifier.fillMaxHeight().clickable(onClick = onClick).semantics { selected = on }, horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
+    Column(modifier.fillMaxHeight().alpha(if (enabled) 1f else 0.38f).clickable(enabled = enabled, onClick = onClick).semantics { selected = on }, horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
         Icon(icon, null, tint = if (on) c.accent else c.text)
         Text(label, color = if (on) c.accent else c.text, style = MaterialTheme.typography.labelSmall,
             textAlign = androidx.compose.ui.text.style.TextAlign.Center, maxLines = 2)

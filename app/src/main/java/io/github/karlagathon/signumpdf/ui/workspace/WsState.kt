@@ -10,6 +10,7 @@ import io.github.karlagathon.signumpdf.data.DocumentSession
 import io.github.karlagathon.signumpdf.pdf.ImageObj
 import io.github.karlagathon.signumpdf.pdf.OutlineEntry
 import io.github.karlagathon.signumpdf.pdf.Overlay
+import io.github.karlagathon.signumpdf.pdf.OverlayKind
 import io.github.karlagathon.signumpdf.pdf.PageScan
 import io.github.karlagathon.signumpdf.pdf.RectF2
 import io.github.karlagathon.signumpdf.pdf.TextRun
@@ -125,7 +126,28 @@ class WsState(val s: DocumentSession, initialMode: WsMode) {
     fun selectedOverlay(): Overlay? = overlays.firstOrNull { it.id == selected }
 
     fun update(o: Overlay) { live = null; s.setOverlays(s.current.overlays.map { if (it.id == o.id) o else it }) }
-    fun add(o: Overlay) { s.setOverlays(s.current.overlays + o); selected = o.id }
+    fun add(o: Overlay) {
+        val placed = try {
+            when (o.kind) {
+                OverlayKind.SIGNATURE -> o.copy(ref = io.github.karlagathon.signumpdf.sign.SignatureVault.place(o.ref, s.dir))
+                OverlayKind.IMAGE -> {
+                    val source = java.io.File(o.ref)
+                    if (source.parentFile == s.dir) o else {
+                        val target = java.io.File.createTempFile("placed_", ".img", s.dir)
+                        source.copyTo(target, overwrite = true)
+                        o.copy(ref = target.path)
+                    }
+                }
+                else -> o
+            }
+        } catch (failure: Exception) {
+            io.github.karlagathon.signumpdf.ui.App.fail(failure)
+            return
+        }
+        if (s.info?.canModify != true) { dialog = Dlg.Restricted; return }
+        s.setOverlays(s.current.overlays + placed)
+        selected = placed.id
+    }
     fun remove(id: String) { if (selected == id) selected = null; s.setOverlays(s.current.overlays.filter { it.id != id }) }
 }
 

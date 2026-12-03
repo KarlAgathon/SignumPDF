@@ -155,6 +155,10 @@ data class DocInfo(
     val hasForm: Boolean,
     val canModify: Boolean,
     val canPrint: Boolean = true,
+    val canCopy: Boolean = true,
+    val canAnnotate: Boolean = true,
+    val canFill: Boolean = true,
+    val owner: Boolean = true,
 )
 
 enum class EditMode { NATIVE, SUBSTITUTED, SCAN_COVERED }

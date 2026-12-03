@@ -217,8 +217,12 @@ fun WorkspaceScreen(scr: Screen.Workspace) {
     val speaker = remember { lazy { Speaker(ctx).also { sp -> sp.onState = { speaking = it } } } }
     androidx.compose.runtime.DisposableEffect(Unit) { onDispose { if (speaker.isInitialized()) speaker.value.shutdown() } }
 
+    LaunchedEffect(s.draftWriteFailed, s.partialHistory) {
+        if (s.draftWriteFailed) App.info = App.str(R.string.draft_write_failed)
+        else if (s.partialHistory) App.info = App.str(R.string.draft_history_partial)
+    }
     val actions = remember(st) { DocActions(st, ctx) }
-    val saveAs = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/pdf")) { u -> u?.let { actions.saveTo(it, newCopy = true) } }
+    val saveAs = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/pdf")) { u -> if (u != null) actions.saveTo(u, newCopy = true) else actions.closeAfterSave = false }
     val exportZip = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/zip")) { u -> u?.let { actions.pendingZip?.invoke(it) } }
     val exportTxt = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("text/plain")) { u -> u?.let { actions.pendingTxt?.invoke(it) } }
     val exportPdf = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/pdf")) { u -> u?.let { actions.pendingPdf?.invoke(it) } }
@@ -674,8 +678,18 @@ fun WorkspaceScreen(scr: Screen.Workspace) {
                     SpeedDialButton(Icons.Outlined.Draw, stringResource(R.string.signature), Modifier.weight(1f), editable) { st.dialog = Dlg.SigChooser }
                     SpeedDialButton(Icons.Outlined.Share, stringResource(R.string.share), Modifier.weight(1f)) { actions.share() }
                 }
-            } else Row(
-                Modifier.fillMaxWidth().horizontalScroll(barScroll).padding(horizontal = 6.dp, vertical = 4.dp).heightIn(min = 60.dp),
+            } else Row(verticalAlignment = Alignment.CenterVertically) {
+                if (sel != null && sel.kind != OverlayKind.REDACT && st.pendingPlace == null && st.inlineEdit == null) {
+                    ToolButton(Icons.Outlined.Check, stringResource(R.string.done), {
+                        if (sel.kind == OverlayKind.WHITEOUT) actions.flattenCover(sel) else {
+                            st.selected = null
+                            st.tool = Tool.SELECT
+                            showEditingTools = false
+                        }
+                    }, selected = true)
+                }
+                Row(
+                Modifier.weight(1f).horizontalScroll(barScroll).padding(horizontal = 6.dp, vertical = 4.dp).heightIn(min = 60.dp),
                 horizontalArrangement = Arrangement.spacedBy(2.dp), verticalAlignment = Alignment.CenterVertically,
             ) {
                 when {
@@ -732,9 +746,7 @@ fun WorkspaceScreen(scr: Screen.Workspace) {
                         })
                         if (sel.kind == OverlayKind.WHITEOUT) ToolButton(Icons.Outlined.DeleteForever, stringResource(R.string.erase_real), { actions.eraseArea(sel) })
                         ToolButton(Icons.Outlined.Delete, stringResource(R.string.delete), { st.remove(sel.id) })
-                        ToolButton(Icons.Outlined.Check, stringResource(R.string.done), {
-                            if (sel.kind == OverlayKind.WHITEOUT) actions.flattenCover(sel) else st.selected = null
-                        })
+
                         if (sel.kind in setOf(OverlayKind.RECT, OverlayKind.ELLIPSE, OverlayKind.LINE, OverlayKind.ARROW, OverlayKind.TRIANGLE, OverlayKind.INK, OverlayKind.TEXT)) {
                             PaletteRow((sel.color and 0x00FFFFFF) or (0xFF shl 24)) { col ->
                                 val keepAlpha = sel.color and 0xFF000000.toInt()
@@ -833,6 +845,7 @@ fun WorkspaceScreen(scr: Screen.Workspace) {
                         }
                     }
                 }
+            }
             }
             if (st.tool != Tool.SELECT && st.tool != Tool.INK && st.pendingPlace == null && st.selected == null && st.textSel == null) {
                 Text(

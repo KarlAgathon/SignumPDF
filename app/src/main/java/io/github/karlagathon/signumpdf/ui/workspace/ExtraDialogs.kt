@@ -127,6 +127,7 @@ fun ExtraDialogs(st: WsState, a: DocActions, list: LazyListState, scope: Corouti
         }
 
         is Dlg.Verify -> SignumDialog(stringResource(R.string.t_verify), dismiss, dismissLabel = stringResource(R.string.close)) {
+            if (s.current.overlays.isNotEmpty()) Hint(stringResource(R.string.signed_doc_changed))
             if (d.results.isEmpty()) Text(stringResource(R.string.verify_none), color = c.text)
             d.results.forEachIndexed { i, r ->
                 val ok = r.valid && r.coversWholeFile

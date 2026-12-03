@@ -201,6 +201,7 @@ fun AppRoot() {
             is Screen.Tool -> ToolScreen(top.kind)
             is Screen.ImagesToPdf -> ImagesToPdfScreen(top.uris)
             is Screen.Batch -> io.github.karlagathon.signumpdf.ui.tools.BatchScreen(top.uris)
+            is Screen.ProfileSection -> io.github.karlagathon.signumpdf.ui.settings.ProfileScreen(top.title)
             Screen.Profile -> io.github.karlagathon.signumpdf.ui.settings.ProfileScreen()
             Screen.MyData -> io.github.karlagathon.signumpdf.ui.settings.MyDataScreen()
         }
@@ -229,7 +230,7 @@ fun AppRoot() {
             var pw by remember(req) { mutableStateOf("") }
             SignumDialog(
                 title = stringResource(R.string.password_required),
-                onDismiss = { App.passwordRequest = null; req.pending.dir.deleteRecursively() },
+                onDismiss = { App.passwordRequest = null; if (!req.pending.recovery) req.pending.dir.deleteRecursively() },
                 confirmLabel = stringResource(R.string.unlock), onConfirm = { App.submitPassword(req, pw) }, confirmEnabled = pw.isNotEmpty(),
             ) {
                 Text(stringResource(if (req.wrong) R.string.password_wrong else R.string.password_hint), color = if (req.wrong) c.error else c.text2)

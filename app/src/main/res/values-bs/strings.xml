@@ -1031,4 +1031,9 @@
     <string name="text_preview_sample">Aa 123 — ČĆŽŠĐ</string>
     <string name="text_preview_low_contrast">Ova boja se slabo vidi na bijelom papiru. Odabrana boja ostaje ista.</string>
     <string name="text_font_unavailable_named">Font %1$s nije dostupan</string>
+    <string name="draft_write_failed">Kopija za oporavak nije ažurirana. Sačuvajte izmjene prije izlaska.</string>
+    <string name="draft_history_partial">Vraćena je trenutna verzija. Ranija historija izmjena nije dostupna.</string>
+    <string name="protected_rewrite">Ovim postupkom nije moguće zadržati izvornu zaštitu PDF-a. Vlasnik može napraviti posebno zaštićenu kopiju.</string>
+    <string name="crop_ratio">Proporcionalno</string>
+    <string name="crop_free">Slobodno izrezivanje</string>
 </resources>
