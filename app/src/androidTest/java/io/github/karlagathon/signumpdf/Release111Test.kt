@@ -404,13 +404,23 @@ class Release111Test {
         try {
             rule.onNodeWithText("Edit").performClick()
             rule.onNodeWithText("Text").performScrollTo().performClick()
-            rule.onNodeWithContentDescription("Page 1").performTouchInput { click(center) }
-            rule.onNodeWithTag("document_text_preview").assertExists()
+            rule.onNodeWithContentDescription("Page 1").performTouchInput {
+                click(androidx.compose.ui.geometry.Offset(width * 0.3f, height * 0.3f))
+            }
+            rule.waitUntil(15_000) {
+                rule.onAllNodesWithText("Add text").fetchSemanticsNodes().isNotEmpty()
+            }
+            rule.onNodeWithTag("document_text_preview", useUnmergedTree = true).performScrollTo().assertExists()
             rule.onNodeWithText("Aa 123 — ČĆŽŠĐ").assertExists()
             rule.onNodeWithText("OK").assertIsNotEnabled()
             rule.onNodeWithText("Cancel").performClick()
             assertTrue(session.current.overlays.isEmpty())
-            rule.onNodeWithContentDescription("Page 1").performTouchInput { click(center) }
+            rule.onNodeWithContentDescription("Page 1").performTouchInput {
+                click(androidx.compose.ui.geometry.Offset(width * 0.3f, height * 0.3f))
+            }
+            rule.waitUntil(15_000) {
+                rule.onAllNodesWithText("Add text").fetchSemanticsNodes().isNotEmpty()
+            }
             rule.onNodeWithTag("document_font_select").performScrollTo().performClick()
             assertEquals(15, rule.onAllNodesWithTag("select_item").fetchSemanticsNodes().size)
             shot("55_document_fonts")
@@ -434,6 +444,9 @@ class Release111Test {
             val overlay = session.current.overlays.single { it.text == "Čaša Љубав Straße" }
             assertEquals("pt-sans", overlay.fontFamilyId)
             assertEquals(12.375f, overlay.fontSize)
+        } catch (failure: AssertionError) {
+            shot("56_text_editor_failure")
+            throw failure
         } finally {
             ui { Sessions.close(id); App.home() }
         }
