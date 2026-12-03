@@ -61,8 +61,22 @@ object Prefs {
     var scanSmart by mutableStateOf(false)
         private set
 
+    var languageSetupNeeded by mutableStateOf(false)
+        private set
+
+    fun finishLanguageSetup() {
+        sp.edit().putBoolean("language_setup_done", true).apply()
+        languageSetupNeeded = false
+    }
+
     fun init(ctx: Context) {
         sp = ctx.getSharedPreferences("signum", Context.MODE_PRIVATE)
+        // Existing installs already have preferences, including the previous toolbar migration marker.
+        // Record the decision before initializing preferences so a fresh install still prompts after a restart.
+        if (!sp.contains("language_setup_done")) {
+            sp.edit().putBoolean("language_setup_done", sp.all.isNotEmpty()).apply()
+        }
+        languageSetupNeeded = !sp.getBoolean("language_setup_done", false)
         themeMode = runCatching { ThemeMode.valueOf(sp.getString("theme", "DARK")!!) }.getOrDefault(ThemeMode.DARK)
         keepHistory = sp.getBoolean("history", true)
         signatureLock = sp.getBoolean("sig_lock", false)

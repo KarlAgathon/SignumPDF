@@ -9,6 +9,7 @@ import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
@@ -24,6 +25,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -32,6 +34,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.material.icons.outlined.Lock
+import io.github.karlagathon.signumpdf.data.AppLang
 import io.github.karlagathon.signumpdf.data.Prefs
 import androidx.core.content.IntentCompat
 import androidx.fragment.app.FragmentActivity
@@ -39,10 +42,12 @@ import io.github.karlagathon.signumpdf.ui.App
 import io.github.karlagathon.signumpdf.ui.Screen
 import io.github.karlagathon.signumpdf.ui.WsMode
 import io.github.karlagathon.signumpdf.ui.components.ProgressDialog
+import io.github.karlagathon.signumpdf.ui.components.SButton
 import io.github.karlagathon.signumpdf.ui.components.STextField
 import io.github.karlagathon.signumpdf.ui.components.SignumDialog
 import io.github.karlagathon.signumpdf.ui.home.HomeScreen
 import io.github.karlagathon.signumpdf.ui.home.ToolsScreen
+import io.github.karlagathon.signumpdf.ui.home.underTest
 import io.github.karlagathon.signumpdf.ui.read.SmartReadScreen
 import io.github.karlagathon.signumpdf.ui.scan.ScanScreen
 import io.github.karlagathon.signumpdf.ui.settings.SettingsScreen
@@ -74,6 +79,7 @@ class MainActivity : FragmentActivity() {
                 }
                 // locked: NOTHING of the app is composed (no screen, no dialog) until the user unlocked
                 if (App.locked) io.github.karlagathon.signumpdf.ui.lock.LockScreen(confirm = false, onUnlocked = { App.locked = false }, onCancel = {})
+                else if (Prefs.languageSetupNeeded && !underTest()) LanguageSetup()
                 else AppRoot()
                 App.reauth?.let { action ->
                     androidx.compose.ui.window.Dialog({ App.reauth = null }, androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
@@ -118,6 +124,29 @@ class MainActivity : FragmentActivity() {
                 if ((i.type ?: "").startsWith("image/")) App.go(Screen.ImagesToPdf(list))
                 else App.go(Screen.Tool(io.github.karlagathon.signumpdf.ui.ToolKind.MERGE))
             }
+        }
+    }
+}
+
+@Composable
+private fun LanguageSetup() {
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val current = AppLang.current(context)
+    var selected by rememberSaveable { mutableStateOf(current) }
+    SignumDialog(
+        title = stringResource(R.string.language),
+        onDismiss = {},
+        confirmLabel = stringResource(R.string.lock_continue),
+        onConfirm = {
+            Prefs.finishLanguageSetup()
+            if (selected != current) AppLang.set(context, selected)
+        },
+        dismissLabel = null,
+    ) {
+        for ((tag, label) in listOf("" to R.string.lang_system, "bs" to R.string.lang_bs,
+            "de" to R.string.lang_de, "en" to R.string.lang_en)) {
+            SButton(stringResource(label), { selected = tag },
+                modifier = Modifier.fillMaxWidth().padding(vertical = 3.dp), selected = selected == tag)
         }
     }
 }

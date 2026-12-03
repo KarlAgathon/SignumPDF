@@ -33,6 +33,7 @@ adb uninstall "$DBG" >/dev/null 2>&1 || true
 # ---------------------------------------------------------------- 2) release APK (minified, SIGNUM-signed) smoke test
 RAPK=$(ls dist/*.apk 2>/dev/null | head -1)
 # ---------------------------------------------------------------- 1b) in-place update from the previous stable APK (same key)
+TARGET_VERSION=$(sed -n "s/.*versionName='\([^']*\)'.*/\1/p" dist/PACKAGE_INFO.txt | head -1)
 check_upgrade() {
   local baseline="$1" old_version="$2" log="$3"
   adb uninstall "$REL" >/dev/null 2>&1 || true
@@ -46,7 +47,7 @@ check_upgrade() {
   sleep 6
   adb shell input keyevent 3
   if ! adb install -r "$RAPK" >> "$log" 2>&1 ||
-     ! adb shell dumpsys package "$REL" | grep -m1 -F "versionName=1.1.3" >> "$log"; then
+     ! adb shell dumpsys package "$REL" | grep -m1 -Fx "    versionName=$TARGET_VERSION" >> "$log"; then
     echo "::error::In-place update from $old_version failed"
     FAIL=1
     return
@@ -73,6 +74,7 @@ if [ -n "$RAPK" ]; then
     FAIL=1
   fi
   check_upgrade baseline-112/SIGNUM-PDF-v1.1.2-TEST.apk 1.1.2 "$OUT/upgrade-112.txt"
+  check_upgrade baseline-113/SIGNUM-PDF-v1.1.3-TEST.apk 1.1.3 "$OUT/upgrade-113.txt"
 fi
 if [ -n "$RAPK" ]; then
   adb logcat -c || true
@@ -104,6 +106,22 @@ if [ -n "$RAPK" ]; then
   adb logcat -d > "$OUT/logcat-release.txt" || true
   if grep -E "FATAL EXCEPTION" -A3 "$OUT/logcat-release.txt" | grep -q "signumpdf"; then echo "::error::Crash in release run"; FAIL=1; fi
   adb shell dumpsys package "$REL" | grep -E "versionName|versionCode|targetSdk|minSdk|requested permissions" -A0 > "$OUT/release-package.txt" || true
+  # This is the disposable CI emulator. Start with empty app data for the first-run language prompt.
+  adb shell pm clear "$REL" > "$OUT/fresh-install-language.txt"
+  adb shell am start -W -n "$REL/.MainActivity" >> "$OUT/fresh-install-language.txt"
+  sleep 5
+  adb shell uiautomator dump /sdcard/signum-language.xml >> "$OUT/fresh-install-language.txt" 2>&1
+  adb exec-out cat /sdcard/signum-language.xml > "$OUT/fresh-install-language.xml"
+  if grep -Fq 'text="Language"' "$OUT/fresh-install-language.xml" &&
+     grep -Fq 'text="Bosanski"' "$OUT/fresh-install-language.xml" &&
+     grep -Fq 'text="Deutsch"' "$OUT/fresh-install-language.xml" &&
+     grep -Fq 'text="System"' "$OUT/fresh-install-language.xml"; then
+    echo "first-run language prompt: OK" >> "$OUT/fresh-install-language.txt"
+  else
+    echo "::error::First-run language prompt was not visible"
+    FAIL=1
+  fi
+  adb exec-out screencap -p > "$OUT/screenshots/22_first_run_language.png"
 else
   echo "::warning::release APK not available for smoke test"; FAIL=1
 fi

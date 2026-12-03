@@ -49,6 +49,27 @@ class Release111UnitTest {
         ctx.getSharedPreferences("signum", Context.MODE_PRIVATE).edit().clear().commit()
     }
 
+    @Test fun freshInstallPromptsForLanguageUntilConfirmedAndDefaultsToDark() {
+        Prefs.init(ctx)
+        assertTrue(Prefs.languageSetupNeeded)
+        assertEquals(io.github.karlagathon.signumpdf.data.ThemeMode.DARK, Prefs.themeMode)
+        assertEquals("", io.github.karlagathon.signumpdf.data.AppLang.current(ctx))
+        Prefs.init(ctx)
+        assertTrue(Prefs.languageSetupNeeded)
+
+        Prefs.finishLanguageSetup()
+        Prefs.init(ctx)
+        assertFalse(Prefs.languageSetupNeeded)
+    }
+
+    @Test fun existingInstallKeepsChosenThemeAndSkipsLanguageSetup() {
+        ctx.getSharedPreferences("signum", Context.MODE_PRIVATE).edit()
+            .putBoolean("toolbar_v112", true).putString("theme", "LIGHT").commit()
+        Prefs.init(ctx)
+        assertFalse(Prefs.languageSetupNeeded)
+        assertEquals(io.github.karlagathon.signumpdf.data.ThemeMode.LIGHT, Prefs.themeMode)
+    }
+
     // ------------------------------------------------------------------ BUG 02 redaction output
 
     @Test fun redactionRemovesTextAndImagePixelsAndLeavesNoOldRevision() {
