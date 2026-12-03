@@ -104,11 +104,10 @@ enum class HomeAction { OPEN, EDIT, SIGN, PRINT, CREATE, CONVERT, OCR, SCAN, SMA
 data class HomeTile(val action: HomeAction, val icon: ImageVector, val label: Int)
 
 val homeTiles = listOf(
-    HomeTile(HomeAction.OPEN, Icons.Outlined.FolderOpen, R.string.t_open),
-    HomeTile(HomeAction.EDIT, Icons.Outlined.Edit, R.string.t_edit),
-    HomeTile(HomeAction.SIGN, Icons.Outlined.Draw, R.string.t_sign),
-    HomeTile(HomeAction.PRINT, Icons.Outlined.Print, R.string.t_print),
-
+    HomeTile(HomeAction.OPEN, Icons.Outlined.FolderOpen, R.string.home_open_pdf),
+    HomeTile(HomeAction.EDIT, Icons.Outlined.Edit, R.string.home_edit_pdf),
+    HomeTile(HomeAction.SIGN, Icons.Outlined.Draw, R.string.home_sign_pdf),
+    HomeTile(HomeAction.PRINT, Icons.Outlined.Print, R.string.home_print_pdf),
 )
 
 /** What happens after a PDF is chosen for a home action. */

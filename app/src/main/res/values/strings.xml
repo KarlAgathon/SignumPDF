@@ -959,6 +959,10 @@
     <string name="scan_save_to">Save to</string>
     <string name="scan_discard_current">Discard page %1$d?</string>
     <string name="home_view_all">View all</string>
+    <string name="home_open_pdf">Open PDF</string>
+    <string name="home_edit_pdf">Edit PDF</string>
+    <string name="home_sign_pdf">Sign PDF</string>
+    <string name="home_print_pdf">Print PDF</string>
     <string name="quick_actions">Quick actions</string>
     <string name="quick_new_pdf">New PDF</string>
     <string name="quick_gallery">From Gallery</string>

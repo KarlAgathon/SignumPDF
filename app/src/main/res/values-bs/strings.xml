@@ -958,6 +958,10 @@
     <string name="scan_save_to">Spremi u</string>
     <string name="scan_discard_current">Odbaciti stranicu %1$d?</string>
     <string name="home_view_all">Prikaži sve</string>
+    <string name="home_open_pdf">Otvori PDF</string>
+    <string name="home_edit_pdf">Uredi PDF</string>
+    <string name="home_sign_pdf">Potpiši PDF</string>
+    <string name="home_print_pdf">Štampaj PDF</string>
     <string name="quick_actions">Brze radnje</string>
     <string name="quick_new_pdf">Novi PDF</string>
     <string name="quick_gallery">Iz galerije</string>

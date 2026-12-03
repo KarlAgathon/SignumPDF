@@ -197,19 +197,7 @@ fun ScanScreen() {
         ScanSession.prune(ctx, next.flatMap { listOfNotNull(it.file.absolutePath, it.back?.absolutePath) })
     }
 
-    val launcher = rememberLauncherForActivityResult(ActivityResultContracts.StartIntentSenderForResult()) { result ->
-        val target = replacement
-        replacement = null
-        capturing = false
-        if (result.resultCode != android.app.Activity.RESULT_OK) {
-            if (pages.isEmpty()) App.back()
-            return@rememberLauncherForActivityResult
-        }
-        val uris = GmsDocumentScanningResult.fromActivityResultIntent(result.data)?.pages?.map { it.imageUri }.orEmpty()
-        if (uris.isEmpty()) {
-            googleError = R.string.scan_capture_unavailable
-            return@rememberLauncherForActivityResult
-        }
+    fun importPages(uris: List<android.net.Uri>, target: Int? = null) {
         App.launchBusy(App.str(R.string.loading)) {
             val files = mutableListOf<File>()
             val before = pages
@@ -219,6 +207,9 @@ fun ScanScreen() {
                         val file = ScanSession.newFile(ctx, "g")
                         files += file
                         FileIO.copyToFile(ctx, uri, file, 40L shl 20)
+                        val bounds = android.graphics.BitmapFactory.Options().apply { inJustDecodeBounds = true }
+                        android.graphics.BitmapFactory.decodeFile(file.path, bounds)
+                        if (bounds.outWidth <= 0 || bounds.outHeight <= 0) throw java.io.IOException()
                     }
                 }
                 val imported = files.map { ScanPage(it) }
@@ -229,6 +220,20 @@ fun ScanScreen() {
                 val retained = pages.map { it.file }.toSet()
                 files.filterNot(retained::contains).forEach { it.delete() }
             }
+        }
+    }
+
+    val importImages = rememberLauncherForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { uris ->
+        if (uris.isNotEmpty()) importPages(uris)
+    }
+    val launcher = rememberLauncherForActivityResult(ActivityResultContracts.StartIntentSenderForResult()) { result ->
+        val target = replacement
+        replacement = null
+        capturing = false
+        if (result.resultCode == android.app.Activity.RESULT_OK) {
+            val uris = GmsDocumentScanningResult.fromActivityResultIntent(result.data)?.pages?.map { it.imageUri }.orEmpty()
+            if (uris.isEmpty()) googleError = R.string.scan_capture_unavailable
+            else importPages(uris, target)
         }
     }
 
@@ -375,7 +380,10 @@ fun ScanScreen() {
         if (page == null) {
             Column(Modifier.padding(16.dp)) {
                 if (capturing) Text(stringResource(R.string.loading), color = colors.text)
-                else SButton(stringResource(R.string.t_scan), { capture() }, outlined = false)
+                else {
+                    SButton(stringResource(R.string.t_scan), { capture() }, outlined = false)
+                    SButton(stringResource(R.string.quick_gallery), { importImages.launch(arrayOf("image/*")) }, outlined = false)
+                }
             }
         } else {
             Column(Modifier.fillMaxWidth().weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 10.dp)) {
@@ -414,7 +422,7 @@ fun ScanScreen() {
         }
     }
     if (googleError != null) SignumDialog(stringResource(R.string.t_scan), { googleError = null },
-        stringResource(R.string.ok), { googleError = null; if (pages.isEmpty()) App.back() }) {
+        stringResource(R.string.ok), { googleError = null }) {
         Hint(stringResource(googleError ?: R.string.scan_capture_unavailable))
     }
     if (leaveDialog) SignumDialog(stringResource(R.string.scan_leave_title), { leaveDialog = false },
@@ -430,6 +438,10 @@ fun ScanScreen() {
     if (page != null && editor) SignumDialog(stringResource(R.string.scan_edit_page), { editor = false }) {
         fun update(next: ScanPage) { commit(pages.toMutableList().apply { set(selected, next) }, selected); editor = false }
         fun move(to: Int) { commit(pages.toMutableList().apply { add(to, removeAt(selected)) }, to); editor = false }
+        SButton(stringResource(R.string.quick_gallery), {
+            editor = false
+            importImages.launch(arrayOf("image/*"))
+        }, Modifier.fillMaxWidth())
         SButton(stringResource(R.string.crop), { editor = false; crop = true }, Modifier.fillMaxWidth().testTag("scan_edit_crop"))
         SButton(stringResource(R.string.scan_rot_right), { update(page.copy(rotation = (page.rotation + 90) % 360)) }, Modifier.fillMaxWidth())
         SButton(stringResource(R.string.scan_rot_left), { update(page.copy(rotation = (page.rotation + 270) % 360)) }, Modifier.fillMaxWidth())

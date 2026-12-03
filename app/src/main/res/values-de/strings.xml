@@ -958,6 +958,10 @@
     <string name="scan_save_to">Speichern unter</string>
     <string name="scan_discard_current">Seite %1$d verwerfen?</string>
     <string name="home_view_all">Alle anzeigen</string>
+    <string name="home_open_pdf">PDF öffnen</string>
+    <string name="home_edit_pdf">PDF bearbeiten</string>
+    <string name="home_sign_pdf">PDF signieren</string>
+    <string name="home_print_pdf">PDF drucken</string>
     <string name="quick_actions">Schnellaktionen</string>
     <string name="quick_new_pdf">Neues PDF</string>
     <string name="quick_gallery">Aus der Galerie</string>

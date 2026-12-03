@@ -100,6 +100,25 @@ class Release111Test {
         assertTrue("PREMIUM directly below", l2.top >= l1.bottom - 2f && l2.top - l1.bottom < 12 * density)
     }
 
+    @Test fun a2_homeActionsAndGlobalNavigation() {
+        ui { App.home() }
+        for (id in listOf(R.string.home_open_pdf, R.string.home_edit_pdf, R.string.home_sign_pdf, R.string.home_print_pdf)) {
+            rule.onNode(hasText(ctx.getString(id)) and hasClickAction()).assertExists()
+        }
+        rule.onNodeWithTag("home_speed_dial").performClick()
+        for (id in listOf(R.string.quick_new_pdf, R.string.quick_gallery, R.string.quick_merge, R.string.quick_convert)) {
+            rule.onNode(hasText(ctx.getString(id)) and hasClickAction()).assertExists()
+        }
+        shot("40b_speed_dial")
+        rule.onNodeWithTag("home_speed_dial").performClick()
+        rule.onNode(hasText(ctx.getString(R.string.nav_tools)) and hasClickAction()).performClick()
+        shot("40c_tools")
+        rule.onNode(hasText(ctx.getString(R.string.nav_files)) and hasClickAction()).performClick()
+        rule.onNodeWithText(ctx.getString(R.string.files_all_tabs)).assertIsSelected()
+        shot("40d_files")
+        rule.onNode(hasText(ctx.getString(R.string.nav_home)) and hasClickAction()).performClick()
+    }
+
     @Test fun b_actionMenuTilesBigAndNotCut() {
         val id = open()
         rule.onNodeWithText("More").performClick()
@@ -226,6 +245,41 @@ class Release111Test {
         val b = Bitmap.createBitmap(1200, 1700, Bitmap.Config.ARGB_8888)
         Canvas(b).apply { drawColor(android.graphics.Color.WHITE); drawText(label, 100f, 300f, Paint().apply { this.color = color; textSize = 160f }) }
         return ScanSession.newFile(ctx).also { f -> f.outputStream().use { b.compress(Bitmap.CompressFormat.JPEG, 90, it) } }
+    }
+
+    @Test fun g0_scanFilterAndPdfPreserveFineRulesAtSourceResolution() {
+        val width = 803
+        val height = 601
+        val png = File(ctx.cacheDir, "scan-rules.png")
+        val source = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
+        source.eraseColor(android.graphics.Color.WHITE)
+        for (x in 43..746) source.setPixel(x, 101, android.graphics.Color.BLACK)
+        for (y in 102..501) source.setPixel(59, y, android.graphics.Color.BLACK)
+        png.outputStream().use { source.compress(Bitmap.CompressFormat.PNG, 100, it) }
+        source.recycle()
+        val preview = checkNotNull(io.github.karlagathon.signumpdf.ui.scan.renderScanPage(
+            io.github.karlagathon.signumpdf.ui.scan.ScanPage(png)
+        ))
+        assertTrue(preview.binary)
+        assertFalse(preview.fallback)
+        val output = File(ctx.cacheDir, "scan-rules.pdf")
+        io.github.karlagathon.signumpdf.pdf.PdfTools.scanPagesToPdf(1, output, a4 = false) {
+            Triple(preview.bitmap, preview.binary, 0.96f)
+        }
+        PDDocument.load(output).use { doc ->
+            val resources = doc.getPage(0).resources
+            val image = resources.getXObject(resources.xObjectNames.single()) as com.tom_roush.pdfbox.pdmodel.graphics.image.PDImageXObject
+            assertEquals(1, image.bitsPerComponent)
+            assertEquals(width, image.width)
+            assertEquals(height, image.height)
+            val bitmap = image.image
+            for (x in 43..746) assertEquals(android.graphics.Color.BLACK, bitmap.getPixel(x, 101))
+            for (y in 102..501) assertEquals(android.graphics.Color.BLACK, bitmap.getPixel(59, y))
+            assertEquals(android.graphics.Color.WHITE, bitmap.getPixel(0, 0))
+            bitmap.recycle()
+        }
+        png.delete()
+        output.delete()
     }
 
     @Test fun g_scanRestoresDirectPreviewAndProtectsUnsavedPages() {

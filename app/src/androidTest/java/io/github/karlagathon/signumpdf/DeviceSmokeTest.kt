@@ -109,8 +109,8 @@ class DeviceSmokeTest {
 
     @Test fun a_homeDarkAndLight() {
         ui { Prefs.setTheme(ThemeMode.DARK) }
-        assertTrue(rule.onAllNodesWithText("Print").fetchSemanticsNodes().isNotEmpty())
-        assertTrue(rule.onAllNodesWithText("Sign").fetchSemanticsNodes().isNotEmpty())
+        assertTrue(rule.onAllNodesWithText("Print PDF").fetchSemanticsNodes().isNotEmpty())
+        assertTrue(rule.onAllNodesWithText("Sign PDF").fetchSemanticsNodes().isNotEmpty())
         shot("01_home_dark")
         ui { Prefs.setTheme(ThemeMode.LIGHT) }
         shot("02_home_light")
