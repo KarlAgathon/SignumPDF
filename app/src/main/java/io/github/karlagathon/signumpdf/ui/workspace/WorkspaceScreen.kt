@@ -438,7 +438,18 @@ fun WorkspaceScreen(scr: Screen.Workspace) {
         }
     }
 
-
+    fun onLongPress(page: Int, x: Float, y: Float) {
+        if (s.info?.canCopy != true) { st.dialog = Dlg.Restricted; return }
+        if (!actions.redactionGate()) return
+        val revision = s.current
+        loadScan(page) { sc ->
+            if (s.current !== revision || !actions.redactionGate() || s.info?.canCopy != true) return@loadScan
+            val run = sc.runs.firstOrNull { it.bounds.contains(x, y, 2f) } ?: return@loadScan
+            val cm = ctx.getSystemService(android.content.ClipboardManager::class.java)
+            cm?.setPrimaryClip(android.content.ClipData.newPlainText("text", run.text))
+            App.toast(App.str(R.string.line_copied))
+        }
+    }
 
     val cb = PageCallbacks(
         onTap = ::onTap,
