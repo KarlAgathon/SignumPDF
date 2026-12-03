@@ -294,6 +294,11 @@ class Release111Test {
         rule.waitUntil(15_000) { rule.onAllNodesWithTag("scan_save").fetchSemanticsNodes().isNotEmpty() }
         assertTrue(rule.onAllNodesWithTag("choose_signum").fetchSemanticsNodes().isEmpty())
         assertTrue(rule.onAllNodesWithTag("cameraScan").fetchSemanticsNodes().isEmpty())
+        rule.waitUntil(15_000) { rule.onAllNodesWithTag("scan_expand_preview").fetchSemanticsNodes().isNotEmpty() }
+        rule.onNodeWithTag("scan_expand_preview").performClick()
+        rule.onNodeWithTag("scan_full_preview").assertExists()
+        rule.onNodeWithContentDescription("Back").performClick()
+        rule.onNodeWithTag("scan_preview").assertExists()
         listOf("scan_share", "scan_save", "scan_continue", "scan_rescan", "scan_filters", "scan_cancel").forEach { tag ->
             rule.onNodeWithTag(tag).assertExists()
         }
@@ -302,6 +307,10 @@ class Release111Test {
         rule.onNodeWithText("Original").performClick()
         rule.onNodeWithText("Done").performClick()
         assertEquals("ORIGINAL", ScanSession.load(ctx).single().filter)
+        rule.onNodeWithTag("scan_filters").performScrollTo().performClick()
+        rule.onNode(hasText("Document B&W") and hasClickAction()).performClick()
+        rule.onNodeWithText("Done").performClick()
+        assertEquals("DOCUMENT_BW_EXPLICIT", ScanSession.load(ctx).single().filter)
         assertTrue(ScanSession.load(ctx).single().file == source.absolutePath)
         rule.onNodeWithContentDescription("Back").performClick()
         rule.onNodeWithText("Keep scanning").performClick()

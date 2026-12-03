@@ -374,8 +374,11 @@ fun WorkspaceDialogs(st: WsState, a: DocActions, list: LazyListState, scope: Cor
         is Dlg.Note -> {
             var text by remember(d) { mutableStateOf("") }
             SignumDialog(stringResource(R.string.note), dismiss, stringResource(R.string.ok), {
+                val note = text
                 st.dialog = null
-                App.launchBusy(App.str(R.string.applying)) { s.commitNative { src, out -> PdfTools.addNote(src, out, d.page, d.x, d.y, text) } }
+                st.tool = Tool.SELECT
+                st.annotSel = null
+                App.launchBusy(App.str(R.string.applying)) { s.commitNative { src, out -> PdfTools.addNote(src, out, d.page, d.x, d.y, note) } }
             }, confirmEnabled = text.isNotBlank()) { STextField(text, { text = it }, stringResource(R.string.note), singleLine = false) }
         }
 

@@ -6,7 +6,9 @@ import kotlin.math.pow
 import kotlin.math.roundToInt
 
 /** How a scanned page should look. */
-enum class ScanFilter { SCAN, GRAY, BW, ORIGINAL, WHITEBOARD, DOCUMENT_BW;
+enum class ScanFilter { SCAN, GRAY, BW, ORIGINAL, WHITEBOARD, DOCUMENT_BW, DOCUMENT_BW_EXPLICIT;
+
+    val isDocumentBw: Boolean get() = this == DOCUMENT_BW || this == DOCUMENT_BW_EXPLICIT
 
     companion object {
         val documentOrder = listOf(DOCUMENT_BW, ORIGINAL, GRAY, SCAN)
@@ -26,7 +28,10 @@ object ScanEnhance {
         px: IntArray, w: Int, h: Int, filter: ScanFilter,
         onDocumentFallback: () -> Unit = {},
     ): IntArray {
-        if (filter == ScanFilter.DOCUMENT_BW && resemblesBinarySource(px)) return px
+        if (filter.isDocumentBw && resemblesBinarySource(px)) {
+            return if (filter == ScanFilter.DOCUMENT_BW_EXPLICIT) binaryPixels(px) else px
+        }
+        if (filter == ScanFilter.DOCUMENT_BW_EXPLICIT && (w < 8 || h < 8)) return binaryPixels(px)
         if (filter == ScanFilter.GRAY) return IntArray(px.size) { 0xff000000.toInt() or (lum(px[it]) * 0x010101) }
         if (filter == ScanFilter.ORIGINAL || w < 8 || h < 8) return px
         val bs = max(8, max(w, h) / 48)
@@ -50,7 +55,7 @@ object ScanEnhance {
         }
         val sr = smooth(median(bgR, gw, gh), gw, gh); val sg = smooth(median(bgG, gw, gh), gw, gh); val sb = smooth(median(bgB, gw, gh), gw, gh)
         val out = IntArray(px.size)
-        val document = if (filter == ScanFilter.DOCUMENT_BW) ByteArray(px.size) else null
+        val document = if (filter.isDocumentBw) ByteArray(px.size) else null
         // curve: paper (>= 0.86 of the local background) -> white; ink a bit darker
         val lut = FloatArray(256) { v -> val n = v / 255f; if (n >= 0.86f) 1f else (n / 0.86f).pow(1.35f) }
         for (y in 0 until h) {
@@ -69,7 +74,7 @@ object ScanEnhance {
                 val ng = (((c shr 8) and 255) / bil(sg)).coerceIn(0f, 1f)
                 val nb = ((c and 255) / bil(sb)).coerceIn(0f, 1f)
                 out[y * w + x] = when (filter) {
-                    ScanFilter.DOCUMENT_BW -> {
+                    ScanFilter.DOCUMENT_BW, ScanFilter.DOCUMENT_BW_EXPLICIT -> {
                         document!![y * w + x] = ((0.299f * nr + 0.587f * ng + 0.114f * nb) * 255).roundToInt().toByte()
                         0
                     }
@@ -98,7 +103,9 @@ object ScanEnhance {
                 val initialInk = out.count { it != -1 }
                 thresholdDocument(document, out, w, h, finePrint = true)
                 val excessInk = out.count { it != -1 } - initialInk
-                if (excessInk.toLong() * 20 > px.size || losesFineDetail(document, out, w, h)) {
+                if (filter == ScanFilter.DOCUMENT_BW &&
+                    (excessInk.toLong() * 20 > px.size || losesFineDetail(document, out, w, h))
+                ) {
                     onDocumentFallback()
                     for (i in px.indices) {
                         val l = lum(px[i])
@@ -109,6 +116,9 @@ object ScanEnhance {
         }
         return out
     }
+
+    private fun binaryPixels(px: IntArray): IntArray =
+        IntArray(px.size) { if (lum(px[it]) < 128) 0xFF000000.toInt() else -1 }
 
     /** Local Sauvola threshold with rolling sums, using O(width) extra working memory. */
     private fun thresholdDocument(gray: ByteArray, out: IntArray, w: Int, h: Int, finePrint: Boolean = false) {

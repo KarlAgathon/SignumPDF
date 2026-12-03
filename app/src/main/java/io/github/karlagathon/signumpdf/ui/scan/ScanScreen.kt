@@ -63,6 +63,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
@@ -158,7 +159,7 @@ internal fun renderScanPage(page: ScanPage, maxSide: Int = Int.MAX_VALUE): ScanR
         }
         var fallback = false
         val result = ScanEnhance.apply(pixels, width, height, page.filter) { fallback = true }
-        val binary = page.filter == ScanFilter.DOCUMENT_BW && result.all { it == -1 || it == 0xff000000.toInt() }
+        val binary = page.filter.isDocumentBw && result.all { it == -1 || it == 0xff000000.toInt() }
         return ScanRender(Bitmap.createBitmap(result, width, height, Bitmap.Config.ARGB_8888), fallback, binary)
     }
     val front = filter(page.file, page.crop) ?: return null
@@ -197,6 +198,7 @@ fun ScanScreen() {
     var discardDialog by remember { mutableStateOf(false) }
     var editor by remember { mutableStateOf(false) }
     var crop by remember { mutableStateOf(false) }
+    var fullPreview by rememberSaveable { mutableStateOf(false) }
     var imageExport by remember { mutableStateOf<Boolean?>(null) }
     val selected = index.coerceIn(0, (pages.size - 1).coerceAtLeast(0))
     val page = pages.getOrNull(selected)
@@ -296,7 +298,7 @@ fun ScanScreen() {
 
     fun pdf(snapshot: List<ScanPage>, output: File) {
         PdfTools.scanPagesToPdf(snapshot.size, output, a4 = !snapshot.all { it.kind == ScanKind.BUSINESS },
-            lossless = { snapshot[it].filter in setOf(ScanFilter.DOCUMENT_BW, ScanFilter.GRAY) }) { position ->
+            lossless = { snapshot[it].filter.isDocumentBw || snapshot[it].filter == ScanFilter.GRAY }) { position ->
             val rendered = renderScanPage(snapshot[position]) ?: throw java.io.IOException()
             Triple(rendered.bitmap, rendered.binary, 0.96f)
         }
@@ -367,7 +369,7 @@ fun ScanScreen() {
             App.back()
         } else leaveDialog = true
     }
-    BackHandler { exit() }
+    BackHandler { if (fullPreview) fullPreview = false else exit() }
     var rendered by remember(page) { mutableStateOf<ScanRender?>(null) }
     var previewFailed by remember(page) { mutableStateOf(false) }
     LaunchedEffect(page) {
@@ -394,7 +396,20 @@ fun ScanScreen() {
         }
     }
     val preview = rendered
+    val previewScroll = rememberScrollState()
     val enabled = preview != null && !capturing && App.busy == null && !pendingSave && imageExport == null
+
+    if (fullPreview && page != null && preview != null) {
+        Column(Modifier.fillMaxSize().background(colors.background).windowInsetsPadding(WindowInsets.navigationBars).testTag("scan_full_preview")) {
+            SignumTopBar(stringResource(R.string.scan_preview_header), onBack = { fullPreview = false }) {
+                Text(stringResource(R.string.scan_page_counter, selected + 1, pages.size), color = colors.text)
+            }
+            Box(Modifier.fillMaxWidth().weight(1f).clipToBounds()) {
+                ZoomImage(preview.bitmap, page)
+            }
+        }
+        return
+    }
 
     Column(Modifier.fillMaxSize().background(colors.background).windowInsetsPadding(WindowInsets.navigationBars).testTag("scan_preview")) {
         SignumTopBar(stringResource(R.string.scan_preview_header), onBack = { exit() }) {
@@ -412,10 +427,14 @@ fun ScanScreen() {
                 }
             }
         } else {
-            Column(Modifier.fillMaxWidth().weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 10.dp)) {
+            Column(Modifier.fillMaxWidth().weight(1f).verticalScroll(previewScroll).padding(horizontal = 10.dp)) {
                 Box(Modifier.fillMaxWidth().heightIn(min = 200.dp, max = 500.dp).aspectRatio(0.82f).clip(RoundedCornerShape(4.dp)),
                     contentAlignment = Alignment.Center) {
-                    if (preview != null) ZoomImage(preview.bitmap, page)
+                    if (preview != null) Image(
+                        preview.bitmap.asImageBitmap(), stringResource(R.string.scan_preview_header),
+                        Modifier.fillMaxSize().clickable { fullPreview = true }.padding(8.dp).testTag("scan_expand_preview"),
+                        contentScale = ContentScale.Fit,
+                    )
                     else Text(stringResource(if (previewFailed) R.string.scan_preview_failed else R.string.loading),
                         color = colors.text, modifier = Modifier.padding(12.dp))
                 }
@@ -471,12 +490,13 @@ fun ScanScreen() {
         LaunchedEffect(page) {
             thumbnails = withContext(Dispatchers.Default) {
                 val source = straight(page.file, page.crop, page.rotation, 256)
-                if (source == null) emptyMap() else ScanFilter.documentOrder.associateWith { Perspective.filter(source, it) }
+                if (source == null) emptyMap() else ScanFilter.documentOrder.associateWith { Perspective.filter(source, if (it.isDocumentBw) ScanFilter.DOCUMENT_BW_EXPLICIT else it) }
             }
         }
         SignumDialog(stringResource(R.string.scan_filters), { filterDraft = null },
             confirmLabel = stringResource(R.string.done), onConfirm = {
-                if (draft != page.filter) commit(pages.toMutableList().apply { set(selected, page.copy(filter = draft)) }, selected)
+                val filter = if (draft.isDocumentBw) ScanFilter.DOCUMENT_BW_EXPLICIT else draft
+                if (filter != page.filter) commit(pages.toMutableList().apply { set(selected, page.copy(filter = filter)) }, selected)
                 filterDraft = null
             }) {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -484,7 +504,7 @@ fun ScanScreen() {
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         pair.forEach { filter ->
                             ActionTile(Icons.Outlined.Description, stringResource(scanFilterLabels.getValue(filter)), { filterDraft = filter },
-                                Modifier.weight(1f), selected = draft == filter, thumbnail = thumbnails[filter])
+                                Modifier.weight(1f), selected = draft == filter || (draft.isDocumentBw && filter.isDocumentBw), thumbnail = thumbnails[filter])
                         }
                     }
                 }
@@ -532,6 +552,7 @@ fun ScanScreen() {
 
 private val scanFilterLabels = mapOf(
     ScanFilter.DOCUMENT_BW to R.string.scan_filter_bw,
+    ScanFilter.DOCUMENT_BW_EXPLICIT to R.string.scan_filter_bw,
     ScanFilter.ORIGINAL to R.string.scan_filter_original,
     ScanFilter.GRAY to R.string.scan_filter_gray,
     ScanFilter.SCAN to R.string.f_enhanced_colour,

@@ -170,5 +170,11 @@ class ScanCoreTest {
             org.junit.Assert.assertTrue((result[i] and 255) < (result[i - 1 - (i % width - 18)] and 255))
         }
         if (fallback) org.junit.Assert.assertArrayEquals(source, result)
+        val explicit = ScanEnhance.apply(source, width, height, ScanFilter.DOCUMENT_BW_EXPLICIT) {
+            throw AssertionError("Explicit black and white must not fall back to grayscale")
+        }
+        assertTrue(explicit.all { it == -1 || it == 0xff000000.toInt() })
+        assertTrue(explicit.any { it == 0xff000000.toInt() })
+        assertEquals(ScanFilter.DOCUMENT_BW_EXPLICIT, ScanFilter.restore(ScanFilter.DOCUMENT_BW_EXPLICIT.name))
     }
 }

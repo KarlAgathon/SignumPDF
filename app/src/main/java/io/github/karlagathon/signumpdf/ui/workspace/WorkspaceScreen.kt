@@ -771,7 +771,10 @@ fun WorkspaceScreen(scr: Screen.Workspace) {
                                 }
                                 ToolButton(Icons.Outlined.Tune, stringResource(R.string.bar_edit), { st.dialog = Dlg.Toolbar })
                                 paste(); more()
-                                ToolButton(Icons.Outlined.Check, stringResource(R.string.done), { showEditingTools = false })
+                                ToolButton(Icons.Outlined.Check, stringResource(R.string.done), {
+                                    st.tool = Tool.SELECT
+                                    showEditingTools = false
+                                })
                             }
                             WsMode.REDACT -> {
                                 ToolButton(Icons.Outlined.Check, stringResource(R.string.redact_apply), { st.dialog = Dlg.RedactConfirm })
