@@ -976,4 +976,7 @@
     <string name="document_tools_header">Document tools</string>
     <string name="files_all_tabs">All files</string>
     <string name="files_folders_tab">Folders</string>
+    <string name="scan_rescan">Rescan</string>
+    <string name="scan_keep_scanning">Keep scanning</string>
+    <string name="scan_discard_session">Discard scan session</string>
 </resources>

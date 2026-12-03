@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.windowInsetsPadding
@@ -176,8 +177,9 @@ fun AppRoot() {
         }
         SnackbarHost(
             App.snack,
-            Modifier.align(Alignment.BottomCenter).windowInsetsPadding(WindowInsets.navigationBars)
-                .padding(bottom = 72.dp, start = 12.dp, end = if (top == Screen.Home) 78.dp else 12.dp),
+            Modifier.align(if (top == Screen.Scan) Alignment.TopCenter else Alignment.BottomCenter).windowInsetsPadding(WindowInsets.navigationBars)
+                .then(if (top == Screen.Scan) Modifier.windowInsetsPadding(WindowInsets.statusBars).padding(top = 56.dp) else Modifier)
+                .padding(bottom = if (top == Screen.Scan) 0.dp else 72.dp, start = 12.dp, end = if (top == Screen.Home) 78.dp else 12.dp),
         ) { data -> Snackbar(containerColor = c.surface2, contentColor = c.text) { Text(data.visuals.message) } }
 
         App.busy?.let { b -> ProgressDialog(b.text, b.fraction, b.cancel) }

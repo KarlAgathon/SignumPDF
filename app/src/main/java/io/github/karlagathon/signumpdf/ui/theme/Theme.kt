@@ -29,6 +29,7 @@ data class SignumColors(
     val muted: Color,
     val accent: Color,
     val separator: Color,
+    val cardOutline: Color,
     val selectedFill: Color,
     val brandRed: Color,
     val error: Color,
@@ -37,10 +38,10 @@ data class SignumColors(
 
 val DarkTokens = SignumColors(
     dark = true,
-    background = Color(0xFF000000), surface = Color(0xFF101010), surface2 = Color(0xFF161616),
-    text = Color(0xFFFFFFFF), text2 = Color(0xFFB5B5B5), muted = Color(0xFF969696),
-    accent = Color(0xFFB5A582), separator = Color(0xFF292929), selectedFill = Color(0xFF1F1F1F),
-    brandRed = Color(0xFFE01B24), error = Color(0xFFFF6B6B), handle = Color(0xFF4DA3FF),
+    background = Color(0xFF000000), surface = Color(0xFF111111), surface2 = Color(0xFF161616),
+    text = Color(0xFFFFFFFF), text2 = Color(0xFFA0A0A0), muted = Color(0xFF969696),
+    accent = Color(0xFFC5B38B), separator = Color(0xFF303030), cardOutline = Color(0xFF827451), selectedFill = Color(0xFF1C1A16),
+    brandRed = Color(0xFFE01B24), error = Color(0xFFD77979), handle = Color(0xFF4DA3FF),
 )
 
 val LightTokens = SignumColors(
@@ -48,7 +49,7 @@ val LightTokens = SignumColors(
     background = Color(0xFFFFFFFF), surface = Color(0xFFF7F9FB), surface2 = Color(0xFFF0F3F6),
     text = Color(0xFF111111), text2 = Color(0xFF4B5563), muted = Color(0xFF5F6B7A),
     // #58A8CF is a little light for focus states on white; this deeper sky/ocean blue keeps 3:1 contrast.
-    accent = Color(0xFF3C8DB8), separator = Color(0xFFDDE3EA), selectedFill = Color(0xFFE8EEF3),
+    accent = Color(0xFF3C8DB8), separator = Color(0xFFDDE3EA), cardOutline = Color(0xFF758A99), selectedFill = Color(0xFFE8EEF3),
     brandRed = Color(0xFFD0161F), error = Color(0xFFB3261E), handle = Color(0xFF1A73E8),
 )
 

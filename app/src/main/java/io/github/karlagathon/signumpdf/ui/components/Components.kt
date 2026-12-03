@@ -1,5 +1,7 @@
 package io.github.karlagathon.signumpdf.ui.components
 
+import androidx.compose.ui.graphics.asImageBitmap
+import android.graphics.Bitmap
 import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material.icons.outlined.KeyboardArrowDown
 import androidx.compose.material.icons.outlined.KeyboardArrowUp
@@ -142,23 +144,29 @@ fun Panel(modifier: Modifier = Modifier, outlined: Boolean = true, content: @Com
 }
 
 @Composable
-fun ActionTile(icon: ImageVector, label: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
+fun ActionTile(icon: ImageVector, label: String, onClick: () -> Unit, modifier: Modifier = Modifier,
+    enabled: Boolean = true, selected: Boolean = false, thumbnail: Bitmap? = null) {
     val c = LocalSignum.current
     val shape = RoundedCornerShape(Dims.tileRadius)
     Column(
         modifier
             .clip(shape)
-            .background(c.surface)
-            .border(Dims.border, c.separator, shape)
-            .clickable(role = Role.Button, onClickLabel = label, onClick = onClick)
+            .background(if (selected) c.selectedFill else c.surface)
+            .border(if (selected) 2.dp else Dims.border, if (selected) c.accent else if (enabled) c.cardOutline else c.separator, shape)
+            .semantics { this.selected = selected }
+            .clickable(enabled = enabled, role = Role.Button, onClickLabel = label, onClick = onClick)
             .heightIn(min = 92.dp)
             .padding(horizontal = 6.dp, vertical = 12.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
     ) {
-        Icon(icon, null, tint = c.text, modifier = Modifier.size(28.dp))
+        if (thumbnail != null) androidx.compose.foundation.Image(thumbnail.asImageBitmap(), null, Modifier.size(56.dp))
+        else Icon(icon, null, tint = if (enabled) c.text else c.muted, modifier = Modifier.size(28.dp))
+        if (thumbnail != null) Box(Modifier.size(16.dp)) {
+            if (selected) Icon(Icons.Outlined.Check, null, tint = c.accent, modifier = Modifier.fillMaxSize())
+        }
         Spacer(Modifier.size(8.dp))
-        Text(label, color = c.text, style = MaterialTheme.typography.labelLarge, textAlign = TextAlign.Center, maxLines = 2)
+        Text(label, color = if (enabled) c.text else c.muted, style = MaterialTheme.typography.labelLarge, textAlign = TextAlign.Center, maxLines = 2)
     }
 }
 
@@ -167,7 +175,7 @@ fun CategoryRow(icon: ImageVector, title: String, description: String? = null, m
     val c = LocalSignum.current
     val shape = RoundedCornerShape(Dims.tileRadius)
     Row(modifier.fillMaxWidth().heightIn(min = 60.dp).clip(shape).background(c.surface)
-        .border(Dims.border, c.separator, shape).clickable(role = Role.Button, onClick = onClick).padding(14.dp),
+        .border(Dims.border, c.cardOutline, shape).clickable(role = Role.Button, onClick = onClick).padding(14.dp),
         horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.CenterVertically) {
         Icon(icon, null, tint = c.text, modifier = Modifier.size(26.dp))
         Column(Modifier.weight(1f)) {

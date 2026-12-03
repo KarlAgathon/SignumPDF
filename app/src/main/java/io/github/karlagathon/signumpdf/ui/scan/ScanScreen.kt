@@ -39,6 +39,13 @@ import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.automirrored.outlined.ArrowForward
 import androidx.compose.material.icons.automirrored.outlined.RotateLeft
 import androidx.compose.material.icons.automirrored.outlined.RotateRight
+import androidx.compose.material.icons.outlined.Share
+import androidx.compose.material.icons.outlined.SaveAs
+import androidx.compose.material.icons.outlined.NoteAdd
+import androidx.compose.material.icons.outlined.PhotoCamera
+import androidx.compose.material.icons.outlined.Tune
+import androidx.compose.material.icons.outlined.Close
+import androidx.compose.material.icons.outlined.Description
 import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
@@ -87,6 +94,7 @@ import io.github.karlagathon.signumpdf.scan.ScanEnhance
 import io.github.karlagathon.signumpdf.scan.ScanFilter
 import io.github.karlagathon.signumpdf.scan.ScanSession
 import io.github.karlagathon.signumpdf.ui.App
+import io.github.karlagathon.signumpdf.ui.components.ActionTile
 import io.github.karlagathon.signumpdf.ui.components.Hint
 import io.github.karlagathon.signumpdf.ui.components.SButton
 import io.github.karlagathon.signumpdf.ui.components.SignumDialog
@@ -136,9 +144,9 @@ private fun straight(f: File, crop: FloatArray, rotation: Int, maxSide: Int): Bi
 
 internal data class ScanRender(val bitmap: Bitmap, val fallback: Boolean, val binary: Boolean)
 
-internal fun renderScanPage(page: ScanPage): ScanRender? {
+internal fun renderScanPage(page: ScanPage, maxSide: Int = Int.MAX_VALUE): ScanRender? {
     fun filter(file: File, crop: FloatArray): ScanRender? {
-        val source = straight(file, crop, page.rotation, Int.MAX_VALUE) ?: return null
+        val source = straight(file, crop, page.rotation, maxSide) ?: return null
         if (page.filter == ScanFilter.ORIGINAL) return ScanRender(source, false, false)
         val width = source.width
         val height = source.height
@@ -183,6 +191,8 @@ fun ScanScreen() {
     var pendingSave by rememberSaveable { mutableStateOf(false) }
     var googleError by remember { mutableStateOf<Int?>(null) }
     var leaveDialog by remember { mutableStateOf(false) }
+    var filterDraft by rememberSaveable { mutableStateOf<ScanFilter?>(null) }
+    var savedPages by remember { mutableStateOf<List<ScanPage>?>(null) }
     var discardDialog by remember { mutableStateOf(false) }
     var editor by remember { mutableStateOf(false) }
     var crop by remember { mutableStateOf(false) }
@@ -214,6 +224,10 @@ fun ScanScreen() {
                 }
                 val imported = files.map { ScanPage(it) }
                 if (target != null && target in before.indices) {
+                    withContext(Dispatchers.Default) {
+                        val validated = renderScanPage(imported.single()) ?: throw java.io.IOException()
+                        validated.bitmap.recycle()
+                    }
                     commit(before.toMutableList().apply { set(target, imported.single()) }, target)
                 } else commit(before + imported, before.size)
             } finally {
@@ -227,6 +241,7 @@ fun ScanScreen() {
         if (uris.isNotEmpty()) importPages(uris)
     }
     val launcher = rememberLauncherForActivityResult(ActivityResultContracts.StartIntentSenderForResult()) { result ->
+        if (!capturing) return@rememberLauncherForActivityResult
         val target = replacement
         replacement = null
         capturing = false
@@ -249,7 +264,8 @@ fun ScanScreen() {
         val options = GmsDocumentScannerOptions.Builder()
             .setGalleryImportAllowed(true)
             .setResultFormats(GmsDocumentScannerOptions.RESULT_FORMAT_JPEG)
-            .setScannerMode(GmsDocumentScannerOptions.SCANNER_MODE_FULL)
+            .setScannerMode(if (io.github.karlagathon.signumpdf.BuildConfig.SCAN_BASE_EXPERIMENT)
+                GmsDocumentScannerOptions.SCANNER_MODE_BASE else GmsDocumentScannerOptions.SCANNER_MODE_FULL)
         if (target != null) options.setPageLimit(1)
         GmsDocumentScanning.getClient(options.build()).getStartScanIntent(activity)
             .addOnSuccessListener {
@@ -297,6 +313,7 @@ fun ScanScreen() {
                         temp.delete()
                     }
                 }
+                savedPages = snapshot
                 App.toast(App.str(R.string.saved))
             }
         }
@@ -340,7 +357,13 @@ fun ScanScreen() {
         }
     }
 
-    fun exit() { if (pages.isEmpty()) App.back() else leaveDialog = true }
+    fun exit() {
+        if (capturing || pendingSave || App.busy != null) return
+        if (pages.isEmpty() || pages == savedPages) {
+            ScanSession.clear(ctx)
+            App.back()
+        } else leaveDialog = true
+    }
     BackHandler { exit() }
     var rendered by remember(page) { mutableStateOf<ScanRender?>(null) }
     var previewFailed by remember(page) { mutableStateOf(false) }
@@ -398,25 +421,30 @@ fun ScanScreen() {
                     Bigicon(Icons.AutoMirrored.Outlined.ArrowForward, stringResource(R.string.next), selected < pages.lastIndex) { index = selected + 1 }
                 }
                 if (preview?.fallback == true) Hint(stringResource(R.string.scan_gray_fallback))
-                Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                    ScanFilter.documentOrder.zip(listOf(R.string.scan_filter_bw, R.string.scan_filter_original, R.string.scan_filter_gray,
-                        R.string.f_enhanced_colour)).forEach { (filter, label) ->
-                        SButton(stringResource(label), { commit(pages.toMutableList().apply { set(selected, page.copy(filter = filter)) }, selected) },
-                            selected = page.filter == filter, outlined = false, enabled = !capturing && App.busy == null)
-                    }
-                }
-                val row = Modifier.fillMaxWidth().padding(top = 8.dp)
-                Row(row, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
-                    SButton(stringResource(R.string.scan_retake), { capture(selected) }, Modifier.weight(1f), enabled = !capturing && App.busy == null, outlined = false)
-                    SButton(stringResource(R.string.discard), { discardDialog = true }, Modifier.weight(1f), enabled = !capturing && App.busy == null, outlined = false)
-                    SButton(stringResource(R.string.scan_continue), { capture() }, Modifier.weight(1.35f), enabled = enabled, outlined = false)
-                }
-                Row(row.padding(bottom = 10.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    SButton(stringResource(R.string.share), { share() }, Modifier.weight(1f).testTag("scan_share"), enabled = enabled, outlined = false)
-                    SButton(stringResource(R.string.scan_save_to), {
+                val filterLabel = scanFilterLabels[page.filter] ?: if (page.filter == ScanFilter.BW) R.string.scan_filter_bw else R.string.f_enhanced_colour
+                Text(stringResource(if (preview?.fallback == true) R.string.scan_filter_gray else filterLabel),
+                    color = colors.accent, modifier = Modifier.padding(vertical = 8.dp))
+                val idle = !capturing && App.busy == null && !pendingSave && imageExport == null
+                val actions = listOf(
+                    ScanTile(Icons.Outlined.Share, R.string.share, "scan_share", enabled) { share() },
+                    ScanTile(Icons.Outlined.SaveAs, R.string.save_as, "scan_save", enabled) {
                         pendingSave = true
-                        save.launch(name())
-                    }, Modifier.weight(1f).testTag("scan_save"), enabled = enabled)
+                        runCatching { save.launch(name()) }.onFailure { pendingSave = false; App.fail(it) }
+                    },
+                    ScanTile(Icons.Outlined.NoteAdd, R.string.scan_continue, "scan_continue", idle) { capture() },
+                    ScanTile(Icons.Outlined.PhotoCamera, R.string.scan_rescan, "scan_rescan", idle) { capture(selected) },
+                    ScanTile(Icons.Outlined.Tune, R.string.scan_filters, "scan_filters", idle) { filterDraft = page.filter },
+                    ScanTile(Icons.Outlined.Close, R.string.cancel, "scan_cancel", idle) { exit() },
+                )
+                Column(Modifier.fillMaxWidth().padding(bottom = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    actions.chunked(2).forEach { pair ->
+                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            pair.forEach { action ->
+                                ActionTile(action.icon, stringResource(action.label), action.run,
+                                    Modifier.weight(1f).testTag(action.tag), enabled = action.enabled)
+                            }
+                        }
+                    }
                 }
             }
         }
@@ -426,14 +454,40 @@ fun ScanScreen() {
         Hint(stringResource(googleError ?: R.string.scan_capture_unavailable))
     }
     if (leaveDialog) SignumDialog(stringResource(R.string.scan_leave_title), { leaveDialog = false },
-        stringResource(R.string.discard), { ScanSession.clear(ctx); App.back() },
-        dismissLabel = stringResource(R.string.cancel)) { Hint(stringResource(R.string.scan_leave_text, pages.size)) }
+        stringResource(R.string.scan_discard_session), { ScanSession.clear(ctx); App.back() },
+        dismissLabel = stringResource(R.string.scan_keep_scanning)) { Hint(stringResource(R.string.scan_leave_text, pages.size)) }
     if (discardDialog) SignumDialog(stringResource(R.string.scan_remove_page), { discardDialog = false }, stringResource(R.string.discard), {
         discardDialog = false
         val next = pages.toMutableList().apply { removeAt(selected) }
         commit(next, selected.coerceAtMost((next.size - 1).coerceAtLeast(0)))
         if (next.isEmpty()) App.back()
     }, dismissLabel = stringResource(R.string.cancel)) { Hint(stringResource(R.string.scan_discard_current, selected + 1)) }
+
+    if (page != null) filterDraft?.let { draft ->
+        var thumbnails by remember(page) { mutableStateOf<Map<ScanFilter, Bitmap>>(emptyMap()) }
+        LaunchedEffect(page) {
+            thumbnails = withContext(Dispatchers.Default) {
+                val source = straight(page.file, page.crop, page.rotation, 256)
+                if (source == null) emptyMap() else ScanFilter.documentOrder.associateWith { Perspective.filter(source, it) }
+            }
+        }
+        SignumDialog(stringResource(R.string.scan_filters), { filterDraft = null },
+            confirmLabel = stringResource(R.string.done), onConfirm = {
+                if (draft != page.filter) commit(pages.toMutableList().apply { set(selected, page.copy(filter = draft)) }, selected)
+                filterDraft = null
+            }) {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                ScanFilter.documentOrder.chunked(2).forEach { pair ->
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        pair.forEach { filter ->
+                            ActionTile(Icons.Outlined.Description, stringResource(scanFilterLabels.getValue(filter)), { filterDraft = filter },
+                                Modifier.weight(1f), selected = draft == filter, thumbnail = thumbnails[filter])
+                        }
+                    }
+                }
+            }
+        }
+    }
 
     if (page != null && editor) SignumDialog(stringResource(R.string.scan_edit_page), { editor = false }) {
         fun update(next: ScanPage) { commit(pages.toMutableList().apply { set(selected, next) }, selected); editor = false }
@@ -453,6 +507,7 @@ fun ScanScreen() {
             }, selected)
             editor = false
         }, Modifier.fillMaxWidth())
+        SButton(stringResource(R.string.scan_remove_page), { editor = false; discardDialog = true }, Modifier.fillMaxWidth())
         if (selected > 0) SButton(stringResource(R.string.move_earlier), { move(selected - 1) }, Modifier.fillMaxWidth())
         if (selected < pages.lastIndex) SButton(stringResource(R.string.move_later), { move(selected + 1) }, Modifier.fillMaxWidth())
         for ((png, label) in listOf(false to R.string.scan_format_jpg, true to R.string.scan_format_png)) {
@@ -471,6 +526,15 @@ fun ScanScreen() {
         }, onCancel = { crop = false })
     }
 }
+
+private val scanFilterLabels = mapOf(
+    ScanFilter.DOCUMENT_BW to R.string.scan_filter_bw,
+    ScanFilter.ORIGINAL to R.string.scan_filter_original,
+    ScanFilter.GRAY to R.string.scan_filter_gray,
+    ScanFilter.SCAN to R.string.f_enhanced_colour,
+)
+
+private data class ScanTile(val icon: ImageVector, val label: Int, val tag: String, val enabled: Boolean, val run: () -> Unit)
 
 @Composable
 private fun ZoomImage(b: Bitmap, key: Any) {

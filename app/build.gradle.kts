@@ -12,8 +12,8 @@ android {
         applicationId = "io.github.karlagathon.signumpdf"
         minSdk = 26
         targetSdk = 35
-        versionCode = 12
-        versionName = "1.1.4"
+        versionCode = 13
+        versionName = "1.1.5"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
@@ -46,10 +46,12 @@ android {
             // Without the owner key the build is signed with the debug key and labelled TEST by CI, never Stable.
             signingConfig = if (hasReleaseKey) signingConfigs.getByName("signum") else signingConfigs.getByName("debug")
             buildConfigField("boolean", "OWNER_SIGNED", hasReleaseKey.toString())
+            buildConfigField("boolean", "SCAN_BASE_EXPERIMENT", "false")
         }
         getByName("debug") {
             applicationIdSuffix = ".debug"
             buildConfigField("boolean", "OWNER_SIGNED", "false")
+            buildConfigField("boolean", "SCAN_BASE_EXPERIMENT", (project.findProperty("signumScanBase") == "true").toString())
         }
     }
     compileOptions {
