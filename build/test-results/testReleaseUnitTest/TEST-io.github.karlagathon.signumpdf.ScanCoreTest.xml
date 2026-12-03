@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.github.karlagathon.signumpdf.ScanCoreTest" tests="11" skipped="0" failures="0" errors="0" timestamp="2026-12-03T17:18:27" hostname="runnervm5g69j" time="1.562">
+  <properties/>
+  <testcase name="bookSplitsIntoTwoHalves" classname="io.github.karlagathon.signumpdf.ScanCoreTest" time="0.002"/>
+  <testcase name="filterOrderAndLegacySessionNamesStayConsistent" classname="io.github.karlagathon.signumpdf.ScanCoreTest" time="0.001"/>
+  <testcase name="documentFilterRetainsPaleFineTableRulesOrFallsBack" classname="io.github.karlagathon.signumpdf.ScanCoreTest" time="0.169"/>
+  <testcase name="continuousCaptureWaitsForPageTurnAndStability" classname="io.github.karlagathon.signumpdf.ScanCoreTest" time="0.001"/>
+  <testcase name="idCardFrontAndBackOnOneA4Page" classname="io.github.karlagathon.signumpdf.ScanCoreTest" time="0.048"/>
+  <testcase name="findsPageOnDarkDesk" classname="io.github.karlagathon.signumpdf.ScanCoreTest" time="0.627"/>
+  <testcase name="findsWhitePageOnLightDeskNotTheDeskEdgeOrTableLines" classname="io.github.karlagathon.signumpdf.ScanCoreTest" time="0.329"/>
+  <testcase name="documentFilterKeepsThinGlyphsBlackOnShadowedPaper" classname="io.github.karlagathon.signumpdf.ScanCoreTest" time="0.05"/>
+  <testcase name="nothingOnAnEmptyDesk" classname="io.github.karlagathon.signumpdf.ScanCoreTest" time="0.143"/>
+  <testcase name="scanLookMakesShadowedPaperWhiteAndKeepsInkDark" classname="io.github.karlagathon.signumpdf.ScanCoreTest" time="0.186"/>
+  <testcase name="documentFilterKeepsPreprocessedBlackWhiteWithoutRetoning" classname="io.github.karlagathon.signumpdf.ScanCoreTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
