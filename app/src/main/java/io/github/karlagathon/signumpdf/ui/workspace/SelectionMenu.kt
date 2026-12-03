@@ -118,10 +118,10 @@ fun SelectionMenu(
         if (canEdit) HorizontalDivider(color = c.separator)
         // compact second row so the menu covers as little of the page as possible
         Row(Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 2.dp), verticalAlignment = Alignment.CenterVertically) {
+            if (canCopy) MenuRow(Icons.Outlined.ContentCopy, stringResource(R.string.sel_copy_short), onCopy)
             if (canEdit) MenuRow(Icons.Outlined.Edit, stringResource(R.string.sel_edit_short), onEdit)
             if (canEdit) MenuRow(Icons.Outlined.TextFields, stringResource(R.string.text_change_case), onCase)
             if (canEdit) MenuRow(Icons.Outlined.Backspace, stringResource(R.string.sel_erase_short), onErase)
-            if (canCopy) MenuRow(Icons.Outlined.ContentCopy, stringResource(R.string.sel_copy_short), onCopy)
             if (canPrint) MenuRow(Icons.Outlined.Print, stringResource(R.string.print_selection), onPrint)
             if (canCopy) MenuRow(Icons.AutoMirrored.Outlined.VolumeUp, stringResource(if (speaking) R.string.sel_stop_short else R.string.sel_read_short), onSpeak)
             if (canCopy) MenuRow(Icons.Outlined.Translate, stringResource(R.string.translate), onTranslate)

@@ -198,7 +198,7 @@ fun AppRoot() {
             Screen.Signatures -> SignatureLibraryScreen(pickMode = false, onPicked = {})
             Screen.Create -> CreateScreen()
             Screen.Convert -> ConvertScreen()
-            Screen.Scan -> ScanScreen()
+            Screen.Scan -> androidx.compose.runtime.key(App.scanEntry) { ScanScreen() }
             is Screen.Workspace -> WorkspaceScreen(top)
             is Screen.Pages -> PagesScreen(top.sessionId)
             is Screen.SmartRead -> SmartReadScreen(top.sessionId, top.autoPlay)

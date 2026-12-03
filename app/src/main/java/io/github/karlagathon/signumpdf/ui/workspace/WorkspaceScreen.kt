@@ -438,14 +438,7 @@ fun WorkspaceScreen(scr: Screen.Workspace) {
         }
     }
 
-    fun onLongPress(page: Int, x: Float, y: Float) {
-        loadScan(page) { sc ->
-            val run = sc.runs.firstOrNull { it.bounds.contains(x, y, 2f) } ?: return@loadScan
-            val cm = ctx.getSystemService(android.content.ClipboardManager::class.java)
-            cm?.setPrimaryClip(android.content.ClipData.newPlainText("text", run.text))
-            App.toast(App.str(R.string.line_copied))
-        }
-    }
+
 
     val cb = PageCallbacks(
         onTap = ::onTap,

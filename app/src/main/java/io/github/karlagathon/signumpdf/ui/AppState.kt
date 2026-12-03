@@ -62,7 +62,11 @@ object App {
 
     val top: Screen get() = stack.last()
 
+    var scanEntry by mutableStateOf(0L)
+        private set
+
     fun go(s: Screen) {
+        if (s == Screen.Scan) scanEntry++
         if (s is Screen.Pages || s is Screen.SmartRead) {
             val session = Sessions.get(if (s is Screen.Pages) s.sessionId else (s as Screen.SmartRead).sessionId) ?: return
             if (session.pendingRedaction) { info = str(R.string.redact_pending_text); return }

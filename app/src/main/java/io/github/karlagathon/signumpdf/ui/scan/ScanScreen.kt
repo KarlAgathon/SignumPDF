@@ -208,15 +208,14 @@ fun ScanScreen() {
     val colors = LocalSignum.current
     val restored = remember { ScanSession.restore(ctx) }
     var pages by remember { mutableStateOf(restored.pages.map { it.toPage() }) }
-    var provider by remember { mutableStateOf(restored.provider) }
-    var chooser by rememberSaveable { mutableStateOf(false) }
+    var provider by rememberSaveable { mutableStateOf(restored.provider.takeIf { restored.pages.isNotEmpty() }) }
+    var chooser by rememberSaveable { mutableStateOf(restored.pages.isEmpty() && !restored.needsReview) }
     var internalCamera by rememberSaveable { mutableStateOf(false) }
     var scanKind by rememberSaveable { mutableStateOf(ScanKind.DOCUMENT) }
     var reviewRecovery by rememberSaveable { mutableStateOf(restored.needsReview) }
     var selectingTarget by rememberSaveable { mutableStateOf<Int?>(null) }
     var index by rememberSaveable { mutableIntStateOf(0) }
     var replacement by rememberSaveable { mutableStateOf<Int?>(null) }
-    var started by rememberSaveable { mutableStateOf(false) }
     var capturing by rememberSaveable { mutableStateOf(false) }
     var pendingSave by rememberSaveable { mutableStateOf(false) }
     var googleError by remember { mutableStateOf<Int?>(null) }
@@ -343,13 +342,6 @@ fun ScanScreen() {
                 replacement = null
                 googleError = R.string.scan_capture_unavailable
             }
-    }
-
-    LaunchedEffect(Unit) {
-        if (!started) {
-            started = true
-            if (pages.isEmpty() && !reviewRecovery && provider == null) capture()
-        }
     }
 
     if (reviewRecovery) {
