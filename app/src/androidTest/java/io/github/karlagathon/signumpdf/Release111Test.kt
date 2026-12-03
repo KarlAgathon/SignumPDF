@@ -105,6 +105,8 @@ class Release111Test {
         for (id in listOf(R.string.home_open_pdf, R.string.home_edit_pdf, R.string.home_sign_pdf, R.string.home_print_pdf)) {
             rule.onNode(hasText(ctx.getString(id)) and hasClickAction()).assertExists()
         }
+        ui { App.toast("Test notification") }
+        rule.waitUntil(5_000) { rule.onAllNodesWithText("Test notification").fetchSemanticsNodes().isNotEmpty() }
         rule.onNodeWithTag("home_speed_dial").performClick()
         for (id in listOf(R.string.quick_new_pdf, R.string.quick_gallery, R.string.quick_merge, R.string.quick_convert)) {
             rule.onNode(hasText(ctx.getString(id)) and hasClickAction()).assertExists()

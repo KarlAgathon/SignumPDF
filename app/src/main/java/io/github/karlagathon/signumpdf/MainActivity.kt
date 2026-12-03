@@ -147,7 +147,8 @@ fun AppRoot() {
         }
         SnackbarHost(
             App.snack,
-            Modifier.align(Alignment.BottomCenter).windowInsetsPadding(WindowInsets.navigationBars).padding(bottom = 72.dp, start = 12.dp, end = 12.dp),
+            Modifier.align(Alignment.BottomCenter).windowInsetsPadding(WindowInsets.navigationBars)
+                .padding(bottom = 72.dp, start = 12.dp, end = if (top == Screen.Home) 78.dp else 12.dp),
         ) { data -> Snackbar(containerColor = c.surface2, contentColor = c.text) { Text(data.visuals.message) } }
 
         App.busy?.let { b -> ProgressDialog(b.text, b.fraction, b.cancel) }

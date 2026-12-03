@@ -280,7 +280,10 @@ fun HomeScreen() {
                         }
                     }
                     Box(Modifier.size(54.dp).clip(androidx.compose.foundation.shape.CircleShape)
-                        .background(c.accent).clickable { speedDial = !speedDial }.testTag("home_speed_dial"), contentAlignment = Alignment.Center) {
+                        .background(c.accent).clickable {
+                            if (!speedDial) App.snack.currentSnackbarData?.dismiss()
+                            speedDial = !speedDial
+                        }.testTag("home_speed_dial"), contentAlignment = Alignment.Center) {
                         Icon(if (speedDial) Icons.Outlined.Close else Icons.Outlined.Add,
                             stringResource(if (speedDial) R.string.close else R.string.quick_actions), tint = c.background)
                     }
