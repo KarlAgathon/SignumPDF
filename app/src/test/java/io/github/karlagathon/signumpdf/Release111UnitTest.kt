@@ -537,8 +537,11 @@ class Release111UnitTest {
             val o = keys(File(res, "$lang/strings.xml"))
             val missing = en.keys.filter { it != "app_name" && it !in o }
             assertTrue("$lang missing: $missing", missing.isEmpty())
-            val ph = Regex("%\\d\\$[sdf+]|%[sd]")
-            val bad = en.filter { (k, v) -> o[k] != null && ph.findAll(v).map { it.value }.toSet() != ph.findAll(o[k]!!).map { it.value }.toSet() }.keys
+            val ph = Regex("""%(?:\d+\$)?[+\-0 ]*(?:\.\d+)?[sdf]""")
+            val bad = en.filter { (k, v) ->
+                o[k] != null && ph.findAll(v).map { it.value }.toList().sorted() !=
+                    ph.findAll(o.getValue(k)).map { it.value }.toList().sorted()
+            }.keys
             assertTrue("$lang placeholders differ: $bad", bad.isEmpty())
         }
         // built-in stamps are translated

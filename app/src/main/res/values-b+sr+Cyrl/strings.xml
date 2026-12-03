@@ -372,7 +372,7 @@
     <string name="splitting">Раздвајање...</string>
     <string name="start">Покрени</string>
     <string name="strikeout">Прецртано</string>
-    <string name="stroke_width">ширина реда:% 1$. 1f pt</string>
+    <string name="stroke_width">Дебљина линије: %1$.1f pt</string>
     <string name="t_convert">Претвори</string>
     <string name="t_create">Направи</string>
     <string name="t_edit">Уређивање</string>
