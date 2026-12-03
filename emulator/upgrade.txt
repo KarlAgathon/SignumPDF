@@ -1,0 +1,21 @@
+Performing Streamed Install
+Success
+    versionName=1.1.1
+Starting: Intent { cmp=io.github.karlagathon.signumpdf/.MainActivity }
+Status: ok
+LaunchState: COLD
+Activity: io.github.karlagathon.signumpdf/.MainActivity
+TotalTime: 4293
+WaitTime: 4305
+Complete
+Performing Streamed Install
+Success
+    versionName=1.1.5
+Starting: Intent { cmp=io.github.karlagathon.signumpdf/.MainActivity }
+Status: ok
+LaunchState: COLD
+Activity: io.github.karlagathon.signumpdf/.MainActivity
+TotalTime: 3639
+WaitTime: 3653
+Complete
+update from 1.1.1: OK
