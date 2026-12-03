@@ -53,6 +53,11 @@ import androidx.compose.material.icons.outlined.FlashOn
 import androidx.compose.material.icons.outlined.PhotoLibrary
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.foundation.layout.wrapContentSize
+import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -325,14 +330,15 @@ fun CameraScan(
                 listOf(ScanKind.WHITEBOARD to R.string.scan_kind_whiteboard, ScanKind.BOOK to R.string.scan_kind_book, ScanKind.DOCUMENT to R.string.scan_kind_doc,
                     ScanKind.CARD to R.string.scan_kind_card, ScanKind.BUSINESS to R.string.scan_kind_business).forEach { (k, l) ->
                     Text(stringResource(l), color = if (k == kind) c.accent else Color.White, fontSize = 16.sp, fontWeight = if (k == kind) FontWeight.SemiBold else FontWeight.Normal,
-                        modifier = Modifier.clickable { onKind(k) }.padding(4.dp))
+                        modifier = Modifier.clickable(role = Role.Button) { onKind(k) }.sizeIn(minWidth = 48.dp, minHeight = 48.dp).wrapContentSize().padding(4.dp))
                 }
             }
             Row(Modifier.fillMaxWidth().windowInsetsPadding(WindowInsets.navigationBars).padding(horizontal = 24.dp, vertical = 14.dp),
                 verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
                 IconButton(onClick = onGallery, enabled = !capturing && !finishing) { Icon(Icons.Outlined.PhotoLibrary, stringResource(R.string.gallery), tint = Color.White, modifier = Modifier.size(30.dp)) }
                 // shutter with the "steady" progress ring for auto capture
-                Box(Modifier.size(78.dp).clickable(enabled = !capturing && !finishing) { shoot(true) }.testTag("shutter"), contentAlignment = Alignment.Center) {
+                val shutterLabel = stringResource(R.string.nav_scan)
+                Box(Modifier.size(78.dp).semantics { contentDescription = shutterLabel }.clickable(role = Role.Button, enabled = !capturing && !finishing) { shoot(true) }.testTag("shutter"), contentAlignment = Alignment.Center) {
                     Canvas(Modifier.fillMaxSize()) {
                         drawCircle(Color.White, size.minDimension / 2 - 3.dp.toPx(), style = Stroke(4.dp.toPx()))
                         drawCircle(Color(0xFFDDDDDD), size.minDimension / 2 - 10.dp.toPx())

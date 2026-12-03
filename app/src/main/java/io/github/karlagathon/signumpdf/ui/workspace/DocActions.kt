@@ -105,7 +105,10 @@ class DocActions(val st: WsState, val ctx: Context) {
     /** Save as in another format: the current version (with everything placed on it) converted and written. */
     fun saveAsFormat(fmt: String) {
         if (!redactionGate()) return
-        if (fmt != "pdf") closeAfterSave = false
+        if (fmt != "pdf") {
+            closeAfterSave = false
+            if (s.info?.canCopy != true) { st.dialog = Dlg.Restricted; return }
+        }
         when (fmt) {
             "pdf" -> { saveAs(); return }
             "txt" -> { exportText(); return }
@@ -121,7 +124,7 @@ class DocActions(val st: WsState, val ctx: Context) {
         }
         pendingAny = { uri ->
             App.launchBusy(App.str(R.string.exporting), Diagnostics.Operation.EXPORT) {
-                val pdf = s.exportCurrent(ctx, stampSignatures = false)
+                val pdf = s.authorizedWorkingCopy(ctx, DocumentAccess.COPY)
                 val r = withContext(Dispatchers.IO) {
                     runCatching {
                         val out = File(ctx.cacheDir, "export/conv_${System.nanoTime()}_$name").apply { parentFile?.mkdirs() }
@@ -262,26 +265,29 @@ class DocActions(val st: WsState, val ctx: Context) {
     }
 
     fun exportImages(png: Boolean, dpi: Int) {
+        if (s.info?.canCopy != true) { st.dialog = Dlg.Restricted; return }
         if (!redactionGate()) return
         pendingZip = { uri ->
             App.launchBusy(App.str(R.string.exporting)) {
-                val pdf = s.exportCurrent(ctx, stampSignatures = false)
+                val pdf = s.authorizedWorkingCopy(ctx, DocumentAccess.COPY)
                 withContext(Dispatchers.IO) {
                     val zip = File(ctx.cacheDir, "export/pages_${System.nanoTime()}.zip")
-                    PageRenderer(pdf).use { r ->
-                        PdfTools.renderPagesToZip(pdf, zip, s.geoms.indices.toList(), png, dpi) { p, d ->
-                            val g = s.geoms[p]; val k = d / 72f
-                            val w = (g.width * k).roundToInt(); val h = (g.height * k).roundToInt()
-                            val bmp = r.renderBlocking(p, w, h, print = true)
-                            if (!png && bmp != null) {
-                                // JPEG has no alpha: flatten onto an intentional white background
-                                val opaque = android.graphics.Bitmap.createBitmap(bmp.width, bmp.height, android.graphics.Bitmap.Config.RGB_565)
-                                android.graphics.Canvas(opaque).apply { drawColor(android.graphics.Color.WHITE); drawBitmap(bmp, 0f, 0f, null) }
-                                opaque
-                            } else bmp
+                    try {
+                        PageRenderer(pdf).use { r ->
+                            PdfTools.renderPagesToZip(pdf, zip, s.geoms.indices.toList(), png, dpi) { p, d ->
+                                val g = s.geoms[p]; val k = d / 72f
+                                val w = (g.width * k).roundToInt(); val h = (g.height * k).roundToInt()
+                                val bmp = r.renderBlocking(p, w, h, print = true)
+                                if (!png && bmp != null) {
+                                    // JPEG has no alpha: flatten onto an intentional white background
+                                    val opaque = android.graphics.Bitmap.createBitmap(bmp.width, bmp.height, android.graphics.Bitmap.Config.RGB_565)
+                                    android.graphics.Canvas(opaque).apply { drawColor(android.graphics.Color.WHITE); drawBitmap(bmp, 0f, 0f, null) }
+                                    opaque
+                                } else bmp
+                            }
                         }
-                    }
-                    FileIO.writeToUri(ctx, zip, uri); zip.delete(); pdf.delete()
+                        FileIO.writeToUri(ctx, zip, uri)
+                    } finally { zip.delete(); pdf.delete() }
                 }
                 App.toast(App.str(R.string.exported))
             }
@@ -316,7 +322,8 @@ class DocActions(val st: WsState, val ctx: Context) {
                 val n = withContext(Dispatchers.IO) {
                     val zip = File(ctx.cacheDir, "export/images_${System.nanoTime()}.zip").apply { parentFile?.mkdirs() }
                     s.requireReadableOutput()
-                    val n = PdfTools.extractImages(s.current.rev, zip)
+                    val source = s.authorizedWorkingCopy(ctx, DocumentAccess.COPY)
+                    val n = try { PdfTools.extractImages(source, zip) } finally { source.delete() }
                     FileIO.writeToUri(ctx, zip, uri); zip.delete(); n
                 }
                 App.toast(App.str(R.string.images_extracted, n))
@@ -952,14 +959,15 @@ class DocActions(val st: WsState, val ctx: Context) {
         if (!redactionGate()) return
         val (name, mime) = when (kind) { "fdf" -> "$base.fdf" to "application/vnd.fdf"; "xml" -> "$base.xml" to "text/xml"; else -> "$base.xfdf" to "application/vnd.adobe.xfdf" }
         pendingAny = { uri ->
-            App.launchBusy(App.str(R.string.exporting)) {
-                val pdf = s.exportCurrent(ctx, stampSignatures = false)
+            App.launchBusy(App.str(R.string.exporting), Diagnostics.Operation.EXPORT) {
+                val pdf = s.authorizedWorkingCopy(ctx, DocumentAccess.COPY)
                 val r = withContext(Dispatchers.IO) { runCatching {
                     val out = File(ctx.cacheDir, "export/fd_${System.nanoTime()}_$name")
                     io.github.karlagathon.signumpdf.pdf.FormData.export(pdf, out, kind, s.name)
                     FileIO.writeToUri(ctx, out, uri); out.delete()
                 }.also { pdf.delete() } }
-                App.toast(App.str(if (r.isSuccess) R.string.exported else R.string.export_failed))
+                r.getOrThrow()
+                App.toast(App.str(R.string.exported))
             }
         }
         anyLauncher(name, mime)

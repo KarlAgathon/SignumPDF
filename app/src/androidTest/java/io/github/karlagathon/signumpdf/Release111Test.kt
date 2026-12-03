@@ -111,6 +111,8 @@ class Release111Test {
         for (id in listOf(R.string.home_open_pdf, R.string.home_edit_pdf, R.string.home_sign_pdf, R.string.home_print_pdf, R.string.nav_scan, R.string.more)) {
             rule.onNode(hasText(ctx.getString(id)) and hasClickAction()).assertExists()
         }
+        rule.onNodeWithText(ctx.getString(R.string.save_as)).assertIsNotEnabled()
+        rule.onNodeWithText(ctx.getString(R.string.export)).assertIsNotEnabled()
         ui { App.toast("Test notification") }
         rule.waitUntil(5_000) { rule.onAllNodesWithText("Test notification").fetchSemanticsNodes().isNotEmpty() }
         rule.onNode(hasText(ctx.getString(R.string.more)) and hasClickAction()).performClick()
@@ -279,6 +281,48 @@ class Release111Test {
             rule.waitUntil(5000) { App.top == Screen.Home }
             assertTrue(ScanSession.load(ctx).isEmpty())
         }
+    }
+
+    @Test fun protectedDraftReauthenticatesAndRestoresHistory() = kotlinx.coroutines.runBlocking {
+        val root = File(ctx.filesDir, "drafts")
+        val dir = File(root, java.util.UUID.randomUUID().toString()).apply { mkdirs() }
+        val original = File(dir, "rev_0.pdf")
+        val edited = File(dir, "rev_1.pdf")
+        val source = File(dir, "source.pdf")
+        val tools = io.github.karlagathon.signumpdf.pdf.PdfTools
+        try {
+            tools.textToPdf("Before recovery", original)
+            tools.textToPdf("After recovery", edited)
+            tools.protect(original, source, "reader-test", "owner-test", false, false, true)
+            fun entry(file: File) = org.json.JSONObject().put("rev", file.name).put("ov", org.json.JSONArray())
+            val data = entry(edited).put("version", 2).put("name", "fixture.pdf")
+                .put("history", org.json.JSONArray().put(entry(original)).put(entry(edited)))
+                .put("pointer", 1).put("saved", 0)
+            File(dir, "previous.json").writeText(data.toString())
+            File(dir, "draft.json").writeText("{")
+            val request = Sessions.recoverDraft(ctx, dir.name) as io.github.karlagathon.signumpdf.data.OpenResult.NeedPassword
+            assertTrue(Sessions.unlock(request.pending, "wrong-test") is io.github.karlagathon.signumpdf.data.OpenResult.NeedPassword)
+            val restored = Sessions.unlock(request.pending, "reader-test") as io.github.karlagathon.signumpdf.data.OpenResult.Ok
+            val session = restored.session
+            assertTrue(session.partialHistory && session.dirty && session.canUndo)
+            assertFalse(requireNotNull(session.info).canCopy)
+            val output = session.protectedCopy(ctx, false)
+            try {
+                assertTrue(PdfEngine.needsPassword(output))
+                PdfEngine.withDoc(output, "owner-test") {
+                    assertTrue(it.currentAccessPermission.isOwnerPermission)
+                    assertTrue(PDFTextStripper().getText(it).contains("After recovery"))
+                }
+            } finally { output.delete() }
+            session.undo()
+            assertTrue(session.canRedo && !session.dirty)
+            session.redo()
+            assertTrue(session.dirty)
+        } finally {
+            Sessions.close(dir.name)
+            dir.deleteRecursively()
+        }
+        Unit
     }
 
     @Test fun openCvProcessesSyntheticReceiptAtCaptureResolution() {
