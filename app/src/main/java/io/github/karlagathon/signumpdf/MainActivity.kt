@@ -168,6 +168,20 @@ private fun LanguageSetup() {
 fun AppRoot() {
     val c = LocalSignum.current
     val top = App.top
+    if (Diagnostics.enabled) LaunchedEffect(top) {
+        Diagnostics.navigate(when (top) {
+            Screen.Home -> Diagnostics.Route.HOME
+            Screen.Tools -> Diagnostics.Route.TOOLS
+            Screen.Settings -> Diagnostics.Route.SETTINGS
+            Screen.Scan -> Diagnostics.Route.SCAN
+            is Screen.Workspace -> Diagnostics.Route.WORKSPACE
+            is Screen.Pages -> Diagnostics.Route.PAGES
+            is Screen.SmartRead -> Diagnostics.Route.READ
+            Screen.Convert -> Diagnostics.Route.CONVERT
+            is Screen.Tool -> Diagnostics.Route.FILE_TOOL
+            else -> Diagnostics.Route.OTHER
+        })
+    }
     BackHandler(enabled = App.stack.size > 1 && top !is Screen.Workspace) { App.back() }
     Box(Modifier.fillMaxSize().background(c.background)) {
         when (top) {

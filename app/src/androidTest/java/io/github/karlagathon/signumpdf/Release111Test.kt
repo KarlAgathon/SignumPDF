@@ -334,6 +334,30 @@ class Release111Test {
         ui { ScanSession.clear(ctx); App.home() }
     }
 
+    @Test fun z_localDiagnosticReportRejectsPrivateExceptionContent() {
+        val activity = rule.activity
+        val diagnostic = io.github.karlagathon.signumpdf.diagnostics.Diagnostics
+        val secrets = listOf("private-filename.pdf", "content://secret/document", "UNIQUE_API_KEY_123")
+        try {
+            ui {
+                diagnostic.setEnabled(activity, true)
+                diagnostic.clear(activity)
+                diagnostic.failure(java.io.IOException(secrets.joinToString("\n")))
+                val ticket = diagnostic.begin(io.github.karlagathon.signumpdf.diagnostics.Diagnostics.Operation.PDF_SAVE)
+                diagnostic.finish(ticket, io.github.karlagathon.signumpdf.diagnostics.Diagnostics.Outcome.CANCELLED)
+                diagnostic.stop()
+            }
+            val report = kotlinx.coroutines.runBlocking {
+                diagnostic.report(io.github.karlagathon.signumpdf.diagnostics.Diagnostics.Coverage.DAY, false)
+            }
+            assertTrue(report.contains("handled_IO_FAILURE=1"))
+            assertTrue(report.contains("PDF_SAVE success=0 failure=0 cancelled=1"))
+            for (secret in secrets) assertFalse(report.contains(secret))
+        } finally {
+            ui { diagnostic.setEnabled(activity, false); diagnostic.clear(activity) }
+        }
+    }
+
 }
 
 private fun androidx.compose.ui.test.junit4.AndroidComposeTestRule<*, *>.onAllNodesWithContentDescription(d: String) =

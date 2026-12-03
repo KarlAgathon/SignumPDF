@@ -246,6 +246,7 @@ fun ScanScreen() {
         val target = replacement
         replacement = null
         capturing = false
+        Diagnostics.externalScanReturned(result.resultCode == android.app.Activity.RESULT_OK)
         if (result.resultCode == android.app.Activity.RESULT_OK) {
             val uris = GmsDocumentScanningResult.fromActivityResultIntent(result.data)?.pages?.map { it.imageUri }.orEmpty()
             if (uris.isEmpty()) googleError = R.string.scan_capture_unavailable
@@ -270,7 +271,8 @@ fun ScanScreen() {
         if (target != null) options.setPageLimit(1)
         GmsDocumentScanning.getClient(options.build()).getStartScanIntent(activity)
             .addOnSuccessListener {
-                runCatching { launcher.launch(IntentSenderRequest.Builder(it).build()) }.onFailure {
+                runCatching { launcher.launch(IntentSenderRequest.Builder(it).build()) }
+                    .onSuccess { Diagnostics.externalScanOpened() }.onFailure {
                     capturing = false
                     replacement = null
                     googleError = R.string.scan_capture_unavailable

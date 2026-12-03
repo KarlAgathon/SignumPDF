@@ -80,7 +80,7 @@ class DocActions(val st: WsState, val ctx: Context) {
 
     fun saveToLocal(folder: File, name: String) {
         if (!redactionGate()) return
-        App.launchBusy(App.str(R.string.saving)) {
+        App.launchBusy(App.str(R.string.saving), Diagnostics.Operation.PDF_SAVE) {
             val out = s.exportCurrent(ctx, stampSignatures = !Prefs.flattenOnSave)
             try {
                 withContext(Dispatchers.IO) {
@@ -110,7 +110,7 @@ class DocActions(val st: WsState, val ctx: Context) {
             else -> "$base.jpg" to "image/jpeg"
         }
         pendingAny = { uri ->
-            App.launchBusy(App.str(R.string.exporting)) {
+            App.launchBusy(App.str(R.string.exporting), Diagnostics.Operation.EXPORT) {
                 val pdf = s.exportCurrent(ctx, stampSignatures = false)
                 val r = withContext(Dispatchers.IO) {
                     runCatching {
@@ -143,7 +143,7 @@ class DocActions(val st: WsState, val ctx: Context) {
 
     /** Writes the current version. Never reports success before the write and a re-open check succeeded. */
     fun saveTo(uri: Uri, newCopy: Boolean) {
-        App.launchBusy(App.str(R.string.saving)) {
+        App.launchBusy(App.str(R.string.saving), Diagnostics.Operation.PDF_SAVE) {
             val enc = if (keepProtection) s.password else null
             val out = s.exportCurrent(ctx, stampSignatures = !Prefs.flattenOnSave, encryptWith = enc)
             withContext(Dispatchers.IO) {
@@ -166,7 +166,7 @@ class DocActions(val st: WsState, val ctx: Context) {
 
     fun share() {
         if (!redactionGate()) return
-        App.launchBusy(App.str(R.string.preparing)) {
+        App.launchBusy(App.str(R.string.preparing), Diagnostics.Operation.SHARE_PREPARE) {
             val out = s.exportCurrent(ctx, stampSignatures = !Prefs.flattenOnSave)
             val staged = withContext(Dispatchers.IO) { FileIO.stageForShare(ctx, out, "$base.pdf").also { out.delete() } }
             App.activity?.startActivity(FileIO.shareIntent(ctx, listOf(staged), "application/pdf"))
@@ -319,7 +319,7 @@ class DocActions(val st: WsState, val ctx: Context) {
     }
 
     fun runOcr(pages: List<Int>, output: OcrOutput, force: Boolean) {
-        App.launchBusy(App.str(R.string.ocr_running)) {
+        App.launchBusy(App.str(R.string.ocr_running), Diagnostics.Operation.OCR) {
             val lines = HashMap<Int, List<OcrLine>>()
             var skipped = 0
             val confs = ArrayList<Float>()
@@ -383,7 +383,7 @@ class DocActions(val st: WsState, val ctx: Context) {
     }
 
     fun compress(level: CompressLevel) {
-        App.launchBusy(App.str(R.string.compressing)) {
+        App.launchBusy(App.str(R.string.compressing), Diagnostics.Operation.COMPRESS) {
             val src = s.exportCurrent(ctx, stampSignatures = !Prefs.flattenOnSave)
             val out = File(ctx.cacheDir, "export/compressed_${System.nanoTime()}.pdf")
             val changed = withContext(Dispatchers.IO) { PdfTools.compress(src, out, level) }
@@ -698,7 +698,7 @@ class DocActions(val st: WsState, val ctx: Context) {
     /** Writes the edited selection: new text replaces the selected part of the first line, other selected parts are removed. */
     fun saveSelectionEdit(d: Dlg.EditSel, newText: String, format: io.github.karlagathon.signumpdf.pdf.TextFormat?) {
         val clean = newText.replace('\n', ' ')
-        App.launchBusy(App.str(R.string.applying), Diagnostics.Operation.PDF_EDIT) {
+        App.launchBusy(App.str(R.string.applying), if (d.caseOnly) Diagnostics.Operation.TEXT_CASE else Diagnostics.Operation.PDF_EDIT) {
             var res: io.github.karlagathon.signumpdf.pdf.EditResult? = null
             s.commitNative { src, out ->
                 if (d.revision != null && src != d.revision) throw io.github.karlagathon.signumpdf.pdf.UnsupportedEditException("text changed")

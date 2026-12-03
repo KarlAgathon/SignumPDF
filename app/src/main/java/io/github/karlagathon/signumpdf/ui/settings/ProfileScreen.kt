@@ -1,5 +1,6 @@
 package io.github.karlagathon.signumpdf.ui.settings
 
+import io.github.karlagathon.signumpdf.diagnostics.Diagnostics
 import androidx.compose.ui.platform.testTag
 import android.graphics.Bitmap
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -215,7 +216,7 @@ fun ProfileScreen() {
 
     if (askBackup) PasswordTwice(stringResource(R.string.backup_create), stringResource(R.string.backup_pw_hint), { askBackup = false }) { pw ->
         askBackup = false
-        App.launchBusy(App.str(R.string.backup_making)) {
+        App.launchBusy(App.str(R.string.backup_making), Diagnostics.Operation.BACKUP) {
             val b = withContext(Dispatchers.IO) { runCatching { Backup.create(ctx, pw.toCharArray()) }.getOrNull() }
             if (b == null) App.toast(App.str(R.string.err_generic))
             else { backupPw = b; saveBackup.launch("Signum-backup-" + SimpleDateFormat("yyyy-MM-dd", Locale.US).format(Date()) + ".signumbak") }
@@ -224,7 +225,7 @@ fun ProfileScreen() {
     restoreBytes?.let { data ->
         var pw by remember { mutableStateOf("") }
         SignumDialog(stringResource(R.string.backup_restore), { restoreBytes = null }, stringResource(R.string.backup_restore), {
-            io.github.karlagathon.signumpdf.ui.lock.AppLock.confirmIfLocked { App.launchBusy(App.str(R.string.backup_restoring)) {
+            io.github.karlagathon.signumpdf.ui.lock.AppLock.confirmIfLocked { App.launchBusy(App.str(R.string.backup_restoring), Diagnostics.Operation.RESTORE) {
                 val r = withContext(Dispatchers.IO) { runCatching { Backup.restore(ctx, data, pw.toCharArray()) } }
                 r.onSuccess { res -> restoreBytes = null; name = Prefs.profileName; email = Prefs.profileEmail; photo = Prefs.profilePhoto
                     App.toast(App.str(R.string.backup_restored, res.signatures, res.certificates, res.myData)) }

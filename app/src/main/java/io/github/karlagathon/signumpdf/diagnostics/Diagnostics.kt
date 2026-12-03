@@ -33,7 +33,9 @@ import java.util.concurrent.atomic.AtomicLongArray
 
 /** Records only aggregate numeric samples and enumerated operation/outcome codes. */
 internal object Diagnostics {
-    enum class Operation { PDF_OPEN, PDF_EDIT, PDF_SAVE, SCAN_IMPORT, SCAN_SAVE, SCAN_SHARE, OCR, EXPORT, PRINT, BACKUP, RESTORE }
+    enum class Operation { PDF_OPEN, PDF_EDIT, TEXT_CASE, PDF_SAVE, SCAN_IMPORT, SCAN_SAVE, SCAN_SHARE,
+        SCAN_EXTERNAL_FLOW, OCR, EXPORT, SHARE_PREPARE, PRINT_PREPARE, COMPRESS, BACKUP, RESTORE }
+    enum class Route { HOME, TOOLS, SETTINGS, SCAN, WORKSPACE, PAGES, READ, CONVERT, FILE_TOOL, OTHER }
     enum class Outcome { SUCCESS, FAILURE, CANCELLED, UNSUPPORTED, INTERRUPTED }
     enum class Coverage(val hours: Int) { CURRENT(0), DAY(24), WEEK(168) }
 
@@ -69,7 +71,8 @@ internal object Diagnostics {
         val started = SystemClock.elapsedRealtime()
         val cpuStart = Process.getElapsedCpuTime()
         val frames = AtomicLongArray(FRAME_BUCKETS)
-        val missed = AtomicLongArray(2)
+        val missed = AtomicLongArray(3)
+        val routes = IntArray(Route.entries.size)
         val ops = Array(Operation.entries.size) { LongArray(Outcome.entries.size + 2) }
         val refresh = activity.window.decorView.display?.refreshRate?.takeIf { it > 0 }
         val environment = JSONObject().apply {
@@ -113,6 +116,8 @@ internal object Diagnostics {
             put("frames", org.json.JSONArray((0 until FRAME_BUCKETS).map(frames::get)))
             put("missed", missed.get(0))
             put("dropped", missed.get(1))
+            put("deadline_samples", missed.get(2))
+            put("routes", org.json.JSONArray(routes.toList()))
             put("handled", handled)
             put("error_codes", JSONObject(errors.toMap()))
             put("first_window_frame_ms", firstDraw ?: JSONObject.NULL)
@@ -173,13 +178,17 @@ internal object Diagnostics {
         val current = Session(activity)
         session = current
         sessionId = current.id
+        recordReturnedScan(current)
         val thread = HandlerThread("signum-frame-metrics").apply { start() }
         val observer = Window.OnFrameMetricsAvailableListener { _, metrics, dropped ->
             val total = metrics.getMetric(FrameMetrics.TOTAL_DURATION)
             if (total > 0) {
                 val deadline = if (Build.VERSION.SDK_INT >= 31) metrics.getMetric(FrameMetrics.DEADLINE) else -1
                 val budget = if (deadline > 0) deadline else current.refresh?.let { (1_000_000_000 / it).toLong() }
-                if (budget != null && total > budget) current.missed.incrementAndGet(0)
+                if (budget != null) {
+                    current.missed.incrementAndGet(2)
+                    if (total > budget) current.missed.incrementAndGet(0)
+                }
                 current.frames.incrementAndGet((total / 1_000_000).coerceIn(0, FRAME_BUCKETS - 1L).toInt())
             }
             if (dropped > 0) current.missed.addAndGet(1, dropped.toLong())
@@ -212,6 +221,30 @@ internal object Diagnostics {
         }
     }
 
+    fun navigate(route: Route) { session?.let { it.routes[route.ordinal]++ } }
+
+    private var scanStart: Pair<Long, Long>? = null
+    private var returnedScan: Triple<Long, Long, Outcome>? = null
+
+    fun externalScanOpened() {
+        if (enabled) scanStart = generation to SystemClock.elapsedRealtime()
+    }
+
+    fun externalScanReturned(success: Boolean) {
+        val (epoch, start) = scanStart ?: return
+        scanStart = null
+        if (!enabled || epoch != generation) return
+        returnedScan = Triple(epoch, (SystemClock.elapsedRealtime() - start).coerceAtLeast(0),
+            if (success) Outcome.SUCCESS else Outcome.CANCELLED)
+        session?.let(::recordReturnedScan)
+    }
+
+    private fun recordReturnedScan(current: Session) {
+        val (epoch, duration, outcome) = returnedScan ?: return
+        returnedScan = null
+        if (epoch == generation) record(current, Operation.SCAN_EXTERNAL_FLOW, outcome, duration)
+    }
+
     fun firstHomeFrame() {
         session?.let { if (it.firstDraw == null) it.firstDraw = SystemClock.elapsedRealtime() - it.started }
     }
@@ -222,9 +255,12 @@ internal object Diagnostics {
     fun finish(ticket: Ticket?, outcome: Outcome) {
         val current = session ?: return
         if (ticket == null || ticket.sessionId != current.id) return
-        val row = current.ops[ticket.op.ordinal]
+        record(current, ticket.op, outcome, (SystemClock.elapsedRealtime() - ticket.start).coerceAtLeast(0))
+    }
+
+    private fun record(current: Session, operation: Operation, outcome: Outcome, duration: Long) {
+        val row = current.ops[operation.ordinal]
         row[outcome.ordinal]++
-        val duration = (SystemClock.elapsedRealtime() - ticket.start).coerceAtLeast(0)
         row[Outcome.entries.size] += duration
         row[Outcome.entries.size + 1] = maxOf(row[Outcome.entries.size + 1], duration)
     }
@@ -353,9 +389,7 @@ internal object Diagnostics {
         val exits = exits(after)
         val elapsed = data.sumOf { it.optLong("foreground_ms") }
         val pss = data.sumOf { it.optLong("pss_samples") }
-        val observedFrames = data.sumOf { record ->
-            record.optJSONArray("frames")?.let { row -> (0 until row.length()).sumOf(row::optLong) } ?: 0L
-        }
+        val observedFrames = data.sumOf { it.optLong("deadline_samples") }
         val missedFrames = data.sumOf { it.optLong("missed") }
         Status(logs.size, logs.sumOf(File::length), logs.maxOfOrNull(File::lastModified),
             exits(System.currentTimeMillis() - DAYS).any { it.first in crashReasons }, elapsed.takeIf { data.isNotEmpty() },
@@ -461,19 +495,26 @@ internal object Diagnostics {
                     appendLine("frame_count=$frameCount")
                     appendLine("method=${if (Build.VERSION.SDK_INT >= 31) "deadline_api31_or_refresh_rate" else "approximate_refresh_rate"}")
                     appendLine("dropped_reports=${combined.sumOf { it.optLong("dropped") }}")
-                    appendLine("missed_deadline_percent=${format(if (frameCount > 0) combined.sumOf { it.optLong("missed") } * 100.0 / frameCount else null)}")
+                    val deadlineSamples = combined.sumOf { it.optLong("deadline_samples") }
+                    appendLine("deadline_samples=$deadlineSamples")
+                    appendLine("missed_deadline_percent=${format(if (deadlineSamples > 0) combined.sumOf { it.optLong("missed") } * 100.0 / deadlineSamples else null)}")
                     listOf(.50, .95, .99, 1.0).forEach { appendLine("frame_p${(it * 100).toInt()}_ms=${percentile(it)}") }
                     appendLine("\n[BATTERY_DEVICE_CONTEXT]")
                     appendLine("start_percent=${combined.firstOrNull()?.opt("battery_start_percent") ?: "N/A"}")
                     appendLine("end_percent=${latest?.opt("battery_end_percent") ?: "N/A"}")
                     appendLine("charging=${latest?.opt("charging") ?: "N/A"}")
                     appendLine("attribution=whole_device_not_app_specific")
+                    appendLine("\n[NAVIGATION]")
+                    Route.entries.forEach { route ->
+                        val visits = combined.sumOf { it.optJSONArray("routes")?.optInt(route.ordinal) ?: 0 }
+                        if (visits > 0) appendLine("${route.name} visits=$visits")
+                    }
                     appendLine("\n[OPERATIONS]")
                     Operation.entries.forEach { op ->
                         val values = combined.mapNotNull { it.optJSONObject("operations")?.optJSONArray(op.name) }
                         if (values.isNotEmpty()) {
                             val counts = Outcome.entries.joinToString(" ") { outcome -> "${outcome.name.lowercase(Locale.ROOT)}=${values.sumOf { it.optLong(outcome.ordinal) }}" }
-                            appendLine("${op.name} $counts duration_ms_total=${values.sumOf { it.optLong(Outcome.entries.size) }} max_ms=${values.maxOf { it.optLong(Outcome.entries.size + 1) }}")
+                            appendLine("${op.name}${if (op == Operation.SCAN_EXTERNAL_FLOW) " user_interaction_included=true" else ""} $counts duration_ms_total=${values.sumOf { it.optLong(Outcome.entries.size) }} max_ms=${values.maxOf { it.optLong(Outcome.entries.size + 1) }}")
                         }
                     }
                 }
