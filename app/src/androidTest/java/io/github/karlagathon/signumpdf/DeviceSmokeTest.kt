@@ -134,7 +134,7 @@ class DeviceSmokeTest {
         val s = Sessions.get(id)!!
         // native text edit through the real engine on the device
         val run = PdfEngine.scanPage(s.current.rev, 0).runs.first { it.text.startsWith("Contract number 42") }
-        runBlocking { s.commitNative { a, b -> PdfEngine.replaceText(a, b, 0, run.opIndices, "Contract number 77 – čćšđž ÄÖÜ") } }
+        runBlocking(kotlinx.coroutines.Dispatchers.Main) { s.commitNative { a, b -> PdfEngine.replaceText(a, b, 0, run.opIndices, "Contract number 77 – čćšđž ÄÖÜ") } }
         // place the transparent signature on the page (display space points)
         ui { s.setOverlays(listOf(Overlay("sig1", OverlayKind.SIGNATURE, 0, 200f, 620f, 180f, 60f, ref = sig.id, lockAspect = true))) }
         Thread.sleep(1500)
