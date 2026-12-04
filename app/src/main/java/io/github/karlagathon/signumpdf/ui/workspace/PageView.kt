@@ -120,6 +120,7 @@ fun PageView(
     searchHighlights: List<Pair<RectF2, Boolean>> = emptyList(),
     inline: InlineEdit? = null,
     newText: NewTextDraft? = null,
+    placingNewText: Boolean = false,
     selectEnabled: Boolean = true,
     dragSelect: Boolean = false,
     selMenu: (@Composable () -> Unit)? = null,
@@ -150,8 +151,8 @@ fun PageView(
                 zoom = 1.8f, size = androidx.compose.ui.unit.DpSize(170.dp, 64.dp), cornerRadius = 12.dp)
             .clipToBounds()
             .semantics { contentDescription = desc }
-            .pointerInput(index, inkMode) {
-                if (!inkMode) detectTapGestures(
+            .pointerInput(index, inkMode, placingNewText) {
+                if (!inkMode && !placingNewText) detectTapGestures(
                     onTap = { o -> cbState.value.onTap(index, o.x / sNow.value, o.y / sNow.value) },
                     onDoubleTap = { cbState.value.onDoubleTap() },
                 )
@@ -291,6 +292,16 @@ fun PageView(
         }
 
         nativeSel?.let { (img, b) -> NativeImageBox(img, b, scale, cbState) }
+        // Text placement has its own topmost tap target; it must not wait for a
+        // double-tap gesture or select an existing overlay beneath the insertion point.
+        if (placingNewText) {
+            Box(Modifier.matchParentSize().testTag("new_text_placement_$index")
+                .pointerInput(index) {
+                    detectTapGestures(onTap = { p ->
+                        cbState.value.onTap(index,p.x/sNow.value,p.y/sNow.value)
+                    })
+                })
+        }
         if (newText != null && newText.page == index) NewTextEditor(newText, geom, scale, cbState)
     }
 }
