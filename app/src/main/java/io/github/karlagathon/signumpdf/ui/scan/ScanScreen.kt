@@ -216,6 +216,7 @@ fun ScanScreen() {
     var reviewRecovery by rememberSaveable { mutableStateOf(restored.needsReview) }
     var selectingTarget by rememberSaveable { mutableStateOf<Int?>(null) }
     var index by rememberSaveable { mutableIntStateOf(0) }
+    var backOf by rememberSaveable { mutableStateOf<String?>(null) }
     var replacement by rememberSaveable { mutableStateOf<Int?>(null) }
     var capturing by rememberSaveable { mutableStateOf(false) }
     var pendingSave by rememberSaveable { mutableStateOf(false) }
@@ -298,7 +299,7 @@ fun ScanScreen() {
         }
     }
 
-    fun capture(target: Int? = null) {
+    fun capture(target: Int? = null, cardFront: String? = null) {
         if (capturing || internalCamera) return
         if (provider == null) {
             selectingTarget = target
@@ -306,6 +307,9 @@ fun ScanScreen() {
             return
         }
         if (provider == ScannerProvider.SIGNUM) {
+            backOf = cardFront
+            if (cardFront != null) scanKind = ScanKind.CARD
+            if (target != null) scanKind = pages[target].kind
             replacement = target
             App.launchBusy(App.str(R.string.loading), Diagnostics.Operation.OPENCV_INIT) {
                 if (withContext(Dispatchers.IO) { OpenCvScanner.initialize() }) internalCamera = true
@@ -397,7 +401,7 @@ fun ScanScreen() {
             SignumDialog(stringResource(R.string.scan_quality_warning), { decision.complete(false) },
                 stringResource(R.string.scan_keep_capture), { decision.complete(true) }) {}
         }
-        CameraScan(scanKind, { scanKind = it }, pages.size, false, true,
+        CameraScan(scanKind, { scanKind = it }, pages.size, backOf != null, true,
             onShot = { jpeg, kind, manual ->
                 val target = replacement
                 val ticket = Diagnostics.begin(Diagnostics.Operation.SIGNUM_CAPTURE)
@@ -459,12 +463,23 @@ fun ScanScreen() {
                         source.writeDurably { out -> jpeg.inputStream().use { input -> input.copyTo(out) } }
                         ScanPage(source, crop = refined, filter = captureFilter, kind = kind, recipe = 1)
                     }
-                    if (target != null) {
+                    val frontPath = backOf
+                    if (frontPath != null) {
+                        val position = pages.indexOfFirst { it.file.absolutePath == frontPath }
+                        require(position >= 0)
+                        val paired = pages[position].copy(back = accepted.file, backCrop = accepted.crop)
+                        commit(pages.toMutableList().apply { set(position, paired) }, position)
+                        backOf = null
+                        internalCamera = false
+                    } else if (target != null) {
                         require(target in pages.indices)
-                        commit(pages.toMutableList().apply { set(target,accepted) }, target)
+                        commit(pages.toMutableList().apply { set(target, accepted.copy(back = pages[target].back, backCrop = pages[target].backCrop)) }, target)
                         replacement = null
                         internalCamera = false
-                    } else commit(pages + accepted, pages.size)
+                    } else {
+                        commit(pages + accepted, pages.size)
+                        if (kind == ScanKind.CARD) backOf = accepted.file.absolutePath
+                    }
                 }
                 Diagnostics.finish(ticket, when {
                     result.isSuccess -> Diagnostics.Outcome.SUCCESS
@@ -653,6 +668,10 @@ fun ScanScreen() {
                     Text(stringResource(if (preview?.fallback == true) R.string.scan_filter_gray else filterLabel),
                         color = colors.accent, modifier = Modifier.padding(vertical = 8.dp))
                     val idle = !capturing && App.busy == null && !pendingSave && imageExport == null
+                    if (page.kind == ScanKind.CARD && provider == ScannerProvider.SIGNUM) {
+                        SButton(stringResource(R.string.scan_card_back_btn), { capture(cardFront = page.file.absolutePath) },
+                            Modifier.fillMaxWidth(), enabled = idle)
+                    }
                     val actions = listOf(
                         ScanTile(Icons.Outlined.Share, R.string.share, "scan_share", enabled) { share() },
                         ScanTile(Icons.Outlined.SaveAs, R.string.save_as, "scan_save", enabled) {

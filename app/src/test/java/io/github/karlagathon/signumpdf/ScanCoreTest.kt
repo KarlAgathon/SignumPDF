@@ -168,12 +168,15 @@ class ScanCoreTest {
 
     @Test fun idCardFrontAndBackOnOneA4Page() {
         val card = IntArray(856 * 540) { 0xFF336699.toInt() } to intArrayOf(856, 540)
-        val (p, w, h) = ScanEnhance.idCardPage(card, card)
+        val backColour = 0xff753010.toInt()
+        val back = IntArray(300 * 300) { backColour } to intArrayOf(300, 300)
+        val (p, w, h) = ScanEnhance.idCardPage(card, back)
         assertEquals(1654, w); assertEquals(2339, h)
         assertEquals(0xFF336699.toInt(), p[(h * 0.12f + 10).toInt() * w + w / 2])           // front
         assertEquals(-1, p[(h * 0.12f - 20).toInt() * w + w / 2])                           // white above
         val backY = (h * 0.12f).toInt() + (54f / 297f * h).toInt() + (h * 0.06f).toInt() + 10
-        assertEquals(0xFF336699.toInt(), p[backY * w + w / 2])                               // back
+        assertEquals(-1, p[backY * w + w / 2 - 300])
+        assertEquals(backColour, p[backY * w + w / 2])                               // back
     }
     @Test fun documentFilterKeepsPreprocessedBlackWhiteWithoutRetoning() {
         val width = 128

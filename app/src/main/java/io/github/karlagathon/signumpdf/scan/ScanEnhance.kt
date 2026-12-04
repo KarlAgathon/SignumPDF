@@ -252,11 +252,17 @@ object ScanEnhance {
             val (p, d) = card; val w = d[0]; val h = d[1]
             // landscape cards: rotate portrait shots
             val portrait = h > w
-            val left = (W - cw) / 2
-            for (y in 0 until ch) for (x in 0 until cw) {
-                val sx: Int; val sy: Int
-                if (!portrait) { sx = x * w / cw; sy = y * h / ch } else { sx = (ch - 1 - y) * w / ch; sy = x * h / cw }
-                out[(top + y) * W + left + x] = p[sy.coerceIn(0, h - 1) * w + sx.coerceIn(0, w - 1)]
+            val longSide = maxOf(w, h)
+            val shortSide = minOf(w, h)
+            val scale = minOf(cw.toDouble() / longSide, ch.toDouble() / shortSide)
+            val width = (longSide * scale).roundToInt().coerceIn(1, cw)
+            val height = (shortSide * scale).roundToInt().coerceIn(1, ch)
+            val left = (W - width) / 2
+            val yOffset = top + (ch - height) / 2
+            for (y in 0 until height) for (x in 0 until width) {
+                val sx = if (portrait) (height - 1 - y) * w / height else x * w / width
+                val sy = if (portrait) x * h / width else y * h / height
+                out[(yOffset + y) * W + left + x] = p[sy * w + sx]
             }
         }
         front?.let { put(it, (H * 0.12f).roundToInt()) }
