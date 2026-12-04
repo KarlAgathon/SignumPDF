@@ -560,7 +560,7 @@ fun WorkspaceScreen(scr: Screen.Workspace, st: WsState) {
 
     BackHandler {
         when {
-            st.newTextDraft != null -> { textKeyboard?.hide() }
+            st.newTextDraft != null -> cancelNewText()
             st.newTextStyle != null -> cancelNewText()
             st.sheet -> st.sheet = false
             fullScreen -> fullScreen = false
@@ -582,7 +582,7 @@ fun WorkspaceScreen(scr: Screen.Workspace, st: WsState) {
             io.github.karlagathon.signumpdf.ui.components.SignumTopBar(
                 title = (if (s.dirty) "• " else "") + s.name,
                 onBack = {
-                    if (st.newTextDraft != null) textKeyboard?.hide()
+                    if (st.newTextDraft != null) cancelNewText()
                     else if (st.newTextStyle != null) cancelNewText() else actions.close()
                 },
             ) {
@@ -697,7 +697,8 @@ fun WorkspaceScreen(scr: Screen.Workspace, st: WsState) {
                             inkMode = st.tool == Tool.INK, inkColor = st.penColor(), inkWidth = st.inkWidth,
                             nativeSel = ns?.let { it.img to it.bounds }, cb = cb,
                             textSel = st.textSel, inline = st.inlineEdit, newText = st.newTextDraft,
-                            selectEnabled = (st.tool == Tool.SELECT || st.tool == Tool.SELECT_TEXT) && st.mode != WsMode.REDACT && st.pendingPlace == null,
+                            placingNewText = st.newTextStyle != null,
+                            selectEnabled = !st.placingText && (st.tool == Tool.SELECT || st.tool == Tool.SELECT_TEXT) && st.mode != WsMode.REDACT && st.pendingPlace == null,
                             dragSelect = st.tool == Tool.SELECT_TEXT,
                             selMenu = st.textSel?.takeIf { it.page == i && !st.selDragging && st.dialog == null && !st.sheet }?.let { ts ->
                                 {
