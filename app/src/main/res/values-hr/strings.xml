@@ -3,7 +3,7 @@
     <string name="about">O aplikaciji</string>
     <string name="about_note">Vaši dokumenti obrađuju se na ovom uređaju. PDF uređivač radi izvan mreže, bez oglasa, praćenja ili računa.</string>
     <string name="add_images">Dodaj slike</string>
-    <string name="add_pdfs">Dodaj PDF datoteku</string>
+    <string name="add_pdfs">Dodaj PDF datoteke</string>
     <string name="add_text">Dodaj tekst</string>
     <string name="all_pages">Sve stranice</string>
     <string name="all_tools">Svi alati</string>
@@ -174,7 +174,7 @@
     <string name="images_order_hint">Stranice slijede ovaj redoslijed. Koristite ↑ ↓ da ga promijenite.</string>
     <string name="import_png">Uvezi PNG</string>
     <string name="import_signature">Uvezi potpis</string>
-    <string name="info_form">Sadrži interaktivna polja oblika</string>
+    <string name="info_form">Sadrži interaktivna polja obrasca</string>
     <string name="info_pages">%1$d stranica</string>
     <string name="info_read_only">Otvoreno s lokacije samo za čitanje: Koristi Spremi As.</string>
     <string name="info_restricted">Autor je ograničio izmjene ovog dokumenta.</string>
@@ -281,7 +281,7 @@
     <string name="password_hint">Ovaj PDF je zaštićen. Unesite njegovu lozinku.</string>
     <string name="password_mismatch">Lozinke se ne poklapaju</string>
     <string name="password_repeat">Ponovi lozinku</string>
-    <string name="password_required">Neophodna zaporka</string>
+    <string name="password_required">Potrebna je lozinka</string>
     <string name="password_wrong">Pogrešna lozinka, molim pokušajte ponovo.</string>
     <string name="paste">Umetni</string>
     <string name="pick_first">Odaberite prvi PDF</string>
@@ -310,7 +310,7 @@
     <string name="protect_save_as">Zaštiti i spremi kao...</string>
     <string name="protect_signatures">Zaključaj moje potpise</string>
     <string name="protect_signatures_sub">Otisci prstiju, lica ili zaslona prije upotrebe snimljenih potpisa; skriva zaslon od zaslona</string>
-    <string name="protected_file">Šifra zaštićena</string>
+    <string name="protected_file">Zaštićeno lozinkom</string>
     <string name="protecting">Zaštita...</string>
     <string name="range">Raspon</string>
     <string name="range_hint">Svaki raspon odvojen zarezom postaje jedna datoteka, npr. 1-3, 4-6, 7-</string>
@@ -331,7 +331,7 @@
     <string name="rename_unsupported">Ova lokacija pohrane ne dozvoljava preimenovanje.</string>
     <string name="replace">Zamijeni</string>
     <string name="replace_confirm">Zamijeniti izvornu datoteku trenutnom inačicom? Original će biti prepisan.</string>
-    <string name="replace_original">Zamijeni izvorno</string>
+    <string name="replace_original">Zamijeni izvornik</string>
     <string name="reset">Resetuj</string>
     <string name="restore">Vrati</string>
     <string name="restricted_text">Autor ove PDF ograničene promjene. Signum poštuje ovo: pregledavanje, čitanje i ispis i dalje su dostupni.</string>
@@ -346,10 +346,10 @@
     <string name="scan_hint">Koristi aplikaciju kamere. Fotografije ostaju na ovom uređaju. Rotiraj, usjev i sivi tonovi se primjenjuju kada je PDF kreiran.</string>
     <string name="scan_name">Skeniranje</string>
     <string name="search">Pretraži</string>
-    <string name="search_hint">Alati za pretraživanje i nedavne datoteke</string>
+    <string name="search_hint">Pretraži alate i nedavne datoteke</string>
     <string name="search_in_document">Traži u dokumentu</string>
     <string name="search_none_hint">Skenirane stranice mogu se pretraživati samo nakon OCR-a.</string>
-    <string name="search_tools">Alat za pretraživanje</string>
+    <string name="search_tools">Pretraži alate</string>
     <string name="select_all">Sve</string>
     <string name="select_none">Nijedno</string>
     <string name="send_back">Nazad</string>
@@ -445,7 +445,7 @@
     <string name="err_convert">Pretvaranje nije uspjelo. Datoteka je možda oštećena ili koristi mogućnosti Signum ne može čitati.</string>
     <string name="tap_to_place_field">Dodirnite na stranicu gdje bi novo polje trebalo ići</string>
     <string name="field_added">Dodano je polje %1$s.</string>
-    <string name="add_text_field">Dodaj polje</string>
+    <string name="add_text_field">Dodaj tekstualno polje</string>
     <string name="add_checkbox">Dodaj potvrdni okvir</string>
     <string name="manage_fields">Preimenuj ili izbriši polja</string>
     <string name="manage_fields_sub">Uredi strukturu forme</string>
@@ -520,9 +520,9 @@
     <string name="scan_hint2">Stranice imaju čisti skenirani izgled: bijeli papir, oštar tekst, bez sjenki. ID kartica: prednja i stražnja stranica stavljene su na jednu stranicu A4 u realnoj veličini. Knjiga: dvije strane postaju dvije stranice.</string>
     <string name="f_document_bw">Dokument crno-bijelo</string>
     <string name="f_enhanced_colour">Poboljšane boje</string>
-    <string name="f_scan">Skeniraj</string>
+    <string name="f_scan">Skenirani izgled</string>
     <string name="f_gray">Sivi tonovi</string>
-    <string name="f_bw">B&amp;W</string>
+    <string name="f_bw">Crno-bijelo</string>
     <string name="f_original">Izvorna fotografija</string>
     <string name="scan_card_both">Prednja i stražnja strana na jednoj stranici</string>
     <string name="move_up">Pomakni se</string>
@@ -738,7 +738,7 @@
     <string name="dropdown_options">Opcije (jedna po liniji)</string>
     <string name="fill_my_data">Ispuni mojim podacima</string>
     <string name="fmt_docx_exact">Riječ (.docx) – točan izgled (stranice kao slike)</string>
-    <string name="fmt_pptx">PowerPoint (.pptx) – uređiv tekst</string>
+    <string name="fmt_pptx">PowerPoint (.pptx) – tekst za uređivanje</string>
     <string name="fmt_pptx_exact">PowerPoint (.pptx) – točan izgled</string>
     <string name="form_data">Podaci obrasca</string>
     <string name="form_templates">Spremljeni unosi</string>
@@ -785,7 +785,7 @@
     <string name="summarizing">Sažetak...</string>
     <string name="summary_hint">Sažetak može propustiti detalje. Za odluke pročitajte dokument.</string>
     <string name="summary_no_text">Ovaj dokument nema teksta. Prvo pokreni OCR.</string>
-    <string name="t_export_office">Riječ / PowerPoint</string>
+    <string name="t_export_office">U Word / PowerPoint</string>
     <string name="tpl_hint">Pohranjeno šifrirano na ovom telefonu. Učitaj ga sljedeći put kako bi popunio isti formular u jednom dodiru.</string>
     <string name="tpl_loaded">%1$d vrijednosti učitane</string>
     <string name="tpl_save">Spremi unose za kasnije</string>
@@ -859,8 +859,8 @@
     <string name="profile_save">Spremi profil</string>
     <string name="profile_edit">Uređivanje</string>
     <string name="profile_delete">Obriši profil</string>
-    <string name="profile_created">Napravi profil</string>
-    <string name="profile_saved">Spremi profil</string>
+    <string name="profile_created">Profil izrađen</string>
+    <string name="profile_saved">Profil spremljen</string>
     <string name="profile_deleted">Profil izbrisan</string>
     <string name="profile_photo_remove">Ukloni sliku</string>
     <string name="profile_email_invalid">Ovo ne izgleda kao email adresa</string>
@@ -963,7 +963,7 @@
     <string name="home_edit_pdf">Uredi PDF</string>
     <string name="home_sign_pdf">Potpiši PDF</string>
     <string name="home_print_pdf">Ispiši PDF</string>
-    <string name="quick_actions">Brza radnja</string>
+    <string name="quick_actions">Brze radnje</string>
     <string name="quick_new_pdf">Novi PDF</string>
     <string name="quick_gallery">Iz galerije</string>
     <string name="quick_merge">Spajanje PDF- a</string>
@@ -1079,7 +1079,7 @@
     <string name="detect_blank_pages">Pronađi prazne stranice</string>
     <string name="blank_candidates_count">Moguće prazne stranice: %1$d</string>
     <string name="target_size">Najveća veličina (MB, 1 MB = 1 000 000 bajtova)</string>
-    <string name="target_measure">Izmjeri komprimiranu veličinu</string>
+    <string name="target_measure">Provjeri veličinu nakon kompresije</string>
     <string name="target_result">Rezultat: %1$d bajtova / granica: %2$d bajtova</string>
     <string name="target_missed">Ciljna veličina nije dostignuta</string>
     <string name="target_already">Već je unutar granice</string>
