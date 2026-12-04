@@ -257,7 +257,7 @@ jobs:
   # Keep a single installable file for private delivery after the device tests succeed.
   private-test-apk:
     needs: [build, emulator]
-    if: github.ref_name == 'codex/1.2.0-integrated' && needs.build.outputs.signed == 'yes'
+    if: (github.ref_name == 'codex/1.2.0-integrated' || github.ref_name == 'codex/1.2.1-workflow-enhancements') && needs.build.outputs.signed == 'yes'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/download-artifact@v4
