@@ -143,8 +143,8 @@
     <string name="extract_images">Bilder extrahieren</string>
     <string name="extract_pages">Seiten extrahieren</string>
     <string name="file_name">Dateiname</string>
-    <string name="flatten_annotations">Kommentare einbetten</string>
-    <string name="flatten_form">Formular einbetten</string>
+    <string name="flatten_annotations">Anmerkungen in Seiteninhalt einbetten</string>
+    <string name="flatten_form">Formularfelder einbetten</string>
     <string name="flatten_form_sub">Wandelt Felder in festen Seiteninhalt um (nicht mehr bearbeitbar)</string>
     <string name="font_size">Größe: %1$d pt</string>
     <string name="forms_partial">Gespeichert; %1$d Felder konnten nicht aktualisiert werden</string>
@@ -578,7 +578,7 @@
     <string name="object_removed">Objekt von der Seite entfernt</string>
     <string name="object_moved">Objekt verschoben</string>
     <string name="cover_white">Weißes Feld</string>
-    <string name="erase_real">Wirklich löschen</string>
+    <string name="erase_real">Inhalt dauerhaft löschen</string>
     <string name="erase_nothing">In diesem Bereich wurde nichts zum Löschen gefunden. Ist es Text in einem Bild, zuerst die Seite erkennen.</string>
     <string name="erase_done">Aus dem Dokument gelöscht (%1$d Teile)</string>
     <string name="erase_done_partly">Gelöscht (%1$d Teile); nur teilweise betroffene Zeichnungen sind weiß abgedeckt</string>
@@ -633,8 +633,8 @@
     <string name="d_cert_sign">Digital mit Zertifikat (.p12) signieren – manipulationssicher</string>
     <string name="t_verify">Signaturen prüfen</string>
     <string name="d_verify">Prüfen, wer signiert hat und ob das Dokument geändert wurde</string>
-    <string name="t_stamps">Stempel &amp; Paraphe</string>
-    <string name="d_stamps">Geprüft, Erledigt, Kopie, Bezahlt, Paraphe, eigener Text</string>
+    <string name="t_stamps">Stempel und Initialen</string>
+    <string name="d_stamps">Geprüft, Erledigt, Kopie, Bezahlt, Initialen, eigener Text</string>
     <string name="t_my_data">Meine Daten</string>
     <string name="d_my_data">Ihre Angaben zum schnellen Ausfüllen, verschlüsselt auf dem Telefon</string>
     <string name="t_repeat_month">Letzten Monat wiederholen</string>
@@ -1080,9 +1080,9 @@
     <string name="blank_candidates_count">Möglicherweise leere Seiten: %1$d</string>
     <string name="target_size">Maximale Größe (MB, 1 MB = 1.000.000 Byte)</string>
     <string name="target_measure">Komprimierte Größe messen</string>
-    <string name="target_result">Ergebnis: %1$d Byte / Grenze: %2$d Byte</string>
+    <string name="target_result">Ergebnis: %1$d Byte / Limit: %2$d Byte</string>
     <string name="target_missed">Zielgröße nicht erreicht</string>
-    <string name="target_already">Bereits innerhalb der Grenze</string>
+    <string name="target_already">Dateigröße bereits unter dem Limit</string>
     <string name="scan_session_mode">Scanmodus</string>
     <string name="scan_single_mode">Einzelscan</string>
     <string name="scan_single_mode_sub">Eine Seite scannen und die Vorschau öffnen.</string>
