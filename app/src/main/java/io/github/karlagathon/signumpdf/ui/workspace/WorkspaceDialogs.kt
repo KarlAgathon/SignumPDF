@@ -321,14 +321,31 @@ fun WorkspaceDialogs(st: WsState, a: DocActions, list: LazyListState, scope: Cor
             val points = remember(locale) {
                 java.text.NumberFormat.getNumberInstance(locale).apply {
                     isGroupingUsed = false
-                    maximumFractionDigits = 7
+                    maximumFractionDigits = 3
                 }
             }
             var sizeInput by rememberSaveable(d) { mutableStateOf(points.format(size.toDouble())) }
             val validSize = parseDocumentFontSize(sizeInput) != null
             val face = remember(ctx, familyId, bold, italic) { documentTypeface(ctx, familyId, bold, italic) }
-            SignumDialog(stringResource(if (ex == null) R.string.add_text else R.string.edit_text), dismiss, stringResource(R.string.ok), {
-                if (!validSize || face == null || text.isBlank()) return@SignumDialog
+            SignumDialog(stringResource(if (ex == null) R.string.add_text else R.string.edit_text), dismiss,
+                stringResource(if (ex == null) R.string.lock_continue else R.string.ok), {
+                if (!validSize || face == null) return@SignumDialog
+                if (ex == null) {
+                    if (s.info?.canModify != true) { st.dialog = Dlg.Restricted; return@SignumDialog }
+                    if (!a.redactionGate()) return@SignumDialog
+                    val style = NewTextStyle(familyId, size, bold, italic, color)
+                    st.dialog = null
+                    st.mode = WsMode.EDIT
+                    st.tool = Tool.TEXT
+                    st.selected = null
+                    if (d.page >= 0) st.startNewText(d.page, d.x, d.y, style, d.dateHint)
+                    else {
+                        st.newTextStyle = style
+                        App.toast(App.str(R.string.tap_to_add_text))
+                    }
+                    return@SignumDialog
+                }
+                if (text.isBlank()) return@SignumDialog
                 App.launchBusy(App.str(R.string.applying), Diagnostics.Operation.PDF_EDIT) {
                     val supported = withContext(Dispatchers.IO) { PdfEngine.supportsDocumentText(text, familyId, bold, italic) }
                     if (!supported) {
@@ -336,26 +353,19 @@ fun WorkspaceDialogs(st: WsState, a: DocActions, list: LazyListState, scope: Cor
                         App.stopOperation(Diagnostics.Outcome.UNSUPPORTED)
                     }
                     val (w, h) = OverlayRender.measureText(ctx, text, size, bold, familyId, italic)
-                    if (ex == null) st.add(Overlay(newId(), OverlayKind.TEXT, d.page, d.x + w / 2, d.y + h / 2, w, h,
-                        text = text, fontSize = size, bold = bold, color = color, fontFamilyId = familyId, italic = italic))
-                    else st.update(ex.copy(text = text, fontSize = size, bold = bold, color = color,
+                    st.update(ex.copy(text = text, fontSize = size, bold = bold, color = color,
                         fontFamilyId = familyId, italic = italic, w = w, h = h))
                     st.tool = Tool.SELECT
                     st.dialog = null
                 }
-            }, confirmEnabled = text.isNotBlank() && validSize && face != null) {
+            }, confirmEnabled = (ex == null || text.isNotBlank()) && validSize && face != null) {
                 val requester = remember { FocusRequester() }
                 val keyboard = LocalSoftwareKeyboardController.current
-                d.dateHint?.let { DateSuggestionRow(it) { value -> field = TextFieldValue(value) } }
-                STextField(field, { field = it }, stringResource(R.string.text), Modifier.focusRequester(requester), singleLine = false)
-                LaunchedEffect(d) {
-                    if (d.dateHint != null) {
-                        requester.requestFocus()
-                        keyboard?.show()
-                    }
-                }
+                STextField(field, { field = it },
+                    stringResource(if (ex == null) R.string.text_preview_label else R.string.text),
+                    Modifier.focusRequester(requester).testTag("text_format_sample"), singleLine = false)
                 val md = io.github.karlagathon.signumpdf.data.MyData.items.filter { it.second.isNotBlank() }
-                if (md.isNotEmpty()) {
+                if (ex != null && md.isNotEmpty()) {
                     Text(stringResource(R.string.my_data), color = c.text2, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(top = 6.dp))
                     Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         md.forEach { (k, v) -> SButton(k.ifBlank { v.take(14) }, { field = TextFieldValue(if (text.isBlank()) v else "$text $v") }, outlined = false) }
@@ -371,9 +381,9 @@ fun WorkspaceDialogs(st: WsState, a: DocActions, list: LazyListState, scope: Cor
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), isError = !validSize,
                     supportingText = { Text(stringResource(R.string.text_size_range)) })
                 Slider(size.coerceIn(documentFontSizeRange), {
-                    size = it
-                    sizeInput = points.format(it.toDouble())
-                }, valueRange = documentFontSizeRange, colors = sliderColors(), modifier = Modifier.testTag("document_font_size_slider"))
+                    size = kotlin.math.round(it)
+                    sizeInput = points.format(size.toDouble())
+                }, valueRange = documentFontSizeRange, steps = 41, colors = sliderColors(), modifier = Modifier.testTag("document_font_size_slider"))
                 SwitchRow(stringResource(R.string.bold), null, bold) { bold = it }
                 SwitchRow(stringResource(R.string.text_italic), null, italic) { italic = it }
                 CasePicker(field, { field = it })
@@ -1125,7 +1135,7 @@ private fun barLabel(b: io.github.karlagathon.signumpdf.data.BarItem): Int = whe
 val DATE_PATTERNS = listOf("dd.MM.yyyy", "d.M.yyyy", "dd/MM/yyyy", "MM/dd/yyyy", "yyyy-MM-dd", "d. MMMM yyyy", "EEEE, d. MMMM yyyy", "d MMM yyyy", "MMMM yyyy", "dd.MM.yy")
 
 @Composable
-private fun DateSuggestionRow(hint: io.github.karlagathon.signumpdf.pdf.DateHint, onChoose: (String) -> Unit) {
+internal fun DateSuggestionRow(hint: io.github.karlagathon.signumpdf.pdf.DateHint, onChoose: (String) -> Unit) {
     val language = LocalConfiguration.current.locales[0].language
     val (date, time, both) = hint.suggestions(java.util.Date(), language)
     Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -1212,7 +1222,7 @@ private fun DocumentTextPreview(text: String, familyId: String, size: Float, bol
 }
 
 @Composable
-private fun CasePicker(value: TextFieldValue, onChange: (TextFieldValue) -> Unit, initiallyOpen: Boolean = false) {
+internal fun CasePicker(value: TextFieldValue, onChange: (TextFieldValue) -> Unit, initiallyOpen: Boolean = false) {
     var open by remember { mutableStateOf(initiallyOpen) }
     SButton(stringResource(R.string.text_change_case), { open = true }, outlined = false)
     if (open) SignumDialog(stringResource(R.string.text_change_case), { open = false }) {
