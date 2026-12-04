@@ -41,6 +41,7 @@ sealed interface Dlg {
     /** Edit exactly the selected text: one part per selected line (run + selected area on that line). */
     data class EditSel(val page: Int, val text: String, val parts: List<Pair<List<Int>, io.github.karlagathon.signumpdf.pdf.RectF2>>, val scanned: Boolean, val caseOnly: Boolean = false, val revision: java.io.File? = null, val run: TextRun? = null) : Dlg
     data class NewText(val page: Int, val x: Float, val y: Float, val existing: Overlay?, val dateHint: io.github.karlagathon.signumpdf.pdf.DateHint? = null) : Dlg
+    data class PageCrop(val page: Int) : Dlg
     data class Note(val page: Int, val x: Float, val y: Float) : Dlg
     data class Outline(val items: List<OutlineEntry>) : Dlg
     data class Props(val overlay: Overlay) : Dlg
