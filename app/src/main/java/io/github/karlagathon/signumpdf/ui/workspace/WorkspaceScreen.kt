@@ -23,6 +23,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -41,6 +42,7 @@ import androidx.compose.material.icons.automirrored.outlined.MenuBook
 import androidx.compose.material.icons.automirrored.outlined.Redo
 import androidx.compose.material.icons.automirrored.outlined.Undo
 import androidx.compose.material.icons.outlined.Check
+import androidx.compose.material.icons.outlined.Crop
 import androidx.compose.material.icons.outlined.FileDownload
 import androidx.compose.material.icons.outlined.SaveAs
 import androidx.compose.material.icons.outlined.AutoFixNormal
@@ -574,7 +576,7 @@ fun WorkspaceScreen(scr: Screen.Workspace, st: WsState) {
         }
     }
 
-    Column(Modifier.fillMaxSize().background(c.background).windowInsetsPadding(WindowInsets.safeDrawing)) {
+    Column(Modifier.fillMaxSize().background(c.background).windowInsetsPadding(WindowInsets.safeDrawing).imePadding()) {
         if (!fullScreen) {
             // ---------------- top bar
             io.github.karlagathon.signumpdf.ui.components.SignumTopBar(
@@ -974,6 +976,9 @@ fun WorkspaceScreen(scr: Screen.Workspace, st: WsState) {
                                         BarItem.SAVE -> ToolButton(Icons.Outlined.Save, stringResource(R.string.save), { actions.requestSave() })
                                     }
                                 }
+                                if (s.info?.canModify == true) ToolButton(Icons.Outlined.Crop, stringResource(R.string.crop), {
+                                    if (actions.redactionGate()) st.dialog = Dlg.PageCrop(listState.firstVisibleItemIndex.coerceIn(0,s.geoms.lastIndex))
+                                })
                                 ToolButton(Icons.Outlined.Tune, stringResource(R.string.bar_edit), { st.dialog = Dlg.Toolbar })
                                 paste(); more()
                                 ToolButton(Icons.Outlined.Check, stringResource(R.string.done), {
