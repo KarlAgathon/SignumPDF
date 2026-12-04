@@ -1089,4 +1089,5 @@
     <string name="scan_single_mode_sub">Capture one page and open the preview.</string>
     <string name="scan_continuous_mode">Continuous Scan</string>
     <string name="scan_continuous_mode_sub">Capture multiple pages; tap Done to review.</string>
+    <string name="new_text_does_not_fit">The text does not fit on this page. Reduce its size or insert it in smaller blocks.</string>
 </resources>
