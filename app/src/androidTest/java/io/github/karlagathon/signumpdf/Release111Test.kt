@@ -325,6 +325,74 @@ class Release111Test {
         Unit
     }
 
+    @Test fun signumOffersSingleAndContinuousBeforeOpeningCamera() {
+        ui { ScanSession.clear(ctx); App.home(); App.go(Screen.Scan) }
+        rule.onNodeWithTag("scanner_signum").performClick()
+        rule.onNodeWithTag("scan_single_mode").assertExists()
+        rule.onNodeWithTag("scan_continuous_mode").assertExists()
+        rule.onNodeWithText("Cancel").performClick()
+        rule.onNodeWithTag("scanner_signum").assertExists()
+        rule.onNodeWithText("Cancel").performClick()
+        rule.waitUntil(5000) { App.top == Screen.Home }
+    }
+
+    @Test fun openCvFindsColouredPageOnTextureAtEveryRightAngle() {
+        val engine = io.github.karlagathon.signumpdf.scan.OpenCvScanner
+        assertTrue(engine.initialize())
+        val original = Bitmap.createBitmap(800,720,Bitmap.Config.ARGB_8888)
+        val paint = Paint(Paint.ANTI_ALIAS_FLAG)
+        Canvas(original).apply {
+            drawColor(android.graphics.Color.rgb(162,150,138))
+            // Fine fabric-like stripes and a large competing frame touching the image border.
+            repeat(180) { y ->
+                paint.color = android.graphics.Color.rgb(153+(y%3)*7,141+(y%3)*7,129+(y%3)*7)
+                drawRect(0f,y*4f,800f,y*4f+2f,paint)
+            }
+            paint.color = android.graphics.Color.rgb(75,65,56)
+            drawRect(0f,0f,45f,720f,paint)
+            // Similar luminance to the fabric but clearly different colour.
+            paint.color = android.graphics.Color.rgb(112,173,116)
+            drawRect(150f,180f,630f,540f,paint)
+            paint.color = android.graphics.Color.rgb(28,38,29)
+            paint.textSize = 23f
+            repeat(6) { drawText("SYNTHETIC DOCUMENT " + it,185f,225f+44f*it,paint) }
+        }
+        try {
+            for (degrees in listOf(0,90,180,270)) {
+                val bmp = if (degrees == 0) original else Bitmap.createBitmap(original,0,0,
+                    original.width,original.height,android.graphics.Matrix().apply { postRotate(degrees.toFloat()) },true)
+                try {
+                    val pixels = IntArray(bmp.width*bmp.height)
+                    bmp.getPixels(pixels,0,bmp.width,0,0,bmp.width,bmp.height)
+                    val detection = engine.analyze(io.github.karlagathon.signumpdf.scan.QuadDetector.luminance(pixels),
+                        bmp.width,bmp.height,pixels)
+                    val q = requireNotNull(detection.corners) { "No document at " + degrees }
+                    val xs=(0..3).map { q[2*it] }; val ys=(0..3).map { q[2*it+1] }
+                    val expected = when (degrees) {
+                        90 -> floatArrayOf(.25f,.1875f,.75f,.7875f)
+                        180 -> floatArrayOf(.2125f,.25f,.8125f,.75f)
+                        270 -> floatArrayOf(.25f,.2125f,.75f,.8125f)
+                        else -> floatArrayOf(.1875f,.25f,.7875f,.75f)
+                    }
+                    val actual = floatArrayOf(xs.min(),ys.min(),xs.max(),ys.max())
+                    assertTrue("Wrong document at " + degrees + ": " + actual.toList(),
+                        actual.indices.all { kotlin.math.abs(actual[it]-expected[it]) < .06f })
+                } finally { if (bmp !== original) bmp.recycle() }
+            }
+        } finally { original.recycle() }
+    }
+
+    @Test fun openCvRejectsFrameTouchingBackgroundWithoutPaper() {
+        val engine = io.github.karlagathon.signumpdf.scan.OpenCvScanner
+        assertTrue(engine.initialize())
+        val w=640; val h=480
+        val gray=IntArray(w*h) { i ->
+            val x=i%w; val y=i/w
+            if (x < 100) 40 else 145+(y%5)*3
+        }
+        assertTrue(engine.analyze(gray,w,h).corners == null)
+    }
+
     @Test fun openCvProcessesSyntheticReceiptAtCaptureResolution() {
         val engine = io.github.karlagathon.signumpdf.scan.OpenCvScanner
         assertTrue(engine.initialize())
