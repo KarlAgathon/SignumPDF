@@ -354,6 +354,10 @@ private fun NewTextEditor(d: NewTextDraft, geom: PageGeom, scale: Float,
     val c = LocalSignum.current
     val focus = remember(d.id) { androidx.compose.ui.focus.FocusRequester() }
     val keyboard = androidx.compose.ui.platform.LocalSoftwareKeyboardController.current
+    var field by remember(d.id) { mutableStateOf(androidx.compose.ui.text.input.TextFieldValue(d.text)) }
+    LaunchedEffect(d.text) {
+        if (field.text != d.text) field = androidx.compose.ui.text.input.TextFieldValue(d.text, androidx.compose.ui.text.TextRange(d.text.length))
+    }
     val style = d.style
     val face = remember(style.familyId, style.bold, style.italic) {
         OverlayRender.typeface(context, style.bold, style.familyId, style.italic)
@@ -363,14 +367,15 @@ private fun NewTextEditor(d: NewTextDraft, geom: PageGeom, scale: Float,
     val sizeSp = with(density) { (style.size*scale).toSp() }
     val lineSp = with(density) { (style.size*1.25f*scale).toSp() }
     LaunchedEffect(d.id) {
+        androidx.compose.runtime.withFrameNanos { }
         focus.requestFocus()
         keyboard?.show()
     }
     Box(Modifier.offset { IntOffset(((d.x+2f)*scale).roundToInt(), (d.y*scale).roundToInt()) }
         .border(1.dp, c.accent)) {
         androidx.compose.foundation.text.BasicTextField(
-            value = d.text,
-            onValueChange = { cb.value.onNewText(it) },
+            value = field,
+            onValueChange = { field = it; cb.value.onNewText(it.text) },
             singleLine = false,
             textStyle = androidx.compose.ui.text.TextStyle(
                 color = Color(style.color),
