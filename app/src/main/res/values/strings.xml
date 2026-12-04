@@ -1075,4 +1075,5 @@
     <string name="replace_with">Replace with</string>
     <string name="review_replacements">Review replacements</string>
     <string name="confirm_text_deletion">Confirm text deletion</string>
+    <string name="manage_annotations">Manage annotations</string>
 </resources>

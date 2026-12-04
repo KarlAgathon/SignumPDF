@@ -369,6 +369,7 @@ class Release110Test {
         val src = doc(); val a = File(dir, "n1.pdf"); val b = File(dir, "n2.pdf")
         PdfTools.addNote(src, a, 0, 100f, 100f, "Erste Notiz")
         val hit = PdfTools.annotations(a, 0).single()
+        assertEquals(listOf(0 to hit), PdfTools.annotationIndex(a))
         assertEquals("Erste Notiz", hit.contents)
         PdfTools.setAnnotationText(a, b, 0, hit.index, "Geändert")
         assertEquals("Geändert", PdfTools.annotations(b, 0).single().contents)

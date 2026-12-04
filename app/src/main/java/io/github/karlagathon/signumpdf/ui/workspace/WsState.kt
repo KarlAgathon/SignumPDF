@@ -40,6 +40,7 @@ sealed interface Dlg {
     data class CopyPages(val overlay: Overlay) : Dlg
     data class Link(val uri: String) : Dlg
     data class History(val redo: Boolean) : Dlg
+    data object Annotations : Dlg
     data object Search : Dlg
     data object GoTo : Dlg
     data object Save : Dlg

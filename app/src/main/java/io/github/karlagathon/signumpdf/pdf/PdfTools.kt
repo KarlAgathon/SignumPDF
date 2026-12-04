@@ -970,6 +970,18 @@ object PdfTools {
         pageAnnotations(p, g)
     }
 
+    internal fun annotationIndex(src: File): List<Pair<Int, AnnotHit>> = PdfEngine.withDoc(src) { doc ->
+        buildList {
+            for (page in 0 until doc.numberOfPages) {
+                val p = doc.getPage(page)
+                pageAnnotations(p, PdfEngine.geom(p)).forEach { add(page to it) }
+            }
+        }
+    }
+
+    private val editableAnnotations = setOf("Text", "FreeText", "Highlight", "Underline", "StrikeOut",
+        "Squiggly", "Square", "Circle", "Ink", "Stamp", "Line", "Polygon", "PolyLine", "Caret")
+
     /** Reader taps need only the page annotation dictionaries, including destinations. */
     fun readerTargets(src: File, page: Int) = PdfEngine.withDoc(src) { doc ->
         val p = doc.getPage(page)
@@ -980,7 +992,7 @@ object PdfTools {
     private fun pageAnnotations(p: com.tom_roush.pdfbox.pdmodel.PDPage, g: PageGeom): List<AnnotHit> {
         return p.annotations.mapIndexedNotNull { i, a ->
             val st = a.subtype ?: ""
-            if (st == "Widget" || st == "Link" || st == "Popup") return@mapIndexedNotNull null
+            if (st !in editableAnnotations || a.isHidden || a.isNoView) return@mapIndexedNotNull null
             val r = a.rectangle ?: return@mapIndexedNotNull null
             val c1 = g.toDisplay(r.lowerLeftX, r.lowerLeftY); val c2 = g.toDisplay(r.upperRightX, r.upperRightY)
             AnnotHit(i, RectF2(minOf(c1[0], c2[0]), minOf(c1[1], c2[1]), maxOf(c1[0], c2[0]), maxOf(c1[1], c2[1])), st, a.contents.orEmpty())
@@ -990,6 +1002,7 @@ object PdfTools {
     /** Changes the text of a note / comment (its pop-up shows the same text in every PDF app). */
     fun setAnnotationText(src: File, out: File, page: Int, index: Int, text: String, password: String? = null) = PdfEngine.withDoc(src, password) { d ->
         val a = d.getPage(page).annotations.getOrNull(index) ?: error("no such annotation")
+        require(a.subtype in editableAnnotations && !a.isLocked && !a.isReadOnly)
         a.contents = text
         (a.cosObject.getDictionaryObject(COSName.getPDFName("Popup")) as? com.tom_roush.pdfbox.cos.COSDictionary)?.setString(COSName.CONTENTS, text)
         a.modifiedDate = java.util.Calendar.getInstance().let { c -> "D:%04d%02d%02d%02d%02d%02d".format(c.get(1), c.get(2) + 1, c.get(5), c.get(11), c.get(12), c.get(13)) }
@@ -1001,6 +1014,7 @@ object PdfTools {
         val p = d.getPage(page)
         val list = p.annotations
         val target = list.getOrNull(index) ?: error("no such annotation")
+        require(target.subtype in editableAnnotations && !target.isLocked && !target.isReadOnly)
         val popup = target.cosObject.getDictionaryObject(COSName.getPDFName("Popup"))
         p.annotations = ArrayList(list.filter { it !== target && it.cosObject !== popup && it.cosObject.getDictionaryObject(COSName.getPDFName("Parent")) !== target.cosObject })
         PdfEngine.saveVerified(d, out)

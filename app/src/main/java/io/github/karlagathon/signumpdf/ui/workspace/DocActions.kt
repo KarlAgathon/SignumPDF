@@ -559,7 +559,8 @@ class DocActions(val st: WsState, val ctx: Context) {
 
     fun deleteAnnotation(page: Int, a: io.github.karlagathon.signumpdf.pdf.AnnotHit) {
         App.launchBusy(App.str(R.string.applying), Diagnostics.Operation.PDF_EDIT) {
-            s.commitNative(access = DocumentAccess.ANNOTATE) { x, y -> PdfTools.deleteAnnotation(x, y, page, a.index) }
+            s.commitNative(access = DocumentAccess.ANNOTATE) { x, y -> check(PdfTools.annotations(x, page).any { it == a })
+                PdfTools.deleteAnnotation(x, y, page, a.index) }
             st.annotSel = null
             if (st.dialog is Dlg.NoteView) st.dialog = null
         }
@@ -567,7 +568,8 @@ class DocActions(val st: WsState, val ctx: Context) {
 
     fun setNoteText(page: Int, a: io.github.karlagathon.signumpdf.pdf.AnnotHit, text: String) {
         App.launchBusy(App.str(R.string.applying), Diagnostics.Operation.PDF_EDIT) {
-            s.commitNative(access = DocumentAccess.ANNOTATE) { x, y -> PdfTools.setAnnotationText(x, y, page, a.index, text) }
+            s.commitNative(access = DocumentAccess.ANNOTATE) { x, y -> check(PdfTools.annotations(x, page).any { it == a })
+                PdfTools.setAnnotationText(x, y, page, a.index, text) }
             st.annotSel = null
             st.dialog = null
             st.tool = Tool.SELECT

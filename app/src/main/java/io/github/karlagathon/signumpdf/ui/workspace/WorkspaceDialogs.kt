@@ -490,6 +490,65 @@ fun WorkspaceDialogs(st: WsState, a: DocActions, list: LazyListState, scope: Cor
             }
         }
 
+        Dlg.Annotations -> {
+            val revision = s.current
+            var native by remember(revision) { mutableStateOf<List<Pair<Int, io.github.karlagathon.signumpdf.pdf.AnnotHit>>?>(null) }
+            var query by remember { mutableStateOf("") }
+            LaunchedEffect(revision) {
+                try { native = withContext(Dispatchers.IO) { PdfTools.annotationIndex(revision.rev) } }
+                catch (cancel: kotlinx.coroutines.CancellationException) { throw cancel }
+                catch (error: Exception) { st.dialog = null; App.fail(error) }
+            }
+            SignumDialog(stringResource(R.string.manage_annotations), dismiss, dismissLabel = stringResource(R.string.close)) {
+                STextField(query, { query = it }, stringResource(R.string.search))
+                if (native == null) Hint(stringResource(R.string.loading))
+                val marks = revision.overlays.filter { it.kind in setOf(OverlayKind.TEXT, OverlayKind.INK,
+                    OverlayKind.RECT, OverlayKind.ELLIPSE, OverlayKind.LINE, OverlayKind.ARROW, OverlayKind.TRIANGLE) }
+                val pages = (native.orEmpty().map { it.first } + marks.map { it.page }).distinct().sorted()
+                val nativeByPage = native.orEmpty().groupBy { it.first }
+                val marksByPage = marks.groupBy { it.page }
+                if (native != null && pages.isEmpty()) Hint(stringResource(R.string.hits_n, 0))
+                androidx.compose.foundation.lazy.LazyColumn(Modifier.fillMaxWidth().heightIn(max = 440.dp)) {
+                    items(pages.size) { position ->
+                        val page = pages[position]
+                        val pageLabel = stringResource(R.string.page_n, page + 1)
+                        for ((_, hit) in nativeByPage[page].orEmpty()) {
+                            val label = listOf(pageLabel, annotName(hit.subtype), hit.contents.take(160)).joinToString(" · ")
+                            if (label.contains(query, true) || hit.contents.contains(query, true)) SButton(label, {
+                                if (s.current === revision) {
+                                    st.selected = null
+                                    st.annotSel = page to hit
+                                    st.dialog = null
+                                    scope.launch { list.scrollToItem(page) }
+                                }
+                            }, Modifier.fillMaxWidth())
+                        }
+                        for (mark in marksByPage[page].orEmpty()) {
+                            val typeLabel = stringResource(when (mark.kind) {
+                                OverlayKind.TEXT -> R.string.text
+                                OverlayKind.INK -> R.string.draw
+                                OverlayKind.RECT -> R.string.rectangle
+                                OverlayKind.ELLIPSE -> R.string.ellipse
+                                OverlayKind.LINE -> R.string.line
+                                OverlayKind.ARROW -> R.string.arrow
+                                OverlayKind.TRIANGLE -> R.string.triangle
+                                else -> R.string.an_other
+                            })
+                            val label = pageLabel + " · " + typeLabel + " " + mark.text.take(160)
+                            if (label.contains(query, true) || mark.text.contains(query, true)) SButton(label, {
+                                if (s.current === revision) {
+                                    st.annotSel = null
+                                    st.selected = mark.id
+                                    st.dialog = null
+                                    scope.launch { list.scrollToItem(page) }
+                                }
+                            }, Modifier.fillMaxWidth())
+                        }
+                    }
+                }
+            }
+        }
+
         Dlg.Search -> {
             var q by remember { mutableStateOf("") }
             var matchCase by remember { mutableStateOf(false) }

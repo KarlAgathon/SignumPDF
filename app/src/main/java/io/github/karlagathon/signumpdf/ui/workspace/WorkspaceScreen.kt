@@ -553,6 +553,7 @@ fun WorkspaceScreen(scr: Screen.Workspace, st: WsState) {
                         MenuEntry(App.str(R.string.t_print)) { actions.print() },
                         MenuEntry(App.str(R.string.share)) { actions.share() },
                         if (s.info?.canModify == true) MenuEntry(App.str(R.string.t_sign)) { st.dialog = Dlg.SigChooser } else null,
+                        if (canSwitch && !s.pendingRedaction) MenuEntry(App.str(R.string.manage_annotations)) { st.dialog = Dlg.Annotations } else null,
                         MenuEntry(App.str(R.string.search)) { st.dialog = Dlg.Search },
                         MenuEntry(App.str(R.string.outline)) { actions.showOutline() },
                         MenuEntry(App.str(R.string.go_to_page)) { st.dialog = Dlg.GoTo },
@@ -766,8 +767,8 @@ fun WorkspaceScreen(scr: Screen.Workspace, st: WsState) {
                     }
                     st.annotSel != null -> {
                         val (pg, an) = st.annotSel!!
-                        ToolButton(Icons.Outlined.Delete, stringResource(R.string.remove), { actions.deleteAnnotation(pg, an) })
-                        if (an.subtype in setOf("Text", "FreeText", "Highlight", "Underline", "StrikeOut", "Squiggly", "Square", "Circle", "Ink", "Stamp"))
+                        if (s.info?.canAnnotate == true) ToolButton(Icons.Outlined.Delete, stringResource(R.string.remove), { actions.deleteAnnotation(pg, an) })
+                        if (s.info?.canAnnotate == true && an.subtype in setOf("Text", "FreeText", "Highlight", "Underline", "StrikeOut", "Squiggly", "Square", "Circle", "Ink", "Stamp"))
                             ToolButton(Icons.Outlined.Edit, stringResource(R.string.note_edit), { st.dialog = Dlg.NoteView(pg, an) })
                         ToolButton(Icons.Outlined.Close, stringResource(R.string.cancel), { st.annotSel = null })
                         Text(stringResource(R.string.annot_selected, annotName(an.subtype)), color = c.muted, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(horizontal = 8.dp))
@@ -953,10 +954,11 @@ internal fun DocumentSwatch(color: Int, selectedColor: Int, onPick: (Int) -> Uni
 
 /** Readable name of a PDF annotation type for the "selected" hint. */
 @Composable
-private fun annotName(subtype: String): String = stringResource(when (subtype) {
+internal fun annotName(subtype: String): String = stringResource(when (subtype) {
     "Stamp" -> R.string.an_stamp; "Ink" -> R.string.an_ink; "FreeText" -> R.string.an_text
     "Square", "Circle", "Line", "Polygon", "PolyLine" -> R.string.an_shape
-    "Highlight", "Underline", "StrikeOut", "Squiggly" -> R.string.an_markup
+    "Highlight" -> R.string.highlight; "Underline" -> R.string.underline; "StrikeOut" -> R.string.strikeout
+    "Squiggly" -> R.string.an_markup
     "Text" -> R.string.an_note; else -> R.string.an_other
 })
 

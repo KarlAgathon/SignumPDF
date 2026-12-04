@@ -1074,4 +1074,5 @@
     <string name="replace_with">Замени са</string>
     <string name="review_replacements">Прегледај замене</string>
     <string name="confirm_text_deletion">Потврди брисање текста</string>
+    <string name="manage_annotations">Управљај белешкама</string>
 </resources>
