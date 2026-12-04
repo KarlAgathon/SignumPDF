@@ -263,7 +263,12 @@ internal object OpenCvScanner {
             filter.isDocumentBw || filter == ScanFilter.BW -> {
                 val result = m.mat()
                 val block = ((min(gray.rows(),gray.cols())/70).coerceIn(9,99) or 1)
-                Imgproc.adaptiveThreshold(normalized,result,255.0,Imgproc.ADAPTIVE_THRESH_GAUSSIAN_C,Imgproc.THRESH_BINARY,block,8.0)
+                // Mild edge-preserving denoising before thresholding, not an erosion of binary text.
+                // Keep the original normalized image for the existing fine-detail fallback.
+                val denoised = m.mat()
+                Imgproc.bilateralFilter(normalized,denoised,5,12.0,2.0)
+                val lowLight = Core.mean(gray).`val`[0] < 145.0
+                Imgproc.adaptiveThreshold(denoised,result,255.0,Imgproc.ADAPTIVE_THRESH_GAUSSIAN_C,Imgproc.THRESH_BINARY,block,if (lowLight) 11.0 else 8.0)
                 if (filter == ScanFilter.DOCUMENT_BW) {
                     val fine = m.mat()
                     Imgproc.Laplacian(normalized,fine,CvType.CV_16S)
