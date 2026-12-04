@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.github.karlagathon.signumpdf.Release111UnitTest" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-12-04T05:20:17" hostname="runnervm5g69j" time="2.453">
+  <properties/>
+  <testcase name="everyTextExistsInAllThreeLanguagesWithSamePlaceholders" classname="io.github.karlagathon.signumpdf.Release111UnitTest" time="0.072"/>
+  <testcase name="noHardcodedTextInUi" classname="io.github.karlagathon.signumpdf.Release111UnitTest" time="0.083"/>
+  <testcase name="scanSessionKeepsAcceptedPagesInOrder" classname="io.github.karlagathon.signumpdf.Release111UnitTest" time="0.038"/>
+  <testcase name="markupColourIsPredictable" classname="io.github.karlagathon.signumpdf.Release111UnitTest" time="0.03"/>
+  <testcase name="backupRestoreIsCheckedBeforeAnythingChanges" classname="io.github.karlagathon.signumpdf.Release111UnitTest" time="1.435"/>
+  <testcase name="pinVerifierAndLockout" classname="io.github.karlagathon.signumpdf.Release111UnitTest" time="0.35"/>
+  <testcase name="lockFrom110IsKeptOnUpdateAndNotAskedAgain" classname="io.github.karlagathon.signumpdf.Release111UnitTest" time="0.041"/>
+  <testcase name="redactionRemovesTextAndImagePixelsAndLeavesNoOldRevision" classname="io.github.karlagathon.signumpdf.Release111UnitTest" time="0.399"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
