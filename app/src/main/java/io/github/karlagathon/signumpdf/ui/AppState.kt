@@ -77,6 +77,14 @@ object App {
         }
         stack.add(s)
     }
+    fun focusWorkspace(id: String) {
+        if (top !is Screen.Workspace || busy != null) return
+        val route = stack.filterIsInstance<Screen.Workspace>().lastOrNull { it.sessionId == id } ?: return
+        if (top == route) return
+        stack.remove(route)
+        stack.add(route)
+    }
+
     /** A delayed save completion can close only the workspace that initiated it. */
     fun closeWorkspace(sessionId: String) {
         stack.removeAll { route ->

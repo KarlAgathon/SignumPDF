@@ -1067,4 +1067,5 @@
     <string name="cam_dark">Додајте светла или укључите лампу</string>
     <string name="cam_bright">Смањите одсјај на страници</string>
     <string name="cam_blurred">Држите телефон мирно док камера фокусира</string>
+    <string name="open_another_document">Отвори други документ</string>
 </resources>

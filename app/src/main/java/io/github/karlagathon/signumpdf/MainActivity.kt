@@ -172,6 +172,15 @@ private fun LanguageSetup() {
 fun AppRoot() {
     val c = LocalSignum.current
     val top = App.top
+    val tabState = androidx.compose.runtime.saveable.rememberSaveableStateHolder()
+    val editors = androidx.compose.runtime.remember { mutableMapOf<String, io.github.karlagathon.signumpdf.ui.workspace.WsState>() }
+    val openIds = App.stack.filterIsInstance<Screen.Workspace>().map { it.sessionId }.toSet()
+    androidx.compose.runtime.SideEffect {
+        for (closed in editors.keys - openIds) {
+            editors.remove(closed)
+            tabState.removeState(closed)
+        }
+    }
     if (Diagnostics.enabled) LaunchedEffect(top) {
         Diagnostics.navigate(when (top) {
             Screen.Home -> Diagnostics.Route.HOME
@@ -199,7 +208,12 @@ fun AppRoot() {
             Screen.Create -> CreateScreen()
             Screen.Convert -> ConvertScreen()
             Screen.Scan -> androidx.compose.runtime.key(App.scanEntry) { ScanScreen() }
-            is Screen.Workspace -> WorkspaceScreen(top)
+            is Screen.Workspace -> tabState.SaveableStateProvider(top.sessionId) {
+                val session = io.github.karlagathon.signumpdf.data.Sessions.get(top.sessionId)
+                if (session != null) WorkspaceScreen(top, editors.getOrPut(session.id) {
+                    io.github.karlagathon.signumpdf.ui.workspace.WsState(session, top.mode)
+                }) else LaunchedEffect(top) { App.closeWorkspace(top.sessionId) }
+            }
             is Screen.Pages -> PagesScreen(top.sessionId)
             is Screen.SmartRead -> SmartReadScreen(top.sessionId, top.autoPlay)
             is Screen.Tool -> ToolScreen(top.kind)

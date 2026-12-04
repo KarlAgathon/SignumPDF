@@ -199,13 +199,22 @@ fun hitOverlay(o: Overlay, x: Float, y: Float): Boolean {
 }
 
 @Composable
-fun WorkspaceScreen(scr: Screen.Workspace) {
+fun WorkspaceScreen(scr: Screen.Workspace, st: WsState) {
     val s = Sessions.get(scr.sessionId)
     if (s == null) { LaunchedEffect(Unit) { App.back() }; return }
     val c = LocalSignum.current
     val ctx = LocalContext.current
     val scope = rememberCoroutineScope()
-    val st = remember(s) { WsState(s, scr.mode) }
+    val tabs = App.stack.filterIsInstance<Screen.Workspace>().distinctBy { it.sessionId }
+    val canSwitch = st.pendingPlace == null && st.pendingField == null && st.inlineEdit == null &&
+        st.live == null && !st.selDragging && !st.objectGesture && App.busy == null
+    val openTab = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null && App.top == scr) {
+            val existing = tabs.firstOrNull { Sessions.get(it.sessionId)?.sourceUri == uri }
+            if (existing != null) App.focusWorkspace(existing.sessionId)
+            else App.openDocument(uri) { opened -> App.go(Screen.Workspace(opened.id, WsMode.VIEW)) }
+        }
+    }
     val listState = rememberLazyListState(initialFirstVisibleItemIndex = s.lastPage.coerceAtMost((s.geoms.size - 1).coerceAtLeast(0)))
     var overflow by remember { mutableStateOf(false) }
     // the bottom bar always starts at its first button when what it shows changes (e.g. Remove after a tap)
@@ -240,8 +249,11 @@ fun WorkspaceScreen(scr: Screen.Workspace) {
     actions.anyLauncher = { name, mime -> exportAny.launch(name to mime) }
     val pickImage = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { u -> u?.let { actions.prepareImage(it) } }
 
-    // start actions / safety notices
+    // A tab can be composed again after switching documents or returning from a reader.
+    var startActionHandled by rememberSaveable { mutableStateOf(false) }
     LaunchedEffect(s) {
+        if (startActionHandled) return@LaunchedEffect
+        startActionHandled = true
         when (scr.action) {
             StartAction.SIGN -> st.dialog = Dlg.SigChooser
             StartAction.OCR -> st.dialog = Dlg.Ocr
@@ -544,6 +556,7 @@ fun WorkspaceScreen(scr: Screen.Workspace) {
                         MenuEntry(App.str(R.string.search)) { st.dialog = Dlg.Search },
                         MenuEntry(App.str(R.string.outline)) { actions.showOutline() },
                         MenuEntry(App.str(R.string.go_to_page)) { st.dialog = Dlg.GoTo },
+                        if (canSwitch) MenuEntry(App.str(R.string.open_another_document)) { openTab.launch(arrayOf("application/pdf")) } else null,
                         MenuEntry(App.str(R.string.doc_info)) { st.dialog = Dlg.Info },
                         if (readerIdle) MenuEntry(App.str(R.string.viewer_full_screen)) { fullScreen = true } else null,
                         MenuEntry(App.str(R.string.close_document)) { actions.close() },
@@ -552,6 +565,17 @@ fun WorkspaceScreen(scr: Screen.Workspace) {
             }
             HorizontalDivider(color = c.separator)
 
+            if (tabs.size > 1) Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState())) {
+                tabs.forEach { tab ->
+                    Sessions.get(tab.sessionId)?.let { document ->
+                        val sameName = tabs.filter { Sessions.get(it.sessionId)?.name == document.name }.sortedBy { it.sessionId }
+                        val suffix = if (sameName.size > 1) " (${sameName.indexOf(tab) + 1})" else ""
+                        SButton(document.name + suffix + if (document.dirty) " •" else "",
+                            { App.focusWorkspace(document.id) }, enabled = canSwitch, selected = document.id == s.id)
+                    }
+                }
+                SButton(stringResource(R.string.open_another_document), { openTab.launch(arrayOf("application/pdf")) }, enabled = canSwitch)
+            }
             if (st.searchHits.isNotEmpty()) {
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                     fun move(step: Int) {
