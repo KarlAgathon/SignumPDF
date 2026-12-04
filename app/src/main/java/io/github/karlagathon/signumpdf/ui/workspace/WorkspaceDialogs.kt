@@ -342,7 +342,9 @@ fun WorkspaceDialogs(st: WsState, a: DocActions, list: LazyListState, scope: Cor
                     if (d.page >= 0) st.startNewText(d.page, d.x, d.y, style, d.dateHint)
                     else {
                         st.newTextStyle = style
-                        App.toast(App.str(R.string.tap_to_add_text))
+                        // The persistent toolbar already gives the placement instruction.
+                        // A global snackbar would obscure controls even after leaving this document.
+                        App.snack.currentSnackbarData?.dismiss()
                     }
                     return@SignumDialog
                 }
