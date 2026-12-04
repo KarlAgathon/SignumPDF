@@ -93,6 +93,8 @@ class PageCallbacks(
     val onSelHandle: (page: Int, start: Boolean, x: Float, y: Float) -> Unit = { _, _, _, _ -> },
     val onInlineText: (String) -> Unit = {},
     val onInlineDone: () -> Unit = {},
+    val onNewText: (String) -> Unit = {},
+    val onNewTextDone: () -> Unit = {},
     val onObjectGesture: (Boolean) -> Unit = {},
     val onSelEnd: () -> Unit = {},
 )
@@ -117,6 +119,7 @@ fun PageView(
     mark: RectF2? = null,
     searchHighlights: List<Pair<RectF2, Boolean>> = emptyList(),
     inline: InlineEdit? = null,
+    newText: NewTextDraft? = null,
     selectEnabled: Boolean = true,
     dragSelect: Boolean = false,
     selMenu: (@Composable () -> Unit)? = null,
@@ -288,6 +291,7 @@ fun PageView(
         }
 
         nativeSel?.let { (img, b) -> NativeImageBox(img, b, scale, cbState) }
+        if (newText != null && newText.page == index) NewTextEditor(newText, geom, scale, cbState)
     }
 }
 
@@ -336,6 +340,49 @@ private fun InlineEditor(e: InlineEdit, scale: Float, cb: androidx.compose.runti
             keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(imeAction = androidx.compose.ui.text.input.ImeAction.Done),
             keyboardActions = androidx.compose.foundation.text.KeyboardActions(onDone = { cb.value.onInlineDone() }),
             modifier = Modifier.focusRequester(focus).widthIn(min = with(density) { (b.width * scale).toDp() } + 16.dp),
+        )
+    }
+}
+
+/** A real editable field on the document, using the same bundled face as PDF export.
+ * No white backing is painted: underlying document content remains visible. */
+@Composable
+private fun NewTextEditor(d: NewTextDraft, geom: PageGeom, scale: Float,
+                          cb: androidx.compose.runtime.State<PageCallbacks>) {
+    val context = LocalContext.current
+    val density = LocalDensity.current
+    val c = LocalSignum.current
+    val focus = remember(d.id) { androidx.compose.ui.focus.FocusRequester() }
+    val keyboard = androidx.compose.ui.platform.LocalSoftwareKeyboardController.current
+    val style = d.style
+    val face = remember(style.familyId, style.bold, style.italic) {
+        OverlayRender.typeface(context, style.bold, style.familyId, style.italic)
+    }
+    val available = with(density) { ((geom.width-d.x-2f).coerceAtLeast(1f)*scale).toDp() }
+    val minimum = with(density) { (style.size*scale*3f).toDp() }.coerceAtMost(available)
+    val sizeSp = with(density) { (style.size*scale).toSp() }
+    val lineSp = with(density) { (style.size*1.25f*scale).toSp() }
+    LaunchedEffect(d.id) {
+        focus.requestFocus()
+        keyboard?.show()
+    }
+    Box(Modifier.offset { IntOffset(((d.x+2f)*scale).roundToInt(), (d.y*scale).roundToInt()) }
+        .border(1.dp, c.accent)) {
+        androidx.compose.foundation.text.BasicTextField(
+            value = d.text,
+            onValueChange = { cb.value.onNewText(it) },
+            singleLine = false,
+            textStyle = androidx.compose.ui.text.TextStyle(
+                color = Color(style.color),
+                fontSize = sizeSp,
+                lineHeight = lineSp,
+                fontFamily = androidx.compose.ui.text.font.FontFamily(face),
+                platformStyle = androidx.compose.ui.text.PlatformTextStyle(includeFontPadding = false),
+            ),
+            cursorBrush = androidx.compose.ui.graphics.SolidColor(Color(style.color)),
+            keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(imeAction = androidx.compose.ui.text.input.ImeAction.Default),
+            modifier = Modifier.widthIn(min = minimum, max = available)
+                .focusRequester(focus).testTag("new_text_on_page"),
         )
     }
 }
