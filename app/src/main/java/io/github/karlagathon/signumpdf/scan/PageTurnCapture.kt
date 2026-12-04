@@ -20,7 +20,11 @@ internal class PageTurnCapture {
             return false
         }
         absentFrames = 0
-        if (scene.size != previous.size || scene.isEmpty()) return false
+        if (scene.size != previous.size || scene.isEmpty()) {
+            differentFrames = 0
+            movingFrames = 0
+            return false
+        }
         val changed = scene.indices.count { abs(scene[it] - previous[it]) > 18 }
         val difference = scene.indices.sumOf { abs(scene[it] - previous[it]) }
         val clearlyDifferent = changed * 3 >= scene.size && difference > scene.size * 12
