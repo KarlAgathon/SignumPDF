@@ -492,14 +492,27 @@ fun WorkspaceDialogs(st: WsState, a: DocActions, list: LazyListState, scope: Cor
 
         Dlg.Search -> {
             var q by remember { mutableStateOf("") }
-            var hits by remember { mutableStateOf<List<LocatedSearchHit>?>(null) }
+            var matchCase by remember { mutableStateOf(false) }
+            var wholeWords by remember { mutableStateOf(false) }
+            var onlyCurrent by remember { mutableStateOf(false) }
+            var hits by remember(q, matchCase, wholeWords, onlyCurrent, s.pointer) { mutableStateOf<List<LocatedSearchHit>?>(null) }
             SignumDialog(stringResource(R.string.search), dismiss, stringResource(R.string.search), {
                 val term = q
                 val revision = s.current.rev
                 val overlays = st.overlays.toList()
-                scope.launch { hits = withContext(Dispatchers.IO) { PdfTools.locateMatches(revision, term, overlays) } }
+                val options = io.github.karlagathon.signumpdf.pdf.SearchOptions(matchCase, wholeWords)
+                val page = if (onlyCurrent) list.firstVisibleItemIndex else null
+                scope.launch {
+                    try {
+                        hits = withContext(Dispatchers.IO) { PdfTools.locateMatches(revision, term, overlays, options, page) }
+                    } catch (cancel: kotlinx.coroutines.CancellationException) { throw cancel }
+                    catch (error: Exception) { App.fail(error) }
+                }
             }, dismissLabel = stringResource(R.string.close), confirmEnabled = q.isNotBlank()) {
                 STextField(q, { q = it }, stringResource(R.string.search_in_document))
+                SButton(stringResource(R.string.search_match_case), { matchCase = !matchCase }, selected = matchCase)
+                SButton(stringResource(R.string.search_whole_words), { wholeWords = !wholeWords }, selected = wholeWords)
+                SButton(stringResource(R.string.search_current_page), { onlyCurrent = !onlyCurrent }, selected = onlyCurrent)
                 hits?.let { h ->
                     Text(stringResource(R.string.hits_n, h.size), color = c.text2, modifier = Modifier.padding(vertical = 6.dp))
                     if (h.isEmpty()) Hint(stringResource(R.string.search_none_hint))

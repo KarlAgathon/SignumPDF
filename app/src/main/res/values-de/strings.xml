@@ -1068,4 +1068,7 @@
     <string name="cam_bright">Spiegelungen auf der Seite verringern</string>
     <string name="cam_blurred">Gerät ruhig halten, bis die Kamera fokussiert</string>
     <string name="open_another_document">Weiteres Dokument öffnen</string>
+    <string name="search_match_case">Groß- und Kleinschreibung beachten</string>
+    <string name="search_whole_words">Ganze Wörter</string>
+    <string name="search_current_page">Nur aktuelle Seite</string>
 </resources>

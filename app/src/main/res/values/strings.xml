@@ -1069,4 +1069,7 @@
     <string name="cam_bright">Reduce glare on the page</string>
     <string name="cam_blurred">Hold still and let the camera focus</string>
     <string name="open_another_document">Open another document</string>
+    <string name="search_match_case">Match case</string>
+    <string name="search_whole_words">Whole words</string>
+    <string name="search_current_page">Current page only</string>
 </resources>

@@ -53,7 +53,29 @@ enum class SearchSource { PAGE_TEXT, NOTE, ADDED_TEXT }
 
 data class LocatedSearchHit(val page: Int, val text: String, val boxes: List<RectF2>, val source: SearchSource)
 
-internal fun glyphMatches(chars: List<CharBox>, query: String): List<List<RectF2>> {
+internal data class SearchOptions(val matchCase: Boolean = false, val wholeWords: Boolean = false) {
+    fun matches(text: CharSequence, literal: String): Sequence<IntRange> = sequence {
+        if (literal.isEmpty()) return@sequence
+        fun word(cp: Int) = Character.isLetterOrDigit(cp) || when (Character.getType(cp)) {
+            Character.NON_SPACING_MARK.toInt(), Character.COMBINING_SPACING_MARK.toInt(),
+            Character.ENCLOSING_MARK.toInt(), Character.CONNECTOR_PUNCTUATION.toInt() -> true
+            else -> false
+        }
+        var cursor = 0
+        while (cursor < text.length) {
+            val start = text.indexOf(literal, cursor, ignoreCase = !matchCase)
+            if (start < 0) break
+            val end = start + literal.length
+            if (!wholeWords || ((start == 0 || !word(Character.codePointBefore(text, start))) &&
+                    (end == text.length || !word(Character.codePointAt(text, end))))) {
+                yield(start until end)
+                cursor = end
+            } else cursor = start + 1
+        }
+    }
+}
+
+internal fun glyphMatches(chars: List<CharBox>, query: String, options: SearchOptions = SearchOptions()): List<List<RectF2>> {
     val term = query.trim()
     if (term.isEmpty()) return emptyList()
     val text = StringBuilder()
@@ -66,13 +88,9 @@ internal fun glyphMatches(chars: List<CharBox>, query: String): List<List<RectF2
         text.append(glyph.text)
         repeat(glyph.text.length) { positions.add(glyph) }
     }
-    val matches = mutableListOf<List<RectF2>>()
-    var start = text.indexOf(term, ignoreCase = true)
-    while (start >= 0) {
-        matches.add(positions.subList(start, start + term.length).filterNotNull().map { it.box }.distinct())
-        start = text.indexOf(term, start + term.length, ignoreCase = true)
-    }
-    return matches
+    return options.matches(text, term).map { range ->
+        positions.subList(range.first, range.last + 1).filterNotNull().map { it.box }.distinct()
+    }.toList()
 }
 
 data class DiffLine(val page: Int, val kind: Char, val text: String) // '+', '-'
@@ -755,28 +773,30 @@ object PdfTools {
         out
     }
 
-    fun locateMatches(src: File, query: String, overlays: List<Overlay>): List<LocatedSearchHit> = with(PdfEngine) {
+    internal fun locateMatches(src: File, query: String, overlays: List<Overlay>, options: SearchOptions = SearchOptions(), onlyPage: Int? = null): List<LocatedSearchHit> = with(PdfEngine) {
         val term = query.trim()
         if (term.isEmpty()) return emptyList()
         withDoc(src) { doc ->
             buildList {
-                for (pageIndex in 0 until doc.numberOfPages) {
+                val pages = onlyPage?.let { it..it } ?: (0 until doc.numberOfPages)
+                for (pageIndex in pages) {
+                    if (pageIndex !in 0 until doc.numberOfPages) continue
                     val page = doc.getPage(pageIndex)
                     val geom = geom(page)
-                    glyphMatches(selectableChars(doc, pageIndex, geom), term).forEach {
+                    glyphMatches(selectableChars(doc, pageIndex, geom), term, options).forEach {
                         add(LocatedSearchHit(pageIndex, term, it, SearchSource.PAGE_TEXT))
                     }
                     page.annotations.forEach { annotation ->
                         val content = annotation.contents ?: return@forEach
                         val rect = annotation.rectangle ?: return@forEach
-                        if (!content.contains(term, ignoreCase = true)) return@forEach
+                        if (options.matches(content, term).none()) return@forEach
                         val a = geom.toDisplay(rect.lowerLeftX, rect.lowerLeftY)
                         val b = geom.toDisplay(rect.upperRightX, rect.upperRightY)
                         val box = RectF2(minOf(a[0], b[0]), minOf(a[1], b[1]), maxOf(a[0], b[0]), maxOf(a[1], b[1]))
                         val source = if (annotation.subtype in setOf("FreeText", "Stamp")) SearchSource.ADDED_TEXT else SearchSource.NOTE
                         add(LocatedSearchHit(pageIndex, content, listOf(box), source))
                     }
-                    overlays.filter { it.page == pageIndex && it.kind == OverlayKind.TEXT && it.text.contains(term, ignoreCase = true) }.forEach {
+                    overlays.filter { it.page == pageIndex && it.kind == OverlayKind.TEXT && options.matches(it.text, term).any() }.forEach {
                         val box = RectF2(it.cx - it.w / 2, it.cy - it.h / 2, it.cx + it.w / 2, it.cy + it.h / 2)
                         add(LocatedSearchHit(pageIndex, it.text, listOf(box), SearchSource.ADDED_TEXT))
                     }

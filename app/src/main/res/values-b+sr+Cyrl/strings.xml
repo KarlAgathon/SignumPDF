@@ -1068,4 +1068,7 @@
     <string name="cam_bright">Смањите одсјај на страници</string>
     <string name="cam_blurred">Држите телефон мирно док камера фокусира</string>
     <string name="open_another_document">Отвори други документ</string>
+    <string name="search_match_case">Разликуј велика и мала слова</string>
+    <string name="search_whole_words">Целе речи</string>
+    <string name="search_current_page">Само тренутна страница</string>
 </resources>
