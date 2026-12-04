@@ -53,6 +53,9 @@ jobs:
             echo "::warning::SIGNUM_KEYSTORE_B64 not available - APK is debug-signed and labelled TEST"
           fi
 
+      - name: Validate all supported UI localization resources
+        run: python3 tools/check_localization.py
+
       - name: Fetch the Astral object-editing fixture
         run: |
           git fetch --depth 1 origin refs/heads/test-fixtures
