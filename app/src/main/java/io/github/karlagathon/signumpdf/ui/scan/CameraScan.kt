@@ -140,6 +140,7 @@ fun CameraScan(
     BackHandler { finish() }
     val kindNow = rememberUpdatedState(kind)
     val autoNow = rememberUpdatedState(auto)
+    val continuousNow = rememberUpdatedState(continuous)
     val capture = remember { mutableStateOf<ImageCapture?>(null) }
     val camera = remember { mutableStateOf<Camera?>(null) }
     val boundCamera = camera.value
@@ -250,8 +251,9 @@ fun CameraScan(
                                 val cap = ImageCapture.Builder().setCaptureMode(ImageCapture.CAPTURE_MODE_MAXIMIZE_QUALITY)
                                     .setJpegQuality(100).setResolutionSelector(captureResolution).build()
                                 val ana = ImageAnalysis.Builder()
+                                    .setOutputImageFormat(ImageAnalysis.OUTPUT_IMAGE_FORMAT_RGBA_8888)
                                     .setResolutionSelector(ResolutionSelector.Builder().setAspectRatioStrategy(AspectRatioStrategy.RATIO_4_3_FALLBACK_AUTO_STRATEGY)
-                                        .setResolutionStrategy(ResolutionStrategy(Size(640, 480), ResolutionStrategy.FALLBACK_RULE_CLOSEST_LOWER_THEN_HIGHER)).build())
+                                        .setResolutionStrategy(ResolutionStrategy(Size(960, 720), ResolutionStrategy.FALLBACK_RULE_CLOSEST_LOWER_THEN_HIGHER)).build())
                                     .setBackpressureStrategy(ImageAnalysis.STRATEGY_KEEP_ONLY_LATEST).build()
                                 var last: FloatArray? = null; var stableSince = 0L; var cooldown = 0L; var goodFrames = 0
                                 var lastRun = 0L
@@ -263,19 +265,25 @@ fun CameraScan(
                                     lastRun = now0
                                     try {
                                         val rot = img.imageInfo.rotationDegrees
-                                        val y = img.planes[0]; val buf = y.buffer; val rs = y.rowStride
+                                        val plane = img.planes[0]; val buf = plane.buffer; val rs = plane.rowStride
                                         val crop = img.cropRect
                                         val w = crop.width()
                                         val h = crop.height()
-                                        val offset = buf.position() + crop.top * rs + crop.left * y.pixelStride
-                                        val g = IntArray(w*h)
+                                        val offset = buf.position() + crop.top * rs + crop.left * plane.pixelStride
+                                        val rgb = IntArray(w*h)
                                         for (yy in 0 until h) for (xx in 0 until w) {
-                                            g[yy*w+xx] = buf.get(offset+yy*rs+xx*y.pixelStride).toInt() and 255
+                                            val i = offset + yy*rs + xx*plane.pixelStride
+                                            val r = buf.get(i).toInt() and 255
+                                            val g = buf.get(i+1).toInt() and 255
+                                            val b = buf.get(i+2).toInt() and 255
+                                            rgb[yy*w+xx] = (r shl 16) or (g shl 8) or b
                                         }
-                                        val (gu, uw, uh) = rotate(g, w, h, rot)
-                                        val detection = OpenCvScanner.analyze(gu, uw, uh)
+                                        val (upright, uw, uh) = rotate(rgb, w, h, rot)
+                                        val gray = QuadDetector.luminance(upright)
+                                        val profile = OpenCvScanner.Profile.valueOf(kindNow.value.name)
+                                        val detection = OpenCvScanner.analyze(gray, uw, uh, upright, profile)
                                         val q = detection.corners
-                                        val now = System.currentTimeMillis()
+                                        val now = android.os.SystemClock.elapsedRealtime()
                                         val sm = if (q != null && last != null) FloatArray(8) { i -> last!![i] * 0.5f + q[i] * 0.5f } else q
                                         val moved = if (q == null || last == null) 1f else (0 until 8).maxOf { abs(q[it] - last!![it]) }
                                         if (q == null || moved > 0.015f) { stableSince = now; goodFrames = 0 } else goodFrames++
@@ -300,14 +308,17 @@ fun CameraScan(
                                                     androidx.camera.core.FocusMeteringAction.Builder(point, androidx.camera.core.FocusMeteringAction.FLAG_AF or androidx.camera.core.FocusMeteringAction.FLAG_AE).build()
                                                 )
                                             }
-                                            val ready = if (continuous) pageTurn.canCapture(scene, stable, moved > 0.035f) else stable
+                                            val ready = if (continuousNow.value || kindNow.value == ScanKind.CARD) pageTurn.canCapture(scene, stable, moved > 0.035f) else stable
                                             if (autoNow.value && ready && now > cooldown && sm != null && !capturing) {
                                                 cooldown = now + 2600
                                                 shootNow.value()
                                             }
                                         }
                                     } catch (_: Exception) {
-                                        ContextCompat.getMainExecutor(vc).execute { if (attached.get()) onNoCamera() }
+                                        last = null; stableSince = 0L; goodFrames = 0
+                                        ContextCompat.getMainExecutor(vc).execute {
+                                            if (attached.get()) { quad = null; steady = 0f; latestScene = null; quality = OpenCvScanner.Quality.NO_BOUNDARY }
+                                        }
                                     } finally { img.close() }
                                 }
                                 pv.doOnLayout {
@@ -343,7 +354,7 @@ fun CameraScan(
                         pts.forEach { drawCircle(c.accent, 9.dp.toPx(), it) }
                     }
                 }
-                val hint = when { !capturing && pageTurn.waiting && auto -> R.string.scan_turn_page; capturing -> R.string.cam_capturing; quad == null -> R.string.cam_looking; quality == OpenCvScanner.Quality.DARK -> R.string.cam_dark; quality == OpenCvScanner.Quality.BRIGHT -> R.string.cam_bright; quality == OpenCvScanner.Quality.BLURRED -> R.string.cam_blurred; auto -> R.string.cam_hold; else -> R.string.cam_tap }
+                val hint = when { !capturing && pageTurn.waiting && auto -> R.string.scan_turn_page; capturing -> R.string.cam_capturing; !auto -> R.string.cam_tap; quad == null -> R.string.cam_looking; quality == OpenCvScanner.Quality.DARK -> R.string.cam_dark; quality == OpenCvScanner.Quality.BRIGHT -> R.string.cam_bright; quality == OpenCvScanner.Quality.BLURRED -> R.string.cam_blurred; auto -> R.string.cam_hold; else -> R.string.cam_tap }
                 Text(stringResource(hint), color = Color.White, fontSize = 15.sp,
                     modifier = Modifier.align(Alignment.Center).background(Color(0x99000000), RoundedCornerShape(20.dp)).padding(horizontal = 18.dp, vertical = 10.dp))
             }
@@ -368,7 +379,7 @@ fun CameraScan(
                     }
                 }
                 Box(Modifier.size(56.dp).clickable(enabled = pages > 0 || capturing) { finish() }.border(1.dp, Color.White, RoundedCornerShape(6.dp)).testTag("cam_pages"), contentAlignment = Alignment.Center) {
-                    Text(if (continuous) stringResource(R.string.done) else "$pages", color = Color.White, fontWeight = FontWeight.Bold, fontSize = if (continuous) 13.sp else 18.sp)
+                    Text(stringResource(R.string.done), color = Color.White, fontWeight = FontWeight.Bold, fontSize = 13.sp)
                 }
             }
         }
