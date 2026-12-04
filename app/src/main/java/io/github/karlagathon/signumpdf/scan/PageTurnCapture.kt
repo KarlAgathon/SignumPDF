@@ -12,11 +12,12 @@ internal class PageTurnCapture {
     private var movingFrames = 0
 
     fun canCapture(scene: IntArray?, stable: Boolean, movingPage: Boolean = false): Boolean {
-        val previous = accepted ?: return stable && scene != null
+        val previous = accepted ?: return stable && scene != null && scene.isNotEmpty()
         if (scene == null) {
             absentFrames++
             if (absentFrames >= 5) clearedView = true
             differentFrames = 0
+            movingFrames = 0
             return false
         }
         absentFrames = 0
@@ -29,7 +30,8 @@ internal class PageTurnCapture {
         val difference = scene.indices.sumOf { abs(scene[it] - previous[it]) }
         val clearlyDifferent = changed * 3 >= scene.size && difference > scene.size * 12
         val similarNewPage = changed * 20 >= scene.size && difference > scene.size * 2
-        if (movingPage && !stable) movingFrames++
+        if (movingPage && !stable) movingFrames = (movingFrames + 1).coerceAtMost(3)
+        else if (!stable && !similarNewPage) movingFrames = 0
         differentFrames = if (clearlyDifferent || (movingFrames >= 3 && similarNewPage)) differentFrames + 1 else 0
         return stable && (clearedView || differentFrames >= 3)
     }
