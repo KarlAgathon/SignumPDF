@@ -564,23 +564,12 @@ class Release111Test {
         try {
             rule.onNodeWithText("Edit").performClick()
             rule.onNodeWithText("Text").performScrollTo().performClick()
-            rule.onNodeWithContentDescription("Page 1").performTouchInput {
-                click(androidx.compose.ui.geometry.Offset(width * 0.3f, height * 0.3f))
-            }
-            rule.waitUntil(15_000) {
-                rule.onAllNodesWithText("Add text").fetchSemanticsNodes().isNotEmpty()
-            }
             rule.onNodeWithTag("document_text_preview", useUnmergedTree = true).performScrollTo().assertExists()
             rule.onNodeWithText("Aa 123 — ČĆŽŠĐ").assertExists()
-            rule.onNodeWithText("OK").assertIsNotEnabled()
             rule.onNodeWithText("Cancel").performClick()
             assertTrue(session.current.overlays.isEmpty())
-            rule.onNodeWithContentDescription("Page 1").performTouchInput {
-                click(androidx.compose.ui.geometry.Offset(width * 0.3f, height * 0.3f))
-            }
-            rule.waitUntil(15_000) {
-                rule.onAllNodesWithText("Add text").fetchSemanticsNodes().isNotEmpty()
-            }
+
+            rule.onNodeWithText("Text").performScrollTo().performClick()
             rule.onNodeWithTag("document_font_select").performScrollTo().performClick()
             assertEquals(15, rule.onAllNodesWithTag("select_item").fetchSemanticsNodes().size)
             shot("55_document_fonts")
@@ -593,20 +582,49 @@ class Release111Test {
                 .performSemanticsAction(SemanticsActions.SetProgress) { it(24f) }
             rule.onNodeWithText("Size: 24 pt").assertExists()
             exact.performScrollTo().performTextReplacement("49")
-            rule.onNodeWithText("OK").assertIsNotEnabled()
+            rule.onNodeWithText("Continue").assertIsNotEnabled()
             exact.performTextReplacement("12.375")
             rule.onNodeWithText("Size: 12.375 pt").assertExists()
-            rule.onNode(hasText("Text") and androidx.compose.ui.test.hasSetTextAction()).performScrollTo().performTextInput("Čaša Љубав Straße")
+            rule.onNodeWithTag("text_format_sample").performScrollTo().performTextInput("PREVIEW ONLY")
             rule.onNodeWithTag("document_text_preview").performScrollTo()
             shot("56_text_preview")
-            rule.onNodeWithText("OK").performClick()
+            rule.onNodeWithText("Continue").performClick()
+            assertTrue(session.current.overlays.isEmpty())
+            rule.onNodeWithContentDescription("Page 1").performTouchInput {
+                click(androidx.compose.ui.geometry.Offset(width * 0.3f, height * 0.3f))
+            }
+            rule.onNodeWithTag("new_text_on_page").assertExists()
+            rule.onNodeWithTag("new_text_on_page").performTextInput("Čaša Љубав Straße")
+            assertTrue(session.current.overlays.isEmpty())
+            rule.onNodeWithText("Done").performClick()
             rule.waitUntil(20_000) { session.current.overlays.any { it.text == "Čaša Љубав Straße" } }
             val overlay = session.current.overlays.single { it.text == "Čaša Љубав Straße" }
             assertEquals("pt-sans", overlay.fontFamilyId)
             assertEquals(12.375f, overlay.fontSize)
+            assertFalse(session.current.overlays.any { it.text.contains("PREVIEW ONLY") })
         } catch (failure: AssertionError) {
             shot("56_text_editor_failure")
             throw failure
+        } finally {
+            ui { Sessions.close(id); App.home() }
+        }
+    }
+
+    @Test fun addTextCanContinueWithEmptySampleAndCancelOnPage() {
+        val id = open()
+        val session = checkNotNull(Sessions.get(id))
+        try {
+            rule.onNodeWithText("Edit").performClick()
+            rule.onNodeWithText("Text").performScrollTo().performClick()
+            rule.onNodeWithText("Continue").performClick()
+            assertTrue(session.current.overlays.isEmpty())
+            rule.onNodeWithContentDescription("Page 1").performTouchInput {
+                click(androidx.compose.ui.geometry.Offset(width * 0.3f, height * 0.3f))
+            }
+            rule.onNodeWithTag("new_text_on_page").performTextInput("Uncommitted")
+            assertTrue(session.current.overlays.isEmpty())
+            rule.onNodeWithText("Cancel").performScrollTo().performClick()
+            assertTrue(session.current.overlays.isEmpty())
         } finally {
             ui { Sessions.close(id); App.home() }
         }
