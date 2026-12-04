@@ -29,6 +29,13 @@ data class TextSel(val page: Int, val a: Int, val b: Int) { fun norm() = if (a <
 /** Inline (on-page) editing of an existing text line. */
 data class InlineEdit(val page: Int, val run: io.github.karlagathon.signumpdf.pdf.TextRun, val text: String, val bold: Boolean, val sizeFactor: Float, val color: Int?)
 
+/** Formatting is separate from the preview sample and the actual document text. */
+data class NewTextStyle(val familyId: String, val size: Float, val bold: Boolean, val italic: Boolean, val color: Int)
+
+data class NewTextDraft(val id: String, val page: Int, val x: Float, val y: Float, val style: NewTextStyle,
+                        val revision: java.io.File, val text: String = "",
+                        val dateHint: io.github.karlagathon.signumpdf.pdf.DateHint? = null)
+
 sealed interface Dlg {
     data class EditRun(val page: Int, val run: TextRun) : Dlg
     /** Edit exactly the selected text: one part per selected line (run + selected area on that line). */
@@ -99,6 +106,29 @@ class WsState(val s: DocumentSession, initialMode: WsMode) {
     /** Pen colour including the pen style's transparency (marker). */
     fun penColor(): Int = (inkColor and 0x00FFFFFF) or (penStyle.alpha shl 24)
     var inlineEdit by mutableStateOf<InlineEdit?>(null)
+    var newTextStyle by mutableStateOf<NewTextStyle?>(null)
+    var newTextDraft by mutableStateOf<NewTextDraft?>(null)
+    val placingText get() = newTextStyle != null || newTextDraft != null
+
+    fun startNewText(page: Int, x: Float, y: Float, style: NewTextStyle,
+                     dateHint: io.github.karlagathon.signumpdf.pdf.DateHint? = null) {
+        if (s.info?.canModify != true) { dialog = Dlg.Restricted; return }
+        val geom = s.geoms.getOrNull(page) ?: return
+        val left = x.coerceIn(0f, (geom.width - style.size - 4f).coerceAtLeast(0f))
+        val top = y.coerceIn(0f, (geom.height - style.size * 1.35f).coerceAtLeast(0f))
+        selected = null; annotSel = null; nativeSel = null; textSel = null
+        pendingPlace = null; pendingField = null
+        newTextStyle = null
+        tool = Tool.TEXT
+        newTextDraft = NewTextDraft(java.util.UUID.randomUUID().toString(), page, left, top, style,
+            s.current.rev, dateHint = dateHint)
+    }
+
+    fun cancelNewText() {
+        newTextStyle = null
+        newTextDraft = null
+        tool = Tool.SELECT
+    }
     var pendingField by mutableStateOf<io.github.karlagathon.signumpdf.pdf.PdfTools.NewField?>(null)
     var pendingFieldOptions: List<String> = emptyList()
     var dialog by mutableStateOf<Dlg?>(null)
