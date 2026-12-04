@@ -10,7 +10,7 @@ import xml.etree.ElementTree as ET
 ROOT = Path(__file__).resolve().parents[1] / "app/src/main/res"
 LOCALES = ("values-hr", "values-bs", "values-de", "values-b+sr+Cyrl")
 FORMAT = re.compile(r"%(?:\d+\$[-+0# ,(]*\d*(?:\.\d+)?[a-zA-Z]|%)")
-CORRUPTION = re.compile(r"[¦]|~@|[›‹]\s*[а-яА-ЯёЁ]|\\@ info")
+CORRUPTION = re.compile(r"[¦]|~@|(?<=[а-яА-ЯёЁ])[›‹]\s*[а-яА-ЯёЁ]|\\@ info")
 errors = []
 
 def load(folder):
