@@ -8,9 +8,13 @@ import java.security.MessageDigest
 
 /** Stage in the same directory so a failed write cannot truncate the last good revision. */
 internal fun File.replaceDurably(bytes: ByteArray) {
+    writeDurably { out -> out.write(bytes) }
+}
+
+internal fun File.writeDurably(write: (java.io.OutputStream) -> Unit) {
     val temp = File.createTempFile(".stage-", ".tmp", requireNotNull(parentFile))
     try {
-        temp.outputStream().use { out -> out.write(bytes); out.fd.sync() }
+        temp.outputStream().use { out -> write(out); out.fd.sync() }
         Files.move(temp.toPath(), toPath(), StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING)
     } finally { temp.delete() }
 }

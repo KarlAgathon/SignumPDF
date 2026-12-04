@@ -1064,4 +1064,7 @@
         <item>Сива</item>
         <item>Бела</item>
     </string-array>
+    <string name="cam_dark">Додајте светла или укључите лампу</string>
+    <string name="cam_bright">Смањите одсјај на страници</string>
+    <string name="cam_blurred">Држите телефон мирно док камера фокусира</string>
 </resources>

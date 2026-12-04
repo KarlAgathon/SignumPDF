@@ -1,5 +1,6 @@
 package io.github.karlagathon.signumpdf.ui.scan
 
+import io.github.karlagathon.signumpdf.io.writeDurably
 import io.github.karlagathon.signumpdf.diagnostics.Diagnostics
 import io.github.karlagathon.signumpdf.scan.CropGeometry
 import io.github.karlagathon.signumpdf.scan.OpenCvScanner
@@ -394,7 +395,7 @@ fun ScanScreen() {
                 val ticket = Diagnostics.begin(Diagnostics.Operation.SIGNUM_CAPTURE)
                 val result = runCatching {
                     val detection = withContext(Dispatchers.IO) {
-                        val sample = PdfTools.loadBitmapOriented(jpeg.path, 1400) ?: throw java.io.IOException()
+                        val sample = PdfTools.loadBitmapOriented(jpeg.path, 1400) ?: throw IllegalArgumentException("Invalid capture image")
                         try {
                             val pixels = IntArray(sample.width*sample.height)
                             sample.getPixels(pixels,0,sample.width,0,0,sample.width,sample.height)
@@ -404,7 +405,8 @@ fun ScanScreen() {
                     if (!detection.goodQuality) {
                         if (!manual) {
                             Diagnostics.scanEvent(Diagnostics.ScanEvent.QUALITY_REJECTED)
-                            throw java.io.IOException()
+                            Diagnostics.finish(ticket, Diagnostics.Outcome.FAILURE)
+                            return@CameraScan false
                         }
                         val decision = kotlinx.coroutines.CompletableDeferred<Boolean>()
                         qualityDecision = decision
@@ -429,7 +431,7 @@ fun ScanScreen() {
                             io.github.karlagathon.signumpdf.scan.CaptureEdges.refine(jpeg, it)
                         } ?: Perspective.FULL.copyOf()
                         val source = ScanSession.newFile(ctx, "internal")
-                        jpeg.inputStream().use { input -> source.outputStream().use { out -> input.copyTo(out); out.fd.sync() } }
+                        source.writeDurably { out -> jpeg.inputStream().use { input -> input.copyTo(out) } }
                         ScanPage(source, crop = refined, filter = captureFilter, kind = kind, recipe = 1)
                     }
                     if (target != null) {

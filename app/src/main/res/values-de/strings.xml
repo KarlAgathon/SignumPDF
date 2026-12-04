@@ -1064,4 +1064,7 @@
         <item>Grau</item>
         <item>Weiß</item>
     </string-array>
+    <string name="cam_dark">Mehr Licht verwenden oder Kameralicht einschalten</string>
+    <string name="cam_bright">Spiegelungen auf der Seite verringern</string>
+    <string name="cam_blurred">Gerät ruhig halten, bis die Kamera fokussiert</string>
 </resources>

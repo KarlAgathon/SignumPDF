@@ -123,6 +123,7 @@ fun CameraScan(
 
     var quad by remember { mutableStateOf<FloatArray?>(null) }
     var frameAspect by remember { mutableFloatStateOf(3f / 4f) }
+    var quality by remember { mutableStateOf(OpenCvScanner.Quality.NO_BOUNDARY) }
     var steady by remember { mutableFloatStateOf(0f) }
     var auto by remember { mutableStateOf(Prefs.scanAutoCapture) }
     var torch by remember { mutableStateOf(false) }
@@ -286,6 +287,7 @@ fun CameraScan(
                                         ContextCompat.getMainExecutor(vc).execute {
                                             if (!attached.get()) return@execute
                                             latestScene = scene
+                                            quality = detection.quality
                                             frameAspect = uw.toFloat() / uh; quad = sm; steady = st
                                             if (sm != null && goodFrames >= 2 && now - lastMetered > 4_000 && pv.width > 0 && pv.height > 0) {
                                                 lastMetered = now
@@ -341,7 +343,7 @@ fun CameraScan(
                         pts.forEach { drawCircle(c.accent, 9.dp.toPx(), it) }
                     }
                 }
-                val hint = when { !capturing && pageTurn.waiting && auto -> R.string.scan_turn_page; capturing -> R.string.cam_capturing; quad == null -> R.string.cam_looking; auto -> R.string.cam_hold; else -> R.string.cam_tap }
+                val hint = when { !capturing && pageTurn.waiting && auto -> R.string.scan_turn_page; capturing -> R.string.cam_capturing; quad == null -> R.string.cam_looking; quality == OpenCvScanner.Quality.DARK -> R.string.cam_dark; quality == OpenCvScanner.Quality.BRIGHT -> R.string.cam_bright; quality == OpenCvScanner.Quality.BLURRED -> R.string.cam_blurred; auto -> R.string.cam_hold; else -> R.string.cam_tap }
                 Text(stringResource(hint), color = Color.White, fontSize = 15.sp,
                     modifier = Modifier.align(Alignment.Center).background(Color(0x99000000), RoundedCornerShape(20.dp)).padding(horizontal = 18.dp, vertical = 10.dp))
             }

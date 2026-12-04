@@ -1065,4 +1065,7 @@
         <item>Gray</item>
         <item>White</item>
     </string-array>
+    <string name="cam_dark">Add light or turn on the torch</string>
+    <string name="cam_bright">Reduce glare on the page</string>
+    <string name="cam_blurred">Hold still and let the camera focus</string>
 </resources>

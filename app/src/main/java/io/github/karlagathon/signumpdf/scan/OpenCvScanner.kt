@@ -27,7 +27,10 @@ internal object OpenCvScanner {
         override fun close() { owned.asReversed().forEach(Mat::release) }
     }
 
-    data class Detection(val corners: FloatArray?, val goodQuality: Boolean, val scene: IntArray?)
+    enum class Quality { READY, NO_BOUNDARY, DARK, BRIGHT, BLURRED }
+    data class Detection(val corners: FloatArray?, val quality: Quality, val scene: IntArray?) {
+        val goodQuality get() = quality == Quality.READY
+    }
 
     fun analyze(gray: IntArray, w: Int, h: Int): Detection = Mats().use { m ->
         val image = m.keep(Mat(h, w, CvType.CV_8UC1))
@@ -103,7 +106,7 @@ internal object OpenCvScanner {
                     }
                 }
             }
-            val q = winner ?: return@use Detection(null,false,null)
+            val q = winner ?: return@use Detection(null, Quality.NO_BOUNDARY, null)
             // Measure and fingerprint the page itself after rectification, independently of the background.
             val flat = warp(image,q,160,192,m)
             val mean = Core.mean(flat).`val`[0]
@@ -115,7 +118,13 @@ internal object OpenCvScanner {
             Imgproc.resize(flat,small,Size(12.0,16.0),0.0,0.0,Imgproc.INTER_AREA)
             val pixels = ByteArray(192)
             small.get(0,0,pixels)
-            Detection(q, mean in 38.0..251.0 && deviation.toArray()[0] >= 5,
+            val quality = when {
+                mean < 38.0 -> Quality.DARK
+                mean > 251.0 -> Quality.BRIGHT
+                deviation.toArray()[0] < 5 -> Quality.BLURRED
+                else -> Quality.READY
+            }
+            Detection(q, quality,
                 IntArray(pixels.size) { (pixels[it].toInt() and 255)-mean.roundToInt() })
         } finally { contours.forEach(Mat::release) }
     }

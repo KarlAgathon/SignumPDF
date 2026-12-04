@@ -1064,4 +1064,7 @@
         <item>Siva</item>
         <item>Bijela</item>
     </string-array>
+    <string name="cam_dark">Dodajte svjetla ili uključite svjetiljku</string>
+    <string name="cam_bright">Smanjite odsjaj na stranici</string>
+    <string name="cam_blurred">Držite telefon mirno dok kamera fokusira</string>
 </resources>
