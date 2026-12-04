@@ -1083,4 +1083,9 @@
     <string name="target_result">Rezultat: %1$d bajtova / granica: %2$d bajtova</string>
     <string name="target_missed">Ciljna veličina nije dostignuta</string>
     <string name="target_already">Već je unutar granice</string>
+    <string name="scan_session_mode">Način skeniranja</string>
+    <string name="scan_single_mode">Pojedinačno skeniranje</string>
+    <string name="scan_single_mode_sub">Skeniraj jednu stranicu i otvori pregled.</string>
+    <string name="scan_continuous_mode">Kontinuirano skeniranje</string>
+    <string name="scan_continuous_mode_sub">Skeniraj više stranica; dodirni Gotovo za pregled.</string>
 </resources>
