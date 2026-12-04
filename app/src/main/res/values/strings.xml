@@ -1084,4 +1084,9 @@
     <string name="target_result">Result: %1$d bytes / limit: %2$d bytes</string>
     <string name="target_missed">Target not reached</string>
     <string name="target_already">Already within limit</string>
+    <string name="scan_session_mode">Scan mode</string>
+    <string name="scan_single_mode">Single Scan</string>
+    <string name="scan_single_mode_sub">Capture one page and open the preview.</string>
+    <string name="scan_continuous_mode">Continuous Scan</string>
+    <string name="scan_continuous_mode_sub">Capture multiple pages; tap Done to review.</string>
 </resources>
