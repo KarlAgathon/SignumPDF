@@ -520,9 +520,9 @@
     <string name="scan_hint2">Stranice dobijaju čist izgled skena: bijeli papir, oštar tekst, bez sjena. Lična karta: prednja i zadnja strana se stavljaju na jednu A4 stranicu u stvarnoj veličini. Knjiga: dvije otvorene stranice postaju dvije stranice.</string>
     <string name="f_document_bw">Dokument (C/B)</string>
     <string name="f_enhanced_colour">Poboljšane boje</string>
-    <string name="f_scan">Sken</string>
+    <string name="f_scan">Skenirani izgled</string>
     <string name="f_gray">Sivi tonovi</string>
-    <string name="f_bw">C/B</string>
+    <string name="f_bw">Crno-bijelo</string>
     <string name="f_original">Originalna fotografija</string>
     <string name="scan_card_both">Prednja i zadnja strana na jednoj stranici</string>
     <string name="move_up">Pomjeri gore</string>
@@ -1079,7 +1079,7 @@
     <string name="detect_blank_pages">Pronađi prazne stranice</string>
     <string name="blank_candidates_count">Moguće prazne stranice: %1$d</string>
     <string name="target_size">Najveća veličina (MB, 1 MB = 1 000 000 bajtova)</string>
-    <string name="target_measure">Izmjeri kompresovanu veličinu</string>
+    <string name="target_measure">Provjeri veličinu nakon kompresije</string>
     <string name="target_result">Rezultat: %1$d bajtova / granica: %2$d bajtova</string>
     <string name="target_missed">Ciljna veličina nije dostignuta</string>
     <string name="target_already">Već je unutar granice</string>
