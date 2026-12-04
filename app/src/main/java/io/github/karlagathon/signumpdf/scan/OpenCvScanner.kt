@@ -102,8 +102,9 @@ internal object OpenCvScanner {
             fun value(channel: ByteArray, x: Double, y: Double): Int =
                 channel[y.roundToInt().coerceIn(0,h-1)*w+x.roundToInt().coerceIn(0,w-1)].toInt() and 255
             // Bound scoring work on highly textured scenes while keeping smaller centred pages.
+            fun rankCandidates() {
             val candidates = contours.map { it to Imgproc.contourArea(it)/(w.toDouble()*h) }
-                .filter { it.second in profile.minArea..0.90 }
+                .filter { it.second in profile.minArea..0.94 }
                 .sortedByDescending { it.second }.take(100)
             for ((contour,_) in candidates) {
                 Mats().use { c ->
@@ -139,7 +140,7 @@ internal object OpenCvScanner {
                             val a=ordered[k]; val b=ordered[(k+1)%4]
                             a.x*b.y-b.x*a.y
                         })/(2*w.toDouble()*h)
-                        if (area !in profile.minArea..0.88) continue
+                        if (area !in profile.minArea..0.94) continue
                         val worstAngle = ordered.indices.maxOf { k ->
                             val a=ordered[(k+3)%4]; val b=ordered[k]; val d=ordered[(k+1)%4]
                             abs((a.x-b.x)*(d.x-b.x)+(a.y-b.y)*(d.y-b.y)) /
@@ -191,6 +192,52 @@ internal object OpenCvScanner {
                         }
                     }
                 }
+            }
+            }
+            rankCandidates()
+            if (best < 0.72) {
+                // A coloured cover or a fold can interrupt the contour. Suppress larger
+                // texture patterns and close short gaps; only independently supported
+                // four-sided candidates can survive the same safety ranking.
+                val wide = ((min(w,h)/48).coerceIn(9,31) or 1).toDouble()
+                val gap = ((min(w,h)/48).coerceIn(7,21) or 1).toDouble()
+                val gapKernel = m.keep(Imgproc.getStructuringElement(Imgproc.MORPH_RECT,Size(gap,gap)))
+                val softened=m.mat()
+                val start=contours.size
+                for (scale in doubleArrayOf(wide,wide+6.0)) {
+                    edge.setTo(Scalar(0.0))
+                    for (channel in if (rgb == null) channels else channels.drop(1)) {
+                        Imgproc.GaussianBlur(channel,softened,Size(scale,scale),0.0)
+                        Imgproc.Canny(softened,scratch,12.0,32.0)
+                        Core.bitwise_or(edge,scratch,edge)
+                    }
+                    Imgproc.morphologyEx(edge,edge,Imgproc.MORPH_CLOSE,gapKernel)
+                    collect(edge)
+                }
+                // A convex envelope is a proposal, never a crop by itself.
+                val rough=contours.drop(start).map { it to Imgproc.contourArea(it) }
+                    .filter { it.second >= profile.minArea*w.toDouble()*h*0.65 }
+                    .sortedByDescending { it.second }.take(30)
+                for ((contour,_) in rough) {
+                    val indices=m.keep(MatOfInt())
+                    Imgproc.convexHull(contour,indices)
+                    val points=contour.toArray()
+                    val hull=indices.toArray().map { points[it] }
+                    if (hull.size >= 4) contours.add(MatOfPoint(*hull.toTypedArray()))
+                }
+                // Reuse the existing independent line/region detector as an additional
+                // proposal, but do not bypass the four-sided colour/luminance checks.
+                val legacyKind=when(profile) {
+                    Profile.CARD, Profile.BUSINESS -> QuadDetector.Kind.CARD
+                    Profile.BOOK -> QuadDetector.Kind.BOOK
+                    else -> QuadDetector.Kind.DOCUMENT
+                }
+                QuadDetector.find(gray,w,h,legacyKind)?.quad?.let { q ->
+                    if (CropGeometry.valid(q)) contours.add(MatOfPoint(*Array(4) { i ->
+                        Point(q[2*i]*(w-1.0),q[2*i+1]*(h-1.0))
+                    }))
+                }
+                rankCandidates()
             }
             val q = winner ?: return@use Detection(null, Quality.NO_BOUNDARY, null)
             // Measure and fingerprint the page itself after rectification, independently of the background.
