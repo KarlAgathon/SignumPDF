@@ -1088,4 +1088,5 @@
     <string name="scan_single_mode_sub">Skeniraj jednu stranicu i otvori pregled.</string>
     <string name="scan_continuous_mode">Kontinuirano skeniranje</string>
     <string name="scan_continuous_mode_sub">Skeniraj više stranica; pritisni Gotovo za pregled.</string>
+    <string name="new_text_does_not_fit">Tekst ne stane na stranicu. Smanji veličinu ili ga umetni u manjim dijelovima.</string>
 </resources>
