@@ -353,6 +353,55 @@ internal object OpenCvScanner {
         }
     }
 
+    /** Remove only narrow, continuous exterior strips from an already rectified document.
+     * Sample a bounded thumbnail but apply the crop at the original resolution.
+     * Never erase interior pixels, trim a fixed margin, or change the Original filter. */
+    fun cleanExterior(input: Bitmap): Bitmap {
+        val w=input.width; val h=input.height
+        if(min(w,h)<200) return input
+        val factor=min(1.0,1200.0/max(w,h))
+        val sw=(w*factor).roundToInt(); val sh=(h*factor).roundToInt()
+        val sample=if(sw==w && sh==h) input else Bitmap.createScaledBitmap(input,sw,sh,true)
+        val px=IntArray(sw*sh)
+        try { sample.getPixels(px,0,sw,0,0,sw,sh) }
+        finally { if(sample!==input) sample.recycle() }
+        val gray=QuadDetector.luminance(px)
+        fun trim(side:Int): Int {
+            val depth=if(side<2) sw else sh
+            val length=if(side<2) sh else sw
+            val limit=(depth*.008).roundToInt().coerceIn(1,10)
+            fun at(a:Int,d:Int): Int = when(side) {
+                0 -> gray[a*sw+d]
+                1 -> gray[a*sw+sw-1-d]
+                2 -> gray[d*sw+a]
+                else -> gray[(sh-1-d)*sw+a]
+            }
+            // Demand a dark strip connected to the outside edge, with substantially
+            // lighter paper inside. Ignore corners and isolated marks or text.
+            fun outside(d:Int): Boolean {
+                var dark=0; var count=0
+                for(a in length/12 until length-length/12 step max(1,length/180)) {
+                    val inner=at(a,(limit*3+2).coerceAtMost(depth-1))
+                    if(inner>=155 && inner-at(a,d)>=38) dark++
+                    count++
+                }
+                return count>0 && dark>=count*.92
+            }
+            if(!outside(0)) return 0
+            var n=0
+            while(n<limit && outside(n)) n++
+            // Do not guess if the band extends past the small safety limit.
+            if(n==limit && outside(n)) return 0
+            return n
+        }
+        val l=(trim(0)*w.toDouble()/sw).roundToInt()
+        val r=(trim(1)*w.toDouble()/sw).roundToInt()
+        val t=(trim(2)*h.toDouble()/sh).roundToInt()
+        val b=(trim(3)*h.toDouble()/sh).roundToInt()
+        if(l+r+t+b==0 || w-l-r<2 || h-t-b<2) return input
+        return Bitmap.createBitmap(input,l,t,w-l-r,h-t-b)
+    }
+
     data class Output(val bitmap: Bitmap,val fallback: Boolean,val binary: Boolean)
 
     fun enhance(input: Bitmap, filter: ScanFilter): Output = Mats().use { m ->
