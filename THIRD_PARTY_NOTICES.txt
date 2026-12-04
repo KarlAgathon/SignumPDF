@@ -29,3 +29,6 @@ Serbian LSTM model srp.traineddata from tessdata_best revision e12c65a915945e4c2
 https://github.com/tesseract-ocr/tessdata_best/tree/e12c65a915945e4c28e237a9b52bc4a8f39a0cec
 Model SHA-256 b090f9bb22366d9b4b0cb6baa2136c4f75e992ddba01ecb78240896e359e4072.
 Licenses for the wrapper, model, Tesseract, Leptonica, libjpeg and libpng are included in assets/licenses/ocr.
+
+The sRGB output profile in assets/color/sRGB.icc is from icc-profiles-free.
+The authors and zlib/libpng license are included in assets/licenses/icc-profiles-free.txt.

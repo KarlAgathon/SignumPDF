@@ -68,6 +68,9 @@ jobs:
           # retry once: Maven Central sometimes answers 429 while Robolectric jars are fetched
           gradle testReleaseUnitTest --no-daemon --stacktrace 2>&1 | tee test-log.txt || { sleep 30; gradle testReleaseUnitTest --no-daemon --stacktrace 2>&1 | tee test-log.txt; }
 
+      - name: Validate synthetic PDF/A positive and negative controls offline
+        run: bash tools/test_archive_validation.sh
+
       - name: Assemble release
         env:
           SIGNUM_KEY_PASSWORD: ${{ secrets.SIGNUM_KEY_PASSWORD }}

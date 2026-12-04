@@ -66,6 +66,17 @@ class Release111UnitTest {
         }
     }
 
+    @Test fun archivalCandidatePreservesSyntheticTextForIndependentValidation() {
+        val src = File(dir, "ordinary.pdf")
+        PdfTools.textToPdf("Synthetic archive 2026", src)
+        val output = File("build/test-output/archive-candidate.pdf")
+        output.parentFile!!.mkdirs()
+        output.delete()
+        src.copyTo(File(output.parentFile, "archive-negative.pdf"), overwrite = true)
+        io.github.karlagathon.signumpdf.pdf.PdfArchive.prepareCandidate(ctx, src, output)
+        assertEquals(PdfEngine.scanPage(src, 0).runs, PdfEngine.scanPage(output, 0).runs)
+    }
+
     @Test fun emptyPageCandidatesExcludeNativeTextNotesAndPendingMarks() {
         val src = File(dir, "text.pdf")
         PdfTools.textToPdf("1", src)
