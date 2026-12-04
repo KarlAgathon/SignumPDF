@@ -205,7 +205,7 @@ class DocActions(val st: WsState, val ctx: Context) {
     fun finishClose() {
         Sessions.close(s.id)
         OverlayRender.forget()
-        App.back()
+        App.closeWorkspace(s.id)
     }
 
     fun showOutline() {

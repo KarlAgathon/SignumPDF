@@ -77,6 +77,19 @@ object App {
         }
         stack.add(s)
     }
+    /** A delayed save completion can close only the workspace that initiated it. */
+    fun closeWorkspace(sessionId: String) {
+        stack.removeAll { route ->
+            when (route) {
+                is Screen.Workspace -> route.sessionId == sessionId
+                is Screen.Pages -> route.sessionId == sessionId
+                is Screen.SmartRead -> route.sessionId == sessionId
+                else -> false
+            }
+        }
+        if (stack.isEmpty()) stack.add(Screen.Home)
+    }
+
     fun replace(s: Screen) { stack[stack.size - 1] = s }
     fun back(): Boolean { if (stack.size <= 1) return false; stack.removeAt(stack.size - 1); return true }
     fun home() { while (stack.size > 1) stack.removeAt(stack.size - 1) }

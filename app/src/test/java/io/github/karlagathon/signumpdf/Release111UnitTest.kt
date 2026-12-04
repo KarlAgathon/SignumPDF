@@ -576,6 +576,27 @@ class Release111UnitTest {
         PdfEngine.withDoc(output,"owner-test") { assertTrue(it.currentAccessPermission.isOwnerPermission) }
     }
 
+    @Test fun closingAnInactiveDocumentPreservesTheActiveWorkspace() {
+        val app = io.github.karlagathon.signumpdf.ui.App
+        val oldStack = app.stack.toList()
+        val mode = io.github.karlagathon.signumpdf.ui.WsMode.VIEW
+        val first = io.github.karlagathon.signumpdf.ui.Screen.Workspace("first", mode)
+        val second = io.github.karlagathon.signumpdf.ui.Screen.Workspace("second", mode)
+        try {
+            app.home()
+            app.go(first)
+            app.go(second)
+            app.closeWorkspace(first.sessionId)
+            assertEquals(second, app.top)
+            assertFalse(app.stack.contains(first))
+            app.closeWorkspace(second.sessionId)
+            assertEquals(io.github.karlagathon.signumpdf.ui.Screen.Home, app.top)
+        } finally {
+            app.stack.clear()
+            app.stack.addAll(oldStack)
+        }
+    }
+
     @Test fun currentExportRefusesPendingRedaction() {
         val src = File(dir, "rev_0.pdf")
         PdfTools.textToPdf("Synthetic confidential test", src)
