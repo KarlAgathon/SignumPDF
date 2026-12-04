@@ -423,13 +423,14 @@ fun ScanScreen() {
                         pixels < 12_000_000 -> Diagnostics.ScanEvent.FROM_4_TO_12_MP
                         else -> Diagnostics.ScanEvent.AT_LEAST_12_MP
                     })
+                    val captureFilter = target?.let { pages[it].filter } ?: ScanFilter.SCAN
                     val accepted = withContext(Dispatchers.IO) {
                         val refined = detection.corners?.let {
                             io.github.karlagathon.signumpdf.scan.CaptureEdges.refine(jpeg, it)
                         } ?: Perspective.FULL.copyOf()
                         val source = ScanSession.newFile(ctx, "internal")
                         jpeg.inputStream().use { input -> source.outputStream().use { out -> input.copyTo(out); out.fd.sync() } }
-                        ScanPage(source, crop = refined, kind = kind, recipe = 1)
+                        ScanPage(source, crop = refined, filter = captureFilter, kind = kind, recipe = 1)
                     }
                     if (target != null) {
                         require(target in pages.indices)

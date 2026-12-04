@@ -141,6 +141,15 @@ fun CameraScan(
     val autoNow = rememberUpdatedState(auto)
     val capture = remember { mutableStateOf<ImageCapture?>(null) }
     val camera = remember { mutableStateOf<Camera?>(null) }
+    val boundCamera = camera.value
+    var torchPending by remember(boundCamera) { mutableStateOf(false) }
+    DisposableEffect(boundCamera, owner) {
+        val state = boundCamera?.cameraInfo?.torchState
+        val observer = androidx.lifecycle.Observer<Int> { torch = it == androidx.camera.core.TorchState.ON }
+        torch = false
+        state?.observe(owner, observer)
+        onDispose { state?.removeObserver(observer) }
+    }
     val exec = remember { Executors.newSingleThreadExecutor() }
     val providerRef = remember { mutableStateOf<ProcessCameraProvider?>(null) }
     // the camera and the edge analysis stop as soon as this screen closes (preview, review, app in background)
@@ -168,7 +177,7 @@ fun CameraScan(
                                 pageTurn.captured(it)
                                 Diagnostics.scanEvent(Diagnostics.ScanEvent.DUPLICATE_WAIT)
                             }
-                        } else if (!manual) auto = false
+                        }
                     } finally {
                         f.delete()
                         capturing = false
@@ -177,7 +186,7 @@ fun CameraScan(
                     }
                 }
             }
-            override fun onError(exception: ImageCaptureException) { auto = false; capturing = false; f.delete(); App.toast(App.str(R.string.camera_failed)); if (finishing) closeNow.value() }
+            override fun onError(exception: ImageCaptureException) { capturing = false; f.delete(); App.toast(App.str(R.string.camera_failed)); if (finishing) closeNow.value() }
         })
     }
     val shootNow = rememberUpdatedState<() -> Unit> { shoot(false) }
@@ -192,7 +201,18 @@ fun CameraScan(
                     Icon(Icons.Outlined.AutoAwesome, null, tint = if (auto) c.accent else Color.White)
                     Text(stringResource(if (auto) R.string.cam_auto_on else R.string.cam_auto_off), color = Color.White, fontSize = 13.sp, modifier = Modifier.padding(start = 6.dp))
                 }
-                IconButton(onClick = { torch = !torch; camera.value?.cameraControl?.enableTorch(torch) }) {
+                IconButton(enabled = boundCamera?.cameraInfo?.hasFlashUnit() == true && !torchPending, onClick = {
+                    boundCamera?.let { active ->
+                        torchPending = true
+                        val request = active.cameraControl.enableTorch(!torch)
+                        request.addListener({
+                            torchPending = false
+                            if (attached.get() && camera.value === active && runCatching { request.get() }.isFailure) {
+                                App.toast(App.str(R.string.camera_failed))
+                            }
+                        }, ContextCompat.getMainExecutor(ctx))
+                    }
+                }) {
                     Icon(if (torch) Icons.Outlined.FlashOn else Icons.Outlined.FlashOff, stringResource(R.string.cam_flash), tint = if (torch) c.accent else Color.White)
                 }
             }
