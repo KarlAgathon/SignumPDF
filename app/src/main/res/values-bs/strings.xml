@@ -77,7 +77,7 @@
     <string name="cv_scan_searchable">Skenirani PDF → pretraživi PDF</string>
     <string name="cv_scan_searchable_note">OCR bez interneta dodaje nevidljivi sloj teksta</string>
     <string name="cv_txt_pdf">TXT → PDF</string>
-    <string name="cv_txt_pdf_note">UTF-8 tekst, A4, ugrađeni font s dijakriticima</string>
+    <string name="cv_txt_pdf_note">UTF-8 tekst, A4, ugrađeni font s dijakritičkim znakovima</string>
     <string name="cv_xlsx_pdf">Excel (XLSX) → PDF</string>
     <string name="d_annotate">Isticanje, podvlačenje, precrtavanje, bilješke i crtanje</string>
     <string name="d_compare">Razlike u tekstu između dva PDF-a</string>
@@ -198,7 +198,7 @@
     <string name="language">Jezik</string>
     <string name="layout_uncertain">Raspored teksta nije pouzdano prepoznat – pogledaj originalnu stranicu</string>
     <string name="licenses">Licence otvorenog koda</string>
-    <string name="licenses_text">PdfBox-Android 2.0.27.0 – Apache License 2.0 (port projekta Apache PDFBox).\nAndroidX, Jetpack Compose, Material ikone – Apache License 2.0.\nKotlin, kotlinx.coroutines – Apache License 2.0.\nML Kit Text Recognition (latinica, ugrađeni model) – Google ML Kit uslovi korištenja.\nDejaVu Sans fontovi – Bitstream Vera Fonts licenca / izmjene u javnom vlasništvu (ugrađuju se u PDF za novi tekst).\n\nNe koristi se kod ni brending Adobea ili drugih PDF proizvođača.\nCameraX – Apache License 2.0.\nML Kit Translation i ML Kit GenAI Summarization – Google ML Kit uslovi korištenja.\nBouncy Castle 1.78.1 – MIT licenca.</string>
+    <string name="licenses_text">PdfBox-Android 2.0.27.0 – Apache License 2.0 (prilagodba Apache PDFBox).\nAndroidX, Jetpack Compose, Material Icons – Apache License 2.0.\nKotlin, kotlinx.coroutines – Apache License 2.0.\nML Kit Text Recognition (latinica, ugrađeni model) – uslovi korištenja Google ML Kit.\nFontovi DejaVu Sans – Bitstream Vera Fonts licenca / izmjene u javnom vlasništvu (ugrađuju se u PDF za novi tekst).\n\nNe koristi se kod ni robna marka Adobea ili drugih proizvođača PDF softvera.\nCameraX – Apache License 2.0.\nML Kit Translation i ML Kit GenAI Summarization – uslovi korištenja Google ML Kit.\nBouncy Castle 1.78.1 – MIT licenca.</string>
     <string name="line">Linija</string>
     <string name="line_copied">Red kopiran</string>
     <string name="line_spacing">Razmak redova</string>
@@ -232,7 +232,7 @@
     <string name="no_recents">Još nema nedavnih dokumenata.</string>
     <string name="no_screen_lock">Prvo podesi zaključavanje ekrana ili biometriju na ovom uređaju.</string>
     <string name="no_signatures">Nema sačuvanih potpisa. Uvezi PNG svojeručnog potpisa s prozirnom pozadinom.</string>
-    <string name="no_watermark_note">Signum nikad ne dodaje svoj vodeni žig ili brending u tvoje dokumente.</string>
+    <string name="no_watermark_note">Signum nikada ne dodaje vlastiti vodeni žig ni oznaku aplikacije u tvoje dokumente.</string>
     <string name="not_available">Nije dostupno u ovoj verziji</string>
     <string name="not_protected">Ovaj fajl nije zaštićen lozinkom.</string>
     <string name="note">Bilješka</string>
@@ -246,10 +246,10 @@
     <string name="ocr_info">Za štampane ćirilične dokumente odaberite srpsku ćirilicu. Inače se koristi model za latinicu. Provjerite prepoznati tekst.</string>
     <string name="ocr_low_conf">Prepoznavanje teksta na nekim stranicama nije dovoljno pouzdano. Provjeri rezultat.</string>
     <string name="ocr_no_text">Nije prepoznat nikakav tekst.</string>
-    <string name="ocr_nothing_skipped">Izabrane stranice već sadrže tekst, pa ništa nije dodano. Uključi \"Također logotipi, slike i tekst kao grafika\" da prisiliš OCR.</string>
+    <string name="ocr_nothing_skipped">Odabrane stranice već sadrže tekst pa nije ništa dodano. Uključi opciju za prepoznavanje logotipa, slika i teksta pretvorenog u konture.</string>
     <string name="ocr_out_reconstruct">PDF za uređivanje (novi dokument, samo tekst)</string>
     <string name="ocr_out_searchable">Pretraživi PDF (zadržava sken i dodaje skriveni tekst)</string>
-    <string name="ocr_out_text">Tekstualni fajl (TXT)</string>
+    <string name="ocr_out_text">Tekstualna datoteka (TXT)</string>
     <string name="ocr_page">Prepoznavanje stranice %1$d od %2$d…</string>
     <string name="ocr_reconstruct_note">Ovo je rekonstrukcija: prepoznati tekst postavljen kao tekst za uređivanje, bez skeniranih slika. To je novi dokument; original ostaje nepromijenjen.</string>
     <string name="ocr_running">Prepoznavanje teksta (OCR)…</string>
@@ -309,7 +309,7 @@
     <string name="protect_note">Zaštićena kopija napravljena. Čuvaj lozinku – ne može se povratiti.</string>
     <string name="protect_save_as">Zaštiti i sačuvaj kao…</string>
     <string name="protect_signatures">Zaključaj moje potpise</string>
-    <string name="protect_signatures_sub">Otisak prsta, lice ili zaključavanje ekrana prije korištenja sačuvanih potpisa; skriva ekran od snimaka ekrana</string>
+    <string name="protect_signatures_sub">Prije korištenja sačuvanih potpisa zatraži otisak prsta, prepoznavanje lica ili zaključavanje ekrana; onemogućava snimke ekrana.</string>
     <string name="protected_file">Zaštićeno lozinkom</string>
     <string name="protecting">Štitim…</string>
     <string name="range">Opseg</string>
@@ -363,7 +363,7 @@
     <string name="signature_default_name">Potpis %1$d</string>
     <string name="signature_import_hint">Za najbolji rezultat skeniraj svojeručni potpis i sačuvaj ga kao PNG s prozirnom pozadinom. Čuva se šifrovan samo na ovom uređaju.</string>
     <string name="signature_legal_note">Slika svojeručnog potpisa nije digitalni potpis zasnovan na certifikatu: ne potvrđuje identitet, ne omogućava otkrivanje naknadnih izmjena dokumenta i nije kvalifikovani elektronski potpis (eIDAS).</string>
-    <string name="signature_saved">Potpis spremljen</string>
+    <string name="signature_saved">Potpis sačuvan</string>
     <string name="signatures_locked">Potpisi su zaključani.</string>
     <string name="smart_read_preparing">Pripremam Smart Read… %1$d%%</string>
     <string name="speech_rate">Brzina govora: %1$s×</string>
@@ -404,7 +404,7 @@
     <string name="underline">Podvuci</string>
     <string name="undo">Poništi</string>
     <string name="undo_available">Ovo možeš poništiti dok se dokument ne zatvori.</string>
-    <string name="units_points">Vrijednosti u tačkama (1 pt = 1/72 inča), mjereno od gornjeg lijevog ugla stranice.</string>
+    <string name="units_points">Vrijednosti u tipografskim tačkama (1 pt = 1/72 inča), mjereno od gornjeg lijevog ugla stranice.</string>
     <string name="unlock">Otključaj</string>
     <string name="unlock_first">Prvo otključaj zaštićene PDF-ove (Alati › Otključaj).</string>
     <string name="unlock_hint">Zaštita se uklanja samo ako znaš lozinku i imaš pravo da je ukloniš.</string>
@@ -441,8 +441,8 @@
     <string name="redact_done">Napravljena je kopija s uklonjenim sadržajem (%1$d stranica). Provjereno: uklonjeni tekst više nije u datoteci. Sačuvaj je opcijom Sačuvaj kao.</string>
     <string name="redact_failed_verify">Nije moguće potvrditi trajno uklanjanje. Kopija nije spremljena.</string>
     <string name="redact_marks_pending">Spremanje, štampanje ili dijeljenje ne primjenjuju označena uklanjanja. Prvo primijeni trajno uklanjanje.</string>
-    <string name="print_office_note">Štampano preko Signumovog osnovnog Office rasporeda.</string>
-    <string name="err_convert">Konverzija nije uspjela. Fajl je možda oštećen ili koristi funkcije koje Signum ne može pročitati.</string>
+    <string name="print_office_note">Odštampano pomoću osnovnog Signumovog rasporeda za Office.</string>
+    <string name="err_convert">Konverzija nije uspjela. Datoteka je možda oštećena ili sadrži funkcije koje Signum ne može pročitati.</string>
     <string name="tap_to_place_field">Dodirni stranicu gdje treba doći novo polje</string>
     <string name="field_added">Polje %1$s dodano</string>
     <string name="add_text_field">Dodaj tekstualno polje</string>
@@ -481,7 +481,7 @@
     <string name="wm_add_image">Dodaj sliku</string>
     <string name="wm_change_image">Promijeni sliku</string>
     <string name="wm_image_size">Širina slike: %1$d %% stranice</string>
-    <string name="opened_recent_copy">Originalni fajl više nije dostupan – aplikacija koja ga je podijelila dala je samo privremeni pristup. Signum je otvorio svoju privatnu kopiju od zadnjeg otvaranja. Koristi Sačuvaj kao da zadržiš kopiju gdje želiš.</string>
+    <string name="opened_recent_copy">Originalna datoteka više nije dostupna jer je aplikacija koja ju je podijelila omogućila samo privremeni pristup. Signum je otvorio lokalnu kopiju od posljednjeg otvaranja. Koristi Sačuvaj kao za spremanje kopije na željeno mjesto.</string>
     <string name="preparing_edit">Pripremam tekst za uređivanje…</string>
     <string name="edit_not_here">Ovdje nema reda teksta za uređivanje. Za skeniranu stranicu prvo koristi Prepoznaj tekst (OCR).</string>
     <string name="edit_scan_covered">Skenirani tekst je izmijenjen: staro područje prekriveno je bijelom bojom, a novi tekst upisan je kao pretraživi tekst. Pikseli originalne slike još su ispod. Za trajno brisanje starog teksta koristi Trajno ukloni sadržaj.</string>
@@ -490,7 +490,7 @@
     <string name="select_text_hint">Povuci preko teksta da ga izabereš, pa izaberi Kopiraj, Istakni, Podvuci, Precrtaj, Komentar ili Uredi.</string>
     <string name="ocr_offer">Skenirani dokument: prepoznaj tekst da ga možeš izabrati, kopirati i uređivati.</string>
     <string name="ocr_offer_go">Prepoznaj tekst</string>
-    <string name="edit_sel_hint">Mijenja se samo izabrani tekst; ostatak reda ostaje kakav jest. Podebljano, veličina i boja odnose se na izabrani dio.</string>
+    <string name="edit_sel_hint">Mijenja se samo odabrani tekst, ostatak reda ostaje isti. Podebljanje, veličina i boja primjenjuju se na odabrani dio.</string>
     <string name="sel_edit_text">Uredi tekst</string>
     <string name="sel_copy_text">Kopiraj tekst</string>
     <string name="sel_read_aloud">Čitaj naglas</string>
@@ -531,7 +531,7 @@
     <string name="save_as_format">Sačuvaj kao…</string>
     <string name="export_failed">Ovaj dokument nije moguće pretvoriti</string>
     <string name="eraser">Gumica</string>
-    <string name="eraser_hint">Dodirni gdje nešto treba nestati i namjesti okvir preko toga. Zatim izaberi: ostavi bijeli okvir (prekriva) ili Obriši potpuno (tekst, crteži i pikseli slike ispod se uklanjaju).</string>
+    <string name="eraser_hint">Dodirni mjesto za brisanje i prilagodi okvir području. Zatim odaberi: zadrži bijeli okvir (samo prekriva sadržaj) ili Trajno izbriši sadržaj (uklanja tekst, crteže i piksele slike ispod okvira).</string>
     <string name="sel_erase_short">Obriši</string>
     <string name="annot_selected">Izabrano: %1$s – ukloniti iz dokumenta?</string>
     <string name="an_stamp">potpis / pečat</string>
@@ -581,7 +581,7 @@
     <string name="erase_real">Trajno izbriši sadržaj</string>
     <string name="erase_nothing">U ovom području nije pronađeno ništa za brisanje. Ako je to tekst na slici, prvo prepoznaj stranicu.</string>
     <string name="erase_done">Obrisano iz dokumenta (%1$d dijelova)</string>
-    <string name="erase_done_partly">Obrisano (%1$d dijelova); crteži koji su samo djelimično u području prekriveni su bijelim</string>
+    <string name="erase_done_partly">Uklonjeno (%1$d dijelova); crteži koji samo djelimično ulaze u područje prekriveni su bijelom bojom.</string>
     <string name="camera_failed">Slika nije uspjela</string>
     <string name="cam_auto_on">Auto</string>
     <string name="cam_auto_off">Ručno</string>
@@ -636,9 +636,9 @@
     <string name="t_stamps">Pečati i inicijali</string>
     <string name="d_stamps">Provjereno, završeno, kopija, plaćeno, inicijali i vlastiti tekst</string>
     <string name="t_my_data">Moji podaci</string>
-    <string name="d_my_data">Tvoji podaci za brzo popunjavanje, šifrovano na telefonu</string>
+    <string name="d_my_data">Lični podaci za brzo popunjavanje obrazaca, šifrovani na uređaju</string>
     <string name="t_repeat_month">Ponovi prošli mjesec</string>
-    <string name="d_repeat_month">Kopija mjesečnog obrasca s datumima za novi mjesec</string>
+    <string name="d_repeat_month">Kopiraj mjesečni obrazac s datumima pomjerenim u novi mjesec</string>
     <string name="t_page_numbers">Brojevi stranica, zaglavlje i podnožje</string>
     <string name="d_page_numbers">„Stranica 1 od 5“, datum, naziv na svakoj stranici</string>
     <string name="batch_title">Grupna obrada</string>
@@ -652,13 +652,13 @@
     <string name="profile_hint">Ime i email se koriste kao autor bilješki i u certifikatima. Sve ostaje na ovom uređaju.</string>
     <string name="backup">Sigurnosna kopija</string>
     <string name="backup_hint">Pravi jedan šifrovan fajl sa postavkama, trakom, potpisima, pečatima, mojim podacima i certifikatima. Bez lozinke ga niko ne može otvoriti. Nije uključeno: zaključavanje / PIN i AI API ključevi (ostaju na ovom telefonu).</string>
-    <string name="backup_create">Napravi backup fajl</string>
-    <string name="backup_restore">Vrati iz fajla</string>
-    <string name="backup_pw_hint">Izaberi lozinku za backup (najmanje 6 znakova). Ne može se povratiti.</string>
-    <string name="backup_making">Pravim backup…</string>
+    <string name="backup_create">Napravi sigurnosnu kopiju</string>
+    <string name="backup_restore">Vrati iz sigurnosne kopije</string>
+    <string name="backup_pw_hint">Odaberi lozinku sigurnosne kopije (najmanje 6 znakova). Lozinku nije moguće obnoviti ako je zaboraviš.</string>
+    <string name="backup_making">Izrada sigurnosne kopije…</string>
     <string name="backup_restoring">Vraćam…</string>
     <string name="backup_restored">Vraćeno: %1$d potpisa, %2$d certifikata, %3$d polja podataka</string>
-    <string name="backup_restore_hint">Unesi lozinku ovog backup fajla. Trenutne postavke će biti zamijenjene.</string>
+    <string name="backup_restore_hint">Unesi lozinku sigurnosne kopije. Trenutne postavke bit će zamijenjene.</string>
     <string name="backup_saved">Sigurnosna kopija spremljena</string>
     <string name="backup_wrong_pw">Pogrešna lozinka ili oštećen fajl</string>
     <string name="certs">Certifikati za potpisivanje</string>
@@ -677,7 +677,7 @@
     <string name="md_phone">Telefon</string>
     <string name="md_staff_no">Broj zaposlenika</string>
     <string name="md_street">Ulica i broj</string>
-    <string name="md_hint">Šifrovano na ovom uređaju. Za brzo popunjavanje formulara.</string>
+    <string name="md_hint">Podaci se čuvaju šifrovani na uređaju. Koristi ih za brzo popunjavanje obrazaca.</string>
     <string name="md_label">Naziv</string>
     <string name="md_value">Vrijednost</string>
     <string name="md_add">Dodaj polje</string>
@@ -747,7 +747,7 @@
     <string name="formdata_export_xml">Izvezi XML</string>
     <string name="formdata_import">Uvezi FDF / XFDF / XML</string>
     <string name="formdata_imported">Upisano %1$d od %2$d vrijednosti</string>
-    <string name="formdata_none">U ovom fajlu nema odgovarajućih vrijednosti</string>
+    <string name="formdata_none">U datoteci nisu pronađene odgovarajuće vrijednosti obrasca.</string>
     <string name="my_data">Moji podaci</string>
     <string name="my_data_filled">%1$d polja popunjeno iz mojih podataka</string>
     <string name="night_view">Noćni prikaz</string>
@@ -760,16 +760,16 @@
     <string name="pn_position">Pozicija</string>
     <string name="pn_skip_first">Bez broja na prvoj stranici (naslovna)</string>
     <string name="pn_start">Počni od broja</string>
-    <string name="profile_backup_certs">Profil, backup i certifikati</string>
+    <string name="profile_backup_certs">Profil, sigurnosna kopija i certifikati</string>
     <string name="recover_hint">Automatski sačuvano dok si radio</string>
     <string name="remove_password">Ukloni lozinku</string>
     <string name="repeat_done">Pomjereno %1$d datuma. Provjeri kopiju prije korištenja.</string>
-    <string name="repeat_hint">Pravi kopiju ovog formulara sa svim datumima pomjerenim za cijele mjesece (npr. mjesečna evidencija sati).</string>
+    <string name="repeat_hint">Pravi kopiju obrasca u kojoj su svi datumi pomjereni za cijele mjesece (npr. mjesečna evidencija radnog vremena).</string>
     <string name="repeat_months">%1$+d mjesec(i)</string>
-    <string name="repeat_none">Nisu pronađeni datumi koji se mogu promijeniti. Kod skeniranih formulara prvo pokreni OCR.</string>
+    <string name="repeat_none">Nisu pronađeni datumi koji se mogu promijeniti. Za skenirane obrasce prvo pokreni OCR.</string>
     <string name="sanitize_done">Uklonjeno: %1$d skripti, %2$d priloga, %3$d automatskih radnji, %4$d sličica / privatnih podataka, %5$d skrivenih slojeva</string>
     <string name="sanitize_hint">Pravi NOVI fajl bez skrivenih podataka: autor i program, XMP metapodaci, JavaScript, prilozi, automatske radnje, sličice i skriveni slojevi. Vidljivi sadržaj ostaje isti.</string>
-    <string name="sanitize_meta">Uklonjeni autor, naslov, program i XMP metapodaci.</string>
+    <string name="sanitize_meta">Uklonjeni su autor, naslov, program i XMP metapodaci.</string>
     <string name="sanitize_nothing">Nisu nađeni skriveni podaci. Čista kopija se ipak pravi.</string>
     <string name="sanitizing">Uklanjam skrivene podatke…</string>
     <string name="share_small">Podijeli manju datoteku</string>
@@ -786,22 +786,22 @@
     <string name="summary_hint">Sažetak može izostaviti detalje. Za odluke pročitaj dokument.</string>
     <string name="summary_no_text">Ovaj dokument nema teksta. Prvo pokreni OCR.</string>
     <string name="t_export_office">U Word / PowerPoint</string>
-    <string name="tpl_hint">Šifrovano na ovom telefonu. Učitaj sljedeći put da isti formular popuniš jednim dodirom.</string>
+    <string name="tpl_hint">Čuva se šifrovano na uređaju. Učitaj sačuvane podatke za popunjavanje istog obrasca jednim dodirom.</string>
     <string name="tpl_loaded">Učitano %1$d vrijednosti</string>
     <string name="tpl_save">Sačuvaj unose za kasnije</string>
     <string name="translate">Prevedi</string>
     <string name="translate_failed">Prijevod nije uspio. Za jednokratno preuzimanje jezičkog paketa (oko 30 MB) potreban je internet.</string>
-    <string name="translate_hint">Radi na telefonu. Svaki jezički paket se preuzme jednom (oko 30 MB), zatim radi offline. Bosanski koristi hrvatski model.</string>
+    <string name="translate_hint">Prijevod se izvodi na uređaju. Svaki jezički paket (oko 30 MB) preuzima se jednom, nakon čega radi bez interneta. Za bosanski se koristi hrvatski model.</string>
     <string name="translating">Prevodim…</string>
     <string name="unlock_app">Otključaj Signum PDF</string>
     <string name="verify_broken">✗ Potpis nije valjan – sadržaj se ne podudara</string>
     <string name="verify_changed_after">⚠ Potpis je valjan, ali dokument je izmijenjen nakon potpisivanja</string>
     <string name="verify_expired">Certifikat trenutno nije valjan (istekao je ili još nije počeo važiti).</string>
-    <string name="verify_hint">„Ispravan\" znači da dokument nije mijenjan od potpisa. Ko stoji iza certifikata garantuje samo pouzdani izdavač (npr. kvalifikovani provajder).</string>
+    <string name="verify_hint">Valjan potpis znači da potpisani sadržaj nije izmijenjen. Identitet vlasnika certifikata potvrđuje samo pouzdani izdavalac (npr. kvalifikovani pružalac usluga).</string>
     <string name="verify_none">Ovaj dokument nema digitalnih potpisa.</string>
     <string name="verify_ok">✓ Valjan potpis – dokument nije izmijenjen nakon potpisivanja</string>
     <string name="verify_self">Vlastiti certifikat: ime niko nije potvrdio.</string>
-    <string name="xfa_dynamic">Ovo je dinamički XFA formular (Adobe LiveCycle). Nijedna Android aplikacija ga ne može prikazati, samo Adobe Acrobat na računaru. Podatke možeš izvesti kao XML.</string>
+    <string name="xfa_dynamic">Dinamički XFA obrazac (Adobe LiveCycle) nije podržan za prikaz u Signumu. Za prikaz koristi Adobe Acrobat na računaru. Podatke obrasca možeš izvesti kao XML.</string>
     <string name="stamp_checked">PROVJERENO</string>
     <string name="stamp_done">ZAVRŠENO</string>
     <string name="stamp_copy">KOPIJA</string>
@@ -872,7 +872,7 @@
     <string name="profile_delete_text">Briše ime, email i sliku sa ovog telefona. Moji podaci, potpisi, certifikati i tvoji PDF fajlovi se ne brišu.</string>
     <string name="backup_unsupported">Datoteka nije sigurnosna kopija Signuma ili je napravljena u novijoj verziji aplikacije.</string>
     <string name="backup_nothing_changed">Ništa nije promijenjeno.</string>
-    <string name="backup_manual_cloud">Da backup čuvaš u cloudu, u dijalogu za fajl izaberi svoj cloud (npr. Google Drive) kao mjesto čuvanja. Signum se sam nigdje ne prijavljuje.</string>
+    <string name="backup_manual_cloud">Za čuvanje sigurnosne kopije u oblaku odaberi svoju uslugu (npr. Google Drive) kao mjesto spremanja u dijalogu datoteka. Signum se sam ne prijavljuje ni na jednu uslugu.</string>
     <string name="next">Sljedeće</string>
     <string name="previous">Prethodno</string>
     <string name="scan_add_pages">Dodaj stranice</string>
@@ -926,7 +926,7 @@
     <string name="document_edit">Uredi</string>
     <string name="scan_quality_warning">Stranica izgleda pretamno ili mutno. Ponovo snimiti?</string>
     <string name="scan_multiple">Višestruko skeniranje</string>
-    <string name="cover_retains_content">Prekrivanje vizuelno skriva izvorni sadržaj. Za brisanje osjetljivog sadržaja koristi Brisanje, Redigovanje ili Uklanjanje.</string>
+    <string name="cover_retains_content">Prekrivanje samo skriva originalni sadržaj. Za brisanje osjetljivih podataka koristi brisanje sadržaja, trajno uklanjanje ili uklanjanje objekta.</string>
     <string name="date_today_suggestion">Danas: %1$s</string>
     <string name="time_now_suggestion">Sada: %1$s</string>
     <string name="dashed_underline">Isprekidano podvlačenje</string>
@@ -1039,7 +1039,7 @@
     <string name="crop_free">Slobodno obrezivanje</string>
     <string name="scanner_choice">Odaberi skener</string>
     <string name="scanner_internal">SIGNUM skener · BETA</string>
-    <string name="scanner_internal_sub">Koristi OpenCV. Automatsko kontinuirano skeniranje knjiga i dokumenata s više stranica bez interneta. Trenutno u fazi testiranja.</string>
+    <string name="scanner_internal_sub">OpenCV skener za pojedinačno ili kontinuirano skeniranje bez interneta. Trenutno u fazi testiranja.</string>
     <string name="scanner_google_subtitle">Google automatski prepoznaje dokumente i poboljšava sliku.</string>
     <string name="scanner_internal_failed">SIGNUM skener se nije pokrenuo. Provjerite dozvolu za kameru ili pokušajte ponovo.</string>
     <string name="scan_turn_page">Stranica je snimljena. Okrenite stranicu.</string>
