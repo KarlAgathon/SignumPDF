@@ -1083,4 +1083,9 @@
     <string name="target_result">Ergebnis: %1$d Byte / Grenze: %2$d Byte</string>
     <string name="target_missed">Zielgröße nicht erreicht</string>
     <string name="target_already">Bereits innerhalb der Grenze</string>
+    <string name="scan_session_mode">Scanmodus</string>
+    <string name="scan_single_mode">Einzelscan</string>
+    <string name="scan_single_mode_sub">Eine Seite scannen und die Vorschau öffnen.</string>
+    <string name="scan_continuous_mode">Fortlaufender Scan</string>
+    <string name="scan_continuous_mode_sub">Mehrere Seiten scannen; mit Fertig die Vorschau öffnen.</string>
 </resources>
