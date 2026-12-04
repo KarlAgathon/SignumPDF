@@ -118,11 +118,33 @@ import io.github.karlagathon.signumpdf.ui.components.SignumTopBar
 import io.github.karlagathon.signumpdf.ui.theme.LocalSignum
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.launch
+import androidx.compose.runtime.rememberCoroutineScope
 import java.io.File
 import kotlin.math.roundToInt
 
 /** What is being scanned: a normal page, an ID / plastic card (front + back on one A4 page) or a book (two pages). */
 enum class ScanKind { DOCUMENT, CARD, BOOK, WHITEBOARD, BUSINESS }
+
+/** Analyse the oriented photo independently of the live camera. The full JPEG is retained;
+ * the best bounded analysis resolution is refined against its native-resolution edges. */
+private fun detectCapturedPage(file: File, kind: ScanKind): OpenCvScanner.Detection {
+    val profile = OpenCvScanner.Profile.valueOf(kind.name)
+    var last = OpenCvScanner.Detection(null, OpenCvScanner.Quality.NO_BOUNDARY, null)
+    for (maxSide in intArrayOf(2400, 1400, 900)) {
+        val sample = PdfTools.loadBitmapOriented(file.path, maxSide)
+            ?: throw IllegalArgumentException("Invalid capture image")
+        try {
+            if (minOf(sample.width, sample.height) <= 16) return last
+            val pixels = IntArray(sample.width * sample.height)
+            sample.getPixels(pixels, 0, sample.width, 0, 0, sample.width, sample.height)
+            val detected = OpenCvScanner.analyze(QuadDetector.luminance(pixels), sample.width, sample.height, pixels, profile)
+            if (detected.corners != null) return detected
+            last = detected
+        } finally { sample.recycle() }
+    }
+    return last
+}
 
 /**
  * One scanned page. The original photo stays untouched; corners (TL, TR, BR, BL normalized), rotation and the
@@ -213,6 +235,8 @@ fun ScanScreen() {
     var provider by rememberSaveable { mutableStateOf(restored.provider.takeIf { restored.pages.isNotEmpty() }) }
     var chooser by rememberSaveable { mutableStateOf(restored.pages.isEmpty() && !restored.needsReview) }
     var internalCamera by rememberSaveable { mutableStateOf(false) }
+    var modeChooser by rememberSaveable { mutableStateOf(false) }
+    var continuous by rememberSaveable { mutableStateOf(false) }
     var scanKind by rememberSaveable { mutableStateOf(ScanKind.DOCUMENT) }
     var reviewRecovery by rememberSaveable { mutableStateOf(restored.needsReview) }
     var selectingTarget by rememberSaveable { mutableStateOf<Int?>(null) }
@@ -303,7 +327,7 @@ fun ScanScreen() {
         }
     }
 
-    fun capture(target: Int? = null, cardFront: String? = null) {
+    fun capture(target: Int? = null, cardFront: String? = null, askMode: Boolean = true) {
         if (capturing || internalCamera) return
         if (provider == null) {
             selectingTarget = target
@@ -311,6 +335,7 @@ fun ScanScreen() {
             return
         }
         if (provider == ScannerProvider.SIGNUM) {
+            if (askMode && target == null && cardFront == null) { modeChooser = true; return }
             backOf = cardFront
             if (cardFront != null) scanKind = ScanKind.CARD
             if (target != null) scanKind = pages[target].kind
@@ -391,6 +416,28 @@ fun ScanScreen() {
         }
         return
     }
+    if (modeChooser) {
+        fun cancelMode() {
+            modeChooser = false
+            if (pages.isEmpty()) { provider = null; chooser = true }
+        }
+        fun startMode(multiple: Boolean) {
+            continuous = multiple
+            modeChooser = false
+            capture(askMode = false)
+        }
+        BackHandler { cancelMode() }
+        Column(Modifier.fillMaxSize().background(colors.background).windowInsetsPadding(WindowInsets.safeDrawing)
+            .verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Text(stringResource(R.string.scan_session_mode), color = colors.text, fontSize = 22.sp)
+            CategoryRow(Icons.Outlined.Description, stringResource(R.string.scan_single_mode),
+                stringResource(R.string.scan_single_mode_sub), Modifier.testTag("scan_single_mode")) { startMode(false) }
+            CategoryRow(Icons.Outlined.NoteAdd, stringResource(R.string.scan_continuous_mode),
+                stringResource(R.string.scan_continuous_mode_sub), Modifier.testTag("scan_continuous_mode")) { startMode(true) }
+            SButton(stringResource(R.string.cancel), { cancelMode() })
+        }
+        return
+    }
     if (internalCamera) {
         var qualityDecision by remember { mutableStateOf<kotlinx.coroutines.CompletableDeferred<Boolean>?>(null) }
         var cropReview by remember {
@@ -405,30 +452,16 @@ fun ScanScreen() {
             SignumDialog(stringResource(R.string.scan_quality_warning), { decision.complete(false) },
                 stringResource(R.string.scan_keep_capture), { decision.complete(true) }) {}
         }
-        CameraScan(scanKind, { scanKind = it }, pages.size, backOf != null, true,
+        CameraScan(scanKind, { scanKind = it }, pages.size, backOf != null, continuous && replacement == null,
             onShot = { jpeg, kind, manual ->
                 val target = replacement
                 val ticket = Diagnostics.begin(Diagnostics.Operation.SIGNUM_CAPTURE)
                 val result = runCatching {
-                    val detection = withContext(Dispatchers.IO) {
-                        val sample = PdfTools.loadBitmapOriented(jpeg.path, 1400) ?: throw IllegalArgumentException("Invalid capture image")
-                        try {
-                            fun analyze(bitmap: Bitmap): OpenCvScanner.Detection {
-                                val pixels = IntArray(bitmap.width * bitmap.height)
-                                bitmap.getPixels(pixels, 0, bitmap.width, 0, 0, bitmap.width, bitmap.height)
-                                return OpenCvScanner.analyze(QuadDetector.luminance(pixels), bitmap.width, bitmap.height)
-                            }
-                            val first = analyze(sample)
-                            if (first.corners != null || minOf(sample.width, sample.height) < 320) first else {
-                                val smaller = Bitmap.createScaledBitmap(sample, sample.width / 2, sample.height / 2, true)
-                                try { analyze(smaller) } finally { smaller.recycle() }
-                            }
-                        } finally { sample.recycle() }
-                    }
+                    val detection = withContext(Dispatchers.IO) { detectCapturedPage(jpeg, kind) }
                     var reviewedCrop: FloatArray? = null
                     if (manual && detection.corners == null) {
                         val decision = kotlinx.coroutines.CompletableDeferred<FloatArray?>()
-                        cropReview = ScanPage(jpeg, kind = kind) to decision
+                        cropReview = ScanPage(jpeg, kind = kind, recipe = 1, filter = ScanFilter.SCAN) to decision
                         reviewedCrop = try { decision.await() } finally { cropReview = null }
                         if (reviewedCrop == null) {
                             Diagnostics.finish(ticket, Diagnostics.Outcome.CANCELLED)
@@ -483,6 +516,7 @@ fun ScanScreen() {
                     } else {
                         commit(pages + accepted, pages.size)
                         if (kind == ScanKind.CARD) backOf = accepted.file.absolutePath
+                        else if (!continuous) internalCamera = false
                     }
                 }
                 Diagnostics.finish(ticket, when {
@@ -495,6 +529,7 @@ fun ScanScreen() {
             }, onClose = {
                 internalCamera = false
                 replacement = null
+                backOf = null
                 if (pages.isEmpty()) { ScanSession.clear(ctx); App.back() }
             }, onGallery = { internalCamera = false; importImages.launch(arrayOf("image/*")) },
             onNoCamera = { Diagnostics.scanEvent(Diagnostics.ScanEvent.CAMERA_DENIED_OR_UNAVAILABLE); internalCamera = false; googleError = R.string.scanner_internal_failed })
@@ -912,6 +947,8 @@ private fun Bigicon(icon: ImageVector, label: String, enabled: Boolean, onClick:
 private fun CropScreen(p: ScanPage, onDone: (FloatArray) -> Unit, onCancel: () -> Unit) {
     val c = LocalSignum.current
     var bmp by remember { mutableStateOf<Bitmap?>(null) }
+    val edgeScope = rememberCoroutineScope()
+    var detectingEdges by remember { mutableStateOf(false) }
     LaunchedEffect(p.file) { bmp = withContext(Dispatchers.IO) { PdfTools.loadBitmapOriented(p.file.absolutePath, 1600) } }
     val q = remember { mutableStateListOf(*p.crop.toTypedArray()) }
     var zoomTool by remember { mutableStateOf(false) }
@@ -999,14 +1036,34 @@ private fun CropScreen(p: ScanPage, onDone: (FloatArray) -> Unit, onCancel: () -
         Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 6.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             SButton(stringResource(R.string.scan_auto_edges), {
                 val b = bmp ?: return@SButton
-                val d = Perspective.detect(b)
-                if (d == null) App.toast(App.str(R.string.scan_no_edges)) else { proportional = CropGeometry.rectangular(d); d.forEachIndexed { i, v -> q[i] = v } }
-            }, Modifier.weight(1f))
+                if (p.recipe != 1) {
+                    val d = Perspective.detect(b)
+                    if (d == null) App.toast(App.str(R.string.scan_no_edges)) else {
+                        proportional = CropGeometry.rectangular(d); d.forEachIndexed { i, v -> q[i] = v }
+                    }
+                } else {
+                    detectingEdges = true
+                    edgeScope.launch {
+                        try {
+                            val d = withContext(Dispatchers.IO) {
+                                detectCapturedPage(p.file, p.kind).corners?.let {
+                                    io.github.karlagathon.signumpdf.scan.CaptureEdges.refine(p.file, it)
+                                }
+                            }
+                            if (d == null) App.toast(App.str(R.string.scan_no_edges)) else {
+                                proportional = CropGeometry.rectangular(d); d.forEachIndexed { i, v -> q[i] = v }
+                            }
+                        } catch (cancel: kotlinx.coroutines.CancellationException) { throw cancel }
+                        catch (failure: Exception) { App.fail(failure) }
+                        finally { detectingEdges = false }
+                    }
+                }
+            }, Modifier.weight(1f), enabled = !detectingEdges)
             SButton(stringResource(R.string.scan_whole_photo), { Perspective.FULL.forEachIndexed { i, v -> q[i] = v } }, Modifier.weight(1f))
         }
         Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             SButton(stringResource(R.string.cancel), onCancel, Modifier.weight(1f).heightIn(min = 52.dp))
-            SButton(stringResource(R.string.apply), { onDone(q.toFloatArray()) }, Modifier.weight(1f).heightIn(min = 52.dp).testTag("crop_apply"), outlined = false)
+            SButton(stringResource(R.string.apply), { onDone(q.toFloatArray()) }, Modifier.weight(1f).heightIn(min = 52.dp).testTag("crop_apply"), outlined = false, enabled = !detectingEdges)
         }
     }
 }
