@@ -53,6 +53,7 @@ import io.github.karlagathon.signumpdf.ui.components.SwitchRow
 import io.github.karlagathon.signumpdf.ui.theme.Dims
 import io.github.karlagathon.signumpdf.ui.theme.LocalSignum
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
 
@@ -178,6 +179,11 @@ fun ToolScreen(kind: ToolKind) {
                     }, Modifier.fillMaxWidth())
                 }
                 ToolKind.COMPRESS -> if (one != null && !one.encrypted) {
+                    androidx.compose.runtime.key(one.file) {
+                        TargetSizeControl(one.name, one.file.length()) { directory, limit ->
+                            PdfTools.compressToTarget(one.file, directory, limit)
+                        }
+                    }
                     listOf(CompressLevel.LOSSLESS to R.string.compress_lossless, CompressLevel.BALANCED to R.string.compress_balanced, CompressLevel.STRONG to R.string.compress_strong).forEach { (l, t) ->
                         SButton(stringResource(t), { level = l }, Modifier.fillMaxWidth().padding(vertical = 3.dp), selected = level == l)
                     }
@@ -323,6 +329,92 @@ private fun VisualCompare(a: File, b: File) {
                 if (bmp != null) androidx.compose.foundation.Image(bmp.asImageBitmap(), null, Modifier.weight(1f).aspectRatio(bmp.width.toFloat() / bmp.height))
                 else Box(Modifier.weight(1f).aspectRatio(0.7f), contentAlignment = Alignment.Center) { Text("—", color = c.muted) }
             }
+        }
+    }
+}
+
+@Composable
+internal fun TargetSizeControl(name: String, currentBytes: Long,
+                              compress: suspend (File, Long) -> PdfTools.TargetResult) {
+    var expanded by remember { mutableStateOf(false) }
+    SButton(stringResource(R.string.target_size), { expanded = !expanded }, selected = expanded)
+    if (!expanded) return
+    var value by remember { mutableStateOf("5") }
+    val limit = remember(value) {
+        runCatching {
+            require(value.matches(Regex("""[0-9]{1,10}([.,][0-9]{1,6})?""")))
+            value.replace(',', '.').toBigDecimal().movePointRight(6).longValueExact()
+        }
+            .getOrNull()?.takeIf { it > 0 }
+    }
+    val scope = androidx.compose.runtime.rememberCoroutineScope()
+    var working by remember { mutableStateOf(false) }
+    var result by remember { mutableStateOf<PdfTools.TargetResult?>(null) }
+    val folder = remember { java.nio.file.Files.createTempDirectory(App.appCtx.cacheDir.toPath(), "target-").toFile() }
+    androidx.compose.runtime.DisposableEffect(folder) { onDispose { folder.deleteRecursively() } }
+    val save = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/pdf")) { uri ->
+        val file = result?.file
+        if (uri != null && file != null) scope.launch {
+            working = true
+            try {
+                withContext(Dispatchers.IO) { FileIO.writeToUri(App.appCtx, file, uri) }
+                App.toast(App.str(R.string.saved))
+            } catch (e: kotlinx.coroutines.CancellationException) { throw e }
+            catch (e: Exception) { App.fail(e) }
+            finally { working = false }
+        }
+    }
+    fun change(text: String) {
+        if (working) return
+        result?.file?.delete()
+        result = null
+        value = text
+    }
+    Row(Modifier.fillMaxWidth()) {
+        listOf(1, 2, 5, 10).forEach { mb ->
+            SButton("$mb MB", { change(mb.toString()) }, Modifier.weight(1f), enabled = !working)
+        }
+    }
+    STextField(value, ::change, stringResource(R.string.target_size))
+    Hint(FileIO.human(currentBytes))
+    SButton(stringResource(if (working) R.string.compressing else R.string.target_measure), {
+        val target = limit ?: return@SButton
+        working = true
+        result?.file?.delete()
+        result = null
+        scope.launch {
+            try { result = withContext(Dispatchers.IO) { compress(folder, target) } }
+            catch (e: kotlinx.coroutines.CancellationException) { throw e }
+            catch (e: Exception) { App.fail(e) }
+            finally { working = false }
+        }
+    }, enabled = !working && limit != null)
+    result?.let { measured ->
+        Hint(stringResource(R.string.target_result, measured.bytes, requireNotNull(limit)))
+        if (measured.file == null) {
+            Hint(stringResource(if (measured.bytes <= (limit ?: 0)) R.string.target_already else R.string.target_missed))
+        } else {
+            if (measured.bytes > requireNotNull(limit)) Hint(stringResource(R.string.target_missed))
+            if (measured.level != CompressLevel.LOSSLESS) Hint(stringResource(R.string.compress_quality_note))
+            var preview by remember(measured.file) { mutableStateOf<android.graphics.Bitmap?>(null) }
+            LaunchedEffect(measured.file) {
+                try {
+                    preview = withContext(Dispatchers.IO) {
+                        val geometry = PdfEngine.geoms(measured.file).first()
+                        val scale = 720f / maxOf(geometry.width, geometry.height)
+                        io.github.karlagathon.signumpdf.pdf.PageRenderer(measured.file).use { renderer ->
+                            renderer.renderBlocking(0, (geometry.width * scale).toInt().coerceAtLeast(1),
+                                (geometry.height * scale).toInt().coerceAtLeast(1))
+                        }
+                    }
+                } catch (e: kotlinx.coroutines.CancellationException) { throw e }
+                catch (e: Exception) { App.fail(e) }
+            }
+            preview?.let { bitmap ->
+                androidx.compose.foundation.Image(bitmap.asImageBitmap(), stringResource(R.string.page_n, 1),
+                    Modifier.fillMaxWidth().height(180.dp))
+            }
+            SButton(stringResource(R.string.save_as), { save.launch(FileIO.baseName(name) + "-compressed.pdf") }, enabled = !working)
         }
     }
 }

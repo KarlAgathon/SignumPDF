@@ -1078,4 +1078,9 @@
     <string name="manage_annotations">Manage annotations</string>
     <string name="detect_blank_pages">Detect blank pages</string>
     <string name="blank_candidates_count">Potentially blank pages: %1$d</string>
+    <string name="target_size">Maximum size (MB, 1 MB = 1,000,000 bytes)</string>
+    <string name="target_measure">Measure compressed size</string>
+    <string name="target_result">Result: %1$d bytes / limit: %2$d bytes</string>
+    <string name="target_missed">Target not reached</string>
+    <string name="target_already">Already within limit</string>
 </resources>

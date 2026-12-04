@@ -1077,4 +1077,9 @@
     <string name="manage_annotations">Upravljaj bilješkama</string>
     <string name="detect_blank_pages">Pronađi prazne stranice</string>
     <string name="blank_candidates_count">Moguće prazne stranice: %1$d</string>
+    <string name="target_size">Najveća veličina (MB, 1 MB = 1 000 000 bajtova)</string>
+    <string name="target_measure">Izmjeri komprimiranu veličinu</string>
+    <string name="target_result">Rezultat: %1$d bajtova / granica: %2$d bajtova</string>
+    <string name="target_missed">Ciljna veličina nije dostignuta</string>
+    <string name="target_already">Već je unutar granice</string>
 </resources>

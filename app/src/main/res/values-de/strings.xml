@@ -1077,4 +1077,9 @@
     <string name="manage_annotations">Anmerkungen verwalten</string>
     <string name="detect_blank_pages">Leere Seiten erkennen</string>
     <string name="blank_candidates_count">Möglicherweise leere Seiten: %1$d</string>
+    <string name="target_size">Maximale Größe (MB, 1 MB = 1.000.000 Byte)</string>
+    <string name="target_measure">Komprimierte Größe messen</string>
+    <string name="target_result">Ergebnis: %1$d Byte / Grenze: %2$d Byte</string>
+    <string name="target_missed">Zielgröße nicht erreicht</string>
+    <string name="target_already">Bereits innerhalb der Grenze</string>
 </resources>

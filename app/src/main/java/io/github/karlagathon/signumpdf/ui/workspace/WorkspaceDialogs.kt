@@ -768,6 +768,12 @@ fun WorkspaceDialogs(st: WsState, a: DocActions, list: LazyListState, scope: Cor
         Dlg.Compress -> {
             var level by remember { mutableStateOf(CompressLevel.BALANCED) }
             SignumDialog(stringResource(R.string.compress), dismiss, stringResource(R.string.start), { st.dialog = null; a.compress(level) }) {
+                if (!s.pendingRedaction && s.info?.canCopy == true && s.info?.canModify == true) {
+                    io.github.karlagathon.signumpdf.ui.tools.TargetSizeControl(s.name, s.current.rev.length()) { directory, limit ->
+                        val snapshot = s.exportCurrent(App.appCtx, stampSignatures = !Prefs.flattenOnSave)
+                        try { PdfTools.compressToTarget(snapshot, directory, limit) } finally { snapshot.delete() }
+                    }
+                }
                 listOf(CompressLevel.LOSSLESS to R.string.compress_lossless, CompressLevel.BALANCED to R.string.compress_balanced, CompressLevel.STRONG to R.string.compress_strong).forEach { (l, t) ->
                     SButton(stringResource(t), { level = l }, Modifier.fillMaxWidth().padding(vertical = 3.dp), selected = level == l)
                 }

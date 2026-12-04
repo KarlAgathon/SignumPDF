@@ -1,6 +1,7 @@
 package io.github.karlagathon.signumpdf.pdf
 
 import android.graphics.Bitmap
+import kotlinx.coroutines.ensureActive
 import android.graphics.BitmapFactory
 import com.tom_roush.pdfbox.cos.COSDictionary
 import com.tom_roush.pdfbox.cos.COSName
@@ -510,6 +511,37 @@ object PdfTools {
         true
     }
 
+    internal data class TargetResult(val file: File?, val bytes: Long, val level: CompressLevel?)
+
+    /** The caller owns the returned file; every attempt starts from the same original. */
+    internal suspend fun compressToTarget(src: File, directory: File, limit: Long): TargetResult {
+        require(limit > 0 && src.length() > 0)
+        if (src.length() <= limit) return TargetResult(null, src.length(), null)
+        require(!PdfEngine.info(src).encrypted)
+        var best = TargetResult(null, src.length(), null)
+        var transferred = false
+        try {
+            val geometry = PdfEngine.geoms(src)
+            for (level in CompressLevel.values()) {
+                kotlinx.coroutines.currentCoroutineContext().ensureActive()
+                val candidate = File.createTempFile("size-", ".pdf", directory)
+                try {
+                    compress(src, candidate, level)
+                    kotlinx.coroutines.currentCoroutineContext().ensureActive()
+                    val bytes = candidate.length()
+                    require(bytes > 0 && PdfEngine.geoms(candidate) == geometry)
+                    if (bytes < best.bytes) {
+                        best.file?.delete()
+                        best = TargetResult(candidate, bytes, level)
+                    }
+                    if (best.bytes <= limit) break
+                } finally { if (best.file != candidate) candidate.delete() }
+            }
+            transferred = true
+            return best
+        } finally { if (!transferred) best.file?.delete() }
+    }
+
     fun compress(src: File, out: File, level: CompressLevel, password: String? = null): Int = PdfEngine.withDoc(src, password) { d ->
         var changed = 0
         if (level != CompressLevel.LOSSLESS) {
@@ -524,7 +556,7 @@ object PdfTools {
                         is PDImageXObject -> {
                             if (!done.add(x.cosObject)) continue
                             // keep masked/transparent images untouched (transparency must survive)
-                            if (x.cosObject.getDictionaryObject(COSName.SMASK) != null || x.isStencil ||
+                            if (x.bitsPerComponent == 1 || x.cosObject.getDictionaryObject(COSName.SMASK) != null || x.isStencil ||
                                 x.cosObject.getDictionaryObject(COSName.MASK) != null) continue
                             if (max(x.width, x.height) <= maxSide && x.cosObject.filters?.toString()?.contains("DCTDecode") == true) continue
                             val bmp = runCatching { x.image }.getOrNull() ?: continue

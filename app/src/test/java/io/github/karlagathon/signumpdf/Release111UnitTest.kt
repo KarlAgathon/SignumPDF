@@ -49,6 +49,23 @@ class Release111UnitTest {
         ctx.getSharedPreferences("signum", Context.MODE_PRIVATE).edit().clear().commit()
     }
 
+    @Test fun targetCompressionUsesExactBytesAndCleansDiscardedAttempts() {
+        val src = File(dir, "size-test.pdf")
+        PdfTools.textToPdf("Preserve this content", src)
+        val original = src.readBytes()
+        val work = File(dir, "attempts").apply { mkdir() }
+        kotlinx.coroutines.runBlocking {
+            val exact = PdfTools.compressToTarget(src, work, src.length())
+            assertEquals(src.length(), exact.bytes)
+            assertTrue(exact.file == null && work.listFiles()!!.isEmpty())
+            val tiny = PdfTools.compressToTarget(src, work, 1)
+            assertTrue(tiny.bytes > 1)
+            assertEquals(tiny.file?.length() ?: src.length(), tiny.bytes)
+            assertEquals(listOfNotNull(tiny.file), work.listFiles()!!.toList())
+            assertTrue(original.contentEquals(src.readBytes()))
+        }
+    }
+
     @Test fun emptyPageCandidatesExcludeNativeTextNotesAndPendingMarks() {
         val src = File(dir, "text.pdf")
         PdfTools.textToPdf("1", src)
