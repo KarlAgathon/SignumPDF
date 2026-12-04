@@ -1,0 +1,5 @@
+    versionCode=16 minSdk=26 targetSdk=35
+--
+    versionName=1.2.0
+--
+    requested permissions:

@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.github.karlagathon.signumpdf.ScanCoreTest" tests="13" skipped="0" failures="0" errors="0" timestamp="2026-12-03T23:56:50" hostname="runnervm5g69j" time="2.404">
+  <properties/>
+  <testcase name="bookSplitsIntoTwoHalves" classname="io.github.karlagathon.signumpdf.ScanCoreTest" time="0.001"/>
+  <testcase name="filterOrderAndLegacySessionNamesStayConsistent" classname="io.github.karlagathon.signumpdf.ScanCoreTest" time="0.001"/>
+  <testcase name="documentFilterRetainsPaleFineTableRulesOrFallsBack" classname="io.github.karlagathon.signumpdf.ScanCoreTest" time="0.145"/>
+  <testcase name="continuousCaptureWaitsForPageTurnAndStability" classname="io.github.karlagathon.signumpdf.ScanCoreTest" time="0.0"/>
+  <testcase name="idCardFrontAndBackOnOneA4Page" classname="io.github.karlagathon.signumpdf.ScanCoreTest" time="0.045"/>
+  <testcase name="findsPageOnDarkDesk" classname="io.github.karlagathon.signumpdf.ScanCoreTest" time="0.876"/>
+  <testcase name="findsWhitePageOnLightDeskNotTheDeskEdgeOrTableLines" classname="io.github.karlagathon.signumpdf.ScanCoreTest" time="0.474"/>
+  <testcase name="documentFilterKeepsThinGlyphsBlackOnShadowedPaper" classname="io.github.karlagathon.signumpdf.ScanCoreTest" time="0.104"/>
+  <testcase name="nothingOnAnEmptyDesk" classname="io.github.karlagathon.signumpdf.ScanCoreTest" time="0.367"/>
+  <testcase name="googleEdgeCheckKeepsMonochromeHeadersAndOutsideMarks" classname="io.github.karlagathon.signumpdf.ScanCoreTest" time="0.016"/>
+  <testcase name="passingHandDoesNotRearmStationaryPageButRemovalAllowsIntentionalDuplicate" classname="io.github.karlagathon.signumpdf.ScanCoreTest" time="0.001"/>
+  <testcase name="scanLookMakesShadowedPaperWhiteAndKeepsInkDark" classname="io.github.karlagathon.signumpdf.ScanCoreTest" time="0.369"/>
+  <testcase name="documentFilterKeepsPreprocessedBlackWhiteWithoutRetoning" classname="io.github.karlagathon.signumpdf.ScanCoreTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
