@@ -1072,4 +1072,7 @@
     <string name="search_match_case">Match case</string>
     <string name="search_whole_words">Whole words</string>
     <string name="search_current_page">Current page only</string>
+    <string name="replace_with">Replace with</string>
+    <string name="review_replacements">Review replacements</string>
+    <string name="confirm_text_deletion">Confirm text deletion</string>
 </resources>

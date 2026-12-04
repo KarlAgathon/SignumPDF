@@ -281,6 +281,103 @@ object PdfEngine {
         return replaceText(src, out, pageIndex, opIndices, newFull, password, format, styled, strictNative)
     }
 
+    internal data class Replacement(
+        val page: Int, val operator: Int?, val before: String, val after: String, val occurrences: Int,
+        val eligible: Boolean
+    )
+
+    internal fun planReplacements(src: File, term: String, replacement: String, options: SearchOptions,
+                                  pages: Set<Int>? = null): List<Replacement> {
+        require(term.isNotBlank())
+        return withDoc(src) { doc ->
+            buildList {
+                for (pageIndex in 0 until doc.numberOfPages) {
+                    if (pages != null && pageIndex !in pages) continue
+                    val page = doc.getPage(pageIndex)
+                    val stream = tokens(page)
+                    val runs = ContentScanner(page, geom(page)).scan().runs()
+                    val uses = runs.flatMap { it.first.opIndices }.groupingBy { it }.eachCount()
+                    for ((run, glyphs) in runs) {
+                        val ranges = options.matches(run.text, term).toList()
+                        if (ranges.isEmpty()) continue
+                        val after = StringBuilder(run.text).apply {
+                            for (range in ranges.asReversed()) replace(range.first, range.last + 1, replacement)
+                        }.toString()
+                        val op = run.opIndices.singleOrNull()
+                        val pos = op?.let(stream::pos) ?: -1
+                        val font = glyphs.first().font
+                        val plain = page.rotation % 360 == 0 && pos > 0 && (stream.list[pos] as Operator).name == "Tj" &&
+                            uses[op] == 1 && run.unicodeComplete && !font.isVertical &&
+                            glyphs.all { !it.invisible && it.unicode?.length == 1 && it.trm[0] > 0f &&
+                                it.trm[3] > 0f && it.trm[1] == 0f && it.trm[2] == 0f } &&
+                            glyphs.joinToString("") { it.unicode.orEmpty() } == run.text
+                        val fits = plain && after != run.text && encodeNative(font, after) != null &&
+                            font.getStringWidth(after) <= font.getStringWidth(run.text) &&
+                            (font.getStringWidth(after) == font.getStringWidth(run.text) ||
+                                stream.opPos.getOrNull(requireNotNull(op) + 1)?.let { (stream.list[it] as Operator).name } == "ET")
+                        add(Replacement(pageIndex, op, run.text, after, ranges.size, fits))
+                    }
+                }
+            }
+        }
+    }
+
+    internal fun applyReplacements(src: File, out: File, selected: List<Replacement>) {
+        require(selected.isNotEmpty() && selected.all { it.eligible } && src != out)
+        withDoc(src) { doc ->
+            for ((pageIndex, changes) in selected.groupBy { it.page }) {
+                val page = doc.getPage(pageIndex)
+                val stream = tokens(page)
+                val runs = ContentScanner(page, geom(page)).scan().runs()
+                require(changes.map { it.operator }.distinct().size == changes.size)
+                for (change in changes) {
+                    val op = requireNotNull(change.operator)
+                    val run = runs.single { it.first.opIndices == listOf(op) && it.first.text == change.before }
+                    val bytes = encodeNative(run.second.first().font, change.after)
+                        ?: throw UnsupportedEditException("Font cannot encode replacement")
+                    setOpText(stream, op, bytes)
+                }
+                writeTokens(doc, page, stream.list)
+            }
+            saveVerified(doc, out)
+        }
+        try {
+            withDoc(src) { original ->
+                withDoc(out) { doc ->
+                    for ((pageIndex, changes) in selected.groupBy { it.page }) {
+                        fun glyphs(document: PDDocument): Map<Int, List<GlyphRec>> {
+                            val page = document.getPage(pageIndex)
+                            return ContentScanner(page, geom(page)).scan().glyphs.groupBy { it.opIndex }
+                        }
+                        val before = glyphs(original)
+                        val after = glyphs(doc)
+                        val edited = changes.mapNotNull { it.operator }.toSet()
+                        check(before.keys - edited == after.keys - edited)
+                        for (op in before.keys - edited) {
+                            val prior = before.getValue(op)
+                            val next = after.getValue(op)
+                            check(prior.size == next.size && prior.indices.all { i ->
+                                prior[i].unicode == next[i].unicode && prior[i].trm.contentEquals(next[i].trm)
+                            })
+                        }
+                        for (change in changes) {
+                            val written = after[change.operator].orEmpty()
+                            check(written.joinToString("") { it.unicode.orEmpty() } == change.after)
+                            if (written.isNotEmpty()) {
+                                val prior = before.getValue(requireNotNull(change.operator))
+                                check(written.first().trm.contentEquals(prior.first().trm))
+                                check(written.maxOf { it.x1 } <= prior.maxOf { it.x1 } + 0.1f)
+                            }
+                        }
+                    }
+                }
+            }
+        } catch (failure: Throwable) {
+            out.delete()
+            throw failure
+        }
+    }
+
     fun replaceText(src: File, out: File, pageIndex: Int, opIndices: List<Int>, newText: String, password: String? = null, format: TextFormat? = null, styledRange: IntRange? = null, strictNative: Boolean = false): EditResult =
         withDoc(src, password) { d ->
             val page = d.getPage(pageIndex)

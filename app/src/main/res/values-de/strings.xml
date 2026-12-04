@@ -1071,4 +1071,7 @@
     <string name="search_match_case">Groß- und Kleinschreibung beachten</string>
     <string name="search_whole_words">Ganze Wörter</string>
     <string name="search_current_page">Nur aktuelle Seite</string>
+    <string name="replace_with">Ersetzen durch</string>
+    <string name="review_replacements">Ersetzungen prüfen</string>
+    <string name="confirm_text_deletion">Textlöschung bestätigen</string>
 </resources>

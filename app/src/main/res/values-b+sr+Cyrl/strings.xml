@@ -1071,4 +1071,7 @@
     <string name="search_match_case">Разликуј велика и мала слова</string>
     <string name="search_whole_words">Целе речи</string>
     <string name="search_current_page">Само тренутна страница</string>
+    <string name="replace_with">Замени са</string>
+    <string name="review_replacements">Прегледај замене</string>
+    <string name="confirm_text_deletion">Потврди брисање текста</string>
 </resources>

@@ -1071,4 +1071,7 @@
     <string name="search_match_case">Razlikuj velika i mala slova</string>
     <string name="search_whole_words">Cijele riječi</string>
     <string name="search_current_page">Samo trenutna stranica</string>
+    <string name="replace_with">Zamijeni sa</string>
+    <string name="review_replacements">Pregledaj zamjene</string>
+    <string name="confirm_text_deletion">Potvrdi brisanje teksta</string>
 </resources>

@@ -49,6 +49,33 @@ class Release111UnitTest {
         ctx.getSharedPreferences("signum", Context.MODE_PRIVATE).edit().clear().commit()
     }
 
+    @Test fun reviewedReplacementChangesOnlyTheSelectedOperator() {
+        val src = File(dir, "replacement-source.pdf")
+        PDDocument().use { doc ->
+            repeat(2) {
+                val page = PDPage()
+                doc.addPage(page)
+                PDPageContentStream(doc, page).use { stream ->
+                    stream.beginText()
+                    stream.setFont(com.tom_roush.pdfbox.pdmodel.font.PDType1Font.HELVETICA, 12f)
+                    stream.newLineAtOffset(40f, 600f)
+                    stream.showText("2026")
+                    stream.endText()
+                }
+            }
+            doc.save(src)
+        }
+        val options = io.github.karlagathon.signumpdf.pdf.SearchOptions()
+        val plan = PdfEngine.planReplacements(src, "2026", "2027", options)
+        assertEquals(2, plan.count { it.eligible })
+        assertTrue(PdfEngine.planReplacements(src, "2026", "2027-2028", options).none { it.eligible })
+        val out = File(dir, "replacement-result.pdf")
+        PdfEngine.applyReplacements(src, out, listOf(plan.last()))
+        assertEquals("2026", PdfEngine.scanPage(out, 0).runs.single().text)
+        assertEquals("2027", PdfEngine.scanPage(out, 1).runs.single().text)
+        assertEquals("2026", PdfEngine.scanPage(src, 1).runs.single().text)
+    }
+
     @Test fun freshInstallPromptsForLanguageUntilConfirmedAndDefaultsToDark() {
         Prefs.init(ctx)
         assertTrue(Prefs.languageSetupNeeded)

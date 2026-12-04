@@ -513,6 +513,58 @@ fun WorkspaceDialogs(st: WsState, a: DocActions, list: LazyListState, scope: Cor
                 SButton(stringResource(R.string.search_match_case), { matchCase = !matchCase }, selected = matchCase)
                 SButton(stringResource(R.string.search_whole_words), { wholeWords = !wholeWords }, selected = wholeWords)
                 SButton(stringResource(R.string.search_current_page), { onlyCurrent = !onlyCurrent }, selected = onlyCurrent)
+                if (s.info?.canModify == true && !s.pendingRedaction) {
+                    var replacing by remember { mutableStateOf(false) }
+                    SButton(stringResource(R.string.replace), { replacing = !replacing }, selected = replacing)
+                    if (replacing) {
+                        var replacement by remember { mutableStateOf("") }
+                        val revision = s.current
+                        val page = if (onlyCurrent) list.firstVisibleItemIndex else null
+                        var plan by remember(q, replacement, matchCase, wholeWords, page, revision) {
+                            mutableStateOf<List<PdfEngine.Replacement>?>(null)
+                        }
+                        val selected = remember(plan) { androidx.compose.runtime.mutableStateListOf<PdfEngine.Replacement>().apply {
+                            addAll(plan.orEmpty().filter { it.eligible })
+                        } }
+                        STextField(replacement, { replacement = it }, stringResource(R.string.replace_with))
+                        SButton(stringResource(R.string.review_replacements), {
+                            val term = q
+                            val value = replacement
+                            val options = io.github.karlagathon.signumpdf.pdf.SearchOptions(matchCase, wholeWords)
+                            App.launchBusy(App.str(R.string.loading)) {
+                                plan = withContext(Dispatchers.IO) {
+                                    PdfEngine.planReplacements(revision.rev, term, value, options, page?.let { setOf(it) })
+                                }
+                            }
+                        }, enabled = q.isNotBlank())
+                        plan?.let { changes ->
+                            if (changes.isEmpty()) Hint(stringResource(R.string.hits_n, 0))
+                            changes.forEach { change ->
+                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                    androidx.compose.material3.Checkbox(change in selected, { checked ->
+                                        if (checked) selected.add(change) else selected.remove(change)
+                                    }, enabled = change.eligible)
+                                    Text(stringResource(R.string.page_n, change.page + 1) + " · " +
+                                        change.before + " → " + change.after, color = c.text)
+                                }
+                            }
+                            if (selected.isNotEmpty() && s.info?.hasSignatures == true) Hint(stringResource(R.string.signed_doc_changed))
+                            if (selected.isNotEmpty()) SButton(stringResource(
+                                if (replacement.isEmpty()) R.string.confirm_text_deletion else R.string.apply
+                            ), {
+                                val confirmed = selected.toList()
+                                if (a.redactionGate()) App.launchBusy(App.str(R.string.applying)) {
+                                    s.commitNative { source, out ->
+                                        check(s.current === revision && !s.pendingRedaction)
+                                        PdfEngine.applyReplacements(source, out, confirmed)
+                                    }
+                                    st.searchHits = emptyList()
+                                    st.dialog = null
+                                }
+                            })
+                        }
+                    }
+                }
                 hits?.let { h ->
                     Text(stringResource(R.string.hits_n, h.size), color = c.text2, modifier = Modifier.padding(vertical = 6.dp))
                     if (h.isEmpty()) Hint(stringResource(R.string.search_none_hint))
