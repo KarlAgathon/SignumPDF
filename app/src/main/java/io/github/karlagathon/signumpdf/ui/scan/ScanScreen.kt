@@ -385,6 +385,14 @@ fun ScanScreen() {
     }
     if (internalCamera) {
         var qualityDecision by remember { mutableStateOf<kotlinx.coroutines.CompletableDeferred<Boolean>?>(null) }
+        var cropReview by remember {
+            mutableStateOf<Pair<ScanPage, kotlinx.coroutines.CompletableDeferred<FloatArray?>>?>(null)
+        }
+        cropReview?.let { (candidate, decision) ->
+            Dialog({ decision.complete(null) }, DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
+                CropScreen(candidate, onDone = { decision.complete(it) }, onCancel = { decision.complete(null) })
+            }
+        }
         qualityDecision?.let { decision ->
             SignumDialog(stringResource(R.string.scan_quality_warning), { decision.complete(false) },
                 stringResource(R.string.scan_keep_capture), { decision.complete(true) }) {}
@@ -397,12 +405,29 @@ fun ScanScreen() {
                     val detection = withContext(Dispatchers.IO) {
                         val sample = PdfTools.loadBitmapOriented(jpeg.path, 1400) ?: throw IllegalArgumentException("Invalid capture image")
                         try {
-                            val pixels = IntArray(sample.width*sample.height)
-                            sample.getPixels(pixels,0,sample.width,0,0,sample.width,sample.height)
-                            OpenCvScanner.analyze(QuadDetector.luminance(pixels),sample.width,sample.height)
+                            fun analyze(bitmap: Bitmap): OpenCvScanner.Detection {
+                                val pixels = IntArray(bitmap.width * bitmap.height)
+                                bitmap.getPixels(pixels, 0, bitmap.width, 0, 0, bitmap.width, bitmap.height)
+                                return OpenCvScanner.analyze(QuadDetector.luminance(pixels), bitmap.width, bitmap.height)
+                            }
+                            val first = analyze(sample)
+                            if (first.corners != null || minOf(sample.width, sample.height) < 320) first else {
+                                val smaller = Bitmap.createScaledBitmap(sample, sample.width / 2, sample.height / 2, true)
+                                try { analyze(smaller) } finally { smaller.recycle() }
+                            }
                         } finally { sample.recycle() }
                     }
-                    if (!detection.goodQuality) {
+                    var reviewedCrop: FloatArray? = null
+                    if (manual && detection.corners == null) {
+                        val decision = kotlinx.coroutines.CompletableDeferred<FloatArray?>()
+                        cropReview = ScanPage(jpeg, kind = kind) to decision
+                        reviewedCrop = try { decision.await() } finally { cropReview = null }
+                        if (reviewedCrop == null) {
+                            Diagnostics.finish(ticket, Diagnostics.Outcome.CANCELLED)
+                            return@CameraScan false
+                        }
+                        Diagnostics.scanEvent(Diagnostics.ScanEvent.MANUAL_QUALITY_OVERRIDE)
+                    } else if (!detection.goodQuality) {
                         if (!manual) {
                             Diagnostics.scanEvent(Diagnostics.ScanEvent.QUALITY_REJECTED)
                             Diagnostics.finish(ticket, Diagnostics.Outcome.FAILURE)
@@ -427,7 +452,7 @@ fun ScanScreen() {
                     })
                     val captureFilter = target?.let { pages[it].filter } ?: ScanFilter.SCAN
                     val accepted = withContext(Dispatchers.IO) {
-                        val refined = detection.corners?.let {
+                        val refined = reviewedCrop ?: detection.corners?.let {
                             io.github.karlagathon.signumpdf.scan.CaptureEdges.refine(jpeg, it)
                         } ?: Perspective.FULL.copyOf()
                         val source = ScanSession.newFile(ctx, "internal")
