@@ -1088,4 +1088,5 @@
     <string name="scan_single_mode_sub">Eine Seite scannen und die Vorschau öffnen.</string>
     <string name="scan_continuous_mode">Fortlaufender Scan</string>
     <string name="scan_continuous_mode_sub">Mehrere Seiten scannen; mit Fertig die Vorschau öffnen.</string>
+    <string name="new_text_does_not_fit">Der Text passt nicht auf die Seite. Schrift verkleinern oder in kleineren Blöcken einfügen.</string>
 </resources>
