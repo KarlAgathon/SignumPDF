@@ -362,7 +362,7 @@
     <string name="signature">Unterschrift</string>
     <string name="signature_default_name">Unterschrift %1$d</string>
     <string name="signature_import_hint">Am besten: Unterschrift scannen und als transparentes PNG speichern. Sie wird verschlüsselt nur auf diesem Gerät gespeichert.</string>
-    <string name="signature_legal_note">Ein Bild einer handschriftlichen Unterschrift ist keine zertifikatsbasierte digitale Signatur: Es bestätigt keine Identität, macht das Dokument nicht manipulationssicher und ist keine qualifizierte elektronische Signatur (eIDAS).</string>
+    <string name="signature_legal_note">Das Bild einer handschriftlichen Unterschrift ist keine zertifikatsbasierte digitale Signatur: Es bestätigt keine Identität, ermöglicht keine Erkennung nachträglicher Dokumentänderungen und ist keine qualifizierte elektronische Signatur (eIDAS).</string>
     <string name="signature_saved">Unterschrift gespeichert</string>
     <string name="signatures_locked">Unterschriften sind gesperrt.</string>
     <string name="smart_read_preparing">Smart Read wird vorbereitet… %1$d%%</string>
@@ -437,9 +437,9 @@
     <string name="redact_create_copy">Geschwärzte Kopie erstellen</string>
     <string name="redact_none">Markieren Sie zuerst mindestens einen Bereich.</string>
     <string name="redact_confirm">%1$d Bereiche werden in einer NEUEN Kopie dauerhaft entfernt. Auf jeder markierten Seite wird der Originalinhalt gelöscht und durch ein Bild der Seite mit schwarzen Feldern ersetzt; Text außerhalb der Felder bleibt durchsuchbar. Auf diesen Seiten werden Anmerkungen und Formularfelder entfernt; Dokumentmetadaten, Lesezeichen, Anhänge, Skripte und Barrierefreiheits-Tags werden aus der Kopie entfernt. Ihre Originaldatei bleibt unverändert.</string>
-    <string name="redacting">Schwärze…</string>
+    <string name="redacting">Schwärzung wird angewendet…</string>
     <string name="redact_done">Geschwärzte Kopie erstellt (%1$d Seiten). Geprüft: entfernter Text ist nicht mehr in der Datei. Mit „Speichern unter“ sichern.</string>
-    <string name="redact_failed_verify">Die Schwärzung konnte nicht verifiziert werden, daher wurde keine Kopie behalten.</string>
+    <string name="redact_failed_verify">Die Schwärzung konnte nicht überprüft werden. Es wurde keine Kopie gespeichert.</string>
     <string name="redact_marks_pending">Schwärzungsmarkierungen werden von Speichern, Drucken und Teilen nicht angewendet – „Schwärzung anwenden“ verwenden.</string>
     <string name="print_office_note">Gedruckt über das Signum-Basislayout für Office.</string>
     <string name="err_convert">Die Umwandlung ist fehlgeschlagen. Die Datei ist evtl. beschädigt oder nutzt Funktionen, die Signum nicht lesen kann.</string>
@@ -531,7 +531,7 @@
     <string name="save_as_format">Speichern als…</string>
     <string name="export_failed">Dieses Dokument konnte nicht umgewandelt werden</string>
     <string name="eraser">Radierer</string>
-    <string name="eraser_hint">Dort tippen, wo etwas verschwinden soll, und das Feld darüber ziehen. Dann wählen: weißes Feld behalten (deckt ab) oder Wirklich löschen (Text, Zeichnungen und Bildpunkte darunter werden entfernt).</string>
+    <string name="eraser_hint">Tippen Sie auf die gewünschte Stelle und passen Sie den Rahmen an. Wählen Sie anschließend: weißes Feld behalten (verdeckt den Inhalt nur) oder Inhalt dauerhaft löschen (Text, Zeichnungen und Bildpunkte darunter werden entfernt).</string>
     <string name="sel_erase_short">Löschen</string>
     <string name="annot_selected">Ausgewählt: %1$s – aus dem Dokument entfernen?</string>
     <string name="an_stamp">Unterschrift / Stempel</string>
@@ -654,7 +654,7 @@
     <string name="backup_hint">Erstellt eine verschlüsselte Datei mit Einstellungen, Leiste, Unterschriften, Stempeln, Meinen Daten und Zertifikaten. Ohne Passwort kann sie niemand öffnen. Nicht enthalten: App-Sperre / PIN und KI-API-Schlüssel (sie bleiben auf diesem Telefon).</string>
     <string name="backup_create">Sicherungsdatei erstellen</string>
     <string name="backup_restore">Aus Datei wiederherstellen</string>
-    <string name="backup_pw_hint">Wählen Sie ein Sicherungspasswort (mind. 6 Zeichen). Es kann nicht wiederhergestellt werden.</string>
+    <string name="backup_pw_hint">Wählen Sie ein Passwort für die Sicherungsdatei (mindestens 6 Zeichen). Ein vergessenes Passwort kann nicht wiederhergestellt werden.</string>
     <string name="backup_making">Sicherung wird erstellt…</string>
     <string name="backup_restoring">Wird wiederhergestellt…</string>
     <string name="backup_restored">Wiederhergestellt: %1$d Unterschriften, %2$d Zertifikate, %3$d Datenfelder</string>
@@ -747,7 +747,7 @@
     <string name="formdata_export_xml">XML exportieren</string>
     <string name="formdata_import">FDF / XFDF / XML importieren</string>
     <string name="formdata_imported">%1$d von %2$d Werten eingetragen</string>
-    <string name="formdata_none">Keine passenden Formularwerte in dieser Datei</string>
+    <string name="formdata_none">Keine passenden Formularwerte in dieser Datei gefunden.</string>
     <string name="my_data">Meine Daten</string>
     <string name="my_data_filled">%1$d Felder aus meinen Daten gefüllt</string>
     <string name="night_view">Nachtansicht</string>
@@ -770,7 +770,7 @@
     <string name="sanitize_done">Entfernt: %1$d Skripte, %2$d Anhänge, %3$d automatische Aktionen, %4$d Miniaturen / private Daten, %5$d verborgene Ebenen</string>
     <string name="sanitize_hint">Schreibt eine NEUE Datei ohne versteckte Daten: Autor- und Programmangaben, XMP-Metadaten, JavaScript, Anhänge, automatische Aktionen, Miniaturen und verborgene Ebenen. Der sichtbare Inhalt bleibt gleich.</string>
     <string name="sanitize_meta">Autor, Titel, Programm und XMP-Metadaten entfernt.</string>
-    <string name="sanitize_nothing">Keine versteckten Daten gefunden. Eine saubere Kopie wird trotzdem geschrieben.</string>
+    <string name="sanitize_nothing">Keine versteckten Daten gefunden. Eine bereinigte Kopie wird dennoch erstellt.</string>
     <string name="sanitizing">Versteckte Daten werden entfernt…</string>
     <string name="share_small">Kleiner teilen</string>
     <string name="share_small_info">%1$s → %2$s</string>
@@ -797,11 +797,11 @@
     <string name="verify_broken">✗ Signatur ungültig – der Inhalt stimmt nicht</string>
     <string name="verify_changed_after">⚠ Gültig, aber das Dokument wurde nach dem Signieren geändert</string>
     <string name="verify_expired">Das Zertifikat ist heute nicht gültig (abgelaufen oder noch nicht gültig).</string>
-    <string name="verify_hint">„Gültig\" heißt: seit dem Signieren nicht verändert. Wer hinter einem Zertifikat steht, garantiert nur ein vertrauenswürdiger Aussteller (z. B. ein qualifizierter Anbieter).</string>
+    <string name="verify_hint">Eine gültige Signatur bestätigt, dass der signierte Inhalt unverändert ist. Die Identität des Zertifikatsinhabers bestätigt nur ein vertrauenswürdiger Aussteller (z. B. ein qualifizierter Anbieter).</string>
     <string name="verify_none">Dieses Dokument hat keine digitalen Signaturen.</string>
     <string name="verify_ok">✓ Gültig – seit dem Signieren unverändert</string>
     <string name="verify_self">Selbst signiertes Zertifikat: Der Name ist von niemandem bestätigt.</string>
-    <string name="xfa_dynamic">Dies ist ein dynamisches XFA-Formular (Adobe LiveCycle). Keine Android-App kann es anzeigen, nur Adobe Acrobat am Computer. Die Daten können als XML exportiert werden.</string>
+    <string name="xfa_dynamic">Dieses dynamische XFA-Formular (Adobe LiveCycle) kann in Signum nicht angezeigt werden. Verwenden Sie Adobe Acrobat am Computer. Die Formulardaten können als XML exportiert werden.</string>
     <string name="stamp_checked">GEPRÜFT</string>
     <string name="stamp_done">ERLEDIGT</string>
     <string name="stamp_copy">KOPIE</string>
@@ -1035,11 +1035,11 @@
     <string name="draft_write_failed">Die Wiederherstellungskopie konnte nicht aktualisiert werden. Speichern Sie Ihre Änderungen vor dem Verlassen.</string>
     <string name="draft_history_partial">Aktueller Stand wiederhergestellt. Frühere Bearbeitungsschritte sind nicht verfügbar.</string>
     <string name="protected_rewrite">Der ursprüngliche PDF-Schutz kann bei diesem Vorgang nicht erhalten bleiben. Der Eigentümer kann eine separat geschützte Kopie erstellen.</string>
-    <string name="crop_ratio">Proportional</string>
+    <string name="crop_ratio">Seitenverhältnis beibehalten</string>
     <string name="crop_free">Freier Zuschnitt</string>
     <string name="scanner_choice">Scanner auswählen</string>
     <string name="scanner_internal">SIGNUM Scanner · BETA</string>
-    <string name="scanner_internal_sub">Mit OpenCV. Automatische fortlaufende Offline-Aufnahme für Bücher und mehrseitige Dokumente. Derzeit in der Testphase.</string>
+    <string name="scanner_internal_sub">OpenCV-Scanner für einzelne oder fortlaufende Aufnahmen ohne Internet. Derzeit in der Testphase.</string>
     <string name="scanner_google_subtitle">Automatische Dokumenterkennung und Bildverbesserung mit Google.</string>
     <string name="scanner_internal_failed">SIGNUM Scanner konnte nicht starten. Kamerazugriff prüfen oder erneut versuchen.</string>
     <string name="scan_turn_page">Seite aufgenommen. Bitte umblättern.</string>
@@ -1079,10 +1079,10 @@
     <string name="detect_blank_pages">Leere Seiten erkennen</string>
     <string name="blank_candidates_count">Möglicherweise leere Seiten: %1$d</string>
     <string name="target_size">Maximale Größe (MB, 1 MB = 1.000.000 Byte)</string>
-    <string name="target_measure">Komprimierte Größe messen</string>
+    <string name="target_measure">Dateigröße nach der Komprimierung prüfen</string>
     <string name="target_result">Ergebnis: %1$d Byte / Limit: %2$d Byte</string>
     <string name="target_missed">Zielgröße nicht erreicht</string>
-    <string name="target_already">Dateigröße bereits unter dem Limit</string>
+    <string name="target_already">Dateigröße bereits innerhalb des Limits</string>
     <string name="scan_session_mode">Scanmodus</string>
     <string name="scan_single_mode">Einzelscan</string>
     <string name="scan_single_mode_sub">Eine Seite scannen und die Vorschau öffnen.</string>
