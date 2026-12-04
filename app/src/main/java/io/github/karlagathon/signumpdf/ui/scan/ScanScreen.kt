@@ -187,10 +187,15 @@ internal data class ScanRender(val bitmap: Bitmap, val fallback: Boolean, val bi
     fun filter(file: File, crop: FloatArray): ScanRender? {
         val internal = page.recipe == 1
         if (internal) check(OpenCvScanner.initialize())
-        val source = straight(file, crop, page.rotation, maxSide, internal) ?: return null
+        var source = straight(file, crop, page.rotation, maxSide, internal) ?: return null
         if (internal) {
-            val result = try { OpenCvScanner.enhance(source, page.filter) }
-                catch (failure: Throwable) { source.recycle(); throw failure }
+            val result = try {
+                if (page.filter != ScanFilter.ORIGINAL && !crop.contentEquals(Perspective.FULL)) {
+                    val cleaned = OpenCvScanner.cleanExterior(source)
+                    if (cleaned !== source) { source.recycle(); source = cleaned }
+                }
+                OpenCvScanner.enhance(source, page.filter)
+            } catch (failure: Throwable) { source.recycle(); throw failure }
             if (source !== result.bitmap) source.recycle()
             return ScanRender(result.bitmap, result.fallback, result.binary)
         }
