@@ -326,8 +326,11 @@ class Release111Test {
     }
 
     @Test fun signumOffersSingleAndContinuousBeforeOpeningCamera() {
-        ui { ScanSession.clear(ctx); App.home(); App.go(Screen.Scan) }
+        ui { ScanSession.clear(ctx); App.home(); App.snack.currentSnackbarData?.dismiss() }
+        ui { App.go(Screen.Scan) }
+        rule.waitUntil(10_000) { rule.onAllNodesWithTag("scanner_signum").fetchSemanticsNodes().isNotEmpty() }
         rule.onNodeWithTag("scanner_signum").performClick()
+        rule.waitUntil(10_000) { rule.onAllNodesWithTag("scan_single_mode").fetchSemanticsNodes().isNotEmpty() }
         rule.onNodeWithTag("scan_single_mode").assertExists()
         rule.onNodeWithTag("scan_continuous_mode").assertExists()
         rule.onNodeWithText("Cancel").performClick()
@@ -527,7 +530,8 @@ class Release111Test {
         ui { ScanSession.clear(ctx) }
         val source = page(android.graphics.Color.BLACK, "SAMPLE")
         ScanSession.save(ctx, listOf(ScanSession.Page(source.absolutePath)))
-        ui { App.home(); App.go(Screen.Scan) }
+        ui { App.home(); App.snack.currentSnackbarData?.dismiss() }
+        ui { App.go(Screen.Scan) }
         rule.waitUntil(15_000) { rule.onAllNodesWithTag("scan_save").fetchSemanticsNodes().isNotEmpty() }
         assertTrue(rule.onAllNodesWithTag("choose_signum").fetchSemanticsNodes().isEmpty())
         assertTrue(rule.onAllNodesWithTag("cameraScan").fetchSemanticsNodes().isEmpty())
@@ -649,8 +653,14 @@ class Release111Test {
             shot("56_text_preview")
             rule.onNodeWithText("Continue").performClick()
             assertTrue(session.current.overlays.isEmpty())
-            rule.onNodeWithContentDescription("Page 1").performTouchInput {
+            rule.waitUntil(10_000) {
+                rule.onAllNodesWithTag("new_text_placement_0", useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty()
+            }
+            rule.onNodeWithTag("new_text_placement_0", useUnmergedTree = true).performTouchInput {
                 click(androidx.compose.ui.geometry.Offset(width * 0.3f, height * 0.3f))
+            }
+            rule.waitUntil(10_000) {
+                rule.onAllNodesWithTag("new_text_on_page", useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty()
             }
             rule.onNodeWithTag("new_text_on_page").assertExists()
             rule.onNodeWithTag("new_text_on_page").performClick()
@@ -678,8 +688,14 @@ class Release111Test {
             rule.onNodeWithText("Text").performScrollTo().performClick()
             rule.onNodeWithText("Continue").performClick()
             assertTrue(session.current.overlays.isEmpty())
-            rule.onNodeWithContentDescription("Page 1").performTouchInput {
+            rule.waitUntil(10_000) {
+                rule.onAllNodesWithTag("new_text_placement_0", useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty()
+            }
+            rule.onNodeWithTag("new_text_placement_0", useUnmergedTree = true).performTouchInput {
                 click(androidx.compose.ui.geometry.Offset(width * 0.3f, height * 0.3f))
+            }
+            rule.waitUntil(10_000) {
+                rule.onAllNodesWithTag("new_text_on_page", useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty()
             }
             rule.onNodeWithTag("new_text_on_page").performClick()
             rule.onNodeWithTag("new_text_on_page").performTextInput("Uncommitted")
