@@ -102,7 +102,7 @@ internal object OpenCvScanner {
             fun value(channel: ByteArray, x: Double, y: Double): Int =
                 channel[y.roundToInt().coerceIn(0,h-1)*w+x.roundToInt().coerceIn(0,w-1)].toInt() and 255
             // Bound scoring work on highly textured scenes while keeping smaller centred pages.
-            fun rankCandidates() {
+            fun rankCandidates(weak: Boolean = false) {
             val candidates = contours.map { it to Imgproc.contourArea(it)/(w.toDouble()*h) }
                 .filter { it.second in profile.minArea..0.94 }
                 .sortedByDescending { it.second }.take(100)
@@ -149,6 +149,7 @@ internal object OpenCvScanner {
                         if (worstAngle > 0.86) continue
 
                         val sideScores = DoubleArray(4)
+                        val weakScores = DoubleArray(4)
                         for (k in 0..3) {
                             val a=ordered[k]; val b=ordered[(k+1)%4]
                             val nx=-(b.y-a.y)/lengths[k]
@@ -156,9 +157,23 @@ internal object OpenCvScanner {
                             val signed=DoubleArray(samples.size)
                             val absolute=DoubleArray(samples.size)
                             val supported=IntArray(samples.size)
+                            var shadowCount=0; var textureCount=0; var weakCount=0
                             for (step in 1..13) {
                                 val t=step/14.0
                                 val x=a.x+(b.x-a.x)*t; val y=a.y+(b.y-a.y)*t
+                                if (weak) {
+                                    val ch=samples[0]
+                                    fun at(t: Double)=value(ch,x+nx*t,y+ny*t).toDouble()
+                                    val inside=at(band); val outside=at(-band)
+                                    val edgeDark=min(at(-band*0.25),at(band*0.25))
+                                    if (inside-edgeDark>=3 && outside-edgeDark>=2) shadowCount++
+                                    if (abs(inside-outside)>=3) weakCount++
+                                    fun variation(sign: Double): Double {
+                                        val v=doubleArrayOf(at(sign*band*.5),at(sign*band),at(sign*band*1.5))
+                                        return v.max()-v.min()
+                                    }
+                                    if (variation(-1.0)>variation(1.0)+3.0) textureCount++
+                                }
                                 for (ch in samples.indices) {
                                     val channel=samples[ch]
                                     val delta=(value(channel,x+nx*band,y+ny*band)-value(channel,x-nx*band,y-ny*band)).toDouble()
@@ -173,14 +188,29 @@ internal object OpenCvScanner {
                                 val strength=(abs(signed[ch])/13.0/32.0).coerceIn(0.0,1.0)
                                 coverage*coherence*(0.45+0.55*strength)
                             }
+                            if (weak) {
+                                // A faint coherent transition, narrow shadow or smoother interior is
+                                // independent evidence. Require support along most of each side.
+                                val coherent=samples.indices.maxOf { ch -> abs(signed[ch])/max(1.0,absolute[ch]) }
+                                val faint=weakCount/13.0*coherent
+                                val shadow=shadowCount/13.0
+                                val texture=textureCount/13.0
+                                weakScores[k]=max(faint,max(shadow,texture*0.85))
+                            }
                         }
-                        if (sideScores.count { it >= 0.23 } < 4 || sideScores.average() < 0.38) continue
+                        val strong = sideScores.count { it >= 0.23 } == 4 && sideScores.average() >= 0.38
+                        if (!strong) {
+                            if (!weak || worstAngle > 0.55 || area < 0.12 ||
+                                hypot(cx/w-0.5,cy/h-0.5) > 0.28 ||
+                                weakScores.min() < 0.50 || weakScores.average() < 0.68) continue
+                            for (k in 0..3) sideScores[k]=max(sideScores[k],weakScores[k]*0.55)
+                        }
                         val centerDistance=hypot(cx/w-0.5,cy/h-0.5)
                         val centerWeight=(1.0-centerDistance*0.85).coerceAtLeast(0.45)
                         val shapeWeight=1.0-worstAngle*0.25
                         val profileWeight=if (profile==Profile.CARD || profile==Profile.BUSINESS)
                             1.0-0.15*abs(aspect-1.6).coerceAtMost(2.0) else 1.0
-                        val score=(sideScores.average()*0.72+sideScores.min()*0.28)*
+                        val score=(if(strong) 1.0 else 0.78)*(sideScores.average()*0.72+sideScores.min()*0.28)*
                             centerWeight*shapeWeight*profileWeight*(0.70+0.30*sqrt(area))
                         if (score > best) {
                             best=score
@@ -238,6 +268,43 @@ internal object OpenCvScanner {
                     }))
                 }
                 rankCandidates()
+            }
+            if (winner == null) {
+                // Enhance local contrast only in analysis, not the output photo.
+                val local=m.mat()
+                val clahe=Imgproc.createCLAHE(2.5,Size(8.0,8.0))
+                try { clahe.apply(smooth,local) } finally { clahe.collectGarbage(); clahe.clear() }
+                Imgproc.Canny(local,edge,5.0,15.0)
+                val join=m.keep(Imgproc.getStructuringElement(Imgproc.MORPH_RECT,Size(closeSize+4,closeSize+4)))
+                Imgproc.morphologyEx(edge,edge,Imgproc.MORPH_CLOSE,join)
+                collect(edge)
+                Imgproc.Canny(smooth,edge,2.0,7.0)
+                Imgproc.morphologyEx(edge,edge,Imgproc.MORPH_CLOSE,join)
+                collect(edge)
+                // Weak lines can be interrupted. Hough segments give bounded near-rectangular proposals.
+                val lines=m.mat()
+                Imgproc.HoughLinesP(edge,lines,1.0,PI/180,40,minDimension*.18,minDimension*.07)
+                val horizontal=ArrayList<Double>(); val vertical=ArrayList<Double>()
+                for (i in 0 until lines.rows()) {
+                    val l=lines.get(i,0) ?: continue
+                    if(l.size<4) continue
+                    val dx=abs(l[2]-l[0]); val dy=abs(l[3]-l[1])
+                    if(dx>dy*5 && dx>w*.18) horizontal.add((l[1]+l[3])/2)
+                    if(dy>dx*5 && dy>h*.18) vertical.add((l[0]+l[2])/2)
+                }
+                fun positions(v: List<Double>, limit:Int)=v.filter { it>band && it<limit-band }
+                    .sortedBy { abs(it-limit*.5) }.fold(mutableListOf<Double>()) { a,p ->
+                        if(a.size<10 && a.none { abs(it-p)<band }) a.add(p); a
+                    }.sorted()
+                val xs=positions(vertical,w); val ys=positions(horizontal,h)
+                val proposed=ArrayList<MatOfPoint>()
+                for(l in xs.filter{it<w*.5}) for(r in xs.filter{it>w*.5})
+                    for(t in ys.filter{it<h*.5}) for(b in ys.filter{it>h*.5}) {
+                        if((r-l)*(b-t)<w.toDouble()*h*.12) continue
+                        proposed.add(MatOfPoint(Point(l,t),Point(r,t),Point(r,b),Point(l,b)))
+                    }
+                contours.addAll(proposed)
+                rankCandidates(weak=true)
             }
             val q = winner ?: return@use Detection(null, Quality.NO_BOUNDARY, null)
             // Measure and fingerprint the page itself after rectification, independently of the background.
