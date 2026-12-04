@@ -194,7 +194,22 @@ class Release110Test {
         val bad = ArrayList<String>()
         srcRoot.walkTopDown().filter { it.isFile && it.extension == "kt" }.forEach { f ->
             val t = f.readText()
-            url.findAll(t).forEach { m -> val h = m.groupValues[1]; if (h !in allowedHosts && namespaceHosts.none { h.endsWith(it) }) bad += "${f.name}: $h" }
+            // PDF/A registry and XMP namespace identifiers are inert metadata, not network targets.
+            // Permit only these exact metadata lines in PdfArchive.kt, not their hosts globally.
+            val archiveFile = f.relativeTo(srcRoot).invariantSeparatorsPath ==
+                "io/github/karlagathon/signumpdf/pdf/PdfArchive.kt"
+            t.lineSequence().forEach { line ->
+                url.findAll(line).forEach { m ->
+                    val h = m.groupValues[1]
+                    val archivalMetadata = archiveFile && (
+                        (h == "www.color.org" && line.trim() == "output.registryName = \"http://www.color.org\"") ||
+                        (h == "www.aiim.org" && line.trim() == """<rdf:Description rdf:about="" xmlns:pdfaid="http://www.aiim.org/pdfa/ns/id/">""")
+                    )
+                    if (!archivalMetadata && h !in allowedHosts && namespaceHosts.none { h.endsWith(it) }) {
+                        bad += "undefined: $h"
+                    }
+                }
+            }
             listOf("firebase", "crashlytics", "analytics", "appsflyer", "sentry", "mixpanel", "amplitude").forEach { w ->
                 if (Regex("import [\\w.]*$w", RegexOption.IGNORE_CASE).containsMatchIn(t)) bad += "${f.name}: $w"
             }
