@@ -336,6 +336,65 @@ class Release111Test {
         rule.waitUntil(5000) { App.top == Screen.Home }
     }
 
+    @Test fun openCvFindsWhiteSheetOnPaleFabricWithFaintShadow() {
+        val engine=io.github.karlagathon.signumpdf.scan.OpenCvScanner
+        assertTrue(engine.initialize())
+        val w=640; val h=800
+        val gray=IntArray(w*h) { i ->
+            val x=i%w; val y=i/w
+            val paper=x in 125..515 && y in 120..680
+            val shadow=x in 122..518 && y in 117..683 && !paper
+            when {
+                paper -> if(x in 165..470 && y in 180..570 && y%38 in 0..2) 85 else 222
+                shadow -> 208
+                else -> 217+(x%5)-2
+            }
+        }
+        val q=requireNotNull(engine.analyze(gray,w,h).corners) { "Faint page boundary missed" }
+        val xs=(0..3).map{q[it*2]}; val ys=(0..3).map{q[it*2+1]}
+        assertTrue("Wrong pale page boundary: "+q.toList(),
+            kotlin.math.abs(xs.min()-125f/w)<.05f &&
+            kotlin.math.abs(xs.max()-515f/w)<.05f &&
+            kotlin.math.abs(ys.min()-120f/h)<.05f &&
+            kotlin.math.abs(ys.max()-680f/h)<.05f)
+    }
+
+    @Test fun exteriorCleanupRemovesThinConnectedBandButPreservesIsolatedInk() {
+        val engine=io.github.karlagathon.signumpdf.scan.OpenCvScanner
+        val src=Bitmap.createBitmap(800,1000,Bitmap.Config.ARGB_8888)
+        val paint=Paint().apply{color=android.graphics.Color.BLACK}
+        Canvas(src).apply{
+            drawColor(android.graphics.Color.WHITE)
+            drawRect(0f,0f,3f,1000f,paint)
+            drawRect(25f,80f,45f,115f,paint)
+        }
+        val clean=engine.cleanExterior(src)
+        try {
+            assertTrue(clean.width in 795..798)
+            assertEquals(1000,clean.height)
+            assertEquals(android.graphics.Color.BLACK,clean.getPixel(30-(800-clean.width),90))
+        } finally { if(clean!==src) clean.recycle(); src.recycle() }
+        val ink=Bitmap.createBitmap(800,1000,Bitmap.Config.ARGB_8888)
+        Canvas(ink).apply{
+            drawColor(android.graphics.Color.WHITE)
+            drawRect(0f,80f,4f,115f,paint)
+        }
+        try { assertTrue(engine.cleanExterior(ink)===ink) } finally { ink.recycle() }
+    }
+
+    @Test fun editToolbarOffersCurrentPageCropWithoutChangingOnCancel() {
+        val id=open()
+        val session=checkNotNull(Sessions.get(id))
+        val before=session.current.rev
+        try {
+            rule.onNodeWithText("Edit").performClick()
+            rule.onNodeWithText("Crop").performScrollTo().performClick()
+            rule.onNodeWithText("Apply").assertExists()
+            rule.onNodeWithText("Cancel").performClick()
+            assertEquals(before,session.current.rev)
+        } finally { ui { Sessions.close(id); App.home() } }
+    }
+
     @Test fun openCvFindsColouredPageOnTextureAtEveryRightAngle() {
         val engine = io.github.karlagathon.signumpdf.scan.OpenCvScanner
         assertTrue(engine.initialize())
@@ -594,6 +653,7 @@ class Release111Test {
                 click(androidx.compose.ui.geometry.Offset(width * 0.3f, height * 0.3f))
             }
             rule.onNodeWithTag("new_text_on_page").assertExists()
+            rule.onNodeWithTag("new_text_on_page").performClick()
             rule.onNodeWithTag("new_text_on_page").performTextInput("Čaša Љубав Straße")
             assertTrue(session.current.overlays.isEmpty())
             rule.onNodeWithText("Done").performClick()
@@ -621,6 +681,7 @@ class Release111Test {
             rule.onNodeWithContentDescription("Page 1").performTouchInput {
                 click(androidx.compose.ui.geometry.Offset(width * 0.3f, height * 0.3f))
             }
+            rule.onNodeWithTag("new_text_on_page").performClick()
             rule.onNodeWithTag("new_text_on_page").performTextInput("Uncommitted")
             assertTrue(session.current.overlays.isEmpty())
             rule.onNodeWithText("Cancel").performScrollTo().performClick()
