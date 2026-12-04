@@ -74,6 +74,24 @@ class DeviceSmokeTest {
 
     private fun ui(block: () -> Unit) { instr.runOnMainSync(block); rule.waitForIdle() }
 
+    @Test fun printedSerbianCyrillicUsesLocalModelAndPageCoordinates() {
+        val bitmap = Bitmap.createBitmap(1500, 360, Bitmap.Config.ARGB_8888)
+        val canvas = Canvas(bitmap)
+        canvas.drawColor(Color.WHITE)
+        val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.BLACK; textSize = 56f }
+        canvas.drawText("Љиљана Ђорђевић", 80f, 130f, paint)
+        canvas.drawText("Број документа 2026", 80f, 220f, paint)
+        val previous = Prefs.cyrillicOcr
+        try {
+            Prefs.cyrillicOcr = true
+            val result = runBlocking { OcrEngine.recognize(bitmap, 0.5f) }
+            val text = result.lines.joinToString(" ") { it.text }
+            assertTrue(text, text.contains("Љиљана Ђорђевић") && text.contains("2026"))
+            assertTrue(result.words.isNotEmpty())
+            assertTrue(result.words.all { it.box.left >= 0 && it.box.top >= 0 && it.box.right <= 750f && it.box.bottom <= 180f })
+        } finally { Prefs.cyrillicOcr = previous; bitmap.recycle() }
+    }
+
     private fun fixturePdf(): File {
         val f = File(ctx.cacheDir, "device-fixture.pdf")
         PDDocument().use { d ->

@@ -188,6 +188,9 @@ object Prefs {
     var dt24: Boolean
         get() = sp.getBoolean("dt_24", true)
         set(v) { sp.edit().putBoolean("dt_24", v).apply() }
+    var cyrillicOcr: Boolean
+        get() = sp.getBoolean("ocr_cyrillic", false)
+        set(value) { sp.edit().putBoolean("ocr_cyrillic", value).apply() }
     var scanAutoCapture: Boolean
         get() = sp.getBoolean("scan_autocap", true)
         set(v) { sp.edit().putBoolean("scan_autocap", v).apply() }

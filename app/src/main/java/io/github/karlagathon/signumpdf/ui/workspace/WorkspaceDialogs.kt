@@ -677,7 +677,8 @@ fun WorkspaceDialogs(st: WsState, a: DocActions, list: LazyListState, scope: Cor
             var scope2 by remember { mutableStateOf(0) } // 0 = this page, 1 = all, 2 = range
             var range by remember { mutableStateOf("1-${s.geoms.size}") }
             var out by remember { mutableStateOf(OcrOutput.SEARCHABLE) }
-            var force by remember { mutableStateOf(true) }
+            var force by remember { mutableStateOf(false) }
+            var cyrillic by remember { mutableStateOf(Prefs.cyrillicOcr) }
             SignumDialog(stringResource(R.string.t_ocr), dismiss, stringResource(R.string.start), {
                 val pages = when (scope2) {
                     0 -> listOf(list.firstVisibleItemIndex)
@@ -686,6 +687,10 @@ fun WorkspaceDialogs(st: WsState, a: DocActions, list: LazyListState, scope: Cor
                 }
                 if (pages == null) App.toast(App.str(R.string.bad_range)) else { st.dialog = null; a.runOcr(pages, out, force) }
             }) {
+                SwitchRow(stringResource(R.string.ocr_serbian), null, cyrillic) {
+                    cyrillic = it
+                    Prefs.cyrillicOcr = it
+                }
                 Hint(stringResource(R.string.ocr_info))
                 Text(stringResource(R.string.pages), color = c.text2)
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {

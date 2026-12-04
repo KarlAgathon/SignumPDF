@@ -242,7 +242,8 @@
     <string name="ocr_done_searchable">Durchsuchbare Textebene auf %1$d Seiten hinzugefügt (%2$d Zeilen). Der sichtbare Scan ist unverändert. Speichern, um sie zu behalten.</string>
     <string name="ocr_force">Auch Logos, Bilder und Text als Grafik</string>
     <string name="ocr_force_sub">Auf Seiten mit Text werden nur die Teile erkannt, die noch kein Text sind (keine Duplikate)</string>
-    <string name="ocr_info">Offline-Erkennung lateinischer Schrift (Englisch, Deutsch, Bosnisch/Kroatisch/Serbisch Latein mit č ć š đ ž). Kyrillisch und Handschrift werden vom eingebauten Modell nicht unterstützt. Es wird nichts hochgeladen. Ergebnisse sind nicht perfekt – bitte prüfen.</string>
+    <string name="ocr_serbian">Српски (ћирилица)</string>
+    <string name="ocr_info">Für gedruckte kyrillische Dokumente Serbisch (Kyrillisch) wählen. Sonst wird lateinische Schrift erkannt. Erkannten Text prüfen.</string>
     <string name="ocr_low_conf">Die Erkennungssicherheit ist auf einigen Seiten gering. Ergebnis prüfen.</string>
     <string name="ocr_no_text">Es wurde kein Text erkannt.</string>
     <string name="ocr_nothing_skipped">Die ausgewählten Seiten enthalten bereits Text, daher wurde nichts hinzugefügt. Aktivieren Sie \"Auch Seiten mit vorhandenem Text\", um OCR zu erzwingen.</string>

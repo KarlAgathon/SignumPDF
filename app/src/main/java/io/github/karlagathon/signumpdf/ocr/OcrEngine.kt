@@ -20,7 +20,11 @@ object OcrEngine {
     private val recognizer by lazy { TextRecognition.getClient(TextRecognizerOptions.DEFAULT_OPTIONS) }
 
     /** [ptPerPx] converts bitmap pixels to page display points. */
-    suspend fun recognize(bmp: Bitmap, ptPerPx: Float): OcrPage = suspendCancellableCoroutine { cont ->
+    suspend fun recognize(bmp: Bitmap, ptPerPx: Float): OcrPage =
+        if (io.github.karlagathon.signumpdf.data.Prefs.cyrillicOcr) SerbianOcr.recognize(bmp, ptPerPx)
+        else recognizeLatin(bmp, ptPerPx)
+
+    private suspend fun recognizeLatin(bmp: Bitmap, ptPerPx: Float): OcrPage = suspendCancellableCoroutine { cont ->
         recognizer.process(InputImage.fromBitmap(bmp, 0))
             .addOnSuccessListener { res ->
                 val lines = ArrayList<OcrLine>()

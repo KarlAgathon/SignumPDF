@@ -20,3 +20,12 @@ mentioned only in the owner's specification, not in the app. No commercial PDF/O
 OpenCV Android 4.13.0 — OpenCV contributors. Apache License 2.0.
 https://github.com/opencv/opencv/blob/4.13.0/LICENSE
 Official Android archive distributed by Maven Central as org.opencv:opencv.
+
+Offline Serbian Cyrillic OCR
+Tesseract4Android 4.9.0, upstream revision 15c534717b1cb58261b58d4e4c1200c7f81f668c
+https://github.com/adaptech-cz/Tesseract4Android/tree/4.9.0
+Bundled standard AAR from JitPack (SHA-256 bce5d6413a1a5ae3d7240033fbbc851ba3217d0a08d9769400e17a077f42cb2a).
+Serbian LSTM model srp.traineddata from tessdata_best revision e12c65a915945e4c28e237a9b52bc4a8f39a0cec
+https://github.com/tesseract-ocr/tessdata_best/tree/e12c65a915945e4c28e237a9b52bc4a8f39a0cec
+Model SHA-256 b090f9bb22366d9b4b0cb6baa2136c4f75e992ddba01ecb78240896e359e4072.
+Licenses for the wrapper, model, Tesseract, Leptonica, libjpeg and libpng are included in assets/licenses/ocr.

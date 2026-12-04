@@ -242,7 +242,8 @@
     <string name="ocr_done_searchable">Sloj teksta za pretragu dodan na %1$d stranica (%2$d redova). Vidljivi sken je nepromijenjen. Sačuvaj da ga zadržiš.</string>
     <string name="ocr_force">Također logotipi, slike i tekst kao grafika</string>
     <string name="ocr_force_sub">Na stranicama koje već imaju tekst prepoznaju se samo dijelovi koji još nisu tekst (bez dupliranja)</string>
-    <string name="ocr_info">Offline prepoznavanje latinice (engleski, njemački, bosanski/hrvatski/srpski latinica sa č ć š đ ž). Ugrađeni model ne podržava ćirilicu ni rukopis. Ništa se ne šalje na internet. Rezultati nisu savršeni – provjeri ih.</string>
+    <string name="ocr_serbian">Српски (ћирилица)</string>
+    <string name="ocr_info">Za štampane ćirilične dokumente odaberite srpsku ćirilicu. Inače se koristi model za latinicu. Provjerite prepoznati tekst.</string>
     <string name="ocr_low_conf">Pouzdanost prepoznavanja je niska na nekim stranicama. Provjeri rezultat.</string>
     <string name="ocr_no_text">Nije prepoznat nikakav tekst.</string>
     <string name="ocr_nothing_skipped">Izabrane stranice već sadrže tekst, pa ništa nije dodano. Uključi \"Također logotipi, slike i tekst kao grafika\" da prisiliš OCR.</string>

@@ -243,7 +243,8 @@
     <string name="ocr_done_searchable">Searchable text layer added to %1$d pages (%2$d lines). The visible scan is unchanged. Save to keep it.</string>
     <string name="ocr_force">Also logos, pictures and outlined text</string>
     <string name="ocr_force_sub">On pages that already have text, only the parts that are not text yet are recognised (no duplicates)</string>
-    <string name="ocr_info">Offline recognition of Latin script (English, German, Bosnian/Croatian/Serbian Latin with č ć š đ ž). Cyrillic and handwriting are not supported by the built-in model. Nothing is uploaded. Results are not perfect – please check them.</string>
+    <string name="ocr_serbian">Српски (ћирилица)</string>
+    <string name="ocr_info">Choose Serbian Cyrillic for printed Cyrillic documents. Otherwise recognition uses the bundled Latin model. Review the extracted text.</string>
     <string name="ocr_low_conf">Recognition confidence is low on some pages. Check the result.</string>
     <string name="ocr_no_text">No text was recognised.</string>
     <string name="ocr_nothing_skipped">The selected pages already contain text, so nothing was added. Enable \"Also pages that already have text\" to force OCR.</string>

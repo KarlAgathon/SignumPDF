@@ -85,6 +85,7 @@ dependencies {
     implementation("com.tom-roush:pdfbox-android:2.0.27.0")
     // Offline OCR: ML Kit text recognition, Latin script, model bundled in the APK (no download).
     implementation("com.google.mlkit:text-recognition:16.0.1")
+    implementation(files("libs/tesseract4android-4.9.0.aar"))
     // Smart document scanner (live edge detection, auto-capture) provided on the phone by Google Play services;
     // the app falls back to the camera app + its own edge detection when it is not available.
     implementation("com.google.android.gms:play-services-mlkit-document-scanner:16.0.0-beta1")
