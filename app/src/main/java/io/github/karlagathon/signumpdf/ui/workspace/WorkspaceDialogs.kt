@@ -14,6 +14,7 @@ import io.github.karlagathon.signumpdf.pdf.TextCase
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.sp
 import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.draw.drawBehind
@@ -389,6 +390,97 @@ fun WorkspaceDialogs(st: WsState, a: DocActions, list: LazyListState, scope: Cor
                 CasePicker(field, { field = it })
                 ColorRow(color) { color = it }
                 DocumentTextPreview(text, familyId, size, bold, italic, color)
+            }
+        }
+
+        is Dlg.PageCrop -> {
+            val page = d.page
+            val geom = s.geoms.getOrNull(page)
+            if (geom == null) {
+                LaunchedEffect(d) { st.dialog = null }
+            } else {
+                val revision = s.current.rev
+                var preview by remember(d,revision) { mutableStateOf<android.graphics.Bitmap?>(null) }
+                var margins by remember(d,revision) { mutableStateOf(listOf(0f,0f,0f,0f)) }
+                var finding by remember(d) { mutableStateOf(false) }
+                LaunchedEffect(d,revision) {
+                    val width=900
+                    preview=s.renderer?.render(page,width,(width*geom.height/geom.width).toInt().coerceIn(1,1800))
+                }
+                SignumDialog(stringResource(R.string.crop),dismiss,stringResource(R.string.apply),{
+                    if(s.info?.canModify!=true || s.current.rev!=revision || !a.redactionGate()) return@SignumDialog
+                    val (l,t,r,b)=margins
+                    if(l+r>=1f-10f/geom.width || t+b>=1f-10f/geom.height) {
+                        App.toast(App.str(R.string.crop_invalid)); return@SignumDialog
+                    }
+                    if(margins.all{it==0f}) { st.dialog=null; return@SignumDialog }
+                    App.launchBusy(App.str(R.string.applying),Diagnostics.Operation.PDF_EDIT) {
+                        s.commitPages(ctx) { src,out ->
+                            PdfTools.crop(src,out,listOf(page),l*geom.width,t*geom.height,r*geom.width,b*geom.height)
+                        }
+                        st.selected=null; st.nativeSel=null; st.annotSel=null; st.textSel=null
+                        st.scans.clear(); st.tool=Tool.SELECT; st.dialog=null
+                    }
+                },confirmEnabled=preview!=null && !finding && s.info?.canModify==true) {
+                    Hint(stringResource(R.string.pages_crop_hint,1))
+                    preview?.let { bitmap ->
+                        Box(Modifier.fillMaxWidth().height(300.dp),contentAlignment=Alignment.Center) {
+                            Box(Modifier.aspectRatio(bitmap.width.toFloat()/bitmap.height)
+                                .fillMaxHeight().border(1.dp,c.separator)) {
+                                Image(bitmap.asImageBitmap(),null,Modifier.matchParentSize(),contentScale=ContentScale.FillBounds)
+                                androidx.compose.foundation.Canvas(Modifier.matchParentSize()) {
+                                    val l=margins[0]*size.width; val t=margins[1]*size.height
+                                    val r=(1f-margins[2])*size.width; val b=(1f-margins[3])*size.height
+                                    drawRect(Color.Black.copy(alpha=.55f),size=androidx.compose.ui.geometry.Size(l,size.height))
+                                    drawRect(Color.Black.copy(alpha=.55f),topLeft=androidx.compose.ui.geometry.Offset(r,0f),
+                                        size=androidx.compose.ui.geometry.Size(size.width-r,size.height))
+                                    drawRect(Color.Black.copy(alpha=.55f),topLeft=androidx.compose.ui.geometry.Offset(l,0f),
+                                        size=androidx.compose.ui.geometry.Size(r-l,t))
+                                    drawRect(Color.Black.copy(alpha=.55f),topLeft=androidx.compose.ui.geometry.Offset(l,b),
+                                        size=androidx.compose.ui.geometry.Size(r-l,size.height-b))
+                                    drawRect(c.accent,topLeft=androidx.compose.ui.geometry.Offset(l,t),
+                                        size=androidx.compose.ui.geometry.Size(r-l,b-t),
+                                        style=androidx.compose.ui.graphics.drawscope.Stroke(2.dp.toPx()))
+                                }
+                            }
+                        }
+                        Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(6.dp)) {
+                            SButton(stringResource(R.string.scan_auto_edges),{
+                                finding=true
+                                scope.launch {
+                                    try {
+                                        val q=withContext(Dispatchers.IO) {
+                                            val engine=io.github.karlagathon.signumpdf.scan.OpenCvScanner
+                                            if(!engine.initialize()) null else {
+                                                val px=IntArray(bitmap.width*bitmap.height)
+                                                bitmap.getPixels(px,0,bitmap.width,0,0,bitmap.width,bitmap.height)
+                                                engine.analyze(io.github.karlagathon.signumpdf.scan.QuadDetector.luminance(px),bitmap.width,bitmap.height,px).corners
+                                            }
+                                        }
+                                        if(st.dialog==d && s.current.rev==revision) {
+                                            if(q==null) App.toast(App.str(R.string.scan_no_edges))
+                                            else {
+                                                val xs=(0..3).map{q[it*2]}; val ys=(0..3).map{q[it*2+1]}
+                                                margins=listOf(xs.min(),ys.min(),1f-xs.max(),1f-ys.max())
+                                            }
+                                        }
+                                    } catch(cancel:kotlinx.coroutines.CancellationException){throw cancel}
+                                    catch(failure:Exception){App.fail(failure)}
+                                    finally{finding=false}
+                                }
+                            },Modifier.weight(1f),enabled=!finding)
+                            SButton(stringResource(R.string.scan_whole_photo),{margins=listOf(0f,0f,0f,0f)},Modifier.weight(1f),enabled=!finding)
+                        }
+                    }
+                    listOf(R.string.crop_left,R.string.crop_top,R.string.crop_right,R.string.crop_bottom).forEachIndexed { i,label ->
+                        val extent=if(i%2==0)geom.width else geom.height
+                        val maxMargin=(1f-margins[(i+2)%4]-12f/extent).coerceIn(.001f, .95f)
+                        Text(stringResource(label)+": "+java.text.NumberFormat.getNumberInstance().apply{maximumFractionDigits=1}.format(margins[i]*extent*25.4f/72f),color=c.text)
+                        Slider(margins[i].coerceIn(0f,maxMargin),{ value ->
+                            margins=margins.toMutableList().also{it[i]=value}
+                        },valueRange=0f..maxMargin,enabled=!finding,colors=sliderColors())
+                    }
+                }
             }
         }
 
