@@ -207,4 +207,21 @@ class ScanCoreTest {
         assertTrue(explicit.any { it == 0xff000000.toInt() })
         assertEquals(ScanFilter.DOCUMENT_BW_EXPLICIT, ScanFilter.restore(ScanFilter.DOCUMENT_BW_EXPLICIT.name))
     }
+
+    @Test fun continuousCaptureRejectsEmptyInitialFingerprint() {
+        val gate = io.github.karlagathon.signumpdf.scan.PageTurnCapture()
+        assertTrue(!gate.canCapture(intArrayOf(), stable = true))
+        assertTrue(!gate.canCapture(null, stable = true))
+        assertTrue(gate.canCapture(IntArray(64) { 100 }, stable = true))
+    }
+
+    @Test fun invalidFingerprintClearsAccumulatedMotionEvidence() {
+        val gate = io.github.karlagathon.signumpdf.scan.PageTurnCapture()
+        val first = IntArray(64) { 100 }
+        val similar = IntArray(64) { if (it < 8) 130 else 100 }
+        gate.captured(first)
+        repeat(3) { assertTrue(!gate.canCapture(similar, stable = false, movingPage = true)) }
+        assertTrue(!gate.canCapture(intArrayOf(), stable = false))
+        repeat(5) { assertTrue(!gate.canCapture(similar, stable = true)) }
+    }
 }
