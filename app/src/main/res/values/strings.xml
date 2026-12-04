@@ -1076,4 +1076,6 @@
     <string name="review_replacements">Review replacements</string>
     <string name="confirm_text_deletion">Confirm text deletion</string>
     <string name="manage_annotations">Manage annotations</string>
+    <string name="detect_blank_pages">Detect blank pages</string>
+    <string name="blank_candidates_count">Potentially blank pages: %1$d</string>
 </resources>

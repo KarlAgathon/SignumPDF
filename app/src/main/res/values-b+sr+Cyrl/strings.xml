@@ -1075,4 +1075,6 @@
     <string name="review_replacements">Прегледај замене</string>
     <string name="confirm_text_deletion">Потврди брисање текста</string>
     <string name="manage_annotations">Управљај белешкама</string>
+    <string name="detect_blank_pages">Пронађи празне странице</string>
+    <string name="blank_candidates_count">Могуће празне странице: %1$d</string>
 </resources>

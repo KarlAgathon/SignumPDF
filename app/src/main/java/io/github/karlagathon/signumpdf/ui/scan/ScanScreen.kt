@@ -12,6 +12,7 @@ import androidx.compose.material.icons.outlined.ContentCut
 import androidx.compose.material.icons.outlined.PhotoLibrary
 import androidx.compose.material.icons.outlined.Image
 import android.graphics.Bitmap
+import kotlinx.coroutines.ensureActive
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.IntentSenderRequest
@@ -224,6 +225,8 @@ fun ScanScreen() {
     var leaveDialog by remember { mutableStateOf(false) }
     var filterDraft by rememberSaveable { mutableStateOf<ScanFilter?>(null) }
     var savedPages by remember { mutableStateOf<List<ScanPage>?>(null) }
+    var blankCandidates by remember { mutableStateOf<List<Int>?>(null) }
+    var removedBlanks by remember { mutableStateOf<List<ScanPage>?>(null) }
     var discardDialog by remember { mutableStateOf(false) }
     var editor by remember { mutableStateOf(false) }
     var crop by remember { mutableStateOf(false) }
@@ -234,6 +237,7 @@ fun ScanScreen() {
 
     fun commit(next: List<ScanPage>, at: Int) {
         ScanSession.save(ctx, next.map { it.toStore() }, provider)
+        removedBlanks = null
         pages = next
         index = at
         ScanSession.prune(ctx, next.flatMap { listOfNotNull(it.file.absolutePath, it.back?.absolutePath) })
@@ -750,6 +754,48 @@ fun ScanScreen() {
         }
     }
 
+    blankCandidates?.let { candidates ->
+        val checked = remember(candidates) { androidx.compose.runtime.mutableStateListOf<Int>() }
+        var inspecting by remember { mutableStateOf<Int?>(null) }
+        SignumDialog(stringResource(R.string.detect_blank_pages), { blankCandidates = null },
+            stringResource(R.string.delete), {
+                val before = pages
+                val next = before.filterIndexed { i, _ -> i !in checked }
+                if (checked.isNotEmpty() && next.isNotEmpty()) {
+                    commit(next, (selected - checked.count { it < selected }).coerceIn(0, next.lastIndex))
+                    removedBlanks = before
+                }
+                blankCandidates = null
+            }, confirmEnabled = checked.isNotEmpty() && checked.size < pages.size) {
+            Hint(stringResource(R.string.blank_candidates_count, candidates.size))
+            androidx.compose.foundation.lazy.LazyColumn(Modifier.fillMaxWidth().heightIn(max = 400.dp)) {
+                items(candidates.size) { item ->
+                    val position = candidates[item]
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        val thumb = originalPreview(pages[position].file, 160)
+                        if (thumb != null) Image(thumb.asImageBitmap(), stringResource(R.string.page_n, position + 1),
+                            Modifier.size(64.dp).clickable { inspecting = position })
+                        SButton(stringResource(R.string.page_n, position + 1), {
+                            if (!checked.remove(position)) checked.add(position)
+                        }, selected = position in checked)
+                    }
+                }
+            }
+        }
+        inspecting?.let { i ->
+            Dialog({ inspecting = null }, DialogProperties(usePlatformDefaultWidth = false)) {
+                Column(Modifier.fillMaxSize().background(colors.background).windowInsetsPadding(WindowInsets.safeDrawing)) {
+                    Box(Modifier.fillMaxWidth().weight(1f)) {
+                        val image = originalPreview(pages[i].file, 2000)
+                        if (image != null) ZoomImage(image, i) { inspecting = null }
+                    }
+                    SButton(stringResource(R.string.close), { inspecting = null })
+                }
+            }
+        }
+
+    }
+
     if (page != null && editor) Dialog({ editor = false }, DialogProperties(usePlatformDefaultWidth = false)) {
         Box(Modifier.fillMaxSize().clickable { editor = false }.windowInsetsPadding(WindowInsets.safeDrawing).padding(10.dp),
             contentAlignment = Alignment.BottomEnd) {
@@ -772,6 +818,23 @@ fun ScanScreen() {
             }, selected)
             editor = false
         }, Modifier.fillMaxWidth(), icon = Icons.Outlined.ContentCut)
+        SButton(stringResource(R.string.detect_blank_pages), {
+            editor = false
+            val snapshot = pages
+            App.launchBusy(App.str(R.string.loading)) {
+                val candidates = withContext(Dispatchers.IO) {
+                    snapshot.indices.filter { i ->
+                        kotlinx.coroutines.currentCoroutineContext().ensureActive()
+                        val item = snapshot[i]
+                        item.back == null && io.github.karlagathon.signumpdf.scan.BlankScan.candidate(item.file)
+                    }
+                }
+                if (pages === snapshot) blankCandidates = candidates
+            }
+        }, Modifier.fillMaxWidth())
+        removedBlanks?.let { previous ->
+            SButton(stringResource(R.string.undo), { commit(previous, selected); editor = false }, Modifier.fillMaxWidth())
+        }
         SButton(stringResource(R.string.scan_remove_page), { editor = false; discardDialog = true }, Modifier.fillMaxWidth(), icon = Icons.Outlined.Delete)
         SButton(stringResource(R.string.move_earlier), { move(selected - 1) }, Modifier.fillMaxWidth(), icon = Icons.AutoMirrored.Outlined.ArrowBack, enabled = selected > 0)
         SButton(stringResource(R.string.move_later), { move(selected + 1) }, Modifier.fillMaxWidth(), icon = Icons.AutoMirrored.Outlined.ArrowForward, enabled = selected < pages.lastIndex)
@@ -804,6 +867,15 @@ private val scanFilterLabels = mapOf(
 )
 
 private data class ScanTile(val icon: ImageVector, val label: Int, val tag: String, val enabled: Boolean, val run: () -> Unit)
+
+@Composable
+private fun originalPreview(file: File, maxSide: Int): Bitmap? {
+    var image by remember(file, maxSide) { mutableStateOf<Bitmap?>(null) }
+    LaunchedEffect(file, maxSide) {
+        image = withContext(Dispatchers.IO) { PdfTools.loadBitmapOriented(file.path, maxSide) }
+    }
+    return image
+}
 
 @Composable
 private fun ZoomImage(b: Bitmap, key: Any, onTap: () -> Unit) {

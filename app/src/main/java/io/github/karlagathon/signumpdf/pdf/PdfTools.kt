@@ -150,6 +150,15 @@ object PdfTools {
         PdfEngine.saveVerified(d, out, keep.size)
     }
 
+    /** Unknown content, even invisible text or a very small drawing, keeps the page out of the list. */
+    internal fun emptyPages(src: File, overlayPages: Set<Int>): List<Int> = PdfEngine.withDoc(src) { doc ->
+        (0 until doc.numberOfPages).filter { index ->
+            val page = doc.getPage(index)
+            index !in overlayPages && page.annotations.isEmpty() &&
+                (!page.hasContents() || PdfEngine.tokens(page).list.isEmpty())
+        }
+    }
+
     fun delete(src: File, out: File, indices: Collection<Int>, password: String? = null) = PdfEngine.withDoc(src, password) { d ->
         val n = d.numberOfPages
         indices.sortedDescending().forEach { d.removePage(it) }

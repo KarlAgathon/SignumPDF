@@ -49,6 +49,18 @@ class Release111UnitTest {
         ctx.getSharedPreferences("signum", Context.MODE_PRIVATE).edit().clear().commit()
     }
 
+    @Test fun emptyPageCandidatesExcludeNativeTextNotesAndPendingMarks() {
+        val src = File(dir, "text.pdf")
+        PdfTools.textToPdf("1", src)
+        val blank = File(dir, "blank.pdf")
+        PdfTools.insertBlank(src, blank, 1, PDRectangle.A4)
+        assertEquals(listOf(1), PdfTools.emptyPages(blank, emptySet()))
+        assertTrue(PdfTools.emptyPages(blank, setOf(1)).isEmpty())
+        val annotated = File(dir, "annotated.pdf")
+        PdfTools.addNote(blank, annotated, 1, 120f, 80f, "Comment")
+        assertTrue(PdfTools.emptyPages(annotated, emptySet()).isEmpty())
+    }
+
     @Test fun reviewedReplacementChangesOnlyTheSelectedOperator() {
         val src = File(dir, "replacement-source.pdf")
         PDDocument().use { doc ->

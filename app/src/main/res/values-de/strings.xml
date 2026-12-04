@@ -1075,4 +1075,6 @@
     <string name="review_replacements">Ersetzungen prüfen</string>
     <string name="confirm_text_deletion">Textlöschung bestätigen</string>
     <string name="manage_annotations">Anmerkungen verwalten</string>
+    <string name="detect_blank_pages">Leere Seiten erkennen</string>
+    <string name="blank_candidates_count">Möglicherweise leere Seiten: %1$d</string>
 </resources>

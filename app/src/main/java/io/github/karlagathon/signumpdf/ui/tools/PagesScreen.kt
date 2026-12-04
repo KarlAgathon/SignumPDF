@@ -182,6 +182,19 @@ fun PagesScreen(sessionId: String) {
             ToolButton(Icons.Outlined.SelectAll, stringResource(if (sel.size == n) R.string.select_none else R.string.select_all), {
                 if (sel.size == n) sel.clear() else { sel.clear(); sel.addAll(0 until n) }
             })
+            ToolButton(Icons.Outlined.FilterNone, stringResource(R.string.detect_blank_pages), {
+                val snapshot = s.current
+                App.launchBusy(App.str(R.string.loading)) {
+                    val candidates = withContext(Dispatchers.IO) {
+                        PdfTools.emptyPages(snapshot.rev, snapshot.overlays.map { it.page }.toSet())
+                    }
+                    if (s.current === snapshot) {
+                        sel.clear()
+                        sel.addAll(candidates)
+                        App.toast(App.str(R.string.blank_candidates_count, candidates.size))
+                    }
+                }
+            })
             ToolButton(Icons.Outlined.RotateLeft, stringResource(R.string.rotate_left), { val t = sel.toList(); op({ a, b -> PdfTools.rotate(a, b, t, -90) }) }, enabled = any)
             ToolButton(Icons.Outlined.RotateRight, stringResource(R.string.rotate_right), { val t = sel.toList(); op({ a, b -> PdfTools.rotate(a, b, t, 90) }) }, enabled = any)
             ToolButton(Icons.Outlined.ArrowBack, stringResource(R.string.move_earlier), {
