@@ -32,76 +32,162 @@ internal object OpenCvScanner {
         val goodQuality get() = quality == Quality.READY
     }
 
-    fun analyze(gray: IntArray, w: Int, h: Int): Detection = Mats().use { m ->
+    enum class Profile(val minArea: Double, val aspectLimit: Double) {
+        DOCUMENT(0.055, 8.0), CARD(0.025, 3.2), BOOK(0.055, 4.0),
+        WHITEBOARD(0.055, 7.0), BUSINESS(0.025, 4.0)
+    }
+
+    /** RGB is optional for existing grayscale callers. All coordinates use the upright image.
+     * Multiple complementary proposals are ranked by boundary evidence, not by largest area.
+     * Never auto-crop a contour touching the image border or lacking four reliable sides. */
+    fun analyze(gray: IntArray, w: Int, h: Int, rgb: IntArray? = null,
+                profile: Profile = Profile.DOCUMENT): Detection = Mats().use { m ->
+        require(w > 16 && h > 16 && gray.size == w*h && (rgb == null || rgb.size == gray.size))
         val image = m.keep(Mat(h, w, CvType.CV_8UC1))
         image.put(0, 0, ByteArray(gray.size) { gray[it].toByte() })
         val smooth = m.mat()
-        Imgproc.GaussianBlur(image, smooth, Size(5.0, 5.0), 0.0)
-        val threshold = (Core.mean(smooth).`val`[0] * 0.20).coerceIn(8.0, 48.0)
+        // Suppress fabric grain and isolated sensor noise before proposing edges.
+        val blur = if (min(w,h) >= 1000) 7.0 else 5.0
+        Imgproc.GaussianBlur(image, smooth, Size(blur, blur), 0.0)
+        val broad = m.mat()
+        Imgproc.GaussianBlur(image, broad, Size(9.0,9.0), 0.0)
+        val channels = ArrayList<Mat>()
+        channels.add(smooth)
+        if (rgb != null) for (shift in intArrayOf(16, 8, 0)) {
+            val channel = m.keep(Mat(h,w,CvType.CV_8UC1))
+            channel.put(0,0,ByteArray(rgb.size) { (rgb[it] ushr shift and 255).toByte() })
+            Imgproc.GaussianBlur(channel,channel,Size(blur,blur),0.0)
+            channels.add(channel)
+        }
+        val samples = channels.map { channel -> ByteArray(w*h).also { channel.get(0,0,it) } }
+        val closeSize = ((min(w,h)/120).coerceIn(3,13) or 1).toDouble()
+        val kernel = m.keep(Imgproc.getStructuringElement(Imgproc.MORPH_RECT,Size(closeSize,closeSize)))
         val edge = m.mat()
-        Imgproc.Canny(smooth, edge, threshold, threshold * 2.5)
-        val kernel = m.keep(Imgproc.getStructuringElement(Imgproc.MORPH_RECT, Size(3.0,3.0)))
-        Imgproc.morphologyEx(edge, edge, Imgproc.MORPH_CLOSE, kernel)
+        val scratch = m.mat()
         val contours = ArrayList<MatOfPoint>()
         try {
-            Imgproc.findContours(edge, contours, m.mat(), Imgproc.RETR_LIST, Imgproc.CHAIN_APPROX_SIMPLE)
-            // A second gradient pass retains pale paper edges lost by thresholds set for darker surroundings.
-            if (Core.mean(image).`val`[0] > 170.0) {
-                val weaker = m.mat()
-                Imgproc.Canny(smooth, weaker, 7.0, 22.0)
-                Imgproc.morphologyEx(weaker, weaker, Imgproc.MORPH_CLOSE, kernel)
-                val paleContours = ArrayList<MatOfPoint>()
-                try { Imgproc.findContours(weaker, paleContours, m.mat(), Imgproc.RETR_LIST, Imgproc.CHAIN_APPROX_SIMPLE) }
-                finally { contours.addAll(paleContours) }
+            fun collect(mask: Mat) {
+                val found = ArrayList<MatOfPoint>()
+                try { Imgproc.findContours(mask, found, m.mat(), Imgproc.RETR_LIST, Imgproc.CHAIN_APPROX_SIMPLE) }
+                finally { contours.addAll(found) }
             }
+            // Normal and weak contrast passes work at all brightness levels.
+            val threshold = (Core.mean(smooth).`val`[0]*0.16).coerceIn(9.0,40.0)
+            Imgproc.Canny(smooth,edge,threshold,threshold*2.5)
+            Imgproc.morphologyEx(edge,edge,Imgproc.MORPH_CLOSE,kernel)
+            collect(edge)
+            Imgproc.Canny(broad,edge,6.0,18.0)
+            Imgproc.morphologyEx(edge,edge,Imgproc.MORPH_CLOSE,kernel)
+            collect(edge)
+            if (rgb != null) {
+                edge.setTo(Scalar(0.0))
+                for (channel in channels.drop(1)) {
+                    Imgproc.Canny(channel,scratch,9.0,24.0)
+                    Core.bitwise_or(edge,scratch,edge)
+                }
+                Imgproc.morphologyEx(edge,edge,Imgproc.MORPH_CLOSE,kernel)
+                collect(edge)
+            }
+            // Region proposals can close gaps when an outline is not a continuous Canny contour.
+            Imgproc.threshold(broad,edge,0.0,255.0,Imgproc.THRESH_BINARY or Imgproc.THRESH_OTSU)
+            Imgproc.morphologyEx(edge,edge,Imgproc.MORPH_CLOSE,kernel)
+            collect(edge)
+            Core.bitwise_not(edge,edge)
+            collect(edge)
+
             var best = 0.0
             var winner: FloatArray? = null
-            for (contour in contours) {
-                val area = Imgproc.contourArea(contour) / (w.toDouble()*h)
-                if (area !in 0.09..0.98) continue
+            val minDimension = min(w,h).toDouble()
+            val band = (minDimension*0.016).coerceIn(3.0,24.0)
+            fun value(channel: ByteArray, x: Double, y: Double): Int =
+                channel[y.roundToInt().coerceIn(0,h-1)*w+x.roundToInt().coerceIn(0,w-1)].toInt() and 255
+            // Bound scoring work on highly textured scenes while keeping smaller centred pages.
+            val candidates = contours.map { it to Imgproc.contourArea(it)/(w.toDouble()*h) }
+                .filter { it.second in profile.minArea..0.90 }
+                .sortedByDescending { it.second }.take(100)
+            for ((contour,_) in candidates) {
                 Mats().use { c ->
                     val curve = c.keep(MatOfPoint2f(*contour.toArray()))
                     val poly = c.keep(MatOfPoint2f())
-                    Imgproc.approxPolyDP(curve, poly, Imgproc.arcLength(curve,true)*0.018, true)
-                    val points = poly.toArray()
-                    if (points.size != 4) return@use
-                    val cx = points.map { it.x }.average()
-                    val cy = points.map { it.y }.average()
-                    val ring = points.sortedBy { atan2(it.y-cy, it.x-cx) }
-                    val start = ring.indices.minBy { ring[it].x/w + ring[it].y/h }
-                    val ordered = List(4) { ring[(start+it)%4] }
-                    val q = FloatArray(8) { i ->
-                        val point = ordered[i/2]
-                        (if (i%2 == 0) point.x/(w-1) else point.y/(h-1)).toFloat()
-                    }
-                    if (!CropGeometry.valid(q)) return@use
-                    // Sample both sides of each edge. Interior grid lines have paper on both sides.
-                    var contrast = 0.0
-                    var supported = 0
-                    for (k in 0..3) {
-                        val a = ordered[k]
-                        val b = ordered[(k+1)%4]
-                        var support = 0.0
-                        for (step in 1..7) {
-                            val x = a.x+(b.x-a.x)*step/8
-                            val y = a.y+(b.y-a.y)*step/8
-                            fun sample(t: Double): Int {
-                                val px = (x+(cx-x)*t).roundToInt().coerceIn(0,w-1)
-                                val py = (y+(cy-y)*t).roundToInt().coerceIn(0,h-1)
-                                return gray[py*w+px]
-                            }
-                            support += abs(sample(0.055)-sample(-0.055))
+                    val perimeter = Imgproc.arcLength(curve,true)
+                    for (epsilon in doubleArrayOf(0.012,0.022,0.035,0.048)) {
+                        Imgproc.approxPolyDP(curve,poly,perimeter*epsilon,true)
+                        val points = poly.toArray()
+                        if (points.size != 4) continue
+                        val cx = points.map { it.x }.average()
+                        val cy = points.map { it.y }.average()
+                        val ring = points.sortedBy { atan2(it.y-cy,it.x-cx) }
+                        val start = ring.indices.minBy { ring[it].x/w+ring[it].y/h }
+                        val ordered = List(4) { ring[(start+it)%4] }
+                        val q = FloatArray(8) { i ->
+                            val p = ordered[i/2]
+                            (if (i%2 == 0) p.x/(w-1) else p.y/(h-1)).toFloat()
                         }
-                        support /= 7
-                        if (support >= 8) supported++
-                        contrast += min(support/64,1.0)
-                    }
-                    val score = area * (0.25 + contrast/4)
-                    if (supported >= 3 && score > best) {
-                        best = score
-                        winner = FloatArray(8) { i ->
-                            val center = if (i%2 == 0) cx/(w-1) else cy/(h-1)
-                            (center+(q[i]-center)*1.015).toFloat().coerceIn(0f,1f)
+                        if (!CropGeometry.valid(q)) continue
+                        // A clipped couch/table or the preview frame cannot be a safe paper crop.
+                        if (ordered.any { it.x < band || it.y < band || it.x > w-1-band || it.y > h-1-band }) continue
+                        val lengths = List(4) { k ->
+                            val a=ordered[k]; val b=ordered[(k+1)%4]
+                            hypot(b.x-a.x,b.y-a.y)
+                        }
+                        if (lengths.min() < minDimension*0.065) continue
+                        val width=(lengths[0]+lengths[2])/2
+                        val height=(lengths[1]+lengths[3])/2
+                        val aspect=max(width,height)/min(width,height)
+                        if (aspect > profile.aspectLimit) continue
+                        val area=abs(ordered.indices.sumOf { k ->
+                            val a=ordered[k]; val b=ordered[(k+1)%4]
+                            a.x*b.y-b.x*a.y
+                        })/(2*w.toDouble()*h)
+                        if (area !in profile.minArea..0.88) continue
+                        val worstAngle = ordered.indices.maxOf { k ->
+                            val a=ordered[(k+3)%4]; val b=ordered[k]; val d=ordered[(k+1)%4]
+                            abs((a.x-b.x)*(d.x-b.x)+(a.y-b.y)*(d.y-b.y)) /
+                                (lengths[(k+3)%4]*lengths[k])
+                        }
+                        if (worstAngle > 0.86) continue
+
+                        val sideScores = DoubleArray(4)
+                        for (k in 0..3) {
+                            val a=ordered[k]; val b=ordered[(k+1)%4]
+                            val nx=-(b.y-a.y)/lengths[k]
+                            val ny=(b.x-a.x)/lengths[k]
+                            val signed=DoubleArray(samples.size)
+                            val absolute=DoubleArray(samples.size)
+                            val supported=IntArray(samples.size)
+                            for (step in 1..13) {
+                                val t=step/14.0
+                                val x=a.x+(b.x-a.x)*t; val y=a.y+(b.y-a.y)*t
+                                for (ch in samples.indices) {
+                                    val channel=samples[ch]
+                                    val delta=(value(channel,x+nx*band,y+ny*band)-value(channel,x-nx*band,y-ny*band)).toDouble()
+                                    signed[ch]+=delta; absolute[ch]+=abs(delta)
+                                    if (abs(delta)>=7) supported[ch]++
+                                }
+                            }
+                            // Consistent signed transition distinguishes a sheet boundary from fabric stripes.
+                            sideScores[k]=samples.indices.maxOf { ch ->
+                                val coverage=supported[ch]/13.0
+                                val coherence=abs(signed[ch])/max(1.0,absolute[ch])
+                                val strength=(abs(signed[ch])/13.0/32.0).coerceIn(0.0,1.0)
+                                coverage*coherence*(0.45+0.55*strength)
+                            }
+                        }
+                        if (sideScores.count { it >= 0.23 } < 4 || sideScores.average() < 0.38) continue
+                        val centerDistance=hypot(cx/w-0.5,cy/h-0.5)
+                        val centerWeight=(1.0-centerDistance*0.85).coerceAtLeast(0.45)
+                        val shapeWeight=1.0-worstAngle*0.25
+                        val profileWeight=if (profile==Profile.CARD || profile==Profile.BUSINESS)
+                            1.0-0.15*abs(aspect-1.6).coerceAtMost(2.0) else 1.0
+                        val score=(sideScores.average()*0.72+sideScores.min()*0.28)*
+                            centerWeight*shapeWeight*profileWeight*(0.70+0.30*sqrt(area))
+                        if (score > best) {
+                            best=score
+                            // Slight outward allowance protects small text near the true paper edge.
+                            winner=FloatArray(8) { i ->
+                                val center=if (i%2==0) cx/(w-1) else cy/(h-1)
+                                (center+(q[i]-center)*1.012).toFloat().coerceIn(0f,1f)
+                            }
                         }
                     }
                 }
