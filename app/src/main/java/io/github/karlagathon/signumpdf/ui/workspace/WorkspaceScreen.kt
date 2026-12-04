@@ -205,8 +205,9 @@ fun WorkspaceScreen(scr: Screen.Workspace, st: WsState) {
     val c = LocalSignum.current
     val ctx = LocalContext.current
     val scope = rememberCoroutineScope()
+    val textKeyboard = androidx.compose.ui.platform.LocalSoftwareKeyboardController.current
     val tabs = App.stack.filterIsInstance<Screen.Workspace>().distinctBy { it.sessionId }
-    val canSwitch = st.pendingPlace == null && st.pendingField == null && st.inlineEdit == null &&
+    val canSwitch = !st.placingText && st.pendingPlace == null && st.pendingField == null && st.inlineEdit == null &&
         st.live == null && !st.selDragging && !st.objectGesture && App.busy == null
     val openTab = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null && App.top == scr) {
@@ -225,7 +226,7 @@ fun WorkspaceScreen(scr: Screen.Workspace, st: WsState) {
     }
     var fullScreen by rememberSaveable(s.id) { mutableStateOf(false) }
     val readerIdle = st.mode != WsMode.REDACT && st.tool == Tool.SELECT && !showEditingTools &&
-        st.textSel == null && st.inlineEdit == null && st.pendingPlace == null &&
+        st.textSel == null && st.inlineEdit == null && !st.placingText && st.pendingPlace == null &&
         st.pendingField == null && st.selected == null && st.annotSel == null && st.nativeSel == null
     var shapeMenu by remember { mutableStateOf(false) }
     var speaking by remember { mutableStateOf(false) }
@@ -326,8 +327,51 @@ fun WorkspaceScreen(scr: Screen.Workspace, st: WsState) {
             if (targets != null && rev == s.current.rev) hitJobs.put(page, targets)
         }
     }
+    fun cancelNewText() {
+        textKeyboard?.hide()
+        st.cancelNewText()
+    }
+
+    fun finishNewText() {
+        val draft = st.newTextDraft ?: return
+        if (App.busy != null) return
+        if (draft.text.isBlank()) { cancelNewText(); return }
+        if (s.info?.canModify != true || s.current.rev != draft.revision || !actions.redactionGate()) return
+        val style = draft.style
+        val g = s.geoms.getOrNull(draft.page) ?: return
+        val (w,h) = OverlayRender.measureText(ctx,draft.text,style.size,style.bold,style.familyId,style.italic)
+        if (w > g.width-draft.x || h > g.height-draft.y) {
+            App.toast(App.str(R.string.new_text_does_not_fit))
+            return
+        }
+        App.launchBusy(App.str(R.string.applying)) {
+            val supported = withContext(Dispatchers.IO) {
+                PdfEngine.supportsDocumentText(draft.text,style.familyId,style.bold,style.italic)
+            }
+            if (!supported) {
+                App.toast(App.str(R.string.text_font_missing_glyph))
+                App.stopOperation(io.github.karlagathon.signumpdf.diagnostics.Diagnostics.Outcome.UNSUPPORTED)
+            }
+            if (st.newTextDraft != draft || s.current.rev != draft.revision || s.info?.canModify != true || s.pendingRedaction)
+                return@launchBusy
+            st.add(Overlay(draft.id,OverlayKind.TEXT,draft.page,draft.x+w/2,draft.y+h/2,w,h,
+                text=draft.text,fontSize=style.size,bold=style.bold,color=style.color,
+                fontFamilyId=style.familyId,italic=style.italic))
+            if (s.current.overlays.any { it.id == draft.id }) {
+                st.cancelNewText()
+                textKeyboard?.hide()
+            }
+        }
+    }
+
     fun onTap(page: Int, x: Float, y: Float) {
         val token = ++tapSequence
+        if (st.newTextDraft != null) return
+        st.newTextStyle?.let { style ->
+            val hint = st.scans[st.scanKey(page)]?.let { sc -> io.github.karlagathon.signumpdf.pdf.DateHint.near(sc.chars,x,y) }
+            st.startNewText(page,x,y,style,hint)
+            return
+        }
         if (st.textSel != null) { st.textSel = null; return }
         if (st.inlineEdit != null) { actions.applyInline(); return }
         st.pendingPlace?.let { place(it, page, x, y); return }
@@ -506,12 +550,16 @@ fun WorkspaceScreen(scr: Screen.Workspace, st: WsState) {
         },
         onInlineText = { t -> st.inlineEdit = st.inlineEdit?.copy(text = t) },
         onInlineDone = { actions.applyInline() },
+        onNewText = { t -> st.newTextDraft = st.newTextDraft?.copy(text = t) },
+        onNewTextDone = { finishNewText() },
         onObjectGesture = { st.objectGesture = it },
     )
 
 
     BackHandler {
         when {
+            st.newTextDraft != null -> { textKeyboard?.hide() }
+            st.newTextStyle != null -> cancelNewText()
             st.sheet -> st.sheet = false
             fullScreen -> fullScreen = false
             st.textSel != null -> st.textSel = null
@@ -531,22 +579,25 @@ fun WorkspaceScreen(scr: Screen.Workspace, st: WsState) {
             // ---------------- top bar
             io.github.karlagathon.signumpdf.ui.components.SignumTopBar(
                 title = (if (s.dirty) "• " else "") + s.name,
-                onBack = { actions.close() },
+                onBack = {
+                    if (st.newTextDraft != null) textKeyboard?.hide()
+                    else if (st.newTextStyle != null) cancelNewText() else actions.close()
+                },
             ) {
                 IconButton(onClick = {
                     if (s.undoSteps().size > 1) st.dialog = Dlg.History(redo = false)
                     else scope.launch { st.selected = null; s.undo() }
-                }, enabled = s.canUndo) {
+                }, enabled = s.canUndo && !st.placingText) {
                     Icon(Icons.AutoMirrored.Outlined.Undo, stringResource(R.string.undo), tint = if (s.canUndo) c.text else c.muted)
                 }
                 IconButton(onClick = {
                     if (s.redoSteps().size > 1) st.dialog = Dlg.History(redo = true)
                     else scope.launch { st.selected = null; s.redo() }
-                }, enabled = s.canRedo) {
+                }, enabled = s.canRedo && !st.placingText) {
                     Icon(Icons.AutoMirrored.Outlined.Redo, stringResource(R.string.redo), tint = if (s.canRedo) c.text else c.muted)
                 }
                 Box {
-                    IconButton(onClick = { overflow = true }) { Icon(Icons.Outlined.MoreVert, stringResource(R.string.more_actions), tint = c.text) }
+                    IconButton(onClick = { overflow = true }, enabled = !st.placingText) { Icon(Icons.Outlined.MoreVert, stringResource(R.string.more_actions), tint = c.text) }
                     SMenu(overflow, { overflow = false }, listOfNotNull(
                         if (s.dirty && s.sourceWritable && s.sourceUri != null) MenuEntry(App.str(R.string.save)) { actions.requestSave() } else null,
                         MenuEntry(App.str(R.string.save_as_format)) { st.dialog = Dlg.SaveFormat },
@@ -643,7 +694,7 @@ fun WorkspaceScreen(scr: Screen.Workspace, st: WsState) {
                             showRuns = st.mode == WsMode.REDACT,
                             inkMode = st.tool == Tool.INK, inkColor = st.penColor(), inkWidth = st.inkWidth,
                             nativeSel = ns?.let { it.img to it.bounds }, cb = cb,
-                            textSel = st.textSel, inline = st.inlineEdit,
+                            textSel = st.textSel, inline = st.inlineEdit, newText = st.newTextDraft,
                             selectEnabled = (st.tool == Tool.SELECT || st.tool == Tool.SELECT_TEXT) && st.mode != WsMode.REDACT && st.pendingPlace == null,
                             dragSelect = st.tool == Tool.SELECT_TEXT,
                             selMenu = st.textSel?.takeIf { it.page == i && !st.selDragging && st.dialog == null && !st.sheet }?.let { ts ->
@@ -706,7 +757,7 @@ fun WorkspaceScreen(scr: Screen.Workspace, st: WsState) {
         if (!fullScreen) Column(Modifier.fillMaxWidth().background(c.background)) {
             val sel = st.selectedOverlay()
             val primaryBar = !showEditingTools && st.tool == Tool.SELECT && st.mode != WsMode.REDACT &&
-                st.inlineEdit == null && st.pendingField == null && st.pendingPlace == null &&
+                st.inlineEdit == null && !st.placingText && st.pendingField == null && st.pendingPlace == null &&
                 st.nativeSel == null && st.annotSel == null && st.textSel == null && sel == null
             if (primaryBar) {
                 SButton(stringResource(R.string.viewer_more_options), { st.sheet = true },
@@ -728,7 +779,9 @@ fun WorkspaceScreen(scr: Screen.Workspace, st: WsState) {
                     SpeedDialButton(Icons.Outlined.Share, stringResource(R.string.share), Modifier.weight(1f)) { actions.share() }
                 }
             } else Row(verticalAlignment = Alignment.CenterVertically) {
-                if (st.inlineEdit != null) {
+                if (st.newTextDraft != null) {
+                    ToolButton(Icons.Outlined.Check, stringResource(R.string.done), { finishNewText() }, selected = true)
+                } else if (st.inlineEdit != null) {
                     ToolButton(Icons.Outlined.Check, stringResource(R.string.done), { actions.applyInline() }, selected = true)
                 } else if (st.nativeSel != null) {
                     ToolButton(Icons.Outlined.Check, stringResource(R.string.done), {
@@ -748,6 +801,42 @@ fun WorkspaceScreen(scr: Screen.Workspace, st: WsState) {
                 horizontalArrangement = Arrangement.spacedBy(2.dp), verticalAlignment = Alignment.CenterVertically,
             ) {
                 when {
+                    st.newTextDraft != null -> {
+                        val draft = st.newTextDraft!!
+                        val style = draft.style
+                        ToolButton(Icons.Outlined.FormatBold, stringResource(R.string.bold), {
+                            st.newTextDraft = draft.copy(style = style.copy(bold = !style.bold))
+                        }, selected = style.bold)
+                        SButton(stringResource(R.string.text_italic), {
+                            st.newTextDraft = draft.copy(style = style.copy(italic = !style.italic))
+                        }, selected = style.italic)
+                        ToolButton(Icons.Outlined.TextDecrease, stringResource(R.string.smaller), {
+                            st.newTextDraft = draft.copy(style = style.copy(size = (style.size-1f).coerceAtLeast(6f)))
+                        })
+                        ToolButton(Icons.Outlined.TextIncrease, stringResource(R.string.larger), {
+                            st.newTextDraft = draft.copy(style = style.copy(size = (style.size+1f).coerceAtMost(48f)))
+                        })
+                        PaletteRow(style.color) { st.newTextDraft = draft.copy(style = style.copy(color = it)) }
+                        CasePicker(androidx.compose.ui.text.input.TextFieldValue(draft.text), {
+                            st.newTextDraft = draft.copy(text = it.text)
+                        })
+                        draft.dateHint?.let { hint ->
+                            val (date,time,both) = hint.suggestions(java.util.Date(), ctx.resources.configuration.locales[0].language)
+                            SButton(date, { st.newTextDraft = draft.copy(text = date) })
+                            SButton(time, { st.newTextDraft = draft.copy(text = time) })
+                            SButton(both, { st.newTextDraft = draft.copy(text = both) })
+                        }
+                        io.github.karlagathon.signumpdf.data.MyData.items.filter { it.second.isNotBlank() }.forEach { (k,v) ->
+                            SButton(k.ifBlank { v.take(14) }, {
+                                st.newTextDraft = draft.copy(text = if (draft.text.isBlank()) v else draft.text+" "+v)
+                            })
+                        }
+                        ToolButton(Icons.Outlined.Close, stringResource(R.string.cancel), { cancelNewText() })
+                    }
+                    st.newTextStyle != null -> {
+                        Text(stringResource(R.string.tap_to_add_text), color = c.text, modifier = Modifier.padding(horizontal = 12.dp))
+                        ToolButton(Icons.Outlined.Close, stringResource(R.string.cancel), { cancelNewText() })
+                    }
                     st.inlineEdit != null -> {
                         val e = st.inlineEdit!!
                         ToolButton(Icons.Outlined.FormatBold, stringResource(R.string.bold), { st.inlineEdit = e.copy(bold = !e.bold) }, selected = e.bold)
@@ -854,7 +943,9 @@ fun WorkspaceScreen(scr: Screen.Workspace, st: WsState) {
                                 Prefs.toolbar.filter { it.second }.forEach { (item, _) ->
                                     when (item) {
                                         BarItem.SIGNATURE -> ToolButton(Icons.Outlined.Draw, stringResource(R.string.signature), { st.dialog = Dlg.SigChooser })
-                                        BarItem.TEXT -> ToolButton(Icons.Outlined.TextFields, stringResource(R.string.text), { st.tool = Tool.TEXT; App.toast(App.str(R.string.tap_to_add_text)) }, selected = st.tool == Tool.TEXT)
+                                        BarItem.TEXT -> ToolButton(Icons.Outlined.TextFields, stringResource(R.string.text), {
+                                            if (s.info?.canModify == true && actions.redactionGate()) st.dialog = Dlg.NewText(-1,0f,0f,null)
+                                        }, selected = st.tool == Tool.TEXT)
                                         BarItem.DRAW -> ToolButton(Icons.Outlined.Gesture, stringResource(R.string.draw), { st.tool = Tool.INK })
                                         BarItem.SHAPE -> Box {
                                             ToolButton(Icons.Outlined.Square, stringResource(R.string.shape), { shapeMenu = true }, selected = st.tool in setOf(Tool.RECT, Tool.ELLIPSE, Tool.LINE, Tool.ARROW, Tool.TRIANGLE))
