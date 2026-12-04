@@ -95,7 +95,10 @@ jobs:
           "$ANDROID_HOME/build-tools/$BT/apksigner" verify --verbose --print-certs "$APK" > dist/APKSIGNER_VERIFY.txt
           cat dist/APKSIGNER_VERIFY.txt
           SIGNED=no
-          if [ "$KEY" = "yes" ] && grep -q "Verifies" dist/APKSIGNER_VERIFY.txt && ! grep -q "CN=Android Debug" dist/APKSIGNER_VERIFY.txt; then SIGNED=yes; fi
+          if [ "$KEY" = "yes" ]; then
+            grep -Fxq 'Signer #1 certificate SHA-256 digest: c62672aa3282d152ccdc62426bce3e01822f7ed0a68ce8ee831bf7baf600929b' dist/APKSIGNER_VERIFY.txt
+            SIGNED=yes
+          fi
           VER=$("$ANDROID_HOME/build-tools/$BT/aapt2" dump badging "$APK" | sed -n "s/.*versionName='\([^']*\)'.*/\1/p" | head -1)
           if [ "$SIGNED" = "yes" ]; then NAME="SIGNUM-PDF-v$VER-TEST.apk"; else NAME="SIGNUM-PDF-v$VER-TEST-debugkey.apk"; fi
           # STABLE only for main or a v* tag, SIGNUM-signed, all engine tests passed (device tests gate the release job)
@@ -218,6 +221,18 @@ jobs:
       - name: Verify the exact SIGNUM 1.1.7 upgrade baseline
         run: |
           echo '3c3933f3f44202a0268399ee9bde5c19642e0302944b41336370fd6bd6166ac1  baseline-117/SIGNUM-PDF-v1.1.7-TEST.apk' | sha256sum -c
+      - name: Download the accepted 1.2.0 upgrade baseline
+        if: github.ref_name == 'codex/1.2.1-workflow-enhancements'
+        uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 47231389522
+          name: signum-pdf-98
+          path: baseline-120
+      - name: Verify the accepted 1.2.0 upgrade baseline
+        if: github.ref_name == 'codex/1.2.1-workflow-enhancements'
+        run: |
+          echo '552cbf956f46fb91650e5cd6ca3bc0f4b2c649990c4c934bcc879960280f792c  baseline-120/SIGNUM-PDF-v1.2.0-TEST.apk' | sha256sum -c
       - name: Build test APKs
         run: gradle assembleDebug assembleDebugAndroidTest --no-daemon
       - name: Run on emulator (API 34, x86_64)
