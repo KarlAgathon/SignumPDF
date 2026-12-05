@@ -78,7 +78,7 @@ if [ -n "$RAPK" ]; then
   check_upgrade baseline-114/SIGNUM-PDF-v1.1.4-TEST.apk 1.1.4 "$OUT/upgrade-114.txt"
   check_upgrade baseline-115/SIGNUM-PDF-v1.1.5-TEST.apk 1.1.5 "$OUT/upgrade-115.txt"
   check_upgrade baseline-116/SIGNUM-PDF-v1.1.6-TEST.apk 1.1.6 "$OUT/upgrade-116.txt"
-  if [ "$TARGET_VERSION" = "1.2.1" ]; then
+  if [ "$TARGET_VERSION" != "1.2.0" ]; then   # every release after 1.2.0 must update in place from the accepted 1.2.0
     check_upgrade baseline-120/SIGNUM-PDF-v1.2.0-TEST.apk 1.2.0 "$OUT/upgrade-120.txt"
   fi
   check_upgrade baseline-117/SIGNUM-PDF-v1.1.7-TEST.apk 1.1.7 "$OUT/upgrade-117.txt"

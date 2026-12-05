@@ -1089,4 +1089,10 @@
     <string name="scan_continuous_mode">Kontinuirano skeniranje</string>
     <string name="scan_continuous_mode_sub">Skeniraj više stranica; pritisni Gotovo za pregled.</string>
     <string name="new_text_does_not_fit">Tekst ne stane na stranicu. Smanji veličinu ili ga umetni u manjim dijelovima.</string>
+    <string name="scan_more_tools">Više alata</string>
+    <string name="scan_cat_edit">Uredi</string>
+    <string name="scan_cat_enhance">Poboljšaj</string>
+    <string name="scan_cat_manage">Upravljaj</string>
+    <string name="scan_cat_export">Izvezi</string>
+    <string name="scan_filters_enhance">Filteri i poboljšanje</string>
 </resources>

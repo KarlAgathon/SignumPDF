@@ -133,10 +133,15 @@ fun PageView(
     val sNow = rememberUpdatedState(scale)
     val heightDp = widthDp * (geom.height / geom.width)
     val bucket = ((pxW.coerceAtMost(2600f) / 320f).roundToInt().coerceAtLeast(1) * 320)
-    var bmp by remember(renderer, index) { mutableStateOf<Bitmap?>(renderer?.cached(index, bucket)) }
+    // keep the last valid picture (any resolution) on screen until the sharper one is ready: no white flashes
+    var bmp by remember(renderer, index) { mutableStateOf<Bitmap?>(renderer?.cachedClosest(index, bucket)) }
     LaunchedEffect(renderer, index, bucket) {
         val r = renderer ?: return@LaunchedEffect
         val h = (bucket * geom.height / geom.width).roundToInt()
+        r.cached(index, bucket)?.let { bmp = it; return@LaunchedEffect }
+        // during a pinch the bucket changes many times per second: wait briefly so obsolete renders are
+        // cancelled (this effect restarts) instead of queueing behind each other while pages stay blank
+        if (bmp != null) kotlinx.coroutines.delay(140)
         r.render(index, bucket, h)?.let { bmp = it }
     }
     val cbState = rememberUpdatedState(cb)

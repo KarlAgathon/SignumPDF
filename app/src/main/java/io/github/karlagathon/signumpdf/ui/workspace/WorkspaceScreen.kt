@@ -8,7 +8,9 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.calculateCentroid
 import androidx.compose.foundation.gestures.calculateZoom
+import androidx.compose.ui.geometry.isSpecified
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -219,6 +221,8 @@ fun WorkspaceScreen(scr: Screen.Workspace, st: WsState) {
         }
     }
     val listState = rememberLazyListState(initialFirstVisibleItemIndex = s.lastPage.coerceAtMost((s.geoms.size - 1).coerceAtLeast(0)))
+    val hScroll = rememberScrollState()
+    val zoomGeo = remember(listState, hScroll) { ZoomGeo(listState, hScroll, scope) }
     var overflow by remember { mutableStateOf(false) }
     // the bottom bar always starts at its first button when what it shows changes (e.g. Remove after a tap)
     val barScroll = rememberScrollState()
@@ -650,18 +654,30 @@ fun WorkspaceScreen(scr: Screen.Workspace, st: WsState) {
         BoxWithConstraints(
             Modifier.weight(1f).fillMaxWidth().background(c.surface2)
                 .pointerInput(Unit) {
+                    // Pinch zoom anchored at the finger midpoint (see ZoomAnchor): the page point under the fingers
+                    // is captured in zoom-1 units and kept under the (moving) midpoint; re-captured when the
+                    // number of fingers changes. Two-finger pan is contained in the midpoint movement.
                     awaitEachGesture {
                         awaitFirstDown(requireUnconsumed = false)
                         var multiSeen = false
+                        var anchor: PinchAnchor? = null
+                        var fingers = 0
                         do {
                             val ev = awaitPointerEvent(PointerEventPass.Initial)
                             // first two-finger event is skipped so a pinch that starts on an object goes to the object
-                            val two = ev.changes.count { it.pressed } >= 2
+                            val pressed = ev.changes.count { it.pressed }
+                            val two = pressed >= 2
                             if (two && !multiSeen) { multiSeen = true; continue }
                             if (!st.objectGesture && two) {
-                                val z = ev.calculateZoom()
-                                if (z != 1f) { st.zoom = (st.zoom * z).coerceIn(0.5f, 5f); ev.changes.forEach { it.consume() } }
-                            }
+                                val centroid = ev.calculateCentroid(useCurrent = true)
+                                if (centroid.isSpecified) {
+                                    if (anchor == null || pressed != fingers) { anchor = zoomGeo.capture(centroid, st.zoom); fingers = pressed }
+                                    val z1 = ZoomAnchor.clampScale(st.zoom * ev.calculateZoom())
+                                    anchor?.let { a -> zoomGeo.applyAnchor(a, centroid, z1) }
+                                    if (z1 != st.zoom) st.zoom = z1
+                                    ev.changes.forEach { it.consume() }
+                                }
+                            } else if (!two) { anchor = null; fingers = pressed }
                         } while (ev.changes.any { it.pressed })
                     }
                 }
@@ -669,11 +685,16 @@ fun WorkspaceScreen(scr: Screen.Workspace, st: WsState) {
             val boxW = maxWidth
             val widthLimit = (boxW - 16.dp).coerceAtLeast(1.dp)
             val heightLimit = (maxHeight - 16.dp).coerceAtLeast(1.dp)
-            fun pageWidth(g: io.github.karlagathon.signumpdf.pdf.PageGeom) =
-                (if (readerIdle) minOf(widthLimit, heightLimit * (g.width / g.height.coerceAtLeast(1f)))
-                else widthLimit) * st.zoom
+            fun baseWidth(g: io.github.karlagathon.signumpdf.pdf.PageGeom) =
+                if (readerIdle) minOf(widthLimit, heightLimit * (g.width / g.height.coerceAtLeast(1f))) else widthLimit
+            fun pageWidth(g: io.github.karlagathon.signumpdf.pdf.PageGeom) = baseWidth(g) * st.zoom
             val pageW = s.geoms.maxOfOrNull { pageWidth(it) } ?: widthLimit
-            val hScroll = rememberScrollState()
+            val zoomDensity = androidx.compose.ui.platform.LocalDensity.current
+            with(zoomDensity) {
+                zoomGeo.viewportPx = boxW.toPx()
+                zoomGeo.basePagePx = (s.geoms.maxOfOrNull { baseWidth(it) } ?: widthLimit).toPx()
+                zoomGeo.paddingPx = 16.dp.toPx()
+            }
             Box(Modifier.fillMaxSize().horizontalScroll(hScroll, enabled = st.zoom > 1.01f)) {
                 LazyColumn(
                     state = listState,

@@ -1,3 +1,32 @@
+SIGNUM PDF 1.2.2 (versionCode 18) – update, installs over 1.2.1 / 1.2.0 / 1.1.x (same SIGNUM key, same package, data kept)
+
+FIXES
+- Pinch-to-zoom in documents now stays between the fingers. Root cause: the viewer zoomed by widening the page
+  layout but never moved the scroll position, so every pinch grew towards the upper-left corner. The page point
+  under the finger midpoint is now captured and kept under the (moving) midpoint; two-finger pan is part of the
+  same movement and no longer added twice.
+- Pages no longer flash white while zooming: the last rendered picture of a page (any resolution) stays visible
+  until the sharper one is ready, and outdated render requests during a pinch are dropped instead of queued.
+- Scan preview zoom is anchored between the fingers as well.
+
+SCAN PREVIEW (new layout)
+- Document first: the whole page fills the screen, no scrolling to reach actions.
+- Bottom bar always visible: Share · Save (matte gold) · + Scan (continue in the same session).
+- Three-dot button on the right edge (collapsed by default): Crop, Rotate, Filters, Edit page.
+- Edit page opens a compact panel with four categories – Edit, Enhance, Manage, Export – one at a time:
+  crop, rotate left/right, cut, move earlier/later, rescan, remove page; filters; continue scanning, insert from
+  gallery, scan back side (ID cards), detect blank pages (with undo); save as PDF, share, JPG, PNG.
+- Filters & Enhance: large live preview of the chosen filter, thumbnails, Reset / Cancel / Apply. Nothing is
+  changed until Apply; the original photo is always kept.
+
+LIMITATIONS
+- Filter output quality and scanner calibration are unchanged in 1.2.2 (planned for 1.2.3).
+- Brightness/contrast sliders are not offered yet: the current scan engine has no such adjustment, and 1.2.2
+  does not add new image algorithms.
+- Double-tap zoom in documents still zooms from the top-left (pinch is fixed).
+- Zoom was verified by unit tests of the anchor math and the existing emulator tests; real phones are tested by
+  the owner.
+
 SIGNUM PDF 1.1.1 (versionCode 9) – maintenance update, installs over 1.1.0 / 1.0.x (same SIGNUM key, same package, data kept)
 
 FIXES

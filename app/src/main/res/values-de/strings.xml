@@ -1089,4 +1089,10 @@
     <string name="scan_continuous_mode">Fortlaufender Scan</string>
     <string name="scan_continuous_mode_sub">Mehrere Seiten scannen; mit Fertig die Vorschau öffnen.</string>
     <string name="new_text_does_not_fit">Der Text passt nicht auf die Seite. Schrift verkleinern oder in kleineren Blöcken einfügen.</string>
+    <string name="scan_more_tools">Weitere Werkzeuge</string>
+    <string name="scan_cat_edit">Bearbeiten</string>
+    <string name="scan_cat_enhance">Verbessern</string>
+    <string name="scan_cat_manage">Verwalten</string>
+    <string name="scan_cat_export">Exportieren</string>
+    <string name="scan_filters_enhance">Filter und Verbesserung</string>
 </resources>

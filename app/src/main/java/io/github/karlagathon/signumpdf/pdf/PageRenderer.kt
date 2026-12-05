@@ -35,6 +35,19 @@ class PageRenderer(val file: File) : Closeable {
 
     fun cached(page: Int, widthPx: Int): Bitmap? = cache.get("$page@$widthPx")
 
+    /**
+     * Best already-rendered bitmap of [page] at any resolution (closest to [widthPx]) so a page never shows
+     * white while its sharper render is pending (e.g. right after a pinch). Never renders.
+     */
+    fun cachedClosest(page: Int, widthPx: Int): Bitmap? {
+        cache.get("$page@$widthPx")?.let { return it }
+        val prefix = "$page@"
+        return cache.snapshot().entries
+            .filter { it.key.startsWith(prefix) && !it.value.isRecycled }
+            .minByOrNull { kotlin.math.abs((it.key.substring(prefix.length).toIntOrNull() ?: 0) - widthPx) }
+            ?.value
+    }
+
     suspend fun render(page: Int, widthPx: Int, heightPx: Int): Bitmap? = withContext(Dispatchers.IO) {
         val key = "$page@$widthPx"
         cache.get(key)?.let { return@withContext it }

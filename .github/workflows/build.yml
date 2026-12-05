@@ -236,7 +236,6 @@ jobs:
         run: |
           echo '3c3933f3f44202a0268399ee9bde5c19642e0302944b41336370fd6bd6166ac1  baseline-117/SIGNUM-PDF-v1.1.7-TEST.apk' | sha256sum -c
       - name: Download the accepted 1.2.0 upgrade baseline
-        if: github.ref_name == 'codex/1.2.1-workflow-enhancements' || github.ref_name == 'codex/1.2.1-scanner-quality' || github.ref_name == 'release-1.2.2-smart-workflow'
         uses: actions/download-artifact@v4
         with:
           github-token: ${{ github.token }}
@@ -244,7 +243,6 @@ jobs:
           name: signum-pdf-98
           path: baseline-120
       - name: Verify the accepted 1.2.0 upgrade baseline
-        if: github.ref_name == 'codex/1.2.1-workflow-enhancements' || github.ref_name == 'codex/1.2.1-scanner-quality' || github.ref_name == 'release-1.2.2-smart-workflow'
         run: |
           echo '552cbf956f46fb91650e5cd6ca3bc0f4b2c649990c4c934bcc879960280f792c  baseline-120/SIGNUM-PDF-v1.2.0-TEST.apk' | sha256sum -c
       - name: Build test APKs

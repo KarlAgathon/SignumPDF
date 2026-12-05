@@ -1090,4 +1090,10 @@
     <string name="scan_continuous_mode">Continuous Scan</string>
     <string name="scan_continuous_mode_sub">Capture multiple pages; tap Done to review.</string>
     <string name="new_text_does_not_fit">The text does not fit on this page. Reduce its size or insert it in smaller blocks.</string>
+    <string name="scan_more_tools">More tools</string>
+    <string name="scan_cat_edit">Edit</string>
+    <string name="scan_cat_enhance">Enhance</string>
+    <string name="scan_cat_manage">Manage</string>
+    <string name="scan_cat_export">Export</string>
+    <string name="scan_filters_enhance">Filters &amp; Enhance</string>
 </resources>

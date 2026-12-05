@@ -257,7 +257,6 @@ fun ScanScreen() {
     var blankCandidates by remember { mutableStateOf<List<Int>?>(null) }
     var removedBlanks by remember { mutableStateOf<List<ScanPage>?>(null) }
     var discardDialog by remember { mutableStateOf(false) }
-    var editor by remember { mutableStateOf(false) }
     var crop by remember { mutableStateOf(false) }
     var fullPreview by rememberSaveable { mutableStateOf(false) }
     var imageExport by remember { mutableStateOf<Boolean?>(null) }
@@ -620,7 +619,16 @@ fun ScanScreen() {
             App.back()
         } else leaveDialog = true
     }
-    BackHandler { if (fullPreview) fullPreview = false else exit() }
+    var toolsOpen by rememberSaveable { mutableStateOf(false) }
+    var toolsPanel by rememberSaveable { mutableStateOf(false) }
+    var toolsCategory by rememberSaveable { mutableIntStateOf(0) }
+    BackHandler {
+        when {
+            fullPreview -> fullPreview = false
+            toolsOpen -> toolsOpen = false
+            else -> exit()
+        }
+    }
     var rendered by remember(page) { mutableStateOf<ScanRender?>(null) }
     var previewFailed by remember(page) { mutableStateOf(false) }
     LaunchedEffect(page) {
@@ -647,7 +655,6 @@ fun ScanScreen() {
         }
     }
     val preview = rendered
-    val previewScroll = rememberScrollState()
     val enabled = preview != null && !capturing && App.busy == null && !pendingSave && imageExport == null
 
     if (fullPreview && page != null) {
@@ -687,61 +694,38 @@ fun ScanScreen() {
                 }
             }
         } else {
-            androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxWidth().weight(1f)) {
-                val viewport = maxHeight
-                val bitmap = preview?.bitmap
-                val ratio = if (bitmap == null) 0.82f else bitmap.width.toFloat() / bitmap.height
-                val imageHeight = minOf(viewport * 0.8f, (maxWidth - 20.dp).coerceAtLeast(1.dp) / ratio)
-                Column(Modifier.fillMaxSize().padding(bottom = 54.dp).verticalScroll(previewScroll).padding(horizontal = 10.dp)) {
-                    Box(Modifier.fillMaxWidth().height(imageHeight).clip(RoundedCornerShape(4.dp)),
-                        contentAlignment = Alignment.Center) {
-                        if (preview != null) Image(
-                            preview.bitmap.asImageBitmap(), stringResource(R.string.scan_preview_header),
-                            Modifier.fillMaxSize().clickable { fullPreview = true }.padding(8.dp).testTag("scan_expand_preview"),
-                            contentScale = ContentScale.Fit,
-                        )
-                        else Text(stringResource(if (previewFailed) R.string.scan_preview_failed else R.string.loading),
-                            color = colors.text, modifier = Modifier.padding(12.dp))
-                    }
-                    if (pages.size > 1) Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center) {
-                        Bigicon(Icons.AutoMirrored.Outlined.ArrowBack, stringResource(R.string.previous), selected > 0) { index = selected - 1 }
-                        Bigicon(Icons.AutoMirrored.Outlined.ArrowForward, stringResource(R.string.next), selected < pages.lastIndex) { index = selected + 1 }
-                    }
-                    if (preview?.fallback == true) Hint(stringResource(R.string.scan_gray_fallback))
-                    val filterLabel = scanFilterLabels[page.filter] ?: if (page.filter == ScanFilter.BW) R.string.scan_filter_bw else R.string.f_enhanced_colour
-                    Text(stringResource(if (preview?.fallback == true) R.string.scan_filter_gray else filterLabel),
-                        color = colors.accent, modifier = Modifier.padding(vertical = 8.dp))
-                    val idle = !capturing && App.busy == null && !pendingSave && imageExport == null
-                    if (page.kind == ScanKind.CARD && provider == ScannerProvider.SIGNUM) {
-                        SButton(stringResource(R.string.scan_card_back_btn), { capture(cardFront = page.file.absolutePath) },
-                            Modifier.fillMaxWidth(), enabled = idle)
-                    }
-                    val actions = listOf(
-                        ScanTile(Icons.Outlined.Share, R.string.share, "scan_share", enabled) { share() },
-                        ScanTile(Icons.Outlined.SaveAs, R.string.save_as, "scan_save", enabled) {
-                            pendingSave = true
-                            runCatching { save.launch(name()) }.onFailure { pendingSave = false; App.fail(it) }
-                        },
-                        ScanTile(Icons.Outlined.NoteAdd, R.string.scan_continue, "scan_continue", idle) { capture() },
-                        ScanTile(Icons.Outlined.PhotoCamera, R.string.scan_rescan, "scan_rescan", idle) { capture(selected) },
-                        ScanTile(Icons.Outlined.Tune, R.string.scan_filters, "scan_filters", idle) { filterDraft = page.filter },
-                        ScanTile(Icons.Outlined.Close, R.string.cancel, "scan_cancel", idle) { exit() },
-                    )
-                    Column(Modifier.fillMaxWidth().padding(bottom = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        actions.chunked(2).forEach { pair ->
-                            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                pair.forEach { action ->
-                                    ActionTile(action.icon, stringResource(action.label), action.run,
-                                        Modifier.weight(1f).testTag(action.tag), enabled = action.enabled)
-                                }
-                            }
-                        }
-                    }
-                }
-                val editLabel = stringResource(R.string.scan_edit_page)
-                SButton(editLabel, { editor = true }, Modifier.align(Alignment.BottomEnd).heightIn(min = 48.dp)
-                    .semantics { contentDescription = editLabel }, icon = Icons.Outlined.Edit, enabled = enabled)
+            val idle = !capturing && App.busy == null && !pendingSave && imageExport == null
+            // document first: the whole page fits the viewport; pinch zoom is anchored at the fingers
+            Box(Modifier.fillMaxWidth().weight(1f).clipToBounds()) {
+                if (preview != null) Box(Modifier.fillMaxSize().testTag("scan_expand_preview")) {
+                    ZoomImage(preview.bitmap, page) { if (toolsOpen) toolsOpen = false else fullPreview = true }
+                } else Text(stringResource(if (previewFailed) R.string.scan_preview_failed else R.string.loading),
+                    color = colors.text, modifier = Modifier.align(Alignment.Center).padding(12.dp))
+                ScanFloatingTools(toolsOpen, { toolsOpen = !toolsOpen }, listOf(
+                    ScanAction(Icons.Outlined.Crop, stringResource(R.string.crop), "scan_quick_crop", enabled) { toolsOpen = false; crop = true },
+                    ScanAction(Icons.AutoMirrored.Outlined.RotateRight, stringResource(R.string.scan_rot_right), "scan_quick_rotate", enabled) {
+                        commit(pages.toMutableList().apply { set(selected, page.copy(rotation = (page.rotation + 90) % 360)) }, selected)
+                    },
+                    ScanAction(Icons.Outlined.Tune, stringResource(R.string.scan_filters), "scan_filters", enabled) { toolsOpen = false; filterDraft = page.filter },
+                    ScanAction(Icons.Outlined.Edit, stringResource(R.string.scan_edit_page), "scan_page_tools", enabled) { toolsOpen = false; toolsPanel = true },
+                ), Modifier.align(Alignment.CenterEnd).padding(end = 8.dp))
             }
+            if (preview?.fallback == true) Text(stringResource(R.string.scan_gray_fallback), color = colors.text2,
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp))
+            if (pages.size > 1) Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center,
+                verticalAlignment = Alignment.CenterVertically) {
+                Bigicon(Icons.AutoMirrored.Outlined.ArrowBack, stringResource(R.string.previous), selected > 0) { index = selected - 1 }
+                Text(stringResource(R.string.scan_page_counter, selected + 1, pages.size), color = colors.text,
+                    modifier = Modifier.padding(horizontal = 12.dp))
+                Bigicon(Icons.AutoMirrored.Outlined.ArrowForward, stringResource(R.string.next), selected < pages.lastIndex) { index = selected + 1 }
+            }
+            ScanBottomBar(enabled, idle,
+                onShare = { share() },
+                onSave = {
+                    pendingSave = true
+                    runCatching { save.launch(name()) }.onFailure { pendingSave = false; App.fail(it) }
+                },
+                onScan = { capture() })
         }
     }
     if (googleError != null) SignumDialog(stringResource(R.string.t_scan), { googleError = null },
@@ -775,13 +759,28 @@ fun ScanScreen() {
             catch (failure: Exception) { App.fail(failure) }
             catch (failure: OutOfMemoryError) { App.fail(failure) }
         }
-        SignumDialog(stringResource(R.string.scan_filters), { filterDraft = null },
-            confirmLabel = stringResource(R.string.done), onConfirm = {
+        // large live preview of the selected (not yet applied) filter; obsolete renders are cancelled
+        var draftPreview by remember(page) { mutableStateOf<Bitmap?>(null) }
+        LaunchedEffect(page, draft) {
+            val choice = if (draft.isDocumentBw) ScanFilter.DOCUMENT_BW_EXPLICIT else draft
+            draftPreview = try {
+                withContext(Dispatchers.Default) { renderScanPage(page.copy(filter = choice), 900)?.bitmap }
+            } catch (failure: kotlinx.coroutines.CancellationException) { throw failure }
+            catch (_: Exception) { null } catch (_: OutOfMemoryError) { null }
+        }
+        SignumDialog(stringResource(R.string.scan_filters_enhance), { filterDraft = null },
+            confirmLabel = stringResource(R.string.apply), onConfirm = {
                 val filter = if (draft.isDocumentBw) ScanFilter.DOCUMENT_BW_EXPLICIT else draft
                 if (filter != page.filter) commit(pages.toMutableList().apply { set(selected, page.copy(filter = filter)) }, selected)
                 filterDraft = null
-            }) {
+            }, extraLabel = stringResource(R.string.reset), onExtra = { filterDraft = page.filter }) {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Box(Modifier.fillMaxWidth().height(260.dp).clip(RoundedCornerShape(8.dp)).background(colors.background),
+                    contentAlignment = Alignment.Center) {
+                    val big = draftPreview
+                    if (big != null) Image(big.asImageBitmap(), null, Modifier.fillMaxSize().padding(6.dp), contentScale = ContentScale.Fit)
+                    else Text(stringResource(R.string.loading), color = colors.text2)
+                }
                 ScanFilter.documentOrder.chunked(2).forEach { pair ->
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         pair.forEach { filter ->
@@ -836,59 +835,74 @@ fun ScanScreen() {
 
     }
 
-    if (page != null && editor) Dialog({ editor = false }, DialogProperties(usePlatformDefaultWidth = false)) {
-        Box(Modifier.fillMaxSize().clickable { editor = false }.windowInsetsPadding(WindowInsets.safeDrawing).padding(10.dp),
-            contentAlignment = Alignment.BottomEnd) {
-        Column(Modifier.fillMaxWidth(0.74f).background(colors.surface, RoundedCornerShape(14.dp))
-            .verticalScroll(rememberScrollState()).padding(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        fun update(next: ScanPage) { commit(pages.toMutableList().apply { set(selected, next) }, selected); editor = false }
-        fun move(to: Int) { commit(pages.toMutableList().apply { add(to, removeAt(selected)) }, to); editor = false }
-        SButton(stringResource(R.string.quick_gallery), {
-            editor = false
-            importImages.launch(arrayOf("image/*"))
-        }, Modifier.fillMaxWidth(), icon = Icons.Outlined.PhotoLibrary)
-        SButton(stringResource(R.string.crop), { editor = false; crop = true }, Modifier.fillMaxWidth().testTag("scan_edit_crop"), icon = Icons.Outlined.Crop)
-        SButton(stringResource(R.string.scan_rot_right), { update(page.copy(rotation = (page.rotation + 90) % 360)) }, Modifier.fillMaxWidth(), icon = Icons.AutoMirrored.Outlined.RotateRight)
-        SButton(stringResource(R.string.scan_rot_left), { update(page.copy(rotation = (page.rotation + 270) % 360)) }, Modifier.fillMaxWidth(), icon = Icons.AutoMirrored.Outlined.RotateLeft)
-        if (page.back == null) SButton(stringResource(R.string.scan_cut), {
-            val (left, right) = QuadDetector.splitBook(page.crop)
-            commit(pages.toMutableList().apply {
-                set(selected, page.copy(crop = left))
-                add(selected + 1, page.copy(crop = right))
-            }, selected)
-            editor = false
-        }, Modifier.fillMaxWidth(), icon = Icons.Outlined.ContentCut)
-        SButton(stringResource(R.string.detect_blank_pages), {
-            editor = false
-            val snapshot = pages
-            App.launchBusy(App.str(R.string.loading)) {
-                val candidates = withContext(Dispatchers.IO) {
-                    snapshot.indices.filter { i ->
-                        kotlinx.coroutines.currentCoroutineContext().ensureActive()
-                        val item = snapshot[i]
-                        item.back == null && io.github.karlagathon.signumpdf.scan.BlankScan.candidate(item.file)
+    if (page != null && toolsPanel) {
+        val idle = !capturing && App.busy == null && !pendingSave && imageExport == null
+        fun done() { toolsPanel = false }
+        fun update(next: ScanPage) { commit(pages.toMutableList().apply { set(selected, next) }, selected); done() }
+        fun move(to: Int) { commit(pages.toMutableList().apply { add(to, removeAt(selected)) }, to); done() }
+        val edit = buildList {
+            add(ScanAction(Icons.Outlined.Crop, stringResource(R.string.crop), "scan_edit_crop") { done(); crop = true })
+            add(ScanAction(Icons.AutoMirrored.Outlined.RotateRight, stringResource(R.string.scan_rot_right), "scan_rotate_right") { update(page.copy(rotation = (page.rotation + 90) % 360)) })
+            add(ScanAction(Icons.AutoMirrored.Outlined.RotateLeft, stringResource(R.string.scan_rot_left), "scan_rotate_left") { update(page.copy(rotation = (page.rotation + 270) % 360)) })
+            if (page.back == null) add(ScanAction(Icons.Outlined.ContentCut, stringResource(R.string.scan_cut), "scan_cut") {
+                val (left, right) = QuadDetector.splitBook(page.crop)
+                commit(pages.toMutableList().apply {
+                    set(selected, page.copy(crop = left))
+                    add(selected + 1, page.copy(crop = right))
+                }, selected)
+                done()
+            })
+            add(ScanAction(Icons.AutoMirrored.Outlined.ArrowBack, stringResource(R.string.move_earlier), "scan_move_earlier", selected > 0) { move(selected - 1) })
+            add(ScanAction(Icons.AutoMirrored.Outlined.ArrowForward, stringResource(R.string.move_later), "scan_move_later", selected < pages.lastIndex) { move(selected + 1) })
+            add(ScanAction(Icons.Outlined.PhotoCamera, stringResource(R.string.scan_rescan), "scan_rescan", idle) { done(); capture(selected) })
+            add(ScanAction(Icons.Outlined.Delete, stringResource(R.string.scan_remove_page), "scan_remove") { done(); discardDialog = true })
+        }
+        val enhance = listOf(
+            ScanAction(Icons.Outlined.Tune, stringResource(R.string.scan_filters), "scan_panel_filters") { done(); filterDraft = page.filter },
+        )
+        val manage = buildList {
+            add(ScanAction(Icons.Outlined.NoteAdd, stringResource(R.string.scan_continue), "scan_panel_continue", idle) { done(); capture() })
+            add(ScanAction(Icons.Outlined.PhotoLibrary, stringResource(R.string.quick_gallery), "scan_insert_gallery", idle) { done(); importImages.launch(arrayOf("image/*")) })
+            if (page.kind == ScanKind.CARD && provider == ScannerProvider.SIGNUM)
+                add(ScanAction(Icons.Outlined.PhotoCamera, stringResource(R.string.scan_card_back_btn), "scan_card_back", idle) { done(); capture(cardFront = page.file.absolutePath) })
+            add(ScanAction(Icons.Outlined.Description, stringResource(R.string.detect_blank_pages), "scan_detect_blank") {
+                done()
+                val snapshot = pages
+                App.launchBusy(App.str(R.string.loading)) {
+                    val candidates = withContext(Dispatchers.IO) {
+                        snapshot.indices.filter { i ->
+                            kotlinx.coroutines.currentCoroutineContext().ensureActive()
+                            val item = snapshot[i]
+                            item.back == null && io.github.karlagathon.signumpdf.scan.BlankScan.candidate(item.file)
+                        }
                     }
+                    if (pages === snapshot) blankCandidates = candidates
                 }
-                if (pages === snapshot) blankCandidates = candidates
+            })
+            removedBlanks?.let { previous -> add(ScanAction(Icons.AutoMirrored.Outlined.RotateLeft, stringResource(R.string.undo), "scan_undo_blank") { commit(previous, selected); done() }) }
+        }
+        val export = buildList {
+            add(ScanAction(Icons.Outlined.SaveAs, stringResource(R.string.save_as), "scan_save_as", enabled) {
+                done()
+                pendingSave = true
+                runCatching { save.launch(name()) }.onFailure { pendingSave = false; App.fail(it) }
+            })
+            add(ScanAction(Icons.Outlined.Share, stringResource(R.string.share), "scan_panel_share", enabled) { done(); share() })
+            for ((png, label) in listOf(false to R.string.scan_format_jpg, true to R.string.scan_format_png)) {
+                add(ScanAction(Icons.Outlined.Image, stringResource(label), if (png) "scan_export_png" else "scan_export_jpg", idle) {
+                    done()
+                    imageExport = png
+                    val extension = if (png) "png" else "jpg"
+                    exportImage.launch(name().substringBeforeLast('.') + ".$extension" to if (png) "image/png" else "image/jpeg")
+                })
             }
-        }, Modifier.fillMaxWidth())
-        removedBlanks?.let { previous ->
-            SButton(stringResource(R.string.undo), { commit(previous, selected); editor = false }, Modifier.fillMaxWidth())
         }
-        SButton(stringResource(R.string.scan_remove_page), { editor = false; discardDialog = true }, Modifier.fillMaxWidth(), icon = Icons.Outlined.Delete)
-        SButton(stringResource(R.string.move_earlier), { move(selected - 1) }, Modifier.fillMaxWidth(), icon = Icons.AutoMirrored.Outlined.ArrowBack, enabled = selected > 0)
-        SButton(stringResource(R.string.move_later), { move(selected + 1) }, Modifier.fillMaxWidth(), icon = Icons.AutoMirrored.Outlined.ArrowForward, enabled = selected < pages.lastIndex)
-        for ((png, label) in listOf(false to R.string.scan_format_jpg, true to R.string.scan_format_png)) {
-            SButton(stringResource(label), {
-                editor = false
-                imageExport = png
-                val extension = if (png) "png" else "jpg"
-                exportImage.launch(name().substringBeforeLast('.') + ".$extension" to if (png) "image/png" else "image/jpeg")
-            }, Modifier.fillMaxWidth(), icon = Icons.Outlined.Image)
-        }
-        SButton(stringResource(R.string.close), { editor = false }, Modifier.fillMaxWidth(), icon = Icons.Outlined.Close)
-        }
-        }
+        ScanToolsPanel(toolsCategory, { toolsCategory = it }, listOf(
+            stringResource(R.string.scan_cat_edit) to edit,
+            stringResource(R.string.scan_cat_enhance) to enhance,
+            stringResource(R.string.scan_cat_manage) to manage,
+            stringResource(R.string.scan_cat_export) to export,
+        ), onClose = { done() })
     }
     if (page != null && crop) Dialog({ crop = false }, DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
         CropScreen(page, onDone = { quad ->
@@ -906,7 +920,6 @@ private val scanFilterLabels = mapOf(
     ScanFilter.SCAN to R.string.f_enhanced_colour,
 )
 
-private data class ScanTile(val icon: ImageVector, val label: Int, val tag: String, val enabled: Boolean, val run: () -> Unit)
 
 @Composable
 private fun originalPreview(file: File, maxSide: Int): Bitmap? {
@@ -921,13 +934,23 @@ private fun originalPreview(file: File, maxSide: Int): Bitmap? {
 private fun ZoomImage(b: Bitmap, key: Any, onTap: () -> Unit) {
     var scale by remember(key) { mutableFloatStateOf(1f) }
     var offset by remember(key) { mutableStateOf(Offset.Zero) }
+    var area by remember { mutableStateOf(IntSize.Zero) }
     Image(
         b.asImageBitmap(), null,
-        Modifier.fillMaxSize().padding(8.dp)
+        Modifier.fillMaxSize().padding(8.dp).onSizeChanged { area = it }
             .pointerInput(key) {
-                detectTransformGestures { _, pan, zoom, _ ->
-                    scale = (scale * zoom).coerceIn(1f, 6f)
-                    offset = if (scale == 1f) Offset.Zero else offset + pan
+                // zoom stays anchored between the fingers (1.2.2): the point under the midpoint does not drift
+                detectTransformGestures { centroid, pan, zoom, _ ->
+                    val s1 = (scale * zoom).coerceIn(1f, 6f)
+                    offset = if (s1 <= 1f) Offset.Zero else Offset(
+                        io.github.karlagathon.signumpdf.ui.workspace.ZoomAnchor.clampCentered(
+                            io.github.karlagathon.signumpdf.ui.workspace.ZoomAnchor.centeredTranslation(offset.x, scale, s1, centroid.x, pan.x, area.width / 2f),
+                            s1, area.width.toFloat()),
+                        io.github.karlagathon.signumpdf.ui.workspace.ZoomAnchor.clampCentered(
+                            io.github.karlagathon.signumpdf.ui.workspace.ZoomAnchor.centeredTranslation(offset.y, scale, s1, centroid.y, pan.y, area.height / 2f),
+                            s1, area.height.toFloat()),
+                    )
+                    scale = s1
                 }
             }
             .pointerInput(key) {
