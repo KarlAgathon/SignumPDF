@@ -49,3 +49,12 @@ scanner chooser and document menu), upgrade from 1.1.1–1.1.7 and 1.2.0, releas
 
 ## Not executed (owner on real phones)
 Pinch/double-tap feel on 3–4 phones, 54-page PDF, TalkBack, real scanned forms with Smart Fill.
+
+## Run 181 (laptop runner, emulator API 34 x86_64, WHPX enabled)
+- https://github.com/KarlAgathon/SignumPDF/actions/runs/47646874040 — artifact `signum-pdf-181` (SIGNUM-PDF-v1.2.3-TEST.apk, TEST label, not Stable).
+- Build + 173 unit/engine tests: PASS. Signature: single SIGNUM certificate.
+- Instrumented device tests (DeviceSmokeTest, InteractionTest, Release111Test): PASS.
+- Upgrade in place with data kept: 1.1.1, 1.1.2, 1.1.3, 1.1.4, 1.1.5, 1.1.6, 1.1.7, 1.2.0, 1.2.2 → 1.2.3: all OK.
+- Release APK smoke: cold start, ACTION_VIEW via MediaStore, first-run language prompt: PASS (`emulator checks failed=0`).
+- Job marked failed only because the emulator screenshot artifact could not be uploaded (GitHub artifact storage quota full); test results above come from the job log.
+- Still open: real-phone test, scanner owner samples, native language review.
