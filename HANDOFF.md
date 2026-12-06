@@ -7,7 +7,8 @@ This release (on top of the tested 511626c baseline):
 - Scanner chooser redesign (icons, simple texts), brightness/contrast, double-tap zoom anchored,
   My personal data (11 fields, encrypted, lock), Smart Fill (detect → review → apply, SF table), grouped
   Document options panel, Tick/Cross marks, picture Replace/Flip/Opacity (also inside the PDF), default PDF app
-  setting, inline text editing with smart edit zoom and Match original font (TE01–TE15).
+  setting, inline text editing with smart edit zoom and Match original font (TE01–TE15), Shapes & symbols
+  panel and symbol properties (S01–S10).
 
 Next:
 - 1.2.3 scanner calibration (owner samples, local laptop build).

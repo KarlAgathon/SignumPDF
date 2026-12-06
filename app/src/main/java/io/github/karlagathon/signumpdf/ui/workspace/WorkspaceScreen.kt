@@ -241,6 +241,8 @@ fun WorkspaceScreen(scr: Screen.Workspace, st: WsState) {
         st.pendingField == null && st.selected == null && st.annotSel == null && st.nativeSel == null && st.nativeEdit == null
     var shapeMenu by remember { mutableStateOf(false) }
     var opacityMenu by remember { mutableStateOf(false) }
+    /** id of the shape / mark whose properties panel is open (1.2.2) */
+    var symbolPanel by remember { mutableStateOf<String?>(null) }
     var speaking by remember { mutableStateOf(false) }
     val speaker = remember { lazy { Speaker(ctx).also { sp -> sp.onState = { speaking = it } } } }
     androidx.compose.runtime.DisposableEffect(Unit) { onDispose { if (speaker.isInitialized()) speaker.value.shutdown() } }
@@ -858,8 +860,8 @@ fun WorkspaceScreen(scr: Screen.Workspace, st: WsState) {
         }
         /** graphical tick / cross for forms (1.2.2): a drawn mark, not a typed X; movable, resizable, colour, delete */
         fun placeMark(points: List<Float>) {
-            st.pendingPlace = Overlay(newId(), OverlayKind.INK, 0, 0f, 0f, 16f, 16f, color = st.shapeColor,
-                strokeWidth = maxOf(1.6f, st.shapeWidth), points = points, lockAspect = true)
+            st.pendingPlace = Overlay(newId(), OverlayKind.INK, 0, 0f, 0f, 16f, 16f, color = 0xFF000000.toInt(),
+                strokeWidth = 2f, points = points, lockAspect = true)
             App.toast(App.str(R.string.tap_to_place))
         }
 
@@ -1029,7 +1031,8 @@ fun WorkspaceScreen(scr: Screen.Workspace, st: WsState) {
                         Text(stringResource(R.string.native_image_hint), color = c.muted, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(horizontal = 8.dp))
                     }
                     sel != null -> {
-                        if (sel.kind != OverlayKind.INK && sel.kind != OverlayKind.REDACT) ToolButton(Icons.Outlined.Tune, stringResource(R.string.properties), { st.dialog = Dlg.Props(sel) })
+                        if (sel.kind in SYMBOL_KINDS) ToolButton(Icons.Outlined.Tune, stringResource(R.string.properties), { symbolPanel = sel.id })
+                        else if (sel.kind != OverlayKind.REDACT) ToolButton(Icons.Outlined.Tune, stringResource(R.string.properties), { st.dialog = Dlg.Props(sel) })
                         ToolButton(Icons.Outlined.FilterNone, stringResource(R.string.duplicate), {
                             st.add(sel.copy(id = newId(), cx = sel.cx + 12, cy = sel.cy + 12, points = sel.points.mapIndexed { i, v -> v + 12f }))
                         })
@@ -1109,22 +1112,24 @@ fun WorkspaceScreen(scr: Screen.Workspace, st: WsState) {
                                             if (s.info?.canModify == true && actions.redactionGate()) st.dialog = Dlg.NewText(-1,0f,0f,null)
                                         }, selected = st.tool == Tool.TEXT)
                                         BarItem.DRAW -> ToolButton(Icons.Outlined.Gesture, stringResource(R.string.draw), { st.tool = Tool.INK })
-                                        BarItem.SHAPE -> Box {
+                                        BarItem.SHAPE -> {
                                             ToolButton(Icons.Outlined.Square, stringResource(R.string.shape), { shapeMenu = true }, selected = st.tool in setOf(Tool.RECT, Tool.ELLIPSE, Tool.LINE, Tool.ARROW, Tool.TRIANGLE))
-                                            SMenu(shapeMenu, { shapeMenu = false }, listOf(
-                                                MenuEntry(App.str(R.string.rectangle)) { st.tool = Tool.RECT },
-                                                MenuEntry(App.str(R.string.ellipse)) { st.tool = Tool.ELLIPSE },
-                                                MenuEntry(App.str(R.string.line)) { st.tool = Tool.LINE },
-                                                MenuEntry(App.str(R.string.arrow)) { st.tool = Tool.ARROW },
-                                                MenuEntry(App.str(R.string.shape_rounded_rectangle)) { placeShapeVariant(OverlayKind.RECT, 140f, 80f, rounded = true) },
-                                                MenuEntry(App.str(R.string.shape_circle)) { placeShapeVariant(OverlayKind.ELLIPSE, 80f, 80f) },
-                                                MenuEntry(App.str(R.string.shape_dot_small)) { placeShapeVariant(OverlayKind.ELLIPSE, 6f, 6f, filled = true) },
-                                                MenuEntry(App.str(R.string.shape_dot_medium)) { placeShapeVariant(OverlayKind.ELLIPSE, 10f, 10f, filled = true) },
-                                                MenuEntry(App.str(R.string.shape_dot_large)) { placeShapeVariant(OverlayKind.ELLIPSE, 16f, 16f, filled = true) },
-                                                MenuEntry(App.str(R.string.triangle)) { st.tool = Tool.TRIANGLE },
-                                                MenuEntry(App.str(R.string.shape_tick)) { placeMark(listOf(0f, 9f, 6f, 16f, 16f, 0f)) },
-                                                MenuEntry(App.str(R.string.shape_cross)) { placeMark(listOf(0f, 0f, 16f, 16f, 8f, 8f, 16f, 0f, 0f, 16f)) },
-                                            ))
+                                            if (shapeMenu) ShapesPanel({ choice ->
+                                                when (choice) {
+                                                    ShapeChoice.TICK -> placeMark(listOf(0f, 9f, 6f, 16f, 16f, 0f))
+                                                    ShapeChoice.CROSS -> placeMark(listOf(0f, 0f, 16f, 16f, 8f, 8f, 16f, 0f, 0f, 16f))
+                                                    ShapeChoice.DOT_SMALL -> placeShapeVariant(OverlayKind.ELLIPSE, 6f, 6f, filled = true)
+                                                    ShapeChoice.DOT_MEDIUM -> placeShapeVariant(OverlayKind.ELLIPSE, 10f, 10f, filled = true)
+                                                    ShapeChoice.DOT_LARGE -> placeShapeVariant(OverlayKind.ELLIPSE, 16f, 16f, filled = true)
+                                                    ShapeChoice.RECTANGLE -> st.tool = Tool.RECT
+                                                    ShapeChoice.ROUNDED -> placeShapeVariant(OverlayKind.RECT, 140f, 80f, rounded = true)
+                                                    ShapeChoice.ELLIPSE -> st.tool = Tool.ELLIPSE
+                                                    ShapeChoice.CIRCLE -> placeShapeVariant(OverlayKind.ELLIPSE, 80f, 80f)
+                                                    ShapeChoice.TRIANGLE -> st.tool = Tool.TRIANGLE
+                                                    ShapeChoice.LINE -> st.tool = Tool.LINE
+                                                    ShapeChoice.ARROW -> st.tool = Tool.ARROW
+                                                }
+                                            }, { shapeMenu = false })
                                         }
                                         BarItem.NOTE -> ToolButton(Icons.Outlined.StickyNote2, stringResource(R.string.note), { st.tool = Tool.NOTE; App.toast(App.str(R.string.tap_to_place)) }, selected = st.tool == Tool.NOTE)
                                         BarItem.IMAGE -> ToolButton(Icons.Outlined.Image, stringResource(R.string.image), { pickImage.launch("image/*") })
@@ -1169,6 +1174,15 @@ fun WorkspaceScreen(scr: Screen.Workspace, st: WsState) {
 
     if (st.sheet) ActionsSheet(st, actions)
     WorkspaceDialogs(st, actions, listState, scope)
+    symbolPanel?.let { id ->
+        val start = s.current.overlays.firstOrNull { it.id == id }
+        if (start == null || start.kind !in SYMBOL_KINDS) symbolPanel = null
+        else SymbolPanel(start,
+            onLive = { st.live = it },
+            onDone = { done -> symbolPanel = null; st.live = null; if (done != start) st.update(done); st.selected = done.id },
+            onCancel = { symbolPanel = null; st.live = null },
+            onAdvanced = { cur -> symbolPanel = null; st.live = null; if (cur != start) st.update(cur); st.dialog = Dlg.Props(cur) })
+    }
 }
 
 @Composable

@@ -129,3 +129,38 @@ class TextEditMathTest {
         assertEquals(0, m.caretAt("", 10f, 0f, 0f, 10f, 5f, 5f))
     }
 }
+
+/** S04 – flip and rotation of symbols and shapes */
+class ShapeMathTest {
+    private val m = io.github.karlagathon.signumpdf.ui.workspace.ShapeMath
+
+    @Test fun arrowFlipsDirection() {
+        assertEquals(180f, m.flipRotation(0f, horizontal = true), 0.01f)
+        assertEquals(0f, m.flipRotation(0f, horizontal = false), 0.01f)
+        assertEquals(330f, m.flipRotation(30f, horizontal = false), 0.01f)
+        assertEquals(150f, m.flipRotation(30f, horizontal = true), 0.01f)
+    }
+
+    @Test fun triangleFlipsUpsideDown() {
+        assertEquals(180f, m.flipRotation(0f, horizontal = false, apexUp = true), 0.01f)
+        assertEquals(0f, m.flipRotation(0f, horizontal = true, apexUp = true), 0.01f)
+    }
+
+    @Test fun symmetricShapesMirrorTheirTurn() {
+        assertEquals(340f, m.flipRotation(20f, horizontal = true, symmetric = true), 0.01f)
+    }
+
+    @Test fun mirrorTickPoints() {
+        val tick = listOf(0f, 9f, 6f, 16f, 16f, 0f)
+        assertEquals(listOf(16f, 9f, 10f, 16f, 0f, 0f), m.mirrorPoints(tick, true))
+        assertEquals(listOf(0f, 7f, 6f, 0f, 16f, 16f), m.mirrorPoints(tick, false))
+        assertEquals(tick, m.mirrorPoints(m.mirrorPoints(tick, true), true))
+    }
+
+    @Test fun strokeLimitsAndBold() {
+        assertEquals(12f, m.clampStroke(40f), 0f)
+        assertEquals(0.5f, m.clampStroke(0.1f), 0f)
+        assertEquals(3.5f, m.bolder(2f, true), 0.001f)
+        assertEquals(12f, m.bolder(10f, true), 0f)
+    }
+}

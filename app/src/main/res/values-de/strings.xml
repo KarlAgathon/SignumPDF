@@ -1157,8 +1157,8 @@
     <string name="dm_group_document">Dokument</string>
     <string name="dm_group_tools">Werkzeuge &amp; Navigation</string>
     <string name="dm_group_view">Ansicht &amp; Verwaltung</string>
-    <string name="shape_tick">Häkchen ✓</string>
-    <string name="shape_cross">Kreuz ✗</string>
+    <string name="shape_tick">Häkchen</string>
+    <string name="shape_cross">Kreuz</string>
     <string name="replace_image">Ersetzen</string>
     <string name="flip_horizontal">Horizontal spiegeln</string>
     <string name="flip_vertical">Vertikal spiegeln</string>
@@ -1173,4 +1173,14 @@
     <string name="te_font_custom">Gewählte Schrift</string>
     <string name="te_pt">%1$s pt</string>
     <string name="te_keep_hint">Tippen Sie auf Fertig, um die Änderung zu behalten, oder auf Abbrechen, um sie zu verwerfen.</string>
+    <string name="sym_title">Formen &amp; Symbole</string>
+    <string name="sym_quick">Schnelle Zeichen</string>
+    <string name="sym_shapes">Formen</string>
+    <string name="sym_props">Symboleigenschaften</string>
+    <string name="sym_stroke">Linienstärke</string>
+    <string name="sym_thin">Dünn</string>
+    <string name="sym_normal">Normal</string>
+    <string name="sym_thick">Dick</string>
+    <string name="sym_size">Größe</string>
+    <string name="sym_rotate">Drehen</string>
 </resources>

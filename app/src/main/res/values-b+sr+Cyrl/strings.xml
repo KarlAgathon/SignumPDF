@@ -1157,8 +1157,8 @@
     <string name="dm_group_document">Документ</string>
     <string name="dm_group_tools">Алати и навигација</string>
     <string name="dm_group_view">Приказ и управљање</string>
-    <string name="shape_tick">Квачица ✓</string>
-    <string name="shape_cross">Крстић ✗</string>
+    <string name="shape_tick">Квачица</string>
+    <string name="shape_cross">Крстић</string>
     <string name="replace_image">Замени</string>
     <string name="flip_horizontal">Обрни водоравно</string>
     <string name="flip_vertical">Обрни усправно</string>
@@ -1173,4 +1173,14 @@
     <string name="te_font_custom">Изабрани фонт</string>
     <string name="te_pt">%1$s pt</string>
     <string name="te_keep_hint">Додирните Готово да задржите измену или Откажи да је одбаците.</string>
+    <string name="sym_title">Облици и симболи</string>
+    <string name="sym_quick">Брзе ознаке</string>
+    <string name="sym_shapes">Облици</string>
+    <string name="sym_props">Својства симбола</string>
+    <string name="sym_stroke">Дебљина линије</string>
+    <string name="sym_thin">Танко</string>
+    <string name="sym_normal">Нормално</string>
+    <string name="sym_thick">Дебело</string>
+    <string name="sym_size">Величина</string>
+    <string name="sym_rotate">Ротација</string>
 </resources>

@@ -14,7 +14,10 @@ NEW
 - My personal data: first/last name, date and place of birth, street, house number, postal code, city, country,
   phone, email (+ your own extra rows). Stored only on the phone, encrypted; protected by the app lock if set.
 - Document options: one compact panel with three groups (Document, Tools & navigation, View & management).
-- Fill & Sign: graphical Tick ✓ and Cross ✗ marks.
+- Shapes & symbols: a new panel with icons – quick marks first (Tick, Cross, small/medium/large Dot), then
+  Rectangle, Rounded, Ellipse, Circle, Triangle, Line, Arrow. Marks are drawn, not typed. Their properties:
+  line thickness (thin/normal/thick or exact pt, Bold = thicker), size, rotation, flip, colour, opacity,
+  Reset / Cancel / Done (one undo step).
 - Pictures: Replace, Flip horizontally / vertically and Opacity – for inserted pictures and for pictures that are
   part of the PDF itself.
 - Scanner choice: new, simpler screen with clear icons and plain texts.

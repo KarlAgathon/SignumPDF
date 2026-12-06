@@ -81,3 +81,17 @@ checks are done by the owner.
 
 Not supported (honest): underline of text that is part of the PDF (only for text objects); exact pre-save prediction
 of whether the original font has every new glyph (the result is reported after saving).
+
+## Smart symbols & shape editor addendum S01–S10
+| Case | Status | Where / note |
+|---|---|---|
+| S01 all shapes with icon + label, quick marks first | done – Shapes & symbols panel: Tick, Cross, Dot S/M/L, then Rectangle, Rounded, Ellipse, Circle, Triangle, Line, Arrow (vector icons) | SymbolsUi.kt ShapesPanel |
+| S02 marks inserted where tapped at any zoom | done – existing placement in page points; mark stays selected | WorkspaceScreen place / placeMark |
+| S03 stroke independent of size, saved | done – thickness 0.5–12 pt + thin/normal/thick + bold (thicker line); size 25–400 % | SymbolPanel |
+| S04 rotate and flip persist | done – rotation 0–359°, flip H/V via rotation/point mirroring (saved with the existing rotation/points export) | ShapeMath, flipOverlay; ShapeMathTest |
+| S05 colour / opacity; filled dots | done – palette + opacity; filled dots show size/colour/opacity, no stroke controls | SymbolPanel |
+| S06 duplicate, delete, undo/redo, cancel/reset | done – Done = one history step, Cancel discards, Reset returns to opening values; duplicate/delete in the object toolbar | – |
+| S07 export / print / reopen | existing export path for shapes and ink (rotation, alpha) | PdfEngine overlays |
+| S08 regressions | CI run | TEST_EVIDENCE.md |
+| S09 locales, small screens, accessibility | done – new labels in 5 languages, 48 dp tiles, adaptive 3–5 columns, scrollable panels | strings.xml |
+| S10 protected PDFs | existing restrictions (canModify) apply to placing and editing | – |

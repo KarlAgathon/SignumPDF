@@ -1158,8 +1158,8 @@
     <string name="dm_group_document">Document</string>
     <string name="dm_group_tools">Tools &amp; navigation</string>
     <string name="dm_group_view">View &amp; management</string>
-    <string name="shape_tick">Tick ✓</string>
-    <string name="shape_cross">Cross ✗</string>
+    <string name="shape_tick">Tick</string>
+    <string name="shape_cross">Cross</string>
     <string name="replace_image">Replace</string>
     <string name="flip_horizontal">Flip horizontally</string>
     <string name="flip_vertical">Flip vertically</string>
@@ -1174,4 +1174,14 @@
     <string name="te_font_custom">Custom font</string>
     <string name="te_pt">%1$s pt</string>
     <string name="te_keep_hint">Tap Done to keep the change or Cancel to discard it.</string>
+    <string name="sym_title">Shapes &amp; symbols</string>
+    <string name="sym_quick">Quick marks</string>
+    <string name="sym_shapes">Shapes</string>
+    <string name="sym_props">Symbol properties</string>
+    <string name="sym_stroke">Line thickness</string>
+    <string name="sym_thin">Thin</string>
+    <string name="sym_normal">Normal</string>
+    <string name="sym_thick">Thick</string>
+    <string name="sym_size">Size</string>
+    <string name="sym_rotate">Rotate</string>
 </resources>

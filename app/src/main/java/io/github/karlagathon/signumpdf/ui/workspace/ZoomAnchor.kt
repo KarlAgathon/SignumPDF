@@ -88,6 +88,40 @@ object TextEditMath {
     }
 }
 
+/** Pure geometry for symbols and shapes (1.2.2): flip, rotation, stroke presets. */
+object ShapeMath {
+    const val STROKE_MIN = 0.5f
+    const val STROKE_MAX = 12f
+    val STROKE_PRESETS = floatArrayOf(1f, 2f, 4f)   // thin / normal / thick
+
+    fun norm(deg: Float): Float = ((deg % 360f) + 360f) % 360f
+
+    /**
+     * New rotation after mirroring an object turned by [rotation] degrees. [apexUp] = the object points "up" when
+     * not rotated (triangle); line-like and symmetric objects point along the box (0°).
+     * Mirroring a direction φ: horizontally → 180° − φ, vertically → −φ.
+     */
+    fun flipRotation(rotation: Float, horizontal: Boolean, apexUp: Boolean = false, symmetric: Boolean = false): Float {
+        if (symmetric) return norm(-rotation)
+        val phi = if (apexUp) rotation - 90f else rotation
+        val mirrored = if (horizontal) 180f - phi else -phi
+        return norm(if (apexUp) mirrored + 90f else mirrored)
+    }
+
+    /** Mirrors freehand points (x0,y0,x1,y1,…) inside their own bounding box. */
+    fun mirrorPoints(points: List<Float>, horizontal: Boolean): List<Float> {
+        if (points.size < 4) return points
+        val xs = points.filterIndexed { i, _ -> i % 2 == 0 }; val ys = points.filterIndexed { i, _ -> i % 2 == 1 }
+        val sx = xs.min() + xs.max(); val sy = ys.min() + ys.max()
+        return points.mapIndexed { i, v -> if (horizontal && i % 2 == 0) sx - v else if (!horizontal && i % 2 == 1) sy - v else v }
+    }
+
+    fun clampStroke(w: Float): Float = w.coerceIn(STROKE_MIN, STROKE_MAX)
+
+    /** "Bold" for a drawn mark = a thicker line, never a font weight */
+    fun bolder(w: Float, bold: Boolean): Float = clampStroke(if (bold) w * 1.75f else w / 1.75f)
+}
+
 /** Pinch anchor captured at gesture start or when the number of fingers changes. */
 data class PinchAnchor(val page: Int, val dy: Float, val u: Float)
 
