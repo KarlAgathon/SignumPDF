@@ -46,4 +46,5 @@ for k in window_animation_scale transition_animation_scale animator_duration_sca
   adb shell settings put global "$k" 0
 done
 
-bash .github/scripts/emulator-tests.sh
+# Git Bash would rewrite device paths like /sdcard/... into C:/Program Files/Git/sdcard/...
+MSYS_NO_PATHCONV=1 MSYS2_ARG_CONV_EXCL="*" bash .github/scripts/emulator-tests.sh

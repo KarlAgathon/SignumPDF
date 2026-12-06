@@ -64,11 +64,11 @@ check_upgrade() {
 }
 if [ -n "$RAPK" ]; then
   if git fetch -q origin apk-drop-out 2>/dev/null; then
-    rm -f /tmp/prev.apk
+    rm -f "$OUT/prev.apk"
     for p in $(git ls-tree --name-only FETCH_HEAD | sort); do
-      case "$p" in *.apk) git show "FETCH_HEAD:$p" > /tmp/prev.apk ;; *.apk.part*) git show "FETCH_HEAD:$p" >> /tmp/prev.apk ;; esac
+      case "$p" in *.apk) git show "FETCH_HEAD:$p" > "$OUT/prev.apk" ;; *.apk.part*) git show "FETCH_HEAD:$p" >> "$OUT/prev.apk" ;; esac
     done
-    check_upgrade /tmp/prev.apk 1.1.1 "$OUT/upgrade.txt"
+    check_upgrade "$OUT/prev.apk" 1.1.1 "$OUT/upgrade.txt"; rm -f "$OUT/prev.apk"
   else
     echo "::error::SIGNUM 1.1.1 upgrade baseline unavailable"
     FAIL=1
@@ -96,9 +96,9 @@ if [ -n "$RAPK" ]; then
   adb exec-out screencap -p > "$OUT/screenshots/20_release_home.png"
   # open a real PDF through Android's MediaStore content URI (ACTION_VIEW), as another app would
   adb push app/src/androidTest/assets/sample.docx /sdcard/Download/smoke.docx >/dev/null 2>&1 || true
-  cp "$OUT/../dist/engine-output/docx.pdf" /tmp/smoke.pdf 2>/dev/null || cp app/build/test-output/docx.pdf /tmp/smoke.pdf 2>/dev/null || true
-  if [ -f /tmp/smoke.pdf ]; then
-    adb push /tmp/smoke.pdf /sdcard/Download/smoke.pdf >/dev/null
+  cp "$OUT/../dist/engine-output/docx.pdf" "$OUT/smoke.pdf" 2>/dev/null || cp app/build/test-output/docx.pdf "$OUT/smoke.pdf" 2>/dev/null || true
+  if [ -f "$OUT/smoke.pdf" ]; then
+    adb push "$OUT/smoke.pdf" /sdcard/Download/smoke.pdf >/dev/null
     sleep 4
     ID=$(adb shell content query --uri content://media/external/file --projection _id --where "_display_name=\'smoke.pdf\'" | grep -o "_id=[0-9]*" | head -1 | cut -d= -f2)
     echo "media id: $ID"
