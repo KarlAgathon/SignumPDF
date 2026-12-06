@@ -1,3 +1,36 @@
+# SIGNUM 1.2.3 – Mandatory Completion (owner decision 06.12.2026), original IDs 01–23
+
+Build: TEST only (`SIGNUM-PDF-v1.2.3-TEST.apk`), never Stable before all gates. 1.2.3 is free: no ads, trial, paywall,
+billing SDK or licence lock. Status: **IMPLEMENTED** / **PARTIAL** / **BLOCKED** / **DEFERRED** (17 only).
+Evidence: laptop runner runs 182–188, branch `ci-evidence/release-1.2.3` (build/ + emulator/), copies in
+`C:\SIGNUM-evidence\run-N`. Synthetic data only; owner reference screenshots are not committed.
+
+| ID | Item | Status | Diff (commit / files) | Test | Screenshot | Blocker / limitation |
+|---|---|---|---|---|---|---|
+| 01 | Scanner calibration | PARTIAL | bbdcb62 (contrast gate, per-channel paper, ambiguous edges); 7d49714 `scan/CaptureCountdown.kt`, `ui/scan/CameraScan.kt` (3-2-1, reset on motion/edge loss, one capture) | ScanCalibrationTest, Release123CompletionTest (countdown) | – (camera not available on emulator) | Real scan samples and a real phone are needed for calibration and the Adobe Scan comparison; no quality claim without them |
+| 02 | Bottom navigation | IMPLEMENTED | bbdcb62 – icons 24→31 dp (+30 %), bar 68→76 dp, labels/colours kept, targets ≥48 dp | InteractionTest (nav) | emulator home screenshots | Large font scale only checked on emulator |
+| 03 | Smart Update | BLOCKED (code IMPLEMENTED) | 7d49714 `update/SmartUpdate.kt`, `update/UpdateUi.kt`, Manifest REQUEST_INSTALL_PACKAGES + UpdateInstallReceiver, `UPDATE_MANIFEST_URL`/`RELEASE_CERT_SHA256` | Release123CompletionTest (https only, sha256, cert pin, package, no downgrade, minSdk, stable channel) | – | **Owner:** authorised distribution endpoint (https manifest, no token in APK). Without it the updater stays off (`configured = false`), nothing is invented. Play flavour later uses Play updates |
+| 04 | Profile & Smart Fill | IMPLEMENTED | 7d49714 `ui/settings/ProfileScreen.kt` (empty state icon + Add profile + privacy text, hint Skip/Don't show again), Settings opens Profile directly | upgrade checks 1.1.1–1.2.2 (data kept) | emulator profile screenshot | – |
+| 05 | Document options & info | IMPLEMENTED | 7d49714 `io/DocLocation.kt`, WorkspaceDialogs Info rows (location, Open folder only where Android allows, Copy location, content URI fallback) | Release123CompletionTest (DocLocation) | – | Open folder depends on the file provider (cloud URIs show the fallback) |
+| 06 | Unified dialog | IMPLEMENTED | `Components.kt` SignumDialog icon, `HelpTipHost`, `App.helpTip`, Settings › Reset help tips | unit + device tests use SignumDialog | 60–63 | Critical warnings never hideable |
+| 07 | Floating draw panel | IMPLEMENTED | `ui/workspace/DrawPanel.kt`, WsState pen prefs + opacity, `rememberPen()` | InteractionTest (draw) | emulator draw screenshot | – |
+| 08 | Smart Fill floating menu | IMPLEMENTED | `SmartFillDialog.kt` (panel, right side, inset, own rows, Custom text pinned), `WorkspacePanels.kt` | Release123FormTest | 61 | – |
+| 09 | Professional localization | PARTIAL | 4bfad6d (107 new strings × 18), `docs/localization-review-1.2.3.md` | check_localization.py, parity unit test | – | **Native-speaker review** missing; automated parity is not proof of natural language |
+| 10 | 18 languages | IMPLEMENTED | d41df9d…7964ca1, 9334b99, 724472b (all 18 with flags, Arabic = Saudi Arabia, sr = Cyrillic, RTL) | language dropdown device test (19 entries incl. system) | language list screenshot | Native review as in 09 |
+| 11 | Code quality & architecture | PARTIAL | 5b89b1a (WorkspaceScreen split: method was over the ART compiler limit), FormEngine as one form model, lint errors 4→0 | lint gate, unit tests | – | Full audit: see `docs/audit-1.2.3.md`; no rewrite of working modules |
+| 12 | Document safety & recovery | PARTIAL | form changes written to a new file and checked (`FormEngine.check`) before replacing the session draft; existing draft/recovery and Save as kept; XFA/signature warnings kept | FormEngineTest, pypdf `tools/verify_form_outputs.py` | – | Storage-full / URI revoke only reviewed in code, not provoked on a device |
+| 13 | Performance & memory | PARTIAL | `Release123PerfTest`, perf_app in emulator-tests.sh, bounded caches | perf.txt (120 pages: open ≈0.8 s, jump through all ≈1.9 s) | – | Emulator numbers only; thresholds to be agreed with owner after a real-phone baseline |
+| 14 | Privacy & security | PARTIAL | BouncyCastle 1.80 (CVE-2025-8916), network only CloudAi (consent) + SmartUpdate (off without endpoint), receiver not exported | Release110Test network audit | – | See `docs/audit-1.2.3.md`; offline test on a real phone pending |
+| 15 | Tablet & accessibility | PARTIAL | 840 dp readable widths, panels with adaptive height/scroll, content descriptions on new controls, RTL | emulator only | – | No physical tablet / TalkBack test |
+| 16 | Stable release validation | PARTIAL | build.yml: lint gate (0 errors), form reader gate, Stable naming only when all gates pass, debug never Stable, laptop copies when artifact storage is full | runs 182–188 | – | Physical phone test, native review, owner approval; artifact quota full (deleting old artifacts needs owner approval) |
+| 17 | Licence & Google Play | DEFERRED | – | – | – | Owner decision: 1.2.4 |
+| 18 | Default PDF app | IMPLEMENTED | `SettingsScreen.kt` DefaultPdfSection near Updates/About, Android settings + instructions fallback, never forced | – | settings screenshot | WhatsApp/e-mail/browser hand-off only on a real phone |
+| 19 | Smart Fill continuous mode | IMPLEMENTED | WorkspaceScreen `startSmartRun/runStep/nextField`, `FormPanels.kt` SmartFillRunPanel (Apply & Next, Skip, Custom text, Done), real /V values | Release123FormTest, FormEngineTest | 61 | Unknown fields → manual or skip, never guessed |
+| 20 | Text & field interaction | IMPLEMENTED | onTap routing (explicit tool > field > text object > PDF text), FieldEditor with keyboard by field type, checkbox/radio toggle, ChoicePicker, read-only refused; original text selection menu unchanged | Release123FormTest a–e, InteractionTest | 60, 62 | Signature fields open the existing signature workflow |
+| 21 | Boundary protection & precision | IMPLEMENTED | `PageBounds.kt` (move/resize/rotate stay on page, resize stops at largest fitting size), PrecisionPad 0.1/1/5 mm, ±1°, hold-repeat, paste/copy-to-pages fit check (shrink/skip) | Release123CompletionTest, InteractionTest pinch/drag | 63 | "Keep inside page: off" not added (not approved) |
+| 22 | Workflow / Done | IMPLEMENTED | tap next field commits, tap outside commits, new tool ends previous, Done ends session, Back closes IME/panel first | Release123FormTest | – | Done is no longer needed between fields (tap the next field) |
+| 23 | Advanced PDF & form editing | IMPLEMENTED | `pdf/FormEngine.kt` Edit Form: add/remove/move/resize/duplicate fields, radio groups, properties, unique names, no orphans | FormEngineTest, pypdf check (22 fields, no orphans) | 62, 63 | XFA, signed and permission-locked forms refused unchanged; widget removal does not remove drawn page graphics |
+
 # SIGNUM 1.2.3 – requirements status (candidate, versionCode 21)
 
 Baseline: 1.2.2 commit b119731 (run 168, versionCode 20). 1.2.3 branch `release-1.2.3`. Status per the master package:

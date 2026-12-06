@@ -662,10 +662,14 @@ fun WorkspaceScreen(scr: Screen.Workspace, st: WsState) {
         if (s.info?.canModify != true) { st.dialog = Dlg.Restricted; return }
         App.launchBusy(App.str(R.string.applying)) {
             try {
-                var result = ""
-                s.commitNative(label = io.github.karlagathon.signumpdf.data.HistoryLabel(label)) { a, b -> result = op(a, b) }
-                st.formSelectKey = selectAfter?.invoke(result)
-                if (st.formSelectKey == null) st.formSel = null
+                var pending: String? = null
+                // the selection target is known before the new revision is published, so the revision effect picks it up
+                s.commitNative(label = io.github.karlagathon.signumpdf.data.HistoryLabel(label)) { a, b ->
+                    pending = selectAfter?.invoke(op(a, b)); st.formSelectKey = pending
+                }
+                val want = pending
+                if (want == null) { st.formSel = null; st.formSelectKey = null }
+                else st.widgetsNow()?.firstOrNull { it.key == want }?.let { st.formSel = it; st.formSelectKey = null }
             } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (e: Throwable) { st.formLive = null; fieldFailed(e) }
         }
     }

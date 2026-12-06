@@ -6,6 +6,7 @@ import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.performScrollToIndex
@@ -86,6 +87,8 @@ class Release123FormTest {
         ui { App.openFile(fixture(), "SIGNUM_Form_Test.pdf") { s -> id = s.id; App.go(Screen.Workspace(s.id, WsMode.VIEW)) } }
         rule.waitUntil(30_000) { id != null && App.top is Screen.Workspace }
         Thread.sleep(2500); rule.waitForIdle()
+        // a tap is routed to a form field only once the fields of the current revision are known
+        rule.waitUntil(20_000) { io.github.karlagathon.signumpdf.ui.workspace.WsStateRegistry.find(id!!)?.widgetsNow() != null }
         if (startPage > 0) {
             rule.onNode(androidx.compose.ui.test.hasScrollToIndexAction()).performScrollToIndex(startPage)
             rule.waitForIdle(); Thread.sleep(1500)
@@ -94,9 +97,19 @@ class Release123FormTest {
     }
 
     private fun page(n: Int = 1) = rule.onNodeWithContentDescription("Page $n")
-    private fun k(n: Int = 1) = page(n).fetchSemanticsNode().size.width / 595.28f
-    /** a point in display space of the fixture (PDF y up → display y down) */
-    private fun tapPdf(x: Float, yPdf: Float, n: Int = 1) { val s = k(n); page(n).performTouchInput { click(Offset(x * s, (841.89f - yPdf) * s)) }; rule.waitForIdle() }
+    /**
+     * A point in display space of the fixture (PDF y up → display y down), tapped where the page really is on screen:
+     * the fill session zooms the page out (fit whole page), so the visible scale and position are used, not the
+     * unscaled layout size.
+     */
+    private fun tapPdf(x: Float, yPdf: Float, n: Int = 1) {
+        rule.waitForIdle(); Thread.sleep(600) // zoom animation settles
+        val node = page(n).fetchSemanticsNode()
+        val s = node.boundsInRoot.width / 595.28f
+        val p = node.positionInRoot
+        rule.onRoot().performTouchInput { click(Offset(p.x + x * s, p.y + (841.89f - yPdf) * s)) }
+        rule.waitForIdle()
+    }
     private fun values(id: String) = FormEngine.widgets(Sessions.get(id)!!.current.rev).groupBy { it.field }
     private fun waitValue(id: String, field: String, v: String) = waitFields(id, "$field should be '$v'") { it[field]?.first()?.value == v }
 

@@ -1,5 +1,5 @@
 SIGNUM PDF 1.2.3 (versionCode 21) – CANDIDATE, update over 1.2.2 (same SIGNUM key, data kept). Not Stable until
-the owner's scanner samples and real-phone checks are done.
+all gates pass: real-phone checks, scanner samples, native language review and owner approval.
 
 NEW
 - 18 app languages: English, German, Bosnian, Croatian, Serbian (Cyrillic) plus Turkish, Arabic (right-to-left),
@@ -21,10 +21,31 @@ SCANNER (calibrated on synthetic test pages – real-world benchmark pending own
   the suggestion instead of picking one silently. Continuous capture is unchanged (no new AutoScan).
 - Benchmark harness and test matrix: docs/scanner-benchmark/MANIFEST.md, tools/scanner_benchmark/benchmark.py.
 
-NOT IN 1.2.3 (owner decisions pending or not found)
-- No in-app updater exists in SIGNUM, so there was nothing to audit; none was added (offline app, no automatic
-  publication).
-- Profile semantics and continuous Smart Fill interaction were not changed – the package says to ask first.
+FORMS (real PDF form fields – the value is written into the field, not placed on top)
+- Tap a field to type: the keyboard matches the field (numbers, phone, e-mail); check boxes and radio buttons
+  toggle, lists and drop-downs open their choices, read-only fields cannot be changed.
+- Tap the next field to keep what you typed – no Done between fields. Done ends the whole session.
+- Smart Fill once: Apply & Next goes field by field (also to the next page), with Skip, Custom text and Done.
+  Unknown fields are never guessed; filled fields are not overwritten without asking.
+- Edit form (Forms › Edit form): add text, multi-line, check box, radio group, drop-down, list, date and number
+  fields; move, resize, duplicate, delete, properties. Unique names, radio groups stay intact, no orphan fields.
+  Signed, permission-locked and XFA forms are not changed.
+
+EDITING
+- Objects stay on the page: moving, resizing and rotating stop at the page edge. Precision pad: 0.1 / 1 / 5 mm and
+  1° steps, hold to repeat. Paste and Copy to pages check the size first and offer to shrink or skip.
+- Draw opens its own floating panel (pen, marker, brush, thickness, colour, opacity); last choices are remembered.
+- Smart Fill menu is a floating panel on the right; Custom text is always reachable.
+
+APP
+- Scanner: visible 3-2-1 countdown before an automatic shot; it restarts when the page moves.
+- Profile: empty screen with Add profile and a privacy note; optional Smart Fill hint after the first profile.
+- Document Info shows where the file is stored, with Open folder (where Android allows it) and Copy location.
+- Settings: Default PDF app and Updates are near About; Reset help tips; help dialogs can be hidden per tool.
+- Every language in the selector has a flag (Arabic: Saudi Arabia).
+- Smart Update is built in but stays off until an official update channel is set (only signed Stable builds,
+  checksum and certificate checked, Android always asks before installing).
+- 1.2.3 is free: no ads, no trial, no paywall.
 
 SIGNUM PDF 1.2.2 (versionCode 20) – update, installs over 1.2.2 test builds (18, 19), 1.2.1, 1.2.0 and 1.1.x (same SIGNUM key, data kept)
 
