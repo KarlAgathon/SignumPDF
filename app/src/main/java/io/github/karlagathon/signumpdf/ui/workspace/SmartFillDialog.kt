@@ -414,8 +414,12 @@ fun SmartFillMenu(pick: SmartPick, onChoice: (SfChoice) -> Unit, onDismiss: () -
     }
     val rest = (if (spot?.checkbox == true) marks + values + listOf(SfChoice.Signature, SfChoice.Stamp)
         else values + listOf(SfChoice.Signature, SfChoice.Stamp) + marks) + saved
-    androidx.compose.material3.DropdownMenu(true, onDismiss,
-        Modifier.widthIn(min = 250.dp, max = 330.dp).background(c.surface).testTag("smart_fill_menu")) {
+    // 1.2.3 item 08: a floating panel (placed by the workspace on the side away from the field), every entry in its
+    // own row, only the list scrolls, Custom text pinned below it and never covered
+    androidx.compose.foundation.layout.Column(
+        Modifier.clip(RoundedCornerShape(16.dp)).background(c.surface).border(1.dp, MatteGoldWs, RoundedCornerShape(16.dp))
+            .padding(vertical = 8.dp).testTag("smart_fill_menu"),
+    ) {
         Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp), verticalAlignment = Alignment.CenterVertically) {
             Text(stringResource(R.string.sf_menu_title), color = c.text, style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f))
             androidx.compose.foundation.layout.Box(Modifier.size(44.dp).clip(androidx.compose.foundation.shape.CircleShape)
@@ -434,7 +438,7 @@ fun SmartFillMenu(pick: SmartPick, onChoice: (SfChoice) -> Unit, onDismiss: () -
                 modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp))
             Text(stringResource(R.string.sf_menu_other), color = c.text2, style = MaterialTheme.typography.labelMedium,
                 modifier = Modifier.padding(horizontal = 12.dp, vertical = 2.dp))
-            Column(Modifier.heightIn(max = 280.dp).verticalScroll(androidx.compose.foundation.rememberScrollState())) {
+            Column(Modifier.weight(1f, fill = false).verticalScroll(androidx.compose.foundation.rememberScrollState())) {
                 rest.filter { it != recommended }.forEach { ch -> SfChoiceRow(ch, false) { onChoice(ch) } }
             }
         }

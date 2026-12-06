@@ -14,6 +14,7 @@ import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Box
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.ui.input.pointer.positionChanged
 import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress
@@ -28,6 +29,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.OpenInFull
+import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material.icons.outlined.RotateRight
 import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
@@ -100,6 +102,17 @@ class PageCallbacks(
     val onNativeDone: () -> Unit = {},
     val onObjectGesture: (Boolean) -> Unit = {},
     val onSelEnd: () -> Unit = {},
+    /** 1.2.3: a plain tap on an added text object (page coordinates of the tap) – edits it unless "Select object" */
+    val onOverlayTap: (id: String, x: Float, y: Float) -> Unit = { _, _, _ -> },
+    /** 1.2.3 Fill Form: text typed into a real form field, and the keyboard's Next / Done */
+    val onFieldText: (String) -> Unit = {},
+    val onFieldNext: () -> Unit = {},
+    /** 1.2.3 Fill Form: the value(s) picked in a dropdown / list field; null = closed without a choice */
+    val onChoice: (io.github.karlagathon.signumpdf.pdf.FormWidget, List<String>?) -> Unit = { _, _ -> },
+    /** 1.2.3 Edit Form: a field widget picked, moved live, and released at its new rectangle */
+    val onFormSelect: (io.github.karlagathon.signumpdf.pdf.FormWidget) -> Unit = {},
+    val onFormLive: (RectF2) -> Unit = {},
+    val onFormCommit: (RectF2) -> Unit = {},
 )
 
 /** One page: rendered bitmap (derived data) + editable layers positioned in page points × scale. */
@@ -130,6 +143,14 @@ fun PageView(
     selectEnabled: Boolean = true,
     dragSelect: Boolean = false,
     selMenu: (@Composable () -> Unit)? = null,
+    fieldEdit: FieldEdit? = null,
+    /** Edit Form: every widget of this page outlined; the selected one can be moved and resized */
+    formOutlines: List<io.github.karlagathon.signumpdf.pdf.FormWidget>? = null,
+    formSel: io.github.karlagathon.signumpdf.pdf.FormWidget? = null,
+    formLive: RectF2? = null,
+    choicePick: io.github.karlagathon.signumpdf.pdf.FormWidget? = null,
+    /** the field Smart Fill is asking about: gold frame */
+    focusField: RectF2? = null,
 ) {
     val c = LocalSignum.current
     val density = LocalDensity.current
@@ -313,6 +334,14 @@ fun PageView(
                     })
                 })
         }
+        if (focusField != null) Canvas(Modifier.fillMaxSize()) {
+            drawRect(Color(0xFFC6A66B), topLeft = Offset(focusField.left * scale - 4f, focusField.top * scale - 4f),
+                size = androidx.compose.ui.geometry.Size(focusField.width * scale + 8f, focusField.height * scale + 8f),
+                style = Stroke(2.5.dp.toPx()))
+        }
+        if (formOutlines != null) FormEditLayer(index, formOutlines, formSel, formLive, scale, cbState)
+        if (fieldEdit != null && fieldEdit.w.page == index) FieldEditor(fieldEdit, scale, cbState)
+        if (choicePick != null && choicePick.page == index) ChoicePicker(choicePick, scale, cbState)
         if (newText != null && newText.page == index) NewTextEditor(newText, geom, scale, cbState)
         if (nativeEdit != null && nativeEdit.page == index) NativeEditor(nativeEdit, scale, cbState)
         // Smart Fill menu anchored at the tapped field (it opens above or below, as space allows)
@@ -470,6 +499,160 @@ private fun NewTextEditor(d: NewTextDraft, geom: PageGeom, scale: Float,
     }
 }
 
+/**
+ * Typing into a real form field (1.2.3 item 20): the standard Android keyboard opens at once, with the keyboard type
+ * the field's metadata allows (email, phone, number); max length, multi-line and the field's font size are respected.
+ * The box covers the field so the old appearance is not seen twice; the value becomes the field's /V on commit.
+ */
+@Composable
+private fun FieldEditor(e: FieldEdit, scale: Float, cb: androidx.compose.runtime.State<PageCallbacks>) {
+    val density = LocalDensity.current
+    val c = LocalSignum.current
+    val w = e.w
+    val focus = remember(w.key) { androidx.compose.ui.focus.FocusRequester() }
+    val keyboard = androidx.compose.ui.platform.LocalSoftwareKeyboardController.current
+    var field by remember(w.key) { mutableStateOf(androidx.compose.ui.text.input.TextFieldValue(e.text,
+        androidx.compose.ui.text.TextRange(e.text.length))) }
+    val b = w.bounds
+    val boxH = b.height
+    val pt = when {
+        w.fontSize > 0f -> w.fontSize
+        w.multiline -> 10f
+        else -> (boxH * 0.62f).coerceIn(6f, 14f)
+    }
+    val sizeSp = with(density) { (pt * scale).toSp() }
+    LaunchedEffect(w.key) {
+        androidx.compose.runtime.withFrameNanos { }
+        focus.requestFocus()
+        keyboard?.show()
+    }
+    val type = when (w.keyboard) {
+        io.github.karlagathon.signumpdf.pdf.FieldKeyboard.EMAIL -> androidx.compose.ui.text.input.KeyboardType.Email
+        io.github.karlagathon.signumpdf.pdf.FieldKeyboard.PHONE -> androidx.compose.ui.text.input.KeyboardType.Phone
+        io.github.karlagathon.signumpdf.pdf.FieldKeyboard.NUMBER -> androidx.compose.ui.text.input.KeyboardType.Number
+        else -> androidx.compose.ui.text.input.KeyboardType.Text
+    }
+    Box(Modifier.offset { IntOffset((b.left * scale).roundToInt(), (b.top * scale).roundToInt()) }
+        .requiredSize(with(density) { (b.width * scale).toDp() }, with(density) { (b.height * scale).toDp() })
+        .background(Color.White).border(1.5.dp, Color(0xFFC6A66B))
+        .testTag("form_field_editor")) {
+        androidx.compose.foundation.text.BasicTextField(
+            value = field,
+            onValueChange = { v ->
+                val limited = if (w.maxLen > 0 && v.text.length > w.maxLen) v.copy(text = v.text.take(w.maxLen),
+                    selection = androidx.compose.ui.text.TextRange(minOf(v.selection.end, w.maxLen))) else v
+                val clean = if (!w.multiline && limited.text.contains('\n')) limited.copy(text = limited.text.replace("\n", " ")) else limited
+                field = clean; cb.value.onFieldText(clean.text)
+            },
+            singleLine = !w.multiline,
+            textStyle = androidx.compose.ui.text.TextStyle(color = Color.Black, fontSize = sizeSp,
+                platformStyle = androidx.compose.ui.text.PlatformTextStyle(includeFontPadding = false)),
+            cursorBrush = androidx.compose.ui.graphics.SolidColor(Color.Black),
+            keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(keyboardType = type,
+                imeAction = if (w.multiline) androidx.compose.ui.text.input.ImeAction.Default else androidx.compose.ui.text.input.ImeAction.Next,
+                autoCorrectEnabled = w.keyboard == io.github.karlagathon.signumpdf.pdf.FieldKeyboard.TEXT && !w.password),
+            keyboardActions = androidx.compose.foundation.text.KeyboardActions(onNext = { cb.value.onFieldNext() }),
+            visualTransformation = if (w.password) androidx.compose.ui.text.input.PasswordVisualTransformation() else androidx.compose.ui.text.input.VisualTransformation.None,
+            modifier = Modifier.fillMaxSize().padding(horizontal = 2.dp).focusRequester(focus).testTag("form_field_input"),
+        )
+        if (w.maxLen > 0) androidx.compose.material3.Text("${field.text.length}/${w.maxLen}", color = c.muted,
+            style = androidx.compose.material3.MaterialTheme.typography.labelSmall,
+            modifier = Modifier.align(Alignment.BottomEnd).padding(1.dp))
+    }
+}
+
+/** Dropdown / list field: its own choices; a multi-select list keeps the menu open until OK. */
+@Composable
+private fun ChoicePicker(w: io.github.karlagathon.signumpdf.pdf.FormWidget, scale: Float, cb: androidx.compose.runtime.State<PageCallbacks>) {
+    val c = LocalSignum.current
+    val current = w.value.split('\n').filter { it.isNotEmpty() }
+    val picked = remember(w.key) { mutableStateListOf<String>().apply { addAll(current) } }
+    Box(Modifier.offset { IntOffset((w.bounds.left * scale).roundToInt(), (w.bounds.bottom * scale).roundToInt()) }.size(1.dp)) {
+        androidx.compose.material3.DropdownMenu(true, { cb.value.onChoice(w, if (w.multiSelect) picked.toList() else null) },
+            containerColor = c.surface2, border = androidx.compose.foundation.BorderStroke(1.dp, c.accent),
+            shape = androidx.compose.foundation.shape.RoundedCornerShape(12.dp),
+            modifier = Modifier.widthIn(min = 220.dp, max = 360.dp).testTag("form_choice_menu")) {
+            w.options.forEachIndexed { i, opt ->
+                val export = w.exportOptions.getOrNull(i) ?: opt
+                val on = opt in picked || export in picked
+                androidx.compose.material3.DropdownMenuItem(
+                    text = { androidx.compose.material3.Text(opt.ifBlank { "—" }, color = c.text) },
+                    trailingIcon = if (on) ({ Icon(Icons.Outlined.Check, null, tint = c.accent) }) else null,
+                    onClick = {
+                        if (w.multiSelect) { if (on) { picked.remove(opt); picked.remove(export) } else picked.add(opt) }
+                        else cb.value.onChoice(w, listOf(opt))
+                    },
+                    modifier = Modifier.heightIn(min = 48.dp).testTag("form_choice_item"),
+                )
+            }
+            if (w.multiSelect) androidx.compose.material3.DropdownMenuItem(
+                text = { androidx.compose.material3.Text(stringResource(R.string.ok), color = c.accent) },
+                onClick = { cb.value.onChoice(w, picked.toList()) }, modifier = Modifier.heightIn(min = 48.dp))
+        }
+    }
+}
+
+/**
+ * Edit Form (1.2.3 item 23): dashed frames on every real field; the selected widget moves 1:1 with the finger and
+ * resizes from its corner handle. Geometry is committed once on release (kept inside the page by the engine).
+ */
+@Composable
+private fun FormEditLayer(index: Int, widgets: List<io.github.karlagathon.signumpdf.pdf.FormWidget>,
+                          sel: io.github.karlagathon.signumpdf.pdf.FormWidget?, live: RectF2?, scale: Float,
+                          cb: androidx.compose.runtime.State<PageCallbacks>) {
+    val c = LocalSignum.current
+    val density = LocalDensity.current
+    val sNow = rememberUpdatedState(scale)
+    Canvas(Modifier.fillMaxSize()) {
+        val dash = PathEffect.dashPathEffect(floatArrayOf(10f, 6f))
+        widgets.forEach { w ->
+            if (sel != null && w.key == sel.key) return@forEach
+            drawRect(Color(0xFFC6A66B), Offset(w.bounds.left * scale, w.bounds.top * scale),
+                androidx.compose.ui.geometry.Size(w.bounds.width * scale, w.bounds.height * scale), style = Stroke(1.5.dp.toPx(), pathEffect = dash))
+        }
+    }
+    // tap targets for picking a widget
+    widgets.forEach { w ->
+        if (sel != null && w.key == sel.key) return@forEach
+        Box(Modifier.offset { IntOffset((w.bounds.left * scale).roundToInt(), (w.bounds.top * scale).roundToInt()) }
+            .requiredSize(with(density) { (w.bounds.width * scale).toDp() }, with(density) { (w.bounds.height * scale).toDp() })
+            .pointerInput(w.key) { detectTapGestures(onTap = { cb.value.onFormSelect(w) }) }
+            .testTag("form_edit_widget"))
+    }
+    if (sel != null && sel.page == index) {
+        val r = live ?: sel.bounds
+        val curR = rememberUpdatedState(r)
+        var work by remember(sel.key) { mutableStateOf<RectF2?>(null) }
+        val wDp = with(density) { (r.width * scale).toDp() }; val hDp = with(density) { (r.height * scale).toDp() }
+        Box(Modifier.offset { IntOffset((r.left * scale).roundToInt(), (r.top * scale).roundToInt()) }
+            .requiredSize(wDp, hDp).border(2.dp, c.handle).background(c.handle.copy(alpha = 0.10f))
+            .pointerInput(sel.key) {
+                detectDragGestures(
+                    onDragStart = { work = curR.value },
+                    onDrag = { ch, d -> ch.consume(); val b = work ?: curR.value
+                        work = RectF2(b.left + d.x / sNow.value, b.top + d.y / sNow.value, b.right + d.x / sNow.value, b.bottom + d.y / sNow.value)
+                        cb.value.onFormLive(work!!) },
+                    onDragEnd = { work?.let { cb.value.onFormCommit(it) }; work = null },
+                    onDragCancel = { work = null },
+                )
+            }.testTag("form_edit_selected"))
+        Box(Modifier.offset { IntOffset((r.right * scale).roundToInt() - with(density) { 15.dp.roundToPx() },
+            (r.bottom * scale).roundToInt() - with(density) { 15.dp.roundToPx() }) }
+            .size(30.dp).background(c.handle, CircleShape)
+            .semantics { contentDescription = "resize" }
+            .pointerInput(sel.key) {
+                detectDragGestures(
+                    onDragStart = { work = curR.value },
+                    onDrag = { ch, d -> ch.consume(); val b = work ?: curR.value
+                        work = RectF2(b.left, b.top, (b.right + d.x / sNow.value).coerceAtLeast(b.left + 6f), (b.bottom + d.y / sNow.value).coerceAtLeast(b.top + 6f))
+                        cb.value.onFormLive(work!!) },
+                    onDragEnd = { work?.let { cb.value.onFormCommit(it) }; work = null },
+                    onDragCancel = { work = null },
+                )
+            }, contentAlignment = Alignment.Center) { Icon(Icons.Outlined.OpenInFull, null, tint = Color.White, modifier = Modifier.size(16.dp)) }
+    }
+}
+
 private fun rot(dx: Float, dy: Float, deg: Float): Pair<Float, Float> {
     val r = Math.toRadians(deg.toDouble()); val cs = cos(r).toFloat(); val sn = sin(r).toFloat()
     return (dx * cs - dy * sn) to (dx * sn + dy * cs)
@@ -506,8 +689,12 @@ private fun OverlayBox(o: Overlay, scale: Float, selected: Boolean, cb: androidx
                 .pointerInput(o.id) {
                     // one finger moves 1:1 with the finger; two fingers pinch to resize and twist to rotate
                     awaitEachGesture {
-                        awaitFirstDown(requireUnconsumed = false)
-                        cb.value.onSelect(cur.value.id); cb.value.onObjectGesture(true)
+                        val down = awaitFirstDown(requireUnconsumed = false)
+                        // 1.2.3: an added text is edited by a plain tap; it is selected as an object by dragging it,
+                        // by a long press, or when "Select object" is on (decided by the workspace on the tap)
+                        val textObject = cur.value.kind == OverlayKind.TEXT
+                        if (!textObject || selected) cb.value.onSelect(cur.value.id)
+                        cb.value.onObjectGesture(true)
                         var moved = 0f
                         var active = false
                         var held = Offset.Zero
@@ -517,7 +704,10 @@ private fun OverlayBox(o: Overlay, scale: Float, selected: Boolean, cb: androidx
                             if (!active) { held += pan }
                             val turn = if (ev.changes.count { it.pressed } >= 2) ev.calculateRotation() else 0f
                             moved += pan.getDistance()
-                            if (!active && (moved > viewConfiguration.touchSlop || zoom != 1f)) { active = true; pan = held } // include the slop: 1:1 with the finger
+                            if (!active && (moved > viewConfiguration.touchSlop || zoom != 1f)) {
+                                active = true; pan = held // include the slop: 1:1 with the finger
+                                if (textObject && !selected) cb.value.onSelect(cur.value.id)
+                            }
                             if (active) {
                                 val b = work ?: cur.value
                                 val (dx, dy) = rot(pan.x / sNow.value, pan.y / sNow.value, b.rotation)
@@ -530,7 +720,19 @@ private fun OverlayBox(o: Overlay, scale: Float, selected: Boolean, cb: androidx
                                 ev.changes.forEach { if (it.positionChanged()) it.consume() }
                             }
                             // a plain tap on an object only selects it; the page must not treat it as a tap too
-                            if (!active && ev.changes.none { it.pressed }) ev.changes.forEach { it.consume() }
+                            if (!active && ev.changes.none { it.pressed }) {
+                                ev.changes.forEach { it.consume() }
+                                if (textObject) {
+                                    val up = ev.changes.firstOrNull { it.id == down.id }
+                                    val held = (up?.uptimeMillis ?: down.uptimeMillis) - down.uptimeMillis
+                                    if (held >= viewConfiguration.longPressTimeoutMillis) cb.value.onSelect(cur.value.id)
+                                    else {
+                                        val o0 = cur.value
+                                        val p = up?.position ?: down.position
+                                        cb.value.onOverlayTap(o0.id, o0.cx - o0.w / 2 + p.x / sNow.value, o0.cy - o0.h / 2 + p.y / sNow.value)
+                                    }
+                                }
+                            }
                         } while (ev.changes.any { it.pressed })
                         work?.let { cb.value.onCommit(it) }; work = null
                         cb.value.onObjectGesture(false)

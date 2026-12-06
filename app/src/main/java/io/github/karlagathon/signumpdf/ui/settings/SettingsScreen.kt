@@ -14,6 +14,8 @@ import androidx.compose.material.icons.outlined.Shield
 import androidx.compose.material.icons.outlined.Save
 import androidx.compose.material.icons.outlined.Translate
 import androidx.compose.material.icons.outlined.Info
+import androidx.compose.material.icons.outlined.PictureAsPdf
+import androidx.compose.material.icons.outlined.SystemUpdate
 import androidx.compose.runtime.saveable.rememberSaveable
 import io.github.karlagathon.signumpdf.ui.components.CategoryRow
 import io.github.karlagathon.signumpdf.ui.components.SelectEntry
@@ -85,6 +87,9 @@ fun SettingsScreen() {
         Triple(R.string.backup, Icons.Outlined.Save, R.string.backup_restore),
         Triple(R.string.ai_summary, Icons.Outlined.Translate, R.string.translate),
         Triple(R.string.diag_title, Icons.Outlined.Info, R.string.diag_recording),
+        // 1.2.3 item 18: its own entry near the end, next to Updates and About (not first)
+        Triple(R.string.default_pdf_title, Icons.Outlined.PictureAsPdf, R.string.default_pdf_sub),
+        Triple(R.string.updates_title, Icons.Outlined.SystemUpdate, R.string.updates_sub),
         Triple(R.string.about, Icons.Outlined.Info, R.string.licenses),
     )
     BackHandler(enabled = section != null) { section = null }
@@ -93,14 +98,15 @@ fun SettingsScreen() {
         Column(Modifier.weight(1f).windowInsetsPadding(WindowInsets.navigationBars).verticalScroll(rememberScrollState()).padding(horizontal = Dims.margin, vertical = 8.dp)) {
             if (section == null) Column(Modifier.padding(vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 sections.forEach { (title, icon, subtitle) ->
-                    CategoryRow(icon, stringResource(title), stringResource(subtitle), Modifier.testTag("settings_section_$title")) { section = title }
+                    CategoryRow(icon, stringResource(title), stringResource(subtitle), Modifier.testTag("settings_section_$title")) {
+                        // 1.2.3 item 04: Profile and Backup open their screen directly (no in-between "Profile" button)
+                        if (title == R.string.profile || title == R.string.backup) App.go(Screen.ProfileSection(title)) else section = title
+                    }
                 }
             }
             if (section == R.string.diag_title) io.github.karlagathon.signumpdf.diagnostics.DiagnosticsScreen()
-            if (section == R.string.profile || section == R.string.backup) {
-                val label = if (section == R.string.backup) R.string.backup else R.string.profile
-                SButton(stringResource(label), { App.go(Screen.ProfileSection(label)) }, Modifier.fillMaxWidth())
-            }
+            if (section == R.string.default_pdf_title) DefaultPdfSection()
+            if (section == R.string.updates_title) io.github.karlagathon.signumpdf.update.UpdateSection()
             if (section == R.string.nav_scan) Hint(stringResource(R.string.scanner_google_sub))
             if (section == R.string.appearance) {
             SectionTitle(stringResource(R.string.appearance))
@@ -111,6 +117,12 @@ fun SettingsScreen() {
             }
 
             SwitchRow(stringResource(R.string.night_view), stringResource(R.string.night_view_sub), Prefs.nightView) { Prefs.putNightView(it) }
+
+            // 1.2.3 item 06: optional help tips that were hidden with "Don't show again" come back here
+            SectionTitle(stringResource(R.string.help_tips))
+            Hint(stringResource(R.string.help_tips_sub))
+            SButton(stringResource(R.string.help_tips_reset), { Prefs.resetTips(); App.toast(App.str(R.string.help_tips_reset_done)) },
+                Modifier.fillMaxWidth().testTag("help_tips_reset"), enabled = Prefs.hiddenTips.isNotEmpty())
 
             SectionTitle(stringResource(R.string.language))
             run {
@@ -134,15 +146,6 @@ fun SettingsScreen() {
             SButton(stringResource(R.string.open_print_settings), {
                 runCatching { ctx.startActivity(Intent(Settings.ACTION_PRINT_SETTINGS)) }.onFailure { App.toast(App.str(R.string.print_settings_unavailable)) }
             }, Modifier.fillMaxWidth())
-
-            // 1.2.2: SIGNUM as default PDF app – only through Android's own, user-confirmed settings, never silently
-            SectionTitle(stringResource(R.string.default_pdf_title))
-            Hint(stringResource(R.string.default_pdf_help))
-            SButton(stringResource(R.string.default_pdf_open), {
-                runCatching { ctx.startActivity(Intent(Settings.ACTION_MANAGE_DEFAULT_APPS_SETTINGS)) }
-                    .recoverCatching { ctx.startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, android.net.Uri.parse("package:" + ctx.packageName))) }
-                    .onFailure { App.toast(App.str(R.string.print_settings_unavailable)) }
-            }, Modifier.fillMaxWidth().testTag("default_pdf_open"))
 
             }
             if (section == R.string.my_signatures) {
@@ -254,4 +257,74 @@ fun SettingsScreen() {
         }
         fontNotices.forEach { Text(it, color = c.text2, modifier = Modifier.padding(vertical = 8.dp)) }
     }
+}
+
+/** Which app opens PDFs now: SIGNUM, another app (name), or none chosen yet. */
+internal sealed interface PdfDefault {
+    data object Signum : PdfDefault
+    data object None : PdfDefault
+    data class Other(val label: String, val pkg: String) : PdfDefault
+}
+
+internal fun pdfDefault(ctx: android.content.Context): PdfDefault {
+    val probe = Intent(Intent.ACTION_VIEW).setDataAndType(android.net.Uri.parse("content://io.github.karlagathon.signumpdf.probe/doc.pdf"), "application/pdf")
+    val r = runCatching {
+        if (Build.VERSION.SDK_INT >= 33) ctx.packageManager.resolveActivity(probe, android.content.pm.PackageManager.ResolveInfoFlags.of(android.content.pm.PackageManager.MATCH_DEFAULT_ONLY.toLong()))
+        else @Suppress("DEPRECATION") ctx.packageManager.resolveActivity(probe, android.content.pm.PackageManager.MATCH_DEFAULT_ONLY)
+    }.getOrNull()?.activityInfo ?: return PdfDefault.None
+    return when (r.packageName) {
+        ctx.packageName -> PdfDefault.Signum
+        "android", "com.android.internal.app", "com.google.android.permissioncontroller" -> PdfDefault.None
+        else -> if (r.name.contains("Resolver", ignoreCase = true) || r.name.contains("Chooser", ignoreCase = true)) PdfDefault.None
+            else PdfDefault.Other(r.loadLabel(ctx.packageManager).toString(), r.packageName)
+    }
+}
+
+/**
+ * Default PDF app (1.2.3 item 18). Android lets only the user choose the default; SIGNUM never sets it silently.
+ * Shows the current state, opens a small test PDF through Android's own "Open with" (Always / Just once) and, when
+ * another app is the default, that app's settings where its defaults can be cleared.
+ */
+@Composable
+private fun DefaultPdfSection() {
+    val c = LocalSignum.current
+    val ctx = LocalContext.current
+    var state by remember { mutableStateOf(pdfDefault(ctx)) }
+    val owner = androidx.compose.ui.platform.LocalLifecycleOwner.current
+    androidx.compose.runtime.DisposableEffect(owner) {
+        val obs = androidx.lifecycle.LifecycleEventObserver { _, e -> if (e == androidx.lifecycle.Lifecycle.Event.ON_RESUME) state = pdfDefault(ctx) }
+        owner.lifecycle.addObserver(obs)
+        onDispose { owner.lifecycle.removeObserver(obs) }
+    }
+    SectionTitle(stringResource(R.string.default_pdf_title))
+    Panel(Modifier.fillMaxWidth()) {
+        Text(when (val s = state) {
+            PdfDefault.Signum -> stringResource(R.string.default_pdf_is_signum)
+            PdfDefault.None -> stringResource(R.string.default_pdf_none)
+            is PdfDefault.Other -> stringResource(R.string.default_pdf_other, s.label)
+        }, color = c.text, modifier = Modifier.testTag("default_pdf_state"))
+    }
+    Hint(stringResource(R.string.default_pdf_help))
+    SButton(stringResource(R.string.default_pdf_try), {
+        // a tiny local PDF, offered to Android's own "Open with" – the user picks SIGNUM and "Always"
+        runCatching {
+            val dir = File(ctx.cacheDir, "share").apply { mkdirs() }
+            val f = File(dir, "signum-default-test.pdf")
+            if (!f.exists()) io.github.karlagathon.signumpdf.pdf.PdfTools.textToPdf(ctx.getString(R.string.default_pdf_test_text), f)
+            val uri = androidx.core.content.FileProvider.getUriForFile(ctx, ctx.packageName + ".files", f)
+            ctx.startActivity(Intent(Intent.ACTION_VIEW).setDataAndType(uri, "application/pdf")
+                .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK))
+        }.onFailure { App.toast(App.str(R.string.default_pdf_unavailable)) }
+    }, Modifier.fillMaxWidth().testTag("default_pdf_try"))
+    (state as? PdfDefault.Other)?.let { other ->
+        SButton(stringResource(R.string.default_pdf_clear_other, other.label), {
+            runCatching { ctx.startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, android.net.Uri.parse("package:" + other.pkg))) }
+                .onFailure { App.toast(App.str(R.string.default_pdf_unavailable)) }
+        }, Modifier.fillMaxWidth().testTag("default_pdf_clear_other"))
+    }
+    SButton(stringResource(R.string.default_pdf_open), {
+        runCatching { ctx.startActivity(Intent(Settings.ACTION_MANAGE_DEFAULT_APPS_SETTINGS)) }
+            .recoverCatching { ctx.startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, android.net.Uri.parse("package:" + ctx.packageName))) }
+            .onFailure { App.toast(App.str(R.string.default_pdf_unavailable)) }
+    }, Modifier.fillMaxWidth().testTag("default_pdf_open"), outlined = false)
 }

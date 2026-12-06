@@ -44,6 +44,8 @@ import androidx.compose.material.icons.automirrored.outlined.MenuBook
 import androidx.compose.material.icons.automirrored.outlined.Redo
 import androidx.compose.material.icons.automirrored.outlined.Undo
 import androidx.compose.material.icons.outlined.Check
+import androidx.compose.material.icons.outlined.AddBox
+import androidx.compose.material.icons.outlined.OpenWith
 import androidx.compose.material.icons.outlined.Crop
 import androidx.compose.material.icons.outlined.FileDownload
 import androidx.compose.material.icons.outlined.SaveAs
@@ -239,7 +241,10 @@ fun WorkspaceScreen(scr: Screen.Workspace, st: WsState) {
     var fullScreen by rememberSaveable(s.id) { mutableStateOf(false) }
     val readerIdle = st.mode != WsMode.REDACT && st.tool == Tool.SELECT && !showEditingTools &&
         st.textSel == null && st.inlineEdit == null && !st.placingText && st.pendingPlace == null &&
-        st.pendingField == null && st.selected == null && st.annotSel == null && st.nativeSel == null && st.nativeEdit == null
+        st.pendingField == null && st.selected == null && st.annotSel == null && st.nativeSel == null && st.nativeEdit == null &&
+        !st.fillSession && st.sfRun == null && !st.formEditMode
+    /** page layout: a fill session keeps the layout that was active when it started (no jumps) */
+    val fitWholePage = readerIdle || (st.fillSession && st.fillFit)
     var shapeMenu by remember { mutableStateOf(false) }
     var opacityMenu by remember { mutableStateOf(false) }
     /** id of the shape / mark whose properties panel is open (1.2.2) */
@@ -272,6 +277,144 @@ fun WorkspaceScreen(scr: Screen.Workspace, st: WsState) {
         if (zoomGeo.focus(page, xPt, yPt, g.width, a.second, a.first)) st.zoom = a.first
     }
     actions.onEditZoom = { page, x, y, pt -> autoZoomFor(page, x, y, pt) }
+
+    // ---------------- 1.2.3 one interaction controller for real form fields (items 19, 20, 22, 23)
+    LaunchedEffect(s.current.rev) {
+        val rev = s.current.rev
+        if (st.formWidgets[rev.name] == null) {
+            val list = withContext(Dispatchers.IO) { runCatching { io.github.karlagathon.signumpdf.pdf.FormEngine.widgets(rev) }.getOrDefault(emptyList()) }
+            st.formWidgets[rev.name] = list
+            st.lastWidgets = list
+        } else st.lastWidgets = st.formWidgets[rev.name].orEmpty()
+        // keep the Edit Form selection on the same widget after an edit (or drop it when it is gone)
+        val want = st.formSelectKey ?: st.formSel?.key
+        st.formSel = want?.let { k -> st.widgetsNow()?.firstOrNull { it.key == k } }
+        st.formSelectKey = null
+        st.formLive = null
+    }
+
+    fun fieldFailed(e: Throwable) {
+        when (e) {
+            is io.github.karlagathon.signumpdf.pdf.UnsupportedEditException -> App.toast(App.str(R.string.err_unsupported_edit))
+            is SecurityException -> st.dialog = Dlg.Restricted
+            else -> App.fail(e)
+        }
+    }
+
+    /** writes one real field value (/V, /AS, appearance) as its own undo step; never an overlay */
+    fun commitField(w: io.github.karlagathon.signumpdf.pdf.FormWidget, change: io.github.karlagathon.signumpdf.pdf.FieldChange) {
+        if (s.info?.canFill == false) { st.dialog = Dlg.Restricted; return }
+        scope.launch {
+            try {
+                s.commitNative(label = io.github.karlagathon.signumpdf.data.HistoryLabel(R.string.history_field_filled, w.page, w.label.take(40)),
+                    access = io.github.karlagathon.signumpdf.data.DocumentAccess.FILL) { a, b ->
+                    io.github.karlagathon.signumpdf.pdf.FormEngine.fill(a, b, mapOf(w.field to change))
+                }
+            } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (e: Throwable) { fieldFailed(e) }
+        }
+    }
+
+    /** the typed value is accepted when the user moves on (next field, other tool, Done, Back) – item 22 */
+    fun commitFieldEdit(): Boolean {
+        val e = st.fieldEdit ?: return false
+        st.fieldEdit = null
+        if (e.text != e.w.value) commitField(e.w, io.github.karlagathon.signumpdf.pdf.FieldChange.Text(e.text))
+        return true
+    }
+
+    fun revealField(w: io.github.karlagathon.signumpdf.pdf.FormWidget) {
+        val g = s.geoms.getOrNull(w.page) ?: return
+        scope.launch { zoomGeo.reveal(w.page, w.bounds.left, w.bounds.top, g.width, st.zoom) }
+    }
+
+    fun beginFill() {
+        if (!st.fillSession) { st.fillSession = true; st.fillFit = readerIdle }
+        st.selected = null; st.textSel = null; st.annotSel = null; st.nativeSel = null; st.choicePick = null
+    }
+
+    /** a tap on a real form field in neutral mode: keyboard, toggle, choice list or signature – at once */
+    fun openField(w: io.github.karlagathon.signumpdf.pdf.FormWidget) {
+        if (s.info?.canFill == false) { st.dialog = Dlg.Restricted; return }
+        if (w.readOnly) { App.toast(App.str(R.string.field_read_only)); return }
+        beginFill()
+        when (w.kind) {
+            io.github.karlagathon.signumpdf.pdf.WidgetKind.TEXT -> st.fieldEdit = FieldEdit(w, w.value, s.current.rev)
+            io.github.karlagathon.signumpdf.pdf.WidgetKind.CHECKBOX -> commitField(w, io.github.karlagathon.signumpdf.pdf.FieldChange.Check(w.export ?: w.onValue ?: "Yes", !w.checked))
+            io.github.karlagathon.signumpdf.pdf.WidgetKind.RADIO -> (w.export ?: w.onValue)?.let { v -> if (!w.checked) commitField(w, io.github.karlagathon.signumpdf.pdf.FieldChange.Radio(v)) }
+            io.github.karlagathon.signumpdf.pdf.WidgetKind.COMBO, io.github.karlagathon.signumpdf.pdf.WidgetKind.LIST ->
+                if (w.options.isEmpty()) App.toast(App.str(R.string.err_unsupported_edit)) else st.choicePick = w
+            io.github.karlagathon.signumpdf.pdf.WidgetKind.SIGNATURE ->
+                if (w.value.isNotEmpty()) App.toast(App.str(R.string.field_signed)) else st.dialog = Dlg.SignatureSpot(w.page, w.bounds)
+            else -> App.toast(App.str(R.string.err_unsupported_edit))
+        }
+    }
+
+    /** fill order without repeating a radio group for each of its buttons */
+    fun fillOrderKeys(): List<String> = io.github.karlagathon.signumpdf.pdf.FormEngine.fillOrder(st.widgetsNow() ?: st.lastWidgets)
+        .distinctBy { if (it.kind == io.github.karlagathon.signumpdf.pdf.WidgetKind.RADIO) it.field else it.key }.map { it.key }
+
+    fun widgetByKey(k: String?): io.github.karlagathon.signumpdf.pdf.FormWidget? = k?.let { key ->
+        (st.widgetsNow() ?: st.lastWidgets).firstOrNull { it.key == key } ?: st.lastWidgets.firstOrNull { it.key == key }
+    }
+
+    /** keyboard Next: accept this field and continue with the next one (also on the next page) */
+    fun nextField() {
+        val e = st.fieldEdit ?: return
+        val active = st.sfRun
+        commitFieldEdit()
+        if (active != null) {
+            val next = active.copy(index = active.index + 1, applied = active.applied + 1)
+            if (next.current == null) {
+                st.sfRun = null
+                App.toast(App.str(R.string.sf_run_done, next.applied, next.skipped))
+            } else { st.sfRun = next; widgetByKey(next.current)?.let { revealField(it) } }
+            textKeyboard?.hide()
+            return
+        }
+        val order = fillOrderKeys()
+        val i = order.indexOf(e.w.key)
+        val next = order.getOrNull(i + 1)?.let { widgetByKey(it) }
+        if (next == null) { textKeyboard?.hide(); return }
+        revealField(next)
+        if (next.kind == io.github.karlagathon.signumpdf.pdf.WidgetKind.TEXT) st.fieldEdit = FieldEdit(next, next.value, s.current.rev)
+        else textKeyboard?.hide()
+    }
+
+    /** Done: one tap ends the whole fill session; required fields left empty are named, nothing is discarded */
+    fun endFill() {
+        commitFieldEdit()
+        st.choicePick = null
+        st.sfRun = null
+        st.smartTap = false
+        st.fillSession = false
+        textKeyboard?.hide()
+        val empty = (st.widgetsNow() ?: st.lastWidgets).filter { it.required && !it.readOnly && it.value.isBlank() &&
+            it.kind != io.github.karlagathon.signumpdf.pdf.WidgetKind.SIGNATURE }.distinctBy { it.field }
+        if (empty.isNotEmpty()) App.toast(App.str(R.string.fill_required_left, empty.size))
+    }
+
+    /** Continuous Smart Fill (item 19): activated once, then field after field until Done */
+    fun startSmartRun(from: io.github.karlagathon.signumpdf.pdf.FormWidget?) {
+        if (s.info?.canFill == false) { st.dialog = Dlg.Restricted; return }
+        val order = fillOrderKeys()
+        if (order.isEmpty()) { App.toast(App.str(R.string.sf_no_form_fields)); return }
+        commitFieldEdit()
+        st.smartTap = false; st.smartPick = null
+        beginFill()
+        val start = from?.let { f -> order.indexOfFirst { k -> k == f.key || (f.kind == io.github.karlagathon.signumpdf.pdf.WidgetKind.RADIO && k.substringBefore('#') == f.field) } }
+            ?.takeIf { it >= 0 } ?: 0
+        st.sfRun = SmartFillRun(order, start)
+        widgetByKey(order[start])?.let { revealField(it) }
+    }
+
+    fun runStep(applied: Boolean) {
+        val run = st.sfRun ?: return
+        val next = run.copy(index = run.index + 1, applied = run.applied + if (applied) 1 else 0, skipped = run.skipped + if (applied) 0 else 1)
+        if (next.current == null) {
+            st.sfRun = null
+            App.toast(App.str(R.string.sf_run_done, next.applied, next.skipped))
+        } else { st.sfRun = next; widgetByKey(next.current)?.let { revealField(it) } }
+    }
 
     // ---------------- Smart Fill on tap (1.2.2): only after the Smart Fill icon, never during normal editing
     val sfLines = remember(s.current.rev) { java.util.concurrent.ConcurrentHashMap<Int, List<io.github.karlagathon.signumpdf.pdf.SfLine>>() }
@@ -516,11 +659,87 @@ fun WorkspaceScreen(scr: Screen.Workspace, st: WsState) {
         }
     }
 
+    // ---------------- Edit Form (item 23): structure changes are deliberate, one undo step each
+    fun formOp(label: Int, selectAfter: ((String) -> String?)? = null, op: (File, File) -> String) {
+        if (s.info?.canModify != true) { st.dialog = Dlg.Restricted; return }
+        App.launchBusy(App.str(R.string.applying)) {
+            try {
+                var result = ""
+                s.commitNative(label = io.github.karlagathon.signumpdf.data.HistoryLabel(label)) { a, b -> result = op(a, b) }
+                st.formSelectKey = selectAfter?.invoke(result)
+                if (st.formSelectKey == null) st.formSel = null
+            } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (e: Throwable) { st.formLive = null; fieldFailed(e) }
+        }
+    }
+
+    fun formMove(w: io.github.karlagathon.signumpdf.pdf.FormWidget, to: io.github.karlagathon.signumpdf.pdf.RectF2) {
+        val g = s.geoms.getOrNull(w.page) ?: return
+        val box = io.github.karlagathon.signumpdf.pdf.FormEngine.clampToPage(to, g)
+        st.formLive = box
+        formOp(R.string.history_field_moved, { w.key }) { a, b -> io.github.karlagathon.signumpdf.pdf.FormEngine.moveWidget(a, b, w.field, w.widget, box); "" }
+    }
+
+    fun formAddAt(page: Int, x: Float, y: Float, type: io.github.karlagathon.signumpdf.pdf.NewFormField) {
+        val g = s.geoms.getOrNull(page) ?: return
+        val (w, h) = when (type) {
+            io.github.karlagathon.signumpdf.pdf.NewFormField.TEXT -> 180f to 22f
+            io.github.karlagathon.signumpdf.pdf.NewFormField.MULTILINE -> 240f to 64f
+            io.github.karlagathon.signumpdf.pdf.NewFormField.CHECKBOX -> 14f to 14f
+            io.github.karlagathon.signumpdf.pdf.NewFormField.RADIO_GROUP -> 70f to 14f
+            io.github.karlagathon.signumpdf.pdf.NewFormField.DROPDOWN -> 160f to 22f
+            io.github.karlagathon.signumpdf.pdf.NewFormField.LIST -> 160f to 64f
+            io.github.karlagathon.signumpdf.pdf.NewFormField.DATE, io.github.karlagathon.signumpdf.pdf.NewFormField.NUMBER -> 110f to 22f
+        }
+        val rect = io.github.karlagathon.signumpdf.pdf.FormEngine.clampToPage(io.github.karlagathon.signumpdf.pdf.RectF2(x, y, x + w, y + h), g)
+        val base = when (type) {
+            io.github.karlagathon.signumpdf.pdf.NewFormField.CHECKBOX -> "checkbox"
+            io.github.karlagathon.signumpdf.pdf.NewFormField.RADIO_GROUP -> "choice_group"
+            io.github.karlagathon.signumpdf.pdf.NewFormField.DROPDOWN -> "dropdown"
+            io.github.karlagathon.signumpdf.pdf.NewFormField.LIST -> "list"
+            io.github.karlagathon.signumpdf.pdf.NewFormField.DATE -> "date"
+            io.github.karlagathon.signumpdf.pdf.NewFormField.NUMBER -> "number"
+            io.github.karlagathon.signumpdf.pdf.NewFormField.MULTILINE -> "notes"
+            io.github.karlagathon.signumpdf.pdf.NewFormField.TEXT -> "text"
+        }
+        val options = st.formAddOptions
+        st.formAdd = null
+        formOp(R.string.history_field_added, { name -> "$name#0" }) { a, b ->
+            io.github.karlagathon.signumpdf.pdf.FormEngine.add(a, b, page, rect, type, base, options = options, count = 3)
+        }
+    }
+
     fun onTap(page: Int, x: Float, y: Float) {
         val token = ++tapSequence
-        if (st.newTextDraft != null || st.nativeEdit != null) return
+        if (st.formEditMode) {
+            // Edit Form: a tap places a new field, or clears the selection (widgets are picked by their own frames)
+            st.formAdd?.let { t -> formAddAt(page, x, y, t); return }
+            st.formSel = null; st.formLive = null
+            return
+        }
+        if (st.choicePick != null) { st.choicePick = null; return }
+        st.fieldEdit?.let { editing ->
+            // item 22: a tap elsewhere accepts the typed value; a tap on another field opens it right away
+            commitFieldEdit()
+            st.widgetAt(page, x, y)?.takeIf { it.key != editing.w.key && st.sfRun == null }?.let { openField(it); return }
+            if (st.sfRun == null) textKeyboard?.hide()
+            return
+        }
+        if (st.newTextDraft != null) { finishNewText(); return }
+        st.nativeEdit?.let { e ->
+            if (e.text == e.original && e.family == null) actions.cancelNativeEdit() else actions.saveNativeEdit()
+            return
+        }
         if (st.smartPick != null) { st.smartPick = null; return }
-        if (st.smartTap) { st.smartTap = false; smartFillAt(page, x, y); return }
+        if (st.smartTap) {
+            // a real form field starts the continuous run; any other place keeps Smart Fill on for the next tap
+            val w = st.widgetAt(page, x, y)
+            if (w != null && w.fillable) { startSmartRun(w); return }
+            smartFillAt(page, x, y); return
+        }
+        if (st.sfRun != null) {
+            st.widgetAt(page, x, y)?.takeIf { it.fillable }?.let { w -> startSmartRun(w); return }
+            return
+        }
         st.newTextStyle?.let { style ->
             val hint = st.scans[st.scanKey(page)]?.let { sc -> io.github.karlagathon.signumpdf.pdf.DateHint.near(sc.chars,x,y) }
             st.startNewText(page,x,y,style,hint)
@@ -532,6 +751,10 @@ fun WorkspaceScreen(scr: Screen.Workspace, st: WsState) {
         st.pendingField?.let { t -> st.pendingField = null; actions.addField(page, x, y, t); return }
         if (st.nativeSel != null) return
         val hit = st.overlays.lastOrNull { it.page == page && hitOverlay(it, x, y) }
+        // item 20: in neutral mode (no explicit tool) a real form field is filled directly
+        if (hit == null && (st.tool == Tool.SELECT || st.tool == Tool.SELECT_TEXT) && st.mode != WsMode.REDACT) {
+            st.widgetAt(page, x, y)?.let { w -> openField(w); return }
+        }
         if (readerIdle && st.dialog == null) {
             val rev = s.current.rev
             scope.launch {
@@ -689,11 +912,17 @@ fun WorkspaceScreen(scr: Screen.Workspace, st: WsState) {
             }
         },
         onSelect = { st.selected = it },
-        onLive = { st.live = it },
+        onLive = { o ->
+            // live drag / pinch stays on the visible page (item 21)
+            val g = s.geoms.getOrNull(o.page)
+            st.live = if (g == null) o else PageBounds.keepInside(o, s.current.overlays.firstOrNull { it.id == o.id }, g)
+        },
         onCommit = { st.update(it) },
         onNativeLive = { r -> st.nativeSel = st.nativeSel?.copy(bounds = r) },
         onSelEnd = { st.selDragging = false },
-        onSelStart = { page, x, y ->
+        onSelStart = sel@{ page, x, y ->
+            // item 20: a long press on an added object selects the object (handled by the object), never page text
+            if (st.objectGesture || st.fieldEdit != null || st.formEditMode) return@sel
             st.selected = null; st.selDragging = true
             loadScan(page) { sc ->
                 val i = charAt(sc, x, y)
@@ -724,11 +953,38 @@ fun WorkspaceScreen(scr: Screen.Workspace, st: WsState) {
         onNativeText = { t -> st.nativeEdit = st.nativeEdit?.copy(text = t) },
         onNativeDone = { actions.saveNativeEdit() },
         onObjectGesture = { st.objectGesture = it },
+        onOverlayTap = tap@{ id, x, y ->
+            val o = st.overlays.firstOrNull { it.id == id } ?: return@tap
+            if (st.selectObjects || s.info?.canModify != true || o.kind != OverlayKind.TEXT ||
+                (st.tool != Tool.SELECT && st.tool != Tool.SELECT_TEXT)) { st.selected = id; return@tap }
+            commitFieldEdit()
+            val left = o.cx - o.w / 2; val top = o.cy - o.h / 2
+            st.startEditOverlay(o, TextEditMath.caretAt(o.text, o.fontSize, left, top, o.w, x, y))
+            autoZoomFor(o.page, left, top, o.fontSize)
+        },
+        onFieldText = { t -> st.fieldEdit = st.fieldEdit?.copy(text = t) },
+        onFieldNext = { nextField() },
+        onChoice = { w, values ->
+            st.choicePick = null
+            if (values != null && values != w.value.split('\n').filter { it.isNotEmpty() }) {
+                commitField(w, io.github.karlagathon.signumpdf.pdf.FieldChange.Choice(values))
+                if (st.sfRun?.current == w.key) runStep(true)
+            }
+        },
+        onFormSelect = { w -> st.formSel = w; st.formLive = null },
+        onFormLive = { r -> st.formLive = r },
+        onFormCommit = { r -> st.formSel?.let { w -> formMove(w, r) } },
     )
 
 
     BackHandler {
         when {
+            st.choicePick != null -> st.choicePick = null
+            // Back first closes the keyboard of a form field: the typed value is kept (item 22)
+            st.fieldEdit != null -> { commitFieldEdit(); textKeyboard?.hide() }
+            st.precisionOpen -> st.precisionOpen = false
+            st.formEditMode -> if (st.formSel != null || st.formAdd != null) { st.formSel = null; st.formAdd = null; st.formLive = null } else st.formEditMode = false
+            st.sfRun != null || st.fillSession -> endFill()
             st.newTextDraft != null -> cancelNewText()
             st.newTextStyle != null -> cancelNewText()
             st.smartPick != null -> st.smartPick = null
@@ -864,7 +1120,7 @@ fun WorkspaceScreen(scr: Screen.Workspace, st: WsState) {
             val widthLimit = (boxW - 16.dp).coerceAtLeast(1.dp)
             val heightLimit = (maxHeight - 16.dp).coerceAtLeast(1.dp)
             fun baseWidth(g: io.github.karlagathon.signumpdf.pdf.PageGeom) =
-                if (readerIdle) minOf(widthLimit, heightLimit * (g.width / g.height.coerceAtLeast(1f))) else widthLimit
+                if (fitWholePage) minOf(widthLimit, heightLimit * (g.width / g.height.coerceAtLeast(1f))) else widthLimit
             fun pageWidth(g: io.github.karlagathon.signumpdf.pdf.PageGeom) = baseWidth(g) * st.zoom
             val pageW = s.geoms.maxOfOrNull { pageWidth(it) } ?: widthLimit
             val zoomDensity = androidx.compose.ui.platform.LocalDensity.current
@@ -880,7 +1136,7 @@ fun WorkspaceScreen(scr: Screen.Workspace, st: WsState) {
                     state = listState,
                     modifier = Modifier.width(maxOf(boxW, pageW + 16.dp)).fillMaxSize(),
                     contentPadding = PaddingValues(8.dp),
-                    verticalArrangement = if (s.geoms.size == 1 && readerIdle && st.zoom <= 1f)
+                    verticalArrangement = if (s.geoms.size == 1 && fitWholePage && st.zoom <= 1f)
                         Arrangement.Center else Arrangement.spacedBy(10.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
@@ -899,12 +1155,13 @@ fun WorkspaceScreen(scr: Screen.Workspace, st: WsState) {
                             inkMode = st.tool == Tool.INK, inkColor = st.penColor(), inkWidth = st.inkWidth,
                             nativeSel = ns?.let { it.img to it.bounds }, cb = cb,
                             textSel = st.textSel, inline = st.inlineEdit, newText = st.newTextDraft, nativeEdit = st.nativeEdit,
-                            smartMenuAt = st.smartPick?.takeIf { it.page == i }?.let { p ->
-                                androidx.compose.ui.geometry.Offset(p.spot?.target?.left ?: p.x, p.spot?.target?.bottom ?: p.y)
-                            },
-                            smartMenu = st.smartPick?.takeIf { it.page == i }?.let { p ->
-                                @Composable { SmartFillMenu(p, { ch -> smartChoice(p, ch) }, { st.smartPick = null }) }
-                            },
+                            fieldEdit = st.fieldEdit,
+                            formOutlines = if (st.formEditMode) (st.widgetsNow() ?: st.lastWidgets).filter { it.page == i } else null,
+                            formSel = st.formSel?.takeIf { st.formEditMode && it.page == i },
+                            formLive = st.formLive,
+                            choicePick = st.choicePick,
+                            focusField = (st.sfRun?.current?.let { k -> widgetByKey(k) }?.takeIf { it.page == i }?.bounds)
+                                ?: st.smartPick?.takeIf { it.page == i }?.spot?.target,
                             placingNewText = st.newTextStyle != null,
                             selectEnabled = !st.placingText && (st.tool == Tool.SELECT || st.tool == Tool.SELECT_TEXT) && st.mode != WsMode.REDACT && st.pendingPlace == null,
                             dragSelect = st.tool == Tool.SELECT_TEXT,
@@ -945,6 +1202,53 @@ fun WorkspaceScreen(scr: Screen.Workspace, st: WsState) {
                     }
                 }
             }
+            // Smart Fill panel (items 08, 19): floating, inset from the edges, on the side away from the field
+            val panelMaxH = maxHeight - 32.dp
+            val runW = st.sfRun?.current?.let { k -> widgetByKey(k) }
+            val pick = st.smartPick
+            if (st.fieldEdit == null && (runW != null || pick != null)) {
+                val target = runW?.bounds ?: pick?.spot?.target
+                val g = s.geoms.getOrNull(runW?.page ?: pick?.page ?: 0)
+                val onRight = target == null || g == null || (target.left + target.right) / 2f < g.width * 0.55f
+                Box(Modifier.align(if (onRight) Alignment.CenterEnd else Alignment.CenterStart).padding(16.dp)
+                    .widthIn(max = 330.dp).fillMaxWidth(0.84f).heightIn(max = panelMaxH)) {
+                    if (runW != null) SmartFillRunPanel(runW, st.sfRun!!,
+                        onApply = { change -> commitField(runW, change); runStep(true) },
+                        onCustom = {
+                            if (runW.kind == io.github.karlagathon.signumpdf.pdf.WidgetKind.TEXT) st.fieldEdit = FieldEdit(runW, runW.value, s.current.rev)
+                            else if (runW.kind == io.github.karlagathon.signumpdf.pdf.WidgetKind.COMBO || runW.kind == io.github.karlagathon.signumpdf.pdf.WidgetKind.LIST) st.choicePick = runW
+                        },
+                        onSkip = { runStep(false) },
+                        onBack = { st.sfRun?.let { r -> if (r.index > 0) { st.sfRun = r.copy(index = r.index - 1); widgetByKey(r.order[r.index - 1])?.let { revealField(it) } } } },
+                        onDone = { endFill() })
+                    else if (pick != null) SmartFillMenu(pick, { ch -> smartChoice(pick, ch) }, { st.smartPick = null })
+                }
+            }
+            if (st.tool == Tool.INK && st.drawPanel) Box(Modifier.align(Alignment.BottomCenter).padding(16.dp)
+                .widthIn(max = 440.dp).heightIn(max = maxHeight * 0.62f)) {
+                DrawPanel(st, onHide = { st.drawPanel = false }, onDone = { st.drawPanel = false })
+            }
+            // precision D-pad (item 21) for the selected object or form field
+            val selO = st.selectedOverlay()
+            val padFor = when {
+                !st.precisionOpen -> null
+                st.formEditMode && st.formSel != null -> "field"
+                selO != null && selO.kind != OverlayKind.REDACT && st.newTextDraft == null -> "object"
+                else -> null
+            }
+            if (padFor != null) Box(Modifier.align(Alignment.BottomStart).padding(16.dp)) {
+                PrecisionPad(stepMm = st.precisionMm, onStepMm = { st.precisionMm = it }, rotate = padFor == "object",
+                    onMove = { dx, dy ->
+                        if (padFor == "field") st.formSel?.let { w -> s.geoms.getOrNull(w.page)?.let { g -> st.formLive = PageBounds.nudge(st.formLive ?: w.bounds, dx, dy, g) } }
+                        else st.selectedOverlay()?.let { o -> s.geoms.getOrNull(o.page)?.let { g -> st.live = PageBounds.nudge(o, dx, dy, g) } }
+                    },
+                    onRotate = { deg -> st.selectedOverlay()?.let { o -> s.geoms.getOrNull(o.page)?.let { g -> st.live = PageBounds.rotate(o, deg, g) } } },
+                    onRelease = {
+                        if (padFor == "field") { val w = st.formSel; val r = st.formLive; if (w != null && r != null && r != w.bounds) formMove(w, r) }
+                        else st.live?.let { st.update(it) }
+                    },
+                    onClose = { st.precisionOpen = false })
+            }
             // page indicator
             if (fullScreen) {
                 IconButton(
@@ -975,7 +1279,8 @@ fun WorkspaceScreen(scr: Screen.Workspace, st: WsState) {
             val sel = st.selectedOverlay()
             val primaryBar = !showEditingTools && st.tool == Tool.SELECT && st.mode != WsMode.REDACT &&
                 st.inlineEdit == null && !st.placingText && st.pendingField == null && st.pendingPlace == null &&
-                st.nativeSel == null && st.annotSel == null && st.textSel == null && sel == null && st.nativeEdit == null
+                st.nativeSel == null && st.annotSel == null && st.textSel == null && sel == null && st.nativeEdit == null &&
+                !st.fillSession && st.sfRun == null && !st.formEditMode && st.fieldEdit == null && !st.smartTap
             if (primaryBar) {
                 SButton(stringResource(R.string.viewer_more_options), { st.sheet = true },
                     Modifier.align(Alignment.CenterHorizontally).padding(vertical = 4.dp, horizontal = 8.dp)
@@ -996,7 +1301,14 @@ fun WorkspaceScreen(scr: Screen.Workspace, st: WsState) {
                     SpeedDialButton(Icons.Outlined.Share, stringResource(R.string.share), Modifier.weight(1f)) { actions.share() }
                 }
             } else Row(verticalAlignment = Alignment.CenterVertically) {
-                if (st.newTextDraft != null) {
+                if (st.formEditMode) {
+                    ToolButton(Icons.Outlined.Check, stringResource(R.string.done), {
+                        st.formEditMode = false; st.formSel = null; st.formLive = null; st.formAdd = null; st.precisionOpen = false
+                    }, selected = true, modifier = Modifier.testTag("form_edit_done"))
+                } else if (st.fillSession || st.sfRun != null) {
+                    // one Done for the whole fill session (item 22)
+                    ToolButton(Icons.Outlined.Check, stringResource(R.string.done), { endFill() }, selected = true, modifier = Modifier.testTag("fill_done"))
+                } else if (st.newTextDraft != null) {
                     ToolButton(Icons.Outlined.Check, stringResource(R.string.done), { finishNewText() }, selected = true)
                 } else if (st.nativeEdit != null) {
                     ToolButton(Icons.Outlined.Check, stringResource(R.string.done), { actions.saveNativeEdit() }, selected = true)
@@ -1020,6 +1332,69 @@ fun WorkspaceScreen(scr: Screen.Workspace, st: WsState) {
                 horizontalArrangement = Arrangement.spacedBy(2.dp), verticalAlignment = Alignment.CenterVertically,
             ) {
                 when {
+                    st.formEditMode -> {
+                        var addMenu by remember { mutableStateOf(false) }
+                        var askOpts by remember { mutableStateOf<io.github.karlagathon.signumpdf.pdf.NewFormField?>(null) }
+                        Box {
+                            ToolButton(Icons.Outlined.AddBox, stringResource(R.string.add_field), { addMenu = true }, selected = st.formAdd != null,
+                                modifier = Modifier.testTag("form_add_field"))
+                            SMenu(addMenu, { addMenu = false }, listOf(
+                                io.github.karlagathon.signumpdf.pdf.NewFormField.TEXT to R.string.add_text_field,
+                                io.github.karlagathon.signumpdf.pdf.NewFormField.MULTILINE to R.string.add_multiline_field,
+                                io.github.karlagathon.signumpdf.pdf.NewFormField.CHECKBOX to R.string.add_checkbox,
+                                io.github.karlagathon.signumpdf.pdf.NewFormField.RADIO_GROUP to R.string.add_radio_group,
+                                io.github.karlagathon.signumpdf.pdf.NewFormField.DROPDOWN to R.string.add_dropdown,
+                                io.github.karlagathon.signumpdf.pdf.NewFormField.LIST to R.string.add_list_field,
+                                io.github.karlagathon.signumpdf.pdf.NewFormField.DATE to R.string.add_date_field,
+                                io.github.karlagathon.signumpdf.pdf.NewFormField.NUMBER to R.string.add_number_field,
+                            ).map { (t, label) -> MenuEntry(ctx.getString(label)) {
+                                if (t == io.github.karlagathon.signumpdf.pdf.NewFormField.DROPDOWN || t == io.github.karlagathon.signumpdf.pdf.NewFormField.LIST ||
+                                    t == io.github.karlagathon.signumpdf.pdf.NewFormField.RADIO_GROUP) askOpts = t
+                                else { st.formAddOptions = emptyList(); st.formAdd = t; st.formSel = null; App.toast(App.str(R.string.tap_to_place_field)) }
+                            } })
+                        }
+                        askOpts?.let { t ->
+                            var opts by remember { mutableStateOf("") }
+                            io.github.karlagathon.signumpdf.ui.components.SignumDialog(stringResource(R.string.field_options), { askOpts = null }, stringResource(R.string.ok), {
+                                askOpts = null
+                                st.formAddOptions = opts.split('\n', ';').map { it.trim() }.filter { it.isNotEmpty() }
+                                st.formAdd = t; st.formSel = null; App.toast(App.str(R.string.tap_to_place_field))
+                            }, confirmEnabled = opts.isNotBlank() || t == io.github.karlagathon.signumpdf.pdf.NewFormField.RADIO_GROUP) {
+                                io.github.karlagathon.signumpdf.ui.components.STextField(opts, { opts = it }, stringResource(R.string.dropdown_options), singleLine = false)
+                                io.github.karlagathon.signumpdf.ui.components.Hint(stringResource(R.string.field_options_hint))
+                            }
+                        }
+                        val fs = st.formSel
+                        if (fs != null) {
+                            ToolButton(Icons.Outlined.Tune, stringResource(R.string.properties), { st.dialog = Dlg.FieldProps(fs) }, modifier = Modifier.testTag("form_props"))
+                            ToolButton(Icons.Outlined.FilterNone, stringResource(R.string.duplicate), {
+                                formOp(R.string.history_field_added, { name ->
+                                    if (fs.kind == io.github.karlagathon.signumpdf.pdf.WidgetKind.RADIO) "${fs.field}#${fs.widgetCount}" else "$name#0"
+                                }) { a, b ->
+                                    val dx = if (fs.kind == io.github.karlagathon.signumpdf.pdf.WidgetKind.RADIO) fs.bounds.width * 2.5f else 0f
+                                    val dy = if (fs.kind == io.github.karlagathon.signumpdf.pdf.WidgetKind.RADIO) 0f else fs.bounds.height + 8f
+                                    io.github.karlagathon.signumpdf.pdf.FormEngine.duplicate(a, b, fs.field, fs.widget, dx, dy)
+                                }
+                            }, modifier = Modifier.testTag("form_duplicate"))
+                            ToolButton(Icons.Outlined.OpenWith, stringResource(R.string.precision), { st.precisionOpen = !st.precisionOpen }, selected = st.precisionOpen)
+                            ToolButton(Icons.Outlined.Delete, stringResource(R.string.delete), { st.dialog = Dlg.FieldRemove(fs) }, modifier = Modifier.testTag("form_delete"))
+                            ToolButton(Icons.Outlined.Close, stringResource(R.string.cancel), { st.formSel = null; st.formLive = null })
+                            Text(stringResource(R.string.form_edit_selected_hint), color = c.muted, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(horizontal = 8.dp))
+                        } else if (st.formAdd != null) {
+                            Text(stringResource(R.string.tap_to_place_field), color = c.text, modifier = Modifier.padding(horizontal = 12.dp))
+                            ToolButton(Icons.Outlined.Close, stringResource(R.string.cancel), { st.formAdd = null })
+                        } else Text(stringResource(R.string.form_edit_hint), color = c.muted, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(horizontal = 8.dp))
+                    }
+                    st.fillSession || st.sfRun != null -> {
+                        val fe = st.fieldEdit
+                        if (fe != null && !fe.w.multiline) ToolButton(Icons.AutoMirrored.Outlined.ArrowForward, stringResource(R.string.next), { nextField() },
+                            modifier = Modifier.testTag("fill_next"))
+                        if (st.sfRun == null && Prefs.smartFill) ToolButton(Icons.Outlined.AutoFixHigh, stringResource(R.string.sf_menu_title), {
+                            startSmartRun(fe?.w)
+                        }, modifier = Modifier.testTag("fill_smart_run"))
+                        Text(stringResource(if (st.sfRun != null) R.string.sf_run_hint else R.string.fill_hint), color = c.muted,
+                            style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(horizontal = 8.dp))
+                    }
                     st.smartTap -> {
                         Text(stringResource(R.string.sf_tap_hint), color = c.text, modifier = Modifier.padding(horizontal = 12.dp))
                         ToolButton(Icons.Outlined.Close, stringResource(R.string.cancel), { st.smartTap = false })
@@ -1139,9 +1514,14 @@ fun WorkspaceScreen(scr: Screen.Workspace, st: WsState) {
                         if (sel.kind in SYMBOL_KINDS) ToolButton(Icons.Outlined.Tune, stringResource(R.string.properties), { symbolPanel = sel.id })
                         else if (sel.kind != OverlayKind.REDACT) ToolButton(Icons.Outlined.Tune, stringResource(R.string.properties), { st.dialog = Dlg.Props(sel) })
                         ToolButton(Icons.Outlined.FilterNone, stringResource(R.string.duplicate), {
-                            st.add(sel.copy(id = newId(), cx = sel.cx + 12, cy = sel.cy + 12, points = sel.points.mapIndexed { i, v -> v + 12f }))
+                            // the copy stays on the page (item 21): shifted back inside when the offset would leave it
+                            val g = s.geoms.getOrNull(sel.page)
+                            val copy = sel.copy(id = newId(), cx = sel.cx + 12, cy = sel.cy + 12, points = sel.points.mapIndexed { i, v -> v + 12f })
+                            st.add(if (g == null) copy else PageBounds.keepInside(copy, null, g))
                         })
                         if (sel.kind != OverlayKind.REDACT) ToolButton(Icons.Outlined.Pages, stringResource(R.string.copy_to_pages), { st.dialog = Dlg.CopyPages(sel) })
+                        if (sel.kind != OverlayKind.REDACT) ToolButton(Icons.Outlined.OpenWith, stringResource(R.string.precision), { st.precisionOpen = !st.precisionOpen },
+                            selected = st.precisionOpen, modifier = Modifier.testTag("precision_toggle"))
                         ToolButton(Icons.Outlined.ContentCopy, stringResource(R.string.copy), { OverlayClipboard.item = sel; App.toast(App.str(R.string.copied)) })
                         ToolButton(Icons.Outlined.FlipToFront, stringResource(R.string.bring_front), {
                             s.setOverlays(s.current.overlays.filter { it.id != sel.id } + sel)
@@ -1170,18 +1550,12 @@ fun WorkspaceScreen(scr: Screen.Workspace, st: WsState) {
                         }
                     }
                     st.tool == Tool.INK -> {
-                        PenStyle.entries.forEach { p ->
-                            SButton(stringResource(when (p) { PenStyle.PEN -> R.string.pen_pen; PenStyle.MARKER -> R.string.pen_marker; PenStyle.BRUSH -> R.string.pen_brush }),
-                                { st.penStyle = p; if (p == PenStyle.MARKER && st.inkWidth < 6f) st.inkWidth = 10f; if (p == PenStyle.PEN && st.inkWidth > 6f) st.inkWidth = 1.6f },
-                                selected = st.penStyle == p)
-                            Spacer(Modifier.width(4.dp))
-                        }
-                        listOf(0.8f, 1.6f, 3f, 6f, 12f).forEach { w ->
-                            SButton(if (w < 1f) "${w}" else "${w.toInt()}", { st.inkWidth = w }, selected = st.inkWidth == w)
-                            Spacer(Modifier.width(4.dp))
-                        }
-                        PaletteRow(st.inkColor) { st.inkColor = it }
-                        ToolButton(Icons.Outlined.Check, stringResource(R.string.done), { st.tool = Tool.SELECT })
+                        // item 07: the settings live in the floating draw panel; here only open / close it and Done
+                        ToolButton(Icons.Outlined.Tune, stringResource(R.string.draw_settings), { st.drawPanel = !st.drawPanel },
+                            selected = st.drawPanel, modifier = Modifier.testTag("draw_settings"))
+                        Box(Modifier.size(28.dp).clip(CircleShape).background(Color(st.penColor())))
+                        Text(stringResource(R.string.draw_finger_hint), color = c.muted, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(horizontal = 8.dp))
+                        ToolButton(Icons.Outlined.Check, stringResource(R.string.done), { st.tool = Tool.SELECT; st.drawPanel = true })
                     }
                     st.tool in setOf(Tool.RECT, Tool.ELLIPSE, Tool.LINE, Tool.ARROW, Tool.TRIANGLE) -> {
                         Text(stringResource(R.string.tap_to_place), color = c.text, modifier = Modifier.padding(horizontal = 8.dp))
@@ -1197,7 +1571,11 @@ fun WorkspaceScreen(scr: Screen.Workspace, st: WsState) {
                                     val page = listState.firstVisibleItemIndex.coerceIn(0, s.geoms.size - 1)
                                     val g = s.geoms[page]
                                     val copy = clip.copy(id = newId(), page = page, cx = g.width / 2, cy = g.height / 2, points = emptyList())
-                                    if (clip.kind != OverlayKind.INK) st.add(copy)
+                                    // a copy from a larger page is never cut off silently (item 21)
+                                    if (clip.kind != OverlayKind.INK) {
+                                        if (PageBounds.fits(copy, g)) st.add(PageBounds.keepInside(copy, null, g))
+                                        else st.dialog = Dlg.NoFit(copy)
+                                    }
                                 })
                             }
                         }
@@ -1243,7 +1621,7 @@ fun WorkspaceScreen(scr: Screen.Workspace, st: WsState) {
                                         BarItem.NOTE -> ToolButton(Icons.Outlined.StickyNote2, stringResource(R.string.note), { st.tool = Tool.NOTE; App.toast(App.str(R.string.tap_to_place)) }, selected = st.tool == Tool.NOTE)
                                         BarItem.IMAGE -> ToolButton(Icons.Outlined.Image, stringResource(R.string.image), { pickImage.launch("image/*") })
                                         BarItem.DATE -> ToolButton(Icons.Outlined.Event, stringResource(R.string.date_time), { st.dialog = Dlg.DateTime })
-                                        BarItem.ERASER -> ToolButton(Icons.Outlined.AutoFixNormal, stringResource(R.string.eraser), { st.tool = Tool.ERASER; App.toast(App.str(R.string.eraser_hint)) }, selected = st.tool == Tool.ERASER)
+                                        BarItem.ERASER -> ToolButton(Icons.Outlined.AutoFixNormal, stringResource(R.string.eraser), { st.tool = Tool.ERASER; App.helpTip("tool_eraser", App.str(R.string.eraser_hint)) }, selected = st.tool == Tool.ERASER)
                                         BarItem.FORMS -> ToolButton(Icons.Outlined.FactCheck, stringResource(R.string.t_forms), { st.dialog = Dlg.Forms })
                                         BarItem.SEARCH -> ToolButton(Icons.Outlined.Search, stringResource(R.string.search), { st.dialog = Dlg.Search })
                                         BarItem.SMART_READ -> ToolButton(Icons.AutoMirrored.Outlined.MenuBook, stringResource(R.string.t_smart_read), { App.go(Screen.SmartRead(s.id)) })
@@ -1255,6 +1633,9 @@ fun WorkspaceScreen(scr: Screen.Workspace, st: WsState) {
                                 if (s.info?.canModify == true) ToolButton(Icons.Outlined.Crop, stringResource(R.string.crop), {
                                     if (actions.redactionGate()) st.dialog = Dlg.PageCrop(listState.firstVisibleItemIndex.coerceIn(0,s.geoms.lastIndex))
                                 })
+                                // item 20: explicit alternative to long press – a tap then selects added objects instead of editing them
+                                ToolButton(Icons.Outlined.HighlightAlt, stringResource(R.string.select_object), { st.selectObjects = !st.selectObjects },
+                                    selected = st.selectObjects, modifier = Modifier.testTag("select_object_tool"))
                                 ToolButton(Icons.Outlined.Tune, stringResource(R.string.bar_edit), { st.dialog = Dlg.Toolbar })
                                 paste(); more()
                                 ToolButton(Icons.Outlined.Check, stringResource(R.string.done), {

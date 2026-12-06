@@ -546,18 +546,57 @@ fun WorkspaceDialogs(st: WsState, a: DocActions, list: LazyListState, scope: Cor
 
         is Dlg.CopyPages -> {
             var spec by remember(d) { mutableStateOf("1-${s.geoms.size}") }
-            SignumDialog(stringResource(R.string.copy_to_pages), dismiss, stringResource(R.string.apply), {
+            // item 21: pages of another size are checked; what does not fit is never cut off silently
+            var noFit by remember(d) { mutableStateOf<List<Int>?>(null) }
+            var fitting by remember(d) { mutableStateOf<List<Int>>(emptyList()) }
+            fun copyTo(pages: List<Int>, shrink: List<Int>) {
+                val made = pages.mapNotNull { p -> s.geoms.getOrNull(p)?.let { g -> PageBounds.placeOnPage(d.overlay, p, g)?.copy(id = newId()) } } +
+                    shrink.mapNotNull { p -> s.geoms.getOrNull(p)?.let { g -> PageBounds.shrinkToFit(d.overlay.copy(page = p), g).copy(id = newId()) } }
+                if (made.isNotEmpty()) s.setOverlays(s.current.overlays + made)
+                App.toast(App.str(R.string.copied_to_pages, made.size)); st.dialog = null
+            }
+            val missing = noFit
+            if (missing != null) SignumDialog(stringResource(R.string.copy_to_pages), dismiss, stringResource(R.string.shrink_to_fit), {
+                copyTo(fitting, missing)
+            }, extraLabel = stringResource(R.string.skip_these_pages), onExtra = { copyTo(fitting, emptyList()) }) {
+                Text(stringResource(R.string.object_does_not_fit_pages, missing.joinToString(", ") { (it + 1).toString() }), color = c.text)
+            } else SignumDialog(stringResource(R.string.copy_to_pages), dismiss, stringResource(R.string.apply), {
                 val groups = PdfTools.parseRanges(spec, s.geoms.size)
                 if (groups == null) App.toast(App.str(R.string.bad_range)) else {
                     val pages = groups.flatten().distinct().filter { it != d.overlay.page }
-                    s.setOverlays(s.current.overlays + pages.map { p -> d.overlay.copy(id = newId(), page = p) })
-                    App.toast(App.str(R.string.copied_to_pages, pages.size)); st.dialog = null
+                    val bad = pages.filter { p -> s.geoms.getOrNull(p)?.let { g -> PageBounds.placeOnPage(d.overlay, p, g) } == null }
+                    fitting = pages - bad.toSet()
+                    if (bad.isEmpty()) copyTo(pages, emptyList()) else noFit = bad
                 }
             }) {
                 Hint(stringResource(R.string.copy_to_pages_hint))
                 STextField(spec, { spec = it }, stringResource(R.string.pages_range))
             }
         }
+
+        is Dlg.NoFit -> SignumDialog(stringResource(R.string.paste), dismiss, stringResource(R.string.shrink_to_fit), {
+            st.dialog = null
+            s.geoms.getOrNull(d.overlay.page)?.let { g -> st.add(PageBounds.shrinkToFit(d.overlay, g)) }
+        }) { Text(stringResource(R.string.object_does_not_fit), color = c.text) }
+
+        is Dlg.FieldRemove -> SignumDialog(stringResource(R.string.field_remove_title), dismiss, stringResource(R.string.delete), {
+            st.dialog = null
+            val w = d.w
+            App.launchBusy(App.str(R.string.applying)) {
+                try {
+                    s.commitNative(label = io.github.karlagathon.signumpdf.data.HistoryLabel(R.string.history_field_removed, w.page, w.label.take(40))) { a, b ->
+                        io.github.karlagathon.signumpdf.pdf.FormEngine.removeWidget(a, b, w.field, w.widget)
+                    }
+                    st.formSel = null
+                } catch (e: io.github.karlagathon.signumpdf.pdf.UnsupportedEditException) { App.toast(App.str(R.string.err_unsupported_edit)) }
+            }
+        }) {
+            Text(stringResource(if (d.w.kind == io.github.karlagathon.signumpdf.pdf.WidgetKind.RADIO && d.w.widgetCount > 1)
+                R.string.field_remove_radio_option else R.string.field_remove_text, d.w.label.ifBlank { d.w.field }), color = c.text)
+            Hint(stringResource(R.string.field_remove_graphics_hint))
+        }
+
+        is Dlg.FieldProps -> FieldPropsDialog(st, d.w, dismiss)
 
         is Dlg.Link -> SignumDialog(stringResource(R.string.open_link), dismiss, stringResource(R.string.open), {
             st.dialog = null
@@ -935,6 +974,27 @@ fun WorkspaceDialogs(st: WsState, a: DocActions, list: LazyListState, scope: Cor
                     row(R.string.info_security, stringResource(if (inf.encrypted || s.password != null) R.string.info_security_protected else R.string.info_security_none))
                     row(R.string.info_fields, inf.fieldCount.toString())
                     row(R.string.info_signatures, inf.signatureCount.toString())
+                    // 1.2.3 item 05: the real location as far as Android reveals it; nothing invented
+                    val loc = remember(s.sourceUri) { io.github.karlagathon.signumpdf.io.DocLocations.of(ctx, s.sourceUri, ctx.getString(R.string.info_internal_storage)) }
+                    row(R.string.info_location, when {
+                        s.openedFromCopy -> stringResource(R.string.info_location_copy)
+                        loc.path != null -> loc.path
+                        loc.provider != null -> stringResource(R.string.info_location_provider, loc.provider)
+                        else -> null
+                    })
+                    androidx.compose.foundation.layout.Row(Modifier.fillMaxWidth().padding(top = 6.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        loc.parent?.let { folder ->
+                            SButton(stringResource(R.string.info_open_location), {
+                                if (!io.github.karlagathon.signumpdf.io.DocLocations.openFolder(ctx, folder)) App.toast(App.str(R.string.info_open_location_unavailable))
+                            }, Modifier.weight(1f).testTag("info_open_location"))
+                        }
+                        if (loc.path != null || loc.uri != null) SButton(stringResource(R.string.info_copy_location), {
+                            ctx.getSystemService(android.content.ClipboardManager::class.java)?.setPrimaryClip(
+                                android.content.ClipData.newPlainText("location", loc.path ?: loc.uri))
+                            App.toast(App.str(R.string.copied))
+                        }, Modifier.weight(1f).testTag("info_copy_location"), outlined = loc.parent == null)
+                    }
+                    if (loc.parent == null && loc.uri != null && !s.openedFromCopy) Hint(stringResource(R.string.info_location_fallback))
                     androidx.compose.foundation.layout.Spacer(Modifier.height(6.dp))
                     if (s.password != null) Text(stringResource(R.string.info_was_protected), color = c.text2)
                     if (inf.hasForm) Text(stringResource(R.string.info_form), color = c.text2)
@@ -1135,6 +1195,11 @@ private fun FormsDialog(st: WsState, a: DocActions, dismiss: () -> Unit) {
         var saveTpl by remember { mutableStateOf<String?>(null) }
         val importer = androidx.activity.compose.rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.OpenDocument()) { u -> if (u != null) { st.dialog = null; a.importFormData(u) } }
         fun place(t: io.github.karlagathon.signumpdf.pdf.PdfTools.NewField) { st.dialog = null; st.pendingField = t; App.toast(App.str(R.string.tap_to_place_field)) }
+        // 1.2.3 item 23: Fill Form (values, below) and Edit Form (structure) are separate
+        if (s.info?.canModify == true) SButton(stringResource(R.string.form_edit_mode), {
+            st.dialog = null; st.formEditMode = true; st.formSel = null; st.formAdd = null
+            App.helpTip("form_edit", App.str(R.string.form_edit_intro))
+        }, Modifier.fillMaxWidth().testTag("forms_edit_mode"))
         Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             Box {
                 SButton(stringResource(R.string.add_field) + " ▾", { addOpen = true })
@@ -1362,5 +1427,53 @@ internal fun CasePicker(value: TextFieldValue, onChange: (TextFieldValue) -> Uni
                 open = false
             }, Modifier.fillMaxWidth(), outlined = false)
         }
+    }
+}
+
+/** Edit Form properties of one real field (1.2.3 item 23): name, read-only, required, multi-line, max length, font size, options. */
+@Composable
+private fun FieldPropsDialog(st: WsState, w: io.github.karlagathon.signumpdf.pdf.FormWidget, dismiss: () -> Unit) {
+    val s = st.s
+    val partial = w.field.substringAfterLast('.')
+    var name by remember(w.key) { mutableStateOf(partial) }
+    var readOnly by remember(w.key) { mutableStateOf(w.readOnly) }
+    var required by remember(w.key) { mutableStateOf(w.required) }
+    var multiline by remember(w.key) { mutableStateOf(w.multiline) }
+    var maxLen by remember(w.key) { mutableStateOf(if (w.maxLen > 0) w.maxLen.toString() else "") }
+    var font by remember(w.key) { mutableStateOf(if (w.fontSize > 0f) formatPt(w.fontSize) else "") }
+    var options by remember(w.key) { mutableStateOf(w.options.joinToString("\n")) }
+    val text = w.kind == io.github.karlagathon.signumpdf.pdf.WidgetKind.TEXT
+    val choice = w.kind == io.github.karlagathon.signumpdf.pdf.WidgetKind.COMBO || w.kind == io.github.karlagathon.signumpdf.pdf.WidgetKind.LIST
+    SignumDialog(stringResource(R.string.field_properties), dismiss, stringResource(R.string.apply), {
+        st.dialog = null
+        val props = io.github.karlagathon.signumpdf.pdf.FieldProps(
+            name = name.trim().takeIf { it != partial },
+            readOnly = readOnly.takeIf { it != w.readOnly },
+            required = required.takeIf { it != w.required },
+            multiline = if (text) multiline.takeIf { it != w.multiline } else null,
+            maxLen = if (text) (maxLen.trim().toIntOrNull() ?: 0).takeIf { it != maxOf(w.maxLen, 0) } else null,
+            fontSize = font.trim().replace(',', '.').toFloatOrNull()?.coerceIn(0f, 72f)?.takeIf { it != w.fontSize },
+            options = if (choice) options.split('\n').map { it.trim() }.filter { it.isNotEmpty() }.takeIf { it != w.options } else null,
+        )
+        App.launchBusy(App.str(R.string.applying)) {
+            try {
+                var newName = w.field
+                s.commitNative(label = io.github.karlagathon.signumpdf.data.HistoryLabel(R.string.history_field_changed, w.page, w.label.take(40))) { a, b ->
+                    newName = io.github.karlagathon.signumpdf.pdf.FormEngine.setProps(a, b, w.field, props)
+                }
+                st.formSelectKey = "$newName#${w.widget}"
+            } catch (e: io.github.karlagathon.signumpdf.pdf.UnsupportedEditException) { App.toast(App.str(R.string.field_props_refused)) }
+        }
+    }, confirmEnabled = name.isNotBlank() && !name.contains('.')) {
+        STextField(name, { name = it }, stringResource(R.string.field_name))
+        SwitchRow(stringResource(R.string.field_read_only_switch), null, readOnly) { readOnly = it }
+        SwitchRow(stringResource(R.string.field_required), null, required) { required = it }
+        if (text) {
+            SwitchRow(stringResource(R.string.field_multiline), null, multiline) { multiline = it }
+            STextField(maxLen, { v -> maxLen = v.filter { it.isDigit() }.take(5) }, stringResource(R.string.field_max_length))
+        }
+        if (text || choice) STextField(font, { v -> font = v.filter { it.isDigit() || it == '.' || it == ',' }.take(5) }, stringResource(R.string.field_font_size))
+        if (choice) STextField(options, { options = it }, stringResource(R.string.dropdown_options), singleLine = false)
+        Hint(stringResource(R.string.field_props_hint))
     }
 }

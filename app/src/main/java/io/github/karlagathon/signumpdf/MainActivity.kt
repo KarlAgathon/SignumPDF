@@ -251,6 +251,11 @@ fun AppRoot() {
                 Text(stringResource(R.string.diag_local_notice), color = c.text)
             }
         }
+        // 1.2.3 Smart Update: one background check per start (default on, only with an owner-set HTTPS channel)
+        val ctxRoot = androidx.compose.ui.platform.LocalContext.current
+        if (!underTest()) LaunchedEffect(Unit) { io.github.karlagathon.signumpdf.update.SmartUpdate.startupCheck(ctxRoot.applicationContext) }
+        if (top == Screen.Home) io.github.karlagathon.signumpdf.update.UpdateOfferDialog()
+        io.github.karlagathon.signumpdf.ui.components.HelpTipHost()
         App.busy?.let { b -> ProgressDialog(b.text, b.fraction, b.cancel) }
         App.info?.let { msg ->
             SignumDialog(title = stringResource(R.string.notice), onDismiss = { App.info = null }, confirmLabel = stringResource(R.string.ok), onConfirm = { App.info = null }, dismissLabel = null) {

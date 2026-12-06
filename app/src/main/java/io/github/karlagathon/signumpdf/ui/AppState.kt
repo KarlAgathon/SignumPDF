@@ -53,6 +53,12 @@ object App {
     var busy by mutableStateOf<Busy?>(null)
     var passwordRequest by mutableStateOf<PasswordRequest?>(null)
     var info by mutableStateOf<String?>(null)
+    /** 1.2.3: an optional tool help (key, text) shown once unless the user chose "Don't show again" */
+    var tip by mutableStateOf<Pair<String, String>?>(null)
+    fun helpTip(key: String, text: String) {
+        if (key in io.github.karlagathon.signumpdf.data.Prefs.hiddenTips) return
+        tip = key to text
+    }
     /** privacy mode: app content hidden until biometric / PIN unlock */
     var locked by mutableStateOf(false)
     /** sensitive action waiting for the user to unlock again (app lock) */

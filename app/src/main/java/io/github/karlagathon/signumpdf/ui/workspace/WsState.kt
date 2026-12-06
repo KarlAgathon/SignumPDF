@@ -50,6 +50,17 @@ data class NativeTextEdit(val d: Dlg, val page: Int, val rect: io.github.karlaga
                           val bold: Boolean = false, val italic: Boolean = false, val color: Int? = null,
                           val size: Float? = null, val caret: Int = -1, val rev: java.io.File? = null)
 
+/** A real form text / choice field being typed into (Fill Form, 1.2.3); [text] is committed as the field value. */
+data class FieldEdit(val w: io.github.karlagathon.signumpdf.pdf.FormWidget, val text: String, val rev: java.io.File)
+
+/**
+ * Continuous Smart Fill over the real form fields (1.2.3 item 19): activated once, walks the fields in order;
+ * every value is applied only by the user's tap on it. [order] holds widget keys ("field#index").
+ */
+data class SmartFillRun(val order: List<String>, val index: Int, val applied: Int = 0, val skipped: Int = 0) {
+    val current get() = order.getOrNull(index)
+}
+
 /** A tapped place waiting for the user's choice in the Smart Fill menu; [spot] null while it is being read. */
 data class SmartPick(val page: Int, val x: Float, val y: Float, val spot: io.github.karlagathon.signumpdf.pdf.SfSpot?,
                      val fieldName: String? = null)
@@ -105,10 +116,23 @@ sealed interface Dlg {
     data class Translated(val src: String, val text: String, val from: io.github.karlagathon.signumpdf.ai.Translate.Lang, val to: io.github.karlagathon.signumpdf.ai.Translate.Lang) : Dlg
     data class TranslatePick(val text: String) : Dlg
     data object FormData : Dlg
+    /** 1.2.3 Edit Form: properties of a real field, and the confirmation before removing it */
+    data class FieldProps(val w: io.github.karlagathon.signumpdf.pdf.FormWidget) : Dlg
+    data class FieldRemove(val w: io.github.karlagathon.signumpdf.pdf.FormWidget) : Dlg
+    /** 1.2.3: a pasted / copied object does not fit on the target page – the user chooses, nothing is cut off */
+    data class NoFit(val overlay: Overlay) : Dlg
     data object MyDataPick : Dlg
 }
 
+/** Open workspaces by session id (weak), for device tests and diagnostics; never keeps a closed document alive. */
+object WsStateRegistry {
+    private val map = java.util.concurrent.ConcurrentHashMap<String, java.lang.ref.WeakReference<WsState>>()
+    fun put(st: WsState) { map[st.s.id] = java.lang.ref.WeakReference(st) }
+    fun find(id: String): WsState? = map[id]?.get()
+}
+
 class WsState(val s: DocumentSession, initialMode: WsMode) {
+    init { WsStateRegistry.put(this) }
     var mode by mutableStateOf(initialMode)
     var tool by mutableStateOf(Tool.SELECT)
     var selected by mutableStateOf<String?>(null)
@@ -125,7 +149,7 @@ class WsState(val s: DocumentSession, initialMode: WsMode) {
     var selDragging by mutableStateOf(false)
     var objectGesture = false
     /** Pen colour including the pen style's transparency (marker). */
-    fun penColor(): Int = (inkColor and 0x00FFFFFF) or (penStyle.alpha shl 24)
+    fun penColor(): Int = (inkColor and 0x00FFFFFF) or (((penStyle.alpha * inkOpacity).toInt().coerceIn(20, 255)) shl 24)
     var inlineEdit by mutableStateOf<InlineEdit?>(null)
     var nativeEdit by mutableStateOf<NativeTextEdit?>(null)
     /** Smart Fill on tap (1.2.2): only after the user chose the Smart Fill icon; one tap, then it ends */
@@ -167,15 +191,48 @@ class WsState(val s: DocumentSession, initialMode: WsMode) {
         newTextDraft = null
         tool = Tool.SELECT
     }
+    // ---------------- 1.2.3 one interaction controller: Fill Form, Smart Fill run, Edit Form, precision
+    /** real form widgets per revision file name (display space); loaded once per revision */
+    val formWidgets = mutableStateMapOf<String, List<io.github.karlagathon.signumpdf.pdf.FormWidget>>()
+    fun widgetsNow(): List<io.github.karlagathon.signumpdf.pdf.FormWidget>? = formWidgets[s.current.rev.name]
+    fun widgetAt(page: Int, x: Float, y: Float): io.github.karlagathon.signumpdf.pdf.FormWidget? =
+        widgetsNow()?.filter { it.page == page && !it.hidden && it.bounds.contains(x, y, 2f) }
+            ?.minByOrNull { it.bounds.width * it.bounds.height }
+    /** the last loaded widget list (kept while the next revision is being read) */
+    var lastWidgets: List<io.github.karlagathon.signumpdf.pdf.FormWidget> = emptyList()
+    /** Edit Form: widget to select once the next revision is loaded (after duplicate / add) */
+    var formSelectKey: String? = null
+    var fieldEdit by mutableStateOf<FieldEdit?>(null)
+    /** filling fields: one Done ends the whole session (item 22) */
+    var fillSession by mutableStateOf(false)
+    /** the page layout (fit whole page) that was active when the fill session started; kept to avoid jumps */
+    var fillFit = false
+    var choicePick by mutableStateOf<io.github.karlagathon.signumpdf.pdf.FormWidget?>(null)
+    var sfRun by mutableStateOf<SmartFillRun?>(null)
+    /** Edit Form: deliberate structure editing of real fields (item 23); never active while filling */
+    var formEditMode by mutableStateOf(false)
+    var formSel by mutableStateOf<io.github.karlagathon.signumpdf.pdf.FormWidget?>(null)
+    var formLive by mutableStateOf<io.github.karlagathon.signumpdf.pdf.RectF2?>(null)
+    var formAdd by mutableStateOf<io.github.karlagathon.signumpdf.pdf.NewFormField?>(null)
+    var formAddOptions: List<String> = emptyList()
+    /** precision step for the D-pad in millimetres (item 21) */
+    var precisionMm by mutableFloatStateOf(1f)
+    var precisionOpen by mutableStateOf(false)
+    /** explicit "Select object": a tap on an added text selects it instead of editing (item 20) */
+    var selectObjects by mutableStateOf(false)
     var pendingField by mutableStateOf<io.github.karlagathon.signumpdf.pdf.PdfTools.NewField?>(null)
     var pendingFieldOptions: List<String> = emptyList()
     var dialog by mutableStateOf<Dlg?>(null)
     var sheet by mutableStateOf(false)
     var searchHits by mutableStateOf<List<io.github.karlagathon.signumpdf.pdf.LocatedSearchHit>>(emptyList())
     var searchIndex by mutableIntStateOf(0)
-    var inkColor by mutableIntStateOf(0xFF1A237E.toInt())
-    var inkWidth by mutableFloatStateOf(1.6f)
-    var penStyle by mutableStateOf(PenStyle.PEN)
+    // the draw panel starts with the last used pen (1.2.3 item 07)
+    var inkColor by mutableIntStateOf(io.github.karlagathon.signumpdf.data.Prefs.penColor)
+    var inkWidth by mutableFloatStateOf(io.github.karlagathon.signumpdf.data.Prefs.penWidth)
+    var penStyle by mutableStateOf(runCatching { PenStyle.valueOf(io.github.karlagathon.signumpdf.data.Prefs.penStyle) }.getOrDefault(PenStyle.PEN))
+    var inkOpacity by mutableFloatStateOf(io.github.karlagathon.signumpdf.data.Prefs.penOpacity.coerceIn(0.1f, 1f))
+    var drawPanel by mutableStateOf(true)
+    fun rememberPen() = io.github.karlagathon.signumpdf.data.Prefs.putPen(penStyle.name, inkWidth, inkColor, inkOpacity)
     var shapeColor by mutableIntStateOf(0xFF1A237E.toInt())
     var shapeWidth by mutableFloatStateOf(2f)
     var markColor by mutableIntStateOf(0xFFFFEB3B.toInt())
@@ -194,7 +251,12 @@ class WsState(val s: DocumentSession, initialMode: WsMode) {
 
     fun selectedOverlay(): Overlay? = overlays.firstOrNull { it.id == selected }
 
-    fun update(o: Overlay) { live = null; s.setOverlays(s.current.overlays.map { if (it.id == o.id) o else it }) }
+    fun update(o: Overlay) {
+        live = null
+        val before = s.current.overlays.firstOrNull { it.id == o.id }
+        val kept = s.geoms.getOrNull(o.page)?.let { g -> PageBounds.keepInside(o, before, g) } ?: o
+        s.setOverlays(s.current.overlays.map { if (it.id == o.id) kept else it })
+    }
     fun add(o: Overlay) {
         if (s.info?.canModify != true) { dialog = Dlg.Restricted; return }
         val placed = try {

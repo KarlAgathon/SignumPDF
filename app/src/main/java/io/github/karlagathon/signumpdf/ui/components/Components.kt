@@ -69,6 +69,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -77,6 +78,8 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.paneTitle
+import androidx.compose.material.icons.outlined.Info
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -377,12 +380,17 @@ fun SignumDialog(
     extraLabel: String? = null,
     onExtra: (() -> Unit)? = null,
     confirmEnabled: Boolean = true,
+    /** 1.2.3 item 06: optional matte-gold icon left of the title (information, warning, help) */
+    icon: ImageVector? = null,
     content: @Composable ColumnScope.() -> Unit = {},
 ) {
     val c = LocalSignum.current
     BasicAlertDialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
-        Panel(Modifier.padding(20.dp).widthIn(max = 560.dp).fillMaxWidth()) {
-            Text(title, color = c.text, style = MaterialTheme.typography.titleLarge)
+        Panel(Modifier.padding(20.dp).widthIn(max = 560.dp).fillMaxWidth().semantics { paneTitle = title }) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                if (icon != null) Icon(icon, null, tint = Color(0xFFC6A66B), modifier = Modifier.size(28.dp))
+                Text(title, color = c.text, style = MaterialTheme.typography.titleLarge)
+            }
             Spacer(Modifier.size(12.dp))
             Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState())) { content() }
             Spacer(Modifier.size(16.dp))
@@ -489,4 +497,21 @@ fun ScreenColumn(modifier: Modifier = Modifier, content: @Composable ColumnScope
 fun Hint(text: String) {
     val c = LocalSignum.current
     Text(text, color = c.muted, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(vertical = 4.dp))
+}
+
+/**
+ * Optional help for a tool (1.2.3 item 06): a short SignumDialog with "Don't show again". Hidden tips come back via
+ * Settings → Appearance → Help tips. Never used for safety or destructive warnings.
+ */
+@Composable
+fun HelpTipHost() {
+    val tip = io.github.karlagathon.signumpdf.ui.App.tip ?: return
+    val c = LocalSignum.current
+    SignumDialog(stringResource(R.string.help_tip_title), { io.github.karlagathon.signumpdf.ui.App.tip = null }, stringResource(R.string.ok),
+        { io.github.karlagathon.signumpdf.ui.App.tip = null }, dismissLabel = null,
+        extraLabel = stringResource(R.string.dont_show_again), onExtra = {
+            io.github.karlagathon.signumpdf.data.Prefs.hideTip(tip.first); io.github.karlagathon.signumpdf.ui.App.tip = null
+        }, icon = Icons.Outlined.Info) {
+        Text(tip.second, color = c.text)
+    }
 }

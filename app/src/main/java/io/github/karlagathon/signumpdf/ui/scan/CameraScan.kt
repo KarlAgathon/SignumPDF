@@ -158,6 +158,9 @@ fun CameraScan(
     DisposableEffect(Unit) { onDispose { attached.set(false); runCatching { providerRef.value?.unbindAll() }; exec.shutdown() } }
 
     val pageTurn = remember { PageTurnCapture() }
+    // 1.2.3 item 01: visible 3-2-1 before every automatic capture; movement resets it
+    val countdown = remember { io.github.karlagathon.signumpdf.scan.CaptureCountdown() }
+    var countdownN by remember { mutableStateOf<Int?>(null) }
     var latestScene by remember { mutableStateOf<IntArray?>(null) }
 
     fun shoot(manual: Boolean) {
@@ -309,14 +312,19 @@ fun CameraScan(
                                                 )
                                             }
                                             val ready = if (continuousNow.value || kindNow.value == ScanKind.CARD) pageTurn.canCapture(scene, stable, moved > 0.035f) else stable
-                                            if (autoNow.value && ready && now > cooldown && sm != null && !capturing) {
+                                            val armed = autoNow.value && ready && now > cooldown && sm != null && !capturing && !finishing
+                                            val (n, fire) = countdown.update(now, armed)
+                                            countdownN = n
+                                            if (fire) {
                                                 cooldown = now + 2600
+                                                countdownN = null
                                                 shootNow.value()
                                             }
                                         }
                                     } catch (_: Exception) {
                                         last = null; stableSince = 0L; goodFrames = 0
                                         ContextCompat.getMainExecutor(vc).execute {
+                                            countdown.reset(); countdownN = null
                                             if (attached.get()) { quad = null; steady = 0f; latestScene = null; quality = OpenCvScanner.Quality.NO_BOUNDARY }
                                         }
                                     } finally { img.close() }
@@ -355,7 +363,12 @@ fun CameraScan(
                     }
                 }
                 val hint = when { !capturing && pageTurn.waiting && auto -> R.string.scan_turn_page; capturing -> R.string.cam_capturing; !auto -> R.string.cam_tap; quad == null -> R.string.cam_looking; quality == OpenCvScanner.Quality.DARK -> R.string.cam_dark; quality == OpenCvScanner.Quality.BRIGHT -> R.string.cam_bright; quality == OpenCvScanner.Quality.BLURRED -> R.string.cam_blurred; auto -> R.string.cam_hold; else -> R.string.cam_tap }
-                Text(stringResource(hint), color = Color.White, fontSize = 15.sp,
+                val shownCount = countdownN?.takeIf { auto && !capturing }
+                if (shownCount != null) Box(Modifier.align(Alignment.Center).size(120.dp).background(Color(0xAA000000), androidx.compose.foundation.shape.CircleShape)
+                    .border(3.dp, c.accent, androidx.compose.foundation.shape.CircleShape).semantics { contentDescription = shownCount.toString() }
+                    .testTag("scan_countdown"), contentAlignment = Alignment.Center) {
+                    Text(shownCount.toString(), color = c.accent, fontSize = 64.sp, fontWeight = FontWeight.Bold)
+                } else Text(stringResource(hint), color = Color.White, fontSize = 15.sp,
                     modifier = Modifier.align(Alignment.Center).background(Color(0x99000000), RoundedCornerShape(20.dp)).padding(horizontal = 18.dp, vertical = 10.dp))
             }
             // modes

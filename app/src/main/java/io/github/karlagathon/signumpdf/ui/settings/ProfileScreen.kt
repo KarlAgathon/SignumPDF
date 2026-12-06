@@ -91,6 +91,7 @@ fun ProfileScreen(section: Int? = null) {
     var photo by remember { mutableStateOf(Prefs.profilePhoto) }
     var confirmDiscard by remember { mutableStateOf(false) }
     var confirmDelete by remember { mutableStateOf(false) }
+    var smartHint by remember { mutableStateOf(false) }
     val dirty = editing && (name != Prefs.profileName || email != Prefs.profileEmail || photo != Prefs.profilePhoto)
     val emailOk = email.isBlank() || Regex("^[^@\\s]+@[^@\\s]+\\.[^@\\s]{2,}$").matches(email.trim())
     fun startEdit() { name = Prefs.profileName; email = Prefs.profileEmail; photo = Prefs.profilePhoto; editing = true }
@@ -111,6 +112,8 @@ fun ProfileScreen(section: Int? = null) {
         Prefs.putProfile(name.trim(), email.trim(), ph)
         photo = ph; editing = false
         App.toast(App.str(if (created) R.string.profile_created else R.string.profile_saved))
+        // optional hint after creating: faster form filling with My data (never forced)
+        if (created && Prefs.smartFill && "profile_smart_fill" !in Prefs.hiddenTips) smartHint = true
     }
     androidx.activity.compose.BackHandler(enabled = dirty) { confirmDiscard = true }
     val bmp = remember(photo) { photo?.let { runCatching { android.graphics.BitmapFactory.decodeFile(it) }.getOrNull() } }
@@ -150,10 +153,17 @@ fun ProfileScreen(section: Int? = null) {
             Spacer(Modifier.height(16.dp))
             if (section == null || section == R.string.profile) {
             if (!editing && !Prefs.profileExists) {
-                // no profile yet: one clear way to create it
-                Text(stringResource(R.string.profile_none), color = c.text, style = MaterialTheme.typography.titleMedium)
-                Hint(stringResource(R.string.profile_local_hint))
-                SButton("+  " + stringResource(R.string.profile_create), { startEdit() }, Modifier.fillMaxWidth().padding(top = 8.dp).testTag("profile_create"), outlined = false)
+                // 1.2.3 item 04: empty state – central profile icon, Add profile, what stays private
+                Column(Modifier.fillMaxWidth().padding(top = 24.dp).testTag("profile_empty"), horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Box(Modifier.size(104.dp).clip(CircleShape).border(2.dp, c.accent, CircleShape), contentAlignment = Alignment.Center) {
+                        androidx.compose.material3.Icon(androidx.compose.material.icons.Icons.Outlined.Person, null, tint = c.accent, modifier = Modifier.size(58.dp))
+                    }
+                    Text(stringResource(R.string.profile_none), color = c.text, style = MaterialTheme.typography.titleMedium)
+                    Text(stringResource(R.string.profile_local_hint), color = c.text2, style = MaterialTheme.typography.bodyMedium,
+                        textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+                    SButton("+  " + stringResource(R.string.profile_add), { startEdit() }, Modifier.fillMaxWidth().padding(top = 8.dp).testTag("profile_create"), outlined = false)
+                }
             } else {
                 Box(Modifier.align(Alignment.CenterHorizontally).size(110.dp).clip(CircleShape).border(2.dp, c.accent, CircleShape)
                     .then(if (editing) Modifier.clickable { pickPhoto.launch("image/*") } else Modifier),
@@ -224,6 +234,11 @@ fun ProfileScreen(section: Int? = null) {
     }, extraLabel = stringResource(R.string.profile_discard), onExtra = { confirmDiscard = false; cancelEdit(); App.back() }, confirmEnabled = name.isNotBlank() && emailOk) {
         Text(stringResource(R.string.profile_discard_text), color = c.text)
     }
+    if (smartHint) SignumDialog(stringResource(R.string.profile_sf_hint_title), { smartHint = false }, stringResource(R.string.t_my_data), {
+        smartHint = false; App.go(Screen.MyData)
+    }, dismissLabel = stringResource(R.string.skip), extraLabel = stringResource(R.string.dont_show_again), onExtra = {
+        smartHint = false; Prefs.hideTip("profile_smart_fill")
+    }) { Text(stringResource(R.string.profile_sf_hint_text), color = c.text) }
     if (confirmDelete) SignumDialog(stringResource(R.string.profile_delete), { confirmDelete = false }, stringResource(R.string.delete), {
         confirmDelete = false
         io.github.karlagathon.signumpdf.ui.lock.AppLock.confirmIfLocked {

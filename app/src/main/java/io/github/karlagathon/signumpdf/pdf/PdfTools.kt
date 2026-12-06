@@ -1012,7 +1012,7 @@ object PdfTools {
      * Full (not subset) embedded DejaVu Sans in the form's default resources, so field values can use any
      * Latin/Cyrillic character (ć, č, đ, š, ž …) and appearance streams can be generated now and later.
      */
-    private fun unicodeFormFont(d: PDDocument, form: com.tom_roush.pdfbox.pdmodel.interactive.form.PDAcroForm): COSName {
+    internal fun unicodeFormFont(d: PDDocument, form: com.tom_roush.pdfbox.pdmodel.interactive.form.PDAcroForm): COSName {
         if (form.defaultResources == null) form.defaultResources = PDResources()
         val dr = form.defaultResources
         dr.fontNames.firstOrNull { n -> runCatching { dr.getFont(n)?.name?.contains("DejaVu") == true }.getOrDefault(false) }?.let { return it }

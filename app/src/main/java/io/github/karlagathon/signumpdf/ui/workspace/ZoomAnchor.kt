@@ -198,6 +198,24 @@ class ZoomGeo(
         return true
     }
 
+    /**
+     * Scrolls (without zooming) so the page point [yPt] is about a third from the top of the viewport and [xPt] is
+     * visible in a zoomed column – used to bring the next form field into view (Smart Fill, Next on the keyboard).
+     */
+    suspend fun reveal(page: Int, xPt: Float, yPt: Float, pageWidthPt: Float, z: Float) {
+        if (pageWidthPt <= 0f) return
+        val k = pageBaseOf(page) * z / pageWidthPt
+        val viewH = list.layoutInfo.viewportSize.height.takeIf { it > 0 } ?: 1200
+        val offset = (yPt * k - viewH / 3f).toInt().coerceAtLeast(0)
+        runCatching { list.animateScrollToItem(page, offset) }
+        if (z > 1.01f) {
+            val col = ZoomAnchor.columnWidth(viewportPx, basePagePx, z, paddingPx)
+            val pageLeft = col / 2f - pageBaseOf(page) * z / 2f
+            val target = (pageLeft + xPt * k - viewportPx / 4f).toInt().coerceIn(0, h.maxValue)
+            runCatching { h.animateScrollTo(target) }
+        }
+    }
+
     /** glyph height of [fontPt] on [page] at zoom [z], in pixels */
     fun glyphPx(page: Int, fontPt: Float, pageWidthPt: Float, z: Float): Float =
         if (pageWidthPt <= 0f) 0f else fontPt * pageBaseOf(page) * z / pageWidthPt

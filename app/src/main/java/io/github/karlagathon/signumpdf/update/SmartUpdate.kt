@@ -1,0 +1,257 @@
+package io.github.karlagathon.signumpdf.update
+
+import android.app.PendingIntent
+import android.content.BroadcastReceiver
+import android.content.Context
+import android.content.Intent
+import android.content.pm.PackageInfo
+import android.content.pm.PackageInstaller
+import android.content.pm.PackageManager
+import android.os.Build
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import io.github.karlagathon.signumpdf.BuildConfig
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.withContext
+import org.json.JSONObject
+import java.io.File
+import java.net.HttpURLConnection
+import java.net.URL
+import java.security.MessageDigest
+import kotlin.coroutines.coroutineContext
+
+/**
+ * Smart Update (1.2.3 item 03). Reads a small JSON manifest from an HTTPS address the owner publishes (no token in
+ * the app, no source code exposed), offers only an approved Stable build, downloads it with progress and checks
+ * SHA-256, size, package, versionCode (no downgrade, no reinstall) and the signing certificate (the SIGNUM key)
+ * before Android's own install confirmation. Documents, profile, signatures and settings are kept by Android's
+ * normal update. Nothing is installed silently.
+ */
+data class UpdateInfo(
+    val versionCode: Long,
+    val versionName: String,
+    val apkUrl: String,
+    val sha256: String,
+    val sizeBytes: Long,
+    val certSha256: String,
+    val notes: Map<String, String>,
+    val minSdk: Int,
+    val published: String,
+) {
+    fun notesFor(lang: String): String = notes[lang] ?: notes["en"] ?: notes.values.firstOrNull().orEmpty()
+}
+
+sealed interface UpdateVerdict {
+    data class Available(val info: UpdateInfo) : UpdateVerdict
+    data object UpToDate : UpdateVerdict
+    /** the manifest is refused; [reason] is technical, shown in Details */
+    data class Rejected(val reason: String) : UpdateVerdict
+}
+
+object UpdateRules {
+    private val HEX64 = Regex("^[0-9a-f]{64}$")
+
+    fun parse(json: String): UpdateInfo {
+        val o = JSONObject(json)
+        val notes = o.optJSONObject("notes")?.let { n -> n.keys().asSequence().associateWith { n.optString(it) } } ?: emptyMap()
+        return UpdateInfo(
+            versionCode = o.getLong("versionCode"), versionName = o.getString("versionName"),
+            apkUrl = o.getString("apkUrl"), sha256 = o.getString("sha256").lowercase(), sizeBytes = o.optLong("sizeBytes", -1),
+            certSha256 = o.getString("certSha256").lowercase().replace(":", ""), notes = notes,
+            minSdk = o.optInt("minSdk", 26), published = o.optString("published"),
+        ).also { require(o.optString("channel") == "stable") { "channel" }; require(o.optString("packageName") == PACKAGE) { "package" } }
+    }
+
+    const val PACKAGE = "io.github.karlagathon.signumpdf"
+
+    /** decides from the manifest alone; the downloaded file is checked again by [verifyDownload] / [verifyArchive] */
+    fun evaluate(json: String, installedCode: Long, sdk: Int, pinnedCert: String = BuildConfig.RELEASE_CERT_SHA256): UpdateVerdict {
+        val info = try { parse(json) } catch (e: Exception) { return UpdateVerdict.Rejected("manifest: ${e.message}") }
+        return when {
+            !info.apkUrl.startsWith("https://") -> UpdateVerdict.Rejected("apk url is not https")
+            !HEX64.matches(info.sha256) -> UpdateVerdict.Rejected("sha256 missing")
+            info.certSha256 != pinnedCert.lowercase() -> UpdateVerdict.Rejected("certificate is not the SIGNUM release key")
+            info.minSdk > sdk -> UpdateVerdict.Rejected("needs Android API ${info.minSdk}")
+            info.versionCode <= installedCode -> UpdateVerdict.UpToDate // never a downgrade or the same build again
+            else -> UpdateVerdict.Available(info)
+        }
+    }
+
+    fun sha256(f: File): String {
+        val md = MessageDigest.getInstance("SHA-256")
+        f.inputStream().use { i -> val b = ByteArray(64 * 1024); while (true) { val n = i.read(b); if (n < 0) break; md.update(b, 0, n) } }
+        return md.digest().joinToString("") { "%02x".format(it) }
+    }
+
+    /** hash and size of the downloaded file */
+    fun verifyDownload(f: File, info: UpdateInfo): String? = when {
+        !f.exists() -> "missing"
+        info.sizeBytes > 0 && f.length() != info.sizeBytes -> "size ${f.length()} != ${info.sizeBytes}"
+        sha256(f) != info.sha256 -> "sha256 mismatch"
+        else -> null
+    }
+
+    /** package, versionCode and signing certificate read from the APK itself (Android's parser) */
+    fun verifyArchive(ctx: Context, apk: File, info: UpdateInfo, installedCode: Long, pinnedCert: String = BuildConfig.RELEASE_CERT_SHA256): String? {
+        val flags = if (Build.VERSION.SDK_INT >= 28) PackageManager.GET_SIGNING_CERTIFICATES else @Suppress("DEPRECATION") PackageManager.GET_SIGNATURES
+        val pi: PackageInfo = (if (Build.VERSION.SDK_INT >= 33) ctx.packageManager.getPackageArchiveInfo(apk.path, PackageManager.PackageInfoFlags.of(flags.toLong()))
+            else @Suppress("DEPRECATION") ctx.packageManager.getPackageArchiveInfo(apk.path, flags)) ?: return "not an APK"
+        val code = if (Build.VERSION.SDK_INT >= 28) pi.longVersionCode else @Suppress("DEPRECATION") pi.versionCode.toLong()
+        val certs = certDigests(pi)
+        return when {
+            pi.packageName != PACKAGE -> "package ${pi.packageName}"
+            code != info.versionCode -> "versionCode $code != ${info.versionCode}"
+            code <= installedCode -> "downgrade"
+            certs.isEmpty() -> "unsigned"
+            certs.any { it != pinnedCert.lowercase() } -> "certificate"
+            else -> null
+        }
+    }
+
+    fun certDigests(pi: PackageInfo): List<String> {
+        val sigs = if (Build.VERSION.SDK_INT >= 28) {
+            val si = pi.signingInfo ?: return emptyList()
+            if (si.hasMultipleSigners()) si.apkContentsSigners else si.signingCertificateHistory?.takeLast(1)?.toTypedArray() ?: emptyArray()
+        } else @Suppress("DEPRECATION") pi.signatures ?: emptyArray()
+        return sigs.map { s -> MessageDigest.getInstance("SHA-256").digest(s.toByteArray()).joinToString("") { "%02x".format(it) } }
+    }
+
+    fun installedCode(ctx: Context): Long {
+        val pi = ctx.packageManager.getPackageInfo(ctx.packageName, 0)
+        return if (Build.VERSION.SDK_INT >= 28) pi.longVersionCode else @Suppress("DEPRECATION") pi.versionCode.toLong()
+    }
+}
+
+enum class UpdatePhase { IDLE, CHECKING, UP_TO_DATE, AVAILABLE, DOWNLOADING, VERIFYING, READY, INSTALLING, FAILED, NOT_CONFIGURED }
+
+/** One update flow for the whole app (Settings and the start-up check share it). */
+object SmartUpdate {
+    var phase by mutableStateOf(UpdatePhase.IDLE); private set
+    var info by mutableStateOf<UpdateInfo?>(null); private set
+    var bytes by mutableStateOf(0L); private set
+    var total by mutableStateOf(0L); private set
+    var error by mutableStateOf<String?>(null); private set
+    /** set when the start-up check found an update the user has not answered yet */
+    var offer by mutableStateOf(false)
+    private var checkedThisStart = false
+
+    /** only the released app (not the .debug test app) and only with an owner-chosen HTTPS channel */
+    val configured get() = BuildConfig.UPDATE_MANIFEST_URL.startsWith("https://") && BuildConfig.APPLICATION_ID == UpdateRules.PACKAGE
+
+    private fun dir(ctx: Context) = File(ctx.cacheDir, "updates").apply { mkdirs() }
+
+    suspend fun startupCheck(ctx: Context) {
+        if (checkedThisStart || !configured || !io.github.karlagathon.signumpdf.data.Prefs.updateCheck) return
+        checkedThisStart = true
+        check(ctx, quiet = true)
+        if (phase == UpdatePhase.AVAILABLE) offer = true
+    }
+
+    suspend fun check(ctx: Context, quiet: Boolean = false) {
+        if (!configured) { phase = UpdatePhase.NOT_CONFIGURED; return }
+        phase = UpdatePhase.CHECKING; error = null
+        val result = withContext(Dispatchers.IO) {
+            runCatching {
+                val c = (URL(BuildConfig.UPDATE_MANIFEST_URL).openConnection() as HttpURLConnection).apply {
+                    connectTimeout = 10_000; readTimeout = 15_000; instanceFollowRedirects = true; useCaches = false
+                }
+                try {
+                    if (c.responseCode != 200) error("HTTP ${c.responseCode}")
+                    if (c.url.protocol != "https") error("redirected to ${c.url.protocol}")
+                    c.inputStream.bufferedReader().use { it.readText() }
+                } finally { c.disconnect() }
+            }
+        }
+        result.fold({ json ->
+            when (val v = UpdateRules.evaluate(json, UpdateRules.installedCode(ctx), Build.VERSION.SDK_INT)) {
+                is UpdateVerdict.Available -> { info = v.info; phase = UpdatePhase.AVAILABLE }
+                UpdateVerdict.UpToDate -> { info = null; phase = UpdatePhase.UP_TO_DATE }
+                is UpdateVerdict.Rejected -> { info = null; error = v.reason; phase = UpdatePhase.FAILED }
+            }
+        }, { e -> error = e.message ?: e.javaClass.simpleName; phase = if (quiet) UpdatePhase.IDLE else UpdatePhase.FAILED })
+    }
+
+    /** download + all checks; leaves a verified APK ready for Android's installer */
+    suspend fun download(ctx: Context): File? {
+        val i = info ?: return null
+        phase = UpdatePhase.DOWNLOADING; bytes = 0; total = i.sizeBytes.coerceAtLeast(0); error = null
+        val out = File(dir(ctx), "SIGNUM-${i.versionName}.apk")
+        val part = File(dir(ctx), out.name + ".part")
+        try {
+            withContext(Dispatchers.IO) {
+                val c = (URL(i.apkUrl).openConnection() as HttpURLConnection).apply { connectTimeout = 15_000; readTimeout = 30_000 }
+                try {
+                    if (c.responseCode != 200) error("HTTP ${c.responseCode}")
+                    if (c.url.protocol != "https") error("redirected to ${c.url.protocol}")
+                    if (total <= 0) total = c.contentLengthLong.coerceAtLeast(0)
+                    c.inputStream.use { ins -> part.outputStream().use { os ->
+                        val b = ByteArray(64 * 1024)
+                        while (true) {
+                            coroutineContext.ensureActive()
+                            val n = ins.read(b); if (n < 0) break
+                            os.write(b, 0, n); bytes += n
+                        }
+                    } }
+                } finally { c.disconnect() }
+                phase = UpdatePhase.VERIFYING
+                UpdateRules.verifyDownload(part, i)?.let { error(it) }
+                UpdateRules.verifyArchive(ctx, part, i, UpdateRules.installedCode(ctx))?.let { error(it) }
+                if (out.exists()) out.delete()
+                if (!part.renameTo(out)) error("rename")
+            }
+            phase = UpdatePhase.READY
+            return out
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            part.delete(); phase = UpdatePhase.AVAILABLE; throw e
+        } catch (e: Exception) {
+            part.delete(); error = e.message ?: e.javaClass.simpleName; phase = UpdatePhase.FAILED
+            return null
+        }
+    }
+
+    fun canInstall(ctx: Context) = Build.VERSION.SDK_INT < 26 || ctx.packageManager.canRequestPackageInstalls()
+
+    /** hands the verified APK to Android; Android shows its own confirmation (never silent) */
+    fun install(ctx: Context, apk: File) {
+        val pi = ctx.packageManager.packageInstaller
+        val params = PackageInstaller.SessionParams(PackageInstaller.SessionParams.MODE_FULL_INSTALL).apply {
+            setAppPackageName(UpdateRules.PACKAGE)
+            if (Build.VERSION.SDK_INT >= 31) setRequireUserAction(PackageInstaller.SessionParams.USER_ACTION_REQUIRED)
+        }
+        val id = pi.createSession(params)
+        pi.openSession(id).use { session ->
+            session.openWrite("signum.apk", 0, apk.length()).use { os -> apk.inputStream().use { it.copyTo(os) }; session.fsync(os) }
+            val intent = Intent(ctx, UpdateInstallReceiver::class.java)
+            val flags = PendingIntent.FLAG_UPDATE_CURRENT or (if (Build.VERSION.SDK_INT >= 31) PendingIntent.FLAG_MUTABLE else 0)
+            session.commit(PendingIntent.getBroadcast(ctx, id, intent, flags).intentSender)
+        }
+        phase = UpdatePhase.INSTALLING
+    }
+
+    internal fun installResult(status: Int, message: String?) {
+        when (status) {
+            PackageInstaller.STATUS_SUCCESS -> phase = UpdatePhase.IDLE
+            PackageInstaller.STATUS_FAILURE_ABORTED -> { phase = UpdatePhase.READY; error = null }
+            else -> { phase = UpdatePhase.FAILED; error = message ?: "install $status" }
+        }
+    }
+
+    fun reset() { if (phase == UpdatePhase.FAILED) phase = if (info != null) UpdatePhase.AVAILABLE else UpdatePhase.IDLE; error = null }
+    fun cleanup(ctx: Context) { File(ctx.cacheDir, "updates").listFiles()?.forEach { it.delete() } }
+}
+
+/** Receives the installer's answer; asks the user via Android's confirmation screen when Android requires it. */
+class UpdateInstallReceiver : BroadcastReceiver() {
+    override fun onReceive(context: Context, intent: Intent) {
+        val status = intent.getIntExtra(PackageInstaller.EXTRA_STATUS, PackageInstaller.STATUS_FAILURE)
+        if (status == PackageInstaller.STATUS_PENDING_USER_ACTION) {
+            val confirm: Intent? = if (Build.VERSION.SDK_INT >= 33) intent.getParcelableExtra(Intent.EXTRA_INTENT, Intent::class.java)
+                else @Suppress("DEPRECATION") intent.getParcelableExtra(Intent.EXTRA_INTENT)
+            confirm?.let { runCatching { context.startActivity(it.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } }
+            return
+        }
+        SmartUpdate.installResult(status, intent.getStringExtra(PackageInstaller.EXTRA_STATUS_MESSAGE))
+    }
+}

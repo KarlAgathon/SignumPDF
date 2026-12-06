@@ -110,7 +110,32 @@ object Prefs {
         appLock = sp.getBoolean("app_lock", false)
         nightView = sp.getBoolean("night_view", false)
         smartFill = sp.getBoolean("smart_fill", true)
+        penStyle = sp.getString("pen_style", "PEN") ?: "PEN"
+        penWidth = sp.getFloat("pen_width", 1.6f)
+        penColor = sp.getInt("pen_color", 0xFF1A237E.toInt())
+        penOpacity = sp.getFloat("pen_opacity", 1f)
+        hiddenTips = sp.getStringSet("hidden_tips", emptySet())!!.toSet()
+        updateCheck = sp.getBoolean("update_check", true)
     }
+
+    // 1.2.3 item 07: the draw panel remembers the last pen, width, colour and opacity
+    var penStyle = "PEN"; private set
+    var penWidth = 1.6f; private set
+    var penColor = 0xFF1A237E.toInt(); private set
+    var penOpacity = 1f; private set
+    fun putPen(style: String, width: Float, color: Int, opacity: Float) {
+        penStyle = style; penWidth = width; penColor = color; penOpacity = opacity
+        sp.edit().putString("pen_style", style).putFloat("pen_width", width).putInt("pen_color", color).putFloat("pen_opacity", opacity).apply()
+    }
+
+    // 1.2.3 item 06: optional help per tool ("Don't show again"); safety warnings are never hidden this way
+    var hiddenTips by mutableStateOf<Set<String>>(emptySet()); private set
+    fun hideTip(key: String) { hiddenTips = hiddenTips + key; sp.edit().putStringSet("hidden_tips", hiddenTips).apply() }
+    fun resetTips() { hiddenTips = emptySet(); sp.edit().remove("hidden_tips").apply() }
+
+    // 1.2.3 item 03: Smart Update check at start (default on)
+    var updateCheck by mutableStateOf(true); private set
+    fun putUpdateCheck(on: Boolean) { updateCheck = on; sp.edit().putBoolean("update_check", on).apply() }
 
     fun setTheme(m: ThemeMode) { themeMode = m; sp.edit().putString("theme", m.name).apply() }
     fun setSignatureLock(on: Boolean) { signatureLock = on; sp.edit().putBoolean("sig_lock", on).apply() }
