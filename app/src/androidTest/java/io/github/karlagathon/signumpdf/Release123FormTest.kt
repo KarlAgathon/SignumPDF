@@ -8,6 +8,7 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextReplacement
+import androidx.compose.ui.test.performScrollToIndex
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.hasAnyAncestor
@@ -45,6 +46,23 @@ class Release123FormTest {
     private val ctx get() = instr.targetContext
 
     private fun ui(block: () -> Unit) { instr.runOnMainSync(block); rule.waitForIdle() }
+
+    /** every test starts with no open document (a failed test must not leave tabs that move the page) */
+    @org.junit.Before fun closeAll() {
+        ui { App.stack.filterIsInstance<Screen.Workspace>().map { it.sessionId }.distinct().forEach { App.closeWorkspace(it) }; App.home() }
+    }
+
+    /** waits, and on timeout says what the document really contains */
+    private fun waitFields(id: String, what: String, ms: Long = 20_000, ok: (Map<String, List<io.github.karlagathon.signumpdf.pdf.FormWidget>>) -> Boolean) {
+        val end = android.os.SystemClock.uptimeMillis() + ms
+        var last: Map<String, List<io.github.karlagathon.signumpdf.pdf.FormWidget>> = emptyMap()
+        while (android.os.SystemClock.uptimeMillis() < end) {
+            last = runCatching { values(id) }.getOrDefault(emptyMap())
+            if (ok(last)) return
+            Thread.sleep(250)
+        }
+        throw AssertionError("$what – fields now: " + last.mapValues { (_, w) -> w.map { it.value } })
+    }
     private fun shot(name: String) {
         rule.waitForIdle(); Thread.sleep(1200)
         val dir = File(ctx.filesDir, "screens").apply { mkdirs() }
@@ -59,9 +77,13 @@ class Release123FormTest {
 
     private fun open(startPage: Int = 0): String {
         var id: String? = null
-        ui { App.openFile(fixture(), "SIGNUM_Form_Test.pdf") { s -> id = s.id; s.lastPage = startPage; App.go(Screen.Workspace(s.id, WsMode.VIEW)) } }
+        ui { App.openFile(fixture(), "SIGNUM_Form_Test.pdf") { s -> id = s.id; App.go(Screen.Workspace(s.id, WsMode.VIEW)) } }
         rule.waitUntil(30_000) { id != null && App.top is Screen.Workspace }
         Thread.sleep(2500); rule.waitForIdle()
+        if (startPage > 0) {
+            rule.onNode(androidx.compose.ui.test.hasScrollToIndexAction()).performScrollToIndex(startPage)
+            rule.waitForIdle(); Thread.sleep(1500)
+        }
         return id!!
     }
 
@@ -70,9 +92,7 @@ class Release123FormTest {
     /** a point in display space of the fixture (PDF y up → display y down) */
     private fun tapPdf(x: Float, yPdf: Float, n: Int = 1) { val s = k(n); page(n).performTouchInput { click(Offset(x * s, (841.89f - yPdf) * s)) }; rule.waitForIdle() }
     private fun values(id: String) = FormEngine.widgets(Sessions.get(id)!!.current.rev).groupBy { it.field }
-    private fun waitValue(id: String, field: String, v: String) = rule.waitUntil(20_000) {
-        runCatching { values(id)[field]?.first()?.value == v }.getOrDefault(false)
-    }
+    private fun waitValue(id: String, field: String, v: String) = waitFields(id, "$field should be '$v'") { it[field]?.first()?.value == v }
 
     @Test fun a_tapFieldTypeNextAndDoneOnce() {
         val id = open()
@@ -98,12 +118,12 @@ class Release123FormTest {
     @Test fun b_checkboxRadioAndDropdownDirectly() {
         val id = open()
         tapPdf(195f, 288f) // radio "Phone"
-        rule.waitUntil(20_000) { runCatching { values(id)["contact"]!!.map { it.checked } == listOf(false, true, false) }.getOrDefault(false) }
+        waitFields(id, "radio Phone selected") { it["contact"]?.map { w -> w.checked } == listOf(false, true, false) }
         tapPdf(100f, 359f) // country dropdown
         rule.waitUntil(10_000) { rule.onAllNodesWithTag("form_choice_item").fetchSemanticsNodes().size >= 2 }
         shot("61_form_dropdown")
         rule.onAllNodesWithTag("form_choice_item")[1].performClick()
-        rule.waitUntil(20_000) { runCatching { values(id)["country"]!!.first().value.isNotEmpty() }.getOrDefault(false) }
+        waitFields(id, "country chosen") { it["country"]?.first()?.value?.isNotEmpty() == true }
         rule.onNodeWithTag("fill_done").performClick()
         val w = values(id)
         assertEquals(1, w["contact"]!!.count { it.checked })
@@ -135,13 +155,13 @@ class Release123FormTest {
         rule.waitUntil(10_000) { rule.onAllNodesWithTag("form_edit_selected").fetchSemanticsNodes().isNotEmpty() }
         shot("62_edit_form_selected")
         rule.onNodeWithTag("form_duplicate").performClick()
-        rule.waitUntil(20_000) { runCatching { values(id).containsKey("email_2") }.getOrDefault(false) }
+        waitFields(id, "duplicate of email") { it.containsKey("email_2") }
         assertTrue(FormEngine.check(Sessions.get(id)!!.current.rev).isEmpty())
         rule.waitUntil(10_000) { rule.onAllNodesWithTag("form_delete").fetchSemanticsNodes().isNotEmpty() }
         rule.onNodeWithTag("form_delete").performClick()
         // destructive: confirmed in a dialog
         rule.onNode(hasText(ctx.getString(R.string.delete)) and hasAnyAncestor(isDialog())).performClick()
-        rule.waitUntil(20_000) { runCatching { !values(id).containsKey("email_2") && values(id).containsKey("email") }.getOrDefault(false) }
+        waitFields(id, "email_2 removed, email kept") { !it.containsKey("email_2") && it.containsKey("email") }
         assertTrue(FormEngine.check(Sessions.get(id)!!.current.rev).isEmpty())
         rule.onNodeWithTag("form_edit_done").performClick()
         rule.waitUntil(5_000) { rule.onAllNodesWithTag("form_edit_widget").fetchSemanticsNodes().isEmpty() }

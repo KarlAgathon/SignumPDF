@@ -171,7 +171,9 @@ class InteractionTest {
         rule.waitForIdle(); Thread.sleep(1500)
         assertTrue("tap must not open an edit box", rule.onAllNodes(hasSetTextAction()).fetchSemanticsNodes().isEmpty())
         // long-press on the first word selects only that word -> Edit text shows only it
+        shot("32a_after_plain_tap")
         longPressDrag(Offset(90f * k, lineY(2) * k), Offset(90f * k, lineY(2) * k))
+        shot("32b_after_long_press")
         waitMenu()
         rule.onNodeWithText("Edit").performClick()
         rule.waitUntil(15_000) { rule.onAllNodes(hasSetTextAction()).fetchSemanticsNodes().isNotEmpty() }
@@ -253,6 +255,7 @@ class InteractionTest {
         val c = Offset(300f * k, 500f * k)
         page().performTouchInput { pinch(c - Offset(20f, 0f), c - Offset(120f, 0f), c + Offset(20f, 0f), c + Offset(120f, 0f), durationMillis = 600) }
         rule.waitForIdle(); Thread.sleep(800)
+        shot("33a_after_pinch")
         val w = s.current.overlays.single().w
         assertTrue("pinch must enlarge the signature (w=$w)", w > 200f)
         // one-finger drag moves it with the finger

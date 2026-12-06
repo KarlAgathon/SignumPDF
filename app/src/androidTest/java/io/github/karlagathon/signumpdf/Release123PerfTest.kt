@@ -8,6 +8,7 @@ import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeUp
+import androidx.compose.ui.test.performScrollToIndex
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.tom_roush.pdfbox.pdmodel.PDDocument
@@ -78,18 +79,24 @@ class Release123PerfTest {
         val tFirst = SystemClock.elapsedRealtime() - t0
         report("open_ms", tOpen.toString())
         report("first_page_ms", tFirst.toString())
+        // finger scrolling (10 swipes) and jumping through the whole document in steps of 10 pages
         val ts = SystemClock.elapsedRealtime()
-        repeat(25) { rule.onRoot().performTouchInput { swipeUp(durationMillis = 120) }; rule.waitForIdle() }
-        val tScroll = SystemClock.elapsedRealtime() - ts
+        repeat(10) { rule.onRoot().performTouchInput { swipeUp(durationMillis = 200) }; rule.waitForIdle() }
+        report("scroll_10_swipes_ms", (SystemClock.elapsedRealtime() - ts).toString())
+        val tj = SystemClock.elapsedRealtime()
+        for (p in 10..119 step 10) { rule.onNode(androidx.compose.ui.test.hasScrollToIndexAction()).performScrollToIndex(p); rule.waitForIdle() }
+        rule.onNode(androidx.compose.ui.test.hasScrollToIndexAction()).performScrollToIndex(119); rule.waitForIdle()
+        val tScroll = SystemClock.elapsedRealtime() - tj
+        SystemClock.sleep(800)
         val reached = Sessions.get(id!!)?.lastPage ?: 0
-        report("scroll_25_swipes_ms", tScroll.toString())
+        report("jump_through_120_pages_ms", tScroll.toString())
         report("scroll_reached_page", (reached + 1).toString())
         SystemClock.sleep(1500)
         report("pss_after_scroll_kb", Debug.getPss().toString())
         val rt = Runtime.getRuntime()
         report("java_heap_used_kb", ((rt.totalMemory() - rt.freeMemory()) / 1024).toString())
         report("java_heap_max_kb", (rt.maxMemory() / 1024).toString())
-        assertTrue("scrolled through many pages", reached >= 10)
+        assertTrue("reached the last pages (page ${reached + 1})", reached >= 100)
         instr.runOnMainSync { Sessions.close(id!!); App.home() }
         SystemClock.sleep(1500); System.gc(); SystemClock.sleep(500)
         report("pss_after_close_kb", Debug.getPss().toString())

@@ -1,0 +1,81 @@
+package io.github.karlagathon.signumpdf.ui.workspace
+
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import io.github.karlagathon.signumpdf.pdf.FieldChange
+import io.github.karlagathon.signumpdf.pdf.FormWidget
+import io.github.karlagathon.signumpdf.pdf.OverlayKind
+import io.github.karlagathon.signumpdf.pdf.RectF2
+
+/** What the floating panels need from the workspace's interaction controller. */
+internal class PanelHooks(
+    val widgetByKey: (String?) -> FormWidget?,
+    val commitField: (FormWidget, FieldChange) -> Unit,
+    val runStep: (Boolean) -> Unit,
+    val revealField: (FormWidget) -> Unit,
+    val endFill: () -> Unit,
+    val smartChoice: (SmartPick, SfChoice) -> Unit,
+    val formMove: (FormWidget, RectF2) -> Unit,
+)
+
+/** Smart Fill panel, draw panel and precision pad over the document (items 07, 08, 19, 21). */
+@Composable
+internal fun BoxScope.WorkspaceFloatingPanels(st: WsState, maxH: Dp, h: PanelHooks) {
+    val s = st.s
+    // Smart Fill panel (items 08, 19): floating, inset from the edges, on the side away from the field
+    val panelMaxH = maxH - 32.dp
+    val runW = st.sfRun?.current?.let { k -> h.widgetByKey(k) }
+    val pick = st.smartPick
+    if (st.fieldEdit == null && (runW != null || pick != null)) {
+        val target = runW?.bounds ?: pick?.spot?.target
+        val g = s.geoms.getOrNull(runW?.page ?: pick?.page ?: 0)
+        val onRight = target == null || g == null || (target.left + target.right) / 2f < g.width * 0.55f
+        Box(Modifier.align(if (onRight) Alignment.CenterEnd else Alignment.CenterStart).padding(16.dp)
+            .widthIn(max = 330.dp).fillMaxWidth(0.84f).heightIn(max = panelMaxH)) {
+            if (runW != null) SmartFillRunPanel(runW, st.sfRun!!,
+                onApply = { change -> h.commitField(runW, change); h.runStep(true) },
+                onCustom = {
+                    if (runW.kind == io.github.karlagathon.signumpdf.pdf.WidgetKind.TEXT) st.fieldEdit = FieldEdit(runW, runW.value, s.current.rev)
+                    else if (runW.kind == io.github.karlagathon.signumpdf.pdf.WidgetKind.COMBO || runW.kind == io.github.karlagathon.signumpdf.pdf.WidgetKind.LIST) st.choicePick = runW
+                },
+                onSkip = { h.runStep(false) },
+                onBack = { st.sfRun?.let { r -> if (r.index > 0) { st.sfRun = r.copy(index = r.index - 1); h.widgetByKey(r.order[r.index - 1])?.let { h.revealField(it) } } } },
+                onDone = { h.endFill() })
+            else if (pick != null) SmartFillMenu(pick, { ch -> h.smartChoice(pick, ch) }, { st.smartPick = null })
+        }
+    }
+    if (st.tool == Tool.INK && st.drawPanel) Box(Modifier.align(Alignment.BottomCenter).padding(16.dp)
+        .widthIn(max = 440.dp).heightIn(max = maxH * 0.62f)) {
+        DrawPanel(st, onHide = { st.drawPanel = false }, onDone = { st.drawPanel = false })
+    }
+    // precision D-pad (item 21) for the selected object or form field
+    val selO = st.selectedOverlay()
+    val padFor = when {
+        !st.precisionOpen -> null
+        st.formEditMode && st.formSel != null -> "field"
+        selO != null && selO.kind != OverlayKind.REDACT && st.newTextDraft == null -> "object"
+        else -> null
+    }
+    if (padFor != null) Box(Modifier.align(Alignment.BottomStart).padding(16.dp)) {
+        PrecisionPad(stepMm = st.precisionMm, onStepMm = { st.precisionMm = it }, rotate = padFor == "object",
+            onMove = { dx, dy ->
+                if (padFor == "field") st.formSel?.let { w -> s.geoms.getOrNull(w.page)?.let { g -> st.formLive = PageBounds.nudge(st.formLive ?: w.bounds, dx, dy, g) } }
+                else st.selectedOverlay()?.let { o -> s.geoms.getOrNull(o.page)?.let { g -> st.live = PageBounds.nudge(o, dx, dy, g) } }
+            },
+            onRotate = { deg -> st.selectedOverlay()?.let { o -> s.geoms.getOrNull(o.page)?.let { g -> st.live = PageBounds.rotate(o, deg, g) } } },
+            onRelease = {
+                if (padFor == "field") { val w = st.formSel; val r = st.formLive; if (w != null && r != null && r != w.bounds) h.formMove(w, r) }
+                else st.live?.let { st.update(it) }
+            },
+            onClose = { st.precisionOpen = false })
+    }
+}
