@@ -15,3 +15,12 @@ Next:
 - Release tag: this session cannot push git tags. If a GitHub Release is wanted, push tag v1.2.2 from the laptop
   (costs one full CI run) – the APK from the CI run of this commit is the same signed build.
 - main is still 1.1.1 + manual-only CI; merge with "[skip ci]" in the merge message.
+
+## Final state (06.12.2026)
+- Verified candidate: CI run 168 (47601494146), commit b119731, artifact `signum-pdf-168`
+  (SIGNUM-PDF-v1.2.2-TEST.apk – "TEST" only because the STABLE file name is given on tag builds; same signed build).
+  https://github.com/KarlAgathon/SignumPDF/actions/runs/47601494146
+- GitHub Actions minutes are used up (evidence job refused by the spending limit). No more cloud builds until the
+  monthly reset or a self-hosted runner on the laptop.
+- Not yet: git tag v1.2.2 / GitHub Release (this session cannot push tags), merge into main ("[skip ci]"),
+  real-phone checks (gestures, keyboard, TalkBack, Smart Fill on real forms).
