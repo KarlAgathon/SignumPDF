@@ -11,7 +11,7 @@ import kotlin.math.sin
 /**
  * Smart boundary protection (1.2.3 item 21). Objects live in display space of their page (CropBox with /Rotate
  * applied, points). Moving, resizing and rotating keep every transformed corner (plus half the stroke) on the
- * visible page; a resize or rotation that cannot fit is refused and the previous geometry stays. Nothing changes
+ * visible page; a resize stops at the largest size that fits, a rotation that cannot fit is refused. Nothing changes
  * font or size on its own. Leaving the page on purpose is not offered (not approved by the owner).
  */
 object PageBounds {
@@ -51,7 +51,17 @@ object PageBounds {
     fun keepInside(o: Overlay, before: Overlay?, g: PageGeom): Overlay {
         var t = o
         if (!fits(t, g) && before != null && fits(before, g)) {
-            t = o.copy(w = before.w, h = before.h, rotation = before.rotation, fontSize = before.fontSize, points = before.points)
+            val resized = o.w != before.w || o.h != before.h
+            t = if (resized) {
+                // a resize stops at the largest size that still fits the page (aspect kept)
+                val (hx, hy) = halfExtents(o)
+                val f = minOf(1f, g.width / (hx * 2), g.height / (hy * 2))
+                o.copy(w = o.w * f, h = o.h * f, fontSize = if (o.kind == OverlayKind.TEXT) o.fontSize * f else o.fontSize)
+                    .let { if (fits(it, g)) it else o.copy(w = before.w, h = before.h, rotation = before.rotation, fontSize = before.fontSize) }
+            } else {
+                // a rotation that cannot fit is refused: the previous geometry stays, nothing is shrunk
+                o.copy(w = before.w, h = before.h, rotation = before.rotation, fontSize = before.fontSize, points = before.points)
+            }
         }
         val (hx, hy) = halfExtents(t)
         val cx = if (hx * 2 > g.width) g.width / 2 else t.cx.coerceIn(hx, g.width - hx)

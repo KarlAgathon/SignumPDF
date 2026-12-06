@@ -36,10 +36,11 @@ class Release123CompletionTest {
         val (hx, hy) = PageBounds.halfExtents(r)
         assertEquals(100f * Math.sqrt(2.0).toFloat() / 2f + 1f, hx, 1.5f)
         assertTrue(r.cx - hx >= -0.01f && r.cy - hy >= -0.01f)
-        // a resize that cannot fit is refused; the previous size stays
-        val before = box(300f, 400f, 200f, 100f)
+        // a resize stops at the largest size that fits (aspect kept)
+        val before = box(300f, 400f, 200f, 100f, kind = OverlayKind.IMAGE)
         val tooBig = PageBounds.keepInside(before.copy(w = 900f, h = 450f), before, a4)
-        assertEquals(200f, tooBig.w, 0f); assertEquals(100f, tooBig.h, 0f)
+        assertEquals(595f, tooBig.w, 0.5f); assertEquals(2f, tooBig.w / tooBig.h, 0.001f)
+        assertTrue(PageBounds.inside(tooBig, a4))
         // a rotation that would push a long object off the page is refused as well
         val bar = box(297f, 20f, 580f, 10f)
         val turned = PageBounds.rotate(bar, 90f, PageGeom(0f, 0f, 595f, 400f, 0))

@@ -61,7 +61,13 @@ class Release123FormTest {
             if (ok(last)) return
             Thread.sleep(250)
         }
-        throw AssertionError("$what – fields now: " + last.mapValues { (_, w) -> w.map { it.value } })
+        shot("fail_" + what.replace(Regex("[^A-Za-z0-9]+"), "_").take(40))
+        val st = io.github.karlagathon.signumpdf.ui.workspace.WsStateRegistry.find(id)
+        val ses = Sessions.get(id)
+        throw AssertionError("$what – fields now: " + last.mapValues { (_, w) -> w.map { it.value } } +
+            " | dialog=${st?.dialog} fieldEdit=${st?.fieldEdit?.let { it.w.field + "='" + it.text + "'" }} fill=${st?.fillSession}" +
+            " formEdit=${st?.formEditMode} widgets=${st?.widgetsNow()?.size} rev=${ses?.current?.rev?.name} history=${ses?.history?.size}" +
+            " info=${ses?.info?.let { "fill=${it.canFill} modify=${it.canModify}" }} appInfo=${App.info} top=${App.top}")
     }
     private fun shot(name: String) {
         rule.waitForIdle(); Thread.sleep(1200)
