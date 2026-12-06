@@ -15,7 +15,9 @@ import java.util.Locale
  */
 object AppLang {
     private const val KEY = "app_lang"
-    val SUPPORTED = setOf("bs", "de", "en", "hr", "sr-Cyrl")
+    val SUPPORTED = setOf("bs", "de", "en", "hr", "sr-Cyrl",
+        // 1.2.3
+        "tr", "ar", "es", "ru", "it", "bg", "ro", "fr", "pl", "sl", "da", "fi", "sv")
 
     private fun sp(ctx: Context) = ctx.getSharedPreferences("signum", Context.MODE_PRIVATE)
 

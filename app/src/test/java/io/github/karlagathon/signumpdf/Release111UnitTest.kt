@@ -238,6 +238,11 @@ class Release111UnitTest {
         assertEquals("sr-Cyrl", app.normalize("sr"))
         assertEquals("", app.normalize("sr-Latn-RS"))
         assertEquals("", app.normalize("nl-NL"))
+        // 1.2.3 languages
+        for (tag in listOf("tr", "ar", "es", "ru", "it", "bg", "ro", "fr", "pl", "sl", "da", "fi", "sv"))
+            assertEquals(tag, app.normalize("$tag-XX".replace("-XX", "")))
+        assertEquals("ar", app.normalize("ar-EG"))
+        assertEquals("fr", app.normalize("fr-CA"))
     }
 
     @Test fun diagnosticsCpuUsesProcessCoreEquivalentsAndRejectsEmptyIntervals() {
@@ -803,7 +808,10 @@ class Release111UnitTest {
         fun keys(f: File) = Regex("""<string name="([^"]+)"([^>]*)>(.*?)</string>""", RegexOption.DOT_MATCHES_ALL).findAll(f.readText())
             .filter { !it.groupValues[2].contains("translatable=\"false\"") }.associate { it.groupValues[1] to it.groupValues[3] }
         val en = keys(File(res, "values/strings.xml"))
-        for (lang in listOf("values-de", "values-bs", "values-hr", "values-b+sr+Cyrl")) {
+        // 1.2.3: every UI language folder (18 languages incl. English), not only the first five
+        val folders = res.listFiles { f -> f.name.startsWith("values-") && File(f, "strings.xml").exists() }!!.map { it.name }
+        assertEquals("17 translated folders + English", 17, folders.size)
+        for (lang in folders) {
             val o = keys(File(res, "$lang/strings.xml"))
             val missing = en.keys.filter { it != "app_name" && it !in o }
             assertTrue("$lang missing: $missing", missing.isEmpty())
