@@ -1,3 +1,19 @@
+# 1.2.3 candidate – test evidence
+
+Run 178 on the laptop self-hosted runner (Windows 10, no GitHub minutes):
+https://github.com/KarlAgathon/SignumPDF/actions/runs/47629182867 – artifact `signum-pdf-178`
+(SIGNUM-PDF-v1.2.3-TEST.apk, versionCode 21).
+
+- Build job: **passed** – 173 unit/engine tests passed, 0 failed (incl. ScanCalibrationTest 6/6, ScanCoreTest,
+  SmartFillTest with the 1.2.3 context labels, 18-language parity test), localization check for 18 languages,
+  synthetic PDF/A positive/negative controls (veraPDF 1.28.2), release assembled, one signer, pinned SIGNUM
+  certificate c62672aa…929b, scanner ABI / 16 KB ELF alignment check.
+- Emulator job: **not run** – the laptop has no hypervisor for the Android emulator yet (Windows Hypervisor
+  Platform off, emulator driver not installed). Device tests, screenshots and upgrade checks
+  (1.1.1–1.1.7, 1.2.0, 1.2.2 → 1.2.3) are therefore still open.
+- Real phone / tablet: not tested (owner).
+- Scanner: synthetic benchmark only (docs/scanner-benchmark/MANIFEST.md); owner samples pending.
+
 # SIGNUM 1.2.2 – test evidence
 
 ## Local (phone session, no Android SDK available here)
