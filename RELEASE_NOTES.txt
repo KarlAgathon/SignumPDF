@@ -1,3 +1,31 @@
+SIGNUM PDF 1.2.3 (versionCode 21) – CANDIDATE, update over 1.2.2 (same SIGNUM key, data kept). Not Stable until
+the owner's scanner samples and real-phone checks are done.
+
+NEW
+- 18 app languages: English, German, Bosnian, Croatian, Serbian (Cyrillic) plus Turkish, Arabic (right-to-left),
+  Spanish, Russian, Italian, Bulgarian, Romanian, French, Polish, Slovenian, Danish, Finnish and Swedish.
+  The new 13 are complete (every text, same placeholders) but were translated without a native-speaker review.
+- Document Info shows the file's metadata: title, author, subject, keywords, created with / PDF producer, created
+  and modified date, PDF version, page size in mm, protection, number of form fields and digital signatures.
+  Values that are not in the file are shown as "Unknown" – nothing is guessed.
+- Bottom navigation icons are 30 % larger (24 → 31 dp); labels unchanged.
+- Tablets and landscape: settings, profile, my data, signatures, convert and tool screens keep a readable width
+  (840 dp) and are centred instead of stretching. Phones are unchanged.
+
+SCANNER (calibrated on synthetic test pages – real-world benchmark pending owner samples)
+- Black & white: folds, creases and wrinkles no longer become thick black lines; low-light speckle is mostly gone;
+  pale table lines and fine text are kept; bold letters are filled instead of hollow.
+- Colour "Scan" look: the warm / peach cast of a flash is removed from the paper (each colour is balanced
+  separately).
+- Stacked or overlapping sheets: when two page edges are equally likely, a manual shot opens the crop screen with
+  the suggestion instead of picking one silently. Continuous capture is unchanged (no new AutoScan).
+- Benchmark harness and test matrix: docs/scanner-benchmark/MANIFEST.md, tools/scanner_benchmark/benchmark.py.
+
+NOT IN 1.2.3 (owner decisions pending or not found)
+- No in-app updater exists in SIGNUM, so there was nothing to audit; none was added (offline app, no automatic
+  publication).
+- Profile semantics and continuous Smart Fill interaction were not changed – the package says to ask first.
+
 SIGNUM PDF 1.2.2 (versionCode 20) – update, installs over 1.2.2 test builds (18, 19), 1.2.1, 1.2.0 and 1.1.x (same SIGNUM key, data kept)
 
 NEW

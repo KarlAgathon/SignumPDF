@@ -1,3 +1,36 @@
+# SIGNUM 1.2.3 – requirements status (candidate, versionCode 21)
+
+Baseline: 1.2.2 commit b119731 (run 168, versionCode 20). 1.2.3 branch `release-1.2.3`. Status per the master package:
+**PASS** = implemented and covered by automated tests · **PARTIAL** = implemented, limitation noted ·
+**BLOCKED** = needs owner samples, owner decision or a real device · **AUDIT** = checked, existing behaviour kept.
+Evidence: unit/engine tests and emulator run on the laptop runner (TEST_EVIDENCE.md). Synthetic data only.
+
+| # | Requirement | Status | Evidence / notes |
+|---|---|---|---|
+| 1 | Baseline | PASS | 1.2.2 = b119731 / vc 20; 1.2.3 = vc 21; signing key and data kept; upgrade checks from 1.1.1–1.1.7, 1.2.0 and the delivered 1.2.2 (run 168) |
+| 2 | Scanner calibration | PARTIAL | reproduced owner observations synthetically; fixes below. Real-world rate BLOCKED (owner samples) |
+| 3 | Edge detection | PARTIAL | ambiguous boundaries (stacked/overlapping sheets) → crop screen with suggestion on manual shots (`CropGeometry.ambiguous`, tests). White-on-white / distant sheet detection unchanged until samples |
+| 4 | Image geometry | AUDIT | existing perspective correction; no curvature model added (no evidence to tune) |
+| 5 | Exposure and colour | PASS (synthetic) | per-channel paper level: flash cast R-G 17.5→0.1, G-B 44→0 (benchmark.py, ScanCalibrationTest) |
+| 6 | Filters | PASS (synthetic) | contrast gate: fold black 19–56 % → 0–7 %, low-light speckle 13–27 % → 1–4 %, pale rules kept, bold strokes filled; brightness/contrast/reset/apply unchanged |
+| 7 | Capture regression | AUDIT | PageTurnCapture unchanged; existing duplicate/stability unit tests pass; no AutoScan/countdown added |
+| 8 | Navigation | PASS | bottom bar icons 24 → 31 dp (+30 %), bar 68 → 76 dp, labels kept |
+| 9 | Design consistency | AUDIT | no new colours/branding; new UI uses existing tokens |
+| 10 | Dialogs and menus | AUDIT | Document Info rows use the shared scrollable SignumDialog |
+| 11 | Smart Update | BLOCKED | SIGNUM has no updater (searched source); nothing added – owner decision needed |
+| 12 | Profiles | AUDIT | unchanged (package: ask owner before material changes) |
+| 13 | Smart Fill | PASS | unchanged from 1.2.2 (dedicated icon, dismissible, setting) |
+| 14 | Context detection | PASS | Mitarbeiter:in / Datum / Geburtsdatum / Monat/Jahr / signature – new unit test |
+| 15 | Continuous Smart Fill | BLOCKED | interaction details need owner confirmation (package) |
+| 16 | Direct text editing | PASS | unchanged from 1.2.2 |
+| 17 | Zoom and fonts | PASS | unchanged from 1.2.2 |
+| 18 | PDF forms | AUDIT | unchanged; field/signature counts now shown in Document Info |
+| 19 | Document Info | PASS | metadata, dates, version, page size, protection, field and signature counts, "Unknown" |
+| 20 | Performance | PARTIAL | contrast gate uses 8-bit planes (3 × 12 MB at 12 MP); no device profiling yet |
+| 21 | Tablet adaptation | PARTIAL | readable 840 dp width for list/form screens; workspace/scanner already adaptive; not tested on a tablet |
+| 22 | Default PDF app | PASS | unchanged from 1.2.2 |
+| 23 | Localization | PARTIAL | 18 UI languages, key/placeholder parity checked for all (check_localization.py, unit test); RTL via supportsRtl; **no native-speaker review** |
+
 # SIGNUM 1.2.2 – requirements status
 
 Legend: **done** = implemented in this release · **existing** = was already in the app, reused · **partial** = works with
