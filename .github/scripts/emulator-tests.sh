@@ -82,6 +82,9 @@ if [ -n "$RAPK" ]; then
     check_upgrade baseline-120/SIGNUM-PDF-v1.2.0-TEST.apk 1.2.0 "$OUT/upgrade-120.txt"
   fi
   check_upgrade baseline-117/SIGNUM-PDF-v1.1.7-TEST.apk 1.1.7 "$OUT/upgrade-117.txt"
+  if [ "$TARGET_VERSION" != "1.2.2" ] && [ -f baseline-122/SIGNUM-PDF-v1.2.2-TEST.apk ]; then   # 1.2.3+: update from installed 1.2.2
+    check_upgrade baseline-122/SIGNUM-PDF-v1.2.2-TEST.apk 1.2.2 "$OUT/upgrade-122.txt"
+  fi
 fi
 if [ -n "$RAPK" ]; then
   adb logcat -c || true

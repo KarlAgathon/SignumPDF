@@ -308,6 +308,17 @@ jobs:
       - name: Verify the accepted 1.2.0 upgrade baseline
         run: |
           echo '552cbf956f46fb91650e5cd6ca3bc0f4b2c649990c4c934bcc879960280f792c  baseline-120/SIGNUM-PDF-v1.2.0-TEST.apk' | sha256sum -c
+      - name: Download the delivered 1.2.2 upgrade baseline (run 168)
+        uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 47601494146
+          name: signum-pdf-168
+          path: baseline-122
+      - name: Verify the 1.2.2 upgrade baseline against its own checksum file
+        run: |
+          cd baseline-122 && sha256sum -c SHA256SUMS.txt
+          grep -q "c62672aa3282d152ccdc62426bce3e01822f7ed0a68ce8ee831bf7baf600929b" APKSIGNER_VERIFY.txt
       - name: Build test APKs
         run: gradle assembleDebug assembleDebugAndroidTest --no-daemon
       - name: Run on emulator (API 34, x86_64)
