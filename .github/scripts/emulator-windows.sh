@@ -23,11 +23,14 @@ yes | "$SDKM" --licenses > /dev/null 2>&1 || true
 "$SDKM" --install emulator platform-tools "$IMG" | tail -3
 AVDM="$(dirname "$SDKM")/avdmanager.bat"
 echo no | "$AVDM" create avd -n signum34 -k "$IMG" -d pixel_6 --force > /dev/null
-emulator.exe -accel-check || echo "::warning::Hypervisor check failed: enable Windows Hypervisor Platform or install the Android Emulator Hypervisor Driver"
+if ! emulator.exe -accel-check; then
+  echo "::error::No hypervisor for the Android emulator. Once, in an administrator PowerShell: Enable-WindowsOptionalFeature -Online -FeatureName HypervisorPlatform -All  (then restart Windows)"
+  exit 1
+fi
 
 adb kill-server > /dev/null 2>&1 || true
 emulator.exe -avd signum34 -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot \
-  -camera-back emulated -memory 3072 -cores 4 -partition-size 4096 > emulator.log 2>&1 &
+  -camera-back emulated -memory 3072 -cores 4 > emulator.log 2>&1 &
 EMU=$!
 stop() { adb emu kill > /dev/null 2>&1 || true; sleep 5; kill "$EMU" 2> /dev/null || true; }
 trap stop EXIT
