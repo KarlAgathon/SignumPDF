@@ -110,8 +110,8 @@ dependencies {
     // On-device AI summary (Gemini Nano via AICore) where the phone supports it
     implementation("com.google.mlkit:genai-summarization:1.0.0-beta1")
     // Certificate-based PDF signatures (CMS / PKCS#7) and their verification
-    implementation("org.bouncycastle:bcprov-jdk15to18:1.78.1")
-    implementation("org.bouncycastle:bcpkix-jdk15to18:1.78.1")
+    implementation("org.bouncycastle:bcprov-jdk15to18:1.80")
+    implementation("org.bouncycastle:bcpkix-jdk15to18:1.80")
     testImplementation("junit:junit:4.13.2")
     androidTestImplementation(composeBom)
     androidTestImplementation("androidx.compose.ui:ui-test-junit4")

@@ -19,7 +19,7 @@ adb logcat -c || true
 # ---------------------------------------------------------------- 1) instrumented end-to-end tests (debug variant)
 adb install -r app/build/outputs/apk/debug/app-debug.apk
 adb install -r app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
-adb shell am instrument -w -r -e class io.github.karlagathon.signumpdf.DeviceSmokeTest,io.github.karlagathon.signumpdf.InteractionTest,io.github.karlagathon.signumpdf.Release111Test,io.github.karlagathon.signumpdf.Release123FormTest \
+adb shell am instrument -w -r -e class io.github.karlagathon.signumpdf.DeviceSmokeTest,io.github.karlagathon.signumpdf.InteractionTest,io.github.karlagathon.signumpdf.Release111Test,io.github.karlagathon.signumpdf.Release123FormTest,io.github.karlagathon.signumpdf.Release123PerfTest \
   "$DBG.test/androidx.test.runner.AndroidJUnitRunner" > "$OUT/instrumentation.txt" 2>&1
 cat "$OUT/instrumentation.txt" | grep -E "INSTRUMENTATION_STATUS: (test|stack)=|INSTRUMENTATION_STATUS_CODE|OK \(|FAILURES|Tests run" | head -80
 if ! grep -q "^OK (" "$OUT/instrumentation.txt"; then echo "::error::Instrumented device tests failed"; FAIL=1; fi
@@ -85,6 +85,24 @@ if [ -n "$RAPK" ]; then
   if [ "$TARGET_VERSION" != "1.2.2" ] && [ -f baseline-122/SIGNUM-PDF-v1.2.2-TEST.apk ]; then   # 1.2.3+: update from installed 1.2.2
     check_upgrade baseline-122/SIGNUM-PDF-v1.2.2-TEST.apk 1.2.2 "$OUT/upgrade-122.txt"
   fi
+fi
+# ---------------------------------------------------------------- 1c) 1.2.3 item 13: cold start + memory, 1.2.2 baseline vs now
+perf_app() {
+  local label="$1" apk="$2"
+  adb uninstall "$REL" >/dev/null 2>&1 || true
+  if ! adb install "$apk" >/dev/null 2>&1; then echo "$label: install failed" | tee -a "$OUT/perf.txt"; return; fi
+  adb shell am start -W -n "$REL/.MainActivity" >/dev/null; sleep 6; adb shell input keyevent 3
+  for i in 1 2 3; do
+    adb shell am force-stop "$REL"; sleep 2
+    t=$(adb shell am start -W -n "$REL/.MainActivity" | tr -d '\r' | sed -n 's/^TotalTime: *//p')
+    sleep 5
+    pss=$(adb shell dumpsys meminfo "$REL" | tr -d '\r' | sed -n 's/^ *TOTAL PSS: *\([0-9]*\).*/\1/p; s/^ *TOTAL *\([0-9][0-9]*\) .*/\1/p' | head -1)
+    echo "$label cold start #$i: ${t} ms, total PSS ${pss} KB" | tee -a "$OUT/perf.txt"
+  done
+}
+if [ -n "$RAPK" ]; then
+  [ -f baseline-122/SIGNUM-PDF-v1.2.2-TEST.apk ] && perf_app "1.2.2 (baseline)" baseline-122/SIGNUM-PDF-v1.2.2-TEST.apk
+  perf_app "$TARGET_VERSION" "$RAPK"
 fi
 if [ -n "$RAPK" ]; then
   adb logcat -c || true

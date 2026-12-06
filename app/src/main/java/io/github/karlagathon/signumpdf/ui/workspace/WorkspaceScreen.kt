@@ -1450,7 +1450,7 @@ fun WorkspaceScreen(scr: Screen.Workspace, st: WsState) {
                             st.newTextDraft = draft.copy(text = it.text)
                         })
                         draft.dateHint?.let { hint ->
-                            val (date,time,both) = hint.suggestions(java.util.Date(), ctx.resources.configuration.locales[0].language)
+                            val (date,time,both) = hint.suggestions(java.util.Date(), androidx.compose.ui.platform.LocalConfiguration.current.locales[0].language)
                             SButton(date, { st.newTextDraft = draft.copy(text = date) })
                             SButton(time, { st.newTextDraft = draft.copy(text = time) })
                             SButton(both, { st.newTextDraft = draft.copy(text = both) })

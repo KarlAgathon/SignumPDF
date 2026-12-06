@@ -67,7 +67,7 @@ fun UpdateSection() {
             LinearProgressIndicator(progress = { f }, modifier = Modifier.fillMaxWidth(), color = c.accent, trackColor = c.separator)
             Text("${(f * 100).toInt()} %", color = c.text2, style = MaterialTheme.typography.bodySmall)
         }
-        i?.notesFor(ctx.resources.configuration.locales[0].language)?.takeIf { it.isNotBlank() }?.let {
+        i?.notesFor(androidx.compose.ui.platform.LocalConfiguration.current.locales[0].language)?.takeIf { it.isNotBlank() }?.let {
             Spacer(Modifier.size(6.dp)); Text(stringResource(R.string.update_notes), color = c.text, style = MaterialTheme.typography.labelLarge)
             Text(it, color = c.text2, style = MaterialTheme.typography.bodySmall)
         }
@@ -115,7 +115,7 @@ fun UpdateOfferDialog() {
     }, dismissLabel = stringResource(R.string.later)) {
         Text(stringResource(R.string.update_installed, BuildConfig.VERSION_NAME, BuildConfig.VERSION_CODE), color = c.text2)
         Text(stringResource(R.string.update_available_version, i.versionName, i.versionCode), color = c.text)
-        i.notesFor(ctx.resources.configuration.locales[0].language).takeIf { it.isNotBlank() }?.let { Text(it, color = c.text2) }
+        i.notesFor(androidx.compose.ui.platform.LocalConfiguration.current.locales[0].language).takeIf { it.isNotBlank() }?.let { Text(it, color = c.text2) }
         Hint(stringResource(R.string.update_offer_hint))
     }
 }

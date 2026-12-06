@@ -104,6 +104,14 @@ jobs:
           # retry once: Maven Central sometimes answers 429 while Robolectric jars are fetched
           gradle testReleaseUnitTest --no-daemon --stacktrace 2>&1 | tee test-log.txt || { sleep 30; gradle testReleaseUnitTest --no-daemon --stacktrace 2>&1 | tee test-log.txt; }
 
+      - name: Independent reader check of form outputs (pypdf)
+        id: formcheck
+        continue-on-error: true
+        run: |
+          python3 -m pip install --quiet --disable-pip-version-check pypdf || python3 -m pip install --quiet --user pypdf
+          mkdir -p dist
+          python3 tools/verify_form_outputs.py app/build/test-output | tee dist/FORM_READER_CHECK.txt
+
       - name: Validate synthetic PDF/A positive and negative controls offline
         timeout-minutes: 15
         run: bash tools/test_archive_validation.sh
@@ -119,8 +127,19 @@ jobs:
           fi
 
       - name: Lint
+        id: lint
         continue-on-error: true
-        run: gradle lintRelease --no-daemon
+        run: |
+          gradle lintRelease --no-daemon
+          # 1.2.3 item 16: lint gate – errors block a Stable release (TEST builds report them)
+          mkdir -p dist
+          R=app/build/reports/lint-results-release.txt
+          if [ -f "$R" ]; then tail -n 3 "$R" > dist/LINT_SUMMARY.txt; grep -E "^[^ ].*: Error:" "$R" | sed -E 's/.*\[([A-Za-z0-9]+)\]$/\1/' | sort | uniq -c >> dist/LINT_SUMMARY.txt || true
+          else echo "No issues found." > dist/LINT_SUMMARY.txt; fi
+          cat dist/LINT_SUMMARY.txt
+          ERR=$(grep -Eo "[0-9]+ errors?" dist/LINT_SUMMARY.txt | head -1 | grep -Eo "^[0-9]+" || echo 0)
+          echo "errors=$ERR" >> "$GITHUB_OUTPUT"
+          if [ "$ERR" != "0" ]; then echo "::warning::Lint found $ERR error(s) – Stable is blocked until they are fixed"; fi
 
       - name: Remove signing key
         if: always()
@@ -153,7 +172,7 @@ jobs:
           VER=$("$ANDROID_HOME/build-tools/$BT/aapt2" dump badging "$APK" | sed -n "s/.*versionName='\([^']*\)'.*/\1/p" | head -1)
           if [ "$SIGNED" = "yes" ]; then NAME="SIGNUM-PDF-v$VER-TEST.apk"; else NAME="SIGNUM-PDF-v$VER-TEST-debugkey.apk"; fi
           # STABLE only for main or a v* tag, SIGNUM-signed, all engine tests passed (device tests gate the release job)
-          if [ "$SIGNED" = "yes" ] && [ "${{ steps.tests.outcome }}" = "success" ] && { [[ "$GITHUB_REF" == refs/tags/v* ]] || [ "$GITHUB_REF" = "refs/heads/main" ]; }; then NAME="SIGNUM-PDF-v$VER-STABLE.apk"; fi
+          if [ "$SIGNED" = "yes" ] && [ "${{ steps.tests.outcome }}" = "success" ] && [ "${{ steps.lint.outputs.errors }}" = "0" ] && [ "${{ steps.formcheck.outcome }}" = "success" ] && { [[ "$GITHUB_REF" == refs/tags/v* ]] || [ "$GITHUB_REF" = "refs/heads/main" ]; }; then NAME="SIGNUM-PDF-v$VER-STABLE.apk"; fi
           ZA="$ANDROID_HOME/build-tools/$BT/zipalign"
           if { "$ZA" 2>&1 || true; } | grep -q -- "-P <pagesize"; then "$ZA" -c -P 16 -v 4 "$APK" > dist/ZIPALIGN.txt
           else
@@ -182,9 +201,18 @@ jobs:
           if [ "${{ steps.tests.outcome }}" != "success" ]; then echo "::error::Engine tests failed"; fi
 
       - uses: actions/upload-artifact@v4
+        continue-on-error: true   # artifact storage can be full; the laptop keeps its own copy (next step)
         with:
           name: signum-pdf-${{ github.run_number }}
           path: dist/
+
+      - name: Keep the APK on the laptop (C:\SIGNUM-builds)
+        if: runner.os == 'Windows'
+        run: |
+          D="/c/SIGNUM-builds/run-${{ github.run_number }}"
+          mkdir -p "$D" && cp dist/*.apk dist/SHA256SUMS.txt "$D/" && ls -l "$D"
+          mkdir -p /c/SIGNUM-evidence/run-${{ github.run_number }}/build
+          cp -r dist/. /c/SIGNUM-evidence/run-${{ github.run_number }}/build/ && rm -f /c/SIGNUM-evidence/run-${{ github.run_number }}/build/*.apk
 
       - name: Fail job if tests failed
         if: steps.tests.outcome != 'success'
@@ -234,10 +262,19 @@ jobs:
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
       - name: Release APK from the build job
+        id: relapk
+        continue-on-error: true
         uses: actions/download-artifact@v4
         with:
           name: signum-pdf-${{ github.run_number }}
           path: dist
+      - name: Release APK from the laptop copy (artifact storage full)
+        if: steps.relapk.outcome != 'success' && runner.os == 'Windows'
+        run: |
+          mkdir -p dist
+          cp -r /c/SIGNUM-evidence/run-${{ github.run_number }}/build/. dist/
+          cp /c/SIGNUM-builds/run-${{ github.run_number }}/*.apk dist/
+          (cd dist && sha256sum --check SHA256SUMS.txt)
       - name: Get the delivered SIGNUM 1.1.2 upgrade baseline
         uses: actions/download-artifact@v4
         with:
@@ -338,8 +375,14 @@ jobs:
       - name: Run on the laptop emulator (API 34, x86_64)
         if: runner.os == 'Windows'
         run: bash .github/scripts/emulator-windows.sh
+      - name: Keep device evidence on the laptop (C:\SIGNUM-evidence)
+        if: always() && runner.os == 'Windows'
+        run: |
+          D="/c/SIGNUM-evidence/run-${{ github.run_number }}/emulator"
+          mkdir -p "$D" && cp -r emu-out/. "$D/" 2>/dev/null || true
       - uses: actions/upload-artifact@v4
         if: always()
+        continue-on-error: true
         with:
           name: signum-pdf-emulator-${{ github.run_number }}
           path: emu-out/
@@ -389,6 +432,7 @@ jobs:
           >>"%GITHUB_ENV%" echo ANDROID_HOME=%SDK%
           >>"%GITHUB_ENV%" echo ANDROID_SDK_ROOT=%SDK%
       - uses: actions/download-artifact@v4
+        continue-on-error: true
         with:
           name: signum-pdf-${{ github.run_number }}
           path: ev/build
@@ -397,6 +441,13 @@ jobs:
         with:
           name: signum-pdf-emulator-${{ github.run_number }}
           path: ev/emulator
+      - name: Use the laptop copy when artifacts could not be stored
+        if: runner.os == 'Windows'
+        run: |
+          L="/c/SIGNUM-evidence/run-${{ github.run_number }}"
+          [ -d ev/build ] || { mkdir -p ev/build; cp -r "$L/build/." ev/build/ 2>/dev/null || true; }
+          [ -d ev/emulator ] || { mkdir -p ev/emulator; cp -r "$L/emulator/." ev/emulator/ 2>/dev/null || true; }
+          ls ev ev/build | head -40
       - name: Push evidence branch
         env:
           GH_TOKEN: ${{ github.token }}

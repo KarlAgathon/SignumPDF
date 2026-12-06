@@ -116,7 +116,7 @@ fun SmartFillDialog(st: WsState, a: DocActions, list: LazyListState, scope: Coro
     val rows = remember { mutableStateListOf<SfRow>() }
     var confirm by remember { mutableStateOf(false) }
     var current by remember { mutableIntStateOf(0) }
-    val lang = ctx.resources.configuration.locales[0].language
+    val lang = androidx.compose.ui.platform.LocalConfiguration.current.locales[0].language
     val today = remember(lang) {
         java.text.SimpleDateFormat(if (lang == "en") "dd/MM/yyyy" else "dd.MM.yyyy", java.util.Locale.ROOT).format(java.util.Date())
     }
@@ -399,7 +399,8 @@ fun SmartFillMenu(pick: SmartPick, onChoice: (SfChoice) -> Unit, onDismiss: () -
     val c = LocalSignum.current
     val ctx = LocalContext.current
     val profile = remember { MyData.fields().mapKeys { it.key.key } }
-    val today = remember { sfToday(ctx.resources.configuration.locales[0].language) }
+    val uiLang = androidx.compose.ui.platform.LocalConfiguration.current.locales[0].language
+    val today = remember(uiLang) { sfToday(uiLang) }
     val monthYear = remember { sfMonthYear() }
     val spot = pick.spot
     val marks = listOf(ShapeChoice.TICK, ShapeChoice.CROSS, ShapeChoice.DOT_MEDIUM).map { SfChoice.Mark(it) }

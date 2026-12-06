@@ -101,7 +101,8 @@ internal fun SmartFillRunPanel(
     val c = LocalSignum.current
     val ctx = LocalContext.current
     val profile = remember { MyData.fields().mapKeys { it.key.key } }
-    val today = remember { sfToday(ctx.resources.configuration.locales[0].language) }
+    val uiLang = androidx.compose.ui.platform.LocalConfiguration.current.locales[0].language
+    val today = remember(uiLang) { sfToday(uiLang) }
     val monthYear = remember { sfMonthYear() }
     val choices: List<RunChoice> = remember(w.key, w.value) {
         when (w.kind) {

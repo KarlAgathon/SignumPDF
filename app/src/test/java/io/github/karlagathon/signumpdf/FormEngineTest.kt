@@ -96,6 +96,8 @@ class FormEngineTest {
             assertEquals(listOf("Off", "Phone", "Off"), radio.widgets.map { (it.cosObject.getDictionaryObject(COSName.AS) as COSName).name })
         }
         assertTrue(FormEngine.check(out).isEmpty())
+        // kept for the CI check with an independent reader (pypdf): values and /AS must be readable there too
+        File(System.getProperty("user.dir") ?: ".", "build/test-output").apply { mkdirs() }.let { out.copyTo(File(it, "form-filled.pdf"), overwrite = true) }
     }
 
     @Test fun refusesReadOnlyMaxLengthAndForeignChoice() {
@@ -156,6 +158,7 @@ class FormEngineTest {
         assertEquals(25 - 2, after.size)
         assertTrue(FormEngine.check(rm2).isEmpty())
         listOf(moved, clamped, dup, r2, r3, rm).forEach { assertTrue(it.name, FormEngine.check(it).isEmpty()) }
+        File(System.getProperty("user.dir") ?: ".", "build/test-output").apply { mkdirs() }.let { rm2.copyTo(File(it, "form-edited.pdf"), overwrite = true) }
     }
 
     @Test fun propertiesAndNewFields() {
