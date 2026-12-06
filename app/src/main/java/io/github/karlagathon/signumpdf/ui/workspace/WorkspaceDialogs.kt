@@ -909,7 +909,33 @@ fun WorkspaceDialogs(st: WsState, a: DocActions, list: LazyListState, scope: Cor
                 Text(s.name, color = c.text)
                 Text(stringResource(R.string.info_pages, s.geoms.size), color = c.text2)
                 Text(stringResource(R.string.info_size, FileIO.human(s.current.rev.length())), color = c.text2)
+                // 1.2.3: metadata stored in the file; missing values are shown as unknown, never guessed
+                val unknown = stringResource(R.string.info_unknown)
+                val dateFormat = remember { java.text.DateFormat.getDateTimeInstance(java.text.DateFormat.MEDIUM, java.text.DateFormat.SHORT) }
+                @Composable fun row(label: Int, value: String?) {
+                    androidx.compose.foundation.layout.Row(Modifier.fillMaxWidth().padding(top = 4.dp)) {
+                        Text(stringResource(label), color = c.text2, modifier = Modifier.weight(0.42f),
+                            style = androidx.compose.material3.MaterialTheme.typography.bodySmall)
+                        Text(value ?: unknown, color = if (value == null) c.text2 else c.text, modifier = Modifier.weight(0.58f),
+                            style = androidx.compose.material3.MaterialTheme.typography.bodySmall)
+                    }
+                }
                 if (inf != null) {
+                    row(R.string.info_title, inf.title)
+                    row(R.string.info_author, inf.author)
+                    row(R.string.info_subject, inf.subject)
+                    if (inf.keywords != null) row(R.string.info_keywords, inf.keywords)
+                    row(R.string.info_creator, inf.creator)
+                    row(R.string.info_producer, inf.producer)
+                    row(R.string.info_created, inf.created?.let { dateFormat.format(java.util.Date(it)) })
+                    row(R.string.info_modified, inf.modified?.let { dateFormat.format(java.util.Date(it)) })
+                    row(R.string.info_version, inf.version?.let { "PDF $it" })
+                    row(R.string.info_page_size, if (inf.pageWidthPt != null && inf.pageHeightPt != null)
+                        "%.0f × %.0f mm".format(inf.pageWidthPt * 25.4f / 72f, inf.pageHeightPt * 25.4f / 72f) else null)
+                    row(R.string.info_security, stringResource(if (inf.encrypted || s.password != null) R.string.info_security_protected else R.string.info_security_none))
+                    row(R.string.info_fields, inf.fieldCount.toString())
+                    row(R.string.info_signatures, inf.signatureCount.toString())
+                    androidx.compose.foundation.layout.Spacer(Modifier.height(6.dp))
                     if (s.password != null) Text(stringResource(R.string.info_was_protected), color = c.text2)
                     if (inf.hasForm) Text(stringResource(R.string.info_form), color = c.text2)
                     if (inf.hasXfa) Text(stringResource(R.string.xfa_warning), color = c.error)

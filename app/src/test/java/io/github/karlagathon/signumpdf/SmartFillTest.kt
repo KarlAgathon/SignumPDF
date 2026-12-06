@@ -168,5 +168,15 @@ class SmartFillTest {
         assertEquals(SfType.SIGNATURE, SmartFill.classify("Unterschrift Arbeitnehmer"))
     }
 
+    /** 1.2.3 requirement 14: labels from the master package, independent of the UI language. */
+    @Test fun contextLabelsFromThe123Package() {
+        assertEquals(SfType.FULL_NAME, SmartFill.classify("Mitarbeiter:in"))
+        assertEquals(SfType.FULL_NAME, SmartFill.classify("Mitarbeiter/in"))
+        assertEquals(SfType.DATE, SmartFill.classify("Datum"))
+        assertEquals(SfType.BIRTH_DATE, SmartFill.classify("Geburtsdatum"))
+        assertEquals(SfType.MONTH_YEAR, SmartFill.classify("Monat/Jahr"))
+        assertEquals(SfType.SIGNATURE, SmartFill.classify("Unterschrift Mitarbeiter:in"))
+    }
+
     private fun assertNotNullRect(r: RectF2?): RectF2 { assertNotNull(r); return r!! }
 }

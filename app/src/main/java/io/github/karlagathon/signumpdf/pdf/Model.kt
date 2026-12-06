@@ -162,6 +162,22 @@ data class DocInfo(
     val canAnnotate: Boolean = true,
     val canFill: Boolean = true,
     val owner: Boolean = true,
+    /** 1.2.3 Document Info: metadata as stored in the file; null = not present (shown as "Unknown") */
+    val title: String? = null,
+    val author: String? = null,
+    val subject: String? = null,
+    val keywords: String? = null,
+    val creator: String? = null,
+    val producer: String? = null,
+    /** epoch milliseconds */
+    val created: Long? = null,
+    val modified: Long? = null,
+    val version: String? = null,
+    /** first page size in PDF points (1/72 inch) */
+    val pageWidthPt: Float? = null,
+    val pageHeightPt: Float? = null,
+    val fieldCount: Int = 0,
+    val signatureCount: Int = 0,
 )
 
 enum class EditMode { NATIVE, SUBSTITUTED, SCAN_COVERED }

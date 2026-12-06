@@ -1198,4 +1198,20 @@
     <string name="sf_tap_hint">Tap the field you want to fill</string>
     <string name="sf_month_year">Month / year</string>
     <string name="pd_vehicle">Vehicle registration</string>
+    <string name="info_unknown">Unknown</string>
+    <string name="info_title">Title</string>
+    <string name="info_author">Author</string>
+    <string name="info_subject">Subject</string>
+    <string name="info_keywords">Keywords</string>
+    <string name="info_creator">Created with</string>
+    <string name="info_producer">PDF producer</string>
+    <string name="info_created">Created</string>
+    <string name="info_modified">Modified</string>
+    <string name="info_version">PDF version</string>
+    <string name="info_page_size">Page size</string>
+    <string name="info_security">Protection</string>
+    <string name="info_security_protected">Password or permissions</string>
+    <string name="info_security_none">None</string>
+    <string name="info_fields">Form fields</string>
+    <string name="info_signatures">Digital signatures</string>
 </resources>

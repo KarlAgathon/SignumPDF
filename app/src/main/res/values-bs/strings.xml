@@ -1197,4 +1197,20 @@
     <string name="sf_tap_hint">Dodirni polje koje želiš popuniti</string>
     <string name="sf_month_year">Mjesec / godina</string>
     <string name="pd_vehicle">Registarska oznaka</string>
+    <string name="info_unknown">Nepoznato</string>
+    <string name="info_title">Naslov</string>
+    <string name="info_author">Autor</string>
+    <string name="info_subject">Tema</string>
+    <string name="info_keywords">Ključne riječi</string>
+    <string name="info_creator">Napravljeno u</string>
+    <string name="info_producer">PDF generator</string>
+    <string name="info_created">Napravljeno</string>
+    <string name="info_modified">Izmijenjeno</string>
+    <string name="info_version">PDF verzija</string>
+    <string name="info_page_size">Veličina stranice</string>
+    <string name="info_security">Zaštita</string>
+    <string name="info_security_protected">Lozinka ili ovlaštenja</string>
+    <string name="info_security_none">Nema</string>
+    <string name="info_fields">Polja obrasca</string>
+    <string name="info_signatures">Digitalni potpisi</string>
 </resources>

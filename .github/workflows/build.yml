@@ -6,7 +6,7 @@ name: Build, test, sign
 # with the SIGNUM key (never with a debug key). Credentials are read from secrets and never printed.
 on:
   push:
-    branches: ["**", "!release-1.2.2-smart-workflow", "!ci-evidence/**"]
+    branches: ["**", "!release-1.2.2-smart-workflow", "!release-1.2.3", "!ci-evidence/**"]
     tags: ["v*"]
   workflow_dispatch:
     inputs:
@@ -105,6 +105,7 @@ jobs:
           gradle testReleaseUnitTest --no-daemon --stacktrace 2>&1 | tee test-log.txt || { sleep 30; gradle testReleaseUnitTest --no-daemon --stacktrace 2>&1 | tee test-log.txt; }
 
       - name: Validate synthetic PDF/A positive and negative controls offline
+        timeout-minutes: 15
         run: bash tools/test_archive_validation.sh
 
       - name: Assemble release

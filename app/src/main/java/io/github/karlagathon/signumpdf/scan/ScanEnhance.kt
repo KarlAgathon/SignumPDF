@@ -98,13 +98,16 @@ object ScanEnhance {
             }
         }
         if (document != null) {
+            val gate = ContrastGate(document, w, h)
             thresholdDocument(document, out, w, h)
-            if (losesFineDetail(document, out, w, h)) {
+            gate.apply(out)
+            if (losesFineDetail(document, out, w, h, gate)) {
                 val initialInk = out.count { it != -1 }
                 thresholdDocument(document, out, w, h, finePrint = true)
+                gate.apply(out)
                 val excessInk = out.count { it != -1 } - initialInk
                 if (filter == ScanFilter.DOCUMENT_BW &&
-                    (excessInk.toLong() * 20 > px.size || losesFineDetail(document, out, w, h))
+                    (excessInk.toLong() * 20 > px.size || losesFineDetail(document, out, w, h, gate))
                 ) {
                     onDocumentFallback()
                     for (i in px.indices) {
@@ -186,7 +189,7 @@ object ScanEnhance {
     }
 
     /** Reject a threshold that erases too many locally distinguishable marks or tonal regions. */
-    private fun losesFineDetail(gray: ByteArray, binary: IntArray, w: Int, h: Int): Boolean {
+    private fun losesFineDetail(gray: ByteArray, binary: IntArray, w: Int, h: Int, gate: ContrastGate? = null): Boolean {
         var edges = 0
         var lost = 0
         fun l(i: Int) = gray[i].toInt() and 255
@@ -194,12 +197,128 @@ object ScanEnhance {
             val i = y * w + x
             val center = l(i)
             val neighbor = maxOf(l(i - 1), l(i + 1), l(i - w), l(i + w))
-            if (center < 248 && neighbor - center >= 10) {
+            // shallow folds, wrinkles and noise are not detail that black-and-white has to keep
+            if (center < 248 && neighbor - center >= 10 && gate?.ink(i) != false) {
                 edges++
                 if (binary[i] == -1) lost++
             }
         }
         return lost >= 4 && lost.toLong() * 100 >= edges.toLong() * 4
+    }
+
+    /**
+     * 1.2.3 contrast gate for black-and-white documents. Real ink is either a narrow valley (thin strokes, pale
+     * table rules: at least 5 % darker than the paper on both sides within ~3 px on a clean page, more when the
+     * sensor noise is higher) or deep (below 70 % of the paper within ~12 px, or below half of white after
+     * normalisation, which also fills bold strokes). A fold, crease, wrinkle or low-light noise is a wide,
+     * shallow dip or a one-sided slope and fails both tests, so it stays white instead of becoming a heavy
+     * black line or speckle. In noisy pages the paper level is estimated from a
+     * slightly smoothed copy so that noise peaks do not raise it; the pixel itself is compared unsmoothed.
+     */
+    internal class ContrastGate(private val value: ByteArray, private val w: Int, private val h: Int,
+                                /** noise of the unsmoothed page; pass it when [value] was already denoised */
+                                val noise: Float = estimateNoise(value, w, h)) {
+        private val unit = max(1, (min(w, h) / 900f).roundToInt())
+        // 8-bit working planes (a 12 MP page needs 3 x 12 MB, not 3 x 48 MB)
+        /** brightest pixel in a short run along the row / the column (radius = unit) */
+        private val rowMax: ByteArray
+        private val colMax: ByteArray
+        private val large: ByteArray
+        init {
+            val base = if (noise >= 3f) blur3(value, w, h) else value
+            rowMax = maxLine(base, w, h, unit, horizontal = true)
+            colMax = maxLine(base, w, h, unit, horizontal = false)
+            large = maxLine(maxLine(base, w, h, 12 * unit, horizontal = true), w, h, 12 * unit, horizontal = false)
+        }
+        /** a thin mark must be this much darker than the paper on both sides: 5 % on a clean page, more with noise */
+        private val thin = 1f - maxOf(0.05f, 3.5f * noise / 255f).coerceAtMost(0.22f)
+        private fun u(a: ByteArray, i: Int) = a[i].toInt() and 255
+        fun ink(i: Int): Boolean {
+            val v = u(value, i)
+            if (v < 128 || v * 10 < u(large, i) * 7) return true
+            val x = i % w; val y = i / w; val o = 2 * unit
+            // a valley: darker than the paper on BOTH sides along the row or the column. A fold or a
+            // shadow edge is a slope (darker on one side only) or a valley that is too wide to be ink.
+            if (x - o >= 0 && x + o < w && v < min(u(rowMax, i - o), u(rowMax, i + o)) * thin) return true
+            if (y - o >= 0 && y + o < h && v < min(u(colMax, i - o * w), u(colMax, i + o * w)) * thin) return true
+            return false
+        }
+        /** [out]: ARGB black (0xFF000000) or white (-1) */
+        fun apply(out: IntArray) {
+            for (i in out.indices) {
+                if (u(value, i) < 128) out[i] = 0xFF000000.toInt()
+                else if (out[i] != -1 && !ink(i)) out[i] = -1
+            }
+        }
+        /** [binary]: 8-bit 0 = ink, 255 = paper (OpenCV threshold output) */
+        fun apply(binary: ByteArray) {
+            for (i in binary.indices) {
+                if (u(value, i) < 128) binary[i] = 0
+                else if (binary[i].toInt() and 255 < 128 && !ink(i)) binary[i] = 255.toByte()
+            }
+        }
+    }
+
+    /** Robust noise level: median absolute difference to the 3x3 median on bright (paper) pixels, x1.48. */
+    internal fun estimateNoise(v: ByteArray, w: Int, h: Int): Float {
+        if (w < 3 || h < 3) return 0f
+        val hist = IntArray(256); var n = 0
+        val buf = IntArray(9)
+        val step = max(1, (w * h) / 60_000)
+        var i = w + 1
+        while (i < w * h - w - 1) {
+            val x = i % w
+            if (x in 1 until w - 1) {
+                var k = 0
+                for (dy in -1..1) for (dx in -1..1) buf[k++] = v[i + dy * w + dx].toInt() and 255
+                buf.sort()
+                val med = buf[4]
+                if (med > 180) { hist[kotlin.math.abs((v[i].toInt() and 255) - med).coerceAtMost(255)]++; n++ }
+            }
+            i += step
+        }
+        if (n == 0) return 0f
+        var acc = 0
+        for (d in 0..255) { acc += hist[d]; if (acc * 2 >= n) return d * 1.48f }
+        return 0f
+    }
+
+    /** [1 2 1] x [1 2 1] smoothing, 8-bit. */
+    private fun blur3(v: ByteArray, w: Int, h: Int): ByteArray {
+        fun u(i: Int) = v[i].toInt() and 255
+        val tmp = ByteArray(v.size); val out = ByteArray(v.size)
+        for (y in 0 until h) for (x in 0 until w) {
+            val i = y * w + x
+            tmp[i] = ((u(y * w + max(0, x - 1)) + 2 * u(i) + u(y * w + min(w - 1, x + 1))) / 4).toByte()
+        }
+        fun t(i: Int) = tmp[i].toInt() and 255
+        for (y in 0 until h) for (x in 0 until w) {
+            val i = y * w + x
+            out[i] = ((t(max(0, y - 1) * w + x) + 2 * t(i) + t(min(h - 1, y + 1) * w + x)) / 4).toByte()
+        }
+        return out
+    }
+
+    /** 1-D maximum along rows or columns (radius r) with a monotonic deque: O(pixels), 8-bit. */
+    private fun maxLine(v: ByteArray, w: Int, h: Int, r: Int, horizontal: Boolean): ByteArray {
+        val out = ByteArray(v.size)
+        val len = if (horizontal) w else h
+        val lines = if (horizontal) h else w
+        val dq = IntArray(len)
+        fun at(line: Int, p: Int) = if (horizontal) line * w + p else p * w + line
+        for (line in 0 until lines) {
+            var head = 0; var tail = 0; var next = 0
+            for (p in 0 until len) {
+                while (next < len && next <= p + r) {
+                    val value = v[at(line, next)].toInt() and 255
+                    while (tail > head && (v[at(line, dq[tail - 1])].toInt() and 255) <= value) tail--
+                    dq[tail++] = next; next++
+                }
+                while (dq[head] < p - r) head++
+                out[at(line, p)] = v[at(line, dq[head])]
+            }
+        }
+        return out
     }
 
     fun isDarkOrBlurry(gray: IntArray, w: Int, h: Int): Boolean {

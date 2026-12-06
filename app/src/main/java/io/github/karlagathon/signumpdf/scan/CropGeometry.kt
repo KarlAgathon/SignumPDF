@@ -36,4 +36,25 @@ internal object CropGeometry {
         val y = dy.coerceIn(-q[1],1-q[5])
         return FloatArray(8) { i -> q[i] + if (i%2 == 0) x else y }
     }
+
+    private fun area(q: FloatArray): Float =
+        abs((0..3).sumOf { k -> val n = (k + 1) % 4; (q[2*k]*q[2*n+1] - q[2*n]*q[2*k+1]).toDouble() }).toFloat() / 2
+
+    /**
+     * Stacked sheets, overlapping brochures or a page lying on another page give two plausible boundaries.
+     * The result is ambiguous when a clearly different crop (a corner moved by more than [cornerShift] of the
+     * picture or a different size) scores almost as well as the winner. The caller then asks for a manual
+     * crop instead of silently choosing one of them.
+     */
+    fun ambiguous(best: FloatArray, bestScore: Double, alternatives: List<Pair<FloatArray, Double>>,
+                  ratio: Double = 0.93, cornerShift: Float = 0.06f): Boolean {
+        if (bestScore <= 0.0) return false
+        val bestArea = area(best)
+        return alternatives.any { (q, score) ->
+            if (score < bestScore * ratio || q.size != 8) return@any false
+            val moved = (0..3).maxOf { k -> maxOf(abs(q[2*k] - best[2*k]), abs(q[2*k+1] - best[2*k+1])) }
+            val sized = abs(area(q) - bestArea) / maxOf(bestArea, 0.0001f)
+            moved > cornerShift && sized > 0.08f
+        }
+    }
 }

@@ -14,6 +14,7 @@ import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.statusBars
@@ -168,6 +169,18 @@ private fun LanguageSetup() {
     }
 }
 
+/**
+ * 1.2.3 tablet adaptation: lists and forms keep a readable width (840 dp, Material "medium" breakpoint) and are
+ * centred on tablets and in landscape instead of stretching a phone layout. Phones are unchanged. The document
+ * workspace, scanner, home and tools grids keep the full width.
+ */
+@Composable
+private fun Readable(content: @Composable () -> Unit) {
+    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
+        Box(Modifier.widthIn(max = 840.dp).fillMaxSize()) { content() }
+    }
+}
+
 @Composable
 fun AppRoot() {
     val c = LocalSignum.current
@@ -203,10 +216,10 @@ fun AppRoot() {
                 if (Diagnostics.enabled) LaunchedEffect(Unit) { androidx.compose.runtime.withFrameNanos { Diagnostics.firstHomeFrame() } }
             }
             Screen.Tools -> ToolsScreen()
-            Screen.Settings -> SettingsScreen()
-            Screen.Signatures -> SignatureLibraryScreen(pickMode = false, onPicked = {})
-            Screen.Create -> CreateScreen()
-            Screen.Convert -> ConvertScreen()
+            Screen.Settings -> Readable { SettingsScreen() }
+            Screen.Signatures -> Readable { SignatureLibraryScreen(pickMode = false, onPicked = {}) }
+            Screen.Create -> Readable { CreateScreen() }
+            Screen.Convert -> Readable { ConvertScreen() }
             Screen.Scan -> androidx.compose.runtime.key(App.scanEntry) { ScanScreen() }
             is Screen.Workspace -> tabState.SaveableStateProvider(top.sessionId) {
                 val session = io.github.karlagathon.signumpdf.data.Sessions.get(top.sessionId)
@@ -216,18 +229,18 @@ fun AppRoot() {
             }
             is Screen.Pages -> PagesScreen(top.sessionId)
             is Screen.SmartRead -> SmartReadScreen(top.sessionId, top.autoPlay)
-            is Screen.Tool -> ToolScreen(top.kind)
-            is Screen.ImagesToPdf -> ImagesToPdfScreen(top.uris)
-            is Screen.Batch -> io.github.karlagathon.signumpdf.ui.tools.BatchScreen(top.uris)
-            is Screen.ProfileSection -> io.github.karlagathon.signumpdf.ui.settings.ProfileScreen(top.title)
-            Screen.Profile -> io.github.karlagathon.signumpdf.ui.settings.ProfileScreen()
-            Screen.MyData -> io.github.karlagathon.signumpdf.ui.settings.MyDataScreen()
+            is Screen.Tool -> Readable { ToolScreen(top.kind) }
+            is Screen.ImagesToPdf -> Readable { ImagesToPdfScreen(top.uris) }
+            is Screen.Batch -> Readable { io.github.karlagathon.signumpdf.ui.tools.BatchScreen(top.uris) }
+            is Screen.ProfileSection -> Readable { io.github.karlagathon.signumpdf.ui.settings.ProfileScreen(top.title) }
+            Screen.Profile -> Readable { io.github.karlagathon.signumpdf.ui.settings.ProfileScreen() }
+            Screen.MyData -> Readable { io.github.karlagathon.signumpdf.ui.settings.MyDataScreen() }
         }
         SnackbarHost(
             App.snack,
             Modifier.align(if (top == Screen.Scan) Alignment.TopCenter else Alignment.BottomCenter).windowInsetsPadding(WindowInsets.navigationBars)
                 .then(if (top == Screen.Scan) Modifier.windowInsetsPadding(WindowInsets.statusBars).padding(top = 56.dp) else Modifier)
-                .padding(bottom = if (top == Screen.Scan) 0.dp else 72.dp, start = 12.dp, end = if (top == Screen.Home) 78.dp else 12.dp),
+                .padding(bottom = if (top == Screen.Scan) 0.dp else 80.dp, start = 12.dp, end = if (top == Screen.Home) 78.dp else 12.dp),
         ) { data -> Snackbar(containerColor = c.surface2, contentColor = c.text) { Text(data.visuals.message) } }
 
         if (top == Screen.Home && Diagnostics.invitationPending && !underTest() &&

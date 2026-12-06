@@ -28,7 +28,9 @@ internal object OpenCvScanner {
     }
 
     enum class Quality { READY, NO_BOUNDARY, DARK, BRIGHT, BLURRED }
-    data class Detection(val corners: FloatArray?, val quality: Quality, val scene: IntArray?) {
+    data class Detection(val corners: FloatArray?, val quality: Quality, val scene: IntArray?,
+                         /** another, clearly different page boundary scored almost as well (stacked sheets) */
+                         val ambiguous: Boolean = false) {
         val goodQuality get() = quality == Quality.READY
     }
 
@@ -97,6 +99,7 @@ internal object OpenCvScanner {
 
             var best = 0.0
             var winner: FloatArray? = null
+            val scored = ArrayList<Pair<FloatArray, Double>>()
             val minDimension = min(w,h).toDouble()
             val band = (minDimension*0.016).coerceIn(3.0,24.0)
             fun value(channel: ByteArray, x: Double, y: Double): Int =
@@ -212,6 +215,7 @@ internal object OpenCvScanner {
                             1.0-0.15*abs(aspect-1.6).coerceAtMost(2.0) else 1.0
                         val score=(if(strong) 1.0 else 0.78)*(sideScores.average()*0.72+sideScores.min()*0.28)*
                             centerWeight*shapeWeight*profileWeight*(0.70+0.30*sqrt(area))
+                        if (score > 0.3) scored.add(q to score)
                         if (score > best) {
                             best=score
                             // Slight outward allowance protects small text near the true paper edge.
@@ -325,7 +329,8 @@ internal object OpenCvScanner {
                 else -> Quality.READY
             }
             Detection(q, quality,
-                IntArray(pixels.size) { (pixels[it].toInt() and 255)-mean.roundToInt() })
+                IntArray(pixels.size) { (pixels[it].toInt() and 255)-mean.roundToInt() },
+                ambiguous = CropGeometry.ambiguous(q, best, scored))
         } finally { contours.forEach(Mat::release) }
     }
 
@@ -410,14 +415,19 @@ internal object OpenCvScanner {
         Utils.bitmapToMat(input,rgba)
         val gray = m.mat()
         Imgproc.cvtColor(rgba,gray,Imgproc.COLOR_RGBA2GRAY)
-        val reduced = m.mat()
-        Imgproc.resize(gray,reduced,Size(max(1,gray.cols()/24).toDouble(),max(1,gray.rows()/24).toDouble()),0.0,0.0,Imgproc.INTER_AREA)
         val kernel = m.keep(Imgproc.getStructuringElement(Imgproc.MORPH_ELLIPSE,Size(9.0,9.0)))
-        Imgproc.morphologyEx(reduced,reduced,Imgproc.MORPH_CLOSE,kernel)
-        Imgproc.GaussianBlur(reduced,reduced,Size(5.0,5.0),0.0)
-        val background = m.mat()
-        Imgproc.resize(reduced,background,gray.size(),0.0,0.0,Imgproc.INTER_LINEAR)
-        Core.max(background,Scalar(45.0),background)
+        /** Paper level of one plane: bright structures at 1/24 scale, closed and smoothed (never below 45). */
+        fun paperOf(plane: Mat): Mat {
+            val reduced = m.mat()
+            Imgproc.resize(plane,reduced,Size(max(1,plane.cols()/24).toDouble(),max(1,plane.rows()/24).toDouble()),0.0,0.0,Imgproc.INTER_AREA)
+            Imgproc.morphologyEx(reduced,reduced,Imgproc.MORPH_CLOSE,kernel)
+            Imgproc.GaussianBlur(reduced,reduced,Size(5.0,5.0),0.0)
+            val level = m.mat()
+            Imgproc.resize(reduced,level,plane.size(),0.0,0.0,Imgproc.INTER_LINEAR)
+            Core.max(level,Scalar(45.0),level)
+            return level
+        }
+        val background = paperOf(gray)
         val normalized = m.mat()
         Core.divide(gray,background,normalized,245.0)
         var fallback = false
@@ -432,6 +442,17 @@ internal object OpenCvScanner {
                 Imgproc.bilateralFilter(normalized,denoised,5,12.0,2.0)
                 val lowLight = Core.mean(gray).`val`[0] < 145.0
                 Imgproc.adaptiveThreshold(denoised,result,255.0,Imgproc.ADAPTIVE_THRESH_GAUSSIAN_C,Imgproc.THRESH_BINARY,block,if (lowLight) 11.0 else 8.0)
+                // 1.2.3: folds, creases and low-light noise are wide/shallow dips, not ink (ScanEnhance.ContrastGate).
+                // Bold strokes darker than half of white are filled instead of staying hollow.
+                run {
+                    val w = denoised.cols(); val h = denoised.rows()
+                    val plane = ByteArray(w * h).also { denoised.get(0, 0, it) }
+                    val raw = ByteArray(w * h).also { normalized.get(0, 0, it) }
+                    val noise = ScanEnhance.estimateNoise(raw, w, h)
+                    val binaryPlane = ByteArray(w * h).also { result.get(0, 0, it) }
+                    ScanEnhance.ContrastGate(plane, w, h, noise).apply(binaryPlane)
+                    result.put(0, 0, binaryPlane)
+                }
                 if (filter == ScanFilter.DOCUMENT_BW) {
                     val fine = m.mat()
                     Imgproc.Laplacian(normalized,fine,CvType.CV_16S)
@@ -446,10 +467,12 @@ internal object OpenCvScanner {
             }
             filter == ScanFilter.GRAY -> normalized
             else -> {
+                // 1.2.3: each colour channel is divided by its own paper level. Dividing all three by the
+                // gray level kept a flash's peach / warm cast on the paper (R-G ≈ 17, G-B ≈ 44 on a test page).
                 val channel = m.mat()
                 for (i in 0..2) {
                     Core.extractChannel(rgba,channel,i)
-                    Core.divide(channel,background,channel,245.0)
+                    Core.divide(channel,paperOf(channel),channel,245.0)
                     Core.insertChannel(channel,rgba,i)
                 }
                 rgba

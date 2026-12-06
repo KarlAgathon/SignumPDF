@@ -157,6 +157,19 @@ object PdfEngine {
             canFill = d.currentAccessPermission.canFillInForm(),
             owner = d.currentAccessPermission.isOwnerPermission,
             canPrint = d.currentAccessPermission.canPrint(),
+            title = runCatching { d.documentInformation?.title?.trim()?.takeIf { it.isNotEmpty() } }.getOrNull(),
+            author = runCatching { d.documentInformation?.author?.trim()?.takeIf { it.isNotEmpty() } }.getOrNull(),
+            subject = runCatching { d.documentInformation?.subject?.trim()?.takeIf { it.isNotEmpty() } }.getOrNull(),
+            keywords = runCatching { d.documentInformation?.keywords?.trim()?.takeIf { it.isNotEmpty() } }.getOrNull(),
+            creator = runCatching { d.documentInformation?.creator?.trim()?.takeIf { it.isNotEmpty() } }.getOrNull(),
+            producer = runCatching { d.documentInformation?.producer?.trim()?.takeIf { it.isNotEmpty() } }.getOrNull(),
+            created = runCatching { d.documentInformation?.creationDate?.timeInMillis }.getOrNull(),
+            modified = runCatching { d.documentInformation?.modificationDate?.timeInMillis }.getOrNull(),
+            version = runCatching { d.version.takeIf { it > 0f }?.let { "%.1f".format(java.util.Locale.ROOT, it) } }.getOrNull(),
+            pageWidthPt = runCatching { if (d.numberOfPages > 0) geom(d.getPage(0)).let { g -> if (g.rotation % 180 == 0) g.urx - g.llx else g.ury - g.lly } else null }.getOrNull(),
+            pageHeightPt = runCatching { if (d.numberOfPages > 0) geom(d.getPage(0)).let { g -> if (g.rotation % 180 == 0) g.ury - g.lly else g.urx - g.llx } else null }.getOrNull(),
+            fieldCount = runCatching { form?.fieldTree?.count { it !is PDSignatureField && it is com.tom_roush.pdfbox.pdmodel.interactive.form.PDTerminalField } ?: 0 }.getOrDefault(0),
+            signatureCount = runCatching { form?.fieldTree?.count { it is PDSignatureField && it.cosObject.getDictionaryObject(COSName.V) != null } ?: 0 }.getOrDefault(0),
         )
     }
 

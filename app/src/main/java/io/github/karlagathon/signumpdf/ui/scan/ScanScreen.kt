@@ -488,9 +488,12 @@ fun ScanScreen() {
                 val result = runCatching {
                     val detection = withContext(Dispatchers.IO) { detectCapturedPage(jpeg, kind) }
                     var reviewedCrop: FloatArray? = null
-                    if (manual && detection.corners == null) {
+                    // No boundary, or two plausible ones (stacked / overlapping sheets): the user chooses the crop.
+                    if (manual && (detection.corners == null || detection.ambiguous)) {
+                        if (detection.ambiguous) Diagnostics.scanEvent(Diagnostics.ScanEvent.AMBIGUOUS_BOUNDARY)
                         val decision = kotlinx.coroutines.CompletableDeferred<FloatArray?>()
-                        cropReview = ScanPage(jpeg, kind = kind, recipe = 1, filter = ScanFilter.SCAN) to decision
+                        cropReview = ScanPage(jpeg, kind = kind, recipe = 1, filter = ScanFilter.SCAN,
+                            crop = detection.corners ?: Perspective.FULL.copyOf()) to decision
                         reviewedCrop = try { decision.await() } finally { cropReview = null }
                         if (reviewedCrop == null) {
                             Diagnostics.finish(ticket, Diagnostics.Outcome.CANCELLED)

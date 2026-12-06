@@ -1197,4 +1197,20 @@
     <string name="sf_tap_hint">Tippen Sie auf das Feld, das ausgefüllt werden soll</string>
     <string name="sf_month_year">Monat / Jahr</string>
     <string name="pd_vehicle">Kfz-Kennzeichen</string>
+    <string name="info_unknown">Unbekannt</string>
+    <string name="info_title">Titel</string>
+    <string name="info_author">Autor</string>
+    <string name="info_subject">Betreff</string>
+    <string name="info_keywords">Stichwörter</string>
+    <string name="info_creator">Erstellt mit</string>
+    <string name="info_producer">PDF-Erzeuger</string>
+    <string name="info_created">Erstellt</string>
+    <string name="info_modified">Geändert</string>
+    <string name="info_version">PDF-Version</string>
+    <string name="info_page_size">Seitengröße</string>
+    <string name="info_security">Schutz</string>
+    <string name="info_security_protected">Passwort oder Berechtigungen</string>
+    <string name="info_security_none">Keiner</string>
+    <string name="info_fields">Formularfelder</string>
+    <string name="info_signatures">Digitale Signaturen</string>
 </resources>

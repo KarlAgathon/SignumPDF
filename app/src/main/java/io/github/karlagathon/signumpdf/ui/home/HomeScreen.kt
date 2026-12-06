@@ -349,7 +349,7 @@ private fun BottomNav(tab: Int, onTab: (Int) -> Unit, onSettings: () -> Unit) {
     val c = LocalSignum.current
     Column(Modifier.fillMaxWidth().background(c.surface)) {
         HorizontalDivider(color = c.separator)
-        Row(Modifier.fillMaxWidth().windowInsetsPadding(WindowInsets.navigationBars).height(68.dp), verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.fillMaxWidth().windowInsetsPadding(WindowInsets.navigationBars).height(76.dp), verticalAlignment = Alignment.CenterVertically) {
             NavItem(Icons.Outlined.Home, stringResource(R.string.nav_home), tab == 0, Modifier.weight(1f)) { onTab(0) }
             NavItem(Icons.Outlined.SaveAs, stringResource(R.string.save_as), false, Modifier.weight(1f), enabled = false) {}
             NavItem(Icons.Outlined.FileDownload, stringResource(R.string.export), false, Modifier.weight(1f), enabled = false) {}
@@ -363,7 +363,8 @@ private fun BottomNav(tab: Int, onTab: (Int) -> Unit, onSettings: () -> Unit) {
 private fun NavItem(icon: androidx.compose.ui.graphics.vector.ImageVector, label: String, on: Boolean, modifier: Modifier, enabled: Boolean = true, onClick: () -> Unit) {
     val c = LocalSignum.current
     Column(modifier.fillMaxHeight().alpha(if (enabled) 1f else 0.38f).clickable(enabled = enabled, onClick = onClick).semantics { selected = on }, horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
-        Icon(icon, null, tint = if (on) c.accent else c.text)
+        // 1.2.3: navigation icons 30 % larger than the 24 dp baseline; labels unchanged
+        Icon(icon, null, Modifier.size(31.dp), tint = if (on) c.accent else c.text)
         Text(label, color = if (on) c.accent else c.text, style = MaterialTheme.typography.labelSmall,
             textAlign = androidx.compose.ui.text.style.TextAlign.Center, maxLines = 2)
     }
