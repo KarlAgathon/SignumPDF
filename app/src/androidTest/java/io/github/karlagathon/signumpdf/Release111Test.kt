@@ -224,7 +224,10 @@ class Release111Test {
         shot("43_language_dropdown")
         val items = rule.onAllNodesWithTag("select_item").fetchSemanticsNodes()
         assertEquals("follow system + 18 languages", 19, items.size)
-        for (it in items) assertTrue("item width ${it.boundsInRoot.width} vs button ${anchor.width}", it.boundsInRoot.width >= anchor.width - 24 * density)
+        // the list scrolls now: entries below the fold have no on-screen bounds yet
+        val shown = items.filter { it.boundsInRoot.width > 0f }
+        assertTrue("visible entries ${shown.size}", shown.size >= 5)
+        for (it in shown) assertTrue("item width ${it.boundsInRoot.width} vs button ${anchor.width}", it.boundsInRoot.width >= anchor.width - 24 * density)
         listOf("Bosanski", "Deutsch", "English", "Hrvatski", "Српски (ћирилица)").forEach { n -> assertTrue(rule.onAllNodesWithText(n, substring = true).fetchSemanticsNodes().isNotEmpty()) }
         instr.uiAutomation.performGlobalAction(android.accessibilityservice.AccessibilityService.GLOBAL_ACTION_BACK); rule.waitForIdle()
         ui { App.home() }
