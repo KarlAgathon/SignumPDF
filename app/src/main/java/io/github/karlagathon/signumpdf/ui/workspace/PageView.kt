@@ -478,7 +478,8 @@ private fun OverlayBox(o: Overlay, scale: Float, selected: Boolean, cb: androidx
         ) {
             when (o.kind) {
                 OverlayKind.SIGNATURE, OverlayKind.IMAGE -> bitmap?.let {
-                    Image(it.asImageBitmap(), null, Modifier.requiredSize(wDp, hDp), contentScale = ContentScale.FillBounds)
+                    Image(it.asImageBitmap(), null, Modifier.requiredSize(wDp, hDp), contentScale = ContentScale.FillBounds,
+                        alpha = if (o.kind == OverlayKind.IMAGE) ((o.color ushr 24) and 255).let { a -> if (a == 0) 1f else a / 255f } else 1f)
                 }
                 OverlayKind.TEXT -> Canvas(Modifier.requiredSize(wDp, hDp)) {
                     val p = OverlayRender.paint(ctx, o, scale)

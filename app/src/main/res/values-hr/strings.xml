@@ -1165,4 +1165,7 @@
     <string name="default_pdf_title">Zadana aplikacija za PDF</string>
     <string name="default_pdf_help">Kako bi se PDF-ovi iz drugih aplikacija otvarali izravno u SIGNUM-u, odaberite ga u postavkama Androida. Android traži vašu potvrdu; SIGNUM to nikad ne mijenja sam. Ako ondje nema stavke za PDF, otvorite bilo koji PDF iz upravitelja datoteka, odaberite SIGNUM i dodirnite Uvijek.</string>
     <string name="default_pdf_open">Otvori postavke Androida</string>
+    <string name="opacity">Neprozirnost</string>
+    <string name="sf_as_text">Upiši kao tekst na stranicu (polje obrasca ostaje prazno)</string>
+    <string name="sf_signed_doc">Ovaj dokument ima digitalni potpis. Ispunjavanje može poništiti taj potpis.</string>
 </resources>

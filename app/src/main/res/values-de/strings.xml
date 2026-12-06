@@ -1165,4 +1165,7 @@
     <string name="default_pdf_title">Standard-App für PDF</string>
     <string name="default_pdf_help">Damit PDFs aus anderen Apps direkt in SIGNUM öffnen, wählen Sie SIGNUM in den Android-Einstellungen. Android fragt nach Ihrer Bestätigung; SIGNUM ändert das nie selbst. Fehlt dort ein PDF-Eintrag, öffnen Sie eine PDF aus einem Dateimanager, wählen SIGNUM und tippen auf Immer.</string>
     <string name="default_pdf_open">Android-Einstellungen öffnen</string>
+    <string name="opacity">Deckkraft</string>
+    <string name="sf_as_text">Stattdessen als Text auf die Seite schreiben (Formularfeld bleibt leer)</string>
+    <string name="sf_signed_doc">Dieses Dokument hat eine digitale Signatur. Durch das Ausfüllen kann sie ungültig werden.</string>
 </resources>

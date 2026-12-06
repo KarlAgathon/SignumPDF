@@ -77,7 +77,9 @@ import kotlinx.coroutines.withContext
 private const val SF_MAX_PAGES = 30
 
 /** One reviewed row: the detected candidate plus the user's choices (nothing is written until Apply). */
-private data class SfRow(val c: SfCandidate, val type: SfType, val value: String, val include: Boolean)
+private data class SfRow(val c: SfCandidate, val type: SfType, val value: String, val include: Boolean,
+    /** form field whose own box shows the value badly: write the value as page text there instead (field stays empty) */
+    val asText: Boolean = false)
 
 /**
  * Smart Fill (1.2.2): analyse → review → explicit Apply. Values come from "My personal data" (local) and can be
@@ -109,7 +111,7 @@ fun SmartFillDialog(st: WsState, a: DocActions, list: LazyListState, scope: Coro
         val result = runCatching {
             withContext(Dispatchers.IO) {
                 val natives = runCatching { PdfTools.readFields(rev) }.getOrDefault(emptyList()).map {
-                    SfNativeField(it.name, it.type == FieldType.TEXT, it.type == FieldType.SIGNATURE, it.value, it.readOnly, it.page)
+                    SfNativeField(it.name, it.type == FieldType.TEXT, it.type == FieldType.SIGNATURE, it.value, it.readOnly, it.page, it.bounds)
                 }
                 val count = minOf(s.geoms.size, SF_MAX_PAGES)
                 limited = s.geoms.size > SF_MAX_PAGES
@@ -145,13 +147,15 @@ fun SmartFillDialog(st: WsState, a: DocActions, list: LazyListState, scope: Coro
     fun jump(i: Int) {
         val row = rows.getOrNull(i) ?: return
         current = i
-        scope.launch { list.animateScrollToItem(row.c.page) }
+        if (row.c.page >= 0) scope.launch { list.animateScrollToItem(row.c.page) }
     }
 
     fun applyRows() {
         val chosen = rows.filter { it.include && it.value.isNotBlank() && it.type != SfType.SIGNATURE && it.type != SfType.UNKNOWN }
-        val native = chosen.filter { it.c.source == SfSource.FORM_FIELD && it.c.fieldName != null }.associate { it.c.fieldName!! to it.value.trim() }
-        val flat = chosen.filter { it.c.source != SfSource.FORM_FIELD && it.c.target != null }
+        val native = chosen.filter { it.c.source == SfSource.FORM_FIELD && it.c.fieldName != null && !it.asText }
+            .associate { it.c.fieldName!! to it.value.trim() }
+        // page text plus form fields the user chose to write as text (never both: the field itself stays untouched)
+        val flat = chosen.filter { (it.c.source != SfSource.FORM_FIELD || it.asText) && it.c.target != null && it.c.page >= 0 }
         st.dialog = null
         var overflow = 0
         if (flat.isNotEmpty()) {
@@ -194,6 +198,7 @@ fun SmartFillDialog(st: WsState, a: DocActions, list: LazyListState, scope: Coro
             val included = rows.count { it.include && it.value.isNotBlank() && it.type != SfType.SIGNATURE }
             val open = rows.count { (it.type == SfType.UNKNOWN || it.c.ambiguous) && !it.c.thirdParty }
             if (failed) Hint(stringResource(R.string.sf_failed))
+            if (s.info?.hasSignatures == true) Hint(stringResource(R.string.sf_signed_doc))
             if (rows.isEmpty()) Hint(stringResource(R.string.sf_none))
             else Text(stringResource(R.string.sf_counts, rows.size, included, open), color = c.text2, modifier = Modifier.testTag("sf_counts"))
             if (limited) Hint(stringResource(R.string.sf_more_pages, SF_MAX_PAGES))
@@ -298,6 +303,12 @@ private fun SfRowView(row: SfRow, focused: Boolean, today: String, profile: Map<
             SButton(stringResource(R.string.sf_add_signature), onSignature, Modifier.fillMaxWidth().heightIn(min = 48.dp))
         } else if (row.type != SfType.UNKNOWN) {
             STextField(row.value, { onChange(row.copy(value = it)) }, stringResource(R.string.sf_value), Modifier.fillMaxWidth())
+            if (row.c.source == SfSource.FORM_FIELD && row.c.target != null && row.c.page >= 0) Row(
+                Modifier.fillMaxWidth().clickable { onChange(row.copy(asText = !row.asText)) }, verticalAlignment = Alignment.CenterVertically) {
+                Checkbox(row.asText, { onChange(row.copy(asText = it)) },
+                    colors = CheckboxDefaults.colors(checkedColor = MatteGoldWs, checkmarkColor = Color.Black))
+                Text(stringResource(R.string.sf_as_text), color = c.text2, style = MaterialTheme.typography.bodySmall)
+            }
         }
     }
 }

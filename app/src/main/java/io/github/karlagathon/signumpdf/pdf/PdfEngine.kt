@@ -470,7 +470,8 @@ object PdfEngine {
         }
 
     /** Removes an image drawn by the page (the Do operator), or moves/resizes it by rewriting its matrix. */
-    fun transformImage(src: File, out: File, pageIndex: Int, opIndex: Int, newBounds: RectF2?, password: String? = null) =
+    fun transformImage(src: File, out: File, pageIndex: Int, opIndex: Int, newBounds: RectF2?, password: String? = null,
+                       flipH: Boolean = false, flipV: Boolean = false, opacity: Float? = null) =
         withDoc(src, password) { d ->
             val page = d.getPage(pageIndex)
             val g = geom(page)
@@ -490,10 +491,26 @@ object PdfEngine {
                 }
                 val o = userBox(img.bounds); val n = userBox(newBounds)
                 val sx = (n[2] - n[0]) / max(0.01f, o[2] - o[0]); val sy = (n[3] - n[1]) / max(0.01f, o[3] - o[1])
-                val pMat = floatArrayOf(sx, 0f, 0f, sy, n[0] - sx * o[0], n[1] - sy * o[1])
+                // mirror inside the new box (1.2.2); on pages turned by 90°/270° the screen axes are the other user axes
+                val sideways = g.rotation == 90 || g.rotation == 270
+                val mirrorX = if (sideways) flipV else flipH
+                val mirrorY = if (sideways) flipH else flipV
+                val pMat = floatArrayOf(
+                    if (mirrorX) -sx else sx, 0f, 0f, if (mirrorY) -sy else sy,
+                    if (mirrorX) n[2] + sx * o[0] else n[0] - sx * o[0],
+                    if (mirrorY) n[3] + sy * o[1] else n[1] - sy * o[1],
+                )
                 val nMat = Affine.mul(Affine.mul(img.ctm, pMat), Affine.inv(img.ctm))
                 val repl = ArrayList<Any>()
                 repl += Operator.getOperator("q")
+                if (opacity != null && opacity < 0.999f) {
+                    val gs = PDExtendedGraphicsState().apply {
+                        nonStrokingAlphaConstant = opacity.coerceIn(0.05f, 1f); strokingAlphaConstant = opacity.coerceIn(0.05f, 1f)
+                    }
+                    val res = page.resources ?: com.tom_roush.pdfbox.pdmodel.PDResources().also { page.resources = it }
+                    repl += res.add(gs)
+                    repl += Operator.getOperator("gs")
+                }
                 nMat.forEach { repl += COSFloat(it) }
                 repl += Operator.getOperator("cm")
                 repl += nameTok
@@ -590,6 +607,8 @@ object PdfEngine {
                                 page.annotations = annots
                             } else {
                                 cs.saveGraphicsState()
+                                // picture opacity (1.2.2) is kept in the alpha of the object's colour
+                                if (o.kind == OverlayKind.IMAGE) alpha(cs, o.color)
                                 cs.transform(Matrix(m[0], m[1], m[2], m[3], m[4], m[5]))
                                 cs.drawImage(img, 0f, 0f, 1f, 1f)
                                 cs.restoreGraphicsState()

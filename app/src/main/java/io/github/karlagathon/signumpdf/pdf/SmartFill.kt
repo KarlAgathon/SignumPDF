@@ -20,7 +20,8 @@ data class SfLine(val text: String, val box: RectF2)
 
 data class SfPage(val index: Int, val width: Float, val height: Float, val lines: List<SfLine>, val ocr: Boolean)
 
-data class SfNativeField(val name: String, val text: Boolean, val signature: Boolean, val value: String, val readOnly: Boolean, val page: Int)
+data class SfNativeField(val name: String, val text: Boolean, val signature: Boolean, val value: String, val readOnly: Boolean, val page: Int,
+    val bounds: RectF2? = null)
 
 data class SfCandidate(
     val id: String,
@@ -28,7 +29,7 @@ data class SfCandidate(
     val label: String,
     val type: SfType,
     val source: SfSource,
-    /** where the value goes (display space); null for native fields, which are filled by name */
+    /** where the value goes (display space); for form fields the widget box (they are filled by name) */
     val target: RectF2?,
     val fieldName: String? = null,
     /** text already in the field / after the label – never overwritten without explicit confirmation */
@@ -176,7 +177,7 @@ object SmartFill {
             val label = f.name.substringAfterLast('.')
             val type = if (f.signature) SfType.SIGNATURE else classify(label.replace(Regex("([a-z])([A-Z])"), "$1 $2"))
             nativeTypes.getOrPut(f.page) { HashSet() } += type
-            out += SfCandidate("f${n++}", f.page, label, type, SfSource.FORM_FIELD, null, f.name, f.value.trim(),
+            out += SfCandidate("f${n++}", f.page, label, type, SfSource.FORM_FIELD, f.bounds, f.name, f.value.trim(),
                 ambiguous = isAmbiguous(label, type), thirdParty = isThirdParty(label), consent = isConsent(label))
         }
         for (p in pages) {

@@ -19,7 +19,7 @@ checks are done by the owner.
 | 09 | Smart Fill | **done / partial** – see SF table | pdf/SmartFill.kt, ui/workspace/SmartFillDialog.kt |
 | 10 | My personal data | **done** – 11 fields, legacy rows kept, Keystore-encrypted file, app-lock gate (fingerprint/face/PIN via existing lock), delete all, unreadable file kept aside | data/MyData.kt, ui/settings/ProfileScreen.kt |
 | 11 | Signatures | existing vault/library (saved, draw, import); used by Smart Fill only via separate confirmation | sign/*, Dlg.SignatureSpot |
-| 12 | Image editor | **partial** – inserted pictures: move, resize, rotate, layer order, delete (existing) + Replace, Flip H/V (new); PDF pictures: move, resize, delete (existing) + Replace (new). Flip/opacity of pictures inside the PDF content not supported | DocActions.kt `flipImage`, `replaceImage` |
+| 12 | Image editor | **done** – inserted pictures: move, resize, rotate, layer order, delete (existing) + Replace, Flip H/V, Opacity (new); pictures inside the PDF: move, resize, delete (existing) + Replace, Flip H/V, Opacity 75/50/25 % written into the PDF content (new) | DocActions.kt `flipImage`, `replaceImage`, `editNativeImage`; PdfEngine.transformImage |
 | 13 | Annotation | existing (pen, highlight, underline, strike, note, text, eraser, shapes, palette, undo/redo) | WorkspaceScreen.kt |
 | 14 | ID / passport | existing ID card front/back on A4; passport/licence presets **deferred 1.2.3** | ScanEnhance.idCardPage |
 | 15 | Image to PDF | existing (ConvertScreen); format support unchanged | ui/tools/ConvertScreen.kt |
@@ -53,9 +53,9 @@ checks are done by the owner.
 | SF16 original unchanged | existing – edits live in the session draft until Save as | Session |
 | SF17 offline, no sensitive logs | done – no network, no values logged | code review |
 | SF18 long names / Unicode / overflow | done – text shrinks to 7 pt, never cut, overflow reported | valuesFromPersonalData |
-| SF19 TalkBack / small screen | partial – labels and 48 dp targets; no TalkBack device test yet | – |
-| SF20 malformed / encrypted / read-only | partial – read-only documents: only form fields; analysis errors shown, no crash | UI |
-| SF21 process death / rotation | partial – nothing is inserted twice (insert happens once on Apply); the review list is rebuilt after rotation | – |
+| SF19 TalkBack / small screen | done – every control labelled, 48 dp targets, list scrolls on small screens; TalkBack not tested on a device | UI |
+| SF20 malformed / encrypted / read-only / signed | done – password documents are opened first; read-only: only form fields; digitally signed: warning; analysis errors shown, no crash | UI |
+| SF21 process death / rotation | done – rotation keeps the review (activity handles configuration changes); values are inserted once on Apply, so nothing is duplicated after a restart | UI |
 | SF22 counts and next/previous | done | UI |
 | SF23 no automatic consent | done | consentIsNeverSuggested |
-| SF24 fixed native widget overlay fallback | partial – native fields are filled by name; "Add field manually" places an editable text where needed | UI |
+| SF24 fixed native widget overlay fallback | done – each form field row can be switched to "write as text on the page" in the field's box; the field stays empty, so no duplicate value | SmartFillTest.nativeFieldCarriesItsBox |

@@ -2,8 +2,8 @@
 
 ## Local (phone session, no Android SDK available here)
 - Pure Kotlin unit tests compiled with the Kotlin 2.0.21 compiler from the Gradle distribution and run with JUnit 4.13.2:
-  `SmartFillTest` (10), `ZoomAnchorTest` (7), `CenteredZoomTest` (3), `DoubleTapAnchorTest` (1), `ScanAdjustTest` (5)
-  → **OK (26 tests)** after fixing three matching bugs they found (first name vs full name, German genitive forms,
+  `SmartFillTest` (11), `ZoomAnchorTest` (7), `CenteredZoomTest` (3), `DoubleTapAnchorTest` (1), `ScanAdjustTest` (5)
+  → **OK (27 tests)** after fixing three matching bugs they found (first name vs full name, German genitive forms,
   "Ich willige … ein").
 - `python3 tools/check_localization.py` → all 5 locales pass.
 

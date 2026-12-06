@@ -65,6 +65,7 @@ import androidx.compose.material.icons.outlined.FactCheck
 import androidx.compose.material.icons.outlined.FilterNone
 import androidx.compose.material.icons.outlined.FlipToBack
 import androidx.compose.material.icons.outlined.Flip
+import androidx.compose.material.icons.outlined.Opacity
 import androidx.compose.material.icons.outlined.SwapVert
 import androidx.compose.material.icons.outlined.FindReplace
 import androidx.compose.material.icons.outlined.FlipToFront
@@ -238,6 +239,7 @@ fun WorkspaceScreen(scr: Screen.Workspace, st: WsState) {
         st.textSel == null && st.inlineEdit == null && !st.placingText && st.pendingPlace == null &&
         st.pendingField == null && st.selected == null && st.annotSel == null && st.nativeSel == null
     var shapeMenu by remember { mutableStateOf(false) }
+    var opacityMenu by remember { mutableStateOf(false) }
     var speaking by remember { mutableStateOf(false) }
     val speaker = remember { lazy { Speaker(ctx).also { sp -> sp.onState = { speaking = it } } } }
     androidx.compose.runtime.DisposableEffect(Unit) { onDispose { if (speaker.isInitialized()) speaker.value.shutdown() } }
@@ -918,6 +920,16 @@ fun WorkspaceScreen(scr: Screen.Workspace, st: WsState) {
                         if (n.graphic == null && s.info?.canModify == true) ToolButton(Icons.Outlined.FindReplace, stringResource(R.string.replace_image), {
                             actions.replaceNative = n; actions.replaceTarget = null; replacePick.launch("image/*")
                         })
+                        if (n.graphic == null && s.info?.canModify == true) {
+                            ToolButton(Icons.Outlined.Flip, stringResource(R.string.flip_horizontal), { actions.editNativeImage(n, flipH = true) })
+                            ToolButton(Icons.Outlined.SwapVert, stringResource(R.string.flip_vertical), { actions.editNativeImage(n, flipV = true) })
+                            Box {
+                                ToolButton(Icons.Outlined.Opacity, stringResource(R.string.opacity), { opacityMenu = true })
+                                SMenu(opacityMenu, { opacityMenu = false }, listOf(75, 50, 25).map { pct ->
+                                    MenuEntry("$pct %") { opacityMenu = false; actions.editNativeImage(n, opacity = pct / 100f) }
+                                })
+                            }
+                        }
                         ToolButton(Icons.Outlined.AutoFixNormal, stringResource(R.string.cover_white), {
                             val b = n.bounds; st.nativeSel = null
                             st.add(Overlay(newId(), OverlayKind.WHITEOUT, n.page, (b.left + b.right) / 2, (b.top + b.bottom) / 2, b.width + 2f, b.height + 2f, color = 0xFFFFFFFF.toInt(), lockAspect = false))

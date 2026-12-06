@@ -536,6 +536,13 @@ fun WorkspaceDialogs(st: WsState, a: DocActions, list: LazyListState, scope: Cor
                 SwitchRow(stringResource(R.string.lock_aspect), null, lock) { lock = it }
                 if (o.kind == OverlayKind.RECT || o.kind == OverlayKind.ELLIPSE)
                     SwitchRow(stringResource(R.string.shape_filled), null, filled) { filled = it }
+                if (o.kind == OverlayKind.IMAGE) {
+                    // picture opacity (1.2.2), stored in the alpha of the object's colour
+                    val op = ((color ushr 24) and 255).let { if (it == 0) 1f else it / 255f }
+                    Text(stringResource(R.string.opacity_pct, (op * 100).toInt()), color = c.text2)
+                    Slider(op, { v -> color = (color and 0x00FFFFFF) or (kotlin.math.round(v * 255f).toInt().coerceIn(13, 255) shl 24) },
+                        valueRange = 0.05f..1f, colors = sliderColors(), modifier = Modifier.testTag("image_opacity"))
+                }
                 if (o.kind in setOf(OverlayKind.RECT, OverlayKind.ELLIPSE, OverlayKind.LINE)) {
                     ColorRow(color) { color = it }
                     Text(stringResource(R.string.stroke_width, sw), color = c.text2)

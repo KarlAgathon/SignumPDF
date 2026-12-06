@@ -128,5 +128,12 @@ class SmartFillTest {
         assertTrue(assertNotNullRect(address.target).top > l.box.bottom)
     }
 
+    // SF24 – a form field knows its own box, so it can be shown and, if needed, written as page text instead
+    @Test fun nativeFieldCarriesItsBox() {
+        val box = RectF2(100f, 200f, 300f, 216f)
+        val c = SmartFill.detect(emptyList(), listOf(SfNativeField("Telefon", true, false, "", false, 1, box))).single()
+        assertEquals(SfType.PHONE, c.type); assertEquals(box, c.target); assertEquals(1, c.page)
+    }
+
     private fun assertNotNullRect(r: RectF2?): RectF2 { assertNotNull(r); return r!! }
 }

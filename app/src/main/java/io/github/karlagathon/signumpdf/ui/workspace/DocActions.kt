@@ -285,6 +285,16 @@ class DocActions(val st: WsState, val ctx: Context) {
         }
     }
 
+    /** Mirror or fade a picture that is part of the PDF content (1.2.2); its place and size stay. */
+    fun editNativeImage(n: NativeSel, flipH: Boolean = false, flipV: Boolean = false, opacity: Float? = null) {
+        if (n.graphic != null) return
+        App.launchBusy(App.str(R.string.applying), Diagnostics.Operation.PDF_EDIT) {
+            s.commitNative { a, b -> PdfEngine.transformImage(a, b, n.page, n.img.opIndex, n.img.bounds, flipH = flipH, flipV = flipV, opacity = opacity) }
+            st.nativeSel = null
+            st.tool = Tool.SELECT
+        }
+    }
+
     fun applyNativeImage(n: NativeSel, delete: Boolean) {
         if (!delete && n.bounds == (n.graphic?.bounds ?: n.img.bounds)) {
             st.nativeSel = null

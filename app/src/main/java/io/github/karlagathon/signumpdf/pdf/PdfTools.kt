@@ -44,7 +44,9 @@ import kotlin.math.max
 import kotlin.math.min
 
 enum class FieldType { TEXT, CHECK, RADIO, CHOICE, SIGNATURE, OTHER }
-data class FieldInfo(val name: String, val type: FieldType, val value: String, val options: List<String>, val readOnly: Boolean, val page: Int, val dateFormatAction: String? = null)
+data class FieldInfo(val name: String, val type: FieldType, val value: String, val options: List<String>, val readOnly: Boolean, val page: Int, val dateFormatAction: String? = null,
+    /** first widget in display space (1.2.2, Smart Fill navigation / manual placement); null when unknown */
+    val bounds: RectF2? = null)
 data class OutlineEntry(val title: String, val page: Int, val level: Int)
 data class SearchHit(val page: Int, val snippet: String)
 data class OcrLine(val text: String, val box: RectF2) // display space of the page
@@ -459,7 +461,20 @@ object PdfTools {
             if (p != null) d.pages.indexOf(p) else -1
         }.getOrDefault(-1)
         val format = f.cosObject.getCOSDictionary(COSName.AA)?.getCOSDictionary(COSName.F)?.getString(COSName.getPDFName("JS"))
-        return FieldInfo(f.fullyQualifiedName ?: "", type, runCatching { f.valueAsString ?: "" }.getOrDefault(""), options, f.isReadOnly, page, format)
+        // widget without /P: find the page that lists it; then its rectangle in display space
+        val widget = runCatching { f.widgets.firstOrNull() }.getOrNull()
+        val pageIdx = if (page >= 0 || widget == null) page else runCatching {
+            d.pages.indexOfFirst { pg -> pg.annotations.any { it.cosObject == widget.cosObject } }
+        }.getOrDefault(-1)
+        val bounds = runCatching {
+            val r = widget?.rectangle
+            if (pageIdx < 0 || r == null) null else {
+                val g = PdfEngine.geom(d.getPage(pageIdx))
+                val a = g.toDisplay(r.lowerLeftX, r.lowerLeftY); val b = g.toDisplay(r.upperRightX, r.upperRightY)
+                RectF2(minOf(a[0], b[0]), minOf(a[1], b[1]), maxOf(a[0], b[0]), maxOf(a[1], b[1]))
+            }
+        }.getOrNull()
+        return FieldInfo(f.fullyQualifiedName ?: "", type, runCatching { f.valueAsString ?: "" }.getOrDefault(""), options, f.isReadOnly, pageIdx, format, bounds)
     }
 
     /** Fills fields and regenerates their appearance streams so every viewer and printer shows the values. */

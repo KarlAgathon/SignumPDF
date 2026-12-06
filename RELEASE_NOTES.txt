@@ -10,7 +10,8 @@ NEW
   phone, email (+ your own extra rows). Stored only on the phone, encrypted; protected by the app lock if set.
 - Document options: one compact panel with three groups (Document, Tools & navigation, View & management).
 - Fill & Sign: graphical Tick ✓ and Cross ✗ marks.
-- Pictures: Replace and Flip horizontally / vertically for inserted pictures; Replace for pictures in the PDF.
+- Pictures: Replace, Flip horizontally / vertically and Opacity – for inserted pictures and for pictures that are
+  part of the PDF itself.
 - Scanner choice: new, simpler screen with clear icons and plain texts.
 - Scan filters: Brightness and Contrast sliders (with Reset, Cancel, Apply, optional "Apply to all pages").
 - Double tap zooms exactly where you tapped (pinch was fixed in the 1.2.2 test build).
@@ -18,8 +19,6 @@ NEW
 
 LIMITATIONS
 - Scanner calibration (edges, B&W quality, shadows, passport/licence presets) is planned for 1.2.3.
-- Flip/opacity of pictures that are part of the PDF content itself is not supported (Replace, move, resize,
-  delete are).
 
 SIGNUM PDF 1.2.2 test build (versionCode 18) – update, installs over 1.2.1 / 1.2.0 / 1.1.x (same SIGNUM key, same package, data kept)
 
