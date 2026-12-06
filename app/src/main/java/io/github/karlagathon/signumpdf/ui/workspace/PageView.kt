@@ -82,7 +82,8 @@ import kotlin.math.sin
 class PageCallbacks(
     val onTap: (page: Int, x: Float, y: Float) -> Unit,
     val onLongPress: (page: Int, x: Float, y: Float) -> Unit,
-    val onDoubleTap: () -> Unit,
+    /** page index, tap position in page pixels, current page width in pixels */
+    val onDoubleTap: (Int, Float, Float, Float) -> Unit,
     val onInk: (page: Int, pts: List<Float>) -> Unit,
     val onSelect: (String) -> Unit,
     val onLive: (Overlay) -> Unit,
@@ -159,7 +160,7 @@ fun PageView(
             .pointerInput(index, inkMode, placingNewText) {
                 if (!inkMode && !placingNewText) detectTapGestures(
                     onTap = { o -> cbState.value.onTap(index, o.x / sNow.value, o.y / sNow.value) },
-                    onDoubleTap = { cbState.value.onDoubleTap() },
+                    onDoubleTap = { o -> cbState.value.onDoubleTap(index, o.x, o.y, pxW) },
                 )
             }
             .pointerInput(index, dragSelect, scan) {

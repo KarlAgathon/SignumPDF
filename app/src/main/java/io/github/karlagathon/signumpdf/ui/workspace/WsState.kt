@@ -56,6 +56,8 @@ sealed interface Dlg {
     data object PrintChoice : Dlg
     data object Ocr : Dlg
     data object Forms : Dlg
+    /** Smart Fill: detect fields, review, explicit apply (1.2.2) */
+    data object SmartFill : Dlg
     data object Watermark : Dlg
     data object Protect : Dlg
     data object Compress : Dlg

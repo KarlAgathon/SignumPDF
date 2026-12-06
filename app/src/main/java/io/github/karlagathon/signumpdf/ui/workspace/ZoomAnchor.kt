@@ -40,6 +40,10 @@ object ZoomAnchor {
     /** Where the page top must be (viewport px) so the anchor sits under [cy] at zoom [z]. */
     fun pageTop(dy: Float, cy: Float, z: Float): Float = cy - dy * z
 
+    /** Anchor for a tap at ([xPx], [yPx]) page pixels on a page [pagePx] wide at zoom [z] (page centred in the column). */
+    fun tapAnchor(page: Int, xPx: Float, yPx: Float, pagePx: Float, z: Float): PinchAnchor =
+        PinchAnchor(page, yPx / z, (xPx - pagePx / 2f) / z)
+
     /**
      * Same contract for a view scaled around its centre (graphicsLayer default origin): v = C + t + s*(d - C).
      * [c1] is the current midpoint, [pan] its movement since the previous event.
@@ -105,5 +109,16 @@ class ZoomGeo(
             }
             if (gen == hGen) h.scrollTo(target)
         }
+    }
+
+    /** Double tap: zoom to [z1] keeping the tapped page point ([xPx], [yPx] in page pixels at [z0]) in place. */
+    fun doubleTap(page: Int, xPx: Float, yPx: Float, pagePx: Float, z0: Float, z1: Float) {
+        val info = list.layoutInfo
+        val item = info.visibleItemsInfo.firstOrNull { it.index == page } ?: return
+        if (z0 <= 0f) return
+        val cy = item.offset + info.beforeContentPadding + yPx
+        val col = ZoomAnchor.columnWidth(viewportPx, basePagePx, z0, paddingPx)
+        val cx = col / 2f - pagePx / 2f - h.value + xPx
+        applyAnchor(ZoomAnchor.tapAnchor(page, xPx, yPx, pagePx, z0), androidx.compose.ui.geometry.Offset(cx, cy), z1)
     }
 }

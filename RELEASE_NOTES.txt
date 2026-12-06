@@ -1,4 +1,27 @@
-SIGNUM PDF 1.2.2 (versionCode 18) – update, installs over 1.2.1 / 1.2.0 / 1.1.x (same SIGNUM key, same package, data kept)
+SIGNUM PDF 1.2.2 (versionCode 19) – update, installs over 1.2.2 test (18), 1.2.1, 1.2.0 and 1.1.x (same SIGNUM key, data kept)
+
+NEW
+- Fill document (Smart Fill): finds the fields of a form – form fields, printed labels and scanned pages (offline
+  OCR) – in English, German, Bosnian, Croatian and Serbian (Latin and Cyrillic), whatever the app language.
+  You review every value, can change, exclude or add fields, and only Apply writes them. Values stay normal
+  editable text (move, resize, font, colour, delete); one Undo removes the whole batch. Other people's data,
+  declarations/consent and signatures are never filled automatically; a signature is added only with its own step.
+- My personal data: first/last name, date and place of birth, street, house number, postal code, city, country,
+  phone, email (+ your own extra rows). Stored only on the phone, encrypted; protected by the app lock if set.
+- Document options: one compact panel with three groups (Document, Tools & navigation, View & management).
+- Fill & Sign: graphical Tick ✓ and Cross ✗ marks.
+- Pictures: Replace and Flip horizontally / vertically for inserted pictures; Replace for pictures in the PDF.
+- Scanner choice: new, simpler screen with clear icons and plain texts.
+- Scan filters: Brightness and Contrast sliders (with Reset, Cancel, Apply, optional "Apply to all pages").
+- Double tap zooms exactly where you tapped (pinch was fixed in the 1.2.2 test build).
+- Settings › Default PDF app: opens Android's own setting; SIGNUM never changes it by itself.
+
+LIMITATIONS
+- Scanner calibration (edges, B&W quality, shadows, passport/licence presets) is planned for 1.2.3.
+- Flip/opacity of pictures that are part of the PDF content itself is not supported (Replace, move, resize,
+  delete are).
+
+SIGNUM PDF 1.2.2 test build (versionCode 18) – update, installs over 1.2.1 / 1.2.0 / 1.1.x (same SIGNUM key, same package, data kept)
 
 FIXES
 - Pinch-to-zoom in documents now stays between the fingers. Root cause: the viewer zoomed by widening the page

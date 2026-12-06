@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Document inside a scan frame (SIGNUM Scanner). Outline only; tinted by the theme. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="48dp" android:height="48dp" android:viewportWidth="48" android:viewportHeight="48">
+    <path android:pathData="M5,15V5h10M33,5h10v10M43,33v10H33M15,43H5V33"
+        android:strokeColor="#C6A66B" android:strokeWidth="2.5" android:strokeLineCap="round" android:strokeLineJoin="round" android:fillColor="#00000000"/>
+    <path android:pathData="M15,12h12l6,6v18H15zM27,12v7h6M19,24h10M19,29h10"
+        android:strokeColor="#C6A66B" android:strokeWidth="2.5" android:strokeLineCap="round" android:strokeLineJoin="round" android:fillColor="#00000000"/>
+</vector>

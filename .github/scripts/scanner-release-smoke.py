@@ -47,10 +47,10 @@ try:
                 subprocess.check_output(["adb", "exec-out", "screencap", "-p"]))
             print("Release OpenCV initialized offline and the camera controls opened.")
             break
-        if "SIGNUM Scanner · BETA" in labels:
+        if "SIGNUM Scanner" in labels:
             (output / "screenshots/120_release_scanner_chooser.png").write_bytes(
                 subprocess.check_output(["adb", "exec-out", "screencap", "-p"]))
-            selected = tap(nodes, "SIGNUM Scanner · BETA")
+            selected = tap(nodes, "SIGNUM Scanner")
         elif selected and "Single Scan" in labels and "Continuous Scan" in labels:
             (output / "screenshots/121_release_scan_mode.png").write_bytes(
                 subprocess.check_output(["adb", "exec-out", "screencap", "-p"]))

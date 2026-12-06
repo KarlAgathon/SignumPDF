@@ -90,3 +90,21 @@ class CenteredZoomTest {
         assertEquals(0f, ZoomAnchor.clampCentered(50f, 1f, 1000f), 0f)
     }
 }
+
+class DoubleTapAnchorTest {
+    @Test fun tappedPointStaysUnderFinger() {
+        val viewport = 1080f; val base = 1064f; val pad = 16f
+        val z0 = 1f; val z1 = 2.2f
+        val pagePx = base * z0
+        val col0 = ZoomAnchor.columnWidth(viewport, base, z0, pad)
+        val scroll0 = 0f
+        for (x in listOf(50f, 532f, 1000f)) {
+            val cx = col0 / 2f - pagePx / 2f - scroll0 + x
+            val a = ZoomAnchor.tapAnchor(0, x, 300f, pagePx, z0)
+            val col1 = ZoomAnchor.columnWidth(viewport, base, z1, pad)
+            val s1 = ZoomAnchor.horizontalScroll(a.u, cx, col1, viewport, z1)
+            assertEquals(a.u, (s1 + cx - col1 / 2f) / z1, 1f)
+            assertEquals(cx, ZoomAnchor.pageTop(a.dy, 300f, z1) + a.dy * z1 + (cx - 300f), 0.01f)
+        }
+    }
+}

@@ -64,6 +64,9 @@ import androidx.compose.material.icons.outlined.Event
 import androidx.compose.material.icons.outlined.FactCheck
 import androidx.compose.material.icons.outlined.FilterNone
 import androidx.compose.material.icons.outlined.FlipToBack
+import androidx.compose.material.icons.outlined.Flip
+import androidx.compose.material.icons.outlined.SwapVert
+import androidx.compose.material.icons.outlined.FindReplace
 import androidx.compose.material.icons.outlined.FlipToFront
 import androidx.compose.material.icons.outlined.FormatStrikethrough
 import androidx.compose.material.icons.outlined.FormatUnderlined
@@ -255,6 +258,9 @@ fun WorkspaceScreen(scr: Screen.Workspace, st: WsState) {
     val exportAny = rememberLauncherForActivityResult(CreateAnyDocument()) { u -> val handle = actions.pendingAny; actions.pendingAny = null; if (u != null && actions.redactionGate()) handle?.invoke(u) }
     actions.anyLauncher = { name, mime -> exportAny.launch(name to mime) }
     val pickImage = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { u -> u?.let { actions.prepareImage(it) } }
+    val replacePick = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { u ->
+        if (u != null) actions.replaceImage(u) else { actions.replaceTarget = null; actions.replaceNative = null }
+    }
 
     // A tab can be composed again after switching documents or returning from a reader.
     var startActionHandled by rememberSaveable { mutableStateOf(false) }
@@ -516,7 +522,13 @@ fun WorkspaceScreen(scr: Screen.Workspace, st: WsState) {
     val cb = PageCallbacks(
         onTap = ::onTap,
         onLongPress = ::onLongPress,
-        onDoubleTap = { st.zoom = if (st.zoom > 1.2f) 1f else 2.2f },
+        onDoubleTap = { page, x, y, pagePx ->
+            // zoom at the tapped point (1.2.2): the point under the finger stays under it
+            val z0 = st.zoom
+            val z1 = if (z0 > 1.2f) 1f else 2.2f
+            zoomGeo.doubleTap(page, x, y, pagePx, z0, z1)
+            st.zoom = z1
+        },
         onInk = { page, pts ->
             if (pts.size >= 4) {
                 val xs = pts.filterIndexed { i, _ -> i % 2 == 0 }; val ys = pts.filterIndexed { i, _ -> i % 2 == 1 }
@@ -604,21 +616,28 @@ fun WorkspaceScreen(scr: Screen.Workspace, st: WsState) {
                 }
                 Box {
                     IconButton(onClick = { overflow = true }, enabled = !st.placingText) { Icon(Icons.Outlined.MoreVert, stringResource(R.string.more_actions), tint = c.text) }
-                    SMenu(overflow, { overflow = false }, listOfNotNull(
-                        if (s.dirty && s.sourceWritable && s.sourceUri != null) MenuEntry(App.str(R.string.save)) { actions.requestSave() } else null,
-                        MenuEntry(App.str(R.string.save_as_format)) { st.dialog = Dlg.SaveFormat },
-                        MenuEntry(App.str(R.string.t_print)) { actions.print() },
-                        MenuEntry(App.str(R.string.share)) { actions.share() },
-                        if (s.info?.canModify == true) MenuEntry(App.str(R.string.t_sign)) { st.dialog = Dlg.SigChooser } else null,
-                        if (canSwitch && !s.pendingRedaction) MenuEntry(App.str(R.string.manage_annotations)) { st.dialog = Dlg.Annotations } else null,
-                        MenuEntry(App.str(R.string.search)) { st.dialog = Dlg.Search },
-                        MenuEntry(App.str(R.string.outline)) { actions.showOutline() },
-                        MenuEntry(App.str(R.string.go_to_page)) { st.dialog = Dlg.GoTo },
-                        if (canSwitch) MenuEntry(App.str(R.string.open_another_document)) { openTab.launch(arrayOf("application/pdf")) } else null,
-                        MenuEntry(App.str(R.string.doc_info)) { st.dialog = Dlg.Info },
-                        if (readerIdle) MenuEntry(App.str(R.string.viewer_full_screen)) { fullScreen = true } else null,
-                        MenuEntry(App.str(R.string.close_document)) { actions.close() },
-                    ))
+                    if (overflow) DocumentMenuPanel(listOf(
+                        App.str(R.string.dm_group_document) to listOfNotNull(
+                            if (s.dirty && s.sourceWritable && s.sourceUri != null) DocAction(Icons.Outlined.Save, App.str(R.string.save), "save") { actions.requestSave() } else null,
+                            DocAction(Icons.Outlined.SaveAs, App.str(R.string.save_as_format), "save_as") { st.dialog = Dlg.SaveFormat },
+                            DocAction(Icons.Outlined.Print, App.str(R.string.t_print), "print") { actions.print() },
+                            DocAction(Icons.Outlined.Share, App.str(R.string.share), "share") { actions.share() },
+                            if (s.info?.canModify == true) DocAction(Icons.Outlined.Draw, App.str(R.string.t_sign), "sign") { st.dialog = Dlg.SigChooser } else null,
+                            if (s.info?.canFill != false) DocAction(Icons.Outlined.FactCheck, App.str(R.string.sf_title), "smart_fill") { st.dialog = Dlg.SmartFill } else null,
+                        ),
+                        App.str(R.string.dm_group_tools) to listOfNotNull(
+                            if (canSwitch && !s.pendingRedaction) DocAction(Icons.Outlined.StickyNote2, App.str(R.string.manage_annotations), "annotations") { st.dialog = Dlg.Annotations } else null,
+                            DocAction(Icons.Outlined.Search, App.str(R.string.search), "search") { st.dialog = Dlg.Search },
+                            DocAction(Icons.AutoMirrored.Outlined.MenuBook, App.str(R.string.outline), "outline") { actions.showOutline() },
+                            DocAction(Icons.Outlined.Pages, App.str(R.string.go_to_page), "go_to") { st.dialog = Dlg.GoTo },
+                        ),
+                        App.str(R.string.dm_group_view) to listOfNotNull(
+                            if (canSwitch) DocAction(Icons.Outlined.FilterNone, App.str(R.string.open_another_document), "open_another") { openTab.launch(arrayOf("application/pdf")) } else null,
+                            DocAction(Icons.Outlined.FactCheck, App.str(R.string.doc_info), "info") { st.dialog = Dlg.Info },
+                            if (readerIdle) DocAction(Icons.Outlined.Square, App.str(R.string.viewer_full_screen), "full_screen") { fullScreen = true } else null,
+                            DocAction(Icons.Outlined.Close, App.str(R.string.close_document), "close") { actions.close() },
+                        ),
+                    )) { overflow = false }
                 }
             }
             HorizontalDivider(color = c.separator)
@@ -777,6 +796,12 @@ fun WorkspaceScreen(scr: Screen.Workspace, st: WsState) {
             st.pendingPlace = Overlay(newId(), kind, 0, 0f, 0f, width, height, color = st.shapeColor,
                 strokeWidth = st.shapeWidth, lockAspect = true, filled = filled, rounded = rounded)
         }
+        /** graphical tick / cross for forms (1.2.2): a drawn mark, not a typed X; movable, resizable, colour, delete */
+        fun placeMark(points: List<Float>) {
+            st.pendingPlace = Overlay(newId(), OverlayKind.INK, 0, 0f, 0f, 16f, 16f, color = st.shapeColor,
+                strokeWidth = maxOf(1.6f, st.shapeWidth), points = points, lockAspect = true)
+            App.toast(App.str(R.string.tap_to_place))
+        }
 
         if (!fullScreen) Column(Modifier.fillMaxWidth().background(c.background)) {
             val sel = st.selectedOverlay()
@@ -850,7 +875,7 @@ fun WorkspaceScreen(scr: Screen.Workspace, st: WsState) {
                             SButton(time, { st.newTextDraft = draft.copy(text = time) })
                             SButton(both, { st.newTextDraft = draft.copy(text = both) })
                         }
-                        io.github.karlagathon.signumpdf.data.MyData.items.filter { it.second.isNotBlank() }.forEach { (k,v) ->
+                        io.github.karlagathon.signumpdf.data.MyData.displayItems { App.str(it) }.filter { it.second.isNotBlank() }.forEach { (k,v) ->
                             SButton(k.ifBlank { v.take(14) }, {
                                 st.newTextDraft = draft.copy(text = if (draft.text.isBlank()) v else draft.text+" "+v)
                             })
@@ -890,6 +915,9 @@ fun WorkspaceScreen(scr: Screen.Workspace, st: WsState) {
                         val n = st.nativeSel!!
                         ToolButton(Icons.Outlined.Print, stringResource(R.string.print_selection), { actions.printSelection(n.page, n.bounds) })
                         ToolButton(Icons.Outlined.Delete, stringResource(R.string.delete), { actions.applyNativeImage(n, delete = true) })
+                        if (n.graphic == null && s.info?.canModify == true) ToolButton(Icons.Outlined.FindReplace, stringResource(R.string.replace_image), {
+                            actions.replaceNative = n; actions.replaceTarget = null; replacePick.launch("image/*")
+                        })
                         ToolButton(Icons.Outlined.AutoFixNormal, stringResource(R.string.cover_white), {
                             val b = n.bounds; st.nativeSel = null
                             st.add(Overlay(newId(), OverlayKind.WHITEOUT, n.page, (b.left + b.right) / 2, (b.top + b.bottom) / 2, b.width + 2f, b.height + 2f, color = 0xFFFFFFFF.toInt(), lockAspect = false))
@@ -910,6 +938,13 @@ fun WorkspaceScreen(scr: Screen.Workspace, st: WsState) {
                         ToolButton(Icons.Outlined.FlipToBack, stringResource(R.string.send_back), {
                             s.setOverlays(listOf(sel) + s.current.overlays.filter { it.id != sel.id })
                         })
+                        if (sel.kind == OverlayKind.IMAGE) {
+                            ToolButton(Icons.Outlined.FindReplace, stringResource(R.string.replace_image), {
+                                actions.replaceTarget = sel; actions.replaceNative = null; replacePick.launch("image/*")
+                            })
+                            ToolButton(Icons.Outlined.Flip, stringResource(R.string.flip_horizontal), { actions.flipImage(sel, true) })
+                            ToolButton(Icons.Outlined.SwapVert, stringResource(R.string.flip_vertical), { actions.flipImage(sel, false) })
+                        }
                         if (sel.kind == OverlayKind.WHITEOUT) ToolButton(Icons.Outlined.DeleteForever, stringResource(R.string.erase_real), { actions.eraseArea(sel) })
                         ToolButton(Icons.Outlined.Delete, stringResource(R.string.delete), { st.remove(sel.id) })
 
@@ -984,6 +1019,8 @@ fun WorkspaceScreen(scr: Screen.Workspace, st: WsState) {
                                                 MenuEntry(App.str(R.string.shape_dot_medium)) { placeShapeVariant(OverlayKind.ELLIPSE, 10f, 10f, filled = true) },
                                                 MenuEntry(App.str(R.string.shape_dot_large)) { placeShapeVariant(OverlayKind.ELLIPSE, 16f, 16f, filled = true) },
                                                 MenuEntry(App.str(R.string.triangle)) { st.tool = Tool.TRIANGLE },
+                                                MenuEntry(App.str(R.string.shape_tick)) { placeMark(listOf(0f, 9f, 6f, 16f, 16f, 0f)) },
+                                                MenuEntry(App.str(R.string.shape_cross)) { placeMark(listOf(0f, 0f, 16f, 16f, 8f, 8f, 16f, 0f, 0f, 16f)) },
                                             ))
                                         }
                                         BarItem.NOTE -> ToolButton(Icons.Outlined.StickyNote2, stringResource(R.string.note), { st.tool = Tool.NOTE; App.toast(App.str(R.string.tap_to_place)) }, selected = st.tool == Tool.NOTE)

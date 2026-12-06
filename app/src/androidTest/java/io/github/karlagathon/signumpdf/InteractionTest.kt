@@ -20,6 +20,7 @@ import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isPopup
+import androidx.compose.ui.test.isDialog
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.tom_roush.pdfbox.pdmodel.PDDocument
@@ -217,7 +218,7 @@ class InteractionTest {
         assertFalse(t, t.contains("Editable")); assertTrue(t, t.contains("third line"))
         // Print, Share, Save as are one tap away in the ⋮ menu
         rule.onNodeWithContentDescription("More actions").performClick()
-        fun overflowItem(label: String) = rule.onNode(hasText(label) and hasAnyAncestor(isPopup()))
+        fun overflowItem(label: String) = rule.onNode(hasText(label) and hasAnyAncestor(isDialog()))
         overflowItem("Print").assertExists()
         overflowItem("Share").assertExists()
         overflowItem("Save as…").assertExists()

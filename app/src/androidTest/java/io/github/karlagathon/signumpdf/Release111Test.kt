@@ -278,7 +278,7 @@ class Release111Test {
             rule.onNodeWithTag("scanner_signum").assertExists()
             rule.onNodeWithTag("scanner_google").assertExists()
             if (it == 0) shot("120-scanner-selection")
-            rule.onNodeWithText("Cancel").performClick()
+            rule.onNodeWithContentDescription("Back").performClick()
             rule.waitUntil(5000) { App.top == Screen.Home }
             assertTrue(ScanSession.load(ctx).isEmpty())
         }
@@ -336,7 +336,7 @@ class Release111Test {
         rule.onNodeWithTag("scan_continuous_mode").assertExists()
         rule.onNodeWithText("Cancel").performClick()
         rule.onNodeWithTag("scanner_signum").assertExists()
-        rule.onNodeWithText("Cancel").performClick()
+        rule.onNodeWithContentDescription("Back").performClick()
         rule.waitUntil(5000) { App.top == Screen.Home }
     }
 

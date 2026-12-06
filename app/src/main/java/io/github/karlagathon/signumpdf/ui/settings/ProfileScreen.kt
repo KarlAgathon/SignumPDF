@@ -2,6 +2,16 @@ package io.github.karlagathon.signumpdf.ui.settings
 
 import io.github.karlagathon.signumpdf.diagnostics.Diagnostics
 import androidx.compose.ui.platform.testTag
+import androidx.compose.material.icons.outlined.Person
+import androidx.compose.material.icons.outlined.Event
+import androidx.compose.material.icons.outlined.Place
+import androidx.compose.material.icons.outlined.Home
+import androidx.compose.material.icons.outlined.Tag
+import androidx.compose.material.icons.outlined.LocalPostOffice
+import androidx.compose.material.icons.outlined.LocationCity
+import androidx.compose.material.icons.outlined.Flag
+import androidx.compose.material.icons.outlined.Phone
+import androidx.compose.material.icons.outlined.Email
 import android.graphics.Bitmap
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -280,20 +290,54 @@ fun PasswordTwice(title: String, hint: String, onCancel: () -> Unit, onOk: (Stri
     }
 }
 
-/** My data: label / value pairs for one-tap form filling. */
+/**
+ * My personal data (1.2.2): fixed fields for Smart Fill plus free rows (also the rows of older versions, never
+ * dropped). Encrypted on the phone with the Keystore key; behind the app lock when one is set. No cloud.
+ */
 @Composable
 fun MyDataScreen() {
     val c = LocalSignum.current
-    val defaults = listOf(R.string.md_name, R.string.md_street, R.string.md_city, R.string.md_phone, R.string.md_email, R.string.md_car, R.string.md_staff_no, R.string.md_birth)
-    val rows = remember {
-        mutableStateListOf<Pair<String, String>>().apply {
-            addAll(MyData.items.ifEmpty { defaults.map { App.str(it) to "" } })
-        }
+    var unlocked by remember { mutableStateOf(!io.github.karlagathon.signumpdf.ui.lock.AppLock.enabled) }
+    androidx.compose.runtime.LaunchedEffect(Unit) {
+        if (!unlocked) io.github.karlagathon.signumpdf.ui.lock.AppLock.confirmIfLocked { unlocked = true }
     }
+    val values = remember { androidx.compose.runtime.mutableStateMapOf<io.github.karlagathon.signumpdf.data.PersonalField, String>().apply { putAll(MyData.fields()) } }
+    val rows = remember { mutableStateListOf<Pair<String, String>>().apply { addAll(MyData.custom()) } }
+    var confirmDelete by remember { mutableStateOf(false) }
+    var confirmLeave by remember { mutableStateOf(false) }
+    fun dirty() = values.toMap() != MyData.fields() || rows.toList() != MyData.custom()
+    fun save() {
+        runCatching { MyData.save(values.toMap(), rows.toList()) }
+            .onSuccess { App.toast(App.str(R.string.saved)) }.onFailure { App.fail(it) }
+    }
+    androidx.activity.compose.BackHandler { if (unlocked && dirty()) confirmLeave = true else App.back() }
     ScreenColumn {
-        SignumTopBar(stringResource(R.string.t_my_data), onBack = { MyData.put(rows.toList()); App.back() })
-        Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = Dims.margin).windowInsetsPadding(WindowInsets.navigationBars)) {
-            Hint(stringResource(R.string.md_hint))
+        SignumTopBar(stringResource(R.string.pd_title), onBack = { if (unlocked && dirty()) confirmLeave = true else App.back() })
+        if (!unlocked) {
+            Column(Modifier.fillMaxWidth().padding(Dims.margin), horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Hint(stringResource(R.string.pd_locked))
+                SButton(stringResource(R.string.unlock), { io.github.karlagathon.signumpdf.ui.lock.AppLock.confirmIfLocked { unlocked = true } }, outlined = false)
+            }
+            return@ScreenColumn
+        }
+        Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = Dims.margin).windowInsetsPadding(WindowInsets.navigationBars)
+            .testTag("personal_data"), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Hint(stringResource(R.string.pd_sub))
+            if (MyData.unreadable) Hint(stringResource(R.string.pd_unreadable))
+            if (!io.github.karlagathon.signumpdf.ui.lock.AppLock.enabled) Hint(stringResource(R.string.pd_lock_hint))
+            io.github.karlagathon.signumpdf.data.PersonalField.entries.forEach { f ->
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    androidx.compose.material3.Icon(personalIcon(f), null, tint = c.accent, modifier = Modifier.size(24.dp))
+                    STextField(values[f].orEmpty(), { values[f] = it }, stringResource(f.label), Modifier.weight(1f).testTag("pd_" + f.key),
+                        keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(keyboardType = when (f) {
+                            io.github.karlagathon.signumpdf.data.PersonalField.PHONE -> androidx.compose.ui.text.input.KeyboardType.Phone
+                            io.github.karlagathon.signumpdf.data.PersonalField.EMAIL -> androidx.compose.ui.text.input.KeyboardType.Email
+                            else -> androidx.compose.ui.text.input.KeyboardType.Text
+                        }))
+                }
+            }
+            Text(stringResource(R.string.pd_other), color = c.text2, style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(top = 10.dp))
             rows.forEachIndexed { i, (k, v) ->
                 Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     STextField(k, { rows[i] = it to v }, stringResource(R.string.md_label), Modifier.weight(0.4f))
@@ -301,13 +345,35 @@ fun MyDataScreen() {
                     SButton("✕", { rows.removeAt(i) }, outlined = false)
                 }
             }
+            SButton(stringResource(R.string.md_add), { rows.add("" to "") }, Modifier.fillMaxWidth(), outlined = false)
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(vertical = 10.dp)) {
-                SButton(stringResource(R.string.md_add), { rows.add("" to "") }, Modifier.weight(1f), outlined = false)
-                SButton(stringResource(R.string.save), { MyData.put(rows.toList()); App.toast(App.str(R.string.saved)) }, Modifier.weight(1f))
+                SButton(stringResource(R.string.pd_delete_all), { confirmDelete = true }, Modifier.weight(1f), outlined = false)
+                SButton(stringResource(R.string.save), { save() }, Modifier.weight(1f).testTag("pd_save"))
             }
-            @Suppress("UNUSED_EXPRESSION") c
         }
     }
+    if (confirmDelete) SignumDialog(stringResource(R.string.pd_delete_all), { confirmDelete = false }, stringResource(R.string.delete), {
+        confirmDelete = false
+        MyData.deleteAll(); values.putAll(MyData.fields()); rows.clear()
+        App.toast(App.str(R.string.pd_deleted))
+    }) { Hint(stringResource(R.string.pd_delete_confirm)) }
+    if (confirmLeave) SignumDialog(stringResource(R.string.pd_unsaved), { confirmLeave = false }, stringResource(R.string.save), {
+        confirmLeave = false; save(); App.back()
+    }, extraLabel = stringResource(R.string.discard), onExtra = { confirmLeave = false; App.back() })
+}
+
+private fun personalIcon(f: io.github.karlagathon.signumpdf.data.PersonalField): androidx.compose.ui.graphics.vector.ImageVector = when (f) {
+    io.github.karlagathon.signumpdf.data.PersonalField.FIRST_NAME, io.github.karlagathon.signumpdf.data.PersonalField.LAST_NAME ->
+        androidx.compose.material.icons.Icons.Outlined.Person
+    io.github.karlagathon.signumpdf.data.PersonalField.BIRTH_DATE -> androidx.compose.material.icons.Icons.Outlined.Event
+    io.github.karlagathon.signumpdf.data.PersonalField.BIRTH_PLACE -> androidx.compose.material.icons.Icons.Outlined.Place
+    io.github.karlagathon.signumpdf.data.PersonalField.STREET -> androidx.compose.material.icons.Icons.Outlined.Home
+    io.github.karlagathon.signumpdf.data.PersonalField.HOUSE_NUMBER -> androidx.compose.material.icons.Icons.Outlined.Tag
+    io.github.karlagathon.signumpdf.data.PersonalField.POSTAL_CODE -> androidx.compose.material.icons.Icons.Outlined.LocalPostOffice
+    io.github.karlagathon.signumpdf.data.PersonalField.CITY -> androidx.compose.material.icons.Icons.Outlined.LocationCity
+    io.github.karlagathon.signumpdf.data.PersonalField.COUNTRY -> androidx.compose.material.icons.Icons.Outlined.Flag
+    io.github.karlagathon.signumpdf.data.PersonalField.PHONE -> androidx.compose.material.icons.Icons.Outlined.Phone
+    io.github.karlagathon.signumpdf.data.PersonalField.EMAIL -> androidx.compose.material.icons.Icons.Outlined.Email
 }
 
 @Suppress("unused") private fun human(b: Long) = FileIO.human(b)

@@ -163,11 +163,16 @@ data class ScanPage(
     /** the corners were not found automatically */
     val noEdges: Boolean = false,
     val recipe: Int = 0,
+    /** brightness / contrast after the filter, -100..100 (0 = neutral); the original photo is never changed */
+    val brightness: Int = 0,
+    val contrast: Int = 0,
 )
 
-private fun ScanPage.toStore() = ScanSession.Page(file.absolutePath, rotation, crop, filter.name, back?.absolutePath, backCrop, kind.name, high, recipe)
+private fun ScanPage.toStore() = ScanSession.Page(file.absolutePath, rotation, crop, filter.name, back?.absolutePath, backCrop, kind.name, high, recipe,
+    brightness = brightness, contrast = contrast)
 private fun ScanSession.Page.toPage() = ScanPage(File(file), rotation, crop, ScanFilter.restore(filter),
-    back?.let { File(it) }, backCrop, runCatching { ScanKind.valueOf(kind) }.getOrDefault(ScanKind.DOCUMENT), high, recipe = recipe)
+    back?.let { File(it) }, backCrop, runCatching { ScanKind.valueOf(kind) }.getOrDefault(ScanKind.DOCUMENT), high, recipe = recipe,
+    brightness = brightness, contrast = contrast)
 
 private fun straight(f: File, crop: FloatArray, rotation: Int, maxSide: Int, internal: Boolean): Bitmap? {
     val src = PdfTools.loadBitmapOriented(f.absolutePath, maxSide) ?: return null
@@ -183,7 +188,21 @@ private fun straight(f: File, crop: FloatArray, rotation: Int, maxSide: Int, int
 
 internal data class ScanRender(val bitmap: Bitmap, val fallback: Boolean, val binary: Boolean)
 
-@Synchronized internal fun renderScanPage(page: ScanPage, maxSide: Int = Int.MAX_VALUE): ScanRender? {
+/** Filtered page plus the optional brightness / contrast adjustment (applied once, on the rendered copy). */
+internal fun renderScanPage(page: ScanPage, maxSide: Int = Int.MAX_VALUE): ScanRender? {
+    val base = renderScanPageBase(page, maxSide) ?: return null
+    if (page.brightness == 0 && page.contrast == 0) return base
+    val source = base.bitmap
+    val w = source.width; val h = source.height
+    val pixels = IntArray(w * h)
+    source.getPixels(pixels, 0, w, 0, 0, w, h)
+    source.recycle()
+    io.github.karlagathon.signumpdf.scan.ScanAdjust.apply(pixels, page.brightness, page.contrast)
+    return ScanRender(Bitmap.createBitmap(pixels, w, h, Bitmap.Config.ARGB_8888), base.fallback,
+        base.binary && io.github.karlagathon.signumpdf.scan.ScanAdjust.isBinary(pixels))
+}
+
+@Synchronized private fun renderScanPageBase(page: ScanPage, maxSide: Int = Int.MAX_VALUE): ScanRender? {
     fun filter(file: File, crop: FloatArray): ScanRender? {
         val internal = page.recipe == 1
         if (internal) check(OpenCvScanner.initialize())
@@ -410,13 +429,19 @@ fun ScanScreen() {
         }
         BackHandler { cancelChoice() }
         Column(Modifier.fillMaxSize().background(colors.background).windowInsetsPadding(WindowInsets.safeDrawing)
-            .verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Text(stringResource(R.string.scanner_choice), color = colors.text, fontSize = 22.sp)
-            CategoryRow(Icons.Outlined.PhotoCamera, stringResource(R.string.scanner_internal),
-                stringResource(R.string.scanner_internal_sub), Modifier.testTag("scanner_signum")) { select(ScannerProvider.SIGNUM) }
-            CategoryRow(Icons.Outlined.Description, stringResource(R.string.scanner_google),
-                stringResource(R.string.scanner_google_subtitle), Modifier.testTag("scanner_google")) { select(ScannerProvider.GOOGLE) }
-            SButton(stringResource(R.string.cancel), { cancelChoice() })
+            .verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Bigicon(Icons.AutoMirrored.Outlined.ArrowBack, stringResource(R.string.back), true) { cancelChoice() }
+                io.github.karlagathon.signumpdf.ui.components.Wordmark(Modifier.weight(1f))
+            }
+            Text(stringResource(R.string.scanner_choice), color = colors.text, fontSize = 24.sp,
+                modifier = Modifier.fillMaxWidth(), textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+            Text(stringResource(R.string.scanner_choice_sub), color = colors.text2,
+                modifier = Modifier.fillMaxWidth(), textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+            ScannerCard(R.drawable.ic_scanner_signum, stringResource(R.string.scanner_internal),
+                stringResource(R.string.scanner_internal_sub), "scanner_signum", stringResource(R.string.scanner_beta)) { select(ScannerProvider.SIGNUM) }
+            ScannerCard(R.drawable.ic_scanner_camera, stringResource(R.string.scanner_google),
+                stringResource(R.string.scanner_google_subtitle), "scanner_google") { select(ScannerProvider.GOOGLE) }
         }
         return
     }
@@ -759,23 +784,34 @@ fun ScanScreen() {
             catch (failure: Exception) { App.fail(failure) }
             catch (failure: OutOfMemoryError) { App.fail(failure) }
         }
-        // large live preview of the selected (not yet applied) filter; obsolete renders are cancelled
+        // large live preview of the selected (not yet applied) filter and adjustment; obsolete renders are cancelled
         var draftPreview by remember(page) { mutableStateOf<Bitmap?>(null) }
-        LaunchedEffect(page, draft) {
+        var brightness by remember(page) { mutableIntStateOf(page.brightness) }
+        var contrast by remember(page) { mutableIntStateOf(page.contrast) }
+        var allPages by remember(page) { mutableStateOf(false) }
+        LaunchedEffect(page, draft, brightness, contrast) {
             val choice = if (draft.isDocumentBw) ScanFilter.DOCUMENT_BW_EXPLICIT else draft
+            kotlinx.coroutines.delay(120)
             draftPreview = try {
-                withContext(Dispatchers.Default) { renderScanPage(page.copy(filter = choice), 900)?.bitmap }
+                withContext(Dispatchers.Default) {
+                    renderScanPage(page.copy(filter = choice, brightness = brightness, contrast = contrast), 900)?.bitmap
+                }
             } catch (failure: kotlinx.coroutines.CancellationException) { throw failure }
             catch (_: Exception) { null } catch (_: OutOfMemoryError) { null }
         }
         SignumDialog(stringResource(R.string.scan_filters_enhance), { filterDraft = null },
             confirmLabel = stringResource(R.string.apply), onConfirm = {
                 val filter = if (draft.isDocumentBw) ScanFilter.DOCUMENT_BW_EXPLICIT else draft
-                if (filter != page.filter) commit(pages.toMutableList().apply { set(selected, page.copy(filter = filter)) }, selected)
+                val next = pages.mapIndexed { i, p ->
+                    if (i == selected || allPages) p.copy(filter = filter, brightness = brightness, contrast = contrast) else p
+                }
+                if (next != pages) commit(next, selected)
                 filterDraft = null
-            }, extraLabel = stringResource(R.string.reset), onExtra = { filterDraft = page.filter }) {
+            }, extraLabel = stringResource(R.string.reset), onExtra = {
+                filterDraft = page.filter; brightness = 0; contrast = 0
+            }) {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Box(Modifier.fillMaxWidth().height(260.dp).clip(RoundedCornerShape(8.dp)).background(colors.background),
+                Box(Modifier.fillMaxWidth().height(240.dp).clip(RoundedCornerShape(8.dp)).background(colors.background),
                     contentAlignment = Alignment.Center) {
                     val big = draftPreview
                     if (big != null) Image(big.asImageBitmap(), null, Modifier.fillMaxSize().padding(6.dp), contentScale = ContentScale.Fit)
@@ -788,6 +824,13 @@ fun ScanScreen() {
                                 Modifier.weight(1f), selected = draft == filter || (draft.isDocumentBw && filter.isDocumentBw), thumbnail = thumbnails[filter])
                         }
                     }
+                }
+                AdjustSlider(stringResource(R.string.scan_brightness), brightness, "scan_brightness") { brightness = it }
+                AdjustSlider(stringResource(R.string.scan_contrast), contrast, "scan_contrast") { contrast = it }
+                if (pages.size > 1) Row(Modifier.fillMaxWidth().clickable { allPages = !allPages }.padding(vertical = 4.dp),
+                    verticalAlignment = Alignment.CenterVertically) {
+                    androidx.compose.material3.Checkbox(allPages, { allPages = it })
+                    Text(stringResource(R.string.scan_apply_all_pages), color = colors.text)
                 }
             }
         }
@@ -961,6 +1004,20 @@ private fun ZoomImage(b: Bitmap, key: Any, onTap: () -> Unit) {
             .graphicsLayer { scaleX = scale; scaleY = scale; translationX = offset.x; translationY = offset.y },
         contentScale = ContentScale.Fit,
     )
+}
+
+/** Signed adjustment slider (-100..100, 0 = neutral) with its value. */
+@Composable
+private fun AdjustSlider(label: String, value: Int, tag: String, onChange: (Int) -> Unit) {
+    val colors = LocalSignum.current
+    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        Text(label, color = colors.text, modifier = Modifier.weight(0.34f))
+        androidx.compose.material3.Slider(value.toFloat(), { onChange(kotlin.math.round(it / 5f).toInt() * 5) },
+            Modifier.weight(0.5f).testTag(tag), valueRange = -100f..100f,
+            colors = androidx.compose.material3.SliderDefaults.colors(thumbColor = MatteGold, activeTrackColor = MatteGold))
+        Text(if (value > 0) "+$value" else value.toString(), color = colors.text, textAlign = androidx.compose.ui.text.style.TextAlign.End,
+            modifier = Modifier.weight(0.16f))
+    }
 }
 
 @Composable

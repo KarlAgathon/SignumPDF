@@ -134,6 +134,15 @@ fun SettingsScreen() {
                 runCatching { ctx.startActivity(Intent(Settings.ACTION_PRINT_SETTINGS)) }.onFailure { App.toast(App.str(R.string.print_settings_unavailable)) }
             }, Modifier.fillMaxWidth())
 
+            // 1.2.2: SIGNUM as default PDF app – only through Android's own, user-confirmed settings, never silently
+            SectionTitle(stringResource(R.string.default_pdf_title))
+            Hint(stringResource(R.string.default_pdf_help))
+            SButton(stringResource(R.string.default_pdf_open), {
+                runCatching { ctx.startActivity(Intent(Settings.ACTION_MANAGE_DEFAULT_APPS_SETTINGS)) }
+                    .recoverCatching { ctx.startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, android.net.Uri.parse("package:" + ctx.packageName))) }
+                    .onFailure { App.toast(App.str(R.string.print_settings_unavailable)) }
+            }, Modifier.fillMaxWidth().testTag("default_pdf_open"))
+
             }
             if (section == R.string.my_signatures) {
             SectionTitle(stringResource(R.string.my_signatures))

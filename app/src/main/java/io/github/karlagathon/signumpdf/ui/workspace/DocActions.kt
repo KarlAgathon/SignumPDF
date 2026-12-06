@@ -238,6 +238,53 @@ class DocActions(val st: WsState, val ctx: Context) {
         }
     }
 
+    /** picture object chosen for "Replace" (an inserted picture or a picture of the PDF) */
+    var replaceTarget: Overlay? = null
+    var replaceNative: NativeSel? = null
+
+    /** Flip an inserted picture (1.2.2): a flipped copy is stored next to the document; the original file stays. */
+    fun flipImage(o: Overlay, horizontal: Boolean) {
+        App.launchBusy(App.str(R.string.applying)) {
+            val out = withContext(Dispatchers.IO) {
+                val src = android.graphics.BitmapFactory.decodeFile(o.ref) ?: return@withContext null
+                val m = android.graphics.Matrix().apply { if (horizontal) postScale(-1f, 1f) else postScale(1f, -1f) }
+                val flipped = android.graphics.Bitmap.createBitmap(src, 0, 0, src.width, src.height, m, true)
+                val f = File(s.dir, "img_${newId()}.png")
+                f.outputStream().use { flipped.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it) }
+                if (flipped !== src) flipped.recycle()
+                src.recycle()
+                f
+            }
+            if (out == null) { App.toast(App.str(R.string.err_image)); return@launchBusy }
+            st.update(o.copy(ref = out.absolutePath))
+        }
+    }
+
+    /** Replace the chosen picture with another one, keeping its place and size on the page. */
+    fun replaceImage(uri: Uri) {
+        val target = replaceTarget; val native = replaceNative
+        replaceTarget = null; replaceNative = null
+        App.launchBusy(App.str(R.string.loading)) {
+            val m = withContext(Dispatchers.IO) { FileIO.meta(ctx, uri) }
+            val ext = if (m.mime.contains("png")) "png" else if (m.mime.contains("webp")) "webp" else "jpg"
+            val f = File(s.dir, "img_${newId()}.$ext")
+            withContext(Dispatchers.IO) { FileIO.copyToFile(ctx, uri, f, 40L shl 20) }
+            val bmp = withContext(Dispatchers.IO) { PdfEngine.decodeBitmapFile(f.absolutePath, 400) }
+            if (bmp == null) { App.toast(App.str(R.string.err_image)); return@launchBusy }
+            when {
+                target != null -> st.update(target.copy(ref = f.absolutePath))
+                native != null -> {
+                    val b = native.bounds
+                    // the old picture is removed from the page content; the new one is an editable object in its place
+                    s.commitNative { a, out -> PdfEngine.transformImage(a, out, native.page, native.img.opIndex, null) }
+                    st.nativeSel = null
+                    st.add(Overlay(newId(), OverlayKind.IMAGE, native.page, (b.left + b.right) / 2, (b.top + b.bottom) / 2,
+                        b.width, b.height, ref = f.absolutePath, lockAspect = true))
+                }
+            }
+        }
+    }
+
     fun applyNativeImage(n: NativeSel, delete: Boolean) {
         if (!delete && n.bounds == (n.graphic?.bounds ?: n.img.bounds)) {
             st.nativeSel = null

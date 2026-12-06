@@ -21,6 +21,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
 import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.MoreHoriz
@@ -183,5 +184,35 @@ private fun PanelTile(t: ScanAction, modifier: Modifier) {
         Spacer(Modifier.size(6.dp))
         Text(t.label, color = if (t.enabled) c.text else c.muted, style = MaterialTheme.typography.labelMedium,
             textAlign = TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis)
+    }
+}
+
+/**
+ * Scanner chooser card (1.2.2): whole card tappable, original-style outline icon in a square, plain-language
+ * text. No third-party logo; icons are tinted with the theme.
+ */
+@Composable
+internal fun ScannerCard(icon: Int, title: String, text: String, tag: String, badge: String? = null, onClick: () -> Unit) {
+    val c = LocalSignum.current
+    val shape = RoundedCornerShape(16.dp)
+    Row(
+        Modifier.fillMaxWidth().heightIn(min = 112.dp).clip(shape).background(c.surface)
+            .border(1.dp, MatteGold.copy(alpha = 0.75f), shape)
+            .clickable(role = Role.Button, onClick = onClick).testTag(tag).padding(14.dp),
+        horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Box(Modifier.size(72.dp).clip(RoundedCornerShape(14.dp)).border(1.dp, c.separator, RoundedCornerShape(14.dp)),
+            contentAlignment = Alignment.Center) {
+            Icon(androidx.compose.ui.res.painterResource(icon), null, tint = MatteGold, modifier = Modifier.size(46.dp))
+        }
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(title, color = c.text, style = MaterialTheme.typography.titleMedium)
+                if (badge != null) Text(badge, color = Color.Black, style = MaterialTheme.typography.labelSmall,
+                    modifier = Modifier.clip(RoundedCornerShape(6.dp)).background(MatteGold).padding(horizontal = 6.dp, vertical = 1.dp))
+            }
+            Text(text, color = c.text2, style = MaterialTheme.typography.bodyMedium)
+        }
+        Icon(Icons.AutoMirrored.Outlined.KeyboardArrowRight, null, tint = MatteGold)
     }
 }
