@@ -134,6 +134,7 @@ jobs:
           SIGNER="$ANDROID_HOME/build-tools/$BT/apksigner"; [ -f "$SIGNER.bat" ] && SIGNER="$SIGNER.bat"
           mkdir -p dist
           "$SIGNER" verify --verbose --print-certs "$APK" > dist/APKSIGNER_VERIFY.txt
+          sed -i 's/\r$//' dist/APKSIGNER_VERIFY.txt   # Windows tools print CRLF
           cat dist/APKSIGNER_VERIFY.txt
           SIGNED=no
           if [ "$KEY" = "yes" ]; then
