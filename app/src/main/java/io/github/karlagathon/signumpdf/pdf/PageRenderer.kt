@@ -33,6 +33,25 @@ class PageRenderer(val file: File) : Closeable {
     @Volatile private var closed = false
     val pageCount: Int = renderer.pageCount
 
+    init { synchronized(live) { live.add(java.lang.ref.WeakReference(this)) } }
+
+    /** 1.2.4 item 04: give memory back when Android asks (bitmaps are derived data, re-rendered when needed) */
+    fun trim(level: Int) {
+        when {
+            level >= android.content.ComponentCallbacks2.TRIM_MEMORY_BACKGROUND -> cache.evictAll()
+            level >= android.content.ComponentCallbacks2.TRIM_MEMORY_UI_HIDDEN -> cache.trimToSize(cache.maxSize() / 4)
+            level >= android.content.ComponentCallbacks2.TRIM_MEMORY_RUNNING_LOW -> cache.trimToSize(cache.maxSize() / 2)
+        }
+    }
+
+    companion object {
+        private val live = ArrayList<java.lang.ref.WeakReference<PageRenderer>>()
+        fun trimAll(level: Int) {
+            val now = synchronized(live) { live.removeAll { it.get() == null }; live.mapNotNull { it.get() } }
+            now.forEach { if (!it.closed) it.trim(level) }
+        }
+    }
+
     fun cached(page: Int, widthPx: Int): Bitmap? = cache.get("$page@$widthPx")
 
     /**

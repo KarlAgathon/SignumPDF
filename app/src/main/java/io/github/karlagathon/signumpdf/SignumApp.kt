@@ -25,4 +25,18 @@ class SignumApp : Application() {
         // Leftover share/print/export temp files from an earlier run are never needed again.
         listOf("share", "print", "export", "camera", "tmp").forEach { File(cacheDir, it).deleteRecursively() }
     }
+
+    /** 1.2.4 item 04: page bitmaps and decrypted signature previews are caches – released when memory is short */
+    @Suppress("DEPRECATION")
+    override fun onTrimMemory(level: Int) {
+        super.onTrimMemory(level)
+        io.github.karlagathon.signumpdf.pdf.PageRenderer.trimAll(level)
+        if (level >= android.content.ComponentCallbacks2.TRIM_MEMORY_UI_HIDDEN) io.github.karlagathon.signumpdf.sign.SignatureVault.clearCache()
+    }
+
+    override fun onLowMemory() {
+        super.onLowMemory()
+        io.github.karlagathon.signumpdf.pdf.PageRenderer.trimAll(android.content.ComponentCallbacks2.TRIM_MEMORY_COMPLETE)
+        io.github.karlagathon.signumpdf.sign.SignatureVault.clearCache()
+    }
 }

@@ -290,6 +290,26 @@ internal object Diagnostics {
         }
         current.handled++
         current.errors[code] = (current.errors[code] ?: 0) + 1
+        // 1.2.4 item 04: which unsupported PDF operation – a fixed code, never a field name or any content
+        if (error is io.github.karlagathon.signumpdf.pdf.UnsupportedEditException) {
+            val op = "UNSUPPORTED:" + unsupportedCode(error.message.orEmpty())
+            current.errors[op] = (current.errors[op] ?: 0) + 1
+        }
+    }
+
+    /** maps the engine's reason to a fixed, content-free operation code */
+    internal fun unsupportedCode(message: String): String {
+        val m = message.lowercase(Locale.ROOT)
+        val known = listOf(
+            "read-only" to "FIELD_READ_ONLY", "max length" to "FIELD_MAX_LENGTH", "value not in list" to "CHOICE_VALUE",
+            "signed field" to "SIGNED_FIELD", "signature field" to "SIGNATURE_FIELD", "no form" to "NO_FORM", "no field" to "FIELD_MISSING",
+            "font cannot" to "FONT_CANNOT_ENCODE", "cannot safely" to "FONT_OR_SPACE", "complete line" to "FONT_CHANGE_PARTIAL_LINE",
+            "text changed" to "STALE_TEXT", "stale revision" to "STALE_REVISION", "unverified" to "UNVERIFIED_RESULT",
+            "could not be verified" to "UNVERIFIED_RESULT", "not a text operator" to "TEXT_OPERATOR", "no text operator" to "TEXT_OPERATOR",
+            "operator not found" to "TEXT_OPERATOR", "image" to "IMAGE_OPERATOR", "selection" to "SELECTION", "radio" to "RADIO",
+            "check box" to "CHECKBOX", "choice" to "CHOICE", "name" to "FIELD_NAME", "duplicate" to "DUPLICATE", "widget" to "WIDGET",
+        )
+        return known.firstOrNull { m.contains(it.first) }?.second ?: "OTHER"
     }
 
     private suspend fun collect(current: Session) {
@@ -543,10 +563,13 @@ internal object Diagnostics {
                     val failures = combined.sumOf { it.optJSONObject("error_codes")?.optInt(code) ?: 0 }
                     if (failures != 0) appendLine("handled_$code=$failures")
                 }
+                // 1.2.4: unsupported PDF operations by code (no content, no field names)
+                val opCodes = combined.flatMap { r -> r.optJSONObject("error_codes")?.keys()?.asSequence()?.filter { it.startsWith("UNSUPPORTED:") }?.toList().orEmpty() }.toSortedSet()
+                for (code in opCodes) appendLine("unsupported_operation_${code.removePrefix("UNSUPPORTED:")}=${combined.sumOf { it.optJSONObject("error_codes")?.optInt(code) ?: 0 }}")
                 appendLine("\n[LIMITATIONS]")
                 appendLine("The model and display details may identify a device in combination. Missing data is N/A.")
                 appendLine("Observed process exits may be incomplete. Android 8–10 do not expose historical exit reasons. Exit history is limited to the latest consent interval.")
-                appendLine("CPU is process core-equivalent utilization during observed foreground use. Peak memory is sampled.")
+                appendLine("CPU is process core-equivalent utilization during observed foreground use. Peak memory is the highest of periodic samples (sampled peak), not the true instantaneous peak. Battery figures are whole-device, not app usage.")
                 appendLine("Frame durations are aggregated to 1 ms buckets. The last bucket includes frames 250 ms and longer.")
                 appendLine("Battery data is whole-device context. No document text, filenames or personal data collected.")
                 appendLine("END OF REPORT")
