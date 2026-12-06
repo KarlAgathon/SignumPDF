@@ -253,7 +253,7 @@ class InteractionTest {
         Thread.sleep(1500)
         val k = scale()
         val c = Offset(300f * k, 500f * k)
-        page().performTouchInput { pinch(c - Offset(20f, 0f), c - Offset(120f, 0f), c + Offset(20f, 0f), c + Offset(120f, 0f), durationMillis = 600) }
+        page().performTouchInput { pinch(c - Offset(40f, 0f), c - Offset(90f, 0f), c + Offset(40f, 0f), c + Offset(90f, 0f), durationMillis = 600) }
         rule.waitForIdle(); Thread.sleep(800)
         shot("33a_after_pinch")
         val w = s.current.overlays.single().w

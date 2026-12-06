@@ -48,8 +48,8 @@ class Release123FormTest {
     private fun ui(block: () -> Unit) { instr.runOnMainSync(block); rule.waitForIdle() }
 
     /** every test starts with no open document (a failed test must not leave tabs that move the page) */
-    @org.junit.Before fun closeAll() {
-        ui { App.stack.filterIsInstance<Screen.Workspace>().map { it.sessionId }.distinct().forEach { App.closeWorkspace(it) }; App.home() }
+    @org.junit.After fun closeAll() {
+        runCatching { ui { App.stack.filterIsInstance<Screen.Workspace>().map { it.sessionId }.distinct().forEach { App.closeWorkspace(it) } } }
     }
 
     /** waits, and on timeout says what the document really contains */
