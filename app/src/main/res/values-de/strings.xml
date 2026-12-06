@@ -1168,4 +1168,9 @@
     <string name="opacity">Deckkraft</string>
     <string name="sf_as_text">Stattdessen als Text auf die Seite schreiben (Formularfeld bleibt leer)</string>
     <string name="sf_signed_doc">Dieses Dokument hat eine digitale Signatur. Durch das Ausfüllen kann sie ungültig werden.</string>
+    <string name="te_match_original">Wie Original</string>
+    <string name="te_font_original">Originalschrift</string>
+    <string name="te_font_custom">Gewählte Schrift</string>
+    <string name="te_pt">%1$s pt</string>
+    <string name="te_keep_hint">Tippen Sie auf Fertig, um die Änderung zu behalten, oder auf Abbrechen, um sie zu verwerfen.</string>
 </resources>

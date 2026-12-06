@@ -1,6 +1,11 @@
-SIGNUM PDF 1.2.2 (versionCode 19) – update, installs over 1.2.2 test (18), 1.2.1, 1.2.0 and 1.1.x (same SIGNUM key, data kept)
+SIGNUM PDF 1.2.2 (versionCode 20) – update, installs over 1.2.2 test builds (18, 19), 1.2.1, 1.2.0 and 1.1.x (same SIGNUM key, data kept)
 
 NEW
+- Edit text right on the page: tap a text box once to select it (move, resize), tap again to type – the caret
+  goes where you tapped, with the normal keyboard, select all, cut, copy and paste. Text of the PDF itself opens
+  on the page too (select it → Edit); "Match original font" keeps the document's font, and if a letter is missing
+  SIGNUM says that a similar font was used. Font, size in pt, colour, bold, italic and (for text boxes)
+  underline change live. Small text zooms in automatically while you edit and goes back afterwards.
 - Fill document (Smart Fill): finds the fields of a form – form fields, printed labels and scanned pages (offline
   OCR) – in English, German, Bosnian, Croatian and Serbian (Latin and Cyrillic), whatever the app language.
   You review every value, can change, exclude or add fields, and only Apply writes them. Values stay normal

@@ -73,6 +73,8 @@ data class Overlay(
     val rounded: Boolean = false,
     val fontFamilyId: String = DocumentFonts.DEFAULT_ID,
     val italic: Boolean = false,
+    /** text objects: underlined (1.2.2) */
+    val underline: Boolean = false,
 ) {
     /**
      * INK points mapped from where they were drawn into the object's current box (after move/resize), optionally
@@ -99,7 +101,7 @@ data class Overlay(
         .put("id", id).put("k", kind.name).put("p", page).put("cx", cx.toDouble()).put("cy", cy.toDouble())
         .put("w", w.toDouble()).put("h", h.toDouble()).put("r", rotation.toDouble()).put("t", text)
         .put("fs", fontSize.toDouble()).put("b", bold).put("c", color).put("sw", strokeWidth.toDouble())
-        .put("ref", ref).put("pts", JSONArray().apply { points.forEach { put(it.toDouble()) } }).put("la", lockAspect).put("fill", filled).put("rounded", rounded).put("fontFamilyId", fontFamilyId).put("italic", italic)
+        .put("ref", ref).put("pts", JSONArray().apply { points.forEach { put(it.toDouble()) } }).put("la", lockAspect).put("fill", filled).put("rounded", rounded).put("fontFamilyId", fontFamilyId).put("italic", italic).put("u", underline)
 
     companion object {
         fun fromJson(o: JSONObject): Overlay {
@@ -116,6 +118,7 @@ data class Overlay(
                 rounded = o.optBoolean("rounded"),
                 fontFamilyId = o.optString("fontFamilyId", DocumentFonts.DEFAULT_ID),
                 italic = o.optBoolean("italic"),
+                underline = o.optBoolean("u"),
             )
         }
     }

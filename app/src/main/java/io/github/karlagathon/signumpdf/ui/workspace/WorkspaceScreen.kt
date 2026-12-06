@@ -123,6 +123,7 @@ import io.github.karlagathon.signumpdf.pdf.Overlay
 import io.github.karlagathon.signumpdf.pdf.OverlayKind
 import io.github.karlagathon.signumpdf.pdf.PageScan
 import io.github.karlagathon.signumpdf.pdf.PdfEngine
+import io.github.karlagathon.signumpdf.pdf.DocumentFonts
 import io.github.karlagathon.signumpdf.pdf.PdfTools
 import io.github.karlagathon.signumpdf.data.Prefs
 import io.github.karlagathon.signumpdf.data.BarItem
@@ -237,7 +238,7 @@ fun WorkspaceScreen(scr: Screen.Workspace, st: WsState) {
     var fullScreen by rememberSaveable(s.id) { mutableStateOf(false) }
     val readerIdle = st.mode != WsMode.REDACT && st.tool == Tool.SELECT && !showEditingTools &&
         st.textSel == null && st.inlineEdit == null && !st.placingText && st.pendingPlace == null &&
-        st.pendingField == null && st.selected == null && st.annotSel == null && st.nativeSel == null
+        st.pendingField == null && st.selected == null && st.annotSel == null && st.nativeSel == null && st.nativeEdit == null
     var shapeMenu by remember { mutableStateOf(false) }
     var opacityMenu by remember { mutableStateOf(false) }
     var speaking by remember { mutableStateOf(false) }
@@ -249,6 +250,26 @@ fun WorkspaceScreen(scr: Screen.Workspace, st: WsState) {
         else if (s.partialHistory) App.info = App.str(R.string.draft_history_partial)
     }
     val actions = remember(st) { DocActions(st, ctx) }
+
+    /** Smart edit zoom (1.2.2): only when the text is too small to edit comfortably; anchored at the text. */
+    fun autoZoomFor(page: Int, xPt: Float, yPt: Float, fontPt: Float) {
+        val g = s.geoms.getOrNull(page) ?: return
+        val z0 = st.zoom
+        val dp = zoomGeo.glyphPx(page, fontPt, g.width, z0) / ctx.resources.displayMetrics.density
+        val z1 = TextEditMath.editZoom(dp, z0, 4f)
+        if (z1 > z0 + 0.01f && zoomGeo.focus(page, xPt, yPt, g.width, z0, z1)) { st.zoom = z1; st.autoZoom = z0 to z1 }
+    }
+
+    /** back to the zoom before editing – only if the user did not zoom by hand meanwhile */
+    fun restoreAutoZoom(page: Int, xPt: Float, yPt: Float) {
+        val a = st.autoZoom ?: return
+        st.autoZoom = null
+        if (kotlin.math.abs(st.zoom - a.second) > 0.01f) return
+        val g = s.geoms.getOrNull(page) ?: return
+        if (zoomGeo.focus(page, xPt, yPt, g.width, a.second, a.first)) st.zoom = a.first
+    }
+    actions.onEditZoom = { page, x, y, pt -> autoZoomFor(page, x, y, pt) }
+    actions.onEditZoomEnd = { page, x, y -> restoreAutoZoom(page, x, y) }
     val saveAs = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/pdf")) { u -> if (u != null) actions.saveTo(u, newCopy = true) else actions.closeAfterSave = false }
     val exportZip = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/zip")) { u -> val handle = actions.pendingZip; actions.pendingZip = null; if (u != null && actions.redactionGate()) handle?.invoke(u) }
     val exportTxt = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("text/plain")) { u -> val handle = actions.pendingTxt; actions.pendingTxt = null; if (u != null && actions.redactionGate()) handle?.invoke(u) }
@@ -343,12 +364,31 @@ fun WorkspaceScreen(scr: Screen.Workspace, st: WsState) {
     }
     fun cancelNewText() {
         textKeyboard?.hide()
+        st.newTextDraft?.let { d -> if (d.editing != null) restoreAutoZoom(d.page, d.x, d.y) }
         st.cancelNewText()
     }
 
     fun finishNewText() {
         val draft = st.newTextDraft ?: return
         if (App.busy != null) return
+        draft.editing?.let { id ->
+            // editing an existing text object in place: one history step, same object (position, id) kept
+            val existing = s.current.overlays.firstOrNull { it.id == id }
+            if (existing == null || s.info?.canModify != true) { cancelNewText(); return }
+            if (draft.text.isBlank()) { st.remove(id); cancelNewText(); return }
+            val st2 = draft.style
+            val (w, h) = OverlayRender.measureText(ctx, draft.text, st2.size, st2.bold, st2.familyId, st2.italic)
+            st.update(existing.copy(text = draft.text, fontSize = st2.size, bold = st2.bold, italic = st2.italic, color = st2.color,
+                fontFamilyId = st2.familyId, underline = st2.underline, w = w, h = h, cx = draft.x + w / 2, cy = draft.y + h / 2,
+                rotation = existing.rotation))
+            st.selected = id
+            cancelNewText()
+            scope.launch {
+                val supported = withContext(Dispatchers.IO) { PdfEngine.supportsDocumentText(draft.text, st2.familyId, st2.bold, st2.italic) }
+                if (!supported) App.toast(App.str(R.string.text_font_missing_glyph))
+            }
+            return
+        }
         if (draft.text.isBlank()) { cancelNewText(); return }
         if (s.info?.canModify != true || s.current.rev != draft.revision || !actions.redactionGate()) return
         val style = draft.style
@@ -370,7 +410,7 @@ fun WorkspaceScreen(scr: Screen.Workspace, st: WsState) {
                 return@launchBusy
             st.add(Overlay(draft.id,OverlayKind.TEXT,draft.page,draft.x+w/2,draft.y+h/2,w,h,
                 text=draft.text,fontSize=style.size,bold=style.bold,color=style.color,
-                fontFamilyId=style.familyId,italic=style.italic))
+                fontFamilyId=style.familyId,italic=style.italic,underline=style.underline))
             if (s.current.overlays.any { it.id == draft.id }) {
                 st.cancelNewText()
                 textKeyboard?.hide()
@@ -380,7 +420,7 @@ fun WorkspaceScreen(scr: Screen.Workspace, st: WsState) {
 
     fun onTap(page: Int, x: Float, y: Float) {
         val token = ++tapSequence
-        if (st.newTextDraft != null) return
+        if (st.newTextDraft != null || st.nativeEdit != null) return
         st.newTextStyle?.let { style ->
             val hint = st.scans[st.scanKey(page)]?.let { sc -> io.github.karlagathon.signumpdf.pdf.DateHint.near(sc.chars,x,y) }
             st.startNewText(page,x,y,style,hint)
@@ -428,7 +468,16 @@ fun WorkspaceScreen(scr: Screen.Workspace, st: WsState) {
             }
             WsMode.EDIT, WsMode.SIGN, WsMode.ANNOTATE -> when (st.tool) {
                 Tool.SELECT, Tool.SELECT_TEXT -> {
-                    if (hit != null) { st.selected = hit.id; return }
+                    if (hit != null) {
+                        // second tap on a selected text object: edit it right there (1.2.2), caret at the tap
+                        if (hit.kind == OverlayKind.TEXT && st.selected == hit.id && s.info?.canModify == true) {
+                            val left = hit.cx - hit.w / 2; val top = hit.cy - hit.h / 2
+                            st.startEditOverlay(hit, TextEditMath.caretAt(hit.text, hit.fontSize, left, top, hit.w, x, y))
+                            autoZoomFor(hit.page, left, top, hit.fontSize)
+                            return
+                        }
+                        st.selected = hit.id; return
+                    }
                     st.selected = null
                     // a plain tap follows links, or picks an object that is already in the PDF (old signature, drawing,
                     // comment, picture) so it can be removed; text is changed via selection -> Edit
@@ -572,6 +621,8 @@ fun WorkspaceScreen(scr: Screen.Workspace, st: WsState) {
         onInlineDone = { actions.applyInline() },
         onNewText = { t -> st.newTextDraft = st.newTextDraft?.copy(text = t) },
         onNewTextDone = { finishNewText() },
+        onNativeText = { t -> st.nativeEdit = st.nativeEdit?.copy(text = t) },
+        onNativeDone = { actions.saveNativeEdit() },
         onObjectGesture = { st.objectGesture = it },
     )
 
@@ -580,6 +631,10 @@ fun WorkspaceScreen(scr: Screen.Workspace, st: WsState) {
         when {
             st.newTextDraft != null -> cancelNewText()
             st.newTextStyle != null -> cancelNewText()
+            st.nativeEdit != null -> st.nativeEdit?.let { e ->
+                // never lose a change by accident: Back only closes an unchanged edit
+                if (e.text == e.original && e.family == null) actions.cancelNativeEdit() else App.toast(App.str(R.string.te_keep_hint))
+            }
             st.sheet -> st.sheet = false
             fullScreen -> fullScreen = false
             st.textSel != null -> st.textSel = null
@@ -715,6 +770,8 @@ fun WorkspaceScreen(scr: Screen.Workspace, st: WsState) {
                 zoomGeo.viewportPx = boxW.toPx()
                 zoomGeo.basePagePx = (s.geoms.maxOfOrNull { baseWidth(it) } ?: widthLimit).toPx()
                 zoomGeo.paddingPx = 16.dp.toPx()
+                val pxPerDp = 1.dp.toPx()
+                zoomGeo.pageBaseOf = { i -> s.geoms.getOrNull(i)?.let { baseWidth(it).value * pxPerDp } ?: zoomGeo.basePagePx }
             }
             Box(Modifier.fillMaxSize().horizontalScroll(hScroll, enabled = st.zoom > 1.01f)) {
                 LazyColumn(
@@ -726,7 +783,8 @@ fun WorkspaceScreen(scr: Screen.Workspace, st: WsState) {
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
                     itemsIndexed(s.geoms, key = { i, _ -> s.current.rev.name + i }) { i, g ->
-                        val pageOverlays = st.overlays.filter { it.page == i }
+                        val editingId = st.newTextDraft?.editing
+                        val pageOverlays = st.overlays.filter { it.page == i && it.id != editingId }
                         val ns = st.nativeSel?.takeIf { it.page == i }
                         PageView(
                             index = i, geom = g, renderer = s.renderer, widthDp = pageWidth(g), overlays = pageOverlays,
@@ -738,7 +796,7 @@ fun WorkspaceScreen(scr: Screen.Workspace, st: WsState) {
                             showRuns = st.mode == WsMode.REDACT,
                             inkMode = st.tool == Tool.INK, inkColor = st.penColor(), inkWidth = st.inkWidth,
                             nativeSel = ns?.let { it.img to it.bounds }, cb = cb,
-                            textSel = st.textSel, inline = st.inlineEdit, newText = st.newTextDraft,
+                            textSel = st.textSel, inline = st.inlineEdit, newText = st.newTextDraft, nativeEdit = st.nativeEdit,
                             placingNewText = st.newTextStyle != null,
                             selectEnabled = !st.placingText && (st.tool == Tool.SELECT || st.tool == Tool.SELECT_TEXT) && st.mode != WsMode.REDACT && st.pendingPlace == null,
                             dragSelect = st.tool == Tool.SELECT_TEXT,
@@ -809,7 +867,7 @@ fun WorkspaceScreen(scr: Screen.Workspace, st: WsState) {
             val sel = st.selectedOverlay()
             val primaryBar = !showEditingTools && st.tool == Tool.SELECT && st.mode != WsMode.REDACT &&
                 st.inlineEdit == null && !st.placingText && st.pendingField == null && st.pendingPlace == null &&
-                st.nativeSel == null && st.annotSel == null && st.textSel == null && sel == null
+                st.nativeSel == null && st.annotSel == null && st.textSel == null && sel == null && st.nativeEdit == null
             if (primaryBar) {
                 SButton(stringResource(R.string.viewer_more_options), { st.sheet = true },
                     Modifier.align(Alignment.CenterHorizontally).padding(vertical = 4.dp, horizontal = 8.dp)
@@ -832,6 +890,8 @@ fun WorkspaceScreen(scr: Screen.Workspace, st: WsState) {
             } else Row(verticalAlignment = Alignment.CenterVertically) {
                 if (st.newTextDraft != null) {
                     ToolButton(Icons.Outlined.Check, stringResource(R.string.done), { finishNewText() }, selected = true)
+                } else if (st.nativeEdit != null) {
+                    ToolButton(Icons.Outlined.Check, stringResource(R.string.done), { actions.saveNativeEdit() }, selected = true)
                 } else if (st.inlineEdit != null) {
                     ToolButton(Icons.Outlined.Check, stringResource(R.string.done), { actions.applyInline() }, selected = true)
                 } else if (st.nativeSel != null) {
@@ -852,9 +912,40 @@ fun WorkspaceScreen(scr: Screen.Workspace, st: WsState) {
                 horizontalArrangement = Arrangement.spacedBy(2.dp), verticalAlignment = Alignment.CenterVertically,
             ) {
                 when {
+                    st.nativeEdit != null -> {
+                        val e = st.nativeEdit!!
+                        // font status: Original (engine keeps the document font; a similar one only if glyphs are missing –
+                        // reported after saving) or the chosen font
+                        Text(stringResource(if (e.family == null) R.string.te_font_original else R.string.te_font_custom),
+                            color = MatteGoldWs, style = MaterialTheme.typography.labelMedium, modifier = Modifier.padding(horizontal = 6.dp))
+                        if (e.canStyle) {
+                            SButton(stringResource(R.string.te_match_original), {
+                                st.nativeEdit = if (e.family == null) e.copy(family = DocumentFonts.DEFAULT_ID) else e.copy(family = null, size = null, color = null)
+                            }, selected = e.family == null, modifier = Modifier.testTag("te_match_original"))
+                            if (e.family != null) {
+                                Box(Modifier.width(170.dp)) { DocumentFontSelect(e.family) { f -> f?.let { st.nativeEdit = e.copy(family = it) } } }
+                                ToolButton(Icons.Outlined.FormatBold, stringResource(R.string.bold), { st.nativeEdit = e.copy(bold = !e.bold) }, selected = e.bold)
+                                SButton(stringResource(R.string.text_italic), { st.nativeEdit = e.copy(italic = !e.italic) }, selected = e.italic)
+                                val size = e.size ?: e.baseSize ?: 12f
+                                ToolButton(Icons.Outlined.TextDecrease, stringResource(R.string.smaller), { st.nativeEdit = e.copy(size = (size - 1f).coerceAtLeast(4f)) })
+                                Text(stringResource(R.string.te_pt, formatPt(size)), color = c.text, modifier = Modifier.padding(horizontal = 4.dp))
+                                ToolButton(Icons.Outlined.TextIncrease, stringResource(R.string.larger), { st.nativeEdit = e.copy(size = (size + 1f).coerceAtMost(200f)) })
+                                PaletteRow(e.color ?: 0xFF000000.toInt()) { st.nativeEdit = e.copy(color = it) }
+                            }
+                        } else Text(stringResource(R.string.native_style_limited), color = c.muted, style = MaterialTheme.typography.bodySmall,
+                            modifier = Modifier.padding(horizontal = 6.dp))
+                        ToolButton(Icons.Outlined.Close, stringResource(R.string.cancel), { actions.cancelNativeEdit() })
+                    }
                     st.newTextDraft != null -> {
                         val draft = st.newTextDraft!!
                         val style = draft.style
+                        ToolButton(Icons.Outlined.FormatUnderlined, stringResource(R.string.underline), {
+                            st.newTextDraft = draft.copy(style = style.copy(underline = !style.underline))
+                        }, selected = style.underline)
+                        Text(stringResource(R.string.te_pt, formatPt(style.size)), color = c.text, modifier = Modifier.padding(horizontal = 4.dp))
+                        Box(Modifier.width(170.dp)) {
+                            DocumentFontSelect(style.familyId) { f -> f?.let { st.newTextDraft = draft.copy(style = style.copy(familyId = it)) } }
+                        }
                         ToolButton(Icons.Outlined.FormatBold, stringResource(R.string.bold), {
                             st.newTextDraft = draft.copy(style = style.copy(bold = !style.bold))
                         }, selected = style.bold)
@@ -1136,3 +1227,6 @@ class CreateAnyDocument : androidx.activity.result.contract.ActivityResultContra
             .setType(input.second).putExtra(android.content.Intent.EXTRA_TITLE, input.first)
     override fun parseResult(resultCode: Int, intent: android.content.Intent?) = if (resultCode == android.app.Activity.RESULT_OK) intent?.data else null
 }
+
+/** "12" or "12.5" – a PDF point size for the edit toolbar */
+internal fun formatPt(v: Float): String = if (v % 1f == 0f) v.toInt().toString() else "%.1f".format(java.util.Locale.ROOT, v)

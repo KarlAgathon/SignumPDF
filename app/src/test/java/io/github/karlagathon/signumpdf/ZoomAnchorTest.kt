@@ -108,3 +108,24 @@ class DoubleTapAnchorTest {
         }
     }
 }
+
+/** TE05 – automatic edit zoom; TE01 – caret where the user tapped */
+class TextEditMathTest {
+    @Test fun smallTextZoomsLargeTextStays() {
+        val z = io.github.karlagathon.signumpdf.ui.workspace.TextEditMath.editZoom(8f, 1f)
+        assertEquals(3f, z, 0.01f)
+        assertEquals(1.5f, io.github.karlagathon.signumpdf.ui.workspace.TextEditMath.editZoom(26f, 1.5f), 0f)
+        assertEquals(4f, io.github.karlagathon.signumpdf.ui.workspace.TextEditMath.editZoom(2f, 1f), 0f)
+        assertEquals(4f, io.github.karlagathon.signumpdf.ui.workspace.TextEditMath.editZoom(12f, 2f), 0f)
+    }
+
+    @Test fun caretFollowsTap() {
+        val m = io.github.karlagathon.signumpdf.ui.workspace.TextEditMath
+        assertEquals(0, m.caretAt("Hello", 10f, 0f, 0f, 54f, 0f, 5f))
+        assertEquals(5, m.caretAt("Hello", 10f, 0f, 0f, 54f, 60f, 5f))
+        assertEquals(3, m.caretAt("Hello", 10f, 0f, 0f, 54f, 32f, 5f))
+        // second line
+        assertEquals(6, m.caretAt("abc\ndefg", 10f, 0f, 0f, 44f, 22f, 14f))
+        assertEquals(0, m.caretAt("", 10f, 0f, 0f, 10f, 5f, 5f))
+    }
+}

@@ -782,7 +782,7 @@ class DocActions(val st: WsState, val ctx: Context) {
             }
             val d = Dlg.EditSel(sel.page, text, ok.map { it.second!!.opIndices to it.first }, ok.any { it.second!!.invisible },
                 caseOnly, s.current.rev, ok.singleOrNull()?.second)
-            if (erase) saveSelectionEdit(d, "", null) else st.dialog = d
+            if (erase) saveSelectionEdit(d, "", null) else if (caseOnly) st.dialog = d else startNativeEdit(d)
         }
     }
 
@@ -835,7 +835,69 @@ class DocActions(val st: WsState, val ctx: Context) {
                 if (changed) { sc = withContext(Dispatchers.IO) { PdfEngine.scanPage(s.current.rev, page) }; run = runAt(sc) }
                 else s.undo()
             }
-            if (run != null) st.dialog = Dlg.EditRun(page, run) else App.toast(App.str(R.string.edit_not_here))
+            if (run != null) startNativeEdit(Dlg.EditRun(page, run)) else App.toast(App.str(R.string.edit_not_here))
+        }
+    }
+
+    /** set by the screen: automatic edit zoom at a page point for a font size (1.2.2) */
+    var onEditZoom: (page: Int, x: Float, y: Float, fontPt: Float) -> Unit = { _, _, _, _ -> }
+    var onEditZoomEnd: (page: Int, x: Float, y: Float) -> Unit = { _, _, _ -> }
+
+    /**
+     * Opens the selected text (or line) for editing directly on the page (1.2.2): a real text field over the text,
+     * Match original font on by default. Style changes need a single-run, Unicode-complete line (engine limit).
+     */
+    fun startNativeEdit(d: Dlg) {
+        val (page, run, text, rect, scanned) = when (d) {
+            is Dlg.EditSel -> NativeStart(d.page, d.run, d.text, d.parts.firstOrNull()?.second ?: d.run?.bounds, d.scanned)
+            is Dlg.EditRun -> NativeStart(d.page, d.run, d.run.text, d.run.bounds, false)
+            else -> return
+        }
+        if (rect == null) { App.toast(App.str(R.string.edit_not_here)); return }
+        val canStyle = run != null && !run.invisible && run.unicodeComplete && run.opIndices.size == 1 && !scanned &&
+            (d !is Dlg.EditSel || d.text.trim() == run.text.trim())
+        st.dialog = null
+        st.nativeEdit = NativeTextEdit(d, page, rect, text, text, run?.fontSize?.takeIf { it.isFinite() && it > 0f }, canStyle,
+            bold = run?.fontName?.contains("Bold", true) == true, italic = run?.fontName?.contains("Italic", true) == true,
+            rev = (d as? Dlg.EditSel)?.revision ?: s.current.rev)
+        onEditZoom(page, rect.left, rect.top, run?.fontSize?.takeIf { it.isFinite() && it > 0f } ?: rect.height * 0.8f)
+        if (run?.unicodeComplete == false) App.toast(App.str(R.string.edit_no_unicode))
+        else if (run?.invisible == true || scanned) App.toast(App.str(R.string.edit_scan_hint))
+    }
+
+    private data class NativeStart(val page: Int, val run: io.github.karlagathon.signumpdf.pdf.TextRun?, val text: String,
+                                   val rect: io.github.karlagathon.signumpdf.pdf.RectF2?, val scanned: Boolean)
+
+    fun cancelNativeEdit() {
+        val e = st.nativeEdit ?: return
+        st.nativeEdit = null
+        onEditZoomEnd(e.page, e.rect.left, e.rect.top)
+    }
+
+    /** Done: writes the edited text with the engine (original font when possible, honest message when similar). */
+    fun saveNativeEdit() {
+        val e = st.nativeEdit ?: return
+        val base = e.baseSize ?: 12f
+        val format = if (e.canStyle && e.family != null) io.github.karlagathon.signumpdf.pdf.TextFormat(
+            e.bold, (e.size ?: base) / base, e.color, e.family, e.italic) else null
+        st.nativeEdit = null
+        onEditZoomEnd(e.page, e.rect.left, e.rect.top)
+        if (e.text == e.original && format == null) return
+        when (val d = e.d) {
+            is Dlg.EditSel -> saveSelectionEdit(d, e.text, format)
+            is Dlg.EditRun -> App.launchBusy(App.str(R.string.applying), Diagnostics.Operation.PDF_EDIT) {
+                var mode = io.github.karlagathon.signumpdf.pdf.EditMode.NATIVE
+                s.commitNative { src, out ->
+                    if (e.rev != null && src != e.rev) throw io.github.karlagathon.signumpdf.pdf.UnsupportedEditException("stale revision")
+                    val result = PdfEngine.replaceText(src, out, d.page, d.run.opIndices, e.text.replace('\n', ' '), format = format)
+                    if (!result.verified) throw io.github.karlagathon.signumpdf.pdf.UnsupportedEditException("unverified text")
+                    mode = result.mode
+                }
+                if (mode == io.github.karlagathon.signumpdf.pdf.EditMode.SCAN_COVERED) App.info = App.str(R.string.edit_scan_covered)
+                else App.toast(App.str(if (mode == io.github.karlagathon.signumpdf.pdf.EditMode.SUBSTITUTED && format == null)
+                    R.string.edit_substituted_short else R.string.edit_saved_short))
+            }
+            else -> Unit
         }
     }
 

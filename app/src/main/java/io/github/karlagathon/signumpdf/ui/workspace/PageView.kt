@@ -96,6 +96,8 @@ class PageCallbacks(
     val onInlineDone: () -> Unit = {},
     val onNewText: (String) -> Unit = {},
     val onNewTextDone: () -> Unit = {},
+    val onNativeText: (String) -> Unit = {},
+    val onNativeDone: () -> Unit = {},
     val onObjectGesture: (Boolean) -> Unit = {},
     val onSelEnd: () -> Unit = {},
 )
@@ -121,6 +123,7 @@ fun PageView(
     searchHighlights: List<Pair<RectF2, Boolean>> = emptyList(),
     inline: InlineEdit? = null,
     newText: NewTextDraft? = null,
+    nativeEdit: NativeTextEdit? = null,
     placingNewText: Boolean = false,
     selectEnabled: Boolean = true,
     dragSelect: Boolean = false,
@@ -309,6 +312,7 @@ fun PageView(
                 })
         }
         if (newText != null && newText.page == index) NewTextEditor(newText, geom, scale, cbState)
+        if (nativeEdit != null && nativeEdit.page == index) NativeEditor(nativeEdit, scale, cbState)
     }
 }
 
@@ -361,6 +365,55 @@ private fun InlineEditor(e: InlineEdit, scale: Float, cb: androidx.compose.runti
     }
 }
 
+/**
+ * Text that is part of the PDF, edited on the page (1.2.2): a real text field exactly over the selected text
+ * (white backing hides the old text only on screen; the engine replaces it on Done). Native keyboard, caret,
+ * selection handles, cut / copy / paste / select all.
+ */
+@Composable
+private fun NativeEditor(e: NativeTextEdit, scale: Float, cb: androidx.compose.runtime.State<PageCallbacks>) {
+    val context = LocalContext.current
+    val density = LocalDensity.current
+    val focus = remember(e.d) { androidx.compose.ui.focus.FocusRequester() }
+    val keyboard = androidx.compose.ui.platform.LocalSoftwareKeyboardController.current
+    var field by remember(e.d) {
+        mutableStateOf(androidx.compose.ui.text.input.TextFieldValue(e.text,
+            androidx.compose.ui.text.TextRange(if (e.caret in 0..e.text.length) e.caret else e.text.length)))
+    }
+    val b = e.rect
+    val pt = (e.size ?: e.baseSize ?: (b.height * 0.8f)).coerceIn(4f, 200f)
+    val face = remember(e.family, e.bold, e.italic) {
+        e.family?.let { OverlayRender.typeface(context, e.bold, it, e.italic) }
+    }
+    LaunchedEffect(e.d) {
+        androidx.compose.runtime.withFrameNanos { }
+        runCatching { focus.requestFocus() }
+        keyboard?.show()
+    }
+    Box(
+        Modifier.offset { IntOffset((b.left * scale).roundToInt() - 3, (b.top * scale).roundToInt() - 3) }
+            .background(Color.White).border(1.5.dp, Color(0xFF2196F3)).padding(horizontal = 2.dp)
+    ) {
+        androidx.compose.foundation.text.BasicTextField(
+            value = field,
+            onValueChange = { field = it; cb.value.onNativeText(it.text) },
+            singleLine = true,
+            textStyle = androidx.compose.ui.text.TextStyle(
+                color = Color(e.color ?: 0xFF000000.toInt()),
+                fontSize = with(density) { (pt * scale).toSp() },
+                fontWeight = if (e.bold) androidx.compose.ui.text.font.FontWeight.Bold else androidx.compose.ui.text.font.FontWeight.Normal,
+                fontStyle = if (e.italic) androidx.compose.ui.text.font.FontStyle.Italic else androidx.compose.ui.text.font.FontStyle.Normal,
+                fontFamily = face?.let { androidx.compose.ui.text.font.FontFamily(it) },
+                platformStyle = androidx.compose.ui.text.PlatformTextStyle(includeFontPadding = false),
+            ),
+            keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(imeAction = androidx.compose.ui.text.input.ImeAction.Done),
+            keyboardActions = androidx.compose.foundation.text.KeyboardActions(onDone = { cb.value.onNativeDone() }),
+            modifier = Modifier.focusRequester(focus).widthIn(min = with(density) { (b.width * scale).toDp() } + 8.dp)
+                .testTag("native_text_on_page"),
+        )
+    }
+}
+
 /** A real editable field on the document, using the same bundled face as PDF export.
  * No white backing is painted: underlying document content remains visible. */
 @Composable
@@ -371,7 +424,8 @@ private fun NewTextEditor(d: NewTextDraft, geom: PageGeom, scale: Float,
     val c = LocalSignum.current
     val focus = remember(d.id) { androidx.compose.ui.focus.FocusRequester() }
     val keyboard = androidx.compose.ui.platform.LocalSoftwareKeyboardController.current
-    var field by remember(d.id) { mutableStateOf(androidx.compose.ui.text.input.TextFieldValue(d.text)) }
+    var field by remember(d.id) { mutableStateOf(androidx.compose.ui.text.input.TextFieldValue(d.text,
+        androidx.compose.ui.text.TextRange(if (d.caret in 0..d.text.length) d.caret else d.text.length))) }
     LaunchedEffect(d.text) {
         if (field.text != d.text) field = androidx.compose.ui.text.input.TextFieldValue(d.text, androidx.compose.ui.text.TextRange(d.text.length))
     }
@@ -400,6 +454,7 @@ private fun NewTextEditor(d: NewTextDraft, geom: PageGeom, scale: Float,
                 lineHeight = lineSp,
                 fontFamily = androidx.compose.ui.text.font.FontFamily(face),
                 platformStyle = androidx.compose.ui.text.PlatformTextStyle(includeFontPadding = false),
+                textDecoration = if (style.underline) androidx.compose.ui.text.style.TextDecoration.Underline else null,
             ),
             cursorBrush = androidx.compose.ui.graphics.SolidColor(Color(style.color)),
             keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(imeAction = androidx.compose.ui.text.input.ImeAction.Default),

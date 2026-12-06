@@ -30,7 +30,7 @@ checks are done by the owner.
 | 20 | Global design | **done** for all new screens (black / matte gold #C6A66B, 48 dp targets, no glow) | – |
 | 21 | Localization | **done** – every new string in EN, BS, HR, DE, SR (Cyrillic); automated parity check passes. Native-speaker review of the new texts still recommended | res/values*/strings.xml |
 | 22 | Technical audit | pinch + double-tap zoom anchored (ZoomAnchor), no white page flashes (cached bitmap fallback, coalesced renders) | ZoomAnchor.kt, PageRenderer.kt, PageView.kt |
-| 23 | Release gate | see TEST_EVIDENCE.md; versionCode 19, versionName 1.2.2, original SIGNUM certificate | app/build.gradle.kts |
+| 23 | Release gate | see TEST_EVIDENCE.md; versionCode 20, versionName 1.2.2, original SIGNUM certificate | app/build.gradle.kts |
 
 ## Smart Fill contract SF01–SF24
 | Case | Status | Evidence |
@@ -59,3 +59,25 @@ checks are done by the owner.
 | SF22 counts and next/previous | done | UI |
 | SF23 no automatic consent | done | consentIsNeverSuggested |
 | SF24 fixed native widget overlay fallback | done – each form field row can be switched to "write as text on the page" in the field's box; the field stays empty, so no duplicate value | SmartFillTest.nativeFieldCarriesItsBox |
+
+## Text editing addendum TE01–TE15
+| Case | Status | Where / note |
+|---|---|---|
+| TE01 tap text object → caret on page, no Properties | done – first tap selects (move/resize/rotate), second tap edits in place, caret at the tapped character | WorkspaceScreen onTap, WsState.startEditOverlay, TextEditMath.caretAt |
+| TE02 edit Smart Fill text, move, resize, save/reopen | done – Smart Fill values are the same text objects | – |
+| TE03 select all, cut/copy/paste, delete, multiline, IME | done – Android text field with native selection handles and toolbar (multi-line for text objects, one line for PDF text) | PageView NewTextEditor / NativeEditor |
+| TE04 live font/size/colour/style, undo/redo, cancel | done – text objects: font, size (pt shown), colour, bold, italic, underline; one undo step per edit session; Cancel keeps the original | WorkspaceScreen toolbar |
+| TE05 automatic edit zoom | done – only when glyphs are under 20 dp, to about 24 dp, max 4×, anchored at the text; restored on exit unless zoomed by hand | TextEditMath.editZoom, ZoomGeo.focus |
+| TE06 pinch / pan while editing | done – pinch handler unchanged while editing | – |
+| TE07 orientation, sizes, keyboard insets | done – existing IME padding and LazyList bring-into-view; not device-tested | – |
+| TE08 exact embedded font | done – "Match original font" (default) uses the engine's native replacement | PdfEngine.replaceText |
+| TE09 subset missing glyphs → fallback indicated | done – engine substitutes a similar font and the app says so after saving | edit_substituted_short |
+| TE10 mixed styles / rotated text | existing engine behaviour – only the edited run changes; style controls only for single-run Unicode lines | canStyle |
+| TE11 scanned / unsupported text | done – honest hint, scanned text covered, not claimed native | edit_scan_hint |
+| TE12 restricted / signed PDFs | done – permissions respected; existing signature warning | Dlg.SigWarn |
+| TE13 no hidden old text | existing – engine replaces operators and verifies by re-extraction | PdfEngine.replaceText |
+| TE14 regression | CI run | TEST_EVIDENCE.md |
+| TE15 five locales | done – all new labels in EN/DE/BS/HR/SR | strings.xml |
+
+Not supported (honest): underline of text that is part of the PDF (only for text objects); exact pre-save prediction
+of whether the original font has every new glyph (the result is reported after saving).

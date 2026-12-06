@@ -628,6 +628,20 @@ object PdfEngine {
                                 cs.showText(line)
                             }
                             cs.endText()
+                            if (o.underline) {
+                                // underline (1.2.2): a real drawn line under each text line, same colour
+                                cs.saveGraphicsState()
+                                cs.transform(Matrix(u[0], u[1], u[2], u[3], u[4], u[5]))
+                                setStroke(cs, o.color)
+                                cs.setLineWidth((o.fontSize * 0.06f).coerceAtLeast(0.5f))
+                                lines.forEachIndexed { i, line ->
+                                    val down = o.h - (o.fontSize * 1.0f + i * o.fontSize * 1.25f) - o.fontSize * 0.12f
+                                    val lineWidth = runCatching { font.getStringWidth(line) / 1000f * o.fontSize }.getOrDefault(0f)
+                                    if (lineWidth > 0f) { cs.moveTo(2f, down); cs.lineTo(2f + lineWidth, down) }
+                                }
+                                cs.stroke()
+                                cs.restoreGraphicsState()
+                            }
                         }
                         OverlayKind.RECT, OverlayKind.ELLIPSE, OverlayKind.LINE, OverlayKind.ARROW, OverlayKind.TRIANGLE -> {
                             val u = unitFrame(o, g)

@@ -30,11 +30,25 @@ data class TextSel(val page: Int, val a: Int, val b: Int) { fun norm() = if (a <
 data class InlineEdit(val page: Int, val run: io.github.karlagathon.signumpdf.pdf.TextRun, val text: String, val bold: Boolean, val sizeFactor: Float, val color: Int?)
 
 /** Formatting is separate from the preview sample and the actual document text. */
-data class NewTextStyle(val familyId: String, val size: Float, val bold: Boolean, val italic: Boolean, val color: Int)
+data class NewTextStyle(val familyId: String, val size: Float, val bold: Boolean, val italic: Boolean, val color: Int,
+                        val underline: Boolean = false)
 
 data class NewTextDraft(val id: String, val page: Int, val x: Float, val y: Float, val style: NewTextStyle,
                         val revision: java.io.File, val text: String = "",
-                        val dateHint: io.github.karlagathon.signumpdf.pdf.DateHint? = null)
+                        val dateHint: io.github.karlagathon.signumpdf.pdf.DateHint? = null,
+                        /** id of the text object being edited in place (1.2.2); null = new text */
+                        val editing: String? = null,
+                        /** caret position when editing starts; -1 = end */
+                        val caret: Int = -1)
+
+/**
+ * Inline editing of text that is part of the PDF (1.2.2). [d] is the selection / line found by the engine;
+ * [family] null = keep the original font (Match original), otherwise a bundled font with the given style.
+ */
+data class NativeTextEdit(val d: Dlg, val page: Int, val rect: io.github.karlagathon.signumpdf.pdf.RectF2, val original: String,
+                          val text: String, val baseSize: Float?, val canStyle: Boolean, val family: String? = null,
+                          val bold: Boolean = false, val italic: Boolean = false, val color: Int? = null,
+                          val size: Float? = null, val caret: Int = -1, val rev: java.io.File? = null)
 
 sealed interface Dlg {
     data class EditRun(val page: Int, val run: TextRun) : Dlg
@@ -109,6 +123,9 @@ class WsState(val s: DocumentSession, initialMode: WsMode) {
     /** Pen colour including the pen style's transparency (marker). */
     fun penColor(): Int = (inkColor and 0x00FFFFFF) or (penStyle.alpha shl 24)
     var inlineEdit by mutableStateOf<InlineEdit?>(null)
+    var nativeEdit by mutableStateOf<NativeTextEdit?>(null)
+    /** zoom before / after the automatic edit zoom, to restore it when the user did not zoom by hand */
+    var autoZoom: Pair<Float, Float>? = null
     var newTextStyle by mutableStateOf<NewTextStyle?>(null)
     var newTextDraft by mutableStateOf<NewTextDraft?>(null)
     val placingText get() = newTextStyle != null || newTextDraft != null
@@ -125,6 +142,17 @@ class WsState(val s: DocumentSession, initialMode: WsMode) {
         tool = Tool.TEXT
         newTextDraft = NewTextDraft(java.util.UUID.randomUUID().toString(), page, left, top, style,
             s.current.rev, dateHint = dateHint)
+    }
+
+    /** Edit an existing text object in place: caret on the page, same style, one undo step on Done. */
+    fun startEditOverlay(o: Overlay, caret: Int) {
+        if (s.info?.canModify != true) { dialog = Dlg.Restricted; return }
+        selected = null; annotSel = null; nativeSel = null; textSel = null
+        pendingPlace = null; pendingField = null; newTextStyle = null
+        tool = Tool.TEXT
+        newTextDraft = NewTextDraft(java.util.UUID.randomUUID().toString(), o.page, o.cx - o.w / 2, o.cy - o.h / 2,
+            NewTextStyle(o.fontFamilyId, o.fontSize, o.bold, o.italic, o.color, o.underline), s.current.rev, o.text,
+            editing = o.id, caret = caret)
     }
 
     fun cancelNewText() {

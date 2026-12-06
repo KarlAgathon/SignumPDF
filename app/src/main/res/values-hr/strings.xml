@@ -1168,4 +1168,9 @@
     <string name="opacity">Neprozirnost</string>
     <string name="sf_as_text">Upiši kao tekst na stranicu (polje obrasca ostaje prazno)</string>
     <string name="sf_signed_doc">Ovaj dokument ima digitalni potpis. Ispunjavanje može poništiti taj potpis.</string>
+    <string name="te_match_original">Kao izvornik</string>
+    <string name="te_font_original">Izvorni font</string>
+    <string name="te_font_custom">Odabrani font</string>
+    <string name="te_pt">%1$s pt</string>
+    <string name="te_keep_hint">Dodirnite Gotovo da zadržite izmjenu ili Odustani da je odbacite.</string>
 </resources>

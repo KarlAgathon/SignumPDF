@@ -1169,4 +1169,9 @@
     <string name="opacity">Opacity</string>
     <string name="sf_as_text">Write as text on the page instead (the form field stays empty)</string>
     <string name="sf_signed_doc">This document has a digital signature. Filling it in can make that signature invalid.</string>
+    <string name="te_match_original">Match original font</string>
+    <string name="te_font_original">Original font</string>
+    <string name="te_font_custom">Custom font</string>
+    <string name="te_pt">%1$s pt</string>
+    <string name="te_keep_hint">Tap Done to keep the change or Cancel to discard it.</string>
 </resources>

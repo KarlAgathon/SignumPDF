@@ -180,7 +180,9 @@ class InteractionTest {
         assertEquals("Editable", shown)
         rule.onAllNodes(hasSetTextAction())[0].performTextReplacement("Changed")
         val before = s.current.rev.name
-        rule.onNodeWithText("Save").performClick()
+        // 1.2.2: the selected text is edited directly on the page; Done writes it with the original font
+        rule.onNodeWithTag("native_text_on_page").assertExists()
+        rule.onNodeWithText("Done").performClick()
         waitRev(id, before)
         val t = PdfEngine.withDoc(s.current.rev) { PDFTextStripper().getText(it) }
         assertTrue(t, t.contains("Changed third line")); assertFalse(t.contains("Editable"))

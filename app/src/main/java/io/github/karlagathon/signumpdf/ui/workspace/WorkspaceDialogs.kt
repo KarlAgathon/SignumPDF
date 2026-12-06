@@ -1291,7 +1291,7 @@ private fun documentTypeface(context: android.content.Context, familyId: String,
     runCatching { OverlayRender.typeface(context, bold, familyId, italic) }.getOrNull()
 
 @Composable
-private fun DocumentFontSelect(selected: String?, allowOriginal: Boolean = false, onChange: (String?) -> Unit) {
+internal fun DocumentFontSelect(selected: String?, allowOriginal: Boolean = false, onChange: (String?) -> Unit) {
     val context = LocalContext.current
     val c = LocalSignum.current
     val original = stringResource(R.string.document_original_font)

@@ -60,6 +60,34 @@ object ZoomAnchor {
     }
 }
 
+/** Pure helpers for editing text in place (1.2.2). */
+object TextEditMath {
+    /** readable glyph height on screen, in dp */
+    const val TARGET_DP = 24f
+    const val MIN_DP = 20f
+
+    /**
+     * Zoom for comfortable editing: unchanged when the text is already readable (>= [MIN_DP]), otherwise just enough
+     * for [TARGET_DP], never below the current zoom and never above [max].
+     */
+    fun editZoom(glyphDp: Float, z0: Float, max: Float = 4f): Float =
+        if (glyphDp <= 0f || glyphDp >= MIN_DP) z0 else (z0 * TARGET_DP / glyphDp).coerceIn(z0, maxOf(z0, max))
+
+    /** Character index under a tap inside a text box (top-left [left],[top] in points, line height 1.25 em). */
+    fun caretAt(text: String, fontSize: Float, left: Float, top: Float, width: Float, x: Float, y: Float): Int {
+        if (text.isEmpty()) return 0
+        val lines = text.split('\n')
+        val line = ((y - top) / (fontSize * 1.25f).coerceAtLeast(0.1f)).toInt().coerceIn(0, lines.lastIndex)
+        val before = lines.take(line).sumOf { it.length + 1 }
+        val chars = lines[line].length
+        val usable = (width - 4f).coerceAtLeast(1f)
+        val longest = lines.maxOf { it.length }.coerceAtLeast(1)
+        // proportional within the longest line keeps short lines proportional too
+        val col = (((x - left - 2f) / usable) * longest).let { kotlin.math.round(it).toInt() }.coerceIn(0, chars)
+        return (before + col).coerceIn(0, text.length)
+    }
+}
+
 /** Pinch anchor captured at gesture start or when the number of fingers changes. */
 data class PinchAnchor(val page: Int, val dy: Float, val u: Float)
 
@@ -74,6 +102,8 @@ class ZoomGeo(
 ) {
     var viewportPx = 1f
     var basePagePx = 1f
+    /** width of a page at zoom 1, in pixels (pages may differ in size) */
+    var pageBaseOf: (Int) -> Float = { basePagePx }
     var paddingPx = 0f
     private var hGen = 0
 
@@ -121,4 +151,20 @@ class ZoomGeo(
         val cx = col / 2f - pagePx / 2f - h.value + xPx
         applyAnchor(ZoomAnchor.tapAnchor(page, xPx, yPx, pagePx, z0), androidx.compose.ui.geometry.Offset(cx, cy), z1)
     }
+
+    /**
+     * Zoom to [z1] keeping the page point ([xPt], [yPt] in points on a page [pageWidthPt] wide) where it is on screen
+     * (used for the automatic edit zoom). Returns false when the page is not visible.
+     */
+    fun focus(page: Int, xPt: Float, yPt: Float, pageWidthPt: Float, z0: Float, z1: Float): Boolean {
+        if (list.layoutInfo.visibleItemsInfo.none { it.index == page } || pageWidthPt <= 0f) return false
+        val pagePx = pageBaseOf(page) * z0
+        val k = pagePx / pageWidthPt
+        doubleTap(page, xPt * k, yPt * k, pagePx, z0, z1)
+        return true
+    }
+
+    /** glyph height of [fontPt] on [page] at zoom [z], in pixels */
+    fun glyphPx(page: Int, fontPt: Float, pageWidthPt: Float, z: Float): Float =
+        if (pageWidthPt <= 0f) 0f else fontPt * pageBaseOf(page) * z / pageWidthPt
 }
