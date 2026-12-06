@@ -238,13 +238,7 @@ object FormEngine {
             is FieldChange.Text -> {
                 val t = f as? PDTextField ?: throw UnsupportedEditException("not a text field")
                 val v = if (t.maxLen > 0 && ch.value.length > t.maxLen) throw UnsupportedEditException("max length") else ch.value
-                try { t.setValue(v) } catch (e: Exception) {
-                    // the field font cannot show a character (ć, Cyrillic …): use the embedded Unicode font
-                    val fn = PdfTools.unicodeFormFont(d, form)
-                    val size = Regex("([0-9.]+)\\s+Tf").find(t.defaultAppearance ?: "")?.groupValues?.get(1) ?: "0"
-                    t.defaultAppearance = "/${fn.name} $size Tf 0 g"
-                    t.setValue(v)
-                }
+                setText(d, form, t, v)
             }
             is FieldChange.Check -> {
                 val c = f as? PDCheckBox ?: throw UnsupportedEditException("not a check box")
@@ -263,9 +257,65 @@ object FormEngine {
                 val exp = runCatching { c.optionsExportValues }.getOrDefault(emptyList())
                 val disp = runCatching { c.optionsDisplayValues }.getOrDefault(emptyList())
                 val mapped = ch.values.map { v -> disp.indexOf(v).takeIf { it >= 0 && exp.size == disp.size }?.let { exp[it] } ?: v }
-                if (c is PDListBox && c.isMultiSelect) c.setValue(mapped) else c.setValue(mapped.firstOrNull() ?: "")
+                choiceUnicode(d, form, c) { if (c is PDListBox && c.isMultiSelect) c.setValue(mapped) else c.setValue(mapped.firstOrNull() ?: "") }
             }
         }
+    }
+
+    /**
+     * Sets a text field's value and appearance without losing a character (P0 Unicode, 1.2.4):
+     * - the field's own font is used when it can draw every character;
+     * - otherwise (č, ć, đ, Cyrillic, Arabic … or a font missing from the form resources) the embedded full
+     *   Unicode font is used for this field, keeping the size; nothing is replaced, stripped or transliterated;
+     * - right-to-left text (Arabic) is drawn shaped and in visual order while /V keeps the logical text.
+     */
+    internal fun setText(d: PDDocument, form: PDAcroForm, t: PDTextField, v: String) {
+        val drawn = TextShaping.visualLines(v)
+        fun put() {
+            t.setValue(drawn)
+            if (drawn != v) t.cosObject.setString(COSName.V, v)
+        }
+        val ownFontOk = runCatching { fieldFontCanShow(form, t, drawn) }.getOrDefault(false)
+        if (ownFontOk) {
+            try { put(); return } catch (_: Exception) { /* fall through to the Unicode font */ }
+        }
+        val fn = PdfTools.unicodeFormFont(d, form)
+        val da = t.defaultAppearance ?: form.defaultAppearance ?: ""
+        val size = Regex("([0-9.]+)\\s+Tf").find(da)?.groupValues?.get(1) ?: "0"
+        val color = Regex("([0-9.]+\\s+){0,3}[0-9.]+\\s+(g|rg|k)\\b").find(da.replace(Regex("/\\S+\\s+[0-9.]+\\s+Tf"), ""))?.value ?: "0 g"
+        t.defaultAppearance = "/${fn.name} $size Tf $color"
+        put()
+    }
+
+    /** Runs [set] on a list / drop-down; if its font cannot draw an option (č, Cyrillic …) the embedded Unicode font is used. */
+    internal fun choiceUnicode(d: PDDocument, form: PDAcroForm, c: PDChoice, set: () -> Unit) {
+        try { set(); return } catch (e: Exception) {
+            if (e is UnsupportedEditException) throw e
+        }
+        val fn = PdfTools.unicodeFormFont(d, form)
+        val da = c.defaultAppearance ?: form.defaultAppearance ?: ""
+        val size = Regex("([0-9.]+)\\s+Tf").find(da)?.groupValues?.get(1) ?: "0"
+        c.defaultAppearance = "/${fn.name} $size Tf 0 g"
+        set()
+    }
+
+    /** true when the font named in the field's /DA exists in the form resources and has a glyph for every character */
+    private fun fieldFontCanShow(form: PDAcroForm, t: PDTextField, text: String): Boolean {
+        val da = t.defaultAppearance ?: form.defaultAppearance ?: return false
+        val name = Regex("/(\\S+)\\s+[0-9.]+\\s+Tf").find(da)?.groupValues?.get(1) ?: return false
+        val font = form.defaultResources?.getFont(COSName.getPDFName(name)) ?: return false
+        // a font that is not embedded is drawn by every viewer with its own substitute: only safe for plain ASCII
+        if (!font.isEmbedded && text.any { it.code > 126 }) return false
+        for (line in text.split('\n')) {
+            if (line.isEmpty()) continue
+            val bytes = font.encode(line)
+            val ins = java.io.ByteArrayInputStream(bytes)
+            while (ins.available() > 0) {
+                val code = font.readCode(ins)
+                if (font is com.tom_roush.pdfbox.pdmodel.font.PDVectorFont && !font.hasGlyph(code)) return false
+            }
+        }
+        return true
     }
 
     // ------------------------------------------------------------------ Edit Form (structure)
@@ -307,12 +357,8 @@ object FormEngine {
 
     private fun refreshAppearance(d: PDDocument, form: PDAcroForm, f: PDTerminalField) {
         when (f) {
-            is PDTextField -> runCatching { f.setValue(f.value ?: "") }.recoverCatching {
-                val fn = PdfTools.unicodeFormFont(d, form)
-                val size = Regex("([0-9.]+)\\s+Tf").find(f.defaultAppearance ?: "")?.groupValues?.get(1) ?: "0"
-                f.defaultAppearance = "/${fn.name} $size Tf 0 g"; f.setValue(f.value ?: "")
-            }
-            is PDChoice -> runCatching { if (f.value.isNotEmpty()) f.setValue(f.value) }
+            is PDTextField -> runCatching { setText(d, form, f, f.value ?: "") }
+            is PDChoice -> runCatching { if (f.value.isNotEmpty()) choiceUnicode(d, form, f) { f.setValue(f.value) } }
             else -> Unit // check boxes / radio buttons: their appearance BBox is scaled onto the new /Rect by every viewer
         }
     }

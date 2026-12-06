@@ -6,7 +6,7 @@ name: Build, test, sign
 # with the SIGNUM key (never with a debug key). Credentials are read from secrets and never printed.
 on:
   push:
-    branches: ["**", "!release-1.2.2-smart-workflow", "!release-1.2.3", "!ci-evidence/**"]
+    branches: ["**", "!release-1.2.2-smart-workflow", "!release-1.2.3", "!release-1.2.4", "!ci-evidence/**"]
     tags: ["v*"]
   workflow_dispatch:
     inputs:
@@ -112,6 +112,17 @@ jobs:
           mkdir -p dist
           PYTHONIOENCODING=utf-8 python3 tools/verify_form_outputs.py app/build/test-output | tee dist/FORM_READER_CHECK.txt
 
+      - name: Independent renderer check of Unicode outputs (PDFium, no system fonts)
+        id: unicodecheck
+        continue-on-error: true
+        run: |
+          python3 -m pip install --quiet --disable-pip-version-check pypdfium2 || python3 -m pip install --quiet --user pypdfium2
+          mkdir -p dist
+          # the unfixed fixtures are checked too: they must still reproduce the defect, which proves the check works
+          cp app/src/test/resources/fixtures/unicode/U1_type1_differences.pdf app/src/test/resources/fixtures/unicode/U3_type0_identity.pdf app/build/test-output/unicode/
+          PYTHONIOENCODING=utf-8 python3 tools/verify_unicode_outputs.py app/build/test-output/unicode --expect-fail U1_type1_differences.pdf U3_type0_identity.pdf | tee dist/UNICODE_RENDER_CHECK.txt
+          exit ${PIPESTATUS[0]}
+
       - name: Validate synthetic PDF/A positive and negative controls offline
         timeout-minutes: 15
         run: bash tools/test_archive_validation.sh
@@ -172,7 +183,7 @@ jobs:
           VER=$("$ANDROID_HOME/build-tools/$BT/aapt2" dump badging "$APK" | sed -n "s/.*versionName='\([^']*\)'.*/\1/p" | head -1)
           if [ "$SIGNED" = "yes" ]; then NAME="SIGNUM-PDF-v$VER-TEST.apk"; else NAME="SIGNUM-PDF-v$VER-TEST-debugkey.apk"; fi
           # STABLE only for main or a v* tag, SIGNUM-signed, all engine tests passed (device tests gate the release job)
-          if [ "$SIGNED" = "yes" ] && [ "${{ steps.tests.outcome }}" = "success" ] && [ "${{ steps.lint.outputs.errors }}" = "0" ] && [ "${{ steps.formcheck.outcome }}" = "success" ] && { [[ "$GITHUB_REF" == refs/tags/v* ]] || [ "$GITHUB_REF" = "refs/heads/main" ]; }; then NAME="SIGNUM-PDF-v$VER-STABLE.apk"; fi
+          if [ "$SIGNED" = "yes" ] && [ "${{ steps.tests.outcome }}" = "success" ] && [ "${{ steps.lint.outputs.errors }}" = "0" ] && [ "${{ steps.formcheck.outcome }}" = "success" ] && [ "${{ steps.unicodecheck.outcome }}" = "success" ] && { [[ "$GITHUB_REF" == refs/tags/v* ]] || [ "$GITHUB_REF" = "refs/heads/main" ]; }; then NAME="SIGNUM-PDF-v$VER-STABLE.apk"; fi
           ZA="$ANDROID_HOME/build-tools/$BT/zipalign"
           if { "$ZA" 2>&1 || true; } | grep -q -- "-P <pagesize"; then "$ZA" -c -P 16 -v 4 "$APK" > dist/ZIPALIGN.txt
           else
@@ -356,6 +367,13 @@ jobs:
         run: |
           cd baseline-122 && sha256sum -c SHA256SUMS.txt
           grep -q "c62672aa3282d152ccdc62426bce3e01822f7ed0a68ce8ee831bf7baf600929b" APKSIGNER_VERIFY.txt
+      - name: 1.2.3 upgrade baseline (TEST build of run 191, kept on the laptop)
+        if: runner.os == 'Windows'
+        continue-on-error: true
+        run: |
+          mkdir -p baseline-123
+          cp /c/SIGNUM-builds/run-191/SIGNUM-PDF-v1.2.3-TEST.apk /c/SIGNUM-builds/run-191/SHA256SUMS.txt baseline-123/
+          cd baseline-123 && sha256sum -c SHA256SUMS.txt
       - name: Build test APKs
         run: gradle assembleDebug assembleDebugAndroidTest --no-daemon
       - name: Run on emulator (API 34, x86_64)

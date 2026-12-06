@@ -333,7 +333,7 @@ object PdfTools {
                 PDPageContentStream(d, page).use { cs ->
                     cs.beginText(); cs.setFont(font, fontSize); cs.setLeading(leading)
                     cs.newLineAtOffset(margin, page0.height - margin - fontSize)
-                    chunk.forEach { cs.showText(it); cs.newLine() }
+                    chunk.forEach { cs.showText(TextShaping.visual(it)); cs.newLine() }
                     cs.endText()
                 }
             }
@@ -488,17 +488,11 @@ object PdfTools {
                     when (f) {
                         is PDCheckBox -> if (v == "true") f.check() else f.unCheck()
                         is PDRadioButton -> if (v.isNotEmpty()) f.setValue(v)
-                        is PDChoice -> f.setValue(v)
-                        is PDTextField -> f.setValue(v)
+                        is PDChoice -> FormEngine.choiceUnicode(d, form, f) { f.setValue(v) }
+                        // keeps every character: the field font when it can draw them, else the embedded Unicode font
+                        is PDTextField -> FormEngine.setText(d, form, f, v)
                         else -> Unit
                     }
-                }.recoverCatching {
-                    // the field's font cannot show a character (e.g. ć in Helvetica): use the embedded Unicode font
-                    if (f !is PDTextField) throw it
-                    val fn = unicodeFormFont(d, form)
-                    val size = Regex("([0-9.]+)\\s+Tf").find(f.defaultAppearance ?: "")?.groupValues?.get(1) ?: "0"
-                    f.defaultAppearance = "/${fn.name} $size Tf 0 g"
-                    f.setValue(v)
                 }.onFailure { failed += name }
             }
             runCatching { FormData.recalculate(d) }
@@ -631,7 +625,7 @@ object PdfTools {
                     cs.setNonStrokingColor(((color shr 16) and 255) / 255f, ((color shr 8) and 255) / 255f, (color and 255) / 255f)
                     cs.beginText(); cs.setFont(font, sizePt)
                     cs.setTextMatrix(Matrix(u[0], u[1], v[0], v[1], ox, oy))
-                    cs.showText(txt)
+                    cs.showText(TextShaping.visual(txt))
                     cs.endText()
                 }
                 cs.restoreGraphicsState()
@@ -668,7 +662,7 @@ object PdfTools {
                     cs.setFont(font, size)
                     cs.setHorizontalScaling(if (natural > 0) (l.box.width / natural * 100f).coerceIn(20f, 400f) else 100f)
                     cs.setTextMatrix(Matrix(u[0], u[1], v[0], v[1], o[0], o[1]))
-                    cs.showText(txt)
+                    cs.showText(TextShaping.visual(txt))
                 }
                 cs.endText()
             }
@@ -693,7 +687,7 @@ object PdfTools {
                         val size = (l.box.height * 0.8f).coerceIn(4f, 72f)
                         cs.setFont(font, size)
                         cs.setTextMatrix(Matrix(1f, 0f, 0f, 1f, l.box.left, g.height - l.box.bottom + l.box.height * 0.18f))
-                        cs.showText(txt)
+                        cs.showText(TextShaping.visual(txt))
                     }
                     cs.endText()
                 }
@@ -1126,7 +1120,7 @@ object PdfTools {
      * widgets with their current values) is painted into the page, or null when the file has none.
      */
     fun displayCopy(src: File): File? = PdfEngine.withDoc(src) { d ->
-        var any = false
+        var any = missingAppearances(d) > 0
         for (page in d.pages) {
             val annots = runCatching { page.annotations }.getOrDefault(emptyList())
             val drawable = annots.filter { it.subtype != "Link" && it.subtype != "Popup" && !it.isHidden && !it.isNoView && it.normalAppearanceStream != null }
@@ -1136,11 +1130,44 @@ object PdfTools {
             }
             page.annotations = annots.filter { it.subtype == "Link" }
         }
+        // P0 Unicode: not-embedded fonts get a full Unicode substitute so č, ć, đ, Cyrillic … are not dropped
+        if (FontFallback.substitute(d) > 0) any = true
         if (!any) return@withDoc null
         if (d.isEncrypted) d.isAllSecurityToBeRemoved = true
         val out = File(src.parentFile, src.nameWithoutExtension + ".view" + System.nanoTime() + ".pdf")
         d.save(out)
         out
+    }
+
+    /**
+     * View copy only: text and choice fields that have a value but no appearance (or a form that asks viewers to
+     * build them, NeedAppearances) get one, as Acrobat does when it opens the file. A field font that cannot show a
+     * character falls back to the embedded Unicode font. Returns the number of fields given an appearance.
+     */
+    internal fun missingAppearances(d: PDDocument): Int {
+        val form = runCatching { d.documentCatalog.acroForm }.getOrNull() ?: return 0
+        val need = runCatching { form.needAppearances }.getOrDefault(false)
+        var n = 0
+        val fields = runCatching { form.fieldTree.toList() }.getOrDefault(emptyList())
+        val todo = fields.filter { f ->
+            (f is com.tom_roush.pdfbox.pdmodel.interactive.form.PDTextField || f is com.tom_roush.pdfbox.pdmodel.interactive.form.PDChoice) &&
+                (f as com.tom_roush.pdfbox.pdmodel.interactive.form.PDTerminalField).let { t ->
+                    t.valueAsString.isNotEmpty() && (need || t.widgets.any { it.normalAppearanceStream == null })
+                }
+        }
+        if (todo.isEmpty()) return 0
+        form.needAppearances = false
+        for (f in todo) {
+            val ok = runCatching {
+                when (f) {
+                    is com.tom_roush.pdfbox.pdmodel.interactive.form.PDTextField -> FormEngine.setText(d, form, f, f.value ?: "")
+                    is com.tom_roush.pdfbox.pdmodel.interactive.form.PDChoice -> FormEngine.choiceUnicode(d, form, f) { f.setValue(f.value) }
+                    else -> Unit
+                }
+            }.isSuccess
+            if (ok) n++
+        }
+        return n
     }
 
     // ------------------------------------------------------------------ make nested text editable

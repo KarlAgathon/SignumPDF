@@ -182,7 +182,7 @@ object XlsxToPdf {
                             val tx = if (cell.right) xs[i] + cw - pad - tw else xs[i] + pad
                             cs.beginText(); cs.setFont(c.font(st), fontSize); cs.setNonStrokingColor(0f, 0f, 0f)
                             cs.newLineAtOffset(tx, size.height - y - rowH + pad + fontSize * 0.25f)
-                            cs.showText(c.safe(txt)); cs.endText()
+                            cs.showText(io.github.karlagathon.signumpdf.pdf.TextShaping.visual(c.safe(txt))); cs.endText()
                         }
                         y += rowH
                     }

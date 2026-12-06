@@ -150,7 +150,7 @@ object Redactor {
                         cs.setFont(font, size)
                         cs.setHorizontalScaling(if (natural > 0f && span > 0f) (span / natural * 100f).coerceIn(10f, 500f) else 100f)
                         cs.setTextMatrix(Matrix(ux, uy, vx, vy, t[4], t[5]))
-                        cs.showText(txt)
+                        cs.showText(TextShaping.visual(txt))
                     }
                     cs.endText()
                 }

@@ -1271,7 +1271,7 @@ internal fun SpeedDialButton(
         verticalArrangement = Arrangement.spacedBy(3.dp),
     ) {
         Icon(icon, null, tint = tint, modifier = Modifier.size(28.dp))
-        Text(label, color = tint, fontSize = 14.sp, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+        io.github.karlagathon.signumpdf.ui.components.AdaptiveLabel(label, tint, Modifier.fillMaxWidth().padding(horizontal = 2.dp))
     }
 }
 

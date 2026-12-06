@@ -136,7 +136,7 @@ class PdfComposer(val doc: PDDocument) {
                 cs.setFont(font(st), st.size)
                 cs.setNonStrokingColor(((c shr 16) and 255) / 255f, ((c shr 8) and 255) / 255f, (c and 255) / 255f)
                 cs.setTextMatrix(Matrix(1f, 0f, if (st.italic) 0.2f else 0f, 1f, cx, baseline))
-                cs.showText(safe(p.text))
+                cs.showText(io.github.karlagathon.signumpdf.pdf.TextShaping.visual(safe(p.text)))
                 cs.endText()
                 if (st.underline) {
                     cs.setStrokingColor(((c shr 16) and 255) / 255f, ((c shr 8) and 255) / 255f, (c and 255) / 255f)

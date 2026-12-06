@@ -58,7 +58,7 @@ object PdfExtra {
                     cs.setNonStrokingColor(0.15f, 0.15f, 0.15f)
                     cs.beginText(); cs.setFont(font, fontSize)
                     cs.setTextMatrix(Matrix(u[0], u[1], v[0], v[1], o[0], o[1]))
-                    cs.showText(t); cs.endText()
+                    cs.showText(TextShaping.visual(t)); cs.endText()
                     cs.restoreGraphicsState()
                 }
             }

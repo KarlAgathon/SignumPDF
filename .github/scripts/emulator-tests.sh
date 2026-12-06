@@ -19,7 +19,7 @@ adb logcat -c || true
 # ---------------------------------------------------------------- 1) instrumented end-to-end tests (debug variant)
 adb install -r app/build/outputs/apk/debug/app-debug.apk
 adb install -r app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
-adb shell am instrument -w -r -e class io.github.karlagathon.signumpdf.DeviceSmokeTest,io.github.karlagathon.signumpdf.InteractionTest,io.github.karlagathon.signumpdf.Release111Test,io.github.karlagathon.signumpdf.Release123FormTest,io.github.karlagathon.signumpdf.Release123PerfTest \
+adb shell am instrument -w -r -e class io.github.karlagathon.signumpdf.DeviceSmokeTest,io.github.karlagathon.signumpdf.InteractionTest,io.github.karlagathon.signumpdf.Release111Test,io.github.karlagathon.signumpdf.Release123FormTest,io.github.karlagathon.signumpdf.Release123PerfTest,io.github.karlagathon.signumpdf.Release124UnicodeTest \
   "$DBG.test/androidx.test.runner.AndroidJUnitRunner" > "$OUT/instrumentation.txt" 2>&1
 cat "$OUT/instrumentation.txt" | grep -E "INSTRUMENTATION_STATUS: (test|stack)=|INSTRUMENTATION_STATUS_CODE|OK \(|FAILURES|Tests run" | head -80
 if ! grep -q "^OK (" "$OUT/instrumentation.txt"; then echo "::error::Instrumented device tests failed"; FAIL=1; fi
@@ -85,6 +85,9 @@ if [ -n "$RAPK" ]; then
   if [ "$TARGET_VERSION" != "1.2.2" ] && [ -f baseline-122/SIGNUM-PDF-v1.2.2-TEST.apk ]; then   # 1.2.3+: update from installed 1.2.2
     check_upgrade baseline-122/SIGNUM-PDF-v1.2.2-TEST.apk 1.2.2 "$OUT/upgrade-122.txt"
   fi
+  if [ -f baseline-123/SIGNUM-PDF-v1.2.3-TEST.apk ]; then   # 1.2.4: signed update from the 1.2.3 build
+    check_upgrade baseline-123/SIGNUM-PDF-v1.2.3-TEST.apk 1.2.3 "$OUT/upgrade-123.txt"
+  fi
 fi
 # ---------------------------------------------------------------- 1c) 1.2.3 item 13: cold start + memory, 1.2.2 baseline vs now
 perf_app() {
@@ -102,6 +105,7 @@ perf_app() {
 }
 if [ -n "$RAPK" ]; then
   [ -f baseline-122/SIGNUM-PDF-v1.2.2-TEST.apk ] && perf_app "1.2.2 (baseline)" baseline-122/SIGNUM-PDF-v1.2.2-TEST.apk
+  [ -f baseline-123/SIGNUM-PDF-v1.2.3-TEST.apk ] && perf_app "1.2.3 (baseline)" baseline-123/SIGNUM-PDF-v1.2.3-TEST.apk
   perf_app "$TARGET_VERSION" "$RAPK"
 fi
 if [ -n "$RAPK" ]; then

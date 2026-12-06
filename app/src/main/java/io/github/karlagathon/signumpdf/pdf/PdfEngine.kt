@@ -52,6 +52,9 @@ object PdfEngine {
     private lateinit var app: Context
     fun init(ctx: Context) { app = ctx.applicationContext }
 
+    /** A file from the app's assets (bundled fonts). */
+    fun asset(path: String): InputStream = app.assets.open(path)
+
     fun fontStream(bold: Boolean = false): InputStream =
         app.assets.open(if (bold) "fonts/DejaVuSans-Bold.ttf" else "fonts/DejaVuSans.ttf")
 
@@ -413,7 +416,10 @@ object PdfEngine {
                     throw UnsupportedEditException("selected font cannot safely fit in the original line")
                 }
             }
-            val native = if (format == null && !scanned && glyphs.all { it.font === font }) encodeNative(font, newText) else null
+            // P0 Unicode: a font that is not embedded is only kept for characters the line already showed; new
+            // non-ASCII characters (č, ć, Cyrillic …) are written with an embedded font so every viewer can draw them
+            val notEmbeddedNewChars = !runCatching { font.isEmbedded }.getOrDefault(true) && newText.any { it.code > 126 && it !in oldText }
+            val native = if (format == null && !scanned && !notEmbeddedNewChars && glyphs.all { it.font === font }) encodeNative(font, newText) else null
             if (strictNative && (native == null || opIndices.size != 1 || !run.first.unicodeComplete ||
                     font.getStringWidth(newText) > font.getStringWidth(oldText) + 1f)) {
                 throw UnsupportedEditException("original font or space cannot safely represent replacement")
@@ -447,7 +453,7 @@ object PdfEngine {
                         setFill(cs, format?.color ?: if (scanned) 0xFF000000.toInt() else f.color)
                         if (styledRange == null || format == null) {
                             cs.setTextMatrix(Matrix(m[0] * k, m[1] * k, m[2] * k, m[3] * k, m[4], m[5]))
-                            cs.showText(newText)
+                            cs.showText(TextShaping.visual(newText))
                         } else {
                             // prefix / formatted part / suffix in one line; the text matrix advances after each part
                             val fs = kotlin.math.hypot(m[2].toDouble(), m[3].toDouble()).toFloat().coerceAtLeast(0.01f)
@@ -458,7 +464,7 @@ object PdfEngine {
                                 if (part.isEmpty()) return@forEach
                                 cs.setFont(if (fmt) boldFont else newFont, fs * (if (fmt) format.sizeFactor else 1f))
                                 setFill(cs, if (fmt) (format.color ?: if (scanned) 0xFF000000.toInt() else f.color) else if (scanned) 0xFF000000.toInt() else f.color)
-                                cs.showText(part)
+                                cs.showText(TextShaping.visual(part))
                             }
                         }
                         cs.endText()
@@ -637,8 +643,12 @@ object PdfEngine {
                             setFill(cs, o.color)
                             lines.forEachIndexed { i, line ->
                                 val down = o.h - (o.fontSize * 1.0f + i * o.fontSize * 1.25f) // from bottom-left upwards
-                                cs.setTextMatrix(Matrix(u[0], u[1], u[2], u[3], u[4] + u[2] * down + u[0] * 2f, u[5] + u[3] * down + u[1] * 2f))
-                                cs.showText(line)
+                                val shown = TextShaping.visual(line)
+                                // right-to-left paragraphs (Arabic) start at the right edge of the box
+                                val across = if (TextShaping.isRtlParagraph(line))
+                                    (o.w - 2f - runCatching { font.getStringWidth(shown) / 1000f * o.fontSize }.getOrDefault(0f)).coerceAtLeast(2f) else 2f
+                                cs.setTextMatrix(Matrix(u[0], u[1], u[2], u[3], u[4] + u[2] * down + u[0] * across, u[5] + u[3] * down + u[1] * across))
+                                cs.showText(shown)
                             }
                             cs.endText()
                             if (o.underline) {
