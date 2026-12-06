@@ -604,7 +604,7 @@ private fun RefineScreen(region: Bitmap, back: () -> Unit, done: () -> Unit, kin
                 }
             }
             result?.issues?.takeIf { it.isNotEmpty() }?.let { iss ->
-                Text(iss.joinToString("\n") { issueText(it) }, color = c.error, modifier = Modifier.testTag("sig_issues"))
+                Text(iss.map { stringResource(issueRes(it)) }.joinToString("\n"), color = c.error, modifier = Modifier.testTag("sig_issues"))
             }
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.horizontalScroll(rememberScrollState())) {
                 SButton(stringResource(R.string.sig_brush_off), { brush = 0 }, selected = brush == 0)
@@ -637,7 +637,7 @@ private fun RefineScreen(region: Bitmap, back: () -> Unit, done: () -> Unit, kin
     if (confirmIssues) SignumDialog(stringResource(R.string.sig_issues_title), { confirmIssues = false }, stringResource(R.string.sig_save_anyway), {
         confirmIssues = false; result?.let { save(it, name, kind, done) }
     }, dismissLabel = stringResource(R.string.sig_keep_refining)) {
-        Text(result?.issues.orEmpty().joinToString("\n") { issueText(it) } + "\n\n" + stringResource(R.string.sig_issues_text), color = c.text)
+        Text(result?.issues.orEmpty().map { stringResource(issueRes(it)) }.joinToString("\n") + "\n\n" + stringResource(R.string.sig_issues_text), color = c.text)
     }
 }
 
@@ -661,8 +661,7 @@ private fun applyBrush(a: FloatArray, p: SigExtract.Prepared, centre: Offset, r:
     }
 }
 
-@Composable
-private fun issueText(i: SigExtract.Issue): String = stringResource(when (i) {
+private fun issueRes(i: SigExtract.Issue): Int = (when (i) {
     SigExtract.Issue.EMPTY -> R.string.sig_issue_empty
     SigExtract.Issue.CLIPPED -> R.string.sig_issue_clipped
     SigExtract.Issue.LOW_CONTRAST -> R.string.sig_issue_low_contrast
