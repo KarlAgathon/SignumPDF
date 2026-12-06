@@ -21,6 +21,20 @@ internal val languageChoices = listOf(
     LanguageChoice("en", R.string.lang_en, R.drawable.language_en),
     LanguageChoice("hr", R.string.lang_hr, R.drawable.language_hr),
     LanguageChoice("sr-Cyrl", R.string.lang_sr, R.drawable.language_rs),
+    // 1.2.3: 13 more UI languages, alphabetical by their own name; globe icon instead of a flag
+    LanguageChoice("bg", R.string.lang_bg),
+    LanguageChoice("da", R.string.lang_da),
+    LanguageChoice("es", R.string.lang_es),
+    LanguageChoice("fr", R.string.lang_fr),
+    LanguageChoice("it", R.string.lang_it),
+    LanguageChoice("pl", R.string.lang_pl),
+    LanguageChoice("ro", R.string.lang_ro),
+    LanguageChoice("ru", R.string.lang_ru),
+    LanguageChoice("sl", R.string.lang_sl),
+    LanguageChoice("fi", R.string.lang_fi),
+    LanguageChoice("sv", R.string.lang_sv),
+    LanguageChoice("tr", R.string.lang_tr),
+    LanguageChoice("ar", R.string.lang_ar),
 )
 
 @Composable

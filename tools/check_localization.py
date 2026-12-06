@@ -9,6 +9,9 @@ import xml.etree.ElementTree as ET
 
 ROOT = Path(__file__).resolve().parents[1] / "app/src/main/res"
 LOCALES = ("values-hr", "values-bs", "values-de", "values-b+sr+Cyrl")
+# 1.2.3: every other translated folder is checked as well (18 UI languages)
+LOCALES = LOCALES + tuple(sorted(p.parent.name for p in ROOT.glob("values-*/strings.xml")
+                                 if p.parent.name not in LOCALES))
 FORMAT = re.compile(r"%(?:\d+\$[-+0# ,(]*\d*(?:\.\d+)?[a-zA-Z]|%)")
 CORRUPTION = re.compile(r"[¦]|~@|(?<=[а-яА-ЯёЁ])[›‹]\s*[а-яА-ЯёЁ]|\\@ info")
 errors = []

@@ -1213,4 +1213,17 @@
     <string name="info_security_none">Нема</string>
     <string name="info_fields">Поља обрасца</string>
     <string name="info_signatures">Дигитални потписи</string>
+    <string name="lang_tr">Türkçe</string>
+    <string name="lang_ar">العربية</string>
+    <string name="lang_es">Español</string>
+    <string name="lang_ru">Русский</string>
+    <string name="lang_it">Italiano</string>
+    <string name="lang_bg">Български</string>
+    <string name="lang_ro">Română</string>
+    <string name="lang_fr">Français</string>
+    <string name="lang_pl">Polski</string>
+    <string name="lang_sl">Slovenščina</string>
+    <string name="lang_da">Dansk</string>
+    <string name="lang_fi">Suomi</string>
+    <string name="lang_sv">Svenska</string>
 </resources>

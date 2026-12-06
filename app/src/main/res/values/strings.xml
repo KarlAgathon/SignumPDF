@@ -194,7 +194,7 @@
     <string name="landscape">Landscape</string>
     <string name="lang_de">Deutsch</string>
     <string name="lang_en">English</string>
-    <string name="lang_follows_system">The app follows the system language (Bosnian, German or English).</string>
+    <string name="lang_follows_system">The app uses the system language when it is supported.</string>
     <string name="lang_system">System</string>
     <string name="language">Language</string>
     <string name="layout_uncertain">Layout uncertain – view original page</string>
@@ -1214,4 +1214,17 @@
     <string name="info_security_none">None</string>
     <string name="info_fields">Form fields</string>
     <string name="info_signatures">Digital signatures</string>
+    <string name="lang_tr">Türkçe</string>
+    <string name="lang_ar">العربية</string>
+    <string name="lang_es">Español</string>
+    <string name="lang_ru">Русский</string>
+    <string name="lang_it">Italiano</string>
+    <string name="lang_bg">Български</string>
+    <string name="lang_ro">Română</string>
+    <string name="lang_fr">Français</string>
+    <string name="lang_pl">Polski</string>
+    <string name="lang_sl">Slovenščina</string>
+    <string name="lang_da">Dansk</string>
+    <string name="lang_fi">Suomi</string>
+    <string name="lang_sv">Svenska</string>
 </resources>

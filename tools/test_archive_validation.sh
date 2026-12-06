@@ -26,6 +26,9 @@ case "$(uname -s)" in
   <com.izforge.izpack.panels.finish.FinishPanel id="finish"/>
 </AutomatedInstallation>
 XML
+    # An interrupted earlier install can leave its installer running and its lock file behind.
+    powershell -NoProfile -NonInteractive -Command "Get-CimInstance Win32_Process -Filter \"Name='java.exe'\" | Where-Object { \$_.CommandLine -like '*verapdf*' } | ForEach-Object { Stop-Process -Id \$_.ProcessId -Force }" || true
+    rm -f "$(cygpath -u "${TEMP:-$TMP}")"/iz-*.tmp 2>/dev/null || true
     timeout 600 "$work/verapdf-greenfield-1.28.2/verapdf-install.bat" "$(cygpath -w "$work/auto-install.xml")" < /dev/null
     cli="$work/cli/verapdf.bat" ;;
   *)
