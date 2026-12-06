@@ -129,6 +129,7 @@ jobs:
       - name: Verify signature, checksum, package info
         id: out
         run: |
+          [ "$RUNNER_OS" = "Windows" ] && set -x   # laptop runner: trace this step
           APK=$(ls app/build/outputs/apk/release/*.apk | head -1)
           BT=$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -1)
           SIGNER="$ANDROID_HOME/build-tools/$BT/apksigner"; [ -f "$SIGNER.bat" ] && SIGNER="$SIGNER.bat"
