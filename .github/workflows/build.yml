@@ -9,6 +9,16 @@ on:
     branches: ["**", "!release-1.2.2-smart-workflow", "!ci-evidence/**"]
     tags: ["v*"]
   workflow_dispatch:
+    inputs:
+      runner:
+        description: "Where to build: laptop (self-hosted, free) or github (hosted, uses minutes)"
+        type: choice
+        options: [laptop, github]
+        default: laptop
+      emulator:
+        description: "Run the emulator device tests"
+        type: boolean
+        default: true
 
 concurrency:
   group: build-${{ github.ref }}
@@ -18,15 +28,38 @@ permissions:
   contents: write
   actions: read
 
+# All `run:` steps are bash. On the Windows laptop runner this is Git Bash (see "Windows runner paths").
+defaults:
+  run:
+    shell: bash
+
 jobs:
   build:
-    runs-on: ubuntu-latest
-    timeout-minutes: 60
+    runs-on: ${{ (github.event_name == 'workflow_dispatch' && inputs.runner == 'github') && 'ubuntu-latest' || fromJSON('["self-hosted","signum"]') }}
+    timeout-minutes: 90
     outputs:
       apk: ${{ steps.out.outputs.name }}
       signed: ${{ steps.out.outputs.signed }}
     steps:
+      - name: Windows runner paths (Git Bash, Android SDK)
+        if: runner.os == 'Windows'
+        shell: powershell
+        run: |
+          Add-Content -Encoding ascii $env:GITHUB_PATH "C:\Program Files\Git\usr\bin"
+          Add-Content -Encoding ascii $env:GITHUB_PATH "C:\Program Files\Git\bin"
+          $sdk = ($env:LOCALAPPDATA + '\Android\Sdk') -replace '\\','/'
+          Add-Content -Encoding ascii $env:GITHUB_ENV "ANDROID_HOME=$sdk"
+          Add-Content -Encoding ascii $env:GITHUB_ENV "ANDROID_SDK_ROOT=$sdk"
       - uses: actions/checkout@v5
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: python3 alias (Windows)
+        if: runner.os == 'Windows'
+        run: |
+          d="$RUNNER_TEMP/py3"; mkdir -p "$d"
+          printf '#!/bin/sh\nexec python "$@"\n' > "$d/python3"
+          echo "$d" >> "$GITHUB_PATH"
       - uses: actions/setup-java@v5
         with:
           distribution: temurin
@@ -97,8 +130,9 @@ jobs:
         run: |
           APK=$(ls app/build/outputs/apk/release/*.apk | head -1)
           BT=$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -1)
+          SIGNER="$ANDROID_HOME/build-tools/$BT/apksigner"; [ -f "$SIGNER.bat" ] && SIGNER="$SIGNER.bat"
           mkdir -p dist
-          "$ANDROID_HOME/build-tools/$BT/apksigner" verify --verbose --print-certs "$APK" > dist/APKSIGNER_VERIFY.txt
+          "$SIGNER" verify --verbose --print-certs "$APK" > dist/APKSIGNER_VERIFY.txt
           cat dist/APKSIGNER_VERIFY.txt
           SIGNED=no
           if [ "$KEY" = "yes" ]; then
@@ -150,11 +184,21 @@ jobs:
   # Instrumented smoke tests + real screenshots on an emulator, using the same release-signed build type.
   emulator:
     needs: build
-    if: always() && needs.build.result != 'cancelled' && needs.build.outputs.apk != ''
-    runs-on: ubuntu-latest
-    timeout-minutes: 60
+    if: always() && needs.build.result != 'cancelled' && needs.build.outputs.apk != '' && (github.event_name != 'workflow_dispatch' || inputs.emulator)
+    runs-on: ${{ (github.event_name == 'workflow_dispatch' && inputs.runner == 'github') && 'ubuntu-latest' || fromJSON('["self-hosted","signum"]') }}
+    timeout-minutes: 90
     steps:
+      - name: Windows runner paths (Git Bash, Android SDK)
+        if: runner.os == 'Windows'
+        shell: powershell
+        run: |
+          Add-Content -Encoding ascii $env:GITHUB_PATH "C:\Program Files\Git\usr\bin"
+          Add-Content -Encoding ascii $env:GITHUB_PATH "C:\Program Files\Git\bin"
+          $sdk = ($env:LOCALAPPDATA + '\Android\Sdk') -replace '\\','/'
+          Add-Content -Encoding ascii $env:GITHUB_ENV "ANDROID_HOME=$sdk"
+          Add-Content -Encoding ascii $env:GITHUB_ENV "ANDROID_SDK_ROOT=$sdk"
       - name: Free disk space for the emulator
+        if: runner.os == 'Linux'
         run: |
           sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/share/boost /usr/local/lib/android/sdk/ndk /usr/local/.ghcup /opt/hostedtoolcache/CodeQL /opt/hostedtoolcache/go /opt/hostedtoolcache/PyPy || true
           df -h / | tail -1
@@ -166,7 +210,17 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: "8.9"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: python3 alias (Windows)
+        if: runner.os == 'Windows'
+        run: |
+          d="$RUNNER_TEMP/py3"; mkdir -p "$d"
+          printf '#!/bin/sh\nexec python "$@"\n' > "$d/python3"
+          echo "$d" >> "$GITHUB_PATH"
       - name: Enable KVM
+        if: runner.os == 'Linux'
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
@@ -248,6 +302,7 @@ jobs:
       - name: Build test APKs
         run: gradle assembleDebug assembleDebugAndroidTest --no-daemon
       - name: Run on emulator (API 34, x86_64)
+        if: runner.os == 'Linux'
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 34
@@ -260,6 +315,9 @@ jobs:
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back emulated
           script: bash .github/scripts/emulator-tests.sh
+      - name: Run on the laptop emulator (API 34, x86_64)
+        if: runner.os == 'Windows'
+        run: bash .github/scripts/emulator-windows.sh
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -270,8 +328,17 @@ jobs:
   private-test-apk:
     needs: [build, emulator]
     if: (github.ref_name == 'codex/1.2.0-integrated' || github.ref_name == 'codex/1.2.1-workflow-enhancements' || github.ref_name == 'codex/1.2.1-scanner-quality') && needs.build.outputs.signed == 'yes'
-    runs-on: ubuntu-latest
+    runs-on: ${{ (github.event_name == 'workflow_dispatch' && inputs.runner == 'github') && 'ubuntu-latest' || fromJSON('["self-hosted","signum"]') }}
     steps:
+      - name: Windows runner paths (Git Bash, Android SDK)
+        if: runner.os == 'Windows'
+        shell: powershell
+        run: |
+          Add-Content -Encoding ascii $env:GITHUB_PATH "C:\Program Files\Git\usr\bin"
+          Add-Content -Encoding ascii $env:GITHUB_PATH "C:\Program Files\Git\bin"
+          $sdk = ($env:LOCALAPPDATA + '\Android\Sdk') -replace '\\','/'
+          Add-Content -Encoding ascii $env:GITHUB_ENV "ANDROID_HOME=$sdk"
+          Add-Content -Encoding ascii $env:GITHUB_ENV "ANDROID_SDK_ROOT=$sdk"
       - uses: actions/download-artifact@v4
         with:
           name: signum-pdf-${{ github.run_number }}
@@ -290,8 +357,17 @@ jobs:
   evidence:
     needs: [build, emulator]
     if: always() && needs.build.outputs.apk != ''
-    runs-on: ubuntu-latest
+    runs-on: ${{ (github.event_name == 'workflow_dispatch' && inputs.runner == 'github') && 'ubuntu-latest' || fromJSON('["self-hosted","signum"]') }}
     steps:
+      - name: Windows runner paths (Git Bash, Android SDK)
+        if: runner.os == 'Windows'
+        shell: powershell
+        run: |
+          Add-Content -Encoding ascii $env:GITHUB_PATH "C:\Program Files\Git\usr\bin"
+          Add-Content -Encoding ascii $env:GITHUB_PATH "C:\Program Files\Git\bin"
+          $sdk = ($env:LOCALAPPDATA + '\Android\Sdk') -replace '\\','/'
+          Add-Content -Encoding ascii $env:GITHUB_ENV "ANDROID_HOME=$sdk"
+          Add-Content -Encoding ascii $env:GITHUB_ENV "ANDROID_SDK_ROOT=$sdk"
       - uses: actions/download-artifact@v4
         with:
           name: signum-pdf-${{ github.run_number }}
@@ -315,8 +391,17 @@ jobs:
   release:
     needs: [build, emulator]
     if: startsWith(github.ref, 'refs/tags/v') && needs.build.outputs.signed == 'yes'
-    runs-on: ubuntu-latest
+    runs-on: ${{ (github.event_name == 'workflow_dispatch' && inputs.runner == 'github') && 'ubuntu-latest' || fromJSON('["self-hosted","signum"]') }}
     steps:
+      - name: Windows runner paths (Git Bash, Android SDK)
+        if: runner.os == 'Windows'
+        shell: powershell
+        run: |
+          Add-Content -Encoding ascii $env:GITHUB_PATH "C:\Program Files\Git\usr\bin"
+          Add-Content -Encoding ascii $env:GITHUB_PATH "C:\Program Files\Git\bin"
+          $sdk = ($env:LOCALAPPDATA + '\Android\Sdk') -replace '\\','/'
+          Add-Content -Encoding ascii $env:GITHUB_ENV "ANDROID_HOME=$sdk"
+          Add-Content -Encoding ascii $env:GITHUB_ENV "ANDROID_SDK_ROOT=$sdk"
       - uses: actions/checkout@v5
       - uses: actions/download-artifact@v4
         with:
@@ -327,7 +412,12 @@ jobs:
           name: signum-pdf-emulator-${{ github.run_number }}
           path: emu-out
       - name: Package screenshots
+        if: runner.os == 'Linux'
         run: cd emu-out && zip -qr ../dist/SCREENSHOTS.zip screenshots || true
+      - name: Package screenshots (Windows)
+        if: runner.os == 'Windows'
+        shell: powershell
+        run: Compress-Archive -Force -Path emu-out/screenshots -DestinationPath dist/SCREENSHOTS.zip
       - uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ github.ref_name }}

@@ -1,0 +1,2 @@
+# Keep every file byte-identical on Windows and Linux checkouts (the laptop runner is Windows).
+* -text
