@@ -11,6 +11,10 @@ NEW
   You review every value, can change, exclude or add fields, and only Apply writes them. Values stay normal
   editable text (move, resize, font, colour, delete); one Undo removes the whole batch. Other people's data,
   declarations/consent and signatures are never filled automatically; a signature is added only with its own step.
+- Smart Fill on tap (optional): tap the Smart Fill icon, then a field – a short list opens with the best match
+  first (e.g. "Mitarbeiter:in" → your full name, "Monat/Jahr" → this month, check box → tick), every other option
+  below and "Custom text" always at the bottom. Nothing is inserted until you choose; closing changes nothing.
+  Settings › Smart Fill suggestions turns Smart Fill off completely; normal text editing never shows suggestions.
 - My personal data: first/last name, date and place of birth, street, house number, postal code, city, country,
   phone, email (+ your own extra rows). Stored only on the phone, encrypted; protected by the app lock if set.
 - Document options: one compact panel with three groups (Document, Tools & navigation, View & management).

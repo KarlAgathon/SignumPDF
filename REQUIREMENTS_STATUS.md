@@ -95,3 +95,30 @@ of whether the original font has every new glyph (the result is reported after s
 | S08 regressions | CI run | TEST_EVIDENCE.md |
 | S09 locales, small screens, accessibility | done – new labels in 5 languages, 48 dp tiles, adaptive 3–5 columns, scrollable panels | strings.xml |
 | S10 protected PDFs | existing restrictions (canModify) apply to placing and editing | – |
+
+## Smart Fill 2.0 addendum (context menu on tap) – tests 1–16
+Smart Fill is strictly optional: it starts only from its own icon (edit toolbar) or "Fill document"; normal Add
+text / Edit text are unchanged and never show suggestions; Settings › Saving › "Smart Fill suggestions" turns every
+Smart Fill entry off. One tap after the icon opens one menu; closing it changes nothing and it never reopens by itself.
+
+| # | Status | Where / note |
+|---|---|---|
+| 1 German label, English UI → full name | done – Mitarbeiter:in / Arbeitnehmer / employee / zaposlenik → Full name | SmartFill.spotAt; SmartFillTest.tapRecognisesFieldFromNearbyLabel |
+| 2 native field | done – tap inside a form field box: text fields are filled by name, check boxes offer marks | WorkspaceScreen smartFillAt |
+| 3 date vs date of birth | done | tapRecognisesFieldFromNearbyLabel |
+| 4 month/year computed | done – from today's date, never a fixed example | sfMonthYear |
+| 5 signature needs its own confirmation | done – opens the signature chooser for that spot | Dlg.SignatureSpot |
+| 6 check box → symbols | done – tick, cross, dot first | spotAt checkbox |
+| 7 unknown field → manual fallback | done – "Field not recognised", full list, nothing inserted | SmartFillMenu |
+| 8 Custom text always visible | done – pinned below the scrolling list | SmartFillMenu |
+| 9 keyboard only for manual input | done – the menu does not open the keyboard; Custom text opens the inline editor | – |
+| 10 custom Unicode text editable / undoable | done – normal text object (inline editing, one undo step) | – |
+| 11 placement at zoom / rotation | done – page coordinates from the tap | PageView |
+| 12 small screens, five locales | done – bounded height, 52 dp rows, 5 languages | strings.xml |
+| 13 cancel leaves document unchanged | done | – |
+| 14 nothing sent / silently saved | done – local OCR only; no automatic saving of entries (saved entries come from My personal data) | – |
+| 15 bulk review + SF01–SF24 | kept | SmartFillDialog |
+| 16 saved PDF | existing export of text objects / form fields | – |
+
+Personal data gained "Vehicle registration". The horizontal personal-data chips in the text editor were removed
+(replaced by the Smart Fill menu). Saving a custom entry is done in My personal data (no automatic saving).

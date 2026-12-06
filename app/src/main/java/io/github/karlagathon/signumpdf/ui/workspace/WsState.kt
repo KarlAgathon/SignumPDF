@@ -50,6 +50,10 @@ data class NativeTextEdit(val d: Dlg, val page: Int, val rect: io.github.karlaga
                           val bold: Boolean = false, val italic: Boolean = false, val color: Int? = null,
                           val size: Float? = null, val caret: Int = -1, val rev: java.io.File? = null)
 
+/** A tapped place waiting for the user's choice in the Smart Fill menu; [spot] null while it is being read. */
+data class SmartPick(val page: Int, val x: Float, val y: Float, val spot: io.github.karlagathon.signumpdf.pdf.SfSpot?,
+                     val fieldName: String? = null)
+
 sealed interface Dlg {
     data class EditRun(val page: Int, val run: TextRun) : Dlg
     /** Edit exactly the selected text: one part per selected line (run + selected area on that line). */
@@ -124,6 +128,9 @@ class WsState(val s: DocumentSession, initialMode: WsMode) {
     fun penColor(): Int = (inkColor and 0x00FFFFFF) or (penStyle.alpha shl 24)
     var inlineEdit by mutableStateOf<InlineEdit?>(null)
     var nativeEdit by mutableStateOf<NativeTextEdit?>(null)
+    /** Smart Fill on tap (1.2.2): only after the user chose the Smart Fill icon; one tap, then it ends */
+    var smartTap by mutableStateOf(false)
+    var smartPick by mutableStateOf<SmartPick?>(null)
     /** zoom before / after the automatic edit zoom, to restore it when the user did not zoom by hand */
     var autoZoom: Pair<Float, Float>? = null
     var newTextStyle by mutableStateOf<NewTextStyle?>(null)

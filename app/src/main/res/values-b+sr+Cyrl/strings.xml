@@ -1183,4 +1183,18 @@
     <string name="sym_thick">Дебело</string>
     <string name="sym_size">Величина</string>
     <string name="sym_rotate">Ротација</string>
+    <string name="sf_setting">Smart Fill предлози</string>
+    <string name="sf_setting_sub">Икона Smart Fill, предлози за поља и Попуни документ. Искључено: текст уписујете само ви.</string>
+    <string name="sf_menu_title">Smart Fill</string>
+    <string name="sf_menu_recommended">Препорука за ово поље</string>
+    <string name="sf_menu_other">Остале опције</string>
+    <string name="sf_menu_unclear">Поље није препознато – изаберите шта да упишете</string>
+    <string name="sf_menu_not_saved">Није сачувано – додирните да упишете</string>
+    <string name="sf_menu_signature_sub">Изаберите сачувани потпис</string>
+    <string name="sf_menu_stamp_sub">Уметни печат</string>
+    <string name="sf_menu_custom">Сопствени текст</string>
+    <string name="sf_menu_custom_sub">Упишите било шта</string>
+    <string name="sf_tap_hint">Додирните поље које желите да попуните</string>
+    <string name="sf_month_year">Месец / година</string>
+    <string name="pd_vehicle">Регистарска ознака</string>
 </resources>

@@ -109,6 +109,7 @@ object Prefs {
         profilePhoto = sp.getString("p_photo", "")!!.ifEmpty { null }
         appLock = sp.getBoolean("app_lock", false)
         nightView = sp.getBoolean("night_view", false)
+        smartFill = sp.getBoolean("smart_fill", true)
     }
 
     fun setTheme(m: ThemeMode) { themeMode = m; sp.edit().putString("theme", m.name).apply() }
@@ -223,6 +224,10 @@ object Prefs {
     var nightView by mutableStateOf(false)
         private set
     fun putNightView(on: Boolean) { nightView = on; sp.edit().putBoolean("night_view", on).apply() }
+    /** Smart Fill suggestions (1.2.2); off = no Smart Fill icon, menu entry or field suggestions anywhere */
+    var smartFill by mutableStateOf(true)
+        private set
+    fun putSmartFill(on: Boolean) { smartFill = on; sp.edit().putBoolean("smart_fill", on).apply() }
     /** AI summary: 0 offline (extractive), 1 on-device Gemini Nano, 2 cloud with own key */
     var aiMode: Int
         get() = sp.getInt("ai_mode", 0)

@@ -367,13 +367,6 @@ fun WorkspaceDialogs(st: WsState, a: DocActions, list: LazyListState, scope: Cor
                 STextField(field, { field = it },
                     stringResource(if (ex == null) R.string.text_preview_label else R.string.text),
                     Modifier.focusRequester(requester).testTag("text_format_sample"), singleLine = false)
-                val md = io.github.karlagathon.signumpdf.data.MyData.displayItems { App.str(it) }.filter { it.second.isNotBlank() }
-                if (ex != null && md.isNotEmpty()) {
-                    Text(stringResource(R.string.my_data), color = c.text2, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(top = 6.dp))
-                    Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        md.forEach { (k, v) -> SButton(k.ifBlank { v.take(14) }, { field = TextFieldValue(if (text.isBlank()) v else "$text $v") }, outlined = false) }
-                    }
-                }
                 DocumentFontSelect(familyId) { it?.let { familyId = it } }
                 Text(stringResource(R.string.text_size_value, points.format(size.toDouble())),
                     color = c.text2, modifier = Modifier.padding(top = 8.dp))
@@ -1146,8 +1139,8 @@ private fun FormsDialog(st: WsState, a: DocActions, dismiss: () -> Unit) {
                         }
                     })
             }
-            SButton(stringResource(R.string.sf_title), { st.dialog = Dlg.SmartFill }, Modifier.testTag("forms_smart_fill"))
-            if (!f.isNullOrEmpty() && io.github.karlagathon.signumpdf.data.MyData.items.isNotEmpty()) SButton(stringResource(R.string.fill_my_data), {
+            if (Prefs.smartFill) SButton(stringResource(R.string.sf_title), { st.dialog = Dlg.SmartFill }, Modifier.testTag("forms_smart_fill"))
+            if (Prefs.smartFill && !f.isNullOrEmpty() && io.github.karlagathon.signumpdf.data.MyData.items.isNotEmpty()) SButton(stringResource(R.string.fill_my_data), {
                 val m = io.github.karlagathon.signumpdf.data.MyDataMatch.fill(f.filter { it.type == FieldType.TEXT && !it.readOnly }.map { it.name }, io.github.karlagathon.signumpdf.data.MyData.displayItems { App.str(it) })
                 m.forEach { (k, v) -> values[k] = v }
                 App.toast(App.str(R.string.my_data_filled, m.size))

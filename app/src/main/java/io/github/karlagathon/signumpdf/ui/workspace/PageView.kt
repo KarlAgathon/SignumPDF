@@ -124,6 +124,8 @@ fun PageView(
     inline: InlineEdit? = null,
     newText: NewTextDraft? = null,
     nativeEdit: NativeTextEdit? = null,
+    smartMenuAt: androidx.compose.ui.geometry.Offset? = null,
+    smartMenu: (@Composable () -> Unit)? = null,
     placingNewText: Boolean = false,
     selectEnabled: Boolean = true,
     dragSelect: Boolean = false,
@@ -313,6 +315,10 @@ fun PageView(
         }
         if (newText != null && newText.page == index) NewTextEditor(newText, geom, scale, cbState)
         if (nativeEdit != null && nativeEdit.page == index) NativeEditor(nativeEdit, scale, cbState)
+        // Smart Fill menu anchored at the tapped field (it opens above or below, as space allows)
+        if (smartMenu != null && smartMenuAt != null) Box(Modifier.offset {
+            IntOffset((smartMenuAt.x * scale).roundToInt(), (smartMenuAt.y * scale).roundToInt())
+        }.size(1.dp)) { smartMenu() }
     }
 }
 

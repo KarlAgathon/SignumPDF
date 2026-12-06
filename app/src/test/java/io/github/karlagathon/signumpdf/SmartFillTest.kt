@@ -135,5 +135,38 @@ class SmartFillTest {
         assertEquals(SfType.PHONE, c.type); assertEquals(box, c.target); assertEquals(1, c.page)
     }
 
+    // Smart Fill on tap (addendum): field meaning from the nearest label, independent of the UI language
+    @Test fun tapRecognisesFieldFromNearbyLabel() {
+        val p = SfPage(0, 595f, 842f, listOf(
+            SfLine("Mitarbeiter:in:", RectF2(40f, 100f, 130f, 112f)),
+            SfLine("Monat/ Jahr:", RectF2(40f, 140f, 110f, 152f)),
+            SfLine("Geburtsdatum:", RectF2(40f, 180f, 120f, 192f)),
+            SfLine("Datum:", RectF2(300f, 180f, 340f, 192f)),
+            SfLine("Unterschrift Mitarbeiter:in", RectF2(40f, 400f, 200f, 412f)),
+            SfLine("Privatwagen", RectF2(70f, 250f, 140f, 262f)),
+            SfLine("ÖPNV", RectF2(70f, 280f, 110f, 292f)),
+        ), false)
+        val emp = SmartFill.spotAt(p, 200f, 106f)
+        assertEquals(SfType.FULL_NAME, emp.type); assertTrue(emp.target.left >= 130f); assertFalse(emp.checkbox)
+        assertEquals(SfType.MONTH_YEAR, SmartFill.spotAt(p, 160f, 146f).type)
+        assertEquals(SfType.BIRTH_DATE, SmartFill.spotAt(p, 180f, 186f).type)
+        assertEquals(SfType.DATE, SmartFill.spotAt(p, 380f, 186f).type)
+        assertEquals(SfType.SIGNATURE, SmartFill.spotAt(p, 100f, 430f).type)
+        val box = SmartFill.spotAt(p, 60f, 256f)
+        assertTrue(box.checkbox)
+        assertTrue(SmartFill.spotAt(p, 60f, 286f).checkbox)
+        // nothing near: no guess
+        assertEquals(SfType.UNKNOWN, SmartFill.spotAt(p, 450f, 700f).type)
+    }
+
+    @Test fun monthYearAndVehicleValues() {
+        assertEquals("12/2026", SmartFill.valueFor(SfType.MONTH_YEAR, emptyMap(), "06.12.2026", "12/2026"))
+        assertEquals("", SmartFill.valueFor(SfType.VEHICLE, emptyMap(), ""))
+        assertEquals("NMS-AB 123", SmartFill.valueFor(SfType.VEHICLE, mapOf("vehicle_plate" to "NMS-AB 123"), ""))
+        assertEquals(SfType.VEHICLE, SmartFill.classify("Kennzeichen"))
+        assertEquals(SfType.FULL_NAME, SmartFill.classify("Arbeitnehmer"))
+        assertEquals(SfType.SIGNATURE, SmartFill.classify("Unterschrift Arbeitnehmer"))
+    }
+
     private fun assertNotNullRect(r: RectF2?): RectF2 { assertNotNull(r); return r!! }
 }

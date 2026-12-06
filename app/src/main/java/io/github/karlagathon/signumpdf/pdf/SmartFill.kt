@@ -10,7 +10,7 @@ import java.text.Normalizer
  */
 enum class SfType {
     FIRST_NAME, LAST_NAME, FULL_NAME, BIRTH_DATE, BIRTH_PLACE, STREET, HOUSE_NUMBER, ADDRESS, POSTAL_CODE, CITY,
-    POSTAL_CITY, COUNTRY, PHONE, EMAIL, DATE, PLACE_DATE, SIGNATURE, UNKNOWN,
+    POSTAL_CITY, COUNTRY, PHONE, EMAIL, DATE, PLACE_DATE, SIGNATURE, MONTH_YEAR, VEHICLE, UNKNOWN,
 }
 
 enum class SfSource { FORM_FIELD, PAGE_TEXT, OCR }
@@ -52,7 +52,13 @@ object SmartFill {
         SfType.FIRST_NAME to listOf("vorname", "rufname", "first name", "firstname", "given name", "forename", "ime"),
         SfType.LAST_NAME to listOf("nachname", "familienname", "zuname", "surname", "last name", "lastname", "family name", "prezime"),
         SfType.FULL_NAME to listOf("name", "full name", "vollstandiger name", "vor und nachname", "name vorname", "nachname vorname",
-            "ime i prezime", "ime prezime", "prezime i ime", "naziv i prezime"),
+            "ime i prezime", "ime prezime", "prezime i ime", "naziv i prezime",
+            "mitarbeiter", "mitarbeiter in", "mitarbeiterin", "arbeitnehmer", "arbeitnehmer in", "beschaftigte", "employee",
+            "employee name", "zaposlenik", "zaposlenica", "zaposleni", "radnik", "radnica", "antragsteller", "antragsteller in", "applicant"),
+        SfType.MONTH_YEAR to listOf("monat jahr", "monat und jahr", "monat", "abrechnungsmonat", "month year", "month and year", "month",
+            "mjesec godina", "mjesec i godina", "mesec godina", "mesec i godina", "mjesec", "mesec"),
+        SfType.VEHICLE to listOf("kennzeichen", "kfz kennzeichen", "amtliches kennzeichen", "license plate", "licence plate",
+            "registration number", "registarska oznaka", "registarske tablice", "registracija", "registarski broj"),
         SfType.BIRTH_DATE to listOf("geburtsdatum", "geb datum", "geboren am", "date of birth", "birth date", "birthdate", "dob",
             "datum rodenja", "datum rodjenja", "rodjen", "roden"),
         SfType.BIRTH_PLACE to listOf("geburtsort", "place of birth", "birthplace", "mjesto rodenja", "mjesto rodjenja",
@@ -76,7 +82,7 @@ object SmartFill {
         SfType.SIGNATURE to listOf("unterschrift", "signature", "sign here", "potpis", "podpis", "potpis podnosioca", "unterschrift antragsteller"),
     )
 
-    private val GENERIC = setOf("name", "ort", "stadt", "land", "staat", "date", "datum", "dated", "tel", "mail", "zip", "grad",
+    private val GENERIC = setOf("name", "ort", "monat", "month", "mjesec", "mesec", "stadt", "land", "staat", "date", "datum", "dated", "tel", "mail", "zip", "grad",
         "mjesto", "mesto", "city", "town", "country", "drzava", "ime", "street", "ulica", "strasse", "address", "adresa", "adresse")
 
     private val THIRD_PARTY = listOf(
@@ -134,6 +140,9 @@ object SmartFill {
             val hit = containsWords(n, w) || (w.length >= 6 && compact(n) == compact(w))
             if (hit && w.length > len) { best = type; len = w.length }
         }
+        // "Unterschrift Mitarbeiter:in" is a signature, not the employee's name
+        if (best != SfType.SIGNATURE && best != SfType.UNKNOWN &&
+            SYNONYMS.getValue(SfType.SIGNATURE).any { containsWords(n, it) }) best = SfType.SIGNATURE
         // "Name, Vorname" / "Vorname Nachname" on one label = the whole name
         if (best == SfType.FIRST_NAME || best == SfType.LAST_NAME) {
             val first = SYNONYMS.getValue(SfType.FIRST_NAME).any { containsWords(n, it) }
@@ -227,7 +236,7 @@ object SmartFill {
     }
 
     /** The value from "My personal data" for a type; empty when the user has not stored it. */
-    fun valueFor(type: SfType, data: Map<String, String>, today: String): String {
+    fun valueFor(type: SfType, data: Map<String, String>, today: String, monthYear: String = ""): String {
         fun v(k: String) = data[k].orEmpty().trim()
         fun join(vararg parts: String, sep: String = " ") = parts.filter { it.isNotBlank() }.joinToString(sep)
         return when (type) {
@@ -247,7 +256,60 @@ object SmartFill {
             SfType.EMAIL -> v("email")
             SfType.DATE -> today
             SfType.PLACE_DATE -> join(v("city"), today, sep = ", ")
+            SfType.MONTH_YEAR -> monthYear
+            SfType.VEHICLE -> v("vehicle_plate")
             SfType.SIGNATURE, SfType.UNKNOWN -> ""
         }
     }
+
+    /** symbols that are already a box on the page ("☐ Privatwagen") */
+    private val BOX_GLYPHS = setOf('☐', '□', '○', '◯', '❏', '▢', '◻')
+
+    /**
+     * What a single tap asks for (Smart Fill on tap, 1.2.2): the nearest label left of the tap on the same line,
+     * or right above it, ranked by distance and alignment. A tap just left of a short option text (or on a box
+     * glyph) is a check box. No guess when nothing fits: type UNKNOWN, the user picks from the full list.
+     */
+    fun spotAt(page: SfPage, x: Float, y: Float): SfSpot {
+        var best: SfLine? = null; var bestType = SfType.UNKNOWN; var bestScore = Float.MAX_VALUE
+        for (l in page.lines) {
+            val b = l.box
+            val h = (b.bottom - b.top).coerceAtLeast(4f)
+            val (label, _) = splitLabel(l.text.trim())
+            val type = classify(label).takeIf { it != SfType.UNKNOWN } ?: continue
+            if (norm(label).split(' ').size > 6) continue
+            val cy = (b.top + b.bottom) / 2f
+            val score = when {
+                // same line, label left of the tap (or the tap on the label's own free part)
+                kotlin.math.abs(cy - y) <= h * 0.9f && b.left <= x + 2f -> (x - b.right).coerceAtLeast(0f) + kotlin.math.abs(cy - y)
+                // label right above the field
+                y > b.bottom && y - b.bottom < 3f * h + 12f && x >= b.left - 12f && x <= b.right + 260f ->
+                    (y - b.bottom) * 1.6f + kotlin.math.abs(x - b.left) * 0.25f + 20f
+                else -> continue
+            }
+            if (score < bestScore && score < 260f) { bestScore = score; best = l; bestType = type }
+        }
+        // a check box: a short option text starting just right of the tap on the same line
+        val option = page.lines.firstOrNull { l ->
+            val b = l.box; val h = (b.bottom - b.top).coerceAtLeast(4f)
+            kotlin.math.abs((b.top + b.bottom) / 2f - y) <= h * 0.8f && b.left - x in -4f..34f &&
+                norm(l.text).split(' ').size <= 5 && (l.text.trimStart().firstOrNull()?.let { it in BOX_GLYPHS } == true || b.left - x > 2f)
+        }
+        val checkbox = option != null && (best == null || (best.box.right < x - 40f && bestType != SfType.SIGNATURE)) &&
+            classify(option.text) == SfType.UNKNOWN
+        val ref = best
+        val h = ref?.let { (it.box.bottom - it.box.top).coerceIn(8f, 24f) } ?: 12f
+        val target = when {
+            checkbox -> RectF2(x - h / 2f, y - h / 2f, x + h / 2f, y + h / 2f)
+            ref != null && kotlin.math.abs((ref.box.top + ref.box.bottom) / 2f - y) <= h -> {
+                val t = targetFor(ref, splitLabel(ref.text.trim()).first, ref.text.trim(), page)
+                if (x >= t.left - 8f && x <= t.right) RectF2(maxOf(t.left, x - 6f), t.top, t.right, t.bottom) else RectF2(x, ref.box.top, minOf(page.width - 20f, x + 220f), ref.box.top + h)
+            }
+            else -> RectF2(x, y - h * 0.7f, minOf(page.width - 20f, x + 220f), y + h * 0.3f)
+        }
+        return SfSpot(if (checkbox) SfType.UNKNOWN else bestType, ref?.takeIf { !checkbox }, target, checkbox, h)
+    }
 }
+
+/** Result of [SmartFill.spotAt]: meaning of the tapped place, its label, where a value goes, check box or not. */
+data class SfSpot(val type: SfType, val label: SfLine?, val target: RectF2, val checkbox: Boolean, val lineHeight: Float)

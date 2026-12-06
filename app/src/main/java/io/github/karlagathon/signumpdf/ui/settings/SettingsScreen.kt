@@ -127,6 +127,7 @@ fun SettingsScreen() {
             if (section == R.string.t_edit) {
             SectionTitle(stringResource(R.string.settings_saving_section))
             SwitchRow(stringResource(R.string.keep_signatures_editable), stringResource(R.string.keep_signatures_editable_sub), !Prefs.flattenOnSave) { Prefs.setFlatten(!it) }
+            SwitchRow(stringResource(R.string.sf_setting), stringResource(R.string.sf_setting_sub), Prefs.smartFill) { Prefs.putSmartFill(it) }
 
             SectionTitle(stringResource(R.string.printing))
             Hint(stringResource(R.string.printing_help))

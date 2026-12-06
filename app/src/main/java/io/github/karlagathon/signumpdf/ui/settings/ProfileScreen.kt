@@ -3,6 +3,7 @@ package io.github.karlagathon.signumpdf.ui.settings
 import io.github.karlagathon.signumpdf.diagnostics.Diagnostics
 import androidx.compose.ui.platform.testTag
 import androidx.compose.material.icons.outlined.Person
+import androidx.compose.material.icons.outlined.DirectionsCar
 import androidx.compose.material.icons.outlined.Event
 import androidx.compose.material.icons.outlined.Place
 import androidx.compose.material.icons.outlined.Home
@@ -374,6 +375,7 @@ private fun personalIcon(f: io.github.karlagathon.signumpdf.data.PersonalField):
     io.github.karlagathon.signumpdf.data.PersonalField.COUNTRY -> androidx.compose.material.icons.Icons.Outlined.Flag
     io.github.karlagathon.signumpdf.data.PersonalField.PHONE -> androidx.compose.material.icons.Icons.Outlined.Phone
     io.github.karlagathon.signumpdf.data.PersonalField.EMAIL -> androidx.compose.material.icons.Icons.Outlined.Email
+    io.github.karlagathon.signumpdf.data.PersonalField.VEHICLE -> androidx.compose.material.icons.Icons.Outlined.DirectionsCar
 }
 
 @Suppress("unused") private fun human(b: Long) = FileIO.human(b)

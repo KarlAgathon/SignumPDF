@@ -48,6 +48,7 @@ import androidx.compose.material.icons.outlined.Crop
 import androidx.compose.material.icons.outlined.FileDownload
 import androidx.compose.material.icons.outlined.SaveAs
 import androidx.compose.material.icons.outlined.AutoFixNormal
+import androidx.compose.material.icons.outlined.AutoFixHigh
 import androidx.compose.material.icons.outlined.DeleteForever
 import androidx.compose.material.icons.outlined.Share
 import androidx.compose.material.icons.outlined.Save
@@ -271,6 +272,101 @@ fun WorkspaceScreen(scr: Screen.Workspace, st: WsState) {
         if (zoomGeo.focus(page, xPt, yPt, g.width, a.second, a.first)) st.zoom = a.first
     }
     actions.onEditZoom = { page, x, y, pt -> autoZoomFor(page, x, y, pt) }
+
+    // ---------------- Smart Fill on tap (1.2.2): only after the Smart Fill icon, never during normal editing
+    val sfLines = remember(s.current.rev) { java.util.concurrent.ConcurrentHashMap<Int, List<io.github.karlagathon.signumpdf.pdf.SfLine>>() }
+    fun smartFillAt(page: Int, x: Float, y: Float) {
+        st.smartPick = SmartPick(page, x, y, null)
+        val rev = s.current.rev
+        scope.launch {
+            val g = s.geoms.getOrNull(page)
+            if (g == null) { st.smartPick = null; return@launch }
+            val result = runCatching {
+                withContext(Dispatchers.IO) {
+                    val field = runCatching { PdfTools.readFields(rev) }.getOrDefault(emptyList()).firstOrNull {
+                        it.page == page && !it.readOnly && it.bounds?.contains(x, y, 2f) == true &&
+                            (it.type == io.github.karlagathon.signumpdf.pdf.FieldType.TEXT || it.type == io.github.karlagathon.signumpdf.pdf.FieldType.CHECK ||
+                                it.type == io.github.karlagathon.signumpdf.pdf.FieldType.SIGNATURE)
+                    }
+                    if (field != null) {
+                        val b = field.bounds!!
+                        val type = if (field.type == io.github.karlagathon.signumpdf.pdf.FieldType.SIGNATURE) io.github.karlagathon.signumpdf.pdf.SfType.SIGNATURE
+                            else io.github.karlagathon.signumpdf.pdf.SmartFill.classify(field.name.substringAfterLast('.').replace(Regex("([a-z])([A-Z])"), "$1 $2"))
+                        return@withContext io.github.karlagathon.signumpdf.pdf.SfSpot(type, null, b,
+                            field.type == io.github.karlagathon.signumpdf.pdf.FieldType.CHECK, b.height) to
+                            (if (field.type == io.github.karlagathon.signumpdf.pdf.FieldType.TEXT) field.name else null)
+                    }
+                    val lines = sfLines[page] ?: run {
+                        val sc = runCatching { PdfEngine.scanPage(rev, page) }.getOrNull()
+                        val found = if (sc != null && sc.hasText) joinRuns(sc.runs.map { io.github.karlagathon.signumpdf.pdf.SfLine(it.text, it.bounds) })
+                        else {
+                            // scanned page: local OCR only
+                            val k = 2000f / maxOf(g.width, g.height)
+                            val bmp = io.github.karlagathon.signumpdf.pdf.PageRenderer(rev).use { r ->
+                                r.renderBlocking(page, (g.width * k).toInt(), (g.height * k).toInt(), print = true)
+                            }
+                            if (bmp == null) emptyList() else try {
+                                io.github.karlagathon.signumpdf.ocr.OcrEngine.recognize(bmp, 1f / k).lines.map { io.github.karlagathon.signumpdf.pdf.SfLine(it.text, it.box) }
+                            } finally { bmp.recycle() }
+                        }
+                        sfLines[page] = found
+                        found
+                    }
+                    io.github.karlagathon.signumpdf.pdf.SmartFill.spotAt(io.github.karlagathon.signumpdf.pdf.SfPage(page, g.width, g.height, lines, false), x, y) to null
+                }
+            }
+            val now = st.smartPick
+            if (now == null || now.page != page || now.x != x || now.y != y || rev != s.current.rev) return@launch
+            st.smartPick = result.map { (spot, field) -> SmartPick(page, x, y, spot, field) }.getOrElse {
+                SmartPick(page, x, y, io.github.karlagathon.signumpdf.pdf.SfSpot(io.github.karlagathon.signumpdf.pdf.SfType.UNKNOWN, null,
+                    io.github.karlagathon.signumpdf.pdf.RectF2(x, y - 9f, x + 200f, y + 3f), false, 12f))
+            }
+        }
+    }
+
+    /** the user's choice in the Smart Fill menu – the only moment anything is inserted */
+    fun smartChoice(pick: SmartPick, ch: SfChoice) {
+        st.smartPick = null
+        val spot = pick.spot ?: return
+        val t = spot.target
+        val fontPt = (spot.lineHeight * 0.85f).coerceIn(7f, 14f)
+        fun custom() = st.startNewText(pick.page, t.left, t.top, NewTextStyle(DocumentFonts.DEFAULT_ID, fontPt, false, false, 0xFF000000.toInt()))
+        fun insert(value: String) {
+            if (value.isBlank()) { custom(); return }
+            val field = pick.fieldName
+            if (field != null) {
+                App.launchBusy(App.str(R.string.applying)) {
+                    s.commitNative(access = io.github.karlagathon.signumpdf.data.DocumentAccess.FILL) { a, b -> PdfTools.fillFields(a, b, mapOf(field to value), false) }
+                }
+                return
+            }
+            val (w, h) = OverlayRender.measureText(ctx, value, fontPt, false)
+            st.add(Overlay(newId(), OverlayKind.TEXT, pick.page, t.left + w / 2, (t.top + t.bottom) / 2, w, h,
+                text = value, fontSize = fontPt, lockAspect = false))
+        }
+        when (ch) {
+            is SfChoice.Value -> insert(ch.value)
+            is SfChoice.Saved -> insert(ch.value)
+            SfChoice.Custom -> custom()
+            SfChoice.Signature -> st.dialog = Dlg.SignatureSpot(pick.page, io.github.karlagathon.signumpdf.pdf.RectF2(
+                t.left, t.top - spot.lineHeight * 1.5f, minOf(t.right, t.left + 180f), t.bottom + spot.lineHeight * 0.5f))
+            SfChoice.Stamp -> st.dialog = Dlg.Stamp
+            is SfChoice.Mark -> {
+                val size = (spot.lineHeight * 0.9f).coerceIn(8f, 20f)
+                val cx = if (spot.checkbox) (t.left + t.right) / 2 else pick.x
+                val cy = if (spot.checkbox) (t.top + t.bottom) / 2 else pick.y
+                val o = when (ch.kind) {
+                    ShapeChoice.TICK -> Overlay(newId(), OverlayKind.INK, pick.page, cx, cy, size, size, color = 0xFF000000.toInt(),
+                        strokeWidth = 1.6f, points = listOf(0f, 9f, 6f, 16f, 16f, 0f), lockAspect = true)
+                    ShapeChoice.CROSS -> Overlay(newId(), OverlayKind.INK, pick.page, cx, cy, size, size, color = 0xFF000000.toInt(),
+                        strokeWidth = 1.6f, points = listOf(0f, 0f, 16f, 16f, 8f, 8f, 16f, 0f, 0f, 16f), lockAspect = true)
+                    else -> Overlay(newId(), OverlayKind.ELLIPSE, pick.page, cx, cy, size * 0.6f, size * 0.6f, color = 0xFF000000.toInt(),
+                        filled = true, lockAspect = true)
+                }
+                st.add(o)
+            }
+        }
+    }
     actions.onEditZoomEnd = { page, x, y -> restoreAutoZoom(page, x, y) }
     val saveAs = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/pdf")) { u -> if (u != null) actions.saveTo(u, newCopy = true) else actions.closeAfterSave = false }
     val exportZip = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/zip")) { u -> val handle = actions.pendingZip; actions.pendingZip = null; if (u != null && actions.redactionGate()) handle?.invoke(u) }
@@ -423,6 +519,8 @@ fun WorkspaceScreen(scr: Screen.Workspace, st: WsState) {
     fun onTap(page: Int, x: Float, y: Float) {
         val token = ++tapSequence
         if (st.newTextDraft != null || st.nativeEdit != null) return
+        if (st.smartPick != null) { st.smartPick = null; return }
+        if (st.smartTap) { st.smartTap = false; smartFillAt(page, x, y); return }
         st.newTextStyle?.let { style ->
             val hint = st.scans[st.scanKey(page)]?.let { sc -> io.github.karlagathon.signumpdf.pdf.DateHint.near(sc.chars,x,y) }
             st.startNewText(page,x,y,style,hint)
@@ -633,6 +731,8 @@ fun WorkspaceScreen(scr: Screen.Workspace, st: WsState) {
         when {
             st.newTextDraft != null -> cancelNewText()
             st.newTextStyle != null -> cancelNewText()
+            st.smartPick != null -> st.smartPick = null
+            st.smartTap -> st.smartTap = false
             st.nativeEdit != null -> st.nativeEdit?.let { e ->
                 // never lose a change by accident: Back only closes an unchanged edit
                 if (e.text == e.original && e.family == null) actions.cancelNativeEdit() else App.toast(App.str(R.string.te_keep_hint))
@@ -682,7 +782,7 @@ fun WorkspaceScreen(scr: Screen.Workspace, st: WsState) {
                             DocAction(Icons.Outlined.Print, App.str(R.string.t_print), "print") { actions.print() },
                             DocAction(Icons.Outlined.Share, App.str(R.string.share), "share") { actions.share() },
                             if (s.info?.canModify == true) DocAction(Icons.Outlined.Draw, App.str(R.string.t_sign), "sign") { st.dialog = Dlg.SigChooser } else null,
-                            if (s.info?.canFill != false) DocAction(Icons.Outlined.FactCheck, App.str(R.string.sf_title), "smart_fill") { st.dialog = Dlg.SmartFill } else null,
+                            if (Prefs.smartFill && s.info?.canFill != false) DocAction(Icons.Outlined.FactCheck, App.str(R.string.sf_title), "smart_fill") { st.dialog = Dlg.SmartFill } else null,
                         ),
                         App.str(R.string.dm_group_tools) to listOfNotNull(
                             if (canSwitch && !s.pendingRedaction) DocAction(Icons.Outlined.StickyNote2, App.str(R.string.manage_annotations), "annotations") { st.dialog = Dlg.Annotations } else null,
@@ -799,6 +899,12 @@ fun WorkspaceScreen(scr: Screen.Workspace, st: WsState) {
                             inkMode = st.tool == Tool.INK, inkColor = st.penColor(), inkWidth = st.inkWidth,
                             nativeSel = ns?.let { it.img to it.bounds }, cb = cb,
                             textSel = st.textSel, inline = st.inlineEdit, newText = st.newTextDraft, nativeEdit = st.nativeEdit,
+                            smartMenuAt = st.smartPick?.takeIf { it.page == i }?.let { p ->
+                                androidx.compose.ui.geometry.Offset(p.spot?.target?.left ?: p.x, p.spot?.target?.bottom ?: p.y)
+                            },
+                            smartMenu = st.smartPick?.takeIf { it.page == i }?.let { p ->
+                                @Composable { SmartFillMenu(p, { ch -> smartChoice(p, ch) }, { st.smartPick = null }) }
+                            },
                             placingNewText = st.newTextStyle != null,
                             selectEnabled = !st.placingText && (st.tool == Tool.SELECT || st.tool == Tool.SELECT_TEXT) && st.mode != WsMode.REDACT && st.pendingPlace == null,
                             dragSelect = st.tool == Tool.SELECT_TEXT,
@@ -914,6 +1020,10 @@ fun WorkspaceScreen(scr: Screen.Workspace, st: WsState) {
                 horizontalArrangement = Arrangement.spacedBy(2.dp), verticalAlignment = Alignment.CenterVertically,
             ) {
                 when {
+                    st.smartTap -> {
+                        Text(stringResource(R.string.sf_tap_hint), color = c.text, modifier = Modifier.padding(horizontal = 12.dp))
+                        ToolButton(Icons.Outlined.Close, stringResource(R.string.cancel), { st.smartTap = false })
+                    }
                     st.nativeEdit != null -> {
                         val e = st.nativeEdit!!
                         // font status: Original (engine keeps the document font; a similar one only if glyphs are missing –
@@ -969,11 +1079,6 @@ fun WorkspaceScreen(scr: Screen.Workspace, st: WsState) {
                             SButton(date, { st.newTextDraft = draft.copy(text = date) })
                             SButton(time, { st.newTextDraft = draft.copy(text = time) })
                             SButton(both, { st.newTextDraft = draft.copy(text = both) })
-                        }
-                        io.github.karlagathon.signumpdf.data.MyData.displayItems { App.str(it) }.filter { it.second.isNotBlank() }.forEach { (k,v) ->
-                            SButton(k.ifBlank { v.take(14) }, {
-                                st.newTextDraft = draft.copy(text = if (draft.text.isBlank()) v else draft.text+" "+v)
-                            })
                         }
                         ToolButton(Icons.Outlined.Close, stringResource(R.string.cancel), { cancelNewText() })
                     }
@@ -1105,6 +1210,10 @@ fun WorkspaceScreen(scr: Screen.Workspace, st: WsState) {
                                 more()
                             }
                             WsMode.EDIT, WsMode.ANNOTATE, WsMode.SIGN -> {
+                                // Smart Fill only on request: this icon, then one tap on the field
+                                if (Prefs.smartFill && s.info?.canModify == true) ToolButton(Icons.Outlined.AutoFixHigh, stringResource(R.string.sf_menu_title), {
+                                    st.selected = null; st.textSel = null; st.smartTap = true
+                                }, selected = st.smartTap, modifier = Modifier.testTag("smart_fill_tool"))
                                 Prefs.toolbar.filter { it.second }.forEach { (item, _) ->
                                     when (item) {
                                         BarItem.SIGNATURE -> ToolButton(Icons.Outlined.Draw, stringResource(R.string.signature), { st.dialog = Dlg.SigChooser })

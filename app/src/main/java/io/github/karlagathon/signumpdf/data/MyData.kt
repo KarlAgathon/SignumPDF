@@ -24,7 +24,8 @@ enum class PersonalField(val key: String, val label: Int) {
     CITY("city", io.github.karlagathon.signumpdf.R.string.pd_city),
     COUNTRY("country", io.github.karlagathon.signumpdf.R.string.pd_country),
     PHONE("phone", io.github.karlagathon.signumpdf.R.string.pd_phone),
-    EMAIL("email", io.github.karlagathon.signumpdf.R.string.pd_email);
+    EMAIL("email", io.github.karlagathon.signumpdf.R.string.pd_email),
+    VEHICLE("vehicle_plate", io.github.karlagathon.signumpdf.R.string.pd_vehicle);
 
     companion object {
         fun ofLabel(label: String): PersonalField? =
