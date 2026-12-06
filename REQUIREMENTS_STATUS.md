@@ -2,7 +2,7 @@
 
 Build: TEST only (`SIGNUM-PDF-v1.2.3-TEST.apk`), never Stable before all gates. 1.2.3 is free: no ads, trial, paywall,
 billing SDK or licence lock. Status: **IMPLEMENTED** / **PARTIAL** / **BLOCKED** / **DEFERRED** (17 only).
-Evidence: laptop runner runs 182–188, branch `ci-evidence/release-1.2.3` (build/ + emulator/), copies in
+Evidence: laptop runner runs 182–191 (191: all gates green), branch `ci-evidence/release-1.2.3` (build/ + emulator/), copies in
 `C:\SIGNUM-evidence\run-N`. Synthetic data only; owner reference screenshots are not committed.
 
 | ID | Item | Status | Diff (commit / files) | Test | Screenshot | Blocker / limitation |
@@ -19,10 +19,10 @@ Evidence: laptop runner runs 182–188, branch `ci-evidence/release-1.2.3` (buil
 | 10 | 18 languages | IMPLEMENTED | d41df9d…7964ca1, 9334b99, 724472b (all 18 with flags, Arabic = Saudi Arabia, sr = Cyrillic, RTL) | language dropdown device test (19 entries incl. system) | language list screenshot | Native review as in 09 |
 | 11 | Code quality & architecture | PARTIAL | 5b89b1a (WorkspaceScreen split: method was over the ART compiler limit), FormEngine as one form model, lint errors 4→0 | lint gate, unit tests | – | Full audit: see `docs/audit-1.2.3.md`; no rewrite of working modules |
 | 12 | Document safety & recovery | PARTIAL | form changes written to a new file and checked (`FormEngine.check`) before replacing the session draft; existing draft/recovery and Save as kept; XFA/signature warnings kept | FormEngineTest, pypdf `tools/verify_form_outputs.py` | – | Storage-full / URI revoke only reviewed in code, not provoked on a device |
-| 13 | Performance & memory | PARTIAL | `Release123PerfTest`, perf_app in emulator-tests.sh, bounded caches | perf.txt (120 pages: open ≈0.8 s, jump through all ≈1.9 s) | – | Emulator numbers only; thresholds to be agreed with owner after a real-phone baseline |
+| 13 | Performance & memory | PARTIAL | `Release123PerfTest`, perf_app in emulator-tests.sh, bounded caches | perf (120 pages, run 191: open 0.92 s, first page 1.09 s, all pages reached, PSS unchanged after scroll/close) | – | Emulator numbers only; thresholds to be agreed with owner after a real-phone baseline |
 | 14 | Privacy & security | PARTIAL | BouncyCastle 1.80 (CVE-2025-8916), network only CloudAi (consent) + SmartUpdate (off without endpoint), receiver not exported | Release110Test network audit | – | See `docs/audit-1.2.3.md`; offline test on a real phone pending |
 | 15 | Tablet & accessibility | PARTIAL | 840 dp readable widths, panels with adaptive height/scroll, content descriptions on new controls, RTL | emulator only | – | No physical tablet / TalkBack test |
-| 16 | Stable release validation | PARTIAL | build.yml: lint gate (0 errors), form reader gate, Stable naming only when all gates pass, debug never Stable, laptop copies when artifact storage is full | runs 182–188 | – | Physical phone test, native review, owner approval; artifact quota full (deleting old artifacts needs owner approval) |
+| 16 | Stable release validation | PARTIAL | build.yml: lint gate (0 errors), form reader gate, Stable naming only when all gates pass, debug never Stable, laptop copies when artifact storage is full | runs 182–191 (191: all gates green) | – | Physical phone test, native review, owner approval; artifact quota full (deleting old artifacts needs owner approval) |
 | 17 | Licence & Google Play | DEFERRED | – | – | – | Owner decision: 1.2.4 |
 | 18 | Default PDF app | IMPLEMENTED | `SettingsScreen.kt` DefaultPdfSection near Updates/About, Android settings + instructions fallback, never forced | – | settings screenshot | WhatsApp/e-mail/browser hand-off only on a real phone |
 | 19 | Smart Fill continuous mode | IMPLEMENTED | WorkspaceScreen `startSmartRun/runStep/nextField`, `FormPanels.kt` SmartFillRunPanel (Apply & Next, Skip, Custom text, Done), real /V values | Release123FormTest, FormEngineTest | 61 | Unknown fields → manual or skip, never guessed |

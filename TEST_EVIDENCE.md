@@ -1,3 +1,25 @@
+# SIGNUM 1.2.3 – Mandatory Completion evidence (run 191, commit 0827877, laptop runner)
+
+| Gate | Result |
+|---|---|
+| Build + unit tests (release) | PASS |
+| Lint | 0 errors, 340 warnings (`build/LINT_SUMMARY.txt`) |
+| Independent form reader (pypdf) | PASS – filled: first_name Ana, last_name Ćosić, contact /Phone, scan /Yes; edited form 22 fields, no orphans |
+| Emulator (API 34, x86_64) instrumented | **OK (43 tests)** incl. Release123FormTest a–e, Release123PerfTest, InteractionTest, Release111Test |
+| Upgrade 1.1.1–1.1.7, 1.2.0, 1.2.2 → 1.2.3 | PASS (data kept, same SIGNUM key) |
+| Performance (emulator, synthetic 120 pages) | open 923 ms, first page 1094 ms, all 120 pages reached, PSS 337→338 MB during scroll, back after close |
+| Cold start 1.2.2 vs 1.2.3 (same emulator, 3×) | 1.2.2: 1638/1157/1156 ms, PSS ≈31 MB · 1.2.3: 1102/1208/1096 ms, PSS ≈34 MB |
+| APK | `C:\SIGNUM-builds\run-191\SIGNUM-PDF-v1.2.3-TEST.apk` (TEST – not Stable) |
+| Screenshots | 43 language list, 44 profile empty, 54 settings bottom, 60 field keyboard, 61 dropdown, 62 edit form, 63 precision pad (`ci-evidence/release-1.2.3`, `C:\SIGNUM-evidence\run-191`) |
+
+Runs 185–190 failed only in the form device tests. Run 187 had a laptop network drop. The other failures were in the
+tests: the virtual test clock was not advanced while polling, so a tap stayed pending (double-tap timeout) or two taps
+became a double tap. Run 190 debug logs proved it; fixed in the test. Real bug found and fixed on the way: after
+Duplicate in Edit Form the selection could still point at the original field (Delete would remove the original).
+
+Not covered by CI (needs owner / device): real phone and tablet, TalkBack, real scanner samples, native-speaker
+language review, update channel.
+
 # 1.2.3 candidate – test evidence
 
 Run 178 on the laptop self-hosted runner (Windows 10, no GitHub minutes):
