@@ -275,13 +275,14 @@ class Release111Test {
         return ScanSession.newFile(ctx).also { f -> f.outputStream().use { b.compress(Bitmap.CompressFormat.JPEG, 90, it) } }
     }
 
-    @Test fun newSessionsAlwaysShowBothScannersAndCanCancel() {
+    /** 1.2.4 owner decision: the Google scanner is gone, a new scan goes straight to the SIGNUM scanner modes. */
+    @Test fun newSessionsOpenOnlyTheSignumScannerAndCanCancel() {
         repeat(2) {
             ui { ScanSession.clear(ctx); App.home(); App.go(Screen.Scan) }
-            rule.onNodeWithTag("scanner_signum").assertExists()
-            rule.onNodeWithTag("scanner_google").assertExists()
-            if (it == 0) shot("120-scanner-selection")
-            rule.onNodeWithContentDescription("Back").performClick()
+            rule.waitUntil(10_000) { rule.onAllNodesWithTag("scan_single_mode").fetchSemanticsNodes().isNotEmpty() }
+            assertTrue(rule.onAllNodesWithTag("scanner_google").fetchSemanticsNodes().isEmpty())
+            if (it == 0) shot("120-scanner-signum-only")
+            rule.onNodeWithText("Cancel").performClick()
             rule.waitUntil(5000) { App.top == Screen.Home }
             assertTrue(ScanSession.load(ctx).isEmpty())
         }
@@ -332,14 +333,10 @@ class Release111Test {
     @Test fun signumOffersSingleAndContinuousBeforeOpeningCamera() {
         ui { ScanSession.clear(ctx); App.home(); App.snack.currentSnackbarData?.dismiss() }
         ui { App.go(Screen.Scan) }
-        rule.waitUntil(10_000) { rule.onAllNodesWithTag("scanner_signum").fetchSemanticsNodes().isNotEmpty() }
-        rule.onNodeWithTag("scanner_signum").performClick()
         rule.waitUntil(10_000) { rule.onAllNodesWithTag("scan_single_mode").fetchSemanticsNodes().isNotEmpty() }
         rule.onNodeWithTag("scan_single_mode").assertExists()
         rule.onNodeWithTag("scan_continuous_mode").assertExists()
         rule.onNodeWithText("Cancel").performClick()
-        rule.onNodeWithTag("scanner_signum").assertExists()
-        rule.onNodeWithContentDescription("Back").performClick()
         rule.waitUntil(5000) { App.top == Screen.Home }
     }
 

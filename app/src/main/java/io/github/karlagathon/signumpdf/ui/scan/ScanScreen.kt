@@ -15,7 +15,6 @@ import android.graphics.Bitmap
 import kotlinx.coroutines.ensureActive
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.IntentSenderRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -96,11 +95,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
-import com.google.android.gms.common.ConnectionResult
-import com.google.android.gms.common.GoogleApiAvailability
-import com.google.mlkit.vision.documentscanner.GmsDocumentScannerOptions
-import com.google.mlkit.vision.documentscanner.GmsDocumentScanning
-import com.google.mlkit.vision.documentscanner.GmsDocumentScanningResult
 import io.github.karlagathon.signumpdf.R
 import io.github.karlagathon.signumpdf.io.FileIO
 import io.github.karlagathon.signumpdf.pdf.PdfTools
@@ -247,16 +241,14 @@ internal fun renderScanPage(page: ScanPage, maxSide: Int = Int.MAX_VALUE): ScanR
     }
 }
 
-private fun googleAvailable(): Boolean = GoogleApiAvailability.getInstance()
-    .isGooglePlayServicesAvailable(App.appCtx) == ConnectionResult.SUCCESS
-
 @Composable
 fun ScanScreen() {
     val ctx = App.appCtx
     val colors = LocalSignum.current
     val restored = remember { ScanSession.restore(ctx) }
     var pages by remember { mutableStateOf(restored.pages.map { it.toPage() }) }
-    var provider by rememberSaveable { mutableStateOf(restored.provider.takeIf { restored.pages.isNotEmpty() }) }
+    // 1.2.4 owner decision: only the SIGNUM scanner (the Google scanner was removed)
+    var provider by rememberSaveable { mutableStateOf<ScannerProvider?>(ScannerProvider.SIGNUM) }
     var chooser by rememberSaveable { mutableStateOf(restored.pages.isEmpty() && !restored.needsReview) }
     var internalCamera by rememberSaveable { mutableStateOf(false) }
     var modeChooser by rememberSaveable { mutableStateOf(false) }
@@ -337,19 +329,6 @@ fun ScanScreen() {
         replacement = null
         if (uris.isNotEmpty()) importPages(uris, target)
     }
-    val launcher = rememberLauncherForActivityResult(ActivityResultContracts.StartIntentSenderForResult()) { result ->
-        if (!capturing) return@rememberLauncherForActivityResult
-        val target = replacement
-        replacement = null
-        capturing = false
-        Diagnostics.externalScanReturned(result.resultCode == android.app.Activity.RESULT_OK)
-        if (result.resultCode == android.app.Activity.RESULT_OK) {
-            val uris = GmsDocumentScanningResult.fromActivityResultIntent(result.data)?.pages?.map { it.imageUri }.orEmpty()
-            if (uris.isEmpty()) googleError = R.string.scan_capture_unavailable
-            else importPages(uris, target, googleCapture = true)
-        }
-    }
-
     fun capture(target: Int? = null, cardFront: String? = null, askMode: Boolean = true) {
         if (capturing || internalCamera) return
         if (provider == null) {
@@ -372,33 +351,6 @@ fun ScanScreen() {
             }
             return
         }
-        val activity = App.activity
-        if (activity == null || !googleAvailable()) {
-            Diagnostics.scanEvent(Diagnostics.ScanEvent.GOOGLE_UNAVAILABLE)
-            googleError = R.string.scan_capture_unavailable
-            return
-        }
-        capturing = true
-        replacement = target
-        val options = GmsDocumentScannerOptions.Builder()
-            .setGalleryImportAllowed(true)
-            .setResultFormats(GmsDocumentScannerOptions.RESULT_FORMAT_JPEG)
-            .setScannerMode(if (io.github.karlagathon.signumpdf.BuildConfig.SCAN_BASE_EXPERIMENT)
-                GmsDocumentScannerOptions.SCANNER_MODE_BASE else GmsDocumentScannerOptions.SCANNER_MODE_FULL)
-        if (target != null) options.setPageLimit(1)
-        GmsDocumentScanning.getClient(options.build()).getStartScanIntent(activity)
-            .addOnSuccessListener {
-                runCatching { launcher.launch(IntentSenderRequest.Builder(it).build()) }
-                    .onSuccess { Diagnostics.externalScanOpened() }.onFailure {
-                    capturing = false
-                    replacement = null
-                    googleError = R.string.scan_capture_unavailable
-                }
-            }.addOnFailureListener {
-                capturing = false
-                replacement = null
-                googleError = R.string.scan_capture_unavailable
-            }
     }
 
     if (reviewRecovery) {
@@ -415,40 +367,21 @@ fun ScanScreen() {
     }
 
     if (chooser) {
-        fun cancelChoice() {
-            chooser = false
-            if (pages.isEmpty()) { ScanSession.clear(ctx); App.back() }
-        }
-        fun select(choice: ScannerProvider) {
-            try { ScanSession.save(ctx, pages.map { it.toStore() }, choice) }
-            catch (failure: Exception) { App.fail(failure); return }
-            provider = choice
-            Diagnostics.scanEvent(if (choice == ScannerProvider.SIGNUM) Diagnostics.ScanEvent.SIGNUM_SELECTED else Diagnostics.ScanEvent.GOOGLE_SELECTED)
+        // no scanner choice any more: the SIGNUM scanner starts directly
+        LaunchedEffect(Unit) {
+            try { ScanSession.save(ctx, pages.map { it.toStore() }, ScannerProvider.SIGNUM) }
+            catch (failure: Exception) { App.fail(failure); return@LaunchedEffect }
+            provider = ScannerProvider.SIGNUM
+            Diagnostics.scanEvent(Diagnostics.ScanEvent.SIGNUM_SELECTED)
             chooser = false
             capture(selectingTarget)
-        }
-        BackHandler { cancelChoice() }
-        Column(Modifier.fillMaxSize().background(colors.background).windowInsetsPadding(WindowInsets.safeDrawing)
-            .verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Bigicon(Icons.AutoMirrored.Outlined.ArrowBack, stringResource(R.string.back), true) { cancelChoice() }
-                io.github.karlagathon.signumpdf.ui.components.Wordmark(Modifier.weight(1f))
-            }
-            Text(stringResource(R.string.scanner_choice), color = colors.text, fontSize = 24.sp,
-                modifier = Modifier.fillMaxWidth(), textAlign = androidx.compose.ui.text.style.TextAlign.Center)
-            Text(stringResource(R.string.scanner_choice_sub), color = colors.text2,
-                modifier = Modifier.fillMaxWidth(), textAlign = androidx.compose.ui.text.style.TextAlign.Center)
-            ScannerCard(R.drawable.ic_scanner_signum, stringResource(R.string.scanner_internal),
-                stringResource(R.string.scanner_internal_sub), "scanner_signum", stringResource(R.string.scanner_beta)) { select(ScannerProvider.SIGNUM) }
-            ScannerCard(R.drawable.ic_scanner_camera, stringResource(R.string.scanner_google),
-                stringResource(R.string.scanner_google_subtitle), "scanner_google") { select(ScannerProvider.GOOGLE) }
         }
         return
     }
     if (modeChooser) {
         fun cancelMode() {
             modeChooser = false
-            if (pages.isEmpty()) { provider = null; chooser = true }
+            if (pages.isEmpty()) { ScanSession.clear(ctx); App.back() }
         }
         fun startMode(multiple: Boolean) {
             continuous = multiple
@@ -759,7 +692,7 @@ fun ScanScreen() {
     if (googleError != null) SignumDialog(stringResource(R.string.t_scan), { googleError = null },
         stringResource(R.string.ok), {
             googleError = null
-            if (pages.isEmpty()) { provider = null; chooser = true }
+            if (pages.isEmpty()) { ScanSession.clear(ctx); App.back() }
         }) {
         Hint(stringResource(googleError ?: R.string.scan_capture_unavailable))
     }

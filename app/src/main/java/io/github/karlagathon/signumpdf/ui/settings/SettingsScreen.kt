@@ -80,7 +80,7 @@ fun SettingsScreen() {
     val sections = listOf(
         Triple(R.string.profile, Icons.Outlined.Person, R.string.profile_backup_certs),
         Triple(R.string.appearance, Icons.Outlined.DarkMode, R.string.language),
-        Triple(R.string.nav_scan, Icons.Outlined.DocumentScanner, R.string.scanner_google),
+        Triple(R.string.nav_scan, Icons.Outlined.DocumentScanner, R.string.scanner_internal),
         Triple(R.string.t_edit, Icons.Outlined.Edit, R.string.settings_saving_section),
         Triple(R.string.my_signatures, Icons.Outlined.Draw, R.string.certs),
         Triple(R.string.security, Icons.Outlined.Shield, R.string.privacy),
@@ -107,7 +107,7 @@ fun SettingsScreen() {
             if (section == R.string.diag_title) io.github.karlagathon.signumpdf.diagnostics.DiagnosticsScreen()
             if (section == R.string.default_pdf_title) DefaultPdfSection()
             if (section == R.string.updates_title) io.github.karlagathon.signumpdf.update.UpdateSection()
-            if (section == R.string.nav_scan) Hint(stringResource(R.string.scanner_google_sub))
+            if (section == R.string.nav_scan) Hint(stringResource(R.string.scanner_internal_sub))
             if (section == R.string.appearance) {
             SectionTitle(stringResource(R.string.appearance))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {

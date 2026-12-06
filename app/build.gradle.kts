@@ -93,7 +93,6 @@ dependencies {
     implementation(files("libs/tesseract4android-4.9.0.aar"))
     // Smart document scanner (live edge detection, auto-capture) provided on the phone by Google Play services;
     // the app falls back to the camera app + its own edge detection when it is not available.
-    implementation("com.google.android.gms:play-services-mlkit-document-scanner:16.0.0-beta1")
     implementation("androidx.lifecycle:lifecycle-runtime-compose:2.8.7")
     // Own scanner camera (live preview, edge detection, modes)
     implementation("org.opencv:opencv:4.13.0") {
