@@ -43,13 +43,13 @@ jobs:
     steps:
       - name: Windows runner paths (Git Bash, Android SDK)
         if: runner.os == 'Windows'
-        shell: powershell
+        shell: cmd
         run: |
-          Add-Content -Encoding ascii $env:GITHUB_PATH "C:\Program Files\Git\usr\bin"
-          Add-Content -Encoding ascii $env:GITHUB_PATH "C:\Program Files\Git\bin"
-          $sdk = ($env:LOCALAPPDATA + '\Android\Sdk') -replace '\\','/'
-          Add-Content -Encoding ascii $env:GITHUB_ENV "ANDROID_HOME=$sdk"
-          Add-Content -Encoding ascii $env:GITHUB_ENV "ANDROID_SDK_ROOT=$sdk"
+          >>"%GITHUB_PATH%" echo C:\Program Files\Git\usr\bin
+          >>"%GITHUB_PATH%" echo C:\Program Files\Git\bin
+          set "SDK=%LOCALAPPDATA:\=/%/Android/Sdk"
+          >>"%GITHUB_ENV%" echo ANDROID_HOME=%SDK%
+          >>"%GITHUB_ENV%" echo ANDROID_SDK_ROOT=%SDK%
       - uses: actions/checkout@v5
       - uses: actions/setup-python@v5
         with:
@@ -190,13 +190,13 @@ jobs:
     steps:
       - name: Windows runner paths (Git Bash, Android SDK)
         if: runner.os == 'Windows'
-        shell: powershell
+        shell: cmd
         run: |
-          Add-Content -Encoding ascii $env:GITHUB_PATH "C:\Program Files\Git\usr\bin"
-          Add-Content -Encoding ascii $env:GITHUB_PATH "C:\Program Files\Git\bin"
-          $sdk = ($env:LOCALAPPDATA + '\Android\Sdk') -replace '\\','/'
-          Add-Content -Encoding ascii $env:GITHUB_ENV "ANDROID_HOME=$sdk"
-          Add-Content -Encoding ascii $env:GITHUB_ENV "ANDROID_SDK_ROOT=$sdk"
+          >>"%GITHUB_PATH%" echo C:\Program Files\Git\usr\bin
+          >>"%GITHUB_PATH%" echo C:\Program Files\Git\bin
+          set "SDK=%LOCALAPPDATA:\=/%/Android/Sdk"
+          >>"%GITHUB_ENV%" echo ANDROID_HOME=%SDK%
+          >>"%GITHUB_ENV%" echo ANDROID_SDK_ROOT=%SDK%
       - name: Free disk space for the emulator
         if: runner.os == 'Linux'
         run: |
@@ -332,13 +332,13 @@ jobs:
     steps:
       - name: Windows runner paths (Git Bash, Android SDK)
         if: runner.os == 'Windows'
-        shell: powershell
+        shell: cmd
         run: |
-          Add-Content -Encoding ascii $env:GITHUB_PATH "C:\Program Files\Git\usr\bin"
-          Add-Content -Encoding ascii $env:GITHUB_PATH "C:\Program Files\Git\bin"
-          $sdk = ($env:LOCALAPPDATA + '\Android\Sdk') -replace '\\','/'
-          Add-Content -Encoding ascii $env:GITHUB_ENV "ANDROID_HOME=$sdk"
-          Add-Content -Encoding ascii $env:GITHUB_ENV "ANDROID_SDK_ROOT=$sdk"
+          >>"%GITHUB_PATH%" echo C:\Program Files\Git\usr\bin
+          >>"%GITHUB_PATH%" echo C:\Program Files\Git\bin
+          set "SDK=%LOCALAPPDATA:\=/%/Android/Sdk"
+          >>"%GITHUB_ENV%" echo ANDROID_HOME=%SDK%
+          >>"%GITHUB_ENV%" echo ANDROID_SDK_ROOT=%SDK%
       - uses: actions/download-artifact@v4
         with:
           name: signum-pdf-${{ github.run_number }}
@@ -361,13 +361,13 @@ jobs:
     steps:
       - name: Windows runner paths (Git Bash, Android SDK)
         if: runner.os == 'Windows'
-        shell: powershell
+        shell: cmd
         run: |
-          Add-Content -Encoding ascii $env:GITHUB_PATH "C:\Program Files\Git\usr\bin"
-          Add-Content -Encoding ascii $env:GITHUB_PATH "C:\Program Files\Git\bin"
-          $sdk = ($env:LOCALAPPDATA + '\Android\Sdk') -replace '\\','/'
-          Add-Content -Encoding ascii $env:GITHUB_ENV "ANDROID_HOME=$sdk"
-          Add-Content -Encoding ascii $env:GITHUB_ENV "ANDROID_SDK_ROOT=$sdk"
+          >>"%GITHUB_PATH%" echo C:\Program Files\Git\usr\bin
+          >>"%GITHUB_PATH%" echo C:\Program Files\Git\bin
+          set "SDK=%LOCALAPPDATA:\=/%/Android/Sdk"
+          >>"%GITHUB_ENV%" echo ANDROID_HOME=%SDK%
+          >>"%GITHUB_ENV%" echo ANDROID_SDK_ROOT=%SDK%
       - uses: actions/download-artifact@v4
         with:
           name: signum-pdf-${{ github.run_number }}
@@ -395,13 +395,13 @@ jobs:
     steps:
       - name: Windows runner paths (Git Bash, Android SDK)
         if: runner.os == 'Windows'
-        shell: powershell
+        shell: cmd
         run: |
-          Add-Content -Encoding ascii $env:GITHUB_PATH "C:\Program Files\Git\usr\bin"
-          Add-Content -Encoding ascii $env:GITHUB_PATH "C:\Program Files\Git\bin"
-          $sdk = ($env:LOCALAPPDATA + '\Android\Sdk') -replace '\\','/'
-          Add-Content -Encoding ascii $env:GITHUB_ENV "ANDROID_HOME=$sdk"
-          Add-Content -Encoding ascii $env:GITHUB_ENV "ANDROID_SDK_ROOT=$sdk"
+          >>"%GITHUB_PATH%" echo C:\Program Files\Git\usr\bin
+          >>"%GITHUB_PATH%" echo C:\Program Files\Git\bin
+          set "SDK=%LOCALAPPDATA:\=/%/Android/Sdk"
+          >>"%GITHUB_ENV%" echo ANDROID_HOME=%SDK%
+          >>"%GITHUB_ENV%" echo ANDROID_SDK_ROOT=%SDK%
       - uses: actions/checkout@v5
       - uses: actions/download-artifact@v4
         with:
@@ -416,7 +416,7 @@ jobs:
         run: cd emu-out && zip -qr ../dist/SCREENSHOTS.zip screenshots || true
       - name: Package screenshots (Windows)
         if: runner.os == 'Windows'
-        shell: powershell
+        shell: powershell -NoProfile -ExecutionPolicy Bypass -Command "& '{0}'"
         run: Compress-Archive -Force -Path emu-out/screenshots -DestinationPath dist/SCREENSHOTS.zip
       - uses: softprops/action-gh-release@v2
         with:
