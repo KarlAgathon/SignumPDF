@@ -1234,9 +1234,9 @@
     <string name="history_field_changed">Field properties changed</string>
     <string name="field_read_only">This field is read-only and cannot be filled.</string>
     <string name="field_signed">This signature field is already signed.</string>
-    <string name="fill_required_left">%1$d required fields are still empty.</string>
+    <string name="fill_required_left">Required fields still empty: %1$d</string>
     <string name="sf_no_form_fields">This document has no fillable form fields. Tap a place on the page instead.</string>
-    <string name="sf_run_done">Smart Fill finished: %1$d filled, %2$d skipped.</string>
+    <string name="sf_run_done">Smart Fill finished. Filled: %1$d · Skipped: %2$d</string>
     <string name="sf_run_tick">Tick</string>
     <string name="sf_run_untick">Leave empty</string>
     <string name="sf_run_progress">Field %1$d of %2$d</string>
