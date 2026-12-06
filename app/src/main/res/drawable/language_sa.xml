@@ -1,0 +1,7 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="16dp" android:viewportWidth="30" android:viewportHeight="18">
+    <!-- Saudi Arabia: green field, the inscription (simplified at icon size) and the sword -->
+    <path android:fillColor="#006C35" android:pathData="M0,0h30v18h-30z" />
+    <path android:fillColor="#FFFFFF" android:pathData="M7,7.2c1,-1.6 2,-1.6 3,0c1,-1.6 2,-1.6 3,0c1,-1.6 2,-1.6 3,0c1,-1.6 2,-1.6 3,0c1,-1.6 2,-1.6 3,0v0.8c-1,-1.4 -2,-1.4 -3,0c-1,-1.4 -2,-1.4 -3,0c-1,-1.4 -2,-1.4 -3,0c-1,-1.4 -2,-1.4 -3,0c-1,-1.4 -2,-1.4 -3,0z" />
+    <path android:fillColor="#FFFFFF" android:pathData="M8,4.6h0.7v2.2h-0.7zM11,4.2h0.7v2.6h-0.7zM14.5,4.6h0.7v2.2h-0.7zM18,4.2h0.7v2.6h-0.7zM21,4.6h0.7v2.2h-0.7z" />
+    <path android:fillColor="#FFFFFF" android:pathData="M6.5,12.9c2,-0.9 9,-0.9 14.5,-0.6v0.9c-5.5,-0.2 -12,-0.2 -14.5,-0.3zM21,11.3h0.8v2.7h-0.8zM21.8,12.2h2.4v0.9h-2.4z" />
+</vector>

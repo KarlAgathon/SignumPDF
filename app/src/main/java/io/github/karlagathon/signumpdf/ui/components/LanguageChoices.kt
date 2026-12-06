@@ -21,7 +21,7 @@ internal val languageChoices = listOf(
     LanguageChoice("en", R.string.lang_en, R.drawable.language_en),
     LanguageChoice("hr", R.string.lang_hr, R.drawable.language_hr),
     LanguageChoice("sr-Cyrl", R.string.lang_sr, R.drawable.language_rs),
-    // 1.2.3: 13 more UI languages, alphabetical by their own name; national flags (Arabic: globe – the language of many countries)
+    // 1.2.3: 13 more UI languages, alphabetical by their own name; national flags (Arabic: Saudi Arabia, chosen by the owner)
     LanguageChoice("bg", R.string.lang_bg, R.drawable.language_bg),
     LanguageChoice("da", R.string.lang_da, R.drawable.language_da),
     LanguageChoice("es", R.string.lang_es, R.drawable.language_es),
@@ -34,7 +34,7 @@ internal val languageChoices = listOf(
     LanguageChoice("fi", R.string.lang_fi, R.drawable.language_fi),
     LanguageChoice("sv", R.string.lang_sv, R.drawable.language_sv),
     LanguageChoice("tr", R.string.lang_tr, R.drawable.language_tr),
-    LanguageChoice("ar", R.string.lang_ar),
+    LanguageChoice("ar", R.string.lang_ar, R.drawable.language_sa),
 )
 
 @Composable
