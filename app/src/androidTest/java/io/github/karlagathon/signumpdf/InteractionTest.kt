@@ -191,8 +191,9 @@ class InteractionTest {
     @Test fun f_selectionHitsTheTouchedLineAfterZoom() {
         val id = open(WsMode.EDIT)
         val k0 = scale()
-        // zoom in (double tap) – the page becomes wider, the touch must still map to the line under the finger
-        page().performTouchInput { doubleClick(Offset(300f * k0, 400f * k0)) }
+        // zoom in (double tap) at the first line – since 1.2.2 the tapped point stays under the finger, so the first
+        // line stays on screen; the touch must still map to the line under the finger
+        page().performTouchInput { doubleClick(Offset(90f * k0, lineY(0) * k0)) }
         rule.waitForIdle(); Thread.sleep(800); rule.waitForIdle()
         val k = scale()
         assertTrue("zoomed ($k0 -> $k)", k > k0 * 1.5f)
