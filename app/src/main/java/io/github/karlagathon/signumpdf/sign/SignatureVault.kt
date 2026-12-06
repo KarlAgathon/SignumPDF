@@ -21,7 +21,8 @@ import javax.crypto.KeyGenerator
 import javax.crypto.SecretKey
 import javax.crypto.spec.GCMParameterSpec
 
-data class SavedSignature(val id: String, val name: String, val w: Int, val h: Int, val isDefault: Boolean)
+/** [kind]: how it was made (draw / scan / extract / type / import; "" for signatures from before 1.2.4) */
+data class SavedSignature(val id: String, val name: String, val w: Int, val h: Int, val isDefault: Boolean, val kind: String = "")
 
 /**
  * Reusable handwritten signatures. PNG bytes (alpha kept, original quality) are stored in app-private storage,
@@ -94,28 +95,47 @@ object SignatureVault {
 
     private fun readIndex(): List<SavedSignature> = runCatching {
         val a = JSONArray(File(dir, "index.json").readText())
-        (0 until a.length()).map { val o = a.getJSONObject(it); SavedSignature(o.getString("id"), o.getString("n"), o.getInt("w"), o.getInt("h"), o.optBoolean("d")) }
+        (0 until a.length()).map { val o = a.getJSONObject(it); SavedSignature(o.getString("id"), o.getString("n"), o.getInt("w"), o.getInt("h"), o.optBoolean("d"), o.optString("k")) }
     }.getOrDefault(emptyList())
 
     private fun writeIndex(list: List<SavedSignature>) {
-        val a = JSONArray(); list.forEach { a.put(JSONObject().put("id", it.id).put("n", it.name).put("w", it.w).put("h", it.h).put("d", it.isDefault)) }
-        val tmp = File(dir, "index.json.tmp"); tmp.writeText(a.toString()); tmp.renameTo(File(dir, "index.json"))
+        val a = JSONArray(); list.forEach { a.put(JSONObject().put("id", it.id).put("n", it.name).put("w", it.w).put("h", it.h).put("d", it.isDefault).put("k", it.kind)) }
+        File(dir, "index.json").replaceDurably(a.toString().toByteArray())
         items = list
     }
 
-    /** Stores PNG bytes as they are (an existing transparent PNG is never altered). */
-    fun addPng(name: String, png: ByteArray): SavedSignature {
+    /** Stores PNG bytes as they are (an existing transparent PNG is never altered). Written atomically. */
+    fun addPng(name: String, png: ByteArray, kind: String = "import", vector: String? = null): SavedSignature {
         val bmp = BitmapFactory.decodeByteArray(png, 0, png.size) ?: error("not an image")
         val id = UUID.randomUUID().toString().take(10)
-        File(dir, "$id.bin").writeBytes(encrypt(png))
-        val s = SavedSignature(id, name, bmp.width, bmp.height, items.isEmpty())
+        File(dir, "$id.bin").replaceDurably(encrypt(png))
+        if (vector != null) File(dir, "$id.vec").replaceDurably(encrypt(vector.toByteArray()))
+        val s = SavedSignature(id, name, bmp.width, bmp.height, items.isEmpty(), kind)
         writeIndex(items + s)
         return s
     }
 
-    fun addBitmap(name: String, bmp: Bitmap): SavedSignature {
-        val bos = ByteArrayOutputStream(); bmp.compress(Bitmap.CompressFormat.PNG, 100, bos)
-        return addPng(name, bos.toByteArray())
+    fun addBitmap(name: String, bmp: Bitmap, kind: String = "import", vector: String? = null): SavedSignature =
+        addPng(name, png(bmp), kind, vector)
+
+    private fun png(bmp: Bitmap): ByteArray { val bos = ByteArrayOutputStream(); bmp.compress(Bitmap.CompressFormat.PNG, 100, bos); return bos.toByteArray() }
+
+    /** 1.2.4: the editable strokes of a drawn signature (encrypted like the picture), null for other kinds */
+    fun vector(id: String): String? = runCatching { String(decrypt(File(dir, "$id.vec").readBytes())) }.getOrNull()
+
+    /** Replaces the picture (and strokes) of an existing signature after editing; name and default stay. */
+    fun replace(id: String, bmp: Bitmap, vector: String? = null) {
+        val old = items.firstOrNull { it.id == id } ?: error("no signature")
+        File(dir, "$id.bin").replaceDurably(encrypt(png(bmp)))
+        if (vector != null) File(dir, "$id.vec").replaceDurably(encrypt(vector.toByteArray())) else File(dir, "$id.vec").delete()
+        cache.remove(id)
+        writeIndex(items.map { if (it.id == id) old.copy(w = bmp.width, h = bmp.height) else it })
+    }
+
+    fun duplicate(id: String, name: String): SavedSignature? {
+        val s = items.firstOrNull { it.id == id } ?: return null
+        val bytes = pngBytes(id) ?: return null
+        return addPng(name, bytes, s.kind, vector(id))
     }
 
     fun loadBitmap(id: String): Bitmap? = cache.get(id) ?: runCatching {
@@ -126,7 +146,7 @@ object SignatureVault {
     fun rename(id: String, name: String) = writeIndex(items.map { if (it.id == id) it.copy(name = name) else it })
     fun setDefault(id: String) = writeIndex(items.map { it.copy(isDefault = it.id == id) })
     fun delete(id: String) {
-        File(dir, "$id.bin").delete(); cache.remove(id)
+        File(dir, "$id.bin").delete(); File(dir, "$id.vec").delete(); cache.remove(id)
         val rest = items.filter { it.id != id }
         writeIndex(if (rest.isNotEmpty() && rest.none { it.isDefault }) rest.mapIndexed { i, s -> s.copy(isDefault = i == 0) } else rest)
     }

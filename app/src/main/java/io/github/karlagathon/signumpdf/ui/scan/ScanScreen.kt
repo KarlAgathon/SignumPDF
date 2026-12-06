@@ -160,13 +160,15 @@ data class ScanPage(
     /** brightness / contrast after the filter, -100..100 (0 = neutral); the original photo is never changed */
     val brightness: Int = 0,
     val contrast: Int = 0,
+    /** 1.2.4: strength of the look, 0..100 (blend with the photo) */
+    val strength: Int = 100,
 )
 
 private fun ScanPage.toStore() = ScanSession.Page(file.absolutePath, rotation, crop, filter.name, back?.absolutePath, backCrop, kind.name, high, recipe,
-    brightness = brightness, contrast = contrast)
+    brightness = brightness, contrast = contrast, strength = strength)
 private fun ScanSession.Page.toPage() = ScanPage(File(file), rotation, crop, ScanFilter.restore(filter),
     back?.let { File(it) }, backCrop, runCatching { ScanKind.valueOf(kind) }.getOrDefault(ScanKind.DOCUMENT), high, recipe = recipe,
-    brightness = brightness, contrast = contrast)
+    brightness = brightness, contrast = contrast, strength = strength)
 
 private fun straight(f: File, crop: FloatArray, rotation: Int, maxSide: Int, internal: Boolean): Bitmap? {
     val src = PdfTools.loadBitmapOriented(f.absolutePath, maxSide) ?: return null
@@ -182,9 +184,31 @@ private fun straight(f: File, crop: FloatArray, rotation: Int, maxSide: Int, int
 
 internal data class ScanRender(val bitmap: Bitmap, val fallback: Boolean, val binary: Boolean)
 
+/** applies a 1.2.4 look to a rendered page (new bitmap; the input is recycled when it is not reused) */
+private fun finishLook(b: Bitmap, filter: ScanFilter, whiteboardCurve: Boolean): Bitmap {
+    val w = b.width; val h = b.height
+    val px = IntArray(w * h).also { b.getPixels(it, 0, w, 0, 0, w, h) }
+    io.github.karlagathon.signumpdf.scan.ScanLooks.finish(px, filter, whiteboardCurve)
+    val out = Bitmap.createBitmap(px, w, h, Bitmap.Config.ARGB_8888)
+    b.recycle()
+    return out
+}
+
 /** Filtered page plus the optional brightness / contrast adjustment (applied once, on the rendered copy). */
 internal fun renderScanPage(page: ScanPage, maxSide: Int = Int.MAX_VALUE): ScanRender? {
-    val base = renderScanPageBase(page, maxSide) ?: return null
+    var base = renderScanPageBase(page, maxSide) ?: return null
+    if (page.strength < 100 && page.filter != ScanFilter.ORIGINAL) {
+        // 1.2.4: weaker look = blend with the plain photo (same geometry, rendered from the kept original)
+        val plain = renderScanPageBase(page.copy(filter = ScanFilter.ORIGINAL), maxSide)
+        if (plain != null && plain.bitmap.width == base.bitmap.width && plain.bitmap.height == base.bitmap.height) {
+            val w = base.bitmap.width; val h = base.bitmap.height
+            val look = IntArray(w * h).also { base.bitmap.getPixels(it, 0, w, 0, 0, w, h) }
+            val orig = IntArray(w * h).also { plain.bitmap.getPixels(it, 0, w, 0, 0, w, h) }
+            io.github.karlagathon.signumpdf.scan.ScanLooks.blend(look, orig, page.strength)
+            base.bitmap.recycle(); plain.bitmap.recycle()
+            base = ScanRender(Bitmap.createBitmap(look, w, h, Bitmap.Config.ARGB_8888), base.fallback, false)
+        } else plain?.bitmap?.recycle()
+    }
     if (page.brightness == 0 && page.contrast == 0) return base
     val source = base.bitmap
     val w = source.width; val h = source.height
@@ -207,9 +231,12 @@ internal fun renderScanPage(page: ScanPage, maxSide: Int = Int.MAX_VALUE): ScanR
                     val cleaned = OpenCvScanner.cleanExterior(source)
                     if (cleaned !== source) { source.recycle(); source = cleaned }
                 }
-                OpenCvScanner.enhance(source, page.filter)
+                OpenCvScanner.enhance(source, if (page.filter == ScanFilter.PHOTO) ScanFilter.ORIGINAL else page.filter)
             } catch (failure: Throwable) { source.recycle(); throw failure }
             if (source !== result.bitmap) source.recycle()
+            if (page.filter.isLook || page.filter == ScanFilter.PHOTO || page.filter == ScanFilter.WHITEBOARD) {
+                return ScanRender(finishLook(result.bitmap, page.filter, whiteboardCurve = true), false, false)
+            }
             return ScanRender(result.bitmap, result.fallback, result.binary)
         }
         if (page.filter == ScanFilter.ORIGINAL) return ScanRender(source, false, false)
@@ -222,6 +249,7 @@ internal fun renderScanPage(page: ScanPage, maxSide: Int = Int.MAX_VALUE): ScanR
         }
         var fallback = false
         val result = ScanEnhance.apply(pixels, width, height, page.filter) { fallback = true }
+        if (page.filter.isLook || page.filter == ScanFilter.PHOTO) io.github.karlagathon.signumpdf.scan.ScanLooks.finish(result, page.filter)
         val binary = page.filter.isDocumentBw && result.all { it == -1 || it == 0xff000000.toInt() }
         return ScanRender(Bitmap.createBitmap(result, width, height, Bitmap.Config.ARGB_8888), fallback, binary)
     }
@@ -268,6 +296,7 @@ fun ScanScreen() {
     var blankCandidates by remember { mutableStateOf<List<Int>?>(null) }
     var removedBlanks by remember { mutableStateOf<List<ScanPage>?>(null) }
     var discardDialog by remember { mutableStateOf(false) }
+    var layoutDialog by remember { mutableStateOf(false) }
     var crop by remember { mutableStateOf(false) }
     var fullPreview by rememberSaveable { mutableStateOf(false) }
     var imageExport by remember { mutableStateOf<Boolean?>(null) }
@@ -505,8 +534,10 @@ fun ScanScreen() {
         .format(java.util.Date()) + ".pdf"
 
     fun pdf(snapshot: List<ScanPage>, output: File) {
+        val layout = scanLayout()
         PdfTools.scanPagesToPdf(snapshot.size, output, a4 = !snapshot.all { it.kind == ScanKind.BUSINESS },
-            lossless = { snapshot[it].filter.isDocumentBw || snapshot[it].filter == ScanFilter.GRAY }) { position ->
+            lossless = { snapshot[it].filter.isDocumentBw || snapshot[it].filter == ScanFilter.GRAY || snapshot[it].filter == ScanFilter.HIGH_CONTRAST || snapshot[it].filter == ScanFilter.RECEIPT },
+            layout = if (snapshot.all { it.kind == ScanKind.BUSINESS } && layout == PdfTools.PageLayout()) null else layout) { position ->
             val rendered = renderScanPage(snapshot[position]) ?: throw java.io.IOException()
             Triple(rendered.bitmap, rendered.binary, 0.96f)
         }
@@ -699,6 +730,7 @@ fun ScanScreen() {
     if (leaveDialog) SignumDialog(stringResource(R.string.scan_leave_title), { leaveDialog = false },
         stringResource(R.string.scan_discard_session), { ScanSession.clear(ctx); App.back() },
         dismissLabel = stringResource(R.string.scan_cancel_keep)) { Hint(stringResource(R.string.scan_leave_text, pages.size)) }
+    if (layoutDialog) ScanLayoutDialog { layoutDialog = false }
     if (discardDialog) SignumDialog(stringResource(R.string.scan_remove_page), { discardDialog = false }, stringResource(R.string.discard), {
         discardDialog = false
         val next = pages.toMutableList().apply { removeAt(selected) }
@@ -724,13 +756,14 @@ fun ScanScreen() {
         var draftPreview by remember(page) { mutableStateOf<Bitmap?>(null) }
         var brightness by remember(page) { mutableIntStateOf(page.brightness) }
         var contrast by remember(page) { mutableIntStateOf(page.contrast) }
+        var strength by remember(page) { mutableIntStateOf(page.strength) }
         var allPages by remember(page) { mutableStateOf(false) }
-        LaunchedEffect(page, draft, brightness, contrast) {
+        LaunchedEffect(page, draft, brightness, contrast, strength) {
             val choice = if (draft.isDocumentBw) ScanFilter.DOCUMENT_BW_EXPLICIT else draft
             kotlinx.coroutines.delay(120)
             draftPreview = try {
                 withContext(Dispatchers.Default) {
-                    renderScanPage(page.copy(filter = choice, brightness = brightness, contrast = contrast), 900)?.bitmap
+                    renderScanPage(page.copy(filter = choice, brightness = brightness, contrast = contrast, strength = strength), 900)?.bitmap
                 }
             } catch (failure: kotlinx.coroutines.CancellationException) { throw failure }
             catch (_: Exception) { null } catch (_: OutOfMemoryError) { null }
@@ -739,12 +772,12 @@ fun ScanScreen() {
             confirmLabel = stringResource(R.string.apply), onConfirm = {
                 val filter = if (draft.isDocumentBw) ScanFilter.DOCUMENT_BW_EXPLICIT else draft
                 val next = pages.mapIndexed { i, p ->
-                    if (i == selected || allPages) p.copy(filter = filter, brightness = brightness, contrast = contrast) else p
+                    if (i == selected || allPages) p.copy(filter = filter, brightness = brightness, contrast = contrast, strength = strength) else p
                 }
                 if (next != pages) commit(next, selected)
                 filterDraft = null
             }, extraLabel = stringResource(R.string.reset), onExtra = {
-                filterDraft = page.filter; brightness = 0; contrast = 0
+                filterDraft = page.filter; brightness = 0; contrast = 0; strength = 100
             }) {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Box(Modifier.fillMaxWidth().height(240.dp).clip(RoundedCornerShape(8.dp)).background(colors.background),
@@ -760,6 +793,11 @@ fun ScanScreen() {
                                 Modifier.weight(1f), selected = draft == filter || (draft.isDocumentBw && filter.isDocumentBw), thumbnail = thumbnails[filter])
                         }
                     }
+                }
+                if (draft != ScanFilter.ORIGINAL) {
+                    Text(stringResource(R.string.scan_look_strength, strength), color = colors.text2)
+                    androidx.compose.material3.Slider(strength.toFloat(), { strength = it.toInt() }, valueRange = 0f..100f,
+                        colors = io.github.karlagathon.signumpdf.ui.workspace.sliderColors(), modifier = Modifier.testTag("scan_strength"))
                 }
                 AdjustSlider(stringResource(R.string.scan_brightness), brightness, "scan_brightness") { brightness = it }
                 AdjustSlider(stringResource(R.string.scan_contrast), contrast, "scan_contrast") { contrast = it }
@@ -861,6 +899,7 @@ fun ScanScreen() {
             removedBlanks?.let { previous -> add(ScanAction(Icons.AutoMirrored.Outlined.RotateLeft, stringResource(R.string.undo), "scan_undo_blank") { commit(previous, selected); done() }) }
         }
         val export = buildList {
+            add(ScanAction(Icons.Outlined.Description, stringResource(R.string.scan_layout_title), "scan_layout", idle) { done(); layoutDialog = true })
             add(ScanAction(Icons.Outlined.SaveAs, stringResource(R.string.save_as), "scan_save_as", enabled) {
                 done()
                 pendingSave = true
@@ -891,12 +930,76 @@ fun ScanScreen() {
     }
 }
 
+/** page layout of the scanned PDF, as last chosen (1.2.4) */
+internal fun scanLayout(): PdfTools.PageLayout = PdfTools.PageLayout(
+    runCatching { PdfTools.Paper.valueOf(io.github.karlagathon.signumpdf.data.Prefs.scanPaper) }.getOrDefault(PdfTools.Paper.A4),
+    runCatching { PdfTools.Orientation.valueOf(io.github.karlagathon.signumpdf.data.Prefs.scanOrientation) }.getOrDefault(PdfTools.Orientation.AUTO),
+    io.github.karlagathon.signumpdf.data.Prefs.scanMargin.coerceIn(0f, 72f),
+    runCatching { PdfTools.RealSize.valueOf(io.github.karlagathon.signumpdf.data.Prefs.scanRealSize) }.getOrDefault(PdfTools.RealSize.FIT),
+)
+
+@Composable
+private fun ScanLayoutDialog(close: () -> Unit) {
+    val colors = LocalSignum.current
+    val now = scanLayout()
+    var paper by remember { mutableStateOf(now.paper) }
+    var orientation by remember { mutableStateOf(now.orientation) }
+    var margin by remember { mutableStateOf(now.marginPt) }
+    var real by remember { mutableStateOf(now.realSize) }
+    SignumDialog(stringResource(R.string.scan_layout_title), close, stringResource(R.string.apply), {
+        io.github.karlagathon.signumpdf.data.Prefs.putScanLayout(paper.name, orientation.name, margin, real.name); close()
+    }) {
+        Text(stringResource(R.string.scan_layout_paper), color = colors.text2)
+        val papers = listOf(PdfTools.Paper.FIT to R.string.scan_paper_fit, PdfTools.Paper.A4 to null, PdfTools.Paper.A3 to null,
+            PdfTools.Paper.A5 to null, PdfTools.Paper.LETTER to R.string.scan_paper_letter, PdfTools.Paper.LEGAL to R.string.scan_paper_legal,
+            PdfTools.Paper.ID_CARD to R.string.scan_paper_id_card, PdfTools.Paper.PASSPORT to R.string.scan_paper_passport)
+        papers.chunked(2).forEach { row ->
+            Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.fillMaxWidth().padding(vertical = 3.dp)) {
+                row.forEach { (p, label) ->
+                    io.github.karlagathon.signumpdf.ui.components.SButton(label?.let { stringResource(it) } ?: p.name, { paper = p },
+                        Modifier.weight(1f).testTag("scan_paper_${p.name}"), selected = paper == p)
+                }
+            }
+        }
+        if (paper != PdfTools.Paper.FIT) {
+            Text(stringResource(R.string.scan_layout_orientation), color = colors.text2)
+            Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.fillMaxWidth().padding(vertical = 3.dp)) {
+                listOf(PdfTools.Orientation.AUTO to R.string.scan_orient_auto, PdfTools.Orientation.PORTRAIT to R.string.scan_orient_portrait,
+                    PdfTools.Orientation.LANDSCAPE to R.string.scan_orient_landscape).forEach { (o, l) ->
+                    io.github.karlagathon.signumpdf.ui.components.SButton(stringResource(l), { orientation = o }, Modifier.weight(1f).testTag("scan_orient_${o.name}"), selected = orientation == o)
+                }
+            }
+        }
+        Text(stringResource(R.string.scan_layout_real), color = colors.text2)
+        Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.fillMaxWidth().padding(vertical = 3.dp)) {
+            listOf(PdfTools.RealSize.FIT to R.string.scan_real_fit, PdfTools.RealSize.ID_CARD to R.string.scan_paper_id_card,
+                PdfTools.RealSize.PASSPORT to R.string.scan_paper_passport).forEach { (r, l) ->
+                io.github.karlagathon.signumpdf.ui.components.SButton(stringResource(l), { real = r }, Modifier.weight(1f).testTag("scan_real_${r.name}"), selected = real == r)
+            }
+        }
+        Text(stringResource(R.string.scan_layout_margin), color = colors.text2)
+        Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.fillMaxWidth().padding(vertical = 3.dp)) {
+            listOf(0f to R.string.scan_margin_none, 12f to R.string.scan_margin_small, 24f to R.string.scan_margin_normal, 48f to R.string.scan_margin_large).forEach { (m, l) ->
+                io.github.karlagathon.signumpdf.ui.components.SButton(stringResource(l), { margin = m }, Modifier.weight(1f), selected = margin == m)
+            }
+        }
+        io.github.karlagathon.signumpdf.ui.components.Hint(stringResource(R.string.scan_layout_hint))
+    }
+}
+
 private val scanFilterLabels = mapOf(
     ScanFilter.DOCUMENT_BW to R.string.scan_filter_bw,
     ScanFilter.DOCUMENT_BW_EXPLICIT to R.string.scan_filter_bw,
     ScanFilter.ORIGINAL to R.string.scan_filter_original,
     ScanFilter.GRAY to R.string.scan_filter_gray,
     ScanFilter.SCAN to R.string.f_enhanced_colour,
+    ScanFilter.DOCUMENT_COLOR to R.string.scan_look_document,
+    ScanFilter.SHADOW_FREE to R.string.scan_look_shadow_free,
+    ScanFilter.HIGH_CONTRAST to R.string.scan_look_high_contrast,
+    ScanFilter.RECEIPT to R.string.scan_look_receipt,
+    ScanFilter.INK to R.string.scan_look_ink,
+    ScanFilter.WHITEBOARD to R.string.scan_look_whiteboard,
+    ScanFilter.PHOTO to R.string.scan_look_photo,
 )
 
 

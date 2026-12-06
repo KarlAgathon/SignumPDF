@@ -34,6 +34,11 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Draw
+import androidx.compose.material.icons.outlined.Description
+import androidx.compose.material.icons.outlined.Keyboard
+import androidx.compose.material.icons.outlined.PhotoCamera
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.ui.platform.testTag
 import androidx.compose.material.icons.outlined.FileUpload
 import androidx.compose.material.icons.outlined.Star
 import androidx.compose.material3.Icon
@@ -118,6 +123,11 @@ fun SignatureLibraryScreen(pickMode: Boolean, onPicked: (SavedSignature) -> Unit
     var unlocked by remember { mutableStateOf(VaultGate.open) }
     var importBmp by remember { mutableStateOf<Pair<ByteArray, Bitmap>?>(null) }
     var drawing by remember { mutableStateOf(false) }
+    // 1.2.4 item 01: five creation sources and editing of saved signatures
+    var creating by remember { mutableStateOf<SigSource?>(null) }
+    var editDraw by remember { mutableStateOf<String?>(null) }
+    var editRaster by remember { mutableStateOf<SavedSignature?>(null) }
+    var duplicateTarget by remember { mutableStateOf<SavedSignature?>(null) }
     var renameTarget by remember { mutableStateOf<SavedSignature?>(null) }
     var deleteTarget by remember { mutableStateOf<SavedSignature?>(null) }
 
@@ -137,14 +147,31 @@ fun SignatureLibraryScreen(pickMode: Boolean, onPicked: (SavedSignature) -> Unit
         }.onFailure { App.toast(App.str(R.string.err_image)) }
     }
 
+    if (unlocked) {
+        when (creating) {
+            SigSource.DRAW -> { DrawSignatureEditor(editDraw) { creating = null; editDraw = null }; return }
+            SigSource.TYPE -> { TypeSignatureEditor { creating = null }; return }
+            SigSource.SCAN, SigSource.EXTRACT -> { ExtractSignatureFlow(creating!!) { creating = null }; return }
+            else -> Unit
+        }
+    }
     ScreenColumn {
         SignumTopBar(stringResource(R.string.my_signatures), onBack = onClose)
         if (!unlocked) { EmptyState(stringResource(R.string.signatures_locked)); return@ScreenColumn }
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(Dims.margin).windowInsetsPadding(WindowInsets.navigationBars)) {
+            Text(stringResource(R.string.sig_create_title), color = c.text, style = MaterialTheme.typography.titleMedium)
+            Spacer(Modifier.height(6.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                SButton(stringResource(R.string.import_png), { pick.launch(arrayOf("image/png", "image/jpeg", "image/webp")) }, Modifier.weight(1f), icon = Icons.Outlined.FileUpload)
-                SButton(stringResource(R.string.draw_signature), { drawing = true }, Modifier.weight(1f), icon = Icons.Outlined.Draw)
+                SButton(stringResource(R.string.sig_src_draw), { editDraw = null; creating = SigSource.DRAW }, Modifier.weight(1f).testTag("sig_new_draw"), icon = Icons.Outlined.Draw)
+                SButton(stringResource(R.string.sig_src_scan), { creating = SigSource.SCAN }, Modifier.weight(1f).testTag("sig_new_scan"), icon = Icons.Outlined.PhotoCamera)
             }
+            Spacer(Modifier.height(8.dp))
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                SButton(stringResource(R.string.sig_src_extract), { creating = SigSource.EXTRACT }, Modifier.weight(1f).testTag("sig_new_extract"), icon = Icons.Outlined.Description)
+                SButton(stringResource(R.string.sig_src_type), { creating = SigSource.TYPE }, Modifier.weight(1f).testTag("sig_new_type"), icon = Icons.Outlined.Keyboard)
+            }
+            Spacer(Modifier.height(8.dp))
+            SButton(stringResource(R.string.sig_src_import), { pick.launch(arrayOf("image/png", "image/jpeg", "image/webp")) }, Modifier.fillMaxWidth().testTag("sig_new_import"), icon = Icons.Outlined.FileUpload)
             Hint(stringResource(R.string.signature_import_hint))
             Spacer(Modifier.height(10.dp))
             if (SignatureVault.items.isEmpty()) EmptyState(stringResource(R.string.no_signatures))
@@ -169,6 +196,10 @@ fun SignatureLibraryScreen(pickMode: Boolean, onPicked: (SavedSignature) -> Unit
                         Box {
                             SButton(stringResource(if (pickMode) R.string.use else R.string.more), { if (pickMode) onPicked(sig) else menu = true }, outlined = false)
                             SMenu(menu, { menu = false }, listOf(
+                                MenuEntry(App.str(R.string.sig_edit)) {
+                                    if (sig.kind == "draw" && SignatureVault.vector(sig.id) != null) { editDraw = sig.id; creating = SigSource.DRAW } else editRaster = sig
+                                },
+                                MenuEntry(App.str(R.string.duplicate)) { duplicateTarget = sig },
                                 MenuEntry(App.str(R.string.rename)) { renameTarget = sig },
                                 MenuEntry(App.str(R.string.set_default)) { SignatureVault.setDefault(sig.id) },
                                 MenuEntry(App.str(R.string.delete)) { deleteTarget = sig },
@@ -183,6 +214,13 @@ fun SignatureLibraryScreen(pickMode: Boolean, onPicked: (SavedSignature) -> Unit
     }
 
     importBmp?.let { (bytes, bmp) -> ImportDialog(bytes, bmp) { importBmp = null } }
+    editRaster?.let { s -> RasterEditDialog(s) { editRaster = null } }
+    duplicateTarget?.let { s ->
+        var n by remember(s) { mutableStateOf(App.str(R.string.sig_copy_name, s.name)) }
+        SignumDialog(stringResource(R.string.duplicate), { duplicateTarget = null }, stringResource(R.string.ok), {
+            SignatureVault.duplicate(s.id, n.trim().ifEmpty { s.name }); duplicateTarget = null
+        }) { STextField(n, { n = it }, stringResource(R.string.name)) }
+    }
     if (drawing) DrawPadDialog { drawing = false }
     renameTarget?.let { r ->
         var n by remember(r) { mutableStateOf(r.name) }
@@ -211,15 +249,19 @@ private fun ImportDialog(bytes: ByteArray, bmp: Bitmap, close: () -> Unit) {
     var clean by remember { mutableStateOf(false) }
     var threshold by remember { mutableFloatStateOf(200f) }
     var cleaned by remember { mutableStateOf<Bitmap?>(null) }
-    LaunchedEffect(clean, threshold) {
-        cleaned = if (clean) withContext(Dispatchers.Default) { SignatureVault.trim(SignatureVault.removeBackground(scaledForPreview(bmp, 1600), threshold.toInt())) } else null
+    var thick by remember { mutableIntStateOf(0) }
+    LaunchedEffect(clean, threshold, thick) {
+        cleaned = if (clean || thick != 0) withContext(Dispatchers.Default) {
+            val base = if (clean) SignatureVault.trim(SignatureVault.removeBackground(scaledForPreview(bmp, 1600), threshold.toInt())) else scaledForPreview(bmp, 1600)
+            adjustThickness(base, thick)
+        } else null
     }
     SignumDialog(stringResource(R.string.import_signature), close, stringResource(R.string.save), {
         runCatching {
-            if (clean && cleaned != null) {
-                val full = SignatureVault.trim(SignatureVault.removeBackground(bmp, threshold.toInt()))
-                SignatureVault.addBitmap(name.trim(), full)
-            } else SignatureVault.addPng(name.trim(), if (transparent) bytes else toPng(bmp))
+            if ((clean || thick != 0) && cleaned != null) {
+                val full = if (clean) SignatureVault.trim(SignatureVault.removeBackground(bmp, threshold.toInt())) else bmp
+                SignatureVault.addBitmap(name.trim(), adjustThickness(full, thick), "import")
+            } else SignatureVault.addPng(name.trim(), if (transparent) bytes else toPng(bmp), "import")
         }.onSuccess { App.toast(App.str(R.string.signature_saved)) }.onFailure { App.toast(App.str(R.string.err_image)) }
         close()
     }) {
@@ -234,7 +276,76 @@ private fun ImportDialog(bytes: ByteArray, bmp: Bitmap, close: () -> Unit) {
                 Slider(threshold, { threshold = it }, valueRange = 120f..250f, colors = io.github.karlagathon.signumpdf.ui.workspace.sliderColors())
             }
         }
+        if (transparent || clean) {
+            // raster pictures: thickness is a bounded pixel adjustment (±2 px), not vector editing
+            Text(stringResource(R.string.sig_thickness, thick), color = c.text2)
+            Slider(thick.toFloat(), { thick = it.toInt() }, valueRange = -2f..2f, steps = 3, colors = io.github.karlagathon.signumpdf.ui.workspace.sliderColors())
+            Hint(stringResource(R.string.sig_raster_note))
+        }
         STextField(name, { name = it }, stringResource(R.string.name))
+    }
+}
+
+/** bounded raster thickening / thinning of a transparent picture's alpha (colour kept) */
+internal fun adjustThickness(src: Bitmap, steps: Int): Bitmap {
+    if (steps == 0) return src
+    val w = src.width; val h = src.height
+    val px = IntArray(w * h); src.getPixels(px, 0, w, 0, 0, w, h)
+    val a = FloatArray(w * h) { (px[it] ushr 24) / 255f }
+    io.github.karlagathon.signumpdf.sign.SigExtract.morph(a, w, h, steps.coerceIn(-2, 2))
+    // colour of new edge pixels: the nearest original ink colour in the 3×3 neighbourhood
+    val out = IntArray(w * h)
+    for (y in 0 until h) for (x in 0 until w) {
+        val i = y * w + x
+        var rgb = px[i] and 0xFFFFFF
+        if ((px[i] ushr 24) < 40) {
+            loop@ for (dy in -2..2) for (dx in -2..2) {
+                val xx = x + dx; val yy = y + dy
+                if (xx in 0 until w && yy in 0 until h && (px[yy * w + xx] ushr 24) >= 128) { rgb = px[yy * w + xx] and 0xFFFFFF; break@loop }
+            }
+        }
+        out[i] = ((a[i] * 255f).toInt().coerceIn(0, 255) shl 24) or rgb
+    }
+    return Bitmap.createBitmap(out, w, h, Bitmap.Config.ARGB_8888)
+}
+
+/** 1.2.4: edit a saved raster signature – bounded thickness, opacity, optional recolour; preview on three backgrounds */
+@Composable
+private fun RasterEditDialog(sig: SavedSignature, close: () -> Unit) {
+    val c = LocalSignum.current
+    var src by remember { mutableStateOf<Bitmap?>(null) }
+    var thick by remember { mutableIntStateOf(0) }
+    var opacity by remember { mutableFloatStateOf(1f) }
+    var recolor by remember { mutableStateOf<Int?>(null) }
+    var out by remember { mutableStateOf<Bitmap?>(null) }
+    LaunchedEffect(sig.id) { src = withContext(Dispatchers.IO) { SignatureVault.loadBitmap(sig.id) } }
+    LaunchedEffect(src, thick, opacity, recolor) {
+        val s = src ?: return@LaunchedEffect
+        out = withContext(Dispatchers.Default) {
+            val t = adjustThickness(s, thick)
+            val w = t.width; val h = t.height
+            val px = IntArray(w * h); t.getPixels(px, 0, w, 0, 0, w, h)
+            for (i in px.indices) {
+                val a = ((px[i] ushr 24) * opacity).toInt().coerceIn(0, 255)
+                px[i] = (a shl 24) or ((recolor ?: px[i]) and 0xFFFFFF)
+            }
+            Bitmap.createBitmap(px, w, h, Bitmap.Config.ARGB_8888)
+        }
+    }
+    SignumDialog(stringResource(R.string.sig_edit), close, stringResource(R.string.save), {
+        out?.let { b -> runCatching { SignatureVault.replace(sig.id, b) }.onSuccess { App.toast(App.str(R.string.signature_saved)) } }
+        close()
+    }, confirmEnabled = out != null) {
+        PreviewBackgrounds(out, original = src)
+        Text(stringResource(R.string.sig_thickness, thick), color = c.text2)
+        Slider(thick.toFloat(), { thick = it.toInt() }, valueRange = -2f..2f, steps = 3, colors = io.github.karlagathon.signumpdf.ui.workspace.sliderColors())
+        Text(stringResource(R.string.opacity) + " " + (opacity * 100).toInt() + " %", color = c.text2)
+        Slider(opacity, { opacity = it }, valueRange = 0.3f..1f, colors = io.github.karlagathon.signumpdf.ui.workspace.sliderColors())
+        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            SButton(stringResource(R.string.sig_original_colour), { recolor = null }, selected = recolor == null)
+            INKS.take(3).forEach { ink -> Box(Modifier.size(40.dp).clip(androidx.compose.foundation.shape.CircleShape).clickable { recolor = ink }.background(Color(ink))) }
+        }
+        Hint(stringResource(R.string.sig_raster_note))
     }
 }
 

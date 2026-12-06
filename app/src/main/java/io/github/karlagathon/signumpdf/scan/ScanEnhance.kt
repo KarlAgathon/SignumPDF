@@ -6,12 +6,18 @@ import kotlin.math.pow
 import kotlin.math.roundToInt
 
 /** How a scanned page should look. */
-enum class ScanFilter { SCAN, GRAY, BW, ORIGINAL, WHITEBOARD, DOCUMENT_BW, DOCUMENT_BW_EXPLICIT;
+enum class ScanFilter { SCAN, GRAY, BW, ORIGINAL, WHITEBOARD, DOCUMENT_BW, DOCUMENT_BW_EXPLICIT,
+    // 1.2.4 (owner request): more looks, all computed from the kept original photo
+    DOCUMENT_COLOR, SHADOW_FREE, HIGH_CONTRAST, RECEIPT, INK, PHOTO;
 
     val isDocumentBw: Boolean get() = this == DOCUMENT_BW || this == DOCUMENT_BW_EXPLICIT
 
+    /** looks that start from the paper-normalised colour image and get their own tone curve ([ScanLooks]) */
+    val isLook: Boolean get() = this in setOf(DOCUMENT_COLOR, SHADOW_FREE, HIGH_CONTRAST, RECEIPT, INK)
+
     companion object {
-        val documentOrder = listOf(DOCUMENT_BW, ORIGINAL, GRAY, SCAN)
+        /** the first four keep their 1.2.3 places; the new looks follow */
+        val documentOrder = listOf(DOCUMENT_BW, ORIGINAL, GRAY, SCAN, DOCUMENT_COLOR, SHADOW_FREE, HIGH_CONTRAST, RECEIPT, INK, WHITEBOARD, PHOTO)
 
         fun restore(name: String): ScanFilter = entries.firstOrNull { it.name == name } ?: DOCUMENT_BW
     }
@@ -33,7 +39,7 @@ object ScanEnhance {
         }
         if (filter == ScanFilter.DOCUMENT_BW_EXPLICIT && (w < 8 || h < 8)) return binaryPixels(px)
         if (filter == ScanFilter.GRAY) return IntArray(px.size) { 0xff000000.toInt() or (lum(px[it]) * 0x010101) }
-        if (filter == ScanFilter.ORIGINAL || w < 8 || h < 8) return px
+        if (filter == ScanFilter.ORIGINAL || filter == ScanFilter.PHOTO || w < 8 || h < 8) return px
         val bs = max(8, max(w, h) / 48)
         val gw = (w + bs - 1) / bs; val gh = (h + bs - 1) / bs
         val bgR = FloatArray(gw * gh); val bgG = FloatArray(gw * gh); val bgB = FloatArray(gw * gh)
@@ -93,6 +99,8 @@ object ScanEnhance {
                         argb(r, g, b)
                     }
                     ScanFilter.GRAY -> { val l = lut[((0.299f * nr + 0.587f * ng + 0.114f * nb) * 255).roundToInt()]; argb(l, l, l) }
+                    // new looks: paper-normalised colour, the look's own curve follows in ScanLooks.finish
+                    ScanFilter.DOCUMENT_COLOR, ScanFilter.SHADOW_FREE, ScanFilter.HIGH_CONTRAST, ScanFilter.RECEIPT, ScanFilter.INK -> argb(nr, ng, nb)
                     else -> { val l = ((0.299f * nr + 0.587f * ng + 0.114f * nb - 0.6f) / 0.2f).coerceIn(0f, 1f); argb(l, l, l) }
                 }
             }
@@ -387,5 +395,88 @@ object ScanEnhance {
         front?.let { put(it, (H * 0.12f).roundToInt()) }
         back?.let { put(it, (H * 0.12f).roundToInt() + ch + (H * 0.06f).roundToInt()) }
         return Triple(out, W, H)
+    }
+}
+
+
+/**
+ * 1.2.4 scan looks (owner request: as many choices as Adobe Scan). Input: the paper-normalised colour page (paper ≈
+ * white, shadows divided out) – or the untouched photo for PHOTO. Pure functions on ARGB pixels; the original photo
+ * file is never changed, so every look can be changed or reset later.
+ */
+object ScanLooks {
+    private fun ch(c: Int, s: Int) = ((c shr s) and 255) / 255f
+    private fun pack(r: Float, g: Float, b: Float) = (0xFF shl 24) or ((r.coerceIn(0f, 1f) * 255).roundToInt() shl 16) or
+        ((g.coerceIn(0f, 1f) * 255).roundToInt() shl 8) or (b.coerceIn(0f, 1f) * 255).roundToInt()
+    private fun sat(r: Float, g: Float, b: Float, k: Float): Triple<Float, Float, Float> {
+        val m = 0.299f * r + 0.587f * g + 0.114f * b
+        return Triple(m + (r - m) * k, m + (g - m) * k, m + (b - m) * k)
+    }
+
+    /** finishes [px] in place for [filter]; [whiteboardCurve]: the WHITEBOARD look still needs its curve */
+    fun finish(px: IntArray, filter: ScanFilter, whiteboardCurve: Boolean = false) {
+        when (filter) {
+            ScanFilter.PHOTO -> autoLevels(px)
+            ScanFilter.WHITEBOARD -> if (whiteboardCurve) for (i in px.indices) {
+                fun wb(v: Float) = if (v >= 0.78f) 1f else (v / 0.78f).pow(1.6f)
+                val (r, g, b) = sat(wb(ch(px[i], 16)), wb(ch(px[i], 8)), wb(ch(px[i], 0)), 1.7f)
+                px[i] = pack(r, g, b)
+            }
+            ScanFilter.SHADOW_FREE -> Unit // the normalised page itself: lighting gone, tones and colours kept
+            ScanFilter.DOCUMENT_COLOR -> for (i in px.indices) {
+                // paper pure white, text crisp and dark, colour stamps / logos a little stronger
+                fun t(v: Float) = if (v >= 0.88f) 1f else (v / 0.88f).pow(1.5f)
+                val (r, g, b) = sat(t(ch(px[i], 16)), t(ch(px[i], 8)), t(ch(px[i], 0)), 1.3f)
+                px[i] = pack(r, g, b)
+            }
+            ScanFilter.HIGH_CONTRAST -> for (i in px.indices) {
+                val l = 0.299f * ch(px[i], 16) + 0.587f * ch(px[i], 8) + 0.114f * ch(px[i], 0)
+                val x = ((l - 0.30f) / 0.55f).coerceIn(0f, 1f); val v = x * x * (3 - 2 * x)
+                px[i] = pack(v, v, v)
+            }
+            ScanFilter.RECEIPT -> for (i in px.indices) {
+                // faded thermal print: light grey becomes readable black, paper white
+                val l = 0.299f * ch(px[i], 16) + 0.587f * ch(px[i], 8) + 0.114f * ch(px[i], 0)
+                val v = if (l >= 0.80f) 1f else (l / 0.80f).pow(2.2f)
+                px[i] = pack(v, v, v)
+            }
+            ScanFilter.INK -> for (i in px.indices) {
+                // handwriting / pen: strokes stronger and more saturated, paper white
+                fun t(v: Float) = if (v >= 0.90f) 1f else (v / 0.90f).pow(1.8f)
+                val (r, g, b) = sat(t(ch(px[i], 16)), t(ch(px[i], 8)), t(ch(px[i], 0)), 1.5f)
+                px[i] = pack(r, g, b)
+            }
+            else -> Unit
+        }
+    }
+
+    /** photo look: per-channel stretch between the 0.5 % and 99.5 % levels, slightly richer colour */
+    fun autoLevels(px: IntArray) {
+        if (px.isEmpty()) return
+        val lo = IntArray(3); val hi = IntArray(3)
+        for ((k, s) in intArrayOf(16, 8, 0).withIndex()) {
+            val hist = IntArray(256); for (c in px) hist[(c shr s) and 255]++
+            val cut = (px.size * 0.005f).toInt()
+            var acc = 0; lo[k] = 0; for (v in 0..255) { acc += hist[v]; if (acc > cut) { lo[k] = v; break } }
+            acc = 0; hi[k] = 255; for (v in 255 downTo 0) { acc += hist[v]; if (acc > cut) { hi[k] = v; break } }
+            if (hi[k] - lo[k] < 32) { lo[k] = 0; hi[k] = 255 }
+        }
+        for (i in px.indices) {
+            val c = px[i]
+            fun st(s: Int, k: Int) = ((((c shr s) and 255) - lo[k]).toFloat() / (hi[k] - lo[k])).coerceIn(0f, 1f)
+            val (r, g, b) = sat(st(16, 0), st(8, 1), st(0, 2), 1.1f)
+            px[i] = ((c ushr 24) shl 24) or (pack(r, g, b) and 0xFFFFFF)
+        }
+    }
+
+    /** intensity 0..100 of a look: blends the finished look with the plain photo */
+    fun blend(look: IntArray, original: IntArray, strength: Int) {
+        val s = strength.coerceIn(0, 100) / 100f
+        if (s >= 1f || look.size != original.size) return
+        for (i in look.indices) {
+            val a = look[i]; val o = original[i]
+            fun m(sh: Int) = (((o shr sh) and 255) * (1 - s) + ((a shr sh) and 255) * s).roundToInt().coerceIn(0, 255)
+            look[i] = (0xFF shl 24) or (m(16) shl 16) or (m(8) shl 8) or m(0)
+        }
     }
 }

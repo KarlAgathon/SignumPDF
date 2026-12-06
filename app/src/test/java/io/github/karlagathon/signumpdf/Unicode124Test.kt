@@ -134,10 +134,19 @@ class Unicode124Test {
         } }
         // the appearances that are now drawn contain the same characters
         val copy = PdfTools.displayCopy(out)!!
-        val t = nfc(text(copy))
-        values.values.forEach { assertTrue("drawn text missing $it", t.contains(it)) }
-        assertTrue(fonts(copy).all { it.second })
         keep(out, "owner-fixture-filled.pdf"); keep(copy, "owner-fixture-filled.display.pdf")
+        val t = nfc(text(copy))
+        val diag = PDDocument.load(out).use { d ->
+            d.documentCatalog.acroForm.fieldTree.joinToString("\n") { f ->
+                val w = (f as? com.tom_roush.pdfbox.pdmodel.interactive.form.PDTerminalField)?.widgets?.firstOrNull()
+                val ap = w?.normalAppearanceStream
+                val fontsInAp = ap?.resources?.fontNames?.joinToString { n -> n.name + "=" + runCatching { ap.resources.getFont(n).name + "/emb=" + ap.resources.getFont(n).isEmbedded }.getOrDefault("?") }
+                "${f.fullyQualifiedName}: DA=${(f as? com.tom_roush.pdfbox.pdmodel.interactive.form.PDTextField)?.defaultAppearance} AP fonts=[$fontsInAp] content=${ap?.contentStream?.toByteArray()?.let { String(it, Charsets.ISO_8859_1).take(160) }}"
+            }
+        }
+        File(outDir, "owner-fixture-diagnostics.txt").writeText(diag + "\n\nextracted:\n" + t)
+        values.values.forEach { assertTrue("drawn text missing $it in:\n$t\n$diag", t.contains(it)) }
+        assertTrue(fonts(copy).all { it.second })
         // reopen once more: saving again changes nothing about the values
         val again = File(dir, "again.pdf")
         FormEngine.fill(out, again, mapOf("p2_field3" to FieldChange.Text("Živinice")))

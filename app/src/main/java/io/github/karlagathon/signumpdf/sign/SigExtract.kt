@@ -115,26 +115,42 @@ object SigExtract {
 
     // ------------------------------------------------------------------ main entry
 
-    fun extract(px: IntArray, w: Int, h: Int, opt: Options = Options()): Result {
+    /** The source image with its estimated background and ink evidence (computed once, reused while refining). */
+    class Prepared(val px: IntArray, val w: Int, val h: Int, val bg: IntArray, val score: FloatArray)
+
+    fun prepare(px: IntArray, w: Int, h: Int): Prepared {
         require(px.size == w * h && w > 0 && h > 0)
         val bgc = background(px, w, h)
-        val s = FloatArray(w * h) { score(px[it], bgc[it]) }
+        return Prepared(px, w, h, bgc, FloatArray(w * h) { score(px[it], bgc[it]) })
+    }
 
-        // noise of the paper: median + spread of scores of the lower half (mostly background)
-        val sample = FloatArray(min(s.size, 40000)) { s[(it.toLong() * s.size / min(s.size, 40000)).toInt()] }.sorted()
+    /** automatic matte (0..1 per source pixel) for [opt] */
+    fun matte(p: Prepared, opt: Options = Options()): Pair<FloatArray, Map<String, Float>> {
+        val s = p.score; val w = p.w; val h = p.h
+        // noise of the paper: median + spread of the scores (mostly background)
+        val count = min(s.size, 40000)
+        val sample = FloatArray(count) { s[(it.toLong() * s.size / count).toInt()] }.sorted()
         val med = sample[sample.size / 2]
         val p90 = sample[(sample.size * 0.9f).toInt().coerceAtMost(sample.size - 1)]
         val noise = max(0.02f, med + (p90 - med) * 0.35f)
         val lo = (noise * (1.4f + opt.cleanup * 1.6f)).coerceIn(0.05f, 0.45f)
         val hi = (lo + 0.10f + opt.cleanup * 0.08f).coerceAtMost(0.85f)
-
         val a = FloatArray(w * h) { smoothstep(lo, hi, s[it]) }
-
         if (opt.removeRuledLines) suppressLines(a, s, w, h)
         removeSpecks(a, w, h, opt.cleanup)
         if (opt.thickness != 0) morph(a, w, h, opt.thickness.coerceIn(-2, 2))
+        return a to mapOf("noise" to noise, "lo" to lo, "hi" to hi)
+    }
 
-        // statistics and quality
+    fun extract(px: IntArray, w: Int, h: Int, opt: Options = Options()): Result {
+        val p = prepare(px, w, h)
+        val (a, st) = matte(p, opt)
+        return compose(p, a, opt, st)
+    }
+
+    /** RGBA result for a (possibly hand-refined) matte: quality findings, halo-free colour, tight crop + padding. */
+    fun compose(p: Prepared, a: FloatArray, opt: Options = Options(), extra: Map<String, Float> = emptyMap()): Result {
+        val px = p.px; val w = p.w; val h = p.h; val s = p.score; val bgc = p.bg
         var fg = 0; var mid = 0; var inkSum = 0f; var l = w; var t = h; var r = -1; var b = -1
         var gradSum = 0f; var gradN = 0; var glare = 0
         for (y in 0 until h) for (x in 0 until w) {
@@ -157,17 +173,14 @@ object SigExtract {
         if (fg > 0) {
             val edge = 2
             if (l <= edge || t <= edge || r >= w - 1 - edge || b >= h - 1 - edge) issues += Issue.CLIPPED
-            val meanInk = inkSum / fg
-            if (meanInk < 0.22f) issues += Issue.LOW_CONTRAST
+            if (inkSum / fg < 0.22f) issues += Issue.LOW_CONTRAST
             if (mid > fg * 0.9f) issues += Issue.UNCERTAIN
             if (fg > area * 0.45f) issues += Issue.NOISY
-            val sharp = if (gradN > 0) gradSum / gradN else 0f
-            if (sharp < 18f) issues += Issue.BLURRY
+            if ((if (gradN > 0) gradSum / gradN else 0f) < 18f) issues += Issue.BLURRY
+            if (printedText(a, w, h)) issues += Issue.PRINTED_OVERLAP
         }
         if (glare > area * 0.08f) issues += Issue.GLARE
-        if (fg > 0 && printedText(a, w, h)) issues += Issue.PRINTED_OVERLAP
 
-        // ink colour without halo, crop with padding
         val pad = max(6, (max(w, h) * 0.02f).roundToInt())
         val cl = if (r >= l) max(0, l - pad) else 0; val ct = if (b >= t) max(0, t - pad) else 0
         val cr = if (r >= l) min(w, r + 1 + pad) else w; val cb = if (b >= t) min(h, b + 1 + pad) else h
@@ -185,9 +198,9 @@ object SigExtract {
             }
             out[(y - ct) * ow + (x - cl)] = (alpha shl 24) or rgb
         }
-        val matte = ByteArray(w * h) { (a[it] * 255f).roundToInt().coerceIn(0, 255).toByte() }
-        return Result(ow, oh, out, matte, intArrayOf(cl, ct, cr, cb), issues,
-            mapOf("fg" to fg.toFloat(), "noise" to noise, "lo" to lo, "hi" to hi, "uncertain" to if (fg > 0) mid.toFloat() / fg else 0f))
+        val matteBytes = ByteArray(w * h) { (a[it] * 255f).roundToInt().coerceIn(0, 255).toByte() }
+        return Result(ow, oh, out, matteBytes, intArrayOf(cl, ct, cr, cb), issues,
+            extra + mapOf("fg" to fg.toFloat(), "uncertain" to if (fg > 0) mid.toFloat() / fg else 0f))
     }
 
     /**
@@ -346,7 +359,7 @@ object SigExtract {
      * Regions that look like handwriting: ink blobs merged horizontally, scored by width/height ratio, ink density
      * and size. Returned largest score first, display pixels of the given image. Suggestions only – the user confirms.
      */
-    fun candidates(px: IntArray, w: Int, h: Int, max: Int = 4): List<IntArray> {
+    fun candidates(px: IntArray, w: Int, h: Int, limit: Int = 4): List<IntArray> {
         val bgc = background(px, w, h)
         val ink = BooleanArray(w * h) { score(px[it], bgc[it]) > 0.28f }
         // horizontal dilation joins letters / strokes of one signature
@@ -380,7 +393,7 @@ object SigExtract {
             val pad = max(4, bh / 4)
             out += sc to intArrayOf(max(0, l - pad), max(0, t - pad), min(w, r + 1 + pad), min(h, b + 1 + pad))
         }
-        return out.sortedByDescending { it.first }.take(max).map { it.second }
+        return out.sortedByDescending { it.first }.take(limit).map { it.second }
     }
 
     // ------------------------------------------------------------------ geometry

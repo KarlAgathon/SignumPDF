@@ -425,13 +425,16 @@ object PdfEngine {
                 throw UnsupportedEditException("original font or space cannot safely represent replacement")
             }
             val mode: EditMode
+            // only operators that show text carry the line's string (T*, Td … in between are kept as they are)
+            val shows = opIndices.filter { i -> val p = t.pos(i); p > 0 && (t.list[p] as? Operator)?.name in setOf("Tj", "TJ", "'", "\"") }
+            if (shows.isEmpty()) throw UnsupportedEditException("no text operator")
             if (native != null) {
-                setOpText(t, opIndices.first(), native)
-                opIndices.drop(1).forEach { setOpText(t, it, ByteArray(0)) }
+                setOpText(t, shows.first(), native)
+                shows.drop(1).forEach { setOpText(t, it, ByteArray(0)) }
                 writeTokens(d, page, t.list)
                 mode = EditMode.NATIVE
             } else {
-                opIndices.forEach { setOpText(t, it, ByteArray(0)) }
+                shows.forEach { setOpText(t, it, ByteArray(0)) }
                 writeTokens(d, page, t.list)
                 if (newText.isNotEmpty()) {
                     val f = glyphs.first()

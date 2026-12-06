@@ -234,11 +234,39 @@ object PdfTools {
         }
     }
 
+    /** 1.2.4 (owner request): paper size, orientation and margin of scanned pages in the PDF */
+    private const val MM = 72f / 25.4f
+    /** paper sizes in points (portrait); ID_CARD = ISO/IEC 7810 ID-1, PASSPORT = ID-3 */
+    enum class Paper(val w: Float, val h: Float) {
+        FIT(0f, 0f), A4(595.28f, 841.89f), A3(841.89f, 1190.55f), A5(419.53f, 595.28f), LETTER(612f, 792f), LEGAL(612f, 1008f),
+        ID_CARD(53.98f * MM, 85.60f * MM), PASSPORT(88f * MM, 125f * MM)
+    }
+    enum class Orientation { AUTO, PORTRAIT, LANDSCAPE }
+    /** the real size of what was scanned, when known: then it is placed 1:1 instead of filling the page */
+    enum class RealSize(val w: Float, val h: Float) { FIT(0f, 0f), ID_CARD(85.60f * MM, 53.98f * MM), PASSPORT(125f * MM, 88f * MM) }
+    data class PageLayout(val paper: Paper = Paper.A4, val orientation: Orientation = Orientation.AUTO, val marginPt: Float = 24f,
+                          val realSize: RealSize = RealSize.FIT)
+
+    /** the page box for an image of [width] × [height] pixels; the image is never stretched (aspect kept) */
+    fun pageBox(layout: PageLayout, width: Int, height: Int): PDRectangle {
+        if (layout.paper == Paper.FIT) {
+            val scale = 842f / max(width, height)
+            return PDRectangle(width * scale + 2 * layout.marginPt, height * scale + 2 * layout.marginPt)
+        }
+        val landscape = when (layout.orientation) {
+            Orientation.AUTO -> width > height
+            Orientation.PORTRAIT -> false
+            Orientation.LANDSCAPE -> true
+        }
+        return if (landscape) PDRectangle(layout.paper.h, layout.paper.w) else PDRectangle(layout.paper.w, layout.paper.h)
+    }
+
     fun scanPagesToPdf(
         pageCount: Int,
         out: File,
         a4: Boolean,
         lossless: (Int) -> Boolean = { false },
+        layout: PageLayout? = null,
         render: (Int) -> Triple<Bitmap, Boolean, Float>,
     ) {
         PDDocument(com.tom_roush.pdfbox.io.MemoryUsageSetting.setupTempFileOnly().setTempDir(out.parentFile)).use { document ->
@@ -248,7 +276,8 @@ object PdfTools {
                     val image = if (monochrome) monochromeImage(document, bitmap)
                     else if (lossless(index)) LosslessFactory.createFromImage(document, bitmap)
                     else JPEGFactory.createFromImage(document, bitmap, quality)
-                    addImagePage(document, image, bitmap.width, bitmap.height, a4)
+                    if (layout != null) addImagePage(document, image, bitmap.width, bitmap.height, layout)
+                    else addImagePage(document, image, bitmap.width, bitmap.height, a4)
                 } finally {
                     bitmap.recycle()
                 }
@@ -278,6 +307,21 @@ object PdfTools {
             PDImageXObject(document, it, COSName.FLATE_DECODE, width, height, 1,
                 com.tom_roush.pdfbox.pdmodel.graphics.color.PDDeviceGray.INSTANCE)
         }
+    }
+
+    private fun addImagePage(document: PDDocument, image: PDImageXObject, width: Int, height: Int, layout: PageLayout) {
+        val size = pageBox(layout, width, height)
+        val page = PDPage(size)
+        document.addPage(page)
+        val margin = layout.marginPt.coerceIn(0f, min(size.width, size.height) / 4)
+        var scale = min((size.width - 2 * margin) / width, (size.height - 2 * margin) / height)
+        if (layout.realSize != RealSize.FIT) {
+            // true size (printing at 100 % gives the document 1:1): the long side of the scan = the long side of the document
+            val real = max(layout.realSize.w, layout.realSize.h) / max(width, height)
+            if (real < scale) scale = real
+        }
+        val w = width * scale; val h = height * scale
+        PDPageContentStream(document, page).use { it.drawImage(image, (size.width - w) / 2, (size.height - h) / 2, w, h) }
     }
 
     private fun addImagePage(document: PDDocument, image: PDImageXObject, width: Int, height: Int, a4: Boolean) {

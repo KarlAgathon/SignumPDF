@@ -121,7 +121,7 @@ class ScanCoreTest {
     }
 
     @Test fun filterOrderAndLegacySessionNamesStayConsistent() {
-        assertEquals(listOf(ScanFilter.DOCUMENT_BW, ScanFilter.ORIGINAL, ScanFilter.GRAY, ScanFilter.SCAN), ScanFilter.documentOrder)
+        assertEquals(listOf(ScanFilter.DOCUMENT_BW, ScanFilter.ORIGINAL, ScanFilter.GRAY, ScanFilter.SCAN), ScanFilter.documentOrder.take(4))
         assertEquals(ScanFilter.ORIGINAL, ScanFilter.restore("ORIGINAL"))
         assertEquals(ScanFilter.SCAN, ScanFilter.restore("SCAN"))
         assertEquals(ScanFilter.DOCUMENT_BW, ScanFilter.restore(""))

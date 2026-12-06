@@ -116,6 +116,10 @@ object Prefs {
         penOpacity = sp.getFloat("pen_opacity", 1f)
         hiddenTips = sp.getStringSet("hidden_tips", emptySet())!!.toSet()
         updateCheck = sp.getBoolean("update_check", true)
+        scanPaper = sp.getString("scan_paper", "A4") ?: "A4"
+        scanOrientation = sp.getString("scan_orient", "AUTO") ?: "AUTO"
+        scanMargin = sp.getFloat("scan_margin", 24f)
+        scanRealSize = sp.getString("scan_real", "FIT") ?: "FIT"
     }
 
     // 1.2.3 item 07: the draw panel remembers the last pen, width, colour and opacity
@@ -132,6 +136,17 @@ object Prefs {
     var hiddenTips by mutableStateOf<Set<String>>(emptySet()); private set
     fun hideTip(key: String) { hiddenTips = hiddenTips + key; sp.edit().putStringSet("hidden_tips", hiddenTips).apply() }
     fun resetTips() { hiddenTips = emptySet(); sp.edit().remove("hidden_tips").apply() }
+
+    // 1.2.4: page layout of scanned PDFs (paper, orientation, margin); default = A4, automatic orientation, 24 pt
+    var scanPaper by mutableStateOf("A4"); private set
+    var scanOrientation by mutableStateOf("AUTO"); private set
+    var scanMargin by mutableStateOf(24f); private set
+    var scanRealSize by mutableStateOf("FIT"); private set
+    fun putScanLayout(paper: String, orientation: String, margin: Float, realSize: String = "FIT") {
+        scanPaper = paper; scanOrientation = orientation; scanMargin = margin; scanRealSize = realSize
+        sp.edit().putString("scan_paper", paper).putString("scan_orient", orientation).putFloat("scan_margin", margin)
+            .putString("scan_real", realSize).apply()
+    }
 
     // 1.2.3 item 03: Smart Update check at start (default on)
     var updateCheck by mutableStateOf(true); private set

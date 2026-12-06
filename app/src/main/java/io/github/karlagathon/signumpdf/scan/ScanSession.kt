@@ -28,6 +28,8 @@ object ScanSession {
         /** basic adjustment after the filter, -100..100, 0 = neutral (1.2.2) */
         val brightness: Int = 0,
         val contrast: Int = 0,
+        /** 1.2.4: strength of the look 0..100 (100 = full) */
+        val strength: Int = 100,
     )
 
     fun dir(ctx: Context) = File(ctx.filesDir, "scan_session").apply { mkdirs() }
@@ -43,7 +45,7 @@ object ScanSession {
             records.put(JSONObject().put("f", p.file).put("r", p.rotation).put("c", JSONArray(p.crop.toList()))
                 .put("fl", p.filter).put("b", p.back.orEmpty()).put("bc", JSONArray(p.backCrop.toList()))
                 .put("k", p.kind).put("h", p.high).put("recipe", p.recipe)
-                .put("br", p.brightness).put("ct", p.contrast))
+                .put("br", p.brightness).put("ct", p.contrast).put("st", p.strength))
         }
         val data = JSONObject().put("v", 2).put("provider", provider?.name.orEmpty()).put("pages", records)
         val current = index(ctx)
@@ -75,7 +77,8 @@ object ScanSession {
             require(recipe in 0..1)
             Page(o.getString("f"), o.getInt("r"), quad("c"), o.getString("fl"),
                 o.getString("b").ifEmpty { null }, quad("bc"), o.getString("k"), o.optBoolean("h"), recipe,
-                brightness = o.optInt("br").coerceIn(-100, 100), contrast = o.optInt("ct").coerceIn(-100, 100))
+                brightness = o.optInt("br").coerceIn(-100, 100), contrast = o.optInt("ct").coerceIn(-100, 100),
+                strength = o.optInt("st", 100).coerceIn(0, 100))
         }
         val valid = pages.filter { validFile(ctx, it.file) && (it.back == null || validFile(ctx, it.back)) }
         return Snapshot(valid, provider, valid.size != pages.size)
