@@ -7,6 +7,14 @@ SDK=$(cygpath -u "$ANDROID_HOME")
 export PATH="$SDK/platform-tools:$SDK/emulator:$PATH"
 SDKM=$(ls "$SDK"/cmdline-tools/*/bin/sdkmanager.bat 2>/dev/null | sort | tail -1)
 if [ -z "$SDKM" ]; then
+  # Android Studio installs without the command-line tools by default: fetch Google's official package once.
+  tmp=$(mktemp -d)
+  if curl -fsSL --retry 3 https://dl.google.com/android/repository/commandlinetools-win-11076708_latest.zip -o "$tmp/clt.zip"; then
+    mkdir -p "$SDK/cmdline-tools" && unzip -q "$tmp/clt.zip" -d "$tmp" && rm -rf "$SDK/cmdline-tools/latest" && mv "$tmp/cmdline-tools" "$SDK/cmdline-tools/latest"
+  fi
+  SDKM=$(ls "$SDK"/cmdline-tools/*/bin/sdkmanager.bat 2>/dev/null | sort | tail -1)
+fi
+if [ -z "$SDKM" ]; then
   echo "::error::Android SDK Command-line Tools missing. Android Studio > Settings > Android SDK > SDK Tools > Android SDK Command-line Tools (latest)"
   exit 1
 fi

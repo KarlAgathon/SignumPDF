@@ -154,7 +154,13 @@ jobs:
           if [ "$SIGNED" = "yes" ]; then NAME="SIGNUM-PDF-v$VER-TEST.apk"; else NAME="SIGNUM-PDF-v$VER-TEST-debugkey.apk"; fi
           # STABLE only for main or a v* tag, SIGNUM-signed, all engine tests passed (device tests gate the release job)
           if [ "$SIGNED" = "yes" ] && [ "${{ steps.tests.outcome }}" = "success" ] && { [[ "$GITHUB_REF" == refs/tags/v* ]] || [ "$GITHUB_REF" = "refs/heads/main" ]; }; then NAME="SIGNUM-PDF-v$VER-STABLE.apk"; fi
-          "$ANDROID_HOME/build-tools/$BT/zipalign" -c -P 16 -v 4 "$APK" > dist/ZIPALIGN.txt
+          ZA="$ANDROID_HOME/build-tools/$BT/zipalign"
+          if { "$ZA" 2>&1 || true; } | grep -q -- "-P <pagesize"; then "$ZA" -c -P 16 -v 4 "$APK" > dist/ZIPALIGN.txt
+          else
+            # build-tools before 35 have no 16 KB page option; ELF LOAD alignment is checked by verify_scanner_abi.py
+            echo "zipalign $BT: no -P option, checked 4-byte zip alignment; 16 KB ELF alignment: SCANNER-ABI.txt" > dist/ZIPALIGN.txt
+            "$ZA" -c -v 4 "$APK" >> dist/ZIPALIGN.txt
+          fi
           python3 tools/verify_scanner_abi.py "$APK" > dist/SCANNER-ABI.txt
           cp "$APK" "dist/$NAME"
           "$ANDROID_HOME/build-tools/$BT/aapt2" dump badging "dist/$NAME" | grep -E "^package:|sdkVersion|targetSdkVersion|native-code|application-label:" > dist/PACKAGE_INFO.txt || true
