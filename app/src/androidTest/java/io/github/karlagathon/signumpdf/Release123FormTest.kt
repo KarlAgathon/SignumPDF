@@ -60,7 +60,8 @@ class Release123FormTest {
         while (android.os.SystemClock.uptimeMillis() < end) {
             last = runCatching { values(id) }.getOrDefault(emptyMap())
             if (ok(last)) return
-            Thread.sleep(250)
+            // the test clock must run on, or a pending tap (double-tap timeout) never resolves
+            rule.mainClock.advanceTimeBy(250); rule.waitForIdle(); Thread.sleep(150)
         }
         shot("fail_" + what.replace(Regex("[^A-Za-z0-9]+"), "_").take(40))
         val st = io.github.karlagathon.signumpdf.ui.workspace.WsStateRegistry.find(id)
@@ -110,6 +111,9 @@ class Release123FormTest {
         val at = Offset(p.x + x * s, p.y + (841.89f - yPdf) * s)
         android.util.Log.d("SIGNUM_TAP", "test tap pdf=$x,$yPdf page=$n bounds=${node.boundsInRoot} pos=$p size=${node.size} -> $at")
         rule.onRoot().performTouchInput { click(at) }
+        // let the double-tap timeout pass on the test clock: the tap is delivered as a single tap, and the next one
+        // is not taken as the second half of a double tap
+        rule.mainClock.advanceTimeBy(500)
         rule.waitForIdle()
     }
     private fun values(id: String) = FormEngine.widgets(Sessions.get(id)!!.current.rev).groupBy { it.field }
@@ -178,6 +182,8 @@ class Release123FormTest {
         rule.onNodeWithTag("form_duplicate").performClick()
         waitFields(id, "duplicate of email") { it.containsKey("email_2") }
         assertTrue(FormEngine.check(Sessions.get(id)!!.current.rev).isEmpty())
+        // the selection follows the new copy once its revision is loaded
+        rule.waitUntil(10_000) { io.github.karlagathon.signumpdf.ui.workspace.WsStateRegistry.find(id)?.formSel?.field == "email_2" }
         rule.waitUntil(10_000) { rule.onAllNodesWithTag("form_delete").fetchSemanticsNodes().isNotEmpty() }
         rule.onNodeWithTag("form_delete").performClick()
         // destructive: confirmed in a dialog

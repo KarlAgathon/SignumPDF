@@ -671,7 +671,13 @@ fun WorkspaceScreen(scr: Screen.Workspace, st: WsState) {
                 val want = pending
                 if (io.github.karlagathon.signumpdf.BuildConfig.DEBUG) android.util.Log.d("SIGNUM_TAP", "formOp pending=$pending now=${st.widgetsNow()?.size}")
                 if (want == null) { st.formSel = null; st.formSelectKey = null }
-                else st.widgetsNow()?.firstOrNull { it.key == want }?.let { st.formSel = it; st.formSelectKey = null }
+                else {
+                    // until the new revision's fields are loaded nothing is selected, so Delete / Properties can never
+                    // act on the previous widget (e.g. the original right after Duplicate)
+                    val now = st.widgetsNow()?.firstOrNull { it.key == want }
+                    st.formSel = now
+                    if (now != null) st.formSelectKey = null
+                }
             } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (e: Throwable) { st.formLive = null; fieldFailed(e) }
         }
     }
