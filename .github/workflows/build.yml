@@ -143,7 +143,7 @@ jobs:
             # Require exactly one signer and the pinned certificate in every reported digest.
             grep -Fxq 'Number of signers: 1' dist/APKSIGNER_VERIFY.txt
             awk -v expected='c62672aa3282d152ccdc62426bce3e01822f7ed0a68ce8ee831bf7baf600929b' '
-              /^(Signer #[0-9]+|V[0-9]+(\.[0-9]+)* Signer): certificate SHA-256 digest: / {
+              /^(Signer #[0-9]+|V[0-9]+(\.[0-9]+)* Signer):? certificate SHA-256 digest: / {   # build-tools 34 prints no colon
                 count++; if ($NF != expected) mismatch = 1
               }
               END { if (count < 1 || mismatch) exit 1 }
