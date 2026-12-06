@@ -21,6 +21,10 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipe
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
@@ -171,5 +175,31 @@ class Release124UnicodeTest {
         }
         report("label_breaks", bad.size.toString())
         assertTrue("labels broken inside a word: $bad", bad.isEmpty())
+    }
+
+    /** 1.2.4 item 01: drawn signature → library as real RGBA PNG with transparent corners, strokes kept for editing */
+    @Test fun c_drawnSignatureIsSavedTransparentAndEditable() {
+        io.github.karlagathon.signumpdf.sign.SignatureVault.init(ctx)
+        val before = io.github.karlagathon.signumpdf.sign.SignatureVault.items.map { it.id }.toSet()
+        var closed = false
+        compose.setContent { SignumTheme { io.github.karlagathon.signumpdf.ui.sign.DrawSignatureEditor(null) { closed = true } } }
+        compose.onNode(androidx.compose.ui.test.hasTestTag("sig_draw_pad")).performTouchInput {
+            swipe(androidx.compose.ui.geometry.Offset(width * 0.15f, height * 0.6f), androidx.compose.ui.geometry.Offset(width * 0.85f, height * 0.35f), 400)
+        }
+        compose.onNode(androidx.compose.ui.test.hasTestTag("sig_save")).performScrollTo().performClick()
+        compose.waitUntil(5000) { closed }
+        val added = io.github.karlagathon.signumpdf.sign.SignatureVault.items.first { it.id !in before }
+        try {
+            org.junit.Assert.assertEquals("draw", added.kind)
+            val bmp = io.github.karlagathon.signumpdf.sign.SignatureVault.loadBitmap(added.id)!!
+            assertTrue("real alpha", bmp.hasAlpha())
+            assertTrue("transparent corner", android.graphics.Color.alpha(bmp.getPixel(0, 0)) == 0)
+            assertTrue("ink present", (0 until bmp.width step 4).any { x -> (0 until bmp.height step 4).any { y -> android.graphics.Color.alpha(bmp.getPixel(x, y)) > 200 } })
+            assertTrue("strokes kept", io.github.karlagathon.signumpdf.sign.SignatureVault.vector(added.id)?.contains("\"s\"") == true)
+            val dir = File(ctx.getExternalFilesDir(null), "screenshots").apply { mkdirs() }
+            File(dir, "72_signature_drawn.png").outputStream().use { bmp.compress(Bitmap.CompressFormat.PNG, 100, it) }
+        } finally {
+            io.github.karlagathon.signumpdf.sign.SignatureVault.delete(added.id)
+        }
     }
 }
