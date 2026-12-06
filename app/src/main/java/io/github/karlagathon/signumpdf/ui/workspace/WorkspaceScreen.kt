@@ -287,6 +287,7 @@ fun WorkspaceScreen(scr: Screen.Workspace, st: WsState) {
         // keep the Edit Form selection on the same widget after an edit (or drop it when it is gone)
         val want = st.formSelectKey ?: st.formSel?.key
         st.formSel = want?.let { k -> st.widgetsNow()?.firstOrNull { it.key == k } }
+        if (io.github.karlagathon.signumpdf.BuildConfig.DEBUG) android.util.Log.d("SIGNUM_TAP", "rev ${rev.name} want=$want sel=${st.formSel?.key} keys=${st.widgetsNow()?.joinToString { it.key }}")
         st.formSelectKey = null
         st.formLive = null
     }
@@ -668,6 +669,7 @@ fun WorkspaceScreen(scr: Screen.Workspace, st: WsState) {
                     pending = selectAfter?.invoke(op(a, b)); st.formSelectKey = pending
                 }
                 val want = pending
+                if (io.github.karlagathon.signumpdf.BuildConfig.DEBUG) android.util.Log.d("SIGNUM_TAP", "formOp pending=$pending now=${st.widgetsNow()?.size}")
                 if (want == null) { st.formSel = null; st.formSelectKey = null }
                 else st.widgetsNow()?.firstOrNull { it.key == want }?.let { st.formSel = it; st.formSelectKey = null }
             } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (e: Throwable) { st.formLive = null; fieldFailed(e) }
@@ -712,6 +714,7 @@ fun WorkspaceScreen(scr: Screen.Workspace, st: WsState) {
 
     fun onTap(page: Int, x: Float, y: Float) {
         val token = ++tapSequence
+        if (io.github.karlagathon.signumpdf.BuildConfig.DEBUG) android.util.Log.d("SIGNUM_TAP", "route page=$page x=$x y=$y formEdit=${st.formEditMode} edit=${st.fieldEdit != null} widgets=${st.widgetsNow()?.size} hit=${st.widgetAt(page, x, y)?.key} tool=${st.tool} mode=${st.mode} readerIdle=$readerIdle")
         if (st.formEditMode) {
             // Edit Form: a tap places a new field, or clears the selection (widgets are picked by their own frames)
             st.formAdd?.let { t -> formAddAt(page, x, y, t); return }

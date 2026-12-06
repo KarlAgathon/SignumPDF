@@ -107,7 +107,9 @@ class Release123FormTest {
         val node = page(n).fetchSemanticsNode()
         val s = node.boundsInRoot.width / 595.28f
         val p = node.positionInRoot
-        rule.onRoot().performTouchInput { click(Offset(p.x + x * s, p.y + (841.89f - yPdf) * s)) }
+        val at = Offset(p.x + x * s, p.y + (841.89f - yPdf) * s)
+        android.util.Log.d("SIGNUM_TAP", "test tap pdf=$x,$yPdf page=$n bounds=${node.boundsInRoot} pos=$p size=${node.size} -> $at")
+        rule.onRoot().performTouchInput { click(at) }
         rule.waitForIdle()
     }
     private fun values(id: String) = FormEngine.widgets(Sessions.get(id)!!.current.rev).groupBy { it.field }

@@ -185,7 +185,7 @@ fun PageView(
             .semantics { contentDescription = desc }
             .pointerInput(index, inkMode, placingNewText) {
                 if (!inkMode && !placingNewText) detectTapGestures(
-                    onTap = { o -> cbState.value.onTap(index, o.x / sNow.value, o.y / sNow.value) },
+                    onTap = { o -> if (io.github.karlagathon.signumpdf.BuildConfig.DEBUG) android.util.Log.d("SIGNUM_TAP", "page $index tap px=${o.x},${o.y} pt=${o.x / sNow.value},${o.y / sNow.value} size=$size"); cbState.value.onTap(index, o.x / sNow.value, o.y / sNow.value) },
                     onDoubleTap = { o -> cbState.value.onDoubleTap(index, o.x, o.y, pxW) },
                 )
             }
