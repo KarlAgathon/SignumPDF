@@ -1,0 +1,3 @@
+   https://en.wikipedia.org/wiki/Ellipsis
+
+0 errors, 340 warnings
