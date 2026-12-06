@@ -5,6 +5,8 @@ no orphan widget, the other widgets intact."""
 import sys, os
 from pypdf import PdfReader
 
+sys.stdout.reconfigure(encoding="utf-8")
+
 d = sys.argv[1] if len(sys.argv) > 1 else "app/build/test-output"
 errors = []
 
