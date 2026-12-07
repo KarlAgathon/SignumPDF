@@ -51,7 +51,11 @@ try:
             (output / "screenshots/120_release_scanner_chooser.png").write_bytes(
                 subprocess.check_output(["adb", "exec-out", "screencap", "-p"]))
             selected = tap(nodes, "SIGNUM Scanner")
-        elif selected and "Single Scan" in labels and "Continuous Scan" in labels:
+        elif "Skip" in labels and "Next" in labels:
+            # next update: the first-start introduction (Open, Scan, Sign)
+            tap(nodes, "Skip")
+        elif "Single Scan" in labels and "Continuous Scan" in labels:
+            selected = True
             (output / "screenshots/121_release_scan_mode.png").write_bytes(
                 subprocess.check_output(["adb", "exec-out", "screencap", "-p"]))
             tap(nodes, "Single Scan")
