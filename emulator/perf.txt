@@ -1,0 +1,9 @@
+1.2.2 (baseline) cold start #1: 1013 ms, total PSS 31065 KB
+1.2.2 (baseline) cold start #2: 1029 ms, total PSS 31266 KB
+1.2.2 (baseline) cold start #3: 1008 ms, total PSS 31170 KB
+1.2.3 (baseline) cold start #1: 1123 ms, total PSS 34301 KB
+1.2.3 (baseline) cold start #2: 1181 ms, total PSS 34383 KB
+1.2.3 (baseline) cold start #3: 1082 ms, total PSS 33724 KB
+1.2.4 cold start #1: 1167 ms, total PSS 33625 KB
+1.2.4 cold start #2: 1073 ms, total PSS 33743 KB
+1.2.4 cold start #3: 1026 ms, total PSS 33730 KB

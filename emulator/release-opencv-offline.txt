@@ -1,0 +1,4 @@
+Traceback (most recent call last):
+  File "C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\.github\scripts\scanner-release-smoke.py", line 71, in <module>
+    raise RuntimeError("Release did not reach the offline camera")
+RuntimeError: Release did not reach the offline camera

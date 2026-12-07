@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.github.karlagathon.signumpdf.SmartFillTest" tests="14" skipped="0" failures="0" errors="0" timestamp="2026-12-07T01:31:51" hostname="ADIHP" time="0.056">
+  <properties/>
+  <testcase name="flatTextLabelsGetTargetsRightOfLabel" classname="io.github.karlagathon.signumpdf.SmartFillTest" time="0.01"/>
+  <testcase name="ocrSource" classname="io.github.karlagathon.signumpdf.SmartFillTest" time="0.001"/>
+  <testcase name="targetBelowWhenLineIsFull" classname="io.github.karlagathon.signumpdf.SmartFillTest" time="0.002"/>
+  <testcase name="prefilledIsNotSuggested" classname="io.github.karlagathon.signumpdf.SmartFillTest" time="0.001"/>
+  <testcase name="tapRecognisesFieldFromNearbyLabel" classname="io.github.karlagathon.signumpdf.SmartFillTest" time="0.021"/>
+  <testcase name="ambiguityAndThirdParties" classname="io.github.karlagathon.signumpdf.SmartFillTest" time="0.002"/>
+  <testcase name="consentIsNeverSuggested" classname="io.github.karlagathon.signumpdf.SmartFillTest" time="0.0"/>
+  <testcase name="nativeFieldCarriesItsBox" classname="io.github.karlagathon.signumpdf.SmartFillTest" time="0.002"/>
+  <testcase name="contextLabelsFromThe123Package" classname="io.github.karlagathon.signumpdf.SmartFillTest" time="0.002"/>
+  <testcase name="monthYearAndVehicleValues" classname="io.github.karlagathon.signumpdf.SmartFillTest" time="0.002"/>
+  <testcase name="nativeFieldsWinAndKeepValues" classname="io.github.karlagathon.signumpdf.SmartFillTest" time="0.001"/>
+  <testcase name="sentencesAreIgnored" classname="io.github.karlagathon.signumpdf.SmartFillTest" time="0.001"/>
+  <testcase name="multilingualSynonyms" classname="io.github.karlagathon.signumpdf.SmartFillTest" time="0.01"/>
+  <testcase name="valuesFromPersonalData" classname="io.github.karlagathon.signumpdf.SmartFillTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

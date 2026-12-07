@@ -1,0 +1,1295 @@
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\java\io\github\karlagathon\signumpdf\ui\lock\AppLock.kt:98: Warning: Consider using apply() instead; commit writes its data to persistent storage immediately, whereas apply will handle it in the background [ApplySharedPref]
+            e.commit()
+              ~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\java\io\github\karlagathon\signumpdf\ui\lock\AppLock.kt:135: Warning: Consider using apply() instead; commit writes its data to persistent storage immediately, whereas apply will handle it in the background [ApplySharedPref]
+        e.commit()
+          ~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\java\io\github\karlagathon\signumpdf\ui\lock\AppLock.kt:139: Warning: Consider using apply() instead; commit writes its data to persistent storage immediately, whereas apply will handle it in the background [ApplySharedPref]
+    fun skipSetup() { sp().edit().putBoolean("onboard_lock_done", true).commit(); onboardingDone = true }
+                                                                        ~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\java\io\github\karlagathon\signumpdf\ui\lock\AppLock.kt:152: Warning: Consider using apply() instead; commit writes its data to persistent storage immediately, whereas apply will handle it in the background [ApplySharedPref]
+        if (v != null && PinRules.matches(entered, v)) { sp().edit().putInt("lock_fail", 0).putLong("lock_until", 0).commit(); return PinResult.Ok }
+                                                                                                                     ~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\java\io\github\karlagathon\signumpdf\ui\lock\AppLock.kt:155: Warning: Consider using apply() instead; commit writes its data to persistent storage immediately, whereas apply will handle it in the background [ApplySharedPref]
+        sp().edit().putInt("lock_fail", fails).putLong("lock_until", if (lock > 0) System.currentTimeMillis() + lock else 0).commit()
+                                                                                                                             ~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\java\io\github\karlagathon\signumpdf\data\Backup.kt:125: Warning: Consider using apply() instead; commit writes its data to persistent storage immediately, whereas apply will handle it in the background [ApplySharedPref]
+                ed.commit(); Prefs.init(ctx)
+                   ~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\java\io\github\karlagathon\signumpdf\data\Prefs.kt:250: Warning: Consider using apply() instead; commit writes its data to persistent storage immediately, whereas apply will handle it in the background [ApplySharedPref]
+        sp.edit().putString("p_name", name).putString("p_mail", email).putString("p_photo", photo ?: "").commit()
+                                                                                                         ~~~~~~~~
+
+   Explanation for issues of type "ApplySharedPref":
+   Consider using apply() instead of commit on shared preferences. Whereas
+   commit blocks and writes its data to persistent storage immediately, apply
+   will handle it in the background.
+
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\java\io\github\karlagathon\signumpdf\data\AppLang.kt:56: Warning: Found dynamic locale changes, but did not find corresponding Play Core library calls for downloading languages and splitting by language is not disabled in the bundle configuration [AppBundleLocaleChanges]
+        cfg.setLocales(LocaleList(loc))
+        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+   Explanation for issues of type "AppBundleLocaleChanges":
+   When changing locales at runtime (e.g. to provide an in-app language
+   switcher), the Android App Bundle must be configured to not split by locale
+   or the Play Core library must be used to download additional locales at
+   runtime.
+
+   https://developer.android.com/guide/app-bundle/configure-base#handling_language_changes
+
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\AndroidManifest.xml:14: Warning: Your app is currently not handling Selected Photos Access introduced in Android 14+ [SelectedPhotoAccess]
+    <uses-permission android:name="android.permission.READ_MEDIA_IMAGES" />
+                                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+   Explanation for issues of type "SelectedPhotoAccess":
+   Selected Photo Access is a new ability for users to share partial access to
+   their photo library when apps request access to their device storage on
+   Android 14+.
+
+   Instead of letting the system manage the selection lifecycle, we recommend
+   you adapt your app to handle partial access to the photo library.
+
+   https://developer.android.com/about/versions/14/changes/partial-photo-video-access
+
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\build.gradle.kts:82: Warning: A newer version of androidx.activity:activity-compose than 1.10.1 is available: 1.13.0 [GradleDependency]
+    implementation("androidx.activity:activity-compose:1.10.1")
+                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\build.gradle.kts:83: Warning: A newer version of androidx.core:core-ktx than 1.13.1 is available: 1.19.1 [GradleDependency]
+    implementation("androidx.core:core-ktx:1.13.1")
+                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\build.gradle.kts:84: Warning: A newer version of androidx.fragment:fragment-ktx than 1.8.5 is available: 1.9.1 [GradleDependency]
+    implementation("androidx.fragment:fragment-ktx:1.8.5")
+                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\build.gradle.kts:85: Warning: A newer version of androidx.exifinterface:exifinterface than 1.3.7 is available: 1.4.2 [GradleDependency]
+    implementation("androidx.exifinterface:exifinterface:1.3.7")
+                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\build.gradle.kts:88: Warning: A newer version of androidx.biometric:biometric than 1.1.0 is available: 1.4.0 [GradleDependency]
+    implementation("androidx.biometric:biometric:1.1.0")
+                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\build.gradle.kts:96: Warning: A newer version of androidx.lifecycle:lifecycle-runtime-compose than 2.8.7 is available: 2.11.1 [GradleDependency]
+    implementation("androidx.lifecycle:lifecycle-runtime-compose:2.8.7")
+                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\build.gradle.kts:103: Warning: A newer version of androidx.camera:camera-core than 1.4.1 is available: 1.7.0 [GradleDependency]
+    implementation("androidx.camera:camera-core:$camerax")
+                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\build.gradle.kts:104: Warning: A newer version of androidx.camera:camera-camera2 than 1.4.1 is available: 1.7.0 [GradleDependency]
+    implementation("androidx.camera:camera-camera2:$camerax")
+                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\build.gradle.kts:105: Warning: A newer version of androidx.camera:camera-lifecycle than 1.4.1 is available: 1.7.0 [GradleDependency]
+    implementation("androidx.camera:camera-lifecycle:$camerax")
+                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\build.gradle.kts:106: Warning: A newer version of androidx.camera:camera-view than 1.4.1 is available: 1.7.0 [GradleDependency]
+    implementation("androidx.camera:camera-view:$camerax")
+                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\build.gradle.kts:118: Warning: A newer version of androidx.test.ext:junit than 1.2.1 is available: 1.3.0 [GradleDependency]
+    androidTestImplementation("androidx.test.ext:junit:1.2.1")
+                              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\build.gradle.kts:119: Warning: A newer version of androidx.test:runner than 1.6.2 is available: 1.7.0 [GradleDependency]
+    androidTestImplementation("androidx.test:runner:1.6.2")
+                              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\build.gradle.kts:120: Warning: A newer version of androidx.test:rules than 1.6.1 is available: 1.7.0 [GradleDependency]
+    androidTestImplementation("androidx.test:rules:1.6.1")
+                              ~~~~~~~~~~~~~~~~~~~~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\build.gradle.kts:121: Warning: A newer version of androidx.test.uiautomator:uiautomator than 2.3.0 is available: 2.4.1 [GradleDependency]
+    androidTestImplementation("androidx.test.uiautomator:uiautomator:2.3.0")
+                              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\build.gradle.kts:123: Warning: A newer version of androidx.test:core than 1.6.1 is available: 1.7.0 [GradleDependency]
+    testImplementation("androidx.test:core:1.6.1")
+                       ~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+   Explanation for issues of type "GradleDependency":
+   This detector looks for usages of libraries where the version you are using
+   is not the current stable release. Using older versions is fine, and there
+   are cases where you deliberately want to stick with an older version.
+   However, you may simply not be aware that a more recent version is
+   available, and that is what this lint check helps find.
+
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\java\io\github\karlagathon\signumpdf\ui\workspace\SelectionMenu.kt:100: Warning: Using Configuration.screenWidthDp instead of LocalWindowInfo.current.containerSize [ConfigurationScreenWidthHeight from androidx.compose.ui]
+            .widthIn(max = minOf(340.dp, LocalConfiguration.current.screenWidthDp.dp - 16.dp))
+                                         ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\java\io\github\karlagathon\signumpdf\ui\workspace\SelectionMenu.kt:101: Warning: Using Configuration.screenHeightDp instead of LocalWindowInfo.current.containerSize [ConfigurationScreenWidthHeight from androidx.compose.ui]
+            .heightIn(max = LocalConfiguration.current.screenHeightDp.dp * 0.6f)
+                            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+   Explanation for issues of type "ConfigurationScreenWidthHeight":
+   Configuration.screenWidthDp and Configuration.screenHeightDp have different
+   insets behaviour depending on target SDK version, and are rounded to the
+   nearest Dp. This means that using these values in composition to size a
+   layout can result in issues, as these values do not accurately represent
+   the actual available window size. Instead it is recommended to use
+   WindowInfo.containerSize which accurately represents the window size.
+
+   Vendor: Jetpack Compose
+   Identifier: androidx.compose.ui
+   Feedback: https://issuetracker.google.com/issues/new?component=612128
+
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\java\io\github\karlagathon\signumpdf\ui\components\Components.kt:185: Warning: Modifier parameter should be the first optional parameter [ModifierParameter from androidx.compose.ui]
+fun CategoryRow(icon: ImageVector, title: String, description: String? = null, modifier: Modifier = Modifier, enabled: Boolean = true, onClick: () -> Unit) {
+                                                                               ~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\java\io\github\karlagathon\signumpdf\ui\workspace\FormPanels.kt:174: Warning: Modifier parameter should be the first optional parameter [ModifierParameter from androidx.compose.ui]
+private fun RunRow(ch: RunChoice, replacing: Boolean, pinned: Boolean = false, modifier: Modifier = Modifier, onClick: () -> Unit) {
+                                                                               ~~~~~~~~
+
+   Explanation for issues of type "ModifierParameter":
+   The first (or only) Modifier parameter in a Composable function should
+   follow the following rules:
+   - Be named modifier
+   - Have a type of Modifier
+   - Either have no default value, or have a default value of Modifier
+   - If optional, be the first optional parameter in the parameter list
+
+   Vendor: Jetpack Compose
+   Identifier: androidx.compose.ui
+   Feedback: https://issuetracker.google.com/issues/new?component=612128
+
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\res\values-tr\strings.xml:38: Warning: Repeated word "satır" in message: possible typo [Typos]
+    <string name="compare_hint">Çıkarılabilen metni satır satır, sayfa sayfa karşılaştırır. Yalnızca görsel değişiklikler (görüntüler, düzen) ve OCR yapılmamış taranmış sayfalar algılanmaz. Metnin aynı olması hukuki eşdeğerliği kanıtlamaz.</string>
+                                                    ^
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\res\values-tr\strings.xml:38: Warning: Repeated word "sayfa" in message: possible typo [Typos]
+    <string name="compare_hint">Çıkarılabilen metni satır satır, sayfa sayfa karşılaştırır. Yalnızca görsel değişiklikler (görüntüler, düzen) ve OCR yapılmamış taranmış sayfalar algılanmaz. Metnin aynı olması hukuki eşdeğerliği kanıtlamaz.</string>
+                                                                 ^
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\res\values-de\strings.xml:390: Warning: Repeated word "der" in message: possible typo [Typos]
+    <string name="tap_to_add_text">Auf die Stelle der Seite tippen, an der der Text stehen soll</string>
+                                                                       ^
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\res\values-de\strings.xml:802: Warning: "seit dem" is a common misspelling; did you mean "seitdem"? [Typos]
+    <string name="verify_ok">✓ Gültig – seit dem Signieren unverändert</string>
+                                        ^
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\res\values-de\strings.xml:815: Warning: Repeated word "der" in message: possible typo [Typos]
+    <string name="redact_pending_text">Die schwarzen Markierungen sind bisher nur Markierungen. Jetzt gespeichert, gedruckt oder geteilt, enthielte das Dokument den Text darunter noch. Zuerst die Schwärzung anwenden: Es entsteht eine neue Kopie, in der der markierte Inhalt wirklich entfernt ist; das Original bleibt unverändert.</string>
+                                                                                                                                                                                                                                                         ^
+
+   Explanation for issues of type "Typos":
+   This check looks through the string definitions, and if it finds any words
+   that look like likely misspellings, they are flagged.
+
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\res\values\strings.xml:40: Warning: Formatting %d followed by words ("lines"): This should probably be a plural rather than a string [PluralsCandidate]
+    <string name="compare_result">Result: %1$d lines added, %2$d removed</string>
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\res\values\strings.xml:49: Warning: Formatting %d followed by words ("images"): This should probably be a plural rather than a string [PluralsCandidate]
+    <string name="compress_result">%1$s → %2$s (%3$d images recompressed). Choose where to save the copy.</string>
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\res\values\strings.xml:54: Warning: Formatting %d followed by words ("pages"): This should probably be a plural rather than a string [PluralsCandidate]
+    <string name="copied_to_pages">Copied to %1$d pages</string>
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\res\values\strings.xml:108: Warning: Formatting %d followed by words ("selected"): This should probably be a plural rather than a string [PluralsCandidate]
+    <string name="delete_pages_text">Delete %1$d selected pages?</string>
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\res\values\strings.xml:151: Warning: Formatting %d followed by words ("fields"): This should probably be a plural rather than a string [PluralsCandidate]
+    <string name="forms_partial">Saved; %1$d fields could not be updated</string>
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\res\values\strings.xml:169: Warning: Formatting %d followed by words ("matches"): This should probably be a plural rather than a string [PluralsCandidate]
+    <string name="hits_n">%1$d matches</string>
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\res\values\strings.xml:174: Warning: Formatting %d followed by words ("images"): This should probably be a plural rather than a string [PluralsCandidate]
+    <string name="images_extracted">%1$d images extracted</string>
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\res\values\strings.xml:179: Warning: Formatting %d followed by words ("pages"): This should probably be a plural rather than a string [PluralsCandidate]
+    <string name="info_pages">%1$d pages</string>
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\res\values\strings.xml:226: Warning: Formatting %d followed by words ("selected"): This should probably be a plural rather than a string [PluralsCandidate]
+    <string name="n_selected">%1$d selected</string>
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\res\values\strings.xml:243: Warning: Formatting %d followed by words ("pages"): This should probably be a plural rather than a string [PluralsCandidate]
+    <string name="ocr_done_searchable">Searchable text layer added to %1$d pages (%2$d lines). The visible scan is unchanged. Save to keep it.</string>
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\res\values\strings.xml:257: Warning: Formatting %d followed by words ("pages"): This should probably be a plural rather than a string [PluralsCandidate]
+    <string name="ocr_skipped">%1$d pages skipped (already had text).</string>
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\res\values\strings.xml:275: Warning: Formatting %d followed by words ("has"): This should probably be a plural rather than a string [PluralsCandidate]
+    <string name="page_no_text">Page %1$d has no text layer (scan or image). Run OCR to read it here.</string>
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\res\values\strings.xml:372: Warning: Formatting %d followed by words ("files"): This should probably be a plural rather than a string [PluralsCandidate]
+    <string name="split_done">%1$d of %2$d files saved</string>
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\res\values\strings.xml:427: Warning: Formatting %d followed by words ("pages"): This should probably be a plural rather than a string [PluralsCandidate]
+    <string name="cv_result_ok">Converted: %1$d pages (Signum basic layout). Fonts and line breaks differ from Office – check before sending.</string>
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\res\values\strings.xml:429: Warning: Formatting %d followed by words ("characters"): This should probably be a plural rather than a string [PluralsCandidate]
+    <string name="cv_chars_replaced">%1$d characters are not in the bundled fonts and were replaced by ?</string>
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\res\values\strings.xml:430: Warning: Formatting %d followed by words ("paragraphs"): This should probably be a plural rather than a string [PluralsCandidate]
+    <string name="cv_recon_done">Word reconstruction: %1$d paragraphs and %2$d images from %3$d pages.</string>
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\res\values\strings.xml:431: Warning: Formatting %d followed by words ("cells"): This should probably be a plural rather than a string [PluralsCandidate]
+    <string name="cv_xlsx_done">Table extraction: %1$d cells on %2$d sheets.</string>
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\res\values\strings.xml:432: Warning: Formatting %d followed by words ("pages"): This should probably be a plural rather than a string [PluralsCandidate]
+    <string name="cv_recon_empty">%1$d pages had no text layer – run OCR first.</string>
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\res\values\strings.xml:440: Warning: Formatting %d followed by words ("areas"): This should probably be a plural rather than a string [PluralsCandidate]
+    <string name="redact_confirm">%1$d areas will be permanently removed in a NEW copy. On each marked page the original content is deleted and replaced by an image of the page with black boxes; text outside the boxes stays searchable. On those pages annotations and form fields are removed; document metadata, bookmarks, attachments, scripts and accessibility tags are removed from the copy. Your original file is not changed.</string>
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\res\values\strings.xml:442: Warning: Formatting %d followed by words ("pages"): This should probably be a plural rather than a string [PluralsCandidate]
+    <string name="redact_done">Redacted copy created (%1$d pages). Verified: removed text is no longer in the file. Save it with Save As.</string>
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\res\values\strings.xml:460: Warning: Formatting %d followed by words ("selected"): This should probably be a plural rather than a string [PluralsCandidate]
+    <string name="pages_crop_hint">Applies to %1$d selected pages. Cropping hides the margins (CropBox); the hidden content is still in the file – use Redact to remove content.</string>
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\res\values\strings.xml:470: Warning: Formatting %d followed by words ("characters"): This should probably be a plural rather than a string [PluralsCandidate]
+    <string name="copied_chars">Copied (%1$d characters)</string>
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\res\values\strings.xml:584: Warning: Formatting %d followed by words ("parts"): This should probably be a plural rather than a string [PluralsCandidate]
+    <string name="erase_done">Deleted from the document (%1$d parts)</string>
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\res\values\strings.xml:585: Warning: Formatting %d followed by words ("parts"): This should probably be a plural rather than a string [PluralsCandidate]
+    <string name="erase_done_partly">Deleted (%1$d parts); drawings that only partly overlapped the area are covered white</string>
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\res\values\strings.xml:624: Warning: Formatting %d followed by words ("file"): This should probably be a plural rather than a string [PluralsCandidate]
+    <string name="files_delete_confirm">Delete %1$d file(s) from the phone? This cannot be undone.</string>
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\res\values\strings.xml:626: Warning: Formatting %d followed by words ("photos"): This should probably be a plural rather than a string [PluralsCandidate]
+    <string name="files_photos_to_pdf">Make PDF from %1$d photos</string>
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\res\values\strings.xml:661: Warning: Formatting %d followed by words ("signatures"): This should probably be a plural rather than a string [PluralsCandidate]
+    <string name="backup_restored">Restored: %1$d signatures, %2$d certificates, %3$d data fields</string>
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\res\values\strings.xml:722: Warning: Formatting %d followed by words ("files"): This should probably be a plural rather than a string [PluralsCandidate]
+    <string name="batch_start">Start (%1$d files) and choose folder</string>
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\res\values\strings.xml:750: Warning: Formatting %d followed by words ("values"): This should probably be a plural rather than a string [PluralsCandidate]
+    <string name="formdata_imported">%1$d of %2$d values filled in</string>
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\res\values\strings.xml:753: Warning: Formatting %d followed by words ("fields"): This should probably be a plural rather than a string [PluralsCandidate]
+    <string name="my_data_filled">%1$d fields filled from my data</string>
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\res\values\strings.xml:767: Warning: Formatting %d followed by words ("dates"): This should probably be a plural rather than a string [PluralsCandidate]
+    <string name="repeat_done">%1$d dates moved. Check the copy before you use it.</string>
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\res\values\strings.xml:769: Warning: Formatting %d followed by words ("month"): This should probably be a plural rather than a string [PluralsCandidate]
+    <string name="repeat_months">%1$+d month(s)</string>
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\res\values\strings.xml:771: Warning: Formatting %d followed by words ("scripts"): This should probably be a plural rather than a string [PluralsCandidate]
+    <string name="sanitize_done">Removed: %1$d scripts, %2$d attachments, %3$d automatic actions, %4$d thumbnails / private data, %5$d hidden layers</string>
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\res\values\strings.xml:791: Warning: Formatting %d followed by words ("values"): This should probably be a plural rather than a string [PluralsCandidate]
+    <string name="tpl_loaded">%1$d values loaded</string>
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\res\values\strings.xml:851: Warning: Formatting %d followed by words ("tries"): This should probably be a plural rather than a string [PluralsCandidate]
+    <string name="lock_wrong">Wrong PIN. %1$d tries left before a waiting time.</string>
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\res\values\strings.xml:888: Warning: Formatting %d followed by words ("scanned"): This should probably be a plural rather than a string [PluralsCandidate]
+    <string name="scan_leave_text">%1$d scanned pages are not saved as a PDF yet. Discard them?</string>
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\res\values\strings.xml:897: Warning: Formatting %d followed by words ("pages"): This should probably be a plural rather than a string [PluralsCandidate]
+    <string name="scan_resume_text">A scan with %1$d pages was not finished. Continue with these pages?</string>
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\res\values\strings.xml:900: Warning: Formatting %d followed by words ("pages"): This should probably be a plural rather than a string [PluralsCandidate]
+    <string name="scan_review_title">Review – %1$d pages</string>
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\res\values\strings.xml:1084: Warning: Formatting %d followed by words ("bytes"): This should probably be a plural rather than a string [PluralsCandidate]
+    <string name="target_result">Result: %1$d bytes / limit: %2$d bytes</string>
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\res\values\strings.xml:1129: Warning: Formatting %d followed by words ("fields"): This should probably be a plural rather than a string [PluralsCandidate]
+    <string name="sf_counts">%1$d fields found · %2$d selected · %3$d need your choice</string>
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\res\values\strings.xml:1130: Warning: Formatting %d followed by words ("pages"): This should probably be a plural rather than a string [PluralsCandidate]
+    <string name="sf_more_pages">Only the first %1$d pages were checked.</string>
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\res\values\strings.xml:1146: Warning: Formatting %d followed by words ("values"): This should probably be a plural rather than a string [PluralsCandidate]
+    <string name="sf_apply_confirm">Insert %1$d values? Each one stays editable – move, change or delete it – and Undo removes them all at once.</string>
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\res\values\strings.xml:1148: Warning: Formatting %d followed by words ("values"): This should probably be a plural rather than a string [PluralsCandidate]
+    <string name="sf_done">%1$d values inserted – tap one to correct it</string>
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\res\values\strings.xml:1149: Warning: Formatting %d followed by words ("values"): This should probably be a plural rather than a string [PluralsCandidate]
+    <string name="sf_overflow">%1$d values are longer than their space – please check them</string>
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+   Explanation for issues of type "PluralsCandidate":
+   This lint check looks for potential errors in internationalization where
+   you have translated a message which involves a quantity and it looks like
+   other parts of the string may need grammatical changes.
+
+   For example, rather than something like this:
+     <string name="try_again">Try again in %d seconds.</string>
+   you should be using a plural:
+      <plurals name="try_again">
+           <item quantity="one">Try again in %d second</item>
+           <item quantity="other">Try again in %d seconds</item>
+       </plurals>
+   This will ensure that in other languages the right set of translations are
+   provided for the different quantity classes.
+
+   (This check depends on some heuristics, so it may not accurately determine
+   whether a string really should be a quantity. You can use tools:ignore to
+   filter out false positives.
+
+   https://developer.android.com/guide/topics/resources/string-resource.html#Plurals
+
+C:\Users\adimu\.gradle\caches\modules-2\files-2.1\org.bouncycastle\bcpkix-jdk15to18\1.80\4ae367b0c69ebaa84199daac3186c242bd36f84c\bcpkix-jdk15to18-1.80.jar: Warning: checkServerTrusted is empty, which could cause insecure network traffic due to trusting arbitrary TLS/SSL certificates presented by peers [TrustAllX509TrustManager]
+
+   Explanation for issues of type "TrustAllX509TrustManager":
+   This check looks for X509TrustManager implementations whose
+   checkServerTrusted or checkClientTrusted methods do nothing (thus trusting
+   any certificate chain) which could result in insecure network traffic
+   caused by trusting arbitrary TLS/SSL certificates presented by peers.
+
+   https://goo.gle/TrustAllX509TrustManager
+
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\java\io\github\karlagathon\signumpdf\update\SmartUpdate.kt:214: Warning: Unnecessary; SDK_INT is never < 26 [ObsoleteSdkInt]
+    fun canInstall(ctx: Context) = Build.VERSION.SDK_INT < 26 || ctx.packageManager.canRequestPackageInstalls()
+                                   ~~~~~~~~~~~~~~~~~~~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\res\mipmap-anydpi-v26: Warning: This folder configuration (v26) is unnecessary; minSdkVersion is 26. Merge all the resources in this folder into mipmap-anydpi. [ObsoleteSdkInt]
+
+   Explanation for issues of type "ObsoleteSdkInt":
+   This check flags version checks that are not necessary, because the
+   minSdkVersion (or surrounding known API level) is already at least as high
+   as the version checked for.
+
+   Similarly, it also looks for resources in -vNN folders, such as values-v14
+   where the version qualifier is less than or equal to the minSdkVersion,
+   where the contents should be merged into the best folder.
+
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\java\io\github\karlagathon\signumpdf\ui\lock\AppLock.kt:59: Warning: Do not place Android context classes in static fields (static reference to AppLock which has field appCtx pointing to Context); this is a memory leak [StaticFieldLeak]
+/**
+^
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\java\io\github\karlagathon\signumpdf\ui\lock\AppLock.kt:65: Warning: Do not place Android context classes in static fields; this is a memory leak [StaticFieldLeak]
+    private lateinit var appCtx: Context
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\java\io\github\karlagathon\signumpdf\ui\AppState.kt:48: Warning: Do not place Android context classes in static fields (static reference to App which has field activity pointing to Activity); this is a memory leak [StaticFieldLeak]
+/** App-wide UI state: navigation stack, progress, messages and the document-open flow (incl. passwords). */
+^
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\java\io\github\karlagathon\signumpdf\ui\AppState.kt:66: Warning: Do not place Android context classes in static fields; this is a memory leak [StaticFieldLeak]
+    var activity: Activity? = null
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\java\io\github\karlagathon\signumpdf\ui\AppState.kt:67: Warning: Do not place Android context classes in static fields; this is a memory leak [StaticFieldLeak]
+    lateinit var appCtx: Context
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\java\io\github\karlagathon\signumpdf\diagnostics\Diagnostics.kt:34: Warning: Do not place Android context classes in static fields (static reference to Diagnostics which has field ctx pointing to Context); this is a memory leak [StaticFieldLeak]
+/** Records only aggregate numeric samples and enumerated operation/outcome codes. */
+^
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\java\io\github\karlagathon\signumpdf\diagnostics\Diagnostics.kt:50: Warning: Do not place Android context classes in static fields; this is a memory leak [StaticFieldLeak]
+    private lateinit var ctx: Context
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\java\io\github\karlagathon\signumpdf\pdf\PdfEngine.kt:47: Warning: Do not place Android context classes in static fields (static reference to PdfEngine which has field app pointing to Context); this is a memory leak [StaticFieldLeak]
+/**
+^
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\java\io\github\karlagathon\signumpdf\pdf\PdfEngine.kt:52: Warning: Do not place Android context classes in static fields; this is a memory leak [StaticFieldLeak]
+    private lateinit var app: Context
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+   Explanation for issues of type "StaticFieldLeak":
+   A static field will leak contexts.
+
+   Non-static inner classes have an implicit reference to their outer class.
+   If that outer class is for example a Fragment or Activity, then this
+   reference means that the long-running handler/loader/task will hold a
+   reference to the activity which prevents it from getting garbage
+   collected.
+
+   Similarly, direct field references to activities and fragments from these
+   longer running instances can cause leaks.
+
+   ViewModel classes should never point to Views or non-application Contexts.
+
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\res\drawable\language_bs.xml:4: Warning: Very long vector path (1053 characters), which is bad for performance. Considering reducing precision, removing minor details or rasterizing vector. [VectorPath]
+    <path android:fillColor="#FFFFFF" android:pathData="M13.00,-1.55L13.34,-0.47L14.47,-0.48L13.55,0.18L13.91,1.25L13.00,0.58L12.09,1.25L12.45,0.18L11.53,-0.48L12.66,-0.47z M15.25,0.70L15.59,1.78L16.72,1.77L15.80,2.43L16.16,3.50L15.25,2.83L14.34,3.50L14.70,2.43L13.78,1.77L14.91,1.78z M17.50,2.95L17.84,4.03L18.97,4.02L18.05,4.68L18.41,5.75L17.50,5.08L16.59,5.75L16.95,4.68L16.03,4.02L17.16,4.03z M19.75,5.20L20.09,6.28L21.22,6.27L20.30,6.93L20.66,8.00L19.75,7.33L18.84,8.00L19.20,6.93L18.28,6.27L19.41,6.28z M22.00,7.45L22.34,8.53L23.47,8.52L22.55,9.18L22.91,10.25L22.00,9.58L21.09,10.25L21.45,9.18L20.53,8.52L21.66,8.53z M24.25,9.70L24.59,10.78L25.72,10.77L24.80,11.43L25.16,12.50L24.25,11.83L23.34,12.50L23.70,11.43L22.78,10.77L23.91,10.78z M26.50,11.95L26.84,13.03L27.97,13.02L27.05,13.68L27.41,14.75L26.50,14.08L25.59,14.75L25.95,13.68L25.03,13.02L26.16,13.03z M28.75,14.20L29.09,15.28L30.22,15.27L29.30,15.93L29.66,17.00L28.75,16.33L27.84,17.00L28.20,15.93L27.28,15.27L28.41,15.28z M31.00,16.45L31.34,17.53L32.47,17.52L31.55,18.18L31.91,19.25L31.00,18.58L30.09,19.25L30.45,18.18L29.53,17.52L30.66,17.53z" />
+                                                        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+   Explanation for issues of type "VectorPath":
+   Using long vector paths is bad for performance. There are several ways to
+   make the pathData shorter:
+   * Using less precision
+   * Removing some minor details
+   * Using the Android Studio vector conversion tool
+   * Rasterizing the image (converting to PNG)
+
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\java\io\github\karlagathon\signumpdf\ui\settings\AiSettings.kt:35: Information: Prefer mutableIntStateOf instead of mutableStateOf [AutoboxingStateCreation from androidx.compose.runtime]
+    var mode by remember { mutableStateOf(Prefs.aiMode) }
+                           ~~~~~~~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\java\io\github\karlagathon\signumpdf\ui\settings\AiSettings.kt:36: Information: Prefer mutableIntStateOf instead of mutableStateOf [AutoboxingStateCreation from androidx.compose.runtime]
+    var provider by remember { mutableStateOf(Prefs.aiProvider) }
+                               ~~~~~~~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\java\io\github\karlagathon\signumpdf\ui\AppState.kt:71: Information: Prefer mutableLongStateOf instead of mutableStateOf [AutoboxingStateCreation from androidx.compose.runtime]
+    var scanEntry by mutableStateOf(0L)
+                     ~~~~~~~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\java\io\github\karlagathon\signumpdf\ui\tools\ConvertScreen.kt:345: Information: Prefer mutableFloatStateOf instead of mutableStateOf [AutoboxingStateCreation from androidx.compose.runtime]
+    var quality by remember { mutableStateOf(0.9f) }
+                              ~~~~~~~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\java\io\github\karlagathon\signumpdf\ui\workspace\ExtraDialogs.kt:153: Information: Prefer mutableIntStateOf instead of mutableStateOf [AutoboxingStateCreation from androidx.compose.runtime]
+            var color by remember { mutableStateOf(Stamps.COLORS[0]) }
+                                    ~~~~~~~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\java\io\github\karlagathon\signumpdf\ui\workspace\ExtraDialogs.kt:204: Information: Prefer mutableFloatStateOf instead of mutableStateOf [AutoboxingStateCreation from androidx.compose.runtime]
+            var size by remember { mutableStateOf(10f) }
+                                   ~~~~~~~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\java\io\github\karlagathon\signumpdf\ui\home\HomeScreen.kt:151: Information: Prefer mutableIntStateOf instead of mutableStateOf [AutoboxingStateCreation from androidx.compose.runtime]
+    var tab by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(0) }
+                                                                    ~~~~~~~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\java\io\github\karlagathon\signumpdf\data\Prefs.kt:54: Information: Prefer mutableFloatStateOf instead of mutableStateOf [AutoboxingStateCreation from androidx.compose.runtime]
+    var readFontSize by mutableStateOf(19f)
+                        ~~~~~~~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\java\io\github\karlagathon\signumpdf\data\Prefs.kt:55: Information: Prefer mutableFloatStateOf instead of mutableStateOf [AutoboxingStateCreation from androidx.compose.runtime]
+    var readLineSpacing by mutableStateOf(1.45f)
+                           ~~~~~~~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\java\io\github\karlagathon\signumpdf\data\Prefs.kt:56: Information: Prefer mutableFloatStateOf instead of mutableStateOf [AutoboxingStateCreation from androidx.compose.runtime]
+    var readMargin by mutableStateOf(20f)
+                      ~~~~~~~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\java\io\github\karlagathon\signumpdf\data\Prefs.kt:143: Information: Prefer mutableFloatStateOf instead of mutableStateOf [AutoboxingStateCreation from androidx.compose.runtime]
+    var scanMargin by mutableStateOf(24f); private set
+                      ~~~~~~~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\java\io\github\karlagathon\signumpdf\ui\scan\ScanScreen.kt:947: Information: Prefer mutableFloatStateOf instead of mutableStateOf [AutoboxingStateCreation from androidx.compose.runtime]
+    var margin by remember { mutableStateOf(now.marginPt) }
+                             ~~~~~~~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\java\io\github\karlagathon\signumpdf\ui\read\SmartReadScreen.kt:102: Information: Prefer mutableFloatStateOf instead of mutableStateOf [AutoboxingStateCreation from androidx.compose.runtime]
+    var progress by remember { mutableStateOf(0f) }
+                               ~~~~~~~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\java\io\github\karlagathon\signumpdf\update\SmartUpdate.kt:133: Information: Prefer mutableLongStateOf instead of mutableStateOf [AutoboxingStateCreation from androidx.compose.runtime]
+    var bytes by mutableStateOf(0L); private set
+                 ~~~~~~~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\java\io\github\karlagathon\signumpdf\update\SmartUpdate.kt:134: Information: Prefer mutableLongStateOf instead of mutableStateOf [AutoboxingStateCreation from androidx.compose.runtime]
+    var total by mutableStateOf(0L); private set
+                 ~~~~~~~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\java\io\github\karlagathon\signumpdf\ui\tools\ToolScreen.kt:292: Information: Prefer mutableIntStateOf instead of mutableStateOf [AutoboxingStateCreation from androidx.compose.runtime]
+    var page by remember { mutableStateOf(0) }
+                           ~~~~~~~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\java\io\github\karlagathon\signumpdf\ui\home\ToolsScreen.kt:109: Information: Prefer mutableIntStateOf instead of mutableStateOf [AutoboxingStateCreation from androidx.compose.runtime]
+    var cat by remember { mutableStateOf(0) }
+                          ~~~~~~~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\java\io\github\karlagathon\signumpdf\ui\workspace\WorkspaceDialogs.kt:320: Information: Prefer mutableIntStateOf instead of mutableStateOf [AutoboxingStateCreation from androidx.compose.runtime]
+            var color by rememberSaveable(d) { mutableStateOf(ex?.color ?: 0xFF000000.toInt()) }
+                                               ~~~~~~~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\java\io\github\karlagathon\signumpdf\ui\workspace\WorkspaceDialogs.kt:509: Information: Prefer mutableIntStateOf instead of mutableStateOf [AutoboxingStateCreation from androidx.compose.runtime]
+            var color by remember(d) { mutableStateOf(o.color) }
+                                       ~~~~~~~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\java\io\github\karlagathon\signumpdf\ui\workspace\WorkspaceDialogs.kt:820: Information: Prefer mutableIntStateOf instead of mutableStateOf [AutoboxingStateCreation from androidx.compose.runtime]
+            var scope2 by remember { mutableStateOf(0) } // 0 = this page, 1 = all, 2 = range
+                                     ~~~~~~~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\java\io\github\karlagathon\signumpdf\ui\workspace\WorkspaceDialogs.kt:1041: Information: Prefer mutableIntStateOf instead of mutableStateOf [AutoboxingStateCreation from androidx.compose.runtime]
+            var kind by remember { mutableStateOf(Prefs.dtKind) }
+                                   ~~~~~~~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\java\io\github\karlagathon\signumpdf\ui\workspace\WorkspaceDialogs.kt:1042: Information: Prefer mutableIntStateOf instead of mutableStateOf [AutoboxingStateCreation from androidx.compose.runtime]
+            var pat by remember { mutableStateOf(Prefs.dtPattern.coerceIn(0, DATE_PATTERNS.size - 1)) }
+                                  ~~~~~~~~~~~~~~
+
+   Explanation for issues of type "AutoboxingStateCreation":
+   Calling mutableStateOf<T>() when T is either backed by a primitive type on
+   the JVM or is a value class results in a state implementation that requires
+   all state values to be boxed. This usually causes an additional allocation
+   for each state write, and adds some additional work to auto-unbox values
+   when reading the value of the state. Instead, prefer to use a specialized
+   primitive state implementation for Int, Long, Float, and Double when the
+   state does not need to track null values and does not override the default
+   SnapshotMutationPolicy. See mutableIntStateOf(), mutableLongStateOf(),
+   mutableFloatStateOf(), and mutableDoubleStateOf() for more information.
+
+   Vendor: Jetpack Compose
+   Identifier: androidx.compose.runtime
+   Feedback: https://issuetracker.google.com/issues/new?component=612128
+
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\java\io\github\karlagathon\signumpdf\ui\read\SmartReadScreen.kt:229: Warning: Frequently changing state should not be directly read in composable function [FrequentlyChangedStateReadInComposition from androidx.compose.foundation]
+            val percent = if (b.isEmpty()) 0 else ((shown.getOrElse(list.firstVisibleItemIndex) { 0 } + 1) * 100 / b.size).coerceAtMost(100)
+                                                                    ~~~~~~~~~~~~~~~~~~~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\java\io\github\karlagathon\signumpdf\ui\workspace\WorkspaceDialogs.kt:724: Warning: Frequently changing state should not be directly read in composable function [FrequentlyChangedStateReadInComposition from androidx.compose.foundation]
+                        val page = if (onlyCurrent) list.firstVisibleItemIndex else null
+                                                    ~~~~~~~~~~~~~~~~~~~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\java\io\github\karlagathon\signumpdf\ui\workspace\WorkspaceScreen.kt:580: Warning: Frequently changing state should not be directly read in composable function [FrequentlyChangedStateReadInComposition from androidx.compose.foundation]
+    LaunchedEffect(st.mode, s.current.rev, listState.firstVisibleItemIndex) {
+                                           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\java\io\github\karlagathon\signumpdf\ui\workspace\WorkspaceScreen.kt:595: Warning: Frequently changing state should not be directly read in composable function [FrequentlyChangedStateReadInComposition from androidx.compose.foundation]
+    LaunchedEffect(s.current.rev, listState.firstVisibleItemIndex, listState.isScrollInProgress, readerIdle) {
+                                  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\java\io\github\karlagathon\signumpdf\ui\workspace\WorkspaceScreen.kt:1230: Warning: Frequently changing state should not be directly read in composable function [FrequentlyChangedStateReadInComposition from androidx.compose.foundation]
+                "${listState.firstVisibleItemIndex + 1} / ${s.geoms.size}",
+                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+   Explanation for issues of type "FrequentlyChangedStateReadInComposition":
+   This property is observable and is updated after every scroll or remeasure.
+   If you use it in the composable function directly, it will be recomposed on
+   every change, causing potential performance issues including infinity
+   recomposition loops. Prefer wrapping it with derivedStateOf to use
+   calculation based on this property in composition or collect changes inside
+   LaunchedEffect instead.
+
+   Vendor: Jetpack Compose
+   Identifier: androidx.compose.foundation
+   Feedback: https://issuetracker.google.com/issues/new?component=612128
+
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\res\drawable\ic_launcher_foreground.xml:2: Warning: The resource R.drawable.ic_launcher_foreground appears to be unused [UnusedResources]
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+^
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\res\drawable\ic_scanner_camera.xml:3: Warning: The resource R.drawable.ic_scanner_camera appears to be unused [UnusedResources]
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+^
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\res\drawable\ic_scanner_signum.xml:3: Warning: The resource R.drawable.ic_scanner_signum appears to be unused [UnusedResources]
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+^
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\res\values\strings.xml:113: Warning: The resource R.string.document_actions appears to be unused [UnusedResources]
+    <string name="document_actions">Document actions</string>
+            ~~~~~~~~~~~~~~~~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\res\values\strings.xml:119: Warning: The resource R.string.edit_native_ok appears to be unused [UnusedResources]
+    <string name="edit_native_ok">The text was changed directly in the PDF content using the original embedded font (%1$s).</string>
+            ~~~~~~~~~~~~~~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\res\values\strings.xml:121: Warning: The resource R.string.edit_substituted appears to be unused [UnusedResources]
+    <string name="edit_substituted">The original font (%1$s) does not contain all new characters. The original text was removed from the page content and the new text was written with the embedded DejaVu Sans font at the same position. Line width may differ.</string>
+            ~~~~~~~~~~~~~~~~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\res\values\strings.xml:123: Warning: The resource R.string.edit_text_hint appears to be unused [UnusedResources]
+    <string name="edit_text_hint">Existing PDF text · font %1$s · %2$d pt. The change is written into the page content (not a cover-up box).</string>
+            ~~~~~~~~~~~~~~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\res\values\strings.xml:156: Warning: The resource R.string.g_create appears to be unused [UnusedResources]
+    <string name="g_create">Create</string>
+            ~~~~~~~~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\res\values\strings.xml:159: Warning: The resource R.string.g_pages appears to be unused [UnusedResources]
+    <string name="g_pages">Pages and files</string>
+            ~~~~~~~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\res\values\strings.xml:160: Warning: The resource R.string.g_read appears to be unused [UnusedResources]
+    <string name="g_read">Read and print</string>
+            ~~~~~~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\res\values\strings.xml:165: Warning: The resource R.string.gray_contrast appears to be unused [UnusedResources]
+    <string name="gray_contrast">Grayscale + contrast</string>
+            ~~~~~~~~~~~~~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\res\values\strings.xml:176: Warning: The resource R.string.import_png appears to be unused [UnusedResources]
+    <string name="import_png">Import PNG</string>
+            ~~~~~~~~~~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\res\values\strings.xml:191: Warning: The resource R.string.keep_protection appears to be unused [UnusedResources]
+    <string name="keep_protection">Keep the password protection</string>
+            ~~~~~~~~~~~~~~~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\res\values\strings.xml:197: Warning: The resource R.string.lang_follows_system appears to be unused [UnusedResources]
+    <string name="lang_follows_system">The app uses the system language when it is supported.</string>
+            ~~~~~~~~~~~~~~~~~~~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\res\values\strings.xml:216: Warning: The resource R.string.mode_edit appears to be unused [UnusedResources]
+    <string name="mode_edit">Edit</string>
+            ~~~~~~~~~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\res\values\strings.xml:217: Warning: The resource R.string.mode_fill_sign appears to be unused [UnusedResources]
+    <string name="mode_fill_sign">Fill &amp; Sign</string>
+            ~~~~~~~~~~~~~~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\res\values\strings.xml:220: Warning: The resource R.string.mode_view appears to be unused [UnusedResources]
+    <string name="mode_view">View</string>
+            ~~~~~~~~~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\res\values\strings.xml:230: Warning: The resource R.string.no_camera_app appears to be unused [UnusedResources]
+    <string name="no_camera_app">No camera app available</string>
+            ~~~~~~~~~~~~~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\res\values\strings.xml:241: Warning: The resource R.string.ocr_after_scan appears to be unused [UnusedResources]
+    <string name="ocr_after_scan">Run OCR afterwards</string>
+            ~~~~~~~~~~~~~~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\res\values\strings.xml:242: Warning: The resource R.string.ocr_after_scan_sub appears to be unused [UnusedResources]
+    <string name="ocr_after_scan_sub">Makes the scanned text searchable</string>
+            ~~~~~~~~~~~~~~~~~~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\res\values\strings.xml:319: Warning: The resource R.string.read_only_save_as appears to be unused [UnusedResources]
+    <string name="read_only_save_as">The original location cannot be written: choose where to save a copy.</string>
+            ~~~~~~~~~~~~~~~~~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\res\values\strings.xml:346: Warning: The resource R.string.scan_empty appears to be unused [UnusedResources]
+    <string name="scan_empty">No pages yet. Take a photo or choose images.</string>
+            ~~~~~~~~~~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\res\values\strings.xml:347: Warning: The resource R.string.scan_hint appears to be unused [UnusedResources]
+    <string name="scan_hint">Uses your camera app. Photos stay on this device. Rotate, crop and grayscale are applied when the PDF is created.</string>
+            ~~~~~~~~~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\res\values\strings.xml:348: Warning: The resource R.string.scan_name appears to be unused [UnusedResources]
+    <string name="scan_name">Scan</string>
+            ~~~~~~~~~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\res\values\strings.xml:433: Warning: The resource R.string.cv_office_pick appears to be unused [UnusedResources]
+    <string name="cv_office_pick">Office → PDF</string>
+            ~~~~~~~~~~~~~~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\res\values\strings.xml:443: Warning: The resource R.string.redact_failed_verify appears to be unused [UnusedResources]
+    <string name="redact_failed_verify">Redaction could not be verified, so no copy was kept.</string>
+            ~~~~~~~~~~~~~~~~~~~~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\res\values\strings.xml:444: Warning: The resource R.string.redact_marks_pending appears to be unused [UnusedResources]
+    <string name="redact_marks_pending">Redaction marks are not applied by Save, Print or Share – use Apply redaction.</string>
+            ~~~~~~~~~~~~~~~~~~~~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\res\values\strings.xml:445: Warning: The resource R.string.print_office_note appears to be unused [UnusedResources]
+    <string name="print_office_note">Printed via Signum basic Office layout.</string>
+            ~~~~~~~~~~~~~~~~~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\res\values\strings.xml:463: Warning: The resource R.string.scan_perspective_hint appears to be unused [UnusedResources]
+    <string name="scan_perspective_hint">Drag the four corners onto the page corners. The page is straightened (perspective correction) when the PDF is made; the original photo is kept until then.</string>
+            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\res\values\strings.xml:476: Warning: The resource R.string.mode_view_hint appears to be unused [UnusedResources]
+    <string name="mode_view_hint">View: reading only – nothing can change by accident. Long-press text to select and copy.</string>
+            ~~~~~~~~~~~~~~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\res\values\strings.xml:477: Warning: The resource R.string.mode_edit_hint appears to be unused [UnusedResources]
+    <string name="mode_edit_hint">Edit: tap a line to change it, or add text, images, signatures, shapes and drawings.</string>
+            ~~~~~~~~~~~~~~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\res\values\strings.xml:478: Warning: The resource R.string.mode_annotate_hint appears to be unused [UnusedResources]
+    <string name="mode_annotate_hint">Annotate: highlight, underline, strike out, notes, pens and shapes. Long-press and drag to select text.</string>
+            ~~~~~~~~~~~~~~~~~~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\res\values\strings.xml:479: Warning: The resource R.string.mode_sign_hint appears to be unused [UnusedResources]
+    <string name="mode_sign_hint">Fill &amp; Sign: place your signature, text and date, fill form fields.</string>
+            ~~~~~~~~~~~~~~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\res\values\strings.xml:480: Warning: The resource R.string.scan_detecting appears to be unused [UnusedResources]
+    <string name="scan_detecting">Detecting page edges…</string>
+            ~~~~~~~~~~~~~~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\res\values\strings.xml:481: Warning: The resource R.string.scan_auto_edges_sub appears to be unused [UnusedResources]
+    <string name="scan_auto_edges_sub">Find the page corners in every new photo and straighten the page automatically. You can still adjust the corners.</string>
+            ~~~~~~~~~~~~~~~~~~~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\res\values\strings.xml:490: Warning: The resource R.string.select_text appears to be unused [UnusedResources]
+    <string name="select_text">Select text</string>
+            ~~~~~~~~~~~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\res\values\strings.xml:492: Warning: The resource R.string.ocr_offer appears to be unused [UnusedResources]
+    <string name="ocr_offer">Scanned document: recognize the text to select, copy and edit it.</string>
+            ~~~~~~~~~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\res\values\strings.xml:493: Warning: The resource R.string.ocr_offer_go appears to be unused [UnusedResources]
+    <string name="ocr_offer_go">Recognize text</string>
+            ~~~~~~~~~~~~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\res\values\strings.xml:494: Warning: The resource R.string.edit_sel_hint appears to be unused [UnusedResources]
+    <string name="edit_sel_hint">Only the selected text is changed; the rest of the line stays as it is. Bold, size and colour apply to the selected part.</string>
+            ~~~~~~~~~~~~~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\res\values\strings.xml:495: Warning: The resource R.string.sel_edit_text appears to be unused [UnusedResources]
+    <string name="sel_edit_text">Edit text</string>
+            ~~~~~~~~~~~~~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\res\values\strings.xml:496: Warning: The resource R.string.sel_copy_text appears to be unused [UnusedResources]
+    <string name="sel_copy_text">Copy text</string>
+            ~~~~~~~~~~~~~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\res\values\strings.xml:497: Warning: The resource R.string.sel_read_aloud appears to be unused [UnusedResources]
+    <string name="sel_read_aloud">Read aloud</string>
+            ~~~~~~~~~~~~~~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\res\values\strings.xml:498: Warning: The resource R.string.sel_stop_reading appears to be unused [UnusedResources]
+    <string name="sel_stop_reading">Stop reading</string>
+            ~~~~~~~~~~~~~~~~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\res\values\strings.xml:500: Warning: The resource R.string.sel_edit_hint_bar appears to be unused [UnusedResources]
+    <string name="sel_edit_hint_bar">Select text (long-press) to edit, copy or mark it.</string>
+            ~~~~~~~~~~~~~~~~~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\res\values\strings.xml:504: Warning: The resource R.string.ocr_here appears to be unused [UnusedResources]
+    <string name="ocr_here">No selectable text here (logo, picture or outlined text). Recognise this page?</string>
+            ~~~~~~~~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\res\values\strings.xml:513: Warning: The resource R.string.scan_start appears to be unused [UnusedResources]
+    <string name="scan_start">Scan</string>
+            ~~~~~~~~~~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\res\values\strings.xml:514: Warning: The resource R.string.scan_more appears to be unused [UnusedResources]
+    <string name="scan_more">Scan more pages</string>
+            ~~~~~~~~~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\res\values\strings.xml:515: Warning: The resource R.string.scan_smart appears to be unused [UnusedResources]
+    <string name="scan_smart">Google scanner</string>
+            ~~~~~~~~~~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\res\values\strings.xml:516: Warning: The resource R.string.scan_smart_sub appears to be unused [UnusedResources]
+    <string name="scan_smart_sub">Use the Google Play services scanner instead of Signum\'s own camera.</string>
+            ~~~~~~~~~~~~~~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\res\values\strings.xml:517: Warning: The resource R.string.scan_smart_unavailable appears to be unused [UnusedResources]
+    <string name="scan_smart_unavailable">Smart scanner is not available on this phone – using the camera app.</string>
+            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\res\values\strings.xml:521: Warning: The resource R.string.scan_hint2 appears to be unused [UnusedResources]
+    <string name="scan_hint2">Pages get a clean scanned look: white paper, sharp text, no shadows. ID card: front and back are placed on one A4 page at real size. Book: the two facing pages become two pages.</string>
+            ~~~~~~~~~~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\res\values\strings.xml:522: Warning: The resource R.string.f_document_bw appears to be unused [UnusedResources]
+    <string name="f_document_bw">Document (B&amp;W)</string>
+            ~~~~~~~~~~~~~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\res\values\strings.xml:524: Warning: The resource R.string.f_scan appears to be unused [UnusedResources]
+    <string name="f_scan">Scan</string>
+            ~~~~~~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\res\values\strings.xml:525: Warning: The resource R.string.f_gray appears to be unused [UnusedResources]
+    <string name="f_gray">Gray</string>
+            ~~~~~~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\res\values\strings.xml:526: Warning: The resource R.string.f_bw appears to be unused [UnusedResources]
+    <string name="f_bw">B&amp;W</string>
+            ~~~~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\res\values\strings.xml:527: Warning: The resource R.string.f_original appears to be unused [UnusedResources]
+    <string name="f_original">Photo</string>
+            ~~~~~~~~~~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\res\values\strings.xml:528: Warning: The resource R.string.scan_card_both appears to be unused [UnusedResources]
+    <string name="scan_card_both">Front + back on one page</string>
+            ~~~~~~~~~~~~~~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\res\values\strings.xml:533: Warning: The resource R.string.export_failed appears to be unused [UnusedResources]
+    <string name="export_failed">Could not convert this document</string>
+            ~~~~~~~~~~~~~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\res\values\strings.xml:596: Warning: The resource R.string.f_whiteboard appears to be unused [UnusedResources]
+    <string name="f_whiteboard">Board</string>
+            ~~~~~~~~~~~~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\res\values\strings.xml:597: Warning: The resource R.string.card_contact appears to be unused [UnusedResources]
+    <string name="card_contact">Business card</string>
+            ~~~~~~~~~~~~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\res\values\strings.xml:598: Warning: The resource R.string.card_save_contact appears to be unused [UnusedResources]
+    <string name="card_save_contact">Save as contact</string>
+            ~~~~~~~~~~~~~~~~~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\res\values\strings.xml:599: Warning: The resource R.string.no_contacts_app appears to be unused [UnusedResources]
+    <string name="no_contacts_app">No contacts app found</string>
+            ~~~~~~~~~~~~~~~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\res\values\strings.xml:602: Warning: The resource R.string.card_phone appears to be unused [UnusedResources]
+    <string name="card_phone">Phone</string>
+            ~~~~~~~~~~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\res\values\strings.xml:604: Warning: The resource R.string.card_web appears to be unused [UnusedResources]
+    <string name="card_web">Website</string>
+            ~~~~~~~~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\res\values\strings.xml:605: Warning: The resource R.string.card_address appears to be unused [UnusedResources]
+    <string name="card_address">Address</string>
+            ~~~~~~~~~~~~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\res\values\strings.xml:606: Warning: The resource R.string.files_device appears to be unused [UnusedResources]
+    <string name="files_device">On this device</string>
+            ~~~~~~~~~~~~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\res\values\strings.xml:610: Warning: The resource R.string.files_need_access appears to be unused [UnusedResources]
+    <string name="files_need_access">Allow access to all files so Signum can list your PDFs here.</string>
+            ~~~~~~~~~~~~~~~~~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\res\values\strings.xml:611: Warning: The resource R.string.files_select_hint appears to be unused [UnusedResources]
+    <string name="files_select_hint">Long-press files to select several</string>
+            ~~~~~~~~~~~~~~~~~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\res\values\strings.xml:618: Warning: The resource R.string.files_all_folders appears to be unused [UnusedResources]
+    <string name="files_all_folders">All</string>
+            ~~~~~~~~~~~~~~~~~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\res\values\strings.xml:632: Warning: The resource R.string.cat_all appears to be unused [UnusedResources]
+    <string name="cat_all">All</string>
+            ~~~~~~~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\res\values\strings.xml:653: Warning: The resource R.string.profile_hint appears to be unused [UnusedResources]
+    <string name="profile_hint">Your name and email are used as author of notes and in certificates. Everything stays on this device.</string>
+            ~~~~~~~~~~~~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\res\values\strings.xml:673: Warning: The resource R.string.md_birth appears to be unused [UnusedResources]
+    <string name="md_birth">Date of birth</string>
+            ~~~~~~~~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\res\values\strings.xml:674: Warning: The resource R.string.md_car appears to be unused [UnusedResources]
+    <string name="md_car">License plate</string>
+            ~~~~~~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\res\values\strings.xml:675: Warning: The resource R.string.md_city appears to be unused [UnusedResources]
+    <string name="md_city">ZIP and city</string>
+            ~~~~~~~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\res\values\strings.xml:676: Warning: The resource R.string.md_email appears to be unused [UnusedResources]
+    <string name="md_email">Email</string>
+            ~~~~~~~~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\res\values\strings.xml:677: Warning: The resource R.string.md_name appears to be unused [UnusedResources]
+    <string name="md_name">Full name</string>
+            ~~~~~~~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\res\values\strings.xml:678: Warning: The resource R.string.md_phone appears to be unused [UnusedResources]
+    <string name="md_phone">Phone</string>
+            ~~~~~~~~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\res\values\strings.xml:679: Warning: The resource R.string.md_staff_no appears to be unused [UnusedResources]
+    <string name="md_staff_no">Staff number</string>
+            ~~~~~~~~~~~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\res\values\strings.xml:680: Warning: The resource R.string.md_street appears to be unused [UnusedResources]
+    <string name="md_street">Street and number</string>
+            ~~~~~~~~~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\res\values\strings.xml:681: Warning: The resource R.string.md_hint appears to be unused [UnusedResources]
+    <string name="md_hint">Stored encrypted on this device. Use it to fill forms quickly.</string>
+            ~~~~~~~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\res\values\strings.xml:752: Warning: The resource R.string.my_data appears to be unused [UnusedResources]
+    <string name="my_data">My data</string>
+            ~~~~~~~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\res\values\strings.xml:876: Warning: The resource R.string.backup_manual_cloud appears to be unused [UnusedResources]
+    <string name="backup_manual_cloud">To keep the backup in the cloud, choose your cloud (e.g. Google Drive) as the place to save in the file dialog. Signum itself does not log in anywhere.</string>
+            ~~~~~~~~~~~~~~~~~~~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\res\values\strings.xml:879: Warning: The resource R.string.scan_add_pages appears to be unused [UnusedResources]
+    <string name="scan_add_pages">Add pages</string>
+            ~~~~~~~~~~~~~~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\res\values\strings.xml:881: Warning: The resource R.string.scan_finish appears to be unused [UnusedResources]
+    <string name="scan_finish">Finish scanning</string>
+            ~~~~~~~~~~~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\res\values\strings.xml:882: Warning: The resource R.string.scan_front_only appears to be unused [UnusedResources]
+    <string name="scan_front_only">Front side only</string>
+            ~~~~~~~~~~~~~~~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\res\values\strings.xml:884: Warning: The resource R.string.scan_discard appears to be unused [UnusedResources]
+    <string name="scan_discard">Discard scan</string>
+            ~~~~~~~~~~~~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\res\values\strings.xml:886: Warning: The resource R.string.scan_keep_scanning appears to be unused [UnusedResources]
+    <string name="scan_keep_scanning">Keep the pages</string>
+            ~~~~~~~~~~~~~~~~~~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\res\values\strings.xml:889: Warning: The resource R.string.scan_no_edges_adjust appears to be unused [UnusedResources]
+    <string name="scan_no_edges_adjust">Page edges not found – adjust the corners with Crop</string>
+            ~~~~~~~~~~~~~~~~~~~~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\res\values\strings.xml:891: Warning: The resource R.string.scan_page_preview appears to be unused [UnusedResources]
+    <string name="scan_page_preview">Page %1$d – preview</string>
+            ~~~~~~~~~~~~~~~~~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\res\values\strings.xml:892: Warning: The resource R.string.scan_preview_back_hint appears to be unused [UnusedResources]
+    <string name="scan_preview_back_hint">Choose Retake, Continue scanning or Finish scanning</string>
+            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\res\values\strings.xml:893: Warning: The resource R.string.scan_quality_high appears to be unused [UnusedResources]
+    <string name="scan_quality_high">Quality: high</string>
+            ~~~~~~~~~~~~~~~~~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\res\values\strings.xml:894: Warning: The resource R.string.scan_quality_std appears to be unused [UnusedResources]
+    <string name="scan_quality_std">Quality: standard</string>
+            ~~~~~~~~~~~~~~~~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\res\values\strings.xml:896: Warning: The resource R.string.scan_resume appears to be unused [UnusedResources]
+    <string name="scan_resume">Continue</string>
+            ~~~~~~~~~~~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\res\values\strings.xml:897: Warning: The resource R.string.scan_resume_text appears to be unused [UnusedResources]
+    <string name="scan_resume_text">A scan with %1$d pages was not finished. Continue with these pages?</string>
+            ~~~~~~~~~~~~~~~~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\res\values\strings.xml:898: Warning: The resource R.string.scan_resume_title appears to be unused [UnusedResources]
+    <string name="scan_resume_title">Unfinished scan</string>
+            ~~~~~~~~~~~~~~~~~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\res\values\strings.xml:899: Warning: The resource R.string.scan_retake appears to be unused [UnusedResources]
+    <string name="scan_retake">Retake</string>
+            ~~~~~~~~~~~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\res\values\strings.xml:900: Warning: The resource R.string.scan_review_title appears to be unused [UnusedResources]
+    <string name="scan_review_title">Review – %1$d pages</string>
+            ~~~~~~~~~~~~~~~~~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\res\values\strings.xml:902: Warning: The resource R.string.scanner_choose appears to be unused [UnusedResources]
+    <string name="scanner_choose">Which scanner do you want to use?</string>
+            ~~~~~~~~~~~~~~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\res\values\strings.xml:903: Warning: The resource R.string.scanner_signum appears to be unused [UnusedResources]
+    <string name="scanner_signum">Signum Scanner</string>
+            ~~~~~~~~~~~~~~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\res\values\strings.xml:904: Warning: The resource R.string.scanner_signum_sub appears to be unused [UnusedResources]
+    <string name="scanner_signum_sub">Internal camera · every page in full screen before it is added · works offline</string>
+            ~~~~~~~~~~~~~~~~~~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\res\values\strings.xml:905: Warning: The resource R.string.scanner_google appears to be unused [UnusedResources]
+    <string name="scanner_google">Google Scanner</string>
+            ~~~~~~~~~~~~~~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\res\values\strings.xml:906: Warning: The resource R.string.scanner_google_sub appears to be unused [UnusedResources]
+    <string name="scanner_google_sub">Google ML Kit Document Scanner · Google shows its own preview, the pages then come into Signum\'s review</string>
+            ~~~~~~~~~~~~~~~~~~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\res\values\strings.xml:907: Warning: The resource R.string.scanner_google_missing appears to be unused [UnusedResources]
+    <string name="scanner_google_missing">Google Scanner is not available on this phone (Google Play services missing or not up to date). Use the Signum Scanner.</string>
+            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\res\values\strings.xml:908: Warning: The resource R.string.scanner_google_failed appears to be unused [UnusedResources]
+    <string name="scanner_google_failed">Google Scanner could not be started. On first use Google may need to download the scanner module (internet). You can continue with the Signum Scanner.</string>
+            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\res\values\strings.xml:909: Warning: The resource R.string.scanner_choice_hint appears to be unused [UnusedResources]
+    <string name="scanner_choice_hint">You choose once per scan; in the review you can add pages with the other scanner. Scans are never uploaded by Signum.</string>
+            ~~~~~~~~~~~~~~~~~~~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\res\values\strings.xml:910: Warning: The resource R.string.scanner_use_signum appears to be unused [UnusedResources]
+    <string name="scanner_use_signum">Use Signum Scanner</string>
+            ~~~~~~~~~~~~~~~~~~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\res\values\strings.xml:929: Warning: The resource R.string.scan_multiple appears to be unused [UnusedResources]
+    <string name="scan_multiple">Multiple scan</string>
+            ~~~~~~~~~~~~~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\res\values\strings.xml:950: Warning: The resource R.string.scan_cut_in_half appears to be unused [UnusedResources]
+    <string name="scan_cut_in_half">Split this page into two equal parts?</string>
+            ~~~~~~~~~~~~~~~~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\res\values\strings.xml:960: Warning: The resource R.string.scan_save_to appears to be unused [UnusedResources]
+    <string name="scan_save_to">Save to</string>
+            ~~~~~~~~~~~~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\res\values\strings.xml:967: Warning: The resource R.string.quick_actions appears to be unused [UnusedResources]
+    <string name="quick_actions">Quick actions</string>
+            ~~~~~~~~~~~~~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\res\values\strings.xml:971: Warning: The resource R.string.quick_convert appears to be unused [UnusedResources]
+    <string name="quick_convert">Convert File</string>
+            ~~~~~~~~~~~~~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\res\values\strings.xml:977: Warning: The resource R.string.document_tools_header appears to be unused [UnusedResources]
+    <string name="document_tools_header">Document tools</string>
+            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\res\values\strings.xml:1023: Warning: The resource R.string.viewer_exit_full_screen appears to be unused [UnusedResources]
+    <string name="viewer_exit_full_screen">Exit full screen</string>
+            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\res\values\strings.xml:1041: Warning: The resource R.string.scanner_choice appears to be unused [UnusedResources]
+    <string name="scanner_choice">Choose scanner</string>
+            ~~~~~~~~~~~~~~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\res\values\strings.xml:1044: Warning: The resource R.string.scanner_google_subtitle appears to be unused [UnusedResources]
+    <string name="scanner_google_subtitle">Quick and simple scanning for everyday documents.</string>
+            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\res\values\strings.xml:1099: Warning: The resource R.string.scanner_choice_sub appears to be unused [UnusedResources]
+    <string name="scanner_choice_sub">Select a scanner for your document</string>
+            ~~~~~~~~~~~~~~~~~~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\res\values\strings.xml:1100: Warning: The resource R.string.scanner_beta appears to be unused [UnusedResources]
+    <string name="scanner_beta">Beta</string>
+            ~~~~~~~~~~~~~~~~~~~
+
+   Explanation for issues of type "UnusedResources":
+   Unused resources make applications larger and slow down builds.
+
+
+   The unused resource check can ignore tests. If you want to include
+   resources that are only referenced from tests, consider packaging them in a
+   test source set instead.
+
+   You can include test sources in the unused resource check by setting the
+   system property lint.unused-resources.include-tests =true, and to exclude
+   them (usually for performance reasons), use
+   lint.unused-resources.exclude-tests =true.
+   ,
+
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\res\values-ar\strings.xml:56: Warning: Replace "-" with an "en dash" character (–, &#8211;) ? [TypographyDashes]
+    <string name="copy_to_pages_hint">يضع العنصر نفسه في الموضع نفسه في الصفحات التي تحددها (مثل 1-3، 5). لا يوضع أي شيء تلقائيًا في كل الصفحات.</string>
+                                      ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\res\values-b+sr+Cyrl\strings.xml:56: Warning: Replace "-" with an "en dash" character (–, &#8211;) ? [TypographyDashes]
+    <string name="copy_to_pages_hint">Поставља исти објекат на исти положај на задатим страницама (нпр. 1-3, 5). Ништа се аутоматски не поставља на све странице.</string>
+                                      ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\res\values-bg\strings.xml:56: Warning: Replace "-" with an "en dash" character (–, &#8211;) ? [TypographyDashes]
+    <string name="copy_to_pages_hint">Поставя същия обект на същото място на посочените страници (напр. 1-3, 5). Нищо не се поставя автоматично на всички страници.</string>
+                                      ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\res\values-bs\strings.xml:56: Warning: Replace "-" with an "en dash" character (–, &#8211;) ? [TypographyDashes]
+    <string name="copy_to_pages_hint">Postavlja isti objekt na isto mjesto na zadanim stranicama (npr. 1-3, 5). Ništa se automatski ne postavlja na sve stranice.</string>
+                                      ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\res\values-da\strings.xml:56: Warning: Replace "-" with an "en dash" character (–, &#8211;) ? [TypographyDashes]
+    <string name="copy_to_pages_hint">Placerer det samme objekt på samme sted på de sider, du angiver (f.eks. 1-3, 5). Intet placeres automatisk på alle sider.</string>
+                                      ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\res\values-de\strings.xml:56: Warning: Replace "-" with an "en dash" character (–, &#8211;) ? [TypographyDashes]
+    <string name="copy_to_pages_hint">Platziert dasselbe Objekt an derselben Stelle auf den angegebenen Seiten (z. B. 1-3, 5). Es wird nichts automatisch auf allen Seiten platziert.</string>
+                                      ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\res\values-es\strings.xml:56: Warning: Replace "-" with an "en dash" character (–, &#8211;) ? [TypographyDashes]
+    <string name="copy_to_pages_hint">Coloca el mismo objeto en la misma posición en las páginas que indiques (p. ej., 1-3, 5). Nunca se coloca automáticamente en todas las páginas.</string>
+                                      ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\res\values-fi\strings.xml:56: Warning: Replace "-" with an "en dash" character (–, &#8211;) ? [TypographyDashes]
+    <string name="copy_to_pages_hint">Sijoittaa saman objektin samaan kohtaan antamillesi sivuille (esim. 1-3, 5). Mitään ei sijoiteta automaattisesti kaikille sivuille.</string>
+                                      ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\res\values-fr\strings.xml:56: Warning: Replace "-" with an "en dash" character (–, &#8211;) ? [TypographyDashes]
+    <string name="copy_to_pages_hint">Place le même objet au même endroit sur les pages indiquées (ex. 1-3, 5). Rien n\'est jamais placé automatiquement sur toutes les pages.</string>
+                                      ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\res\values-hr\strings.xml:56: Warning: Replace "-" with an "en dash" character (–, &#8211;) ? [TypographyDashes]
+    <string name="copy_to_pages_hint">Postavlja isti objekt na isti položaj na zadanim stranicama (npr. 1-3, 5). Ništa se automatski ne postavlja na sve stranice.</string>
+                                      ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\res\values-it\strings.xml:56: Warning: Replace "-" with an "en dash" character (–, &#8211;) ? [TypographyDashes]
+    <string name="copy_to_pages_hint">Posiziona lo stesso oggetto nella stessa posizione sulle pagine indicate (es. 1-3, 5). Nulla viene mai inserito automaticamente su tutte le pagine.</string>
+                                      ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\res\values-pl\strings.xml:56: Warning: Replace "-" with an "en dash" character (–, &#8211;) ? [TypographyDashes]
+    <string name="copy_to_pages_hint">Umieszcza ten sam obiekt w tym samym miejscu na podanych stronach (np. 1-3, 5). Nic nie jest automatycznie umieszczane na wszystkich stronach.</string>
+                                      ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\res\values-ro\strings.xml:56: Warning: Replace "-" with an "en dash" character (–, &#8211;) ? [TypographyDashes]
+    <string name="copy_to_pages_hint">Plasează același obiect în aceeași poziție pe paginile indicate (de ex. 1-3, 5). Nimic nu este plasat automat pe toate paginile.</string>
+                                      ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\res\values-ru\strings.xml:56: Warning: Replace "-" with an "en dash" character (–, &#8211;) ? [TypographyDashes]
+    <string name="copy_to_pages_hint">Размещает тот же объект в том же месте на указанных страницах (например, 1-3, 5). Ничего не размещается автоматически на всех страницах.</string>
+                                      ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\res\values-sl\strings.xml:56: Warning: Replace "-" with an "en dash" character (–, &#8211;) ? [TypographyDashes]
+    <string name="copy_to_pages_hint">Isti predmet postavi na isto mesto na stranih, ki jih navedete (npr. 1-3, 5). Nič ni samodejno postavljeno na vse strani.</string>
+                                      ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\res\values-sv\strings.xml:56: Warning: Replace "-" with an "en dash" character (–, &#8211;) ? [TypographyDashes]
+    <string name="copy_to_pages_hint">Placerar samma objekt på samma ställe på de sidor du anger (t.ex. 1-3, 5). Inget placeras automatiskt på alla sidor.</string>
+                                      ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\res\values-tr\strings.xml:56: Warning: Replace "-" with an "en dash" character (–, &#8211;) ? [TypographyDashes]
+    <string name="copy_to_pages_hint">Aynı nesneyi girdiğiniz sayfalarda aynı konuma yerleştirir (örn. 1-3, 5). Hiçbir şey otomatik olarak tüm sayfalara yerleştirilmez.</string>
+                                      ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\res\values\strings.xml:57: Warning: Replace "-" with an "en dash" character (–, &#8211;) ? [TypographyDashes]
+    <string name="copy_to_pages_hint">Places the same object at the same position on the pages you enter (e.g. 1-3, 5). Nothing is placed on all pages automatically.</string>
+                                      ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\res\values-ar\strings.xml:277: Warning: Replace "-" with an "en dash" character (–, &#8211;) ? [TypographyDashes]
+    <string name="pages_range">الصفحات، مثل 1-3، 5، 8-</string>
+                               ~~~~~~~~~~~~~~~~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\res\values-b+sr+Cyrl\strings.xml:277: Warning: Replace "-" with an "en dash" character (–, &#8211;) ? [TypographyDashes]
+    <string name="pages_range">Странице, на пример 1-3, 5, 8...</string>
+                               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\res\values-bg\strings.xml:277: Warning: Replace "-" with an "en dash" character (–, &#8211;) ? [TypographyDashes]
+    <string name="pages_range">Страници, напр. 1-3, 5, 8-</string>
+                               ~~~~~~~~~~~~~~~~~~~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\res\values-bs\strings.xml:277: Warning: Replace "-" with an "en dash" character (–, &#8211;) ? [TypographyDashes]
+    <string name="pages_range">Stranice, npr. 1-3, 5, 8-</string>
+                               ~~~~~~~~~~~~~~~~~~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\res\values-da\strings.xml:277: Warning: Replace "-" with an "en dash" character (–, &#8211;) ? [TypographyDashes]
+    <string name="pages_range">Sider, f.eks. 1-3, 5, 8-</string>
+                               ~~~~~~~~~~~~~~~~~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\res\values-de\strings.xml:277: Warning: Replace "-" with an "en dash" character (–, &#8211;) ? [TypographyDashes]
+    <string name="pages_range">Seiten, z. B. 1-3, 5, 8-</string>
+                               ~~~~~~~~~~~~~~~~~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\res\values-es\strings.xml:277: Warning: Replace "-" with an "en dash" character (–, &#8211;) ? [TypographyDashes]
+    <string name="pages_range">Páginas, p. ej., 1-3, 5, 8-</string>
+                               ~~~~~~~~~~~~~~~~~~~~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\res\values-fi\strings.xml:277: Warning: Replace "-" with an "en dash" character (–, &#8211;) ? [TypographyDashes]
+    <string name="pages_range">Sivut, esim. 1-3, 5, 8-</string>
+                               ~~~~~~~~~~~~~~~~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\res\values-fr\strings.xml:277: Warning: Replace "-" with an "en dash" character (–, &#8211;) ? [TypographyDashes]
+    <string name="pages_range">Pages, ex. 1-3, 5, 8-</string>
+                               ~~~~~~~~~~~~~~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\res\values-hr\strings.xml:277: Warning: Replace "-" with an "en dash" character (–, &#8211;) ? [TypographyDashes]
+    <string name="pages_range">Stranice, npr. 1-3, 5, 8-</string>
+                               ~~~~~~~~~~~~~~~~~~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\res\values-it\strings.xml:277: Warning: Replace "-" with an "en dash" character (–, &#8211;) ? [TypographyDashes]
+    <string name="pages_range">Pagine, es. 1-3, 5, 8-</string>
+                               ~~~~~~~~~~~~~~~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\res\values-pl\strings.xml:277: Warning: Replace "-" with an "en dash" character (–, &#8211;) ? [TypographyDashes]
+    <string name="pages_range">Strony, np. 1-3, 5, 8-</string>
+                               ~~~~~~~~~~~~~~~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\res\values-ro\strings.xml:277: Warning: Replace "-" with an "en dash" character (–, &#8211;) ? [TypographyDashes]
+    <string name="pages_range">Pagini, de ex. 1-3, 5, 8-</string>
+                               ~~~~~~~~~~~~~~~~~~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\res\values-ru\strings.xml:277: Warning: Replace "-" with an "en dash" character (–, &#8211;) ? [TypographyDashes]
+    <string name="pages_range">Страницы, например 1-3, 5, 8-</string>
+                               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\res\values-sl\strings.xml:277: Warning: Replace "-" with an "en dash" character (–, &#8211;) ? [TypographyDashes]
+    <string name="pages_range">Strani, npr. 1-3, 5, 8-</string>
+                               ~~~~~~~~~~~~~~~~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\res\values-sv\strings.xml:277: Warning: Replace "-" with an "en dash" character (–, &#8211;) ? [TypographyDashes]
+    <string name="pages_range">Sidor, t.ex. 1-3, 5, 8-</string>
+                               ~~~~~~~~~~~~~~~~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\res\values-tr\strings.xml:277: Warning: Replace "-" with an "en dash" character (–, &#8211;) ? [TypographyDashes]
+    <string name="pages_range">Sayfalar, örn. 1-3, 5, 8-</string>
+                               ~~~~~~~~~~~~~~~~~~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\res\values-ar\strings.xml:278: Warning: Replace "-" with an "en dash" character (–, &#8211;) ? [TypographyDashes]
+    <string name="pages_range_optional">الصفحات (فارغ = الكل)، مثل 1-3، 5</string>
+                                        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\res\values-b+sr+Cyrl\strings.xml:278: Warning: Replace "-" with an "en dash" character (–, &#8211;) ? [TypographyDashes]
+    <string name="pages_range_optional">Странице (празне = све), нпр. 1-3, 5</string>
+                                        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\res\values-bg\strings.xml:278: Warning: Replace "-" with an "en dash" character (–, &#8211;) ? [TypographyDashes]
+    <string name="pages_range_optional">Страници (празно = всички), напр. 1-3, 5</string>
+                                        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\res\values-bs\strings.xml:278: Warning: Replace "-" with an "en dash" character (–, &#8211;) ? [TypographyDashes]
+    <string name="pages_range_optional">Stranice (prazno = sve), npr. 1-3, 5</string>
+                                        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\res\values-da\strings.xml:278: Warning: Replace "-" with an "en dash" character (–, &#8211;) ? [TypographyDashes]
+    <string name="pages_range_optional">Sider (tom = alle), f.eks. 1-3, 5</string>
+                                        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\res\values-de\strings.xml:278: Warning: Replace "-" with an "en dash" character (–, &#8211;) ? [TypographyDashes]
+    <string name="pages_range_optional">Seiten (leer = alle), z. B. 1-3, 5</string>
+                                        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\res\values-es\strings.xml:278: Warning: Replace "-" with an "en dash" character (–, &#8211;) ? [TypographyDashes]
+    <string name="pages_range_optional">Páginas (vacío = todas), p. ej., 1-3, 5</string>
+                                        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\res\values-fi\strings.xml:278: Warning: Replace "-" with an "en dash" character (–, &#8211;) ? [TypographyDashes]
+    <string name="pages_range_optional">Sivut (tyhjä = kaikki), esim. 1-3, 5</string>
+                                        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\res\values-fr\strings.xml:278: Warning: Replace "-" with an "en dash" character (–, &#8211;) ? [TypographyDashes]
+    <string name="pages_range_optional">Pages (vide = toutes), ex. 1-3, 5</string>
+                                        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\res\values-hr\strings.xml:278: Warning: Replace "-" with an "en dash" character (–, &#8211;) ? [TypographyDashes]
+    <string name="pages_range_optional">Stranice (prazne = sve), npr. 1-3, 5</string>
+                                        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\res\values-it\strings.xml:278: Warning: Replace "-" with an "en dash" character (–, &#8211;) ? [TypographyDashes]
+    <string name="pages_range_optional">Pagine (vuoto = tutte), es. 1-3, 5</string>
+                                        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\res\values-pl\strings.xml:278: Warning: Replace "-" with an "en dash" character (–, &#8211;) ? [TypographyDashes]
+    <string name="pages_range_optional">Strony (puste = wszystkie), np. 1-3, 5</string>
+                                        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\res\values-ro\strings.xml:278: Warning: Replace "-" with an "en dash" character (–, &#8211;) ? [TypographyDashes]
+    <string name="pages_range_optional">Pagini (gol = toate), de ex. 1-3, 5</string>
+                                        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\res\values-ru\strings.xml:278: Warning: Replace "-" with an "en dash" character (–, &#8211;) ? [TypographyDashes]
+    <string name="pages_range_optional">Страницы (пусто = все), например 1-3, 5</string>
+                                        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\res\values-sl\strings.xml:278: Warning: Replace "-" with an "en dash" character (–, &#8211;) ? [TypographyDashes]
+    <string name="pages_range_optional">Strani (prazno = vse), npr. 1-3, 5</string>
+                                        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\res\values-sv\strings.xml:278: Warning: Replace "-" with an "en dash" character (–, &#8211;) ? [TypographyDashes]
+    <string name="pages_range_optional">Sidor (tomt = alla), t.ex. 1-3, 5</string>
+                                        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\res\values-tr\strings.xml:278: Warning: Replace "-" with an "en dash" character (–, &#8211;) ? [TypographyDashes]
+    <string name="pages_range_optional">Sayfalar (boş = tümü), örn. 1-3, 5</string>
+                                        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\res\values\strings.xml:278: Warning: Replace "-" with an "en dash" character (–, &#8211;) ? [TypographyDashes]
+    <string name="pages_range">Pages, e.g. 1-3, 5, 8-</string>
+                               ~~~~~~~~~~~~~~~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\res\values\strings.xml:279: Warning: Replace "-" with an "en dash" character (–, &#8211;) ? [TypographyDashes]
+    <string name="pages_range_optional">Pages (empty = all), e.g. 1-3, 5</string>
+                                        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\res\values-ar\strings.xml:316: Warning: Replace "-" with an "en dash" character (–, &#8211;) ? [TypographyDashes]
+    <string name="range_hint">يصبح كل نطاق مفصول بفاصلة ملفًا واحدًا، مثل 1-3، 4-6، 7-</string>
+                              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\res\values-b+sr+Cyrl\strings.xml:316: Warning: Replace "-" with an "en dash" character (–, &#8211;) ? [TypographyDashes]
+    <string name="range_hint">Сваки опсег раздвојен зарезом постаје један фајл, на пример 1-3, 4-6, 7...</string>
+                              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\res\values-bg\strings.xml:316: Warning: Replace "-" with an "en dash" character (–, &#8211;) ? [TypographyDashes]
+    <string name="range_hint">Всеки диапазон, отделен със запетая, става един файл, напр. 1-3, 4-6, 7-</string>
+                              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\res\values-bs\strings.xml:316: Warning: Replace "-" with an "en dash" character (–, &#8211;) ? [TypographyDashes]
+    <string name="range_hint">Svaki opseg odvojen zarezom postaje jedan fajl, npr. 1-3, 4-6, 7-</string>
+                              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\res\values-da\strings.xml:316: Warning: Replace "-" with an "en dash" character (–, &#8211;) ? [TypographyDashes]
+    <string name="range_hint">Hvert kommaadskilt interval bliver én fil, f.eks. 1-3, 4-6, 7-</string>
+                              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\res\values-de\strings.xml:316: Warning: Replace "-" with an "en dash" character (–, &#8211;) ? [TypographyDashes]
+    <string name="range_hint">Jeder durch Komma getrennte Bereich wird eine Datei, z. B. 1-3, 4-6, 7-</string>
+                              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\res\values-es\strings.xml:316: Warning: Replace "-" with an "en dash" character (–, &#8211;) ? [TypographyDashes]
+    <string name="range_hint">Cada intervalo separado por comas se convierte en un archivo, p. ej., 1-3, 4-6, 7-</string>
+                              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\res\values-fi\strings.xml:316: Warning: Replace "-" with an "en dash" character (–, &#8211;) ? [TypographyDashes]
+    <string name="range_hint">Jokaisesta pilkulla erotetusta alueesta tulee yksi tiedosto, esim. 1-3, 4-6, 7-</string>
+                              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\res\values-fr\strings.xml:316: Warning: Replace "-" with an "en dash" character (–, &#8211;) ? [TypographyDashes]
+    <string name="range_hint">Chaque plage séparée par une virgule devient un fichier, ex. 1-3, 4-6, 7-</string>
+                              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\res\values-hr\strings.xml:316: Warning: Replace "-" with an "en dash" character (–, &#8211;) ? [TypographyDashes]
+    <string name="range_hint">Svaki raspon odvojen zarezom postaje jedna datoteka, npr. 1-3, 4-6, 7-</string>
+                              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\res\values-it\strings.xml:316: Warning: Replace "-" with an "en dash" character (–, &#8211;) ? [TypographyDashes]
+    <string name="range_hint">Ogni intervallo separato da virgola diventa un file, es. 1-3, 4-6, 7-</string>
+                              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\res\values-pl\strings.xml:316: Warning: Replace "-" with an "en dash" character (–, &#8211;) ? [TypographyDashes]
+    <string name="range_hint">Każdy zakres oddzielony przecinkiem staje się jednym plikiem, np. 1-3, 4-6, 7-</string>
+                              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\res\values-ro\strings.xml:316: Warning: Replace "-" with an "en dash" character (–, &#8211;) ? [TypographyDashes]
+    <string name="range_hint">Fiecare interval separat prin virgulă devine un fișier, de ex. 1-3, 4-6, 7-</string>
+                              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\res\values-ru\strings.xml:316: Warning: Replace "-" with an "en dash" character (–, &#8211;) ? [TypographyDashes]
+    <string name="range_hint">Каждый диапазон через запятую становится отдельным файлом, например 1-3, 4-6, 7-</string>
+                              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\res\values-sl\strings.xml:316: Warning: Replace "-" with an "en dash" character (–, &#8211;) ? [TypographyDashes]
+    <string name="range_hint">Vsak obseg, ločen z vejico, postane ena datoteka, npr. 1-3, 4-6, 7-</string>
+                              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\res\values-sv\strings.xml:316: Warning: Replace "-" with an "en dash" character (–, &#8211;) ? [TypographyDashes]
+    <string name="range_hint">Varje kommaseparerat intervall blir en fil, t.ex. 1-3, 4-6, 7-</string>
+                              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\res\values-tr\strings.xml:316: Warning: Replace "-" with an "en dash" character (–, &#8211;) ? [TypographyDashes]
+    <string name="range_hint">Virgülle ayrılan her aralık bir dosya olur, örn. 1-3, 4-6, 7-</string>
+                              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\res\values\strings.xml:317: Warning: Replace "-" with an "en dash" character (–, &#8211;) ? [TypographyDashes]
+    <string name="range_hint">Each comma-separated range becomes one file, e.g. 1-3, 4-6, 7-</string>
+                              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+   Explanation for issues of type "TypographyDashes":
+   The "n dash" (u2013, &#8211;) and the "m dash" (u2014, &#8212;) characters
+   are used for ranges (n dash) and breaks (m dash). Using these instead of
+   plain hyphens can make text easier to read and your application will look
+   more polished.
+
+   https://en.wikipedia.org/wiki/Dash
+
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\res\values-hr\strings.xml:17: Warning: Replace "..." with ellipsis character (…, &#8230;) ? [TypographyEllipsis]
+    <string name="applying">Primjena...</string>
+                            ~~~~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\res\values-b+sr+Cyrl\strings.xml:41: Warning: Replace "..." with ellipsis character (…, &#8230;) ? [TypographyEllipsis]
+    <string name="comparing">Упореди...</string>
+                             ~~~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\res\values-hr\strings.xml:41: Warning: Replace "..." with ellipsis character (…, &#8230;) ? [TypographyEllipsis]
+    <string name="comparing">Uspoređujem...</string>
+                             ~~~~~~~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\res\values-b+sr+Cyrl\strings.xml:50: Warning: Replace "..." with ellipsis character (…, &#8230;) ? [TypographyEllipsis]
+    <string name="compressing">Компресујем...</string>
+                               ~~~~~~~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\res\values-hr\strings.xml:50: Warning: Replace "..." with ellipsis character (…, &#8230;) ? [TypographyEllipsis]
+    <string name="compressing">Kompresiram...</string>
+                               ~~~~~~~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\res\values-b+sr+Cyrl\strings.xml:51: Warning: Replace "..." with ellipsis character (…, &#8230;) ? [TypographyEllipsis]
+    <string name="converting">Претварам...</string>
+                              ~~~~~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\res\values-hr\strings.xml:51: Warning: Replace "..." with ellipsis character (…, &#8230;) ? [TypographyEllipsis]
+    <string name="converting">Pretvorim...</string>
+                              ~~~~~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\res\values-b+sr+Cyrl\strings.xml:59: Warning: Replace "..." with ellipsis character (…, &#8230;) ? [TypographyEllipsis]
+    <string name="creating">Стварам...</string>
+                            ~~~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\res\values-hr\strings.xml:59: Warning: Replace "..." with ellipsis character (…, &#8230;) ? [TypographyEllipsis]
+    <string name="creating">Stvaram...</string>
+                            ~~~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\res\values-b+sr+Cyrl\strings.xml:141: Warning: Replace "..." with ellipsis character (…, &#8230;) ? [TypographyEllipsis]
+    <string name="exporting">Извоз...</string>
+                             ~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\res\values-hr\strings.xml:141: Warning: Replace "..." with ellipsis character (…, &#8230;) ? [TypographyEllipsis]
+    <string name="exporting">Izvoz...</string>
+                             ~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\res\values-b+sr+Cyrl\strings.xml:207: Warning: Replace "..." with ellipsis character (…, &#8230;) ? [TypographyEllipsis]
+    <string name="loading">Учитавам...</string>
+                           ~~~~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\res\values-hr\strings.xml:207: Warning: Replace "..." with ellipsis character (…, &#8230;) ? [TypographyEllipsis]
+    <string name="loading">Učitavam...</string>
+                           ~~~~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\res\values-b+sr+Cyrl\strings.xml:214: Warning: Replace "..." with ellipsis character (…, &#8230;) ? [TypographyEllipsis]
+    <string name="merging">Склапање...</string>
+                           ~~~~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\res\values-hr\strings.xml:214: Warning: Replace "..." with ellipsis character (…, &#8230;) ? [TypographyEllipsis]
+    <string name="merging">Spajam se...</string>
+                           ~~~~~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\res\values-b+sr+Cyrl\strings.xml:264: Warning: Replace "..." with ellipsis character (…, &#8230;) ? [TypographyEllipsis]
+    <string name="opening">Отварање...</string>
+                           ~~~~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\res\values-hr\strings.xml:264: Warning: Replace "..." with ellipsis character (…, &#8230;) ? [TypographyEllipsis]
+    <string name="opening">Otvaram...</string>
+                           ~~~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\res\values-b+sr+Cyrl\strings.xml:277: Warning: Replace "..." with ellipsis character (…, &#8230;) ? [TypographyEllipsis]
+    <string name="pages_range">Странице, на пример 1-3, 5, 8...</string>
+                               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\res\values-b+sr+Cyrl\strings.xml:294: Warning: Replace "..." with ellipsis character (…, &#8230;) ? [TypographyEllipsis]
+    <string name="preparing">Припремам...</string>
+                             ~~~~~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\res\values-hr\strings.xml:294: Warning: Replace "..." with ellipsis character (…, &#8230;) ? [TypographyEllipsis]
+    <string name="preparing">Pripremam...</string>
+                             ~~~~~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\res\values-b+sr+Cyrl\strings.xml:295: Warning: Replace "..." with ellipsis character (…, &#8230;) ? [TypographyEllipsis]
+    <string name="preparing_print">Припремам штампање...</string>
+                                   ~~~~~~~~~~~~~~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\res\values-hr\strings.xml:295: Warning: Replace "..." with ellipsis character (…, &#8230;) ? [TypographyEllipsis]
+    <string name="preparing_print">Pripremam ispis...</string>
+                                   ~~~~~~~~~~~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\res\values-hr\strings.xml:303: Warning: Replace "..." with ellipsis character (…, &#8230;) ? [TypographyEllipsis]
+    <string name="printing_help">Tiskare nalaze se od strane Androidovih usluga štampanja (Uobičajena tiskarska usluga, Mopria ili proizvođačev priključak iz HP-a, Brata, Canona, Epsona, Samsunga, Kyocera, Xerox...). Ako se ne pojavi pisač: provjerite da su pisač i telefon na istoj mreži i da je omogućena usluga ispisa.</string>
+                                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\res\values-b+sr+Cyrl\strings.xml:310: Warning: Replace "..." with ellipsis character (…, &#8230;) ? [TypographyEllipsis]
+    <string name="protect_save_as">Заштити и сачувај као...</string>
+                                   ~~~~~~~~~~~~~~~~~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\res\values-hr\strings.xml:310: Warning: Replace "..." with ellipsis character (…, &#8230;) ? [TypographyEllipsis]
+    <string name="protect_save_as">Zaštiti i spremi kao...</string>
+                                   ~~~~~~~~~~~~~~~~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\res\values-b+sr+Cyrl\strings.xml:314: Warning: Replace "..." with ellipsis character (…, &#8230;) ? [TypographyEllipsis]
+    <string name="protecting">Заштита...</string>
+                              ~~~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\res\values-hr\strings.xml:314: Warning: Replace "..." with ellipsis character (…, &#8230;) ? [TypographyEllipsis]
+    <string name="protecting">Zaštita...</string>
+                              ~~~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\res\values-b+sr+Cyrl\strings.xml:316: Warning: Replace "..." with ellipsis character (…, &#8230;) ? [TypographyEllipsis]
+    <string name="range_hint">Сваки опсег раздвојен зарезом постаје један фајл, на пример 1-3, 4-6, 7...</string>
+                              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\res\values-b+sr+Cyrl\strings.xml:368: Warning: Replace "..." with ellipsis character (…, &#8230;) ? [TypographyEllipsis]
+    <string name="smart_read_preparing">Припремам паметно читање...%1$d%%</string>
+                                        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\res\values-hr\strings.xml:368: Warning: Replace "..." with ellipsis character (…, &#8230;) ? [TypographyEllipsis]
+    <string name="smart_read_preparing">Pripremam pametno čitanje...%1$d%%</string>
+                                        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\res\values-b+sr+Cyrl\strings.xml:373: Warning: Replace "..." with ellipsis character (…, &#8230;) ? [TypographyEllipsis]
+    <string name="splitting">Раздвајање...</string>
+                             ~~~~~~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\res\values-hr\strings.xml:373: Warning: Replace "..." with ellipsis character (…, &#8230;) ? [TypographyEllipsis]
+    <string name="splitting">Razdvoji...</string>
+                             ~~~~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\res\values-b+sr+Cyrl\strings.xml:413: Warning: Replace "..." with ellipsis character (…, &#8230;) ? [TypographyEllipsis]
+    <string name="unlocking">Откључавам...</string>
+                             ~~~~~~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\res\values-hr\strings.xml:413: Warning: Replace "..." with ellipsis character (…, &#8230;) ? [TypographyEllipsis]
+    <string name="unlocking">Otključam...</string>
+                             ~~~~~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\res\values-b+sr+Cyrl\strings.xml:479: Warning: Replace "..." with ellipsis character (…, &#8230;) ? [TypographyEllipsis]
+    <string name="scan_detecting">Откривам ивице страница...</string>
+                                  ~~~~~~~~~~~~~~~~~~~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\res\values-hr\strings.xml:479: Warning: Replace "..." with ellipsis character (…, &#8230;) ? [TypographyEllipsis]
+    <string name="scan_detecting">Otkrivanje rubova stranica...</string>
+                                  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\res\values-b+sr+Cyrl\strings.xml:485: Warning: Replace "..." with ellipsis character (…, &#8230;) ? [TypographyEllipsis]
+    <string name="preparing_edit">Припремам текст за уређивање...</string>
+                                  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\res\values-hr\strings.xml:485: Warning: Replace "..." with ellipsis character (…, &#8230;) ? [TypographyEllipsis]
+    <string name="preparing_edit">Priprema teksta za uređivanje...</string>
+                                  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\res\values-b+sr+Cyrl\strings.xml:509: Warning: Replace "..." with ellipsis character (…, &#8230;) ? [TypographyEllipsis]
+    <string name="tts_starting">Читам наглас...</string>
+                                ~~~~~~~~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\res\values-hr\strings.xml:509: Warning: Replace "..." with ellipsis character (…, &#8230;) ? [TypographyEllipsis]
+    <string name="tts_starting">Čitam naglas...</string>
+                                ~~~~~~~~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\res\values-b+sr+Cyrl\strings.xml:531: Warning: Replace "..." with ellipsis character (…, &#8230;) ? [TypographyEllipsis]
+    <string name="save_as_format">Сачувај као...</string>
+                                  ~~~~~~~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\res\values-hr\strings.xml:531: Warning: Replace "..." with ellipsis character (…, &#8230;) ? [TypographyEllipsis]
+    <string name="save_as_format">Spremi kao...</string>
+                                  ~~~~~~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\res\values-b+sr+Cyrl\strings.xml:608: Warning: Replace "..." with ellipsis character (…, &#8230;) ? [TypographyEllipsis]
+    <string name="files_browse">Прегледај...</string>
+                                ~~~~~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\res\values-hr\strings.xml:608: Warning: Replace "..." with ellipsis character (…, &#8230;) ? [TypographyEllipsis]
+    <string name="files_browse">Pregledaj...</string>
+                                ~~~~~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\res\values-hr\strings.xml:619: Warning: Replace "..." with ellipsis character (…, &#8230;) ? [TypographyEllipsis]
+    <string name="files_move">Premjesti u...</string>
+                              ~~~~~~~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\res\values-b+sr+Cyrl\strings.xml:659: Warning: Replace "..." with ellipsis character (…, &#8230;) ? [TypographyEllipsis]
+    <string name="backup_restoring">Повратак...</string>
+                                    ~~~~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\res\values-hr\strings.xml:659: Warning: Replace "..." with ellipsis character (…, &#8230;) ? [TypographyEllipsis]
+    <string name="backup_restoring">Obnavljam...</string>
+                                    ~~~~~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\res\values-b+sr+Cyrl\strings.xml:690: Warning: Replace "..." with ellipsis character (…, &#8230;) ? [TypographyEllipsis]
+    <string name="ai_checking">Проверавам кључ...</string>
+                               ~~~~~~~~~~~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\res\values-hr\strings.xml:690: Warning: Replace "..." with ellipsis character (…, &#8230;) ? [TypographyEllipsis]
+    <string name="ai_checking">Provjera ključa...</string>
+                               ~~~~~~~~~~~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\res\values-b+sr+Cyrl\strings.xml:720: Warning: Replace "..." with ellipsis character (…, &#8230;) ? [TypographyEllipsis]
+    <string name="batch_running">Обрађујем...</string>
+                                 ~~~~~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\res\values-hr\strings.xml:720: Warning: Replace "..." with ellipsis character (…, &#8230;) ? [TypographyEllipsis]
+    <string name="batch_running">Obrada...</string>
+                                 ~~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\res\values-b+sr+Cyrl\strings.xml:731: Warning: Replace "..." with ellipsis character (…, &#8230;) ? [TypographyEllipsis]
+    <string name="checking">Проверавам...</string>
+                            ~~~~~~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\res\values-hr\strings.xml:731: Warning: Replace "..." with ellipsis character (…, &#8230;) ? [TypographyEllipsis]
+    <string name="checking">Provjera...</string>
+                            ~~~~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\res\values-b+sr+Cyrl\strings.xml:774: Warning: Replace "..." with ellipsis character (…, &#8230;) ? [TypographyEllipsis]
+    <string name="sanitizing">Уклањам скривене податке...</string>
+                              ~~~~~~~~~~~~~~~~~~~~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\res\values-hr\strings.xml:774: Warning: Replace "..." with ellipsis character (…, &#8230;) ? [TypographyEllipsis]
+    <string name="sanitizing">Uklanjanje skrivenih podataka...</string>
+                              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\res\values-b+sr+Cyrl\strings.xml:779: Warning: Replace "..." with ellipsis character (…, &#8230;) ? [TypographyEllipsis]
+    <string name="sign_save_as">Потпиши и сачувај као...</string>
+                                ~~~~~~~~~~~~~~~~~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\res\values-hr\strings.xml:779: Warning: Replace "..." with ellipsis character (…, &#8230;) ? [TypographyEllipsis]
+    <string name="sign_save_as">Potpiši i spremi kao...</string>
+                                ~~~~~~~~~~~~~~~~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\res\values-b+sr+Cyrl\strings.xml:780: Warning: Replace "..." with ellipsis character (…, &#8230;) ? [TypographyEllipsis]
+    <string name="signing">Потписујем...</string>
+                           ~~~~~~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\res\values-hr\strings.xml:780: Warning: Replace "..." with ellipsis character (…, &#8230;) ? [TypographyEllipsis]
+    <string name="signing">Potpisujem...</string>
+                           ~~~~~~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\res\values-b+sr+Cyrl\strings.xml:785: Warning: Replace "..." with ellipsis character (…, &#8230;) ? [TypographyEllipsis]
+    <string name="summarizing">Сумирам...</string>
+                               ~~~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\res\values-hr\strings.xml:785: Warning: Replace "..." with ellipsis character (…, &#8230;) ? [TypographyEllipsis]
+    <string name="summarizing">Sažetak...</string>
+                               ~~~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\res\values-b+sr+Cyrl\strings.xml:795: Warning: Replace "..." with ellipsis character (…, &#8230;) ? [TypographyEllipsis]
+    <string name="translating">Транслатинг...</string>
+                               ~~~~~~~~~~~~~~
+C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\res\values-hr\strings.xml:795: Warning: Replace "..." with ellipsis character (…, &#8230;) ? [TypographyEllipsis]
+    <string name="translating">Prevodim...</string>
+                               ~~~~~~~~~~~
+
+   Explanation for issues of type "TypographyEllipsis":
+   You can replace the string "..." with a dedicated ellipsis character,
+   ellipsis character (u2026, &#8230;). This can help make the text more
+   readable.
+
+   https://en.wikipedia.org/wiki/Ellipsis
+
+0 errors, 347 warnings
