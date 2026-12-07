@@ -269,7 +269,21 @@ object FormEngine {
      *   Unicode font is used for this field, keeping the size; nothing is replaced, stripped or transliterated;
      * - right-to-left text (Arabic) is drawn shaped and in visual order while /V keeps the logical text.
      */
+    /**
+     * PDFBox keeps an existing appearance stream that has no "/Tx BMC … EMC" section and only appends the new text,
+     * so the old value stayed visible under the new one (found with the owner's Unicode fixture). Such appearances
+     * are dropped first; the new one is generated from the field's own settings (font, size, border, background).
+     */
+    internal fun freshAppearance(f: PDTerminalField) {
+        for (w in f.widgets) {
+            val ap = w.normalAppearanceStream ?: continue
+            val content = runCatching { String(ap.contentStream.toByteArray(), Charsets.ISO_8859_1) }.getOrDefault("")
+            if (!content.contains("/Tx BMC") && !content.contains("/Tx\nBMC")) w.appearance = null
+        }
+    }
+
     internal fun setText(d: PDDocument, form: PDAcroForm, t: PDTextField, v: String) {
+        freshAppearance(t)
         val drawn = TextShaping.visualLines(v)
         fun put() {
             t.setValue(drawn)
@@ -289,6 +303,7 @@ object FormEngine {
 
     /** Runs [set] on a list / drop-down; if its font cannot draw an option (č, Cyrillic …) the embedded Unicode font is used. */
     internal fun choiceUnicode(d: PDDocument, form: PDAcroForm, c: PDChoice, set: () -> Unit) {
+        freshAppearance(c)
         try { set(); return } catch (e: Exception) {
             if (e is UnsupportedEditException) throw e
         }

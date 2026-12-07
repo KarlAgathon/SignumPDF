@@ -52,7 +52,8 @@ class Unicode124Test {
     }
     private fun sha(f: File) = MessageDigest.getInstance("SHA-256").digest(f.readBytes()).joinToString("") { "%02x".format(it) }
     private fun text(f: File) = PDDocument.load(f).use { PDFTextStripper().getText(it) }
-    private fun nfc(s: String) = Normalizer.normalize(s, Normalizer.Form.NFC)
+    /** NFC with runs of white space as one space (extractors add spacing between positioned glyph runs) */
+    private fun nfc(s: String) = Normalizer.normalize(s, Normalizer.Form.NFC).replace(Regex("[ \\t]+"), " ")
     private fun keep(f: File, name: String) = f.copyTo(File(outDir, name), overwrite = true)
 
     /** every font drawn on any page (also inside form XObjects / painted appearances), with its embedded state */
@@ -146,6 +147,8 @@ class Unicode124Test {
         }
         File(outDir, "owner-fixture-diagnostics.txt").writeText(diag + "\n\nextracted:\n" + t)
         values.values.forEach { assertTrue("drawn text missing $it in:\n$t\n$diag", t.contains(it)) }
+        // the replaced prefilled value must not stay visible under the new one
+        assertFalse("old value still drawn: $t", t.contains("Ana Čović"))
         assertTrue(fonts(copy).all { it.second })
         // reopen once more: saving again changes nothing about the values
         val again = File(dir, "again.pdf")

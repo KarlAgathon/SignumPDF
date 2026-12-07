@@ -88,9 +88,16 @@ class ContentScanner(private val page: PDPage, private val geom: PageGeom) : PDF
 
     fun scan(): ContentScanner { processPage(page); return this }
 
+    // 1.2.4: PDFBox runs some operators through others (T* → Td, ' → T* + Tj, " → Tw Tc ' …). Only operators that
+    // are really in the content stream are counted; before, every T* shifted the index of all following operators,
+    // so a later edit could address the wrong operator.
+    private var inOperator = false
+
     override fun processOperator(operator: Operator, operands: MutableList<COSBase>) {
+        if (inOperator) { super.processOperator(operator, operands); return }
         if (depth == 0) opIndex++
-        super.processOperator(operator, operands)
+        inOperator = true
+        try { super.processOperator(operator, operands) } finally { inOperator = false }
     }
 
     override fun showType3Glyph(textRenderingMatrix: Matrix, font: PDType3Font, code: Int, unicode: String?, displacement: Vector) {

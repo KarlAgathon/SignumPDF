@@ -437,7 +437,7 @@ object ScanLooks {
             ScanFilter.RECEIPT -> for (i in px.indices) {
                 // faded thermal print: light grey becomes readable black, paper white
                 val l = 0.299f * ch(px[i], 16) + 0.587f * ch(px[i], 8) + 0.114f * ch(px[i], 0)
-                val v = if (l >= 0.80f) 1f else (l / 0.80f).pow(2.2f)
+                val v = if (l >= 0.85f) 1f else (l / 0.85f).pow(3.5f)
                 px[i] = pack(v, v, v)
             }
             ScanFilter.INK -> for (i in px.indices) {
