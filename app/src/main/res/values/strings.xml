@@ -1428,8 +1428,8 @@
     <string name="cat_convert_read">Convert and read</string>
     <string name="cat_advanced">Advanced</string>
     <string name="unfilled_title">Some fields are empty</string>
-    <string name="unfilled_body">%1$d fields are not filled in yet:</string>
-    <string name="unfilled_more">… and %1$d more</string>
+    <string name="unfilled_body">Not filled in yet (%1$d):</string>
+    <string name="unfilled_more">… more: %1$d</string>
     <string name="unfilled_unnamed">Field without a name</string>
     <string name="unfilled_go_back">Go back</string>
     <string name="unfilled_continue">Continue anyway</string>
@@ -1450,7 +1450,7 @@
     <string name="scan_rotate">Rotate</string>
     <string name="scan_continue_short">Continue</string>
     <string name="scan_done_save_title">Save the scan?</string>
-    <string name="scan_done_save_body">The scan (%1$d pages) is not saved yet.</string>
+    <string name="scan_done_save_body">This scan is not saved yet. Pages: %1$d</string>
     <string name="scan_done_without_saving">Don\'t save</string>
     <string name="scan_export_pdf">PDF</string>
     <string name="cam_captured_n">Captured ✓  Pages: %1$d</string>
@@ -1479,7 +1479,7 @@
     <string name="reader_brightness">Brightness</string>
     <string name="scan_add_page">Scan and add a page</string>
     <string name="scan_add_to_document">Add to the document (%1$d)</string>
-    <string name="scan_pages_added">%1$d pages added to the document</string>
+    <string name="scan_pages_added">Added to the document. Pages: %1$d</string>
     <string name="history_scan_added">Scanned pages added</string>
     <string name="shortcut_scan">Scan</string>
     <string name="shortcut_sign">Sign</string>
