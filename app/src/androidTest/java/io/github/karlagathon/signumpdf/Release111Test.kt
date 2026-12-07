@@ -544,19 +544,30 @@ class Release111Test {
         rule.waitUntil(5_000) { rule.onAllNodesWithTag("scan_filters").fetchSemanticsNodes().isNotEmpty() }
         shot("50c_scan_review")
         // filter: tap a look = applied at once; the other looks sit under "Other filters"
+        rule.waitUntil(15_000) {
+            rule.onAllNodes(androidx.compose.ui.test.hasTestTag("scan_filters") and androidx.compose.ui.test.isEnabled()).fetchSemanticsNodes().isNotEmpty()
+        }
         rule.onNodeWithTag("scan_filters").performClick()
+        rule.waitUntil(10_000) { rule.onAllNodesWithTag("scan_look_original").fetchSemanticsNodes().isNotEmpty() }
         rule.onNodeWithTag("scan_look_original").performClick()
         rule.waitForIdle()
         assertEquals("ORIGINAL", ScanSession.load(ctx).single().filter)
+        // the page renders again with the new look; the Filter button is enabled once it is shown
+        fun filtersReady() = rule.waitUntil(15_000) {
+            rule.onAllNodes(androidx.compose.ui.test.hasTestTag("scan_filters") and androidx.compose.ui.test.isEnabled()).fetchSemanticsNodes().isNotEmpty()
+        }
+        filtersReady()
         rule.onNodeWithTag("scan_filters").performClick()
-        rule.waitForIdle(); Thread.sleep(600); shot("50e_filter_sheet")
+        rule.waitUntil(10_000) { rule.onAllNodesWithTag("scan_filters_other").fetchSemanticsNodes().isNotEmpty() }
         rule.onNodeWithTag("scan_filters_other").performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick)
-        rule.waitForIdle(); shot("50f_filter_sheet_other")
+        rule.waitUntil(10_000) { rule.onAllNodesWithTag("scan_look_document_bw").fetchSemanticsNodes().isNotEmpty() }
         rule.onNodeWithTag("scan_look_document_bw").performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick)
         rule.waitForIdle()
         assertEquals("DOCUMENT_BW_EXPLICIT", ScanSession.load(ctx).single().filter)
         // Cancel keeps the applied look
+        filtersReady()
         rule.onNodeWithTag("scan_filters").performClick()
+        rule.waitUntil(10_000) { rule.onAllNodesWithText("Cancel").fetchSemanticsNodes().isNotEmpty() }
         rule.onNodeWithText("Cancel").performClick()
         rule.waitForIdle()
         assertEquals("DOCUMENT_BW_EXPLICIT", ScanSession.load(ctx).single().filter)
