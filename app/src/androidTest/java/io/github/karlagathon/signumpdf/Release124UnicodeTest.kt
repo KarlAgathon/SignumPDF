@@ -126,7 +126,7 @@ class Release124UnicodeTest {
             report(name.substringBefore('_') + "_signum_view_blank", viewEmpty.size.toString())
             if (viewEmpty.isNotEmpty()) failures += "$name: " + viewEmpty.joinToString { it.ch }
             if (name.startsWith("U1")) {
-                val dir = File(ctx.getExternalFilesDir(null), "screenshots").apply { mkdirs() }
+                val dir = File(ctx.filesDir, "screens").apply { mkdirs() }
                 fun save(b: Bitmap, n: String) = File(dir, n).outputStream().use { o ->
                     Bitmap.createBitmap(b, 0, 0, b.width, (130 * scale).toInt()).compress(Bitmap.CompressFormat.PNG, 100, o)
                 }
@@ -186,7 +186,7 @@ class Release124UnicodeTest {
         compose.onNode(androidx.compose.ui.test.hasTestTag("sig_draw_pad")).performTouchInput {
             swipe(androidx.compose.ui.geometry.Offset(width * 0.15f, height * 0.6f), androidx.compose.ui.geometry.Offset(width * 0.85f, height * 0.35f), 400)
         }
-        compose.onNode(androidx.compose.ui.test.hasTestTag("sig_save")).performScrollTo().performClick()
+        compose.onNode(androidx.compose.ui.test.hasTestTag("sig_save")).performClick()
         compose.waitUntil(5000) { closed }
         val added = io.github.karlagathon.signumpdf.sign.SignatureVault.items.first { it.id !in before }
         try {
@@ -196,7 +196,7 @@ class Release124UnicodeTest {
             assertTrue("transparent corner", android.graphics.Color.alpha(bmp.getPixel(0, 0)) == 0)
             assertTrue("ink present", (0 until bmp.width step 4).any { x -> (0 until bmp.height step 4).any { y -> android.graphics.Color.alpha(bmp.getPixel(x, y)) > 200 } })
             assertTrue("strokes kept", io.github.karlagathon.signumpdf.sign.SignatureVault.vector(added.id)?.contains("\"s\"") == true)
-            val dir = File(ctx.getExternalFilesDir(null), "screenshots").apply { mkdirs() }
+            val dir = File(ctx.filesDir, "screens").apply { mkdirs() }
             File(dir, "72_signature_drawn.png").outputStream().use { bmp.compress(Bitmap.CompressFormat.PNG, 100, it) }
         } finally {
             io.github.karlagathon.signumpdf.sign.SignatureVault.delete(added.id)
