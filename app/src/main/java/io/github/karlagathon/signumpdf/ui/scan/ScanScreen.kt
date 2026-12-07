@@ -699,6 +699,7 @@ fun ScanScreen() {
                         commit(pages.toMutableList().apply { set(selected, page.copy(rotation = (page.rotation + 90) % 360)) }, selected)
                     },
                     ScanAction(Icons.Outlined.Tune, stringResource(R.string.scan_filters), "scan_filters", enabled) { toolsOpen = false; filterDraft = page.filter },
+                    ScanAction(Icons.Outlined.Description, stringResource(R.string.scan_layout_title), "scan_quick_layout", idle) { toolsOpen = false; layoutDialog = true },
                     ScanAction(Icons.Outlined.Edit, stringResource(R.string.scan_edit_page), "scan_page_tools", enabled) { toolsOpen = false; toolsPanel = true },
                 ), Modifier.align(Alignment.CenterEnd).padding(end = 8.dp))
             }
@@ -711,6 +712,8 @@ fun ScanScreen() {
                     modifier = Modifier.padding(horizontal = 12.dp))
                 Bigicon(Icons.AutoMirrored.Outlined.ArrowForward, stringResource(R.string.next), selected < pages.lastIndex) { index = selected + 1 }
             }
+            // 1.2.4: page format always visible before saving / sharing (one tap to change)
+            ScanLayoutChip(idle) { layoutDialog = true }
             ScanBottomBar(enabled, idle,
                 onShare = { share() },
                 onSave = {
@@ -937,6 +940,38 @@ internal fun scanLayout(): PdfTools.PageLayout = PdfTools.PageLayout(
     io.github.karlagathon.signumpdf.data.Prefs.scanMargin.coerceIn(0f, 72f),
     runCatching { PdfTools.RealSize.valueOf(io.github.karlagathon.signumpdf.data.Prefs.scanRealSize) }.getOrDefault(PdfTools.RealSize.FIT),
 )
+
+/** e.g. "Format: A4 · Automatic" – tap opens the page layout dialog */
+@Composable
+private fun ScanLayoutChip(enabled: Boolean, onClick: () -> Unit) {
+    val colors = LocalSignum.current
+    val l = scanLayout()
+    val paper = when (l.paper) {
+        PdfTools.Paper.FIT -> stringResource(R.string.scan_paper_fit)
+        PdfTools.Paper.LETTER -> stringResource(R.string.scan_paper_letter)
+        PdfTools.Paper.LEGAL -> stringResource(R.string.scan_paper_legal)
+        PdfTools.Paper.ID_CARD -> stringResource(R.string.scan_paper_id_card)
+        PdfTools.Paper.PASSPORT -> stringResource(R.string.scan_paper_passport)
+        else -> l.paper.name
+    }
+    val orient = stringResource(when (l.orientation) {
+        PdfTools.Orientation.AUTO -> R.string.scan_orient_auto
+        PdfTools.Orientation.PORTRAIT -> R.string.scan_orient_portrait
+        PdfTools.Orientation.LANDSCAPE -> R.string.scan_orient_landscape
+    })
+    val real = if (l.realSize == PdfTools.RealSize.FIT) "" else " · 1:1"
+    Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp)
+        .clip(androidx.compose.foundation.shape.RoundedCornerShape(10.dp))
+        .border(1.dp, colors.accent, androidx.compose.foundation.shape.RoundedCornerShape(10.dp))
+        .clickable(enabled = enabled, onClick = onClick).padding(horizontal = 12.dp, vertical = 10.dp).testTag("scan_layout_chip"),
+        verticalAlignment = Alignment.CenterVertically) {
+        Icon(Icons.Outlined.Description, null, tint = colors.accent)
+        Text(stringResource(R.string.scan_layout_chip, "$paper · $orient$real"), color = colors.text,
+            modifier = Modifier.weight(1f).padding(start = 10.dp), maxLines = 1,
+            overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+        Text(stringResource(R.string.scan_layout_change), color = colors.accent)
+    }
+}
 
 @Composable
 private fun ScanLayoutDialog(close: () -> Unit) {

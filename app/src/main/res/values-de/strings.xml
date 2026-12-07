@@ -1422,4 +1422,6 @@
     <string name="scan_paper_passport">Reisepass (125 × 88 mm)</string>
     <string name="scan_layout_real">Echte Größe des Dokuments</string>
     <string name="scan_real_fit">An Seite anpassen</string>
+    <string name="scan_layout_chip">Format: %1$s</string>
+    <string name="scan_layout_change">Ändern</string>
 </resources>

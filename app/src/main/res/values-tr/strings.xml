@@ -1422,4 +1422,6 @@
     <string name="scan_paper_passport">Pasaport (125 × 88 mm)</string>
     <string name="scan_layout_real">Belgenin gerçek boyutu</string>
     <string name="scan_real_fit">Sayfaya sığdır</string>
+    <string name="scan_layout_chip">Biçim: %1$s</string>
+    <string name="scan_layout_change">Değiştir</string>
 </resources>

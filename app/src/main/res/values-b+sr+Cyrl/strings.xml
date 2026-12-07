@@ -1422,4 +1422,6 @@
     <string name="scan_paper_passport">Пасош (125 × 88 mm)</string>
     <string name="scan_layout_real">Стварна величина документа</string>
     <string name="scan_real_fit">Прилагоди страници</string>
+    <string name="scan_layout_chip">Формат: %1$s</string>
+    <string name="scan_layout_change">Промени</string>
 </resources>

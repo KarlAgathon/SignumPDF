@@ -1422,4 +1422,6 @@
     <string name="scan_paper_passport">Passeport (125 × 88 mm)</string>
     <string name="scan_layout_real">Taille réelle du document</string>
     <string name="scan_real_fit">Ajuster à la page</string>
+    <string name="scan_layout_chip">Format : %1$s</string>
+    <string name="scan_layout_change">Modifier</string>
 </resources>

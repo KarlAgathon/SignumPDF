@@ -1423,4 +1423,6 @@
     <string name="scan_paper_passport">Passport (125 × 88 mm)</string>
     <string name="scan_layout_real">Real size of the document</string>
     <string name="scan_real_fit">Fit to page</string>
+    <string name="scan_layout_chip">Format: %1$s</string>
+    <string name="scan_layout_change">Change</string>
 </resources>
