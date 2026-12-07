@@ -5,6 +5,7 @@ import androidx.compose.material.icons.outlined.FileUpload
 import androidx.compose.material.icons.outlined.AddAPhoto
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.offset
+import androidx.compose.animation.core.animateFloat
 import androidx.compose.runtime.getValue
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
