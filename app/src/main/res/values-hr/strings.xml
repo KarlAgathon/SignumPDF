@@ -27,7 +27,7 @@
     <string name="cancel">Odustani</string>
     <string name="cancelled">Otkazano</string>
     <string name="cert_sig_field">Polje za digitalni potpis „%1$s”: potpisivanje certifikatom u tom polju nije podržano u ovoj verziji. Umjesto toga možeš umetnuti sliku potpisa.</string>
-    <string name="choose_folder">Izaberite mapu</string>
+    <string name="choose_folder">Odaberite mapu</string>
     <string name="choose_pdf">Odaberite PDF</string>
     <string name="clear">Obriši</string>
     <string name="clear_temp">Izbriši privremene datoteke i nespremljene radne kopije</string>
@@ -282,7 +282,7 @@
     <string name="password_mismatch">Lozinke se ne poklapaju</string>
     <string name="password_repeat">Ponovi lozinku</string>
     <string name="password_required">Potrebna je lozinka</string>
-    <string name="password_wrong">Pogrešna lozinka, molim pokušajte ponovo.</string>
+    <string name="password_wrong">Pogrešna lozinka, pokušajte ponovno.</string>
     <string name="paste">Umetni</string>
     <string name="pick_first">Odaberite prvi PDF</string>
     <string name="pick_second">Odaberite drugi PDF</string>
@@ -332,7 +332,7 @@
     <string name="replace">Zamijeni</string>
     <string name="replace_confirm">Zamijeniti izvornu datoteku trenutnom inačicom? Original će biti prepisan.</string>
     <string name="replace_original">Zamijeni izvornik</string>
-    <string name="reset">Resetuj</string>
+    <string name="reset">Resetiraj</string>
     <string name="restore">Vrati</string>
     <string name="restricted_text">Autor PDF-a ograničio je izmjene. Signum poštuje ograničenja: pregled, čitanje i ispis ostaju dostupni.</string>
     <string name="rotate_left">Lijevo</string>
@@ -542,7 +542,7 @@
     <string name="an_note">komentar</string>
     <string name="an_other">objekt</string>
     <string name="bar_edit">Uređivanje trake</string>
-    <string name="bar_reset">Resetuj</string>
+    <string name="bar_reset">Resetiraj</string>
     <string name="bar_hint">Popunite što pokazuje donja traka; strelice mijenjaju redoslijed.</string>
     <string name="fmt_pdf">PDF (.pdf)</string>
     <string name="fmt_docx">Word (.docx)</string>
@@ -629,7 +629,7 @@
     <string name="t_cert_sign">Digitalni potpis certifikatom</string>
     <string name="d_cert_sign">Digitalno potpisivanje certifikatom (.p12), uz mogućnost otkrivanja naknadnih izmjena</string>
     <string name="t_verify">Provjeri potpise</string>
-    <string name="d_verify">Provjerite tko je potpisao i da li je dokument izmijenjen</string>
+    <string name="d_verify">Provjerite tko je potpisao i je li dokument izmijenjen</string>
     <string name="t_stamps">Pečati i inicijali</string>
     <string name="d_stamps">Provjereno, završeno, kopija, plaćeno, inicijali i vlastiti tekst</string>
     <string name="t_my_data">Moji podaci</string>
@@ -807,7 +807,7 @@
     <string name="stamp_draft">NACRT</string>
     <string name="stamp_confidential">POVJERLJIVO</string>
     <string name="settings_saving_section">Spremanje i izvoz</string>
-    <string name="sel_colour_scope">Ova boja se koristi za isticanje, podvlačenje i precrtavanje</string>
+    <string name="sel_colour_scope">Ova se boja koristi za isticanje, podvlačenje i precrtavanje</string>
     <string name="redact_pending_title">Trajno uklanjanje još nije primijenjeno</string>
     <string name="redact_pending_text">Crna polja zasad su samo oznake. Ako sada spremiš, ispišeš ili podijeliš dokument, tekst ispod njih ostaje u datoteci. Najprije primijeni trajno uklanjanje: izradit će se nova kopija bez označenog sadržaja, a izvornik ostaje nepromijenjen.</string>
     <string name="signed_doc_changed">Ovaj dokument ima digitalni potpis. Vaše promjene su snimljene kao nova inačica, pa će provjera potpisa pokazati da je dokument izmijenjen nakon potpisivanja.</string>
@@ -838,7 +838,7 @@
     <string name="lock_change_pin">Promijeni PIN</string>
     <string name="lock_pin_new">Unesite novi četverocifreni PIN</string>
     <string name="lock_pin_repeat">Ponovi PIN</string>
-    <string name="lock_pin_mismatch">PIN-ovi se ne poklapaju. Molim vas, počnite ponovo.</string>
+    <string name="lock_pin_mismatch">PIN-ovi se ne poklapaju. Počnite ispočetka.</string>
     <string name="lock_on_done">Zaključavanje aplikacije uključeno</string>
     <string name="lock_off_done">Zaključavanje aplikacije isključeno</string>
     <string name="lock_use_pin">Koristi PIN</string>
@@ -910,7 +910,7 @@
     <string name="search_page_text">Tekst stranice</string>
     <string name="search_added_text">Dodani tekst</string>
     <string name="page_of_current">%1$d /%2$d</string>
-    <string name="lock_again_after">Zaključaj ponovo nakon</string>
+    <string name="lock_again_after">Ponovno zaključaj nakon</string>
     <string name="lock_immediately">Odmah</string>
     <string name="lock_30_seconds">30 sekundi</string>
     <string name="lock_2_minutes">2 minute</string>
@@ -1345,7 +1345,7 @@
     <string name="sig_ink_green">Zelena</string>
     <string name="sig_bg_white">Bijela</string>
     <string name="sig_bg_dark">Tamna</string>
-    <string name="sig_bg_checker">Providna</string>
+    <string name="sig_bg_checker">Prozirna</string>
     <string name="sig_show_original">Original</string>
     <string name="sig_show_result">Rezultat</string>
     <string name="sig_smoothing">Zaglađene linije</string>
