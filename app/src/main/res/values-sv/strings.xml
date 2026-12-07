@@ -1492,4 +1492,5 @@
     <string name="intro_skip">Hoppa över</string>
     <string name="intro_start">Kom igång</string>
     <string name="home_search_tools">Sök bland verktyg: ”%1$s”</string>
+    <string name="bar_sign">Signera</string>
 </resources>

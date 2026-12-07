@@ -1492,4 +1492,5 @@
     <string name="intro_skip">Preskoči</string>
     <string name="intro_start">Počni</string>
     <string name="home_search_tools">Traži alate za „%1$s“</string>
+    <string name="bar_sign">Potpiši</string>
 </resources>

@@ -4,6 +4,7 @@ import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
+import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -127,8 +128,9 @@ class DeviceSmokeTest {
 
     @Test fun a_homeDarkAndLight() {
         ui { Prefs.setTheme(ThemeMode.DARK) }
-        assertTrue(rule.onAllNodesWithText("Print PDF").fetchSemanticsNodes().isNotEmpty())
-        assertTrue(rule.onAllNodesWithText("Sign PDF").fetchSemanticsNodes().isNotEmpty())
+        // next update: Home buttons Open, Scan, Sign, Print
+        assertTrue(rule.onAllNodesWithTag("home_print").fetchSemanticsNodes().isNotEmpty())
+        assertTrue(rule.onAllNodesWithTag("home_sign").fetchSemanticsNodes().isNotEmpty())
         shot("01_home_dark")
         ui { Prefs.setTheme(ThemeMode.LIGHT) }
         shot("02_home_light")

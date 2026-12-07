@@ -1492,4 +1492,5 @@
     <string name="intro_skip">تخطي</string>
     <string name="intro_start">ابدأ</string>
     <string name="home_search_tools">البحث في الأدوات عن «%1$s»</string>
+    <string name="bar_sign">توقيع</string>
 </resources>

@@ -1492,4 +1492,5 @@
     <string name="intro_skip">Omitir</string>
     <string name="intro_start">Empezar</string>
     <string name="home_search_tools">Buscar herramientas: «%1$s»</string>
+    <string name="bar_sign">Firmar</string>
 </resources>

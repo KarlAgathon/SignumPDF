@@ -158,7 +158,7 @@ class Release124UnicodeTest {
             val loc = if (tag == "sr") Locale.Builder().setLanguage("sr").setScript("Cyrl").build() else Locale.forLanguageTag(tag)
             val cfg = Configuration(ctx.resources.configuration).apply { setLocale(loc) }
             val res = ctx.createConfigurationContext(cfg).resources
-            val labels = listOf(R.string.document_edit, R.string.t_sign, R.string.save, R.string.share, R.string.more).map { res.getString(it) }  // next update: 5 buttons
+            val labels = listOf(R.string.document_edit, R.string.bar_sign, R.string.save, R.string.share, R.string.more).map { res.getString(it) }  // next update: 5 buttons
             compose.runOnIdle { case = Case(labels, widthDp, fontScale) }
             compose.waitForIdle()
             for (l in labels.distinct()) {

@@ -1492,4 +1492,5 @@
     <string name="intro_skip">Atla</string>
     <string name="intro_start">Başla</string>
     <string name="home_search_tools">Araçlarda ara: “%1$s”</string>
+    <string name="bar_sign">İmzala</string>
 </resources>

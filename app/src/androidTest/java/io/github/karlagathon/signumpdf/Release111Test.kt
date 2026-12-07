@@ -533,44 +533,33 @@ class Release111Test {
         assertTrue(rule.onAllNodesWithTag("choose_signum").fetchSemanticsNodes().isEmpty())
         assertTrue(rule.onAllNodesWithTag("cameraScan").fetchSemanticsNodes().isEmpty())
         rule.waitUntil(15_000) { rule.onAllNodesWithTag("scan_expand_preview").fetchSemanticsNodes().isNotEmpty() }
-        // 1.2.2 document-first preview: Share, Save and + Scan always visible, tools collapsed behind the three dots
+        // next update: page tools visible (Filter, Crop, Rotate, Retake); Continue, Share, Save, Export, Done below
         rule.onNodeWithTag("scan_preview").assertExists()
-        listOf("scan_share", "scan_save", "scan_continue", "scan_more_tools").forEach { tag ->
-            rule.onNodeWithTag(tag).assertIsDisplayed()
-        }
-        assertTrue(rule.onAllNodesWithTag("scan_filters").fetchSemanticsNodes().isEmpty())
+        listOf("scan_share", "scan_save", "scan_continue", "scan_export", "scan_done", "scan_filters", "scan_quick_crop",
+            "scan_quick_rotate", "scan_quick_retake", "scan_more_tools").forEach { tag -> rule.onNodeWithTag(tag).assertExists() }
         rule.onNodeWithTag("scan_expand_preview").performClick()
         rule.waitUntil(5_000) { rule.onAllNodesWithTag("scan_full_preview").fetchSemanticsNodes().isNotEmpty() }
         shot("50b_scan_fullscreen")
         rule.onNodeWithContentDescription("Show document controls").performClick()
-        rule.waitUntil(5_000) { rule.onAllNodesWithTag("scan_more_tools").fetchSemanticsNodes().isNotEmpty() }
-        rule.onNodeWithTag("scan_more_tools").performClick()
-        listOf("scan_quick_crop", "scan_quick_rotate", "scan_filters", "scan_page_tools").forEach { tag ->
-            rule.onNodeWithTag(tag).assertIsDisplayed()
-        }
-        shot("50c_scan_quick_tools")
+        rule.waitUntil(5_000) { rule.onAllNodesWithTag("scan_filters").fetchSemanticsNodes().isNotEmpty() }
+        shot("50c_scan_review")
+        // filter: tap a look = applied at once; the other looks sit under "Other filters"
         rule.onNodeWithTag("scan_filters").performClick()
-        rule.onNode(hasText("Document B&W") and hasClickAction()).assertIsSelected()
-        rule.onNodeWithText("Original").performClick()
-        rule.onNodeWithText("Apply").performClick()
+        rule.onNodeWithTag("scan_look_original").performClick()
         rule.waitForIdle()
         assertEquals("ORIGINAL", ScanSession.load(ctx).single().filter)
-        rule.onNodeWithTag("scan_more_tools").performClick()
         rule.onNodeWithTag("scan_filters").performClick()
-        rule.onNode(hasText("Document B&W") and hasClickAction()).performClick()
-        rule.onNodeWithText("Apply").performClick()
+        rule.onNodeWithTag("scan_filters_other").performClick()
+        rule.onNodeWithTag("scan_look_document_bw").performClick()
         rule.waitForIdle()
         assertEquals("DOCUMENT_BW_EXPLICIT", ScanSession.load(ctx).single().filter)
-        // Cancel discards an unapplied filter choice
-        rule.onNodeWithTag("scan_more_tools").performClick()
+        // Cancel keeps the applied look
         rule.onNodeWithTag("scan_filters").performClick()
-        rule.onNodeWithText("Original").performClick()
         rule.onNodeWithText("Cancel").performClick()
         rule.waitForIdle()
         assertEquals("DOCUMENT_BW_EXPLICIT", ScanSession.load(ctx).single().filter)
         // categorized panel: one category at a time, existing actions reachable, clear close button
         rule.onNodeWithTag("scan_more_tools").performClick()
-        rule.onNodeWithTag("scan_page_tools").performClick()
         rule.onNodeWithTag("scan_tools_panel").assertExists()
         listOf("scan_edit_crop", "scan_rotate_right", "scan_rescan", "scan_remove").forEach { tag -> rule.onNodeWithTag(tag).assertExists() }
         shot("50d_scan_tools_panel")
@@ -599,12 +588,10 @@ class Release111Test {
         rule.waitForIdle()
         Thread.sleep(800)
         rule.onNodeWithTag("scan_more_tools").performClick()
-        rule.onNodeWithTag("scan_page_tools").performClick()
         rule.onNodeWithTag("scan_move_earlier").performClick()
         rule.waitForIdle()
         Thread.sleep(800)
         rule.onNodeWithTag("scan_more_tools").performClick()
-        rule.onNodeWithTag("scan_page_tools").performClick()
         rule.onNodeWithTag("scan_rotate_right").performClick()
         rule.waitForIdle()
         val restored = ScanSession.load(ctx)

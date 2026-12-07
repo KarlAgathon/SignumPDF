@@ -255,6 +255,9 @@ fun AdaptiveLabel(text: String, color: androidx.compose.ui.graphics.Color, modif
                 measurer.measure(it, base.copy(fontSize = s.sp), softWrap = false, maxLines = 1).size.width
             } ?: 0
             if (avail != androidx.compose.ui.unit.Constraints.Infinity) while (sp > minSp && widest(sp) > avail) sp -= 0.5f
+            // next update (5-button bar): on very narrow screens with large system text a word may still not fit at
+            // minSp; it then gets a little smaller rather than being split in the middle
+            if (avail != androidx.compose.ui.unit.Constraints.Infinity) while (sp > 7f && widest(sp) > avail) sp -= 0.5f
             sp
         }
         Text(text, color = color, textAlign = TextAlign.Center, maxLines = 2,

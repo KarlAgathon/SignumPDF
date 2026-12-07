@@ -1493,4 +1493,5 @@
     <string name="intro_skip">Skip</string>
     <string name="intro_start">Start</string>
     <string name="home_search_tools">Search tools for “%1$s”</string>
+    <string name="bar_sign">Sign</string>
 </resources>

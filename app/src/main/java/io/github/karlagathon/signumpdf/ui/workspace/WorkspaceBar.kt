@@ -144,7 +144,7 @@ internal fun WorkspaceBottomBar(st: WsState, actions: DocActions, listState: Laz
                     st.mode = WsMode.EDIT
                     h.setShowEditingTools(true)
                 }
-                SpeedDialButton(Icons.Outlined.Draw, stringResource(R.string.t_sign), Modifier.weight(1f).testTag("doc_bar_sign"), editable) { st.dialog = Dlg.SigChooser }
+                SpeedDialButton(Icons.Outlined.Draw, stringResource(R.string.bar_sign), Modifier.weight(1f).testTag("doc_bar_sign"), editable) { st.dialog = Dlg.SigChooser }
                 SpeedDialButton(Icons.Outlined.Save, stringResource(R.string.save), Modifier.weight(1f).testTag("doc_bar_save")) { actions.saveChecked() }
                 SpeedDialButton(Icons.Outlined.Share, stringResource(R.string.share), Modifier.weight(1f).testTag("doc_bar_share")) { actions.shareChecked() }
                 SpeedDialButton(Icons.Outlined.MoreHoriz, stringResource(R.string.more), Modifier.weight(1f).testTag("viewer_document_options")) { st.sheet = true }

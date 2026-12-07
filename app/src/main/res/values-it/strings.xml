@@ -1492,4 +1492,5 @@
     <string name="intro_skip">Salta</string>
     <string name="intro_start">Inizia</string>
     <string name="home_search_tools">Cerca negli strumenti: «%1$s»</string>
+    <string name="bar_sign">Firma</string>
 </resources>
