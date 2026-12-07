@@ -1526,4 +1526,8 @@
     <string name="scan_fmt_more">Diğer boyutlar</string>
     <string name="scan_crop_title">Dört köşeyi belgenin kenarlarına sürükleyin</string>
     <string name="scan_paper_fit">Otomatik</string>
+    <string name="update_dialog_title">Yeni bir sürüm mevcut</string>
+    <string name="update_current_version">Mevcut sürüm: %1$s</string>
+    <string name="update_download_install">İndir ve yükle</string>
+    <string name="update_data_kept">Belgeleriniz, imzalarınız ve ayarlarınız korunur.</string>
 </resources>

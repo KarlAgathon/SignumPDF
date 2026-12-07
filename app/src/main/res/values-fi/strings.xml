@@ -1526,4 +1526,8 @@
     <string name="scan_fmt_more">Lisää kokoja</string>
     <string name="scan_crop_title">Vedä neljä kulmaa asiakirjan reunoille</string>
     <string name="scan_paper_fit">Automaattinen</string>
+    <string name="update_dialog_title">Uusi versio on saatavilla</string>
+    <string name="update_current_version">Nykyinen versio: %1$s</string>
+    <string name="update_download_install">Lataa ja asenna</string>
+    <string name="update_data_kept">Asiakirjasi, allekirjoituksesi ja asetuksesi säilyvät.</string>
 </resources>

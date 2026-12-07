@@ -1526,4 +1526,8 @@
     <string name="scan_fmt_more">أحجام أخرى</string>
     <string name="scan_crop_title">اسحب الزوايا الأربع إلى حواف المستند</string>
     <string name="scan_paper_fit">تلقائي</string>
+    <string name="update_dialog_title">يتوفر إصدار جديد</string>
+    <string name="update_current_version">الإصدار الحالي: %1$s</string>
+    <string name="update_download_install">تنزيل وتثبيت</string>
+    <string name="update_data_kept">تبقى مستنداتك وتوقيعاتك وإعداداتك محفوظة.</string>
 </resources>

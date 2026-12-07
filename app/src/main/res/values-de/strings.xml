@@ -1526,4 +1526,8 @@
     <string name="scan_fmt_more">Weitere Formate</string>
     <string name="scan_crop_title">Die vier Ecken auf die Ränder des Dokuments ziehen</string>
     <string name="scan_paper_fit">Automatisch</string>
+    <string name="update_dialog_title">Eine neue Version ist verfügbar</string>
+    <string name="update_current_version">Aktuelle Version: %1$s</string>
+    <string name="update_download_install">Herunterladen und installieren</string>
+    <string name="update_data_kept">Ihre Dokumente, Unterschriften und Einstellungen bleiben erhalten.</string>
 </resources>

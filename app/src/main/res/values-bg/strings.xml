@@ -1526,4 +1526,8 @@
     <string name="scan_fmt_more">Други размери</string>
     <string name="scan_crop_title">Плъзнете четирите ъгъла до краищата на документа</string>
     <string name="scan_paper_fit">Автоматично</string>
+    <string name="update_dialog_title">Налична е нова версия</string>
+    <string name="update_current_version">Текуща версия: %1$s</string>
+    <string name="update_download_install">Изтегли и инсталирай</string>
+    <string name="update_data_kept">Документите, подписите и настройките ви се запазват.</string>
 </resources>

@@ -1526,4 +1526,8 @@
     <string name="scan_fmt_more">Ostale veličine</string>
     <string name="scan_crop_title">Povucite četiri kuta na rubove dokumenta</string>
     <string name="scan_paper_fit">Automatski</string>
+    <string name="update_dialog_title">Dostupna je nova verzija</string>
+    <string name="update_current_version">Trenutna verzija: %1$s</string>
+    <string name="update_download_install">Preuzmi i instaliraj</string>
+    <string name="update_data_kept">Vaši dokumenti, potpisi i postavke ostat će sačuvani.</string>
 </resources>

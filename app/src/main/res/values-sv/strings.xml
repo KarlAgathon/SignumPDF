@@ -1526,4 +1526,8 @@
     <string name="scan_fmt_more">Fler storlekar</string>
     <string name="scan_crop_title">Dra de fyra hörnen till dokumentets kanter</string>
     <string name="scan_paper_fit">Automatiskt</string>
+    <string name="update_dialog_title">En ny version finns</string>
+    <string name="update_current_version">Nuvarande version: %1$s</string>
+    <string name="update_download_install">Hämta och installera</string>
+    <string name="update_data_kept">Dina dokument, underskrifter och inställningar finns kvar.</string>
 </resources>

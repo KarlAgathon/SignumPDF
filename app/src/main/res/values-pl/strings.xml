@@ -1526,4 +1526,8 @@
     <string name="scan_fmt_more">Więcej rozmiarów</string>
     <string name="scan_crop_title">Przeciągnij cztery narożniki do krawędzi dokumentu</string>
     <string name="scan_paper_fit">Automatycznie</string>
+    <string name="update_dialog_title">Dostępna jest nowa wersja</string>
+    <string name="update_current_version">Bieżąca wersja: %1$s</string>
+    <string name="update_download_install">Pobierz i zainstaluj</string>
+    <string name="update_data_kept">Twoje dokumenty, podpisy i ustawienia zostaną zachowane.</string>
 </resources>

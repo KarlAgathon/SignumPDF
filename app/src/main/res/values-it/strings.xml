@@ -1526,4 +1526,8 @@
     <string name="scan_fmt_more">Altri formati</string>
     <string name="scan_crop_title">Trascina i quattro angoli sui bordi del documento</string>
     <string name="scan_paper_fit">Automatico</string>
+    <string name="update_dialog_title">È disponibile una nuova versione</string>
+    <string name="update_current_version">Versione attuale: %1$s</string>
+    <string name="update_download_install">Scarica e installa</string>
+    <string name="update_data_kept">Documenti, firme e impostazioni restano invariati.</string>
 </resources>

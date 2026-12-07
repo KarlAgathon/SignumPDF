@@ -1527,4 +1527,8 @@
     <string name="scan_fmt_more">More sizes</string>
     <string name="scan_crop_title">Drag the four corners to the edges of the document</string>
     <string name="scan_paper_fit">Automatic</string>
+    <string name="update_dialog_title">A new version is available</string>
+    <string name="update_current_version">Current version: %1$s</string>
+    <string name="update_download_install">Download and install</string>
+    <string name="update_data_kept">Your documents, signatures and settings stay.</string>
 </resources>

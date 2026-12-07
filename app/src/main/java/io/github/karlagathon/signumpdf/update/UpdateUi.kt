@@ -18,6 +18,21 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.material.icons.outlined.Info
+import androidx.compose.material.icons.outlined.Download
+import androidx.compose.material.icons.outlined.AutoAwesome
+import androidx.compose.material.icons.outlined.VerifiedUser
+import androidx.compose.material.icons.outlined.TextFields
+import androidx.compose.material.icons.outlined.DocumentScanner
+import androidx.compose.material.icons.outlined.CropFree
+import androidx.compose.material.icons.outlined.Badge
+import androidx.compose.material.icons.outlined.Draw
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.border
+import androidx.compose.foundation.background
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
@@ -100,7 +115,37 @@ internal suspend fun downloadAndInstall(ctx: android.content.Context) {
     if (apk != null) runCatching { SmartUpdate.install(ctx, apk) }.onFailure { SmartUpdate.installResult(-1, it.message) }
 }
 
-/** Shown once after the start-up check found an approved Stable update: Update now / Later. */
+/**
+ * 1.2.8 — one "what's new" item from the manifest notes: "• Title: description" (a line without ":" is all title).
+ * Icons follow the topic of the line so the list reads at a glance.
+ */
+internal data class NoteItem(val title: String, val text: String)
+
+internal fun noteItems(notes: String): List<NoteItem> = notes.lines().map { it.trim() }
+    .filter { it.startsWith("•") || it.startsWith("-") }
+    .map { it.trimStart('•', '-', ' ') }
+    .map { line ->
+        val cut = line.indexOf(':').takeIf { it in 3..70 }
+        if (cut == null) NoteItem(line, "") else NoteItem(line.substring(0, cut).trim(), line.substring(cut + 1).trim())
+    }
+
+/** notes in the app language; Croatian / Serbian / Bosnian read the Bosnian text, unknown languages English */
+internal fun notesLanguage(lang: String) = when (lang) { "hr", "sr", "bs" -> "bs"; else -> lang }
+
+private fun noteIcon(t: String): androidx.compose.ui.graphics.vector.ImageVector {
+    val s = t.lowercase()
+    return when {
+        listOf("potpis", "signat", "unterschrift").any { it in s } -> androidx.compose.material.icons.Icons.Outlined.Draw
+        listOf("kartic", "card", "karte", "pasoš", "passport", "pass", "ausweis", "lična", "osobn").any { it in s } -> androidx.compose.material.icons.Icons.Outlined.Badge
+        listOf("ivic", "edge", "kant", "rub", "corner", "ugl", "eck", "model").any { it in s } -> androidx.compose.material.icons.Icons.Outlined.CropFree
+        listOf("sken", "scan", "kamera", "camera").any { it in s } -> androidx.compose.material.icons.Icons.Outlined.DocumentScanner
+        listOf("tekst", "text", "font", "riječ", "word", "wort").any { it in s } -> androidx.compose.material.icons.Icons.Outlined.TextFields
+        listOf("sigurn", "safe", "sicher", "provjer", "check").any { it in s } -> androidx.compose.material.icons.Icons.Outlined.VerifiedUser
+        else -> androidx.compose.material.icons.Icons.Outlined.AutoAwesome
+    }
+}
+
+/** Shown once after the start-up check found an approved Stable update (1.2.8: the owner's design). */
 @Composable
 fun UpdateOfferDialog() {
     if (!SmartUpdate.offer) return
@@ -108,14 +153,55 @@ fun UpdateOfferDialog() {
     val c = LocalSignum.current
     val ctx = LocalContext.current
     val scope = rememberCoroutineScope()
-    SignumDialog(stringResource(R.string.update_offer_title), { SmartUpdate.offer = false }, stringResource(R.string.update_now), {
-        SmartUpdate.offer = false
-        scope.launch { downloadAndInstall(ctx) }
-        io.github.karlagathon.signumpdf.ui.App.go(io.github.karlagathon.signumpdf.ui.Screen.Settings)
-    }, dismissLabel = stringResource(R.string.later)) {
-        Text(stringResource(R.string.update_installed, BuildConfig.VERSION_NAME, BuildConfig.VERSION_CODE), color = c.text2)
-        Text(stringResource(R.string.update_available_version, i.versionName, i.versionCode), color = c.text)
-        i.notesFor(androidx.compose.ui.platform.LocalConfiguration.current.locales[0].language).takeIf { it.isNotBlank() }?.let { Text(it, color = c.text2) }
-        Hint(stringResource(R.string.update_offer_hint))
+    val gold = c.accent
+    val lang = notesLanguage(androidx.compose.ui.platform.LocalConfiguration.current.locales[0].language)
+    val items = noteItems(i.notesFor(lang))
+    androidx.compose.ui.window.Dialog({ SmartUpdate.offer = false }, androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false)) {
+        androidx.compose.foundation.layout.Column(Modifier.fillMaxWidth(0.94f)
+            .clip(androidx.compose.foundation.shape.RoundedCornerShape(28.dp))
+            .background(androidx.compose.ui.graphics.Color.Black)
+            .border(1.5.dp, gold, androidx.compose.foundation.shape.RoundedCornerShape(28.dp))
+            .padding(horizontal = 22.dp, vertical = 22.dp).testTag("update_offer"),
+            horizontalAlignment = androidx.compose.ui.Alignment.CenterHorizontally) {
+            androidx.compose.foundation.layout.Box(Modifier.size(76.dp)
+                .border(2.dp, gold, androidx.compose.foundation.shape.RoundedCornerShape(20.dp)),
+                contentAlignment = androidx.compose.ui.Alignment.Center) {
+                androidx.compose.material3.Icon(androidx.compose.material.icons.Icons.Outlined.Download, null, tint = gold, modifier = Modifier.size(40.dp))
+            }
+            Text(stringResource(R.string.update_dialog_title), color = c.text, style = MaterialTheme.typography.headlineSmall,
+                textAlign = androidx.compose.ui.text.style.TextAlign.Center, modifier = Modifier.padding(top = 14.dp))
+            Text("SIGNUM ${i.versionName}", color = gold, style = MaterialTheme.typography.headlineMedium,
+                fontWeight = androidx.compose.ui.text.font.FontWeight.Bold, modifier = Modifier.padding(top = 4.dp))
+            Text(stringResource(R.string.update_current_version, BuildConfig.VERSION_NAME), color = c.text2)
+            androidx.compose.material3.HorizontalDivider(Modifier.padding(vertical = 12.dp), color = c.separator)
+            if (items.isNotEmpty()) {
+                Text(stringResource(R.string.update_notes), color = c.text, style = MaterialTheme.typography.titleLarge)
+                androidx.compose.foundation.layout.Column(Modifier.fillMaxWidth().heightIn(max = 300.dp)
+                    .verticalScroll(androidx.compose.foundation.rememberScrollState()).padding(top = 8.dp)) {
+                    items.forEach { n ->
+                        Row(Modifier.fillMaxWidth().padding(vertical = 6.dp)) {
+                            androidx.compose.material3.Icon(noteIcon(n.title + " " + n.text), null, tint = gold, modifier = Modifier.size(30.dp))
+                            androidx.compose.foundation.layout.Column(Modifier.weight(1f).padding(start = 14.dp)) {
+                                Text(n.title, color = c.text, fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold)
+                                if (n.text.isNotBlank()) Text(n.text, color = c.text2)
+                            }
+                        }
+                    }
+                }
+                androidx.compose.material3.HorizontalDivider(Modifier.padding(vertical = 12.dp), color = c.separator)
+            }
+            SButton(stringResource(R.string.update_download_install), {
+                SmartUpdate.offer = false
+                scope.launch { downloadAndInstall(ctx) }
+                io.github.karlagathon.signumpdf.ui.App.go(io.github.karlagathon.signumpdf.ui.Screen.Settings)
+            }, Modifier.fillMaxWidth().testTag("update_offer_install"), icon = androidx.compose.material.icons.Icons.Outlined.Download, primary = true)
+            Spacer(Modifier.size(10.dp))
+            SButton(stringResource(R.string.later), { SmartUpdate.offer = false }, Modifier.fillMaxWidth().testTag("update_offer_later"))
+            Row(Modifier.padding(top = 14.dp), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                androidx.compose.material3.Icon(androidx.compose.material.icons.Icons.Outlined.Info, null, tint = c.text2, modifier = Modifier.size(20.dp))
+                Text(stringResource(R.string.update_data_kept), color = c.text2, modifier = Modifier.padding(start = 8.dp),
+                    style = MaterialTheme.typography.bodySmall)
+            }
+        }
     }
 }

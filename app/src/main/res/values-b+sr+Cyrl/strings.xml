@@ -1526,4 +1526,8 @@
     <string name="scan_fmt_more">Остале величине</string>
     <string name="scan_crop_title">Превуците четири угла на ивице документа</string>
     <string name="scan_paper_fit">Аутоматски</string>
+    <string name="update_dialog_title">Доступна је нова верзија</string>
+    <string name="update_current_version">Тренутна верзија: %1$s</string>
+    <string name="update_download_install">Преузми и инсталирај</string>
+    <string name="update_data_kept">Ваши документи, потписи и подешавања остају сачувани.</string>
 </resources>

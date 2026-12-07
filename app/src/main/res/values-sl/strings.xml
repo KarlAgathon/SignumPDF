@@ -1526,4 +1526,8 @@
     <string name="scan_fmt_more">Več velikosti</string>
     <string name="scan_crop_title">Povlecite štiri vogale na robove dokumenta</string>
     <string name="scan_paper_fit">Samodejno</string>
+    <string name="update_dialog_title">Na voljo je nova različica</string>
+    <string name="update_current_version">Trenutna različica: %1$s</string>
+    <string name="update_download_install">Prenesi in namesti</string>
+    <string name="update_data_kept">Vaši dokumenti, podpisi in nastavitve ostanejo shranjeni.</string>
 </resources>

@@ -1526,4 +1526,8 @@
     <string name="scan_fmt_more">Alte dimensiuni</string>
     <string name="scan_crop_title">Trageți cele patru colțuri pe marginile documentului</string>
     <string name="scan_paper_fit">Automat</string>
+    <string name="update_dialog_title">Este disponibilă o versiune nouă</string>
+    <string name="update_current_version">Versiunea actuală: %1$s</string>
+    <string name="update_download_install">Descarcă și instalează</string>
+    <string name="update_data_kept">Documentele, semnăturile și setările dvs. rămân păstrate.</string>
 </resources>
