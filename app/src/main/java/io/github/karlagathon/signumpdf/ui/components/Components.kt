@@ -239,23 +239,25 @@ fun SButton(
  * lines. The full label stays the accessible name. Scales with the user's font size setting.
  */
 @Composable
-fun AdaptiveLabel(text: String, color: androidx.compose.ui.graphics.Color, modifier: Modifier = Modifier, maxSp: Float = 14f, minSp: Float = 11f) {
+fun AdaptiveLabel(text: String, color: androidx.compose.ui.graphics.Color, modifier: Modifier = Modifier, maxSp: Float = 14f, minSp: Float = 10f) {
     androidx.compose.foundation.layout.BoxWithConstraints(modifier, contentAlignment = Alignment.Center) {
         val measurer = androidx.compose.ui.text.rememberTextMeasurer()
+        // measured with exactly the style the label is drawn with (app font, letter spacing)
+        val base = androidx.compose.material3.LocalTextStyle.current
         val density = LocalDensity.current
         val avail = constraints.maxWidth
-        val size = androidx.compose.runtime.remember(text, avail, density.fontScale) {
+        val size = androidx.compose.runtime.remember(text, avail, density.fontScale, base) {
             val words = text.split(' ', '\u00A0').filter { it.isNotEmpty() }
             var sp = maxSp
             fun widest(s: Float) = words.maxOfOrNull {
-                measurer.measure(it, androidx.compose.ui.text.TextStyle(fontSize = s.sp), softWrap = false, maxLines = 1).size.width
+                measurer.measure(it, base.copy(fontSize = s.sp), softWrap = false, maxLines = 1).size.width
             } ?: 0
             if (avail != androidx.compose.ui.unit.Constraints.Infinity) while (sp > minSp && widest(sp) > avail) sp -= 0.5f
             sp
         }
-        Text(text, color = color, fontSize = size.sp, textAlign = TextAlign.Center, maxLines = 2,
+        Text(text, color = color, textAlign = TextAlign.Center, maxLines = 2,
             overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
-            style = androidx.compose.ui.text.TextStyle(lineBreak = androidx.compose.ui.text.style.LineBreak.Heading,
+            style = base.copy(fontSize = size.sp, lineBreak = androidx.compose.ui.text.style.LineBreak.Heading,
                 hyphens = androidx.compose.ui.text.style.Hyphens.None))
     }
 }

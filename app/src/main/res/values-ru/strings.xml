@@ -923,7 +923,7 @@
     <string name="lock_30_minutes">30 минут</string>
     <string name="lock_1_hour">1 час</string>
     <string name="lock_cold_start">Только при полном закрытии приложения</string>
-    <string name="document_edit">Редактировать</string>
+    <string name="document_edit">Правка</string>
     <string name="scan_quality_warning">Страница выглядит тёмной или размытой. Переснять?</string>
     <string name="scan_multiple">Множественное сканирование</string>
     <string name="cover_retains_content">Заливка лишь визуально скрывает исходное содержимое. Чтобы удалить конфиденциальное содержимое, используйте «Стереть», «Скрыть данные» или «Удалить».</string>
