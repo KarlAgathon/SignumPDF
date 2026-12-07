@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.github.karlagathon.signumpdf.Scan124Test" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-12-07T13:03:38" hostname="ADIHP" time="0.021">
+  <properties/>
+  <testcase name="photoStretchesAFlatImage" classname="io.github.karlagathon.signumpdf.Scan124Test" time="0.003"/>
+  <testcase name="realSizeCardOnA4IsPrintedOneToOne" classname="io.github.karlagathon.signumpdf.Scan124Test" time="0.017"/>
+  <testcase name="everyNewLookKeepsPaperWhiteAndInkDark" classname="io.github.karlagathon.signumpdf.Scan124Test" time="0.001"/>
+  <testcase name="strengthBlendsWithThePhoto" classname="io.github.karlagathon.signumpdf.Scan124Test" time="0.0"/>
+  <testcase name="receiptMakesFaintPrintReadable" classname="io.github.karlagathon.signumpdf.Scan124Test" time="0.0"/>
+  <testcase name="pageBoxesHaveTheRealSizes" classname="io.github.karlagathon.signumpdf.Scan124Test" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

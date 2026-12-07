@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.github.karlagathon.signumpdf.OfficeAndRedactionTest" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-12-07T13:03:24" hostname="ADIHP" time="1.102">
+  <properties/>
+  <testcase name="pdfToXlsxExtractsTableCells" classname="io.github.karlagathon.signumpdf.OfficeAndRedactionTest" time="0.107"/>
+  <testcase name="pdfToDocxIsEditableReconstruction" classname="io.github.karlagathon.signumpdf.OfficeAndRedactionTest" time="0.092"/>
+  <testcase name="redactionRemovesContentPermanently" classname="io.github.karlagathon.signumpdf.OfficeAndRedactionTest" time="0.407"/>
+  <testcase name="xlsxToPdf" classname="io.github.karlagathon.signumpdf.OfficeAndRedactionTest" time="0.109"/>
+  <testcase name="pptxToPdf" classname="io.github.karlagathon.signumpdf.OfficeAndRedactionTest" time="0.125"/>
+  <testcase name="malformedOfficeFileIsRejected" classname="io.github.karlagathon.signumpdf.OfficeAndRedactionTest" time="0.035"/>
+  <testcase name="xlsxFormulaWithoutCacheIsReported" classname="io.github.karlagathon.signumpdf.OfficeAndRedactionTest" time="0.073"/>
+  <testcase name="docxToPdf" classname="io.github.karlagathon.signumpdf.OfficeAndRedactionTest" time="0.154"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

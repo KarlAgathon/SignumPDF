@@ -1,0 +1,17 @@
+BS/HR/SR Latin: OK
+SR Cyrillic: OK
+DE: OK
+FR: OK
+TR: OK
+PL: OK
+RO: OK
+ES: OK
+IT: OK
+SL: OK
+DA: OK
+FI/SV: OK
+RU: OK
+BG: OK
+AR: OK
+EN: OK
+NFD: OK
