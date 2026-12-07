@@ -136,6 +136,18 @@ enum class ScanKind { DOCUMENT, CARD, BOOK, WHITEBOARD, BUSINESS, PASSPORT }
 private fun detectCapturedPage(file: File, kind: ScanKind): OpenCvScanner.Detection {
     val profile = OpenCvScanner.Profile.valueOf(kind.name)
     var last = OpenCvScanner.Detection(null, OpenCvScanner.Quality.NO_BOUNDARY, null)
+    // 1.2.8: the on-device corner model first (busy backgrounds, angled shots); the corners are refined on the full
+    // photo afterwards (CaptureEdges). The classic search below is the fallback.
+    PdfTools.loadBitmapOriented(file.path, 1400)?.let { sample ->
+        try {
+            if (minOf(sample.width, sample.height) > 16) {
+                val pixels = IntArray(sample.width * sample.height)
+                sample.getPixels(pixels, 0, sample.width, 0, 0, sample.width, sample.height)
+                val ml = io.github.karlagathon.signumpdf.scan.DocCornerModel.let { it.usable(it.detect(pixels, sample.width, sample.height), profile.minArea.toFloat()) }
+                if (ml != null) return OpenCvScanner.analyze(QuadDetector.luminance(pixels), sample.width, sample.height, pixels, profile, preset = ml)
+            }
+        } finally { sample.recycle() }
+    }
     for (maxSide in intArrayOf(2400, 1400, 900)) {
         val sample = PdfTools.loadBitmapOriented(file.path, maxSide)
             ?: throw IllegalArgumentException("Invalid capture image")
@@ -821,46 +833,73 @@ fun ScanScreen() {
                 val key = page.file.absolutePath
                 if (key in sigAsked || sigOffer?.first == key) return@LaunchedEffect
                 val found = runCatching {
-                    val plain = withContext(Dispatchers.Default) {
-                        renderScanPage(page.copy(filter = ScanFilter.ORIGINAL, brightness = 0, contrast = 0, strength = 100), 1400)
-                    } ?: return@runCatching null
-                    val b = plain.bitmap
-                    // 1.2.7: printed words (on-device text recognition) are never a signature; labels point to it
-                    val hint = io.github.karlagathon.signumpdf.sign.SigHints.of(b)
-                    withContext(Dispatchers.Default) {
-                        val px = IntArray(b.width * b.height).also { b.getPixels(it, 0, b.width, 0, 0, b.width, b.height) }
-                        val card = page.kind == ScanKind.CARD || page.kind == ScanKind.PASSPORT || page.kind == ScanKind.BUSINESS
-                        val all = io.github.karlagathon.signumpdf.sign.SigDetect.findAll(px, b.width, b.height, card, hint, 6)
-                        val box = all.firstOrNull()
-                        val r = box?.let { io.github.karlagathon.signumpdf.sign.SigDetect.padded(it, b.width, b.height) }
-                        if (r == null) { b.recycle(); null }
-                        // the save screen gets the WHOLE page with this area pre-selected (editable, others offered)
-                        else SigFound(b, r, Bitmap.createBitmap(b, r[0], r[1], r[2] - r[0], r[3] - r[1]), all.size)
+                    // 1.2.8 (P0): an ID card / passport is searched on its own photo, front and back, at high
+                    // resolution — on the A4 page (card at real size) the signature was a tiny stroke and lost against
+                    // the printed fields. Other pages: the plain page as before.
+                    val sides: List<Bitmap> = withContext(Dispatchers.Default) {
+                        if (page.kind.idDocument) listOfNotNull(
+                            straight(page.file, page.crop, page.rotation, 3200, page.recipe == 1),
+                            page.back?.let { straight(it, page.backCrop, page.rotation, 3200, page.recipe == 1) })
+                        else listOfNotNull(renderScanPage(page.copy(filter = ScanFilter.ORIGINAL, brightness = 0, contrast = 0, strength = 100), 1400)?.bitmap)
                     }
+                    var result: SigFound? = null
+                    var total = 0
+                    for (side in sides) {
+                        // card photos are scaled to a width where a signature is a clear line of writing
+                        val b = if (side.width > 1600) Bitmap.createScaledBitmap(side, 1600, (side.height * 1600f / side.width).toInt().coerceAtLeast(1), true)
+                            .also { if (it !== side) side.recycle() } else side
+                        // printed words (on-device text recognition) are never a signature; labels point to it
+                        val hint = io.github.karlagathon.signumpdf.sign.SigHints.of(b)
+                        val all = withContext(Dispatchers.Default) {
+                            val px = IntArray(b.width * b.height).also { b.getPixels(it, 0, b.width, 0, 0, b.width, b.height) }
+                            val card = page.kind.idDocument || page.kind == ScanKind.BUSINESS
+                            io.github.karlagathon.signumpdf.sign.SigDetect.findAll(px, b.width, b.height, card, hint, 6)
+                        }
+                        total += all.size
+                        val box = all.firstOrNull()
+                        if (result == null && box != null) {
+                            val r = io.github.karlagathon.signumpdf.sign.SigDetect.padded(box, b.width, b.height)
+                            // the save screen gets the WHOLE side with this area pre-selected (editable, others offered)
+                            result = SigFound(b, r, Bitmap.createBitmap(b, r[0], r[1], r[2] - r[0], r[3] - r[1]))
+                        } else b.recycle()
+                    }
+                    result?.let { SigFound(it.page, it.box, it.thumb, total) }
                 }.getOrNull()
                 sigAsked = sigAsked + key
                 if (found != null) sigOffer = key to found
             }
             sigOffer?.takeIf { it.first == page.file.absolutePath }?.let { (_, found) ->
                 val cut = found.thumb
-                Row(Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 4.dp)
+                // 1.2.8: text over the full width, buttons below — no word broken in the middle with large text
+                Column(Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 4.dp)
                     .clip(RoundedCornerShape(10.dp)).background(colors.surface).border(1.dp, colors.accent, RoundedCornerShape(10.dp))
-                    .padding(horizontal = 10.dp, vertical = 6.dp).testTag("scan_sig_offer"), verticalAlignment = Alignment.CenterVertically) {
-                    Image(cut.asImageBitmap(), null, Modifier.size(width = 64.dp, height = 32.dp).background(Color.White), contentScale = ContentScale.Fit)
-                    Text(if (found.count > 1) stringResource(R.string.scan_sig_found_many, found.count) else stringResource(R.string.scan_sig_found),
-                        color = colors.text, modifier = Modifier.weight(1f).padding(horizontal = 8.dp))
-                    SButton(stringResource(R.string.save), { sigSaving = found; sigOffer = null }, outlined = false)
-                    IconButton(onClick = { sigOffer = null }) { Icon(Icons.Outlined.Close, stringResource(R.string.close), tint = colors.text2) }
+                    .padding(horizontal = 10.dp, vertical = 8.dp).testTag("scan_sig_offer")) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Image(cut.asImageBitmap(), null, Modifier.size(width = 72.dp, height = 36.dp).background(Color.White), contentScale = ContentScale.Fit)
+                        Text(if (found.count > 1) stringResource(R.string.scan_sig_found_many, found.count) else stringResource(R.string.scan_sig_found),
+                            color = colors.text, modifier = Modifier.weight(1f).padding(start = 10.dp),
+                            style = androidx.compose.material3.LocalTextStyle.current.copy(lineBreak = androidx.compose.ui.text.style.LineBreak.Paragraph,
+                                hyphens = androidx.compose.ui.text.style.Hyphens.None))
+                    }
+                    Row(Modifier.fillMaxWidth().padding(top = 6.dp), horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End), verticalAlignment = Alignment.CenterVertically) {
+                        SButton(stringResource(R.string.close), { sigOffer = null }, Modifier.weight(1f, fill = false))
+                        SButton(stringResource(R.string.save), { sigSaving = found; sigOffer = null }, Modifier.weight(1f, fill = false), primary = true)
+                    }
                 }
             }
             // next update: a retake is offered when the best picture is still a bit blurry — never blocked
-            if (page.file.absolutePath in softPages) Row(Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 4.dp)
+            if (page.file.absolutePath in softPages) Column(Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 4.dp)
                 .clip(RoundedCornerShape(10.dp)).background(colors.surface).border(1.dp, colors.accent, RoundedCornerShape(10.dp))
-                .padding(horizontal = 10.dp, vertical = 6.dp).testTag("scan_soft_hint"), verticalAlignment = Alignment.CenterVertically) {
-                Icon(Icons.Outlined.Info, null, tint = colors.accent)
-                Text(stringResource(R.string.scan_soft_retake), color = colors.text, modifier = Modifier.weight(1f).padding(horizontal = 8.dp))
-                SButton(stringResource(R.string.scan_retake), { softPages = softPages - page.file.absolutePath; capture(selected) }, outlined = false)
-                IconButton(onClick = { softPages = softPages - page.file.absolutePath }) { Icon(Icons.Outlined.Close, stringResource(R.string.close), tint = colors.text2) }
+                .padding(horizontal = 10.dp, vertical = 8.dp).testTag("scan_soft_hint")) {
+                // 1.2.8: same layout as the signature offer (large text never breaks words)
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Icon(Icons.Outlined.Info, null, tint = colors.accent)
+                    Text(stringResource(R.string.scan_soft_retake), color = colors.text, modifier = Modifier.weight(1f).padding(start = 8.dp))
+                }
+                Row(Modifier.fillMaxWidth().padding(top = 6.dp), horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End)) {
+                    SButton(stringResource(R.string.close), { softPages = softPages - page.file.absolutePath }, Modifier.weight(1f, fill = false))
+                    SButton(stringResource(R.string.scan_retake), { softPages = softPages - page.file.absolutePath; capture(selected) }, Modifier.weight(1f, fill = false), primary = true)
+                }
             }
             // 1.2.4: page format always visible before saving / sharing (one tap to change)
             ScanLayoutChip(idle) { layoutDialog = true }

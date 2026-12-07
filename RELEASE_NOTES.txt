@@ -1,3 +1,17 @@
+SIGNUM PDF 1.2.8 (versionCode 26) – scanner update over 1.2.7 (same SIGNUM key, data kept). Owner's 1.2.7 phone test
+and the Adobe Scan comparison of 07/08.12.2026.
+
+- On-device document corner model DocCornerNet LEAN (MIT, 1.8 MB ONNX, ONNX Runtime for Android): live camera and the
+  captured photo use it first; OpenCV measures quality/fingerprint and refines the corners; classic search = fallback.
+  Synthetic device test: card at an angle on a red pattern, grey fabric, grey card on white, tilted page (<3 % corner
+  error); empty backgrounds report no document.
+- ID card back must differ from the front (fingerprint), big "Turn the card over" overlay until it does.
+- Card/passport aspect check widened for angled shots (ratio measured in the tilted picture).
+- Signatures on ID cards/passports: searched on each side's photo (3200 px source, 1600 px analysis) instead of the
+  A4 page; printed lines chained by an accent are split again; full-height letters on one line = print.
+- Signature-offer and blur-hint cards: text full width, buttons below (no mid-word breaks).
+Not tested physically (emulator only): real camera with the model, real cards.
+
 SIGNUM PDF 1.2.7 (versionCode 25) – urgent scanner update over 1.2.6 (same SIGNUM key, data kept). Owner's 1.2.7 list
 and the user report of 07.12.2026 (Croatian ID card on a red book: half card, duplicate pictures, no "turn the card").
 

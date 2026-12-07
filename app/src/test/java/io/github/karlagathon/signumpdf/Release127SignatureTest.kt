@@ -103,6 +103,14 @@ class Release127SignatureTest {
         assertTrue(masked.isEmpty())
     }
 
+    @Test fun twoPrintedTitleLinesJoinedByAnAccentAreStillPrint() {
+        // 1.2.8: card header "REPUBLIKA … / REPUBLIC OF …" — two caps lines, a tall mark touching both
+        val p = Page(1600, 1000, rgb(225, 232, 240))
+        print(p, 500, 110, 18, 32, rgb(70, 80, 90)); print(p, 500, 160, 18, 32, rgb(70, 80, 90))
+        p.fill(700, 80, 704, 150, rgb(70, 80, 90))
+        assertTrue(SigDetect.findAll(p.px, p.w, p.h, idCard = true).isEmpty())
+    }
+
     @Test fun signatureLabelsAreRecognisedInTheAppLanguages() {
         for (t in listOf("Potpis / Signature", "Unterschrift", "ПОТПИС", "Podpis", "Firma", "Aláírás", "İmza", "Semnătura", "Handtekening"))
             assertTrue(t, SigDetect.LABEL.containsMatchIn(t))

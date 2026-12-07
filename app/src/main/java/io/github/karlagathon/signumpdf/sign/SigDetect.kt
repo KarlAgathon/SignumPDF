@@ -213,7 +213,36 @@ object SigDetect {
             }
         }
         // small marks (dots, accents) join the line they touch
-        return cs.indices.groupBy { root(it) }.values.map { g -> g.map { cs[it] } }
+        val groups = cs.indices.groupBy { root(it) }.values.map { g -> g.map { cs[it] } }
+        // 1.2.8: two printed lines chained together through an accent or a tall letter are split again by the height
+        // of their letters' centres ("REPUBLIKA HRVATSKA" over "REPUBLIC OF CROATIA" looked like one wavy line)
+        return groups.flatMap { splitRows(it) }
+    }
+
+    internal fun splitRows(g: List<Comp>): List<List<Comp>> {
+        val tall = g.filter { it.h >= 4 }
+        if (tall.size < 6) return listOf(g)
+        val med = tall.map { it.h }.sorted()[tall.size / 2].toFloat()
+        val top = g.minOf { it.t }; val bottom = g.maxOf { it.b }
+        if (bottom - top <= 2.2f * med) return listOf(g)
+        val byY = g.sortedBy { it.t + it.b }
+        val rows = ArrayList<MutableList<Comp>>()
+        for (c in byY) {
+            val last = rows.lastOrNull()
+            val centre = (c.t + c.b) / 2f
+            val lastCentre = last?.let { r -> r.map { (it.t + it.b) / 2f }.average().toFloat() }
+            if (last != null && lastCentre != null && centre - lastCentre <= 0.6f * med) last += c else rows += mutableListOf(c)
+        }
+        // a signature's loops are not rows: only real lines of several letters count; stray marks (an accent, a tall
+        // letter between the lines) join the nearest real line
+        val real = rows.filter { r -> r.count { it.h >= 0.6f * med } >= 3 }
+        if (real.size < 2) return listOf(g)
+        val out = real.map { it.toMutableList() }
+        for (r in rows) if (r !in real) for (c in r) {
+            val cy = (c.t + c.b) / 2f
+            out.minByOrNull { row -> abs(row.map { (it.t + it.b) / 2f }.average().toFloat() - cy) }!! += c
+        }
+        return out
     }
 
     private fun box(line: List<Comp>) = intArrayOf(line.minOf { it.l }, line.minOf { it.t }, line.maxOf { it.r }, line.maxOf { it.b })
@@ -244,6 +273,17 @@ object SigDetect {
         }
         // strict print: one baseline, one top line, one letter height
         if (main.size >= 4 && resB < 0.07f && resT < 0.14f && cv < 0.3f) return PRINT
+        // 1.2.8: the full-height letters alone (broken or small pieces of letters left out) sit exactly on one line
+        // with one height — print, even when some letters fell apart in a soft photo
+        val full = main.filter { it.h >= 0.8f * med && it.h <= 1.25f * med }
+        if (full.size >= 5 && med >= 12f && full.size >= main.size * 0.6f) {
+            // share of letters whose top and bottom sit on the common line (a stray mark from the next line is
+            // tolerated; handwriting wanders well beyond 6 % of the letter height)
+            val mb = full.map { it.b }.sorted()[full.size / 2]; val mt = full.map { it.t }.sorted()[full.size / 2]
+            val tol = max(1.5f, 0.06f * med)
+            val onLine = full.count { abs(it.b - mb) <= tol && abs(it.t - mt) <= tol }
+            if (onLine >= 5 && onLine >= full.size * 0.8f) return PRINT
+        }
         // print in several words or sizes ("GÜLTIG BIS 12/28"): each word on its own is strictly regular
         if (printedWords(main, med) >= 0.7f) return PRINT
         var s = (resB + resT) / 0.30f * 0.55f

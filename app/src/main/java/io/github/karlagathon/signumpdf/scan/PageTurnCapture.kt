@@ -50,4 +50,17 @@ internal class PageTurnCapture {
         differentFrames = 0
         movingFrames = 0
     }
+
+    companion object {
+        /**
+         * 1.2.8: the back of an ID card must really be the other side — an outline that only flickered away and came
+         * back on the same front is never taken as the back.
+         */
+        fun clearlyDifferent(scene: IntArray?, other: IntArray?): Boolean {
+            if (scene == null || other == null || scene.isEmpty() || scene.size != other.size) return false
+            val changed = scene.indices.count { kotlin.math.abs(scene[it] - other[it]) > 18 }
+            val difference = scene.indices.sumOf { kotlin.math.abs(scene[it] - other[it]) }
+            return changed * 3 >= scene.size && difference > scene.size * 12
+        }
+    }
 }

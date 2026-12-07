@@ -34,21 +34,24 @@ internal object OpenCvScanner {
         val goodQuality get() = quality == Quality.READY
     }
 
-    /** [aspect]: 1.2.7 — the long/short side ratio an ID card (85.6 × 54, 1.59) or passport page (125 × 88, 1.42)
+    /** [aspect]: 1.2.7, widened in 1.2.8 for shots at an angle (the ratio is measured in the tilted picture) — the long/short side ratio an ID card (85.6 × 54, 1.59) or passport page (125 × 88, 1.42)
      *  must have; a half card, the photo box or a hologram never passes as the card */
     enum class Profile(val minArea: Double, val aspectLimit: Double, val aspect: ClosedFloatingPointRange<Double>? = null) {
-        DOCUMENT(0.055, 8.0), CARD(0.025, 3.2, 1.36..1.86), BOOK(0.055, 4.0),
-        WHITEBOARD(0.055, 7.0), BUSINESS(0.025, 4.0, 1.30..2.05), PASSPORT(0.03, 2.2, 1.22..1.68)
+        DOCUMENT(0.055, 8.0), CARD(0.025, 3.2, 1.15..2.4), BOOK(0.055, 4.0),
+        WHITEBOARD(0.055, 7.0), BUSINESS(0.025, 4.0, 1.15..2.5), PASSPORT(0.03, 2.2, 1.0..2.1)
     }
 
     /** RGB is optional for existing grayscale callers. All coordinates use the upright image.
      * Multiple complementary proposals are ranked by boundary evidence, not by largest area.
      * Never auto-crop a contour touching the image border or lacking four reliable sides. */
     fun analyze(gray: IntArray, w: Int, h: Int, rgb: IntArray? = null,
-                profile: Profile = Profile.DOCUMENT): Detection = Mats().use { m ->
+                profile: Profile = Profile.DOCUMENT,
+                /** 1.2.8: corners already found by the on-device model — only quality and fingerprint are measured */
+                preset: FloatArray? = null): Detection = Mats().use { m ->
         require(w > 16 && h > 16 && gray.size == w*h && (rgb == null || rgb.size == gray.size))
         val image = m.keep(Mat(h, w, CvType.CV_8UC1))
         image.put(0, 0, ByteArray(gray.size) { gray[it].toByte() })
+        if (preset != null && CropGeometry.valid(preset)) return@use measure(image, preset, m)
         val smooth = m.mat()
         // Suppress fabric grain and isolated sensor noise before proposing edges.
         val blur = if (min(w,h) >= 1000) 7.0 else 5.0
@@ -351,6 +354,27 @@ internal object OpenCvScanner {
                 IntArray(pixels.size) { (pixels[it].toInt() and 255)-mean.roundToInt() },
                 ambiguous = CropGeometry.ambiguous(q, best, scored))
         } finally { contours.forEach(Mat::release) }
+    }
+
+    /** quality (dark / bright / blurred) and the 12 × 16 fingerprint of the page inside [q] (1.2.8: model corners) */
+    private fun measure(image: Mat, q: FloatArray, m: Mats): Detection {
+        val flat = warp(image,q,160,192,m)
+        val mean = Core.mean(flat).`val`[0]
+        val lap = m.mat()
+        Imgproc.Laplacian(flat,lap,CvType.CV_32F)
+        val deviation = m.keep(MatOfDouble())
+        Core.meanStdDev(lap,m.keep(MatOfDouble()),deviation)
+        val small = m.mat()
+        Imgproc.resize(flat,small,Size(12.0,16.0),0.0,0.0,Imgproc.INTER_AREA)
+        val pixels = ByteArray(192)
+        small.get(0,0,pixels)
+        val quality = when {
+            mean < 38.0 -> Quality.DARK
+            mean > 251.0 -> Quality.BRIGHT
+            deviation.toArray()[0] < 5 -> Quality.BLURRED
+            else -> Quality.READY
+        }
+        return Detection(q, quality, IntArray(pixels.size) { (pixels[it].toInt() and 255)-mean.roundToInt() })
     }
 
     private fun warp(src: Mat,q: FloatArray,w: Int,h: Int,m: Mats): Mat {
