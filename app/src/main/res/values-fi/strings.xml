@@ -876,7 +876,6 @@
     <string name="scan_continue">Jatka skannausta</string>
     <string name="scan_finish">Lopeta skannaus</string>
     <string name="scan_front_only">Vain etupuoli</string>
-    <string name="scan_crop_title">Vedä neljä kulmaa sivun reunoille</string>
     <string name="scan_discard">Hylkää skannaus</string>
     <string name="scan_filters">Suodattimet</string>
     <string name="scan_keep_scanning">Säilytä sivut</string>
@@ -1400,7 +1399,6 @@
     <string name="scan_look_photo">Valokuva</string>
     <string name="scan_look_strength">Voimakkuus: %1$d %%</string>
     <string name="scan_layout_paper">Paperikoko</string>
-    <string name="scan_paper_fit">Skannatun mukaan</string>
     <string name="scan_paper_letter">Letter</string>
     <string name="scan_paper_legal">Legal</string>
     <string name="scan_layout_orientation">Suunta</string>
@@ -1511,4 +1509,21 @@
     <string name="versions_none">Aiempia versioita ei vielä ole. Versio säilytetään aina, kun tallennat muutokset alkuperäisen päälle.</string>
     <string name="versions_open_copy">Avaa kopiona</string>
     <string name="versions_hint">Viimeiset versiot (%1$d) säilyvät vain tässä puhelimessa. Versio avautuu erillisenä kopiona; alkuperäistä ei koskaan korvata.</string>
+    <string name="scan_kind_passport">Passi</string>
+    <string name="scan_card_fit">Aseta kortti kehyksen sisään</string>
+    <string name="scan_passport_fit">Aseta passin kuvasivu kehyksen sisään</string>
+    <string name="scan_card_skip_back">Ei kääntöpuolta</string>
+    <string name="scan_sig_found_many">Löytyi %1$d allekirjoitusta. Tallennetaanko yksi allekirjoituksiisi?</string>
+    <string name="scan_fmt_auto">Automaattinen</string>
+    <string name="scan_fmt_auto_sub">Sivun koko seuraa skannausta</string>
+    <string name="scan_fmt_a4_sub">210 × 297 mm · tavallinen</string>
+    <string name="scan_fmt_a3_sub">297 × 420 mm · suuri</string>
+    <string name="scan_fmt_a5_sub">148 × 210 mm · pieni</string>
+    <string name="scan_fmt_letter_sub">216 × 279 mm · USA</string>
+    <string name="scan_fmt_legal_sub">216 × 356 mm · USA</string>
+    <string name="scan_fmt_id_sub">85,6 × 54 mm · etu- ja takapuoli samalle sivulle</string>
+    <string name="scan_fmt_passport_sub">125 × 88 mm · kuvasivu, todellinen koko</string>
+    <string name="scan_fmt_more">Lisää kokoja</string>
+    <string name="scan_crop_title">Vedä neljä kulmaa asiakirjan reunoille</string>
+    <string name="scan_paper_fit">Automaattinen</string>
 </resources>

@@ -876,7 +876,6 @@
     <string name="scan_continue">متابعة المسح</string>
     <string name="scan_finish">إنهاء المسح</string>
     <string name="scan_front_only">الوجه الأمامي فقط</string>
-    <string name="scan_crop_title">اسحب الزوايا الأربع إلى حواف الصفحة</string>
     <string name="scan_discard">تجاهل المسح</string>
     <string name="scan_filters">عوامل التصفية</string>
     <string name="scan_keep_scanning">الاحتفاظ بالصفحات</string>
@@ -1400,7 +1399,6 @@
     <string name="scan_look_photo">صورة</string>
     <string name="scan_look_strength">الشدة: %1$d %%</string>
     <string name="scan_layout_paper">حجم الورق</string>
-    <string name="scan_paper_fit">كما تم المسح</string>
     <string name="scan_paper_letter">Letter</string>
     <string name="scan_paper_legal">Legal</string>
     <string name="scan_layout_orientation">الاتجاه</string>
@@ -1511,4 +1509,21 @@
     <string name="versions_none">لا توجد إصدارات سابقة بعد. يُحفظ إصدار في كل مرة تحفظ فيها التغييرات فوق الأصل.</string>
     <string name="versions_open_copy">فتح كنسخة</string>
     <string name="versions_hint">تُحفظ آخر %1$d إصدارات على هذا الهاتف فقط. يُفتح الإصدار كنسخة منفصلة، ولا يُستبدل الأصل أبدًا.</string>
+    <string name="scan_kind_passport">جواز السفر</string>
+    <string name="scan_card_fit">ضع البطاقة داخل الإطار</string>
+    <string name="scan_passport_fit">ضع صفحة الصورة في جواز السفر داخل الإطار</string>
+    <string name="scan_card_skip_back">لا يوجد وجه خلفي</string>
+    <string name="scan_sig_found_many">تم العثور على %1$d توقيعات. هل تريد حفظ أحدها في توقيعاتك؟</string>
+    <string name="scan_fmt_auto">تلقائي</string>
+    <string name="scan_fmt_auto_sub">حجم الصفحة حسب المسح</string>
+    <string name="scan_fmt_a4_sub">210 × 297 mm · الحجم المعتاد</string>
+    <string name="scan_fmt_a3_sub">297 × 420 mm · كبير</string>
+    <string name="scan_fmt_a5_sub">148 × 210 mm · صغير</string>
+    <string name="scan_fmt_letter_sub">216 × 279 mm · الولايات المتحدة</string>
+    <string name="scan_fmt_legal_sub">216 × 356 mm · الولايات المتحدة</string>
+    <string name="scan_fmt_id_sub">85.6 × 54 mm · الوجه والظهر في صفحة واحدة</string>
+    <string name="scan_fmt_passport_sub">125 × 88 mm · صفحة الصورة، الحجم الحقيقي</string>
+    <string name="scan_fmt_more">أحجام أخرى</string>
+    <string name="scan_crop_title">اسحب الزوايا الأربع إلى حواف المستند</string>
+    <string name="scan_paper_fit">تلقائي</string>
 </resources>

@@ -876,7 +876,6 @@
     <string name="scan_continue">Taramaya devam et</string>
     <string name="scan_finish">Taramayı bitir</string>
     <string name="scan_front_only">Yalnızca ön yüz</string>
-    <string name="scan_crop_title">Dört köşeyi sayfa kenarlarına sürükleyin</string>
     <string name="scan_discard">Taramayı at</string>
     <string name="scan_filters">Filtreler</string>
     <string name="scan_keep_scanning">Sayfaları tut</string>
@@ -1400,7 +1399,6 @@
     <string name="scan_look_photo">Fotoğraf</string>
     <string name="scan_look_strength">Yoğunluk: %%%1$d</string>
     <string name="scan_layout_paper">Kâğıt boyutu</string>
-    <string name="scan_paper_fit">Tarandığı gibi</string>
     <string name="scan_paper_letter">Letter</string>
     <string name="scan_paper_legal">Legal</string>
     <string name="scan_layout_orientation">Yön</string>
@@ -1511,4 +1509,21 @@
     <string name="versions_none">Henüz önceki sürüm yok. Değişiklikleri orijinalin üzerine her kaydettiğinizde bir sürüm saklanır.</string>
     <string name="versions_open_copy">Kopya olarak aç</string>
     <string name="versions_hint">Son %1$d sürüm yalnızca bu telefonda saklanır. Bir sürüm ayrı bir kopya olarak açılır; orijinal asla değiştirilmez.</string>
+    <string name="scan_kind_passport">Pasaport</string>
+    <string name="scan_card_fit">Kartı çerçevenin içine yerleştirin</string>
+    <string name="scan_passport_fit">Pasaportun fotoğraflı sayfasını çerçeveye yerleştirin</string>
+    <string name="scan_card_skip_back">Arka yüz yok</string>
+    <string name="scan_sig_found_many">%1$d imza bulundu. Birini imzalarınıza kaydedilsin mi?</string>
+    <string name="scan_fmt_auto">Otomatik</string>
+    <string name="scan_fmt_auto_sub">Sayfa boyutu taramaya göre</string>
+    <string name="scan_fmt_a4_sub">210 × 297 mm · standart</string>
+    <string name="scan_fmt_a3_sub">297 × 420 mm · büyük</string>
+    <string name="scan_fmt_a5_sub">148 × 210 mm · küçük</string>
+    <string name="scan_fmt_letter_sub">216 × 279 mm · ABD</string>
+    <string name="scan_fmt_legal_sub">216 × 356 mm · ABD</string>
+    <string name="scan_fmt_id_sub">85,6 × 54 mm · ön ve arka yüz tek sayfada</string>
+    <string name="scan_fmt_passport_sub">125 × 88 mm · fotoğraflı sayfa, gerçek boyut</string>
+    <string name="scan_fmt_more">Diğer boyutlar</string>
+    <string name="scan_crop_title">Dört köşeyi belgenin kenarlarına sürükleyin</string>
+    <string name="scan_paper_fit">Otomatik</string>
 </resources>

@@ -876,7 +876,6 @@
     <string name="scan_continue">Continuă scanarea</string>
     <string name="scan_finish">Termină scanarea</string>
     <string name="scan_front_only">Doar fața</string>
-    <string name="scan_crop_title">Trage cele patru colțuri pe marginile paginii</string>
     <string name="scan_discard">Renunță la scanare</string>
     <string name="scan_filters">Filtre</string>
     <string name="scan_keep_scanning">Păstrează paginile</string>
@@ -1400,7 +1399,6 @@
     <string name="scan_look_photo">Fotografie</string>
     <string name="scan_look_strength">Intensitate: %1$d %%</string>
     <string name="scan_layout_paper">Dimensiunea hârtiei</string>
-    <string name="scan_paper_fit">Ca la scanare</string>
     <string name="scan_paper_letter">Letter</string>
     <string name="scan_paper_legal">Legal</string>
     <string name="scan_layout_orientation">Orientare</string>
@@ -1511,4 +1509,21 @@
     <string name="versions_none">Încă nu există versiuni anterioare. Se păstrează una de fiecare dată când salvezi modificări peste original.</string>
     <string name="versions_open_copy">Deschide ca copie</string>
     <string name="versions_hint">Ultimele %1$d versiuni rămân doar pe acest telefon. O versiune se deschide ca o copie separată; originalul nu este înlocuit niciodată.</string>
+    <string name="scan_kind_passport">Pașaport</string>
+    <string name="scan_card_fit">Așezați cardul în cadru</string>
+    <string name="scan_passport_fit">Așezați pagina cu fotografia din pașaport în cadru</string>
+    <string name="scan_card_skip_back">Fără verso</string>
+    <string name="scan_sig_found_many">S-au găsit %1$d semnături. Salvați una în semnăturile dvs.?</string>
+    <string name="scan_fmt_auto">Automat</string>
+    <string name="scan_fmt_auto_sub">Dimensiunea paginii urmează scanarea</string>
+    <string name="scan_fmt_a4_sub">210 × 297 mm · cea obișnuită</string>
+    <string name="scan_fmt_a3_sub">297 × 420 mm · mare</string>
+    <string name="scan_fmt_a5_sub">148 × 210 mm · mică</string>
+    <string name="scan_fmt_letter_sub">216 × 279 mm · SUA</string>
+    <string name="scan_fmt_legal_sub">216 × 356 mm · SUA</string>
+    <string name="scan_fmt_id_sub">85,6 × 54 mm · față și verso pe o pagină</string>
+    <string name="scan_fmt_passport_sub">125 × 88 mm · pagina cu fotografia, mărime reală</string>
+    <string name="scan_fmt_more">Alte dimensiuni</string>
+    <string name="scan_crop_title">Trageți cele patru colțuri pe marginile documentului</string>
+    <string name="scan_paper_fit">Automat</string>
 </resources>

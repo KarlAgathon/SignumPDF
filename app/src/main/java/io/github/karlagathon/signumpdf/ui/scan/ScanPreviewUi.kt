@@ -4,6 +4,8 @@ import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material.icons.outlined.FileUpload
 import androidx.compose.material.icons.outlined.AddAPhoto
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.offset
+import androidx.compose.runtime.getValue
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -112,13 +114,25 @@ internal fun ScanBottomBar(enabled: Boolean, scanEnabled: Boolean, onShare: () -
 
 /** Icon with its label underneath (bigger, easy to hit); [accent] marks the current look. */
 @Composable
-internal fun ScanToolButton(icon: ImageVector, label: String, tag: String, enabled: Boolean, accent: Boolean = false, onClick: () -> Unit) {
+internal fun ScanToolButton(icon: ImageVector, label: String, tag: String, enabled: Boolean, accent: Boolean = false,
+                            /** 1.2.7: a small notification dot (e.g. "the filters were never tried") instead of a message card */
+                            badge: Boolean = false, onClick: () -> Unit) {
     val c = LocalSignum.current
     val tint = when { !enabled -> c.muted; accent -> MatteGold; else -> c.text }
     Column(Modifier.widthIn(min = 72.dp).heightIn(min = 58.dp).clip(RoundedCornerShape(10.dp))
         .clickable(enabled = enabled, role = Role.Button, onClick = onClick).testTag(tag).padding(horizontal = 4.dp, vertical = 4.dp),
         horizontalAlignment = Alignment.CenterHorizontally) {
-        Icon(icon, null, tint = if (enabled) MatteGold else c.muted, modifier = Modifier.size(28.dp))
+        androidx.compose.foundation.layout.Box {
+            Icon(icon, null, tint = if (enabled) MatteGold else c.muted, modifier = Modifier.size(28.dp))
+            if (badge) {
+                // a gentle pulse draws the eye without a pop-up
+                val pulse = androidx.compose.animation.core.rememberInfiniteTransition(label = "dot")
+                val a by pulse.animateFloat(0.55f, 1f, androidx.compose.animation.core.infiniteRepeatable(
+                    androidx.compose.animation.core.tween(900), androidx.compose.animation.core.RepeatMode.Reverse), label = "dotAlpha")
+                androidx.compose.foundation.layout.Box(Modifier.align(Alignment.TopEnd).offset(x = 4.dp, y = (-2).dp).size(10.dp)
+                    .clip(androidx.compose.foundation.shape.CircleShape).background(MatteGold.copy(alpha = a)).testTag("${tag}_dot"))
+            }
+        }
         Text(label, color = tint, style = MaterialTheme.typography.labelMedium, maxLines = 1, overflow = TextOverflow.Ellipsis,
             textAlign = TextAlign.Center, modifier = Modifier.padding(top = 2.dp))
     }

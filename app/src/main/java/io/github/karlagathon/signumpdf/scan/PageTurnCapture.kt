@@ -15,7 +15,9 @@ internal class PageTurnCapture {
         val previous = accepted ?: return stable && scene != null && scene.isNotEmpty()
         if (scene == null) {
             absentFrames++
-            if (absentFrames >= 5) clearedView = true
+            // 1.2.7: ~2 s without any outline = the page/card was really taken away (a flickering outline on a busy
+            // background is not)
+            if (absentFrames >= 12) clearedView = true
             differentFrames = 0
             movingFrames = 0
             return false
@@ -33,7 +35,7 @@ internal class PageTurnCapture {
         if (movingPage && !stable) movingFrames = (movingFrames + 1).coerceAtMost(3)
         else if (!stable && !similarNewPage) movingFrames = 0
         differentFrames = if (clearlyDifferent || (movingFrames >= 3 && similarNewPage)) differentFrames + 1 else 0
-        return stable && (clearedView || differentFrames >= 3)
+        return stable && (clearedView || differentFrames >= 4)
     }
 
     fun captured(scene: IntArray) {

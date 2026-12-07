@@ -245,6 +245,10 @@ object Prefs {
         get() = sp.getBoolean("intro_done", false)
         set(v) { sp.edit().putBoolean("intro_done", v).apply() }
     /** 1.2.6 S03: shake tolerance for automatic capture (ON = tolerant, OFF = strict stability); default ON */
+    /** 1.2.7: the filters were opened once — the small dot on the Filter button is no longer shown */
+    var scanFiltersSeen: Boolean
+        get() = sp.getBoolean("scan_filters_seen", false)
+        set(v) { sp.edit().putBoolean("scan_filters_seen", v).apply() }
     var scanShakeTolerant: Boolean
         get() = sp.getBoolean("scan_shake_tolerant", true)
         set(v) { sp.edit().putBoolean("scan_shake_tolerant", v).apply() }

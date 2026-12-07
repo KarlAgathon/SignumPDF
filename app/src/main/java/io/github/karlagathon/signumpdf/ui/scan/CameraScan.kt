@@ -60,6 +60,8 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.layout.sizeIn
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -77,6 +79,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
@@ -116,6 +119,8 @@ fun CameraScan(
     onGallery: () -> Unit,
     onClose: () -> Unit,
     onNoCamera: () -> Unit,
+    /** 1.2.7: ID card without a back side to scan */
+    onSkipBack: () -> Unit = {},
 ) {
     val ctx = LocalContext.current
     val c = LocalSignum.current
@@ -164,8 +169,12 @@ fun CameraScan(
     // next update: no 3-2-1 countdown; a shake-tolerant gate, then focus + a 3-shot burst (sharpest kept)
     // 1.2.6 S03: ON = tolerant (≈4.5 % movement), OFF = strict (1.5 %, a longer steady hold). Sharpness is judged
     // separately (best of the burst), so OFF never lowers the picture quality and ON never skips focusing.
-    val gate = remember { if (Prefs.scanShakeTolerant) io.github.karlagathon.signumpdf.scan.SteadyGate()
+    val docGate = remember { if (Prefs.scanShakeTolerant) io.github.karlagathon.signumpdf.scan.SteadyGate()
         else io.github.karlagathon.signumpdf.scan.SteadyGate(tolerance = 0.015f, holdMs = 1100L, minFrames = 5) }
+    // 1.2.7 (P0): ID card / passport — small objects, a busy background: the outline must really stand still
+    // (≈2 % movement for 0.8 s) before a picture is taken, so half a card or a jumping frame is never captured
+    val idGate = remember { io.github.karlagathon.signumpdf.scan.SteadyGate(tolerance = 0.02f, holdMs = 800L, minFrames = 4) }
+    fun gateFor(k: ScanKind) = if (k.idDocument) idGate else docGate
     var searchingSince by remember { mutableStateOf(0L) }
     var latestScene by remember { mutableStateOf<IntArray?>(null) }
     var burstShot by remember { mutableIntStateOf(0) }
@@ -189,7 +198,8 @@ fun CameraScan(
         Diagnostics.scanEvent(Diagnostics.ScanEvent.QUEUE_ONE)
         val capturedScene = latestScene
         val shotKind = kindNow.value
-        val seen = quad?.copyOf()
+        // 1.2.7: no outline found on an ID card / passport — the guide frame the user aligned it with is the crop
+        val seen = quad?.copyOf() ?: guideQuad(shotKind, frameAspect)
         val dir = File(ctx.cacheDir, "camera").apply { mkdirs() }
         val shots = mutableListOf<File>()
         scope.launch {
@@ -230,7 +240,7 @@ fun CameraScan(
                 burstShot = 0
                 capturing = false
                 steady = 0f
-                gate.reset(keepTime = true)
+                gateFor(shotKind).reset(keepTime = true)
                 if (finishing) closeNow.value()
             }
         }
@@ -241,11 +251,14 @@ fun CameraScan(
         Column(Modifier.fillMaxSize()) {
             Row(Modifier.fillMaxWidth().windowInsetsPadding(WindowInsets.statusBars).height(56.dp).padding(horizontal = 6.dp), verticalAlignment = Alignment.CenterVertically) {
                 IconButton(onClick = { finish() }, modifier = Modifier.size(52.dp)) { Icon(Icons.Outlined.Close, stringResource(R.string.close), tint = Color.White, modifier = Modifier.size(28.dp)) }
-                Text(if (cardBack) stringResource(R.string.scan_card_back) else stringResource(R.string.scan_page_n_cam, pages), color = Color.White, fontSize = 15.sp,
+                // 1.2.7: large system text — the title shrinks or ends with "…", a word is never split ("Strani-ca")
+                Text(if (cardBack) stringResource(R.string.scan_card_turn) else stringResource(R.string.scan_page_n_cam, pages), color = Color.White, fontSize = 15.sp,
+                    maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
                     modifier = Modifier.weight(1f).padding(start = 4.dp))
                 Row(Modifier.clickable { auto = !auto; Prefs.scanAutoCapture = auto }.padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
                     Icon(Icons.Outlined.AutoAwesome, null, tint = if (auto) c.accent else Color.White)
-                    Text(stringResource(if (auto) R.string.cam_auto_on else R.string.cam_auto_off), color = Color.White, fontSize = 13.sp, modifier = Modifier.padding(start = 6.dp))
+                    Text(stringResource(if (auto) R.string.cam_auto_on else R.string.cam_auto_off), color = Color.White, fontSize = 13.sp, modifier = Modifier.padding(start = 6.dp),
+                        maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
                 }
                 IconButton(enabled = boundCamera?.cameraInfo?.hasFlashUnit() == true && !torchPending, onClick = {
                     boundCamera?.let { active ->
@@ -328,6 +341,7 @@ fun CameraScan(
                                         val detection = OpenCvScanner.analyze(gray, uw, uh, upright, profile)
                                         val q = detection.corners
                                         val now = android.os.SystemClock.elapsedRealtime()
+                                        val gate = gateFor(kindNow.value)
                                         val moved = gate.feed(q, now)
                                         val sm = gate.outline
                                         val st = if (q == null) 0f else gate.progress
@@ -355,14 +369,12 @@ fun CameraScan(
                                             }
                                             searchingSince = if (sm == null) (if (searchingSince == 0L) now else searchingSince) else 0L
                                             darkSince = if (detection.quality == OpenCvScanner.Quality.DARK) (if (darkSince == 0L) now else darkSince) else 0L
-                                            // 1.2.6: weak light — brighter exposure after ~1.5 s of darkness, normal again when it is light
-                                            camera.value?.cameraInfo?.exposureState?.let { ex ->
-                                                if (ex.isExposureCompensationSupported) {
-                                                    val want = if (darkSince != 0L && now - darkSince > 1500) (ex.exposureCompensationRange.upper * 2 / 3) else 0
-                                                    if (ex.exposureCompensationIndex != want) camera.value?.cameraControl?.setExposureCompensationIndex(want)
-                                                }
-                                            }
-                                            val ready = if (continuousNow.value || kindNow.value == ScanKind.CARD) pageTurn.canCapture(scene, stable, moved > 0.035f) else stable
+                                            // 1.2.7: the 1.2.6 automatic exposure boost is gone (brightness jumps made the outline jump);
+                                            // in the dark the torch is offered instead
+                                            val idDoc = kindNow.value.idDocument
+                                            // an ID document is never captured twice: the next picture needs the card turned over
+                                            // (clearly different) or taken away; hand shake never counts as "a new page"
+                                            val ready = if (continuousNow.value || idDoc) pageTurn.canCapture(scene, stable, !idDoc && moved > 0.035f) else stable
                                             val armed = autoNow.value && ready && now > cooldown && sm != null && !capturing && !finishing
                                             if (armed) {
                                                 cooldown = now + 2600
@@ -370,7 +382,7 @@ fun CameraScan(
                                             }
                                         }
                                     } catch (_: Exception) {
-                                        gate.reset(keepTime = true)
+                                        gateFor(kindNow.value).reset(keepTime = true)
                                         ContextCompat.getMainExecutor(vc).execute {
                                             if (attached.get()) { quad = null; steady = 0f; latestScene = null; quality = OpenCvScanner.Quality.NO_BOUNDARY }
                                         }
@@ -396,12 +408,24 @@ fun CameraScan(
                         pv
                     }, modifier = Modifier.fillMaxSize())
                     // detected page outline over the picture (preview is fitted, same aspect as the analysed frame)
-                    Canvas(Modifier.fillMaxSize()) {
-                        val q = quad ?: return@Canvas
+                    Canvas(Modifier.fillMaxSize().testTag("cam_overlay")) {
                         val vw = size.width; val vh = size.height
                         val cw: Float; val ch: Float
                         if (vw / vh > frameAspect) { ch = vh; cw = vh * frameAspect } else { cw = vw; ch = vw / frameAspect }
                         val ox = (vw - cw) / 2; val oy = (vh - ch) / 2
+                        // 1.2.7: ID card / passport — a transparent card-shaped guide, the rest gently darkened
+                        guideQuad(kind, frameAspect)?.let { g ->
+                            val l = ox + g[0] * cw; val t = oy + g[1] * ch; val r = ox + g[2] * cw; val b = oy + g[5] * ch
+                            val radius = androidx.compose.ui.geometry.CornerRadius((r - l) * 0.045f)
+                            val hole = Path().apply { addRoundRect(androidx.compose.ui.geometry.RoundRect(l, t, r, b, radius)) }
+                            val dim = if (quad == null) 0.42f else 0.18f
+                            clipPath(hole, androidx.compose.ui.graphics.ClipOp.Difference) {
+                                drawRect(Color.Black.copy(alpha = dim))
+                            }
+                            drawRoundRect(Color.White.copy(alpha = if (quad == null) 0.95f else 0.45f), Offset(l, t), androidx.compose.ui.geometry.Size(r - l, b - t), radius,
+                                style = Stroke(2.5.dp.toPx(), pathEffect = androidx.compose.ui.graphics.PathEffect.dashPathEffect(floatArrayOf(18f, 12f))))
+                        }
+                        val q = quad ?: return@Canvas
                         val pts = (0 until 4).map { Offset(ox + q[it * 2] * cw, oy + q[it * 2 + 1] * ch) }
                         val path = Path().apply { moveTo(pts[0].x, pts[0].y); pts.drop(1).forEach { lineTo(it.x, it.y) }; close() }
                         // the gold outline fills up as the page gets ready (replaces the 3-2-1 countdown)
@@ -421,6 +445,8 @@ fun CameraScan(
                     !auto -> R.string.cam_tap
                     // 1.2.6: after ~6 s without a page, a concrete hint instead of endless searching
                     quad == null && searchingSince != 0L && android.os.SystemClock.elapsedRealtime() - searchingSince > 6000 -> R.string.cam_search_hint
+                    quad == null && kind == ScanKind.PASSPORT -> R.string.scan_passport_fit
+                    quad == null && kind == ScanKind.CARD -> R.string.scan_card_fit
                     quad == null -> R.string.cam_looking
                     quality == OpenCvScanner.Quality.DARK -> R.string.cam_dark
                     quality == OpenCvScanner.Quality.BRIGHT -> R.string.cam_bright
@@ -428,8 +454,13 @@ fun CameraScan(
                 }
                 val hintText = if (hint == -1) stringResource(R.string.cam_captured_n, pages) else stringResource(hint) +
                     (if (burstShot > 0) "  " + "●".repeat(burstShot) + "○".repeat((BURST - burstShot).coerceAtLeast(0)) else "")
-                Text(hintText, color = Color.White, fontSize = 19.sp, fontWeight = FontWeight.SemiBold,
-                    modifier = Modifier.align(Alignment.Center).background(Color(0xB0000000), RoundedCornerShape(22.dp)).padding(horizontal = 20.dp, vertical = 12.dp).testTag("cam_hint"))
+                Text(hintText, color = Color.White, fontSize = 19.sp, fontWeight = FontWeight.SemiBold, textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                    style = androidx.compose.ui.text.TextStyle(lineBreak = androidx.compose.ui.text.style.LineBreak.Heading, hyphens = androidx.compose.ui.text.style.Hyphens.None),
+                    modifier = Modifier.align(if (kind.idDocument) Alignment.TopCenter else Alignment.Center).padding(top = if (kind.idDocument) 14.dp else 0.dp, start = 16.dp, end = 16.dp)
+                        .background(Color(0xB0000000), RoundedCornerShape(22.dp)).padding(horizontal = 20.dp, vertical = 12.dp).testTag("cam_hint"))
+                // 1.2.7: an ID card without a back side to scan
+                if (cardBack && !capturing) io.github.karlagathon.signumpdf.ui.components.SButton(stringResource(R.string.scan_card_skip_back), onSkipBack,
+                    Modifier.align(Alignment.BottomCenter).padding(bottom = 18.dp).testTag("cam_skip_back"))
                 // dark for a while and the torch is off: offer it right there
                 val darkLong = darkSince != 0L && android.os.SystemClock.elapsedRealtime() - darkSince > 1500
                 if (darkLong && !torch && boundCamera?.cameraInfo?.hasFlashUnit() == true) {
@@ -441,7 +472,7 @@ fun CameraScan(
             // modes
             Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(vertical = 10.dp, horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(22.dp)) {
                 listOf(ScanKind.WHITEBOARD to R.string.scan_kind_whiteboard, ScanKind.BOOK to R.string.scan_kind_book, ScanKind.DOCUMENT to R.string.scan_kind_doc,
-                    ScanKind.CARD to R.string.scan_kind_card, ScanKind.BUSINESS to R.string.scan_kind_business).forEach { (k, l) ->
+                    ScanKind.CARD to R.string.scan_kind_card, ScanKind.PASSPORT to R.string.scan_kind_passport, ScanKind.BUSINESS to R.string.scan_kind_business).forEach { (k, l) ->
                     Text(stringResource(l), color = if (k == kind) c.accent else Color.White, fontSize = 16.sp, fontWeight = if (k == kind) FontWeight.SemiBold else FontWeight.Normal,
                         modifier = Modifier.clickable(role = Role.Button, enabled = !cardBack && !capturing && !finishing) { onKind(k) }.sizeIn(minWidth = 48.dp, minHeight = 48.dp).wrapContentSize().padding(4.dp))
                 }
@@ -458,12 +489,29 @@ fun CameraScan(
                         if (auto && steady > 0f) drawArc(c.accent, -90f, 360f * steady, false, style = Stroke(5.dp.toPx()))
                     }
                 }
-                Box(Modifier.size(56.dp).clickable(enabled = pages > 0 || capturing) { finish() }.border(1.dp, Color.White, RoundedCornerShape(6.dp)).testTag("cam_pages"), contentAlignment = Alignment.Center) {
-                    Text(stringResource(R.string.done), color = Color.White, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                Box(Modifier.heightIn(min = 56.dp).widthIn(min = 56.dp, max = 112.dp).clickable(enabled = pages > 0 || capturing) { finish() }
+                    .border(1.dp, Color.White, RoundedCornerShape(6.dp)).padding(horizontal = 6.dp).testTag("cam_pages"), contentAlignment = Alignment.Center) {
+                    io.github.karlagathon.signumpdf.ui.components.AdaptiveLabel(stringResource(R.string.done), Color.White, maxSp = 13f, minSp = 9f)
                 }
             }
         }
     }
+}
+
+/** 1.2.7: ID card and passport (not business cards — those keep the free outline) */
+internal val ScanKind.idDocument get() = this == ScanKind.CARD || this == ScanKind.PASSPORT
+
+/**
+ * 1.2.7: the card- or passport-shaped guide in the middle of the camera picture, normalized (TL, TR, BR, BL) like a
+ * detected outline; [frameAspect] = width / height of the upright picture. Null for other kinds.
+ */
+internal fun guideQuad(kind: ScanKind, frameAspect: Float): FloatArray? {
+    val ratio = when (kind) { ScanKind.CARD -> 85.6f / 54f; ScanKind.PASSPORT -> 125f / 88f; else -> return null }
+    var gw = if (frameAspect < 1f) 0.86f else 0.62f
+    var gh = gw * frameAspect / ratio
+    if (gh > 0.8f) { gw *= 0.8f / gh; gh = 0.8f }
+    val l = 0.5f - gw / 2; val t = 0.5f - gh / 2; val r = 0.5f + gw / 2; val b = 0.5f + gh / 2
+    return floatArrayOf(l, t, r, t, r, b, l, b)
 }
 
 /** Pictures taken per capture; the sharpest is kept (next update: shaking hands). */

@@ -876,7 +876,6 @@
     <string name="scan_continue">Nastavi skeniranje</string>
     <string name="scan_finish">Završi skeniranje</string>
     <string name="scan_front_only">Samo prednja strana</string>
-    <string name="scan_crop_title">Povuci četiri ugla na ivice papira</string>
     <string name="scan_discard">Odbaci skeniranje</string>
     <string name="scan_filters">Filteri</string>
     <string name="scan_keep_scanning">Zadrži stranice</string>
@@ -1400,7 +1399,6 @@
     <string name="scan_look_photo">Fotografija</string>
     <string name="scan_look_strength">Jačina: %1$d %%</string>
     <string name="scan_layout_paper">Veličina papira</string>
-    <string name="scan_paper_fit">Kao skenirano</string>
     <string name="scan_paper_letter">Letter</string>
     <string name="scan_paper_legal">Legal</string>
     <string name="scan_layout_orientation">Orijentacija</string>
@@ -1511,4 +1509,21 @@
     <string name="versions_none">Još nema ranijih verzija. Verzija se čuva svaki put kad sačuvaš izmjene u original.</string>
     <string name="versions_open_copy">Otvori kao kopiju</string>
     <string name="versions_hint">Zadnjih %1$d verzija čuva se samo na ovom telefonu. Verzija se otvara kao zasebna kopija; original se nikad ne mijenja.</string>
+    <string name="scan_kind_passport">Pasoš</string>
+    <string name="scan_card_fit">Postavite karticu u okvir</string>
+    <string name="scan_passport_fit">Postavite stranicu pasoša sa slikom u okvir</string>
+    <string name="scan_card_skip_back">Nema stražnje strane</string>
+    <string name="scan_sig_found_many">Pronađeno potpisa: %1$d. Spremiti jedan u vaše potpise?</string>
+    <string name="scan_fmt_auto">Automatski</string>
+    <string name="scan_fmt_auto_sub">Veličina stranice prema skenu</string>
+    <string name="scan_fmt_a4_sub">210 × 297 mm · uobičajena</string>
+    <string name="scan_fmt_a3_sub">297 × 420 mm · velika</string>
+    <string name="scan_fmt_a5_sub">148 × 210 mm · mala</string>
+    <string name="scan_fmt_letter_sub">216 × 279 mm · SAD</string>
+    <string name="scan_fmt_legal_sub">216 × 356 mm · SAD</string>
+    <string name="scan_fmt_id_sub">85,6 × 54 mm · prednja i stražnja strana na jednoj stranici</string>
+    <string name="scan_fmt_passport_sub">125 × 88 mm · stranica sa slikom, stvarna veličina</string>
+    <string name="scan_fmt_more">Ostale veličine</string>
+    <string name="scan_crop_title">Povucite četiri ugla na ivice dokumenta</string>
+    <string name="scan_paper_fit">Automatski</string>
 </resources>

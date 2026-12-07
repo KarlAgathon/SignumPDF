@@ -55,4 +55,22 @@ object CropDecision {
             else -> Result(live, true, "disagree")
         }
     }
+
+    /**
+     * 1.2.7 (P0, "only half the ID card"): an inner rectangle — the bright half of a card under a lamp, the photo
+     * box, a hologram, a text block — can have crisper sides than the object around it. When a candidate fully
+     * contains the winner, is clearly larger (at most ~2.8×: a half card → the card, never the book under it) and
+     * is reasonably well supported, the whole object is taken.
+     */
+    fun outermost(winner: FloatArray, best: Double, candidates: List<Pair<FloatArray, Double>>): FloatArray {
+        val area = CropDecision.area(winner)
+        val outer = candidates.filter { (q, score) ->
+            // larger, but not the table or the book the object lies on (that is many times larger)
+            score >= best * 0.55 && CropDecision.area(q) in area * 1.22f..area * 2.8f && CropDecision.cornersInside(winner, q, 0.01f) == 4
+        }.maxByOrNull { CropDecision.area(it.first) } ?: return winner
+        val q = outer.first
+        val cx = (q[0] + q[2] + q[4] + q[6]) / 4; val cy = (q[1] + q[3] + q[5] + q[7]) / 4
+        return FloatArray(8) { i -> val c = if (i % 2 == 0) cx else cy; (c + (q[i] - c) * 1.012f).coerceIn(0f, 1f) }
+    }
+
 }

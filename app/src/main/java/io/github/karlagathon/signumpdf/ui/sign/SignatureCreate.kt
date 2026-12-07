@@ -126,9 +126,9 @@ internal fun PreviewBackgrounds(bmp: Bitmap?, modifier: Modifier = Modifier, ori
             val show = if (showOriginal && original != null) original else bmp
             show?.let { Image(it.asImageBitmap(), null, Modifier.fillMaxSize().padding(8.dp), contentScale = ContentScale.Fit) }
         }
-        Row(Modifier.padding(top = 6.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        Row(Modifier.fillMaxWidth().padding(top = 6.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             listOf(R.string.sig_bg_white, R.string.sig_bg_dark, R.string.sig_bg_checker).forEachIndexed { i, l ->
-                SButton(stringResource(l), { bg = i }, selected = bg == i)
+                SButton(stringResource(l), { bg = i }, Modifier.weight(1f), selected = bg == i)
             }
             if (original != null) SButton(stringResource(if (showOriginal) R.string.sig_show_result else R.string.sig_show_original), { showOriginal = !showOriginal }, outlined = true)
         }
@@ -467,16 +467,21 @@ private fun RegionAndRefine(src0: Bitmap, back: () -> Unit, done: () -> Unit, ki
     var quad by remember { mutableStateOf<FloatArray?>(null) }
     var cands by remember { mutableStateOf<List<IntArray>>(emptyList()) }
     var region by remember { mutableStateOf<Bitmap?>(null) }
+    // 1.2.7: printed words in the source (from on-device text recognition) — never part of a signature
+    var printed by remember { mutableStateOf<List<IntArray>>(emptyList()) }
     LaunchedEffect(src) {
+        val k = min(1f, 1400f / max(src.width, src.height))
+        val small = withContext(Dispatchers.Default) {
+            Bitmap.createScaledBitmap(src, max(1, (src.width * k).roundToInt()), max(1, (src.height * k).roundToInt()), true)
+        }
+        val hint = io.github.karlagathon.signumpdf.sign.SigHints.of(small)
         val (cs, w, h) = withContext(Dispatchers.Default) {
-            val k = min(1f, 900f / max(src.width, src.height))
-            val small = Bitmap.createScaledBitmap(src, max(1, (src.width * k).roundToInt()), max(1, (src.height * k).roundToInt()), true)
             val px = IntArray(small.width * small.height); small.getPixels(px, 0, small.width, 0, 0, small.width, small.height)
-            // 1.2.6 G02: the same ranking as the scan suggestion (whole signature, handwriting before print)
-            val ranked = io.github.karlagathon.signumpdf.sign.SigDetect.rank(px, small.width, small.height)
-                .ifEmpty { SigExtract.candidates(px, small.width, small.height) }
+            // 1.2.7: only handwriting is suggested — never printed letters (no fallback to "any dark block")
+            val ranked = io.github.karlagathon.signumpdf.sign.SigDetect.rank(px, small.width, small.height, hint = hint)
             Triple(ranked.map { r -> IntArray(4) { (r[it] / k).roundToInt() } }, src.width, src.height)
         }
+        printed = hint.printed.map { r -> IntArray(4) { (r[it] / k).roundToInt() } }
         cands = (listOfNotNull(initial) + cs).distinctBy { it.toList() }
         val first = cands.firstOrNull() ?: intArrayOf(w / 8, h / 3, w * 7 / 8, h * 2 / 3)
         quad = rectQuad(first)
@@ -544,7 +549,7 @@ private fun RegionAndRefine(src0: Bitmap, back: () -> Unit, done: () -> Unit, ki
             SButton(stringResource(R.string.next), {
                 val q = quad ?: return@SButton
                 App.launchBusy(App.str(R.string.loading)) {
-                    region = withContext(Dispatchers.Default) { cut(src, q) }
+                    region = withContext(Dispatchers.Default) { cut(src, q, printed) }
                 }
             }, Modifier.weight(1f).testTag("sig_region_next"), enabled = quad != null, outlined = false)
         }
@@ -556,11 +561,13 @@ private fun rectQuad(r: IntArray) = floatArrayOf(r[0].toFloat(), r[1].toFloat(),
 private fun rotate(b: Bitmap, deg: Float): Bitmap = Bitmap.createBitmap(b, 0, 0, b.width, b.height, android.graphics.Matrix().apply { postRotate(deg) }, true)
 
 /** the quad straightened to a rectangle (perspective corrected), size from its edge lengths */
-private fun cut(src: Bitmap, q: FloatArray): Bitmap {
+private fun cut(src: Bitmap, q: FloatArray, printed: List<IntArray> = emptyList()): Bitmap {
     fun d(a: Int, b: Int) = kotlin.math.hypot(q[2 * a] - q[2 * b], q[2 * a + 1] - q[2 * b + 1])
     var ow = max(d(0, 1), d(3, 2)).roundToInt().coerceAtLeast(8); var oh = max(d(0, 3), d(1, 2)).roundToInt().coerceAtLeast(8)
     val k = min(1f, SigExtract.MAX_SIDE.toFloat() / max(ow, oh)); ow = (ow * k).roundToInt().coerceAtLeast(8); oh = (oh * k).roundToInt().coerceAtLeast(8)
     val px = IntArray(src.width * src.height); src.getPixels(px, 0, src.width, 0, 0, src.width, src.height)
+    // 1.2.7: a printed label inside the chosen area ("POTPIS / SIGNATURE") is left out of the signature
+    for (b in printed) for (y in max(0, b[1] - 2) until min(src.height, b[3] + 2)) for (x in max(0, b[0] - 2) until min(src.width, b[2] + 2)) px[y * src.width + x] = -1
     val out = SigExtract.warp(px, src.width, src.height, q, ow, oh)
     return Bitmap.createBitmap(out, ow, oh, Bitmap.Config.ARGB_8888)
 }
@@ -624,13 +631,16 @@ private fun RefineScreen(region: Bitmap, back: () -> Unit, done: () -> Unit, kin
             result?.issues?.takeIf { it.isNotEmpty() }?.let { iss ->
                 Text(iss.map { stringResource(issueRes(it)) }.joinToString("\n"), color = c.error, modifier = Modifier.testTag("sig_issues"))
             }
-            Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.horizontalScroll(rememberScrollState())) {
-                SButton(stringResource(R.string.sig_brush_off), { brush = 0 }, selected = brush == 0)
-                SButton(stringResource(R.string.sig_brush_restore), { brush = 1 }, selected = brush == 1)
-                SButton(stringResource(R.string.sig_brush_erase), { brush = 2 }, selected = brush == 2)
-                SButton(stringResource(R.string.undo), { edits.removeLastOrNull()?.let { undone.add(it) } }, enabled = edits.isNotEmpty(), outlined = true)
-                SButton(stringResource(R.string.redo), { undone.removeLastOrNull()?.let { edits.add(it) } }, enabled = undone.isNotEmpty(), outlined = true)
-                SButton(stringResource(R.string.reset), { edits.clear(); undone.clear(); opt = SigExtract.Options() }, outlined = true)
+            // 1.2.7: two rows of equal buttons that fit any screen (no "Poništi" cut off at the edge)
+            Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.fillMaxWidth()) {
+                SButton(stringResource(R.string.sig_brush_off), { brush = 0 }, Modifier.weight(1f), selected = brush == 0)
+                SButton(stringResource(R.string.sig_brush_restore), { brush = 1 }, Modifier.weight(1f), selected = brush == 1)
+                SButton(stringResource(R.string.sig_brush_erase), { brush = 2 }, Modifier.weight(1f), selected = brush == 2)
+            }
+            Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.fillMaxWidth().padding(top = 6.dp)) {
+                SButton(stringResource(R.string.undo), { edits.removeLastOrNull()?.let { undone.add(it) } }, Modifier.weight(1f), enabled = edits.isNotEmpty(), outlined = true)
+                SButton(stringResource(R.string.redo), { undone.removeLastOrNull()?.let { edits.add(it) } }, Modifier.weight(1f), enabled = undone.isNotEmpty(), outlined = true)
+                SButton(stringResource(R.string.reset), { edits.clear(); undone.clear(); opt = SigExtract.Options() }, Modifier.weight(1f), outlined = true)
             }
             Text(stringResource(R.string.sig_cleanup, (opt.cleanup * 100).roundToInt()), color = c.text2)
             Slider(opt.cleanup, { opt = opt.copy(cleanup = it) }, valueRange = 0f..1f, colors = sliderColors())

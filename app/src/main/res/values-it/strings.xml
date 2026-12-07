@@ -876,7 +876,6 @@
     <string name="scan_continue">Continua la scansione</string>
     <string name="scan_finish">Termina la scansione</string>
     <string name="scan_front_only">Solo fronte</string>
-    <string name="scan_crop_title">Trascina i quattro angoli sui bordi della pagina</string>
     <string name="scan_discard">Scarta scansione</string>
     <string name="scan_filters">Filtri</string>
     <string name="scan_keep_scanning">Mantieni le pagine</string>
@@ -1400,7 +1399,6 @@
     <string name="scan_look_photo">Foto</string>
     <string name="scan_look_strength">Intensità: %1$d %%</string>
     <string name="scan_layout_paper">Formato carta</string>
-    <string name="scan_paper_fit">Come scansionato</string>
     <string name="scan_paper_letter">Letter</string>
     <string name="scan_paper_legal">Legal</string>
     <string name="scan_layout_orientation">Orientamento</string>
@@ -1511,4 +1509,21 @@
     <string name="versions_none">Ancora nessuna versione precedente. Ne viene conservata una ogni volta che salvi le modifiche sull’originale.</string>
     <string name="versions_open_copy">Apri come copia</string>
     <string name="versions_hint">Le ultime %1$d versioni restano solo su questo telefono. Una versione si apre come copia separata; l’originale non viene mai sostituito.</string>
+    <string name="scan_kind_passport">Passaporto</string>
+    <string name="scan_card_fit">Posiziona la carta nella cornice</string>
+    <string name="scan_passport_fit">Posiziona la pagina con la foto del passaporto nella cornice</string>
+    <string name="scan_card_skip_back">Nessun retro</string>
+    <string name="scan_sig_found_many">Trovate %1$d firme. Salvarne una nelle tue firme?</string>
+    <string name="scan_fmt_auto">Automatico</string>
+    <string name="scan_fmt_auto_sub">Il formato segue la scansione</string>
+    <string name="scan_fmt_a4_sub">210 × 297 mm · il formato comune</string>
+    <string name="scan_fmt_a3_sub">297 × 420 mm · grande</string>
+    <string name="scan_fmt_a5_sub">148 × 210 mm · piccolo</string>
+    <string name="scan_fmt_letter_sub">216 × 279 mm · USA</string>
+    <string name="scan_fmt_legal_sub">216 × 356 mm · USA</string>
+    <string name="scan_fmt_id_sub">85,6 × 54 mm · fronte e retro su una pagina</string>
+    <string name="scan_fmt_passport_sub">125 × 88 mm · pagina con foto, dimensioni reali</string>
+    <string name="scan_fmt_more">Altri formati</string>
+    <string name="scan_crop_title">Trascina i quattro angoli sui bordi del documento</string>
+    <string name="scan_paper_fit">Automatico</string>
 </resources>

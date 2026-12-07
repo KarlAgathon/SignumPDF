@@ -876,7 +876,6 @@
     <string name="scan_continue">Настави скенирање</string>
     <string name="scan_finish">Заврши скенирање</string>
     <string name="scan_front_only">Само предња страна</string>
-    <string name="scan_crop_title">Повуци четири угла на ивице папира</string>
     <string name="scan_discard">Одбаци скенирање</string>
     <string name="scan_filters">Филтери</string>
     <string name="scan_keep_scanning">Задржи странице</string>
@@ -1400,7 +1399,6 @@
     <string name="scan_look_photo">Фотографија</string>
     <string name="scan_look_strength">Јачина: %1$d %%</string>
     <string name="scan_layout_paper">Величина папира</string>
-    <string name="scan_paper_fit">Као скенирано</string>
     <string name="scan_paper_letter">Letter</string>
     <string name="scan_paper_legal">Legal</string>
     <string name="scan_layout_orientation">Оријентација</string>
@@ -1511,4 +1509,21 @@
     <string name="versions_none">Још нема ранијих верзија. Верзија се чува сваки пут кад сачуваш измене у оригинал.</string>
     <string name="versions_open_copy">Отвори као копију</string>
     <string name="versions_hint">Последњих %1$d верзија чува се само на овом телефону. Верзија се отвара као засебна копија; оригинал се никад не мења.</string>
+    <string name="scan_kind_passport">Пасош</string>
+    <string name="scan_card_fit">Ставите картицу у оквир</string>
+    <string name="scan_passport_fit">Ставите страницу пасоша са сликом у оквир</string>
+    <string name="scan_card_skip_back">Нема задње стране</string>
+    <string name="scan_sig_found_many">Пронађено потписа: %1$d. Сачувати један у ваше потписе?</string>
+    <string name="scan_fmt_auto">Аутоматски</string>
+    <string name="scan_fmt_auto_sub">Величина странице према скену</string>
+    <string name="scan_fmt_a4_sub">210 × 297 mm · уобичајена</string>
+    <string name="scan_fmt_a3_sub">297 × 420 mm · велика</string>
+    <string name="scan_fmt_a5_sub">148 × 210 mm · мала</string>
+    <string name="scan_fmt_letter_sub">216 × 279 mm · САД</string>
+    <string name="scan_fmt_legal_sub">216 × 356 mm · САД</string>
+    <string name="scan_fmt_id_sub">85,6 × 54 mm · предња и задња страна на једној страници</string>
+    <string name="scan_fmt_passport_sub">125 × 88 mm · страница са сликом, стварна величина</string>
+    <string name="scan_fmt_more">Остале величине</string>
+    <string name="scan_crop_title">Превуците четири угла на ивице документа</string>
+    <string name="scan_paper_fit">Аутоматски</string>
 </resources>

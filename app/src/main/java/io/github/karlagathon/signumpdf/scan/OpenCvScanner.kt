@@ -34,9 +34,11 @@ internal object OpenCvScanner {
         val goodQuality get() = quality == Quality.READY
     }
 
-    enum class Profile(val minArea: Double, val aspectLimit: Double) {
-        DOCUMENT(0.055, 8.0), CARD(0.025, 3.2), BOOK(0.055, 4.0),
-        WHITEBOARD(0.055, 7.0), BUSINESS(0.025, 4.0)
+    /** [aspect]: 1.2.7 — the long/short side ratio an ID card (85.6 × 54, 1.59) or passport page (125 × 88, 1.42)
+     *  must have; a half card, the photo box or a hologram never passes as the card */
+    enum class Profile(val minArea: Double, val aspectLimit: Double, val aspect: ClosedFloatingPointRange<Double>? = null) {
+        DOCUMENT(0.055, 8.0), CARD(0.025, 3.2, 1.36..1.86), BOOK(0.055, 4.0),
+        WHITEBOARD(0.055, 7.0), BUSINESS(0.025, 4.0, 1.30..2.05), PASSPORT(0.03, 2.2, 1.22..1.68)
     }
 
     /** RGB is optional for existing grayscale callers. All coordinates use the upright image.
@@ -90,6 +92,16 @@ internal object OpenCvScanner {
                 Imgproc.morphologyEx(edge,edge,Imgproc.MORPH_CLOSE,kernel)
                 collect(edge)
             }
+            // 1.2.7: a grey or silver card on white, under a strong lamp — local contrast first, so a faint card edge
+            // still becomes a contour (cards and passports only; pages keep the faster path)
+            if (profile.aspect != null) {
+                val local=m.mat()
+                val clahe=Imgproc.createCLAHE(3.0,Size(8.0,8.0))
+                try { clahe.apply(smooth,local) } finally { clahe.collectGarbage() }
+                Imgproc.Canny(local,edge,8.0,24.0)
+                Imgproc.morphologyEx(edge,edge,Imgproc.MORPH_CLOSE,kernel)
+                collect(edge)
+            }
             // Region proposals can close gaps when an outline is not a continuous Canny contour.
             Imgproc.threshold(broad,edge,0.0,255.0,Imgproc.THRESH_BINARY or Imgproc.THRESH_OTSU)
             Imgproc.morphologyEx(edge,edge,Imgproc.MORPH_CLOSE,kernel)
@@ -100,6 +112,8 @@ internal object OpenCvScanner {
             var best = 0.0
             var winner: FloatArray? = null
             val scored = ArrayList<Pair<FloatArray, Double>>()
+            // 1.2.7: unexpanded candidates, for the "whole object, not an inner part" rule
+            val raw = ArrayList<Pair<FloatArray, Double>>()
             val minDimension = min(w,h).toDouble()
             val band = (minDimension*0.016).coerceIn(3.0,24.0)
             fun value(channel: ByteArray, x: Double, y: Double): Int =
@@ -139,6 +153,7 @@ internal object OpenCvScanner {
                         val height=(lengths[1]+lengths[3])/2
                         val aspect=max(width,height)/min(width,height)
                         if (aspect > profile.aspectLimit) continue
+                        if (profile.aspect != null && aspect !in profile.aspect) continue
                         val area=abs(ordered.indices.sumOf { k ->
                             val a=ordered[k]; val b=ordered[(k+1)%4]
                             a.x*b.y-b.x*a.y
@@ -211,11 +226,14 @@ internal object OpenCvScanner {
                         val centerDistance=hypot(cx/w-0.5,cy/h-0.5)
                         val centerWeight=(1.0-centerDistance*0.85).coerceAtLeast(0.45)
                         val shapeWeight=1.0-worstAngle*0.25
-                        val profileWeight=if (profile==Profile.CARD || profile==Profile.BUSINESS)
-                            1.0-0.15*abs(aspect-1.6).coerceAtMost(2.0) else 1.0
+                        val profileWeight=when (profile) {
+                            Profile.CARD, Profile.BUSINESS -> 1.0-0.15*abs(aspect-1.59).coerceAtMost(2.0)
+                            Profile.PASSPORT -> 1.0-0.15*abs(aspect-1.42).coerceAtMost(2.0)
+                            else -> 1.0
+                        }
                         val score=(if(strong) 1.0 else 0.78)*(sideScores.average()*0.72+sideScores.min()*0.28)*
                             centerWeight*shapeWeight*profileWeight*(0.70+0.30*sqrt(area))
-                        if (score > 0.3) scored.add(q to score)
+                        if (score > 0.3) { scored.add(q to score); raw.add(q to score) }
                         if (score > best) {
                             best=score
                             // Slight outward allowance protects small text near the true paper edge.
@@ -262,7 +280,7 @@ internal object OpenCvScanner {
                 // Reuse the existing independent line/region detector as an additional
                 // proposal, but do not bypass the four-sided colour/luminance checks.
                 val legacyKind=when(profile) {
-                    Profile.CARD, Profile.BUSINESS -> QuadDetector.Kind.CARD
+                    Profile.CARD, Profile.BUSINESS, Profile.PASSPORT -> QuadDetector.Kind.CARD
                     Profile.BOOK -> QuadDetector.Kind.BOOK
                     else -> QuadDetector.Kind.DOCUMENT
                 }
@@ -310,6 +328,7 @@ internal object OpenCvScanner {
                 contours.addAll(proposed)
                 rankCandidates(weak=true)
             }
+            if (winner != null) winner = CropDecision.outermost(winner!!, best, raw)
             val q = winner ?: return@use Detection(null, Quality.NO_BOUNDARY, null)
             // Measure and fingerprint the page itself after rectification, independently of the background.
             val flat = warp(image,q,160,192,m)

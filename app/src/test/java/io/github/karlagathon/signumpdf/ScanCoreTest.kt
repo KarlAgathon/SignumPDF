@@ -148,7 +148,11 @@ class ScanCoreTest {
         gate.captured(page)
         repeat(5) { org.junit.Assert.assertFalse(gate.canCapture(occlusion, stable = false)) }
         repeat(8) { org.junit.Assert.assertFalse(gate.canCapture(page, stable = true)) }
-        repeat(5) { org.junit.Assert.assertFalse(gate.canCapture(null, stable = false)) }
+        // 1.2.7: a short flicker of the outline (busy background) is not "taken away" …
+        repeat(6) { org.junit.Assert.assertFalse(gate.canCapture(null, stable = false)) }
+        org.junit.Assert.assertFalse(gate.canCapture(page, stable = true))
+        // … about two seconds without the page are
+        repeat(12) { org.junit.Assert.assertFalse(gate.canCapture(null, stable = false)) }
         assertTrue(gate.canCapture(page, stable = true))
     }
 

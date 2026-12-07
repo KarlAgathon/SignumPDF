@@ -876,7 +876,6 @@
     <string name="scan_continue">Продължаване на сканирането</string>
     <string name="scan_finish">Завършване на сканирането</string>
     <string name="scan_front_only">Само лицевата страна</string>
-    <string name="scan_crop_title">Плъзнете четирите ъгъла върху краищата на страницата</string>
     <string name="scan_discard">Отхвърляне на сканирането</string>
     <string name="scan_filters">Филтри</string>
     <string name="scan_keep_scanning">Запазване на страниците</string>
@@ -1400,7 +1399,6 @@
     <string name="scan_look_photo">Снимка</string>
     <string name="scan_look_strength">Сила: %1$d %%</string>
     <string name="scan_layout_paper">Размер на хартията</string>
-    <string name="scan_paper_fit">Както е сканирано</string>
     <string name="scan_paper_letter">Letter</string>
     <string name="scan_paper_legal">Legal</string>
     <string name="scan_layout_orientation">Ориентация</string>
@@ -1511,4 +1509,21 @@
     <string name="versions_none">Още няма предишни версии. Версия се пази всеки път, когато запазите промени върху оригинала.</string>
     <string name="versions_open_copy">Отвори като копие</string>
     <string name="versions_hint">Последните %1$d версии се пазят само на този телефон. Версията се отваря като отделно копие; оригиналът никога не се заменя.</string>
+    <string name="scan_kind_passport">Паспорт</string>
+    <string name="scan_card_fit">Поставете картата в рамката</string>
+    <string name="scan_passport_fit">Поставете страницата на паспорта със снимката в рамката</string>
+    <string name="scan_card_skip_back">Без гръб</string>
+    <string name="scan_sig_found_many">Намерени подписи: %1$d. Да се запази ли един в подписите ви?</string>
+    <string name="scan_fmt_auto">Автоматично</string>
+    <string name="scan_fmt_auto_sub">Размерът на страницата следва сканирането</string>
+    <string name="scan_fmt_a4_sub">210 × 297 mm · обичайният</string>
+    <string name="scan_fmt_a3_sub">297 × 420 mm · голям</string>
+    <string name="scan_fmt_a5_sub">148 × 210 mm · малък</string>
+    <string name="scan_fmt_letter_sub">216 × 279 mm · САЩ</string>
+    <string name="scan_fmt_legal_sub">216 × 356 mm · САЩ</string>
+    <string name="scan_fmt_id_sub">85,6 × 54 mm · лице и гръб на една страница</string>
+    <string name="scan_fmt_passport_sub">125 × 88 mm · страница със снимка, реален размер</string>
+    <string name="scan_fmt_more">Други размери</string>
+    <string name="scan_crop_title">Плъзнете четирите ъгъла до краищата на документа</string>
+    <string name="scan_paper_fit">Автоматично</string>
 </resources>

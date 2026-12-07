@@ -236,9 +236,10 @@ fun SButton(
         if (shown != null) {
             Icon(shown, null, tint = iconTint, modifier = Modifier.size(20.dp)); Spacer(Modifier.width(8.dp))
         }
-        Text(text, color = tint, style = MaterialTheme.typography.labelLarge.copy(
-            lineBreak = androidx.compose.ui.text.style.LineBreak.Heading, hyphens = androidx.compose.ui.text.style.Hyphens.None),
-            textAlign = TextAlign.Center, maxLines = 2)
+        // 1.2.7: with large system text a word never breaks in the middle ("Prov-idna"): it gets a little smaller
+        androidx.compose.runtime.CompositionLocalProvider(androidx.compose.material3.LocalTextStyle provides MaterialTheme.typography.labelLarge) {
+            AdaptiveLabel(text, tint, Modifier.weight(1f, fill = false), maxSp = MaterialTheme.typography.labelLarge.fontSize.value, minSp = 10f)
+        }
     }
 }
 

@@ -1,3 +1,32 @@
+SIGNUM PDF 1.2.7 (versionCode 25) – urgent scanner update over 1.2.6 (same SIGNUM key, data kept). Owner's 1.2.7 list
+and the user report of 07.12.2026 (Croatian ID card on a red book: half card, duplicate pictures, no "turn the card").
+
+SCANNER (P0)
+- Cause found by comparing 1.2.5/1.2.6: after the front of a card the scanner waited only ~0.5 s of "no outline" before it
+  accepted the same card again (an outline flickering on a busy background) -> pages 1-5 of one side. Now ~2 s, 4 clearly
+  different frames, and hand shake never counts as a new page for ID documents.
+- 1.2.6 opened the corner editor on automatic shots too and raised exposure in steps (outline jumping): both reverted.
+- Scan format "ID card" / "Passport" now sets the camera mode (before: only the PDF page size). New Passport mode.
+- Transparent card-/passport-shaped guide frame; a manual shot without an outline uses the guide (refined to the edges).
+- ID/passport outline must have the document's aspect ratio; an inner rectangle (bright half, photo box, hologram)
+  never wins over the whole object around it (at most ~2.8x larger, never the book underneath).
+- ID card: front -> "Turn the card over" -> back -> one page; "No back side" button.
+- Cards: local-contrast (CLAHE) edge pass for grey/silver cards on white under strong light.
+SIGNATURES (P0)
+- New detector: stroke black-hat (any pen colour, white paper, grey card, bank-card strip), table rules removed, photos
+  and textures rejected, lines of writing scored print vs handwriting; all signatures of a form returned.
+- On-device text recognition (offline ML Kit): confidently read words are masked, "Signature/Potpis/Unterschrift..."
+  labels point to the signature; printed labels are left out of the extracted signature.
+- "Signature from a document" no longer falls back to any dark block (printed letters).
+UI
+- Scan format: Automatic first, icons + short descriptions, rare paper sizes under "More sizes".
+- Filter hint card replaced by a small pulsing dot on the Filter button until filters are opened once.
+- Large system text: buttons shrink instead of breaking words; camera title/Done never split; crop and signature
+  refine buttons laid out to fit.
+- Reader: pinch zoom no longer enlarges the neighbouring page into view.
+- Croatian: Resetiraj, Prozirna, Odaberite, ponovno, je li.
+Not tested physically (emulator only): camera, real cards, signatures on real documents.
+
 SIGNUM PDF 1.2.5 (versionCode 23) – TEST build, update over 1.2.4 (same SIGNUM key, data kept). Not Stable until the
 owner's phone tests and approval are done. Owner's "next update" list of 07.12.2026.
 

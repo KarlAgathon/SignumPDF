@@ -876,7 +876,6 @@
     <string name="scan_continue">Fortsæt scanning</string>
     <string name="scan_finish">Afslut scanning</string>
     <string name="scan_front_only">Kun forside</string>
-    <string name="scan_crop_title">Træk de fire hjørner hen på sidens kanter</string>
     <string name="scan_discard">Kassér scanning</string>
     <string name="scan_filters">Filtre</string>
     <string name="scan_keep_scanning">Behold siderne</string>
@@ -1400,7 +1399,6 @@
     <string name="scan_look_photo">Foto</string>
     <string name="scan_look_strength">Styrke: %1$d %%</string>
     <string name="scan_layout_paper">Papirstørrelse</string>
-    <string name="scan_paper_fit">Som scannet</string>
     <string name="scan_paper_letter">Letter</string>
     <string name="scan_paper_legal">Legal</string>
     <string name="scan_layout_orientation">Retning</string>
@@ -1511,4 +1509,21 @@
     <string name="versions_none">Ingen tidligere versioner endnu. Der gemmes en version, hver gang du gemmer ændringer over originalen.</string>
     <string name="versions_open_copy">Åbn som kopi</string>
     <string name="versions_hint">De seneste %1$d versioner gemmes kun på denne telefon. En version åbnes som en separat kopi; originalen erstattes aldrig.</string>
+    <string name="scan_kind_passport">Pas</string>
+    <string name="scan_card_fit">Læg kortet inden for rammen</string>
+    <string name="scan_passport_fit">Læg passets billedside inden for rammen</string>
+    <string name="scan_card_skip_back">Ingen bagside</string>
+    <string name="scan_sig_found_many">%1$d underskrifter fundet. Gem én blandt dine underskrifter?</string>
+    <string name="scan_fmt_auto">Automatisk</string>
+    <string name="scan_fmt_auto_sub">Sidestørrelsen følger scanningen</string>
+    <string name="scan_fmt_a4_sub">210 × 297 mm · den almindelige</string>
+    <string name="scan_fmt_a3_sub">297 × 420 mm · stor</string>
+    <string name="scan_fmt_a5_sub">148 × 210 mm · lille</string>
+    <string name="scan_fmt_letter_sub">216 × 279 mm · USA</string>
+    <string name="scan_fmt_legal_sub">216 × 356 mm · USA</string>
+    <string name="scan_fmt_id_sub">85,6 × 54 mm · for- og bagside på én side</string>
+    <string name="scan_fmt_passport_sub">125 × 88 mm · billedside, ægte størrelse</string>
+    <string name="scan_fmt_more">Flere størrelser</string>
+    <string name="scan_crop_title">Træk de fire hjørner til dokumentets kanter</string>
+    <string name="scan_paper_fit">Automatisk</string>
 </resources>
