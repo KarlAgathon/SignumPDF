@@ -1,5 +1,6 @@
 package io.github.karlagathon.signumpdf.ui.settings
 
+import androidx.compose.ui.Alignment
 import androidx.compose.material3.Icon
 import androidx.compose.foundation.background
 import androidx.compose.ui.draw.clip
