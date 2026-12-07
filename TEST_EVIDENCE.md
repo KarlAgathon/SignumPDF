@@ -1,3 +1,19 @@
+# SIGNUM 1.2.4 evidence (run 200, commit b2b09ba, laptop runner)
+
+| Gate | Result |
+|---|---|
+| Unit / engine tests (incl. Unicode124Test, SigExtractTest, Scan124Test) | PASS |
+| Independent PDFium check, no system fonts (tools/verify_unicode_outputs.py) | every character visible in all SIGNUM outputs; unfixed U1/U3 still show the defect (check is sensitive) |
+| pypdf form reader check | PASS |
+| Lint | 0 errors |
+| Emulator API 34 | 45 / 46 – the one failure is Release111Test.g ("Failed to inject touch input", emulator input flake; same code passed in run 199) |
+| Android PdfRenderer on the emulator (Release124UnicodeTest a) | U1 8/21, U2 14/21, U3 47/54 characters blank without SIGNUM's fallback; 0 blank in SIGNUM's view; owner fixture 0/61 |
+| Toolbar labels, 18 locales × 320/360 dp × font 1.0/1.3 | 0 mid-word breaks (run 193 found 4 in ru/bg, fixed) |
+| Drawn signature → library | real RGBA PNG, transparent corners, strokes kept |
+| Upgrade 1.2.3 (run 191 TEST build) → 1.2.4 | OK, plus all older baselines |
+| Performance (emulator) | 120 pages open 945 ms, jump through all 1743 ms; cold start 1.2.3 ≈1.08–1.16 s vs 1.2.4 ≈1.02–1.13 s, PSS ≈33 MB both |
+| APK | `C:\SIGNUM-builds\run-200\SIGNUM-PDF-v1.2.4-TEST.apk`, SHA-256 0f375c2b686006cb0de3b70002b81b979d7a05c6d6edd63658bb2dc5eef053a7 |
+
 # SIGNUM 1.2.3 – Mandatory Completion evidence (run 191, commit 0827877, laptop runner)
 
 | Gate | Result |

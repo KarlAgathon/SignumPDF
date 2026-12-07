@@ -1,3 +1,40 @@
+SIGNUM PDF 1.2.4 (versionCode 22) – TEST build, update over 1.2.3 (same SIGNUM key, data kept). Not Stable until the
+owner's phone tests, the Adobe comparison and approval are done.
+
+FIXED (P0)
+- Letters such as č, ć, đ, Cyrillic and others no longer disappear. PDFs whose fonts are not embedded were drawn by
+  Android's PDF renderer with small built-in fonts that only contain Western letters; SIGNUM now gives such fonts a
+  full Unicode font for viewing (the document itself is not changed).
+- Typing into form fields keeps every character: when the field's font cannot show a letter, an embedded Unicode
+  font is used. Nothing is replaced with "?" or spaces, nothing is transliterated.
+- A replaced form value no longer stays visible under the new one.
+- Form fields that only had a value (no picture of it) are now shown with their value, as in Acrobat.
+- Arabic text written into PDFs is joined correctly and in right-to-left order.
+- Editing an original text line could address the wrong line in some PDFs – fixed.
+- The bottom toolbar no longer breaks words in the middle ("Uređivanje"), in all 18 languages.
+
+SIGNATURES
+- Create a signature in five ways: Draw, Scan, From a document (photo, picture or a page of a PDF), Type (11
+  handwriting fonts) and Import picture.
+- Draw: thickness, colour, opacity and smooth lines – before and after drawing; undo / redo; drawn signatures can be
+  edited again later.
+- Scan / From a document: choose the area (corners, perspective), SIGNUM separates the ink from the paper and keeps
+  a transparent background; check it on white, dark and transparent background, refine with Restore / Erase, and see
+  warnings when the result may be incomplete (blurred, glare, faint ink, printed text over the signature).
+- Saved signatures: edit, duplicate, rename, set as default, delete. Existing signatures are kept.
+- A drawn or scanned signature is a picture, not a digital signature.
+
+SCANNER
+- Only the SIGNUM scanner (the Google scanner was removed).
+- New looks: Document colour, No shadow, High contrast, Receipt, Handwriting, Whiteboard, Photo – with a strength
+  slider, besides brightness and contrast. The original photo is always kept.
+- Page layout for the PDF: As scanned, A4, A3, A5, Letter, Legal, ID card (85.6 × 54 mm), Passport (125 × 88 mm);
+  automatic, portrait or landscape; margin; real size – an ID card on A4 prints 1:1.
+
+OTHER
+- Memory is given back when Android asks for it (page pictures, signature previews).
+- Diagnostics name unsupported PDF operations with fixed codes – never content or field names.
+
 SIGNUM PDF 1.2.3 (versionCode 21) – CANDIDATE, update over 1.2.2 (same SIGNUM key, data kept). Not Stable until
 all gates pass: real-phone checks, scanner samples, native language review and owner approval.
 
