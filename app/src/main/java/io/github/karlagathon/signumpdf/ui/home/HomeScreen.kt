@@ -430,7 +430,8 @@ private fun FavThumb(r: RecentDoc, modifier: Modifier) {
     val c = LocalSignum.current
     val ctx = LocalContext.current
     val bmp by androidx.compose.runtime.produceState(favCache.get(r.uri), r.uri) {
-        if (value == null) value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+        val cached = value
+        value = cached ?: kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
             runCatching {
                 val pfd = r.path?.let { java.io.File(it) }?.takeIf { it.canRead() }
                     ?.let { android.os.ParcelFileDescriptor.open(it, android.os.ParcelFileDescriptor.MODE_READ_ONLY) }

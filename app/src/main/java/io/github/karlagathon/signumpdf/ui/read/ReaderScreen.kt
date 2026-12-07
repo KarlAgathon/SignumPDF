@@ -170,8 +170,7 @@ private fun ReaderPage(renderer: io.github.karlagathon.signumpdf.pdf.PageRendere
     BoxWithConstraints(modifier.background(Color.White)) {
         val wPx = with(LocalDensity.current) { maxWidth.toPx() }.roundToInt().coerceIn(200, 2400)
         val bmp by produceState<Bitmap?>(renderer?.cachedClosest(index, wPx), renderer, index, wPx) {
-            val r = renderer ?: return@produceState
-            value = r.render(index, wPx, (wPx * geom.height / geom.width.coerceAtLeast(1f)).roundToInt())
+            value = renderer?.render(index, wPx, (wPx * geom.height / geom.width.coerceAtLeast(1f)).roundToInt()) ?: value
         }
         bmp?.let { Image(it.asImageBitmap(), null, Modifier.fillMaxSize(), contentScale = ContentScale.Fit, colorFilter = filter) }
     }
