@@ -26,14 +26,23 @@ object DocCornerModel {
 
     private fun session(): OrtSession? {
         if (failed) return null
-        session?.let { return it }
-        return synchronized(this) {
-            session ?: runCatching {
-                val bytes = io.github.karlagathon.signumpdf.App.appCtx.assets.open("models/doccornernet_lean.onnx").use { it.readBytes() }
-                val env = OrtEnvironment.getEnvironment()
-                val options = OrtSession.SessionOptions().apply { setIntraOpNumThreads(2) }
-                env.createSession(bytes, options)
-            }.onFailure { failed = true }.getOrNull().also { session = it }
+        val ready = session
+        if (ready != null) return ready
+        synchronized(this) {
+            val again = session
+            if (again != null) return again
+            return try {
+                val bytes: ByteArray = io.github.karlagathon.signumpdf.ui.App.appCtx.assets.open("models/doccornernet_lean.onnx").use { it.readBytes() }
+                val env: OrtEnvironment = OrtEnvironment.getEnvironment()
+                val options = OrtSession.SessionOptions()
+                options.setIntraOpNumThreads(2)
+                val created: OrtSession = env.createSession(bytes, options)
+                session = created
+                created
+            } catch (t: Throwable) {
+                failed = true
+                null
+            }
         }
     }
 
@@ -61,23 +70,34 @@ object DocCornerModel {
 
     fun detect(rgb: IntArray, w: Int, h: Int): Result? {
         if (w < 32 || h < 32 || rgb.size != w * h) return null
-        val s = session() ?: return null
-        return runCatching {
-            val env = OrtEnvironment.getEnvironment()
-            OnnxTensor.createTensor(env, FloatBuffer.wrap(input(rgb, w, h)), longArrayOf(1, SIZE.toLong(), SIZE.toLong(), 3)).use { tensor ->
-                s.run(mapOf(s.inputNames.first() to tensor)).use { out ->
-                    var coords: FloatArray? = null; var logit = 0f
-                    for (entry in out) {
-                        val v = entry.value.value
-                        @Suppress("UNCHECKED_CAST")
-                        val row = (v as? Array<FloatArray>)?.firstOrNull() ?: continue
-                        if (row.size == 8) coords = row else if (row.size == 1) logit = row[0]
-                    }
-                    val c = coords ?: return@use null
-                    Result(FloatArray(8) { c[it].coerceIn(0f, 1f) }, (1.0 / (1.0 + kotlin.math.exp(-logit.toDouble()))).toFloat())
-                }
+        val s: OrtSession = session() ?: return null
+        var tensor: OnnxTensor? = null
+        var out: OrtSession.Result? = null
+        return try {
+            val env: OrtEnvironment = OrtEnvironment.getEnvironment()
+            val shape = longArrayOf(1L, SIZE.toLong(), SIZE.toLong(), 3L)
+            val t: OnnxTensor = OnnxTensor.createTensor(env, FloatBuffer.wrap(input(rgb, w, h)), shape)
+            tensor = t
+            val inputs: Map<String, OnnxTensor> = mapOf(s.inputNames.first() to t)
+            val result: OrtSession.Result = s.run(inputs)
+            out = result
+            var coords: FloatArray? = null
+            var logit = 0f
+            for (i in 0 until result.size()) {
+                val value: Any? = result.get(i).value
+                val rows = value as? Array<*> ?: continue
+                val row = rows.firstOrNull() as? FloatArray ?: continue
+                if (row.size == 8) coords = row else if (row.size == 1) logit = row[0]
             }
-        }.getOrNull()
+            val c = coords
+            if (c == null) null
+            else Result(FloatArray(8) { c[it].coerceIn(0f, 1f) }, (1.0 / (1.0 + kotlin.math.exp(-logit.toDouble()))).toFloat())
+        } catch (t: Throwable) {
+            null
+        } finally {
+            runCatching { out?.close() }
+            runCatching { tensor?.close() }
+        }
     }
 
     /**
