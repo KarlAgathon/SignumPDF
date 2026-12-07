@@ -100,6 +100,8 @@ class SigExtractTest {
         }
     }
 
+    private fun mix(a: Float, ink: Int, b: Int, sh: Int) = (a * ((ink shr sh) and 255) + (1 - a) * ((b shr sh) and 255)).toInt()
+
     private class Score(val recall: Float, val fp: Float, val dot: Float, val halo: Float, val res: SigExtract.Result)
 
     private fun run(name: String, bgKind: String, ink: Int, hw: Float, seed: Long, inkStrength: Float = 1f): Score {
@@ -110,8 +112,7 @@ class SigExtractTest {
         val px = IntArray(W * H) { i ->
             val a = if (bgKind == "blank") 0f else gt[i] * inkStrength
             val b = bg[i]
-            fun mix(sh: Int) = (a * ((ink shr sh) and 255) + (1 - a) * ((b shr sh) and 255)).toInt()
-            rgb(mix(16), mix(8), mix(0))
+            rgb(mix(a, ink, b, 16), mix(a, ink, b, 8), mix(a, ink, b, 0))
         }
         val res = SigExtract.extract(px, W, H)
         val pred = FloatArray(W * H) { (res.alpha[it].toInt() and 255) / 255f }
@@ -197,7 +198,8 @@ class SigExtractTest {
         val strokes = signature(11)
         val gt = mask(strokes, 1.5f)
         val bg = background("white", 12)
-        val px = IntArray(W * H) { i -> val a = gt[i]; val b = bg[i]; fun m(sh: Int) = (a * ((BLUE shr sh) and 255) + (1 - a) * ((b shr sh) and 255)).toInt(); rgb(m(16), m(8), m(0)) }
+        fun m(a: Float, b: Int, sh: Int) = (a * ((BLUE shr sh) and 255) + (1 - a) * ((b shr sh) and 255)).toInt()
+        val px = IntArray(W * H) { i -> rgb(m(gt[i], bg[i], 16), m(gt[i], bg[i], 8), m(gt[i], bg[i], 0)) }
         val c = SigExtract.candidates(px, W, H)
         assertTrue(c.isNotEmpty())
         val best = c.first()
