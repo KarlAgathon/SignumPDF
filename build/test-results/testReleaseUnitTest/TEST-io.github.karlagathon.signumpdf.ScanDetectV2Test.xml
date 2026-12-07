@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.github.karlagathon.signumpdf.ScanDetectV2Test" tests="13" skipped="0" failures="0" errors="0" timestamp="2026-12-07T16:08:49" hostname="ADIHP" time="10.112">
+  <properties/>
+  <testcase name="pageWithShadowOnBlanket" classname="io.github.karlagathon.signumpdf.ScanDetectV2Test" time="0.322"/>
+  <testcase name="pageCutByTheFrame" classname="io.github.karlagathon.signumpdf.ScanDetectV2Test" time="0.327"/>
+  <testcase name="rotatedAndSmallerPages" classname="io.github.karlagathon.signumpdf.ScanDetectV2Test" time="2.062"/>
+  <testcase name="pageOnCarpet" classname="io.github.karlagathon.signumpdf.ScanDetectV2Test" time="0.227"/>
+  <testcase name="pageOnKnittedBlanket" classname="io.github.karlagathon.signumpdf.ScanDetectV2Test" time="0.244"/>
+  <testcase name="idCardOnBlanket" classname="io.github.karlagathon.signumpdf.ScanDetectV2Test" time="0.266"/>
+  <testcase name="pageOnLightDeskLowContrast" classname="io.github.karlagathon.signumpdf.ScanDetectV2Test" time="0.211"/>
+  <testcase name="whiteboard" classname="io.github.karlagathon.signumpdf.ScanDetectV2Test" time="0.277"/>
+  <testcase name="emptyBackgroundsAreNotDocuments" classname="io.github.karlagathon.signumpdf.ScanDetectV2Test" time="5.14"/>
+  <testcase name="pageOnCheckedCloth" classname="io.github.karlagathon.signumpdf.ScanDetectV2Test" time="0.219"/>
+  <testcase name="idCardOnCarpet" classname="io.github.karlagathon.signumpdf.ScanDetectV2Test" time="0.303"/>
+  <testcase name="pageOnWood" classname="io.github.karlagathon.signumpdf.ScanDetectV2Test" time="0.226"/>
+  <testcase name="smallCardIsRightOrNothing" classname="io.github.karlagathon.signumpdf.ScanDetectV2Test" time="0.288"/>
+  <system-out><![CDATA[doc_shadow: 0.0049694367 conf=1.0504875 112ms
+doc_cut: 0.0055286884 conf=1.6132158 127ms
+rotated: 15 / 15
+doc_carpet: 0.0030070406 conf=1.0732664 87ms
+doc_knit: 0.004741485 conf=1.3251421 86ms
+card_knit: 0.0031359866 conf=1.2261084 108ms
+doc_desk: 0.003305317 conf=1.2335539 83ms
+board: 0.0057585705 conf=1.7095518 115ms
+doc_plaid: 0.012893003 conf=1.3981338 87ms
+card_carpet: 0.0034690723 conf=1.1121902 126ms
+doc_wood: 0.006038416 conf=1.2807094 88ms
+]]></system-out>
+  <system-err><![CDATA[max confidence on empty backgrounds: 0.12431231
+]]></system-err>
+</testsuite>

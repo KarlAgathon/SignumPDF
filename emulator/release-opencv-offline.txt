@@ -1,0 +1,1 @@
+Release OpenCV initialized offline and the camera controls opened.

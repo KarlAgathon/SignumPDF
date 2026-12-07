@@ -1,0 +1,15 @@
+1.2.2 (baseline) cold start #1: 910 ms, total PSS 31394 KB
+1.2.2 (baseline) cold start #2: 957 ms, total PSS 31436 KB
+1.2.2 (baseline) cold start #3: 975 ms, total PSS 31647 KB
+1.2.3 (baseline) cold start #1: 1004 ms, total PSS 33929 KB
+1.2.3 (baseline) cold start #2: 999 ms, total PSS 34709 KB
+1.2.3 (baseline) cold start #3: 981 ms, total PSS 33995 KB
+1.2.4 (baseline) cold start #1: 1017 ms, total PSS 34068 KB
+1.2.4 (baseline) cold start #2: 1010 ms, total PSS 34149 KB
+1.2.4 (baseline) cold start #3: 984 ms, total PSS 34114 KB
+1.2.5 (baseline) cold start #1: 1012 ms, total PSS 35062 KB
+1.2.5 (baseline) cold start #2: 1006 ms, total PSS 35108 KB
+1.2.5 (baseline) cold start #3: 991 ms, total PSS 35078 KB
+1.2.6 cold start #1: 990 ms, total PSS 34551 KB
+1.2.6 cold start #2: 1041 ms, total PSS 34444 KB
+1.2.6 cold start #3: 998 ms, total PSS 34372 KB
