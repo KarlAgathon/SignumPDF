@@ -97,6 +97,9 @@ if [ -n "$RAPK" ]; then
   if [ -f baseline-126/SIGNUM-PDF-v1.2.6-TEST.apk ]; then   # 1.2.7: signed update from the 1.2.6 Stable build
     check_upgrade baseline-126/SIGNUM-PDF-v1.2.6-TEST.apk 1.2.6 "$OUT/upgrade-126.txt"
   fi
+  if [ -f baseline-127/SIGNUM-PDF-v1.2.7-TEST.apk ]; then   # 1.2.8: signed update from the 1.2.7 Stable build
+    check_upgrade baseline-127/SIGNUM-PDF-v1.2.7-TEST.apk 1.2.7 "$OUT/upgrade-127.txt"
+  fi
 fi
 # ---------------------------------------------------------------- 1c) 1.2.3 item 13: cold start + memory, 1.2.2 baseline vs now
 perf_app() {
@@ -118,6 +121,7 @@ if [ -n "$RAPK" ]; then
   [ -f baseline-124/SIGNUM-PDF-v1.2.4-TEST.apk ] && perf_app "1.2.4 (baseline)" baseline-124/SIGNUM-PDF-v1.2.4-TEST.apk
   [ -f baseline-125/SIGNUM-PDF-v1.2.5-TEST.apk ] && perf_app "1.2.5 (baseline)" baseline-125/SIGNUM-PDF-v1.2.5-TEST.apk
   [ -f baseline-126/SIGNUM-PDF-v1.2.6-TEST.apk ] && perf_app "1.2.6 (baseline)" baseline-126/SIGNUM-PDF-v1.2.6-TEST.apk
+  [ -f baseline-127/SIGNUM-PDF-v1.2.7-TEST.apk ] && perf_app "1.2.7 (baseline)" baseline-127/SIGNUM-PDF-v1.2.7-TEST.apk
   perf_app "$TARGET_VERSION" "$RAPK"
 fi
 if [ -n "$RAPK" ]; then
