@@ -189,6 +189,9 @@ private fun straight(f: File, crop: FloatArray, rotation: Int, maxSide: Int, int
     return bmp
 }
 
+/** 1.2.6: a signature spotted on a scanned page — the whole page, the suggested area and a small preview */
+internal class SigFound(val page: Bitmap, val box: IntArray, val thumb: Bitmap)
+
 internal data class ScanRender(val bitmap: Bitmap, val fallback: Boolean, val binary: Boolean)
 
 /** applies a 1.2.4 look to a rendered page (new bitmap; the input is recycled when it is not reused) */
@@ -232,13 +235,23 @@ internal fun renderScanPage(page: ScanPage, maxSide: Int = Int.MAX_VALUE): ScanR
         val internal = page.recipe == 1
         if (internal) check(OpenCvScanner.initialize())
         var source = straight(file, crop, page.rotation, maxSide, internal) ?: return null
+        // 1.2.6 S04: open book pages — straighten the bend, clean a finger from the margin (original untouched)
+        if (page.kind == ScanKind.BOOK && page.filter != ScanFilter.ORIGINAL) {
+            val w0 = source.width; val h0 = source.height
+            val px0 = IntArray(w0 * h0).also { source.getPixels(it, 0, w0, 0, 0, w0, h0) }
+            val fixed = io.github.karlagathon.signumpdf.scan.BookFlatten.cleanFingers(io.github.karlagathon.signumpdf.scan.BookFlatten.flatten(px0, w0, h0), w0, h0)
+            if (fixed !== px0) {
+                val nb = Bitmap.createBitmap(fixed, w0, h0, Bitmap.Config.ARGB_8888)
+                source.recycle(); source = nb
+            }
+        }
         if (internal) {
             val result = try {
                 if (page.filter != ScanFilter.ORIGINAL && !crop.contentEquals(Perspective.FULL)) {
                     val cleaned = OpenCvScanner.cleanExterior(source)
                     if (cleaned !== source) { source.recycle(); source = cleaned }
                 }
-                OpenCvScanner.enhance(source, if (page.filter == ScanFilter.PHOTO) ScanFilter.ORIGINAL else page.filter)
+                OpenCvScanner.enhance(source, page.filter, card = page.kind == ScanKind.CARD || page.kind == ScanKind.BUSINESS)
             } catch (failure: Throwable) { source.recycle(); throw failure }
             if (source !== result.bitmap) source.recycle()
             val look = if (page.filter == ScanFilter.AUTO) result.look else page.filter
@@ -256,7 +269,7 @@ internal fun renderScanPage(page: ScanPage, maxSide: Int = Int.MAX_VALUE): ScanR
             source.recycle()
         }
         var fallback = false
-        val look = if (page.filter == ScanFilter.AUTO) ScanEnhance.resolveAuto(pixels) else page.filter
+        val look = if (page.filter == ScanFilter.AUTO) ScanEnhance.resolveAuto(pixels, page.kind == ScanKind.CARD || page.kind == ScanKind.BUSINESS) else page.filter
         val result = ScanEnhance.apply(pixels, width, height, look) { fallback = true }
         if (look.isLook || look == ScanFilter.PHOTO) io.github.karlagathon.signumpdf.scan.ScanLooks.finish(result, look)
         val binary = look.isDocumentBw && result.all { it == -1 || it == 0xff000000.toInt() }
@@ -315,10 +328,11 @@ fun ScanScreen() {
     /** next update: scanning from inside a document adds the pages to it ("Scan and add a page") */
     val addTo = remember { App.scanTarget.also { App.scanTarget = null } }
     /** next update: a handwritten signature spotted on the page (asked once per page, saved only if the user wants) */
-    var sigOffer by remember { mutableStateOf<Pair<String, Bitmap>?>(null) }
+    var sigOffer by remember { mutableStateOf<Pair<String, SigFound>?>(null) }
     var sigAsked by rememberSaveable { mutableStateOf(setOf<String>()) }
-    var sigSaving by remember { mutableStateOf<Bitmap?>(null) }
+    var sigSaving by remember { mutableStateOf<SigFound?>(null) }
     var doneAfterSave by remember { mutableStateOf(false) }
+    var filterHint by rememberSaveable { mutableStateOf(true) }
     var imageExportChoice by remember { mutableStateOf(false) }
     /** next update: new pages start with the last look the user applied (Auto at first) */
     val lastFilter = ScanFilter.entries.firstOrNull { it.name == io.github.karlagathon.signumpdf.data.Prefs.scanLastFilter } ?: ScanFilter.AUTO
@@ -459,6 +473,7 @@ fun ScanScreen() {
     }
     if (internalCamera) {
         var qualityDecision by remember { mutableStateOf<kotlinx.coroutines.CompletableDeferred<Boolean>?>(null) }
+        var bookChoice by remember { mutableStateOf<kotlinx.coroutines.CompletableDeferred<String>?>(null) }
         var cropReview by remember {
             mutableStateOf<Pair<ScanPage, kotlinx.coroutines.CompletableDeferred<FloatArray?>>?>(null)
         }
@@ -467,19 +482,37 @@ fun ScanScreen() {
                 CropScreen(candidate, onDone = { decision.complete(it) }, onCancel = { decision.complete(null) })
             }
         }
+        bookChoice?.let { decision ->
+            var keepChoice by remember { mutableStateOf(false) }
+            fun pick(v: String) { if (keepChoice) io.github.karlagathon.signumpdf.data.Prefs.scanBookChoice = v; decision.complete(v) }
+            SignumDialog(stringResource(R.string.scan_book_title), { pick("whole") }, dismissLabel = null) {
+                listOf("left" to R.string.scan_book_left, "right" to R.string.scan_book_right, "both" to R.string.scan_book_both,
+                    "whole" to R.string.scan_book_whole).forEach { (v, l) ->
+                    SButton(stringResource(l), { pick(v) }, Modifier.fillMaxWidth().padding(vertical = 3.dp).testTag("scan_book_$v"), outlined = v != "both")
+                }
+                Row(Modifier.fillMaxWidth().clickable { keepChoice = !keepChoice }.padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                    androidx.compose.material3.Checkbox(keepChoice, { keepChoice = it })
+                    Text(stringResource(R.string.scan_book_remember), color = colors.text)
+                }
+            }
+        }
         qualityDecision?.let { decision ->
             SignumDialog(stringResource(R.string.scan_quality_warning), { decision.complete(false) },
                 stringResource(R.string.scan_keep_capture), { decision.complete(true) }) {}
         }
         CameraScan(scanKind, { scanKind = it }, pages.size, backOf != null, continuous && replacement == null,
-            onShot = { jpeg, kind, manual, blurry ->
+            onShot = { jpeg, kind, manual, blurry, seen ->
                 val target = replacement
                 val ticket = Diagnostics.begin(Diagnostics.Operation.SIGNUM_CAPTURE)
                 val result = runCatching {
-                    val detection = withContext(Dispatchers.IO) { detectCapturedPage(jpeg, kind) }
+                    val raw = withContext(Dispatchers.IO) { detectCapturedPage(jpeg, kind) }
+                    // 1.2.6 S01: the photo's crop must match the outline the user saw; a partial crop is never accepted
+                    val decided = io.github.karlagathon.signumpdf.scan.CropDecision.decide(raw.corners, seen)
+                    val detection = raw.copy(corners = decided.corners, ambiguous = raw.ambiguous || decided.uncertain)
                     var reviewedCrop: FloatArray? = null
-                    // No boundary, or two plausible ones (stacked / overlapping sheets): the user chooses the crop.
-                    if (manual && (detection.corners == null || detection.ambiguous)) {
+                    // No boundary, two plausible ones (stacked sheets) or a crop that does not match what was seen:
+                    // the whole photo is shown with editable corners (automatic captures included)
+                    if (detection.corners == null || detection.ambiguous) {
                         if (detection.ambiguous) Diagnostics.scanEvent(Diagnostics.ScanEvent.AMBIGUOUS_BOUNDARY)
                         val decision = kotlinx.coroutines.CompletableDeferred<FloatArray?>()
                         cropReview = ScanPage(jpeg, kind = kind, recipe = 1, filter = ScanFilter.SCAN,
@@ -526,6 +559,22 @@ fun ScanScreen() {
                         commit(pages.toMutableList().apply { set(target, accepted.copy(back = pages[target].back, backCrop = pages[target].backCrop)) }, target)
                         replacement = null
                         internalCamera = false
+                    } else if (kind == ScanKind.BOOK) {
+                        // 1.2.6 S04: open book — left page, right page, both as two pages, or the whole spread
+                        val choice = io.github.karlagathon.signumpdf.data.Prefs.scanBookChoice.takeIf { it.isNotEmpty() } ?: run {
+                            val decision = kotlinx.coroutines.CompletableDeferred<String>()
+                            bookChoice = decision
+                            try { decision.await() } finally { bookChoice = null }
+                        }
+                        val (left, right) = QuadDetector.splitBook(accepted.crop)
+                        val added = when (choice) {
+                            "left" -> listOf(accepted.copy(crop = left))
+                            "right" -> listOf(accepted.copy(crop = right))
+                            "both" -> listOf(accepted.copy(crop = left), accepted.copy(crop = right))
+                            else -> listOf(accepted)
+                        }
+                        commit(pages + added, pages.size + added.size - 1)
+                        if (!continuous) internalCamera = false
                     } else {
                         commit(pages + accepted, pages.size)
                         if (kind == ScanKind.CARD) backOf = accepted.file.absolutePath
@@ -762,24 +811,34 @@ fun ScanScreen() {
                         val b = plain.bitmap
                         val px = IntArray(b.width * b.height).also { b.getPixels(it, 0, b.width, 0, 0, b.width, b.height) }
                         val box = io.github.karlagathon.signumpdf.sign.SigDetect.find(px, b.width, b.height, page.kind == ScanKind.CARD)
-                        val cut = box?.let { io.github.karlagathon.signumpdf.sign.SigDetect.padded(it, b.width, b.height) }
-                            ?.let { r -> Bitmap.createBitmap(b, r[0], r[1], r[2] - r[0], r[3] - r[1]) }
-                        if (cut !== b) b.recycle()
-                        cut
+                        val r = box?.let { io.github.karlagathon.signumpdf.sign.SigDetect.padded(it, b.width, b.height) }
+                        if (r == null) { b.recycle(); null }
+                        // 1.2.6 G01: the save screen gets the WHOLE page with this area pre-selected (editable)
+                        else SigFound(b, r, Bitmap.createBitmap(b, r[0], r[1], r[2] - r[0], r[3] - r[1]))
                     }.getOrNull()
                 }
                 sigAsked = sigAsked + key
                 if (found != null) sigOffer = key to found
             }
-            sigOffer?.takeIf { it.first == page.file.absolutePath }?.let { (_, cut) ->
+            sigOffer?.takeIf { it.first == page.file.absolutePath }?.let { (_, found) ->
+                val cut = found.thumb
                 Row(Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 4.dp)
                     .clip(RoundedCornerShape(10.dp)).background(colors.surface).border(1.dp, colors.accent, RoundedCornerShape(10.dp))
                     .padding(horizontal = 10.dp, vertical = 6.dp).testTag("scan_sig_offer"), verticalAlignment = Alignment.CenterVertically) {
                     Image(cut.asImageBitmap(), null, Modifier.size(width = 64.dp, height = 32.dp).background(Color.White), contentScale = ContentScale.Fit)
                     Text(stringResource(R.string.scan_sig_found), color = colors.text, modifier = Modifier.weight(1f).padding(horizontal = 8.dp))
-                    SButton(stringResource(R.string.save), { sigSaving = cut; sigOffer = null }, outlined = false)
+                    SButton(stringResource(R.string.save), { sigSaving = found; sigOffer = null }, outlined = false)
                     IconButton(onClick = { sigOffer = null }) { Icon(Icons.Outlined.Close, stringResource(R.string.close), tint = colors.text2) }
                 }
+            }
+            // 1.2.6 S06: a visible, dismissible hint; one tap opens the filters (never hidden under More)
+            if (filterHint && page.file.absolutePath !in softPages) Row(Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 4.dp)
+                .clip(RoundedCornerShape(10.dp)).background(colors.surface).border(1.dp, colors.accent, RoundedCornerShape(10.dp))
+                .clickable(enabled = enabled) { filterDraft = page.filter }
+                .padding(start = 10.dp).testTag("scan_filter_hint"), verticalAlignment = Alignment.CenterVertically) {
+                Icon(Icons.Outlined.Tune, null, tint = colors.accent)
+                Text(stringResource(R.string.scan_filter_hint), color = colors.text, modifier = Modifier.weight(1f).padding(horizontal = 8.dp, vertical = 10.dp))
+                IconButton(onClick = { filterHint = false }) { Icon(Icons.Outlined.Close, stringResource(R.string.close), tint = colors.text2) }
             }
             // next update: a retake is offered when the best picture is still a bit blurry — never blocked
             if (page.file.absolutePath in softPages) Row(Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 4.dp)
@@ -802,7 +861,7 @@ fun ScanScreen() {
                 ScanToolButton(Icons.Outlined.PhotoCamera, stringResource(R.string.scan_retake), "scan_quick_retake", idle) { capture(selected) }
             }
             if (addTo != null) SButton(stringResource(R.string.scan_add_to_document, pages.size), { addToDocument() },
-                Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 4.dp).testTag("scan_add_to_document"), enabled = idle)
+                Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 4.dp).testTag("scan_add_to_document"), enabled = idle, primary = true)
             else ScanBottomBar(enabled, idle,
                 onShare = { share() },
                 onSave = {
@@ -825,9 +884,10 @@ fun ScanScreen() {
         stringResource(R.string.scan_discard_session), { ScanSession.clear(ctx); App.back() },
         dismissLabel = stringResource(R.string.scan_cancel_keep)) { Hint(stringResource(R.string.scan_leave_text, pages.size)) }
     if (layoutDialog) ScanLayoutDialog { layoutDialog = false }
-    sigSaving?.let { cut ->
+    sigSaving?.let { found ->
         Dialog({ sigSaving = null }, DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
-            io.github.karlagathon.signumpdf.ui.sign.ExtractSignatureFlow(io.github.karlagathon.signumpdf.ui.sign.SigSource.SCAN, preset = cut) { sigSaving = null }
+            io.github.karlagathon.signumpdf.ui.sign.ExtractSignatureFlow(io.github.karlagathon.signumpdf.ui.sign.SigSource.SCAN,
+                preset = found.page, presetBox = found.box) { sigSaving = null }
         }
     }
     // next update: Done without saving asks first, so nothing is lost
@@ -1162,9 +1222,12 @@ private fun ScanLayoutDialog(close: () -> Unit) {
             }
         }
         Text(stringResource(R.string.scan_layout_margin), color = colors.text2)
-        Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.fillMaxWidth().padding(vertical = 3.dp)) {
-            listOf(0f to R.string.scan_margin_none, 12f to R.string.scan_margin_small, 24f to R.string.scan_margin_normal, 48f to R.string.scan_margin_large).forEach { (m, l) ->
-                io.github.karlagathon.signumpdf.ui.components.SButton(stringResource(l), { margin = m }, Modifier.weight(1f), selected = margin == m)
+        // 1.2.6 U01: 2 x 2, so "Normal" never breaks in the middle of the word
+        listOf(0f to R.string.scan_margin_none, 12f to R.string.scan_margin_small, 24f to R.string.scan_margin_normal, 48f to R.string.scan_margin_large).chunked(2).forEach { row ->
+            Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.fillMaxWidth().padding(vertical = 3.dp)) {
+                row.forEach { (m, l) ->
+                    io.github.karlagathon.signumpdf.ui.components.SButton(stringResource(l), { margin = m }, Modifier.weight(1f).testTag("scan_margin_${m.toInt()}"), selected = margin == m)
+                }
             }
         }
         io.github.karlagathon.signumpdf.ui.components.Hint(stringResource(R.string.scan_layout_hint))

@@ -1493,4 +1493,22 @@
     <string name="intro_start">Los geht’s</string>
     <string name="home_search_tools">Werkzeuge suchen: „%1$s“</string>
     <string name="bar_sign">Signieren</string>
+    <string name="scan_filter_hint">Nicht zufrieden mit dem Scan? Probieren Sie die Filter.</string>
+    <string name="reader_flip">Umblättern</string>
+    <string name="scan_shake_title">Zitternde Hand</string>
+    <string name="scan_shake_sub">Ein: nimmt auch auf, wenn die Hand etwas zittert. Aus: wartet auf eine ganz ruhige Hand.</string>
+    <string name="cam_search_hint">Noch keine Seite gefunden – etwas näher oder weiter weg gehen oder den Auslöser tippen</string>
+    <string name="scan_book_title">Offenes Buch – was soll gespeichert werden?</string>
+    <string name="scan_book_left">Linke Seite</string>
+    <string name="scan_book_right">Rechte Seite</string>
+    <string name="scan_book_both">Beide Seiten, getrennt</string>
+    <string name="scan_book_whole">Die ganze Doppelseite</string>
+    <string name="scan_book_remember">Meine Wahl merken</string>
+    <string name="scan_book_forget">Bei offenen Büchern wieder fragen</string>
+    <string name="default_pdf_help_short">Unten tippen, SIGNUM wählen und dann „Immer“.</string>
+    <string name="default_pdf_set">SIGNUM als Standard festlegen</string>
+    <string name="versions_title">Versionen</string>
+    <string name="versions_none">Noch keine früheren Versionen. Bei jedem Speichern über das Original wird eine Version behalten.</string>
+    <string name="versions_open_copy">Als Kopie öffnen</string>
+    <string name="versions_hint">Die letzten %1$d Versionen bleiben nur auf diesem Handy. Eine Version öffnet sich als eigene Kopie; das Original wird nie ersetzt.</string>
 </resources>

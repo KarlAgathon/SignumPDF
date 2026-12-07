@@ -1493,4 +1493,22 @@
     <string name="intro_start">Aloita</string>
     <string name="home_search_tools">Hae työkaluista: ”%1$s”</string>
     <string name="bar_sign">Allekirjoita</string>
+    <string name="scan_filter_hint">Etkö ole tyytyväinen skannaukseen? Kokeile suodattimia.</string>
+    <string name="reader_flip">Sivujen kääntö</string>
+    <string name="scan_shake_title">Vapiseva käsi</string>
+    <string name="scan_shake_sub">Päällä: kuvaa, vaikka käsi vähän vapisee. Pois: odottaa täysin vakaata kättä.</string>
+    <string name="cam_search_hint">Sivua ei vielä löydy – tule vähän lähemmäs tai kauemmas tai napauta laukaisinta</string>
+    <string name="scan_book_title">Avoin kirja – mitä tallennetaan?</string>
+    <string name="scan_book_left">Vasen sivu</string>
+    <string name="scan_book_right">Oikea sivu</string>
+    <string name="scan_book_both">Molemmat sivut erikseen</string>
+    <string name="scan_book_whole">Koko aukeama</string>
+    <string name="scan_book_remember">Muista valintani</string>
+    <string name="scan_book_forget">Kysy uudelleen avoimista kirjoista</string>
+    <string name="default_pdf_help_short">Napauta alta, valitse SIGNUM ja sitten ”Aina”.</string>
+    <string name="default_pdf_set">Aseta SIGNUM oletukseksi</string>
+    <string name="versions_title">Versiot</string>
+    <string name="versions_none">Aiempia versioita ei vielä ole. Versio säilytetään aina, kun tallennat muutokset alkuperäisen päälle.</string>
+    <string name="versions_open_copy">Avaa kopiona</string>
+    <string name="versions_hint">Viimeiset versiot (%1$d) säilyvät vain tässä puhelimessa. Versio avautuu erillisenä kopiona; alkuperäistä ei koskaan korvata.</string>
 </resources>

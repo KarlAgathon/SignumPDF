@@ -12,11 +12,14 @@ android {
         applicationId = "io.github.karlagathon.signumpdf"
         minSdk = 26
         targetSdk = 35
-        versionCode = 23
-        versionName = "1.2.5"
+        versionCode = 24
+        versionName = "1.2.6"
         buildConfigField("boolean", "DIAGNOSTICS_INVITE", (project.findProperty("signumDiagnosticsInvite") == "true").toString())
         // 1.2.3 Smart Update: a public HTTPS manifest chosen by the owner (no token, no source code); empty = not set up
-        val updateUrl = (project.findProperty("signumUpdateUrl") as String?)?.takeIf { it.startsWith("https://") } ?: ""
+        // 1.2.6 (owner decision 07.12.2026): Stable channel in the public update repo (manifest + signed APK only,
+        // the source repo stays private); a build property can still point a test build to an isolated channel
+        val updateUrl = (project.findProperty("signumUpdateUrl") as String?)?.takeIf { it.startsWith("https://") }
+            ?: "https://raw.githubusercontent.com/KarlAgathon/SignumPDF-updates/main/stable.json"
         buildConfigField("String", "UPDATE_MANIFEST_URL", "\"$updateUrl\"")
         // the only certificate an update may be signed with (the SIGNUM release key)
         buildConfigField("String", "RELEASE_CERT_SHA256", "\"c62672aa3282d152ccdc62426bce3e01822f7ed0a68ce8ee831bf7baf600929b\"")

@@ -1493,4 +1493,22 @@
     <string name="intro_start">ابدأ</string>
     <string name="home_search_tools">البحث في الأدوات عن «%1$s»</string>
     <string name="bar_sign">توقيع</string>
+    <string name="scan_filter_hint">لست راضيًا عن المسح؟ جرّب المرشحات.</string>
+    <string name="reader_flip">تقليب الصفحات</string>
+    <string name="scan_shake_title">يد مرتجفة</string>
+    <string name="scan_shake_sub">تشغيل: يلتقط حتى لو ارتجفت يدك قليلًا. إيقاف: ينتظر يدًا ثابتة تمامًا.</string>
+    <string name="cam_search_hint">لم يُعثر على صفحة بعد – اقترب أو ابتعد قليلًا، أو اضغط زر الالتقاط</string>
+    <string name="scan_book_title">كتاب مفتوح – ماذا تريد أن تحفظ؟</string>
+    <string name="scan_book_left">الصفحة اليسرى</string>
+    <string name="scan_book_right">الصفحة اليمنى</string>
+    <string name="scan_book_both">الصفحتان، كلٌّ على حدة</string>
+    <string name="scan_book_whole">الصفحتان معًا</string>
+    <string name="scan_book_remember">تذكّر اختياري</string>
+    <string name="scan_book_forget">اسأل مجددًا عند الكتب المفتوحة</string>
+    <string name="default_pdf_help_short">اضغط أدناه، واختر SIGNUM ثم «دائمًا».</string>
+    <string name="default_pdf_set">تعيين SIGNUM كتطبيق افتراضي</string>
+    <string name="versions_title">الإصدارات</string>
+    <string name="versions_none">لا توجد إصدارات سابقة بعد. يُحفظ إصدار في كل مرة تحفظ فيها التغييرات فوق الأصل.</string>
+    <string name="versions_open_copy">فتح كنسخة</string>
+    <string name="versions_hint">تُحفظ آخر %1$d إصدارات على هذا الهاتف فقط. يُفتح الإصدار كنسخة منفصلة، ولا يُستبدل الأصل أبدًا.</string>
 </resources>

@@ -1,5 +1,6 @@
 package io.github.karlagathon.signumpdf.ui.sign
 
+import androidx.compose.material3.MaterialTheme
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.Typeface
@@ -367,7 +368,7 @@ fun TypeSignatureEditor(close: () -> Unit) {
 
 /** 1.2.4 items 02 + 06: camera, gallery or a page of a PDF → region → perspective → extraction → refine → save */
 @Composable
-fun ExtractSignatureFlow(start: SigSource, preset: Bitmap? = null, close: () -> Unit) {
+fun ExtractSignatureFlow(start: SigSource, preset: Bitmap? = null, presetBox: IntArray? = null, close: () -> Unit) {
     val c = LocalSignum.current
     val ctx = LocalContext.current
     val tmpDir = remember { File(ctx.cacheDir, "camera/sig").apply { mkdirs() } }
@@ -412,7 +413,8 @@ fun ExtractSignatureFlow(start: SigSource, preset: Bitmap? = null, close: () -> 
 
     BackHandler { if (source != null && preset == null) source = null else finish() }
     val src = source
-    if (src != null) { RegionAndRefine(src, { if (preset != null) finish() else source = null }, { finish() }, if (start == SigSource.SCAN) "scan" else "extract"); return }
+    if (src != null) { RegionAndRefine(src, { if (preset != null) finish() else source = null }, { finish() }, if (start == SigSource.SCAN) "scan" else "extract",
+        initial = if (src === preset) presetBox else null); return }
 
     Column(Modifier.fillMaxSize().background(c.background).windowInsetsPadding(WindowInsets.safeDrawing)) {
         SignumTopBar(stringResource(if (start == SigSource.SCAN) R.string.sig_scan_title else R.string.sig_extract_title), onBack = { finish() })
@@ -458,7 +460,7 @@ internal fun decodeBounded(path: String): Bitmap? {
 }
 
 @Composable
-private fun RegionAndRefine(src0: Bitmap, back: () -> Unit, done: () -> Unit, kind: String) {
+private fun RegionAndRefine(src0: Bitmap, back: () -> Unit, done: () -> Unit, kind: String, initial: IntArray? = null) {
     val c = LocalSignum.current
     var src by remember { mutableStateOf(src0) }
     // quad corners in source pixels: tl, tr, br, bl
@@ -470,10 +472,13 @@ private fun RegionAndRefine(src0: Bitmap, back: () -> Unit, done: () -> Unit, ki
             val k = min(1f, 900f / max(src.width, src.height))
             val small = Bitmap.createScaledBitmap(src, max(1, (src.width * k).roundToInt()), max(1, (src.height * k).roundToInt()), true)
             val px = IntArray(small.width * small.height); small.getPixels(px, 0, small.width, 0, 0, small.width, small.height)
-            Triple(SigExtract.candidates(px, small.width, small.height).map { r -> IntArray(4) { (r[it] / k).roundToInt() } }, src.width, src.height)
+            // 1.2.6 G02: the same ranking as the scan suggestion (whole signature, handwriting before print)
+            val ranked = io.github.karlagathon.signumpdf.sign.SigDetect.rank(px, small.width, small.height)
+                .ifEmpty { SigExtract.candidates(px, small.width, small.height) }
+            Triple(ranked.map { r -> IntArray(4) { (r[it] / k).roundToInt() } }, src.width, src.height)
         }
-        cands = cs
-        val first = cs.firstOrNull() ?: intArrayOf(w / 8, h / 3, w * 7 / 8, h * 2 / 3)
+        cands = (listOfNotNull(initial) + cs).distinctBy { it.toList() }
+        val first = cands.firstOrNull() ?: intArrayOf(w / 8, h / 3, w * 7 / 8, h * 2 / 3)
         quad = rectQuad(first)
     }
     val r = region
@@ -519,7 +524,19 @@ private fun RegionAndRefine(src0: Bitmap, back: () -> Unit, done: () -> Unit, ki
             }
         }
         if (cands.size > 1) Row(Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            cands.forEachIndexed { i, cr -> SButton(stringResource(R.string.sig_candidate, i + 1), { quad = rectQuad(cr) }, outlined = true) }
+            // 1.2.6: each suggestion shows its real area, not just "Suggestion 1 / 2"
+            cands.forEachIndexed { i, cr ->
+                val thumb = remember(src, cr.toList()) {
+                    runCatching { Bitmap.createBitmap(src, cr[0].coerceIn(0, src.width - 1), cr[1].coerceIn(0, src.height - 1),
+                        (cr[2] - cr[0]).coerceIn(1, src.width - cr[0].coerceIn(0, src.width - 1)), (cr[3] - cr[1]).coerceIn(1, src.height - cr[1].coerceIn(0, src.height - 1))) }.getOrNull()
+                }
+                Column(Modifier.border(1.dp, c.accent, RoundedCornerShape(8.dp)).clickable { quad = rectQuad(cr) }.padding(4.dp)
+                    .testTag("sig_candidate_$i"), horizontalAlignment = Alignment.CenterHorizontally) {
+                    if (thumb != null) Image(thumb.asImageBitmap(), stringResource(R.string.sig_candidate, i + 1),
+                        Modifier.size(width = 96.dp, height = 40.dp).background(Color.White), contentScale = ContentScale.Fit)
+                    Text(stringResource(R.string.sig_candidate, i + 1), color = c.text2, style = MaterialTheme.typography.labelSmall)
+                }
+            }
         }
         Row(Modifier.fillMaxWidth().padding(16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             SButton(stringResource(R.string.rotate_left), { src = rotate(src, -90f); quad = null }, Modifier.weight(1f), outlined = true)

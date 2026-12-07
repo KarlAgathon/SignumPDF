@@ -244,6 +244,14 @@ object Prefs {
     var introDone: Boolean
         get() = sp.getBoolean("intro_done", false)
         set(v) { sp.edit().putBoolean("intro_done", v).apply() }
+    /** 1.2.6 S03: shake tolerance for automatic capture (ON = tolerant, OFF = strict stability); default ON */
+    var scanShakeTolerant: Boolean
+        get() = sp.getBoolean("scan_shake_tolerant", true)
+        set(v) { sp.edit().putBoolean("scan_shake_tolerant", v).apply() }
+    /** 1.2.6 S04: remembered open-book choice ("left", "right", "both", "whole"); empty = ask each time */
+    var scanBookChoice: String
+        get() = sp.getString("scan_book_choice", "") ?: ""
+        set(v) { sp.edit().putString("scan_book_choice", v).apply() }
     /** next update: the look new scanned pages start with (the last one applied; Auto at first) */
     var scanLastFilter: String
         get() = sp.getString("scan_last_filter", "AUTO") ?: "AUTO"

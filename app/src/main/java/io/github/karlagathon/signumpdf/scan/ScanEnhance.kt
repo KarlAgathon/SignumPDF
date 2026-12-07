@@ -40,6 +40,7 @@ object ScanEnhance {
         onDocumentFallback: () -> Unit = {},
     ): IntArray {
         if (filter == ScanFilter.AUTO) return apply(px, w, h, resolveAuto(px), onDocumentFallback)
+        // the natural look is finished by ScanLooks.finish (gentle levels); here the photo stays as it is
         if (filter == ScanFilter.DOCUMENT_CLEAN) {
             if (w < 8 || h < 8) return px
             val bw = apply(px, w, h, ScanFilter.DOCUMENT_BW_EXPLICIT)
@@ -173,8 +174,30 @@ object ScanEnhance {
         return seen > 0 && col.toLong() * 100 >= seen * 2L
     }
 
-    /** The look AUTO stands for on this page. */
-    fun resolveAuto(px: IntArray): ScanFilter = if (isColorful(px)) ScanFilter.DOCUMENT_COLOR else ScanFilter.DOCUMENT_CLEAN
+    /**
+     * The look AUTO stands for on this page. 1.2.6 S02: cards, photos and pages without white paper get the natural
+     * look (gentle levels, colours, faces, security print and faint ink kept) — the paper-normalising looks would
+     * turn a yellow card white and wash out a portrait. Only a real white page becomes "Document" / "Colour".
+     */
+    fun resolveAuto(px: IntArray, card: Boolean = false): ScanFilter = when {
+        card || paperShare(px) < 0.40f -> ScanFilter.PHOTO
+        isColorful(px) -> ScanFilter.DOCUMENT_COLOR
+        else -> ScanFilter.DOCUMENT_CLEAN
+    }
+
+    /** share of bright, nearly colourless pixels (white paper) */
+    fun paperShare(px: IntArray): Float {
+        if (px.isEmpty()) return 0f
+        val step = maxOf(1, px.size / 60_000)
+        var n = 0; var paper = 0; var i = 0
+        while (i < px.size) {
+            val c = px[i]
+            val r = (c shr 16) and 255; val g = (c shr 8) and 255; val b = c and 255
+            if ((r * 299 + g * 587 + b * 114) / 1000 >= 150 && maxOf(r, g, b) - minOf(r, g, b) < 40) paper++
+            n++; i += step
+        }
+        return paper.toFloat() / n
+    }
 
     private fun binaryPixels(px: IntArray): IntArray =
         IntArray(px.size) { if (lum(px[it]) < 128) 0xFF000000.toInt() else -1 }
@@ -510,15 +533,18 @@ object ScanLooks {
         val lo = IntArray(3); val hi = IntArray(3)
         for ((k, s) in intArrayOf(16, 8, 0).withIndex()) {
             val hist = IntArray(256); for (c in px) hist[(c shr s) and 255]++
-            val cut = (px.size * 0.005f).toInt()
+            // 1.2.6: gentle — at most 0.2 % clipped per end, so highlights (white text, holograms) are not blown
+            val cut = (px.size * 0.002f).toInt()
             var acc = 0; lo[k] = 0; for (v in 0..255) { acc += hist[v]; if (acc > cut) { lo[k] = v; break } }
             acc = 0; hi[k] = 255; for (v in 255 downTo 0) { acc += hist[v]; if (acc > cut) { hi[k] = v; break } }
             if (hi[k] - lo[k] < 32) { lo[k] = 0; hi[k] = 255 }
+            // never stretch one channel much more than the others (keeps the card's own colour, e.g. a yellow card)
+            lo[k] = minOf(lo[k], 40); hi[k] = maxOf(hi[k], 215)
         }
         for (i in px.indices) {
             val c = px[i]
             fun st(s: Int, k: Int) = ((((c shr s) and 255) - lo[k]).toFloat() / (hi[k] - lo[k])).coerceIn(0f, 1f)
-            val (r, g, b) = sat(st(16, 0), st(8, 1), st(0, 2), 1.1f)
+            val (r, g, b) = sat(st(16, 0), st(8, 1), st(0, 2), 1.03f)
             px[i] = ((c ushr 24) shl 24) or (pack(r, g, b) and 0xFFFFFF)
         }
     }

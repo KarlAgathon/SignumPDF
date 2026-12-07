@@ -68,7 +68,7 @@ fun IntroScreens(done: () -> Unit) {
             }
             Spacer(Modifier.height(20.dp))
             SButton(stringResource(if (step < steps.lastIndex) R.string.next else R.string.intro_start),
-                { if (step < steps.lastIndex) step++ else done() }, Modifier.fillMaxWidth().testTag("intro_next"), outlined = false)
+                { if (step < steps.lastIndex) step++ else done() }, Modifier.fillMaxWidth().testTag("intro_next"), outlined = false, primary = true)
         }
     }
 }

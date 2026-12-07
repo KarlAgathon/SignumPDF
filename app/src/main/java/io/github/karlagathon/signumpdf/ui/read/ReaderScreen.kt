@@ -1,5 +1,17 @@
 package io.github.karlagathon.signumpdf.ui.read
 
+import androidx.compose.material.icons.automirrored.outlined.MenuBook
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.selected
+import androidx.compose.foundation.border
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.foundation.layout.size
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.foundation.gestures.calculateZoom
+import androidx.compose.foundation.gestures.calculatePan
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.awaitEachGesture
 import android.graphics.Bitmap
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.Image
@@ -71,7 +83,7 @@ import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
 
 /** How the pages are laid out in reading mode. */
-enum class ReaderLayout { VERTICAL, SWIPE, DOUBLE }
+enum class ReaderLayout { VERTICAL, SWIPE, DOUBLE, FLIP }
 
 /** Page colours in reading mode. */
 enum class ReaderTone { ORIGINAL, SEPIA, NIGHT }
@@ -97,6 +109,26 @@ fun ReaderScreen(sessionId: String) {
     BackHandler { if (panel) panel = false else App.back() }
 
     val filter = remember(tone) { toneFilter(tone) }
+    val window = (LocalContext.current as? android.app.Activity)?.window
+    androidx.compose.runtime.DisposableEffect(window) {
+        val before = window?.attributes?.screenBrightness ?: android.view.WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_NONE
+        onDispose { window?.let { w -> w.attributes = w.attributes.apply { screenBrightness = before } } }
+    }
+    // 1.2.6 R02: true full screen while the bars are hidden (status and navigation bars too); back on exit
+    LaunchedEffect(window, bars) {
+        window?.let { w ->
+            val ctl = androidx.core.view.WindowCompat.getInsetsController(w, w.decorView)
+            ctl.systemBarsBehavior = androidx.core.view.WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+            if (bars) ctl.show(androidx.core.view.WindowInsetsCompat.Type.systemBars()) else ctl.hide(androidx.core.view.WindowInsetsCompat.Type.systemBars())
+        }
+    }
+    androidx.compose.runtime.DisposableEffect(window) {
+        onDispose { window?.let { w -> androidx.core.view.WindowCompat.getInsetsController(w, w.decorView).show(androidx.core.view.WindowInsetsCompat.Type.systemBars()) } }
+    }
+    LaunchedEffect(window, light) {
+        window?.let { w -> w.attributes = w.attributes.apply {
+            screenBrightness = if (light >= 0.999f) android.view.WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_NONE else light } }
+    }
     val paper = when (tone) { ReaderTone.ORIGINAL -> Color(0xFF2A2A2A); ReaderTone.SEPIA -> Color(0xFF3B3226); ReaderTone.NIGHT -> Color.Black }
 
     Column(Modifier.fillMaxSize().background(paper).windowInsetsPadding(WindowInsets.safeDrawing).testTag("reader")) {
@@ -106,58 +138,125 @@ fun ReaderScreen(sessionId: String) {
             }
         }
         if (bars && panel) Column(Modifier.fillMaxWidth().background(c.surface).padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.fillMaxWidth()) {
-                listOf(ReaderLayout.VERTICAL to R.string.reader_vertical, ReaderLayout.SWIPE to R.string.reader_swipe,
-                    ReaderLayout.DOUBLE to R.string.reader_double).forEach { (l, label) ->
-                    SButton(stringResource(label), { layout = l; ReaderPrefs.setLayout(key, l) }, Modifier.weight(1f).testTag("reader_layout_" + l.name.lowercase()),
-                        selected = layout == l, icon = when (l) { ReaderLayout.VERTICAL -> Icons.Outlined.ViewAgenda; ReaderLayout.SWIPE -> Icons.Outlined.ViewCarousel; else -> Icons.Outlined.AutoStories })
+            // 1.2.6: layouts as 2 x 2 tiles with icons, colours as swatches, a compact brightness slider
+            listOf(ReaderLayout.VERTICAL to R.string.reader_vertical, ReaderLayout.SWIPE to R.string.reader_swipe,
+                ReaderLayout.DOUBLE to R.string.reader_double, ReaderLayout.FLIP to R.string.reader_flip).chunked(2).forEach { row ->
+                Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.fillMaxWidth()) {
+                    row.forEach { (l, label) ->
+                        SButton(stringResource(label), { layout = l; ReaderPrefs.setLayout(key, l) }, Modifier.weight(1f).testTag("reader_layout_" + l.name.lowercase()),
+                            selected = layout == l, icon = when (l) {
+                                ReaderLayout.VERTICAL -> Icons.Outlined.ViewAgenda; ReaderLayout.SWIPE -> Icons.Outlined.ViewCarousel
+                                ReaderLayout.DOUBLE -> Icons.Outlined.AutoStories; ReaderLayout.FLIP -> Icons.AutoMirrored.Outlined.MenuBook })
+                    }
                 }
             }
-            Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.fillMaxWidth()) {
-                listOf(ReaderTone.ORIGINAL to R.string.reader_original, ReaderTone.SEPIA to R.string.reader_sepia, ReaderTone.NIGHT to R.string.reader_night).forEach { (t, label) ->
-                    SButton(stringResource(label), { tone = t; ReaderPrefs.setTone(t) }, Modifier.weight(1f).testTag("reader_tone_" + t.name.lowercase()), selected = tone == t)
+            Row(horizontalArrangement = Arrangement.spacedBy(14.dp), modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                listOf(Triple(ReaderTone.ORIGINAL, R.string.reader_original, Color.White), Triple(ReaderTone.SEPIA, R.string.reader_sepia, Color(0xFFE9D9B8)),
+                    Triple(ReaderTone.NIGHT, R.string.reader_night, Color(0xFF1C1C1C))).forEach { (t, label, swatch) ->
+                    Column(Modifier.clip(RoundedCornerShape(10.dp)).clickable { tone = t; ReaderPrefs.setTone(t) }
+                        .semantics { selected = tone == t }.padding(6.dp).testTag("reader_tone_" + t.name.lowercase()),
+                        horizontalAlignment = Alignment.CenterHorizontally) {
+                        Box(Modifier.size(36.dp).clip(androidx.compose.foundation.shape.CircleShape).background(swatch)
+                            .border(if (tone == t) 3.dp else 1.dp, if (tone == t) c.accent else c.separator, androidx.compose.foundation.shape.CircleShape))
+                        Text(stringResource(label), color = if (tone == t) c.accent else c.text, style = MaterialTheme.typography.labelMedium)
+                    }
                 }
-            }
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(Icons.Outlined.WbSunny, stringResource(R.string.reader_brightness), tint = c.text)
-                Slider(light, { light = it; ReaderPrefs.setBrightness(it) }, valueRange = 0.4f..1f, modifier = Modifier.weight(1f).padding(start = 8.dp).testTag("reader_brightness"),
+                Icon(Icons.Outlined.WbSunny, stringResource(R.string.reader_brightness), tint = c.text, modifier = Modifier.padding(start = 6.dp))
+                Slider(light, { light = it; ReaderPrefs.setBrightness(it) }, valueRange = 0.05f..1f, modifier = Modifier.weight(1f).testTag("reader_brightness"),
                     colors = io.github.karlagathon.signumpdf.ui.workspace.sliderColors())
             }
         }
-        BoxWithConstraints(Modifier.weight(1f).fillMaxWidth()) {
+        BoxWithConstraints(Modifier.weight(1f).fillMaxWidth().clipToBounds()) {
             val wide = maxHeight < maxWidth * 1.3f
-            val toggle = Modifier.pointerInput(Unit) { detectTapGestures(onTap = { bars = !bars; if (!bars) panel = false }) }
+            // 1.2.6 R01: pinch zoom (fit … 4x) and pan in every layout; while zoomed, one finger pans and pages do not
+            // turn; double tap = fit / 2.5x. The zoom is reset when the page or the layout changes.
+            var zoom by remember { mutableStateOf(1f) }
+            var pan by remember { mutableStateOf(androidx.compose.ui.geometry.Offset.Zero) }
+            val boxW = constraints.maxWidth.toFloat(); val boxH = constraints.maxHeight.toFloat()
+            fun clampPan(p: androidx.compose.ui.geometry.Offset, z: Float) = androidx.compose.ui.geometry.Offset(
+                p.x.coerceIn(-boxW * (z - 1) / 2, boxW * (z - 1) / 2), p.y.coerceIn(-boxH * (z - 1) / 2, boxH * (z - 1) / 2))
+            LaunchedEffect(layout, page) { if (layout != ReaderLayout.VERTICAL) { zoom = 1f; pan = androidx.compose.ui.geometry.Offset.Zero } }
+            val gestures = Modifier
+                .pointerInput(Unit) {
+                    awaitEachGesture {
+                        awaitFirstDown(requireUnconsumed = false)
+                        do {
+                            val ev = awaitPointerEvent(androidx.compose.ui.input.pointer.PointerEventPass.Initial)
+                            val fingers = ev.changes.count { it.pressed }
+                            if (fingers >= 2) {
+                                val z = (zoom * ev.calculateZoom()).coerceIn(1f, 4f)
+                                pan = clampPan(pan + ev.calculatePan(), z); zoom = z
+                                ev.changes.forEach { it.consume() }
+                            } else if (fingers == 1 && zoom > 1.01f) {
+                                pan = clampPan(pan + ev.calculatePan(), zoom)
+                                ev.changes.forEach { it.consume() }
+                            }
+                        } while (ev.changes.any { it.pressed })
+                        if (zoom < 1.02f) { zoom = 1f; pan = androidx.compose.ui.geometry.Offset.Zero }
+                    }
+                }
+                .pointerInput(Unit) {
+                    detectTapGestures(
+                        onTap = { bars = !bars; if (!bars) panel = false },
+                        onDoubleTap = { if (zoom > 1.01f) { zoom = 1f; pan = androidx.compose.ui.geometry.Offset.Zero } else zoom = 2.5f },
+                    )
+                }
+            val zoomLayer = Modifier.graphicsLayer { scaleX = zoom; scaleY = zoom; translationX = pan.x; translationY = pan.y }
+            // pages render sharper while zoomed (bounded), not just enlarged
+            val sharp = zoom.coerceIn(1f, 2.5f)
+            Box(Modifier.fillMaxSize().then(gestures).testTag("reader_zoom")) {
             when (layout) {
                 ReaderLayout.VERTICAL -> {
                     val list = rememberLazyListState(page)
                     LaunchedEffect(list) { snapshotFlow { list.firstVisibleItemIndex }.collect { keepPage(it) } }
-                    LazyColumn(Modifier.fillMaxSize().then(toggle), state = list, contentPadding = PaddingValues(8.dp),
-                        verticalArrangement = Arrangement.spacedBy(8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                    LazyColumn(Modifier.fillMaxSize().then(zoomLayer), state = list, contentPadding = PaddingValues(8.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp), horizontalAlignment = Alignment.CenterHorizontally,
+                        userScrollEnabled = zoom <= 1.01f) {
                         itemsIndexed(s.geoms) { i, g ->
-                            ReaderPage(s.renderer, i, g, Modifier.fillMaxWidth().aspectRatio(g.width / g.height.coerceAtLeast(1f)), filter)
+                            ReaderPage(s.renderer, i, g, Modifier.fillMaxWidth().aspectRatio(g.width / g.height.coerceAtLeast(1f)), filter, sharp)
                         }
                     }
                 }
-                ReaderLayout.SWIPE, ReaderLayout.DOUBLE -> {
+                ReaderLayout.SWIPE, ReaderLayout.DOUBLE, ReaderLayout.FLIP -> {
                     val per = if (layout == ReaderLayout.DOUBLE) 2 else 1
                     val pager = rememberPagerState(page / per) { (count + per - 1) / per }
                     LaunchedEffect(pager, per) { snapshotFlow { pager.currentPage }.collect { keepPage((it * per).coerceAtMost(count - 1)) } }
-                    HorizontalPager(pager, Modifier.fillMaxSize().then(toggle).testTag("reader_pager"), key = { it * per }) { spread ->
-                        Row(Modifier.fillMaxSize().padding(6.dp), horizontalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterHorizontally),
+                    val reduceMotion = remember { runCatching { android.provider.Settings.Global.getFloat(App.appCtx.contentResolver,
+                        android.provider.Settings.Global.ANIMATOR_DURATION_SCALE, 1f) == 0f }.getOrDefault(false) }
+                    HorizontalPager(pager, Modifier.fillMaxSize().testTag("reader_pager"), key = { it * per }, userScrollEnabled = zoom <= 1.01f,
+                        beyondViewportPageCount = 1) { spread ->
+                        // 1.2.6 R03: page turn like a book (the page swings round its spine); plain slide with reduced motion
+                        val flip = layout == ReaderLayout.FLIP && !reduceMotion
+                        val turn = Modifier.graphicsLayer {
+                            if (flip) {
+                                val off = ((pager.currentPage - spread) + pager.currentPageOffsetFraction)
+                                cameraDistance = 14f * density
+                                transformOrigin = androidx.compose.ui.graphics.TransformOrigin(if (off < 0) 1f else 0f, 0.5f)
+                                rotationY = (off * -95f).coerceIn(-95f, 95f)
+                                translationX = off * size.width
+                                alpha = if (kotlin.math.abs(off) >= 0.99f) 0f else 1f
+                                shadowElevation = 12f * kotlin.math.abs(off)
+                            }
+                        }
+                        // 1.2.6 R02: the pages of a spread sit side by side as one unit (4 dp gutter), as large as fits
+                        val geoms = (0 until per).mapNotNull { k -> s.geoms.getOrNull(spread * per + k)?.let { spread * per + k to it } }
+                        val gutter = with(LocalDensity.current) { 4.dp.toPx() }
+                        val pad = with(LocalDensity.current) { 6.dp.toPx() }
+                        val aspects = geoms.map { it.second.width / it.second.height.coerceAtLeast(1f) }
+                        val availW = boxW - 2 * pad - gutter * (geoms.size - 1); val availH = boxH - 2 * pad
+                        val hPx = minOf(availH, availW / aspects.sum().coerceAtLeast(0.01f))
+                        Row(Modifier.fillMaxSize().then(turn).then(zoomLayer), horizontalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterHorizontally),
                             verticalAlignment = Alignment.CenterVertically) {
-                            for (k in 0 until per) {
-                                val i = spread * per + k
-                                val g = s.geoms.getOrNull(i) ?: continue
-                                Box(Modifier.weight(1f).fillMaxHeight(), contentAlignment = Alignment.Center) {
-                                    ReaderPage(s.renderer, i, g, Modifier.fillMaxWidth().aspectRatio(g.width / g.height.coerceAtLeast(1f), matchHeightConstraintsFirst = wide), filter)
-                                }
+                            val dens = LocalDensity.current
+                            geoms.forEachIndexed { k, (i, g) ->
+                                ReaderPage(s.renderer, i, g, Modifier.size(with(dens) { (hPx * aspects[k]).toDp() }, with(dens) { hPx.toDp() }), filter, sharp)
                             }
                         }
                     }
                 }
             }
-            // brightness: a dark veil over the page (the PDF itself is never changed)
-            if (light < 0.999f) Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = (1f - light) * 0.85f)))
+            }
+            // 1.2.6 R03: real screen brightness for this window only (no system permission); restored when leaving
             if (bars) Text("${page + 1} / $count", color = Color.White, style = MaterialTheme.typography.labelMedium,
                 modifier = Modifier.align(Alignment.BottomCenter).padding(10.dp).clip(RoundedCornerShape(8.dp))
                     .background(Color(0x99000000)).padding(horizontal = 10.dp, vertical = 4.dp).testTag("reader_counter"))
@@ -166,9 +265,11 @@ fun ReaderScreen(sessionId: String) {
 }
 
 @Composable
-private fun ReaderPage(renderer: io.github.karlagathon.signumpdf.pdf.PageRenderer?, index: Int, geom: PageGeom, modifier: Modifier, filter: ColorFilter?) {
+private fun ReaderPage(renderer: io.github.karlagathon.signumpdf.pdf.PageRenderer?, index: Int, geom: PageGeom, modifier: Modifier, filter: ColorFilter?, sharp: Float = 1f) {
     BoxWithConstraints(modifier.background(Color.White)) {
-        val wPx = with(LocalDensity.current) { maxWidth.toPx() }.roundToInt().coerceIn(200, 2400)
+        // bounded: at most ~3000 px wide even when zoomed (memory)
+        val step = if (sharp >= 1.8f) 2f else if (sharp >= 1.3f) 1.5f else 1f
+        val wPx = (with(LocalDensity.current) { maxWidth.toPx() } * step).roundToInt().coerceIn(200, 3000)
         var bmp by remember(renderer, index, wPx) { mutableStateOf(renderer?.cachedClosest(index, wPx)) }
         LaunchedEffect(renderer, index, wPx) {
             renderer?.render(index, wPx, (wPx * geom.height / geom.width.coerceAtLeast(1f)).roundToInt())?.let { bmp = it }

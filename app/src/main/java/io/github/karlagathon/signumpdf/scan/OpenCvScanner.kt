@@ -410,16 +410,16 @@ internal object OpenCvScanner {
     /** [look]: the filter actually used (AUTO resolved) */
     data class Output(val bitmap: Bitmap,val fallback: Boolean,val binary: Boolean,val look: ScanFilter = ScanFilter.ORIGINAL)
 
-    fun enhance(input: Bitmap, requested: ScanFilter): Output = Mats().use { m ->
+    fun enhance(input: Bitmap, requested: ScanFilter, card: Boolean = false): Output = Mats().use { m ->
         // next update: AUTO = "Document" for text pages, "Colour" when the page has clearly coloured parts
         val filter = if (requested != ScanFilter.AUTO) requested else {
             val small = Bitmap.createScaledBitmap(input, maxOf(1, input.width / 4), maxOf(1, input.height / 4), true)
             try {
                 val px = IntArray(small.width * small.height).also { small.getPixels(it, 0, small.width, 0, 0, small.width, small.height) }
-                ScanEnhance.resolveAuto(px)
+                ScanEnhance.resolveAuto(px, card)
             } finally { if (small !== input) small.recycle() }
         }
-        if (filter == ScanFilter.ORIGINAL) return@use Output(input,false,false,filter)
+        if (filter == ScanFilter.ORIGINAL || filter == ScanFilter.PHOTO) return@use Output(input,false,false,filter)
         val rgba = m.mat()
         Utils.bitmapToMat(input,rgba)
         val gray = m.mat()

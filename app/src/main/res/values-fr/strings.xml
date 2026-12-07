@@ -1493,4 +1493,22 @@
     <string name="intro_start">Commencer</string>
     <string name="home_search_tools">Chercher dans les outils : « %1$s »</string>
     <string name="bar_sign">Signer</string>
+    <string name="scan_filter_hint">Le scan ne vous convient pas ? Essayez les filtres.</string>
+    <string name="reader_flip">Tourner les pages</string>
+    <string name="scan_shake_title">Main tremblante</string>
+    <string name="scan_shake_sub">Activé : capture même si la main tremble un peu. Désactivé : attend une main parfaitement immobile.</string>
+    <string name="cam_search_hint">Aucune page trouvée pour l’instant – approchez-vous ou reculez un peu, ou touchez le déclencheur</string>
+    <string name="scan_book_title">Livre ouvert : que faut-il enregistrer ?</string>
+    <string name="scan_book_left">Page de gauche</string>
+    <string name="scan_book_right">Page de droite</string>
+    <string name="scan_book_both">Les deux pages, séparément</string>
+    <string name="scan_book_whole">La double page entière</string>
+    <string name="scan_book_remember">Retenir mon choix</string>
+    <string name="scan_book_forget">Redemander pour les livres ouverts</string>
+    <string name="default_pdf_help_short">Touchez ci-dessous, choisissez SIGNUM puis « Toujours ».</string>
+    <string name="default_pdf_set">Définir SIGNUM par défaut</string>
+    <string name="versions_title">Versions</string>
+    <string name="versions_none">Pas encore de version antérieure. Une version est conservée à chaque enregistrement sur l’original.</string>
+    <string name="versions_open_copy">Ouvrir en copie</string>
+    <string name="versions_hint">Les %1$d dernières versions restent uniquement sur ce téléphone. Une version s’ouvre en copie séparée ; l’original n’est jamais remplacé.</string>
 </resources>

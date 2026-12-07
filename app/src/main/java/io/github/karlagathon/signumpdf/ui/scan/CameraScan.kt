@@ -111,8 +111,8 @@ fun CameraScan(
     pages: Int,
     cardBack: Boolean,
     continuous: Boolean,
-    /** picture, scan kind, manual, blurry (best of the burst still soft) */
-    onShot: suspend (File, ScanKind, Boolean, Boolean) -> Boolean,
+    /** picture, scan kind, manual, blurry (best of the burst still soft), the outline the user saw (normalized, upright) */
+    onShot: suspend (File, ScanKind, Boolean, Boolean, FloatArray?) -> Boolean,
     onGallery: () -> Unit,
     onClose: () -> Unit,
     onNoCamera: () -> Unit,
@@ -162,7 +162,11 @@ fun CameraScan(
 
     val pageTurn = remember { PageTurnCapture() }
     // next update: no 3-2-1 countdown; a shake-tolerant gate, then focus + a 3-shot burst (sharpest kept)
-    val gate = remember { io.github.karlagathon.signumpdf.scan.SteadyGate() }
+    // 1.2.6 S03: ON = tolerant (≈4.5 % movement), OFF = strict (1.5 %, a longer steady hold). Sharpness is judged
+    // separately (best of the burst), so OFF never lowers the picture quality and ON never skips focusing.
+    val gate = remember { if (Prefs.scanShakeTolerant) io.github.karlagathon.signumpdf.scan.SteadyGate()
+        else io.github.karlagathon.signumpdf.scan.SteadyGate(tolerance = 0.015f, holdMs = 1100L, minFrames = 5) }
+    var searchingSince by remember { mutableStateOf(0L) }
     var latestScene by remember { mutableStateOf<IntArray?>(null) }
     var burstShot by remember { mutableIntStateOf(0) }
     var capturedFlash by remember { mutableStateOf(0L) }
@@ -185,6 +189,7 @@ fun CameraScan(
         Diagnostics.scanEvent(Diagnostics.ScanEvent.QUEUE_ONE)
         val capturedScene = latestScene
         val shotKind = kindNow.value
+        val seen = quad?.copyOf()
         val dir = File(ctx.cacheDir, "camera").apply { mkdirs() }
         val shots = mutableListOf<File>()
         scope.launch {
@@ -213,7 +218,7 @@ fun CameraScan(
                 val scores = withContext(kotlinx.coroutines.Dispatchers.Default) { shots.map { sharpnessOf(it) } }
                 val best = shots[io.github.karlagathon.signumpdf.scan.Sharpness.best(scores)]
                 val blurry = scores.max() < io.github.karlagathon.signumpdf.scan.Sharpness.SOFT
-                if (accepted.value(best, shotKind, manual, blurry)) {
+                if (accepted.value(best, shotKind, manual, blurry, seen)) {
                     capturedFlash = android.os.SystemClock.elapsedRealtime()
                     capturedScene?.let {
                         pageTurn.captured(it)
@@ -348,7 +353,15 @@ fun CameraScan(
                                                     )
                                                 }
                                             }
+                                            searchingSince = if (sm == null) (if (searchingSince == 0L) now else searchingSince) else 0L
                                             darkSince = if (detection.quality == OpenCvScanner.Quality.DARK) (if (darkSince == 0L) now else darkSince) else 0L
+                                            // 1.2.6: weak light — brighter exposure after ~1.5 s of darkness, normal again when it is light
+                                            camera.value?.cameraInfo?.exposureState?.let { ex ->
+                                                if (ex.isExposureCompensationSupported) {
+                                                    val want = if (darkSince != 0L && now - darkSince > 1500) (ex.exposureCompensationRange.upper * 2 / 3) else 0
+                                                    if (ex.exposureCompensationIndex != want) camera.value?.cameraControl?.setExposureCompensationIndex(want)
+                                                }
+                                            }
                                             val ready = if (continuousNow.value || kindNow.value == ScanKind.CARD) pageTurn.canCapture(scene, stable, moved > 0.035f) else stable
                                             val armed = autoNow.value && ready && now > cooldown && sm != null && !capturing && !finishing
                                             if (armed) {
@@ -406,6 +419,8 @@ fun CameraScan(
                     !capturing && pageTurn.waiting && auto -> R.string.scan_turn_page
                     capturing -> R.string.cam_capturing
                     !auto -> R.string.cam_tap
+                    // 1.2.6: after ~6 s without a page, a concrete hint instead of endless searching
+                    quad == null && searchingSince != 0L && android.os.SystemClock.elapsedRealtime() - searchingSince > 6000 -> R.string.cam_search_hint
                     quad == null -> R.string.cam_looking
                     quality == OpenCvScanner.Quality.DARK -> R.string.cam_dark
                     quality == OpenCvScanner.Quality.BRIGHT -> R.string.cam_bright

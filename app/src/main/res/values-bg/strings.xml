@@ -1493,4 +1493,22 @@
     <string name="intro_start">Започни</string>
     <string name="home_search_tools">Търси в инструментите: „%1$s“</string>
     <string name="bar_sign">Подпиши</string>
+    <string name="scan_filter_hint">Не сте доволни от сканирането? Опитайте филтрите.</string>
+    <string name="reader_flip">Прелистване</string>
+    <string name="scan_shake_title">Трепереща ръка</string>
+    <string name="scan_shake_sub">Вкл.: снима дори ако ръката леко трепери. Изкл.: чака напълно неподвижна ръка.</string>
+    <string name="cam_search_hint">Още не е открита страница – приближете или отдалечете малко или натиснете бутона</string>
+    <string name="scan_book_title">Отворена книга – какво да се запази?</string>
+    <string name="scan_book_left">Лява страница</string>
+    <string name="scan_book_right">Дясна страница</string>
+    <string name="scan_book_both">Двете страници поотделно</string>
+    <string name="scan_book_whole">Целият разтвор</string>
+    <string name="scan_book_remember">Запомни избора ми</string>
+    <string name="scan_book_forget">Питай отново за отворени книги</string>
+    <string name="default_pdf_help_short">Докоснете долу, изберете SIGNUM и после „Винаги“.</string>
+    <string name="default_pdf_set">Задай SIGNUM по подразбиране</string>
+    <string name="versions_title">Версии</string>
+    <string name="versions_none">Още няма предишни версии. Версия се пази всеки път, когато запазите промени върху оригинала.</string>
+    <string name="versions_open_copy">Отвори като копие</string>
+    <string name="versions_hint">Последните %1$d версии се пазят само на този телефон. Версията се отваря като отделно копие; оригиналът никога не се заменя.</string>
 </resources>

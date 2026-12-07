@@ -74,5 +74,34 @@ object FormCheck {
         return boxes.indices.groupBy { find(it) }.values.map { ix -> ix.map { boxes[it] } }
     }
 
+    /**
+     * 1.2.6 C02 — forms without real PDF fields (scanned or printed): a known label followed only by an empty line
+     * ("Name: ________", "Datum ..........") on a page where nothing was written yet. Advisory only: the user is
+     * told, nothing is filled in and nothing is blocked. [pages] = text of each page (text layer or OCR),
+     * [written] = pages that already carry something the user placed.
+     */
+    fun scannedBlanks(pages: List<String>, written: Set<Int> = emptySet()): List<Missing> {
+        val out = mutableListOf<Missing>()
+        pages.forEachIndexed { p, text ->
+            if (p in written) return@forEachIndexed
+            text.lines().forEachIndexed { row, line ->
+                val m = BLANK.find(line) ?: return@forEachIndexed
+                val label = m.groupValues[1].trim().trimEnd(':').trim()
+                if (LABELS.any { label.contains(it, ignoreCase = true) } && out.none { it.page == p && it.label.equals(label, true) })
+                    out += Missing(label, p, "scan#$p#$row", WidgetKind.TEXT, label.contains("*"), RectF2(0f, row.toFloat(), 0f, row.toFloat()))
+            }
+        }
+        return out
+    }
+
+    private val BLANK = Regex("^\\s*(\\p{L}[\\p{L} .\\-/*]{1,40}?)\\s*:?\\s*(?:_{4,}|\\.{6,}|…{3,})\\s*$")
+    private val LABELS = listOf(
+        "name", "vorname", "nachname", "ime", "prezime", "име", "презиме", "nom", "nombre", "nome", "imię", "nazwisko",
+        "datum", "date", "fecha", "data", "дата", "датум", "geburt", "rođenja", "рођења", "birth",
+        "unterschrift", "signature", "potpis", "потпис", "podpis", "firma", "imza", "подпись",
+        "adresse", "adresa", "address", "адрес", "straße", "ulica", "ort", "mjesto", "место", "ciudad", "city",
+        "telefon", "phone", "телефон", "e-mail", "email", "plz", "poštanski", "iban", "kontonummer",
+    )
+
     private val COVERING = setOf(OverlayKind.TEXT, OverlayKind.SIGNATURE, OverlayKind.INK, OverlayKind.IMAGE)
 }

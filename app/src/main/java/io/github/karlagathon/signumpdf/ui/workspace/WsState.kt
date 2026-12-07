@@ -70,6 +70,8 @@ sealed interface Dlg {
     data class Unfilled(val missing: List<io.github.karlagathon.signumpdf.pdf.FormCheck.Missing>, val then: () -> Unit) : Dlg
     /** next update: large file before Share — offer a smaller copy */
     data class ShareSize(val bytes: Long) : Dlg
+    /** 1.2.6 C01: earlier versions of this document */
+    data object Versions : Dlg
     data class EditRun(val page: Int, val run: TextRun) : Dlg
     /** Edit exactly the selected text: one part per selected line (run + selected area on that line). */
     data class EditSel(val page: Int, val text: String, val parts: List<Pair<List<Int>, io.github.karlagathon.signumpdf.pdf.RectF2>>, val scanned: Boolean, val caseOnly: Boolean = false, val revision: java.io.File? = null, val run: TextRun? = null) : Dlg

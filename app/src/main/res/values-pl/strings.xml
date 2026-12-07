@@ -1493,4 +1493,22 @@
     <string name="intro_start">Zaczynamy</string>
     <string name="home_search_tools">Szukaj w narzędziach: „%1$s”</string>
     <string name="bar_sign">Podpisz</string>
+    <string name="scan_filter_hint">Skan nie wyszedł? Wypróbuj filtry.</string>
+    <string name="reader_flip">Kartkowanie</string>
+    <string name="scan_shake_title">Drżąca ręka</string>
+    <string name="scan_shake_sub">Wł.: robi zdjęcie, nawet gdy ręka lekko drży. Wył.: czeka na zupełnie nieruchomą rękę.</string>
+    <string name="cam_search_hint">Nie znaleziono jeszcze strony – podejdź trochę bliżej lub dalej albo dotknij spustu</string>
+    <string name="scan_book_title">Otwarta książka – co zapisać?</string>
+    <string name="scan_book_left">Lewa strona</string>
+    <string name="scan_book_right">Prawa strona</string>
+    <string name="scan_book_both">Obie strony osobno</string>
+    <string name="scan_book_whole">Cała rozkładówka</string>
+    <string name="scan_book_remember">Zapamiętaj mój wybór</string>
+    <string name="scan_book_forget">Pytaj ponownie przy otwartych książkach</string>
+    <string name="default_pdf_help_short">Dotknij poniżej, wybierz SIGNUM, a potem „Zawsze”.</string>
+    <string name="default_pdf_set">Ustaw SIGNUM jako domyślną</string>
+    <string name="versions_title">Wersje</string>
+    <string name="versions_none">Nie ma jeszcze wcześniejszych wersji. Wersja jest zachowywana przy każdym zapisie zmian w oryginale.</string>
+    <string name="versions_open_copy">Otwórz jako kopię</string>
+    <string name="versions_hint">Ostatnie wersje (%1$d) są przechowywane tylko na tym telefonie. Wersja otwiera się jako osobna kopia; oryginał nigdy nie zostaje zastąpiony.</string>
 </resources>

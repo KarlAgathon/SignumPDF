@@ -1494,4 +1494,22 @@
     <string name="intro_start">Start</string>
     <string name="home_search_tools">Search tools for “%1$s”</string>
     <string name="bar_sign">Sign</string>
+    <string name="scan_filter_hint">Not happy with the scan? Try the filters.</string>
+    <string name="reader_flip">Page turn</string>
+    <string name="scan_shake_title">Shaking hands</string>
+    <string name="scan_shake_sub">On: captures even if your hand shakes a little. Off: waits for a very steady hand.</string>
+    <string name="cam_search_hint">No page found yet – move a little closer or further away, or tap the shutter</string>
+    <string name="scan_book_title">Open book – what should be saved?</string>
+    <string name="scan_book_left">Left page</string>
+    <string name="scan_book_right">Right page</string>
+    <string name="scan_book_both">Both pages, separately</string>
+    <string name="scan_book_whole">The whole spread</string>
+    <string name="scan_book_remember">Remember my choice</string>
+    <string name="scan_book_forget">Ask again for open books</string>
+    <string name="default_pdf_help_short">Tap below, choose SIGNUM and then “Always”.</string>
+    <string name="default_pdf_set">Set SIGNUM as default</string>
+    <string name="versions_title">Versions</string>
+    <string name="versions_none">No earlier versions yet. A version is kept each time you save changes over the original.</string>
+    <string name="versions_open_copy">Open as copy</string>
+    <string name="versions_hint">The last %1$d versions are kept on this phone only. A version opens as a separate copy; the original is never replaced.</string>
 </resources>

@@ -1,5 +1,7 @@
 package io.github.karlagathon.signumpdf.ui.workspace
 
+import androidx.compose.material.icons.outlined.Delete
+import androidx.compose.material.icons.outlined.History
 import androidx.compose.material.icons.outlined.DocumentScanner
 import androidx.compose.material.icons.outlined.Search
 import io.github.karlagathon.signumpdf.ui.components.SelectEntry
@@ -233,6 +235,7 @@ fun ActionsSheet(st: WsState, a: DocActions) {
                 // next update: reading mode, search and "scan and add a page" right at the top of More
                 CategoryRow(Icons.AutoMirrored.Outlined.MenuBook, stringResource(R.string.reader_mode), modifier = Modifier.testTag("document_reader")) { act { App.go(Screen.Reader(s.id)) } }
                 CategoryRow(Icons.Outlined.Search, stringResource(R.string.search), modifier = Modifier.testTag("document_search")) { act { st.dialog = Dlg.Search } }
+                if (s.sourceUri != null) CategoryRow(Icons.Outlined.History, stringResource(R.string.versions_title), modifier = Modifier.testTag("document_versions")) { act { st.dialog = Dlg.Versions } }
                 CategoryRow(Icons.Outlined.DocumentScanner, stringResource(R.string.scan_add_page), modifier = Modifier.testTag("document_scan_add"),
                     enabled = permitted(R.string.t_pages)) { act { App.scanTarget = s.id; App.go(Screen.Scan) } }
                 titles.forEachIndexed { index, title ->
@@ -273,6 +276,31 @@ fun WorkspaceDialogs(st: WsState, a: DocActions, list: LazyListState, scope: Cor
                     modifier = Modifier.testTag("unfilled_item"))
             }
             if (d.missing.size > shown.size) Text(stringResource(R.string.unfilled_more, d.missing.size - shown.size), color = c.muted)
+        }
+
+        Dlg.Versions -> {
+            val key = s.sourceUri?.toString()
+            var versions by remember { mutableStateOf(key?.let { io.github.karlagathon.signumpdf.data.Versions.list(ctx, it) }.orEmpty()) }
+            SignumDialog(stringResource(R.string.versions_title), dismiss, dismissLabel = stringResource(R.string.close)) {
+                if (versions.isEmpty()) Text(stringResource(R.string.versions_none), color = c.text2)
+                versions.forEach { v ->
+                    val label = java.text.DateFormat.getDateTimeInstance(java.text.DateFormat.MEDIUM, java.text.DateFormat.SHORT).format(java.util.Date(v.time)) +
+                        "  ·  " + io.github.karlagathon.signumpdf.io.FileIO.human(v.size)
+                    Row(Modifier.fillMaxWidth().padding(vertical = 4.dp).testTag("version_row"), verticalAlignment = Alignment.CenterVertically) {
+                        Text(label, color = c.text, modifier = Modifier.weight(1f))
+                        SButton(stringResource(R.string.versions_open_copy), {
+                            st.dialog = null
+                            App.openFile(v.file, s.name.removeSuffix(".pdf") + " (" + label.substringBefore("  ·").replace(':', '.') + ").pdf") { o ->
+                                App.go(io.github.karlagathon.signumpdf.ui.Screen.Workspace(o.id, io.github.karlagathon.signumpdf.ui.WsMode.VIEW))
+                            }
+                        }, outlined = false)
+                        IconButton(onClick = { io.github.karlagathon.signumpdf.data.Versions.delete(v); versions = io.github.karlagathon.signumpdf.data.Versions.list(ctx, key!!) }) {
+                            Icon(Icons.Outlined.Delete, stringResource(R.string.delete), tint = c.text2)
+                        }
+                    }
+                }
+                Hint(stringResource(R.string.versions_hint, io.github.karlagathon.signumpdf.data.Versions.KEEP))
+            }
         }
 
         is Dlg.ShareSize -> SignumDialog(stringResource(R.string.share_large_title), dismiss, stringResource(R.string.share_large_small), {

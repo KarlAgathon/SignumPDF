@@ -1493,4 +1493,22 @@
     <string name="intro_start">Začni</string>
     <string name="home_search_tools">Išči med orodji: »%1$s«</string>
     <string name="bar_sign">Podpiši</string>
+    <string name="scan_filter_hint">Niste zadovoljni z branjem? Preizkusite filtre.</string>
+    <string name="reader_flip">Listanje</string>
+    <string name="scan_shake_title">Tresoča roka</string>
+    <string name="scan_shake_sub">Vklopljeno: posname, tudi če se roka malo trese. Izklopljeno: počaka na povsem mirno roko.</string>
+    <string name="cam_search_hint">Strani še ni – pojdite malo bližje ali dlje ali se dotaknite sprožilca</string>
+    <string name="scan_book_title">Odprta knjiga – kaj shraniti?</string>
+    <string name="scan_book_left">Leva stran</string>
+    <string name="scan_book_right">Desna stran</string>
+    <string name="scan_book_both">Obe strani, ločeno</string>
+    <string name="scan_book_whole">Celotna dvostranska postavitev</string>
+    <string name="scan_book_remember">Zapomni si mojo izbiro</string>
+    <string name="scan_book_forget">Pri odprtih knjigah znova vprašaj</string>
+    <string name="default_pdf_help_short">Dotaknite se spodaj, izberite SIGNUM in nato »Vedno«.</string>
+    <string name="default_pdf_set">Nastavi SIGNUM kot privzeto</string>
+    <string name="versions_title">Različice</string>
+    <string name="versions_none">Prejšnjih različic še ni. Različica se shrani vsakič, ko shranite spremembe v izvirnik.</string>
+    <string name="versions_open_copy">Odpri kot kopijo</string>
+    <string name="versions_hint">Zadnje različice (%1$d) ostanejo samo na tem telefonu. Različica se odpre kot ločena kopija; izvirnik se nikoli ne zamenja.</string>
 </resources>

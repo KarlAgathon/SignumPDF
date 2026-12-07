@@ -1,5 +1,6 @@
 package io.github.karlagathon.signumpdf.ui.workspace
 
+import kotlinx.coroutines.launch
 import io.github.karlagathon.signumpdf.diagnostics.Diagnostics
 import io.github.karlagathon.signumpdf.data.DocumentAccess
 import android.content.Context
@@ -85,7 +86,16 @@ class DocActions(val st: WsState, val ctx: Context) {
     fun checkFields(then: () -> Unit) {
         val widgets = st.widgetsNow() ?: st.lastWidgets
         val missing = io.github.karlagathon.signumpdf.pdf.FormCheck.unfilled(widgets, s.current.overlays)
-        if (missing.isEmpty() || st.missingAccepted == s.current) then() else st.dialog = Dlg.Unfilled(missing, then)
+        if (st.missingAccepted == s.current) { then(); return }
+        if (missing.isNotEmpty()) { st.dialog = Dlg.Unfilled(missing, then); return }
+        if (widgets.isNotEmpty()) { then(); return }
+        // 1.2.6 C02: no real fields — an advisory look at the page text for empty labelled lines
+        App.scope.launch {
+            val texts = runCatching { kotlinx.coroutines.withTimeout(4000) { pageTexts() } }.getOrDefault(emptyList())
+            val written = s.current.overlays.map { it.page }.toSet()
+            val blanks = io.github.karlagathon.signumpdf.pdf.FormCheck.scannedBlanks(texts, written)
+            if (blanks.isEmpty()) then() else st.dialog = Dlg.Unfilled(blanks, then)
+        }
     }
 
     /** Save from the document bar: empty-field check, then Save changes / Save as new copy. */
@@ -182,6 +192,8 @@ class DocActions(val st: WsState, val ctx: Context) {
                 // validation: parse with the engine and open with the platform renderer
                 PdfEngine.withDoc(out, enc) { require(it.numberOfPages == s.geoms.size) }
                 if (enc == null) PageRenderer(out).close()
+                // 1.2.6 C01: the original's current state is kept as a version before it is overwritten
+                if (!newCopy) io.github.karlagathon.signumpdf.data.Versions.keep(ctx, uri)
                 FileIO.writeToUri(ctx, out, uri)
                 out.delete()
             }

@@ -1493,4 +1493,22 @@
     <string name="intro_start">Počni</string>
     <string name="home_search_tools">Traži alate za „%1$s“</string>
     <string name="bar_sign">Potpiši</string>
+    <string name="scan_filter_hint">Niste zadovoljni skenom? Probajte filtere.</string>
+    <string name="reader_flip">Listanje knjige</string>
+    <string name="scan_shake_title">Drhtava ruka</string>
+    <string name="scan_shake_sub">Uključeno: slika i kad se ruka malo trese. Isključeno: čeka potpuno mirnu ruku.</string>
+    <string name="cam_search_hint">Stranica još nije pronađena – priđi malo bliže ili dalje, ili pritisni okidač</string>
+    <string name="scan_book_title">Otvorena knjiga – šta sačuvati?</string>
+    <string name="scan_book_left">Lijeva stranica</string>
+    <string name="scan_book_right">Desna stranica</string>
+    <string name="scan_book_both">Obje stranice, odvojeno</string>
+    <string name="scan_book_whole">Cijeli raspon</string>
+    <string name="scan_book_remember">Zapamti moj izbor</string>
+    <string name="scan_book_forget">Ponovo pitaj za otvorene knjige</string>
+    <string name="default_pdf_help_short">Dodirni ispod, izaberi SIGNUM pa „Uvijek“.</string>
+    <string name="default_pdf_set">Postavi SIGNUM kao zadani</string>
+    <string name="versions_title">Verzije</string>
+    <string name="versions_none">Još nema ranijih verzija. Verzija se čuva svaki put kad sačuvaš izmjene u original.</string>
+    <string name="versions_open_copy">Otvori kao kopiju</string>
+    <string name="versions_hint">Zadnjih %1$d verzija čuva se samo na ovom telefonu. Verzija se otvara kao zasebna kopija; original se nikad ne mijenja.</string>
 </resources>

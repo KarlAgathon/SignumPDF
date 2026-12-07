@@ -1493,4 +1493,22 @@
     <string name="intro_start">Başla</string>
     <string name="home_search_tools">Araçlarda ara: “%1$s”</string>
     <string name="bar_sign">İmzala</string>
+    <string name="scan_filter_hint">Taramadan memnun değil misiniz? Filtreleri deneyin.</string>
+    <string name="reader_flip">Sayfa çevirme</string>
+    <string name="scan_shake_title">Titreyen el</string>
+    <string name="scan_shake_sub">Açık: el biraz titrese de çeker. Kapalı: tamamen sabit bir el bekler.</string>
+    <string name="cam_search_hint">Henüz sayfa bulunamadı – biraz yaklaşın veya uzaklaşın ya da deklanşöre dokunun</string>
+    <string name="scan_book_title">Açık kitap – ne kaydedilsin?</string>
+    <string name="scan_book_left">Sol sayfa</string>
+    <string name="scan_book_right">Sağ sayfa</string>
+    <string name="scan_book_both">İki sayfa, ayrı ayrı</string>
+    <string name="scan_book_whole">Tüm çift sayfa</string>
+    <string name="scan_book_remember">Seçimimi hatırla</string>
+    <string name="scan_book_forget">Açık kitaplarda yine sor</string>
+    <string name="default_pdf_help_short">Aşağıya dokunun, SIGNUM’u ve ardından “Her zaman”ı seçin.</string>
+    <string name="default_pdf_set">SIGNUM’u varsayılan yap</string>
+    <string name="versions_title">Sürümler</string>
+    <string name="versions_none">Henüz önceki sürüm yok. Değişiklikleri orijinalin üzerine her kaydettiğinizde bir sürüm saklanır.</string>
+    <string name="versions_open_copy">Kopya olarak aç</string>
+    <string name="versions_hint">Son %1$d sürüm yalnızca bu telefonda saklanır. Bir sürüm ayrı bir kopya olarak açılır; orijinal asla değiştirilmez.</string>
 </resources>

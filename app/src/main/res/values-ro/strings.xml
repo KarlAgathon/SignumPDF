@@ -1493,4 +1493,22 @@
     <string name="intro_start">Începe</string>
     <string name="home_search_tools">Caută în instrumente: „%1$s”</string>
     <string name="bar_sign">Semnează</string>
+    <string name="scan_filter_hint">Nu ești mulțumit de scanare? Încearcă filtrele.</string>
+    <string name="reader_flip">Răsfoire</string>
+    <string name="scan_shake_title">Mână care tremură</string>
+    <string name="scan_shake_sub">Pornit: fotografiază chiar dacă mâna tremură puțin. Oprit: așteaptă o mână complet nemișcată.</string>
+    <string name="cam_search_hint">Pagina nu a fost găsită încă – apropie-te sau depărtează-te puțin ori atinge declanșatorul</string>
+    <string name="scan_book_title">Carte deschisă – ce salvezi?</string>
+    <string name="scan_book_left">Pagina stângă</string>
+    <string name="scan_book_right">Pagina dreaptă</string>
+    <string name="scan_book_both">Ambele pagini, separat</string>
+    <string name="scan_book_whole">Toată pagina dublă</string>
+    <string name="scan_book_remember">Ține minte alegerea</string>
+    <string name="scan_book_forget">Întreabă din nou la cărți deschise</string>
+    <string name="default_pdf_help_short">Atinge mai jos, alege SIGNUM și apoi „Întotdeauna”.</string>
+    <string name="default_pdf_set">Setează SIGNUM ca implicit</string>
+    <string name="versions_title">Versiuni</string>
+    <string name="versions_none">Încă nu există versiuni anterioare. Se păstrează una de fiecare dată când salvezi modificări peste original.</string>
+    <string name="versions_open_copy">Deschide ca copie</string>
+    <string name="versions_hint">Ultimele %1$d versiuni rămân doar pe acest telefon. O versiune se deschide ca o copie separată; originalul nu este înlocuit niciodată.</string>
 </resources>

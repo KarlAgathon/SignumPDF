@@ -210,27 +210,35 @@ fun SButton(
     selected: Boolean = false,
     outlined: Boolean = true,
     leading: (@Composable () -> Unit)? = null,
+    /** 1.2.6 U01: the one main action of a screen — filled matte gold, dark text */
+    primary: Boolean = false,
 ) {
     val c = LocalSignum.current
-    val shape = RoundedCornerShape(10.dp)
+    val shape = RoundedCornerShape(12.dp)
+    val gold = c.accent
     Row(
         modifier
             .heightIn(min = Dims.touch)
             .clip(shape)
-            .background(if (selected) c.selectedFill else c.surface)
-            .then(if (outlined || selected) Modifier.border(if (selected) 1.5.dp else Dims.border, if (enabled) c.accent else c.separator, shape) else Modifier)
+            .background(when { primary && enabled -> gold; selected -> c.selectedFill; else -> c.surface })
+            .then(if (!primary && (outlined || selected)) Modifier.border(if (selected) 1.5.dp else Dims.border, if (enabled) gold else c.separator, shape) else Modifier)
             .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
             .semantics { this.selected = selected }
             .padding(horizontal = 14.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.Center,
     ) {
-        val tint = if (enabled) c.text else c.muted
+        val tint = when { !enabled -> c.muted; primary -> Color(0xFF141414); else -> c.text }
+        val iconTint = when { !enabled -> c.muted; primary -> Color(0xFF141414); else -> gold }
         leading?.let { it(); Spacer(Modifier.size(12.dp)) }
-        if (icon != null) {
-            Icon(icon, null, tint = tint, modifier = Modifier.size(20.dp)); Spacer(Modifier.width(8.dp))
+        // a selected choice also shows a check (not only a colour)
+        val shown = if (selected && icon == null) Icons.Outlined.Check else icon
+        if (shown != null) {
+            Icon(shown, null, tint = iconTint, modifier = Modifier.size(20.dp)); Spacer(Modifier.width(8.dp))
         }
-        Text(text, color = tint, style = MaterialTheme.typography.labelLarge, textAlign = TextAlign.Center)
+        Text(text, color = tint, style = MaterialTheme.typography.labelLarge.copy(
+            lineBreak = androidx.compose.ui.text.style.LineBreak.Heading, hyphens = androidx.compose.ui.text.style.Hyphens.None),
+            textAlign = TextAlign.Center, maxLines = 2)
     }
 }
 

@@ -1493,4 +1493,22 @@
     <string name="intro_start">Начать</string>
     <string name="home_search_tools">Искать в инструментах: «%1$s»</string>
     <string name="bar_sign">Подписать</string>
+    <string name="scan_filter_hint">Скан не нравится? Попробуйте фильтры.</string>
+    <string name="reader_flip">Перелистывание</string>
+    <string name="scan_shake_title">Дрожащая рука</string>
+    <string name="scan_shake_sub">Вкл.: снимает, даже если рука немного дрожит. Выкл.: ждёт совсем неподвижную руку.</string>
+    <string name="cam_search_hint">Страница пока не найдена — поднесите ближе или дальше или нажмите кнопку съёмки</string>
+    <string name="scan_book_title">Открытая книга — что сохранить?</string>
+    <string name="scan_book_left">Левая страница</string>
+    <string name="scan_book_right">Правая страница</string>
+    <string name="scan_book_both">Обе страницы по отдельности</string>
+    <string name="scan_book_whole">Весь разворот</string>
+    <string name="scan_book_remember">Запомнить выбор</string>
+    <string name="scan_book_forget">Снова спрашивать для открытых книг</string>
+    <string name="default_pdf_help_short">Нажмите ниже, выберите SIGNUM, затем «Всегда».</string>
+    <string name="default_pdf_set">Сделать SIGNUM приложением по умолчанию</string>
+    <string name="versions_title">Версии</string>
+    <string name="versions_none">Предыдущих версий пока нет. Версия сохраняется каждый раз, когда вы сохраняете изменения поверх оригинала.</string>
+    <string name="versions_open_copy">Открыть как копию</string>
+    <string name="versions_hint">Последние версии (%1$d) хранятся только на этом телефоне. Версия открывается отдельной копией; оригинал никогда не заменяется.</string>
 </resources>

@@ -1493,4 +1493,22 @@
     <string name="intro_start">Kom igång</string>
     <string name="home_search_tools">Sök bland verktyg: ”%1$s”</string>
     <string name="bar_sign">Signera</string>
+    <string name="scan_filter_hint">Inte nöjd med skanningen? Prova filtren.</string>
+    <string name="reader_flip">Bläddra</string>
+    <string name="scan_shake_title">Darrande hand</string>
+    <string name="scan_shake_sub">På: tar bilden även om handen darrar lite. Av: väntar på en helt stilla hand.</string>
+    <string name="cam_search_hint">Ingen sida hittad än – gå lite närmare eller längre bort, eller tryck på avtryckaren</string>
+    <string name="scan_book_title">Öppen bok – vad ska sparas?</string>
+    <string name="scan_book_left">Vänster sida</string>
+    <string name="scan_book_right">Höger sida</string>
+    <string name="scan_book_both">Båda sidorna, var för sig</string>
+    <string name="scan_book_whole">Hela uppslaget</string>
+    <string name="scan_book_remember">Kom ihåg mitt val</string>
+    <string name="scan_book_forget">Fråga igen för öppna böcker</string>
+    <string name="default_pdf_help_short">Tryck nedan, välj SIGNUM och sedan ”Alltid”.</string>
+    <string name="default_pdf_set">Gör SIGNUM till standard</string>
+    <string name="versions_title">Versioner</string>
+    <string name="versions_none">Inga tidigare versioner än. En version sparas varje gång du sparar ändringar över originalet.</string>
+    <string name="versions_open_copy">Öppna som kopia</string>
+    <string name="versions_hint">De senaste %1$d versionerna sparas bara på den här telefonen. En version öppnas som en separat kopia; originalet ersätts aldrig.</string>
 </resources>

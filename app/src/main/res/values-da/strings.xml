@@ -1493,4 +1493,22 @@
     <string name="intro_start">Kom i gang</string>
     <string name="home_search_tools">Søg i værktøjer: “%1$s”</string>
     <string name="bar_sign">Signer</string>
+    <string name="scan_filter_hint">Ikke tilfreds med scanningen? Prøv filtrene.</string>
+    <string name="reader_flip">Bladring</string>
+    <string name="scan_shake_title">Rystende hånd</string>
+    <string name="scan_shake_sub">Til: tager billedet, selv om hånden ryster lidt. Fra: venter på en helt rolig hånd.</string>
+    <string name="cam_search_hint">Ingen side fundet endnu – gå lidt tættere på eller længere væk, eller tryk på udløseren</string>
+    <string name="scan_book_title">Åben bog – hvad skal gemmes?</string>
+    <string name="scan_book_left">Venstre side</string>
+    <string name="scan_book_right">Højre side</string>
+    <string name="scan_book_both">Begge sider, hver for sig</string>
+    <string name="scan_book_whole">Hele opslaget</string>
+    <string name="scan_book_remember">Husk mit valg</string>
+    <string name="scan_book_forget">Spørg igen ved åbne bøger</string>
+    <string name="default_pdf_help_short">Tryk herunder, vælg SIGNUM og derefter “Altid”.</string>
+    <string name="default_pdf_set">Gør SIGNUM til standard</string>
+    <string name="versions_title">Versioner</string>
+    <string name="versions_none">Ingen tidligere versioner endnu. Der gemmes en version, hver gang du gemmer ændringer over originalen.</string>
+    <string name="versions_open_copy">Åbn som kopi</string>
+    <string name="versions_hint">De seneste %1$d versioner gemmes kun på denne telefon. En version åbnes som en separat kopi; originalen erstattes aldrig.</string>
 </resources>
