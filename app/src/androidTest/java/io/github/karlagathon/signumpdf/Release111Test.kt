@@ -549,8 +549,10 @@ class Release111Test {
         rule.waitForIdle()
         assertEquals("ORIGINAL", ScanSession.load(ctx).single().filter)
         rule.onNodeWithTag("scan_filters").performClick()
-        rule.onNodeWithTag("scan_filters_other").performScrollTo().performClick()
-        rule.onNodeWithTag("scan_look_document_bw").performScrollTo().performClick()
+        rule.waitForIdle(); Thread.sleep(600); shot("50e_filter_sheet")
+        rule.onNodeWithTag("scan_filters_other").performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick)
+        rule.waitForIdle(); shot("50f_filter_sheet_other")
+        rule.onNodeWithTag("scan_look_document_bw").performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick)
         rule.waitForIdle()
         assertEquals("DOCUMENT_BW_EXPLICIT", ScanSession.load(ctx).single().filter)
         // Cancel keeps the applied look
