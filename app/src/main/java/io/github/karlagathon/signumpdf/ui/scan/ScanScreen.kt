@@ -1,5 +1,8 @@
 package io.github.karlagathon.signumpdf.ui.scan
 
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.material.icons.outlined.Info
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.ui.semantics.selected
 import androidx.compose.material.icons.outlined.ExpandMore

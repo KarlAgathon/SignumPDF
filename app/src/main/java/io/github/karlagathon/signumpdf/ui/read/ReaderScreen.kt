@@ -125,6 +125,7 @@ fun ReaderScreen(sessionId: String) {
             }
         }
         BoxWithConstraints(Modifier.weight(1f).fillMaxWidth()) {
+            val wide = maxHeight < maxWidth * 1.3f
             val toggle = Modifier.pointerInput(Unit) { detectTapGestures(onTap = { bars = !bars; if (!bars) panel = false }) }
             when (layout) {
                 ReaderLayout.VERTICAL -> {
@@ -148,7 +149,7 @@ fun ReaderScreen(sessionId: String) {
                                 val i = spread * per + k
                                 val g = s.geoms.getOrNull(i) ?: continue
                                 Box(Modifier.weight(1f).fillMaxHeight(), contentAlignment = Alignment.Center) {
-                                    ReaderPage(s.renderer, i, g, Modifier.fillMaxWidth().aspectRatio(g.width / g.height.coerceAtLeast(1f), matchHeightConstraintsFirst = maxHeight < maxWidth * 1.3f), filter)
+                                    ReaderPage(s.renderer, i, g, Modifier.fillMaxWidth().aspectRatio(g.width / g.height.coerceAtLeast(1f), matchHeightConstraintsFirst = wide), filter)
                                 }
                             }
                         }

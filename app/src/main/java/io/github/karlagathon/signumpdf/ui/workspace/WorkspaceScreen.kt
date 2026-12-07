@@ -350,6 +350,14 @@ fun WorkspaceScreen(scr: Screen.Workspace, st: WsState) {
         }
     }
 
+    /** fill order without repeating a radio group for each of its buttons */
+    fun fillOrderKeys(): List<String> = io.github.karlagathon.signumpdf.pdf.FormEngine.fillOrder(st.widgetsNow() ?: st.lastWidgets)
+        .distinctBy { if (it.kind == io.github.karlagathon.signumpdf.pdf.WidgetKind.RADIO) it.field else it.key }.map { it.key }
+
+    fun widgetByKey(k: String?): io.github.karlagathon.signumpdf.pdf.FormWidget? = k?.let { key ->
+        (st.widgetsNow() ?: st.lastWidgets).firstOrNull { it.key == key } ?: st.lastWidgets.firstOrNull { it.key == key }
+    }
+
     // next update: "Go back" from the empty-field check lands on the field itself (text fields open the keyboard)
     st.goToMissing = { m ->
         val w = widgetByKey(m.key)
@@ -361,14 +369,6 @@ fun WorkspaceScreen(scr: Screen.Workspace, st: WsState) {
                 else -> openField(w)
             }
         }
-    }
-
-    /** fill order without repeating a radio group for each of its buttons */
-    fun fillOrderKeys(): List<String> = io.github.karlagathon.signumpdf.pdf.FormEngine.fillOrder(st.widgetsNow() ?: st.lastWidgets)
-        .distinctBy { if (it.kind == io.github.karlagathon.signumpdf.pdf.WidgetKind.RADIO) it.field else it.key }.map { it.key }
-
-    fun widgetByKey(k: String?): io.github.karlagathon.signumpdf.pdf.FormWidget? = k?.let { key ->
-        (st.widgetsNow() ?: st.lastWidgets).firstOrNull { it.key == key } ?: st.lastWidgets.firstOrNull { it.key == key }
     }
 
     /** keyboard Next: accept this field and continue with the next one (also on the next page) */
