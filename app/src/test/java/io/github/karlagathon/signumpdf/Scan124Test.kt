@@ -31,7 +31,9 @@ class Scan124Test {
     @Test fun photoStretchesAFlatImage() {
         val px = IntArray(1000) { grey(100 + it % 60) }
         ScanLooks.autoLevels(px)
-        assertTrue(px.minOf { lum(it) } < 10 && px.maxOf { lum(it) } > 245)
+        // 1.2.6 S02: still more contrast, but gentle — no hard clipping to pure black / white (cards, faces, colours)
+        assertTrue(px.minOf { lum(it) } < 95 && px.maxOf { lum(it) } > 165)
+        assertTrue(px.minOf { lum(it) } > 20 && px.maxOf { lum(it) } < 235)
     }
 
     @Test fun strengthBlendsWithThePhoto() {
