@@ -1,3 +1,49 @@
+# SIGNUM 1.2.5 – owner's "next update" list (07.12.2026), status per item
+
+Order agreed with the owner: the easier items first and finished; the heavy ones last, after a limit estimate.
+
+| # | Item | Status | Where / evidence |
+|---|------|--------|------------------|
+| 1 | Home: Open, Scan, Sign, Print; 2 x 2 without favourites, one row with favourites | DONE | ui/home/HomeScreen.kt; device test a2 |
+| 2 | Bottom navigation Home, Tools, Files, Settings; no Edit on Home | DONE | HomeScreen BottomNav; a2 |
+| 3 | Recents resume on the last page; remove / clear never deletes; no "Delete from Device" | DONE | Prefs.pagePosition, Session.finish |
+| 4 | Tools in 5 groups + search; Home search finds tools | DONE | ui/home/ToolsScreen.kt |
+| 5 | Files (folders) | EXISTING (1.1.x) | ui/home/FilesScreen.kt |
+| 6 | Favourites row (star in Recents / Files / document), scrolls, unlimited | DONE | FavoritesStrip, doc_favorite |
+| 7 | Document bar Edit, Sign, Save, Share, More (bigger icons) | DONE | WorkspaceBar.kt; device test b2 |
+| 8 | Edit replaces the bar with the editing tools | EXISTING | showEditingTools |
+| 9 | Smart Save: Save changes / Save as new copy | DONE | Dlg.Save |
+| 10 | PDF fills the screen in landscape; same page after turning | DONE | WorkspaceScreen baseWidth (landscape) |
+| 11 | Reading mode: scroll, page by page, two pages; original / sepia / night; brightness; full screen; remembers | DONE (without the page-turn animation) | ui/read/ReaderScreen.kt |
+| 12 | Search highlights the hit; recovery | EXISTING (1.1.x / 1.2.x) | b3 device test, drafts recovery |
+| 13 | Check before sending + smaller copy for large files | DONE | DocActions.checkFields / shareChecked |
+| 14 | Document versions | NEXT UPDATE (owner: last, limit) | – |
+| 15 | Scan and add a page into an open PDF | DONE | More › Scan and add a page |
+| 16 | Date / signature suggestions | EXISTING (1.1.x) | DateHints, signature spot |
+| 17 | Scan format on the start screen, last used, kept for the session, groups Pages / Documents (1:1) | DONE | ScanLayoutChip on the mode screen |
+| 18–20 | Shaking hands: tolerance, 3-shot burst (sharpest kept), no 3-2-1, vibration, shutter never blocked | DONE | scan/SteadyGate.kt, NextUpdateTest |
+| 21 | Glare hint, light offer when dark | DONE | CameraScan |
+| 22 | Big short camera texts | DONE | CameraScan hint |
+| 23 | ID card: "Turn the card over", back captured by itself | DONE | CameraScan, PageTurnCapture |
+| 24 | Curved book: split, flatten, remove fingers | PARTLY (split existed); flatten + fingers NEXT UPDATE | – |
+| 25 | Filters: shadow / strong light evened out, no photocopier look; Auto | DONE | OpenCvScanner.paperOf, ScanFilter.DOCUMENT_CLEAN / AUTO |
+| 26–27 | Review screen: page + 4 tools; filter only by tapping the Filter button, big previews, apply to all pages | DONE | ScanScreen filter sheet |
+| 28–29 | Continue, Share, Save, Export, Done; Done asks to save | DONE | ScanBottomBar |
+| 30 | One tap on the page = full screen, tap again = bars back | EXISTING | scan_full_preview |
+| 31 | "A bit blurry – retake?" after the capture | DONE | softPages |
+| 32 | No crop step when the edges are certain | EXISTING | manual crop only when unsure |
+| 33 | Readable scan names | DONE | scan/ScanNames.kt |
+| 34 | Signature found on a scan → offer to save (opt-in) | DONE | sign/SigDetect.kt |
+| 35 | App-icon shortcuts Scan, Sign, Last document | DONE | MainActivity.publishShortcuts |
+| 36 | Share images from Gallery / WhatsApp into SIGNUM → PDF | EXISTING | ACTION_SEND image/* |
+| 37 | Easy view for older users | DONE | Settings › Appearance |
+| 38 | First start: 3 short screens; tips once | DONE | ui/home/Intro.kt; Prefs.hiddenTips |
+| 39 | Remember last choices (format, filter, reading mode) | DONE | Prefs.scanLastFilter, ReaderPrefs |
+| 40 | Basic / Advanced | ONE INTERFACE (recommended to the owner; no switch built) | – |
+| 41 | 1.2.4 scope + 18 languages | DONE (73 new texts, natural translations) | tools/check_localization.py |
+| – | Empty fields on scanned paper forms | NEXT UPDATE (real PDF forms are checked now) | – |
+| – | Realistic page-turn animation | NEXT UPDATE | – |
+
 # SIGNUM 1.2.4 – Revised Master Update (revision 3), status per requirement
 
 TEST build only until every gate passes. No licensing, Play, billing, PRO, trial or ads. Synthetic data only.

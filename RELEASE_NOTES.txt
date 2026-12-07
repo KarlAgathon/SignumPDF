@@ -1,3 +1,52 @@
+SIGNUM PDF 1.2.5 (versionCode 23) – TEST build, update over 1.2.4 (same SIGNUM key, data kept). Not Stable until the
+owner's phone tests and approval are done. Owner's "next update" list of 07.12.2026.
+
+HOME
+- Four big buttons: Open, Scan, Sign, Print. Big 2 x 2 while there are no favourites; one compact row once there are.
+- Favourites: a star on a document (Recents, Files or inside the document) pins it to the "Favourites" row on Home,
+  shown as first-page pictures that scroll left / right. Taking the star away never deletes anything.
+- Bottom navigation: Home, Tools, Files, Settings. Edit is no longer on Home – it appears once a document is open.
+- Recents open on the page where you stopped. Remove / Clear all never deletes the file.
+- Tools in 5 groups (Create and edit, Pages, Convert and read, Security, Advanced) with search; the Home search
+  also finds tools.
+
+DOCUMENT
+- One bottom bar with bigger icons: Edit, Sign, Save, Share, More.
+- Save asks: Save changes (original) or Save as new copy.
+- Before Save / Share: empty form fields are listed (text, choices, tick-box groups such as male / female / diverse,
+  signature fields). "Go back" jumps straight to the first one and then to the next; "Continue anyway" carries on.
+- Sharing a large PDF (10 MB and more) offers a smaller copy.
+- In landscape the page fills the screen width; turning the phone keeps the page.
+- Reading mode (book icon): scroll, page by page or two pages; original, sepia or night colours; brightness; one tap
+  hides the bars; page and layout are remembered per document.
+- More: Reading mode, Search and "Scan and add a page" right at the top.
+
+SCANNER
+- The scan format is chosen on the scanner's start screen; the last one is pre-selected and it stays for every page of
+  the session. Groups: Pages (A4, A3, A5, Letter, Legal, Fit) and Documents (ID card, passport – always real size 1:1).
+- Shaking hands: small movements no longer stop the automatic capture; no 3-2-1 countdown; the gold outline fills up,
+  the camera focuses on the page, takes 3 pictures and keeps the sharpest; a short vibration confirms.
+- The shutter button is never blocked; a blurry page is offered a retake afterwards instead of being refused.
+- Glare hint ("tilt the phone a little") and a "Turn on the light" button when it stays dark.
+- Looks: Auto (Document or Colour, chosen per page), Document (white paper, letters with soft edges – no photocopier
+  look), Colour, Original; the other looks under "Other filters". Shadows and strong light are now evened out in every
+  look (the paper estimate no longer fills real shadows).
+- After scanning: the page with 4 tools (Filter, Crop, Rotate, Retake), then Continue, Share, Save, Export and Done.
+  Done asks to save first. One tap on the page shows it full screen, another tap brings the bars back.
+- Readable names such as "ID card 7 Dec 2026.pdf" (editable when saving).
+- ID card: a clear "Turn the card over" and the back is captured by itself.
+- A handwritten signature found on a scanned page is offered for your signatures (asked, never automatic).
+
+MORE
+- App-icon shortcuts: Scan, Sign, Last document.
+- Easy view (Settings › Appearance): larger text and buttons, stronger contrast.
+- A short introduction on the very first start (not after an update).
+- All new texts in all 18 languages.
+
+LEFT FOR THE NEXT UPDATE (owner's order, 07.12.2026)
+- Document versions, a realistic page-turn animation, flattening a curved book page and removing fingers,
+  finding empty fields on scanned paper forms (real PDF forms are checked now).
+
 SIGNUM PDF 1.2.4 (versionCode 22) – TEST build, update over 1.2.3 (same SIGNUM key, data kept). Not Stable until the
 owner's phone tests, the Adobe comparison and approval are done.
 
