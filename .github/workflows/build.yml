@@ -116,7 +116,7 @@ jobs:
         id: unicodecheck
         continue-on-error: true
         run: |
-          python3 -m pip install --quiet --disable-pip-version-check pypdfium2 || python3 -m pip install --quiet --user pypdfium2
+          python3 -m pip install --quiet --disable-pip-version-check pypdfium2 pillow || python3 -m pip install --quiet --user pypdfium2 pillow
           mkdir -p dist
           # the unfixed fixtures are checked too: they must still reproduce the defect, which proves the check works
           cp app/src/test/resources/fixtures/unicode/U1_type1_differences.pdf app/src/test/resources/fixtures/unicode/U3_type0_identity.pdf app/build/test-output/unicode/
