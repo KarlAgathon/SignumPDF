@@ -269,7 +269,8 @@ fun ReaderScreen(sessionId: String) {
                         val aspects = geoms.map { it.second.width / it.second.height.coerceAtLeast(1f) }
                         val availW = boxW - 2 * pad - gutter * (geoms.size - 1); val availH = boxH - 2 * pad
                         val hPx = minOf(availH, availW / aspects.sum().coerceAtLeast(0.01f))
-                        Row(Modifier.fillMaxSize().then(turn).then(zoomLayer), horizontalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterHorizontally),
+                        // 1.2.7: zoom only the spread on screen — a zoomed neighbour grew into view from the side
+                        Row(Modifier.fillMaxSize().then(turn).then(if (spread == pager.currentPage) zoomLayer else Modifier), horizontalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterHorizontally),
                             verticalAlignment = Alignment.CenterVertically) {
                             val dens = LocalDensity.current
                             geoms.forEachIndexed { k, (i, g) ->
