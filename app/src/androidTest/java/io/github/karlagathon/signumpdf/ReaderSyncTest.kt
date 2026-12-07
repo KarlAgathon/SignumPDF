@@ -49,7 +49,7 @@ class ReaderSyncTest {
         return n
     }
 
-    @Test fun unsavedTextIsVisibleInReadingModeAndEditorStateStays() = runBlocking {
+    @Test fun unsavedTextIsVisibleInReadingModeAndEditorStateStays(): Unit = runBlocking {
         val s = (Sessions.openFile(ctx, threePages(), "Reader-Sync.pdf") as OpenResult.Ok).session
         try {
             assertNull("nothing pending → the revision itself is shown", s.readerSnapshot(ctx))

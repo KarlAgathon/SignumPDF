@@ -133,7 +133,7 @@ fun ReaderScreen(sessionId: String) {
     BackHandler { if (panel) panel = false else App.back() }
 
     val filter = remember(tone) { toneFilter(tone) }
-    val window = (LocalContext.current as? android.app.Activity)?.window
+    val window = androidx.activity.compose.LocalActivity.current?.window
     androidx.compose.runtime.DisposableEffect(window) {
         val before = window?.attributes?.screenBrightness ?: android.view.WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_NONE
         onDispose { window?.let { w -> w.attributes = w.attributes.apply { screenBrightness = before } } }
