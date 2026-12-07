@@ -576,7 +576,9 @@ class Release111Test {
         rule.onNodeWithTag("scan_tools_panel").assertExists()
         listOf("scan_edit_crop", "scan_rotate_right", "scan_rescan", "scan_remove").forEach { tag -> rule.onNodeWithTag(tag).assertExists() }
         shot("50d_scan_tools_panel")
-        rule.onNodeWithText("Export").performClick()
+        // the panel tab, not the new Export button under the page
+        rule.onNode(hasText("Export") and androidx.compose.ui.test.SemanticsMatcher.expectValue(
+            androidx.compose.ui.semantics.SemanticsProperties.Role, androidx.compose.ui.semantics.Role.Tab)).performClick()
         listOf("scan_save_as", "scan_panel_share", "scan_export_jpg", "scan_export_png").forEach { tag -> rule.onNodeWithTag(tag).assertExists() }
         assertTrue(rule.onAllNodesWithTag("scan_rescan").fetchSemanticsNodes().isEmpty())
         rule.onNodeWithText("Manage").performClick()
