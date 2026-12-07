@@ -48,7 +48,7 @@ class Release126Test {
 
     @Test fun gentleLevelsKeepTheCardColour() {
         val px = IntArray(1000) { rgb(235, 195, 25) }
-        ScanEnhance.autoLevels(px)
+        io.github.karlagathon.signumpdf.scan.ScanLooks.autoLevels(px)
         val c = px[0]
         assertTrue("yellow stays yellow", ((c shr 16) and 255) > 200 && (c and 255) < 90)
     }
