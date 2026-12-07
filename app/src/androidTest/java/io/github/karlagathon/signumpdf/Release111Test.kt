@@ -583,7 +583,9 @@ class Release111Test {
         assertTrue(rule.onAllNodesWithTag("scan_rescan").fetchSemanticsNodes().isEmpty())
         rule.onNodeWithText("Manage").performClick()
         listOf("scan_panel_continue", "scan_insert_gallery", "scan_detect_blank").forEach { tag -> rule.onNodeWithTag(tag).assertExists() }
-        rule.onNodeWithContentDescription("Close").performClick()
+        // the panel's own Close (the filter hint under the page has a Close as well)
+        rule.onNode(androidx.compose.ui.test.hasContentDescription("Close") and androidx.compose.ui.test.hasAnyAncestor(
+            androidx.compose.ui.test.hasTestTag("scan_tools_panel"))).performClick()
         rule.waitForIdle()
         assertTrue(rule.onAllNodesWithTag("scan_tools_panel").fetchSemanticsNodes().isEmpty())
         assertTrue(ScanSession.load(ctx).single().file == source.absolutePath)
