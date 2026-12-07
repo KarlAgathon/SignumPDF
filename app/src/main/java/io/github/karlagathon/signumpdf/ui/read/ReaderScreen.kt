@@ -96,6 +96,30 @@ enum class ReaderTone { ORIGINAL, SEPIA, NIGHT }
 @Composable
 fun ReaderScreen(sessionId: String) {
     val s = Sessions.get(sessionId) ?: run { LaunchedEffect(Unit) { App.back() }; return }
+    // 1.2.6 P0 reader sync: pending (unsaved) edits are part of what is read. The snapshot is rebuilt for every new
+    // revision (edit, undo, redo, save), its own renderer has its own page cache (nothing stale), and it is closed
+    // and deleted when the reader closes or the revision changes. Without pending edits the session renderer is used.
+    val ctxR = LocalContext.current
+    val revision = s.current
+    var snapRenderer by remember { mutableStateOf<io.github.karlagathon.signumpdf.pdf.PageRenderer?>(null) }
+    var snapReady by remember(revision) { mutableStateOf(revision.overlays.none { it.kind != io.github.karlagathon.signumpdf.pdf.OverlayKind.REDACT }) }
+    androidx.compose.runtime.DisposableEffect(revision) {
+        var file: java.io.File? = null
+        val job = App.scope.launch {
+            val snap = runCatching { s.readerSnapshot(ctxR.applicationContext) }.getOrNull()
+            if (snap != null && snap.first === s.current) {
+                file = snap.second
+                snapRenderer = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { io.github.karlagathon.signumpdf.pdf.PageRenderer(snap.second) }
+            }
+            snapReady = true
+        }
+        onDispose {
+            job.cancel()
+            snapRenderer?.close(); snapRenderer = null
+            file?.delete()
+        }
+    }
+    val renderer = if (revision.overlays.none { it.kind != io.github.karlagathon.signumpdf.pdf.OverlayKind.REDACT }) s.renderer else snapRenderer
     val c = LocalSignum.current
     val key = s.sourceUri?.toString() ?: s.id
     val count = s.geoms.size.coerceAtLeast(1)
@@ -213,7 +237,7 @@ fun ReaderScreen(sessionId: String) {
                         verticalArrangement = Arrangement.spacedBy(8.dp), horizontalAlignment = Alignment.CenterHorizontally,
                         userScrollEnabled = zoom <= 1.01f) {
                         itemsIndexed(s.geoms) { i, g ->
-                            ReaderPage(s.renderer, i, g, Modifier.fillMaxWidth().aspectRatio(g.width / g.height.coerceAtLeast(1f)), filter, sharp)
+                            ReaderPage(renderer, i, g, Modifier.fillMaxWidth().aspectRatio(g.width / g.height.coerceAtLeast(1f)), filter, sharp)
                         }
                     }
                 }
@@ -249,7 +273,7 @@ fun ReaderScreen(sessionId: String) {
                             verticalAlignment = Alignment.CenterVertically) {
                             val dens = LocalDensity.current
                             geoms.forEachIndexed { k, (i, g) ->
-                                ReaderPage(s.renderer, i, g, Modifier.size(with(dens) { (hPx * aspects[k]).toDp() }, with(dens) { hPx.toDp() }), filter, sharp)
+                                ReaderPage(renderer, i, g, Modifier.size(with(dens) { (hPx * aspects[k]).toDp() }, with(dens) { hPx.toDp() }), filter, sharp)
                             }
                         }
                     }

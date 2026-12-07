@@ -259,6 +259,18 @@ class DocumentSession(
         renderRevision(ctx, current, stampSignatures, encryptWith)
     }
 
+    /**
+     * 1.2.6 P0 (reader sync): what the reading mode shows — the current revision WITH every placed object that is
+     * not saved yet (text, signatures, drawings, shapes, stamps, images, marks). A private, view-only file in the
+     * cache: nothing is saved, the original is untouched, undo / redo and the "unsaved" state stay as they are.
+     * Returns null when there is nothing pending (the revision file itself is then current).
+     */
+    suspend fun readerSnapshot(ctx: Context): Pair<HistEntry, File>? = mutex.withLock {
+        val e = current
+        if (e.overlays.none { it.kind != OverlayKind.REDACT }) return@withLock null
+        e to renderRevision(ctx, HistEntry(e.rev, e.overlays.filter { it.kind != OverlayKind.REDACT }), true, null)
+    }
+
     suspend fun authorizedWorkingCopy(ctx: Context, access: DocumentAccess, stamp: Boolean = false): File = mutex.withLock {
         requireReadableOutput()
         requireAccess(access)
