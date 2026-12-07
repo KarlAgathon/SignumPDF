@@ -169,8 +169,9 @@ fun ReaderScreen(sessionId: String) {
 private fun ReaderPage(renderer: io.github.karlagathon.signumpdf.pdf.PageRenderer?, index: Int, geom: PageGeom, modifier: Modifier, filter: ColorFilter?) {
     BoxWithConstraints(modifier.background(Color.White)) {
         val wPx = with(LocalDensity.current) { maxWidth.toPx() }.roundToInt().coerceIn(200, 2400)
-        val bmp by produceState<Bitmap?>(renderer?.cachedClosest(index, wPx), renderer, index, wPx) {
-            value = renderer?.render(index, wPx, (wPx * geom.height / geom.width.coerceAtLeast(1f)).roundToInt()) ?: value
+        var bmp by remember(renderer, index, wPx) { mutableStateOf(renderer?.cachedClosest(index, wPx)) }
+        LaunchedEffect(renderer, index, wPx) {
+            renderer?.render(index, wPx, (wPx * geom.height / geom.width.coerceAtLeast(1f)).roundToInt())?.let { bmp = it }
         }
         bmp?.let { Image(it.asImageBitmap(), null, Modifier.fillMaxSize(), contentScale = ContentScale.Fit, colorFilter = filter) }
     }

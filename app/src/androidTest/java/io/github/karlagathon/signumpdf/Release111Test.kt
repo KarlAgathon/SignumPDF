@@ -549,8 +549,8 @@ class Release111Test {
         rule.waitForIdle()
         assertEquals("ORIGINAL", ScanSession.load(ctx).single().filter)
         rule.onNodeWithTag("scan_filters").performClick()
-        rule.onNodeWithTag("scan_filters_other").performClick()
-        rule.onNodeWithTag("scan_look_document_bw").performClick()
+        rule.onNodeWithTag("scan_filters_other").performScrollTo().performClick()
+        rule.onNodeWithTag("scan_look_document_bw").performScrollTo().performClick()
         rule.waitForIdle()
         assertEquals("DOCUMENT_BW_EXPLICIT", ScanSession.load(ctx).single().filter)
         // Cancel keeps the applied look

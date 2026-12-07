@@ -429,9 +429,9 @@ private val favCache = android.util.LruCache<String, android.graphics.Bitmap>(24
 private fun FavThumb(r: RecentDoc, modifier: Modifier) {
     val c = LocalSignum.current
     val ctx = LocalContext.current
-    val bmp by androidx.compose.runtime.produceState(favCache.get(r.uri), r.uri) {
-        val cached = value
-        value = cached ?: kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+    var bmp by remember(r.uri) { mutableStateOf(favCache.get(r.uri)) }
+    LaunchedEffect(r.uri) {
+        if (bmp == null) bmp = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
             runCatching {
                 val pfd = r.path?.let { java.io.File(it) }?.takeIf { it.canRead() }
                     ?.let { android.os.ParcelFileDescriptor.open(it, android.os.ParcelFileDescriptor.MODE_READ_ONLY) }
