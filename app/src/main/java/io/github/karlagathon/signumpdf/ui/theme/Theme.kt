@@ -77,7 +77,10 @@ fun isDarkUi(): Boolean = when (Prefs.themeMode) {
 
 @Composable
 fun SignumTheme(content: @Composable () -> Unit) {
-    val t = if (isDarkUi()) DarkTokens else LightTokens
+    val base = if (isDarkUi()) DarkTokens else LightTokens
+    // next update: "Easy view" — larger text and buttons, stronger contrast for secondary text (older users)
+    val easy = io.github.karlagathon.signumpdf.data.Prefs.easyView
+    val t = if (!easy) base else base.copy(text2 = base.text, muted = base.text2)
     val scheme = if (t.dark) darkColorScheme(
         primary = t.text, onPrimary = t.background, secondary = t.text2, background = t.background,
         surface = t.surface, onSurface = t.text, onBackground = t.text, surfaceVariant = t.surface2,
@@ -102,7 +105,9 @@ fun SignumTheme(content: @Composable () -> Unit) {
         labelLarge = TextStyle(fontSize = 15.sp, fontWeight = FontWeight.Medium),
         labelMedium = TextStyle(fontSize = 13.sp),
     )
-    CompositionLocalProvider(LocalSignum provides t) {
+    val density = androidx.compose.ui.platform.LocalDensity.current
+    val scaled = if (!easy) density else androidx.compose.ui.unit.Density(density.density * 1.10f, density.fontScale * 1.12f)
+    CompositionLocalProvider(LocalSignum provides t, androidx.compose.ui.platform.LocalDensity provides scaled) {
         MaterialTheme(colorScheme = scheme, typography = type, content = content)
     }
 }

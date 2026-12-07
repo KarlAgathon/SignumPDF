@@ -105,6 +105,7 @@ object Prefs {
         }
         toolbar = loadToolbar()
         favorites = sp.getStringSet("favs", emptySet())!!.toSet()
+        easyView = sp.getBoolean("easy_view", false)
         profileName = sp.getString("p_name", "")!!; profileEmail = sp.getString("p_mail", "")!!
         profilePhoto = sp.getString("p_photo", "")!!.ifEmpty { null }
         appLock = sp.getBoolean("app_lock", false)
@@ -235,6 +236,18 @@ object Prefs {
     var scanAutoCapture: Boolean
         get() = sp.getBoolean("scan_autocap", true)
         set(v) { sp.edit().putBoolean("scan_autocap", v).apply() }
+    /** next update: "Easy view" (larger text and buttons, stronger contrast); observable so the UI switches at once */
+    var easyView by mutableStateOf(false)
+        private set
+    fun putEasyView(on: Boolean) { easyView = on; sp.edit().putBoolean("easy_view", on).apply() }
+    /** next update: the first-start introduction was shown */
+    var introDone: Boolean
+        get() = sp.getBoolean("intro_done", false)
+        set(v) { sp.edit().putBoolean("intro_done", v).apply() }
+    /** next update: the look new scanned pages start with (the last one applied; Auto at first) */
+    var scanLastFilter: String
+        get() = sp.getString("scan_last_filter", "AUTO") ?: "AUTO"
+        set(v) { sp.edit().putString("scan_last_filter", v).apply() }
     /** favourite files (device paths) */
     var favorites by mutableStateOf(setOf<String>())
         private set
@@ -297,6 +310,10 @@ object Prefs {
 
     fun readingPosition(key: String): Int = sp.getInt("pos_$key", 0)
     fun setReadingPosition(key: String, v: Int) { sp.edit().putInt("pos_$key", v).apply() }
+
+    /** Workspace page a document was left on (Recents resume); key is the document's URI. */
+    fun pagePosition(uri: String): Int = sp.getInt("page_" + uri.hashCode(), 0)
+    fun setPagePosition(uri: String, page: Int) { if (pagePosition(uri) != page) sp.edit().putInt("page_" + uri.hashCode(), page).apply() }
 
     private fun storeRecents() {
         val arr = JSONArray()

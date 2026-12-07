@@ -12,8 +12,8 @@ android {
         applicationId = "io.github.karlagathon.signumpdf"
         minSdk = 26
         targetSdk = 35
-        versionCode = 22
-        versionName = "1.2.4"
+        versionCode = 23
+        versionName = "1.2.5"
         buildConfigField("boolean", "DIAGNOSTICS_INVITE", (project.findProperty("signumDiagnosticsInvite") == "true").toString())
         // 1.2.3 Smart Update: a public HTTPS manifest chosen by the owner (no token, no source code); empty = not set up
         val updateUrl = (project.findProperty("signumUpdateUrl") as String?)?.takeIf { it.startsWith("https://") } ?: ""

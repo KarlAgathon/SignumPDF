@@ -136,23 +136,18 @@ internal fun WorkspaceBottomBar(st: WsState, actions: DocActions, listState: Laz
             st.nativeSel == null && st.annotSel == null && st.textSel == null && sel == null && st.nativeEdit == null &&
             !st.fillSession && st.sfRun == null && !st.formEditMode && st.fieldEdit == null && !st.smartTap
         if (primaryBar) {
-            SButton(stringResource(R.string.viewer_more_options), { st.sheet = true },
-                Modifier.align(Alignment.CenterHorizontally).padding(vertical = 4.dp, horizontal = 8.dp)
-                    .widthIn(min = 200.dp, max = 280.dp).heightIn(min = 52.dp)
-                    .testTag("viewer_document_options"),
-                icon = Icons.Outlined.KeyboardArrowUp)
+            // next update: one bar with bigger icons — Edit, Sign, Save, Share, More (the rest lives under More)
             HorizontalDivider(color = c.separator)
             val editable = s.info?.canModify == true
             Row(Modifier.fillMaxWidth().testTag("document_speed_dial"), verticalAlignment = Alignment.Top) {
-                SpeedDialButton(Icons.Outlined.SaveAs, stringResource(R.string.save_as), Modifier.weight(1f)) {
-                    st.dialog = Dlg.SaveFormat
-                }
-                SpeedDialButton(Icons.Outlined.Edit, stringResource(R.string.document_edit), Modifier.weight(1f), editable) {
+                SpeedDialButton(Icons.Outlined.Edit, stringResource(R.string.document_edit), Modifier.weight(1f).testTag("doc_bar_edit"), editable) {
                     st.mode = WsMode.EDIT
                     h.setShowEditingTools(true)
                 }
-                SpeedDialButton(Icons.Outlined.Draw, stringResource(R.string.signature), Modifier.weight(1f), editable) { st.dialog = Dlg.SigChooser }
-                SpeedDialButton(Icons.Outlined.Share, stringResource(R.string.share), Modifier.weight(1f)) { actions.share() }
+                SpeedDialButton(Icons.Outlined.Draw, stringResource(R.string.t_sign), Modifier.weight(1f).testTag("doc_bar_sign"), editable) { st.dialog = Dlg.SigChooser }
+                SpeedDialButton(Icons.Outlined.Save, stringResource(R.string.save), Modifier.weight(1f).testTag("doc_bar_save")) { actions.saveChecked() }
+                SpeedDialButton(Icons.Outlined.Share, stringResource(R.string.share), Modifier.weight(1f).testTag("doc_bar_share")) { actions.shareChecked() }
+                SpeedDialButton(Icons.Outlined.MoreHoriz, stringResource(R.string.more), Modifier.weight(1f).testTag("viewer_document_options")) { st.sheet = true }
             }
         } else Row(verticalAlignment = Alignment.CenterVertically) {
             if (st.formEditMode) {

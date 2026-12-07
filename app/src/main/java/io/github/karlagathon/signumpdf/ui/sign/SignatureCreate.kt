@@ -367,13 +367,14 @@ fun TypeSignatureEditor(close: () -> Unit) {
 
 /** 1.2.4 items 02 + 06: camera, gallery or a page of a PDF → region → perspective → extraction → refine → save */
 @Composable
-fun ExtractSignatureFlow(start: SigSource, close: () -> Unit) {
+fun ExtractSignatureFlow(start: SigSource, preset: Bitmap? = null, close: () -> Unit) {
     val c = LocalSignum.current
     val ctx = LocalContext.current
     val tmpDir = remember { File(ctx.cacheDir, "camera/sig").apply { mkdirs() } }
     fun cleanup() { tmpDir.listFiles()?.forEach { it.delete() } }
     fun finish() { cleanup(); close() }
-    var source by remember { mutableStateOf<Bitmap?>(null) }
+    // next update: a signature found on a scan arrives here already cut out (preset)
+    var source by remember { mutableStateOf<Bitmap?>(preset) }
     var pdfUri by remember { mutableStateOf<Uri?>(null) }
     var pageCount by remember { mutableIntStateOf(0) }
     var page by remember { mutableIntStateOf(0) }
@@ -409,9 +410,9 @@ fun ExtractSignatureFlow(start: SigSource, close: () -> Unit) {
     }
     fun openCamera() = camPermission.launch(android.Manifest.permission.CAMERA)
 
-    BackHandler { if (source != null) source = null else finish() }
+    BackHandler { if (source != null && preset == null) source = null else finish() }
     val src = source
-    if (src != null) { RegionAndRefine(src, { source = null }, { finish() }, if (start == SigSource.SCAN) "scan" else "extract"); return }
+    if (src != null) { RegionAndRefine(src, { if (preset != null) finish() else source = null }, { finish() }, if (start == SigSource.SCAN) "scan" else "extract"); return }
 
     Column(Modifier.fillMaxSize().background(c.background).windowInsetsPadding(WindowInsets.safeDrawing)) {
         SignumTopBar(stringResource(if (start == SigSource.SCAN) R.string.sig_scan_title else R.string.sig_extract_title), onBack = { finish() })

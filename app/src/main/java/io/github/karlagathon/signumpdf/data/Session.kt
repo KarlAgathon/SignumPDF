@@ -401,6 +401,8 @@ object Sessions {
         s.interruptedWriteRecovered = File(p.dir, "restored-write").isFile
         s.history.add(HistEntry(rev0, emptyList()))
         try { s.reload(rev0) } catch (e: Throwable) { p.dir.deleteRecursively(); return OpenResult.Error("render") }
+        // next update: Recents resume — reopen on the page the document was left on
+        p.uri?.let { u -> s.lastPage = Prefs.pagePosition(u.toString()).coerceIn(0, (s.geoms.size - 1).coerceAtLeast(0)) }
         s.persistDraft()
         map[s.id] = s
         return OpenResult.Ok(s)

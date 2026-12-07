@@ -66,6 +66,10 @@ data class SmartPick(val page: Int, val x: Float, val y: Float, val spot: io.git
                      val fieldName: String? = null)
 
 sealed interface Dlg {
+    /** next update: empty form fields found before Save / Share */
+    data class Unfilled(val missing: List<io.github.karlagathon.signumpdf.pdf.FormCheck.Missing>, val then: () -> Unit) : Dlg
+    /** next update: large file before Share — offer a smaller copy */
+    data class ShareSize(val bytes: Long) : Dlg
     data class EditRun(val page: Int, val run: TextRun) : Dlg
     /** Edit exactly the selected text: one part per selected line (run + selected area on that line). */
     data class EditSel(val page: Int, val text: String, val parts: List<Pair<List<Int>, io.github.karlagathon.signumpdf.pdf.RectF2>>, val scanned: Boolean, val caseOnly: Boolean = false, val revision: java.io.File? = null, val run: TextRun? = null) : Dlg
@@ -200,6 +204,12 @@ class WsState(val s: DocumentSession, initialMode: WsMode) {
             ?.minByOrNull { it.bounds.width * it.bounds.height }
     /** the last loaded widget list (kept while the next revision is being read) */
     var lastWidgets: List<io.github.karlagathon.signumpdf.pdf.FormWidget> = emptyList()
+    /** next update: empty fields the user chose to go back to, and where they are in that list */
+    var missingQueue by mutableStateOf<List<io.github.karlagathon.signumpdf.pdf.FormCheck.Missing>>(emptyList())
+    var missingIndex by mutableStateOf(0)
+    /** revision whose empty fields the user already accepted ("Continue anyway") */
+    var missingAccepted: Any? = null
+    var goToMissing: (io.github.karlagathon.signumpdf.pdf.FormCheck.Missing) -> Unit = {}
     /** Edit Form: widget to select once the next revision is loaded (after duplicate / add) */
     var formSelectKey: String? = null
     var fieldEdit by mutableStateOf<FieldEdit?>(null)

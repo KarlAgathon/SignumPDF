@@ -13,6 +13,7 @@ import androidx.compose.material.icons.outlined.Draw
 import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.SaveAs
 import androidx.compose.material.icons.outlined.Share
+import androidx.compose.material.icons.outlined.MoreVert
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
@@ -147,7 +148,7 @@ class Release124UnicodeTest {
             CompositionLocalProvider(LocalDensity provides Density(d.density, cs.fontScale)) {
                 SignumTheme {
                     Row(Modifier.width(cs.widthDp.dp)) {
-                        val icons = listOf(Icons.Outlined.SaveAs, Icons.Outlined.Edit, Icons.Outlined.Draw, Icons.Outlined.Share)
+                        val icons = listOf(Icons.Outlined.Edit, Icons.Outlined.Draw, Icons.Outlined.SaveAs, Icons.Outlined.Share, Icons.Outlined.MoreVert)
                         cs.labels.forEachIndexed { i, l -> SpeedDialButton(icons[i], l, Modifier.weight(1f)) {} }
                     }
                 }
@@ -157,7 +158,7 @@ class Release124UnicodeTest {
             val loc = if (tag == "sr") Locale.Builder().setLanguage("sr").setScript("Cyrl").build() else Locale.forLanguageTag(tag)
             val cfg = Configuration(ctx.resources.configuration).apply { setLocale(loc) }
             val res = ctx.createConfigurationContext(cfg).resources
-            val labels = listOf(R.string.save_as, R.string.document_edit, R.string.signature, R.string.share).map { res.getString(it) }
+            val labels = listOf(R.string.document_edit, R.string.t_sign, R.string.save, R.string.share, R.string.more).map { res.getString(it) }  // next update: 5 buttons
             compose.runOnIdle { case = Case(labels, widthDp, fontScale) }
             compose.waitForIdle()
             for (l in labels.distinct()) {

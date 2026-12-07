@@ -6,7 +6,7 @@ name: Build, test, sign
 # with the SIGNUM key (never with a debug key). Credentials are read from secrets and never printed.
 on:
   push:
-    branches: ["**", "!release-1.2.2-smart-workflow", "!release-1.2.3", "!release-1.2.4", "!ci-evidence/**"]
+    branches: ["**", "!release-1.2.2-smart-workflow", "!release-1.2.3", "!release-1.2.4", "!release-1.2.5", "!ci-evidence/**"]
     tags: ["v*"]
   workflow_dispatch:
     inputs:
@@ -374,6 +374,13 @@ jobs:
           mkdir -p baseline-123
           cp /c/SIGNUM-builds/run-191/SIGNUM-PDF-v1.2.3-TEST.apk /c/SIGNUM-builds/run-191/SHA256SUMS.txt baseline-123/
           cd baseline-123 && sha256sum -c SHA256SUMS.txt
+      - name: 1.2.4 upgrade baseline (TEST build of run 200, kept on the laptop)
+        if: runner.os == 'Windows'
+        continue-on-error: true
+        run: |
+          mkdir -p baseline-124
+          cp /c/SIGNUM-builds/run-200/SIGNUM-PDF-v1.2.4-TEST.apk /c/SIGNUM-builds/run-200/SHA256SUMS.txt baseline-124/
+          cd baseline-124 && sha256sum -c SHA256SUMS.txt
       - name: Build test APKs
         run: gradle assembleDebug assembleDebugAndroidTest --no-daemon
       - name: Run on emulator (API 34, x86_64)

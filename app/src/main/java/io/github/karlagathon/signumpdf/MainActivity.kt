@@ -74,6 +74,7 @@ class MainActivity : FragmentActivity() {
         super.onCreate(savedInstanceState)
         App.activity = this
         setSecure(Prefs.appLock)
+        publishShortcuts()
         setContent {
             SignumTheme {
                 val dark = isDarkUi()
@@ -127,9 +128,28 @@ class MainActivity : FragmentActivity() {
         if (on) window.addFlags(WindowManager.LayoutParams.FLAG_SECURE) else window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE)
     }
 
+    /** next update: long press on the app icon — Scan, Sign, Last document (dynamic, so they also work in test builds) */
+    private fun publishShortcuts() = runCatching {
+        fun shortcut(id: String, label: Int, icon: Int, action: String) = androidx.core.content.pm.ShortcutInfoCompat.Builder(this, id)
+            .setShortLabel(getString(label)).setLongLabel(getString(label))
+            .setIcon(androidx.core.graphics.drawable.IconCompat.createWithResource(this, icon))
+            .setIntent(Intent(this, MainActivity::class.java).setAction(action).addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP)).build()
+        androidx.core.content.pm.ShortcutManagerCompat.setDynamicShortcuts(this, listOf(
+            shortcut("scan", R.string.shortcut_scan, R.drawable.ic_shortcut_scan, ACTION_SCAN),
+            shortcut("sign", R.string.shortcut_sign, R.drawable.ic_shortcut_sign, ACTION_SIGN),
+            shortcut("last", R.string.shortcut_last, R.drawable.ic_shortcut_last, ACTION_LAST),
+        ))
+    }
+
     private fun handleIntent(i: Intent?) {
         i ?: return
         when (i.action) {
+            ACTION_SCAN -> { App.home(); App.go(Screen.Scan) }
+            ACTION_SIGN -> { App.home(); App.homeRequest = io.github.karlagathon.signumpdf.ui.home.HomeAction.SIGN }
+            ACTION_LAST -> {
+                val last = Prefs.recents.firstOrNull()
+                if (last == null) App.home() else App.openDocument(Uri.parse(last.uri)) { App.go(Screen.Workspace(it.id, WsMode.VIEW)) }
+            }
             Intent.ACTION_VIEW, Intent.ACTION_EDIT -> i.data?.let { u -> App.openDocument(u) { App.go(Screen.Workspace(it.id, if (i.action == Intent.ACTION_EDIT) WsMode.EDIT else WsMode.VIEW)) } }
             Intent.ACTION_SEND -> {
                 val u = IntentCompat.getParcelableExtra(i, Intent.EXTRA_STREAM, Uri::class.java) ?: return
@@ -202,7 +222,7 @@ fun AppRoot() {
             Screen.Scan -> Diagnostics.Route.SCAN
             is Screen.Workspace -> Diagnostics.Route.WORKSPACE
             is Screen.Pages -> Diagnostics.Route.PAGES
-            is Screen.SmartRead -> Diagnostics.Route.READ
+            is Screen.SmartRead, is Screen.Reader -> Diagnostics.Route.READ
             Screen.Convert -> Diagnostics.Route.CONVERT
             is Screen.Tool -> Diagnostics.Route.FILE_TOOL
             else -> Diagnostics.Route.OTHER
@@ -229,6 +249,7 @@ fun AppRoot() {
             }
             is Screen.Pages -> PagesScreen(top.sessionId)
             is Screen.SmartRead -> SmartReadScreen(top.sessionId, top.autoPlay)
+            is Screen.Reader -> io.github.karlagathon.signumpdf.ui.read.ReaderScreen(top.sessionId)
             is Screen.Tool -> Readable { ToolScreen(top.kind) }
             is Screen.ImagesToPdf -> Readable { ImagesToPdfScreen(top.uris) }
             is Screen.Batch -> Readable { io.github.karlagathon.signumpdf.ui.tools.BatchScreen(top.uris) }
@@ -276,3 +297,7 @@ fun AppRoot() {
     }
 }
 
+/** next update: app-icon shortcuts */
+private const val ACTION_SCAN = "io.github.karlagathon.signumpdf.action.SCAN"
+private const val ACTION_SIGN = "io.github.karlagathon.signumpdf.action.SIGN"
+private const val ACTION_LAST = "io.github.karlagathon.signumpdf.action.LAST"

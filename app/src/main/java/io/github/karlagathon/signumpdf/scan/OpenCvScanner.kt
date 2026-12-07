@@ -407,20 +407,38 @@ internal object OpenCvScanner {
         return Bitmap.createBitmap(input,l,t,w-l-r,h-t-b)
     }
 
-    data class Output(val bitmap: Bitmap,val fallback: Boolean,val binary: Boolean)
+    /** [look]: the filter actually used (AUTO resolved) */
+    data class Output(val bitmap: Bitmap,val fallback: Boolean,val binary: Boolean,val look: ScanFilter = ScanFilter.ORIGINAL)
 
-    fun enhance(input: Bitmap, filter: ScanFilter): Output = Mats().use { m ->
-        if (filter == ScanFilter.ORIGINAL) return@use Output(input,false,false)
+    fun enhance(input: Bitmap, requested: ScanFilter): Output = Mats().use { m ->
+        // next update: AUTO = "Document" for text pages, "Colour" when the page has clearly coloured parts
+        val filter = if (requested != ScanFilter.AUTO) requested else {
+            val small = Bitmap.createScaledBitmap(input, maxOf(1, input.width / 4), maxOf(1, input.height / 4), true)
+            try {
+                val px = IntArray(small.width * small.height).also { small.getPixels(it, 0, small.width, 0, 0, small.width, small.height) }
+                ScanEnhance.resolveAuto(px)
+            } finally { if (small !== input) small.recycle() }
+        }
+        if (filter == ScanFilter.ORIGINAL) return@use Output(input,false,false,filter)
         val rgba = m.mat()
         Utils.bitmapToMat(input,rgba)
         val gray = m.mat()
         Imgproc.cvtColor(rgba,gray,Imgproc.COLOR_RGBA2GRAY)
         val kernel = m.keep(Imgproc.getStructuringElement(Imgproc.MORPH_ELLIPSE,Size(9.0,9.0)))
-        /** Paper level of one plane: bright structures at 1/24 scale, closed and smoothed (never below 45). */
+        /**
+         * Paper level of one plane (never below 45). Next update: the letters are removed first with a small max
+         * filter at full size, then the level is taken at 1/16 scale with only a 3 x 3 closing. The old 9 x 9 closing
+         * at 1/24 scale (≈ 216 px) also filled real shadows and bright spots of that size, so a hand's or phone's
+         * soft shadow stayed in the colour and gray looks.
+         */
+        val small3 = m.keep(Imgproc.getStructuringElement(Imgproc.MORPH_RECT,Size(3.0,3.0)))
         fun paperOf(plane: Mat): Mat {
+            val stroke = ((min(plane.rows(), plane.cols()) / 180).coerceIn(3, 15) or 1).toDouble()
+            val noText = m.mat()
+            Imgproc.dilate(plane, noText, m.keep(Imgproc.getStructuringElement(Imgproc.MORPH_RECT, Size(stroke, stroke))))
             val reduced = m.mat()
-            Imgproc.resize(plane,reduced,Size(max(1,plane.cols()/24).toDouble(),max(1,plane.rows()/24).toDouble()),0.0,0.0,Imgproc.INTER_AREA)
-            Imgproc.morphologyEx(reduced,reduced,Imgproc.MORPH_CLOSE,kernel)
+            Imgproc.resize(noText,reduced,Size(max(1,plane.cols()/16).toDouble(),max(1,plane.rows()/16).toDouble()),0.0,0.0,Imgproc.INTER_AREA)
+            Imgproc.morphologyEx(reduced,reduced,Imgproc.MORPH_CLOSE,small3)
             Imgproc.GaussianBlur(reduced,reduced,Size(5.0,5.0),0.0)
             val level = m.mat()
             Imgproc.resize(reduced,level,plane.size(),0.0,0.0,Imgproc.INTER_LINEAR)
@@ -433,7 +451,7 @@ internal object OpenCvScanner {
         var fallback = false
         var binary = false
         val out = when {
-            filter.isDocumentBw || filter == ScanFilter.BW -> {
+            filter.isDocumentBw || filter == ScanFilter.BW || filter == ScanFilter.DOCUMENT_CLEAN -> {
                 val result = m.mat()
                 val block = ((min(gray.rows(),gray.cols())/70).coerceIn(9,99) or 1)
                 // Mild edge-preserving denoising before thresholding, not an erosion of binary text.
@@ -451,7 +469,8 @@ internal object OpenCvScanner {
                     val noise = ScanEnhance.estimateNoise(raw, w, h)
                     val binaryPlane = ByteArray(w * h).also { result.get(0, 0, it) }
                     ScanEnhance.ContrastGate(plane, w, h, noise).apply(binaryPlane)
-                    result.put(0, 0, binaryPlane)
+                    // next update, "Document": white paper, ink with its own soft edges (no photocopier look)
+                    result.put(0, 0, if (filter == ScanFilter.DOCUMENT_CLEAN) ScanEnhance.softInk(raw, binaryPlane) else binaryPlane)
                 }
                 if (filter == ScanFilter.DOCUMENT_BW) {
                     val fine = m.mat()
@@ -462,7 +481,7 @@ internal object OpenCvScanner {
                     Core.bitwise_and(peaks,result,peaks)
                     fallback = count > 16 && Core.countNonZero(peaks) > count * 0.15
                 }
-                binary = !fallback
+                binary = !fallback && filter != ScanFilter.DOCUMENT_CLEAN
                 if (fallback) normalized else result
             }
             filter == ScanFilter.GRAY -> normalized
@@ -478,6 +497,6 @@ internal object OpenCvScanner {
                 rgba
             }
         }
-        Output(Bitmap.createBitmap(input.width,input.height,Bitmap.Config.ARGB_8888).also { Utils.matToBitmap(out,it) },fallback,binary)
+        Output(Bitmap.createBitmap(input.width,input.height,Bitmap.Config.ARGB_8888).also { Utils.matToBitmap(out,it) },fallback,binary,filter)
     }
 }

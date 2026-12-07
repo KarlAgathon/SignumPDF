@@ -1,5 +1,8 @@
 package io.github.karlagathon.signumpdf.ui.scan
 
+import androidx.compose.material.icons.outlined.Check
+import androidx.compose.material.icons.outlined.FileUpload
+import androidx.compose.material.icons.outlined.AddAPhoto
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -87,17 +90,37 @@ private fun FloatingIcon(icon: ImageVector, label: String, tag: String, enabled:
     }
 }
 
-/** Compact bottom bar: Share, Save (primary, matte gold) and + Scan — always reachable, no submenu. */
+/**
+ * Next update: after scanning — Continue, Share, Save, Export as icon buttons, then a full-width Done.
+ * Share returns to this same screen; Done asks to save first when the scan is not saved yet.
+ */
 @Composable
-internal fun ScanBottomBar(enabled: Boolean, scanEnabled: Boolean, onShare: () -> Unit, onSave: () -> Unit, onScan: () -> Unit) {
+internal fun ScanBottomBar(enabled: Boolean, scanEnabled: Boolean, onShare: () -> Unit, onSave: () -> Unit, onScan: () -> Unit,
+    onExport: () -> Unit = {}, onDone: () -> Unit = {}) {
     val c = LocalSignum.current
-    Row(
-        Modifier.fillMaxWidth().background(c.background).padding(horizontal = 10.dp, vertical = 8.dp),
-        horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically,
-    ) {
-        BarButton(Icons.Outlined.Share, stringResource(R.string.share), "scan_share", enabled, false, onShare, Modifier.weight(1f))
-        BarButton(Icons.Outlined.SaveAlt, stringResource(R.string.save), "scan_save", enabled, true, onSave, Modifier.weight(1.4f))
-        BarButton(Icons.Outlined.Add, stringResource(R.string.t_scan), "scan_continue", scanEnabled, false, onScan, Modifier.weight(1f))
+    Column(Modifier.fillMaxWidth().background(c.background).padding(horizontal = 10.dp, vertical = 6.dp),
+        verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
+            ScanToolButton(Icons.Outlined.AddAPhoto, stringResource(R.string.scan_continue_short), "scan_continue", scanEnabled, onClick = onScan)
+            ScanToolButton(Icons.Outlined.Share, stringResource(R.string.share), "scan_share", enabled, onClick = onShare)
+            ScanToolButton(Icons.Outlined.SaveAlt, stringResource(R.string.save), "scan_save", enabled, onClick = onSave)
+            ScanToolButton(Icons.Outlined.FileUpload, stringResource(R.string.export), "scan_export", enabled, onClick = onExport)
+        }
+        BarButton(Icons.Outlined.Check, stringResource(R.string.done), "scan_done", scanEnabled, true, onDone, Modifier.fillMaxWidth())
+    }
+}
+
+/** Icon with its label underneath (bigger, easy to hit); [accent] marks the current look. */
+@Composable
+internal fun ScanToolButton(icon: ImageVector, label: String, tag: String, enabled: Boolean, accent: Boolean = false, onClick: () -> Unit) {
+    val c = LocalSignum.current
+    val tint = when { !enabled -> c.muted; accent -> MatteGold; else -> c.text }
+    Column(Modifier.widthIn(min = 72.dp).heightIn(min = 58.dp).clip(RoundedCornerShape(10.dp))
+        .clickable(enabled = enabled, role = Role.Button, onClick = onClick).testTag(tag).padding(horizontal = 4.dp, vertical = 4.dp),
+        horizontalAlignment = Alignment.CenterHorizontally) {
+        Icon(icon, null, tint = if (enabled) MatteGold else c.muted, modifier = Modifier.size(28.dp))
+        Text(label, color = tint, style = MaterialTheme.typography.labelMedium, maxLines = 1, overflow = TextOverflow.Ellipsis,
+            textAlign = TextAlign.Center, modifier = Modifier.padding(top = 2.dp))
     }
 }
 

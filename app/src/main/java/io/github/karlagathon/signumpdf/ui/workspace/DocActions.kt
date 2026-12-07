@@ -81,6 +81,22 @@ class DocActions(val st: WsState, val ctx: Context) {
 
     fun saveAs() { if (redactionGate()) { warnSignedEdit(); saveAsLauncher("$base.pdf") } }
 
+    /** next update: before Save / Share list the form fields that are still empty; the user decides. */
+    fun checkFields(then: () -> Unit) {
+        val widgets = st.widgetsNow() ?: st.lastWidgets
+        val missing = io.github.karlagathon.signumpdf.pdf.FormCheck.unfilled(widgets, s.current.overlays)
+        if (missing.isEmpty() || st.missingAccepted == s.current) then() else st.dialog = Dlg.Unfilled(missing, then)
+    }
+
+    /** Save from the document bar: empty-field check, then Save changes / Save as new copy. */
+    fun saveChecked() = checkFields { requestSave() }
+
+    /** Share from the document bar: empty-field check, then a smaller copy is offered for large files (~10 MB+). */
+    fun shareChecked() = checkFields {
+        val size = runCatching { s.current.rev.length() }.getOrDefault(0L)
+        if (size >= SHARE_LARGE && s.info?.encrypted != true) st.dialog = Dlg.ShareSize(size) else share()
+    }
+
     fun saveToLocal(folder: File, name: String) {
         if (!redactionGate()) return
         val shouldClose = closeAfterSave
@@ -1110,3 +1126,6 @@ class DocActions(val st: WsState, val ctx: Context) {
         }
     }
 }
+
+/** Files at least this big get the "send a smaller copy" offer before sharing (e-mail limits). */
+const val SHARE_LARGE = 10L * 1024 * 1024

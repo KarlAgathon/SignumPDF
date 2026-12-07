@@ -1,5 +1,7 @@
 package io.github.karlagathon.signumpdf.ui.workspace
 
+import androidx.compose.material.icons.outlined.DocumentScanner
+import androidx.compose.material.icons.outlined.Search
 import io.github.karlagathon.signumpdf.ui.components.SelectEntry
 import io.github.karlagathon.signumpdf.ui.components.SSelect
 import androidx.compose.foundation.text.KeyboardOptions
@@ -228,6 +230,11 @@ fun ActionsSheet(st: WsState, a: DocActions) {
             if (category < 0) {
                 CategoryRow(Icons.Outlined.Print, stringResource(R.string.t_print), modifier = Modifier.testTag("document_print"), enabled = permitted(R.string.t_print)) { act { a.print() } }
                 CategoryRow(Icons.Outlined.FileDownload, stringResource(R.string.export), modifier = Modifier.testTag("document_export"), enabled = permitted(R.string.export)) { act { st.dialog = Dlg.Export } }
+                // next update: reading mode, search and "scan and add a page" right at the top of More
+                CategoryRow(Icons.AutoMirrored.Outlined.MenuBook, stringResource(R.string.reader_mode), modifier = Modifier.testTag("document_reader")) { act { App.go(Screen.Reader(s.id)) } }
+                CategoryRow(Icons.Outlined.Search, stringResource(R.string.search), modifier = Modifier.testTag("document_search")) { act { st.dialog = Dlg.Search } }
+                CategoryRow(Icons.Outlined.DocumentScanner, stringResource(R.string.scan_add_page), modifier = Modifier.testTag("document_scan_add"),
+                    enabled = permitted(R.string.t_pages)) { act { App.scanTarget = s.id; App.go(Screen.Scan) } }
                 titles.forEachIndexed { index, title ->
                     val summary = items.filter { group(it.second) == index }.take(3).map { stringResource(it.second) }.joinToString(" · ")
                     CategoryRow(icons[index], stringResource(title), summary, Modifier.testTag("document_category_$index")) { category = index }
@@ -248,6 +255,31 @@ fun WorkspaceDialogs(st: WsState, a: DocActions, list: LazyListState, scope: Cor
     val dismiss = { a.closeAfterSave = false; st.dialog = null }
     when (val d = st.dialog) {
         null -> Unit
+
+        // next update: empty fields before Save / Share — go back to them, or carry on
+        is Dlg.Unfilled -> SignumDialog(stringResource(R.string.unfilled_title), dismiss, stringResource(R.string.unfilled_go_back), {
+            st.dialog = null; a.closeAfterSave = false
+            st.missingQueue = d.missing; st.missingIndex = 0
+            st.goToMissing(d.missing.first())
+        }, dismissLabel = null, extraLabel = stringResource(R.string.unfilled_continue), onExtra = {
+            st.dialog = null; st.missingAccepted = s.current; d.then()
+        }, icon = Icons.Outlined.Info) {
+            Text(stringResource(R.string.unfilled_body, d.missing.size), color = c.text)
+            val shown = d.missing.take(8)
+            shown.forEach { m ->
+                Text("• " + m.label.ifBlank { stringResource(R.string.unfilled_unnamed) } + "  ·  " + stringResource(R.string.page_n, m.page + 1),
+                    color = if (m.required) c.accent else c.text2, style = MaterialTheme.typography.bodyMedium,
+                    maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+                    modifier = Modifier.testTag("unfilled_item"))
+            }
+            if (d.missing.size > shown.size) Text(stringResource(R.string.unfilled_more, d.missing.size - shown.size), color = c.muted)
+        }
+
+        is Dlg.ShareSize -> SignumDialog(stringResource(R.string.share_large_title), dismiss, stringResource(R.string.share_large_small), {
+            st.dialog = null; a.shareSmall()
+        }, extraLabel = stringResource(R.string.share_large_original), onExtra = { st.dialog = null; a.share() }) {
+            Text(stringResource(R.string.share_large_body, io.github.karlagathon.signumpdf.io.FileIO.human(d.bytes)), color = c.text)
+        }
 
         is Dlg.EditSel, is Dlg.EditRun -> {
             val selection = d as? Dlg.EditSel
@@ -796,10 +828,11 @@ fun WorkspaceDialogs(st: WsState, a: DocActions, list: LazyListState, scope: Cor
             }) { STextField(n, { n = it.filter { ch -> ch.isDigit() } }, stringResource(R.string.page_of, s.geoms.size)) }
         }
 
-        Dlg.Save -> SignumDialog(stringResource(R.string.save), dismiss, stringResource(R.string.replace_original), {
+        // next update: Smart Save — Save changes (original) or Save as new copy
+        Dlg.Save -> SignumDialog(stringResource(R.string.save), dismiss, stringResource(R.string.save_changes), {
             st.dialog = null; s.sourceUri?.let { a.saveTo(it, newCopy = false) }
-        }, extraLabel = stringResource(R.string.save_as), onExtra = { st.dialog = null; a.saveAs() }) {
-            Text(stringResource(R.string.replace_confirm), color = c.text)
+        }, extraLabel = stringResource(R.string.save_new_copy), onExtra = { st.dialog = null; a.saveAs() }) {
+            Text(stringResource(R.string.save_choice_body), color = c.text)
             SwitchRow(stringResource(R.string.keep_signatures_editable), stringResource(R.string.keep_signatures_editable_sub), !Prefs.flattenOnSave) { Prefs.setFlatten(!it) }
 
         }

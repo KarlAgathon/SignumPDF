@@ -8,7 +8,9 @@ import kotlin.math.roundToInt
 /** How a scanned page should look. */
 enum class ScanFilter { SCAN, GRAY, BW, ORIGINAL, WHITEBOARD, DOCUMENT_BW, DOCUMENT_BW_EXPLICIT,
     // 1.2.4 (owner request): more looks, all computed from the kept original photo
-    DOCUMENT_COLOR, SHADOW_FREE, HIGH_CONTRAST, RECEIPT, INK, PHOTO;
+    DOCUMENT_COLOR, SHADOW_FREE, HIGH_CONTRAST, RECEIPT, INK, PHOTO,
+    // next update: AUTO picks "Document" or "Colour" per page; DOCUMENT_CLEAN = white paper, ink with soft edges
+    AUTO, DOCUMENT_CLEAN;
 
     val isDocumentBw: Boolean get() = this == DOCUMENT_BW || this == DOCUMENT_BW_EXPLICIT
 
@@ -17,7 +19,10 @@ enum class ScanFilter { SCAN, GRAY, BW, ORIGINAL, WHITEBOARD, DOCUMENT_BW, DOCUM
 
     companion object {
         /** the first four keep their 1.2.3 places; the new looks follow */
-        val documentOrder = listOf(DOCUMENT_BW, ORIGINAL, GRAY, SCAN, DOCUMENT_COLOR, SHADOW_FREE, HIGH_CONTRAST, RECEIPT, INK, WHITEBOARD, PHOTO)
+        /** next update: the four shown first (Auto, Document, Colour, Original); the rest sit under "Other filters" */
+        val main = listOf(AUTO, DOCUMENT_CLEAN, DOCUMENT_COLOR, ORIGINAL)
+        val others = listOf(DOCUMENT_BW, GRAY, SCAN, SHADOW_FREE, HIGH_CONTRAST, RECEIPT, INK, WHITEBOARD, PHOTO)
+        val documentOrder = main + others
 
         fun restore(name: String): ScanFilter = entries.firstOrNull { it.name == name } ?: DOCUMENT_BW
     }
@@ -34,6 +39,15 @@ object ScanEnhance {
         px: IntArray, w: Int, h: Int, filter: ScanFilter,
         onDocumentFallback: () -> Unit = {},
     ): IntArray {
+        if (filter == ScanFilter.AUTO) return apply(px, w, h, resolveAuto(px), onDocumentFallback)
+        if (filter == ScanFilter.DOCUMENT_CLEAN) {
+            if (w < 8 || h < 8) return px
+            val bw = apply(px, w, h, ScanFilter.DOCUMENT_BW_EXPLICIT)
+            val gray = normalizedGray(px, w, h)
+            val mask = ByteArray(bw.size) { if (bw[it] == -1) 255.toByte() else 0 }
+            val soft = softInk(gray, mask)
+            return IntArray(soft.size) { val v = soft[it].toInt() and 255; 0xff000000.toInt() or (v * 0x010101) }
+        }
         if (filter.isDocumentBw && resemblesBinarySource(px)) {
             return if (filter == ScanFilter.DOCUMENT_BW_EXPLICIT) binaryPixels(px) else px
         }
@@ -127,6 +141,40 @@ object ScanEnhance {
         }
         return out
     }
+
+    /**
+     * Next update, "Document" look: the threshold decides paper or ink (specks already removed), the ink keeps its
+     * own tone so letters have soft edges like a real scan — not the hard photocopier look of pure black-and-white.
+     * [gray] is the paper-normalised page (paper ≈ 245), [binary] 0 = ink, 255 = paper. Returns gray values.
+     */
+    fun softInk(gray: ByteArray, binary: ByteArray): ByteArray = ByteArray(gray.size) { i ->
+        if ((binary[i].toInt() and 255) >= 128) 255.toByte() else {
+            val v = (gray[i].toInt() and 255)
+            val t = ((v - 24f) / (200f - 24f)).coerceIn(0f, 1f)
+            (t.pow(1.25f) * 205f).roundToInt().toByte()
+        }
+    }
+
+    /** Next update, AUTO: a page counts as colourful when clearly coloured ink covers a noticeable part of it. */
+    fun isColorful(px: IntArray): Boolean {
+        if (px.isEmpty()) return false
+        val step = maxOf(1, px.size / 60_000)
+        var n = 0; var col = 0
+        var i = 0
+        while (i < px.size) {
+            val c = px[i]
+            val r = (c shr 16) and 255; val g = (c shr 8) and 255; val b = c and 255
+            val mx = maxOf(r, g, b); val mn = minOf(r, g, b)
+            val l = (r * 299 + g * 587 + b * 114) / 1000
+            if (l in 35..235) { n++; if (mx - mn >= 60) col++ }
+            i += step
+        }
+        val seen = px.size / step
+        return seen > 0 && col.toLong() * 100 >= seen * 2L
+    }
+
+    /** The look AUTO stands for on this page. */
+    fun resolveAuto(px: IntArray): ScanFilter = if (isColorful(px)) ScanFilter.DOCUMENT_COLOR else ScanFilter.DOCUMENT_CLEAN
 
     private fun binaryPixels(px: IntArray): IntArray =
         IntArray(px.size) { if (lum(px[it]) < 128) 0xFF000000.toInt() else -1 }
@@ -343,6 +391,12 @@ object ScanEnhance {
         val count = (w - 2) * (h - 2)
         val mean = sum / count
         return squares / count - mean * mean < 36.0
+    }
+
+    /** Paper-normalised luminance (paper ≈ 245) with the same paper estimate as [apply]. */
+    private fun normalizedGray(px: IntArray, w: Int, h: Int): ByteArray {
+        val g = apply(px, w, h, ScanFilter.SHADOW_FREE)
+        return ByteArray(g.size) { (lum(g[it]) * 245 / 255).toByte() }
     }
 
     private fun lum(c: Int) = (((c shr 16) and 255) * 299 + ((c shr 8) and 255) * 587 + (c and 255) * 114) / 1000

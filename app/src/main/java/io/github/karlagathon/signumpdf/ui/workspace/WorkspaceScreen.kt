@@ -1,5 +1,7 @@
 package io.github.karlagathon.signumpdf.ui.workspace
 
+import androidx.compose.material.icons.outlined.StarBorder
+import androidx.compose.material.icons.filled.Star
 import android.net.Uri
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -348,6 +350,19 @@ fun WorkspaceScreen(scr: Screen.Workspace, st: WsState) {
         }
     }
 
+    // next update: "Go back" from the empty-field check lands on the field itself (text fields open the keyboard)
+    st.goToMissing = { m ->
+        val w = widgetByKey(m.key)
+        if (w == null) scope.launch { listState.animateScrollToItem(m.page.coerceIn(0, (s.geoms.size - 1).coerceAtLeast(0))) }
+        else {
+            revealField(w)
+            when (w.kind) {
+                io.github.karlagathon.signumpdf.pdf.WidgetKind.CHECKBOX, io.github.karlagathon.signumpdf.pdf.WidgetKind.RADIO -> beginFill()
+                else -> openField(w)
+            }
+        }
+    }
+
     /** fill order without repeating a radio group for each of its buttons */
     fun fillOrderKeys(): List<String> = io.github.karlagathon.signumpdf.pdf.FormEngine.fillOrder(st.widgetsNow() ?: st.lastWidgets)
         .distinctBy { if (it.kind == io.github.karlagathon.signumpdf.pdf.WidgetKind.RADIO) it.field else it.key }.map { it.key }
@@ -565,7 +580,7 @@ fun WorkspaceScreen(scr: Screen.Workspace, st: WsState) {
         if (inf.hasSignatures && inf.canModify && !st.sigWarned) { st.sigWarned = true; st.dialog = Dlg.SigWarn }
         if (inf.hasXfa) App.toast(App.str(R.string.xfa_warning))
     }
-    LaunchedEffect(listState) { snapshotFlow { listState.firstVisibleItemIndex }.collect { s.lastPage = it } }
+    LaunchedEffect(listState) { snapshotFlow { listState.firstVisibleItemIndex }.collect { s.lastPage = it; s.sourceUri?.let { u -> Prefs.setPagePosition(u.toString(), it) } } }
 
     fun loadScan(page: Int, then: (PageScan) -> Unit = {}) {
         val key = st.scanKey(page)
@@ -1040,14 +1055,33 @@ fun WorkspaceScreen(scr: Screen.Workspace, st: WsState) {
                 }, enabled = s.canRedo && !st.placingText) {
                     Icon(Icons.AutoMirrored.Outlined.Redo, stringResource(R.string.redo), tint = if (s.canRedo) c.text else c.muted)
                 }
+                // next update: reading mode (book icon)
+                IconButton(onClick = { App.go(Screen.Reader(s.id)) }, enabled = !st.placingText && !s.pendingRedaction,
+                    modifier = Modifier.testTag("doc_reader")) {
+                    Icon(Icons.AutoMirrored.Outlined.MenuBook, stringResource(R.string.reader_mode), tint = c.text)
+                }
+                // next update: star pins this document to "Favourites" on Home
+                s.sourceUri?.toString()?.let { u ->
+                    val rec = Prefs.recents.firstOrNull { it.uri == u }
+                    if (rec != null) {
+                        val fav = rec.favorite || (rec.path != null && rec.path in Prefs.favorites)
+                        IconButton(onClick = {
+                            Prefs.setFavorite(u, !fav)
+                            rec.path?.let { p -> if ((p in Prefs.favorites) == fav) Prefs.toggleFavorite(p) }
+                        }, modifier = Modifier.testTag("doc_favorite")) {
+                            Icon(if (fav) Icons.Filled.Star else Icons.Outlined.StarBorder, stringResource(if (fav) R.string.fav_remove else R.string.fav_add),
+                                tint = if (fav) c.accent else c.text)
+                        }
+                    }
+                }
                 Box {
                     IconButton(onClick = { overflow = true }, enabled = !st.placingText) { Icon(Icons.Outlined.MoreVert, stringResource(R.string.more_actions), tint = c.text) }
                     if (overflow) DocumentMenuPanel(listOf(
                         App.str(R.string.dm_group_document) to listOfNotNull(
-                            if (s.dirty && s.sourceWritable && s.sourceUri != null) DocAction(Icons.Outlined.Save, App.str(R.string.save), "save") { actions.requestSave() } else null,
+                            if (s.dirty && s.sourceWritable && s.sourceUri != null) DocAction(Icons.Outlined.Save, App.str(R.string.save), "save") { actions.saveChecked() } else null,
                             DocAction(Icons.Outlined.SaveAs, App.str(R.string.save_as_format), "save_as") { st.dialog = Dlg.SaveFormat },
                             DocAction(Icons.Outlined.Print, App.str(R.string.t_print), "print") { actions.print() },
-                            DocAction(Icons.Outlined.Share, App.str(R.string.share), "share") { actions.share() },
+                            DocAction(Icons.Outlined.Share, App.str(R.string.share), "share") { actions.shareChecked() },
                             if (s.info?.canModify == true) DocAction(Icons.Outlined.Draw, App.str(R.string.t_sign), "sign") { st.dialog = Dlg.SigChooser } else null,
                             if (Prefs.smartFill && s.info?.canFill != false) DocAction(Icons.Outlined.FactCheck, App.str(R.string.sf_title), "smart_fill") { st.dialog = Dlg.SmartFill } else null,
                         ),
@@ -1130,8 +1164,11 @@ fun WorkspaceScreen(scr: Screen.Workspace, st: WsState) {
             val boxW = maxWidth
             val widthLimit = (boxW - 16.dp).coerceAtLeast(1.dp)
             val heightLimit = (maxHeight - 16.dp).coerceAtLeast(1.dp)
+            // next update: in landscape the page fills the screen width (scroll down to read) instead of staying a
+            // narrow strip fitted to the low screen height; portrait keeps the whole page visible
+            val landscape = boxW > maxHeight
             fun baseWidth(g: io.github.karlagathon.signumpdf.pdf.PageGeom) =
-                if (fitWholePage) minOf(widthLimit, heightLimit * (g.width / g.height.coerceAtLeast(1f))) else widthLimit
+                if (fitWholePage && !landscape) minOf(widthLimit, heightLimit * (g.width / g.height.coerceAtLeast(1f))) else widthLimit
             fun pageWidth(g: io.github.karlagathon.signumpdf.pdf.PageGeom) = baseWidth(g) * st.zoom
             val pageW = s.geoms.maxOfOrNull { pageWidth(it) } ?: widthLimit
             val zoomDensity = androidx.compose.ui.platform.LocalDensity.current
@@ -1147,7 +1184,7 @@ fun WorkspaceScreen(scr: Screen.Workspace, st: WsState) {
                     state = listState,
                     modifier = Modifier.width(maxOf(boxW, pageW + 16.dp)).fillMaxSize(),
                     contentPadding = PaddingValues(8.dp),
-                    verticalArrangement = if (s.geoms.size == 1 && fitWholePage && st.zoom <= 1f)
+                    verticalArrangement = if (s.geoms.size == 1 && fitWholePage && !landscape && st.zoom <= 1f)
                         Arrangement.Center else Arrangement.spacedBy(10.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
@@ -1233,6 +1270,18 @@ fun WorkspaceScreen(scr: Screen.Workspace, st: WsState) {
             )
         }
 
+        // next update: walking through the empty fields the check found
+        if (!fullScreen && st.missingQueue.isNotEmpty()) Row(Modifier.fillMaxWidth().background(c.surface).padding(horizontal = 8.dp, vertical = 4.dp),
+            verticalAlignment = Alignment.CenterVertically) {
+            val q = st.missingQueue
+            SButton(stringResource(R.string.unfilled_next, (st.missingIndex + 2).coerceAtMost(q.size), q.size), {
+                commitFieldEdit()
+                val next = st.missingIndex + 1
+                if (next >= q.size) { st.missingQueue = emptyList(); App.toast(App.str(R.string.done)) }
+                else { st.missingIndex = next; st.goToMissing(q[next]) }
+            }, Modifier.weight(1f).testTag("unfilled_next"), outlined = false)
+            IconButton(onClick = { st.missingQueue = emptyList() }) { Icon(Icons.Outlined.Close, stringResource(R.string.close), tint = c.text) }
+        }
         if (!fullScreen) WorkspaceBottomBar(st, actions, listState, barScroll, BarHooks(
             showEditingTools = showEditingTools, setShowEditingTools = { showEditingTools = it },
             finishNewText = ::finishNewText, cancelNewText = ::cancelNewText, endFill = ::endFill, nextField = ::nextField,

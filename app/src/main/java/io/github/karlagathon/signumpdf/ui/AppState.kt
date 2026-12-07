@@ -35,6 +35,8 @@ sealed interface Screen {
     data class Workspace(val sessionId: String, val mode: WsMode, val action: StartAction = StartAction.NONE) : Screen
     data class Pages(val sessionId: String) : Screen
     data class SmartRead(val sessionId: String, val autoPlay: Boolean = false) : Screen
+    /** next update: reading mode (book) */
+    data class Reader(val sessionId: String) : Screen
     data class Tool(val kind: ToolKind) : Screen
     data class ImagesToPdf(val uris: List<Uri>) : Screen
     data class Batch(val uris: List<Uri>) : Screen
@@ -70,6 +72,10 @@ object App {
 
     var scanEntry by mutableStateOf(0L)
         private set
+    /** next update: "Scan and add a page" — the open document the scanned pages are added to (read once by the scanner) */
+    var scanTarget: String? = null
+    /** next update: a Home action asked for from outside (app-icon shortcut "Sign"); Home runs it once */
+    var homeRequest by mutableStateOf<io.github.karlagathon.signumpdf.ui.home.HomeAction?>(null)
 
     fun go(s: Screen) {
         if (s == Screen.Scan) scanEntry++
@@ -98,6 +104,7 @@ object App {
                 is Screen.Workspace -> route.sessionId == sessionId
                 is Screen.Pages -> route.sessionId == sessionId
                 is Screen.SmartRead -> route.sessionId == sessionId
+                is Screen.Reader -> route.sessionId == sessionId
                 else -> false
             }
         }

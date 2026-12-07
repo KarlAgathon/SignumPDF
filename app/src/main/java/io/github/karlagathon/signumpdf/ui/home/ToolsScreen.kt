@@ -62,6 +62,7 @@ import androidx.compose.material.icons.outlined.DocumentScanner
 import androidx.compose.material.icons.outlined.Gesture
 import androidx.compose.material.icons.outlined.BorderColor
 import androidx.compose.material.icons.outlined.Block
+import androidx.compose.material.icons.outlined.Tune
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -91,7 +92,8 @@ import io.github.karlagathon.signumpdf.ui.theme.LocalSignum
 
 private class ToolEntry(val icon: ImageVector, val title: Int, val sub: Int, val cat: Int, val run: () -> Unit)
 
-private const val C_CREATE = 1; private const val C_EDIT = 2; private const val C_PAGES = 3; private const val C_CONVERT = 4; private const val C_READ = 5; private const val C_SECURE = 6
+// next update: 5 groups — Create & edit, Pages, Convert & read, Security, Advanced (rarely used tools)
+private const val C_CREATE = 1; private const val C_EDIT = 1; private const val C_PAGES = 3; private const val C_CONVERT = 4; private const val C_READ = 4; private const val C_SECURE = 6; private const val C_ADV = 7
 
 @Composable
 fun ToolsScreen() {
@@ -101,11 +103,11 @@ fun ToolsScreen() {
     }
 }
 
-/** All tools as cards, filtered by category tabs (Sve · Napravi · Uredi · Stranice · Pretvori · Čitaj · Zaštita). */
+/** All tools as cards in 5 groups (Napravi i uredi · Stranice · Pretvori i čitaj · Sigurnost · Napredno) with search. */
 @Composable
-fun ToolsBody(embedded: Boolean) {
+fun ToolsBody(embedded: Boolean, initialQuery: String = "") {
     val c = LocalSignum.current
-    var query by remember { mutableStateOf("") }
+    var query by remember(initialQuery) { mutableStateOf(initialQuery) }
     var cat by remember { mutableStateOf(0) }
     var after by remember { mutableStateOf<(android.net.Uri) -> Unit>({}) }
     val pick = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { it?.let(after) }
@@ -118,13 +120,13 @@ fun ToolsBody(embedded: Boolean) {
         ToolEntry(Icons.Outlined.Image, R.string.tool_images_pdf, R.string.d_images_pdf, C_CREATE) { App.go(Screen.ImagesToPdf(emptyList())) },
         ToolEntry(Icons.Outlined.Edit, R.string.t_edit, R.string.d_edit, C_EDIT) { ws(WsMode.EDIT) },
         ToolEntry(Icons.Outlined.Draw, R.string.t_sign, R.string.d_sign, C_EDIT) { ws(WsMode.SIGN, StartAction.SIGN) },
-        ToolEntry(Icons.Outlined.WorkspacePremium, R.string.t_cert_sign, R.string.d_cert_sign, C_SECURE) { ws(WsMode.EDIT, StartAction.CERT_SIGN) },
-        ToolEntry(Icons.Outlined.VerifiedUser, R.string.t_verify, R.string.d_verify, C_SECURE) { ws(WsMode.VIEW, StartAction.VERIFY) },
+        ToolEntry(Icons.Outlined.WorkspacePremium, R.string.t_cert_sign, R.string.d_cert_sign, C_ADV) { ws(WsMode.EDIT, StartAction.CERT_SIGN) },
+        ToolEntry(Icons.Outlined.VerifiedUser, R.string.t_verify, R.string.d_verify, C_ADV) { ws(WsMode.VIEW, StartAction.VERIFY) },
         ToolEntry(Icons.Outlined.Gesture, R.string.my_signatures, R.string.d_signatures, C_EDIT) { App.go(Screen.Signatures) },
         ToolEntry(Icons.Outlined.Approval, R.string.t_stamps, R.string.d_stamps, C_EDIT) { ws(WsMode.EDIT, StartAction.STAMP) },
         ToolEntry(Icons.Outlined.Badge, R.string.t_my_data, R.string.d_my_data, C_EDIT) { App.go(Screen.MyData) },
         ToolEntry(Icons.Outlined.FactCheck, R.string.t_forms, R.string.d_forms, C_EDIT) { ws(WsMode.SIGN, StartAction.FORMS) },
-        ToolEntry(Icons.Outlined.EventRepeat, R.string.t_repeat_month, R.string.d_repeat_month, C_EDIT) { ws(WsMode.EDIT, StartAction.REPEAT_MONTH) },
+        ToolEntry(Icons.Outlined.EventRepeat, R.string.t_repeat_month, R.string.d_repeat_month, C_ADV) { ws(WsMode.EDIT, StartAction.REPEAT_MONTH) },
         ToolEntry(Icons.Outlined.BorderColor, R.string.annotate, R.string.d_annotate, C_EDIT) { ws(WsMode.EDIT) },
         ToolEntry(Icons.Outlined.WaterDrop, R.string.watermark, R.string.d_watermark, C_EDIT) { ws(WsMode.VIEW, StartAction.WATERMARK) },
         ToolEntry(Icons.Outlined.FormatListNumbered, R.string.t_page_numbers, R.string.d_page_numbers, C_PAGES) { ws(WsMode.EDIT, StartAction.PAGE_NUMBERS) },
@@ -133,8 +135,8 @@ fun ToolsBody(embedded: Boolean) {
         ToolEntry(Icons.Outlined.CallSplit, R.string.split, R.string.d_split, C_PAGES) { App.go(Screen.Tool(ToolKind.SPLIT)) },
         ToolEntry(Icons.Outlined.ContentCut, R.string.extract_pages, R.string.d_extract_pages, C_PAGES) { App.go(Screen.Tool(ToolKind.EXTRACT_PAGES)) },
         ToolEntry(Icons.Outlined.Compress, R.string.compress, R.string.d_compress, C_PAGES) { App.go(Screen.Tool(ToolKind.COMPRESS)) },
-        ToolEntry(Icons.Outlined.DynamicFeed, R.string.batch_title, R.string.d_batch, C_PAGES) { App.go(Screen.Batch(emptyList())) },
-        ToolEntry(Icons.Outlined.Compare, R.string.compare, R.string.d_compare, C_PAGES) { App.go(Screen.Tool(ToolKind.COMPARE)) },
+        ToolEntry(Icons.Outlined.DynamicFeed, R.string.batch_title, R.string.d_batch, C_ADV) { App.go(Screen.Batch(emptyList())) },
+        ToolEntry(Icons.Outlined.Compare, R.string.compare, R.string.d_compare, C_ADV) { App.go(Screen.Tool(ToolKind.COMPARE)) },
         ToolEntry(Icons.Outlined.SwapHoriz, R.string.t_convert, R.string.d_convert, C_CONVERT) { App.go(Screen.Convert) },
         ToolEntry(Icons.Outlined.TextFields, R.string.t_ocr, R.string.d_ocr, C_READ) { ws(WsMode.VIEW, StartAction.OCR) },
         ToolEntry(Icons.Outlined.Slideshow, R.string.t_export_office, R.string.d_export_office, C_CONVERT) { ws(WsMode.VIEW, StartAction.SAVE_FORMAT) },
@@ -149,12 +151,11 @@ fun ToolsBody(embedded: Boolean) {
         ToolEntry(Icons.Outlined.Block, R.string.redact, R.string.d_redact, C_SECURE) { ws(WsMode.REDACT) },
     )
     val categories = listOf(
-        Triple(C_CREATE, Icons.Outlined.NoteAdd, R.string.cat_create_scan),
-        Triple(C_EDIT, Icons.Outlined.Edit, R.string.g_edit),
+        Triple(C_CREATE, Icons.Outlined.NoteAdd, R.string.cat_create_edit),
         Triple(C_PAGES, Icons.Outlined.Layers, R.string.cat_pages_organise),
-        Triple(C_CONVERT, Icons.Outlined.SwapHoriz, R.string.g_convert),
-        Triple(C_READ, Icons.AutoMirrored.Outlined.MenuBook, R.string.cat_read_translate),
+        Triple(C_CONVERT, Icons.Outlined.SwapHoriz, R.string.cat_convert_read),
         Triple(C_SECURE, Icons.Outlined.Shield, R.string.g_security),
+        Triple(C_ADV, Icons.Outlined.Tune, R.string.cat_advanced),
     )
     BackHandler(enabled = cat != 0 || query.isNotEmpty()) { if (query.isNotEmpty()) query = "" else cat = 0 }
     Column(Modifier.fillMaxSize()) {

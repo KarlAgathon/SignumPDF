@@ -43,6 +43,8 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Star
+import androidx.compose.material.icons.outlined.StarBorder
 import androidx.compose.material.icons.outlined.KeyboardArrowRight
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.outlined.MoreVert
@@ -298,7 +300,7 @@ fun ToolButton(
 data class MenuEntry(val label: String, val onClick: () -> Unit)
 
 @Composable
-fun DocRow(name: String, meta: String, onClick: () -> Unit, menu: List<MenuEntry>) {
+fun DocRow(name: String, meta: String, onClick: () -> Unit, menu: List<MenuEntry>, starred: Boolean? = null, onStar: () -> Unit = {}) {
     val c = LocalSignum.current
     var open by remember { mutableStateOf(false) }
     Row(
@@ -310,6 +312,11 @@ fun DocRow(name: String, meta: String, onClick: () -> Unit, menu: List<MenuEntry
         Column(Modifier.weight(1f)) {
             Text(name, color = c.text, style = MaterialTheme.typography.bodyLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
             if (meta.isNotEmpty()) Text(meta, color = c.muted, style = MaterialTheme.typography.bodySmall, maxLines = 1)
+        }
+        // next update: star pins the document to "Omiljeni" on Home (never deletes anything)
+        if (starred != null) IconButton(onClick = onStar, modifier = Modifier.testTag("doc_star")) {
+            Icon(if (starred) Icons.Filled.Star else Icons.Outlined.StarBorder,
+                stringResource(if (starred) R.string.fav_remove else R.string.fav_add), tint = if (starred) c.accent else c.muted)
         }
         Box {
             IconButton(onClick = { open = true }, modifier = Modifier.semantics { contentDescription = name }) {

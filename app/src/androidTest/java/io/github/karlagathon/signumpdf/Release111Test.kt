@@ -4,6 +4,7 @@ import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Paint
 import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.click
@@ -109,27 +110,21 @@ class Release111Test {
 
     @Test fun a2_homeActionsAndGlobalNavigation() {
         ui { App.home() }
-        for (id in listOf(R.string.home_open_pdf, R.string.home_edit_pdf, R.string.home_sign_pdf, R.string.home_print_pdf, R.string.nav_scan, R.string.more)) {
-            rule.onNode(hasText(ctx.getString(id)) and hasClickAction()).assertExists()
+        // next update: Home has Open, Scan, Sign, Print; bottom navigation Home, Tools, Files, Settings; no Edit on Home
+        for (tag in listOf("home_open", "home_scan", "home_sign", "home_print", "nav_home", "nav_tools", "nav_files", "nav_settings")) {
+            rule.onNodeWithTag(tag).assertExists()
         }
-        rule.onNodeWithText(ctx.getString(R.string.save_as)).assertIsNotEnabled()
-        rule.onNodeWithText(ctx.getString(R.string.export)).assertIsNotEnabled()
+        rule.onAllNodesWithTag("home_edit").assertCountEquals(0)
         ui { App.toast("Test notification") }
         rule.waitUntil(5_000) { rule.onAllNodesWithText("Test notification").fetchSemanticsNodes().isNotEmpty() }
-        rule.onNode(hasText(ctx.getString(R.string.more)) and hasClickAction()).performClick()
-        for (id in listOf(R.string.quick_new_pdf, R.string.quick_gallery, R.string.quick_merge, R.string.nav_files)) {
-            rule.onNode(hasText(ctx.getString(id)) and hasClickAction()).assertExists()
-        }
-        shot("40b_speed_dial")
-        rule.onNodeWithTag("home_speed_dial").performClick()
-        rule.onNode(hasText(ctx.getString(R.string.nav_tools)) and hasClickAction()).performClick()
+        shot("40b_home")
+        rule.onNodeWithTag("nav_tools").performClick()
         shot("40c_tools")
-        rule.onNode(hasText(ctx.getString(R.string.nav_home)) and hasClickAction()).performClick()
-        rule.onNode(hasText(ctx.getString(R.string.more)) and hasClickAction()).performClick()
-        rule.onNode(hasText(ctx.getString(R.string.nav_files)) and hasClickAction()).performClick()
+        rule.onNodeWithTag("nav_home").performClick()
+        rule.onNodeWithTag("nav_files").performClick()
         rule.onNodeWithText(ctx.getString(R.string.files_all_tabs)).assertIsSelected()
         shot("40d_files")
-        rule.onNode(hasText(ctx.getString(R.string.nav_home)) and hasClickAction()).performClick()
+        rule.onNodeWithTag("nav_home").performClick()
     }
 
     @Test fun b_actionMenuTilesBigAndNotCut() {
@@ -165,8 +160,9 @@ class Release111Test {
         val id = open()
         val toolbar = bounds(rule.onNodeWithTag("document_speed_dial"))
         var right = toolbar.left
-        for (label in listOf("Save as", "Edit", "Signature", "Share")) {
-            val item = bounds(rule.onNodeWithText(label))
+        for (tag in listOf("doc_bar_edit", "doc_bar_sign", "doc_bar_save", "doc_bar_share", "viewer_document_options")) {  // next update
+            val label = tag
+            val item = bounds(rule.onNodeWithTag(tag))
             assertTrue("$label outside toolbar", item.left >= right - 1f && item.right <= toolbar.right + 1f)
             assertTrue("$label outside toolbar", item.top >= toolbar.top && item.bottom <= toolbar.bottom)
             right = item.right

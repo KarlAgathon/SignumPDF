@@ -13,6 +13,10 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.material.icons.outlined.Star
+import androidx.compose.material.icons.outlined.PictureAsPdf
 import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.border
 import androidx.compose.foundation.Image
@@ -64,6 +68,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -105,12 +110,10 @@ enum class HomeAction { OPEN, EDIT, SIGN, PRINT, CREATE, CONVERT, OCR, SCAN, SMA
 data class HomeTile(val action: HomeAction, val icon: ImageVector, val label: Int)
 
 val homeTiles = listOf(
-    HomeTile(HomeAction.OPEN, Icons.Outlined.FolderOpen, R.string.home_open_pdf),
+    HomeTile(HomeAction.OPEN, Icons.Outlined.FolderOpen, R.string.t_open),
     HomeTile(HomeAction.SCAN, Icons.Outlined.DocumentScanner, R.string.nav_scan),
-    HomeTile(HomeAction.EDIT, Icons.Outlined.Edit, R.string.home_edit_pdf),
-    HomeTile(HomeAction.SIGN, Icons.Outlined.Draw, R.string.home_sign_pdf),
-    HomeTile(HomeAction.PRINT, Icons.Outlined.Print, R.string.home_print_pdf),
-    HomeTile(HomeAction.MORE, Icons.Outlined.GridView, R.string.more),
+    HomeTile(HomeAction.SIGN, Icons.Outlined.Draw, R.string.t_sign),
+    HomeTile(HomeAction.PRINT, Icons.Outlined.Print, R.string.home_print),
 )
 
 /** What happens after a PDF is chosen for a home action. */
@@ -141,7 +144,6 @@ fun HomeScreen() {
     val c = LocalSignum.current
     val ctx = LocalContext.current
     var pending by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(HomeAction.OPEN) }
-    var speedDial by remember { mutableStateOf(false) }
     var discardDraft by remember { mutableStateOf<String?>(null) }
     var searching by remember { mutableStateOf(false) }
     var query by remember { mutableStateOf("") }
@@ -149,7 +151,12 @@ fun HomeScreen() {
     var renameTarget by remember { mutableStateOf<RecentDoc?>(null) }
     var drafts by remember { mutableStateOf(Sessions.recoverable(ctx)) }
     var tab by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(0) }
+    var toolQuery by rememberSaveable { mutableStateOf("") }
     // first start (and once after the update to 1.1.1): "Protect your Signum", then the permissions
+    // next update: a short introduction on the very first start only (an update from an older version skips it)
+    var showIntro by remember { mutableStateOf(!Prefs.introDone && !underTest() && !io.github.karlagathon.signumpdf.ui.lock.AppLock.onboardingDone && Prefs.recents.isEmpty()) }
+    if (!showIntro && !Prefs.introDone) Prefs.introDone = true
+    if (showIntro) { IntroScreens { Prefs.introDone = true; showIntro = false }; return }
     var askLock by remember { mutableStateOf(!io.github.karlagathon.signumpdf.ui.lock.AppLock.onboardingDone && !underTest()) }
     var askPerms by remember { mutableStateOf(!io.github.karlagathon.signumpdf.data.Prefs.permsAsked && !underTest()) }
     if (askLock) androidx.compose.ui.window.Dialog({ }, androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false, dismissOnClickOutside = false)) {
@@ -165,22 +172,24 @@ fun HomeScreen() {
             HomeAction.CREATE -> App.go(Screen.Create)
             HomeAction.CONVERT -> App.go(Screen.Convert)
             HomeAction.SCAN -> App.go(Screen.Scan)
-            HomeAction.MORE -> { App.snack.currentSnackbarData?.dismiss(); speedDial = true }
             HomeAction.PRINT -> pickPrintable.launch(arrayOf("application/pdf", "image/*", "text/plain") + io.github.karlagathon.signumpdf.ui.tools.OFFICE_MIMES)
             HomeAction.PROTECT -> App.go(Screen.Tool(ToolKind.PROTECT))
             else -> { pending = a; pickPdf.launch(arrayOf("application/pdf")) }
         }
     }
 
+    LaunchedEffect(App.homeRequest) { App.homeRequest?.let { App.homeRequest = null; run(it) } }
+
     fun openRecent(r: RecentDoc, a: HomeAction) {
-        val uri = Uri.parse(r.uri)
+        val parsed = Uri.parse(r.uri)
+        val uri = if (parsed.scheme == "file") FileIO.shareUri(ctx, java.io.File(parsed.path ?: r.path.orEmpty())) else parsed
         if (a == HomeAction.PRINT) QuickPrint.printUri(uri) else afterPick(a, uri)
     }
 
     @Composable
-    fun RecentRows(q: String) {
+    fun RecentRows(q: String, limit: Int = Int.MAX_VALUE) {
         HorizontalDivider(color = c.separator, modifier = Modifier.padding(top = 6.dp))
-        val recents = if (q.isEmpty()) Prefs.recents else Prefs.recents.filter { it.name.contains(q, true) }
+        val recents = (if (q.isEmpty()) Prefs.recents else Prefs.recents.filter { it.name.contains(q, true) }).take(limit)
         if (recents.isEmpty()) {
             Text(stringResource(if (Prefs.keepHistory) R.string.no_recents else R.string.history_off), color = c.muted)
         }
@@ -192,7 +201,6 @@ fun HomeScreen() {
                 r.name, meta, onClick = { openRecent(r, HomeAction.OPEN) },
                 menu = listOf(
                     MenuEntry(stringResource(R.string.t_open)) { openRecent(r, HomeAction.OPEN) },
-                    MenuEntry(stringResource(R.string.t_edit)) { openRecent(r, HomeAction.EDIT) },
                     MenuEntry(stringResource(R.string.t_sign)) { openRecent(r, HomeAction.SIGN) },
                     MenuEntry(stringResource(R.string.t_print)) { openRecent(r, HomeAction.PRINT) },
                     MenuEntry(stringResource(R.string.share)) {
@@ -205,13 +213,18 @@ fun HomeScreen() {
                     MenuEntry(stringResource(R.string.rename)) { renameTarget = r },
                     MenuEntry(stringResource(R.string.remove_from_recents)) { Prefs.removeRecent(r.uri) },
                 ),
+                starred = r.favorite || (r.path != null && r.path in Prefs.favorites), onStar = {
+                    val on = !(r.favorite || (r.path != null && r.path in Prefs.favorites))
+                    Prefs.setFavorite(r.uri, on)
+                    r.path?.let { p -> if ((p in Prefs.favorites) != on) Prefs.toggleFavorite(p) }
+                },
             )
             HorizontalDivider(color = c.separator)
         }
     }
 
     ScreenColumn {
-        if (tab == 1) Column(Modifier.weight(1f)) { SignumTopBar(stringResource(R.string.nav_tools)); ToolsBody(embedded = true) }
+        if (tab == 1) Column(Modifier.weight(1f)) { SignumTopBar(stringResource(R.string.nav_tools)); ToolsBody(embedded = true, initialQuery = toolQuery) }
         if (tab == 2) Column(Modifier.weight(1f)) { SignumTopBar(stringResource(R.string.nav_files)); FilesScreen() }
         if (tab == 3) Column(Modifier.weight(1f)) {
             SignumTopBar(stringResource(R.string.recent_documents), onBack = { tab = 0 })
@@ -239,17 +252,33 @@ fun HomeScreen() {
                     if (searching) {
                         STextField(query, { query = it }, stringResource(R.string.search_hint))
                         Spacer(Modifier.height(10.dp))
+                        // next update: the same search also finds tools
+                        if (query.isNotBlank()) SButton(stringResource(R.string.home_search_tools, query.trim()), { toolQuery = query.trim(); tab = 1 },
+                            Modifier.fillMaxWidth().testTag("home_search_tools"), outlined = false)
                     }
                     val q = query.trim()
                     val tiles = if (q.isEmpty()) homeTiles else emptyList()
+                    // starred in Recents or in Files (same star everywhere)
+                    val favorites = remember(Prefs.recents, Prefs.favorites) {
+                        val fromRecents = Prefs.recents.filter { it.favorite || (it.path != null && it.path in Prefs.favorites) }
+                        val fromFiles = Prefs.favorites.filter { p -> fromRecents.none { it.path == p } }.map { java.io.File(it) }.filter { it.isFile }
+                            .map { RecentDoc(Uri.fromFile(it).toString(), it.name, it.length(), "application/pdf", it.lastModified(), it.absolutePath, true) }
+                        fromRecents + fromFiles
+                    }
+                    // next update: big 2 x 2 buttons while there are no favourites; one compact row once there are
                     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(Dims.gap)) {
-                        tiles.chunked(2).forEach { row ->
-                            Row(horizontalArrangement = Arrangement.spacedBy(Dims.gap)) {
+                        tiles.chunked(if (favorites.isEmpty()) 2 else 4).forEach { row ->
+                            Row(horizontalArrangement = Arrangement.spacedBy(if (favorites.isEmpty()) Dims.gap else 6.dp)) {
                                 row.forEach { tile ->
-                                    ActionTile(tile.icon, stringResource(tile.label), { run(tile.action) }, Modifier.weight(1f), home = true)
+                                    if (favorites.isEmpty()) ActionTile(tile.icon, stringResource(tile.label), { run(tile.action) }, Modifier.weight(1f).testTag("home_" + tile.action.name.lowercase()), home = true)
+                                    else CompactHomeTile(tile.icon, stringResource(tile.label), { run(tile.action) }, Modifier.weight(1f).testTag("home_" + tile.action.name.lowercase()))
                                 }
                             }
                         }
+                    }
+                    if (favorites.isNotEmpty() && q.isEmpty()) {
+                        Spacer(Modifier.height(18.dp))
+                        FavoritesStrip(favorites) { openRecent(it, HomeAction.OPEN) }
                     }
 
                     if (drafts.isNotEmpty() && q.isEmpty()) {
@@ -279,37 +308,12 @@ fun HomeScreen() {
                         SButton(stringResource(R.string.recents_clear), { clearRecentDialog = true }, Modifier.weight(1f), outlined = false)
                         SButton(stringResource(R.string.home_view_all), { tab = 3 }, Modifier.weight(1f), outlined = false)
                     }
-                    RecentRows(q)
+                    RecentRows(q, limit = if (q.isEmpty()) 8 else Int.MAX_VALUE)
                     Spacer(Modifier.height(16.dp))
-                }
-                val closeDial = { speedDial = false }
-                BackHandler(enabled = speedDial) { closeDial() }
-                if (speedDial) Box(Modifier.fillMaxSize().background(androidx.compose.ui.graphics.Color.Black.copy(alpha = 0.62f))
-                    .clickable(onClickLabel = stringResource(R.string.close), onClick = closeDial))
-                if (speedDial) Column(Modifier.align(Alignment.BottomEnd).padding(12.dp).verticalScroll(rememberScrollState()), horizontalAlignment = Alignment.End,
-                    verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    if (speedDial) {
-                        val actions: List<Triple<ImageVector, Int, () -> Unit>> = listOf(
-                            Triple(Icons.Outlined.NoteAdd, R.string.quick_new_pdf) { App.go(Screen.Create) },
-                            Triple(Icons.Outlined.PhotoLibrary, R.string.quick_gallery) { App.go(Screen.ImagesToPdf(emptyList())) },
-                            Triple(Icons.Outlined.CallMerge, R.string.quick_merge) { App.go(Screen.Tool(ToolKind.MERGE)) },
-                            Triple(Icons.Outlined.Folder, R.string.nav_files) { tab = 2 },
-                        )
-                        actions.forEach { (icon, label, action) ->
-                            SButton(stringResource(label), { closeDial(); action() }, icon = icon, outlined = false)
-                        }
-                    }
-                    Box(Modifier.size(54.dp).clip(androidx.compose.foundation.shape.CircleShape)
-                        .background(c.accent).clickable {
-                            closeDial()
-                        }.testTag("home_speed_dial"), contentAlignment = Alignment.Center) {
-                        Icon(Icons.Outlined.Close, stringResource(R.string.close), tint = c.background)
-                    }
                 }
             }
         }
-        BottomNav(tab, { speedDial = false; tab = it },
-            onSettings = { speedDial = false; App.go(Screen.Settings) })
+        BottomNav(tab, { if (it != 1) toolQuery = ""; tab = it }, onSettings = { App.go(Screen.Settings) })
     }
 
     if (clearRecentDialog) SignumDialog(
@@ -350,11 +354,10 @@ private fun BottomNav(tab: Int, onTab: (Int) -> Unit, onSettings: () -> Unit) {
     Column(Modifier.fillMaxWidth().background(c.surface)) {
         HorizontalDivider(color = c.separator)
         Row(Modifier.fillMaxWidth().windowInsetsPadding(WindowInsets.navigationBars).height(76.dp), verticalAlignment = Alignment.CenterVertically) {
-            NavItem(Icons.Outlined.Home, stringResource(R.string.nav_home), tab == 0, Modifier.weight(1f)) { onTab(0) }
-            NavItem(Icons.Outlined.SaveAs, stringResource(R.string.save_as), false, Modifier.weight(1f), enabled = false) {}
-            NavItem(Icons.Outlined.FileDownload, stringResource(R.string.export), false, Modifier.weight(1f), enabled = false) {}
-            NavItem(Icons.Outlined.GridView, stringResource(R.string.nav_tools), tab == 1, Modifier.weight(1f)) { onTab(1) }
-            NavItem(Icons.Outlined.Settings, stringResource(R.string.settings), false, Modifier.weight(1f), onClick = onSettings)
+            NavItem(Icons.Outlined.Home, stringResource(R.string.nav_home), tab == 0, Modifier.weight(1f).testTag("nav_home")) { onTab(0) }
+            NavItem(Icons.Outlined.GridView, stringResource(R.string.nav_tools), tab == 1, Modifier.weight(1f).testTag("nav_tools")) { onTab(1) }
+            NavItem(Icons.Outlined.Folder, stringResource(R.string.nav_files), tab == 2, Modifier.weight(1f).testTag("nav_files")) { onTab(2) }
+            NavItem(Icons.Outlined.Settings, stringResource(R.string.settings), false, Modifier.weight(1f).testTag("nav_settings"), onClick = onSettings)
         }
     }
 }
@@ -380,5 +383,76 @@ fun ProfileAvatar(onClick: () -> Unit) {
         .clickable(onClick = onClick).semantics { contentDescription = "profile" }, contentAlignment = Alignment.Center) {
         if (bmp != null) Image(bmp.asImageBitmap(), null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
         else Text(Prefs.profileName.split(" ").filter { it.isNotEmpty() }.take(2).joinToString("") { it.take(1).uppercase() }.ifEmpty { "👤" }, color = c.text, style = MaterialTheme.typography.labelLarge)
+    }
+}
+
+/** Small home button used once favourites take room on the Home screen (next update). */
+@Composable
+private fun CompactHomeTile(icon: ImageVector, label: String, onClick: () -> Unit, modifier: Modifier) {
+    val c = LocalSignum.current
+    val shape = androidx.compose.foundation.shape.RoundedCornerShape(Dims.tileRadius)
+    Column(modifier.clip(shape).background(c.surface).border(Dims.border, c.homeOutline, shape)
+        .clickable(role = androidx.compose.ui.semantics.Role.Button, onClickLabel = label, onClick = onClick)
+        .heightIn(min = 76.dp).padding(horizontal = 2.dp, vertical = 10.dp),
+        horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
+        Icon(icon, null, tint = c.homeIcon, modifier = Modifier.size(30.dp))
+        Spacer(Modifier.height(4.dp))
+        io.github.karlagathon.signumpdf.ui.components.AdaptiveLabel(label, c.text, maxSp = 13f, minSp = 10f)
+    }
+}
+
+/** "Omiljeni": starred documents as small first-page cards, scrolled left/right (next update). */
+@Composable
+private fun FavoritesStrip(favorites: List<RecentDoc>, onOpen: (RecentDoc) -> Unit) {
+    val c = LocalSignum.current
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Icon(androidx.compose.material.icons.Icons.Outlined.Star, null, tint = c.accent, modifier = Modifier.size(18.dp))
+        Spacer(Modifier.size(6.dp))
+        Text(stringResource(R.string.home_favorites) + " (" + favorites.size + ")", color = c.text, style = MaterialTheme.typography.titleMedium)
+    }
+    Spacer(Modifier.height(8.dp))
+    androidx.compose.foundation.lazy.LazyRow(Modifier.fillMaxWidth().testTag("home_favorites"), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        items(favorites.size, key = { favorites[it].uri }) { i ->
+            val r = favorites[i]
+            Column(Modifier.width(78.dp).clickable(onClickLabel = r.name) { onOpen(r) }, horizontalAlignment = Alignment.CenterHorizontally) {
+                FavThumb(r, Modifier.size(width = 78.dp, height = 104.dp))
+                Text(r.name.removeSuffix(".pdf").removeSuffix(".PDF"), color = c.text, style = MaterialTheme.typography.labelSmall,
+                    maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis, modifier = Modifier.padding(top = 4.dp))
+            }
+        }
+    }
+}
+
+private val favCache = android.util.LruCache<String, android.graphics.Bitmap>(24)
+
+@Composable
+private fun FavThumb(r: RecentDoc, modifier: Modifier) {
+    val c = LocalSignum.current
+    val ctx = LocalContext.current
+    val bmp by androidx.compose.runtime.produceState(favCache.get(r.uri), r.uri) {
+        if (value == null) value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+            runCatching {
+                val pfd = r.path?.let { java.io.File(it) }?.takeIf { it.canRead() }
+                    ?.let { android.os.ParcelFileDescriptor.open(it, android.os.ParcelFileDescriptor.MODE_READ_ONLY) }
+                    ?: ctx.contentResolver.openFileDescriptor(Uri.parse(r.uri), "r")!!
+                pfd.use { fd ->
+                    android.graphics.pdf.PdfRenderer(fd).use { pr ->
+                        pr.openPage(0).use { pg ->
+                            val w = 180; val h = (w * pg.height / pg.width.coerceAtLeast(1)).coerceIn(60, 360)
+                            android.graphics.Bitmap.createBitmap(w, h, android.graphics.Bitmap.Config.ARGB_8888).also { b ->
+                                b.eraseColor(android.graphics.Color.WHITE)
+                                pg.render(b, null, null, android.graphics.pdf.PdfRenderer.Page.RENDER_MODE_FOR_DISPLAY)
+                            }
+                        }
+                    }
+                }
+            }.getOrNull()?.also { favCache.put(r.uri, it) }
+        }
+    }
+    val shape = androidx.compose.foundation.shape.RoundedCornerShape(4.dp)
+    Box(modifier.clip(shape).background(androidx.compose.ui.graphics.Color.White).border(1.dp, c.accent, shape), contentAlignment = Alignment.Center) {
+        val b = bmp
+        if (b != null) Image(b.asImageBitmap(), null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop, alignment = Alignment.TopCenter)
+        else Icon(androidx.compose.material.icons.Icons.Outlined.PictureAsPdf, null, tint = androidx.compose.ui.graphics.Color.Gray, modifier = Modifier.size(30.dp))
     }
 }

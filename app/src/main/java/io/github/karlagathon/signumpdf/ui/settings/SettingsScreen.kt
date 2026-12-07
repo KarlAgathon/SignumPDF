@@ -117,6 +117,8 @@ fun SettingsScreen() {
             }
 
             SwitchRow(stringResource(R.string.night_view), stringResource(R.string.night_view_sub), Prefs.nightView) { Prefs.putNightView(it) }
+            // next update: one switch for older users — larger text and buttons, stronger contrast
+            SwitchRow(stringResource(R.string.easy_view), stringResource(R.string.easy_view_sub), Prefs.easyView) { Prefs.putEasyView(it) }
 
             // 1.2.3 item 06: optional help tips that were hidden with "Don't show again" come back here
             SectionTitle(stringResource(R.string.help_tips))
