@@ -487,12 +487,18 @@ fun ScanScreen() {
         BackHandler { cancelChoice() }
         Column(Modifier.fillMaxSize().background(colors.background).windowInsetsPadding(WindowInsets.safeDrawing)
             .verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-            Text(stringResource(R.string.scanner_choice), color = colors.text, fontSize = 24.sp)
-            SButton(stringResource(R.string.scanner_google), { select(ScannerProvider.GOOGLE) }, Modifier.fillMaxWidth())
-            Hint(stringResource(R.string.scanner_google_subtitle))
-            SButton(stringResource(R.string.scanner_internal) + " · " + stringResource(R.string.scanner_beta), { select(ScannerProvider.SIGNUM) }, Modifier.fillMaxWidth())
-            Hint(stringResource(R.string.scanner_internal_sub))
-            SButton(stringResource(R.string.cancel), { cancelChoice() })
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Bigicon(Icons.AutoMirrored.Outlined.ArrowBack, stringResource(R.string.back), true) { cancelChoice() }
+                io.github.karlagathon.signumpdf.ui.components.Wordmark(Modifier.weight(1f))
+            }
+            Text(stringResource(R.string.scanner_choice), color = colors.text, fontSize = 24.sp,
+                modifier = Modifier.fillMaxWidth(), textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+            Text(stringResource(R.string.scanner_choice_sub), color = colors.text2,
+                modifier = Modifier.fillMaxWidth(), textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+            DualScannerCard(R.drawable.ic_scanner_signum, stringResource(R.string.scanner_internal),
+                stringResource(R.string.scanner_internal_sub), "scanner_signum", stringResource(R.string.scanner_beta)) { select(ScannerProvider.SIGNUM) }
+            DualScannerCard(R.drawable.ic_scanner_camera, stringResource(R.string.scanner_google),
+                stringResource(R.string.scanner_google_subtitle), "scanner_google") { select(ScannerProvider.GOOGLE) }
         }
         return
     }
@@ -1570,3 +1576,19 @@ private fun Modifier.magnifierCompat(at: Offset): Modifier = this.magnifier(
 )
 private fun Offset.isSpecifiedCompat() = this != Offset.Unspecified && !x.isNaN()
 
+
+@Composable
+private fun DualScannerCard(icon: Int, title: String, description: String, tag: String, badge: String? = null, onClick: () -> Unit) {
+    val c = LocalSignum.current
+    Row(Modifier.fillMaxWidth().border(1.dp, c.accent.copy(alpha = 0.65f), RoundedCornerShape(18.dp))
+        .clip(RoundedCornerShape(18.dp)).clickable(onClick = onClick).testTag(tag).padding(20.dp),
+        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+        Image(androidx.compose.ui.res.painterResource(icon), null, Modifier.size(56.dp))
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Text(title, color = c.text, fontSize = 19.sp, fontWeight = FontWeight.SemiBold)
+            if (badge != null) Text(badge, color = c.accent, fontSize = 13.sp)
+            Text(description, color = c.text2, fontSize = 14.sp)
+        }
+        Text("›", color = c.accent, fontSize = 28.sp)
+    }
+}
