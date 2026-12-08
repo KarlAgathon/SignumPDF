@@ -43,7 +43,7 @@ class Release126Test {
         assertEquals(ScanFilter.PHOTO, ScanEnhance.resolveAuto(yellowCard))
         val whitePage = IntArray(10_000) { if (it % 13 == 0) rgb(20, 20, 20) else rgb(245, 245, 240) }
         assertEquals(ScanFilter.SHADOW_FREE, ScanEnhance.resolveAuto(whitePage, card = true))
-        assertEquals(ScanFilter.DOCUMENT_BW, ScanEnhance.resolveAuto(whitePage))
+        assertEquals(ScanFilter.DOCUMENT_COLOR, ScanEnhance.resolveAuto(whitePage))
     }
 
     @Test fun gentleLevelsKeepTheCardColour() {

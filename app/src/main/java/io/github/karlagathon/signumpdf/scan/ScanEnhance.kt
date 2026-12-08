@@ -184,7 +184,7 @@ object ScanEnhance {
         paperShare(px) < 0.40f -> ScanFilter.PHOTO
         isColorful(px) -> ScanFilter.DOCUMENT_COLOR
         hasContinuousTones(px) -> ScanFilter.SHADOW_FREE
-        else -> ScanFilter.DOCUMENT_BW
+        else -> ScanFilter.DOCUMENT_COLOR
     }
 
     /** Mixed illustrations and faint handwriting benefit from keeping midtones. */
@@ -504,6 +504,39 @@ object ScanLooks {
     private fun sat(r: Float, g: Float, b: Float, k: Float): Triple<Float, Float, Float> {
         val m = 0.299f * r + 0.587f * g + 0.114f * b
         return Triple(m + (r - m) * k, m + (g - m) * k, m + (b - m) * k)
+    }
+
+    /** Adds bounded luminance detail to colour scans using three rows of scratch space. */
+    fun sharpenColor(px: IntArray, width: Int, height: Int) {
+        if (width < 3 || height < 3) return
+        val rows = Array(3) { IntArray(width) }
+        fun readRow(y: Int) {
+            val row = rows[y % 3]
+            for (x in row.indices) {
+                val rgb = px[y * width + x]
+                row[x] = ((rgb ushr 16 and 255) * 77 + (rgb ushr 8 and 255) * 150 + (rgb and 255) * 29) ushr 8
+            }
+        }
+        readRow(0)
+        readRow(1)
+        for (y in 1 until height - 1) {
+            readRow(y + 1)
+            val above = rows[(y - 1) % 3]
+            val center = rows[y % 3]
+            val below = rows[(y + 1) % 3]
+            for (x in 1 until width - 1) {
+                val edge = 4 * center[x] - center[x - 1] - center[x + 1] - above[x] - below[x]
+                val delta = (edge / 12).coerceIn(-8, 8)
+                if (delta == 0) continue
+                val i = y * width + x
+                val rgb = px[i]
+                val r = rgb ushr 16 and 255
+                val g = rgb ushr 8 and 255
+                val b = rgb and 255
+                val safe = delta.coerceIn(-minOf(r, g, b), 255 - maxOf(r, g, b))
+                px[i] = rgb + safe * 0x010101
+            }
+        }
     }
 
     /** finishes [px] in place for [filter]; [whiteboardCurve]: the WHITEBOARD look still needs its curve */

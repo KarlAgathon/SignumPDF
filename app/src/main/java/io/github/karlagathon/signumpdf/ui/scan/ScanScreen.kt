@@ -183,7 +183,7 @@ data class ScanPage(
     val file: File,
     val rotation: Int = 0,
     val crop: FloatArray = Perspective.FULL.copyOf(),
-    val filter: ScanFilter = ScanFilter.DOCUMENT_BW,
+    val filter: ScanFilter = ScanFilter.AUTO,
     val back: File? = null,
     val backCrop: FloatArray = Perspective.FULL.copyOf(),
     val kind: ScanKind = ScanKind.DOCUMENT,
@@ -220,10 +220,11 @@ private fun straight(f: File, crop: FloatArray, rotation: Int, maxSide: Int, int
 internal data class ScanRender(val bitmap: Bitmap, val fallback: Boolean, val binary: Boolean)
 
 /** applies a 1.2.4 look to a rendered page (new bitmap; the input is recycled when it is not reused) */
-private fun finishLook(b: Bitmap, filter: ScanFilter, whiteboardCurve: Boolean): Bitmap {
+private fun finishLook(b: Bitmap, filter: ScanFilter, whiteboardCurve: Boolean, sharpen: Boolean): Bitmap {
     val w = b.width; val h = b.height
     val px = IntArray(w * h).also { b.getPixels(it, 0, w, 0, 0, w, h) }
     io.github.karlagathon.signumpdf.scan.ScanLooks.finish(px, filter, whiteboardCurve)
+    if (sharpen) io.github.karlagathon.signumpdf.scan.ScanLooks.sharpenColor(px, w, h)
     val out = Bitmap.createBitmap(px, w, h, Bitmap.Config.ARGB_8888)
     b.recycle()
     return out
@@ -281,7 +282,7 @@ internal fun renderScanPage(page: ScanPage, maxSide: Int = Int.MAX_VALUE): ScanR
             if (source !== result.bitmap) source.recycle()
             val look = if (page.filter == ScanFilter.AUTO) result.look else page.filter
             if (look.isLook || look == ScanFilter.PHOTO || look == ScanFilter.WHITEBOARD) {
-                return ScanRender(finishLook(result.bitmap, look, whiteboardCurve = true), false, false)
+                return ScanRender(finishLook(result.bitmap, look, whiteboardCurve = true, sharpen = page.filter == ScanFilter.AUTO), false, false)
             }
             return ScanRender(result.bitmap, result.fallback, result.binary)
         }
@@ -297,6 +298,7 @@ internal fun renderScanPage(page: ScanPage, maxSide: Int = Int.MAX_VALUE): ScanR
         val look = if (page.filter == ScanFilter.AUTO) ScanEnhance.resolveAuto(pixels, page.kind == ScanKind.CARD || page.kind == ScanKind.PASSPORT || page.kind == ScanKind.BUSINESS) else page.filter
         val result = ScanEnhance.apply(pixels, width, height, look) { fallback = true }
         if (look.isLook || look == ScanFilter.PHOTO) io.github.karlagathon.signumpdf.scan.ScanLooks.finish(result, look)
+        if (page.filter == ScanFilter.AUTO) io.github.karlagathon.signumpdf.scan.ScanLooks.sharpenColor(result, width, height)
         val binary = look.isDocumentBw && result.all { it == -1 || it == 0xff000000.toInt() }
         return ScanRender(Bitmap.createBitmap(result, width, height, Bitmap.Config.ARGB_8888), fallback, binary)
     }

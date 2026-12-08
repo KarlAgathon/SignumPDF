@@ -135,7 +135,7 @@ class NextUpdateTest {
     @Test fun autoPicksColourOnlyForColourfulPages() {
         val text = IntArray(10_000) { if (it % 13 == 0) rgb(20, 20, 20) else rgb(245, 245, 240) }
         val stamp = IntArray(10_000) { if (it % 20 == 0) rgb(30, 60, 200) else if (it % 13 == 0) rgb(20, 20, 20) else rgb(245, 245, 240) }
-        assertEquals(ScanFilter.DOCUMENT_BW, ScanEnhance.resolveAuto(text))
+        assertEquals(ScanFilter.DOCUMENT_COLOR, ScanEnhance.resolveAuto(text))
         assertEquals(ScanFilter.DOCUMENT_COLOR, ScanEnhance.resolveAuto(stamp))
     }
 
