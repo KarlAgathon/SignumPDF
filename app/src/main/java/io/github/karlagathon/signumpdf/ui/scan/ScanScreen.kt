@@ -1018,8 +1018,8 @@ fun ScanScreen() {
     if (imageExportChoice) SignumDialog(stringResource(R.string.export), { imageExportChoice = false }) {
         SButton(stringResource(R.string.scan_export_pdf), { imageExportChoice = false; pendingSave = true
             runCatching { save.launch(name()) }.onFailure { pendingSave = false; App.fail(it) } }, Modifier.fillMaxWidth().testTag("scan_export_pdf"))
-        SButton("JPG", { imageExportChoice = false; imageExport = false; runCatching { exportImage.launch(name().substringBeforeLast('.') + ".jpg" to "image/jpeg") }.onFailure { imageExport = null } }, Modifier.fillMaxWidth())
-        SButton("PNG", { imageExportChoice = false; imageExport = true; runCatching { exportImage.launch(name().substringBeforeLast('.') + ".png" to "image/png") }.onFailure { imageExport = null } }, Modifier.fillMaxWidth())
+        SButton(stringResource(R.string.scan_format_jpg), { imageExportChoice = false; imageExport = false; runCatching { exportImage.launch(name().substringBeforeLast('.') + ".jpg" to "image/jpeg") }.onFailure { imageExport = null } }, Modifier.fillMaxWidth())
+        SButton(stringResource(R.string.scan_format_png), { imageExportChoice = false; imageExport = true; runCatching { exportImage.launch(name().substringBeforeLast('.') + ".png" to "image/png") }.onFailure { imageExport = null } }, Modifier.fillMaxWidth())
     }
     if (discardDialog) SignumDialog(stringResource(R.string.scan_remove_page), { discardDialog = false }, stringResource(R.string.discard), {
         discardDialog = false

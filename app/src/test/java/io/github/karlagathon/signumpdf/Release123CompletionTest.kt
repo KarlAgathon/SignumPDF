@@ -85,7 +85,9 @@ class Release123CompletionTest {
         // movement: reset, starts again at 3
         assertEquals(null to false, c.update(2000, false))
         assertEquals(3 to false, c.update(2100, true))
-        assertEquals(null to true, c.update(2100 + 1350, true))
+        assertEquals(2 to false, c.update(2550, true))
+        assertEquals(1 to false, c.update(3000, true))
+        assertEquals(null to true, c.update(3450, true))
         // fired once; the next steady phase begins a new countdown
         assertEquals(3 to false, c.update(4000, true))
     }

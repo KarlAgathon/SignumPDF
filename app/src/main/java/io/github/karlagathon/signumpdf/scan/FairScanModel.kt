@@ -16,7 +16,6 @@ import kotlin.math.roundToInt
 /**
  * One optional, offline interpreter per SIGNUM camera session.
  * The separately provisioned model is FairScan v1.2.0 by the FairScan authors (GPL-3.0).
- * https://github.com/pynicolas/fairscan-segmentation-model/tree/v1.2.0
  */
 internal class FairScanModel(context: Context) : AutoCloseable {
     private val source = modelFile(context)
