@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.github.karlagathon.signumpdf.SigExtractTest" tests="12" skipped="0" failures="0" errors="0" timestamp="2026-12-08T10:42:16" hostname="ADIHP" time="0.799">
+  <properties/>
+  <testcase name="blackInkOnWhitePaper" classname="io.github.karlagathon.signumpdf.SigExtractTest" time="0.155"/>
+  <testcase name="redInkWithShadow" classname="io.github.karlagathon.signumpdf.SigExtractTest" time="0.08"/>
+  <testcase name="blueInkOnColouredPaper" classname="io.github.karlagathon.signumpdf.SigExtractTest" time="0.067"/>
+  <testcase name="blueInkOnRuledPaperKeepsCrossingStrokes" classname="io.github.karlagathon.signumpdf.SigExtractTest" time="0.066"/>
+  <testcase name="darkPaperNoWhiteHalo" classname="io.github.karlagathon.signumpdf.SigExtractTest" time="0.059"/>
+  <testcase name="faintPencilIsKeptOrFlagged" classname="io.github.karlagathon.signumpdf.SigExtractTest" time="0.053"/>
+  <testcase name="outputIsRealRgbaWithTransparentCorners" classname="io.github.karlagathon.signumpdf.SigExtractTest" time="0.052"/>
+  <testcase name="homographyMapsCorners" classname="io.github.karlagathon.signumpdf.SigExtractTest" time="0.0"/>
+  <testcase name="candidatesFindTheSignatureRegion" classname="io.github.karlagathon.signumpdf.SigExtractTest" time="0.032"/>
+  <testcase name="patternedCardWithPrintedTextIsReportedHonestly" classname="io.github.karlagathon.signumpdf.SigExtractTest" time="0.095"/>
+  <testcase name="thinStrokesSurvive" classname="io.github.karlagathon.signumpdf.SigExtractTest" time="0.075"/>
+  <testcase name="blankImageIsEmpty" classname="io.github.karlagathon.signumpdf.SigExtractTest" time="0.065"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

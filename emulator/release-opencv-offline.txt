@@ -1,0 +1,13 @@
+adb.exe: more than one device/emulator
+Traceback (most recent call last):
+  File "C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\.github\scripts\scanner-release-smoke.py", line 38, in <module>
+    shell("pm", "grant", package, "android.permission.CAMERA")
+  File "C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\.github\scripts\scanner-release-smoke.py", line 14, in shell
+    return subprocess.check_output(["adb", "shell", *args], timeout=20).decode()
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\actions-runner\actions-runner\_work\_tool\Python\3.12.10\x64\Lib\subprocess.py", line 466, in check_output
+    return run(*popenargs, stdout=PIPE, timeout=timeout, check=True,
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\actions-runner\actions-runner\_work\_tool\Python\3.12.10\x64\Lib\subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['adb', 'shell', 'pm', 'grant', 'io.github.karlagathon.signumpdf', 'android.permission.CAMERA']' returned non-zero exit status 1.

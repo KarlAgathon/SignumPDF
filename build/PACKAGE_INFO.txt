@@ -1,0 +1,6 @@
+package: name='io.github.karlagathon.signumpdf' versionCode='29' versionName='1.2.10' platformBuildVersionName='15' platformBuildVersionCode='35' compileSdkVersion='35' compileSdkVersionCodename='15'
+sdkVersion:'26'
+targetSdkVersion:'35'
+application-label:'Signum PDF'
+native-code: 'arm64-v8a' 'armeabi-v7a' 'x86' 'x86_64'
+-rw-r--r-- 1 adimu 197609 313499372 Dec  8 11:52 SIGNUM-PDF-v1.2.10-TEST.apk
