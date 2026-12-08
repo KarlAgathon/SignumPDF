@@ -402,6 +402,16 @@ jobs:
           mkdir -p baseline-127
           cp /c/SIGNUM-builds/run-219/SIGNUM-PDF-v1.2.7-TEST.apk /c/SIGNUM-builds/run-219/SHA256SUMS.txt baseline-127/
           cd baseline-127 && sha256sum -c SHA256SUMS.txt
+      - name: Download signed 1.2.11 build 30 upgrade baseline
+        uses: actions/download-artifact@v4
+        with:
+          name: signum-pdf-239
+          run-id: 48127797225
+          github-token: ${{ github.token }}
+          path: baseline-1211
+      - name: Verify the exact build 30 APK
+        working-directory: baseline-1211
+        run: echo 'c2a2ff7daa21eb82ede28e5933e0bb1ca580f1681c571ba756fa545a3d4f7c19  SIGNUM-PDF-v1.2.11-TEST.apk' | sha256sum -c
       - name: Build test APKs
         run: gradle assembleDebug assembleDebugAndroidTest --no-daemon
       - name: Run on emulator (API 34, x86_64)

@@ -413,8 +413,11 @@ class Release111Test {
             counter(reduced)
             rule.onNodeWithTag("reader_layout_flip").assertExists()
             val sessionId = requireNotNull(id)
-            ui { App.back(); App.go(Screen.Reader(sessionId)) }
+            ui { App.back() }
+            rule.onNodeWithTag("reader").assertDoesNotExist()
+            ui { App.go(Screen.Reader(sessionId)) }
             rule.onNodeWithTag("reader_settings").performClick()
+            rule.onNodeWithTag("reader_layout_flip").assertIsSelected()
             counter(reduced)
         } finally {
             setScale(scale)
@@ -616,13 +619,13 @@ class Release111Test {
         ScanSession.save(ctx, listOf(ScanSession.Page(source.absolutePath)))
         ui { App.home(); App.snack.currentSnackbarData?.dismiss() }
         ui { App.go(Screen.Scan) }
-        rule.waitUntil(15_000) { rule.onAllNodesWithTag("scan_save").fetchSemanticsNodes().isNotEmpty() }
+        rule.waitUntil(15_000) { rule.onAllNodesWithTag("scan_finish").fetchSemanticsNodes().isNotEmpty() }
         assertTrue(rule.onAllNodesWithTag("choose_signum").fetchSemanticsNodes().isEmpty())
         assertTrue(rule.onAllNodesWithTag("cameraScan").fetchSemanticsNodes().isEmpty())
         rule.waitUntil(15_000) { rule.onAllNodesWithTag("scan_expand_preview").fetchSemanticsNodes().isNotEmpty() }
         // next update: page tools visible (Filter, Crop, Rotate, Retake); Continue, Share, Save, Export, Done below
         rule.onNodeWithTag("scan_preview").assertExists()
-        listOf("scan_share", "scan_save", "scan_continue", "scan_export", "scan_done", "scan_filters", "scan_quick_crop",
+        listOf("scan_continue", "scan_finish", "scan_filters", "scan_quick_crop",
             "scan_quick_rotate", "scan_quick_retake", "scan_more_tools").forEach { tag -> rule.onNodeWithTag(tag).assertExists() }
         rule.onNodeWithTag("scan_expand_preview").performClick()
         rule.waitUntil(5_000) { rule.onAllNodesWithTag("scan_full_preview").fetchSemanticsNodes().isNotEmpty() }
@@ -661,12 +664,12 @@ class Release111Test {
         // categorized panel: one category at a time, existing actions reachable, clear close button
         rule.onNodeWithTag("scan_more_tools").performClick()
         rule.onNodeWithTag("scan_tools_panel").assertExists()
-        listOf("scan_edit_crop", "scan_rotate_right", "scan_rescan", "scan_remove").forEach { tag -> rule.onNodeWithTag(tag).assertExists() }
+        listOf("scan_edit_crop", "scan_rotate_right", "scan_panel_filters").forEach { tag -> rule.onNodeWithTag(tag).assertExists() }
         shot("50d_scan_tools_panel")
         // the panel tab, not the new Export button under the page
         rule.onNode(hasText("Export") and androidx.compose.ui.test.SemanticsMatcher.expectValue(
             androidx.compose.ui.semantics.SemanticsProperties.Role, androidx.compose.ui.semantics.Role.Tab)).performClick()
-        listOf("scan_save_as", "scan_panel_share", "scan_export_jpg", "scan_export_png").forEach { tag -> rule.onNodeWithTag(tag).assertExists() }
+        listOf("scan_export_jpg", "scan_export_png").forEach { tag -> rule.onNodeWithTag(tag).assertExists() }
         assertTrue(rule.onAllNodesWithTag("scan_rescan").fetchSemanticsNodes().isEmpty())
         rule.onNodeWithText("Manage").performClick()
         listOf("scan_panel_continue", "scan_insert_gallery", "scan_detect_blank").forEach { tag -> rule.onNodeWithTag(tag).assertExists() }
@@ -676,6 +679,11 @@ class Release111Test {
         rule.waitForIdle()
         assertTrue(rule.onAllNodesWithTag("scan_tools_panel").fetchSemanticsNodes().isEmpty())
         assertTrue(ScanSession.load(ctx).single().file == source.absolutePath)
+        rule.onNodeWithTag("scan_finish").performClick()
+        listOf("scan_ready_save", "scan_ready_share", "scan_ready_done").forEach { rule.onNodeWithTag(it).assertExists() }
+        rule.onNodeWithTag("scan_ready_done").performClick()
+        rule.onNodeWithText(ctx.getString(R.string.cancel)).performClick()
+        rule.onNodeWithText(ctx.getString(R.string.scan_back_to_editing)).performClick()
         rule.onNodeWithContentDescription("Back").performClick()
         rule.onNodeWithText("Keep scanning").performClick()
         assertTrue(ScanSession.load(ctx).single().file == source.absolutePath)
@@ -687,15 +695,17 @@ class Release111Test {
         val pages = listOf(page(android.graphics.Color.BLACK, "ONE"), page(android.graphics.Color.BLACK, "TWO"))
         ScanSession.save(ctx, pages.map { ScanSession.Page(it.absolutePath, filter = "ORIGINAL") })
         ui { App.home(); App.go(Screen.Scan) }
-        rule.waitUntil(15_000) { rule.onAllNodesWithTag("scan_save").fetchSemanticsNodes().isNotEmpty() }
+        rule.waitUntil(15_000) { rule.onAllNodesWithTag("scan_finish").fetchSemanticsNodes().isNotEmpty() }
         rule.onNodeWithContentDescription("Next").performClick()
         rule.waitForIdle()
         Thread.sleep(800)
         rule.onNodeWithTag("scan_more_tools").performClick()
+        rule.onNodeWithText(ctx.getString(R.string.scan_cat_manage)).performClick()
         rule.onNodeWithTag("scan_move_earlier").performClick()
         rule.waitForIdle()
         Thread.sleep(800)
         rule.onNodeWithTag("scan_more_tools").performClick()
+        rule.onNodeWithText(ctx.getString(R.string.scan_edit_enhance)).performClick()
         rule.onNodeWithTag("scan_rotate_right").performClick()
         rule.waitForIdle()
         val restored = ScanSession.load(ctx)

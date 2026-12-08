@@ -205,7 +205,9 @@ class Release110Test {
                         (h == "www.color.org" && line.trim() == "output.registryName = \"http://www.color.org\"") ||
                         (h == "www.aiim.org" && line.trim() == """<rdf:Description rdf:about="" xmlns:pdfaid="http://www.aiim.org/pdfa/ns/id/">""")
                     )
-                    if (!archivalMetadata && h !in allowedHosts && namespaceHosts.none { h.endsWith(it) }) {
+                    val modelRelease = f.name == "FairScanModel.kt" && h == "github.com" &&
+                        line.contains("/pynicolas/fairscan-segmentation-model/releases/download/v1.2.0/")
+                    if (!archivalMetadata && !modelRelease && h !in allowedHosts && namespaceHosts.none { h.endsWith(it) }) {
                         bad += "undefined: $h"
                     }
                 }
@@ -217,7 +219,7 @@ class Release110Test {
         assertTrue("unapproved network/tracker use: $bad", bad.isEmpty())
         // only CloudAi (opt-in, user's own key) and Smart Update (1.2.3: owner-set HTTPS manifest, switchable) open connections
         val net = srcRoot.walkTopDown().filter { it.isFile && it.extension == "kt" && it.readText().contains("openConnection(") }.map { it.name }.sorted().toList()
-        assertEquals(listOf("CloudAi.kt", "SmartUpdate.kt"), net)
+        assertEquals(listOf("CloudAi.kt", "FairScanModel.kt", "SmartUpdate.kt"), net)
         val upd = srcRoot.walkTopDown().first { it.name == "SmartUpdate.kt" }.readText()
         // Smart Update connects only to the configured manifest and the APK it names, and refuses anything but HTTPS
         assertEquals(2, Regex("openConnection\\(").findAll(upd).count())

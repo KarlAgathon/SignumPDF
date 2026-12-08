@@ -20,7 +20,7 @@ import kotlin.math.roundToInt
 internal class FairScanModel(context: Context) : AutoCloseable {
     private val source = modelFile(context)
     private var interpreter: Interpreter? = null
-    private var attempted = false
+    private var attemptedAt = Long.MIN_VALUE
     private var closed = false
     private val input by lazy { direct(FairScanInput.PIXELS * 3 * Float.SIZE_BYTES) }
     private val output by lazy { direct(FairScanInput.PIXELS * Float.SIZE_BYTES) }
@@ -32,10 +32,17 @@ internal class FairScanModel(context: Context) : AutoCloseable {
         if (closed) return null
         val start = android.os.SystemClock.elapsedRealtime()
         return try {
-            if (!attempted) {
-                attempted = true
-                val model = AtomicFile(source).openRead().use { it.readNBytesCompat() }
-                require(valid(model))
+            if (interpreter == null) {
+                if (!source.isFile) return null
+                val modified = source.lastModified()
+                if (attemptedAt == modified) return null
+                attemptedAt = modified
+                val model = try {
+                    AtomicFile(source).openRead().use { it.readNBytesCompat() }
+                } catch (_: IllegalArgumentException) {
+                    return null
+                }
+                if (!valid(model)) return null
                 val bytes = direct(model.size).apply { put(model); rewind() }
                 interpreter = Interpreter(bytes, Interpreter.Options().setNumThreads(2))
                 val engine = checkNotNull(interpreter)
@@ -106,6 +113,50 @@ internal class FairScanModel(context: Context) : AutoCloseable {
 
         fun provision(context: Context, uri: Uri) {
             val bytes = requireNotNull(context.contentResolver.openInputStream(uri)).use { it.readNBytesCompat() }
+            install(context, bytes)
+        }
+
+        private val downloadLock = Any()
+        @Volatile private var retryAfter = 0L
+
+        /** The upstream publisher delivers the separate model. The installed copy is private. */
+        fun prepare(context: Context) = synchronized(downloadLock) {
+            if (android.os.SystemClock.elapsedRealtime() < retryAfter) return@synchronized
+            val installed = runCatching { AtomicFile(modelFile(context)).openRead().use { valid(it.readNBytesCompat()) } }
+                .getOrDefault(false)
+            if (installed) return@synchronized
+            try {
+                var url = java.net.URL("https://github.com/pynicolas/fairscan-segmentation-model/releases/download/v1.2.0/fairscan-segmentation-model.tflite")
+                repeat(4) {
+                    require(url.protocol == "https" && url.port in setOf(-1, 443) && url.userInfo == null)
+                    require(url.host in setOf("github.com", "release-assets.githubusercontent.com", "objects.githubusercontent.com"))
+                    val connection = url.openConnection() as javax.net.ssl.HttpsURLConnection
+                    try {
+                        connection.instanceFollowRedirects = false
+                        connection.connectTimeout = 12_000
+                        connection.readTimeout = 12_000
+                        when (connection.responseCode) {
+                            200 -> {
+                                install(context, connection.inputStream.use { it.readNBytesCompat() })
+                                return@synchronized
+                            }
+                            301, 302, 303, 307, 308 ->
+                                url = java.net.URL(url, requireNotNull(connection.getHeaderField("Location")))
+                            else -> throw java.io.IOException("Model download unavailable")
+                        }
+                    } finally {
+                        connection.disconnect()
+                    }
+                }
+                throw java.io.IOException("Too many model redirects")
+            } catch (e: Exception) {
+                retryAfter = android.os.SystemClock.elapsedRealtime() + 30_000
+                Log.w(TAG, "Offline scanner active: ${e.javaClass.simpleName}")
+            }
+        }
+
+        @Synchronized
+        private fun install(context: Context, bytes: ByteArray) {
             require(valid(bytes)) { "Invalid model checksum" }
             val file = AtomicFile(modelFile(context))
             val stream = file.startWrite()

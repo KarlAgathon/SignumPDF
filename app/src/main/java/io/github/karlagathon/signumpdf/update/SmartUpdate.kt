@@ -151,7 +151,10 @@ object SmartUpdate {
 
     suspend fun check(ctx: Context, quiet: Boolean = false) {
         if (!configured) { phase = UpdatePhase.NOT_CONFIGURED; return }
-        phase = UpdatePhase.CHECKING; error = null
+        if (phase in setOf(UpdatePhase.CHECKING, UpdatePhase.DOWNLOADING, UpdatePhase.VERIFYING, UpdatePhase.INSTALLING)) return
+        phase = UpdatePhase.CHECKING
+        error = null
+        info = null
         val result = withContext(Dispatchers.IO) {
             runCatching {
                 val c = (URL(BuildConfig.UPDATE_MANIFEST_URL).openConnection() as HttpURLConnection).apply {

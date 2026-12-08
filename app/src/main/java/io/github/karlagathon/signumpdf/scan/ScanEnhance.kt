@@ -182,7 +182,22 @@ object ScanEnhance {
     fun resolveAuto(px: IntArray, card: Boolean = false): ScanFilter = when {
         card || paperShare(px) < 0.40f -> ScanFilter.PHOTO
         isColorful(px) -> ScanFilter.DOCUMENT_COLOR
+        hasContinuousTones(px) -> ScanFilter.SHADOW_FREE
         else -> ScanFilter.DOCUMENT_CLEAN
+    }
+
+    /** Mixed illustrations and faint handwriting benefit from keeping midtones. */
+    private fun hasContinuousTones(px: IntArray): Boolean {
+        val bins = IntArray(8)
+        val step = (px.size / 60_000).coerceAtLeast(1)
+        var samples = 0
+        for (i in px.indices step step) {
+            val light = lum(px[i])
+            if (light in 72..199) bins[(light - 72) / 16]++
+            samples++
+        }
+        if (samples == 0) return false
+        return bins.sum() * 5 >= samples && bins.count { it * 100 >= samples } >= 5
     }
 
     /** share of bright, nearly colourless pixels (white paper) */

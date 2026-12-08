@@ -62,6 +62,29 @@ class ScannerBuild30Test {
         }
     }
 
+    @Test fun panningBetweenSimilarSheetsRearmsOnlyForChangedContent() {
+        val gate = PageTurnCapture()
+        val first = IntArray(192) { (it % 20) - 10 }
+        val outline = floatArrayOf(.2f, .2f, .7f, .2f, .7f, .8f, .2f, .8f)
+        val panned = FloatArray(8) { i -> outline[i] + if (i % 2 == 0) .08f else 0f }
+        gate.captured(first, outline)
+        repeat(8) { assertFalse(gate.canCapture(first, true, stationaryChanges = true, corners = panned)) }
+        val next = first.copyOf().apply {
+            for (i in 8..17) this[i] += if (i % 2 == 0) 30 else -30
+        }
+        repeat(5) { assertFalse(gate.canCapture(next, true, stationaryChanges = true, corners = panned)) }
+        assertTrue(gate.canCapture(next, true, stationaryChanges = true, corners = panned))
+    }
+
+    @Test fun automaticFilterPreservesMixedTonesAndSanitizesExportNames() {
+        val mixed = IntArray(1000) { if (it < 630) -1 else (72 + (it % 128)) * 0x010101 }
+        assertEquals(io.github.karlagathon.signumpdf.scan.ScanFilter.SHADOW_FREE,
+            io.github.karlagathon.signumpdf.scan.ScanEnhance.resolveAuto(mixed))
+        val names = io.github.karlagathon.signumpdf.scan.ScanNames
+        assertEquals("Račun 1.pdf", names.pdfName("../Račun:1.PDF"))
+        assertNull(names.pdfName("../.pdf"))
+    }
+
     @Test fun delayedFramesStillShowAllThreeNumbersBeforeCapture() {
         val gate = CaptureCountdown()
         assertEquals(3 to false, gate.update(0, true))

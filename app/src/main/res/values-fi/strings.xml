@@ -1538,4 +1538,14 @@
     <string name="scanner_smart">Älykäs</string>
     <string name="scanner_always_ask">Kysy aina</string>
     <string name="scanner_remember">Muista skanneri</string>
+    <string name="scan_document_ready">Asiakirja on valmis</string>
+    <string name="scan_document_ready_count">%1$d sivua · PDF</string>
+    <string name="scan_share_to">Jaa kohteeseen</string>
+    <string name="scan_share_without_saving">Jaa tallentamatta kopiota</string>
+    <string name="scan_back_to_editing">Takaisin muokkaukseen</string>
+    <string name="scan_finish_without_saving">Lopetetaanko tallentamatta?</string>
+    <string name="scan_discard_and_exit">Hylkää ja poistu</string>
+    <string name="scan_shared_copies_remain">Jo jaetut kopiot pysyvät käytettävissä.</string>
+    <string name="scan_next_page">Siirry seuraavalle sivulle</string>
+    <string name="scan_edit_enhance">Muokkaa ja paranna</string>
 </resources>

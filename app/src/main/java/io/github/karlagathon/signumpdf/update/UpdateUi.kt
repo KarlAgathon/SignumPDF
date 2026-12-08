@@ -98,6 +98,10 @@ fun UpdateSection() {
                 enabled = SmartUpdate.phase != UpdatePhase.CHECKING && SmartUpdate.phase != UpdatePhase.INSTALLING)
         }
     }
+    if (SmartUpdate.phase == UpdatePhase.AVAILABLE || SmartUpdate.phase == UpdatePhase.READY) {
+        SButton(stringResource(R.string.update_check_now), { job = scope.launch { SmartUpdate.check(ctx) } },
+            Modifier.fillMaxWidth().testTag("update_check"))
+    }
     Hint(stringResource(R.string.update_help))
 }
 

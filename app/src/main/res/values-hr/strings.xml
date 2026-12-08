@@ -1538,4 +1538,14 @@
     <string name="scanner_smart">Pametno</string>
     <string name="scanner_always_ask">Uvijek pitaj</string>
     <string name="scanner_remember">Zapamti skener</string>
+    <string name="scan_document_ready">Dokument je spreman</string>
+    <string name="scan_document_ready_count">%1$d stranica · PDF</string>
+    <string name="scan_share_to">Podijeli</string>
+    <string name="scan_share_without_saving">Podijeli bez spremanja kopije</string>
+    <string name="scan_back_to_editing">Natrag na uređivanje</string>
+    <string name="scan_finish_without_saving">Završiti bez spremanja?</string>
+    <string name="scan_discard_and_exit">Odbaci i izađi</string>
+    <string name="scan_shared_copies_remain">Već podijeljene kopije ostaju dostupne.</string>
+    <string name="scan_next_page">Prijeđi na sljedeću stranicu</string>
+    <string name="scan_edit_enhance">Uredi i poboljšaj</string>
 </resources>

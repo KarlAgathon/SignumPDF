@@ -1538,4 +1538,14 @@
     <string name="scanner_smart">Smart</string>
     <string name="scanner_always_ask">Fråga alltid</string>
     <string name="scanner_remember">Kom ihåg skannern</string>
+    <string name="scan_document_ready">Dokumentet är klart</string>
+    <string name="scan_document_ready_count">%1$d sidor · PDF</string>
+    <string name="scan_share_to">Dela till</string>
+    <string name="scan_share_without_saving">Dela utan att spara en kopia</string>
+    <string name="scan_back_to_editing">Tillbaka till redigeringen</string>
+    <string name="scan_finish_without_saving">Avsluta utan att spara?</string>
+    <string name="scan_discard_and_exit">Kassera och avsluta</string>
+    <string name="scan_shared_copies_remain">Kopior som redan delats finns kvar.</string>
+    <string name="scan_next_page">Gå till nästa sida</string>
+    <string name="scan_edit_enhance">Redigera och förbättra</string>
 </resources>

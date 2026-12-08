@@ -328,6 +328,9 @@ fun ScanScreen() {
     var leaveDialog by remember { mutableStateOf(false) }
     var filterDraft by rememberSaveable { mutableStateOf<ScanFilter?>(null) }
     var savedPages by remember { mutableStateOf<List<ScanPage>?>(null) }
+    var savedLayout by remember { mutableStateOf<PdfTools.PageLayout?>(null) }
+    var documentReady by rememberSaveable { mutableStateOf(false) }
+    var readyName by rememberSaveable { mutableStateOf("") }
     var blankCandidates by remember { mutableStateOf<List<Int>?>(null) }
     var removedBlanks by remember { mutableStateOf<List<ScanPage>?>(null) }
     var discardDialog by remember { mutableStateOf(false) }
@@ -340,12 +343,8 @@ fun ScanScreen() {
     var doneDialog by remember { mutableStateOf(false) }
     /** next update: scanning from inside a document adds the pages to it ("Scan and add a page") */
     val addTo = remember { App.scanTarget.also { App.scanTarget = null } }
-    var doneAfterSave by remember { mutableStateOf(false) }
     // 1.2.7: instead of the "Not happy with the scan?" card, a small dot on the Filter button until filters are opened once
     var filtersSeen by remember { mutableStateOf(io.github.karlagathon.signumpdf.data.Prefs.scanFiltersSeen) }
-    var imageExportChoice by remember { mutableStateOf(false) }
-    /** next update: new pages start with the last look the user applied (Auto at first) */
-    val lastFilter = ScanFilter.entries.firstOrNull { it.name == io.github.karlagathon.signumpdf.data.Prefs.scanLastFilter } ?: ScanFilter.AUTO
     val selected = index.coerceIn(0, (pages.size - 1).coerceAtLeast(0))
     val page = pages.getOrNull(selected)
 
@@ -377,7 +376,7 @@ fun ScanScreen() {
                 }
                 val imported = withContext(Dispatchers.IO) {
                     files.map { file ->
-                        ScanPage(file, filter = if (googleCapture) ScanFilter.ORIGINAL else lastFilter, kind = kind)
+                        ScanPage(file, filter = if (googleCapture) ScanFilter.ORIGINAL else ScanFilter.AUTO, kind = kind)
                     }
                 }
                 if (cardFront != null) {
@@ -679,7 +678,8 @@ fun ScanScreen() {
                         else -> Diagnostics.ScanEvent.AT_LEAST_12_MP
                     })
                     // next update: new pages start on Auto (Document or Colour, chosen per page)
-                    val captureFilter = target?.let { pages[it].filter } ?: lastFilter
+                    val captureFilter = target?.let { pages[it].filter }
+                        ?: if (kind.idDocument || kind == ScanKind.BUSINESS) ScanFilter.ORIGINAL else ScanFilter.AUTO
                     val accepted = withContext(Dispatchers.IO) {
                         val refined = reviewedCrop ?: detection.corners?.let {
                             io.github.karlagathon.signumpdf.scan.CaptureEdges.refine(jpeg, it)
@@ -756,8 +756,7 @@ fun ScanScreen() {
         return io.github.karlagathon.signumpdf.scan.ScanNames.fileName(App.str(kindLabel), date, java.util.Date())
     }
 
-    fun pdf(snapshot: List<ScanPage>, output: File) {
-        val layout = scanLayout()
+    fun pdf(snapshot: List<ScanPage>, output: File, layout: PdfTools.PageLayout = scanLayout()) {
         PdfTools.scanPagesToPdf(snapshot.size, output, a4 = !snapshot.all { it.kind == ScanKind.BUSINESS },
             lossless = { snapshot[it].filter.isDocumentBw || snapshot[it].filter == ScanFilter.DOCUMENT_CLEAN || snapshot[it].filter == ScanFilter.GRAY || snapshot[it].filter == ScanFilter.HIGH_CONTRAST || snapshot[it].filter == ScanFilter.RECEIPT },
             layout = if (snapshot.all { it.kind == ScanKind.BUSINESS } && layout == PdfTools.PageLayout()) null else layout,
@@ -786,22 +785,22 @@ fun ScanScreen() {
 
     val save = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/pdf")) { uri ->
         pendingSave = false
-        if (uri == null) doneAfterSave = false
         if (uri != null && pages.isNotEmpty()) {
             val snapshot = pages
+            val layout = scanLayout()
             App.launchBusy(App.str(R.string.saving), Diagnostics.Operation.SCAN_SAVE) {
                 withContext(Dispatchers.IO) {
                     val temp = File.createTempFile("scan_", ".pdf", ctx.cacheDir)
                     try {
-                        pdf(snapshot, temp)
+                        pdf(snapshot, temp, layout)
                         FileIO.writeToUri(ctx, temp, uri)
                     } finally {
                         temp.delete()
                     }
                 }
                 savedPages = snapshot
+                savedLayout = layout
                 App.toast(App.str(R.string.saved))
-                if (doneAfterSave) { doneAfterSave = false; ScanSession.clear(ctx); App.back() }
             }
         }
     }
@@ -826,17 +825,18 @@ fun ScanScreen() {
         }
     }
 
-    fun share() {
+    fun share(filename: String = name()) {
         val snapshot = pages
+        val layout = scanLayout()
         App.launchBusy(App.str(R.string.saving), Diagnostics.Operation.SCAN_SHARE) {
             val file = withContext(Dispatchers.IO) {
                 val root = File(ctx.cacheDir, "share/scans").apply { mkdirs() }
                 val cutoff = System.currentTimeMillis() - 3L * 24 * 60 * 60 * 1000
                 root.listFiles()?.filter { it.lastModified() < cutoff }?.forEach { it.deleteRecursively() }
                 val folder = java.nio.file.Files.createTempDirectory(root.toPath(), "share_").toFile()
-                val output = File(folder, name())
+                val output = File(folder, filename)
                 try {
-                    pdf(snapshot, output)
+                    pdf(snapshot, output, layout)
                     output
                 } catch (failure: Throwable) {
                     folder.deleteRecursively()
@@ -847,9 +847,52 @@ fun ScanScreen() {
         }
     }
 
+    fun saveTo(filename: String) {
+        pendingSave = true
+        runCatching { save.launch(filename) }.onFailure { pendingSave = false; App.fail(it) }
+    }
+    fun completeScan() {
+        ScanSession.clear(ctx)
+        App.home()
+    }
+    val savedRevision = pages == savedPages && scanLayout() == savedLayout
+    if (documentReady && pages.isNotEmpty()) {
+        val idle = App.busy == null && !pendingSave
+        val filename = io.github.karlagathon.signumpdf.scan.ScanNames.pdfName(readyName)
+        fun backToReview() { if (idle) documentReady = false }
+        BackHandler { backToReview() }
+        Column(Modifier.fillMaxSize().background(colors.background).windowInsetsPadding(WindowInsets.safeDrawing)) {
+            SignumTopBar(stringResource(R.string.scan_document_ready), onBack = { backToReview() })
+            Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(16.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Text(stringResource(R.string.scan_document_ready_count, pages.size), color = colors.text2)
+                io.github.karlagathon.signumpdf.ui.components.STextField(
+                    readyName, { readyName = it }, stringResource(R.string.file_name), isError = filename == null)
+                CategoryRow(Icons.Outlined.SaveAs, stringResource(R.string.scan_save_to),
+                    stringResource(if (savedRevision) R.string.saved else R.string.save_to_local_folder),
+                    Modifier.testTag("scan_ready_save")) { if (idle && filename != null) saveTo(filename) }
+                CategoryRow(Icons.Outlined.Share, stringResource(R.string.scan_share_to),
+                    stringResource(R.string.scan_share_without_saving), Modifier.testTag("scan_ready_share")) {
+                    if (idle && filename != null) share(filename)
+                }
+                SButton(stringResource(R.string.scan_back_to_editing), { backToReview() },
+                    Modifier.fillMaxWidth(), enabled = idle)
+            }
+            SButton(stringResource(R.string.done), {
+                if (savedRevision) completeScan() else doneDialog = true
+            }, Modifier.fillMaxWidth().padding(16.dp).testTag("scan_ready_done"), enabled = idle, primary = true)
+        }
+        if (doneDialog) SignumDialog(stringResource(R.string.scan_finish_without_saving), { doneDialog = false },
+            stringResource(R.string.scan_discard_and_exit), { doneDialog = false; completeScan() },
+            dismissLabel = stringResource(R.string.cancel)) {
+            Hint(stringResource(R.string.scan_shared_copies_remain))
+        }
+        return
+    }
+
     fun exit() {
         if (capturing || pendingSave || App.busy != null) return
-        if (pages.isEmpty() || pages == savedPages) {
+        if (pages.isEmpty() || savedRevision) {
             ScanSession.clear(ctx)
             App.back()
         } else leaveDialog = true
@@ -864,13 +907,25 @@ fun ScanScreen() {
             else -> exit()
         }
     }
-    var rendered by remember(page) { mutableStateOf<ScanRender?>(null) }
-    var previewFailed by remember(page) { mutableStateOf(false) }
-    LaunchedEffect(page) {
-        if (page != null) {
+    var reviewSecondSide by rememberSaveable(selected) { mutableStateOf(false) }
+    val otherSide = page?.back
+    val showingOtherSide = otherSide != null && reviewSecondSide
+    val reviewPage = remember(page, showingOtherSide) {
+        if (page == null || page.back == null) page
+        else if (showingOtherSide) page.copy(file = page.back, crop = page.backCrop, back = null)
+        else page.copy(back = null)
+    }
+    fun retakeCurrent() {
+        if (showingOtherSide && page != null) capture(cardFront = page.file.absolutePath)
+        else capture(selected)
+    }
+    var rendered by remember(reviewPage) { mutableStateOf<ScanRender?>(null) }
+    var previewFailed by remember(reviewPage) { mutableStateOf(false) }
+    LaunchedEffect(reviewPage) {
+        if (reviewPage != null) {
             try {
                 rendered = withContext(Dispatchers.Default) {
-                    val result = renderScanPage(page) ?: throw java.io.IOException()
+                    val result = renderScanPage(reviewPage) ?: throw java.io.IOException()
                     val bitmap = result.bitmap
                     val side = maxOf(bitmap.width, bitmap.height)
                     if (side > 2000) {
@@ -939,6 +994,14 @@ fun ScanScreen() {
                 // the rest of the page tools (order, cut, gallery, blank pages…) stay one tap away
                 ScanFloatingTools(false, { toolsPanel = true }, emptyList(), Modifier.align(Alignment.TopEnd).padding(8.dp))
             }
+            if (otherSide != null) {
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
+                    Bigicon(Icons.AutoMirrored.Outlined.ArrowBack, stringResource(R.string.previous), reviewSecondSide) { reviewSecondSide = false }
+                    Text(stringResource(R.string.scan_page_counter, if (reviewSecondSide) 2 else 1, 2), color = colors.text,
+                        modifier = Modifier.testTag("scan_card_side"))
+                    Bigicon(Icons.AutoMirrored.Outlined.ArrowForward, stringResource(R.string.next), !reviewSecondSide) { reviewSecondSide = true }
+                }
+            }
             if (preview?.fallback == true) Text(stringResource(R.string.scan_gray_fallback), color = colors.text2,
                 modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp))
             if (pages.size > 1) Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center,
@@ -979,19 +1042,18 @@ fun ScanScreen() {
                 ScanToolButton(Icons.AutoMirrored.Outlined.RotateRight, stringResource(R.string.scan_rotate), "scan_quick_rotate", enabled) {
                     commit(pages.toMutableList().apply { set(selected, page.copy(rotation = (page.rotation + 90) % 360)) }, selected)
                 }
-                ScanToolButton(Icons.Outlined.PhotoCamera, stringResource(R.string.scan_retake), "scan_quick_retake", idle) { capture(selected) }
+                ScanToolButton(Icons.Outlined.PhotoCamera, stringResource(R.string.scan_retake), "scan_quick_retake", idle) { retakeCurrent() }
             }
             if (addTo != null) SButton(stringResource(R.string.scan_add_to_document, pages.size), { addToDocument() },
                 Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 4.dp).testTag("scan_add_to_document"), enabled = idle, primary = true)
-            else ScanBottomBar(enabled, idle,
-                onShare = { share() },
-                onSave = {
-                    pendingSave = true
-                    runCatching { save.launch(name()) }.onFailure { pendingSave = false; App.fail(it) }
-                },
-                onScan = { capture() },
-                onExport = { imageExportChoice = true },
-                onDone = { if (pages == savedPages) { ScanSession.clear(ctx); App.back() } else doneDialog = true })
+            else Row(Modifier.fillMaxWidth().padding(10.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                SButton(stringResource(R.string.scan_continue_short), { capture(askMode = false) },
+                    Modifier.weight(1f).testTag("scan_continue"), enabled = idle)
+                SButton(stringResource(R.string.scan_finish), {
+                    if (readyName.isBlank()) readyName = name()
+                    documentReady = true
+                }, Modifier.weight(1f).testTag("scan_finish"), enabled = idle, primary = true)
+            }
         }
     }
     if (googleError != null) SignumDialog(stringResource(R.string.t_scan), { googleError = null },
@@ -1005,22 +1067,6 @@ fun ScanScreen() {
         stringResource(R.string.scan_discard_session), { ScanSession.clear(ctx); App.back() },
         dismissLabel = stringResource(R.string.scan_cancel_keep)) { Hint(stringResource(R.string.scan_leave_text, pages.size)) }
     if (layoutDialog) ScanLayoutDialog { layoutDialog = false }
-    // next update: Done without saving asks first, so nothing is lost
-    if (doneDialog) SignumDialog(stringResource(R.string.scan_done_save_title), { doneDialog = false },
-        stringResource(R.string.save), {
-            doneDialog = false; doneAfterSave = true
-            pendingSave = true
-            runCatching { save.launch(name()) }.onFailure { pendingSave = false; doneAfterSave = false; App.fail(it) }
-        }, dismissLabel = stringResource(R.string.cancel), extraLabel = stringResource(R.string.scan_done_without_saving),
-        onExtra = { doneDialog = false; ScanSession.clear(ctx); App.back() }) {
-        Hint(stringResource(R.string.scan_done_save_body, pages.size))
-    }
-    if (imageExportChoice) SignumDialog(stringResource(R.string.export), { imageExportChoice = false }) {
-        SButton(stringResource(R.string.scan_export_pdf), { imageExportChoice = false; pendingSave = true
-            runCatching { save.launch(name()) }.onFailure { pendingSave = false; App.fail(it) } }, Modifier.fillMaxWidth().testTag("scan_export_pdf"))
-        SButton(stringResource(R.string.scan_format_jpg), { imageExportChoice = false; imageExport = false; runCatching { exportImage.launch(name().substringBeforeLast('.') + ".jpg" to "image/jpeg") }.onFailure { imageExport = null } }, Modifier.fillMaxWidth())
-        SButton(stringResource(R.string.scan_format_png), { imageExportChoice = false; imageExport = true; runCatching { exportImage.launch(name().substringBeforeLast('.') + ".png" to "image/png") }.onFailure { imageExport = null } }, Modifier.fillMaxWidth())
-    }
     if (discardDialog) SignumDialog(stringResource(R.string.scan_remove_page), { discardDialog = false }, stringResource(R.string.discard), {
         discardDialog = false
         val next = pages.toMutableList().apply { removeAt(selected) }
@@ -1061,7 +1107,6 @@ fun ScanScreen() {
         // next update: tap a look to apply it at once; four big previews first, the rest under "Other filters"
         fun applyLook(look: ScanFilter, close: Boolean) {
             val filter = if (look.isDocumentBw) ScanFilter.DOCUMENT_BW_EXPLICIT else look
-            io.github.karlagathon.signumpdf.data.Prefs.scanLastFilter = filter.name
             val next = pages.mapIndexed { i, p ->
                 if (i == selected || allPages) p.copy(filter = filter, brightness = brightness, contrast = contrast, strength = strength) else p
             }
@@ -1193,15 +1238,15 @@ fun ScanScreen() {
                 }, selected)
                 done()
             })
-            add(ScanAction(Icons.AutoMirrored.Outlined.ArrowBack, stringResource(R.string.move_earlier), "scan_move_earlier", selected > 0) { move(selected - 1) })
-            add(ScanAction(Icons.AutoMirrored.Outlined.ArrowForward, stringResource(R.string.move_later), "scan_move_later", selected < pages.lastIndex) { move(selected + 1) })
-            add(ScanAction(Icons.Outlined.PhotoCamera, stringResource(R.string.scan_rescan), "scan_rescan", idle) { done(); capture(selected) })
-            add(ScanAction(Icons.Outlined.Delete, stringResource(R.string.scan_remove_page), "scan_remove") { done(); discardDialog = true })
         }
         val enhance = listOf(
             ScanAction(Icons.Outlined.Tune, stringResource(R.string.scan_filters), "scan_panel_filters") { done(); filterDraft = page.filter },
         )
         val manage = buildList {
+            add(ScanAction(Icons.AutoMirrored.Outlined.ArrowBack, stringResource(R.string.move_earlier), "scan_move_earlier", selected > 0) { move(selected - 1) })
+            add(ScanAction(Icons.AutoMirrored.Outlined.ArrowForward, stringResource(R.string.move_later), "scan_move_later", selected < pages.lastIndex) { move(selected + 1) })
+            add(ScanAction(Icons.Outlined.PhotoCamera, stringResource(R.string.scan_rescan), "scan_rescan", idle) { done(); capture(selected) })
+            add(ScanAction(Icons.Outlined.Delete, stringResource(R.string.scan_remove_page), "scan_remove") { done(); discardDialog = true })
             add(ScanAction(Icons.Outlined.NoteAdd, stringResource(R.string.scan_continue), "scan_panel_continue", idle) { done(); capture() })
             add(ScanAction(Icons.Outlined.PhotoLibrary, stringResource(R.string.quick_gallery), "scan_insert_gallery", idle) { done(); importImages.launch(arrayOf("image/*")) })
             add(ScanAction(Icons.Outlined.DocumentScanner, stringResource(R.string.scanner_choice), "scan_change_scanner", idle) {
@@ -1227,14 +1272,11 @@ fun ScanScreen() {
             })
             removedBlanks?.let { previous -> add(ScanAction(Icons.AutoMirrored.Outlined.RotateLeft, stringResource(R.string.undo), "scan_undo_blank") { commit(previous, selected); done() }) }
         }
+        val format = listOf(ScanAction(Icons.Outlined.Description, stringResource(R.string.scan_layout_title), "scan_layout", idle) {
+            done()
+            layoutDialog = true
+        })
         val export = buildList {
-            add(ScanAction(Icons.Outlined.Description, stringResource(R.string.scan_layout_title), "scan_layout", idle) { done(); layoutDialog = true })
-            add(ScanAction(Icons.Outlined.SaveAs, stringResource(R.string.save_as), "scan_save_as", enabled) {
-                done()
-                pendingSave = true
-                runCatching { save.launch(name()) }.onFailure { pendingSave = false; App.fail(it) }
-            })
-            add(ScanAction(Icons.Outlined.Share, stringResource(R.string.share), "scan_panel_share", enabled) { done(); share() })
             for ((png, label) in listOf(false to R.string.scan_format_jpg, true to R.string.scan_format_png)) {
                 add(ScanAction(Icons.Outlined.Image, stringResource(label), if (png) "scan_export_png" else "scan_export_jpg", idle) {
                     done()
@@ -1245,15 +1287,16 @@ fun ScanScreen() {
             }
         }
         ScanToolsPanel(toolsCategory, { toolsCategory = it }, listOf(
-            stringResource(R.string.scan_cat_edit) to edit,
-            stringResource(R.string.scan_cat_enhance) to enhance,
+            stringResource(R.string.scan_edit_enhance) to (edit + enhance),
             stringResource(R.string.scan_cat_manage) to manage,
+            stringResource(R.string.scan_layout_title) to format,
             stringResource(R.string.scan_cat_export) to export,
         ), onClose = { done() })
     }
-    if (page != null && crop) Dialog({ crop = false }, DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
-        CropScreen(page, onDone = { quad ->
-            commit(pages.toMutableList().apply { set(selected, page.copy(crop = quad, noEdges = false)) }, selected)
+    if (page != null && reviewPage != null && crop) Dialog({ crop = false }, DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
+        CropScreen(reviewPage, onDone = { quad ->
+            val edited = if (showingOtherSide) page.copy(backCrop = quad) else page.copy(crop = quad, noEdges = false)
+            commit(pages.toMutableList().apply { set(selected, edited) }, selected)
             crop = false
         }, onCancel = { crop = false })
     }
@@ -1292,7 +1335,8 @@ private fun ScanLayoutChip(enabled: Boolean, onClick: () -> Unit) {
         .clickable(enabled = enabled, onClick = onClick).padding(horizontal = 12.dp, vertical = 10.dp).testTag("scan_layout_chip"),
         verticalAlignment = Alignment.CenterVertically) {
         Icon(Icons.Outlined.Description, null, tint = colors.accent)
-        Text(stringResource(R.string.scan_layout_chip, "$paper · $orient$real"), color = colors.text,
+        val summary = if (l.orientation == PdfTools.Orientation.AUTO) "$paper$real" else "$paper · $orient$real"
+        Text(stringResource(R.string.scan_layout_chip, summary), color = colors.text,
             modifier = Modifier.weight(1f).padding(start = 10.dp), maxLines = 1,
             overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
         Text(stringResource(R.string.scan_layout_change), color = colors.accent)

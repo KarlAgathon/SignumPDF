@@ -230,11 +230,16 @@ fun ActionsSheet(st: WsState, a: DocActions) {
             }
             fun group(title: Int) = groups.indexOfFirst { title in it }.let { if (it < 0) 5 else it }
             if (category < 0) {
-                CategoryRow(Icons.Outlined.Print, stringResource(R.string.t_print), modifier = Modifier.testTag("document_print"), enabled = permitted(R.string.t_print)) { act { a.print() } }
-                CategoryRow(Icons.Outlined.FileDownload, stringResource(R.string.export), modifier = Modifier.testTag("document_export"), enabled = permitted(R.string.export)) { act { st.dialog = Dlg.Export } }
-                // next update: reading mode, search and "scan and add a page" right at the top of More
-                CategoryRow(Icons.AutoMirrored.Outlined.MenuBook, stringResource(R.string.reader_mode), modifier = Modifier.testTag("document_reader")) { act { App.go(Screen.Reader(s.id)) } }
-                CategoryRow(Icons.Outlined.Search, stringResource(R.string.search), modifier = Modifier.testTag("document_search")) { act { st.dialog = Dlg.Search } }
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    SButton(stringResource(R.string.t_print), { act { a.print() } },
+                        Modifier.weight(1f).testTag("document_print"), enabled = permitted(R.string.t_print), icon = Icons.Outlined.Print)
+                    SButton(stringResource(R.string.export), { act { st.dialog = Dlg.Export } },
+                        Modifier.weight(1f).testTag("document_export"), enabled = permitted(R.string.export), icon = Icons.Outlined.FileDownload)
+                    SButton(stringResource(R.string.search), { act { st.dialog = Dlg.Search } },
+                        Modifier.weight(1f).testTag("document_search"), icon = Icons.Outlined.Search)
+                }
+                CategoryRow(Icons.AutoMirrored.Outlined.MenuBook, stringResource(R.string.reader_mode),
+                    modifier = Modifier.testTag("document_reader")) { act { App.go(Screen.Reader(s.id)) } }
                 if (s.sourceUri != null) CategoryRow(Icons.Outlined.History, stringResource(R.string.versions_title), modifier = Modifier.testTag("document_versions")) { act { st.dialog = Dlg.Versions } }
                 CategoryRow(Icons.Outlined.DocumentScanner, stringResource(R.string.scan_add_page), modifier = Modifier.testTag("document_scan_add"),
                     enabled = permitted(R.string.t_pages)) { act { App.scanTarget = s.id; App.go(Screen.Scan) } }

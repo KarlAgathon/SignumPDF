@@ -256,7 +256,9 @@ fun ReaderScreen(sessionId: String) {
                 }
                 ReaderLayout.SWIPE, ReaderLayout.DOUBLE, ReaderLayout.FLIP -> {
                     val per = if (layout == ReaderLayout.DOUBLE) 2 else 1
-                    val pager = rememberPagerState(page / per) { (count + per - 1) / per }
+                    val pager = androidx.compose.runtime.key(per) {
+                        rememberPagerState(page / per) { (count + per - 1) / per }
+                    }
                     LaunchedEffect(pager, per, layout) {
                         snapshotFlow { if (layout == ReaderLayout.FLIP) pager.settledPage else pager.currentPage }
                             .collect { keepPage((it * per).coerceAtMost(count - 1)) }

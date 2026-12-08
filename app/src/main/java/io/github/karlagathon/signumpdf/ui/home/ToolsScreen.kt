@@ -93,7 +93,7 @@ import io.github.karlagathon.signumpdf.ui.theme.LocalSignum
 private class ToolEntry(val icon: ImageVector, val title: Int, val sub: Int, val cat: Int, val run: () -> Unit)
 
 // next update: 5 groups — Create & edit, Pages, Convert & read, Security, Advanced (rarely used tools)
-private const val C_CREATE = 1; private const val C_EDIT = 1; private const val C_PAGES = 3; private const val C_CONVERT = 4; private const val C_READ = 4; private const val C_SECURE = 6; private const val C_ADV = 7
+private const val C_CREATE = 1; private const val C_EDIT = 1; private const val C_PAGES = 3; private const val C_CONVERT = 4; private const val C_READ = 5; private const val C_SECURE = 6; private const val C_ADV = 7
 
 @Composable
 fun ToolsScreen() {
@@ -153,8 +153,9 @@ fun ToolsBody(embedded: Boolean, initialQuery: String = "") {
     val categories = listOf(
         Triple(C_CREATE, Icons.Outlined.NoteAdd, R.string.cat_create_edit),
         Triple(C_PAGES, Icons.Outlined.Layers, R.string.cat_pages_organise),
-        Triple(C_CONVERT, Icons.Outlined.SwapHoriz, R.string.cat_convert_read),
+        Triple(C_CONVERT, Icons.Outlined.SwapHoriz, R.string.t_convert),
         Triple(C_SECURE, Icons.Outlined.Shield, R.string.g_security),
+        Triple(C_READ, Icons.AutoMirrored.Outlined.MenuBook, R.string.cat_read_translate),
         Triple(C_ADV, Icons.Outlined.Tune, R.string.cat_advanced),
     )
     BackHandler(enabled = cat != 0 || query.isNotEmpty()) { if (query.isNotEmpty()) query = "" else cat = 0 }
@@ -163,9 +164,19 @@ fun ToolsBody(embedded: Boolean, initialQuery: String = "") {
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = Dims.margin),
             verticalArrangement = Arrangement.spacedBy(8.dp)) {
             if (cat == 0 && query.isBlank()) {
-                categories.forEach { (id, icon, title) ->
-                    val summary = tools.filter { it.cat == id }.take(3).map { stringResource(it.title) }.joinToString(" · ")
-                    CategoryRow(icon, stringResource(title), summary) { cat = id }
+                val width = androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp
+                val fontScale = androidx.compose.ui.platform.LocalDensity.current.fontScale
+                categories.chunked(if (width >= 350 && fontScale <= 1.3f) 2 else 1).forEach { row ->
+                    androidx.compose.foundation.layout.Row(Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        row.forEach { (id, icon, title) ->
+                            androidx.compose.foundation.layout.Box(Modifier.weight(1f)) {
+                                val summary = tools.filter { it.cat == id }.take(2)
+                                    .joinToString(" · ") { App.str(it.title) }
+                                CategoryRow(icon, stringResource(title), summary) { cat = id }
+                            }
+                        }
+                    }
                 }
             } else {
                 if (query.isBlank()) {

@@ -207,11 +207,6 @@ fun FilesScreen() {
         else changeTab(FilesTab.DEVICE)
     }
     Column(Modifier.fillMaxSize().testTag("filesScreen")) {
-        Row(Modifier.fillMaxWidth().padding(horizontal = Dims.margin, vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            SButton(stringResource(R.string.files_all_tabs), { changeTab(FilesTab.DEVICE) }, Modifier.weight(1f), selected = tab == FilesTab.DEVICE, outlined = false)
-            SButton(stringResource(R.string.files_folders_tab), { changeTab(FilesTab.FOLDERS) }, Modifier.weight(1f), selected = tab == FilesTab.FOLDERS, outlined = false)
-            SButton(stringResource(R.string.files_favorites), { changeTab(FilesTab.FAVORITES) }, Modifier.weight(1f), selected = tab == FilesTab.FAVORITES, outlined = false)
-        }
         if (tab == FilesTab.PHOTOS) { PhotosGrid(); return@Column }
         // tools row: search, select, new folder, sort
         Row(Modifier.fillMaxWidth().padding(horizontal = Dims.margin), verticalAlignment = Alignment.CenterVertically) {
@@ -237,6 +232,11 @@ fun FilesScreen() {
                     MenuEntry(App.str(R.string.sort_size)) { if (sort == Sort.SIZE) asc = !asc else { sort = Sort.SIZE; asc = false } },
                 ))
             }
+        }
+        Row(Modifier.fillMaxWidth().padding(horizontal = Dims.margin, vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            SButton(stringResource(R.string.files_all_tabs), { changeTab(FilesTab.DEVICE) }, Modifier.weight(1f), selected = tab == FilesTab.DEVICE, outlined = false)
+            SButton(stringResource(R.string.files_folders_tab), { changeTab(FilesTab.FOLDERS) }, Modifier.weight(1f), selected = tab == FilesTab.FOLDERS, outlined = false)
+            SButton(stringResource(R.string.files_favorites), { changeTab(FilesTab.FAVORITES) }, Modifier.weight(1f), selected = tab == FilesTab.FAVORITES, outlined = false)
         }
         // folders
         val folders = (privateFolders.map { it.name } + files.map { it.folder }).filter { it.isNotEmpty() }.distinct()
@@ -282,7 +282,8 @@ fun FilesScreen() {
                     Spacer(Modifier.width(14.dp))
                     Column(Modifier.weight(1f)) {
                         Text(f.name.removeSuffix(".pdf"), color = c.text, style = MaterialTheme.typography.bodyLarge, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                        Text(DateFormat.getDateInstance(DateFormat.SHORT).format(Date(f.modified)) + " · " + FileIO.human(f.size) + " · " + f.folder, color = c.muted, style = MaterialTheme.typography.bodySmall, maxLines = 1)
+                        Text(listOfNotNull(DateFormat.getDateInstance(DateFormat.SHORT).format(Date(f.modified)),
+                            FileIO.human(f.size), f.folder.takeIf { folder -> folder.isNotBlank() && folder.any { it.isLetter() } }).joinToString(" · "), color = c.muted, style = MaterialTheme.typography.bodySmall, maxLines = 1)
                     }
                     IconButton(onClick = { Prefs.toggleFavorite(f.path) }) {
                         Icon(if (isFav(f)) Icons.Outlined.Star else Icons.Outlined.StarBorder, stringResource(R.string.favorite), tint = if (isFav(f)) c.accent else c.muted)

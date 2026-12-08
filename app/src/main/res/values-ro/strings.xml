@@ -1538,4 +1538,14 @@
     <string name="scanner_smart">Inteligent</string>
     <string name="scanner_always_ask">Întreabă întotdeauna</string>
     <string name="scanner_remember">Reține scanerul</string>
+    <string name="scan_document_ready">Document pregătit</string>
+    <string name="scan_document_ready_count">%1$d pagini · PDF</string>
+    <string name="scan_share_to">Distribuie către</string>
+    <string name="scan_share_without_saving">Distribuie fără să salvezi o copie</string>
+    <string name="scan_back_to_editing">Înapoi la editare</string>
+    <string name="scan_finish_without_saving">Termini fără salvare?</string>
+    <string name="scan_discard_and_exit">Renunță și ieși</string>
+    <string name="scan_shared_copies_remain">Copiile deja distribuite rămân disponibile.</string>
+    <string name="scan_next_page">Treci la pagina următoare</string>
+    <string name="scan_edit_enhance">Editează și îmbunătățește</string>
 </resources>

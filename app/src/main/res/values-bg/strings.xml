@@ -1538,4 +1538,14 @@
     <string name="scanner_smart">Интелигентен</string>
     <string name="scanner_always_ask">Винаги питай</string>
     <string name="scanner_remember">Запомни скенера</string>
+    <string name="scan_document_ready">Документът е готов</string>
+    <string name="scan_document_ready_count">%1$d страници · PDF</string>
+    <string name="scan_share_to">Сподели в</string>
+    <string name="scan_share_without_saving">Споделяне без запазване на копие</string>
+    <string name="scan_back_to_editing">Назад към редактиране</string>
+    <string name="scan_finish_without_saving">Приключване без запазване?</string>
+    <string name="scan_discard_and_exit">Отхвърли и излез</string>
+    <string name="scan_shared_copies_remain">Вече споделените копия остават достъпни.</string>
+    <string name="scan_next_page">Преминете към следващата страница</string>
+    <string name="scan_edit_enhance">Редактиране и подобряване</string>
 </resources>

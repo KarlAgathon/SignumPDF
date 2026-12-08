@@ -1,8 +1,5 @@
 package io.github.karlagathon.signumpdf.ui.scan
 
-import androidx.compose.material.icons.outlined.Check
-import androidx.compose.material.icons.outlined.FileUpload
-import androidx.compose.material.icons.outlined.AddAPhoto
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.offset
 import androidx.compose.animation.core.animateFloat
@@ -31,8 +28,6 @@ import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
 import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.MoreHoriz
-import androidx.compose.material.icons.outlined.SaveAlt
-import androidx.compose.material.icons.outlined.Share
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -90,26 +85,6 @@ private fun FloatingIcon(icon: ImageVector, label: String, tag: String, enabled:
         contentAlignment = Alignment.Center,
     ) {
         Icon(icon, label, tint = if (enabled) c.text else c.muted, modifier = Modifier.size(24.dp))
-    }
-}
-
-/**
- * Next update: after scanning — Continue, Share, Save, Export as icon buttons, then a full-width Done.
- * Share returns to this same screen; Done asks to save first when the scan is not saved yet.
- */
-@Composable
-internal fun ScanBottomBar(enabled: Boolean, scanEnabled: Boolean, onShare: () -> Unit, onSave: () -> Unit, onScan: () -> Unit,
-    onExport: () -> Unit = {}, onDone: () -> Unit = {}) {
-    val c = LocalSignum.current
-    Column(Modifier.fillMaxWidth().background(c.background).padding(horizontal = 10.dp, vertical = 6.dp),
-        verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
-            ScanToolButton(Icons.Outlined.AddAPhoto, stringResource(R.string.scan_continue_short), "scan_continue", scanEnabled, onClick = onScan)
-            ScanToolButton(Icons.Outlined.Share, stringResource(R.string.share), "scan_share", enabled, onClick = onShare)
-            ScanToolButton(Icons.Outlined.SaveAlt, stringResource(R.string.save), "scan_save", enabled, onClick = onSave)
-            ScanToolButton(Icons.Outlined.FileUpload, stringResource(R.string.export), "scan_export", enabled, onClick = onExport)
-        }
-        BarButton(Icons.Outlined.Check, stringResource(R.string.done), "scan_done", scanEnabled, true, onDone, Modifier.fillMaxWidth())
     }
 }
 
@@ -176,22 +151,23 @@ internal fun ScanToolsPanel(category: Int, onCategory: (Int) -> Unit, categories
                     .border(1.dp, c.separator, RoundedCornerShape(18.dp)).testTag("scan_tools_panel").padding(10.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
-                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                    categories.forEachIndexed { i, (title, _) ->
-                        val on = i == category
-                        Box(
-                            Modifier.weight(1f).heightIn(min = 48.dp).clip(RoundedCornerShape(10.dp))
-                                .background(if (on) MatteGold else Color.Transparent)
-                                .clickable(role = Role.Tab, onClick = { onCategory(i) }).padding(horizontal = 2.dp, vertical = 6.dp),
-                            contentAlignment = Alignment.Center,
-                        ) {
-                            Text(title, color = if (on) Color.Black else c.text, style = MaterialTheme.typography.labelLarge,
-                                maxLines = 1, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center)
+                categories.chunked(2).forEachIndexed { rowIndex, entries ->
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        entries.forEachIndexed { column, (title, items) ->
+                            val index = rowIndex * 2 + column
+                            val selected = index == category
+                            Column(Modifier.weight(1f).heightIn(min = 60.dp).clip(RoundedCornerShape(12.dp))
+                                .background(if (selected) c.selectedFill else c.background)
+                                .clickable(role = Role.Tab) { onCategory(index) }
+                                .padding(10.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                                items.firstOrNull()?.let { Icon(it.icon, null, tint = MatteGold) }
+                                Text(title, color = c.text, style = MaterialTheme.typography.labelLarge)
+                            }
                         }
                     }
-                    Box(Modifier.size(48.dp).clip(CircleShape).clickable(role = Role.Button, onClick = onClose), contentAlignment = Alignment.Center) {
-                        Icon(Icons.Outlined.Close, stringResource(R.string.close), tint = c.text)
-                    }
+                }
+                Box(Modifier.size(48.dp).clip(CircleShape).clickable(role = Role.Button, onClick = onClose), contentAlignment = Alignment.Center) {
+                    Icon(Icons.Outlined.Close, stringResource(R.string.close), tint = c.text)
                 }
                 val tools = categories.getOrNull(category)?.second.orEmpty()
                 Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {

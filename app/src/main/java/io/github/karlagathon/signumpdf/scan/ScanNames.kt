@@ -4,7 +4,14 @@ package io.github.karlagathon.signumpdf.scan
 object ScanNames {
     /** [kind] e.g. "Lična karta", [date] the locale's date. A second scan of the same day gets "(1)" from the system. */
     fun fileName(kind: String, date: String, @Suppress("UNUSED_PARAMETER") now: java.util.Date): String {
-        val raw = "$kind $date".replace(Regex("[\\\\/:*?\"<>|#&']"), " ").replace(Regex("\\s+"), " ").trim()
-        return raw.trimEnd('.') + ".pdf"
+        return pdfName("$kind $date") ?: "Scan.pdf"
+    }
+
+    fun pdfName(value: String): String? {
+        val stem = value.trim().let { if (it.endsWith(".pdf", ignoreCase = true)) it.dropLast(4) else it }
+        val safe = stem.map { ch ->
+            if (ch.isISOControl() || ch in "\\/:*?\"<>|#&'") ' ' else ch
+        }.joinToString("").replace(Regex("\\s+"), " ").trim().trim('.').trim().take(100)
+        return safe.takeIf { it.isNotBlank() }?.plus(".pdf")
     }
 }

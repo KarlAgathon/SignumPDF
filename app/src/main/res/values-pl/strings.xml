@@ -1538,4 +1538,14 @@
     <string name="scanner_smart">Inteligentny</string>
     <string name="scanner_always_ask">Zawsze pytaj</string>
     <string name="scanner_remember">Zapamiętaj skaner</string>
+    <string name="scan_document_ready">Dokument gotowy</string>
+    <string name="scan_document_ready_count">%1$d stron · PDF</string>
+    <string name="scan_share_to">Udostępnij w</string>
+    <string name="scan_share_without_saving">Udostępnij bez zapisywania kopii</string>
+    <string name="scan_back_to_editing">Wróć do edycji</string>
+    <string name="scan_finish_without_saving">Zakończyć bez zapisywania?</string>
+    <string name="scan_discard_and_exit">Odrzuć i wyjdź</string>
+    <string name="scan_shared_copies_remain">Udostępnione kopie pozostają dostępne.</string>
+    <string name="scan_next_page">Przejdź do następnej strony</string>
+    <string name="scan_edit_enhance">Edytuj i popraw</string>
 </resources>

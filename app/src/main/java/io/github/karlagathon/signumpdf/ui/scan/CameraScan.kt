@@ -15,6 +15,7 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.camera.core.Camera
 import androidx.camera.core.CameraSelector
+import androidx.compose.material.icons.outlined.PhotoCamera
 import androidx.camera.core.ImageAnalysis
 import androidx.camera.core.ImageCapture
 import androidx.camera.core.ImageCaptureException
@@ -163,11 +164,17 @@ internal fun CameraScan(
     }
     val exec = remember { Executors.newSingleThreadExecutor() }
     val fairScan = remember { io.github.karlagathon.signumpdf.scan.FairScanModel(ctx.applicationContext) }
+    LaunchedEffect(Unit) {
+        withContext(kotlinx.coroutines.Dispatchers.IO) {
+            io.github.karlagathon.signumpdf.scan.FairScanModel.prepare(ctx.applicationContext)
+        }
+    }
     val providerRef = remember { mutableStateOf<ProcessCameraProvider?>(null) }
     // the camera and the edge analysis stop as soon as this screen closes (preview, review, app in background)
     DisposableEffect(Unit) { onDispose { attached.set(false); runCatching { providerRef.value?.unbindAll() }; exec.execute { fairScan.close() }; exec.shutdown() } }
 
     val pageTurn = remember { PageTurnCapture() }
+    var nextPageInView by remember { mutableStateOf(false) }
     // 1.2.10 (owner's decision): the scanner of 1.2.4 — strict hold (1.5 %, 0.8 s, 4 frames), one picture, the
     // crop from the photo itself. The shake-tolerant gate of 1.2.5 stays available in Settings › Scanner.
     val docGate = remember { if (Prefs.scanShakeTolerant) io.github.karlagathon.signumpdf.scan.SteadyGate()
@@ -226,9 +233,12 @@ internal fun CameraScan(
         val cap = capture.value ?: return
         if (capturing || finishing || !attached.get()) return
         capturing = true
+        countdown.reset()
+        countdownN = null
         Diagnostics.scanEvent(if (manual) Diagnostics.ScanEvent.MANUAL_ATTEMPT else Diagnostics.ScanEvent.AUTOMATIC_ATTEMPT)
         Diagnostics.scanEvent(Diagnostics.ScanEvent.QUEUE_ONE)
         val capturedScene = latestScene
+        val capturedCorners = quad
         val shotKind = kindNow.value
         val dir = File(ctx.cacheDir, "camera").apply { mkdirs() }
         val shots = mutableListOf<File>()
@@ -265,7 +275,8 @@ internal fun CameraScan(
                     if (shotKind.idDocument) { rearGate.reset(); rearState = rearGate.state }
                     if (shotKind.idDocument && wasBack) Diagnostics.scanEvent(Diagnostics.ScanEvent.REAR_CAPTURED)
                     capturedScene?.let {
-                        pageTurn.captured(it)
+                        pageTurn.captured(it, capturedCorners)
+                        nextPageInView = false
                         Diagnostics.scanEvent(Diagnostics.ScanEvent.DUPLICATE_WAIT)
                     }
                 }
@@ -289,7 +300,8 @@ internal fun CameraScan(
                 Text(when {
                     cardBack -> stringResource(R.string.scan_card_turn)
                     capturedFlash != 0L -> stringResource(R.string.cam_captured_n, pages)
-                    else -> stringResource(R.string.scan_page_n_cam, pages)
+                    pages > 0 -> stringResource(R.string.scan_page_n_cam, pages)
+                    else -> stringResource(R.string.nav_scan)
                 }, color = Color.White, fontSize = 15.sp,
                     maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
                     modifier = Modifier.weight(1f).padding(start = 4.dp))
@@ -451,7 +463,8 @@ internal fun CameraScan(
                                                 })
                                                 backLooksDifferent = st2 != io.github.karlagathon.signumpdf.scan.RearSideGate.State.TURN_CARD
                                                 st2 == io.github.karlagathon.signumpdf.scan.RearSideGate.State.READY
-                                            } else if (continuousNow.value || idDoc) pageTurn.canCapture(scene, stable, stationaryChanges = !idDoc) else stable
+                                            } else if (continuousNow.value || idDoc) pageTurn.canCapture(scene, stable, stationaryChanges = !idDoc, corners = q) else stable
+                                            nextPageInView = pageTurn.nextPageInView
                                             val armed = autoNow.value && ready && now > cooldown && sm != null && !capturing && !finishing
                                             val reason = when {
                                                 !autoNow.value -> "manual"
@@ -528,11 +541,18 @@ internal fun CameraScan(
                         }
                         val q = quad ?: return@Canvas
                         val pts = (0 until 4).map { Offset(ox + q[it * 2] * cw, oy + q[it * 2 + 1] * ch) }
-                        val path = Path().apply { moveTo(pts[0].x, pts[0].y); pts.drop(1).forEach { lineTo(it.x, it.y) }; close() }
-                        // the gold outline fills up as the page gets ready; then the 3-2-1 (1.2.4)
-                        drawPath(path, c.accent.copy(alpha = 0.08f + 0.30f * steady))
-                        drawPath(path, c.accent, style = Stroke((3f + 2f * steady).dp.toPx()))
-                        pts.forEach { drawCircle(c.accent, 9.dp.toPx(), it) }
+                        pts.forEachIndexed { index, corner ->
+                            val before = pts[(index + 3) % 4]
+                            val after = pts[(index + 1) % 4]
+                            val path = Path().apply {
+                                val a = corner + (before - corner) * 0.13f
+                                val b = corner + (after - corner) * 0.13f
+                                moveTo(a.x, a.y)
+                                lineTo(corner.x, corner.y)
+                                lineTo(b.x, b.y)
+                            }
+                            drawPath(path, c.accent, style = Stroke(2.5.dp.toPx(), cap = androidx.compose.ui.graphics.StrokeCap.Round))
+                        }
                     }
                 }
                 val hint = when {
@@ -542,7 +562,7 @@ internal fun CameraScan(
                     cardBack && !capturing && rearState == io.github.karlagathon.signumpdf.scan.RearSideGate.State.UNSURE -> R.string.cam_tap
                     cardBack && !capturing && quad != null && backLooksDifferent -> R.string.cam_hold
                     cardBack && !capturing -> R.string.scan_card_turn
-                    !capturing && pageTurn.waiting && auto -> R.string.scan_turn_page
+                    !capturing && pageTurn.waiting && auto && !nextPageInView && quad != null && quality == OpenCvScanner.Quality.READY -> R.string.scan_next_page
                     capturing -> R.string.cam_capturing
                     !auto -> R.string.cam_tap
                     // 1.2.6: after ~6 s without a page, a concrete hint instead of endless searching
@@ -556,14 +576,8 @@ internal fun CameraScan(
                 }
                 val hintText = stringResource(hint) +
                     (if (burstShot > 0) "  " + "●".repeat(burstShot) + "○".repeat((BURST - burstShot).coerceAtLeast(0)) else "")
-                val shownCount = countdownN?.takeIf { auto && !capturing && burstShot == 0 }
-                if (shownCount != null) Box(Modifier.align(Alignment.Center).size(120.dp).background(Color(0xAA000000), androidx.compose.foundation.shape.CircleShape)
-                    .border(3.dp, c.accent, androidx.compose.foundation.shape.CircleShape).semantics { contentDescription = shownCount.toString() }
-                    .testTag("scan_countdown"), contentAlignment = Alignment.Center) {
-                    Text(shownCount.toString(), color = c.accent, fontSize = 64.sp, fontWeight = FontWeight.Bold)
-                }
-                if (shownCount == null || kind.idDocument) Row(
-                    Modifier.align(if (kind.idDocument) Alignment.TopCenter else Alignment.Center).padding(top = if (kind.idDocument) 14.dp else 0.dp, start = 16.dp, end = 16.dp)
+                if (countdownN == null || kind.idDocument) Row(
+                    Modifier.align(if (kind.idDocument) Alignment.TopCenter else Alignment.BottomCenter).padding(top = if (kind.idDocument) 14.dp else 0.dp, start = 16.dp, end = 16.dp, bottom = 10.dp)
                         .background(Color(0xB0000000), RoundedCornerShape(22.dp)).padding(horizontal = 20.dp, vertical = 12.dp).testTag("cam_hint"),
                     verticalAlignment = Alignment.CenterVertically) {
                     if (hint == R.string.scan_card_turn) Icon(Icons.Outlined.Flip, null, tint = c.accent,
@@ -598,11 +612,18 @@ internal fun CameraScan(
                 IconButton(onClick = onGallery, enabled = !cardBack && !capturing && !finishing) { Icon(Icons.Outlined.PhotoLibrary, stringResource(R.string.gallery), tint = Color.White, modifier = Modifier.size(30.dp)) }
                 // shutter with the "steady" progress ring for auto capture
                 val shutterLabel = stringResource(R.string.nav_scan)
-                Box(Modifier.size(78.dp).semantics { contentDescription = shutterLabel }.clickable(role = Role.Button, enabled = !capturing && !finishing) { shoot(true) }.testTag("shutter"), contentAlignment = Alignment.Center) {
+                val shownCount = countdownN?.takeIf { auto && !capturing }
+                Box(Modifier.size(78.dp).semantics { contentDescription = shutterLabel }.clickable(role = Role.Button, enabled = capture.value != null && !capturing && !finishing) { shoot(true) }.testTag("shutter"), contentAlignment = Alignment.Center) {
                     Canvas(Modifier.fillMaxSize()) {
-                        drawCircle(Color.White, size.minDimension / 2 - 3.dp.toPx(), style = Stroke(4.dp.toPx()))
-                        drawCircle(Color(0xFFDDDDDD), size.minDimension / 2 - 10.dp.toPx())
-                        if (auto && steady > 0f) drawArc(c.accent, -90f, 360f * steady, false, style = Stroke(5.dp.toPx()))
+                        drawCircle(c.accent, size.minDimension / 2 - 3.dp.toPx(), style = Stroke(2.dp.toPx()))
+                        val progress = shownCount?.let { (4 - it) / 3f } ?: steady
+                        if (auto && progress > 0f) drawArc(c.accent, -90f, 360f * progress, false, style = Stroke(4.dp.toPx()))
+                    }
+                    if (shownCount != null) {
+                        Text(shownCount.toString(), color = c.accent, fontSize = 34.sp,
+                            fontWeight = FontWeight.Bold, modifier = Modifier.testTag("scan_countdown"))
+                    } else {
+                        Icon(Icons.Outlined.PhotoCamera, null, tint = c.accent, modifier = Modifier.size(32.dp))
                     }
                 }
                 Box(Modifier.heightIn(min = 56.dp).widthIn(min = 56.dp, max = 112.dp).clickable(enabled = pages > 0 || capturing) { finish() }
