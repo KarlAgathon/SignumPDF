@@ -12,7 +12,6 @@ import io.github.karlagathon.signumpdf.diagnostics.Diagnostics
 import io.github.karlagathon.signumpdf.scan.CropGeometry
 import io.github.karlagathon.signumpdf.scan.OpenCvScanner
 import io.github.karlagathon.signumpdf.scan.ScannerProvider
-import io.github.karlagathon.signumpdf.scan.ScannerSelection
 import io.github.karlagathon.signumpdf.scan.YoloDocumentModel
 import io.github.karlagathon.signumpdf.data.Prefs
 import io.github.karlagathon.signumpdf.ui.components.CategoryRow
@@ -339,7 +338,6 @@ fun ScanScreen() {
     var googlePrompt by rememberSaveable { mutableStateOf(false) }
     var googleKind by rememberSaveable { mutableStateOf(ScanKind.DOCUMENT) }
     var googleBack by rememberSaveable { mutableStateOf<String?>(null) }
-    var rememberScanner by rememberSaveable { mutableStateOf(false) }
     var pendingSave by rememberSaveable { mutableStateOf(false) }
     var googleError by remember { mutableStateOf<Int?>(null) }
     var leaveDialog by remember { mutableStateOf(false) }
@@ -562,12 +560,10 @@ fun ScanScreen() {
             chooser = false
             if (pages.isEmpty()) { ScanSession.clear(ctx); App.back() }
         }
-        fun select(choice: ScannerProvider) {
-            try { ScanSession.save(ctx, pages.map { it.toStore() }, choice) }
+        fun selectSignum() {
+            try { ScanSession.save(ctx, pages.map { it.toStore() }, ScannerProvider.SIGNUM) }
             catch (failure: Exception) { App.fail(failure); return }
-            provider = choice
-            if (rememberScanner) Prefs.scannerSelection = ScannerSelection.entries.first { it.preferred == choice }
-            rememberScanner = false
+            provider = ScannerProvider.SIGNUM
             chooser = false
             capture(selectingTarget)
         }
@@ -583,17 +579,8 @@ fun ScanScreen() {
             Text(stringResource(R.string.scanner_choice_sub), color = colors.text2,
                 modifier = Modifier.fillMaxWidth(), textAlign = androidx.compose.ui.text.style.TextAlign.Center)
             DualScannerCard(R.drawable.ic_scanner_signum, stringResource(R.string.scanner_internal),
-                stringResource(R.string.scanner_internal_sub), "scanner_signum", stringResource(R.string.scanner_beta)) { select(ScannerProvider.SIGNUM) }
-            val kind = scanFormatKind()
-            val recommended = Prefs.scannerSelection.recommendation(kind.idDocument)
-            DualScannerCard(R.drawable.ic_scanner_camera, stringResource(R.string.scanner_google),
-                stringResource(R.string.scanner_google_subtitle), "scanner_google",
-                if (recommended == ScannerProvider.GOOGLE) stringResource(R.string.scanner_smart) else null) { select(ScannerProvider.GOOGLE) }
-            if (Prefs.scannerSelection == ScannerSelection.SMART) {
-                ScanLayoutChip(true) { layoutDialog = true }
-            }
-            io.github.karlagathon.signumpdf.ui.components.SwitchRow(
-                stringResource(R.string.scanner_remember), null, rememberScanner) { rememberScanner = it }
+                stringResource(R.string.scanner_internal_sub), "scanner_signum", stringResource(R.string.scanner_smart)) { selectSignum() }
+            ScanLayoutChip(true) { layoutDialog = true }
         }
         if (layoutDialog) ScanLayoutDialog { layoutDialog = false }
         return
@@ -1277,7 +1264,8 @@ fun ScanScreen() {
             add(ScanAction(Icons.Outlined.Delete, stringResource(R.string.scan_remove_page), "scan_remove") { done(); discardDialog = true })
             add(ScanAction(Icons.Outlined.NoteAdd, stringResource(R.string.scan_continue), "scan_panel_continue", idle) { done(); capture() })
             add(ScanAction(Icons.Outlined.PhotoLibrary, stringResource(R.string.quick_gallery), "scan_insert_gallery", idle) { done(); importImages.launch(arrayOf("image/*")) })
-            add(ScanAction(Icons.Outlined.DocumentScanner, stringResource(R.string.scanner_choice), "scan_change_scanner", idle) {
+            if (provider == ScannerProvider.GOOGLE) add(ScanAction(Icons.Outlined.DocumentScanner,
+                stringResource(R.string.scanner_internal), "scan_change_scanner", idle) {
                 done()
                 selectingTarget = null
                 chooser = true

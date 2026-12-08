@@ -8,11 +8,11 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class ScannerBuild30Test {
-    @Test fun smartRecommendsGoogleWithoutStartingItForAnId() {
-        val smart = io.github.karlagathon.signumpdf.scan.ScannerSelection.SMART
-        assertNull(smart.preferred)
-        assertEquals(io.github.karlagathon.signumpdf.scan.ScannerProvider.GOOGLE, smart.recommendation(true))
-        assertNull(smart.recommendation(false))
+    @Test fun googleRequiresAnExplicitScannerPreference() {
+        val options = io.github.karlagathon.signumpdf.scan.ScannerSelection.entries
+        val google = io.github.karlagathon.signumpdf.scan.ScannerProvider.GOOGLE
+        assertEquals(listOf(io.github.karlagathon.signumpdf.scan.ScannerSelection.GOOGLE),
+            options.filter { it.preferred == google })
     }
 
     @Test fun yoloRegionAccountsForLetterboxPaddingAndRemapsEdges() {

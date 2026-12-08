@@ -281,11 +281,11 @@ class Release111Test {
         return ScanSession.newFile(ctx).also { f -> f.outputStream().use { b.compress(Bitmap.CompressFormat.JPEG, 90, it) } }
     }
 
-    @Test fun newSessionsOfferBothScannersAndCanCancel() {
+    @Test fun newSessionsOfferSignumAndCanCancel() {
         repeat(2) {
             ui { ScanSession.clear(ctx); App.home(); App.go(Screen.Scan) }
             rule.waitUntil(10_000) { rule.onAllNodesWithTag("scanner_signum").fetchSemanticsNodes().isNotEmpty() }
-            rule.onNodeWithTag("scanner_google").assertExists()
+            rule.onNodeWithTag("scanner_google").assertDoesNotExist()
             if (it == 0) shot("120-scanner-chooser")
             rule.onNodeWithContentDescription(ctx.getString(R.string.back)).performClick()
             rule.waitUntil(5000) { App.top == Screen.Home }
@@ -293,7 +293,7 @@ class Release111Test {
         }
     }
 
-    @Test fun smartIdModeStillLetsTheUserChooseSignum() {
+    @Test fun smartIdModeKeepsGoogleOutOfTheDefaultFlow() {
         val oldSelection = Prefs.scannerSelection
         val oldLayout = io.github.karlagathon.signumpdf.ui.scan.scanLayout()
         try {
@@ -305,7 +305,7 @@ class Release111Test {
                 App.go(Screen.Scan)
             }
             rule.waitUntil(10_000) { rule.onAllNodesWithTag("scanner_signum").fetchSemanticsNodes().isNotEmpty() }
-            rule.onNodeWithTag("scanner_google").assertExists()
+            rule.onNodeWithTag("scanner_google").assertDoesNotExist()
             rule.onNodeWithTag("scanner_signum").performClick()
             rule.onNodeWithTag("scan_single_mode").assertExists()
         } finally {

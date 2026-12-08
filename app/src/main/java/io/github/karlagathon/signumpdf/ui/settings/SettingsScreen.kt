@@ -125,7 +125,6 @@ fun SettingsScreen() {
                 Hint(stringResource(R.string.scanner_internal_sub))
                 var selection by remember { mutableStateOf(Prefs.scannerSelection) }
                 val choices = mapOf(
-                    ScannerSelection.ALWAYS_ASK to R.string.scanner_always_ask,
                     ScannerSelection.SMART to R.string.scanner_smart,
                     ScannerSelection.SIGNUM to R.string.scanner_internal,
                     ScannerSelection.GOOGLE to R.string.scanner_google,
