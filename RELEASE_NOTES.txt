@@ -1,3 +1,13 @@
+SIGNUM PDF 1.2.9 (versionCode 27) – crash fix for 1.2.8 (camera opening / capture crashed natively on the owner's
+Samsung S23, Android API 37). Stable was set back to 1.2.7 meanwhile.
+- Corner model: one thread, no spinning, every call serialized (camera analysis and capture never at the same time),
+  direct native input buffer.
+- Crash guard: a marker is set while the model runs; if the app ever dies inside it, the model is switched off for
+  good on that phone at the next start and the 1.2.7 classic scanner is used.
+- Card photos for the signature search loaded at 2400 px (was 3200) — less memory during capture.
+- Diagnostics report: crash_where_N lines (library names, SIGNUM/runtime class names, exception types from the
+  system crash record) to pinpoint native crashes. No memory, paths or document data.
+
 SIGNUM PDF 1.2.8 (versionCode 26) – scanner update over 1.2.7 (same SIGNUM key, data kept). Owner's 1.2.7 phone test
 and the Adobe Scan comparison of 07/08.12.2026.
 

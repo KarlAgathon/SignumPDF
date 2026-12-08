@@ -838,8 +838,8 @@ fun ScanScreen() {
                     // the printed fields. Other pages: the plain page as before.
                     val sides: List<Bitmap> = withContext(Dispatchers.Default) {
                         if (page.kind.idDocument) listOfNotNull(
-                            straight(page.file, page.crop, page.rotation, 3200, page.recipe == 1),
-                            page.back?.let { straight(it, page.backCrop, page.rotation, 3200, page.recipe == 1) })
+                            straight(page.file, page.crop, page.rotation, 2400, page.recipe == 1),
+                            page.back?.let { straight(it, page.backCrop, page.rotation, 2400, page.recipe == 1) })
                         else listOfNotNull(renderScanPage(page.copy(filter = ScanFilter.ORIGINAL, brightness = 0, contrast = 0, strength = 100), 1400)?.bitmap)
                     }
                     var result: SigFound? = null

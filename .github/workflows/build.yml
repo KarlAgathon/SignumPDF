@@ -6,7 +6,7 @@ name: Build, test, sign
 # with the SIGNUM key (never with a debug key). Credentials are read from secrets and never printed.
 on:
   push:
-    branches: ["**", "!release-1.2.2-smart-workflow", "!release-1.2.3", "!release-1.2.4", "!release-1.2.5", "!release-1.2.6", "!release-1.2.7", "!release-1.2.8", "!ci-evidence/**"]
+    branches: ["**", "!release-1.2.2-smart-workflow", "!release-1.2.3", "!release-1.2.4", "!release-1.2.5", "!release-1.2.6", "!release-1.2.7", "!release-1.2.8", "!release-1.2.9", "!ci-evidence/**"]
     tags: ["v*"]
   workflow_dispatch:
     inputs:

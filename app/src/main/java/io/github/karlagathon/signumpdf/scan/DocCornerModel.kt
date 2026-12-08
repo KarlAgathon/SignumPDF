@@ -3,7 +3,6 @@ package io.github.karlagathon.signumpdf.scan
 import ai.onnxruntime.OnnxTensor
 import ai.onnxruntime.OrtEnvironment
 import ai.onnxruntime.OrtSession
-import java.nio.FloatBuffer
 
 /**
  * 1.2.8 — on-device document corner model (DocCornerNet LEAN, MIT, ~1.8 MB, offline). It looks at the whole picture
@@ -22,24 +21,53 @@ object DocCornerModel {
     @Volatile private var session: OrtSession? = null
     @Volatile private var failed = false
 
+    /**
+     * 1.2.9 crash guard: a one-byte marker is 1 while the model runs. If the app ever dies inside the model (a
+     * native crash cannot be caught), the marker is still 1 at the next start — the model is then switched off for
+     * good on this phone and the classic scanner (as in 1.2.7) is used. The marker survives a crashed process.
+     */
+    private val dir get() = java.io.File(io.github.karlagathon.signumpdf.ui.App.appCtx.filesDir, "model-guard").apply { mkdirs() }
+    private var marker: java.io.RandomAccessFile? = null
+
+    /** off when it crashed here before (or the owner's switch is off) */
+    val enabled: Boolean get() = !failed && !java.io.File(dir, "disabled").exists()
+
+    private fun mark(busy: Boolean) {
+        runCatching { marker?.let { it.seek(0); it.write(if (busy) 1 else 0) } }
+    }
+
     class Result(val corners: FloatArray, val score: Float)
 
     private fun session(): OrtSession? {
-        if (failed) return null
+        if (!enabled) return null
         val ready = session
         if (ready != null) return ready
         synchronized(this) {
             val again = session
             if (again != null) return again
             return try {
+                val guard = java.io.File(dir, "busy")
+                if (guard.exists() && guard.length() > 0 && guard.readBytes()[0].toInt() == 1) {
+                    // the last run died inside the model: never again on this phone
+                    java.io.File(dir, "disabled").writeText("crashed in the model")
+                    failed = true
+                    return null
+                }
+                marker = java.io.RandomAccessFile(guard, "rw").also { it.setLength(1); it.seek(0); it.write(0) }
                 val bytes: ByteArray = io.github.karlagathon.signumpdf.ui.App.appCtx.assets.open("models/doccornernet_lean.onnx").use { it.readBytes() }
                 val env: OrtEnvironment = OrtEnvironment.getEnvironment()
                 val options = OrtSession.SessionOptions()
-                options.setIntraOpNumThreads(2)
+                // one thread, no spinning: the camera analysis and the capture never run the model at the same time
+                options.setIntraOpNumThreads(1)
+                options.setInterOpNumThreads(1)
+                runCatching { options.addConfigEntry("session.intra_op.allow_spinning", "0") }
+                mark(true)
                 val created: OrtSession = env.createSession(bytes, options)
+                mark(false)
                 session = created
                 created
             } catch (t: Throwable) {
+                mark(false)
                 failed = true
                 null
             }
@@ -68,18 +96,24 @@ object DocCornerModel {
         return out
     }
 
+    @Synchronized
     fun detect(rgb: IntArray, w: Int, h: Int): Result? {
         if (w < 32 || h < 32 || rgb.size != w * h) return null
         val s: OrtSession = session() ?: return null
+        val data = input(rgb, w, h)
+        val direct = java.nio.ByteBuffer.allocateDirect(data.size * 4).order(java.nio.ByteOrder.nativeOrder()).asFloatBuffer()
+        direct.put(data); direct.rewind()
         var tensor: OnnxTensor? = null
         var out: OrtSession.Result? = null
         return try {
             val env: OrtEnvironment = OrtEnvironment.getEnvironment()
             val shape = longArrayOf(1L, SIZE.toLong(), SIZE.toLong(), 3L)
-            val t: OnnxTensor = OnnxTensor.createTensor(env, FloatBuffer.wrap(input(rgb, w, h)), shape)
+            val t: OnnxTensor = OnnxTensor.createTensor(env, direct, shape)
+            mark(true)
             tensor = t
             val inputs: Map<String, OnnxTensor> = mapOf(s.inputNames.first() to t)
             val result: OrtSession.Result = s.run(inputs)
+            mark(false)
             out = result
             var coords: FloatArray? = null
             var logit = 0f
@@ -95,6 +129,7 @@ object DocCornerModel {
         } catch (t: Throwable) {
             null
         } finally {
+            mark(false)
             runCatching { out?.close() }
             runCatching { tensor?.close() }
         }

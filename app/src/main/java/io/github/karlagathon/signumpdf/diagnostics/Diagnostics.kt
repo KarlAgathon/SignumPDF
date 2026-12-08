@@ -454,6 +454,30 @@ internal object Diagnostics {
         }.getOrDefault(emptyList())
     }
 
+    /**
+     * 1.2.9: where a crash happened — only library names, SIGNUM/runtime class names and exception types from the
+     * system's crash record (tombstone / description); no memory, no paths, no document data.
+     */
+    internal fun crashTokens(raw: String): List<String> {
+        val patterns = listOf(Regex("lib[A-Za-z0-9_+.-]{2,40}\\.so"), Regex("(?:io\\.github\\.karlagathon|ai\\.onnxruntime|org\\.opencv)[A-Za-z0-9_.$]{2,120}"),
+            Regex("[A-Za-z0-9_.]{0,60}(?:Exception|Error)\\b"), Regex("(?:Ort|cv|onnxruntime|MlasGemm|Mlas)[A-Za-z0-9_:]{2,60}"), Regex("SIG[A-Z]{3,6}"))
+        return patterns.flatMap { p -> p.findAll(raw).map { it.value } }.filterNot { it.contains("/") }.distinct().take(24)
+    }
+
+    private fun crashDetails(after: Long): List<String> {
+        if (Build.VERSION.SDK_INT < 30 || cutoff == 0L) return emptyList()
+        return runCatching {
+            ctx.getSystemService(ActivityManager::class.java).getHistoricalProcessExitReasons(ctx.packageName, 0, 25)
+                .filter { (it.reason == ApplicationExitInfo.REASON_CRASH || it.reason == ApplicationExitInfo.REASON_CRASH_NATIVE) &&
+                    it.timestamp >= maxOf(cutoff, after) && it.timestamp <= consentEnd }
+                .take(6).map { info ->
+                    val trace = runCatching { info.traceInputStream?.use { input -> input.readBytes().let { if (it.size > 1_000_000) it.copyOf(1_000_000) else it } } }.getOrNull()
+                    val text = (info.description ?: "") + " " + (trace?.let { String(it, Charsets.ISO_8859_1) } ?: "")
+                    crashTokens(text).joinToString(" ")
+                }
+        }.getOrDefault(emptyList())
+    }
+
     internal fun cpuPercent(cpu: Long, elapsed: Long): Double? =
         if (elapsed > 0 && cpu >= 0) cpu.toDouble() * 100 / elapsed else null
 
@@ -559,6 +583,7 @@ internal object Diagnostics {
                 }
                 appendLine("\n[ERRORS_AND_EXIT_REASONS]")
                 for ((reason, bucket) in exits) appendLine("$reason ${Instant.ofEpochMilli(bucket)}")
+                crashDetails(after).forEachIndexed { k, line -> appendLine("crash_where_${k + 1}=$line") }
                 for (code in listOf("IO_FAILURE", "OUT_OF_MEMORY", "RESTRICTED", "UNSUPPORTED", "OTHER")) {
                     val failures = combined.sumOf { it.optJSONObject("error_codes")?.optInt(code) ?: 0 }
                     if (failures != 0) appendLine("handled_$code=$failures")
