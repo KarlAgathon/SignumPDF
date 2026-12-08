@@ -21,7 +21,7 @@ adb install -r app/build/outputs/apk/debug/app-debug.apk
 adb install -r app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
 # The GPLv3 weights are transient test data in the unsigned debug app only.
 MODEL=$(mktemp)
-if curl -fLsS --retry 2 'https://github.com/pynicolas/fairscan-segmentation-model/releases/download/v1.2.0/fairscan-segmentation-model.tflite' -o "$MODEL" &&
+if curl -fLsS --retry 2 'https://github.com/pynicolas/fairscan-segmentation-model/releases/download/v1.2.0/fairscan-segmentation-model.tflite' > "$MODEL" &&
    printf '%s  %s\n' '96e14d7e610dd0c27b768b228fbc553b4ec119ebe68f3a3594029a25400691d2' "$MODEL" | sha256sum -c - &&
    adb shell -T "run-as $DBG sh -c 'mkdir -p files && cat > files/fairscan-test.tflite'" < "$MODEL"; then
   echo "Provisioned checksum-verified FairScan fixture in the debug app"
