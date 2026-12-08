@@ -180,10 +180,11 @@ object ScanEnhance {
      * turn a yellow card white and wash out a portrait. Only a real white page becomes "Document" / "Colour".
      */
     fun resolveAuto(px: IntArray, card: Boolean = false): ScanFilter = when {
-        card || paperShare(px) < 0.40f -> ScanFilter.PHOTO
+        card -> ScanFilter.SHADOW_FREE
+        paperShare(px) < 0.40f -> ScanFilter.PHOTO
         isColorful(px) -> ScanFilter.DOCUMENT_COLOR
         hasContinuousTones(px) -> ScanFilter.SHADOW_FREE
-        else -> ScanFilter.DOCUMENT_CLEAN
+        else -> ScanFilter.DOCUMENT_BW
     }
 
     /** Mixed illustrations and faint handwriting benefit from keeping midtones. */

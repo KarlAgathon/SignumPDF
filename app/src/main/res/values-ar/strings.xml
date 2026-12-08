@@ -1548,4 +1548,6 @@
     <string name="scan_shared_copies_remain">تبقى النسخ التي شاركتها متاحة.</string>
     <string name="scan_next_page">انتقل إلى الصفحة التالية</string>
     <string name="scan_edit_enhance">تحرير وتحسين</string>
+    <string name="cam_flash_auto">فلاش تلقائي</string>
+    <string name="cam_flash_off">الفلاش متوقف</string>
 </resources>

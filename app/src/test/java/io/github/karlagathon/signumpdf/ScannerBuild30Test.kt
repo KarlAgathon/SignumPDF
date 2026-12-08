@@ -112,6 +112,12 @@ class ScannerBuild30Test {
         assertNull(names.pdfName("../.pdf"))
     }
 
+    @Test fun autoUsesDocumentBwForTextAndShadowFreeForIdentityCards() {
+        val document = IntArray(1000) { if (it % 5 == 0) 0xff191919.toInt() else -1 }
+        assertEquals(io.github.karlagathon.signumpdf.scan.ScanFilter.DOCUMENT_BW, io.github.karlagathon.signumpdf.scan.ScanEnhance.resolveAuto(document))
+        assertEquals(io.github.karlagathon.signumpdf.scan.ScanFilter.SHADOW_FREE, io.github.karlagathon.signumpdf.scan.ScanEnhance.resolveAuto(document, card = true))
+    }
+
     @Test fun delayedFramesStillShowAllThreeNumbersBeforeCapture() {
         val gate = CaptureCountdown()
         assertEquals(3 to false, gate.update(0, true))

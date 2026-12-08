@@ -166,14 +166,12 @@ fun ToolsBody(embedded: Boolean, initialQuery: String = "") {
             if (cat == 0 && query.isBlank()) {
                 val width = androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp
                 val fontScale = androidx.compose.ui.platform.LocalDensity.current.fontScale
-                categories.chunked(if (width >= 350 && fontScale <= 1.3f) 2 else 1).forEach { row ->
+                categories.chunked(if (width >= 680 && fontScale <= 1.25f) 2 else 1).forEach { row ->
                     androidx.compose.foundation.layout.Row(Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         row.forEach { (id, icon, title) ->
                             androidx.compose.foundation.layout.Box(Modifier.weight(1f)) {
-                                val summary = tools.filter { it.cat == id }.take(2)
-                                    .joinToString(" · ") { App.str(it.title) }
-                                CategoryRow(icon, stringResource(title), summary) { cat = id }
+                                CategoryRow(icon, stringResource(title)) { cat = id }
                             }
                         }
                     }

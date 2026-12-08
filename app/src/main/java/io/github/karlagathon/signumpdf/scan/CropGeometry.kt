@@ -18,13 +18,23 @@ internal object CropGeometry {
         abs(q[2]-q[4]) < 0.0001f && abs(q[1]-q[3]) < 0.0001f && abs(q[5]-q[7]) < 0.0001f
 
     fun resize(q: FloatArray, corner: Int, dx: Float, dy: Float, width: Int, height: Int): FloatArray {
-        val cx = (q[0]+q[4])/2
-        val cy = (q[1]+q[5])/2
-        val x = (q[2*corner]-cx)*width
-        val y = (q[2*corner+1]-cy)*height
-        val factor = 1 + (x*dx*width + y*dy*height)/(x*x+y*y)
-        val maxScale = min(min(cx,1-cx)*width/abs(x), min(cy,1-cy)*height/abs(y))
-        val scale = factor.coerceIn(min(maxScale, 8f/min(abs(x),abs(y))), maxScale)
+        val cx = (q[0] + q[2] + q[4] + q[6]) / 4
+        val cy = (q[1] + q[3] + q[5] + q[7]) / 4
+        val x = (q[2 * corner] - cx) * width
+        val y = (q[2 * corner + 1] - cy) * height
+        val distance = x * x + y * y
+        if (distance == 0f) return q
+        val factor = 1 + (x * dx * width + y * dy * height) / distance
+        val maxScale = q.indices.minOf { i ->
+            val center = if (i % 2 == 0) cx else cy
+            val offset = q[i] - center
+            when {
+                offset > 0f -> (1 - center) / offset
+                offset < 0f -> center / -offset
+                else -> Float.POSITIVE_INFINITY
+            }
+        }
+        val scale = factor.coerceIn(min(maxScale, 8f / kotlin.math.sqrt(distance)), maxScale)
         return FloatArray(8) { i ->
             val center = if (i%2 == 0) cx else cy
             (center + (q[i]-center)*scale).coerceIn(0f,1f)
@@ -32,8 +42,8 @@ internal object CropGeometry {
     }
 
     fun translate(q: FloatArray, dx: Float, dy: Float): FloatArray {
-        val x = dx.coerceIn(-q[0],1-q[4])
-        val y = dy.coerceIn(-q[1],1-q[5])
+        val x = dx.coerceIn(-(0..3).minOf { q[it * 2] }, 1 - (0..3).maxOf { q[it * 2] })
+        val y = dy.coerceIn(-(0..3).minOf { q[it * 2 + 1] }, 1 - (0..3).maxOf { q[it * 2 + 1] })
         return FloatArray(8) { i -> q[i] + if (i%2 == 0) x else y }
     }
 

@@ -1549,4 +1549,6 @@
     <string name="scan_shared_copies_remain">Copies you already shared remain available.</string>
     <string name="scan_next_page">Move to the next page</string>
     <string name="scan_edit_enhance">Edit &amp; Enhance</string>
+    <string name="cam_flash_auto">Automatic flash</string>
+    <string name="cam_flash_off">Flash off</string>
 </resources>

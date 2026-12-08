@@ -66,6 +66,21 @@ internal object YoloDocumentModel {
         null
     }
 
+    fun refine(context: Context, image: Bitmap, profile: OpenCvScanner.Profile, fairScan: FairScanModel?): OpenCvScanner.Detection? {
+        val box = region(context, image) ?: return null
+        val pixels = IntArray(box.width * box.height)
+        image.getPixels(pixels, 0, box.width, box.left, box.top, box.width, box.height)
+        return refineRegion(box, pixels, image.width, image.height, profile, fairScan)
+    }
+
+    fun refineRegion(box: Region, pixels: IntArray, w: Int, h: Int, profile: OpenCvScanner.Profile,
+                     fairScan: FairScanModel?): OpenCvScanner.Detection? {
+        val result = OpenCvScanner.analyze(QuadDetector.luminance(pixels), box.width, box.height,
+            pixels, profile, fairScan?.mask(pixels, box.width, box.height))
+        val corners = result.corners ?: return null
+        return result.copy(corners = box.toImage(corners, w, h))
+    }
+
     private fun infer(engine: Net, image: Bitmap): Region? {
         val ratio = INPUT.toDouble() / maxOf(image.width, image.height)
         val width = (image.width * ratio).roundToInt().coerceAtLeast(1)

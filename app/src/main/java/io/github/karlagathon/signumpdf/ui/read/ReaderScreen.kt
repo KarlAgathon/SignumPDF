@@ -7,6 +7,9 @@ import androidx.compose.foundation.border
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.foundation.layout.size
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.asAndroidColorFilter
+import androidx.compose.ui.graphics.nativeCanvas
+import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.foundation.gestures.calculateZoom
 import androidx.compose.foundation.gestures.calculatePan
@@ -138,8 +141,9 @@ fun ReaderScreen(sessionId: String) {
     fun keepPage(p: Int) { page = p; s.lastPage = p; Prefs.setPagePosition(key, p) }
     BackHandler { if (panel) panel = false else App.back() }
 
+    // The fold follows the gesture directly. Pager settling still obeys Android animation settings.
     val reduceMotion = rememberReducedMotion(panel)
-    val animateTurn = layout == ReaderLayout.FLIP && !reduceMotion
+    val animateTurn = layout == ReaderLayout.FLIP
     val direction = if (LocalLayoutDirection.current == LayoutDirection.Rtl) -1f else 1f
     val filter = remember(tone) { toneFilter(tone) }
     val window = androidx.activity.compose.LocalActivity.current?.window
@@ -276,22 +280,7 @@ fun ReaderScreen(sessionId: String) {
                                 translationX = direction * offset * size.width
                                 alpha = if (departing || (spread == incoming && drag != 0f)) 1f else 0f
                             } else Modifier
-                        val turn = if (animateTurn && departing) Modifier.graphicsLayer {
-                            val amount = kotlin.math.abs(drag).coerceIn(0f, 1f)
-                            val toward = if (drag < 0f) -direction else direction
-                            transformOrigin = TransformOrigin(if (toward > 0) 0f else 1f, 0.5f)
-                            cameraDistance = size.width.coerceAtLeast(1f) * 2f
-                            rotationY = -toward * 90f * amount
-                        }.drawWithContent {
-                            drawContent()
-                            val shadow = (kotlin.math.abs(drag) * 0.55f).coerceIn(0f, 0.55f)
-                            if (shadow > 0f) {
-                                val spine = Color.Black.copy(alpha = shadow)
-                                val edge = Color.Black.copy(alpha = shadow / 4f)
-                                val colors = if (drag * direction > 0f) listOf(spine, edge) else listOf(edge, spine)
-                                drawRect(Brush.horizontalGradient(colors))
-                            }
-                        } else Modifier
+                        val fold = if (animateTurn && departing) drag * direction else 0f
                         // 1.2.6 R02: the pages of a spread sit side by side as one unit (4 dp gutter), as large as fits
                         val geoms = (0 until per).mapNotNull { k -> s.geoms.getOrNull(spread * per + k)?.let { spread * per + k to it } }
                         val gutter = with(LocalDensity.current) { 4.dp.toPx() }
@@ -304,7 +293,7 @@ fun ReaderScreen(sessionId: String) {
                             verticalAlignment = Alignment.CenterVertically) {
                             val dens = LocalDensity.current
                             geoms.forEachIndexed { k, (i, g) ->
-                                ReaderPage(renderer, i, g, Modifier.size(with(dens) { (hPx * aspects[k]).toDp() }, with(dens) { hPx.toDp() }).then(turn), filter, sharp)
+                                ReaderPage(renderer, i, g, Modifier.size(with(dens) { (hPx * aspects[k]).toDp() }, with(dens) { hPx.toDp() }), filter, sharp, fold)
                             }
                         }
                     }
@@ -340,8 +329,8 @@ private fun rememberReducedMotion(panel: Boolean): Boolean {
 }
 
 @Composable
-private fun ReaderPage(renderer: io.github.karlagathon.signumpdf.pdf.PageRenderer?, index: Int, geom: PageGeom, modifier: Modifier, filter: ColorFilter?, sharp: Float = 1f) {
-    BoxWithConstraints(modifier.background(Color.White)) {
+private fun ReaderPage(renderer: io.github.karlagathon.signumpdf.pdf.PageRenderer?, index: Int, geom: PageGeom, modifier: Modifier, filter: ColorFilter?, sharp: Float = 1f, fold: Float = 0f) {
+    BoxWithConstraints(if (fold == 0f) modifier.background(Color.White) else modifier) {
         // bounded: at most ~3000 px wide even when zoomed (memory)
         val step = if (sharp >= 1.8f) 2f else if (sharp >= 1.3f) 1.5f else 1f
         val wPx = (with(LocalDensity.current) { maxWidth.toPx() } * step).roundToInt().coerceIn(200, 3000)
@@ -349,7 +338,41 @@ private fun ReaderPage(renderer: io.github.karlagathon.signumpdf.pdf.PageRendere
         LaunchedEffect(renderer, index, wPx) {
             renderer?.render(index, wPx, (wPx * geom.height / geom.width.coerceAtLeast(1f)).roundToInt())?.let { bmp = it }
         }
-        bmp?.let { Image(it.asImageBitmap(), null, Modifier.fillMaxSize(), contentScale = ContentScale.Fit, colorFilter = filter) }
+        bmp?.let { bitmap ->
+            if (fold == 0f) {
+                Image(bitmap.asImageBitmap(), null, Modifier.fillMaxSize(), contentScale = ContentScale.Fit, colorFilter = filter)
+            } else {
+                val paint = remember(filter) {
+                    android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG or android.graphics.Paint.FILTER_BITMAP_FLAG)
+                        .apply { colorFilter = filter?.asAndroidColorFilter() }
+                }
+                androidx.compose.foundation.Canvas(Modifier.fillMaxSize()) {
+                    val columns = 24
+                    val amount = kotlin.math.abs(fold).coerceIn(0f, 1f)
+                    val fromLeft = fold > 0
+                    val foldWidth = (.28f + .72f * amount)
+                    val sheetWidth = (1f - amount).coerceAtLeast(.001f)
+                    val vertices = FloatArray((columns + 1) * 4)
+                    val shade = IntArray((columns + 1) * 2)
+                    for (row in 0..1) for (col in 0..columns) {
+                        val fraction = col.toFloat() / columns
+                        val u = if (fromLeft) fraction else 1 - fraction
+                        val bend = ((u - (1 - foldWidth)) / foldWidth).coerceIn(0f, 1f)
+                        val curve = kotlin.math.sin(bend * 1.57f)
+                        val x = u * sheetWidth - .18f * 4 * amount * (1 - amount) * curve * curve
+                        val lift = .055f * 4 * amount * (1 - amount) * curve
+                        val indexInMesh = row * (columns + 1) + col
+                        vertices[indexInMesh * 2] = size.width * if (fromLeft) x else 1 - x
+                        vertices[indexInMesh * 2 + 1] = size.height * if (row == 0) lift else 1 - lift
+                        val light = (255 - 105 * curve * kotlin.math.sin(amount * 3.14f)).roundToInt().coerceIn(0, 255)
+                        shade[indexInMesh] = 0xff000000.toInt() or (light * 0x010101)
+                    }
+                    drawIntoCanvas {
+                        it.nativeCanvas.drawBitmapMesh(bitmap, columns, 1, vertices, 0, shade, 0, paint)
+                    }
+                }
+            }
+        }
     }
 }
 

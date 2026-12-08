@@ -79,6 +79,8 @@ import androidx.compose.material.icons.automirrored.outlined.MenuBook
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.Description
 import androidx.compose.material.icons.outlined.DocumentScanner
+import androidx.compose.material.icons.outlined.AspectRatio
+import androidx.compose.material.icons.outlined.ZoomIn
 import androidx.compose.material.icons.outlined.Crop
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.Edit
@@ -145,6 +147,7 @@ enum class ScanKind { DOCUMENT, CARD, BOOK, WHITEBOARD, BUSINESS, PASSPORT }
  * the best bounded analysis resolution is refined against its native-resolution edges. */
 private fun detectCapturedPage(file: File, kind: ScanKind, fairScan: io.github.karlagathon.signumpdf.scan.FairScanModel? = null): OpenCvScanner.Detection {
     val profile = OpenCvScanner.Profile.valueOf(kind.name)
+    if (!OpenCvScanner.initialize()) return OpenCvScanner.Detection(null, OpenCvScanner.Quality.NO_BOUNDARY, null)
     var last = OpenCvScanner.Detection(null, OpenCvScanner.Quality.NO_BOUNDARY, null)
     var attemptedYolo = false
     for (maxSide in intArrayOf(2400, 1400, 900)) {
@@ -155,20 +158,13 @@ private fun detectCapturedPage(file: File, kind: ScanKind, fairScan: io.github.k
             val pixels = IntArray(sample.width * sample.height)
             sample.getPixels(pixels, 0, sample.width, 0, 0, sample.width, sample.height)
             val detected = OpenCvScanner.analyze(QuadDetector.luminance(pixels), sample.width, sample.height, pixels, profile, fairScan?.mask(pixels, sample.width, sample.height))
-            if (detected.corners != null) return detected
-            if (fairScan != null && !attemptedYolo) {
+            if (detected.corners != null && !detected.ambiguous) return detected
+            if (!attemptedYolo) {
                 attemptedYolo = true
-                YoloDocumentModel.region(App.appCtx, sample)?.let { region ->
-                    val cropped = IntArray(region.width * region.height)
-                    sample.getPixels(cropped, 0, region.width, region.left, region.top, region.width, region.height)
-                    val edges = OpenCvScanner.analyze(QuadDetector.luminance(cropped), region.width, region.height,
-                        cropped, profile, fairScan.mask(cropped, region.width, region.height))
-                    edges.corners?.let {
-                        return edges.copy(corners = region.toImage(it, sample.width, sample.height))
-                    }
-                }
+                YoloDocumentModel.refine(App.appCtx, sample, profile, fairScan)
+                    ?.takeUnless { it.ambiguous }?.let { return it }
             }
-            last = detected
+            if (last.corners == null || detected.corners != null) last = detected
         } finally { sample.recycle() }
     }
     return last
@@ -389,8 +385,12 @@ fun ScanScreen() {
                     }
                 }
                 val imported = withContext(Dispatchers.IO) {
-                    files.map { file ->
-                        ScanPage(file, filter = if (googleCapture) ScanFilter.ORIGINAL else ScanFilter.AUTO, kind = kind)
+                    io.github.karlagathon.signumpdf.scan.FairScanModel(ctx.applicationContext).use { model ->
+                        files.map { file ->
+                            val crop = if (googleCapture) null else detectCapturedPage(file, kind, model)
+                                .takeUnless { it.ambiguous }?.corners
+                            ScanPage(file, crop = crop ?: Perspective.FULL.copyOf(), filter = ScanFilter.AUTO, kind = kind)
+                        }
                     }
                 }
                 if (cardFront != null) {
@@ -667,7 +667,7 @@ fun ScanScreen() {
                     if (manual && (detection.corners == null || detection.ambiguous)) {
                         if (detection.ambiguous) Diagnostics.scanEvent(Diagnostics.ScanEvent.AMBIGUOUS_BOUNDARY)
                         val decision = kotlinx.coroutines.CompletableDeferred<FloatArray?>()
-                        cropReview = ScanPage(jpeg, kind = kind, recipe = 1, filter = ScanFilter.SCAN,
+                        cropReview = ScanPage(jpeg, kind = kind, recipe = 1, filter = ScanFilter.AUTO,
                             crop = detection.corners ?: Perspective.FULL.copyOf()) to decision
                         reviewedCrop = try { decision.await() } finally { cropReview = null }
                         if (reviewedCrop == null) {
@@ -700,7 +700,7 @@ fun ScanScreen() {
                     })
                     // next update: new pages start on Auto (Document or Colour, chosen per page)
                     val captureFilter = target?.let { pages[it].filter }
-                        ?: if (kind.idDocument || kind == ScanKind.BUSINESS) ScanFilter.ORIGINAL else ScanFilter.AUTO
+                        ?: ScanFilter.AUTO
                     val accepted = withContext(Dispatchers.IO) {
                         val refined = reviewedCrop ?: detection.corners?.let {
                             io.github.karlagathon.signumpdf.scan.CaptureEdges.refine(jpeg, it)
@@ -1557,11 +1557,24 @@ private fun CropScreen(p: ScanPage, onDone: (FloatArray) -> Unit, onCancel: () -
     BackHandler { onCancel() }
     Column(Modifier.fillMaxSize().background(Color.Black).windowInsetsPadding(WindowInsets.safeDrawing).testTag("scan_crop")) {
         Text(stringResource(R.string.scan_crop_title), color = Color.White, fontWeight = FontWeight.SemiBold, fontSize = 17.sp, modifier = Modifier.padding(14.dp))
-        // 1.2.7: three equal buttons that always fit the screen (no half-hidden "Slobodno ob…" at the edge)
-        Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            SButton(stringResource(R.string.crop_ratio), { zoomTool = false; proportional = true }, Modifier.weight(1f), selected = !zoomTool && proportional)
-            SButton(stringResource(R.string.crop_free), { zoomTool = false; proportional = false }, Modifier.weight(1f), selected = !zoomTool && !proportional)
-            SButton(stringResource(R.string.crop_zoom), { zoomTool = !zoomTool }, Modifier.weight(1f), selected = zoomTool)
+        Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+            listOf(
+                Triple(R.string.crop_ratio, Icons.Outlined.AspectRatio, !zoomTool && proportional),
+                Triple(R.string.crop_free, Icons.Outlined.Crop, !zoomTool && !proportional),
+                Triple(R.string.crop_zoom, Icons.Outlined.ZoomIn, zoomTool),
+            ).forEachIndexed { index, (label, icon, active) ->
+                Column(Modifier.weight(1f).clip(RoundedCornerShape(12.dp))
+                    .background(if (active) c.selectedFill else c.surface)
+                    .clickable(role = androidx.compose.ui.semantics.Role.Button) {
+                        zoomTool = index == 2
+                        if (!zoomTool) proportional = index == 0
+                    }.semantics { selected = active }.padding(horizontal = 2.dp, vertical = 7.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally) {
+                    Icon(icon, null, tint = if (active) c.accent else c.muted, modifier = Modifier.size(19.dp))
+                    Text(stringResource(label), color = if (active) c.accent else c.text,
+                        fontSize = 12.sp, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+                }
+            }
         }
         Box(Modifier.weight(1f).fillMaxWidth().clipToBounds().padding(20.dp)
             .pointerInput(zoomTool) {
@@ -1593,14 +1606,14 @@ private fun CropScreen(p: ScanPage, onDone: (FloatArray) -> Unit, onCancel: () -
                     if (box.width > 0) {
                         androidx.compose.foundation.Canvas(Modifier.fillMaxSize()) {
                             val pts = (0 until 4).map { Offset(q[it * 2] * size.width, q[it * 2 + 1] * size.height) }
-                            for (i in 0 until 4) drawLine(c.accent, pts[i], pts[(i + 1) % 4], 2.dp.toPx())
+                            for (i in 0 until 4) drawLine(c.accent, pts[i], pts[(i + 1) % 4], 1.25.dp.toPx())
+                            pts.forEach { drawCircle(c.accent, 4.dp.toPx(), it) }
                         }
                         for (k in 0 until 4) {
                             val x = q[k * 2] * box.width; val y = q[k * 2 + 1] * box.height
                             val r = with(density) { 24.dp.toPx() }
                             Box(
                                 Modifier.offset { IntOffset((x - r).roundToInt(), (y - r).roundToInt()) }.size(48.dp)
-                                    .background(c.accent.copy(alpha = 0.35f), CircleShape).border(2.dp, c.accent, CircleShape)
                                     .testTag("corner_$k")
                                     .pointerInput(k, proportional, box, zoomTool) {
                                         if (zoomTool) return@pointerInput
@@ -1625,10 +1638,7 @@ private fun CropScreen(p: ScanPage, onDone: (FloatArray) -> Unit, onCancel: () -
                                             val dy = d.y / box.height
                                             val previous = q.toFloatArray()
                                             val next = if (proportional) {
-                                                val xs = (0..3).map { q[it*2] }
-                                                val ys = (0..3).map { q[it*2+1] }
-                                                val rect = floatArrayOf(xs.min(),ys.min(), xs.max(),ys.min(), xs.max(),ys.max(), xs.min(),ys.max())
-                                                CropGeometry.resize(rect, k, dx, dy, b.width, b.height)
+                                                CropGeometry.resize(previous, k, dx, dy, b.width, b.height)
                                             } else previous.apply {
                                                 this[k*2] = (this[k*2]+dx).coerceIn(0f,1f)
                                                 this[k*2+1] = (this[k*2+1]+dy).coerceIn(0f,1f)
@@ -1655,7 +1665,9 @@ private fun CropScreen(p: ScanPage, onDone: (FloatArray) -> Unit, onCancel: () -
                     edgeScope.launch {
                         try {
                             val d = withContext(Dispatchers.IO) {
-                                detectCapturedPage(p.file, p.kind).corners?.let {
+                                io.github.karlagathon.signumpdf.scan.FairScanModel(App.appCtx).use { model ->
+                                    detectCapturedPage(p.file, p.kind, model).corners
+                                }?.let {
                                     io.github.karlagathon.signumpdf.scan.CaptureEdges.refine(p.file, it)
                                 }
                             }
@@ -1688,7 +1700,7 @@ private fun CropScreen(p: ScanPage, onDone: (FloatArray) -> Unit, onCancel: () -
         }
         Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             SButton(stringResource(R.string.cancel), onCancel, Modifier.weight(1f).heightIn(min = 52.dp))
-            SButton(stringResource(R.string.apply), { onDone(q.toFloatArray()) }, Modifier.weight(1f).heightIn(min = 52.dp).testTag("crop_apply"), outlined = false, enabled = !detectingEdges)
+            SButton(stringResource(R.string.apply), { onDone(q.toFloatArray()) }, Modifier.weight(1f).heightIn(min = 52.dp).testTag("crop_apply"), primary = true, enabled = !detectingEdges)
         }
     }
 }

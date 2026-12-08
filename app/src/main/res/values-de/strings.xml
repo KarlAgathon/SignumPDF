@@ -1548,4 +1548,6 @@
     <string name="scan_shared_copies_remain">Bereits geteilte Kopien bleiben verfügbar.</string>
     <string name="scan_next_page">Zur nächsten Seite wechseln</string>
     <string name="scan_edit_enhance">Bearbeiten und verbessern</string>
+    <string name="cam_flash_auto">Automatisches Blitzlicht</string>
+    <string name="cam_flash_off">Blitz aus</string>
 </resources>

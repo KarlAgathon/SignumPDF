@@ -1548,4 +1548,6 @@
     <string name="scan_shared_copies_remain">Udostępnione kopie pozostają dostępne.</string>
     <string name="scan_next_page">Przejdź do następnej strony</string>
     <string name="scan_edit_enhance">Edytuj i popraw</string>
+    <string name="cam_flash_auto">Automatyczna lampa błyskowa</string>
+    <string name="cam_flash_off">Lampa błyskowa wyłączona</string>
 </resources>

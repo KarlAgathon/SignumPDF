@@ -1548,4 +1548,6 @@
     <string name="scan_shared_copies_remain">Већ подељене копије остају доступне.</string>
     <string name="scan_next_page">Пређите на следећу страницу</string>
     <string name="scan_edit_enhance">Уреди и побољшај</string>
+    <string name="cam_flash_auto">Аутоматски блиц</string>
+    <string name="cam_flash_off">Блиц искључен</string>
 </resources>

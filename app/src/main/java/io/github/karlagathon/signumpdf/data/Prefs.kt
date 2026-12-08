@@ -249,11 +249,14 @@ object Prefs {
     var scanFiltersSeen: Boolean
         get() = sp.getBoolean("scan_filters_seen", false)
         set(v) { sp.edit().putBoolean("scan_filters_seen", v).apply() }
+    var scanFlashMode: Int
+        get() = sp.getInt("scan_flash_mode", 0).coerceIn(0, 2)
+        set(value) { sp.edit().putInt("scan_flash_mode", value).apply() }
+
     internal var scannerSelection: io.github.karlagathon.signumpdf.scan.ScannerSelection
         get() = io.github.karlagathon.signumpdf.scan.ScannerSelection.entries
             .firstOrNull { it.name == sp.getString("scanner_selection", null) }
-            ?: if (scanSmart) io.github.karlagathon.signumpdf.scan.ScannerSelection.SMART
-            else io.github.karlagathon.signumpdf.scan.ScannerSelection.ALWAYS_ASK
+            ?: io.github.karlagathon.signumpdf.scan.ScannerSelection.SMART
         set(value) { sp.edit().putString("scanner_selection", value.name).apply() }
 
     var scanShakeTolerant: Boolean
