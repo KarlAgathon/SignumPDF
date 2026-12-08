@@ -122,22 +122,46 @@ fun SignumTopBar(
  * PREMIUM is a visual label only (no tier, no purchase).
  */
 @Composable
-fun Wordmark(modifier: Modifier = Modifier) {
+fun Wordmark(modifier: Modifier = Modifier, showVersion: Boolean = false) {
     val c = LocalSignum.current
     Box(modifier) {
-        Column(Modifier.width(IntrinsicSize.Max).semantics(mergeDescendants = true) {}) {
-            Row(Modifier.testTag("wordmark_line1"), verticalAlignment = Alignment.CenterVertically) {
-                Text("Signum", color = c.text, fontSize = 24.sp, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false)
-                Spacer(Modifier.width(6.dp))
-                Box(
-                    Modifier.border(1.5.dp, c.brandRed, RoundedCornerShape(5.dp)).padding(horizontal = 5.dp, vertical = 1.dp)
-                ) { Text("PDF", color = c.brandRed, fontSize = 14.sp, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false) }
+        androidx.compose.ui.layout.Layout(content = {
+            Column(Modifier.width(IntrinsicSize.Max).semantics(mergeDescendants = true) {}) {
+                Row(Modifier.testTag("wordmark_line1"), verticalAlignment = Alignment.CenterVertically) {
+                    Text("Signum", color = c.text, fontSize = 24.sp, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false)
+                    Spacer(Modifier.width(6.dp))
+                    Box(
+                        Modifier.border(1.5.dp, c.brandRed, RoundedCornerShape(5.dp)).padding(horizontal = 5.dp, vertical = 1.dp)
+                    ) { Text("PDF", color = c.brandRed, fontSize = 14.sp, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false) }
+                }
+                Row(Modifier.fillMaxWidth().testTag("premium_line"), verticalAlignment = Alignment.CenterVertically) {
+                    Box(Modifier.weight(1f).height(1.dp).background(c.accent))
+                    Text("PREMIUM", color = c.accent, fontSize = 11.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 1.5.sp,
+                        maxLines = 1, softWrap = false, modifier = Modifier.padding(horizontal = 6.dp))
+                    Box(Modifier.weight(1f).height(1.dp).background(c.accent))
+                }
             }
-            Row(Modifier.fillMaxWidth().testTag("premium_line"), verticalAlignment = Alignment.CenterVertically) {
-                Box(Modifier.weight(1f).height(1.dp).background(c.accent))
-                Text("PREMIUM", color = c.accent, fontSize = 11.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 1.5.sp,
-                    maxLines = 1, softWrap = false, modifier = Modifier.padding(horizontal = 6.dp))
-                Box(Modifier.weight(1f).height(1.dp).background(c.accent))
+            if (showVersion) Text("ver. ${io.github.karlagathon.signumpdf.BuildConfig.VERSION_NAME}",
+                color = c.muted, fontSize = 9.sp, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.testTag("wordmark_version"))
+        }) { children, constraints ->
+            val brand = children[0].measure(constraints)
+            val gap = 6.dp.roundToPx()
+            val remaining = constraints.maxWidth - brand.width - gap
+            val version = children.getOrNull(1)?.takeIf { remaining > 0 }?.measure(
+                constraints.copy(minWidth = 0, maxWidth = remaining, minHeight = 0, maxHeight = brand.height)
+            )
+            layout(brand.width + if (version == null) 0 else gap + version.width, brand.height) {
+                brand.placeRelative(0, 0)
+                if (version != null) {
+                    val baseline = brand[androidx.compose.ui.layout.LastBaseline]
+                    val labelBaseline = version[androidx.compose.ui.layout.LastBaseline]
+                    val top = if (baseline == androidx.compose.ui.layout.AlignmentLine.Unspecified ||
+                        labelBaseline == androidx.compose.ui.layout.AlignmentLine.Unspecified) {
+                        brand.height - version.height
+                    } else (baseline - labelBaseline).coerceIn(0, brand.height - version.height)
+                    version.placeRelative(brand.width + gap, top)
+                }
             }
         }
     }

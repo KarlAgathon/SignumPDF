@@ -105,6 +105,11 @@ class Release111Test {
         rule.waitUntil(15_000) { rule.onAllNodesWithTag("premium_line", useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty() }
         val l1 = bounds(rule.onNodeWithTag("wordmark_line1", useUnmergedTree = true))
         val l2 = bounds(rule.onNodeWithTag("premium_line", useUnmergedTree = true))
+        val version = rule.onNodeWithTag("wordmark_version", useUnmergedTree = true)
+        version.assertTextEquals("ver. ${BuildConfig.VERSION_NAME}")
+        val versionBounds = bounds(version)
+        assertTrue("Version follows the right gold line", versionBounds.left >= l2.right &&
+            versionBounds.left - l2.right <= 8 * density && versionBounds.center.y in l2.top..l2.bottom)
         shot("40_premium_header")
         assertTrue("PREMIUM line must not be wider than the logo ($l2 vs $l1)", l2.width <= l1.width + 2f)
         assertTrue("left edges aligned ($l2 vs $l1)", abs(l2.left - l1.left) <= 2f)

@@ -237,7 +237,7 @@ fun HomeScreen() {
         if (tab == 0) Column(Modifier.weight(1f)) {
             Column(Modifier.windowInsetsPadding(WindowInsets.statusBars)) {
                 Row(Modifier.fillMaxWidth().height(60.dp).padding(start = Dims.margin, end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Wordmark(Modifier.weight(1f))
+                    Wordmark(Modifier.weight(1f), showVersion = true)
                     IconButton(onClick = { searching = !searching; query = "" }) {
                         Icon(if (searching) Icons.Outlined.Close else Icons.Outlined.Search, stringResource(R.string.search), tint = c.text)
                     }
