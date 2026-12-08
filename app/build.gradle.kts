@@ -59,6 +59,9 @@ android {
         }
         getByName("debug") {
             applicationIdSuffix = ".debug"
+            if (providers.gradleProperty("signumEmulatorTarget").orNull == "true") {
+                ndk.abiFilters.add("x86_64")
+            }
             buildConfigField("boolean", "OWNER_SIGNED", "false")
             buildConfigField("boolean", "SCAN_BASE_EXPERIMENT", (project.findProperty("signumScanBase") == "true").toString())
         }

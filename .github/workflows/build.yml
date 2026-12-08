@@ -409,7 +409,7 @@ jobs:
         working-directory: baseline-1211
         run: echo 'c2a2ff7daa21eb82ede28e5933e0bb1ca580f1681c571ba756fa545a3d4f7c19  SIGNUM-PDF-v1.2.11-TEST.apk' | sha256sum -c
       - name: Build test APKs
-        run: bash ./gradlew assembleDebug assembleDebugAndroidTest --no-daemon --stacktrace --max-workers=2 -Pandroid.injected.build.abi=x86_64
+        run: bash ./gradlew assembleDebug assembleDebugAndroidTest --no-daemon --stacktrace --max-workers=2 -PsignumEmulatorTarget=true
       - name: Run on emulator (API 34, x86_64)
         if: runner.os == 'Linux'
         uses: reactivecircus/android-emulator-runner@v2
