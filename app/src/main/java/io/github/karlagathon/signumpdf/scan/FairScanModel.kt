@@ -17,8 +17,9 @@ import kotlin.math.roundToInt
  * One optional, offline interpreter per SIGNUM camera session.
  * The separately provisioned model is FairScan v1.2.0 by the FairScan authors (GPL-3.0).
  */
-internal class FairScanModel(context: Context) : AutoCloseable {
+internal class FairScanModel(private val context: Context) : AutoCloseable {
     private val source = modelFile(context)
+    private val hasBundledModel by lazy { bundled(context) }
     private var interpreter: Interpreter? = null
     private var attemptedAt = Long.MIN_VALUE
     private var closed = false
@@ -33,12 +34,13 @@ internal class FairScanModel(context: Context) : AutoCloseable {
         val start = android.os.SystemClock.elapsedRealtime()
         return try {
             if (interpreter == null) {
-                if (!source.isFile) return null
-                val modified = source.lastModified()
+                if (!source.isFile && !hasBundledModel) return null
+                val modified = if (hasBundledModel) Long.MIN_VALUE + 1 else source.lastModified()
                 if (attemptedAt == modified) return null
                 attemptedAt = modified
                 val model = try {
-                    AtomicFile(source).openRead().use { it.readNBytesCompat() }
+                    if (hasBundledModel) context.assets.open(ASSET).use { it.readNBytesCompat() }
+                    else AtomicFile(source).openRead().use { it.readNBytesCompat() }
                 } catch (_: IllegalArgumentException) {
                     return null
                 }
@@ -109,7 +111,11 @@ internal class FairScanModel(context: Context) : AutoCloseable {
         private fun valid(bytes: ByteArray): Boolean =
             MessageDigest.getInstance("SHA-256").digest(bytes).joinToString("") { "%02x".format(it) } == SHA256
 
-        fun installed(context: Context): Boolean = modelFile(context).isFile
+        private const val ASSET = "models/fairscan-v1.2.0.tflite"
+        private fun bundled(context: Context): Boolean =
+            context.assets.list("models")?.contains("fairscan-v1.2.0.tflite") == true
+
+        fun installed(context: Context): Boolean = bundled(context) || modelFile(context).isFile
 
         fun provision(context: Context, uri: Uri) {
             val bytes = requireNotNull(context.contentResolver.openInputStream(uri)).use { it.readNBytesCompat() }
@@ -121,7 +127,7 @@ internal class FairScanModel(context: Context) : AutoCloseable {
 
         /** The upstream publisher delivers the separate model. The installed copy is private. */
         fun prepare(context: Context) = synchronized(downloadLock) {
-            if (android.os.SystemClock.elapsedRealtime() < retryAfter) return@synchronized
+            if (bundled(context) || android.os.SystemClock.elapsedRealtime() < retryAfter) return@synchronized
             val installed = runCatching { AtomicFile(modelFile(context)).openRead().use { valid(it.readNBytesCompat()) } }
                 .getOrDefault(false)
             if (installed) return@synchronized

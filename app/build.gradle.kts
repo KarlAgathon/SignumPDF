@@ -12,7 +12,7 @@ android {
         applicationId = "io.github.karlagathon.signumpdf"
         minSdk = 26
         targetSdk = 35
-        versionCode = 32
+        versionCode = 33
         versionName = "1.3.0"
         buildConfigField("boolean", "DIAGNOSTICS_INVITE", (project.findProperty("signumDiagnosticsInvite") == "true").toString())
         // 1.2.3 Smart Update: a public HTTPS manifest chosen by the owner (no token, no source code); empty = not set up
@@ -62,6 +62,10 @@ android {
             buildConfigField("boolean", "OWNER_SIGNED", "false")
             buildConfigField("boolean", "SCAN_BASE_EXPERIMENT", (project.findProperty("signumScanBase") == "true").toString())
         }
+    }
+    // A private debug build can use locally authorised offline weights without shipping them in release artifacts.
+    providers.gradleProperty("privateScanModelAssetsDir").orNull?.let { assetsPath ->
+        sourceSets.getByName("debug").assets.srcDir(file(assetsPath))
     }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17

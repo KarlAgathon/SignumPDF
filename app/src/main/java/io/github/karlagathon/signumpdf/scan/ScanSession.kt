@@ -16,8 +16,8 @@ enum class ScannerProvider { GOOGLE, SIGNUM }
 internal enum class ScannerSelection(val preferred: ScannerProvider? = null) {
     ALWAYS_ASK, SMART, SIGNUM(ScannerProvider.SIGNUM), GOOGLE(ScannerProvider.GOOGLE);
 
-    fun resolve(identityDocument: Boolean): ScannerProvider? =
-        preferred ?: ScannerProvider.GOOGLE.takeIf { this == SMART && identityDocument }
+    fun recommendation(identityDocument: Boolean): ScannerProvider? =
+        ScannerProvider.GOOGLE.takeIf { this == SMART && identityDocument }
 }
 
 object ScanSession {

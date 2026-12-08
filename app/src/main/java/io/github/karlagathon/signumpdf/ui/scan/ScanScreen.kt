@@ -13,6 +13,7 @@ import io.github.karlagathon.signumpdf.scan.CropGeometry
 import io.github.karlagathon.signumpdf.scan.OpenCvScanner
 import io.github.karlagathon.signumpdf.scan.ScannerProvider
 import io.github.karlagathon.signumpdf.scan.ScannerSelection
+import io.github.karlagathon.signumpdf.scan.YoloDocumentModel
 import io.github.karlagathon.signumpdf.data.Prefs
 import io.github.karlagathon.signumpdf.ui.components.CategoryRow
 import androidx.compose.ui.semantics.semantics
@@ -145,6 +146,7 @@ enum class ScanKind { DOCUMENT, CARD, BOOK, WHITEBOARD, BUSINESS, PASSPORT }
 private fun detectCapturedPage(file: File, kind: ScanKind, fairScan: io.github.karlagathon.signumpdf.scan.FairScanModel? = null): OpenCvScanner.Detection {
     val profile = OpenCvScanner.Profile.valueOf(kind.name)
     var last = OpenCvScanner.Detection(null, OpenCvScanner.Quality.NO_BOUNDARY, null)
+    var attemptedYolo = false
     for (maxSide in intArrayOf(2400, 1400, 900)) {
         val sample = PdfTools.loadBitmapOriented(file.path, maxSide)
             ?: throw IllegalArgumentException("Invalid capture image")
@@ -154,6 +156,18 @@ private fun detectCapturedPage(file: File, kind: ScanKind, fairScan: io.github.k
             sample.getPixels(pixels, 0, sample.width, 0, 0, sample.width, sample.height)
             val detected = OpenCvScanner.analyze(QuadDetector.luminance(pixels), sample.width, sample.height, pixels, profile, fairScan?.mask(pixels, sample.width, sample.height))
             if (detected.corners != null) return detected
+            if (fairScan != null && !attemptedYolo) {
+                attemptedYolo = true
+                YoloDocumentModel.region(App.appCtx, sample)?.let { region ->
+                    val cropped = IntArray(region.width * region.height)
+                    sample.getPixels(cropped, 0, region.width, region.left, region.top, region.width, region.height)
+                    val edges = OpenCvScanner.analyze(QuadDetector.luminance(cropped), region.width, region.height,
+                        cropped, profile, fairScan.mask(cropped, region.width, region.height))
+                    edges.corners?.let {
+                        return edges.copy(corners = region.toImage(it, sample.width, sample.height))
+                    }
+                }
+            }
             last = detected
         } finally { sample.recycle() }
     }
@@ -482,10 +496,9 @@ fun ScanScreen() {
             }
     }
 
-    val initialKind = scanFormatKind()
     LaunchedEffect(Unit) {
         if (chooser && pages.isEmpty() && !reviewRecovery && provider == null) {
-            val automatic = Prefs.scannerSelection.resolve(initialKind == ScanKind.CARD || initialKind == ScanKind.PASSPORT)
+            val automatic = Prefs.scannerSelection.preferred
             if (automatic != null) {
                 provider = automatic
                 chooser = false
@@ -507,6 +520,14 @@ fun ScanScreen() {
         }, stringResource(R.string.scanner_google), {
             googlePrompt = false
             capture(replacement, googleBack, confirmedGoogle = true)
+        }, extraLabel = stringResource(R.string.scanner_internal), onExtra = {
+            val target = replacement
+            val firstSide = googleBack
+            googlePrompt = false
+            googleBack = null
+            provider = ScannerProvider.SIGNUM
+            scanKind = googleKind
+            capture(target, firstSide, askMode = false)
         }) {
             Hint(stringResource(when {
                 googleBack != null -> R.string.scan_card_back
@@ -556,18 +577,18 @@ fun ScanScreen() {
                 modifier = Modifier.fillMaxWidth(), textAlign = androidx.compose.ui.text.style.TextAlign.Center)
             DualScannerCard(R.drawable.ic_scanner_signum, stringResource(R.string.scanner_internal),
                 stringResource(R.string.scanner_internal_sub), "scanner_signum", stringResource(R.string.scanner_beta)) { select(ScannerProvider.SIGNUM) }
+            val kind = scanFormatKind()
+            val recommended = Prefs.scannerSelection.recommendation(kind.idDocument)
             DualScannerCard(R.drawable.ic_scanner_camera, stringResource(R.string.scanner_google),
-                stringResource(R.string.scanner_google_subtitle), "scanner_google") { select(ScannerProvider.GOOGLE) }
+                stringResource(R.string.scanner_google_subtitle), "scanner_google",
+                if (recommended == ScannerProvider.GOOGLE) stringResource(R.string.scanner_smart) else null) { select(ScannerProvider.GOOGLE) }
             if (Prefs.scannerSelection == ScannerSelection.SMART) {
                 ScanLayoutChip(true) { layoutDialog = true }
             }
             io.github.karlagathon.signumpdf.ui.components.SwitchRow(
                 stringResource(R.string.scanner_remember), null, rememberScanner) { rememberScanner = it }
         }
-        if (layoutDialog) ScanLayoutDialog(onApplied = {
-            if (Prefs.scannerSelection == ScannerSelection.SMART &&
-                (scanFormatKind() == ScanKind.CARD || scanFormatKind() == ScanKind.PASSPORT)) select(ScannerProvider.GOOGLE)
-        }) { layoutDialog = false }
+        if (layoutDialog) ScanLayoutDialog { layoutDialog = false }
         return
     }
     if (modeChooser) {
@@ -1365,7 +1386,7 @@ private fun FormatRow(icon: androidx.compose.ui.graphics.vector.ImageVector, tit
 }
 
 @Composable
-private fun ScanLayoutDialog(onApplied: () -> Unit = {}, close: () -> Unit) {
+private fun ScanLayoutDialog(close: () -> Unit) {
     val colors = LocalSignum.current
     val now = scanLayout()
     var paper by remember { mutableStateOf(now.paper) }
@@ -1375,7 +1396,7 @@ private fun ScanLayoutDialog(onApplied: () -> Unit = {}, close: () -> Unit) {
     val rare = listOf(PdfTools.Paper.A3, PdfTools.Paper.A5, PdfTools.Paper.LETTER, PdfTools.Paper.LEGAL)
     var more by remember { mutableStateOf(now.paper in rare) }
     SignumDialog(stringResource(R.string.scan_layout_title), close, stringResource(R.string.apply), {
-        io.github.karlagathon.signumpdf.data.Prefs.putScanLayout(paper.name, orientation.name, margin, real.name); close(); onApplied()
+        io.github.karlagathon.signumpdf.data.Prefs.putScanLayout(paper.name, orientation.name, margin, real.name); close()
     }) {
         // 1.2.7: Automatic first, then the everyday choices; rare paper sizes behind "More sizes"
         fun page(p: PdfTools.Paper) { paper = p; real = PdfTools.RealSize.FIT }

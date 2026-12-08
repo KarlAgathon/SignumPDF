@@ -8,6 +8,33 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class ScannerBuild30Test {
+    @Test fun smartRecommendsGoogleWithoutStartingItForAnId() {
+        val smart = io.github.karlagathon.signumpdf.scan.ScannerSelection.SMART
+        assertNull(smart.preferred)
+        assertEquals(io.github.karlagathon.signumpdf.scan.ScannerProvider.GOOGLE, smart.recommendation(true))
+        assertNull(smart.recommendation(false))
+    }
+
+    @Test fun yoloRegionAccountsForLetterboxPaddingAndRemapsEdges() {
+        val count = 18_900
+        val output = FloatArray(count * 5)
+        val yolo = io.github.karlagathon.signumpdf.scan.YoloDocumentModel
+        assertNull(yolo.regionFromOutput(output, 1200, 600))
+        output[5] = 480f
+        output[5 + count] = 480f
+        output[5 + 2 * count] = 400f
+        output[5 + 3 * count] = 200f
+        output[5 + 4 * count] = .9f
+        val roi = requireNotNull(yolo.regionFromOutput(output, 1200, 600))
+        assertEquals(275, roi.left)
+        assertEquals(137, roi.top)
+        assertEquals(925, roi.right)
+        assertEquals(463, roi.bottom)
+        val corners = roi.toImage(floatArrayOf(0f, 0f, 1f, 0f, 1f, 1f, 0f, 1f), 1200, 600)
+        assertEquals(275f / 1199, corners[0], 0.0001f)
+        assertEquals(462f / 599, corners[5], 0.0001f)
+    }
+
     @Test fun rgbNormalizationAndBilinearCoordinates() {
         val src = intArrayOf(0xff0000, 0x00ff00, 0x0000ff, 0xffffff)
         val pixels = IntArray(FairScanInput.PIXELS)

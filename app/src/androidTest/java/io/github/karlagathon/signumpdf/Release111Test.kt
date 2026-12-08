@@ -287,6 +287,31 @@ class Release111Test {
         }
     }
 
+    @Test fun smartIdModeStillLetsTheUserChooseSignum() {
+        val oldSelection = Prefs.scannerSelection
+        val oldLayout = io.github.karlagathon.signumpdf.ui.scan.scanLayout()
+        try {
+            ui {
+                ScanSession.clear(ctx)
+                App.home()
+                Prefs.scannerSelection = io.github.karlagathon.signumpdf.scan.ScannerSelection.SMART
+                Prefs.putScanLayout("ID_CARD", "AUTO", 24f, "ID_CARD")
+                App.go(Screen.Scan)
+            }
+            rule.waitUntil(10_000) { rule.onAllNodesWithTag("scanner_signum").fetchSemanticsNodes().isNotEmpty() }
+            rule.onNodeWithTag("scanner_google").assertExists()
+            rule.onNodeWithTag("scanner_signum").performClick()
+            rule.onNodeWithTag("scan_single_mode").assertExists()
+        } finally {
+            ui {
+                App.home()
+                ScanSession.clear(ctx)
+                Prefs.scannerSelection = oldSelection
+                Prefs.putScanLayout(oldLayout.paper.name, oldLayout.orientation.name, oldLayout.marginPt, oldLayout.realSize.name)
+            }
+        }
+    }
+
     @Test fun protectedDraftReauthenticatesAndRestoresHistory() = kotlinx.coroutines.runBlocking {
         val root = File(ctx.filesDir, "drafts")
         val dir = File(root, java.util.UUID.randomUUID().toString()).apply { mkdirs() }
