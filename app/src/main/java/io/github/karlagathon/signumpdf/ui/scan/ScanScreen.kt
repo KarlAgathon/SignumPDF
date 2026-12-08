@@ -615,7 +615,7 @@ fun ScanScreen() {
                 if (pages.isEmpty()) { ScanSession.clear(ctx); App.back() }
             }, onGallery = { internalCamera = false; importImages.launch(arrayOf("image/*")) },
             onNoCamera = { Diagnostics.scanEvent(Diagnostics.ScanEvent.CAMERA_DENIED_OR_UNAVAILABLE); internalCamera = false; googleError = R.string.scanner_internal_failed },
-            onSkipBack = { backOf = null; internalCamera = false })
+            onSkipBack = { Diagnostics.scanEvent(Diagnostics.ScanEvent.REAR_SKIPPED); backOf = null; internalCamera = false })
         return
     }
 

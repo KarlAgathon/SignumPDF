@@ -178,6 +178,9 @@ fun CameraScan(
     // 1.2.8: fingerprint of the card's front — the back must look different
     var frontScene by remember { mutableStateOf<IntArray?>(null) }
     var backLooksDifferent by remember { mutableStateOf(false) }
+    // 1.2.10 build 29: the back side, decided on the rectified card (see CardSides)
+    val rearGate = remember { io.github.karlagathon.signumpdf.scan.RearSideGate() }
+    var rearState by remember { mutableStateOf(io.github.karlagathon.signumpdf.scan.RearSideGate.State.TURN_CARD) }
     val cardBackNow = rememberUpdatedState(cardBack)
     var burstShot by remember { mutableIntStateOf(0) }
     // 1.2.10: the visible 3-2-1 of 1.2.4 before every automatic capture is back (owner's decision 08.12.2026)
@@ -237,6 +240,8 @@ fun CameraScan(
                 if (accepted.value(best, shotKind, manual, blurry, seen)) {
                     capturedFlash = android.os.SystemClock.elapsedRealtime()
                     if (shotKind.idDocument && !wasBack) { frontScene = capturedScene; backLooksDifferent = false }
+                    if (shotKind.idDocument) { rearGate.reset(); rearState = rearGate.state }
+                    if (shotKind.idDocument && wasBack) Diagnostics.scanEvent(Diagnostics.ScanEvent.REAR_CAPTURED)
                     capturedScene?.let {
                         pageTurn.captured(it)
                         Diagnostics.scanEvent(Diagnostics.ScanEvent.DUPLICATE_WAIT)
@@ -382,10 +387,19 @@ fun CameraScan(
                                             val idDoc = kindNow.value.idDocument
                                             // an ID document is never captured twice: the next picture needs the card turned over
                                             // (clearly different) or taken away; hand shake never counts as "a new page"
-                                            val turned = !cardBackNow.value || frontScene == null ||
-                                                io.github.karlagathon.signumpdf.scan.PageTurnCapture.clearlyDifferent(scene, frontScene)
-                                            if (cardBackNow.value) backLooksDifferent = turned && scene != null
-                                            val ready = turned && (if (continuousNow.value || idDoc) pageTurn.canCapture(scene, stable, !idDoc && moved > 0.035f) else stable)
+                                            val ready = if (cardBackNow.value && idDoc && frontScene != null) {
+                                                // 1.2.10 build 29: the back — only a really different side, steady, 3 frames in a row
+                                                val before = rearState
+                                                val st2 = rearGate.feed(scene, frontScene, stable, now)
+                                                rearState = st2
+                                                if (st2 != before) Diagnostics.scanEvent(when (st2) {
+                                                    io.github.karlagathon.signumpdf.scan.RearSideGate.State.TURN_CARD -> Diagnostics.ScanEvent.REAR_SAME_SIDE
+                                                    io.github.karlagathon.signumpdf.scan.RearSideGate.State.UNSURE -> Diagnostics.ScanEvent.REAR_UNSURE
+                                                    else -> Diagnostics.ScanEvent.REAR_OTHER_SIDE
+                                                })
+                                                backLooksDifferent = st2 != io.github.karlagathon.signumpdf.scan.RearSideGate.State.TURN_CARD
+                                                st2 == io.github.karlagathon.signumpdf.scan.RearSideGate.State.READY
+                                            } else if (continuousNow.value || idDoc) pageTurn.canCapture(scene, stable, !idDoc && moved > 0.035f) else stable
                                             val armed = autoNow.value && ready && now > cooldown && sm != null && !capturing && !finishing
                                             val (n, fire) = countdown.update(now, armed)
                                             countdownN = n
@@ -454,7 +468,10 @@ fun CameraScan(
                     burstShot > 0 -> R.string.cam_capturing
                     justCaptured && !cardBack -> -1
                     // next update: the back of an ID card — a clear "turn the card over"; it is captured by itself
-                    cardBack && !capturing && (quad == null || pageTurn.waiting) -> R.string.scan_card_turn
+                    // 1.2.10 build 29: one status for the back — turn it / found, hold still / unsure, take it by hand
+                    cardBack && !capturing && rearState == io.github.karlagathon.signumpdf.scan.RearSideGate.State.UNSURE -> R.string.cam_tap
+                    cardBack && !capturing && quad != null && backLooksDifferent -> R.string.cam_hold
+                    cardBack && !capturing -> R.string.scan_card_turn
                     !capturing && pageTurn.waiting && auto -> R.string.scan_turn_page
                     capturing -> R.string.cam_capturing
                     !auto -> R.string.cam_tap
@@ -475,20 +492,18 @@ fun CameraScan(
                     .testTag("scan_countdown"), contentAlignment = Alignment.Center) {
                     Text(shownCount.toString(), color = c.accent, fontSize = 64.sp, fontWeight = FontWeight.Bold)
                 }
-                if (shownCount == null || kind.idDocument) Text(hintText, color = Color.White, fontSize = 19.sp, fontWeight = FontWeight.SemiBold, textAlign = androidx.compose.ui.text.style.TextAlign.Center,
-                    style = androidx.compose.ui.text.TextStyle(lineBreak = androidx.compose.ui.text.style.LineBreak.Heading, hyphens = androidx.compose.ui.text.style.Hyphens.None),
-                    modifier = Modifier.align(if (kind.idDocument) Alignment.TopCenter else Alignment.Center).padding(top = if (kind.idDocument) 14.dp else 0.dp, start = 16.dp, end = 16.dp)
-                        .background(Color(0xB0000000), RoundedCornerShape(22.dp)).padding(horizontal = 20.dp, vertical = 12.dp).testTag("cam_hint"))
-                // 1.2.8: after the front, a big unmistakable "turn the card over" until the other side is really in view
-                if (cardBack && !capturing && burstShot == 0 && !backLooksDifferent) Column(
-                    Modifier.align(Alignment.Center).padding(24.dp).background(Color(0xD0000000), RoundedCornerShape(24.dp))
-                        .padding(horizontal = 28.dp, vertical = 22.dp).testTag("cam_turn_card"),
-                    horizontalAlignment = Alignment.CenterHorizontally) {
-                    Icon(Icons.Outlined.Flip, null, tint = c.accent, modifier = Modifier.size(64.dp))
-                    Text(stringResource(R.string.scan_card_turn), color = Color.White, fontSize = 24.sp, fontWeight = FontWeight.SemiBold,
-                        textAlign = androidx.compose.ui.text.style.TextAlign.Center, modifier = Modifier.padding(top = 10.dp),
-                        style = androidx.compose.ui.text.TextStyle(lineBreak = androidx.compose.ui.text.style.LineBreak.Heading, hyphens = androidx.compose.ui.text.style.Hyphens.None))
+                if (shownCount == null || kind.idDocument) Row(
+                    Modifier.align(if (kind.idDocument) Alignment.TopCenter else Alignment.Center).padding(top = if (kind.idDocument) 14.dp else 0.dp, start = 16.dp, end = 16.dp)
+                        .background(Color(0xB0000000), RoundedCornerShape(22.dp)).padding(horizontal = 20.dp, vertical = 12.dp).testTag("cam_hint"),
+                    verticalAlignment = Alignment.CenterVertically) {
+                    if (hint == R.string.scan_card_turn) Icon(Icons.Outlined.Flip, null, tint = c.accent,
+                        modifier = Modifier.padding(end = 10.dp).size(28.dp).testTag("cam_turn_card"))
+                    Text(hintText, color = Color.White, fontSize = 19.sp, fontWeight = FontWeight.SemiBold, textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                        style = androidx.compose.ui.text.TextStyle(lineBreak = androidx.compose.ui.text.style.LineBreak.Heading, hyphens = androidx.compose.ui.text.style.Hyphens.None),
+                        modifier = Modifier.weight(1f, fill = false))
                 }
+                // 1.2.10 build 29: the big central "turn the card over" box covered the card; the instruction is now the
+                // compact status above the frame (with the flip icon), so the card and its corners stay visible
                 // 1.2.7: an ID card without a back side to scan
                 if (cardBack && !capturing) io.github.karlagathon.signumpdf.ui.components.SButton(stringResource(R.string.scan_card_skip_back), onSkipBack,
                     Modifier.align(Alignment.BottomCenter).padding(bottom = 18.dp).testTag("cam_skip_back"))

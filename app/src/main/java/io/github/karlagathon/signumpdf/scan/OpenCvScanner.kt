@@ -102,6 +102,9 @@ internal object OpenCvScanner {
             var best = 0.0
             var winner: FloatArray? = null
             val scored = ArrayList<Pair<FloatArray, Double>>()
+            // 1.2.10 build 29: ID card / passport / business card — see [CardBoundary]
+            val idLike = profile == Profile.CARD || profile == Profile.BUSINESS || profile == Profile.PASSPORT
+            val idCandidates = ArrayList<CardBoundary.Candidate>()
             val minDimension = min(w,h).toDouble()
             val band = (minDimension*0.016).coerceIn(3.0,24.0)
             fun value(channel: ByteArray, x: Double, y: Double): Int =
@@ -116,10 +119,29 @@ internal object OpenCvScanner {
                     val curve = c.keep(MatOfPoint2f(*contour.toArray()))
                     val poly = c.keep(MatOfPoint2f())
                     val perimeter = Imgproc.arcLength(curve,true)
+                    val polygons = ArrayList<Array<Point>>()
                     for (epsilon in doubleArrayOf(0.012,0.022,0.035,0.048)) {
                         Imgproc.approxPolyDP(curve,poly,perimeter*epsilon,true)
-                        val points = poly.toArray()
-                        if (points.size != 4) continue
+                        val found = poly.toArray()
+                        if (found.size == 4) polygons.add(found)
+                        else if (idLike && found.size in 5..6) polygons.addAll(CardBoundary.complete(found.map { doubleArrayOf(it.x,it.y) }).map { r -> Array(4) { Point(r[it][0],r[it][1]) } })
+                    }
+                    if (idLike) {
+                        // the printed header, a photo box or a finger can cut a card corner off the contour: its
+                        // convex hull still follows the card's outline
+                        val hullIndex = c.keep(MatOfInt())
+                        Imgproc.convexHull(contour,hullIndex)
+                        val all = contour.toArray()
+                        val hull = c.keep(MatOfPoint2f(*hullIndex.toArray().map { Point(all[it].x,all[it].y) }.toTypedArray()))
+                        val hullPerimeter = Imgproc.arcLength(hull,true)
+                        for (epsilon in doubleArrayOf(0.02,0.035,0.05)) {
+                            Imgproc.approxPolyDP(hull,poly,hullPerimeter*epsilon,true)
+                            val found = poly.toArray()
+                            if (found.size == 4) { polygons.add(found); break }
+                            if (found.size in 5..6) polygons.addAll(CardBoundary.complete(found.map { doubleArrayOf(it.x,it.y) }).map { r -> Array(4) { Point(r[it][0],r[it][1]) } })
+                        }
+                    }
+                    for (points in polygons) {
                         val cx = points.map { it.x }.average()
                         val cy = points.map { it.y }.average()
                         val ring = points.sortedBy { atan2(it.y-cy,it.x-cx) }
@@ -166,7 +188,7 @@ internal object OpenCvScanner {
                             for (step in 1..13) {
                                 val t=step/14.0
                                 val x=a.x+(b.x-a.x)*t; val y=a.y+(b.y-a.y)*t
-                                if (weak) {
+                                if (weak || idLike) {
                                     val ch=samples[0]
                                     fun at(t: Double)=value(ch,x+nx*t,y+ny*t).toDouble()
                                     val inside=at(band); val outside=at(-band)
@@ -193,7 +215,7 @@ internal object OpenCvScanner {
                                 val strength=(abs(signed[ch])/13.0/32.0).coerceIn(0.0,1.0)
                                 coverage*coherence*(0.45+0.55*strength)
                             }
-                            if (weak) {
+                            if (weak || idLike) {
                                 // A faint coherent transition, narrow shadow or smoother interior is
                                 // independent evidence. Require support along most of each side.
                                 val coherent=samples.indices.maxOf { ch -> abs(signed[ch])/max(1.0,absolute[ch]) }
@@ -205,8 +227,11 @@ internal object OpenCvScanner {
                         }
                         val strong = sideScores.count { it >= 0.23 } == 4 && sideScores.average() >= 0.38
                         if (!strong) {
-                            if (!weak || worstAngle > 0.55 || area < 0.12 ||
-                                hypot(cx/w-0.5,cy/h-0.5) > 0.28 ||
+                            // 1.2.10 build 29: a pale card on a woven cloth has a weak, non-uniform edge — its faint, shadow or
+                            // texture evidence is enough for an ID profile (centred, card-sized, near rectangular)
+                            val idWeak = idLike && worstAngle <= 0.55 && area >= 0.04 && hypot(cx/w-0.5,cy/h-0.5) <= 0.30
+                            if ((!idWeak && (!weak || worstAngle > 0.55 || area < 0.12 ||
+                                hypot(cx/w-0.5,cy/h-0.5) > 0.28)) ||
                                 weakScores.min() < 0.50 || weakScores.average() < 0.68) continue
                             for (k in 0..3) sideScores[k]=max(sideScores[k],weakScores[k]*0.55)
                         }
@@ -220,7 +245,10 @@ internal object OpenCvScanner {
                         }
                         val score=(if(strong) 1.0 else 0.78)*(sideScores.average()*0.72+sideScores.min()*0.28)*
                             centerWeight*shapeWeight*profileWeight*(0.70+0.30*sqrt(area))
-                        if (score > 0.3) scored.add(q to score)
+                        if (score > 0.3) {
+                            scored.add(q to score)
+                            if (idLike) idCandidates.add(CardBoundary.Candidate(q, score, area, aspect, sideScores.min()))
+                        }
                         if (score > best) {
                             best=score
                             // Slight outward allowance protects small text near the true paper edge.
@@ -314,6 +342,16 @@ internal object OpenCvScanner {
                     }
                 contours.addAll(proposed)
                 rankCandidates(weak=true)
+            }
+            if (idLike && winner != null) CardBoundary.outer(idCandidates)?.let { chosen ->
+                // a box inside a well-supported larger card-shaped outline is part of the card, not the card
+                best = chosen.score
+                val ccx = (0 until 4).sumOf { chosen.q[2*it].toDouble() }/4
+                val ccy = (0 until 4).sumOf { chosen.q[2*it+1].toDouble() }/4
+                winner = FloatArray(8) { i ->
+                    val center = if (i%2==0) ccx else ccy
+                    (center+(chosen.q[i]-center)*1.012).toFloat().coerceIn(0f,1f)
+                }
             }
             val q = winner ?: return@use Detection(null, Quality.NO_BOUNDARY, null)
             // Measure and fingerprint the page itself after rectification, independently of the background.

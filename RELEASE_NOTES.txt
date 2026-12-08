@@ -1,3 +1,20 @@
+SIGNUM PDF 1.2.10 build 29 (versionCode 29) – internal test build for the owner (not Stable). Scanner engine of 1.2.4
+unchanged except for ID card / passport / business card modes; documents, books and whiteboards untouched.
+- Card boundary (owner's screenshots on a woven cloth: outline ran through the card): the printed header / EU box
+  touching the card edge cut the card's corner off the contour, and the small photo box outscored the pale card.
+  Now cut corners are completed, the card's convex outline is also proposed, faint/texture edge evidence counts for
+  cards, and a box inside a well-supported larger card outline is never taken as the card.
+  Synthetic benchmark (fictional cards, 6 surfaces, 0–45°, known corners; counts): wrong/partial outlines
+  9/144 -> 8/144 and 10/192 -> 7/192; no detections on empty cloth/surfaces (0/24 both); the owner's photo now gives
+  the real top edge.
+- Back side (stayed on "Turn the card over"): front and back are compared on the rectified card by normalized
+  correlation in both orientations. Synthetic: same side turned 180° taken as the back 102/120 before -> 0/120 now;
+  pale back recognised 93/120 automatically, otherwise "Tap the button to capture" after 2 s. Captured only after
+  3 steady frames of "other side"; "No back side" unchanged.
+- The big "Turn the card over" box in the middle is gone: one compact status above the card (with the flip icon),
+  so the card and its corners stay visible.
+- Diagnostics: counts of back-side decisions (same side / other side / unsure / captured / skipped), no images, no text.
+
 SIGNUM PDF 1.2.10 (versionCode 28) – the scanner of 1.2.4 is back (owner's decision 08.12.2026); everything newer
 outside the scanner engine stays (menus, format dialog, ID/passport chips, guide frame, turn-card prompt, filters,
 signature offer, update window).
