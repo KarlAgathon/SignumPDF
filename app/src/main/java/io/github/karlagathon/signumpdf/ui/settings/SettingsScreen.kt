@@ -140,26 +140,28 @@ fun SettingsScreen() {
                 // 1.2.6 S03
                 var shake by remember { mutableStateOf(Prefs.scanShakeTolerant) }
                 SwitchRow(stringResource(R.string.scan_shake_title), stringResource(R.string.scan_shake_sub), shake) { shake = it; Prefs.scanShakeTolerant = it }
-                var fairScanInstalled by remember { mutableStateOf(FairScanModel.installed(ctx)) }
-                var loadingModel by remember { mutableStateOf(false) }
-                val scope = rememberCoroutineScope()
-                val pickModel = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
-                    if (uri != null && !loadingModel) scope.launch {
-                        loadingModel = true
-                        try {
-                            withContext(Dispatchers.IO) { FairScanModel.provision(ctx, uri) }
-                            fairScanInstalled = true
-                        } catch (cancelled: kotlinx.coroutines.CancellationException) {
-                            throw cancelled
-                        } catch (_: Exception) {
-                            App.toast(App.str(R.string.fairscan_model_invalid))
-                        } finally {
-                            loadingModel = false
+                if (!remember(ctx) { FairScanModel.bundled(ctx) }) {
+                    var fairScanInstalled by remember { mutableStateOf(FairScanModel.installed(ctx)) }
+                    var loadingModel by remember { mutableStateOf(false) }
+                    val scope = rememberCoroutineScope()
+                    val pickModel = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+                        if (uri != null && !loadingModel) scope.launch {
+                            loadingModel = true
+                            try {
+                                withContext(Dispatchers.IO) { FairScanModel.provision(ctx, uri) }
+                                fairScanInstalled = true
+                            } catch (cancelled: kotlinx.coroutines.CancellationException) {
+                                throw cancelled
+                            } catch (_: Exception) {
+                                App.toast(App.str(R.string.fairscan_model_invalid))
+                            } finally {
+                                loadingModel = false
+                            }
                         }
                     }
+                    SButton(stringResource(if (fairScanInstalled) R.string.fairscan_model_replace else R.string.fairscan_model_import),
+                        { pickModel.launch(arrayOf("*/*")) }, Modifier.fillMaxWidth(), enabled = !loadingModel)
                 }
-                SButton(stringResource(if (fairScanInstalled) R.string.fairscan_model_replace else R.string.fairscan_model_import),
-                    { pickModel.launch(arrayOf("*/*")) }, Modifier.fillMaxWidth(), enabled = !loadingModel)
                 var book by remember { mutableStateOf(Prefs.scanBookChoice.isNotEmpty()) }
                 if (book) SButton(stringResource(R.string.scan_book_forget), { Prefs.scanBookChoice = ""; book = false }, Modifier.fillMaxWidth())
             }

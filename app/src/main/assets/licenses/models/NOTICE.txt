@@ -1,0 +1,15 @@
+FairScan segmentation model v1.2.0
+Copyright 2025–2026 The FairScan authors
+Upstream model, corresponding source and GPL-3.0 license:
+https://github.com/pynicolas/fairscan-segmentation-model/tree/v1.2.0
+SHA-256: 96e14d7e610dd0c27b768b228fbc553b4ec119ebe68f3a3594029a25400691d2
+
+PageScan document detector yolo_doc_v1.onnx
+7R+ GmbH, PageScan weights revision 6ffde6ba734b1036b3f2a88deae76324fcd7e01b
+https://huggingface.co/7rplus/pagescan-weights/tree/6ffde6ba734b1036b3f2a88deae76324fcd7e01b
+SHA-256: ff0764cfadd1b69c9eabb9a60b99e0e78532e73299b220ae10b7f5f1fcee5083
+The publisher's model card lists Apache-2.0 for the weights. The unmodified
+export retains Ultralytics AGPL-3.0 metadata. Both upstream notices are included.
+Training and export source: https://github.com/7RPlus-GmbH/pagescan/tree/main/training/yolo
+Ultralytics source: https://github.com/ultralytics/ultralytics
+These weights are included in this SIGNUM TEST package with owner-confirmed permission.

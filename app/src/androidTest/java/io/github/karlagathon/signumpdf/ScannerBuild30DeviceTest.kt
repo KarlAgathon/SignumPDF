@@ -64,6 +64,37 @@ class ScannerBuild30DeviceTest {
         }
     }
 
+    @Test fun bundledModelsRunWithoutProvisioning() {
+        val test = InstrumentationRegistry.getInstrumentation().context
+        val assets = test.assets.list("models").orEmpty().toSet()
+        assumeTrue("Built with the offline model test fixtures", "yolo_doc_v1.onnx" in assets)
+        assertTrue("FairScan is bundled alongside YOLO", FairScanModel.bundled(test))
+        assertTrue(OpenCvScanner.initialize())
+
+        val bitmap = android.graphics.Bitmap.createBitmap(960, 960, android.graphics.Bitmap.Config.ARGB_8888)
+        try {
+            val canvas = android.graphics.Canvas(bitmap)
+            canvas.drawColor(android.graphics.Color.rgb(86, 86, 86))
+            val paint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG)
+            paint.color = android.graphics.Color.rgb(238, 235, 222)
+            val paper = android.graphics.Path().apply {
+                moveTo(220f, 145f); lineTo(740f, 176f); lineTo(780f, 835f); lineTo(190f, 808f); close()
+            }
+            canvas.drawPath(paper, paint)
+            paint.color = android.graphics.Color.rgb(73, 78, 82)
+            paint.strokeWidth = 3f
+            for (y in 220 until 760 step 25) canvas.drawLine(270f, y.toFloat(), (650 - y % 17 * 2).toFloat(), y + 8f, paint)
+            val region = requireNotNull(io.github.karlagathon.signumpdf.scan.YoloDocumentModel.region(test, bitmap))
+            assertTrue("Document centre must lie within the detected region",
+                480 in region.left until region.right && 490 in region.top until region.bottom)
+            val pixels = IntArray(960 * 960)
+            bitmap.getPixels(pixels, 0, 960, 0, 0, 960, 960)
+            FairScanModel(test).use { assertNotNull(it.mask(pixels, 960, 960)) }
+        } finally {
+            bitmap.recycle()
+        }
+    }
+
     @Test fun segmentationAloneCannotCreateCorners() {
         assertTrue(OpenCvScanner.initialize())
         val mask = ByteArray(256 * 256) { i ->

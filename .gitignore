@@ -11,3 +11,5 @@ captures/
 *.p12
 *.pfx
 dist/
+
+/offline-scan-assets/

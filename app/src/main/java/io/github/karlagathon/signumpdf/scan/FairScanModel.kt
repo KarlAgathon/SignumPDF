@@ -112,7 +112,7 @@ internal class FairScanModel(private val context: Context) : AutoCloseable {
             MessageDigest.getInstance("SHA-256").digest(bytes).joinToString("") { "%02x".format(it) } == SHA256
 
         private const val ASSET = "models/fairscan-v1.2.0.tflite"
-        private fun bundled(context: Context): Boolean =
+        fun bundled(context: Context): Boolean =
             context.assets.list("models")?.contains("fairscan-v1.2.0.tflite") == true
 
         fun installed(context: Context): Boolean = bundled(context) || modelFile(context).isFile

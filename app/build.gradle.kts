@@ -70,6 +70,11 @@ android {
     providers.gradleProperty("privateScanModelAssetsDir").orNull?.let { assetsPath ->
         sourceSets.getByName("debug").assets.srcDir(file(assetsPath))
     }
+    providers.gradleProperty("signumOfflineModelAssetsDir").orNull?.let { assetsPath ->
+        val offlineAssets = file(assetsPath)
+        sourceSets.getByName("release").assets.srcDir(offlineAssets)
+        sourceSets.getByName("androidTest").assets.srcDir(offlineAssets)
+    }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
