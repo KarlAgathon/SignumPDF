@@ -31,6 +31,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
@@ -172,14 +173,16 @@ fun ToolsBody(embedded: Boolean, initialQuery: String = "") {
     BackHandler(enabled = cat != 0 || query.isNotEmpty()) { if (query.isNotEmpty()) query = "" else cat = 0 }
     Column(Modifier.fillMaxSize()) {
         if (embedded) {
-            Row(Modifier.fillMaxWidth().height(60.dp).padding(start = Dims.margin, end = 4.dp),
-                verticalAlignment = Alignment.CenterVertically) {
-                Wordmark(Modifier.weight(1f), showVersion = true)
-                IconButton(onClick = { searchFocus.requestFocus() }) {
-                    Icon(Icons.Outlined.Search, stringResource(R.string.search_tools), tint = c.text)
+            Column(Modifier.windowInsetsPadding(WindowInsets.statusBars)) {
+                Row(Modifier.fillMaxWidth().height(60.dp).padding(start = Dims.margin, end = 4.dp),
+                    verticalAlignment = Alignment.CenterVertically) {
+                    Wordmark(Modifier.weight(1f), showVersion = true)
+                    IconButton(onClick = { searchFocus.requestFocus() }) {
+                        Icon(Icons.Outlined.Search, stringResource(R.string.search_tools), tint = c.text)
+                    }
                 }
+                HorizontalDivider(color = c.separator)
             }
-            HorizontalDivider(color = c.separator)
             Text(stringResource(R.string.nav_tools), style = MaterialTheme.typography.headlineSmall,
                 color = c.text, modifier = Modifier.padding(start = Dims.margin, top = 14.dp))
         }
