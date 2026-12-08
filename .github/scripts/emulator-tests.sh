@@ -19,9 +19,20 @@ adb logcat -c || true
 # ---------------------------------------------------------------- 1) instrumented end-to-end tests (debug variant)
 adb install -r app/build/outputs/apk/debug/app-debug.apk
 adb install -r app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
-adb shell am instrument -w -r -e class io.github.karlagathon.signumpdf.DeviceSmokeTest,io.github.karlagathon.signumpdf.InteractionTest,io.github.karlagathon.signumpdf.Release111Test,io.github.karlagathon.signumpdf.Release123FormTest,io.github.karlagathon.signumpdf.Release123PerfTest,io.github.karlagathon.signumpdf.Release124UnicodeTest,io.github.karlagathon.signumpdf.ReaderSyncTest,io.github.karlagathon.signumpdf.Release1210b29ScannerTest \
+# The GPLv3 weights are transient test data in the unsigned debug app only.
+MODEL=$(mktemp)
+if curl -fLsS --retry 2 'https://github.com/pynicolas/fairscan-segmentation-model/releases/download/v1.2.0/fairscan-segmentation-model.tflite' -o "$MODEL" &&
+   printf '%s  %s\n' '96e14d7e610dd0c27b768b228fbc553b4ec119ebe68f3a3594029a25400691d2' "$MODEL" | sha256sum -c - &&
+   adb shell -T "run-as $DBG sh -c 'mkdir -p files && cat > files/fairscan-test.tflite'" < "$MODEL"; then
+  echo "Provisioned checksum-verified FairScan fixture in the debug app"
+else
+  echo "::error::Could not provision FairScan device test fixture"
+  FAIL=1
+fi
+rm -f "$MODEL"
+adb shell am instrument -w -r -e requireFairScan true -e class io.github.karlagathon.signumpdf.DeviceSmokeTest,io.github.karlagathon.signumpdf.InteractionTest,io.github.karlagathon.signumpdf.Release111Test,io.github.karlagathon.signumpdf.Release123FormTest,io.github.karlagathon.signumpdf.Release123PerfTest,io.github.karlagathon.signumpdf.Release124UnicodeTest,io.github.karlagathon.signumpdf.ReaderSyncTest,io.github.karlagathon.signumpdf.Release1210b29ScannerTest,io.github.karlagathon.signumpdf.ScannerBuild30DeviceTest \
   "$DBG.test/androidx.test.runner.AndroidJUnitRunner" > "$OUT/instrumentation.txt" 2>&1
-cat "$OUT/instrumentation.txt" | grep -E "INSTRUMENTATION_STATUS: (test|stack)=|INSTRUMENTATION_STATUS_CODE|OK \(|FAILURES|Tests run" | head -80
+tail -n 100 "$OUT/instrumentation.txt"
 if ! grep -q "^OK (" "$OUT/instrumentation.txt"; then echo "::error::Instrumented device tests failed"; FAIL=1; fi
 adb exec-out run-as "$DBG" tar -cf - -C files screens > "$OUT/screens.tar" 2>/dev/null && tar -xf "$OUT/screens.tar" -C "$OUT/screenshots" --strip-components=1 || echo "no screenshots pulled"
 rm -f "$OUT/screens.tar"

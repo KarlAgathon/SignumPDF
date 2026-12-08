@@ -109,14 +109,14 @@ import kotlin.math.min
  * (whiteboard, book, document, ID card, business card), flash, gallery and a running page count.
  */
 @Composable
-fun CameraScan(
+internal fun CameraScan(
     kind: ScanKind,
     onKind: (ScanKind) -> Unit,
     pages: Int,
     cardBack: Boolean,
     continuous: Boolean,
-    /** picture, scan kind, manual, blurry (best of the burst still soft), the outline the user saw (normalized, upright) */
-    onShot: suspend (File, ScanKind, Boolean, Boolean, FloatArray?) -> Boolean,
+    /** The staged picture, capture flags and the session model used for independent photo analysis. */
+    onShot: suspend (File, ScanKind, Boolean, Boolean, io.github.karlagathon.signumpdf.scan.FairScanModel) -> Boolean,
     onGallery: () -> Unit,
     onClose: () -> Unit,
     onNoCamera: () -> Unit,
@@ -162,17 +162,21 @@ fun CameraScan(
         onDispose { state?.removeObserver(observer) }
     }
     val exec = remember { Executors.newSingleThreadExecutor() }
+    val fairScan = remember { io.github.karlagathon.signumpdf.scan.FairScanModel(ctx.applicationContext) }
     val providerRef = remember { mutableStateOf<ProcessCameraProvider?>(null) }
     // the camera and the edge analysis stop as soon as this screen closes (preview, review, app in background)
-    DisposableEffect(Unit) { onDispose { attached.set(false); runCatching { providerRef.value?.unbindAll() }; exec.shutdown() } }
+    DisposableEffect(Unit) { onDispose { attached.set(false); runCatching { providerRef.value?.unbindAll() }; exec.execute { fairScan.close() }; exec.shutdown() } }
 
     val pageTurn = remember { PageTurnCapture() }
     // 1.2.10 (owner's decision): the scanner of 1.2.4 — strict hold (1.5 %, 0.8 s, 4 frames), one picture, the
     // crop from the photo itself. The shake-tolerant gate of 1.2.5 stays available in Settings › Scanner.
     val docGate = remember { if (Prefs.scanShakeTolerant) io.github.karlagathon.signumpdf.scan.SteadyGate()
         else io.github.karlagathon.signumpdf.scan.SteadyGate.v124() }
+    val continuousGate = remember {
+        io.github.karlagathon.signumpdf.scan.SteadyGate(tolerance = 0.026f, holdMs = 900L, minFrames = 4)
+    }
     val idGate = remember { io.github.karlagathon.signumpdf.scan.SteadyGate.v124() }
-    fun gateFor(k: ScanKind) = if (k.idDocument) idGate else docGate
+    fun gateFor(k: ScanKind) = if (k.idDocument) idGate else if (continuousNow.value && !Prefs.scanShakeTolerant) continuousGate else docGate
     var searchingSince by remember { mutableStateOf(0L) }
     var latestScene by remember { mutableStateOf<IntArray?>(null) }
     // 1.2.8: fingerprint of the card's front — the back must look different
@@ -186,7 +190,27 @@ fun CameraScan(
     // 1.2.10: the visible 3-2-1 of 1.2.4 before every automatic capture is back (owner's decision 08.12.2026)
     val countdown = remember { io.github.karlagathon.signumpdf.scan.CaptureCountdown() }
     var countdownN by remember { mutableStateOf<Int?>(null) }
+    DisposableEffect(owner) {
+        val observer = androidx.lifecycle.LifecycleEventObserver { _, event ->
+            if (event == androidx.lifecycle.Lifecycle.Event.ON_STOP) {
+                countdown.reset()
+                countdownN = null
+                docGate.reset()
+                continuousGate.reset()
+                idGate.reset()
+            }
+        }
+        owner.lifecycle.addObserver(observer)
+        onDispose { owner.lifecycle.removeObserver(observer) }
+    }
+
     var capturedFlash by remember { mutableStateOf(0L) }
+    LaunchedEffect(capturedFlash) {
+        if (capturedFlash != 0L) {
+            kotlinx.coroutines.delay(1000)
+            capturedFlash = 0L
+        }
+    }
     var darkSince by remember { mutableStateOf(0L) }
     val haptic = androidx.compose.ui.platform.LocalHapticFeedback.current
     var focusPoint by remember { mutableStateOf<androidx.camera.core.MeteringPoint?>(null) }
@@ -206,8 +230,6 @@ fun CameraScan(
         Diagnostics.scanEvent(Diagnostics.ScanEvent.QUEUE_ONE)
         val capturedScene = latestScene
         val shotKind = kindNow.value
-        // 1.2.10: as in 1.2.4 the crop comes from the photo itself (no comparison with the live outline)
-        val seen: FloatArray? = null
         val dir = File(ctx.cacheDir, "camera").apply { mkdirs() }
         val shots = mutableListOf<File>()
         scope.launch {
@@ -237,7 +259,7 @@ fun CameraScan(
                 val best = shots[io.github.karlagathon.signumpdf.scan.Sharpness.best(scores)]
                 val blurry = scores.max() < io.github.karlagathon.signumpdf.scan.Sharpness.SOFT
                 val wasBack = cardBackNow.value
-                if (accepted.value(best, shotKind, manual, blurry, seen)) {
+                if (accepted.value(best, shotKind, manual, blurry, fairScan)) {
                     capturedFlash = android.os.SystemClock.elapsedRealtime()
                     if (shotKind.idDocument && !wasBack) { frontScene = capturedScene; backLooksDifferent = false }
                     if (shotKind.idDocument) { rearGate.reset(); rearState = rearGate.state }
@@ -264,7 +286,11 @@ fun CameraScan(
             Row(Modifier.fillMaxWidth().windowInsetsPadding(WindowInsets.statusBars).height(56.dp).padding(horizontal = 6.dp), verticalAlignment = Alignment.CenterVertically) {
                 IconButton(onClick = { finish() }, modifier = Modifier.size(52.dp)) { Icon(Icons.Outlined.Close, stringResource(R.string.close), tint = Color.White, modifier = Modifier.size(28.dp)) }
                 // 1.2.7: large system text — the title shrinks or ends with "…", a word is never split ("Strani-ca")
-                Text(if (cardBack) stringResource(R.string.scan_card_turn) else stringResource(R.string.scan_page_n_cam, pages), color = Color.White, fontSize = 15.sp,
+                Text(when {
+                    cardBack -> stringResource(R.string.scan_card_turn)
+                    capturedFlash != 0L -> stringResource(R.string.cam_captured_n, pages)
+                    else -> stringResource(R.string.scan_page_n_cam, pages)
+                }, color = Color.White, fontSize = 15.sp,
                     maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
                     modifier = Modifier.weight(1f).padding(start = 4.dp))
                 Row(Modifier.clickable { auto = !auto; Prefs.scanAutoCapture = auto }.padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -326,7 +352,14 @@ fun CameraScan(
                                     .setBackpressureStrategy(ImageAnalysis.STRATEGY_KEEP_ONLY_LATEST).build()
                                 var cooldown = 0L
                                 var lastRun = 0L
+                                var lastInference = 0L
+                                var recentMask: ByteArray? = null
+                                var maskRotation = -1
                                 var lastMetered = 0L
+                                var meteredOutline: FloatArray? = null
+                                var lastKind: ScanKind? = null
+                                var lastReason = ""
+                                var lastReasonAt = 0L
                                 ana.setAnalyzer(exec) { img ->
                                     // battery: edge detection ~6 times per second is enough for a steady frame
                                     val now0 = android.os.SystemClock.elapsedRealtime()
@@ -349,20 +382,36 @@ fun CameraScan(
                                         }
                                         val (upright, uw, uh) = rotate(rgb, w, h, rot)
                                         val gray = QuadDetector.luminance(upright)
-                                        val profile = OpenCvScanner.Profile.valueOf(kindNow.value.name)
-                                        // 1.2.10: the 1.2.8 corner model is removed again (crashes on the owner's phone)
-                                        val detection = OpenCvScanner.analyze(gray, uw, uh, upright, profile)
-                                        val q = detection.corners
+                                        val frameKind = kindNow.value
+                                        val profile = OpenCvScanner.Profile.valueOf(frameKind.name)
+                                        if (rot != maskRotation || now0 - lastInference >= 400) {
+                                            recentMask = fairScan.mask(upright, uw, uh)
+                                            lastInference = now0
+                                            maskRotation = rot
+                                        }
+                                        val detection = OpenCvScanner.analyze(gray, uw, uh, upright, profile, recentMask)
                                         val now = android.os.SystemClock.elapsedRealtime()
-                                        val gate = gateFor(kindNow.value)
-                                        val moved = gate.feed(q, now)
-                                        val sm = gate.outline
-                                        val st = if (q == null) 0f else gate.progress
                                         val scene = detection.scene
-                                        // 1.2.10: as in 1.2.4 a blurred, dark or glaring frame is not captured automatically
-                                        val stable = gate.ready && detection.goodQuality
                                         ContextCompat.getMainExecutor(vc).execute {
-                                            if (!attached.get()) return@execute
+                                            if (!attached.get() || frameKind != kindNow.value ||
+                                                !owner.lifecycle.currentState.isAtLeast(androidx.lifecycle.Lifecycle.State.STARTED)) return@execute
+                                            if (android.os.SystemClock.elapsedRealtime() - now > 500) {
+                                                countdown.reset()
+                                                countdownN = null
+                                                return@execute
+                                            }
+                                            val gate = gateFor(frameKind)
+                                            if (lastKind != frameKind) {
+                                                gate.reset()
+                                                countdown.reset()
+                                                if (!frameKind.idDocument) pageTurn.retry()
+                                                lastKind = frameKind
+                                            }
+                                            val q = detection.corners
+                                            gate.feed(q, now)
+                                            val sm = gate.outline
+                                            val st = if (q == null) 0f else gate.progress
+                                            val stable = gate.ready && detection.goodQuality && !detection.ambiguous
                                             latestScene = scene
                                             quality = detection.quality
                                             frameAspect = uw.toFloat() / uh; quad = sm; steady = st
@@ -373,7 +422,10 @@ fun CameraScan(
                                                 val y = (pv.height - imageHeight) / 2 + (sm[1] + sm[3] + sm[5] + sm[7]) / 4 * imageHeight
                                                 val point = pv.meteringPointFactory.createPoint(x, y)
                                                 focusPoint = point
-                                                if (now - lastMetered > 4_000) {
+                                                val previous = meteredOutline
+                                                if (!capturing && countdownN == null && now - lastMetered > 4_000 &&
+                                                    (previous == null || sm.indices.any { kotlin.math.abs(sm[it] - previous[it]) > 0.08f })) {
+                                                    meteredOutline = sm
                                                     lastMetered = now
                                                     camera.value?.cameraControl?.startFocusAndMetering(
                                                         androidx.camera.core.FocusMeteringAction.Builder(point, androidx.camera.core.FocusMeteringAction.FLAG_AF or androidx.camera.core.FocusMeteringAction.FLAG_AE).build()
@@ -399,9 +451,29 @@ fun CameraScan(
                                                 })
                                                 backLooksDifferent = st2 != io.github.karlagathon.signumpdf.scan.RearSideGate.State.TURN_CARD
                                                 st2 == io.github.karlagathon.signumpdf.scan.RearSideGate.State.READY
-                                            } else if (continuousNow.value || idDoc) pageTurn.canCapture(scene, stable, !idDoc && moved > 0.035f) else stable
+                                            } else if (continuousNow.value || idDoc) pageTurn.canCapture(scene, stable, stationaryChanges = !idDoc) else stable
                                             val armed = autoNow.value && ready && now > cooldown && sm != null && !capturing && !finishing
-                                            val (n, fire) = countdown.update(now, armed)
+                                            val reason = when {
+                                                !autoNow.value -> "manual"
+                                                capturing || finishing -> "busy"
+                                                now <= cooldown -> "cooldown"
+                                                q == null -> "geometry"
+                                                detection.ambiguous -> "ambiguous"
+                                                !detection.goodQuality -> detection.quality.name
+                                                !gate.ready -> "stability"
+                                                !ready -> "duplicate_or_card_side"
+                                                else -> "ready"
+                                            }
+                                            if (reason != lastReason || now - lastReasonAt >= 2000) {
+                                                lastReason = reason
+                                                lastReasonAt = now
+                                                android.util.Log.v("SignumCapture", "gate=$reason progress=$st " +
+                                                    "luma=${detection.meanLuminance} detail=${detection.detail} analysisMs=${now - now0}")
+                                            }
+                                            val tolerateQualityDip = continuousNow.value && !idDoc && q != null &&
+                                                !detection.ambiguous && gate.ready && autoNow.value && !capturing && !finishing &&
+                                                detection.quality == OpenCvScanner.Quality.BLURRED
+                                            val (n, fire) = countdown.update(now, armed, tolerateQualityDip)
                                             countdownN = n
                                             if (fire) {
                                                 cooldown = now + 2600
@@ -410,8 +482,8 @@ fun CameraScan(
                                             }
                                         }
                                     } catch (_: Exception) {
-                                        gateFor(kindNow.value).reset(keepTime = true)
                                         ContextCompat.getMainExecutor(vc).execute {
+                                            gateFor(kindNow.value).reset(keepTime = true)
                                             countdown.reset(); countdownN = null
                                             if (attached.get()) { quad = null; steady = 0f; latestScene = null; quality = OpenCvScanner.Quality.NO_BOUNDARY }
                                         }
@@ -463,10 +535,8 @@ fun CameraScan(
                         pts.forEach { drawCircle(c.accent, 9.dp.toPx(), it) }
                     }
                 }
-                val justCaptured = android.os.SystemClock.elapsedRealtime() - capturedFlash < 1400
                 val hint = when {
                     burstShot > 0 -> R.string.cam_capturing
-                    justCaptured && !cardBack -> -1
                     // next update: the back of an ID card — a clear "turn the card over"; it is captured by itself
                     // 1.2.10 build 29: one status for the back — turn it / found, hold still / unsure, take it by hand
                     cardBack && !capturing && rearState == io.github.karlagathon.signumpdf.scan.RearSideGate.State.UNSURE -> R.string.cam_tap
@@ -484,7 +554,7 @@ fun CameraScan(
                     quality == OpenCvScanner.Quality.BRIGHT -> R.string.cam_bright
                     else -> R.string.cam_hold
                 }
-                val hintText = if (hint == -1) stringResource(R.string.cam_captured_n, pages) else stringResource(hint) +
+                val hintText = stringResource(hint) +
                     (if (burstShot > 0) "  " + "●".repeat(burstShot) + "○".repeat((BURST - burstShot).coerceAtLeast(0)) else "")
                 val shownCount = countdownN?.takeIf { auto && !capturing && burstShot == 0 }
                 if (shownCount != null) Box(Modifier.align(Alignment.Center).size(120.dp).background(Color(0xAA000000), androidx.compose.foundation.shape.CircleShape)

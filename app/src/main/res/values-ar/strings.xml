@@ -1530,4 +1530,12 @@
     <string name="update_current_version">الإصدار الحالي: %1$s</string>
     <string name="update_download_install">تنزيل وتثبيت</string>
     <string name="update_data_kept">تبقى مستنداتك وتوقيعاتك وإعداداتك محفوظة.</string>
+    <string name="fairscan_model_import">استيراد نموذج FairScan</string>
+    <string name="fairscan_model_replace">استبدال نموذج FairScan</string>
+    <string name="fairscan_model_invalid">اختر ملف نموذج FairScan v1.2.0 الأصلي.</string>
+    <string name="reader_flip_reduced_motion">حركة النظام متوقفة. اسحب لتغيير الصفحة.</string>
+    <string name="scanner_selection">اختيار الماسح الضوئي</string>
+    <string name="scanner_smart">ذكي</string>
+    <string name="scanner_always_ask">اسأل دائمًا</string>
+    <string name="scanner_remember">تذكّر الماسح الضوئي</string>
 </resources>

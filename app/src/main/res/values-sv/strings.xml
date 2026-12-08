@@ -1530,4 +1530,12 @@
     <string name="update_current_version">Nuvarande version: %1$s</string>
     <string name="update_download_install">Hämta och installera</string>
     <string name="update_data_kept">Dina dokument, underskrifter och inställningar finns kvar.</string>
+    <string name="fairscan_model_import">Importera FairScan-modell</string>
+    <string name="fairscan_model_replace">Ersätt FairScan-modell</string>
+    <string name="fairscan_model_invalid">Välj den ursprungliga modellfilen för FairScan v1.2.0.</string>
+    <string name="reader_flip_reduced_motion">Systemanimationer är avstängda. Svep för att byta sida.</string>
+    <string name="scanner_selection">Val av skanner</string>
+    <string name="scanner_smart">Smart</string>
+    <string name="scanner_always_ask">Fråga alltid</string>
+    <string name="scanner_remember">Kom ihåg skannern</string>
 </resources>

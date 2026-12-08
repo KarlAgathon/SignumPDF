@@ -1530,4 +1530,12 @@
     <string name="update_current_version">Mevcut sürüm: %1$s</string>
     <string name="update_download_install">İndir ve yükle</string>
     <string name="update_data_kept">Belgeleriniz, imzalarınız ve ayarlarınız korunur.</string>
+    <string name="fairscan_model_import">FairScan modelini içe aktar</string>
+    <string name="fairscan_model_replace">FairScan modelini değiştir</string>
+    <string name="fairscan_model_invalid">Orijinal FairScan v1.2.0 model dosyasını seçin.</string>
+    <string name="reader_flip_reduced_motion">Sistem animasyonları kapalı. Sayfayı değiştirmek için kaydırın.</string>
+    <string name="scanner_selection">Tarayıcı seçimi</string>
+    <string name="scanner_smart">Akıllı</string>
+    <string name="scanner_always_ask">Her zaman sor</string>
+    <string name="scanner_remember">Tarayıcıyı hatırla</string>
 </resources>

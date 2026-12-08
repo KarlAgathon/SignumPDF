@@ -1,0 +1,86 @@
+package io.github.karlagathon.signumpdf
+
+import io.github.karlagathon.signumpdf.scan.CaptureCountdown
+import io.github.karlagathon.signumpdf.scan.FairScanInput
+import io.github.karlagathon.signumpdf.scan.FairScanModel
+import io.github.karlagathon.signumpdf.scan.PageTurnCapture
+import org.junit.Assert.*
+import org.junit.Test
+
+class ScannerBuild30Test {
+    @Test fun rgbNormalizationAndBilinearCoordinates() {
+        val src = intArrayOf(0xff0000, 0x00ff00, 0x0000ff, 0xffffff)
+        val pixels = IntArray(FairScanInput.PIXELS)
+        FairScanModel.resize(src, 2, 2, pixels)
+        val data = FairScanInput.encode(pixels)
+        assertArrayEquals(floatArrayOf(1f, -1f, -1f), FloatArray(3) { data.getFloat(it * 4) }, 0f)
+        assertArrayEquals(floatArrayOf(-1f, 1f, -1f), FloatArray(3) { data.getFloat((255 * 3 + it) * 4) }, 0f)
+        assertEquals(0x0000ff, pixels[255 * 256])
+        assertEquals(0xffffff, pixels.last())
+        val black = FairScanInput.encode(IntArray(FairScanInput.PIXELS))
+        assertEquals(-1f, black.getFloat(), 0f)
+    }
+
+    @Test fun cameraRotationKeepsSegmentationInUprightCoordinates() {
+        val src = intArrayOf(0xff0000, 0x00ff00, 0x0000ff, 0xffffff, 0, 0xffff00)
+        val (upright, width, height) = io.github.karlagathon.signumpdf.ui.scan.rotate(src, 3, 2, 90)
+        assertEquals(2, width)
+        assertEquals(3, height)
+        assertArrayEquals(intArrayOf(0xffffff, 0xff0000, 0, 0x00ff00, 0xffff00, 0x0000ff), upright)
+        val scaled = IntArray(FairScanInput.PIXELS)
+        FairScanModel.resize(upright, width, height, scaled)
+        assertEquals(0xffffff, scaled.first())
+        assertEquals(0xff0000, scaled[FairScanInput.SIZE - 1])
+        assertEquals(0x0000ff, scaled.last())
+    }
+
+    @Test fun masksRejectBadShapeNonFiniteAndDegenerateCoverage() {
+        assertNull(FairScanInput.candidateMask(FloatArray(5)))
+        assertNull(FairScanInput.candidateMask(FloatArray(FairScanInput.PIXELS)))
+        assertNull(FairScanInput.candidateMask(FloatArray(FairScanInput.PIXELS) { 1f }))
+        val receipt = FloatArray(FairScanInput.PIXELS) { -1f }
+        for (y in 20..220) for (x in 105..147) receipt[y * 256 + x] = 4f
+        val mask = requireNotNull(FairScanInput.candidateMask(receipt))
+        assertEquals(201 * 43, mask.count { it != 0.toByte() })
+        receipt[2] = Float.NaN
+        assertNull(FairScanInput.candidateMask(receipt))
+    }
+
+    @Test fun similarStationaryPagesAdvanceWithoutRepeatingTheCurrentPage() {
+        val gate = PageTurnCapture()
+        val scene = IntArray(192) { (it % 20) - 10 }
+        assertTrue(gate.canCapture(scene, true, stationaryChanges = true))
+        repeat(24) { page ->
+            val previous = scene.copyOf()
+            gate.captured(previous)
+            repeat(13) { assertFalse(gate.canCapture(null, false, stationaryChanges = true)) }
+            assertFalse(gate.canCapture(previous, true, stationaryChanges = true))
+            val offset = page * 7 % 160
+            for (i in offset until offset + 22) scene[i] += if (i % 2 == 0) 30 else -30
+            repeat(5) { assertFalse(gate.canCapture(scene, true, stationaryChanges = true)) }
+            assertTrue(gate.canCapture(scene, true, stationaryChanges = true))
+        }
+    }
+
+    @Test fun delayedFramesStillShowAllThreeNumbersBeforeCapture() {
+        val gate = CaptureCountdown()
+        assertEquals(3 to false, gate.update(0, true))
+        assertEquals(2 to false, gate.update(2000, true))
+        assertEquals(1 to false, gate.update(3000, true))
+        assertEquals(null to true, gate.update(3500, true))
+    }
+
+    @Test fun shortBlurPausesCountdownAndLongBlurDisarmsIt() {
+        val gate = CaptureCountdown()
+        assertEquals(3 to false, gate.update(100, true))
+        assertEquals(2 to false, gate.update(550, true))
+        assertEquals(2 to false, gate.update(700, false, temporaryQualityDip = true))
+        assertEquals(2 to false, gate.update(1000, true))
+        assertEquals(1 to false, gate.update(1350, true))
+        assertEquals(null to true, gate.update(1750, true))
+        assertEquals(3 to false, gate.update(1950, true))
+        gate.update(2000, false, temporaryQualityDip = true)
+        assertEquals(null to false, gate.update(2500, false, temporaryQualityDip = true))
+        assertEquals(3 to false, gate.update(2550, true))
+    }
+}

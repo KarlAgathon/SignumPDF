@@ -1530,4 +1530,12 @@
     <string name="update_current_version">Тренутна верзија: %1$s</string>
     <string name="update_download_install">Преузми и инсталирај</string>
     <string name="update_data_kept">Ваши документи, потписи и подешавања остају сачувани.</string>
+    <string name="fairscan_model_import">Увези FairScan модел</string>
+    <string name="fairscan_model_replace">Замени FairScan модел</string>
+    <string name="fairscan_model_invalid">Изаберите оригиналну датотеку модела FairScan v1.2.0.</string>
+    <string name="reader_flip_reduced_motion">Системске анимације су искључене. Превуците да промените страницу.</string>
+    <string name="scanner_selection">Избор скенера</string>
+    <string name="scanner_smart">Паметно</string>
+    <string name="scanner_always_ask">Увек питај</string>
+    <string name="scanner_remember">Запамти скенер</string>
 </resources>

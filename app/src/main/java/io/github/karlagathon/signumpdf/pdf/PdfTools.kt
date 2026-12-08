@@ -267,6 +267,7 @@ object PdfTools {
         a4: Boolean,
         lossless: (Int) -> Boolean = { false },
         layout: PageLayout? = null,
+        pageLayout: (Int) -> PageLayout? = { null },
         render: (Int) -> Triple<Bitmap, Boolean, Float>,
     ) {
         PDDocument(com.tom_roush.pdfbox.io.MemoryUsageSetting.setupTempFileOnly().setTempDir(out.parentFile)).use { document ->
@@ -276,7 +277,8 @@ object PdfTools {
                     val image = if (monochrome) monochromeImage(document, bitmap)
                     else if (lossless(index)) LosslessFactory.createFromImage(document, bitmap)
                     else JPEGFactory.createFromImage(document, bitmap, quality)
-                    if (layout != null) addImagePage(document, image, bitmap.width, bitmap.height, layout)
+                    val effectiveLayout = pageLayout(index) ?: layout
+                    if (effectiveLayout != null) addImagePage(document, image, bitmap.width, bitmap.height, effectiveLayout)
                     else addImagePage(document, image, bitmap.width, bitmap.height, a4)
                 } finally {
                     bitmap.recycle()

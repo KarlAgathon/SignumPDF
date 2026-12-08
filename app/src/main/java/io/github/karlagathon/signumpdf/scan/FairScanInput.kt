@@ -8,9 +8,10 @@ internal object FairScanInput {
     const val SIZE = 256
     const val PIXELS = SIZE * SIZE
 
-    fun encode(rgb: IntArray): ByteBuffer {
+    fun encode(rgb: IntArray, buffer: ByteBuffer =
+        ByteBuffer.allocateDirect(PIXELS * 3 * Float.SIZE_BYTES).order(ByteOrder.nativeOrder())): ByteBuffer {
         require(rgb.size == PIXELS)
-        val buffer = ByteBuffer.allocateDirect(PIXELS * 3 * 4).order(ByteOrder.nativeOrder())
+        buffer.clear()
         for (pixel in rgb) {
             buffer.putFloat(((pixel ushr 16 and 255) - 127.5f) / 127.5f)
             buffer.putFloat(((pixel ushr 8 and 255) - 127.5f) / 127.5f)

@@ -1530,4 +1530,12 @@
     <string name="update_current_version">Nykyinen versio: %1$s</string>
     <string name="update_download_install">Lataa ja asenna</string>
     <string name="update_data_kept">Asiakirjasi, allekirjoituksesi ja asetuksesi säilyvät.</string>
+    <string name="fairscan_model_import">Tuo FairScan-malli</string>
+    <string name="fairscan_model_replace">Vaihda FairScan-malli</string>
+    <string name="fairscan_model_invalid">Valitse alkuperäinen FairScan v1.2.0 -mallitiedosto.</string>
+    <string name="reader_flip_reduced_motion">Järjestelmän animaatiot ovat poissa käytöstä. Vaihda sivua pyyhkäisemällä.</string>
+    <string name="scanner_selection">Skannerin valinta</string>
+    <string name="scanner_smart">Älykäs</string>
+    <string name="scanner_always_ask">Kysy aina</string>
+    <string name="scanner_remember">Muista skanneri</string>
 </resources>

@@ -13,6 +13,13 @@ import java.io.File
  */
 enum class ScannerProvider { GOOGLE, SIGNUM }
 
+internal enum class ScannerSelection(val preferred: ScannerProvider? = null) {
+    ALWAYS_ASK, SMART, SIGNUM(ScannerProvider.SIGNUM), GOOGLE(ScannerProvider.GOOGLE);
+
+    fun resolve(identityDocument: Boolean): ScannerProvider? =
+        preferred ?: ScannerProvider.GOOGLE.takeIf { this == SMART && identityDocument }
+}
+
 object ScanSession {
     data class Snapshot(val pages: List<Page>, val provider: ScannerProvider?, val needsReview: Boolean = false)
     data class Page(

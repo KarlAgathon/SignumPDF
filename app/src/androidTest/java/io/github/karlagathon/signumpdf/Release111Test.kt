@@ -8,6 +8,10 @@ import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.click
+import androidx.compose.ui.test.captureToImage
+import androidx.compose.ui.test.swipeLeft
+import androidx.compose.ui.test.swipeRight
+import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsSelected
@@ -271,14 +275,13 @@ class Release111Test {
         return ScanSession.newFile(ctx).also { f -> f.outputStream().use { b.compress(Bitmap.CompressFormat.JPEG, 90, it) } }
     }
 
-    /** 1.2.4 owner decision: the Google scanner is gone, a new scan goes straight to the SIGNUM scanner modes. */
-    @Test fun newSessionsOpenOnlyTheSignumScannerAndCanCancel() {
+    @Test fun newSessionsOfferBothScannersAndCanCancel() {
         repeat(2) {
             ui { ScanSession.clear(ctx); App.home(); App.go(Screen.Scan) }
-            rule.waitUntil(10_000) { rule.onAllNodesWithTag("scan_single_mode").fetchSemanticsNodes().isNotEmpty() }
-            assertTrue(rule.onAllNodesWithTag("scanner_google").fetchSemanticsNodes().isEmpty())
-            if (it == 0) shot("120-scanner-signum-only")
-            rule.onNodeWithText("Cancel").performClick()
+            rule.waitUntil(10_000) { rule.onAllNodesWithTag("scanner_signum").fetchSemanticsNodes().isNotEmpty() }
+            rule.onNodeWithTag("scanner_google").assertExists()
+            if (it == 0) shot("120-scanner-chooser")
+            rule.onNodeWithContentDescription(ctx.getString(R.string.back)).performClick()
             rule.waitUntil(5000) { App.top == Screen.Home }
             assertTrue(ScanSession.load(ctx).isEmpty())
         }
@@ -329,11 +332,95 @@ class Release111Test {
     @Test fun signumOffersSingleAndContinuousBeforeOpeningCamera() {
         ui { ScanSession.clear(ctx); App.home(); App.snack.currentSnackbarData?.dismiss() }
         ui { App.go(Screen.Scan) }
+        rule.waitUntil(10_000) { rule.onAllNodesWithTag("scanner_signum").fetchSemanticsNodes().isNotEmpty() }
+        rule.onNodeWithTag("scanner_signum").performClick()
         rule.waitUntil(10_000) { rule.onAllNodesWithTag("scan_single_mode").fetchSemanticsNodes().isNotEmpty() }
         rule.onNodeWithTag("scan_single_mode").assertExists()
         rule.onNodeWithTag("scan_continuous_mode").assertExists()
         rule.onNodeWithText("Cancel").performClick()
         rule.waitUntil(5000) { App.top == Screen.Home }
+    }
+
+    @Test fun readerFlipRendersATurnSettlesAndRemembersItsLayout() {
+        val scale = instr.uiAutomation.executeShellCommand("settings get global animator_duration_scale")
+            .let { android.os.ParcelFileDescriptor.AutoCloseInputStream(it).bufferedReader().use { r -> r.readText().trim() } }
+        fun setScale(value: String) {
+            val command = if (value == "null") "settings delete global animator_duration_scale"
+                else "settings put global animator_duration_scale $value"
+            android.os.ParcelFileDescriptor.AutoCloseInputStream(instr.uiAutomation.executeShellCommand(command))
+                .use { it.readBytes() }
+        }
+        val file = File(ctx.cacheDir, "reader-flip.pdf")
+        PDDocument().use { doc ->
+            for (color in listOf(android.graphics.Color.RED, android.graphics.Color.BLUE)) {
+                val p = PDPage(PDRectangle.A4)
+                doc.addPage(p)
+                PDPageContentStream(doc, p).use {
+                    it.setNonStrokingColor(android.graphics.Color.red(color), 0, android.graphics.Color.blue(color))
+                    it.addRect(0f, 0f, p.mediaBox.width, p.mediaBox.height)
+                    it.fill()
+                }
+            }
+            doc.save(file)
+        }
+        var id: String? = null
+        try {
+            setScale("1")
+            ui {
+                App.home()
+                App.openFile(file, file.name) {
+                    id = it.id
+                    App.go(Screen.Reader(it.id))
+                }
+            }
+            rule.waitUntil(20_000) { id != null && App.top is Screen.Reader }
+            rule.onNodeWithTag("reader_settings").performClick()
+            rule.onNodeWithTag("reader_layout_flip").performClick()
+            rule.onNodeWithTag("reader_settings").performClick()
+            val pager = rule.onNodeWithTag("reader_pager")
+            fun counter(text: String) = rule.waitUntil(8_000) {
+                rule.onAllNodesWithText(text).fetchSemanticsNodes().isNotEmpty()
+            }
+            fun hasRed() = pager.captureToImage().asAndroidBitmap().let {
+                val color = it.getPixel(it.width / 2, it.height / 2)
+                android.graphics.Color.red(color) > 160 && android.graphics.Color.blue(color) < 70
+            }
+            rule.waitUntil(10_000) { hasRed() }
+            pager.performTouchInput {
+                down(center)
+                moveTo(center.copy(x = center.x * 0.30f), delayMillis = 180)
+            }
+            val during = pager.captureToImage().asAndroidBitmap()
+            val turned = (during.width * 3 / 4 until during.width step 5).any { x ->
+                (during.height / 4 until during.height * 3 / 4 step 5).any { y ->
+                    val color = during.getPixel(x, y)
+                    android.graphics.Color.blue(color) > 160 && android.graphics.Color.red(color) < 70
+                }
+            }
+            pager.performTouchInput { cancel() }
+            assertTrue("The incoming blue page is exposed beneath the turning red page", turned)
+            counter("1 / 2")
+            pager.performTouchInput { swipeLeft() }
+            counter("2 / 2")
+            pager.performTouchInput { swipeLeft() }
+            counter("2 / 2")
+            pager.performTouchInput { swipeRight() }
+            counter("1 / 2")
+
+            setScale("0")
+            rule.onNodeWithTag("reader_settings").performClick()
+            val reduced = ctx.getString(R.string.reader_flip_reduced_motion)
+            counter(reduced)
+            rule.onNodeWithTag("reader_layout_flip").assertExists()
+            val sessionId = requireNotNull(id)
+            ui { App.back(); App.go(Screen.Reader(sessionId)) }
+            rule.onNodeWithTag("reader_settings").performClick()
+            counter(reduced)
+        } finally {
+            setScale(scale)
+            ui { App.home(); id?.let(Sessions::close) }
+            file.delete()
+        }
     }
 
     @Test fun openCvFindsWhiteSheetOnPaleFabricWithFaintShadow() {

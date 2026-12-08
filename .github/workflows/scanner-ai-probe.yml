@@ -21,3 +21,4 @@ jobs:
           python-version: '3.11'
       - run: python -m pip install numpy ai-edge-litert
       - run: python tools/scanner_ai/probe_fairscan.py
+      - run: python tools/scanner_ai/fairscan_contract.py

@@ -10,6 +10,14 @@ import io.github.karlagathon.signumpdf.ui.components.languageChoices
 import io.github.karlagathon.signumpdf.ui.components.LanguageEmblem
 import androidx.compose.ui.platform.testTag
 import androidx.activity.compose.BackHandler
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.runtime.rememberCoroutineScope
+import io.github.karlagathon.signumpdf.scan.FairScanModel
+import io.github.karlagathon.signumpdf.scan.ScannerSelection
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Person
 import androidx.compose.material.icons.outlined.DarkMode
@@ -115,9 +123,43 @@ fun SettingsScreen() {
             if (section == R.string.updates_title) io.github.karlagathon.signumpdf.update.UpdateSection()
             if (section == R.string.nav_scan) {
                 Hint(stringResource(R.string.scanner_internal_sub))
+                var selection by remember { mutableStateOf(Prefs.scannerSelection) }
+                val choices = mapOf(
+                    ScannerSelection.ALWAYS_ASK to R.string.scanner_always_ask,
+                    ScannerSelection.SMART to R.string.scanner_smart,
+                    ScannerSelection.SIGNUM to R.string.scanner_internal,
+                    ScannerSelection.GOOGLE to R.string.scanner_google,
+                )
+                SectionTitle(stringResource(R.string.scanner_selection))
+                SSelect(stringResource(choices.getValue(selection)), choices.map { (option, label) ->
+                    SelectEntry(stringResource(label), selection == option) {
+                        selection = option
+                        Prefs.scannerSelection = option
+                    }
+                }, Modifier.fillMaxWidth())
                 // 1.2.6 S03
                 var shake by remember { mutableStateOf(Prefs.scanShakeTolerant) }
                 SwitchRow(stringResource(R.string.scan_shake_title), stringResource(R.string.scan_shake_sub), shake) { shake = it; Prefs.scanShakeTolerant = it }
+                var fairScanInstalled by remember { mutableStateOf(FairScanModel.installed(ctx)) }
+                var loadingModel by remember { mutableStateOf(false) }
+                val scope = rememberCoroutineScope()
+                val pickModel = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+                    if (uri != null && !loadingModel) scope.launch {
+                        loadingModel = true
+                        try {
+                            withContext(Dispatchers.IO) { FairScanModel.provision(ctx, uri) }
+                            fairScanInstalled = true
+                        } catch (cancelled: kotlinx.coroutines.CancellationException) {
+                            throw cancelled
+                        } catch (_: Exception) {
+                            App.toast(App.str(R.string.fairscan_model_invalid))
+                        } finally {
+                            loadingModel = false
+                        }
+                    }
+                }
+                SButton(stringResource(if (fairScanInstalled) R.string.fairscan_model_replace else R.string.fairscan_model_import),
+                    { pickModel.launch(arrayOf("*/*")) }, Modifier.fillMaxWidth(), enabled = !loadingModel)
                 var book by remember { mutableStateOf(Prefs.scanBookChoice.isNotEmpty()) }
                 if (book) SButton(stringResource(R.string.scan_book_forget), { Prefs.scanBookChoice = ""; book = false }, Modifier.fillMaxWidth())
             }

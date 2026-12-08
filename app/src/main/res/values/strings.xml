@@ -1531,4 +1531,12 @@
     <string name="update_current_version">Current version: %1$s</string>
     <string name="update_download_install">Download and install</string>
     <string name="update_data_kept">Your documents, signatures and settings stay.</string>
+    <string name="fairscan_model_import">Import FairScan model</string>
+    <string name="fairscan_model_replace">Replace FairScan model</string>
+    <string name="fairscan_model_invalid">Choose the original FairScan v1.2.0 model file.</string>
+    <string name="reader_flip_reduced_motion">System motion is off. Swipe to change pages.</string>
+    <string name="scanner_selection">Scanner selection</string>
+    <string name="scanner_smart">Smart</string>
+    <string name="scanner_always_ask">Always ask</string>
+    <string name="scanner_remember">Remember scanner</string>
 </resources>

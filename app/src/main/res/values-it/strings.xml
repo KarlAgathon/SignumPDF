@@ -1530,4 +1530,12 @@
     <string name="update_current_version">Versione attuale: %1$s</string>
     <string name="update_download_install">Scarica e installa</string>
     <string name="update_data_kept">Documenti, firme e impostazioni restano invariati.</string>
+    <string name="fairscan_model_import">Importa modello FairScan</string>
+    <string name="fairscan_model_replace">Sostituisci modello FairScan</string>
+    <string name="fairscan_model_invalid">Scegli il file originale del modello FairScan v1.2.0.</string>
+    <string name="reader_flip_reduced_motion">Le animazioni di sistema sono disattivate. Scorri per cambiare pagina.</string>
+    <string name="scanner_selection">Scelta dello scanner</string>
+    <string name="scanner_smart">Intelligente</string>
+    <string name="scanner_always_ask">Chiedi sempre</string>
+    <string name="scanner_remember">Ricorda lo scanner</string>
 </resources>

@@ -59,6 +59,12 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.TransformOrigin
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.zIndex
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
@@ -132,6 +138,9 @@ fun ReaderScreen(sessionId: String) {
     fun keepPage(p: Int) { page = p; s.lastPage = p; Prefs.setPagePosition(key, p) }
     BackHandler { if (panel) panel = false else App.back() }
 
+    val reduceMotion = rememberReducedMotion()
+    val animateTurn = layout == ReaderLayout.FLIP && !reduceMotion
+    val direction = if (LocalLayoutDirection.current == LayoutDirection.Rtl) -1f else 1f
     val filter = remember(tone) { toneFilter(tone) }
     val window = androidx.activity.compose.LocalActivity.current?.window
     androidx.compose.runtime.DisposableEffect(window) {
@@ -173,6 +182,10 @@ fun ReaderScreen(sessionId: String) {
                                 ReaderLayout.DOUBLE -> Icons.Outlined.AutoStories; ReaderLayout.FLIP -> Icons.AutoMirrored.Outlined.MenuBook })
                     }
                 }
+            }
+            if (layout == ReaderLayout.FLIP && reduceMotion) {
+                Text(stringResource(R.string.reader_flip_reduced_motion), color = c.text2,
+                    style = MaterialTheme.typography.bodySmall)
             }
             Row(horizontalArrangement = Arrangement.spacedBy(14.dp), modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 listOf(Triple(ReaderTone.ORIGINAL, R.string.reader_original, Color.White), Triple(ReaderTone.SEPIA, R.string.reader_sepia, Color(0xFFE9D9B8)),
@@ -244,24 +257,39 @@ fun ReaderScreen(sessionId: String) {
                 ReaderLayout.SWIPE, ReaderLayout.DOUBLE, ReaderLayout.FLIP -> {
                     val per = if (layout == ReaderLayout.DOUBLE) 2 else 1
                     val pager = rememberPagerState(page / per) { (count + per - 1) / per }
-                    LaunchedEffect(pager, per) { snapshotFlow { pager.currentPage }.collect { keepPage((it * per).coerceAtMost(count - 1)) } }
-                    val reduceMotion = remember { runCatching { android.provider.Settings.Global.getFloat(App.appCtx.contentResolver,
-                        android.provider.Settings.Global.ANIMATOR_DURATION_SCALE, 1f) == 0f }.getOrDefault(false) }
+                    LaunchedEffect(pager, per, layout) {
+                        snapshotFlow { if (layout == ReaderLayout.FLIP) pager.settledPage else pager.currentPage }
+                            .collect { keepPage((it * per).coerceAtMost(count - 1)) }
+                    }
                     HorizontalPager(pager, Modifier.fillMaxSize().testTag("reader_pager"), key = { it * per }, userScrollEnabled = zoom <= 1.01f,
                         beyondViewportPageCount = 1) { spread ->
-                        // 1.2.6 R03: page turn like a book (the page swings round its spine); plain slide with reduced motion
-                        val flip = layout == ReaderLayout.FLIP && !reduceMotion
-                        val turn = Modifier.graphicsLayer {
-                            if (flip) {
-                                val off = ((pager.currentPage - spread) + pager.currentPageOffsetFraction)
-                                cameraDistance = 14f * density
-                                transformOrigin = androidx.compose.ui.graphics.TransformOrigin(if (off < 0) 1f else 0f, 0.5f)
-                                rotationY = (off * -95f).coerceIn(-95f, 95f)
-                                translationX = off * size.width
-                                alpha = if (kotlin.math.abs(off) >= 0.99f) 0f else 1f
-                                shadowElevation = 12f * kotlin.math.abs(off)
+                        val turningFrom = pager.settledPage
+                        val drag = (pager.currentPage - turningFrom) + pager.currentPageOffsetFraction
+                        val incoming = turningFrom + if (drag < 0f) -1 else 1
+                        val departing = spread == turningFrom
+                        val pin = if (animateTurn) Modifier
+                            .zIndex(if (departing) 1f else 0f)
+                            .graphicsLayer {
+                                val offset = (pager.currentPage - spread) + pager.currentPageOffsetFraction
+                                translationX = direction * offset * size.width
+                                alpha = if (departing || (spread == incoming && drag != 0f)) 1f else 0f
+                            } else Modifier
+                        val turn = if (animateTurn && departing) Modifier.graphicsLayer {
+                            val amount = kotlin.math.abs(drag).coerceIn(0f, 1f)
+                            val toward = if (drag < 0f) -direction else direction
+                            transformOrigin = TransformOrigin(if (toward > 0) 0f else 1f, 0.5f)
+                            cameraDistance = size.width.coerceAtLeast(1f) * 2f
+                            rotationY = -toward * 90f * amount
+                        }.drawWithContent {
+                            drawContent()
+                            val shadow = (kotlin.math.abs(drag) * 0.55f).coerceIn(0f, 0.55f)
+                            if (shadow > 0f) {
+                                val spine = Color.Black.copy(alpha = shadow)
+                                val edge = Color.Black.copy(alpha = shadow / 4f)
+                                val colors = if (drag * direction > 0f) listOf(spine, edge) else listOf(edge, spine)
+                                drawRect(Brush.horizontalGradient(colors))
                             }
-                        }
+                        } else Modifier
                         // 1.2.6 R02: the pages of a spread sit side by side as one unit (4 dp gutter), as large as fits
                         val geoms = (0 until per).mapNotNull { k -> s.geoms.getOrNull(spread * per + k)?.let { spread * per + k to it } }
                         val gutter = with(LocalDensity.current) { 4.dp.toPx() }
@@ -270,11 +298,11 @@ fun ReaderScreen(sessionId: String) {
                         val availW = boxW - 2 * pad - gutter * (geoms.size - 1); val availH = boxH - 2 * pad
                         val hPx = minOf(availH, availW / aspects.sum().coerceAtLeast(0.01f))
                         // 1.2.7: zoom only the spread on screen — a zoomed neighbour grew into view from the side
-                        Row(Modifier.fillMaxSize().then(turn).then(if (spread == pager.currentPage) zoomLayer else Modifier), horizontalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterHorizontally),
+                        Row(Modifier.fillMaxSize().then(pin).then(if (spread == pager.currentPage) zoomLayer else Modifier), horizontalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterHorizontally),
                             verticalAlignment = Alignment.CenterVertically) {
                             val dens = LocalDensity.current
                             geoms.forEachIndexed { k, (i, g) ->
-                                ReaderPage(renderer, i, g, Modifier.size(with(dens) { (hPx * aspects[k]).toDp() }, with(dens) { hPx.toDp() }), filter, sharp)
+                                ReaderPage(renderer, i, g, Modifier.size(with(dens) { (hPx * aspects[k]).toDp() }, with(dens) { hPx.toDp() }).then(turn), filter, sharp)
                             }
                         }
                     }
@@ -287,6 +315,22 @@ fun ReaderScreen(sessionId: String) {
                     .background(Color(0x99000000)).padding(horizontal = 10.dp, vertical = 4.dp).testTag("reader_counter"))
         }
     }
+}
+
+@Composable
+private fun rememberReducedMotion(): Boolean {
+    val resolver = LocalContext.current.contentResolver
+    val setting = android.provider.Settings.Global.ANIMATOR_DURATION_SCALE
+    fun reduced() = !android.animation.ValueAnimator.areAnimatorsEnabled()
+    var result by remember(resolver) { mutableStateOf(reduced()) }
+    androidx.compose.runtime.DisposableEffect(resolver) {
+        val observer = object : android.database.ContentObserver(android.os.Handler(android.os.Looper.getMainLooper())) {
+            override fun onChange(selfChange: Boolean) { result = reduced() }
+        }
+        resolver.registerContentObserver(android.provider.Settings.Global.getUriFor(setting), false, observer)
+        onDispose { resolver.unregisterContentObserver(observer) }
+    }
+    return result
 }
 
 @Composable

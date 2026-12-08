@@ -30,7 +30,9 @@ internal object OpenCvScanner {
     enum class Quality { READY, NO_BOUNDARY, DARK, BRIGHT, BLURRED }
     data class Detection(val corners: FloatArray?, val quality: Quality, val scene: IntArray?,
                          /** another, clearly different page boundary scored almost as well (stacked sheets) */
-                         val ambiguous: Boolean = false) {
+                         val ambiguous: Boolean = false,
+                         val meanLuminance: Double? = null,
+                         val detail: Double? = null) {
         val goodQuality get() = quality == Quality.READY
     }
 
@@ -45,7 +47,7 @@ internal object OpenCvScanner {
      * Multiple complementary proposals are ranked by boundary evidence, not by largest area.
      * Never auto-crop a contour touching the image border or lacking four reliable sides. */
     fun analyze(gray: IntArray, w: Int, h: Int, rgb: IntArray? = null,
-                profile: Profile = Profile.DOCUMENT): Detection = Mats().use { m ->
+                profile: Profile = Profile.DOCUMENT, fairScanMask: ByteArray? = null): Detection = Mats().use { m ->
         require(w > 16 && h > 16 && gray.size == w*h && (rgb == null || rgb.size == gray.size))
         val image = m.keep(Mat(h, w, CvType.CV_8UC1))
         image.put(0, 0, ByteArray(gray.size) { gray[it].toByte() })
@@ -74,6 +76,26 @@ internal object OpenCvScanner {
                 val found = ArrayList<MatOfPoint>()
                 try { Imgproc.findContours(mask, found, m.mat(), Imgproc.RETR_LIST, Imgproc.CHAIN_APPROX_SIMPLE) }
                 finally { contours.addAll(found) }
+            }
+            // The dominant mask component supplies a proposal. It must pass the same
+            // original-pixel geometry and four-side evidence checks as classic contours.
+            if (fairScanMask != null) {
+                val size = FairScanInput.SIZE
+                val mask = m.keep(Mat(size, size, CvType.CV_8UC1))
+                mask.put(0, 0, fairScanMask)
+                val components = ArrayList<MatOfPoint>()
+                try {
+                    Imgproc.findContours(mask, components, m.mat(), Imgproc.RETR_EXTERNAL, Imgproc.CHAIN_APPROX_SIMPLE)
+                    val largest = components.maxByOrNull { Imgproc.contourArea(it) }
+                    if (largest != null && Imgproc.contourArea(largest) >= fairScanMask.count { it != 0.toByte() } * 0.75) {
+                        val points = largest.toArray()
+                        if (points.all { it.x > 0 && it.y > 0 && it.x < size - 1 && it.y < size - 1 }) {
+                            contours.add(MatOfPoint(*points.map {
+                                Point((it.x + 0.5) * w / size - 0.5, (it.y + 0.5) * h / size - 0.5)
+                            }.toTypedArray()))
+                        }
+                    }
+                } finally { components.forEach(Mat::release) }
             }
             // Normal and weak contrast passes work at all brightness levels.
             val threshold = (Core.mean(smooth).`val`[0]*0.16).coerceIn(9.0,40.0)
@@ -112,7 +134,7 @@ internal object OpenCvScanner {
             // Bound scoring work on highly textured scenes while keeping smaller centred pages.
             fun rankCandidates(weak: Boolean = false) {
             val candidates = contours.map { it to Imgproc.contourArea(it)/(w.toDouble()*h) }
-                .filter { it.second in profile.minArea..0.94 }
+                .filter { it.second in (if (profile == Profile.DOCUMENT) 0.025 else profile.minArea)..0.94 }
                 .sortedByDescending { it.second }.take(100)
             for ((contour,_) in candidates) {
                 Mats().use { c ->
@@ -167,7 +189,8 @@ internal object OpenCvScanner {
                             val a=ordered[k]; val b=ordered[(k+1)%4]
                             a.x*b.y-b.x*a.y
                         })/(2*w.toDouble()*h)
-                        if (area !in profile.minArea..0.94) continue
+                        val minArea = if (profile == Profile.DOCUMENT && aspect >= 2.5) 0.025 else profile.minArea
+                        if (area !in minArea..0.94) continue
                         val worstAngle = ordered.indices.maxOf { k ->
                             val a=ordered[(k+3)%4]; val b=ordered[k]; val d=ordered[(k+1)%4]
                             abs((a.x-b.x)*(d.x-b.x)+(a.y-b.y)*(d.y-b.y)) /
@@ -355,7 +378,16 @@ internal object OpenCvScanner {
             }
             val q = winner ?: return@use Detection(null, Quality.NO_BOUNDARY, null)
             // Measure and fingerprint the page itself after rectification, independently of the background.
-            val flat = warp(image,q,160,192,m)
+            fun side(a: Int, b: Int) = hypot(
+                (q[2 * a] - q[2 * b]).toDouble() * w, (q[2 * a + 1] - q[2 * b + 1]).toDouble() * h)
+            val ratio = (side(0, 1) + side(2, 3)) / (side(1, 2) + side(3, 0))
+            // Stretching a narrow receipt to a nearly square preview suppresses its
+            // detail on one axis. Keep the rectified sampling aspect for receipts.
+            val flat = when {
+                profile == Profile.DOCUMENT && ratio < 0.4 -> warp(image, q, (192 * ratio).roundToInt().coerceAtLeast(24), 192, m)
+                profile == Profile.DOCUMENT && ratio > 2.5 -> warp(image, q, 192, (192 / ratio).roundToInt().coerceAtLeast(24), m)
+                else -> warp(image, q, 160, 192, m)
+            }
             val mean = Core.mean(flat).`val`[0]
             val lap = m.mat()
             Imgproc.Laplacian(flat,lap,CvType.CV_32F)
@@ -365,15 +397,16 @@ internal object OpenCvScanner {
             Imgproc.resize(flat,small,Size(12.0,16.0),0.0,0.0,Imgproc.INTER_AREA)
             val pixels = ByteArray(192)
             small.get(0,0,pixels)
+            val detail = deviation.toArray()[0]
             val quality = when {
                 mean < 38.0 -> Quality.DARK
                 mean > 251.0 -> Quality.BRIGHT
-                deviation.toArray()[0] < 5 -> Quality.BLURRED
+                detail < 5 -> Quality.BLURRED
                 else -> Quality.READY
             }
             Detection(q, quality,
                 IntArray(pixels.size) { (pixels[it].toInt() and 255)-mean.roundToInt() },
-                ambiguous = CropGeometry.ambiguous(q, best, scored))
+                ambiguous = CropGeometry.ambiguous(q, best, scored), meanLuminance = mean, detail = detail)
         } finally { contours.forEach(Mat::release) }
     }
 

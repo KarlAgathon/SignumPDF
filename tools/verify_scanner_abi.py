@@ -11,7 +11,7 @@ with zipfile.ZipFile(sys.argv[1]) as apk:
     model = apk.read("assets/ocr/srp.traineddata")
     assert hashlib.sha256(model).hexdigest() == "b090f9bb22366d9b4b0cb6baa2136c4f75e992ddba01ecb78240896e359e4072"
     for abi in abis:
-        for lib in ("libopencv_java4.so", "libc++_shared.so", "libtesseract.so", "libleptonica.so", "libjpeg.so", "libpngx.so"):
+        for lib in ("libopencv_java4.so", "libc++_shared.so", "libtesseract.so", "libleptonica.so", "libjpeg.so", "libpngx.so", "libtensorflowlite_jni.so"):
             assert files.count(f"lib/{abi}/{lib}") == 1
     for name in sorted(files):
         header = apk.read(name)
