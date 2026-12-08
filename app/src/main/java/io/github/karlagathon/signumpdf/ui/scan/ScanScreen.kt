@@ -199,9 +199,6 @@ private fun straight(f: File, crop: FloatArray, rotation: Int, maxSide: Int, int
     return bmp
 }
 
-/** 1.2.6: a signature spotted on a scanned page — the whole page, the suggested area and a small preview */
-internal class SigFound(val page: Bitmap, val box: IntArray, val thumb: Bitmap, val count: Int = 1)
-
 internal data class ScanRender(val bitmap: Bitmap, val fallback: Boolean, val binary: Boolean)
 
 /** applies a 1.2.4 look to a rendered page (new bitmap; the input is recycled when it is not reused) */
@@ -336,10 +333,6 @@ fun ScanScreen() {
     var doneDialog by remember { mutableStateOf(false) }
     /** next update: scanning from inside a document adds the pages to it ("Scan and add a page") */
     val addTo = remember { App.scanTarget.also { App.scanTarget = null } }
-    /** next update: a handwritten signature spotted on the page (asked once per page, saved only if the user wants) */
-    var sigOffer by remember { mutableStateOf<Pair<String, SigFound>?>(null) }
-    var sigAsked by rememberSaveable { mutableStateOf(setOf<String>()) }
-    var sigSaving by remember { mutableStateOf<SigFound?>(null) }
     var doneAfterSave by remember { mutableStateOf(false) }
     // 1.2.7: instead of the "Not happy with the scan?" card, a small dot on the Filter button until filters are opened once
     var filtersSeen by remember { mutableStateOf(io.github.karlagathon.signumpdf.data.Prefs.scanFiltersSeen) }
@@ -878,64 +871,6 @@ fun ScanScreen() {
                     modifier = Modifier.padding(horizontal = 12.dp))
                 Bigicon(Icons.AutoMirrored.Outlined.ArrowForward, stringResource(R.string.next), selected < pages.lastIndex) { index = selected + 1 }
             }
-            LaunchedEffect(page.file.absolutePath, page.back) {
-                val key = page.file.absolutePath
-                if (key in sigAsked || sigOffer?.first == key) return@LaunchedEffect
-                val found = runCatching {
-                    // 1.2.8 (P0): an ID card / passport is searched on its own photo, front and back, at high
-                    // resolution — on the A4 page (card at real size) the signature was a tiny stroke and lost against
-                    // the printed fields. Other pages: the plain page as before.
-                    val sides: List<Bitmap> = withContext(Dispatchers.Default) {
-                        if (page.kind.idDocument) listOfNotNull(
-                            straight(page.file, page.crop, page.rotation, 2400, page.recipe == 1),
-                            page.back?.let { straight(it, page.backCrop, page.rotation, 2400, page.recipe == 1) })
-                        else listOfNotNull(renderScanPage(page.copy(filter = ScanFilter.ORIGINAL, brightness = 0, contrast = 0, strength = 100), 1400)?.bitmap)
-                    }
-                    var result: SigFound? = null
-                    var total = 0
-                    for (side in sides) {
-                        // card photos are scaled to a width where a signature is a clear line of writing
-                        val b = if (side.width > 1600) Bitmap.createScaledBitmap(side, 1600, (side.height * 1600f / side.width).toInt().coerceAtLeast(1), true)
-                            .also { if (it !== side) side.recycle() } else side
-                        // printed words (on-device text recognition) are never a signature; labels point to it
-                        val hint = io.github.karlagathon.signumpdf.sign.SigHints.of(b)
-                        val all = withContext(Dispatchers.Default) {
-                            val px = IntArray(b.width * b.height).also { b.getPixels(it, 0, b.width, 0, 0, b.width, b.height) }
-                            val card = page.kind.idDocument || page.kind == ScanKind.BUSINESS
-                            io.github.karlagathon.signumpdf.sign.SigDetect.findAll(px, b.width, b.height, card, hint, 6)
-                        }
-                        total += all.size
-                        val box = all.firstOrNull()
-                        if (result == null && box != null) {
-                            val r = io.github.karlagathon.signumpdf.sign.SigDetect.padded(box, b.width, b.height)
-                            // the save screen gets the WHOLE side with this area pre-selected (editable, others offered)
-                            result = SigFound(b, r, Bitmap.createBitmap(b, r[0], r[1], r[2] - r[0], r[3] - r[1]))
-                        } else b.recycle()
-                    }
-                    result?.let { SigFound(it.page, it.box, it.thumb, total) }
-                }.getOrNull()
-                sigAsked = sigAsked + key
-                if (found != null) sigOffer = key to found
-            }
-            sigOffer?.takeIf { it.first == page.file.absolutePath }?.let { (_, found) ->
-                val cut = found.thumb
-                // 1.2.8: text over the full width, buttons below — no word broken in the middle with large text
-                Column(Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 4.dp)
-                    .clip(RoundedCornerShape(10.dp)).background(colors.surface).border(1.dp, colors.accent, RoundedCornerShape(10.dp))
-                    .padding(horizontal = 10.dp, vertical = 8.dp).testTag("scan_sig_offer")) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Image(cut.asImageBitmap(), null, Modifier.size(width = 72.dp, height = 36.dp).background(Color.White), contentScale = ContentScale.Fit)
-                        Text(if (found.count > 1) stringResource(R.string.scan_sig_found_many, found.count) else stringResource(R.string.scan_sig_found),
-                            color = colors.text, modifier = Modifier.weight(1f).padding(start = 10.dp),
-                            style = androidx.compose.material3.LocalTextStyle.current.copy(lineBreak = androidx.compose.ui.text.style.LineBreak.Paragraph,
-                                hyphens = androidx.compose.ui.text.style.Hyphens.None))
-                    }
-                    Row(Modifier.fillMaxWidth().padding(top = 6.dp), horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End), verticalAlignment = Alignment.CenterVertically) {
-                        SButton(stringResource(R.string.close), { sigOffer = null }, Modifier.weight(1f, fill = false))
-                        SButton(stringResource(R.string.save), { sigSaving = found; sigOffer = null }, Modifier.weight(1f, fill = false), primary = true)
-                    }
-                }
-            }
             // next update: a retake is offered when the best picture is still a bit blurry — never blocked
             if (page.file.absolutePath in softPages) Column(Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 4.dp)
                 .clip(RoundedCornerShape(10.dp)).background(colors.surface).border(1.dp, colors.accent, RoundedCornerShape(10.dp))
@@ -989,12 +924,6 @@ fun ScanScreen() {
         stringResource(R.string.scan_discard_session), { ScanSession.clear(ctx); App.back() },
         dismissLabel = stringResource(R.string.scan_cancel_keep)) { Hint(stringResource(R.string.scan_leave_text, pages.size)) }
     if (layoutDialog) ScanLayoutDialog { layoutDialog = false }
-    sigSaving?.let { found ->
-        Dialog({ sigSaving = null }, DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
-            io.github.karlagathon.signumpdf.ui.sign.ExtractSignatureFlow(io.github.karlagathon.signumpdf.ui.sign.SigSource.SCAN,
-                preset = found.page, presetBox = found.box) { sigSaving = null }
-        }
-    }
     // next update: Done without saving asks first, so nothing is lost
     if (doneDialog) SignumDialog(stringResource(R.string.scan_done_save_title), { doneDialog = false },
         stringResource(R.string.save), {
