@@ -1531,6 +1531,4 @@
     <string name="update_current_version">Current version: %1$s</string>
     <string name="update_download_install">Download and install</string>
     <string name="update_data_kept">Your documents, signatures and settings stay.</string>
-    <string name="scan_edge_model_title">Smart edge detection (new)</string>
-    <string name="scan_edge_model_sub">On-device model for busy backgrounds and angled shots. Turn it off if the scanner is unstable on your phone.</string>
 </resources>

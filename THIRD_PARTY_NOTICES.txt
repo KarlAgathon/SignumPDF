@@ -33,10 +33,3 @@ Licenses for the wrapper, model, Tesseract, Leptonica, libjpeg and libpng are in
 The sRGB output profile in assets/color/sRGB.icc is from icc-profiles-free.
 The authors and zlib/libpng license are included in assets/licenses/icc-profiles-free.txt.
 
-Document corner model (1.2.8, offline, on-device)
-DocCornerNet LEAN (doccornernet_lean.onnx) from scanic, revision 480193b724fd2f2ad523a1cc279a3c65ce37dc2c
-https://github.com/marquaye/scanic/tree/480193b724fd2f2ad523a1cc279a3c65ce37dc2c/scripts/ml-spike/model — MIT License (c) 2025 marquaye.
-Architecture and training code: DocCornerNet-CoordClass, revision d877dc382c4ec56299d2b2662b979581bae9c8cd
-https://github.com/mapo80/DocCornerNet-CoordClass — MIT License. Trained on the public DocCornerDataset.
-Model SHA-256 4882f465e4fc57b6b1ade4d50efe0f245fd73e5bb294f74f2d97256ca4fcf48c. Licenses in assets/licenses/doccorner/.
-ONNX Runtime for Android (com.microsoft.onnxruntime:onnxruntime-android) — MIT License, Microsoft.

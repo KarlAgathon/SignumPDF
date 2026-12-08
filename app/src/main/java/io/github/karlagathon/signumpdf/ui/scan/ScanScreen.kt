@@ -136,18 +136,6 @@ enum class ScanKind { DOCUMENT, CARD, BOOK, WHITEBOARD, BUSINESS, PASSPORT }
 private fun detectCapturedPage(file: File, kind: ScanKind): OpenCvScanner.Detection {
     val profile = OpenCvScanner.Profile.valueOf(kind.name)
     var last = OpenCvScanner.Detection(null, OpenCvScanner.Quality.NO_BOUNDARY, null)
-    // 1.2.8: the on-device corner model first (busy backgrounds, angled shots); the corners are refined on the full
-    // photo afterwards (CaptureEdges). The classic search below is the fallback.
-    PdfTools.loadBitmapOriented(file.path, 1400)?.let { sample ->
-        try {
-            if (minOf(sample.width, sample.height) > 16) {
-                val pixels = IntArray(sample.width * sample.height)
-                sample.getPixels(pixels, 0, sample.width, 0, 0, sample.width, sample.height)
-                val ml = io.github.karlagathon.signumpdf.scan.DocCornerModel.let { it.usable(it.detect(pixels, sample.width, sample.height), profile.minArea.toFloat()) }
-                if (ml != null) return OpenCvScanner.analyze(QuadDetector.luminance(pixels), sample.width, sample.height, pixels, profile, preset = ml)
-            }
-        } finally { sample.recycle() }
-    }
     for (maxSide in intArrayOf(2400, 1400, 900)) {
         val sample = PdfTools.loadBitmapOriented(file.path, maxSide)
             ?: throw IllegalArgumentException("Invalid capture image")
@@ -529,15 +517,11 @@ fun ScanScreen() {
                 val target = replacement
                 val ticket = Diagnostics.begin(Diagnostics.Operation.SIGNUM_CAPTURE)
                 val result = runCatching {
-                    val raw = withContext(Dispatchers.IO) { detectCapturedPage(jpeg, kind) }
-                    // 1.2.6 S01: the photo's crop must match the outline the user saw; a partial crop is never accepted
-                    val decided = io.github.karlagathon.signumpdf.scan.CropDecision.decide(raw.corners, seen)
-                    val detection = raw.copy(corners = decided.corners, ambiguous = raw.ambiguous || decided.uncertain)
+                    // 1.2.10: the capture decisions of 1.2.4 (owner's decision 08.12.2026)
+                    val detection = withContext(Dispatchers.IO) { detectCapturedPage(jpeg, kind) }
                     var reviewedCrop: FloatArray? = null
-                    // 1.2.7: the corner editor opens only when nothing usable was found, or for a manual shot with two
-                    // plausible boundaries (stacked sheets). An automatic shot keeps the outline the user saw
-                    // (1.2.6 opened the editor on automatic shots too, which interrupted every second ID card).
-                    if (detection.corners == null || (manual && detection.ambiguous)) {
+                    // No boundary, or two plausible ones (stacked / overlapping sheets): the user chooses the crop.
+                    if (manual && (detection.corners == null || detection.ambiguous)) {
                         if (detection.ambiguous) Diagnostics.scanEvent(Diagnostics.ScanEvent.AMBIGUOUS_BOUNDARY)
                         val decision = kotlinx.coroutines.CompletableDeferred<FloatArray?>()
                         cropReview = ScanPage(jpeg, kind = kind, recipe = 1, filter = ScanFilter.SCAN,
@@ -549,7 +533,18 @@ fun ScanScreen() {
                         }
                         Diagnostics.scanEvent(Diagnostics.ScanEvent.MANUAL_QUALITY_OVERRIDE)
                     } else if (!detection.goodQuality) {
-                        // next update: never blocked before — the page is kept and the review screen offers a retake
+                        if (!manual) {
+                            Diagnostics.scanEvent(Diagnostics.ScanEvent.QUALITY_REJECTED)
+                            Diagnostics.finish(ticket, Diagnostics.Outcome.FAILURE)
+                            return@CameraScan false
+                        }
+                        val decision = kotlinx.coroutines.CompletableDeferred<Boolean>()
+                        qualityDecision = decision
+                        val keep = try { decision.await() } finally { qualityDecision = null }
+                        if (!keep) {
+                            Diagnostics.finish(ticket, Diagnostics.Outcome.CANCELLED)
+                            return@CameraScan false
+                        }
                         Diagnostics.scanEvent(Diagnostics.ScanEvent.MANUAL_QUALITY_OVERRIDE)
                     }
                     val bounds = android.graphics.BitmapFactory.Options().apply { inJustDecodeBounds = true }

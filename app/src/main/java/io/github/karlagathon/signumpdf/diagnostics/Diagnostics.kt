@@ -576,10 +576,6 @@ internal object Diagnostics {
                     }
                     appendLine("\n[SCANNER]")
                     appendLine("opencv_packaged=4.13.0")
-                    appendLine("edge_model=" + runCatching { when {
-                        io.github.karlagathon.signumpdf.scan.DocCornerModel.crashedOff -> "off_after_crash"
-                        !io.github.karlagathon.signumpdf.data.Prefs.scanEdgeModel -> "off_by_user"
-                        else -> "on" } }.getOrDefault("N/A"))
                     ScanEvent.entries.forEach { event ->
                         val total = combined.sumOf { it.optJSONObject("scanner")?.optLong(event.name) ?: 0L }
                         if (total > 0) appendLine("${event.name}=$total")

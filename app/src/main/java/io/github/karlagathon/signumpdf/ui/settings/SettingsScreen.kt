@@ -118,9 +118,6 @@ fun SettingsScreen() {
                 // 1.2.6 S03
                 var shake by remember { mutableStateOf(Prefs.scanShakeTolerant) }
                 SwitchRow(stringResource(R.string.scan_shake_title), stringResource(R.string.scan_shake_sub), shake) { shake = it; Prefs.scanShakeTolerant = it }
-                // 1.2.10: the corner model can be switched off (the classic scanner of 1.2.7 is then used)
-                var model by remember { mutableStateOf(Prefs.scanEdgeModel) }
-                SwitchRow(stringResource(R.string.scan_edge_model_title), stringResource(R.string.scan_edge_model_sub), model) { model = it; Prefs.scanEdgeModel = it }
                 var book by remember { mutableStateOf(Prefs.scanBookChoice.isNotEmpty()) }
                 if (book) SButton(stringResource(R.string.scan_book_forget), { Prefs.scanBookChoice = ""; book = false }, Modifier.fillMaxWidth())
             }

@@ -1530,6 +1530,4 @@
     <string name="update_current_version">Текущая версия: %1$s</string>
     <string name="update_download_install">Скачать и установить</string>
     <string name="update_data_kept">Ваши документы, подписи и настройки сохранятся.</string>
-    <string name="scan_edge_model_title">Умное распознавание краёв (новое)</string>
-    <string name="scan_edge_model_sub">Модель на устройстве для пёстрого фона и съёмки под углом. Отключите, если сканер работает нестабильно на вашем телефоне.</string>
 </resources>

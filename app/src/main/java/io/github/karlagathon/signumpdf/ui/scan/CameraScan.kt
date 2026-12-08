@@ -167,14 +167,11 @@ fun CameraScan(
     DisposableEffect(Unit) { onDispose { attached.set(false); runCatching { providerRef.value?.unbindAll() }; exec.shutdown() } }
 
     val pageTurn = remember { PageTurnCapture() }
-    // next update: no 3-2-1 countdown; a shake-tolerant gate, then focus + a 3-shot burst (sharpest kept)
-    // 1.2.6 S03: ON = tolerant (≈4.5 % movement), OFF = strict (1.5 %, a longer steady hold). Sharpness is judged
-    // separately (best of the burst), so OFF never lowers the picture quality and ON never skips focusing.
+    // 1.2.10 (owner's decision): the scanner of 1.2.4 — strict hold (1.5 %, 0.8 s, 4 frames), one picture, the
+    // crop from the photo itself. The shake-tolerant gate of 1.2.5 stays available in Settings › Scanner.
     val docGate = remember { if (Prefs.scanShakeTolerant) io.github.karlagathon.signumpdf.scan.SteadyGate()
-        else io.github.karlagathon.signumpdf.scan.SteadyGate(tolerance = 0.015f, holdMs = 1100L, minFrames = 5) }
-    // 1.2.7 (P0): ID card / passport — small objects, a busy background: the outline must really stand still
-    // (≈2 % movement for 0.8 s) before a picture is taken, so half a card or a jumping frame is never captured
-    val idGate = remember { io.github.karlagathon.signumpdf.scan.SteadyGate(tolerance = 0.02f, holdMs = 800L, minFrames = 4) }
+        else io.github.karlagathon.signumpdf.scan.SteadyGate.v124() }
+    val idGate = remember { io.github.karlagathon.signumpdf.scan.SteadyGate.v124() }
     fun gateFor(k: ScanKind) = if (k.idDocument) idGate else docGate
     var searchingSince by remember { mutableStateOf(0L) }
     var latestScene by remember { mutableStateOf<IntArray?>(null) }
@@ -183,6 +180,9 @@ fun CameraScan(
     var backLooksDifferent by remember { mutableStateOf(false) }
     val cardBackNow = rememberUpdatedState(cardBack)
     var burstShot by remember { mutableIntStateOf(0) }
+    // 1.2.10: the visible 3-2-1 of 1.2.4 before every automatic capture is back (owner's decision 08.12.2026)
+    val countdown = remember { io.github.karlagathon.signumpdf.scan.CaptureCountdown() }
+    var countdownN by remember { mutableStateOf<Int?>(null) }
     var capturedFlash by remember { mutableStateOf(0L) }
     var darkSince by remember { mutableStateOf(0L) }
     val haptic = androidx.compose.ui.platform.LocalHapticFeedback.current
@@ -203,14 +203,14 @@ fun CameraScan(
         Diagnostics.scanEvent(Diagnostics.ScanEvent.QUEUE_ONE)
         val capturedScene = latestScene
         val shotKind = kindNow.value
-        // 1.2.7: no outline found on an ID card / passport — the guide frame the user aligned it with is the crop
-        val seen = quad?.copyOf() ?: guideQuad(shotKind, frameAspect)
+        // 1.2.10: as in 1.2.4 the crop comes from the photo itself (no comparison with the live outline)
+        val seen: FloatArray? = null
         val dir = File(ctx.cacheDir, "camera").apply { mkdirs() }
         val shots = mutableListOf<File>()
         scope.launch {
             try {
-                // focus on the page first (short wait), then the burst
-                focusPoint?.let { pt ->
+                // 1.2.10: as in 1.2.4, no extra focus wait (continuous autofocus on the page is kept)
+                if (BURST > 1) focusPoint?.let { pt ->
                     runCatching {
                         val f = camera.value?.cameraControl?.startFocusAndMetering(
                             androidx.camera.core.FocusMeteringAction.Builder(pt, androidx.camera.core.FocusMeteringAction.FLAG_AF).build())
@@ -345,10 +345,8 @@ fun CameraScan(
                                         val (upright, uw, uh) = rotate(rgb, w, h, rot)
                                         val gray = QuadDetector.luminance(upright)
                                         val profile = OpenCvScanner.Profile.valueOf(kindNow.value.name)
-                                        // 1.2.8: the on-device corner model finds the document like the big scanner apps do
-                                        // (busy or grey background, phone at an angle); classic edges are the fallback
-                                        val ml = io.github.karlagathon.signumpdf.scan.DocCornerModel.let { it.usable(it.detect(upright, uw, uh), profile.minArea.toFloat()) }
-                                        val detection = OpenCvScanner.analyze(gray, uw, uh, upright, profile, preset = ml)
+                                        // 1.2.10: the 1.2.8 corner model is removed again (crashes on the owner's phone)
+                                        val detection = OpenCvScanner.analyze(gray, uw, uh, upright, profile)
                                         val q = detection.corners
                                         val now = android.os.SystemClock.elapsedRealtime()
                                         val gate = gateFor(kindNow.value)
@@ -356,8 +354,8 @@ fun CameraScan(
                                         val sm = gate.outline
                                         val st = if (q == null) 0f else gate.progress
                                         val scene = detection.scene
-                                        // blur no longer blocks (the burst keeps the sharpest); only "no page" does
-                                        val stable = gate.ready
+                                        // 1.2.10: as in 1.2.4 a blurred, dark or glaring frame is not captured automatically
+                                        val stable = gate.ready && detection.goodQuality
                                         ContextCompat.getMainExecutor(vc).execute {
                                             if (!attached.get()) return@execute
                                             latestScene = scene
@@ -389,14 +387,18 @@ fun CameraScan(
                                             if (cardBackNow.value) backLooksDifferent = turned && scene != null
                                             val ready = turned && (if (continuousNow.value || idDoc) pageTurn.canCapture(scene, stable, !idDoc && moved > 0.035f) else stable)
                                             val armed = autoNow.value && ready && now > cooldown && sm != null && !capturing && !finishing
-                                            if (armed) {
+                                            val (n, fire) = countdown.update(now, armed)
+                                            countdownN = n
+                                            if (fire) {
                                                 cooldown = now + 2600
+                                                countdownN = null
                                                 shootNow.value()
                                             }
                                         }
                                     } catch (_: Exception) {
                                         gateFor(kindNow.value).reset(keepTime = true)
                                         ContextCompat.getMainExecutor(vc).execute {
+                                            countdown.reset(); countdownN = null
                                             if (attached.get()) { quad = null; steady = 0f; latestScene = null; quality = OpenCvScanner.Quality.NO_BOUNDARY }
                                         }
                                     } finally { img.close() }
@@ -441,7 +443,7 @@ fun CameraScan(
                         val q = quad ?: return@Canvas
                         val pts = (0 until 4).map { Offset(ox + q[it * 2] * cw, oy + q[it * 2 + 1] * ch) }
                         val path = Path().apply { moveTo(pts[0].x, pts[0].y); pts.drop(1).forEach { lineTo(it.x, it.y) }; close() }
-                        // the gold outline fills up as the page gets ready (replaces the 3-2-1 countdown)
+                        // the gold outline fills up as the page gets ready; then the 3-2-1 (1.2.4)
                         drawPath(path, c.accent.copy(alpha = 0.08f + 0.30f * steady))
                         drawPath(path, c.accent, style = Stroke((3f + 2f * steady).dp.toPx()))
                         pts.forEach { drawCircle(c.accent, 9.dp.toPx(), it) }
@@ -467,7 +469,13 @@ fun CameraScan(
                 }
                 val hintText = if (hint == -1) stringResource(R.string.cam_captured_n, pages) else stringResource(hint) +
                     (if (burstShot > 0) "  " + "●".repeat(burstShot) + "○".repeat((BURST - burstShot).coerceAtLeast(0)) else "")
-                Text(hintText, color = Color.White, fontSize = 19.sp, fontWeight = FontWeight.SemiBold, textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                val shownCount = countdownN?.takeIf { auto && !capturing && burstShot == 0 }
+                if (shownCount != null) Box(Modifier.align(Alignment.Center).size(120.dp).background(Color(0xAA000000), androidx.compose.foundation.shape.CircleShape)
+                    .border(3.dp, c.accent, androidx.compose.foundation.shape.CircleShape).semantics { contentDescription = shownCount.toString() }
+                    .testTag("scan_countdown"), contentAlignment = Alignment.Center) {
+                    Text(shownCount.toString(), color = c.accent, fontSize = 64.sp, fontWeight = FontWeight.Bold)
+                }
+                if (shownCount == null || kind.idDocument) Text(hintText, color = Color.White, fontSize = 19.sp, fontWeight = FontWeight.SemiBold, textAlign = androidx.compose.ui.text.style.TextAlign.Center,
                     style = androidx.compose.ui.text.TextStyle(lineBreak = androidx.compose.ui.text.style.LineBreak.Heading, hyphens = androidx.compose.ui.text.style.Hyphens.None),
                     modifier = Modifier.align(if (kind.idDocument) Alignment.TopCenter else Alignment.Center).padding(top = if (kind.idDocument) 14.dp else 0.dp, start = 16.dp, end = 16.dp)
                         .background(Color(0xB0000000), RoundedCornerShape(22.dp)).padding(horizontal = 20.dp, vertical = 12.dp).testTag("cam_hint"))
@@ -538,7 +546,8 @@ internal fun guideQuad(kind: ScanKind, frameAspect: Float): FloatArray? {
 }
 
 /** Pictures taken per capture; the sharpest is kept (next update: shaking hands). */
-private const val BURST = 3
+/** 1.2.10: one picture per capture, as in 1.2.4 (the 1.2.5 burst of 3 is off) */
+private const val BURST = 1
 
 /** Sharpness of a captured JPEG, measured on a ~800 px copy. */
 internal fun sharpnessOf(f: File): Double = runCatching {

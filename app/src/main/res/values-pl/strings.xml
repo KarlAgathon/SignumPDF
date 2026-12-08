@@ -1530,6 +1530,4 @@
     <string name="update_current_version">Bieżąca wersja: %1$s</string>
     <string name="update_download_install">Pobierz i zainstaluj</string>
     <string name="update_data_kept">Twoje dokumenty, podpisy i ustawienia zostaną zachowane.</string>
-    <string name="scan_edge_model_title">Inteligentne wykrywanie krawędzi (nowe)</string>
-    <string name="scan_edge_model_sub">Model na urządzeniu do pstrokatego tła i zdjęć pod kątem. Wyłącz go, jeśli skaner jest niestabilny na Twoim telefonie.</string>
 </resources>

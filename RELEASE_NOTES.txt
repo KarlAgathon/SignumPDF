@@ -1,9 +1,15 @@
-SIGNUM PDF 1.2.10 (versionCode 28) – diagnostic build for the scanner crash (1.2.8/1.2.9 crash as soon as the scanner
-opens on the owner's S23, API 37; 1.2.9 report pointed only at graphics libraries, and the scanner visit was lost).
-- Crash recorder: uncaught exceptions leave type + code positions (no messages) and the current screen; shown as
-  [LAST_CRASH] in the diagnostics report.
-- Native crash reading: SIGNUM/ONNX/OpenCV/CameraX frames, abort/JNI messages and C++ functions first.
-- Settings › Scanner: "Smart edge detection (new)" switch; report shows edge_model=on/off_by_user/off_after_crash.
+SIGNUM PDF 1.2.10 (versionCode 28) – the scanner of 1.2.4 is back (owner's decision 08.12.2026); everything newer
+outside the scanner engine stays (menus, format dialog, ID/passport chips, guide frame, turn-card prompt, filters,
+signature offer, update window).
+- On-device edge model (DocCornerNet / ONNX Runtime) removed completely, with its switch, assets and licence.
+- Edge detection = 1.2.4 (no ratio filter, no extra local-contrast pass, no "outermost" rule); PASSPORT uses the
+  1.2.4 card detection with the passport ratio (1.42) preferred.
+- Automatic capture = 1.2.4: 1.5 % movement restarts, 0.8 s steady, 4 frames, only a sharp, well-lit page,
+  then the visible 3-2-1 countdown, one picture (no burst of 3, no extra focus wait).
+- After capture = 1.2.4: crop from the photo itself; corner editor only for a manual shot without/with two
+  boundaries; an unusable automatic shot is not kept; a manual one asks "keep anyway?".
+- The shake-tolerant mode of 1.2.5 stays as an option in Settings › Scanner (off by default).
+- Crash recorder kept: an uncaught crash leaves type + code positions (no messages) as [LAST_CRASH] in diagnostics.
 Test build for the owner only (not Stable).
 
 SIGNUM PDF 1.2.9 (versionCode 27) – crash fix for 1.2.8 (camera opening / capture crashed natively on the owner's

@@ -1530,6 +1530,4 @@
     <string name="update_current_version">Текуща версия: %1$s</string>
     <string name="update_download_install">Изтегли и инсталирай</string>
     <string name="update_data_kept">Документите, подписите и настройките ви се запазват.</string>
-    <string name="scan_edge_model_title">Интелигентно откриване на ръбове (ново)</string>
-    <string name="scan_edge_model_sub">Модел на устройството за пъстър фон и снимки под ъгъл. Изключете го, ако скенерът не е стабилен на телефона ви.</string>
 </resources>

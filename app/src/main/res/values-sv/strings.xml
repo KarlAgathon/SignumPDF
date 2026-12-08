@@ -1530,6 +1530,4 @@
     <string name="update_current_version">Nuvarande version: %1$s</string>
     <string name="update_download_install">Hämta och installera</string>
     <string name="update_data_kept">Dina dokument, underskrifter och inställningar finns kvar.</string>
-    <string name="scan_edge_model_title">Smart kantigenkänning (ny)</string>
-    <string name="scan_edge_model_sub">Modell på enheten för röriga bakgrunder och vinklade bilder. Stäng av den om skannern inte är stabil på din telefon.</string>
 </resources>

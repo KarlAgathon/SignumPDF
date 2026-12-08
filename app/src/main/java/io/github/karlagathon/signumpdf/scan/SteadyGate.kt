@@ -19,7 +19,16 @@ class SteadyGate(
     private val holdMs: Long = 900L,
     private val minFrames: Int = 3,
     private val alpha: Float = 0.35f,
+    /**
+     * 1.2.10: the 1.2.4 scanner (owner's decision 08.12.2026 — it detected and captured best): the outline is the
+     * average of the last two frames, any raw movement over [tolerance] (1.5 %) restarts the hold, nothing in between.
+     */
+    private val legacy: Boolean = false,
 ) {
+    companion object {
+        /** the automatic capture of SIGNUM 1.2.4: 1.5 % movement, 0.8 s steady, at least 4 frames in a row */
+        fun v124() = SteadyGate(tolerance = 0.015f, holdMs = 800L, minFrames = 4, alpha = 0.5f, legacy = true)
+    }
     private var smooth: FloatArray? = null
     private var progressMs = 0f
     private var lastTime = 0L
@@ -38,6 +47,14 @@ class SteadyGate(
         val dt = if (lastTime == 0L) 0L else (now - lastTime).coerceIn(0L, 500L)
         lastTime = now
         if (corners == null) { reset(keepTime = true); return 1f }
+        if (legacy) {
+            val prev = smooth
+            if (prev == null) { smooth = corners.copyOf(); frames = 0; progressMs = 0f; return 1f }
+            val moved = (0 until 8).maxOf { abs(corners[it] - prev[it]) }
+            smooth = FloatArray(8) { prev[it] * (1 - alpha) + corners[it] * alpha }
+            if (moved > tolerance) { progressMs = 0f; frames = 0 } else { progressMs += dt; frames++ }
+            return moved
+        }
         val prev = smooth
         if (prev == null) { smooth = corners.copyOf(); frames = 1; progressMs = 0f; return 0f }
         val next = FloatArray(8) { prev[it] + (corners[it] - prev[it]) * alpha }

@@ -1530,6 +1530,4 @@
     <string name="update_current_version">الإصدار الحالي: %1$s</string>
     <string name="update_download_install">تنزيل وتثبيت</string>
     <string name="update_data_kept">تبقى مستنداتك وتوقيعاتك وإعداداتك محفوظة.</string>
-    <string name="scan_edge_model_title">الكشف الذكي عن الحواف (جديد)</string>
-    <string name="scan_edge_model_sub">نموذج على الجهاز للخلفيات المزدحمة واللقطات المائلة. أوقفه إذا لم يكن الماسح مستقرًا على هاتفك.</string>
 </resources>

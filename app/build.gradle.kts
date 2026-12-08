@@ -102,9 +102,6 @@ dependencies {
         // Kotlin 2.x already includes the JDK 8 standard library.
         exclude(group = "org.jetbrains.kotlin", module = "kotlin-stdlib-jdk8")
     }
-    // 1.2.8: on-device document corner model (DocCornerNet, MIT) — like the big scanner apps, robust on busy
-    // backgrounds and at an angle; OpenCV stays as the fallback and for the fine edges (1.22: 16 KB page aligned)
-    implementation("com.microsoft.onnxruntime:onnxruntime-android:1.22.0")
     val camerax = "1.4.1"
     implementation("androidx.camera:camera-core:$camerax")
     implementation("androidx.camera:camera-camera2:$camerax")

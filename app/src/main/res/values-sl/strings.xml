@@ -1530,6 +1530,4 @@
     <string name="update_current_version">Trenutna različica: %1$s</string>
     <string name="update_download_install">Prenesi in namesti</string>
     <string name="update_data_kept">Vaši dokumenti, podpisi in nastavitve ostanejo shranjeni.</string>
-    <string name="scan_edge_model_title">Pametno zaznavanje robov (novo)</string>
-    <string name="scan_edge_model_sub">Model v napravi za razgibana ozadja in posnetke pod kotom. Izklopite ga, če optični bralnik na vašem telefonu ni stabilen.</string>
 </resources>
