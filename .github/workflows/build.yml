@@ -65,8 +65,6 @@ jobs:
           distribution: temurin
           java-version: "17"
       - uses: gradle/actions/setup-gradle@v4
-        with:
-          gradle-version: "8.9"
       - name: Cache Robolectric Android jars
         uses: actions/cache@v4
         with:
@@ -102,7 +100,7 @@ jobs:
         run: |
           set -o pipefail
           # retry once: Maven Central sometimes answers 429 while Robolectric jars are fetched
-          gradle testReleaseUnitTest --no-daemon --stacktrace 2>&1 | tee test-log.txt || { sleep 30; gradle testReleaseUnitTest --no-daemon --stacktrace 2>&1 | tee test-log.txt; }
+          bash ./gradlew testReleaseUnitTest --no-daemon --stacktrace 2>&1 | tee test-log.txt || { sleep 30; bash ./gradlew testReleaseUnitTest --no-daemon --stacktrace 2>&1 | tee test-log.txt; }
 
       - name: Independent reader check of form outputs (pypdf)
         id: formcheck
@@ -132,16 +130,16 @@ jobs:
           SIGNUM_KEY_PASSWORD: ${{ secrets.SIGNUM_KEY_PASSWORD }}
         run: |
           if [ "$GITHUB_REF_NAME" = "codex/1.1.6-design-language-fonts" ]; then
-            gradle assembleRelease --no-daemon --stacktrace -PsignumDiagnosticsInvite=true
+            bash ./gradlew assembleRelease --no-daemon --stacktrace -PsignumDiagnosticsInvite=true
           else
-            gradle assembleRelease --no-daemon --stacktrace
+            bash ./gradlew assembleRelease --no-daemon --stacktrace
           fi
 
       - name: Lint
         id: lint
         continue-on-error: true
         run: |
-          gradle lintRelease --no-daemon
+          bash ./gradlew lintRelease --no-daemon
           # 1.2.3 item 16: lint gate – errors block a Stable release (TEST builds report them)
           mkdir -p dist
           R=app/build/reports/lint-results-release.txt
@@ -256,8 +254,6 @@ jobs:
           distribution: temurin
           java-version: "17"
       - uses: gradle/actions/setup-gradle@v4
-        with:
-          gradle-version: "8.9"
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
@@ -413,7 +409,7 @@ jobs:
         working-directory: baseline-1211
         run: echo 'c2a2ff7daa21eb82ede28e5933e0bb1ca580f1681c571ba756fa545a3d4f7c19  SIGNUM-PDF-v1.2.11-TEST.apk' | sha256sum -c
       - name: Build test APKs
-        run: gradle assembleDebug assembleDebugAndroidTest --no-daemon
+        run: bash ./gradlew assembleDebug assembleDebugAndroidTest --no-daemon
       - name: Run on emulator (API 34, x86_64)
         if: runner.os == 'Linux'
         uses: reactivecircus/android-emulator-runner@v2
