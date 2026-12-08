@@ -88,6 +88,7 @@ dependencies {
     implementation("androidx.exifinterface:exifinterface:1.3.7")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.8.1")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-play-services:1.8.1")
+    implementation("com.google.android.gms:play-services-mlkit-document-scanner:16.0.0-beta1")
     implementation("androidx.biometric:biometric:1.1.0")
     // PDF engine: PdfBox-Android (Apache-2.0) for parsing, content-stream editing, forms, encryption, writing.
     implementation("com.tom-roush:pdfbox-android:2.0.27.0")
