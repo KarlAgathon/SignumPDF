@@ -27,6 +27,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
@@ -63,8 +64,10 @@ import androidx.compose.material.icons.outlined.Gesture
 import androidx.compose.material.icons.outlined.BorderColor
 import androidx.compose.material.icons.outlined.Block
 import androidx.compose.material.icons.outlined.Tune
+import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -74,6 +77,12 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -87,6 +96,7 @@ import io.github.karlagathon.signumpdf.ui.components.STextField
 import io.github.karlagathon.signumpdf.ui.components.ScreenColumn
 import io.github.karlagathon.signumpdf.ui.components.SectionTitle
 import io.github.karlagathon.signumpdf.ui.components.SignumTopBar
+import io.github.karlagathon.signumpdf.ui.components.Wordmark
 import io.github.karlagathon.signumpdf.ui.theme.Dims
 import io.github.karlagathon.signumpdf.ui.theme.LocalSignum
 
@@ -107,6 +117,7 @@ fun ToolsScreen() {
 @Composable
 fun ToolsBody(embedded: Boolean, initialQuery: String = "") {
     val c = LocalSignum.current
+    val searchFocus = remember { FocusRequester() }
     var query by remember(initialQuery) { mutableStateOf(initialQuery) }
     var cat by remember { mutableStateOf(0) }
     var after by remember { mutableStateOf<(android.net.Uri) -> Unit>({}) }
@@ -160,18 +171,50 @@ fun ToolsBody(embedded: Boolean, initialQuery: String = "") {
     )
     BackHandler(enabled = cat != 0 || query.isNotEmpty()) { if (query.isNotEmpty()) query = "" else cat = 0 }
     Column(Modifier.fillMaxSize()) {
-        STextField(query, { query = it }, stringResource(R.string.search_tools), Modifier.padding(horizontal = Dims.margin, vertical = 8.dp))
+        if (embedded) {
+            Row(Modifier.fillMaxWidth().height(60.dp).padding(start = Dims.margin, end = 4.dp),
+                verticalAlignment = Alignment.CenterVertically) {
+                Wordmark(Modifier.weight(1f), showVersion = true)
+                IconButton(onClick = { searchFocus.requestFocus() }) {
+                    Icon(Icons.Outlined.Search, stringResource(R.string.search_tools), tint = c.text)
+                }
+            }
+            HorizontalDivider(color = c.separator)
+            Text(stringResource(R.string.nav_tools), style = MaterialTheme.typography.headlineSmall,
+                color = c.text, modifier = Modifier.padding(start = Dims.margin, top = 14.dp))
+        }
+        STextField(query, { query = it }, stringResource(R.string.search_tools),
+            Modifier.padding(horizontal = Dims.margin, vertical = 8.dp).focusRequester(searchFocus))
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = Dims.margin),
             verticalArrangement = Arrangement.spacedBy(8.dp)) {
             if (cat == 0 && query.isBlank()) {
                 val width = androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp
                 val fontScale = androidx.compose.ui.platform.LocalDensity.current.fontScale
-                categories.chunked(if (width >= 680 && fontScale <= 1.25f) 2 else 1).forEach { row ->
-                    androidx.compose.foundation.layout.Row(Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                val columns = if (width >= 330 && fontScale <= 1.35f) 2 else 1
+                val height = if (fontScale <= 1.15f) 124.dp else 150.dp
+                val summaries = mapOf(
+                    C_CREATE to listOf(R.string.t_scan, R.string.t_create, R.string.t_edit),
+                    C_PAGES to listOf(R.string.t_pages),
+                    C_CONVERT to listOf(R.string.cv_pdf_docx),
+                    C_SECURE to listOf(R.string.t_protect, R.string.unlock),
+                    C_READ to listOf(R.string.t_ocr, R.string.translate),
+                    C_ADV to listOf(R.string.cat_advanced),
+                )
+                categories.chunked(columns).forEach { row ->
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                         row.forEach { (id, icon, title) ->
-                            androidx.compose.foundation.layout.Box(Modifier.weight(1f)) {
-                                CategoryRow(icon, stringResource(title)) { cat = id }
+                            val shape = RoundedCornerShape(16.dp)
+                            Column(Modifier.weight(1f).height(height).clip(shape).background(c.surface)
+                                .border(Dims.border, c.accent.copy(alpha = .8f), shape)
+                                .clickable(role = Role.Button) { cat = id }.testTag("tools_category_$id").padding(8.dp),
+                                verticalArrangement = Arrangement.spacedBy(5.dp, Alignment.CenterVertically),
+                                horizontalAlignment = Alignment.CenterHorizontally) {
+                                Icon(icon, null, tint = c.accent, modifier = Modifier.size(36.dp))
+                                Text(stringResource(title), color = c.text, style = MaterialTheme.typography.titleMedium,
+                                    textAlign = TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                                if (id != C_ADV) Text(summaries.getValue(id).joinToString(" · ") { App.str(it) },
+                                    color = c.muted, style = MaterialTheme.typography.bodySmall, textAlign = TextAlign.Center,
+                                    maxLines = 1, overflow = TextOverflow.Ellipsis)
                             }
                         }
                     }

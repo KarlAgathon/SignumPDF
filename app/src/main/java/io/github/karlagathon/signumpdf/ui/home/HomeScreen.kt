@@ -224,7 +224,7 @@ fun HomeScreen() {
     }
 
     ScreenColumn {
-        if (tab == 1) Column(Modifier.weight(1f)) { SignumTopBar(stringResource(R.string.nav_tools)); ToolsBody(embedded = true, initialQuery = toolQuery) }
+        if (tab == 1) Column(Modifier.weight(1f)) { ToolsBody(embedded = true, initialQuery = toolQuery) }
         if (tab == 2) Column(Modifier.weight(1f)) { SignumTopBar(stringResource(R.string.nav_files)); FilesScreen() }
         if (tab == 3) Column(Modifier.weight(1f)) {
             SignumTopBar(stringResource(R.string.recent_documents), onBack = { tab = 0 })

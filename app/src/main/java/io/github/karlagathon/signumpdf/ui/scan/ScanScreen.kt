@@ -81,6 +81,11 @@ import androidx.compose.material.icons.outlined.Description
 import androidx.compose.material.icons.outlined.DocumentScanner
 import androidx.compose.material.icons.outlined.AspectRatio
 import androidx.compose.material.icons.outlined.ZoomIn
+import androidx.compose.material.icons.outlined.CenterFocusStrong
+import androidx.compose.material.icons.outlined.Fullscreen
+import androidx.compose.material.icons.outlined.RestartAlt
+import androidx.compose.material.icons.automirrored.outlined.Undo
+import androidx.compose.material.icons.automirrored.outlined.Redo
 import androidx.compose.material.icons.outlined.Crop
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.Edit
@@ -1556,26 +1561,11 @@ private fun CropScreen(p: ScanPage, onDone: (FloatArray) -> Unit, onCancel: () -
     val density = LocalDensity.current
     BackHandler { onCancel() }
     Column(Modifier.fillMaxSize().background(Color.Black).windowInsetsPadding(WindowInsets.safeDrawing).testTag("scan_crop")) {
-        Text(stringResource(R.string.scan_crop_title), color = Color.White, fontWeight = FontWeight.SemiBold, fontSize = 17.sp, modifier = Modifier.padding(14.dp))
-        Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-            listOf(
-                Triple(R.string.crop_ratio, Icons.Outlined.AspectRatio, !zoomTool && proportional),
-                Triple(R.string.crop_free, Icons.Outlined.Crop, !zoomTool && !proportional),
-                Triple(R.string.crop_zoom, Icons.Outlined.ZoomIn, zoomTool),
-            ).forEachIndexed { index, (label, icon, active) ->
-                Column(Modifier.weight(1f).clip(RoundedCornerShape(12.dp))
-                    .background(if (active) c.selectedFill else c.surface)
-                    .clickable(role = androidx.compose.ui.semantics.Role.Button) {
-                        zoomTool = index == 2
-                        if (!zoomTool) proportional = index == 0
-                    }.semantics { selected = active }.padding(horizontal = 2.dp, vertical = 7.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally) {
-                    Icon(icon, null, tint = if (active) c.accent else c.muted, modifier = Modifier.size(19.dp))
-                    Text(stringResource(label), color = if (active) c.accent else c.text,
-                        fontSize = 12.sp, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
-                }
-            }
+        Box(Modifier.fillMaxWidth().height(60.dp).padding(horizontal = 14.dp), contentAlignment = Alignment.CenterStart) {
+            io.github.karlagathon.signumpdf.ui.components.Wordmark(showVersion = true)
         }
+        androidx.compose.material3.HorizontalDivider(color = c.separator)
+        SignumTopBar(stringResource(R.string.crop), onBack = onCancel)
         Box(Modifier.weight(1f).fillMaxWidth().clipToBounds().padding(20.dp)
             .pointerInput(zoomTool) {
                 if (zoomTool) detectTransformGestures { _, delta, scale, _ ->
@@ -1653,8 +1643,30 @@ private fun CropScreen(p: ScanPage, onDone: (FloatArray) -> Unit, onCancel: () -
                 }
         }
         Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 6.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            SButton(stringResource(R.string.scan_auto_edges), {
-                val b = bmp ?: return@SButton
+            listOf(
+                Triple(R.string.crop_ratio, Icons.Outlined.AspectRatio, !zoomTool && proportional),
+                Triple(R.string.crop_free, Icons.Outlined.Crop, !zoomTool && !proportional),
+                Triple(R.string.crop_zoom, Icons.Outlined.ZoomIn, zoomTool),
+            ).forEachIndexed { index, (label, icon, active) ->
+                Column(Modifier.weight(1f).clip(RoundedCornerShape(12.dp))
+                    .background(if (active) c.selectedFill else c.surface)
+                    .border(1.dp, if (active) c.accent else c.separator, RoundedCornerShape(12.dp))
+                    .clickable(role = androidx.compose.ui.semantics.Role.Button) {
+                        zoomTool = index == 2
+                        if (!zoomTool) proportional = index == 0
+                    }.semantics { selected = active }.padding(horizontal = 2.dp, vertical = 9.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally) {
+                    Icon(icon, null, tint = if (active) c.accent else c.muted, modifier = Modifier.size(19.dp))
+                    Text(stringResource(label), color = if (active) c.accent else c.text,
+                        fontSize = 12.sp, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+                }
+            }
+        }
+        androidx.compose.material3.HorizontalDivider(Modifier.padding(horizontal = 14.dp), color = c.separator)
+        Row(Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 5.dp)) {
+            CropAction(Icons.Outlined.CenterFocusStrong, stringResource(R.string.scan_auto_edges),
+                Modifier.weight(1f), enabled = !detectingEdges) detect@{
+                val b = bmp ?: return@detect
                 if (p.recipe != 1) {
                     val d = Perspective.detect(b)
                     if (d == null) App.toast(App.str(R.string.scan_no_edges)) else {
@@ -1679,29 +1691,45 @@ private fun CropScreen(p: ScanPage, onDone: (FloatArray) -> Unit, onCancel: () -
                         finally { detectingEdges = false }
                     }
                 }
-            }, Modifier.weight(1f), enabled = !detectingEdges)
-            SButton(stringResource(R.string.scan_whole_photo), { applyCrop(Perspective.FULL) }, Modifier.weight(1f))
-        }
-        Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            SButton(stringResource(R.string.undo), {
+            }
+            CropAction(Icons.Outlined.Fullscreen, stringResource(R.string.scan_whole_photo), Modifier.weight(1f)) {
+                applyCrop(Perspective.FULL)
+            }
+            CropAction(Icons.AutoMirrored.Outlined.Undo, stringResource(R.string.undo),
+                Modifier.weight(1f), enabled = !detectingEdges && undo.isNotEmpty()) {
                 redo.add(q.toFloatArray())
                 displayCrop(undo.removeAt(undo.lastIndex))
                 proportional = CropGeometry.rectangular(q.toFloatArray())
-            }, Modifier.weight(1f), enabled = !detectingEdges && undo.isNotEmpty())
-            SButton(stringResource(R.string.redo), {
+            }
+            CropAction(Icons.AutoMirrored.Outlined.Redo, stringResource(R.string.redo),
+                Modifier.weight(1f), enabled = !detectingEdges && redo.isNotEmpty()) {
                 undo.add(q.toFloatArray())
                 displayCrop(redo.removeAt(redo.lastIndex))
                 proportional = CropGeometry.rectangular(q.toFloatArray())
-            }, Modifier.weight(1f), enabled = !detectingEdges && redo.isNotEmpty())
-            SButton(stringResource(R.string.reset), {
+            }
+            CropAction(Icons.Outlined.RestartAlt, stringResource(R.string.reset),
+                Modifier.weight(1f), enabled = !detectingEdges && !p.crop.contentEquals(q.toFloatArray())) {
                 applyCrop(p.crop)
                 proportional = CropGeometry.rectangular(p.crop)
-            }, Modifier.weight(1f), enabled = !detectingEdges && !p.crop.contentEquals(q.toFloatArray()))
+            }
         }
-        Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            SButton(stringResource(R.string.cancel), onCancel, Modifier.weight(1f).heightIn(min = 52.dp))
-            SButton(stringResource(R.string.apply), { onDone(q.toFloatArray()) }, Modifier.weight(1f).heightIn(min = 52.dp).testTag("crop_apply"), primary = true, enabled = !detectingEdges)
-        }
+        SButton(stringResource(R.string.apply), { onDone(q.toFloatArray()) },
+            Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 12.dp).testTag("crop_apply"),
+            icon = Icons.Outlined.Check, primary = true, enabled = !detectingEdges)
+    }
+}
+
+@Composable
+private fun CropAction(icon: androidx.compose.ui.graphics.vector.ImageVector, label: String,
+                       modifier: Modifier, enabled: Boolean = true, onClick: () -> Unit) {
+    val c = LocalSignum.current
+    val color = if (enabled) c.text else c.muted
+    Column(modifier.heightIn(min = 48.dp).clip(RoundedCornerShape(8.dp))
+        .clickable(enabled = enabled, role = androidx.compose.ui.semantics.Role.Button, onClick = onClick)
+        .padding(horizontal = 2.dp, vertical = 5.dp), horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Icon(icon, null, tint = color, modifier = Modifier.size(23.dp))
+        Text(label, color = color, fontSize = 11.sp, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
     }
 }
 
