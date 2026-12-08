@@ -138,7 +138,7 @@ fun ReaderScreen(sessionId: String) {
     fun keepPage(p: Int) { page = p; s.lastPage = p; Prefs.setPagePosition(key, p) }
     BackHandler { if (panel) panel = false else App.back() }
 
-    val reduceMotion = rememberReducedMotion()
+    val reduceMotion = rememberReducedMotion(panel)
     val animateTurn = layout == ReaderLayout.FLIP && !reduceMotion
     val direction = if (LocalLayoutDirection.current == LayoutDirection.Rtl) -1f else 1f
     val filter = remember(tone) { toneFilter(tone) }
@@ -320,11 +320,15 @@ fun ReaderScreen(sessionId: String) {
 }
 
 @Composable
-private fun rememberReducedMotion(): Boolean {
+private fun rememberReducedMotion(panel: Boolean): Boolean {
     val resolver = LocalContext.current.contentResolver
     val setting = android.provider.Settings.Global.ANIMATOR_DURATION_SCALE
-    fun reduced() = !android.animation.ValueAnimator.areAnimatorsEnabled()
+    fun reduced(): Boolean {
+        val scale = android.provider.Settings.Global.getFloat(resolver, setting, 1f)
+        return scale == 0f || !android.animation.ValueAnimator.areAnimatorsEnabled()
+    }
     var result by remember(resolver) { mutableStateOf(reduced()) }
+    LaunchedEffect(resolver, panel) { result = reduced() }
     androidx.compose.runtime.DisposableEffect(resolver) {
         val observer = object : android.database.ContentObserver(android.os.Handler(android.os.Looper.getMainLooper())) {
             override fun onChange(selfChange: Boolean) { result = reduced() }

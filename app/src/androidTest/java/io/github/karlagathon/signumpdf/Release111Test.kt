@@ -342,8 +342,9 @@ class Release111Test {
     }
 
     @Test fun readerFlipRendersATurnSettlesAndRemembersItsLayout() {
-        val scale = instr.uiAutomation.executeShellCommand("settings get global animator_duration_scale")
+        fun readScale() = instr.uiAutomation.executeShellCommand("settings get global animator_duration_scale")
             .let { android.os.ParcelFileDescriptor.AutoCloseInputStream(it).bufferedReader().use { r -> r.readText().trim() } }
+        val scale = readScale()
         fun setScale(value: String) {
             val command = if (value == "null") "settings delete global animator_duration_scale"
                 else "settings put global animator_duration_scale $value"
@@ -408,6 +409,7 @@ class Release111Test {
             counter("1 / 2")
 
             setScale("0")
+            rule.waitUntil(5_000) { readScale().toFloatOrNull() == 0f }
             rule.onNodeWithTag("reader_settings").performClick()
             val reduced = ctx.getString(R.string.reader_flip_reduced_motion)
             counter(reduced)
