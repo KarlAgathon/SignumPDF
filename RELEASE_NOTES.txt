@@ -1,3 +1,11 @@
+SIGNUM PDF 1.2.10 (versionCode 28) – diagnostic build for the scanner crash (1.2.8/1.2.9 crash as soon as the scanner
+opens on the owner's S23, API 37; 1.2.9 report pointed only at graphics libraries, and the scanner visit was lost).
+- Crash recorder: uncaught exceptions leave type + code positions (no messages) and the current screen; shown as
+  [LAST_CRASH] in the diagnostics report.
+- Native crash reading: SIGNUM/ONNX/OpenCV/CameraX frames, abort/JNI messages and C++ functions first.
+- Settings › Scanner: "Smart edge detection (new)" switch; report shows edge_model=on/off_by_user/off_after_crash.
+Test build for the owner only (not Stable).
+
 SIGNUM PDF 1.2.9 (versionCode 27) – crash fix for 1.2.8 (camera opening / capture crashed natively on the owner's
 Samsung S23, Android API 37). Stable was set back to 1.2.7 meanwhile.
 - Corner model: one thread, no spinning, every call serialized (camera analysis and capture never at the same time),

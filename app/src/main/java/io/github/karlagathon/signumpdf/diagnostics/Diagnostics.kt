@@ -230,7 +230,7 @@ internal object Diagnostics {
         }
     }
 
-    fun navigate(route: Route) { session?.let { it.routes[route.ordinal]++ } }
+    fun navigate(route: Route) { CrashRecorder.screen = route.name; session?.let { it.routes[route.ordinal]++ } }
 
     private var scanStart: Pair<Long, Long>? = null
     private var returnedScan: Triple<Long, Long, Outcome>? = null
@@ -459,9 +459,17 @@ internal object Diagnostics {
      * system's crash record (tombstone / description); no memory, no paths, no document data.
      */
     internal fun crashTokens(raw: String): List<String> {
-        val patterns = listOf(Regex("lib[A-Za-z0-9_+.-]{2,40}\\.so"), Regex("(?:io\\.github\\.karlagathon|ai\\.onnxruntime|org\\.opencv)[A-Za-z0-9_.$]{2,120}"),
-            Regex("[A-Za-z0-9_.]{0,60}(?:Exception|Error)\\b"), Regex("(?:Ort|cv|onnxruntime|MlasGemm|Mlas)[A-Za-z0-9_:]{2,60}"), Regex("SIG[A-Z]{3,6}"))
-        return patterns.flatMap { p -> p.findAll(raw).map { it.value } }.filterNot { it.contains("/") }.distinct().take(24)
+        // 1.2.10: the most telling first (the 1.2.9 list was filled by library names of all threads):
+        // our code and the scanner libraries, abort/JNI messages, C++ functions in order, then libraries
+        val ours = Regex("(?:io\\.github\\.karlagathon|ai\\.onnxruntime|org\\.opencv|androidx\\.camera)[A-Za-z0-9_.$]{2,120}|Java_[A-Za-z0-9_]{4,120}|(?:Ort|onnxruntime|Mlas|cv::)[A-Za-z0-9_:]{2,80}")
+            .findAll(raw).map { it.value }.toList()
+        val messages = Regex("(?:Abort|abort|JNI DETECTED|Fatal|terminat|Check failed|Scudo|out of memory|OutOfMemory)[ -~]{0,140}")
+            .findAll(raw).map { it.value.trim() }.toList()
+        val functions = Regex("[A-Za-z_][A-Za-z0-9_]*::[A-Za-z0-9_:~<>]{3,100}").findAll(raw).map { it.value }.take(40).toList()
+        val signals = Regex("SIG[A-Z]{3,6}").findAll(raw).map { it.value }.toList()
+        val libs = Regex("lib[A-Za-z0-9_+.-]{2,40}\\.so").findAll(raw).map { it.value }.toList()
+        val types = Regex("[A-Za-z0-9_.]{0,60}(?:Exception|Error)\\b").findAll(raw).map { it.value }.toList()
+        return (ours + messages + signals + types + functions + libs).filterNot { it.contains("/") }.distinct().take(60)
     }
 
     private fun crashDetails(after: Long): List<String> {
@@ -568,6 +576,10 @@ internal object Diagnostics {
                     }
                     appendLine("\n[SCANNER]")
                     appendLine("opencv_packaged=4.13.0")
+                    appendLine("edge_model=" + runCatching { when {
+                        io.github.karlagathon.signumpdf.scan.DocCornerModel.crashedOff -> "off_after_crash"
+                        !io.github.karlagathon.signumpdf.data.Prefs.scanEdgeModel -> "off_by_user"
+                        else -> "on" } }.getOrDefault("N/A"))
                     ScanEvent.entries.forEach { event ->
                         val total = combined.sumOf { it.optJSONObject("scanner")?.optLong(event.name) ?: 0L }
                         if (total > 0) appendLine("${event.name}=$total")
@@ -584,6 +596,8 @@ internal object Diagnostics {
                 appendLine("\n[ERRORS_AND_EXIT_REASONS]")
                 for ((reason, bucket) in exits) appendLine("$reason ${Instant.ofEpochMilli(bucket)}")
                 crashDetails(after).forEachIndexed { k, line -> appendLine("crash_where_${k + 1}=$line") }
+                // 1.2.10: the last Java crash as recorded by SIGNUM itself (types and code positions only)
+                CrashRecorder.last()?.let { appendLine("\n[LAST_CRASH]"); append(it) }
                 for (code in listOf("IO_FAILURE", "OUT_OF_MEMORY", "RESTRICTED", "UNSUPPORTED", "OTHER")) {
                     val failures = combined.sumOf { it.optJSONObject("error_codes")?.optInt(code) ?: 0 }
                     if (failures != 0) appendLine("handled_$code=$failures")

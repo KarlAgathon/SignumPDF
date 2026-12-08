@@ -1530,4 +1530,6 @@
     <string name="update_current_version">Trenutna verzija: %1$s</string>
     <string name="update_download_install">Preuzmi i instaliraj</string>
     <string name="update_data_kept">Vaši dokumenti, potpisi i postavke ostat će sačuvani.</string>
+    <string name="scan_edge_model_title">Pametno prepoznavanje rubova (novo)</string>
+    <string name="scan_edge_model_sub">Model na uređaju za šarene podloge i snimke pod kutom. Isključite ga ako skener na vašem telefonu nije stabilan.</string>
 </resources>

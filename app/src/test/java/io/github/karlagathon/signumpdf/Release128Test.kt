@@ -20,3 +20,15 @@ class Release128Test {
         assertEquals("bs", notesLanguage("hr")); assertEquals("bs", notesLanguage("sr")); assertEquals("de", notesLanguage("de"))
     }
 }
+
+/** 1.2.10 — the crash record keeps types and code positions, never the message (it could name a file). */
+class Release1210Test {
+    @Test fun crashRecordHasNoMessage() {
+        val e = IllegalStateException("secret-file-name.pdf", RuntimeException("inner detail"))
+        val text = io.github.karlagathon.signumpdf.diagnostics.CrashRecorder.describe("main", e)
+        assertEquals(true, text.contains("exception=java.lang.IllegalStateException"))
+        assertEquals(true, text.contains("caused_by=java.lang.RuntimeException"))
+        assertEquals(false, text.contains("secret-file-name"))
+        assertEquals(false, text.contains("inner detail"))
+    }
+}

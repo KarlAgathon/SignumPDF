@@ -214,6 +214,8 @@ fun AppRoot() {
             tabState.removeState(closed)
         }
     }
+    // 1.2.10: the crash recorder knows the screen at once (the visit counter is saved only now and then)
+    androidx.compose.runtime.SideEffect { io.github.karlagathon.signumpdf.diagnostics.CrashRecorder.screen = top::class.simpleName ?: "?" }
     if (Diagnostics.enabled) LaunchedEffect(top) {
         Diagnostics.navigate(when (top) {
             Screen.Home -> Diagnostics.Route.HOME

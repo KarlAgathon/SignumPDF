@@ -13,6 +13,8 @@ class SignumApp : Application() {
         PDFBoxResourceLoader.init(applicationContext)
         Prefs.init(this)
         io.github.karlagathon.signumpdf.diagnostics.Diagnostics.init(this)
+        // 1.2.10: a crash leaves its type and code position for the next diagnostics report
+        io.github.karlagathon.signumpdf.diagnostics.CrashRecorder.init(this)
         io.github.karlagathon.signumpdf.ui.lock.AppLock.init(this)
         // fresh process (cold start, also after Android ended the app in the background): locked if a lock is set
         io.github.karlagathon.signumpdf.ui.App.locked = io.github.karlagathon.signumpdf.ui.lock.AppLock.enabled

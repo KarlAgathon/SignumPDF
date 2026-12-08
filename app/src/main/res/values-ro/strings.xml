@@ -1530,4 +1530,6 @@
     <string name="update_current_version">Versiunea actuală: %1$s</string>
     <string name="update_download_install">Descarcă și instalează</string>
     <string name="update_data_kept">Documentele, semnăturile și setările dvs. rămân păstrate.</string>
+    <string name="scan_edge_model_title">Detectare inteligentă a marginilor (nou)</string>
+    <string name="scan_edge_model_sub">Model pe dispozitiv pentru fundaluri încărcate și fotografii în unghi. Dezactivați-l dacă scanerul nu e stabil pe telefonul dvs.</string>
 </resources>

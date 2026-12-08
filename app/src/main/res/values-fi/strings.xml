@@ -1530,4 +1530,6 @@
     <string name="update_current_version">Nykyinen versio: %1$s</string>
     <string name="update_download_install">Lataa ja asenna</string>
     <string name="update_data_kept">Asiakirjasi, allekirjoituksesi ja asetuksesi säilyvät.</string>
+    <string name="scan_edge_model_title">Älykäs reunantunnistus (uusi)</string>
+    <string name="scan_edge_model_sub">Laitteella toimiva malli kirjaville taustoille ja vinoille kuville. Poista käytöstä, jos skanneri ei toimi vakaasti puhelimessasi.</string>
 </resources>

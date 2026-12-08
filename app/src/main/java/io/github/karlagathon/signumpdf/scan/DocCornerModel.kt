@@ -30,7 +30,9 @@ object DocCornerModel {
     private var marker: java.io.RandomAccessFile? = null
 
     /** off when it crashed here before (or the owner's switch is off) */
-    val enabled: Boolean get() = !failed && !java.io.File(dir, "disabled").exists()
+    val enabled: Boolean get() = !failed && io.github.karlagathon.signumpdf.data.Prefs.scanEdgeModel && !java.io.File(dir, "disabled").exists()
+    /** switched off by itself after a crash inside the model */
+    val crashedOff: Boolean get() = java.io.File(dir, "disabled").exists()
 
     private fun mark(busy: Boolean) {
         runCatching { marker?.let { it.seek(0); it.write(if (busy) 1 else 0) } }

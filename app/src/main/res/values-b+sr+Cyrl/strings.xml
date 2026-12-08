@@ -1530,4 +1530,6 @@
     <string name="update_current_version">Тренутна верзија: %1$s</string>
     <string name="update_download_install">Преузми и инсталирај</string>
     <string name="update_data_kept">Ваши документи, потписи и подешавања остају сачувани.</string>
+    <string name="scan_edge_model_title">Паметно препознавање ивица (ново)</string>
+    <string name="scan_edge_model_sub">Модел на уређају за шарене подлоге и снимке под углом. Искључите га ако скенер на вашем телефону није стабилан.</string>
 </resources>

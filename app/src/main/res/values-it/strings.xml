@@ -1530,4 +1530,6 @@
     <string name="update_current_version">Versione attuale: %1$s</string>
     <string name="update_download_install">Scarica e installa</string>
     <string name="update_data_kept">Documenti, firme e impostazioni restano invariati.</string>
+    <string name="scan_edge_model_title">Rilevamento intelligente dei bordi (nuovo)</string>
+    <string name="scan_edge_model_sub">Modello sul dispositivo per sfondi complessi e scatti inclinati. Disattivalo se lo scanner non è stabile sul tuo telefono.</string>
 </resources>
