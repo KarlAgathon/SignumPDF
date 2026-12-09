@@ -221,13 +221,19 @@ object ScanEnhance {
             var previous = false
             for (row in 2 until across - 2) {
                 var fineInk = 0
+                var runs = 0
+                var inRun = false
                 for (col in 2 until along - 2) {
                     val current = brightness(col, row)
-                    if (current < 210 && minOf(brightness(col, row - 2), brightness(col, row + 2)) - current >= 17) {
+                    val isInk = current < 210 &&
+                        minOf(brightness(col, row - 2), brightness(col, row + 2)) - current >= 17
+                    if (isInk) {
                         fineInk++
+                        if (!inRun) runs++
                     }
+                    inRun = isInk
                 }
-                val printed = fineInk >= maxOf(5, along / 7)
+                val printed = fineInk >= maxOf(5, along / 7) && runs >= 4
                 if (printed && !previous) groups++
                 previous = printed
             }
