@@ -152,6 +152,18 @@ class NextUpdateTest {
         assertEquals(ScanFilter.DOCUMENT_CLEAN, ScanEnhance.resolveAuto(pixels, width, height))
     }
 
+    @Test fun autoPreservesPencilMidtonesOnWhitePaper() {
+        val width = 160
+        val height = 180
+        val pixels = IntArray(width * height) { index ->
+            val x = index % width
+            val y = index / width
+            val shade = if (x in 12..145 && y % 17 in 3..4) 95 + (x * 53 + y) % 70 else 243
+            rgb(shade, shade, shade)
+        }
+        assertEquals(ScanFilter.SHADOW_FREE, ScanEnhance.resolveAuto(pixels, width, height))
+    }
+
     @Test fun flashHotspotIsDistinctFromEvenlyLitWhitePaper() {
         val width = 12
         val height = 16
