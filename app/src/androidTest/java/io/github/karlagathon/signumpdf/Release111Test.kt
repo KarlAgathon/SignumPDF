@@ -218,6 +218,11 @@ class Release111Test {
                 doc.pages.forEach { p ->
                     assertEquals(595.28f, p.mediaBox.width, .01f)
                     assertEquals(841.89f, p.mediaBox.height, .01f)
+                    val image = p.resources.getXObject(p.resources.xObjectNames.single())
+                        as com.tom_roush.pdfbox.pdmodel.graphics.image.PDImageXObject
+                    val pixels = image.image
+                    try { assertEquals(android.graphics.Color.WHITE, pixels.getPixel(12, 12)) }
+                    finally { pixels.recycle() }
                 }
                 val preferences = doc.documentCatalog.cosObject.getDictionaryObject(
                     com.tom_roush.pdfbox.cos.COSName.getPDFName("ViewerPreferences")) as com.tom_roush.pdfbox.cos.COSDictionary
@@ -231,7 +236,9 @@ class Release111Test {
                         try {
                             bitmap.eraseColor(android.graphics.Color.WHITE)
                             pdfPage.render(bitmap, null, null, android.graphics.pdf.PdfRenderer.Page.RENDER_MODE_FOR_DISPLAY)
-                            assertEquals(android.graphics.Color.WHITE, bitmap.getPixel(12, 12))
+                            val white = bitmap.getPixel(12, 12)
+                            assertTrue(android.graphics.Color.red(white) >= 254 && android.graphics.Color.green(white) >= 254 &&
+                                android.graphics.Color.blue(white) >= 254)
                             val reds = (0 until bitmap.height).filter { row ->
                                 val pixel = bitmap.getPixel(210, row)
                                 android.graphics.Color.red(pixel) > 180 && android.graphics.Color.blue(pixel) < 70

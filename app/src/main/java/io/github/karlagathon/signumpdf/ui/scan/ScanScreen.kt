@@ -1477,7 +1477,11 @@ fun ScanScreen() {
 
 internal fun writeScanPdf(snapshot: List<ScanPage>, output: File, layout: PdfTools.PageLayout) {
     PdfTools.scanPagesToPdf(snapshot.size, output, a4 = !snapshot.all { it.kind == ScanKind.BUSINESS },
-        lossless = { snapshot[it].filter.isDocumentBw || snapshot[it].filter == ScanFilter.DOCUMENT_CLEAN || snapshot[it].filter == ScanFilter.GRAY || snapshot[it].filter == ScanFilter.HIGH_CONTRAST || snapshot[it].filter == ScanFilter.RECEIPT },
+        lossless = { index ->
+            val page = snapshot[index]
+            page.kind == ScanKind.CARD || page.filter.isDocumentBw ||
+                page.filter in setOf(ScanFilter.DOCUMENT_CLEAN, ScanFilter.GRAY, ScanFilter.HIGH_CONTRAST, ScanFilter.RECEIPT)
+        },
         layout = if (snapshot.all { it.kind == ScanKind.BUSINESS } && layout == PdfTools.PageLayout()) null else layout,
         actualSize = snapshot.any { it.kind == ScanKind.CARD },
         pageLayout = { if (snapshot[it].kind == ScanKind.CARD) PdfTools.PageLayout(
