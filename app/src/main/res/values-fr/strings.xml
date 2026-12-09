@@ -1550,4 +1550,6 @@
     <string name="scan_edit_enhance">Modifier et améliorer</string>
     <string name="cam_flash_auto">Flash automatique</string>
     <string name="cam_flash_off">Flash désactivé</string>
+    <string name="update_cached">Dernière mise à jour confirmée affichée. Vérifiez à nouveau.</string>
+    <string name="update_no_notes">Aucune note de version disponible.</string>
 </resources>

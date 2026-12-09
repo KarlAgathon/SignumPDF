@@ -1550,4 +1550,6 @@
     <string name="scan_edit_enhance">Düzenle ve iyileştir</string>
     <string name="cam_flash_auto">Otomatik flaş</string>
     <string name="cam_flash_off">Flaş kapalı</string>
+    <string name="update_cached">Son doğrulanan güncelleme gösteriliyor. Yeniden kontrol edin.</string>
+    <string name="update_no_notes">Sürüm notu bulunmuyor.</string>
 </resources>

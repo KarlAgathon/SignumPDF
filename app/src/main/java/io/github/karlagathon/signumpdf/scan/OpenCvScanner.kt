@@ -32,7 +32,8 @@ internal object OpenCvScanner {
                          /** another, clearly different page boundary scored almost as well (stacked sheets) */
                          val ambiguous: Boolean = false,
                          val meanLuminance: Double? = null,
-                         val detail: Double? = null) {
+                         val detail: Double? = null,
+                         val reviewOuterBoundary: Boolean = false) {
         val goodQuality get() = quality == Quality.READY
     }
 
@@ -377,6 +378,17 @@ internal object OpenCvScanner {
                     (center+(chosen.q[i]-center)*1.012).toFloat().coerceIn(0f,1f)
                 }
             }
+            val inside = winner
+            var expandedBoundary = false
+            if (inside != null) {
+                val outside = scored.filter { (candidate, score) ->
+                    score >= best * .68 && CropGeometry.surroundsPartial(inside, candidate)
+                }.maxByOrNull { it.second }
+                if (outside != null) {
+                    winner = CropGeometry.expand(outside.first, 1.018f)
+                    expandedBoundary = true
+                }
+            }
             val q = winner ?: return@use Detection(null, Quality.NO_BOUNDARY, null)
             // Measure and fingerprint the page itself after rectification, independently of the background.
             fun side(a: Int, b: Int) = hypot(
@@ -407,7 +419,11 @@ internal object OpenCvScanner {
             }
             Detection(q, quality,
                 IntArray(pixels.size) { (pixels[it].toInt() and 255)-mean.roundToInt() },
-                ambiguous = CropGeometry.ambiguous(q, best, scored), meanLuminance = mean, detail = detail)
+                ambiguous = CropGeometry.ambiguous(q, best, scored.filterNot {
+                    expandedBoundary && CropGeometry.surroundsPartial(it.first, q)
+                }), meanLuminance = mean, detail = detail,
+                reviewOuterBoundary = !expandedBoundary && profile == Profile.DOCUMENT &&
+                    ratio in 1.28..2.0 && (q.maxOf { it } - q.minOf { it }) < .8f)
         } finally { contours.forEach(Mat::release) }
     }
 

@@ -176,7 +176,7 @@ object ScanEnhance {
 
     /** Classify the rectified page after discounting shadows and the colour of the light. */
     fun resolveAuto(px: IntArray, w: Int, h: Int, card: Boolean = false): ScanFilter {
-        if (card) return ScanFilter.SHADOW_FREE
+        if (card) return ScanFilter.PHOTO
         if (w < 8 || h < 8) return ScanFilter.PHOTO
         val stride = ((max(w, h) + 239) / 240).coerceAtLeast(1)
         val width = (w + stride - 1) / stride

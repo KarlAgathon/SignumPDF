@@ -1550,4 +1550,6 @@
     <string name="scan_edit_enhance">Uredi in izboljšaj</string>
     <string name="cam_flash_auto">Samodejna bliskavica</string>
     <string name="cam_flash_off">Bliskavica izklopljena</string>
+    <string name="update_cached">Prikazana je zadnja potrjena posodobitev. Preverite znova.</string>
+    <string name="update_no_notes">Opombe ob izdaji niso na voljo.</string>
 </resources>

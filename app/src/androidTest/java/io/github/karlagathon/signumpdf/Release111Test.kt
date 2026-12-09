@@ -139,6 +139,43 @@ class Release111Test {
         rule.onNodeWithTag("nav_home").performClick()
     }
 
+    @Test fun stableUpdateBadgeOpensSettingsAndScrollsToUpdates() {
+        val updater = io.github.karlagathon.signumpdf.update.SmartUpdate
+        val manifest = { code: Int ->
+            org.json.JSONObject().put("channel", "stable")
+                .put("packageName", "io.github.karlagathon.signumpdf").put("versionCode", code)
+                .put("versionName", "9.0.0").put("apkUrl", "https://example.org/signum.apk")
+                .put("sha256", "a".repeat(64)).put("certSha256", BuildConfig.RELEASE_CERT_SHA256)
+                .put("notes", org.json.JSONObject().put("en", "Test release notes.")).toString()
+        }
+        fun check(fetch: () -> String) = kotlinx.coroutines.runBlocking {
+            kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Main) { updater.checkWith(ctx, true, fetch) }
+        }
+        ui { App.home() }
+        try {
+            assertTrue(check { manifest(BuildConfig.VERSION_CODE + 1) })
+            rule.onNodeWithTag("update_badge", useUnmergedTree = true).assertIsDisplayed()
+            rule.onNodeWithTag("update_offer").assertDoesNotExist()
+            shot("133_home_update_badge")
+            assertFalse(check { throw java.io.IOException("offline") })
+            rule.onNodeWithTag("update_badge", useUnmergedTree = true).assertIsDisplayed()
+            rule.onNodeWithTag("nav_settings").performClick()
+            val row = rule.onNodeWithTag("settings_section_${R.string.updates_title}")
+            row.assertIsDisplayed()
+            rule.onNodeWithTag("update_available").assertDoesNotExist()
+            shot("133_settings_update_row")
+            row.performClick()
+            rule.onNodeWithTag("update_available").assertIsDisplayed()
+            shot("133_updates_details")
+            assertTrue(check { manifest(BuildConfig.VERSION_CODE) })
+            ui { App.home() }
+            rule.onNodeWithTag("update_badge", useUnmergedTree = true).assertDoesNotExist()
+        } finally {
+            check { manifest(BuildConfig.VERSION_CODE) }
+            ui { App.home() }
+        }
+    }
+
     @Test fun b_actionMenuTilesBigAndNotCut() {
         val id = open()
         rule.onNodeWithTag("viewer_document_options").performClick()

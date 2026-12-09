@@ -43,6 +43,8 @@ import io.github.karlagathon.signumpdf.data.AppLang
 import io.github.karlagathon.signumpdf.data.Prefs
 import androidx.core.content.IntentCompat
 import androidx.fragment.app.FragmentActivity
+import androidx.lifecycle.lifecycleScope
+import kotlinx.coroutines.launch
 import io.github.karlagathon.signumpdf.ui.App
 import io.github.karlagathon.signumpdf.ui.Screen
 import io.github.karlagathon.signumpdf.ui.WsMode
@@ -101,6 +103,9 @@ class MainActivity : FragmentActivity() {
         super.onResume()
         App.activity = this
         Diagnostics.start(this)
+        if (!underTest()) lifecycleScope.launch {
+            io.github.karlagathon.signumpdf.update.SmartUpdate.startupCheck(applicationContext)
+        }
     }
 
     override fun onPause() {
@@ -275,9 +280,7 @@ fun AppRoot() {
             }
         }
         // 1.2.3 Smart Update: one background check per start (default on, only with an owner-set HTTPS channel)
-        val ctxRoot = androidx.compose.ui.platform.LocalContext.current
-        if (!underTest()) LaunchedEffect(Unit) { io.github.karlagathon.signumpdf.update.SmartUpdate.startupCheck(ctxRoot.applicationContext) }
-        if (top == Screen.Home) io.github.karlagathon.signumpdf.update.UpdateOfferDialog()
+
         io.github.karlagathon.signumpdf.ui.components.HelpTipHost()
         App.busy?.let { b -> ProgressDialog(b.text, b.fraction, b.cancel) }
         App.info?.let { msg ->

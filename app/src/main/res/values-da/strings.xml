@@ -1550,4 +1550,6 @@
     <string name="scan_edit_enhance">Redigér og forbedr</string>
     <string name="cam_flash_auto">Automatisk blitz</string>
     <string name="cam_flash_off">Blitz fra</string>
+    <string name="update_cached">Viser seneste bekræftede opdatering. Tjek igen for at opdatere.</string>
+    <string name="update_no_notes">Der er ingen udgivelsesnoter.</string>
 </resources>

@@ -1,5 +1,7 @@
-SIGNUM PDF 1.3.2 • build 36
+SIGNUM PDF 1.3.3 • build 37
 
-- Auto selects the Document filter for monochrome printed pages, including under uneven lighting.
-- Gentler processing for illustrations and glossy brochures preserves colour and detail.
-- With the torch active, the scanner pauses automatic capture if it detects a bright reflected spot and prompts you to tilt the phone.
+- Scanner checks for a supported outer boundary before accepting a partial document crop.
+- Card scans retain more natural colours and leave a small margin around the detected edges.
+- Automatic light waits longer on cards and disengages when it detects strong glare.
+- In My personal data, the focused field remains visible above the keyboard.
+- Updates are checked silently. A red badge highlights Settings, which scrolls to Updates when opened.

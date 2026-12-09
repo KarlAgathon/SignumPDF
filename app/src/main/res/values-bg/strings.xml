@@ -1550,4 +1550,6 @@
     <string name="scan_edit_enhance">Редактиране и подобряване</string>
     <string name="cam_flash_auto">Автоматична светкавица</string>
     <string name="cam_flash_off">Светкавицата е изключена</string>
+    <string name="update_cached">Показва се последната потвърдена актуализация. Проверете отново.</string>
+    <string name="update_no_notes">Няма бележки за версията.</string>
 </resources>

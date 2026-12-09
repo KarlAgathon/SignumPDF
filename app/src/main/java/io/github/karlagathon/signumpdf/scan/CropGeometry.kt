@@ -50,6 +50,34 @@ internal object CropGeometry {
     private fun area(q: FloatArray): Float =
         abs((0..3).sumOf { k -> val n = (k + 1) % 4; (q[2*k]*q[2*n+1] - q[2*n]*q[2*k+1]).toDouble() }).toFloat() / 2
 
+    fun expand(q: FloatArray, factor: Float): FloatArray {
+        val x = (0..3).map { q[it * 2] }.average().toFloat()
+        val y = (0..3).map { q[it * 2 + 1] }.average().toFloat()
+        return FloatArray(8) { i ->
+            val center = if (i % 2 == 0) x else y
+            (center + (q[i] - center) * factor).coerceIn(0f, 1f)
+        }.takeIf(::valid) ?: q
+    }
+
+    /** Larger candidate must enclose the smaller one and share opposing side lines. */
+    fun surroundsPartial(inner: FloatArray, outer: FloatArray): Boolean {
+        if (!valid(inner) || !valid(outer) || area(outer) < area(inner) * 1.17f) return false
+        fun distance(x: Float, y: Float, edge: Int): Float {
+            val a = edge * 2
+            val b = ((edge + 1) % 4) * 2
+            val dx = outer[b] - outer[a]
+            val dy = outer[b + 1] - outer[a + 1]
+            return (dx * (y - outer[a + 1]) - dy * (x - outer[a])) / kotlin.math.hypot(dx, dy)
+        }
+        if ((0..3).any { k -> (0..3).any { distance(inner[k * 2], inner[k * 2 + 1], it) < -.022f } }) return false
+        fun aligned(edge: Int): Boolean {
+            val next = (edge + 1) % 4
+            return abs(distance(inner[edge * 2], inner[edge * 2 + 1], edge)) < .025f &&
+                abs(distance(inner[next * 2], inner[next * 2 + 1], edge)) < .025f
+        }
+        return (aligned(0) && aligned(2)) || (aligned(1) && aligned(3))
+    }
+
     /**
      * Stacked sheets, overlapping brochures or a page lying on another page give two plausible boundaries.
      * The result is ambiguous when a clearly different crop (a corner moved by more than [cornerShift] of the

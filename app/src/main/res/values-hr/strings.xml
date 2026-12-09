@@ -1550,4 +1550,6 @@
     <string name="scan_edit_enhance">Uredi i poboljšaj</string>
     <string name="cam_flash_auto">Automatska bljeskalica</string>
     <string name="cam_flash_off">Bljeskalica isključena</string>
+    <string name="update_cached">Prikazano je zadnje potvrđeno ažuriranje. Provjerite ponovno.</string>
+    <string name="update_no_notes">Bilješke o izdanju nisu dostupne.</string>
 </resources>

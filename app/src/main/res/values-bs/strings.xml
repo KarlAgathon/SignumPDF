@@ -1550,4 +1550,6 @@
     <string name="scan_edit_enhance">Uredi i poboljšaj</string>
     <string name="cam_flash_auto">Automatski blic</string>
     <string name="cam_flash_off">Blic isključen</string>
+    <string name="update_cached">Prikazano je posljednje potvrđeno ažuriranje. Provjeri ponovo.</string>
+    <string name="update_no_notes">Napomene o izdanju nisu dostupne.</string>
 </resources>

@@ -15,6 +15,17 @@ class ScannerBuild30Test {
             options.filter { it.preferred == google })
     }
 
+    @Test fun outerBoundaryMustShareTheBrochureSides() {
+        val geometry = io.github.karlagathon.signumpdf.scan.CropGeometry
+        val lower = floatArrayOf(.21f, .52f, .72f, .50f, .74f, .86f, .20f, .85f)
+        val whole = floatArrayOf(.22f, .19f, .70f, .17f, .74f, .86f, .20f, .85f)
+        val table = floatArrayOf(.03f, .06f, .94f, .06f, .94f, .94f, .03f, .94f)
+        assertTrue(geometry.surroundsPartial(lower, whole))
+        assertFalse(geometry.surroundsPartial(lower, table))
+        val margin = geometry.expand(whole, 1.04f)
+        assertTrue(margin[0] < whole[0] && margin[5] > whole[5])
+    }
+
     @Test fun yoloRegionAccountsForLetterboxPaddingAndRemapsEdges() {
         val count = 18_900
         val output = FloatArray(count * 5)
@@ -115,7 +126,7 @@ class ScannerBuild30Test {
     @Test fun autoUsesDocumentForTextAndPreservesIdentityCardTones() {
         val document = IntArray(1000) { if (it % 5 == 0) 0xff191919.toInt() else -1 }
         assertEquals(io.github.karlagathon.signumpdf.scan.ScanFilter.DOCUMENT_CLEAN, io.github.karlagathon.signumpdf.scan.ScanEnhance.resolveAuto(document, 40, document.size / 40))
-        assertEquals(io.github.karlagathon.signumpdf.scan.ScanFilter.SHADOW_FREE, io.github.karlagathon.signumpdf.scan.ScanEnhance.resolveAuto(document, 40, document.size / 40, card = true))
+        assertEquals(io.github.karlagathon.signumpdf.scan.ScanFilter.PHOTO, io.github.karlagathon.signumpdf.scan.ScanEnhance.resolveAuto(document, 40, document.size / 40, card = true))
     }
 
     @Test fun delayedFramesStillShowAllThreeNumbersBeforeCapture() {

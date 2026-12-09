@@ -162,11 +162,16 @@ private fun detectCapturedPage(file: File, kind: ScanKind, fairScan: io.github.k
             val pixels = IntArray(sample.width * sample.height)
             sample.getPixels(pixels, 0, sample.width, 0, 0, sample.width, sample.height)
             val detected = OpenCvScanner.analyze(QuadDetector.luminance(pixels), sample.width, sample.height, pixels, profile, fairScan?.mask(pixels, sample.width, sample.height))
-            if (detected.corners != null && !detected.ambiguous) return detected
+            if (detected.corners != null && !detected.ambiguous && !detected.reviewOuterBoundary) return detected
             if (!attemptedYolo) {
                 attemptedYolo = true
                 YoloDocumentModel.refine(App.appCtx, sample, profile, fairScan)
-                    ?.takeUnless { it.ambiguous }?.let { return it }
+                    ?.takeIf { proposed ->
+                        val initial = detected.corners
+                        val outside = proposed.corners
+                        !proposed.ambiguous && (initial == null || detected.ambiguous ||
+                            (outside != null && CropGeometry.surroundsPartial(initial, outside)))
+                    }?.let { return it }
             }
             if (last.corners == null || detected.corners != null) last = detected
         } finally { sample.recycle() }
@@ -277,13 +282,18 @@ internal fun renderScanPage(page: ScanPage, maxSide: Int = Int.MAX_VALUE): ScanR
                 source.recycle(); source = nb
             }
         }
+        val ratio = maxOf(source.width, source.height).toFloat() / minOf(source.width, source.height)
+        val cardLook = page.kind.idDocument || page.kind == ScanKind.BUSINESS ||
+            (page.kind == ScanKind.DOCUMENT && ratio in 1.49f..1.74f &&
+                !crop.contentEquals(Perspective.FULL) && (0..3).maxOf { crop[it * 2] } -
+                    (0..3).minOf { crop[it * 2] } < .65f)
         if (internal) {
             val result = try {
                 if (page.filter != ScanFilter.ORIGINAL && !crop.contentEquals(Perspective.FULL)) {
                     val cleaned = OpenCvScanner.cleanExterior(source)
                     if (cleaned !== source) { source.recycle(); source = cleaned }
                 }
-                OpenCvScanner.enhance(source, page.filter, card = page.kind == ScanKind.CARD || page.kind == ScanKind.PASSPORT || page.kind == ScanKind.BUSINESS)
+                OpenCvScanner.enhance(source, page.filter, card = cardLook)
             } catch (failure: Throwable) { source.recycle(); throw failure }
             val look = if (page.filter == ScanFilter.AUTO) result.look else page.filter
             val separateSource = source.takeIf { it !== result.bitmap }
@@ -304,7 +314,7 @@ internal fun renderScanPage(page: ScanPage, maxSide: Int = Int.MAX_VALUE): ScanR
             source.recycle()
         }
         var fallback = false
-        val look = if (page.filter == ScanFilter.AUTO) ScanEnhance.resolveAuto(pixels, width, height, page.kind == ScanKind.CARD || page.kind == ScanKind.PASSPORT || page.kind == ScanKind.BUSINESS) else page.filter
+        val look = if (page.filter == ScanFilter.AUTO) ScanEnhance.resolveAuto(pixels, width, height, cardLook) else page.filter
         val result = ScanEnhance.apply(pixels, width, height, look) { fallback = true }
         if (look.isLook || look == ScanFilter.PHOTO) io.github.karlagathon.signumpdf.scan.ScanLooks.finish(result, look)
         if (look == ScanFilter.DOCUMENT_COLOR || look == ScanFilter.SHADOW_FREE) {
@@ -673,7 +683,7 @@ fun ScanScreen() {
                     val detection = withContext(Dispatchers.IO) { detectCapturedPage(jpeg, kind, fairScan) }
                     var reviewedCrop: FloatArray? = null
                     // No boundary, or two plausible ones (stacked / overlapping sheets): the user chooses the crop.
-                    if (manual && (detection.corners == null || detection.ambiguous)) {
+                    if (manual && (detection.corners == null || detection.ambiguous || detection.reviewOuterBoundary)) {
                         if (detection.ambiguous) Diagnostics.scanEvent(Diagnostics.ScanEvent.AMBIGUOUS_BOUNDARY)
                         val decision = kotlinx.coroutines.CompletableDeferred<FloatArray?>()
                         cropReview = ScanPage(jpeg, kind = kind, recipe = 1, filter = ScanFilter.AUTO,
@@ -712,7 +722,8 @@ fun ScanScreen() {
                         ?: ScanFilter.AUTO
                     val accepted = withContext(Dispatchers.IO) {
                         val refined = reviewedCrop ?: detection.corners?.let {
-                            io.github.karlagathon.signumpdf.scan.CaptureEdges.refine(jpeg, it)
+                            val edges = io.github.karlagathon.signumpdf.scan.CaptureEdges.refine(jpeg, it)
+                            if (kind.idDocument || kind == ScanKind.BUSINESS) CropGeometry.expand(edges, 1.04f) else edges
                         } ?: Perspective.FULL.copyOf()
                         val source = ScanSession.newFile(ctx, "internal")
                         source.writeDurably { out -> jpeg.inputStream().use { input -> input.copyTo(out) } }
@@ -1685,7 +1696,8 @@ private fun CropScreen(p: ScanPage, onDone: (FloatArray) -> Unit, onCancel: () -
                                 io.github.karlagathon.signumpdf.scan.FairScanModel(App.appCtx).use { model ->
                                     detectCapturedPage(p.file, p.kind, model).corners
                                 }?.let {
-                                    io.github.karlagathon.signumpdf.scan.CaptureEdges.refine(p.file, it)
+                                    val edges = io.github.karlagathon.signumpdf.scan.CaptureEdges.refine(p.file, it)
+                                    if (p.kind.idDocument || p.kind == ScanKind.BUSINESS) CropGeometry.expand(edges, 1.04f) else edges
                                 }
                             }
                             if (d == null) App.toast(App.str(R.string.scan_no_edges)) else {

@@ -1,5 +1,13 @@
 package io.github.karlagathon.signumpdf.ui.settings
 
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.composed
+import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.foundation.relocation.bringIntoViewRequester
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.layout.ime
+import androidx.compose.foundation.layout.imePadding
 import io.github.karlagathon.signumpdf.diagnostics.Diagnostics
 import androidx.compose.ui.platform.testTag
 import androidx.compose.material.icons.outlined.Person
@@ -337,15 +345,15 @@ fun MyDataScreen() {
             }
             return@ScreenColumn
         }
-        Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = Dims.margin).windowInsetsPadding(WindowInsets.navigationBars)
-            .testTag("personal_data"), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Column(Modifier.weight(1f).windowInsetsPadding(WindowInsets.navigationBars).imePadding()
+            .verticalScroll(rememberScrollState()).padding(horizontal = Dims.margin).testTag("personal_data"), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Hint(stringResource(R.string.pd_sub))
             if (MyData.unreadable) Hint(stringResource(R.string.pd_unreadable))
             if (!io.github.karlagathon.signumpdf.ui.lock.AppLock.enabled) Hint(stringResource(R.string.pd_lock_hint))
             io.github.karlagathon.signumpdf.data.PersonalField.entries.forEach { f ->
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     androidx.compose.material3.Icon(personalIcon(f), null, tint = c.accent, modifier = Modifier.size(24.dp))
-                    STextField(values[f].orEmpty(), { values[f] = it }, stringResource(f.label), Modifier.weight(1f).testTag("pd_" + f.key),
+                    STextField(values[f].orEmpty(), { values[f] = it }, stringResource(f.label), Modifier.weight(1f).showAboveKeyboard().testTag("pd_" + f.key),
                         keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(keyboardType = when (f) {
                             io.github.karlagathon.signumpdf.data.PersonalField.PHONE -> androidx.compose.ui.text.input.KeyboardType.Phone
                             io.github.karlagathon.signumpdf.data.PersonalField.EMAIL -> androidx.compose.ui.text.input.KeyboardType.Email
@@ -356,8 +364,8 @@ fun MyDataScreen() {
             Text(stringResource(R.string.pd_other), color = c.text2, style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(top = 10.dp))
             rows.forEachIndexed { i, (k, v) ->
                 Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    STextField(k, { rows[i] = it to v }, stringResource(R.string.md_label), Modifier.weight(0.4f))
-                    STextField(v, { rows[i] = k to it }, stringResource(R.string.md_value), Modifier.weight(0.6f))
+                    STextField(k, { rows[i] = it to v }, stringResource(R.string.md_label), Modifier.weight(0.4f).showAboveKeyboard())
+                    STextField(v, { rows[i] = k to it }, stringResource(R.string.md_value), Modifier.weight(0.6f).showAboveKeyboard())
                     SButton("✕", { rows.removeAt(i) }, outlined = false)
                 }
             }
@@ -376,6 +384,16 @@ fun MyDataScreen() {
     if (confirmLeave) SignumDialog(stringResource(R.string.pd_unsaved), { confirmLeave = false }, stringResource(R.string.save), {
         confirmLeave = false; save(); App.back()
     }, extraLabel = stringResource(R.string.discard), onExtra = { confirmLeave = false; App.back() })
+}
+
+private fun Modifier.showAboveKeyboard() = composed {
+    val requester = remember { BringIntoViewRequester() }
+    var focused by remember { mutableStateOf(false) }
+    val ime = WindowInsets.ime.getBottom(LocalDensity.current)
+    LaunchedEffect(focused, ime) {
+        if (focused && ime > 0) requester.bringIntoView()
+    }
+    bringIntoViewRequester(requester).onFocusChanged { focused = it.isFocused }
 }
 
 private fun personalIcon(f: io.github.karlagathon.signumpdf.data.PersonalField): androidx.compose.ui.graphics.vector.ImageVector = when (f) {

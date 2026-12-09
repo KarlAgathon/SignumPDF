@@ -12,8 +12,8 @@ android {
         applicationId = "io.github.karlagathon.signumpdf"
         minSdk = 26
         targetSdk = 35
-        versionCode = 36
-        versionName = "1.3.2"
+        versionCode = 37
+        versionName = "1.3.3"
         buildConfigField("boolean", "DIAGNOSTICS_INVITE", (project.findProperty("signumDiagnosticsInvite") == "true").toString())
         // 1.2.3 Smart Update: a public HTTPS manifest chosen by the owner (no token, no source code); empty = not set up
         // 1.2.6 (owner decision 07.12.2026): Stable channel in the public update repo (manifest + signed APK only,

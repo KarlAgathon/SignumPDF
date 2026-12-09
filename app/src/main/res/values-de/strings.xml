@@ -1550,4 +1550,6 @@
     <string name="scan_edit_enhance">Bearbeiten und verbessern</string>
     <string name="cam_flash_auto">Automatisches Blitzlicht</string>
     <string name="cam_flash_off">Blitz aus</string>
+    <string name="update_cached">Zuletzt bestätigtes Update wird angezeigt. Erneut prüfen, um zu aktualisieren.</string>
+    <string name="update_no_notes">Es sind keine Versionshinweise verfügbar.</string>
 </resources>

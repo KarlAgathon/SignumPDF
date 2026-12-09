@@ -1550,4 +1550,6 @@
     <string name="scan_edit_enhance">Redigera och förbättra</string>
     <string name="cam_flash_auto">Automatisk blixt</string>
     <string name="cam_flash_off">Blixt av</string>
+    <string name="update_cached">Visar den senast bekräftade uppdateringen. Kontrollera igen.</string>
+    <string name="update_no_notes">Versionsinformation saknas.</string>
 </resources>

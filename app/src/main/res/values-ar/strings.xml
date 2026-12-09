@@ -1550,4 +1550,6 @@
     <string name="scan_edit_enhance">تحرير وتحسين</string>
     <string name="cam_flash_auto">فلاش تلقائي</string>
     <string name="cam_flash_off">الفلاش متوقف</string>
+    <string name="update_cached">يُعرض آخر تحديث مؤكّد. تحقّق مجددًا للتحديث.</string>
+    <string name="update_no_notes">لم تُقدَّم ملاحظات الإصدار.</string>
 </resources>

@@ -159,7 +159,10 @@ internal fun CameraScan(
     var flashMode by remember { mutableIntStateOf(Prefs.scanFlashMode) }
     val flashModeNow = rememberUpdatedState(flashMode)
     LaunchedEffect(boundCamera, flashMode) {
-        boundCamera?.takeIf { it.cameraInfo.hasFlashUnit() }?.cameraControl?.enableTorch(flashMode == 1)
+        boundCamera?.takeIf { it.cameraInfo.hasFlashUnit() }?.let { active ->
+            if (android.os.Build.VERSION.SDK_INT >= 35) clearTorchStrength(active)
+            active.cameraControl.enableTorch(flashMode == 1)
+        }
     }
     DisposableEffect(boundCamera, owner) {
         val state = boundCamera?.cameraInfo?.torchState
@@ -365,6 +368,8 @@ internal fun CameraScan(
                                 var lastRun = 0L
                                 var lastInference = 0L
                                 var lastYolo = 0L
+                                var autoTorchStarted = 0L
+                                var autoTorchSuppressed = false
                                 var yoloBox: io.github.karlagathon.signumpdf.scan.YoloDocumentModel.Region? = null
                                 var yoloRotation = -1
                                 var missingFrames = 0
@@ -407,7 +412,7 @@ internal fun CameraScan(
                                         }
                                         val checkGlare = torchNow.value
                                         val full = OpenCvScanner.analyze(gray, uw, uh, upright, profile, recentMask, checkGlare)
-                                        missingFrames = if (full.corners == null || full.ambiguous) missingFrames + 1 else 0
+                                        missingFrames = if (full.corners == null || full.ambiguous || full.reviewOuterBoundary) missingFrames + 1 else 0
                                         if (missingFrames == 0 || yoloRotation != rot) yoloBox = null
                                         if (missingFrames >= 2 && now0 - lastYolo >= 1800) {
                                             lastYolo = now0
@@ -428,6 +433,11 @@ internal fun CameraScan(
                                                 io.github.karlagathon.signumpdf.scan.YoloDocumentModel.refineRegion(
                                                     box, region, uw, uh, profile, fairScan, checkGlare
                                                 )
+                                            }?.takeIf { proposed ->
+                                                val initial = full.corners
+                                                val outside = proposed.corners
+                                                initial == null || full.ambiguous ||
+                                                    (outside != null && io.github.karlagathon.signumpdf.scan.CropGeometry.surroundsPartial(initial, outside))
                                             } ?: full
                                         val meanLight = detection.meanLuminance ?: gray.indices.step(97)
                                             .map { gray[it] }.average()
@@ -469,7 +479,7 @@ internal fun CameraScan(
                                                     activeCamera?.cameraControl?.setZoomRatio(1.2f)
                                                 }
                                             }
-                                            val stable = !adjustingZoom && gate.ready && detection.goodQuality && !detection.ambiguous
+                                            val stable = !adjustingZoom && now - autoTorchStarted >= 450L && gate.ready && detection.goodQuality && !detection.ambiguous
                                             latestScene = scene
                                             quality = detection.quality
                                             frameAspect = uw.toFloat() / uh; quad = sm; steady = st
@@ -492,9 +502,21 @@ internal fun CameraScan(
                                             }
                                             searchingSince = if (sm == null) (if (searchingSince == 0L) now else searchingSince) else 0L
                                             darkSince = if (meanLight < 62.0) darkSince.takeIf { it != 0L } ?: now else 0L
-                                            if (!capturing && flashModeNow.value == 0 && !torch && darkSince != 0L &&
-                                                now - darkSince >= 350L && camera.value?.cameraInfo?.hasFlashUnit() == true) {
-                                                camera.value?.cameraControl?.enableTorch(true)
+                                            if (flashModeNow.value != 0) autoTorchSuppressed = false
+                                            if (!capturing && flashModeNow.value == 0 && torch &&
+                                                detection.quality == OpenCvScanner.Quality.BRIGHT) {
+                                                camera.value?.cameraControl?.enableTorch(false)
+                                                autoTorchSuppressed = true
+                                                autoTorchStarted = now
+                                            } else if (!capturing && flashModeNow.value == 0 && !torch && !autoTorchSuppressed &&
+                                                darkSince != 0L && now - darkSince >= (if (frameKind.idDocument) 950L else 550L) &&
+                                                camera.value?.cameraInfo?.hasFlashUnit() == true) {
+                                                autoTorchStarted = now
+                                                camera.value?.let { active ->
+                                                    enableGentleTorch(active, ctx) {
+                                                        attached.get() && camera.value === active && flashModeNow.value == 0
+                                                    }
+                                                }
                                             }
                                             val idDoc = kindNow.value.idDocument
                                             // an ID document is never captured twice: the next picture needs the card turned over
@@ -662,6 +684,33 @@ internal fun CameraScan(
             }
         }
     }
+}
+
+@androidx.annotation.OptIn(androidx.camera.camera2.interop.ExperimentalCamera2Interop::class)
+private fun clearTorchStrength(camera: Camera) {
+    runCatching { androidx.camera.camera2.interop.Camera2CameraControl.from(camera.cameraControl).clearCaptureRequestOptions() }
+}
+
+@androidx.annotation.OptIn(androidx.camera.camera2.interop.ExperimentalCamera2Interop::class)
+private fun enableGentleTorch(camera: Camera, context: android.content.Context, stillAutomatic: () -> Boolean) {
+    if (android.os.Build.VERSION.SDK_INT >= 35) {
+        val request = runCatching {
+            val info = androidx.camera.camera2.interop.Camera2CameraInfo.from(camera.cameraInfo)
+            val maximum = info.getCameraCharacteristic(android.hardware.camera2.CameraCharacteristics.FLASH_TORCH_STRENGTH_MAX_LEVEL) ?: 1
+            if (maximum < 2) null else {
+                val options = androidx.camera.camera2.interop.CaptureRequestOptions.Builder()
+                    .setCaptureRequestOption(android.hardware.camera2.CaptureRequest.FLASH_STRENGTH_LEVEL, 1)
+                    .build()
+                androidx.camera.camera2.interop.Camera2CameraControl.from(camera.cameraControl).addCaptureRequestOptions(options)
+            }
+        }.getOrNull()
+        if (request != null) {
+            request.addListener({ if (stillAutomatic()) camera.cameraControl.enableTorch(true) },
+                ContextCompat.getMainExecutor(context))
+            return
+        }
+    }
+    if (stillAutomatic()) camera.cameraControl.enableTorch(true)
 }
 
 /** 1.2.7: ID card and passport (not business cards — those keep the free outline) */

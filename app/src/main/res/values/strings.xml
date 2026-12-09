@@ -1551,4 +1551,6 @@
     <string name="scan_edit_enhance">Edit &amp; Enhance</string>
     <string name="cam_flash_auto">Automatic flash</string>
     <string name="cam_flash_off">Flash off</string>
+    <string name="update_cached">Showing the last confirmed update. Check again to refresh.</string>
+    <string name="update_no_notes">No release notes were provided.</string>
 </resources>

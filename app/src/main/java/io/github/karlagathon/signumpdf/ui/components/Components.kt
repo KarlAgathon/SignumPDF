@@ -208,17 +208,18 @@ fun ActionTile(icon: ImageVector, label: String, onClick: () -> Unit, modifier: 
 }
 
 @Composable
-fun CategoryRow(icon: ImageVector, title: String, description: String? = null, modifier: Modifier = Modifier, enabled: Boolean = true, onClick: () -> Unit) {
+fun CategoryRow(icon: ImageVector, title: String, description: String? = null, modifier: Modifier = Modifier, enabled: Boolean = true, highlighted: Boolean = false, trailing: (@Composable () -> Unit)? = null, onClick: () -> Unit) {
     val c = LocalSignum.current
     val shape = RoundedCornerShape(Dims.tileRadius)
     Row(modifier.graphicsLayer { alpha = if (enabled) 1f else .38f }.fillMaxWidth().heightIn(min = 60.dp).clip(shape).background(c.surface)
-        .border(Dims.border, c.cardOutline, shape).clickable(enabled = enabled, role = Role.Button, onClick = onClick).padding(14.dp),
+        .border(Dims.border, if (highlighted) c.accent else c.cardOutline, shape).clickable(enabled = enabled, role = Role.Button, onClick = onClick).padding(14.dp),
         horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.CenterVertically) {
-        Icon(icon, null, tint = c.text, modifier = Modifier.size(30.dp))
+        Icon(icon, null, tint = if (highlighted) c.accent else c.text, modifier = Modifier.size(30.dp))
         Column(Modifier.weight(1f)) {
             Text(title, color = c.text, style = MaterialTheme.typography.titleMedium, fontSize = 17.sp)
             if (description != null) Text(description, color = c.muted, style = MaterialTheme.typography.bodyMedium, fontSize = 14.sp)
         }
+        trailing?.invoke()
         Icon(Icons.Outlined.KeyboardArrowRight, null, tint = c.muted)
     }
 }

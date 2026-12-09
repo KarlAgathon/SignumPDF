@@ -83,6 +83,12 @@ import io.github.karlagathon.signumpdf.ui.components.SignumTopBar
 import io.github.karlagathon.signumpdf.ui.components.SwitchRow
 import io.github.karlagathon.signumpdf.ui.theme.Dims
 import io.github.karlagathon.signumpdf.ui.theme.LocalSignum
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.ui.layout.onGloballyPositioned
+import io.github.karlagathon.signumpdf.update.SmartUpdate
+import io.github.karlagathon.signumpdf.update.UpdateBadge
 import java.io.File
 
 @Composable
@@ -91,6 +97,15 @@ fun SettingsScreen() {
     val ctx = LocalContext.current
     var licenses by remember { mutableStateOf(false) }
     var section by rememberSaveable { mutableStateOf<Int?>(null) }
+    val updateRow = remember { BringIntoViewRequester() }
+    var updatePlaced by remember { mutableStateOf(false) }
+    val available = SmartUpdate.info != null
+    LaunchedEffect(updatePlaced, section) {
+        if (updatePlaced && section == null && SmartUpdate.revealSettingsUpdate) {
+            SmartUpdate.revealSettingsUpdate = false
+            if (available) updateRow.bringIntoView()
+        }
+    }
     val sections = listOf(
         Triple(R.string.profile, Icons.Outlined.Person, R.string.profile_backup_certs),
         Triple(R.string.appearance, Icons.Outlined.DarkMode, R.string.language),
@@ -112,7 +127,13 @@ fun SettingsScreen() {
         Column(Modifier.weight(1f).windowInsetsPadding(WindowInsets.navigationBars).verticalScroll(rememberScrollState()).padding(horizontal = Dims.margin, vertical = 8.dp)) {
             if (section == null) Column(Modifier.padding(vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 sections.forEach { (title, icon, subtitle) ->
-                    CategoryRow(icon, stringResource(title), stringResource(subtitle), Modifier.testTag("settings_section_$title")) {
+                    val isUpdate = title == R.string.updates_title
+                    val highlight = isUpdate && available
+                    CategoryRow(icon, stringResource(title),
+                        stringResource(if (highlight) R.string.update_dialog_title else subtitle),
+                        Modifier.testTag("settings_section_$title").then(if (isUpdate) Modifier
+                            .bringIntoViewRequester(updateRow).onGloballyPositioned { updatePlaced = true } else Modifier),
+                        highlighted = highlight, trailing = if (highlight) ({ UpdateBadge() }) else null) {
                         // 1.2.3 item 04: Profile and Backup open their screen directly (no in-between "Profile" button)
                         if (title == R.string.profile || title == R.string.backup) App.go(Screen.ProfileSection(title)) else section = title
                     }

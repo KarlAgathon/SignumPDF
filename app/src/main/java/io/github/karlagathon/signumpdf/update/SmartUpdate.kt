@@ -133,9 +133,30 @@ object SmartUpdate {
     var bytes by mutableStateOf(0L); private set
     var total by mutableStateOf(0L); private set
     var error by mutableStateOf<String?>(null); private set
-    /** set when the start-up check found an update the user has not answered yet */
-    var offer by mutableStateOf(false)
-    private var checkedThisStart = false
+    private var lastAutomaticAttempt: Long? = null
+    private var cacheLoaded = false
+    var stale by mutableStateOf(false); private set
+    var revealSettingsUpdate = false
+
+    private fun cache(ctx: Context) = ctx.getSharedPreferences("stable_availability", Context.MODE_PRIVATE)
+
+    private fun restoreAvailability(ctx: Context) {
+        val installed = UpdateRules.installedCode(ctx)
+        if (!cacheLoaded) {
+            cacheLoaded = true
+            val stored = cache(ctx).getString("manifest", null)
+            info = stored?.let { UpdateRules.evaluate(it, installed, Build.VERSION.SDK_INT) }
+                .let { (it as? UpdateVerdict.Available)?.info }
+            if (info != null) { stale = true; phase = UpdatePhase.AVAILABLE }
+            else if (stored != null) cache(ctx).edit().remove("manifest").apply()
+        }
+        if (info?.let { it.versionCode <= installed } == true) {
+            info = null
+            stale = false
+            phase = UpdatePhase.UP_TO_DATE
+            cache(ctx).edit().remove("manifest").apply()
+        }
+    }
 
     /** only the released app (not the .debug test app) and only with an owner-chosen HTTPS channel */
     val configured get() = BuildConfig.UPDATE_MANIFEST_URL.startsWith("https://") && BuildConfig.APPLICATION_ID == UpdateRules.PACKAGE
@@ -143,47 +164,89 @@ object SmartUpdate {
     private fun dir(ctx: Context) = File(ctx.cacheDir, "updates").apply { mkdirs() }
 
     suspend fun startupCheck(ctx: Context) {
-        if (checkedThisStart || !configured || !io.github.karlagathon.signumpdf.data.Prefs.updateCheck) return
-        checkedThisStart = true
-        check(ctx, quiet = true)
-        if (phase == UpdatePhase.AVAILABLE) offer = true
+        if (!configured) return
+        restoreAvailability(ctx)
+        if (!io.github.karlagathon.signumpdf.data.Prefs.updateCheck || busy()) return
+        val now = android.os.SystemClock.elapsedRealtime()
+        if (lastAutomaticAttempt?.let { now - it < 15 * 60_000L } == true) return
+        lastAutomaticAttempt = now
+        check(ctx)
     }
 
-    suspend fun check(ctx: Context, quiet: Boolean = false) {
-        if (!configured) { phase = UpdatePhase.NOT_CONFIGURED; return }
-        if (phase in setOf(UpdatePhase.CHECKING, UpdatePhase.DOWNLOADING, UpdatePhase.VERIFYING, UpdatePhase.INSTALLING)) return
+    private fun busy() = phase in setOf(UpdatePhase.CHECKING, UpdatePhase.DOWNLOADING,
+        UpdatePhase.VERIFYING, UpdatePhase.INSTALLING)
+
+    suspend fun check(ctx: Context): Boolean = checkWith(ctx, configured, ::readManifest)
+
+    internal suspend fun checkWith(ctx: Context, enabled: Boolean, fetch: () -> String): Boolean {
+        if (!enabled) { phase = UpdatePhase.NOT_CONFIGURED; return false }
+        if (busy()) return false
+        restoreAvailability(ctx)
         phase = UpdatePhase.CHECKING
         error = null
-        info = null
-        val result = withContext(Dispatchers.IO) {
-            runCatching {
-                val c = (URL(BuildConfig.UPDATE_MANIFEST_URL).openConnection() as HttpURLConnection).apply {
-                    connectTimeout = 10_000; readTimeout = 15_000; instanceFollowRedirects = true; useCaches = false
-                }
-                try {
-                    if (c.responseCode != 200) error("HTTP ${c.responseCode}")
-                    if (c.url.protocol != "https") error("redirected to ${c.url.protocol}")
-                    c.inputStream.bufferedReader().use { it.readText() }
-                } finally { c.disconnect() }
-            }
+        val result = try { withContext(Dispatchers.IO) {
+            runCatching(fetch)
+        } } catch (cancel: kotlinx.coroutines.CancellationException) {
+            phase = if (info != null) UpdatePhase.AVAILABLE else UpdatePhase.IDLE
+            throw cancel
         }
-        result.fold({ json ->
+        return result.fold({ json ->
             when (val v = UpdateRules.evaluate(json, UpdateRules.installedCode(ctx), Build.VERSION.SDK_INT)) {
-                is UpdateVerdict.Available -> { info = v.info; phase = UpdatePhase.AVAILABLE }
-                UpdateVerdict.UpToDate -> { info = null; phase = UpdatePhase.UP_TO_DATE }
-                is UpdateVerdict.Rejected -> { info = null; error = v.reason; phase = UpdatePhase.FAILED }
+                is UpdateVerdict.Available -> {
+                    cache(ctx).edit().putString("manifest", json).apply()
+                    info = v.info
+                    stale = false
+                    phase = UpdatePhase.AVAILABLE
+                    true
+                }
+                UpdateVerdict.UpToDate -> {
+                    cache(ctx).edit().remove("manifest").apply()
+                    info = null
+                    stale = false
+                    phase = UpdatePhase.UP_TO_DATE
+                    true
+                }
+                is UpdateVerdict.Rejected -> {
+                    // A malformed response cannot replace previously validated availability.
+                    stale = info != null
+                    error = v.reason
+                    phase = UpdatePhase.FAILED
+                    false
+                }
             }
-        }, { e -> error = e.message ?: e.javaClass.simpleName; phase = if (quiet) UpdatePhase.IDLE else UpdatePhase.FAILED })
+        }, { e ->
+            stale = info != null
+            error = e.message ?: e.javaClass.simpleName
+            phase = UpdatePhase.FAILED
+            false
+        })
+    }
+
+    private fun readManifest(): String {
+        val c = (URL(BuildConfig.UPDATE_MANIFEST_URL).openConnection() as HttpURLConnection).apply {
+            connectTimeout = 10_000
+            readTimeout = 15_000
+            instanceFollowRedirects = true
+            useCaches = false
+        }
+        try {
+            if (c.responseCode != 200) error("HTTP ${c.responseCode}")
+            if (c.url.protocol != "https") error("redirected to ${c.url.protocol}")
+            return c.inputStream.bufferedReader().use { it.readText() }
+        } finally { c.disconnect() }
     }
 
     /** download + all checks; leaves a verified APK ready for Android's installer */
     suspend fun download(ctx: Context): File? {
+        if (!check(ctx)) return null
         val i = info ?: return null
         phase = UpdatePhase.DOWNLOADING; bytes = 0; total = i.sizeBytes.coerceAtLeast(0); error = null
-        val out = File(dir(ctx), "SIGNUM-${i.versionName}.apk")
+        val out = File(dir(ctx), "SIGNUM-${i.versionCode}.apk")
         val part = File(dir(ctx), out.name + ".part")
         try {
             withContext(Dispatchers.IO) {
+                if (out.exists() && UpdateRules.verifyDownload(out, i) == null &&
+                    UpdateRules.verifyArchive(ctx, out, i, UpdateRules.installedCode(ctx)) == null) return@withContext
                 val c = (URL(i.apkUrl).openConnection() as HttpURLConnection).apply { connectTimeout = 15_000; readTimeout = 30_000 }
                 try {
                     if (c.responseCode != 200) error("HTTP ${c.responseCode}")

@@ -41,6 +41,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.windowInsetsPadding
@@ -313,7 +314,10 @@ fun HomeScreen() {
                 }
             }
         }
-        BottomNav(tab, { if (it != 1) toolQuery = ""; tab = it }, onSettings = { App.go(Screen.Settings) })
+        BottomNav(tab, { if (it != 1) toolQuery = ""; tab = it }, onSettings = {
+            io.github.karlagathon.signumpdf.update.SmartUpdate.apply { revealSettingsUpdate = info != null }
+            App.go(Screen.Settings)
+        })
     }
 
     if (clearRecentDialog) SignumDialog(
@@ -357,17 +361,26 @@ private fun BottomNav(tab: Int, onTab: (Int) -> Unit, onSettings: () -> Unit) {
             NavItem(Icons.Outlined.Home, stringResource(R.string.nav_home), tab == 0, Modifier.weight(1f).testTag("nav_home")) { onTab(0) }
             NavItem(Icons.Outlined.GridView, stringResource(R.string.nav_tools), tab == 1, Modifier.weight(1f).testTag("nav_tools")) { onTab(1) }
             NavItem(Icons.Outlined.Folder, stringResource(R.string.nav_files), tab == 2, Modifier.weight(1f).testTag("nav_files")) { onTab(2) }
-            NavItem(Icons.Outlined.Settings, stringResource(R.string.settings), false, Modifier.weight(1f).testTag("nav_settings"), onClick = onSettings)
+            NavItem(Icons.Outlined.Settings, stringResource(R.string.settings), false, Modifier.weight(1f).testTag("nav_settings"),
+                update = io.github.karlagathon.signumpdf.update.SmartUpdate.info != null, onClick = onSettings)
         }
     }
 }
 
 @Composable
-private fun NavItem(icon: androidx.compose.ui.graphics.vector.ImageVector, label: String, on: Boolean, modifier: Modifier, enabled: Boolean = true, onClick: () -> Unit) {
+private fun NavItem(icon: androidx.compose.ui.graphics.vector.ImageVector, label: String, on: Boolean, modifier: Modifier, enabled: Boolean = true, update: Boolean = false, onClick: () -> Unit) {
     val c = LocalSignum.current
-    Column(modifier.fillMaxHeight().alpha(if (enabled) 1f else 0.38f).clickable(enabled = enabled, onClick = onClick).semantics { selected = on }, horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
+    val updateLabel = if (update) label + ", " + stringResource(R.string.update_dialog_title) else null
+    Column(modifier.fillMaxHeight().alpha(if (enabled) 1f else 0.38f).clickable(enabled = enabled, onClick = onClick).semantics {
+        selected = on
+        if (updateLabel != null) contentDescription = updateLabel
+    }, horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
         // 1.2.3: navigation icons 30 % larger than the 24 dp baseline; labels unchanged
-        Icon(icon, null, Modifier.size(31.dp), tint = if (on) c.accent else c.text)
+        Box(Modifier.size(31.dp)) {
+            Icon(icon, null, Modifier.fillMaxSize(), tint = if (on) c.accent else c.text)
+            if (update) io.github.karlagathon.signumpdf.update.UpdateBadge(
+                Modifier.align(Alignment.TopEnd).offset(x = 6.dp, y = (-3).dp))
+        }
         Text(label, color = if (on) c.accent else c.text, style = MaterialTheme.typography.labelSmall,
             textAlign = androidx.compose.ui.text.style.TextAlign.Center, maxLines = 2)
     }

@@ -1550,4 +1550,6 @@
     <string name="scan_edit_enhance">Правка и улучшение</string>
     <string name="cam_flash_auto">Автоматическая вспышка</string>
     <string name="cam_flash_off">Вспышка выключена</string>
+    <string name="update_cached">Показано последнее подтверждённое обновление. Проверьте ещё раз.</string>
+    <string name="update_no_notes">Примечания к выпуску отсутствуют.</string>
 </resources>
