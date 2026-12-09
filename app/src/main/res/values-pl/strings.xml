@@ -1559,4 +1559,21 @@
     <string name="update_completed">Zainstalowano aktualizację.</string>
     <string name="update_check_failed">Nie udało się dokończyć aktualizacji. Spróbuj ponownie.</string>
     <string name="update_download_bytes">Pobrano %1$s MB …</string>
+    <string name="reader_scale">Skala strony</string>
+    <string name="reader_fit_width">Dopasuj szerokość</string>
+    <string name="reader_full_page">Cała strona</string>
+    <string name="reader_navigation">Nawigacja po stronach</string>
+    <string name="reader_pager_fits">Przesuwanie i tryb książki pokazują całą stronę. Wybrana skala obowiązuje podczas przewijania.</string>
+    <string name="scan_kind_licence">Prawo jazdy</string>
+    <string name="scan_recognition">Inteligentne rozpoznawanie dokumentów</string>
+    <string name="scan_recognition_sub">Sugeruj automatycznie specjalne tryby w skanerze SIGNUM.</string>
+    <string name="scan_recognition_found">Wykryto: %1$s</string>
+    <string name="scan_recognition_apply_hint">Użyć naturalnych kolorów i trybu skanowania tego dokumentu?</string>
+    <string name="scan_recognition_ignore">Ignoruj</string>
+    <string name="scan_recipes_compatible">Zgodne strony: %1$d z %2$d</string>
+    <string name="clear_temp_scope">Usunąć pliki tymczasowe skanowania, drukowania i eksportu? Zapisane dokumenty i szkice pozostają.</string>
+    <string name="privacy_connections">SIGNUM sprawdza aktualizacje online, jeśli opcja jest włączona. Pobieranie języków i opcjonalna AI w chmurze używają Internetu. Skanowanie, rozpoznawanie i diagnostyka odbywają się lokalnie. Dane diagnostyczne są udostępniane na życzenie.</string>
+    <string name="about_technical">Informacje techniczne</string>
+    <string name="backup_encrypted">Szyfrowana kopia zapasowa</string>
+    <string name="backup_excludes_files">Pliki PDF, inne pliki i niezapisane szkice są wykluczone.</string>
 </resources>

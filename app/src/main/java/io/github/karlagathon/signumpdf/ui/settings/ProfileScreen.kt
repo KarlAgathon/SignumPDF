@@ -1,5 +1,6 @@
 package io.github.karlagathon.signumpdf.ui.settings
 
+import io.github.karlagathon.signumpdf.ui.components.Panel
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.composed
@@ -207,12 +208,14 @@ fun ProfileScreen(section: Int? = null) {
 
             }
             if (section == null || section == R.string.backup) {
-            SectionTitle(stringResource(R.string.backup))
-            Hint(stringResource(R.string.backup_hint))
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                SButton(stringResource(R.string.backup_create), { askBackup = true }, Modifier.weight(1f))
-                SButton(stringResource(R.string.backup_restore), { openBackup.launch(arrayOf("*/*")) }, Modifier.weight(1f), outlined = false)
+            if (section == null) SectionTitle(stringResource(R.string.backup))
+            Panel(Modifier.fillMaxWidth()) {
+                Text(stringResource(R.string.backup_encrypted), color = c.text, style = MaterialTheme.typography.titleMedium)
+                Hint(stringResource(R.string.backup_hint))
+                Hint(stringResource(R.string.backup_excludes_files))
             }
+            SButton(stringResource(R.string.backup_create), { askBackup = true }, Modifier.fillMaxWidth(), primary = true)
+            SButton(stringResource(R.string.backup_restore), { openBackup.launch(arrayOf("*/*")) }, Modifier.fillMaxWidth())
 
             }
             if (section == null || section == R.string.certs) {

@@ -1560,4 +1560,21 @@
     <string name="update_completed">Update installed.</string>
     <string name="update_check_failed">The update could not be completed. Try again.</string>
     <string name="update_download_bytes">Downloaded %1$s MB …</string>
+    <string name="reader_scale">Page scale</string>
+    <string name="reader_fit_width">Fit width</string>
+    <string name="reader_full_page">Full page</string>
+    <string name="reader_navigation">Page navigation</string>
+    <string name="reader_pager_fits">Swipe and book layouts fit the whole page. Your scale applies in Scroll.</string>
+    <string name="scan_kind_licence">Driving licence</string>
+    <string name="scan_recognition">Smart document recognition</string>
+    <string name="scan_recognition_sub">Suggest specialised scan modes automatically in the SIGNUM scanner.</string>
+    <string name="scan_recognition_found">Detected: %1$s</string>
+    <string name="scan_recognition_apply_hint">Use natural colour and the document’s scan mode?</string>
+    <string name="scan_recognition_ignore">Ignore</string>
+    <string name="scan_recipes_compatible">Compatible pages: %1$d of %2$d</string>
+    <string name="clear_temp_scope">Clear temporary scan, print and export files? Saved documents and drafts are kept.</string>
+    <string name="privacy_connections">SIGNUM checks for updates online when enabled. Language downloads and optional cloud AI use the internet. Scanning, recognition and diagnostics run locally. Diagnostics are shared only when you choose.</string>
+    <string name="about_technical">Technical information</string>
+    <string name="backup_encrypted">Encrypted backup</string>
+    <string name="backup_excludes_files">PDFs, other files and unsaved drafts are excluded.</string>
 </resources>

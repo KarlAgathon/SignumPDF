@@ -1,5 +1,8 @@
 package io.github.karlagathon.signumpdf.ui.read
 
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.automirrored.outlined.MenuBook
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.selected
@@ -95,6 +98,23 @@ import kotlin.math.roundToInt
 enum class ReaderLayout { VERTICAL, SWIPE, DOUBLE, FLIP }
 
 /** Page colours in reading mode. */
+enum class ReaderScale { AUTO, WIDTH, PAGE }
+
+internal fun readerPageWidth(viewWidth: Float, viewHeight: Float, aspect: Float, scale: ReaderScale): Float {
+    if (!viewWidth.isFinite() || !viewHeight.isFinite() || !aspect.isFinite() ||
+        viewWidth <= 0f || viewHeight <= 0f || aspect <= 0f) return 0f
+    val fitPage = minOf(viewWidth, viewHeight * aspect)
+    return when (scale) {
+        ReaderScale.WIDTH -> viewWidth
+        ReaderScale.PAGE -> fitPage
+        ReaderScale.AUTO -> when {
+            aspect >= 1f -> fitPage
+            viewWidth > viewHeight -> maxOf(fitPage, viewWidth * .68f)
+            else -> viewWidth
+        }
+    }
+}
+
 enum class ReaderTone { ORIGINAL, SEPIA, NIGHT }
 
 /**
@@ -133,6 +153,8 @@ fun ReaderScreen(sessionId: String) {
     val key = s.sourceUri?.toString() ?: s.id
     val count = s.geoms.size.coerceAtLeast(1)
     var layout by rememberSaveable { mutableStateOf(ReaderPrefs.layout(key)) }
+    var scale by rememberSaveable { mutableStateOf(ReaderPrefs.scale(key)) }
+    var zoom by rememberSaveable { mutableStateOf(1f) }
     var tone by rememberSaveable { mutableStateOf(ReaderPrefs.tone()) }
     var light by rememberSaveable { mutableStateOf(ReaderPrefs.brightness()) }
     var bars by rememberSaveable { mutableStateOf(true) }
@@ -143,7 +165,7 @@ fun ReaderScreen(sessionId: String) {
 
     // The fold follows the gesture directly. Pager settling still obeys Android animation settings.
     val reduceMotion = rememberReducedMotion(panel)
-    val animateTurn = layout == ReaderLayout.FLIP
+    val animateTurn = layout == ReaderLayout.FLIP && !reduceMotion
     val direction = if (LocalLayoutDirection.current == LayoutDirection.Rtl) -1f else 1f
     val filter = remember(tone) { toneFilter(tone) }
     val window = androidx.activity.compose.LocalActivity.current?.window
@@ -168,13 +190,28 @@ fun ReaderScreen(sessionId: String) {
     }
     val paper = when (tone) { ReaderTone.ORIGINAL -> Color(0xFF2A2A2A); ReaderTone.SEPIA -> Color(0xFF3B3226); ReaderTone.NIGHT -> Color.Black }
 
+    val density = LocalDensity.current
     Column(Modifier.fillMaxSize().background(paper).windowInsetsPadding(WindowInsets.safeDrawing).testTag("reader")) {
         if (bars) SignumTopBar(s.name, onBack = { App.back() }) {
             IconButton(onClick = { panel = !panel }, modifier = Modifier.testTag("reader_settings")) {
                 Icon(Icons.Outlined.AutoStories, stringResource(R.string.reader_settings), tint = if (panel) c.accent else c.text)
             }
         }
-        if (bars && panel) Column(Modifier.fillMaxWidth().background(c.surface).padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        if (bars && panel) Column(Modifier.fillMaxWidth().weight(.75f, fill = false)
+            .background(c.surface).verticalScroll(rememberScrollState()).padding(12.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(stringResource(R.string.reader_scale), color = c.text2)
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                listOf(ReaderScale.AUTO to R.string.scan_filter_auto, ReaderScale.WIDTH to R.string.reader_fit_width,
+                    ReaderScale.PAGE to R.string.reader_full_page).forEach { (mode, label) ->
+                    SButton(stringResource(label), { scale = mode; ReaderPrefs.setScale(key, mode) },
+                        Modifier.weight(1f).testTag("reader_scale_" + mode.name.lowercase()), selected = scale == mode)
+                }
+            }
+            if (layout != ReaderLayout.VERTICAL && scale != ReaderScale.PAGE) {
+                Text(stringResource(R.string.reader_pager_fits), color = c.text2, style = MaterialTheme.typography.bodySmall)
+            }
+            Text(stringResource(R.string.reader_navigation), color = c.text2)
             // 1.2.6: layouts as 2 x 2 tiles with icons, colours as swatches, a compact brightness slider
             listOf(ReaderLayout.VERTICAL to R.string.reader_vertical, ReaderLayout.SWIPE to R.string.reader_swipe,
                 ReaderLayout.DOUBLE to R.string.reader_double, ReaderLayout.FLIP to R.string.reader_flip).chunked(2).forEach { row ->
@@ -208,17 +245,18 @@ fun ReaderScreen(sessionId: String) {
             }
         }
         BoxWithConstraints(Modifier.weight(1f).fillMaxWidth().clipToBounds()) {
-            val wide = maxHeight < maxWidth * 1.3f
             // 1.2.6 R01: pinch zoom (fit … 4x) and pan in every layout; while zoomed, one finger pans and pages do not
             // turn; double tap = fit / 2.5x. The zoom is reset when the page or the layout changes.
-            var zoom by remember { mutableStateOf(1f) }
-            var pan by remember { mutableStateOf(androidx.compose.ui.geometry.Offset.Zero) }
+            var panRelative by rememberSaveable { mutableStateOf(listOf(0f, 0f)) }
             val boxW = constraints.maxWidth.toFloat(); val boxH = constraints.maxHeight.toFloat()
-            fun clampPan(p: androidx.compose.ui.geometry.Offset, z: Float) = androidx.compose.ui.geometry.Offset(
-                p.x.coerceIn(-boxW * (z - 1) / 2, boxW * (z - 1) / 2), p.y.coerceIn(-boxH * (z - 1) / 2, boxH * (z - 1) / 2))
-            LaunchedEffect(layout, page) { if (layout != ReaderLayout.VERTICAL) { zoom = 1f; pan = androidx.compose.ui.geometry.Offset.Zero } }
+            fun movePan(delta: androidx.compose.ui.geometry.Offset, z: Float) {
+                val limit = (z - 1f) / 2f
+                panRelative = listOf((panRelative[0] + delta.x / boxW.coerceAtLeast(1f)).coerceIn(-limit, limit),
+                    (panRelative[1] + delta.y / boxH.coerceAtLeast(1f)).coerceIn(-limit, limit))
+            }
+            fun resetZoom() { zoom = 1f; panRelative = listOf(0f, 0f) }
             val gestures = Modifier
-                .pointerInput(Unit) {
+                .pointerInput(boxW, boxH) {
                     awaitEachGesture {
                         awaitFirstDown(requireUnconsumed = false)
                         do {
@@ -226,35 +264,54 @@ fun ReaderScreen(sessionId: String) {
                             val fingers = ev.changes.count { it.pressed }
                             if (fingers >= 2) {
                                 val z = (zoom * ev.calculateZoom()).coerceIn(1f, 4f)
-                                pan = clampPan(pan + ev.calculatePan(), z); zoom = z
+                                movePan(ev.calculatePan(), z); zoom = z
                                 ev.changes.forEach { it.consume() }
                             } else if (fingers == 1 && zoom > 1.01f) {
-                                pan = clampPan(pan + ev.calculatePan(), zoom)
+                                movePan(ev.calculatePan(), zoom)
                                 ev.changes.forEach { it.consume() }
                             }
                         } while (ev.changes.any { it.pressed })
-                        if (zoom < 1.02f) { zoom = 1f; pan = androidx.compose.ui.geometry.Offset.Zero }
+                        if (zoom < 1.02f) resetZoom()
                     }
                 }
                 .pointerInput(Unit) {
                     detectTapGestures(
                         onTap = { bars = !bars; if (!bars) panel = false },
-                        onDoubleTap = { if (zoom > 1.01f) { zoom = 1f; pan = androidx.compose.ui.geometry.Offset.Zero } else zoom = 2.5f },
+                        onDoubleTap = { if (zoom > 1.01f) resetZoom() else zoom = 2.5f },
                     )
                 }
-            val zoomLayer = Modifier.graphicsLayer { scaleX = zoom; scaleY = zoom; translationX = pan.x; translationY = pan.y }
+            val zoomLayer = Modifier.graphicsLayer { scaleX = zoom; scaleY = zoom; translationX = panRelative[0] * boxW; translationY = panRelative[1] * boxH }
             // pages render sharper while zoomed (bounded), not just enlarged
             val sharp = zoom.coerceIn(1f, 2.5f)
             Box(Modifier.fillMaxSize().then(gestures).testTag("reader_zoom")) {
             when (layout) {
                 ReaderLayout.VERTICAL -> {
                     val list = rememberLazyListState(page)
+                    val paddingPx = with(density) { 16.dp.toPx() }
+                    val viewportW = boxW - paddingPx
+                    val viewportH = boxH - paddingPx
+                    var previousSizing by remember { mutableStateOf(Triple(viewportW, viewportH, scale)) }
+                    LaunchedEffect(viewportW, viewportH, scale) {
+                        val (oldW, oldH, oldScale) = previousSizing
+                        if (viewportW <= 0 || viewportH <= 0) return@LaunchedEffect
+                        val index = list.firstVisibleItemIndex
+                        val aspect = s.geoms[index].width / s.geoms[index].height.coerceAtLeast(1f)
+                        val before = readerPageWidth(oldW, oldH, aspect, oldScale)
+                        val after = readerPageWidth(viewportW, viewportH, aspect, scale)
+                        previousSizing = Triple(viewportW, viewportH, scale)
+                        if (before > 0f && after > 0f && before != after) {
+                            list.scrollToItem(index, (list.firstVisibleItemScrollOffset * after / before).toInt())
+                        }
+                    }
                     LaunchedEffect(list) { snapshotFlow { list.firstVisibleItemIndex }.collect { keepPage(it) } }
                     LazyColumn(Modifier.fillMaxSize().then(zoomLayer), state = list, contentPadding = PaddingValues(8.dp),
                         verticalArrangement = Arrangement.spacedBy(8.dp), horizontalAlignment = Alignment.CenterHorizontally,
                         userScrollEnabled = zoom <= 1.01f) {
                         itemsIndexed(s.geoms) { i, g ->
-                            ReaderPage(renderer, i, g, Modifier.fillMaxWidth().aspectRatio(g.width / g.height.coerceAtLeast(1f)), filter, sharp)
+                            val aspect = (g.width / g.height.coerceAtLeast(1f)).coerceAtLeast(.01f)
+                            val width = readerPageWidth(viewportW, viewportH, aspect, scale)
+                            if (width > 0f) ReaderPage(renderer, i, g,
+                                Modifier.width(with(density) { width.toDp() }).aspectRatio(aspect), filter, sharp)
                         }
                     }
                 }
@@ -396,6 +453,10 @@ object ReaderPrefs {
     private val sp get() = App.appCtx.getSharedPreferences("reader", android.content.Context.MODE_PRIVATE)
     fun layout(doc: String): ReaderLayout = runCatching { ReaderLayout.valueOf(sp.getString("l_" + doc.hashCode(), null) ?: "VERTICAL") }.getOrDefault(ReaderLayout.VERTICAL)
     fun setLayout(doc: String, l: ReaderLayout) { sp.edit().putString("l_" + doc.hashCode(), l.name).apply() }
+    fun scale(doc: String): ReaderScale = runCatching {
+        ReaderScale.valueOf(sp.getString("scale_" + doc.hashCode(), null) ?: "AUTO")
+    }.getOrDefault(ReaderScale.AUTO)
+    fun setScale(doc: String, scale: ReaderScale) { sp.edit().putString("scale_" + doc.hashCode(), scale.name).apply() }
     fun tone(): ReaderTone = runCatching { ReaderTone.valueOf(sp.getString("tone", null) ?: "ORIGINAL") }.getOrDefault(ReaderTone.ORIGINAL)
     fun setTone(t: ReaderTone) { sp.edit().putString("tone", t.name).apply() }
     fun brightness(): Float = sp.getFloat("light", 1f)

@@ -1559,4 +1559,21 @@
     <string name="update_completed">Päivitys on asennettu.</string>
     <string name="update_check_failed">Päivitystä ei voitu viimeistellä. Yritä uudelleen.</string>
     <string name="update_download_bytes">Ladattu %1$s Mt …</string>
+    <string name="reader_scale">Sivun mittakaava</string>
+    <string name="reader_fit_width">Sovita leveyteen</string>
+    <string name="reader_full_page">Koko sivu</string>
+    <string name="reader_navigation">Sivunavigointi</string>
+    <string name="reader_pager_fits">Pyyhkäisy ja kirjatila näyttävät koko sivun. Valittu mittakaava koskee vieritystä.</string>
+    <string name="scan_kind_licence">Ajokortti</string>
+    <string name="scan_recognition">Älykäs asiakirjantunnistus</string>
+    <string name="scan_recognition_sub">Ehdota erikoistiloja automaattisesti SIGNUM-skannerissa.</string>
+    <string name="scan_recognition_found">Tunnistettu: %1$s</string>
+    <string name="scan_recognition_apply_hint">Käytetäänkö luonnollisia värejä ja tämän asiakirjan skannaustilaa?</string>
+    <string name="scan_recognition_ignore">Ohita</string>
+    <string name="scan_recipes_compatible">Yhteensopivat sivut: %1$d / %2$d</string>
+    <string name="clear_temp_scope">Poistetaanko väliaikaiset skannaus-, tulostus- ja vientitiedostot? Tallennetut asiakirjat ja luonnokset säilyvät.</string>
+    <string name="privacy_connections">SIGNUM tarkistaa päivitykset verkosta, jos toiminto on käytössä. Kielilataukset ja valinnainen pilvi-AI käyttävät internetiä. Skannaus, tunnistus ja diagnostiikka toimivat paikallisesti. Diagnostiikka jaetaan vain pyynnöstä.</string>
+    <string name="about_technical">Tekniset tiedot</string>
+    <string name="backup_encrypted">Salattu varmuuskopio</string>
+    <string name="backup_excludes_files">PDF-tiedostot, muut tiedostot ja tallentamattomat luonnokset eivät sisälly.</string>
 </resources>

@@ -163,6 +163,28 @@ class Release111Test {
         }
     }
 
+    @Test fun polishScreensUseTheirExistingRoutes() {
+        val sections = listOf(
+            R.string.backup to "backup",
+            R.string.diag_title to "diagnostics",
+            R.string.default_pdf_title to "default_pdf",
+            R.string.about to "about",
+            R.string.security to "security",
+            R.string.my_signatures to "signatures",
+        )
+        try {
+            for ((section, label) in sections) {
+                ui { App.home(); App.go(Screen.Settings) }
+                rule.onNodeWithTag("settings_section_$section").performScrollTo().performClick()
+                rule.onNodeWithText(ctx.getString(section)).assertExists()
+                shot("135_settings_$label")
+            }
+            ui { App.home(); App.go(Screen.Convert) }
+            rule.onNodeWithText(ctx.getString(R.string.cv_pdf_xlsx)).performScrollTo().assertIsDisplayed()
+            shot("135_convert_bottom")
+        } finally { ui { App.home() } }
+    }
+
     @Test fun stableUpdateBadgeOpensSettingsAndScrollsToUpdates() {
         val updater = io.github.karlagathon.signumpdf.update.SmartUpdate
         val manifest = { code: Int ->
@@ -492,7 +514,10 @@ class Release111Test {
             }
             rule.waitUntil(20_000) { id != null && App.top is Screen.Reader }
             rule.onNodeWithTag("reader_settings").performClick()
-            rule.onNodeWithTag("reader_layout_flip").performClick()
+            rule.onNodeWithTag("reader_scale_width").performClick()
+            rule.onNodeWithTag("reader_layout_vertical").assertIsSelected()
+            shot("135_reader_scale_menu")
+            rule.onNodeWithTag("reader_layout_flip").performScrollTo().performClick()
             rule.onNodeWithTag("reader_settings").performClick()
             val pager = rule.onNodeWithTag("reader_pager")
             fun counter(text: String) = rule.waitUntil(8_000) {
@@ -779,13 +804,16 @@ class Release111Test {
         rule.onNodeWithContentDescription("Show document controls").performClick()
         rule.waitUntil(5_000) { rule.onAllNodesWithTag("scan_filters").fetchSemanticsNodes().isNotEmpty() }
         shot("50c_scan_review")
-        // filter: tap a look = applied at once; the other looks sit under "Other filters"
+        // A look is previewed until Apply. Other looks sit under "Other filters".
         rule.waitUntil(15_000) {
             rule.onAllNodes(androidx.compose.ui.test.hasTestTag("scan_filters") and androidx.compose.ui.test.isEnabled()).fetchSemanticsNodes().isNotEmpty()
         }
         rule.onNodeWithTag("scan_filters").performClick()
         rule.waitUntil(10_000) { rule.onAllNodesWithTag("scan_look_original").fetchSemanticsNodes().isNotEmpty() }
-        rule.onNodeWithTag("scan_look_original").performClick()
+        val originalRecipe = ScanSession.load(ctx).single().filter
+        rule.onNodeWithTag("scan_look_original").performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick)
+        assertEquals(originalRecipe, ScanSession.load(ctx).single().filter)
+        rule.onNodeWithText(ctx.getString(R.string.apply)).performClick()
         rule.waitForIdle()
         assertEquals("ORIGINAL", ScanSession.load(ctx).single().filter)
         // the page renders again with the new look; the Filter button is enabled once it is shown
@@ -798,6 +826,7 @@ class Release111Test {
         rule.onNodeWithTag("scan_filters_other").performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick)
         rule.waitUntil(10_000) { rule.onAllNodesWithTag("scan_look_document_bw").fetchSemanticsNodes().isNotEmpty() }
         rule.onNodeWithTag("scan_look_document_bw").performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick)
+        rule.onNodeWithText(ctx.getString(R.string.apply)).performClick()
         rule.waitForIdle()
         assertEquals("DOCUMENT_BW_EXPLICIT", ScanSession.load(ctx).single().filter)
         // Cancel keeps the applied look

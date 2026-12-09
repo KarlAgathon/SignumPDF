@@ -1,5 +1,12 @@
 package io.github.karlagathon.signumpdf.ui.settings
 
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material.icons.outlined.VerifiedUser
+import androidx.compose.material.icons.outlined.DeleteOutline
+import androidx.compose.foundation.Image
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.core.graphics.drawable.toBitmap
+import kotlinx.coroutines.flow.first
 import androidx.compose.ui.Alignment
 import androidx.compose.material3.Icon
 import androidx.compose.foundation.background
@@ -83,10 +90,7 @@ import io.github.karlagathon.signumpdf.ui.components.SignumTopBar
 import io.github.karlagathon.signumpdf.ui.components.SwitchRow
 import io.github.karlagathon.signumpdf.ui.theme.Dims
 import io.github.karlagathon.signumpdf.ui.theme.LocalSignum
-import androidx.compose.foundation.relocation.BringIntoViewRequester
-import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.ui.layout.onGloballyPositioned
 import io.github.karlagathon.signumpdf.update.SmartUpdate
 import io.github.karlagathon.signumpdf.update.UpdateBadge
 import java.io.File
@@ -97,19 +101,18 @@ fun SettingsScreen() {
     val ctx = LocalContext.current
     var licenses by remember { mutableStateOf(false) }
     var section by rememberSaveable { mutableStateOf<Int?>(null) }
-    val updateRow = remember { BringIntoViewRequester() }
-    var updateSize by remember { mutableStateOf(androidx.compose.ui.unit.IntSize.Zero) }
-    val updatesClearance = with(androidx.compose.ui.platform.LocalDensity.current) { 64.dp.toPx() }
     val categoryScroll = rememberScrollState()
     val sectionScroll = rememberScrollState()
     val available = SmartUpdate.info != null
-    LaunchedEffect(updateSize, section) {
+    LaunchedEffect(section) {
         if (section != null) sectionScroll.scrollTo(0)
-        if (updateSize != androidx.compose.ui.unit.IntSize.Zero && section == null && SmartUpdate.revealSettingsUpdate) {
+        if (section == null && SmartUpdate.revealSettingsUpdate) {
             SmartUpdate.revealSettingsUpdate = false
-            if (available) updateRow.bringIntoView(
-                androidx.compose.ui.geometry.Rect(0f, 0f, updateSize.width.toFloat(), updateSize.height + updatesClearance)
-            )
+            if (available) {
+                val end = androidx.compose.runtime.snapshotFlow { categoryScroll.maxValue }
+                    .first { it < Int.MAX_VALUE }
+                categoryScroll.animateScrollTo(end)
+            }
         }
     }
     val sections = listOf(
@@ -137,8 +140,7 @@ fun SettingsScreen() {
                     val highlight = isUpdate && available
                     CategoryRow(icon, stringResource(title),
                         stringResource(if (highlight) R.string.update_dialog_title else subtitle),
-                        Modifier.testTag("settings_section_$title").then(if (isUpdate) Modifier
-                            .bringIntoViewRequester(updateRow).onGloballyPositioned { updateSize = it.size } else Modifier),
+                        Modifier.testTag("settings_section_$title"),
                         highlighted = highlight, trailing = if (highlight) ({ UpdateBadge() }) else null) {
                         // 1.2.3 item 04: Profile and Backup open their screen directly (no in-between "Profile" button)
                         if (title == R.string.profile || title == R.string.backup) App.go(Screen.ProfileSection(title)) else section = title
@@ -150,6 +152,12 @@ fun SettingsScreen() {
             if (section == R.string.updates_title) io.github.karlagathon.signumpdf.update.UpdateSection()
             if (section == R.string.nav_scan) {
                 Hint(stringResource(R.string.scanner_internal_sub))
+                SwitchRow(stringResource(R.string.scan_recognition), stringResource(R.string.scan_recognition_sub),
+                    Prefs.scanRecognition, Prefs::putScanRecognition)
+                val typeColor = if (Prefs.scanRecognition) c.text2 else c.muted
+                listOf(R.string.scan_kind_card, R.string.scan_kind_passport, R.string.scan_kind_licence).forEach {
+                    Text(stringResource(it), color = typeColor, modifier = Modifier.padding(start = 12.dp, bottom = 4.dp))
+                }
                 var selection by remember { mutableStateOf(Prefs.scannerSelection) }
                 val choices = mapOf(
                     ScannerSelection.SMART to R.string.scanner_smart,
@@ -234,19 +242,16 @@ fun SettingsScreen() {
 
             }
             if (section == R.string.my_signatures) {
-            SectionTitle(stringResource(R.string.my_signatures))
-            SButton(stringResource(R.string.manage_signatures), { App.go(Screen.Signatures) }, Modifier.fillMaxWidth())
-            SwitchRow(stringResource(R.string.protect_signatures), stringResource(R.string.protect_signatures_sub), Prefs.signatureLock) { Prefs.setSignatureLock(it) }
-
-                SButton(stringResource(R.string.certs), { App.go(Screen.ProfileSection(R.string.certs)) }, Modifier.fillMaxWidth())
+                CategoryRow(Icons.Outlined.Draw, stringResource(R.string.manage_signatures)) { App.go(Screen.Signatures) }
+                SwitchRow(stringResource(R.string.protect_signatures), stringResource(R.string.protect_signatures_sub),
+                    Prefs.signatureLock, Prefs::setSignatureLock)
+                CategoryRow(Icons.Outlined.VerifiedUser, stringResource(R.string.certs)) { App.go(Screen.ProfileSection(R.string.certs)) }
             }
             if (section == R.string.security) {
-            SectionTitle(stringResource(R.string.perm_settings))
             var showPerms by remember { mutableStateOf(false) }
-            SButton(stringResource(R.string.perm_settings), { showPerms = true }, Modifier.fillMaxWidth())
+            CategoryRow(Icons.Outlined.Shield, stringResource(R.string.perm_settings)) { showPerms = true }
             if (showPerms) io.github.karlagathon.signumpdf.ui.home.PermissionsDialog { showPerms = false }
 
-            SectionTitle(stringResource(R.string.security))
             run {
                 val L = io.github.karlagathon.signumpdf.ui.lock.AppLock
                 var protect by remember { mutableStateOf(false) }
@@ -267,7 +272,7 @@ fun SettingsScreen() {
                     R.string.lock_30_minutes, R.string.lock_1_hour, R.string.lock_cold_start,
                 ))
                 Text(stringResource(R.string.lock_again_after), color = c.text, modifier = Modifier.padding(top = 12.dp))
-                SSelect(
+                if (L.enabled) SSelect(
                     stringResource(timeoutOptions.first { it.first == L.relockTimeout }.second),
                     timeoutOptions.map { (timeout, label) ->
                         SelectEntry(stringResource(label), L.relockTimeout == timeout) {
@@ -276,7 +281,7 @@ fun SettingsScreen() {
                     },
                     Modifier.fillMaxWidth(),
                     testTag = "relock_timeout",
-                )
+                ) else Hint(stringResource(R.string.lock_status_off))
                 if (protect) androidx.compose.ui.window.Dialog({ protect = false }, androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
                     io.github.karlagathon.signumpdf.ui.lock.ProtectScreen(onboarding = false) { protect = false }
                 }
@@ -288,14 +293,20 @@ fun SettingsScreen() {
 
             SectionTitle(stringResource(R.string.privacy))
             SwitchRow(stringResource(R.string.keep_history), stringResource(R.string.keep_history_sub), Prefs.keepHistory) { Prefs.setKeepHistory(it) }
-            SButton(stringResource(R.string.clear_temp), {
+            var confirmCleanup by remember { mutableStateOf(false) }
+            var privacyDetails by rememberSaveable { mutableStateOf(false) }
+            CategoryRow(Icons.Outlined.DeleteOutline, stringResource(R.string.clear_temp)) { confirmCleanup = true }
+            if (confirmCleanup) SignumDialog(stringResource(R.string.clear_temp), { confirmCleanup = false },
+                stringResource(R.string.delete), {
+                confirmCleanup = false
                 listOf("print", "export", "camera", "tmp").forEach { File(ctx.cacheDir, it).deleteRecursively() }
                 val cutoff = System.currentTimeMillis() - 3L * 24L * 60L * 60L * 1000L
                 File(ctx.cacheDir, "share").listFiles()?.filter { it.name != "scans" && it.lastModified() < cutoff }
                     ?.forEach { it.deleteRecursively() }
                 App.toast(App.str(R.string.cleared))
-            }, Modifier.fillMaxWidth())
-            Hint(stringResource(R.string.privacy_note))
+            }) { Hint(stringResource(R.string.clear_temp_scope)) }
+            CategoryRow(Icons.Outlined.Info, stringResource(R.string.privacy)) { privacyDetails = !privacyDetails }
+            if (privacyDetails) Hint(stringResource(R.string.privacy_connections))
 
             }
             if (section == R.string.ai_summary) {
@@ -304,16 +315,22 @@ fun SettingsScreen() {
 
             }
             if (section == R.string.about) {
-            SectionTitle(stringResource(R.string.about))
-            Panel(Modifier.fillMaxWidth()) {
-                Text("Signum PDF ${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})", color = c.text)
-                Text(BuildConfig.APPLICATION_ID, color = c.muted)
-                Text(stringResource(if (BuildConfig.OWNER_SIGNED) R.string.build_owner_signed else R.string.build_test_signed), color = c.text2)
-                Spacer(Modifier.size(6.dp))
-                Text(stringResource(R.string.about_note), color = c.muted)
-            }
-            Spacer(Modifier.size(8.dp))
-            SButton(stringResource(R.string.licenses), { licenses = true }, Modifier.fillMaxWidth())
+                var technical by rememberSaveable { mutableStateOf(false) }
+                val icon = remember(ctx) { ctx.applicationInfo.loadIcon(ctx.packageManager).toBitmap(144, 144).asImageBitmap() }
+                val packageInfo = remember(ctx) { ctx.packageManager.getPackageInfo(ctx.packageName, 0) }
+                Column(Modifier.fillMaxWidth().padding(16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                    Image(icon, null, Modifier.size(64.dp))
+                    Text(stringResource(R.string.app_name), color = c.text, style = MaterialTheme.typography.titleLarge)
+                    Text(stringResource(R.string.update_installed, packageInfo.versionName ?: BuildConfig.VERSION_NAME,
+                        io.github.karlagathon.signumpdf.update.UpdateRules.installedCode(ctx)), color = c.text2)
+                }
+                CategoryRow(Icons.Outlined.Info, stringResource(R.string.licenses)) { licenses = true }
+                CategoryRow(Icons.Outlined.Info, stringResource(R.string.about_technical)) { technical = !technical }
+                if (technical) Panel(Modifier.fillMaxWidth()) {
+                    Text(packageInfo.packageName, color = c.muted)
+                    Text(stringResource(if (BuildConfig.OWNER_SIGNED) R.string.build_owner_signed else R.string.build_test_signed), color = c.text2)
+                    Hint(stringResource(R.string.about_note))
+                }
             }
             Spacer(Modifier.size(24.dp))
         }
@@ -333,6 +350,14 @@ fun SettingsScreen() {
                     val content = remember(ctx, path) { ctx.assets.open(path).bufferedReader().use { it.readText() } }
                     Text(content, color = c.text2)
                 }
+            }
+        }
+        val modelNotices = remember(ctx) { ctx.assets.list("licenses/models").orEmpty().sorted() }
+        modelNotices.forEach { name ->
+            SButton(name, { notice = if (notice == name) null else name }, Modifier.fillMaxWidth())
+            if (notice == name) {
+                Text(remember(ctx, name) { ctx.assets.open("licenses/models/$name").bufferedReader().use { it.readText() } },
+                    color = c.text2)
             }
         }
         val fontNotices = remember(ctx) {
@@ -382,7 +407,6 @@ private fun DefaultPdfSection() {
         onDispose { owner.lifecycle.removeObserver(obs) }
     }
     // 1.2.6 U02: one truthful status and one main action; nothing redundant when SIGNUM is already the default
-    SectionTitle(stringResource(R.string.default_pdf_title))
     val isSignum = state == PdfDefault.Signum
     Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(c.surface).padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
         Icon(if (isSignum) Icons.Outlined.CheckCircle else Icons.Outlined.PictureAsPdf, null, tint = c.accent, modifier = Modifier.size(28.dp))

@@ -1559,4 +1559,21 @@
     <string name="update_completed">Update installiert.</string>
     <string name="update_check_failed">Das Update konnte nicht abgeschlossen werden. Versuche es erneut.</string>
     <string name="update_download_bytes">%1$s MB heruntergeladen …</string>
+    <string name="reader_scale">Seitengröße</string>
+    <string name="reader_fit_width">An Breite anpassen</string>
+    <string name="reader_full_page">Ganze Seite</string>
+    <string name="reader_navigation">Seitennavigation</string>
+    <string name="reader_pager_fits">Wischen und Buchansicht zeigen die ganze Seite. Die Größe gilt beim Scrollen.</string>
+    <string name="scan_kind_licence">Führerschein</string>
+    <string name="scan_recognition">Intelligente Dokumenterkennung</string>
+    <string name="scan_recognition_sub">Spezielle Scanmodi im SIGNUM-Scanner automatisch vorschlagen.</string>
+    <string name="scan_recognition_found">Erkannt: %1$s</string>
+    <string name="scan_recognition_apply_hint">Natürliche Farben und den Scanmodus dieses Dokuments verwenden?</string>
+    <string name="scan_recognition_ignore">Ignorieren</string>
+    <string name="scan_recipes_compatible">Kompatible Seiten: %1$d von %2$d</string>
+    <string name="clear_temp_scope">Temporäre Scan-, Druck- und Exportdateien löschen? Gespeicherte Dokumente und Entwürfe bleiben erhalten.</string>
+    <string name="privacy_connections">SIGNUM prüft bei aktivierter Option online auf Updates. Sprachdownloads und optionale Cloud-KI nutzen das Internet. Scannen, Erkennung und Diagnose laufen lokal. Diagnosedaten werden nur auf Wunsch geteilt.</string>
+    <string name="about_technical">Technische Informationen</string>
+    <string name="backup_encrypted">Verschlüsselte Sicherung</string>
+    <string name="backup_excludes_files">PDFs, andere Dateien und ungespeicherte Entwürfe sind ausgeschlossen.</string>
 </resources>

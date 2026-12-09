@@ -414,25 +414,39 @@ internal object Diagnostics {
     data class Status(
         val sessions: Int, val bytes: Long, val latest: Long?, val hasCrash: Boolean,
         val activeMs: Long?, val ramMiB: Long?, val cpu: Double?, val framesOnTime: Double?,
-        val crashes: Int?, val errors: Int,
+        val crashes: Int?, val errors: Int?,
     )
 
-    suspend fun status(): Status = withContext(worker) {
-        val after = System.currentTimeMillis() - HOUR * 24
+    suspend fun status(coverage: Coverage = Coverage.DAY): Status {
+        val snapshot = session?.snapshot()
+        val currentId = sessionId
+        return withContext(worker) {
+        val after = if (coverage == Coverage.CURRENT) snapshot?.optLong("bucket") ?: System.currentTimeMillis()
+            else System.currentTimeMillis() - HOUR * coverage.hours
         val logs = segments()
-        val data = logs.filter { it.lastModified() >= after }.sortedByDescending(File::lastModified).take(500).mapNotNull { runCatching { JSONObject(AtomicFile(it).readFully().decodeToString()) }.getOrNull() }
+        val data = recordsForCoverage(logs, coverage, snapshot, currentId, after)
         val exits = exits(after)
         val elapsed = data.sumOf { it.optLong("foreground_ms") }
         val pss = data.sumOf { it.optLong("pss_samples") }
         val observedFrames = data.sumOf { it.optLong("deadline_samples") }
         val missedFrames = data.sumOf { it.optLong("missed") }
         Status(logs.size, logs.sumOf(File::length), logs.maxOfOrNull(File::lastModified),
-            exits(System.currentTimeMillis() - DAYS).any { it.first in crashReasons }, elapsed.takeIf { data.isNotEmpty() },
+            exits.any { it.first in crashReasons }, elapsed.takeIf { data.isNotEmpty() },
             if (pss > 0) data.sumOf { it.optLong("pss_sum_kib") } / pss / 1024 else null,
             cpuPercent(data.sumOf { it.optLong("cpu_ms") }, elapsed),
             if (observedFrames > 0) 100.0 - missedFrames * 100.0 / observedFrames else null,
             if (Build.VERSION.SDK_INT >= 30 && cutoff != 0L) exits.count { it.first.startsWith("CRASH") } else null,
-            data.sumOf { it.optInt("handled") })
+            data.sumOf { it.optInt("handled") }.takeIf { data.isNotEmpty() })
+        }
+    }
+
+    private fun recordsForCoverage(logs: List<File>, coverage: Coverage, snapshot: JSONObject?, currentId: String?, after: Long): List<JSONObject> {
+        val saved = logs.sortedByDescending(File::lastModified).take(500).mapNotNull { file ->
+            runCatching { JSONObject(AtomicFile(file).readFully().decodeToString()) }.getOrNull()
+        }
+        return (listOfNotNull(snapshot) + saved).distinctBy { it.optString("id") }.filter {
+            if (coverage == Coverage.CURRENT) it.optString("id") == currentId else it.optLong("bucket") >= after
+        }.sortedBy { it.optLong("bucket") }
     }
 
     private val crashReasons = setOf("CRASH", "CRASH_NATIVE", "ANR")
@@ -498,13 +512,8 @@ internal object Diagnostics {
         return withContext(worker) {
             val after = if (coverage == Coverage.CURRENT) snapshot?.optLong("bucket") ?: System.currentTimeMillis()
                 else System.currentTimeMillis() - coverage.hours * HOUR
-            val records = segments().sortedByDescending(File::lastModified)
-            val saved = records.take(500).mapNotNull { file ->
-                runCatching { JSONObject(AtomicFile(file).readFully().decodeToString()) }.getOrNull()
-            }
-            val combined = (listOfNotNull(snapshot) + saved).distinctBy { it.optString("id") }.filter {
-                if (coverage == Coverage.CURRENT) it.optString("id") == currentId else it.optLong("bucket") >= after
-            }.sortedBy { it.optLong("bucket") }
+            val records = segments()
+            val combined = recordsForCoverage(records, coverage, snapshot, currentId, after)
             val exits = exits(after)
             val count = combined.sumOf { it.optInt("pss_samples") }
             val seconds = combined.sumOf { it.optLong("foreground_ms") }

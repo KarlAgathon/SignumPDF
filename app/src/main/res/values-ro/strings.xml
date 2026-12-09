@@ -1559,4 +1559,21 @@
     <string name="update_completed">Actualizarea a fost instalată.</string>
     <string name="update_check_failed">Actualizarea nu a putut fi finalizată. Încearcă din nou.</string>
     <string name="update_download_bytes">S-au descărcat %1$s MB …</string>
+    <string name="reader_scale">Scara paginii</string>
+    <string name="reader_fit_width">Potrivește lățimea</string>
+    <string name="reader_full_page">Pagina întreagă</string>
+    <string name="reader_navigation">Navigare între pagini</string>
+    <string name="reader_pager_fits">Glisarea și modul carte arată pagina întreagă. Scara aleasă se aplică la derularea verticală.</string>
+    <string name="scan_kind_licence">Permis de conducere</string>
+    <string name="scan_recognition">Recunoaștere inteligentă a documentelor</string>
+    <string name="scan_recognition_sub">Sugerează automat moduri specializate în scanerul SIGNUM.</string>
+    <string name="scan_recognition_found">Detectat: %1$s</string>
+    <string name="scan_recognition_apply_hint">Folosești culorile naturale și modul de scanare pentru acest document?</string>
+    <string name="scan_recognition_ignore">Ignoră</string>
+    <string name="scan_recipes_compatible">Pagini compatibile: %1$d din %2$d</string>
+    <string name="clear_temp_scope">Ștergi fișierele temporare de scanare, imprimare și export? Documentele salvate și ciornele rămân.</string>
+    <string name="privacy_connections">SIGNUM caută actualizări online dacă opțiunea este activă. Descărcările de limbi și IA opțională în cloud folosesc internetul. Scanarea, recunoașterea și diagnosticarea sunt locale. Datele de diagnostic se distribuie la cerere.</string>
+    <string name="about_technical">Informații tehnice</string>
+    <string name="backup_encrypted">Copie de rezervă criptată</string>
+    <string name="backup_excludes_files">Fișierele PDF, alte fișiere și ciornele nesalvate sunt excluse.</string>
 </resources>

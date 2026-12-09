@@ -1559,4 +1559,21 @@
     <string name="update_completed">Обновление установлено.</string>
     <string name="update_check_failed">Не удалось завершить обновление. Попробуйте снова.</string>
     <string name="update_download_bytes">Загружено %1$s МБ …</string>
+    <string name="reader_scale">Масштаб страницы</string>
+    <string name="reader_fit_width">По ширине</string>
+    <string name="reader_full_page">Вся страница</string>
+    <string name="reader_navigation">Навигация по страницам</string>
+    <string name="reader_pager_fits">Перелистывание и режим книги показывают всю страницу. Выбранный масштаб применяется при прокрутке.</string>
+    <string name="scan_kind_licence">Водительское удостоверение</string>
+    <string name="scan_recognition">Умное распознавание документов</string>
+    <string name="scan_recognition_sub">Автоматически предлагать специальные режимы в сканере SIGNUM.</string>
+    <string name="scan_recognition_found">Обнаружено: %1$s</string>
+    <string name="scan_recognition_apply_hint">Применить естественные цвета и режим сканирования этого документа?</string>
+    <string name="scan_recognition_ignore">Пропустить</string>
+    <string name="scan_recipes_compatible">Совместимые страницы: %1$d из %2$d</string>
+    <string name="clear_temp_scope">Удалить временные файлы сканирования, печати и экспорта? Сохранённые документы и черновики останутся.</string>
+    <string name="privacy_connections">SIGNUM проверяет обновления через интернет, когда включена эта функция. Для загрузки языков и дополнительного облачного ИИ нужен интернет. Сканирование, распознавание и диагностика выполняются локально. Диагностика передаётся по запросу.</string>
+    <string name="about_technical">Техническая информация</string>
+    <string name="backup_encrypted">Зашифрованная резервная копия</string>
+    <string name="backup_excludes_files">PDF, другие файлы и несохранённые черновики не включены.</string>
 </resources>

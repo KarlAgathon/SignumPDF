@@ -1559,4 +1559,21 @@
     <string name="update_completed">Güncelleme yüklendi.</string>
     <string name="update_check_failed">Güncelleme tamamlanamadı. Tekrar deneyin.</string>
     <string name="update_download_bytes">%1$s MB indirildi …</string>
+    <string name="reader_scale">Sayfa ölçeği</string>
+    <string name="reader_fit_width">Genişliğe sığdır</string>
+    <string name="reader_full_page">Tam sayfa</string>
+    <string name="reader_navigation">Sayfa gezinme</string>
+    <string name="reader_pager_fits">Kaydırma ve kitap modu tüm sayfayı gösterir. Seçilen ölçek dikey kaydırmada kullanılır.</string>
+    <string name="scan_kind_licence">Sürücü belgesi</string>
+    <string name="scan_recognition">Akıllı belge tanıma</string>
+    <string name="scan_recognition_sub">SIGNUM tarayıcısında özel tarama modlarını otomatik öner.</string>
+    <string name="scan_recognition_found">Algılandı: %1$s</string>
+    <string name="scan_recognition_apply_hint">Doğal renkler ve bu belgenin tarama modu kullanılsın mı?</string>
+    <string name="scan_recognition_ignore">Yoksay</string>
+    <string name="scan_recipes_compatible">Uyumlu sayfalar: %1$d / %2$d</string>
+    <string name="clear_temp_scope">Geçici tarama, yazdırma ve dışa aktarma dosyaları silinsin mi? Kayıtlı belgeler ve taslaklar korunur.</string>
+    <string name="privacy_connections">SIGNUM, etkinleştirildiğinde çevrimiçi güncelleme denetimi yapar. Dil indirmeleri ve isteğe bağlı bulut yapay zekâsı internet kullanır. Tarama, tanıma ve tanılama yerel çalışır. Tanılama yalnızca siz seçerseniz paylaşılır.</string>
+    <string name="about_technical">Teknik bilgiler</string>
+    <string name="backup_encrypted">Şifreli yedek</string>
+    <string name="backup_excludes_files">PDF’ler, diğer dosyalar ve kaydedilmemiş taslaklar dahil değildir.</string>
 </resources>

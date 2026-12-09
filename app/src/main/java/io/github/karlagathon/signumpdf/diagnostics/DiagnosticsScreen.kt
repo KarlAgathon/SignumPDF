@@ -36,7 +36,7 @@ internal fun DiagnosticsScreen() {
     var preview by remember { mutableStateOf<String?>(null) }
     var clear by remember { mutableStateOf(false) }
     val version = Diagnostics.revision
-    LaunchedEffect(version, Diagnostics.enabled) { status = Diagnostics.status() }
+    LaunchedEffect(version, Diagnostics.enabled, coverage) { status = null; status = Diagnostics.status(coverage) }
     val save = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("text/plain")) { uri ->
         val report = preview ?: return@rememberLauncherForActivityResult
         if (uri != null) App.launchBusy(App.str(R.string.saving)) {
@@ -64,6 +64,11 @@ internal fun DiagnosticsScreen() {
                 Text(stringResource(R.string.diag_status, it.sessions, FileIO.human(it.bytes), latest), color = colors.text2)
             }
         }
+        val labels = mapOf(Diagnostics.Coverage.CURRENT to R.string.diag_current, Diagnostics.Coverage.DAY to R.string.diag_day,
+            Diagnostics.Coverage.WEEK to R.string.diag_week)
+        SSelect(stringResource(labels.getValue(coverage)), Diagnostics.Coverage.entries.map {
+            SelectEntry(context.getString(labels.getValue(it)), coverage == it) { coverage = it }
+        }, Modifier.fillMaxWidth())
         status?.let { metrics ->
             val missing = stringResource(R.string.diag_no_samples)
             fun percent(value: Double?) = value?.let { String.format(Locale.getDefault(), "%.1f%%", it) } ?: missing
@@ -73,7 +78,7 @@ internal fun DiagnosticsScreen() {
                 R.string.diag_cpu to percent(metrics.cpu),
                 R.string.diag_rendering to percent(metrics.framesOnTime),
                 R.string.diag_crashes to (metrics.crashes?.toString() ?: missing),
-                R.string.diag_errors to metrics.errors.toString(),
+                R.string.diag_errors to (metrics.errors?.toString() ?: missing),
             )
             for (pair in cards.chunked(2)) Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 for ((label, value) in pair) Panel(Modifier.weight(1f)) {
@@ -82,11 +87,6 @@ internal fun DiagnosticsScreen() {
                 }
             }
         }
-        val labels = mapOf(Diagnostics.Coverage.CURRENT to R.string.diag_current, Diagnostics.Coverage.DAY to R.string.diag_day,
-            Diagnostics.Coverage.WEEK to R.string.diag_week)
-        SSelect(stringResource(labels.getValue(coverage)), Diagnostics.Coverage.entries.map {
-            SelectEntry(context.getString(labels.getValue(it)), coverage == it) { coverage = it }
-        }, Modifier.fillMaxWidth())
         SButton(stringResource(R.string.diag_full), { create(false) }, Modifier.fillMaxWidth())
         SButton(stringResource(R.string.diag_crash), { create(true) }, Modifier.fillMaxWidth(), enabled = status?.hasCrash == true)
         if (status?.hasCrash != true) Hint(stringResource(R.string.diag_no_crash))

@@ -1,5 +1,19 @@
 package io.github.karlagathon.signumpdf.ui.tools
 
+import androidx.compose.material.icons.outlined.Description
+import androidx.compose.material.icons.outlined.Slideshow
+import androidx.compose.material.icons.outlined.GridOn
+import androidx.compose.material.icons.outlined.DocumentScanner
+import androidx.compose.material.icons.outlined.Language
+import androidx.compose.material.icons.outlined.TextFields
+import androidx.compose.material.icons.outlined.Image
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.background
 import io.github.karlagathon.signumpdf.office.ConversionReport
 import io.github.karlagathon.signumpdf.office.OfficeConvert
 import io.github.karlagathon.signumpdf.office.PdfToOffice
@@ -187,19 +201,37 @@ fun ConvertScreen() {
 
     ScreenColumn {
         SignumTopBar(stringResource(R.string.t_convert), onBack = { App.back() })
-        Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = Dims.margin).windowInsetsPadding(WindowInsets.navigationBars)) {
+        val compact = androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp < 350 ||
+            androidx.compose.ui.platform.LocalDensity.current.fontScale > 1.3f
+        Column(Modifier.weight(1f).windowInsetsPadding(WindowInsets.navigationBars).verticalScroll(rememberScrollState())
+            .padding(horizontal = Dims.margin, vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             directions.forEach { (g, list) ->
                 SectionTitle(stringResource(g))
-                list.forEach { d ->
-                    Row(Modifier.fillMaxWidth().heightIn(min = 60.dp).clickable(onClick = d.run).padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Icon(if (d.available) Icons.Outlined.CheckCircleOutline else Icons.Outlined.Block, null, tint = if (d.available) c.text else c.muted, modifier = Modifier.size(22.dp))
-                        Spacer(Modifier.width(14.dp))
-                        Column(Modifier.weight(1f)) {
-                            Text(stringResource(d.title), color = if (d.available) c.text else c.muted, style = MaterialTheme.typography.bodyLarge)
-                            Text(stringResource(d.note), color = c.muted, style = MaterialTheme.typography.bodySmall)
+                val columns = if (compact) 1 else 2
+                list.chunked(columns).forEach { line ->
+                    Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        line.forEach { d ->
+                            val icon = when (d.title) {
+                                R.string.cv_images_pdf, R.string.cv_pdf_images -> Icons.Outlined.Image
+                                R.string.cv_txt_pdf, R.string.cv_pdf_txt -> Icons.Outlined.TextFields
+                                R.string.cv_html_pdf -> Icons.Outlined.Language
+                                R.string.cv_scan_searchable -> Icons.Outlined.DocumentScanner
+                                R.string.cv_xlsx_pdf, R.string.cv_pdf_xlsx -> Icons.Outlined.GridOn
+                                R.string.cv_pptx_pdf -> Icons.Outlined.Slideshow
+                                else -> Icons.Outlined.Description
+                            }
+                            Column(Modifier.weight(1f).fillMaxHeight().heightIn(min = 88.dp)
+                                .clip(RoundedCornerShape(12.dp)).background(c.surface)
+                                .clickable(enabled = d.available, role = Role.Button, onClick = d.run).padding(10.dp),
+                                horizontalAlignment = Alignment.CenterHorizontally,
+                                verticalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterVertically)) {
+                                Icon(icon, null, tint = c.accent, modifier = Modifier.size(24.dp))
+                                Text(stringResource(d.title), color = c.text, style = MaterialTheme.typography.titleSmall, textAlign = TextAlign.Center)
+                                Text(stringResource(d.note), color = c.muted, style = MaterialTheme.typography.bodySmall, textAlign = TextAlign.Center)
+                            }
                         }
+                        if (line.size < columns) Spacer(Modifier.weight(1f))
                     }
-                    HorizontalDivider(color = c.separator)
                 }
             }
             Text(stringResource(R.string.cv_office_to_pdf_detail), color = c.muted, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(top = 12.dp))

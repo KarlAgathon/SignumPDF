@@ -1,6 +1,6 @@
-SIGNUM PDF 1.3.4 • build 38
+SIGNUM PDF 1.3.5 • build 39
 
-- The final scan uses the stable camera outline to check the detected crop. Edge refinement looks for consistent colour and brightness changes around the document.
-- Reduced crop padding on cards. The original photo remains available for manual cropping.
-- Updates shows the last successful check, download progress when available, and Android confirmation status. Installed versions are verified after installation.
-- Settings brings the Updates row into view and restores its list position. The signature library shows saved signatures first, and drawing widths have visual samples.
+- The reader has separate page scale and navigation controls. Auto fit balances legibility and usable space in landscape and keeps vertical content scrollable.
+- Enhance previews the selected recipe before applying it, compares it with the original at the same crop and rotation, and shows which pages can share the recipe.
+- The SIGNUM scanner can suggest a passport, identity card or driving licence scan in preview using local recognition. Documents stay in their current mode until the suggestion is accepted.
+- Updated Backup, Diagnostics, Default PDF app, About, Convert, Security and My signatures. Diagnostics metrics follow the selected time range and temporary-file cleanup asks for confirmation.

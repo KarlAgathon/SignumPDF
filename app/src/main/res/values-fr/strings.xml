@@ -1559,4 +1559,21 @@
     <string name="update_completed">Mise à jour installée.</string>
     <string name="update_check_failed">La mise à jour n’a pas pu aboutir. Réessayez.</string>
     <string name="update_download_bytes">%1$s Mo téléchargés …</string>
+    <string name="reader_scale">Échelle de la page</string>
+    <string name="reader_fit_width">Ajuster à la largeur</string>
+    <string name="reader_full_page">Page entière</string>
+    <string name="reader_navigation">Navigation par page</string>
+    <string name="reader_pager_fits">Le balayage et le mode livre affichent la page entière. L’échelle choisie s’applique au défilement.</string>
+    <string name="scan_kind_licence">Permis de conduire</string>
+    <string name="scan_recognition">Reconnaissance intelligente des documents</string>
+    <string name="scan_recognition_sub">Suggérer automatiquement des modes spécialisés dans le scanner SIGNUM.</string>
+    <string name="scan_recognition_found">Détecté : %1$s</string>
+    <string name="scan_recognition_apply_hint">Utiliser les couleurs naturelles et le mode de numérisation de ce document ?</string>
+    <string name="scan_recognition_ignore">Ignorer</string>
+    <string name="scan_recipes_compatible">Pages compatibles : %1$d sur %2$d</string>
+    <string name="clear_temp_scope">Supprimer les fichiers temporaires de numérisation, impression et exportation ? Les documents enregistrés et les brouillons sont conservés.</string>
+    <string name="privacy_connections">SIGNUM recherche des mises à jour en ligne si l’option est active. Les téléchargements de langues et l’IA cloud facultative utilisent Internet. La numérisation, la reconnaissance et le diagnostic restent locaux. Le diagnostic est partagé sur demande.</string>
+    <string name="about_technical">Informations techniques</string>
+    <string name="backup_encrypted">Sauvegarde chiffrée</string>
+    <string name="backup_excludes_files">Les PDF, autres fichiers et brouillons non enregistrés sont exclus.</string>
 </resources>

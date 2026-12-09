@@ -1559,4 +1559,21 @@
     <string name="update_completed">Posodobitev je nameščena.</string>
     <string name="update_check_failed">Posodobitve ni bilo mogoče dokončati. Poskusite znova.</string>
     <string name="update_download_bytes">Preneseno %1$s MB …</string>
+    <string name="reader_scale">Merilo strani</string>
+    <string name="reader_fit_width">Prilagodi širini</string>
+    <string name="reader_full_page">Cela stran</string>
+    <string name="reader_navigation">Krmarjenje po straneh</string>
+    <string name="reader_pager_fits">Drsenje in knjižni način prikažeta celo stran. Izbrano merilo velja pri navpičnem pomikanju.</string>
+    <string name="scan_kind_licence">Vozniško dovoljenje</string>
+    <string name="scan_recognition">Pametno prepoznavanje dokumentov</string>
+    <string name="scan_recognition_sub">Samodejno predlagaj posebne načine v skenerju SIGNUM.</string>
+    <string name="scan_recognition_found">Zaznano: %1$s</string>
+    <string name="scan_recognition_apply_hint">Uporabiti naravne barve in način skeniranja tega dokumenta?</string>
+    <string name="scan_recognition_ignore">Prezri</string>
+    <string name="scan_recipes_compatible">Združljive strani: %1$d od %2$d</string>
+    <string name="clear_temp_scope">Izbrisati začasne datoteke skeniranja, tiskanja in izvoza? Shranjeni dokumenti in osnutki ostanejo.</string>
+    <string name="privacy_connections">SIGNUM preverja posodobitve prek spleta, če je možnost vklopljena. Prenosi jezikov in izbirna umetna inteligenca v oblaku uporabljajo internet. Skeniranje, prepoznavanje in diagnostika delujejo lokalno. Diagnostika se deli na zahtevo.</string>
+    <string name="about_technical">Tehnični podatki</string>
+    <string name="backup_encrypted">Šifrirana varnostna kopija</string>
+    <string name="backup_excludes_files">PDF-ji, druge datoteke in neshranjeni osnutki niso vključeni.</string>
 </resources>
