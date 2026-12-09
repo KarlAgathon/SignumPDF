@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.github.karlagathon.signumpdf.ZoomAnchorTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-12-09T15:28:47" hostname="ADIHP" time="0.001">
+  <properties/>
+  <testcase name="zoomOutReturnsToSamePoint" classname="io.github.karlagathon.signumpdf.ZoomAnchorTest" time="0.0"/>
+  <testcase name="specExampleStationaryCentroid" classname="io.github.karlagathon.signumpdf.ZoomAnchorTest" time="0.0"/>
+  <testcase name="specExampleMovingCentroid" classname="io.github.karlagathon.signumpdf.ZoomAnchorTest" time="0.0"/>
+  <testcase name="documentPointStaysUnderFingersAnywhere" classname="io.github.karlagathon.signumpdf.ZoomAnchorTest" time="0.001"/>
+  <testcase name="movingCentroidNoDoublePan" classname="io.github.karlagathon.signumpdf.ZoomAnchorTest" time="0.0"/>
+  <testcase name="clampOnlyAtBounds" classname="io.github.karlagathon.signumpdf.ZoomAnchorTest" time="0.0"/>
+  <testcase name="verticalRoundTrip" classname="io.github.karlagathon.signumpdf.ZoomAnchorTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
