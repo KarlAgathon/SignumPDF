@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.github.karlagathon.signumpdf.Release111UnitTest" tests="43" skipped="0" failures="0" errors="0" timestamp="2026-12-09T17:54:43" hostname="ADIHP" time="7.663">
+  <properties/>
+  <testcase name="verifiedDestinationCanReplaceLongerFileAndFailureKeepsOriginalBytes" classname="io.github.karlagathon.signumpdf.Release111UnitTest" time="0.089"/>
+  <testcase name="protectedCurrentRevisionRetainsOwnerUserAndRestrictions" classname="io.github.karlagathon.signumpdf.Release111UnitTest" time="0.154"/>
+  <testcase name="monochromeScanEmbedsOriginalResolutionAsOneBitImage" classname="io.github.karlagathon.signumpdf.Release111UnitTest" time="0.042"/>
+  <testcase name="flatPageSignaturePlacementFitsAndDateIsNearLabel" classname="io.github.karlagathon.signumpdf.Release111UnitTest" time="0.043"/>
+  <testcase name="localeTagsKeepSerbianCyrillicSeparateFromSerbianLatin" classname="io.github.karlagathon.signumpdf.Release111UnitTest" time="0.029"/>
+  <testcase name="searchLocatesGlyphsAndNoteContents" classname="io.github.karlagathon.signumpdf.Release111UnitTest" time="0.054"/>
+  <testcase name="everyNewScanSessionDefaultsToDocumentBlackAndWhite" classname="io.github.karlagathon.signumpdf.Release111UnitTest" time="0.143"/>
+  <testcase name="targetCompressionUsesExactBytesAndCleansDiscardedAttempts" classname="io.github.karlagathon.signumpdf.Release111UnitTest" time="0.071"/>
+  <testcase name="requiredImageCannotDisappearFromPdf" classname="io.github.karlagathon.signumpdf.Release111UnitTest" time="0.044"/>
+  <testcase name="missingDocumentPolicyFailsClosedAndUserRightsAreIndependent" classname="io.github.karlagathon.signumpdf.Release111UnitTest" time="0.095"/>
+  <testcase name="unicodeCaseConversionPreservesTheTextAndSeparators" classname="io.github.karlagathon.signumpdf.Release111UnitTest" time="0.03"/>
+  <testcase name="removingImageFromNestedFormDoesNotChangeOtherPage" classname="io.github.karlagathon.signumpdf.Release111UnitTest" time="0.075"/>
+  <testcase name="proportionalCropKeepsCenterAndRatioForEveryHandle" classname="io.github.karlagathon.signumpdf.Release111UnitTest" time="0.044"/>
+  <testcase name="inlineImageAndNearbyPathsAreSelectedIndependently" classname="io.github.karlagathon.signumpdf.Release111UnitTest" time="0.048"/>
+  <testcase name="noHardcodedTextInUi" classname="io.github.karlagathon.signumpdf.Release111UnitTest" time="0.032"/>
+  <testcase name="scanSessionKeepsAcceptedPagesInOrder" classname="io.github.karlagathon.signumpdf.Release111UnitTest" time="0.049"/>
+  <testcase name="coverUsesPageContentAndRetainsTextBelow" classname="io.github.karlagathon.signumpdf.Release111UnitTest" time="0.055"/>
+  <testcase name="diagnosticsCpuUsesProcessCoreEquivalentsAndRejectsEmptyIntervals" classname="io.github.karlagathon.signumpdf.Release111UnitTest" time="0.044"/>
+  <testcase name="freshInstallPromptsForLanguageUntilConfirmedAndDefaultsToDark" classname="io.github.karlagathon.signumpdf.Release111UnitTest" time="0.047"/>
+  <testcase name="markupColourIsPredictable" classname="io.github.karlagathon.signumpdf.Release111UnitTest" time="0.026"/>
+  <testcase name="backupRestoreIsCheckedBeforeAnythingChanges" classname="io.github.karlagathon.signumpdf.Release111UnitTest" time="2.587"/>
+  <testcase name="scanFormatRestartsInAutomatic" classname="io.github.karlagathon.signumpdf.Release111UnitTest" time="0.047"/>
+  <testcase name="pinVerifierAndLockout" classname="io.github.karlagathon.signumpdf.Release111UnitTest" time="0.566"/>
+  <testcase name="reviewedReplacementChangesOnlyTheSelectedOperator" classname="io.github.karlagathon.signumpdf.Release111UnitTest" time="0.06"/>
+  <testcase name="localFoldersSaveRenameAndRefuseNonEmptyDeletion" classname="io.github.karlagathon.signumpdf.Release111UnitTest" time="0.039"/>
+  <testcase name="croppedPrintSelectionIsOnePageAndDashedUnderlineHasAppearance" classname="io.github.karlagathon.signumpdf.Release111UnitTest" time="0.059"/>
+  <testcase name="allBundledDocumentFacesEmbedAndKeepMixedScriptTextExtractable" classname="io.github.karlagathon.signumpdf.Release111UnitTest" time="0.568"/>
+  <testcase name="closingAnInactiveDocumentPreservesTheActiveWorkspace" classname="io.github.karlagathon.signumpdf.Release111UnitTest" time="0.071"/>
+  <testcase name="noOutputBoundaryCanBypassMarkedRedaction" classname="io.github.karlagathon.signumpdf.Release111UnitTest" time="0.063"/>
+  <testcase name="archivalCandidatePreservesSyntheticTextForIndependentValidation" classname="io.github.karlagathon.signumpdf.Release111UnitTest" time="0.08"/>
+  <testcase name="recentHistoryUsesDocumentIdentityAndNeverDeletesFiles" classname="io.github.karlagathon.signumpdf.Release111UnitTest" time="0.087"/>
+  <testcase name="lockFrom110IsKeptOnUpdateAndNotAskedAgain" classname="io.github.karlagathon.signumpdf.Release111UnitTest" time="0.044"/>
+  <testcase name="existingInstallKeepsChosenThemeAndSkipsLanguageSetup" classname="io.github.karlagathon.signumpdf.Release111UnitTest" time="0.039"/>
+  <testcase name="everyTextExistsInAllFiveLanguagesWithSamePlaceholders" classname="io.github.karlagathon.signumpdf.Release111UnitTest" time="0.153"/>
+  <testcase name="historyLimitAndMultiStepUndoRedo" classname="io.github.karlagathon.signumpdf.Release111UnitTest" time="0.074"/>
+  <testcase name="astralPageOneImageIsRemovedWhenFixtureIsProvided" classname="io.github.karlagathon.signumpdf.Release111UnitTest" time="1.145"/>
+  <testcase name="redactionRemovesTextAndImagePixelsAndLeavesNoOldRevision" classname="io.github.karlagathon.signumpdf.Release111UnitTest" time="0.355"/>
+  <testcase name="emptyPageCandidatesExcludeNativeTextNotesAndPendingMarks" classname="io.github.karlagathon.signumpdf.Release111UnitTest" time="0.083"/>
+  <testcase name="relockTimeoutsUseTimeSinceBackground" classname="io.github.karlagathon.signumpdf.Release111UnitTest" time="0.038"/>
+  <testcase name="dateHintsRespectAcrobatFormatAndLanguage" classname="io.github.karlagathon.signumpdf.Release111UnitTest" time="0.036"/>
+  <testcase name="documentFontSizeAcceptsLocalizedFractionsAndRejectsInvalidInput" classname="io.github.karlagathon.signumpdf.Release111UnitTest" time="0.135"/>
+  <testcase name="incompleteScanIndexOffersRecoveryAndKeepsOriginals" classname="io.github.karlagathon.signumpdf.Release111UnitTest" time="0.065"/>
+  <testcase name="currentExportRefusesPendingRedaction" classname="io.github.karlagathon.signumpdf.Release111UnitTest" time="0.05"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

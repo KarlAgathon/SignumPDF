@@ -1,0 +1,12 @@
+pages=120
+file_kb=101
+pss_before_kb=367651
+open_ms=958
+first_page_ms=1240
+scroll_10_swipes_ms=1278
+jump_through_120_pages_ms=1820
+scroll_reached_page=119
+pss_after_scroll_kb=378979
+java_heap_used_kb=35464
+java_heap_max_kb=196608
+pss_after_close_kb=378971
