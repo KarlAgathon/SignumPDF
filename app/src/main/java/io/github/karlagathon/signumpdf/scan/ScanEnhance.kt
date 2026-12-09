@@ -203,6 +203,7 @@ object ScanEnhance {
                 ScanFilter.PHOTO
             } else ScanFilter.DOCUMENT_COLOR
         }
+        if (hasPrintedRows(corrected, width, height)) return ScanFilter.DOCUMENT_CLEAN
         if (hasContinuousTones(corrected)) return ScanFilter.SHADOW_FREE
         val ink = corrected.count { lum(it) < 185 }
         if (!hasBrightPaper && (ink * 1000 < corrected.size * 3 || paperShare(corrected) < .70f)) return ScanFilter.PHOTO
@@ -211,6 +212,29 @@ object ScanEnhance {
         if (hasBrightPaper && cleanPaper * 100 >= corrected.size * 86 && ink * 100 >= corrected.size * 3 &&
             darkInk * 5 < ink * 2) return ScanFilter.SHADOW_FREE
         return ScanFilter.DOCUMENT_CLEAN
+    }
+
+    /** Repeated rows of fine, aligned ink should not mistake a shaded form for a photograph. */
+    private fun hasPrintedRows(pixels: IntArray, w: Int, h: Int): Boolean {
+        fun bands(along: Int, across: Int, brightness: (Int, Int) -> Int): Int {
+            var groups = 0
+            var previous = false
+            for (row in 2 until across - 2) {
+                var fineInk = 0
+                for (col in 2 until along - 2) {
+                    val current = brightness(col, row)
+                    if (current < 210 && minOf(brightness(col, row - 2), brightness(col, row + 2)) - current >= 17) {
+                        fineInk++
+                    }
+                }
+                val printed = fineInk >= maxOf(5, along / 7)
+                if (printed && !previous) groups++
+                previous = printed
+            }
+            return groups
+        }
+        return bands(w, h) { x, y -> lum(pixels[y * w + x]) } >= 4 ||
+            bands(h, w) { y, x -> lum(pixels[y * w + x]) } >= 4
     }
 
     /** A clipped patch surrounded by darker material suggests direct flash reflection on a glossy page. */

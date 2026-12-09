@@ -152,6 +152,21 @@ class NextUpdateTest {
         assertEquals(ScanFilter.DOCUMENT_CLEAN, ScanEnhance.resolveAuto(pixels, width, height))
     }
 
+    @Test fun autoUsesDocumentForShadedMonochromeForms() {
+        val width = 196
+        val height = 220
+        val pixels = IntArray(width * height) { index ->
+            val x = index % width
+            val y = index / width
+            val paper = 151 + x * 69 / width + y * 24 / height
+            val printed = x in 14..176 && y in 18..201 &&
+                (y % 14 == 1 || (y % 14 in 4..6 && x % 9 in 2..4))
+            val shade = if (printed) paper - 44 else paper
+            rgb(shade, shade, shade)
+        }
+        assertEquals(ScanFilter.DOCUMENT_CLEAN, ScanEnhance.resolveAuto(pixels, width, height))
+    }
+
     @Test fun autoPreservesPencilMidtonesOnWhitePaper() {
         val width = 160
         val height = 180
