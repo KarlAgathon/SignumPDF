@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.github.karlagathon.signumpdf.Unicode124Test" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-12-09T13:32:09" hostname="ADIHP" time="4.711">
+  <properties/>
+  <testcase name="nativeEditOfNotEmbeddedFontEmbedsNewCharacters" classname="io.github.karlagathon.signumpdf.Unicode124Test" time="0.066"/>
+  <testcase name="displayCopyGivesEveryNotEmbeddedFontAUnicodeProgram" classname="io.github.karlagathon.signumpdf.Unicode124Test" time="0.404"/>
+  <testcase name="fieldsWithoutAppearanceAreShownWithEveryCharacter" classname="io.github.karlagathon.signumpdf.Unicode124Test" time="0.122"/>
+  <testcase name="shapingKeepsLtrAndOrdersRtl" classname="io.github.karlagathon.signumpdf.Unicode124Test" time="0.028"/>
+  <testcase name="everyLocaleStringSurvivesAFieldExactly" classname="io.github.karlagathon.signumpdf.Unicode124Test" time="3.258"/>
+  <testcase name="substituteChoosesMatchingFace" classname="io.github.karlagathon.signumpdf.Unicode124Test" time="0.022"/>
+  <testcase name="reproducesTheDefectInputs" classname="io.github.karlagathon.signumpdf.Unicode124Test" time="0.041"/>
+  <testcase name="ownersFixtureFillSaveReopenKeepsEveryCharacter" classname="io.github.karlagathon.signumpdf.Unicode124Test" time="0.77"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.github.karlagathon.signumpdf.NextUpdateTest" tests="20" skipped="0" failures="0" errors="0" timestamp="2026-12-09T13:31:41" hostname="ADIHP" time="0.248">
+  <properties/>
+  <testcase name="sameParentNameGroupsEvenOnDifferentLines" classname="io.github.karlagathon.signumpdf.NextUpdateTest" time="0.007"/>
+  <testcase name="tremorOfTwoPercentStillCaptures" classname="io.github.karlagathon.signumpdf.NextUpdateTest" time="0.002"/>
+  <testcase name="readOnlyAndFilledFieldsAreIgnored" classname="io.github.karlagathon.signumpdf.NextUpdateTest" time="0.0"/>
+  <testcase name="autoPreservesPencilMidtonesOnWhitePaper" classname="io.github.karlagathon.signumpdf.NextUpdateTest" time="0.048"/>
+  <testcase name="documentLookOnARealisticPageHasNoSpecksAndWhitePaper" classname="io.github.karlagathon.signumpdf.NextUpdateTest" time="0.062"/>
+  <testcase name="blueHandwritingIsOfferedPrintIsNot" classname="io.github.karlagathon.signumpdf.NextUpdateTest" time="0.061"/>
+  <testcase name="flashHotspotIsDistinctFromEvenlyLitWhitePaper" classname="io.github.karlagathon.signumpdf.NextUpdateTest" time="0.0"/>
+  <testcase name="autoUsesDocumentForShadedMonochromeForms" classname="io.github.karlagathon.signumpdf.NextUpdateTest" time="0.032"/>
+  <testcase name="genderTickBoxesOnOneLineFormOneQuestion" classname="io.github.karlagathon.signumpdf.NextUpdateTest" time="0.0"/>
+  <testcase name="documentLookKeepsWhitePaperAndSoftInkEdges" classname="io.github.karlagathon.signumpdf.NextUpdateTest" time="0.0"/>
+  <testcase name="movingToAnotherPageResetsTheGate" classname="io.github.karlagathon.signumpdf.NextUpdateTest" time="0.0"/>
+  <testcase name="noPageNoCapture" classname="io.github.karlagathon.signumpdf.NextUpdateTest" time="0.0"/>
+  <testcase name="autoPicksColourOnlyForColourfulPages" classname="io.github.karlagathon.signumpdf.NextUpdateTest" time="0.009"/>
+  <testcase name="scanNameReadsLikeADocument" classname="io.github.karlagathon.signumpdf.NextUpdateTest" time="0.003"/>
+  <testcase name="radioGroupWithoutChoiceIsReportedOnce" classname="io.github.karlagathon.signumpdf.NextUpdateTest" time="0.001"/>
+  <testcase name="sharpestPictureOfTheBurstIsKept" classname="io.github.karlagathon.signumpdf.NextUpdateTest" time="0.004"/>
+  <testcase name="signatureAndTextCoveredByPlacedObjectsCountAsFilled" classname="io.github.karlagathon.signumpdf.NextUpdateTest" time="0.002"/>
+  <testcase name="autoUsesDocumentForPrintedPaperInUnevenWarmLight" classname="io.github.karlagathon.signumpdf.NextUpdateTest" time="0.013"/>
+  <testcase name="oneTickedBoxAnswersTheGroup" classname="io.github.karlagathon.signumpdf.NextUpdateTest" time="0.001"/>
+  <testcase name="oldRuleWouldNeverHaveFiredOnTheSameTremor" classname="io.github.karlagathon.signumpdf.NextUpdateTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
