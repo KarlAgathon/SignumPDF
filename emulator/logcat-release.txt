@@ -1,0 +1,710 @@
+--------- beginning of main
+12-09 09:38:08.723  3802  3802 I abb     : StartCommandInProcess(73657474696e67730067657400676c6f settings.get.glo [truncated])
+12-09 09:38:08.724   548   548 W binder:548_1E: type=1400 audit(0.0:203): avc:  denied  { getopt } for  scontext=u:r:system_server:s0 tcontext=u:r:shell:s0 tclass=unix_stream_socket permissive=0
+12-09 09:38:08.728  3802  3802 I abb     : StartCommandInProcess(7061636b61676500696e7374616c6c00 package.install. [truncated])
+12-09 09:38:08.724   548   548 W binder:548_1E: type=1400 audit(0.0:204): avc:  denied  { getopt } for  scontext=u:r:system_server:s0 tcontext=u:r:shell:s0 tclass=unix_stream_socket permissive=0
+12-09 09:38:08.724   548   548 W binder:548_1E: type=1400 audit(0.0:205): avc:  denied  { getopt } for  scontext=u:r:system_server:s0 tcontext=u:r:shell:s0 tclass=unix_stream_socket permissive=0
+12-09 09:38:09.569  1106  1466 D BtGatt.ScanManager: uid 10130 isForeground true scanMode -1
+12-09 09:38:09.570  1106  1466 D BtGatt.ScanManager: uid 10130 isForeground true scanMode -1
+--------- beginning of kernel
+12-09 09:38:10.376     0     0 W hrtimer : interrupt took 5369400 ns
+12-09 09:38:10.622   904   904 D StatusBarIconController: ignoring old pipeline callbacks, because the new mobile icons are enabled
+--------- beginning of system
+12-09 09:38:10.901   548   637 D ActivityManager: freezing 2068 com.android.keychain
+12-09 09:38:11.792   548   548 W binder:548_1E: type=1400 audit(0.0:206): avc:  denied  { getopt } for  scontext=u:r:system_server:s0 tcontext=u:r:shell:s0 tclass=unix_stream_socket permissive=0
+12-09 09:38:12.462   548   602 I PackageManager: Integrity check passed for file:///data/app/vmdl2024173345.tmp
+12-09 09:38:12.472   548   579 I ActivityManager: Force stopping io.github.karlagathon.signumpdf appid=10204 user=-1: installPackageLI
+12-09 09:38:12.472   548   579 E libprocessgroup: No such cgroup attribute: /sys/fs/cgroup/uid_4294877500/cgroup.freeze
+12-09 09:38:12.472   548   579 W libprocessgroup: Failed to apply Frozen process profile: No such file or directory
+12-09 09:38:12.473   548   602 I PackageManager: Update package io.github.karlagathon.signumpdf code path from /data/app/~~lFelYpsZYeXmELiffNZvIw==/io.github.karlagathon.signumpdf-8TbIhi31FX-8ymKPrCMobg== to /data/app/~~Oc9wQo0e9tXABEFcF-oLqQ==/io.github.karlagathon.signumpdf-hz6p5zaN7CRssG1YgxDifw==; Retain data and using new
+12-09 09:38:12.476   548   568 D DisplayManagerService: Drop pending events for gone uid 10204
+12-09 09:38:12.477   548   579 I ActivityManager: Killing 10307:io.github.karlagathon.signumpdf/u0a204 (adj 0): stop io.github.karlagathon.signumpdf due to installPackageLI
+12-09 09:38:12.479   548   579 W ActivityTaskManager: Force removing ActivityRecord{21a1f3b u0 io.github.karlagathon.signumpdf/.MainActivity t131 f}}: app died, no saved state
+12-09 09:38:12.480   548   602 I PermissionManager: Permission ownership changed. Updating all permissions.
+12-09 09:38:12.485   904   944 V WindowManagerShell: Transition requested: android.os.BinderProxy@b730d00 TransitionRequestInfo { type = CLOSE, triggerTask = TaskInfo{userId=0 taskId=131 displayId=0 isRunning=false baseIntent=Intent { flg=0x10000000 cmp=io.github.karlagathon.signumpdf/.MainActivity } baseActivity=null topActivity=null origActivity=null realActivity=ComponentInfo{io.github.karlagathon.signumpdf/io.github.karlagathon.signumpdf.MainActivity} numActivities=0 lastActiveTime=829500 supportsMultiWindow=true resizeMode=1 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{android.window.IWindowContainerToken$Stub$Proxy@bf2b939} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=Rect(0, 128 - 0, 0) topActivityInfo=null launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=true isVisible=true isVisibleRequested=true isSleeping=false topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false topActivityLetterboxed= false isFromDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null }
+12-09 09:38:12.487   548   561 I ImeTracker: io.github.karlagathon.signumpdf:1ed562ec: onRequestHide at ORIGIN_SERVER_HIDE_INPUT reason HIDE_REMOVE_CLIENT
+12-09 09:38:12.488   361   361 I Zygote  : Process 10307 exited due to signal 9 (Killed)
+12-09 09:38:12.489   548   561 I ImeTracker: io.github.karlagathon.signumpdf:1ed562ec: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-09 09:38:12.604   548   602 D PackageManager: Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-09 09:38:12.604   548   602 D PackageManager: Clear ephemeral installer activity
+12-09 09:38:12.577     0     0 I logd    : start watching /data/system/packages.list ...
+12-09 09:38:12.578     0     0 I logd    : ReadPackageList, total packages: 200
+12-09 09:38:12.606   548   568 W Looper  : Slow dispatch took 132ms android.ui h=com.android.server.am.ActivityManagerService$UiHandler c=com.android.server.am.UidObserverController$$ExternalSyntheticLambda0@bf6ed2b m=0
+12-09 09:38:12.609   548   567 W Looper  : Slow dispatch took 126ms android.fg h=android.os.Handler c=<recycled PooledLambda@e500a38> m=0
+12-09 09:38:12.594     0     0 I servicemanager: Since 'artd' could not be found, trying to start it as a lazy AIDL service. (if it's not configured to be a lazy service, it may be stuck starting or still starting).
+12-09 09:38:12.598     0     0 I init    : starting service 'artd'...
+12-09 09:38:12.625   548  1796 W AppSearchIcing: icing-search-engine.cc:283: Error: 5, Message: Document (com.google.android.googlequicksearchbox$OneSearchZeroStateGoogleSuggestions/default, zp) not found.
+12-09 09:38:12.626   548   579 W WindowManager: Failed to deliver inset control state change to w=Window{c147ec9 u0 io.github.karlagathon.signumpdf/io.github.karlagathon.signumpdf.MainActivity}
+12-09 09:38:12.626   548   579 W WindowManager: android.os.DeadObjectException
+12-09 09:38:12.626   548   579 W WindowManager: 	at android.os.BinderProxy.transactNative(Native Method)
+12-09 09:38:12.626   548   579 W WindowManager: 	at android.os.BinderProxy.transact(BinderProxy.java:584)
+12-09 09:38:12.626   548   579 W WindowManager: 	at android.view.IWindow$Stub$Proxy.insetsControlChanged(IWindow.java:479)
+12-09 09:38:12.626   548   579 W WindowManager: 	at com.android.server.wm.WindowState.notifyInsetsControlChanged(WindowState.java:3802)
+12-09 09:38:12.626   548   579 W WindowManager: 	at com.android.server.wm.InsetsStateController.lambda$notifyPendingInsetsControlChanged$3(InsetsStateController.java:343)
+12-09 09:38:12.626   548   579 W WindowManager: 	at com.android.server.wm.InsetsStateController.$r8$lambda$8yykPRG1GyNq_J17QvL9d5xANMc(InsetsStateController.java:0)
+12-09 09:38:12.626   548   579 W WindowManager: 	at com.android.server.wm.InsetsStateController$$ExternalSyntheticLambda2.run(R8$$SyntheticClass:0)
+12-09 09:38:12.626   548   579 W WindowManager: 	at com.android.server.wm.WindowAnimator.executeAfterPrepareSurfacesRunnables(WindowAnimator.java:294)
+12-09 09:38:12.626   548   579 W WindowManager: 	at com.android.server.wm.RootWindowContainer.performSurfacePlacementNoTrace(RootWindowContainer.java:811)
+12-09 09:38:12.626   548   579 W WindowManager: 	at com.android.server.wm.RootWindowContainer.performSurfacePlacement(RootWindowContainer.java:756)
+12-09 09:38:12.626   548   579 W WindowManager: 	at com.android.server.wm.WindowSurfacePlacer.performSurfacePlacementLoop(WindowSurfacePlacer.java:177)
+12-09 09:38:12.626   548   579 W WindowManager: 	at com.android.server.wm.WindowSurfacePlacer.performSurfacePlacement(WindowSurfacePlacer.java:126)
+12-09 09:38:12.626   548   579 W WindowManager: 	at com.android.server.wm.WindowSurfacePlacer.performSurfacePlacement(WindowSurfacePlacer.java:115)
+12-09 09:38:12.626   548   579 W WindowManager: 	at com.android.server.wm.WindowSurfacePlacer.continueLayout(WindowSurfacePlacer.java:97)
+12-09 09:38:12.626   548   579 W WindowManager: 	at com.android.server.wm.ActivityTaskManagerService.continueWindowLayout(ActivityTaskManagerService.java:4660)
+12-09 09:38:12.626   548   579 W WindowManager: 	at com.android.server.wm.ActivityTaskManagerService$LocalService.handleAppDied(ActivityTaskManagerService.java:6349)
+12-09 09:38:12.626   548   579 W WindowManager: 	at com.android.server.am.ActivityManagerService.handleAppDiedLocked(ActivityManagerService.java:3349)
+12-09 09:38:12.626   548   579 W WindowManager: 	at com.android.server.am.ProcessList.removeProcessLocked(ProcessList.java:3056)
+12-09 09:38:12.626   548   579 W WindowManager: 	at com.android.server.am.ProcessList.killPackageProcessesLSP(ProcessList.java:2991)
+12-09 09:38:12.626   548   579 W WindowManager: 	at com.android.server.am.ActivityManagerService.forceStopPackageLocked(ActivityManagerService.java:4354)
+12-09 09:38:12.626   548   579 W WindowManager: 	at com.android.server.am.ActivityManagerService$MainHandler.handleMessage(ActivityManagerService.java:1872)
+12-09 09:38:12.626   548   579 W WindowManager: 	at android.os.Handler.dispatchMessage(Handler.java:106)
+12-09 09:38:12.626   548   579 W WindowManager: 	at android.os.Looper.loopOnce(Looper.java:205)
+12-09 09:38:12.626   548   579 W WindowManager: 	at android.os.Looper.loop(Looper.java:294)
+12-09 09:38:12.626   548   579 W WindowManager: 	at android.os.HandlerThread.run(HandlerThread.java:67)
+12-09 09:38:12.626   548   579 W WindowManager: 	at com.android.server.ServiceThread.run(ServiceThread.java:46)
+12-09 09:38:12.627   548   579 W WindowManager: Failed to deliver inset control state change to w=Window{8e0bd0b u0 io.github.karlagathon.signumpdf/io.github.karlagathon.signumpdf.MainActivity}
+12-09 09:38:12.627   548   579 W WindowManager: android.os.DeadObjectException
+12-09 09:38:12.627   548   579 W WindowManager: 	at android.os.BinderProxy.transactNative(Native Method)
+12-09 09:38:12.627   548   579 W WindowManager: 	at android.os.BinderProxy.transact(BinderProxy.java:584)
+12-09 09:38:12.627   548   579 W WindowManager: 	at android.view.IWindow$Stub$Proxy.insetsControlChanged(IWindow.java:479)
+12-09 09:38:12.627   548   579 W WindowManager: 	at com.android.server.wm.WindowState.notifyInsetsControlChanged(WindowState.java:3802)
+12-09 09:38:12.627   548   579 W WindowManager: 	at com.android.server.wm.InsetsStateController.lambda$notifyPendingInsetsControlChanged$3(InsetsStateController.java:343)
+12-09 09:38:12.627   548   579 W WindowManager: 	at com.android.server.wm.InsetsStateController.$r8$lambda$8yykPRG1GyNq_J17QvL9d5xANMc(InsetsStateController.java:0)
+12-09 09:38:12.627   548   579 W WindowManager: 	at com.android.server.wm.InsetsStateController$$ExternalSyntheticLambda2.run(R8$$SyntheticClass:0)
+12-09 09:38:12.627   548   579 W WindowManager: 	at com.android.server.wm.WindowAnimator.executeAfterPrepareSurfacesRunnables(WindowAnimator.java:294)
+12-09 09:38:12.627   548   579 W WindowManager: 	at com.android.server.wm.RootWindowContainer.performSurfacePlacementNoTrace(RootWindowContainer.java:811)
+12-09 09:38:12.627   548   579 W WindowManager: 	at com.android.server.wm.RootWindowContainer.performSurfacePlacement(RootWindowContainer.java:756)
+12-09 09:38:12.627   548   579 W WindowManager: 	at com.android.server.wm.WindowSurfacePlacer.performSurfacePlacementLoop(WindowSurfacePlacer.java:177)
+12-09 09:38:12.627   548   579 W WindowManager: 	at com.android.server.wm.WindowSurfacePlacer.performSurfacePlacement(WindowSurfacePlacer.java:126)
+12-09 09:38:12.627   548   579 W WindowManager: 	at com.android.server.wm.WindowSurfacePlacer.performSurfacePlacement(WindowSurfacePlacer.java:115)
+12-09 09:38:12.627   548   579 W WindowManager: 	at com.android.server.wm.WindowSurfacePlacer.continueLayout(WindowSurfacePlacer.java:97)
+12-09 09:38:12.627   548   579 W WindowManager: 	at com.android.server.wm.ActivityTaskManagerService.continueWindowLayout(ActivityTaskManagerService.java:4660)
+12-09 09:38:12.627   548   579 W WindowManager: 	at com.android.server.wm.ActivityTaskManagerService$LocalService.handleAppDied(ActivityTaskManagerService.java:6349)
+12-09 09:38:12.627   548   579 W WindowManager: 	at com.android.server.am.ActivityManagerService.handleAppDiedLocked(ActivityManagerService.java:3349)
+12-09 09:38:12.627   548   579 W WindowManager: 	at com.android.server.am.ProcessList.removeProcessLocked(ProcessList.java:3056)
+12-09 09:38:12.627   548   579 W WindowManager: 	at com.android.server.am.ProcessList.killPackageProcessesLSP(ProcessList.java:2991)
+12-09 09:38:12.627   548   579 W WindowManager: 	at com.android.server.am.ActivityManagerService.forceStopPackageLocked(ActivityManagerService.java:4354)
+12-09 09:38:12.627   548   579 W WindowManager: 	at com.android.server.am.ActivityManagerService$MainHandler.handleMessage(ActivityManagerService.java:1872)
+12-09 09:38:12.627   548   579 W WindowManager: 	at android.os.Handler.dispatchMessage(Handler.java:106)
+12-09 09:38:12.627   548   579 W WindowManager: 	at android.os.Looper.loopOnce(Looper.java:205)
+12-09 09:38:12.627   548   579 W WindowManager: 	at android.os.Looper.loop(Looper.java:294)
+12-09 09:38:12.627   548   579 W WindowManager: 	at android.os.HandlerThread.run(HandlerThread.java:67)
+12-09 09:38:12.627   548   579 W WindowManager: 	at com.android.server.ServiceThread.run(ServiceThread.java:46)
+12-09 09:38:12.630   548   579 E libprocessgroup: No such cgroup attribute: /sys/fs/cgroup/uid_4294877500/cgroup.freeze
+12-09 09:38:12.630   548   579 W libprocessgroup: Failed to apply Unfrozen process profile: No such file or directory
+12-09 09:38:12.631   548  2224 W system_server: Long monitor contention with owner ActivityManager (579) at android.window.TaskSnapshot com.android.server.wm.SnapshotCache.getSnapshot(java.lang.Integer)(SnapshotCache.java:53) waiters=1 in void com.android.server.wm.WindowState$DeathRecipient.binderDied() for 144ms
+12-09 09:38:12.631   548  2224 I WindowManager: WIN DEATH: Window{8e0bd0b u0 io.github.karlagathon.signumpdf/io.github.karlagathon.signumpdf.MainActivity}
+12-09 09:38:12.632   548  2224 W InputManager-JNI: Input channel object '8e0bd0b io.github.karlagathon.signumpdf/io.github.karlagathon.signumpdf.MainActivity (client)' was disposed without first being removed with the input manager!
+12-09 09:38:12.635  1217  2403 D OneSearchSuggestProvider: Created the binder channel successfully for end point service =com.google.android.apps.search.googleapp.search.suggest.plugins.onesearch.server.OneSearchSuggestService , mChannel=z1{delegate=s1{logId=265, target=directaddress:///AndroidComponentAddress%5BIntent%20%7B%20act=grpc.io.action.BIND%20cmp=com.google.android.googlequicksearchbox/com.google.android.apps.search.googleapp.search.suggest.plugins.onesearch.server.OneSearchSuggestService%20%7D%5D}} , mOneSearchConnection=X1.T@40dc2c1
+12-09 09:38:12.635   548   561 W ProcessStats: Tracking association SourceState{2c17205 com.google.android.googlequicksearchbox:search/10132 BTop #18051} whose proc state 2 is better than process ProcessState{e4a4107 com.google.android.gms.persistent/10130 pkg=com.google.android.gms} proc state 4 (28 skipped)
+12-09 09:38:12.641  1106  1466 D BtGatt.ScanManager: uid 10130 isForeground true scanMode -1
+12-09 09:38:12.641  1106  1466 D BtGatt.ScanManager: uid 10130 isForeground true scanMode -1
+12-09 09:38:12.644   548  2066 V ActivityManager: Got obituary of 10307:io.github.karlagathon.signumpdf
+12-09 09:38:12.624     0     0 I init    : ... started service 'artd' has pid 10350
+12-09 09:38:12.624     0     0 I init    : Control message: Processed ctl.interface_start for 'aidl/artd' from pid: 156 (/system/bin/servicemanager)
+12-09 09:38:12.666   548  1761 I WindowManager: WIN DEATH: Window{c147ec9 u0 io.github.karlagathon.signumpdf/io.github.karlagathon.signumpdf.MainActivity}
+12-09 09:38:12.667   548  1761 W InputManager-JNI: Input channel object 'c147ec9 io.github.karlagathon.signumpdf/io.github.karlagathon.signumpdf.MainActivity (client)' was disposed without first being removed with the input manager!
+12-09 09:38:12.678   904   944 W Looper  : Slow dispatch took 193ms wmshell.main h=android.os.Handler c=com.android.wm.shell.transition.Transitions$TransitionPlayerImpl$$ExternalSyntheticLambda1@5de6b7e m=0
+12-09 09:38:12.679   904   944 W Looper  : Slow delivery took 189ms wmshell.main h=android.os.Handler c=com.android.wm.shell.pip.PinnedStackListenerForwarder$PinnedTaskListenerImpl$$ExternalSyntheticLambda1@5e858df m=0
+12-09 09:38:12.685 10350 10350 I artd    : Starting artd
+12-09 09:38:12.695 10350 10350 I AidlLazyServiceRegistrar: Registering service artd
+12-09 09:38:12.699   427   448 W TransactionTracing: Could not find layer id 3146
+12-09 09:38:12.699   427   448 W TransactionTracing: Could not find layer id 3147
+12-09 09:38:12.676     0     0 I BpBinder: onLastStrongRef automatically unlinking death recipients:
+12-09 09:38:12.681     0     0 I servicemanager: Notifying artd they do (previously: don't) have clients when service is guaranteed to be in use
+12-09 09:38:12.715   904   944 W Looper  : Drained
+12-09 09:38:12.716   548   570 V WindowManager: Unknown focus tokens, dropping reportFocusChanged
+12-09 09:38:12.717 10350 10352 I AidlLazyServiceRegistrar: Process has 1 (of 1 available) client(s) in use after notification artd has clients: 1
+12-09 09:38:12.718   427   427 I BpBinder: onLastStrongRef automatically unlinking death recipients: 
+12-09 09:38:12.722   548   571 W WindowManager: Failed to deliver inset control state change to w=Window{c147ec9 u0 io.github.karlagathon.signumpdf/io.github.karlagathon.signumpdf.MainActivity EXITING}
+12-09 09:38:12.722   548   571 W WindowManager: android.os.DeadObjectException
+12-09 09:38:12.722   548   571 W WindowManager: 	at android.os.BinderProxy.transactNative(Native Method)
+12-09 09:38:12.722   548   571 W WindowManager: 	at android.os.BinderProxy.transact(BinderProxy.java:584)
+12-09 09:38:12.722   548   571 W WindowManager: 	at android.view.IWindow$Stub$Proxy.insetsControlChanged(IWindow.java:479)
+12-09 09:38:12.722   548   571 W WindowManager: 	at com.android.server.wm.WindowState.notifyInsetsControlChanged(WindowState.java:3802)
+12-09 09:38:12.722   548   571 W WindowManager: 	at com.android.server.wm.InsetsStateController.lambda$notifyPendingInsetsControlChanged$3(InsetsStateController.java:343)
+12-09 09:38:12.722   548   571 W WindowManager: 	at com.android.server.wm.InsetsStateController.$r8$lambda$8yykPRG1GyNq_J17QvL9d5xANMc(InsetsStateController.java:0)
+12-09 09:38:12.722   548   571 W WindowManager: 	at com.android.server.wm.InsetsStateController$$ExternalSyntheticLambda2.run(R8$$SyntheticClass:0)
+12-09 09:38:12.722   548   571 W WindowManager: 	at com.android.server.wm.WindowAnimator.executeAfterPrepareSurfacesRunnables(WindowAnimator.java:294)
+12-09 09:38:12.722   548   571 W WindowManager: 	at com.android.server.wm.WindowAnimator.animate(WindowAnimator.java:202)
+12-09 09:38:12.722   548   571 W WindowManager: 	at com.android.server.wm.WindowAnimator.lambda$new$1(WindowAnimator.java:99)
+12-09 09:38:12.722   548   571 W WindowManager: 	at com.android.server.wm.WindowAnimator.$r8$lambda$aHNu1uhcqxihX5NZc4McDDQPAyw(WindowAnimator.java:0)
+12-09 09:38:12.722   548   571 W WindowManager: 	at com.android.server.wm.WindowAnimator$$ExternalSyntheticLambda1.doFrame(R8$$SyntheticClass:0)
+12-09 09:38:12.722   548   571 W WindowManager: 	at android.view.Choreographer$CallbackRecord.run(Choreographer.java:1337)
+12-09 09:38:12.722   548   571 W WindowManager: 	at android.view.Choreographer$CallbackRecord.run(Choreographer.java:1348)
+12-09 09:38:12.722   548   571 W WindowManager: 	at android.view.Choreographer.doCallbacks(Choreographer.java:952)
+12-09 09:38:12.722   548   571 W WindowManager: 	at android.view.Choreographer.doFrame(Choreographer.java:878)
+12-09 09:38:12.722   548   571 W WindowManager: 	at android.view.Choreographer$FrameDisplayEventReceiver.run(Choreographer.java:1322)
+12-09 09:38:12.722   548   571 W WindowManager: 	at android.os.Handler.handleCallback(Handler.java:958)
+12-09 09:38:12.722   548   571 W WindowManager: 	at android.os.Handler.dispatchMessage(Handler.java:99)
+12-09 09:38:12.722   548   571 W WindowManager: 	at android.os.Looper.loopOnce(Looper.java:205)
+12-09 09:38:12.722   548   571 W WindowManager: 	at android.os.Looper.loop(Looper.java:294)
+12-09 09:38:12.722   548   571 W WindowManager: 	at android.os.HandlerThread.run(HandlerThread.java:67)
+12-09 09:38:12.722   548   571 W WindowManager: 	at com.android.server.ServiceThread.run(ServiceThread.java:46)
+12-09 09:38:12.729  1716  2398 I AiAiEcho: Predicting[0]: 
+12-09 09:38:12.730  1716  2398 I AiAiEcho: EchoTargets: 
+12-09 09:38:12.730  1716  2398 I AiAiEcho: Filtered by AiAi flag check: 
+12-09 09:38:12.730  1716  2398 I AiAiEcho: Ranked targets strategy: SORT, count: 0, ranking metadata: 
+12-09 09:38:12.731  1716  2398 I AiAiEcho: #postPredictionTargets: Sending updates to UISurface home with targets# 0 (types=[])
+12-09 09:38:12.734 10350 10352 I artd    : Merge skipped because there are no existing profiles
+12-09 09:38:12.750   427   427 E BpTransactionCompletedListener: Failed to transact (-32)
+12-09 09:38:12.771 10350 10352 W ziparchive: Unable to open '/data/app/~~Oc9wQo0e9tXABEFcF-oLqQ==/io.github.karlagathon.signumpdf-hz6p5zaN7CRssG1YgxDifw==/base.dm': No such file or directory
+12-09 09:38:12.772 10350 10352 W ziparchive: Unable to open '/data/app/~~Oc9wQo0e9tXABEFcF-oLqQ==/io.github.karlagathon.signumpdf-hz6p5zaN7CRssG1YgxDifw==/base.dm': No such file or directory
+12-09 09:38:12.789 10350 10352 I artd    : Running dex2oat: /apex/com.android.art/bin/art_exec --drop-capabilities --set-task-profile=Dex2OatBootComplete --set-priority=background --keep-fds=7:8:9:10 -- /apex/com.android.art/bin/dex2oat64 --zip-fd=7 --zip-location=/data/app/~~Oc9wQo0e9tXABEFcF-oLqQ==/io.github.karlagathon.signumpdf-hz6p5zaN7CRssG1YgxDifw==/base.apk --oat-fd=8 --oat-location=/data/app/~~Oc9wQo0e9tXABEFcF-oLqQ==/io.github.karlagathon.signumpdf-hz6p5zaN7CRssG1YgxDifw==/oat/x86_64/base.odex --output-vdex-fd=9 --swap-fd=10 --class-loader-context=PCL[] --classpath-dir=/data/app/~~Oc9wQo0e9tXABEFcF-oLqQ==/io.github.karlagathon.signumpdf-hz6p5zaN7CRssG1YgxDifw== --instruction-set=x86_64 --instruction-set-features=default --instruction-set-variant=x86_64 --compiler-filter=verify --compilation-reason=install --compact-dex-level=none --max-image-block-size=524288 --resolve-startup-const-strings=true --generate-mini-debug-info --runtime-arg -Xtarget-sdk-version:35 --runtime-arg -Xhidden-api-policy:enabled --runtime-arg -Xms64m --runtime-arg -Xmx512m --comments=app-version-name:1.3.2,app-version-code:36,art-version:340818082
+12-09 09:38:12.789 10350 10352 I artd    : Opened FDs: 7:/data/app/~~Oc9wQo0e9tXABEFcF-oLqQ==/io.github.karlagathon.signumpdf-hz6p5zaN7CRssG1YgxDifw==/base.apk 8:/data/app/~~Oc9wQo0e9tXABEFcF-oLqQ==/io.github.karlagathon.signumpdf-hz6p5zaN7CRssG1YgxDifw==/oat/x86_64/base.odex.kOHOHk.tmp 9:/data/app/~~Oc9wQo0e9tXABEFcF-oLqQ==/io.github.karlagathon.signumpdf-hz6p5zaN7CRssG1YgxDifw==/oat/x86_64/base.vdex.tkuoYU.tmp 10:/data/app/~~Oc9wQo0e9tXABEFcF-oLqQ==/io.github.karlagathon.signumpdf-hz6p5zaN7CRssG1YgxDifw==/oat/x86_64/base.odex.swap.poHJ50.tmp 
+12-09 09:38:12.800  1867  3112 I A       : Using proto config with mendel
+12-09 09:38:12.801  1867  3112 W A       : Queue length for executor EventBus is now 11. Perhaps some tasks are too long, or the pool is too small.
+12-09 09:38:12.814  1867  1867 I A       : Created gRPC endpoint to "search" for service class com.google.android.apps.search.googleapp.search.suggest.plugins.onesearch.server.OneSearchSuggestService
+12-09 09:38:12.815   548   567 W Looper  : Slow dispatch took 133ms android.fg h=android.os.Handler c=<recycled PooledLambda@fd6f60a> m=0
+12-09 09:38:12.829   904   944 V WindowManagerShell: onTransitionReady android.os.BinderProxy@b730d00: {id=195 t=CLOSE f=0x0 trk=0 r=[0@Point(0, 0)] c=[{WCT{android.window.IWindowContainerToken$Stub$Proxy@8457c18} m=CLOSE f=NONE leash=Surface(name=Task=131)/@0xa7bf92c sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0},{WCT{android.window.IWindowContainerToken$Stub$Proxy@3f55671} m=TO_FRONT f=SHOW_WALLPAPER leash=Surface(name=Task=1)/@0xbcaff5 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0},{null m=TO_FRONT f=IS_WALLPAPER leash=Surface(name=WallpaperWindowToken{15b5fbe token=android.os.Binder@ab5d679})/@0xa71c18a sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0}]}
+12-09 09:38:12.830   904   944 V WindowManagerShell: Playing animation for (#195)android.os.BinderProxy@b730d00@0
+12-09 09:38:12.830   904   944 V WindowManagerShell:  try handler com.android.wm.shell.transition.DefaultMixedHandler@7a70f8a
+12-09 09:38:12.831   904   944 V WindowManagerShell:  try handler com.android.wm.shell.keyguard.KeyguardTransitionHandler@799d9fb
+12-09 09:38:12.832   904   944 V WindowManagerShell:  try handler com.android.wm.shell.activityembedding.ActivityEmbeddingController@e7a18
+12-09 09:38:12.833   904   944 V WindowManagerShell:  try handler com.android.wm.shell.recents.RecentsTransitionHandler@5ed7c71
+12-09 09:38:12.833   904   944 V ShellRecents: RecentsTransitionHandler.startAnimation: no controller found
+12-09 09:38:12.833   904   944 V WindowManagerShell:  try handler com.android.wm.shell.pip.PipTransition@26e9a56
+12-09 09:38:12.834   904   944 V WindowManagerShell:  try handler com.android.wm.shell.splitscreen.StageCoordinator@a21ad7
+12-09 09:38:12.834   904   944 V WindowManagerShell:  try handler com.android.wm.shell.transition.RemoteTransitionHandler@27d1fc4
+12-09 09:38:12.834   904   944 V WindowManagerShell: Transition doesn't have explicit remote, search filters for match for {id=195 t=CLOSE f=0x0 trk=0 r=[0@Point(0, 0)] c=[{WCT{android.window.IWindowContainerToken$Stub$Proxy@8457c18} m=CLOSE f=NONE leash=Surface(name=Task=131)/@0xa7bf92c sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0},{WCT{android.window.IWindowContainerToken$Stub$Proxy@3f55671} m=TO_FRONT f=SHOW_WALLPAPER leash=Surface(name=Task=1)/@0xbcaff5 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0},{null m=TO_FRONT f=IS_WALLPAPER leash=Surface(name=WallpaperWindowToken{15b5fbe token=android.os.Binder@ab5d679})/@0xa71c18a sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0}]}
+12-09 09:38:12.834   904   944 V WindowManagerShell:  Checking filter Pair{{types=[] flags=0x0] notFlags=0x0 checks=[{atype=dream independent=true modes=[OPEN,TO_FRONT] flags=NONE mustBeTask=false order=ANY topActivity=null},{atype=home independent=true modes=[CLOSE,TO_BACK] flags=NONE mustBeTask=false order=ANY topActivity=null}]} RemoteTransition { remoteTransition = android.window.IRemoteTransition$Stub$Proxy@d1458db, appThread = android.app.IApplicationThread$Stub$Proxy@91ebf78, debugName = LauncherToDream }}
+12-09 09:38:12.834   904   944 V WindowManagerShell:  Checking filter Pair{{types=[] flags=0x0] notFlags=0x100 checks=[{atype=home independent=true modes=[OPEN,TO_FRONT] flags=NONE mustBeTask=false order=TOP topActivity=ComponentInfo{com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity}},{atype=standard independent=true modes=[CLOSE,TO_BACK] flags=NONE mustBeTask=false order=ANY topActivity=null}]} RemoteTransition { remoteTransition = android.window.IRemoteTransition$Stub$Proxy@f3e4651, appThread = android.app.IApplicationThread$Stub$Proxy@a96ceb6, debugName = QuickstepLaunchHome }}
+12-09 09:38:12.835   904   944 V WindowManagerShell:  Delegate animation for #195 to null
+12-09 09:38:12.835   904   944 V WindowManagerShell:  try handler com.android.wm.shell.transition.DefaultTransitionHandler@cae48a9
+12-09 09:38:12.835   904   944 V WindowManagerShell: start default transition animation, info = {id=195 t=CLOSE f=0x0 trk=0 r=[0@Point(0, 0)] c=[{WCT{android.window.IWindowContainerToken$Stub$Proxy@8457c18} m=CLOSE f=NONE leash=Surface(name=Task=131)/@0xa7bf92c sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0},{WCT{android.window.IWindowContainerToken$Stub$Proxy@3f55671} m=TO_FRONT f=SHOW_WALLPAPER leash=Surface(name=Task=1)/@0xbcaff5 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0},{null m=TO_FRONT f=IS_WALLPAPER leash=Surface(name=WallpaperWindowToken{15b5fbe token=android.os.Binder@ab5d679})/@0xa71c18a sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0}]}
+12-09 09:38:12.836   904   944 V WindowManagerShell: loadAnimation: anim=android.view.animation.AnimationSet@efe84d7 animAttr=0x10 type=CLOSE isEntrance=true
+12-09 09:38:12.847   904   944 V WindowManagerShell: loadAnimation: anim=android.view.animation.AnimationSet@780f7e2 animAttr=0x11 type=CLOSE isEntrance=false
+12-09 09:38:12.850   904   944 V WindowManagerShell:  animated by com.android.wm.shell.transition.DefaultTransitionHandler@cae48a9
+12-09 09:38:12.858   548   567 W Looper  : Slow delivery took 201ms android.fg h=android.os.Handler c=<recycled PooledLambda@4825e6e> m=0
+12-09 09:38:12.861 10355 10355 W dex2oat64: Unexpected CPU variant for x86: x86_64.
+12-09 09:38:12.861 10355 10355 W dex2oat64: Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, tremont, kabylake, default
+12-09 09:38:12.862 10355 10355 W dex2oat64: Mismatch between dex2oat instruction set features to use (ISA: X86_64 Feature string: -ssse3,-sse4.1,-sse4.2,-avx,-avx2,-popcnt) and those from CPP defines (ISA: X86_64 Feature string: ssse3,sse4.1,sse4.2,-avx,-avx2,popcnt) for the command line:
+12-09 09:38:12.862 10355 10355 W dex2oat64: /apex/com.android.art/bin/dex2oat64 --zip-fd=7 --zip-location=/data/app/~~Oc9wQo0e9tXABEFcF-oLqQ==/io.github.karlagathon.signumpdf-hz6p5zaN7CRssG1YgxDifw==/base.apk --oat-fd=8 --oat-location=/data/app/~~Oc9wQo0e9tXABEFcF-oLqQ==/io.github.karlagathon.signumpdf-hz6p5zaN7CRssG1YgxDifw==/oat/x86_64/base.odex --output-vdex-fd=9 --swap-fd=10 --class-loader-context=PCL[] --classpath-dir=/data/app/~~Oc9wQo0e9tXABEFcF-oLqQ==/io.github.karlagathon.signumpdf-hz6p5zaN7CRssG1YgxDifw== --instruction-set=x86_64 --instruction-set-features=default --instruction-set-variant=x86_64 --compiler-filter=verify --compilation-reason=install --compact-dex-level=none --max-image-block-size=524288 --resolve-startup-const-strings=true --generate-mini-debug-info --runtime-arg -Xtarget-sdk-version:35 --runtime-arg -Xhidden-api-policy:enabled --runtime-arg -Xms64m --runtime-arg -Xmx512m --comments=app-version-name:1.3.2,app-version-code:36,art-version:340818082
+12-09 09:38:12.863 10355 10355 I dex2oat64: /apex/com.android.art/bin/dex2oat64 --output-vdex-fd=9 --class-loader-context=PCL[] --classpath-dir=/data/app/~~Oc9wQo0e9tXABEFcF-oLqQ==/io.github.karlagathon.signumpdf-hz6p5zaN7CRssG1YgxDifw== --compiler-filter=verify --compilation-reason=install --compact-dex-level=none --max-image-block-size=524288 --resolve-startup-const-strings=true --generate-mini-debug-info --comments=app-version-name:1.3.2,app-version-code:36,art-version:340818082
+12-09 09:38:12.865  1867  3112 I A       : Using proto config with mendel
+12-09 09:38:12.868   904   944 V WindowManagerShell: Transition animation finished (aborted=false), notifying core (#195)android.os.BinderProxy@b730d00@0
+12-09 09:38:12.873   548  1762 W WindowManager: Exception thrown during dispatchAppVisibility Window{c147ec9 u0 io.github.karlagathon.signumpdf/io.github.karlagathon.signumpdf.MainActivity EXITING}
+12-09 09:38:12.873   548  1762 W WindowManager: android.os.DeadObjectException
+12-09 09:38:12.873   548  1762 W WindowManager: 	at android.os.BinderProxy.transactNative(Native Method)
+12-09 09:38:12.873   548  1762 W WindowManager: 	at android.os.BinderProxy.transact(BinderProxy.java:584)
+12-09 09:38:12.873   548  1762 W WindowManager: 	at android.view.IWindow$Stub$Proxy.dispatchAppVisibility(IWindow.java:546)
+12-09 09:38:12.873   548  1762 W WindowManager: 	at com.android.server.wm.WindowState.sendAppVisibilityToClients(WindowState.java:3271)
+12-09 09:38:12.873   548  1762 W WindowManager: 	at com.android.server.wm.WindowContainer.sendAppVisibilityToClients(WindowContainer.java:1221)
+12-09 09:38:12.873   548  1762 W WindowManager: 	at com.android.server.wm.WindowToken.setClientVisible(WindowToken.java:409)
+12-09 09:38:12.873   548  1762 W WindowManager: 	at com.android.server.wm.ActivityRecord.setClientVisible(ActivityRecord.java:6946)
+12-09 09:38:12.873   548  1762 W WindowManager: 	at com.android.server.wm.ActivityRecord.postApplyAnimation(ActivityRecord.java:5637)
+12-09 09:38:12.873   548  1762 W WindowManager: 	at com.android.server.wm.ActivityRecord.commitVisibility(ActivityRecord.java:5580)
+12-09 09:38:12.873   548  1762 W WindowManager: 	at com.android.server.wm.Transition.finishTransition(Transition.java:1151)
+12-09 09:38:12.873   548  1762 W WindowManager: 	at com.android.server.wm.TransitionController.finishTransition(TransitionController.java:868)
+12-09 09:38:12.873   548  1762 W WindowManager: 	at com.android.server.wm.WindowOrganizerController.finishTransition(WindowOrganizerController.java:396)
+12-09 09:38:12.873   548  1762 W WindowManager: 	at android.window.IWindowOrganizerController$Stub.onTransact(IWindowOrganizerController.java:286)
+12-09 09:38:12.873   548  1762 W WindowManager: 	at com.android.server.wm.WindowOrganizerController.onTransact(WindowOrganizerController.java:181)
+12-09 09:38:12.873   548  1762 W WindowManager: 	at android.os.Binder.execTransactInternal(Binder.java:1344)
+12-09 09:38:12.873   548  1762 W WindowManager: 	at android.os.Binder.execTransact(Binder.java:1275)
+12-09 09:38:12.873   548  1762 I Process : Sending signal. PID: 10307 SIG: 9
+12-09 09:38:12.880   548   570 W ActivityManager: setHasOverlayUi called on unknown pid: 10307
+12-09 09:38:12.884   904   944 V WindowManagerShell: Track 0 became idle
+12-09 09:38:12.884   904   944 V WindowManagerShell: All active transition animations finished
+12-09 09:38:12.899   427   427 E BpTransactionCompletedListener: Failed to transact (-32)
+12-09 09:38:12.913   548  1762 I ImeTracker: com.google.android.apps.nexuslauncher:4eb5cb8e: onRequestHide at ORIGIN_SERVER_HIDE_INPUT reason HIDE_UNSPECIFIED_WINDOW
+12-09 09:38:12.913   548  1762 I ImeTracker: com.google.android.apps.nexuslauncher:4eb5cb8e: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-09 09:38:12.916  1573  1573 I GoogleInputMethodService: GoogleInputMethodService.onFinishInput():3227 
+12-09 09:38:12.918  1573  1573 I GoogleInputMethodService: GoogleInputMethodService.updateDeviceLockedStatus():2087 repeatCheckTimes = 0, unlocked = true
+12-09 09:38:12.919  1573  1573 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=com.google.android.apps.nexuslauncher fieldId=0 fieldName=null extras=null}, false)
+12-09 09:38:12.919  1573  1573 I GoogleInputMethodService: GoogleInputMethodService.shouldHideHeaderOnInitialState():4008 ShouldHideHeaderOnInitialState = false
+12-09 09:38:12.920  1573  1573 I GoogleInputMethodService: GoogleInputMethodService.updateDeviceLockedStatus():2087 repeatCheckTimes = 2, unlocked = true
+12-09 09:38:12.944   548   567 V WindowManager: Sent Transition #195 createdAt=12-09 09:38:12.479 via request=TransitionRequestInfo { type = CLOSE, triggerTask = TaskInfo{userId=0 taskId=131 displayId=0 isRunning=false baseIntent=Intent { flg=0x10000000 cmp=io.github.karlagathon.signumpdf/.MainActivity } baseActivity=null topActivity=null origActivity=null realActivity=ComponentInfo{io.github.karlagathon.signumpdf/io.github.karlagathon.signumpdf.MainActivity} numActivities=0 lastActiveTime=829500 supportsMultiWindow=true resizeMode=1 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{RemoteToken{61b1c6e Task{d457658 #131 type=standard A=10204:io.github.karlagathon.signumpdf}}} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=Rect(0, 128 - 0, 0) topActivityInfo=null launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=true isVisible=true isVisibleRequested=true isSleeping=false topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false topActivityLetterboxed= false isFromDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null }
+12-09 09:38:12.946   548   567 V WindowManager:     startWCT=WindowContainerTransaction { changes = {} hops = [] errorCallbackToken=null taskFragmentOrganizer=null }
+12-09 09:38:12.947   548   567 V WindowManager:     info={id=195 t=CLOSE f=0x0 trk=0 r=[0@Point(0, 0)] c=[{WCT{RemoteToken{61b1c6e Task{d457658 #131 type=standard A=10204:io.github.karlagathon.signumpdf}}} m=CLOSE f=NONE leash=Surface(name=Task=131)/@0x720b870 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0},{WCT{RemoteToken{8dc6d7f Task{7f977e1 #1 type=home}}} m=TO_FRONT f=SHOW_WALLPAPER leash=Surface(name=Task=1)/@0x8f9c1f sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0},{null m=TO_FRONT f=IS_WALLPAPER leash=Surface(name=WallpaperWindowToken{15b5fbe token=android.os.Binder@ab5d679})/@0x5e4d482 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0}]}
+12-09 09:38:12.950   548   567 V WindowManager: Finish Transition #195: created at 12-09 09:38:12.479 collect-started=0.06ms request-sent=0.146ms started=196.037ms ready=195.968ms sent=343.03ms finished=392.113ms
+12-09 09:38:12.997  1217  1217 D SearchTargetUtil:  query= size=0
+12-09 09:38:13.015 10355 10355 I dex2oat64: Using CollectorTypeCC GC.
+12-09 09:38:13.073  3703  3743 W TimedProcessReaper: Memory state is: 400
+12-09 09:38:13.073  3703  3743 W TimedProcessReaper: Killing process to refresh configuration
+12-09 09:38:13.073  3703  3743 I Process : Sending signal. PID: 3703 SIG: 9
+12-09 09:38:13.082   548  2219 I ActivityManager: Process com.google.android.dialer (pid 3703) has died: cch+55 CEM 
+12-09 09:38:13.084   548   581 I libprocessgroup: Successfully killed process cgroup uid 10128 pid 3703 in 0ms
+12-09 09:38:13.084   361   361 I Zygote  : Process 3703 exited due to signal 9 (Killed)
+12-09 09:38:13.085   548   568 D DisplayManagerService: Drop pending events for gone uid 10128
+12-09 09:38:13.088   548   567 W Looper  : Drained
+12-09 09:38:13.489   548   637 D ActivityManager: freezing 1599 com.google.android.apps.wellbeing
+12-09 09:38:14.004 10355 10355 I dex2oat64: dex2oat took 1.144s (3.127s cpu) (threads: 4) arena alloc=0B (0B) java alloc=6565KB (6722608B) native alloc=3213KB (3290912B) free=1048KB (1073936B)
+12-09 09:38:14.012 10350 10352 I artd    : dex2oat returned code 0
+12-09 09:38:14.012   548   602 I ArtService: Dexopt result: [packageName = io.github.karlagathon.signumpdf] DexContainerFileDexoptResult{dexContainerFile=/data/app/~~Oc9wQo0e9tXABEFcF-oLqQ==/io.github.karlagathon.signumpdf-hz6p5zaN7CRssG1YgxDifw==/base.apk, primaryAbi=true, abi=x86_64, actualCompilerFilter=verify, status=PERFORMED, dex2oatWallTimeMillis=1221, dex2oatCpuTimeMillis=3160, sizeBytes=8884940, sizeBeforeBytes=0}
+12-09 09:38:14.019   548   602 I ActivityManager: Force stopping io.github.karlagathon.signumpdf appid=10204 user=0: pkg removed
+12-09 09:38:14.043   548   602 D CompatibilityChangeReporter: Compat change id reported: 168419799; UID 10204; state: DISABLED
+12-09 09:38:14.043   548   602 D CompatibilityChangeReporter: Compat change id reported: 273564678; UID 10204; state: DISABLED
+12-09 09:38:14.056   548   602 D PackageInstallerSession: Marking session 2024173345 as applied
+12-09 09:38:14.070   548   841 E AppOps  : attributionTag VCN not declared in manifest of android
+12-09 09:38:14.064   548   548 W binder:548_1E: type=1400 audit(0.0:207): avc:  denied  { getopt } for  scontext=u:r:system_server:s0 tcontext=u:r:shell:s0 tclass=unix_stream_socket permissive=0
+12-09 09:38:14.064   548   548 W binder:548_1E: type=1400 audit(0.0:208): avc:  denied  { getopt } for  scontext=u:r:system_server:s0 tcontext=u:r:shell:s0 tclass=unix_stream_socket permissive=0
+12-09 09:38:14.064   548   548 W binder:548_1E: type=1400 audit(0.0:209): avc:  denied  { getopt } for  scontext=u:r:system_server:s0 tcontext=u:r:shell:s0 tclass=unix_stream_socket permissive=0
+12-09 09:38:14.095  1137  1137 D CarrierSvcBindHelper: onPackageUpdateFinished: io.github.karlagathon.signumpdf
+12-09 09:38:14.095  1137  1137 D CarrierSvcBindHelper: No carrier app for: 0
+12-09 09:38:14.095  1137  1137 D CarrierSvcBindHelper: onPackageModified: io.github.karlagathon.signumpdf
+12-09 09:38:14.095  1137  1137 D CarrierSvcBindHelper: No carrier app for: 0
+12-09 09:38:14.122   548   651 I InputReader: Reconfiguring input devices, changes=KEYBOARD_LAYOUTS
+12-09 09:38:14.129   548   662 W PackageConfigPersister: App-specific configuration not found for packageName: io.github.karlagathon.signumpdf and userId: 0
+12-09 09:38:14.130   548   841 E AppOps  : attributionTag VCN not declared in manifest of android
+12-09 09:38:14.134   904   987 D StylusManager: Stylus InputDevice changed: 13 virtio_input_multi_touch_10
+12-09 09:38:14.139   548   875 I SdkSandboxManager: No SDKs used. Skipping SDK data reconcilation for CallingInfo{mUid=10204, mPackageName='io.github.karlagathon.signumpdf, mAppProcessToken='null'}
+12-09 09:38:14.139   904   987 D StylusManager: Stylus InputDevice changed: 12 virtio_input_multi_touch_9
+12-09 09:38:14.142   904   987 D StylusManager: Stylus InputDevice changed: 11 virtio_input_multi_touch_8
+12-09 09:38:14.145   904   915 I ndroid.systemui: Background concurrent copying GC freed 54555(2985KB) AllocSpace objects, 5(212KB) LOS objects, 49% free, 18MB/37MB, paused 962us,91us total 115.774ms
+12-09 09:38:14.154  1106  1106 V MediaPlayerList: mPackageChangedBroadcastReceiver: action: android.intent.action.PACKAGE_REMOVED
+12-09 09:38:14.155  1106  1106 V MediaPlayerList: mPackageChangedBroadcastReceiver: action: android.intent.action.PACKAGE_REMOVED
+12-09 09:38:14.155  1106  1106 V MediaPlayerList: mPackageChangedBroadcastReceiver: action: android.intent.action.PACKAGE_ADDED
+12-09 09:38:14.157  1106  1106 V MediaPlayerList: mPackageChangedBroadcastReceiver: action: android.intent.action.PACKAGE_ADDED
+12-09 09:38:14.158   925   925 I SafetyLabelChangedBroadcastReceiver: received broadcast packageName: io.github.karlagathon.signumpdf, current user: UserHandle{0}, packageChangeEvent: UPDATE, intent user: UserHandle{0}
+12-09 09:38:14.189   904   987 D StylusManager: Stylus InputDevice changed: 10 virtio_input_multi_touch_7
+12-09 09:38:14.191   904   987 D StylusManager: Stylus InputDevice changed: 6 virtio_input_multi_touch_3
+12-09 09:38:14.193   904   987 D StylusManager: Stylus InputDevice changed: 14 virtio_input_multi_touch_11
+12-09 09:38:14.197   548   548 D ActivityManager: sync unfroze 2068 com.android.keychain for 10
+12-09 09:38:14.201  1716  1728 I ogle.android.as: Background concurrent copying GC freed 62392(2692KB) AllocSpace objects, 0(0B) LOS objects, 49% free, 7043KB/13MB, paused 12.018ms,143us total 174.594ms
+12-09 09:38:14.207   548   548 W Looper  : Slow dispatch took 147ms main h=android.app.ActivityThread$H c=android.app.LoadedApk$ReceiverDispatcher$Args$$ExternalSyntheticLambda0@78ac76e m=0
+12-09 09:38:14.216   904   987 D StylusManager: Stylus InputDevice changed: 9 virtio_input_multi_touch_6
+12-09 09:38:14.225   904   987 D StylusManager: Stylus InputDevice changed: 7 virtio_input_multi_touch_4
+12-09 09:38:14.228   548   548 I Telecom : CarModeTracker: Package io.github.karlagathon.signumpdf is not tracked.: SSH.oR@Agc🔒
+12-09 09:38:14.228   548   548 I Telecom : InCallController: updateCarModeForConnections: car mode apps: : SSH.oR@Agc🔒
+12-09 09:38:14.228   548   548 I Telecom : InCallController: update carmode current:UserHandle{0} parent:null: SSH.oR@Agc🔒
+12-09 09:38:14.228   548   578 W WindowMagnificationMgr: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+12-09 09:38:14.229   904   987 D StylusManager: Stylus InputDevice changed: 5 virtio_input_multi_touch_2
+12-09 09:38:14.230   904   987 D StylusManager: Stylus InputDevice changed: 4 virtio_input_multi_touch_1
+12-09 09:38:14.230   904   987 D StylusManager: Stylus InputDevice changed: 8 virtio_input_multi_touch_5
+12-09 09:38:14.235   548   578 W WindowMagnificationMgr: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+12-09 09:38:14.240  1137  1422 D ImsResolver: maybeAddedImsService, packageName: io.github.karlagathon.signumpdf
+12-09 09:38:14.253   548   548 D CompatibilityChangeReporter: Compat change id reported: 218533173; UID 10204; state: ENABLED
+12-09 09:38:14.254   548   548 D CompatibilityChangeReporter: Compat change id reported: 171306433; UID 10204; state: ENABLED
+12-09 09:38:14.254   548   548 W AlarmManager: Package io.github.karlagathon.signumpdf, uid 10204 lost permission to set exact alarms!
+12-09 09:38:14.261   548   651 I InputReader: Reconfiguring input devices, changes=KEYBOARD_LAYOUTS
+12-09 09:38:14.263   548   875 I SdkSandboxManager: No SDKs used. Skipping SDK data reconcilation for CallingInfo{mUid=10204, mPackageName='io.github.karlagathon.signumpdf, mAppProcessToken='null'}
+12-09 09:38:14.265   548   841 E AppOps  : attributionTag VCN not declared in manifest of android
+12-09 09:38:14.266   548   981 D CompatibilityChangeReporter: Compat change id reported: 161252188; UID 10204; state: DISABLED
+12-09 09:38:14.267   548   981 W ActivityTaskManager: callingPackage for (uid=2000, pid=10368) has no WPC
+12-09 09:38:14.268   548   981 D CompatibilityChangeReporter: Compat change id reported: 265464455; UID 10204; state: DISABLED
+12-09 09:38:14.269   548   981 D CompatibilityChangeReporter: Compat change id reported: 265452344; UID 10204; state: DISABLED
+12-09 09:38:14.270   548   981 D CompatibilityChangeReporter: Compat change id reported: 266124927; UID 10204; state: DISABLED
+12-09 09:38:14.270   548   981 D CompatibilityChangeReporter: Compat change id reported: 265451093; UID 10204; state: DISABLED
+12-09 09:38:14.270   548   981 D CompatibilityChangeReporter: Compat change id reported: 265456536; UID 10204; state: DISABLED
+12-09 09:38:14.271   548   981 D CompatibilityChangeReporter: Compat change id reported: 255940284; UID 10204; state: DISABLED
+12-09 09:38:14.271   548   981 D CompatibilityChangeReporter: Compat change id reported: 236283604; UID 10204; state: DISABLED
+12-09 09:38:14.271   548   981 D CompatibilityChangeReporter: Compat change id reported: 263959004; UID 10204; state: DISABLED
+12-09 09:38:14.272   548   981 D CompatibilityChangeReporter: Compat change id reported: 264304459; UID 10204; state: DISABLED
+12-09 09:38:14.274   548   981 D CompatibilityChangeReporter: Compat change id reported: 264301586; UID 10204; state: DISABLED
+12-09 09:38:14.274   548   981 D CompatibilityChangeReporter: Compat change id reported: 254631730; UID 10204; state: DISABLED
+12-09 09:38:14.274   548   981 D CompatibilityChangeReporter: Compat change id reported: 273509367; UID 10204; state: DISABLED
+12-09 09:38:14.274   548   981 D CompatibilityChangeReporter: Compat change id reported: 263259275; UID 10204; state: DISABLED
+12-09 09:38:14.275   548   981 D CompatibilityChangeReporter: Compat change id reported: 174042980; UID 10204; state: DISABLED
+12-09 09:38:14.279   548   981 D CompatibilityChangeReporter: Compat change id reported: 174042936; UID 10204; state: DISABLED
+12-09 09:38:14.279   548   981 D CompatibilityChangeReporter: Compat change id reported: 181136395; UID 10204; state: DISABLED
+12-09 09:38:14.280   548   651 I InputReader: Reconfiguring input devices, changes=KEYBOARD_LAYOUTS
+12-09 09:38:14.281   925  5080 I PermissionControllerServiceImpl: Updating user sensitive for uid 10204
+12-09 09:38:14.283   548   981 D CompatibilityChangeReporter: Compat change id reported: 194480991; UID 10204; state: ENABLED
+12-09 09:38:14.291   904   987 D StylusManager: Stylus InputDevice changed: 13 virtio_input_multi_touch_10
+12-09 09:38:14.295   548   981 D CompatibilityChangeReporter: Compat change id reported: 184838306; UID 10204; state: DISABLED
+12-09 09:38:14.295   904   987 D StylusManager: Stylus InputDevice changed: 12 virtio_input_multi_touch_9
+12-09 09:38:14.295   548   981 D CompatibilityChangeReporter: Compat change id reported: 185004937; UID 10204; state: DISABLED
+12-09 09:38:14.297   904   987 D StylusManager: Stylus InputDevice changed: 11 virtio_input_multi_touch_8
+12-09 09:38:14.297   548   981 D CompatibilityChangeReporter: Compat change id reported: 197654537; UID 10204; state: ENABLED
+12-09 09:38:14.298   904   987 D StylusManager: Stylus InputDevice changed: 10 virtio_input_multi_touch_7
+12-09 09:38:14.299   904   987 D StylusManager: Stylus InputDevice changed: 6 virtio_input_multi_touch_3
+12-09 09:38:14.299   548   981 V SplashScreenExceptionList: SplashScreen checking exception for package io.github.karlagathon.signumpdf (target sdk:35) -> false
+12-09 09:38:14.299   904   987 D StylusManager: Stylus InputDevice changed: 14 virtio_input_multi_touch_11
+12-09 09:38:14.300   548   981 D CompatibilityChangeReporter: Compat change id reported: 205907456; UID 10204; state: ENABLED
+12-09 09:38:14.301   904   987 D StylusManager: Stylus InputDevice changed: 9 virtio_input_multi_touch_6
+12-09 09:38:14.311   904   987 D StylusManager: Stylus InputDevice changed: 7 virtio_input_multi_touch_4
+12-09 09:38:14.312   904   987 D StylusManager: Stylus InputDevice changed: 5 virtio_input_multi_touch_2
+12-09 09:38:14.317   904   944 V WindowManagerShell: Transition requested: android.os.BinderProxy@2b9f677 TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=132 displayId=0 isRunning=true baseIntent=Intent { flg=0x10000000 cmp=io.github.karlagathon.signumpdf/.MainActivity } baseActivity=ComponentInfo{io.github.karlagathon.signumpdf/io.github.karlagathon.signumpdf.MainActivity} topActivity=ComponentInfo{io.github.karlagathon.signumpdf/io.github.karlagathon.signumpdf.MainActivity} origActivity=null realActivity=ComponentInfo{io.github.karlagathon.signumpdf/io.github.karlagathon.signumpdf.MainActivity} numActivities=1 lastActiveTime=841317 supportsMultiWindow=true resizeMode=1 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{android.window.IWindowContainerToken$Stub$Proxy@95062e4} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=Rect(0, 128 - 0, 0) topActivityInfo=ActivityInfo{5b3c34d io.github.karlagathon.signumpdf.MainActivity} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=false isVisible=false isVisibleRequested=false isSleeping=false topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false topActivityLetterboxed= false isFromDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null }
+12-09 09:38:14.319   548   981 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=io.github.karlagathon.signumpdf/.MainActivity} with LAUNCH_SINGLE_TASK from uid 2000 (BAL_ALLOW_PERMISSION) result code=0
+12-09 09:38:14.326   548   570 D CompatibilityChangeReporter: Compat change id reported: 135634846; UID 10204; state: DISABLED
+12-09 09:38:14.327   548   580 D CompatibilityChangeReporter: Compat change id reported: 143937733; UID 10204; state: ENABLED
+12-09 09:38:14.332   361   361 D Zygote  : Forked child process 10371
+12-09 09:38:14.337   548   580 I ActivityManager: Start proc 10371:io.github.karlagathon.signumpdf/u0a204 for next-top-activity {io.github.karlagathon.signumpdf/io.github.karlagathon.signumpdf.MainActivity}
+12-09 09:38:14.347   904   957 D SplashScreenView: Build android.window.SplashScreenView{f064749 V.E...... ......ID 0,0-0,0}
+12-09 09:38:14.347   904   957 D SplashScreenView: Icon: view: android.widget.ImageView{adac84e V.ED..... ......I. 0,0-0,0 #10204f0 android:id/splashscreen_icon_view} drawable: com.android.wm.shell.startingsurface.SplashscreenIconDrawableFactory$ImmobileIconDrawable@2833d6f size: 504
+12-09 09:38:14.347   904   957 D SplashScreenView: Branding: view: android.view.View{1732a7c G.ED..... ......I. 0,0-0,0 #10204ef android:id/splashscreen_branding_view} drawable: null size w: 0 h: 0
+12-09 09:38:14.353   904   987 D StylusManager: Stylus InputDevice changed: 4 virtio_input_multi_touch_1
+12-09 09:38:14.356   904   944 W Looper  : Slow dispatch took 39ms wmshell.main h=android.os.Handler c=com.android.wm.shell.transition.Transitions$TransitionPlayerImpl$$ExternalSyntheticLambda1@e1f1b5a m=0
+12-09 09:38:14.357   904   944 W Looper  : Slow delivery took 37ms wmshell.main h=android.os.Handler c=android.window.TaskOrganizer$1$$ExternalSyntheticLambda3@f30418b m=0
+12-09 09:38:14.357   904   987 D StylusManager: Stylus InputDevice changed: 8 virtio_input_multi_touch_5
+12-09 09:38:14.362 10371 10371 I athon.signumpdf: Using CollectorTypeCC GC.
+12-09 09:38:14.363 10371 10371 W athon.signumpdf: Unexpected CPU variant for x86: x86_64.
+12-09 09:38:14.363 10371 10371 W athon.signumpdf: Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, tremont, kabylake, default
+12-09 09:38:14.367   427   427 I BpBinder: onLastStrongRef automatically unlinking death recipients: 
+12-09 09:38:14.367 10371 10371 E athon.signumpdf: Not starting debugger since process cannot load the jdwp agent.
+12-09 09:38:14.375   548   562 D CoreBackPreview: Window{1345beb u0 Splash Screen io.github.karlagathon.signumpdf}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@f7303af, mPriority=0, mIsAnimationCallback=false}
+12-09 09:38:14.378   548   580 W ActivityManager: Slow operation: 53ms so far, now at startProcess: done updating pids map
+12-09 09:38:14.413  1217  2176 D EGL_emulation: app_time_stats: avg=543.57ms min=7.16ms max=1425.92ms count=3
+12-09 09:38:14.463   904   944 W Looper  : Drained
+12-09 09:38:14.464   548   567 V WindowManager: Sent Transition #196 createdAt=12-09 09:38:14.283 via request=TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=132 displayId=0 isRunning=true baseIntent=Intent { flg=0x10000000 cmp=io.github.karlagathon.signumpdf/.MainActivity } baseActivity=ComponentInfo{io.github.karlagathon.signumpdf/io.github.karlagathon.signumpdf.MainActivity} topActivity=ComponentInfo{io.github.karlagathon.signumpdf/io.github.karlagathon.signumpdf.MainActivity} origActivity=null realActivity=ComponentInfo{io.github.karlagathon.signumpdf/io.github.karlagathon.signumpdf.MainActivity} numActivities=1 lastActiveTime=841317 supportsMultiWindow=true resizeMode=1 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{RemoteToken{4a7a4f0 Task{d727ed7 #132 type=standard A=10204:io.github.karlagathon.signumpdf}}} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=Rect(0, 128 - 0, 0) topActivityInfo=ActivityInfo{1428a69 io.github.karlagathon.signumpdf.MainActivity} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=false isVisible=false isVisibleRequested=false isSleeping=false topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false topActivityLetterboxed= false isFromDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null }
+12-09 09:38:14.464   548   567 V WindowManager:     startWCT=WindowContainerTransaction { changes = {} hops = [] errorCallbackToken=null taskFragmentOrganizer=null }
+12-09 09:38:14.464   548   567 V WindowManager:     info={id=196 t=OPEN f=0x0 trk=0 r=[0@Point(0, 0)] c=[{WCT{RemoteToken{4a7a4f0 Task{d727ed7 #132 type=standard A=10204:io.github.karlagathon.signumpdf}}} m=OPEN f=NONE leash=Surface(name=Task=132)/@0xfa0c484 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0},{WCT{RemoteToken{8dc6d7f Task{7f977e1 #1 type=home}}} m=TO_BACK f=SHOW_WALLPAPER leash=Surface(name=Task=1)/@0x8f9c1f sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0}]}
+12-09 09:38:14.465   904   944 V WindowManagerShell: onTransitionReady android.os.BinderProxy@2b9f677: {id=196 t=OPEN f=0x0 trk=0 r=[0@Point(0, 0)] c=[{WCT{android.window.IWindowContainerToken$Stub$Proxy@56d5703} m=OPEN f=NONE leash=Surface(name=Task=132)/@0x44d14 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0},{WCT{android.window.IWindowContainerToken$Stub$Proxy@f632680} m=TO_BACK f=SHOW_WALLPAPER leash=Surface(name=Task=1)/@0x2c919bd sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0}]}
+12-09 09:38:14.465   904   944 V WindowManagerShell: Playing animation for (#196)android.os.BinderProxy@2b9f677@0
+12-09 09:38:14.465   904   944 V WindowManagerShell:  try handler com.android.wm.shell.transition.DefaultMixedHandler@7a70f8a
+12-09 09:38:14.465   904   944 V WindowManagerShell:  try handler com.android.wm.shell.keyguard.KeyguardTransitionHandler@799d9fb
+12-09 09:38:14.466   904   944 V WindowManagerShell:  try handler com.android.wm.shell.activityembedding.ActivityEmbeddingController@e7a18
+12-09 09:38:14.466   904   944 V WindowManagerShell:  try handler com.android.wm.shell.recents.RecentsTransitionHandler@5ed7c71
+12-09 09:38:14.466   904   944 V ShellRecents: RecentsTransitionHandler.startAnimation: no controller found
+12-09 09:38:14.466   904   944 V WindowManagerShell:  try handler com.android.wm.shell.pip.PipTransition@26e9a56
+12-09 09:38:14.466   904   944 V WindowManagerShell:  try handler com.android.wm.shell.splitscreen.StageCoordinator@a21ad7
+12-09 09:38:14.466   904   944 V WindowManagerShell:  try handler com.android.wm.shell.transition.RemoteTransitionHandler@27d1fc4
+12-09 09:38:14.466   904   944 V WindowManagerShell: Transition doesn't have explicit remote, search filters for match for {id=196 t=OPEN f=0x0 trk=0 r=[0@Point(0, 0)] c=[{WCT{android.window.IWindowContainerToken$Stub$Proxy@56d5703} m=OPEN f=NONE leash=Surface(name=Task=132)/@0x44d14 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0},{WCT{android.window.IWindowContainerToken$Stub$Proxy@f632680} m=TO_BACK f=SHOW_WALLPAPER leash=Surface(name=Task=1)/@0x2c919bd sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0}]}
+12-09 09:38:14.466   904   944 V WindowManagerShell:  Checking filter Pair{{types=[] flags=0x0] notFlags=0x0 checks=[{atype=dream independent=true modes=[OPEN,TO_FRONT] flags=NONE mustBeTask=false order=ANY topActivity=null},{atype=home independent=true modes=[CLOSE,TO_BACK] flags=NONE mustBeTask=false order=ANY topActivity=null}]} RemoteTransition { remoteTransition = android.window.IRemoteTransition$Stub$Proxy@d1458db, appThread = android.app.IApplicationThread$Stub$Proxy@91ebf78, debugName = LauncherToDream }}
+12-09 09:38:14.467   904   944 V WindowManagerShell:  Checking filter Pair{{types=[] flags=0x0] notFlags=0x100 checks=[{atype=home independent=true modes=[OPEN,TO_FRONT] flags=NONE mustBeTask=false order=TOP topActivity=ComponentInfo{com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity}},{atype=standard independent=true modes=[CLOSE,TO_BACK] flags=NONE mustBeTask=false order=ANY topActivity=null}]} RemoteTransition { remoteTransition = android.window.IRemoteTransition$Stub$Proxy@f3e4651, appThread = android.app.IApplicationThread$Stub$Proxy@a96ceb6, debugName = QuickstepLaunchHome }}
+12-09 09:38:14.467   904   944 V WindowManagerShell:  Delegate animation for #196 to null
+12-09 09:38:14.467   904   944 V WindowManagerShell:  try handler com.android.wm.shell.transition.DefaultTransitionHandler@cae48a9
+12-09 09:38:14.467   904   944 V WindowManagerShell: start default transition animation, info = {id=196 t=OPEN f=0x0 trk=0 r=[0@Point(0, 0)] c=[{WCT{android.window.IWindowContainerToken$Stub$Proxy@56d5703} m=OPEN f=NONE leash=Surface(name=Task=132)/@0x44d14 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0},{WCT{android.window.IWindowContainerToken$Stub$Proxy@f632680} m=TO_BACK f=SHOW_WALLPAPER leash=Surface(name=Task=1)/@0x2c919bd sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0}]}
+12-09 09:38:14.468   904   944 V WindowManagerShell: loadAnimation: anim=android.view.animation.AnimationSet@5afe0fe animAttr=0x13 type=OPEN isEntrance=false
+12-09 09:38:14.479   904   944 V WindowManagerShell: loadAnimation: anim=android.view.animation.AnimationSet@1a50f0a animAttr=0x12 type=OPEN isEntrance=true
+12-09 09:38:14.480   904   944 V WindowManagerShell:  animated by com.android.wm.shell.transition.DefaultTransitionHandler@cae48a9
+12-09 09:38:14.482   548   629 D CompatibilityChangeReporter: Compat change id reported: 265195908; UID 10204; state: ENABLED
+12-09 09:38:14.511   904   944 V WindowManagerShell: Transition animation finished (aborted=false), notifying core (#196)android.os.BinderProxy@2b9f677@0
+12-09 09:38:14.512   548   557 I system_server: Background concurrent copying GC freed 255294(11MB) AllocSpace objects, 20(400KB) LOS objects, 45% free, 28MB/52MB, paused 1.260ms,958us total 480.518ms
+12-09 09:38:14.529   904   944 V WindowManagerShell: Track 0 became idle
+12-09 09:38:14.529   904   944 V WindowManagerShell: All active transition animations finished
+12-09 09:38:14.534   548   567 V WindowManager: Finish Transition #196: created at 12-09 09:38:14.283 collect-started=0.048ms request-sent=33.533ms started=72.664ms ready=173.252ms sent=175.892ms finished=232.574ms
+12-09 09:38:14.559 10371 10371 D CompatibilityChangeReporter: Compat change id reported: 171979766; UID 10204; state: ENABLED
+12-09 09:38:14.562 10371 10371 D CompatibilityChangeReporter: Compat change id reported: 242716250; UID 10204; state: ENABLED
+12-09 09:38:14.563  1700  1700 W MediaProvider: WorkProfileOwnerApps cache is empty
+12-09 09:38:14.566   904   904 D ControlsListingControllerImpl: ServiceConfig reloaded, count: 0
+12-09 09:38:14.569   548  1759 D CompatibilityChangeReporter: Compat change id reported: 170503758; UID 10204; state: ENABLED
+12-09 09:38:14.571  1774  1774 I GsaVoiceInteractionSrv: O received Intent { act=android.intent.action.PACKAGE_REMOVED dat=package: flg=0x4000010 (has extras) }
+12-09 09:38:14.571   904   904 D ControlsListingControllerImpl: ServiceConfig reloaded, count: 0
+12-09 09:38:14.574   904   904 D ControlsListingControllerImpl: ServiceConfig reloaded, count: 0
+12-09 09:38:14.584  1774  1774 I GsaVoiceInteractionSrv: O received Intent { act=android.intent.action.PACKAGE_ADDED dat=package: flg=0x4000010 (has extras) }
+12-09 09:38:14.585 10371 10371 I athon.signumpdf: Failed to add image file: Failed to find OatDexFile for DexFile /data/app/~~lFelYpsZYeXmELiffNZvIw==/io.github.karlagathon.signumpdf-8TbIhi31FX-8ymKPrCMobg==/base.apk (canonical path /data/app/~~lFelYpsZYeXmELiffNZvIw==/io.github.karlagathon.signumpdf-8TbIhi31FX-8ymKPrCMobg==/base.apk) in OatFile /data/app/~~Oc9wQo0e9tXABEFcF-oLqQ==/io.github.karlagathon.signumpdf-hz6p5zaN7CRssG1YgxDifw==/oat/x86_64/base.odex
+12-09 09:38:14.586 10371 10371 D nativeloader: Configuring clns-6 for other apk /data/app/~~Oc9wQo0e9tXABEFcF-oLqQ==/io.github.karlagathon.signumpdf-hz6p5zaN7CRssG1YgxDifw==/base.apk. target_sdk_version=35, uses_libraries=, library_path=/data/app/~~Oc9wQo0e9tXABEFcF-oLqQ==/io.github.karlagathon.signumpdf-hz6p5zaN7CRssG1YgxDifw==/lib/x86_64:/data/app/~~Oc9wQo0e9tXABEFcF-oLqQ==/io.github.karlagathon.signumpdf-hz6p5zaN7CRssG1YgxDifw==/base.apk!/lib/x86_64, permitted_path=/data:/mnt/expand:/data/user/0/io.github.karlagathon.signumpdf
+12-09 09:38:14.587  1774  1774 I GsaVoiceInteractionSrv: O received Intent { act=android.intent.action.PACKAGE_REPLACED dat=package: flg=0x4000010 (has extras) }
+12-09 09:38:14.599 10371 10371 V GraphicsEnvironment: Currently set values for:
+12-09 09:38:14.599 10371 10371 V GraphicsEnvironment:   angle_gl_driver_selection_pkgs=[]
+12-09 09:38:14.599 10371 10371 V GraphicsEnvironment:   angle_gl_driver_selection_values=[]
+12-09 09:38:14.600 10371 10371 V GraphicsEnvironment: ANGLE GameManagerService for io.github.karlagathon.signumpdf: false
+12-09 09:38:14.600 10371 10371 V GraphicsEnvironment: io.github.karlagathon.signumpdf is not listed in per-application setting
+12-09 09:38:14.600 10371 10371 V GraphicsEnvironment: Neither updatable production driver nor prerelease driver is supported.
+12-09 09:38:14.617  1716  1716 I AiAiEcho: AppFetcherImpl onPackageChanged io.github.karlagathon.signumpdf.
+12-09 09:38:14.619  1716  7883 I AiAiEcho: AppIndexer Package:[io.github.karlagathon.signumpdf] UserProfile:[0] Enabled:[true].
+12-09 09:38:14.619  1716  7883 I AiAiEcho: AppFetcherImplV2 updateApps package:[io.github.karlagathon.signumpdf], userId:[0], reason:[package is updated.].
+12-09 09:38:14.622   548  2170 D ActivityManager: sync unfroze 1599 com.google.android.apps.wellbeing for 7
+12-09 09:38:14.680   548  2295 I ActivityManager: Flag disabled. Ignoring finishAttachApplication from uid: 10204. pid: 10371
+12-09 09:38:14.709 10371 10396 D libEGL  : loaded /vendor/lib64/egl/libEGL_emulation.so
+12-09 09:38:14.710 10371 10396 D libEGL  : loaded /vendor/lib64/egl/libGLESv1_CM_emulation.so
+12-09 09:38:14.711 10371 10396 D libEGL  : loaded /vendor/lib64/egl/libGLESv2_emulation.so
+12-09 09:38:14.767 10371 10371 D CompatibilityChangeReporter: Compat change id reported: 237531167; UID 10204; state: DISABLED
+12-09 09:38:14.769 10371 10371 W OpenGLRenderer: Unknown dataspace 0
+12-09 09:38:14.812  6739 10406 I Auth    : [SupervisedAccountIntentOperation] onHandleIntent(): android.intent.action.PACKAGE_ADDED
+12-09 09:38:14.818   548   562 D CompatibilityChangeReporter: Compat change id reported: 161252188; UID 10204; state: DISABLED
+12-09 09:38:14.822  6667 10411 I Fitness : FitCleanupIntentOperation received Intent android.intent.action.PACKAGE_REMOVED [CONTEXT service_id=17 ]
+12-09 09:38:14.830  6667 10410 I ProximityAuth: [RecentAppsMediator] Package added: (user=UserHandle{0}) io.github.karlagathon.signumpdf
+12-09 09:38:14.849  6739  6739 D BoundBrokerSvc: onBind: Intent { act=com.google.android.gms.common.BIND_SHARED_PREFS pkg=com.google.android.gms }
+12-09 09:38:14.849  6739  6739 D BoundBrokerSvc: Loading bound service for intent: Intent { act=com.google.android.gms.common.BIND_SHARED_PREFS pkg=com.google.android.gms }
+12-09 09:38:14.858  6739 10407 W SQLiteLog: (28) double-quoted string literal: "io.github.karlagathon.signumpdf"
+12-09 09:38:14.874  6667  6706 W ChimeraUtils: Module com.google.android.gms.nearby_en missing resource null(0)
+12-09 09:38:14.883  6739  6739 D BoundBrokerSvc: onUnbind: Intent { act=com.google.android.gms.common.BIND_SHARED_PREFS pkg=com.google.android.gms }
+12-09 09:38:14.887   548  2219 W PackageConfigPersister: App-specific configuration not found for packageName: io.github.karlagathon.signumpdf and userId: 0
+12-09 09:38:14.896  6667  6706 W ChimeraUtils: Module com.google.android.gms.nearby_en missing resource null(0)
+12-09 09:38:14.900 10371 10371 W WindowOnBackDispatcher: OnBackInvokedCallback is not enabled for the application.
+12-09 09:38:14.900 10371 10371 W WindowOnBackDispatcher: Set 'android:enableOnBackInvokedCallback="true"' in the application manifest.
+12-09 09:38:14.909   548  2066 D CoreBackPreview: Window{617ee1 u0 io.github.karlagathon.signumpdf/io.github.karlagathon.signumpdf.MainActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@706d53d, mPriority=0, mIsAnimationCallback=false}
+12-09 09:38:14.939 10371 10394 W OpenGLRenderer: Failed to initialize 101010-2 format, error = EGL_SUCCESS
+12-09 09:38:14.963   158   158 I hwservicemanager: getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device VINTF manifest.
+12-09 09:38:14.963 10371 10394 I Gralloc4: mapper 4.x is not supported
+12-09 09:38:14.938     0     0 I servicemanager: Could not find android.hardware.graphics.allocator.IAllocator/default in the VINTF manifest.
+12-09 09:38:15.049  6739  6817 I Icing   : IndexChimeraService.getServiceInterface callingPackage=com.google.android.gms componentName=AppsCorpus serviceId=36
+12-09 09:38:15.081  6739  6739 D BoundBrokerSvc: onBind: Intent { act=com.google.android.gms.feedback.internal.IFeedbackService dat=chimera-action:/... cmp=com.google.android.gms/.chimera.GmsBoundBrokerService }
+12-09 09:38:15.081  6739  6739 D BoundBrokerSvc: Loading bound service for intent: Intent { act=com.google.android.gms.feedback.internal.IFeedbackService dat=chimera-action:/... cmp=com.google.android.gms/.chimera.GmsBoundBrokerService }
+12-09 09:38:15.104  6667  6667 D BoundBrokerSvc: onBind: Intent { act=com.google.android.gms.icing.LIGHTWEIGHT_INDEX_SERVICE dat=chimera-action:/... cmp=com.google.android.gms/.chimera.PersistentApiService }
+12-09 09:38:15.105  6667  6667 D BoundBrokerSvc: Loading bound service for intent: Intent { act=com.google.android.gms.icing.LIGHTWEIGHT_INDEX_SERVICE dat=chimera-action:/... cmp=com.google.android.gms/.chimera.PersistentApiService }
+12-09 09:38:15.110   904   956 W WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=falsecallback=android.view.ViewRootImpl$$ExternalSyntheticLambda17@ce30f05
+12-09 09:38:15.112   548  1759 D CoreBackPreview: Window{1345beb u0 Splash Screen io.github.karlagathon.signumpdf EXITING}: Setting back callback null
+12-09 09:38:15.114   548   619 W InputManager-JNI: Input channel object '1345beb Splash Screen io.github.karlagathon.signumpdf (client)' was disposed without first being removed with the input manager!
+12-09 09:38:15.157  6739 10160 I Icing   : Usage reports ok 1, Failed Usage reports 0, indexed 0, rejected 0
+12-09 09:38:15.192   548  1759 D CoreBackPreview: Window{72cf3fc u0 io.github.karlagathon.signumpdf/io.github.karlagathon.signumpdf.MainActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@b629719, mPriority=0, mIsAnimationCallback=false}
+12-09 09:38:15.209  6739  6817 I Icing   : IndexChimeraService.getServiceInterface callingPackage=com.google.android.gms componentName=null serviceId=30
+12-09 09:38:15.243  6739 10160 I Icing   : Usage reports ok 0, Failed Usage reports 0, indexed 0, rejected 0
+12-09 09:38:15.243  6739 10160 I Icing   : Indexing com.google.android.gms-apps from com.google.android.gms
+12-09 09:38:15.251  6739 10160 I Icing   : Indexing done com.google.android.gms-apps
+12-09 09:38:15.252  6739 10160 I Icing   : Indexing com.google.android.gms-apps from com.google.android.gms
+12-09 09:38:15.254  6739 10160 I Icing   : Indexing done com.google.android.gms-apps
+12-09 09:38:15.764 10371 10387 I OpenGLRenderer: Davey! duration=932ms; Flags=1, FrameTimelineVsyncId=105950, IntendedVsync=841814635252, Vsync=842064635242, InputEventId=0, HandleInputStart=842072547300, AnimationStart=842072574200, PerformTraversalsStart=842072613900, DrawStart=842277659000, FrameDeadline=841831301918, FrameInterval=842072319700, FrameStartTime=16666666, SyncQueued=842313985500, SyncStart=842316283900, IssueDrawCommandsStart=842316828300, SwapBuffers=842685938200, FrameCompleted=842749621800, DequeueBufferDuration=51600, QueueBufferDuration=376000, GpuCompleted=842749621800, SwapBuffersCompleted=842745251400, DisplayPresentTime=0, CommandSubmissionCompleted=842685938200, 
+12-09 09:38:15.767 10371 10371 I Choreographer: Skipped 41 frames!  The application may be doing too much work on its main thread.
+12-09 09:38:15.782  1217  2403 D OneSearchSuggestProvider: Shut down the binder channel
+12-09 09:38:15.783 10371 10387 I OpenGLRenderer: Davey! duration=949ms; Flags=1, FrameTimelineVsyncId=105950, IntendedVsync=841814635252, Vsync=842064635242, InputEventId=0, HandleInputStart=842072547300, AnimationStart=842072574200, PerformTraversalsStart=842072613900, DrawStart=842748037700, FrameDeadline=842097968574, FrameInterval=842072319700, FrameStartTime=16666666, SyncQueued=842748105700, SyncStart=842749707300, IssueDrawCommandsStart=842749816200, SwapBuffers=842750682400, FrameCompleted=842765653100, DequeueBufferDuration=40600, QueueBufferDuration=1071800, GpuCompleted=842765653100, SwapBuffersCompleted=842763280100, DisplayPresentTime=0, CommandSubmissionCompleted=842750682400, 
+12-09 09:38:15.783  1217  2942 I IPCThreadState: oneway function results for code 2 on binder at 0x710dcd4ea2f0 will be dropped but finished with status UNKNOWN_TRANSACTION
+12-09 09:38:15.787   548   567 I ActivityTaskManager: Displayed io.github.karlagathon.signumpdf/.MainActivity for user 0: +1s482ms
+12-09 09:38:15.792  1217  1252 I ImeTracker: com.google.android.apps.nexuslauncher:c07ff1c9: onRequestHide at ORIGIN_CLIENT_HIDE_SOFT_INPUT reason HIDE_SOFT_INPUT
+12-09 09:38:15.794   548  2219 I ImeTracker: com.google.android.apps.nexuslauncher:c07ff1c9: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-09 09:38:15.819  1867  3288 I PBSessionCacheImpl: Deleted sessionId[8212949640952443] from persistence.
+12-09 09:38:15.841   548  2219 D CompatibilityChangeReporter: Compat change id reported: 214016041; UID 10204; state: ENABLED
+12-09 09:38:15.842   548  2219 I ImeTracker: io.github.karlagathon.signumpdf:ff2ccb1f: onRequestHide at ORIGIN_SERVER_HIDE_INPUT reason HIDE_UNSPECIFIED_WINDOW
+12-09 09:38:15.842   548  2219 I ImeTracker: io.github.karlagathon.signumpdf:ff2ccb1f: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-09 09:38:15.846  1867  3112 W SearchServiceCore: Abort, client detached.
+12-09 09:38:15.868  1573  1573 I GoogleInputMethodService: GoogleInputMethodService.onFinishInput():3227 
+12-09 09:38:15.870  1573  1573 I GoogleInputMethodService: GoogleInputMethodService.updateDeviceLockedStatus():2087 repeatCheckTimes = 0, unlocked = true
+12-09 09:38:15.870  1573  1573 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=io.github.karlagathon.signumpdf fieldId=0 fieldName=null extras=null}, false)
+12-09 09:38:15.870  1573  1573 I GoogleInputMethodService: GoogleInputMethodService.shouldHideHeaderOnInitialState():4008 ShouldHideHeaderOnInitialState = false
+12-09 09:38:15.871  1573  1573 I GoogleInputMethodService: GoogleInputMethodService.updateDeviceLockedStatus():2087 repeatCheckTimes = 2, unlocked = true
+12-09 09:38:15.873  1106  1466 D BtGatt.ScanManager: uid 10130 isForeground true scanMode -1
+12-09 09:38:15.873  1106  1466 D BtGatt.ScanManager: uid 10130 isForeground true scanMode -1
+12-09 09:38:15.877  6667  7295 I FontLog : Received query Noto Color Emoji Compat, URI content://com.google.android.gms.fonts [CONTEXT service_id=132 ]
+12-09 09:38:15.878  6667  7295 I FontLog : Query [emojicompat-emoji-font] resolved to {Noto Color Emoji Compat, wdth 100.0, wght 400, ital 0.0, bestEffort false} [CONTEXT service_id=132 ]
+12-09 09:38:15.880  6667  7295 I FontLog : Fetch {Noto Color Emoji Compat, wdth 100.0, wght 400, ital 0.0, bestEffort false} end status Status{statusCode=SUCCESS, resolution=null} [CONTEXT service_id=132 ]
+12-09 09:38:15.882  6667  7295 I FontLog : Pulling font file for id = 27, cache size = 7 [CONTEXT service_id=132 ]
+12-09 09:38:15.889  1106  1466 D BtGatt.ScanManager: uid 10130 isForeground true scanMode -1
+12-09 09:38:15.889  1106  1466 D BtGatt.ScanManager: uid 10130 isForeground true scanMode -1
+12-09 09:38:15.892  6667  6679 I FontLog : Pulling font file for id = 27, cache size = 7 [CONTEXT service_id=132 ]
+12-09 09:38:16.893   548  4174 E TaskPersister: File error accessing recents directory (directory doesn't exist?).
+12-09 09:38:18.574   548   637 D ActivityManager: freezing 1841 com.google.android.apps.youtube.music
+12-09 09:38:18.575   548   637 D ActivityManager: freezing 6877 com.google.android.gms.ui
+12-09 09:38:18.576   548   637 D ActivityManager: freezing 4585 com.google.android.projection.gearhead:shared
+12-09 09:38:18.576   548   637 D ActivityManager: freezing 5989 com.google.android.settings.intelligence
+12-09 09:38:18.578   548   637 D ActivityManager: freezing 7754 com.android.externalstorage
+12-09 09:38:18.578   548   637 D ActivityManager: freezing 1719 com.google.process.gservices
+12-09 09:38:18.579   548   637 D ActivityManager: freezing 3030 com.android.chrome
+12-09 09:38:18.580   548   637 D ActivityManager: freezing 1961 android.process.media
+12-09 09:38:18.581   548   637 D ActivityManager: freezing 1842 android.process.acore
+12-09 09:38:18.582   548   637 D ActivityManager: freezing 4062 com.google.android.documentsui
+12-09 09:38:18.585 10350 10352 I AidlLazyServiceRegistrar: Process has 0 (of 1 available) client(s) in use after notification artd has clients: 0
+12-09 09:38:18.585 10350 10352 I AidlLazyServiceRegistrar: Trying to shut down the service. No clients in use for any service in process.
+12-09 09:38:18.587 10350 10352 I AidlLazyServiceRegistrar: Unregistered all clients and exiting
+12-09 09:38:18.560     0     0 I servicemanager: Notifying artd they don't (previously: do) have clients when we now have no record of a client
+12-09 09:38:18.562     0     0 I servicemanager: Unregistering artd
+12-09 09:38:18.562     0     0 I BpBinder: onLastStrongRef automatically unlinking death recipients:
+12-09 09:38:18.567     0     0 I init    : Service 'artd' (pid 10350) exited with status 0 oneshot service took 5.966000 seconds in background
+12-09 09:38:18.567     0     0 I init    : Sending signal 9 to service 'artd' (pid 10350) process group...
+12-09 09:38:18.568     0     0 I libprocessgroup: Successfully killed process cgroup uid 1082 pid 10350 in 0ms
+12-09 09:38:19.914 10371 10426 D ProfileInstaller: Installing profile for io.github.karlagathon.signumpdf
+12-09 09:38:20.603   904   904 D StatusBarIconController: ignoring old pipeline callbacks, because the new mobile icons are enabled
+12-09 09:38:20.909  6739 10428 I ChimeraConfigurator: Starting update, reason: 4 urgentFeatures: vision.ocr:-1
+12-09 09:38:20.946  6739 10428 I ChimeraConfigurator: Detected pending changes for urgent request: [vision.ocr]. Pending module sets: container:2318189190800+mlkit.ocr.common,tflite_dynamite:2640104055100800+tflite_dynamite,vision_ocr:2316024025100000+vision.ocr
+12-09 09:38:20.960  6739 10428 I GmsDebugLogger: [73] 1801
+12-09 09:38:20.966  6667 10108 V NFC     : this device does not have NFC support
+12-09 09:38:20.967  6667 10107 I NetworkScheduler.Stats: Task com.google.android.gms/com.google.android.gms.tapandpay.gcmtask.TapAndPayGcmTaskService started execution. cause:4 exec_start_elapsed_seconds: 847 [CONTEXT service_id=218 ]
+12-09 09:38:20.967  6667 10108 W TapAndPay: NfcAdapter is null while obtaining CardEmulation instance. [CONTEXT service_id=79 ]
+12-09 09:38:20.967  6667 10108 W TapAndPay: java.lang.NullPointerException: NfcAdapter is null
+12-09 09:38:20.967  6667 10108 W TapAndPay: 	at android.nfc.cardemulation.CardEmulation.getInstance(CardEmulation.java:152)
+12-09 09:38:20.967  6667 10108 W TapAndPay: 	at cdoy.<init>(:com.google.android.gms@231818047@23.18.18 (190800-535401451):0)
+12-09 09:38:20.967  6667 10108 W TapAndPay: 	at com.google.android.gms.tapandpay.hce.task.TapAndPayAidRegistrationTaskOperation.a(:com.google.android.gms@231818047@23.18.18 (190800-535401451):5)
+12-09 09:38:20.967  6667 10108 W TapAndPay: 	at com.google.android.gms.tapandpay.gcmtask.TapAndPayGcmTaskChimeraService.a(:com.google.android.gms@231818047@23.18.18 (190800-535401451):4)
+12-09 09:38:20.967  6667 10108 W TapAndPay: 	at avzs.call(:com.google.android.gms@231818047@23.18.18 (190800-535401451):4)
+12-09 09:38:20.967  6667 10108 W TapAndPay: 	at java.util.concurrent.FutureTask.run(FutureTask.java:264)
+12-09 09:38:20.967  6667 10108 W TapAndPay: 	at aced.c(:com.google.android.gms@231818047@23.18.18 (190800-535401451):6)
+12-09 09:38:20.967  6667 10108 W TapAndPay: 	at aced.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):7)
+12-09 09:38:20.967  6667 10108 W TapAndPay: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-09 09:38:20.967  6667 10108 W TapAndPay: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-09 09:38:20.967  6667 10108 W TapAndPay: 	at acjn.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):0)
+12-09 09:38:20.967  6667 10108 W TapAndPay: 	at java.lang.Thread.run(Thread.java:1012)
+12-09 09:38:20.969  6667 10107 I NetworkScheduler.Stats: Task com.google.android.gms/com.google.android.gms.auth.account.be.legacy.AuthCronService started execution. cause:4 exec_start_elapsed_seconds: 847 [CONTEXT service_id=218 ]
+12-09 09:38:20.970  6739 10428 W ZappDownloader: No successful module downloads for requested features [vision.ocr].
+12-09 09:38:20.971  6739 10428 I GmsDebugLogger: [30] [VisionOcrDynamite.integ:231602402100000],[TfliteDynamiteDynamite.integ:264010405100800],[MlkitOcrCommon.optional:231818100800]
+12-09 09:38:20.979  6667 10107 I NetworkScheduler.Stats: Task com.google.android.gms/com.google.android.gms.tapandpay.gcmtask.TapAndPayGcmTaskService finished executing. cause:4 result: 3 elapsed_millis: 65 uptime_millis: 65 exec_start_elapsed_seconds: 847 [CONTEXT service_id=218 ]
+12-09 09:38:21.006   548  2295 D CompatibilityChangeReporter: Compat change id reported: 135634846; UID 10130; state: DISABLED
+12-09 09:38:21.007   548   580 D CompatibilityChangeReporter: Compat change id reported: 143937733; UID 10130; state: ENABLED
+12-09 09:38:21.011  6739 10428 W ChimeraConfigService: Retry attempt was throttled. [CONTEXT service_id=264 ]
+12-09 09:38:21.011  6739 10428 I GmsDebugLogger: [83] 1 [vision.ocr]
+12-09 09:38:21.013   361   361 D Zygote  : Forked child process 10430
+12-09 09:38:21.017  6739 10397 W Vision  : Request for optional module download of ocr failed. Request again.
+12-09 09:38:21.017  6739 10397 W Vision  : Would have logged:
+12-09 09:38:21.017  6739 10397 W Vision  : # dsae@37884fe7
+12-09 09:38:21.017  6739 10397 I Vision  : Schedule retrying download ocr at 848017 with backoff 320 seconds
+12-09 09:38:21.022   548   580 I ActivityManager: Start proc 10430:com.google.android.gms.unstable/u0a130 for service {com.google.android.gms/com.google.android.gms.droidguard.DroidGuardService}
+12-09 09:38:21.049 10430 10430 I id.gms.unstable: Using CollectorTypeCC GC.
+12-09 09:38:21.050 10430 10430 W id.gms.unstable: Unexpected CPU variant for x86: x86_64.
+12-09 09:38:21.050 10430 10430 W id.gms.unstable: Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, tremont, kabylake, default
+12-09 09:38:21.054 10430 10430 E id.gms.unstable: Not starting debugger since process cannot load the jdwp agent.
+12-09 09:38:21.062   548  1759 D CompatibilityChangeReporter: Compat change id reported: 168419799; UID 10130; state: DISABLED
+12-09 09:38:21.062   548  1759 D CompatibilityChangeReporter: Compat change id reported: 273564678; UID 10130; state: DISABLED
+12-09 09:38:21.101 10430 10430 D CompatibilityChangeReporter: Compat change id reported: 171979766; UID 10130; state: ENABLED
+12-09 09:38:21.102 10430 10430 D CompatibilityChangeReporter: Compat change id reported: 242716250; UID 10130; state: DISABLED
+12-09 09:38:21.105   548  1759 D CompatibilityChangeReporter: Compat change id reported: 170503758; UID 10130; state: ENABLED
+12-09 09:38:21.111 10430 10430 D nativeloader: Configuring clns-6 for other apk /system/framework/org.apache.http.legacy.jar. target_sdk_version=33, uses_libraries=ALL, library_path=/product/priv-app/PrebuiltGmsCore/lib/x86_64:/product/priv-app/PrebuiltGmsCore/PrebuiltGmsCore.apk!/lib/x86_64, permitted_path=/data:/mnt/expand:/data/user/0/com.google.android.gms
+12-09 09:38:21.114 10430 10430 D nativeloader: Configuring clns-7 for other apk /system/framework/com.android.media.remotedisplay.jar. target_sdk_version=33, uses_libraries=ALL, library_path=/product/priv-app/PrebuiltGmsCore/lib/x86_64:/product/priv-app/PrebuiltGmsCore/PrebuiltGmsCore.apk!/lib/x86_64, permitted_path=/data:/mnt/expand:/data/user/0/com.google.android.gms
+12-09 09:38:21.115 10430 10430 D nativeloader: Configuring clns-8 for other apk /system/framework/com.android.location.provider.jar. target_sdk_version=33, uses_libraries=ALL, library_path=/product/priv-app/PrebuiltGmsCore/lib/x86_64:/product/priv-app/PrebuiltGmsCore/PrebuiltGmsCore.apk!/lib/x86_64, permitted_path=/data:/mnt/expand:/data/user/0/com.google.android.gms
+12-09 09:38:21.116 10430 10430 D ApplicationLoaders: Returning zygote-cached class loader: /system_ext/framework/androidx.window.extensions.jar
+12-09 09:38:21.116 10430 10430 D ApplicationLoaders: Returning zygote-cached class loader: /system_ext/framework/androidx.window.sidecar.jar
+12-09 09:38:21.148 10430 10430 D nativeloader: InitLlndkLibrariesProduct: libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libRS.so:libandroid_net.so:libbinder_ndk.so:libc.so:libcgrouprc.so:libclang_rt.asan-x86_64-android.so:libcom.android.tethering.connectivity_native.so:libdl.so:libft2.so:liblog.so:libm.so:libmediandk.so:libnativewindow.so:libneuralnetworks.so:libselinux.so:libsync.so:libvndksupport.so:libvulkan.so
+12-09 09:38:21.148 10430 10430 D nativeloader: Configuring product-clns-9 for unbundled product apk /product/priv-app/PrebuiltGmsCore/PrebuiltGmsCore.apk. target_sdk_version=33, uses_libraries=, library_path=/product/priv-app/PrebuiltGmsCore/lib/x86_64:/product/priv-app/PrebuiltGmsCore/PrebuiltGmsCore.apk!/lib/x86_64:/product/lib64:/system/product/lib64, permitted_path=/data:/mnt/expand:/data/user/0/com.google.android.gms:/product/lib64:/system/product/lib64
+12-09 09:38:21.154 10430 10430 D nativeloader: InitVndkspLibrariesProduct: android.hardware.common-V2-ndk.so:android.hardware.common.fmq-V1-ndk.so:android.hardware.graphics.allocator-V2-ndk.so:android.hardware.graphics.common-V4-ndk.so:android.hardware.graphics.common@1.0.so:android.hardware.graphics.common@1.1.so:android.hardware.graphics.common@1.2.so:android.hardware.graphics.composer3-V1-ndk.so:android.hardware.graphics.mapper@2.0.so:android.hardware.graphics.mapper@2.1.so:android.hardware.graphics.mapper@3.0.so:android.hardware.graphics.mapper@4.0.so:android.hardware.renderscript@1.0.so:android.hidl.memory.token@1.0.so:android.hidl.memory@1.0-impl.so:android.hidl.memory@1.0.so:android.hidl.safe_union@1.0.so:libRSCpuRef.so:libRSDriver.so:libRS_internal.so:libbase.so:libbcinfo.so:libblas.so:libc++.so:libcompiler_rt.so:libcutils.so:libdmabufheap.so:libgralloctypes.so:libhardware.so:libhidlbase.so:libhidlmemory.so:libion.so:libjsoncpp.so:liblzma.so:libprocessgroup.so:libunwindstack.so:libutils.so:libutilscallstack.so:libz.so
+12-09 09:38:21.161 10430 10430 V GraphicsEnvironment: Currently set values for:
+12-09 09:38:21.161 10430 10430 V GraphicsEnvironment:   angle_gl_driver_selection_pkgs=[]
+12-09 09:38:21.162 10430 10430 V GraphicsEnvironment:   angle_gl_driver_selection_values=[]
+12-09 09:38:21.162 10430 10430 V GraphicsEnvironment: ANGLE GameManagerService for com.google.android.gms: false
+12-09 09:38:21.163 10430 10430 V GraphicsEnvironment: com.google.android.gms is not listed in per-application setting
+12-09 09:38:21.163 10430 10430 V GraphicsEnvironment: Neither updatable production driver nor prerelease driver is supported.
+12-09 09:38:21.181   548  1759 D ActivityManager: sync unfroze 1719 com.google.process.gservices for 7
+12-09 09:38:21.216 10430 10430 W ProviderHelper: Unknown dynamite feature providerinstaller.dynamite
+12-09 09:38:21.217 10430 10430 I DynamiteModule: Considering local module com.google.android.gms.providerinstaller.dynamite:1 and remote module com.google.android.gms.providerinstaller.dynamite:0
+12-09 09:38:21.217 10430 10430 I DynamiteModule: Selected local version of com.google.android.gms.providerinstaller.dynamite
+12-09 09:38:21.219 10430 10430 V NativeCrypto: Registering com/google/android/gms/org/conscrypt/NativeCrypto's 295 native methods...
+12-09 09:38:21.226 10430 10430 I ProviderInstaller: Installed default security provider GmsCore_OpenSSL
+12-09 09:38:21.244 10430 10458 I Watchcat: Started
+12-09 09:38:21.245 10430 10430 D CompatibilityChangeReporter: Compat change id reported: 183155436; UID 10130; state: ENABLED
+12-09 09:38:21.245 10430 10430 I GmsApplication: [gms_startup_benchmark] Static start time (ms): 848166, Startup latency (ms): 78, Is system user: true
+12-09 09:38:21.246 10430 10430 I cuir    : Primes not initialized, returning default (no-op) Primes instance which will ignore all calls. Please call Primes.initialize(...) before using any Primes API.
+12-09 09:38:21.247   548  2066 I ActivityManager: Flag disabled. Ignoring finishAttachApplication from uid: 10130. pid: 10430
+12-09 09:38:21.253 10430 10458 I GMS_MM_Logger: Start time: 70901
+12-09 09:38:21.254 10430 10458 I GMS_MM_Logger: Started.
+12-09 09:38:21.346 10430 10444 D nativeloader: Configuring clns-10 for other apk . target_sdk_version=33, uses_libraries=ALL, library_path=, permitted_path=/data:/mnt/expand
+12-09 09:38:21.383 10430 10444 W libc    : Access denied finding property "persist.adb.tls_server.enable"
+12-09 09:38:21.383 10430 10444 W libc    : Access denied finding property "service.adb.tls.port"
+12-09 09:38:21.380 10430 10430 W binder:10430_3: type=1400 audit(0.0:210): avc:  denied  { read } for  name="u:object_r:system_adbd_prop:s0" dev="tmpfs" ino=292 scontext=u:r:gmscore_app:s0:c512,c768 tcontext=u:object_r:system_adbd_prop:s0 tclass=file permissive=0 app=com.google.android.gms
+12-09 09:38:21.380 10430 10430 W binder:10430_3: type=1400 audit(0.0:211): avc:  denied  { read } for  name="u:object_r:adbd_prop:s0" dev="tmpfs" ino=60 scontext=u:r:gmscore_app:s0:c512,c768 tcontext=u:object_r:adbd_prop:s0 tclass=file permissive=0 app=com.google.android.gms
+12-09 09:38:21.408   360 10465 I resolv  : GetAddrInfoHandler::run: {100 786532 100 983140 10130 0}
+12-09 09:38:21.409 10430 10444 D TrafficStats: tagSocket(90) with statsTag=0x1809, statsUid=-1
+12-09 09:38:21.429  6667  6706 W GmsUrlRequestImpl: Content-Type header is overwritten.
+12-09 09:38:21.433   360 10467 I resolv  : GetAddrInfoHandler::run: {100 786532 100 983140 10130 0}
+12-09 09:38:21.435   360 10469 I resolv  : res_nmkquery: (QUERY, IN, A)
+12-09 09:38:21.435   360 10468 I resolv  : res_nmkquery: (QUERY, IN, AAAA)
+12-09 09:38:21.467   360 10469 I resolv  : res_nsend: used send_dg 104 terrno: 0
+12-09 09:38:21.467   360 10468 I resolv  : res_nsend: used send_dg 152 terrno: 0
+12-09 09:38:21.467   360 10468 I resolv  : doQuery: rcode=0, ancount=4, return value=152
+12-09 09:38:21.468   360 10469 I resolv  : doQuery: rcode=0, ancount=4, return value=104
+12-09 09:38:21.470  6667  6922 D TrafficStats: tagSocket(250) with statsTag=0x401, statsUid=10130
+12-09 09:38:21.896   904   904 D StatusBarIconController: ignoring old pipeline callback because the new wifi icon is enabled
+12-09 09:38:21.901  1106  1466 D BtGatt.ScanManager: uid 10130 isForeground true scanMode -1
+12-09 09:38:21.901  1106  1466 D BtGatt.ScanManager: uid 10130 isForeground true scanMode -1
+12-09 09:38:21.992  6667  6706 W GLSUser : [AppCertManager] Exception while requesting key: 
+12-09 09:38:21.992  6667  6706 W GLSUser : java.util.concurrent.ExecutionException: avvw: Parse Proto Exception.
+12-09 09:38:21.992  6667  6706 W GLSUser : 	at dlnv.s(:com.google.android.gms@231818047@23.18.18 (190800-535401451):3)
+12-09 09:38:21.992  6667  6706 W GLSUser : 	at dlnv.get(:com.google.android.gms@231818047@23.18.18 (190800-535401451):7)
+12-09 09:38:21.992  6667  6706 W GLSUser : 	at oub.b(:com.google.android.gms@231818047@23.18.18 (190800-535401451):78)
+12-09 09:38:21.992  6667  6706 W GLSUser : 	at otz.b(:com.google.android.gms@231818047@23.18.18 (190800-535401451):4)
+12-09 09:38:21.992  6667  6706 W GLSUser : 	at otu.a(:com.google.android.gms@231818047@23.18.18 (190800-535401451):0)
+12-09 09:38:21.992  6667  6706 W GLSUser : 	at otx.a(:com.google.android.gms@231818047@23.18.18 (190800-535401451):6)
+12-09 09:38:21.992  6667  6706 W GLSUser : 	at lzq.call(:com.google.android.gms@231818047@23.18.18 (190800-535401451):14)
+12-09 09:38:21.992  6667  6706 W GLSUser : 	at java.util.concurrent.FutureTask.run(FutureTask.java:264)
+12-09 09:38:21.992  6667  6706 W GLSUser : 	at aced.c(:com.google.android.gms@231818047@23.18.18 (190800-535401451):6)
+12-09 09:38:21.992  6667  6706 W GLSUser : 	at aced.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):7)
+12-09 09:38:21.992  6667  6706 W GLSUser : 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-09 09:38:21.992  6667  6706 W GLSUser : 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-09 09:38:21.992  6667  6706 W GLSUser : 	at acjn.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):0)
+12-09 09:38:21.992  6667  6706 W GLSUser : 	at java.lang.Thread.run(Thread.java:1012)
+12-09 09:38:21.992  6667  6706 W GLSUser : Caused by: avvw: Parse Proto Exception.
+12-09 09:38:21.992  6667  6706 W GLSUser : 	at avwn.f(:com.google.android.gms@231818047@23.18.18 (190800-535401451):5)
+12-09 09:38:21.992  6667  6706 W GLSUser : 	at avxk.onSucceeded(:com.google.android.gms@231818047@23.18.18 (190800-535401451):0)
+12-09 09:38:21.992  6667  6706 W GLSUser : 	at jf.onSucceeded(:com.google.android.gms.dynamite_cronetdynamite@231818047@23.18.18 (190800-0):0)
+12-09 09:38:21.992  6667  6706 W GLSUser : 	at ie.run(:com.google.android.gms.dynamite_cronetdynamite@231818047@23.18.18 (190800-0):4)
+12-09 09:38:21.992  6667  6706 W GLSUser : 	... 6 more
+12-09 09:38:21.992  6667  6706 W GLSUser : Caused by: dzfz: Protocol message contained an invalid tag (zero).
+12-09 09:38:21.992  6667  6706 W GLSUser : 	at dzdb.k(:com.google.android.gms@231818047@23.18.18 (190800-535401451):13)
+12-09 09:38:21.992  6667  6706 W GLSUser : 	at dzha.c(:com.google.android.gms@231818047@23.18.18 (190800-535401451):47)
+12-09 09:38:21.992  6667  6706 W GLSUser : 	at dzha.h(:com.google.android.gms@231818047@23.18.18 (190800-535401451):45)
+12-09 09:38:21.992  6667  6706 W GLSUser : 	at dzfd.A(:com.google.android.gms@231818047@23.18.18 (190800-535401451):2)
+12-09 09:38:21.992  6667  6706 W GLSUser : 	at dzex.f(:com.google.android.gms@231818047@23.18.18 (190800-535401451):0)
+12-09 09:38:21.992  6667  6706 W GLSUser : 	at dzcx.d(:com.google.android.gms@231818047@23.18.18 (190800-535401451):0)
+12-09 09:38:21.992  6667  6706 W GLSUser : 	at dzcx.c(:com.google.android.gms@231818047@23.18.18 (190800-535401451):0)
+12-09 09:38:21.992  6667  6706 W GLSUser : 	at dzcx.n(:com.google.android.gms@231818047@23.18.18 (190800-535401451):0)
+12-09 09:38:21.992  6667  6706 W GLSUser : 	at avwn.h(:com.google.android.gms@231818047@23.18.18 (190800-535401451):7)
+12-09 09:38:21.992  6667  6706 W GLSUser : 	at avwn.f(:com.google.android.gms@231818047@23.18.18 (190800-535401451):1)
+12-09 09:38:21.992  6667  6706 W GLSUser : 	... 9 more
+12-09 09:38:22.001  6667 10107 I NetworkScheduler.Stats: Task com.google.android.gms/com.google.android.gms.auth.account.be.legacy.AuthCronService finished executing. cause:4 result: 3 elapsed_millis: 1060 uptime_millis: 1060 exec_start_elapsed_seconds: 847 [CONTEXT service_id=218 ]
+12-09 09:38:23.906  1573  1573 I GoogleInputMethodService: GoogleInputMethodService.onKeyDown():2444 Received KEYCODE_BACK. isAllViewsInvisible=false
+12-09 09:38:23.910   548   568 D AutofillManagerService: onBackKeyPressed()
+12-09 09:38:23.962   548   619 W ActivityTaskManager: callingPackage for (uid=2000, pid=10477) has no WPC
+12-09 09:38:23.968   904  1413 D KeyguardService: setOccluded(false)
+12-09 09:38:23.968   548   619 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=io.github.karlagathon.signumpdf/.MainActivity} with LAUNCH_SINGLE_TASK from uid 2000 (BAL_ALLOW_PERMISSION) result code=3
+12-09 09:38:23.968   904  1413 D KeyguardViewMediator: setOccluded(false)
+12-09 09:38:23.969   904   904 D KeyguardViewMediator: handleSetOccluded(false)
+12-09 09:38:23.970   904   944 D WindowManagerShell: onActivityRestartAttempt: ComponentInfo{io.github.karlagathon.signumpdf/io.github.karlagathon.signumpdf.MainActivity}
+12-09 09:38:23.974   548   570 W ProcessStats: Tracking association SourceState{8a75098 com.google.android.gms.unstable/10130 BFgs #18240} whose proc state 4 is better than process ProcessState{ae685ff com.google.process.gservices/10130 pkg=com.google.android.gsf} proc state 13 (861 skipped)
+12-09 09:38:25.816  1867  3112 I WorkerManager: dispose()
+12-09 09:38:25.819  1867  3112 W A       : Queue length for executor EventBus is now 11. Perhaps some tasks are too long, or the pool is too small.
+12-09 09:38:28.104 10483 10483 W BpBinder: Linking to death on android.gui.ISurfaceComposer but there are no threads (yet?) listening to incoming transactions. See ProcessState::startThreadPool and ProcessState::setThreadPoolMaxThreadCount. Generally you should setup the binder threadpool before other initialization steps.
+12-09 09:38:28.105 10483 10483 W ProcessState: Extra binder thread started, but 0 threads requested. Do not use *startThreadPool when zero threads are requested.
+12-09 09:38:28.119   158   158 I hwservicemanager: getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device VINTF manifest.
+12-09 09:38:28.120 10483 10484 I Gralloc4: mapper 4.x is not supported
+12-09 09:38:28.093     0     0 I servicemanager: Could not find android.hardware.graphics.allocator.IAllocator/default in the VINTF manifest.
+12-09 09:38:28.332   440   440 W /apex/com.android.adbd/bin/adbd: type=1400 audit(0.0:212): avc:  denied  { search } for  comm=73796E6320737663203238 name="oem" dev="dm-5" ino=43 scontext=u:r:adbd:s0 tcontext=u:object_r:oemfs:s0 tclass=dir permissive=0
+12-09 09:38:28.338  1700  1990 D CompatibilityChangeReporter: Compat change id reported: 183155436; UID 10182; state: ENABLED
+12-09 09:38:28.340   548  2295 D CompatibilityChangeReporter: Compat change id reported: 149924527; UID 2000; state: ENABLED
+12-09 09:38:28.341   548  2295 D CompatibilityChangeReporter: Compat change id reported: 132649864; UID 2000; state: DISABLED
+12-09 09:38:28.355  1700  1990 W MediaProvider: isAppCloneUserPair for user 0: false
+12-09 09:38:28.411  6667 10414 I NetworkScheduler.Stats: Task com.google.android.gms/com.google.android.gms.ipa.base.IpaGcmTaskService started execution. cause:9 exec_start_elapsed_seconds: 855 [CONTEXT service_id=218 ]
+12-09 09:38:28.430  6667 10107 I NetworkScheduler.Stats: Task com.google.android.gms/com.google.android.gms.ipa.base.IpaGcmTaskService finished executing. cause:9 result: 1 elapsed_millis: 32 uptime_millis: 32 exec_start_elapsed_seconds: 855 [CONTEXT service_id=218 ]
+12-09 09:38:28.438  6667  6667 D BoundBrokerSvc: onBind: Intent { act=com.google.android.gms.scheduler.ACTION_PROXY_SCHEDULE dat=chimera-action:/... cmp=com.google.android.gms/.chimera.PersistentApiService }
+12-09 09:38:28.438  6667  6667 D BoundBrokerSvc: Loading bound service for intent: Intent { act=com.google.android.gms.scheduler.ACTION_PROXY_SCHEDULE dat=chimera-action:/... cmp=com.google.android.gms/.chimera.PersistentApiService }
+12-09 09:38:28.488   440   440 W /apex/com.android.adbd/bin/adbd: type=1400 audit(0.0:213): avc:  denied  { search } for  comm=73796E6320737663203238 name="oem" dev="dm-5" ino=43 scontext=u:r:adbd:s0 tcontext=u:object_r:oemfs:s0 tclass=dir permissive=0
+12-09 09:38:28.491  1700  1985 W MediaProvider: isAppCloneUserPair for user 0: false
+12-09 09:38:28.551  6667 10108 I NetworkScheduler.Stats: Task com.google.android.gms/com.google.android.gms.ipa.base.IpaGcmTaskService started execution. cause:9 exec_start_elapsed_seconds: 855 [CONTEXT service_id=218 ]
+12-09 09:38:28.557  6667 10107 I NetworkScheduler.Stats: Task com.google.android.gms/com.google.android.gms.ipa.base.IpaGcmTaskService finished executing. cause:9 result: 1 elapsed_millis: 17 uptime_millis: 17 exec_start_elapsed_seconds: 855 [CONTEXT service_id=218 ]
+12-09 09:38:28.974   548   570 E BLASTSyncEngine: WM sent Transaction to organized, but never received commit callback. Application ANR likely to follow.
+12-09 09:38:30.115     0     0 W healthd : battery l=100 v=5000 t=25.0 h=2 st=2 c=900000 fc=3000000 cc=10 chg=a
+12-09 09:38:30.213  6739  6739 D BoundBrokerSvc: onUnbind: Intent { act=com.google.android.gms.feedback.internal.IFeedbackService dat=chimera-action:/... cmp=com.google.android.gms/.chimera.GmsBoundBrokerService }
+12-09 09:38:30.231  6667  6667 D BoundBrokerSvc: onUnbind: Intent { act=com.google.android.gms.icing.LIGHTWEIGHT_INDEX_SERVICE dat=chimera-action:/... cmp=com.google.android.gms/.chimera.PersistentApiService }
+12-09 09:38:30.602   904   904 D StatusBarIconController: ignoring old pipeline callbacks, because the new mobile icons are enabled
+12-09 09:38:30.919   904   904 D StatusBarIconController: ignoring old pipeline callback because the new wifi icon is enabled
+12-09 09:38:32.647 10489 10489 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-09 09:38:32.651 10489 10489 I AndroidRuntime: Using default boot image
+12-09 09:38:32.651 10489 10489 I AndroidRuntime: Leaving lock profiling enabled
+12-09 09:38:32.654 10489 10489 I app_process: Core platform API reporting enabled, enforcing=false
+12-09 09:38:32.654 10489 10489 I app_process: Using CollectorTypeCC GC.
+12-09 09:38:32.722 10489 10489 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-09 09:38:32.734 10489 10489 D app_process: Time zone APEX ICU file found: /apex/com.android.tzdata/etc/icu/icu_tzdata.dat
+12-09 09:38:32.734 10489 10489 D app_process: I18n APEX ICU file found: /apex/com.android.i18n/etc/icu/icudt72l.dat
+12-09 09:38:32.741 10489 10489 W app_process: Unexpected CPU variant for x86: x86_64.
+12-09 09:38:32.741 10489 10489 W app_process: Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, tremont, kabylake, default
+12-09 09:38:32.772 10489 10489 W main    : type=1400 audit(0.0:214): avc:  denied  { read } for  name="u:object_r:build_attestation_prop:s0" dev="tmpfs" ino=86 scontext=u:r:shell:s0 tcontext=u:object_r:build_attestation_prop:s0 tclass=file permissive=0
+12-09 09:38:32.775 10489 10489 W libc    : Access denied finding property "ro.product.name_for_attestation"
+12-09 09:38:32.777 10489 10489 W libc    : Access denied finding property "ro.product.brand_for_attestation"
+12-09 09:38:32.772 10489 10489 W main    : type=1400 audit(0.0:215): avc:  denied  { read } for  name="u:object_r:build_attestation_prop:s0" dev="tmpfs" ino=86 scontext=u:r:shell:s0 tcontext=u:object_r:build_attestation_prop:s0 tclass=file permissive=0
+12-09 09:38:32.778 10489 10489 W libc    : Access denied finding property "ro.product.model_for_attestation"
+12-09 09:38:32.776 10489 10489 W main    : type=1400 audit(0.0:216): avc:  denied  { read } for  name="u:object_r:build_attestation_prop:s0" dev="tmpfs" ino=86 scontext=u:r:shell:s0 tcontext=u:object_r:build_attestation_prop:s0 tclass=file permissive=0
+12-09 09:38:32.779 10489 10489 D AndroidRuntime: Calling main entry com.android.commands.content.Content
+12-09 09:38:32.786 10489 10489 W System  : No Compatibility callbacks set! Querying change 263076149
+12-09 09:38:32.786 10489 10489 W System  : No Compatibility callbacks set! Querying change 263076149
+12-09 09:38:32.786 10489 10489 W System  : No Compatibility callbacks set! Querying change 263076149
+12-09 09:38:32.789   548  2295 D CompatibilityChangeReporter: Compat change id reported: 182734110; UID 2000; state: ENABLED
+12-09 09:38:32.795 10489 10489 D AndroidRuntime: Shutting down VM
+12-09 09:38:33.685   548  2295 E Binder  : Outgoing transactions from this process must be FLAG_ONEWAY
+12-09 09:38:33.685   548  2295 E Binder  : java.lang.Throwable
+12-09 09:38:33.685   548  2295 E Binder  : 	at android.os.BinderProxy.transact(BinderProxy.java:541)
+12-09 09:38:33.685   548  2295 E Binder  : 	at android.content.ContentProviderProxy.checkUriPermission(ContentProviderNative.java:962)
+12-09 09:38:33.685   548  2295 E Binder  : 	at com.android.server.am.ContentProviderHelper.checkContentProviderUriPermission(ContentProviderHelper.java:1181)
+12-09 09:38:33.685   548  2295 E Binder  : 	at com.android.server.am.ActivityManagerService$LocalService.checkContentProviderUriPermission(ActivityManagerService.java:17361)
+12-09 09:38:33.685   548  2295 E Binder  : 	at com.android.server.uri.UriGrantsManagerService.checkHoldingPermissionsInternalUnlocked(UriGrantsManagerService.java:1012)
+12-09 09:38:33.685   548  2295 E Binder  : 	at com.android.server.uri.UriGrantsManagerService.checkHoldingPermissionsUnlocked(UriGrantsManagerService.java:922)
+12-09 09:38:33.685   548  2295 E Binder  : 	at com.android.server.uri.UriGrantsManagerService.checkGrantUriPermissionUnlocked(UriGrantsManagerService.java:1137)
+12-09 09:38:33.685   548  2295 E Binder  : 	at com.android.server.uri.UriGrantsManagerService.checkGrantUriPermissionFromIntentUnlocked(UriGrantsManagerService.java:626)
+12-09 09:38:33.685   548  2295 E Binder  : 	at com.android.server.uri.UriGrantsManagerService.-$$Nest$mcheckGrantUriPermissionFromIntentUnlocked(UriGrantsManagerService.java:0)
+12-09 09:38:33.685   548  2295 E Binder  : 	at com.android.server.uri.UriGrantsManagerService$LocalService.checkGrantUriPermissionFromIntent(UriGrantsManagerService.java:1441)
+12-09 09:38:33.685   548  2295 E Binder  : 	at com.android.server.wm.ActivityStarter$Request.resolveActivity(ActivityStarter.java:605)
+12-09 09:38:33.685   548  2295 E Binder  : 	at com.android.server.wm.ActivityStarter.execute(ActivityStarter.java:707)
+12-09 09:38:33.685   548  2295 E Binder  : 	at com.android.server.wm.ActivityTaskManagerService.startActivityAndWait(ActivityTaskManagerService.java:1548)
+12-09 09:38:33.685   548  2295 E Binder  : 	at com.android.server.am.ActivityManagerService.startActivityAndWait(ActivityManagerService.java:3257)
+12-09 09:38:33.685   548  2295 E Binder  : 	at com.android.server.am.ActivityManagerShellCommand.runStartActivity(ActivityManagerShellCommand.java:719)
+12-09 09:38:33.685   548  2295 E Binder  : 	at com.android.server.am.ActivityManagerShellCommand.onCommand(ActivityManagerShellCommand.java:233)
+12-09 09:38:33.685   548  2295 E Binder  : 	at com.android.modules.utils.BasicShellCommandHandler.exec(BasicShellCommandHandler.java:97)
+12-09 09:38:33.685   548  2295 E Binder  : 	at android.os.ShellCommand.exec(ShellCommand.java:38)
+12-09 09:38:33.685   548  2295 E Binder  : 	at com.android.server.am.ActivityManagerService.onShellCommand(ActivityManagerService.java:9697)
+12-09 09:38:33.685   548  2295 E Binder  : 	at android.os.Binder.shellCommand(Binder.java:1068)
+12-09 09:38:33.685   548  2295 E Binder  : 	at android.os.Binder.onTransact(Binder.java:888)
+12-09 09:38:33.685   548  2295 E Binder  : 	at android.app.IActivityManager$Stub.onTransact(IActivityManager.java:5267)
+12-09 09:38:33.685   548  2295 E Binder  : 	at com.android.server.am.ActivityManagerService.onTransact(ActivityManagerService.java:2720)
+12-09 09:38:33.685   548  2295 E Binder  : 	at android.os.Binder.execTransactInternal(Binder.java:1344)
+12-09 09:38:33.685   548  2295 E Binder  : 	at android.os.Binder.execTransact(Binder.java:1275)
+12-09 09:38:33.690   548  2295 D CompatibilityChangeReporter: Compat change id reported: 182734110; UID 1000; state: ENABLED
+12-09 09:38:33.694   548  2295 D CompatibilityChangeReporter: Compat change id reported: 149924527; UID 10204; state: ENABLED
+12-09 09:38:33.695   548  2295 D CompatibilityChangeReporter: Compat change id reported: 132649864; UID 10204; state: DISABLED
+12-09 09:38:33.706   548  2295 W ActivityTaskManager: callingPackage for (uid=2000, pid=10505) has no WPC
+12-09 09:38:33.711   548  2295 I ActivityTaskManager: START u0 {act=android.intent.action.VIEW dat=content://media/... typ=application/pdf flg=0x10000001 cmp=io.github.karlagathon.signumpdf/.MainActivity} with LAUNCH_SINGLE_TASK from uid 2000 (BAL_ALLOW_PERMISSION) result code=3
+12-09 09:38:33.712   904  1004 D KeyguardService: setOccluded(false)
+12-09 09:38:33.712   904  1004 D KeyguardViewMediator: setOccluded(false)
+12-09 09:38:33.712   904   904 D KeyguardViewMediator: handleSetOccluded(false)
+12-09 09:38:33.714   904   944 D WindowManagerShell: onActivityRestartAttempt: ComponentInfo{io.github.karlagathon.signumpdf/io.github.karlagathon.signumpdf.MainActivity}
+12-09 09:38:33.723   548   981 D CompatibilityChangeReporter: Compat change id reported: 182734110; UID 10204; state: ENABLED
+12-09 09:38:33.733  1700  1724 D MediaProvider: Filtering owner package names took 9 ms
+12-09 09:38:33.753  1700  1724 I MediaProvider: Open with lower FS for /storage/emulated/0/Download/smoke.pdf. Uid: 10204
+12-09 09:38:34.381   548   637 D ActivityManager: freezing 925 com.google.android.permissioncontroller
+12-09 09:38:34.398   548   981 D WifiNl80211Manager: Scan result ready event
+12-09 09:38:34.398   548   981 D WifiNative: Scan result ready event
+12-09 09:38:36.446   548   637 D ActivityManager: freezing 10430 com.google.android.gms.unstable
+12-09 09:38:38.718   548   570 E BLASTSyncEngine: WM sent Transaction to organized, but never received commit callback. Application ANR likely to follow.
+12-09 09:38:40.248   548   637 D ActivityManager: freezing 6739 com.google.android.gms
+12-09 09:38:40.249   548   637 D ActivityManager: freezing 1719 com.google.process.gservices
+12-09 09:38:40.602   904   904 D StatusBarIconController: ignoring old pipeline callbacks, because the new mobile icons are enabled
+12-09 09:38:40.879 10514 10514 W BpBinder: Linking to death on android.gui.ISurfaceComposer but there are no threads (yet?) listening to incoming transactions. See ProcessState::startThreadPool and ProcessState::setThreadPoolMaxThreadCount. Generally you should setup the binder threadpool before other initialization steps.
+12-09 09:38:40.880 10514 10514 W ProcessState: Extra binder thread started, but 0 threads requested. Do not use *startThreadPool when zero threads are requested.
+12-09 09:38:40.866     0     0 I servicemanager: Could not find android.hardware.graphics.allocator.IAllocator/default in the VINTF manifest.
+12-09 09:38:40.896   158   158 I hwservicemanager: getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device VINTF manifest.
+12-09 09:38:40.896 10514 10515 I Gralloc4: mapper 4.x is not supported
+12-09 09:38:41.162     0     0 I logd    : logdr: UID=2000 GID=2000 PID=10518 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
