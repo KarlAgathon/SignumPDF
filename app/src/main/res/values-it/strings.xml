@@ -1552,4 +1552,11 @@
     <string name="cam_flash_off">Flash disattivato</string>
     <string name="update_cached">Ultimo aggiornamento confermato. Controlla di nuovo.</string>
     <string name="update_no_notes">Note di rilascio non disponibili.</string>
+    <string name="update_last_checked">Ultimo controllo riuscito: %1$s</string>
+    <string name="update_security">Sicurezza dell’aggiornamento</string>
+    <string name="update_wait_android">In attesa del programma di installazione Android.</string>
+    <string name="update_unknown">Android non ha ancora confermato l’installazione. Controlla di nuovo.</string>
+    <string name="update_completed">Aggiornamento installato.</string>
+    <string name="update_check_failed">Impossibile completare l’aggiornamento. Riprova.</string>
+    <string name="update_download_bytes">Scaricati %1$s MB …</string>
 </resources>

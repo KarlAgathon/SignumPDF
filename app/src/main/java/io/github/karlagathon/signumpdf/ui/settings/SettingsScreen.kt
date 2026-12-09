@@ -98,12 +98,18 @@ fun SettingsScreen() {
     var licenses by remember { mutableStateOf(false) }
     var section by rememberSaveable { mutableStateOf<Int?>(null) }
     val updateRow = remember { BringIntoViewRequester() }
-    var updatePlaced by remember { mutableStateOf(false) }
+    var updateSize by remember { mutableStateOf(androidx.compose.ui.unit.IntSize.Zero) }
+    val updatesClearance = with(androidx.compose.ui.platform.LocalDensity.current) { 64.dp.toPx() }
+    val categoryScroll = rememberScrollState()
+    val sectionScroll = rememberScrollState()
     val available = SmartUpdate.info != null
-    LaunchedEffect(updatePlaced, section) {
-        if (updatePlaced && section == null && SmartUpdate.revealSettingsUpdate) {
+    LaunchedEffect(updateSize, section) {
+        if (section != null) sectionScroll.scrollTo(0)
+        if (updateSize != androidx.compose.ui.unit.IntSize.Zero && section == null && SmartUpdate.revealSettingsUpdate) {
             SmartUpdate.revealSettingsUpdate = false
-            if (available) updateRow.bringIntoView()
+            if (available) updateRow.bringIntoView(
+                androidx.compose.ui.geometry.Rect(0f, 0f, updateSize.width.toFloat(), updateSize.height + updatesClearance)
+            )
         }
     }
     val sections = listOf(
@@ -124,7 +130,7 @@ fun SettingsScreen() {
     BackHandler(enabled = section != null) { section = null }
     ScreenColumn {
         SignumTopBar(stringResource(section ?: R.string.settings), onBack = { if (section != null) section = null else App.back() })
-        Column(Modifier.weight(1f).windowInsetsPadding(WindowInsets.navigationBars).verticalScroll(rememberScrollState()).padding(horizontal = Dims.margin, vertical = 8.dp)) {
+        Column(Modifier.weight(1f).windowInsetsPadding(WindowInsets.navigationBars).verticalScroll(if (section == null) categoryScroll else sectionScroll).padding(horizontal = Dims.margin, vertical = 8.dp)) {
             if (section == null) Column(Modifier.padding(vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 sections.forEach { (title, icon, subtitle) ->
                     val isUpdate = title == R.string.updates_title
@@ -132,7 +138,7 @@ fun SettingsScreen() {
                     CategoryRow(icon, stringResource(title),
                         stringResource(if (highlight) R.string.update_dialog_title else subtitle),
                         Modifier.testTag("settings_section_$title").then(if (isUpdate) Modifier
-                            .bringIntoViewRequester(updateRow).onGloballyPositioned { updatePlaced = true } else Modifier),
+                            .bringIntoViewRequester(updateRow).onGloballyPositioned { updateSize = it.size } else Modifier),
                         highlighted = highlight, trailing = if (highlight) ({ UpdateBadge() }) else null) {
                         // 1.2.3 item 04: Profile and Backup open their screen directly (no in-between "Profile" button)
                         if (title == R.string.profile || title == R.string.backup) App.go(Screen.ProfileSection(title)) else section = title

@@ -1552,4 +1552,11 @@
     <string name="cam_flash_off">Bliskavica izklopljena</string>
     <string name="update_cached">Prikazana je zadnja potrjena posodobitev. Preverite znova.</string>
     <string name="update_no_notes">Opombe ob izdaji niso na voljo.</string>
+    <string name="update_last_checked">Zadnje uspešno preverjanje: %1$s</string>
+    <string name="update_security">Varnost posodobitev</string>
+    <string name="update_wait_android">Čakanje na namestitveni program Android.</string>
+    <string name="update_unknown">Android še ni potrdil namestitve. Preverite znova.</string>
+    <string name="update_completed">Posodobitev je nameščena.</string>
+    <string name="update_check_failed">Posodobitve ni bilo mogoče dokončati. Poskusite znova.</string>
+    <string name="update_download_bytes">Preneseno %1$s MB …</string>
 </resources>

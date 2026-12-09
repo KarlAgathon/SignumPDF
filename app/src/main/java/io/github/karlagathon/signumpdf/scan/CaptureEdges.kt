@@ -22,18 +22,37 @@ internal object CaptureEdges {
         return Point(l.a.x+t*dx,l.a.y+t*dy)
     }
 
+    data class Fit(val corners: FloatArray, val supportedSides: Int)
+
+    fun geometryMatches(file: File, aspect: Float): Boolean {
+        val bounds = android.graphics.BitmapFactory.Options().apply { inJustDecodeBounds = true }
+        android.graphics.BitmapFactory.decodeFile(file.path, bounds)
+        if (bounds.outWidth <= 0 || bounds.outHeight <= 0) return false
+        val ratio = bounds.outWidth.toFloat() / bounds.outHeight
+        val orientation = ExifInterface(file).rotationDegrees
+        val upright = if (orientation == 90 || orientation == 270) 1f / ratio else ratio
+        return abs(upright / aspect - 1f) <= 0.035f
+    }
+
+    fun refine(file: File, prior: FloatArray): FloatArray = fit(file, prior).corners
+
     @Suppress("DEPRECATION")
-    fun refine(file: File, prior: FloatArray): FloatArray {
+    fun fit(file: File, prior: FloatArray): Fit {
         val exif = ExifInterface(file)
         val degrees = exif.rotationDegrees
-        val decoder = BitmapRegionDecoder.newInstance(file.path, false) ?: return prior
+        val decoder = BitmapRegionDecoder.newInstance(file.path, false) ?: return Fit(prior, 0)
         try {
             val rawW = decoder.width-1
             val rawH = decoder.height-1
             val swapped = degrees == 90 || degrees == 270
             val w = if (swapped) rawH else rawW
             val h = if (swapped) rawW else rawH
-            val band = (min(w,h)*0.024).roundToInt().coerceIn(8,80)
+            val shortestSide = (0..3).minOf { i ->
+                val j = (i + 1) % 4
+                hypot((prior[j*2] - prior[i*2]) * w, (prior[j*2+1] - prior[i*2+1]) * h)
+            }
+            val band = (shortestSide * 0.085f).roundToInt().coerceIn(8, 80)
+            var supported = 0
             fun raw(x: Double,y: Double): android.graphics.Point {
                 val u = x / w
                 val v = y / h
@@ -47,7 +66,7 @@ internal object CaptureEdges {
                 val a = points[k]
                 val b = points[(k+1)%4]
                 val length = hypot(b.x-a.x,b.y-a.y)
-                if (length < 20) return prior
+                if (length < 20) return Fit(prior, 0)
                 val nx = (a.y-b.y)/length
                 val ny = (b.x-a.x)/length
                 val samples = ArrayList<Pair<Double,Double>>()
@@ -58,33 +77,41 @@ internal object CaptureEdges {
                     val coords = (-band..band).map { raw(x+it*nx,y+it*ny) }
                     val region = Rect(coords.minOf { it.x },coords.minOf { it.y },
                         coords.maxOf { it.x }+1,coords.maxOf { it.y }+1)
-                    val tile = decoder.decodeRegion(region,null) ?: return prior
-                    val gray = try { coords.map {
-                        val rgb = tile.getPixel(it.x-region.left,it.y-region.top)
-                        ((rgb ushr 16 and 255)*77+(rgb ushr 8 and 255)*150+(rgb and 255)*29)/256
+                    val tile = decoder.decodeRegion(region,null) ?: return Fit(prior, 0)
+                    val colors = try { coords.map {
+                        tile.getPixel(it.x-region.left,it.y-region.top)
                     } } finally { tile.recycle() }
-                    val index = (3 until gray.size-3).maxBy { gray[it+3]-gray[it-3] }
-                    if (gray[index+3]-gray[index-3] >= 22) samples += t to (index-band).toDouble()
+                    fun score(i: Int): Double {
+                        val before = colors[i - 3]
+                        val after = colors[i + 3]
+                        val contrast = listOf(0, 8, 16).sumOf { shift ->
+                            abs((before ushr shift and 255) - (after ushr shift and 255))
+                        } / 3.0
+                        return contrast - 16.0 * abs(i - band) / band
+                    }
+                    val index = (3 until colors.size - 3).maxBy(::score)
+                    if (score(index) >= 17) samples += t to (index-band).toDouble()
                 }
-                if (samples.size < 8) return prior
+                if (samples.size < 8) return@map Line(a, b)
                 val median = samples.map { it.second }.sorted()[samples.size/2]
                 val consistent = samples.filter { abs(it.second-median) <= max(4.0,band*0.25) }
-                if (consistent.size < 7 || consistent.last().first-consistent.first().first < .55) return prior
+                if (consistent.size < 7 || consistent.last().first-consistent.first().first < .55) return@map Line(a, b)
                 val meanT = consistent.map { it.first }.average()
                 val meanD = consistent.map { it.second }.average()
                 val slope = consistent.sumOf { (it.first-meanT)*(it.second-meanD) } / consistent.sumOf { (it.first-meanT).pow(2) }
                 // Place the boundary just outside the fitted edge.
-                val start = meanD-slope*meanT-3.0
+                val start = meanD-slope*meanT+2.0
+                supported++
                 Line(Point(a.x+nx*start,a.y+ny*start),Point(b.x+nx*(start+slope),b.y+ny*(start+slope)))
             }
             val result = FloatArray(8)
             for (i in 0..3) {
-                val point = intersect(lines[(i+3)%4], lines[i]) ?: return prior
-                if (hypot(point.x-points[i].x,point.y-points[i].y) > band*1.6) return prior
+                val point = intersect(lines[(i+3)%4], lines[i]) ?: return Fit(prior, 0)
+                if (hypot(point.x-points[i].x,point.y-points[i].y) > band*1.6) return Fit(prior, 0)
                 result[2*i] = (point.x/w).toFloat().coerceIn(0f,1f)
                 result[2*i+1] = (point.y/h).toFloat().coerceIn(0f,1f)
             }
-            return if (CropGeometry.valid(result)) result else prior
+            return if (CropGeometry.valid(result)) Fit(result, supported) else Fit(prior, 0)
         } finally { decoder.recycle() }
     }
 }

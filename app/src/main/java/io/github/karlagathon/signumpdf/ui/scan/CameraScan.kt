@@ -106,6 +106,8 @@ import kotlin.math.abs
 import kotlin.math.max
 import kotlin.math.min
 
+internal data class CaptureOutline(val corners: FloatArray, val aspect: Float, val kind: ScanKind, val time: Long)
+
 /**
  * Signum's own scanner camera: live page-edge detection, auto capture when the picture is steady, modes
  * (whiteboard, book, document, ID card, business card), flash, gallery and a running page count.
@@ -118,7 +120,7 @@ internal fun CameraScan(
     cardBack: Boolean,
     continuous: Boolean,
     /** The staged picture, capture flags and the session model used for independent photo analysis. */
-    onShot: suspend (File, ScanKind, Boolean, Boolean, io.github.karlagathon.signumpdf.scan.FairScanModel) -> Boolean,
+    onShot: suspend (File, ScanKind, Boolean, Boolean, io.github.karlagathon.signumpdf.scan.FairScanModel, CaptureOutline?) -> Boolean,
     onGallery: () -> Unit,
     onClose: () -> Unit,
     onNoCamera: () -> Unit,
@@ -132,6 +134,7 @@ internal fun CameraScan(
     val ask = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { ok -> granted = ok; if (!ok) onNoCamera() }
     LaunchedEffect(Unit) { if (!granted) ask.launch(Manifest.permission.CAMERA) }
 
+    var trustedOutline by remember { mutableStateOf<CaptureOutline?>(null) }
     var quad by remember { mutableStateOf<FloatArray?>(null) }
     var frameAspect by remember { mutableFloatStateOf(3f / 4f) }
     var quality by remember { mutableStateOf(OpenCvScanner.Quality.NO_BOUNDARY) }
@@ -246,6 +249,9 @@ internal fun CameraScan(
         val capturedScene = latestScene
         val capturedCorners = quad
         val shotKind = kindNow.value
+        val liveOutline = trustedOutline?.takeIf {
+            it.kind == shotKind && android.os.SystemClock.elapsedRealtime() - it.time <= 500L
+        }
         val dir = File(ctx.cacheDir, "camera").apply { mkdirs() }
         val shots = mutableListOf<File>()
         val pendingFiles = mutableListOf<File>()
@@ -282,7 +288,7 @@ internal fun CameraScan(
                 val best = shots[io.github.karlagathon.signumpdf.scan.Sharpness.best(scores)]
                 val blurry = scores.max() < io.github.karlagathon.signumpdf.scan.Sharpness.SOFT
                 val wasBack = cardBackNow.value
-                if (accepted.value(best, shotKind, manual, blurry, fairScan)) {
+                if (accepted.value(best, shotKind, manual, blurry, fairScan, liveOutline)) {
                     capturedFlash = android.os.SystemClock.elapsedRealtime()
                     if (shotKind.idDocument && !wasBack) { frontScene = capturedScene; backLooksDifferent = false }
                     if (shotKind.idDocument) { rearGate.reset(); rearState = rearGate.state }
@@ -496,6 +502,8 @@ internal fun CameraScan(
                                             latestScene = scene
                                             quality = detection.quality
                                             frameAspect = uw.toFloat() / uh; quad = sm; steady = st
+                                            trustedOutline = if (stable && sm != null && !detection.reviewOuterBoundary)
+                                                CaptureOutline(sm.copyOf(), frameAspect, frameKind, now) else null
                                             if (sm != null && pv.width > 0 && pv.height > 0) {
                                                 val imageWidth = minOf(pv.width.toFloat(), pv.height * frameAspect)
                                                 val imageHeight = imageWidth / frameAspect
@@ -575,7 +583,7 @@ internal fun CameraScan(
                                         ContextCompat.getMainExecutor(vc).execute {
                                             gateFor(kindNow.value).reset(keepTime = true)
 
-                                            if (attached.get()) { quad = null; steady = 0f; latestScene = null; quality = OpenCvScanner.Quality.NO_BOUNDARY }
+                                            if (attached.get()) { quad = null; trustedOutline = null; steady = 0f; latestScene = null; quality = OpenCvScanner.Quality.NO_BOUNDARY }
                                         }
                                     } finally { img.close() }
                                 }

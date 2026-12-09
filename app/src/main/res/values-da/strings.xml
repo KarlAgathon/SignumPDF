@@ -1552,4 +1552,11 @@
     <string name="cam_flash_off">Blitz fra</string>
     <string name="update_cached">Viser seneste bekræftede opdatering. Tjek igen for at opdatere.</string>
     <string name="update_no_notes">Der er ingen udgivelsesnoter.</string>
+    <string name="update_last_checked">Seneste vellykkede kontrol: %1$s</string>
+    <string name="update_security">Opdateringssikkerhed</string>
+    <string name="update_wait_android">Venter på Androids installationsprogram.</string>
+    <string name="update_unknown">Android har endnu ikke bekræftet installationen. Kontrollér igen.</string>
+    <string name="update_completed">Opdateringen er installeret.</string>
+    <string name="update_check_failed">Opdateringen kunne ikke fuldføres. Prøv igen.</string>
+    <string name="update_download_bytes">Hentet %1$s MB …</string>
 </resources>

@@ -1552,4 +1552,11 @@
     <string name="cam_flash_off">Blixt av</string>
     <string name="update_cached">Visar den senast bekräftade uppdateringen. Kontrollera igen.</string>
     <string name="update_no_notes">Versionsinformation saknas.</string>
+    <string name="update_last_checked">Senaste lyckade kontroll: %1$s</string>
+    <string name="update_security">Uppdateringssäkerhet</string>
+    <string name="update_wait_android">Väntar på Androids installationsprogram.</string>
+    <string name="update_unknown">Android har ännu inte bekräftat installationen. Kontrollera igen.</string>
+    <string name="update_completed">Uppdateringen är installerad.</string>
+    <string name="update_check_failed">Uppdateringen kunde inte slutföras. Försök igen.</string>
+    <string name="update_download_bytes">%1$s MB hämtat …</string>
 </resources>

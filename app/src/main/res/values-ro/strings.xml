@@ -1552,4 +1552,11 @@
     <string name="cam_flash_off">Bliț dezactivat</string>
     <string name="update_cached">Se afișează ultima actualizare confirmată. Verifică din nou.</string>
     <string name="update_no_notes">Notele versiunii nu sunt disponibile.</string>
+    <string name="update_last_checked">Ultima verificare reușită: %1$s</string>
+    <string name="update_security">Securitatea actualizării</string>
+    <string name="update_wait_android">Se așteaptă programul de instalare Android.</string>
+    <string name="update_unknown">Android nu a confirmat încă instalarea. Verifică din nou.</string>
+    <string name="update_completed">Actualizarea a fost instalată.</string>
+    <string name="update_check_failed">Actualizarea nu a putut fi finalizată. Încearcă din nou.</string>
+    <string name="update_download_bytes">S-au descărcat %1$s MB …</string>
 </resources>

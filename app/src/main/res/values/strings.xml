@@ -1553,4 +1553,11 @@
     <string name="cam_flash_off">Flash off</string>
     <string name="update_cached">Showing the last confirmed update. Check again to refresh.</string>
     <string name="update_no_notes">No release notes were provided.</string>
+    <string name="update_last_checked">Last successful check: %1$s</string>
+    <string name="update_security">Update security</string>
+    <string name="update_wait_android">Waiting for the Android installer.</string>
+    <string name="update_unknown">Android has not confirmed installation. Check again to retry.</string>
+    <string name="update_completed">Update installed.</string>
+    <string name="update_check_failed">The update could not be completed. Try again.</string>
+    <string name="update_download_bytes">Downloaded %1$s MB …</string>
 </resources>

@@ -36,6 +36,14 @@ class Release126Test {
         assertTrue(r.uncertain)
     }
 
+    @Test fun smallCardCannotShiftIntoBackgroundBySeveralPercentOfFrame() {
+        val seen = quad(0.30f, 0.40f, 0.58f, 0.57f)
+        val shifted = quad(0.34f, 0.40f, 0.62f, 0.57f)
+        val result = CropDecision.decide(shifted, seen)
+        assertTrue(result.uncertain)
+        assertTrue(result.corners!!.contentEquals(seen))
+    }
+
     private fun rgb(r: Int, g: Int, b: Int) = (0xFF shl 24) or (r shl 16) or (g shl 8) or b
 
     @Test fun autoKeepsCardsAndPhotosNatural() {

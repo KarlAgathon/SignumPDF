@@ -124,12 +124,14 @@ object UpdateRules {
     }
 }
 
-enum class UpdatePhase { IDLE, CHECKING, UP_TO_DATE, AVAILABLE, DOWNLOADING, VERIFYING, READY, INSTALLING, FAILED, NOT_CONFIGURED }
+enum class UpdatePhase { IDLE, CHECKING, UP_TO_DATE, AVAILABLE, DOWNLOADING, VERIFYING, READY, STAGING, INSTALLING, CONFIRMATION, UNRESOLVED, COMPLETED, FAILED, NOT_CONFIGURED }
 
 /** One update flow for the whole app (Settings and the start-up check share it). */
 object SmartUpdate {
     var phase by mutableStateOf(UpdatePhase.IDLE); private set
     var info by mutableStateOf<UpdateInfo?>(null); private set
+    var lastSuccess by mutableStateOf(0L); private set
+    var installedNotes by mutableStateOf<UpdateInfo?>(null); private set
     var bytes by mutableStateOf(0L); private set
     var total by mutableStateOf(0L); private set
     var error by mutableStateOf<String?>(null); private set
@@ -144,6 +146,8 @@ object SmartUpdate {
         val installed = UpdateRules.installedCode(ctx)
         if (!cacheLoaded) {
             cacheLoaded = true
+            lastSuccess = cache(ctx).getLong("last_success", 0L)
+            installedNotes = cachedNotes(ctx, "installed_notes", installed)
             val stored = cache(ctx).getString("manifest", null)
             info = stored?.let { UpdateRules.evaluate(it, installed, Build.VERSION.SDK_INT) }
                 .let { (it as? UpdateVerdict.Available)?.info }
@@ -166,6 +170,7 @@ object SmartUpdate {
     suspend fun startupCheck(ctx: Context) {
         if (!configured) return
         restoreAvailability(ctx)
+        if (reconcileInstaller(ctx) || phase == UpdatePhase.COMPLETED) return
         if (!io.github.karlagathon.signumpdf.data.Prefs.updateCheck || busy()) return
         val now = android.os.SystemClock.elapsedRealtime()
         if (lastAutomaticAttempt?.let { now - it < 15 * 60_000L } == true) return
@@ -174,7 +179,7 @@ object SmartUpdate {
     }
 
     private fun busy() = phase in setOf(UpdatePhase.CHECKING, UpdatePhase.DOWNLOADING,
-        UpdatePhase.VERIFYING, UpdatePhase.INSTALLING)
+        UpdatePhase.VERIFYING, UpdatePhase.STAGING, UpdatePhase.INSTALLING, UpdatePhase.CONFIRMATION)
 
     suspend fun check(ctx: Context): Boolean = checkWith(ctx, configured, ::readManifest)
 
@@ -193,14 +198,23 @@ object SmartUpdate {
         return result.fold({ json ->
             when (val v = UpdateRules.evaluate(json, UpdateRules.installedCode(ctx), Build.VERSION.SDK_INT)) {
                 is UpdateVerdict.Available -> {
-                    cache(ctx).edit().putString("manifest", json).apply()
+                    lastSuccess = System.currentTimeMillis()
+                    cache(ctx).edit().putLong("last_success", lastSuccess).putString("manifest", json).apply()
                     info = v.info
                     stale = false
                     phase = UpdatePhase.AVAILABLE
                     true
                 }
                 UpdateVerdict.UpToDate -> {
-                    cache(ctx).edit().remove("manifest").apply()
+                    lastSuccess = System.currentTimeMillis()
+                    val installed = UpdateRules.installedCode(ctx)
+                    val listed = UpdateRules.parse(json).takeIf { it.versionCode == installed }
+                    val editor = cache(ctx).edit().putLong("last_success", lastSuccess).remove("manifest")
+                    if (listed != null) {
+                        editor.putString("installed_notes", json)
+                        installedNotes = listed
+                    }
+                    editor.apply()
                     info = null
                     stale = false
                     phase = UpdatePhase.UP_TO_DATE
@@ -245,8 +259,13 @@ object SmartUpdate {
         val part = File(dir(ctx), out.name + ".part")
         try {
             withContext(Dispatchers.IO) {
-                if (out.exists() && UpdateRules.verifyDownload(out, i) == null &&
-                    UpdateRules.verifyArchive(ctx, out, i, UpdateRules.installedCode(ctx)) == null) return@withContext
+                if (out.exists()) {
+                    phase = UpdatePhase.VERIFYING
+                    if (UpdateRules.verifyDownload(out, i) == null &&
+                        UpdateRules.verifyArchive(ctx, out, i, UpdateRules.installedCode(ctx)) == null) return@withContext
+                    if (!out.delete()) error("Cannot replace cached download")
+                    phase = UpdatePhase.DOWNLOADING
+                }
                 val c = (URL(i.apkUrl).openConnection() as HttpURLConnection).apply { connectTimeout = 15_000; readTimeout = 30_000 }
                 try {
                     if (c.responseCode != 200) error("HTTP ${c.responseCode}")
@@ -279,28 +298,132 @@ object SmartUpdate {
 
     fun canInstall(ctx: Context) = Build.VERSION.SDK_INT < 26 || ctx.packageManager.canRequestPackageInstalls()
 
-    /** hands the verified APK to Android; Android shows its own confirmation (never silent) */
-    fun install(ctx: Context, apk: File) {
-        val pi = ctx.packageManager.packageInstaller
-        val params = PackageInstaller.SessionParams(PackageInstaller.SessionParams.MODE_FULL_INSTALL).apply {
-            setAppPackageName(UpdateRules.PACKAGE)
-            if (Build.VERSION.SDK_INT >= 31) setRequireUserAction(PackageInstaller.SessionParams.USER_ACTION_REQUIRED)
+    private fun cachedNotes(ctx: Context, key: String, installed: Long): UpdateInfo? =
+        cache(ctx).getString(key, null)?.let { json ->
+            runCatching { UpdateRules.parse(json) }.getOrNull()?.takeIf { it.versionCode == installed }
         }
-        val id = pi.createSession(params)
-        pi.openSession(id).use { session ->
-            session.openWrite("signum.apk", 0, apk.length()).use { os -> apk.inputStream().use { it.copyTo(os) }; session.fsync(os) }
-            val intent = Intent(ctx, UpdateInstallReceiver::class.java)
-            val flags = PendingIntent.FLAG_UPDATE_CURRENT or (if (Build.VERSION.SDK_INT >= 31) PendingIntent.FLAG_MUTABLE else 0)
-            session.commit(PendingIntent.getBroadcast(ctx, id, intent, flags).intentSender)
+
+    /** PackageInstaller status describes its session. Completion is confirmed by the installed version. */
+    private fun reconcileInstaller(ctx: Context): Boolean {
+        val prefs = cache(ctx)
+        val target = prefs.getLong("installer_target", -1)
+        if (target <= 0) return false
+        val id = prefs.getInt("installer_session", -1)
+        val installed = UpdateRules.installedCode(ctx)
+        if (installed >= target) {
+            installedNotes = cachedNotes(ctx, "installer_manifest", installed)
+            val finished = prefs.edit().remove("manifest")
+            prefs.getString("installer_manifest", null)?.takeIf { installedNotes != null }?.let {
+                finished.putString("installed_notes", it)
+            }
+            finished.apply()
+            clearInstaller(ctx)
+            File(dir(ctx), "SIGNUM-$target.apk").delete()
+            if (info?.versionCode?.let { it <= installed } == true) info = null
+            stale = false
+            phase = UpdatePhase.COMPLETED
+            return true
         }
-        phase = UpdatePhase.INSTALLING
+        if (phase == UpdatePhase.STAGING) return true
+        if (!prefs.getBoolean("installer_handoff", false)) {
+            runCatching { ctx.packageManager.packageInstaller.abandonSession(id) }
+            clearInstaller(ctx)
+            phase = UpdatePhase.UNRESOLVED
+            return true
+        }
+        val session = ctx.packageManager.packageInstaller.getSessionInfo(id)
+        if (session?.appPackageName == UpdateRules.PACKAGE) {
+            if (phase != UpdatePhase.CONFIRMATION) phase = UpdatePhase.INSTALLING
+        } else {
+            clearInstaller(ctx)
+            phase = UpdatePhase.UNRESOLVED
+        }
+        return true
     }
 
-    internal fun installResult(status: Int, message: String?) {
-        when (status) {
-            PackageInstaller.STATUS_SUCCESS -> phase = UpdatePhase.IDLE
-            PackageInstaller.STATUS_FAILURE_ABORTED -> { phase = UpdatePhase.READY; error = null }
-            else -> { phase = UpdatePhase.FAILED; error = message ?: "install $status" }
+    private fun clearInstaller(ctx: Context) {
+        cache(ctx).edit().remove("installer_target").remove("installer_session").remove("installer_manifest").remove("installer_handoff").apply()
+    }
+
+    suspend fun install(ctx: Context, apk: File) {
+        if (phase != UpdatePhase.READY) return
+        val selected = info ?: return
+        val installer = ctx.packageManager.packageInstaller
+        phase = UpdatePhase.STAGING
+        var id = -1
+        var committed = false
+        try {
+            withContext(Dispatchers.IO) {
+                val params = PackageInstaller.SessionParams(PackageInstaller.SessionParams.MODE_FULL_INSTALL).apply {
+                    setAppPackageName(UpdateRules.PACKAGE)
+                    setSize(apk.length())
+                    if (Build.VERSION.SDK_INT >= 31) setRequireUserAction(PackageInstaller.SessionParams.USER_ACTION_REQUIRED)
+                }
+                id = installer.createSession(params)
+                val prefs = cache(ctx)
+                check(prefs.edit().putInt("installer_session", id).putLong("installer_target", selected.versionCode)
+                    .putString("installer_manifest", prefs.getString("manifest", null)).commit())
+                installer.openSession(id).use { session ->
+                    session.openWrite("signum.apk", 0, apk.length()).use { output ->
+                        apk.inputStream().use { input ->
+                            val buffer = ByteArray(64 * 1024)
+                            while (true) {
+                                coroutineContext.ensureActive()
+                                val read = input.read(buffer)
+                                if (read < 0) break
+                                output.write(buffer, 0, read)
+                            }
+                        }
+                        session.fsync(output)
+                    }
+                    val intent = Intent(ctx, UpdateInstallReceiver::class.java)
+                    val flags = PendingIntent.FLAG_UPDATE_CURRENT or (if (Build.VERSION.SDK_INT >= 31) PendingIntent.FLAG_MUTABLE else 0)
+                    withContext(Dispatchers.Main) {
+                        check(prefs.edit().putBoolean("installer_handoff", true).commit())
+                        phase = UpdatePhase.INSTALLING
+                        session.commit(PendingIntent.getBroadcast(ctx, id, intent, flags).intentSender)
+                        committed = true
+                    }
+                }
+            }
+        } catch (cancel: kotlinx.coroutines.CancellationException) {
+            if (!committed) phase = UpdatePhase.READY
+            throw cancel
+        } catch (failure: Exception) {
+            phase = UpdatePhase.FAILED
+            error = failure.javaClass.simpleName
+        } finally {
+            if (!committed) {
+                if (id >= 0) runCatching { installer.abandonSession(id) }
+                clearInstaller(ctx)
+            }
+        }
+    }
+
+    internal fun installResult(ctx: Context, intent: Intent) {
+        val id = intent.getIntExtra(PackageInstaller.EXTRA_SESSION_ID, -1)
+        if (id < 0 || cache(ctx).getInt("installer_session", -1) != id) return
+        when (val status = intent.getIntExtra(PackageInstaller.EXTRA_STATUS, PackageInstaller.STATUS_FAILURE)) {
+            PackageInstaller.STATUS_PENDING_USER_ACTION -> {
+                phase = UpdatePhase.CONFIRMATION
+                val confirm = if (Build.VERSION.SDK_INT >= 33) intent.getParcelableExtra(Intent.EXTRA_INTENT, Intent::class.java)
+                    else @Suppress("DEPRECATION") intent.getParcelableExtra(Intent.EXTRA_INTENT)
+                if (confirm == null || runCatching { ctx.startActivity(confirm.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }.isFailure) {
+                    runCatching { ctx.packageManager.packageInstaller.abandonSession(id) }
+                    clearInstaller(ctx)
+                    phase = UpdatePhase.UNRESOLVED
+                }
+            }
+            PackageInstaller.STATUS_SUCCESS -> if (!reconcileInstaller(ctx)) phase = UpdatePhase.UNRESOLVED
+            PackageInstaller.STATUS_FAILURE_ABORTED -> {
+                clearInstaller(ctx)
+                phase = if (info != null) UpdatePhase.READY else UpdatePhase.IDLE
+            }
+            else -> {
+                clearInstaller(ctx)
+                phase = UpdatePhase.FAILED
+                error = "Android ($status)"
+            }
         }
     }
 
@@ -311,13 +434,6 @@ object SmartUpdate {
 /** Receives the installer's answer; asks the user via Android's confirmation screen when Android requires it. */
 class UpdateInstallReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
-        val status = intent.getIntExtra(PackageInstaller.EXTRA_STATUS, PackageInstaller.STATUS_FAILURE)
-        if (status == PackageInstaller.STATUS_PENDING_USER_ACTION) {
-            val confirm: Intent? = if (Build.VERSION.SDK_INT >= 33) intent.getParcelableExtra(Intent.EXTRA_INTENT, Intent::class.java)
-                else @Suppress("DEPRECATION") intent.getParcelableExtra(Intent.EXTRA_INTENT)
-            confirm?.let { runCatching { context.startActivity(it.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } }
-            return
-        }
-        SmartUpdate.installResult(status, intent.getStringExtra(PackageInstaller.EXTRA_STATUS_MESSAGE))
+        SmartUpdate.installResult(context, intent)
     }
 }

@@ -1552,4 +1552,11 @@
     <string name="cam_flash_off">Blitz aus</string>
     <string name="update_cached">Zuletzt bestätigtes Update wird angezeigt. Erneut prüfen, um zu aktualisieren.</string>
     <string name="update_no_notes">Es sind keine Versionshinweise verfügbar.</string>
+    <string name="update_last_checked">Letzte erfolgreiche Prüfung: %1$s</string>
+    <string name="update_security">Update-Sicherheit</string>
+    <string name="update_wait_android">Warten auf das Android-Installationsprogramm.</string>
+    <string name="update_unknown">Android hat die Installation noch nicht bestätigt. Prüfe erneut.</string>
+    <string name="update_completed">Update installiert.</string>
+    <string name="update_check_failed">Das Update konnte nicht abgeschlossen werden. Versuche es erneut.</string>
+    <string name="update_download_bytes">%1$s MB heruntergeladen …</string>
 </resources>

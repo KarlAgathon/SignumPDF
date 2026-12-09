@@ -1552,4 +1552,11 @@
     <string name="cam_flash_off">Блиц искључен</string>
     <string name="update_cached">Приказано је посљедње потврђено ажурирање. Провјерите поново.</string>
     <string name="update_no_notes">Напомене о издању нису доступне.</string>
+    <string name="update_last_checked">Посљедња успјешна провјера: %1$s</string>
+    <string name="update_security">Безбједност ажурирања</string>
+    <string name="update_wait_android">Чека се Android инсталатер.</string>
+    <string name="update_unknown">Android још није потврдио инсталацију. Провјерите поново.</string>
+    <string name="update_completed">Ажурирање је инсталирано.</string>
+    <string name="update_check_failed">Ажурирање није довршено. Покушајте поново.</string>
+    <string name="update_download_bytes">Преузето %1$s MB …</string>
 </resources>

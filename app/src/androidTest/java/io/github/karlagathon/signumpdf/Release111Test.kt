@@ -139,6 +139,30 @@ class Release111Test {
         rule.onNodeWithTag("nav_home").performClick()
     }
 
+    @Test fun photoRefinementSupportsLightAndDarkBackgroundEdges() {
+        val width = 400
+        val height = 300
+        val image = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
+        val canvas = android.graphics.Canvas(image)
+        canvas.drawColor(android.graphics.Color.rgb(24, 28, 37))
+        val paint = android.graphics.Paint().apply { color = android.graphics.Color.rgb(231, 236, 241) }
+        canvas.drawRect(0f, 130f, width.toFloat(), height.toFloat(), paint)
+        paint.color = android.graphics.Color.rgb(146, 115, 93)
+        canvas.drawRect(99f, 74f, 301f, 226f, paint)
+        val jpeg = File.createTempFile("capture_edges_", ".jpg", ctx.cacheDir)
+        try {
+            jpeg.outputStream().use { image.compress(Bitmap.CompressFormat.JPEG, 98, it) }
+            val prior = floatArrayOf(.26f, .26f, .74f, .26f, .74f, .74f, .26f, .74f)
+            val actual = io.github.karlagathon.signumpdf.scan.CaptureEdges.fit(jpeg, prior)
+            assertEquals(4, actual.supportedSides)
+            val boundary = floatArrayOf(.25f, .25f, .75f, .25f, .75f, .75f, .25f, .75f)
+            assertTrue(io.github.karlagathon.signumpdf.scan.CropDecision.cornerShift(boundary, actual.corners) < .02f)
+        } finally {
+            image.recycle()
+            jpeg.delete()
+        }
+    }
+
     @Test fun stableUpdateBadgeOpensSettingsAndScrollsToUpdates() {
         val updater = io.github.karlagathon.signumpdf.update.SmartUpdate
         val manifest = { code: Int ->
@@ -154,20 +178,28 @@ class Release111Test {
         ui { App.home() }
         try {
             assertTrue(check { manifest(BuildConfig.VERSION_CODE + 1) })
-            shot("133_home_update_badge")
+            shot("134_home_update_badge")
             rule.onNodeWithTag("update_badge", useUnmergedTree = true).assertIsDisplayed()
             rule.onNodeWithTag("update_offer").assertDoesNotExist()
+            val lastChecked = updater.lastSuccess
+            assertTrue(lastChecked > 0)
             assertFalse(check { throw java.io.IOException("offline") })
+            assertEquals(lastChecked, updater.lastSuccess)
             rule.onNodeWithTag("update_badge", useUnmergedTree = true).assertIsDisplayed()
             rule.onNodeWithTag("nav_settings").performClick()
             val row = rule.onNodeWithTag("settings_section_${R.string.updates_title}")
             row.assertIsDisplayed()
             rule.onNodeWithTag("update_available").assertDoesNotExist()
-            shot("133_settings_update_row")
+            shot("134_settings_update_row")
             row.performClick()
             rule.onNodeWithTag("update_available").assertIsDisplayed()
-            shot("133_updates_details")
+            shot("134_updates_offline")
+            assertTrue(check { manifest(BuildConfig.VERSION_CODE + 1) })
+            rule.onNodeWithTag("update_now").assertIsDisplayed()
+            shot("134_updates_available")
             assertTrue(check { manifest(BuildConfig.VERSION_CODE) })
+            rule.onNodeWithTag("update_status").assertTextEquals(ctx.getString(R.string.update_up_to_date))
+            shot("134_updates_current")
             ui { App.home() }
             rule.onNodeWithTag("update_badge", useUnmergedTree = true).assertDoesNotExist()
         } finally {

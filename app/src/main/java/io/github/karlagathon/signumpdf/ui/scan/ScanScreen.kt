@@ -675,27 +675,43 @@ fun ScanScreen() {
                 stringResource(R.string.scan_keep_capture), { decision.complete(true) }) {}
         }
         CameraScan(scanKind, { scanKind = it }, pages.size, backOf != null, continuous && replacement == null,
-            onShot = { jpeg, kind, manual, blurry, fairScan ->
+            onShot = { jpeg, kind, manual, blurry, fairScan, liveOutline ->
                 val target = replacement
                 val ticket = Diagnostics.begin(Diagnostics.Operation.SIGNUM_CAPTURE)
                 var stagedFile: File? = null
                 val result = runCatching {
                     // 1.2.10: the capture decisions of 1.2.4 (owner's decision 08.12.2026)
-                    val detection = withContext(Dispatchers.IO) { detectCapturedPage(jpeg, kind, fairScan) }
+                    val (detection, cropChoice) = withContext(Dispatchers.IO) {
+                        val photo = detectCapturedPage(jpeg, kind, fairScan)
+                        val live = liveOutline?.takeIf {
+                            io.github.karlagathon.signumpdf.scan.CaptureEdges.geometryMatches(jpeg, it.aspect)
+                        }?.corners
+                        val photoCorners = photo.corners.takeUnless { photo.ambiguous || photo.reviewOuterBoundary }
+                        val choice = io.github.karlagathon.signumpdf.scan.CropDecision.decide(photoCorners, live)
+                        val refined = choice.corners?.let {
+                            io.github.karlagathon.signumpdf.scan.CaptureEdges.fit(jpeg, it)
+                        }
+                        val uncertain = choice.uncertain ||
+                            (choice.source == "live" && (refined == null || refined.supportedSides < 3))
+                        photo to choice.copy(corners = refined?.corners, uncertain = uncertain)
+                    }
+                    val usableLive = cropChoice.source == "live" && !cropChoice.uncertain &&
+                        detection.quality == OpenCvScanner.Quality.NO_BOUNDARY && !blurry
+                    val goodCapture = detection.goodQuality || usableLive
                     var reviewedCrop: FloatArray? = null
                     // No boundary, or two plausible ones (stacked / overlapping sheets): the user chooses the crop.
-                    if (manual && (detection.corners == null || detection.ambiguous || detection.reviewOuterBoundary)) {
+                    if (manual && (cropChoice.corners == null || cropChoice.uncertain)) {
                         if (detection.ambiguous) Diagnostics.scanEvent(Diagnostics.ScanEvent.AMBIGUOUS_BOUNDARY)
                         val decision = kotlinx.coroutines.CompletableDeferred<FloatArray?>()
                         cropReview = ScanPage(jpeg, kind = kind, recipe = 1, filter = ScanFilter.AUTO,
-                            crop = detection.corners ?: Perspective.FULL.copyOf()) to decision
+                            crop = cropChoice.corners ?: detection.corners ?: Perspective.FULL.copyOf()) to decision
                         reviewedCrop = try { decision.await() } finally { cropReview = null }
                         if (reviewedCrop == null) {
                             Diagnostics.finish(ticket, Diagnostics.Outcome.CANCELLED)
                             return@CameraScan false
                         }
                         Diagnostics.scanEvent(Diagnostics.ScanEvent.MANUAL_QUALITY_OVERRIDE)
-                    } else if (!detection.goodQuality || detection.ambiguous) {
+                    } else if (!goodCapture || cropChoice.uncertain) {
                         if (!manual) {
                             Diagnostics.scanEvent(Diagnostics.ScanEvent.QUALITY_REJECTED)
                             Diagnostics.finish(ticket, Diagnostics.Outcome.FAILURE)
@@ -722,16 +738,15 @@ fun ScanScreen() {
                     val captureFilter = target?.let { pages[it].filter }
                         ?: ScanFilter.AUTO
                     val accepted = withContext(Dispatchers.IO) {
-                        val refined = reviewedCrop ?: detection.corners?.let {
-                            val edges = io.github.karlagathon.signumpdf.scan.CaptureEdges.refine(jpeg, it)
-                            if (kind.idDocument || kind == ScanKind.BUSINESS) CropGeometry.expand(edges, 1.04f) else edges
+                        val refined = reviewedCrop ?: cropChoice.corners?.let { edges ->
+                            if (kind.idDocument || kind == ScanKind.BUSINESS) CropGeometry.expand(edges, 1.012f) else edges
                         } ?: Perspective.FULL.copyOf()
                         val source = ScanSession.newFile(ctx, "internal")
                         stagedFile = source
                         source.writeDurably { out -> jpeg.inputStream().use { input -> input.copyTo(out) } }
                         ScanPage(source, crop = refined, filter = captureFilter, kind = kind, recipe = 1)
                     }
-                    if (blurry || !detection.goodQuality) softPages = softPages + accepted.file.absolutePath
+                    if (blurry || !goodCapture) softPages = softPages + accepted.file.absolutePath
                     val frontPath = backOf
                     if (frontPath != null) {
                         val position = pages.indexOfFirst { it.file.absolutePath == frontPath }

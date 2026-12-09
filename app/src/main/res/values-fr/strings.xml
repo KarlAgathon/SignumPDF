@@ -1552,4 +1552,11 @@
     <string name="cam_flash_off">Flash désactivé</string>
     <string name="update_cached">Dernière mise à jour confirmée affichée. Vérifiez à nouveau.</string>
     <string name="update_no_notes">Aucune note de version disponible.</string>
+    <string name="update_last_checked">Dernière vérification réussie : %1$s</string>
+    <string name="update_security">Sécurité de la mise à jour</string>
+    <string name="update_wait_android">En attente du programme d’installation Android.</string>
+    <string name="update_unknown">Android n’a pas encore confirmé l’installation. Vérifiez à nouveau.</string>
+    <string name="update_completed">Mise à jour installée.</string>
+    <string name="update_check_failed">La mise à jour n’a pas pu aboutir. Réessayez.</string>
+    <string name="update_download_bytes">%1$s Mo téléchargés …</string>
 </resources>

@@ -1552,4 +1552,11 @@
     <string name="cam_flash_off">Flaş kapalı</string>
     <string name="update_cached">Son doğrulanan güncelleme gösteriliyor. Yeniden kontrol edin.</string>
     <string name="update_no_notes">Sürüm notu bulunmuyor.</string>
+    <string name="update_last_checked">Son başarılı kontrol: %1$s</string>
+    <string name="update_security">Güncelleme güvenliği</string>
+    <string name="update_wait_android">Android yükleyicisi bekleniyor.</string>
+    <string name="update_unknown">Android yüklemeyi henüz onaylamadı. Tekrar kontrol edin.</string>
+    <string name="update_completed">Güncelleme yüklendi.</string>
+    <string name="update_check_failed">Güncelleme tamamlanamadı. Tekrar deneyin.</string>
+    <string name="update_download_bytes">%1$s MB indirildi …</string>
 </resources>

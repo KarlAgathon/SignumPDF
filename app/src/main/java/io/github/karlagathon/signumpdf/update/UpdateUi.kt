@@ -3,11 +3,22 @@ package io.github.karlagathon.signumpdf.update
 import android.content.Intent
 import android.net.Uri
 import android.provider.Settings
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.CheckCircle
+import androidx.compose.material.icons.outlined.Download
+import androidx.compose.material.icons.outlined.Info
+import androidx.compose.material.icons.outlined.SystemUpdate
+import androidx.compose.material.icons.outlined.VerifiedUser
+import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -17,104 +28,121 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.semantics.clearAndSetSemantics
-import androidx.compose.ui.unit.sp
-import androidx.compose.material.icons.outlined.Info
-import androidx.compose.material.icons.outlined.Download
-import androidx.compose.material.icons.outlined.AutoAwesome
-import androidx.compose.material.icons.outlined.VerifiedUser
-import androidx.compose.material.icons.outlined.TextFields
-import androidx.compose.material.icons.outlined.DocumentScanner
-import androidx.compose.material.icons.outlined.CropFree
-import androidx.compose.material.icons.outlined.Badge
-import androidx.compose.material.icons.outlined.Draw
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.padding
-import androidx.compose.ui.draw.clip
-import androidx.compose.foundation.border
-import androidx.compose.foundation.background
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import io.github.karlagathon.signumpdf.BuildConfig
 import io.github.karlagathon.signumpdf.R
 import io.github.karlagathon.signumpdf.data.Prefs
+import io.github.karlagathon.signumpdf.ui.components.CategoryRow
 import io.github.karlagathon.signumpdf.ui.components.Hint
 import io.github.karlagathon.signumpdf.ui.components.Panel
 import io.github.karlagathon.signumpdf.ui.components.SButton
-import io.github.karlagathon.signumpdf.ui.components.SectionTitle
-import io.github.karlagathon.signumpdf.ui.components.SignumDialog
 import io.github.karlagathon.signumpdf.ui.components.SwitchRow
 import io.github.karlagathon.signumpdf.ui.theme.LocalSignum
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 
-private fun mb(b: Long) = "%.1f".format(java.util.Locale.ROOT, b / 1048576.0)
+private fun mb(bytes: Long, locale: java.util.Locale) = "%.1f".format(locale, bytes / 1048576.0)
 
-/** Settings → Updates (1.2.3 item 03). */
 @Composable
 fun UpdateSection() {
     val c = LocalSignum.current
     val ctx = LocalContext.current
+    val locale = LocalConfiguration.current.locales[0]
     val scope = rememberCoroutineScope()
     var job by remember { mutableStateOf<Job?>(null) }
     var notesOpen by remember { mutableStateOf(false) }
-    SectionTitle(stringResource(R.string.updates_title))
+    var securityOpen by remember { mutableStateOf(false) }
+    val versionCode = remember(ctx) { UpdateRules.installedCode(ctx) }
+    val version = remember(ctx) {
+        ctx.packageManager.getPackageInfo(ctx.packageName, 0).versionName ?: BuildConfig.VERSION_NAME
+    }
+    val phase = SmartUpdate.phase
+    val offer = SmartUpdate.info
+    val active = phase in setOf(UpdatePhase.DOWNLOADING, UpdatePhase.VERIFYING, UpdatePhase.STAGING,
+        UpdatePhase.INSTALLING, UpdatePhase.CONFIRMATION)
+    val status = when (phase) {
+        UpdatePhase.NOT_CONFIGURED -> stringResource(R.string.update_not_configured)
+        UpdatePhase.CHECKING -> stringResource(R.string.update_checking)
+        UpdatePhase.UP_TO_DATE -> stringResource(R.string.update_up_to_date)
+        UpdatePhase.AVAILABLE -> stringResource(R.string.update_ready_to_download)
+        UpdatePhase.DOWNLOADING -> if (SmartUpdate.total > 0) {
+            stringResource(R.string.update_downloading, mb(SmartUpdate.bytes, locale), mb(SmartUpdate.total, locale))
+        } else stringResource(R.string.update_download_bytes, mb(SmartUpdate.bytes, locale))
+        UpdatePhase.VERIFYING -> stringResource(R.string.update_verifying)
+        UpdatePhase.READY -> stringResource(R.string.update_verified)
+        UpdatePhase.STAGING -> stringResource(R.string.update_verified)
+        UpdatePhase.INSTALLING -> stringResource(R.string.update_wait_android)
+        UpdatePhase.CONFIRMATION -> stringResource(R.string.update_installing)
+        UpdatePhase.UNRESOLVED -> stringResource(R.string.update_unknown)
+        UpdatePhase.COMPLETED -> stringResource(R.string.update_completed)
+        UpdatePhase.FAILED -> stringResource(R.string.update_check_failed)
+        UpdatePhase.IDLE -> stringResource(if (SmartUpdate.configured) R.string.update_idle else R.string.update_not_configured)
+    }
     Panel(Modifier.fillMaxWidth()) {
-        Text(stringResource(R.string.update_installed, BuildConfig.VERSION_NAME, BuildConfig.VERSION_CODE), color = c.text)
-        val i = SmartUpdate.info
-        if (i != null) {
-            Text(stringResource(R.string.update_dialog_title), color = c.text, style = MaterialTheme.typography.titleLarge)
-            Text(stringResource(R.string.update_available_version, i.versionName, i.versionCode), color = c.accent,
-                modifier = Modifier.testTag("update_available"))
+        Column(Modifier.fillMaxWidth().padding(vertical = 8.dp), horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Icon(when {
+                phase == UpdatePhase.UP_TO_DATE || phase == UpdatePhase.COMPLETED -> Icons.Outlined.CheckCircle
+                offer != null && !active -> Icons.Outlined.Download
+                else -> Icons.Outlined.SystemUpdate
+            }, null, tint = c.accent, modifier = Modifier.size(36.dp))
+            if (offer != null && !active) {
+                Text(stringResource(R.string.update_dialog_title), color = c.text,
+                    style = MaterialTheme.typography.titleLarge, textAlign = TextAlign.Center)
+                Text(stringResource(R.string.update_available_version, offer.versionName, offer.versionCode), color = c.accent,
+                    textAlign = TextAlign.Center, modifier = Modifier.testTag("update_available"))
+            }
+            Text(status, color = c.text, style = MaterialTheme.typography.bodyLarge,
+                textAlign = TextAlign.Center, modifier = Modifier.testTag("update_status"))
+            Text(stringResource(R.string.update_installed, version, versionCode), color = c.text2, textAlign = TextAlign.Center)
         }
-        Text(when (SmartUpdate.phase) {
-            UpdatePhase.NOT_CONFIGURED -> stringResource(R.string.update_not_configured)
-            UpdatePhase.CHECKING -> stringResource(R.string.update_checking)
-            UpdatePhase.UP_TO_DATE -> stringResource(R.string.update_up_to_date)
-            UpdatePhase.AVAILABLE -> stringResource(R.string.update_ready_to_download)
-            UpdatePhase.DOWNLOADING -> stringResource(R.string.update_downloading, mb(SmartUpdate.bytes), mb(SmartUpdate.total))
-            UpdatePhase.VERIFYING -> stringResource(R.string.update_verifying)
-            UpdatePhase.READY -> stringResource(R.string.update_verified)
-            UpdatePhase.INSTALLING -> stringResource(R.string.update_installing)
-            UpdatePhase.FAILED -> stringResource(R.string.update_failed, SmartUpdate.error ?: "")
-            UpdatePhase.IDLE -> if (SmartUpdate.configured) stringResource(R.string.update_idle) else stringResource(R.string.update_not_configured)
-        }, color = c.text2, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.testTag("update_status"))
-        if (SmartUpdate.phase == UpdatePhase.DOWNLOADING) {
-            val f = if (SmartUpdate.total > 0) (SmartUpdate.bytes.toFloat() / SmartUpdate.total).coerceIn(0f, 1f) else 0f
-            LinearProgressIndicator(progress = { f }, modifier = Modifier.fillMaxWidth(), color = c.accent, trackColor = c.separator)
-            Text("${(f * 100).toInt()} %", color = c.text2, style = MaterialTheme.typography.bodySmall)
+        if (phase == UpdatePhase.DOWNLOADING && SmartUpdate.total > 0) {
+            val progress = (SmartUpdate.bytes.toFloat() / SmartUpdate.total).coerceIn(0f, 1f)
+            LinearProgressIndicator(progress = { progress }, modifier = Modifier.fillMaxWidth(), color = c.accent, trackColor = c.separator)
+        } else if (active && phase !in setOf(UpdatePhase.INSTALLING, UpdatePhase.CONFIRMATION)) {
+            LinearProgressIndicator(modifier = Modifier.fillMaxWidth(), color = c.accent, trackColor = c.separator)
         }
         if (SmartUpdate.stale) Hint(stringResource(R.string.update_cached))
-        if (i != null) {
-            val notes = i.notesFor(notesLanguage(androidx.compose.ui.platform.LocalConfiguration.current.locales[0].language))
-            Text(notes.ifBlank { stringResource(R.string.update_no_notes) },
-                color = c.text2, style = MaterialTheme.typography.bodySmall,
-                maxLines = if (notesOpen) Int.MAX_VALUE else 5,
-                overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
-            if (notes.isNotBlank()) SButton(stringResource(R.string.update_notes), { notesOpen = !notesOpen },
-                Modifier.fillMaxWidth(), icon = androidx.compose.material.icons.Icons.Outlined.Info)
-        }
     }
     SwitchRow(stringResource(R.string.update_check_start), stringResource(R.string.update_check_start_sub), Prefs.updateCheck) { Prefs.putUpdateCheck(it) }
-    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        when (SmartUpdate.phase) {
-            UpdatePhase.DOWNLOADING, UpdatePhase.VERIFYING -> SButton(stringResource(R.string.cancel), { job?.cancel() }, Modifier.weight(1f))
-            UpdatePhase.AVAILABLE -> SButton(stringResource(R.string.update_now), { job = scope.launch { downloadAndInstall(ctx) } }, Modifier.weight(1f).testTag("update_now"), primary = true)
-            UpdatePhase.READY -> SButton(stringResource(R.string.update_install), { job = scope.launch { downloadAndInstall(ctx) } }, Modifier.weight(1f))
-            UpdatePhase.FAILED -> SButton(stringResource(R.string.retry), { SmartUpdate.reset(); job = scope.launch { if (SmartUpdate.info != null) downloadAndInstall(ctx) else SmartUpdate.check(ctx) } }, Modifier.weight(1f))
-            else -> SButton(stringResource(R.string.update_check_now), { job = scope.launch { SmartUpdate.check(ctx) } }, Modifier.weight(1f).testTag("update_check"),
-                enabled = SmartUpdate.phase != UpdatePhase.CHECKING && SmartUpdate.phase != UpdatePhase.INSTALLING)
+    if (SmartUpdate.lastSuccess > 0L) {
+        val time = java.text.DateFormat.getDateTimeInstance(java.text.DateFormat.MEDIUM, java.text.DateFormat.SHORT, locale)
+            .format(java.util.Date(SmartUpdate.lastSuccess))
+        Hint(stringResource(R.string.update_last_checked, time))
+    }
+    fun beginDownload() {
+        if (job?.isActive != true) job = scope.launch { downloadAndInstall(ctx) }
+    }
+    when (phase) {
+        UpdatePhase.DOWNLOADING, UpdatePhase.VERIFYING, UpdatePhase.STAGING ->
+            SButton(stringResource(R.string.cancel), { job?.cancel() }, Modifier.fillMaxWidth())
+        UpdatePhase.AVAILABLE, UpdatePhase.READY -> if (!SmartUpdate.stale) {
+            SButton(stringResource(if (phase == UpdatePhase.READY) R.string.update_install else R.string.update_now),
+                { beginDownload() }, Modifier.fillMaxWidth().testTag("update_now"), primary = true)
         }
+        else -> Unit
     }
-    if (SmartUpdate.phase == UpdatePhase.AVAILABLE || SmartUpdate.phase == UpdatePhase.READY) {
-        SButton(stringResource(R.string.update_check_now), { job = scope.launch { SmartUpdate.check(ctx) } },
-            Modifier.fillMaxWidth().testTag("update_check"))
+    if (!active && phase != UpdatePhase.CHECKING && phase != UpdatePhase.NOT_CONFIGURED) {
+        SButton(stringResource(if (phase == UpdatePhase.FAILED || phase == UpdatePhase.UNRESOLVED) R.string.retry else R.string.update_check_now),
+            { if (job?.isActive != true) job = scope.launch { SmartUpdate.check(ctx) } },
+            Modifier.fillMaxWidth().testTag("update_check"), primary = offer == null || SmartUpdate.stale)
     }
-    Hint(stringResource(R.string.update_help))
+    val notes = (offer ?: SmartUpdate.installedNotes)?.notesFor(notesLanguage(locale.language)).orEmpty()
+    if (!active && notes.isNotBlank()) {
+        CategoryRow(Icons.Outlined.Info, stringResource(R.string.update_notes)) { notesOpen = !notesOpen }
+        if (notesOpen) Hint(notes)
+    }
+    CategoryRow(Icons.Outlined.VerifiedUser, stringResource(R.string.update_security)) { securityOpen = !securityOpen }
+    if (securityOpen) Hint(stringResource(R.string.update_help))
 }
 
 /** download (if needed), verify, then Android's own install confirmation; asks for "unknown apps" permission first */
@@ -125,7 +153,7 @@ internal suspend fun downloadAndInstall(ctx: android.content.Context) {
         return
     }
     val apk = SmartUpdate.download(ctx)
-    if (apk != null) runCatching { SmartUpdate.install(ctx, apk) }.onFailure { SmartUpdate.installResult(-1, it.message) }
+    if (apk != null) SmartUpdate.install(ctx.applicationContext, apk)
 }
 
 /**

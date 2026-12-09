@@ -1,6 +1,9 @@
 package io.github.karlagathon.signumpdf.ui.workspace
 
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.clickable
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.selected
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.horizontalScroll
@@ -10,6 +13,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -28,6 +32,8 @@ import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import io.github.karlagathon.signumpdf.R
 import io.github.karlagathon.signumpdf.ui.components.SButton
@@ -70,7 +76,18 @@ internal fun DrawPanel(st: WsState, onHide: () -> Unit, onDone: () -> Unit, modi
         Text(stringResource(R.string.draw_width), color = c.text2, style = MaterialTheme.typography.labelMedium)
         Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             listOf(0.8f, 1.6f, 3f, 6f, 12f).forEach { w ->
-                SButton(if (w < 1f) "$w" else "${w.toInt()}", { st.inkWidth = w; changed() }, selected = st.inkWidth == w)
+                val widthLabel = stringResource(R.string.draw_width) + " " + java.text.NumberFormat.getNumberInstance().format(w)
+                val selectedWidth = st.inkWidth == w
+                val shape = RoundedCornerShape(10.dp)
+                Canvas(Modifier.width(56.dp).height(48.dp).clip(shape)
+                    .background(if (selectedWidth) c.selectedFill else c.surface)
+                    .border(1.dp, if (selectedWidth) c.accent else c.separator, shape)
+                    .clickable(role = Role.Button) { st.inkWidth = w; changed() }
+                    .semantics { contentDescription = widthLabel; selected = selectedWidth }) {
+                    drawLine(c.text, androidx.compose.ui.geometry.Offset(size.width * .25f, center.y),
+                        androidx.compose.ui.geometry.Offset(size.width * .75f, center.y),
+                        strokeWidth = (w * 0.65f).dp.toPx().coerceAtLeast(1f), cap = StrokeCap.Round)
+                }
             }
         }
         Text(stringResource(R.string.draw_color), color = c.text2, style = MaterialTheme.typography.labelMedium)
@@ -86,7 +103,7 @@ internal fun DrawPanel(st: WsState, onHide: () -> Unit, onDone: () -> Unit, modi
                 st.penStyle = PenStyle.PEN; st.inkWidth = 1.6f; st.inkColor = 0xFF1A237E.toInt(); st.inkOpacity = 1f; changed()
             }, outlined = false)
             SButton(stringResource(R.string.draw_hide_panel), onHide, outlined = false, modifier = Modifier.testTag("draw_hide"))
-            SButton(stringResource(R.string.done), onDone, modifier = Modifier.testTag("draw_done"))
+            SButton(stringResource(R.string.done), onDone, modifier = Modifier.testTag("draw_done"), primary = true)
         }
     }
 }

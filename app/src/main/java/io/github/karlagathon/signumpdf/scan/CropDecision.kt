@@ -44,13 +44,14 @@ object CropDecision {
         if (capture == null) return Result(live, false, "live")
         val ratio = area(capture) / area(live).coerceAtLeast(1e-6f)
         val shift = cornerShift(capture, live)
+        val maxShift = (kotlin.math.sqrt(area(live)) * 0.10f).coerceIn(0.015f, 0.055f)
         return when {
             // both agree: the full-resolution edges are the more precise ones
-            ratio in 0.88f..1.15f && shift <= 0.07f -> Result(capture, false, "capture")
+            ratio in 0.88f..1.15f && shift <= maxShift -> Result(capture, false, "capture")
             // the photo found only a part (inner box, one page): keep what the user saw
-            ratio < 0.88f && cornersInside(capture, live) >= 3 -> Result(live, ratio < 0.45f, "live")
+            ratio < 0.88f && cornersInside(capture, live, maxShift / 2) >= 3 -> Result(live, ratio < 0.45f, "live")
             // the photo found something larger around it (table edge, second sheet): keep what the user saw
-            ratio > 1.15f && cornersInside(live, capture) >= 3 -> Result(live, false, "live")
+            ratio > 1.15f && cornersInside(live, capture, maxShift / 2) >= 3 -> Result(live, false, "live")
             // they disagree in another way: never guess — show the whole photo with editable corners
             else -> Result(live, true, "disagree")
         }

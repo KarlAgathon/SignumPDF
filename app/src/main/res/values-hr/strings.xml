@@ -1552,4 +1552,11 @@
     <string name="cam_flash_off">Bljeskalica isključena</string>
     <string name="update_cached">Prikazano je zadnje potvrđeno ažuriranje. Provjerite ponovno.</string>
     <string name="update_no_notes">Bilješke o izdanju nisu dostupne.</string>
+    <string name="update_last_checked">Zadnja uspješna provjera: %1$s</string>
+    <string name="update_security">Sigurnost ažuriranja</string>
+    <string name="update_wait_android">Čeka se instalacijski program Androida.</string>
+    <string name="update_unknown">Android još nije potvrdio instalaciju. Provjerite ponovno.</string>
+    <string name="update_completed">Ažuriranje je instalirano.</string>
+    <string name="update_check_failed">Ažuriranje nije dovršeno. Pokušajte ponovno.</string>
+    <string name="update_download_bytes">Preuzeto %1$s MB …</string>
 </resources>

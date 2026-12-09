@@ -1552,4 +1552,11 @@
     <string name="cam_flash_off">Salama pois</string>
     <string name="update_cached">Näytetään viimeksi vahvistettu päivitys. Tarkista uudelleen.</string>
     <string name="update_no_notes">Julkaisutietoja ei ole saatavilla.</string>
+    <string name="update_last_checked">Viimeisin onnistunut tarkistus: %1$s</string>
+    <string name="update_security">Päivityksen turvallisuus</string>
+    <string name="update_wait_android">Odotetaan Androidin asennusohjelmaa.</string>
+    <string name="update_unknown">Android ei ole vielä vahvistanut asennusta. Tarkista uudelleen.</string>
+    <string name="update_completed">Päivitys on asennettu.</string>
+    <string name="update_check_failed">Päivitystä ei voitu viimeistellä. Yritä uudelleen.</string>
+    <string name="update_download_bytes">Ladattu %1$s Mt …</string>
 </resources>

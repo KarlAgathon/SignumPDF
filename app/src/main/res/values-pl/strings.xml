@@ -1552,4 +1552,11 @@
     <string name="cam_flash_off">Lampa błyskowa wyłączona</string>
     <string name="update_cached">Wyświetlana jest ostatnia potwierdzona aktualizacja. Sprawdź ponownie.</string>
     <string name="update_no_notes">Brak informacji o wydaniu.</string>
+    <string name="update_last_checked">Ostatnie udane sprawdzenie: %1$s</string>
+    <string name="update_security">Bezpieczeństwo aktualizacji</string>
+    <string name="update_wait_android">Oczekiwanie na instalator Androida.</string>
+    <string name="update_unknown">Android jeszcze nie potwierdził instalacji. Sprawdź ponownie.</string>
+    <string name="update_completed">Zainstalowano aktualizację.</string>
+    <string name="update_check_failed">Nie udało się dokończyć aktualizacji. Spróbuj ponownie.</string>
+    <string name="update_download_bytes">Pobrano %1$s MB …</string>
 </resources>

@@ -1552,4 +1552,11 @@
     <string name="cam_flash_off">Вспышка выключена</string>
     <string name="update_cached">Показано последнее подтверждённое обновление. Проверьте ещё раз.</string>
     <string name="update_no_notes">Примечания к выпуску отсутствуют.</string>
+    <string name="update_last_checked">Последняя успешная проверка: %1$s</string>
+    <string name="update_security">Безопасность обновления</string>
+    <string name="update_wait_android">Ожидание установщика Android.</string>
+    <string name="update_unknown">Android ещё не подтвердил установку. Проверьте снова.</string>
+    <string name="update_completed">Обновление установлено.</string>
+    <string name="update_check_failed">Не удалось завершить обновление. Попробуйте снова.</string>
+    <string name="update_download_bytes">Загружено %1$s МБ …</string>
 </resources>

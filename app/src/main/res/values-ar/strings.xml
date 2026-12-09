@@ -1552,4 +1552,11 @@
     <string name="cam_flash_off">الفلاش متوقف</string>
     <string name="update_cached">يُعرض آخر تحديث مؤكّد. تحقّق مجددًا للتحديث.</string>
     <string name="update_no_notes">لم تُقدَّم ملاحظات الإصدار.</string>
+    <string name="update_last_checked">آخر تحقق ناجح: %1$s</string>
+    <string name="update_security">أمان التحديث</string>
+    <string name="update_wait_android">في انتظار أداة تثبيت Android.</string>
+    <string name="update_unknown">لم يؤكد Android التثبيت. تحقق مرة أخرى.</string>
+    <string name="update_completed">تم تثبيت التحديث.</string>
+    <string name="update_check_failed">تعذر إكمال التحديث. حاول مجددًا.</string>
+    <string name="update_download_bytes">تم تنزيل %1$s ميغابايت …</string>
 </resources>

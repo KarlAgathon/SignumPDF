@@ -1552,4 +1552,11 @@
     <string name="cam_flash_off">Светкавицата е изключена</string>
     <string name="update_cached">Показва се последната потвърдена актуализация. Проверете отново.</string>
     <string name="update_no_notes">Няма бележки за версията.</string>
+    <string name="update_last_checked">Последна успешна проверка: %1$s</string>
+    <string name="update_security">Сигурност на актуализацията</string>
+    <string name="update_wait_android">Изчаква се инсталаторът на Android.</string>
+    <string name="update_unknown">Android още не е потвърдил инсталацията. Проверете отново.</string>
+    <string name="update_completed">Актуализацията е инсталирана.</string>
+    <string name="update_check_failed">Актуализацията не бе завършена. Опитайте отново.</string>
+    <string name="update_download_bytes">Изтеглени %1$s MB …</string>
 </resources>
