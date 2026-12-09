@@ -145,11 +145,17 @@ internal fun CameraScan(
     val attached = remember { java.util.concurrent.atomic.AtomicBoolean(true) }
     val accepted = rememberUpdatedState(onShot)
     val closeNow = rememberUpdatedState(onClose)
+    var captureJob by remember { mutableStateOf<kotlinx.coroutines.Job?>(null) }
+    fun exitCamera() {
+        if (!attached.compareAndSet(true, false)) return
+        captureJob?.cancel()
+        closeNow.value()
+    }
     fun finish() {
         finishing = true
-        if (!capturing) closeNow.value()
+        if (!capturing) exitCamera()
     }
-    BackHandler { finish() }
+    BackHandler { exitCamera() }
     val kindNow = rememberUpdatedState(kind)
     val autoNow = rememberUpdatedState(auto)
     val continuousNow = rememberUpdatedState(continuous)
@@ -242,7 +248,8 @@ internal fun CameraScan(
         val shotKind = kindNow.value
         val dir = File(ctx.cacheDir, "camera").apply { mkdirs() }
         val shots = mutableListOf<File>()
-        scope.launch {
+        val pendingFiles = mutableListOf<File>()
+        captureJob = scope.launch {
             try {
                 // 1.2.10: as in 1.2.4, no extra focus wait (continuous autofocus on the page is kept)
                 if (BURST > 1) focusPoint?.let { pt ->
@@ -258,7 +265,13 @@ internal fun CameraScan(
                     if (!attached.get() || finishing && shots.isNotEmpty()) break
                     burstShot = i + 1
                     val f = File(dir, "cx_${System.nanoTime()}_$i.jpg")
-                    val ok = kotlinx.coroutines.suspendCancellableCoroutine<Boolean> { k -> takeOne(cap, f) { r -> if (k.isActive) k.resumeWith(Result.success(r)) } }
+                    pendingFiles += f
+                    val ok = kotlinx.coroutines.suspendCancellableCoroutine<Boolean> { k ->
+                        takeOne(cap, f) { saved ->
+                            if (k.isActive && attached.get()) k.resumeWith(Result.success(saved))
+                            else f.delete()
+                        }
+                    }
                     if (ok) shots += f
                     if (i == 0 && ok) haptic.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.LongPress)
                 }
@@ -281,12 +294,12 @@ internal fun CameraScan(
                     }
                 }
             } finally {
-                shots.forEach { it.delete() }
+                pendingFiles.forEach { it.delete() }
                 burstShot = 0
                 capturing = false
                 steady = 0f
                 gateFor(shotKind).reset(keepTime = true)
-                if (finishing) closeNow.value()
+                if (finishing) exitCamera()
             }
         }
     }
@@ -295,7 +308,7 @@ internal fun CameraScan(
     Box(Modifier.fillMaxSize().background(Color.Black).testTag("cameraScan")) {
         Column(Modifier.fillMaxSize()) {
             Row(Modifier.fillMaxWidth().windowInsetsPadding(WindowInsets.statusBars).height(56.dp).padding(horizontal = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-                IconButton(onClick = { finish() }, modifier = Modifier.size(52.dp)) { Icon(Icons.Outlined.Close, stringResource(R.string.close), tint = Color.White, modifier = Modifier.size(28.dp)) }
+                IconButton(onClick = { exitCamera() }, modifier = Modifier.size(52.dp)) { Icon(Icons.Outlined.Close, stringResource(R.string.close), tint = Color.White, modifier = Modifier.size(28.dp)) }
                 // 1.2.7: large system text — the title shrinks or ends with "…", a word is never split ("Strani-ca")
                 Text(when {
                     cardBack -> stringResource(R.string.scan_card_turn)

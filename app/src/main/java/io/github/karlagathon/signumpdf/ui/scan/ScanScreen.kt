@@ -678,6 +678,7 @@ fun ScanScreen() {
             onShot = { jpeg, kind, manual, blurry, fairScan ->
                 val target = replacement
                 val ticket = Diagnostics.begin(Diagnostics.Operation.SIGNUM_CAPTURE)
+                var stagedFile: File? = null
                 val result = runCatching {
                     // 1.2.10: the capture decisions of 1.2.4 (owner's decision 08.12.2026)
                     val detection = withContext(Dispatchers.IO) { detectCapturedPage(jpeg, kind, fairScan) }
@@ -726,6 +727,7 @@ fun ScanScreen() {
                             if (kind.idDocument || kind == ScanKind.BUSINESS) CropGeometry.expand(edges, 1.04f) else edges
                         } ?: Perspective.FULL.copyOf()
                         val source = ScanSession.newFile(ctx, "internal")
+                        stagedFile = source
                         source.writeDurably { out -> jpeg.inputStream().use { input -> input.copyTo(out) } }
                         ScanPage(source, crop = refined, filter = captureFilter, kind = kind, recipe = 1)
                     }
@@ -765,6 +767,7 @@ fun ScanScreen() {
                         else if (!continuous) internalCamera = false
                     }
                 }
+                stagedFile?.takeUnless { file -> pages.any { it.file == file || it.back == file } }?.delete()
                 Diagnostics.finish(ticket, when {
                     result.isSuccess -> Diagnostics.Outcome.SUCCESS
                     result.exceptionOrNull() is kotlinx.coroutines.CancellationException -> Diagnostics.Outcome.INTERRUPTED
