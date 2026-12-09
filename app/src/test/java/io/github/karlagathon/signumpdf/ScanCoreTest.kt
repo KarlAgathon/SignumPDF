@@ -1,5 +1,6 @@
 package io.github.karlagathon.signumpdf
 
+import io.github.karlagathon.signumpdf.scan.IdCardLayout
 import io.github.karlagathon.signumpdf.scan.QuadDetector
 import io.github.karlagathon.signumpdf.scan.ScanEnhance
 import io.github.karlagathon.signumpdf.scan.ScanFilter
@@ -173,16 +174,18 @@ class ScanCoreTest {
     }
 
     @Test fun idCardFrontAndBackOnOneA4Page() {
-        val card = IntArray(856 * 540) { 0xFF336699.toInt() } to intArrayOf(856, 540)
-        val backColour = 0xff753010.toInt()
-        val back = IntArray(300 * 300) { backColour } to intArrayOf(300, 300)
-        val (p, w, h) = ScanEnhance.idCardPage(card, back)
-        assertEquals(1654, w); assertEquals(2339, h)
-        assertEquals(0xFF336699.toInt(), p[(h * 0.12f + 10).toInt() * w + w / 2])           // front
-        assertEquals(-1, p[(h * 0.12f - 20).toInt() * w + w / 2])                           // white above
-        val backY = (h * 0.12f).toInt() + (54f / 297f * h).toInt() + (h * 0.06f).toInt() + 10
-        assertEquals(-1, p[backY * w + w / 2 - 300])
-        assertEquals(backColour, p[backY * w + w / 2])                               // back
+        val aspect = 85.6f / 54f
+        for (scale in IdCardLayout.scales) {
+            val (front, back) = IdCardLayout.place(listOf(aspect, aspect), scale)
+            assertEquals(85.6f * scale / 100, front.w, .001f)
+            assertEquals(54f * scale / 100, back.h, .001f)
+            assertEquals(18f, back.y - front.y - front.h, .001f)
+            assertEquals(IdCardLayout.WIDTH / 2f, front.x + front.w / 2f, .001f)
+            assertEquals(IdCardLayout.HEIGHT, front.y + back.y + back.h, .001f)
+            val centered = IdCardLayout.place(listOf(1f), scale).single()
+            assertEquals(centered.h, centered.w, .001f)
+            assertEquals(IdCardLayout.HEIGHT / 2f, centered.y + centered.h / 2f, .001f)
+        }
     }
     @Test fun documentFilterKeepsPreprocessedBlackWhiteWithoutRetoning() {
         val width = 128

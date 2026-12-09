@@ -268,9 +268,15 @@ object PdfTools {
         lossless: (Int) -> Boolean = { false },
         layout: PageLayout? = null,
         pageLayout: (Int) -> PageLayout? = { null },
+        actualSize: Boolean = false,
         render: (Int) -> Triple<Bitmap, Boolean, Float>,
     ) {
         PDDocument(com.tom_roush.pdfbox.io.MemoryUsageSetting.setupTempFileOnly().setTempDir(out.parentFile)).use { document ->
+            if (actualSize) {
+                val viewer = com.tom_roush.pdfbox.cos.COSDictionary()
+                viewer.setName(com.tom_roush.pdfbox.cos.COSName.getPDFName("PrintScaling"), "None")
+                document.documentCatalog.cosObject.setItem(com.tom_roush.pdfbox.cos.COSName.getPDFName("ViewerPreferences"), viewer)
+            }
             repeat(pageCount) { index ->
                 val (bitmap, monochrome, quality) = render(index)
                 try {

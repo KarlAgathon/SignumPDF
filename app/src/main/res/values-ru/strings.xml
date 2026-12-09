@@ -1576,4 +1576,8 @@
     <string name="about_technical">Техническая информация</string>
     <string name="backup_encrypted">Зашифрованная резервная копия</string>
     <string name="backup_excludes_files">PDF, другие файлы и несохранённые черновики не включены.</string>
+    <string name="scan_id_a4" formatted="false">Предпросмотр A4</string>
+    <string name="scan_id_front" formatted="false">Лицевая</string>
+    <string name="scan_id_rear" formatted="false">Оборотная</string>
+    <string name="scan_id_print_size" formatted="false">Процент задаёт размер карты при печати. Выберите фактический размер или 100 % и отключите подгонку под страницу.</string>
 </resources>

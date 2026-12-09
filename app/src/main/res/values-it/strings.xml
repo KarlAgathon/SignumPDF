@@ -1576,4 +1576,8 @@
     <string name="about_technical">Informazioni tecniche</string>
     <string name="backup_encrypted">Backup crittografato</string>
     <string name="backup_excludes_files">PDF, altri file e bozze non salvate sono esclusi.</string>
+    <string name="scan_id_a4" formatted="false">Anteprima A4</string>
+    <string name="scan_id_front" formatted="false">Fronte</string>
+    <string name="scan_id_rear" formatted="false">Retro</string>
+    <string name="scan_id_print_size" formatted="false">La percentuale determina la dimensione della tessera stampata. Scegli Dimensioni effettive o 100% e disattiva Adatta alla pagina.</string>
 </resources>

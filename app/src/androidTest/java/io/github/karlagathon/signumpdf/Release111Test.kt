@@ -1,5 +1,8 @@
 package io.github.karlagathon.signumpdf
 
+import io.github.karlagathon.signumpdf.scan.ScannerProvider
+import io.github.karlagathon.signumpdf.ui.scan.replaceCardSide
+import io.github.karlagathon.signumpdf.ui.scan.cardSide
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Paint
@@ -137,6 +140,127 @@ class Release111Test {
         rule.onNodeWithText(ctx.getString(R.string.files_all_tabs)).assertIsSelected()
         shot("40d_files")
         rule.onNodeWithTag("nav_home").performClick()
+    }
+
+    @Test fun idCardReviewStartsOnA4AndAppliesScaleToTheDraft() {
+        ui { ScanSession.clear(ctx); App.home() }
+        fun side(colour: Int): File {
+            val bitmap = Bitmap.createBitmap(856, 540, Bitmap.Config.ARGB_8888)
+            bitmap.eraseColor(colour)
+            return ScanSession.newFile(ctx, "card_test").also { file ->
+                try { file.outputStream().use { assertTrue(bitmap.compress(Bitmap.CompressFormat.JPEG, 98, it)) } }
+                finally { bitmap.recycle() }
+            }
+        }
+        try {
+            val front = side(android.graphics.Color.RED)
+            val rear = side(android.graphics.Color.BLUE)
+            ScanSession.save(ctx, listOf(ScanSession.Page(front.absolutePath, filter = "ORIGINAL",
+                back = rear.absolutePath, kind = "CARD")), ScannerProvider.SIGNUM)
+            val index = File(ScanSession.dir(ctx), "session.json")
+            val oldDraft = org.json.JSONObject(index.readText())
+            oldDraft.getJSONArray("pages").getJSONObject(0).remove("cardScale")
+            index.writeText(oldDraft.toString())
+            ui { App.go(Screen.Scan) }
+            rule.waitUntil(15_000) { rule.onAllNodesWithTag("scan_expand_preview").fetchSemanticsNodes().isNotEmpty() }
+            rule.onNodeWithTag("scan_id_tab_0").assertIsSelected()
+            assertEquals(100, ScanSession.load(ctx).single().cardScale)
+            shot("136_id_a4_actual")
+            rule.onNodeWithTag("scan_id_tab_2").performClick()
+            rule.onNodeWithTag("scan_id_tab_2").assertIsSelected()
+            shot("136_id_rear")
+            rule.waitUntil(15_000) { rule.onAllNodesWithTag("scan_expand_preview").fetchSemanticsNodes().isNotEmpty() }
+            rule.onNodeWithTag("scan_quick_rotate").performClick()
+            assertEquals(0, ScanSession.load(ctx).single().rotation)
+            assertEquals(90, ScanSession.load(ctx).single().backEdits?.rotation)
+            rule.onNodeWithTag("scan_id_tab_0").assertIsSelected()
+            rule.onNodeWithTag("scan_id_size").performClick()
+            rule.onNodeWithTag("scan_id_scale_150").performScrollTo().performClick()
+            assertEquals(100, ScanSession.load(ctx).single().cardScale)
+            rule.onNodeWithText(ctx.getString(R.string.apply)).performClick()
+            assertEquals(150, ScanSession.load(ctx).single().cardScale)
+            rule.waitUntil(15_000) { rule.onAllNodesWithTag("scan_expand_preview").fetchSemanticsNodes().isNotEmpty() }
+            shot("136_id_a4_enlarged")
+        } finally { ui { App.home(); ScanSession.clear(ctx) } }
+    }
+
+    @Test fun idCardDraftHasIndependentSidesAndExportsAtAllThreeSizes() {
+        val dir = java.nio.file.Files.createTempDirectory(ctx.cacheDir.toPath(), "id-a4-test").toFile()
+        fun fixture(name: String, width: Int, height: Int, colour: Int): File {
+            val bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
+            bitmap.eraseColor(colour)
+            return File(dir, name).also { file ->
+                try { file.outputStream().use { assertTrue(bitmap.compress(Bitmap.CompressFormat.PNG, 100, it)) } }
+                finally { bitmap.recycle() }
+            }
+        }
+        try {
+            val front = fixture("front.png", 856, 540, android.graphics.Color.RED)
+            val rear = fixture("rear.png", 540, 856, android.graphics.Color.BLUE)
+            val page = io.github.karlagathon.signumpdf.ui.scan.ScanPage(
+                front, back = rear, kind = io.github.karlagathon.signumpdf.ui.scan.ScanKind.CARD,
+                filter = io.github.karlagathon.signumpdf.scan.ScanFilter.ORIGINAL)
+            val frontEdited = page.replaceCardSide(false, page.cardSide(false).copy(rotation = 180, brightness = 3))
+            assertEquals(0, frontEdited.cardSide(true).rotation)
+            assertEquals(0, frontEdited.cardSide(true).brightness)
+            val rearEdited = frontEdited.replaceCardSide(true, frontEdited.cardSide(true).copy(rotation = 90, contrast = 12))
+            assertEquals(180, rearEdited.cardSide(false).rotation)
+            assertEquals(12, rearEdited.cardSide(true).contrast)
+            val out = File(dir, "cards.pdf")
+            val sizes = listOf(100, 125, 150)
+            val snapshot = sizes.map { page.copy(cardScale = it) } + page.copy(back = null)
+            io.github.karlagathon.signumpdf.ui.scan.writeScanPdf(snapshot, out,
+                io.github.karlagathon.signumpdf.pdf.PdfTools.PageLayout(
+                    paper = io.github.karlagathon.signumpdf.pdf.PdfTools.Paper.LETTER,
+                    orientation = io.github.karlagathon.signumpdf.pdf.PdfTools.Orientation.LANDSCAPE))
+            PDDocument.load(out).use { doc ->
+                assertEquals(4, doc.numberOfPages)
+                doc.pages.forEach { p ->
+                    assertEquals(595.28f, p.mediaBox.width, .01f)
+                    assertEquals(841.89f, p.mediaBox.height, .01f)
+                }
+                val preferences = doc.documentCatalog.cosObject.getDictionaryObject(
+                    com.tom_roush.pdfbox.cos.COSName.getPDFName("ViewerPreferences")) as com.tom_roush.pdfbox.cos.COSDictionary
+                assertEquals("None", preferences.getNameAsString("PrintScaling"))
+            }
+            val fd = android.os.ParcelFileDescriptor.open(out, android.os.ParcelFileDescriptor.MODE_READ_ONLY)
+            android.graphics.pdf.PdfRenderer(fd).use { renderer ->
+                repeat(renderer.pageCount) { index ->
+                    renderer.openPage(index).use { pdfPage ->
+                        val bitmap = Bitmap.createBitmap(420, 594, Bitmap.Config.ARGB_8888)
+                        try {
+                            bitmap.eraseColor(android.graphics.Color.WHITE)
+                            pdfPage.render(bitmap, null, null, android.graphics.pdf.PdfRenderer.Page.RENDER_MODE_FOR_DISPLAY)
+                            assertEquals(android.graphics.Color.WHITE, bitmap.getPixel(12, 12))
+                            val reds = (0 until bitmap.height).filter { row ->
+                                val pixel = bitmap.getPixel(210, row)
+                                android.graphics.Color.red(pixel) > 180 && android.graphics.Color.blue(pixel) < 70
+                            }
+                            val blues = (0 until bitmap.height).filter { row ->
+                                val pixel = bitmap.getPixel(210, row)
+                                android.graphics.Color.blue(pixel) > 180 && android.graphics.Color.red(pixel) < 70
+                            }
+                            val percent = sizes.getOrElse(index) { 100 }
+                            val row = reds[reds.size / 2]
+                            val redWidth = (0 until bitmap.width).count { col ->
+                                val pixel = bitmap.getPixel(col, row)
+                                android.graphics.Color.red(pixel) > 180 && android.graphics.Color.blue(pixel) < 70
+                            }
+                            assertEquals(85.6f * percent / 100f, redWidth / 2f, 1f)
+                            assertEquals(54f * percent / 100f, reds.size / 2f, 1f)
+                            if (index < sizes.size) {
+                                assertEquals(54f * percent / 100f, blues.size / 2f, 1f)
+                                assertEquals(18f, (blues.first() - reds.last() - 1) / 2f, 1f)
+                                assertEquals(297f, (reds.first() + blues.last() + 1) / 2f, 1f)
+                            } else {
+                                assertTrue(blues.isEmpty())
+                                assertEquals(148.5f, (reds.first() + reds.last() + 1) / 4f, 1f)
+                            }
+                        } finally { bitmap.recycle() }
+                    }
+                }
+            }
+        } finally { dir.deleteRecursively() }
     }
 
     @Test fun photoRefinementSupportsLightAndDarkBackgroundEdges() {

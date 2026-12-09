@@ -1576,4 +1576,8 @@
     <string name="about_technical">معلومات تقنية</string>
     <string name="backup_encrypted">نسخة احتياطية مشفرة</string>
     <string name="backup_excludes_files">لا تشمل ملفات PDF والملفات الأخرى والمسودات غير المحفوظة.</string>
+    <string name="scan_id_a4" formatted="false">معاينة A4</string>
+    <string name="scan_id_front" formatted="false">الوجه الأمامي</string>
+    <string name="scan_id_rear" formatted="false">الوجه الخلفي</string>
+    <string name="scan_id_print_size" formatted="false">تحدد النسبة حجم البطاقة المطبوعة. اختر الحجم الفعلي أو 100% في نافذة الطباعة وأوقف ملاءمة الصفحة.</string>
 </resources>

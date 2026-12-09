@@ -1576,4 +1576,8 @@
     <string name="about_technical">Información técnica</string>
     <string name="backup_encrypted">Copia cifrada</string>
     <string name="backup_excludes_files">Se excluyen los PDF, otros archivos y los borradores sin guardar.</string>
+    <string name="scan_id_a4" formatted="false">Vista A4</string>
+    <string name="scan_id_front" formatted="false">Anverso</string>
+    <string name="scan_id_rear" formatted="false">Reverso</string>
+    <string name="scan_id_print_size" formatted="false">El porcentaje determina el tamaño de la tarjeta impresa. Elige Tamaño real o 100 % y desactiva Ajustar a página.</string>
 </resources>

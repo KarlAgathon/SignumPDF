@@ -1576,4 +1576,8 @@
     <string name="about_technical">Техническа информация</string>
     <string name="backup_encrypted">Шифровано резервно копие</string>
     <string name="backup_excludes_files">PDF, други файлове и незапазени чернови не са включени.</string>
+    <string name="scan_id_a4" formatted="false">Преглед A4</string>
+    <string name="scan_id_front" formatted="false">Лице</string>
+    <string name="scan_id_rear" formatted="false">Гръб</string>
+    <string name="scan_id_print_size" formatted="false">Процентът определя размера на отпечатаната карта. Изберете действителен размер или 100% и изключете побирането в страницата.</string>
 </resources>

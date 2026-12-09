@@ -1576,4 +1576,8 @@
     <string name="about_technical">Tehnični podatki</string>
     <string name="backup_encrypted">Šifrirana varnostna kopija</string>
     <string name="backup_excludes_files">PDF-ji, druge datoteke in neshranjeni osnutki niso vključeni.</string>
+    <string name="scan_id_a4" formatted="false">Predogled A4</string>
+    <string name="scan_id_front" formatted="false">Spredaj</string>
+    <string name="scan_id_rear" formatted="false">Zadaj</string>
+    <string name="scan_id_print_size" formatted="false">Odstotek določa velikost kartice pri tiskanju. Izberite dejansko velikost ali 100 % in izklopite prilagajanje strani.</string>
 </resources>

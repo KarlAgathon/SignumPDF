@@ -530,33 +530,7 @@ object ScanEnhance {
         return o
     }
 
-    /** ID card: front and back at real size (85.6 x 54 mm) on one A4 page, 200 dpi. Inputs are ARGB card images. */
-    fun idCardPage(front: Pair<IntArray, IntArray>?, back: Pair<IntArray, IntArray>?): Triple<IntArray, Int, Int> {
-        // each Pair = (pixels, [w, h])
-        val W = 1654; val H = 2339
-        val out = IntArray(W * H) { -1 }
-        val cw = (85.6f / 210f * W).roundToInt(); val ch = (54f / 297f * H).roundToInt()
-        fun put(card: Pair<IntArray, IntArray>, top: Int) {
-            val (p, d) = card; val w = d[0]; val h = d[1]
-            // landscape cards: rotate portrait shots
-            val portrait = h > w
-            val longSide = maxOf(w, h)
-            val shortSide = minOf(w, h)
-            val scale = minOf(cw.toDouble() / longSide, ch.toDouble() / shortSide)
-            val width = (longSide * scale).roundToInt().coerceIn(1, cw)
-            val height = (shortSide * scale).roundToInt().coerceIn(1, ch)
-            val left = (W - width) / 2
-            val yOffset = top + (ch - height) / 2
-            for (y in 0 until height) for (x in 0 until width) {
-                val sx = if (portrait) (height - 1 - y) * w / height else x * w / width
-                val sy = if (portrait) x * h / width else y * h / height
-                out[(yOffset + y) * W + left + x] = p[sy * w + sx]
-            }
-        }
-        front?.let { put(it, (H * 0.12f).roundToInt()) }
-        back?.let { put(it, (H * 0.12f).roundToInt() + ch + (H * 0.06f).roundToInt()) }
-        return Triple(out, W, H)
-    }
+
 }
 
 

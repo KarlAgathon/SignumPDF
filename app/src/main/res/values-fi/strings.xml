@@ -1576,4 +1576,8 @@
     <string name="about_technical">Tekniset tiedot</string>
     <string name="backup_encrypted">Salattu varmuuskopio</string>
     <string name="backup_excludes_files">PDF-tiedostot, muut tiedostot ja tallentamattomat luonnokset eivät sisälly.</string>
+    <string name="scan_id_a4" formatted="false">A4-esikatselu</string>
+    <string name="scan_id_front" formatted="false">Etupuoli</string>
+    <string name="scan_id_rear" formatted="false">Takapuoli</string>
+    <string name="scan_id_print_size" formatted="false">Prosentti määrää tulostettavan kortin koon. Valitse tulostuksessa todellinen koko tai 100 % ja poista sovitus sivulle.</string>
 </resources>

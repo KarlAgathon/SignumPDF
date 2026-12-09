@@ -1576,4 +1576,8 @@
     <string name="about_technical">Informations techniques</string>
     <string name="backup_encrypted">Sauvegarde chiffrée</string>
     <string name="backup_excludes_files">Les PDF, autres fichiers et brouillons non enregistrés sont exclus.</string>
+    <string name="scan_id_a4" formatted="false">Aperçu A4</string>
+    <string name="scan_id_front" formatted="false">Recto</string>
+    <string name="scan_id_rear" formatted="false">Verso</string>
+    <string name="scan_id_print_size" formatted="false">Le pourcentage définit la taille imprimée de la carte. Choisissez Taille réelle ou 100 % et désactivez l’ajustement à la page.</string>
 </resources>

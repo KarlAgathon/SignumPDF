@@ -1576,4 +1576,8 @@
     <string name="about_technical">Tekniske oplysninger</string>
     <string name="backup_encrypted">Krypteret sikkerhedskopi</string>
     <string name="backup_excludes_files">PDF’er, andre filer og ikke-gemte kladder er ikke med.</string>
+    <string name="scan_id_a4" formatted="false">A4-visning</string>
+    <string name="scan_id_front" formatted="false">Forside</string>
+    <string name="scan_id_rear" formatted="false">Bagside</string>
+    <string name="scan_id_print_size" formatted="false">Procenten angiver kortets størrelse på udskriften. Vælg faktisk størrelse eller 100 %, og slå tilpasning til siden fra.</string>
 </resources>

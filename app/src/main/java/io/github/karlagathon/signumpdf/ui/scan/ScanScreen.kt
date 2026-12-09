@@ -1,5 +1,7 @@
 package io.github.karlagathon.signumpdf.ui.scan
 
+import io.github.karlagathon.signumpdf.scan.ScanSideEdits
+import io.github.karlagathon.signumpdf.scan.IdCardLayout
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ModalBottomSheet
 import io.github.karlagathon.signumpdf.scan.RecognizedDocument
@@ -206,13 +208,37 @@ data class ScanPage(
     /** 1.2.4: strength of the look, 0..100 (blend with the photo) */
     val strength: Int = 100,
     val recognitionReviewed: Boolean = false,
+    val cardScale: Int = 100,
+    val backEdits: ScanSideEdits? = null,
 )
 
 private fun ScanPage.toStore() = ScanSession.Page(file.absolutePath, rotation, crop, filter.name, back?.absolutePath, backCrop, kind.name, high, recipe,
-    brightness = brightness, contrast = contrast, strength = strength, recognitionReviewed = recognitionReviewed)
+    brightness = brightness, contrast = contrast, strength = strength, recognitionReviewed = recognitionReviewed, cardScale = cardScale, backEdits = backEdits)
 private fun ScanSession.Page.toPage() = ScanPage(File(file), rotation, crop, ScanFilter.restore(filter),
     back?.let { File(it) }, backCrop, runCatching { ScanKind.valueOf(kind) }.getOrDefault(ScanKind.DOCUMENT), high, recipe = recipe,
-    brightness = brightness, contrast = contrast, strength = strength, recognitionReviewed = recognitionReviewed)
+    brightness = brightness, contrast = contrast, strength = strength, recognitionReviewed = recognitionReviewed, cardScale = cardScale, backEdits = backEdits)
+
+private fun ScanPage.edits() = ScanSideEdits(rotation, filter.name, recipe, brightness, contrast, strength)
+
+private fun ScanPage.withEdits(edits: ScanSideEdits) = copy(rotation = edits.rotation,
+    filter = ScanFilter.restore(edits.filter), recipe = edits.recipe, brightness = edits.brightness,
+    contrast = edits.contrast, strength = edits.strength)
+
+internal fun ScanPage.cardSide(rear: Boolean): ScanPage =
+    if (rear && back != null) copy(file = back, crop = backCrop, back = null, backEdits = null)
+        .withEdits(backEdits ?: edits())
+    else copy(back = null, backEdits = null)
+
+internal fun ScanPage.replaceCardSide(rear: Boolean, side: ScanPage): ScanPage =
+    if (rear) copy(back = side.file, backCrop = side.crop, backEdits = side.edits())
+    else side.copy(back = back, backCrop = backCrop, backEdits = backEdits ?: edits().takeIf { back != null },
+        recognitionReviewed = recognitionReviewed, cardScale = cardScale)
+
+private fun ScanPage.retakeCardSide(rear: Boolean, shot: ScanPage): ScanPage {
+    val old = cardSide(rear).edits()
+    val updated = if (rear && back == null) shot else shot.withEdits(old.copy(recipe = shot.recipe))
+    return replaceCardSide(rear, updated)
+}
 
 private fun straight(f: File, crop: FloatArray, rotation: Int, maxSide: Int, internal: Boolean): Bitmap? {
     val src = PdfTools.loadBitmapOriented(f.absolutePath, maxSide) ?: return null
@@ -247,7 +273,9 @@ private fun finishLook(b: Bitmap, filter: ScanFilter, whiteboardCurve: Boolean, 
 }
 
 /** Filtered page plus the optional brightness / contrast adjustment (applied once, on the rendered copy). */
-internal fun renderScanPage(page: ScanPage, maxSide: Int = Int.MAX_VALUE): ScanRender? {
+internal fun renderScanPage(page: ScanPage, maxSide: Int = Int.MAX_VALUE, composeCard: Boolean = true): ScanRender? {
+    if (composeCard && page.kind == ScanKind.CARD) return renderIdSheet(page, maxSide)
+
     var base = renderScanPageBase(page, maxSide) ?: return null
     if (page.strength < 100 && page.filter != ScanFilter.ORIGINAL) {
         // 1.2.4: weaker look = blend with the plain photo (same geometry, rendered from the kept original)
@@ -270,6 +298,38 @@ internal fun renderScanPage(page: ScanPage, maxSide: Int = Int.MAX_VALUE): ScanR
     io.github.karlagathon.signumpdf.scan.ScanAdjust.apply(pixels, page.brightness, page.contrast)
     return ScanRender(Bitmap.createBitmap(pixels, w, h, Bitmap.Config.ARGB_8888), base.fallback,
         base.binary && io.github.karlagathon.signumpdf.scan.ScanAdjust.isBinary(pixels))
+}
+
+private fun renderIdSheet(page: ScanPage, maxSide: Int): ScanRender? {
+    val sides = (if (page.back == null) listOf(false) else listOf(false, true)).map(page::cardSide)
+    val renders = mutableListOf<ScanRender>()
+    try {
+        for (side in sides) {
+            val result = renderScanPage(side, minOf(maxSide, 2000), composeCard = false) ?: return null
+            val bitmap = result.bitmap
+            renders += if (side.rotation == 0 && bitmap.height > bitmap.width) {
+                val rotated = try {
+                    Bitmap.createBitmap(bitmap, 0, 0, bitmap.width, bitmap.height,
+                        android.graphics.Matrix().apply { postRotate(90f) }, true)
+                } finally { bitmap.recycle() }
+                result.copy(bitmap = rotated)
+            } else result
+        }
+        val h = minOf(2339, maxSide).coerceAtLeast(2)
+        val w = (h * IdCardLayout.WIDTH / IdCardLayout.HEIGHT).roundToInt()
+        val sheet = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
+        val canvas = android.graphics.Canvas(sheet)
+        canvas.drawColor(android.graphics.Color.WHITE)
+        val paint = android.graphics.Paint(android.graphics.Paint.FILTER_BITMAP_FLAG)
+        val boxes = IdCardLayout.place(renders.map { it.bitmap.width.toFloat() / it.bitmap.height }, page.cardScale)
+        for ((box, render) in boxes.zip(renders)) {
+            val x = w / IdCardLayout.WIDTH
+            val y = h / IdCardLayout.HEIGHT
+            canvas.drawBitmap(render.bitmap, null, android.graphics.RectF(box.x * x, box.y * y,
+                (box.x + box.w) * x, (box.y + box.h) * y), paint)
+        }
+        return ScanRender(sheet, renders.any { it.fallback }, false)
+    } finally { renders.forEach { it.bitmap.recycle() } }
 }
 
 @Synchronized private fun renderScanPageBase(page: ScanPage, maxSide: Int = Int.MAX_VALUE): ScanRender? {
@@ -331,20 +391,7 @@ internal fun renderScanPage(page: ScanPage, maxSide: Int = Int.MAX_VALUE): ScanR
         val binary = look.isDocumentBw && result.all { it == -1 || it == 0xff000000.toInt() }
         return ScanRender(Bitmap.createBitmap(result, width, height, Bitmap.Config.ARGB_8888), fallback, binary)
     }
-    val front = filter(page.file, page.crop) ?: return null
-    if (page.back == null) return front
-    val back = filter(page.back, page.backCrop) ?: run { front.bitmap.recycle(); return null }
-    fun pixels(b: Bitmap) = IntArray(b.width * b.height).also {
-        b.getPixels(it, 0, b.width, 0, 0, b.width, b.height)
-    } to intArrayOf(b.width, b.height)
-    return try {
-        val (result, w, h) = ScanEnhance.idCardPage(pixels(front.bitmap), back?.let { pixels(it.bitmap) })
-        ScanRender(Bitmap.createBitmap(result, w, h, Bitmap.Config.ARGB_8888),
-            front.fallback || back?.fallback == true, front.binary && back?.binary != false)
-    } finally {
-        front.bitmap.recycle()
-        back?.bitmap?.recycle()
-    }
+    return filter(page.file, page.crop)
 }
 
 @Composable
@@ -434,15 +481,23 @@ fun ScanScreen() {
                     val position = before.indexOfFirst { it.file.absolutePath == cardFront }
                     require(position >= 0)
                     commit(before.toMutableList().apply {
-                        set(position, before[position].copy(back = imported.single().file, backCrop = Perspective.FULL.copyOf()))
+                        set(position, before[position].retakeCardSide(true, imported.single()))
                     }, position)
                 } else if (target != null && target in before.indices) {
                     withContext(Dispatchers.Default) {
                         val validated = renderScanPage(imported.single()) ?: throw java.io.IOException()
                         validated.bitmap.recycle()
                     }
-                    commit(before.toMutableList().apply { set(target, imported.single().copy(back = before[target].back, backCrop = before[target].backCrop)) }, target)
-                } else commit(before + imported, before.size)
+                    commit(before.toMutableList().apply { set(target, if (before[target].kind == ScanKind.CARD) before[target].retakeCardSide(false, imported.single())
+                        else imported.single().copy(back = before[target].back, backCrop = before[target].backCrop)) }, target)
+                } else {
+                    commit(before + imported, before.size)
+                    if (googleCapture && kind == ScanKind.CARD) {
+                        googleBack = imported.single().file.absolutePath
+                        googleKind = ScanKind.CARD
+                        googlePrompt = true
+                    }
+                }
             } finally {
                 val retained = pages.flatMap { listOfNotNull(it.file, it.back) }.toSet()
                 files.filterNot(retained::contains).forEach { it.delete() }
@@ -453,7 +508,13 @@ fun ScanScreen() {
     val importImages = rememberLauncherForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { uris ->
         val target = replacement
         replacement = null
-        if (uris.isNotEmpty()) importPages(uris, target)
+        val cardFront = backOf
+        backOf = null
+        if (uris.isNotEmpty()) {
+            val kind = if (cardFront != null) ScanKind.CARD else target?.let { pages.getOrNull(it)?.kind }
+                ?: ScanKind.DOCUMENT
+            importPages(uris, target, kind = kind, cardFront = cardFront)
+        }
     }
     val launcher = rememberLauncherForActivityResult(ActivityResultContracts.StartIntentSenderForResult()) { result ->
         if (!capturing) return@rememberLauncherForActivityResult
@@ -758,15 +819,15 @@ fun ScanScreen() {
                     if (frontPath != null) {
                         val position = pages.indexOfFirst { it.file.absolutePath == frontPath }
                         require(position >= 0)
-                        val paired = pages[position].copy(back = accepted.file, backCrop = accepted.crop)
+                        val paired = pages[position].retakeCardSide(true, accepted)
                         commit(pages.toMutableList().apply { set(position, paired) }, position)
                         backOf = null
                         internalCamera = false
                     } else if (target != null) {
                         require(target in pages.indices)
                         val previous = pages[target]
-                        commit(pages.toMutableList().apply { set(target, accepted.copy(back = previous.back,
-                            backCrop = previous.backCrop, recognitionReviewed = previous.recognitionReviewed)) }, target)
+                        commit(pages.toMutableList().apply { set(target, if (previous.kind == ScanKind.CARD) previous.retakeCardSide(false, accepted)
+                            else accepted.copy(back = previous.back, backCrop = previous.backCrop, recognitionReviewed = previous.recognitionReviewed)) }, target)
                         replacement = null
                         internalCamera = false
                     } else if (kind == ScanKind.BOOK) {
@@ -824,23 +885,13 @@ fun ScanScreen() {
         return io.github.karlagathon.signumpdf.scan.ScanNames.fileName(App.str(kindLabel), date, java.util.Date())
     }
 
-    fun pdf(snapshot: List<ScanPage>, output: File, layout: PdfTools.PageLayout = scanLayout()) {
-        PdfTools.scanPagesToPdf(snapshot.size, output, a4 = !snapshot.all { it.kind == ScanKind.BUSINESS },
-            lossless = { snapshot[it].filter.isDocumentBw || snapshot[it].filter == ScanFilter.DOCUMENT_CLEAN || snapshot[it].filter == ScanFilter.GRAY || snapshot[it].filter == ScanFilter.HIGH_CONTRAST || snapshot[it].filter == ScanFilter.RECEIPT },
-            layout = if (snapshot.all { it.kind == ScanKind.BUSINESS } && layout == PdfTools.PageLayout()) null else layout,
-            pageLayout = { if (snapshot[it].back != null) PdfTools.PageLayout(marginPt = 0f) else null }) { position ->
-            val rendered = renderScanPage(snapshot[position]) ?: throw java.io.IOException()
-            Triple(rendered.bitmap, rendered.binary, 0.96f)
-        }
-    }
-
     fun addToDocument() {
         val target = addTo?.let { io.github.karlagathon.signumpdf.data.Sessions.get(it) } ?: return
         val snapshot = pages
         App.launchBusy(App.str(R.string.saving)) {
             val temp = File.createTempFile("scan_add_", ".pdf", ctx.cacheDir)
             try {
-                withContext(Dispatchers.IO) { pdf(snapshot, temp) }
+                withContext(Dispatchers.IO) { writeScanPdf(snapshot, temp, scanLayout()) }
                 target.commitNative(label = io.github.karlagathon.signumpdf.data.HistoryLabel(R.string.history_scan_added)) { a, b ->
                     PdfTools.merge(listOf(a, temp), b)
                 }
@@ -860,7 +911,7 @@ fun ScanScreen() {
                 withContext(Dispatchers.IO) {
                     val temp = File.createTempFile("scan_", ".pdf", ctx.cacheDir)
                     try {
-                        pdf(snapshot, temp, layout)
+                        writeScanPdf(snapshot, temp, layout)
                         FileIO.writeToUri(ctx, temp, uri)
                     } finally {
                         temp.delete()
@@ -904,7 +955,7 @@ fun ScanScreen() {
                 val folder = java.nio.file.Files.createTempDirectory(root.toPath(), "share_").toFile()
                 val output = File(folder, filename)
                 try {
-                    pdf(snapshot, output, layout)
+                    writeScanPdf(snapshot, output, layout)
                     output
                 } catch (failure: Throwable) {
                     folder.deleteRecursively()
@@ -975,25 +1026,35 @@ fun ScanScreen() {
             else -> exit()
         }
     }
-    var reviewSecondSide by rememberSaveable(selected) { mutableStateOf(false) }
-    val otherSide = page?.back
-    val showingOtherSide = otherSide != null && reviewSecondSide
-    val reviewPage = remember(page, showingOtherSide) {
-        if (page == null || page.back == null) page
-        else if (showingOtherSide) page.copy(file = page.back, crop = page.backCrop, back = null)
-        else page.copy(back = null)
+    var cardTab by rememberSaveable(page?.file?.absolutePath, page?.back?.absolutePath) { mutableIntStateOf(0) }
+    val isCard = page?.kind == ScanKind.CARD
+    val showingOtherSide = isCard && page?.back != null && cardTab == 2
+    val editingSide = isCard && cardTab != 0
+    val editPage = if (isCard) page?.cardSide(showingOtherSide) else page
+    val reviewPage = if (editingSide) editPage else page
+
+    fun replaceEditedSide(edited: ScanPage) {
+        requireNotNull(page)
+        val updated = if (isCard) page.replaceCardSide(showingOtherSide, edited) else edited
+        commit(pages.toMutableList().apply { set(selected, updated) }, selected)
+        if (isCard) cardTab = 0
+    }
+
+    fun rotateSide(degrees: Int) {
+        val editable = editPage ?: return
+        replaceEditedSide(editable.copy(rotation = (editable.rotation + degrees) % 360))
     }
     fun retakeCurrent() {
         if (showingOtherSide && page != null) capture(cardFront = page.file.absolutePath)
         else capture(selected)
     }
-    var rendered by remember(reviewPage) { mutableStateOf<ScanRender?>(null) }
+    var rendered by remember(reviewPage, editingSide) { mutableStateOf<ScanRender?>(null) }
     var previewFailed by remember(reviewPage) { mutableStateOf(false) }
-    LaunchedEffect(reviewPage) {
+    LaunchedEffect(reviewPage, editingSide) {
         if (reviewPage != null) {
             try {
                 rendered = withContext(Dispatchers.Default) {
-                    val result = renderScanPage(reviewPage) ?: throw java.io.IOException()
+                    val result = renderScanPage(reviewPage, if (isCard) 2000 else Int.MAX_VALUE, composeCard = !editingSide) ?: throw java.io.IOException()
                     val bitmap = result.bitmap
                     val side = maxOf(bitmap.width, bitmap.height)
                     if (side > 2000) {
@@ -1019,7 +1080,7 @@ fun ScanScreen() {
         Column(Modifier.fillMaxSize().background(colors.background)
             .windowInsetsPadding(WindowInsets.safeDrawing).testTag("scan_full_preview")) {
             Box(Modifier.fillMaxWidth().weight(1f).clipToBounds(), contentAlignment = Alignment.Center) {
-                if (preview != null) ZoomImage(preview.bitmap, page) { fullPreview = false }
+                if (preview != null) ZoomImage(preview.bitmap, reviewPage ?: page) { fullPreview = false }
                 else Text(stringResource(if (previewFailed) R.string.scan_preview_failed else R.string.loading), color = colors.text)
                 Box(Modifier.align(Alignment.CenterEnd).padding(end = 4.dp)
                     .clip(CircleShape).background(colors.surface)) {
@@ -1113,18 +1174,20 @@ fun ScanScreen() {
             // document first: the whole page fits the viewport; pinch zoom is anchored at the fingers
             Box(Modifier.fillMaxWidth().weight(1f).clipToBounds()) {
                 if (preview != null) Box(Modifier.fillMaxSize().testTag("scan_expand_preview")) {
-                    ZoomImage(preview.bitmap, page) { if (toolsOpen) toolsOpen = false else fullPreview = true }
+                    ZoomImage(preview.bitmap, reviewPage ?: page) { if (toolsOpen) toolsOpen = false else fullPreview = true }
                 } else Text(stringResource(if (previewFailed) R.string.scan_preview_failed else R.string.loading),
                     color = colors.text, modifier = Modifier.align(Alignment.Center).padding(12.dp))
                 // the rest of the page tools (order, cut, gallery, blank pages…) stay one tap away
                 ScanFloatingTools(false, { toolsPanel = true }, emptyList(), Modifier.align(Alignment.TopEnd).padding(8.dp))
             }
-            if (otherSide != null) {
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
-                    Bigicon(Icons.AutoMirrored.Outlined.ArrowBack, stringResource(R.string.previous), reviewSecondSide) { reviewSecondSide = false }
-                    Text(stringResource(R.string.scan_page_counter, if (reviewSecondSide) 2 else 1, 2), color = colors.text,
-                        modifier = Modifier.testTag("scan_card_side"))
-                    Bigicon(Icons.AutoMirrored.Outlined.ArrowForward, stringResource(R.string.next), !reviewSecondSide) { reviewSecondSide = true }
+            if (isCard) Row(Modifier.fillMaxWidth().padding(horizontal = 10.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                val window = androidx.compose.ui.platform.LocalConfiguration.current
+                val showIcons = window.screenWidthDp >= 380 && window.fontScale <= 1.15f
+                listOf(Triple(0, R.string.scan_id_a4, Icons.Outlined.Description),
+                    Triple(1, R.string.scan_id_front, Icons.Outlined.Badge),
+                    Triple(2, R.string.scan_id_rear, Icons.Outlined.Badge)).forEach { (tab, text, icon) ->
+                    SButton(stringResource(text), { cardTab = tab }, Modifier.weight(1f).testTag("scan_id_tab_$tab"),
+                        selected = cardTab == tab, enabled = idle && (tab != 2 || page.back != null), icon = icon.takeIf { showIcons })
                 }
             }
             if (preview?.fallback == true) Text(stringResource(R.string.scan_gray_fallback), color = colors.text2,
@@ -1156,24 +1219,26 @@ fun ScanScreen() {
                     recognitionUndo = null
                 }, Modifier.fillMaxWidth().padding(horizontal = 10.dp), enabled = idle, outlined = false)
             }
-            if (page.kind == ScanKind.CARD && page.back == null && (provider == ScannerProvider.GOOGLE || page.recognitionReviewed)) {
+            if (isCard && page.back == null) {
                 SButton(stringResource(R.string.scan_card_back_btn), { capture(cardFront = page.file.absolutePath) },
                     Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 4.dp), enabled = idle)
             }
             // 1.2.4: page format always visible before saving / sharing (one tap to change)
-            ScanLayoutChip(idle) { layoutDialog = true }
+            if (isCard) SButton(stringResource(R.string.scan_id_a4) + " · " +
+                java.text.NumberFormat.getPercentInstance().format(page.cardScale / 100.0),
+                { layoutDialog = true }, Modifier.fillMaxWidth().padding(horizontal = 10.dp).testTag("scan_id_size"),
+                enabled = idle, icon = Icons.Outlined.Description)
+            else ScanLayoutChip(idle) { layoutDialog = true }
             // next update: four page tools (Filter shows the current look), then the actions, then Done
             Row(Modifier.fillMaxWidth().padding(horizontal = 6.dp), horizontalArrangement = Arrangement.SpaceEvenly) {
-                ScanToolButton(Icons.Outlined.Tune, stringResource(R.string.scan_cat_enhance), "scan_filters", enabled, accent = true,
+                ScanToolButton(Icons.Outlined.Tune, stringResource(R.string.scan_cat_enhance), "scan_filters", enabled && (!isCard || editingSide), accent = true,
                     badge = !filtersSeen) {
-                    filterDraft = page.filter
+                    filterDraft = editPage?.filter
                     if (!filtersSeen) { filtersSeen = true; io.github.karlagathon.signumpdf.data.Prefs.scanFiltersSeen = true }
                 }
-                ScanToolButton(Icons.Outlined.Crop, stringResource(R.string.crop), "scan_quick_crop", enabled) { crop = true }
-                ScanToolButton(Icons.AutoMirrored.Outlined.RotateRight, stringResource(R.string.scan_rotate), "scan_quick_rotate", enabled) {
-                    commit(pages.toMutableList().apply { set(selected, page.copy(rotation = (page.rotation + 90) % 360)) }, selected)
-                }
-                ScanToolButton(Icons.Outlined.PhotoCamera, stringResource(R.string.scan_retake), "scan_quick_retake", idle) { retakeCurrent() }
+                ScanToolButton(Icons.Outlined.Crop, stringResource(R.string.crop), "scan_quick_crop", enabled && (!isCard || editingSide)) { crop = true }
+                ScanToolButton(Icons.AutoMirrored.Outlined.RotateRight, stringResource(R.string.scan_rotate), "scan_quick_rotate", enabled && (!isCard || editingSide)) { rotateSide(90) }
+                ScanToolButton(Icons.Outlined.PhotoCamera, stringResource(R.string.scan_retake), "scan_quick_retake", idle && (!isCard || editingSide)) { retakeCurrent() }
             }
             if (addTo != null) SButton(stringResource(R.string.scan_add_to_document, pages.size), { addToDocument() },
                 Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 4.dp).testTag("scan_add_to_document"), enabled = idle, primary = true)
@@ -1197,7 +1262,11 @@ fun ScanScreen() {
     if (leaveDialog) SignumDialog(stringResource(R.string.scan_leave_title), { leaveDialog = false },
         stringResource(R.string.scan_discard_session), { ScanSession.clear(ctx); App.back() },
         dismissLabel = stringResource(R.string.scan_cancel_keep)) { Hint(stringResource(R.string.scan_leave_text, pages.size)) }
-    if (layoutDialog) ScanLayoutDialog { layoutDialog = false }
+    if (layoutDialog && isCard && page != null) IdSizeDialog(page, { layoutDialog = false }) { percent ->
+        commit(pages.toMutableList().apply { set(selected, page.copy(cardScale = percent)) }, selected)
+        cardTab = 0
+        layoutDialog = false
+    } else if (layoutDialog) ScanLayoutDialog { layoutDialog = false }
     if (discardDialog) SignumDialog(stringResource(R.string.scan_remove_page), { discardDialog = false }, stringResource(R.string.discard), {
         discardDialog = false
         val next = pages.toMutableList().apply { removeAt(selected) }
@@ -1205,14 +1274,14 @@ fun ScanScreen() {
         if (next.isEmpty()) App.back()
     }, dismissLabel = stringResource(R.string.cancel)) { Hint(stringResource(R.string.scan_discard_current, selected + 1)) }
 
-    if (page != null) filterDraft?.let { draft ->
-        var thumbnails by remember(page) { mutableStateOf<Map<ScanFilter, Bitmap>>(emptyMap()) }
-        LaunchedEffect(page) {
+    editPage?.let { editable -> filterDraft?.let { draft ->
+        var thumbnails by remember(editable) { mutableStateOf<Map<ScanFilter, Bitmap>>(emptyMap()) }
+        LaunchedEffect(editable) {
             try {
                 thumbnails = withContext(Dispatchers.Default) {
                     ScanFilter.documentOrder.associateWith { filter ->
                         val choice = if (filter.isDocumentBw) ScanFilter.DOCUMENT_BW_EXPLICIT else filter
-                        renderScanPage(page.copy(filter = choice), 256)?.bitmap ?: throw java.io.IOException()
+                        renderScanPage(editable.copy(filter = choice), 256, composeCard = false)?.bitmap ?: throw java.io.IOException()
                     }
                 }
             } catch (failure: kotlinx.coroutines.CancellationException) { throw failure }
@@ -1220,30 +1289,30 @@ fun ScanScreen() {
             catch (failure: OutOfMemoryError) { App.fail(failure) }
         }
         // large live preview of the selected (not yet applied) filter and adjustment; obsolete renders are cancelled
-        var draftPreview by remember(page) { mutableStateOf<Bitmap?>(null) }
-        var brightness by remember(page) { mutableIntStateOf(page.brightness) }
-        var contrast by remember(page) { mutableIntStateOf(page.contrast) }
-        var strength by remember(page) { mutableIntStateOf(page.strength) }
-        var allPages by remember(page) { mutableStateOf(false) }
-        var comparing by remember(page) { mutableStateOf(false) }
-        var discardDraft by remember(page) { mutableStateOf(false) }
-        var original by remember(page) { mutableStateOf<Bitmap?>(null) }
-        LaunchedEffect(page, comparing) {
+        var draftPreview by remember(editable) { mutableStateOf<Bitmap?>(null) }
+        var brightness by remember(editable) { mutableIntStateOf(editable.brightness) }
+        var contrast by remember(editable) { mutableIntStateOf(editable.contrast) }
+        var strength by remember(editable) { mutableIntStateOf(editable.strength) }
+        var allPages by remember(editable) { mutableStateOf(false) }
+        var comparing by remember(editable) { mutableStateOf(false) }
+        var discardDraft by remember(editable) { mutableStateOf(false) }
+        var original by remember(editable) { mutableStateOf<Bitmap?>(null) }
+        LaunchedEffect(editable, comparing) {
             original = if (comparing) withContext(Dispatchers.Default) {
-                try { straight(page.file, page.crop, page.rotation, 900, page.recipe == 1) }
+                try { straight(editable.file, editable.crop, editable.rotation, 900, editable.recipe == 1) }
                 catch (_: Exception) { null } catch (_: OutOfMemoryError) { null }
             } else null
         }
-        val compatible = pages.count { it.kind == page.kind && it.recipe == page.recipe }
-        val dirty = draft != page.filter || brightness != page.brightness || contrast != page.contrast ||
-            strength != page.strength
+        val compatible = pages.count { it.kind == editable.kind && it.recipe == editable.recipe }
+        val dirty = draft != editable.filter || brightness != editable.brightness || contrast != editable.contrast ||
+            strength != editable.strength
         fun closeEnhance() { if (dirty) discardDraft = true else filterDraft = null }
-        LaunchedEffect(page, draft, brightness, contrast, strength) {
+        LaunchedEffect(editable, draft, brightness, contrast, strength) {
             val choice = if (draft.isDocumentBw) ScanFilter.DOCUMENT_BW_EXPLICIT else draft
             kotlinx.coroutines.delay(120)
             draftPreview = try {
                 withContext(Dispatchers.Default) {
-                    renderScanPage(page.copy(filter = choice, brightness = brightness, contrast = contrast, strength = strength), 900)?.bitmap
+                    renderScanPage(editable.copy(filter = choice, brightness = brightness, contrast = contrast, strength = strength), 900, composeCard = false)?.bitmap
                 }
             } catch (failure: kotlinx.coroutines.CancellationException) { throw failure }
             catch (_: Exception) { null } catch (_: OutOfMemoryError) { null }
@@ -1251,20 +1320,25 @@ fun ScanScreen() {
         // next update: tap a look to apply it at once; four big previews first, the rest under "Other filters"
         fun applyLook(look: ScanFilter, close: Boolean) {
             val filter = if (look.isDocumentBw) ScanFilter.DOCUMENT_BW_EXPLICIT else look
+            if (isCard) {
+                replaceEditedSide(editable.copy(filter = filter, brightness = brightness, contrast = contrast, strength = strength))
+                filterDraft = null
+                return
+            }
             val next = pages.mapIndexed { i, p ->
-                if (i == selected || (allPages && p.kind == page.kind && p.recipe == page.recipe))
+                if (i == selected || (allPages && p.kind == editable.kind && p.recipe == editable.recipe))
                     p.copy(filter = filter, brightness = brightness, contrast = contrast, strength = strength)
                 else p
             }
             if (next != pages) commit(next, selected)
             if (close) filterDraft = null
         }
-        var showOthers by remember(page) { mutableStateOf(draft in ScanFilter.others) }
-        var showAdjust by remember(page) { mutableStateOf(brightness != 0 || contrast != 0 || strength != 100) }
+        var showOthers by remember(editable) { mutableStateOf(draft in ScanFilter.others) }
+        var showAdjust by remember(editable) { mutableStateOf(brightness != 0 || contrast != 0 || strength != 100) }
         SignumDialog(stringResource(R.string.scan_filters_enhance), ::closeEnhance,
             confirmLabel = stringResource(R.string.apply), onConfirm = { applyLook(draft, true) },
             extraLabel = stringResource(R.string.reset), onExtra = {
-                filterDraft = page.filter; brightness = page.brightness; contrast = page.contrast; strength = page.strength
+                filterDraft = editable.filter; brightness = editable.brightness; contrast = editable.contrast; strength = editable.strength
                 allPages = false
             }) {
             Column(Modifier.testTag("scan_filter_sheet"), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -1316,7 +1390,7 @@ fun ScanScreen() {
                         repeat(3 - row.size) { Spacer(Modifier.weight(1f)) }
                     }
                 }
-                if (pages.size > 1) Row(Modifier.fillMaxWidth().clickable { allPages = !allPages }.padding(vertical = 4.dp).testTag("scan_apply_all"),
+                if (!isCard && pages.size > 1) Row(Modifier.fillMaxWidth().clickable { allPages = !allPages }.padding(vertical = 4.dp).testTag("scan_apply_all"),
                     verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
                         Text(stringResource(R.string.scan_apply_all_pages), color = colors.text)
@@ -1343,7 +1417,7 @@ fun ScanScreen() {
         if (discardDraft) SignumDialog(stringResource(R.string.profile_discard_title), { discardDraft = false },
             stringResource(R.string.discard), { filterDraft = null }, dismissLabel = stringResource(R.string.cancel)) {}
 
-    }
+    } }
 
     blankCandidates?.let { candidates ->
         val checked = remember(candidates) { androidx.compose.runtime.mutableStateListOf<Int>() }
@@ -1390,13 +1464,12 @@ fun ScanScreen() {
     if (page != null && toolsPanel) {
         val idle = !capturing && App.busy == null && !pendingSave && imageExport == null
         fun done() { toolsPanel = false }
-        fun update(next: ScanPage) { commit(pages.toMutableList().apply { set(selected, next) }, selected); done() }
         fun move(to: Int) { commit(pages.toMutableList().apply { add(to, removeAt(selected)) }, to); done() }
         val edit = buildList {
-            add(ScanAction(Icons.Outlined.Crop, stringResource(R.string.crop), "scan_edit_crop") { done(); crop = true })
-            add(ScanAction(Icons.AutoMirrored.Outlined.RotateRight, stringResource(R.string.scan_rot_right), "scan_rotate_right") { update(page.copy(rotation = (page.rotation + 90) % 360)) })
-            add(ScanAction(Icons.AutoMirrored.Outlined.RotateLeft, stringResource(R.string.scan_rot_left), "scan_rotate_left") { update(page.copy(rotation = (page.rotation + 270) % 360)) })
-            if (page.back == null) add(ScanAction(Icons.Outlined.ContentCut, stringResource(R.string.scan_cut), "scan_cut") {
+            add(ScanAction(Icons.Outlined.Crop, stringResource(R.string.crop), "scan_edit_crop", !isCard || editingSide) { done(); crop = true })
+            add(ScanAction(Icons.AutoMirrored.Outlined.RotateRight, stringResource(R.string.scan_rot_right), "scan_rotate_right", !isCard || editingSide) { rotateSide(90); done() })
+            add(ScanAction(Icons.AutoMirrored.Outlined.RotateLeft, stringResource(R.string.scan_rot_left), "scan_rotate_left", !isCard || editingSide) { rotateSide(270); done() })
+            if (!isCard && page.back == null) add(ScanAction(Icons.Outlined.ContentCut, stringResource(R.string.scan_cut), "scan_cut") {
                 val (left, right) = QuadDetector.splitBook(page.crop)
                 commit(pages.toMutableList().apply {
                     set(selected, page.copy(crop = left))
@@ -1406,12 +1479,12 @@ fun ScanScreen() {
             })
         }
         val enhance = listOf(
-            ScanAction(Icons.Outlined.Tune, stringResource(R.string.scan_filters), "scan_panel_filters") { done(); filterDraft = page.filter },
+            ScanAction(Icons.Outlined.Tune, stringResource(R.string.scan_filters), "scan_panel_filters", !isCard || editingSide) { done(); filterDraft = editPage?.filter },
         )
         val manage = buildList {
             add(ScanAction(Icons.AutoMirrored.Outlined.ArrowBack, stringResource(R.string.move_earlier), "scan_move_earlier", selected > 0) { move(selected - 1) })
             add(ScanAction(Icons.AutoMirrored.Outlined.ArrowForward, stringResource(R.string.move_later), "scan_move_later", selected < pages.lastIndex) { move(selected + 1) })
-            add(ScanAction(Icons.Outlined.PhotoCamera, stringResource(R.string.scan_rescan), "scan_rescan", idle) { done(); capture(selected) })
+            add(ScanAction(Icons.Outlined.PhotoCamera, stringResource(R.string.scan_rescan), "scan_rescan", idle && (!isCard || editingSide)) { done(); retakeCurrent() })
             add(ScanAction(Icons.Outlined.Delete, stringResource(R.string.scan_remove_page), "scan_remove") { done(); discardDialog = true })
             add(ScanAction(Icons.Outlined.NoteAdd, stringResource(R.string.scan_continue), "scan_panel_continue", idle) { done(); capture() })
             add(ScanAction(Icons.Outlined.PhotoLibrary, stringResource(R.string.quick_gallery), "scan_insert_gallery", idle) { done(); importImages.launch(arrayOf("image/*")) })
@@ -1421,7 +1494,7 @@ fun ScanScreen() {
                 selectingTarget = null
                 chooser = true
             })
-            if (page.kind == ScanKind.CARD)
+            if (isCard && page.back == null)
                 add(ScanAction(Icons.Outlined.PhotoCamera, stringResource(R.string.scan_card_back_btn), "scan_card_back", idle) { done(); capture(cardFront = page.file.absolutePath) })
             add(ScanAction(Icons.Outlined.Description, stringResource(R.string.detect_blank_pages), "scan_detect_blank") {
                 done()
@@ -1445,7 +1518,7 @@ fun ScanScreen() {
         })
         val export = buildList {
             for ((png, label) in listOf(false to R.string.scan_format_jpg, true to R.string.scan_format_png)) {
-                add(ScanAction(Icons.Outlined.Image, stringResource(label), if (png) "scan_export_png" else "scan_export_jpg", idle) {
+                add(ScanAction(Icons.Outlined.Image, if (isCard) "A4 · " + stringResource(label) else stringResource(label), if (png) "scan_export_png" else "scan_export_jpg", idle) {
                     done()
                     imageExport = png
                     val extension = if (png) "png" else "jpg"
@@ -1460,12 +1533,23 @@ fun ScanScreen() {
             stringResource(R.string.scan_cat_export) to export,
         ), onClose = { done() })
     }
-    if (page != null && reviewPage != null && crop) Dialog({ crop = false }, DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
-        CropScreen(reviewPage, onDone = { quad ->
-            val edited = if (showingOtherSide) page.copy(backCrop = quad) else page.copy(crop = quad, noEdges = false)
-            commit(pages.toMutableList().apply { set(selected, edited) }, selected)
+    if (page != null && editPage != null && crop) Dialog({ crop = false }, DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
+        CropScreen(editPage, onDone = { quad ->
+            replaceEditedSide(editPage.copy(crop = quad, noEdges = false))
             crop = false
         }, onCancel = { crop = false })
+    }
+}
+
+internal fun writeScanPdf(snapshot: List<ScanPage>, output: File, layout: PdfTools.PageLayout) {
+    PdfTools.scanPagesToPdf(snapshot.size, output, a4 = !snapshot.all { it.kind == ScanKind.BUSINESS },
+        lossless = { snapshot[it].filter.isDocumentBw || snapshot[it].filter == ScanFilter.DOCUMENT_CLEAN || snapshot[it].filter == ScanFilter.GRAY || snapshot[it].filter == ScanFilter.HIGH_CONTRAST || snapshot[it].filter == ScanFilter.RECEIPT },
+        layout = if (snapshot.all { it.kind == ScanKind.BUSINESS } && layout == PdfTools.PageLayout()) null else layout,
+        actualSize = snapshot.any { it.kind == ScanKind.CARD },
+        pageLayout = { if (snapshot[it].kind == ScanKind.CARD) PdfTools.PageLayout(
+            paper = PdfTools.Paper.A4, orientation = PdfTools.Orientation.PORTRAIT, marginPt = 0f) else null }) { position ->
+        val rendered = renderScanPage(snapshot[position]) ?: throw java.io.IOException()
+        Triple(rendered.bitmap, rendered.binary, 0.96f)
     }
 }
 
@@ -1528,6 +1612,30 @@ private fun FormatRow(icon: androidx.compose.ui.graphics.vector.ImageVector, tit
             Text(sub, color = c.text2, fontSize = 13.sp, maxLines = 2, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
         }
         if (selected) Icon(Icons.Outlined.Check, null, tint = c.accent, modifier = Modifier.padding(start = 8.dp).size(22.dp))
+    }
+}
+
+@Composable
+private fun IdSizeDialog(page: ScanPage, close: () -> Unit, apply: (Int) -> Unit) {
+    var choice by rememberSaveable(page.cardScale) { mutableIntStateOf(page.cardScale) }
+    var preview by remember(page) { mutableStateOf<Bitmap?>(null) }
+    LaunchedEffect(page, choice) {
+        preview = withContext(Dispatchers.Default) {
+            try { renderScanPage(page.copy(cardScale = choice), 360)?.bitmap }
+            catch (_: Exception) { null } catch (_: OutOfMemoryError) { null }
+        }
+    }
+    val numbers = java.text.NumberFormat.getNumberInstance()
+    val percentages = java.text.NumberFormat.getPercentInstance()
+    SignumDialog(stringResource(R.string.scan_layout_title), close, stringResource(R.string.apply), { apply(choice) }) {
+        preview?.let { Image(it.asImageBitmap(), stringResource(R.string.scan_id_a4),
+            Modifier.fillMaxWidth().height(132.dp), contentScale = ContentScale.Fit) }
+        for (percent in IdCardLayout.scales) {
+            FormatRow(Icons.Outlined.Badge, percentages.format(percent / 100.0),
+                "${numbers.format(IdCardLayout.cardWidth(percent))} × ${numbers.format(IdCardLayout.cardHeight(percent))} mm",
+                percent == choice, "scan_id_scale_$percent") { choice = percent }
+        }
+        Hint(stringResource(R.string.scan_id_print_size))
     }
 }
 

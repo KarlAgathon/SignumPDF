@@ -1576,4 +1576,8 @@
     <string name="about_technical">Informacje techniczne</string>
     <string name="backup_encrypted">Szyfrowana kopia zapasowa</string>
     <string name="backup_excludes_files">Pliki PDF, inne pliki i niezapisane szkice są wykluczone.</string>
+    <string name="scan_id_a4" formatted="false">Podgląd A4</string>
+    <string name="scan_id_front" formatted="false">Przód</string>
+    <string name="scan_id_rear" formatted="false">Tył</string>
+    <string name="scan_id_print_size" formatted="false">Procent określa rozmiar drukowanej karty. Wybierz rozmiar rzeczywisty lub 100% i wyłącz dopasowanie do strony.</string>
 </resources>

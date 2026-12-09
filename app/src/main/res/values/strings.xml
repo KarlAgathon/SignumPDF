@@ -1577,4 +1577,8 @@
     <string name="about_technical">Technical information</string>
     <string name="backup_encrypted">Encrypted backup</string>
     <string name="backup_excludes_files">PDFs, other files and unsaved drafts are excluded.</string>
+    <string name="scan_id_a4" formatted="false">A4 preview</string>
+    <string name="scan_id_front" formatted="false">Front</string>
+    <string name="scan_id_rear" formatted="false">Back</string>
+    <string name="scan_id_print_size" formatted="false">The percentage sets the printed card size. In the print dialog, choose Actual size or 100% and turn off Fit to page.</string>
 </resources>

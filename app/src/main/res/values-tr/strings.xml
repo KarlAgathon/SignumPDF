@@ -1576,4 +1576,8 @@
     <string name="about_technical">Teknik bilgiler</string>
     <string name="backup_encrypted">Şifreli yedek</string>
     <string name="backup_excludes_files">PDF’ler, diğer dosyalar ve kaydedilmemiş taslaklar dahil değildir.</string>
+    <string name="scan_id_a4" formatted="false">A4 önizleme</string>
+    <string name="scan_id_front" formatted="false">Ön yüz</string>
+    <string name="scan_id_rear" formatted="false">Arka yüz</string>
+    <string name="scan_id_print_size" formatted="false">Yüzde, baskıdaki kart boyutunu belirler. Yazdırırken gerçek boyutu veya %100 seçin ve sayfaya sığdırmayı kapatın.</string>
 </resources>

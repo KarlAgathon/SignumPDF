@@ -1576,4 +1576,8 @@
     <string name="about_technical">Informații tehnice</string>
     <string name="backup_encrypted">Copie de rezervă criptată</string>
     <string name="backup_excludes_files">Fișierele PDF, alte fișiere și ciornele nesalvate sunt excluse.</string>
+    <string name="scan_id_a4" formatted="false">Previzualizare A4</string>
+    <string name="scan_id_front" formatted="false">Față</string>
+    <string name="scan_id_rear" formatted="false">Verso</string>
+    <string name="scan_id_print_size" formatted="false">Procentul stabilește dimensiunea cardului la imprimare. Alege dimensiunea reală sau 100% și dezactivează potrivirea în pagină.</string>
 </resources>

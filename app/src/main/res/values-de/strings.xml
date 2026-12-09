@@ -1576,4 +1576,8 @@
     <string name="about_technical">Technische Informationen</string>
     <string name="backup_encrypted">Verschlüsselte Sicherung</string>
     <string name="backup_excludes_files">PDFs, andere Dateien und ungespeicherte Entwürfe sind ausgeschlossen.</string>
+    <string name="scan_id_a4" formatted="false">A4-Vorschau</string>
+    <string name="scan_id_front" formatted="false">Vorderseite</string>
+    <string name="scan_id_rear" formatted="false">Rückseite</string>
+    <string name="scan_id_print_size" formatted="false">Der Prozentsatz bestimmt die gedruckte Kartengröße. Im Druckdialog tatsächliche Größe oder 100 % wählen und Seitenanpassung ausschalten.</string>
 </resources>
