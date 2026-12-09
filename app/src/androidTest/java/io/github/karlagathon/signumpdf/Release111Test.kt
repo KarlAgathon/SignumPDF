@@ -174,7 +174,8 @@ class Release111Test {
         )
         try {
             for ((section, label) in sections) {
-                ui { App.home(); App.go(Screen.Settings) }
+                ui { App.home() }
+                ui { App.go(Screen.Settings) }
                 rule.onNodeWithTag("settings_section_$section").performScrollTo().performClick()
                 rule.onNodeWithText(ctx.getString(section)).assertExists()
                 shot("135_settings_$label")
