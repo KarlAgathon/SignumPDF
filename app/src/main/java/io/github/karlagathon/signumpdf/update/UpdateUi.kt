@@ -148,13 +148,13 @@ internal fun notesLanguage(lang: String) = when (lang) { "hr", "sr", "bs" -> "bs
 @Composable
 internal fun UpdateBadge(modifier: Modifier = Modifier) {
     androidx.compose.foundation.layout.Box(
-        modifier.size(16.dp).background(androidx.compose.ui.graphics.Color(0xffb5212d),
+        modifier.testTag("update_badge").size(16.dp).background(androidx.compose.ui.graphics.Color(0xffb5212d),
             androidx.compose.foundation.shape.CircleShape),
         contentAlignment = androidx.compose.ui.Alignment.Center
     ) {
         Text("1", color = androidx.compose.ui.graphics.Color.White,
             style = MaterialTheme.typography.labelSmall,
             fontSize = 10.sp,
-            modifier = Modifier.clearAndSetSemantics {}.testTag("update_badge"))
+            modifier = Modifier.clearAndSetSemantics {})
     }
 }

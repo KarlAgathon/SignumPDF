@@ -154,9 +154,9 @@ class Release111Test {
         ui { App.home() }
         try {
             assertTrue(check { manifest(BuildConfig.VERSION_CODE + 1) })
+            shot("133_home_update_badge")
             rule.onNodeWithTag("update_badge", useUnmergedTree = true).assertIsDisplayed()
             rule.onNodeWithTag("update_offer").assertDoesNotExist()
-            shot("133_home_update_badge")
             assertFalse(check { throw java.io.IOException("offline") })
             rule.onNodeWithTag("update_badge", useUnmergedTree = true).assertIsDisplayed()
             rule.onNodeWithTag("nav_settings").performClick()
