@@ -1564,12 +1564,6 @@
     <string name="reader_full_page">الصفحة كاملة</string>
     <string name="reader_navigation">التنقل بين الصفحات</string>
     <string name="reader_pager_fits">يعرض السحب ووضع الكتاب الصفحة كاملة. يُطبّق المقياس المختار عند التمرير.</string>
-    <string name="scan_kind_licence">رخصة قيادة</string>
-    <string name="scan_recognition">التعرّف الذكي على المستندات</string>
-    <string name="scan_recognition_sub">اقتراح أوضاع مسح متخصصة تلقائيًا في ماسح SIGNUM.</string>
-    <string name="scan_recognition_found">تم التعرّف على: %1$s</string>
-    <string name="scan_recognition_apply_hint">هل تريد استخدام الألوان الطبيعية ووضع المسح لهذا المستند؟</string>
-    <string name="scan_recognition_ignore">تجاهل</string>
     <string name="scan_recipes_compatible">الصفحات المتوافقة: %1$d من %2$d</string>
     <string name="clear_temp_scope">هل تريد حذف ملفات المسح والطباعة والتصدير المؤقتة؟ تبقى المستندات المحفوظة والمسودات.</string>
     <string name="privacy_connections">يتحقق SIGNUM من التحديثات عبر الإنترنت عند تفعيل الخيار. يستخدم تنزيل اللغات والذكاء الاصطناعي السحابي الاختياري الإنترنت. يعمل المسح والتعرّف والتشخيص محليًا. لا تُشارك بيانات التشخيص إلا باختيارك.</string>

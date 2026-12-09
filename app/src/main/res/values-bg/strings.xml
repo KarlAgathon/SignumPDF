@@ -1564,12 +1564,6 @@
     <string name="reader_full_page">Цяла страница</string>
     <string name="reader_navigation">Навигация по страници</string>
     <string name="reader_pager_fits">Прелистването и режимът за книга показват цялата страница. Избраният мащаб важи при превъртане.</string>
-    <string name="scan_kind_licence">Шофьорска книжка</string>
-    <string name="scan_recognition">Интелигентно разпознаване на документи</string>
-    <string name="scan_recognition_sub">Автоматично предлагай специални режими в скенера SIGNUM.</string>
-    <string name="scan_recognition_found">Разпознато: %1$s</string>
-    <string name="scan_recognition_apply_hint">Да се използват естествени цветове и режимът за този документ?</string>
-    <string name="scan_recognition_ignore">Пропусни</string>
     <string name="scan_recipes_compatible">Съвместими страници: %1$d от %2$d</string>
     <string name="clear_temp_scope">Да се изтрият временните файлове за сканиране, печат и експортиране? Запазените документи и черновите остават.</string>
     <string name="privacy_connections">SIGNUM проверява за актуализации онлайн, ако опцията е включена. Изтеглянето на езици и незадължителният облачен ИИ използват интернет. Сканирането, разпознаването и диагностиката са локални. Диагностика се споделя при поискване.</string>

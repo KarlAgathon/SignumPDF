@@ -1564,12 +1564,6 @@
     <string name="reader_full_page">Pagina intera</string>
     <string name="reader_navigation">Navigazione pagine</string>
     <string name="reader_pager_fits">Lo scorrimento orizzontale e la modalità libro mostrano la pagina intera. La scala scelta vale per lo scorrimento verticale.</string>
-    <string name="scan_kind_licence">Patente di guida</string>
-    <string name="scan_recognition">Riconoscimento intelligente dei documenti</string>
-    <string name="scan_recognition_sub">Suggerisci automaticamente modalità specializzate nello scanner SIGNUM.</string>
-    <string name="scan_recognition_found">Rilevato: %1$s</string>
-    <string name="scan_recognition_apply_hint">Usare colori naturali e la modalità di scansione per questo documento?</string>
-    <string name="scan_recognition_ignore">Ignora</string>
     <string name="scan_recipes_compatible">Pagine compatibili: %1$d di %2$d</string>
     <string name="clear_temp_scope">Eliminare i file temporanei di scansione, stampa ed esportazione? Documenti salvati e bozze vengono conservati.</string>
     <string name="privacy_connections">SIGNUM verifica gli aggiornamenti online se abilitato. Il download delle lingue e l’IA cloud facoltativa usano Internet. Scansione, riconoscimento e diagnostica sono locali. I dati diagnostici vengono condivisi solo su richiesta.</string>

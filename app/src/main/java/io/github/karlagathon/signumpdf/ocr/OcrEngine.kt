@@ -24,7 +24,7 @@ object OcrEngine {
         if (io.github.karlagathon.signumpdf.data.Prefs.cyrillicOcr) SerbianOcr.recognize(bmp, ptPerPx)
         else recognizeLatin(bmp, ptPerPx)
 
-    internal suspend fun recognizeLatin(bmp: Bitmap, ptPerPx: Float): OcrPage = suspendCancellableCoroutine { cont ->
+    private suspend fun recognizeLatin(bmp: Bitmap, ptPerPx: Float): OcrPage = suspendCancellableCoroutine { cont ->
         recognizer.process(InputImage.fromBitmap(bmp, 0))
             .addOnSuccessListener { res ->
                 val lines = ArrayList<OcrLine>()

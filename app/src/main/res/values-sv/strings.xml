@@ -1564,12 +1564,6 @@
     <string name="reader_full_page">Hela sidan</string>
     <string name="reader_navigation">Sidnavigering</string>
     <string name="reader_pager_fits">Svepning och bokläge visar hela sidan. Vald skala gäller vid rullning.</string>
-    <string name="scan_kind_licence">Körkort</string>
-    <string name="scan_recognition">Smart dokumentigenkänning</string>
-    <string name="scan_recognition_sub">Föreslå speciallägen automatiskt i SIGNUM-skannern.</string>
-    <string name="scan_recognition_found">Identifierat: %1$s</string>
-    <string name="scan_recognition_apply_hint">Använd naturliga färger och skanningsläget för dokumentet?</string>
-    <string name="scan_recognition_ignore">Ignorera</string>
     <string name="scan_recipes_compatible">Kompatibla sidor: %1$d av %2$d</string>
     <string name="clear_temp_scope">Ta bort temporära skannings-, utskrifts- och exportfiler? Sparade dokument och utkast behålls.</string>
     <string name="privacy_connections">SIGNUM söker efter uppdateringar online när funktionen är aktiv. Språkhämtningar och valfri AI i molnet använder internet. Skanning, igenkänning och diagnostik körs lokalt. Diagnostik delas bara när du väljer det.</string>

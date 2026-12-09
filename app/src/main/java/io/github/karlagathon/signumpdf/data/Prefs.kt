@@ -87,7 +87,6 @@ object Prefs {
         flattenOnSave = sp.getBoolean("flatten", true)
         scanAutoEdges = sp.getBoolean("scan_auto", true)
         scanSmart = sp.getBoolean("scan_smart2", false)
-        scanRecognition = sp.getBoolean("scan_recognition", true)
         val savedRecents = loadRecents().sortedByDescending { it.lastOpened }
         val distinctRecents = mutableListOf<RecentDoc>()
         savedRecents.forEach { doc ->
@@ -156,8 +155,6 @@ object Prefs {
     fun setTheme(m: ThemeMode) { themeMode = m; sp.edit().putString("theme", m.name).apply() }
     fun setSignatureLock(on: Boolean) { signatureLock = on; sp.edit().putBoolean("sig_lock", on).apply() }
     fun putScanAutoEdges(on: Boolean) { scanAutoEdges = on; sp.edit().putBoolean("scan_auto", on).apply() }
-    var scanRecognition by mutableStateOf(true); private set
-    fun putScanRecognition(on: Boolean) { scanRecognition = on; sp.edit().putBoolean("scan_recognition", on).apply() }
     fun putScanSmart(on: Boolean) { scanSmart = on; sp.edit().putBoolean("scan_smart2", on).apply() }
     fun setFlatten(on: Boolean) { flattenOnSave = on; sp.edit().putBoolean("flatten", on).apply() }
     fun saveReader() {

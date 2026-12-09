@@ -2,10 +2,6 @@ package io.github.karlagathon.signumpdf.ui.scan
 
 import io.github.karlagathon.signumpdf.scan.ScanSideEdits
 import io.github.karlagathon.signumpdf.scan.IdCardLayout
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.ModalBottomSheet
-import io.github.karlagathon.signumpdf.scan.RecognizedDocument
-import io.github.karlagathon.signumpdf.scan.DocumentRecognition
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material3.IconButton
@@ -207,16 +203,15 @@ data class ScanPage(
     val contrast: Int = 0,
     /** 1.2.4: strength of the look, 0..100 (blend with the photo) */
     val strength: Int = 100,
-    val recognitionReviewed: Boolean = false,
     val cardScale: Int = 100,
     val backEdits: ScanSideEdits? = null,
 )
 
 private fun ScanPage.toStore() = ScanSession.Page(file.absolutePath, rotation, crop, filter.name, back?.absolutePath, backCrop, kind.name, high, recipe,
-    brightness = brightness, contrast = contrast, strength = strength, recognitionReviewed = recognitionReviewed, cardScale = cardScale, backEdits = backEdits)
+    brightness = brightness, contrast = contrast, strength = strength, cardScale = cardScale, backEdits = backEdits)
 private fun ScanSession.Page.toPage() = ScanPage(File(file), rotation, crop, ScanFilter.restore(filter),
     back?.let { File(it) }, backCrop, runCatching { ScanKind.valueOf(kind) }.getOrDefault(ScanKind.DOCUMENT), high, recipe = recipe,
-    brightness = brightness, contrast = contrast, strength = strength, recognitionReviewed = recognitionReviewed, cardScale = cardScale, backEdits = backEdits)
+    brightness = brightness, contrast = contrast, strength = strength, cardScale = cardScale, backEdits = backEdits)
 
 private fun ScanPage.edits() = ScanSideEdits(rotation, filter.name, recipe, brightness, contrast, strength)
 
@@ -232,7 +227,7 @@ internal fun ScanPage.cardSide(rear: Boolean): ScanPage =
 internal fun ScanPage.replaceCardSide(rear: Boolean, side: ScanPage): ScanPage =
     if (rear) copy(back = side.file, backCrop = side.crop, backEdits = side.edits())
     else side.copy(back = back, backCrop = backCrop, backEdits = backEdits ?: edits().takeIf { back != null },
-        recognitionReviewed = recognitionReviewed, cardScale = cardScale)
+        cardScale = cardScale)
 
 private fun ScanPage.retakeCardSide(rear: Boolean, shot: ScanPage): ScanPage {
     val old = cardSide(rear).edits()
@@ -395,7 +390,6 @@ private fun renderIdSheet(page: ScanPage, maxSide: Int): ScanRender? {
 }
 
 @Composable
-@OptIn(ExperimentalMaterial3Api::class)
 fun ScanScreen() {
     val ctx = App.appCtx
     val colors = LocalSignum.current
@@ -409,7 +403,6 @@ fun ScanScreen() {
     var scanKind by rememberSaveable { mutableStateOf(ScanKind.DOCUMENT) }
     var reviewRecovery by rememberSaveable { mutableStateOf(restored.needsReview) }
     var selectingTarget by rememberSaveable { mutableStateOf<Int?>(null) }
-    var recognitionUndo by rememberSaveable { mutableStateOf<String?>(null) }
     var index by rememberSaveable { mutableIntStateOf(0) }
     var backOf by rememberSaveable { mutableStateOf<String?>(null) }
     var replacement by rememberSaveable { mutableStateOf<Int?>(null) }
@@ -767,9 +760,7 @@ fun ScanScreen() {
                         detection.quality == OpenCvScanner.Quality.NO_BOUNDARY && !blurry
                     val goodCapture = detection.goodQuality || usableLive
                     var reviewedCrop: FloatArray? = null
-                    // A well-exposed card-like Document capture can be reviewed instead of repeatedly retaken.
-                    val reviewCardInDocument = kind == ScanKind.DOCUMENT && detection.reviewOuterBoundary && detection.goodQuality
-                    if ((manual || reviewCardInDocument) && (cropChoice.corners == null || cropChoice.uncertain)) {
+                    if (manual && (cropChoice.corners == null || cropChoice.uncertain)) {
                         if (detection.ambiguous) Diagnostics.scanEvent(Diagnostics.ScanEvent.AMBIGUOUS_BOUNDARY)
                         val decision = kotlinx.coroutines.CompletableDeferred<FloatArray?>()
                         cropReview = ScanPage(jpeg, kind = kind, recipe = 1, filter = ScanFilter.AUTO,
@@ -828,7 +819,7 @@ fun ScanScreen() {
                         require(target in pages.indices)
                         val previous = pages[target]
                         commit(pages.toMutableList().apply { set(target, if (previous.kind == ScanKind.CARD) previous.retakeCardSide(false, accepted)
-                            else accepted.copy(back = previous.back, backCrop = previous.backCrop, recognitionReviewed = previous.recognitionReviewed)) }, target)
+                            else accepted.copy(back = previous.back, backCrop = previous.backCrop)) }, target)
                         replacement = null
                         internalCamera = false
                     } else if (kind == ScanKind.BOOK) {
@@ -1098,63 +1089,6 @@ fun ScanScreen() {
         return
     }
 
-    val recognitionEnabled = Prefs.scanRecognition
-    val canSuggest = page != null && page.kind == ScanKind.DOCUMENT && page.recipe == 1 &&
-        provider == ScannerProvider.SIGNUM && recognitionEnabled && !page.recognitionReviewed && page.filter == ScanFilter.AUTO &&
-        page.file.absolutePath !in softPages && !capturing && App.busy == null && filterDraft == null && !toolsPanel &&
-        !layoutDialog && !leaveDialog && !discardDialog && pendingSave.not()
-    var suggestion by remember(page) { mutableStateOf<RecognizedDocument?>(null) }
-    LaunchedEffect(page, canSuggest) {
-        suggestion = null
-        if (!canSuggest || page == null) return@LaunchedEffect
-        val bitmap = withContext(Dispatchers.IO) {
-            try { straight(page.file, page.crop, page.rotation, 1150, true) }
-            catch (_: Exception) { null } catch (_: OutOfMemoryError) { null }
-        } ?: return@LaunchedEffect
-        // ML Kit may finish reading the bitmap after cancellation, so it remains eligible for GC.
-        suggestion = kotlinx.coroutines.withTimeoutOrNull(2500L) {
-            try {
-                val ocr = io.github.karlagathon.signumpdf.ocr.OcrEngine.recognizeLatin(bitmap, 1f)
-                if (ocr.confidence?.let { it < .55f } == true) null
-                else DocumentRecognition.classify(ocr.lines.sortedBy { it.box.top }.map { it.text },
-                    bitmap.width.toFloat() / bitmap.height)
-            } catch (cancel: kotlinx.coroutines.CancellationException) { throw cancel }
-            catch (_: Exception) { null }
-        }
-    }
-
-    if (canSuggest && page != null) suggestion?.let { type ->
-        fun dismissSuggestion() {
-            commit(pages.toMutableList().apply { set(selected, page.copy(recognitionReviewed = true)) }, selected)
-            suggestion = null
-        }
-        val label = when (type) {
-            RecognizedDocument.PASSPORT -> R.string.scan_kind_passport
-            RecognizedDocument.ID_CARD -> R.string.scan_kind_card
-            RecognizedDocument.DRIVING_LICENCE -> R.string.scan_kind_licence
-        }
-        ModalBottomSheet(onDismissRequest = ::dismissSuggestion, containerColor = colors.surface) {
-            Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text(stringResource(R.string.scan_recognition_found, stringResource(label)), color = colors.text,
-                    style = MaterialTheme.typography.titleLarge)
-                Hint(stringResource(R.string.scan_recognition_apply_hint))
-                SButton(stringResource(R.string.apply), {
-                    val kind = if (type == RecognizedDocument.PASSPORT) ScanKind.PASSPORT else ScanKind.CARD
-                    commit(pages.toMutableList().apply {
-                        set(selected, page.copy(kind = kind, filter = ScanFilter.PHOTO, recognitionReviewed = true))
-                    }, selected)
-                    recognitionUndo = page.file.name
-                    suggestion = null
-                }, Modifier.fillMaxWidth(), primary = true)
-                SButton(stringResource(R.string.scan_recognition_ignore), ::dismissSuggestion, Modifier.fillMaxWidth(), outlined = false)
-                SButton(stringResource(R.string.dont_show_again), {
-                    Prefs.putScanRecognition(false)
-                    dismissSuggestion()
-                }, Modifier.fillMaxWidth(), outlined = false)
-            }
-        }
-    }
-
     Column(Modifier.fillMaxSize().background(colors.background).windowInsetsPadding(WindowInsets.navigationBars).testTag("scan_preview")) {
         SignumTopBar(stringResource(R.string.scan_preview_header), onBack = { exit() }) {
             if (page != null) {
@@ -1213,12 +1147,6 @@ fun ScanScreen() {
                     SButton(stringResource(R.string.close), { softPages = softPages - page.file.absolutePath }, Modifier.weight(1f, fill = false))
                     SButton(stringResource(R.string.scan_retake), { softPages = softPages - page.file.absolutePath; capture(selected) }, Modifier.weight(1f, fill = false), primary = true)
                 }
-            }
-            if (recognitionUndo == page.file.name && page.kind.idDocument && page.back == null && page.filter == ScanFilter.PHOTO) {
-                SButton(stringResource(R.string.undo), {
-                    commit(pages.toMutableList().apply { set(selected, page.copy(kind = ScanKind.DOCUMENT, filter = ScanFilter.AUTO)) }, selected)
-                    recognitionUndo = null
-                }, Modifier.fillMaxWidth().padding(horizontal = 10.dp), enabled = idle, outlined = false)
             }
             if (isCard && page.back == null) {
                 SButton(stringResource(R.string.scan_card_back_btn), { capture(cardFront = page.file.absolutePath) },

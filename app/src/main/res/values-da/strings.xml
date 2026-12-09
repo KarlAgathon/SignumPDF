@@ -1564,12 +1564,6 @@
     <string name="reader_full_page">Hele siden</string>
     <string name="reader_navigation">Sidenavigation</string>
     <string name="reader_pager_fits">Strygning og bogvisning viser hele siden. Den valgte skalering gælder ved rulning.</string>
-    <string name="scan_kind_licence">Kørekort</string>
-    <string name="scan_recognition">Smart dokumentgenkendelse</string>
-    <string name="scan_recognition_sub">Foreslå automatisk særlige tilstande i SIGNUM-scanneren.</string>
-    <string name="scan_recognition_found">Registreret: %1$s</string>
-    <string name="scan_recognition_apply_hint">Brug naturlige farver og scanningstilstanden for dette dokument?</string>
-    <string name="scan_recognition_ignore">Ignorer</string>
     <string name="scan_recipes_compatible">Kompatible sider: %1$d af %2$d</string>
     <string name="clear_temp_scope">Slet midlertidige scannings-, udskrivnings- og eksportfiler? Gemte dokumenter og kladder beholdes.</string>
     <string name="privacy_connections">SIGNUM søger efter opdateringer online, hvis det er aktiveret. Sprogdownloads og valgfri AI i skyen bruger internet. Scanning, genkendelse og diagnostik foregår lokalt. Diagnostik deles kun efter dit valg.</string>

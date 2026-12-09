@@ -152,12 +152,6 @@ fun SettingsScreen() {
             if (section == R.string.updates_title) io.github.karlagathon.signumpdf.update.UpdateSection()
             if (section == R.string.nav_scan) {
                 Hint(stringResource(R.string.scanner_internal_sub))
-                SwitchRow(stringResource(R.string.scan_recognition), stringResource(R.string.scan_recognition_sub),
-                    Prefs.scanRecognition, Prefs::putScanRecognition)
-                val typeColor = if (Prefs.scanRecognition) c.text2 else c.muted
-                listOf(R.string.scan_kind_card, R.string.scan_kind_passport, R.string.scan_kind_licence).forEach {
-                    Text(stringResource(it), color = typeColor, modifier = Modifier.padding(start = 12.dp, bottom = 4.dp))
-                }
                 var selection by remember { mutableStateOf(Prefs.scannerSelection) }
                 val choices = mapOf(
                     ScannerSelection.SMART to R.string.scanner_smart,

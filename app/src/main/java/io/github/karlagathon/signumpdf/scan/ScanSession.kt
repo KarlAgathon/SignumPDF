@@ -34,7 +34,6 @@ object ScanSession {
         val contrast: Int = 0,
         /** 1.2.4: strength of the look 0..100 (100 = full) */
         val strength: Int = 100,
-        val recognitionReviewed: Boolean = false,
         val cardScale: Int = 100,
         val backEdits: ScanSideEdits? = null,
     )
@@ -52,7 +51,7 @@ object ScanSession {
             records.put(JSONObject().put("f", p.file).put("r", p.rotation).put("c", JSONArray(p.crop.toList()))
                 .put("fl", p.filter).put("b", p.back.orEmpty()).put("bc", JSONArray(p.backCrop.toList()))
                 .put("k", p.kind).put("h", p.high).put("recipe", p.recipe)
-                .put("br", p.brightness).put("ct", p.contrast).put("st", p.strength).put("rr", p.recognitionReviewed)
+                .put("br", p.brightness).put("ct", p.contrast).put("st", p.strength)
                 .put("cardScale", IdCardLayout.scale(p.cardScale))
                 .put("rear", p.backEdits?.let {
                     JSONObject().put("r", it.rotation).put("fl", it.filter).put("recipe", it.recipe)
@@ -90,7 +89,7 @@ object ScanSession {
             Page(o.getString("f"), o.getInt("r"), quad("c"), o.getString("fl"),
                 o.getString("b").ifEmpty { null }, quad("bc"), o.getString("k"), o.optBoolean("h"), recipe,
                 brightness = o.optInt("br").coerceIn(-100, 100), contrast = o.optInt("ct").coerceIn(-100, 100),
-                strength = o.optInt("st", 100).coerceIn(0, 100), recognitionReviewed = o.optBoolean("rr"),
+                strength = o.optInt("st", 100).coerceIn(0, 100),
                 cardScale = IdCardLayout.scale(o.optInt("cardScale", 100)),
                 backEdits = o.optJSONObject("rear")?.let {
                     ScanSideEdits(it.optInt("r").takeIf { rotation -> rotation in setOf(0, 90, 180, 270) } ?: 0,
