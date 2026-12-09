@@ -18,6 +18,7 @@ import io.github.karlagathon.signumpdf.pdf.TextCase
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.sp
 import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.ui.platform.LocalDensity
@@ -27,6 +28,9 @@ import android.content.Intent
 import android.net.Uri
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -93,11 +97,9 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Text
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -154,103 +156,126 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ActionsSheet(st: WsState, a: DocActions) {
     val c = LocalSignum.current
     val s = st.s
-    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     fun act(f: () -> Unit) { st.sheet = false; f() }
     var category by remember { mutableIntStateOf(-1) }
-    ModalBottomSheet(
-        onDismissRequest = { st.sheet = false }, sheetState = sheetState, containerColor = c.surface,
-        shape = RoundedCornerShape(topStart = 16.dp, topEnd = 16.dp),
-        modifier = Modifier.testTag("document_actions_sheet"),
-        dragHandle = null,
+    val titles = listOf(R.string.g_edit, R.string.t_pages, R.string.g_convert,
+        R.string.cat_read_translate, R.string.g_security, R.string.cat_document_management)
+    val rootScroll = rememberScrollState()
+    val categoryScroll = remember(category) { androidx.compose.foundation.ScrollState(0) }
+    fun back() {
+        if (category >= 0) category = -1 else st.sheet = false
+    }
+
+    androidx.compose.ui.window.Dialog(
+        onDismissRequest = ::back,
+        properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false),
     ) {
-        BackHandler(enabled = category >= 0) { category = -1 }
-        Column(Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 14.dp, vertical = 10.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            val titles = listOf(R.string.g_edit, R.string.t_pages, R.string.g_convert,
-                R.string.cat_read_translate, R.string.g_security, R.string.cat_document_management)
-            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                if (category >= 0) SButton(stringResource(R.string.back), { category = -1 }, outlined = false)
-                Text(stringResource(if (category >= 0) titles[category] else R.string.viewer_document_options),
-                    color = c.text, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
-                SButton(stringResource(R.string.close), { st.sheet = false }, outlined = false)
-            }
-            Text(s.name, color = c.text2, style = MaterialTheme.typography.bodySmall, maxLines = 1, modifier = Modifier.testTag("action_sheet_filename"))
-            val items: List<Triple<androidx.compose.ui.graphics.vector.ImageVector, Int, () -> Unit>> = listOf(
-                Triple(Icons.Outlined.SwapHoriz, R.string.t_convert) { st.dialog = Dlg.SaveFormat },
-                Triple(Icons.Outlined.TextFields, R.string.t_ocr) { st.dialog = Dlg.Ocr },
-                Triple(Icons.AutoMirrored.Outlined.MenuBook, R.string.t_smart_read) { App.go(Screen.SmartRead(s.id)) },
-                Triple(Icons.Outlined.Layers, R.string.t_pages) { App.go(Screen.Pages(s.id)) },
-                Triple(Icons.Outlined.FactCheck, R.string.t_forms) { st.dialog = Dlg.Forms },
-                Triple(Icons.Outlined.Shield, R.string.t_protect) { st.dialog = Dlg.Protect },
-                Triple(Icons.Outlined.Compress, R.string.compress) { st.dialog = Dlg.Compress },
-                Triple(Icons.Outlined.WaterDrop, R.string.watermark) { st.dialog = Dlg.Watermark },
-                Triple(Icons.Outlined.Collections, R.string.extract_images) { a.extractImages() },
-                Triple(Icons.Outlined.Block, R.string.redact) { st.mode = WsMode.REDACT; App.toast(App.str(R.string.redact_hint)) },
-                Triple(Icons.Outlined.LayersClear, R.string.flatten_annotations) { a.flattenAnnotations() },
-                Triple(Icons.Outlined.GridView, R.string.page_thumbs) { st.dialog = Dlg.Thumbs },
-                Triple(Icons.Outlined.BookmarkAdd, R.string.bookmark_add) { st.dialog = Dlg.Bookmark(s.lastPage.coerceIn(0, s.geoms.size - 1)) },
-                Triple(Icons.Outlined.FormatListNumbered, R.string.t_page_numbers) { st.dialog = Dlg.PageNumbers },
-                Triple(Icons.Outlined.Approval, R.string.t_stamps) { st.dialog = Dlg.Stamp },
-                Triple(Icons.Outlined.EventRepeat, R.string.t_repeat_month) { st.dialog = Dlg.RepeatMonth },
-                Triple(Icons.Outlined.WorkspacePremium, R.string.t_cert_sign) { st.dialog = Dlg.CertSign },
-                Triple(Icons.Outlined.VerifiedUser, R.string.t_verify) { a.verifySignatures() },
-                Triple(Icons.Outlined.Summarize, R.string.t_summary) { a.summary() },
-                Triple(Icons.Outlined.RecordVoiceOver, R.string.read_aloud) { App.go(Screen.SmartRead(s.id, autoPlay = true)) },
-                Triple(Icons.Outlined.Translate, R.string.translate) { App.launchBusy(App.str(R.string.loading)) { st.dialog = Dlg.TranslatePick(a.pageTexts().joinToString("\n\n").take(20000)) } },
-                Triple(Icons.Outlined.CleaningServices, R.string.t_sanitize) { a.sanitize() },
-                Triple(Icons.Outlined.Compress, R.string.share_small) { a.shareSmall() },
-                Triple(Icons.Outlined.DarkMode, R.string.night_view) { Prefs.putNightView(!Prefs.nightView) },
-                Triple(Icons.Outlined.Info, R.string.doc_info) { st.dialog = Dlg.Info },
-            )
-            val groups = listOf(
-                setOf(R.string.t_forms, R.string.watermark, R.string.flatten_annotations, R.string.t_stamps, R.string.t_repeat_month),
-                setOf(R.string.t_pages, R.string.page_thumbs, R.string.bookmark_add, R.string.t_page_numbers),
-                setOf(R.string.t_convert, R.string.extract_images),
-                setOf(R.string.t_ocr, R.string.t_smart_read, R.string.t_summary, R.string.read_aloud, R.string.translate),
-                setOf(R.string.t_protect, R.string.redact, R.string.t_cert_sign, R.string.t_verify, R.string.t_sanitize),
-            )
-            val icons = listOf(Icons.Outlined.Draw, Icons.Outlined.Layers, Icons.Outlined.SwapHoriz,
-                Icons.AutoMirrored.Outlined.MenuBook, Icons.Outlined.Shield, Icons.Outlined.Info)
-            fun permitted(label: Int): Boolean {
-                val info = s.info ?: return false
-                return when (label) {
-                    R.string.doc_info, R.string.night_view, R.string.page_thumbs, R.string.t_verify, R.string.share_small -> true
-                    R.string.t_print -> info.canPrint
-                    R.string.t_forms -> info.canFill || info.canModify
-                    R.string.t_protect -> info.owner
-                    R.string.t_convert, R.string.export, R.string.extract_images, R.string.t_smart_read,
-                    R.string.t_summary, R.string.read_aloud, R.string.translate, R.string.t_ocr -> info.canCopy
-                    else -> info.canModify
+        androidx.compose.foundation.layout.BoxWithConstraints(
+            Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing),
+            contentAlignment = Alignment.BottomCenter,
+        ) {
+            val maxSheetHeight = maxHeight * .94f
+            Box(Modifier.matchParentSize().pointerInput(Unit) {
+                detectTapGestures { st.sheet = false }
+            })
+            androidx.compose.material3.Surface(
+                modifier = Modifier.fillMaxWidth().heightIn(max = maxSheetHeight).testTag("document_actions_sheet"),
+                shape = RoundedCornerShape(topStart = 16.dp, topEnd = 16.dp),
+                color = c.surface,
+            ) {
+                Column(Modifier.padding(horizontal = 14.dp, vertical = 10.dp)) {
+                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                        if (category >= 0) SButton(stringResource(R.string.back), { category = -1 },
+                            Modifier.testTag("document_actions_back"), outlined = false)
+                        Text(stringResource(if (category >= 0) titles[category] else R.string.viewer_document_options),
+                            color = c.text, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
+                        SButton(stringResource(R.string.close), { st.sheet = false },
+                            Modifier.testTag("document_actions_close"), outlined = false)
+                    }
+                    Column(Modifier.weight(1f, fill = false)
+                        .verticalScroll(if (category < 0) rootScroll else categoryScroll)
+                        .testTag("document_actions_scroll"),
+                        verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text(s.name, color = c.text2, style = MaterialTheme.typography.bodySmall, maxLines = 1,
+                            modifier = Modifier.testTag("action_sheet_filename"))
+                        val items: List<Triple<androidx.compose.ui.graphics.vector.ImageVector, Int, () -> Unit>> = listOf(
+                            Triple(Icons.Outlined.SwapHoriz, R.string.t_convert) { st.dialog = Dlg.SaveFormat },
+                            Triple(Icons.Outlined.TextFields, R.string.t_ocr) { st.dialog = Dlg.Ocr },
+                            Triple(Icons.AutoMirrored.Outlined.MenuBook, R.string.t_smart_read) { App.go(Screen.SmartRead(s.id)) },
+                            Triple(Icons.Outlined.Layers, R.string.t_pages) { App.go(Screen.Pages(s.id)) },
+                            Triple(Icons.Outlined.FactCheck, R.string.t_forms) { st.dialog = Dlg.Forms },
+                            Triple(Icons.Outlined.Shield, R.string.t_protect) { st.dialog = Dlg.Protect },
+                            Triple(Icons.Outlined.Compress, R.string.compress) { st.dialog = Dlg.Compress },
+                            Triple(Icons.Outlined.WaterDrop, R.string.watermark) { st.dialog = Dlg.Watermark },
+                            Triple(Icons.Outlined.Collections, R.string.extract_images) { a.extractImages() },
+                            Triple(Icons.Outlined.Block, R.string.redact) { st.mode = WsMode.REDACT; App.toast(App.str(R.string.redact_hint)) },
+                            Triple(Icons.Outlined.LayersClear, R.string.flatten_annotations) { a.flattenAnnotations() },
+                            Triple(Icons.Outlined.GridView, R.string.page_thumbs) { st.dialog = Dlg.Thumbs },
+                            Triple(Icons.Outlined.BookmarkAdd, R.string.bookmark_add) { st.dialog = Dlg.Bookmark(s.lastPage.coerceIn(0, s.geoms.size - 1)) },
+                            Triple(Icons.Outlined.FormatListNumbered, R.string.t_page_numbers) { st.dialog = Dlg.PageNumbers },
+                            Triple(Icons.Outlined.Approval, R.string.t_stamps) { st.dialog = Dlg.Stamp },
+                            Triple(Icons.Outlined.EventRepeat, R.string.t_repeat_month) { st.dialog = Dlg.RepeatMonth },
+                            Triple(Icons.Outlined.WorkspacePremium, R.string.t_cert_sign) { st.dialog = Dlg.CertSign },
+                            Triple(Icons.Outlined.VerifiedUser, R.string.t_verify) { a.verifySignatures() },
+                            Triple(Icons.Outlined.Summarize, R.string.t_summary) { a.summary() },
+                            Triple(Icons.Outlined.RecordVoiceOver, R.string.read_aloud) { App.go(Screen.SmartRead(s.id, autoPlay = true)) },
+                            Triple(Icons.Outlined.Translate, R.string.translate) { App.launchBusy(App.str(R.string.loading)) { st.dialog = Dlg.TranslatePick(a.pageTexts().joinToString("\n\n").take(20000)) } },
+                            Triple(Icons.Outlined.CleaningServices, R.string.t_sanitize) { a.sanitize() },
+                            Triple(Icons.Outlined.Compress, R.string.share_small) { a.shareSmall() },
+                            Triple(Icons.Outlined.DarkMode, R.string.night_view) { Prefs.putNightView(!Prefs.nightView) },
+                            Triple(Icons.Outlined.Info, R.string.doc_info) { st.dialog = Dlg.Info },
+                        )
+                        val groups = listOf(
+                            setOf(R.string.t_forms, R.string.watermark, R.string.flatten_annotations, R.string.t_stamps, R.string.t_repeat_month),
+                            setOf(R.string.t_pages, R.string.page_thumbs, R.string.bookmark_add, R.string.t_page_numbers),
+                            setOf(R.string.t_convert, R.string.extract_images),
+                            setOf(R.string.t_ocr, R.string.t_smart_read, R.string.t_summary, R.string.read_aloud, R.string.translate),
+                            setOf(R.string.t_protect, R.string.redact, R.string.t_cert_sign, R.string.t_verify, R.string.t_sanitize),
+                        )
+                        val icons = listOf(Icons.Outlined.Draw, Icons.Outlined.Layers, Icons.Outlined.SwapHoriz,
+                            Icons.AutoMirrored.Outlined.MenuBook, Icons.Outlined.Shield, Icons.Outlined.Info)
+                        fun permitted(label: Int): Boolean {
+                            val info = s.info ?: return false
+                            return when (label) {
+                                R.string.doc_info, R.string.night_view, R.string.page_thumbs, R.string.t_verify, R.string.share_small -> true
+                                R.string.t_print -> info.canPrint
+                                R.string.t_forms -> info.canFill || info.canModify
+                                R.string.t_protect -> info.owner
+                                R.string.t_convert, R.string.export, R.string.extract_images, R.string.t_smart_read,
+                                R.string.t_summary, R.string.read_aloud, R.string.translate, R.string.t_ocr -> info.canCopy
+                                else -> info.canModify
+                            }
+                        }
+                        fun group(title: Int) = groups.indexOfFirst { title in it }.let { if (it < 0) 5 else it }
+                        if (category < 0) {
+                            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                SButton(stringResource(R.string.t_print), { act { a.print() } },
+                                    Modifier.weight(1f).testTag("document_print"), enabled = permitted(R.string.t_print), icon = Icons.Outlined.Print)
+                                SButton(stringResource(R.string.export), { act { st.dialog = Dlg.Export } },
+                                    Modifier.weight(1f).testTag("document_export"), enabled = permitted(R.string.export), icon = Icons.Outlined.FileDownload)
+                                SButton(stringResource(R.string.search), { act { st.dialog = Dlg.Search } },
+                                    Modifier.weight(1f).testTag("document_search"), icon = Icons.Outlined.Search)
+                            }
+                            CategoryRow(Icons.AutoMirrored.Outlined.MenuBook, stringResource(R.string.reader_mode),
+                                modifier = Modifier.testTag("document_reader")) { act { App.go(Screen.Reader(s.id)) } }
+                            if (s.sourceUri != null) CategoryRow(Icons.Outlined.History, stringResource(R.string.versions_title), modifier = Modifier.testTag("document_versions")) { act { st.dialog = Dlg.Versions } }
+                            CategoryRow(Icons.Outlined.DocumentScanner, stringResource(R.string.scan_add_page), modifier = Modifier.testTag("document_scan_add"),
+                                enabled = permitted(R.string.t_pages)) { act { App.scanTarget = s.id; App.go(Screen.Scan) } }
+                            titles.forEachIndexed { index, title ->
+                                val summary = items.filter { group(it.second) == index }.take(3).map { stringResource(it.second) }.joinToString(" · ")
+                                CategoryRow(icons[index], stringResource(title), summary, Modifier.testTag("document_category_$index")) { category = index }
+                            }
+                        } else items.filter { group(it.second) == category }.forEach { (icon, label, action) ->
+                            CategoryRow(icon, stringResource(label), modifier = Modifier.testTag("menu_tile"), enabled = permitted(label)) { act(action) }
+                        }
+                        Spacer(Modifier.height(12.dp))
+                    }
                 }
             }
-            fun group(title: Int) = groups.indexOfFirst { title in it }.let { if (it < 0) 5 else it }
-            if (category < 0) {
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    SButton(stringResource(R.string.t_print), { act { a.print() } },
-                        Modifier.weight(1f).testTag("document_print"), enabled = permitted(R.string.t_print), icon = Icons.Outlined.Print)
-                    SButton(stringResource(R.string.export), { act { st.dialog = Dlg.Export } },
-                        Modifier.weight(1f).testTag("document_export"), enabled = permitted(R.string.export), icon = Icons.Outlined.FileDownload)
-                    SButton(stringResource(R.string.search), { act { st.dialog = Dlg.Search } },
-                        Modifier.weight(1f).testTag("document_search"), icon = Icons.Outlined.Search)
-                }
-                CategoryRow(Icons.AutoMirrored.Outlined.MenuBook, stringResource(R.string.reader_mode),
-                    modifier = Modifier.testTag("document_reader")) { act { App.go(Screen.Reader(s.id)) } }
-                if (s.sourceUri != null) CategoryRow(Icons.Outlined.History, stringResource(R.string.versions_title), modifier = Modifier.testTag("document_versions")) { act { st.dialog = Dlg.Versions } }
-                CategoryRow(Icons.Outlined.DocumentScanner, stringResource(R.string.scan_add_page), modifier = Modifier.testTag("document_scan_add"),
-                    enabled = permitted(R.string.t_pages)) { act { App.scanTarget = s.id; App.go(Screen.Scan) } }
-                titles.forEachIndexed { index, title ->
-                    val summary = items.filter { group(it.second) == index }.take(3).map { stringResource(it.second) }.joinToString(" · ")
-                    CategoryRow(icons[index], stringResource(title), summary, Modifier.testTag("document_category_$index")) { category = index }
-                }
-            } else items.filter { group(it.second) == category }.forEach { (icon, label, action) ->
-                CategoryRow(icon, stringResource(label), modifier = Modifier.testTag("menu_tile"), enabled = permitted(label)) { act(action) }
-            }
-            Spacer(Modifier.height(12.dp))
         }
     }
 }

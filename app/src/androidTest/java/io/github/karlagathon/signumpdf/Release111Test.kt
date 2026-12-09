@@ -10,6 +10,8 @@ import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.captureToImage
+import androidx.compose.ui.test.swipeDown
+import androidx.compose.ui.test.swipeUp
 import androidx.compose.ui.test.swipeLeft
 import androidx.compose.ui.test.swipeRight
 import androidx.compose.ui.graphics.asAndroidBitmap
@@ -161,8 +163,22 @@ class Release111Test {
             }
         }
         shot("41_action_menu")
-        rule.onNodeWithTag("document_category_0").performScrollTo().performClick()
-        assertTrue(rule.onAllNodesWithTag("menu_tile", useUnmergedTree = true).fetchSemanticsNodes().size >= 4)
+        val scroll = rule.onNodeWithTag("document_actions_scroll", useUnmergedTree = true)
+        val menu = rule.onNodeWithTag("document_actions_sheet", useUnmergedTree = true)
+        rule.onNodeWithTag("document_print").performScrollTo()
+        scroll.performTouchInput { swipeDown() }
+        menu.assertIsDisplayed()
+        scroll.performTouchInput { swipeUp() }
+        menu.assertIsDisplayed()
+        for (index in 0..5) {
+            rule.onNodeWithTag("document_category_$index").performScrollTo().performClick()
+            rule.onAllNodesWithTag("menu_tile", useUnmergedTree = true)[0].assertIsDisplayed()
+            scroll.performTouchInput { swipeDown() }
+            menu.assertIsDisplayed()
+            rule.onNodeWithTag("document_actions_back").performClick()
+        }
+        rule.onNodeWithTag("document_actions_close").performClick()
+        menu.assertDoesNotExist()
         ui { Sessions.close(id); App.home() }
     }
 

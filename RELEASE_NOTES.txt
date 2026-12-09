@@ -1,6 +1,5 @@
-SIGNUM PDF 1.3.0 • build 34
+SIGNUM PDF 1.3.1 • build 35
 
-- Faster automatic capture with live document detection, no countdown, and automatic illumination in low light.
-- Clean colour by default for documents, ID cards and passports. Filters remain selectable in the scan preview.
-- Refined Crop and Tools screens, a page-fold effect in the reader, and new launcher artwork.
-- Smart uses SIGNUM Scanner. Google Scanner remains available in scanner settings.
+- Document options and its submenus stay open while scrolling in either direction. Close, Back and tapping outside still work.
+- Updated Android launcher logo.
+- Includes the 1.3 scanner and reader updates, with live document detection, clean colour scans and refreshed Crop and Tools screens.
