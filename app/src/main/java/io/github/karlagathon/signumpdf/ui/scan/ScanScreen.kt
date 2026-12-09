@@ -767,8 +767,9 @@ fun ScanScreen() {
                         detection.quality == OpenCvScanner.Quality.NO_BOUNDARY && !blurry
                     val goodCapture = detection.goodQuality || usableLive
                     var reviewedCrop: FloatArray? = null
-                    // No boundary, or two plausible ones (stacked / overlapping sheets): the user chooses the crop.
-                    if (manual && (cropChoice.corners == null || cropChoice.uncertain)) {
+                    // A well-exposed card-like Document capture can be reviewed instead of repeatedly retaken.
+                    val reviewCardInDocument = kind == ScanKind.DOCUMENT && detection.reviewOuterBoundary && detection.goodQuality
+                    if ((manual || reviewCardInDocument) && (cropChoice.corners == null || cropChoice.uncertain)) {
                         if (detection.ambiguous) Diagnostics.scanEvent(Diagnostics.ScanEvent.AMBIGUOUS_BOUNDARY)
                         val decision = kotlinx.coroutines.CompletableDeferred<FloatArray?>()
                         cropReview = ScanPage(jpeg, kind = kind, recipe = 1, filter = ScanFilter.AUTO,

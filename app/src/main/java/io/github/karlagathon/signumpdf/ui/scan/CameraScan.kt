@@ -192,6 +192,18 @@ internal fun CameraScan(
     DisposableEffect(Unit) { onDispose { attached.set(false); runCatching { providerRef.value?.unbindAll() }; exec.execute { fairScan.close() }; exec.shutdown() } }
 
     val pageTurn = remember { PageTurnCapture() }
+    val rejectedTurn = remember { PageTurnCapture() }
+    var autoPaused by remember { mutableStateOf(false) }
+    fun clearAutoPause() {
+        autoPaused = false
+        rejectedTurn.retry()
+    }
+    fun pauseAuto(scene: IntArray?) {
+        autoPaused = true
+        rejectedTurn.retry()
+        if (scene != null && scene.isNotEmpty()) rejectedTurn.captured(scene)
+    }
+
     var nextPageInView by remember { mutableStateOf(false) }
     val docGate = remember { io.github.karlagathon.signumpdf.scan.SteadyGate(
         tolerance = if (Prefs.scanShakeTolerant) .036f else .024f, holdMs = 220L, minFrames = 2) }
@@ -241,7 +253,7 @@ internal fun CameraScan(
 
     fun shoot(manual: Boolean) {
         val cap = capture.value ?: return
-        if (capturing || finishing || !attached.get()) return
+        if (capturing || finishing || !attached.get() || (!manual && autoPaused)) return
         capturing = true
 
         Diagnostics.scanEvent(if (manual) Diagnostics.ScanEvent.MANUAL_ATTEMPT else Diagnostics.ScanEvent.AUTOMATIC_ATTEMPT)
@@ -282,13 +294,18 @@ internal fun CameraScan(
                     if (i == 0 && ok) haptic.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.LongPress)
                 }
                 burstShot = 0
-                if (shots.isEmpty()) { App.toast(App.str(R.string.camera_failed)); return@launch }
+                if (shots.isEmpty()) {
+                    if (!manual && kindNow.value == shotKind) pauseAuto(capturedScene)
+                    App.toast(App.str(R.string.camera_failed))
+                    return@launch
+                }
                 if (!attached.get()) return@launch
                 val scores = withContext(kotlinx.coroutines.Dispatchers.Default) { shots.map { sharpnessOf(it) } }
                 val best = shots[io.github.karlagathon.signumpdf.scan.Sharpness.best(scores)]
                 val blurry = scores.max() < io.github.karlagathon.signumpdf.scan.Sharpness.SOFT
                 val wasBack = cardBackNow.value
                 if (accepted.value(best, shotKind, manual, blurry, fairScan, liveOutline)) {
+                    clearAutoPause()
                     capturedFlash = android.os.SystemClock.elapsedRealtime()
                     if (shotKind.idDocument && !wasBack) { frontScene = capturedScene; backLooksDifferent = false }
                     if (shotKind.idDocument) { rearGate.reset(); rearState = rearGate.state }
@@ -298,6 +315,8 @@ internal fun CameraScan(
                         nextPageInView = false
                         Diagnostics.scanEvent(Diagnostics.ScanEvent.DUPLICATE_WAIT)
                     }
+                } else if (!manual && attached.get() && kindNow.value == shotKind) {
+                    pauseAuto(capturedScene)
                 }
             } finally {
                 pendingFiles.forEach { it.delete() }
@@ -324,7 +343,7 @@ internal fun CameraScan(
                 }, color = Color.White, fontSize = 15.sp,
                     maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
                     modifier = Modifier.weight(1f).padding(start = 4.dp))
-                Row(Modifier.clickable { auto = !auto; Prefs.scanAutoCapture = auto }.padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                Row(Modifier.clickable { clearAutoPause(); auto = !auto; Prefs.scanAutoCapture = auto }.padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
                     Icon(Icons.Outlined.AutoAwesome, null, tint = if (auto) c.accent else Color.White)
                     Text(stringResource(if (auto) R.string.cam_auto_on else R.string.cam_auto_off), color = Color.White, fontSize = 13.sp, modifier = Modifier.padding(start = 6.dp),
                         maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
@@ -556,10 +575,14 @@ internal fun CameraScan(
                                                 st2 == io.github.karlagathon.signumpdf.scan.RearSideGate.State.READY
                                             } else if (continuousNow.value || idDoc) pageTurn.canCapture(scene, stable, stationaryChanges = !idDoc, corners = q) else stable
                                             nextPageInView = pageTurn.nextPageInView
-                                            val armed = autoNow.value && ready && now > cooldown && sm != null && !capturing && !finishing
+                                            if (autoPaused && !capturing && rejectedTurn.waiting && rejectedTurn.canCapture(scene, stable)) {
+                                                clearAutoPause()
+                                            }
+                                            val armed = autoNow.value && !autoPaused && ready && now > cooldown && sm != null && !capturing && !finishing
                                             val reason = when {
                                                 !autoNow.value -> "manual"
                                                 capturing || finishing -> "busy"
+                                                autoPaused -> "awaiting_manual_or_new_frame"
                                                 now <= cooldown -> "cooldown"
                                                 q == null -> "geometry"
                                                 detection.ambiguous -> "ambiguous"
@@ -641,15 +664,15 @@ internal fun CameraScan(
                     }
                 }
                 val hint = when {
-                    burstShot > 0 -> R.string.cam_capturing
+                    capturing -> R.string.cam_capturing
+                    autoPaused -> R.string.cam_tap
                     auto && !capturing && quality == OpenCvScanner.Quality.BRIGHT -> R.string.cam_bright
                     // next update: the back of an ID card — a clear "turn the card over"; it is captured by itself
                     // 1.2.10 build 29: one status for the back — turn it / found, hold still / unsure, take it by hand
                     cardBack && !capturing && rearState == io.github.karlagathon.signumpdf.scan.RearSideGate.State.UNSURE -> R.string.cam_tap
-                    cardBack && !capturing && quad != null && backLooksDifferent -> R.string.cam_hold
+                    cardBack && !capturing && quad != null && backLooksDifferent -> R.string.cam_blurred
                     cardBack && !capturing -> R.string.scan_card_turn
                     !capturing && pageTurn.waiting && auto && !nextPageInView && quad != null && quality == OpenCvScanner.Quality.READY -> R.string.scan_next_page
-                    capturing -> R.string.cam_capturing
                     !auto -> R.string.cam_tap
                     // 1.2.6: after ~6 s without a page, a concrete hint instead of endless searching
                     quad == null && searchingSince != 0L && android.os.SystemClock.elapsedRealtime() - searchingSince > 6000 -> R.string.cam_search_hint
@@ -657,7 +680,7 @@ internal fun CameraScan(
                     quad == null && kind == ScanKind.CARD -> R.string.scan_card_fit
                     quad == null -> R.string.cam_looking
                     quality == OpenCvScanner.Quality.DARK -> R.string.cam_dark
-                    else -> R.string.cam_hold
+                    else -> R.string.cam_blurred
                 }
                 val hintText = stringResource(hint) +
                     (if (burstShot > 0) "  " + "●".repeat(burstShot) + "○".repeat((BURST - burstShot).coerceAtLeast(0)) else "")
@@ -682,7 +705,7 @@ internal fun CameraScan(
                 listOf(ScanKind.WHITEBOARD to R.string.scan_kind_whiteboard, ScanKind.BOOK to R.string.scan_kind_book, ScanKind.DOCUMENT to R.string.scan_kind_doc,
                     ScanKind.CARD to R.string.scan_kind_card, ScanKind.PASSPORT to R.string.scan_kind_passport, ScanKind.BUSINESS to R.string.scan_kind_business).forEach { (k, l) ->
                     Text(stringResource(l), color = if (k == kind) c.accent else Color.White, fontSize = 16.sp, fontWeight = if (k == kind) FontWeight.SemiBold else FontWeight.Normal,
-                        modifier = Modifier.clickable(role = Role.Button, enabled = !cardBack && !capturing && !finishing) { onKind(k) }.sizeIn(minWidth = 48.dp, minHeight = 48.dp).wrapContentSize().padding(4.dp))
+                        modifier = Modifier.clickable(role = Role.Button, enabled = !cardBack && !capturing && !finishing) { if (k != kind) clearAutoPause(); onKind(k) }.sizeIn(minWidth = 48.dp, minHeight = 48.dp).wrapContentSize().padding(4.dp))
                 }
             }
             Row(Modifier.fillMaxWidth().windowInsetsPadding(WindowInsets.navigationBars).padding(horizontal = 24.dp, vertical = 14.dp),

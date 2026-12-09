@@ -1,5 +1,6 @@
 package io.github.karlagathon.signumpdf
 
+import org.junit.Assert.assertFalse
 import io.github.karlagathon.signumpdf.scan.IdCardLayout
 import io.github.karlagathon.signumpdf.scan.QuadDetector
 import io.github.karlagathon.signumpdf.scan.ScanEnhance
@@ -171,6 +172,18 @@ class ScanCoreTest {
         val cleanBorder = crop(0xff604530.toInt(),false)
         assertTrue(cleanBorder[1] > .02f && cleanBorder[1] < .04f)
         assertEquals(1f,cleanBorder[5],0f)
+    }
+
+    @Test fun rejectedAutoCaptureDoesNotRepeatOnTheSameScene() {
+        val gate = io.github.karlagathon.signumpdf.scan.PageTurnCapture()
+        val rejected = IntArray(192) { if (it < 96) -35 else 35 }
+        val changed = IntArray(192) { -rejected[it] }
+        gate.captured(rejected)
+        repeat(30) {
+            assertFalse(gate.canCapture(rejected.map { it + it % 4 }.toIntArray(), stable = true))
+        }
+        repeat(3) { assertFalse(gate.canCapture(changed, stable = true)) }
+        assertTrue(gate.canCapture(changed, stable = true))
     }
 
     @Test fun idCardFrontAndBackOnOneA4Page() {

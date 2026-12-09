@@ -4,3 +4,4 @@ SIGNUM PDF 1.3.6 • build 40
 - Edit, crop, rotate, retake or enhance each side independently. The A4 view remains available throughout.
 - Set card size to 100%, 125% or 150% per draft. Preview, PDF save, share and add-to-document use the same physical layout.
 - A4 card sheets request actual-size printing. Image export labels the full A4 sheet.
+- In Document Auto, an uncertain card crop can be reviewed. Rejected captures pause automatic shooting on the same scene.
