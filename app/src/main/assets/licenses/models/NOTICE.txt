@@ -13,4 +13,4 @@ export retains Ultralytics AGPL-3.0 metadata. Both upstream notices are included
 Training and export source: https://github.com/7RPlus-GmbH/pagescan/tree/main/training/yolo
 Ultralytics source: https://github.com/ultralytics/ultralytics
 The SIGNUM maintainer confirmed permission to distribute these weights in the
-public SIGNUM 1.3.1 Stable release.
+public SIGNUM Stable releases.

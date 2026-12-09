@@ -40,10 +40,10 @@ class Release126Test {
 
     @Test fun autoKeepsCardsAndPhotosNatural() {
         val yellowCard = IntArray(10_000) { if (it % 17 == 0) rgb(30, 30, 30) else rgb(240, 200, 20) }
-        assertEquals(ScanFilter.PHOTO, ScanEnhance.resolveAuto(yellowCard))
+        assertEquals(ScanFilter.PHOTO, ScanEnhance.resolveAuto(yellowCard, 100, 100))
         val whitePage = IntArray(10_000) { if (it % 13 == 0) rgb(20, 20, 20) else rgb(245, 245, 240) }
-        assertEquals(ScanFilter.SHADOW_FREE, ScanEnhance.resolveAuto(whitePage, card = true))
-        assertEquals(ScanFilter.DOCUMENT_COLOR, ScanEnhance.resolveAuto(whitePage))
+        assertEquals(ScanFilter.SHADOW_FREE, ScanEnhance.resolveAuto(whitePage, 40, whitePage.size / 40, card = true))
+        assertEquals(ScanFilter.DOCUMENT_CLEAN, ScanEnhance.resolveAuto(whitePage, 40, whitePage.size / 40))
     }
 
     @Test fun gentleLevelsKeepTheCardColour() {

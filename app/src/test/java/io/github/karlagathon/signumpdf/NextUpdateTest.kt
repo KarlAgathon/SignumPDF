@@ -135,8 +135,31 @@ class NextUpdateTest {
     @Test fun autoPicksColourOnlyForColourfulPages() {
         val text = IntArray(10_000) { if (it % 13 == 0) rgb(20, 20, 20) else rgb(245, 245, 240) }
         val stamp = IntArray(10_000) { if (it % 20 == 0) rgb(30, 60, 200) else if (it % 13 == 0) rgb(20, 20, 20) else rgb(245, 245, 240) }
-        assertEquals(ScanFilter.DOCUMENT_COLOR, ScanEnhance.resolveAuto(text))
-        assertEquals(ScanFilter.DOCUMENT_COLOR, ScanEnhance.resolveAuto(stamp))
+        assertEquals(ScanFilter.DOCUMENT_CLEAN, ScanEnhance.resolveAuto(text, 100, text.size / 100))
+        assertEquals(ScanFilter.DOCUMENT_COLOR, ScanEnhance.resolveAuto(stamp, 100, stamp.size / 100))
+    }
+
+    @Test fun autoUsesDocumentForPrintedPaperInUnevenWarmLight() {
+        val width = 180
+        val height = 220
+        val pixels = IntArray(width * height) { index ->
+            val x = index % width
+            val y = index / width
+            val light = 87 + (x * 52 / width) + (y * 22 / height)
+            val ink = x in 18..160 && y in 23..205 && (y % 14 == 0 || (x % 18 in 0..2 && y % 14 in 2..6))
+            if (ink) rgb(39, 34, 28) else rgb(light + 14, light, light - 16)
+        }
+        assertEquals(ScanFilter.DOCUMENT_CLEAN, ScanEnhance.resolveAuto(pixels, width, height))
+    }
+
+    @Test fun flashHotspotIsDistinctFromEvenlyLitWhitePaper() {
+        val width = 12
+        val height = 16
+        val evenlyWhite = ByteArray(width * height) { 252.toByte() }
+        val glossy = ByteArray(width * height) { 168.toByte() }
+        for (y in 6..8) for (x in 4..6) glossy[y * width + x] = 252.toByte()
+        assertFalse(ScanEnhance.hasFlashHotspot(evenlyWhite, width, height))
+        assertTrue(ScanEnhance.hasFlashHotspot(glossy, width, height))
     }
 
     @Test fun documentLookKeepsWhitePaperAndSoftInkEdges() {

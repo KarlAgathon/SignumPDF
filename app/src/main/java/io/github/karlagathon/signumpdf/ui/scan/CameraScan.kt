@@ -138,6 +138,7 @@ internal fun CameraScan(
     var steady by remember { mutableFloatStateOf(0f) }
     var auto by remember { mutableStateOf(Prefs.scanAutoCapture) }
     var torch by remember { mutableStateOf(false) }
+    val torchNow = rememberUpdatedState(torch)
     var capturing by remember { mutableStateOf(false) }
     var finishing by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
@@ -404,7 +405,8 @@ internal fun CameraScan(
                                             lastInference = now0
                                             maskRotation = rot
                                         }
-                                        val full = OpenCvScanner.analyze(gray, uw, uh, upright, profile, recentMask)
+                                        val checkGlare = torchNow.value
+                                        val full = OpenCvScanner.analyze(gray, uw, uh, upright, profile, recentMask, checkGlare)
                                         missingFrames = if (full.corners == null || full.ambiguous) missingFrames + 1 else 0
                                         if (missingFrames == 0 || yoloRotation != rot) yoloBox = null
                                         if (missingFrames >= 2 && now0 - lastYolo >= 1800) {
@@ -424,7 +426,7 @@ internal fun CameraScan(
                                                     upright[(box.top + i / box.width) * uw + box.left + i % box.width]
                                                 }
                                                 io.github.karlagathon.signumpdf.scan.YoloDocumentModel.refineRegion(
-                                                    box, region, uw, uh, profile, fairScan
+                                                    box, region, uw, uh, profile, fairScan, checkGlare
                                                 )
                                             } ?: full
                                         val meanLight = detection.meanLuminance ?: gray.indices.step(97)
@@ -597,6 +599,7 @@ internal fun CameraScan(
                 }
                 val hint = when {
                     burstShot > 0 -> R.string.cam_capturing
+                    auto && !capturing && quality == OpenCvScanner.Quality.BRIGHT -> R.string.cam_bright
                     // next update: the back of an ID card — a clear "turn the card over"; it is captured by itself
                     // 1.2.10 build 29: one status for the back — turn it / found, hold still / unsure, take it by hand
                     cardBack && !capturing && rearState == io.github.karlagathon.signumpdf.scan.RearSideGate.State.UNSURE -> R.string.cam_tap
@@ -611,7 +614,6 @@ internal fun CameraScan(
                     quad == null && kind == ScanKind.CARD -> R.string.scan_card_fit
                     quad == null -> R.string.cam_looking
                     quality == OpenCvScanner.Quality.DARK -> R.string.cam_dark
-                    quality == OpenCvScanner.Quality.BRIGHT -> R.string.cam_bright
                     else -> R.string.cam_hold
                 }
                 val hintText = stringResource(hint) +

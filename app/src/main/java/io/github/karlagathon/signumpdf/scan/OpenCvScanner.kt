@@ -47,7 +47,8 @@ internal object OpenCvScanner {
      * Multiple complementary proposals are ranked by boundary evidence, not by largest area.
      * Never auto-crop a contour touching the image border or lacking four reliable sides. */
     fun analyze(gray: IntArray, w: Int, h: Int, rgb: IntArray? = null,
-                profile: Profile = Profile.DOCUMENT, fairScanMask: ByteArray? = null): Detection = Mats().use { m ->
+                profile: Profile = Profile.DOCUMENT, fairScanMask: ByteArray? = null,
+                detectFlashGlare: Boolean = false): Detection = Mats().use { m ->
         require(w > 16 && h > 16 && gray.size == w*h && (rgb == null || rgb.size == gray.size))
         val image = m.keep(Mat(h, w, CvType.CV_8UC1))
         image.put(0, 0, ByteArray(gray.size) { gray[it].toByte() })
@@ -400,7 +401,7 @@ internal object OpenCvScanner {
             val detail = deviation.toArray()[0]
             val quality = when {
                 mean < 38.0 -> Quality.DARK
-                mean > 251.0 -> Quality.BRIGHT
+                mean > 251.0 || (detectFlashGlare && ScanEnhance.hasFlashHotspot(pixels, 12, 16)) -> Quality.BRIGHT
                 detail < 5 -> Quality.BLURRED
                 else -> Quality.READY
             }
@@ -487,12 +488,13 @@ internal object OpenCvScanner {
     data class Output(val bitmap: Bitmap,val fallback: Boolean,val binary: Boolean,val look: ScanFilter = ScanFilter.ORIGINAL)
 
     fun enhance(input: Bitmap, requested: ScanFilter, card: Boolean = false): Output = Mats().use { m ->
-        // next update: AUTO = "Document" for text pages, "Colour" when the page has clearly coloured parts
         val filter = if (requested != ScanFilter.AUTO) requested else {
-            val small = Bitmap.createScaledBitmap(input, maxOf(1, input.width / 4), maxOf(1, input.height / 4), true)
+            val scale = minOf(1f, 960f / maxOf(input.width, input.height))
+            val small = Bitmap.createScaledBitmap(input, maxOf(1, (input.width * scale).roundToInt()),
+                maxOf(1, (input.height * scale).roundToInt()), true)
             try {
                 val px = IntArray(small.width * small.height).also { small.getPixels(it, 0, small.width, 0, 0, small.width, small.height) }
-                ScanEnhance.resolveAuto(px, card)
+                ScanEnhance.resolveAuto(px, small.width, small.height, card)
             } finally { if (small !== input) small.recycle() }
         }
         if (filter == ScanFilter.ORIGINAL || filter == ScanFilter.PHOTO) return@use Output(input,false,false,filter)

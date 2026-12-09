@@ -1,6 +1,5 @@
-SIGNUM PDF 1.3.1 • build 35
+SIGNUM PDF 1.3.2 • build 36
 
-- Document options and its submenus stay open while scrolling in either direction. Close, Back and tapping outside still work.
-- Updated Android launcher logo.
-- Colour cleaning preserves prominent coloured stamps and print.
-- Includes the 1.3 scanner and reader updates, with live document detection, clean colour scans and refreshed Crop and Tools screens.
+- Auto selects the Document filter for monochrome printed pages, including under uneven lighting.
+- Gentler processing for illustrations and glossy brochures preserves colour and detail.
+- With the torch active, the scanner pauses automatic capture if it detects a bright reflected spot and prompts you to tilt the phone.

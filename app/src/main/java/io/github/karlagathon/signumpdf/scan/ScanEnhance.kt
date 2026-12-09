@@ -39,7 +39,7 @@ object ScanEnhance {
         px: IntArray, w: Int, h: Int, filter: ScanFilter,
         onDocumentFallback: () -> Unit = {},
     ): IntArray {
-        if (filter == ScanFilter.AUTO) return apply(px, w, h, resolveAuto(px), onDocumentFallback)
+        if (filter == ScanFilter.AUTO) return apply(px, w, h, resolveAuto(px, w, h), onDocumentFallback)
         // the natural look is finished by ScanLooks.finish (gentle levels); here the photo stays as it is
         if (filter == ScanFilter.DOCUMENT_CLEAN) {
             if (w < 8 || h < 8) return px
@@ -174,17 +174,54 @@ object ScanEnhance {
         return seen > 0 && col.toLong() * 100 >= seen * 2L
     }
 
-    /**
-     * The look AUTO stands for on this page. 1.2.6 S02: cards, photos and pages without white paper get the natural
-     * look (gentle levels, colours, faces, security print and faint ink kept) — the paper-normalising looks would
-     * turn a yellow card white and wash out a portrait. Only a real white page becomes "Document" / "Colour".
-     */
-    fun resolveAuto(px: IntArray, card: Boolean = false): ScanFilter = when {
-        card -> ScanFilter.SHADOW_FREE
-        paperShare(px) < 0.40f -> ScanFilter.PHOTO
-        isColorful(px) -> ScanFilter.DOCUMENT_COLOR
-        hasContinuousTones(px) -> ScanFilter.SHADOW_FREE
-        else -> ScanFilter.DOCUMENT_COLOR
+    /** Classify the rectified page after discounting shadows and the colour of the light. */
+    fun resolveAuto(px: IntArray, w: Int, h: Int, card: Boolean = false): ScanFilter {
+        if (card) return ScanFilter.SHADOW_FREE
+        if (w < 8 || h < 8) return ScanFilter.PHOTO
+        val stride = ((max(w, h) + 239) / 240).coerceAtLeast(1)
+        val width = (w + stride - 1) / stride
+        val height = (h + stride - 1) / stride
+        val sample = IntArray(width * height) { i -> px[(i / width) * stride * w + (i % width) * stride] }
+        val hasBrightPaper = paperShare(sample) >= .40f
+        val plausibleDimPaper = sample.count { pixel ->
+            val brightest = maxOf(pixel ushr 16 and 255, pixel ushr 8 and 255, pixel and 255)
+            val darkest = minOf(pixel ushr 16 and 255, pixel ushr 8 and 255, pixel and 255)
+            lum(pixel) >= 75 && brightest - darkest <= 48
+        } * 100 >= sample.size * 65
+        if (!hasBrightPaper && !plausibleDimPaper) return ScanFilter.PHOTO
+
+        val corrected = apply(sample, width, height, ScanFilter.SHADOW_FREE)
+        ScanLooks.preserveColourInk(corrected, sample)
+        if (isColorful(corrected)) {
+            val saturatedArea = sample.count { pixel ->
+                val r = pixel ushr 16 and 255
+                val g = pixel ushr 8 and 255
+                val b = pixel and 255
+                maxOf(r, g, b) - minOf(r, g, b) >= 38
+            }
+            return if (saturatedArea * 100 >= sample.size * 8 && hasContinuousTones(sample)) {
+                ScanFilter.PHOTO
+            } else ScanFilter.DOCUMENT_COLOR
+        }
+        if (hasContinuousTones(corrected)) return ScanFilter.SHADOW_FREE
+        val ink = corrected.count { lum(it) < 185 }
+        if (!hasBrightPaper && (ink * 1000 < corrected.size * 3 || paperShare(corrected) < .70f)) return ScanFilter.PHOTO
+        val darkInk = corrected.count { lum(it) < 55 }
+        val cleanPaper = corrected.count { lum(it) >= 230 }
+        if (cleanPaper * 100 >= corrected.size * 86 && ink * 100 >= corrected.size * 3 &&
+            darkInk * 4 < ink) return ScanFilter.SHADOW_FREE
+        return ScanFilter.DOCUMENT_CLEAN
+    }
+
+    /** A clipped patch surrounded by darker material suggests direct flash reflection on a glossy page. */
+    internal fun hasFlashHotspot(gray: ByteArray, width: Int, height: Int): Boolean {
+        fun light(x: Int, y: Int) = gray[y * width + x].toInt() and 255
+        for (y in 2 until height - 3) for (x in 2 until width - 3) {
+            if (minOf(light(x, y), light(x + 1, y), light(x, y + 1), light(x + 1, y + 1)) < 246) continue
+            val surroundings = listOf(light(x - 2, y), light(x + 3, y), light(x, y - 2), light(x, y + 3))
+            if (surroundings.count { it in 55..218 } >= 3) return true
+        }
+        return false
     }
 
     /** Mixed illustrations and faint handwriting benefit from keeping midtones. */

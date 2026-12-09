@@ -106,16 +106,16 @@ class ScannerBuild30Test {
     @Test fun automaticFilterPreservesMixedTonesAndSanitizesExportNames() {
         val mixed = IntArray(1000) { if (it < 630) -1 else (72 + (it % 128)) * 0x010101 }
         assertEquals(io.github.karlagathon.signumpdf.scan.ScanFilter.SHADOW_FREE,
-            io.github.karlagathon.signumpdf.scan.ScanEnhance.resolveAuto(mixed))
+            io.github.karlagathon.signumpdf.scan.ScanEnhance.resolveAuto(mixed, 40, mixed.size / 40))
         val names = io.github.karlagathon.signumpdf.scan.ScanNames
         assertEquals("Račun 1.pdf", names.pdfName("../Račun:1.PDF"))
         assertNull(names.pdfName("../.pdf"))
     }
 
-    @Test fun autoKeepsTextAndIdentityScansInColor() {
+    @Test fun autoUsesDocumentForTextAndPreservesIdentityCardTones() {
         val document = IntArray(1000) { if (it % 5 == 0) 0xff191919.toInt() else -1 }
-        assertEquals(io.github.karlagathon.signumpdf.scan.ScanFilter.DOCUMENT_COLOR, io.github.karlagathon.signumpdf.scan.ScanEnhance.resolveAuto(document))
-        assertEquals(io.github.karlagathon.signumpdf.scan.ScanFilter.SHADOW_FREE, io.github.karlagathon.signumpdf.scan.ScanEnhance.resolveAuto(document, card = true))
+        assertEquals(io.github.karlagathon.signumpdf.scan.ScanFilter.DOCUMENT_CLEAN, io.github.karlagathon.signumpdf.scan.ScanEnhance.resolveAuto(document, 40, document.size / 40))
+        assertEquals(io.github.karlagathon.signumpdf.scan.ScanFilter.SHADOW_FREE, io.github.karlagathon.signumpdf.scan.ScanEnhance.resolveAuto(document, 40, document.size / 40, card = true))
     }
 
     @Test fun delayedFramesStillShowAllThreeNumbersBeforeCapture() {

@@ -74,9 +74,9 @@ internal object YoloDocumentModel {
     }
 
     fun refineRegion(box: Region, pixels: IntArray, w: Int, h: Int, profile: OpenCvScanner.Profile,
-                     fairScan: FairScanModel?): OpenCvScanner.Detection? {
+                     fairScan: FairScanModel?, detectFlashGlare: Boolean = false): OpenCvScanner.Detection? {
         val result = OpenCvScanner.analyze(QuadDetector.luminance(pixels), box.width, box.height,
-            pixels, profile, fairScan?.mask(pixels, box.width, box.height))
+            pixels, profile, fairScan?.mask(pixels, box.width, box.height), detectFlashGlare)
         val corners = result.corners ?: return null
         return result.copy(corners = box.toImage(corners, w, h))
     }

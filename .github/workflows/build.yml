@@ -126,7 +126,7 @@ jobs:
         run: bash tools/test_archive_validation.sh
 
       - name: Stage weights for authorized builds
-        if: github.ref == 'refs/heads/dual-scanner-stable' || github.ref == 'refs/tags/v1.3.1'
+        if: github.ref == 'refs/heads/dual-scanner-stable' || github.ref == 'refs/tags/v1.3.2'
         run: bash tools/scanner_ai/stage_offline_models.sh offline-scan-assets
 
       - name: Assemble release
@@ -136,7 +136,7 @@ jobs:
           args=()
           case "$GITHUB_REF" in
             refs/heads/codex/1.1.6-design-language-fonts) args+=(-PsignumDiagnosticsInvite=true) ;;
-            refs/heads/dual-scanner-stable|refs/tags/v1.3.1) args+=(-PsignumOfflineModelAssetsDir=../offline-scan-assets) ;;
+            refs/heads/dual-scanner-stable|refs/tags/v1.3.2) args+=(-PsignumOfflineModelAssetsDir=../offline-scan-assets) ;;
           esac
           bash ./gradlew assembleRelease --no-daemon --stacktrace "${args[@]}"
 
@@ -164,7 +164,7 @@ jobs:
         run: |
           [ "$RUNNER_OS" = "Windows" ] && set -x   # laptop runner: trace this step
           APK=$(ls app/build/outputs/apk/release/*.apk | head -1)
-          if [[ "$GITHUB_REF" == refs/heads/dual-scanner-stable || "$GITHUB_REF" == refs/tags/v1.3.1 ]]; then
+          if [[ "$GITHUB_REF" == refs/heads/dual-scanner-stable || "$GITHUB_REF" == refs/tags/v1.3.2 ]]; then
             for MODEL in fairscan-v1.2.0.tflite yolo_doc_v1.onnx; do
               unzip -p "$APK" "assets/models/$MODEL" | cmp - "offline-scan-assets/models/$MODEL"
             done
@@ -419,13 +419,13 @@ jobs:
         working-directory: baseline-1211
         run: echo 'c2a2ff7daa21eb82ede28e5933e0bb1ca580f1681c571ba756fa545a3d4f7c19  SIGNUM-PDF-v1.2.11-TEST.apk' | sha256sum -c
       - name: Stage verified models for Android runtime tests
-        if: github.ref == 'refs/heads/dual-scanner-stable' || github.ref == 'refs/tags/v1.3.1'
+        if: github.ref == 'refs/heads/dual-scanner-stable' || github.ref == 'refs/tags/v1.3.2'
         run: bash tools/scanner_ai/stage_offline_models.sh offline-scan-assets
 
       - name: Build test APKs
         run: |
           args=()
-          if [[ "$GITHUB_REF" == refs/heads/dual-scanner-stable || "$GITHUB_REF" == refs/tags/v1.3.1 ]]; then
+          if [[ "$GITHUB_REF" == refs/heads/dual-scanner-stable || "$GITHUB_REF" == refs/tags/v1.3.2 ]]; then
             args+=(-PsignumOfflineModelAssetsDir=../offline-scan-assets)
           fi
           bash ./gradlew assembleDebug assembleDebugAndroidTest --no-daemon --stacktrace --max-workers=2 -PsignumEmulatorTarget=true "${args[@]}"
