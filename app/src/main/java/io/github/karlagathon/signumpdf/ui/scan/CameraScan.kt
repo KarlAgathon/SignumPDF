@@ -521,7 +521,7 @@ internal fun CameraScan(
                                             latestScene = scene
                                             quality = detection.quality
                                             frameAspect = uw.toFloat() / uh; quad = sm; steady = st
-                                            trustedOutline = if (stable && sm != null && !detection.reviewOuterBoundary)
+                                            trustedOutline = if (stable && sm != null)
                                                 CaptureOutline(sm.copyOf(), frameAspect, frameKind, now) else null
                                             if (sm != null && pv.width > 0 && pv.height > 0) {
                                                 val imageWidth = minOf(pv.width.toFloat(), pv.height * frameAspect)

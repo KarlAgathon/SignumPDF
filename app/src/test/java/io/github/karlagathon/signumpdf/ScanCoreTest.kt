@@ -174,6 +174,17 @@ class ScanCoreTest {
         assertEquals(1f,cleanBorder[5],0f)
     }
 
+    @Test fun horizontalDocumentWithMatchingCameraOutlinePassesBoundaryReview() {
+        val camera = floatArrayOf(.15f, .29f, .80f, .29f, .80f, .65f, .15f, .65f)
+        val still = floatArrayOf(.16f, .28f, .81f, .28f, .81f, .65f, .16f, .65f)
+        val partial = floatArrayOf(.15f, .49f, .80f, .49f, .80f, .65f, .15f, .65f)
+        val decision = io.github.karlagathon.signumpdf.scan.CropDecision
+        assertTrue(decision.confirmedOuterBoundary(decision.decide(still, camera), camera, 3))
+        assertFalse(decision.confirmedOuterBoundary(decision.decide(still, camera), camera, 2))
+        assertFalse(decision.confirmedOuterBoundary(decision.decide(still, null), null, 4))
+        assertFalse(decision.confirmedOuterBoundary(decision.decide(partial, camera), camera, 4))
+    }
+
     @Test fun rejectedAutoCaptureDoesNotRepeatOnTheSameScene() {
         val gate = io.github.karlagathon.signumpdf.scan.PageTurnCapture()
         val rejected = IntArray(192) { if (it < 96) -35 else 35 }

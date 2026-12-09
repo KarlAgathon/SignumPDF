@@ -5,3 +5,4 @@ SIGNUM PDF 1.3.6 • build 40
 - Set card size to 100%, 125% or 150% per draft. Preview, PDF save, share and add-to-document use the same physical layout.
 - A4 card sheets request actual-size printing. Image export labels the full A4 sheet.
 - Document Auto pauses after a rejected capture to prevent repeat shooting on the same scene. Select ID card or Passport manually.
+- Horizontal documents can pass automatic capture when camera and still-image corners agree and the edges are confirmed.

@@ -175,6 +175,9 @@ private fun detectCapturedPage(file: File, kind: ScanKind, fairScan: io.github.k
                             (outside != null && CropGeometry.surroundsPartial(initial, outside)))
                     }?.let { return it }
             }
+            // The shape hint requests one model check. Keep a well-supported still
+            // candidate so it can also be compared with the camera outline.
+            if (detected.goodQuality && !detected.ambiguous && detected.corners != null) return detected
             if (last.corners == null || detected.corners != null) last = detected
         } finally { sample.recycle() }
     }
@@ -747,13 +750,15 @@ fun ScanScreen() {
                         val live = liveOutline?.takeIf {
                             io.github.karlagathon.signumpdf.scan.CaptureEdges.geometryMatches(jpeg, it.aspect)
                         }?.corners
-                        val photoCorners = photo.corners.takeUnless { photo.ambiguous || photo.reviewOuterBoundary }
+                        val photoCorners = photo.corners.takeUnless { photo.ambiguous }
                         val choice = io.github.karlagathon.signumpdf.scan.CropDecision.decide(photoCorners, live)
                         val refined = choice.corners?.let {
                             io.github.karlagathon.signumpdf.scan.CaptureEdges.fit(jpeg, it)
                         }
-                        val uncertain = choice.uncertain ||
-                            (choice.source == "live" && (refined == null || refined.supportedSides < 3))
+                        val supportedSides = refined?.supportedSides ?: 0
+                        val uncertain = choice.uncertain || (choice.source == "live" && supportedSides < 3) ||
+                            (photo.reviewOuterBoundary &&
+                                !io.github.karlagathon.signumpdf.scan.CropDecision.confirmedOuterBoundary(choice, live, supportedSides))
                         photo to choice.copy(corners = refined?.corners, uncertain = uncertain)
                     }
                     val usableLive = cropChoice.source == "live" && !cropChoice.uncertain &&

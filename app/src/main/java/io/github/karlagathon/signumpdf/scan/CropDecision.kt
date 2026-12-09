@@ -38,6 +38,10 @@ object CropDecision {
         inside
     }
 
+    /** A shape that triggered a search for a wider outline can still be the entire page. */
+    internal fun confirmedOuterBoundary(result: Result, live: FloatArray?, supportedSides: Int): Boolean =
+        live != null && result.source == "capture" && !result.uncertain && supportedSides >= 3
+
     fun decide(capture: FloatArray?, live: FloatArray?): Result {
         if (live == null && capture == null) return Result(null, true, "none")
         if (live == null) return Result(capture, false, "capture")
