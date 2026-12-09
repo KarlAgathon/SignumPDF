@@ -506,6 +506,27 @@ object ScanLooks {
         return Triple(m + (r - m) * k, m + (g - m) * k, m + (b - m) * k)
     }
 
+    /** A solid ink patch can fill the local paper sample. Restore its colour when whitening erases it. */
+    fun preserveColourInk(result: IntArray, source: IntArray, offset: Int = 0) {
+        for (i in source.indices) {
+            val original = source[i]
+            val r = original ushr 16 and 255
+            val g = original ushr 8 and 255
+            val b = original and 255
+            val range = maxOf(r, g, b) - minOf(r, g, b)
+            val luminance = (77 * r + 150 * g + 29 * b) ushr 8
+            if (range < 42 || luminance >= 190) continue
+            val index = offset + i
+            val processed = result[index]
+            val pr = processed ushr 16 and 255
+            val pg = processed ushr 8 and 255
+            val pb = processed and 255
+            if ((maxOf(pr, pg, pb) - minOf(pr, pg, pb)) * 2 >= range) continue
+            result[index] = pack((0.7f * r + 0.3f * pr) / 255f,
+                (0.7f * g + 0.3f * pg) / 255f, (0.7f * b + 0.3f * pb) / 255f)
+        }
+    }
+
     /** Adds bounded luminance detail to colour scans using three rows of scratch space. */
     fun sharpenColor(px: IntArray, width: Int, height: Int) {
         if (width < 3 || height < 3) return
