@@ -622,7 +622,9 @@ class Release111Test {
         png.outputStream().use { source.compress(Bitmap.CompressFormat.PNG, 100, it) }
         source.recycle()
         val preview = checkNotNull(io.github.karlagathon.signumpdf.ui.scan.renderScanPage(
-            io.github.karlagathon.signumpdf.ui.scan.ScanPage(png)
+            io.github.karlagathon.signumpdf.ui.scan.ScanPage(
+                png, filter = io.github.karlagathon.signumpdf.scan.ScanFilter.DOCUMENT_BW
+            )
         ))
         assertTrue(preview.binary)
         assertFalse(preview.fallback)
@@ -644,6 +646,32 @@ class Release111Test {
         }
         png.delete()
         output.delete()
+    }
+
+    @Test fun g1_defaultScanKeepsColourAndSourceDimensions() {
+        val png = File(ctx.cacheDir, "scan-colour-stamp.png")
+        val source = Bitmap.createBitmap(803, 601, Bitmap.Config.ARGB_8888)
+        try {
+            Canvas(source).apply {
+                drawColor(android.graphics.Color.WHITE)
+                drawRect(127f, 148f, 258f, 233f, Paint().apply { color = 0xff244dbc.toInt() })
+            }
+            png.outputStream().use { source.compress(Bitmap.CompressFormat.PNG, 100, it) }
+            val preview = checkNotNull(io.github.karlagathon.signumpdf.ui.scan.renderScanPage(
+                io.github.karlagathon.signumpdf.ui.scan.ScanPage(png)
+            ))
+            try {
+                assertFalse(preview.binary)
+                assertEquals(source.width, preview.bitmap.width)
+                assertEquals(source.height, preview.bitmap.height)
+                val blue = preview.bitmap.getPixel(180, 190)
+                assertTrue("The blue stamp retains its colour",
+                    android.graphics.Color.blue(blue) > android.graphics.Color.red(blue) + 35)
+            } finally { preview.bitmap.recycle() }
+        } finally {
+            source.recycle()
+            png.delete()
+        }
     }
 
     @Test fun g_scanRestoresDirectPreviewAndProtectsUnsavedPages() {
