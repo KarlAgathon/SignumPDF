@@ -1346,7 +1346,7 @@ fun ScanScreen() {
 
 /** page layout of the scanned PDF, as last chosen (1.2.4) */
 internal fun scanLayout(): PdfTools.PageLayout = PdfTools.PageLayout(
-    runCatching { PdfTools.Paper.valueOf(io.github.karlagathon.signumpdf.data.Prefs.scanPaper) }.getOrDefault(PdfTools.Paper.A4),
+    runCatching { PdfTools.Paper.valueOf(io.github.karlagathon.signumpdf.data.Prefs.scanPaper) }.getOrDefault(PdfTools.Paper.FIT),
     runCatching { PdfTools.Orientation.valueOf(io.github.karlagathon.signumpdf.data.Prefs.scanOrientation) }.getOrDefault(PdfTools.Orientation.AUTO),
     io.github.karlagathon.signumpdf.data.Prefs.scanMargin.coerceIn(0f, 72f),
     runCatching { PdfTools.RealSize.valueOf(io.github.karlagathon.signumpdf.data.Prefs.scanRealSize) }.getOrDefault(PdfTools.RealSize.FIT),

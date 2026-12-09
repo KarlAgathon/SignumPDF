@@ -49,6 +49,17 @@ class Release111UnitTest {
         ctx.getSharedPreferences("signum", Context.MODE_PRIVATE).edit().clear().commit()
     }
 
+    @Test fun scanFormatRestartsInAutomatic() {
+        Prefs.init(ctx)
+        Prefs.putScanLayout("ID_CARD", "LANDSCAPE", 12f, "ID_CARD")
+        assertEquals("ID_CARD", Prefs.scanPaper)
+        Prefs.init(ctx)
+        assertEquals("FIT", Prefs.scanPaper)
+        assertEquals("AUTO", Prefs.scanOrientation)
+        assertEquals("FIT", Prefs.scanRealSize)
+        assertEquals(12f, Prefs.scanMargin, 0.001f)
+    }
+
     @Test fun targetCompressionUsesExactBytesAndCleansDiscardedAttempts() {
         val src = File(dir, "size-test.pdf")
         PdfTools.textToPdf("Preserve this content", src)
