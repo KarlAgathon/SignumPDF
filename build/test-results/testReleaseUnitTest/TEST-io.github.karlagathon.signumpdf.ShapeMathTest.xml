@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.github.karlagathon.signumpdf.ShapeMathTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-12-09T01:21:29" hostname="ADIHP" time="0.001">
+  <properties/>
+  <testcase name="arrowFlipsDirection" classname="io.github.karlagathon.signumpdf.ShapeMathTest" time="0.0"/>
+  <testcase name="triangleFlipsUpsideDown" classname="io.github.karlagathon.signumpdf.ShapeMathTest" time="0.001"/>
+  <testcase name="mirrorTickPoints" classname="io.github.karlagathon.signumpdf.ShapeMathTest" time="0.0"/>
+  <testcase name="symmetricShapesMirrorTheirTurn" classname="io.github.karlagathon.signumpdf.ShapeMathTest" time="0.0"/>
+  <testcase name="strokeLimitsAndBold" classname="io.github.karlagathon.signumpdf.ShapeMathTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

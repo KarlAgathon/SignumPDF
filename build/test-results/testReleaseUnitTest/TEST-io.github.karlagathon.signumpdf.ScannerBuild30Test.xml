@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.github.karlagathon.signumpdf.ScannerBuild30Test" tests="11" skipped="0" failures="0" errors="0" timestamp="2026-12-09T01:21:28" hostname="ADIHP" time="0.095">
+  <properties/>
+  <testcase name="masksRejectBadShapeNonFiniteAndDegenerateCoverage" classname="io.github.karlagathon.signumpdf.ScannerBuild30Test" time="0.017"/>
+  <testcase name="automaticFilterPreservesMixedTonesAndSanitizesExportNames" classname="io.github.karlagathon.signumpdf.ScannerBuild30Test" time="0.001"/>
+  <testcase name="autoKeepsTextAndIdentityScansInColor" classname="io.github.karlagathon.signumpdf.ScannerBuild30Test" time="0.001"/>
+  <testcase name="googleRequiresAnExplicitScannerPreference" classname="io.github.karlagathon.signumpdf.ScannerBuild30Test" time="0.001"/>
+  <testcase name="panningBetweenSimilarSheetsRearmsOnlyForChangedContent" classname="io.github.karlagathon.signumpdf.ScannerBuild30Test" time="0.001"/>
+  <testcase name="similarStationaryPagesAdvanceWithoutRepeatingTheCurrentPage" classname="io.github.karlagathon.signumpdf.ScannerBuild30Test" time="0.006"/>
+  <testcase name="rgbNormalizationAndBilinearCoordinates" classname="io.github.karlagathon.signumpdf.ScannerBuild30Test" time="0.049"/>
+  <testcase name="shortBlurPausesCountdownAndLongBlurDisarmsIt" classname="io.github.karlagathon.signumpdf.ScannerBuild30Test" time="0.001"/>
+  <testcase name="cameraRotationKeepsSegmentationInUprightCoordinates" classname="io.github.karlagathon.signumpdf.ScannerBuild30Test" time="0.009"/>
+  <testcase name="delayedFramesStillShowAllThreeNumbersBeforeCapture" classname="io.github.karlagathon.signumpdf.ScannerBuild30Test" time="0.0"/>
+  <testcase name="yoloRegionAccountsForLetterboxPaddingAndRemapsEdges" classname="io.github.karlagathon.signumpdf.ScannerBuild30Test" time="0.008"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
