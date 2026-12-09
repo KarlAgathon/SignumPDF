@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.github.karlagathon.signumpdf.Release127ScannerTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-12-09T11:58:05" hostname="ADIHP" time="0.012">
+  <properties/>
+  <testcase name="cardFlickerOnABusyBackgroundIsNotADuplicate" classname="io.github.karlagathon.signumpdf.Release127ScannerTest" time="0.003"/>
+  <testcase name="idGateNeedsAStillOutlineButNotAPerfectlyStillHand" classname="io.github.karlagathon.signumpdf.Release127ScannerTest" time="0.001"/>
+  <testcase name="halfACardNeverWinsOverTheWholeCard" classname="io.github.karlagathon.signumpdf.Release127ScannerTest" time="0.0"/>
+  <testcase name="guideFrameHasTheShapeOfTheDocument" classname="io.github.karlagathon.signumpdf.Release127ScannerTest" time="0.008"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

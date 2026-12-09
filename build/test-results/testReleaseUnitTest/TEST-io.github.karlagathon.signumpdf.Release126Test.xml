@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.github.karlagathon.signumpdf.Release126Test" tests="11" skipped="0" failures="0" errors="0" timestamp="2026-12-09T11:58:05" hostname="ADIHP" time="0.027">
+  <properties/>
+  <testcase name="scannedFormBlanksAreAdvisoryAndSkipWrittenPages" classname="io.github.karlagathon.signumpdf.Release126Test" time="0.001"/>
+  <testcase name="autoKeepsCardsAndPhotosNatural" classname="io.github.karlagathon.signumpdf.Release126Test" time="0.004"/>
+  <testcase name="agreeingCropUsesThePreciseOne" classname="io.github.karlagathon.signumpdf.Release126Test" time="0.002"/>
+  <testcase name="printedTitleIsNotTakenForHandwriting" classname="io.github.karlagathon.signumpdf.Release126Test" time="0.002"/>
+  <testcase name="partialCropOfThePhotoIsNeverAccepted" classname="io.github.karlagathon.signumpdf.Release126Test" time="0.001"/>
+  <testcase name="fingerInTheMarginIsPaintedWithPaper" classname="io.github.karlagathon.signumpdf.Release126Test" time="0.002"/>
+  <testcase name="separatedSignaturePartsAreMergedIntoOne" classname="io.github.karlagathon.signumpdf.Release126Test" time="0.0"/>
+  <testcase name="gentleLevelsKeepTheCardColour" classname="io.github.karlagathon.signumpdf.Release126Test" time="0.001"/>
+  <testcase name="disagreeingCropsOpenTheEditor" classname="io.github.karlagathon.signumpdf.Release126Test" time="0.0"/>
+  <testcase name="versionsKeepOnlyTheNewest" classname="io.github.karlagathon.signumpdf.Release126Test" time="0.007"/>
+  <testcase name="bentBookPageIsStraightenedFlatPageUntouched" classname="io.github.karlagathon.signumpdf.Release126Test" time="0.006"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

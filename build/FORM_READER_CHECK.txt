@@ -1,0 +1,3 @@
+form-filled.pdf: {'first_name': 'Ana', 'last_name': 'Ćosić', 'contact': '/Phone', 'scan': '/Yes'}
+form-edited.pdf fields: 22
+independent reader (pypdf): form values and structure OK
