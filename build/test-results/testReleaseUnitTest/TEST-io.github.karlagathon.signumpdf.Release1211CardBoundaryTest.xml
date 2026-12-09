@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.github.karlagathon.signumpdf.Release1211CardBoundaryTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-12-09T14:44:24" hostname="ADIHP" time="0.003">
+  <properties/>
+  <testcase name="containsNeedsTheInnerOutlineInside" classname="io.github.karlagathon.signumpdf.Release1211CardBoundaryTest" time="0.001"/>
+  <testcase name="aSheetUnderTheCardNeverWins" classname="io.github.karlagathon.signumpdf.Release1211CardBoundaryTest" time="0.001"/>
+  <testcase name="aCutTopLeftCornerIsCompletedToTheRealCorner" classname="io.github.karlagathon.signumpdf.Release1211CardBoundaryTest" time="0.0"/>
+  <testcase name="aWeakSlightlyLargerOutlineDoesNotReplaceAGoodOne" classname="io.github.karlagathon.signumpdf.Release1211CardBoundaryTest" time="0.0"/>
+  <testcase name="aLongEdgeIsNeverTreatedAsACutCorner" classname="io.github.karlagathon.signumpdf.Release1211CardBoundaryTest" time="0.0"/>
+  <testcase name="theCardWinsOverItsOwnPhotoBox" classname="io.github.karlagathon.signumpdf.Release1211CardBoundaryTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

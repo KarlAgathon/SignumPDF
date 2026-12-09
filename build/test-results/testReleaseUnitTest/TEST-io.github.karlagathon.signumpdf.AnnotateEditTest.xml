@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.github.karlagathon.signumpdf.AnnotateEditTest" tests="13" skipped="0" failures="0" errors="0" timestamp="2026-12-09T14:43:58" hostname="ADIHP" time="6.184">
+  <properties/>
+  <testcase name="smartReadKeepsBoldColourAndHeadingLevels" classname="io.github.karlagathon.signumpdf.AnnotateEditTest" time="4.709"/>
+  <testcase name="tableOfContentsReflowsAsEntries" classname="io.github.karlagathon.signumpdf.AnnotateEditTest" time="0.133"/>
+  <testcase name="scannedOcrTextIsEditedVisibly" classname="io.github.karlagathon.signumpdf.AnnotateEditTest" time="0.164"/>
+  <testcase name="eraseWholeLine" classname="io.github.karlagathon.signumpdf.AnnotateEditTest" time="0.097"/>
+  <testcase name="eraseRemovesOnlyTheSelectedWord" classname="io.github.karlagathon.signumpdf.AnnotateEditTest" time="0.104"/>
+  <testcase name="nestedTextIsSelectableAndBecomesEditable" classname="io.github.karlagathon.signumpdf.AnnotateEditTest" time="0.126"/>
+  <testcase name="editOnlyTheSelectedWordKeepsTheRestOfTheLine" classname="io.github.karlagathon.signumpdf.AnnotateEditTest" time="0.109"/>
+  <testcase name="watermarkTextColorFontAndImage" classname="io.github.karlagathon.signumpdf.AnnotateEditTest" time="0.188"/>
+  <testcase name="multiLineHighlightWithCommentAndVisibleInViewCopy" classname="io.github.karlagathon.signumpdf.AnnotateEditTest" time="0.112"/>
+  <testcase name="charBoxesSupportWordAndMultiLineSelection" classname="io.github.karlagathon.signumpdf.AnnotateEditTest" time="0.077"/>
+  <testcase name="formattedReplacementAndRepeatedEditing" classname="io.github.karlagathon.signumpdf.AnnotateEditTest" time="0.196"/>
+  <testcase name="inkMovedAndScaledIsExportedAtNewPlace" classname="io.github.karlagathon.signumpdf.AnnotateEditTest" time="0.074"/>
+  <testcase name="oldAnnotationCanBeFoundAndRemoved" classname="io.github.karlagathon.signumpdf.AnnotateEditTest" time="0.091"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -1,0 +1,4 @@
+   https://developer.android.com/develop/ui/views/launch/shortcuts/managing-shortcuts
+
+1 errors, 397 warnings
+      1 C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\java\io\github\karlagathon\signumpdf\ui\scan\ScanScreen.kt:1231: Error: produceState calls should assign value inside the producer lambda [ProduceStateDoesNotAssignValue from androidx.compose.runtime]
