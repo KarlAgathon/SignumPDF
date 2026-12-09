@@ -207,7 +207,7 @@ object ScanEnhance {
         val darkInk = corrected.count { lum(it) < 55 }
         val cleanPaper = corrected.count { lum(it) >= 230 }
         if (hasBrightPaper && cleanPaper * 100 >= corrected.size * 86 &&
-            ink * 100 in (corrected.size * 3)..(corrected.size * 10) &&
+            ink * 100 in (corrected.size * 3)..(corrected.size * 12) &&
             darkInk * 5 < ink * 2) return ScanFilter.SHADOW_FREE
         if (hasPrintedRows(corrected, width, height)) return ScanFilter.DOCUMENT_CLEAN
         if (hasContinuousTones(corrected)) return ScanFilter.SHADOW_FREE
