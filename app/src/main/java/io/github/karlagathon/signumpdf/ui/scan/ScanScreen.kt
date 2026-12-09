@@ -1,6 +1,5 @@
 package io.github.karlagathon.signumpdf.ui.scan
 
-import androidx.compose.runtime.produceState
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ModalBottomSheet
 import io.github.karlagathon.signumpdf.scan.RecognizedDocument
@@ -1228,11 +1227,12 @@ fun ScanScreen() {
         var allPages by remember(page) { mutableStateOf(false) }
         var comparing by remember(page) { mutableStateOf(false) }
         var discardDraft by remember(page) { mutableStateOf(false) }
-        val original by produceState<Bitmap?>(null, page, comparing) {
-            if (comparing) value = withContext(Dispatchers.Default) {
+        var original by remember(page) { mutableStateOf<Bitmap?>(null) }
+        LaunchedEffect(page, comparing) {
+            original = if (comparing) withContext(Dispatchers.Default) {
                 try { straight(page.file, page.crop, page.rotation, 900, page.recipe == 1) }
                 catch (_: Exception) { null } catch (_: OutOfMemoryError) { null }
-            } else value = null
+            } else null
         }
         val compatible = pages.count { it.kind == page.kind && it.recipe == page.recipe }
         val dirty = draft != page.filter || brightness != page.brightness || contrast != page.contrast ||
