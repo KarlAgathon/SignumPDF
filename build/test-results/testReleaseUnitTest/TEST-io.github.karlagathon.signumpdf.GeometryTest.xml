@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.github.karlagathon.signumpdf.GeometryTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-08T23:42:25" hostname="ADIHP" time="0.004">
+  <properties/>
+  <testcase name="displayUserRoundTripAllRotations" classname="io.github.karlagathon.signumpdf.GeometryTest" time="0.0"/>
+  <testcase name="rotatedPageSizeSwaps" classname="io.github.karlagathon.signumpdf.GeometryTest" time="0.003"/>
+  <testcase name="affineInverse" classname="io.github.karlagathon.signumpdf.GeometryTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

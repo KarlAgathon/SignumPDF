@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.github.karlagathon.signumpdf.Release123CompletionTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-12-08T23:42:39" hostname="ADIHP" time="0.198">
+  <properties/>
+  <testcase name="onlyApprovedStableUpdatesAreOffered" classname="io.github.karlagathon.signumpdf.Release123CompletionTest" time="0.033"/>
+  <testcase name="downloadedFileMustMatchHashAndSize" classname="io.github.karlagathon.signumpdf.Release123CompletionTest" time="0.041"/>
+  <testcase name="precisionStepsAreMillimetres" classname="io.github.karlagathon.signumpdf.Release123CompletionTest" time="0.024"/>
+  <testcase name="storageLocationsAreReadableWithoutGuessing" classname="io.github.karlagathon.signumpdf.Release123CompletionTest" time="0.026"/>
+  <testcase name="countdownShowsThreeTwoOneAndResetsOnMovement" classname="io.github.karlagathon.signumpdf.Release123CompletionTest" time="0.026"/>
+  <testcase name="copiesToSmallerPagesAreNeverCutSilently" classname="io.github.karlagathon.signumpdf.Release123CompletionTest" time="0.024"/>
+  <testcase name="objectsStayOnThePageWithTransformedCorners" classname="io.github.karlagathon.signumpdf.Release123CompletionTest" time="0.023"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

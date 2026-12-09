@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.github.karlagathon.signumpdf.EngineTest" tests="11" skipped="0" failures="0" errors="0" timestamp="2026-12-08T23:42:22" hostname="ADIHP" time="1.411">
+  <properties/>
+  <testcase name="protectAndUnlock" classname="io.github.karlagathon.signumpdf.EngineTest" time="0.264"/>
+  <testcase name="substitutionRemovesOldTextAndKeepsNewSearchable" classname="io.github.karlagathon.signumpdf.EngineTest" time="0.099"/>
+  <testcase name="nativeTextReplacementUsesOriginalFont" classname="io.github.karlagathon.signumpdf.EngineTest" time="0.198"/>
+  <testcase name="ocrLayerIsSearchableAndNotDuplicated" classname="io.github.karlagathon.signumpdf.EngineTest" time="0.071"/>
+  <testcase name="replacementInSubsetFontIsCorrect" classname="io.github.karlagathon.signumpdf.EngineTest" time="0.078"/>
+  <testcase name="signatureAsEditableStampAnnotation" classname="io.github.karlagathon.signumpdf.EngineTest" time="0.12"/>
+  <testcase name="addedTextIsRealSearchableContent" classname="io.github.karlagathon.signumpdf.EngineTest" time="0.129"/>
+  <testcase name="compareFindsChangedLine" classname="io.github.karlagathon.signumpdf.EngineTest" time="0.048"/>
+  <testcase name="signatureEmbeddedWithSoftMaskOnRotatedPage" classname="io.github.karlagathon.signumpdf.EngineTest" time="0.22"/>
+  <testcase name="existingImageCanBeMovedAndDeleted" classname="io.github.karlagathon.signumpdf.EngineTest" time="0.077"/>
+  <testcase name="pageOperationsAndRanges" classname="io.github.karlagathon.signumpdf.EngineTest" time="0.107"/>
+  <system-out><![CDATA[subset-font replacement mode = NATIVE
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
