@@ -73,3 +73,11 @@
   document number not stored unless typed), groups Personal / Address / Contact / Work / Vehicle / Other with count.
 - Smart Fill: when other people exist, sheet "Who are you filling for?" over the open document; detected fields get
   a dashed gold frame; a person without own address uses the address of "Me". Mockup shows the dark (night) page view.
+
+## 1.4.2 Appearance and language (agreed 13.12.2026, PNG mockups)
+- Theme: 3 preview cards Dark (default) / Light / Like phone; selected = gold border.
+- Dark document pages: segmented Off / With theme / Always — view only, saved/shared/printed PDF stays white.
+- Text size: 4 steps, words never break mid-word; switch "Bigger buttons and stronger contrast" (old easy view).
+- Language row shows the current flag → own screen: search, round flags (existing drawables, made round), selected
+  row gold ring + soft gold background + check; order: Like phone, BS, DE, EN, HR, SR (Cyrillic), then "Other
+  languages". Tips row: number of hidden tips, one tap restores.
