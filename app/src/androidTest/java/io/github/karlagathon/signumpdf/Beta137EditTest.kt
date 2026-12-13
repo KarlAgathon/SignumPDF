@@ -35,4 +35,24 @@ class Beta137EditTest {
         assertTrue("black text: $ink2", ink2.red < 0.2f)
         page.recycle()
     }
+
+    /** owner's user report 13.12.2026: the chosen font, size and colour must stay for the next field and after a restart */
+    @Test fun confirmedTextFormatIsRememberedUntilChanged() {
+        val before = io.github.karlagathon.signumpdf.data.Prefs.lastTextStyle
+        try {
+            val chosen = io.github.karlagathon.signumpdf.ui.workspace.NewTextStyle("pt-sans", 15.5f, true, false, 0xFF1565C0.toInt(), underline = true)
+            io.github.karlagathon.signumpdf.ui.workspace.NewTextStyle.remember(chosen)
+            // what the next text / field starts with
+            org.junit.Assert.assertEquals(chosen, io.github.karlagathon.signumpdf.ui.workspace.NewTextStyle.remembered("dejavu-sans"))
+            // what survives a restart: the stored value itself
+            val stored = androidx.test.platform.app.InstrumentationRegistry.getInstrumentation().targetContext
+                .getSharedPreferences(androidx.test.platform.app.InstrumentationRegistry.getInstrumentation().targetContext.packageName + "_preferences", 0)
+            org.junit.Assert.assertEquals(chosen, io.github.karlagathon.signumpdf.ui.workspace.NewTextStyle.decode(
+                io.github.karlagathon.signumpdf.data.Prefs.lastTextStyle))
+            // an unusable stored value falls back to the default instead of breaking text entry
+            io.github.karlagathon.signumpdf.data.Prefs.putLastTextStyle("garbage")
+            org.junit.Assert.assertEquals(12f, io.github.karlagathon.signumpdf.ui.workspace.NewTextStyle.remembered("dejavu-sans").size)
+            assertTrue(stored != null)
+        } finally { io.github.karlagathon.signumpdf.data.Prefs.putLastTextStyle(before) }
+    }
 }

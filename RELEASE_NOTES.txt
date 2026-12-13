@@ -13,6 +13,9 @@ SIGNUM PDF 1.3.7-beta.1 • build 60 — beta for the owner only (not Stable, no
 - Text formatting in the menu: font, size − / +, bold, italic, underline (new text), colour, original / custom font.
 - While typing, a tap on the page only collapses the menu; Done or Cancel ends the edit.
 - Editing existing text keeps the page's own colours around it (white text on a coloured page stays visible).
+- Text formatting is remembered: the last confirmed font, size, bold / italic / underline and colour are used for
+  every next text and Smart Fill field, in every document and after a restart, until changed again (Cancel keeps
+  the previous choice; the original style of existing PDF text is never overwritten unless a custom font is chosen).
 
 SIGNUM PDF 1.3.6 • build 40
 

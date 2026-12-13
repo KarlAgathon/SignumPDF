@@ -908,6 +908,9 @@ class DocActions(val st: WsState, val ctx: Context) {
         val base = e.baseSize ?: 12f
         val format = if (e.canStyle && e.family != null) io.github.karlagathon.signumpdf.pdf.TextFormat(
             e.bold, (e.size ?: base) / base, e.color, e.family, e.italic) else null
+        // 1.3.7 beta: a custom format the user confirmed becomes the remembered one (the original style is never stored)
+        if (format != null && e.family != null) NewTextStyle.remember(NewTextStyle(e.family, e.size ?: base, e.bold, e.italic,
+            e.color ?: 0xFF000000.toInt(), NewTextStyle.remembered(e.family).underline))
         st.nativeEdit = null
         onEditZoomEnd(e.page, e.rect.left, e.rect.top)
         if (e.text == e.original && format == null) return

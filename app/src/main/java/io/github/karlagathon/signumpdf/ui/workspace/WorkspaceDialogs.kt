@@ -403,11 +403,13 @@ fun WorkspaceDialogs(st: WsState, a: DocActions, list: LazyListState, scope: Cor
             val ex = d.existing
             var field by rememberSaveable(d, stateSaver = TextFieldValue.Saver) { mutableStateOf(TextFieldValue(ex?.text.orEmpty())) }
             val text = field.text
-            var familyId by rememberSaveable(d) { mutableStateOf(ex?.fontFamilyId ?: DocumentFonts.DEFAULT_ID) }
-            var italic by rememberSaveable(d) { mutableStateOf(ex?.italic ?: false) }
-            var size by rememberSaveable(d) { mutableFloatStateOf(ex?.fontSize ?: 12f) }
-            var bold by rememberSaveable(d) { mutableStateOf(ex?.bold ?: false) }
-            var color by rememberSaveable(d) { mutableStateOf(ex?.color ?: 0xFF000000.toInt()) }
+            // 1.3.7 beta: a new text starts with the user's last confirmed formatting (kept across fields and restarts)
+            val last = remember(d) { NewTextStyle.remembered(DocumentFonts.DEFAULT_ID) }
+            var familyId by rememberSaveable(d) { mutableStateOf(ex?.fontFamilyId ?: last.familyId) }
+            var italic by rememberSaveable(d) { mutableStateOf(ex?.italic ?: last.italic) }
+            var size by rememberSaveable(d) { mutableFloatStateOf(ex?.fontSize ?: last.size) }
+            var bold by rememberSaveable(d) { mutableStateOf(ex?.bold ?: last.bold) }
+            var color by rememberSaveable(d) { mutableStateOf(ex?.color ?: last.color) }
             val locale = LocalConfiguration.current.locales[0]
             val points = remember(locale) {
                 java.text.NumberFormat.getNumberInstance(locale).apply {
@@ -424,7 +426,7 @@ fun WorkspaceDialogs(st: WsState, a: DocActions, list: LazyListState, scope: Cor
                 if (ex == null) {
                     if (s.info?.canModify != true) { st.dialog = Dlg.Restricted; return@SignumDialog }
                     if (!a.redactionGate()) return@SignumDialog
-                    val style = NewTextStyle(familyId, size, bold, italic, color)
+                    val style = NewTextStyle(familyId, size, bold, italic, color, underline = ex?.underline ?: last.underline)
                     st.dialog = null
                     st.mode = WsMode.EDIT
                     st.tool = Tool.TEXT

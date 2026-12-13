@@ -31,7 +31,29 @@ data class InlineEdit(val page: Int, val run: io.github.karlagathon.signumpdf.pd
 
 /** Formatting is separate from the preview sample and the actual document text. */
 data class NewTextStyle(val familyId: String, val size: Float, val bold: Boolean, val italic: Boolean, val color: Int,
-                        val underline: Boolean = false)
+                        val underline: Boolean = false) {
+    fun encode() = listOf(familyId, size.toString(), bold.toString(), italic.toString(), underline.toString(), color.toString()).joinToString("|")
+
+    companion object {
+        /** the remembered style, or null when none was confirmed yet / the stored value is unusable */
+        fun decode(value: String): NewTextStyle? {
+            val p = value.split('|')
+            if (p.size != 6 || p[0].isBlank()) return null
+            val size = p[1].toFloatOrNull()?.takeIf { it.isFinite() && it in 4f..200f } ?: return null
+            val color = p[5].toIntOrNull() ?: return null
+            return NewTextStyle(p[0], size, p[2] == "true", p[3] == "true", color, p[4] == "true")
+        }
+
+        /** what a new text starts with: the last confirmed style, else the app default */
+        fun remembered(defaultFamily: String, defaultSize: Float = 12f): NewTextStyle =
+            decode(io.github.karlagathon.signumpdf.data.Prefs.lastTextStyle)
+                ?.takeIf { io.github.karlagathon.signumpdf.pdf.DocumentFonts.catalog.any { f -> f.id == it.familyId } }
+                ?: NewTextStyle(defaultFamily, defaultSize, false, false, 0xFF000000.toInt())
+
+        /** keep this style for every next text (called only on a confirmed Done, never on Cancel) */
+        fun remember(style: NewTextStyle) = io.github.karlagathon.signumpdf.data.Prefs.putLastTextStyle(style.encode())
+    }
+}
 
 data class NewTextDraft(val id: String, val page: Int, val x: Float, val y: Float, val style: NewTextStyle,
                         val revision: java.io.File, val text: String = "",

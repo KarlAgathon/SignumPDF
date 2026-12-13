@@ -429,7 +429,10 @@ private fun NativeTextPalette(st: WsState, actions: DocActions) {
             Text(stringResource(if (original) R.string.te_font_original else R.string.te_font_custom), color = c.accent,
                 style = MaterialTheme.typography.labelMedium, modifier = Modifier.weight(1f))
             PaletteAction(Icons.Outlined.TextFields, stringResource(R.string.te_match_original), tag = "te_match_original", active = original) {
-                st.nativeEdit = if (original) e.copy(family = io.github.karlagathon.signumpdf.pdf.DocumentFonts.DEFAULT_ID)
+                // custom starts with the user's last confirmed font, style and colour (the size stays the original's)
+                val last = NewTextStyle.remembered(io.github.karlagathon.signumpdf.pdf.DocumentFonts.DEFAULT_ID)
+                st.nativeEdit = if (original) e.copy(family = last.familyId, bold = last.bold, italic = last.italic,
+                        color = NewTextStyle.decode(Prefs.lastTextStyle)?.color)
                     else e.copy(family = null, size = null, color = null)
             }
         }

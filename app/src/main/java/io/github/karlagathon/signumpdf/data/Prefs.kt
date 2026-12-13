@@ -110,6 +110,7 @@ object Prefs {
         profilePhoto = sp.getString("p_photo", "")!!.ifEmpty { null }
         appLock = sp.getBoolean("app_lock", false)
         nightView = sp.getBoolean("night_view", false)
+        lastTextStyle = sp.getString("last_text_style", "") ?: ""
         palettePortrait = sp.getString("palette_pos_portrait", "") ?: ""
         paletteLandscape = sp.getString("palette_pos_landscape", "") ?: ""
         smartFill = sp.getBoolean("smart_fill", true)
@@ -301,6 +302,13 @@ object Prefs {
      * 1.3.7 beta: where the user put the floating edit menu, per orientation — "x,y" as fractions of the free document
      * area (top-left of the menu), "" = next to the selection. Only a position, never document content.
      */
+    /**
+     * 1.3.7 beta (Master 26 item 03, owner's user report 13.12.2026): the last CONFIRMED text formatting — font,
+     * size, bold, italic, underline, colour — kept for every next text or field, across documents and restarts,
+     * until the user changes it again. "family|size|bold|italic|underline|argb"; "" = never set. Never document text.
+     */
+    var lastTextStyle by mutableStateOf(""); private set
+    fun putLastTextStyle(value: String) { lastTextStyle = value; sp.edit().putString("last_text_style", value).apply() }
     var palettePortrait by mutableStateOf(""); private set
     var paletteLandscape by mutableStateOf(""); private set
     fun putPalettePosition(landscape: Boolean, value: String) {

@@ -487,7 +487,12 @@ fun WorkspaceScreen(scr: Screen.Workspace, st: WsState) {
         val spot = pick.spot ?: return
         val t = spot.target
         val fontPt = (spot.lineHeight * 0.85f).coerceIn(7f, 14f)
-        fun custom() = st.startNewText(pick.page, t.left, t.top, NewTextStyle(DocumentFonts.DEFAULT_ID, fontPt, false, false, 0xFF000000.toInt()))
+        // 1.3.7 beta: the field gets the user's last confirmed font, style and colour; the size is the remembered one
+        // when the user ever chose one, otherwise fitted to the field's line
+        fun custom() = st.startNewText(pick.page, t.left, t.top,
+            NewTextStyle.decode(io.github.karlagathon.signumpdf.data.Prefs.lastTextStyle)
+                ?.takeIf { s0 -> DocumentFonts.catalog.any { it.id == s0.familyId } }
+                ?: NewTextStyle(DocumentFonts.DEFAULT_ID, fontPt, false, false, 0xFF000000.toInt()))
         fun insert(value: String) {
             if (value.isBlank()) { custom(); return }
             val field = pick.fieldName
@@ -632,6 +637,7 @@ fun WorkspaceScreen(scr: Screen.Workspace, st: WsState) {
             if (existing == null || s.info?.canModify != true) { cancelNewText(); return }
             if (draft.text.isBlank()) { st.remove(id); cancelNewText(); return }
             val st2 = draft.style
+            NewTextStyle.remember(st2)
             val (w, h) = OverlayRender.measureText(ctx, draft.text, st2.size, st2.bold, st2.familyId, st2.italic)
             st.update(existing.copy(text = draft.text, fontSize = st2.size, bold = st2.bold, italic = st2.italic, color = st2.color,
                 fontFamilyId = st2.familyId, underline = st2.underline, w = w, h = h, cx = draft.x + w / 2, cy = draft.y + h / 2,
@@ -647,6 +653,7 @@ fun WorkspaceScreen(scr: Screen.Workspace, st: WsState) {
         if (draft.text.isBlank()) { cancelNewText(); return }
         if (s.info?.canModify != true || s.current.rev != draft.revision || !actions.redactionGate()) return
         val style = draft.style
+        NewTextStyle.remember(style)
         val g = s.geoms.getOrNull(draft.page) ?: return
         val (w,h) = OverlayRender.measureText(ctx,draft.text,style.size,style.bold,style.familyId,style.italic)
         if (w > g.width-draft.x || h > g.height-draft.y) {
