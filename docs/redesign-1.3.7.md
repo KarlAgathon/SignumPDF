@@ -103,3 +103,14 @@ review, 1.9 Floating edit menu.
   Google filter was chosen (never double-filter). Type from chosen format / card detection / narrow receipt; add
   Whiteboard and Photo to the scan format chooser; otherwise Document.
 - Open book: segmented 2 pages (default) / 1 image / Ask (replaces "ask again for open books").
+
+## 1.4.4 Editing (agreed 14.12.2026, PNG mockups)
+- Text format card: live preview (with čćšžđ) + "Default" reset; option C toolbar: Font ▾ (opens Fonts screen),
+  size ▾, colour "A" with colour bar (bottom sheet: 12 colours + custom, recent), B / I / U toggles. Remembered
+  forever until changed. Same toolbar is reused in the floating text palette.
+- Fonts screen: search; chips All / Regular / Serif / Handwriting / Mono / ★ Favourites; "Recently used" (3); each
+  row shows the font name in itself + sample "Čć Šš Žž Đđ · Ђђ Љљ Џџ"; selected = gold check + soft gold row; star =
+  favourite. 26 families (60 files).
+- Smart Fill: main switch + offer today's date, offer signature, check empty fields before save/share.
+- Saving: segmented Same file / New copy / Ask (original never lost); switch "Signatures stay editable".
+- Printing moved to System (1.4.9).
