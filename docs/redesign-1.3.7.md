@@ -81,3 +81,10 @@
 - Language row shows the current flag → own screen: search, round flags (existing drawables, made round), selected
   row gold ring + soft gold background + check; order: Like phone, BS, DE, EN, HR, SR (Cyrillic), then "Other
   languages". Tips row: number of hidden tips, one tap restores.
+
+## Numbering plan (13.12.2026)
+Done: 1.1 Home + bottom bar · 1.2 Tools · 1.3 Files · 1.4 Settings · 1.4.1 Profile · 1.4.2 Appearance and language
+· 1.5 Diagnostics. Next in Settings order: 1.4.3 Scanner · 1.4.4 Editing · 1.4.5 Signatures and certificates ·
+1.4.6 Security and privacy · 1.4.7 Backup · 1.4.8 AI summary and translation · 1.4.9 Default PDF app and printing ·
+1.4.10 Updates · 1.4.11 About. Then 1.6 Open document (top bar, ⋮ menu, toolbar), 1.7 Scanner camera, 1.8 Scan
+review, 1.9 Floating edit menu.
