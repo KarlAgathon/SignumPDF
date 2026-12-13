@@ -163,3 +163,17 @@ runner with synthetic BS/DE/HR documents (no personal data), send sample summari
 Plan if kept: optional "Download AI package" (~1.3 GB) in Settings, offline after download, chunked per section →
 bullet summary (sections + key facts: dates, amounts, deadlines, to-dos), copy, export PDF; hide on weak devices.
 Translation (ML Kit) stays. Cloud keys (Gemini/ChatGPT) removed in any case.
+
+## 1.4.9 About hub (agreed 14.12.2026, PNG mockups) — replaces group "System"
+- Settings group System becomes one row "About" (gold dot when an update exists). About: app card (Signum + red
+  PDF badge, ── VER. x ──, build, Stable/Beta chip), 4 colour tiles with live status: Updates (green, new-version
+  badge), Default PDF app (blue, "Signum is default" green), Printing (purple, current defaults), Diagnostics
+  (orange, 1.5); rows What's new in this version, Licences.
+- Updates: "You have x → New y" cards (size, date); progress bar with %, MB done/total, speed, time left; steps
+  Check ✓ → Download → Security (SHA-256 + SIGNUM cert, existing verifyArchive) → Install (Android confirms, never
+  silent); Cancel; What's new: one sentence per line with tags NEW / FIXED / FASTER (stable.json notes written one
+  item per line, prefix tag), scrollable; switch auto check daily (Prefs.updateCheck).
+- Printing: default paper A4/A5/Letter, colour/B&W, two-sided No/Long/Short edge, margins Normal/None — passed as
+  PrintAttributes; printer itself is chosen in Android's print dialog (remembers last) + "Add or configure printer"
+  (Settings.ACTION_PRINT_SETTINGS).
+- Settings list therefore: App (Appearance, Scanner, Editing), Signatures and security, Data (Backup, AI), About.
