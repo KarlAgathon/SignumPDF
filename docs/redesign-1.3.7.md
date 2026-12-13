@@ -45,3 +45,17 @@
   jump to another tab — this happened before. Only a deliberate tap on a row, the system back gesture, or the bottom
   bar may change screen. Returning from a section restores the previous scroll position (rememberSaveable).
   Emulator test: fling up/down 5× in Settings and in every section, then assert the same screen is still shown.
+
+## 1.5 Diagnostics (agreed 13.12.2026) — modern, informative, report to phone
+- Same design (gold-border cards, gold top line, gold icons); scroll never leaves the screen. Recording indicator in
+  the top bar; period chips Session / 24 h / 7 days / 30 days.
+- Cards: App health (crashes, freezes/ANR, max RAM) · Scanner (scans, average search time, auto vs manual bar,
+  reasons for manual capture) · AI and detectors (FairScan / YOLO / OpenCV fallback / OCR / translate / summary:
+  started, failed to load, fell back) · Timeline (events with time) · Resources (heaviest operations by time, RAM,
+  CPU, battery, temperature). Each card opens details.
+- Recorded per scan: detector that found the document, search duration, document type (A4/card/book/receipt),
+  auto/manual, measured reason for manual (white background, too dark, blurred, out of frame, shaking) + seconds
+  searched before. Crashes/errors with the screen where they happened.
+- Report: Short TXT / Detailed TXT / ZIP (TXT + JSON + selected images); period; include crashes, device info,
+  images of failed scans (OFF by default, warning "may contain personal data"; kept only on the phone, deleted
+  after 7 days). Save to Downloads/SIGNUM/Diagnostics or Share.
