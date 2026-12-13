@@ -59,3 +59,17 @@
 - Report: Short TXT / Detailed TXT / ZIP (TXT + JSON + selected images); period; include crashes, device info,
   images of failed scans (OFF by default, warning "may contain personal data"; kept only on the phone, deleted
   after 7 days). Save to Downloads/SIGNUM/Diagnostics or Share.
+
+## 1.4.1 Profile (agreed 13.12.2026, PNG mockups v2) — style v2: less gold, more white, minimal red
+- Style v2 (applies from now on): white icons on soft grey squares, white titles/numbers, gold only for the thin
+  gradient line on top of cards, avatar ring, progress bar, primary button and selected state; red only for missing
+  items ("fali"); green dot only for a valid certificate.
+- Profile: hero card (photo with gold ring + white camera button, name, email · job, badge "only on this phone ·
+  encrypted", counters scanned / signed / filled – counted from this version), "Ready for Smart Fill" % bar + red
+  chips of missing fields (tap → that field), big row My data (me + family, for forms), tiles Signatures (count,
+  initials) and Certificate (valid until, warning 30 days before expiry).
+- My data: person chips Me / Spouse / Son / Daughter / + (one list per person; no separate "People" tile), primary
+  button "Fill from ID card" (reads only the MRZ on the back: names, birth date; nothing saved before confirming;
+  document number not stored unless typed), groups Personal / Address / Contact / Work / Vehicle / Other with count.
+- Smart Fill: when other people exist, sheet "Who are you filling for?" over the open document; detected fields get
+  a dashed gold frame; a person without own address uses the address of "Me". Mockup shows the dark (night) page view.
