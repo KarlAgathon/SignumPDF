@@ -10,6 +10,13 @@
   come right under the tiles; if nothing at all, the space stays empty until filled.
 - Draft recovery card only when unsaved work exists (existing function, new look).
 
-## 1.2 Bottom navigation (agreed 13.12.2026)
+### Bottom navigation (part of 1.1, agreed 13.12.2026)
 - N2: Home, Tools, Files, Settings; active item gold with a gold bar above it; 24 dp icons, labels always visible.
 - Small gold dot on Settings when an update is available. Hidden inside documents (as today).
+
+## 1.2 Tools screen (agreed 13.12.2026)
+- Same C2-d style as the home tiles. Search field on top (finds any tool directly).
+- Six group tiles: Create & edit, Pages, Convert, Security, Reading, More files (batch, compare, compress, flatten).
+- Tapping a group opens only its tools, also as C2-d tiles — simple, nothing shown all at once.
+- Every tool of the app is reachable here (also watermark, batch, extract images, images to PDF, bookmarks,
+  flatten, share smaller, certificate sign / verify under Security).
