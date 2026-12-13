@@ -39,7 +39,9 @@ internal object Diagnostics {
         GOOGLE_UNAVAILABLE, AUTOMATIC_ATTEMPT, MANUAL_ATTEMPT, QUALITY_REJECTED, MANUAL_QUALITY_OVERRIDE,
         DUPLICATE_WAIT, QUEUE_ONE, UNDER_4_MP, FROM_4_TO_12_MP, AT_LEAST_12_MP, AMBIGUOUS_BOUNDARY,
         // 1.2.10 build 29: ID back side — counts only (no images, no text)
-        REAR_SAME_SIDE, REAR_OTHER_SIDE, REAR_UNSURE, REAR_CAPTURED, REAR_SKIPPED }
+        REAR_SAME_SIDE, REAR_OTHER_SIDE, REAR_UNSURE, REAR_CAPTURED, REAR_SKIPPED,
+        // 1.3.7 beta: green -> capture request latency (buckets) and blocked second requests
+        READY_TO_REQUEST_UNDER_50MS, READY_TO_REQUEST_50_TO_150MS, READY_TO_REQUEST_OVER_150MS, DUPLICATE_REQUEST_BLOCKED }
     enum class Route { HOME, TOOLS, SETTINGS, SCAN, WORKSPACE, PAGES, READ, CONVERT, FILE_TOOL, OTHER }
     enum class Outcome { SUCCESS, FAILURE, CANCELLED, UNSUPPORTED, INTERRUPTED }
     enum class Coverage(val hours: Int) { CURRENT(0), DAY(24), WEEK(168) }
@@ -240,6 +242,13 @@ internal object Diagnostics {
     fun scanEvent(event: ScanEvent) {
         if (enabled) session?.scanEvents?.let { it[event.ordinal]++ }
     }
+
+    /** green outline -> ImageCapture request, in milliseconds (only the bucket is kept) */
+    fun captureLatency(ms: Long) = scanEvent(when {
+        ms < 50 -> ScanEvent.READY_TO_REQUEST_UNDER_50MS
+        ms <= 150 -> ScanEvent.READY_TO_REQUEST_50_TO_150MS
+        else -> ScanEvent.READY_TO_REQUEST_OVER_150MS
+    })
 
     fun externalScanOpened() {
         if (enabled) scanStart = generation to SystemClock.elapsedRealtime()

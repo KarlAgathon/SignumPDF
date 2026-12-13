@@ -298,21 +298,46 @@ internal fun renderScanPage(page: ScanPage, maxSide: Int = Int.MAX_VALUE, compos
         base.binary && io.github.karlagathon.signumpdf.scan.ScanAdjust.isBinary(pixels))
 }
 
+/** a card side, full resolution, landscape (a portrait crop is turned like on the A4 preview) */
+private fun renderCardSide(side: ScanPage, maxSide: Int): ScanRender? {
+    val result = renderScanPage(side, maxSide, composeCard = false) ?: return null
+    val bitmap = result.bitmap
+    return if (side.rotation == 0 && bitmap.height > bitmap.width) {
+        val rotated = try {
+            Bitmap.createBitmap(bitmap, 0, 0, bitmap.width, bitmap.height,
+                android.graphics.Matrix().apply { postRotate(90f) }, true)
+        } finally { bitmap.recycle() }
+        result.copy(bitmap = rotated)
+    } else result
+}
+
+/**
+ * 1.3.7 beta (Master 26, item 02): the PDF of an ID card — front and back as two independent full-resolution images
+ * on a portrait A4 sheet, at the same places as the preview ([IdCardLayout], 100 / 125 / 150 %). Until 1.3.6 both
+ * sides were first painted onto one A4 bitmap of at most 2339 px height, so a card was only about 670 px wide.
+ */
+internal fun idSheetImages(page: ScanPage): List<PdfTools.SheetImage>? {
+    val sides = (if (page.back == null) listOf(false) else listOf(false, true)).map(page::cardSide)
+    val renders = mutableListOf<Pair<ScanPage, ScanRender>>()
+    try {
+        for (side in sides) renders += side to (renderCardSide(side, Int.MAX_VALUE) ?: return null)
+        val boxes = IdCardLayout.place(renders.map { it.second.bitmap.width.toFloat() / it.second.bitmap.height }, page.cardScale)
+        val out = boxes.zip(renders).map { (box, r) ->
+            val (side, render) = r
+            PdfTools.SheetImage(render.bitmap, render.binary,
+                lossless = side.filter.isDocumentBw || side.filter in setOf(ScanFilter.GRAY, ScanFilter.HIGH_CONTRAST),
+                quality = 0.95f, xMm = box.x, yMm = box.y, wMm = box.w, hMm = box.h)
+        }
+        renders.clear()
+        return out
+    } finally { renders.forEach { it.second.bitmap.recycle() } }
+}
+
 private fun renderIdSheet(page: ScanPage, maxSide: Int): ScanRender? {
     val sides = (if (page.back == null) listOf(false) else listOf(false, true)).map(page::cardSide)
     val renders = mutableListOf<ScanRender>()
     try {
-        for (side in sides) {
-            val result = renderScanPage(side, minOf(maxSide, 2000), composeCard = false) ?: return null
-            val bitmap = result.bitmap
-            renders += if (side.rotation == 0 && bitmap.height > bitmap.width) {
-                val rotated = try {
-                    Bitmap.createBitmap(bitmap, 0, 0, bitmap.width, bitmap.height,
-                        android.graphics.Matrix().apply { postRotate(90f) }, true)
-                } finally { bitmap.recycle() }
-                result.copy(bitmap = rotated)
-            } else result
-        }
+        for (side in sides) renders += renderCardSide(side, minOf(maxSide, 2000)) ?: return null
         val h = minOf(2339, maxSide).coerceAtLeast(2)
         val w = (h * IdCardLayout.WIDTH / IdCardLayout.HEIGHT).roundToInt()
         val sheet = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
@@ -1485,7 +1510,8 @@ internal fun writeScanPdf(snapshot: List<ScanPage>, output: File, layout: PdfToo
         layout = if (snapshot.all { it.kind == ScanKind.BUSINESS } && layout == PdfTools.PageLayout()) null else layout,
         actualSize = snapshot.any { it.kind == ScanKind.CARD },
         pageLayout = { if (snapshot[it].kind == ScanKind.CARD) PdfTools.PageLayout(
-            paper = PdfTools.Paper.A4, orientation = PdfTools.Orientation.PORTRAIT, marginPt = 0f) else null }) { position ->
+            paper = PdfTools.Paper.A4, orientation = PdfTools.Orientation.PORTRAIT, marginPt = 0f) else null },
+        sheet = { position -> snapshot[position].takeIf { it.kind == ScanKind.CARD }?.let(::idSheetImages) }) { position ->
         val rendered = renderScanPage(snapshot[position]) ?: throw java.io.IOException()
         Triple(rendered.bitmap, rendered.binary, 0.96f)
     }

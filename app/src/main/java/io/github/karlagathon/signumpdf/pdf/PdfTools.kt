@@ -269,6 +269,8 @@ object PdfTools {
         layout: PageLayout? = null,
         pageLayout: (Int) -> PageLayout? = { null },
         actualSize: Boolean = false,
+        /** 1.3.7 beta (item 02): an A4 sheet of independent images (ID card front / back) instead of [render] */
+        sheet: ((Int) -> List<SheetImage>?)? = null,
         render: (Int) -> Triple<Bitmap, Boolean, Float>,
     ) {
         PDDocument(com.tom_roush.pdfbox.io.MemoryUsageSetting.setupTempFileOnly().setTempDir(out.parentFile)).use { document ->
@@ -278,6 +280,7 @@ object PdfTools {
                 document.documentCatalog.cosObject.setItem(com.tom_roush.pdfbox.cos.COSName.getPDFName("ViewerPreferences"), viewer)
             }
             repeat(pageCount) { index ->
+                if (sheet != null && addSheetPage(document, index, sheet)) return@repeat
                 val (bitmap, monochrome, quality) = render(index)
                 try {
                     val image = if (monochrome) monochromeImage(document, bitmap)
@@ -292,6 +295,31 @@ object PdfTools {
             }
             PdfEngine.saveVerified(document, out, pageCount)
         }
+    }
+
+    /**
+     * One image on a portrait A4 sheet, placed in millimetres from the top left. The bitmap is embedded at its own
+     * full resolution — its physical size on the page never reduces its pixels.
+     */
+    class SheetImage(val bitmap: Bitmap, val monochrome: Boolean, val lossless: Boolean, val quality: Float,
+                     val xMm: Float, val yMm: Float, val wMm: Float, val hMm: Float)
+
+    private fun addSheetPage(document: PDDocument, index: Int, sheet: (Int) -> List<SheetImage>?): Boolean {
+        val images = sheet(index) ?: return false
+        val page = PDPage(PDRectangle.A4)
+        document.addPage(page)
+        val pt = 72f / 25.4f
+        try {
+            PDPageContentStream(document, page).use { cs ->
+                for (img in images) {
+                    val x = if (img.monochrome) monochromeImage(document, img.bitmap)
+                        else if (img.lossless) LosslessFactory.createFromImage(document, img.bitmap)
+                        else JPEGFactory.createFromImage(document, img.bitmap, img.quality)
+                    cs.drawImage(x, img.xMm * pt, page.mediaBox.height - (img.yMm + img.hMm) * pt, img.wMm * pt, img.hMm * pt)
+                }
+            }
+        } finally { images.forEach { it.bitmap.recycle() } }
+        return true
     }
 
     private fun monochromeImage(document: PDDocument, bitmap: Bitmap): PDImageXObject {

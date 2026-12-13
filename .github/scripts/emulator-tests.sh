@@ -35,7 +35,7 @@ else
 fi
 adb shell -T "rm -f $DEVICE_MODEL" || true
 rm -f "$MODEL"
-adb shell am instrument -w -r -e requireFairScan true -e class io.github.karlagathon.signumpdf.DeviceSmokeTest,io.github.karlagathon.signumpdf.InteractionTest,io.github.karlagathon.signumpdf.Release111Test,io.github.karlagathon.signumpdf.Release123FormTest,io.github.karlagathon.signumpdf.Release123PerfTest,io.github.karlagathon.signumpdf.Release124UnicodeTest,io.github.karlagathon.signumpdf.ReaderSyncTest,io.github.karlagathon.signumpdf.Release1210b29ScannerTest,io.github.karlagathon.signumpdf.ScannerBuild30DeviceTest \
+adb shell am instrument -w -r -e requireFairScan true -e class io.github.karlagathon.signumpdf.DeviceSmokeTest,io.github.karlagathon.signumpdf.InteractionTest,io.github.karlagathon.signumpdf.Release111Test,io.github.karlagathon.signumpdf.Release123FormTest,io.github.karlagathon.signumpdf.Release123PerfTest,io.github.karlagathon.signumpdf.Release124UnicodeTest,io.github.karlagathon.signumpdf.ReaderSyncTest,io.github.karlagathon.signumpdf.Release1210b29ScannerTest,io.github.karlagathon.signumpdf.ScannerBuild30DeviceTest,io.github.karlagathon.signumpdf.Beta137ScannerTest,io.github.karlagathon.signumpdf.Beta137DetectionBenchmark \
   "$DBG.test/androidx.test.runner.AndroidJUnitRunner" > "$OUT/instrumentation.txt" 2>&1
 tail -n 100 "$OUT/instrumentation.txt"
 if ! grep -q "^OK (" "$OUT/instrumentation.txt"; then echo "::error::Instrumented device tests failed"; FAIL=1; fi

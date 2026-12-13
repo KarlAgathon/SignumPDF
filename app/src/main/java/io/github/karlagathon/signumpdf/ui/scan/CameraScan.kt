@@ -220,6 +220,10 @@ internal fun CameraScan(
     var rearState by remember { mutableStateOf(io.github.karlagathon.signumpdf.scan.RearSideGate.State.TURN_CARD) }
     val cardBackNow = rememberUpdatedState(cardBack)
     var burstShot by remember { mutableIntStateOf(0) }
+    // 1.3.7 beta (Master 26, item 11 / P0-B): white outline + blue dots = candidate (quality checks running);
+    // green outline + green dots = confirmed — in Auto the capture request is issued in the same transition
+    var confirmed by remember { mutableStateOf(false) }
+    var readyAt by remember { mutableStateOf(0L) }
     DisposableEffect(owner) {
         val observer = androidx.lifecycle.LifecycleEventObserver { _, event ->
             if (event == androidx.lifecycle.Lifecycle.Event.ON_STOP) {
@@ -241,7 +245,6 @@ internal fun CameraScan(
         }
     }
     var darkSince by remember { mutableStateOf(0L) }
-    val haptic = androidx.compose.ui.platform.LocalHapticFeedback.current
     var focusPoint by remember { mutableStateOf<androidx.camera.core.MeteringPoint?>(null) }
 
     fun takeOne(cap: ImageCapture, into: File, done: (Boolean) -> Unit) {
@@ -253,7 +256,8 @@ internal fun CameraScan(
 
     fun shoot(manual: Boolean) {
         val cap = capture.value ?: return
-        if (capturing || finishing || !attached.get() || (!manual && autoPaused)) return
+        if (capturing) { Diagnostics.scanEvent(Diagnostics.ScanEvent.DUPLICATE_REQUEST_BLOCKED); return }
+        if (finishing || !attached.get() || (!manual && autoPaused)) return
         capturing = true
 
         Diagnostics.scanEvent(if (manual) Diagnostics.ScanEvent.MANUAL_ATTEMPT else Diagnostics.ScanEvent.AUTOMATIC_ATTEMPT)
@@ -284,6 +288,12 @@ internal fun CameraScan(
                     burstShot = i + 1
                     val f = File(dir, "cx_${System.nanoTime()}_$i.jpg")
                     pendingFiles += f
+                    if (i == 0 && !manual && readyAt != 0L) {
+                        // ready-to-request latency (no images, only the number)
+                        val ms = android.os.SystemClock.elapsedRealtime() - readyAt
+                        Diagnostics.captureLatency(ms)
+                        android.util.Log.v("SignumCapture", "readyToRequestMs=$ms")
+                    }
                     val ok = kotlinx.coroutines.suspendCancellableCoroutine<Boolean> { k ->
                         takeOne(cap, f) { saved ->
                             if (k.isActive && attached.get()) k.resumeWith(Result.success(saved))
@@ -291,7 +301,6 @@ internal fun CameraScan(
                         }
                     }
                     if (ok) shots += f
-                    if (i == 0 && ok) haptic.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.LongPress)
                 }
                 burstShot = 0
                 if (shots.isEmpty()) {
@@ -322,6 +331,8 @@ internal fun CameraScan(
                 pendingFiles.forEach { it.delete() }
                 burstShot = 0
                 capturing = false
+                confirmed = false
+                readyAt = 0L
                 steady = 0f
                 gateFor(shotKind).reset(keepTime = true)
                 if (finishing) exitCamera()
@@ -597,8 +608,11 @@ internal fun CameraScan(
                                                 android.util.Log.v("SignumCapture", "gate=$reason progress=$st " +
                                                     "luma=${detection.meanLuminance} detail=${detection.detail} analysisMs=${now - now0}")
                                             }
+                                            if (!capturing) confirmed = if (autoNow.value) armed else
+                                                (stable && sm != null && !autoPaused)
                                             if (armed) {
                                                 cooldown = now + 800
+                                                readyAt = android.os.SystemClock.elapsedRealtime()
                                                 shootNow.value()
                                             }
                                         }
@@ -606,7 +620,7 @@ internal fun CameraScan(
                                         ContextCompat.getMainExecutor(vc).execute {
                                             gateFor(kindNow.value).reset(keepTime = true)
 
-                                            if (attached.get()) { quad = null; trustedOutline = null; steady = 0f; latestScene = null; quality = OpenCvScanner.Quality.NO_BOUNDARY }
+                                            if (attached.get()) { quad = null; trustedOutline = null; steady = 0f; latestScene = null; quality = OpenCvScanner.Quality.NO_BOUNDARY; if (!capturing) confirmed = false }
                                         }
                                     } finally { img.close() }
                                 }
@@ -649,17 +663,16 @@ internal fun CameraScan(
                         }
                         val q = quad ?: return@Canvas
                         val pts = (0 until 4).map { Offset(ox + q[it * 2] * cw, oy + q[it * 2 + 1] * ch) }
-                        pts.forEachIndexed { index, corner ->
-                            val before = pts[(index + 3) % 4]
-                            val after = pts[(index + 1) % 4]
-                            val path = Path().apply {
-                                val a = corner + (before - corner) * 0.13f
-                                val b = corner + (after - corner) * 0.13f
-                                moveTo(a.x, a.y)
-                                lineTo(corner.x, corner.y)
-                                lineTo(b.x, b.y)
-                            }
-                            drawPath(path, c.accent, style = Stroke(2.5.dp.toPx(), cap = androidx.compose.ui.graphics.StrokeCap.Round))
+                        val outline = Path().apply { moveTo(pts[0].x, pts[0].y); for (i in 1..3) lineTo(pts[i].x, pts[i].y); close() }
+                        // 1.3.7 beta: thin white outline + blue dots while checking; green outline + green dots when
+                        // confirmed (no white line under the green one); thin white rings; no glow, no pulse
+                        val green = Color(0xFF22C55E); val blue = Color(0xFF2196F3)
+                        val ok = confirmed
+                        drawPath(outline, if (ok) green else Color.White.copy(alpha = 0.9f), style = Stroke((if (ok) 1.8f else 1.5f).dp.toPx()))
+                        val dot = 4.dp.toPx(); val ring = 1.dp.toPx()
+                        for (p in pts) {
+                            drawCircle(if (ok) green else blue, dot, p)
+                            drawCircle(Color.White, dot + ring / 2, p, style = Stroke(ring))
                         }
                     }
                 }
