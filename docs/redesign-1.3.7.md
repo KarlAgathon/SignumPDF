@@ -40,3 +40,8 @@
   - Data: Backup (only here) · AI summary and translation
   - System: Default PDF app and printing · Updates (gold dot when a new version exists) · Diagnostics · About
 - 11 rows instead of 12; no option removed, each has exactly one place.
+- Scrolling (agreed 13.12.2026): the list is longer than the screen, so it scrolls. Scrolling up or down (also hard
+  flings and overscroll at top/bottom) must NEVER leave Settings or an opened section, open a row by accident, or
+  jump to another tab — this happened before. Only a deliberate tap on a row, the system back gesture, or the bottom
+  bar may change screen. Returning from a section restores the previous scroll position (rememberSaveable).
+  Emulator test: fling up/down 5× in Settings and in every section, then assert the same screen is still shown.
