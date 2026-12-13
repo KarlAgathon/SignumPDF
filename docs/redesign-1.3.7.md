@@ -157,4 +157,9 @@ review, 1.9 Floating edit menu.
   "Replace all"; Restore.
 
 ## 1.4.8 AI summary — owner 14.12.2026: remove Gemini/ChatGPT cloud keys; current on-device summary is too weak.
-Better local model with bullet-point summary + copy + export PDF, otherwise remove the feature. Decision pending.
+Better local model with bullet-point summary + copy + export PDF, otherwise remove the feature.
+Owner chose (14.12.2026): test Qwen3 1.7B Q4 GGUF (Apache-2.0, verify license at source) via llama.cpp on the laptop
+runner with synthetic BS/DE/HR documents (no personal data), send sample summaries; he decides keep or remove.
+Plan if kept: optional "Download AI package" (~1.3 GB) in Settings, offline after download, chunked per section →
+bullet summary (sections + key facts: dates, amounts, deadlines, to-dos), copy, export PDF; hide on weak devices.
+Translation (ML Kit) stays. Cloud keys (Gemini/ChatGPT) removed in any case.
