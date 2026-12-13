@@ -146,3 +146,15 @@ review, 1.9 Floating edit menu.
   translation language download (ML Kit, once), AI with own key sends the selected text (CloudAi — amber), PDF/scan
   files never (green). Must stay true: re-check this list against the code before release.
 - Clear temp files with real size (cache dirs); Permissions → Android app settings; red "Turn off lock" at bottom.
+
+## 1.4.7 Backup and restore (agreed 14.12.2026, PNG mockups)
+- Card: last backup date, size, "encrypted with password" (amber "No backup yet" when none); "Back up now".
+- What is included with real counts (signatures, stamps, people, certificates, settings, toolbar); note: not PDFs,
+  PIN, AI keys. Save to folder (SAF, default Downloads/SIGNUM/Kopije). Switch "Remind me" every 30 days without a
+  new backup (no automatic backup — it would need the password stored).
+- Restore: file card (name, size, device, app version); password verified before anything changes ("password
+  correct · backup valid"); contents with counts; segmented "Add to existing" (merge, no duplicate signatures) /
+  "Replace all"; Restore.
+
+## 1.4.8 AI summary — owner 14.12.2026: remove Gemini/ChatGPT cloud keys; current on-device summary is too weak.
+Better local model with bullet-point summary + copy + export PDF, otherwise remove the feature. Decision pending.
