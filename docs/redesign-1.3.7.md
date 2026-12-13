@@ -134,3 +134,15 @@ review, 1.9 Floating edit menu.
 - Stamps: CHECKED, PAID, COPY, RECEIVED, DRAFT, CONFIDENTIAL (localized), initials, + own stamp; switch add date.
 - Certificates: certificate card (name, type, valid until green chip, email, used on n documents); Import .p12/.pfx;
   Create own; switch "Warn before expiry" (30 days); eIDAS note.
+
+## 1.4.6 Security and privacy (agreed 14.12.2026, PNG mockups) — every option must work and have a purpose
+- Status card (green "App is locked" + method chips; gray with "Turn on" when off).
+- How to unlock: tiles Fingerprint (green) / Face (blue) / PIN (gold), any combination; face unlocks at once, PIN
+  always fallback (AppLock: bio, bioWeak, fingerprint, pin — existing).
+- Relock after: chips Immediately / 30 s / 2 / 5 / 15 min / 1 h / When closed (RelockTimeout — existing).
+- Extra protection: My data (unlock every time — existing), Signatures (Prefs.signatureLock — existing).
+- Privacy: remember recents (Prefs.keepHistory), hide content = FLAG_SECURE (MainActivity.setSecure exists; expose
+  as switch), "What uses the internet": update check (GitHub), Google scanner module first time (Google),
+  translation language download (ML Kit, once), AI with own key sends the selected text (CloudAi — amber), PDF/scan
+  files never (green). Must stay true: re-check this list against the code before release.
+- Clear temp files with real size (cache dirs); Permissions → Android app settings; red "Turn off lock" at bottom.
