@@ -28,3 +28,15 @@
 - Count + visible sort ("Newest"; tap: name, size).
 - Rows: first-page thumbnail, name, date · size · source (Downloads, WhatsApp, SIGNUM), star, ⋮.
 - Empty: "No PDFs. Scan paper or open a PDF" with those two buttons.
+
+## 1.4 Settings (agreed 13.12.2026) — variant S1, cleaned of duplicates
+- No back arrow (it is a tab). Profile card on top: name, photo, email, My data (no backup, no certificates there).
+- Groups, each one card with a soft gold border and gold line on top, rows = gold icon in tinted square, title, true
+  description, chevron:
+  - App: Appearance and language (theme, night view, larger text, language, tips) · Scanner · Editing (remembered
+    font, Smart Fill, signatures stay editable)
+  - Signatures and security: Signatures and certificates (one place) · Security and privacy (lock, PIN/biometrics,
+    privacy mode, permissions, clear temporary files)
+  - Data: Backup (only here) · AI summary and translation
+  - System: Default PDF app and printing · Updates (gold dot when a new version exists) · Diagnostics · About
+- 11 rows instead of 12; no option removed, each has exactly one place.
