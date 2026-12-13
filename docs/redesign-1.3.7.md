@@ -88,3 +88,18 @@ Done: 1.1 Home + bottom bar · 1.2 Tools · 1.3 Files · 1.4 Settings · 1.4.1 P
 1.4.6 Security and privacy · 1.4.7 Backup · 1.4.8 AI summary and translation · 1.4.9 Default PDF app and printing ·
 1.4.10 Updates · 1.4.11 About. Then 1.6 Open document (top bar, ⋮ menu, toolbar), 1.7 Scanner camera, 1.8 Scan
 review, 1.9 Floating edit menu.
+
+## 1.4.3 Scanner (agreed 14.12.2026, PNG mockups) — Google scanner stays
+- Scanner choice: 3 cards with coloured icon squares — Smart (gold, "RECOMMENDED"), SIGNUM (blue), Google (green).
+- Shaking hand: slider 0–10 (green → orange), default 6; 0 ≈ 1.5 % frame movement, 10 ≈ 6 % max; burst of 3, keep
+  sharpest. Replaces the on/off switch.
+- Auto capture switch, sound and vibration switch, image quality (Smaller file / High / Highest), scan format
+  (remembers last).
+- Initial filter per type: Document, ID card, Book, Whiteboard, Receipt, Photo; expanded row shows a horizontal
+  strip with all 12 existing filters (Auto, Document, B/W, Document colour, Enhanced, Shadow-free, Gray, Whiteboard,
+  Receipt, Handwriting, Photo, Original). Defaults: Document B/W, ID Colour, Book B/W, Whiteboard Whiteboard,
+  Receipt Gray, Photo Original.
+- When applied: SIGNUM/Smart right after capture (review already shows it); Google: in Signum's review only if no
+  Google filter was chosen (never double-filter). Type from chosen format / card detection / narrow receipt; add
+  Whiteboard and Photo to the scan format chooser; otherwise Document.
+- Open book: segmented 2 pages (default) / 1 image / Ask (replaces "ask again for open books").
