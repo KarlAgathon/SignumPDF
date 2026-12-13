@@ -177,3 +177,22 @@ Translation (ML Kit) stays. Cloud keys (Gemini/ChatGPT) removed in any case.
   PrintAttributes; printer itself is chosen in Android's print dialog (remembers last) + "Add or configure printer"
   (Settings.ACTION_PRINT_SETTINGS).
 - Settings list therefore: App (Appearance, Scanner, Editing), Signatures and security, Data (Backup, AI), About.
+
+## 1.6 Open document (proposed 14.12.2026, PNG mockups — awaiting owner OK)
+- View: top bar back, name + pages · size, ☆ favourite (gold), search, reading mode; page pill "1 / 3"; bottom bar
+  Edit / Sign (gold, primary) / Save / Share / More. Undo/redo only in edit mode.
+- Edit: top "Done" (white) · "Editing" · undo/redo; bottom tool strip (swipe): Smart Fill, Text, Highlight, Draw,
+  Shapes, Note, Image, Eraser — active tool gold; tool options in the floating palette (1.9).
+- More: bottom sheet — quick row Print / Export / Search / Add scan; colour group tiles Pages, Convert, Reading
+  (OCR, translate), Security (password, redact), Forms, Reduce size, Watermark, Details.
+
+## 1.7 Scan start (agreed 14.12.2026, PNG mockups) — like Adobe Scan, camera opens at once
+- Remove "Choose scanner" screen, "Scan mode" screen, "Scan format" dialog and the PREMIUM header.
+- Camera: top ✕, flash, "Auto" (auto capture), paper chip "A4 ▾" (A4/A5/A3/Letter/Legal/Auto); status pill
+  (green "Document found · capturing"); green quad per 1.3.7 frame rule; bottom swipe carousel of types Whiteboard ·
+  Book · Document · ID card · Receipt · Photo (+ Passport) — selected gold with dot, remembered.
+- Every scan is continuous: after each capture a short "Page n ✓", thumbnail stack with count bottom-left (tap =
+  review), camera stays live for the next page; Done → review. One page = capture + Done. Auto capture waits for a
+  new page (duplicate-request/same-page blocking already exists) so it never shoots the same sheet twice.
+- ID card / passport: dashed card/passport-shaped guide, chips "1 · Front → 2 · Back", asks for back automatically.
+- Scanner choice (Smart/SIGNUM/Google) only in Settings 1.4.3; margin moves to Scanner settings.
