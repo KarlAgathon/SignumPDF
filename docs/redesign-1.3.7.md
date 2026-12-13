@@ -196,3 +196,22 @@ Translation (ML Kit) stays. Cloud keys (Gemini/ChatGPT) removed in any case.
   new page (duplicate-request/same-page blocking already exists) so it never shoots the same sheet twice.
 - ID card / passport: dashed card/passport-shaped guide, chips "1 · Front → 2 · Back", asks for back automatically.
 - Scanner choice (Smart/SIGNUM/Google) only in Settings 1.4.3; margin moves to Scanner settings.
+
+## 1.6 Edit — agreed 14.12.2026 (PNG mockups "Uredi 1–10", "Dokument 4–7")
+- All menus floating, draggable, dockable to the left edge; pushed to an edge → icon; tap icon → menu returns
+  (position remembered per orientation). Left tool rail: Smart, Text, Mark, Draw, Shapes, Signature, Stamp, Image,
+  Note, Eraser, Hide. Contextual fly-out per tool; contextual bars for selected text / signature / image / vector.
+- Every selection has a "Remove" block: Erase (part / text really removed), Remove (whole object), Cover (shape
+  rect/rounded/ellipse/lasso, free or locked ratio, mm or drag, page colour by eyedropper or any colour, border),
+  Redact (text / area / search word, auto-find ID no./IBAN/email/phone/dates, red dashed preview with count,
+  black/white/grey bar, optional [UKLONJENO] label, irreversible warning, saved as new copy).
+- Vector recolour (fill/line) and line width are new — test on real PDFs before claiming it works.
+- Smart Fill uses the remembered text format and shows the same floating format menu (font, size, colour A▾, B/I/U).
+
+## 1.8 Scan review — agreed 14.12.2026 (PNG "Pregled 1–4")
+- Top ✕ / "Page 2 / 3" / ⋮ (rename, OCR on request, export). Thumbnails (tap, long-press drag to reorder, camera+).
+- Tools capsule: Crop, Rotate, Filter, Adjust, Remove page. Bottom: round "Još" (scan more), round "Podijeli",
+  big gold "✓ Spremi" (opens Save-as: name, folder, PDF/images). Tap page centre → full screen.
+- Crop: corner handles + loupe, Auto edges (green), Full image, Free / locked A4 / Card, −90°, +90°, Mirror,
+  Straighten. Filter & colours: 12-filter strip, brightness, contrast, colours B/W · Gray · Colour, apply to all.
+- Exit with unsaved pages: Save and exit (gold) / Keep editing / Discard all pages (red).
