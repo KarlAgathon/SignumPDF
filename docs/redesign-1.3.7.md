@@ -114,3 +114,23 @@ review, 1.9 Floating edit menu.
 - Smart Fill: main switch + offer today's date, offer signature, check empty fields before save/share.
 - Saving: segmented Same file / New copy / Ask (original never lost); switch "Signatures stay editable".
 - Printing moved to System (1.4.9).
+
+## 1.4.5 Signatures and certificates (agreed 14.12.2026, PNG mockups 1–6)
+- Tabs Signatures / Stamps / Certificates. Person chips (Me · n, Spouse · n, Son · n, Daughter, + Person) — same
+  people as My data; each person has own signatures and own default.
+- New signature: Draw (gold) / Type (blue) / From image (purple) / Scan (green) / From PDF (orange). Cards show the
+  signature on white paper; default = gold border + "DEFAULT"; ⋮ rename, duplicate, set default, delete.
+  Switch "Protect signatures" (fingerprint/PIN before placing).
+- When signing: sheet "Whose signature?" grouped by person; one tap places; note "Place someone else's signature
+  only with that person's permission".
+- Draw: large pad with live preview, undo / redo / eraser; pen type Ballpoint / Fountain pen / Marker / Pencil
+  (with stroke samples); thickness slider (px); size in document Small / Medium / Large; colours black, blue, dark
+  blue, red, green, gray, custom; switches "Stylus only (S Pen) — palm and finger ignored" and "Pressure changes
+  thickness"; rotate screen; Save. Type: same, handwriting font list instead of pen type.
+- From image: transparent preview on checkerboard, Before/After, "No background" badge; try-on backgrounds (white,
+  yellow, blue, gray, transparent); remove background switch; recolour (Original, black, dark blue, blue, red, white,
+  custom); sliders brightness, contrast, cleaning (specks/shadows), thickness (dilate/erode); crop tight; Export PNG
+  (transparent) / Save signature.
+- Stamps: CHECKED, PAID, COPY, RECEIVED, DRAFT, CONFIDENTIAL (localized), initials, + own stamp; switch add date.
+- Certificates: certificate card (name, type, valid until green chip, email, used on n documents); Import .p12/.pfx;
+  Create own; switch "Warn before expiry" (30 days); eIDAS note.
