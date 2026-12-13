@@ -20,3 +20,11 @@
 - Tapping a group opens only its tools, also as C2-d tiles — simple, nothing shown all at once.
 - Every tool of the app is reachable here (also watermark, batch, extract images, images to PDF, bookmarks,
   flatten, share smaller, certificate sign / verify under Security).
+
+## 1.3 Files screen (agreed 13.12.2026) — variant F1
+- Title "Files" with two clear icons top right: new folder, select several (selection bar: share, move, batch, delete).
+- Large search field "Search PDF by name".
+- Tabs All PDFs / Folders / Favourites with the same gold bar under the active tab as the bottom navigation.
+- Count + visible sort ("Newest"; tap: name, size).
+- Rows: first-page thumbnail, name, date · size · source (Downloads, WhatsApp, SIGNUM), star, ⋮.
+- Empty: "No PDFs. Scan paper or open a PDF" with those two buttons.
