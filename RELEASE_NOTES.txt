@@ -6,6 +6,13 @@ SIGNUM PDF 1.3.7-beta.1 • build 60 — beta for the owner only (not Stable, no
   is confirmed — in Auto the picture is requested in that same moment. No vibration.
 - Diagnostics: time from green to the capture request (buckets) and blocked second requests; counts only.
 - Device benchmark of the live edge detection on synthetic pages and cards (baseline for the next scanner step).
+- Editing menus: one floating, contextual menu instead of the bar at the bottom. It shows only what fits the
+  selection (text, text being edited, new text, image / logo, signature, shape, PDF image, annotation), sits next
+  to it, moves anywhere by its six-dot handle (docks at the edges, remembered per orientation), collapses to a small
+  button at the left edge and comes back exactly as it was. Back closes a submenu first.
+- Text formatting in the menu: font, size − / +, bold, italic, underline (new text), colour, original / custom font.
+- While typing, a tap on the page only collapses the menu; Done or Cancel ends the edit.
+- Editing existing text keeps the page's own colours around it (white text on a coloured page stays visible).
 
 SIGNUM PDF 1.3.6 • build 40
 

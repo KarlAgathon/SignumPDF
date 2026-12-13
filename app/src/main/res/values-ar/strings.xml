@@ -1574,4 +1574,13 @@
     <string name="scan_id_front" formatted="false">الوجه الأمامي</string>
     <string name="scan_id_rear" formatted="false">الوجه الخلفي</string>
     <string name="scan_id_print_size" formatted="false">تحدد النسبة حجم البطاقة المطبوعة. اختر الحجم الفعلي أو 100% في نافذة الطباعة وأوقف ملاءمة الصفحة.</string>
+    <string name="palette_handle">نقل القائمة</string>
+    <string name="palette_collapse">تصغير القائمة</string>
+    <string name="palette_restore">إظهار القائمة</string>
+    <string name="palette_reset">إعادة القائمة بجوار التحديد</string>
+    <string name="palette_dock_left">نقل القائمة إلى الحافة اليسرى</string>
+    <string name="palette_dock_right">نقل القائمة إلى الحافة اليمنى</string>
+    <string name="palette_dock_top">نقل القائمة إلى الحافة العلوية</string>
+    <string name="palette_dock_bottom">نقل القائمة إلى الحافة السفلية</string>
+    <string name="palette_format">التنسيق</string>
 </resources>

@@ -1574,4 +1574,13 @@
     <string name="scan_id_front" formatted="false">Ön yüz</string>
     <string name="scan_id_rear" formatted="false">Arka yüz</string>
     <string name="scan_id_print_size" formatted="false">Yüzde, baskıdaki kart boyutunu belirler. Yazdırırken gerçek boyutu veya %100 seçin ve sayfaya sığdırmayı kapatın.</string>
+    <string name="palette_handle">Menüyü taşı</string>
+    <string name="palette_collapse">Menüyü küçült</string>
+    <string name="palette_restore">Menüyü göster</string>
+    <string name="palette_reset">Menüyü seçimin yanına geri getir</string>
+    <string name="palette_dock_left">Menüyü sol kenara taşı</string>
+    <string name="palette_dock_right">Menüyü sağ kenara taşı</string>
+    <string name="palette_dock_top">Menüyü üst kenara taşı</string>
+    <string name="palette_dock_bottom">Menüyü alt kenara taşı</string>
+    <string name="palette_format">Biçim</string>
 </resources>

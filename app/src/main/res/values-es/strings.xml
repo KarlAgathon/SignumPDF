@@ -1574,4 +1574,13 @@
     <string name="scan_id_front" formatted="false">Anverso</string>
     <string name="scan_id_rear" formatted="false">Reverso</string>
     <string name="scan_id_print_size" formatted="false">El porcentaje determina el tamaño de la tarjeta impresa. Elige Tamaño real o 100 % y desactiva Ajustar a página.</string>
+    <string name="palette_handle">Mover menú</string>
+    <string name="palette_collapse">Minimizar menú</string>
+    <string name="palette_restore">Mostrar menú</string>
+    <string name="palette_reset">Volver a colocar el menú junto a la selección</string>
+    <string name="palette_dock_left">Mover el menú al borde izquierdo</string>
+    <string name="palette_dock_right">Mover el menú al borde derecho</string>
+    <string name="palette_dock_top">Mover el menú al borde superior</string>
+    <string name="palette_dock_bottom">Mover el menú al borde inferior</string>
+    <string name="palette_format">Formato</string>
 </resources>

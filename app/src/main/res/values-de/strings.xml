@@ -1574,4 +1574,13 @@
     <string name="scan_id_front" formatted="false">Vorderseite</string>
     <string name="scan_id_rear" formatted="false">Rückseite</string>
     <string name="scan_id_print_size" formatted="false">Der Prozentsatz bestimmt die gedruckte Kartengröße. Im Druckdialog tatsächliche Größe oder 100 % wählen und Seitenanpassung ausschalten.</string>
+    <string name="palette_handle">Menü verschieben</string>
+    <string name="palette_collapse">Menü minimieren</string>
+    <string name="palette_restore">Menü anzeigen</string>
+    <string name="palette_reset">Menü wieder neben die Auswahl setzen</string>
+    <string name="palette_dock_left">Menü an den linken Rand</string>
+    <string name="palette_dock_right">Menü an den rechten Rand</string>
+    <string name="palette_dock_top">Menü an den oberen Rand</string>
+    <string name="palette_dock_bottom">Menü an den unteren Rand</string>
+    <string name="palette_format">Format</string>
 </resources>

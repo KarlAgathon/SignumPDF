@@ -110,6 +110,8 @@ object Prefs {
         profilePhoto = sp.getString("p_photo", "")!!.ifEmpty { null }
         appLock = sp.getBoolean("app_lock", false)
         nightView = sp.getBoolean("night_view", false)
+        palettePortrait = sp.getString("palette_pos_portrait", "") ?: ""
+        paletteLandscape = sp.getString("palette_pos_landscape", "") ?: ""
         smartFill = sp.getBoolean("smart_fill", true)
         penStyle = sp.getString("pen_style", "PEN") ?: "PEN"
         penWidth = sp.getFloat("pen_width", 1.6f)
@@ -295,6 +297,16 @@ object Prefs {
         private set
     fun putAppLock(on: Boolean) { appLock = on; sp.edit().putBoolean("app_lock", on).apply() }
     /** night view for documents (inverted page colours) */
+    /**
+     * 1.3.7 beta: where the user put the floating edit menu, per orientation — "x,y" as fractions of the free document
+     * area (top-left of the menu), "" = next to the selection. Only a position, never document content.
+     */
+    var palettePortrait by mutableStateOf(""); private set
+    var paletteLandscape by mutableStateOf(""); private set
+    fun putPalettePosition(landscape: Boolean, value: String) {
+        if (landscape) paletteLandscape = value else palettePortrait = value
+        sp.edit().putString(if (landscape) "palette_pos_landscape" else "palette_pos_portrait", value).apply()
+    }
     var nightView by mutableStateOf(false)
         private set
     fun putNightView(on: Boolean) { nightView = on; sp.edit().putBoolean("night_view", on).apply() }

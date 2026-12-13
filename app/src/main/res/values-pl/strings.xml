@@ -1574,4 +1574,13 @@
     <string name="scan_id_front" formatted="false">Przód</string>
     <string name="scan_id_rear" formatted="false">Tył</string>
     <string name="scan_id_print_size" formatted="false">Procent określa rozmiar drukowanej karty. Wybierz rozmiar rzeczywisty lub 100% i wyłącz dopasowanie do strony.</string>
+    <string name="palette_handle">Przesuń menu</string>
+    <string name="palette_collapse">Zminimalizuj menu</string>
+    <string name="palette_restore">Pokaż menu</string>
+    <string name="palette_reset">Przywróć menu obok zaznaczenia</string>
+    <string name="palette_dock_left">Przesuń menu do lewej krawędzi</string>
+    <string name="palette_dock_right">Przesuń menu do prawej krawędzi</string>
+    <string name="palette_dock_top">Przesuń menu do górnej krawędzi</string>
+    <string name="palette_dock_bottom">Przesuń menu do dolnej krawędzi</string>
+    <string name="palette_format">Formatowanie</string>
 </resources>

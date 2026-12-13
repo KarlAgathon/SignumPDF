@@ -1574,4 +1574,13 @@
     <string name="scan_id_front" formatted="false">Предња</string>
     <string name="scan_id_rear" formatted="false">Задња</string>
     <string name="scan_id_print_size" formatted="false">Проценат одређује величину картице у штампи. Изаберите стварну величину или 100% и искључите прилагођавање страници.</string>
+    <string name="palette_handle">Помери мени</string>
+    <string name="palette_collapse">Смањи мени</string>
+    <string name="palette_restore">Прикажи мени</string>
+    <string name="palette_reset">Врати мени поред избора</string>
+    <string name="palette_dock_left">Помери мени уз леву ивицу</string>
+    <string name="palette_dock_right">Помери мени уз десну ивицу</string>
+    <string name="palette_dock_top">Помери мени уз горњу ивицу</string>
+    <string name="palette_dock_bottom">Помери мени уз доњу ивицу</string>
+    <string name="palette_format">Формат</string>
 </resources>

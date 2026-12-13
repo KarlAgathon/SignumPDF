@@ -1574,4 +1574,13 @@
     <string name="scan_id_front" formatted="false">Prednja</string>
     <string name="scan_id_rear" formatted="false">Zadnja</string>
     <string name="scan_id_print_size" formatted="false">Postotak određuje veličinu kartice u ispisu. U postavkama ispisa odaberi stvarnu veličinu ili 100% i isključi prilagodbu stranici.</string>
+    <string name="palette_handle">Pomjeri meni</string>
+    <string name="palette_collapse">Smanji meni</string>
+    <string name="palette_restore">Prikaži meni</string>
+    <string name="palette_reset">Vrati meni pored odabira</string>
+    <string name="palette_dock_left">Pomjeri meni uz lijevu ivicu</string>
+    <string name="palette_dock_right">Pomjeri meni uz desnu ivicu</string>
+    <string name="palette_dock_top">Pomjeri meni uz gornju ivicu</string>
+    <string name="palette_dock_bottom">Pomjeri meni uz donju ivicu</string>
+    <string name="palette_format">Format</string>
 </resources>

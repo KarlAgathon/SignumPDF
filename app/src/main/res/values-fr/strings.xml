@@ -1574,4 +1574,13 @@
     <string name="scan_id_front" formatted="false">Recto</string>
     <string name="scan_id_rear" formatted="false">Verso</string>
     <string name="scan_id_print_size" formatted="false">Le pourcentage définit la taille imprimée de la carte. Choisissez Taille réelle ou 100 % et désactivez l’ajustement à la page.</string>
+    <string name="palette_handle">Déplacer le menu</string>
+    <string name="palette_collapse">Réduire le menu</string>
+    <string name="palette_restore">Afficher le menu</string>
+    <string name="palette_reset">Replacer le menu près de la sélection</string>
+    <string name="palette_dock_left">Placer le menu sur le bord gauche</string>
+    <string name="palette_dock_right">Placer le menu sur le bord droit</string>
+    <string name="palette_dock_top">Placer le menu sur le bord supérieur</string>
+    <string name="palette_dock_bottom">Placer le menu sur le bord inférieur</string>
+    <string name="palette_format">Mise en forme</string>
 </resources>

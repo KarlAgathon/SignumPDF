@@ -1574,4 +1574,13 @@
     <string name="scan_id_front" formatted="false">Framsida</string>
     <string name="scan_id_rear" formatted="false">Baksida</string>
     <string name="scan_id_print_size" formatted="false">Procenten anger kortets storlek på utskriften. Välj faktisk storlek eller 100 % och stäng av anpassning till sidan.</string>
+    <string name="palette_handle">Flytta menyn</string>
+    <string name="palette_collapse">Minimera menyn</string>
+    <string name="palette_restore">Visa menyn</string>
+    <string name="palette_reset">Sätt tillbaka menyn vid markeringen</string>
+    <string name="palette_dock_left">Flytta menyn till vänster kant</string>
+    <string name="palette_dock_right">Flytta menyn till höger kant</string>
+    <string name="palette_dock_top">Flytta menyn till överkanten</string>
+    <string name="palette_dock_bottom">Flytta menyn till nederkanten</string>
+    <string name="palette_format">Formatering</string>
 </resources>

@@ -1,5 +1,9 @@
 package io.github.karlagathon.signumpdf.ui.workspace
 
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.layout.positionInRoot
+
 import androidx.compose.foundation.magnifier
 import androidx.compose.ui.geometry.isSpecified
 
@@ -151,6 +155,8 @@ fun PageView(
     choicePick: io.github.karlagathon.signumpdf.pdf.FormWidget? = null,
     /** the field Smart Fill is asking about: gold frame */
     focusField: RectF2? = null,
+    /** 1.3.7 beta: where this page is on screen (root pixels) and its pixels per point — for the floating menu */
+    onPlaced: ((Int, androidx.compose.ui.geometry.Offset, Float) -> Unit)? = null,
 ) {
     val c = LocalSignum.current
     val density = LocalDensity.current
@@ -179,6 +185,7 @@ fun PageView(
 
     Box(
         Modifier.requiredSize(widthDp, heightDp).background(if (io.github.karlagathon.signumpdf.data.Prefs.nightView) Color(0xFF141414) else Color.White)
+            .then(if (onPlaced != null) Modifier.onGloballyPositioned { onPlaced(index, it.positionInRoot(), scale) } else Modifier)
             .magnifier(sourceCenter = { loupe }, magnifierCenter = { if (loupe.isSpecified) loupe - androidx.compose.ui.geometry.Offset(0f, loupeLift) else androidx.compose.ui.geometry.Offset.Unspecified },
                 zoom = 1.8f, size = androidx.compose.ui.unit.DpSize(170.dp, 64.dp), cornerRadius = 12.dp)
             .clipToBounds()
@@ -296,7 +303,10 @@ fun PageView(
         }
 
         // inline editing of an existing line directly on the page
-        if (inline != null && inline.page == index) InlineEditor(inline, scale, cbState)
+        if (inline != null && inline.page == index) {
+            val bg = remember(bmp, inline.run.bounds) { pageBackground(bmp, inline.run.bounds, geom) }
+            InlineEditor(inline, scale, cbState, bg, remember(bmp, inline.run.bounds, bg) { pageInk(bmp, inline.run.bounds, geom, bg) })
+        }
 
         // live freehand stroke while drawing (finished strokes become movable objects)
         val current = remember(index) { mutableStateListOf<Float>() }
@@ -343,7 +353,10 @@ fun PageView(
         if (fieldEdit != null && fieldEdit.w.page == index) FieldEditor(fieldEdit, scale, cbState)
         if (choicePick != null && choicePick.page == index) ChoicePicker(choicePick, scale, cbState)
         if (newText != null && newText.page == index) NewTextEditor(newText, geom, scale, cbState)
-        if (nativeEdit != null && nativeEdit.page == index) NativeEditor(nativeEdit, scale, cbState)
+        if (nativeEdit != null && nativeEdit.page == index) {
+            val bg = remember(bmp, nativeEdit.rect) { pageBackground(bmp, nativeEdit.rect, geom) }
+            NativeEditor(nativeEdit, scale, cbState, bg, remember(bmp, nativeEdit.rect, bg) { pageInk(bmp, nativeEdit.rect, geom, bg) })
+        }
         // Smart Fill menu anchored at the tapped field (it opens above or below, as space allows)
         if (smartMenu != null && smartMenuAt != null) Box(Modifier.offset {
             IntOffset((smartMenuAt.x * scale).roundToInt(), (smartMenuAt.y * scale).roundToInt())
@@ -373,7 +386,7 @@ private fun SelHandle(x: Float, y: Float, start: Boolean, onActive: (Boolean) ->
 
 /** The line being edited, as a text field exactly over the original text (original hidden underneath). */
 @Composable
-private fun InlineEditor(e: InlineEdit, scale: Float, cb: androidx.compose.runtime.State<PageCallbacks>) {
+private fun InlineEditor(e: InlineEdit, scale: Float, cb: androidx.compose.runtime.State<PageCallbacks>, backing: Color, ink: Color) {
     val density = LocalDensity.current
     val focus = remember { androidx.compose.ui.focus.FocusRequester() }
     val b = e.run.bounds
@@ -382,14 +395,14 @@ private fun InlineEditor(e: InlineEdit, scale: Float, cb: androidx.compose.runti
     LaunchedEffect(e.page, e.run.opIndices) { runCatching { focus.requestFocus() } }
     Box(
         Modifier.offset { IntOffset((b.left * scale).roundToInt() - 4, (b.top * scale).roundToInt() - 4) }
-            .background(Color.White).border(1.5.dp, Color(0xFF2196F3)).padding(horizontal = 4.dp, vertical = 2.dp)
+            .background(backing).border(1.5.dp, Color(0xFF2196F3)).padding(horizontal = 4.dp, vertical = 2.dp)
     ) {
         androidx.compose.foundation.text.BasicTextField(
             value = value,
             onValueChange = { value = it; cb.value.onInlineText(it.text) },
             singleLine = true,
             textStyle = androidx.compose.ui.text.TextStyle(
-                color = Color(e.color ?: 0xFF000000.toInt()),
+                color = e.color?.let { Color(it) } ?: ink,
                 fontSize = with(density) { fsPx.toSp() },
                 fontWeight = if (e.bold) androidx.compose.ui.text.font.FontWeight.Bold else androidx.compose.ui.text.font.FontWeight.Normal,
             ),
@@ -402,11 +415,12 @@ private fun InlineEditor(e: InlineEdit, scale: Float, cb: androidx.compose.runti
 
 /**
  * Text that is part of the PDF, edited on the page (1.2.2): a real text field exactly over the selected text
- * (white backing hides the old text only on screen; the engine replaces it on Done). Native keyboard, caret,
+ * (a backing in the page's own colour around the text hides the old text only on screen — 1.3.7 beta: no longer
+ * white, so white text on a coloured page stays visible; the engine replaces it on Done). Native keyboard, caret,
  * selection handles, cut / copy / paste / select all.
  */
 @Composable
-private fun NativeEditor(e: NativeTextEdit, scale: Float, cb: androidx.compose.runtime.State<PageCallbacks>) {
+private fun NativeEditor(e: NativeTextEdit, scale: Float, cb: androidx.compose.runtime.State<PageCallbacks>, backing: Color, ink: Color) {
     val context = LocalContext.current
     val density = LocalDensity.current
     val focus = remember(e.d) { androidx.compose.ui.focus.FocusRequester() }
@@ -427,14 +441,14 @@ private fun NativeEditor(e: NativeTextEdit, scale: Float, cb: androidx.compose.r
     }
     Box(
         Modifier.offset { IntOffset((b.left * scale).roundToInt() - 3, (b.top * scale).roundToInt() - 3) }
-            .background(Color.White).border(1.5.dp, Color(0xFF2196F3)).padding(horizontal = 2.dp)
+            .background(backing).border(1.5.dp, Color(0xFF2196F3)).padding(horizontal = 2.dp)
     ) {
         androidx.compose.foundation.text.BasicTextField(
             value = field,
             onValueChange = { field = it; cb.value.onNativeText(it.text) },
             singleLine = true,
             textStyle = androidx.compose.ui.text.TextStyle(
-                color = Color(e.color ?: 0xFF000000.toInt()),
+                color = e.color?.let { Color(it) } ?: ink,
                 fontSize = with(density) { (pt * scale).toSp() },
                 fontWeight = if (e.bold) androidx.compose.ui.text.font.FontWeight.Bold else androidx.compose.ui.text.font.FontWeight.Normal,
                 fontStyle = if (e.italic) androidx.compose.ui.text.font.FontStyle.Italic else androidx.compose.ui.text.font.FontStyle.Normal,
@@ -890,3 +904,51 @@ private val NIGHT = androidx.compose.ui.graphics.ColorFilter.colorMatrix(android
     0f, 0f, -0.86f, 0f, 235f,
     0f, 0f, 0f, 1f, 0f,
 )))
+
+
+/**
+ * 1.3.7 beta (Master 26 item 08): the colour of the page just around [r] (page points), from the rendered page —
+ * the median of samples along a frame 3 pt outside the text. White when the page is not rendered yet.
+ */
+internal fun pageBackground(bmp: Bitmap?, r: RectF2, geom: PageGeom): Color {
+    val b = bmp ?: return Color.White
+    if (b.isRecycled || geom.width <= 0f || geom.height <= 0f) return Color.White
+    val sx = b.width / geom.width; val sy = b.height / geom.height
+    val pad = 3f
+    val pts = ArrayList<Pair<Float, Float>>()
+    for (i in 0..8) {
+        val t = i / 8f
+        val x = r.left - pad + (r.width + 2 * pad) * t
+        val y = r.top - pad + (r.height + 2 * pad) * t
+        pts += x to r.top - pad; pts += x to r.bottom + pad
+        pts += r.left - pad to y; pts += r.right + pad to y
+    }
+    val rs = IntArray(pts.size); val gs = IntArray(pts.size); val bs = IntArray(pts.size)
+    pts.forEachIndexed { i, (x, y) ->
+        val px = b.getPixel((x * sx).toInt().coerceIn(0, b.width - 1), (y * sy).toInt().coerceIn(0, b.height - 1))
+        rs[i] = (px shr 16) and 255; gs[i] = (px shr 8) and 255; bs[i] = px and 255
+    }
+    rs.sort(); gs.sort(); bs.sort()
+    val m = pts.size / 2
+    return Color(rs[m], gs[m], bs[m])
+}
+
+/** the colour of the text inside [r]: the pixels that differ most from [bg] (top 10 %), averaged; black if unknown */
+internal fun pageInk(bmp: Bitmap?, r: RectF2, geom: PageGeom, bg: Color): Color {
+    val b = bmp ?: return Color.Black
+    if (b.isRecycled || geom.width <= 0f || geom.height <= 0f || r.width <= 0f || r.height <= 0f) return Color.Black
+    val sx = b.width / geom.width; val sy = b.height / geom.height
+    val br = (bg.red * 255).toInt(); val bgc = (bg.green * 255).toInt(); val bb = (bg.blue * 255).toInt()
+    val samples = ArrayList<IntArray>()
+    for (j in 0 until 12) for (i in 0 until 40) {
+        val x = ((r.left + r.width * (i + 0.5f) / 40) * sx).toInt().coerceIn(0, b.width - 1)
+        val y = ((r.top + r.height * (j + 0.5f) / 12) * sy).toInt().coerceIn(0, b.height - 1)
+        val px = b.getPixel(x, y)
+        val pr = (px shr 16) and 255; val pg = (px shr 8) and 255; val pb = px and 255
+        samples += intArrayOf(kotlin.math.abs(pr - br) + kotlin.math.abs(pg - bgc) + kotlin.math.abs(pb - bb), pr, pg, pb)
+    }
+    samples.sortByDescending { it[0] }
+    val top = samples.take((samples.size / 10).coerceAtLeast(1)).filter { it[0] > 60 }
+    if (top.isEmpty()) return if (bg.luminance() < 0.4f) Color.White else Color.Black
+    return Color(top.sumOf { it[1] } / top.size, top.sumOf { it[2] } / top.size, top.sumOf { it[3] } / top.size)
+}

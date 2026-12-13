@@ -1574,4 +1574,13 @@
     <string name="scan_id_front" formatted="false">Fronte</string>
     <string name="scan_id_rear" formatted="false">Retro</string>
     <string name="scan_id_print_size" formatted="false">La percentuale determina la dimensione della tessera stampata. Scegli Dimensioni effettive o 100% e disattiva Adatta alla pagina.</string>
+    <string name="palette_handle">Sposta menu</string>
+    <string name="palette_collapse">Riduci menu</string>
+    <string name="palette_restore">Mostra menu</string>
+    <string name="palette_reset">Riporta il menu accanto alla selezione</string>
+    <string name="palette_dock_left">Sposta il menu sul bordo sinistro</string>
+    <string name="palette_dock_right">Sposta il menu sul bordo destro</string>
+    <string name="palette_dock_top">Sposta il menu sul bordo superiore</string>
+    <string name="palette_dock_bottom">Sposta il menu sul bordo inferiore</string>
+    <string name="palette_format">Formato</string>
 </resources>

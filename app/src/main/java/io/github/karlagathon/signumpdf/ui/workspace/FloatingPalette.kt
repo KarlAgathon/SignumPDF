@@ -1,0 +1,601 @@
+package io.github.karlagathon.signumpdf.ui.workspace
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectDragGestures
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.ime
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.sizeIn
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.VolumeUp
+import androidx.compose.material.icons.outlined.AutoFixNormal
+import androidx.compose.material.icons.outlined.Backspace
+import androidx.compose.material.icons.outlined.ChatBubbleOutline
+import androidx.compose.material.icons.outlined.Check
+import androidx.compose.material.icons.outlined.Close
+import androidx.compose.material.icons.outlined.ContentCopy
+import androidx.compose.material.icons.outlined.Delete
+import androidx.compose.material.icons.outlined.DeleteForever
+import androidx.compose.material.icons.outlined.DragIndicator
+import androidx.compose.material.icons.outlined.Edit
+import androidx.compose.material.icons.outlined.ExpandLess
+import androidx.compose.material.icons.outlined.FilterNone
+import androidx.compose.material.icons.outlined.FindReplace
+import androidx.compose.material.icons.outlined.Flip
+import androidx.compose.material.icons.outlined.FlipToBack
+import androidx.compose.material.icons.outlined.FlipToFront
+import androidx.compose.material.icons.outlined.FormatBold
+import androidx.compose.material.icons.outlined.FormatItalic
+import androidx.compose.material.icons.outlined.FormatStrikethrough
+import androidx.compose.material.icons.outlined.FormatUnderlined
+import androidx.compose.material.icons.outlined.HighlightAlt
+import androidx.compose.material.icons.outlined.MoreHoriz
+import androidx.compose.material.icons.outlined.Opacity
+import androidx.compose.material.icons.outlined.OpenWith
+import androidx.compose.material.icons.outlined.Pages
+import androidx.compose.material.icons.outlined.Print
+import androidx.compose.material.icons.outlined.Remove
+import androidx.compose.material.icons.outlined.Add
+import androidx.compose.material.icons.outlined.SwapVert
+import androidx.compose.material.icons.outlined.TextFields
+import androidx.compose.material.icons.outlined.Translate
+import androidx.compose.material.icons.outlined.Tune
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.layout.positionInRoot
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.CustomAccessibilityAction
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.customActions
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.IntSize
+import androidx.compose.ui.unit.dp
+import io.github.karlagathon.signumpdf.R
+import io.github.karlagathon.signumpdf.data.Prefs
+import io.github.karlagathon.signumpdf.pdf.MarkupType
+import io.github.karlagathon.signumpdf.pdf.Overlay
+import io.github.karlagathon.signumpdf.pdf.OverlayKind
+import io.github.karlagathon.signumpdf.pdf.RectF2
+import io.github.karlagathon.signumpdf.ui.App
+import io.github.karlagathon.signumpdf.ui.theme.LocalSignum
+import kotlin.math.roundToInt
+
+/**
+ * 1.3.7 beta (Master 26 items 04 / 07 / 09 and the floating interface): ONE contextual edit menu that floats over the
+ * document instead of a bar at the bottom. It shows only what makes sense for the current selection — text, text being
+ * edited, a new text, an added object (image, signature, shape), an image of the PDF, an annotation.
+ *
+ * - placed next to the selection until the user moves it; the six-dot handle moves it anywhere (only the handle — the
+ *   document still pans everywhere else); dropped near an edge it docks there; the position is kept per orientation;
+ * - the chevron, a tap on the page while editing, or Back collapse it into a small round button at the left edge
+ *   (draggable); a tap on that button restores the same submenu, selection and draft — collapsing never saves or
+ *   discards anything;
+ * - Back: first closes a submenu, then collapses, then the document's usual Back;
+ * - never covers the keyboard; long translations wrap into more rows instead of being cut.
+ */
+internal enum class PaletteKind { TEXT_SELECTION, TEXT_EDIT, NEW_TEXT, INLINE_TEXT, OBJECT, PDF_IMAGE, ANNOTATION }
+
+/** while text is being typed a tap on the page only collapses the menu (it never commits or discards) */
+internal val PaletteKind.editing get() = this == PaletteKind.TEXT_EDIT || this == PaletteKind.NEW_TEXT || this == PaletteKind.INLINE_TEXT
+
+internal fun paletteKind(st: WsState): PaletteKind? = when {
+    st.formEditMode || st.fillSession || st.sfRun != null || st.fieldEdit != null -> null
+    st.nativeEdit != null -> PaletteKind.TEXT_EDIT
+    st.newTextDraft != null -> PaletteKind.NEW_TEXT
+    st.inlineEdit != null -> PaletteKind.INLINE_TEXT
+    st.textSel != null -> if (st.selDragging || st.dialog != null || st.sheet) null else PaletteKind.TEXT_SELECTION
+    st.nativeSel != null -> PaletteKind.PDF_IMAGE
+    st.annotSel != null -> PaletteKind.ANNOTATION
+    st.pendingPlace == null && st.selectedOverlay()?.let { it.kind != OverlayKind.REDACT } == true -> PaletteKind.OBJECT
+    else -> null
+}
+
+/** the thing the menu belongs to, in page points */
+internal fun paletteTarget(st: WsState, kind: PaletteKind): Pair<Int, RectF2>? = when (kind) {
+    PaletteKind.TEXT_EDIT -> st.nativeEdit?.let { it.page to it.rect }
+    PaletteKind.NEW_TEXT -> st.newTextDraft?.let { d -> d.page to RectF2(d.x, d.y, d.x + d.style.size * 6f, d.y + d.style.size * 1.4f) }
+    PaletteKind.INLINE_TEXT -> st.inlineEdit?.let { it.page to it.run.bounds }
+    PaletteKind.TEXT_SELECTION -> st.textSel?.norm()?.let { ts ->
+        val chars = st.scans[st.scanKey(ts.page)]?.chars.orEmpty()
+        if (chars.isEmpty()) null else {
+            val part = chars.subList(ts.a.coerceIn(0, chars.size - 1), ts.b.coerceIn(0, chars.size - 1) + 1)
+            ts.page to RectF2(part.minOf { it.box.left }, part.minOf { it.box.top }, part.maxOf { it.box.right }, part.maxOf { it.box.bottom })
+        }
+    }
+    PaletteKind.PDF_IMAGE -> st.nativeSel?.let { it.page to it.bounds }
+    PaletteKind.ANNOTATION -> st.annotSel?.let { (p, a) -> p to a.bounds }
+    PaletteKind.OBJECT -> st.selectedOverlay()?.let { o -> o.page to RectF2(o.cx - o.w / 2, o.cy - o.h / 2, o.cx + o.w / 2, o.cy + o.h / 2) }
+}
+
+/** what the menu needs from the workspace beyond [WsState] and [DocActions] */
+internal class PaletteHooks(
+    val speaking: Boolean,
+    val speakSelection: (TextSel) -> Unit,
+    val translateSelection: (TextSel) -> Unit,
+    val finishNewText: () -> Unit,
+    val cancelNewText: () -> Unit,
+    val replaceImage: () -> Unit,
+    val openSymbolPanel: (String) -> Unit,
+    val closeObject: () -> Unit,
+)
+
+@Composable
+internal fun BoxScope.FloatingPalette(st: WsState, actions: DocActions, hooks: PaletteHooks) {
+    val kind = paletteKind(st)
+    LaunchedEffect(kind) { if (kind == null) { st.paletteCollapsed = false; st.paletteSub = null } }
+    // the free document area: this box, minus the keyboard when it is open
+    var hostOrigin by remember { mutableStateOf(Offset.Zero) }
+    var hostSize by remember { mutableStateOf(IntSize.Zero) }
+    Box(Modifier.fillMaxSize().onGloballyPositioned { hostOrigin = it.positionInRoot(); hostSize = it.size })
+    if (kind == null || hostSize == IntSize.Zero) return
+    val density = LocalDensity.current
+    val rootHeight = LocalView.current.rootView.height
+    val ime = WindowInsets.ime.getBottom(density)
+    val areaW = hostSize.width.toFloat()
+    val areaH = (if (ime > 0) minOf(hostSize.height.toFloat(), rootHeight - ime - hostOrigin.y) else hostSize.height.toFloat()).coerceAtLeast(1f)
+    val margin = with(density) { 12.dp.toPx() }
+    val landscape = hostSize.width > hostSize.height
+    val c = LocalSignum.current
+
+    if (st.paletteCollapsed) {
+        CollapsedPalette(st, areaW, areaH, margin)
+        return
+    }
+
+    var size by remember(kind) { mutableStateOf(IntSize.Zero) }
+    var dragging by remember { mutableStateOf<PalettePlacement.Pos?>(null) }
+    val w = size.width.toFloat(); val h = size.height.toFloat()
+    val target = paletteTarget(st, kind)?.let { (page, r) ->
+        st.pagePlacement[page]?.let { (origin, scale) ->
+            val ox = origin.x - hostOrigin.x; val oy = origin.y - hostOrigin.y
+            PalettePlacement.Box(ox + r.left * scale, oy + r.top * scale, ox + r.right * scale, oy + r.bottom * scale)
+        }
+    }
+    val stored = if (landscape) Prefs.paletteLandscape else Prefs.palettePortrait
+    val manual = if (stored.isEmpty() || size == IntSize.Zero) null else PalettePlacement.decode(stored, w, h, areaW, areaH, margin)
+    val pos = dragging ?: manual ?: PalettePlacement.auto(target, w, h, areaW, areaH, margin, with(density) { 10.dp.toPx() })
+    val current = rememberUpdatedState(pos)
+    val area = rememberUpdatedState(Triple(areaW, areaH, w to h))
+    fun save(p: PalettePlacement.Pos) {
+        val (aw, ah, wh) = area.value
+        Prefs.putPalettePosition(landscape, PalettePlacement.encode(p, wh.first, wh.second, aw, ah))
+    }
+    val moveLabel = stringResource(R.string.palette_handle)
+    val edgeLabels = listOf(R.string.palette_dock_left, R.string.palette_dock_right, R.string.palette_dock_top, R.string.palette_dock_bottom)
+        .map { stringResource(it) }
+    val resetLabel = stringResource(R.string.palette_reset)
+    val maxW = with(density) { minOf(areaW - 2 * margin, 340.dp.toPx()).toDp() }
+
+    Column(
+        Modifier.offset { IntOffset(pos.x.roundToInt(), pos.y.roundToInt()) }
+            .onSizeChanged { size = it }
+            .graphicsLayer { alpha = if (size == IntSize.Zero) 0f else 1f }
+            .widthIn(max = maxW)
+            .heightIn(max = with(density) { (areaH - 2 * margin).coerceAtLeast(1f).toDp() })
+            .clip(RoundedCornerShape(12.dp)).background(PaletteSurface).border(1.dp, c.separator, RoundedCornerShape(12.dp))
+            .testTag("floating_palette").semantics { contentDescription = kind.name },
+    ) {
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.size(48.dp).testTag("palette_handle")
+                .semantics {
+                    contentDescription = moveLabel
+                    customActions = PalettePlacement.Edge.entries.mapIndexed { i, edge ->
+                        CustomAccessibilityAction(edgeLabels[i]) {
+                            val (aw, ah, wh) = area.value
+                            save(PalettePlacement.toEdge(edge, current.value, wh.first, wh.second, aw, ah, margin)); true
+                        }
+                    } + CustomAccessibilityAction(resetLabel) { Prefs.putPalettePosition(landscape, ""); true }
+                }
+                .pointerInput(landscape) {
+                    detectTapGestures(onDoubleTap = { Prefs.putPalettePosition(landscape, "") })
+                }
+                .pointerInput(landscape) {
+                    detectDragGestures(
+                        onDragStart = { dragging = current.value },
+                        onDrag = { change, d ->
+                            change.consume()
+                            val (aw, ah, wh) = area.value
+                            val p = dragging ?: current.value
+                            dragging = PalettePlacement.clamp(PalettePlacement.Pos(p.x + d.x, p.y + d.y), wh.first, wh.second, aw, ah, margin)
+                        },
+                        onDragEnd = {
+                            val (aw, ah, wh) = area.value
+                            dragging?.let { save(PalettePlacement.dock(it, wh.first, wh.second, aw, ah, margin, margin * 2)) }
+                            dragging = null
+                        },
+                        onDragCancel = { dragging = null },
+                    )
+                }, contentAlignment = Alignment.Center) {
+                Icon(Icons.Outlined.DragIndicator, null, tint = c.text2, modifier = Modifier.size(22.dp))
+            }
+            Spacer(Modifier.weight(1f))
+            PaletteIcon(Icons.Outlined.ExpandLess, stringResource(R.string.palette_collapse), tag = "palette_collapse") { st.paletteCollapsed = true }
+        }
+        Column(Modifier.verticalScroll(rememberScrollState()).padding(start = 4.dp, end = 4.dp, bottom = 4.dp)) {
+            when (kind) {
+                PaletteKind.TEXT_SELECTION -> SelectionPalette(st, actions, hooks)
+                PaletteKind.TEXT_EDIT -> NativeTextPalette(st, actions)
+                PaletteKind.NEW_TEXT -> NewTextPalette(st, hooks)
+                PaletteKind.INLINE_TEXT -> InlinePalette(st, actions)
+                PaletteKind.OBJECT -> ObjectPalette(st, actions, hooks)
+                PaletteKind.PDF_IMAGE -> PdfImagePalette(st, actions, hooks)
+                PaletteKind.ANNOTATION -> AnnotationPalette(st, actions)
+            }
+        }
+    }
+}
+
+/** the collapsed menu: one round button at the left edge (draggable); a tap restores everything as it was */
+@Composable
+private fun BoxScope.CollapsedPalette(st: WsState, areaW: Float, areaH: Float, margin: Float) {
+    val c = LocalSignum.current
+    val density = LocalDensity.current
+    val d = with(density) { 48.dp.toPx() }
+    var pos by remember { mutableStateOf(PalettePlacement.Pos(margin, (areaH - d) / 2)) }
+    val shown = PalettePlacement.clamp(pos, d, d, areaW, areaH, margin)
+    val label = stringResource(R.string.palette_restore)
+    Box(Modifier.offset { IntOffset(shown.x.roundToInt(), shown.y.roundToInt()) }.size(48.dp)
+        .clip(CircleShape).background(PaletteSurface).border(1.dp, c.separator, CircleShape)
+        .semantics { contentDescription = label; role = Role.Button }
+        .pointerInput(Unit) {
+            detectDragGestures(onDrag = { change, dd ->
+                change.consume()
+                pos = PalettePlacement.clamp(PalettePlacement.Pos(pos.x + dd.x, pos.y + dd.y), d, d, areaW, areaH, margin)
+            }, onDragEnd = { pos = PalettePlacement.dock(pos, d, d, areaW, areaH, margin, margin * 2) })
+        }
+        .clickable { st.paletteCollapsed = false }
+        .testTag("palette_restore"), contentAlignment = Alignment.Center) {
+        Icon(Icons.Outlined.MoreHoriz, null, tint = c.accent, modifier = Modifier.size(24.dp))
+    }
+}
+
+private val PaletteSurface = Color(0xFF171717)
+
+/** an action: outline icon with its name under it; the name never wraps inside a word and never gets cut */
+@Composable
+private fun PaletteAction(icon: ImageVector, label: String, tag: String? = null, active: Boolean = false, enabled: Boolean = true,
+                          swatch: Int? = null, onClick: () -> Unit) {
+    val c = LocalSignum.current
+    val tint = when { !enabled -> c.muted; active -> c.accent; else -> c.text }
+    Column(
+        Modifier.sizeIn(minWidth = 56.dp, minHeight = 56.dp).clip(RoundedCornerShape(10.dp))
+            .then(if (active) Modifier.background(c.selectedFill) else Modifier)
+            .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
+            .semantics { selected = active }
+            .then(if (tag != null) Modifier.testTag(tag) else Modifier)
+            .padding(horizontal = 6.dp, vertical = 5.dp),
+        horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center,
+    ) {
+        Icon(icon, null, tint = tint, modifier = Modifier.size(22.dp))
+        if (swatch != null) Box(Modifier.padding(top = 2.dp).size(18.dp, 3.dp).clip(RoundedCornerShape(2.dp)).background(Color(swatch)))
+        Text(label, color = tint, style = MaterialTheme.typography.labelSmall, maxLines = 1, softWrap = false,
+            overflow = TextOverflow.Visible, modifier = Modifier.padding(top = 2.dp))
+    }
+}
+
+/** an icon-only control (format toggles): 48 dp, described for TalkBack */
+@Composable
+private fun PaletteIcon(icon: ImageVector, label: String, active: Boolean = false, tag: String? = null, enabled: Boolean = true, onClick: () -> Unit) {
+    val c = LocalSignum.current
+    Box(Modifier.size(48.dp).clip(RoundedCornerShape(10.dp))
+        .then(if (active) Modifier.background(c.selectedFill) else Modifier)
+        .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
+        .semantics { contentDescription = label; selected = active }
+        .then(if (tag != null) Modifier.testTag(tag) else Modifier), contentAlignment = Alignment.Center) {
+        Icon(icon, null, tint = when { !enabled -> c.muted; active -> c.accent; else -> c.text }, modifier = Modifier.size(22.dp))
+    }
+}
+
+@Composable
+private fun ColourDot(color: Int, label: String, onClick: () -> Unit) {
+    val c = LocalSignum.current
+    Box(Modifier.size(48.dp).clickable(role = Role.Button, onClick = onClick).semantics { contentDescription = label }
+        .padding(13.dp).clip(CircleShape).background(Color(color)).border(1.dp, c.text2, CircleShape).testTag("palette_colour"))
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun Actions(content: @Composable androidx.compose.foundation.layout.FlowRowScope.() -> Unit) {
+    FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(2.dp), content = content)
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun ColourChoices(selected: Int, onPick: (Int) -> Unit) {
+    FlowRow(Modifier.fillMaxWidth().padding(vertical = 2.dp)) { PaletteRow(selected, onPick) }
+}
+
+/** Cancel / Done at the end of a row of an editing state */
+@Composable
+private fun EndButtons(done: Boolean, onCancel: () -> Unit, onDone: () -> Unit) {
+    val c = LocalSignum.current
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End, verticalAlignment = Alignment.CenterVertically) {
+        PaletteIcon(Icons.Outlined.Close, stringResource(R.string.cancel), tag = "palette_cancel", onClick = onCancel)
+        Spacer(Modifier.width(6.dp))
+        Box(Modifier.size(48.dp).clip(RoundedCornerShape(10.dp)).background(if (done) c.accent else c.separator)
+            .clickable(enabled = done, role = Role.Button, onClick = onDone)
+            .semantics { contentDescription = App.str(R.string.done) }.testTag("palette_done"), contentAlignment = Alignment.Center) {
+            Icon(Icons.Outlined.Check, null, tint = if (done) Color(0xFF090909) else c.muted, modifier = Modifier.size(22.dp))
+        }
+    }
+}
+
+// ---------------------------------------------------------------- text selection (01, 04, 05, 06, 11 of the map)
+
+@Composable
+private fun SelectionPalette(st: WsState, actions: DocActions, hooks: PaletteHooks) {
+    val s = st.s
+    val ts = st.textSel ?: return
+    val canEdit = s.info?.canModify == true; val canAnnotate = s.info?.canAnnotate == true
+    val canCopy = s.info?.canCopy == true; val canPrint = s.info?.canPrint == true
+    when (st.paletteSub) {
+        "colour" -> {
+            Text(stringResource(R.string.sel_colour_scope), color = LocalSignum.current.text2, style = MaterialTheme.typography.bodySmall,
+                modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp))
+            ColourChoices(st.markColor) { st.markColor = it; st.markColorChosen = true; st.paletteSub = null }
+        }
+        "more" -> Actions {
+            if (canAnnotate) PaletteAction(Icons.Outlined.ChatBubbleOutline, stringResource(R.string.comment)) { st.dialog = Dlg.Comment(ts) }
+            if (canAnnotate) PaletteAction(Icons.Outlined.MoreHoriz, stringResource(R.string.dashed_underline),
+                swatch = st.markupColor(MarkupType.DASHED_UNDERLINE)) { actions.markSelection(ts, MarkupType.DASHED_UNDERLINE, null) }
+            if (canEdit) PaletteAction(Icons.Outlined.TextFields, stringResource(R.string.text_change_case)) { actions.editSelection(ts, caseOnly = true) }
+            if (canEdit) PaletteAction(Icons.Outlined.Backspace, stringResource(R.string.sel_erase_short)) { actions.eraseSelection(ts) }
+            if (canPrint) PaletteAction(Icons.Outlined.Print, stringResource(R.string.print_selection)) { actions.printSelection(ts) }
+            if (canCopy) PaletteAction(Icons.AutoMirrored.Outlined.VolumeUp,
+                stringResource(if (hooks.speaking) R.string.sel_stop_short else R.string.sel_read_short)) { hooks.speakSelection(ts) }
+            if (canCopy) PaletteAction(Icons.Outlined.Translate, stringResource(R.string.translate)) { hooks.translateSelection(ts) }
+        }
+        else -> Actions {
+            if (canEdit) PaletteAction(Icons.Outlined.Edit, stringResource(R.string.sel_edit_short), tag = "palette_edit") { actions.editSelection(ts) }
+            if (canCopy) PaletteAction(Icons.Outlined.ContentCopy, stringResource(R.string.sel_copy_short), tag = "palette_copy") { actions.copySelection(ts) }
+            if (canAnnotate) {
+                PaletteAction(Icons.Outlined.HighlightAlt, stringResource(R.string.highlight), tag = "palette_highlight",
+                    swatch = st.markupColor(MarkupType.HIGHLIGHT)) { actions.markSelection(ts, MarkupType.HIGHLIGHT, null) }
+                PaletteAction(Icons.Outlined.FormatUnderlined, stringResource(R.string.underline), tag = "palette_underline",
+                    swatch = st.markupColor(MarkupType.UNDERLINE)) { actions.markSelection(ts, MarkupType.UNDERLINE, null) }
+                PaletteAction(Icons.Outlined.FormatStrikethrough, stringResource(R.string.strikeout), tag = "palette_strike",
+                    swatch = st.markupColor(MarkupType.STRIKEOUT)) { actions.markSelection(ts, MarkupType.STRIKEOUT, null) }
+                ColourDot(st.markColor, stringResource(R.string.sel_colour)) { st.paletteSub = "colour" }
+            }
+            PaletteAction(Icons.Outlined.MoreHoriz, stringResource(R.string.more), tag = "palette_more") { st.paletteSub = "more" }
+        }
+    }
+}
+
+// ---------------------------------------------------------------- text of the PDF being edited (02, 03 of the map)
+
+@Composable
+private fun NativeTextPalette(st: WsState, actions: DocActions) {
+    val e = st.nativeEdit ?: return
+    val c = LocalSignum.current
+    val changed = e.text != e.original || e.family != null
+    if (st.paletteSub == "colour") {
+        ColourChoices(e.color ?: 0xFF000000.toInt()) { st.nativeEdit = e.copy(color = it); st.paletteSub = null }
+        return
+    }
+    if (e.canStyle) {
+        // original font of the document, or a chosen one — a compact switch, the font list only for "custom"
+        Row(Modifier.fillMaxWidth().padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+            val original = e.family == null
+            Text(stringResource(if (original) R.string.te_font_original else R.string.te_font_custom), color = c.accent,
+                style = MaterialTheme.typography.labelMedium, modifier = Modifier.weight(1f))
+            PaletteAction(Icons.Outlined.TextFields, stringResource(R.string.te_match_original), tag = "te_match_original", active = original) {
+                st.nativeEdit = if (original) e.copy(family = io.github.karlagathon.signumpdf.pdf.DocumentFonts.DEFAULT_ID)
+                    else e.copy(family = null, size = null, color = null)
+            }
+        }
+        if (e.family != null) {
+            Box(Modifier.fillMaxWidth().padding(horizontal = 4.dp)) { DocumentFontSelect(e.family) { f -> f?.let { st.nativeEdit = e.copy(family = it) } } }
+            val size = e.size ?: e.baseSize ?: 12f
+            Actions {
+                PaletteIcon(Icons.Outlined.FormatBold, stringResource(R.string.bold), active = e.bold, tag = "palette_bold") { st.nativeEdit = e.copy(bold = !e.bold) }
+                PaletteIcon(Icons.Outlined.FormatItalic, stringResource(R.string.text_italic), active = e.italic, tag = "palette_italic") { st.nativeEdit = e.copy(italic = !e.italic) }
+                PaletteIcon(Icons.Outlined.Remove, stringResource(R.string.smaller)) { st.nativeEdit = e.copy(size = (size - 1f).coerceAtLeast(4f)) }
+                Text(stringResource(R.string.te_pt, formatPt(size)), color = c.text, modifier = Modifier.align(Alignment.CenterVertically).padding(horizontal = 2.dp))
+                PaletteIcon(Icons.Outlined.Add, stringResource(R.string.larger)) { st.nativeEdit = e.copy(size = (size + 1f).coerceAtMost(200f)) }
+                ColourDot(e.color ?: 0xFF000000.toInt(), stringResource(R.string.sel_colour)) { st.paletteSub = "colour" }
+            }
+        }
+    } else Text(stringResource(R.string.native_style_limited), color = c.muted, style = MaterialTheme.typography.bodySmall,
+        modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp))
+    EndButtons(done = changed, onCancel = { actions.cancelNativeEdit() }, onDone = { actions.saveNativeEdit() })
+}
+
+// ---------------------------------------------------------------- new text
+
+@Composable
+private fun NewTextPalette(st: WsState, hooks: PaletteHooks) {
+    val draft = st.newTextDraft ?: return
+    val style = draft.style
+    val c = LocalSignum.current
+    if (st.paletteSub == "colour") {
+        ColourChoices(style.color) { st.newTextDraft = draft.copy(style = style.copy(color = it)); st.paletteSub = null }
+        return
+    }
+    Box(Modifier.fillMaxWidth().padding(horizontal = 4.dp)) {
+        DocumentFontSelect(style.familyId) { f -> f?.let { st.newTextDraft = draft.copy(style = style.copy(familyId = it)) } }
+    }
+    Actions {
+        PaletteIcon(Icons.Outlined.FormatBold, stringResource(R.string.bold), active = style.bold, tag = "palette_bold") {
+            st.newTextDraft = draft.copy(style = style.copy(bold = !style.bold)) }
+        PaletteIcon(Icons.Outlined.FormatItalic, stringResource(R.string.text_italic), active = style.italic, tag = "palette_italic") {
+            st.newTextDraft = draft.copy(style = style.copy(italic = !style.italic)) }
+        PaletteIcon(Icons.Outlined.FormatUnderlined, stringResource(R.string.underline), active = style.underline, tag = "palette_underline") {
+            st.newTextDraft = draft.copy(style = style.copy(underline = !style.underline)) }
+        PaletteIcon(Icons.Outlined.Remove, stringResource(R.string.smaller)) { st.newTextDraft = draft.copy(style = style.copy(size = (style.size - 1f).coerceAtLeast(6f))) }
+        Text(stringResource(R.string.te_pt, formatPt(style.size)), color = c.text, modifier = Modifier.align(Alignment.CenterVertically).padding(horizontal = 2.dp))
+        PaletteIcon(Icons.Outlined.Add, stringResource(R.string.larger)) { st.newTextDraft = draft.copy(style = style.copy(size = (style.size + 1f).coerceAtMost(48f))) }
+        ColourDot(style.color, stringResource(R.string.sel_colour)) { st.paletteSub = "colour" }
+    }
+    draft.dateHint?.let { hint ->
+        val (date, time, both) = hint.suggestions(java.util.Date(), androidx.compose.ui.platform.LocalConfiguration.current.locales[0].language)
+        Actions {
+            listOf(date, time, both).forEach { v ->
+                Text(v, color = c.text, modifier = Modifier.sizeIn(minHeight = 48.dp).clip(RoundedCornerShape(10.dp))
+                    .clickable { st.newTextDraft = draft.copy(text = v) }.padding(horizontal = 10.dp, vertical = 14.dp))
+            }
+        }
+    }
+    EndButtons(done = draft.text.isNotBlank(), onCancel = hooks.cancelNewText, onDone = hooks.finishNewText)
+}
+
+// ---------------------------------------------------------------- an existing line edited in place (older path)
+
+@Composable
+private fun InlinePalette(st: WsState, actions: DocActions) {
+    val e = st.inlineEdit ?: return
+    if (st.paletteSub == "colour") {
+        ColourChoices(e.color ?: 0xFF000000.toInt()) { st.inlineEdit = e.copy(color = it); st.paletteSub = null }
+        return
+    }
+    Actions {
+        PaletteIcon(Icons.Outlined.FormatBold, stringResource(R.string.bold), active = e.bold, tag = "palette_bold") { st.inlineEdit = e.copy(bold = !e.bold) }
+        PaletteIcon(Icons.Outlined.Remove, stringResource(R.string.smaller)) { st.inlineEdit = e.copy(sizeFactor = (e.sizeFactor - 0.1f).coerceAtLeast(0.4f)) }
+        PaletteIcon(Icons.Outlined.Add, stringResource(R.string.larger)) { st.inlineEdit = e.copy(sizeFactor = (e.sizeFactor + 0.1f).coerceAtMost(4f)) }
+        ColourDot(e.color ?: 0xFF000000.toInt(), stringResource(R.string.sel_colour)) { st.paletteSub = "colour" }
+        PaletteIcon(Icons.Outlined.Delete, stringResource(R.string.delete)) { st.inlineEdit = e.copy(text = ""); actions.applyInline() }
+    }
+    EndButtons(done = true, onCancel = { st.inlineEdit = null }, onDone = { actions.applyInline() })
+}
+
+// ---------------------------------------------------------------- added object: image / logo, signature, stamp, shape, text box
+
+@Composable
+private fun ObjectPalette(st: WsState, actions: DocActions, hooks: PaletteHooks) {
+    val s = st.s
+    val sel = st.selectedOverlay() ?: return
+    val shape = sel.kind in setOf(OverlayKind.RECT, OverlayKind.ELLIPSE, OverlayKind.LINE, OverlayKind.ARROW, OverlayKind.TRIANGLE, OverlayKind.INK, OverlayKind.TEXT)
+    when (st.paletteSub) {
+        "colour" -> { ColourChoices((sel.color and 0x00FFFFFF) or (0xFF shl 24)) { col ->
+            st.update(sel.copy(color = (col and 0x00FFFFFF) or (sel.color and 0xFF000000.toInt()))); st.paletteSub = null } }
+        "more" -> Actions {
+            if (sel.kind != OverlayKind.REDACT) PaletteAction(Icons.Outlined.Pages, stringResource(R.string.copy_to_pages)) { st.dialog = Dlg.CopyPages(sel) }
+            PaletteAction(Icons.Outlined.FlipToFront, stringResource(R.string.bring_front)) { s.setOverlays(s.current.overlays.filter { it.id != sel.id } + sel) }
+            PaletteAction(Icons.Outlined.FlipToBack, stringResource(R.string.send_back)) { s.setOverlays(listOf(sel) + s.current.overlays.filter { it.id != sel.id }) }
+            PaletteAction(Icons.Outlined.OpenWith, stringResource(R.string.precision), active = st.precisionOpen, tag = "precision_toggle") { st.precisionOpen = !st.precisionOpen }
+            if (sel.kind == OverlayKind.IMAGE) {
+                PaletteAction(Icons.Outlined.Flip, stringResource(R.string.flip_horizontal)) { actions.flipImage(sel, true) }
+                PaletteAction(Icons.Outlined.SwapVert, stringResource(R.string.flip_vertical)) { actions.flipImage(sel, false) }
+            }
+            if (sel.kind == OverlayKind.WHITEOUT) PaletteAction(Icons.Outlined.DeleteForever, stringResource(R.string.erase_real)) { actions.eraseArea(sel) }
+            if (shape && sel.kind != OverlayKind.TEXT) listOf(1f, 2f, 4f, 8f).forEach { wd ->
+                PaletteAction(Icons.Outlined.Remove, "${wd.toInt()} pt", active = sel.strokeWidth == wd) { st.update(sel.copy(strokeWidth = wd)) }
+            }
+        }
+        else -> Actions {
+            if (sel.kind in SYMBOL_KINDS) PaletteAction(Icons.Outlined.Tune, stringResource(R.string.properties)) { hooks.openSymbolPanel(sel.id) }
+            else PaletteAction(Icons.Outlined.Tune, stringResource(R.string.properties)) { st.dialog = Dlg.Props(sel) }
+            if (sel.kind == OverlayKind.IMAGE) PaletteAction(Icons.Outlined.FindReplace, stringResource(R.string.replace_image)) {
+                actions.replaceTarget = sel; actions.replaceNative = null; hooks.replaceImage() }
+            PaletteAction(Icons.Outlined.FilterNone, stringResource(R.string.duplicate)) {
+                val g = s.geoms.getOrNull(sel.page)
+                val copy = sel.copy(id = newId(), cx = sel.cx + 12, cy = sel.cy + 12, points = sel.points.map { it + 12f })
+                st.add(if (g == null) copy else PageBounds.keepInside(copy, null, g))
+            }
+            PaletteAction(Icons.Outlined.ContentCopy, stringResource(R.string.copy)) { OverlayClipboard.item = sel; App.toast(App.str(R.string.copied)) }
+            if (shape) ColourDot((sel.color and 0x00FFFFFF) or (0xFF shl 24), stringResource(R.string.sel_colour)) { st.paletteSub = "colour" }
+            PaletteAction(Icons.Outlined.Delete, stringResource(R.string.delete), tag = "palette_delete") { st.remove(sel.id) }
+            PaletteAction(Icons.Outlined.MoreHoriz, stringResource(R.string.more), tag = "palette_more") { st.paletteSub = "more" }
+        }
+    }
+    EndButtons(done = true, onCancel = hooks.closeObject, onDone = {
+        if (sel.kind == OverlayKind.WHITEOUT) actions.flattenCover(sel) else hooks.closeObject()
+    })
+}
+
+// ---------------------------------------------------------------- an image that is part of the PDF
+
+@Composable
+private fun PdfImagePalette(st: WsState, actions: DocActions, hooks: PaletteHooks) {
+    val s = st.s
+    val n = st.nativeSel ?: return
+    val editable = n.graphic == null && s.info?.canModify == true
+    if (st.paletteSub == "opacity") {
+        Actions { listOf(75, 50, 25).forEach { pct -> PaletteAction(Icons.Outlined.Opacity, "$pct %") { st.paletteSub = null; actions.editNativeImage(n, opacity = pct / 100f) } } }
+        return
+    }
+    Actions {
+        if (editable) PaletteAction(Icons.Outlined.FindReplace, stringResource(R.string.replace_image)) {
+            actions.replaceNative = n; actions.replaceTarget = null; hooks.replaceImage() }
+        if (editable) PaletteAction(Icons.Outlined.Flip, stringResource(R.string.flip_horizontal)) { actions.editNativeImage(n, flipH = true) }
+        if (editable) PaletteAction(Icons.Outlined.SwapVert, stringResource(R.string.flip_vertical)) { actions.editNativeImage(n, flipV = true) }
+        if (editable) PaletteAction(Icons.Outlined.Opacity, stringResource(R.string.opacity)) { st.paletteSub = "opacity" }
+        PaletteAction(Icons.Outlined.Print, stringResource(R.string.print_selection)) { actions.printSelection(n.page, n.bounds) }
+        // a white box only hides it visually; Delete removes the image from the PDF
+        PaletteAction(Icons.Outlined.AutoFixNormal, stringResource(R.string.cover_white)) {
+            val b = n.bounds; st.nativeSel = null
+            st.add(Overlay(newId(), OverlayKind.WHITEOUT, n.page, (b.left + b.right) / 2, (b.top + b.bottom) / 2, b.width + 2f, b.height + 2f,
+                color = 0xFFFFFFFF.toInt(), lockAspect = false))
+        }
+        PaletteAction(Icons.Outlined.Delete, stringResource(R.string.delete), tag = "palette_delete") { actions.applyNativeImage(n, delete = true) }
+    }
+    EndButtons(done = true, onCancel = { st.nativeSel = null }, onDone = { actions.applyNativeImage(n, delete = false) })
+}
+
+// ---------------------------------------------------------------- an annotation already in the PDF
+
+@Composable
+private fun AnnotationPalette(st: WsState, actions: DocActions) {
+    val s = st.s
+    val (pg, an) = st.annotSel ?: return
+    Text(stringResource(R.string.annot_selected, annotName(an.subtype)), color = LocalSignum.current.text2,
+        style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp))
+    Actions {
+        if (s.info?.canAnnotate == true && an.subtype in setOf("Text", "FreeText", "Highlight", "Underline", "StrikeOut", "Squiggly", "Square", "Circle", "Ink", "Stamp"))
+            PaletteAction(Icons.Outlined.Edit, stringResource(R.string.note_edit)) { st.dialog = Dlg.NoteView(pg, an) }
+        if (s.info?.canAnnotate == true) PaletteAction(Icons.Outlined.Delete, stringResource(R.string.remove), tag = "palette_delete") { actions.deleteAnnotation(pg, an) }
+    }
+    EndButtons(done = false, onCancel = { st.annotSel = null }, onDone = {})
+}
+
+@Suppress("unused")
+private fun divider() = HorizontalDivider()

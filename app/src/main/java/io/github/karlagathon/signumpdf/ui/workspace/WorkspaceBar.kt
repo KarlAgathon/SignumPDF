@@ -149,7 +149,8 @@ internal fun WorkspaceBottomBar(st: WsState, actions: DocActions, listState: Laz
                 SpeedDialButton(Icons.Outlined.Share, stringResource(R.string.share), Modifier.weight(1f).testTag("doc_bar_share")) { actions.shareChecked() }
                 SpeedDialButton(Icons.Outlined.MoreHoriz, stringResource(R.string.more), Modifier.weight(1f).testTag("viewer_document_options")) { st.sheet = true }
             }
-        } else Row(verticalAlignment = Alignment.CenterVertically) {
+        } else if (paletteKind(st) == null) Row(verticalAlignment = Alignment.CenterVertically) {
+            // 1.3.7 beta: selections and edits use the floating menu (FloatingPalette) instead of this bar
             if (st.formEditMode) {
                 ToolButton(Icons.Outlined.Check, stringResource(R.string.done), {
                     st.formEditMode = false; st.formSel = null; st.formLive = null; st.formAdd = null; st.precisionOpen = false

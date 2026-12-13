@@ -1574,4 +1574,13 @@
     <string name="scan_id_front" formatted="false">Etupuoli</string>
     <string name="scan_id_rear" formatted="false">Takapuoli</string>
     <string name="scan_id_print_size" formatted="false">Prosentti määrää tulostettavan kortin koon. Valitse tulostuksessa todellinen koko tai 100 % ja poista sovitus sivulle.</string>
+    <string name="palette_handle">Siirrä valikkoa</string>
+    <string name="palette_collapse">Pienennä valikko</string>
+    <string name="palette_restore">Näytä valikko</string>
+    <string name="palette_reset">Palauta valikko valinnan viereen</string>
+    <string name="palette_dock_left">Siirrä valikko vasempaan reunaan</string>
+    <string name="palette_dock_right">Siirrä valikko oikeaan reunaan</string>
+    <string name="palette_dock_top">Siirrä valikko yläreunaan</string>
+    <string name="palette_dock_bottom">Siirrä valikko alareunaan</string>
+    <string name="palette_format">Muotoilu</string>
 </resources>

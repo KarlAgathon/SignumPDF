@@ -1574,4 +1574,13 @@
     <string name="scan_id_front" formatted="false">Spredaj</string>
     <string name="scan_id_rear" formatted="false">Zadaj</string>
     <string name="scan_id_print_size" formatted="false">Odstotek določa velikost kartice pri tiskanju. Izberite dejansko velikost ali 100 % in izklopite prilagajanje strani.</string>
+    <string name="palette_handle">Premakni meni</string>
+    <string name="palette_collapse">Pomanjšaj meni</string>
+    <string name="palette_restore">Prikaži meni</string>
+    <string name="palette_reset">Vrni meni ob izbor</string>
+    <string name="palette_dock_left">Premakni meni ob levi rob</string>
+    <string name="palette_dock_right">Premakni meni ob desni rob</string>
+    <string name="palette_dock_top">Premakni meni ob zgornji rob</string>
+    <string name="palette_dock_bottom">Premakni meni ob spodnji rob</string>
+    <string name="palette_format">Oblikovanje</string>
 </resources>

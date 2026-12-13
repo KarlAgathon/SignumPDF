@@ -22,6 +22,8 @@ import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isPopup
 import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.tom_roush.pdfbox.pdmodel.PDDocument
@@ -119,7 +121,7 @@ class InteractionTest {
         waitMenu()
         shot("30_selection_menu")
         val before = s.current.rev.name
-        rule.onNodeWithContentDescription("Highlight").performClick()
+        rule.onNodeWithTag("palette_highlight").performClick()
         waitRev(id, before)
         rule.waitUntil(20_000) { s.renderer?.file == s.current.rev }
         // what the user sees: highlight-yellow pixels in a real screenshot of the app
@@ -156,7 +158,7 @@ class InteractionTest {
         waitMenu()
         val s = Sessions.get(id)!!
         val before = s.current.rev.name
-        rule.onNodeWithContentDescription("Underline").performClick()
+        rule.onNodeWithTag("palette_underline").performClick()
         waitRev(id, before)
         PdfEngine.withDoc(s.current.rev) { d -> assertEquals("Underline", d.getPage(0).annotations.single().subtype) }
         ui { Sessions.close(id); App.home() }
@@ -185,7 +187,8 @@ class InteractionTest {
         val before = s.current.rev.name
         // 1.2.2: the selected text is edited directly on the page; Done writes it with the original font
         rule.onNodeWithTag("native_text_on_page").assertExists()
-        rule.onNodeWithText("Done").performClick()
+        shot("33a_format_palette")
+        rule.onNodeWithTag("palette_done").performClick()
         waitRev(id, before)
         val t = PdfEngine.withDoc(s.current.rev) { PDFTextStripper().getText(it) }
         assertTrue(t, t.contains("Changed third line")); assertFalse(t.contains("Editable"))
@@ -218,6 +221,7 @@ class InteractionTest {
         longPressDrag(Offset(90f * k, lineY(2) * k), Offset(90f * k, lineY(2) * k))
         waitMenu()
         val before = s.current.rev.name
+        rule.onNodeWithTag("palette_more").performClick()
         rule.onNodeWithText("Erase").performClick()
         waitRev(id, before)
         val t = PdfEngine.withDoc(s.current.rev) { PDFTextStripper().getText(it) }
@@ -266,5 +270,51 @@ class InteractionTest {
         assertEquals(o0.cx + 100f, o1.cx, 15f); assertEquals(o0.cy + 50f, o1.cy, 15f)
         shot("34_signature_pinched")
         ui { Sessions.close(id); App.home() }
+    }
+
+    /** 1.3.7 beta: the floating edit menu — next to the selection, moved by its handle, kept, collapsed and restored */
+    @Test fun h_floatingPaletteMovesCollapsesAndRestores() {
+        val id = open(WsMode.EDIT)
+        val k = scale()
+        try {
+            io.github.karlagathon.signumpdf.data.Prefs.putPalettePosition(false, "")
+            longPressDrag(Offset(80f * k, lineY(1) * k), Offset(250f * k, lineY(1) * k))
+            waitMenu()
+            val palette = rule.onNodeWithTag("floating_palette")
+            palette.assertExists()
+            shot("60_palette_text_selection")
+            // fully on screen and away from the bottom edge (not a bottom bar)
+            val root = rule.onRoot().fetchSemanticsNode().boundsInRoot
+            val b0 = palette.fetchSemanticsNode().boundsInRoot
+            assertTrue("inside the screen: $b0 in $root", b0.left >= root.left && b0.right <= root.right && b0.top >= root.top && b0.bottom <= root.bottom)
+            // every action is at least 48 dp
+            val min = 48f * ctx.resources.displayMetrics.density - 1f
+            listOf("palette_copy", "palette_highlight", "palette_more", "palette_handle", "palette_collapse").forEach { tag ->
+                val r = rule.onNodeWithTag(tag).fetchSemanticsNode().boundsInRoot
+                assertTrue("$tag is ${r.width} x ${r.height}", r.width >= min && r.height >= min)
+            }
+            // drag by the handle: the menu follows and the place is remembered
+            rule.onNodeWithTag("palette_handle").performTouchInput { down(center); moveBy(Offset(0f, 300f)); moveBy(Offset(-200f, 200f)); up() }
+            rule.waitForIdle()
+            val b1 = palette.fetchSemanticsNode().boundsInRoot
+            assertTrue("moved: $b0 -> $b1", kotlin.math.abs(b1.top - b0.top) > 100f || kotlin.math.abs(b1.left - b0.left) > 100f)
+            assertTrue("position stored", io.github.karlagathon.signumpdf.data.Prefs.palettePortrait.isNotEmpty())
+            shot("61_palette_moved")
+            // submenu, then collapse to the edge button, then restore the same submenu
+            rule.onNodeWithTag("palette_more").performClick()
+            rule.onNodeWithText("Erase").assertExists()
+            rule.onNodeWithTag("palette_collapse").performClick()
+            rule.onNodeWithTag("floating_palette").assertDoesNotExist()
+            rule.onNodeWithTag("palette_restore").assertExists()
+            shot("62_palette_collapsed")
+            rule.onNodeWithTag("palette_restore").performClick()
+            rule.onNodeWithText("Erase").assertExists()
+            shot("63_palette_restored_more")
+            // no bottom edit bar while the menu is open
+            assertTrue(rule.onAllNodesWithTag("document_speed_dial").fetchSemanticsNodes().isEmpty())
+        } finally {
+            io.github.karlagathon.signumpdf.data.Prefs.putPalettePosition(false, "")
+            ui { Sessions.close(id); App.home() }
+        }
     }
 }

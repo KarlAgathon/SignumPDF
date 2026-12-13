@@ -1574,4 +1574,13 @@
     <string name="scan_id_front" formatted="false">Prednja</string>
     <string name="scan_id_rear" formatted="false">Stražnja</string>
     <string name="scan_id_print_size" formatted="false">Postotak određuje veličinu kartice pri ispisu. Odaberi stvarnu veličinu ili 100% i isključi prilagodbu stranici.</string>
+    <string name="palette_handle">Pomakni izbornik</string>
+    <string name="palette_collapse">Smanji izbornik</string>
+    <string name="palette_restore">Prikaži izbornik</string>
+    <string name="palette_reset">Vrati izbornik uz odabir</string>
+    <string name="palette_dock_left">Pomakni izbornik uz lijevi rub</string>
+    <string name="palette_dock_right">Pomakni izbornik uz desni rub</string>
+    <string name="palette_dock_top">Pomakni izbornik uz gornji rub</string>
+    <string name="palette_dock_bottom">Pomakni izbornik uz donji rub</string>
+    <string name="palette_format">Oblikovanje</string>
 </resources>

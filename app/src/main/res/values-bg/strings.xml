@@ -1574,4 +1574,13 @@
     <string name="scan_id_front" formatted="false">Лице</string>
     <string name="scan_id_rear" formatted="false">Гръб</string>
     <string name="scan_id_print_size" formatted="false">Процентът определя размера на отпечатаната карта. Изберете действителен размер или 100% и изключете побирането в страницата.</string>
+    <string name="palette_handle">Преместване на менюто</string>
+    <string name="palette_collapse">Минимизиране на менюто</string>
+    <string name="palette_restore">Показване на менюто</string>
+    <string name="palette_reset">Връщане на менюто до избраното</string>
+    <string name="palette_dock_left">Менюто до левия край</string>
+    <string name="palette_dock_right">Менюто до десния край</string>
+    <string name="palette_dock_top">Менюто до горния край</string>
+    <string name="palette_dock_bottom">Менюто до долния край</string>
+    <string name="palette_format">Форматиране</string>
 </resources>

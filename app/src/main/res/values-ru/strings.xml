@@ -1574,4 +1574,13 @@
     <string name="scan_id_front" formatted="false">Лицевая</string>
     <string name="scan_id_rear" formatted="false">Оборотная</string>
     <string name="scan_id_print_size" formatted="false">Процент задаёт размер карты при печати. Выберите фактический размер или 100 % и отключите подгонку под страницу.</string>
+    <string name="palette_handle">Переместить меню</string>
+    <string name="palette_collapse">Свернуть меню</string>
+    <string name="palette_restore">Показать меню</string>
+    <string name="palette_reset">Вернуть меню к выделению</string>
+    <string name="palette_dock_left">Переместить меню к левому краю</string>
+    <string name="palette_dock_right">Переместить меню к правому краю</string>
+    <string name="palette_dock_top">Переместить меню к верхнему краю</string>
+    <string name="palette_dock_bottom">Переместить меню к нижнему краю</string>
+    <string name="palette_format">Формат</string>
 </resources>

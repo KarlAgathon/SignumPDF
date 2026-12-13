@@ -1574,4 +1574,13 @@
     <string name="scan_id_front" formatted="false">Forside</string>
     <string name="scan_id_rear" formatted="false">Bagside</string>
     <string name="scan_id_print_size" formatted="false">Procenten angiver kortets størrelse på udskriften. Vælg faktisk størrelse eller 100 %, og slå tilpasning til siden fra.</string>
+    <string name="palette_handle">Flyt menu</string>
+    <string name="palette_collapse">Minimer menu</string>
+    <string name="palette_restore">Vis menu</string>
+    <string name="palette_reset">Sæt menuen tilbage ved markeringen</string>
+    <string name="palette_dock_left">Flyt menuen til venstre kant</string>
+    <string name="palette_dock_right">Flyt menuen til højre kant</string>
+    <string name="palette_dock_top">Flyt menuen til øverste kant</string>
+    <string name="palette_dock_bottom">Flyt menuen til nederste kant</string>
+    <string name="palette_format">Formatering</string>
 </resources>

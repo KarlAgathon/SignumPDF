@@ -150,6 +150,11 @@ class WsState(val s: DocumentSession, initialMode: WsMode) {
     var annotSel by mutableStateOf<Pair<Int, io.github.karlagathon.signumpdf.pdf.AnnotHit>?>(null)
     var pendingPlace by mutableStateOf<Overlay?>(null)
     var textSel by mutableStateOf<TextSel?>(null)
+    /** 1.3.7 beta floating edit menu: collapsed into the edge button, the open submenu ("colour", "more", ...) */
+    var paletteCollapsed by mutableStateOf(false)
+    var paletteSub by mutableStateOf<String?>(null)
+    /** where each visible page is on screen: top-left in root pixels and pixels per PDF point */
+    val pagePlacement = mutableStateMapOf<Int, Pair<androidx.compose.ui.geometry.Offset, Float>>()
     var selAnchor = 0
     var selAnchorEnd = 0
     var selDragging by mutableStateOf(false)

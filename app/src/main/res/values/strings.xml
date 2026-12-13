@@ -1575,4 +1575,13 @@
     <string name="scan_id_front" formatted="false">Front</string>
     <string name="scan_id_rear" formatted="false">Back</string>
     <string name="scan_id_print_size" formatted="false">The percentage sets the printed card size. In the print dialog, choose Actual size or 100% and turn off Fit to page.</string>
+    <string name="palette_handle">Move menu</string>
+    <string name="palette_collapse">Minimize menu</string>
+    <string name="palette_restore">Show menu</string>
+    <string name="palette_reset">Put the menu back next to the selection</string>
+    <string name="palette_dock_left">Move the menu to the left edge</string>
+    <string name="palette_dock_right">Move the menu to the right edge</string>
+    <string name="palette_dock_top">Move the menu to the top edge</string>
+    <string name="palette_dock_bottom">Move the menu to the bottom edge</string>
+    <string name="palette_format">Format</string>
 </resources>

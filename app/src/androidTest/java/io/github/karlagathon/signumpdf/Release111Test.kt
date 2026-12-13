@@ -1104,7 +1104,7 @@ class Release111Test {
             rule.onNodeWithTag("new_text_on_page").performClick()
             rule.onNodeWithTag("new_text_on_page").performTextInput("Čaša Љубав Straße")
             assertTrue(session.current.overlays.isEmpty())
-            rule.onNodeWithText("Done").performClick()
+            rule.onNodeWithTag("palette_done").performClick()
             rule.waitUntil(20_000) { session.current.overlays.any { it.text == "Čaša Љубав Straße" } }
             val overlay = session.current.overlays.single { it.text == "Čaša Љубав Straße" }
             assertEquals("pt-sans", overlay.fontFamilyId)
@@ -1138,7 +1138,7 @@ class Release111Test {
             rule.onNodeWithTag("new_text_on_page").performClick()
             rule.onNodeWithTag("new_text_on_page").performTextInput("Uncommitted")
             assertTrue(session.current.overlays.isEmpty())
-            rule.onNodeWithText("Cancel").performScrollTo().performClick()
+            rule.onNodeWithTag("palette_cancel").performClick()
             assertTrue(session.current.overlays.isEmpty())
         } finally {
             ui { Sessions.close(id); App.home() }

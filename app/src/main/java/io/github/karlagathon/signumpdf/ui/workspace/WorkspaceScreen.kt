@@ -750,11 +750,9 @@ fun WorkspaceScreen(scr: Screen.Workspace, st: WsState) {
             if (st.sfRun == null) textKeyboard?.hide()
             return
         }
-        if (st.newTextDraft != null) { finishNewText(); return }
-        st.nativeEdit?.let { e ->
-            if (e.text == e.original && e.family == null) actions.cancelNativeEdit() else actions.saveNativeEdit()
-            return
-        }
+        // 1.3.7 beta: while text is typed a tap on the page collapses the floating menu — it never saves or discards;
+        // Done / Cancel in the menu end the edit
+        if (st.newTextDraft != null || st.nativeEdit != null || st.inlineEdit != null) { st.paletteCollapsed = true; st.paletteSub = null; return }
         if (st.smartPick != null) { st.smartPick = null; return }
         if (st.smartTap) {
             // a real form field starts the continuous run; any other place keeps Smart Fill on for the next tap
@@ -1004,7 +1002,11 @@ fun WorkspaceScreen(scr: Screen.Workspace, st: WsState) {
 
 
     BackHandler {
+        val palette = paletteKind(st)
         when {
+            // 1.3.7 beta: Back first closes a submenu of the floating menu, then collapses it while text is typed
+            palette != null && st.paletteSub != null -> st.paletteSub = null
+            palette != null && palette.editing && !st.paletteCollapsed -> st.paletteCollapsed = true
             st.choicePick != null -> st.choicePick = null
             // Back first closes the keyboard of a form field: the typed value is kept (item 22)
             st.fieldEdit != null -> { commitFieldEdit(); textKeyboard?.hide() }
@@ -1213,39 +1215,9 @@ fun WorkspaceScreen(scr: Screen.Workspace, st: WsState) {
                             placingNewText = st.newTextStyle != null,
                             selectEnabled = !st.placingText && (st.tool == Tool.SELECT || st.tool == Tool.SELECT_TEXT) && st.mode != WsMode.REDACT && st.pendingPlace == null,
                             dragSelect = st.tool == Tool.SELECT_TEXT,
-                            selMenu = st.textSel?.takeIf { it.page == i && !st.selDragging && st.dialog == null && !st.sheet }?.let { ts ->
-                                {
-                                    SelectionMenu(
-                                        color = st.markColor, colorFor = { t -> st.markupColor(t) }, canEdit = s.info?.canModify == true,
-                                        canAnnotate = s.info?.canAnnotate == true,
-                                        canCopy = s.info?.canCopy == true, canPrint = s.info?.canPrint == true, speaking = speaking,
-                                        onComment = { st.dialog = Dlg.Comment(ts) },
-                                        onHighlight = { actions.markSelection(ts, MarkupType.HIGHLIGHT, null) },
-                                        onUnderline = { actions.markSelection(ts, MarkupType.UNDERLINE, null) },
-                                        onDashedUnderline = { actions.markSelection(ts, MarkupType.DASHED_UNDERLINE, null) },
-                                        onPrint = { actions.printSelection(ts) },
-                                        onStrike = { actions.markSelection(ts, MarkupType.STRIKEOUT, null) },
-                                        onColor = { st.markColor = it; st.markColorChosen = true },
-                                        onEdit = { actions.editSelection(ts) },
-                                        onCase = { actions.editSelection(ts, caseOnly = true) },
-                                        onErase = { actions.eraseSelection(ts) },
-                                        onCopy = { actions.copySelection(ts) },
-                                        onSpeak = speak@{
-                                            if (!actions.redactionGate() || s.info?.canCopy != true) return@speak
-                                            if (speaking) speaker.value.stop()
-                                            else {
-                                                val t = st.scans[st.scanKey(ts.page)]?.let { sc -> selectionText(sc, ts) }.orEmpty()
-                                                if (t.isBlank()) App.toast(App.str(R.string.tts_nothing)) else { App.toast(App.str(R.string.tts_starting)); speaker.value.speak(t) }
-                                            }
-                                        },
-                                        onTranslate = translate@{
-                                            if (!actions.redactionGate() || s.info?.canCopy != true) return@translate
-                                            val t = st.scans[st.scanKey(ts.page)]?.let { sc -> selectionText(sc, ts) }.orEmpty()
-                                            if (t.isBlank()) App.toast(App.str(R.string.tts_nothing)) else { st.textSel = null; st.dialog = Dlg.TranslatePick(t) }
-                                        },
-                                    )
-                                }
-                            },
+                            // 1.3.7 beta: the text-selection commands live in the floating menu (FloatingPalette)
+                            selMenu = null,
+                            onPlaced = { page, origin, scale -> st.pagePlacement[page] = origin to scale },
                         )
                     }
                 }
@@ -1254,6 +1226,26 @@ fun WorkspaceScreen(scr: Screen.Workspace, st: WsState) {
                 widgetByKey = { widgetByKey(it) }, commitField = { w, ch -> commitField(w, ch) }, runStep = { runStep(it) },
                 revealField = { revealField(it) }, endFill = { endFill() }, smartChoice = { p, ch -> smartChoice(p, ch) },
                 formMove = { w, r -> formMove(w, r) },
+            ))
+            if (!fullScreen) FloatingPalette(st, actions, PaletteHooks(
+                speaking = speaking,
+                speakSelection = speak@{ ts ->
+                    if (!actions.redactionGate() || s.info?.canCopy != true) return@speak
+                    if (speaking) speaker.value.stop()
+                    else {
+                        val t = st.scans[st.scanKey(ts.page)]?.let { sc -> selectionText(sc, ts) }.orEmpty()
+                        if (t.isBlank()) App.toast(App.str(R.string.tts_nothing)) else { App.toast(App.str(R.string.tts_starting)); speaker.value.speak(t) }
+                    }
+                },
+                translateSelection = translate@{ ts ->
+                    if (!actions.redactionGate() || s.info?.canCopy != true) return@translate
+                    val t = st.scans[st.scanKey(ts.page)]?.let { sc -> selectionText(sc, ts) }.orEmpty()
+                    if (t.isBlank()) App.toast(App.str(R.string.tts_nothing)) else { st.textSel = null; st.dialog = Dlg.TranslatePick(t) }
+                },
+                finishNewText = ::finishNewText, cancelNewText = ::cancelNewText,
+                replaceImage = { replacePick.launch("image/*") },
+                openSymbolPanel = { symbolPanel = it },
+                closeObject = { st.selected = null; st.tool = Tool.SELECT; showEditingTools = false; st.precisionOpen = false },
             ))
             // page indicator
             if (fullScreen) {
