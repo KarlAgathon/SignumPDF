@@ -114,6 +114,8 @@ import kotlin.math.min
 
 internal data class CaptureOutline(val corners: FloatArray, val aspect: Float, val kind: ScanKind, val time: Long)
 
+private const val DIGITAL_CARD_ZOOM = false
+
 /**
  * Signum's own scanner camera: live page-edge detection, auto capture when the picture is steady, modes
  * (whiteboard, book, document, ID card, business card), flash, gallery and a running page count.
@@ -529,7 +531,10 @@ internal fun CameraScan(
                                             var adjustingZoom = false
                                             val activeCamera = camera.value
                                             val zoom = activeCamera?.cameraInfo?.zoomState?.value
-                                            if (!cardZoomApplied && frameKind.idDocument && autoNow.value && !capturing &&
+                                            // beta.21 (owner ID test vs Adobe 14.12.2026: soft, little resolution): no digital zoom
+                                            // any more — it made people hold the phone far away, so fewer real sensor pixels
+                                            // fell on the card. Instead the card has to be big in the frame ("move closer").
+                                            if (DIGITAL_CARD_ZOOM && !cardZoomApplied && frameKind.idDocument && autoNow.value && !capturing &&
                                                 !cardBackNow.value && gate.ready && q != null && !detection.ambiguous && zoom != null) {
                                                 val left = (0..3).minOf { q[it * 2] }
                                                 val right = (0..3).maxOf { q[it * 2] }
@@ -551,8 +556,7 @@ internal fun CameraScan(
                                             // blocking it (the picture is checked again, and the review offers a retake).
                                             steadySince = if (gate.ready && q != null) (if (steadySince == 0L) now else steadySince) else 0L
                                             val cardWidth = q?.let { (0..3).maxOf { i -> it[i * 2] } - (0..3).minOf { i -> it[i * 2] } } ?: 1f
-                                            val tooSmall = frameKind.idDocument && q != null && cardWidth < .40f &&
-                                                (cardZoomApplied || (zoom?.maxZoomRatio ?: 1f) < 1.15f)
+                                            val tooSmall = frameKind.idDocument && q != null && cardWidth < .55f
                                             // beta.12 (owner screenshot 14.12.2026: an outline on the table, no card): an ID
                                             // card / passport outline must have the document's shape before it can be captured
                                             val wrongShape = (frameKind.idDocument || frameKind == ScanKind.DOCUMENT) && q != null && run {

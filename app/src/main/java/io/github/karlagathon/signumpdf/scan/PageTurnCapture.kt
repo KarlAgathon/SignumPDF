@@ -48,7 +48,8 @@ internal class PageTurnCapture {
         val r = correlation(scene, previous)
         val layoutDifferent = r != null && r < 0.55
         duplicateOf = history.indexOfFirst { old -> old.size == scene.size && (correlation(scene, old) ?: 0.0) > 0.92 &&
-            scene.indices.sumOf { abs(scene[it] - old[it]) } < scene.size * 4 }.let { if (it < 0) 0 else it + 1 }
+            scene.indices.sumOf { abs(scene[it] - old[it]) } < scene.size * 2 &&
+            scene.indices.count { abs(scene[it] - old[it]) > 18 } * 40 < scene.size }.let { if (it < 0) 0 else it + 1 }
         val clearlyDifferent = changed * 3 >= scene.size && difference > scene.size * 12
         val similarNewPage = changed * 20 >= scene.size && difference > scene.size * 2
         if (movingPage && !stable) movingFrames = (movingFrames + 1).coerceAtMost(3)

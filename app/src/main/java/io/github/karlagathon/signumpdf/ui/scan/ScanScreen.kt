@@ -158,7 +158,9 @@ private fun detectCapturedPage(file: File, kind: ScanKind, fairScan: io.github.k
     if (!OpenCvScanner.initialize()) return OpenCvScanner.Detection(null, OpenCvScanner.Quality.NO_BOUNDARY, null)
     var last = OpenCvScanner.Detection(null, OpenCvScanner.Quality.NO_BOUNDARY, null)
     var attemptedYolo = false
-    for (maxSide in intArrayOf(2400, 1400, 900)) {
+    // beta.21 (diagnostics 14.12.2026: 2.1 s per shot): start at 1600 px — CaptureEdges.fit refines the corners on the
+    // full photo afterwards, so the first pass does not need 2400 px
+    for (maxSide in intArrayOf(1600, 1000)) {
         val sample = PdfTools.loadBitmapOriented(file.path, maxSide)
             ?: throw IllegalArgumentException("Invalid capture image")
         try {
@@ -166,7 +168,7 @@ private fun detectCapturedPage(file: File, kind: ScanKind, fairScan: io.github.k
             val pixels = IntArray(sample.width * sample.height)
             sample.getPixels(pixels, 0, sample.width, 0, 0, sample.width, sample.height)
             val mask = fairScan?.mask(pixels, sample.width, sample.height)
-            if (maxSide == 2400) Diagnostics.scanEvent(if (mask != null) Diagnostics.ScanEvent.FAIRSCAN_MASK_USED else Diagnostics.ScanEvent.FAIRSCAN_MISSING)
+            if (maxSide == 1600) Diagnostics.scanEvent(if (mask != null) Diagnostics.ScanEvent.FAIRSCAN_MASK_USED else Diagnostics.ScanEvent.FAIRSCAN_MISSING)
             val detected = OpenCvScanner.analyze(QuadDetector.luminance(pixels), sample.width, sample.height, pixels, profile, mask)
             Diagnostics.scanEvent(when {
                 detected.corners == null -> Diagnostics.ScanEvent.OPENCV_NOTHING
@@ -346,6 +348,30 @@ private fun finishCard(input: Bitmap): Bitmap {
     }
     val out = if (bmp.isMutable && bmp.config == Bitmap.Config.ARGB_8888) bmp
         else bmp.copy(Bitmap.Config.ARGB_8888, true).also { bmp.recycle() }
+    // beta.21 (owner ID test 14.12.2026: a white/pink card came out teal): white balance on the card's own brightest
+    // tenth (its light background), so the camera's colour cast goes away; gains stay small (0.85–1.25)
+    runCatching {
+        val sw = 160; val sh = (sw * out.height / out.width.toFloat()).toInt().coerceAtLeast(1)
+        val small = Bitmap.createScaledBitmap(out, sw, sh, true)
+        val px = IntArray(sw * sh).also { small.getPixels(it, 0, sw, 0, 0, sw, sh) }
+        if (small !== out) small.recycle()
+        val lum = px.map { ((it shr 16 and 255) * 299 + (it shr 8 and 255) * 587 + (it and 255) * 114) / 1000 }
+        val cut = lum.sorted()[(lum.size * .9).toInt().coerceAtMost(lum.size - 1)]
+        var r = 0.0; var g = 0.0; var b = 0.0; var n = 0
+        px.forEachIndexed { i, c -> if (lum[i] >= cut) { r += c shr 16 and 255; g += c shr 8 and 255; b += c and 255; n++ } }
+        if (n > 0 && cut > 90) {
+            r /= n; g /= n; b /= n
+            val top = maxOf(r, g, b)
+            val gr = (top / r).coerceIn(.85, 1.25).toFloat(); val gg = (top / g).coerceIn(.85, 1.25).toFloat(); val gb = (top / b).coerceIn(.85, 1.25).toFloat()
+            if (maxOf(gr, gg, gb) > 1.02f) {
+                val paint = android.graphics.Paint().apply { colorFilter = android.graphics.ColorMatrixColorFilter(android.graphics.ColorMatrix(floatArrayOf(
+                    gr, 0f, 0f, 0f, 0f, 0f, gg, 0f, 0f, 0f, 0f, 0f, gb, 0f, 0f, 0f, 0f, 0f, 1f, 0f))) }
+                val copy = out.copy(Bitmap.Config.ARGB_8888, false)
+                android.graphics.Canvas(out).drawBitmap(copy, 0f, 0f, paint)
+                copy.recycle()
+            }
+        }
+    }
     out.setHasAlpha(true)
     val r = 3.18f / 85.6f * maxOf(out.width, out.height)
     val clear = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {

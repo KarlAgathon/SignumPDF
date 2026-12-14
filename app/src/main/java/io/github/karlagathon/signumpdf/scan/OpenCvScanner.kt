@@ -532,7 +532,9 @@ internal object OpenCvScanner {
          */
         val small3 = m.keep(Imgproc.getStructuringElement(Imgproc.MORPH_RECT,Size(3.0,3.0)))
         fun paperOf(plane: Mat): Mat {
-            val stroke = ((min(plane.rows(), plane.cols()) / 180).coerceIn(3, 15) or 1).toDouble()
+            // beta.21 (owner test 14.12.2026, bank letter): bold headlines are ~30 px thick at full size; the old
+            // 1/180 max filter left them in the paper level, which made bright / orange halos round the letters
+            val stroke = ((min(plane.rows(), plane.cols()) / 80).coerceIn(5, 41) or 1).toDouble()
             val noText = m.mat()
             Imgproc.dilate(plane, noText, m.keep(Imgproc.getStructuringElement(Imgproc.MORPH_RECT, Size(stroke, stroke))))
             val reduced = m.mat()
@@ -585,12 +587,18 @@ internal object OpenCvScanner {
             }
             filter == ScanFilter.GRAY -> normalized
             else -> {
-                // 1.2.3: each colour channel is divided by its own paper level. Dividing all three by the
-                // gray level kept a flash's peach / warm cast on the paper (R-G ≈ 17, G-B ≈ 44 on a test page).
+                // beta.21: every channel is divided by the SAME gray paper level (so no channel gets its own halo round
+                // dark letters), times one white-balance gain per channel taken from the paper itself (so a warm or
+                // cool light cast still goes away — the reason 1.2.3 used separate levels).
+                val paperMask = m.mat()
+                Core.compare(normalized, Scalar(225.0), paperMask, Core.CMP_GE)
                 val channel = m.mat()
+                val means = DoubleArray(3) { i -> Core.extractChannel(rgba, channel, i); Core.mean(channel, paperMask).`val`[0] }
+                val top = means.maxOrNull()?.coerceAtLeast(1.0) ?: 1.0
                 for (i in 0..2) {
                     Core.extractChannel(rgba,channel,i)
-                    Core.divide(channel,paperOf(channel),channel,245.0)
+                    val gain = if (means[i] > 1.0) (top / means[i]).coerceIn(0.8, 1.35) else 1.0
+                    Core.divide(channel,background,channel,245.0 * gain)
                     Core.insertChannel(channel,rgba,i)
                 }
                 rgba
@@ -608,19 +616,19 @@ internal object OpenCvScanner {
         val black = 18.0
         // beta.15: pages go a little further to white (light grey cast / faint shading → paper) and a gentle
         // gamma deepens the mid tones, so small or faint print gets darker while paper stays white
-        val white = if (card) 222.0 else 228.0
+        val white = if (card) 222.0 else 234.0
         val gain = 255.0 / (white - black)
         img.convertTo(img, -1, gain, -black * gain)
         if (!card) {
             val lut = m.keep(Mat(1, 256, CvType.CV_8U))
-            lut.put(0, 0, ByteArray(256) { i -> (255.0 * Math.pow(i / 255.0, 1.35)).roundToInt().coerceIn(0, 255).toByte() })
+            lut.put(0, 0, ByteArray(256) { i -> (255.0 * Math.pow(i / 255.0, 1.2)).roundToInt().coerceIn(0, 255).toByte() })
             Core.LUT(img, lut, img)
         }
         if (!sharpen) return
         val sigma = max(1.0, min(img.rows(), img.cols()) / 1400.0)
         val blur = m.mat()
         Imgproc.GaussianBlur(img, blur, Size(0.0, 0.0), sigma)
-        val amount = if (card) 0.55 else 0.7
+        val amount = if (card) 0.45 else 0.4   // beta.21: less, the stronger mask drew white halos round letters
         Core.addWeighted(img, 1.0 + amount, blur, -amount, 0.0, img)
     }
 }
