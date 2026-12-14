@@ -10,7 +10,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material.icons.outlined.Print
 import androidx.compose.material.icons.outlined.Share
-import androidx.compose.ui.draw.zIndex
+import androidx.compose.ui.zIndex
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.testTag
@@ -109,6 +109,7 @@ fun PagesScreen(sessionId: String) {
     var dragOffset by remember { mutableStateOf(androidx.compose.ui.geometry.Offset.Zero) }
     var dragStart by remember { mutableStateOf(androidx.compose.ui.geometry.Offset.Zero) }
     var dragTarget by remember { mutableStateOf(-1) }
+    val n = s.geoms.size
     fun splitGroups(): List<List<Int>>? = when (splitMode) {
         0 -> (0 until n).map { listOf(it) }
         1 -> PdfTools.parseRanges(splitSpec, n)?.let { flat -> splitSpec.split(',', ';').map { it.trim() }.filter { it.isNotEmpty() }
@@ -116,7 +117,6 @@ fun PagesScreen(sessionId: String) {
         2 -> splitEvery.trim().toIntOrNull()?.takeIf { it in 1..n }?.let { k -> (0 until n).chunked(k) }
         else -> sel.sorted().takeIf { it.isNotEmpty() }?.let { listOf(it) }
     }
-    val n = s.geoms.size
     val thumbPx = with(LocalDensity.current) { 140.dp.toPx().toInt() }
     var pendingExtract by remember { mutableStateOf<File?>(null) }
 
