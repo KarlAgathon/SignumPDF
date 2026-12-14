@@ -1,5 +1,8 @@
 package io.github.karlagathon.signumpdf.ui.scan
 
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.foundation.layout.offset
+import androidx.compose.ui.draw.clip
 import androidx.activity.compose.BackHandler
 import androidx.compose.runtime.rememberCoroutineScope
 import kotlinx.coroutines.launch
@@ -208,6 +211,7 @@ internal fun CameraScan(
     }
 
     var nextPageInView by remember { mutableStateOf(false) }
+    var duplicatePage by remember { mutableStateOf(0) }
     val docGate = remember { io.github.karlagathon.signumpdf.scan.SteadyGate(
         tolerance = Prefs.scanShakeTolerance, holdMs = 220L, minFrames = 2) }
     val continuousGate = remember { io.github.karlagathon.signumpdf.scan.SteadyGate(.028f, 260L, 2) }
@@ -624,6 +628,7 @@ internal fun CameraScan(
                                                 st2 == io.github.karlagathon.signumpdf.scan.RearSideGate.State.READY
                                             } else if (continuousNow.value || idDoc) pageTurn.canCapture(scene, stable, stationaryChanges = !idDoc, corners = q) else stable
                                             nextPageInView = pageTurn.nextPageInView
+                                            duplicatePage = pageTurn.duplicateOf
                                             if (autoPaused && !capturing && rejectedTurn.waiting && rejectedTurn.canCapture(scene, stable)) {
                                                 clearAutoPause()
                                             }
@@ -723,6 +728,7 @@ internal fun CameraScan(
                     cardBack && !capturing && rearState == io.github.karlagathon.signumpdf.scan.RearSideGate.State.UNSURE -> R.string.cam_tap
                     cardBack && !capturing && quad != null && backLooksDifferent -> R.string.cam_blurred
                     cardBack && !capturing -> R.string.scan_card_turn
+                    !capturing && pageTurn.waiting && auto && duplicatePage > 0 && quad != null -> R.string.scan_already_scanned
                     !capturing && pageTurn.waiting && auto && !nextPageInView && quad != null && quality == OpenCvScanner.Quality.READY -> R.string.scan_next_page
                     !auto -> R.string.cam_tap
                     // 1.2.6: after ~6 s without a page, a concrete hint instead of endless searching
@@ -734,7 +740,7 @@ internal fun CameraScan(
                     quality == OpenCvScanner.Quality.DARK -> R.string.cam_dark
                     else -> R.string.cam_blurred
                 }
-                val hintText = stringResource(hint) +
+                val hintText = (if (hint == R.string.scan_already_scanned) stringResource(hint, duplicatePage) else stringResource(hint)) +
                     (if (burstShot > 0) "  " + "●".repeat(burstShot) + "○".repeat((BURST - burstShot).coerceAtLeast(0)) else "")
                 Row(
                     Modifier.align(if (kind.idDocument) Alignment.TopCenter else Alignment.BottomCenter).padding(top = if (kind.idDocument) 14.dp else 0.dp, start = 16.dp, end = 16.dp, bottom = 10.dp)
@@ -760,7 +766,25 @@ internal fun CameraScan(
                         modifier = Modifier.clickable(role = Role.Button, enabled = !cardBack && !capturing && !finishing) { if (k != kind) clearAutoPause(); onKind(k) }.sizeIn(minWidth = 48.dp, minHeight = 48.dp).wrapContentSize().padding(4.dp))
     }
     val galleryButton: @Composable () -> Unit = {
-                IconButton(onClick = onGallery, enabled = !cardBack && !capturing && !finishing) { Icon(Icons.Outlined.PhotoLibrary, stringResource(R.string.gallery), tint = Color.White, modifier = Modifier.size(30.dp)) }
+        // beta.20 (owner 14.12.2026): bottom left shows how many pages are taken — a page stack with the number,
+        // it pops a little on every new page; next to it the gallery import
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            if (pages > 0) {
+                val pop = remember { androidx.compose.animation.core.Animatable(1f) }
+                LaunchedEffect(pages) { pop.snapTo(1.25f); pop.animateTo(1f, androidx.compose.animation.core.spring(dampingRatio = .45f)) }
+                val countLabel = stringResource(R.string.scan_pages_taken, pages)
+                Box(Modifier.size(width = 44.dp, height = 56.dp).graphicsLayer { scaleX = pop.value; scaleY = pop.value }
+                    .semantics { contentDescription = countLabel }.testTag("scan_page_count")) {
+                    Box(Modifier.offset(6.dp, 0.dp).size(36.dp, 48.dp).clip(RoundedCornerShape(5.dp)).background(Color(0xFF8E8E93)))
+                    Box(Modifier.offset(0.dp, 6.dp).size(36.dp, 48.dp).clip(RoundedCornerShape(5.dp)).background(Color.White)
+                        .border(1.dp, Color(0xFFC6A66B), RoundedCornerShape(5.dp)), contentAlignment = Alignment.Center) {
+                        Text(pages.toString(), color = Color(0xFF15120C), fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,
+                            fontSize = 20.sp)
+                    }
+                }
+            }
+            IconButton(onClick = onGallery, enabled = !cardBack && !capturing && !finishing) { Icon(Icons.Outlined.PhotoLibrary, stringResource(R.string.gallery), tint = Color.White, modifier = Modifier.size(if (pages > 0) 26.dp else 30.dp)) }
+        }
     }
     val shutterButton: @Composable () -> Unit = {
                 // shutter with the "steady" progress ring for auto capture

@@ -1701,4 +1701,6 @@
     <string name="diag_sc_crop">Obrezivanje</string>
     <string name="diag_sc_empty">Još nema skeniranja u ovoj sesiji.</string>
     <string name="diag_sc_detail">Obrez iz slike %1$d, iz obrisa kamere %2$d · automatskih snimaka %3$d, ručnih %4$d, odbijenih %5$d · u boji %6$d, crno-bijelo %7$d</string>
+    <string name="scan_already_scanned">Već skenirano (stranica %1$d) – pokaži sljedeću</string>
+    <string name="scan_pages_taken">Skenirano stranica: %1$d</string>
 </resources>

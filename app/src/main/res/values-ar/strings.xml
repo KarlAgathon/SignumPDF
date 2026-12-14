@@ -1701,4 +1701,6 @@
     <string name="diag_sc_crop">القص</string>
     <string name="diag_sc_empty">لا توجد عمليات مسح في هذه الجلسة بعد.</string>
     <string name="diag_sc_detail">قص من الصورة %1$d، من إطار الكاميرا %2$d · لقطات تلقائية %3$d، يدوية %4$d، مرفوضة %5$d · ملونة %6$d، أبيض وأسود %7$d</string>
+    <string name="scan_already_scanned">تم مسحها بالفعل (الصفحة %1$d) – اعرض الصفحة التالية</string>
+    <string name="scan_pages_taken">الصفحات الممسوحة: %1$d</string>
 </resources>

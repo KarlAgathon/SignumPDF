@@ -1701,4 +1701,6 @@
     <string name="diag_sc_crop">Изрязване</string>
     <string name="diag_sc_empty">Все още няма сканирания в тази сесия.</string>
     <string name="diag_sc_detail">Изрязване от снимката %1$d, от контура на камерата %2$d · автоматични снимки %3$d, ръчни %4$d, отхвърлени %5$d · цветни %6$d, черно-бели %7$d</string>
+    <string name="scan_already_scanned">Вече е сканирана (страница %1$d) – покажете следващата</string>
+    <string name="scan_pages_taken">Сканирани страници: %1$d</string>
 </resources>

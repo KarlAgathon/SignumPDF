@@ -1701,4 +1701,6 @@
     <string name="diag_sc_crop">Rajaus</string>
     <string name="diag_sc_empty">Tässä istunnossa ei vielä skannauksia.</string>
     <string name="diag_sc_detail">Rajaus kuvasta %1$d, kameran ääriviivasta %2$d · automaattiset kuvat %3$d, käsin %4$d, hylätyt %5$d · värillisenä %6$d, mustavalkoisena %7$d</string>
+    <string name="scan_already_scanned">Jo skannattu (sivu %1$d) – näytä seuraava</string>
+    <string name="scan_pages_taken">Skannattuja sivuja: %1$d</string>
 </resources>

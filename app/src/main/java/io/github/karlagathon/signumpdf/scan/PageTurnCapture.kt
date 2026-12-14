@@ -14,6 +14,11 @@ internal class PageTurnCapture {
     private var acceptedCorners: FloatArray? = null
     var nextPageInView = false
         private set
+    /** beta.20: every page taken in this session, to say "already scanned" when one comes back */
+    private val history = ArrayList<IntArray>()
+    /** 1-based number of an earlier page that is in view again, 0 = none */
+    var duplicateOf = 0
+        private set
 
     fun canCapture(scene: IntArray?, stable: Boolean, movingPage: Boolean = false, stationaryChanges: Boolean = false, corners: FloatArray? = null): Boolean {
         val previous = accepted ?: return stable && scene != null && scene.isNotEmpty()
@@ -37,6 +42,13 @@ internal class PageTurnCapture {
         }
         val changed = scene.indices.count { abs(scene[it] - previous[it]) > 18 }
         val difference = scene.indices.sumOf { abs(scene[it] - previous[it]) }
+        // beta.20 (owner 14.12.2026: the 2nd of three text pages was never taken): two printed text pages have almost
+        // the same brightness, so the absolute difference of the 12 x 16 sample stays tiny. The *layout* (where the
+        // text blocks are) still differs: a low correlation of the contrast-normalised samples means another page.
+        val r = correlation(scene, previous)
+        val layoutDifferent = r != null && r < 0.55
+        duplicateOf = history.indexOfFirst { old -> old.size == scene.size && (correlation(scene, old) ?: 0.0) > 0.92 &&
+            scene.indices.sumOf { abs(scene[it] - old[it]) } < scene.size * 4 }.let { if (it < 0) 0 else it + 1 }
         val clearlyDifferent = changed * 3 >= scene.size && difference > scene.size * 12
         val similarNewPage = changed * 20 >= scene.size && difference > scene.size * 2
         if (movingPage && !stable) movingFrames = (movingFrames + 1).coerceAtMost(3)
@@ -51,9 +63,9 @@ internal class PageTurnCapture {
             // Moving onto an adjacent sheet is supporting evidence. The rectified content
             // still has to change, so recentering the same sheet cannot arm the shutter.
             val neighbouringPage = reframed && changed * 32 >= scene.size && difference > scene.size * 1.25
-            nextPageInView = clearlyDifferent || similarNewPage || neighbouringPage
+            nextPageInView = (clearlyDifferent || similarNewPage || neighbouringPage || layoutDifferent) && duplicateOf == 0
             val earlier = candidate
-            if (clearlyDifferent || (stable && nextPageInView)) {
+            if ((clearlyDifferent && duplicateOf == 0) || (stable && nextPageInView)) {
                 val consistent = earlier != null && scene.indices.sumOf { abs(scene[it] - earlier[it]) } * 2 < difference
                 if (!consistent) candidate = scene.copyOf()
                 differentFrames = if (consistent) (differentFrames + 1).coerceAtMost(6) else 1
@@ -69,6 +81,7 @@ internal class PageTurnCapture {
 
     fun captured(scene: IntArray, corners: FloatArray? = null) {
         retry()
+        history += scene.copyOf()
         accepted = scene.copyOf()
         acceptedCorners = corners?.takeIf { it.size == 8 }?.copyOf()
     }
@@ -85,6 +98,16 @@ internal class PageTurnCapture {
     }
 
     companion object {
+        /** Pearson correlation of two samples; null when one of them is flat (no layout to compare) */
+        fun correlation(a: IntArray, b: IntArray): Double? {
+            if (a.size != b.size || a.isEmpty()) return null
+            val ma = a.average(); val mb = b.average()
+            var sab = 0.0; var saa = 0.0; var sbb = 0.0
+            for (i in a.indices) { val x = a[i] - ma; val y = b[i] - mb; sab += x * y; saa += x * x; sbb += y * y }
+            if (saa / a.size < 4.0 || sbb / b.size < 4.0) return null
+            return sab / kotlin.math.sqrt(saa * sbb)
+        }
+
         /**
          * 1.2.8: the back of an ID card must really be the other side — an outline that only flickered away and came
          * back on the same front is never taken as the back.

@@ -1701,4 +1701,6 @@
     <string name="diag_sc_crop">Обрезка</string>
     <string name="diag_sc_empty">В этом сеансе ещё нет сканов.</string>
     <string name="diag_sc_detail">Обрезка по фото %1$d, по контуру камеры %2$d · автоматических снимков %3$d, ручных %4$d, отклонено %5$d · в цвете %6$d, чёрно-белых %7$d</string>
+    <string name="scan_already_scanned">Уже отсканирована (страница %1$d) – покажите следующую</string>
+    <string name="scan_pages_taken">Отсканировано страниц: %1$d</string>
 </resources>

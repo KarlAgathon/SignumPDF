@@ -1701,4 +1701,6 @@
     <string name="diag_sc_crop">Beskärning</string>
     <string name="diag_sc_empty">Inga skanningar ännu i denna session.</string>
     <string name="diag_sc_detail">Beskärning från fotot %1$d, från kamerakonturen %2$d · automatiska bilder %3$d, manuella %4$d, avvisade %5$d · i färg %6$d, svartvitt %7$d</string>
+    <string name="scan_already_scanned">Redan skannad (sida %1$d) – visa nästa sida</string>
+    <string name="scan_pages_taken">Skannade sidor: %1$d</string>
 </resources>

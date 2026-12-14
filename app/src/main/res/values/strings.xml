@@ -1702,4 +1702,6 @@
     <string name="diag_sc_crop">Crop</string>
     <string name="diag_sc_empty">No scans yet in this session.</string>
     <string name="diag_sc_detail">Crop from the photo %1$d, from the camera outline %2$d · automatic shots %3$d, manual %4$d, rejected %5$d · kept in colour %6$d, black-and-white %7$d</string>
+    <string name="scan_already_scanned">Already scanned (page %1$d) – show the next page</string>
+    <string name="scan_pages_taken">%1$d pages scanned</string>
 </resources>

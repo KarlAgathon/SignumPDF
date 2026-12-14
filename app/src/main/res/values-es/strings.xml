@@ -1701,4 +1701,6 @@
     <string name="diag_sc_crop">Recorte</string>
     <string name="diag_sc_empty">Aún no hay escaneos en esta sesión.</string>
     <string name="diag_sc_detail">Recorte de la foto %1$d, del contorno de la cámara %2$d · capturas automáticas %3$d, manuales %4$d, rechazadas %5$d · en color %6$d, blanco y negro %7$d</string>
+    <string name="scan_already_scanned">Ya escaneada (página %1$d): muestra la siguiente</string>
+    <string name="scan_pages_taken">Páginas escaneadas: %1$d</string>
 </resources>

@@ -1701,4 +1701,6 @@
     <string name="diag_sc_crop">Ritaglio</string>
     <string name="diag_sc_empty">Ancora nessuna scansione in questa sessione.</string>
     <string name="diag_sc_detail">Ritaglio dalla foto %1$d, dal contorno della fotocamera %2$d · scatti automatici %3$d, manuali %4$d, scartati %5$d · a colori %6$d, bianco e nero %7$d</string>
+    <string name="scan_already_scanned">Già scansionata (pagina %1$d): mostra la successiva</string>
+    <string name="scan_pages_taken">Pagine scansionate: %1$d</string>
 </resources>

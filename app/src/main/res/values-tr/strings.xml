@@ -1701,4 +1701,6 @@
     <string name="diag_sc_crop">Kırpma</string>
     <string name="diag_sc_empty">Bu oturumda henüz tarama yok.</string>
     <string name="diag_sc_detail">Fotoğraftan kırpma %1$d, kamera çerçevesinden %2$d · otomatik çekim %3$d, elle %4$d, reddedilen %5$d · renkli %6$d, siyah beyaz %7$d</string>
+    <string name="scan_already_scanned">Zaten tarandı (sayfa %1$d) – sonraki sayfayı gösterin</string>
+    <string name="scan_pages_taken">Taranan sayfa: %1$d</string>
 </resources>

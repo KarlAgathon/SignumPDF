@@ -1701,4 +1701,6 @@
     <string name="diag_sc_crop">Beskæring</string>
     <string name="diag_sc_empty">Ingen scanninger endnu i denne session.</string>
     <string name="diag_sc_detail">Beskæring fra fotoet %1$d, fra kamerakonturen %2$d · automatiske billeder %3$d, manuelle %4$d, afviste %5$d · i farve %6$d, sort-hvid %7$d</string>
+    <string name="scan_already_scanned">Allerede scannet (side %1$d) – vis næste side</string>
+    <string name="scan_pages_taken">Scannede sider: %1$d</string>
 </resources>
