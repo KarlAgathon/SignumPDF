@@ -91,7 +91,6 @@ internal fun DiagnosticsScreen() {
         run {
             val n = remember(version) { Diagnostics.scanCounts() }
             fun v(e: Diagnostics.ScanEvent) = n[e] ?: 0L
-            val E = Diagnostics.ScanEvent
             val good = androidx.compose.ui.graphics.Color(0xFF2FA866); val warn = androidx.compose.ui.graphics.Color(0xFFE0A33B)
             val bad = androidx.compose.ui.graphics.Color(0xFFE5484D)
             Panel(Modifier.fillMaxWidth()) {
@@ -107,12 +106,12 @@ internal fun DiagnosticsScreen() {
                 }
                 if (n.isEmpty()) Text(stringResource(R.string.diag_sc_empty), color = colors.muted, modifier = Modifier.padding(top = 8.dp))
                 else {
-                    row(R.string.diag_sc_fairscan, v(E.FAIRSCAN_MASK_USED), 0, v(E.FAIRSCAN_MISSING))
-                    row(R.string.diag_sc_opencv, v(E.OPENCV_FOUND), v(E.OPENCV_AMBIGUOUS), v(E.OPENCV_NOTHING))
-                    row(R.string.diag_sc_yolo, v(E.YOLO_USED), v(E.YOLO_TRIED) - v(E.YOLO_USED) - v(E.YOLO_NO_RESULT), v(E.YOLO_NO_RESULT))
-                    row(R.string.diag_sc_crop, v(E.CROP_FROM_PHOTO) + v(E.CROP_FROM_LIVE_OUTLINE), v(E.CROP_UNCERTAIN), v(E.CROP_NONE))
-                    Text(stringResource(R.string.diag_sc_detail, v(E.CROP_FROM_PHOTO), v(E.CROP_FROM_LIVE_OUTLINE), v(E.AUTOMATIC_ATTEMPT),
-                        v(E.MANUAL_ATTEMPT), v(E.QUALITY_REJECTED), v(E.LOOK_COLOUR_KEPT), v(E.LOOK_BW)),
+                    row(R.string.diag_sc_fairscan, v(Diagnostics.ScanEvent.FAIRSCAN_MASK_USED), 0, v(Diagnostics.ScanEvent.FAIRSCAN_MISSING))
+                    row(R.string.diag_sc_opencv, v(Diagnostics.ScanEvent.OPENCV_FOUND), v(Diagnostics.ScanEvent.OPENCV_AMBIGUOUS), v(Diagnostics.ScanEvent.OPENCV_NOTHING))
+                    row(R.string.diag_sc_yolo, v(Diagnostics.ScanEvent.YOLO_USED), v(Diagnostics.ScanEvent.YOLO_TRIED) - v(Diagnostics.ScanEvent.YOLO_USED) - v(Diagnostics.ScanEvent.YOLO_NO_RESULT), v(Diagnostics.ScanEvent.YOLO_NO_RESULT))
+                    row(R.string.diag_sc_crop, v(Diagnostics.ScanEvent.CROP_FROM_PHOTO) + v(Diagnostics.ScanEvent.CROP_FROM_LIVE_OUTLINE), v(Diagnostics.ScanEvent.CROP_UNCERTAIN), v(Diagnostics.ScanEvent.CROP_NONE))
+                    Text(stringResource(R.string.diag_sc_detail, v(Diagnostics.ScanEvent.CROP_FROM_PHOTO), v(Diagnostics.ScanEvent.CROP_FROM_LIVE_OUTLINE), v(Diagnostics.ScanEvent.AUTOMATIC_ATTEMPT),
+                        v(Diagnostics.ScanEvent.MANUAL_ATTEMPT), v(Diagnostics.ScanEvent.QUALITY_REJECTED), v(Diagnostics.ScanEvent.LOOK_COLOUR_KEPT), v(Diagnostics.ScanEvent.LOOK_BW)),
                         color = colors.text2, style = androidx.compose.material3.MaterialTheme.typography.bodySmall, modifier = Modifier.padding(top = 10.dp))
                 }
             }
