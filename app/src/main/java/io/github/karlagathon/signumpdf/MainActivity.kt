@@ -186,11 +186,7 @@ private fun LanguageSetup() {
         },
         dismissLabel = null,
     ) {
-        for (option in languageChoices) {
-            SButton(stringResource(option.label), { selected = option.tag },
-                modifier = Modifier.fillMaxWidth().padding(vertical = 3.dp), selected = selected == option.tag,
-                leading = { LanguageEmblem(option) })
-        }
+        io.github.karlagathon.signumpdf.ui.components.LanguageList(selected) { selected = it }
     }
 }
 

@@ -40,9 +40,9 @@ data class SignumColors(
 
 val DarkTokens = SignumColors(
     dark = true,
-    background = Color(0xFF090909), surface = Color(0xFF151515), surface2 = Color(0xFF191919),
+    background = Color(0xFF0B0B0C), surface = Color(0xFF161618), surface2 = Color(0xFF1C1C1F),
     text = Color(0xFFFFFFFF), text2 = Color(0xFFA0A0A0), muted = Color(0xFF969696),
-    accent = Color(0xFFC7AA72), separator = Color(0xFF303030), homeIcon = Color(0xFFE2BC65), homeOutline = Color(0xFFB49A60), cardOutline = Color(0xFF827451), selectedFill = Color(0xFF1C1A16),
+    accent = Color(0xFFC7AA72), separator = Color(0xFF2A2A2E), homeIcon = Color(0xFFE2C98F), homeOutline = Color(0xFF34343A), cardOutline = Color(0xFF2E2E33), selectedFill = Color(0xFF231F17),
     brandRed = Color(0xFFE01B24), error = Color(0xFFD77979), handle = Color(0xFF4DA3FF),
 )
 

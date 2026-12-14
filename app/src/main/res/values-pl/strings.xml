@@ -1631,4 +1631,8 @@
     <string name="images_pick_title">Eksportuj obrazy</string>
     <string name="images_save_png">Zapisz PNG (%d)</string>
     <string name="images_none">Ten PDF nie zawiera obrazów</string>
+    <string name="home_open_sub">PDF z telefonu</string>
+    <string name="home_scan_sub">Aparat do PDF</string>
+    <string name="home_sign_sub">Podpisz dokument</string>
+    <string name="home_print_sub">Do drukarki</string>
 </resources>

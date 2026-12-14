@@ -1631,4 +1631,8 @@
     <string name="images_pick_title">Экспорт изображений</string>
     <string name="images_save_png">Сохранить PNG (%d)</string>
     <string name="images_none">В этом PDF нет изображений</string>
+    <string name="home_open_sub">PDF с телефона</string>
+    <string name="home_scan_sub">Камера в PDF</string>
+    <string name="home_sign_sub">Подписать документ</string>
+    <string name="home_print_sub">На принтер</string>
 </resources>

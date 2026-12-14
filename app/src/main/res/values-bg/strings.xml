@@ -1631,4 +1631,8 @@
     <string name="images_pick_title">Износ на изображения</string>
     <string name="images_save_png">Запази PNG (%d)</string>
     <string name="images_none">Този PDF няма изображения</string>
+    <string name="home_open_sub">PDF от телефона</string>
+    <string name="home_scan_sub">Камера към PDF</string>
+    <string name="home_sign_sub">Подпиши документ</string>
+    <string name="home_print_sub">Към принтера</string>
 </resources>

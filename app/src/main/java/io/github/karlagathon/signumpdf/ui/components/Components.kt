@@ -72,6 +72,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -121,6 +122,24 @@ fun SignumTopBar(
  * The second line is exactly as wide as the first (IntrinsicSize.Max): it starts under "S" and ends at the PDF box.
  * PREMIUM is a visual label only (no tier, no purchase).
  */
+/**
+ * Style v2 (owner 13.12.2026): the thin gold gradient line on top of cards and dialogs — gold is an accent,
+ * not a frame. [inset] keeps the line clear of the rounded corners.
+ */
+fun Modifier.goldTopLine(inset: androidx.compose.ui.unit.Dp = 22.dp, thickness: androidx.compose.ui.unit.Dp = 2.dp): Modifier =
+    this.drawWithContent {
+        drawContent()
+        val i = inset.toPx()
+        if (size.width > 2 * i) drawRect(
+            androidx.compose.ui.graphics.Brush.horizontalGradient(
+                listOf(Color(0x00C7AA72), Color(0xFFC7AA72), Color(0xFFE8D3A3), Color(0xFFC7AA72), Color(0x00C7AA72)),
+                startX = i, endX = size.width - i),
+            topLeft = androidx.compose.ui.geometry.Offset(i, 0f),
+            size = androidx.compose.ui.geometry.Size(size.width - 2 * i, thickness.toPx()))
+    }
+
+val GoldGradient = androidx.compose.ui.graphics.Brush.horizontalGradient(listOf(Color(0xFFC7AA72), Color(0xFFE8D3A3)))
+
 @Composable
 fun Wordmark(modifier: Modifier = Modifier, showVersion: Boolean = false) {
     val c = LocalSignum.current
@@ -134,16 +153,15 @@ fun Wordmark(modifier: Modifier = Modifier, showVersion: Boolean = false) {
                         Modifier.border(1.5.dp, c.brandRed, RoundedCornerShape(5.dp)).padding(horizontal = 5.dp, vertical = 1.dp)
                     ) { Text("PDF", color = c.brandRed, fontSize = 14.sp, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false) }
                 }
-                Row(Modifier.fillMaxWidth().testTag("premium_line"), verticalAlignment = Alignment.CenterVertically) {
-                    Box(Modifier.weight(1f).height(1.dp).background(c.accent))
-                    Text("PREMIUM", color = c.accent, fontSize = 11.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 1.5.sp,
-                        maxLines = 1, softWrap = false, modifier = Modifier.padding(horizontal = 6.dp))
-                    Box(Modifier.weight(1f).height(1.dp).background(c.accent))
+                // redesign 1.1 (agreed 13.12.2026): no PREMIUM — the version sits between two thin gold lines
+                if (showVersion) Row(Modifier.fillMaxWidth().testTag("premium_line"), verticalAlignment = Alignment.CenterVertically) {
+                    Box(Modifier.weight(1f).height(1.dp).background(c.accent.copy(alpha = .7f)))
+                    Text("ver. ${io.github.karlagathon.signumpdf.BuildConfig.VERSION_NAME}", color = c.text2, fontSize = 10.sp,
+                        letterSpacing = .5.sp, maxLines = 1, softWrap = false,
+                        modifier = Modifier.padding(horizontal = 6.dp).testTag("wordmark_version"))
+                    Box(Modifier.weight(1f).height(1.dp).background(c.accent.copy(alpha = .7f)))
                 }
             }
-            if (showVersion) Text("ver. ${io.github.karlagathon.signumpdf.BuildConfig.VERSION_NAME}",
-                color = c.muted, fontSize = 9.sp, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.testTag("wordmark_version"))
         }) { children, constraints ->
             val brand = children[0].measure(constraints)
             val gap = 6.dp.roundToPx()
@@ -174,7 +192,7 @@ fun Panel(modifier: Modifier = Modifier, outlined: Boolean = true, content: @Com
         modifier
             .clip(RoundedCornerShape(Dims.panelRadius))
             .background(c.surface)
-            .then(if (outlined) Modifier.border(Dims.border, c.accent, RoundedCornerShape(Dims.panelRadius)) else Modifier)
+            .then(if (outlined) Modifier.border(Dims.border, c.cardOutline, RoundedCornerShape(Dims.panelRadius)).goldTopLine() else Modifier)
             .padding(Dims.pad),
         content = content,
     )
@@ -182,7 +200,7 @@ fun Panel(modifier: Modifier = Modifier, outlined: Boolean = true, content: @Com
 
 @Composable
 fun ActionTile(icon: ImageVector, label: String, onClick: () -> Unit, modifier: Modifier = Modifier,
-    enabled: Boolean = true, selected: Boolean = false, thumbnail: Bitmap? = null, home: Boolean = false) {
+    enabled: Boolean = true, selected: Boolean = false, thumbnail: Bitmap? = null, home: Boolean = false, subtitle: String? = null) {
     val c = LocalSignum.current
     val shape = RoundedCornerShape(Dims.tileRadius)
     Column(
@@ -190,6 +208,7 @@ fun ActionTile(icon: ImageVector, label: String, onClick: () -> Unit, modifier: 
             .clip(shape)
             .background(if (selected) c.selectedFill else c.surface)
             .border(if (selected) 2.dp else Dims.border, if (selected) c.accent else if (enabled && home) c.homeOutline else if (enabled) c.cardOutline else c.separator, shape)
+            .then(if (home && enabled) Modifier.goldTopLine(inset = 18.dp, thickness = 3.dp) else Modifier)
             .semantics { this.selected = selected }
             .clickable(enabled = enabled, role = Role.Button, onClickLabel = label, onClick = onClick)
             .heightIn(min = if (home) 112.dp else 92.dp)
@@ -204,6 +223,8 @@ fun ActionTile(icon: ImageVector, label: String, onClick: () -> Unit, modifier: 
         }
         Spacer(Modifier.size(8.dp))
         Text(label, color = if (enabled) c.text else c.muted, style = if (home) MaterialTheme.typography.titleMedium else MaterialTheme.typography.labelLarge, textAlign = TextAlign.Center, maxLines = if (home) 2 else Int.MAX_VALUE)
+        if (subtitle != null) Text(subtitle, color = c.text2, style = MaterialTheme.typography.bodySmall, textAlign = TextAlign.Center,
+            maxLines = 2, modifier = Modifier.padding(top = 2.dp))
     }
 }
 
@@ -212,9 +233,12 @@ fun CategoryRow(icon: ImageVector, title: String, description: String? = null, m
     val c = LocalSignum.current
     val shape = RoundedCornerShape(Dims.tileRadius)
     Row(modifier.graphicsLayer { alpha = if (enabled) 1f else .38f }.fillMaxWidth().heightIn(min = 60.dp).clip(shape).background(c.surface)
-        .border(Dims.border, if (highlighted) c.accent else c.cardOutline, shape).clickable(enabled = enabled, role = Role.Button, onClick = onClick).padding(14.dp),
+        .border(Dims.border, if (highlighted) c.accent else c.cardOutline, shape).clickable(enabled = enabled, role = Role.Button, onClick = onClick).padding(12.dp),
         horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.CenterVertically) {
-        Icon(icon, null, tint = if (highlighted) c.accent else c.text, modifier = Modifier.size(30.dp))
+        Box(Modifier.size(40.dp).clip(RoundedCornerShape(12.dp)).background(c.accent.copy(alpha = if (c.dark) .13f else .12f)),
+            contentAlignment = Alignment.Center) {
+            Icon(icon, null, tint = if (c.dark) c.homeIcon else c.accent, modifier = Modifier.size(23.dp))
+        }
         Column(Modifier.weight(1f)) {
             Text(title, color = c.text, style = MaterialTheme.typography.titleMedium, fontSize = 17.sp)
             if (description != null) Text(description, color = c.muted, style = MaterialTheme.typography.bodyMedium, fontSize = 14.sp)
@@ -245,8 +269,10 @@ fun SButton(
         modifier
             .heightIn(min = Dims.touch)
             .clip(shape)
-            .background(when { primary && enabled -> gold; selected -> c.selectedFill; else -> c.surface })
-            .then(if (!primary && (outlined || selected)) Modifier.border(if (selected) 1.5.dp else Dims.border, if (enabled) gold else c.separator, shape) else Modifier)
+            .then(if (primary && enabled) Modifier.background(GoldGradient) else Modifier.background(if (selected) c.selectedFill else c.surface))
+            // style v2: an ordinary button has a quiet outline; gold marks only the chosen one
+            .then(if (!primary && (outlined || selected)) Modifier.border(if (selected) 1.5.dp else Dims.border,
+                if (!enabled) c.separator else if (selected) gold else c.text.copy(alpha = .16f), shape) else Modifier)
             .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
             .semantics { this.selected = selected }
             .padding(horizontal = 14.dp, vertical = 10.dp),
@@ -472,7 +498,7 @@ fun SignumDialog(
                 verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 if (extraLabel != null && onExtra != null) SButton(extraLabel, onExtra)
                 if (dismissLabel != null) SButton(dismissLabel, onDismiss, outlined = false)
-                if (confirmLabel != null && onConfirm != null) SButton(confirmLabel, onConfirm, enabled = confirmEnabled)
+                if (confirmLabel != null && onConfirm != null) SButton(confirmLabel, onConfirm, enabled = confirmEnabled, primary = true)
             }
         }
     }

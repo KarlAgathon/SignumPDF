@@ -1631,4 +1631,8 @@
     <string name="images_pick_title">Vie kuvat</string>
     <string name="images_save_png">Tallenna PNG (%d)</string>
     <string name="images_none">Tässä PDF:ssä ei ole kuvia</string>
+    <string name="home_open_sub">PDF puhelimesta</string>
+    <string name="home_scan_sub">Kamerasta PDF:ksi</string>
+    <string name="home_sign_sub">Allekirjoita asiakirja</string>
+    <string name="home_print_sub">Tulostimeen</string>
 </resources>

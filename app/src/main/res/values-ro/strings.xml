@@ -1631,4 +1631,8 @@
     <string name="images_pick_title">Exportă imaginile</string>
     <string name="images_save_png">Salvează PNG (%d)</string>
     <string name="images_none">Acest PDF nu are imagini</string>
+    <string name="home_open_sub">PDF din telefon</string>
+    <string name="home_scan_sub">Cameră în PDF</string>
+    <string name="home_sign_sub">Semnează un document</string>
+    <string name="home_print_sub">La imprimantă</string>
 </resources>

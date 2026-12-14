@@ -1631,4 +1631,8 @@
     <string name="images_pick_title">Exportera bilder</string>
     <string name="images_save_png">Spara PNG (%d)</string>
     <string name="images_none">Den här PDF:en har inga bilder</string>
+    <string name="home_open_sub">PDF från telefonen</string>
+    <string name="home_scan_sub">Kamera till PDF</string>
+    <string name="home_sign_sub">Signera ett dokument</string>
+    <string name="home_print_sub">Till skrivaren</string>
 </resources>

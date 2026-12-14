@@ -108,13 +108,13 @@ import java.util.Date
 
 enum class HomeAction { OPEN, EDIT, SIGN, PRINT, CREATE, CONVERT, OCR, SCAN, SMART_READ, PAGES, FORMS, PROTECT, MORE, SAVE_COPY, EXPORT }
 
-data class HomeTile(val action: HomeAction, val icon: ImageVector, val label: Int)
+data class HomeTile(val action: HomeAction, val icon: ImageVector, val label: Int, val sub: Int = 0)
 
 val homeTiles = listOf(
-    HomeTile(HomeAction.OPEN, Icons.Outlined.FolderOpen, R.string.t_open),
-    HomeTile(HomeAction.SCAN, Icons.Outlined.DocumentScanner, R.string.nav_scan),
-    HomeTile(HomeAction.SIGN, Icons.Outlined.Draw, R.string.t_sign),
-    HomeTile(HomeAction.PRINT, Icons.Outlined.Print, R.string.home_print),
+    HomeTile(HomeAction.OPEN, Icons.Outlined.FolderOpen, R.string.t_open, R.string.home_open_sub),
+    HomeTile(HomeAction.SCAN, Icons.Outlined.DocumentScanner, R.string.nav_scan, R.string.home_scan_sub),
+    HomeTile(HomeAction.SIGN, Icons.Outlined.Draw, R.string.t_sign, R.string.home_sign_sub),
+    HomeTile(HomeAction.PRINT, Icons.Outlined.Print, R.string.home_print, R.string.home_print_sub),
 )
 
 /** What happens after a PDF is chosen for a home action. */
@@ -271,7 +271,8 @@ fun HomeScreen() {
                         tiles.chunked(if (favorites.isEmpty()) 2 else 4).forEach { row ->
                             Row(horizontalArrangement = Arrangement.spacedBy(if (favorites.isEmpty()) Dims.gap else 6.dp)) {
                                 row.forEach { tile ->
-                                    if (favorites.isEmpty()) ActionTile(tile.icon, stringResource(tile.label), { run(tile.action) }, Modifier.weight(1f).testTag("home_" + tile.action.name.lowercase()), home = true)
+                                    if (favorites.isEmpty()) ActionTile(tile.icon, stringResource(tile.label), { run(tile.action) }, Modifier.weight(1f).testTag("home_" + tile.action.name.lowercase()), home = true,
+                                        subtitle = if (tile.sub != 0) stringResource(tile.sub) else null)
                                     else CompactHomeTile(tile.icon, stringResource(tile.label), { run(tile.action) }, Modifier.weight(1f).testTag("home_" + tile.action.name.lowercase()))
                                 }
                             }

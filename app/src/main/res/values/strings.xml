@@ -1632,4 +1632,8 @@
     <string name="images_pick_title">Export images</string>
     <string name="images_save_png">Save PNG (%d)</string>
     <string name="images_none">This PDF has no pictures</string>
+    <string name="home_open_sub">PDF from your phone</string>
+    <string name="home_scan_sub">Camera to PDF</string>
+    <string name="home_sign_sub">Sign a document</string>
+    <string name="home_print_sub">To the printer</string>
 </resources>

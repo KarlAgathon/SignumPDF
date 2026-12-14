@@ -1631,4 +1631,8 @@
     <string name="images_pick_title">Görüntüleri dışa aktar</string>
     <string name="images_save_png">PNG kaydet (%d)</string>
     <string name="images_none">Bu PDF\'de görüntü yok</string>
+    <string name="home_open_sub">Telefondan PDF</string>
+    <string name="home_scan_sub">Kameradan PDF\'ye</string>
+    <string name="home_sign_sub">Belge imzala</string>
+    <string name="home_print_sub">Yazıcıya</string>
 </resources>

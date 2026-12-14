@@ -1631,4 +1631,8 @@
     <string name="images_pick_title">Exportar imágenes</string>
     <string name="images_save_png">Guardar PNG (%d)</string>
     <string name="images_none">Este PDF no tiene imágenes</string>
+    <string name="home_open_sub">PDF del teléfono</string>
+    <string name="home_scan_sub">Cámara a PDF</string>
+    <string name="home_sign_sub">Firmar un documento</string>
+    <string name="home_print_sub">A la impresora</string>
 </resources>

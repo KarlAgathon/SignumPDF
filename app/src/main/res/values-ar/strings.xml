@@ -1631,4 +1631,8 @@
     <string name="images_pick_title">تصدير الصور</string>
     <string name="images_save_png">حفظ PNG (%d)</string>
     <string name="images_none">لا يحتوي ملف PDF هذا على صور</string>
+    <string name="home_open_sub">PDF من هاتفك</string>
+    <string name="home_scan_sub">الكاميرا إلى PDF</string>
+    <string name="home_sign_sub">وقّع مستنداً</string>
+    <string name="home_print_sub">إلى الطابعة</string>
 </resources>

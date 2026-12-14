@@ -1631,4 +1631,8 @@
     <string name="images_pick_title">Izvoz slika</string>
     <string name="images_save_png">Spremi PNG (%d)</string>
     <string name="images_none">Ovaj PDF nema slika</string>
+    <string name="home_open_sub">PDF s mobitela</string>
+    <string name="home_scan_sub">Kamera u PDF</string>
+    <string name="home_sign_sub">Potpiši dokument</string>
+    <string name="home_print_sub">Na pisač</string>
 </resources>

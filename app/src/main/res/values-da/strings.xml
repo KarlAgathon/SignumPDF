@@ -1631,4 +1631,8 @@
     <string name="images_pick_title">Eksportér billeder</string>
     <string name="images_save_png">Gem PNG (%d)</string>
     <string name="images_none">Denne PDF har ingen billeder</string>
+    <string name="home_open_sub">PDF fra telefonen</string>
+    <string name="home_scan_sub">Kamera til PDF</string>
+    <string name="home_sign_sub">Underskriv et dokument</string>
+    <string name="home_print_sub">Til printeren</string>
 </resources>
