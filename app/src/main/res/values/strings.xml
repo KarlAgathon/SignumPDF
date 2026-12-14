@@ -1666,4 +1666,11 @@
     <string name="img_to_front">To front</string>
     <string name="img_to_back">To back</string>
     <string name="img_duplicate">Duplicate</string>
+    <string name="sec_how">How to unlock</string>
+    <string name="sec_extra">Extra protection</string>
+    <string name="net_title">What uses the internet</string>
+    <string name="net_updates">Update check (GitHub), only when switched on</string>
+    <string name="net_google_scanner">Google scanner: downloads its module the first time</string>
+    <string name="net_translation">Translation: downloads a language pack once</string>
+    <string name="net_files_never">Your PDFs and scans never leave the phone</string>
 </resources>

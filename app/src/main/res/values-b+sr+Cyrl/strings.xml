@@ -1665,4 +1665,11 @@
     <string name="img_to_front">Напред</string>
     <string name="img_to_back">Назад</string>
     <string name="img_duplicate">Дуплирај</string>
+    <string name="sec_how">Како откључати</string>
+    <string name="sec_extra">Додатна заштита</string>
+    <string name="net_title">Шта користи интернет</string>
+    <string name="net_updates">Провјера ажурирања (GitHub), само ако је укључена</string>
+    <string name="net_google_scanner">Google скенер: први пут преузима свој модул</string>
+    <string name="net_translation">Превод: једном преузима језички пакет</string>
+    <string name="net_files_never">Твоји PDF-ови и скенови никад не напуштају телефон</string>
 </resources>

@@ -1665,4 +1665,11 @@
     <string name="img_to_front">V ospredje</string>
     <string name="img_to_back">V ozadje</string>
     <string name="img_duplicate">Podvoji</string>
+    <string name="sec_how">Kako odkleniti</string>
+    <string name="sec_extra">Dodatna zaščita</string>
+    <string name="net_title">Kaj uporablja internet</string>
+    <string name="net_updates">Preverjanje posodobitev (GitHub), le če je vklopljeno</string>
+    <string name="net_google_scanner">Googlov optični bralnik: prvič prenese svoj modul</string>
+    <string name="net_translation">Prevod: enkrat prenese jezikovni paket</string>
+    <string name="net_files_never">Vaši PDF-ji in skeni nikoli ne zapustijo telefona</string>
 </resources>

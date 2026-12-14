@@ -32,39 +32,19 @@ import kotlinx.coroutines.launch
 fun AiSettings() {
     val ctx = LocalContext.current
     val scope = rememberCoroutineScope()
-    var mode by remember { mutableStateOf(Prefs.aiMode) }
-    var provider by remember { mutableStateOf(Prefs.aiProvider) }
-    var key by remember { mutableStateOf(Prefs.aiKey) }
+    // beta.17 (owner 14.12.2026): the cloud option with an own API key is gone; a stored choice of it becomes A
+    var mode by remember { mutableStateOf(Prefs.aiMode.let { if (it == 2) { Prefs.aiMode = 0; 0 } else it }) }
     var open by remember { mutableStateOf(false) }
-    var popen by remember { mutableStateOf(false) }
-    val modes = listOf(R.string.ai_mode_a, R.string.ai_mode_b, R.string.ai_mode_c)
+    val modes = listOf(R.string.ai_mode_a, R.string.ai_mode_b)
     Column {
         io.github.karlagathon.signumpdf.ui.components.SSelect(stringResource(modes[mode]), modes.mapIndexed { i, l ->
             io.github.karlagathon.signumpdf.ui.components.SelectEntry(ctx.getString(l), i == mode) { mode = i; Prefs.aiMode = i } }, Modifier.fillMaxWidth())
-        Hint(stringResource(listOf(R.string.ai_mode_a_sub, R.string.ai_mode_b_sub, R.string.ai_mode_c_sub)[mode]))
+        Hint(stringResource(listOf(R.string.ai_mode_a_sub, R.string.ai_mode_b_sub)[mode]))
         if (mode == 1) SButton(stringResource(R.string.ai_check_device), {
             scope.launch {
                 val st = NanoSummary.status(ctx)
                 App.toast(App.str(when (st) { NanoSummary.Status.Ready -> R.string.ai_nano_ready; NanoSummary.Status.Download -> R.string.ai_nano_download; else -> R.string.ai_nano_unsupported }))
             }
         }, Modifier.fillMaxWidth())
-        if (mode == 2) {
-            val ps = CloudAi.Provider.entries
-            io.github.karlagathon.signumpdf.ui.components.SSelect(ps[provider].label, ps.mapIndexed { i, p ->
-                io.github.karlagathon.signumpdf.ui.components.SelectEntry(p.label, i == provider) { provider = i; Prefs.aiProvider = i } }, Modifier.fillMaxWidth())
-            STextField(key, { key = it }, stringResource(R.string.ai_key), password = true)
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                SButton(stringResource(R.string.save), { Prefs.aiKey = key; App.toast(App.str(R.string.ai_key_saved)) }, Modifier.weight(1f))
-                SButton(stringResource(R.string.ai_check_key), {
-                    if (key.isBlank()) return@SButton
-                    App.launchBusy(App.str(R.string.ai_checking)) {
-                        val r = CloudAi.check(ps[provider], key.trim())
-                        if (r.isSuccess) { Prefs.aiKey = key; App.toast(App.str(R.string.ai_key_ok)) }
-                        else App.info = App.str(R.string.ai_key_bad, r.exceptionOrNull()?.message ?: "")
-                    }
-                }, Modifier.weight(1f), outlined = false)
-            }
-            Hint(stringResource(R.string.ai_key_hint))
-        }
     }
 }

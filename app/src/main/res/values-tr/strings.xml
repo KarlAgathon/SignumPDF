@@ -1665,4 +1665,11 @@
     <string name="img_to_front">Öne getir</string>
     <string name="img_to_back">Arkaya gönder</string>
     <string name="img_duplicate">Çoğalt</string>
+    <string name="sec_how">Kilit açma yolu</string>
+    <string name="sec_extra">Ek koruma</string>
+    <string name="net_title">İnterneti ne kullanır</string>
+    <string name="net_updates">Güncelleme denetimi (GitHub), yalnızca açıksa</string>
+    <string name="net_google_scanner">Google tarayıcı: modülünü ilk seferde indirir</string>
+    <string name="net_translation">Çeviri: dil paketini bir kez indirir</string>
+    <string name="net_files_never">PDF\'leriniz ve taramalarınız telefondan asla çıkmaz</string>
 </resources>

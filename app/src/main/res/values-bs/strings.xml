@@ -1665,4 +1665,11 @@
     <string name="img_to_front">Naprijed</string>
     <string name="img_to_back">Nazad</string>
     <string name="img_duplicate">Dupliraj</string>
+    <string name="sec_how">Kako otključati</string>
+    <string name="sec_extra">Dodatna zaštita</string>
+    <string name="net_title">Šta koristi internet</string>
+    <string name="net_updates">Provjera ažuriranja (GitHub), samo ako je uključena</string>
+    <string name="net_google_scanner">Google skener: prvi put preuzima svoj modul</string>
+    <string name="net_translation">Prevod: jednom preuzima jezički paket</string>
+    <string name="net_files_never">Tvoji PDF-ovi i skenovi nikad ne napuštaju telefon</string>
 </resources>

@@ -1665,4 +1665,11 @@
     <string name="img_to_front">Forrest</string>
     <string name="img_to_back">Bagerst</string>
     <string name="img_duplicate">Dupliker</string>
+    <string name="sec_how">Lås op med</string>
+    <string name="sec_extra">Ekstra beskyttelse</string>
+    <string name="net_title">Hvad bruger internettet</string>
+    <string name="net_updates">Opdateringstjek (GitHub), kun når det er slået til</string>
+    <string name="net_google_scanner">Google-scanner: henter sit modul første gang</string>
+    <string name="net_translation">Oversættelse: henter en sprogpakke én gang</string>
+    <string name="net_files_never">Dine PDF\'er og scanninger forlader aldrig telefonen</string>
 </resources>

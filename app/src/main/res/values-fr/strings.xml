@@ -1665,4 +1665,11 @@
     <string name="img_to_front">Premier plan</string>
     <string name="img_to_back">Arrière-plan</string>
     <string name="img_duplicate">Dupliquer</string>
+    <string name="sec_how">Déverrouiller avec</string>
+    <string name="sec_extra">Protection supplémentaire</string>
+    <string name="net_title">Ce qui utilise Internet</string>
+    <string name="net_updates">Recherche de mises à jour (GitHub), seulement si activée</string>
+    <string name="net_google_scanner">Scanner Google : télécharge son module la première fois</string>
+    <string name="net_translation">Traduction : télécharge un pack de langue une fois</string>
+    <string name="net_files_never">Vos PDF et numérisations ne quittent jamais le téléphone</string>
 </resources>

@@ -1665,4 +1665,11 @@
     <string name="img_to_front">In primo piano</string>
     <string name="img_to_back">In secondo piano</string>
     <string name="img_duplicate">Duplica</string>
+    <string name="sec_how">Come sbloccare</string>
+    <string name="sec_extra">Protezione aggiuntiva</string>
+    <string name="net_title">Cosa usa Internet</string>
+    <string name="net_updates">Controllo aggiornamenti (GitHub), solo se attivo</string>
+    <string name="net_google_scanner">Scanner Google: scarica il suo modulo la prima volta</string>
+    <string name="net_translation">Traduzione: scarica una volta il pacchetto lingua</string>
+    <string name="net_files_never">I tuoi PDF e le scansioni non lasciano mai il telefono</string>
 </resources>

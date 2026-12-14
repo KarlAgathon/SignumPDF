@@ -1665,4 +1665,11 @@
     <string name="img_to_front">إلى الأمام</string>
     <string name="img_to_back">إلى الخلف</string>
     <string name="img_duplicate">تكرار</string>
+    <string name="sec_how">طريقة الفتح</string>
+    <string name="sec_extra">حماية إضافية</string>
+    <string name="net_title">ما الذي يستخدم الإنترنت</string>
+    <string name="net_updates">التحقق من التحديثات (GitHub)، فقط عند تفعيله</string>
+    <string name="net_google_scanner">ماسح Google: ينزّل وحدته في المرة الأولى</string>
+    <string name="net_translation">الترجمة: تنزّل حزمة اللغة مرة واحدة</string>
+    <string name="net_files_never">ملفات PDF والمسوحات لا تغادر الهاتف أبدًا</string>
 </resources>

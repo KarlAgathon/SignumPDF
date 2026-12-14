@@ -1665,4 +1665,11 @@
     <string name="img_to_front">Eteen</string>
     <string name="img_to_back">Taakse</string>
     <string name="img_duplicate">Monista</string>
+    <string name="sec_how">Avaa lukitus</string>
+    <string name="sec_extra">Lisäsuojaus</string>
+    <string name="net_title">Mikä käyttää internetiä</string>
+    <string name="net_updates">Päivitysten tarkistus (GitHub), vain kun se on päällä</string>
+    <string name="net_google_scanner">Google-skanneri: lataa moduulinsa ensimmäisellä kerralla</string>
+    <string name="net_translation">Käännös: lataa kielipaketin kerran</string>
+    <string name="net_files_never">PDF-tiedostosi ja skannauksesi eivät koskaan poistu puhelimesta</string>
 </resources>

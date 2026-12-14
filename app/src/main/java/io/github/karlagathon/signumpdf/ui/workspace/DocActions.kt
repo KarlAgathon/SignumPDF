@@ -1144,7 +1144,7 @@ class DocActions(val st: WsState, val ctx: Context) {
     fun summary(confirmedCloud: Boolean = false) {
         if (s.info?.canCopy != true) { st.dialog = Dlg.Restricted; return }
         if (!redactionGate()) return
-        val mode = Prefs.aiMode
+        val mode = Prefs.aiMode.let { if (it == 2) 0 else it }   // beta.17: no cloud summary any more
         if (mode == 2 && Prefs.aiKey.isBlank()) { App.info = App.str(R.string.ai_no_key); return }
         if (mode == 2 && !confirmedCloud) { st.dialog = Dlg.CloudConfirm; return }
         App.launchBusy(App.str(R.string.summarizing)) {

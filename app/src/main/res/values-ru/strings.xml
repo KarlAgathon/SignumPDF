@@ -1665,4 +1665,11 @@
     <string name="img_to_front">Вперёд</string>
     <string name="img_to_back">Назад</string>
     <string name="img_duplicate">Дублировать</string>
+    <string name="sec_how">Способ разблокировки</string>
+    <string name="sec_extra">Дополнительная защита</string>
+    <string name="net_title">Что использует интернет</string>
+    <string name="net_updates">Проверка обновлений (GitHub), только если включена</string>
+    <string name="net_google_scanner">Сканер Google: при первом запуске загружает свой модуль</string>
+    <string name="net_translation">Перевод: один раз загружает языковой пакет</string>
+    <string name="net_files_never">Ваши PDF и сканы никогда не покидают телефон</string>
 </resources>

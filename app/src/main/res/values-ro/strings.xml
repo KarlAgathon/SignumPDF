@@ -1665,4 +1665,11 @@
     <string name="img_to_front">În față</string>
     <string name="img_to_back">În spate</string>
     <string name="img_duplicate">Duplică</string>
+    <string name="sec_how">Cum se deblochează</string>
+    <string name="sec_extra">Protecție suplimentară</string>
+    <string name="net_title">Ce folosește internetul</string>
+    <string name="net_updates">Verificare actualizări (GitHub), doar dacă e activată</string>
+    <string name="net_google_scanner">Scanerul Google: își descarcă modulul prima dată</string>
+    <string name="net_translation">Traducere: descarcă o dată un pachet de limbă</string>
+    <string name="net_files_never">PDF-urile și scanările tale nu părăsesc niciodată telefonul</string>
 </resources>

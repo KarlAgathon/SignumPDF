@@ -1665,4 +1665,11 @@
     <string name="img_to_front">Na wierzch</string>
     <string name="img_to_back">Pod spód</string>
     <string name="img_duplicate">Duplikuj</string>
+    <string name="sec_how">Jak odblokować</string>
+    <string name="sec_extra">Dodatkowa ochrona</string>
+    <string name="net_title">Co korzysta z internetu</string>
+    <string name="net_updates">Sprawdzanie aktualizacji (GitHub), tylko gdy włączone</string>
+    <string name="net_google_scanner">Skaner Google: za pierwszym razem pobiera swój moduł</string>
+    <string name="net_translation">Tłumaczenie: raz pobiera pakiet językowy</string>
+    <string name="net_files_never">Twoje pliki PDF i skany nigdy nie opuszczają telefonu</string>
 </resources>

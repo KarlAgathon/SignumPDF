@@ -1665,4 +1665,11 @@
     <string name="img_to_front">Längst fram</string>
     <string name="img_to_back">Längst bak</string>
     <string name="img_duplicate">Duplicera</string>
+    <string name="sec_how">Lås upp med</string>
+    <string name="sec_extra">Extra skydd</string>
+    <string name="net_title">Vad använder internet</string>
+    <string name="net_updates">Uppdateringskontroll (GitHub), bara när den är på</string>
+    <string name="net_google_scanner">Googles skanner: hämtar sin modul första gången</string>
+    <string name="net_translation">Översättning: hämtar ett språkpaket en gång</string>
+    <string name="net_files_never">Dina PDF:er och skanningar lämnar aldrig telefonen</string>
 </resources>

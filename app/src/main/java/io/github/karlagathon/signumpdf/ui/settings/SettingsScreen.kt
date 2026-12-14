@@ -1,5 +1,6 @@
 package io.github.karlagathon.signumpdf.ui.settings
 
+import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material.icons.outlined.VerifiedUser
 import androidx.compose.material.icons.outlined.DeleteOutline
@@ -206,11 +207,28 @@ fun SettingsScreen() {
             run {
                 val current = io.github.karlagathon.signumpdf.data.AppLang.current(ctx)
                 val now = languageChoices.firstOrNull { it.tag == current } ?: languageChoices.first()
-                SSelect(stringResource(now.label), languageChoices.map { option ->
-                    SelectEntry(ctx.getString(option.label), option == now, leading = { LanguageEmblem(option) }) {
-                        io.github.karlagathon.signumpdf.data.AppLang.set(ctx, option.tag)
+                // beta.17 (1.4.2): the language opens its own list — search, phone language first, round flags, gold ring
+                var pick by remember { mutableStateOf(false) }
+                val lc = io.github.karlagathon.signumpdf.ui.theme.LocalSignum.current
+                Row(Modifier.fillMaxWidth().clip(androidx.compose.foundation.shape.RoundedCornerShape(16.dp)).background(lc.surface2)
+                    .border(1.dp, lc.cardOutline, androidx.compose.foundation.shape.RoundedCornerShape(16.dp))
+                    .clickable { pick = true }.padding(horizontal = 16.dp, vertical = 14.dp).testTag("lang_select"),
+                    verticalAlignment = Alignment.CenterVertically) {
+                    LanguageEmblem(now, 30.dp)
+                    Text(stringResource(now.label), color = lc.text, style = MaterialTheme.typography.titleMedium,
+                        modifier = Modifier.weight(1f).padding(start = 14.dp))
+                    androidx.compose.material3.Icon(androidx.compose.material.icons.Icons.AutoMirrored.Outlined.KeyboardArrowRight, null, tint = lc.text2)
+                }
+                if (pick) {
+                    var chosen by remember { mutableStateOf(current) }
+                    io.github.karlagathon.signumpdf.ui.components.SignumDialog(stringResource(R.string.language), { pick = false },
+                        confirmLabel = stringResource(R.string.done), onConfirm = {
+                            pick = false
+                            if (chosen != current) io.github.karlagathon.signumpdf.data.AppLang.set(ctx, chosen)
+                        }) {
+                        io.github.karlagathon.signumpdf.ui.components.LanguageList(chosen) { chosen = it }
                     }
-                }, Modifier.fillMaxWidth(), testTag = "lang_select", leading = { LanguageEmblem(now) })
+                }
             }
 
             }
@@ -233,66 +251,7 @@ fun SettingsScreen() {
                 CategoryRow(Icons.Outlined.VerifiedUser, stringResource(R.string.certs)) { App.go(Screen.ProfileSection(R.string.certs)) }
             }
             if (section == R.string.security) {
-            var showPerms by remember { mutableStateOf(false) }
-            CategoryRow(Icons.Outlined.Shield, stringResource(R.string.perm_settings)) { showPerms = true }
-            if (showPerms) io.github.karlagathon.signumpdf.ui.home.PermissionsDialog { showPerms = false }
-
-            run {
-                val L = io.github.karlagathon.signumpdf.ui.lock.AppLock
-                var protect by remember { mutableStateOf(false) }
-                val status = when {
-                    L.bio && L.pin -> stringResource(R.string.lock_status_bio_pin)
-                    L.bio -> stringResource(R.string.lock_status_bio)
-                    L.pin -> stringResource(R.string.lock_status_pin)
-                    else -> stringResource(R.string.lock_status_off)
-                }
-                Text(stringResource(R.string.app_lock_title) + ": " + status, color = c.text, modifier = Modifier.padding(vertical = 6.dp).testTag("lock_status"))
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    SButton(stringResource(if (L.enabled) R.string.lock_change else R.string.lock_setup), { L.confirmIfLocked { protect = true } }, Modifier.weight(1f))
-                    if (L.enabled) SButton(stringResource(R.string.lock_turn_off), { L.confirmIfLocked { L.disable(); App.toast(App.str(R.string.lock_off_done)) } }, Modifier.weight(1f), outlined = false)
-                }
-                val timeoutOptions = RelockTimeout.entries.zip(listOf(
-                    R.string.lock_immediately, R.string.lock_30_seconds, R.string.lock_2_minutes,
-                    R.string.lock_5_minutes, R.string.lock_10_minutes, R.string.lock_15_minutes,
-                    R.string.lock_30_minutes, R.string.lock_1_hour, R.string.lock_cold_start,
-                ))
-                Text(stringResource(R.string.lock_again_after), color = c.text, modifier = Modifier.padding(top = 12.dp))
-                if (L.enabled) SSelect(
-                    stringResource(timeoutOptions.first { it.first == L.relockTimeout }.second),
-                    timeoutOptions.map { (timeout, label) ->
-                        SelectEntry(stringResource(label), L.relockTimeout == timeout) {
-                            if (L.relockTimeout != timeout) L.putRelockTimeout(timeout)
-                        }
-                    },
-                    Modifier.fillMaxWidth(),
-                    testTag = "relock_timeout",
-                ) else Hint(stringResource(R.string.lock_status_off))
-                if (protect) androidx.compose.ui.window.Dialog({ protect = false }, androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
-                    io.github.karlagathon.signumpdf.ui.lock.ProtectScreen(onboarding = false) { protect = false }
-                }
-            }
-            SwitchRow(stringResource(R.string.app_lock), stringResource(R.string.app_lock_sub), Prefs.appLock) { on ->
-                val apply: () -> Unit = { Prefs.putAppLock(on); (App.activity as? MainActivity)?.setSecure(on); Unit }
-                if (on) apply() else io.github.karlagathon.signumpdf.ui.lock.AppLock.confirmIfLocked(apply)
-            }
-
-            SectionTitle(stringResource(R.string.privacy))
-            SwitchRow(stringResource(R.string.keep_history), stringResource(R.string.keep_history_sub), Prefs.keepHistory) { Prefs.setKeepHistory(it) }
-            var confirmCleanup by remember { mutableStateOf(false) }
-            var privacyDetails by rememberSaveable { mutableStateOf(false) }
-            CategoryRow(Icons.Outlined.DeleteOutline, stringResource(R.string.clear_temp)) { confirmCleanup = true }
-            if (confirmCleanup) SignumDialog(stringResource(R.string.clear_temp), { confirmCleanup = false },
-                stringResource(R.string.delete), {
-                confirmCleanup = false
-                listOf("print", "export", "camera", "tmp").forEach { File(ctx.cacheDir, it).deleteRecursively() }
-                val cutoff = System.currentTimeMillis() - 3L * 24L * 60L * 60L * 1000L
-                File(ctx.cacheDir, "share").listFiles()?.filter { it.name != "scans" && it.lastModified() < cutoff }
-                    ?.forEach { it.deleteRecursively() }
-                App.toast(App.str(R.string.cleared))
-            }) { Hint(stringResource(R.string.clear_temp_scope)) }
-            CategoryRow(Icons.Outlined.Info, stringResource(R.string.privacy)) { privacyDetails = !privacyDetails }
-            if (privacyDetails) Hint(stringResource(R.string.privacy_connections))
-
+                SecuritySettings()   // beta.17: redesign 1.4.6
             }
             if (section == R.string.ai_summary) {
             SectionTitle(stringResource(R.string.ai_summary))

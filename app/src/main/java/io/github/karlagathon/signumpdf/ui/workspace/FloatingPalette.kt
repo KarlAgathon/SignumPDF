@@ -200,6 +200,8 @@ internal fun BoxScope.FloatingPalette(st: WsState, actions: DocActions, hooks: P
     }
 
     var size by remember(kind) { mutableStateOf(IntSize.Zero) }
+    // beta.17: Cancel / Done sit in the header row next to the grab bar (no separate empty row under the actions)
+    val endSlot = remember(kind) { mutableStateOf<EndSpec?>(null) }
     var dragging by remember { mutableStateOf<PalettePlacement.Pos?>(null) }
     val w = size.width.toFloat(); val h = size.height.toFloat()
     val target = paletteTarget(st, kind)?.let { (page, r) ->
@@ -233,7 +235,7 @@ internal fun BoxScope.FloatingPalette(st: WsState, actions: DocActions, hooks: P
             .goldTopLine()
             .testTag("floating_palette").semantics { contentDescription = kind.name },
     ) {
-        Row(Modifier.fillMaxWidth().height(30.dp), verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.fillMaxWidth().height(if (endSlot.value != null) 46.dp else 30.dp).padding(end = 2.dp), verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.weight(1f).fillMaxHeight().testTag("palette_handle")
                 .semantics {
                     contentDescription = moveLabel
@@ -267,6 +269,7 @@ internal fun BoxScope.FloatingPalette(st: WsState, actions: DocActions, hooks: P
                 // beta.14: a slim grab bar (drag to move, double tap = back to its place)
                 Box(Modifier.size(width = 40.dp, height = 4.dp).clip(RoundedCornerShape(2.dp)).background(c.text2.copy(alpha = .5f)))
             }
+            endSlot.value?.let { e -> EndChips(e) }
             Box(Modifier.size(36.dp).clip(CircleShape).clickable { st.paletteCollapsed = true }
                 .semantics { contentDescription = App.str(R.string.palette_collapse) }.testTag("palette_collapse"),
                 contentAlignment = Alignment.Center) {
@@ -274,6 +277,7 @@ internal fun BoxScope.FloatingPalette(st: WsState, actions: DocActions, hooks: P
             }
         }
         Column(Modifier.verticalScroll(rememberScrollState()).padding(start = 4.dp, end = 4.dp, bottom = 4.dp)) {
+          androidx.compose.runtime.CompositionLocalProvider(LocalEnd provides endSlot) {
             when (kind) {
                 PaletteKind.TEXT_SELECTION -> SelectionPalette(st, actions, hooks)
                 PaletteKind.TEXT_EDIT -> NativeTextPalette(st, actions)
@@ -283,6 +287,7 @@ internal fun BoxScope.FloatingPalette(st: WsState, actions: DocActions, hooks: P
                 PaletteKind.PDF_IMAGE -> PdfImagePalette(st, actions, hooks)
                 PaletteKind.ANNOTATION -> AnnotationPalette(st, actions)
             }
+          }
         }
     }
 }
@@ -371,20 +376,31 @@ private fun ColourChoices(selected: Int, onPick: (Int) -> Unit) {
     FlowRow(Modifier.fillMaxWidth().padding(vertical = 2.dp)) { PaletteRow(selected, onPick) }
 }
 
-/** Cancel / Done at the end of a row of an editing state */
+private class EndSpec(val done: Boolean, val onCancel: () -> Unit, val onDone: () -> Unit)
+private val LocalEnd = androidx.compose.runtime.staticCompositionLocalOf<androidx.compose.runtime.MutableState<EndSpec?>> { mutableStateOf(null) }
+
+/** Cancel / Done of an editing state: registered here, drawn in the palette's header row ([EndChips]). */
 @Composable
 private fun EndButtons(done: Boolean, onCancel: () -> Unit, onDone: () -> Unit) {
+    val slot = LocalEnd.current
+    androidx.compose.runtime.SideEffect { slot.value = EndSpec(done, onCancel, onDone) }
+}
+
+@Composable
+private fun EndChips(e: EndSpec) {
     val c = LocalSignum.current
-    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End, verticalAlignment = Alignment.CenterVertically) {
-        PaletteIcon(Icons.Outlined.Close, stringResource(R.string.cancel), tag = "palette_cancel", onClick = onCancel)
-        Spacer(Modifier.width(6.dp))
-        Box(Modifier.size(width = 64.dp, height = 44.dp).clip(RoundedCornerShape(22.dp))
-            .then(if (done) Modifier.background(io.github.karlagathon.signumpdf.ui.components.GoldGradient) else Modifier.background(c.separator))
-            .clickable(enabled = done, role = Role.Button, onClick = onDone)
-            .semantics { contentDescription = App.str(R.string.done) }.testTag("palette_done"), contentAlignment = Alignment.Center) {
-            Icon(Icons.Outlined.Check, null, tint = if (done) Color(0xFF090909) else c.muted, modifier = Modifier.size(22.dp))
-        }
+    Box(Modifier.size(40.dp).clip(CircleShape).clickable(role = Role.Button, onClick = e.onCancel)
+        .semantics { contentDescription = App.str(R.string.cancel) }.testTag("palette_cancel"), contentAlignment = Alignment.Center) {
+        Icon(Icons.Outlined.Close, null, tint = c.text, modifier = Modifier.size(20.dp))
     }
+    Spacer(Modifier.width(4.dp))
+    Box(Modifier.size(width = 56.dp, height = 36.dp).clip(RoundedCornerShape(18.dp))
+        .then(if (e.done) Modifier.background(io.github.karlagathon.signumpdf.ui.components.GoldGradient) else Modifier.background(c.separator))
+        .clickable(enabled = e.done, role = Role.Button, onClick = e.onDone)
+        .semantics { contentDescription = App.str(R.string.done) }.testTag("palette_done"), contentAlignment = Alignment.Center) {
+        Icon(Icons.Outlined.Check, null, tint = if (e.done) Color(0xFF090909) else c.muted, modifier = Modifier.size(20.dp))
+    }
+    Spacer(Modifier.width(2.dp))
 }
 
 // ---------------------------------------------------------------- text selection (01, 04, 05, 06, 11 of the map)
@@ -497,20 +513,26 @@ private fun NewTextPalette(st: WsState, hooks: PaletteHooks) {
         ColourChoices(style.color) { st.newTextDraft = draft.copy(style = style.copy(color = it)); st.paletteSub = null }
         return
     }
+    // beta.17: toolbar C like editing PDF text — font, then one row: − pt + · colour A · B I U
     Box(Modifier.fillMaxWidth().padding(horizontal = 4.dp)) {
         DocumentFontSelect(style.familyId) { f -> f?.let { st.newTextDraft = draft.copy(style = style.copy(familyId = it)) } }
     }
     Actions {
+        PaletteIcon(Icons.Outlined.Remove, stringResource(R.string.smaller)) { st.newTextDraft = draft.copy(style = style.copy(size = (style.size - 1f).coerceAtLeast(6f))) }
+        Text(stringResource(R.string.te_pt, formatPt(style.size)), color = c.text, modifier = Modifier.align(Alignment.CenterVertically).padding(horizontal = 2.dp))
+        PaletteIcon(Icons.Outlined.Add, stringResource(R.string.larger)) { st.newTextDraft = draft.copy(style = style.copy(size = (style.size + 1f).coerceAtMost(96f))) }
+        Column(Modifier.align(Alignment.CenterVertically).clip(RoundedCornerShape(10.dp))
+            .clickable { st.paletteSub = "colour" }.padding(horizontal = 10.dp, vertical = 4.dp)
+            .semantics { contentDescription = App.str(R.string.sel_colour) }.testTag("palette_colour"), horizontalAlignment = Alignment.CenterHorizontally) {
+            Text("A", color = c.text, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold, fontSize = 18.sp)
+            Box(Modifier.size(width = 20.dp, height = 4.dp).clip(RoundedCornerShape(2.dp)).background(Color(style.color)))
+        }
         PaletteIcon(Icons.Outlined.FormatBold, stringResource(R.string.bold), active = style.bold, tag = "palette_bold") {
             st.newTextDraft = draft.copy(style = style.copy(bold = !style.bold)) }
         PaletteIcon(Icons.Outlined.FormatItalic, stringResource(R.string.text_italic), active = style.italic, tag = "palette_italic") {
             st.newTextDraft = draft.copy(style = style.copy(italic = !style.italic)) }
         PaletteIcon(Icons.Outlined.FormatUnderlined, stringResource(R.string.underline), active = style.underline, tag = "palette_underline") {
             st.newTextDraft = draft.copy(style = style.copy(underline = !style.underline)) }
-        PaletteIcon(Icons.Outlined.Remove, stringResource(R.string.smaller)) { st.newTextDraft = draft.copy(style = style.copy(size = (style.size - 1f).coerceAtLeast(6f))) }
-        Text(stringResource(R.string.te_pt, formatPt(style.size)), color = c.text, modifier = Modifier.align(Alignment.CenterVertically).padding(horizontal = 2.dp))
-        PaletteIcon(Icons.Outlined.Add, stringResource(R.string.larger)) { st.newTextDraft = draft.copy(style = style.copy(size = (style.size + 1f).coerceAtMost(48f))) }
-        ColourDot(style.color, stringResource(R.string.sel_colour)) { st.paletteSub = "colour" }
     }
     draft.dateHint?.let { hint ->
         val (date, time, both) = hint.suggestions(java.util.Date(), androidx.compose.ui.platform.LocalConfiguration.current.locales[0].language)
