@@ -4,6 +4,9 @@
 set -u
 OUT=emu-out; mkdir -p "$OUT/screenshots"
 FAIL=0
+# phase times, so a run that runs out of time still shows where the time went
+phase() { echo "$(date -u +%H:%M:%S) $*" | tee -a "$OUT/phases.txt"; }
+phase start
 DBG=io.github.karlagathon.signumpdf.debug
 REL=io.github.karlagathon.signumpdf
 
@@ -17,6 +20,7 @@ sleep 20
 adb logcat -c || true
 
 # ---------------------------------------------------------------- 1) instrumented end-to-end tests (debug variant)
+phase instrumented-tests
 adb install -r app/build/outputs/apk/debug/app-debug.apk
 adb install -r app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
 # The GPLv3 weights are transient test data in the unsigned debug app only.
@@ -48,6 +52,7 @@ adb uninstall "$DBG.test" >/dev/null 2>&1 || true
 adb uninstall "$DBG" >/dev/null 2>&1 || true
 
 # ---------------------------------------------------------------- 2) release APK (minified, SIGNUM-signed) smoke test
+phase release-and-upgrades
 RAPK=$(ls dist/*.apk 2>/dev/null | head -1)
 # ---------------------------------------------------------------- 1b) in-place update from the previous stable APK (same key)
 TARGET_VERSION=$(sed -n "s/.*versionName='\([^']*\)'.*/\1/p" dist/PACKAGE_INFO.txt | head -1)
@@ -121,6 +126,7 @@ if [ -n "$RAPK" ]; then
     check_upgrade baseline-1211/SIGNUM-PDF-v1.2.11-TEST.apk 1.2.11 "$OUT/upgrade-1211.txt"
   fi
 fi
+phase cold-start
 # ---------------------------------------------------------------- 1c) 1.2.3 item 13: cold start + memory, 1.2.2 baseline vs now
 perf_app() {
   local label="$1" apk="$2"

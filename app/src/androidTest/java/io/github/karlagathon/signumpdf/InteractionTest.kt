@@ -243,7 +243,8 @@ class InteractionTest {
         val id = open(WsMode.EDIT)
         assertTrue(rule.onAllNodesWithText("Annotate").fetchSemanticsNodes().isEmpty())
         assertTrue(rule.onAllNodesWithText("Fill & Sign").fetchSemanticsNodes().isEmpty())
-        rule.onNodeWithText("Signature").assertExists()
+        rule.onNodeWithTag("edit_dock").assertExists()
+        rule.onNodeWithTag("dock_insert").assertExists()
         shot("35_one_toolbar")
         ui { Sessions.close(id); App.home() }
     }
@@ -289,7 +290,7 @@ class InteractionTest {
             assertTrue("inside the screen: $b0 in $root", b0.left >= root.left && b0.right <= root.right && b0.top >= root.top && b0.bottom <= root.bottom)
             // every action is at least 48 dp
             val min = 48f * ctx.resources.displayMetrics.density - 1f
-            listOf("palette_copy", "palette_highlight", "palette_more", "palette_handle", "palette_collapse").forEach { tag ->
+            listOf("palette_copy", "palette_highlight", "palette_more", "palette_handle", "palette_done").forEach { tag ->
                 val r = rule.onNodeWithTag(tag).fetchSemanticsNode().boundsInRoot
                 assertTrue("$tag is ${r.width} x ${r.height}", r.width >= min && r.height >= min)
             }
@@ -300,16 +301,13 @@ class InteractionTest {
             assertTrue("moved: $b0 -> $b1", kotlin.math.abs(b1.top - b0.top) > 100f || kotlin.math.abs(b1.left - b0.left) > 100f)
             assertTrue("position stored", io.github.karlagathon.signumpdf.data.Prefs.palettePortrait.isNotEmpty())
             shot("61_palette_moved")
-            // submenu, then collapse to the edge button, then restore the same submenu
+            // Uredi v2: a submenu replaces the tiles; the gold back returns one step
             rule.onNodeWithTag("palette_more").performClick()
             rule.onNodeWithText("Erase").assertExists()
-            rule.onNodeWithTag("palette_collapse").performClick()
-            rule.onNodeWithTag("floating_palette").assertDoesNotExist()
-            rule.onNodeWithTag("palette_restore").assertExists()
-            shot("62_palette_collapsed")
-            rule.onNodeWithTag("palette_restore").performClick()
-            rule.onNodeWithText("Erase").assertExists()
-            shot("63_palette_restored_more")
+            shot("62_palette_submenu")
+            rule.onNodeWithTag("mk_back").performClick()
+            rule.onNodeWithTag("palette_copy").assertExists()
+            shot("63_palette_back")
             // no bottom edit bar while the menu is open
             assertTrue(rule.onAllNodesWithTag("document_speed_dial").fetchSemanticsNodes().isEmpty())
         } finally {

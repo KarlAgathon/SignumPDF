@@ -74,8 +74,8 @@ internal fun MkCard(modifier: Modifier = Modifier, content: @Composable ColumnSc
 /** header: ‹ (when [onBack]) + "parent › title" or the title alone, optional extra content, ✕ */
 @Composable
 internal fun MkHeader(title: String, parent: String? = null, onBack: (() -> Unit)? = null, onClose: (() -> Unit)?,
-                      handle: Modifier = Modifier, extra: @Composable RowScope.() -> Unit = {}) {
-    Row(Modifier.fillMaxWidth().padding(start = 10.dp, end = 8.dp, bottom = 6.dp).height(34.dp), verticalAlignment = Alignment.CenterVertically) {
+                      handle: Modifier = Modifier, closeTag: String = "mk_close", extra: @Composable RowScope.() -> Unit = {}) {
+    Row(Modifier.fillMaxWidth().padding(start = 10.dp, end = 8.dp, bottom = 2.dp).height(48.dp), verticalAlignment = Alignment.CenterVertically) {
         if (onBack != null) {
             Box(Modifier.size(32.dp).clip(CircleShape).background(MkGold.copy(alpha = .16f)).clickable(role = Role.Button, onClick = onBack)
                 .semantics { contentDescription = io.github.karlagathon.signumpdf.ui.App.str(R.string.back) }.testTag("mk_back"),
@@ -94,7 +94,7 @@ internal fun MkHeader(title: String, parent: String? = null, onBack: (() -> Unit
         extra()
         if (onClose != null) Box(Modifier.size(32.dp).clip(CircleShape).background(Color.White.copy(alpha = .06f))
             .clickable(role = Role.Button, onClick = onClose)
-            .semantics { contentDescription = io.github.karlagathon.signumpdf.ui.App.str(R.string.close) }.testTag("mk_close"),
+            .semantics { contentDescription = io.github.karlagathon.signumpdf.ui.App.str(R.string.close) }.testTag(closeTag),
             contentAlignment = Alignment.Center) { Icon(Icons.Outlined.Close, null, tint = Color.White, modifier = Modifier.size(17.dp)) }
     }
 }

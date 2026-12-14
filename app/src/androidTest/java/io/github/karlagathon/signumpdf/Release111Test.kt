@@ -1058,34 +1058,11 @@ class Release111Test {
         val id = open()
         val session = checkNotNull(Sessions.get(id))
         try {
+            // Uredi v2 (15.12.2026): Text in the tool card, then a tap on the page — no form in between
+            io.github.karlagathon.signumpdf.data.Prefs.putLastTextStyle("pt-sans|12.375|false|false|false|-16777216")
             rule.onNodeWithText("Edit").performClick()
-            rule.onNodeWithText("Text").performScrollTo().performClick()
-            rule.onNodeWithTag("document_text_preview", useUnmergedTree = true).performScrollTo().assertExists()
-            rule.onNodeWithText("Aa 123 — ČĆŽŠĐ").assertExists()
-            rule.onNodeWithText("Cancel").performClick()
-            assertTrue(session.current.overlays.isEmpty())
-
-            rule.onNodeWithText("Text").performScrollTo().performClick()
-            rule.onNodeWithTag("document_font_select").performScrollTo().performClick()
-            assertEquals(15, rule.onAllNodesWithTag("select_item").fetchSemanticsNodes().size)
-            shot("55_document_fonts")
-            rule.onNodeWithText("PT Sans").performScrollTo().performClick()
-            rule.onNodeWithTag("document_font_select").performScrollTo().performClick()
-            rule.onNode(hasText("PT Sans") and hasAnyAncestor(androidx.compose.ui.test.isPopup())).assertIsSelected()
-            instr.sendKeyDownUpSync(android.view.KeyEvent.KEYCODE_BACK)
-            val exact = rule.onNodeWithTag("document_font_size_input")
-            rule.onNodeWithTag("document_font_size_slider").performScrollTo()
-                .performSemanticsAction(SemanticsActions.SetProgress) { it(24f) }
-            rule.onNodeWithText("Size: 24 pt").assertExists()
-            exact.performScrollTo().performTextReplacement("49")
-            rule.onNodeWithText("Continue").assertIsNotEnabled()
-            exact.performTextReplacement("12.375")
-            rule.onNodeWithText("Size: 12.375 pt").assertExists()
-            rule.onNodeWithTag("text_format_sample").performScrollTo().performTextInput("PREVIEW ONLY")
-            rule.onNodeWithTag("document_text_preview").performScrollTo()
-            shot("56_text_preview")
-            rule.onNodeWithText("Continue").performClick()
-            assertTrue(session.current.overlays.isEmpty())
+            rule.onNodeWithTag("dock_text").performScrollTo().performClick()
+            shot("56_text_tool_on")
             rule.waitUntil(10_000) {
                 rule.onAllNodesWithTag("new_text_placement_0", useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty()
             }
@@ -1104,7 +1081,6 @@ class Release111Test {
             val overlay = session.current.overlays.single { it.text == "Čaša Љубав Straße" }
             assertEquals("pt-sans", overlay.fontFamilyId)
             assertEquals(12.375f, overlay.fontSize)
-            assertFalse(session.current.overlays.any { it.text.contains("PREVIEW ONLY") })
         } catch (failure: AssertionError) {
             shot("56_text_editor_failure")
             throw failure
@@ -1118,8 +1094,7 @@ class Release111Test {
         val session = checkNotNull(Sessions.get(id))
         try {
             rule.onNodeWithText("Edit").performClick()
-            rule.onNodeWithText("Text").performScrollTo().performClick()
-            rule.onNodeWithText("Continue").performClick()
+            rule.onNodeWithTag("dock_text").performScrollTo().performClick()
             assertTrue(session.current.overlays.isEmpty())
             rule.waitUntil(10_000) {
                 rule.onAllNodesWithTag("new_text_placement_0", useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty()
@@ -1130,10 +1105,11 @@ class Release111Test {
             rule.waitUntil(10_000) {
                 rule.onAllNodesWithTag("new_text_on_page", useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty()
             }
+            // Uredi v2: there is no Cancel any more — ✕ with an empty text leaves nothing behind
             rule.onNodeWithTag("new_text_on_page").performClick()
-            rule.onNodeWithTag("new_text_on_page").performTextInput("Uncommitted")
             assertTrue(session.current.overlays.isEmpty())
-            rule.onNodeWithTag("palette_cancel").performClick()
+            rule.onNodeWithTag("palette_done").performClick()
+            rule.waitForIdle()
             assertTrue(session.current.overlays.isEmpty())
         } finally {
             ui { Sessions.close(id); App.home() }

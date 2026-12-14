@@ -278,7 +278,8 @@ jobs:
     # beta-* (owner-only betas): no emulator run on push, the owner tests on his phone; run it by hand if needed
     if: always() && needs.build.result != 'cancelled' && needs.build.outputs.apk != '' && (github.event_name != 'workflow_dispatch' || inputs.emulator) && (github.event_name == 'workflow_dispatch' || !startsWith(github.ref_name, 'beta-'))
     runs-on: ${{ (github.event_name == 'workflow_dispatch' && inputs.runner == 'github') && 'ubuntu-latest' || fromJSON('["self-hosted","signum"]') }}
-    timeout-minutes: 90
+    # the laptop needs ~20 min to build the test APKs, ~45 for the tests and ~40 for 13 upgrade checks of a 436 MB APK
+    timeout-minutes: 180
     steps:
       - name: Windows runner paths (Git Bash, Android SDK)
         if: runner.os == 'Windows'

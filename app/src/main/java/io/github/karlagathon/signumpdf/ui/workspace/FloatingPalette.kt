@@ -269,7 +269,8 @@ internal fun BoxScope.FloatingPalette(st: WsState, actions: DocActions, hooks: P
             .testTag("floating_palette").semantics { contentDescription = kind.name },
     ) {
         MkHeader(title, parent, onBack = if (st.paletteSub != null) ({ st.paletteSub = null }) else null,
-            onClose = { endSlot.value?.let { e -> if (e.done) e.onDone() else e.onCancel() } ?: hooks.closeObject() }, handle = handle)
+            onClose = { endSlot.value?.let { e -> if (e.done) e.onDone() else e.onCancel() } ?: hooks.closeObject() }, handle = handle,
+            closeTag = "palette_done")
         Column(Modifier.verticalScroll(rememberScrollState())) {
           androidx.compose.runtime.CompositionLocalProvider(LocalEnd provides endSlot) {
             when (kind) {
