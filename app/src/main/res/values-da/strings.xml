@@ -1612,4 +1612,11 @@
     <string name="print_marks">Udskriv underskrifter, markeringer og noter</string>
     <string name="print_sheets">Ark papir: %d</string>
     <string name="print_printer_note">Printeren vælges i det næste Android-vindue.</string>
+    <string name="share_as">Send som</string>
+    <string name="share_small_pdf">Mindre PDF</string>
+    <string name="share_word_note">Word genopbygger teksten; layoutet kan afvige fra PDF\'en</string>
+    <string name="share_lock">Lås underskrifter og markeringer</string>
+    <string name="share_lock_sub">Kopien kan ikke ændres, din original kan stadig redigeres</string>
+    <string name="share_strip">Fjern skjulte oplysninger</string>
+    <string name="share_strip_sub">Forfatter, program og ændringsdatoer</string>
 </resources>

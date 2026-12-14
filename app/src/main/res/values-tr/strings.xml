@@ -1612,4 +1612,11 @@
     <string name="print_marks">İmzaları, işaretleri ve notları yazdır</string>
     <string name="print_sheets">Kâğıt yaprağı: %d</string>
     <string name="print_printer_note">Yazıcıyı sonraki Android penceresinde seçersin.</string>
+    <string name="share_as">Şu biçimde gönder</string>
+    <string name="share_small_pdf">Daha küçük PDF</string>
+    <string name="share_word_note">Word metni yeniden oluşturur; düzen PDF\'den farklı olabilir</string>
+    <string name="share_lock">İmzaları ve işaretleri kilitle</string>
+    <string name="share_lock_sub">Kopya değiştirilemez, orijinalin düzenlenebilir kalır</string>
+    <string name="share_strip">Gizli bilgileri kaldır</string>
+    <string name="share_strip_sub">Yazar, program ve düzenleme tarihleri</string>
 </resources>

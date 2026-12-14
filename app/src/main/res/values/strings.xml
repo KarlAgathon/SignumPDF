@@ -1613,4 +1613,11 @@
     <string name="print_marks">Print signatures, marks and notes</string>
     <string name="print_sheets">Sheets of paper: %d</string>
     <string name="print_printer_note">You choose the printer in the next Android window.</string>
+    <string name="share_as">Send as</string>
+    <string name="share_small_pdf">Smaller PDF</string>
+    <string name="share_word_note">Word rebuilds the text; the layout may differ from the PDF</string>
+    <string name="share_lock">Lock signatures and marks</string>
+    <string name="share_lock_sub">The copy cannot be changed, your original stays editable</string>
+    <string name="share_strip">Remove hidden information</string>
+    <string name="share_strip_sub">Author, program and edit dates</string>
 </resources>

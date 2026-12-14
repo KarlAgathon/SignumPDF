@@ -1612,4 +1612,11 @@
     <string name="print_marks">Tulosta allekirjoitukset, merkinnät ja muistiinpanot</string>
     <string name="print_sheets">Paperiarkkeja: %d</string>
     <string name="print_printer_note">Tulostin valitaan seuraavassa Android-ikkunassa.</string>
+    <string name="share_as">Lähetä muodossa</string>
+    <string name="share_small_pdf">Pienempi PDF</string>
+    <string name="share_word_note">Word rakentaa tekstin uudelleen; asettelu voi poiketa PDF:stä</string>
+    <string name="share_lock">Lukitse allekirjoitukset ja merkinnät</string>
+    <string name="share_lock_sub">Kopiota ei voi muuttaa, alkuperäinen pysyy muokattavana</string>
+    <string name="share_strip">Poista piilotetut tiedot</string>
+    <string name="share_strip_sub">Tekijä, ohjelma ja muokkauspäivät</string>
 </resources>

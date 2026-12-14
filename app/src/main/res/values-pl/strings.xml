@@ -1612,4 +1612,11 @@
     <string name="print_marks">Drukuj podpisy, oznaczenia i notatki</string>
     <string name="print_sheets">Arkuszy papieru: %d</string>
     <string name="print_printer_note">Drukarkę wybierasz w następnym oknie Androida.</string>
+    <string name="share_as">Wyślij jako</string>
+    <string name="share_small_pdf">Mniejszy PDF</string>
+    <string name="share_word_note">Word odtwarza tekst; układ może różnić się od PDF</string>
+    <string name="share_lock">Zablokuj podpisy i oznaczenia</string>
+    <string name="share_lock_sub">Kopii nie można zmienić, oryginał pozostaje edytowalny</string>
+    <string name="share_strip">Usuń ukryte informacje</string>
+    <string name="share_strip_sub">Autor, program i daty zmian</string>
 </resources>

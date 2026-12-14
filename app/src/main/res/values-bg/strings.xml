@@ -1612,4 +1612,11 @@
     <string name="print_marks">Печат на подписи, маркировки и бележки</string>
     <string name="print_sheets">Листа хартия: %d</string>
     <string name="print_printer_note">Принтерът се избира в следващия прозорец на Android.</string>
+    <string name="share_as">Изпрати като</string>
+    <string name="share_small_pdf">По-малък PDF</string>
+    <string name="share_word_note">Word подрежда текста наново; оформлението може да се различава от PDF</string>
+    <string name="share_lock">Заключи подписи и маркировки</string>
+    <string name="share_lock_sub">Копието не може да се променя, оригиналът остава редактируем</string>
+    <string name="share_strip">Премахни скритата информация</string>
+    <string name="share_strip_sub">Автор, програма и дати на промяна</string>
 </resources>

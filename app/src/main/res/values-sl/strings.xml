@@ -1612,4 +1612,11 @@
     <string name="print_marks">Natisni podpise, oznake in opombe</string>
     <string name="print_sheets">Listov papirja: %d</string>
     <string name="print_printer_note">Tiskalnik izbereš v naslednjem oknu Android.</string>
+    <string name="share_as">Pošlji kot</string>
+    <string name="share_small_pdf">Manjši PDF</string>
+    <string name="share_word_note">Word znova sestavi besedilo; postavitev se lahko razlikuje od PDF-ja</string>
+    <string name="share_lock">Zakleni podpise in oznake</string>
+    <string name="share_lock_sub">Kopije ni mogoče spreminjati, izvirnik ostane urejljiv</string>
+    <string name="share_strip">Odstrani skrite podatke</string>
+    <string name="share_strip_sub">Avtor, program in datumi sprememb</string>
 </resources>

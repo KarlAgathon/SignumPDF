@@ -1612,4 +1612,11 @@
     <string name="print_marks">Штампај потписе, ознаке и белешке</string>
     <string name="print_sheets">Листова папира: %d</string>
     <string name="print_printer_note">Штампач бираш у следећем Android прозору.</string>
+    <string name="share_as">Пошаљи као</string>
+    <string name="share_small_pdf">Мањи PDF</string>
+    <string name="share_word_note">Word поново слаже текст; изглед се може разликовати од PDF-а</string>
+    <string name="share_lock">Закључај потписе и ознаке</string>
+    <string name="share_lock_sub">Копија се не може мењати, твој оригинал остаје промењив</string>
+    <string name="share_strip">Уклони скривене податке</string>
+    <string name="share_strip_sub">Аутор, програм и датуми измена</string>
 </resources>

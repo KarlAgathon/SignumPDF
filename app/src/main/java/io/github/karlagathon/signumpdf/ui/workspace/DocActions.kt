@@ -211,7 +211,27 @@ class DocActions(val st: WsState, val ctx: Context) {
         }
     }
 
+    /** 1.3.7 beta.4 (redesign 1.19): Share opens the share sheet (format, pages, password, hidden info). */
     fun share() {
+        if (!redactionGate()) return
+        if (s.originalInfo?.encrypted == true) shareDirect() else st.dialog = Dlg.ShareSheet
+    }
+
+    fun shareWith(format: ShareFormat, pages: List<Int>?, password: String?, lock: Boolean, stripHidden: Boolean) {
+        if (!redactionGate()) return
+        App.launchBusy(App.str(R.string.preparing), Diagnostics.Operation.SHARE_PREPARE) {
+            val copy = s.protectedCopy(ctx, !lock)
+            val files = withContext(Dispatchers.IO) {
+                try {
+                    SharePrep.prepare(copy, java.io.File(ctx.cacheDir, "share/${java.util.UUID.randomUUID()}"),
+                        FileIO.sanitize(base).ifBlank { "document" }, format, pages, password, stripHidden)
+                } finally { copy.delete() }
+            }
+            App.activity?.startActivity(FileIO.shareIntent(ctx, files, format.mime))
+        }
+    }
+
+    fun shareDirect() {
         if (!redactionGate()) return
         App.launchBusy(App.str(R.string.preparing), Diagnostics.Operation.SHARE_PREPARE) {
             val out = s.protectedCopy(ctx, !Prefs.flattenOnSave)

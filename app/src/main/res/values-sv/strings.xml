@@ -1612,4 +1612,11 @@
     <string name="print_marks">Skriv ut underskrifter, markeringar och anteckningar</string>
     <string name="print_sheets">Pappersark: %d</string>
     <string name="print_printer_note">Skrivaren väljs i nästa Android-fönster.</string>
+    <string name="share_as">Skicka som</string>
+    <string name="share_small_pdf">Mindre PDF</string>
+    <string name="share_word_note">Word bygger upp texten igen; layouten kan skilja sig från PDF:en</string>
+    <string name="share_lock">Lås underskrifter och markeringar</string>
+    <string name="share_lock_sub">Kopian kan inte ändras, originalet förblir redigerbart</string>
+    <string name="share_strip">Ta bort dold information</string>
+    <string name="share_strip_sub">Författare, program och ändringsdatum</string>
 </resources>

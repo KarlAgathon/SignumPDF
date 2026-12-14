@@ -909,6 +909,61 @@ fun WorkspaceDialogs(st: WsState, a: DocActions, list: LazyListState, scope: Cor
             Text(stringResource(R.string.print_choice_text), color = c.text)
         }
 
+        Dlg.ShareSheet -> {
+            val count = s.geoms.size
+            var format by remember { mutableStateOf(ShareFormat.PDF) }
+            var pick by remember { mutableStateOf(io.github.karlagathon.signumpdf.pdf.PrintLayout.Pick.ALL) }
+            var range by remember { mutableStateOf("1-$count") }
+            var pwOn by remember { mutableStateOf(false) }
+            var pw by remember { mutableStateOf("") }
+            var lock by remember { mutableStateOf(io.github.karlagathon.signumpdf.data.Prefs.flattenOnSave) }
+            var strip by remember { mutableStateOf(false) }
+            val current = list.firstVisibleItemIndex
+            val chosen = io.github.karlagathon.signumpdf.pdf.PrintLayout.pages(pick, count, current, range)
+            val pdf = format == ShareFormat.PDF || format == ShareFormat.SMALL_PDF
+            SignumDialog(stringResource(R.string.share), dismiss, stringResource(R.string.share), {
+                val pages = chosen ?: return@SignumDialog
+                if (pdf && pwOn && pw.isEmpty()) return@SignumDialog
+                st.dialog = null
+                a.shareWith(format, pages.takeIf { it.size < count }, pw.takeIf { pdf && pwOn }, lock, strip)
+            }) {
+                Text(stringResource(R.string.share_as), color = c.text2, style = MaterialTheme.typography.labelLarge)
+                Row(Modifier.fillMaxWidth().horizontalScroll(androidx.compose.foundation.rememberScrollState()).padding(vertical = 4.dp),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    listOf(ShareFormat.PDF to R.string.scan_fmt_pdf, ShareFormat.SMALL_PDF to R.string.share_small_pdf,
+                        ShareFormat.JPG to R.string.scan_fmt_jpg, ShareFormat.PNG to R.string.scan_fmt_png,
+                        ShareFormat.DOCX to R.string.scan_fmt_word).forEach { (f, l) ->
+                        io.github.karlagathon.signumpdf.ui.scan.SaveChip(stringResource(l), format == f, tag = "share_fmt_${f.name.lowercase()}") { format = f }
+                    }
+                }
+                if (format == ShareFormat.DOCX) Text(stringResource(R.string.share_word_note), color = c.text2,
+                    style = MaterialTheme.typography.bodySmall)
+                Text(stringResource(R.string.print_pages), color = c.text2, style = MaterialTheme.typography.labelLarge,
+                    modifier = Modifier.padding(top = 6.dp))
+                Row(Modifier.fillMaxWidth().horizontalScroll(androidx.compose.foundation.rememberScrollState()).padding(vertical = 4.dp),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    listOf(io.github.karlagathon.signumpdf.pdf.PrintLayout.Pick.ALL to stringResource(R.string.print_all_n, count),
+                        io.github.karlagathon.signumpdf.pdf.PrintLayout.Pick.CURRENT to stringResource(R.string.print_this_page, current + 1),
+                        io.github.karlagathon.signumpdf.pdf.PrintLayout.Pick.RANGE to stringResource(R.string.print_range)).forEach { (p, l) ->
+                        io.github.karlagathon.signumpdf.ui.scan.SaveChip(l, pick == p, tag = "share_pick_${p.name.lowercase()}") { pick = p }
+                    }
+                }
+                if (pick == io.github.karlagathon.signumpdf.pdf.PrintLayout.Pick.RANGE)
+                    io.github.karlagathon.signumpdf.ui.components.STextField(range, { range = it }, stringResource(R.string.print_range_hint),
+                        isError = chosen == null)
+                if (pdf) {
+                    io.github.karlagathon.signumpdf.ui.scan.SaveSwitchRow(stringResource(R.string.scan_save_pw),
+                        stringResource(R.string.scan_save_pw_sub), pwOn, true, "share_pw") { pwOn = it }
+                    if (pwOn) io.github.karlagathon.signumpdf.ui.components.STextField(pw, { pw = it },
+                        stringResource(R.string.password), password = true)
+                }
+                io.github.karlagathon.signumpdf.ui.scan.SaveSwitchRow(stringResource(R.string.share_lock),
+                    stringResource(R.string.share_lock_sub), lock, true, "share_lock") { lock = it }
+                io.github.karlagathon.signumpdf.ui.scan.SaveSwitchRow(stringResource(R.string.share_strip),
+                    stringResource(R.string.share_strip_sub), strip, true, "share_strip") { strip = it }
+            }
+        }
+
         Dlg.PrintSheet -> {
             val count = s.geoms.size
             var pick by remember { mutableStateOf(io.github.karlagathon.signumpdf.pdf.PrintLayout.Pick.ALL) }

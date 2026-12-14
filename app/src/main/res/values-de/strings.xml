@@ -1612,4 +1612,11 @@
     <string name="print_marks">Unterschriften, Markierungen und Notizen drucken</string>
     <string name="print_sheets">Blatt Papier: %d</string>
     <string name="print_printer_note">Den Drucker wählst du im nächsten Android-Fenster.</string>
+    <string name="share_as">Senden als</string>
+    <string name="share_small_pdf">Kleineres PDF</string>
+    <string name="share_word_note">Word baut den Text neu auf; das Layout kann vom PDF abweichen</string>
+    <string name="share_lock">Unterschriften und Markierungen sperren</string>
+    <string name="share_lock_sub">Die Kopie ist nicht änderbar, dein Original bleibt bearbeitbar</string>
+    <string name="share_strip">Versteckte Angaben entfernen</string>
+    <string name="share_strip_sub">Autor, Programm und Änderungsdaten</string>
 </resources>

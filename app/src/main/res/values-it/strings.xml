@@ -1612,4 +1612,11 @@
     <string name="print_marks">Stampa firme, segni e note</string>
     <string name="print_sheets">Fogli di carta: %d</string>
     <string name="print_printer_note">La stampante si sceglie nella prossima finestra di Android.</string>
+    <string name="share_as">Invia come</string>
+    <string name="share_small_pdf">PDF più piccolo</string>
+    <string name="share_word_note">Word ricostruisce il testo; il layout può differire dal PDF</string>
+    <string name="share_lock">Blocca firme e segni</string>
+    <string name="share_lock_sub">La copia non si può modificare, l\'originale resta modificabile</string>
+    <string name="share_strip">Rimuovi informazioni nascoste</string>
+    <string name="share_strip_sub">Autore, programma e date di modifica</string>
 </resources>
