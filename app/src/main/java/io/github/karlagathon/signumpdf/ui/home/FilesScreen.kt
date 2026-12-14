@@ -69,8 +69,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.semantics.selected
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.clickable
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
@@ -244,8 +243,8 @@ fun FilesScreen() {
                 .forEach { (t, l) ->
                     val on = tab == t
                     Box(Modifier.weight(1f).heightIn(min = 42.dp).clip(androidx.compose.foundation.shape.RoundedCornerShape(18.dp))
-                        .background(if (on) Color.White else Color.Transparent).clickable { changeTab(t) }
-                        .semantics { selected = on }.testTag("files_tab_${t.name.lowercase()}"), contentAlignment = Alignment.Center) {
+                        .background(if (on) Color.White else Color.Transparent).selectable(selected = on, role = androidx.compose.ui.semantics.Role.Tab) { changeTab(t) }
+                        .testTag("files_tab_${t.name.lowercase()}"), contentAlignment = Alignment.Center) {
                         Text(stringResource(l), color = if (on) Color(0xFF111111) else c.text2, style = MaterialTheme.typography.titleSmall,
                             maxLines = 1, overflow = TextOverflow.Ellipsis)
                     }
