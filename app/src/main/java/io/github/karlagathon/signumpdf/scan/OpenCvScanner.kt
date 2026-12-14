@@ -501,8 +501,71 @@ internal object OpenCvScanner {
         val r=(trim(1)*w.toDouble()/sw).roundToInt()
         val t=(trim(2)*h.toDouble()/sh).roundToInt()
         val b=(trim(3)*h.toDouble()/sh).roundToInt()
-        if(l+r+t+b==0 || w-l-r<2 || h-t-b<2) return input
-        return Bitmap.createBitmap(input,l,t,w-l-r,h-t-b)
+        val trimmed = if(l+r+t+b==0 || w-l-r<2 || h-t-b<2) input else Bitmap.createBitmap(input,l,t,w-l-r,h-t-b)
+        return paintExteriorWedges(trimmed)
+    }
+
+    /**
+     * beta.22 (owner 3-page test 14.12.2026): when a corner is a little off, a WEDGE of table / carpet stays along one
+     * side (narrow at one end, wider at the other) or a torn corner shows the background. Such background is not
+     * paper: on each line, the run of non-paper pixels that touches the outside edge (at most 7 % deep and stopping
+     * at the first paper pixel) is painted in the page's own paper colour. Text sits behind a paper margin, so it is
+     * never reached; nothing is painted when the side does not look like that.
+     */
+    private fun paintExteriorWedges(input: Bitmap): Bitmap {
+        val w=input.width; val h=input.height
+        if(min(w,h)<200) return input
+        val factor=min(1.0,900.0/max(w,h))
+        val sw=max(2,(w*factor).roundToInt()); val sh=max(2,(h*factor).roundToInt())
+        val sample=if(sw==w && sh==h) input else Bitmap.createScaledBitmap(input,sw,sh,true)
+        val px=IntArray(sw*sh)
+        try { sample.getPixels(px,0,sw,0,0,sw,sh) } finally { if(sample!==input) sample.recycle() }
+        val gray=QuadDetector.luminance(px)
+        // paper level: the bright majority in the middle of the page
+        val mid=ArrayList<Int>()
+        for(y in sh/4 until sh*3/4 step 3) for(x in sw/4 until sw*3/4 step 3) mid += gray[y*sw+x]
+        if(mid.isEmpty()) return input
+        mid.sort()
+        val paper=mid[(mid.size*.8).toInt().coerceAtMost(mid.size-1)]
+        if(paper<150) return input
+        var pr=0L; var pg=0L; var pb=0L; var pn=0
+        for(y in sh/4 until sh*3/4 step 3) for(x in sw/4 until sw*3/4 step 3) {
+            val c=px[y*sw+x]; if(abs(gray[y*sw+x]-paper)<=8) { pr+=c shr 16 and 255; pg+=c shr 8 and 255; pb+=c and 255; pn++ } }
+        if(pn==0) return input
+        val paperColour=(0xFF shl 24) or ((pr/pn).toInt() shl 16) or ((pg/pn).toInt() shl 8) or (pb/pn).toInt()
+        fun isPaper(v:Int)=v>=paper-26
+        // runs[side][line] in sample pixels
+        val runs=Array(4){ side -> IntArray(if(side<2) sh else sw) }
+        var anyPaint=false
+        for(side in 0 until 4) {
+            val depth=if(side<2) sw else sh; val length=if(side<2) sh else sw
+            val limit=(depth*.07).roundToInt().coerceAtLeast(2)
+            fun at(a:Int,d:Int)=when(side){0->gray[a*sw+d];1->gray[a*sw+sw-1-d];2->gray[d*sw+a];else->gray[(sh-1-d)*sw+a]}
+            var touched=0
+            for(a in 0 until length) {
+                var d=0
+                while(d<limit && !isPaper(at(a,d))) d++
+                // a run that reaches the limit is not a wedge but content or a dark page border: leave the line
+                runs[side][a]=if(d in 1 until limit) d else 0
+                if(runs[side][a]>0) touched++
+            }
+            if(touched < length/5) java.util.Arrays.fill(runs[side],0) else anyPaint=true
+        }
+        if(!anyPaint) return input
+        val out=if(input.isMutable) input else input.copy(Bitmap.Config.ARGB_8888,true).also { if(it!==input) input.recycle() }
+        val canvas=android.graphics.Canvas(out)
+        val paint=android.graphics.Paint().apply { color=paperColour; isAntiAlias=false }
+        val kx=w.toFloat()/sw; val ky=h.toFloat()/sh
+        for(side in 0 until 4) for((a,d) in runs[side].withIndex()) if(d>0) {
+            val extra=1.5f
+            when(side){
+                0->canvas.drawRect(0f,a*ky,(d+extra)*kx,(a+1)*ky,paint)
+                1->canvas.drawRect(w-(d+extra)*kx,a*ky,w.toFloat(),(a+1)*ky,paint)
+                2->canvas.drawRect(a*kx,0f,(a+1)*kx,(d+extra)*ky,paint)
+                else->canvas.drawRect(a*kx,h-(d+extra)*ky,(a+1)*kx,h.toFloat(),paint)
+            }
+        }
+        return out
     }
 
     /** [look]: the filter actually used (AUTO resolved) */
@@ -607,7 +670,7 @@ internal object OpenCvScanner {
         // 1.3.7 beta.2 (owner 14.12.2026, Adobe Scan comparison): gray and colour pages get white paper and deep
         // ink (black / white point) and, for an explicitly chosen look, a fine unsharp mask at full resolution, so
         // zoomed text stays crisp. Auto is sharpened later by ScanLooks; binary looks are left as they are.
-        if (!binary && !fallback) crisp(out, card, sharpen = requested != ScanFilter.AUTO, m)
+        if (!binary && !fallback) crisp(out, card, sharpen = requested != ScanFilter.AUTO, m)   // beta.22: documents are always clarified (see crisp)
         Output(Bitmap.createBitmap(input.width,input.height,Bitmap.Config.ARGB_8888).also { Utils.matToBitmap(out,it) },fallback,binary,filter)
     }
 
@@ -624,11 +687,36 @@ internal object OpenCvScanner {
             lut.put(0, 0, ByteArray(256) { i -> (255.0 * Math.pow(i / 255.0, 1.2)).roundToInt().coerceIn(0, 255).toByte() })
             Core.LUT(img, lut, img)
         }
-        if (!sharpen) return
-        val sigma = max(1.0, min(img.rows(), img.cols()) / 1400.0)
+        if (!sharpen && card) return
+        // beta.22 (owner: "Adobe is sharper with the same camera"): text clarity. A plain unsharp mask on the whole
+        // page also sharpened paper grain and drew halos, so it had to stay weak. Now a strong, fine sharpening is
+        // applied ONLY on edges (letters, lines): the edge map is the gradient of the page, slightly widened; flat
+        // paper and colour areas keep the calm, denoised look. No pixel is invented — only existing edges get steeper.
+        val sigma = max(0.9, min(img.rows(), img.cols()) / 2600.0)
         val blur = m.mat()
         Imgproc.GaussianBlur(img, blur, Size(0.0, 0.0), sigma)
-        val amount = if (card) 0.45 else 0.4   // beta.21: less, the stronger mask drew white halos round letters
-        Core.addWeighted(img, 1.0 + amount, blur, -amount, 0.0, img)
+        val strong = m.mat()
+        val amount = if (card) 0.8 else 1.3
+        Core.addWeighted(img, 1.0 + amount, blur, -amount, 0.0, strong)
+        val gray = m.mat()
+        if (img.channels() == 4) Imgproc.cvtColor(img, gray, Imgproc.COLOR_RGBA2GRAY) else img.copyTo(gray)
+        val gx = m.mat(); val gy = m.mat()
+        Imgproc.Sobel(gray, gx, CvType.CV_16S, 1, 0, 3, 1.0, 0.0)
+        Imgproc.Sobel(gray, gy, CvType.CV_16S, 0, 1, 3, 1.0, 0.0)
+        Core.convertScaleAbs(gx, gx); Core.convertScaleAbs(gy, gy)
+        val grad = m.mat()
+        Core.addWeighted(gx, .5, gy, .5, 0.0, grad)
+        val edges = m.mat()
+        Imgproc.threshold(grad, edges, 28.0, 255.0, Imgproc.THRESH_BINARY)
+        Imgproc.dilate(edges, edges, m.keep(Imgproc.getStructuringElement(Imgproc.MORPH_ELLIPSE, Size(3.0, 3.0))))
+        strong.copyTo(img, edges)
+        // calm paper: the flat (non-edge) parts get a light smoothing of sensor grain
+        if (!card) {
+            val calm = m.mat()
+            Imgproc.GaussianBlur(img, calm, Size(0.0, 0.0), 0.7)
+            val flat = m.mat()
+            Core.bitwise_not(edges, flat)
+            calm.copyTo(img, flat)
+        }
     }
 }

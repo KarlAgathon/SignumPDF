@@ -463,7 +463,10 @@ private fun renderIdSheet(page: ScanPage, maxSide: Int): ScanRender? {
             try {
                 if (look.isLook || look == ScanFilter.PHOTO || look == ScanFilter.WHITEBOARD) {
                     return ScanRender(finishLook(result.bitmap, look, whiteboardCurve = true,
-                        sharpen = page.filter == ScanFilter.AUTO, original = separateSource), false, false)
+                        // beta.22: documents were already clarified on their edges (OpenCvScanner.crisp); only
+                        // photo-like looks still get the general colour sharpening
+                        sharpen = page.filter == ScanFilter.AUTO && (look == ScanFilter.PHOTO || look == ScanFilter.WHITEBOARD),
+                        original = separateSource), false, false)
                 }
                 return ScanRender(result.bitmap, result.fallback, result.binary)
             } finally { separateSource?.recycle() }
