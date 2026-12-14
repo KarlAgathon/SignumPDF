@@ -256,6 +256,30 @@ internal object Diagnostics {
 
     fun scanEvent(event: ScanEvent) {
         if (enabled) session?.scanEvents?.let { it[event.ordinal]++ }
+        mark("SCAN " + event.name)
+    }
+
+    /**
+     * 1.5 timeline: the last few hundred events with their time (fixed codes only — never text, names or content),
+     * kept in a small local file so a report can show what happened in which order.
+     */
+    private val timelineLock = Any()
+    private fun timelineFile() = File(ctx.filesDir, "diagnostics/timeline.log")
+    fun mark(code: String) {
+        if (!enabled || !::ctx.isInitialized) return
+        val line = java.time.LocalDateTime.now().withNano(0).toString().replace('T', ' ') + "  " + code.filter { it.isLetterOrDigit() || it in " _:-" }.take(60)
+        worker.executor.execute {
+            synchronized(timelineLock) {
+                runCatching {
+                    val f = timelineFile().apply { parentFile?.mkdirs() }
+                    val lines = (if (f.isFile) f.readLines() else emptyList()) + line
+                    f.writeText(lines.takeLast(400).joinToString("\n") + "\n")
+                }
+            }
+        }
+    }
+    fun timeline(last: Int = 400): List<String> = synchronized(timelineLock) {
+        runCatching { timelineFile().takeIf { it.isFile }?.readLines()?.takeLast(last) }.getOrNull().orEmpty()
     }
 
     /** green outline -> ImageCapture request, in milliseconds (only the bucket is kept) */
@@ -294,7 +318,9 @@ internal object Diagnostics {
     fun finish(ticket: Ticket?, outcome: Outcome) {
         val current = session ?: return
         if (ticket == null || ticket.sessionId != current.id) return
-        record(current, ticket.op, outcome, (SystemClock.elapsedRealtime() - ticket.start).coerceAtLeast(0))
+        val ms = (SystemClock.elapsedRealtime() - ticket.start).coerceAtLeast(0)
+        record(current, ticket.op, outcome, ms)
+        mark("${ticket.op.name} ${outcome.name} ${ms}ms")
     }
 
     private fun record(current: Session, operation: Operation, outcome: Outcome, duration: Long) {
@@ -636,6 +662,10 @@ internal object Diagnostics {
                 // 1.2.4: unsupported PDF operations by code (no content, no field names)
                 val opCodes = combined.flatMap { r -> r.optJSONObject("error_codes")?.keys()?.asSequence()?.filter { it.startsWith("UNSUPPORTED:") }?.toList().orEmpty() }.toSortedSet()
                 for (code in opCodes) appendLine("unsupported_operation_${code.removePrefix("UNSUPPORTED:")}=${combined.sumOf { it.optJSONObject("error_codes")?.optInt(code) ?: 0 }}")
+                if (!crashes) {
+                    appendLine("\n[TIMELINE]")
+                    timeline(200).forEach { appendLine(it) }
+                }
                 appendLine("\n[LIMITATIONS]")
                 appendLine("The model and display details may identify a device in combination. Missing data is N/A.")
                 appendLine("Observed process exits may be incomplete. Android 8–10 do not expose historical exit reasons. Exit history is limited to the latest consent interval.")
@@ -645,6 +675,18 @@ internal object Diagnostics {
                 appendLine("END OF REPORT")
             }.replace("=null\n", "=N/A\n")
         }
+    }
+
+    /** 1.5: the report and the timeline together in one ZIP (no pictures, no document content) */
+    suspend fun stageZip(report: String): File = withContext(worker) {
+        val directory = tempReports().apply { mkdirs() }
+        val stamp = Instant.now().toString().replace(':', '-')
+        val out = File(directory, "SIGNUM-DIAGNOSTICS_${BuildConfig.VERSION_NAME}_$stamp.zip")
+        java.util.zip.ZipOutputStream(out.outputStream().buffered()).use { z ->
+            z.putNextEntry(java.util.zip.ZipEntry("report.txt")); z.write(report.toByteArray()); z.closeEntry()
+            z.putNextEntry(java.util.zip.ZipEntry("timeline.txt")); z.write(timeline().joinToString("\n").toByteArray()); z.closeEntry()
+        }
+        out
     }
 
     private fun safe(s: String) = s.filter { it.isLetterOrDigit() || it in " ._-/" }.take(80)

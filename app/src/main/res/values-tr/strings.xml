@@ -1843,4 +1843,11 @@
     <string name="mk_plus_date">+ tarih</string>
     <string name="mk_put_on">Sayfalara uygula</string>
     <string name="mk_write">Yaz</string>
+    <string name="tag_new">YENİ</string>
+    <string name="tag_fixed">DÜZELTİLDİ</string>
+    <string name="tag_faster">DAHA HIZLI</string>
+    <string name="diag_timeline">Zaman çizelgesi</string>
+    <string name="diag_share_zip">ZIP olarak paylaş (rapor + zaman çizelgesi)</string>
+    <string name="bg_already">Arka planda başka bir işlem sürüyor – bitmesini bekleyin.</string>
+    <string name="bg_pages_changed">Tanıma sırasında sayfa eklendi, silindi veya taşındı; hiçbir şey yazılmadı. Yeniden çalıştırın.</string>
 </resources>

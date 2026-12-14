@@ -1843,4 +1843,11 @@
     <string name="mk_plus_date">+ dată</string>
     <string name="mk_put_on">Aplică pe pagini</string>
     <string name="mk_write">Scrie</string>
+    <string name="tag_new">NOU</string>
+    <string name="tag_fixed">REPARAT</string>
+    <string name="tag_faster">MAI RAPID</string>
+    <string name="diag_timeline">Cronologie</string>
+    <string name="diag_share_zip">Partajează ca ZIP (raport + cronologie)</string>
+    <string name="bg_already">O altă activitate rulează încă în fundal – așteaptă să se termine.</string>
+    <string name="bg_pages_changed">În timpul recunoașterii s-au adăugat, șters sau mutat pagini, deci nu s-a scris nimic. Pornește din nou.</string>
 </resources>

@@ -279,6 +279,7 @@ fun AppRoot() {
 
         io.github.karlagathon.signumpdf.ui.components.HelpTipHost()
         App.busy?.let { b -> ProgressDialog(b.text, b.fraction, b.cancel) }
+        App.background?.let { b -> io.github.karlagathon.signumpdf.ui.components.BackgroundPill(b) }
         App.info?.let { msg ->
             SignumDialog(title = stringResource(R.string.notice), onDismiss = { App.info = null }, confirmLabel = stringResource(R.string.ok), onConfirm = { App.info = null }, dismissLabel = null) {
                 Text(msg, color = c.text)

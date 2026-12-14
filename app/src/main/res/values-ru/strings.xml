@@ -1843,4 +1843,11 @@
     <string name="mk_plus_date">+ дата</string>
     <string name="mk_put_on">Нанести на страницы</string>
     <string name="mk_write">Писать</string>
+    <string name="tag_new">НОВОЕ</string>
+    <string name="tag_fixed">ИСПРАВЛЕНО</string>
+    <string name="tag_faster">БЫСТРЕЕ</string>
+    <string name="diag_timeline">Хронология</string>
+    <string name="diag_share_zip">Поделиться ZIP (отчёт + хронология)</string>
+    <string name="bg_already">В фоне ещё выполняется другая задача – дождитесь её завершения.</string>
+    <string name="bg_pages_changed">Во время распознавания страницы были добавлены, удалены или перемещены, поэтому ничего не записано. Запустите снова.</string>
 </resources>

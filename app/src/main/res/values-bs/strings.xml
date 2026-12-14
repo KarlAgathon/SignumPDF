@@ -1843,4 +1843,11 @@
     <string name="mk_plus_date">+ datum</string>
     <string name="mk_put_on">Stavi na stranice</string>
     <string name="mk_write">Piši</string>
+    <string name="tag_new">NOVO</string>
+    <string name="tag_fixed">ISPRAVLJENO</string>
+    <string name="tag_faster">BRŽE</string>
+    <string name="diag_timeline">Vremenska linija</string>
+    <string name="diag_share_zip">Podijeli kao ZIP (izvještaj + vremenska linija)</string>
+    <string name="bg_already">U pozadini još radi drugi posao – sačekaj da završi.</string>
+    <string name="bg_pages_changed">Za vrijeme prepoznavanja teksta stranice su dodane, obrisane ili pomjerene, pa ništa nije upisano. Pokreni ponovo.</string>
 </resources>

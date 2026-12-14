@@ -1843,4 +1843,11 @@
     <string name="mk_plus_date">+ data</string>
     <string name="mk_put_on">Applica alle pagine</string>
     <string name="mk_write">Scrivi</string>
+    <string name="tag_new">NUOVO</string>
+    <string name="tag_fixed">CORRETTO</string>
+    <string name="tag_faster">PIÙ VELOCE</string>
+    <string name="diag_timeline">Cronologia</string>
+    <string name="diag_share_zip">Condividi come ZIP (rapporto + cronologia)</string>
+    <string name="bg_already">Un’altra operazione è ancora in corso in background: attendi che finisca.</string>
+    <string name="bg_pages_changed">Durante il riconoscimento sono state aggiunte, eliminate o spostate pagine, quindi non è stato scritto nulla. Riprova.</string>
 </resources>

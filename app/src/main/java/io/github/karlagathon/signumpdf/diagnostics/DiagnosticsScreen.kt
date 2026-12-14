@@ -180,6 +180,15 @@ internal fun DiagnosticsScreen() {
                 }
             }
         }
+        // 1.5: what happened last, in order (fixed codes with their time)
+        val timeline = remember(version) { Diagnostics.timeline(6).reversed() }
+        if (timeline.isNotEmpty()) DCard {
+            Text(stringResource(R.string.diag_timeline), color = colors.text, style = androidx.compose.material3.MaterialTheme.typography.titleSmall)
+            timeline.forEach { line ->
+                Text(line, color = colors.text2, style = androidx.compose.material3.MaterialTheme.typography.bodySmall,
+                    maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis, modifier = Modifier.padding(top = 4.dp))
+            }
+        }
         SButton(stringResource(R.string.diag_full), { create(false) }, Modifier.fillMaxWidth(), primary = true,
             icon = androidx.compose.material.icons.Icons.Outlined.Summarize)
         SButton(stringResource(R.string.diag_crash), { create(true) }, Modifier.fillMaxWidth(), enabled = status?.hasCrash == true,
@@ -206,7 +215,13 @@ internal fun DiagnosticsScreen() {
                     val file = Diagnostics.stageReport(report)
                     App.activity?.startActivity(FileIO.shareIntent(context, listOf(file), "text/plain"))
                 }
-            }, Modifier.fillMaxWidth().padding(vertical = 8.dp))
+            }, Modifier.fillMaxWidth().padding(top = 8.dp))
+            SButton(stringResource(R.string.diag_share_zip), {
+                App.launchBusy(App.str(R.string.loading)) {
+                    val file = Diagnostics.stageZip(report)
+                    App.activity?.startActivity(FileIO.shareIntent(context, listOf(file), "application/zip"))
+                }
+            }, Modifier.fillMaxWidth().padding(vertical = 8.dp).testTag("diag_zip"))
             Text(report, color = colors.text, style = androidx.compose.material3.MaterialTheme.typography.bodySmall)
         }
     }

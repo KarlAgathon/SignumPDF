@@ -384,7 +384,10 @@ private fun FontList(selected: String?, allowOriginal: Boolean, onPick: (String?
     Column(Modifier.fillMaxWidth().heightIn(max = 260.dp).verticalScroll(rememberScrollState())) {
         @Composable fun item(id: String?, name: String) {
             val face = remember(id) { id?.let { documentTypeface(ctx, it, false, false) } }
-            Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).clickable { onPick(id) }
+            Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).clickable {
+                // recently used fonts are remembered from the document too (not only from Settings › Fonts)
+                if (id != null) Prefs.recentFonts = (listOf(id) + Prefs.recentFonts).distinct().take(8)
+                onPick(id) }
                 .background(if (id == selected) c.accent.copy(alpha = .14f) else Color.Transparent)
                 .padding(horizontal = 12.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
                 Text(name, color = c.text, fontFamily = face?.let { androidx.compose.ui.text.font.FontFamily(it) },
@@ -394,7 +397,10 @@ private fun FontList(selected: String?, allowOriginal: Boolean, onPick: (String?
             }
         }
         if (allowOriginal) item(null, stringResource(R.string.te_font_original))
-        io.github.karlagathon.signumpdf.pdf.DocumentFonts.catalog.forEach { item(it.id, it.name) }
+        // favourites (★) and the recently used fonts first, then all the others
+        val all = io.github.karlagathon.signumpdf.pdf.DocumentFonts.catalog
+        val first = (Prefs.favouriteFonts.toList() + Prefs.recentFonts).mapNotNull { id -> all.firstOrNull { it.id == id } }.distinct()
+        (first + all.filter { it !in first }).forEach { item(it.id, it.name) }
     }
 }
 

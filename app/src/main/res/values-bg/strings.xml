@@ -1843,4 +1843,11 @@
     <string name="mk_plus_date">+ дата</string>
     <string name="mk_put_on">Постави на страниците</string>
     <string name="mk_write">Пиши</string>
+    <string name="tag_new">НОВО</string>
+    <string name="tag_fixed">ПОПРАВЕНО</string>
+    <string name="tag_faster">ПО-БЪРЗО</string>
+    <string name="diag_timeline">Хронология</string>
+    <string name="diag_share_zip">Сподели като ZIP (отчет + хронология)</string>
+    <string name="bg_already">Във фонов режим още работи друга задача – изчакайте да приключи.</string>
+    <string name="bg_pages_changed">По време на разпознаването страници бяха добавени, изтрити или преместени, затова нищо не е записано. Пуснете отново.</string>
 </resources>

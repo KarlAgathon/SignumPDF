@@ -1843,4 +1843,11 @@
     <string name="mk_plus_date">+ dato</string>
     <string name="mk_put_on">Sæt på siderne</string>
     <string name="mk_write">Skriv</string>
+    <string name="tag_new">NY</string>
+    <string name="tag_fixed">RETTET</string>
+    <string name="tag_faster">HURTIGERE</string>
+    <string name="diag_timeline">Tidslinje</string>
+    <string name="diag_share_zip">Del som ZIP (rapport + tidslinje)</string>
+    <string name="bg_already">Et andet job kører stadig i baggrunden – vent, til det er færdigt.</string>
+    <string name="bg_pages_changed">Der blev tilføjet, slettet eller flyttet sider under tekstgenkendelsen, så intet blev skrevet. Kør den igen.</string>
 </resources>

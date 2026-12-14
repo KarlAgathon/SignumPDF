@@ -1844,4 +1844,11 @@
     <string name="mk_plus_date">+ date</string>
     <string name="mk_put_on">Put on the pages</string>
     <string name="mk_write">Write</string>
+    <string name="tag_new">NEW</string>
+    <string name="tag_fixed">FIXED</string>
+    <string name="tag_faster">FASTER</string>
+    <string name="diag_timeline">Timeline</string>
+    <string name="diag_share_zip">Share as ZIP (report + timeline)</string>
+    <string name="bg_already">Another job is still running in the background – please wait until it has finished.</string>
+    <string name="bg_pages_changed">Pages were added, removed or moved during text recognition, so nothing was written. Please run it again.</string>
 </resources>

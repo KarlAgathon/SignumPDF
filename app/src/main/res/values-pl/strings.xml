@@ -1843,4 +1843,11 @@
     <string name="mk_plus_date">+ data</string>
     <string name="mk_put_on">Nałóż na strony</string>
     <string name="mk_write">Pisz</string>
+    <string name="tag_new">NOWE</string>
+    <string name="tag_fixed">NAPRAWIONE</string>
+    <string name="tag_faster">SZYBCIEJ</string>
+    <string name="diag_timeline">Oś czasu</string>
+    <string name="diag_share_zip">Udostępnij jako ZIP (raport + oś czasu)</string>
+    <string name="bg_already">W tle trwa jeszcze inne zadanie – poczekaj, aż się zakończy.</string>
+    <string name="bg_pages_changed">Podczas rozpoznawania strony dodano, usunięto lub przeniesiono, więc nic nie zapisano. Uruchom ponownie.</string>
 </resources>

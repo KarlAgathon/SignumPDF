@@ -41,6 +41,9 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material.icons.outlined.ChevronLeft
+import androidx.compose.material.icons.outlined.Close
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Star
@@ -627,5 +630,52 @@ fun HelpTipHost() {
             io.github.karlagathon.signumpdf.data.Prefs.hideTip(tip.first); io.github.karlagathon.signumpdf.ui.App.tip = null
         }, icon = Icons.Outlined.Info) {
         Text(tip.second, color = c.text)
+    }
+}
+
+/**
+ * 1.15 (owner 14.12.2026): a long job (OCR) running in the background — a small floating pill with its progress
+ * and ✕; the arrow tucks it into a round % button at the left edge, a tap brings it back. The app stays usable.
+ */
+@Composable
+fun BackgroundPill(b: io.github.karlagathon.signumpdf.ui.Busy) {
+    val c = LocalSignum.current
+    val gold = androidx.compose.ui.graphics.Color(0xFFC7AA72)
+    val pct = ((b.fraction ?: 0f) * 100).toInt().coerceIn(0, 100)
+    val density = androidx.compose.ui.platform.LocalDensity.current
+    if (io.github.karlagathon.signumpdf.ui.App.backgroundHidden) {
+        androidx.compose.ui.window.Popup(alignment = Alignment.CenterStart, offset = with(density) { androidx.compose.ui.unit.IntOffset(6.dp.roundToPx(), 0) },
+            properties = androidx.compose.ui.window.PopupProperties(focusable = false)) {
+            Box(Modifier.size(52.dp).clip(CircleShape).background(c.surface).border(1.5.dp, gold, CircleShape)
+                .clickable { io.github.karlagathon.signumpdf.ui.App.backgroundHidden = false }.testTag("bg_restore"),
+                contentAlignment = Alignment.Center) {
+                androidx.compose.material3.CircularProgressIndicator(progress = { pct / 100f }, color = gold, strokeWidth = 3.dp,
+                    trackColor = c.separator, modifier = Modifier.size(46.dp))
+                Text("$pct%", color = c.text, fontSize = 11.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold)
+            }
+        }
+        return
+    }
+    androidx.compose.ui.window.Popup(alignment = Alignment.TopCenter, offset = with(density) { androidx.compose.ui.unit.IntOffset(0, 96.dp.roundToPx()) },
+        properties = androidx.compose.ui.window.PopupProperties(focusable = false)) {
+        Row(Modifier.padding(horizontal = 16.dp).widthIn(max = 420.dp).clip(RoundedCornerShape(18.dp)).background(c.surface)
+            .border(1.dp, gold.copy(alpha = .6f), RoundedCornerShape(18.dp)).goldTopLine().padding(start = 14.dp, end = 4.dp, top = 8.dp, bottom = 8.dp)
+            .testTag("bg_pill"), verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
+                Text(b.text, color = c.text, style = MaterialTheme.typography.bodyMedium, maxLines = 1,
+                    overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+                androidx.compose.material3.LinearProgressIndicator(progress = { pct / 100f }, color = gold, trackColor = c.separator,
+                    modifier = Modifier.fillMaxWidth().padding(top = 6.dp).height(4.dp).clip(RoundedCornerShape(2.dp)))
+            }
+            Text("$pct %", color = gold, style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(horizontal = 10.dp))
+            androidx.compose.material3.IconButton(onClick = { io.github.karlagathon.signumpdf.ui.App.backgroundHidden = true }, modifier = Modifier.testTag("bg_hide")) {
+                Icon(Icons.Outlined.ChevronLeft, stringResource(R.string.palette_collapse), tint = c.text2)
+            }
+            b.cancel?.let { cancel ->
+                androidx.compose.material3.IconButton(onClick = cancel, modifier = Modifier.testTag("bg_cancel")) {
+                    Icon(Icons.Outlined.Close, stringResource(R.string.cancel), tint = c.text2)
+                }
+            }
+        }
     }
 }

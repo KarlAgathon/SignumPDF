@@ -532,7 +532,10 @@ class DocActions(val st: WsState, val ctx: Context) {
     fun runOcr(pages: List<Int>, output: OcrOutput, force: Boolean) {
         if (s.info?.canCopy != true) { st.dialog = Dlg.Restricted; return }
         if (!redactionGate()) return
-        App.launchBusy(App.str(R.string.ocr_running), Diagnostics.Operation.OCR) {
+        // 1.15 (owner 14.12.2026): OCR runs in the background with its progress in a small pill; the document stays usable
+        if (App.background != null) { App.toast(App.str(R.string.bg_already)); return }
+        App.launchBackground(App.str(R.string.ocr_running), Diagnostics.Operation.OCR) {
+            val pageCount = s.geoms.size
             val lines = HashMap<Int, List<OcrLine>>()
             var skipped = 0
             val confs = ArrayList<Float>()
@@ -540,7 +543,7 @@ class DocActions(val st: WsState, val ctx: Context) {
             val r = s.renderer ?: throw java.io.IOException("No page renderer")
             pages.forEachIndexed { i, p ->
                 ensureActive()
-                App.busy = App.busy?.copy(text = App.str(R.string.ocr_page, p + 1, s.geoms.size), fraction = i.toFloat() / pages.size)
+                App.background = App.background?.copy(text = App.str(R.string.ocr_page, p + 1, s.geoms.size), fraction = i.toFloat() / pages.size)
                 // pages that already have text: with "also logos and pictures" only the parts that are not text yet are added
                 var existing: List<RectF2>? = null
                 if (output == OcrOutput.SEARCHABLE) {
@@ -558,7 +561,9 @@ class DocActions(val st: WsState, val ctx: Context) {
                 lines[p] = existing?.let { ex -> recognized.filter { notCovered(it.box, ex) } } ?: recognized
                 res.confidence?.let { confs += it }
             }
-            App.busy = Busy(App.str(R.string.ocr_writing), null, null)
+            App.background = App.background?.copy(text = App.str(R.string.ocr_writing), fraction = 1f)
+            // pages added, removed or moved meanwhile: the recognised positions no longer fit — stop safely
+            if (s.geoms.size != pageCount) { App.info = App.str(R.string.bg_pages_changed); App.stopOperation(Diagnostics.Outcome.CANCELLED) }
             val total = lines.values.sumOf { it.size }
             val lowConf = confs.isNotEmpty() && confs.average() < 0.6
             if (total == 0) { App.info = App.str(if (skipped > 0) R.string.ocr_nothing_skipped else R.string.ocr_no_text); App.stopOperation(Diagnostics.Outcome.UNSUPPORTED) }

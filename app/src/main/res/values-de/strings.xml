@@ -1843,4 +1843,11 @@
     <string name="mk_plus_date">+ Datum</string>
     <string name="mk_put_on">Auf die Seiten setzen</string>
     <string name="mk_write">Schreiben</string>
+    <string name="tag_new">NEU</string>
+    <string name="tag_fixed">BEHOBEN</string>
+    <string name="tag_faster">SCHNELLER</string>
+    <string name="diag_timeline">Zeitverlauf</string>
+    <string name="diag_share_zip">Als ZIP teilen (Bericht + Zeitverlauf)</string>
+    <string name="bg_already">Im Hintergrund läuft noch ein anderer Vorgang – bitte warte, bis er fertig ist.</string>
+    <string name="bg_pages_changed">Während der Texterkennung wurden Seiten hinzugefügt, gelöscht oder verschoben – nichts wurde geschrieben. Bitte erneut starten.</string>
 </resources>

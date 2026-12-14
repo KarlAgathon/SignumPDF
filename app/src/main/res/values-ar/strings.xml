@@ -1843,4 +1843,11 @@
     <string name="mk_plus_date">+ التاريخ</string>
     <string name="mk_put_on">ضعها على الصفحات</string>
     <string name="mk_write">اكتب</string>
+    <string name="tag_new">جديد</string>
+    <string name="tag_fixed">تم الإصلاح</string>
+    <string name="tag_faster">أسرع</string>
+    <string name="diag_timeline">المخطط الزمني</string>
+    <string name="diag_share_zip">مشاركة كملف ZIP (التقرير + المخطط الزمني)</string>
+    <string name="bg_already">لا تزال مهمة أخرى قيد التشغيل في الخلفية – انتظر حتى تنتهي.</string>
+    <string name="bg_pages_changed">أُضيفت صفحات أو حُذفت أو نُقلت أثناء التعرّف على النص، لذا لم يُكتب شيء. شغّله مجددًا.</string>
 </resources>

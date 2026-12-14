@@ -1843,4 +1843,11 @@
     <string name="mk_plus_date">+ päivämäärä</string>
     <string name="mk_put_on">Lisää sivuille</string>
     <string name="mk_write">Kirjoita</string>
+    <string name="tag_new">UUSI</string>
+    <string name="tag_fixed">KORJATTU</string>
+    <string name="tag_faster">NOPEAMPI</string>
+    <string name="diag_timeline">Aikajana</string>
+    <string name="diag_share_zip">Jaa ZIP-tiedostona (raportti + aikajana)</string>
+    <string name="bg_already">Taustalla on vielä toinen työ käynnissä – odota, että se valmistuu.</string>
+    <string name="bg_pages_changed">Sivuja lisättiin, poistettiin tai siirrettiin tunnistuksen aikana, joten mitään ei kirjoitettu. Suorita uudelleen.</string>
 </resources>

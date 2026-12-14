@@ -53,6 +53,9 @@ object App {
     val snack = SnackbarHostState()
     val stack = mutableStateListOf<Screen>(Screen.Home)
     var busy by mutableStateOf<Busy?>(null)
+    /** 1.15: a long job that runs in the background (OCR) — a small pill instead of a blocking dialog */
+    var background by mutableStateOf<Busy?>(null)
+    var backgroundHidden by mutableStateOf(false)
     var passwordRequest by mutableStateOf<PasswordRequest?>(null)
     var info by mutableStateOf<String?>(null)
     /** 1.2.3: an optional tool help (key, text) shown once unless the user chose "Don't show again" */
@@ -166,6 +169,25 @@ object App {
                 activeJobs.remove(job)
                 busy = activeJobs.values.lastOrNull()
             }
+        }
+        job.start()
+        return job
+    }
+
+    /** 1.15: like [launchBusy], but the app stays usable; progress in a small pill that can be tucked to the edge */
+    internal fun launchBackground(text: String, operation: Diagnostics.Operation?, block: suspend CoroutineScope.() -> Unit): Job {
+        lateinit var job: Job
+        job = scope.launch(start = kotlinx.coroutines.CoroutineStart.LAZY) {
+            val ticket = operation?.let(Diagnostics::begin)
+            background = Busy(text, 0f) { job.cancel() }; backgroundHidden = false
+            var outcome = Diagnostics.Outcome.SUCCESS
+            try { block() }
+            catch (e: OperationStopped) { outcome = e.result }
+            catch (e: kotlinx.coroutines.CancellationException) { outcome = Diagnostics.Outcome.CANCELLED; toast(str(R.string.cancelled)) }
+            catch (e: Throwable) {
+                outcome = if (e is io.github.karlagathon.signumpdf.pdf.UnsupportedEditException) Diagnostics.Outcome.UNSUPPORTED else Diagnostics.Outcome.FAILURE
+                fail(e)
+            } finally { Diagnostics.finish(ticket, outcome); background = null }
         }
         job.start()
         return job

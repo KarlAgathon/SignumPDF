@@ -12,6 +12,8 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
@@ -168,7 +170,7 @@ fun UpdateSection() {
     val notes = (offer ?: SmartUpdate.installedNotes)?.notesFor(notesLanguage(locale.language)).orEmpty()
     if (!active && notes.isNotBlank()) {
         CategoryRow(Icons.Outlined.Info, stringResource(R.string.update_notes)) { notesOpen = !notesOpen }
-        if (notesOpen) Hint(notes)
+        if (notesOpen) WhatsNew(notes)
     }
     CategoryRow(Icons.Outlined.VerifiedUser, stringResource(R.string.update_security)) { securityOpen = !securityOpen }
     if (securityOpen) Hint(stringResource(R.string.update_help))
@@ -213,5 +215,37 @@ internal fun UpdateBadge(modifier: Modifier = Modifier) {
             style = MaterialTheme.typography.labelSmall,
             fontSize = 10.sp,
             modifier = Modifier.clearAndSetSemantics {})
+    }
+}
+
+
+/**
+ * 1.4.9 "what's new": one line per change with a coloured tag. The manifest marks a line with [NEW], [FIXED] or
+ * [FASTER] (always these English keys); the app shows the tag in its own language. Lines without a tag are plain.
+ */
+internal enum class NoteTag(val key: String, val label: Int, val color: Long) {
+    NEW("[NEW]", R.string.tag_new, 0xFF15803D), FIXED("[FIXED]", R.string.tag_fixed, 0xFF1E40AF), FASTER("[FASTER]", R.string.tag_faster, 0xFFC7AA72)
+}
+
+internal fun noteLines(notes: String): List<Pair<NoteTag?, String>> = notes.lines().map { it.trim().trimStart('•', '-', ' ') }
+    .filter { it.isNotBlank() }
+    .map { line -> NoteTag.entries.firstOrNull { line.startsWith(it.key, ignoreCase = true) }?.let { t -> t to line.substring(t.key.length).trim() } ?: (null to line) }
+
+@Composable
+internal fun WhatsNew(notes: String) {
+    androidx.compose.foundation.layout.Column(Modifier.fillMaxWidth().heightIn(max = 420.dp)
+        .verticalScroll(androidx.compose.foundation.rememberScrollState()).padding(vertical = 4.dp).testTag("whats_new")) {
+        noteLines(notes).forEach { (tag, text) ->
+            androidx.compose.foundation.layout.Row(Modifier.fillMaxWidth().padding(vertical = 5.dp),
+                verticalAlignment = androidx.compose.ui.Alignment.Top) {
+                if (tag != null) Text(stringResource(tag.label), color = androidx.compose.ui.graphics.Color.White,
+                    style = MaterialTheme.typography.labelSmall, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,
+                    modifier = Modifier.padding(end = 8.dp, top = 1.dp)
+                        .background(androidx.compose.ui.graphics.Color(tag.color), androidx.compose.foundation.shape.RoundedCornerShape(6.dp))
+                        .padding(horizontal = 6.dp, vertical = 2.dp))
+                Text(text, color = io.github.karlagathon.signumpdf.ui.theme.LocalSignum.current.text, style = MaterialTheme.typography.bodyMedium,
+                    modifier = Modifier.weight(1f))
+            }
+        }
     }
 }

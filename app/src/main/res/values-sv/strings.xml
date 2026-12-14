@@ -1843,4 +1843,11 @@
     <string name="mk_plus_date">+ datum</string>
     <string name="mk_put_on">Lägg på sidorna</string>
     <string name="mk_write">Skriv</string>
+    <string name="tag_new">NYTT</string>
+    <string name="tag_fixed">ÅTGÄRDAT</string>
+    <string name="tag_faster">SNABBARE</string>
+    <string name="diag_timeline">Tidslinje</string>
+    <string name="diag_share_zip">Dela som ZIP (rapport + tidslinje)</string>
+    <string name="bg_already">Ett annat jobb körs fortfarande i bakgrunden – vänta tills det är klart.</string>
+    <string name="bg_pages_changed">Sidor lades till, togs bort eller flyttades under igenkänningen, så inget skrevs. Kör den igen.</string>
 </resources>
