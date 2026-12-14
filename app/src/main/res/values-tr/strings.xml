@@ -1619,4 +1619,13 @@
     <string name="share_lock_sub">Kopya değiştirilemez, orijinalin düzenlenebilir kalır</string>
     <string name="share_strip">Gizli bilgileri kaldır</string>
     <string name="share_strip_sub">Yazar, program ve düzenleme tarihleri</string>
+    <string name="pages_drag_hint">Seçmek için dokun, taşımak için basılı tutup sürükle</string>
+    <string name="pages_add">Ekle</string>
+    <string name="share_encrypted_whole">Korumalı bir PDF yalnızca bütün olarak paylaşılabilir</string>
+    <string name="split_into">%d parçaya böl</string>
+    <string name="split_ranges">Aralıklara göre</string>
+    <string name="split_every_n">Her N sayfada</string>
+    <string name="split_selected">Yalnızca seçilenler</string>
+    <string name="split_n_label">Dosya başına sayfa</string>
+    <string name="split_you_get">Alacakların:</string>
 </resources>

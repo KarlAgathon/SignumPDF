@@ -1619,4 +1619,13 @@
     <string name="share_lock_sub">La copie ne peut pas être modifiée, ton original reste modifiable</string>
     <string name="share_strip">Supprimer les informations cachées</string>
     <string name="share_strip_sub">Auteur, programme et dates de modification</string>
+    <string name="pages_drag_hint">Touchez pour choisir, maintenez et faites glisser pour déplacer</string>
+    <string name="pages_add">Ajouter</string>
+    <string name="share_encrypted_whole">Un PDF protégé ne peut être partagé qu\'en entier</string>
+    <string name="split_into">Diviser en %d</string>
+    <string name="split_ranges">Par plages</string>
+    <string name="split_every_n">Toutes les N pages</string>
+    <string name="split_selected">Pages choisies seulement</string>
+    <string name="split_n_label">Pages par fichier</string>
+    <string name="split_you_get">Vous obtiendrez :</string>
 </resources>

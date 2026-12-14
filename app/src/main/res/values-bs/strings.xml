@@ -1619,4 +1619,13 @@
     <string name="share_lock_sub">Kopija se ne može mijenjati, tvoj original ostaje promjenjiv</string>
     <string name="share_strip">Ukloni skrivene podatke</string>
     <string name="share_strip_sub">Autor, program i datumi izmjena</string>
+    <string name="pages_drag_hint">Dodirni za izbor, drži i povuci za pomjeranje</string>
+    <string name="pages_add">Dodaj</string>
+    <string name="share_encrypted_whole">Zaštićeni PDF se može podijeliti samo cijeli</string>
+    <string name="split_into">Razdvoji u %d</string>
+    <string name="split_ranges">Po rasponu</string>
+    <string name="split_every_n">Svakih N stranica</string>
+    <string name="split_selected">Samo izabrane</string>
+    <string name="split_n_label">Stranica po fajlu</string>
+    <string name="split_you_get">Dobićeš:</string>
 </resources>

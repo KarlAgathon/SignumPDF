@@ -1619,4 +1619,13 @@
     <string name="share_lock_sub">لا يمكن تغيير النسخة، ويبقى الأصل قابلاً للتعديل</string>
     <string name="share_strip">إزالة المعلومات المخفية</string>
     <string name="share_strip_sub">المؤلف والبرنامج وتواريخ التعديل</string>
+    <string name="pages_drag_hint">اضغط للاختيار، واضغط مطولاً واسحب للنقل</string>
+    <string name="pages_add">إضافة</string>
+    <string name="share_encrypted_whole">لا يمكن مشاركة PDF المحمي إلا كاملاً</string>
+    <string name="split_into">تقسيم إلى %d</string>
+    <string name="split_ranges">حسب النطاقات</string>
+    <string name="split_every_n">كل N صفحات</string>
+    <string name="split_selected">الصفحات المختارة فقط</string>
+    <string name="split_n_label">صفحات لكل ملف</string>
+    <string name="split_you_get">ستحصل على:</string>
 </resources>

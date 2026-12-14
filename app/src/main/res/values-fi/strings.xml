@@ -1619,4 +1619,13 @@
     <string name="share_lock_sub">Kopiota ei voi muuttaa, alkuperäinen pysyy muokattavana</string>
     <string name="share_strip">Poista piilotetut tiedot</string>
     <string name="share_strip_sub">Tekijä, ohjelma ja muokkauspäivät</string>
+    <string name="pages_drag_hint">Napauta valitaksesi, pidä ja vedä siirtääksesi</string>
+    <string name="pages_add">Lisää</string>
+    <string name="share_encrypted_whole">Suojatun PDF:n voi jakaa vain kokonaan</string>
+    <string name="split_into">Jaa %d osaan</string>
+    <string name="split_ranges">Alueittain</string>
+    <string name="split_every_n">N sivun välein</string>
+    <string name="split_selected">Vain valitut</string>
+    <string name="split_n_label">Sivuja tiedostoa kohden</string>
+    <string name="split_you_get">Saat:</string>
 </resources>

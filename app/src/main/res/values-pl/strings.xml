@@ -1619,4 +1619,13 @@
     <string name="share_lock_sub">Kopii nie można zmienić, oryginał pozostaje edytowalny</string>
     <string name="share_strip">Usuń ukryte informacje</string>
     <string name="share_strip_sub">Autor, program i daty zmian</string>
+    <string name="pages_drag_hint">Dotknij, aby wybrać, przytrzymaj i przeciągnij, aby przenieść</string>
+    <string name="pages_add">Dodaj</string>
+    <string name="share_encrypted_whole">Chroniony PDF można udostępnić tylko w całości</string>
+    <string name="split_into">Podziel na %d</string>
+    <string name="split_ranges">Według zakresów</string>
+    <string name="split_every_n">Co N stron</string>
+    <string name="split_selected">Tylko wybrane</string>
+    <string name="split_n_label">Stron na plik</string>
+    <string name="split_you_get">Otrzymasz:</string>
 </resources>

@@ -1619,4 +1619,13 @@
     <string name="share_lock_sub">Копию нельзя изменить, оригинал остаётся редактируемым</string>
     <string name="share_strip">Удалить скрытые сведения</string>
     <string name="share_strip_sub">Автор, программа и даты изменений</string>
+    <string name="pages_drag_hint">Нажмите, чтобы выбрать, удерживайте и тяните, чтобы переместить</string>
+    <string name="pages_add">Добавить</string>
+    <string name="share_encrypted_whole">Защищённым PDF можно поделиться только целиком</string>
+    <string name="split_into">Разделить на %d</string>
+    <string name="split_ranges">По диапазонам</string>
+    <string name="split_every_n">Каждые N страниц</string>
+    <string name="split_selected">Только выбранные</string>
+    <string name="split_n_label">Страниц в файле</string>
+    <string name="split_you_get">Вы получите:</string>
 </resources>

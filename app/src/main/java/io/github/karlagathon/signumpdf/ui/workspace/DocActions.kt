@@ -217,7 +217,7 @@ class DocActions(val st: WsState, val ctx: Context) {
         if (s.originalInfo?.encrypted == true) shareDirect() else st.dialog = Dlg.ShareSheet
     }
 
-    fun shareWith(format: ShareFormat, pages: List<Int>?, password: String?, lock: Boolean, stripHidden: Boolean) {
+    internal fun shareWith(format: ShareFormat, pages: List<Int>?, password: String?, lock: Boolean, stripHidden: Boolean) {
         if (!redactionGate()) return
         App.launchBusy(App.str(R.string.preparing), Diagnostics.Operation.SHARE_PREPARE) {
             val copy = s.protectedCopy(ctx, !lock)

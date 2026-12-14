@@ -1619,4 +1619,13 @@
     <string name="share_lock_sub">Kopien kan ikke ændres, din original kan stadig redigeres</string>
     <string name="share_strip">Fjern skjulte oplysninger</string>
     <string name="share_strip_sub">Forfatter, program og ændringsdatoer</string>
+    <string name="pages_drag_hint">Tryk for at vælge, hold og træk for at flytte</string>
+    <string name="pages_add">Tilføj</string>
+    <string name="share_encrypted_whole">En beskyttet PDF kan kun deles hel</string>
+    <string name="split_into">Opdel i %d</string>
+    <string name="split_ranges">Efter intervaller</string>
+    <string name="split_every_n">Hver N. side</string>
+    <string name="split_selected">Kun valgte</string>
+    <string name="split_n_label">Sider pr. fil</string>
+    <string name="split_you_get">Du får:</string>
 </resources>

@@ -1619,4 +1619,13 @@
     <string name="share_lock_sub">Copia nu poate fi modificată, originalul rămâne editabil</string>
     <string name="share_strip">Elimină informațiile ascunse</string>
     <string name="share_strip_sub">Autor, program și date de modificare</string>
+    <string name="pages_drag_hint">Atinge pentru a alege, ține apăsat și trage pentru a muta</string>
+    <string name="pages_add">Adaugă</string>
+    <string name="share_encrypted_whole">Un PDF protejat poate fi partajat doar întreg</string>
+    <string name="split_into">Împarte în %d</string>
+    <string name="split_ranges">După intervale</string>
+    <string name="split_every_n">La fiecare N pagini</string>
+    <string name="split_selected">Doar cele alese</string>
+    <string name="split_n_label">Pagini pe fișier</string>
+    <string name="split_you_get">Vei obține:</string>
 </resources>

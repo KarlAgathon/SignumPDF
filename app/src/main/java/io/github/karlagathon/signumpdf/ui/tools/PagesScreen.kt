@@ -4,6 +4,16 @@ import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.border
+import androidx.compose.foundation.background
+import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress
+import androidx.compose.foundation.layout.size
+import androidx.compose.material.icons.outlined.Check
+import androidx.compose.material.icons.outlined.Print
+import androidx.compose.material.icons.outlined.Share
+import androidx.compose.ui.draw.zIndex
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.testTag
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -90,7 +100,22 @@ fun PagesScreen(sessionId: String) {
     var cropDialog by remember { mutableStateOf(false) }
     var cropMm by remember { mutableStateOf(listOf("10", "10", "10", "10")) }
     var splitSpec by remember { mutableStateOf("") }
-    var splitEach by remember { mutableStateOf(true) }
+    // 1.3.7 beta.5 (redesign 1.11): split by ranges / every N / selected, drag to reorder
+    var splitMode by remember { mutableStateOf(0) } // 0 each, 1 ranges, 2 every N, 3 selected
+    var splitEvery by remember { mutableStateOf("2") }
+    var addMenu by remember { mutableStateOf(false) }
+    val grid = androidx.compose.foundation.lazy.grid.rememberLazyGridState()
+    var dragFrom by remember { mutableStateOf(-1) }
+    var dragOffset by remember { mutableStateOf(androidx.compose.ui.geometry.Offset.Zero) }
+    var dragStart by remember { mutableStateOf(androidx.compose.ui.geometry.Offset.Zero) }
+    var dragTarget by remember { mutableStateOf(-1) }
+    fun splitGroups(): List<List<Int>>? = when (splitMode) {
+        0 -> (0 until n).map { listOf(it) }
+        1 -> PdfTools.parseRanges(splitSpec, n)?.let { flat -> splitSpec.split(',', ';').map { it.trim() }.filter { it.isNotEmpty() }
+            .map { part -> PdfTools.parseRanges(part, n) ?: return@let null }.map { it.flatten() } }
+        2 -> splitEvery.trim().toIntOrNull()?.takeIf { it in 1..n }?.let { k -> (0 until n).chunked(k) }
+        else -> sel.sorted().takeIf { it.isNotEmpty() }?.let { listOf(it) }
+    }
     val n = s.geoms.size
     val thumbPx = with(LocalDensity.current) { 140.dp.toPx().toInt() }
     var pendingExtract by remember { mutableStateOf<File?>(null) }
@@ -132,7 +157,7 @@ fun PagesScreen(sessionId: String) {
     }
     val splitTree = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocumentTree()) { tree ->
         tree ?: return@rememberLauncherForActivityResult
-        val groups = if (splitEach) (0 until n).map { listOf(it) } else PdfTools.parseRanges(splitSpec, n)
+        val groups = splitGroups()
         if (groups == null) { App.toast(App.str(R.string.bad_range)); return@rememberLauncherForActivityResult }
         App.launchBusy(App.str(R.string.splitting)) {
             var ok = 0
@@ -159,81 +184,139 @@ fun PagesScreen(sessionId: String) {
             IconButton(onClick = { scope.launch { sel.clear(); s.undo() } }, enabled = s.canUndo) { Icon(Icons.AutoMirrored.Outlined.Undo, stringResource(R.string.undo), tint = if (s.canUndo) c.text else c.muted) }
             IconButton(onClick = { scope.launch { sel.clear(); s.redo() } }, enabled = s.canRedo) { Icon(Icons.AutoMirrored.Outlined.Redo, stringResource(R.string.redo), tint = if (s.canRedo) c.text else c.muted) }
         }
-        Text(
-            if (sel.isEmpty()) stringResource(R.string.pages_select_hint) else stringResource(R.string.n_selected, sel.size),
-            color = c.text2, modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
-        )
-        LazyVerticalGrid(GridCells.Adaptive(118.dp), Modifier.weight(1f).padding(horizontal = 10.dp), verticalArrangement = Arrangement.spacedBy(10.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(if (sel.isEmpty()) stringResource(R.string.pages_drag_hint) else stringResource(R.string.n_selected, sel.size),
+                color = if (sel.isEmpty()) c.text2 else c.text, modifier = Modifier.weight(1f))
+            io.github.karlagathon.signumpdf.ui.scan.SaveChip(stringResource(R.string.select_all), sel.size == n, tag = "pages_all") {
+                sel.clear(); sel.addAll(0 until n) }
+            if (sel.isNotEmpty()) io.github.karlagathon.signumpdf.ui.scan.SaveChip(stringResource(R.string.select_none), false, tag = "pages_clear") { sel.clear() }
+        }
+        val gold = androidx.compose.ui.graphics.Color(0xFFC7AA72)
+        fun itemAt(p: androidx.compose.ui.geometry.Offset): Int = grid.layoutInfo.visibleItemsInfo.firstOrNull { it2 ->
+            p.x >= it2.offset.x && p.x <= it2.offset.x + it2.size.width && p.y >= it2.offset.y && p.y <= it2.offset.y + it2.size.height
+        }?.index ?: -1
+        LazyVerticalGrid(GridCells.Adaptive(108.dp), Modifier.weight(1f).padding(horizontal = 10.dp).testTag("pages_grid"), state = grid,
+            verticalArrangement = Arrangement.spacedBy(12.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             itemsIndexed(s.geoms, key = { i, _ -> s.current.rev.name + i }) { i, g ->
                 val on = i in sel
+                val dragging = dragFrom == i
+                val target = dragTarget == i && dragFrom >= 0 && dragFrom != i
                 Column(
-                    Modifier.clip(RoundedCornerShape(10.dp)).border(if (on) 2.dp else 1.dp, if (on) c.accent else c.separator, RoundedCornerShape(10.dp))
-                        .clickable { if (on) sel.remove(i) else sel.add(i) }.semantics { selected = on }.padding(6.dp),
+                    Modifier
+                        .then(if (dragging) Modifier.zIndex(2f).graphicsLayer {
+                            translationX = dragOffset.x; translationY = dragOffset.y; alpha = .85f; scaleX = 1.05f; scaleY = 1.05f
+                        } else Modifier)
+                        .clip(RoundedCornerShape(12.dp))
+                        .border(if (on || target) 2.dp else 1.dp, if (on || target) gold else c.separator, RoundedCornerShape(12.dp))
+                        .pointerInput(i, n) {
+                            detectDragGesturesAfterLongPress(onDragStart = {
+                                val info = grid.layoutInfo.visibleItemsInfo.firstOrNull { it.index == i }
+                                dragFrom = i; dragOffset = androidx.compose.ui.geometry.Offset.Zero
+                                dragStart = info?.let { androidx.compose.ui.geometry.Offset(it.offset.x + it.size.width / 2f, it.offset.y + it.size.height / 2f) }
+                                    ?: androidx.compose.ui.geometry.Offset.Zero
+                                dragTarget = i
+                            }, onDrag = { change, amount ->
+                                change.consume()
+                                dragOffset += amount
+                                dragTarget = itemAt(dragStart + dragOffset).takeIf { it >= 0 } ?: dragTarget
+                            }, onDragEnd = {
+                                val from = dragFrom; val to = dragTarget
+                                dragFrom = -1; dragTarget = -1; dragOffset = androidx.compose.ui.geometry.Offset.Zero
+                                if (from >= 0 && to >= 0 && to != from) {
+                                    val moving = if (from in sel) sel.sorted() else listOf(from)
+                                    val rest = (0 until n).filter { it !in moving }
+                                    val at = (rest.count { it < to } + if (to > from) 1 else 0).coerceIn(0, rest.size)
+                                    val order = rest.toMutableList().apply { addAll(at, moving) }
+                                    val newSel = sel.map { order.indexOf(it) }
+                                    op({ a, b -> PdfTools.reorder(a, b, order) }) { sel.clear(); sel.addAll(newSel) }
+                                }
+                            }, onDragCancel = { dragFrom = -1; dragTarget = -1; dragOffset = androidx.compose.ui.geometry.Offset.Zero })
+                        }
+                        .clickable { if (on) sel.remove(i) else sel.add(i) }.semantics { selected = on }.padding(6.dp).testTag("page_$i"),
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
-                    PageThumb(s.renderer, i, g, thumbPx, Modifier.fillMaxWidth().aspectRatio(g.width / g.height))
+                    Box {
+                        PageThumb(s.renderer, i, g, thumbPx, Modifier.fillMaxWidth().aspectRatio(g.width / g.height))
+                        // select circle: gold check when chosen
+                        Box(Modifier.align(Alignment.TopEnd).padding(4.dp).size(22.dp).clip(androidx.compose.foundation.shape.CircleShape)
+                            .background(if (on) gold else androidx.compose.ui.graphics.Color.Black.copy(alpha = .35f))
+                            .border(1.5.dp, if (on) gold else androidx.compose.ui.graphics.Color.White, androidx.compose.foundation.shape.CircleShape),
+                            contentAlignment = Alignment.Center) {
+                            if (on) Icon(Icons.Outlined.Check, null, tint = androidx.compose.ui.graphics.Color(0xFF1A1408), modifier = Modifier.size(15.dp))
+                        }
+                    }
                     Text("${i + 1}" + if (g.rotation != 0) " · ${g.rotation}°" else "", color = if (on) c.text else c.text2, modifier = Modifier.padding(top = 4.dp))
                 }
             }
         }
-        HorizontalDivider(color = c.separator)
         val any = sel.isNotEmpty()
-        Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).windowInsetsPadding(WindowInsets.navigationBars).padding(6.dp)) {
-            ToolButton(Icons.Outlined.SelectAll, stringResource(if (sel.size == n) R.string.select_none else R.string.select_all), {
-                if (sel.size == n) sel.clear() else { sel.clear(); sel.addAll(0 until n) }
-            })
-            ToolButton(Icons.Outlined.FilterNone, stringResource(R.string.detect_blank_pages), {
-                val snapshot = s.current
-                App.launchBusy(App.str(R.string.loading)) {
-                    val candidates = withContext(Dispatchers.IO) {
-                        PdfTools.emptyPages(snapshot.rev, snapshot.overlays.map { it.page }.toSet())
-                    }
-                    if (s.current === snapshot) {
-                        sel.clear()
-                        sel.addAll(candidates)
-                        App.toast(App.str(R.string.blank_candidates_count, candidates.size))
-                    }
+        fun rotate(deg: Int) { val t = sel.toList(); op({ a, b -> PdfTools.rotate(a, b, t, deg) }) }
+        fun duplicate() {
+            val order = (0 until n).flatMap { if (it in sel) listOf(it, it) else listOf(it) }
+            op({ a, b -> PdfTools.reorder(a, b, order) }) { sel.clear() }
+        }
+        fun extract() {
+            val pages = sel.sorted()
+            App.launchBusy(App.str(R.string.applying)) {
+                val f = File(App.appCtx.cacheDir, "tmp/extract_${System.nanoTime()}.pdf").apply { parentFile?.mkdirs() }
+                s.requireAccess(io.github.karlagathon.signumpdf.data.DocumentAccess.COPY)
+                val snapshot = s.exportCurrent(App.appCtx, true)
+                try { withContext(Dispatchers.IO) { PdfTools.extract(snapshot, f, pages) } }
+                finally { snapshot.delete() }
+                pendingExtract = f
+                saveExtract.launch(FileIO.baseName(s.name) + "-extract.pdf")
+            }
+        }
+        fun shareSelected() {
+            val pages = sel.sorted()
+            App.launchBusy(App.str(R.string.preparing)) {
+                if (s.originalInfo?.encrypted == true) { App.toast(App.str(R.string.share_encrypted_whole)); return@launchBusy }
+                val copy = s.protectedCopy(App.appCtx, !io.github.karlagathon.signumpdf.data.Prefs.flattenOnSave)
+                val files = withContext(Dispatchers.IO) {
+                    try {
+                        io.github.karlagathon.signumpdf.ui.workspace.SharePrep.prepare(copy,
+                            File(App.appCtx.cacheDir, "share/${java.util.UUID.randomUUID()}"),
+                            FileIO.sanitize(FileIO.baseName(s.name)).ifBlank { "document" },
+                            io.github.karlagathon.signumpdf.ui.workspace.ShareFormat.PDF, pages, null, false)
+                    } finally { copy.delete() }
                 }
-            })
-            ToolButton(Icons.Outlined.RotateLeft, stringResource(R.string.rotate_left), { val t = sel.toList(); op({ a, b -> PdfTools.rotate(a, b, t, -90) }) }, enabled = any)
-            ToolButton(Icons.Outlined.RotateRight, stringResource(R.string.rotate_right), { val t = sel.toList(); op({ a, b -> PdfTools.rotate(a, b, t, 90) }) }, enabled = any)
-            ToolButton(Icons.Outlined.ArrowBack, stringResource(R.string.move_earlier), {
-                val order = (0 until n).toMutableList()
-                for (i in sel.sorted()) { val p = order.indexOf(i); if (p > 0 && order[p - 1] !in sel) { order[p] = order[p - 1]; order[p - 1] = i } }
-                val newSel = sel.map { order.indexOf(it) }
-                op({ a, b -> PdfTools.reorder(a, b, order) }) { sel.clear(); sel.addAll(newSel) }
-            }, enabled = any)
-            ToolButton(Icons.Outlined.ArrowForward, stringResource(R.string.move_later), {
-                val order = (0 until n).toMutableList()
-                for (i in sel.sortedDescending()) { val p = order.indexOf(i); if (p < n - 1 && order[p + 1] !in sel) { order[p] = order[p + 1]; order[p + 1] = i } }
-                val newSel = sel.map { order.indexOf(it) }
-                op({ a, b -> PdfTools.reorder(a, b, order) }) { sel.clear(); sel.addAll(newSel) }
-            }, enabled = any)
-            ToolButton(Icons.Outlined.FilterNone, stringResource(R.string.duplicate), {
-                val order = (0 until n).flatMap { if (it in sel) listOf(it, it) else listOf(it) }
-                op({ a, b -> PdfTools.reorder(a, b, order) }) { sel.clear() }
-            }, enabled = any)
-            ToolButton(Icons.Outlined.Delete, stringResource(R.string.delete), { confirmDelete = true }, enabled = any && sel.size < n)
-            ToolButton(Icons.Outlined.AddBox, stringResource(R.string.insert_blank), {
-                val at = (sel.maxOrNull() ?: (n - 1)) + 1
-                val g = s.geoms.getOrNull(at - 1) ?: s.geoms.first()
-                op({ a, b -> PdfTools.insertBlank(a, b, at, PDRectangle(g.width, g.height)) }) { sel.clear() }
-            })
-            ToolButton(Icons.Outlined.NoteAdd, stringResource(R.string.insert_pdf), { insertPdf.launch(arrayOf("application/pdf")) })
-            ToolButton(Icons.Outlined.ContentCut, stringResource(R.string.extract), {
-                val pages = sel.sorted()
-                App.launchBusy(App.str(R.string.applying)) {
-                    val f = File(App.appCtx.cacheDir, "tmp/extract_${System.nanoTime()}.pdf").apply { parentFile?.mkdirs() }
-                    s.requireAccess(io.github.karlagathon.signumpdf.data.DocumentAccess.COPY)
-                    val snapshot = s.exportCurrent(App.appCtx, true)
-                    try { withContext(Dispatchers.IO) { PdfTools.extract(snapshot, f, pages) } }
-                    finally { snapshot.delete() }
-                    pendingExtract = f
-                    saveExtract.launch(FileIO.baseName(s.name) + "-extract.pdf")
+                App.activity?.startActivity(FileIO.shareIntent(App.appCtx, files, "application/pdf"))
+            }
+        }
+        // 1.3.7 beta.5 (redesign 1.11): a floating bar for the chosen pages, otherwise the page tools
+        Box(Modifier.fillMaxWidth().windowInsetsPadding(WindowInsets.navigationBars).padding(horizontal = 10.dp, vertical = 8.dp)) {
+            Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(22.dp)).background(c.surface)
+                .border(1.dp, if (any) androidx.compose.ui.graphics.Color(0xFFC7AA72).copy(alpha = .6f) else c.separator, RoundedCornerShape(22.dp))
+                .horizontalScroll(rememberScrollState()).padding(4.dp).testTag(if (any) "pages_selection_bar" else "pages_tools")) {
+                if (any) {
+                    ToolButton(Icons.Outlined.RotateRight, stringResource(R.string.rotate_right), { rotate(90) })
+                    ToolButton(Icons.Outlined.RotateLeft, stringResource(R.string.rotate_left), { rotate(-90) })
+                    ToolButton(Icons.Outlined.ContentCut, stringResource(R.string.extract), { extract() })
+                    ToolButton(Icons.Outlined.FilterNone, stringResource(R.string.duplicate), { duplicate() })
+                    ToolButton(Icons.Outlined.Print, stringResource(R.string.t_print), {
+                        io.github.karlagathon.signumpdf.ui.home.QuickPrint.printSessionWith(s, false, sel.sorted().takeIf { it.size < n }, 1) })
+                    ToolButton(Icons.Outlined.Share, stringResource(R.string.share), { shareSelected() })
+                    ToolButton(Icons.Outlined.Crop, stringResource(R.string.crop), { cropDialog = true })
+                    ToolButton(Icons.Outlined.Delete, stringResource(R.string.delete), { confirmDelete = true }, enabled = sel.size < n)
+                } else {
+                    ToolButton(Icons.Outlined.AddBox, stringResource(R.string.pages_add), { addMenu = true })
+                    ToolButton(Icons.Outlined.CallSplit, stringResource(R.string.split), { splitMode = 0; splitDialog = true })
+                    ToolButton(Icons.Outlined.FilterNone, stringResource(R.string.detect_blank_pages), {
+                        val snapshot = s.current
+                        App.launchBusy(App.str(R.string.loading)) {
+                            val candidates = withContext(Dispatchers.IO) {
+                                PdfTools.emptyPages(snapshot.rev, snapshot.overlays.map { it.page }.toSet())
+                            }
+                            if (s.current === snapshot) {
+                                sel.clear()
+                                sel.addAll(candidates)
+                                App.toast(App.str(R.string.blank_candidates_count, candidates.size))
+                            }
+                        }
+                    })
                 }
-            }, enabled = any)
-            ToolButton(Icons.Outlined.CallSplit, stringResource(R.string.split), { splitDialog = true })
-            ToolButton(Icons.Outlined.Crop, stringResource(R.string.crop), { cropDialog = true }, enabled = any)
+            }
         }
     }
 
@@ -258,11 +341,44 @@ fun PagesScreen(sessionId: String) {
         Hint(stringResource(R.string.pages_crop_hint, sel.size))
     }
 
-    if (splitDialog) SignumDialog(stringResource(R.string.split), { splitDialog = false }, stringResource(R.string.choose_folder), {
-        splitDialog = false; splitTree.launch(null)
-    }) {
-        SwitchRow(stringResource(R.string.split_each), null, splitEach) { splitEach = it }
-        if (!splitEach) { STextField(splitSpec, { splitSpec = it }, stringResource(R.string.pages_range)); Hint(stringResource(R.string.range_hint)) }
-        Box {}
+    if (addMenu) SignumDialog(stringResource(R.string.pages_add), { addMenu = false }) {
+        io.github.karlagathon.signumpdf.ui.components.SButton(stringResource(R.string.insert_blank), {
+            addMenu = false
+            val at = (sel.maxOrNull() ?: (n - 1)) + 1
+            val g = s.geoms.getOrNull(at - 1) ?: s.geoms.first()
+            op({ a, b -> PdfTools.insertBlank(a, b, at, PDRectangle(g.width, g.height)) }) { sel.clear() }
+        }, Modifier.fillMaxWidth().padding(vertical = 3.dp), icon = Icons.Outlined.AddBox)
+        io.github.karlagathon.signumpdf.ui.components.SButton(stringResource(R.string.insert_pdf), {
+            addMenu = false; insertPdf.launch(arrayOf("application/pdf"))
+        }, Modifier.fillMaxWidth().padding(vertical = 3.dp), icon = Icons.Outlined.NoteAdd)
+    }
+
+    // 1.3.7 beta.5 (redesign 1.11): four ways to split and a preview of the files you get
+    if (splitDialog) {
+        val groups = splitGroups()
+        SignumDialog(stringResource(R.string.split), { splitDialog = false },
+            if (groups != null) stringResource(R.string.split_into, groups.size) else stringResource(R.string.choose_folder), {
+            if (groups == null) App.toast(App.str(R.string.bad_range)) else { splitDialog = false; splitTree.launch(null) }
+        }) {
+            listOf(0 to R.string.split_each, 1 to R.string.split_ranges, 2 to R.string.split_every_n, 3 to R.string.split_selected)
+                .forEach { (m, l) ->
+                    io.github.karlagathon.signumpdf.ui.scan.SaveChip(stringResource(l), splitMode == m, enabled = m != 3 || sel.isNotEmpty(),
+                        tag = "split_mode_$m") { splitMode = m }
+                    androidx.compose.foundation.layout.Spacer(Modifier.size(6.dp))
+                }
+            if (splitMode == 1) { STextField(splitSpec, { splitSpec = it }, stringResource(R.string.pages_range), isError = groups == null && splitSpec.isNotBlank())
+                Hint(stringResource(R.string.range_hint)) }
+            if (splitMode == 2) STextField(splitEvery, { splitEvery = it.filter(Char::isDigit).take(4) }, stringResource(R.string.split_n_label),
+                isError = groups == null)
+            if (groups != null) {
+                Text(stringResource(R.string.split_you_get), color = c.text2, modifier = Modifier.padding(top = 8.dp))
+                val base = FileIO.baseName(s.name)
+                groups.take(6).forEach { g ->
+                    val label = if (g.size == 1) "${g[0] + 1}" else "${g.first() + 1}-${g.last() + 1}"
+                    Text("• $base-p$label.pdf · ${g.size}", color = c.text, modifier = Modifier.padding(top = 2.dp).testTag("split_result"))
+                }
+                if (groups.size > 6) Text("…", color = c.text2)
+            }
+        }
     }
 }

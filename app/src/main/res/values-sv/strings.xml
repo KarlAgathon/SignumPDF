@@ -1619,4 +1619,13 @@
     <string name="share_lock_sub">Kopian kan inte ändras, originalet förblir redigerbart</string>
     <string name="share_strip">Ta bort dold information</string>
     <string name="share_strip_sub">Författare, program och ändringsdatum</string>
+    <string name="pages_drag_hint">Tryck för att välja, håll och dra för att flytta</string>
+    <string name="pages_add">Lägg till</string>
+    <string name="share_encrypted_whole">En skyddad PDF kan bara delas hel</string>
+    <string name="split_into">Dela i %d</string>
+    <string name="split_ranges">Efter intervall</string>
+    <string name="split_every_n">Var N:e sida</string>
+    <string name="split_selected">Bara valda</string>
+    <string name="split_n_label">Sidor per fil</string>
+    <string name="split_you_get">Du får:</string>
 </resources>

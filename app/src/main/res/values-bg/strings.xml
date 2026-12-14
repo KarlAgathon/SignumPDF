@@ -1619,4 +1619,13 @@
     <string name="share_lock_sub">Копието не може да се променя, оригиналът остава редактируем</string>
     <string name="share_strip">Премахни скритата информация</string>
     <string name="share_strip_sub">Автор, програма и дати на промяна</string>
+    <string name="pages_drag_hint">Докоснете за избор, задръжте и плъзнете за преместване</string>
+    <string name="pages_add">Добави</string>
+    <string name="share_encrypted_whole">Защитен PDF може да се сподели само цял</string>
+    <string name="split_into">Раздели на %d</string>
+    <string name="split_ranges">По диапазони</string>
+    <string name="split_every_n">Всеки N страници</string>
+    <string name="split_selected">Само избраните</string>
+    <string name="split_n_label">Страници на файл</string>
+    <string name="split_you_get">Ще получите:</string>
 </resources>
