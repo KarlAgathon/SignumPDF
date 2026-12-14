@@ -170,6 +170,33 @@ object Graphics {
     }
 
     /**
+     * beta.26 (redesign 1.6): new fill and / or line colour for a vector object (a logo, a drawn shape, a stamp).
+     * Each path of the object is painted in its own q … Q with the new colour set right before it, so nothing
+     * else on the page changes. Pictures inside the object keep their own colours.
+     */
+    fun recolor(src: File, out: File, obj: GraphicObj, fill: Int?, stroke: Int?, password: String? = null) = PdfEngine.withDoc(src, password) { d ->
+        require(fill != null || stroke != null)
+        val page = d.getPage(obj.page); val g = PdfEngine.geom(page)
+        val t = PdfEngine.tokens(page)
+        val now = items(page, g, t)
+        obj.items.forEach { o -> require(now.any { it.start == o.start && it.end == o.end }) { "content changed" } }
+        fun rgb(c: Int) = listOf(((c shr 16) and 255) / 255f, ((c shr 8) and 255) / 255f, (c and 255) / 255f).map { COSFloat(it) }
+        var changed = 0
+        for (it in obj.items.filter { !it.image }.sortedByDescending { it.start }) {
+            t.list.add(it.end + 1, Operator.getOperator("Q"))
+            val head = ArrayList<Any>()
+            head += Operator.getOperator("q")
+            if (fill != null) { head.addAll(rgb(fill)); head += Operator.getOperator("rg") }
+            if (stroke != null) { head.addAll(rgb(stroke)); head += Operator.getOperator("RG") }
+            t.list.addAll(it.start, head)
+            changed++
+        }
+        require(changed > 0) { "no vector paths" }
+        PdfEngine.writeTokens(d, page, t.list)
+        PdfEngine.saveVerified(d, out)
+    }
+
+    /**
      * Real erase of [area] (display space): paths mostly inside are removed, images fully inside are removed and
      * images that only overlap have their pixels replaced. Partially intersecting vector paths are clipped.
      * Text is removed separately by the caller.

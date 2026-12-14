@@ -107,6 +107,16 @@ private class ToolEntry(val icon: ImageVector, val title: Int, val sub: Int, val
 // next update: 5 groups — Create & edit, Pages, Convert & read, Security, Advanced (rarely used tools)
 private const val C_CREATE = 1; private const val C_EDIT = 1; private const val C_PAGES = 3; private const val C_CONVERT = 4; private const val C_READ = 5; private const val C_SECURE = 6; private const val C_ADV = 7
 
+/** beta.26 (1.2 tiles): one colour pair per group, as in the mockup (gold create, blue pages, violet convert …) */
+private fun groupColours(cat: Int): Pair<androidx.compose.ui.graphics.Color, androidx.compose.ui.graphics.Color> = when (cat) {
+    C_CREATE -> androidx.compose.ui.graphics.Color(0xFFC9A464) to androidx.compose.ui.graphics.Color(0xFF8E6E33)
+    C_PAGES -> androidx.compose.ui.graphics.Color(0xFF3B82F6) to androidx.compose.ui.graphics.Color(0xFF1E40AF)
+    C_CONVERT -> androidx.compose.ui.graphics.Color(0xFFA855F7) to androidx.compose.ui.graphics.Color(0xFF6D28D9)
+    C_SECURE -> androidx.compose.ui.graphics.Color(0xFFEF4444) to androidx.compose.ui.graphics.Color(0xFF991B1B)
+    C_READ -> androidx.compose.ui.graphics.Color(0xFF22C55E) to androidx.compose.ui.graphics.Color(0xFF15803D)
+    else -> androidx.compose.ui.graphics.Color(0xFF64748B) to androidx.compose.ui.graphics.Color(0xFF334155)
+}
+
 @Composable
 fun ToolsScreen() {
     ScreenColumn {
@@ -202,25 +212,35 @@ fun ToolsBody(embedded: Boolean, initialQuery: String = "") {
                     C_CONVERT to listOf(R.string.cv_pdf_docx),
                     C_SECURE to listOf(R.string.t_protect, R.string.unlock),
                     C_READ to listOf(R.string.t_ocr, R.string.translate),
-                    C_ADV to listOf(R.string.cat_advanced),
+                    C_ADV to listOf(R.string.compare, R.string.batch_title),
                 )
+                // beta.26 (redesign 1.2, tiles C2-d): each group a tile with its own coloured icon and the number of tools
                 categories.chunked(columns).forEach { row ->
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                         row.forEach { (id, icon, title) ->
-                            val shape = RoundedCornerShape(16.dp)
-                            Column(Modifier.weight(1f).height(height).clip(shape).background(c.surface)
-                                .border(Dims.border, c.accent.copy(alpha = .8f), shape)
-                                .clickable(role = Role.Button) { cat = id }.testTag("tools_category_$id").padding(8.dp),
-                                verticalArrangement = Arrangement.spacedBy(5.dp, Alignment.CenterVertically),
-                                horizontalAlignment = Alignment.CenterHorizontally) {
-                                Icon(icon, null, tint = c.accent, modifier = Modifier.size(36.dp))
-                                Text(stringResource(title), color = c.text, style = MaterialTheme.typography.titleMedium,
-                                    textAlign = TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                                if (id != C_ADV) Text(summaries.getValue(id).joinToString(" · ") { App.str(it) },
-                                    color = c.muted, style = MaterialTheme.typography.bodySmall, textAlign = TextAlign.Center,
-                                    maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            val shape = RoundedCornerShape(20.dp)
+                            val (ca, cb) = groupColours(id)
+                            Column(Modifier.weight(1f).height(height + 18.dp).clip(shape).background(c.surface)
+                                .border(Dims.border, c.cardOutline, shape)
+                                .clickable(role = Role.Button) { cat = id }.testTag("tools_category_$id").padding(14.dp),
+                                verticalArrangement = Arrangement.SpaceBetween) {
+                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                    Box(Modifier.size(46.dp).clip(RoundedCornerShape(14.dp))
+                                        .background(androidx.compose.ui.graphics.Brush.linearGradient(listOf(ca, cb))), contentAlignment = Alignment.Center) {
+                                        Icon(icon, null, tint = androidx.compose.ui.graphics.Color.White, modifier = Modifier.size(26.dp))
+                                    }
+                                    Spacer(Modifier.weight(1f))
+                                    Text("${tools.count { it.cat == id }}", color = c.text2, style = MaterialTheme.typography.titleMedium)
+                                }
+                                Column {
+                                    Text(stringResource(title), color = c.text, style = MaterialTheme.typography.titleMedium,
+                                        maxLines = 2, overflow = TextOverflow.Ellipsis)
+                                    Text(summaries.getValue(id).joinToString(" · ") { App.str(it) },
+                                        color = c.muted, style = MaterialTheme.typography.bodySmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                }
                             }
                         }
+                        if (row.size < columns) Spacer(Modifier.weight(1f))
                     }
                 }
             } else {
@@ -234,12 +254,33 @@ fun ToolsBody(embedded: Boolean, initialQuery: String = "") {
                         Text(stringResource(title), color = c.text, style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(start = 10.dp))
                     }
                 }
-                tools.forEach { entry ->
-                    val label = stringResource(entry.title)
-                    val summary = stringResource(entry.sub)
-                    if ((query.isBlank() && entry.cat == cat) || (query.isNotBlank() &&
-                            (label.contains(query.trim(), true) || summary.contains(query.trim(), true)))) {
-                        CategoryRow(entry.icon, label, summary, onClick = entry.run)
+                // beta.26 (1.2): the tools of a group (or of a search) as tiles, two per row on phones
+                val shown = tools.filter { entry ->
+                    val label = App.str(entry.title); val summary = App.str(entry.sub)
+                    (query.isBlank() && entry.cat == cat) || (query.isNotBlank() &&
+                        (label.contains(query.trim(), true) || summary.contains(query.trim(), true)))
+                }
+                val width = androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp
+                val fontScale = androidx.compose.ui.platform.LocalDensity.current.fontScale
+                val columns = if (width >= 330 && fontScale <= 1.35f) 2 else 1
+                shown.chunked(columns).forEach { row ->
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        row.forEach { entry ->
+                            val (ca, cb) = groupColours(entry.cat)
+                            val shape = RoundedCornerShape(18.dp)
+                            Column(Modifier.weight(1f).heightIn(min = 132.dp).clip(shape).background(c.surface)
+                                .border(Dims.border, c.cardOutline, shape).clickable(role = Role.Button, onClick = entry.run)
+                                .testTag("tool_${entry.title}").padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                                Box(Modifier.size(42.dp).clip(RoundedCornerShape(12.dp))
+                                    .background(androidx.compose.ui.graphics.Brush.linearGradient(listOf(ca, cb))), contentAlignment = Alignment.Center) {
+                                    Icon(entry.icon, null, tint = androidx.compose.ui.graphics.Color.White, modifier = Modifier.size(23.dp))
+                                }
+                                Text(stringResource(entry.title), color = c.text, style = MaterialTheme.typography.titleSmall, maxLines = 2)
+                                Text(stringResource(entry.sub), color = c.muted, style = MaterialTheme.typography.bodySmall, maxLines = 3,
+                                    overflow = TextOverflow.Ellipsis)
+                            }
+                        }
+                        if (row.size < columns) Spacer(Modifier.weight(1f))
                     }
                 }
             }

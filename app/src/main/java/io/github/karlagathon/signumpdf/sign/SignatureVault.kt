@@ -22,7 +22,9 @@ import javax.crypto.SecretKey
 import javax.crypto.spec.GCMParameterSpec
 
 /** [kind]: how it was made (draw / scan / extract / type / import; "" for signatures from before 1.2.4) */
-data class SavedSignature(val id: String, val name: String, val w: Int, val h: Int, val isDefault: Boolean, val kind: String = "")
+data class SavedSignature(val id: String, val name: String, val w: Int, val h: Int, val isDefault: Boolean, val kind: String = "",
+                          /** beta.26 (1.4.5): whose signature it is ("" = the user) */
+                          val owner: String = "")
 
 /**
  * Reusable handwritten signatures. PNG bytes (alpha kept, original quality) are stored in app-private storage,
@@ -95,11 +97,11 @@ object SignatureVault {
 
     private fun readIndex(): List<SavedSignature> = runCatching {
         val a = JSONArray(File(dir, "index.json").readText())
-        (0 until a.length()).map { val o = a.getJSONObject(it); SavedSignature(o.getString("id"), o.getString("n"), o.getInt("w"), o.getInt("h"), o.optBoolean("d"), o.optString("k")) }
+        (0 until a.length()).map { val o = a.getJSONObject(it); SavedSignature(o.getString("id"), o.getString("n"), o.getInt("w"), o.getInt("h"), o.optBoolean("d"), o.optString("k"), o.optString("o")) }
     }.getOrDefault(emptyList())
 
     private fun writeIndex(list: List<SavedSignature>) {
-        val a = JSONArray(); list.forEach { a.put(JSONObject().put("id", it.id).put("n", it.name).put("w", it.w).put("h", it.h).put("d", it.isDefault).put("k", it.kind)) }
+        val a = JSONArray(); list.forEach { a.put(JSONObject().put("id", it.id).put("n", it.name).put("w", it.w).put("h", it.h).put("d", it.isDefault).put("k", it.kind).put("o", it.owner)) }
         File(dir, "index.json").replaceDurably(a.toString().toByteArray())
         items = list
     }
@@ -110,7 +112,7 @@ object SignatureVault {
         val id = UUID.randomUUID().toString().take(10)
         File(dir, "$id.bin").replaceDurably(encrypt(png))
         if (vector != null) File(dir, "$id.vec").replaceDurably(encrypt(vector.toByteArray()))
-        val s = SavedSignature(id, name, bmp.width, bmp.height, items.isEmpty(), kind)
+        val s = SavedSignature(id, name, bmp.width, bmp.height, items.none { it.owner == owner }, kind, owner)
         writeIndex(items + s)
         return s
     }
@@ -143,8 +145,16 @@ object SignatureVault {
         BitmapFactory.decodeByteArray(bytes, 0, bytes.size)
     }.getOrNull()?.also { cache.put(id, it) }
 
+    /** beta.26 (1.4.5): new signatures are made for this person ("" = the user) */
+    var owner by mutableStateOf("")
+    fun setOwner(id: String, person: String) = writeIndex(items.map { if (it.id == id) it.copy(owner = person) else it })
+
     fun rename(id: String, name: String) = writeIndex(items.map { if (it.id == id) it.copy(name = name) else it })
-    fun setDefault(id: String) = writeIndex(items.map { it.copy(isDefault = it.id == id) })
+    /** one default signature per person (beta.26) */
+    fun setDefault(id: String) {
+        val who = items.firstOrNull { it.id == id }?.owner ?: return
+        writeIndex(items.map { if (it.owner == who) it.copy(isDefault = it.id == id) else it })
+    }
     fun delete(id: String) {
         File(dir, "$id.bin").delete(); File(dir, "$id.vec").delete(); cache.remove(id)
         val rest = items.filter { it.id != id }

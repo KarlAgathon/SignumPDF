@@ -593,6 +593,57 @@ fun WorkspaceDialogs(st: WsState, a: DocActions, list: LazyListState, scope: Cor
             }
         }
 
+        is Dlg.ImageCrop -> {
+            val n = d.sel
+            var picture by remember(d) { mutableStateOf<android.graphics.Bitmap?>(null) }
+            var cut by remember(d) { mutableStateOf(listOf(0f, 0f, 0f, 0f)) }
+            LaunchedEffect(d) {
+                picture = runCatching {
+                    val pdf = s.authorizedWorkingCopy(ctx, io.github.karlagathon.signumpdf.data.DocumentAccess.MODIFY)
+                    withContext(Dispatchers.IO) {
+                        try {
+                            val full = io.github.karlagathon.signumpdf.pdf.PdfEngine.imageBitmap(pdf, n.page, n.img.opIndex)
+                            val scale = minOf(1f, 1200f / maxOf(full.width, full.height))
+                            if (scale < 1f) android.graphics.Bitmap.createScaledBitmap(full, (full.width * scale).toInt().coerceAtLeast(1),
+                                (full.height * scale).toInt().coerceAtLeast(1), true).also { if (it !== full) full.recycle() } else full
+                        } finally { pdf.delete() }
+                    }
+                }.onFailure { if (it is kotlinx.coroutines.CancellationException) throw it; App.fail(it); st.dialog = null }.getOrNull()
+            }
+            SignumDialog(stringResource(R.string.crop), dismiss, stringResource(R.string.apply), {
+                val (l, t, r, b) = cut
+                if (l + r >= .97f || t + b >= .97f) { App.toast(App.str(R.string.crop_invalid)); return@SignumDialog }
+                st.dialog = null
+                if (cut.any { it > 0f }) a.cropImage(n, l, t, r, b)
+            }, confirmEnabled = picture != null && cut.any { it > 0f }) {
+                picture?.let { bitmap ->
+                    Box(Modifier.fillMaxWidth().height(260.dp), contentAlignment = Alignment.Center) {
+                        Box(Modifier.aspectRatio(bitmap.width.toFloat() / bitmap.height).fillMaxHeight().border(1.dp, c.separator)
+                            .testTag("image_crop_preview")) {
+                            Image(bitmap.asImageBitmap(), null, Modifier.matchParentSize(), contentScale = ContentScale.FillBounds)
+                            androidx.compose.foundation.Canvas(Modifier.matchParentSize()) {
+                                val l = cut[0] * size.width; val t = cut[1] * size.height
+                                val r = (1f - cut[2]) * size.width; val b = (1f - cut[3]) * size.height
+                                val shade = Color.Black.copy(alpha = .55f)
+                                drawRect(shade, size = androidx.compose.ui.geometry.Size(l, size.height))
+                                drawRect(shade, topLeft = androidx.compose.ui.geometry.Offset(r, 0f), size = androidx.compose.ui.geometry.Size(size.width - r, size.height))
+                                drawRect(shade, topLeft = androidx.compose.ui.geometry.Offset(l, 0f), size = androidx.compose.ui.geometry.Size(r - l, t))
+                                drawRect(shade, topLeft = androidx.compose.ui.geometry.Offset(l, b), size = androidx.compose.ui.geometry.Size(r - l, size.height - b))
+                                drawRect(c.accent, topLeft = androidx.compose.ui.geometry.Offset(l, t), size = androidx.compose.ui.geometry.Size(r - l, b - t),
+                                    style = androidx.compose.ui.graphics.drawscope.Stroke(2.dp.toPx()))
+                            }
+                        }
+                    }
+                } ?: Text(stringResource(R.string.loading), color = c.text2)
+                listOf(R.string.crop_left, R.string.crop_top, R.string.crop_right, R.string.crop_bottom).forEachIndexed { i, label ->
+                    val max = (0.95f - cut[(i + 2) % 4]).coerceIn(.01f, .95f)
+                    Text(stringResource(label) + ": " + (cut[i] * 100).toInt() + " %", color = c.text)
+                    Slider(cut[i].coerceIn(0f, max), { v -> cut = cut.toMutableList().also { it[i] = v } },
+                        valueRange = 0f..max, colors = sliderColors(), enabled = picture != null)
+                }
+            }
+        }
+
         is Dlg.Note -> {
             var text by remember(d) { mutableStateOf("") }
             SignumDialog(stringResource(R.string.note), dismiss, stringResource(R.string.ok), {
@@ -1147,6 +1198,7 @@ fun WorkspaceDialogs(st: WsState, a: DocActions, list: LazyListState, scope: Cor
             var font by remember { mutableStateOf("DejaVuSans-Bold") }
             var image by remember { mutableStateOf<java.io.File?>(null) }
             var imgFrac by remember { mutableFloatStateOf(0.5f) }
+            var tiled by remember { mutableStateOf(false) }
             val pick = androidx.activity.compose.rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.GetContent()) { u ->
                 if (u != null) App.launchBusy(App.str(R.string.loading)) {
                     val f = java.io.File(s.dir, "wm_${newId()}.img")
@@ -1162,7 +1214,7 @@ fun WorkspaceDialogs(st: WsState, a: DocActions, list: LazyListState, scope: Cor
             val previewImg = remember(image) { image?.let { runCatching { PdfTools.loadBitmapOriented(it.absolutePath, 600) }.getOrNull() } }
             SignumDialog(stringResource(R.string.watermark), dismiss, stringResource(R.string.apply), {
                 val pages = chosen ?: return@SignumDialog
-                st.dialog = null; a.watermark(text, op, size, angle, color, font, image, imgFrac, pages.takeIf { it.size < count }?.toSet())
+                st.dialog = null; a.watermark(text, op, size, angle, color, font, image, imgFrac, pages.takeIf { it.size < count }?.toSet(), tiled)
             }, confirmEnabled = (text.isNotBlank() || image != null) && chosen != null) {
                 val g = s.geoms.getOrNull(list.firstVisibleItemIndex) ?: s.geoms.first()
                 Box(Modifier.fillMaxWidth().padding(bottom = 8.dp), contentAlignment = Alignment.Center) {
@@ -1186,12 +1238,34 @@ fun WorkspaceDialogs(st: WsState, a: DocActions, list: LazyListState, scope: Cor
                                     textAlign = android.graphics.Paint.Align.CENTER
                                     isFakeBoldText = font.endsWith("Bold")
                                 }
-                                drawText(text, this@Canvas.size.width / 2, this@Canvas.size.height / 2 + paint.textSize / 3, paint)
+                                if (!tiled) drawText(text, this@Canvas.size.width / 2, this@Canvas.size.height / 2 + paint.textSize / 3, paint)
+                                else {
+                                    val step = paint.measureText(text) + paint.textSize * 2.5f; val stepV = paint.textSize * 4f
+                                    val reach = kotlin.math.hypot(this@Canvas.size.width, this@Canvas.size.height)
+                                    var j = -((reach / stepV).toInt() + 1)
+                                    while (j * stepV < reach) {
+                                        var i = -((reach / step).toInt() + 1)
+                                        while (i * step < reach) {
+                                            drawText(text, this@Canvas.size.width / 2 + i * step + (if (j % 2 == 0) 0f else step / 2),
+                                                this@Canvas.size.height / 2 + j * stepV + paint.textSize / 3, paint)
+                                            i++
+                                        }
+                                        j++
+                                    }
+                                }
                             }
                         }
                     }
                 }
                 STextField(text, { text = it }, stringResource(R.string.text))
+                // beta.26 (1.18): ready texts with one tap, and "repeat over the page"
+                Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(vertical = 2.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    listOf(R.string.stamp_copy, R.string.stamp_original, R.string.stamp_confidential, R.string.stamp_draft, R.string.stamp_true_copy).forEach { id ->
+                        val t = stringResource(id)
+                        io.github.karlagathon.signumpdf.ui.scan.SaveChip(t, text == t, tag = "wm_text_$id") { text = t }
+                    }
+                }
+                SwitchRow(stringResource(R.string.wm_tiled), null, tiled) { tiled = it }
                 Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     listOf(io.github.karlagathon.signumpdf.pdf.PrintLayout.Pick.ALL to stringResource(R.string.print_all_n, count),
                         io.github.karlagathon.signumpdf.pdf.PrintLayout.Pick.CURRENT to stringResource(R.string.print_this_page, list.firstVisibleItemIndex + 1),

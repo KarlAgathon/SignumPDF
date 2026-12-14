@@ -7,6 +7,7 @@ import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
@@ -853,7 +854,7 @@ fun WorkspaceScreen(scr: Screen.Workspace, st: WsState) {
                                 if (ann.subtype in setOf("Text", "FreeText") || ann.contents.isNotBlank()) st.dialog = Dlg.NoteView(page, ann)
                                 return@launch
                             }
-                            if (st.tool == Tool.SELECT) {
+                            if (st.tool == Tool.SELECT && io.github.karlagathon.signumpdf.data.Prefs.offerSignature) {
                                 val spot = withContext(Dispatchers.IO) {
                                     runCatching { PdfTools.signatureSpot(s.current.rev, page, x, y, sc.chars) }.getOrNull()
                                 }
@@ -868,7 +869,7 @@ fun WorkspaceScreen(scr: Screen.Workspace, st: WsState) {
                                 st.textSel = TextSel(page, start, end)
                             } else if (st.tool == Tool.SELECT) {
                                 actions.pickGraphic(page, x, y) {
-                                    io.github.karlagathon.signumpdf.pdf.DateHint.near(sc.chars, x, y)?.let {
+                                    io.github.karlagathon.signumpdf.pdf.DateHint.near(sc.chars, x, y)?.takeIf { io.github.karlagathon.signumpdf.data.Prefs.offerDate }?.let {
                                         st.dialog = Dlg.NewText(page, x, y, null, dateHint = it)
                                     }
                                 }
@@ -877,7 +878,8 @@ fun WorkspaceScreen(scr: Screen.Workspace, st: WsState) {
                     }
                 }
                 Tool.TEXT -> loadScan(page) { sc ->
-                    st.dialog = Dlg.NewText(page, x, y, null, dateHint = io.github.karlagathon.signumpdf.pdf.DateHint.near(sc.chars, x, y))
+                    st.dialog = Dlg.NewText(page, x, y, null, dateHint = io.github.karlagathon.signumpdf.pdf.DateHint.near(sc.chars, x, y)
+                        .takeIf { io.github.karlagathon.signumpdf.data.Prefs.offerDate })
                 }
                 Tool.ERASER -> place(Overlay(newId(), OverlayKind.WHITEOUT, page, x, y, 140f, 40f, color = 0xFFFFFFFF.toInt(), lockAspect = false), page, x, y)
                 Tool.RECT, Tool.ELLIPSE, Tool.LINE, Tool.ARROW, Tool.TRIANGLE -> {
@@ -1335,6 +1337,64 @@ internal fun SpeedDialButton(
 @Composable
 fun PaletteRow(selected: Int, onPick: (Int) -> Unit) {
     PALETTE.forEach { DocumentSwatch(it, selected, onPick) }
+    // beta.26 (redesign 1.6): the last own colour and "+" for any colour (hue, strength, brightness or #code)
+    val c = LocalSignum.current
+    var custom by remember { androidx.compose.runtime.mutableIntStateOf(io.github.karlagathon.signumpdf.data.Prefs.customColour) }
+    var picking by remember { mutableStateOf(false) }
+    if (custom != 0 && PALETTE.none { (it and 0xffffff) == (custom and 0xffffff) }) {
+        val on = (custom and 0xffffff) == (selected and 0xffffff)
+        Box(Modifier.size(48.dp).clickable(role = androidx.compose.ui.semantics.Role.RadioButton) { onPick(custom) }
+            .semantics { contentDescription = "#%06X".format(custom and 0xffffff) }.testTag("palette_custom_last")
+            .padding(8.dp).clip(CircleShape).background(if (on) c.accent else c.separator)
+            .padding(if (on) 3.dp else 1.dp).clip(CircleShape).background(Color(custom)))
+    }
+    Box(Modifier.size(48.dp).clickable(role = androidx.compose.ui.semantics.Role.Button) { picking = true }
+        .semantics { contentDescription = App.str(R.string.colour_custom) }.testTag("palette_custom")
+        .padding(8.dp).clip(CircleShape)
+        .background(androidx.compose.ui.graphics.Brush.sweepGradient(listOf(Color.Red, Color.Yellow, Color.Green, Color.Cyan, Color.Blue, Color.Magenta, Color.Red))),
+        contentAlignment = Alignment.Center) {
+        Text("+", color = Color.White, fontSize = 18.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold)
+    }
+    if (picking) CustomColourDialog(if (custom != 0) custom else selected, { picking = false }) { col ->
+        picking = false
+        custom = col
+        io.github.karlagathon.signumpdf.data.Prefs.customColour = col
+        onPick(col)
+    }
+}
+
+/** beta.26: any colour — hue, strength and brightness sliders, or a #RRGGBB code; live preview. */
+@Composable
+internal fun CustomColourDialog(start: Int, onDismiss: () -> Unit, onPick: (Int) -> Unit) {
+    val c = LocalSignum.current
+    val hsv = remember { FloatArray(3).also { android.graphics.Color.colorToHSV(start, it) } }
+    var h by remember { androidx.compose.runtime.mutableFloatStateOf(hsv[0]) }
+    var sat by remember { androidx.compose.runtime.mutableFloatStateOf(hsv[1]) }
+    var v by remember { androidx.compose.runtime.mutableFloatStateOf(hsv[2]) }
+    val colour = android.graphics.Color.HSVToColor(floatArrayOf(h, sat, v))
+    var hex by remember { mutableStateOf("%06X".format(start and 0xffffff)) }
+    io.github.karlagathon.signumpdf.ui.components.SignumDialog(stringResource(R.string.colour_custom), onDismiss,
+        stringResource(R.string.apply), { onPick(colour or (0xFF shl 24)) }) {
+        Box(Modifier.fillMaxWidth().height(56.dp).clip(RoundedCornerShape(14.dp)).background(Color(colour))
+            .border(1.dp, c.separator, RoundedCornerShape(14.dp)).testTag("custom_colour_preview"))
+        @Composable fun bar(value: Float, range: ClosedFloatingPointRange<Float>, track: List<Color>, tag: String, set: (Float) -> Unit) {
+            Box(Modifier.fillMaxWidth().padding(top = 12.dp).height(14.dp).clip(RoundedCornerShape(7.dp))
+                .background(androidx.compose.ui.graphics.Brush.horizontalGradient(track)))
+            androidx.compose.material3.Slider(value, { set(it); hex = "%06X".format(android.graphics.Color.HSVToColor(floatArrayOf(h, sat, v)) and 0xffffff) },
+                valueRange = range, modifier = Modifier.fillMaxWidth().testTag(tag),
+                colors = androidx.compose.material3.SliderDefaults.colors(thumbColor = Color.White,
+                    activeTrackColor = Color.Transparent, inactiveTrackColor = Color.Transparent))
+        }
+        bar(h, 0f..360f, (0..6).map { Color(android.graphics.Color.HSVToColor(floatArrayOf(it * 60f, 1f, 1f))) }, "custom_hue") { h = it }
+        bar(sat, 0f..1f, listOf(Color(android.graphics.Color.HSVToColor(floatArrayOf(h, 0f, v))), Color(android.graphics.Color.HSVToColor(floatArrayOf(h, 1f, v)))), "custom_sat") { sat = it }
+        bar(v, 0f..1f, listOf(Color.Black, Color(android.graphics.Color.HSVToColor(floatArrayOf(h, sat, 1f)))), "custom_val") { v = it }
+        io.github.karlagathon.signumpdf.ui.components.STextField(hex, { t ->
+            hex = t.removePrefix("#").uppercase().take(6)
+            if (hex.length == 6) hex.toIntOrNull(16)?.let { rgb ->
+                val out = FloatArray(3); android.graphics.Color.colorToHSV(rgb or (0xFF shl 24), out); h = out[0]; sat = out[1]; v = out[2]
+            }
+        }, "#RRGGBB")
+    }
 }
 
 @Composable

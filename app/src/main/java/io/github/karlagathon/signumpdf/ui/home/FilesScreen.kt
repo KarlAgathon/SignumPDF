@@ -68,6 +68,8 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.clickable
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -233,10 +235,19 @@ fun FilesScreen() {
                 ))
             }
         }
-        Row(Modifier.fillMaxWidth().padding(horizontal = Dims.margin, vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            SButton(stringResource(R.string.files_all_tabs), { changeTab(FilesTab.DEVICE) }, Modifier.weight(1f), selected = tab == FilesTab.DEVICE, outlined = false)
-            SButton(stringResource(R.string.files_folders_tab), { changeTab(FilesTab.FOLDERS) }, Modifier.weight(1f), selected = tab == FilesTab.FOLDERS, outlined = false)
-            SButton(stringResource(R.string.files_favorites), { changeTab(FilesTab.FAVORITES) }, Modifier.weight(1f), selected = tab == FilesTab.FAVORITES, outlined = false)
+        // beta.26 (redesign 1.3 F1): one segmented control instead of three buttons
+        Row(Modifier.fillMaxWidth().padding(horizontal = Dims.margin, vertical = 8.dp).clip(androidx.compose.foundation.shape.RoundedCornerShape(22.dp))
+            .background(c.surface).padding(4.dp)) {
+            listOf(FilesTab.DEVICE to R.string.files_all_tabs, FilesTab.FOLDERS to R.string.files_folders_tab, FilesTab.FAVORITES to R.string.files_favorites)
+                .forEach { (t, l) ->
+                    val on = tab == t
+                    Box(Modifier.weight(1f).heightIn(min = 42.dp).clip(androidx.compose.foundation.shape.RoundedCornerShape(18.dp))
+                        .background(if (on) Color.White else Color.Transparent).clickable { changeTab(t) }
+                        .testTag("files_tab_${t.name.lowercase()}"), contentAlignment = Alignment.Center) {
+                        Text(stringResource(l), color = if (on) Color(0xFF111111) else c.text2, style = MaterialTheme.typography.titleSmall,
+                            maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    }
+                }
         }
         // folders
         val folders = (privateFolders.map { it.name } + files.map { it.folder }).filter { it.isNotEmpty() }.distinct()
@@ -268,15 +279,18 @@ fun FilesScreen() {
                 var menu by remember { mutableStateOf(false) }
                 val sel = f in selected
                 Row(
-                    Modifier.fillMaxWidth().background(if (sel) c.accent.copy(alpha = 0.15f) else Color.Transparent)
+                    Modifier.fillMaxWidth().padding(horizontal = Dims.margin - 6.dp, vertical = 3.dp)
+                        .clip(androidx.compose.foundation.shape.RoundedCornerShape(16.dp))
+                        .background(if (sel) c.accent.copy(alpha = 0.15f) else c.surface)
                         .combinedClickable(onClick = { if (selecting) { if (sel) selected.remove(f) else selected.add(f) } else open(f) },
                             onLongClick = { selecting = true; if (sel) selected.remove(f) else selected.add(f) })
-                        .padding(horizontal = Dims.margin, vertical = 8.dp),
+                        .padding(horizontal = 10.dp, vertical = 8.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     var th by remember(f.path) { mutableStateOf<Bitmap?>(null) }
                     LaunchedEffect(f.path) { th = withContext(Dispatchers.IO) { DeviceFiles.thumb(f.path, 120) } }
-                    Box(Modifier.width(52.dp).height(68.dp).border(1.dp, c.separator).background(Color.White), contentAlignment = Alignment.Center) {
+                    Box(Modifier.width(52.dp).height(68.dp).clip(androidx.compose.foundation.shape.RoundedCornerShape(8.dp))
+                        .border(1.dp, c.separator, androidx.compose.foundation.shape.RoundedCornerShape(8.dp)).background(Color.White), contentAlignment = Alignment.Center) {
                         th?.let { Image(it.asImageBitmap(), null, Modifier.fillMaxSize(), contentScale = ContentScale.Fit) }
                     }
                     Spacer(Modifier.width(14.dp))
@@ -300,7 +314,6 @@ fun FilesScreen() {
                         ))
                     }
                 }
-                HorizontalDivider(color = c.separator)
             }
         }
     }

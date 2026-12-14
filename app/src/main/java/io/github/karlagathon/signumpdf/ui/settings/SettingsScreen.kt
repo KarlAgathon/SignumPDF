@@ -79,6 +79,7 @@ import io.github.karlagathon.signumpdf.BuildConfig
 import io.github.karlagathon.signumpdf.R
 import io.github.karlagathon.signumpdf.MainActivity
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.heightIn
 import io.github.karlagathon.signumpdf.ui.components.MenuEntry
 import io.github.karlagathon.signumpdf.ui.components.SMenu
 import io.github.karlagathon.signumpdf.data.Prefs
@@ -194,13 +195,20 @@ fun SettingsScreen() {
             // redesign 1.4.2: three preview cards
             ThemeCards(Prefs.themeMode) { Prefs.setTheme(it) }
 
-            SwitchRow(stringResource(R.string.night_view), stringResource(R.string.night_view_sub), Prefs.nightView) { Prefs.putNightView(it) }
+            // beta.26 (1.4.2): dark pages Off / With theme / Always, and text size in four steps
+            Text(stringResource(R.string.night_view), color = LocalSignum.current.text, style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(top = 12.dp))
+            Text(stringResource(R.string.night_view_sub), color = LocalSignum.current.text2, style = MaterialTheme.typography.bodySmall)
+            Segmented(listOf(R.string.dp_off, R.string.dp_theme, R.string.dp_always), Prefs.darkPagesMode, "dark_pages") { Prefs.putDarkPagesMode(it) }
+            Text(stringResource(R.string.text_size_title), color = LocalSignum.current.text, style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(top = 12.dp))
+            Segmented(listOf(R.string.ts_small, R.string.ts_normal, R.string.ts_large, R.string.ts_largest), Prefs.textSize, "text_size") { Prefs.putTextSize(it) }
             // next update: one switch for older users — larger text and buttons, stronger contrast
             SwitchRow(stringResource(R.string.easy_view), stringResource(R.string.easy_view_sub), Prefs.easyView) { Prefs.putEasyView(it) }
 
             // 1.2.3 item 06: optional help tips that were hidden with "Don't show again" come back here
             SectionTitle(stringResource(R.string.help_tips))
             Hint(stringResource(R.string.help_tips_sub))
+            Text(stringResource(R.string.help_tips_hidden, Prefs.hiddenTips.size), color = LocalSignum.current.text2,
+                style = MaterialTheme.typography.bodySmall, modifier = Modifier.testTag("help_tips_count"))
             SButton(stringResource(R.string.help_tips_reset), { Prefs.resetTips(); App.toast(App.str(R.string.help_tips_reset_done)) },
                 Modifier.fillMaxWidth().testTag("help_tips_reset"), enabled = Prefs.hiddenTips.isNotEmpty())
 
@@ -234,9 +242,7 @@ fun SettingsScreen() {
 
             }
             if (section == R.string.t_edit) {
-            SectionTitle(stringResource(R.string.settings_saving_section))
-            SwitchRow(stringResource(R.string.keep_signatures_editable), stringResource(R.string.keep_signatures_editable_sub), !Prefs.flattenOnSave) { Prefs.setFlatten(!it) }
-            SwitchRow(stringResource(R.string.sf_setting), stringResource(R.string.sf_setting_sub), Prefs.smartFill) { Prefs.putSmartFill(it) }
+            EditingSettings()   // beta.26: redesign 1.4.4
 
             SectionTitle(stringResource(R.string.printing))
             Hint(stringResource(R.string.printing_help))
@@ -408,6 +414,25 @@ private fun DefaultPdfSection() {
                 runCatching { ctx.startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, android.net.Uri.parse("package:" + other.pkg))) }
                     .onFailure { App.toast(App.str(R.string.default_pdf_unavailable)) }
             }, Modifier.fillMaxWidth().testTag("default_pdf_clear_other"))
+        }
+    }
+}
+
+
+/** beta.26: a small segmented control (white = chosen), as in the redesign mockups */
+@Composable
+private fun Segmented(labels: List<Int>, selected: Int, tag: String, onPick: (Int) -> Unit) {
+    val c = LocalSignum.current
+    Row(Modifier.fillMaxWidth().padding(vertical = 8.dp).clip(androidx.compose.foundation.shape.RoundedCornerShape(16.dp))
+        .background(c.surface2).padding(4.dp)) {
+        labels.forEachIndexed { i, l ->
+            val on = i == selected
+            Box(Modifier.weight(1f).heightIn(min = 42.dp).clip(androidx.compose.foundation.shape.RoundedCornerShape(12.dp))
+                .background(if (on) androidx.compose.ui.graphics.Color.White else androidx.compose.ui.graphics.Color.Transparent)
+                .clickable { onPick(i) }.testTag("${tag}_$i"), contentAlignment = Alignment.Center) {
+                Text(stringResource(l), color = if (on) androidx.compose.ui.graphics.Color(0xFF111111) else c.text2,
+                    style = MaterialTheme.typography.labelLarge, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+            }
         }
     }
 }

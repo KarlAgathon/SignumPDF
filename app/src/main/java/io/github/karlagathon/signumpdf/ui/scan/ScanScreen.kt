@@ -1303,6 +1303,26 @@ fun ScanScreen() {
                     SaveChip(stringResource(R.string.scan_size_full), !saveSmaller, idle, "scan_size_full") { saveSmaller = false; savedUri = null }
                     SaveChip(stringResource(R.string.scan_size_small), saveSmaller, idle, "scan_size_small") { saveSmaller = true; savedUri = null }
                 }
+                // beta.26 (1.10): the expected file size, measured by really writing the first page this way
+                var estimate by remember { mutableStateOf<Long?>(null) }
+                LaunchedEffect(saveFormat, saveSmaller, pages.size) {
+                    estimate = null
+                    val snapshot = pages
+                    if (snapshot.isEmpty()) return@LaunchedEffect
+                    estimate = withContext(Dispatchers.IO) {
+                        runCatching {
+                            val probe = File.createTempFile("size_", "." + saveFormat.ext, ctx.cacheDir)
+                            try {
+                                writeScanAs(listOf(snapshot[0]), scanLayout(), saveFormat, probe, ctx.cacheDir, saveSmaller, null)
+                                probe.length() * (if (saveFormat.image) 1 else snapshot.size)
+                            } finally { probe.delete() }
+                        }.getOrNull()
+                    }
+                }
+                estimate?.let { bytes ->
+                    Text(stringResource(R.string.scan_size_estimate, io.github.karlagathon.signumpdf.io.FileIO.human(bytes)),
+                        color = colors.text2, fontSize = 12.sp, modifier = Modifier.testTag("scan_size_estimate"))
+                }
                 if (saveFormat == ScanSaveFormat.PDF) {
                     SaveSwitchRow(stringResource(R.string.scan_save_pw), stringResource(R.string.scan_save_pw_sub), savePwOn, idle,
                         "scan_save_pw") { savePwOn = it; savedUri = null }

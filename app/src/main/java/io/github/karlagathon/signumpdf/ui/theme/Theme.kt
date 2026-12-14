@@ -106,7 +106,10 @@ fun SignumTheme(content: @Composable () -> Unit) {
         labelMedium = TextStyle(fontSize = 13.sp),
     )
     val density = androidx.compose.ui.platform.LocalDensity.current
-    val scaled = if (!easy) density else androidx.compose.ui.unit.Density(density.density * 1.10f, density.fontScale * 1.12f)
+    // beta.26 (1.4.2): text size in four steps on top of the system setting (and of easy view)
+    val step = floatArrayOf(0.9f, 1f, 1.12f, 1.25f)[io.github.karlagathon.signumpdf.data.Prefs.textSize]
+    val scaled = if (!easy) androidx.compose.ui.unit.Density(density.density, density.fontScale * step)
+        else androidx.compose.ui.unit.Density(density.density * 1.10f, density.fontScale * 1.12f * step)
     CompositionLocalProvider(LocalSignum provides t, androidx.compose.ui.platform.LocalDensity provides scaled) {
         MaterialTheme(colorScheme = scheme, typography = type, content = content)
     }

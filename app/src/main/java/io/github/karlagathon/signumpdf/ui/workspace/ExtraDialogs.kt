@@ -14,6 +14,10 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.height
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.platform.testTag
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyListState
@@ -57,15 +61,57 @@ import java.text.DateFormat
 
 /** Stamps and initials drawn as a PNG (transparent background) that is placed like an image. */
 object Stamps {
-    /** built-in stamps in the app language (custom text stays exactly as typed) */
-    val PRESET_IDS = listOf(R.string.stamp_checked, R.string.stamp_done, R.string.stamp_copy, R.string.stamp_paid, R.string.stamp_received, R.string.stamp_draft, R.string.stamp_confidential)
-    val COLORS = listOf(0xFFC62828.toInt(), 0xFF1565C0.toInt(), 0xFF2E7D32.toInt(), 0xFF212121.toInt())
+    /** built-in stamps in the app language (custom text stays exactly as typed); beta.26: ORIGINAL and more */
+    val PRESET_IDS = listOf(R.string.stamp_checked, R.string.stamp_paid, R.string.stamp_copy, R.string.stamp_received,
+        R.string.stamp_draft, R.string.stamp_confidential, R.string.stamp_original, R.string.stamp_true_copy,
+        R.string.stamp_approved, R.string.stamp_rejected, R.string.stamp_urgent, R.string.stamp_done)
+    val COLORS = listOf(0xFFC62828.toInt(), 0xFF1565C0.toInt(), 0xFF2E7D32.toInt(), 0xFF212121.toInt(), 0xFF6B7280.toInt())
+    /** the colour a built-in stamp has in the sketch 1.4.5 (green = checked / paid, red = copy / confidential …) */
+    fun presetColor(id: Int): Int = when (id) {
+        R.string.stamp_checked, R.string.stamp_paid, R.string.stamp_approved, R.string.stamp_done, R.string.stamp_original -> COLORS[2]
+        R.string.stamp_received, R.string.stamp_true_copy -> COLORS[1]
+        R.string.stamp_draft -> COLORS[4]
+        else -> COLORS[0]
+    }
+
+    /** beta.26 (1.4.5): a stamp as the user set it up; [round] = round seal with the text around and [middle] inside */
+    data class Spec(val text: String, val color: Int, val round: Boolean = false, val middle: String = "", val framed: Boolean = true)
+
+    fun saved(): List<Spec> = runCatching {
+        val a = org.json.JSONArray(Prefs.customStamps)
+        (0 until a.length()).map { i -> val o = a.getJSONObject(i)
+            Spec(o.getString("t"), o.optInt("c", COLORS[1]), o.optBoolean("r"), o.optString("m"), o.optBoolean("f", true)) }
+    }.getOrDefault(emptyList())
+
+    fun save(list: List<Spec>) {
+        val a = org.json.JSONArray()
+        list.forEach { a.put(org.json.JSONObject().put("t", it.text).put("c", it.color).put("r", it.round).put("m", it.middle).put("f", it.framed)) }
+        Prefs.customStamps = a.toString()
+    }
 
     fun initials(name: String) = name.split(Regex("\\s+")).filter { it.isNotEmpty() }.joinToString("") { it.first().uppercase() }.take(4)
 
     /** returns the stamp size in points */
-    fun render(text: String, color: Int, framed: Boolean, out: File): Pair<Float, Float> {
-        val lines = text.split('\n').map { it.trim() }.filter { it.isNotEmpty() }.ifEmpty { listOf(" ") }
+    fun render(text: String, color: Int, framed: Boolean, out: File): Pair<Float, Float> =
+        render(Spec(text, color, framed = framed), out)
+
+    fun render(spec: Spec, out: File): Pair<Float, Float> {
+        val bmp = bitmap(spec)
+        out.outputStream().use { bmp.compress(Bitmap.CompressFormat.PNG, 100, it) }
+        val lines = spec.text.split('\n').filter { it.isNotBlank() }
+        val scale = if (spec.round) 110f / bmp.width.coerceAtLeast(1)
+            else 150f / bmp.width.coerceAtLeast(1) * (if (lines.size == 1 && lines[0].trim().length <= 4) 0.45f else 1f)
+        val size = bmp.width * scale to bmp.height * scale
+        bmp.recycle()
+        return size
+    }
+
+    /** The stamp as a picture with a transparent background (also used for the previews in 1.4.5). */
+    fun bitmap(spec: Spec): Bitmap = if (spec.round) roundSeal(spec) else rectangle(spec)
+
+    private fun rectangle(spec: Spec): Bitmap {
+        val color = spec.color
+        val lines = spec.text.split('\n').map { it.trim() }.filter { it.isNotEmpty() }.ifEmpty { listOf(" ") }
         val p = Paint(Paint.ANTI_ALIAS_FLAG).apply { this.color = color; textSize = 72f; typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD); letterSpacing = 0.06f }
         val small = Paint(p).apply { textSize = 38f; typeface = Typeface.DEFAULT }
         val widths = lines.mapIndexed { i, l -> (if (i == 0) p else small).measureText(l) }
@@ -74,18 +120,57 @@ object Stamps {
         val h = pad * 2 + 72f + (lines.size - 1) * 48f
         val bmp = Bitmap.createBitmap(w.toInt() + 8, h.toInt() + 8, Bitmap.Config.ARGB_8888)
         val c = Canvas(bmp)
-        if (framed) {
+        // initials alone: an oval like a hand stamp (sketch 1.4.5), otherwise a rounded frame
+        val oval = lines.size == 1 && lines[0].length <= 4
+        if (spec.framed) {
             val st = Paint(Paint.ANTI_ALIAS_FLAG).apply { this.color = color; style = Paint.Style.STROKE; strokeWidth = 7f }
-            c.drawRoundRect(RectF(4f, 4f, w + 4, h + 4), 18f, 18f, st)
+            if (oval) c.drawOval(RectF(6f, 6f, w + 2, h + 2), st) else c.drawRoundRect(RectF(4f, 4f, w + 4, h + 4), 18f, 18f, st)
         }
         var y = pad + 60f + 4
         lines.forEachIndexed { i, l ->
             val pp = if (i == 0) p else small
             c.drawText(l, 4 + (w - widths[i]) / 2, y, pp); y += 48f
         }
-        out.outputStream().use { bmp.compress(Bitmap.CompressFormat.PNG, 100, it) }
-        val scale = 150f / bmp.width.coerceAtLeast(1) * (if (lines.size == 1 && lines[0].length <= 4) 0.45f else 1f)
-        return bmp.width * scale to bmp.height * scale
+        return bmp
+    }
+
+    /** A round seal: double ring, the text running around the top, a star at the bottom, optional middle text. */
+    private fun roundSeal(spec: Spec): Bitmap {
+        val size = 520
+        val bmp = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
+        val c = Canvas(bmp)
+        val cx = size / 2f; val cy = size / 2f
+        val ring = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = spec.color; style = Paint.Style.STROKE }
+        ring.strokeWidth = 10f; c.drawCircle(cx, cy, size / 2f - 10f, ring)
+        ring.strokeWidth = 4f; c.drawCircle(cx, cy, size / 2f - 92f, ring)
+        val lines = spec.text.split('\n').map { it.trim() }.filter { it.isNotEmpty() }
+        val around = lines.firstOrNull() ?: " "
+        val tp = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = spec.color; typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD); letterSpacing = 0.12f }
+        val r = size / 2f - 52f
+        // the text fills at most 300° of the circle; the bottom keeps a small star
+        tp.textSize = 50f
+        val arc = (2 * Math.PI * r * 300 / 360).toFloat()
+        while (tp.measureText(around) > arc && tp.textSize > 18f) tp.textSize -= 2f
+        val path = android.graphics.Path().apply { addCircle(cx, cy, r, android.graphics.Path.Direction.CW) }
+        val len = tp.measureText(around)
+        val circumference = (2 * Math.PI * r).toFloat()
+        // the path starts at 3 o'clock; centre the text on 12 o'clock (three quarters of the way round)
+        val start = circumference * 0.75f - len / 2f
+        c.drawTextOnPath(around, path, start, tp.textSize / 3f, tp)
+        val star = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = spec.color; textSize = 46f; textAlign = Paint.Align.CENTER }
+        c.drawText("★", cx, cy + r + 16f, star)
+        val mid = spec.middle.ifBlank { lines.drop(1).joinToString(" ") }
+        if (mid.isNotBlank()) {
+            val mp = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = spec.color; typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD); textAlign = Paint.Align.CENTER }
+            val parts = mid.split('\n').flatMap { it.chunked(14) }.take(3)
+            mp.textSize = 58f
+            val inner = (size / 2f - 100f) * 1.6f
+            while (parts.any { mp.measureText(it) > inner } && mp.textSize > 18f) mp.textSize -= 2f
+            val lh = mp.textSize * 1.15f
+            var y = cy - lh * (parts.size - 1) / 2f + mp.textSize / 3f
+            parts.forEach { c.drawText(it, cx, y, mp); y += lh }
+        }
+        return bmp
     }
 }
 
@@ -148,21 +233,45 @@ fun ExtraDialogs(st: WsState, a: DocActions, list: LazyListState, scope: Corouti
         }
 
         Dlg.Stamp -> {
-            val presets = Stamps.PRESET_IDS.map { stringResource(it) }
-            var text by remember { mutableStateOf(presets[0]) }
-            var color by remember { mutableStateOf(Stamps.COLORS[0]) }
+            // beta.26 (1.4.5): ready stamps incl. ORIGINAL / COPY, saved own stamps, round seals, live preview
+            val presets = Stamps.PRESET_IDS.map { it to stringResource(it) }
+            val saved = remember { Stamps.saved() }
+            var text by remember { mutableStateOf(presets[0].second) }
+            var color by remember { mutableStateOf(Stamps.presetColor(presets[0].first)) }
             var framed by remember { mutableStateOf(true) }
-            var withDate by remember { mutableStateOf(true) }
+            var round by remember { mutableStateOf(false) }
+            var middle by remember { mutableStateOf("") }
+            var withDate by remember { mutableStateOf(Prefs.stampDate) }
             val date = DateFormat.getDateInstance(DateFormat.MEDIUM).format(java.util.Date())
             val ini = Stamps.initials(Prefs.profileName)
+            fun spec() = Stamps.Spec(if (withDate && !round) "$text\n$date" else text, color, round,
+                if (round && withDate) listOf(middle, date).filter { it.isNotBlank() }.joinToString("\n") else middle, framed)
+            val preview = remember(text, color, framed, round, middle, withDate) {
+                runCatching { Stamps.bitmap(spec()).asImageBitmap() }.getOrNull()
+            }
             SignumDialog(stringResource(R.string.t_stamps), dismiss, stringResource(R.string.insert), {
-                st.dialog = null; a.placeStamp(if (withDate) "$text\n$date" else text, color, framed)
-            }, confirmEnabled = text.isNotBlank()) {
+                st.dialog = null; a.placeStamp(spec())
+            }, confirmEnabled = text.isNotBlank(), extraLabel = stringResource(R.string.save), onExtra = {
+                Stamps.save((saved + Stamps.Spec(text, color, round, middle, framed)).distinct())
+                App.toast(App.str(R.string.saved))
+            }) {
+                Box(Modifier.fillMaxWidth().height(110.dp).background(androidx.compose.ui.graphics.Color(0xFFFAF8F3),
+                    androidx.compose.foundation.shape.RoundedCornerShape(14.dp)).padding(10.dp), contentAlignment = Alignment.Center) {
+                    preview?.let { androidx.compose.foundation.Image(it, null, Modifier.fillMaxSize().testTag("stamp_preview"),
+                        contentScale = androidx.compose.ui.layout.ContentScale.Fit) }
+                }
                 Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    if (ini.isNotEmpty()) SButton(ini, { text = ini; framed = false; withDate = false }, selected = text == ini)
-                    presets.forEach { p -> SButton(p, { text = p }, selected = text == p, outlined = false) }
+                    if (ini.isNotEmpty()) SButton(ini, { text = ini; withDate = false; round = false }, selected = text == ini)
+                    saved.forEach { sp -> SButton(sp.text.lines().first(), { text = sp.text; color = sp.color; round = sp.round; middle = sp.middle; framed = sp.framed },
+                        selected = text == sp.text) }
+                    presets.forEach { (id, p) -> SButton(p, { text = p; color = Stamps.presetColor(id) }, selected = text == p, outlined = false) }
                 }
                 STextField(text, { text = it }, stringResource(R.string.stamp_text))
+                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    SButton(stringResource(R.string.stamp_shape_rect), { round = false }, Modifier.weight(1f), selected = !round)
+                    SButton(stringResource(R.string.stamp_shape_round), { round = true }, Modifier.weight(1f).testTag("stamp_round"), selected = round)
+                }
+                if (round) STextField(middle, { middle = it }, stringResource(R.string.stamp_center_text))
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     Stamps.COLORS.forEach { col ->
                         Box(Modifier.padding(4.dp).heightIn(min = 32.dp).aspectRatio(1f).clickable { color = col }
@@ -170,7 +279,7 @@ fun ExtraDialogs(st: WsState, a: DocActions, list: LazyListState, scope: Corouti
                             .then(Modifier.background(androidx.compose.ui.graphics.Color(col), androidx.compose.foundation.shape.CircleShape)))
                     }
                 }
-                SwitchRow(stringResource(R.string.stamp_frame), null, framed) { framed = it }
+                if (!round) SwitchRow(stringResource(R.string.stamp_frame), null, framed) { framed = it }
                 SwitchRow(stringResource(R.string.stamp_date, date), null, withDate) { withDate = it }
                 if (ini.isEmpty()) Hint(stringResource(R.string.stamp_initials_hint))
             }

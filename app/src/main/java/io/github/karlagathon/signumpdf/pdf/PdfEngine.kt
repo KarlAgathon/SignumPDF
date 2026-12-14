@@ -601,6 +601,40 @@ object PdfEngine {
         }
 
     /**
+     * beta.26 (redesign 1.6 image bar): crops a picture of the PDF. [l], [t], [r], [b] are the parts cut away from
+     * each side as fractions of the picture (top-left origin). The cropped picture gets its own name and is drawn
+     * on the same place of the same page, in the same order, so only the kept part stays where it was.
+     */
+    fun cropImage(src: File, out: File, pageIndex: Int, opIndex: Int, l: Float, t: Float, r: Float, b: Float,
+                  password: String? = null) =
+        withDoc(src, password) { d ->
+            val a = imageAt(d, pageIndex, opIndex)
+            val full = a.img.image
+            val w0 = full.width; val h0 = full.height
+            val x0 = (l * w0).toInt().coerceIn(0, w0 - 1); val y0 = (t * h0).toInt().coerceIn(0, h0 - 1)
+            val x1 = ((1f - r) * w0).toInt().coerceIn(x0 + 1, w0); val y1 = ((1f - b) * h0).toInt().coerceIn(y0 + 1, h0)
+            if (x0 == 0 && y0 == 0 && x1 == w0 && y1 == h0) throw UnsupportedEditException("nothing to crop")
+            val part = Bitmap.createBitmap(full, x0, y0, x1 - x0, y1 - y0)
+            val fresh = imageFor(d, part)
+            if (part !== full) part.recycle()
+            val newName = a.page.resources.add(fresh)
+            // image space: (0,0) bottom-left, (1,1) top-right of the picture
+            val u0 = x0.toFloat() / w0; val u1 = x1.toFloat() / w0
+            val v0 = 1f - y1.toFloat() / h0; val v1 = 1f - y0.toFloat() / h0
+            val repl = ArrayList<Any>()
+            repl += Operator.getOperator("q")
+            listOf(u1 - u0, 0f, 0f, v1 - v0, u0, v0).forEach { repl += COSFloat(it) }
+            repl += Operator.getOperator("cm")
+            repl += newName
+            repl += Operator.getOperator("Do")
+            repl += Operator.getOperator("Q")
+            a.t.list.removeAt(a.p); a.t.list.removeAt(a.p - 1)
+            a.t.list.addAll(a.p - 1, repl)
+            writeTokens(d, a.page, a.t.list)
+            saveVerified(d, out)
+        }
+
+    /**
      * Makes the white / near-white background of a picture transparent (logos, stamps, signatures on paper).
      * The new picture gets its own name, so other uses of the old one stay unchanged.
      */

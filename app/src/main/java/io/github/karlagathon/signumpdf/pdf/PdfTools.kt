@@ -674,6 +674,8 @@ object PdfTools {
         src: File, out: File, text: String, opacity: Float, sizePt: Float, angle: Float, pages: Collection<Int>?,
         password: String? = null, color: Int = 0xFF808080.toInt(), fontName: String = "DejaVuSans-Bold",
         image: Bitmap? = null, imageWidthFrac: Float = 0.5f,
+        /** beta.26 (1.18): repeat the text over the whole page in a diagonal grid instead of once in the middle */
+        tiled: Boolean = false,
     ) = PdfEngine.withDoc(src, password) { d ->
         val font = if (text.isNotBlank()) PdfEngine.loadFontNamed(d, fontName) else null
         val img = image?.let { if (it.hasAlpha()) LosslessFactory.createFromImage(d, it) else JPEGFactory.createFromImage(d, it, 0.9f) }
@@ -701,11 +703,21 @@ object PdfTools {
                 if (font != null) {
                     val txt = safeText(font, text)
                     val tw = font.getStringWidth(txt) / 1000f * sizePt
-                    val ox = c[0] - u[0] * tw / 2 - v[0] * sizePt / 3; val oy = c[1] - u[1] * tw / 2 - v[1] * sizePt / 3
                     cs.setNonStrokingColor(((color shr 16) and 255) / 255f, ((color shr 8) and 255) / 255f, (color and 255) / 255f)
+                    // one copy in the middle, or a grid in the text's own direction that covers the whole page
+                    val offsets = if (!tiled) listOf(0f to 0f) else {
+                        val stepU = tw + sizePt * 2.5f; val stepV = sizePt * 4f
+                        val reach = kotlin.math.hypot(g.width, g.height) / 2 + max(stepU, stepV)
+                        val nu = (reach / stepU).toInt() + 1; val nv = (reach / stepV).toInt() + 1
+                        (-nv..nv).flatMap { j -> (-nu..nu).map { i -> (i * stepU + (if (j % 2 == 0) 0f else stepU / 2)) to (j * stepV) } }
+                    }
                     cs.beginText(); cs.setFont(font, sizePt)
-                    cs.setTextMatrix(Matrix(u[0], u[1], v[0], v[1], ox, oy))
-                    cs.showText(TextShaping.visual(txt))
+                    for ((du, dv) in offsets) {
+                        val ox = c[0] - u[0] * tw / 2 - v[0] * sizePt / 3 + u[0] * du + v[0] * dv
+                        val oy = c[1] - u[1] * tw / 2 - v[1] * sizePt / 3 + u[1] * du + v[1] * dv
+                        cs.setTextMatrix(Matrix(u[0], u[1], v[0], v[1], ox, oy))
+                        cs.showText(TextShaping.visual(txt))
+                    }
                     cs.endText()
                 }
                 cs.restoreGraphicsState()

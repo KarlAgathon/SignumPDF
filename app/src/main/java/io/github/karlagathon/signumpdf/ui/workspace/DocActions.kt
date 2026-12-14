@@ -76,7 +76,14 @@ class DocActions(val st: WsState, val ctx: Context) {
         if (!redactionGate()) return
         if (closeAfterSave && (!s.sourceWritable || s.sourceUri == null)) { saveAs(); return }
         warnSignedEdit()
-        if (s.dirty && s.sourceUri != null && s.sourceWritable) st.dialog = Dlg.Save
+        if (s.dirty && s.sourceUri != null && s.sourceWritable) {
+            // beta.26 (1.4.4 Saving): the same file / a new copy / ask
+            when (Prefs.saveMode) {
+                0 -> saveTo(s.sourceUri!!, newCopy = false)
+                1 -> saveAs()
+                else -> st.dialog = Dlg.Save
+            }
+        }
         else st.dialog = Dlg.SaveFormat
     }
 
@@ -85,6 +92,7 @@ class DocActions(val st: WsState, val ctx: Context) {
     /** next update: before Save / Share list the form fields that are still empty; the user decides. */
     fun checkFields(then: () -> Unit) {
         val widgets = st.widgetsNow() ?: st.lastWidgets
+        if (!Prefs.checkEmptyFields) { then(); return }   // beta.26: Settings → Editing
         val missing = io.github.karlagathon.signumpdf.pdf.FormCheck.unfilled(widgets, s.current.overlays)
         if (st.missingAccepted == s.current) { then(); return }
         if (missing.isNotEmpty()) { st.dialog = Dlg.Unfilled(missing, then); return }
@@ -353,6 +361,8 @@ class DocActions(val st: WsState, val ctx: Context) {
     }
     fun imageToFront(n: NativeSel, front: Boolean) = imageOp(n) { a, b -> PdfEngine.arrangeImage(a, b, n.page, n.img.opIndex, front) }
     fun duplicateImage(n: NativeSel) = imageOp(n) { a, b -> PdfEngine.duplicateImage(a, b, n.page, n.img.opIndex) }
+    fun cropImage(n: NativeSel, l: Float, t: Float, r: Float, b: Float) =
+        imageOp(n) { a, out -> PdfEngine.cropImage(a, out, n.page, n.img.opIndex, l, t, r, b) }
     fun removeImageBackground(n: NativeSel) = imageOp(n) { a, b -> PdfEngine.removeImageBackground(a, b, n.page, n.img.opIndex) }
 
     /** The selected picture as a PNG file, at its own resolution. */
@@ -374,6 +384,25 @@ class DocActions(val st: WsState, val ctx: Context) {
             }
         }
         anyLauncher("$base-page${n.page + 1}-image.png", "image/png")
+    }
+
+    /** beta.26: new fill / line colour for a vector object of the PDF */
+    fun recolorGraphic(n: NativeSel, fill: Int?, stroke: Int?) {
+        val obj = n.graphic ?: return
+        if (s.info?.canModify != true) { st.dialog = Dlg.Restricted; return }
+        App.launchBusy(App.str(R.string.applying), Diagnostics.Operation.PDF_EDIT) {
+            s.commitNative { a, b ->
+                if (obj.requiresInlining) {
+                    val expanded = File.createTempFile("graphic_", ".pdf", s.dir)
+                    try {
+                        check(PdfTools.inlineForms(a, expanded, n.page))
+                        io.github.karlagathon.signumpdf.pdf.Graphics.recolor(expanded, b, obj, fill, stroke)
+                    } finally { expanded.delete() }
+                } else io.github.karlagathon.signumpdf.pdf.Graphics.recolor(a, b, obj, fill, stroke)
+            }
+            st.nativeSel = null
+            st.tool = Tool.SELECT
+        }
     }
 
     fun applyNativeImage(n: NativeSel, delete: Boolean) {
@@ -603,10 +632,10 @@ class DocActions(val st: WsState, val ctx: Context) {
     }
 
     fun watermark(text: String, opacity: Float, size: Float, angle: Float, color: Int, font: String, image: File?, imageFrac: Float,
-                  pages: Collection<Int>? = null) {
+                  pages: Collection<Int>? = null, tiled: Boolean = false) {
         App.launchBusy(App.str(R.string.applying)) {
             val bmp = image?.let { withContext(Dispatchers.IO) { PdfTools.loadBitmapOriented(it.absolutePath, 2000) } }
-            s.commitNative { a, b -> PdfTools.watermark(a, b, text, opacity, size, angle, pages, color = color, fontName = font, image = bmp, imageWidthFrac = imageFrac) }
+            s.commitNative { a, b -> PdfTools.watermark(a, b, text, opacity, size, angle, pages, color = color, fontName = font, image = bmp, imageWidthFrac = imageFrac, tiled = tiled) }
         }
     }
 
@@ -1051,10 +1080,12 @@ class DocActions(val st: WsState, val ctx: Context) {
     }
 
     /** Stamp / initials as an image the user places and resizes like any other object. */
-    fun placeStamp(text: String, color: Int, framed: Boolean) {
+    fun placeStamp(text: String, color: Int, framed: Boolean) = placeStamp(Stamps.Spec(text, color, framed = framed))
+
+    fun placeStamp(spec: Stamps.Spec) {
         App.launchBusy(App.str(R.string.loading)) {
             val f = File(s.dir, "stamp_${newId()}.png")
-            val (w, h) = withContext(Dispatchers.IO) { Stamps.render(text, color, framed, f) }
+            val (w, h) = withContext(Dispatchers.IO) { Stamps.render(spec, f) }
             st.pendingPlace = Overlay(newId(), OverlayKind.IMAGE, 0, 0f, 0f, w, h, ref = f.absolutePath, lockAspect = true)
             if (st.mode == WsMode.VIEW) st.mode = WsMode.EDIT
             App.toast(App.str(R.string.tap_to_place))

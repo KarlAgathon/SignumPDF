@@ -45,7 +45,11 @@ import androidx.compose.material.icons.outlined.ChatBubbleOutline
 import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.ContentCopy
+import androidx.compose.material.icons.outlined.Crop
 import androidx.compose.material.icons.outlined.Delete
+import androidx.compose.material.icons.outlined.BorderColor
+import androidx.compose.material.icons.outlined.FormatColorFill
+import androidx.compose.material.icons.outlined.Block
 import androidx.compose.material.icons.outlined.DeleteForever
 import androidx.compose.material.icons.outlined.DragIndicator
 import androidx.compose.material.icons.outlined.Edit
@@ -634,7 +638,10 @@ private fun ObjectPalette(st: WsState, actions: DocActions, hooks: PaletteHooks)
                 PaletteAction(Icons.Outlined.Remove, "${wd.toInt()} pt", active = sel.strokeWidth == wd) { st.update(sel.copy(strokeWidth = wd)) }
             }
         }
-        else -> Actions {
+        else -> if ((sel.kind == OverlayKind.WHITEOUT || sel.kind == OverlayKind.REDACT) && s.info?.canModify == true) {
+            RemoveBlock(st, actions, hooks, sel)
+            return
+        } else Actions {
             if (sel.kind in SYMBOL_KINDS) PaletteAction(Icons.Outlined.Tune, stringResource(R.string.properties)) { hooks.openSymbolPanel(sel.id) }
             else PaletteAction(Icons.Outlined.Tune, stringResource(R.string.properties)) { st.dialog = Dlg.Props(sel) }
             if (sel.kind == OverlayKind.IMAGE) PaletteAction(Icons.Outlined.FindReplace, stringResource(R.string.replace_image)) {
@@ -655,6 +662,61 @@ private fun ObjectPalette(st: WsState, actions: DocActions, hooks: PaletteHooks)
     })
 }
 
+// ---------------------------------------------------------------- beta.26 (redesign 1.6): the Remove block
+
+/**
+ * One marked area, four clearly different ways to get rid of what is under it:
+ * Cover (a box in the paper colour, the content stays underneath), Delete (text, pictures and lines inside are
+ * really removed from the page), Redact (black box, permanently removed in a verified copy) and Remove box.
+ */
+@Composable
+private fun RemoveBlock(st: WsState, actions: DocActions, hooks: PaletteHooks, sel: Overlay) {
+    val c = LocalSignum.current
+    var mode by remember(sel.id) { mutableStateOf(if (sel.kind == OverlayKind.REDACT) 2 else 0) }
+    val modes = listOf(
+        Triple(Icons.Outlined.AutoFixNormal, R.string.rm_cover, R.string.rm_cover_sub),
+        Triple(Icons.Outlined.DeleteForever, R.string.rm_erase, R.string.rm_erase_sub),
+        Triple(Icons.Outlined.Block, R.string.redact, R.string.rm_redact_sub),
+    )
+    Row(Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 2.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        modes.forEachIndexed { i, (icon, label, _) ->
+            val on = mode == i
+            Column(Modifier.weight(1f).clip(RoundedCornerShape(12.dp))
+                .background(if (on) c.selectedFill else c.surface2)
+                .border(1.dp, if (on) c.accent else c.separator, RoundedCornerShape(12.dp))
+                .clickable(role = Role.RadioButton) {
+                    mode = i
+                    // the mark on the page shows the choice: white for cover / delete, black for redact
+                    val kind = if (i == 2) OverlayKind.REDACT else OverlayKind.WHITEOUT
+                    if (sel.kind != kind) st.update(sel.copy(kind = kind, color = if (i == 2) 0xFF000000.toInt() else 0xFFFFFFFF.toInt()))
+                }
+                .semantics { selected = on }.testTag("remove_mode_$i").padding(vertical = 8.dp, horizontal = 2.dp),
+                horizontalAlignment = Alignment.CenterHorizontally) {
+                Icon(icon, null, tint = if (on) c.accent else c.text, modifier = Modifier.size(20.dp))
+                Text(stringResource(label), color = if (on) c.accent else c.text, fontSize = 12.sp, maxLines = 1,
+                    overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+            }
+        }
+        Column(Modifier.weight(1f).clip(RoundedCornerShape(12.dp)).background(c.surface2)
+            .border(1.dp, c.separator, RoundedCornerShape(12.dp))
+            .clickable(role = Role.Button) { st.remove(sel.id) }.testTag("remove_mode_box").padding(vertical = 8.dp, horizontal = 2.dp),
+            horizontalAlignment = Alignment.CenterHorizontally) {
+            Icon(Icons.Outlined.Delete, null, tint = Color(0xFFE5484D), modifier = Modifier.size(20.dp))
+            Text(stringResource(R.string.rm_box), color = Color(0xFFE5484D), fontSize = 12.sp, maxLines = 1,
+                overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+        }
+    }
+    Text(stringResource(modes[mode].third), color = c.text2, fontSize = 12.sp,
+        modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp))
+    EndButtons(done = true, onCancel = hooks.closeObject, onDone = {
+        when (mode) {
+            0 -> actions.flattenCover(st.selectedOverlay() ?: sel)
+            1 -> actions.eraseArea(st.selectedOverlay() ?: sel)
+            else -> { hooks.closeObject(); st.dialog = Dlg.RedactConfirm }   // all marks together, in a verified copy
+        }
+    })
+}
+
 // ---------------------------------------------------------------- an image that is part of the PDF
 
 @Composable
@@ -662,6 +724,16 @@ private fun PdfImagePalette(st: WsState, actions: DocActions, hooks: PaletteHook
     val s = st.s
     val n = st.nativeSel ?: return
     val editable = n.graphic == null && s.info?.canModify == true
+    if (st.paletteSub == "fill" || st.paletteSub == "stroke") {
+        val fill = st.paletteSub == "fill"
+        Text(stringResource(if (fill) R.string.vec_fill else R.string.vec_line), color = LocalSignum.current.text2,
+            style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp))
+        ColourChoices(0xFF000000.toInt()) { col ->
+            st.paletteSub = null
+            actions.recolorGraphic(n, if (fill) col else null, if (fill) null else col)
+        }
+        return
+    }
     if (st.paletteSub == "opacity") {
         Actions { listOf(75, 50, 25).forEach { pct -> PaletteAction(Icons.Outlined.Opacity, "$pct %") { st.paletteSub = null; actions.editNativeImage(n, opacity = pct / 100f) } } }
         return
@@ -673,6 +745,12 @@ private fun PdfImagePalette(st: WsState, actions: DocActions, hooks: PaletteHook
         if (editable) PaletteAction(Icons.Outlined.SwapVert, stringResource(R.string.flip_vertical)) { actions.editNativeImage(n, flipV = true) }
         if (editable) PaletteAction(Icons.Outlined.Opacity, stringResource(R.string.opacity)) { st.paletteSub = "opacity" }
         // beta.15 (1.6): background, PNG, order, copy
+        if (editable) PaletteAction(Icons.Outlined.Crop, stringResource(R.string.crop), tag = "palette_img_crop") { st.dialog = Dlg.ImageCrop(n) }
+        // beta.26: a vector object (logo, shape, stamp drawn with lines) gets new fill and line colours
+        if (n.graphic != null && n.graphic.items.any { !it.image } && s.info?.canModify == true) {
+            PaletteAction(Icons.Outlined.FormatColorFill, stringResource(R.string.vec_fill), tag = "palette_vec_fill") { st.paletteSub = "fill" }
+            PaletteAction(Icons.Outlined.BorderColor, stringResource(R.string.vec_line), tag = "palette_vec_line") { st.paletteSub = "stroke" }
+        }
         if (editable) PaletteAction(Icons.Outlined.AutoAwesome, stringResource(R.string.img_no_background)) { actions.removeImageBackground(n) }
         if (n.graphic == null) PaletteAction(Icons.Outlined.Image, stringResource(R.string.img_save_png)) { actions.saveImagePng(n) }
         if (editable) PaletteAction(Icons.Outlined.FlipToFront, stringResource(R.string.img_to_front)) { actions.imageToFront(n, true) }

@@ -184,7 +184,7 @@ fun PageView(
     val loupeLift = with(LocalDensity.current) { 70.dp.toPx() }
 
     Box(
-        Modifier.requiredSize(widthDp, heightDp).background(if (io.github.karlagathon.signumpdf.data.Prefs.nightView) Color(0xFF141414) else Color.White)
+        Modifier.requiredSize(widthDp, heightDp).background(if (darkPagesNow()) Color(0xFF141414) else Color.White)
             .then(if (onPlaced != null) Modifier.onGloballyPositioned { onPlaced(index, it.positionInRoot(), scale) } else Modifier)
             .magnifier(sourceCenter = { loupe }, magnifierCenter = { if (loupe.isSpecified) loupe - androidx.compose.ui.geometry.Offset(0f, loupeLift) else androidx.compose.ui.geometry.Offset.Unspecified },
                 zoom = 1.8f, size = androidx.compose.ui.unit.DpSize(170.dp, 64.dp), cornerRadius = 12.dp)
@@ -226,7 +226,7 @@ fun PageView(
             }
     ) {
         bmp?.let { Image(it.asImageBitmap(), null, Modifier.requiredSize(widthDp, heightDp), contentScale = ContentScale.FillBounds,
-            colorFilter = if (io.github.karlagathon.signumpdf.data.Prefs.nightView) NIGHT else null) }
+            colorFilter = if (darkPagesNow()) NIGHT else null) }
 
         if (searchHighlights.isNotEmpty()) Canvas(Modifier.fillMaxSize().testTag("search_highlight_$index")) {
             for ((box, active) in searchHighlights) {
@@ -896,6 +896,11 @@ private fun NativeImageBox(img: ImageObj, b: RectF2, scale: Float, cb: androidx.
         ) { Icon(Icons.Outlined.OpenInFull, null, tint = Color.White, modifier = Modifier.size(16.dp)) }
     }
 }
+
+/** beta.26 (1.4.2): dark pages always, or together with a dark app theme */
+@Composable
+internal fun darkPagesNow(): Boolean = io.github.karlagathon.signumpdf.data.Prefs.nightView ||
+    (io.github.karlagathon.signumpdf.data.Prefs.darkPagesMode == 1 && io.github.karlagathon.signumpdf.ui.theme.isDarkUi())
 
 /** night view: inverted page colours, slightly softened (paper becomes dark grey, black text light grey) */
 private val NIGHT = androidx.compose.ui.graphics.ColorFilter.colorMatrix(androidx.compose.ui.graphics.ColorMatrix(floatArrayOf(

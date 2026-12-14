@@ -138,22 +138,54 @@ internal fun PreviewBackgrounds(bmp: Bitmap?, modifier: Modifier = Modifier, ori
 // =================================================================== DRAW
 
 /** Raw points of one stroke (canvas pixels) – kept unchanged; style is applied when drawing / exporting. */
-data class SigStroke(val pts: List<Offset>)
+data class SigStroke(val pts: List<Offset>, val pressure: List<Float> = emptyList())
 
-data class DrawStyle(val width: Float = 3.2f, val color: Int = INKS[0], val opacity: Float = 1f, val smooth: Boolean = true)
+/** beta.26 (sketch 1.4.5 "Nacrtaj"): [pen] 0 = ballpoint, 1 = fountain pen (width follows speed / pressure), 2 = marker */
+data class DrawStyle(val width: Float = 3.2f, val color: Int = INKS[0], val opacity: Float = 1f, val smooth: Boolean = true, val pen: Int = 0)
+
+/**
+ * Width of the line at every point, or null when it is the same everywhere (then the smooth path is drawn).
+ * A stylus gives real pressure; with a finger the fountain pen uses the speed (slow = wider, like ink).
+ */
+internal fun strokeWidths(st: SigStroke, style: DrawStyle, base: Float): FloatArray? {
+    val n = st.pts.size
+    if (n < 2) return null
+    val pr = st.pressure.takeIf { it.size == n }
+    val realPressure = pr != null && (pr.max() - pr.min()) > 0.05f
+    return when (style.pen) {
+        1 -> FloatArray(n) { i ->
+            val f = if (realPressure) 0.45f + 1.1f * pr!![i].coerceIn(0f, 1f) else {
+                val a = st.pts[max(0, i - 1)]; val b = st.pts[min(n - 1, i + 1)]
+                val speed = kotlin.math.hypot(b.x - a.x, b.y - a.y) / 2f
+                (1.45f - speed / (base * 3.2f)).coerceIn(0.45f, 1.45f)
+            }
+            base * f
+        }.also { w -> for (k in 1 until n) w[k] = w[k - 1] * 0.6f + w[k] * 0.4f }   // ink flows, no jumps
+        2 -> null
+        else -> if (realPressure) FloatArray(n) { i -> base * (0.7f + 0.6f * pr!![i].coerceIn(0f, 1f)) } else null
+    }
+}
+
+/** the base width in pixels: a marker is wider */
+internal fun penBase(style: DrawStyle, density: Float) = style.width * density * (if (style.pen == 2) 1.9f else 1f)
 
 internal object StrokeCodec {
     fun encode(strokes: List<SigStroke>, style: DrawStyle, w: Int, h: Int): String = JSONObject().apply {
         put("v", 1); put("w", w); put("h", h)
         put("width", style.width.toDouble()); put("color", style.color); put("opacity", style.opacity.toDouble()); put("smooth", style.smooth)
+        put("pen", style.pen)
         put("s", JSONArray().apply { strokes.forEach { st -> put(JSONArray().apply { st.pts.forEach { p -> put(p.x.toDouble()); put(p.y.toDouble()) } }) } })
+        put("p", JSONArray().apply { strokes.forEach { st -> put(JSONArray().apply { st.pressure.forEach { put(it.toDouble()) } }) } })
     }.toString()
 
     fun decode(s: String): Triple<List<SigStroke>, DrawStyle, IntSize>? = runCatching {
         val o = JSONObject(s)
         val arr = o.getJSONArray("s")
-        val strokes = (0 until arr.length()).map { i -> val a = arr.getJSONArray(i); SigStroke((0 until a.length() / 2).map { k -> Offset(a.getDouble(2 * k).toFloat(), a.getDouble(2 * k + 1).toFloat()) }) }
-        Triple(strokes, DrawStyle(o.getDouble("width").toFloat(), o.getInt("color"), o.getDouble("opacity").toFloat(), o.getBoolean("smooth")), IntSize(o.getInt("w"), o.getInt("h")))
+        val pa = o.optJSONArray("p")
+        val strokes = (0 until arr.length()).map { i -> val a = arr.getJSONArray(i)
+            val pr = pa?.optJSONArray(i)?.let { q -> (0 until q.length()).map { q.getDouble(it).toFloat() } }.orEmpty()
+            SigStroke((0 until a.length() / 2).map { k -> Offset(a.getDouble(2 * k).toFloat(), a.getDouble(2 * k + 1).toFloat()) }, pr) }
+        Triple(strokes, DrawStyle(o.getDouble("width").toFloat(), o.getInt("color"), o.getDouble("opacity").toFloat(), o.getBoolean("smooth"), o.optInt("pen")), IntSize(o.getInt("w"), o.getInt("h")))
     }.getOrNull()
 
     /** path through the points; with [smooth] a centripetal-free Catmull-Rom → Bézier curve (no corners) */
@@ -177,7 +209,7 @@ internal object StrokeCodec {
         val all = strokes.flatMap { it.pts }
         if (all.isEmpty()) return null
         val k = 3f
-        val half = style.width * density / 2f + 2f
+        val half = penBase(style, density) * 1.5f / 2f + 2f
         val l = all.minOf { it.x } - half; val t = all.minOf { it.y } - half
         val r = all.maxOf { it.x } + half; val b = all.maxOf { it.y } + half
         val w = ((r - l) * k).roundToInt().coerceIn(8, 6000); val h = ((b - t) * k).roundToInt().coerceIn(8, 3000)
@@ -186,10 +218,17 @@ internal object StrokeCodec {
         cv.translate(-l * k, -t * k)
         val paint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
             color = style.color; alpha = (style.opacity * 255).roundToInt().coerceIn(10, 255)
-            this.style = android.graphics.Paint.Style.STROKE; strokeWidth = style.width * density * k
+            this.style = android.graphics.Paint.Style.STROKE; strokeWidth = penBase(style, density) * k
             strokeCap = android.graphics.Paint.Cap.ROUND; strokeJoin = android.graphics.Paint.Join.ROUND
         }
-        strokes.forEach { cv.drawPath(path(it.pts, style.smooth, k), paint) }
+        strokes.forEach { st ->
+            val w = strokeWidths(st, style, penBase(style, density))
+            if (w == null) cv.drawPath(path(st.pts, style.smooth, k), paint)
+            else for (i in 0 until st.pts.size - 1) {
+                paint.strokeWidth = (w[i] + w[i + 1]) / 2f * k
+                cv.drawLine(st.pts[i].x * k, st.pts[i].y * k, st.pts[i + 1].x * k, st.pts[i + 1].y * k, paint)
+            }
+        }
         return bmp
     }
 }
@@ -202,6 +241,7 @@ fun DrawSignatureEditor(editId: String?, close: () -> Unit) {
     val strokes = remember { mutableStateListOf<SigStroke>().apply { existing?.first?.let { addAll(it) } } }
     val redo = remember { mutableStateListOf<SigStroke>() }
     val current = remember { mutableStateListOf<Offset>() }
+    val currentP = remember { mutableStateListOf<Float>() }
     var style by remember { mutableStateOf(existing?.second ?: DrawStyle()) }
     var size by remember { mutableStateOf(IntSize.Zero) }
     var confirmClear by remember { mutableStateOf(false) }
@@ -215,17 +255,31 @@ fun DrawSignatureEditor(editId: String?, close: () -> Unit) {
                 .onSizeChanged { size = it }
                 .pointerInput(Unit) {
                     detectDragGestures(
-                        onDragStart = { current.clear(); current.add(it) },
-                        onDrag = { ch, _ -> ch.consume(); current.add(ch.position) },
-                        onDragEnd = { if (current.isNotEmpty()) { strokes.add(SigStroke(current.toList())); redo.clear() }; current.clear() },
+                        onDragStart = { current.clear(); currentP.clear(); current.add(it) },
+                        onDrag = { ch, _ ->
+                            ch.consume()
+                            if (currentP.isEmpty()) currentP.add(ch.pressure)   // the first point gets the first real pressure
+                            current.add(ch.position); currentP.add(ch.pressure)
+                        },
+                        onDragEnd = {
+                            if (current.isNotEmpty()) {
+                                strokes.add(SigStroke(current.toList(), currentP.toList().takeIf { it.size == current.size }.orEmpty())); redo.clear()
+                            }
+                            current.clear(); currentP.clear()
+                        },
                     )
                 }) {
                 Canvas(Modifier.fillMaxSize()) {
-                    val col = Color(style.color).copy(alpha = style.opacity)
-                    (strokes.map { it.pts } + listOf(current.toList())).forEach { pts ->
+                    val col = Color(style.color).copy(alpha = style.opacity * (if (style.pen == 2) 0.88f else 1f))
+                    val base = penBase(style, density)
+                    (strokes + listOf(SigStroke(current.toList(), currentP.toList()))).forEach { st ->
+                        val pts = st.pts
                         if (pts.isEmpty()) return@forEach
-                        val p = StrokeCodec.path(pts, style.smooth)
-                        drawPath(p.asComposePath(), col, style = Stroke(style.width * density, cap = StrokeCap.Round, join = StrokeJoin.Round))
+                        val w = strokeWidths(st, style, base)
+                        if (w == null) drawPath(StrokeCodec.path(pts, style.smooth).asComposePath(), col,
+                            style = Stroke(base, cap = StrokeCap.Round, join = StrokeJoin.Round))
+                        else for (i in 0 until pts.size - 1)
+                            drawLine(col, pts[i], pts[i + 1], (w[i] + w[i + 1]) / 2f, cap = StrokeCap.Round)
                     }
                 }
             }
@@ -235,6 +289,12 @@ fun DrawSignatureEditor(editId: String?, close: () -> Unit) {
                 SButton(stringResource(R.string.clear), { confirmClear = true }, enabled = strokes.isNotEmpty(), outlined = true)
             }
             // style applies to all strokes – before and after drawing; the points themselves are never changed
+            // beta.26: pen type (a stylus's pressure is used by the ballpoint and the fountain pen)
+            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                listOf(R.string.pen_ballpoint, R.string.pen_fountain, R.string.pen_marker).forEachIndexed { i, l ->
+                    SButton(stringResource(l), { style = style.copy(pen = i) }, Modifier.weight(1f).testTag("sig_pen_$i"), selected = style.pen == i)
+                }
+            }
             Text(stringResource(R.string.stroke_width, style.width), color = c.text2)
             Slider(style.width, { style = style.copy(width = it) }, valueRange = 1f..9f, colors = sliderColors(), modifier = Modifier.testTag("sig_width"))
             Text(stringResource(R.string.opacity) + " " + (style.opacity * 100).roundToInt() + " %", color = c.text2)

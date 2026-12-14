@@ -110,6 +110,8 @@ object Prefs {
         profilePhoto = sp.getString("p_photo", "")!!.ifEmpty { null }
         appLock = sp.getBoolean("app_lock", false)
         nightView = sp.getBoolean("night_view", false)
+        darkPagesMode = sp.getInt("dark_pages", if (nightView) 2 else 0).coerceIn(0, 2)
+        textSize = sp.getInt("text_size", 1).coerceIn(0, 3)
         lastTextStyle = sp.getString("last_text_style", "") ?: ""
         palettePortrait = sp.getString("palette_pos_portrait", "") ?: ""
         paletteLandscape = sp.getString("palette_pos_landscape", "") ?: ""
@@ -281,6 +283,45 @@ object Prefs {
     var printDuplex: Boolean
         get() = sp.getBoolean("print_duplex", false)
         set(v) { sp.edit().putBoolean("print_duplex", v).apply() }
+    /** beta.26 (1.4.5): people whose signatures are kept besides the user (names as typed, one per line) */
+    var signaturePeople: List<String>
+        get() = (sp.getString("sig_people", "") ?: "").split('\n').map { it.trim() }.filter { it.isNotEmpty() }
+        set(v) { sp.edit().putString("sig_people", v.map { it.trim() }.filter { it.isNotEmpty() }.distinct().joinToString("\n")).apply() }
+    /** beta.26 (1.4.5): the date is added under a stamp's text by default */
+    var stampDate: Boolean
+        get() = sp.getBoolean("stamp_date", true)
+        set(v) { sp.edit().putBoolean("stamp_date", v).apply() }
+    /** beta.26 (1.4.5): own stamps, JSON array of {t: text, c: colour, r: round, m: middle text} */
+    var customStamps: String
+        get() = sp.getString("custom_stamps", "[]") ?: "[]"
+        set(v) { sp.edit().putString("custom_stamps", v).apply() }
+    /** beta.26 (1.4.4): Save — 0 = the same file, 1 = a new copy, 2 = ask every time */
+    var saveMode: Int
+        get() = sp.getInt("save_mode", 2).coerceIn(0, 2)
+        set(v) { sp.edit().putInt("save_mode", v.coerceIn(0, 2)).apply() }
+    /** beta.26 (1.4.4): tap near a date label offers today's date */
+    var offerDate: Boolean
+        get() = sp.getBoolean("offer_date", true)
+        set(v) { sp.edit().putBoolean("offer_date", v).apply() }
+    /** beta.26 (1.4.4): tap on a signature line offers a signature */
+    var offerSignature: Boolean
+        get() = sp.getBoolean("offer_signature", true)
+        set(v) { sp.edit().putBoolean("offer_signature", v).apply() }
+    /** beta.26 (1.4.4): list empty form fields before saving and sharing */
+    var checkEmptyFields: Boolean
+        get() = sp.getBoolean("check_empty_fields", true)
+        set(v) { sp.edit().putBoolean("check_empty_fields", v).apply() }
+    /** beta.26 (1.4.4 Fonts): favourite and recently used font ids */
+    var favouriteFonts: Set<String>
+        get() = sp.getStringSet("fav_fonts", emptySet())?.toSet() ?: emptySet()
+        set(v) { sp.edit().putStringSet("fav_fonts", v).apply() }
+    var recentFonts: List<String>
+        get() = (sp.getString("recent_fonts", "") ?: "").split(',').filter { it.isNotEmpty() }
+        set(v) { sp.edit().putString("recent_fonts", v.distinct().take(4).joinToString(",")).apply() }
+    /** beta.26 (1.6): the last own colour chosen with "+" (0 = none yet) */
+    var customColour: Int
+        get() = sp.getInt("custom_colour", 0)
+        set(v) { sp.edit().putInt("custom_colour", v).apply() }
     /** beta.26 (1.4.3 rest): continuous pages are finished in the background so the camera never waits */
     var scanBackground: Boolean
         get() = sp.getBoolean("scan_background", true)
@@ -352,7 +393,17 @@ object Prefs {
     }
     var nightView by mutableStateOf(false)
         private set
-    fun putNightView(on: Boolean) { nightView = on; sp.edit().putBoolean("night_view", on).apply() }
+    fun putNightView(on: Boolean) { nightView = on; sp.edit().putBoolean("night_view", on).apply()
+        if (darkPagesMode != 1 || on) { darkPagesMode = if (on) 2 else 0; sp.edit().putInt("dark_pages", darkPagesMode).apply() } }
+    /** beta.26 (1.4.2): dark pages — 0 = off, 1 = with the app theme, 2 = always */
+    var darkPagesMode by mutableStateOf(0); private set
+    fun putDarkPagesMode(m: Int) {
+        darkPagesMode = m.coerceIn(0, 2); sp.edit().putInt("dark_pages", darkPagesMode).apply()
+        nightView = darkPagesMode == 2; sp.edit().putBoolean("night_view", nightView).apply()
+    }
+    /** beta.26 (1.4.2): text size in 4 steps (0 small, 1 normal, 2 large, 3 largest) */
+    var textSize by mutableStateOf(1); private set
+    fun putTextSize(v: Int) { textSize = v.coerceIn(0, 3); sp.edit().putInt("text_size", textSize).apply() }
     /** Smart Fill suggestions (1.2.2); off = no Smart Fill icon, menu entry or field suggestions anywhere */
     var smartFill by mutableStateOf(true)
         private set

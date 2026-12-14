@@ -155,60 +155,28 @@ fun SignatureLibraryScreen(pickMode: Boolean, onPicked: (SavedSignature) -> Unit
             else -> Unit
         }
     }
+    // beta.26: redesign 1.4.5 — Signatures · Stamps · Certificates (pick mode: the signatures only)
+    var tab by remember { mutableIntStateOf(0) }
     ScreenColumn {
-        SignumTopBar(stringResource(R.string.my_signatures), onBack = onClose)
+        SignumTopBar(stringResource(if (pickMode) R.string.my_signatures else R.string.sig_screen_title), onBack = onClose)
         if (!unlocked) { EmptyState(stringResource(R.string.signatures_locked)); return@ScreenColumn }
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(Dims.margin).windowInsetsPadding(WindowInsets.navigationBars)) {
-            if (SignatureVault.items.isEmpty()) EmptyState(stringResource(R.string.no_signatures))
-            SignatureVault.items.sortedByDescending { it.isDefault }.forEach { sig ->
-                var menu by remember { mutableStateOf(false) }
-                var bmp by remember(sig.id) { mutableStateOf<Bitmap?>(null) }
-                LaunchedEffect(sig.id) { bmp = withContext(Dispatchers.IO) { SignatureVault.loadBitmap(sig.id) } }
-                Panel(Modifier.fillMaxWidth().padding(vertical = 5.dp).clickable { if (pickMode) onPicked(sig) else menu = true }) {
-                    Box(Modifier.fillMaxWidth().height(80.dp).clip(RoundedCornerShape(8.dp)).background(Color(0xFFF2F2F2)), contentAlignment = Alignment.Center) {
-                        bmp?.let { Image(it.asImageBitmap(), null, Modifier.fillMaxSize().padding(6.dp), contentScale = ContentScale.Fit) }
-                    }
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Column(Modifier.weight(1f)) {
-                            Text(sig.name, color = c.text, style = MaterialTheme.typography.bodyLarge)
-                            Text("${sig.w} × ${sig.h} px", color = c.muted, style = MaterialTheme.typography.bodySmall)
-                            if (sig.isDefault) Row(verticalAlignment = Alignment.CenterVertically) {
-                                Icon(Icons.Outlined.Star, null, tint = c.text2, modifier = Modifier.size(14.dp))
-                                Text(" " + stringResource(R.string.default_label), color = c.text2, style = MaterialTheme.typography.bodySmall)
-                            }
-                        }
-                        Box {
-                            SButton(stringResource(if (pickMode) R.string.use else R.string.more), { if (pickMode) onPicked(sig) else menu = true }, outlined = false)
-                            SMenu(menu, { menu = false }, listOf(
-                                MenuEntry(App.str(R.string.sig_edit)) {
-                                    if (sig.kind == "draw" && SignatureVault.vector(sig.id) != null) { editDraw = sig.id; creating = SigSource.DRAW } else editRaster = sig
-                                },
-                                MenuEntry(App.str(R.string.duplicate)) { duplicateTarget = sig },
-                                MenuEntry(App.str(R.string.rename)) { renameTarget = sig },
-                                MenuEntry(App.str(R.string.set_default)) { SignatureVault.setDefault(sig.id) },
-                                MenuEntry(App.str(R.string.delete)) { deleteTarget = sig },
-                            ))
-                        }
-                    }
+            if (!pickMode) HubTabs(tab) { tab = it }
+            when (if (pickMode) 0 else tab) {
+                0 -> {
+                    SignaturesTab(pickMode, onPicked,
+                        onCreate = { src -> if (src == SigSource.DRAW) editDraw = null; creating = src },
+                        onImport = { pick.launch(arrayOf("image/png", "image/jpeg", "image/webp")) },
+                        onEdit = { sig -> if (sig.kind == "draw" && SignatureVault.vector(sig.id) != null) { editDraw = sig.id; creating = SigSource.DRAW } else editRaster = sig },
+                        onDuplicate = { duplicateTarget = it }, onRename = { renameTarget = it }, onDelete = { deleteTarget = it })
+                    Spacer(Modifier.height(10.dp))
+                    Hint(stringResource(R.string.signature_import_hint))
+                    Hint(stringResource(R.string.signature_legal_note))
                 }
+                1 -> StampsTab()
+                else -> CertsTab()
             }
-            Spacer(Modifier.height(10.dp))
-            Text(stringResource(R.string.sig_create_title), color = c.text, style = MaterialTheme.typography.titleMedium)
-            Spacer(Modifier.height(6.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                SButton(stringResource(R.string.sig_src_draw), { editDraw = null; creating = SigSource.DRAW }, Modifier.weight(1f).testTag("sig_new_draw"), icon = Icons.Outlined.Draw)
-                SButton(stringResource(R.string.sig_src_scan), { creating = SigSource.SCAN }, Modifier.weight(1f).testTag("sig_new_scan"), icon = Icons.Outlined.PhotoCamera)
-            }
-            Spacer(Modifier.height(8.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                SButton(stringResource(R.string.sig_src_extract), { creating = SigSource.EXTRACT }, Modifier.weight(1f).testTag("sig_new_extract"), icon = Icons.Outlined.Description)
-                SButton(stringResource(R.string.sig_src_type), { creating = SigSource.TYPE }, Modifier.weight(1f).testTag("sig_new_type"), icon = Icons.Outlined.Keyboard)
-            }
-            Spacer(Modifier.height(8.dp))
-            SButton(stringResource(R.string.sig_src_import), { pick.launch(arrayOf("image/png", "image/jpeg", "image/webp")) }, Modifier.fillMaxWidth().testTag("sig_new_import"), icon = Icons.Outlined.FileUpload)
-            Hint(stringResource(R.string.signature_import_hint))
-            Spacer(Modifier.height(10.dp))
-            Hint(stringResource(R.string.signature_legal_note))
+            Spacer(Modifier.height(20.dp))
         }
     }
 
