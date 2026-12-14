@@ -1,5 +1,13 @@
 package io.github.karlagathon.signumpdf.ui.tools
 
+import androidx.compose.material.icons.outlined.Edit
+import androidx.compose.material.icons.outlined.NoteAdd
+import io.github.karlagathon.signumpdf.ui.components.goldTopLine
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.foundation.layout.Box
+import androidx.compose.ui.platform.testTag
+import androidx.compose.foundation.border
+import androidx.compose.ui.graphics.Color
 import androidx.compose.material.icons.outlined.Description
 import androidx.compose.material.icons.outlined.Slideshow
 import androidx.compose.material.icons.outlined.GridOn
@@ -319,52 +327,124 @@ private fun HtmlPrintDialog(uri: Uri, close: () -> Unit) {
 @Composable
 fun CreateScreen() {
     val c = LocalSignum.current
+    val ctx = androidx.compose.ui.platform.LocalContext.current
+    // beta.28 (owner 15.12.2026 "not intuitive", mockup "Napravi PDF"): first WHAT is made (four tiles), then only
+    // what that needs
+    var source by remember { mutableIntStateOf(0) }   // 0 blank, 3 text (1 images and 2 scan open their own screen)
     var sizeIdx by remember { mutableIntStateOf(0) }
     var landscape by remember { mutableStateOf(false) }
-    var pages by remember { mutableStateOf("1") }
+    var pages by remember { mutableIntStateOf(1) }
     var text by remember { mutableStateOf("") }
-    val sizes = listOf("A4" to PDRectangle.A4, "Letter" to PDRectangle.LETTER, "A5" to PDRectangle.A5, "Legal" to PDRectangle.LEGAL)
+    var fontSize by remember { mutableIntStateOf(12) }
+    val sizes = listOf("A4" to PDRectangle.A4, "A5" to PDRectangle.A5, "Letter" to PDRectangle.LETTER, "Legal" to PDRectangle.LEGAL)
+    val gold = Color(0xFFC7AA72)
     ScreenColumn {
         SignumTopBar(stringResource(R.string.t_create), onBack = { App.back() })
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = Dims.margin).windowInsetsPadding(WindowInsets.navigationBars)) {
-            SectionTitle(stringResource(R.string.blank_pdf))
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) { sizes.forEachIndexed { i, (n, _) -> SButton(n, { sizeIdx = i }, selected = sizeIdx == i) } }
             Spacer(Modifier.height(8.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                SButton(stringResource(R.string.portrait), { landscape = false }, selected = !landscape)
-                SButton(stringResource(R.string.landscape), { landscape = true }, selected = landscape)
+            data class Src(val icon: androidx.compose.ui.graphics.vector.ImageVector, val title: Int, val sub: Int, val a: Color, val b: Color, val go: () -> Unit)
+            val sources = listOf(
+                Src(Icons.Outlined.NoteAdd, R.string.blank_pdf, R.string.cr_blank_sub, Color(0xFFC9A464), Color(0xFF8E6E33)) { source = 0 },
+                Src(Icons.Outlined.Image, R.string.from_images, R.string.cr_images_sub, Color(0xFFA855F7), Color(0xFF6D28D9)) { App.go(Screen.ImagesToPdf(emptyList())) },
+                Src(Icons.Outlined.DocumentScanner, R.string.t_scan, R.string.cr_scan_sub, Color(0xFF22C55E), Color(0xFF15803D)) { App.go(Screen.Scan) },
+                Src(Icons.Outlined.TextFields, R.string.from_text, R.string.cr_text_sub, Color(0xFF3B82F6), Color(0xFF1E40AF)) { source = 3 },
+            )
+            sources.chunked(2).forEachIndexed { row, pair ->
+                Row(Modifier.fillMaxWidth().padding(bottom = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    pair.forEachIndexed { k, src ->
+                        val on = source == row * 2 + k
+                        Column(Modifier.weight(1f).heightIn(min = 120.dp).clip(RoundedCornerShape(18.dp))
+                            .background(if (on) gold.copy(alpha = .10f) else c.surface)
+                            .border(if (on) 1.5.dp else 1.dp, if (on) gold else c.cardOutline, RoundedCornerShape(18.dp))
+                            .clickable(role = Role.Button, onClick = src.go).testTag("create_src_${row * 2 + k}").padding(12.dp),
+                            horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                            Box(Modifier.size(44.dp).clip(RoundedCornerShape(13.dp)).background(Brush.linearGradient(listOf(src.a, src.b))),
+                                contentAlignment = Alignment.Center) { Icon(src.icon, null, tint = Color.White, modifier = Modifier.size(24.dp)) }
+                            Text(stringResource(src.title), color = c.text, style = MaterialTheme.typography.titleSmall, textAlign = TextAlign.Center)
+                            Text(stringResource(src.sub), color = c.text2, style = MaterialTheme.typography.bodySmall, textAlign = TextAlign.Center)
+                        }
+                    }
+                }
             }
-            STextField(pages, { pages = it.filter { ch -> ch.isDigit() }.take(3) }, stringResource(R.string.page_count))
-            Spacer(Modifier.height(8.dp))
-            SButton(stringResource(R.string.create_and_edit), {
-                val n = (pages.toIntOrNull() ?: 1).coerceIn(1, 200)
+            @Composable fun paperRow() {
+                Row(Modifier.fillMaxWidth().padding(top = 10.dp), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.Bottom) {
+                    sizes.forEachIndexed { i, (name, _) ->
+                        val on = sizeIdx == i
+                        val (sw, sh) = when (i) { 1 -> 15 to 21; 2 -> 22 to 28; 3 -> 22 to 36; else -> 21 to 30 }
+                        Column(Modifier.weight(1f).clip(RoundedCornerShape(14.dp)).background(if (on) gold.copy(alpha = .10f) else Color.White.copy(alpha = .04f))
+                            .border(if (on) 1.5.dp else 1.dp, if (on) gold else Color.White.copy(alpha = .08f), RoundedCornerShape(14.dp))
+                            .clickable(role = Role.RadioButton) { sizeIdx = i }.testTag("create_paper_$i").padding(vertical = 9.dp),
+                            horizontalAlignment = Alignment.CenterHorizontally) {
+                            Box(Modifier.height(38.dp), contentAlignment = Alignment.BottomCenter) {
+                                Box(Modifier.size(sw.dp, sh.dp).clip(RoundedCornerShape(2.dp)).background(Color(0xFFF4F2ED)))
+                            }
+                            Text(name, color = c.text, style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(top = 6.dp), maxLines = 1)
+                        }
+                    }
+                }
+            }
+            @Composable fun stepper(label: String, value: Int, tag: String, onChange: (Int) -> Unit) {
+                Row(Modifier.fillMaxWidth().padding(top = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Text(label, color = c.text, modifier = Modifier.weight(1f))
+                    Box(Modifier.size(44.dp).clip(RoundedCornerShape(12.dp)).background(c.surface2).clickable { onChange(-1) }.testTag("${tag}_minus"),
+                        contentAlignment = Alignment.Center) { Text("−", color = c.text, style = MaterialTheme.typography.titleLarge) }
+                    Text("$value", color = c.text, style = MaterialTheme.typography.titleLarge, textAlign = TextAlign.Center, modifier = Modifier.width(52.dp))
+                    Box(Modifier.size(44.dp).clip(RoundedCornerShape(12.dp)).background(c.surface2).clickable { onChange(1) }.testTag("${tag}_plus"),
+                        contentAlignment = Alignment.Center) { Text("+", color = c.text, style = MaterialTheme.typography.titleLarge) }
+                }
+            }
+            Column(Modifier.fillMaxWidth().padding(top = 4.dp).clip(RoundedCornerShape(22.dp)).background(c.surface)
+                .border(1.dp, c.cardOutline, RoundedCornerShape(22.dp)).goldTopLine().padding(16.dp)) {
+                if (source == 0) {
+                    Text(stringResource(R.string.pset_paper), color = c.text, style = MaterialTheme.typography.titleMedium)
+                    paperRow()
+                    Row(Modifier.fillMaxWidth().padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        listOf(false to R.string.portrait, true to R.string.landscape).forEach { (land, label) ->
+                            val on = landscape == land
+                            Row(Modifier.weight(1f).clip(RoundedCornerShape(14.dp)).background(if (on) gold.copy(alpha = .10f) else Color.White.copy(alpha = .04f))
+                                .border(if (on) 1.5.dp else 1.dp, if (on) gold else Color.White.copy(alpha = .08f), RoundedCornerShape(14.dp))
+                                .clickable(role = Role.RadioButton) { landscape = land }.testTag(if (land) "create_landscape" else "create_portrait")
+                                .padding(horizontal = 12.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+                                Box(Modifier.size(if (land) 20.dp else 14.dp, if (land) 14.dp else 20.dp).clip(RoundedCornerShape(2.dp)).background(Color(0xFFF4F2ED)))
+                                Text(stringResource(label), color = c.text, modifier = Modifier.padding(start = 10.dp), maxLines = 1)
+                            }
+                        }
+                    }
+                    stepper(stringResource(R.string.page_count), pages, "create_pages") { pages = (pages + it).coerceIn(1, 200) }
+                } else {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(stringResource(R.string.text), color = c.text, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
+                        Text(stringResource(R.string.paste), color = gold, style = MaterialTheme.typography.labelLarge,
+                            modifier = Modifier.clip(RoundedCornerShape(10.dp)).clickable {
+                                ctx.getSystemService(android.content.ClipboardManager::class.java)?.primaryClip?.getItemAt(0)
+                                    ?.coerceToText(ctx)?.toString()?.let { text = if (text.isBlank()) it else text + "\n" + it }
+                            }.testTag("create_paste").padding(8.dp))
+                    }
+                    STextField(text, { text = it }, stringResource(R.string.text), singleLine = false, modifier = Modifier.heightIn(min = 150.dp).padding(top = 6.dp))
+                    paperRow()
+                    stepper(stringResource(R.string.cr_font_size), fontSize, "create_font") { fontSize = (fontSize + it).coerceIn(8, 28) }
+                }
+            }
+            Spacer(Modifier.height(12.dp))
+            if (source == 0) SButton(stringResource(R.string.create_and_edit), {
                 val r = sizes[sizeIdx].second
                 val size = if (landscape) PDRectangle(r.height, r.width) else r
                 App.launchBusy(App.str(R.string.creating)) {
                     val out = File(App.appCtx.cacheDir, "tmp/blank_${System.nanoTime()}.pdf").apply { parentFile?.mkdirs() }
-                    withContext(Dispatchers.IO) { PDDocument().use { d -> repeat(n) { d.addPage(PDPage(size)) }; PdfEngine.saveVerified(d, out, n) } }
+                    withContext(Dispatchers.IO) { PDDocument().use { d -> repeat(pages) { d.addPage(PDPage(size)) }; PdfEngine.saveVerified(d, out, pages) } }
                     App.openFile(out, App.str(R.string.new_document) + ".pdf") { App.go(Screen.Workspace(it.id, WsMode.EDIT)) }
                 }
-            }, Modifier.fillMaxWidth())
-
-            SectionTitle(stringResource(R.string.from_images))
-            SButton(stringResource(R.string.tool_images_pdf), { App.go(Screen.ImagesToPdf(emptyList())) }, Modifier.fillMaxWidth())
-            Spacer(Modifier.height(8.dp))
-            SButton(stringResource(R.string.t_scan), { App.go(Screen.Scan) }, Modifier.fillMaxWidth())
-
-            SectionTitle(stringResource(R.string.from_text))
-            STextField(text, { text = it }, stringResource(R.string.text), singleLine = false, modifier = Modifier.heightIn(min = 140.dp))
-            Spacer(Modifier.height(8.dp))
-            SButton(stringResource(R.string.create_pdf), {
+            }, Modifier.fillMaxWidth().testTag("create_blank_go"), icon = Icons.Outlined.Edit, primary = true)
+            else SButton(stringResource(R.string.create_pdf), {
+                val paper = sizes[sizeIdx].second; val fs = fontSize.toFloat()
                 App.launchBusy(App.str(R.string.creating)) {
                     val out = File(App.appCtx.cacheDir, "tmp/text_${System.nanoTime()}.pdf").apply { parentFile?.mkdirs() }
-                    withContext(Dispatchers.IO) { PdfTools.textToPdf(text, out) }
+                    withContext(Dispatchers.IO) { PdfTools.textToPdf(text, out, fs, paper) }
                     App.openFile(out, App.str(R.string.new_document) + ".pdf") { App.go(Screen.Workspace(it.id, WsMode.VIEW)) }
                 }
-            }, Modifier.fillMaxWidth(), enabled = text.isNotBlank())
-            Hint(stringResource(R.string.no_watermark_note))
-            Spacer(Modifier.height(24.dp))
-            Text("", color = c.text)
+            }, Modifier.fillMaxWidth().testTag("create_text_go"), enabled = text.isNotBlank(), icon = Icons.Outlined.Description, primary = true)
+            Text(stringResource(R.string.no_watermark_note), color = c.text2, style = MaterialTheme.typography.bodySmall, textAlign = TextAlign.Center,
+                modifier = Modifier.fillMaxWidth().padding(top = 10.dp, bottom = 24.dp))
         }
     }
 }

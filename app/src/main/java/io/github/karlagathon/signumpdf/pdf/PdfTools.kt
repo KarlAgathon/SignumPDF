@@ -380,10 +380,10 @@ object PdfTools {
         s.forEach { ch -> append(if (runCatching { font.encode(ch.toString()) }.isSuccess) ch else '?') }
     }
 
-    fun textToPdf(text: String, out: File, fontSize: Float = 11f) {
+    fun textToPdf(text: String, out: File, fontSize: Float = 11f, paper: PDRectangle = PDRectangle.A4) {
         PDDocument().use { d ->
             val font = PdfEngine.loadFont(d)
-            val page0 = PDRectangle.A4
+            val page0 = paper
             val margin = 56f; val leading = fontSize * 1.35f
             val maxW = page0.width - 2 * margin
             val lines = ArrayList<String>()

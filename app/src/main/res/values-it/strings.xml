@@ -1813,4 +1813,9 @@
     <string name="diag_v_high">elevato</string>
     <string name="diag_v_low">poco fluido</string>
     <string name="diag_v_see_report">vedi il rapporto</string>
+    <string name="cr_blank_sub">Pagine vuote su cui scrivere</string>
+    <string name="cr_images_sub">Foto in PDF</string>
+    <string name="cr_scan_sub">Carta in PDF con la fotocamera</string>
+    <string name="cr_text_sub">Scrivi o incolla il testo</string>
+    <string name="cr_font_size">Dimensione del testo (pt)</string>
 </resources>

@@ -1813,4 +1813,9 @@
     <string name="diag_v_high">повишено</string>
     <string name="diag_v_low">не е гладко</string>
     <string name="diag_v_see_report">виж доклада</string>
+    <string name="cr_blank_sub">Празни страници за писане</string>
+    <string name="cr_images_sub">Снимки в PDF</string>
+    <string name="cr_scan_sub">Хартия в PDF с камерата</string>
+    <string name="cr_text_sub">Въведете или поставете текст</string>
+    <string name="cr_font_size">Размер на шрифта (pt)</string>
 </resources>

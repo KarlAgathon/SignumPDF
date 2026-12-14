@@ -1813,4 +1813,9 @@
     <string name="diag_v_high">förhöjt</string>
     <string name="diag_v_low">inte jämnt</string>
     <string name="diag_v_see_report">se rapporten</string>
+    <string name="cr_blank_sub">Tomma sidor att skriva på</string>
+    <string name="cr_images_sub">Foton till PDF</string>
+    <string name="cr_scan_sub">Papper till PDF med kameran</string>
+    <string name="cr_text_sub">Skriv eller klistra in text</string>
+    <string name="cr_font_size">Textstorlek (pt)</string>
 </resources>

@@ -1813,4 +1813,9 @@
     <string name="diag_v_high">erhöht</string>
     <string name="diag_v_low">nicht flüssig</string>
     <string name="diag_v_see_report">Bericht ansehen</string>
+    <string name="cr_blank_sub">Leere Seiten zum Beschreiben</string>
+    <string name="cr_images_sub">Fotos als PDF</string>
+    <string name="cr_scan_sub">Papier mit der Kamera als PDF</string>
+    <string name="cr_text_sub">Text eingeben oder einfügen</string>
+    <string name="cr_font_size">Schriftgröße (pt)</string>
 </resources>

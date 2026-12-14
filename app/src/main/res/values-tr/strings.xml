@@ -1813,4 +1813,9 @@
     <string name="diag_v_high">yüksek</string>
     <string name="diag_v_low">akıcı değil</string>
     <string name="diag_v_see_report">rapora bakın</string>
+    <string name="cr_blank_sub">Yazmak için boş sayfalar</string>
+    <string name="cr_images_sub">Fotoğraflardan PDF</string>
+    <string name="cr_scan_sub">Kamerayla kâğıttan PDF</string>
+    <string name="cr_text_sub">Metin yazın veya yapıştırın</string>
+    <string name="cr_font_size">Yazı boyutu (pt)</string>
 </resources>

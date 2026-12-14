@@ -1813,4 +1813,9 @@
     <string name="diag_v_high">повишено</string>
     <string name="diag_v_low">није глатко</string>
     <string name="diag_v_see_report">погледај извјештај</string>
+    <string name="cr_blank_sub">Празне странице за писање</string>
+    <string name="cr_images_sub">Фотографије у PDF</string>
+    <string name="cr_scan_sub">Камером папир у PDF</string>
+    <string name="cr_text_sub">Упиши или залијепи текст</string>
+    <string name="cr_font_size">Величина слова (pt)</string>
 </resources>

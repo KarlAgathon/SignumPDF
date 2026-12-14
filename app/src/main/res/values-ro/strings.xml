@@ -1813,4 +1813,9 @@
     <string name="diag_v_high">ridicat</string>
     <string name="diag_v_low">nu e fluid</string>
     <string name="diag_v_see_report">vezi raportul</string>
+    <string name="cr_blank_sub">Pagini goale pentru scris</string>
+    <string name="cr_images_sub">Fotografii în PDF</string>
+    <string name="cr_scan_sub">Hârtie în PDF cu camera</string>
+    <string name="cr_text_sub">Scrie sau lipește text</string>
+    <string name="cr_font_size">Mărimea textului (pt)</string>
 </resources>

@@ -1813,4 +1813,9 @@
     <string name="diag_v_high">forhøjet</string>
     <string name="diag_v_low">ikke jævnt</string>
     <string name="diag_v_see_report">se rapporten</string>
+    <string name="cr_blank_sub">Tomme sider at skrive på</string>
+    <string name="cr_images_sub">Fotos til PDF</string>
+    <string name="cr_scan_sub">Papir til PDF med kameraet</string>
+    <string name="cr_text_sub">Skriv eller indsæt tekst</string>
+    <string name="cr_font_size">Skriftstørrelse (pt)</string>
 </resources>
