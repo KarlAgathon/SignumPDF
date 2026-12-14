@@ -348,28 +348,31 @@ private fun finishCard(input: Bitmap): Bitmap {
     }
     val out = if (bmp.isMutable && bmp.config == Bitmap.Config.ARGB_8888) bmp
         else bmp.copy(Bitmap.Config.ARGB_8888, true).also { bmp.recycle() }
-    // beta.21 (owner ID test 14.12.2026: a white/pink card came out teal): white balance on the card's own brightest
-    // tenth (its light background), so the camera's colour cast goes away; gains stay small (0.85–1.25)
+    // beta.22 (owner ID test 14.12.2026, dim yellow room light): auto levels per colour channel — the darkest 1 %
+    // goes to near black and the brightest 1 % to near white in each channel. This brightens a dim photo and removes
+    // the yellow / teal cast of the light in one step, like a print-ready scan. Gains are limited (max 2.2x).
     runCatching {
-        val sw = 160; val sh = (sw * out.height / out.width.toFloat()).toInt().coerceAtLeast(1)
+        val sw = 200; val sh = (sw * out.height / out.width.toFloat()).toInt().coerceAtLeast(1)
         val small = Bitmap.createScaledBitmap(out, sw, sh, true)
         val px = IntArray(sw * sh).also { small.getPixels(it, 0, sw, 0, 0, sw, sh) }
         if (small !== out) small.recycle()
-        val lum = px.map { ((it shr 16 and 255) * 299 + (it shr 8 and 255) * 587 + (it and 255) * 114) / 1000 }
-        val cut = lum.sorted()[(lum.size * .9).toInt().coerceAtMost(lum.size - 1)]
-        var r = 0.0; var g = 0.0; var b = 0.0; var n = 0
-        px.forEachIndexed { i, c -> if (lum[i] >= cut) { r += c shr 16 and 255; g += c shr 8 and 255; b += c and 255; n++ } }
-        if (n > 0 && cut > 90) {
-            r /= n; g /= n; b /= n
-            val top = maxOf(r, g, b)
-            val gr = (top / r).coerceIn(.85, 1.25).toFloat(); val gg = (top / g).coerceIn(.85, 1.25).toFloat(); val gb = (top / b).coerceIn(.85, 1.25).toFloat()
-            if (maxOf(gr, gg, gb) > 1.02f) {
-                val paint = android.graphics.Paint().apply { colorFilter = android.graphics.ColorMatrixColorFilter(android.graphics.ColorMatrix(floatArrayOf(
-                    gr, 0f, 0f, 0f, 0f, 0f, gg, 0f, 0f, 0f, 0f, 0f, gb, 0f, 0f, 0f, 0f, 0f, 1f, 0f))) }
-                val copy = out.copy(Bitmap.Config.ARGB_8888, false)
-                android.graphics.Canvas(out).drawBitmap(copy, 0f, 0f, paint)
-                copy.recycle()
-            }
+        fun level(shift: Int): Pair<Float, Float> {
+            val v = px.map { it shr shift and 255 }.sorted()
+            return v[(v.size * .01).toInt()].toFloat() to v[(v.size * .99).toInt().coerceAtMost(v.size - 1)].toFloat()
+        }
+        val ch = listOf(level(16), level(8), level(0))
+        val scale = FloatArray(3); val offset = FloatArray(3)
+        for (i in 0..2) {
+            val (lo, hi) = ch[i]
+            val k = (242f / (hi - lo).coerceAtLeast(40f)).coerceIn(.9f, 2.2f)
+            scale[i] = k; offset[i] = 8f - lo * k
+        }
+        if (scale.any { it > 1.03f }) {
+            val paint = android.graphics.Paint().apply { colorFilter = android.graphics.ColorMatrixColorFilter(android.graphics.ColorMatrix(floatArrayOf(
+                scale[0], 0f, 0f, 0f, offset[0], 0f, scale[1], 0f, 0f, offset[1], 0f, 0f, scale[2], 0f, offset[2], 0f, 0f, 0f, 1f, 0f))) }
+            val copy = out.copy(Bitmap.Config.ARGB_8888, false)
+            android.graphics.Canvas(out).drawBitmap(copy, 0f, 0f, paint)
+            copy.recycle()
         }
     }
     out.setHasAlpha(true)
