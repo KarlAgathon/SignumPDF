@@ -521,8 +521,18 @@ jobs:
           ID=$(grep -o '"id": *[0-9]*' rel.json | head -1 | grep -o '[0-9]*$')
           echo "release id $ID"
           for f in "checked/${{ needs.build.outputs.apk }}" checked/SHA256SUMS.txt; do
-            curl -fsS -H "$AUTH" -X POST -H "Content-Type: application/octet-stream" -T "$f" \
-              "https://uploads.github.com/repos/$REPO/releases/$ID/assets?name=$(basename "$f")" -o up.json
+            ok=0
+            for try in 1 2 3 4; do
+              if curl -fsS -H "$AUTH" -X POST -H "Content-Type: application/octet-stream" -T "$f" \
+                "https://uploads.github.com/repos/$REPO/releases/$ID/assets?name=$(basename "$f")" -o up.json; then ok=1; break; fi
+              echo "upload attempt $try failed, retrying"
+              # a broken upload can leave a half asset with the same name: remove it before the next try
+              curl -fsS -H "$AUTH" "https://api.github.com/repos/$REPO/releases/$ID/assets" > assets.json || true
+              AID=$(tr '{' '\n' < assets.json | grep "\"name\": *\"$(basename "$f")\"" | grep -o '"id": *[0-9]*' | head -1 | grep -o '[0-9]*$')
+              [ -n "$AID" ] && curl -fsS -X DELETE -H "$AUTH" "https://api.github.com/repos/$REPO/releases/assets/$AID" || true
+              sleep 20
+            done
+            [ "$ok" = 1 ] || exit 1
             grep -o '"size": *[0-9]*' up.json | head -1
           done
 
