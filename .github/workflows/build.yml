@@ -137,7 +137,7 @@ jobs:
           case "$GITHUB_REF" in
             refs/heads/codex/1.1.6-design-language-fonts) args+=(-PsignumDiagnosticsInvite=true) ;;
             refs/heads/dual-scanner-stable|refs/tags/v1.3.6) args+=(-PsignumOfflineModelAssetsDir=../offline-scan-assets) ;;
-            refs/heads/beta-*) args+=(-PsignumOfflineModelAssetsDir=../offline-scan-assets -PsignumArm64Only=true) ;;
+            refs/heads/beta-*) args+=(-PsignumOfflineModelAssetsDir=../offline-scan-assets) ;;
           esac
           set -o pipefail
           bash ./gradlew assembleRelease --no-daemon --stacktrace "${args[@]}" 2>&1 | tee assemble-log.txt
@@ -499,7 +499,7 @@ jobs:
   # KarlAgathon/SignumPDF-updates, never labelled Stable. Needs only the build job (no emulator, phone may be on USB).
   beta-delivery:
     needs: build
-    if: startsWith(github.ref_name, 'beta-') && needs.build.outputs.signed == 'yes'
+    if: startsWith(github.ref_name, 'beta-') && needs.build.outputs.signed == 'yes' && !contains(github.event.head_commit.message, '[wip]')
     runs-on: ${{ (github.event_name == 'workflow_dispatch' && inputs.runner == 'github') && 'ubuntu-latest' || fromJSON('["self-hosted","signum"]') }}
     steps:
       - name: Windows runner paths (Git Bash, Android SDK)

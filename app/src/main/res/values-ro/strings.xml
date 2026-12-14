@@ -1704,4 +1704,16 @@
     <string name="scan_already_scanned">Deja scanată (pagina %1$d) – arată pagina următoare</string>
     <string name="scan_pages_taken">Pagini scanate: %1$d</string>
     <string name="diag_sc_docaligner">DocAligner</string>
+    <string name="crop_card">Card</string>
+    <string name="crop_straighten">Îndreaptă</string>
+    <string name="scan_capture_title">Fotografiere</string>
+    <string name="scan_capture_sub">Sunet, vibrație, viteză și calitatea imaginii</string>
+    <string name="scan_sound">Sunet la declanșare</string>
+    <string name="scan_vibrate">Vibrează când o pagină este preluată</string>
+    <string name="scan_background">Finalizează paginile în fundal</string>
+    <string name="scan_background_sub">La scanarea continuă camera este imediat pregătită pentru pagina următoare</string>
+    <string name="scan_quality_title">Calitatea imaginii în PDF</string>
+    <string name="scan_quality_small">Fișier mai mic</string>
+    <string name="scan_quality_standard">Standard</string>
+    <string name="scan_quality_print">Optim pentru imprimare</string>
 </resources>

@@ -1704,4 +1704,16 @@
     <string name="scan_already_scanned">Že skenirano (stran %1$d) – pokažite naslednjo</string>
     <string name="scan_pages_taken">Skeniranih strani: %1$d</string>
     <string name="diag_sc_docaligner">DocAligner</string>
+    <string name="crop_card">Kartica</string>
+    <string name="crop_straighten">Poravnaj</string>
+    <string name="scan_capture_title">Slikanje</string>
+    <string name="scan_capture_sub">Zvok, vibriranje, hitrost in kakovost slike</string>
+    <string name="scan_sound">Zvok sprožilca</string>
+    <string name="scan_vibrate">Vibriranje, ko je stran posneta</string>
+    <string name="scan_background">Dokončaj strani v ozadju</string>
+    <string name="scan_background_sub">Pri neprekinjenem skeniranju je kamera takoj pripravljena za naslednjo stran</string>
+    <string name="scan_quality_title">Kakovost slike v PDF</string>
+    <string name="scan_quality_small">Manjša datoteka</string>
+    <string name="scan_quality_standard">Standardno</string>
+    <string name="scan_quality_print">Najboljše za tiskanje</string>
 </resources>

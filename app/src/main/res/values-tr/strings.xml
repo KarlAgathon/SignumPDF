@@ -1704,4 +1704,16 @@
     <string name="scan_already_scanned">Zaten tarandı (sayfa %1$d) – sonraki sayfayı gösterin</string>
     <string name="scan_pages_taken">Taranan sayfa: %1$d</string>
     <string name="diag_sc_docaligner">DocAligner</string>
+    <string name="crop_card">Kart</string>
+    <string name="crop_straighten">Düzelt</string>
+    <string name="scan_capture_title">Çekim</string>
+    <string name="scan_capture_sub">Ses, titreşim, hız ve görüntü kalitesi</string>
+    <string name="scan_sound">Deklanşör sesi</string>
+    <string name="scan_vibrate">Sayfa çekilince titreşim</string>
+    <string name="scan_background">Sayfaları arka planda tamamla</string>
+    <string name="scan_background_sub">Sürekli taramada kamera bir sonraki sayfa için hemen hazır olur</string>
+    <string name="scan_quality_title">PDF\'deki görüntü kalitesi</string>
+    <string name="scan_quality_small">Daha küçük dosya</string>
+    <string name="scan_quality_standard">Standart</string>
+    <string name="scan_quality_print">Baskı için en iyi</string>
 </resources>

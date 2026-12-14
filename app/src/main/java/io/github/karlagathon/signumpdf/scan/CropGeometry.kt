@@ -47,6 +47,49 @@ internal object CropGeometry {
         return FloatArray(8) { i -> q[i] + if (i%2 == 0) x else y }
     }
 
+    /**
+     * Largest axis-aligned rectangle with the given aspect ([ratio] = long side / short side) that fits inside
+     * the bounding box of [q], centred on it. Orientation follows the current crop (portrait stays portrait).
+     */
+    fun withRatio(q: FloatArray, ratio: Float, width: Int, height: Int): FloatArray {
+        if (width <= 0 || height <= 0 || ratio <= 0f) return q
+        val x0 = (0..3).minOf { q[it * 2] } * width; val x1 = (0..3).maxOf { q[it * 2] } * width
+        val y0 = (0..3).minOf { q[it * 2 + 1] } * height; val y1 = (0..3).maxOf { q[it * 2 + 1] } * height
+        val bw = x1 - x0; val bh = y1 - y0
+        if (bw <= 1f || bh <= 1f) return q
+        val r = if (bw >= bh) kotlin.math.max(ratio, 1f / ratio) else kotlin.math.min(ratio, 1f / ratio)
+        var w = bw; var h = bw / r
+        if (h > bh) { h = bh; w = bh * r }
+        val cx = (x0 + x1) / 2; val cy = (y0 + y1) / 2
+        val l = (cx - w / 2) / width; val rr = (cx + w / 2) / width
+        val t = (cy - h / 2) / height; val b = (cy + h / 2) / height
+        return floatArrayOf(l, t, rr, t, rr, b, l, b).takeIf(::valid) ?: q
+    }
+
+    /**
+     * Rotates the crop around its centre by [degrees] in picture pixels, so the flattened page comes out
+     * turned the other way (straightening a slightly tilted page). Shrinks the crop if it would leave the photo.
+     */
+    fun rotate(q: FloatArray, degrees: Float, width: Int, height: Int): FloatArray {
+        if (width <= 0 || height <= 0 || degrees == 0f) return q
+        val a = Math.toRadians(degrees.toDouble())
+        val cos = kotlin.math.cos(a).toFloat(); val sin = kotlin.math.sin(a).toFloat()
+        val cx = (0..3).map { q[it * 2] }.average().toFloat() * width
+        val cy = (0..3).map { q[it * 2 + 1] }.average().toFloat() * height
+        var scale = 1f
+        repeat(40) {
+            val out = FloatArray(8) { 0f }
+            for (k in 0..3) {
+                val x = (q[k * 2] * width - cx) * scale; val y = (q[k * 2 + 1] * height - cy) * scale
+                out[k * 2] = (cx + x * cos - y * sin) / width
+                out[k * 2 + 1] = (cy + x * sin + y * cos) / height
+            }
+            if (out.all { it in 0f..1f } && valid(out)) return out
+            scale *= 0.97f
+        }
+        return q
+    }
+
     private fun area(q: FloatArray): Float =
         abs((0..3).sumOf { k -> val n = (k + 1) % 4; (q[2*k]*q[2*n+1] - q[2*n]*q[2*k+1]).toDouble() }).toFloat() / 2
 

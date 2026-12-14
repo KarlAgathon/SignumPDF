@@ -1704,4 +1704,16 @@
     <string name="scan_already_scanned">Jo skannattu (sivu %1$d) – näytä seuraava</string>
     <string name="scan_pages_taken">Skannattuja sivuja: %1$d</string>
     <string name="diag_sc_docaligner">DocAligner</string>
+    <string name="crop_card">Kortti</string>
+    <string name="crop_straighten">Suorista</string>
+    <string name="scan_capture_title">Kuvaaminen</string>
+    <string name="scan_capture_sub">Ääni, värinä, nopeus ja kuvanlaatu</string>
+    <string name="scan_sound">Laukaisuääni</string>
+    <string name="scan_vibrate">Värinä, kun sivu on otettu</string>
+    <string name="scan_background">Viimeistele sivut taustalla</string>
+    <string name="scan_background_sub">Jatkuvassa skannauksessa kamera on heti valmis seuraavaan sivuun</string>
+    <string name="scan_quality_title">Kuvanlaatu PDF:ssä</string>
+    <string name="scan_quality_small">Pienempi tiedosto</string>
+    <string name="scan_quality_standard">Vakio</string>
+    <string name="scan_quality_print">Paras tulostukseen</string>
 </resources>

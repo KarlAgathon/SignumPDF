@@ -112,6 +112,21 @@ import kotlin.math.abs
 import kotlin.math.max
 import kotlin.math.min
 
+/** beta.26 (Settings → Scanner): shutter sound and a short vibration when a page is taken */
+private val shutterSound by lazy { runCatching { android.media.MediaActionSound().apply { load(android.media.MediaActionSound.SHUTTER_CLICK) } }.getOrNull() }
+internal fun captureFeedback(ctx: android.content.Context) {
+    if (Prefs.scanSound) runCatching { shutterSound?.play(android.media.MediaActionSound.SHUTTER_CLICK) }
+    if (Prefs.scanVibrate) runCatching {
+        val v = if (android.os.Build.VERSION.SDK_INT >= 31)
+            ctx.getSystemService(android.os.VibratorManager::class.java)?.defaultVibrator
+        else @Suppress("DEPRECATION") ctx.getSystemService(android.content.Context.VIBRATOR_SERVICE) as? android.os.Vibrator
+        if (v?.hasVibrator() == true) {
+            if (android.os.Build.VERSION.SDK_INT >= 26) v.vibrate(android.os.VibrationEffect.createOneShot(35, 120))
+            else @Suppress("DEPRECATION") v.vibrate(35)
+        }
+    }
+}
+
 internal data class CaptureOutline(val corners: FloatArray, val aspect: Float, val kind: ScanKind, val time: Long)
 
 /** beta.22 (owner: "zoom by itself like Adobe"): automatic card zoom is back; the card must still fill 55 % of the
@@ -330,6 +345,7 @@ internal fun CameraScan(
                 if (accepted.value(best, shotKind, manual, blurry, fairScan, liveOutline)) {
                     clearAutoPause()
                     capturedFlash = android.os.SystemClock.elapsedRealtime()
+                    captureFeedback(ctx)
                     if (shotKind.idDocument && !wasBack) { frontScene = capturedScene; backLooksDifferent = false }
                     if (shotKind.idDocument) { rearGate.reset(); rearState = rearGate.state }
                     if (shotKind.idDocument && wasBack) Diagnostics.scanEvent(Diagnostics.ScanEvent.REAR_CAPTURED)
@@ -731,6 +747,22 @@ internal fun CameraScan(
                             }
                             drawRoundRect(Color.White.copy(alpha = if (quad == null) 0.95f else 0.45f), Offset(l, t), androidx.compose.ui.geometry.Size(r - l, b - t), radius,
                                 style = Stroke(2.5.dp.toPx(), pathEffect = androidx.compose.ui.graphics.PathEffect.dashPathEffect(floatArrayOf(18f, 12f))))
+                            // beta.26 (mockup 1.7 passport): an open booklet — the upper page faintly above the fold, the
+                            // data page in the guide with the place of the photo, so it is clear which page goes where
+                            if (kind == ScanKind.PASSPORT && quad == null) {
+                                val pageH = b - t
+                                val top = (t - pageH * 0.55f).coerceAtLeast(oy)
+                                drawRoundRect(Color.White.copy(alpha = 0.28f), Offset(l, top), androidx.compose.ui.geometry.Size(r - l, t - top), radius,
+                                    style = Stroke(1.5.dp.toPx()))
+                                drawLine(Color.White.copy(alpha = 0.7f), Offset(l, t), Offset(r, t), 1.5.dp.toPx(),
+                                    pathEffect = androidx.compose.ui.graphics.PathEffect.dashPathEffect(floatArrayOf(10f, 8f)))
+                                val pw = (r - l) * 0.27f; val ph = pw * 1.28f
+                                drawRoundRect(Color.White.copy(alpha = 0.55f), Offset(l + (r - l) * 0.05f, t + pageH * 0.24f),
+                                    androidx.compose.ui.geometry.Size(pw, ph), androidx.compose.ui.geometry.CornerRadius(6f), style = Stroke(1.5.dp.toPx()))
+                                for (k in 0..1) drawLine(Color.White.copy(alpha = 0.45f),
+                                    Offset(l + (r - l) * 0.05f, b - pageH * (0.16f - k * 0.08f)), Offset(r - (r - l) * 0.05f, b - pageH * (0.16f - k * 0.08f)),
+                                    1.dp.toPx(), pathEffect = androidx.compose.ui.graphics.PathEffect.dashPathEffect(floatArrayOf(4f, 6f)))
+                            }
                         }
                         val q = quad ?: return@Canvas
                         val pts = (0 until 4).map { Offset(ox + q[it * 2] * cw, oy + q[it * 2 + 1] * ch) }

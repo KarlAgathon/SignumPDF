@@ -1705,4 +1705,16 @@
     <string name="scan_already_scanned">Already scanned (page %1$d) – show the next page</string>
     <string name="scan_pages_taken">%1$d pages scanned</string>
     <string name="diag_sc_docaligner">DocAligner</string>
+    <string name="crop_card">ID card</string>
+    <string name="crop_straighten">Straighten</string>
+    <string name="scan_capture_title">Taking pictures</string>
+    <string name="scan_capture_sub">Sound, vibration, speed and picture quality</string>
+    <string name="scan_sound">Shutter sound</string>
+    <string name="scan_vibrate">Vibrate when a page is taken</string>
+    <string name="scan_background">Finish pages in the background</string>
+    <string name="scan_background_sub">In continuous scanning the camera is ready for the next page at once</string>
+    <string name="scan_quality_title">Picture quality in the PDF</string>
+    <string name="scan_quality_small">Smaller file</string>
+    <string name="scan_quality_standard">Standard</string>
+    <string name="scan_quality_print">Best for printing</string>
 </resources>

@@ -1704,4 +1704,16 @@
     <string name="scan_already_scanned">Już zeskanowana (strona %1$d) – pokaż następną</string>
     <string name="scan_pages_taken">Zeskanowane strony: %1$d</string>
     <string name="diag_sc_docaligner">DocAligner</string>
+    <string name="crop_card">Karta</string>
+    <string name="crop_straighten">Wyprostuj</string>
+    <string name="scan_capture_title">Robienie zdjęć</string>
+    <string name="scan_capture_sub">Dźwięk, wibracje, szybkość i jakość obrazu</string>
+    <string name="scan_sound">Dźwięk migawki</string>
+    <string name="scan_vibrate">Wibracja po zrobieniu strony</string>
+    <string name="scan_background">Kończ strony w tle</string>
+    <string name="scan_background_sub">Przy skanowaniu ciągłym aparat od razu jest gotowy na następną stronę</string>
+    <string name="scan_quality_title">Jakość obrazu w PDF</string>
+    <string name="scan_quality_small">Mniejszy plik</string>
+    <string name="scan_quality_standard">Standardowa</string>
+    <string name="scan_quality_print">Najlepsza do druku</string>
 </resources>

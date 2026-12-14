@@ -281,6 +281,21 @@ object Prefs {
     var printDuplex: Boolean
         get() = sp.getBoolean("print_duplex", false)
         set(v) { sp.edit().putBoolean("print_duplex", v).apply() }
+    /** beta.26 (1.4.3 rest): continuous pages are finished in the background so the camera never waits */
+    var scanBackground: Boolean
+        get() = sp.getBoolean("scan_background", true)
+        set(v) { sp.edit().putBoolean("scan_background", v).apply() }
+    /** beta.26: shutter sound and a short vibration when a page is taken */
+    var scanSound: Boolean
+        get() = sp.getBoolean("scan_sound", true)
+        set(v) { sp.edit().putBoolean("scan_sound", v).apply() }
+    var scanVibrate: Boolean
+        get() = sp.getBoolean("scan_vibrate", true)
+        set(v) { sp.edit().putBoolean("scan_vibrate", v).apply() }
+    /** beta.26: quality of the page image in the PDF: 0 = smaller file, 1 = standard, 2 = best (print) */
+    var scanQuality: Int
+        get() = sp.getInt("scan_quality", 1).coerceIn(0, 2)
+        set(v) { sp.edit().putInt("scan_quality", v.coerceIn(0, 2)).apply() }
     /** redesign 1.4.3: the filter a new page of each kind starts with ("AUTO" = Signum picks) */
     fun scanStartFilter(kind: String): String = sp.getString("scan_start_filter_$kind", "AUTO") ?: "AUTO"
     fun setScanStartFilter(kind: String, filter: String) { sp.edit().putString("scan_start_filter_$kind", filter).apply() }

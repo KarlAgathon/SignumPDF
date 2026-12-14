@@ -58,6 +58,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -153,6 +154,41 @@ enum class ScanKind { DOCUMENT, CARD, BOOK, WHITEBOARD, BUSINESS, PASSPORT }
 
 /** Analyse the oriented photo independently of the live camera. The full JPEG is retained;
  * the best bounded analysis resolution is refined against its native-resolution edges. */
+/**
+ * beta.26: the work of a capture that may run after the camera has moved on — edges on the full photo (models
+ * included), the final crop, the colour rule (a page with printed colour keeps colour) and the card-shape rule.
+ * Returns the crop, the look and whether the crop should be checked by the user.
+ */
+private fun finishInBackground(source: File, kind: ScanKind, live: FloatArray, liveAspect: Float,
+                               startFilter: ScanFilter): Triple<FloatArray, ScanFilter, Boolean> {
+    val photo = io.github.karlagathon.signumpdf.scan.FairScanModel(App.appCtx).use { detectCapturedPage(source, kind, it) }
+    val liveOk = live.takeIf { io.github.karlagathon.signumpdf.scan.CaptureEdges.geometryMatches(source, liveAspect) }
+    val choice = io.github.karlagathon.signumpdf.scan.CropDecision.decide(photo.corners.takeUnless { photo.ambiguous }, liveOk)
+    val fit = choice.corners?.let { io.github.karlagathon.signumpdf.scan.CaptureEdges.fit(source, it) }
+    val crop = fit?.corners ?: liveOk ?: live
+    val uncertain = choice.uncertain || (choice.source == "live" && (fit?.supportedSides ?: 0) < 3)
+    val bwStart = startFilter == ScanFilter.DOCUMENT_BW || startFilter == ScanFilter.DOCUMENT_BW_EXPLICIT ||
+        startFilter == ScanFilter.DOCUMENT_CLEAN || startFilter == ScanFilter.BW
+    val small = PdfTools.loadBitmapOriented(source.path, 640) ?: return Triple(crop, startFilter, uncertain)
+    try {
+        val ratio = run {
+            fun d(a: Int, b: Int) = kotlin.math.hypot(((crop[a * 2] - crop[b * 2]) * small.width).toDouble(),
+                ((crop[a * 2 + 1] - crop[b * 2 + 1]) * small.height).toDouble())
+            val w = (d(0, 1) + d(3, 2)) / 2; val h = (d(0, 3) + d(1, 2)) / 2
+            maxOf(w, h) / minOf(w, h).coerceAtLeast(1.0)
+        }
+        if (ratio in 1.48..1.75) return Triple(crop, ScanFilter.AUTO, uncertain)
+        if (!bwStart) return Triple(crop, startFilter, uncertain)
+        val flat = Perspective.warp(small, crop)
+        try {
+            val px = IntArray(flat.width * flat.height).also { flat.getPixels(it, 0, flat.width, 0, 0, flat.width, flat.height) }
+            val colour = io.github.karlagathon.signumpdf.scan.ScanEnhance.hasPrintedColour(px)
+            Diagnostics.scanEvent(if (colour) Diagnostics.ScanEvent.LOOK_COLOUR_KEPT else Diagnostics.ScanEvent.LOOK_BW)
+            return Triple(crop, if (colour) ScanFilter.DOCUMENT_COLOR else startFilter, uncertain)
+        } finally { if (flat !== small) flat.recycle() }
+    } finally { small.recycle() }
+}
+
 private fun detectCapturedPage(file: File, kind: ScanKind, fairScan: io.github.karlagathon.signumpdf.scan.FairScanModel? = null): OpenCvScanner.Detection {
     val profile = OpenCvScanner.Profile.valueOf(kind.name)
     if (!OpenCvScanner.initialize()) return OpenCvScanner.Detection(null, OpenCvScanner.Quality.NO_BOUNDARY, null)
@@ -553,6 +589,10 @@ fun ScanScreen() {
     var imageExport by remember { mutableStateOf<Boolean?>(null) }
     /** next update: pages whose best picture is still a bit blurry — the review offers a retake, nothing is blocked */
     var softPages by rememberSaveable { mutableStateOf(setOf<String>()) }
+    // beta.26 (1.12): pages of a continuous scan are finished in the background, one after another
+    val backgroundScope = rememberCoroutineScope()
+    val backgroundLane = remember { Dispatchers.IO.limitedParallelism(1) }
+    var backgroundBusy by remember { mutableIntStateOf(0) }
     var doneDialog by remember { mutableStateOf(false) }
     /** next update: scanning from inside a document adds the pages to it ("Scan and add a page") */
     val addTo = remember { App.scanTarget.also { App.scanTarget = null } }
@@ -849,6 +889,52 @@ fun ScanScreen() {
             onShot = { jpeg, kind, manual, blurry, fairScan, liveOutline ->
                 val target = replacement
                 val ticket = Diagnostics.begin(Diagnostics.Operation.SIGNUM_CAPTURE)
+                // beta.26 (owner: the camera must not wait): an automatic page of a continuous document scan that the
+                // camera already outlined is added at once with that outline; edges, colour and the final crop are
+                // worked out in the background and replace the outline a moment later (unless the user changed it)
+                if (!manual && !blurry && continuous && target == null && backOf == null && kind == ScanKind.DOCUMENT &&
+                    liveOutline != null && io.github.karlagathon.signumpdf.data.Prefs.scanBackground) {
+                    val quick = runCatching {
+                        val startFilter = io.github.karlagathon.signumpdf.data.Prefs.scanStartFilter(kind.name).takeIf { it != "AUTO" }
+                            ?.let { ScanFilter.entries.firstOrNull { f -> f.name == it } } ?: ScanFilter.AUTO
+                        val source = withContext(Dispatchers.IO) {
+                            ScanSession.newFile(ctx, "internal").also { f ->
+                                f.writeDurably { out -> jpeg.inputStream().use { input -> input.copyTo(out) } }
+                            }
+                        }
+                        val provisional = ScanPage(source, crop = liveOutline.corners.copyOf(), filter = startFilter, kind = kind, recipe = 1)
+                        commit(pages + provisional, pages.size)
+                        Diagnostics.scanEvent(Diagnostics.ScanEvent.CROP_FROM_LIVE_OUTLINE)
+                        backgroundBusy++
+                        backgroundScope.launch {
+                            try {
+                                val (crop, look, uncertain) = withContext(backgroundLane) {
+                                    finishInBackground(source, kind, liveOutline.corners, liveOutline.aspect, startFilter)
+                                }
+                                val now = pages
+                                val i = now.indexOfFirst { it.file == source }
+                                if (i >= 0) {
+                                    val old = now[i]
+                                    val next = now.toMutableList().apply {
+                                        set(i, old.copy(
+                                            crop = if (old.crop.contentEquals(provisional.crop)) crop else old.crop,
+                                            filter = if (old.filter == provisional.filter) look else old.filter))
+                                    }
+                                    ScanSession.save(ctx, next.map { it.toStore() }, provider)
+                                    pages = next
+                                    if (uncertain) softPages = softPages + source.absolutePath
+                                }
+                            } catch (cancel: kotlinx.coroutines.CancellationException) { throw cancel }
+                            catch (failure: Exception) { android.util.Log.w("SignumScan", "background page failed", failure) }
+                            finally { backgroundBusy-- }
+                        }
+                        true
+                    }
+                    if (quick.isSuccess) {
+                        Diagnostics.finish(ticket, Diagnostics.Outcome.SUCCESS)
+                        return@CameraScan true
+                    }
+                }
                 var stagedFile: File? = null
                 val result = runCatching {
                     // 1.2.10: the capture decisions of 1.2.4 (owner's decision 08.12.2026)
@@ -1750,7 +1836,8 @@ internal fun writeScanPdf(snapshot: List<ScanPage>, output: File, layout: PdfToo
             paper = PdfTools.Paper.A4, orientation = PdfTools.Orientation.PORTRAIT, marginPt = 0f) else null },
         sheet = { position -> snapshot[position].takeIf { it.kind == ScanKind.CARD }?.let(::idSheetImages) }) { position ->
         val rendered = renderScanPage(snapshot[position]) ?: throw java.io.IOException()
-        Triple(rendered.bitmap, rendered.binary, 0.96f)
+        // beta.26 Settings → Scanner → Picture quality: smaller file / standard (as before) / best for printing
+        Triple(rendered.bitmap, rendered.binary, when (io.github.karlagathon.signumpdf.data.Prefs.scanQuality) { 0 -> 0.82f; 2 -> 0.99f; else -> 0.96f })
     }
 }
 
@@ -2017,6 +2104,10 @@ private fun CropScreen(p: ScanPage, onDone: (FloatArray) -> Unit, onCancel: () -
     var proportional by remember { mutableStateOf(CropGeometry.rectangular(p.crop)) }
     var box by remember { mutableStateOf(IntSize.Zero) }
     var loupe by remember { mutableStateOf(Offset.Unspecified) }
+    // 1.3.7 beta.26: locked page shapes and straightening of a tilted page
+    var straighten by remember(p.file) { mutableStateOf(false) }
+    var tilt by remember(p.file) { mutableFloatStateOf(0f) }
+    var tiltBase by remember(p.file) { mutableStateOf<FloatArray?>(null) }
     val density = LocalDensity.current
     BackHandler { onCancel() }
     Column(Modifier.fillMaxSize().background(Color.Black).windowInsetsPadding(WindowInsets.safeDrawing).testTag("scan_crop")) {
@@ -2118,6 +2209,35 @@ private fun CropScreen(p: ScanPage, onDone: (FloatArray) -> Unit, onCancel: () -
                 }
             }
         }
+        val shapeBmp = bmp
+        if (!zoomTool && shapeBmp != null) {
+            Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 14.dp, vertical = 2.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                fun shape(r: Float) {
+                    straighten = false
+                    applyCrop(CropGeometry.withRatio(q.toFloatArray(), r, shapeBmp.width, shapeBmp.height))
+                    proportional = true
+                }
+                CropChip("A4", false, "crop_a4") { shape(1.4142f) }
+                CropChip(stringResource(R.string.crop_card), false, "crop_card") { shape(85.6f / 53.98f) }
+                CropChip("Letter", false, "crop_letter") { shape(11f / 8.5f) }
+                CropChip("1:1", false, "crop_square") { shape(1f) }
+                CropChip(stringResource(R.string.crop_straighten), straighten, "crop_straighten") {
+                    straighten = !straighten; tilt = 0f; tiltBase = q.toFloatArray()
+                }
+            }
+            if (straighten) Row(Modifier.fillMaxWidth().padding(horizontal = 18.dp), verticalAlignment = Alignment.CenterVertically) {
+                Text("%+.1f°".format(java.util.Locale.ROOT, tilt), color = Color.White, fontSize = 13.sp, modifier = Modifier.width(56.dp))
+                androidx.compose.material3.Slider(value = tilt, valueRange = -15f..15f,
+                    onValueChange = { v ->
+                        tilt = v
+                        tiltBase?.let { displayCrop(CropGeometry.rotate(it, v, shapeBmp.width, shapeBmp.height)) }
+                    },
+                    onValueChangeFinished = { tiltBase?.let(::recordCrop) },
+                    colors = androidx.compose.material3.SliderDefaults.colors(thumbColor = c.accent, activeTrackColor = c.accent),
+                    modifier = Modifier.weight(1f).testTag("crop_tilt"))
+            }
+        }
         androidx.compose.material3.HorizontalDivider(Modifier.padding(horizontal = 14.dp), color = c.separator)
         Row(Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 5.dp)) {
             CropAction(Icons.Outlined.CenterFocusStrong, stringResource(R.string.scan_auto_edges),
@@ -2173,6 +2293,19 @@ private fun CropScreen(p: ScanPage, onDone: (FloatArray) -> Unit, onCancel: () -
         SButton(stringResource(R.string.apply), { onDone(q.toFloatArray()) },
             Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 12.dp).testTag("crop_apply"),
             icon = Icons.Outlined.Check, primary = true, enabled = !detectingEdges)
+    }
+}
+
+@Composable
+private fun CropChip(label: String, active: Boolean, tag: String, onClick: () -> Unit) {
+    val c = LocalSignum.current
+    Box(Modifier.heightIn(min = 40.dp).clip(RoundedCornerShape(20.dp))
+        .background(if (active) c.selectedFill else Color.White.copy(alpha = 0.08f))
+        .border(1.dp, if (active) c.accent else Color.White.copy(alpha = 0.18f), RoundedCornerShape(20.dp))
+        .clickable(role = androidx.compose.ui.semantics.Role.Button, onClick = onClick)
+        .semantics { selected = active }.testTag(tag).padding(horizontal = 14.dp, vertical = 9.dp),
+        contentAlignment = Alignment.Center) {
+        Text(label, color = if (active) c.accent else Color.White, fontSize = 13.sp, maxLines = 1)
     }
 }
 

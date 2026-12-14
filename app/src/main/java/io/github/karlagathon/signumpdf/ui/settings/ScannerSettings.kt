@@ -178,6 +178,33 @@ internal fun ScannerSettings() {
         }
     }
 
+    // beta.26 (1.4.3 rest): taking pictures — sound, vibration, background processing, picture quality
+    Card {
+        CardHead(Icons.Outlined.PhotoCamera, stringResource(R.string.scan_capture_title), stringResource(R.string.scan_capture_sub))
+        var sound by remember { mutableStateOf(Prefs.scanSound) }
+        var vibrate by remember { mutableStateOf(Prefs.scanVibrate) }
+        var background by remember { mutableStateOf(Prefs.scanBackground) }
+        ScanSwitch(stringResource(R.string.scan_sound), sound, "scan_sound") { sound = it; Prefs.scanSound = it }
+        ScanSwitch(stringResource(R.string.scan_vibrate), vibrate, "scan_vibrate") { vibrate = it; Prefs.scanVibrate = it }
+        ScanSwitch(stringResource(R.string.scan_background), background, "scan_background",
+            stringResource(R.string.scan_background_sub)) { background = it; Prefs.scanBackground = it }
+        Text(stringResource(R.string.scan_quality_title), color = c.text, fontSize = 15.sp, fontWeight = FontWeight.SemiBold,
+            modifier = Modifier.padding(top = 12.dp))
+        var quality by remember { mutableStateOf(Prefs.scanQuality) }
+        Row(Modifier.fillMaxWidth().padding(top = 8.dp).clip(RoundedCornerShape(14.dp)).background(c.surface2).padding(4.dp)) {
+            listOf(R.string.scan_quality_small, R.string.scan_quality_standard, R.string.scan_quality_print).forEachIndexed { i, l ->
+                val on = quality == i
+                Box(Modifier.weight(1f).heightIn(min = 42.dp).clip(RoundedCornerShape(11.dp))
+                    .background(if (on) Color.White else Color.Transparent)
+                    .clickable { quality = i; Prefs.scanQuality = i }.testTag("scan_quality_$i").padding(horizontal = 4.dp),
+                    contentAlignment = Alignment.Center) {
+                    Text(stringResource(l), color = if (on) Color(0xFF111111) else c.text2, fontSize = 13.sp,
+                        fontWeight = FontWeight.SemiBold, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+                }
+            }
+        }
+    }
+
     // open book: two pages / one picture / ask
     var book by remember { mutableStateOf(Prefs.scanBookChoice) }
     Card {
@@ -193,6 +220,21 @@ internal fun ScannerSettings() {
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun ScanSwitch(label: String, on: Boolean, tag: String, sub: String? = null, onChange: (Boolean) -> Unit) {
+    val c = LocalSignum.current
+    Row(Modifier.fillMaxWidth().padding(top = 8.dp).clip(RoundedCornerShape(12.dp))
+        .clickable(role = Role.Switch) { onChange(!on) }.testTag(tag).padding(vertical = 6.dp),
+        verticalAlignment = Alignment.CenterVertically) {
+        Column(Modifier.weight(1f)) {
+            Text(label, color = c.text, fontSize = 15.sp)
+            if (sub != null) Text(sub, color = c.text2, fontSize = 12.sp)
+        }
+        androidx.compose.material3.Switch(on, onChange, colors = androidx.compose.material3.SwitchDefaults.colors(
+            checkedThumbColor = Color.White, checkedTrackColor = Gold))
     }
 }
 

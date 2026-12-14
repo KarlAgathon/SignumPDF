@@ -1704,4 +1704,16 @@
     <string name="scan_already_scanned">Вече е сканирана (страница %1$d) – покажете следващата</string>
     <string name="scan_pages_taken">Сканирани страници: %1$d</string>
     <string name="diag_sc_docaligner">DocAligner</string>
+    <string name="crop_card">Карта</string>
+    <string name="crop_straighten">Изправяне</string>
+    <string name="scan_capture_title">Снимане</string>
+    <string name="scan_capture_sub">Звук, вибрация, скорост и качество на изображението</string>
+    <string name="scan_sound">Звук на затвора</string>
+    <string name="scan_vibrate">Вибрация при заснета страница</string>
+    <string name="scan_background">Обработка на страниците във фонов режим</string>
+    <string name="scan_background_sub">При непрекъснато сканиране камерата е веднага готова за следващата страница</string>
+    <string name="scan_quality_title">Качество на изображението в PDF</string>
+    <string name="scan_quality_small">По-малък файл</string>
+    <string name="scan_quality_standard">Стандартно</string>
+    <string name="scan_quality_print">Най-добро за печат</string>
 </resources>

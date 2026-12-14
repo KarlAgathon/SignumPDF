@@ -1704,4 +1704,16 @@
     <string name="scan_already_scanned">Déjà numérisée (page %1$d) – montrez la suivante</string>
     <string name="scan_pages_taken">Pages numérisées : %1$d</string>
     <string name="diag_sc_docaligner">DocAligner</string>
+    <string name="crop_card">Carte</string>
+    <string name="crop_straighten">Redresser</string>
+    <string name="scan_capture_title">Prise de vue</string>
+    <string name="scan_capture_sub">Son, vibration, vitesse et qualité d’image</string>
+    <string name="scan_sound">Son du déclencheur</string>
+    <string name="scan_vibrate">Vibrer quand une page est prise</string>
+    <string name="scan_background">Finaliser les pages en arrière-plan</string>
+    <string name="scan_background_sub">En numérisation continue, l’appareil est aussitôt prêt pour la page suivante</string>
+    <string name="scan_quality_title">Qualité d’image dans le PDF</string>
+    <string name="scan_quality_small">Fichier plus léger</string>
+    <string name="scan_quality_standard">Standard</string>
+    <string name="scan_quality_print">Idéal pour l’impression</string>
 </resources>

@@ -1704,4 +1704,16 @@
     <string name="scan_already_scanned">تم مسحها بالفعل (الصفحة %1$d) – اعرض الصفحة التالية</string>
     <string name="scan_pages_taken">الصفحات الممسوحة: %1$d</string>
     <string name="diag_sc_docaligner">DocAligner</string>
+    <string name="crop_card">بطاقة</string>
+    <string name="crop_straighten">تقويم الميل</string>
+    <string name="scan_capture_title">التصوير</string>
+    <string name="scan_capture_sub">الصوت والاهتزاز والسرعة وجودة الصورة</string>
+    <string name="scan_sound">صوت الالتقاط</string>
+    <string name="scan_vibrate">اهتزاز عند التقاط الصفحة</string>
+    <string name="scan_background">إكمال الصفحات في الخلفية</string>
+    <string name="scan_background_sub">في المسح المتواصل تكون الكاميرا جاهزة للصفحة التالية فورًا</string>
+    <string name="scan_quality_title">جودة الصورة في PDF</string>
+    <string name="scan_quality_small">ملف أصغر</string>
+    <string name="scan_quality_standard">قياسي</string>
+    <string name="scan_quality_print">الأفضل للطباعة</string>
 </resources>

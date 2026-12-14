@@ -1704,4 +1704,16 @@
     <string name="scan_already_scanned">Redan skannad (sida %1$d) – visa nästa sida</string>
     <string name="scan_pages_taken">Skannade sidor: %1$d</string>
     <string name="diag_sc_docaligner">DocAligner</string>
+    <string name="crop_card">Kort</string>
+    <string name="crop_straighten">Räta upp</string>
+    <string name="scan_capture_title">Fotografering</string>
+    <string name="scan_capture_sub">Ljud, vibration, hastighet och bildkvalitet</string>
+    <string name="scan_sound">Slutarljud</string>
+    <string name="scan_vibrate">Vibrera när en sida tas</string>
+    <string name="scan_background">Gör klart sidor i bakgrunden</string>
+    <string name="scan_background_sub">Vid löpande skanning är kameran genast redo för nästa sida</string>
+    <string name="scan_quality_title">Bildkvalitet i PDF</string>
+    <string name="scan_quality_small">Mindre fil</string>
+    <string name="scan_quality_standard">Standard</string>
+    <string name="scan_quality_print">Bäst för utskrift</string>
 </resources>

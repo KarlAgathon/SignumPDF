@@ -1704,4 +1704,16 @@
     <string name="scan_already_scanned">Schon gescannt (Seite %1$d) – nächste Seite zeigen</string>
     <string name="scan_pages_taken">Gescannte Seiten: %1$d</string>
     <string name="diag_sc_docaligner">DocAligner</string>
+    <string name="crop_card">Ausweiskarte</string>
+    <string name="crop_straighten">Begradigen</string>
+    <string name="scan_capture_title">Aufnahme</string>
+    <string name="scan_capture_sub">Ton, Vibration, Tempo und Bildqualität</string>
+    <string name="scan_sound">Auslöserton</string>
+    <string name="scan_vibrate">Vibrieren, wenn eine Seite aufgenommen ist</string>
+    <string name="scan_background">Seiten im Hintergrund fertigstellen</string>
+    <string name="scan_background_sub">Beim Serienscan ist die Kamera sofort für die nächste Seite bereit</string>
+    <string name="scan_quality_title">Bildqualität im PDF</string>
+    <string name="scan_quality_small">Kleinere Datei</string>
+    <string name="scan_quality_standard">Standard</string>
+    <string name="scan_quality_print">Beste für Druck</string>
 </resources>

@@ -1704,4 +1704,16 @@
     <string name="scan_already_scanned">Ya escaneada (página %1$d): muestra la siguiente</string>
     <string name="scan_pages_taken">Páginas escaneadas: %1$d</string>
     <string name="diag_sc_docaligner">DocAligner</string>
+    <string name="crop_card">Tarjeta</string>
+    <string name="crop_straighten">Enderezar</string>
+    <string name="scan_capture_title">Captura</string>
+    <string name="scan_capture_sub">Sonido, vibración, velocidad y calidad de imagen</string>
+    <string name="scan_sound">Sonido del obturador</string>
+    <string name="scan_vibrate">Vibrar al capturar una página</string>
+    <string name="scan_background">Terminar páginas en segundo plano</string>
+    <string name="scan_background_sub">En el escaneo continuo la cámara está lista enseguida para la siguiente página</string>
+    <string name="scan_quality_title">Calidad de imagen en el PDF</string>
+    <string name="scan_quality_small">Archivo menor</string>
+    <string name="scan_quality_standard">Estándar</string>
+    <string name="scan_quality_print">Mejor para imprimir</string>
 </resources>
