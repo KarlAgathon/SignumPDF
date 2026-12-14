@@ -5,6 +5,9 @@ import androidx.compose.foundation.border
 import androidx.compose.material.icons.outlined.ArrowDropDown
 import androidx.compose.material.icons.outlined.Restore
 import androidx.compose.ui.unit.sp
+import io.github.karlagathon.signumpdf.ui.components.goldTopLine
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
@@ -224,11 +227,12 @@ internal fun BoxScope.FloatingPalette(st: WsState, actions: DocActions, hooks: P
             .graphicsLayer { alpha = if (size == IntSize.Zero) 0f else 1f }
             .widthIn(max = maxW)
             .heightIn(max = with(density) { (areaH - 2 * margin).coerceAtLeast(1f).toDp() })
-            .clip(RoundedCornerShape(12.dp)).background(PaletteSurface).border(1.dp, c.separator, RoundedCornerShape(12.dp))
+            .clip(RoundedCornerShape(18.dp)).background(PaletteSurface).border(1.dp, c.cardOutline, RoundedCornerShape(18.dp))
+            .goldTopLine()
             .testTag("floating_palette").semantics { contentDescription = kind.name },
     ) {
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.size(48.dp).testTag("palette_handle")
+        Row(Modifier.fillMaxWidth().height(30.dp), verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.weight(1f).fillMaxHeight().testTag("palette_handle")
                 .semantics {
                     contentDescription = moveLabel
                     customActions = PalettePlacement.Edge.entries.mapIndexed { i, edge ->
@@ -258,10 +262,14 @@ internal fun BoxScope.FloatingPalette(st: WsState, actions: DocActions, hooks: P
                         onDragCancel = { dragging = null },
                     )
                 }, contentAlignment = Alignment.Center) {
-                Icon(Icons.Outlined.DragIndicator, null, tint = c.text2, modifier = Modifier.size(22.dp))
+                // beta.14: a slim grab bar (drag to move, double tap = back to its place)
+                Box(Modifier.size(width = 40.dp, height = 4.dp).clip(RoundedCornerShape(2.dp)).background(c.text2.copy(alpha = .5f)))
             }
-            Spacer(Modifier.weight(1f))
-            PaletteIcon(Icons.Outlined.ExpandLess, stringResource(R.string.palette_collapse), tag = "palette_collapse") { st.paletteCollapsed = true }
+            Box(Modifier.size(36.dp).clip(CircleShape).clickable { st.paletteCollapsed = true }
+                .semantics { contentDescription = App.str(R.string.palette_collapse) }.testTag("palette_collapse"),
+                contentAlignment = Alignment.Center) {
+                Icon(Icons.Outlined.ExpandLess, null, tint = c.text2, modifier = Modifier.size(20.dp))
+            }
         }
         Column(Modifier.verticalScroll(rememberScrollState()).padding(start = 4.dp, end = 4.dp, bottom = 4.dp)) {
             when (kind) {
@@ -301,14 +309,15 @@ private fun BoxScope.CollapsedPalette(st: WsState, areaW: Float, areaH: Float, m
     }
 }
 
-private val PaletteSurface = Color(0xFF171717)
+private val PaletteSurface = Color(0xFF18181B)
 
 /** an action: outline icon with its name under it; the name never wraps inside a word and never gets cut */
 @Composable
 private fun PaletteAction(icon: ImageVector, label: String, tag: String? = null, active: Boolean = false, enabled: Boolean = true,
                           swatch: Int? = null, onClick: () -> Unit) {
     val c = LocalSignum.current
-    val tint = when { !enabled -> c.muted; active -> c.accent; else -> c.text }
+    val danger = tag == "palette_delete"
+    val tint = when { !enabled -> c.muted; danger -> Color(0xFFFF6B6B); active -> c.accent; else -> c.text }
     Column(
         Modifier.sizeIn(minWidth = 56.dp, minHeight = 56.dp).clip(RoundedCornerShape(10.dp))
             .then(if (active) Modifier.background(c.selectedFill) else Modifier)
@@ -318,7 +327,10 @@ private fun PaletteAction(icon: ImageVector, label: String, tag: String? = null,
             .padding(horizontal = 6.dp, vertical = 5.dp),
         horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center,
     ) {
-        Icon(icon, null, tint = tint, modifier = Modifier.size(22.dp))
+        // beta.14: the icon sits in a soft rounded square (style v2), red for removing
+        Box(Modifier.size(40.dp).clip(RoundedCornerShape(12.dp))
+            .background(if (danger) Color(0x33E5484D) else if (active) c.accent.copy(alpha = .18f) else Color(0xFF232326)),
+            contentAlignment = Alignment.Center) { Icon(icon, null, tint = tint, modifier = Modifier.size(21.dp)) }
         if (swatch != null) Box(Modifier.padding(top = 2.dp).size(18.dp, 3.dp).clip(RoundedCornerShape(2.dp)).background(Color(swatch)))
         Text(label, color = tint, style = MaterialTheme.typography.labelSmall, maxLines = 1, softWrap = false,
             overflow = TextOverflow.Visible, modifier = Modifier.padding(top = 2.dp))
@@ -364,7 +376,8 @@ private fun EndButtons(done: Boolean, onCancel: () -> Unit, onDone: () -> Unit) 
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End, verticalAlignment = Alignment.CenterVertically) {
         PaletteIcon(Icons.Outlined.Close, stringResource(R.string.cancel), tag = "palette_cancel", onClick = onCancel)
         Spacer(Modifier.width(6.dp))
-        Box(Modifier.size(48.dp).clip(RoundedCornerShape(10.dp)).background(if (done) c.accent else c.separator)
+        Box(Modifier.size(width = 64.dp, height = 44.dp).clip(RoundedCornerShape(22.dp))
+            .then(if (done) Modifier.background(io.github.karlagathon.signumpdf.ui.components.GoldGradient) else Modifier.background(c.separator))
             .clickable(enabled = done, role = Role.Button, onClick = onDone)
             .semantics { contentDescription = App.str(R.string.done) }.testTag("palette_done"), contentAlignment = Alignment.Center) {
             Icon(Icons.Outlined.Check, null, tint = if (done) Color(0xFF090909) else c.muted, modifier = Modifier.size(22.dp))

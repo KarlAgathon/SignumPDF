@@ -422,6 +422,26 @@ fun WorkspaceDialogs(st: WsState, a: DocActions, list: LazyListState, scope: Cor
             var sizeInput by rememberSaveable(d) { mutableStateOf(points.format(size.toDouble())) }
             val validSize = parseDocumentFontSize(sizeInput) != null
             val face = remember(ctx, familyId, bold, italic) { documentTypeface(ctx, familyId, bold, italic) }
+            // 1.3.7 beta.14 (owner 14.12.2026: "nije moderno, da vidimo na dokumentu odmah"): new text no longer opens a
+            // full-screen form — it starts at once with the remembered format; the text is typed on the page and
+            // formatted live in the floating text menu (font, size, colour, B / I / U).
+            if (ex == null) {
+                LaunchedEffect(d) {
+                    if (s.info?.canModify != true) { st.dialog = Dlg.Restricted; return@LaunchedEffect }
+                    if (!a.redactionGate()) { st.dialog = null; return@LaunchedEffect }
+                    val style = NewTextStyle(last.familyId, last.size, last.bold, last.italic, last.color, underline = last.underline)
+                    st.dialog = null
+                    st.mode = WsMode.EDIT
+                    st.tool = Tool.TEXT
+                    st.selected = null
+                    if (d.page >= 0) st.startNewText(d.page, d.x, d.y, style, d.dateHint)
+                    else {
+                        st.newTextStyle = style
+                        App.toast(App.str(R.string.tap_to_place))
+                    }
+                }
+                return
+            }
             SignumDialog(stringResource(if (ex == null) R.string.add_text else R.string.edit_text), dismiss,
                 stringResource(if (ex == null) R.string.lock_continue else R.string.ok), {
                 if (!validSize || face == null) return@SignumDialog
