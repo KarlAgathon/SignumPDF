@@ -258,3 +258,14 @@ Translation (ML Kit) stays. Cloud keys (Gemini/ChatGPT) removed in any case.
 
 ## 1.18 Watermark — owner 14.12.2026
 - Live preview on the page; text or user image; colour, size, opacity, rotation, position; pages by numbers/ranges.
+
+## 1.12 Scan quality — analysis of owner test shots 14.12.2026 (images kept local only)
+Causes found in code:
+- ID sheet: renderIdSheet draws the card onto an A4 bitmap 2339 px high (~200 dpi) → card is only ~675 px wide; sides capped at 2000 px. Adobe keeps ~300+ dpi. Fix: ID sheet ≥ 300 dpi (3508 px), sides full resolution.
+- Review preview capped at 2000 px (ScanScreen ~1079) → zoom looks soft. Fix: tiled/region decoding at full res when zoomed.
+- Auto capture needs goodQuality && !ambiguous && gate.ready; the hint falls back to "Hold still and let the camera focus" for every other reason (misleading). Visible outline (live detector) can exist while trusted quad is null → "No page found yet" with corners on the page. Fix: one detector decides; when corners are stable ~300 ms → capture; hint names the real reason.
+- Card back prompt shows "Turn the card over" without a card in view: OK, but must not capture/skip until a card appears.
+- Wrong quad on forms (header box instead of paper): prefer the largest page-like quad / FairScan mask.
+- Whiteness: Adobe output has white paper + black text; Signum stays grey/beige → new "Document clean" pipeline: illumination flattening, white balance to paper, adaptive contrast, unsharp mask, punch-hole removal.
+- Filter sheet thumbnails too small/blurry, two labels cut off → bigger live thumbnails in the 1.8 strip.
+- Optional 3-frame merge (align + median) for low light / "super scan".
