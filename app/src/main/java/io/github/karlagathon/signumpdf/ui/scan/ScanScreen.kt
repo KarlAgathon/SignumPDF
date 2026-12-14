@@ -909,7 +909,7 @@ fun ScanScreen() {
                         ?: ScanFilter.AUTO
                     val accepted = withContext(Dispatchers.IO) {
                         val refined = reviewedCrop ?: cropChoice.corners?.let { edges ->
-                            if (kind.idDocument || kind == ScanKind.BUSINESS) CropGeometry.expand(edges, 1.012f) else edges
+                            if (kind.idDocument || kind == ScanKind.BUSINESS) CropGeometry.expand(edges, 1.025f) else edges   // beta.22: card edges were cut by a hair
                         } ?: Perspective.FULL.copyOf()
                         val source = ScanSession.newFile(ctx, "internal")
                         stagedFile = source

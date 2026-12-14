@@ -114,7 +114,9 @@ import kotlin.math.min
 
 internal data class CaptureOutline(val corners: FloatArray, val aspect: Float, val kind: ScanKind, val time: Long)
 
-private const val DIGITAL_CARD_ZOOM = false
+/** beta.22 (owner: "zoom by itself like Adobe"): automatic card zoom is back; the card must still fill 55 % of the
+ * (zoomed) frame, so the phone is also brought a little closer and the sensor delivers real detail */
+private const val DIGITAL_CARD_ZOOM = true
 
 /**
  * Signum's own scanner camera: live page-edge detection, auto capture when the picture is steady, modes
@@ -542,7 +544,7 @@ internal fun CameraScan(
                                                 val bottom = (0..3).maxOf { q[it * 2 + 1] }
                                                 // 1.3.7 beta.2: zoom so the card fills ~62 % of the frame width (up to 2x),
                                                 // the sensor then delivers more real detail on the card (Adobe-like sharpness)
-                                                val target = minOf(2f, zoom.maxZoomRatio, .62f / (right - left).coerceAtLeast(.05f))
+                                                val target = minOf(2f, zoom.maxZoomRatio, .70f / (right - left).coerceAtLeast(.05f))
                                                 if (right - left < .45f && left > .12f && right < .88f && top > .12f && bottom < .88f &&
                                                     zoom.zoomRatio < 1.05f && target >= 1.15f) {
                                                     cardZoomApplied = true
