@@ -250,6 +250,23 @@ jobs:
           mkdir -p /c/SIGNUM-evidence/run-${{ github.run_number }}/build
           cp -r dist/. /c/SIGNUM-evidence/run-${{ github.run_number }}/build/ && rm -f /c/SIGNUM-evidence/run-${{ github.run_number }}/build/*.apk
 
+      - name: Publish late failure evidence
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          rm -rf "$RUNNER_TEMP/late" && mkdir -p "$RUNNER_TEMP/late"
+          cp dist/*.txt "$RUNNER_TEMP/late/" 2>/dev/null || true
+          ls -la offline-scan-assets/models > "$RUNNER_TEMP/late/MODELS.txt" 2>&1 || true
+          APK=$(ls app/build/outputs/apk/release/*.apk 2>/dev/null | head -1)
+          [ -n "$APK" ] && python3 tools/verify_scanner_abi.py "$APK" > "$RUNNER_TEMP/late/ABI-RECHECK.txt" 2>&1 || true
+          [ -n "$APK" ] && unzip -l "$APK" | grep -E "lib/|assets/models" > "$RUNNER_TEMP/late/APK-LIBS.txt" 2>&1 || true
+          cd "$RUNNER_TEMP/late"
+          echo "late failure run ${{ github.run_number }} commit ${{ github.sha }}" > RUN.txt
+          git init -q -b log && git add -A
+          git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm "late evidence run ${{ github.run_number }}"
+          git push -qf "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git" "log:refs/heads/ci-evidence/${{ github.ref_name }}-buildlog"
+
       - name: Fail job if tests failed
         if: steps.tests.outcome != 'success'
         run: exit 1

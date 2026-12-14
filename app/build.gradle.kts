@@ -117,7 +117,7 @@ dependencies {
     }
     implementation("com.google.ai.edge.litert:litert:1.4.1")
     // 1.3.7 beta.23: ONNX Runtime (MIT) for the DocAligner corner model (OpenCV DNN cannot load its Einsum layers)
-    implementation("com.microsoft.onnxruntime:onnxruntime-android:1.20.0")
+    implementation("com.microsoft.onnxruntime:onnxruntime-android:1.22.0")
     val camerax = "1.4.1"
     implementation("androidx.camera:camera-core:$camerax")
     implementation("androidx.camera:camera-camera2:$camerax")
