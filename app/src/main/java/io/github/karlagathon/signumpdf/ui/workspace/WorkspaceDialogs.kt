@@ -1136,9 +1136,9 @@ fun WorkspaceDialogs(st: WsState, a: DocActions, list: LazyListState, scope: Cor
             }
             // 1.3.7 beta.8 (redesign 1.18): live preview on a page and which pages get the watermark
             val count = s.geoms.size
-            var pick by remember { mutableStateOf(io.github.karlagathon.signumpdf.pdf.PrintLayout.Pick.ALL) }
+            var wmPick by remember { mutableStateOf(io.github.karlagathon.signumpdf.pdf.PrintLayout.Pick.ALL) }
             var range by remember { mutableStateOf("1-$count") }
-            val chosen = io.github.karlagathon.signumpdf.pdf.PrintLayout.pages(pick, count, list.firstVisibleItemIndex, range)
+            val chosen = io.github.karlagathon.signumpdf.pdf.PrintLayout.pages(wmPick, count, list.firstVisibleItemIndex, range)
             val previewImg = remember(image) { image?.let { runCatching { PdfTools.loadBitmapOriented(it.absolutePath, 600) }.getOrNull() } }
             SignumDialog(stringResource(R.string.watermark), dismiss, stringResource(R.string.apply), {
                 val pages = chosen ?: return@SignumDialog
@@ -1178,10 +1178,10 @@ fun WorkspaceDialogs(st: WsState, a: DocActions, list: LazyListState, scope: Cor
                         io.github.karlagathon.signumpdf.pdf.PrintLayout.Pick.ODD to stringResource(R.string.print_odd),
                         io.github.karlagathon.signumpdf.pdf.PrintLayout.Pick.EVEN to stringResource(R.string.print_even),
                         io.github.karlagathon.signumpdf.pdf.PrintLayout.Pick.RANGE to stringResource(R.string.print_range)).forEach { (p, l) ->
-                        io.github.karlagathon.signumpdf.ui.scan.SaveChip(l, pick == p, tag = "wm_pick_${p.name.lowercase()}") { pick = p }
+                        io.github.karlagathon.signumpdf.ui.scan.SaveChip(l, wmPick == p, tag = "wm_pick_${p.name.lowercase()}") { wmPick = p }
                     }
                 }
-                if (pick == io.github.karlagathon.signumpdf.pdf.PrintLayout.Pick.RANGE)
+                if (wmPick == io.github.karlagathon.signumpdf.pdf.PrintLayout.Pick.RANGE)
                     STextField(range, { range = it }, stringResource(R.string.print_range_hint), isError = chosen == null)
                 Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     listOf("DejaVuSans" to "Sans", "DejaVuSans-Bold" to "Sans Bold", "DejaVuSerif" to "Serif", "DejaVuSerif-Bold" to "Serif Bold", "DejaVuSansMono" to "Mono")
