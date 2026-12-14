@@ -126,7 +126,7 @@ jobs:
         run: bash tools/test_archive_validation.sh
 
       - name: Stage weights for authorized builds
-        if: github.ref == 'refs/heads/dual-scanner-stable' || github.ref == 'refs/tags/v1.3.6' || github.ref == 'refs/tags/v1.3.7' || startsWith(github.ref, 'refs/heads/beta-')
+        if: github.ref == 'refs/heads/dual-scanner-stable' || github.ref == 'refs/tags/v1.3.6' || github.ref == 'refs/tags/v1.3.7' || github.ref == 'refs/heads/rc-1.3.7' || startsWith(github.ref, 'refs/heads/beta-')
         run: bash tools/scanner_ai/stage_offline_models.sh offline-scan-assets
 
       - name: Assemble release
@@ -136,7 +136,7 @@ jobs:
           args=()
           case "$GITHUB_REF" in
             refs/heads/codex/1.1.6-design-language-fonts) args+=(-PsignumDiagnosticsInvite=true) ;;
-            refs/heads/dual-scanner-stable|refs/tags/v1.3.6|refs/tags/v1.3.7) args+=(-PsignumOfflineModelAssetsDir=../offline-scan-assets) ;;
+            refs/heads/dual-scanner-stable|refs/tags/v1.3.6|refs/tags/v1.3.7|refs/heads/rc-1.3.7) args+=(-PsignumOfflineModelAssetsDir=../offline-scan-assets) ;;
             refs/heads/beta-*) args+=(-PsignumOfflineModelAssetsDir=../offline-scan-assets) ;;
           esac
           set -o pipefail
@@ -461,7 +461,7 @@ jobs:
       - name: Build test APKs
         run: |
           args=()
-          if [[ "$GITHUB_REF" == refs/heads/dual-scanner-stable || "$GITHUB_REF" == refs/tags/v1.3.6 ]]; then
+          if [[ "$GITHUB_REF" == refs/heads/dual-scanner-stable || "$GITHUB_REF" == refs/tags/v1.3.6 || "$GITHUB_REF" == refs/tags/v1.3.7 || "$GITHUB_REF" == refs/heads/rc-1.3.7 ]]; then
             args+=(-PsignumOfflineModelAssetsDir=../offline-scan-assets)
           fi
           bash ./gradlew assembleDebug assembleDebugAndroidTest --no-daemon --stacktrace --max-workers=2 -PsignumEmulatorTarget=true "${args[@]}"
