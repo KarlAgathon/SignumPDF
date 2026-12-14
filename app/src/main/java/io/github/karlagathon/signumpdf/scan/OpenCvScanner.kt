@@ -597,9 +597,14 @@ internal object OpenCvScanner {
         fun paperOf(plane: Mat): Mat {
             // beta.21 (owner test 14.12.2026, bank letter): bold headlines are ~30 px thick at full size; the old
             // 1/180 max filter left them in the paper level, which made bright / orange halos round the letters
-            val stroke = ((min(plane.rows(), plane.cols()) / 80).coerceIn(5, 41) or 1).toDouble()
+            val stroke = ((min(plane.rows(), plane.cols()) / 80).coerceIn(5, 31) or 1).toDouble()
+            // beta.22 (owner dim-light test 14.12.2026: grey blotches on the page): a big max filter on a noisy, dim
+            // photo picks up noise peaks, so the paper level came out too high and the paper too grey. A 5 x 5 median
+            // first removes the sensor noise (tested on the owner's photo: paper median 226 -> 240).
+            val quiet = m.mat()
+            Imgproc.medianBlur(plane, quiet, 5)
             val noText = m.mat()
-            Imgproc.dilate(plane, noText, m.keep(Imgproc.getStructuringElement(Imgproc.MORPH_RECT, Size(stroke, stroke))))
+            Imgproc.dilate(quiet, noText, m.keep(Imgproc.getStructuringElement(Imgproc.MORPH_RECT, Size(stroke, stroke))))
             val reduced = m.mat()
             Imgproc.resize(noText,reduced,Size(max(1,plane.cols()/16).toDouble(),max(1,plane.rows()/16).toDouble()),0.0,0.0,Imgproc.INTER_AREA)
             Imgproc.morphologyEx(reduced,reduced,Imgproc.MORPH_CLOSE,small3)
@@ -684,7 +689,7 @@ internal object OpenCvScanner {
         img.convertTo(img, -1, gain, -black * gain)
         if (!card) {
             val lut = m.keep(Mat(1, 256, CvType.CV_8U))
-            lut.put(0, 0, ByteArray(256) { i -> (255.0 * Math.pow(i / 255.0, 1.2)).roundToInt().coerceIn(0, 255).toByte() })
+            lut.put(0, 0, ByteArray(256) { i -> (255.0 * Math.pow(i / 255.0, 1.08)).roundToInt().coerceIn(0, 255).toByte() })
             Core.LUT(img, lut, img)
         }
         if (!sharpen && card) return
