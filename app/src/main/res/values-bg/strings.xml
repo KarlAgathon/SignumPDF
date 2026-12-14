@@ -1818,4 +1818,11 @@
     <string name="cr_scan_sub">Хартия в PDF с камерата</string>
     <string name="cr_text_sub">Въведете или поставете текст</string>
     <string name="cr_font_size">Размер на шрифта (pt)</string>
+    <string name="ai_nano_dl_title">Изтегляне на модела за резюме?</string>
+    <string name="ai_nano_dl_text">Gemini Nano още го няма на този телефон. Google го изтегля веднъж през интернет (голям файл, препоръчва се Wi‑Fi). Документите ви никога не напускат телефона.</string>
+    <string name="ai_nano_dl_go">Изтегли модела</string>
+    <string name="ai_nano_downloading">Моделът се изтегля…</string>
+    <string name="ai_nano_dl_pct">Изтегляне… %1$d%%</string>
+    <string name="ai_nano_dl_failed">Моделът не можа да се изтегли. Проверете интернет връзката и опитайте отново.</string>
+    <string name="ai_nano_unsupported_a">Този телефон не поддържа Gemini Nano – използвайте A (офлайн)</string>
 </resources>

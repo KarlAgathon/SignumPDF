@@ -1818,4 +1818,11 @@
     <string name="cr_scan_sub">Hârtie în PDF cu camera</string>
     <string name="cr_text_sub">Scrie sau lipește text</string>
     <string name="cr_font_size">Mărimea textului (pt)</string>
+    <string name="ai_nano_dl_title">Descarci modelul pentru rezumat?</string>
+    <string name="ai_nano_dl_text">Gemini Nano nu este încă pe acest telefon. Google îl descarcă o singură dată de pe internet (fișier mare, recomandat Wi‑Fi). Documentele tale nu părăsesc niciodată telefonul.</string>
+    <string name="ai_nano_dl_go">Descarcă modelul</string>
+    <string name="ai_nano_downloading">Se descarcă modelul…</string>
+    <string name="ai_nano_dl_pct">Se descarcă… %1$d%%</string>
+    <string name="ai_nano_dl_failed">Modelul nu a putut fi descărcat. Verifică internetul și încearcă din nou.</string>
+    <string name="ai_nano_unsupported_a">Acest telefon nu acceptă Gemini Nano – folosește A (offline)</string>
 </resources>

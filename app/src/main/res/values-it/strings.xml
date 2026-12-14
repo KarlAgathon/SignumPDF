@@ -1818,4 +1818,11 @@
     <string name="cr_scan_sub">Carta in PDF con la fotocamera</string>
     <string name="cr_text_sub">Scrivi o incolla il testo</string>
     <string name="cr_font_size">Dimensione del testo (pt)</string>
+    <string name="ai_nano_dl_title">Scaricare il modello per i riassunti?</string>
+    <string name="ai_nano_dl_text">Gemini Nano non è ancora su questo telefono. Google lo scarica una volta da internet (file grande, consigliato il Wi‑Fi). I tuoi documenti non lasciano mai il telefono.</string>
+    <string name="ai_nano_dl_go">Scarica modello</string>
+    <string name="ai_nano_downloading">Download del modello…</string>
+    <string name="ai_nano_dl_pct">Download… %1$d%%</string>
+    <string name="ai_nano_dl_failed">Impossibile scaricare il modello. Controlla la connessione e riprova.</string>
+    <string name="ai_nano_unsupported_a">Questo telefono non supporta Gemini Nano: usa A (offline)</string>
 </resources>

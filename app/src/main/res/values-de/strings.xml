@@ -1818,4 +1818,11 @@
     <string name="cr_scan_sub">Papier mit der Kamera als PDF</string>
     <string name="cr_text_sub">Text eingeben oder einfügen</string>
     <string name="cr_font_size">Schriftgröße (pt)</string>
+    <string name="ai_nano_dl_title">Modell für Zusammenfassungen herunterladen?</string>
+    <string name="ai_nano_dl_text">Gemini Nano ist noch nicht auf diesem Handy. Google lädt es einmalig aus dem Internet (große Datei, WLAN empfohlen). Deine Dokumente verlassen das Handy nie.</string>
+    <string name="ai_nano_dl_go">Modell herunterladen</string>
+    <string name="ai_nano_downloading">Modell wird geladen…</string>
+    <string name="ai_nano_dl_pct">Wird geladen… %1$d%%</string>
+    <string name="ai_nano_dl_failed">Das Modell konnte nicht geladen werden. Prüfe die Internetverbindung und versuche es erneut.</string>
+    <string name="ai_nano_unsupported_a">Dieses Handy unterstützt Gemini Nano nicht – nutze A (offline)</string>
 </resources>

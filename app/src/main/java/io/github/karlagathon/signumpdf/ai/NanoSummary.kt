@@ -40,19 +40,34 @@ object NanoSummary {
         }.getOrDefault(Status.Unsupported)
     }
 
+    /**
+     * Downloads the model through Google AICore, only after the user agreed. [progress] gets 0..100, or -1 while
+     * the size is not known yet.
+     */
+    suspend fun download(ctx: Context, progress: (Int) -> Unit = {}) {
+        val c = client(ctx)
+        try {
+            var total = 0L
+            suspendCancellableCoroutine { cont ->
+                c.downloadFeature(object : DownloadCallback {
+                    override fun onDownloadStarted(bytesToDownload: Long) { total = bytesToDownload; progress(if (total > 0) 0 else -1) }
+                    override fun onDownloadProgress(totalBytesDownloaded: Long) {
+                        progress(if (total > 0) ((totalBytesDownloaded * 100) / total).toInt().coerceIn(0, 100) else -1)
+                    }
+                    override fun onDownloadCompleted() { progress(100); if (cont.isActive) cont.resume(Unit) }
+                    override fun onDownloadFailed(e: GenAiException) { if (cont.isActive) cont.resumeWith(Result.failure(e)) }
+                })
+            }
+        } finally { c.close() }
+    }
+
     suspend fun summarize(ctx: Context, text: String): String {
         val c = client(ctx)
         try {
             val st = withContext(Dispatchers.IO) { c.checkFeatureStatus().get() }
             if (st == FeatureStatus.UNAVAILABLE) error("unsupported")
-            if (st != FeatureStatus.AVAILABLE) suspendCancellableCoroutine { cont ->
-                c.downloadFeature(object : DownloadCallback {
-                    override fun onDownloadStarted(bytesToDownload: Long) {}
-                    override fun onDownloadProgress(totalBytesDownloaded: Long) {}
-                    override fun onDownloadCompleted() { if (cont.isActive) cont.resume(Unit) }
-                    override fun onDownloadFailed(e: GenAiException) { if (cont.isActive) cont.resumeWith(Result.failure(e)) }
-                })
-            }
+            // beta.28 (owner 15.12.2026): never a silent download in the middle of a summary; the user is asked first
+            if (st != FeatureStatus.AVAILABLE) error("needs download")
             // the model accepts about 4000 tokens: keep the beginning of the document
             val input = text.split(Regex("\\s+")).take(2800).joinToString(" ")
             return withContext(Dispatchers.IO) { c.runInference(SummarizationRequest.builder(input).build()).get().summary }

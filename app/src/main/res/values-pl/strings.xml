@@ -1818,4 +1818,11 @@
     <string name="cr_scan_sub">Papier do PDF aparatem</string>
     <string name="cr_text_sub">Wpisz lub wklej tekst</string>
     <string name="cr_font_size">Rozmiar tekstu (pt)</string>
+    <string name="ai_nano_dl_title">Pobrać model podsumowań?</string>
+    <string name="ai_nano_dl_text">Gemini Nano nie ma jeszcze na tym telefonie. Google pobiera go raz przez internet (duży plik, zalecane Wi‑Fi). Twoje dokumenty nigdy nie opuszczają telefonu.</string>
+    <string name="ai_nano_dl_go">Pobierz model</string>
+    <string name="ai_nano_downloading">Pobieranie modelu…</string>
+    <string name="ai_nano_dl_pct">Pobieranie… %1$d%%</string>
+    <string name="ai_nano_dl_failed">Nie udało się pobrać modelu. Sprawdź połączenie z internetem i spróbuj ponownie.</string>
+    <string name="ai_nano_unsupported_a">Ten telefon nie obsługuje Gemini Nano – użyj A (offline)</string>
 </resources>

@@ -1818,4 +1818,11 @@
     <string name="cr_scan_sub">Papper till PDF med kameran</string>
     <string name="cr_text_sub">Skriv eller klistra in text</string>
     <string name="cr_font_size">Textstorlek (pt)</string>
+    <string name="ai_nano_dl_title">Ladda ned modellen för sammanfattningar?</string>
+    <string name="ai_nano_dl_text">Gemini Nano finns inte på telefonen än. Google laddar ned den en gång via internet (stor fil, Wi‑Fi rekommenderas). Dina dokument lämnar aldrig telefonen.</string>
+    <string name="ai_nano_dl_go">Ladda ned modell</string>
+    <string name="ai_nano_downloading">Laddar ned modellen…</string>
+    <string name="ai_nano_dl_pct">Laddar ned… %1$d%%</string>
+    <string name="ai_nano_dl_failed">Modellen kunde inte laddas ned. Kontrollera internetanslutningen och försök igen.</string>
+    <string name="ai_nano_unsupported_a">Telefonen stöder inte Gemini Nano – använd A (offline)</string>
 </resources>

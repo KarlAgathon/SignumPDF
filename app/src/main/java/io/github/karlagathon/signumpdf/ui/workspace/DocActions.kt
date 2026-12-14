@@ -1179,6 +1179,10 @@ class DocActions(val st: WsState, val ctx: Context) {
         if (mode == 2 && Prefs.aiKey.isBlank()) { App.info = App.str(R.string.ai_no_key); return }
         if (mode == 2 && !confirmedCloud) { st.dialog = Dlg.CloudConfirm; return }
         App.launchBusy(App.str(R.string.summarizing)) {
+            // beta.28: the Nano model is offered for download (internet, once) instead of being fetched silently
+            if (mode == 1 && io.github.karlagathon.signumpdf.ai.NanoSummary.status(ctx) == io.github.karlagathon.signumpdf.ai.NanoSummary.Status.Download) {
+                st.dialog = Dlg.NanoDownload; return@launchBusy
+            }
             val text = pageTexts().joinToString("\n\n")
             if (text.isBlank()) { App.info = App.str(R.string.summary_no_text); return@launchBusy }
             s.requireReadableOutput()
@@ -1195,6 +1199,15 @@ class DocActions(val st: WsState, val ctx: Context) {
                 App.toast(App.str(if (mode == 1) R.string.ai_nano_failed else R.string.ai_cloud_failed) + (e.message?.let { " ($it)" } ?: ""))
                 st.dialog = Dlg.Summary(fallback, 0)
             }
+        }
+    }
+
+    /** The user agreed: download Gemini Nano once (Google AICore, internet), then summarize. */
+    fun downloadNanoAndSummarize() {
+        App.launchBusy(App.str(R.string.ai_nano_downloading)) {
+            val r = runCatching { io.github.karlagathon.signumpdf.ai.NanoSummary.download(ctx) }
+            r.onSuccess { App.toast(App.str(R.string.ai_nano_ready)); summary() }
+                .onFailure { App.info = App.str(R.string.ai_nano_dl_failed) }
         }
     }
 

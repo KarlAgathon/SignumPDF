@@ -148,6 +148,7 @@ sealed interface Dlg {
     data object Thumbs : Dlg
     data class Bookmark(val page: Int) : Dlg
     data object CloudConfirm : Dlg
+    data object NanoDownload : Dlg
     data class Summary(val text: String, val mode: Int) : Dlg
     data class Translated(val src: String, val text: String, val from: io.github.karlagathon.signumpdf.ai.Translate.Lang, val to: io.github.karlagathon.signumpdf.ai.Translate.Lang) : Dlg
     data class TranslatePick(val text: String) : Dlg

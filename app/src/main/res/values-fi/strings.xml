@@ -1818,4 +1818,11 @@
     <string name="cr_scan_sub">Paperi PDF:ksi kameralla</string>
     <string name="cr_text_sub">Kirjoita tai liitä teksti</string>
     <string name="cr_font_size">Fonttikoko (pt)</string>
+    <string name="ai_nano_dl_title">Ladataanko tiivistelmämalli?</string>
+    <string name="ai_nano_dl_text">Gemini Nano ei ole vielä tässä puhelimessa. Google lataa sen kerran internetistä (suuri tiedosto, Wi‑Fi suositeltu). Asiakirjasi eivät koskaan poistu puhelimesta.</string>
+    <string name="ai_nano_dl_go">Lataa malli</string>
+    <string name="ai_nano_downloading">Ladataan mallia…</string>
+    <string name="ai_nano_dl_pct">Ladataan… %1$d%%</string>
+    <string name="ai_nano_dl_failed">Mallia ei voitu ladata. Tarkista internetyhteys ja yritä uudelleen.</string>
+    <string name="ai_nano_unsupported_a">Tämä puhelin ei tue Gemini Nanoa – käytä A:ta (offline)</string>
 </resources>

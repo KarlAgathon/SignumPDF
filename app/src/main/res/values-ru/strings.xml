@@ -1818,4 +1818,11 @@
     <string name="cr_scan_sub">Бумага в PDF камерой</string>
     <string name="cr_text_sub">Введите или вставьте текст</string>
     <string name="cr_font_size">Размер шрифта (pt)</string>
+    <string name="ai_nano_dl_title">Скачать модель для кратких изложений?</string>
+    <string name="ai_nano_dl_text">Gemini Nano ещё нет на этом телефоне. Google скачает её один раз через интернет (большой файл, рекомендуется Wi‑Fi). Ваши документы никогда не покидают телефон.</string>
+    <string name="ai_nano_dl_go">Скачать модель</string>
+    <string name="ai_nano_downloading">Скачивание модели…</string>
+    <string name="ai_nano_dl_pct">Скачивание… %1$d%%</string>
+    <string name="ai_nano_dl_failed">Не удалось скачать модель. Проверьте подключение к интернету и повторите попытку.</string>
+    <string name="ai_nano_unsupported_a">Этот телефон не поддерживает Gemini Nano – используйте A (офлайн)</string>
 </resources>

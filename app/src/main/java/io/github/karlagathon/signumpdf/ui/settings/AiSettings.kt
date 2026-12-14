@@ -40,11 +40,27 @@ fun AiSettings() {
         io.github.karlagathon.signumpdf.ui.components.SSelect(stringResource(modes[mode]), modes.mapIndexed { i, l ->
             io.github.karlagathon.signumpdf.ui.components.SelectEntry(ctx.getString(l), i == mode) { mode = i; Prefs.aiMode = i } }, Modifier.fillMaxWidth())
         Hint(stringResource(listOf(R.string.ai_mode_a_sub, R.string.ai_mode_b_sub)[mode]))
-        if (mode == 1) SButton(stringResource(R.string.ai_check_device), {
-            scope.launch {
-                val st = NanoSummary.status(ctx)
-                App.toast(App.str(when (st) { NanoSummary.Status.Ready -> R.string.ai_nano_ready; NanoSummary.Status.Download -> R.string.ai_nano_download; else -> R.string.ai_nano_unsupported }))
-            }
-        }, Modifier.fillMaxWidth())
+        // beta.28 (owner 15.12.2026): show the state and offer the download (internet, once) right here
+        var nano by remember { mutableStateOf<NanoSummary.Status?>(null) }
+        var pct by remember { mutableStateOf<Int?>(null) }
+        if (mode == 1) {
+            androidx.compose.runtime.LaunchedEffect(Unit) { nano = NanoSummary.status(ctx) }
+            nano?.let { Hint(stringResource(when (it) {
+                NanoSummary.Status.Ready -> R.string.ai_nano_ready
+                NanoSummary.Status.Download -> R.string.ai_nano_dl_text
+                else -> R.string.ai_nano_unsupported_a
+            })) }
+            if (nano == NanoSummary.Status.Download) SButton(
+                pct?.let { if (it < 0) App.str(R.string.ai_nano_downloading) else App.str(R.string.ai_nano_dl_pct, it) } ?: stringResource(R.string.ai_nano_dl_go), {
+                    if (pct == null) scope.launch {
+                        pct = -1
+                        runCatching { NanoSummary.download(ctx) { p -> pct = p } }
+                            .onFailure { App.toast(App.str(R.string.ai_nano_dl_failed)) }
+                        pct = null; nano = NanoSummary.status(ctx)
+                    }
+                }, Modifier.fillMaxWidth(), primary = true, enabled = pct == null)
+            else SButton(stringResource(R.string.ai_check_device), { scope.launch { nano = NanoSummary.status(ctx); App.toast(App.str(when (nano) {
+                NanoSummary.Status.Ready -> R.string.ai_nano_ready; NanoSummary.Status.Download -> R.string.ai_nano_download; else -> R.string.ai_nano_unsupported_a })) } }, Modifier.fillMaxWidth())
+        }
     }
 }

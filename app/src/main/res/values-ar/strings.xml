@@ -1818,4 +1818,11 @@
     <string name="cr_scan_sub">الورق إلى PDF بالكاميرا</string>
     <string name="cr_text_sub">اكتب النص أو الصقه</string>
     <string name="cr_font_size">حجم الخط (pt)</string>
+    <string name="ai_nano_dl_title">تنزيل نموذج التلخيص؟</string>
+    <string name="ai_nano_dl_text">‏Gemini Nano غير موجود على هذا الهاتف بعد. تنزّله Google مرة واحدة عبر الإنترنت (ملف كبير، يُفضّل Wi‑Fi). لا تغادر مستنداتك الهاتف أبدًا.</string>
+    <string name="ai_nano_dl_go">تنزيل النموذج</string>
+    <string name="ai_nano_downloading">جارٍ تنزيل النموذج…</string>
+    <string name="ai_nano_dl_pct">جارٍ التنزيل… %1$d%%</string>
+    <string name="ai_nano_dl_failed">تعذّر تنزيل النموذج. تحقّق من الاتصال بالإنترنت وحاول مجددًا.</string>
+    <string name="ai_nano_unsupported_a">هذا الهاتف لا يدعم Gemini Nano – استخدم A (دون اتصال)</string>
 </resources>

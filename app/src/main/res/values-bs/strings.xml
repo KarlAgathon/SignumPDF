@@ -1818,4 +1818,11 @@
     <string name="cr_scan_sub">Kamerom papir u PDF</string>
     <string name="cr_text_sub">Upiši ili zalijepi tekst</string>
     <string name="cr_font_size">Veličina slova (pt)</string>
+    <string name="ai_nano_dl_title">Preuzeti model za sažetak?</string>
+    <string name="ai_nano_dl_text">Gemini Nano još nije na ovom telefonu. Google ga jednom preuzme preko interneta (veći fajl, preporučen Wi‑Fi). Tvoji dokumenti nikad ne napuštaju telefon.</string>
+    <string name="ai_nano_dl_go">Preuzmi model</string>
+    <string name="ai_nano_downloading">Preuzimam model…</string>
+    <string name="ai_nano_dl_pct">Preuzimam… %1$d%%</string>
+    <string name="ai_nano_dl_failed">Model nije preuzet. Provjeri internet i pokušaj ponovo.</string>
+    <string name="ai_nano_unsupported_a">Ovaj telefon ne podržava Gemini Nano – koristi A (offline)</string>
 </resources>

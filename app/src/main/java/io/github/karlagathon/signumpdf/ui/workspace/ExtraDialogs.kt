@@ -392,6 +392,12 @@ fun ExtraDialogs(st: WsState, a: DocActions, list: LazyListState, scope: Corouti
             }
         }
 
+        Dlg.NanoDownload -> SignumDialog(stringResource(R.string.ai_nano_dl_title), dismiss, stringResource(R.string.ai_nano_dl_go), {
+            st.dialog = null; a.downloadNanoAndSummarize()
+        }, extraLabel = stringResource(R.string.ai_offline_instead), onExtra = { st.dialog = null; val m = Prefs.aiMode; Prefs.aiMode = 0; a.summary(); Prefs.aiMode = m }) {
+            Text(stringResource(R.string.ai_nano_dl_text), color = c.text)
+        }
+
         is Dlg.Summary -> SignumDialog(stringResource(R.string.t_summary), dismiss, stringResource(R.string.copy), { copy(d.text) }, dismissLabel = stringResource(R.string.close)) {
             Text(listOf(R.string.ai_mode_a, R.string.ai_mode_b, R.string.ai_mode_c).getOrNull(d.mode)?.let { stringResource(it) } ?: "", color = c.muted, style = MaterialTheme.typography.bodySmall)
             Text(d.text, color = c.text, modifier = Modifier.padding(top = 6.dp))

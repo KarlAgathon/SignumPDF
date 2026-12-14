@@ -1818,4 +1818,11 @@
     <string name="cr_scan_sub">Kamerayla kâğıttan PDF</string>
     <string name="cr_text_sub">Metin yazın veya yapıştırın</string>
     <string name="cr_font_size">Yazı boyutu (pt)</string>
+    <string name="ai_nano_dl_title">Özet modeli indirilsin mi?</string>
+    <string name="ai_nano_dl_text">Gemini Nano bu telefonda henüz yok. Google onu bir kez internetten indirir (büyük dosya, Wi‑Fi önerilir). Belgeleriniz telefondan asla çıkmaz.</string>
+    <string name="ai_nano_dl_go">Modeli indir</string>
+    <string name="ai_nano_downloading">Model indiriliyor…</string>
+    <string name="ai_nano_dl_pct">İndiriliyor… %%%1$d</string>
+    <string name="ai_nano_dl_failed">Model indirilemedi. İnternet bağlantınızı kontrol edip yeniden deneyin.</string>
+    <string name="ai_nano_unsupported_a">Bu telefon Gemini Nano\'yu desteklemiyor – A\'yı kullanın (çevrimdışı)</string>
 </resources>
