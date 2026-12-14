@@ -256,7 +256,9 @@ fun HomeScreen() {
                         val last = sp.getLong("bk_last_time", 0L)
                         val worth = io.github.karlagathon.signumpdf.sign.SignatureVault.items.isNotEmpty() ||
                             io.github.karlagathon.signumpdf.data.MyData.items.isNotEmpty()
-                        var hidden by remember { mutableStateOf(false) }
+                        // beta.28 (owner: "it keeps saying No backup yet"): X hides the note for 30 days, not until
+                        // the next start; it comes back only when a backup is really overdue again
+                        var hidden by remember { mutableStateOf(System.currentTimeMillis() - sp.getLong("bk_reminder_hidden", 0L) < 30L * 86_400_000L) }
                         if (!hidden && worth && io.github.karlagathon.signumpdf.data.Prefs.backupReminder &&
                             System.currentTimeMillis() - last > 30L * 86_400_000L) {
                             Row(Modifier.fillMaxWidth().padding(bottom = 10.dp).clip(androidx.compose.foundation.shape.RoundedCornerShape(16.dp))
@@ -265,7 +267,8 @@ fun HomeScreen() {
                                 verticalAlignment = Alignment.CenterVertically) {
                                 Text(stringResource(if (last == 0L) R.string.bk_none else R.string.bk_overdue), color = c.text,
                                     style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
-                                IconButton(onClick = { hidden = true }) { Icon(Icons.Outlined.Close, stringResource(R.string.close), tint = c.text2) }
+                                IconButton(onClick = { hidden = true; sp.edit().putLong("bk_reminder_hidden", System.currentTimeMillis()).apply() }) {
+                                    Icon(Icons.Outlined.Close, stringResource(R.string.close), tint = c.text2) }
                             }
                         }
                     }
