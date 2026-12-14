@@ -1260,7 +1260,8 @@ fun ScanScreen() {
         }
     }
     if (documentReady && pages.isNotEmpty()) {
-        val idle = App.busy == null && !pendingSave
+        // beta.28: pages still being finished in the background are not saved half-done
+        val idle = App.busy == null && !pendingSave && backgroundBusy == 0
         val filename = scanFileName(readyName, saveFormat)
         fun backToReview() { if (idle) { documentReady = false; savedUri = null } }
         BackHandler { backToReview() }
@@ -1475,7 +1476,7 @@ fun ScanScreen() {
                 }
             }
         } else {
-            val idle = !capturing && App.busy == null && !pendingSave && imageExport == null
+            val idle = !capturing && App.busy == null && !pendingSave && imageExport == null && backgroundBusy == 0
             // document first: the whole page fits the viewport; pinch zoom is anchored at the fingers
             Box(Modifier.fillMaxWidth().weight(1f).clipToBounds()) {
                 if (preview != null) Box(Modifier.fillMaxSize().testTag("scan_expand_preview")) {
@@ -1772,7 +1773,7 @@ fun ScanScreen() {
     }
 
     if (page != null && toolsPanel) {
-        val idle = !capturing && App.busy == null && !pendingSave && imageExport == null
+        val idle = !capturing && App.busy == null && !pendingSave && imageExport == null && backgroundBusy == 0
         fun done() { toolsPanel = false }
         fun move(to: Int) { commit(pages.toMutableList().apply { add(to, removeAt(selected)) }, to); done() }
         val edit = buildList {

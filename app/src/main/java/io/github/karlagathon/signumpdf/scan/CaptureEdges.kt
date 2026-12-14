@@ -93,17 +93,21 @@ internal object CaptureEdges {
                 val nx = (a.y-b.y)/length
                 val ny = (b.x-a.x)/length
                 val samples = ArrayList<Pair<Double,Double>>()
-                for (j in 1..11) {
+                // beta.28 (speed): one region decode per side instead of eleven — decodeRegion re-reads the JPEG
+                // every time, which made the full-photo edge fit the slowest step of a capture
+                val allCoords = (1..11).map { j ->
                     val t = j/12.0
                     val x = a.x+(b.x-a.x)*t
                     val y = a.y+(b.y-a.y)*t
-                    val coords = (-band..band).map { raw(x+it*nx,y+it*ny) }
-                    val region = Rect(coords.minOf { it.x },coords.minOf { it.y },
-                        coords.maxOf { it.x }+1,coords.maxOf { it.y }+1)
-                    val tile = decoder.decodeRegion(region,null) ?: return Fit(prior, 0)
-                    val colors = try { coords.map {
-                        tile.getPixel(it.x-region.left,it.y-region.top)
-                    } } finally { tile.recycle() }
+                    (-band..band).map { raw(x+it*nx,y+it*ny) }
+                }
+                val region = Rect(allCoords.minOf { c -> c.minOf { it.x } }, allCoords.minOf { c -> c.minOf { it.y } },
+                    allCoords.maxOf { c -> c.maxOf { it.x } }+1, allCoords.maxOf { c -> c.maxOf { it.y } }+1)
+                val strip = decoder.decodeRegion(region,null) ?: return Fit(prior, 0)
+                try { for (j in 1..11) {
+                    val t = j/12.0
+                    val coords = allCoords[j - 1]
+                    val colors = coords.map { strip.getPixel(it.x-region.left,it.y-region.top) }
                     fun score(i: Int): Double {
                         val before = colors[i - 3]
                         val after = colors[i + 3]
@@ -114,7 +118,7 @@ internal object CaptureEdges {
                     }
                     val index = (3 until colors.size - 3).maxBy(::score)
                     if (score(index) >= 17) samples += t to (index-band).toDouble()
-                }
+                } } finally { strip.recycle() }
                 if (samples.size < 8) return@map Line(a, b)
                 val median = samples.map { it.second }.sorted()[samples.size/2]
                 val consistent = samples.filter { abs(it.second-median) <= max(4.0,band*0.25) }

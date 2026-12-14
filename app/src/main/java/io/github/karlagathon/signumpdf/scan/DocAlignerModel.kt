@@ -29,14 +29,23 @@ object DocAlignerModel {
 
     val available: Boolean get() = session != null
 
+    /** beta.28 (speed): load and check the 13 MB model when the camera opens, not on the first frame or capture */
+    @Synchronized
+    fun prepare(context: Context) {
+        try { load(context) } catch (e: Throwable) { Log.w("SignumDocAligner", "Corner model unavailable: ${e.javaClass.simpleName}"); session = null }
+    }
+
+    private fun load(context: Context) {
+        if (attempted) return
+        attempted = true
+        val bytes = try { context.assets.open(ASSET).use { it.readBytes() } } catch (_: java.io.FileNotFoundException) { return }
+        require(MessageDigest.getInstance("SHA-256").digest(bytes).joinToString("") { "%02x".format(it) } == SHA256)
+        session = OrtEnvironment.getEnvironment().createSession(bytes, OrtSession.SessionOptions().apply { setIntraOpNumThreads(2) })
+    }
+
     @Synchronized
     fun detect(context: Context, image: Bitmap): Result? = try {
-        if (!attempted) {
-            attempted = true
-            val bytes = context.assets.open(ASSET).use { it.readBytes() }
-            require(MessageDigest.getInstance("SHA-256").digest(bytes).joinToString("") { "%02x".format(it) } == SHA256)
-            session = OrtEnvironment.getEnvironment().createSession(bytes, OrtSession.SessionOptions().apply { setIntraOpNumThreads(2) })
-        }
+        load(context)
         session?.let { run(it, image) }
     } catch (_: java.io.FileNotFoundException) {
         null

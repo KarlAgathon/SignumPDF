@@ -216,6 +216,7 @@ internal fun CameraScan(
     LaunchedEffect(Unit) {
         withContext(kotlinx.coroutines.Dispatchers.IO) {
             io.github.karlagathon.signumpdf.scan.FairScanModel.prepare(ctx.applicationContext)
+            io.github.karlagathon.signumpdf.scan.DocAlignerModel.prepare(ctx.applicationContext)
         }
     }
     val providerRef = remember { mutableStateOf<ProcessCameraProvider?>(null) }
