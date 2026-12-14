@@ -521,7 +521,7 @@ jobs:
           ID=$(grep -o '"id": *[0-9]*' rel.json | head -1 | grep -o '[0-9]*$')
           echo "release id $ID"
           for f in "checked/${{ needs.build.outputs.apk }}" checked/SHA256SUMS.txt; do
-            curl -fsS -H "$AUTH" -H "Content-Type: application/octet-stream" -T "$f" \
+            curl -fsS -H "$AUTH" -X POST -H "Content-Type: application/octet-stream" -T "$f" \
               "https://uploads.github.com/repos/$REPO/releases/$ID/assets?name=$(basename "$f")" -o up.json
             grep -o '"size": *[0-9]*' up.json | head -1
           done
