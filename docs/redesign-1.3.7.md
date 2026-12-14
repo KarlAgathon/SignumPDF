@@ -215,3 +215,46 @@ Translation (ML Kit) stays. Cloud keys (Gemini/ChatGPT) removed in any case.
 - Crop: corner handles + loupe, Auto edges (green), Full image, Free / locked A4 / Card, −90°, +90°, Mirror,
   Straighten. Filter & colours: 12-filter strip, brightness, contrast, colours B/W · Gray · Colour, apply to all.
 - Exit with unsaved pages: Save and exit (gold) / Keep editing / Discard all pages (red).
+
+## 1.10 Save sheet — agreed 14.12.2026 (PNG "Spremi 1–2")
+- Smart name + chips; formats strip left-right: PDF, JPG, PNG, Word, Excel, PowerPoint, TXT (coloured file icons).
+- Folder chips; full / smaller size with MB; searchable text only if switched on; password; gold Save.
+- After save: "Saved" card with Open / Share / Folder.
+- Convert screen (Tools): tabs "From PDF" (docx, xlsx, pptx, JPG, PNG, TXT, searchable PDF) and "To PDF"
+  (Word, Excel, PowerPoint, JPG/PNG/WEBP, TXT, HTML). PDF→Word/Excel is a reconstruction; .doc/.xls/.ppt unsupported.
+
+## 1.11 Edit pages — agreed 14.12.2026 (PNG "Stranice 1–3")
+- Page grid with select circles, "N selected / All / Clear", drag to reorder (gold drop slot), + Add (blank, scan, from PDF).
+- Floating bar for selection: Rotate, Extract, Duplicate, Print selected, Share selected, Delete (red); undo.
+- Split: each page / by ranges (multiple) / every N pages / selected only; "You will get" file preview.
+- Merge: ordered list with drag handles, + add file or scan, name, gold "Merge · N pages".
+
+## 1.12 Scan quality — owner 14.12.2026: biggest problem
+- Zoomed scans must stay sharp like Adobe Scan: full-resolution capture, no early downscale, higher JPEG/PDF
+  image quality, edge-aware sharpening; measure against owner's Adobe/Signum test files.
+- Capture immediately once corners are stable (green frame) — no extra searching.
+- Optional multi-frame merge (3 frames aligned → 1, HDR/denoise) for "super scan"; burst-sharpest stays.
+
+## 1.13 Smart selection — owner 14.12.2026
+- Tap selects exactly the object under the finger: text run, image, logo, signature, vector — not the whole page image.
+- Signum recognises type (image / text / logo / signature) and offers Edit / Remove / Overwrite / Cover.
+- Image-only page: ask "Run OCR?" with % progress before text can be selected.
+- Long press = Smart focus: that area zooms to centre (~30%).
+
+## 1.14 Live editing — owner 14.12.2026
+- Text change visible immediately; the edited area zooms slightly; text format menu opens at once (option C).
+- "Done" button appears only after a real change.
+
+## 1.15 Background OCR — owner 14.12.2026
+- Automatic OCR for scanned/image text documents with % progress; can be hidden to the left rail and recalled.
+  (Respects rule: OCR never forced — shown with progress, can be cancelled/turned off in settings.)
+
+## 1.16 Smart reflow — owner 14.12.2026 (experimental, up to 10 pages)
+- Word-like: moving/growing content on page 1 pushes following elements proportionally, to the next page if needed;
+  no overlaps. Honest: works for simple text PDFs; complex layouts may not reflow perfectly — needs real-file tests.
+
+## 1.17 Export images — owner 14.12.2026
+- Grid of all images in the PDF; select one by one or all; export as PNG (folder choice, share).
+
+## 1.18 Watermark — owner 14.12.2026
+- Live preview on the page; text or user image; colour, size, opacity, rotation, position; pages by numbers/ranges.
