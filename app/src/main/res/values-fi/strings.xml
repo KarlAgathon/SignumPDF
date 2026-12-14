@@ -1807,4 +1807,10 @@
     <string name="cam_moving">Pidä puhelin paikallaan – sitten etsin sivun</string>
     <string name="diag_sc_looks">Autom. ilme: terävä mv %1$d · ilman varjoa %2$d · väri %3$d · kuva %4$d · ei reunaa, luonnollinen %5$d</string>
     <string name="diag_sc_live">Livenä: DocAligner %1$d · sivu sisälaatikon ympärillä %2$d · odotettu liikkeen aikana %3$d · taustalla valmistuneet sivut %4$d</string>
+    <string name="pset_add_wifi">Lisää Wi-Fi-tulostin</string>
+    <string name="diag_sessions_short">%1$d istuntoa · %2$s</string>
+    <string name="diag_v_ok">normaali</string>
+    <string name="diag_v_high">koholla</string>
+    <string name="diag_v_low">ei sujuva</string>
+    <string name="diag_v_see_report">katso raportti</string>
 </resources>

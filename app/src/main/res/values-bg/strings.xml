@@ -1807,4 +1807,10 @@
     <string name="cam_moving">Задръжте телефона неподвижно – тогава търся страницата</string>
     <string name="diag_sc_looks">Авто вид: ясно ч/б %1$d · без сянка %2$d · цвят %3$d · снимка %4$d · без ръб, естествено %5$d</string>
     <string name="diag_sc_live">На живо: DocAligner %1$d · страница около вътрешно поле %2$d · изчакване при движение %3$d · страници във фонов режим %4$d</string>
+    <string name="pset_add_wifi">Добави Wi-Fi принтер</string>
+    <string name="diag_sessions_short">%1$d сесии · %2$s</string>
+    <string name="diag_v_ok">нормално</string>
+    <string name="diag_v_high">повишено</string>
+    <string name="diag_v_low">не е гладко</string>
+    <string name="diag_v_see_report">виж доклада</string>
 </resources>

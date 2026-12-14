@@ -1807,4 +1807,10 @@
     <string name="cam_moving">Handy ruhig halten – dann wird die Seite gesucht</string>
     <string name="diag_sc_looks">Auto-Look: klar S/W %1$d · ohne Schatten %2$d · Farbe %3$d · Foto %4$d · kein Rand, natürlich %5$d</string>
     <string name="diag_sc_live">Live: DocAligner %1$d · Seite um innere Box %2$d · gewartet während Bewegung %3$d · Seiten im Hintergrund fertig %4$d</string>
+    <string name="pset_add_wifi">WLAN-Drucker hinzufügen</string>
+    <string name="diag_sessions_short">%1$d Sitzungen · %2$s</string>
+    <string name="diag_v_ok">normal</string>
+    <string name="diag_v_high">erhöht</string>
+    <string name="diag_v_low">nicht flüssig</string>
+    <string name="diag_v_see_report">Bericht ansehen</string>
 </resources>

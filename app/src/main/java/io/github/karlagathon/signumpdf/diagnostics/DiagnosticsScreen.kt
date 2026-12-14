@@ -8,6 +8,21 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Text
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.size
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.testTag
+import androidx.compose.material.icons.outlined.MonitorHeart
+import androidx.compose.material.icons.outlined.Schedule
+import androidx.compose.material.icons.outlined.Memory
+import androidx.compose.material.icons.outlined.Speed
+import androidx.compose.material.icons.outlined.Animation
+import androidx.compose.material.icons.outlined.BugReport
+import androidx.compose.material.icons.outlined.ReportProblem
+import androidx.compose.material.icons.outlined.Summarize
+import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -53,37 +68,75 @@ internal fun DiagnosticsScreen() {
     }
 
     Column(Modifier.fillMaxWidth().padding(vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        Panel(Modifier.fillMaxWidth()) {
-            SwitchRow(stringResource(R.string.diag_recording), stringResource(R.string.diag_local_notice), Diagnostics.enabled) { enabled ->
-                App.activity?.let { Diagnostics.setEnabled(it, enabled) }
+        // beta.28 (owner 14.12.2026 "modernise", mockup "Dijagnostika"): one status card, period chips, metric cards
+        // with a short coloured verdict
+        val good = androidx.compose.ui.graphics.Color(0xFF4ADE80); val warn = androidx.compose.ui.graphics.Color(0xFFF5B544)
+        val bad = androidx.compose.ui.graphics.Color(0xFFFF6B6F); val gold = androidx.compose.ui.graphics.Color(0xFFC7AA72)
+        DCard {
+            Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                DIcon(androidx.compose.material.icons.Icons.Outlined.MonitorHeart)
+                Column(Modifier.weight(1f).padding(horizontal = 12.dp)) {
+                    Text(stringResource(R.string.diag_recording), color = colors.text, style = androidx.compose.material3.MaterialTheme.typography.titleMedium)
+                    status?.let {
+                        Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                            if (Diagnostics.enabled) androidx.compose.foundation.layout.Box(Modifier.padding(end = 6.dp).size(7.dp)
+                                .background(good, androidx.compose.foundation.shape.CircleShape))
+                            Text(stringResource(if (Diagnostics.enabled) R.string.diag_on else R.string.diag_off) + " · " +
+                                stringResource(R.string.diag_sessions_short, it.sessions, FileIO.human(it.bytes)),
+                                color = colors.text2, style = androidx.compose.material3.MaterialTheme.typography.bodySmall)
+                        }
+                    }
+                }
+                androidx.compose.material3.Switch(Diagnostics.enabled, { enabled -> App.activity?.let { Diagnostics.setEnabled(it, enabled) } },
+                    colors = androidx.compose.material3.SwitchDefaults.colors(checkedThumbColor = androidx.compose.ui.graphics.Color.White, checkedTrackColor = gold),
+                    modifier = Modifier.testTag("diag_switch"))
             }
-            Text(stringResource(if (Diagnostics.enabled) R.string.diag_on else R.string.diag_off), color = colors.text2)
-            status?.let {
-                val latest = it.latest?.let { time -> DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.SHORT).format(Date(time)) }
-                    ?: stringResource(R.string.diag_no_samples)
-                Text(stringResource(R.string.diag_status, it.sessions, FileIO.human(it.bytes), latest), color = colors.text2)
-            }
+            Text(stringResource(R.string.diag_local_notice), color = colors.text2, style = androidx.compose.material3.MaterialTheme.typography.bodySmall,
+                modifier = Modifier.padding(top = 8.dp))
         }
         val labels = mapOf(Diagnostics.Coverage.CURRENT to R.string.diag_current, Diagnostics.Coverage.DAY to R.string.diag_day,
             Diagnostics.Coverage.WEEK to R.string.diag_week)
-        SSelect(stringResource(labels.getValue(coverage)), Diagnostics.Coverage.entries.map {
-            SelectEntry(context.getString(labels.getValue(it)), coverage == it) { coverage = it }
-        }, Modifier.fillMaxWidth())
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Diagnostics.Coverage.entries.forEach { cv ->
+                val on = coverage == cv
+                Text(stringResource(labels.getValue(cv)), color = if (on) androidx.compose.ui.graphics.Color(0xFF111111) else colors.text,
+                    style = androidx.compose.material3.MaterialTheme.typography.labelLarge, maxLines = 1,
+                    modifier = Modifier.clip(androidx.compose.foundation.shape.RoundedCornerShape(20.dp))
+                        .background(if (on) androidx.compose.ui.graphics.Color.White else colors.surface)
+                        .clickable { coverage = cv }.testTag("diag_period_${cv.name.lowercase()}").padding(horizontal = 16.dp, vertical = 10.dp))
+            }
+        }
         status?.let { metrics ->
             val missing = stringResource(R.string.diag_no_samples)
-            fun percent(value: Double?) = value?.let { String.format(Locale.getDefault(), "%.1f%%", it) } ?: missing
+            fun percent(value: Double?) = value?.let { String.format(Locale.getDefault(), "%.0f %%", it) } ?: missing
+            data class M(val icon: androidx.compose.ui.graphics.vector.ImageVector, val label: Int, val value: String,
+                         val verdict: Int?, val tone: androidx.compose.ui.graphics.Color, val strong: Boolean = false)
+            val ok = R.string.diag_v_ok; val high = R.string.diag_v_high; val low = R.string.diag_v_low
+            val ram = metrics.ramMiB; val cpu = metrics.cpu; val frames = metrics.framesOnTime; val crashes = metrics.crashes ?: 0
             val cards = listOf(
-                R.string.diag_active to (metrics.activeMs?.let { stringResource(R.string.diag_minutes, it / 60_000) } ?: missing),
-                R.string.diag_ram to (metrics.ramMiB?.let { stringResource(R.string.diag_mib, it) } ?: missing),
-                R.string.diag_cpu to percent(metrics.cpu),
-                R.string.diag_rendering to percent(metrics.framesOnTime),
-                R.string.diag_crashes to (metrics.crashes?.toString() ?: missing),
-                R.string.diag_errors to (metrics.errors?.toString() ?: missing),
+                M(androidx.compose.material.icons.Icons.Outlined.Schedule, R.string.diag_active,
+                    metrics.activeMs?.let { stringResource(R.string.diag_minutes, it / 60_000) } ?: missing, null, colors.text2),
+                M(androidx.compose.material.icons.Icons.Outlined.Memory, R.string.diag_ram, ram?.let { stringResource(R.string.diag_mib, it) } ?: missing,
+                    ram?.let { if (it < 350L) ok else high }, if ((ram ?: 0L) < 350L) good else warn),
+                M(androidx.compose.material.icons.Icons.Outlined.Speed, R.string.diag_cpu, percent(cpu),
+                    cpu?.let { if (it < 30.0) ok else high }, if ((cpu ?: 0.0) < 30.0) good else warn),
+                M(androidx.compose.material.icons.Icons.Outlined.Animation, R.string.diag_rendering, percent(frames),
+                    frames?.let { if (it >= 90.0) ok else low }, if ((frames ?: 100.0) >= 90.0) good else warn),
+                M(androidx.compose.material.icons.Icons.Outlined.BugReport, R.string.diag_crashes, metrics.crashes?.toString() ?: missing,
+                    if (crashes > 0) R.string.diag_v_see_report else null, bad, strong = crashes > 0),
+                M(androidx.compose.material.icons.Icons.Outlined.ReportProblem, R.string.diag_errors, metrics.errors?.toString() ?: missing, null, colors.text2),
             )
             for (pair in cards.chunked(2)) Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                for ((label, value) in pair) Panel(Modifier.weight(1f)) {
-                    Text(stringResource(label), color = colors.text2)
-                    Text(value, color = colors.text, style = androidx.compose.material3.MaterialTheme.typography.titleMedium)
+                for (m in pair) Column(Modifier.weight(1f).clip(androidx.compose.foundation.shape.RoundedCornerShape(16.dp)).background(colors.surface)
+                    .border(1.dp, colors.cardOutline, androidx.compose.foundation.shape.RoundedCornerShape(16.dp)).padding(12.dp)) {
+                    Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                        androidx.compose.material3.Icon(m.icon, null, tint = colors.text2, modifier = Modifier.size(16.dp))
+                        Text(stringResource(m.label), color = colors.text2, style = androidx.compose.material3.MaterialTheme.typography.bodySmall,
+                            modifier = Modifier.padding(start = 6.dp), maxLines = 1)
+                    }
+                    Text(m.value, color = if (m.strong) bad else colors.text, style = androidx.compose.material3.MaterialTheme.typography.titleLarge,
+                        modifier = Modifier.padding(top = 2.dp))
+                    m.verdict?.let { Text(stringResource(it), color = m.tone, style = androidx.compose.material3.MaterialTheme.typography.bodySmall) }
                 }
             }
         }
@@ -91,17 +144,20 @@ internal fun DiagnosticsScreen() {
         run {
             val n = remember(version) { Diagnostics.scanCounts() }
             fun v(e: Diagnostics.ScanEvent) = n[e] ?: 0L
-            val good = androidx.compose.ui.graphics.Color(0xFF2FA866); val warn = androidx.compose.ui.graphics.Color(0xFFE0A33B)
-            val bad = androidx.compose.ui.graphics.Color(0xFFE5484D)
-            Panel(Modifier.fillMaxWidth()) {
+            DCard {
                 Text(stringResource(R.string.diag_sc_title), color = colors.text, style = androidx.compose.material3.MaterialTheme.typography.titleMedium)
                 Text(stringResource(R.string.diag_sc_legend), color = colors.text2, style = androidx.compose.material3.MaterialTheme.typography.bodySmall)
                 @Composable fun row(label: Int, ok: Long, unsure: Long, fail: Long) {
                     Row(Modifier.fillMaxWidth().padding(top = 8.dp), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
                         Text(stringResource(label), color = colors.text, modifier = Modifier.weight(1f))
-                        Text("✓ $ok", color = good, modifier = Modifier.padding(start = 8.dp))
-                        Text("? $unsure", color = warn, modifier = Modifier.padding(start = 8.dp))
-                        Text("✗ $fail", color = bad, modifier = Modifier.padding(start = 8.dp))
+                        @Composable fun pill(t: String, tone: androidx.compose.ui.graphics.Color) = Text(t, color = tone,
+                            style = androidx.compose.material3.MaterialTheme.typography.labelMedium,
+                            modifier = Modifier.padding(start = 6.dp).clip(androidx.compose.foundation.shape.RoundedCornerShape(9.dp))
+                                .background(tone.copy(alpha = .14f)).padding(horizontal = 8.dp, vertical = 2.dp))
+                        if (ok > 0) pill("✓ $ok", good)
+                        if (unsure > 0) pill("? $unsure", warn)
+                        if (fail > 0) pill("✗ $fail", bad)
+                        if (ok == 0L && unsure == 0L && fail == 0L) Text("—", color = colors.muted)
                     }
                 }
                 if (n.isEmpty()) Text(stringResource(R.string.diag_sc_empty), color = colors.muted, modifier = Modifier.padding(top = 8.dp))
@@ -124,10 +180,13 @@ internal fun DiagnosticsScreen() {
                 }
             }
         }
-        SButton(stringResource(R.string.diag_full), { create(false) }, Modifier.fillMaxWidth())
-        SButton(stringResource(R.string.diag_crash), { create(true) }, Modifier.fillMaxWidth(), enabled = status?.hasCrash == true)
+        SButton(stringResource(R.string.diag_full), { create(false) }, Modifier.fillMaxWidth(), primary = true,
+            icon = androidx.compose.material.icons.Icons.Outlined.Summarize)
+        SButton(stringResource(R.string.diag_crash), { create(true) }, Modifier.fillMaxWidth(), enabled = status?.hasCrash == true,
+            icon = androidx.compose.material.icons.Icons.Outlined.BugReport)
         if (status?.hasCrash != true) Hint(stringResource(R.string.diag_no_crash))
-        SButton(stringResource(R.string.diag_clear), { clear = true }, Modifier.fillMaxWidth())
+        SButton(stringResource(R.string.diag_clear), { clear = true }, Modifier.fillMaxWidth(), danger = true,
+            icon = androidx.compose.material.icons.Icons.Outlined.Delete)
     }
     if (clear) SignumDialog(stringResource(R.string.diag_clear), { clear = false }, stringResource(R.string.delete), {
         preview = null
@@ -150,5 +209,22 @@ internal fun DiagnosticsScreen() {
             }, Modifier.fillMaxWidth().padding(vertical = 8.dp))
             Text(report, color = colors.text, style = androidx.compose.material3.MaterialTheme.typography.bodySmall)
         }
+    }
+}
+
+
+@Composable
+private fun DCard(content: @Composable androidx.compose.foundation.layout.ColumnScope.() -> Unit) {
+    val c = LocalSignum.current
+    Column(Modifier.fillMaxWidth().clip(androidx.compose.foundation.shape.RoundedCornerShape(20.dp)).background(c.surface)
+        .border(1.dp, c.cardOutline, androidx.compose.foundation.shape.RoundedCornerShape(20.dp))
+        .goldTopLine().padding(14.dp), content = content)
+}
+
+@Composable
+private fun DIcon(icon: androidx.compose.ui.graphics.vector.ImageVector) {
+    androidx.compose.foundation.layout.Box(Modifier.size(44.dp).clip(androidx.compose.foundation.shape.RoundedCornerShape(13.dp))
+        .background(androidx.compose.ui.graphics.Color(0xFFC7AA72).copy(alpha = .16f)), contentAlignment = androidx.compose.ui.Alignment.Center) {
+        androidx.compose.material3.Icon(icon, null, tint = androidx.compose.ui.graphics.Color(0xFFE2C98F), modifier = Modifier.size(24.dp))
     }
 }

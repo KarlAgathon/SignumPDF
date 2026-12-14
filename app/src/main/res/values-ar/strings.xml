@@ -1807,4 +1807,10 @@
     <string name="cam_moving">ثبّت الهاتف – ثم أبحث عن الصفحة</string>
     <string name="diag_sc_looks">المظهر التلقائي: أبيض وأسود واضح %1$d · بلا ظل %2$d · ألوان %3$d · صورة %4$d · بلا حواف، طبيعي %5$d</string>
     <string name="diag_sc_live">مباشر: DocAligner %1$d · صفحة حول مربع داخلي %2$d · انتظار أثناء الحركة %3$d · صفحات أُكملت في الخلفية %4$d</string>
+    <string name="pset_add_wifi">إضافة طابعة Wi-Fi</string>
+    <string name="diag_sessions_short">%1$d جلسات · %2$s</string>
+    <string name="diag_v_ok">طبيعي</string>
+    <string name="diag_v_high">مرتفع</string>
+    <string name="diag_v_low">غير سلس</string>
+    <string name="diag_v_see_report">اطّلع على التقرير</string>
 </resources>

@@ -1807,4 +1807,10 @@
     <string name="cam_moving">Tenez le téléphone immobile, puis je cherche la page</string>
     <string name="diag_sc_looks">Rendu auto : N&amp;B net %1$d · sans ombre %2$d · couleur %3$d · photo %4$d · sans bord, naturel %5$d</string>
     <string name="diag_sc_live">En direct : DocAligner %1$d · page autour d’un cadre %2$d · attente pendant le mouvement %3$d · pages finies en arrière-plan %4$d</string>
+    <string name="pset_add_wifi">Ajouter une imprimante Wi-Fi</string>
+    <string name="diag_sessions_short">%1$d sessions · %2$s</string>
+    <string name="diag_v_ok">normal</string>
+    <string name="diag_v_high">élevé</string>
+    <string name="diag_v_low">peu fluide</string>
+    <string name="diag_v_see_report">voir le rapport</string>
 </resources>

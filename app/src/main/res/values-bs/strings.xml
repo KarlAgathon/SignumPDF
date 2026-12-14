@@ -1807,4 +1807,10 @@
     <string name="cam_moving">Smiri mobitel – onda tražim stranicu</string>
     <string name="diag_sc_looks">Auto izgled: oštro c/b %1$d · bez sjene %2$d · boja %3$d · foto %4$d · bez ivice, prirodno %5$d</string>
     <string name="diag_sc_live">Uživo: DocAligner %1$d · papir oko unutrašnje tabele %2$d · čekao dok se pomjera %3$d · stranica dovršeno u pozadini %4$d</string>
+    <string name="pset_add_wifi">Dodaj Wi-Fi printer</string>
+    <string name="diag_sessions_short">%1$d sesija · %2$s</string>
+    <string name="diag_v_ok">normalno</string>
+    <string name="diag_v_high">povišeno</string>
+    <string name="diag_v_low">nije glatko</string>
+    <string name="diag_v_see_report">pogledaj izvještaj</string>
 </resources>

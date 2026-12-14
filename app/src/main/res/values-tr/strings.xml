@@ -1807,4 +1807,10 @@
     <string name="cam_moving">Telefonu sabit tutun – sonra sayfayı ararım</string>
     <string name="diag_sc_looks">Otomatik görünüm: net s/b %1$d · gölgesiz %2$d · renkli %3$d · fotoğraf %4$d · kenar yok, doğal %5$d</string>
     <string name="diag_sc_live">Canlı: DocAligner %1$d · iç kutu çevresinde sayfa %2$d · hareket sırasında bekleme %3$d · arka planda biten sayfa %4$d</string>
+    <string name="pset_add_wifi">Wi-Fi yazıcı ekle</string>
+    <string name="diag_sessions_short">%1$d oturum · %2$s</string>
+    <string name="diag_v_ok">normal</string>
+    <string name="diag_v_high">yüksek</string>
+    <string name="diag_v_low">akıcı değil</string>
+    <string name="diag_v_see_report">rapora bakın</string>
 </resources>

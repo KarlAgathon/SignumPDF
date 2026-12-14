@@ -1807,4 +1807,10 @@
     <string name="cam_moving">Tieni fermo il telefono, poi cerco la pagina</string>
     <string name="diag_sc_looks">Aspetto auto: B/N nitido %1$d · senza ombra %2$d · colore %3$d · foto %4$d · nessun bordo, naturale %5$d</string>
     <string name="diag_sc_live">Dal vivo: DocAligner %1$d · pagina attorno a un riquadro %2$d · attesa durante il movimento %3$d · pagine completate in background %4$d</string>
+    <string name="pset_add_wifi">Aggiungi una stampante Wi-Fi</string>
+    <string name="diag_sessions_short">%1$d sessioni · %2$s</string>
+    <string name="diag_v_ok">normale</string>
+    <string name="diag_v_high">elevato</string>
+    <string name="diag_v_low">poco fluido</string>
+    <string name="diag_v_see_report">vedi il rapporto</string>
 </resources>

@@ -1807,4 +1807,10 @@
     <string name="cam_moving">Przytrzymaj telefon nieruchomo – wtedy szukam strony</string>
     <string name="diag_sc_looks">Auto wygląd: ostre cz-b %1$d · bez cienia %2$d · kolor %3$d · zdjęcie %4$d · bez krawędzi, naturalnie %5$d</string>
     <string name="diag_sc_live">Na żywo: DocAligner %1$d · strona wokół ramki %2$d · czekanie podczas ruchu %3$d · strony dokończone w tle %4$d</string>
+    <string name="pset_add_wifi">Dodaj drukarkę Wi-Fi</string>
+    <string name="diag_sessions_short">%1$d sesji · %2$s</string>
+    <string name="diag_v_ok">w normie</string>
+    <string name="diag_v_high">podwyższone</string>
+    <string name="diag_v_low">niepłynnie</string>
+    <string name="diag_v_see_report">zobacz raport</string>
 </resources>

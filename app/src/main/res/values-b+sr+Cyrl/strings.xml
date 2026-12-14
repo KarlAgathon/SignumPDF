@@ -1807,4 +1807,10 @@
     <string name="cam_moving">Смири мобилни – онда тражим страницу</string>
     <string name="diag_sc_looks">Ауто изглед: оштро ц/б %1$d · без сјене %2$d · боја %3$d · фото %4$d · без ивице, природно %5$d</string>
     <string name="diag_sc_live">Уживо: DocAligner %1$d · папир око унутрашње табеле %2$d · чекао док се помјера %3$d · страница довршено у позадини %4$d</string>
+    <string name="pset_add_wifi">Додај Wi-Fi штампач</string>
+    <string name="diag_sessions_short">%1$d сесија · %2$s</string>
+    <string name="diag_v_ok">нормално</string>
+    <string name="diag_v_high">повишено</string>
+    <string name="diag_v_low">није глатко</string>
+    <string name="diag_v_see_report">погледај извјештај</string>
 </resources>

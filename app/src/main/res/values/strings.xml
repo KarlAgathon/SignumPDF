@@ -1808,4 +1808,10 @@
     <string name="cam_moving">Hold the phone still – then the page is found</string>
     <string name="diag_sc_looks">Auto look: crisp B&amp;W %1$d · without shadow %2$d · colour %3$d · photo %4$d · no edge, natural %5$d</string>
     <string name="diag_sc_live">Live: DocAligner %1$d · page around an inner box %2$d · waited while moving %3$d · pages finished in background %4$d</string>
+    <string name="pset_add_wifi">Add a Wi-Fi printer</string>
+    <string name="diag_sessions_short">%1$d sessions · %2$s</string>
+    <string name="diag_v_ok">normal</string>
+    <string name="diag_v_high">raised</string>
+    <string name="diag_v_low">not smooth</string>
+    <string name="diag_v_see_report">see the report</string>
 </resources>

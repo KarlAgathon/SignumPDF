@@ -1807,4 +1807,10 @@
     <string name="cam_moving">Hold telefonen i ro – så finder jeg siden</string>
     <string name="diag_sc_looks">Auto-look: skarp s/h %1$d · uden skygge %2$d · farve %3$d · foto %4$d · ingen kant, naturlig %5$d</string>
     <string name="diag_sc_live">Live: DocAligner %1$d · side om en indre boks %2$d · ventede under bevægelse %3$d · sider færdige i baggrunden %4$d</string>
+    <string name="pset_add_wifi">Tilføj en Wi-Fi-printer</string>
+    <string name="diag_sessions_short">%1$d sessioner · %2$s</string>
+    <string name="diag_v_ok">normal</string>
+    <string name="diag_v_high">forhøjet</string>
+    <string name="diag_v_low">ikke jævnt</string>
+    <string name="diag_v_see_report">se rapporten</string>
 </resources>

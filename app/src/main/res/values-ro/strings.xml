@@ -1807,4 +1807,10 @@
     <string name="cam_moving">Ține telefonul nemișcat – apoi caut pagina</string>
     <string name="diag_sc_looks">Aspect auto: A/N clar %1$d · fără umbră %2$d · culoare %3$d · foto %4$d · fără margine, natural %5$d</string>
     <string name="diag_sc_live">Live: DocAligner %1$d · pagină în jurul unei casete %2$d · așteptare la mișcare %3$d · pagini finalizate în fundal %4$d</string>
+    <string name="pset_add_wifi">Adaugă o imprimantă Wi-Fi</string>
+    <string name="diag_sessions_short">%1$d sesiuni · %2$s</string>
+    <string name="diag_v_ok">normal</string>
+    <string name="diag_v_high">ridicat</string>
+    <string name="diag_v_low">nu e fluid</string>
+    <string name="diag_v_see_report">vezi raportul</string>
 </resources>
