@@ -413,7 +413,7 @@ private fun renderIdSheet(page: ScanPage, maxSide: Int): ScanRender? {
         val cardLook = page.kind.idDocument || page.kind == ScanKind.BUSINESS ||
             (page.kind == ScanKind.DOCUMENT && ratio in 1.49f..1.74f &&
                 !crop.contentEquals(Perspective.FULL) && (0..3).maxOf { crop[it * 2] } -
-                    (0..3).minOf { crop[it * 2] } < .65f)
+                    (0..3).minOf { crop[it * 2] } < .92f)   // beta.16: a bank card filling 73 % of the width became B&W
         if (internal) {
             val result = try {
                 if (page.filter != ScanFilter.ORIGINAL && !crop.contentEquals(Perspective.FULL)) {
