@@ -1825,4 +1825,22 @@
     <string name="ai_nano_dl_pct">Скачивание… %1$d%%</string>
     <string name="ai_nano_dl_failed">Не удалось скачать модель. Проверьте подключение к интернету и повторите попытку.</string>
     <string name="ai_nano_unsupported_a">Этот телефон не поддерживает Gemini Nano – используйте A (офлайн)</string>
+    <string name="rm_title">Удалить</string>
+    <string name="mk_font">Шрифт</string>
+    <string name="mk_size">Размер</string>
+    <string name="mk_marker">Маркер</string>
+    <string name="mk_none">Нет</string>
+    <string name="mk_shapes">Фигуры</string>
+    <string name="mk_stamp">Штамп</string>
+    <string name="mk_pages">Страницы</string>
+    <string name="mk_image_logo">Изображение / логотип</string>
+    <string name="mk_fill">Заполнить</string>
+    <string name="mk_text_hint">Коснитесь места на странице и пишите. Коснитесь рядом с текстом, когда закончите.</string>
+    <string name="mk_drag_shape">Проведите по странице, чтобы нарисовать фигуру</string>
+    <string name="mk_new">Новая</string>
+    <string name="mk_sig_hint">Коснитесь подписи, затем места на странице</string>
+    <string name="mk_sig_none">Подписи этого человека пока нет – нажмите +</string>
+    <string name="mk_plus_date">+ дата</string>
+    <string name="mk_put_on">Нанести на страницы</string>
+    <string name="mk_write">Писать</string>
 </resources>

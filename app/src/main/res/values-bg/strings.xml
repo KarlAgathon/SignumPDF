@@ -1825,4 +1825,22 @@
     <string name="ai_nano_dl_pct">Изтегляне… %1$d%%</string>
     <string name="ai_nano_dl_failed">Моделът не можа да се изтегли. Проверете интернет връзката и опитайте отново.</string>
     <string name="ai_nano_unsupported_a">Този телефон не поддържа Gemini Nano – използвайте A (офлайн)</string>
+    <string name="rm_title">Премахване</string>
+    <string name="mk_font">Шрифт</string>
+    <string name="mk_size">Размер</string>
+    <string name="mk_marker">Маркер</string>
+    <string name="mk_none">Без</string>
+    <string name="mk_shapes">Фигури</string>
+    <string name="mk_stamp">Печат</string>
+    <string name="mk_pages">Страници</string>
+    <string name="mk_image_logo">Изображение / лого</string>
+    <string name="mk_fill">Попълни</string>
+    <string name="mk_text_hint">Докоснете място на страницата и пишете. Докоснете до текста, когато сте готови.</string>
+    <string name="mk_drag_shape">Плъзнете по страницата, за да начертаете фигурата</string>
+    <string name="mk_new">Нов</string>
+    <string name="mk_sig_hint">Докоснете подпис, после мястото на страницата</string>
+    <string name="mk_sig_none">Още няма подпис за този човек – докоснете +</string>
+    <string name="mk_plus_date">+ дата</string>
+    <string name="mk_put_on">Постави на страниците</string>
+    <string name="mk_write">Пиши</string>
 </resources>

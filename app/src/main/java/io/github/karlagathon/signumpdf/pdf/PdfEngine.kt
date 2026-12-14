@@ -762,6 +762,15 @@ object PdfEngine {
                             val font = fonts.getOrPut(face) { app.assets.open(face).use { PDType0Font.load(d, it) } }
                             val u = unitFrame(o, g)
                             val lines = o.text.split('\n')
+                            if (o.highlight != 0) {
+                                // marker behind the text (Uredi v2): a filled box in the marker colour, drawn first
+                                cs.saveGraphicsState()
+                                alpha(cs, o.highlight)
+                                cs.transform(Matrix(u[0], u[1], u[2], u[3], u[4], u[5]))
+                                setFill(cs, o.highlight)
+                                cs.addRect(0f, 0f, o.w, o.h); cs.fill()
+                                cs.restoreGraphicsState()
+                            }
                             cs.beginText()
                             cs.setFont(font, o.fontSize)
                             setFill(cs, o.color)
@@ -785,6 +794,19 @@ object PdfEngine {
                                     val down = o.h - (o.fontSize * 1.0f + i * o.fontSize * 1.25f) - o.fontSize * 0.12f
                                     val lineWidth = runCatching { font.getStringWidth(line) / 1000f * o.fontSize }.getOrDefault(0f)
                                     if (lineWidth > 0f) { cs.moveTo(2f, down); cs.lineTo(2f + lineWidth, down) }
+                                }
+                                cs.stroke()
+                                cs.restoreGraphicsState()
+                            }
+                            if (o.strike) {
+                                cs.saveGraphicsState()
+                                cs.transform(Matrix(u[0], u[1], u[2], u[3], u[4], u[5]))
+                                setStroke(cs, o.color)
+                                cs.setLineWidth((o.fontSize * 0.06f).coerceAtLeast(0.5f))
+                                lines.forEachIndexed { i, line ->
+                                    val mid = o.h - (o.fontSize * 1.0f + i * o.fontSize * 1.25f) + o.fontSize * 0.3f
+                                    val lineWidth = runCatching { font.getStringWidth(line) / 1000f * o.fontSize }.getOrDefault(0f)
+                                    if (lineWidth > 0f) { cs.moveTo(2f, mid); cs.lineTo(2f + lineWidth, mid) }
                                 }
                                 cs.stroke()
                                 cs.restoreGraphicsState()

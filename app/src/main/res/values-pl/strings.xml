@@ -1825,4 +1825,22 @@
     <string name="ai_nano_dl_pct">Pobieranie… %1$d%%</string>
     <string name="ai_nano_dl_failed">Nie udało się pobrać modelu. Sprawdź połączenie z internetem i spróbuj ponownie.</string>
     <string name="ai_nano_unsupported_a">Ten telefon nie obsługuje Gemini Nano – użyj A (offline)</string>
+    <string name="rm_title">Usuń</string>
+    <string name="mk_font">Czcionka</string>
+    <string name="mk_size">Rozmiar</string>
+    <string name="mk_marker">Zakreślacz</string>
+    <string name="mk_none">Brak</string>
+    <string name="mk_shapes">Kształty</string>
+    <string name="mk_stamp">Pieczątka</string>
+    <string name="mk_pages">Strony</string>
+    <string name="mk_image_logo">Obraz / logo</string>
+    <string name="mk_fill">Wypełnij</string>
+    <string name="mk_text_hint">Dotknij miejsca na stronie i pisz. Dotknij obok tekstu, gdy skończysz.</string>
+    <string name="mk_drag_shape">Przeciągnij po stronie, aby narysować kształt</string>
+    <string name="mk_new">Nowy</string>
+    <string name="mk_sig_hint">Dotknij podpisu, a potem miejsca na stronie</string>
+    <string name="mk_sig_none">Brak podpisu tej osoby – dotknij +</string>
+    <string name="mk_plus_date">+ data</string>
+    <string name="mk_put_on">Nałóż na strony</string>
+    <string name="mk_write">Pisz</string>
 </resources>

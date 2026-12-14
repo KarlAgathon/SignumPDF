@@ -429,7 +429,7 @@ fun WorkspaceDialogs(st: WsState, a: DocActions, list: LazyListState, scope: Cor
                 LaunchedEffect(d) {
                     if (s.info?.canModify != true) { st.dialog = Dlg.Restricted; return@LaunchedEffect }
                     if (!a.redactionGate()) { st.dialog = null; return@LaunchedEffect }
-                    val style = NewTextStyle(last.familyId, last.size, last.bold, last.italic, last.color, underline = last.underline)
+                    val style = last
                     st.dialog = null
                     st.mode = WsMode.EDIT
                     st.tool = Tool.TEXT

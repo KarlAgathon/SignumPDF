@@ -31,17 +31,19 @@ data class InlineEdit(val page: Int, val run: io.github.karlagathon.signumpdf.pd
 
 /** Formatting is separate from the preview sample and the actual document text. */
 data class NewTextStyle(val familyId: String, val size: Float, val bold: Boolean, val italic: Boolean, val color: Int,
-                        val underline: Boolean = false) {
-    fun encode() = listOf(familyId, size.toString(), bold.toString(), italic.toString(), underline.toString(), color.toString()).joinToString("|")
+                        val underline: Boolean = false, val strike: Boolean = false, val highlight: Int = 0) {
+    fun encode() = listOf(familyId, size.toString(), bold.toString(), italic.toString(), underline.toString(), color.toString(),
+        strike.toString(), highlight.toString()).joinToString("|")
 
     companion object {
         /** the remembered style, or null when none was confirmed yet / the stored value is unusable */
         fun decode(value: String): NewTextStyle? {
             val p = value.split('|')
-            if (p.size != 6 || p[0].isBlank()) return null
+            if ((p.size != 6 && p.size != 8) || p[0].isBlank()) return null
             val size = p[1].toFloatOrNull()?.takeIf { it.isFinite() && it in 4f..200f } ?: return null
             val color = p[5].toIntOrNull() ?: return null
-            return NewTextStyle(p[0], size, p[2] == "true", p[3] == "true", color, p[4] == "true")
+            return NewTextStyle(p[0], size, p[2] == "true", p[3] == "true", color, p[4] == "true",
+                p.getOrNull(6) == "true", p.getOrNull(7)?.toIntOrNull() ?: 0)
         }
 
         /** what a new text starts with: the last confirmed style, else the app default */
@@ -183,6 +185,10 @@ class WsState(val s: DocumentSession, initialMode: WsMode) {
     var textSel by mutableStateOf<TextSel?>(null)
     /** 1.3.7 beta floating edit menu: collapsed into the edge button, the open submenu ("colour", "more", ...) */
     var paletteCollapsed by mutableStateOf(false)
+    /** Uredi v2: the Text tool stays chosen — after one text, the next tap on an empty spot starts another */
+    var textChain by mutableStateOf(false)
+    /** Uredi v2: where the tool dock is (empty = the tools; "draw", "draw/shapes", "insert/stamp" …) */
+    var dockPath by mutableStateOf(listOf<String>())
     var paletteSub by mutableStateOf<String?>(null)
     /** where each visible page is on screen: top-left in root pixels and pixels per PDF point */
     val pagePlacement = mutableStateMapOf<Int, Pair<androidx.compose.ui.geometry.Offset, Float>>()
@@ -224,7 +230,7 @@ class WsState(val s: DocumentSession, initialMode: WsMode) {
         pendingPlace = null; pendingField = null; newTextStyle = null
         tool = Tool.TEXT
         newTextDraft = NewTextDraft(java.util.UUID.randomUUID().toString(), o.page, o.cx - o.w / 2, o.cy - o.h / 2,
-            NewTextStyle(o.fontFamilyId, o.fontSize, o.bold, o.italic, o.color, o.underline), s.current.rev, o.text,
+            NewTextStyle(o.fontFamilyId, o.fontSize, o.bold, o.italic, o.color, o.underline, o.strike, o.highlight), s.current.rev, o.text,
             editing = o.id, caret = caret)
     }
 

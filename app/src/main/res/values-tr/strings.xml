@@ -1825,4 +1825,22 @@
     <string name="ai_nano_dl_pct">İndiriliyor… %%%1$d</string>
     <string name="ai_nano_dl_failed">Model indirilemedi. İnternet bağlantınızı kontrol edip yeniden deneyin.</string>
     <string name="ai_nano_unsupported_a">Bu telefon Gemini Nano\'yu desteklemiyor – A\'yı kullanın (çevrimdışı)</string>
+    <string name="rm_title">Kaldır</string>
+    <string name="mk_font">Yazı tipi</string>
+    <string name="mk_size">Boyut</string>
+    <string name="mk_marker">Fosforlu kalem</string>
+    <string name="mk_none">Yok</string>
+    <string name="mk_shapes">Şekiller</string>
+    <string name="mk_stamp">Damga</string>
+    <string name="mk_pages">Sayfalar</string>
+    <string name="mk_image_logo">Resim / logo</string>
+    <string name="mk_fill">Doldur</string>
+    <string name="mk_text_hint">Sayfada bir yere dokunup yazın. Bitirince metnin yanına dokunun.</string>
+    <string name="mk_drag_shape">Şekli çizmek için sayfada sürükleyin</string>
+    <string name="mk_new">Yeni</string>
+    <string name="mk_sig_hint">Bir imzaya, sonra sayfadaki yere dokunun</string>
+    <string name="mk_sig_none">Bu kişi için henüz imza yok – + simgesine dokunun</string>
+    <string name="mk_plus_date">+ tarih</string>
+    <string name="mk_put_on">Sayfalara uygula</string>
+    <string name="mk_write">Yaz</string>
 </resources>

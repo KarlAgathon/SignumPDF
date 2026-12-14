@@ -18,6 +18,8 @@ import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -253,6 +255,9 @@ fun WorkspaceScreen(scr: Screen.Workspace, st: WsState) {
     val fitWholePage = readerIdle || (st.fillSession && st.fillFit)
     /** id of the shape / mark whose properties panel is open (1.2.2) */
     var symbolPanel by remember { mutableStateOf<String?>(null) }
+    // Uredi v2: the watermark being set up in Insert › Watermark, and where the document area starts on screen
+    val wmDraft = remember { WmDraft() }
+    var docOrigin by remember { mutableStateOf(androidx.compose.ui.geometry.Offset.Zero) }
     var speaking by remember { mutableStateOf(false) }
     val speaker = remember { lazy { Speaker(ctx).also { sp -> sp.onState = { speaking = it } } } }
     androidx.compose.runtime.DisposableEffect(Unit) { onDispose { if (speaker.isInitialized()) speaker.value.shutdown() } }
@@ -644,10 +649,11 @@ fun WorkspaceScreen(scr: Screen.Workspace, st: WsState) {
             NewTextStyle.remember(st2)
             val (w, h) = OverlayRender.measureText(ctx, draft.text, st2.size, st2.bold, st2.familyId, st2.italic)
             st.update(existing.copy(text = draft.text, fontSize = st2.size, bold = st2.bold, italic = st2.italic, color = st2.color,
-                fontFamilyId = st2.familyId, underline = st2.underline, w = w, h = h, cx = draft.x + w / 2, cy = draft.y + h / 2,
+                fontFamilyId = st2.familyId, underline = st2.underline, strike = st2.strike, highlight = st2.highlight, w = w, h = h, cx = draft.x + w / 2, cy = draft.y + h / 2,
                 rotation = existing.rotation))
-            st.selected = id
+            st.selected = if (st.textChain) null else id
             cancelNewText()
+            if (st.textChain) st.newTextStyle = st2
             scope.launch {
                 val supported = withContext(Dispatchers.IO) { PdfEngine.supportsDocumentText(draft.text, st2.familyId, st2.bold, st2.italic) }
                 if (!supported) App.toast(App.str(R.string.text_font_missing_glyph))
@@ -676,11 +682,23 @@ fun WorkspaceScreen(scr: Screen.Workspace, st: WsState) {
                 return@launchBusy
             st.add(Overlay(draft.id,OverlayKind.TEXT,draft.page,draft.x+w/2,draft.y+h/2,w,h,
                 text=draft.text,fontSize=style.size,bold=style.bold,color=style.color,
-                fontFamilyId=style.familyId,italic=style.italic,underline=style.underline))
+                fontFamilyId=style.familyId,italic=style.italic,underline=style.underline,strike=style.strike,highlight=style.highlight))
             if (s.current.overlays.any { it.id == draft.id }) {
                 st.cancelNewText()
-                textKeyboard?.hide()
+                if (st.textChain) st.newTextStyle = style else textKeyboard?.hide()
             }
+        }
+    }
+
+    /** Uredi v2: the one way an edit ends — keep what was typed or changed (a tap beside it, ✕, Back) */
+    fun finishEditing() {
+        st.paletteSub = null
+        when {
+            st.newTextDraft != null -> finishNewText()
+            st.nativeEdit != null -> st.nativeEdit?.let { e ->
+                if (e.text == e.original && e.family == null && e.size == null && e.color == null) actions.cancelNativeEdit() else actions.saveNativeEdit()
+            }
+            st.inlineEdit != null -> actions.applyInline()
         }
     }
 
@@ -763,7 +781,9 @@ fun WorkspaceScreen(scr: Screen.Workspace, st: WsState) {
         }
         // 1.3.7 beta: while text is typed a tap on the page collapses the floating menu — it never saves or discards;
         // Done / Cancel in the menu end the edit
-        if (st.newTextDraft != null || st.nativeEdit != null || st.inlineEdit != null) { st.paletteCollapsed = true; st.paletteSub = null; return }
+        // Uredi v2 (owner 15.12.2026): no Done button — a tap beside the text finishes it (empty text simply goes away);
+        // with the Text tool still chosen, the next tap on an empty spot starts the next text
+        if (st.newTextDraft != null || st.nativeEdit != null || st.inlineEdit != null) { finishEditing(); return }
         if (st.smartPick != null) { st.smartPick = null; return }
         if (st.smartTap) {
             // a real form field starts the continuous run; any other place keeps Smart Fill on for the next tap
@@ -776,6 +796,10 @@ fun WorkspaceScreen(scr: Screen.Workspace, st: WsState) {
             return
         }
         st.newTextStyle?.let { style ->
+            // a tap on a text already added edits that text instead of starting a new one on top of it
+            st.overlays.lastOrNull { it.page == page && it.kind == OverlayKind.TEXT && hitOverlay(it, x, y) }?.let { t ->
+                st.startEditOverlay(t, t.text.length); return
+            }
             val hint = st.scans[st.scanKey(page)]?.let { sc -> io.github.karlagathon.signumpdf.pdf.DateHint.near(sc.chars,x,y) }
             st.startNewText(page,x,y,style,hint)
             return
@@ -1018,7 +1042,7 @@ fun WorkspaceScreen(scr: Screen.Workspace, st: WsState) {
         when {
             // 1.3.7 beta: Back first closes a submenu of the floating menu, then collapses it while text is typed
             palette != null && st.paletteSub != null -> st.paletteSub = null
-            palette != null && palette.editing && !st.paletteCollapsed -> st.paletteCollapsed = true
+            palette != null && palette.editing -> finishEditing()
             st.choicePick != null -> st.choicePick = null
             // Back first closes the keyboard of a form field: the typed value is kept (item 22)
             st.fieldEdit != null -> { commitFieldEdit(); textKeyboard?.hide() }
@@ -1162,6 +1186,7 @@ fun WorkspaceScreen(scr: Screen.Workspace, st: WsState) {
         // ---------------- document
         BoxWithConstraints(
             Modifier.weight(1f).fillMaxWidth().background(c.surface2)
+                .onGloballyPositioned { docOrigin = it.positionInRoot() }
                 .pointerInput(Unit) {
                     // Pinch zoom anchored at the finger midpoint (see ZoomAnchor): the page point under the fingers
                     // is captured in zoom-1 units and kept under the (moving) midpoint; re-captured when the
@@ -1275,14 +1300,16 @@ fun WorkspaceScreen(scr: Screen.Workspace, st: WsState) {
                 openSymbolPanel = { symbolPanel = it },
                 closeObject = { st.selected = null; st.tool = Tool.SELECT; showEditingTools = false; st.precisionOpen = false },
             ))
-            // 1.3.7 beta.7 (redesign 1.6): Edit's tools float on the left edge
-            if (!fullScreen && railVisible(st, showEditingTools)) EditToolRail(st, actions, listState, BarHooks(
+            // Uredi v2 (15.12.2026): Edit's tools in one floating card at the bottom; the watermark shows live on the page
+            if (!fullScreen && st.dockPath.lastOrNull() in setOf("wm", "colour", "opacity", "pages") && "wm" in st.dockPath)
+                WatermarkPreview(st, wmDraft, docOrigin)
+            if (!fullScreen && dockVisible(st, showEditingTools)) EditDock(st, actions, listState, BarHooks(
                 showEditingTools = showEditingTools, setShowEditingTools = { showEditingTools = it },
                 finishNewText = ::finishNewText, cancelNewText = ::cancelNewText, endFill = ::endFill, nextField = ::nextField,
                 startSmartRun = { startSmartRun(it) }, formOp = { l, sel, op -> formOp(l, sel, op) },
                 pickImage = { pickImage.launch("image/*") }, replaceImage = { replacePick.launch("image/*") },
                 openSymbolPanel = { symbolPanel = it },
-            ), maxHeight)
+            ), wmDraft)
             // page indicator
             if (fullScreen) {
                 IconButton(

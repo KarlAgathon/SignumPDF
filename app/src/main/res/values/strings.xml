@@ -1826,4 +1826,22 @@
     <string name="ai_nano_dl_pct">Downloading… %1$d%%</string>
     <string name="ai_nano_dl_failed">The model could not be downloaded. Check the internet connection and try again.</string>
     <string name="ai_nano_unsupported_a">This phone does not support Gemini Nano – use A (offline)</string>
+    <string name="rm_title">Remove</string>
+    <string name="mk_font">Font</string>
+    <string name="mk_size">Size</string>
+    <string name="mk_marker">Marker</string>
+    <string name="mk_none">None</string>
+    <string name="mk_shapes">Shapes</string>
+    <string name="mk_stamp">Stamp</string>
+    <string name="mk_pages">Pages</string>
+    <string name="mk_image_logo">Image / logo</string>
+    <string name="mk_fill">Fill in</string>
+    <string name="mk_text_hint">Tap a spot on the page and type. Tap beside the text when you are done.</string>
+    <string name="mk_drag_shape">Drag on the page to draw the shape</string>
+    <string name="mk_new">New</string>
+    <string name="mk_sig_hint">Tap a signature, then the spot on the page</string>
+    <string name="mk_sig_none">No signature yet for this person – tap + to make one</string>
+    <string name="mk_plus_date">+ date</string>
+    <string name="mk_put_on">Put on the pages</string>
+    <string name="mk_write">Write</string>
 </resources>

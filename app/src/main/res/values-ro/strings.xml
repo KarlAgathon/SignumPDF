@@ -1825,4 +1825,22 @@
     <string name="ai_nano_dl_pct">Se descarcă… %1$d%%</string>
     <string name="ai_nano_dl_failed">Modelul nu a putut fi descărcat. Verifică internetul și încearcă din nou.</string>
     <string name="ai_nano_unsupported_a">Acest telefon nu acceptă Gemini Nano – folosește A (offline)</string>
+    <string name="rm_title">Elimină</string>
+    <string name="mk_font">Font</string>
+    <string name="mk_size">Mărime</string>
+    <string name="mk_marker">Marker</string>
+    <string name="mk_none">Fără</string>
+    <string name="mk_shapes">Forme</string>
+    <string name="mk_stamp">Ștampilă</string>
+    <string name="mk_pages">Pagini</string>
+    <string name="mk_image_logo">Imagine / logo</string>
+    <string name="mk_fill">Completează</string>
+    <string name="mk_text_hint">Atinge un loc pe pagină și scrie. Atinge lângă text când ai terminat.</string>
+    <string name="mk_drag_shape">Trage pe pagină pentru a desena forma</string>
+    <string name="mk_new">Nou</string>
+    <string name="mk_sig_hint">Atinge o semnătură, apoi locul de pe pagină</string>
+    <string name="mk_sig_none">Încă nu există semnătură pentru această persoană – atinge +</string>
+    <string name="mk_plus_date">+ dată</string>
+    <string name="mk_put_on">Aplică pe pagini</string>
+    <string name="mk_write">Scrie</string>
 </resources>

@@ -1825,4 +1825,22 @@
     <string name="ai_nano_dl_pct">Wird geladen… %1$d%%</string>
     <string name="ai_nano_dl_failed">Das Modell konnte nicht geladen werden. Prüfe die Internetverbindung und versuche es erneut.</string>
     <string name="ai_nano_unsupported_a">Dieses Handy unterstützt Gemini Nano nicht – nutze A (offline)</string>
+    <string name="rm_title">Entfernen</string>
+    <string name="mk_font">Schrift</string>
+    <string name="mk_size">Größe</string>
+    <string name="mk_marker">Marker</string>
+    <string name="mk_none">Keine</string>
+    <string name="mk_shapes">Formen</string>
+    <string name="mk_stamp">Stempel</string>
+    <string name="mk_pages">Seiten</string>
+    <string name="mk_image_logo">Bild / Logo</string>
+    <string name="mk_fill">Ausfüllen</string>
+    <string name="mk_text_hint">Tippe auf eine Stelle der Seite und schreibe. Tippe daneben, wenn du fertig bist.</string>
+    <string name="mk_drag_shape">Ziehe auf der Seite, um die Form zu zeichnen</string>
+    <string name="mk_new">Neu</string>
+    <string name="mk_sig_hint">Tippe auf eine Unterschrift, dann auf die Stelle der Seite</string>
+    <string name="mk_sig_none">Noch keine Unterschrift für diese Person – tippe auf +</string>
+    <string name="mk_plus_date">+ Datum</string>
+    <string name="mk_put_on">Auf die Seiten setzen</string>
+    <string name="mk_write">Schreiben</string>
 </resources>

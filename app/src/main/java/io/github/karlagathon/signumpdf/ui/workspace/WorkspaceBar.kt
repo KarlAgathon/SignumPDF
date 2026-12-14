@@ -129,6 +129,8 @@ internal fun WorkspaceBottomBar(st: WsState, actions: DocActions, listState: Laz
         App.toast(App.str(R.string.tap_to_place))
     }
 
+    // Uredi v2: while editing, the floating tool card (EditDock) replaces this bar
+    if (dockVisible(st, h.showEditingTools)) return
     Column(Modifier.fillMaxWidth().background(c.background)) {
         val sel = st.selectedOverlay()
         val primaryBar = !h.showEditingTools && st.tool == Tool.SELECT && st.mode != WsMode.REDACT &&

@@ -1825,4 +1825,22 @@
     <string name="ai_nano_dl_pct">Téléchargement… %1$d%%</string>
     <string name="ai_nano_dl_failed">Le modèle n’a pas pu être téléchargé. Vérifiez la connexion internet et réessayez.</string>
     <string name="ai_nano_unsupported_a">Ce téléphone ne prend pas en charge Gemini Nano – utilisez A (hors ligne)</string>
+    <string name="rm_title">Supprimer</string>
+    <string name="mk_font">Police</string>
+    <string name="mk_size">Taille</string>
+    <string name="mk_marker">Surligneur</string>
+    <string name="mk_none">Aucun</string>
+    <string name="mk_shapes">Formes</string>
+    <string name="mk_stamp">Tampon</string>
+    <string name="mk_pages">Pages</string>
+    <string name="mk_image_logo">Image / logo</string>
+    <string name="mk_fill">Remplir</string>
+    <string name="mk_text_hint">Touchez un endroit de la page et écrivez. Touchez à côté du texte quand vous avez fini.</string>
+    <string name="mk_drag_shape">Faites glisser sur la page pour dessiner la forme</string>
+    <string name="mk_new">Nouveau</string>
+    <string name="mk_sig_hint">Touchez une signature, puis l’endroit de la page</string>
+    <string name="mk_sig_none">Pas encore de signature pour cette personne – touchez +</string>
+    <string name="mk_plus_date">+ date</string>
+    <string name="mk_put_on">Appliquer aux pages</string>
+    <string name="mk_write">Écrire</string>
 </resources>

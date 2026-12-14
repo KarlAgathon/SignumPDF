@@ -1825,4 +1825,22 @@
     <string name="ai_nano_dl_pct">Downloader… %1$d%%</string>
     <string name="ai_nano_dl_failed">Modellen kunne ikke downloades. Tjek internetforbindelsen, og prøv igen.</string>
     <string name="ai_nano_unsupported_a">Denne telefon understøtter ikke Gemini Nano – brug A (offline)</string>
+    <string name="rm_title">Fjern</string>
+    <string name="mk_font">Skrift</string>
+    <string name="mk_size">Størrelse</string>
+    <string name="mk_marker">Overstregning</string>
+    <string name="mk_none">Ingen</string>
+    <string name="mk_shapes">Figurer</string>
+    <string name="mk_stamp">Stempel</string>
+    <string name="mk_pages">Sider</string>
+    <string name="mk_image_logo">Billede / logo</string>
+    <string name="mk_fill">Udfyld</string>
+    <string name="mk_text_hint">Tryk et sted på siden, og skriv. Tryk ved siden af teksten, når du er færdig.</string>
+    <string name="mk_drag_shape">Træk på siden for at tegne figuren</string>
+    <string name="mk_new">Ny</string>
+    <string name="mk_sig_hint">Tryk på en underskrift og derefter på stedet på siden</string>
+    <string name="mk_sig_none">Ingen underskrift endnu for denne person – tryk på +</string>
+    <string name="mk_plus_date">+ dato</string>
+    <string name="mk_put_on">Sæt på siderne</string>
+    <string name="mk_write">Skriv</string>
 </resources>

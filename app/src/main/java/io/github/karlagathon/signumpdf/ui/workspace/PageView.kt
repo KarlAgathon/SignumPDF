@@ -503,7 +503,10 @@ private fun NewTextEditor(d: NewTextDraft, geom: PageGeom, scale: Float,
                 lineHeight = lineSp,
                 fontFamily = androidx.compose.ui.text.font.FontFamily(face),
                 platformStyle = androidx.compose.ui.text.PlatformTextStyle(includeFontPadding = false),
-                textDecoration = if (style.underline) androidx.compose.ui.text.style.TextDecoration.Underline else null,
+                textDecoration = androidx.compose.ui.text.style.TextDecoration.combine(listOfNotNull(
+                    androidx.compose.ui.text.style.TextDecoration.Underline.takeIf { style.underline },
+                    androidx.compose.ui.text.style.TextDecoration.LineThrough.takeIf { style.strike })),
+                background = if (style.highlight != 0) Color(style.highlight) else Color.Unspecified,
             ),
             cursorBrush = androidx.compose.ui.graphics.SolidColor(Color(style.color)),
             keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(imeAction = androidx.compose.ui.text.input.ImeAction.Default),
@@ -759,6 +762,7 @@ private fun OverlayBox(o: Overlay, scale: Float, selected: Boolean, cb: androidx
                         alpha = if (o.kind == OverlayKind.IMAGE) ((o.color ushr 24) and 255).let { a -> if (a == 0) 1f else a / 255f } else 1f)
                 }
                 OverlayKind.TEXT -> Canvas(Modifier.requiredSize(wDp, hDp)) {
+                    if (o.highlight != 0) drawRect(Color(o.highlight))
                     val p = OverlayRender.paint(ctx, o, scale)
                     drawIntoCanvas { cv ->
                         o.text.split('\n').forEachIndexed { i, line ->

@@ -26,6 +26,7 @@ object OverlayRender {
     fun paint(ctx: Context, o: Overlay, pxPerPt: Float) = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         typeface = typeface(ctx, o.bold, o.fontFamilyId, o.italic); textSize = o.fontSize * pxPerPt; color = o.color
         isUnderlineText = o.underline
+        isStrikeThruText = o.strike
     }
 
     /** Text box size in points for the given content. */

@@ -1825,4 +1825,22 @@
     <string name="ai_nano_dl_pct">جارٍ التنزيل… %1$d%%</string>
     <string name="ai_nano_dl_failed">تعذّر تنزيل النموذج. تحقّق من الاتصال بالإنترنت وحاول مجددًا.</string>
     <string name="ai_nano_unsupported_a">هذا الهاتف لا يدعم Gemini Nano – استخدم A (دون اتصال)</string>
+    <string name="rm_title">إزالة</string>
+    <string name="mk_font">الخط</string>
+    <string name="mk_size">الحجم</string>
+    <string name="mk_marker">قلم تمييز</string>
+    <string name="mk_none">بدون</string>
+    <string name="mk_shapes">الأشكال</string>
+    <string name="mk_stamp">ختم</string>
+    <string name="mk_pages">الصفحات</string>
+    <string name="mk_image_logo">صورة / شعار</string>
+    <string name="mk_fill">تعبئة</string>
+    <string name="mk_text_hint">المس مكانًا في الصفحة واكتب. المس بجانب النص عند الانتهاء.</string>
+    <string name="mk_drag_shape">اسحب على الصفحة لرسم الشكل</string>
+    <string name="mk_new">جديد</string>
+    <string name="mk_sig_hint">المس توقيعًا ثم المكان في الصفحة</string>
+    <string name="mk_sig_none">لا يوجد توقيع لهذا الشخص بعد – المس + لإنشائه</string>
+    <string name="mk_plus_date">+ التاريخ</string>
+    <string name="mk_put_on">ضعها على الصفحات</string>
+    <string name="mk_write">اكتب</string>
 </resources>

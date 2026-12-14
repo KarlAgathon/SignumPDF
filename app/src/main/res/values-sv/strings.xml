@@ -1825,4 +1825,22 @@
     <string name="ai_nano_dl_pct">Laddar ned… %1$d%%</string>
     <string name="ai_nano_dl_failed">Modellen kunde inte laddas ned. Kontrollera internetanslutningen och försök igen.</string>
     <string name="ai_nano_unsupported_a">Telefonen stöder inte Gemini Nano – använd A (offline)</string>
+    <string name="rm_title">Ta bort</string>
+    <string name="mk_font">Typsnitt</string>
+    <string name="mk_size">Storlek</string>
+    <string name="mk_marker">Överstrykning</string>
+    <string name="mk_none">Ingen</string>
+    <string name="mk_shapes">Former</string>
+    <string name="mk_stamp">Stämpel</string>
+    <string name="mk_pages">Sidor</string>
+    <string name="mk_image_logo">Bild / logotyp</string>
+    <string name="mk_fill">Fyll i</string>
+    <string name="mk_text_hint">Tryck på en plats på sidan och skriv. Tryck bredvid texten när du är klar.</string>
+    <string name="mk_drag_shape">Dra på sidan för att rita formen</string>
+    <string name="mk_new">Ny</string>
+    <string name="mk_sig_hint">Tryck på en signatur och sedan på platsen på sidan</string>
+    <string name="mk_sig_none">Ingen signatur för personen än – tryck på +</string>
+    <string name="mk_plus_date">+ datum</string>
+    <string name="mk_put_on">Lägg på sidorna</string>
+    <string name="mk_write">Skriv</string>
 </resources>

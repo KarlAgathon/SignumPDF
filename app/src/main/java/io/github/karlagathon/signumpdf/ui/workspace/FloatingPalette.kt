@@ -230,58 +230,47 @@ internal fun BoxScope.FloatingPalette(st: WsState, actions: DocActions, hooks: P
     val resetLabel = stringResource(R.string.palette_reset)
     val maxW = with(density) { minOf(areaW - 2 * margin, 340.dp.toPx()).toDp() }
 
-    Column(
+    val (title, parent) = paletteTitle(st, kind)
+    val handle = Modifier.testTag("palette_handle")
+        .semantics {
+            contentDescription = moveLabel
+            customActions = PalettePlacement.Edge.entries.mapIndexed { i, edge ->
+                CustomAccessibilityAction(edgeLabels[i]) {
+                    val (aw, ah, wh) = area.value
+                    save(PalettePlacement.toEdge(edge, current.value, wh.first, wh.second, aw, ah, margin)); true
+                }
+            } + CustomAccessibilityAction(resetLabel) { Prefs.putPalettePosition(landscape, ""); true }
+        }
+        .pointerInput(landscape) { detectTapGestures(onDoubleTap = { Prefs.putPalettePosition(landscape, "") }) }
+        .pointerInput(landscape) {
+            detectDragGestures(
+                onDragStart = { dragging = current.value },
+                onDrag = { change, d ->
+                    change.consume()
+                    val (aw, ah, wh) = area.value
+                    val p = dragging ?: current.value
+                    dragging = PalettePlacement.clamp(PalettePlacement.Pos(p.x + d.x, p.y + d.y), wh.first, wh.second, aw, ah, margin)
+                },
+                onDragEnd = {
+                    val (aw, ah, wh) = area.value
+                    dragging?.let { save(PalettePlacement.dock(it, wh.first, wh.second, aw, ah, margin, margin * 2)) }
+                    dragging = null
+                },
+                onDragCancel = { dragging = null },
+            )
+        }
+    // Uredi v2 (15.12.2026): ‹ goes back one submenu; ✕ ends the edit and keeps what was done (no Done button)
+    MkCard(
         Modifier.offset { IntOffset(pos.x.roundToInt(), pos.y.roundToInt()) }
             .onSizeChanged { size = it }
             .graphicsLayer { alpha = if (size == IntSize.Zero) 0f else 1f }
             .widthIn(max = maxW)
             .heightIn(max = with(density) { (areaH - 2 * margin).coerceAtLeast(1f).toDp() })
-            .clip(RoundedCornerShape(18.dp)).background(PaletteSurface).border(1.dp, c.cardOutline, RoundedCornerShape(18.dp))
-            .goldTopLine()
             .testTag("floating_palette").semantics { contentDescription = kind.name },
     ) {
-        Row(Modifier.fillMaxWidth().height(if (endSlot.value != null) 46.dp else 30.dp).padding(end = 2.dp), verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.weight(1f).fillMaxHeight().testTag("palette_handle")
-                .semantics {
-                    contentDescription = moveLabel
-                    customActions = PalettePlacement.Edge.entries.mapIndexed { i, edge ->
-                        CustomAccessibilityAction(edgeLabels[i]) {
-                            val (aw, ah, wh) = area.value
-                            save(PalettePlacement.toEdge(edge, current.value, wh.first, wh.second, aw, ah, margin)); true
-                        }
-                    } + CustomAccessibilityAction(resetLabel) { Prefs.putPalettePosition(landscape, ""); true }
-                }
-                .pointerInput(landscape) {
-                    detectTapGestures(onDoubleTap = { Prefs.putPalettePosition(landscape, "") })
-                }
-                .pointerInput(landscape) {
-                    detectDragGestures(
-                        onDragStart = { dragging = current.value },
-                        onDrag = { change, d ->
-                            change.consume()
-                            val (aw, ah, wh) = area.value
-                            val p = dragging ?: current.value
-                            dragging = PalettePlacement.clamp(PalettePlacement.Pos(p.x + d.x, p.y + d.y), wh.first, wh.second, aw, ah, margin)
-                        },
-                        onDragEnd = {
-                            val (aw, ah, wh) = area.value
-                            dragging?.let { save(PalettePlacement.dock(it, wh.first, wh.second, aw, ah, margin, margin * 2)) }
-                            dragging = null
-                        },
-                        onDragCancel = { dragging = null },
-                    )
-                }, contentAlignment = Alignment.Center) {
-                // beta.14: a slim grab bar (drag to move, double tap = back to its place)
-                Box(Modifier.size(width = 40.dp, height = 4.dp).clip(RoundedCornerShape(2.dp)).background(c.text2.copy(alpha = .5f)))
-            }
-            endSlot.value?.let { e -> EndChips(e) }
-            Box(Modifier.size(36.dp).clip(CircleShape).clickable { st.paletteCollapsed = true }
-                .semantics { contentDescription = App.str(R.string.palette_collapse) }.testTag("palette_collapse"),
-                contentAlignment = Alignment.Center) {
-                Icon(Icons.Outlined.ExpandLess, null, tint = c.text2, modifier = Modifier.size(20.dp))
-            }
-        }
-        Column(Modifier.verticalScroll(rememberScrollState()).padding(start = 4.dp, end = 4.dp, bottom = 4.dp)) {
+        MkHeader(title, parent, onBack = if (st.paletteSub != null) ({ st.paletteSub = null }) else null,
+            onClose = { endSlot.value?.let { e -> if (e.done) e.onDone() else e.onCancel() } ?: hooks.closeObject() }, handle = handle)
+        Column(Modifier.verticalScroll(rememberScrollState())) {
           androidx.compose.runtime.CompositionLocalProvider(LocalEnd provides endSlot) {
             when (kind) {
                 PaletteKind.TEXT_SELECTION -> SelectionPalette(st, actions, hooks)
@@ -295,6 +284,36 @@ internal fun BoxScope.FloatingPalette(st: WsState, actions: DocActions, hooks: P
           }
         }
     }
+}
+
+/** the menu's name, and the name of the step before it when a submenu is open (breadcrumb) */
+@Composable
+private fun paletteTitle(st: WsState, kind: PaletteKind): Pair<String, String?> {
+    val base = when (kind) {
+        PaletteKind.PDF_IMAGE -> stringResource(R.string.image)
+        PaletteKind.ANNOTATION -> stringResource(R.string.note)
+        PaletteKind.OBJECT -> when (st.selectedOverlay()?.kind) {
+            OverlayKind.IMAGE -> stringResource(R.string.image)
+            OverlayKind.SIGNATURE -> stringResource(R.string.signature)
+            OverlayKind.TEXT -> stringResource(R.string.text)
+            OverlayKind.WHITEOUT, OverlayKind.REDACT -> stringResource(R.string.rm_title)
+            else -> stringResource(R.string.shape)
+        }
+        else -> stringResource(R.string.text)
+    }
+    val sub = when (st.paletteSub) {
+        null -> null
+        "colour" -> stringResource(R.string.sel_colour)
+        "fonts" -> stringResource(R.string.mk_font)
+        "more" -> stringResource(R.string.more)
+        "marker" -> stringResource(R.string.mk_marker)
+        "fill" -> stringResource(R.string.vec_fill)
+        "stroke" -> stringResource(R.string.vec_line)
+        "opacity" -> stringResource(R.string.opacity)
+        "width" -> stringResource(R.string.draw_width)
+        else -> st.paletteSub
+    }
+    return if (sub == null) base to null else sub to base
 }
 
 /** the collapsed menu: one round button at the left edge (draggable); a tap restores everything as it was */
@@ -323,36 +342,27 @@ private fun BoxScope.CollapsedPalette(st: WsState, areaW: Float, areaH: Float, m
 
 private val PaletteSurface = Color(0xFF18181B)
 
-/** beta.23: the whole text format in one horizontally scrolling row of compact controls */
+/**
+ * Uredi v2 (mockup 5/6, 15.12.2026): the text format as one row of tiles — Font, Size, Colour, Bold, Italic first,
+ * swipe left for Underline, Strike-through and Marker. Only what really works for this kind of text is shown.
+ */
 @Composable
 private fun TextFormatRow(fontLabel: String, fontId: String?, size: Float, color: Int, bold: Boolean, italic: Boolean, underline: Boolean?,
                           onFont: () -> Unit, onSize: (Float) -> Unit, onColour: () -> Unit, onBold: () -> Unit, onItalic: () -> Unit,
-                          onUnderline: (() -> Unit)?) {
-    val c = LocalSignum.current
-    val ctx = androidx.compose.ui.platform.LocalContext.current
-    Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 4.dp, vertical = 2.dp),
-        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(2.dp)) {
-        val face = remember(fontId) { fontId?.let { documentTypeface(ctx, it, false, false) } }
-        Row(Modifier.height(40.dp).widthIn(max = 132.dp).clip(RoundedCornerShape(20.dp)).background(Color(0xFF232326))
-            .border(1.dp, c.cardOutline, RoundedCornerShape(20.dp)).clickable(onClick = onFont).padding(start = 12.dp, end = 4.dp)
-            .testTag("te_font_chip"), verticalAlignment = Alignment.CenterVertically) {
-            Text(fontLabel, color = c.text, maxLines = 1, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.labelLarge,
-                fontFamily = face?.let { androidx.compose.ui.text.font.FontFamily(it) }, modifier = Modifier.weight(1f, fill = false))
-            Icon(Icons.Outlined.ArrowDropDown, null, tint = c.text2)
-        }
-        CompactIcon(Icons.Outlined.Remove, stringResource(R.string.smaller)) { onSize(-1f) }
-        Text(formatPt(size), color = c.text, style = MaterialTheme.typography.labelLarge, modifier = Modifier.widthIn(min = 24.dp))
-        CompactIcon(Icons.Outlined.Add, stringResource(R.string.larger)) { onSize(1f) }
-        Column(Modifier.size(40.dp).clip(RoundedCornerShape(10.dp)).clickable(onClick = onColour)
-            .semantics { contentDescription = App.str(R.string.sel_colour) }.testTag("te_colour"),
-            horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
-            Text("A", color = c.text, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold, fontSize = 17.sp)
-            Box(Modifier.size(width = 18.dp, height = 4.dp).clip(RoundedCornerShape(2.dp)).background(Color(color)))
-        }
-        CompactIcon(Icons.Outlined.FormatBold, stringResource(R.string.bold), active = bold, tag = "palette_bold", onClick = onBold)
-        CompactIcon(Icons.Outlined.FormatItalic, stringResource(R.string.text_italic), active = italic, tag = "palette_italic", onClick = onItalic)
-        if (onUnderline != null) CompactIcon(Icons.Outlined.FormatUnderlined, stringResource(R.string.underline), active = underline == true,
+                          onUnderline: (() -> Unit)?, strike: Boolean? = null, onStrike: (() -> Unit)? = null,
+                          highlight: Int? = null, onMarker: (() -> Unit)? = null) {
+    Actions {
+        MkTile(null, fontLabel.take(14), glyph = "Aa", tag = "te_font_chip", onClick = onFont)
+        MkStepper(formatPt(size), stringResource(R.string.mk_size), { onSize(-1f) }, { onSize(1f) }, tag = "te_size")
+        MkTile(null, stringResource(R.string.sel_colour), swatch = color, tag = "te_colour", onClick = onColour)
+        MkTile(null, stringResource(R.string.bold), glyph = "B", active = bold, tag = "palette_bold", onClick = onBold)
+        MkTile(Icons.Outlined.FormatItalic, stringResource(R.string.text_italic), active = italic, tag = "palette_italic", onClick = onItalic)
+        if (onUnderline != null) MkTile(Icons.Outlined.FormatUnderlined, stringResource(R.string.underline), active = underline == true,
             tag = "palette_underline", onClick = onUnderline)
+        if (onStrike != null) MkTile(Icons.Outlined.FormatStrikethrough, stringResource(R.string.strikeout), active = strike == true,
+            tag = "palette_strike", onClick = onStrike)
+        if (onMarker != null) MkTile(Icons.Outlined.HighlightAlt, stringResource(R.string.mk_marker), active = (highlight ?: 0) != 0,
+            tag = "palette_marker", onClick = onMarker)
     }
 }
 
@@ -388,62 +398,45 @@ private fun FontList(selected: String?, allowOriginal: Boolean, onPick: (String?
     }
 }
 
-/** an action: outline icon with its name under it; the name never wraps inside a word and never gets cut */
+/** an action: a v2 tile (gold icon in a dark square, name under it; red for removing) */
 @Composable
 private fun PaletteAction(icon: ImageVector, label: String, tag: String? = null, active: Boolean = false, enabled: Boolean = true,
                           swatch: Int? = null, onClick: () -> Unit) {
-    val c = LocalSignum.current
-    val danger = tag == "palette_delete"
-    val tint = when { !enabled -> c.muted; danger -> Color(0xFFFF6B6B); active -> c.accent; else -> c.text }
-    Column(
-        Modifier.sizeIn(minWidth = 56.dp, minHeight = 56.dp).clip(RoundedCornerShape(10.dp))
-            .then(if (active) Modifier.background(c.selectedFill) else Modifier)
-            .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
-            .semantics { selected = active }
-            .then(if (tag != null) Modifier.testTag(tag) else Modifier)
-            .padding(horizontal = 6.dp, vertical = 5.dp),
-        horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center,
-    ) {
-        // beta.14: the icon sits in a soft rounded square (style v2), red for removing
-        Box(Modifier.size(40.dp).clip(RoundedCornerShape(12.dp))
-            .background(if (danger) Color(0x33E5484D) else if (active) c.accent.copy(alpha = .18f) else Color(0xFF232326)),
-            contentAlignment = Alignment.Center) { Icon(icon, null, tint = tint, modifier = Modifier.size(21.dp)) }
-        if (swatch != null) Box(Modifier.padding(top = 2.dp).size(18.dp, 3.dp).clip(RoundedCornerShape(2.dp)).background(Color(swatch)))
-        Text(label, color = tint, style = MaterialTheme.typography.labelSmall, maxLines = 1, softWrap = false,
-            overflow = TextOverflow.Visible, modifier = Modifier.padding(top = 2.dp))
-    }
+    MkTile(icon, label, active = active, danger = tag == "palette_delete", enabled = enabled, swatch = swatch, tag = tag, onClick = onClick)
 }
 
-/** an icon-only control (format toggles): 48 dp, described for TalkBack */
+/** a format toggle as a v2 tile */
 @Composable
 private fun PaletteIcon(icon: ImageVector, label: String, active: Boolean = false, tag: String? = null, enabled: Boolean = true, onClick: () -> Unit) {
-    val c = LocalSignum.current
-    Box(Modifier.size(48.dp).clip(RoundedCornerShape(10.dp))
-        .then(if (active) Modifier.background(c.selectedFill) else Modifier)
-        .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
-        .semantics { contentDescription = label; selected = active }
-        .then(if (tag != null) Modifier.testTag(tag) else Modifier), contentAlignment = Alignment.Center) {
-        Icon(icon, null, tint = when { !enabled -> c.muted; active -> c.accent; else -> c.text }, modifier = Modifier.size(22.dp))
-    }
+    MkTile(icon, label, active = active, enabled = enabled, tag = tag, onClick = onClick)
 }
 
 @Composable
 private fun ColourDot(color: Int, label: String, onClick: () -> Unit) {
-    val c = LocalSignum.current
-    Box(Modifier.size(48.dp).clickable(role = Role.Button, onClick = onClick).semantics { contentDescription = label }
-        .padding(13.dp).clip(CircleShape).background(Color(color)).border(1.dp, c.text2, CircleShape).testTag("palette_colour"))
+    MkTile(null, label, swatch = color or (0xFF shl 24), tag = "palette_colour", onClick = onClick)
 }
 
-@OptIn(ExperimentalLayoutApi::class)
+/** marker colours behind text: yellow, green, blue, pink, orange, and none */
 @Composable
-private fun Actions(content: @Composable androidx.compose.foundation.layout.FlowRowScope.() -> Unit) {
-    FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(2.dp), content = content)
+private fun MarkerChoices(selected: Int, onPick: (Int) -> Unit) {
+    val marks = listOf(0x80FFEB3B, 0x8066BB6A, 0x8064B5F6, 0x80F48FB1, 0x80FFB74D).map { it.toInt() }
+    Actions {
+        MkTile(Icons.Outlined.Block, stringResource(R.string.mk_none), active = selected == 0, tag = "marker_none") { onPick(0) }
+        marks.forEachIndexed { i, m ->
+            MkTile(null, " ", swatch = m or (0xFF shl 24), active = selected == m, tag = "marker_$i") { onPick(m) }
+        }
+    }
 }
 
-@OptIn(ExperimentalLayoutApi::class)
+/** Uredi v2: one row of tiles, swipe left/right for more */
+@Composable
+private fun Actions(content: @Composable androidx.compose.foundation.layout.RowScope.() -> Unit) {
+    MkRow(content = content)
+}
+
 @Composable
 private fun ColourChoices(selected: Int, onPick: (Int) -> Unit) {
-    FlowRow(Modifier.fillMaxWidth().padding(vertical = 2.dp)) { PaletteRow(selected, onPick) }
+    MkColours(selected, onPick)
 }
 
 private class EndSpec(val done: Boolean, val onCancel: () -> Unit, val onDone: () -> Unit)
@@ -569,6 +562,11 @@ private fun NewTextPalette(st: WsState, hooks: PaletteHooks) {
         ColourChoices(style.color) { st.newTextDraft = draft.copy(style = style.copy(color = it)); st.paletteSub = null }
         return
     }
+    if (st.paletteSub == "marker") {
+        // marker colours (light, see-through); "none" takes the marker away
+        MarkerChoices(style.highlight) { st.newTextDraft = draft.copy(style = style.copy(highlight = it)); st.paletteSub = null }
+        return
+    }
     if (st.paletteSub == "fonts") {
         FontList(style.familyId, allowOriginal = false) { f -> st.paletteSub = null; f?.let { st.newTextDraft = draft.copy(style = style.copy(familyId = it)) } }
         return
@@ -582,7 +580,9 @@ private fun NewTextPalette(st: WsState, hooks: PaletteHooks) {
         onColour = { st.paletteSub = "colour" },
         onBold = { st.newTextDraft = draft.copy(style = style.copy(bold = !style.bold)) },
         onItalic = { st.newTextDraft = draft.copy(style = style.copy(italic = !style.italic)) },
-        onUnderline = { st.newTextDraft = draft.copy(style = style.copy(underline = !style.underline)) })
+        onUnderline = { st.newTextDraft = draft.copy(style = style.copy(underline = !style.underline)) },
+        strike = style.strike, onStrike = { st.newTextDraft = draft.copy(style = style.copy(strike = !style.strike)) },
+        highlight = style.highlight, onMarker = { st.paletteSub = "marker" })
     draft.dateHint?.let { hint ->
         val (date, time, both) = hint.suggestions(java.util.Date(), androidx.compose.ui.platform.LocalConfiguration.current.locales[0].language)
         Actions {
@@ -642,8 +642,11 @@ private fun ObjectPalette(st: WsState, actions: DocActions, hooks: PaletteHooks)
             RemoveBlock(st, actions, hooks, sel)
             return
         } else Actions {
-            if (sel.kind in SYMBOL_KINDS) PaletteAction(Icons.Outlined.Tune, stringResource(R.string.properties)) { hooks.openSymbolPanel(sel.id) }
-            else PaletteAction(Icons.Outlined.Tune, stringResource(R.string.properties)) { st.dialog = Dlg.Props(sel) }
+            // Uredi v2 (mockup 3): a text is changed right on the page — Write opens it with the format tiles
+            if (sel.kind == OverlayKind.TEXT && s.info?.canModify == true)
+                PaletteAction(Icons.Outlined.Edit, stringResource(R.string.mk_write), tag = "palette_write") { st.startEditOverlay(sel, sel.text.length) }
+            else if (sel.kind in SYMBOL_KINDS) PaletteAction(Icons.Outlined.Tune, stringResource(R.string.properties)) { hooks.openSymbolPanel(sel.id) }
+            else if (sel.kind != OverlayKind.TEXT) PaletteAction(Icons.Outlined.Tune, stringResource(R.string.properties)) { st.dialog = Dlg.Props(sel) }
             if (sel.kind == OverlayKind.IMAGE) PaletteAction(Icons.Outlined.FindReplace, stringResource(R.string.replace_image)) {
                 actions.replaceTarget = sel; actions.replaceNative = null; hooks.replaceImage() }
             PaletteAction(Icons.Outlined.FilterNone, stringResource(R.string.duplicate)) {

@@ -1825,4 +1825,22 @@
     <string name="ai_nano_dl_pct">Ladataan… %1$d%%</string>
     <string name="ai_nano_dl_failed">Mallia ei voitu ladata. Tarkista internetyhteys ja yritä uudelleen.</string>
     <string name="ai_nano_unsupported_a">Tämä puhelin ei tue Gemini Nanoa – käytä A:ta (offline)</string>
+    <string name="rm_title">Poista</string>
+    <string name="mk_font">Fontti</string>
+    <string name="mk_size">Koko</string>
+    <string name="mk_marker">Korostus</string>
+    <string name="mk_none">Ei mitään</string>
+    <string name="mk_shapes">Muodot</string>
+    <string name="mk_stamp">Leima</string>
+    <string name="mk_pages">Sivut</string>
+    <string name="mk_image_logo">Kuva / logo</string>
+    <string name="mk_fill">Täytä</string>
+    <string name="mk_text_hint">Napauta kohtaa sivulla ja kirjoita. Napauta tekstin vierestä, kun olet valmis.</string>
+    <string name="mk_drag_shape">Piirrä muoto vetämällä sivulla</string>
+    <string name="mk_new">Uusi</string>
+    <string name="mk_sig_hint">Napauta allekirjoitusta ja sitten kohtaa sivulla</string>
+    <string name="mk_sig_none">Tälle henkilölle ei ole vielä allekirjoitusta – napauta +</string>
+    <string name="mk_plus_date">+ päivämäärä</string>
+    <string name="mk_put_on">Lisää sivuille</string>
+    <string name="mk_write">Kirjoita</string>
 </resources>

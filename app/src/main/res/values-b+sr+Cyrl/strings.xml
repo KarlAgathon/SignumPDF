@@ -1825,4 +1825,22 @@
     <string name="ai_nano_dl_pct">Преузимам… %1$d%%</string>
     <string name="ai_nano_dl_failed">Модел није преузет. Провјери интернет и покушај поново.</string>
     <string name="ai_nano_unsupported_a">Овај телефон не подржава Gemini Nano – користи A (офлајн)</string>
+    <string name="rm_title">Уклони</string>
+    <string name="mk_font">Фонт</string>
+    <string name="mk_size">Величина</string>
+    <string name="mk_marker">Маркер</string>
+    <string name="mk_none">Без</string>
+    <string name="mk_shapes">Облици</string>
+    <string name="mk_stamp">Печат</string>
+    <string name="mk_pages">Странице</string>
+    <string name="mk_image_logo">Слика / лого</string>
+    <string name="mk_fill">Попуни</string>
+    <string name="mk_text_hint">Додирни мјесто на страници и пиши. Додир поред текста = готово.</string>
+    <string name="mk_drag_shape">Повуци прстом по страници да нацрташ облик</string>
+    <string name="mk_new">Нови</string>
+    <string name="mk_sig_hint">Додирни потпис, па мјесто на страници</string>
+    <string name="mk_sig_none">Још нема потписа за ову особу – додирни + да направиш</string>
+    <string name="mk_plus_date">+ датум</string>
+    <string name="mk_put_on">Стави на странице</string>
+    <string name="mk_write">Пиши</string>
 </resources>

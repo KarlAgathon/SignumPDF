@@ -1825,4 +1825,22 @@
     <string name="ai_nano_dl_pct">Prenašam… %1$d%%</string>
     <string name="ai_nano_dl_failed">Modela ni bilo mogoče prenesti. Preveri internetno povezavo in poskusi znova.</string>
     <string name="ai_nano_unsupported_a">Ta telefon ne podpira Gemini Nano – uporabi A (brez povezave)</string>
+    <string name="rm_title">Odstrani</string>
+    <string name="mk_font">Pisava</string>
+    <string name="mk_size">Velikost</string>
+    <string name="mk_marker">Označevalec</string>
+    <string name="mk_none">Brez</string>
+    <string name="mk_shapes">Oblike</string>
+    <string name="mk_stamp">Žig</string>
+    <string name="mk_pages">Strani</string>
+    <string name="mk_image_logo">Slika / logotip</string>
+    <string name="mk_fill">Izpolni</string>
+    <string name="mk_text_hint">Dotakni se mesta na strani in piši. Ko končaš, se dotakni zraven besedila.</string>
+    <string name="mk_drag_shape">Povleci po strani, da narišeš obliko</string>
+    <string name="mk_new">Nov</string>
+    <string name="mk_sig_hint">Dotakni se podpisa, nato mesta na strani</string>
+    <string name="mk_sig_none">Za to osebo še ni podpisa – dotakni se +</string>
+    <string name="mk_plus_date">+ datum</string>
+    <string name="mk_put_on">Postavi na strani</string>
+    <string name="mk_write">Piši</string>
 </resources>
