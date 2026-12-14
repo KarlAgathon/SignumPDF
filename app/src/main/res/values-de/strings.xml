@@ -1600,4 +1600,16 @@
     <string name="scan_save_office_note">Seiten als Bilder, ohne Texterkennung</string>
     <string name="scan_saved_title">Gespeichert</string>
     <string name="scan_save_btn">Speichern</string>
+    <string name="print_pages">Seiten</string>
+    <string name="print_all_n">Alle %d</string>
+    <string name="print_this_page">Diese (%d)</string>
+    <string name="print_odd">Ungerade</string>
+    <string name="print_even">Gerade</string>
+    <string name="print_range">Bereich…</string>
+    <string name="print_range_hint">z. B. 1-3, 7</string>
+    <string name="print_layout">Anordnung</string>
+    <string name="print_per_sheet">%d pro Blatt</string>
+    <string name="print_marks">Unterschriften, Markierungen und Notizen drucken</string>
+    <string name="print_sheets">Blatt Papier: %d</string>
+    <string name="print_printer_note">Den Drucker wählst du im nächsten Android-Fenster.</string>
 </resources>

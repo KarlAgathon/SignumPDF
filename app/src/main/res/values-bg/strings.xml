@@ -1600,4 +1600,16 @@
     <string name="scan_save_office_note">Страници като изображения, без разпознаване на текст</string>
     <string name="scan_saved_title">Запазено</string>
     <string name="scan_save_btn">Запази</string>
+    <string name="print_pages">Страници</string>
+    <string name="print_all_n">Всички %d</string>
+    <string name="print_this_page">Тази (%d)</string>
+    <string name="print_odd">Нечетни</string>
+    <string name="print_even">Четни</string>
+    <string name="print_range">Диапазон…</string>
+    <string name="print_range_hint">напр. 1-3, 7</string>
+    <string name="print_layout">Оформление</string>
+    <string name="print_per_sheet">%d на лист</string>
+    <string name="print_marks">Печат на подписи, маркировки и бележки</string>
+    <string name="print_sheets">Листа хартия: %d</string>
+    <string name="print_printer_note">Принтерът се избира в следващия прозорец на Android.</string>
 </resources>

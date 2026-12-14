@@ -1600,4 +1600,16 @@
     <string name="scan_save_office_note">Strani kot slike, brez prepoznavanja besedila</string>
     <string name="scan_saved_title">Shranjeno</string>
     <string name="scan_save_btn">Shrani</string>
+    <string name="print_pages">Strani</string>
+    <string name="print_all_n">Vse %d</string>
+    <string name="print_this_page">Ta (%d)</string>
+    <string name="print_odd">Lihe</string>
+    <string name="print_even">Sode</string>
+    <string name="print_range">Obseg…</string>
+    <string name="print_range_hint">npr. 1-3, 7</string>
+    <string name="print_layout">Postavitev</string>
+    <string name="print_per_sheet">%d na list</string>
+    <string name="print_marks">Natisni podpise, oznake in opombe</string>
+    <string name="print_sheets">Listov papirja: %d</string>
+    <string name="print_printer_note">Tiskalnik izbereš v naslednjem oknu Android.</string>
 </resources>

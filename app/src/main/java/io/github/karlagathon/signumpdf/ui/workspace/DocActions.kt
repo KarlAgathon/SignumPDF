@@ -222,8 +222,7 @@ class DocActions(val st: WsState, val ctx: Context) {
 
     fun print() {
         if (!redactionGate()) return
-        if (s.dirty || s.current.overlays.isNotEmpty() || s.pointer > 0) st.dialog = Dlg.PrintChoice
-        else QuickPrint.printSession(s)
+        st.dialog = Dlg.PrintSheet
     }
 
     fun close() {

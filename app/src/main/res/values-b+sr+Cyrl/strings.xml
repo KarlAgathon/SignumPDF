@@ -1600,4 +1600,16 @@
     <string name="scan_save_office_note">Странице као слике, без препознавања текста</string>
     <string name="scan_saved_title">Сачувано</string>
     <string name="scan_save_btn">Сачувај</string>
+    <string name="print_pages">Странице</string>
+    <string name="print_all_n">Све %d</string>
+    <string name="print_this_page">Ова (%d)</string>
+    <string name="print_odd">Непарне</string>
+    <string name="print_even">Парне</string>
+    <string name="print_range">Распон…</string>
+    <string name="print_range_hint">нпр. 1-3, 7</string>
+    <string name="print_layout">Распоред</string>
+    <string name="print_per_sheet">%d на лист</string>
+    <string name="print_marks">Штампај потписе, ознаке и белешке</string>
+    <string name="print_sheets">Листова папира: %d</string>
+    <string name="print_printer_note">Штампач бираш у следећем Android прозору.</string>
 </resources>

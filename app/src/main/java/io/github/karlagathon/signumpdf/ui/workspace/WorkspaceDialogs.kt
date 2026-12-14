@@ -909,6 +909,52 @@ fun WorkspaceDialogs(st: WsState, a: DocActions, list: LazyListState, scope: Cor
             Text(stringResource(R.string.print_choice_text), color = c.text)
         }
 
+        Dlg.PrintSheet -> {
+            val count = s.geoms.size
+            var pick by remember { mutableStateOf(io.github.karlagathon.signumpdf.pdf.PrintLayout.Pick.ALL) }
+            var range by remember { mutableStateOf("1-$count") }
+            var perSheet by remember { mutableStateOf(1) }
+            val changed = s.dirty || s.current.overlays.isNotEmpty() || s.pointer > 0
+            var withChanges by remember { mutableStateOf(true) }
+            val current = list.firstVisibleItemIndex
+            val chosen = io.github.karlagathon.signumpdf.pdf.PrintLayout.pages(pick, count, current, range)
+            SignumDialog(stringResource(R.string.t_print), dismiss, stringResource(R.string.t_print), {
+                val pages = chosen ?: return@SignumDialog
+                st.dialog = null
+                QuickPrint.printSessionWith(s, original = changed && !withChanges,
+                    pages = pages.takeIf { it.size < count }, perSheet = perSheet)
+            }) {
+                Text(stringResource(R.string.print_pages), color = c.text2, style = MaterialTheme.typography.labelLarge)
+                Row(Modifier.fillMaxWidth().horizontalScroll(androidx.compose.foundation.rememberScrollState()).padding(vertical = 4.dp),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    listOf(io.github.karlagathon.signumpdf.pdf.PrintLayout.Pick.ALL to stringResource(R.string.print_all_n, count),
+                        io.github.karlagathon.signumpdf.pdf.PrintLayout.Pick.CURRENT to stringResource(R.string.print_this_page, current + 1),
+                        io.github.karlagathon.signumpdf.pdf.PrintLayout.Pick.ODD to stringResource(R.string.print_odd),
+                        io.github.karlagathon.signumpdf.pdf.PrintLayout.Pick.EVEN to stringResource(R.string.print_even),
+                        io.github.karlagathon.signumpdf.pdf.PrintLayout.Pick.RANGE to stringResource(R.string.print_range)).forEach { (p, l) ->
+                        io.github.karlagathon.signumpdf.ui.scan.SaveChip(l, pick == p, tag = "print_pick_${p.name.lowercase()}") { pick = p }
+                    }
+                }
+                if (pick == io.github.karlagathon.signumpdf.pdf.PrintLayout.Pick.RANGE)
+                    io.github.karlagathon.signumpdf.ui.components.STextField(range, { range = it }, stringResource(R.string.print_range_hint),
+                        isError = chosen == null)
+                Text(stringResource(R.string.print_layout), color = c.text2, style = MaterialTheme.typography.labelLarge,
+                    modifier = Modifier.padding(top = 8.dp))
+                Row(Modifier.padding(vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    listOf(1, 2, 4).forEach { n ->
+                        io.github.karlagathon.signumpdf.ui.scan.SaveChip(stringResource(R.string.print_per_sheet, n), perSheet == n,
+                            tag = "print_per_$n") { perSheet = n }
+                    }
+                }
+                if (changed) io.github.karlagathon.signumpdf.ui.scan.SaveSwitchRow(stringResource(R.string.print_marks),
+                    stringResource(R.string.print_choice_text), withChanges, true, "print_marks") { withChanges = it }
+                Text(stringResource(R.string.print_sheets, io.github.karlagathon.signumpdf.pdf.PrintLayout.sheets(chosen?.size ?: 0, perSheet)),
+                    color = c.text, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(top = 8.dp).testTag("print_sheets"))
+                Text(stringResource(R.string.print_printer_note), color = c.text2, style = MaterialTheme.typography.bodySmall,
+                    modifier = Modifier.padding(top = 4.dp))
+            }
+        }
+
         Dlg.Ocr -> {
             var scope2 by remember { mutableStateOf(0) } // 0 = this page, 1 = all, 2 = range
             var range by remember { mutableStateOf("1-${s.geoms.size}") }

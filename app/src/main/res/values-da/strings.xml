@@ -1600,4 +1600,16 @@
     <string name="scan_save_office_note">Sider som billeder, uden tekstgenkendelse</string>
     <string name="scan_saved_title">Gemt</string>
     <string name="scan_save_btn">Gem</string>
+    <string name="print_pages">Sider</string>
+    <string name="print_all_n">Alle %d</string>
+    <string name="print_this_page">Denne (%d)</string>
+    <string name="print_odd">Ulige</string>
+    <string name="print_even">Lige</string>
+    <string name="print_range">Interval…</string>
+    <string name="print_range_hint">f.eks. 1-3, 7</string>
+    <string name="print_layout">Layout</string>
+    <string name="print_per_sheet">%d pr. ark</string>
+    <string name="print_marks">Udskriv underskrifter, markeringer og noter</string>
+    <string name="print_sheets">Ark papir: %d</string>
+    <string name="print_printer_note">Printeren vælges i det næste Android-vindue.</string>
 </resources>

@@ -111,6 +111,8 @@ sealed interface Dlg {
     data object Save : Dlg
     data object Close : Dlg
     data object PrintChoice : Dlg
+    /** 1.3.7 beta.3 (redesign 1.20): pages, pages per sheet, with or without changes — then Android's print dialog */
+    data object PrintSheet : Dlg
     data object Ocr : Dlg
     data object Forms : Dlg
     /** Smart Fill: detect fields, review, explicit apply (1.2.2) */

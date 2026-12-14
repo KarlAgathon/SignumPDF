@@ -1600,4 +1600,16 @@
     <string name="scan_save_office_note">Stranice kao slike, bez prepoznavanja teksta</string>
     <string name="scan_saved_title">Spremljeno</string>
     <string name="scan_save_btn">Spremi</string>
+    <string name="print_pages">Stranice</string>
+    <string name="print_all_n">Sve %d</string>
+    <string name="print_this_page">Ova (%d)</string>
+    <string name="print_odd">Neparne</string>
+    <string name="print_even">Parne</string>
+    <string name="print_range">Raspon…</string>
+    <string name="print_range_hint">npr. 1-3, 7</string>
+    <string name="print_layout">Raspored</string>
+    <string name="print_per_sheet">%d na list</string>
+    <string name="print_marks">Ispiši potpise, oznake i bilješke</string>
+    <string name="print_sheets">Listova papira: %d</string>
+    <string name="print_printer_note">Pisač odabireš u sljedećem Android prozoru.</string>
 </resources>

@@ -1600,4 +1600,16 @@
     <string name="scan_save_office_note">Páginas como imágenes, sin reconocimiento de texto</string>
     <string name="scan_saved_title">Guardado</string>
     <string name="scan_save_btn">Guardar</string>
+    <string name="print_pages">Páginas</string>
+    <string name="print_all_n">Todas %d</string>
+    <string name="print_this_page">Esta (%d)</string>
+    <string name="print_odd">Impares</string>
+    <string name="print_even">Pares</string>
+    <string name="print_range">Intervalo…</string>
+    <string name="print_range_hint">p. ej. 1-3, 7</string>
+    <string name="print_layout">Disposición</string>
+    <string name="print_per_sheet">%d por hoja</string>
+    <string name="print_marks">Imprimir firmas, marcas y notas</string>
+    <string name="print_sheets">Hojas de papel: %d</string>
+    <string name="print_printer_note">La impresora se elige en la siguiente ventana de Android.</string>
 </resources>

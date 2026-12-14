@@ -65,6 +65,37 @@ object QuickPrint {
         if (Printing.print(act, file, jobName) == null) App.toast(App.str(R.string.print_unavailable))
     }
 
+    /**
+     * 1.3.7 beta.3 (redesign 1.20): prints only [pages] (0-based, null = all) with [perSheet] pages on each sheet;
+     * [original] = without the user's changes, signatures and notes. The printer is picked in Android's dialog.
+     */
+    fun printSessionWith(s: DocumentSession, original: Boolean, pages: List<Int>?, perSheet: Int) {
+        App.launchBusy(App.str(R.string.preparing_print)) {
+            s.requireReadableOutput()
+            check(s.info?.canPrint == true)
+            val dir = File(App.appCtx.cacheDir, "print").apply { mkdirs() }
+            val base = if (original) withContext(Dispatchers.IO) {
+                File(s.dir, "rev_0.pdf").copyTo(File.createTempFile("original_", ".pdf", dir), overwrite = true)
+            } else s.authorizedWorkingCopy(App.appCtx, io.github.karlagathon.signumpdf.data.DocumentAccess.PRINT)
+            val out = withContext(Dispatchers.IO) {
+                var f = base
+                val count = io.github.karlagathon.signumpdf.pdf.PdfEngine.withDoc(f) { it.numberOfPages }
+                if (pages != null && pages.size < count) {
+                    val part = File.createTempFile("pages_", ".pdf", dir)
+                    io.github.karlagathon.signumpdf.pdf.PdfTools.extract(f, part, pages)
+                    f = part
+                }
+                if (perSheet > 1) {
+                    val sheet = File.createTempFile("nup_", ".pdf", dir)
+                    io.github.karlagathon.signumpdf.pdf.PrintLayout.nUp(f, sheet, perSheet)
+                    f = sheet
+                }
+                f
+            }
+            send(out, FileIO.baseName(s.name))
+        }
+    }
+
     /** Prints the current revision of an open document (placed objects included). */
     fun printSession(s: DocumentSession, closeAfter: Boolean = false, original: Boolean = false) {
         App.launchBusy(App.str(R.string.preparing_print)) {

@@ -1601,4 +1601,16 @@
     <string name="scan_save_office_note">Pages as pictures, without text recognition</string>
     <string name="scan_saved_title">Saved</string>
     <string name="scan_save_btn">Save</string>
+    <string name="print_pages">Pages</string>
+    <string name="print_all_n">All %d</string>
+    <string name="print_this_page">This page (%d)</string>
+    <string name="print_odd">Odd</string>
+    <string name="print_even">Even</string>
+    <string name="print_range">Range…</string>
+    <string name="print_range_hint">e.g. 1-3, 7</string>
+    <string name="print_layout">Layout</string>
+    <string name="print_per_sheet">%d per sheet</string>
+    <string name="print_marks">Print signatures, marks and notes</string>
+    <string name="print_sheets">Sheets of paper: %d</string>
+    <string name="print_printer_note">You choose the printer in the next Android window.</string>
 </resources>

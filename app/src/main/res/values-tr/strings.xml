@@ -1600,4 +1600,16 @@
     <string name="scan_save_office_note">Sayfalar görüntü olarak, metin tanıma olmadan</string>
     <string name="scan_saved_title">Kaydedildi</string>
     <string name="scan_save_btn">Kaydet</string>
+    <string name="print_pages">Sayfalar</string>
+    <string name="print_all_n">Tümü %d</string>
+    <string name="print_this_page">Bu sayfa (%d)</string>
+    <string name="print_odd">Tek</string>
+    <string name="print_even">Çift</string>
+    <string name="print_range">Aralık…</string>
+    <string name="print_range_hint">örn. 1-3, 7</string>
+    <string name="print_layout">Düzen</string>
+    <string name="print_per_sheet">Yaprak başına %d</string>
+    <string name="print_marks">İmzaları, işaretleri ve notları yazdır</string>
+    <string name="print_sheets">Kâğıt yaprağı: %d</string>
+    <string name="print_printer_note">Yazıcıyı sonraki Android penceresinde seçersin.</string>
 </resources>

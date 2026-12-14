@@ -1600,4 +1600,16 @@
     <string name="scan_save_office_note">Pagini ca imagini, fără recunoașterea textului</string>
     <string name="scan_saved_title">Salvat</string>
     <string name="scan_save_btn">Salvează</string>
+    <string name="print_pages">Pagini</string>
+    <string name="print_all_n">Toate %d</string>
+    <string name="print_this_page">Aceasta (%d)</string>
+    <string name="print_odd">Impare</string>
+    <string name="print_even">Pare</string>
+    <string name="print_range">Interval…</string>
+    <string name="print_range_hint">ex. 1-3, 7</string>
+    <string name="print_layout">Aranjare</string>
+    <string name="print_per_sheet">%d pe foaie</string>
+    <string name="print_marks">Tipărește semnături, marcaje și note</string>
+    <string name="print_sheets">Coli de hârtie: %d</string>
+    <string name="print_printer_note">Imprimanta se alege în următoarea fereastră Android.</string>
 </resources>

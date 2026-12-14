@@ -1600,4 +1600,16 @@
     <string name="scan_save_office_note">Sidor som bilder, utan textigenkänning</string>
     <string name="scan_saved_title">Sparat</string>
     <string name="scan_save_btn">Spara</string>
+    <string name="print_pages">Sidor</string>
+    <string name="print_all_n">Alla %d</string>
+    <string name="print_this_page">Denna (%d)</string>
+    <string name="print_odd">Udda</string>
+    <string name="print_even">Jämna</string>
+    <string name="print_range">Intervall…</string>
+    <string name="print_range_hint">t.ex. 1-3, 7</string>
+    <string name="print_layout">Layout</string>
+    <string name="print_per_sheet">%d per ark</string>
+    <string name="print_marks">Skriv ut underskrifter, markeringar och anteckningar</string>
+    <string name="print_sheets">Pappersark: %d</string>
+    <string name="print_printer_note">Skrivaren väljs i nästa Android-fönster.</string>
 </resources>
