@@ -777,7 +777,9 @@ internal fun CameraScan(
                 val pop = remember { androidx.compose.animation.core.Animatable(1f) }
                 LaunchedEffect(pages) { pop.snapTo(1.25f); pop.animateTo(1f, androidx.compose.animation.core.spring(dampingRatio = .45f)) }
                 val countLabel = stringResource(R.string.scan_pages_taken, pages)
+                // beta.22 (owner): tapping the stack opens the scanned pages (preview, share, save, scan more)
                 Box(Modifier.size(width = 44.dp, height = 56.dp).graphicsLayer { scaleX = pop.value; scaleY = pop.value }
+                    .clickable(enabled = !capturing && !finishing, role = Role.Button) { finish() }
                     .semantics { contentDescription = countLabel }.testTag("scan_page_count")) {
                     Box(Modifier.offset(6.dp, 0.dp).size(36.dp, 48.dp).clip(RoundedCornerShape(5.dp)).background(Color(0xFF8E8E93)))
                     Box(Modifier.offset(0.dp, 6.dp).size(36.dp, 48.dp).clip(RoundedCornerShape(5.dp)).background(Color.White)
