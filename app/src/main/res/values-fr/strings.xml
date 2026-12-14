@@ -1797,4 +1797,11 @@
     <string name="ts_large">Grand</string>
     <string name="ts_largest">Très grand</string>
     <string name="help_tips_hidden">Astuces masquées : %1$d</string>
+    <string name="bk_add">Ajouter</string>
+    <string name="bk_replace">Remplacer</string>
+    <string name="bk_add_sub">Les signatures, certificats et Mes données de la sauvegarde s’ajoutent à ceux du téléphone.</string>
+    <string name="bk_replace_sub">Les signatures, certificats et Mes données du téléphone sont remplacés par la sauvegarde.</string>
+    <string name="bk_overdue">La dernière sauvegarde date de plus de 30 jours. Faites-en une nouvelle.</string>
+    <string name="bk_remind">Me le rappeler après 30 jours</string>
+    <string name="bk_remind_sub">Un message sur l’écran d’accueil quand la dernière copie est ancienne</string>
 </resources>

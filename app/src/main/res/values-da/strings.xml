@@ -1797,4 +1797,11 @@
     <string name="ts_large">Stor</string>
     <string name="ts_largest">Størst</string>
     <string name="help_tips_hidden">Skjulte tip: %1$d</string>
+    <string name="bk_add">Tilføj</string>
+    <string name="bk_replace">Erstat</string>
+    <string name="bk_add_sub">Underskrifter, certifikater og Mine data fra sikkerhedskopien føjes til dem på telefonen.</string>
+    <string name="bk_replace_sub">Underskrifter, certifikater og Mine data på telefonen erstattes af sikkerhedskopien.</string>
+    <string name="bk_overdue">Den seneste sikkerhedskopi er over 30 dage gammel. Lav en ny.</string>
+    <string name="bk_remind">Påmind mig efter 30 dage</string>
+    <string name="bk_remind_sub">En note på startskærmen, når den seneste kopi er gammel</string>
 </resources>

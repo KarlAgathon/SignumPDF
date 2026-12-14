@@ -1797,4 +1797,11 @@
     <string name="ts_large">Suuri</string>
     <string name="ts_largest">Suurin</string>
     <string name="help_tips_hidden">Piilotetut vinkit: %1$d</string>
+    <string name="bk_add">Lisää</string>
+    <string name="bk_replace">Korvaa</string>
+    <string name="bk_add_sub">Varmuuskopion allekirjoitukset, varmenteet ja Omat tiedot lisätään puhelimessa oleviin.</string>
+    <string name="bk_replace_sub">Puhelimen allekirjoitukset, varmenteet ja Omat tiedot korvataan varmuuskopiolla.</string>
+    <string name="bk_overdue">Viimeisin varmuuskopio on yli 30 päivää vanha. Tee uusi.</string>
+    <string name="bk_remind">Muistuta 30 päivän jälkeen</string>
+    <string name="bk_remind_sub">Ilmoitus aloitusnäytöllä, kun viimeisin kopio on vanha</string>
 </resources>

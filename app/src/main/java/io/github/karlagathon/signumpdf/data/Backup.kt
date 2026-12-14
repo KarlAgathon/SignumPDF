@@ -90,7 +90,11 @@ object Backup {
      * Atomic: the backup is decrypted and validated completely first; if applying fails half way, the previous
      * settings, profile photo, my data, signatures and certificates are put back.
      */
-    fun restore(ctx: Context, data: ByteArray, password: CharArray): Restored {
+    /**
+     * beta.26 (1.4.7 Restore): [replace] = the backup replaces signatures, certificates and My data; otherwise it
+     * is added to what is on the phone. Old items are removed only after everything from the backup was stored.
+     */
+    fun restore(ctx: Context, data: ByteArray, password: CharArray, replace: Boolean = false): Restored {
         val p = parse(data, password)
         val sp = ctx.getSharedPreferences("signum", Context.MODE_PRIVATE)
         val oldPrefs = HashMap(sp.all)
@@ -107,13 +111,19 @@ object Backup {
             if (p.photo != null) { photoFile.writeBytes(p.photo); ed.putString("p_photo", photoFile.absolutePath) }
             if (!ed.commit()) error("prefs")
             Prefs.init(ctx)
-            MyData.put(p.myData)
+            MyData.put(if (replace) p.myData else (oldMyData + p.myData.filter { it !in oldMyData }))
+            val oldSigs = SignatureVault.items.map { it.id }
+            val oldCerts = CertStore.items.map { it.id }
             for ((n, def, png) in p.sigs) {
-                if (SignatureVault.items.any { it.name == n }) continue
+                if (!replace && SignatureVault.items.any { it.name == n }) continue
                 val sg = SignatureVault.addPng(n, png); addedSigs += sg.id
                 if (def) SignatureVault.setDefault(sg.id)
             }
             for ((p12, pw, self) in p.certs) addedCerts += CertStore.add(p12, pw.toCharArray(), self).id
+            if (replace) {
+                oldSigs.forEach { runCatching { SignatureVault.delete(it) } }
+                oldCerts.forEach { runCatching { CertStore.delete(it) } }
+            }
         } catch (e: Throwable) {
             // roll back to exactly what was there before
             runCatching {

@@ -1797,4 +1797,11 @@
     <string name="ts_large">Grande</string>
     <string name="ts_largest">Muy grande</string>
     <string name="help_tips_hidden">Consejos ocultos: %1$d</string>
+    <string name="bk_add">Añadir</string>
+    <string name="bk_replace">Reemplazar</string>
+    <string name="bk_add_sub">Las firmas, certificados y Mis datos de la copia se añaden a los del teléfono.</string>
+    <string name="bk_replace_sub">Las firmas, certificados y Mis datos del teléfono se reemplazan por los de la copia.</string>
+    <string name="bk_overdue">La última copia tiene más de 30 días. Haz una nueva.</string>
+    <string name="bk_remind">Recordármelo a los 30 días</string>
+    <string name="bk_remind_sub">Un aviso en la pantalla de inicio cuando la última copia es antigua</string>
 </resources>

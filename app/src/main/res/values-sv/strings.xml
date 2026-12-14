@@ -1797,4 +1797,11 @@
     <string name="ts_large">Stor</string>
     <string name="ts_largest">Störst</string>
     <string name="help_tips_hidden">Dolda tips: %1$d</string>
+    <string name="bk_add">Lägg till</string>
+    <string name="bk_replace">Ersätt</string>
+    <string name="bk_add_sub">Namnteckningar, certifikat och Mina uppgifter från kopian läggs till dem i telefonen.</string>
+    <string name="bk_replace_sub">Namnteckningar, certifikat och Mina uppgifter i telefonen ersätts av kopian.</string>
+    <string name="bk_overdue">Den senaste kopian är äldre än 30 dagar. Gör en ny.</string>
+    <string name="bk_remind">Påminn mig efter 30 dagar</string>
+    <string name="bk_remind_sub">En notis på startskärmen när den senaste kopian är gammal</string>
 </resources>

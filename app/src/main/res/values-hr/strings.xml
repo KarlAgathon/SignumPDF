@@ -1797,4 +1797,11 @@
     <string name="ts_large">Veliki</string>
     <string name="ts_largest">Najveći</string>
     <string name="help_tips_hidden">Skrivenih savjeta: %1$d</string>
+    <string name="bk_add">Dodaj</string>
+    <string name="bk_replace">Zamijeni</string>
+    <string name="bk_add_sub">Potpisi, certifikati i Moji podaci iz kopije dodaju se onima na ovom telefonu.</string>
+    <string name="bk_replace_sub">Potpisi, certifikati i Moji podaci na ovom telefonu zamjenjuju se onima iz kopije.</string>
+    <string name="bk_overdue">Zadnja kopija je starija od 30 dana. Napravi novu.</string>
+    <string name="bk_remind">Podsjeti me nakon 30 dana</string>
+    <string name="bk_remind_sub">Napomena na početnom zaslonu kad je zadnja kopija stara</string>
 </resources>

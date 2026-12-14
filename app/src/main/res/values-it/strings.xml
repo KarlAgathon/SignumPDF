@@ -1797,4 +1797,11 @@
     <string name="ts_large">Grande</string>
     <string name="ts_largest">Molto grande</string>
     <string name="help_tips_hidden">Suggerimenti nascosti: %1$d</string>
+    <string name="bk_add">Aggiungi</string>
+    <string name="bk_replace">Sostituisci</string>
+    <string name="bk_add_sub">Firme, certificati e I miei dati del backup si aggiungono a quelli del telefono.</string>
+    <string name="bk_replace_sub">Firme, certificati e I miei dati del telefono vengono sostituiti dal backup.</string>
+    <string name="bk_overdue">L’ultimo backup ha più di 30 giorni. Creane uno nuovo.</string>
+    <string name="bk_remind">Ricordamelo dopo 30 giorni</string>
+    <string name="bk_remind_sub">Un avviso nella schermata iniziale quando l’ultima copia è vecchia</string>
 </resources>

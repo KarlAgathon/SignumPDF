@@ -1797,4 +1797,11 @@
     <string name="ts_large">كبير</string>
     <string name="ts_largest">الأكبر</string>
     <string name="help_tips_hidden">النصائح المخفية: %1$d</string>
+    <string name="bk_add">إضافة</string>
+    <string name="bk_replace">استبدال</string>
+    <string name="bk_add_sub">تُضاف التواقيع والشهادات وبياناتي من النسخة إلى ما في هذا الهاتف.</string>
+    <string name="bk_replace_sub">تُستبدل التواقيع والشهادات وبياناتي في هذا الهاتف بما في النسخة.</string>
+    <string name="bk_overdue">آخر نسخة احتياطية أقدم من 30 يومًا. أنشئ نسخة جديدة.</string>
+    <string name="bk_remind">ذكّرني بعد 30 يومًا</string>
+    <string name="bk_remind_sub">ملاحظة على الشاشة الرئيسية عندما تكون آخر نسخة قديمة</string>
 </resources>

@@ -39,6 +39,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import io.github.karlagathon.signumpdf.ui.components.SwitchRow
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -260,6 +261,9 @@ fun ProfileScreen(section: Int? = null) {
                         Text(if (has) stringResource(R.string.bk_last, DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT).format(Date(time)),
                                 if (bytes < 1048576) "${bytes / 1024} KB" else String.format(Locale.getDefault(), "%.1f MB", bytes / 1048576.0))
                             else stringResource(R.string.bk_none), color = tone, style = MaterialTheme.typography.bodyMedium)
+                        // beta.26 (1.4.7): older than 30 days → a gentle reminder in amber
+                        if (has && Prefs.backupReminder && System.currentTimeMillis() - time > 30L * 86_400_000L)
+                            Text(stringResource(R.string.bk_overdue), color = androidx.compose.ui.graphics.Color(0xFFE0A33B), style = MaterialTheme.typography.bodySmall)
                     }
                 }
             }
@@ -281,6 +285,8 @@ fun ProfileScreen(section: Int? = null) {
                 Hint(stringResource(R.string.bk_not))
             }
             SButton(stringResource(R.string.backup_restore), { openBackup.launch(arrayOf("*/*")) }, Modifier.fillMaxWidth().padding(top = 8.dp))
+            var remind by remember { mutableStateOf(Prefs.backupReminder) }
+            SwitchRow(stringResource(R.string.bk_remind), stringResource(R.string.bk_remind_sub), remind) { remind = it; Prefs.backupReminder = it }
 
             }
             if (section == null || section == R.string.certs) {
@@ -332,15 +338,23 @@ fun ProfileScreen(section: Int? = null) {
     }
     restoreBytes?.let { data ->
         var pw by remember { mutableStateOf("") }
+        var replace by remember { mutableStateOf(false) }
         SignumDialog(stringResource(R.string.backup_restore), { restoreBytes = null }, stringResource(R.string.backup_restore), {
             io.github.karlagathon.signumpdf.ui.lock.AppLock.confirmIfLocked { App.launchBusy(App.str(R.string.backup_restoring), Diagnostics.Operation.RESTORE) {
-                val r = withContext(Dispatchers.IO) { runCatching { Backup.restore(ctx, data, pw.toCharArray()) } }
+                val r = withContext(Dispatchers.IO) { runCatching { Backup.restore(ctx, data, pw.toCharArray(), replace) } }
                 r.onSuccess { res -> restoreBytes = null; name = Prefs.profileName; email = Prefs.profileEmail; photo = Prefs.profilePhoto
                     App.toast(App.str(R.string.backup_restored, res.signatures, res.certificates, res.myData)) }
                     .onFailure { e -> App.info = App.str(if (e is Crypto.WrongPassword) R.string.backup_wrong_pw else R.string.backup_unsupported) + "\n" + App.str(R.string.backup_nothing_changed) }
             } }
         }, confirmEnabled = pw.isNotEmpty()) {
             Text(stringResource(R.string.backup_restore_hint), color = c.text2, style = MaterialTheme.typography.bodySmall)
+            // beta.26 (1.4.7 Restore): add to what is here, or replace it
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(vertical = 6.dp)) {
+                SButton(stringResource(R.string.bk_add), { replace = false }, Modifier.weight(1f).testTag("bk_mode_add"), selected = !replace)
+                SButton(stringResource(R.string.bk_replace), { replace = true }, Modifier.weight(1f).testTag("bk_mode_replace"), selected = replace)
+            }
+            Text(stringResource(if (replace) R.string.bk_replace_sub else R.string.bk_add_sub), color = if (replace) c.error else c.text2,
+                style = MaterialTheme.typography.bodySmall)
             STextField(pw, { pw = it }, stringResource(R.string.password), password = true)
         }
     }

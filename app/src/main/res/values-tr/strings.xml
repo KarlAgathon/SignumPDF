@@ -1797,4 +1797,11 @@
     <string name="ts_large">Büyük</string>
     <string name="ts_largest">En büyük</string>
     <string name="help_tips_hidden">Gizli ipuçları: %1$d</string>
+    <string name="bk_add">Ekle</string>
+    <string name="bk_replace">Değiştir</string>
+    <string name="bk_add_sub">Yedekteki imzalar, sertifikalar ve Verilerim telefondakilere eklenir.</string>
+    <string name="bk_replace_sub">Telefondaki imzalar, sertifikalar ve Verilerim yedektekilerle değiştirilir.</string>
+    <string name="bk_overdue">Son yedek 30 günden eski. Yeni bir tane oluşturun.</string>
+    <string name="bk_remind">30 gün sonra hatırlat</string>
+    <string name="bk_remind_sub">Son kopya eski olduğunda başlangıç ekranında bir not</string>
 </resources>

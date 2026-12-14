@@ -250,6 +250,25 @@ fun HomeScreen() {
                     Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = Dims.margin)
                 ) {
                     Spacer(Modifier.height(Dims.margin))
+                    // beta.26 (1.4.7): the backup reminder — only when there is something to lose and the last copy is old
+                    run {
+                        val sp = App.appCtx.getSharedPreferences("signum", android.content.Context.MODE_PRIVATE)
+                        val last = sp.getLong("bk_last_time", 0L)
+                        val worth = io.github.karlagathon.signumpdf.sign.SignatureVault.items.isNotEmpty() ||
+                            io.github.karlagathon.signumpdf.data.MyData.items.isNotEmpty()
+                        var hidden by remember { mutableStateOf(false) }
+                        if (!hidden && worth && io.github.karlagathon.signumpdf.data.Prefs.backupReminder &&
+                            System.currentTimeMillis() - last > 30L * 86_400_000L) {
+                            Row(Modifier.fillMaxWidth().padding(bottom = 10.dp).clip(androidx.compose.foundation.shape.RoundedCornerShape(16.dp))
+                                .background(androidx.compose.ui.graphics.Color(0xFFE0A33B).copy(alpha = .14f))
+                                .clickable { App.go(Screen.ProfileSection(R.string.backup)) }.testTag("home_backup_reminder").padding(12.dp),
+                                verticalAlignment = Alignment.CenterVertically) {
+                                Text(stringResource(if (last == 0L) R.string.bk_none else R.string.bk_overdue), color = c.text,
+                                    style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
+                                IconButton(onClick = { hidden = true }) { Icon(Icons.Outlined.Close, stringResource(R.string.close), tint = c.text2) }
+                            }
+                        }
+                    }
                     if (searching) {
                         STextField(query, { query = it }, stringResource(R.string.search_hint))
                         Spacer(Modifier.height(10.dp))

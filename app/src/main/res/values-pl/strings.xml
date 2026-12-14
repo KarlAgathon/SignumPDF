@@ -1797,4 +1797,11 @@
     <string name="ts_large">Duży</string>
     <string name="ts_largest">Największy</string>
     <string name="help_tips_hidden">Ukryte wskazówki: %1$d</string>
+    <string name="bk_add">Dodaj</string>
+    <string name="bk_replace">Zastąp</string>
+    <string name="bk_add_sub">Podpisy, certyfikaty i Moje dane z kopii są dodawane do tych w telefonie.</string>
+    <string name="bk_replace_sub">Podpisy, certyfikaty i Moje dane w telefonie są zastępowane kopią.</string>
+    <string name="bk_overdue">Ostatnia kopia ma ponad 30 dni. Utwórz nową.</string>
+    <string name="bk_remind">Przypomnij po 30 dniach</string>
+    <string name="bk_remind_sub">Informacja na ekranie startowym, gdy ostatnia kopia jest stara</string>
 </resources>

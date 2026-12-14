@@ -259,7 +259,7 @@ private fun SquareButton(icon: ImageVector, tag: String, onClick: () -> Unit) {
 
 /** Sketch 1.4.4 "Fontovi": search, groups, recently used, favourites (star) and a sample with ČćŠšŽžĐđ and Cyrillic. */
 @Composable
-internal fun FontsScreen(selected: String, onClose: () -> Unit, onPick: (String) -> Unit) {
+internal fun FontsScreen(current: String, onClose: () -> Unit, onPick: (String) -> Unit) {
     val c = LocalSignum.current
     val ctx = LocalContext.current
     var query by remember { mutableStateOf("") }
@@ -299,7 +299,7 @@ internal fun FontsScreen(selected: String, onClose: () -> Unit, onPick: (String)
                 Column(Modifier.fillMaxWidth().padding(top = 6.dp).clip(RoundedCornerShape(22.dp)).background(c.surface)
                     .border(1.dp, c.cardOutline, RoundedCornerShape(22.dp)).goldTopLine().padding(8.dp)) {
                     list.forEach { fam ->
-                        val on = fam.id == selected
+                        val on = fam.id == current
                         val f = remember(fam.id) { documentTypeface(ctx, fam.id, false, false) }
                         Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(if (on) Gold.copy(alpha = .12f) else Color.Transparent)
                             .clickable { onPick(fam.id) }.testTag("font_${fam.id}").padding(12.dp), verticalAlignment = Alignment.CenterVertically) {

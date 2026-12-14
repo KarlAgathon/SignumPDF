@@ -295,6 +295,10 @@ object Prefs {
     var customStamps: String
         get() = sp.getString("custom_stamps", "[]") ?: "[]"
         set(v) { sp.edit().putString("custom_stamps", v).apply() }
+    /** beta.26 (1.4.7): remind on the start screen when the last backup is older than 30 days */
+    var backupReminder: Boolean
+        get() = sp.getBoolean("backup_reminder", true)
+        set(v) { sp.edit().putBoolean("backup_reminder", v).apply() }
     /** beta.26 (1.4.4): Save — 0 = the same file, 1 = a new copy, 2 = ask every time */
     var saveMode: Int
         get() = sp.getInt("save_mode", 2).coerceIn(0, 2)

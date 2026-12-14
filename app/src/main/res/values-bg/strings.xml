@@ -1797,4 +1797,11 @@
     <string name="ts_large">Голям</string>
     <string name="ts_largest">Най-голям</string>
     <string name="help_tips_hidden">Скрити съвети: %1$d</string>
+    <string name="bk_add">Добави</string>
+    <string name="bk_replace">Замени</string>
+    <string name="bk_add_sub">Подписите, сертификатите и Моите данни от копието се добавят към тези на телефона.</string>
+    <string name="bk_replace_sub">Подписите, сертификатите и Моите данни на телефона се заменят с тези от копието.</string>
+    <string name="bk_overdue">Последното копие е по-старо от 30 дни. Направете ново.</string>
+    <string name="bk_remind">Напомни ми след 30 дни</string>
+    <string name="bk_remind_sub">Бележка на началния екран, когато последното копие е старо</string>
 </resources>

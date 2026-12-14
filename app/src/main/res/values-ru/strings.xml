@@ -1797,4 +1797,11 @@
     <string name="ts_large">Крупный</string>
     <string name="ts_largest">Самый крупный</string>
     <string name="help_tips_hidden">Скрытые подсказки: %1$d</string>
+    <string name="bk_add">Добавить</string>
+    <string name="bk_replace">Заменить</string>
+    <string name="bk_add_sub">Подписи, сертификаты и Мои данные из копии добавляются к тем, что на телефоне.</string>
+    <string name="bk_replace_sub">Подписи, сертификаты и Мои данные на телефоне заменяются данными из копии.</string>
+    <string name="bk_overdue">Последней копии больше 30 дней. Создайте новую.</string>
+    <string name="bk_remind">Напомнить через 30 дней</string>
+    <string name="bk_remind_sub">Заметка на главном экране, когда последняя копия устарела</string>
 </resources>

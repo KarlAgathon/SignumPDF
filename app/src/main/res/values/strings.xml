@@ -1798,4 +1798,11 @@
     <string name="ts_large">Large</string>
     <string name="ts_largest">Largest</string>
     <string name="help_tips_hidden">Hidden tips: %1$d</string>
+    <string name="bk_add">Add</string>
+    <string name="bk_replace">Replace</string>
+    <string name="bk_add_sub">Signatures, certificates and My data from the backup are added to those on this phone.</string>
+    <string name="bk_replace_sub">Signatures, certificates and My data on this phone are replaced by the backup.</string>
+    <string name="bk_overdue">Your last backup is older than 30 days. Make a new one.</string>
+    <string name="bk_remind">Remind me after 30 days</string>
+    <string name="bk_remind_sub">A note on the start screen when the last copy is old</string>
 </resources>
