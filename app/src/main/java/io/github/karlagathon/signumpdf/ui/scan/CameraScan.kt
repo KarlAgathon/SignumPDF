@@ -211,6 +211,9 @@ internal fun CameraScan(
     val idGate = remember { io.github.karlagathon.signumpdf.scan.SteadyGate(.028f, 220L, 2) }
     fun gateFor(k: ScanKind) = if (k.idDocument) idGate else if (continuousNow.value && !Prefs.scanShakeTolerant) continuousGate else docGate
     var searchingSince by remember { mutableStateOf(0L) }
+    // 1.3.7 beta.2 (owner 14.12.2026, scan speed): time since the outline became steady, and "card too small"
+    var steadySince by remember { mutableStateOf(0L) }
+    var cardTooSmall by remember { mutableStateOf(false) }
     var latestScene by remember { mutableStateOf<IntArray?>(null) }
     // 1.2.8: fingerprint of the card's front — the back must look different
     var frontScene by remember { mutableStateOf<IntArray?>(null) }
@@ -520,15 +523,30 @@ internal fun CameraScan(
                                                 val right = (0..3).maxOf { q[it * 2] }
                                                 val top = (0..3).minOf { q[it * 2 + 1] }
                                                 val bottom = (0..3).maxOf { q[it * 2 + 1] }
-                                                if (right - left < .35f && left > .27f && right < .73f && top > .27f && bottom < .73f &&
-                                                    zoom.zoomRatio < 1.05f && zoom.maxZoomRatio >= 1.2f) {
+                                                // 1.3.7 beta.2: zoom so the card fills ~62 % of the frame width (up to 2x),
+                                                // the sensor then delivers more real detail on the card (Adobe-like sharpness)
+                                                val target = minOf(2f, zoom.maxZoomRatio, .62f / (right - left).coerceAtLeast(.05f))
+                                                if (right - left < .45f && left > .12f && right < .88f && top > .12f && bottom < .88f &&
+                                                    zoom.zoomRatio < 1.05f && target >= 1.15f) {
                                                     cardZoomApplied = true
                                                     adjustingZoom = true
                                                     gate.reset()
-                                                    activeCamera?.cameraControl?.setZoomRatio(1.2f)
+                                                    activeCamera?.cameraControl?.setZoomRatio(target)
                                                 }
                                             }
-                                            val stable = !adjustingZoom && now - autoTorchStarted >= 450L && gate.ready && detection.goodQuality && !detection.ambiguous
+                                            // 1.3.7 beta.2 (owner: "mora da okine čim nađe uglove"): a steady outline is enough.
+                                            // Soft focus or a second, inner outline only delay the capture by ~0.45 s instead of
+                                            // blocking it (the picture is checked again, and the review offers a retake).
+                                            steadySince = if (gate.ready && q != null) (if (steadySince == 0L) now else steadySince) else 0L
+                                            val cardWidth = q?.let { (0..3).maxOf { i -> it[i * 2] } - (0..3).minOf { i -> it[i * 2] } } ?: 1f
+                                            val tooSmall = frameKind.idDocument && q != null && cardWidth < .40f &&
+                                                (cardZoomApplied || (zoom?.maxZoomRatio ?: 1f) < 1.15f)
+                                            cardTooSmall = tooSmall
+                                            val softOnly = detection.quality == OpenCvScanner.Quality.BLURRED ||
+                                                (detection.goodQuality && detection.ambiguous)
+                                            val relaxed = softOnly && steadySince != 0L && now - steadySince >= 450L
+                                            val stable = !adjustingZoom && !tooSmall && now - autoTorchStarted >= 450L && gate.ready &&
+                                                ((detection.goodQuality && !detection.ambiguous) || relaxed)
                                             latestScene = scene
                                             quality = detection.quality
                                             frameAspect = uw.toFloat() / uh; quad = sm; steady = st
@@ -689,6 +707,7 @@ internal fun CameraScan(
                     !auto -> R.string.cam_tap
                     // 1.2.6: after ~6 s without a page, a concrete hint instead of endless searching
                     quad == null && searchingSince != 0L && android.os.SystemClock.elapsedRealtime() - searchingSince > 6000 -> R.string.cam_search_hint
+                    quad != null && cardTooSmall && kind.idDocument -> R.string.scan_card_closer
                     quad == null && kind == ScanKind.PASSPORT -> R.string.scan_passport_fit
                     quad == null && kind == ScanKind.CARD -> R.string.scan_card_fit
                     quad == null -> R.string.cam_looking

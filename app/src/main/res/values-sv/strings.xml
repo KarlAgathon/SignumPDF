@@ -1511,6 +1511,7 @@
     <string name="versions_hint">De senaste %1$d versionerna sparas bara på den här telefonen. En version öppnas som en separat kopia; originalet ersätts aldrig.</string>
     <string name="scan_kind_passport">Pass</string>
     <string name="scan_card_fit">Lägg kortet inom ramen</string>
+    <string name="scan_card_closer">Gå närmare så att kortet fyller ramen</string>
     <string name="scan_passport_fit">Lägg passets bildsida inom ramen</string>
     <string name="scan_card_skip_back">Ingen baksida</string>
     <string name="scan_sig_found_many">%1$d underskrifter hittades. Spara en bland dina underskrifter?</string>

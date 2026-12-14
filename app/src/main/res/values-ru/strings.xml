@@ -1511,6 +1511,7 @@
     <string name="versions_hint">Последние версии (%1$d) хранятся только на этом телефоне. Версия открывается отдельной копией; оригинал никогда не заменяется.</string>
     <string name="scan_kind_passport">Паспорт</string>
     <string name="scan_card_fit">Поместите карту в рамку</string>
+    <string name="scan_card_closer">Подойдите ближе, чтобы карта заполнила рамку</string>
     <string name="scan_passport_fit">Поместите страницу паспорта с фото в рамку</string>
     <string name="scan_card_skip_back">Без оборотной стороны</string>
     <string name="scan_sig_found_many">Найдено подписей: %1$d. Сохранить одну в ваши подписи?</string>

@@ -250,6 +250,9 @@ private fun straight(f: File, crop: FloatArray, rotation: Int, maxSide: Int, int
     return bmp
 }
 
+/** longest side of the review image (1.3.7 beta.2) */
+private const val PREVIEW_MAX = 4096
+
 internal data class ScanRender(val bitmap: Bitmap, val fallback: Boolean, val binary: Boolean)
 
 /** applies a 1.2.4 look to a rendered page (new bitmap; the input is recycled when it is not reused) */
@@ -337,8 +340,9 @@ private fun renderIdSheet(page: ScanPage, maxSide: Int): ScanRender? {
     val sides = (if (page.back == null) listOf(false) else listOf(false, true)).map(page::cardSide)
     val renders = mutableListOf<ScanRender>()
     try {
-        for (side in sides) renders += renderCardSide(side, minOf(maxSide, 2000)) ?: return null
-        val h = minOf(2339, maxSide).coerceAtLeast(2)
+        // 1.3.7 beta.2: the A4 preview of an ID card at 300 dpi (3508 px), sides up to 3000 px (was 2339 / 2000)
+        for (side in sides) renders += renderCardSide(side, minOf(maxSide, 3000)) ?: return null
+        val h = minOf(3508, maxSide).coerceAtLeast(2)
         val w = (h * IdCardLayout.WIDTH / IdCardLayout.HEIGHT).roundToInt()
         val sheet = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
         val canvas = android.graphics.Canvas(sheet)
@@ -794,14 +798,19 @@ fun ScanScreen() {
                         if (detection.ambiguous) Diagnostics.scanEvent(Diagnostics.ScanEvent.AMBIGUOUS_BOUNDARY)
                         val decision = kotlinx.coroutines.CompletableDeferred<FloatArray?>()
                         cropReview = ScanPage(jpeg, kind = kind, recipe = 1, filter = ScanFilter.AUTO,
-                            crop = cropChoice.corners ?: detection.corners ?: Perspective.FULL.copyOf()) to decision
+                            // 1.3.7 beta.2: never open the crop on the whole photo when the camera saw the page
+                            crop = cropChoice.corners ?: detection.corners ?: liveOutline?.corners?.copyOf()
+                                ?: Perspective.FULL.copyOf()) to decision
                         reviewedCrop = try { decision.await() } finally { cropReview = null }
                         if (reviewedCrop == null) {
                             Diagnostics.finish(ticket, Diagnostics.Outcome.CANCELLED)
                             return@CameraScan false
                         }
                         Diagnostics.scanEvent(Diagnostics.ScanEvent.MANUAL_QUALITY_OVERRIDE)
-                    } else if (!goodCapture || cropChoice.uncertain) {
+                    } else if ((!goodCapture || cropChoice.uncertain) && !(!manual && cropChoice.corners != null)) {
+                        // 1.3.7 beta.2 (owner 14.12.2026): an automatic picture with a page outline is kept (marked
+                        // for a retake in the review) instead of being dropped, which paused the camera and made
+                        // the user tap the shutter. Only a picture without any outline is rejected.
                         if (!manual) {
                             Diagnostics.scanEvent(Diagnostics.ScanEvent.QUALITY_REJECTED)
                             Diagnostics.finish(ticket, Diagnostics.Outcome.FAILURE)
@@ -836,7 +845,7 @@ fun ScanScreen() {
                         source.writeDurably { out -> jpeg.inputStream().use { input -> input.copyTo(out) } }
                         ScanPage(source, crop = refined, filter = captureFilter, kind = kind, recipe = 1)
                     }
-                    if (blurry || !goodCapture) softPages = softPages + accepted.file.absolutePath
+                    if (blurry || !goodCapture || cropChoice.uncertain) softPages = softPages + accepted.file.absolutePath
                     val frontPath = backOf
                     if (frontPath != null) {
                         val position = pages.indexOfFirst { it.file.absolutePath == frontPath }
@@ -1076,13 +1085,15 @@ fun ScanScreen() {
         if (reviewPage != null) {
             try {
                 rendered = withContext(Dispatchers.Default) {
-                    val result = renderScanPage(reviewPage, if (isCard) 2000 else Int.MAX_VALUE, composeCard = !editingSide) ?: throw java.io.IOException()
+                    val result = renderScanPage(reviewPage, if (isCard) 3508 else Int.MAX_VALUE, composeCard = !editingSide) ?: throw java.io.IOException()
                     val bitmap = result.bitmap
                     val side = maxOf(bitmap.width, bitmap.height)
-                    if (side > 2000) {
+                    // 1.3.7 beta.2 (owner: zoomed scans fall apart): the review keeps up to 4096 px (was 2000),
+                    // so zooming in shows the real detail of the picture (an A4 page at ~350 dpi)
+                    if (side > PREVIEW_MAX) {
                         val previewBitmap = Bitmap.createScaledBitmap(bitmap,
-                            (bitmap.width * 2000L / side).toInt().coerceAtLeast(1),
-                            (bitmap.height * 2000L / side).toInt().coerceAtLeast(1), true)
+                            (bitmap.width * PREVIEW_MAX.toLong() / side).toInt().coerceAtLeast(1),
+                            (bitmap.height * PREVIEW_MAX.toLong() / side).toInt().coerceAtLeast(1), true)
                         bitmap.recycle()
                         result.copy(bitmap = previewBitmap)
                     } else result

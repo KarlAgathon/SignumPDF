@@ -591,6 +591,24 @@ internal object OpenCvScanner {
                 rgba
             }
         }
+        // 1.3.7 beta.2 (owner 14.12.2026, Adobe Scan comparison): gray and colour pages get white paper and deep
+        // ink (black / white point) and, for an explicitly chosen look, a fine unsharp mask at full resolution, so
+        // zoomed text stays crisp. Auto is sharpened later by ScanLooks; binary looks are left as they are.
+        if (!binary && !fallback) crisp(out, card, sharpen = requested != ScanFilter.AUTO, m)
         Output(Bitmap.createBitmap(input.width,input.height,Bitmap.Config.ARGB_8888).also { Utils.matToBitmap(out,it) },fallback,binary,filter)
+    }
+
+    /** White point / black point stretch plus an optional unsharp mask, in place (1 or 4 channels). */
+    private fun crisp(img: Mat, card: Boolean, sharpen: Boolean, m: Mats) {
+        val black = 18.0
+        val white = if (card) 222.0 else 236.0
+        val gain = 255.0 / (white - black)
+        img.convertTo(img, -1, gain, -black * gain)
+        if (!sharpen) return
+        val sigma = max(1.0, min(img.rows(), img.cols()) / 1400.0)
+        val blur = m.mat()
+        Imgproc.GaussianBlur(img, blur, Size(0.0, 0.0), sigma)
+        val amount = if (card) 0.55 else 0.7
+        Core.addWeighted(img, 1.0 + amount, blur, -amount, 0.0, img)
     }
 }

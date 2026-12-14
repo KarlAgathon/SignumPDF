@@ -1511,6 +1511,7 @@
     <string name="versions_hint">Viimeiset versiot (%1$d) säilyvät vain tässä puhelimessa. Versio avautuu erillisenä kopiona; alkuperäistä ei koskaan korvata.</string>
     <string name="scan_kind_passport">Passi</string>
     <string name="scan_card_fit">Aseta kortti kehyksen sisään</string>
+    <string name="scan_card_closer">Tule lähemmäs, jotta kortti täyttää kehyksen</string>
     <string name="scan_passport_fit">Aseta passin kuvasivu kehyksen sisään</string>
     <string name="scan_card_skip_back">Ei kääntöpuolta</string>
     <string name="scan_sig_found_many">Löytyi %1$d allekirjoitusta. Tallennetaanko yksi allekirjoituksiisi?</string>

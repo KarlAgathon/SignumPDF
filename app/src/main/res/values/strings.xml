@@ -1512,6 +1512,7 @@
     <string name="versions_hint">The last %1$d versions are kept on this phone only. A version opens as a separate copy; the original is never replaced.</string>
     <string name="scan_kind_passport">Passport</string>
     <string name="scan_card_fit">Place the card inside the frame</string>
+    <string name="scan_card_closer">Move closer so the card fills the frame</string>
     <string name="scan_passport_fit">Place the passport photo page inside the frame</string>
     <string name="scan_card_skip_back">No back side</string>
     <string name="scan_sig_found_many">%1$d signatures found. Save one to your signatures?</string>

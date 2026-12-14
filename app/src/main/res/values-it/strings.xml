@@ -1511,6 +1511,7 @@
     <string name="versions_hint">Le ultime %1$d versioni restano solo su questo telefono. Una versione si apre come copia separata; l’originale non viene mai sostituito.</string>
     <string name="scan_kind_passport">Passaporto</string>
     <string name="scan_card_fit">Posiziona la carta nella cornice</string>
+    <string name="scan_card_closer">Avvicinati finché la carta riempie la cornice</string>
     <string name="scan_passport_fit">Posiziona la pagina con la foto del passaporto nella cornice</string>
     <string name="scan_card_skip_back">Nessun retro</string>
     <string name="scan_sig_found_many">Trovate %1$d firme. Salvarne una nelle tue firme?</string>

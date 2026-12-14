@@ -1511,6 +1511,7 @@
     <string name="versions_hint">Ostatnie wersje (%1$d) są przechowywane tylko na tym telefonie. Wersja otwiera się jako osobna kopia; oryginał nigdy nie zostaje zastąpiony.</string>
     <string name="scan_kind_passport">Paszport</string>
     <string name="scan_card_fit">Umieść kartę w ramce</string>
+    <string name="scan_card_closer">Podejdź bliżej, aby karta wypełniła ramkę</string>
     <string name="scan_passport_fit">Umieść stronę paszportu ze zdjęciem w ramce</string>
     <string name="scan_card_skip_back">Brak tyłu</string>
     <string name="scan_sig_found_many">Znaleziono podpisy: %1$d. Zapisać jeden w Twoich podpisach?</string>

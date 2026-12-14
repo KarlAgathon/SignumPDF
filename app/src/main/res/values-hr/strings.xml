@@ -1511,6 +1511,7 @@
     <string name="versions_hint">Zadnjih %1$d verzija čuva se samo na ovom telefonu. Verzija se otvara kao zasebna kopija; izvornik se nikad ne mijenja.</string>
     <string name="scan_kind_passport">Putovnica</string>
     <string name="scan_card_fit">Stavite karticu u okvir</string>
+    <string name="scan_card_closer">Približite se da kartica ispuni okvir</string>
     <string name="scan_passport_fit">Stavite stranicu putovnice sa slikom u okvir</string>
     <string name="scan_card_skip_back">Nema stražnje strane</string>
     <string name="scan_sig_found_many">Pronađeno potpisa: %1$d. Spremiti jedan u vaše potpise?</string>
