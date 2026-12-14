@@ -1805,4 +1805,6 @@
     <string name="bk_remind">Подсјети ме након 30 дана</string>
     <string name="bk_remind_sub">Напомена на почетном екрану кад је посљедња копија стара</string>
     <string name="cam_moving">Смири мобилни – онда тражим страницу</string>
+    <string name="diag_sc_looks">Ауто изглед: оштро ц/б %1$d · без сјене %2$d · боја %3$d · фото %4$d · без ивице, природно %5$d</string>
+    <string name="diag_sc_live">Уживо: DocAligner %1$d · папир око унутрашње табеле %2$d · чекао док се помјера %3$d · страница довршено у позадини %4$d</string>
 </resources>

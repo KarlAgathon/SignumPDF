@@ -1805,4 +1805,6 @@
     <string name="bk_remind">Påmind mig efter 30 dage</string>
     <string name="bk_remind_sub">En note på startskærmen, når den seneste kopi er gammel</string>
     <string name="cam_moving">Hold telefonen i ro – så finder jeg siden</string>
+    <string name="diag_sc_looks">Auto-look: skarp s/h %1$d · uden skygge %2$d · farve %3$d · foto %4$d · ingen kant, naturlig %5$d</string>
+    <string name="diag_sc_live">Live: DocAligner %1$d · side om en indre boks %2$d · ventede under bevægelse %3$d · sider færdige i baggrunden %4$d</string>
 </resources>

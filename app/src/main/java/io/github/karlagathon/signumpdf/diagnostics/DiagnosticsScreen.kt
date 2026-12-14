@@ -114,6 +114,13 @@ internal fun DiagnosticsScreen() {
                     Text(stringResource(R.string.diag_sc_detail, v(Diagnostics.ScanEvent.CROP_FROM_PHOTO), v(Diagnostics.ScanEvent.CROP_FROM_LIVE_OUTLINE), v(Diagnostics.ScanEvent.AUTOMATIC_ATTEMPT),
                         v(Diagnostics.ScanEvent.MANUAL_ATTEMPT), v(Diagnostics.ScanEvent.QUALITY_REJECTED), v(Diagnostics.ScanEvent.LOOK_COLOUR_KEPT), v(Diagnostics.ScanEvent.LOOK_BW)),
                         color = colors.text2, style = androidx.compose.material3.MaterialTheme.typography.bodySmall, modifier = Modifier.padding(top = 10.dp))
+                    // beta.28: which look Auto picked, live DocAligner and waiting while the phone moved
+                    Text(stringResource(R.string.diag_sc_looks, v(Diagnostics.ScanEvent.AUTO_LOOK_CLEAN), v(Diagnostics.ScanEvent.AUTO_LOOK_SHADOW_FREE),
+                        v(Diagnostics.ScanEvent.AUTO_LOOK_COLOUR), v(Diagnostics.ScanEvent.AUTO_LOOK_PHOTO), v(Diagnostics.ScanEvent.NO_EDGE_NATURAL_LOOK)),
+                        color = colors.text2, style = androidx.compose.material3.MaterialTheme.typography.bodySmall, modifier = Modifier.padding(top = 6.dp))
+                    Text(stringResource(R.string.diag_sc_live, v(Diagnostics.ScanEvent.DOCALIGNER_LIVE_USED), v(Diagnostics.ScanEvent.DOCALIGNER_LIVE_OVER_INNER),
+                        v(Diagnostics.ScanEvent.CAMERA_MOVING_HOLD), v(Diagnostics.ScanEvent.BACKGROUND_PAGE)),
+                        color = colors.text2, style = androidx.compose.material3.MaterialTheme.typography.bodySmall, modifier = Modifier.padding(top = 4.dp))
                 }
             }
         }

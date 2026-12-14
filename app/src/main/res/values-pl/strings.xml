@@ -1805,4 +1805,6 @@
     <string name="bk_remind">Przypomnij po 30 dniach</string>
     <string name="bk_remind_sub">Informacja na ekranie startowym, gdy ostatnia kopia jest stara</string>
     <string name="cam_moving">Przytrzymaj telefon nieruchomo – wtedy szukam strony</string>
+    <string name="diag_sc_looks">Auto wygląd: ostre cz-b %1$d · bez cienia %2$d · kolor %3$d · zdjęcie %4$d · bez krawędzi, naturalnie %5$d</string>
+    <string name="diag_sc_live">Na żywo: DocAligner %1$d · strona wokół ramki %2$d · czekanie podczas ruchu %3$d · strony dokończone w tle %4$d</string>
 </resources>

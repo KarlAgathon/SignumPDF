@@ -1806,4 +1806,6 @@
     <string name="bk_remind">Remind me after 30 days</string>
     <string name="bk_remind_sub">A note on the start screen when the last copy is old</string>
     <string name="cam_moving">Hold the phone still – then the page is found</string>
+    <string name="diag_sc_looks">Auto look: crisp B&amp;W %1$d · without shadow %2$d · colour %3$d · photo %4$d · no edge, natural %5$d</string>
+    <string name="diag_sc_live">Live: DocAligner %1$d · page around an inner box %2$d · waited while moving %3$d · pages finished in background %4$d</string>
 </resources>

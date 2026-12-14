@@ -155,6 +155,31 @@ enum class ScanKind { DOCUMENT, CARD, BOOK, WHITEBOARD, BUSINESS, PASSPORT }
 /** Analyse the oriented photo independently of the live camera. The full JPEG is retained;
  * the best bounded analysis resolution is refined against its native-resolution edges. */
 /**
+ * beta.28 (Diagnostics): which look Auto picks for a new page, worked out once on a small copy in the background
+ * (never on the camera's time); counts only, no pictures.
+ */
+private fun logAutoLook(scope: kotlinx.coroutines.CoroutineScope, page: ScanPage) {
+    if (page.filter != ScanFilter.AUTO) return
+    scope.launch(Dispatchers.Default) {
+        runCatching {
+            val small = PdfTools.loadBitmapOriented(page.file.path, 480) ?: return@runCatching
+            val flat = Perspective.warp(small, page.crop)
+            try {
+                val px = IntArray(flat.width * flat.height).also { flat.getPixels(it, 0, flat.width, 0, 0, flat.width, flat.height) }
+                val look = io.github.karlagathon.signumpdf.scan.ScanEnhance.resolveAuto(px, flat.width, flat.height, card = page.kind.idDocument)
+                Diagnostics.scanEvent(when (look) {
+                    ScanFilter.DOCUMENT_CLEAN -> Diagnostics.ScanEvent.AUTO_LOOK_CLEAN
+                    ScanFilter.SHADOW_FREE -> Diagnostics.ScanEvent.AUTO_LOOK_SHADOW_FREE
+                    ScanFilter.DOCUMENT_COLOR -> Diagnostics.ScanEvent.AUTO_LOOK_COLOUR
+                    ScanFilter.PHOTO -> Diagnostics.ScanEvent.AUTO_LOOK_PHOTO
+                    else -> Diagnostics.ScanEvent.AUTO_LOOK_OTHER
+                })
+            } finally { if (flat !== small) flat.recycle(); small.recycle() }
+        }
+    }
+}
+
+/**
  * beta.26: the work of a capture that may run after the camera has moved on — edges on the full photo (models
  * included), the final crop, the colour rule (a page with printed colour keeps colour) and the card-shape rule.
  * Returns the crop, the look and whether the crop should be checked by the user.
@@ -908,6 +933,7 @@ fun ScanScreen() {
                         val provisional = ScanPage(source, crop = mapped, filter = startFilter, kind = kind, recipe = 1)
                         commit(pages + provisional, pages.size)
                         Diagnostics.scanEvent(Diagnostics.ScanEvent.CROP_FROM_LIVE_OUTLINE)
+                        Diagnostics.scanEvent(Diagnostics.ScanEvent.BACKGROUND_PAGE)
                         backgroundBusy++
                         backgroundScope.launch {
                             try {
@@ -926,6 +952,7 @@ fun ScanScreen() {
                                     ScanSession.save(ctx, next.map { it.toStore() }, provider)
                                     pages = next
                                     if (uncertain) softPages = softPages + source.absolutePath
+                                    logAutoLook(backgroundScope, next[i])
                                 }
                             } catch (cancel: kotlinx.coroutines.CancellationException) { throw cancel }
                             catch (failure: Exception) { android.util.Log.w("SignumScan", "background page failed", failure) }
@@ -1053,6 +1080,8 @@ fun ScanScreen() {
                             kind = kind, recipe = 1, noEdges = wholePhoto)
                     }
                     if (blurry || !goodCapture || cropChoice.uncertain) softPages = softPages + accepted.file.absolutePath
+                    if (accepted.noEdges) Diagnostics.scanEvent(Diagnostics.ScanEvent.NO_EDGE_NATURAL_LOOK)
+                    logAutoLook(backgroundScope, accepted)
                     val frontPath = backOf
                     if (frontPath != null) {
                         val position = pages.indexOfFirst { it.file.absolutePath == frontPath }

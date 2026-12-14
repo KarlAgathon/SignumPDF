@@ -1805,4 +1805,6 @@
     <string name="bk_remind">Opomni me po 30 dneh</string>
     <string name="bk_remind_sub">Opomba na začetnem zaslonu, ko je zadnja kopija stara</string>
     <string name="cam_moving">Umiri telefon – nato poiščem stran</string>
+    <string name="diag_sc_looks">Samodejni videz: ostro č/b %1$d · brez sence %2$d · barva %3$d · foto %4$d · brez roba, naravno %5$d</string>
+    <string name="diag_sc_live">V živo: DocAligner %1$d · stran okoli notranjega okvira %2$d · čakanje med premikanjem %3$d · strani dokončane v ozadju %4$d</string>
 </resources>

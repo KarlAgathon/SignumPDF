@@ -1805,4 +1805,6 @@
     <string name="bk_remind">30 gün sonra hatırlat</string>
     <string name="bk_remind_sub">Son kopya eski olduğunda başlangıç ekranında bir not</string>
     <string name="cam_moving">Telefonu sabit tutun – sonra sayfayı ararım</string>
+    <string name="diag_sc_looks">Otomatik görünüm: net s/b %1$d · gölgesiz %2$d · renkli %3$d · fotoğraf %4$d · kenar yok, doğal %5$d</string>
+    <string name="diag_sc_live">Canlı: DocAligner %1$d · iç kutu çevresinde sayfa %2$d · hareket sırasında bekleme %3$d · arka planda biten sayfa %4$d</string>
 </resources>

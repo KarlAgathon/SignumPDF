@@ -1805,4 +1805,6 @@
     <string name="bk_remind">Nach 30 Tagen erinnern</string>
     <string name="bk_remind_sub">Ein Hinweis auf dem Startbildschirm, wenn die letzte Kopie alt ist</string>
     <string name="cam_moving">Handy ruhig halten – dann wird die Seite gesucht</string>
+    <string name="diag_sc_looks">Auto-Look: klar S/W %1$d · ohne Schatten %2$d · Farbe %3$d · Foto %4$d · kein Rand, natürlich %5$d</string>
+    <string name="diag_sc_live">Live: DocAligner %1$d · Seite um innere Box %2$d · gewartet während Bewegung %3$d · Seiten im Hintergrund fertig %4$d</string>
 </resources>

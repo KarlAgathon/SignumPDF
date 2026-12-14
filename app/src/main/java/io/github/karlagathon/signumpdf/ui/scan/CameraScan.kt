@@ -480,6 +480,7 @@ internal fun CameraScan(
                                 var motionThumb: IntArray? = null
                                 var calmFrames = 0
                                 var movingNow = false
+                                var cameraMovingSeen = false
                                 var recentMask: ByteArray? = null
                                 var maskRotation = -1
                                 var lastMetered = 0L
@@ -524,6 +525,7 @@ internal fun CameraScan(
                                             else if (diff < 6.0) { calmFrames++; if (calmFrames >= 2) movingNow = false }
                                         }
                                         if (movingNow) {
+                                            if (!cameraMovingSeen) { cameraMovingSeen = true; Diagnostics.scanEvent(Diagnostics.ScanEvent.CAMERA_MOVING_HOLD) }
                                             ContextCompat.getMainExecutor(vc).execute {
                                                 if (!attached.get()) return@execute
                                                 cameraMoving = true
@@ -532,6 +534,7 @@ internal fun CameraScan(
                                             }
                                             return@setAnalyzer
                                         }
+                                        cameraMovingSeen = false
                                         ContextCompat.getMainExecutor(vc).execute { cameraMoving = false }
                                         val frameKind = kindNow.value
                                         val profile = OpenCvScanner.Profile.valueOf(frameKind.name)
@@ -568,6 +571,9 @@ internal fun CameraScan(
                                             if (found != null && found.confidence >= .5f && io.github.karlagathon.signumpdf.scan.CropGeometry.valid(found.corners) &&
                                                 io.github.karlagathon.signumpdf.scan.CropDecision.area(found.corners) > .02f) {
                                                 alignerCorners = found.corners; alignerAt = now0; alignerRotation = rot
+                                                if (missingFrames > 0) Diagnostics.scanEvent(Diagnostics.ScanEvent.DOCALIGNER_LIVE_USED)
+                                                else if (full.corners?.let { io.github.karlagathon.signumpdf.scan.CropGeometry.enclosesLarger(found.corners, it) } == true)
+                                                    Diagnostics.scanEvent(Diagnostics.ScanEvent.DOCALIGNER_LIVE_OVER_INNER)
                                             } else alignerCorners = null
                                         }
                                         if (missingFrames == 0) alignerCorners = alignerCorners?.takeIf { outer ->

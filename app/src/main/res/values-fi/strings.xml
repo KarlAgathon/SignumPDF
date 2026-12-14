@@ -1805,4 +1805,6 @@
     <string name="bk_remind">Muistuta 30 päivän jälkeen</string>
     <string name="bk_remind_sub">Ilmoitus aloitusnäytöllä, kun viimeisin kopio on vanha</string>
     <string name="cam_moving">Pidä puhelin paikallaan – sitten etsin sivun</string>
+    <string name="diag_sc_looks">Autom. ilme: terävä mv %1$d · ilman varjoa %2$d · väri %3$d · kuva %4$d · ei reunaa, luonnollinen %5$d</string>
+    <string name="diag_sc_live">Livenä: DocAligner %1$d · sivu sisälaatikon ympärillä %2$d · odotettu liikkeen aikana %3$d · taustalla valmistuneet sivut %4$d</string>
 </resources>

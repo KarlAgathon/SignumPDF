@@ -1805,4 +1805,6 @@
     <string name="bk_remind">ذكّرني بعد 30 يومًا</string>
     <string name="bk_remind_sub">ملاحظة على الشاشة الرئيسية عندما تكون آخر نسخة قديمة</string>
     <string name="cam_moving">ثبّت الهاتف – ثم أبحث عن الصفحة</string>
+    <string name="diag_sc_looks">المظهر التلقائي: أبيض وأسود واضح %1$d · بلا ظل %2$d · ألوان %3$d · صورة %4$d · بلا حواف، طبيعي %5$d</string>
+    <string name="diag_sc_live">مباشر: DocAligner %1$d · صفحة حول مربع داخلي %2$d · انتظار أثناء الحركة %3$d · صفحات أُكملت في الخلفية %4$d</string>
 </resources>

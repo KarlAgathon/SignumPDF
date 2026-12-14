@@ -1805,4 +1805,6 @@
     <string name="bk_remind">Напомнить через 30 дней</string>
     <string name="bk_remind_sub">Заметка на главном экране, когда последняя копия устарела</string>
     <string name="cam_moving">Держите телефон неподвижно – тогда я найду страницу</string>
+    <string name="diag_sc_looks">Авто вид: чёткое ч/б %1$d · без тени %2$d · цвет %3$d · фото %4$d · без края, естественно %5$d</string>
+    <string name="diag_sc_live">Вживую: DocAligner %1$d · страница вокруг рамки %2$d · ожидание при движении %3$d · страниц в фоне %4$d</string>
 </resources>

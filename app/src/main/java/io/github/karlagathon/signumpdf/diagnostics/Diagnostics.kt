@@ -48,7 +48,12 @@ internal object Diagnostics {
         YOLO_TRIED, YOLO_USED, YOLO_NO_RESULT, CROP_FROM_PHOTO, CROP_FROM_LIVE_OUTLINE, CROP_NONE, CROP_UNCERTAIN,
         LOOK_COLOUR_KEPT, LOOK_BW,
         // beta.23: DocAligner corner model on the full photo
-        DOCALIGNER_USED, DOCALIGNER_UNSURE, DOCALIGNER_MISSING }
+        DOCALIGNER_USED, DOCALIGNER_UNSURE, DOCALIGNER_MISSING,
+        // beta.28 (owner: "which model and which filter was active"): live DocAligner, waiting while the phone moves,
+        // the look Auto chose for a new page, pages finished in the background
+        DOCALIGNER_LIVE_USED, DOCALIGNER_LIVE_OVER_INNER, CAMERA_MOVING_HOLD,
+        AUTO_LOOK_CLEAN, AUTO_LOOK_SHADOW_FREE, AUTO_LOOK_COLOUR, AUTO_LOOK_PHOTO, AUTO_LOOK_OTHER,
+        NO_EDGE_NATURAL_LOOK, BACKGROUND_PAGE }
     enum class Route { HOME, TOOLS, SETTINGS, SCAN, WORKSPACE, PAGES, READ, CONVERT, FILE_TOOL, OTHER }
     enum class Outcome { SUCCESS, FAILURE, CANCELLED, UNSUPPORTED, INTERRUPTED }
     enum class Coverage(val hours: Int) { CURRENT(0), DAY(24), WEEK(168) }
