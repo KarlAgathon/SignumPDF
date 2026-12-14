@@ -488,7 +488,7 @@ jobs:
           D="/c/SIGNUM-evidence/run-${{ github.run_number }}/emulator"
           mkdir -p "$D" && cp -r emu-out/. "$D/" 2>/dev/null || true
       - name: Publish emulator failure evidence (text only, no screenshots)
-        if: failure()
+        if: failure() || cancelled()
         env:
           GH_TOKEN: ${{ github.token }}
         run: |

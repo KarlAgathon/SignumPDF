@@ -90,6 +90,21 @@ internal object CropGeometry {
         return q
     }
 
+    /**
+     * beta.27: [outer] is a clearly larger page (at least 1.3× the area) that contains every corner of [inner]
+     * (a table or a coloured block inside the page that the edge finder took for the page).
+     */
+    fun enclosesLarger(outer: FloatArray, inner: FloatArray): Boolean {
+        if (!valid(outer) || !valid(inner) || area(outer) < area(inner) * 1.3f) return false
+        val grown = expand(outer, 1.03f)
+        return (0..3).all { k -> inside(grown, inner[k * 2], inner[k * 2 + 1]) }
+    }
+
+    private fun inside(q: FloatArray, x: Float, y: Float): Boolean = (0..3).all { k ->
+        val a = k * 2; val b = ((k + 1) % 4) * 2
+        (q[b] - q[a]) * (y - q[a + 1]) - (q[b + 1] - q[a + 1]) * (x - q[a]) >= 0f
+    }
+
     private fun area(q: FloatArray): Float =
         abs((0..3).sumOf { k -> val n = (k + 1) % 4; (q[2*k]*q[2*n+1] - q[2*n]*q[2*k+1]).toDouble() }).toFloat() / 2
 

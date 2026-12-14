@@ -162,7 +162,7 @@ enum class ScanKind { DOCUMENT, CARD, BOOK, WHITEBOARD, BUSINESS, PASSPORT }
 private fun finishInBackground(source: File, kind: ScanKind, live: FloatArray, liveAspect: Float,
                                startFilter: ScanFilter): Triple<FloatArray, ScanFilter, Boolean> {
     val photo = io.github.karlagathon.signumpdf.scan.FairScanModel(App.appCtx).use { detectCapturedPage(source, kind, it) }
-    val liveOk = live.takeIf { io.github.karlagathon.signumpdf.scan.CaptureEdges.geometryMatches(source, liveAspect) }
+    val liveOk = io.github.karlagathon.signumpdf.scan.CaptureEdges.mapLive(source, live, liveAspect)
     val choice = io.github.karlagathon.signumpdf.scan.CropDecision.decide(photo.corners.takeUnless { photo.ambiguous }, liveOk)
     val fit = choice.corners?.let { io.github.karlagathon.signumpdf.scan.CaptureEdges.fit(source, it) }
     val crop = fit?.corners ?: liveOk ?: live
@@ -902,7 +902,10 @@ fun ScanScreen() {
                                 f.writeDurably { out -> jpeg.inputStream().use { input -> input.copyTo(out) } }
                             }
                         }
-                        val provisional = ScanPage(source, crop = liveOutline.corners.copyOf(), filter = startFilter, kind = kind, recipe = 1)
+                        val mapped = withContext(Dispatchers.IO) {
+                            io.github.karlagathon.signumpdf.scan.CaptureEdges.mapLive(source, liveOutline.corners, liveOutline.aspect)
+                        } ?: liveOutline.corners.copyOf()
+                        val provisional = ScanPage(source, crop = mapped, filter = startFilter, kind = kind, recipe = 1)
                         commit(pages + provisional, pages.size)
                         Diagnostics.scanEvent(Diagnostics.ScanEvent.CROP_FROM_LIVE_OUTLINE)
                         backgroundBusy++
@@ -940,9 +943,9 @@ fun ScanScreen() {
                     // 1.2.10: the capture decisions of 1.2.4 (owner's decision 08.12.2026)
                     val (detection, cropChoice) = withContext(Dispatchers.IO) {
                         val photo = detectCapturedPage(jpeg, kind, fairScan)
-                        val live = liveOutline?.takeIf {
-                            io.github.karlagathon.signumpdf.scan.CaptureEdges.geometryMatches(jpeg, it.aspect)
-                        }?.corners
+                        val live = liveOutline?.let {
+                            io.github.karlagathon.signumpdf.scan.CaptureEdges.mapLive(jpeg, it.corners, it.aspect)
+                        }
                         val photoCorners = photo.corners.takeUnless { photo.ambiguous }
                         val choice = io.github.karlagathon.signumpdf.scan.CropDecision.decide(photoCorners, live)
                         val refined = choice.corners?.let {

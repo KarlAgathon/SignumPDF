@@ -34,6 +34,29 @@ internal object CaptureEdges {
         return abs(upright / aspect - 1f) <= 0.035f
     }
 
+    /**
+     * beta.27 (owner 14.12.2026, blanket in the crop): when the photo and the live frame have different shapes the
+     * outline used to be dropped and the photo's own (wrong) crop won. Both are centred views of the same sensor,
+     * so the outline is mapped into the photo instead; null only for a shape too different to trust.
+     */
+    fun mapLive(file: File, corners: FloatArray, aspect: Float): FloatArray? {
+        val bounds = android.graphics.BitmapFactory.Options().apply { inJustDecodeBounds = true }
+        android.graphics.BitmapFactory.decodeFile(file.path, bounds)
+        if (bounds.outWidth <= 0 || bounds.outHeight <= 0 || aspect <= 0f) return null
+        val ratio = bounds.outWidth.toFloat() / bounds.outHeight
+        val orientation = runCatching { ExifInterface(file).rotationDegrees }.getOrDefault(0)
+        val photo = if (orientation == 90 || orientation == 270) 1f / ratio else ratio
+        val k = photo / aspect
+        if (abs(k - 1f) <= 0.035f) return corners
+        if (k !in 0.6f..1.7f) return null
+        val out = FloatArray(8) { i ->
+            val v = corners[i]
+            if (i % 2 == 0) (if (k > 1f) 0.5f + (v - 0.5f) / k else v)
+            else (if (k < 1f) 0.5f + (v - 0.5f) * k else v)
+        }
+        return out.takeIf { CropGeometry.valid(it) }
+    }
+
     fun refine(file: File, prior: FloatArray): FloatArray = fit(file, prior).corners
 
     @Suppress("DEPRECATION")

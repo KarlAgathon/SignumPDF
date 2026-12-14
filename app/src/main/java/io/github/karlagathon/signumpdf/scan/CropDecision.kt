@@ -42,6 +42,23 @@ object CropDecision {
     internal fun confirmedOuterBoundary(result: Result, live: FloatArray?, supportedSides: Int): Boolean =
         live != null && result.source == "capture" && !result.uncertain && supportedSides >= 3
 
+    /**
+     * beta.27: exactly one side of [capture] lies further out than [live] by at most 15 % of the page size, and the
+     * two other corners agree within [maxShift]. A whole background strip (blanket, table) is far more than that.
+     */
+    internal fun oneSideExtension(capture: FloatArray, live: FloatArray, maxShift: Float): Boolean {
+        val limit = kotlin.math.sqrt(area(live)) * 0.15f
+        val cx = (0..3).map { live[it * 2] }.average().toFloat(); val cy = (0..3).map { live[it * 2 + 1] }.average().toFloat()
+        fun shift(i: Int) = hypot(capture[2 * i] - live[2 * i], capture[2 * i + 1] - live[2 * i + 1])
+        fun outward(i: Int) = hypot(capture[2 * i] - cx, capture[2 * i + 1] - cy) >= hypot(live[2 * i] - cx, live[2 * i + 1] - cy)
+        return (0..3).count { side ->
+            val a = side; val b = (side + 1) % 4
+            val others = (0..3).filter { it != a && it != b }
+            others.all { shift(it) <= maxShift } && listOf(a, b).all { outward(it) && shift(it) <= limit } &&
+                listOf(a, b).any { shift(it) > maxShift }
+        } == 1
+    }
+
     fun decide(capture: FloatArray?, live: FloatArray?): Result {
         if (live == null && capture == null) return Result(null, true, "none")
         if (live == null) return Result(capture, false, "capture")
@@ -54,6 +71,9 @@ object CropDecision {
             ratio in 0.88f..1.15f && shift <= maxShift -> Result(capture, false, "capture")
             // the photo found only a part (inner box, one page): keep what the user saw
             ratio < 0.88f && cornersInside(capture, live, maxShift / 2) >= 3 -> Result(live, ratio < 0.45f, "live")
+            // beta.27 (owner 14.12.2026, form cut above its last line): the live outline stopped on a line inside
+            // the page; the photo moves ONE side a little further out to the real paper edge and agrees elsewhere
+            ratio > 1.0f && oneSideExtension(capture, live, maxShift) -> Result(capture, false, "capture")
             // the photo found something larger around it (table edge, second sheet): keep what the user saw
             ratio > 1.15f && cornersInside(live, capture, maxShift / 2) >= 3 -> Result(live, false, "live")
             // they disagree in another way: never guess — show the whole photo with editable corners

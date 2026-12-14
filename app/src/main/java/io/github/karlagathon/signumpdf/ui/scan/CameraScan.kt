@@ -92,6 +92,8 @@ import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
+import androidx.compose.material.icons.automirrored.outlined.VolumeUp
+import androidx.compose.material.icons.automirrored.outlined.VolumeOff
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -115,7 +117,11 @@ import kotlin.math.min
 /** beta.26 (Settings → Scanner): shutter sound and a short vibration when a page is taken */
 private val shutterSound by lazy { runCatching { android.media.MediaActionSound().apply { load(android.media.MediaActionSound.SHUTTER_CLICK) } }.getOrNull() }
 internal fun captureFeedback(ctx: android.content.Context) {
-    if (Prefs.scanSound) runCatching { shutterSound?.play(android.media.MediaActionSound.SHUTTER_CLICK) }
+    // a phone set to silent or vibrate stays silent (MediaActionSound itself ignores the ringer on many phones)
+    val ringerNormal = runCatching {
+        (ctx.getSystemService(android.content.Context.AUDIO_SERVICE) as android.media.AudioManager).ringerMode == android.media.AudioManager.RINGER_MODE_NORMAL
+    }.getOrDefault(true)
+    if (Prefs.scanSound && ringerNormal) runCatching { shutterSound?.play(android.media.MediaActionSound.SHUTTER_CLICK) }
     if (Prefs.scanVibrate) runCatching {
         val v = if (android.os.Build.VERSION.SDK_INT >= 31)
             ctx.getSystemService(android.os.VibratorManager::class.java)?.defaultVibrator
@@ -392,6 +398,12 @@ internal fun CameraScan(
                     Text(stringResource(if (auto) R.string.cam_auto_on else R.string.cam_auto_off), color = Color.White, fontSize = 13.sp, modifier = Modifier.padding(start = 6.dp),
                         maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
                 }
+                // beta.27 (owner: "the camera sound cannot be turned off"): sound on/off right in the camera
+                var soundOn by remember { mutableStateOf(Prefs.scanSound) }
+                IconButton(onClick = { soundOn = !soundOn; Prefs.scanSound = soundOn }, modifier = Modifier.testTag("cam_sound")) {
+                    Icon(if (soundOn) Icons.AutoMirrored.Outlined.VolumeUp else Icons.AutoMirrored.Outlined.VolumeOff,
+                        stringResource(R.string.scan_sound), tint = Color.White)
+                }
                 IconButton(enabled = boundCamera?.cameraInfo?.hasFlashUnit() == true, onClick = {
                     flashMode = (flashMode + 1) % 3
                     Prefs.scanFlashMode = flashMode
@@ -515,7 +527,10 @@ internal fun CameraScan(
                                         }
                                         // beta.23: DocAligner (corner heatmaps) when the edge finder has no clear page — it finds
                                         // pages and cards on carpet, in dim light and on similar backgrounds (owner photos)
-                                        if (missingFrames >= 1 && now0 - lastAligner >= 300) {
+                                        // beta.27 (owner 14.12.2026, white form on a white wall): the edge finder locked onto the
+                                        // table inside the page. DocAligner also runs (less often) when the edge finder is sure,
+                                        // and wins when it sees a clearly larger page around that outline.
+                                        if ((missingFrames >= 1 && now0 - lastAligner >= 300) || (missingFrames == 0 && now0 - lastAligner >= 600)) {
                                             lastAligner = now0
                                             val frame = android.graphics.Bitmap.createBitmap(
                                                 IntArray(upright.size) { upright[it] or (0xff shl 24) }, uw, uh, android.graphics.Bitmap.Config.ARGB_8888)
@@ -525,7 +540,9 @@ internal fun CameraScan(
                                                 alignerCorners = found.corners; alignerAt = now0; alignerRotation = rot
                                             } else alignerCorners = null
                                         }
-                                        if (missingFrames == 0) alignerCorners = null
+                                        if (missingFrames == 0) alignerCorners = alignerCorners?.takeIf { outer ->
+                                            full.corners?.let { inner -> io.github.karlagathon.signumpdf.scan.CropGeometry.enclosesLarger(outer, inner) } == true
+                                        }
                                         val aligned = alignerCorners?.takeIf { alignerRotation == rot && now0 - alignerAt < 700 }?.let { q ->
                                             full.copy(corners = q, ambiguous = false, reviewOuterBoundary = false,
                                                 quality = if (full.quality == OpenCvScanner.Quality.NO_BOUNDARY) OpenCvScanner.Quality.READY else full.quality,
