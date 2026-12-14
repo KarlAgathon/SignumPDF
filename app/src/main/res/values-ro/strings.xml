@@ -1635,4 +1635,29 @@
     <string name="home_scan_sub">Cameră în PDF</string>
     <string name="home_sign_sub">Semnează un document</string>
     <string name="home_print_sub">La imprimantă</string>
+    <string name="scanner_which">Ce scaner</string>
+    <string name="scanner_smart_sub">Alege singur cel mai bun pentru document</string>
+    <string name="scanner_signum_card_sub">Toate uneltele, mai multe pagini, offline</string>
+    <string name="scanner_google_card_sub">Rapid și simplu, prima dată are nevoie de internet</string>
+    <string name="badge_recommended">RECOMANDAT</string>
+    <string name="scan_shake_level_sub">Cât se poate mișca telefonul la fotografiere</string>
+    <string name="shake_steady">Mână fermă</string>
+    <string name="shake_strong">Tremură mult</string>
+    <string name="shake_info">Număr mai mare = fotografiază și când telefonul se mișcă mai mult.</string>
+    <string name="start_filter_title">Filtru inițial</string>
+    <string name="start_filter_sub">Câte unul pentru fiecare tip · glisează stânga-dreapta</string>
+    <string name="kind_doc_sub">Hârtie, formular, scrisoare</string>
+    <string name="kind_card_sub">Buletin, pașaport, carduri</string>
+    <string name="kind_book_sub">Carte deschisă</string>
+    <string name="kind_whiteboard_sub">Tablă, flipchart</string>
+    <string name="kind_business_sub">Cărți de vizită</string>
+    <string name="open_book_title">Carte deschisă</string>
+    <string name="open_book_sub">Când fotografiezi două pagini deodată</string>
+    <string name="book_two_pages">2 pagini</string>
+    <string name="book_one_picture">1 imagine</string>
+    <string name="book_ask">Întreabă</string>
+    <string name="about_hub_sub">Actualizări, aplicație PDF implicită, tipărire, diagnostic</string>
+    <string name="settings_group_app">Aplicație</string>
+    <string name="settings_group_sign">Semnături și securitate</string>
+    <string name="settings_group_data">Date</string>
 </resources>

@@ -206,7 +206,7 @@ internal fun CameraScan(
 
     var nextPageInView by remember { mutableStateOf(false) }
     val docGate = remember { io.github.karlagathon.signumpdf.scan.SteadyGate(
-        tolerance = if (Prefs.scanShakeTolerant) .036f else .024f, holdMs = 220L, minFrames = 2) }
+        tolerance = Prefs.scanShakeTolerance, holdMs = 220L, minFrames = 2) }
     val continuousGate = remember { io.github.karlagathon.signumpdf.scan.SteadyGate(.028f, 260L, 2) }
     val idGate = remember { io.github.karlagathon.signumpdf.scan.SteadyGate(.028f, 220L, 2) }
     fun gateFor(k: ScanKind) = if (k.idDocument) idGate else if (continuousNow.value && !Prefs.scanShakeTolerant) continuousGate else docGate

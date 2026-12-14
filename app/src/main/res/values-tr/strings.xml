@@ -1635,4 +1635,29 @@
     <string name="home_scan_sub">Kameradan PDF\'ye</string>
     <string name="home_sign_sub">Belge imzala</string>
     <string name="home_print_sub">Yazıcıya</string>
+    <string name="scanner_which">Hangi tarayıcı</string>
+    <string name="scanner_smart_sub">Belge için en iyisini kendisi seçer</string>
+    <string name="scanner_signum_card_sub">Tüm araçlar, çok sayfa, çevrimdışı</string>
+    <string name="scanner_google_card_sub">Hızlı ve basit, ilk seferde internet gerekir</string>
+    <string name="badge_recommended">ÖNERİLEN</string>
+    <string name="scan_shake_level_sub">Çekerken telefon ne kadar oynayabilir</string>
+    <string name="shake_steady">Sabit el</string>
+    <string name="shake_strong">Çok titriyor</string>
+    <string name="shake_info">Daha yüksek sayı = telefon daha çok oynasa da çeker.</string>
+    <string name="start_filter_title">Başlangıç filtresi</string>
+    <string name="start_filter_sub">Her tür için ayrı · sağa sola kaydır</string>
+    <string name="kind_doc_sub">Kâğıt, form, mektup</string>
+    <string name="kind_card_sub">Kimlik, pasaport, kartlar</string>
+    <string name="kind_book_sub">Açık kitap</string>
+    <string name="kind_whiteboard_sub">Beyaz tahta, kağıt tahta</string>
+    <string name="kind_business_sub">Kartvizitler</string>
+    <string name="open_book_title">Açık kitap</string>
+    <string name="open_book_sub">İki sayfayı birlikte çektiğinde</string>
+    <string name="book_two_pages">2 sayfa</string>
+    <string name="book_one_picture">1 görüntü</string>
+    <string name="book_ask">Sor</string>
+    <string name="about_hub_sub">Güncellemeler, varsayılan PDF, yazdırma, tanılama</string>
+    <string name="settings_group_app">Uygulama</string>
+    <string name="settings_group_sign">İmzalar ve güvenlik</string>
+    <string name="settings_group_data">Veriler</string>
 </resources>

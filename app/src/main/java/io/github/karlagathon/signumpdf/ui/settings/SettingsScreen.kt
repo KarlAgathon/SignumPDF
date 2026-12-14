@@ -10,6 +10,11 @@ import kotlinx.coroutines.flow.first
 import androidx.compose.ui.Alignment
 import androidx.compose.material3.Icon
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.material.icons.outlined.MonitorHeart
+import androidx.compose.material.icons.outlined.Print
+import androidx.compose.ui.unit.sp
 import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.outlined.CheckCircle
@@ -124,19 +129,25 @@ fun SettingsScreen() {
         Triple(R.string.security, Icons.Outlined.Shield, R.string.privacy),
         Triple(R.string.backup, Icons.Outlined.Save, R.string.backup_restore),
         Triple(R.string.ai_summary, Icons.Outlined.Translate, R.string.translate),
-        Triple(R.string.diag_title, Icons.Outlined.Info, R.string.diag_recording),
-        // 1.2.3 item 18: its own entry near the end, next to Updates and About (not first)
-        Triple(R.string.default_pdf_title, Icons.Outlined.PictureAsPdf, R.string.default_pdf_sub),
-        Triple(R.string.updates_title, Icons.Outlined.SystemUpdate, R.string.updates_sub),
-        Triple(R.string.about, Icons.Outlined.Info, R.string.licenses),
+        // redesign 1.4.9: Updates, Default PDF app, Printing and Diagnostics live under About (colour tiles)
+        Triple(R.string.about, Icons.Outlined.Info, R.string.about_hub_sub),
     )
-    BackHandler(enabled = section != null) { section = null }
+    // redesign 1.4 (S1): grouped list — headers before these entries
+    val groupBefore = mapOf(R.string.appearance to R.string.settings_group_app, R.string.my_signatures to R.string.settings_group_sign,
+        R.string.backup to R.string.settings_group_data, R.string.about to R.string.about)
+    // the sections opened from the About tiles go back to About
+    fun up() { section = if (section in setOf(R.string.updates_title, R.string.default_pdf_title, R.string.diag_title)) R.string.about else null }
+    BackHandler(enabled = section != null) { up() }
     ScreenColumn {
-        SignumTopBar(stringResource(section ?: R.string.settings), onBack = { if (section != null) section = null else App.back() })
+        SignumTopBar(stringResource(section ?: R.string.settings), onBack = { if (section != null) up() else App.back() })
         Column(Modifier.weight(1f).windowInsetsPadding(WindowInsets.navigationBars).verticalScroll(if (section == null) categoryScroll else sectionScroll).padding(horizontal = Dims.margin, vertical = 8.dp)) {
             if (section == null) Column(Modifier.padding(vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 sections.forEach { (title, icon, subtitle) ->
-                    val isUpdate = title == R.string.updates_title
+                    groupBefore[title]?.let { g ->
+                        Text(stringResource(g).uppercase(), color = c.text2, style = MaterialTheme.typography.labelMedium,
+                            letterSpacing = .8.sp, modifier = Modifier.padding(top = 10.dp, start = 4.dp))
+                    }
+                    val isUpdate = title == R.string.about
                     val highlight = isUpdate && available
                     CategoryRow(icon, stringResource(title),
                         stringResource(if (highlight) R.string.update_dialog_title else subtitle),
@@ -151,23 +162,8 @@ fun SettingsScreen() {
             if (section == R.string.default_pdf_title) DefaultPdfSection()
             if (section == R.string.updates_title) io.github.karlagathon.signumpdf.update.UpdateSection()
             if (section == R.string.nav_scan) {
-                Hint(stringResource(R.string.scanner_internal_sub))
-                var selection by remember { mutableStateOf(Prefs.scannerSelection) }
-                val choices = mapOf(
-                    ScannerSelection.SMART to R.string.scanner_smart,
-                    ScannerSelection.SIGNUM to R.string.scanner_internal,
-                    ScannerSelection.GOOGLE to R.string.scanner_google,
-                )
-                SectionTitle(stringResource(R.string.scanner_selection))
-                SSelect(stringResource(choices.getValue(selection)), choices.map { (option, label) ->
-                    SelectEntry(stringResource(label), selection == option) {
-                        selection = option
-                        Prefs.scannerSelection = option
-                    }
-                }, Modifier.fillMaxWidth())
-                // 1.2.6 S03
-                var shake by remember { mutableStateOf(Prefs.scanShakeTolerant) }
-                SwitchRow(stringResource(R.string.scan_shake_title), stringResource(R.string.scan_shake_sub), shake) { shake = it; Prefs.scanShakeTolerant = it }
+                // redesign 1.4.3: coloured scanner cards, shaking-hand slider, start filter per kind, open book
+                ScannerSettings()
                 if (!remember(ctx) { FairScanModel.bundled(ctx) }) {
                     var fairScanInstalled by remember { mutableStateOf(FairScanModel.installed(ctx)) }
                     var loadingModel by remember { mutableStateOf(false) }
@@ -190,16 +186,11 @@ fun SettingsScreen() {
                     SButton(stringResource(if (fairScanInstalled) R.string.fairscan_model_replace else R.string.fairscan_model_import),
                         { pickModel.launch(arrayOf("*/*")) }, Modifier.fillMaxWidth(), enabled = !loadingModel)
                 }
-                var book by remember { mutableStateOf(Prefs.scanBookChoice.isNotEmpty()) }
-                if (book) SButton(stringResource(R.string.scan_book_forget), { Prefs.scanBookChoice = ""; book = false }, Modifier.fillMaxWidth())
             }
             if (section == R.string.appearance) {
             SectionTitle(stringResource(R.string.appearance))
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
-                listOf(ThemeMode.DARK to R.string.theme_dark, ThemeMode.LIGHT to R.string.theme_light, ThemeMode.SYSTEM to R.string.theme_system).forEach { (m, l) ->
-                    SButton(stringResource(l), { Prefs.setTheme(m) }, Modifier.weight(1f), selected = Prefs.themeMode == m)
-                }
-            }
+            // redesign 1.4.2: three preview cards
+            ThemeCards(Prefs.themeMode) { Prefs.setTheme(it) }
 
             SwitchRow(stringResource(R.string.night_view), stringResource(R.string.night_view_sub), Prefs.nightView) { Prefs.putNightView(it) }
             // next update: one switch for older users — larger text and buttons, stronger contrast
@@ -318,6 +309,37 @@ fun SettingsScreen() {
                     Text(stringResource(R.string.update_installed, packageInfo.versionName ?: BuildConfig.VERSION_NAME,
                         io.github.karlagathon.signumpdf.update.UpdateRules.installedCode(ctx)), color = c.text2)
                 }
+                // redesign 1.4.9: four colour tiles
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    listOf(
+                        listOf(Triple(R.string.updates_title, Icons.Outlined.SystemUpdate, 0xFF3B82F6), Triple(R.string.default_pdf_title, Icons.Outlined.PictureAsPdf, 0xFFE5484D)),
+                        listOf(Triple(R.string.t_print, Icons.Outlined.Print, 0xFF22A05A), Triple(R.string.diag_title, Icons.Outlined.MonitorHeart, 0xFF8B5CF6)),
+                    ).forEach { row ->
+                        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                            row.forEach { (t, ic, col) ->
+                                val colr = androidx.compose.ui.graphics.Color(col)
+                                Column(Modifier.weight(1f).clip(RoundedCornerShape(18.dp)).background(c.surface)
+                                    .border(1.dp, c.cardOutline, RoundedCornerShape(18.dp))
+                                    .clickable {
+                                        if (t == R.string.t_print) runCatching { ctx.startActivity(Intent(Settings.ACTION_PRINT_SETTINGS)) }
+                                            .onFailure { App.toast(App.str(R.string.print_settings_unavailable)) }
+                                        else section = t
+                                    }.padding(14.dp).testTag("about_tile_$t")) {
+                                    Box(Modifier.size(46.dp).clip(RoundedCornerShape(13.dp))
+                                        .background(androidx.compose.ui.graphics.Brush.linearGradient(listOf(colr, colr.copy(alpha = .7f)))),
+                                        contentAlignment = Alignment.Center) {
+                                        Icon(ic, null, tint = androidx.compose.ui.graphics.Color.White, modifier = Modifier.size(26.dp))
+                                    }
+                                    Row(Modifier.padding(top = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+                                        Text(stringResource(t), color = c.text, style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f, fill = false))
+                                        if (t == R.string.updates_title && available) Box(Modifier.padding(start = 6.dp)) { UpdateBadge() }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+                Spacer(Modifier.size(10.dp))
                 CategoryRow(Icons.Outlined.Info, stringResource(R.string.licenses)) { licenses = true }
                 CategoryRow(Icons.Outlined.Info, stringResource(R.string.about_technical)) { technical = !technical }
                 if (technical) Panel(Modifier.fillMaxWidth()) {

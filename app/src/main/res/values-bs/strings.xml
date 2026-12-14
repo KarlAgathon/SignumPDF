@@ -1635,4 +1635,29 @@
     <string name="home_scan_sub">Kamera u PDF</string>
     <string name="home_sign_sub">Potpiši dokument</string>
     <string name="home_print_sub">Na štampač</string>
+    <string name="scanner_which">Koji skener</string>
+    <string name="scanner_smart_sub">Sam bira najbolji za dokument</string>
+    <string name="scanner_signum_card_sub">Svi alati, više stranica, offline</string>
+    <string name="scanner_google_card_sub">Brz i jednostavan, prvi put treba internet</string>
+    <string name="badge_recommended">PREPORUKA</string>
+    <string name="scan_shake_level_sub">Koliko se smije pomjerati pri slikanju</string>
+    <string name="shake_steady">Mirna ruka</string>
+    <string name="shake_strong">Jako drhti</string>
+    <string name="shake_info">Veći broj = slika i kad se telefon više pomjera.</string>
+    <string name="start_filter_title">Početni filter</string>
+    <string name="start_filter_sub">Za svaku vrstu svoj · povuci lijevo-desno</string>
+    <string name="kind_doc_sub">Papir, formular, pismo</string>
+    <string name="kind_card_sub">Lična, pasoš, kartice</string>
+    <string name="kind_book_sub">Otvorena knjiga</string>
+    <string name="kind_whiteboard_sub">Tabla, flipchart</string>
+    <string name="kind_business_sub">Vizitke</string>
+    <string name="open_book_title">Otvorena knjiga</string>
+    <string name="open_book_sub">Kad slikaš dvije stranice odjednom</string>
+    <string name="book_two_pages">2 stranice</string>
+    <string name="book_one_picture">1 slika</string>
+    <string name="book_ask">Pitaj</string>
+    <string name="about_hub_sub">Ažuriranja, zadani PDF, štampa, dijagnostika</string>
+    <string name="settings_group_app">Aplikacija</string>
+    <string name="settings_group_sign">Potpisi i sigurnost</string>
+    <string name="settings_group_data">Podaci</string>
 </resources>

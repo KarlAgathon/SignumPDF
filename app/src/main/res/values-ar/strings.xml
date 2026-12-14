@@ -1635,4 +1635,29 @@
     <string name="home_scan_sub">الكاميرا إلى PDF</string>
     <string name="home_sign_sub">وقّع مستنداً</string>
     <string name="home_print_sub">إلى الطابعة</string>
+    <string name="scanner_which">أي ماسح</string>
+    <string name="scanner_smart_sub">يختار الأفضل للمستند</string>
+    <string name="scanner_signum_card_sub">كل الأدوات، صفحات متعددة، بدون إنترنت</string>
+    <string name="scanner_google_card_sub">سريع وبسيط، يحتاج الإنترنت أول مرة</string>
+    <string name="badge_recommended">موصى به</string>
+    <string name="scan_shake_level_sub">مقدار حركة الهاتف المسموح أثناء التصوير</string>
+    <string name="shake_steady">يد ثابتة</string>
+    <string name="shake_strong">تهتز كثيراً</string>
+    <string name="shake_info">رقم أعلى = يلتقط الصورة حتى مع حركة أكبر للهاتف.</string>
+    <string name="start_filter_title">الفلتر الابتدائي</string>
+    <string name="start_filter_sub">لكل نوع فلتره · اسحب يميناً ويساراً</string>
+    <string name="kind_doc_sub">ورق، نموذج، رسالة</string>
+    <string name="kind_card_sub">هوية، جواز سفر، بطاقات</string>
+    <string name="kind_book_sub">كتاب مفتوح</string>
+    <string name="kind_whiteboard_sub">سبورة، لوح ورقي</string>
+    <string name="kind_business_sub">بطاقات أعمال</string>
+    <string name="open_book_title">كتاب مفتوح</string>
+    <string name="open_book_sub">عند تصوير صفحتين معاً</string>
+    <string name="book_two_pages">صفحتان</string>
+    <string name="book_one_picture">صورة واحدة</string>
+    <string name="book_ask">اسأل</string>
+    <string name="about_hub_sub">التحديثات، تطبيق PDF الافتراضي، الطباعة، التشخيص</string>
+    <string name="settings_group_app">التطبيق</string>
+    <string name="settings_group_sign">التوقيعات والأمان</string>
+    <string name="settings_group_data">البيانات</string>
 </resources>

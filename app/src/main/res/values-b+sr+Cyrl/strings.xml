@@ -1635,4 +1635,29 @@
     <string name="home_scan_sub">Камера у PDF</string>
     <string name="home_sign_sub">Потпиши документ</string>
     <string name="home_print_sub">На штампач</string>
+    <string name="scanner_which">Који скенер</string>
+    <string name="scanner_smart_sub">Сам бира најбољи за документ</string>
+    <string name="scanner_signum_card_sub">Сви алати, више страница, офлајн</string>
+    <string name="scanner_google_card_sub">Брз и једноставан, први пут треба интернет</string>
+    <string name="badge_recommended">ПРЕПОРУКА</string>
+    <string name="scan_shake_level_sub">Колико сме да се помера при сликању</string>
+    <string name="shake_steady">Мирна рука</string>
+    <string name="shake_strong">Јако дрхти</string>
+    <string name="shake_info">Већи број = слика и кад се телефон више помера.</string>
+    <string name="start_filter_title">Почетни филтер</string>
+    <string name="start_filter_sub">За сваку врсту свој · превуци лево-десно</string>
+    <string name="kind_doc_sub">Папир, образац, писмо</string>
+    <string name="kind_card_sub">Лична карта, пасош, картице</string>
+    <string name="kind_book_sub">Отворена књига</string>
+    <string name="kind_whiteboard_sub">Табла, флипчарт</string>
+    <string name="kind_business_sub">Визит-карте</string>
+    <string name="open_book_title">Отворена књига</string>
+    <string name="open_book_sub">Кад сликаш две странице одједном</string>
+    <string name="book_two_pages">2 странице</string>
+    <string name="book_one_picture">1 слика</string>
+    <string name="book_ask">Питај</string>
+    <string name="about_hub_sub">Ажурирања, подразумевани PDF, штампа, дијагностика</string>
+    <string name="settings_group_app">Апликација</string>
+    <string name="settings_group_sign">Потписи и безбедност</string>
+    <string name="settings_group_data">Подаци</string>
 </resources>

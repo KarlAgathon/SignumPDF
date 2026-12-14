@@ -261,9 +261,19 @@ object Prefs {
             ?: io.github.karlagathon.signumpdf.scan.ScannerSelection.SMART
         set(value) { sp.edit().putString("scanner_selection", value.name).apply() }
 
+    /** redesign 1.4.3: shaking hand 0 (steady) … 10 (shakes a lot); default 6. Older on/off setting maps to 7 / 4. */
+    var scanShakeLevel: Int
+        get() = if (sp.contains("scan_shake_level")) sp.getInt("scan_shake_level", 6).coerceIn(0, 10)
+            else if (sp.contains("scan_shake_tolerant")) (if (sp.getBoolean("scan_shake_tolerant", false)) 7 else 4) else 6
+        set(v) { sp.edit().putInt("scan_shake_level", v.coerceIn(0, 10)).apply() }
+    /** allowed outline movement as a fraction of the frame: level 0 = 1.2 %, 6 = 4.1 %, 10 = 6 % */
+    val scanShakeTolerance: Float get() = .012f + scanShakeLevel * .0048f
     var scanShakeTolerant: Boolean
-        get() = sp.getBoolean("scan_shake_tolerant", false)
-        set(v) { sp.edit().putBoolean("scan_shake_tolerant", v).apply() }
+        get() = scanShakeLevel >= 6
+        set(v) { scanShakeLevel = if (v) 7 else 4 }
+    /** redesign 1.4.3: the filter a new page of each kind starts with ("AUTO" = Signum picks) */
+    fun scanStartFilter(kind: String): String = sp.getString("scan_start_filter_$kind", "AUTO") ?: "AUTO"
+    fun setScanStartFilter(kind: String, filter: String) { sp.edit().putString("scan_start_filter_$kind", filter).apply() }
     /** 1.2.6 S04: remembered open-book choice ("left", "right", "both", "whole"); empty = ask each time */
     var scanBookChoice: String
         get() = sp.getString("scan_book_choice", "") ?: ""

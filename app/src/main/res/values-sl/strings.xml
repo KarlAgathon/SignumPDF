@@ -1635,4 +1635,29 @@
     <string name="home_scan_sub">Kamera v PDF</string>
     <string name="home_sign_sub">Podpiši dokument</string>
     <string name="home_print_sub">Na tiskalnik</string>
+    <string name="scanner_which">Kateri optični bralnik</string>
+    <string name="scanner_smart_sub">Sam izbere najboljšega za dokument</string>
+    <string name="scanner_signum_card_sub">Vsa orodja, več strani, brez povezave</string>
+    <string name="scanner_google_card_sub">Hiter in preprost, prvič potrebuje internet</string>
+    <string name="badge_recommended">PRIPOROČENO</string>
+    <string name="scan_shake_level_sub">Koliko se sme telefon premikati pri slikanju</string>
+    <string name="shake_steady">Mirna roka</string>
+    <string name="shake_strong">Močno trese</string>
+    <string name="shake_info">Večja številka = slika tudi, ko se telefon bolj premika.</string>
+    <string name="start_filter_title">Začetni filter</string>
+    <string name="start_filter_sub">Za vsako vrsto svoj · povleci levo-desno</string>
+    <string name="kind_doc_sub">Papir, obrazec, pismo</string>
+    <string name="kind_card_sub">Osebna, potni list, kartice</string>
+    <string name="kind_book_sub">Odprta knjiga</string>
+    <string name="kind_whiteboard_sub">Tabla, flipchart</string>
+    <string name="kind_business_sub">Vizitke</string>
+    <string name="open_book_title">Odprta knjiga</string>
+    <string name="open_book_sub">Ko slikaš dve strani hkrati</string>
+    <string name="book_two_pages">2 strani</string>
+    <string name="book_one_picture">1 slika</string>
+    <string name="book_ask">Vprašaj</string>
+    <string name="about_hub_sub">Posodobitve, privzeti PDF, tiskanje, diagnostika</string>
+    <string name="settings_group_app">Aplikacija</string>
+    <string name="settings_group_sign">Podpisi in varnost</string>
+    <string name="settings_group_data">Podatki</string>
 </resources>

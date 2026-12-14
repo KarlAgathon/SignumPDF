@@ -1635,4 +1635,29 @@
     <string name="home_scan_sub">Kamerasta PDF:ksi</string>
     <string name="home_sign_sub">Allekirjoita asiakirja</string>
     <string name="home_print_sub">Tulostimeen</string>
+    <string name="scanner_which">Mikä skanneri</string>
+    <string name="scanner_smart_sub">Valitsee itse parhaan asiakirjalle</string>
+    <string name="scanner_signum_card_sub">Kaikki työkalut, useita sivuja, offline</string>
+    <string name="scanner_google_card_sub">Nopea ja helppo, ensimmäisellä kerralla internet</string>
+    <string name="badge_recommended">SUOSITUS</string>
+    <string name="scan_shake_level_sub">Kuinka paljon puhelin saa liikkua kuvattaessa</string>
+    <string name="shake_steady">Vakaa käsi</string>
+    <string name="shake_strong">Tärisee paljon</string>
+    <string name="shake_info">Suurempi luku = kuvaa, vaikka puhelin liikkuisi enemmän.</string>
+    <string name="start_filter_title">Aloitussuodatin</string>
+    <string name="start_filter_sub">Jokaiselle tyypille oma · pyyhkäise sivuttain</string>
+    <string name="kind_doc_sub">Paperi, lomake, kirje</string>
+    <string name="kind_card_sub">Henkilökortti, passi, kortit</string>
+    <string name="kind_book_sub">Avoin kirja</string>
+    <string name="kind_whiteboard_sub">Valkotaulu, fläppitaulu</string>
+    <string name="kind_business_sub">Käyntikortit</string>
+    <string name="open_book_title">Avoin kirja</string>
+    <string name="open_book_sub">Kun kuvaat kaksi sivua kerralla</string>
+    <string name="book_two_pages">2 sivua</string>
+    <string name="book_one_picture">1 kuva</string>
+    <string name="book_ask">Kysy</string>
+    <string name="about_hub_sub">Päivitykset, oletus-PDF-sovellus, tulostus, diagnostiikka</string>
+    <string name="settings_group_app">Sovellus</string>
+    <string name="settings_group_sign">Allekirjoitukset ja turvallisuus</string>
+    <string name="settings_group_data">Tiedot</string>
 </resources>

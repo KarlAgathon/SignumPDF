@@ -1635,4 +1635,29 @@
     <string name="home_scan_sub">Kamera zu PDF</string>
     <string name="home_sign_sub">Dokument unterschreiben</string>
     <string name="home_print_sub">Zum Drucker</string>
+    <string name="scanner_which">Welcher Scanner</string>
+    <string name="scanner_smart_sub">Wählt selbst den besten für das Dokument</string>
+    <string name="scanner_signum_card_sub">Alle Werkzeuge, mehrere Seiten, offline</string>
+    <string name="scanner_google_card_sub">Schnell und einfach, beim ersten Mal mit Internet</string>
+    <string name="badge_recommended">EMPFOHLEN</string>
+    <string name="scan_shake_level_sub">Wie stark sich das Handy beim Aufnehmen bewegen darf</string>
+    <string name="shake_steady">Ruhige Hand</string>
+    <string name="shake_strong">Zittert stark</string>
+    <string name="shake_info">Höhere Zahl = Aufnahme auch, wenn sich das Handy mehr bewegt.</string>
+    <string name="start_filter_title">Startfilter</string>
+    <string name="start_filter_sub">Für jede Art ein eigener · links-rechts wischen</string>
+    <string name="kind_doc_sub">Papier, Formular, Brief</string>
+    <string name="kind_card_sub">Ausweis, Pass, Karten</string>
+    <string name="kind_book_sub">Offenes Buch</string>
+    <string name="kind_whiteboard_sub">Whiteboard, Flipchart</string>
+    <string name="kind_business_sub">Visitenkarten</string>
+    <string name="open_book_title">Offenes Buch</string>
+    <string name="open_book_sub">Wenn du zwei Seiten auf einmal fotografierst</string>
+    <string name="book_two_pages">2 Seiten</string>
+    <string name="book_one_picture">1 Bild</string>
+    <string name="book_ask">Fragen</string>
+    <string name="about_hub_sub">Updates, Standard-PDF-App, Drucken, Diagnose</string>
+    <string name="settings_group_app">App</string>
+    <string name="settings_group_sign">Unterschriften und Sicherheit</string>
+    <string name="settings_group_data">Daten</string>
 </resources>

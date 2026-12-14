@@ -1635,4 +1635,29 @@
     <string name="home_scan_sub">Kamera till PDF</string>
     <string name="home_sign_sub">Signera ett dokument</string>
     <string name="home_print_sub">Till skrivaren</string>
+    <string name="scanner_which">Vilken skanner</string>
+    <string name="scanner_smart_sub">Väljer själv den bästa för dokumentet</string>
+    <string name="scanner_signum_card_sub">Alla verktyg, flera sidor, offline</string>
+    <string name="scanner_google_card_sub">Snabb och enkel, behöver internet första gången</string>
+    <string name="badge_recommended">REKOMMENDERAS</string>
+    <string name="scan_shake_level_sub">Hur mycket telefonen får röra sig vid fotografering</string>
+    <string name="shake_steady">Stadig hand</string>
+    <string name="shake_strong">Skakar mycket</string>
+    <string name="shake_info">Högre tal = fotograferar även när telefonen rör sig mer.</string>
+    <string name="start_filter_title">Startfilter</string>
+    <string name="start_filter_sub">Ett eget för varje typ · svep åt sidan</string>
+    <string name="kind_doc_sub">Papper, formulär, brev</string>
+    <string name="kind_card_sub">ID-kort, pass, kort</string>
+    <string name="kind_book_sub">Öppen bok</string>
+    <string name="kind_whiteboard_sub">Whiteboard, blädderblock</string>
+    <string name="kind_business_sub">Visitkort</string>
+    <string name="open_book_title">Öppen bok</string>
+    <string name="open_book_sub">När du fotograferar två sidor samtidigt</string>
+    <string name="book_two_pages">2 sidor</string>
+    <string name="book_one_picture">1 bild</string>
+    <string name="book_ask">Fråga</string>
+    <string name="about_hub_sub">Uppdateringar, standard-PDF-app, utskrift, diagnostik</string>
+    <string name="settings_group_app">App</string>
+    <string name="settings_group_sign">Underskrifter och säkerhet</string>
+    <string name="settings_group_data">Data</string>
 </resources>

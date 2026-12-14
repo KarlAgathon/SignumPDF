@@ -820,7 +820,11 @@ fun ScanScreen() {
                         else -> Diagnostics.ScanEvent.AT_LEAST_12_MP
                     })
                     // next update: new pages start on Auto (Document or Colour, chosen per page)
+                    // redesign 1.4.3: a new page starts with the filter chosen for its kind in Settings → Scanner
+                    val startKind = if (kind == ScanKind.PASSPORT) ScanKind.CARD else kind
                     val captureFilter = target?.let { pages[it].filter }
+                        ?: io.github.karlagathon.signumpdf.data.Prefs.scanStartFilter(startKind.name).takeIf { it != "AUTO" }
+                            ?.let { ScanFilter.entries.firstOrNull { f -> f.name == it } }
                         ?: ScanFilter.AUTO
                     val accepted = withContext(Dispatchers.IO) {
                         val refined = reviewedCrop ?: cropChoice.corners?.let { edges ->
@@ -1760,7 +1764,7 @@ private fun ScanLayoutDialog(close: () -> Unit) {
     }
 }
 
-private val scanFilterLabels = mapOf(
+internal val scanFilterLabels = mapOf(
     ScanFilter.AUTO to R.string.scan_filter_auto,
     ScanFilter.DOCUMENT_CLEAN to R.string.scan_filter_document,
     ScanFilter.DOCUMENT_BW to R.string.scan_filter_bw,

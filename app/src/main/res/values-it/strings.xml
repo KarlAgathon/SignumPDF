@@ -1635,4 +1635,29 @@
     <string name="home_scan_sub">Fotocamera in PDF</string>
     <string name="home_sign_sub">Firma un documento</string>
     <string name="home_print_sub">Alla stampante</string>
+    <string name="scanner_which">Quale scanner</string>
+    <string name="scanner_smart_sub">Sceglie il migliore per il documento</string>
+    <string name="scanner_signum_card_sub">Tutti gli strumenti, più pagine, offline</string>
+    <string name="scanner_google_card_sub">Veloce e semplice, la prima volta serve internet</string>
+    <string name="badge_recommended">CONSIGLIATO</string>
+    <string name="scan_shake_level_sub">Quanto può muoversi il telefono durante lo scatto</string>
+    <string name="shake_steady">Mano ferma</string>
+    <string name="shake_strong">Trema molto</string>
+    <string name="shake_info">Numero più alto = scatta anche se il telefono si muove di più.</string>
+    <string name="start_filter_title">Filtro iniziale</string>
+    <string name="start_filter_sub">Uno per ogni tipo · scorri a destra e sinistra</string>
+    <string name="kind_doc_sub">Carta, modulo, lettera</string>
+    <string name="kind_card_sub">Carta d\'identità, passaporto, tessere</string>
+    <string name="kind_book_sub">Libro aperto</string>
+    <string name="kind_whiteboard_sub">Lavagna, lavagna a fogli</string>
+    <string name="kind_business_sub">Biglietti da visita</string>
+    <string name="open_book_title">Libro aperto</string>
+    <string name="open_book_sub">Quando fotografi due pagine insieme</string>
+    <string name="book_two_pages">2 pagine</string>
+    <string name="book_one_picture">1 immagine</string>
+    <string name="book_ask">Chiedi</string>
+    <string name="about_hub_sub">Aggiornamenti, app PDF predefinita, stampa, diagnostica</string>
+    <string name="settings_group_app">App</string>
+    <string name="settings_group_sign">Firme e sicurezza</string>
+    <string name="settings_group_data">Dati</string>
 </resources>

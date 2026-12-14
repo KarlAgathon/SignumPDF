@@ -1635,4 +1635,29 @@
     <string name="home_scan_sub">Aparat do PDF</string>
     <string name="home_sign_sub">Podpisz dokument</string>
     <string name="home_print_sub">Do drukarki</string>
+    <string name="scanner_which">Który skaner</string>
+    <string name="scanner_smart_sub">Sam wybiera najlepszy dla dokumentu</string>
+    <string name="scanner_signum_card_sub">Wszystkie narzędzia, wiele stron, offline</string>
+    <string name="scanner_google_card_sub">Szybki i prosty, za pierwszym razem potrzebny internet</string>
+    <string name="badge_recommended">POLECANY</string>
+    <string name="scan_shake_level_sub">Jak bardzo telefon może się ruszać przy zdjęciu</string>
+    <string name="shake_steady">Pewna ręka</string>
+    <string name="shake_strong">Mocno drży</string>
+    <string name="shake_info">Wyższa liczba = zdjęcie także przy większym ruchu.</string>
+    <string name="start_filter_title">Filtr początkowy</string>
+    <string name="start_filter_sub">Własny dla każdego rodzaju · przesuń w bok</string>
+    <string name="kind_doc_sub">Papier, formularz, list</string>
+    <string name="kind_card_sub">Dowód, paszport, karty</string>
+    <string name="kind_book_sub">Otwarta książka</string>
+    <string name="kind_whiteboard_sub">Tablica, flipchart</string>
+    <string name="kind_business_sub">Wizytówki</string>
+    <string name="open_book_title">Otwarta książka</string>
+    <string name="open_book_sub">Gdy fotografujesz dwie strony naraz</string>
+    <string name="book_two_pages">2 strony</string>
+    <string name="book_one_picture">1 obraz</string>
+    <string name="book_ask">Pytaj</string>
+    <string name="about_hub_sub">Aktualizacje, domyślna aplikacja PDF, drukowanie, diagnostyka</string>
+    <string name="settings_group_app">Aplikacja</string>
+    <string name="settings_group_sign">Podpisy i bezpieczeństwo</string>
+    <string name="settings_group_data">Dane</string>
 </resources>
