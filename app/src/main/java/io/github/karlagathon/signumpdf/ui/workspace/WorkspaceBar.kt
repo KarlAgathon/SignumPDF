@@ -438,55 +438,8 @@ internal fun WorkspaceBottomBar(st: WsState, actions: DocActions, listState: Laz
                             more()
                         }
                         WsMode.EDIT, WsMode.ANNOTATE, WsMode.SIGN -> {
-                            // Smart Fill only on request: this icon, then one tap on the field
-                            if (Prefs.smartFill && s.info?.canModify == true) ToolButton(Icons.Outlined.AutoFixHigh, stringResource(R.string.sf_menu_title), {
-                                st.selected = null; st.textSel = null; st.smartTap = true
-                            }, selected = st.smartTap, modifier = Modifier.testTag("smart_fill_tool"))
-                            Prefs.toolbar.filter { it.second }.forEach { (item, _) ->
-                                when (item) {
-                                    BarItem.SIGNATURE -> ToolButton(Icons.Outlined.Draw, stringResource(R.string.signature), { st.dialog = Dlg.SigChooser })
-                                    BarItem.TEXT -> ToolButton(Icons.Outlined.TextFields, stringResource(R.string.text), {
-                                        if (s.info?.canModify == true && actions.redactionGate()) st.dialog = Dlg.NewText(-1,0f,0f,null)
-                                    }, selected = st.tool == Tool.TEXT)
-                                    BarItem.DRAW -> ToolButton(Icons.Outlined.Gesture, stringResource(R.string.draw), { st.tool = Tool.INK })
-                                    BarItem.SHAPE -> {
-                                        ToolButton(Icons.Outlined.Square, stringResource(R.string.shape), { shapeMenu = true }, selected = st.tool in setOf(Tool.RECT, Tool.ELLIPSE, Tool.LINE, Tool.ARROW, Tool.TRIANGLE))
-                                        if (shapeMenu) ShapesPanel({ choice ->
-                                            when (choice) {
-                                                ShapeChoice.TICK -> placeMark(listOf(0f, 9f, 6f, 16f, 16f, 0f))
-                                                ShapeChoice.CROSS -> placeMark(listOf(0f, 0f, 16f, 16f, 8f, 8f, 16f, 0f, 0f, 16f))
-                                                ShapeChoice.DOT_SMALL -> placeShapeVariant(OverlayKind.ELLIPSE, 6f, 6f, filled = true)
-                                                ShapeChoice.DOT_MEDIUM -> placeShapeVariant(OverlayKind.ELLIPSE, 10f, 10f, filled = true)
-                                                ShapeChoice.DOT_LARGE -> placeShapeVariant(OverlayKind.ELLIPSE, 16f, 16f, filled = true)
-                                                ShapeChoice.RECTANGLE -> st.tool = Tool.RECT
-                                                ShapeChoice.ROUNDED -> placeShapeVariant(OverlayKind.RECT, 140f, 80f, rounded = true)
-                                                ShapeChoice.ELLIPSE -> st.tool = Tool.ELLIPSE
-                                                ShapeChoice.CIRCLE -> placeShapeVariant(OverlayKind.ELLIPSE, 80f, 80f)
-                                                ShapeChoice.TRIANGLE -> st.tool = Tool.TRIANGLE
-                                                ShapeChoice.LINE -> st.tool = Tool.LINE
-                                                ShapeChoice.ARROW -> st.tool = Tool.ARROW
-                                            }
-                                        }, { shapeMenu = false })
-                                    }
-                                    BarItem.NOTE -> ToolButton(Icons.Outlined.StickyNote2, stringResource(R.string.note), { st.tool = Tool.NOTE; App.toast(App.str(R.string.tap_to_place)) }, selected = st.tool == Tool.NOTE)
-                                    BarItem.IMAGE -> ToolButton(Icons.Outlined.Image, stringResource(R.string.image), { h.pickImage() })
-                                    BarItem.DATE -> ToolButton(Icons.Outlined.Event, stringResource(R.string.date_time), { st.dialog = Dlg.DateTime })
-                                    BarItem.ERASER -> ToolButton(Icons.Outlined.AutoFixNormal, stringResource(R.string.eraser), { st.tool = Tool.ERASER; App.helpTip("tool_eraser", App.str(R.string.eraser_hint)) }, selected = st.tool == Tool.ERASER)
-                                    BarItem.FORMS -> ToolButton(Icons.Outlined.FactCheck, stringResource(R.string.t_forms), { st.dialog = Dlg.Forms })
-                                    BarItem.SEARCH -> ToolButton(Icons.Outlined.Search, stringResource(R.string.search), { st.dialog = Dlg.Search })
-                                    BarItem.SMART_READ -> ToolButton(Icons.AutoMirrored.Outlined.MenuBook, stringResource(R.string.t_smart_read), { App.go(Screen.SmartRead(s.id)) })
-                                    BarItem.PRINT -> ToolButton(Icons.Outlined.Print, stringResource(R.string.t_print), { actions.print() })
-                                    BarItem.SHARE -> ToolButton(Icons.Outlined.Share, stringResource(R.string.share), { actions.share() })
-                                    BarItem.SAVE -> ToolButton(Icons.Outlined.Save, stringResource(R.string.save), { actions.requestSave() })
-                                }
-                            }
-                            if (s.info?.canModify == true) ToolButton(Icons.Outlined.Crop, stringResource(R.string.crop), {
-                                if (actions.redactionGate()) st.dialog = Dlg.PageCrop(listState.firstVisibleItemIndex.coerceIn(0,s.geoms.lastIndex))
-                            })
-                            // item 20: explicit alternative to long press – a tap then selects added objects instead of editing them
-                            ToolButton(Icons.Outlined.HighlightAlt, stringResource(R.string.select_object), { st.selectObjects = !st.selectObjects },
-                                selected = st.selectObjects, modifier = Modifier.testTag("select_object_tool"))
-                            ToolButton(Icons.Outlined.Tune, stringResource(R.string.bar_edit), { st.dialog = Dlg.Toolbar })
+                            // 1.3.7 beta.7 (redesign 1.6): the editing tools live in the floating left rail (EditToolRail);
+                            // the bottom keeps only paste, More and Done
                             paste(); more()
                             ToolButton(Icons.Outlined.Check, stringResource(R.string.done), {
                                 st.tool = Tool.SELECT
@@ -510,4 +463,72 @@ internal fun WorkspaceBottomBar(st: WsState, actions: DocActions, listState: Laz
             )
         }
     }
+}
+
+/**
+ * 1.3.7 beta.7 (redesign 1.6, agreed 14.12.2026): the tools of Edit, shown in a floating rail on the left
+ * (vertical) — the same tools and actions as the old bottom bar, in the user's own order (Toolbar settings).
+ */
+@Composable
+internal fun EditTools(st: WsState, actions: DocActions, listState: LazyListState, h: BarHooks) {
+    val s = st.s
+    var shapeMenu by remember { mutableStateOf(false) }
+    fun placeShapeVariant(kind: OverlayKind, width: Float, height: Float, filled: Boolean = false, rounded: Boolean = false) {
+        st.pendingPlace = Overlay(newId(), kind, 0, 0f, 0f, width, height, color = st.shapeColor,
+            strokeWidth = st.shapeWidth, lockAspect = true, filled = filled, rounded = rounded)
+    }
+    fun placeMark(points: List<Float>) {
+        st.pendingPlace = Overlay(newId(), OverlayKind.INK, 0, 0f, 0f, 16f, 16f, color = 0xFF000000.toInt(),
+            strokeWidth = 2f, points = points, lockAspect = true)
+        App.toast(App.str(R.string.tap_to_place))
+    }
+            // Smart Fill only on request: this icon, then one tap on the field
+            if (Prefs.smartFill && s.info?.canModify == true) ToolButton(Icons.Outlined.AutoFixHigh, stringResource(R.string.sf_menu_title), {
+                st.selected = null; st.textSel = null; st.smartTap = true
+            }, selected = st.smartTap, modifier = Modifier.testTag("smart_fill_tool"))
+            Prefs.toolbar.filter { it.second }.forEach { (item, _) ->
+                when (item) {
+                    BarItem.SIGNATURE -> ToolButton(Icons.Outlined.Draw, stringResource(R.string.signature), { st.dialog = Dlg.SigChooser })
+                    BarItem.TEXT -> ToolButton(Icons.Outlined.TextFields, stringResource(R.string.text), {
+                        if (s.info?.canModify == true && actions.redactionGate()) st.dialog = Dlg.NewText(-1,0f,0f,null)
+                    }, selected = st.tool == Tool.TEXT)
+                    BarItem.DRAW -> ToolButton(Icons.Outlined.Gesture, stringResource(R.string.draw), { st.tool = Tool.INK })
+                    BarItem.SHAPE -> {
+                        ToolButton(Icons.Outlined.Square, stringResource(R.string.shape), { shapeMenu = true }, selected = st.tool in setOf(Tool.RECT, Tool.ELLIPSE, Tool.LINE, Tool.ARROW, Tool.TRIANGLE))
+                        if (shapeMenu) ShapesPanel({ choice ->
+                            when (choice) {
+                                ShapeChoice.TICK -> placeMark(listOf(0f, 9f, 6f, 16f, 16f, 0f))
+                                ShapeChoice.CROSS -> placeMark(listOf(0f, 0f, 16f, 16f, 8f, 8f, 16f, 0f, 0f, 16f))
+                                ShapeChoice.DOT_SMALL -> placeShapeVariant(OverlayKind.ELLIPSE, 6f, 6f, filled = true)
+                                ShapeChoice.DOT_MEDIUM -> placeShapeVariant(OverlayKind.ELLIPSE, 10f, 10f, filled = true)
+                                ShapeChoice.DOT_LARGE -> placeShapeVariant(OverlayKind.ELLIPSE, 16f, 16f, filled = true)
+                                ShapeChoice.RECTANGLE -> st.tool = Tool.RECT
+                                ShapeChoice.ROUNDED -> placeShapeVariant(OverlayKind.RECT, 140f, 80f, rounded = true)
+                                ShapeChoice.ELLIPSE -> st.tool = Tool.ELLIPSE
+                                ShapeChoice.CIRCLE -> placeShapeVariant(OverlayKind.ELLIPSE, 80f, 80f)
+                                ShapeChoice.TRIANGLE -> st.tool = Tool.TRIANGLE
+                                ShapeChoice.LINE -> st.tool = Tool.LINE
+                                ShapeChoice.ARROW -> st.tool = Tool.ARROW
+                            }
+                        }, { shapeMenu = false })
+                    }
+                    BarItem.NOTE -> ToolButton(Icons.Outlined.StickyNote2, stringResource(R.string.note), { st.tool = Tool.NOTE; App.toast(App.str(R.string.tap_to_place)) }, selected = st.tool == Tool.NOTE)
+                    BarItem.IMAGE -> ToolButton(Icons.Outlined.Image, stringResource(R.string.image), { h.pickImage() })
+                    BarItem.DATE -> ToolButton(Icons.Outlined.Event, stringResource(R.string.date_time), { st.dialog = Dlg.DateTime })
+                    BarItem.ERASER -> ToolButton(Icons.Outlined.AutoFixNormal, stringResource(R.string.eraser), { st.tool = Tool.ERASER; App.helpTip("tool_eraser", App.str(R.string.eraser_hint)) }, selected = st.tool == Tool.ERASER)
+                    BarItem.FORMS -> ToolButton(Icons.Outlined.FactCheck, stringResource(R.string.t_forms), { st.dialog = Dlg.Forms })
+                    BarItem.SEARCH -> ToolButton(Icons.Outlined.Search, stringResource(R.string.search), { st.dialog = Dlg.Search })
+                    BarItem.SMART_READ -> ToolButton(Icons.AutoMirrored.Outlined.MenuBook, stringResource(R.string.t_smart_read), { App.go(Screen.SmartRead(s.id)) })
+                    BarItem.PRINT -> ToolButton(Icons.Outlined.Print, stringResource(R.string.t_print), { actions.print() })
+                    BarItem.SHARE -> ToolButton(Icons.Outlined.Share, stringResource(R.string.share), { actions.share() })
+                    BarItem.SAVE -> ToolButton(Icons.Outlined.Save, stringResource(R.string.save), { actions.requestSave() })
+                }
+            }
+            if (s.info?.canModify == true) ToolButton(Icons.Outlined.Crop, stringResource(R.string.crop), {
+                if (actions.redactionGate()) st.dialog = Dlg.PageCrop(listState.firstVisibleItemIndex.coerceIn(0,s.geoms.lastIndex))
+            })
+            // item 20: explicit alternative to long press – a tap then selects added objects instead of editing them
+            ToolButton(Icons.Outlined.HighlightAlt, stringResource(R.string.select_object), { st.selectObjects = !st.selectObjects },
+                selected = st.selectObjects, modifier = Modifier.testTag("select_object_tool"))
+            ToolButton(Icons.Outlined.Tune, stringResource(R.string.bar_edit), { st.dialog = Dlg.Toolbar })
 }

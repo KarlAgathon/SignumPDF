@@ -1254,6 +1254,14 @@ fun WorkspaceScreen(scr: Screen.Workspace, st: WsState) {
                 openSymbolPanel = { symbolPanel = it },
                 closeObject = { st.selected = null; st.tool = Tool.SELECT; showEditingTools = false; st.precisionOpen = false },
             ))
+            // 1.3.7 beta.7 (redesign 1.6): Edit's tools float on the left edge
+            if (!fullScreen && railVisible(st, showEditingTools)) EditToolRail(st, actions, listState, BarHooks(
+                showEditingTools = showEditingTools, setShowEditingTools = { showEditingTools = it },
+                finishNewText = ::finishNewText, cancelNewText = ::cancelNewText, endFill = ::endFill, nextField = ::nextField,
+                startSmartRun = { startSmartRun(it) }, formOp = { l, sel, op -> formOp(l, sel, op) },
+                pickImage = { pickImage.launch("image/*") }, replaceImage = { replacePick.launch("image/*") },
+                openSymbolPanel = { symbolPanel = it },
+            ), maxHeight)
             // page indicator
             if (fullScreen) {
                 IconButton(
