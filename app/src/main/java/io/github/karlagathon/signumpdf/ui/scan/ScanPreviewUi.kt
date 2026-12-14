@@ -94,7 +94,7 @@ private fun FloatingIcon(icon: ImageVector, label: String, tag: String, enabled:
 
 /** Icon with its label underneath (bigger, easy to hit); [accent] marks the current look. */
 @Composable
-internal fun ScanToolButton(icon: ImageVector, label: String, tag: String, enabled: Boolean, accent: Boolean = false,
+internal fun ScanToolButton(icon: ImageVector, label: String, tag: String, enabled: Boolean, accent: Boolean = false, danger: Boolean = false,
                             /** 1.2.7: a small notification dot (e.g. "the filters were never tried") instead of a message card */
                             badge: Boolean = false, onClick: () -> Unit) {
     val c = LocalSignum.current
@@ -103,7 +103,7 @@ internal fun ScanToolButton(icon: ImageVector, label: String, tag: String, enabl
         .clickable(enabled = enabled, role = Role.Button, onClick = onClick).testTag(tag).padding(horizontal = 4.dp, vertical = 4.dp),
         horizontalAlignment = Alignment.CenterHorizontally) {
         androidx.compose.foundation.layout.Box {
-            Icon(icon, null, tint = if (enabled) MatteGold else c.muted, modifier = Modifier.size(28.dp))
+            Icon(icon, null, tint = if (!enabled) c.muted else if (danger) Color(0xFFE5484D) else MatteGold, modifier = Modifier.size(28.dp))
             if (badge) {
                 // a gentle pulse draws the eye without a pop-up
                 val pulse = androidx.compose.animation.core.rememberInfiniteTransition(label = "dot")

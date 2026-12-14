@@ -1248,20 +1248,25 @@ fun ScanScreen() {
                 // the rest of the page tools (order, cut, gallery, blank pages…) stay one tap away
                 ScanFloatingTools(false, { toolsPanel = true }, emptyList(), Modifier.align(Alignment.TopEnd).padding(8.dp))
             }
-            if (isCard) Row(Modifier.fillMaxWidth().padding(horizontal = 10.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                val window = androidx.compose.ui.platform.LocalConfiguration.current
-                val showIcons = window.screenWidthDp >= 380 && window.fontScale <= 1.15f
-                listOf(Triple(0, R.string.scan_id_a4, Icons.Outlined.Description),
-                    Triple(1, R.string.scan_id_front, Icons.Outlined.Badge),
-                    Triple(2, R.string.scan_id_rear, Icons.Outlined.Badge)).forEach { (tab, text, icon) ->
-                    SButton(stringResource(text), { cardTab = tab }, Modifier.weight(1f).testTag("scan_id_tab_$tab"),
-                        selected = cardTab == tab, enabled = idle && (tab != 2 || page.back != null), icon = icon.takeIf { showIcons })
+            // beta.12: A4 / Front / Back as one segmented control (was three big gold-framed buttons)
+            if (isCard) Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 6.dp).clip(RoundedCornerShape(16.dp))
+                .background(colors.surface).padding(4.dp)) {
+                listOf(0 to R.string.scan_id_a4, 1 to R.string.scan_id_front, 2 to R.string.scan_id_rear).forEach { (tab, text) ->
+                    val on = cardTab == tab
+                    val ok = idle && (tab != 2 || page.back != null)
+                    Box(Modifier.weight(1f).heightIn(min = 40.dp).clip(RoundedCornerShape(12.dp))
+                        .background(if (on) Color.White else Color.Transparent)
+                        .clickable(enabled = ok) { cardTab = tab }.testTag("scan_id_tab_$tab"), contentAlignment = Alignment.Center) {
+                        Text(stringResource(text), color = if (on) Color(0xFF111111) else if (ok) colors.text else colors.muted,
+                            fontSize = 14.sp, fontWeight = if (on) androidx.compose.ui.text.font.FontWeight.SemiBold else null, maxLines = 1,
+                            overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+                    }
                 }
             }
             if (preview?.fallback == true) Text(stringResource(R.string.scan_gray_fallback), color = colors.text2,
                 modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp))
             // 1.3.7 beta.3 (redesign 1.8): page thumbnails + camera tile instead of the previous / next arrows
-            if (addTo == null) ScanThumbStrip(pages.size, selected, idle, { i -> originalPreview(pages[i].file, 160) },
+            if (addTo == null) ScanThumbStrip(pages.size, selected, idle, { i -> pageThumb(pages[i]) },
                 onSelect = { index = it }, onAdd = { capture(askMode = false) })
             // next update: a retake is offered when the best picture is still a bit blurry — never blocked
             if (page.file.absolutePath in softPages) Column(Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 4.dp)
@@ -1282,13 +1287,18 @@ fun ScanScreen() {
                     Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 4.dp), enabled = idle)
             }
             // 1.2.4: page format always visible before saving / sharing (one tap to change)
-            if (isCard) SButton(stringResource(R.string.scan_id_a4) + " · " +
-                java.text.NumberFormat.getPercentInstance().format(page.cardScale / 100.0),
-                { layoutDialog = true }, Modifier.fillMaxWidth().padding(horizontal = 10.dp).testTag("scan_id_size"),
-                enabled = idle, icon = Icons.Outlined.Description)
+            if (isCard) Row(Modifier.padding(horizontal = 12.dp, vertical = 4.dp).clip(RoundedCornerShape(18.dp)).background(colors.surface)
+                .border(1.dp, colors.cardOutline, RoundedCornerShape(18.dp)).clickable(enabled = idle) { layoutDialog = true }
+                .padding(horizontal = 12.dp, vertical = 7.dp).testTag("scan_id_size"), verticalAlignment = Alignment.CenterVertically) {
+                Icon(Icons.Outlined.Description, null, tint = colors.accent, modifier = Modifier.size(18.dp))
+                Text(stringResource(R.string.scan_id_a4) + " · " + java.text.NumberFormat.getPercentInstance().format(page.cardScale / 100.0),
+                    color = colors.text, fontSize = 13.sp, modifier = Modifier.padding(start = 8.dp))
+            }
             else ScanLayoutChip(idle) { layoutDialog = true }
             // next update: four page tools (Filter shows the current look), then the actions, then Done
-            Row(Modifier.fillMaxWidth().padding(horizontal = 6.dp), horizontalArrangement = Arrangement.SpaceEvenly) {
+            Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp).clip(RoundedCornerShape(22.dp))
+                .background(colors.surface).border(1.dp, colors.cardOutline, RoundedCornerShape(22.dp)).padding(vertical = 4.dp),
+                horizontalArrangement = Arrangement.SpaceEvenly) {
                 ScanToolButton(Icons.Outlined.Tune, stringResource(R.string.scan_cat_enhance), "scan_filters", enabled && (!isCard || editingSide), accent = true,
                     badge = !filtersSeen) {
                     filterDraft = editPage?.filter
@@ -1297,7 +1307,7 @@ fun ScanScreen() {
                 ScanToolButton(Icons.Outlined.Crop, stringResource(R.string.crop), "scan_quick_crop", enabled && (!isCard || editingSide)) { crop = true }
                 ScanToolButton(Icons.AutoMirrored.Outlined.RotateRight, stringResource(R.string.scan_rotate), "scan_quick_rotate", enabled && (!isCard || editingSide)) { rotateSide(90) }
                 ScanToolButton(Icons.Outlined.PhotoCamera, stringResource(R.string.scan_retake), "scan_quick_retake", idle && (!isCard || editingSide)) { retakeCurrent() }
-                ScanToolButton(Icons.Outlined.Delete, stringResource(R.string.remove), "scan_quick_remove", idle) { discardDialog = true }
+                ScanToolButton(Icons.Outlined.Delete, stringResource(R.string.remove), "scan_quick_remove", idle, danger = true) { discardDialog = true }
             }
             if (addTo != null) SButton(stringResource(R.string.scan_add_to_document, pages.size), { addToDocument() },
                 Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 4.dp).testTag("scan_add_to_document"), enabled = idle, primary = true)
@@ -1648,15 +1658,16 @@ private fun ScanLayoutChip(enabled: Boolean, onClick: () -> Unit) {
         PdfTools.Orientation.LANDSCAPE -> R.string.scan_orient_landscape
     })
     val real = if (l.realSize == PdfTools.RealSize.FIT) "" else " · 1:1"
-    Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp)
-        .clip(androidx.compose.foundation.shape.RoundedCornerShape(10.dp))
-        .border(1.dp, colors.accent, androidx.compose.foundation.shape.RoundedCornerShape(10.dp))
-        .clickable(enabled = enabled, onClick = onClick).padding(horizontal = 12.dp, vertical = 10.dp).testTag("scan_layout_chip"),
+    // beta.12 (owner: "moraju modernije"): a small pill instead of a full-width gold box
+    Row(Modifier.padding(horizontal = 12.dp, vertical = 4.dp)
+        .clip(androidx.compose.foundation.shape.RoundedCornerShape(18.dp)).background(colors.surface)
+        .border(1.dp, colors.cardOutline, androidx.compose.foundation.shape.RoundedCornerShape(18.dp))
+        .clickable(enabled = enabled, onClick = onClick).padding(horizontal = 12.dp, vertical = 7.dp).testTag("scan_layout_chip"),
         verticalAlignment = Alignment.CenterVertically) {
         Icon(Icons.Outlined.Description, null, tint = colors.accent)
         val summary = if (l.orientation == PdfTools.Orientation.AUTO) "$paper$real" else "$paper · $orient$real"
-        Text(stringResource(R.string.scan_layout_chip, summary), color = colors.text,
-            modifier = Modifier.weight(1f).padding(start = 10.dp), maxLines = 1,
+        Text(stringResource(R.string.scan_layout_chip, summary), color = colors.text, fontSize = 13.sp,
+            modifier = Modifier.weight(1f, fill = false).padding(start = 8.dp), maxLines = 1,
             overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
         Text(stringResource(R.string.scan_layout_change), color = colors.accent)
     }
@@ -1781,6 +1792,14 @@ internal val scanFilterLabels = mapOf(
     ScanFilter.PHOTO to R.string.scan_look_photo,
 )
 
+
+/** beta.12: the thumbnail shows the finished page (crop + filter), not the raw photo */
+@Composable
+private fun pageThumb(page: ScanPage): Bitmap? {
+    var image by remember(page) { mutableStateOf<Bitmap?>(null) }
+    LaunchedEffect(page) { image = withContext(Dispatchers.IO) { runCatching { renderScanPage(page, 200)?.bitmap }.getOrNull() } }
+    return image
+}
 
 @Composable
 private fun originalPreview(file: File, maxSide: Int): Bitmap? {

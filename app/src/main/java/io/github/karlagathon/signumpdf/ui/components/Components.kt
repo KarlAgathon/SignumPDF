@@ -261,6 +261,8 @@ fun SButton(
     leading: (@Composable () -> Unit)? = null,
     /** 1.2.6 U01: the one main action of a screen — filled matte gold, dark text */
     primary: Boolean = false,
+    /** style v2: a destructive action (discard, delete) — red, never gold */
+    danger: Boolean = false,
 ) {
     val c = LocalSignum.current
     val shape = RoundedCornerShape(12.dp)
@@ -269,9 +271,10 @@ fun SButton(
         modifier
             .heightIn(min = Dims.touch)
             .clip(shape)
-            .then(if (primary && enabled) Modifier.background(GoldGradient) else Modifier.background(if (selected) c.selectedFill else c.surface))
+            .then(if (danger && enabled) Modifier.background(Color(0xFFB4232A)) else if (primary && enabled) Modifier.background(GoldGradient)
+                else Modifier.background(if (selected) c.selectedFill else c.surface))
             // style v2: an ordinary button has a quiet outline; gold marks only the chosen one
-            .then(if (!primary && (outlined || selected)) Modifier.border(if (selected) 1.5.dp else Dims.border,
+            .then(if (!primary && !danger && (outlined || selected)) Modifier.border(if (selected) 1.5.dp else Dims.border,
                 if (!enabled) c.separator else if (selected) gold else c.text.copy(alpha = .16f), shape) else Modifier)
             .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
             .semantics { this.selected = selected }
@@ -279,8 +282,8 @@ fun SButton(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.Center,
     ) {
-        val tint = when { !enabled -> c.muted; primary -> Color(0xFF141414); else -> c.text }
-        val iconTint = when { !enabled -> c.muted; primary -> Color(0xFF141414); else -> gold }
+        val tint = when { !enabled -> c.muted; danger -> Color.White; primary -> Color(0xFF141414); else -> c.text }
+        val iconTint = when { !enabled -> c.muted; danger -> Color.White; primary -> Color(0xFF141414); else -> gold }
         leading?.let { it(); Spacer(Modifier.size(12.dp)) }
         // a selected choice also shows a check (not only a colour)
         val shown = if (selected && icon == null) Icons.Outlined.Check else icon
@@ -482,6 +485,8 @@ fun SignumDialog(
     confirmEnabled: Boolean = true,
     /** 1.2.3 item 06: optional matte-gold icon left of the title (information, warning, help) */
     icon: ImageVector? = null,
+    /** style v2: the confirm action deletes or discards — shown red instead of gold */
+    destructive: Boolean = false,
     content: @Composable ColumnScope.() -> Unit = {},
 ) {
     val c = LocalSignum.current
@@ -498,7 +503,13 @@ fun SignumDialog(
                 verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 if (extraLabel != null && onExtra != null) SButton(extraLabel, onExtra)
                 if (dismissLabel != null) SButton(dismissLabel, onDismiss, outlined = false)
-                if (confirmLabel != null && onConfirm != null) SButton(confirmLabel, onConfirm, enabled = confirmEnabled, primary = true)
+                if (confirmLabel != null && onConfirm != null) run {
+                    // style v2: deleting / discarding is red everywhere, also where a dialog does not say so itself
+                    val red = destructive || confirmLabel in setOf(stringResource(R.string.delete), stringResource(R.string.discard),
+                        stringResource(R.string.clear), stringResource(R.string.scan_discard_session), stringResource(R.string.scan_discard_and_exit),
+                        stringResource(R.string.recents_clear_all), stringResource(R.string.remove))
+                    SButton(confirmLabel, onConfirm, enabled = confirmEnabled, primary = !red, danger = red)
+                }
             }
         }
     }
