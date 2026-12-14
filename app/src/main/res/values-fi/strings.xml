@@ -642,7 +642,7 @@
     <string name="d_batch">Yksi toiminto monelle PDF:lle: pakkaa, suojaa, tekstintunnistus, numerot, siivoa, kuvat</string>
     <string name="d_read_aloud">Kuuntele koko asiakirja</string>
     <string name="t_summary">Tiivistelmä</string>
-    <string name="d_summary">Offline, tekoäly puhelimessa tai oma pilvi-tekoälysi</string>
+    <string name="d_summary">Lyhyt tiivistelmä, offline tai puhelimen omalla tekoälyllä</string>
     <string name="t_sanitize">Poista piilotetut tiedot</string>
     <string name="d_sanitize">Metatiedot, komentosarjat, liitteet, piilotetut tasot – puhdas kopio</string>
     <string name="profile_photo">Profiilikuva</string>
@@ -1672,4 +1672,25 @@
     <string name="net_google_scanner">Google-skanneri: lataa moduulinsa ensimmäisellä kerralla</string>
     <string name="net_translation">Käännös: lataa kielipaketin kerran</string>
     <string name="net_files_never">PDF-tiedostosi ja skannauksesi eivät koskaan poistu puhelimesta</string>
+    <string name="bk_none">Ei vielä varmuuskopiota</string>
+    <string name="bk_last">Viimeisin kopio: %1$s · %2$s</string>
+    <string name="bk_included">Mitä se sisältää</string>
+    <string name="bk_signatures">Allekirjoitukset</string>
+    <string name="bk_people">Omat tiedot -merkinnät</string>
+    <string name="bk_certs">Varmenteet</string>
+    <string name="bk_settings">Asetukset ja työkalurivi</string>
+    <string name="bk_not">Ei sisällä: PDF-tiedostoja, sovelluslukitusta / PIN-koodia eikä tallentamattomia luonnoksia.</string>
+    <string name="pset_paper">Oletuspaperi</string>
+    <string name="pset_colour_title">Väri</string>
+    <string name="pset_colour">Värillinen</string>
+    <string name="pset_bw">Mustavalkoinen</string>
+    <string name="pset_two_sided">Kaksipuolinen</string>
+    <string name="pset_two_sided_sub">Pitkä reuna, jos tulostin osaa</string>
+    <string name="pset_hint">Nämä ovat Androidin tulostusikkunan alkuarvot; voit yhä muuttaa niitä siellä jokaiselle tulosteelle.</string>
+    <string name="pset_printers">Tulostimet ja tulostuspalvelut</string>
+    <string name="upd_step_check">Tarkistus</string>
+    <string name="upd_step_download">Lataus</string>
+    <string name="upd_step_security">Turvallisuus</string>
+    <string name="upd_step_install">Asennus</string>
+    <string name="upd_speed">%1$d %% · %2$s/s · %3$s jäljellä</string>
 </resources>

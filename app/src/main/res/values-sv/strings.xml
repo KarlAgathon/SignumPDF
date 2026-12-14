@@ -642,7 +642,7 @@
     <string name="d_batch">En åtgärd för många PDF-filer: komprimera, skydda, OCR, nummer, rensa, bilder</string>
     <string name="d_read_aloud">Lyssna på hela dokumentet</string>
     <string name="t_summary">Sammanfattning</string>
-    <string name="d_summary">Offline, AI på telefonen eller din egen AI i molnet</string>
+    <string name="d_summary">Kort sammanfattning, offline eller med telefonens egen AI</string>
     <string name="t_sanitize">Ta bort dolda data</string>
     <string name="d_sanitize">Metadata, skript, bilagor, dolda lager – ren kopia</string>
     <string name="profile_photo">Profilbild</string>
@@ -1672,4 +1672,25 @@
     <string name="net_google_scanner">Googles skanner: hämtar sin modul första gången</string>
     <string name="net_translation">Översättning: hämtar ett språkpaket en gång</string>
     <string name="net_files_never">Dina PDF:er och skanningar lämnar aldrig telefonen</string>
+    <string name="bk_none">Ingen säkerhetskopia än</string>
+    <string name="bk_last">Senaste kopia: %1$s · %2$s</string>
+    <string name="bk_included">Vad som ingår</string>
+    <string name="bk_signatures">Signaturer</string>
+    <string name="bk_people">Poster i Mina uppgifter</string>
+    <string name="bk_certs">Certifikat</string>
+    <string name="bk_settings">Inställningar och verktygsfält</string>
+    <string name="bk_not">Ingår inte: PDF-filer, applås / PIN och osparade utkast.</string>
+    <string name="pset_paper">Standardpapper</string>
+    <string name="pset_colour_title">Färg</string>
+    <string name="pset_colour">Färg</string>
+    <string name="pset_bw">Svartvitt</string>
+    <string name="pset_two_sided">Dubbelsidigt</string>
+    <string name="pset_two_sided_sub">Långsida, om skrivaren kan</string>
+    <string name="pset_hint">Det här är startvärdena i Androids utskriftsdialog; du kan fortfarande ändra dem där för varje utskrift.</string>
+    <string name="pset_printers">Skrivare och utskriftstjänster</string>
+    <string name="upd_step_check">Kontroll</string>
+    <string name="upd_step_download">Hämta</string>
+    <string name="upd_step_security">Säkerhet</string>
+    <string name="upd_step_install">Installera</string>
+    <string name="upd_speed">%1$d %% · %2$s/s · %3$s kvar</string>
 </resources>

@@ -1,5 +1,15 @@
 package io.github.karlagathon.signumpdf.ui.tools
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.layout.size
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.material.icons.outlined.KeyboardArrowUp
+import androidx.compose.material.icons.outlined.KeyboardArrowDown
+import androidx.compose.material.icons.outlined.Close
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.aspectRatio
@@ -132,20 +142,39 @@ fun ToolScreen(kind: ToolKind) {
                 ToolKind.COMPARE -> SButton(stringResource(if (files.isEmpty()) R.string.pick_first else R.string.pick_second), { pickOne.launch(arrayOf("application/pdf")) }, Modifier.fillMaxWidth(), enabled = files.size < 2)
                 else -> SButton(stringResource(R.string.choose_pdf), { pickOne.launch(arrayOf("application/pdf")) }, Modifier.fillMaxWidth())
             }
+            // beta.18: picked files as cards — red PDF tile, name, pages, move up / down, red remove
             files.forEachIndexed { i, p ->
-                Row(Modifier.fillMaxWidth().padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Column(Modifier.weight(1f)) {
-                        Text("${i + 1}. ${p.name}", color = c.text, maxLines = 1)
-                        Text(if (p.encrypted) stringResource(R.string.protected_file) else stringResource(R.string.info_pages, p.pages), color = if (p.encrypted && kind != ToolKind.UNLOCK) c.error else c.muted, style = MaterialTheme.typography.bodySmall)
+                val shape = androidx.compose.foundation.shape.RoundedCornerShape(16.dp)
+                Row(Modifier.fillMaxWidth().padding(top = 8.dp).clip(shape).background(c.surface)
+                    .border(1.dp, c.cardOutline, shape).padding(10.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Box(Modifier.size(width = 40.dp, height = 48.dp).clip(androidx.compose.foundation.shape.RoundedCornerShape(8.dp))
+                        .background(androidx.compose.ui.graphics.Color(0xFFD0453E)), contentAlignment = Alignment.Center) {
+                        Text(if (kind == ToolKind.MERGE) "${i + 1}" else "PDF", color = androidx.compose.ui.graphics.Color.White,
+                            style = MaterialTheme.typography.labelLarge)
+                    }
+                    Column(Modifier.weight(1f).padding(start = 12.dp)) {
+                        Text(p.name, color = c.text, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+                        Text(if (p.encrypted) stringResource(R.string.protected_file) else stringResource(R.string.info_pages, p.pages),
+                            color = if (p.encrypted && kind != ToolKind.UNLOCK) c.error else c.muted, style = MaterialTheme.typography.bodySmall)
+                    }
+                    @Composable fun small(icon: androidx.compose.ui.graphics.vector.ImageVector, label: String, enabled: Boolean, tint: androidx.compose.ui.graphics.Color, onClick: () -> Unit) {
+                        Box(Modifier.size(40.dp).clip(androidx.compose.foundation.shape.CircleShape).clickable(enabled = enabled, onClick = onClick)
+                            .semantics { contentDescription = label }, contentAlignment = Alignment.Center) {
+                            androidx.compose.material3.Icon(icon, null, tint = if (enabled) tint else c.muted, modifier = Modifier.size(22.dp))
+                        }
                     }
                     if (kind == ToolKind.MERGE) {
-                        SButton("↑", { if (i > 0) { val t = files[i - 1]; files[i - 1] = p; files[i] = t } }, enabled = i > 0, outlined = false)
-                        SButton("↓", { if (i < files.size - 1) { val t = files[i + 1]; files[i + 1] = p; files[i] = t } }, enabled = i < files.size - 1, outlined = false)
+                        small(androidx.compose.material.icons.Icons.Outlined.KeyboardArrowUp, "↑", i > 0, c.text) {
+                            val t = files[i - 1]; files[i - 1] = p; files[i] = t }
+                        small(androidx.compose.material.icons.Icons.Outlined.KeyboardArrowDown, "↓", i < files.size - 1, c.text) {
+                            val t = files[i + 1]; files[i + 1] = p; files[i] = t }
                     }
-                    SButton("✕", { files.removeAt(i); diff = null }, outlined = false)
+                    small(androidx.compose.material.icons.Icons.Outlined.Close, stringResource(R.string.remove), true,
+                        androidx.compose.ui.graphics.Color(0xFFFF6B6B)) { files.removeAt(i); diff = null }
                 }
-                HorizontalDivider(color = c.separator)
             }
+            if (kind == ToolKind.MERGE && files.size >= 2) Text(stringResource(R.string.info_pages, files.sumOf { it.pages }),
+                color = c.text2, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(top = 10.dp))
             val one = files.firstOrNull()
             Spacer(Modifier.height(12.dp))
             when (kind) {
@@ -159,7 +188,7 @@ fun ToolScreen(kind: ToolKind) {
                             withContext(Dispatchers.IO) { PdfTools.merge(list, out) }
                             App.openFile(out, App.str(R.string.merged_name) + ".pdf") { App.replace(Screen.Workspace(it.id, WsMode.VIEW)) }
                         }
-                    }, Modifier.fillMaxWidth(), enabled = files.size >= 2)
+                    }, Modifier.fillMaxWidth(), enabled = files.size >= 2, primary = true)
                 }
                 ToolKind.SPLIT -> if (one != null && !one.encrypted) {
                     SwitchRow(stringResource(R.string.split_each), null, each) { each = it }

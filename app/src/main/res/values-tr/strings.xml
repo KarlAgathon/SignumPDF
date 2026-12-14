@@ -642,7 +642,7 @@
     <string name="d_batch">Birçok PDF için tek işlem: sıkıştır, koru, OCR, numaralar, temizle, görüntüler</string>
     <string name="d_read_aloud">Belgenin tamamını dinleyin</string>
     <string name="t_summary">Özet</string>
-    <string name="d_summary">Çevrimdışı, telefonda yapay zekâ veya kendi bulut yapay zekânız</string>
+    <string name="d_summary">Kısa özet, çevrimdışı ya da telefonun kendi yapay zekâsıyla</string>
     <string name="t_sanitize">Gizli verileri kaldır</string>
     <string name="d_sanitize">Meta veriler, betikler, ekler, gizli katmanlar – temiz kopya</string>
     <string name="profile_photo">Profil fotoğrafı</string>
@@ -1672,4 +1672,25 @@
     <string name="net_google_scanner">Google tarayıcı: modülünü ilk seferde indirir</string>
     <string name="net_translation">Çeviri: dil paketini bir kez indirir</string>
     <string name="net_files_never">PDF\'leriniz ve taramalarınız telefondan asla çıkmaz</string>
+    <string name="bk_none">Henüz yedek yok</string>
+    <string name="bk_last">Son yedek: %1$s · %2$s</string>
+    <string name="bk_included">Neler dahil</string>
+    <string name="bk_signatures">İmzalar</string>
+    <string name="bk_people">Verilerim kayıtları</string>
+    <string name="bk_certs">Sertifikalar</string>
+    <string name="bk_settings">Ayarlar ve araç çubuğu</string>
+    <string name="bk_not">Dahil değil: PDF dosyaları, uygulama kilidi / PIN ve kaydedilmemiş taslaklar.</string>
+    <string name="pset_paper">Varsayılan kâğıt</string>
+    <string name="pset_colour_title">Renk</string>
+    <string name="pset_colour">Renkli</string>
+    <string name="pset_bw">Siyah beyaz</string>
+    <string name="pset_two_sided">Çift taraflı</string>
+    <string name="pset_two_sided_sub">Uzun kenardan, yazıcı destekliyorsa</string>
+    <string name="pset_hint">Bunlar Android yazdırma penceresindeki başlangıç değerleridir; her yazdırmada orada yine değiştirebilirsiniz.</string>
+    <string name="pset_printers">Yazıcılar ve yazdırma hizmetleri</string>
+    <string name="upd_step_check">Denetim</string>
+    <string name="upd_step_download">İndirme</string>
+    <string name="upd_step_security">Güvenlik</string>
+    <string name="upd_step_install">Kurulum</string>
+    <string name="upd_speed">%%%1$d · %2$s/sn · kalan %3$s</string>
 </resources>

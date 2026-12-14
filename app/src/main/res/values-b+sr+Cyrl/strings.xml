@@ -642,7 +642,7 @@
     <string name="d_batch">Једна радња за више PDF докумената: компресија, заштита, OCR, нумерисање, чишћење или извоз слика</string>
     <string name="d_read_aloud">Саслушај цео документ</string>
     <string name="t_summary">Сажетак</string>
-    <string name="d_summary">Сажетак без интернета, локални AI или сопствени AI у облаку</string>
+    <string name="d_summary">Кратак сажетак, офлајн или AI-јем самог телефона</string>
     <string name="t_sanitize">Уклони скривене податке</string>
     <string name="d_sanitize">Метаподаци, скрипте, прилози и скривени слојеви – чиста копија</string>
     <string name="profile_photo">Слика профила</string>
@@ -1672,4 +1672,25 @@
     <string name="net_google_scanner">Google скенер: први пут преузима свој модул</string>
     <string name="net_translation">Превод: једном преузима језички пакет</string>
     <string name="net_files_never">Твоји PDF-ови и скенови никад не напуштају телефон</string>
+    <string name="bk_none">Још нема копије</string>
+    <string name="bk_last">Посљедња копија: %1$s · %2$s</string>
+    <string name="bk_included">Шта је укључено</string>
+    <string name="bk_signatures">Потписи</string>
+    <string name="bk_people">Уноси у Мојим подацима</string>
+    <string name="bk_certs">Сертификати</string>
+    <string name="bk_settings">Подешавања и трака с алатима</string>
+    <string name="bk_not">Није укључено: PDF датотеке, закључавање / PIN и несачувани нацрти.</string>
+    <string name="pset_paper">Подразумијевани папир</string>
+    <string name="pset_colour_title">Боја</string>
+    <string name="pset_colour">У боји</string>
+    <string name="pset_bw">Црно-бијело</string>
+    <string name="pset_two_sided">Обострано</string>
+    <string name="pset_two_sided_sub">По дужој ивици, ако штампач може</string>
+    <string name="pset_hint">Ово су почетне вриједности у Андроидовом прозору за штампање; тамо их и даље можеш промијенити за свако штампање.</string>
+    <string name="pset_printers">Штампачи и услуге штампања</string>
+    <string name="upd_step_check">Провјера</string>
+    <string name="upd_step_download">Преузимање</string>
+    <string name="upd_step_security">Безбједност</string>
+    <string name="upd_step_install">Инсталација</string>
+    <string name="upd_speed">%1$d %% · %2$s/s · још %3$s</string>
 </resources>

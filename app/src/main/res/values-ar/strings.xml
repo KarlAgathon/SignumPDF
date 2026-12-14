@@ -642,7 +642,7 @@
     <string name="d_batch">إجراء واحد لعدة ملفات PDF: ضغط وحماية وOCR وترقيم وتنظيف وصور</string>
     <string name="d_read_aloud">الاستماع إلى المستند كاملاً</string>
     <string name="t_summary">ملخص</string>
-    <string name="d_summary">دون اتصال، أو ذكاء اصطناعي على الهاتف، أو ذكاؤك الاصطناعي السحابي</string>
+    <string name="d_summary">ملخص قصير، دون اتصال أو بذكاء الهاتف نفسه</string>
     <string name="t_sanitize">إزالة البيانات المخفية</string>
     <string name="d_sanitize">بيانات التعريف والنصوص البرمجية والمرفقات والطبقات المخفية – نسخة نظيفة</string>
     <string name="profile_photo">صورة الملف الشخصي</string>
@@ -1672,4 +1672,25 @@
     <string name="net_google_scanner">ماسح Google: ينزّل وحدته في المرة الأولى</string>
     <string name="net_translation">الترجمة: تنزّل حزمة اللغة مرة واحدة</string>
     <string name="net_files_never">ملفات PDF والمسوحات لا تغادر الهاتف أبدًا</string>
+    <string name="bk_none">لا توجد نسخة احتياطية بعد</string>
+    <string name="bk_last">آخر نسخة: %1$s · %2$s</string>
+    <string name="bk_included">ما الذي تتضمنه</string>
+    <string name="bk_signatures">التواقيع</string>
+    <string name="bk_people">إدخالات بياناتي</string>
+    <string name="bk_certs">الشهادات</string>
+    <string name="bk_settings">الإعدادات وشريط الأدوات</string>
+    <string name="bk_not">غير مضمّن: ملفات PDF وقفل التطبيق / رمز PIN والمسودات غير المحفوظة.</string>
+    <string name="pset_paper">الورق الافتراضي</string>
+    <string name="pset_colour_title">اللون</string>
+    <string name="pset_colour">ملوّن</string>
+    <string name="pset_bw">أبيض وأسود</string>
+    <string name="pset_two_sided">على الوجهين</string>
+    <string name="pset_two_sided_sub">على الحافة الطويلة إذا كانت الطابعة تدعم ذلك</string>
+    <string name="pset_hint">هذه هي القيم الأولية في نافذة الطباعة في Android؛ يمكنك تغييرها هناك لكل طباعة.</string>
+    <string name="pset_printers">الطابعات وخدمات الطباعة</string>
+    <string name="upd_step_check">فحص</string>
+    <string name="upd_step_download">تنزيل</string>
+    <string name="upd_step_security">أمان</string>
+    <string name="upd_step_install">تثبيت</string>
+    <string name="upd_speed">%1$d %% · %2$s/ث · متبقٍ %3$s</string>
 </resources>

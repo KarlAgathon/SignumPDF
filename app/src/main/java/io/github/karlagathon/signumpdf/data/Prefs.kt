@@ -271,6 +271,16 @@ object Prefs {
     var scanShakeTolerant: Boolean
         get() = scanShakeLevel >= 6
         set(v) { scanShakeLevel = if (v) 7 else 4 }
+    /** redesign 1.4.9 Printing: defaults handed to Android's print dialog (the user can still change them there) */
+    var printPaper: String
+        get() = sp.getString("print_paper", "A4") ?: "A4"
+        set(v) { sp.edit().putString("print_paper", v).apply() }
+    var printMono: Boolean
+        get() = sp.getBoolean("print_mono", false)
+        set(v) { sp.edit().putBoolean("print_mono", v).apply() }
+    var printDuplex: Boolean
+        get() = sp.getBoolean("print_duplex", false)
+        set(v) { sp.edit().putBoolean("print_duplex", v).apply() }
     /** redesign 1.4.3: the filter a new page of each kind starts with ("AUTO" = Signum picks) */
     fun scanStartFilter(kind: String): String = sp.getString("scan_start_filter_$kind", "AUTO") ?: "AUTO"
     fun setScanStartFilter(kind: String, filter: String) { sp.edit().putString("scan_start_filter_$kind", filter).apply() }

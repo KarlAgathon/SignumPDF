@@ -642,7 +642,7 @@
     <string name="d_batch">O acțiune pentru mai multe PDF-uri: comprimare, protecție, OCR, numerotare, curățare, imagini</string>
     <string name="d_read_aloud">Ascultă tot documentul</string>
     <string name="t_summary">Rezumat</string>
-    <string name="d_summary">Offline, AI pe telefon sau propriul tău AI în cloud</string>
+    <string name="d_summary">Rezumat scurt, offline sau cu AI-ul telefonului</string>
     <string name="t_sanitize">Elimină datele ascunse</string>
     <string name="d_sanitize">Metadate, scripturi, atașamente, straturi ascunse – copie curată</string>
     <string name="profile_photo">Fotografie de profil</string>
@@ -1672,4 +1672,25 @@
     <string name="net_google_scanner">Scanerul Google: își descarcă modulul prima dată</string>
     <string name="net_translation">Traducere: descarcă o dată un pachet de limbă</string>
     <string name="net_files_never">PDF-urile și scanările tale nu părăsesc niciodată telefonul</string>
+    <string name="bk_none">Încă nu există copie</string>
+    <string name="bk_last">Ultima copie: %1$s · %2$s</string>
+    <string name="bk_included">Ce include</string>
+    <string name="bk_signatures">Semnături</string>
+    <string name="bk_people">Intrări în Datele mele</string>
+    <string name="bk_certs">Certificate</string>
+    <string name="bk_settings">Setări și bara de instrumente</string>
+    <string name="bk_not">Nu include: fișiere PDF, blocarea aplicației / PIN-ul și ciornele nesalvate.</string>
+    <string name="pset_paper">Hârtie implicită</string>
+    <string name="pset_colour_title">Culoare</string>
+    <string name="pset_colour">Color</string>
+    <string name="pset_bw">Alb-negru</string>
+    <string name="pset_two_sided">Față-verso</string>
+    <string name="pset_two_sided_sub">Pe latura lungă, dacă imprimanta poate</string>
+    <string name="pset_hint">Acestea sunt valorile de pornire din fereastra de imprimare Android; le poți schimba acolo la fiecare imprimare.</string>
+    <string name="pset_printers">Imprimante și servicii de imprimare</string>
+    <string name="upd_step_check">Verificare</string>
+    <string name="upd_step_download">Descărcare</string>
+    <string name="upd_step_security">Securitate</string>
+    <string name="upd_step_install">Instalare</string>
+    <string name="upd_speed">%1$d %% · %2$s/s · mai rămân %3$s</string>
 </resources>

@@ -642,7 +642,7 @@
     <string name="d_batch">Une action pour plusieurs PDF : compresser, protéger, OCR, numéros, nettoyer, images</string>
     <string name="d_read_aloud">Écouter tout le document</string>
     <string name="t_summary">Résumé</string>
-    <string name="d_summary">Hors ligne, IA sur le téléphone ou votre propre IA dans le cloud</string>
+    <string name="d_summary">Résumé court, hors ligne ou avec l\'IA du téléphone</string>
     <string name="t_sanitize">Supprimer les données masquées</string>
     <string name="d_sanitize">Métadonnées, scripts, pièces jointes, calques masqués – copie propre</string>
     <string name="profile_photo">Photo de profil</string>
@@ -1672,4 +1672,25 @@
     <string name="net_google_scanner">Scanner Google : télécharge son module la première fois</string>
     <string name="net_translation">Traduction : télécharge un pack de langue une fois</string>
     <string name="net_files_never">Vos PDF et numérisations ne quittent jamais le téléphone</string>
+    <string name="bk_none">Aucune sauvegarde pour l\'instant</string>
+    <string name="bk_last">Dernière sauvegarde : %1$s · %2$s</string>
+    <string name="bk_included">Contenu</string>
+    <string name="bk_signatures">Signatures</string>
+    <string name="bk_people">Entrées de Mes données</string>
+    <string name="bk_certs">Certificats</string>
+    <string name="bk_settings">Réglages et barre d\'outils</string>
+    <string name="bk_not">Non inclus : fichiers PDF, verrouillage / code PIN et brouillons non enregistrés.</string>
+    <string name="pset_paper">Papier par défaut</string>
+    <string name="pset_colour_title">Couleur</string>
+    <string name="pset_colour">Couleur</string>
+    <string name="pset_bw">Noir et blanc</string>
+    <string name="pset_two_sided">Recto verso</string>
+    <string name="pset_two_sided_sub">Bord long, si l\'imprimante le permet</string>
+    <string name="pset_hint">Ce sont les valeurs de départ de la fenêtre d\'impression d\'Android ; vous pouvez encore les changer à chaque impression.</string>
+    <string name="pset_printers">Imprimantes et services d\'impression</string>
+    <string name="upd_step_check">Vérifier</string>
+    <string name="upd_step_download">Télécharger</string>
+    <string name="upd_step_security">Sécurité</string>
+    <string name="upd_step_install">Installer</string>
+    <string name="upd_speed">%1$d %% · %2$s/s · encore %3$s</string>
 </resources>

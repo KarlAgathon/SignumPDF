@@ -1,5 +1,6 @@
 package io.github.karlagathon.signumpdf.ui.home
 
+import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.foundation.border
 import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
@@ -224,8 +225,14 @@ fun ToolsBody(embedded: Boolean, initialQuery: String = "") {
                 }
             } else {
                 if (query.isBlank()) {
+                    // beta.18: the open group is a heading with a back arrow, not a card that looks like a tool
                     val (_, icon, title) = categories.first { it.first == cat }
-                    CategoryRow(icon, stringResource(title), stringResource(R.string.all_tools)) { cat = 0 }
+                    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).clickable(role = Role.Button) { cat = 0 }
+                        .padding(vertical = 10.dp, horizontal = 4.dp).testTag("tools_group_back"), verticalAlignment = Alignment.CenterVertically) {
+                        Icon(androidx.compose.material.icons.Icons.AutoMirrored.Outlined.ArrowBack, stringResource(R.string.all_tools), tint = c.text2)
+                        Icon(icon, null, tint = c.accent, modifier = Modifier.padding(start = 12.dp).size(22.dp))
+                        Text(stringResource(title), color = c.text, style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(start = 10.dp))
+                    }
                 }
                 tools.forEach { entry ->
                     val label = stringResource(entry.title)

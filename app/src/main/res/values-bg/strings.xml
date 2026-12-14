@@ -642,7 +642,7 @@
     <string name="d_batch">Едно действие за много PDF: компресиране, защита, OCR, номерация, почистване, изображения</string>
     <string name="d_read_aloud">Прослушване на целия документ</string>
     <string name="t_summary">Обобщение</string>
-    <string name="d_summary">Офлайн, ИИ в телефона или собствен облачен ИИ</string>
+    <string name="d_summary">Кратко резюме, офлайн или с ИИ на телефона</string>
     <string name="t_sanitize">Премахване на скритите данни</string>
     <string name="d_sanitize">Метаданни, скриптове, прикачени файлове, скрити слоеве – чисто копие</string>
     <string name="profile_photo">Снимка на профила</string>
@@ -1672,4 +1672,25 @@
     <string name="net_google_scanner">Скенер на Google: първия път изтегля модула си</string>
     <string name="net_translation">Превод: еднократно изтегля езиков пакет</string>
     <string name="net_files_never">Вашите PDF файлове и сканирания никога не напускат телефона</string>
+    <string name="bk_none">Все още няма резервно копие</string>
+    <string name="bk_last">Последно копие: %1$s · %2$s</string>
+    <string name="bk_included">Какво е включено</string>
+    <string name="bk_signatures">Подписи</string>
+    <string name="bk_people">Записи в Моите данни</string>
+    <string name="bk_certs">Сертификати</string>
+    <string name="bk_settings">Настройки и лента с инструменти</string>
+    <string name="bk_not">Не са включени: PDF файлове, заключване / ПИН и незапазени чернови.</string>
+    <string name="pset_paper">Хартия по подразбиране</string>
+    <string name="pset_colour_title">Цвят</string>
+    <string name="pset_colour">Цветно</string>
+    <string name="pset_bw">Черно-бяло</string>
+    <string name="pset_two_sided">Двустранно</string>
+    <string name="pset_two_sided_sub">По дългия ръб, ако принтерът може</string>
+    <string name="pset_hint">Това са началните стойности в диалога за печат на Android; там все още можете да ги промените за всеки печат.</string>
+    <string name="pset_printers">Принтери и услуги за печат</string>
+    <string name="upd_step_check">Проверка</string>
+    <string name="upd_step_download">Изтегляне</string>
+    <string name="upd_step_security">Сигурност</string>
+    <string name="upd_step_install">Инсталиране</string>
+    <string name="upd_speed">%1$d %% · %2$s/с · остават %3$s</string>
 </resources>

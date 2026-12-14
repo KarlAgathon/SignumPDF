@@ -1,5 +1,7 @@
 package io.github.karlagathon.signumpdf.update
 
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.layout.height
 import android.content.Intent
 import android.net.Uri
 import android.provider.Settings
@@ -105,9 +107,36 @@ fun UpdateSection() {
                 textAlign = TextAlign.Center, modifier = Modifier.testTag("update_status"))
             Text(stringResource(R.string.update_installed, version, versionCode), color = c.text2, textAlign = TextAlign.Center)
         }
+        // beta.18 (1.4.9): steps check → download → security → install, and %, speed and time left while downloading
+        if (active || phase == UpdatePhase.READY || phase == UpdatePhase.COMPLETED) {
+            val step = when (phase) {
+                UpdatePhase.DOWNLOADING -> 1; UpdatePhase.VERIFYING, UpdatePhase.STAGING, UpdatePhase.READY -> 2
+                UpdatePhase.INSTALLING, UpdatePhase.CONFIRMATION -> 3; UpdatePhase.COMPLETED -> 4; else -> 0
+            }
+            androidx.compose.foundation.layout.Row(Modifier.fillMaxWidth().padding(bottom = 8.dp),
+                horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                listOf(R.string.upd_step_check, R.string.upd_step_download, R.string.upd_step_security, R.string.upd_step_install)
+                    .forEachIndexed { i, label ->
+                        val done = i < step; val now = i == step
+                        Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
+                            androidx.compose.foundation.layout.Box(Modifier.fillMaxWidth().height(4.dp)
+                                .clip(androidx.compose.foundation.shape.RoundedCornerShape(2.dp)).background(if (done) androidx.compose.ui.graphics.Color(0xFF2FA866) else if (now) c.accent else c.separator))
+                            Text(stringResource(label), color = if (now) c.accent else if (done) c.text else c.muted,
+                                style = MaterialTheme.typography.labelSmall, maxLines = 1, modifier = Modifier.padding(top = 4.dp))
+                        }
+                    }
+            }
+        }
         if (phase == UpdatePhase.DOWNLOADING && SmartUpdate.total > 0) {
             val progress = (SmartUpdate.bytes.toFloat() / SmartUpdate.total).coerceIn(0f, 1f)
             LinearProgressIndicator(progress = { progress }, modifier = Modifier.fillMaxWidth(), color = c.accent, trackColor = c.separator)
+            val start = remember { System.currentTimeMillis() to SmartUpdate.bytes }
+            val secs = ((System.currentTimeMillis() - start.first) / 1000.0).coerceAtLeast(.5)
+            val speed = ((SmartUpdate.bytes - start.second) / secs).coerceAtLeast(0.0)
+            val left = if (speed > 1) ((SmartUpdate.total - SmartUpdate.bytes) / speed).toLong() else -1L
+            Text(stringResource(R.string.upd_speed, (progress * 100).toInt(), mb(speed.toLong(), locale) + " MB",
+                    if (left < 0) "…" else if (left < 60) "${left} s" else "${left / 60} min ${left % 60} s"),
+                color = c.text2, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(top = 6.dp).testTag("update_speed"))
         } else if (active && phase !in setOf(UpdatePhase.INSTALLING, UpdatePhase.CONFIRMATION)) {
             LinearProgressIndicator(modifier = Modifier.fillMaxWidth(), color = c.accent, trackColor = c.separator)
         }

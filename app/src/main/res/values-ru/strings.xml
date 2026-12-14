@@ -642,7 +642,7 @@
     <string name="d_batch">Одно действие для многих PDF: сжатие, защита, OCR, нумерация, очистка, изображения</string>
     <string name="d_read_aloud">Прослушать весь документ</string>
     <string name="t_summary">Резюме</string>
-    <string name="d_summary">Офлайн, ИИ на телефоне или ваш собственный облачный ИИ</string>
+    <string name="d_summary">Краткое резюме, офлайн или с ИИ самого телефона</string>
     <string name="t_sanitize">Удалить скрытые данные</string>
     <string name="d_sanitize">Метаданные, скрипты, вложения, скрытые слои – чистая копия</string>
     <string name="profile_photo">Фото профиля</string>
@@ -1672,4 +1672,25 @@
     <string name="net_google_scanner">Сканер Google: при первом запуске загружает свой модуль</string>
     <string name="net_translation">Перевод: один раз загружает языковой пакет</string>
     <string name="net_files_never">Ваши PDF и сканы никогда не покидают телефон</string>
+    <string name="bk_none">Резервной копии пока нет</string>
+    <string name="bk_last">Последняя копия: %1$s · %2$s</string>
+    <string name="bk_included">Что входит</string>
+    <string name="bk_signatures">Подписи</string>
+    <string name="bk_people">Записи в «Моих данных»</string>
+    <string name="bk_certs">Сертификаты</string>
+    <string name="bk_settings">Настройки и панель инструментов</string>
+    <string name="bk_not">Не входят: PDF-файлы, блокировка / PIN и несохранённые черновики.</string>
+    <string name="pset_paper">Бумага по умолчанию</string>
+    <string name="pset_colour_title">Цвет</string>
+    <string name="pset_colour">Цветная</string>
+    <string name="pset_bw">Чёрно-белая</string>
+    <string name="pset_two_sided">Двусторонняя</string>
+    <string name="pset_two_sided_sub">По длинному краю, если принтер умеет</string>
+    <string name="pset_hint">Это начальные значения в окне печати Android; там их можно изменить для каждой печати.</string>
+    <string name="pset_printers">Принтеры и службы печати</string>
+    <string name="upd_step_check">Проверка</string>
+    <string name="upd_step_download">Загрузка</string>
+    <string name="upd_step_security">Безопасность</string>
+    <string name="upd_step_install">Установка</string>
+    <string name="upd_speed">%1$d %% · %2$s/с · осталось %3$s</string>
 </resources>

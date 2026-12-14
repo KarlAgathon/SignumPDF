@@ -137,7 +137,7 @@ fun SettingsScreen() {
     val groupBefore = mapOf(R.string.appearance to R.string.settings_group_app, R.string.my_signatures to R.string.settings_group_sign,
         R.string.backup to R.string.settings_group_data, R.string.about to R.string.about)
     // the sections opened from the About tiles go back to About
-    fun up() { section = if (section in setOf(R.string.updates_title, R.string.default_pdf_title, R.string.diag_title)) R.string.about else null }
+    fun up() { section = if (section in setOf(R.string.updates_title, R.string.default_pdf_title, R.string.diag_title, R.string.t_print)) R.string.about else null }
     BackHandler(enabled = section != null) { up() }
     ScreenColumn {
         SignumTopBar(stringResource(section ?: R.string.settings), onBack = { if (section != null) up() else App.back() })
@@ -161,6 +161,7 @@ fun SettingsScreen() {
             }
             if (section == R.string.diag_title) io.github.karlagathon.signumpdf.diagnostics.DiagnosticsScreen()
             if (section == R.string.default_pdf_title) DefaultPdfSection()
+            if (section == R.string.t_print) PrintSettings()   // beta.18: 1.4.9 Printing
             if (section == R.string.updates_title) io.github.karlagathon.signumpdf.update.UpdateSection()
             if (section == R.string.nav_scan) {
                 // redesign 1.4.3: coloured scanner cards, shaking-hand slider, start filter per kind, open book
@@ -280,9 +281,7 @@ fun SettingsScreen() {
                                 Column(Modifier.weight(1f).clip(RoundedCornerShape(18.dp)).background(c.surface)
                                     .border(1.dp, c.cardOutline, RoundedCornerShape(18.dp))
                                     .clickable {
-                                        if (t == R.string.t_print) runCatching { ctx.startActivity(Intent(Settings.ACTION_PRINT_SETTINGS)) }
-                                            .onFailure { App.toast(App.str(R.string.print_settings_unavailable)) }
-                                        else section = t
+                                        section = t
                                     }.padding(14.dp).testTag("about_tile_$t")) {
                                     Box(Modifier.size(46.dp).clip(RoundedCornerShape(13.dp))
                                         .background(androidx.compose.ui.graphics.Brush.linearGradient(listOf(colr, colr.copy(alpha = .7f)))),

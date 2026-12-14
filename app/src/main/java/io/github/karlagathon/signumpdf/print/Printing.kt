@@ -23,10 +23,22 @@ import kotlin.concurrent.thread
  * of the chosen revision are sent (vector, no screenshots); page ranges are cut with the PDF engine.
  */
 object Printing {
+    /** beta.18 (1.4.9): paper, colour and two-sided from Settings › About › Print as the dialog's starting values */
+    fun defaults(): PrintAttributes {
+        val P = io.github.karlagathon.signumpdf.data.Prefs
+        val b = PrintAttributes.Builder()
+            .setMediaSize(when (P.printPaper) { "LETTER" -> PrintAttributes.MediaSize.NA_LETTER; "A5" -> PrintAttributes.MediaSize.ISO_A5
+                "LEGAL" -> PrintAttributes.MediaSize.NA_LEGAL; else -> PrintAttributes.MediaSize.ISO_A4 })
+            .setColorMode(if (P.printMono) PrintAttributes.COLOR_MODE_MONOCHROME else PrintAttributes.COLOR_MODE_COLOR)
+        if (android.os.Build.VERSION.SDK_INT >= 23)
+            b.setDuplexMode(if (P.printDuplex) PrintAttributes.DUPLEX_MODE_LONG_EDGE else PrintAttributes.DUPLEX_MODE_NONE)
+        return b.build()
+    }
+
     fun print(activity: Activity, file: File, jobName: String): PrintJob? {
         val pm = activity.getSystemService(Context.PRINT_SERVICE) as? PrintManager ?: return null
         val pages = runCatching { PdfEngine.withDoc(file) { it.numberOfPages } }.getOrDefault(PrintDocumentInfo.PAGE_COUNT_UNKNOWN)
-        return pm.print(jobName, PdfFileAdapter(activity.cacheDir, file, jobName, pages), PrintAttributes.Builder().build())
+        return pm.print(jobName, PdfFileAdapter(activity.cacheDir, file, jobName, pages), defaults())
     }
 }
 

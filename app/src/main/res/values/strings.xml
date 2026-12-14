@@ -643,7 +643,7 @@
     <string name="d_batch">One action for many PDFs: compress, protect, OCR, numbers, clean, images</string>
     <string name="d_read_aloud">Listen to the whole document</string>
     <string name="t_summary">Summary</string>
-    <string name="d_summary">Offline, on-phone AI or your own cloud AI</string>
+    <string name="d_summary">Short summary, offline or with the phone\'s own AI</string>
     <string name="t_sanitize">Remove hidden data</string>
     <string name="d_sanitize">Metadata, scripts, attachments, hidden layers – clean copy</string>
     <string name="profile_photo">Profile photo</string>
@@ -1673,4 +1673,25 @@
     <string name="net_google_scanner">Google scanner: downloads its module the first time</string>
     <string name="net_translation">Translation: downloads a language pack once</string>
     <string name="net_files_never">Your PDFs and scans never leave the phone</string>
+    <string name="bk_none">No backup yet</string>
+    <string name="bk_last">Last backup: %1$s · %2$s</string>
+    <string name="bk_included">What is included</string>
+    <string name="bk_signatures">Signatures</string>
+    <string name="bk_people">My data entries</string>
+    <string name="bk_certs">Certificates</string>
+    <string name="bk_settings">Settings and toolbar</string>
+    <string name="bk_not">Not included: PDF files, app lock / PIN and unsaved drafts.</string>
+    <string name="pset_paper">Default paper</string>
+    <string name="pset_colour_title">Colour</string>
+    <string name="pset_colour">Colour</string>
+    <string name="pset_bw">Black and white</string>
+    <string name="pset_two_sided">Two-sided</string>
+    <string name="pset_two_sided_sub">Long edge, when the printer can</string>
+    <string name="pset_hint">These are the starting values in Android\'s print dialog; you can still change them there for each print.</string>
+    <string name="pset_printers">Printers and print services</string>
+    <string name="upd_step_check">Check</string>
+    <string name="upd_step_download">Download</string>
+    <string name="upd_step_security">Security</string>
+    <string name="upd_step_install">Install</string>
+    <string name="upd_speed">%1$d %% · %2$s/s · %3$s left</string>
 </resources>

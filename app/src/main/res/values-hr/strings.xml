@@ -642,7 +642,7 @@
     <string name="d_batch">Jedna radnja za više PDF-ova: kompresija, zaštita, OCR, numeriranje, čišćenje ili izvoz slika</string>
     <string name="d_read_aloud">Poslušaj cijeli dokument</string>
     <string name="t_summary">Sažetak</string>
-    <string name="d_summary">Sažetak bez interneta, lokalni AI ili vlastiti AI u oblaku</string>
+    <string name="d_summary">Kratak sažetak, izvanmrežno ili AI-jem samog telefona</string>
     <string name="t_sanitize">Ukloni skrivene podatke</string>
     <string name="d_sanitize">Metapodaci, skripte, privitci i skriveni slojevi – čista kopija</string>
     <string name="profile_photo">Slika profila</string>
@@ -1672,4 +1672,25 @@
     <string name="net_google_scanner">Google skener: prvi put preuzima svoj modul</string>
     <string name="net_translation">Prijevod: jednom preuzima jezični paket</string>
     <string name="net_files_never">Tvoji PDF-ovi i skenovi nikad ne napuštaju telefon</string>
+    <string name="bk_none">Još nema sigurnosne kopije</string>
+    <string name="bk_last">Zadnja kopija: %1$s · %2$s</string>
+    <string name="bk_included">Što je uključeno</string>
+    <string name="bk_signatures">Potpisi</string>
+    <string name="bk_people">Unosi u Mojim podacima</string>
+    <string name="bk_certs">Certifikati</string>
+    <string name="bk_settings">Postavke i alatna traka</string>
+    <string name="bk_not">Nije uključeno: PDF datoteke, zaključavanje / PIN i nespremljeni nacrti.</string>
+    <string name="pset_paper">Zadani papir</string>
+    <string name="pset_colour_title">Boja</string>
+    <string name="pset_colour">U boji</string>
+    <string name="pset_bw">Crno-bijelo</string>
+    <string name="pset_two_sided">Obostrano</string>
+    <string name="pset_two_sided_sub">Po dužem rubu, ako pisač može</string>
+    <string name="pset_hint">Ovo su početne vrijednosti u Androidovu prozoru za ispis; tamo ih i dalje možeš promijeniti za svaki ispis.</string>
+    <string name="pset_printers">Pisači i usluge ispisa</string>
+    <string name="upd_step_check">Provjera</string>
+    <string name="upd_step_download">Preuzimanje</string>
+    <string name="upd_step_security">Sigurnost</string>
+    <string name="upd_step_install">Instalacija</string>
+    <string name="upd_speed">%1$d %% · %2$s/s · još %3$s</string>
 </resources>

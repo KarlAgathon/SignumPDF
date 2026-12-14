@@ -1,5 +1,16 @@
 package io.github.karlagathon.signumpdf.ui.settings
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Icon
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Check
+import androidx.compose.material.icons.outlined.Draw
+import androidx.compose.material.icons.outlined.Badge
+import androidx.compose.material.icons.outlined.VerifiedUser
+import androidx.compose.material.icons.outlined.Tune
+import androidx.compose.material.icons.outlined.CloudDone
+import androidx.compose.material.icons.outlined.CloudOff
 import io.github.karlagathon.signumpdf.ui.components.Panel
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.platform.LocalDensity
@@ -139,10 +150,20 @@ fun ProfileScreen(section: Int? = null) {
     var backupPw by remember { mutableStateOf<ByteArray?>(null) }   // pending backup bytes, waiting for a file
     var askBackup by remember { mutableStateOf(false) }
     var restoreBytes by remember { mutableStateOf<ByteArray?>(null) }
+    var lastBackup by remember {
+        val sp = ctx.getSharedPreferences("signum", android.content.Context.MODE_PRIVATE)
+        mutableStateOf(sp.getLong("bk_last_time", 0L) to sp.getLong("bk_last_size", 0L))
+    }
     val saveBackup = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/octet-stream")) { u ->
         val b = backupPw; backupPw = null
         if (u != null && b != null) runCatching { ctx.contentResolver.openOutputStream(u)!!.use { it.write(b) } }
-            .onSuccess { App.toast(App.str(R.string.backup_saved)) }.onFailure { App.toast(App.str(R.string.err_io)) }
+            .onSuccess {
+                // beta.17 (1.4.7): remembered for the "last backup" card (device-only, never inside a backup)
+                ctx.getSharedPreferences("signum", android.content.Context.MODE_PRIVATE).edit()
+                    .putLong("bk_last_time", System.currentTimeMillis()).putLong("bk_last_size", b.size.toLong()).apply()
+                lastBackup = System.currentTimeMillis() to b.size.toLong()
+                App.toast(App.str(R.string.backup_saved))
+            }.onFailure { App.toast(App.str(R.string.err_io)) }
     }
     val openBackup = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { u ->
         u ?: return@rememberLauncherForActivityResult
@@ -171,7 +192,7 @@ fun ProfileScreen(section: Int? = null) {
                     Text(stringResource(R.string.profile_none), color = c.text, style = MaterialTheme.typography.titleMedium)
                     Text(stringResource(R.string.profile_local_hint), color = c.text2, style = MaterialTheme.typography.bodyMedium,
                         textAlign = androidx.compose.ui.text.style.TextAlign.Center)
-                    SButton("+  " + stringResource(R.string.profile_add), { startEdit() }, Modifier.fillMaxWidth().padding(top = 8.dp).testTag("profile_create"), outlined = false)
+                    SButton("+  " + stringResource(R.string.profile_add), { startEdit() }, Modifier.fillMaxWidth().padding(top = 8.dp).testTag("profile_create"), primary = true)
                 }
             } else {
                 Box(Modifier.align(Alignment.CenterHorizontally).size(110.dp).clip(CircleShape).border(2.dp, c.accent, CircleShape)
@@ -203,19 +224,63 @@ fun ProfileScreen(section: Int? = null) {
                 }
             }
 
+            // beta.18 (1.4.1): counters — what this phone keeps for the profile
+            Row(Modifier.fillMaxWidth().padding(top = 18.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                listOf(
+                    Triple(io.github.karlagathon.signumpdf.sign.SignatureVault.items.size, R.string.bk_signatures, androidx.compose.ui.graphics.Color(0xFFC6A66B)),
+                    Triple(MyData.items.size, R.string.bk_people, androidx.compose.ui.graphics.Color(0xFF3B7BE0)),
+                    Triple(CertStore.items.size, R.string.bk_certs, androidx.compose.ui.graphics.Color(0xFF2FA866)),
+                ).forEach { (n, label, col) ->
+                    Column(Modifier.weight(1f).clip(RoundedCornerShape(16.dp)).background(c.surface)
+                        .border(1.dp, c.cardOutline, RoundedCornerShape(16.dp)).padding(vertical = 12.dp, horizontal = 8.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally) {
+                        Text(n.toString(), color = col, style = MaterialTheme.typography.headlineSmall)
+                        Text(stringResource(label), color = c.text2, style = MaterialTheme.typography.labelSmall, maxLines = 2,
+                            textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+                    }
+                }
+            }
             SectionTitle(stringResource(R.string.t_my_data))
-            SButton(stringResource(R.string.t_my_data) + " (${MyData.items.size})", { App.go(Screen.MyData) }, Modifier.fillMaxWidth())
+            SButton(stringResource(R.string.t_my_data) + " (${MyData.items.size})", { App.go(Screen.MyData) }, Modifier.fillMaxWidth(), primary = MyData.items.isEmpty())
 
             }
             if (section == null || section == R.string.backup) {
             if (section == null) SectionTitle(stringResource(R.string.backup))
+            // beta.17 — redesign 1.4.7: last-backup card, what is included with real counts, back up / restore
             Panel(Modifier.fillMaxWidth()) {
-                Text(stringResource(R.string.backup_encrypted), color = c.text, style = MaterialTheme.typography.titleMedium)
-                Hint(stringResource(R.string.backup_hint))
-                Hint(stringResource(R.string.backup_excludes_files))
+                val (time, bytes) = lastBackup
+                val has = time > 0L
+                val tone = if (has) androidx.compose.ui.graphics.Color(0xFF2FA866) else androidx.compose.ui.graphics.Color(0xFFE0A33B)
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Box(Modifier.size(46.dp).clip(RoundedCornerShape(14.dp)).background(tone.copy(alpha = .18f)), contentAlignment = Alignment.Center) {
+                        Icon(if (has) Icons.Outlined.CloudDone else Icons.Outlined.CloudOff, null, tint = tone)
+                    }
+                    Column(Modifier.weight(1f).padding(start = 14.dp)) {
+                        Text(stringResource(R.string.backup_encrypted), color = c.text, style = MaterialTheme.typography.titleMedium)
+                        Text(if (has) stringResource(R.string.bk_last, DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT).format(Date(time)),
+                                if (bytes < 1048576) "${bytes / 1024} KB" else String.format(Locale.getDefault(), "%.1f MB", bytes / 1048576.0))
+                            else stringResource(R.string.bk_none), color = tone, style = MaterialTheme.typography.bodyMedium)
+                    }
+                }
             }
             SButton(stringResource(R.string.backup_create), { askBackup = true }, Modifier.fillMaxWidth(), primary = true)
-            SButton(stringResource(R.string.backup_restore), { openBackup.launch(arrayOf("*/*")) }, Modifier.fillMaxWidth())
+            Text(stringResource(R.string.bk_included), color = c.text2, style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(top = 14.dp, bottom = 6.dp))
+            Panel(Modifier.fillMaxWidth()) {
+                @Composable fun line(icon: androidx.compose.ui.graphics.vector.ImageVector, label: String, n: Int?) {
+                    Row(Modifier.fillMaxWidth().padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Icon(icon, null, tint = c.accent, modifier = Modifier.size(20.dp))
+                        Text(label, color = c.text, modifier = Modifier.weight(1f).padding(start = 12.dp))
+                        if (n != null) Text(n.toString(), color = c.text2, style = MaterialTheme.typography.titleSmall)
+                        else Icon(Icons.Outlined.Check, null, tint = androidx.compose.ui.graphics.Color(0xFF2FA866), modifier = Modifier.size(18.dp))
+                    }
+                }
+                line(Icons.Outlined.Draw, stringResource(R.string.bk_signatures), io.github.karlagathon.signumpdf.sign.SignatureVault.items.size)
+                line(Icons.Outlined.Badge, stringResource(R.string.bk_people), MyData.items.size)
+                line(Icons.Outlined.VerifiedUser, stringResource(R.string.bk_certs), CertStore.items.size)
+                line(Icons.Outlined.Tune, stringResource(R.string.bk_settings), null)
+                Hint(stringResource(R.string.bk_not))
+            }
+            SButton(stringResource(R.string.backup_restore), { openBackup.launch(arrayOf("*/*")) }, Modifier.fillMaxWidth().padding(top = 8.dp))
 
             }
             if (section == null || section == R.string.certs) {

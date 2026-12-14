@@ -642,7 +642,7 @@
     <string name="d_batch">Un\'azione per molti PDF: comprimi, proteggi, OCR, numeri, pulizia, immagini</string>
     <string name="d_read_aloud">Ascolta l\'intero documento</string>
     <string name="t_summary">Riassunto</string>
-    <string name="d_summary">Offline, IA sul telefono o la tua IA nel cloud</string>
+    <string name="d_summary">Breve riassunto, offline o con l\'IA del telefono</string>
     <string name="t_sanitize">Rimuovi dati nascosti</string>
     <string name="d_sanitize">Metadati, script, allegati, livelli nascosti: copia pulita</string>
     <string name="profile_photo">Foto del profilo</string>
@@ -1672,4 +1672,25 @@
     <string name="net_google_scanner">Scanner Google: scarica il suo modulo la prima volta</string>
     <string name="net_translation">Traduzione: scarica una volta il pacchetto lingua</string>
     <string name="net_files_never">I tuoi PDF e le scansioni non lasciano mai il telefono</string>
+    <string name="bk_none">Ancora nessun backup</string>
+    <string name="bk_last">Ultimo backup: %1$s · %2$s</string>
+    <string name="bk_included">Cosa include</string>
+    <string name="bk_signatures">Firme</string>
+    <string name="bk_people">Voci di I miei dati</string>
+    <string name="bk_certs">Certificati</string>
+    <string name="bk_settings">Impostazioni e barra degli strumenti</string>
+    <string name="bk_not">Non inclusi: file PDF, blocco app / PIN e bozze non salvate.</string>
+    <string name="pset_paper">Carta predefinita</string>
+    <string name="pset_colour_title">Colore</string>
+    <string name="pset_colour">A colori</string>
+    <string name="pset_bw">Bianco e nero</string>
+    <string name="pset_two_sided">Fronte-retro</string>
+    <string name="pset_two_sided_sub">Lato lungo, se la stampante lo consente</string>
+    <string name="pset_hint">Sono i valori iniziali della finestra di stampa di Android; lì puoi ancora cambiarli per ogni stampa.</string>
+    <string name="pset_printers">Stampanti e servizi di stampa</string>
+    <string name="upd_step_check">Verifica</string>
+    <string name="upd_step_download">Download</string>
+    <string name="upd_step_security">Sicurezza</string>
+    <string name="upd_step_install">Installa</string>
+    <string name="upd_speed">%1$d %% · %2$s/s · mancano %3$s</string>
 </resources>

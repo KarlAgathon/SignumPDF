@@ -642,7 +642,7 @@
     <string name="d_batch">Én handling for mange PDF\'er: komprimer, beskyt, OCR, numre, rens, billeder</string>
     <string name="d_read_aloud">Lyt til hele dokumentet</string>
     <string name="t_summary">Opsummering</string>
-    <string name="d_summary">Offline, AI på telefonen eller din egen AI i skyen</string>
+    <string name="d_summary">Kort resumé, offline eller med telefonens egen AI</string>
     <string name="t_sanitize">Fjern skjulte data</string>
     <string name="d_sanitize">Metadata, scripts, vedhæftede filer, skjulte lag – ren kopi</string>
     <string name="profile_photo">Profilbillede</string>
@@ -1672,4 +1672,25 @@
     <string name="net_google_scanner">Google-scanner: henter sit modul første gang</string>
     <string name="net_translation">Oversættelse: henter en sprogpakke én gang</string>
     <string name="net_files_never">Dine PDF\'er og scanninger forlader aldrig telefonen</string>
+    <string name="bk_none">Ingen sikkerhedskopi endnu</string>
+    <string name="bk_last">Seneste kopi: %1$s · %2$s</string>
+    <string name="bk_included">Hvad der er med</string>
+    <string name="bk_signatures">Underskrifter</string>
+    <string name="bk_people">Poster i Mine data</string>
+    <string name="bk_certs">Certifikater</string>
+    <string name="bk_settings">Indstillinger og værktøjslinje</string>
+    <string name="bk_not">Ikke med: PDF-filer, applås / pinkode og ikke-gemte kladder.</string>
+    <string name="pset_paper">Standardpapir</string>
+    <string name="pset_colour_title">Farve</string>
+    <string name="pset_colour">Farve</string>
+    <string name="pset_bw">Sort-hvid</string>
+    <string name="pset_two_sided">Dobbeltsidet</string>
+    <string name="pset_two_sided_sub">Lang kant, når printeren kan</string>
+    <string name="pset_hint">Det er startværdierne i Androids udskriftsdialog; du kan stadig ændre dem der for hver udskrift.</string>
+    <string name="pset_printers">Printere og udskrivningstjenester</string>
+    <string name="upd_step_check">Tjek</string>
+    <string name="upd_step_download">Hent</string>
+    <string name="upd_step_security">Sikkerhed</string>
+    <string name="upd_step_install">Installér</string>
+    <string name="upd_speed">%1$d %% · %2$s/s · %3$s tilbage</string>
 </resources>

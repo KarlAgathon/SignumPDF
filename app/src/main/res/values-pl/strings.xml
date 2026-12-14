@@ -642,7 +642,7 @@
     <string name="d_batch">Jedna czynność dla wielu PDF: kompresja, ochrona, OCR, numeracja, czyszczenie, obrazy</string>
     <string name="d_read_aloud">Posłuchaj całego dokumentu</string>
     <string name="t_summary">Podsumowanie</string>
-    <string name="d_summary">Offline, AI na telefonie lub własne AI w chmurze</string>
+    <string name="d_summary">Krótkie podsumowanie, offline lub przez AI telefonu</string>
     <string name="t_sanitize">Usuń ukryte dane</string>
     <string name="d_sanitize">Metadane, skrypty, załączniki, ukryte warstwy – czysta kopia</string>
     <string name="profile_photo">Zdjęcie profilowe</string>
@@ -1672,4 +1672,25 @@
     <string name="net_google_scanner">Skaner Google: za pierwszym razem pobiera swój moduł</string>
     <string name="net_translation">Tłumaczenie: raz pobiera pakiet językowy</string>
     <string name="net_files_never">Twoje pliki PDF i skany nigdy nie opuszczają telefonu</string>
+    <string name="bk_none">Brak kopii zapasowej</string>
+    <string name="bk_last">Ostatnia kopia: %1$s · %2$s</string>
+    <string name="bk_included">Co zawiera</string>
+    <string name="bk_signatures">Podpisy</string>
+    <string name="bk_people">Wpisy w Moich danych</string>
+    <string name="bk_certs">Certyfikaty</string>
+    <string name="bk_settings">Ustawienia i pasek narzędzi</string>
+    <string name="bk_not">Nie zawiera: plików PDF, blokady / PIN-u ani niezapisanych szkiców.</string>
+    <string name="pset_paper">Domyślny papier</string>
+    <string name="pset_colour_title">Kolor</string>
+    <string name="pset_colour">Kolorowo</string>
+    <string name="pset_bw">Czarno-biało</string>
+    <string name="pset_two_sided">Dwustronnie</string>
+    <string name="pset_two_sided_sub">Wzdłuż dłuższej krawędzi, jeśli drukarka potrafi</string>
+    <string name="pset_hint">To wartości początkowe w oknie drukowania Androida; nadal możesz je tam zmienić przy każdym wydruku.</string>
+    <string name="pset_printers">Drukarki i usługi drukowania</string>
+    <string name="upd_step_check">Sprawdzanie</string>
+    <string name="upd_step_download">Pobieranie</string>
+    <string name="upd_step_security">Bezpieczeństwo</string>
+    <string name="upd_step_install">Instalacja</string>
+    <string name="upd_speed">%1$d %% · %2$s/s · zostało %3$s</string>
 </resources>
