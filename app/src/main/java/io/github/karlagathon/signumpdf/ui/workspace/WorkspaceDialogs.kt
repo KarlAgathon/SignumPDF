@@ -558,19 +558,36 @@ fun WorkspaceDialogs(st: WsState, a: DocActions, list: LazyListState, scope: Cor
                                 finding=true
                                 scope.launch {
                                     try {
+                                        // beta.28: first the textured strips (blanket, carpet, wood) beside the paper
+                                        val strips=withContext(Dispatchers.IO) {
+                                            val px=IntArray(bitmap.width*bitmap.height)
+                                            bitmap.getPixels(px,0,bitmap.width,0,0,bitmap.width,bitmap.height)
+                                            io.github.karlagathon.signumpdf.scan.PaperBounds.find(px,bitmap.width,bitmap.height)
+                                        }
+                                        if(io.github.karlagathon.signumpdf.scan.PaperBounds.cuts(strips) && st.dialog==d && s.current.rev==revision) {
+                                            margins=listOf(strips[0],strips[1],1f-strips[2],1f-strips[3])
+                                            return@launch
+                                        }
                                         val q=withContext(Dispatchers.IO) {
-                                            val engine=io.github.karlagathon.signumpdf.scan.OpenCvScanner
-                                            if(!engine.initialize()) null else {
-                                                val px=IntArray(bitmap.width*bitmap.height)
-                                                bitmap.getPixels(px,0,bitmap.width,0,0,bitmap.width,bitmap.height)
-                                                engine.analyze(io.github.karlagathon.signumpdf.scan.QuadDetector.luminance(px),bitmap.width,bitmap.height,px).corners
-                                            }
+                                            // beta.28 (owner 14.12.2026: scanned form with a blanket on both sides): the corner
+                                            // model tells paper from fabric, wood or carpet; the edge finder is the fallback
+                                            io.github.karlagathon.signumpdf.scan.DocAlignerModel.detect(ctx, bitmap)
+                                                ?.takeIf { it.confidence >= .35f && io.github.karlagathon.signumpdf.scan.CropGeometry.valid(it.corners) &&
+                                                    io.github.karlagathon.signumpdf.scan.CropDecision.area(it.corners) in .15f..0.98f }?.corners
+                                                ?: run {
+                                                    val engine=io.github.karlagathon.signumpdf.scan.OpenCvScanner
+                                                    if(!engine.initialize()) null else {
+                                                        val px=IntArray(bitmap.width*bitmap.height)
+                                                        bitmap.getPixels(px,0,bitmap.width,0,0,bitmap.width,bitmap.height)
+                                                        engine.analyze(io.github.karlagathon.signumpdf.scan.QuadDetector.luminance(px),bitmap.width,bitmap.height,px).corners
+                                                    }
+                                                }
                                         }
                                         if(st.dialog==d && s.current.rev==revision) {
                                             if(q==null) App.toast(App.str(R.string.scan_no_edges))
                                             else {
-                                                val xs=(0..3).map{q[it*2]}; val ys=(0..3).map{q[it*2+1]}
-                                                margins=listOf(xs.min(),ys.min(),1f-xs.max(),1f-ys.max())
+                                                // inner rectangle of the found page: a slightly tilted page keeps no strip of background
+                                                margins=listOf(maxOf(q[0],q[6]),maxOf(q[1],q[3]),1f-minOf(q[2],q[4]),1f-minOf(q[5],q[7]))
                                             }
                                         }
                                     } catch(cancel:kotlinx.coroutines.CancellationException){throw cancel}

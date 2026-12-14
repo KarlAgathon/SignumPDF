@@ -53,7 +53,7 @@ internal object Diagnostics {
         // the look Auto chose for a new page, pages finished in the background
         DOCALIGNER_LIVE_USED, DOCALIGNER_LIVE_OVER_INNER, CAMERA_MOVING_HOLD,
         AUTO_LOOK_CLEAN, AUTO_LOOK_SHADOW_FREE, AUTO_LOOK_COLOUR, AUTO_LOOK_PHOTO, AUTO_LOOK_OTHER,
-        NO_EDGE_NATURAL_LOOK, BACKGROUND_PAGE }
+        NO_EDGE_NATURAL_LOOK, BACKGROUND_PAGE, BACKGROUND_STRIP_CUT }
     enum class Route { HOME, TOOLS, SETTINGS, SCAN, WORKSPACE, PAGES, READ, CONVERT, FILE_TOOL, OTHER }
     enum class Outcome { SUCCESS, FAILURE, CANCELLED, UNSUPPORTED, INTERRUPTED }
     enum class Coverage(val hours: Int) { CURRENT(0), DAY(24), WEEK(168) }

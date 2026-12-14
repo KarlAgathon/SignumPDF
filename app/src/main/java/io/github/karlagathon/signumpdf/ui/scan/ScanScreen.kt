@@ -158,6 +158,26 @@ enum class ScanKind { DOCUMENT, CARD, BOOK, WHITEBOARD, BUSINESS, PASSPORT }
  * beta.28 (Diagnostics): which look Auto picks for a new page, worked out once on a small copy in the background
  * (never on the camera's time); counts only, no pictures.
  */
+/**
+ * beta.28: a strip of blanket, carpet or wood left beside the page in the crop is cut off (PaperBounds: paper is
+ * smooth, those backgrounds are textured). Documents only; the crop only gets smaller, never larger.
+ */
+private fun trimBackground(file: File, crop: FloatArray): FloatArray = runCatching {
+    if (crop.contentEquals(Perspective.FULL)) return crop
+    val small = PdfTools.loadBitmapOriented(file.path, 800) ?: return crop
+    try {
+        val flat = Perspective.warp(small, crop)
+        try {
+            val px = IntArray(flat.width * flat.height).also { flat.getPixels(it, 0, flat.width, 0, 0, flat.width, flat.height) }
+            val f = io.github.karlagathon.signumpdf.scan.PaperBounds.find(px, flat.width, flat.height)
+            if (!io.github.karlagathon.signumpdf.scan.PaperBounds.cuts(f)) crop else {
+                Diagnostics.scanEvent(Diagnostics.ScanEvent.BACKGROUND_STRIP_CUT)
+                io.github.karlagathon.signumpdf.scan.PaperBounds.shrink(crop, f).takeIf { CropGeometry.valid(it) } ?: crop
+            }
+        } finally { if (flat !== small) flat.recycle() }
+    } finally { small.recycle() }
+}.getOrDefault(crop)
+
 private fun logAutoLook(scope: kotlinx.coroutines.CoroutineScope, page: ScanPage) {
     if (page.filter != ScanFilter.AUTO) return
     scope.launch(Dispatchers.Default) {
@@ -190,7 +210,7 @@ private fun finishInBackground(source: File, kind: ScanKind, live: FloatArray, l
     val liveOk = io.github.karlagathon.signumpdf.scan.CaptureEdges.mapLive(source, live, liveAspect)
     val choice = io.github.karlagathon.signumpdf.scan.CropDecision.decide(photo.corners.takeUnless { photo.ambiguous }, liveOk)
     val fit = choice.corners?.let { io.github.karlagathon.signumpdf.scan.CaptureEdges.fit(source, it) }
-    val crop = fit?.corners ?: liveOk ?: live
+    val crop = trimBackground(source, fit?.corners ?: liveOk ?: live)
     val uncertain = choice.uncertain || (choice.source == "live" && (fit?.supportedSides ?: 0) < 3)
     val bwStart = startFilter == ScanFilter.DOCUMENT_BW || startFilter == ScanFilter.DOCUMENT_BW_EXPLICIT ||
         startFilter == ScanFilter.DOCUMENT_CLEAN || startFilter == ScanFilter.BW
@@ -1042,7 +1062,8 @@ fun ScanScreen() {
                         ?: ScanFilter.AUTO
                     val accepted = withContext(Dispatchers.IO) {
                         val refined = reviewedCrop ?: cropChoice.corners?.let { edges ->
-                            if (kind.idDocument || kind == ScanKind.BUSINESS) CropGeometry.expand(edges, 1.025f) else edges   // beta.22: card edges were cut by a hair
+                            if (kind.idDocument || kind == ScanKind.BUSINESS) CropGeometry.expand(edges, 1.025f)   // beta.22: card edges were cut by a hair
+                            else if (kind == ScanKind.DOCUMENT) trimBackground(jpeg, edges) else edges
                         } ?: Perspective.FULL.copyOf()
                         val source = ScanSession.newFile(ctx, "internal")
                         stagedFile = source
