@@ -1804,4 +1804,5 @@
     <string name="bk_overdue">Viimeisin varmuuskopio on yli 30 päivää vanha. Tee uusi.</string>
     <string name="bk_remind">Muistuta 30 päivän jälkeen</string>
     <string name="bk_remind_sub">Ilmoitus aloitusnäytöllä, kun viimeisin kopio on vanha</string>
+    <string name="cam_moving">Pidä puhelin paikallaan – sitten etsin sivun</string>
 </resources>

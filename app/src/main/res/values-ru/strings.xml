@@ -1804,4 +1804,5 @@
     <string name="bk_overdue">Последней копии больше 30 дней. Создайте новую.</string>
     <string name="bk_remind">Напомнить через 30 дней</string>
     <string name="bk_remind_sub">Заметка на главном экране, когда последняя копия устарела</string>
+    <string name="cam_moving">Держите телефон неподвижно – тогда я найду страницу</string>
 </resources>

@@ -1804,4 +1804,5 @@
     <string name="bk_overdue">La última copia tiene más de 30 días. Haz una nueva.</string>
     <string name="bk_remind">Recordármelo a los 30 días</string>
     <string name="bk_remind_sub">Un aviso en la pantalla de inicio cuando la última copia es antigua</string>
+    <string name="cam_moving">Mantén el teléfono quieto y buscaré la página</string>
 </resources>

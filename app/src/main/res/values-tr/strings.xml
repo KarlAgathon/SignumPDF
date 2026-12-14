@@ -1804,4 +1804,5 @@
     <string name="bk_overdue">Son yedek 30 günden eski. Yeni bir tane oluşturun.</string>
     <string name="bk_remind">30 gün sonra hatırlat</string>
     <string name="bk_remind_sub">Son kopya eski olduğunda başlangıç ekranında bir not</string>
+    <string name="cam_moving">Telefonu sabit tutun – sonra sayfayı ararım</string>
 </resources>

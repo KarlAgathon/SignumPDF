@@ -1804,4 +1804,5 @@
     <string name="bk_overdue">Den senaste kopian är äldre än 30 dagar. Gör en ny.</string>
     <string name="bk_remind">Påminn mig efter 30 dagar</string>
     <string name="bk_remind_sub">En notis på startskärmen när den senaste kopian är gammal</string>
+    <string name="cam_moving">Håll telefonen still – sedan letar jag efter sidan</string>
 </resources>

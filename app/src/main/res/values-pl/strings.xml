@@ -1804,4 +1804,5 @@
     <string name="bk_overdue">Ostatnia kopia ma ponad 30 dni. Utwórz nową.</string>
     <string name="bk_remind">Przypomnij po 30 dniach</string>
     <string name="bk_remind_sub">Informacja na ekranie startowym, gdy ostatnia kopia jest stara</string>
+    <string name="cam_moving">Przytrzymaj telefon nieruchomo – wtedy szukam strony</string>
 </resources>

@@ -238,10 +238,25 @@ object ScanEnhance {
         if (hasBrightPaper && cleanPaper * 100 >= corrected.size * 86 &&
             ink * 100 in (corrected.size * 3)..(corrected.size * 12) &&
             darkInk * 5 < ink * 2) return ScanFilter.SHADOW_FREE
-        if (hasPrintedRows(corrected, width, height)) return ScanFilter.DOCUMENT_CLEAN
+        if (hasPrintedRows(corrected, width, height)) return cleanestDocument(sample, width, height)
         if (hasContinuousTones(corrected)) return ScanFilter.SHADOW_FREE
         if (!hasBrightPaper && (ink * 1000 < corrected.size * 3 || paperShare(corrected) < .70f)) return ScanFilter.PHOTO
-        return ScanFilter.DOCUMENT_CLEAN
+        return cleanestDocument(sample, width, height)
+    }
+
+    /**
+     * beta.27 (owner: "Signum does not find the filter with the cleanest picture"): the crisp black-and-white look
+     * stays the first choice, but in dim light or under a shadow it can turn parts of the paper into dark blotches.
+     * Both looks are tried on the small sample; when the crisp one makes far more of the page dark than the
+     * shadow-free one (text alone is never that much), the shadow-free look is the cleaner, truer page.
+     * Nothing is drawn or invented — both looks only change brightness of what is there.
+     */
+    private fun cleanestDocument(sample: IntArray, width: Int, height: Int): ScanFilter {
+        val crisp = runCatching { apply(sample.copyOf(), width, height, ScanFilter.DOCUMENT_CLEAN) }.getOrNull() ?: return ScanFilter.DOCUMENT_CLEAN
+        val soft = runCatching { apply(sample.copyOf(), width, height, ScanFilter.SHADOW_FREE) }.getOrNull() ?: return ScanFilter.DOCUMENT_CLEAN
+        val darkCrisp = crisp.count { lum(it) < 128 }.toFloat() / crisp.size.coerceAtLeast(1)
+        val darkSoft = soft.count { lum(it) < 128 }.toFloat() / soft.size.coerceAtLeast(1)
+        return if (darkCrisp > .22f && darkCrisp > darkSoft * 1.8f) ScanFilter.SHADOW_FREE else ScanFilter.DOCUMENT_CLEAN
     }
 
     /** Repeated rows of fine, aligned ink should not mistake a shaded form for a photograph. */

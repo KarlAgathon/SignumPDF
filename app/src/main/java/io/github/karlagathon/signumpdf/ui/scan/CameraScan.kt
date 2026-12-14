@@ -280,6 +280,7 @@ internal fun CameraScan(
         }
     }
     var darkSince by remember { mutableStateOf(0L) }
+    var cameraMoving by remember { mutableStateOf(false) }
     var focusPoint by remember { mutableStateOf<androidx.camera.core.MeteringPoint?>(null) }
 
     fun takeOne(cap: ImageCapture, into: File, done: (Boolean) -> Unit) {
@@ -473,6 +474,11 @@ internal fun CameraScan(
                                 var yoloBox: io.github.karlagathon.signumpdf.scan.YoloDocumentModel.Region? = null
                                 var yoloRotation = -1
                                 var missingFrames = 0
+                                // beta.27 (owner 14.12.2026): while the phone is being moved quickly the user is still aiming —
+                                // no search, no outline; the search starts once the picture is calm for two frames
+                                var motionThumb: IntArray? = null
+                                var calmFrames = 0
+                                var movingNow = false
                                 var recentMask: ByteArray? = null
                                 var maskRotation = -1
                                 var lastMetered = 0L
@@ -503,6 +509,29 @@ internal fun CameraScan(
                                         }
                                         val (upright, uw, uh) = rotate(rgb, w, h, rot)
                                         val gray = QuadDetector.luminance(upright)
+                                        run {
+                                            val tw = 40; val th = 30
+                                            val thumb = IntArray(tw * th) { i ->
+                                                val x = (i % tw) * uw / tw; val y = (i / tw) * uh / th
+                                                gray[y * uw + x]
+                                            }
+                                            val before = motionThumb
+                                            motionThumb = thumb
+                                            val diff = if (before == null || before.size != thumb.size) 0.0
+                                                else thumb.indices.sumOf { kotlin.math.abs(thumb[it] - before[it]) }.toDouble() / thumb.size
+                                            if (diff > 12.0) { movingNow = true; calmFrames = 0 }
+                                            else if (diff < 6.0) { calmFrames++; if (calmFrames >= 2) movingNow = false }
+                                        }
+                                        if (movingNow) {
+                                            ContextCompat.getMainExecutor(vc).execute {
+                                                if (!attached.get()) return@execute
+                                                cameraMoving = true
+                                                quad = null; steady = 0f; trustedOutline = null; confirmed = false
+                                                gateFor(kindNow.value).reset()
+                                            }
+                                            return@setAnalyzer
+                                        }
+                                        ContextCompat.getMainExecutor(vc).execute { cameraMoving = false }
                                         val frameKind = kindNow.value
                                         val profile = OpenCvScanner.Profile.valueOf(frameKind.name)
                                         if (rot != maskRotation || now0 - lastInference >= 400) {
@@ -798,6 +827,7 @@ internal fun CameraScan(
                 }
                 val hint = when {
                     capturing -> R.string.cam_capturing
+                    cameraMoving -> R.string.cam_moving
                     autoPaused -> R.string.cam_tap
                     auto && !capturing && quality == OpenCvScanner.Quality.BRIGHT -> R.string.cam_bright
                     // next update: the back of an ID card — a clear "turn the card over"; it is captured by itself

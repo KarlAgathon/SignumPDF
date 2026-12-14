@@ -1804,4 +1804,5 @@
     <string name="bk_overdue">آخر نسخة احتياطية أقدم من 30 يومًا. أنشئ نسخة جديدة.</string>
     <string name="bk_remind">ذكّرني بعد 30 يومًا</string>
     <string name="bk_remind_sub">ملاحظة على الشاشة الرئيسية عندما تكون آخر نسخة قديمة</string>
+    <string name="cam_moving">ثبّت الهاتف – ثم أبحث عن الصفحة</string>
 </resources>

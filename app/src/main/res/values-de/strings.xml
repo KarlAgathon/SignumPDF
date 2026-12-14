@@ -1804,4 +1804,5 @@
     <string name="bk_overdue">Die letzte Sicherung ist älter als 30 Tage. Erstelle eine neue.</string>
     <string name="bk_remind">Nach 30 Tagen erinnern</string>
     <string name="bk_remind_sub">Ein Hinweis auf dem Startbildschirm, wenn die letzte Kopie alt ist</string>
+    <string name="cam_moving">Handy ruhig halten – dann wird die Seite gesucht</string>
 </resources>

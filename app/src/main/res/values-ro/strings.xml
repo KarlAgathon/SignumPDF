@@ -1804,4 +1804,5 @@
     <string name="bk_overdue">Ultima copie are peste 30 de zile. Fă una nouă.</string>
     <string name="bk_remind">Amintește-mi după 30 de zile</string>
     <string name="bk_remind_sub">O notă pe ecranul de start când ultima copie e veche</string>
+    <string name="cam_moving">Ține telefonul nemișcat – apoi caut pagina</string>
 </resources>

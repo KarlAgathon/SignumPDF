@@ -1804,4 +1804,5 @@
     <string name="bk_overdue">La dernière sauvegarde date de plus de 30 jours. Faites-en une nouvelle.</string>
     <string name="bk_remind">Me le rappeler après 30 jours</string>
     <string name="bk_remind_sub">Un message sur l’écran d’accueil quand la dernière copie est ancienne</string>
+    <string name="cam_moving">Tenez le téléphone immobile, puis je cherche la page</string>
 </resources>

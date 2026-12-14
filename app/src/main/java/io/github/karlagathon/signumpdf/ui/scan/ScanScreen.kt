@@ -1045,7 +1045,12 @@ fun ScanScreen() {
                             val ratio = maxOf(wq, hq) / minOf(wq, hq).coerceAtLeast(1.0)
                             ratio in 1.48..1.75
                         }.getOrDefault(false)
-                        ScanPage(source, crop = refined, filter = if (cardShaped) ScanFilter.AUTO else look, kind = kind, recipe = 1)
+                        // beta.27 (owner 14.12.2026, Targobank letter with grey blotches): when no page edge was found the
+                        // whole photo is kept — a document look would treat wall and table as paper and paint blotches,
+                        // so the photo keeps its natural look until the user crops it
+                        val wholePhoto = refined.contentEquals(Perspective.FULL) && kind == ScanKind.DOCUMENT
+                        ScanPage(source, crop = refined, filter = when { wholePhoto -> ScanFilter.PHOTO; cardShaped -> ScanFilter.AUTO; else -> look },
+                            kind = kind, recipe = 1, noEdges = wholePhoto)
                     }
                     if (blurry || !goodCapture || cropChoice.uncertain) softPages = softPages + accepted.file.absolutePath
                     val frontPath = backOf
