@@ -1660,4 +1660,9 @@
     <string name="settings_group_app">Sovellus</string>
     <string name="settings_group_sign">Allekirjoitukset ja turvallisuus</string>
     <string name="settings_group_data">Tiedot</string>
+    <string name="img_no_background">Ei taustaa</string>
+    <string name="img_save_png">Tallenna PNG</string>
+    <string name="img_to_front">Eteen</string>
+    <string name="img_to_back">Taakse</string>
+    <string name="img_duplicate">Monista</string>
 </resources>

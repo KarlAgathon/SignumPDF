@@ -1660,4 +1660,9 @@
     <string name="settings_group_app">Aplicație</string>
     <string name="settings_group_sign">Semnături și securitate</string>
     <string name="settings_group_data">Date</string>
+    <string name="img_no_background">Fără fundal</string>
+    <string name="img_save_png">Salvează PNG</string>
+    <string name="img_to_front">În față</string>
+    <string name="img_to_back">În spate</string>
+    <string name="img_duplicate">Duplică</string>
 </resources>

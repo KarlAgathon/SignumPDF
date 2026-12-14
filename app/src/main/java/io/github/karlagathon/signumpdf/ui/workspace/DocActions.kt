@@ -342,6 +342,40 @@ class DocActions(val st: WsState, val ctx: Context) {
         }
     }
 
+    // 1.3.7 beta.15 (redesign 1.6 image bar)
+    private fun imageOp(n: NativeSel, block: (java.io.File, java.io.File) -> Unit) {
+        if (n.graphic != null) return
+        App.launchBusy(App.str(R.string.applying), Diagnostics.Operation.PDF_EDIT) {
+            s.commitNative { a, b -> block(a, b) }
+            st.nativeSel = null
+            st.tool = Tool.SELECT
+        }
+    }
+    fun imageToFront(n: NativeSel, front: Boolean) = imageOp(n) { a, b -> PdfEngine.arrangeImage(a, b, n.page, n.img.opIndex, front) }
+    fun duplicateImage(n: NativeSel) = imageOp(n) { a, b -> PdfEngine.duplicateImage(a, b, n.page, n.img.opIndex) }
+    fun removeImageBackground(n: NativeSel) = imageOp(n) { a, b -> PdfEngine.removeImageBackground(a, b, n.page, n.img.opIndex) }
+
+    /** The selected picture as a PNG file, at its own resolution. */
+    fun saveImagePng(n: NativeSel) {
+        if (n.graphic != null) return
+        if (s.info?.canCopy != true) { st.dialog = Dlg.Restricted; return }
+        if (!redactionGate()) return
+        pendingAny = { uri ->
+            App.launchBusy(App.str(R.string.exporting), Diagnostics.Operation.EXPORT) {
+                val pdf = s.authorizedWorkingCopy(ctx, DocumentAccess.COPY)
+                withContext(Dispatchers.IO) {
+                    try {
+                        val bmp = PdfEngine.imageBitmap(pdf, n.page, n.img.opIndex)
+                        try { ctx.contentResolver.openOutputStream(uri)?.use { bmp.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it) } ?: error("write") }
+                        finally { bmp.recycle() }
+                    } finally { pdf.delete() }
+                }
+                App.toast(App.str(R.string.exported))
+            }
+        }
+        anyLauncher("$base-page${n.page + 1}-image.png", "image/png")
+    }
+
     fun applyNativeImage(n: NativeSel, delete: Boolean) {
         if (!delete && n.bounds == (n.graphic?.bounds ?: n.img.bounds)) {
             st.nativeSel = null

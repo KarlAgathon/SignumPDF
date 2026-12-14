@@ -1660,4 +1660,9 @@
     <string name="settings_group_app">App</string>
     <string name="settings_group_sign">Underskrifter och säkerhet</string>
     <string name="settings_group_data">Data</string>
+    <string name="img_no_background">Utan bakgrund</string>
+    <string name="img_save_png">Spara PNG</string>
+    <string name="img_to_front">Längst fram</string>
+    <string name="img_to_back">Längst bak</string>
+    <string name="img_duplicate">Duplicera</string>
 </resources>

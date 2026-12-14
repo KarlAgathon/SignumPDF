@@ -467,30 +467,35 @@ internal object OpenCvScanner {
         fun trim(side:Int): Int {
             val depth=if(side<2) sw else sh
             val length=if(side<2) sh else sw
-            val limit=(depth*.008).roundToInt().coerceIn(1,10)
+            // beta.15 (owner 14.12.2026): a jagged dark edge (table / background seen past the paper edge, uneven
+            // width) was kept because the old rule wanted one straight band. Now each line measures its own dark
+            // run from the outside; when most lines start dark, the crop takes the 90th percentile of those runs
+            // (still never more than 3 % of the side), so the whole ragged strip goes.
+            val limit=(depth*.03).roundToInt().coerceIn(2,36)
+            val probe=(limit+4).coerceAtMost(depth-1)
             fun at(a:Int,d:Int): Int = when(side) {
                 0 -> gray[a*sw+d]
                 1 -> gray[a*sw+sw-1-d]
                 2 -> gray[d*sw+a]
                 else -> gray[(sh-1-d)*sw+a]
             }
-            // Demand a dark strip connected to the outside edge, with substantially
-            // lighter paper inside. Ignore corners and isolated marks or text.
-            fun outside(d:Int): Boolean {
-                var dark=0; var count=0
-                for(a in length/12 until length-length/12 step max(1,length/180)) {
-                    val inner=at(a,(limit*3+2).coerceAtMost(depth-1))
-                    if(inner>=155 && inner-at(a,d)>=38) dark++
-                    count++
-                }
-                return count>0 && dark>=count*.92
+            val runs=ArrayList<Int>()
+            var started=0; var count=0
+            for(a in length/12 until length-length/12 step max(1,length/240)) {
+                count++
+                val inner=at(a,probe)
+                if(inner<150) { runs.add(0); continue }   // dark inside too: a dark page or a photo, do not guess
+                var d=0
+                while(d<limit && inner-at(a,d)>=38) d++
+                if(d>0) started++
+                runs.add(d)
             }
-            if(!outside(0)) return 0
-            var n=0
-            while(n<limit && outside(n)) n++
-            // Do not guess if the band extends past the small safety limit.
-            if(n==limit && outside(n)) return 0
-            return n
+            if(count==0 || started<count*.55) return 0
+            runs.sort()
+            val p90=runs[((runs.size-1)*.9).roundToInt()]
+            // a run that hits the limit everywhere is not an edge strip (dark border printed on the page)
+            if(runs[runs.size/2]>=limit) return 0
+            return (p90+1).coerceAtMost(limit)
         }
         val l=(trim(0)*w.toDouble()/sw).roundToInt()
         val r=(trim(1)*w.toDouble()/sw).roundToInt()
@@ -601,9 +606,16 @@ internal object OpenCvScanner {
     /** White point / black point stretch plus an optional unsharp mask, in place (1 or 4 channels). */
     private fun crisp(img: Mat, card: Boolean, sharpen: Boolean, m: Mats) {
         val black = 18.0
-        val white = if (card) 222.0 else 236.0
+        // beta.15: pages go a little further to white (light grey cast / faint shading → paper) and a gentle
+        // gamma deepens the mid tones, so small or faint print gets darker while paper stays white
+        val white = if (card) 222.0 else 228.0
         val gain = 255.0 / (white - black)
         img.convertTo(img, -1, gain, -black * gain)
+        if (!card) {
+            val lut = m.keep(Mat(1, 256, CvType.CV_8U))
+            lut.put(0, 0, ByteArray(256) { i -> (255.0 * Math.pow(i / 255.0, 1.35)).roundToInt().coerceIn(0, 255).toByte() })
+            Core.LUT(img, lut, img)
+        }
         if (!sharpen) return
         val sigma = max(1.0, min(img.rows(), img.cols()) / 1400.0)
         val blur = m.mat()

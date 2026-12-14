@@ -4,6 +4,8 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.material.icons.outlined.ArrowDropDown
 import androidx.compose.material.icons.outlined.Restore
+import androidx.compose.material.icons.outlined.AutoAwesome
+import androidx.compose.material.icons.outlined.Image
 import androidx.compose.ui.unit.sp
 import io.github.karlagathon.signumpdf.ui.components.goldTopLine
 import androidx.compose.foundation.layout.height
@@ -603,6 +605,12 @@ private fun PdfImagePalette(st: WsState, actions: DocActions, hooks: PaletteHook
         if (editable) PaletteAction(Icons.Outlined.Flip, stringResource(R.string.flip_horizontal)) { actions.editNativeImage(n, flipH = true) }
         if (editable) PaletteAction(Icons.Outlined.SwapVert, stringResource(R.string.flip_vertical)) { actions.editNativeImage(n, flipV = true) }
         if (editable) PaletteAction(Icons.Outlined.Opacity, stringResource(R.string.opacity)) { st.paletteSub = "opacity" }
+        // beta.15 (1.6): background, PNG, order, copy
+        if (editable) PaletteAction(Icons.Outlined.AutoAwesome, stringResource(R.string.img_no_background)) { actions.removeImageBackground(n) }
+        if (n.graphic == null) PaletteAction(Icons.Outlined.Image, stringResource(R.string.img_save_png)) { actions.saveImagePng(n) }
+        if (editable) PaletteAction(Icons.Outlined.FlipToFront, stringResource(R.string.img_to_front)) { actions.imageToFront(n, true) }
+        if (editable) PaletteAction(Icons.Outlined.FlipToBack, stringResource(R.string.img_to_back)) { actions.imageToFront(n, false) }
+        if (editable) PaletteAction(Icons.Outlined.ContentCopy, stringResource(R.string.img_duplicate)) { actions.duplicateImage(n) }
         PaletteAction(Icons.Outlined.Print, stringResource(R.string.print_selection)) { actions.printSelection(n.page, n.bounds) }
         // a white box only hides it visually; Delete removes the image from the PDF
         PaletteAction(Icons.Outlined.AutoFixNormal, stringResource(R.string.cover_white)) {

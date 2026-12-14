@@ -545,6 +545,93 @@ object PdfEngine {
             saveVerified(d, out)
         }
 
+    /** 1.3.7 beta.15 (redesign 1.6 image bar): where an image is used and which picture it is. */
+    private class ImageAt(val page: PDPage, val t: Tokens, val p: Int, val name: COSName, val ctm: FloatArray, val img: PDImageXObject)
+
+    private fun imageAt(d: PDDocument, pageIndex: Int, opIndex: Int): ImageAt {
+        val page = d.getPage(pageIndex)
+        val rec = ContentScanner(page, geom(page)).scan().images.firstOrNull { it.opIndex == opIndex } ?: throw UnsupportedEditException("image changed")
+        val t = tokens(page)
+        val p = t.pos(opIndex)
+        if (p <= 0 || (t.list[p] as Operator).name != "Do") throw UnsupportedEditException("not an image operator")
+        val name = t.list[p - 1] as? COSName ?: throw UnsupportedEditException("image name")
+        val img = page.resources?.getXObject(name) as? PDImageXObject ?: throw UnsupportedEditException("not a page image")
+        return ImageAt(page, t, p, name, rec.ctm, img)
+    }
+
+    private fun drawAgain(name: COSName, ctm: FloatArray, dx: Float = 0f, dy: Float = 0f): List<Any> {
+        val r = ArrayList<Any>()
+        r.add(Operator.getOperator("q"))
+        if (dx != 0f || dy != 0f) { listOf(1f, 0f, 0f, 1f, dx, dy).forEach { r.add(COSFloat(it)) }; r.add(Operator.getOperator("cm")) }
+        ctm.forEach { r.add(COSFloat(it)) }
+        r.add(Operator.getOperator("cm")); r.add(name); r.add(Operator.getOperator("Do")); r.add(Operator.getOperator("Q"))
+        return r
+    }
+
+    /** The picture itself, at its own resolution (for "Save as PNG"). */
+    fun imageBitmap(src: File, pageIndex: Int, opIndex: Int, password: String? = null): Bitmap =
+        withDoc(src, password) { d -> imageAt(d, pageIndex, opIndex).img.image }
+
+    /** Moves an image above everything ([front]) or below everything on its page. */
+    fun arrangeImage(src: File, out: File, pageIndex: Int, opIndex: Int, front: Boolean, password: String? = null) =
+        withDoc(src, password) { d ->
+            val a = imageAt(d, pageIndex, opIndex)
+            val list = ArrayList<Any>(a.t.list)
+            list.removeAt(a.p); list.removeAt(a.p - 1)
+            val wrapped = ArrayList<Any>()
+            if (!front) wrapped.addAll(drawAgain(a.name, a.ctm))
+            wrapped.add(Operator.getOperator("q")); wrapped.addAll(list); wrapped.add(Operator.getOperator("Q"))
+            if (front) wrapped.addAll(drawAgain(a.name, a.ctm))
+            writeTokens(d, a.page, wrapped)
+            saveVerified(d, out)
+        }
+
+    /** A second copy of the image, shifted a little right and down, drawn on top. */
+    fun duplicateImage(src: File, out: File, pageIndex: Int, opIndex: Int, password: String? = null) =
+        withDoc(src, password) { d ->
+            val a = imageAt(d, pageIndex, opIndex)
+            val g = geom(a.page)
+            // 14 pt to the right and down on screen, whatever the page rotation
+            val o = g.toUser(0f, 0f); val m = g.toUser(14f, 14f)
+            val list = ArrayList<Any>()
+            list.add(Operator.getOperator("q")); list.addAll(a.t.list); list.add(Operator.getOperator("Q"))
+            list.addAll(drawAgain(a.name, a.ctm, m[0] - o[0], m[1] - o[1]))
+            writeTokens(d, a.page, list)
+            saveVerified(d, out)
+        }
+
+    /**
+     * Makes the white / near-white background of a picture transparent (logos, stamps, signatures on paper).
+     * The new picture gets its own name, so other uses of the old one stay unchanged.
+     */
+    fun removeImageBackground(src: File, out: File, pageIndex: Int, opIndex: Int, password: String? = null): Int =
+        withDoc(src, password) { d ->
+            val a = imageAt(d, pageIndex, opIndex)
+            val bmp = a.img.image.copy(Bitmap.Config.ARGB_8888, true)
+            val w = bmp.width; val h = bmp.height
+            val px = IntArray(w * h).also { bmp.getPixels(it, 0, w, 0, 0, w, h) }
+            var cleared = 0
+            for (i in px.indices) {
+                val c = px[i]
+                val r = (c shr 16) and 255; val gg = (c shr 8) and 255; val b = c and 255
+                val lo = minOf(r, gg, b); val hi = maxOf(r, gg, b)
+                // light and nearly neutral = paper; a soft ramp keeps anti-aliased edges smooth
+                if (hi - lo < 40 && lo >= 200) {
+                    val alpha = if (lo >= 235) 0 else ((235 - lo) * 255 / 35)
+                    px[i] = (alpha shl 24) or (c and 0xFFFFFF); cleared++
+                }
+            }
+            if (cleared == 0) throw UnsupportedEditException("no light background")
+            bmp.setPixels(px, 0, w, 0, 0, w, h)
+            val fresh = LosslessFactory.createFromImage(d, bmp)
+            bmp.recycle()
+            val newName = a.page.resources.add(fresh)
+            a.t.list[a.p - 1] = newName
+            writeTokens(d, a.page, a.t.list)
+            saveVerified(d, out)
+            cleared * 100 / (w * h)
+        }
+
     // ---------------------------------------------------------------- overlays -> real PDF content
 
     private fun setFill(cs: PDPageContentStream, argb: Int) {

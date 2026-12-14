@@ -1660,4 +1660,9 @@
     <string name="settings_group_app">التطبيق</string>
     <string name="settings_group_sign">التوقيعات والأمان</string>
     <string name="settings_group_data">البيانات</string>
+    <string name="img_no_background">بلا خلفية</string>
+    <string name="img_save_png">حفظ PNG</string>
+    <string name="img_to_front">إلى الأمام</string>
+    <string name="img_to_back">إلى الخلف</string>
+    <string name="img_duplicate">تكرار</string>
 </resources>

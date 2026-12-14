@@ -1660,4 +1660,9 @@
     <string name="settings_group_app">App</string>
     <string name="settings_group_sign">Firme e sicurezza</string>
     <string name="settings_group_data">Dati</string>
+    <string name="img_no_background">Senza sfondo</string>
+    <string name="img_save_png">Salva PNG</string>
+    <string name="img_to_front">In primo piano</string>
+    <string name="img_to_back">In secondo piano</string>
+    <string name="img_duplicate">Duplica</string>
 </resources>

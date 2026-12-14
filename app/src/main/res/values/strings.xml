@@ -1661,4 +1661,9 @@
     <string name="settings_group_app">App</string>
     <string name="settings_group_sign">Signatures and security</string>
     <string name="settings_group_data">Data</string>
+    <string name="img_no_background">No background</string>
+    <string name="img_save_png">Save PNG</string>
+    <string name="img_to_front">To front</string>
+    <string name="img_to_back">To back</string>
+    <string name="img_duplicate">Duplicate</string>
 </resources>

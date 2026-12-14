@@ -1660,4 +1660,9 @@
     <string name="settings_group_app">Приложение</string>
     <string name="settings_group_sign">Подписи и сигурност</string>
     <string name="settings_group_data">Данни</string>
+    <string name="img_no_background">Без фон</string>
+    <string name="img_save_png">Запази PNG</string>
+    <string name="img_to_front">Отпред</string>
+    <string name="img_to_back">Отзад</string>
+    <string name="img_duplicate">Дублирай</string>
 </resources>

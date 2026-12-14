@@ -1660,4 +1660,9 @@
     <string name="settings_group_app">App</string>
     <string name="settings_group_sign">Underskrifter og sikkerhed</string>
     <string name="settings_group_data">Data</string>
+    <string name="img_no_background">Uden baggrund</string>
+    <string name="img_save_png">Gem PNG</string>
+    <string name="img_to_front">Forrest</string>
+    <string name="img_to_back">Bagerst</string>
+    <string name="img_duplicate">Dupliker</string>
 </resources>

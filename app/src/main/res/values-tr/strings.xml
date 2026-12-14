@@ -1660,4 +1660,9 @@
     <string name="settings_group_app">Uygulama</string>
     <string name="settings_group_sign">İmzalar ve güvenlik</string>
     <string name="settings_group_data">Veriler</string>
+    <string name="img_no_background">Arka plansız</string>
+    <string name="img_save_png">PNG kaydet</string>
+    <string name="img_to_front">Öne getir</string>
+    <string name="img_to_back">Arkaya gönder</string>
+    <string name="img_duplicate">Çoğalt</string>
 </resources>

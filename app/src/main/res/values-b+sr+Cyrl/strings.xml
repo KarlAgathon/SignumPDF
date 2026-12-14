@@ -1660,4 +1660,9 @@
     <string name="settings_group_app">Апликација</string>
     <string name="settings_group_sign">Потписи и безбедност</string>
     <string name="settings_group_data">Подаци</string>
+    <string name="img_no_background">Без позадине</string>
+    <string name="img_save_png">Сачувај PNG</string>
+    <string name="img_to_front">Напред</string>
+    <string name="img_to_back">Назад</string>
+    <string name="img_duplicate">Дуплирај</string>
 </resources>
