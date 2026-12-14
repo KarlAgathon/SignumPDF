@@ -1628,4 +1628,7 @@
     <string name="split_selected">Solo las elegidas</string>
     <string name="split_n_label">Páginas por archivo</string>
     <string name="split_you_get">Obtendrás:</string>
+    <string name="images_pick_title">Exportar imágenes</string>
+    <string name="images_save_png">Guardar PNG (%d)</string>
+    <string name="images_none">Este PDF no tiene imágenes</string>
 </resources>

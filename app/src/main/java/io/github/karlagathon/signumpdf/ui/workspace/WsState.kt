@@ -115,6 +115,8 @@ sealed interface Dlg {
     data object PrintSheet : Dlg
     /** 1.3.7 beta.4 (redesign 1.19): what to share — format, pages, password, lock, hidden info */
     data object ShareSheet : Dlg
+    /** 1.3.7 beta.8 (redesign 1.17): choose the pictures to save as PNG */
+    data object ImagePicker : Dlg
     data object Ocr : Dlg
     data object Forms : Dlg
     /** Smart Fill: detect fields, review, explicit apply (1.2.2) */

@@ -1628,4 +1628,7 @@
     <string name="split_selected">Yalnızca seçilenler</string>
     <string name="split_n_label">Dosya başına sayfa</string>
     <string name="split_you_get">Alacakların:</string>
+    <string name="images_pick_title">Görüntüleri dışa aktar</string>
+    <string name="images_save_png">PNG kaydet (%d)</string>
+    <string name="images_none">Bu PDF\'de görüntü yok</string>
 </resources>

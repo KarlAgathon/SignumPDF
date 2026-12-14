@@ -1628,4 +1628,7 @@
     <string name="split_selected">Само избраните</string>
     <string name="split_n_label">Страници на файл</string>
     <string name="split_you_get">Ще получите:</string>
+    <string name="images_pick_title">Износ на изображения</string>
+    <string name="images_save_png">Запази PNG (%d)</string>
+    <string name="images_none">Този PDF няма изображения</string>
 </resources>

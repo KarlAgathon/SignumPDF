@@ -1628,4 +1628,7 @@
     <string name="split_selected">Kun valgte</string>
     <string name="split_n_label">Sider pr. fil</string>
     <string name="split_you_get">Du får:</string>
+    <string name="images_pick_title">Eksportér billeder</string>
+    <string name="images_save_png">Gem PNG (%d)</string>
+    <string name="images_none">Denne PDF har ingen billeder</string>
 </resources>

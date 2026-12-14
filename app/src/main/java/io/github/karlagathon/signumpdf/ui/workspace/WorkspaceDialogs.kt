@@ -114,6 +114,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.drawscope.rotate
+import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
@@ -909,6 +911,76 @@ fun WorkspaceDialogs(st: WsState, a: DocActions, list: LazyListState, scope: Cor
             Text(stringResource(R.string.print_choice_text), color = c.text)
         }
 
+        Dlg.ImagePicker -> {
+            var found by remember { mutableStateOf<List<io.github.karlagathon.signumpdf.pdf.ImageExport.Found>?>(null) }
+            var source by remember { mutableStateOf<java.io.File?>(null) }
+            val chosen = remember { androidx.compose.runtime.mutableStateListOf<Int>() }
+            LaunchedEffect(Unit) {
+                runCatching {
+                    s.requireReadableOutput()
+                    val src = s.authorizedWorkingCopy(ctx, io.github.karlagathon.signumpdf.data.DocumentAccess.COPY)
+                    source = src
+                    found = withContext(Dispatchers.IO) { io.github.karlagathon.signumpdf.pdf.ImageExport.list(src) }
+                }.onFailure { App.fail(it); st.dialog = null }
+            }
+            androidx.compose.runtime.DisposableEffect(Unit) { onDispose { source?.delete(); found?.forEach { it.thumb?.recycle() } } }
+            val tree = androidx.activity.compose.rememberLauncherForActivityResult(
+                androidx.activity.result.contract.ActivityResultContracts.OpenDocumentTree()) { uri ->
+                val src = source
+                if (uri != null && src != null) {
+                    val picked = chosen.toSet()
+                    App.launchBusy(App.str(R.string.exporting)) {
+                        val n = withContext(Dispatchers.IO) {
+                            val parent = android.provider.DocumentsContract.buildDocumentUriUsingTree(uri,
+                                android.provider.DocumentsContract.getTreeDocumentId(uri))
+                            io.github.karlagathon.signumpdf.pdf.ImageExport.exportPng(src, picked) { name ->
+                                android.provider.DocumentsContract.createDocument(ctx.contentResolver, parent, "image/png", name)
+                                    ?.let { ctx.contentResolver.openOutputStream(it) }
+                            }
+                        }
+                        st.dialog = null
+                        App.toast(App.str(R.string.images_extracted, n))
+                    }
+                }
+            }
+            val list0 = found
+            SignumDialog(stringResource(R.string.images_pick_title), dismiss,
+                stringResource(R.string.images_save_png, chosen.size), { if (chosen.isNotEmpty()) tree.launch(null) },
+                confirmEnabled = chosen.isNotEmpty()) {
+                when {
+                    list0 == null -> Text(stringResource(R.string.loading), color = c.text2)
+                    list0.isEmpty() -> Text(stringResource(R.string.images_none), color = c.text2)
+                    else -> {
+                        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                            Text(stringResource(R.string.n_selected, chosen.size), color = c.text, modifier = Modifier.weight(1f))
+                            io.github.karlagathon.signumpdf.ui.scan.SaveChip(stringResource(R.string.select_all), chosen.size == list0.size,
+                                tag = "images_all") { chosen.clear(); chosen.addAll(list0.indices) }
+                        }
+                        androidx.compose.foundation.lazy.grid.LazyVerticalGrid(androidx.compose.foundation.lazy.grid.GridCells.Adaptive(92.dp),
+                            Modifier.fillMaxWidth().heightIn(max = 360.dp).padding(top = 8.dp).testTag("images_grid"),
+                            verticalArrangement = Arrangement.spacedBy(8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            items(list0.size) { i ->
+                                val f = list0[i]
+                                val on = i in chosen
+                                Column(Modifier.clip(RoundedCornerShape(10.dp))
+                                    .border(if (on) 2.dp else 1.dp, if (on) androidx.compose.ui.graphics.Color(0xFFC7AA72) else c.separator, RoundedCornerShape(10.dp))
+                                    .clickable { if (on) chosen.remove(i) else chosen.add(i) }.padding(4.dp).testTag("image_$i"),
+                                    horizontalAlignment = Alignment.CenterHorizontally) {
+                                    Box(Modifier.fillMaxWidth().aspectRatio(1f).background(androidx.compose.ui.graphics.Color(0xFFEDEBE6)),
+                                        contentAlignment = Alignment.Center) {
+                                        f.thumb?.let { androidx.compose.foundation.Image(it.asImageBitmap(), null, Modifier.fillMaxSize(),
+                                            contentScale = androidx.compose.ui.layout.ContentScale.Fit) }
+                                    }
+                                    Text("${stringResource(R.string.page_n, f.page + 1)} · ${f.width}×${f.height}", color = c.text2,
+                                        style = MaterialTheme.typography.labelSmall, maxLines = 1)
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
         Dlg.ShareSheet -> {
             val count = s.geoms.size
             var format by remember { mutableStateOf(ShareFormat.PDF) }
@@ -1062,10 +1134,55 @@ fun WorkspaceDialogs(st: WsState, a: DocActions, list: LazyListState, scope: Cor
                     image = f
                 }
             }
+            // 1.3.7 beta.8 (redesign 1.18): live preview on a page and which pages get the watermark
+            val count = s.geoms.size
+            var pick by remember { mutableStateOf(io.github.karlagathon.signumpdf.pdf.PrintLayout.Pick.ALL) }
+            var range by remember { mutableStateOf("1-$count") }
+            val chosen = io.github.karlagathon.signumpdf.pdf.PrintLayout.pages(pick, count, list.firstVisibleItemIndex, range)
+            val previewImg = remember(image) { image?.let { runCatching { PdfTools.loadBitmapOriented(it.absolutePath, 600) }.getOrNull() } }
             SignumDialog(stringResource(R.string.watermark), dismiss, stringResource(R.string.apply), {
-                st.dialog = null; a.watermark(text, op, size, angle, color, font, image, imgFrac)
-            }, confirmEnabled = text.isNotBlank() || image != null) {
+                val pages = chosen ?: return@SignumDialog
+                st.dialog = null; a.watermark(text, op, size, angle, color, font, image, imgFrac, pages.takeIf { it.size < count }?.toSet())
+            }, confirmEnabled = (text.isNotBlank() || image != null) && chosen != null) {
+                val g = s.geoms.getOrNull(list.firstVisibleItemIndex) ?: s.geoms.first()
+                Box(Modifier.fillMaxWidth().padding(bottom = 8.dp), contentAlignment = Alignment.Center) {
+                    androidx.compose.foundation.Canvas(Modifier.width(150.dp).aspectRatio(g.width / g.height)
+                        .border(1.dp, c.separator).background(androidx.compose.ui.graphics.Color.White).testTag("wm_preview")) {
+                        val k = this.size.width / g.width
+                        // a few grey lines stand for the page's text
+                        for (y in 1..9) drawLine(androidx.compose.ui.graphics.Color(0xFFD5D2CB),
+                            androidx.compose.ui.geometry.Offset(this.size.width * .1f, this.size.height * y / 10.5f),
+                            androidx.compose.ui.geometry.Offset(this.size.width * (if (y % 3 == 0) .6f else .9f), this.size.height * y / 10.5f), 2f)
+                        rotate(-angle) {
+                            previewImg?.let { bmp ->
+                                val w = this.size.width * imgFrac
+                                val h = w * bmp.height / bmp.width
+                                drawImage(bmp.asImageBitmap(), dstOffset = androidx.compose.ui.unit.IntOffset(((this.size.width - w) / 2).toInt(), ((this.size.height - h) / 2).toInt()),
+                                    dstSize = androidx.compose.ui.unit.IntSize(w.toInt().coerceAtLeast(1), h.toInt().coerceAtLeast(1)), alpha = op)
+                            }
+                            if (text.isNotBlank()) drawContext.canvas.nativeCanvas.apply {
+                                val paint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
+                                    this.color = color; alpha = (op * 255).toInt(); textSize = size * k
+                                    textAlign = android.graphics.Paint.Align.CENTER
+                                    isFakeBoldText = font.endsWith("Bold")
+                                }
+                                drawText(text, this@Canvas.size.width / 2, this@Canvas.size.height / 2 + paint.textSize / 3, paint)
+                            }
+                        }
+                    }
+                }
                 STextField(text, { text = it }, stringResource(R.string.text))
+                Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    listOf(io.github.karlagathon.signumpdf.pdf.PrintLayout.Pick.ALL to stringResource(R.string.print_all_n, count),
+                        io.github.karlagathon.signumpdf.pdf.PrintLayout.Pick.CURRENT to stringResource(R.string.print_this_page, list.firstVisibleItemIndex + 1),
+                        io.github.karlagathon.signumpdf.pdf.PrintLayout.Pick.ODD to stringResource(R.string.print_odd),
+                        io.github.karlagathon.signumpdf.pdf.PrintLayout.Pick.EVEN to stringResource(R.string.print_even),
+                        io.github.karlagathon.signumpdf.pdf.PrintLayout.Pick.RANGE to stringResource(R.string.print_range)).forEach { (p, l) ->
+                        io.github.karlagathon.signumpdf.ui.scan.SaveChip(l, pick == p, tag = "wm_pick_${p.name.lowercase()}") { pick = p }
+                    }
+                }
+                if (pick == io.github.karlagathon.signumpdf.pdf.PrintLayout.Pick.RANGE)
+                    STextField(range, { range = it }, stringResource(R.string.print_range_hint), isError = chosen == null)
                 Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     listOf("DejaVuSans" to "Sans", "DejaVuSans-Bold" to "Sans Bold", "DejaVuSerif" to "Serif", "DejaVuSerif-Bold" to "Serif Bold", "DejaVuSansMono" to "Mono")
                         .forEach { (f, l) -> SButton(l, { font = f }, selected = font == f) }

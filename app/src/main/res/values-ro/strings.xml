@@ -1628,4 +1628,7 @@
     <string name="split_selected">Doar cele alese</string>
     <string name="split_n_label">Pagini pe fișier</string>
     <string name="split_you_get">Vei obține:</string>
+    <string name="images_pick_title">Exportă imaginile</string>
+    <string name="images_save_png">Salvează PNG (%d)</string>
+    <string name="images_none">Acest PDF nu are imagini</string>
 </resources>

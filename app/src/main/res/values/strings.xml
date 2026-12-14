@@ -1629,4 +1629,7 @@
     <string name="split_selected">Chosen pages only</string>
     <string name="split_n_label">Pages per file</string>
     <string name="split_you_get">You will get:</string>
+    <string name="images_pick_title">Export images</string>
+    <string name="images_save_png">Save PNG (%d)</string>
+    <string name="images_none">This PDF has no pictures</string>
 </resources>

@@ -421,6 +421,13 @@ class DocActions(val st: WsState, val ctx: Context) {
     fun extractImages() {
         if (s.info?.canCopy != true) { st.dialog = Dlg.Restricted; return }
         if (!redactionGate()) return
+        // 1.3.7 beta.8 (redesign 1.17): first show the pictures, the user picks which ones become PNG files
+        st.dialog = Dlg.ImagePicker
+    }
+
+    fun extractImagesZip() {
+        if (s.info?.canCopy != true) { st.dialog = Dlg.Restricted; return }
+        if (!redactionGate()) return
         pendingZip = { uri ->
             App.launchBusy(App.str(R.string.exporting)) {
                 val n = withContext(Dispatchers.IO) {
@@ -561,10 +568,11 @@ class DocActions(val st: WsState, val ctx: Context) {
         }
     }
 
-    fun watermark(text: String, opacity: Float, size: Float, angle: Float, color: Int, font: String, image: File?, imageFrac: Float) {
+    fun watermark(text: String, opacity: Float, size: Float, angle: Float, color: Int, font: String, image: File?, imageFrac: Float,
+                  pages: Collection<Int>? = null) {
         App.launchBusy(App.str(R.string.applying)) {
             val bmp = image?.let { withContext(Dispatchers.IO) { PdfTools.loadBitmapOriented(it.absolutePath, 2000) } }
-            s.commitNative { a, b -> PdfTools.watermark(a, b, text, opacity, size, angle, null, color = color, fontName = font, image = bmp, imageWidthFrac = imageFrac) }
+            s.commitNative { a, b -> PdfTools.watermark(a, b, text, opacity, size, angle, pages, color = color, fontName = font, image = bmp, imageWidthFrac = imageFrac) }
         }
     }
 

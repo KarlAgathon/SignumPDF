@@ -1628,4 +1628,7 @@
     <string name="split_selected">Tylko wybrane</string>
     <string name="split_n_label">Stron na plik</string>
     <string name="split_you_get">Otrzymasz:</string>
+    <string name="images_pick_title">Eksportuj obrazy</string>
+    <string name="images_save_png">Zapisz PNG (%d)</string>
+    <string name="images_none">Ten PDF nie zawiera obrazów</string>
 </resources>

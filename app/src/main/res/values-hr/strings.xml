@@ -1628,4 +1628,7 @@
     <string name="split_selected">Samo odabrane</string>
     <string name="split_n_label">Stranica po datoteci</string>
     <string name="split_you_get">Dobit ćeš:</string>
+    <string name="images_pick_title">Izvoz slika</string>
+    <string name="images_save_png">Spremi PNG (%d)</string>
+    <string name="images_none">Ovaj PDF nema slika</string>
 </resources>

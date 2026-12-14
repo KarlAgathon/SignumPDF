@@ -1628,4 +1628,7 @@
     <string name="split_selected">Только выбранные</string>
     <string name="split_n_label">Страниц в файле</string>
     <string name="split_you_get">Вы получите:</string>
+    <string name="images_pick_title">Экспорт изображений</string>
+    <string name="images_save_png">Сохранить PNG (%d)</string>
+    <string name="images_none">В этом PDF нет изображений</string>
 </resources>
