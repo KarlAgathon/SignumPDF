@@ -41,7 +41,12 @@ internal object Diagnostics {
         // 1.2.10 build 29: ID back side — counts only (no images, no text)
         REAR_SAME_SIDE, REAR_OTHER_SIDE, REAR_UNSURE, REAR_CAPTURED, REAR_SKIPPED,
         // 1.3.7 beta: green -> capture request latency (buckets) and blocked second requests
-        READY_TO_REQUEST_UNDER_50MS, READY_TO_REQUEST_50_TO_150MS, READY_TO_REQUEST_OVER_150MS, DUPLICATE_REQUEST_BLOCKED }
+        READY_TO_REQUEST_UNDER_50MS, READY_TO_REQUEST_50_TO_150MS, READY_TO_REQUEST_OVER_150MS, DUPLICATE_REQUEST_BLOCKED,
+        // 1.3.7 beta.19 (owner 14.12.2026: "which model tries and cannot"): every detector on the full photo, the
+        // source of the crop and the look — counts only, no images
+        FAIRSCAN_MASK_USED, FAIRSCAN_MISSING, OPENCV_FOUND, OPENCV_AMBIGUOUS, OPENCV_NOTHING,
+        YOLO_TRIED, YOLO_USED, YOLO_NO_RESULT, CROP_FROM_PHOTO, CROP_FROM_LIVE_OUTLINE, CROP_NONE, CROP_UNCERTAIN,
+        LOOK_COLOUR_KEPT, LOOK_BW }
     enum class Route { HOME, TOOLS, SETTINGS, SCAN, WORKSPACE, PAGES, READ, CONVERT, FILE_TOOL, OTHER }
     enum class Outcome { SUCCESS, FAILURE, CANCELLED, UNSUPPORTED, INTERRUPTED }
     enum class Coverage(val hours: Int) { CURRENT(0), DAY(24), WEEK(168) }
@@ -238,6 +243,9 @@ internal object Diagnostics {
 
     private var scanStart: Pair<Long, Long>? = null
     private var returnedScan: Triple<Long, Long, Outcome>? = null
+
+    /** beta.19: this session's scanner counts, for the Scanner card in Diagnostics */
+    fun scanCounts(): Map<ScanEvent, Long> = session?.scanEvents?.let { a -> ScanEvent.entries.associateWith { a[it.ordinal] }.filterValues { it > 0 } } ?: emptyMap()
 
     fun scanEvent(event: ScanEvent) {
         if (enabled) session?.scanEvents?.let { it[event.ordinal]++ }

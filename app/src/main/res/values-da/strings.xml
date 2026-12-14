@@ -1693,4 +1693,12 @@
     <string name="upd_step_security">Sikkerhed</string>
     <string name="upd_step_install">Installér</string>
     <string name="upd_speed">%1$d %% · %2$s/s · %3$s tilbage</string>
+    <string name="diag_sc_title">Scanner (denne session)</string>
+    <string name="diag_sc_legend">✓ lykkedes · ? usikker · ✗ fejlede eller mangler</string>
+    <string name="diag_sc_fairscan">Sidekontur-AI (FairScan)</string>
+    <string name="diag_sc_opencv">Kantfinder (OpenCV)</string>
+    <string name="diag_sc_yolo">Dokument-AI (YOLO)</string>
+    <string name="diag_sc_crop">Beskæring</string>
+    <string name="diag_sc_empty">Ingen scanninger endnu i denne session.</string>
+    <string name="diag_sc_detail">Beskæring fra fotoet %1$d, fra kamerakonturen %2$d · automatiske billeder %3$d, manuelle %4$d, afviste %5$d · i farve %6$d, sort-hvid %7$d</string>
 </resources>

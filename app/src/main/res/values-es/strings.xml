@@ -1693,4 +1693,12 @@
     <string name="upd_step_security">Seguridad</string>
     <string name="upd_step_install">Instalar</string>
     <string name="upd_speed">%1$d %% · %2$s/s · quedan %3$s</string>
+    <string name="diag_sc_title">Escáner (esta sesión)</string>
+    <string name="diag_sc_legend">✓ funcionó · ? dudoso · ✗ falló o falta</string>
+    <string name="diag_sc_fairscan">IA de contorno de página (FairScan)</string>
+    <string name="diag_sc_opencv">Detector de bordes (OpenCV)</string>
+    <string name="diag_sc_yolo">IA de documento (YOLO)</string>
+    <string name="diag_sc_crop">Recorte</string>
+    <string name="diag_sc_empty">Aún no hay escaneos en esta sesión.</string>
+    <string name="diag_sc_detail">Recorte de la foto %1$d, del contorno de la cámara %2$d · capturas automáticas %3$d, manuales %4$d, rechazadas %5$d · en color %6$d, blanco y negro %7$d</string>
 </resources>

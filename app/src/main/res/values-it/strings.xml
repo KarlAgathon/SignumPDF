@@ -1693,4 +1693,12 @@
     <string name="upd_step_security">Sicurezza</string>
     <string name="upd_step_install">Installa</string>
     <string name="upd_speed">%1$d %% · %2$s/s · mancano %3$s</string>
+    <string name="diag_sc_title">Scanner (questa sessione)</string>
+    <string name="diag_sc_legend">✓ riuscito · ? incerto · ✗ fallito o mancante</string>
+    <string name="diag_sc_fairscan">IA contorno pagina (FairScan)</string>
+    <string name="diag_sc_opencv">Ricerca bordi (OpenCV)</string>
+    <string name="diag_sc_yolo">IA documento (YOLO)</string>
+    <string name="diag_sc_crop">Ritaglio</string>
+    <string name="diag_sc_empty">Ancora nessuna scansione in questa sessione.</string>
+    <string name="diag_sc_detail">Ritaglio dalla foto %1$d, dal contorno della fotocamera %2$d · scatti automatici %3$d, manuali %4$d, scartati %5$d · a colori %6$d, bianco e nero %7$d</string>
 </resources>

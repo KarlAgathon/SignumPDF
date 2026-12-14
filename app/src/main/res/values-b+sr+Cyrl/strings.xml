@@ -1693,4 +1693,12 @@
     <string name="upd_step_security">Безбједност</string>
     <string name="upd_step_install">Инсталација</string>
     <string name="upd_speed">%1$d %% · %2$s/s · још %3$s</string>
+    <string name="diag_sc_title">Скенер (ова сесија)</string>
+    <string name="diag_sc_legend">✓ успјело · ? несигурно · ✗ није успјело или недостаје</string>
+    <string name="diag_sc_fairscan">AI за обрис странице (FairScan)</string>
+    <string name="diag_sc_opencv">Тражење ивица (OpenCV)</string>
+    <string name="diag_sc_yolo">AI за документ (YOLO)</string>
+    <string name="diag_sc_crop">Изрезивање</string>
+    <string name="diag_sc_empty">Још нема скенирања у овој сесији.</string>
+    <string name="diag_sc_detail">Изрез из слике %1$d, из обриса камере %2$d · аутоматских снимака %3$d, ручних %4$d, одбијених %5$d · у боји %6$d, црно-бијело %7$d</string>
 </resources>

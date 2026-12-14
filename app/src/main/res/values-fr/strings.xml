@@ -1693,4 +1693,12 @@
     <string name="upd_step_security">Sécurité</string>
     <string name="upd_step_install">Installer</string>
     <string name="upd_speed">%1$d %% · %2$s/s · encore %3$s</string>
+    <string name="diag_sc_title">Scanner (cette session)</string>
+    <string name="diag_sc_legend">✓ réussi · ? incertain · ✗ échec ou absent</string>
+    <string name="diag_sc_fairscan">IA de contour de page (FairScan)</string>
+    <string name="diag_sc_opencv">Détecteur de bords (OpenCV)</string>
+    <string name="diag_sc_yolo">IA de document (YOLO)</string>
+    <string name="diag_sc_crop">Recadrage</string>
+    <string name="diag_sc_empty">Pas encore de numérisation dans cette session.</string>
+    <string name="diag_sc_detail">Recadrage depuis la photo %1$d, depuis le contour de la caméra %2$d · prises automatiques %3$d, manuelles %4$d, refusées %5$d · en couleur %6$d, noir et blanc %7$d</string>
 </resources>

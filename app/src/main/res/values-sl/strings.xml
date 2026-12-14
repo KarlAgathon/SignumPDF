@@ -1693,4 +1693,12 @@
     <string name="upd_step_security">Varnost</string>
     <string name="upd_step_install">Namestitev</string>
     <string name="upd_speed">%1$d %% · %2$s/s · še %3$s</string>
+    <string name="diag_sc_title">Optični bralnik (ta seja)</string>
+    <string name="diag_sc_legend">✓ uspelo · ? negotovo · ✗ ni uspelo ali manjka</string>
+    <string name="diag_sc_fairscan">UI za obris strani (FairScan)</string>
+    <string name="diag_sc_opencv">Iskanje robov (OpenCV)</string>
+    <string name="diag_sc_yolo">UI za dokument (YOLO)</string>
+    <string name="diag_sc_crop">Obrezovanje</string>
+    <string name="diag_sc_empty">V tej seji še ni skenov.</string>
+    <string name="diag_sc_detail">Obrez iz fotografije %1$d, iz obrisa kamere %2$d · samodejnih posnetkov %3$d, ročnih %4$d, zavrnjenih %5$d · barvno %6$d, črno-belo %7$d</string>
 </resources>

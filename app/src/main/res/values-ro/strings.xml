@@ -1693,4 +1693,12 @@
     <string name="upd_step_security">Securitate</string>
     <string name="upd_step_install">Instalare</string>
     <string name="upd_speed">%1$d %% · %2$s/s · mai rămân %3$s</string>
+    <string name="diag_sc_title">Scaner (această sesiune)</string>
+    <string name="diag_sc_legend">✓ a reușit · ? nesigur · ✗ a eșuat sau lipsește</string>
+    <string name="diag_sc_fairscan">IA pentru conturul paginii (FairScan)</string>
+    <string name="diag_sc_opencv">Detector de margini (OpenCV)</string>
+    <string name="diag_sc_yolo">IA pentru documente (YOLO)</string>
+    <string name="diag_sc_crop">Decupare</string>
+    <string name="diag_sc_empty">Încă nu există scanări în această sesiune.</string>
+    <string name="diag_sc_detail">Decupare din fotografie %1$d, din conturul camerei %2$d · capturi automate %3$d, manuale %4$d, respinse %5$d · color %6$d, alb-negru %7$d</string>
 </resources>

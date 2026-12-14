@@ -1693,4 +1693,12 @@
     <string name="upd_step_security">Güvenlik</string>
     <string name="upd_step_install">Kurulum</string>
     <string name="upd_speed">%%%1$d · %2$s/sn · kalan %3$s</string>
+    <string name="diag_sc_title">Tarayıcı (bu oturum)</string>
+    <string name="diag_sc_legend">✓ başarılı · ? emin değil · ✗ başarısız veya yok</string>
+    <string name="diag_sc_fairscan">Sayfa çerçevesi yapay zekâsı (FairScan)</string>
+    <string name="diag_sc_opencv">Kenar bulucu (OpenCV)</string>
+    <string name="diag_sc_yolo">Belge yapay zekâsı (YOLO)</string>
+    <string name="diag_sc_crop">Kırpma</string>
+    <string name="diag_sc_empty">Bu oturumda henüz tarama yok.</string>
+    <string name="diag_sc_detail">Fotoğraftan kırpma %1$d, kamera çerçevesinden %2$d · otomatik çekim %3$d, elle %4$d, reddedilen %5$d · renkli %6$d, siyah beyaz %7$d</string>
 </resources>

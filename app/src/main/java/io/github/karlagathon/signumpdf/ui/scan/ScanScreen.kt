@@ -165,11 +165,21 @@ private fun detectCapturedPage(file: File, kind: ScanKind, fairScan: io.github.k
             if (minOf(sample.width, sample.height) <= 16) return last
             val pixels = IntArray(sample.width * sample.height)
             sample.getPixels(pixels, 0, sample.width, 0, 0, sample.width, sample.height)
-            val detected = OpenCvScanner.analyze(QuadDetector.luminance(pixels), sample.width, sample.height, pixels, profile, fairScan?.mask(pixels, sample.width, sample.height))
+            val mask = fairScan?.mask(pixels, sample.width, sample.height)
+            if (maxSide == 2400) Diagnostics.scanEvent(if (mask != null) Diagnostics.ScanEvent.FAIRSCAN_MASK_USED else Diagnostics.ScanEvent.FAIRSCAN_MISSING)
+            val detected = OpenCvScanner.analyze(QuadDetector.luminance(pixels), sample.width, sample.height, pixels, profile, mask)
+            Diagnostics.scanEvent(when {
+                detected.corners == null -> Diagnostics.ScanEvent.OPENCV_NOTHING
+                detected.ambiguous -> Diagnostics.ScanEvent.OPENCV_AMBIGUOUS
+                else -> Diagnostics.ScanEvent.OPENCV_FOUND
+            })
             if (detected.corners != null && !detected.ambiguous && !detected.reviewOuterBoundary) return detected
             if (!attemptedYolo) {
                 attemptedYolo = true
-                YoloDocumentModel.refine(App.appCtx, sample, profile, fairScan)
+                Diagnostics.scanEvent(Diagnostics.ScanEvent.YOLO_TRIED)
+                val yolo = YoloDocumentModel.refine(App.appCtx, sample, profile, fairScan)
+                Diagnostics.scanEvent(if (yolo?.corners != null) Diagnostics.ScanEvent.YOLO_USED else Diagnostics.ScanEvent.YOLO_NO_RESULT)
+                yolo
                     ?.takeIf { proposed ->
                         val initial = detected.corners
                         val outside = proposed.corners
@@ -807,6 +817,12 @@ fun ScanScreen() {
                         val uncertain = choice.uncertain || (choice.source == "live" && supportedSides < 3) ||
                             (photo.reviewOuterBoundary &&
                                 !io.github.karlagathon.signumpdf.scan.CropDecision.confirmedOuterBoundary(choice, live, supportedSides))
+                        Diagnostics.scanEvent(when {
+                            refined?.corners == null -> Diagnostics.ScanEvent.CROP_NONE
+                            choice.source == "live" -> Diagnostics.ScanEvent.CROP_FROM_LIVE_OUTLINE
+                            else -> Diagnostics.ScanEvent.CROP_FROM_PHOTO
+                        })
+                        if (uncertain) Diagnostics.scanEvent(Diagnostics.ScanEvent.CROP_UNCERTAIN)
                         photo to choice.copy(corners = refined?.corners, uncertain = uncertain)
                     }
                     val usableLive = cropChoice.source == "live" && !cropChoice.uncertain &&
@@ -866,7 +882,19 @@ fun ScanScreen() {
                         val source = ScanSession.newFile(ctx, "internal")
                         stagedFile = source
                         source.writeDurably { out -> jpeg.inputStream().use { input -> input.copyTo(out) } }
-                        ScanPage(source, crop = refined, filter = captureFilter, kind = kind, recipe = 1)
+                        // beta.19, owner rule 14.12.2026: a page with printed colour is always started in colour, even
+                        // when the start filter for its kind is a black-and-white look; only B&W pages get B&W
+                        val bwStart = captureFilter == ScanFilter.DOCUMENT_BW || captureFilter == ScanFilter.DOCUMENT_BW_EXPLICIT || captureFilter == ScanFilter.DOCUMENT_CLEAN || captureFilter == ScanFilter.BW
+                        val look = if (target == null && bwStart && runCatching {
+                                val small = PdfTools.loadBitmapOriented(source.path, 640) ?: return@runCatching false
+                                val flat = Perspective.warp(small, refined)
+                                try {
+                                    val px = IntArray(flat.width * flat.height).also { flat.getPixels(it, 0, flat.width, 0, 0, flat.width, flat.height) }
+                                    io.github.karlagathon.signumpdf.scan.ScanEnhance.hasPrintedColour(px)
+                                } finally { if (flat !== small) flat.recycle(); small.recycle() }
+                            }.getOrDefault(false)) ScanFilter.DOCUMENT_COLOR else captureFilter
+                        if (bwStart) Diagnostics.scanEvent(if (look == ScanFilter.DOCUMENT_COLOR) Diagnostics.ScanEvent.LOOK_COLOUR_KEPT else Diagnostics.ScanEvent.LOOK_BW)
+                        ScanPage(source, crop = refined, filter = look, kind = kind, recipe = 1)
                     }
                     if (blurry || !goodCapture || cropChoice.uncertain) softPages = softPages + accepted.file.absolutePath
                     val frontPath = backOf

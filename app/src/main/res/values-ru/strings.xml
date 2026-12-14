@@ -1693,4 +1693,12 @@
     <string name="upd_step_security">Безопасность</string>
     <string name="upd_step_install">Установка</string>
     <string name="upd_speed">%1$d %% · %2$s/с · осталось %3$s</string>
+    <string name="diag_sc_title">Сканер (этот сеанс)</string>
+    <string name="diag_sc_legend">✓ сработало · ? неуверенно · ✗ не сработало или нет</string>
+    <string name="diag_sc_fairscan">ИИ контура страницы (FairScan)</string>
+    <string name="diag_sc_opencv">Поиск краёв (OpenCV)</string>
+    <string name="diag_sc_yolo">ИИ документа (YOLO)</string>
+    <string name="diag_sc_crop">Обрезка</string>
+    <string name="diag_sc_empty">В этом сеансе ещё нет сканов.</string>
+    <string name="diag_sc_detail">Обрезка по фото %1$d, по контуру камеры %2$d · автоматических снимков %3$d, ручных %4$d, отклонено %5$d · в цвете %6$d, чёрно-белых %7$d</string>
 </resources>

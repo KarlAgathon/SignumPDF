@@ -1693,4 +1693,12 @@
     <string name="upd_step_security">Turvallisuus</string>
     <string name="upd_step_install">Asennus</string>
     <string name="upd_speed">%1$d %% · %2$s/s · %3$s jäljellä</string>
+    <string name="diag_sc_title">Skanneri (tämä istunto)</string>
+    <string name="diag_sc_legend">✓ onnistui · ? epävarma · ✗ epäonnistui tai puuttuu</string>
+    <string name="diag_sc_fairscan">Sivun ääriviiva-AI (FairScan)</string>
+    <string name="diag_sc_opencv">Reunojen etsintä (OpenCV)</string>
+    <string name="diag_sc_yolo">Asiakirja-AI (YOLO)</string>
+    <string name="diag_sc_crop">Rajaus</string>
+    <string name="diag_sc_empty">Tässä istunnossa ei vielä skannauksia.</string>
+    <string name="diag_sc_detail">Rajaus kuvasta %1$d, kameran ääriviivasta %2$d · automaattiset kuvat %3$d, käsin %4$d, hylätyt %5$d · värillisenä %6$d, mustavalkoisena %7$d</string>
 </resources>

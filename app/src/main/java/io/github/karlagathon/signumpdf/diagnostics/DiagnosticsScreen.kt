@@ -87,6 +87,36 @@ internal fun DiagnosticsScreen() {
                 }
             }
         }
+        // beta.19 (owner 14.12.2026): which detector worked, which was unsure and which failed — this session
+        run {
+            val n = remember(version) { Diagnostics.scanCounts() }
+            fun v(e: Diagnostics.ScanEvent) = n[e] ?: 0L
+            val E = Diagnostics.ScanEvent
+            val good = androidx.compose.ui.graphics.Color(0xFF2FA866); val warn = androidx.compose.ui.graphics.Color(0xFFE0A33B)
+            val bad = androidx.compose.ui.graphics.Color(0xFFE5484D)
+            Panel(Modifier.fillMaxWidth()) {
+                Text(stringResource(R.string.diag_sc_title), color = colors.text, style = androidx.compose.material3.MaterialTheme.typography.titleMedium)
+                Text(stringResource(R.string.diag_sc_legend), color = colors.text2, style = androidx.compose.material3.MaterialTheme.typography.bodySmall)
+                @Composable fun row(label: Int, ok: Long, unsure: Long, fail: Long) {
+                    Row(Modifier.fillMaxWidth().padding(top = 8.dp), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                        Text(stringResource(label), color = colors.text, modifier = Modifier.weight(1f))
+                        Text("✓ $ok", color = good, modifier = Modifier.padding(start = 8.dp))
+                        Text("? $unsure", color = warn, modifier = Modifier.padding(start = 8.dp))
+                        Text("✗ $fail", color = bad, modifier = Modifier.padding(start = 8.dp))
+                    }
+                }
+                if (n.isEmpty()) Text(stringResource(R.string.diag_sc_empty), color = colors.muted, modifier = Modifier.padding(top = 8.dp))
+                else {
+                    row(R.string.diag_sc_fairscan, v(E.FAIRSCAN_MASK_USED), 0, v(E.FAIRSCAN_MISSING))
+                    row(R.string.diag_sc_opencv, v(E.OPENCV_FOUND), v(E.OPENCV_AMBIGUOUS), v(E.OPENCV_NOTHING))
+                    row(R.string.diag_sc_yolo, v(E.YOLO_USED), v(E.YOLO_TRIED) - v(E.YOLO_USED) - v(E.YOLO_NO_RESULT), v(E.YOLO_NO_RESULT))
+                    row(R.string.diag_sc_crop, v(E.CROP_FROM_PHOTO) + v(E.CROP_FROM_LIVE_OUTLINE), v(E.CROP_UNCERTAIN), v(E.CROP_NONE))
+                    Text(stringResource(R.string.diag_sc_detail, v(E.CROP_FROM_PHOTO), v(E.CROP_FROM_LIVE_OUTLINE), v(E.AUTOMATIC_ATTEMPT),
+                        v(E.MANUAL_ATTEMPT), v(E.QUALITY_REJECTED), v(E.LOOK_COLOUR_KEPT), v(E.LOOK_BW)),
+                        color = colors.text2, style = androidx.compose.material3.MaterialTheme.typography.bodySmall, modifier = Modifier.padding(top = 10.dp))
+                }
+            }
+        }
         SButton(stringResource(R.string.diag_full), { create(false) }, Modifier.fillMaxWidth())
         SButton(stringResource(R.string.diag_crash), { create(true) }, Modifier.fillMaxWidth(), enabled = status?.hasCrash == true)
         if (status?.hasCrash != true) Hint(stringResource(R.string.diag_no_crash))

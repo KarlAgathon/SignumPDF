@@ -1693,4 +1693,12 @@
     <string name="upd_step_security">Sicherheit</string>
     <string name="upd_step_install">Installieren</string>
     <string name="upd_speed">%1$d %% · %2$s/s · noch %3$s</string>
+    <string name="diag_sc_title">Scanner (diese Sitzung)</string>
+    <string name="diag_sc_legend">✓ hat geklappt · ? unsicher · ✗ fehlgeschlagen oder fehlt</string>
+    <string name="diag_sc_fairscan">Seitenumriss-KI (FairScan)</string>
+    <string name="diag_sc_opencv">Kantensuche (OpenCV)</string>
+    <string name="diag_sc_yolo">Dokument-KI (YOLO)</string>
+    <string name="diag_sc_crop">Zuschnitt</string>
+    <string name="diag_sc_empty">In dieser Sitzung noch keine Scans.</string>
+    <string name="diag_sc_detail">Zuschnitt aus dem Foto %1$d, aus dem Kamera-Umriss %2$d · automatische Aufnahmen %3$d, manuelle %4$d, verworfen %5$d · in Farbe %6$d, schwarzweiß %7$d</string>
 </resources>

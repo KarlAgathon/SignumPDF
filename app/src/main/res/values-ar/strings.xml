@@ -1693,4 +1693,12 @@
     <string name="upd_step_security">أمان</string>
     <string name="upd_step_install">تثبيت</string>
     <string name="upd_speed">%1$d %% · %2$s/ث · متبقٍ %3$s</string>
+    <string name="diag_sc_title">الماسح (هذه الجلسة)</string>
+    <string name="diag_sc_legend">✓ نجح · ? غير مؤكد · ✗ فشل أو غير متوفر</string>
+    <string name="diag_sc_fairscan">ذكاء حدود الصفحة (FairScan)</string>
+    <string name="diag_sc_opencv">كاشف الحواف (OpenCV)</string>
+    <string name="diag_sc_yolo">ذكاء المستند (YOLO)</string>
+    <string name="diag_sc_crop">القص</string>
+    <string name="diag_sc_empty">لا توجد عمليات مسح في هذه الجلسة بعد.</string>
+    <string name="diag_sc_detail">قص من الصورة %1$d، من إطار الكاميرا %2$d · لقطات تلقائية %3$d، يدوية %4$d، مرفوضة %5$d · ملونة %6$d، أبيض وأسود %7$d</string>
 </resources>

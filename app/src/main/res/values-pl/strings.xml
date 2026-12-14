@@ -1693,4 +1693,12 @@
     <string name="upd_step_security">Bezpieczeństwo</string>
     <string name="upd_step_install">Instalacja</string>
     <string name="upd_speed">%1$d %% · %2$s/s · zostało %3$s</string>
+    <string name="diag_sc_title">Skaner (ta sesja)</string>
+    <string name="diag_sc_legend">✓ udało się · ? niepewne · ✗ nie udało się lub brak</string>
+    <string name="diag_sc_fairscan">AI konturu strony (FairScan)</string>
+    <string name="diag_sc_opencv">Wykrywanie krawędzi (OpenCV)</string>
+    <string name="diag_sc_yolo">AI dokumentu (YOLO)</string>
+    <string name="diag_sc_crop">Kadrowanie</string>
+    <string name="diag_sc_empty">W tej sesji nie było jeszcze skanów.</string>
+    <string name="diag_sc_detail">Kadr ze zdjęcia %1$d, z konturu aparatu %2$d · zdjęcia automatyczne %3$d, ręczne %4$d, odrzucone %5$d · w kolorze %6$d, czarno-białe %7$d</string>
 </resources>
