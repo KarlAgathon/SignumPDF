@@ -926,7 +926,20 @@ fun ScanScreen() {
                                 } finally { if (flat !== small) flat.recycle(); small.recycle() }
                             }.getOrDefault(false)) ScanFilter.DOCUMENT_COLOR else captureFilter
                         if (bwStart) Diagnostics.scanEvent(if (look == ScanFilter.DOCUMENT_COLOR) Diagnostics.ScanEvent.LOOK_COLOUR_KEPT else Diagnostics.ScanEvent.LOOK_BW)
-                        ScanPage(source, crop = refined, filter = look, kind = kind, recipe = 1)
+                        // beta.22 (owner 14.12.2026, health card scanned in Document mode came out posterised): a card-shaped
+                        // outline (ID-1 ratio) in Document mode is a card, not paper — it keeps the natural Auto look
+                        // (photo-like, auto levels) instead of a document filter
+                        val cardShaped = kind == ScanKind.DOCUMENT && target == null && !refined.contentEquals(Perspective.FULL) && runCatching {
+                            val o = android.graphics.BitmapFactory.Options().apply { inJustDecodeBounds = true }
+                            android.graphics.BitmapFactory.decodeFile(source.path, o)
+                            val exif = runCatching { androidx.exifinterface.media.ExifInterface(source.path).rotationDegrees }.getOrDefault(0)
+                            val iw = if (exif % 180 == 0) o.outWidth else o.outHeight; val ih = if (exif % 180 == 0) o.outHeight else o.outWidth
+                            fun d(a: Int, b: Int) = kotlin.math.hypot(((refined[a * 2] - refined[b * 2]) * iw).toDouble(), ((refined[a * 2 + 1] - refined[b * 2 + 1]) * ih).toDouble())
+                            val wq = (d(0, 1) + d(3, 2)) / 2; val hq = (d(0, 3) + d(1, 2)) / 2
+                            val ratio = maxOf(wq, hq) / minOf(wq, hq).coerceAtLeast(1.0)
+                            ratio in 1.48..1.75
+                        }.getOrDefault(false)
+                        ScanPage(source, crop = refined, filter = if (cardShaped) ScanFilter.AUTO else look, kind = kind, recipe = 1)
                     }
                     if (blurry || !goodCapture || cropChoice.uncertain) softPages = softPages + accepted.file.absolutePath
                     val frontPath = backOf
