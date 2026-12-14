@@ -257,7 +257,8 @@ jobs:
   # Instrumented smoke tests + real screenshots on an emulator, using the same release-signed build type.
   emulator:
     needs: build
-    if: always() && needs.build.result != 'cancelled' && needs.build.outputs.apk != '' && (github.event_name != 'workflow_dispatch' || inputs.emulator)
+    # beta-* (owner-only betas): no emulator run on push, the owner tests on his phone; run it by hand if needed
+    if: always() && needs.build.result != 'cancelled' && needs.build.outputs.apk != '' && (github.event_name != 'workflow_dispatch' || inputs.emulator) && (github.event_name == 'workflow_dispatch' || !startsWith(github.ref_name, 'beta-'))
     runs-on: ${{ (github.event_name == 'workflow_dispatch' && inputs.runner == 'github') && 'ubuntu-latest' || fromJSON('["self-hosted","signum"]') }}
     timeout-minutes: 90
     steps:
@@ -510,23 +511,27 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          TAG="delivery-${{ github.ref_name }}-ci${{ github.run_number }}"
-          APK="checked/${{ needs.build.outputs.apk }}"
-          if command -v gh >/dev/null 2>&1; then
-            gh release create "$TAG" --repo "${{ github.repository }}" --draft --target "${{ github.sha }}" \
-              --title "BETA for owner only - run ${{ github.run_number }}" \
-              --notes "Private beta for the owner's device test. Not Stable, not in the update channel." \
-              "$APK" checked/SHA256SUMS.txt
-          else
-            API="https://api.github.com/repos/${{ github.repository }}/releases"
-            ID=$(curl -fsS -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" "$API" \
-              -d "{\"tag_name\":\"$TAG\",\"target_commitish\":\"${{ github.sha }}\",\"name\":\"BETA for owner only - run ${{ github.run_number }}\",\"draft\":true,\"body\":\"Private beta for the owner. Not Stable, not in the update channel.\"}" \
-              | python -c "import sys,json;print(json.load(sys.stdin)['id'])")
-            for f in "$APK" checked/SHA256SUMS.txt; do
-              curl -fsS -H "Authorization: Bearer $GH_TOKEN" -H "Content-Type: application/octet-stream" \
-                --data-binary @"$f" "https://uploads.github.com/repos/${{ github.repository }}/releases/$ID/assets?name=$(basename "$f")" >/dev/null
-            done
-          fi
+          ls -l checked
+          python - "${{ github.repository }}" "delivery-${{ github.ref_name }}-ci${{ github.run_number }}" "${{ github.sha }}" \
+            "checked/${{ needs.build.outputs.apk }}" checked/SHA256SUMS.txt <<'PY'
+          import json, os, sys, urllib.request
+          repo, tag, sha, *files = sys.argv[1:]
+          tok = os.environ["GH_TOKEN"]
+          def call(url, data, ctype):
+              r = urllib.request.Request(url, data=data, method="POST", headers={
+                  "Authorization": "Bearer " + tok, "Accept": "application/vnd.github+json", "Content-Type": ctype})
+              with urllib.request.urlopen(r, timeout=600) as resp:
+                  return json.load(resp)
+          rel = call(f"https://api.github.com/repos/{repo}/releases", json.dumps({
+              "tag_name": tag, "target_commitish": sha, "draft": True,
+              "name": "BETA for owner only - " + tag,
+              "body": "Private beta for the owner's device test. Not Stable, not in the update channel."}).encode(), "application/json")
+          for f in files:
+              with open(f, "rb") as fh:
+                  a = call(f"https://uploads.github.com/repos/{repo}/releases/{rel['id']}/assets?name={os.path.basename(f)}",
+                           fh.read(), "application/octet-stream")
+              print("uploaded", a["name"], a["size"])
+          PY
 
   # Keep a single installable file for private delivery after the device tests succeed.
   private-test-apk:
