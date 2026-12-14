@@ -109,6 +109,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.material.icons.outlined.Add
+import androidx.compose.material.icons.outlined.Description
+import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.Modifier
@@ -1113,16 +1116,32 @@ fun WorkspaceScreen(scr: Screen.Workspace, st: WsState) {
             }
             HorizontalDivider(color = c.separator)
 
-            if (tabs.size > 1) Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState())) {
+            // beta.28 (owner: "the redacted copy looks so outdated" — the tabs showed only a check): open documents as
+            // slim pills with a file icon and the name; the open one is white, "+" opens another document
+            if (tabs.size > 1) Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 10.dp, vertical = 6.dp),
+                horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
                 tabs.forEach { tab ->
                     Sessions.get(tab.sessionId)?.let { document ->
                         val sameName = tabs.filter { Sessions.get(it.sessionId)?.name == document.name }.sortedBy { it.sessionId }
                         val suffix = if (sameName.size > 1) " (${sameName.indexOf(tab) + 1})" else ""
-                        SButton(document.name + suffix + if (document.dirty) " •" else "",
-                            { App.focusWorkspace(document.id) }, enabled = canSwitch, selected = document.id == s.id)
+                        val on = document.id == s.id
+                        Row(Modifier.heightIn(min = 40.dp).clip(RoundedCornerShape(20.dp))
+                            .background(if (on) Color.White else c.surface)
+                            .clickable(enabled = canSwitch) { App.focusWorkspace(document.id) }
+                            .semantics { selected = on }.testTag("doc_tab").padding(horizontal = 12.dp, vertical = 8.dp),
+                            verticalAlignment = Alignment.CenterVertically) {
+                            Icon(Icons.Outlined.Description, null, tint = if (on) Color(0xFFB4232A) else c.text2, modifier = Modifier.size(18.dp))
+                            Text(document.name + suffix, color = if (on) Color(0xFF111111) else c.text, fontSize = 14.sp, maxLines = 1,
+                                overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+                                modifier = Modifier.padding(start = 6.dp).widthIn(max = 180.dp))
+                            if (document.dirty) Box(Modifier.padding(start = 6.dp).size(7.dp).clip(CircleShape).background(c.accent))
+                        }
                     }
                 }
-                SButton(stringResource(R.string.open_another_document), { openTab.launch(arrayOf("application/pdf")) }, enabled = canSwitch)
+                Box(Modifier.size(40.dp).clip(CircleShape).background(c.surface).clickable(enabled = canSwitch) { openTab.launch(arrayOf("application/pdf")) }
+                    .semantics { contentDescription = App.str(R.string.open_another_document) }.testTag("doc_tab_add"), contentAlignment = Alignment.Center) {
+                    Icon(Icons.Outlined.Add, null, tint = c.accent)
+                }
             }
             if (st.searchHits.isNotEmpty()) {
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {

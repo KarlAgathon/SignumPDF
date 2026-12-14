@@ -292,7 +292,10 @@ fun SButton(
         }
         // 1.2.7: with large system text a word never breaks in the middle ("Prov-idna"): it gets a little smaller
         androidx.compose.runtime.CompositionLocalProvider(androidx.compose.material3.LocalTextStyle provides MaterialTheme.typography.labelLarge) {
-            AdaptiveLabel(text, tint, Modifier.weight(1f, fill = false), maxSp = MaterialTheme.typography.labelLarge.fontSize.value, minSp = 10f)
+            // beta.28 (owner screenshots: buttons in a scrolling row showed only the check, no text): no weight here —
+            // in a horizontally scrolling row the width is unbounded and a weighted label got zero width. A Row gives
+            // an unweighted child the space that is left anyway.
+            AdaptiveLabel(text, tint, Modifier.widthIn(max = 360.dp), maxSp = MaterialTheme.typography.labelLarge.fontSize.value, minSp = 10f)
         }
     }
 }
