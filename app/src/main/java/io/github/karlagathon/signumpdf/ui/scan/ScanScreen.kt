@@ -307,13 +307,46 @@ internal fun renderScanPage(page: ScanPage, maxSide: Int = Int.MAX_VALUE, compos
 private fun renderCardSide(side: ScanPage, maxSide: Int): ScanRender? {
     val result = renderScanPage(side, maxSide, composeCard = false) ?: return null
     val bitmap = result.bitmap
-    return if (side.rotation == 0 && bitmap.height > bitmap.width) {
+    val turned = if (side.rotation == 0 && bitmap.height > bitmap.width) {
         val rotated = try {
             Bitmap.createBitmap(bitmap, 0, 0, bitmap.width, bitmap.height,
                 android.graphics.Matrix().apply { postRotate(90f) }, true)
         } finally { bitmap.recycle() }
         result.copy(bitmap = rotated)
     } else result
+    return result.copy(bitmap = finishCard(turned.bitmap), binary = turned.binary)
+}
+
+/**
+ * beta.16 (owner test 14.12.2026, driving licence on a black laptop): a thin black strip stayed on one side of the
+ * back, the back came out 3.5 % too wide (tilted shot) and the round card corners showed the black background.
+ * Now every card side: (1) loses a dark outside strip, also with the Original look, (2) gets the real ID-1 shape
+ * 85.6 x 54 mm when it is within 10 % of it, (3) has its round corners (r = 3.18 mm) made transparent.
+ */
+private fun finishCard(input: Bitmap): Bitmap {
+    var bmp = input
+    runCatching { OpenCvScanner.cleanExterior(bmp) }.getOrNull()?.let { if (it !== bmp) { bmp.recycle(); bmp = it } }
+    val card = 85.6f / 53.98f
+    val ratio = bmp.width.toFloat() / bmp.height
+    val target = if (ratio >= 1f) card else 1f / card
+    if (kotlin.math.abs(ratio / target - 1f) in 0.004f..0.10f) {
+        val w = bmp.width; val h = (w / target).roundToInt().coerceAtLeast(2)
+        val fixed = Bitmap.createScaledBitmap(bmp, w, h, true)
+        if (fixed !== bmp) { bmp.recycle(); bmp = fixed }
+    }
+    val out = if (bmp.isMutable && bmp.config == Bitmap.Config.ARGB_8888) bmp
+        else bmp.copy(Bitmap.Config.ARGB_8888, true).also { bmp.recycle() }
+    out.setHasAlpha(true)
+    val r = 3.18f / 85.6f * maxOf(out.width, out.height)
+    val clear = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
+        xfermode = android.graphics.PorterDuffXfermode(android.graphics.PorterDuff.Mode.CLEAR)
+    }
+    val outside = android.graphics.Path().apply {
+        fillType = android.graphics.Path.FillType.INVERSE_WINDING
+        addRoundRect(android.graphics.RectF(0f, 0f, out.width.toFloat(), out.height.toFloat()), r, r, android.graphics.Path.Direction.CW)
+    }
+    android.graphics.Canvas(out).drawPath(outside, clear)
+    return out
 }
 
 /**
