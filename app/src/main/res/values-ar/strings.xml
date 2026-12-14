@@ -1585,4 +1585,19 @@
     <string name="palette_dock_top">نقل القائمة إلى الحافة العلوية</string>
     <string name="palette_dock_bottom">نقل القائمة إلى الحافة السفلية</string>
     <string name="palette_format">التنسيق</string>
+    <string name="scan_fmt_pdf">PDF</string>
+    <string name="scan_fmt_jpg">صورة JPG</string>
+    <string name="scan_fmt_png">صورة PNG</string>
+    <string name="scan_fmt_word">Word</string>
+    <string name="scan_fmt_ppt">PowerPoint</string>
+    <string name="scan_save_as">حفظ باسم</string>
+    <string name="scan_save_size">الحجم</string>
+    <string name="scan_size_full">جودة كاملة</string>
+    <string name="scan_size_small">ملف أصغر</string>
+    <string name="scan_save_pw">الحماية بكلمة مرور</string>
+    <string name="scan_save_pw_sub">يتطلب فتح ملف PDF كلمة المرور</string>
+    <string name="scan_save_images_note">تُحفظ كل صفحة كصورة مستقلة</string>
+    <string name="scan_save_office_note">الصفحات كصور، دون التعرف على النص</string>
+    <string name="scan_saved_title">تم الحفظ</string>
+    <string name="scan_save_btn">حفظ</string>
 </resources>

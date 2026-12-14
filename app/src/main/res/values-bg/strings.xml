@@ -1585,4 +1585,19 @@
     <string name="palette_dock_top">Менюто до горния край</string>
     <string name="palette_dock_bottom">Менюто до долния край</string>
     <string name="palette_format">Форматиране</string>
+    <string name="scan_fmt_pdf">PDF</string>
+    <string name="scan_fmt_jpg">JPG изображение</string>
+    <string name="scan_fmt_png">PNG изображение</string>
+    <string name="scan_fmt_word">Word</string>
+    <string name="scan_fmt_ppt">PowerPoint</string>
+    <string name="scan_save_as">Запази като</string>
+    <string name="scan_save_size">Размер</string>
+    <string name="scan_size_full">Пълно качество</string>
+    <string name="scan_size_small">По-малък файл</string>
+    <string name="scan_save_pw">Защита с парола</string>
+    <string name="scan_save_pw_sub">За отваряне на PDF е нужна паролата</string>
+    <string name="scan_save_images_note">Всяка страница се запазва като отделно изображение</string>
+    <string name="scan_save_office_note">Страници като изображения, без разпознаване на текст</string>
+    <string name="scan_saved_title">Запазено</string>
+    <string name="scan_save_btn">Запази</string>
 </resources>

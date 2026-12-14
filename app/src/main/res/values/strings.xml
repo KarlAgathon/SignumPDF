@@ -1586,4 +1586,19 @@
     <string name="palette_dock_top">Move the menu to the top edge</string>
     <string name="palette_dock_bottom">Move the menu to the bottom edge</string>
     <string name="palette_format">Format</string>
+    <string name="scan_fmt_pdf">PDF</string>
+    <string name="scan_fmt_jpg">JPG image</string>
+    <string name="scan_fmt_png">PNG image</string>
+    <string name="scan_fmt_word">Word</string>
+    <string name="scan_fmt_ppt">PowerPoint</string>
+    <string name="scan_save_as">Save as</string>
+    <string name="scan_save_size">Size</string>
+    <string name="scan_size_full">Full quality</string>
+    <string name="scan_size_small">Smaller file</string>
+    <string name="scan_save_pw">Protect with password</string>
+    <string name="scan_save_pw_sub">Opening the PDF needs the password</string>
+    <string name="scan_save_images_note">Each page is saved as its own image</string>
+    <string name="scan_save_office_note">Pages as pictures, without text recognition</string>
+    <string name="scan_saved_title">Saved</string>
+    <string name="scan_save_btn">Save</string>
 </resources>

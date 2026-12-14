@@ -1585,4 +1585,19 @@
     <string name="palette_dock_top">Flytta menyn till överkanten</string>
     <string name="palette_dock_bottom">Flytta menyn till nederkanten</string>
     <string name="palette_format">Formatering</string>
+    <string name="scan_fmt_pdf">PDF</string>
+    <string name="scan_fmt_jpg">JPG-bild</string>
+    <string name="scan_fmt_png">PNG-bild</string>
+    <string name="scan_fmt_word">Word</string>
+    <string name="scan_fmt_ppt">PowerPoint</string>
+    <string name="scan_save_as">Spara som</string>
+    <string name="scan_save_size">Storlek</string>
+    <string name="scan_size_full">Full kvalitet</string>
+    <string name="scan_size_small">Mindre fil</string>
+    <string name="scan_save_pw">Skydda med lösenord</string>
+    <string name="scan_save_pw_sub">Lösenordet krävs för att öppna PDF:en</string>
+    <string name="scan_save_images_note">Varje sida sparas som en egen bild</string>
+    <string name="scan_save_office_note">Sidor som bilder, utan textigenkänning</string>
+    <string name="scan_saved_title">Sparat</string>
+    <string name="scan_save_btn">Spara</string>
 </resources>

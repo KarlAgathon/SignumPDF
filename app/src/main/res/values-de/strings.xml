@@ -1585,4 +1585,19 @@
     <string name="palette_dock_top">Menü an den oberen Rand</string>
     <string name="palette_dock_bottom">Menü an den unteren Rand</string>
     <string name="palette_format">Format</string>
+    <string name="scan_fmt_pdf">PDF</string>
+    <string name="scan_fmt_jpg">JPG-Bild</string>
+    <string name="scan_fmt_png">PNG-Bild</string>
+    <string name="scan_fmt_word">Word</string>
+    <string name="scan_fmt_ppt">PowerPoint</string>
+    <string name="scan_save_as">Speichern als</string>
+    <string name="scan_save_size">Größe</string>
+    <string name="scan_size_full">Volle Qualität</string>
+    <string name="scan_size_small">Kleinere Datei</string>
+    <string name="scan_save_pw">Mit Passwort schützen</string>
+    <string name="scan_save_pw_sub">Zum Öffnen des PDFs wird das Passwort benötigt</string>
+    <string name="scan_save_images_note">Jede Seite wird als eigenes Bild gespeichert</string>
+    <string name="scan_save_office_note">Seiten als Bilder, ohne Texterkennung</string>
+    <string name="scan_saved_title">Gespeichert</string>
+    <string name="scan_save_btn">Speichern</string>
 </resources>

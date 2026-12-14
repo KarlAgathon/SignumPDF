@@ -1585,4 +1585,19 @@
     <string name="palette_dock_top">Mută meniul la marginea de sus</string>
     <string name="palette_dock_bottom">Mută meniul la marginea de jos</string>
     <string name="palette_format">Formatare</string>
+    <string name="scan_fmt_pdf">PDF</string>
+    <string name="scan_fmt_jpg">Imagine JPG</string>
+    <string name="scan_fmt_png">Imagine PNG</string>
+    <string name="scan_fmt_word">Word</string>
+    <string name="scan_fmt_ppt">PowerPoint</string>
+    <string name="scan_save_as">Salvează ca</string>
+    <string name="scan_save_size">Dimensiune</string>
+    <string name="scan_size_full">Calitate completă</string>
+    <string name="scan_size_small">Fișier mai mic</string>
+    <string name="scan_save_pw">Protejează cu parolă</string>
+    <string name="scan_save_pw_sub">Deschiderea PDF-ului necesită parola</string>
+    <string name="scan_save_images_note">Fiecare pagină se salvează ca imagine separată</string>
+    <string name="scan_save_office_note">Pagini ca imagini, fără recunoașterea textului</string>
+    <string name="scan_saved_title">Salvat</string>
+    <string name="scan_save_btn">Salvează</string>
 </resources>

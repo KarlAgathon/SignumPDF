@@ -74,6 +74,8 @@ import androidx.compose.material.icons.outlined.NoteAdd
 import androidx.compose.material.icons.outlined.PhotoCamera
 import androidx.compose.material.icons.outlined.Tune
 import androidx.compose.material.icons.outlined.Check
+import androidx.compose.material.icons.outlined.CheckCircle
+import androidx.compose.material.icons.outlined.FileOpen
 import androidx.compose.material.icons.outlined.AutoAwesome
 import androidx.compose.material.icons.outlined.Badge
 import androidx.compose.material.icons.automirrored.outlined.MenuBook
@@ -990,31 +992,133 @@ fun ScanScreen() {
         App.home()
     }
     val savedRevision = pages == savedPages && scanLayout() == savedLayout
+    // 1.3.7 beta.3 (redesign 1.10): the save sheet — name, format strip, size, password, gold Save, then "Saved"
+    var saveFormat by rememberSaveable { mutableStateOf(ScanSaveFormat.PDF) }
+    var saveSmaller by rememberSaveable { mutableStateOf(false) }
+    var savePwOn by rememberSaveable { mutableStateOf(false) }
+    var savePw by remember { mutableStateOf("") }
+    var savedUri by remember { mutableStateOf<android.net.Uri?>(null) }
+    var savedMime by remember { mutableStateOf("application/pdf") }
+    fun runSave(target: (Int) -> android.net.Uri?, count: Int) {
+        val snapshot = pages
+        val layout = scanLayout()
+        val format = saveFormat
+        val pw = savePw.takeIf { savePwOn && format == ScanSaveFormat.PDF }
+        App.launchBusy(App.str(R.string.saving), Diagnostics.Operation.SCAN_SAVE) {
+            var first: android.net.Uri? = null
+            withContext(Dispatchers.IO) {
+                repeat(count) { n ->
+                    val uri = target(n) ?: throw java.io.IOException("no target")
+                    val temp = File.createTempFile("scan_out_", "." + format.ext, ctx.cacheDir)
+                    try {
+                        writeScanAs(snapshot, layout, format, temp, ctx.cacheDir, saveSmaller, pw, page = n)
+                        FileIO.writeToUri(ctx, temp, uri)
+                    } finally { temp.delete() }
+                    if (first == null) first = uri
+                }
+            }
+            savedPages = snapshot
+            savedLayout = layout
+            savedUri = first
+            savedMime = format.mime
+        }
+    }
+    val saveAny = rememberLauncherForActivityResult(io.github.karlagathon.signumpdf.ui.workspace.CreateAnyDocument()) { uri ->
+        pendingSave = false
+        if (uri != null && pages.isNotEmpty()) runSave({ uri }, 1)
+    }
+    val saveTree = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocumentTree()) { tree ->
+        pendingSave = false
+        if (tree != null && pages.isNotEmpty()) {
+            val stem = (scanFileName(readyName, saveFormat) ?: "scan." + saveFormat.ext).substringBeforeLast('.')
+            val parent = android.provider.DocumentsContract.buildDocumentUriUsingTree(tree,
+                android.provider.DocumentsContract.getTreeDocumentId(tree))
+            val format = saveFormat
+            runSave({ n -> android.provider.DocumentsContract.createDocument(ctx.contentResolver, parent, format.mime,
+                "$stem-${n + 1}.${format.ext}") }, pages.size)
+        }
+    }
     if (documentReady && pages.isNotEmpty()) {
         val idle = App.busy == null && !pendingSave
-        val filename = io.github.karlagathon.signumpdf.scan.ScanNames.pdfName(readyName)
-        fun backToReview() { if (idle) documentReady = false }
+        val filename = scanFileName(readyName, saveFormat)
+        fun backToReview() { if (idle) { documentReady = false; savedUri = null } }
         BackHandler { backToReview() }
-        Column(Modifier.fillMaxSize().background(colors.background).windowInsetsPadding(WindowInsets.safeDrawing)) {
-            SignumTopBar(stringResource(R.string.scan_document_ready), onBack = { backToReview() })
-            Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(16.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                Text(stringResource(R.string.scan_document_ready_count, pages.size), color = colors.text2)
-                io.github.karlagathon.signumpdf.ui.components.STextField(
-                    readyName, { readyName = it }, stringResource(R.string.file_name), isError = filename == null)
-                CategoryRow(Icons.Outlined.SaveAs, stringResource(R.string.scan_save_to),
-                    stringResource(if (savedRevision) R.string.saved else R.string.save_to_local_folder),
-                    Modifier.testTag("scan_ready_save")) { if (idle && filename != null) saveTo(filename) }
-                CategoryRow(Icons.Outlined.Share, stringResource(R.string.scan_share_to),
-                    stringResource(R.string.scan_share_without_saving), Modifier.testTag("scan_ready_share")) {
-                    if (idle && filename != null) share(filename)
+        val gold = Color(0xFFC7AA72)
+        Column(Modifier.fillMaxSize().background(colors.background).windowInsetsPadding(WindowInsets.safeDrawing)
+            .testTag("scan_save_sheet")) {
+            SignumTopBar(stringResource(R.string.scan_save_as), onBack = { backToReview() })
+            Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 8.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                val done = savedUri
+                if (done != null) {
+                    // after saving: a clear "Saved" card with the next steps
+                    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(colors.surface)
+                        .border(1.dp, Color(0xFF2F9E60).copy(alpha = .6f), RoundedCornerShape(18.dp)).padding(14.dp)
+                        .testTag("scan_saved_card")) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Icon(Icons.Outlined.CheckCircle, null, tint = Color(0xFF5FD08F), modifier = Modifier.size(26.dp))
+                            Text(stringResource(R.string.scan_saved_title), color = colors.text, fontSize = 18.sp,
+                                modifier = Modifier.padding(start = 10.dp))
+                        }
+                        Text(filename ?: "", color = colors.text2, fontSize = 13.sp, modifier = Modifier.padding(top = 4.dp))
+                        Row(Modifier.fillMaxWidth().padding(top = 10.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            SButton(stringResource(R.string.open), { ScanSession.clear(ctx); openSaved(done, savedMime) },
+                                Modifier.weight(1f).testTag("scan_saved_open"), icon = Icons.Outlined.FileOpen)
+                            SButton(stringResource(R.string.share), { shareSaved(done, savedMime) },
+                                Modifier.weight(1f).testTag("scan_saved_share"), icon = Icons.Outlined.Share)
+                        }
+                    }
                 }
-                SButton(stringResource(R.string.scan_back_to_editing), { backToReview() },
-                    Modifier.fillMaxWidth(), enabled = idle)
+                Text(stringResource(R.string.scan_document_ready_count, pages.size), color = colors.text2, fontSize = 13.sp)
+                io.github.karlagathon.signumpdf.ui.components.STextField(
+                    readyName, { readyName = it; savedUri = null }, stringResource(R.string.file_name), isError = filename == null)
+                // smart name chips: what was scanned + today's date
+                Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    val date = java.text.DateFormat.getDateInstance(java.text.DateFormat.MEDIUM).format(java.util.Date())
+                    listOf(R.string.scan_kind_doc, R.string.scan_kind_card, R.string.scan_kind_passport, R.string.scan_kind_book,
+                        R.string.scan_kind_whiteboard).forEach { l ->
+                        val label = stringResource(l)
+                        SaveChip(label, readyName.startsWith(label), idle) { readyName = "$label $date"; savedUri = null }
+                    }
+                }
+                Text(stringResource(R.string.scan_save_as), color = colors.text2, fontSize = 12.sp, modifier = Modifier.padding(top = 4.dp))
+                FormatStrip(saveFormat, idle) { saveFormat = it; savedUri = null }
+                if (saveFormat.image && pages.size > 1) Hint(stringResource(R.string.scan_save_images_note))
+                if (saveFormat == ScanSaveFormat.DOCX || saveFormat == ScanSaveFormat.PPTX) Hint(stringResource(R.string.scan_save_office_note))
+                Text(stringResource(R.string.scan_save_size), color = colors.text2, fontSize = 12.sp, modifier = Modifier.padding(top = 4.dp))
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    SaveChip(stringResource(R.string.scan_size_full), !saveSmaller, idle, "scan_size_full") { saveSmaller = false; savedUri = null }
+                    SaveChip(stringResource(R.string.scan_size_small), saveSmaller, idle, "scan_size_small") { saveSmaller = true; savedUri = null }
+                }
+                if (saveFormat == ScanSaveFormat.PDF) {
+                    SaveSwitchRow(stringResource(R.string.scan_save_pw), stringResource(R.string.scan_save_pw_sub), savePwOn, idle,
+                        "scan_save_pw") { savePwOn = it; savedUri = null }
+                    if (savePwOn) io.github.karlagathon.signumpdf.ui.components.STextField(savePw, { savePw = it },
+                        stringResource(R.string.password), password = true)
+                }
+                // the scan stays when the user goes back to edit it
+                SButton(stringResource(R.string.scan_back_to_editing), { backToReview() }, Modifier.fillMaxWidth(), enabled = idle)
             }
-            SButton(stringResource(R.string.done), {
-                if (savedRevision) completeScan() else doneDialog = true
-            }, Modifier.fillMaxWidth().padding(16.dp).testTag("scan_ready_done"), enabled = idle, primary = true)
+            val canSave = idle && filename != null && (!savePwOn || saveFormat != ScanSaveFormat.PDF || savePw.isNotEmpty())
+            Row(Modifier.fillMaxWidth().padding(16.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                if (savedUri != null) SButton(stringResource(R.string.done), { completeScan() },
+                    Modifier.weight(1f).testTag("scan_ready_done"), enabled = idle)
+                Row(Modifier.weight(1f).heightIn(min = 52.dp).clip(RoundedCornerShape(26.dp))
+                    .background(if (canSave) androidx.compose.ui.graphics.Brush.horizontalGradient(listOf(gold, Color(0xFFE8D3A3)))
+                        else androidx.compose.ui.graphics.SolidColor(colors.muted.copy(alpha = .35f)))
+                    .clickable(enabled = canSave) {
+                        pendingSave = true
+                        val name = filename ?: return@clickable
+                        runCatching {
+                            if (saveFormat.image && pages.size > 1) saveTree.launch(null)
+                            else saveAny.launch(name to saveFormat.mime)
+                        }.onFailure { pendingSave = false; App.fail(it) }
+                    }.testTag("scan_ready_save"), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
+                    Icon(Icons.Outlined.Check, null, tint = Color(0xFF1A1408))
+                    Text(stringResource(R.string.scan_save_btn), color = Color(0xFF1A1408), fontSize = 16.sp,
+                        modifier = Modifier.padding(start = 8.dp))
+                }
+            }
         }
         if (doneDialog) SignumDialog(stringResource(R.string.scan_finish_without_saving), { doneDialog = false },
             stringResource(R.string.scan_discard_and_exit), { doneDialog = false; completeScan() },

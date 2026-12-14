@@ -1585,4 +1585,19 @@
     <string name="palette_dock_top">Premakni meni ob zgornji rob</string>
     <string name="palette_dock_bottom">Premakni meni ob spodnji rob</string>
     <string name="palette_format">Oblikovanje</string>
+    <string name="scan_fmt_pdf">PDF</string>
+    <string name="scan_fmt_jpg">Slika JPG</string>
+    <string name="scan_fmt_png">Slika PNG</string>
+    <string name="scan_fmt_word">Word</string>
+    <string name="scan_fmt_ppt">PowerPoint</string>
+    <string name="scan_save_as">Shrani kot</string>
+    <string name="scan_save_size">Velikost</string>
+    <string name="scan_size_full">Polna kakovost</string>
+    <string name="scan_size_small">Manjša datoteka</string>
+    <string name="scan_save_pw">Zaščiti z geslom</string>
+    <string name="scan_save_pw_sub">Za odpiranje PDF-ja je potrebno geslo</string>
+    <string name="scan_save_images_note">Vsaka stran se shrani kot ločena slika</string>
+    <string name="scan_save_office_note">Strani kot slike, brez prepoznavanja besedila</string>
+    <string name="scan_saved_title">Shranjeno</string>
+    <string name="scan_save_btn">Shrani</string>
 </resources>

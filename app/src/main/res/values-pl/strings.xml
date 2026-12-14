@@ -1585,4 +1585,19 @@
     <string name="palette_dock_top">Przesuń menu do górnej krawędzi</string>
     <string name="palette_dock_bottom">Przesuń menu do dolnej krawędzi</string>
     <string name="palette_format">Formatowanie</string>
+    <string name="scan_fmt_pdf">PDF</string>
+    <string name="scan_fmt_jpg">Obraz JPG</string>
+    <string name="scan_fmt_png">Obraz PNG</string>
+    <string name="scan_fmt_word">Word</string>
+    <string name="scan_fmt_ppt">PowerPoint</string>
+    <string name="scan_save_as">Zapisz jako</string>
+    <string name="scan_save_size">Rozmiar</string>
+    <string name="scan_size_full">Pełna jakość</string>
+    <string name="scan_size_small">Mniejszy plik</string>
+    <string name="scan_save_pw">Chroń hasłem</string>
+    <string name="scan_save_pw_sub">Do otwarcia PDF potrzebne jest hasło</string>
+    <string name="scan_save_images_note">Każda strona zapisywana jest jako osobny obraz</string>
+    <string name="scan_save_office_note">Strony jako obrazy, bez rozpoznawania tekstu</string>
+    <string name="scan_saved_title">Zapisano</string>
+    <string name="scan_save_btn">Zapisz</string>
 </resources>
