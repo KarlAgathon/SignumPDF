@@ -565,12 +565,24 @@ fun ScanScreen() {
     fun capture(target: Int? = null, cardFront: String? = null, askMode: Boolean = true, confirmedGoogle: Boolean = false) {
         if (capturing || internalCamera) return
         if (provider == null) {
-            selectingTarget = target
-            chooser = true
-            return
+            // 1.3.7 beta.3 (redesign 1.7, like Adobe Scan): no "choose a scanner" screen — the scanner chosen in
+            // Settings → Scanner is used, Smart = the SIGNUM scanner
+            val chosen = Prefs.scannerSelection.preferred ?: ScannerProvider.SIGNUM
+            try { ScanSession.save(ctx, pages.map { it.toStore() }, chosen) } catch (failure: Exception) { App.fail(failure); return }
+            provider = chosen
+            chooser = false
         }
         if (provider == ScannerProvider.SIGNUM) {
-            if (askMode && target == null && cardFront == null) { modeChooser = true; return }
+            if (askMode && target == null && cardFront == null) {
+                // 1.3.7 beta.3 (redesign 1.7): no single / continuous question — every scan continues until "Done";
+                // the document type is picked in the camera's bottom carousel
+                continuous = true
+                scanKind = when (scanLayout().paper) {
+                    PdfTools.Paper.ID_CARD -> ScanKind.CARD
+                    PdfTools.Paper.PASSPORT -> ScanKind.PASSPORT
+                    else -> if (scanKind == ScanKind.CARD || scanKind == ScanKind.PASSPORT) ScanKind.DOCUMENT else scanKind
+                }
+            }
             backOf = cardFront
             if (cardFront != null) scanKind = ScanKind.CARD
             if (target != null) scanKind = pages[target].kind
@@ -619,14 +631,11 @@ fun ScanScreen() {
             }
     }
 
-    LaunchedEffect(Unit) {
-        if (chooser && pages.isEmpty() && !reviewRecovery && provider == null) {
-            val automatic = Prefs.scannerSelection.preferred
-            if (automatic != null) {
-                provider = automatic
-                chooser = false
-                capture()
-            }
+    LaunchedEffect(chooser) {
+        // 1.3.7 beta.3: tapping Scan opens the camera at once (the chooser screen is gone)
+        if (chooser && !reviewRecovery) {
+            chooser = false
+            capture(selectingTarget)
         }
     }
 
@@ -674,33 +683,8 @@ fun ScanScreen() {
     }
 
     if (chooser) {
-        fun cancelChoice() {
-            chooser = false
-            if (pages.isEmpty()) { ScanSession.clear(ctx); App.back() }
-        }
-        fun selectSignum() {
-            try { ScanSession.save(ctx, pages.map { it.toStore() }, ScannerProvider.SIGNUM) }
-            catch (failure: Exception) { App.fail(failure); return }
-            provider = ScannerProvider.SIGNUM
-            chooser = false
-            capture(selectingTarget)
-        }
-        BackHandler { cancelChoice() }
-        Column(Modifier.fillMaxSize().background(colors.background).windowInsetsPadding(WindowInsets.safeDrawing)
-            .verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Bigicon(Icons.AutoMirrored.Outlined.ArrowBack, stringResource(R.string.back), true) { cancelChoice() }
-                io.github.karlagathon.signumpdf.ui.components.Wordmark(Modifier.weight(1f))
-            }
-            Text(stringResource(R.string.scanner_choice), color = colors.text, fontSize = 24.sp,
-                modifier = Modifier.fillMaxWidth(), textAlign = androidx.compose.ui.text.style.TextAlign.Center)
-            Text(stringResource(R.string.scanner_choice_sub), color = colors.text2,
-                modifier = Modifier.fillMaxWidth(), textAlign = androidx.compose.ui.text.style.TextAlign.Center)
-            DualScannerCard(R.drawable.ic_scanner_signum, stringResource(R.string.scanner_internal),
-                stringResource(R.string.scanner_internal_sub), "scanner_signum", stringResource(R.string.scanner_smart)) { selectSignum() }
-            ScanLayoutChip(true) { layoutDialog = true }
-        }
-        if (layoutDialog) ScanLayoutDialog { layoutDialog = false }
+        // 1.3.7 beta.3: only for the moment until the camera opens (see LaunchedEffect(chooser))
+        Box(Modifier.fillMaxSize().background(Color.Black))
         return
     }
     if (modeChooser) {
@@ -1168,13 +1152,9 @@ fun ScanScreen() {
             }
             if (preview?.fallback == true) Text(stringResource(R.string.scan_gray_fallback), color = colors.text2,
                 modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp))
-            if (pages.size > 1) Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center,
-                verticalAlignment = Alignment.CenterVertically) {
-                Bigicon(Icons.AutoMirrored.Outlined.ArrowBack, stringResource(R.string.previous), selected > 0) { index = selected - 1 }
-                Text(stringResource(R.string.scan_page_counter, selected + 1, pages.size), color = colors.text,
-                    modifier = Modifier.padding(horizontal = 12.dp))
-                Bigicon(Icons.AutoMirrored.Outlined.ArrowForward, stringResource(R.string.next), selected < pages.lastIndex) { index = selected + 1 }
-            }
+            // 1.3.7 beta.3 (redesign 1.8): page thumbnails + camera tile instead of the previous / next arrows
+            if (addTo == null) ScanThumbStrip(pages.size, selected, idle, { i -> originalPreview(pages[i].file, 160) },
+                onSelect = { index = it }, onAdd = { capture(askMode = false) })
             // next update: a retake is offered when the best picture is still a bit blurry — never blocked
             if (page.file.absolutePath in softPages) Column(Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 4.dp)
                 .clip(RoundedCornerShape(10.dp)).background(colors.surface).border(1.dp, colors.accent, RoundedCornerShape(10.dp))
@@ -1209,29 +1189,34 @@ fun ScanScreen() {
                 ScanToolButton(Icons.Outlined.Crop, stringResource(R.string.crop), "scan_quick_crop", enabled && (!isCard || editingSide)) { crop = true }
                 ScanToolButton(Icons.AutoMirrored.Outlined.RotateRight, stringResource(R.string.scan_rotate), "scan_quick_rotate", enabled && (!isCard || editingSide)) { rotateSide(90) }
                 ScanToolButton(Icons.Outlined.PhotoCamera, stringResource(R.string.scan_retake), "scan_quick_retake", idle && (!isCard || editingSide)) { retakeCurrent() }
+                ScanToolButton(Icons.Outlined.Delete, stringResource(R.string.remove), "scan_quick_remove", idle) { discardDialog = true }
             }
             if (addTo != null) SButton(stringResource(R.string.scan_add_to_document, pages.size), { addToDocument() },
                 Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 4.dp).testTag("scan_add_to_document"), enabled = idle, primary = true)
-            else Row(Modifier.fillMaxWidth().padding(10.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                SButton(stringResource(R.string.scan_continue_short), { capture(askMode = false) },
-                    Modifier.weight(1f).testTag("scan_continue"), enabled = idle)
-                SButton(stringResource(R.string.scan_finish), {
-                    if (readyName.isBlank()) readyName = name()
-                    documentReady = true
-                }, Modifier.weight(1f).testTag("scan_finish"), enabled = idle, primary = true)
-            }
+            else ScanReviewBottom(idle, onMore = { capture(askMode = false) }, onShare = { share() }, onSave = {
+                if (readyName.isBlank()) readyName = name()
+                documentReady = true
+            })
         }
     }
     if (googleError != null) SignumDialog(stringResource(R.string.t_scan), { googleError = null },
         stringResource(R.string.ok), {
             googleError = null
-            if (pages.isEmpty()) { provider = null; chooser = true }
+            if (pages.isEmpty()) { ScanSession.clear(ctx); App.back() }
         }) {
         Hint(stringResource(googleError ?: R.string.scan_capture_unavailable))
     }
     if (leaveDialog) SignumDialog(stringResource(R.string.scan_leave_title), { leaveDialog = false },
         stringResource(R.string.scan_discard_session), { ScanSession.clear(ctx); App.back() },
-        dismissLabel = stringResource(R.string.scan_cancel_keep)) { Hint(stringResource(R.string.scan_leave_text, pages.size)) }
+        dismissLabel = stringResource(R.string.scan_cancel_keep)) {
+        Hint(stringResource(R.string.scan_leave_text, pages.size))
+        // 1.3.7 beta.3 (redesign 1.8): "Save and exit" first — leaving should not cost the pages
+        if (pages.isNotEmpty() && addTo == null) SButton(stringResource(R.string.save), {
+            leaveDialog = false
+            if (readyName.isBlank()) readyName = name()
+            documentReady = true
+        }, Modifier.fillMaxWidth().padding(top = 8.dp).testTag("scan_leave_save"), primary = true, icon = Icons.Outlined.Check)
+    }
     if (layoutDialog && isCard && page != null) IdSizeDialog(page, { layoutDialog = false }) { percent ->
         commit(pages.toMutableList().apply { set(selected, page.copy(cardScale = percent)) }, selected)
         cardTab = 0
@@ -1785,10 +1770,7 @@ private fun CropScreen(p: ScanPage, onDone: (FloatArray) -> Unit, onCancel: () -
     val density = LocalDensity.current
     BackHandler { onCancel() }
     Column(Modifier.fillMaxSize().background(Color.Black).windowInsetsPadding(WindowInsets.safeDrawing).testTag("scan_crop")) {
-        Box(Modifier.fillMaxWidth().height(60.dp).padding(horizontal = 14.dp), contentAlignment = Alignment.CenterStart) {
-            io.github.karlagathon.signumpdf.ui.components.Wordmark(showVersion = true)
-        }
-        androidx.compose.material3.HorizontalDivider(color = c.separator)
+        // 1.3.7 beta.3 (redesign): no Signum / PREMIUM header inside the scanner, only the crop bar
         SignumTopBar(stringResource(R.string.crop), onBack = onCancel)
         Box(Modifier.weight(1f).fillMaxWidth().clipToBounds().padding(20.dp)
             .pointerInput(zoomTool) {

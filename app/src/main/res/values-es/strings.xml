@@ -1512,6 +1512,7 @@
     <string name="scan_kind_passport">Pasaporte</string>
     <string name="scan_card_fit">Coloque la tarjeta dentro del marco</string>
     <string name="scan_card_closer">Acérquese para que la tarjeta llene el marco</string>
+    <string name="scan_btn_more">Más</string>
     <string name="scan_passport_fit">Coloque la página de la foto del pasaporte dentro del marco</string>
     <string name="scan_card_skip_back">Sin reverso</string>
     <string name="scan_sig_found_many">Se encontraron %1$d firmas. ¿Guardar una en sus firmas?</string>

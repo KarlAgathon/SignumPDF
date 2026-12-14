@@ -26,6 +26,10 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
 import androidx.compose.material.icons.outlined.Add
+import androidx.compose.material.icons.outlined.AddAPhoto
+import androidx.compose.material.icons.outlined.Check
+import androidx.compose.material.icons.outlined.Share
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.MoreHoriz
 import androidx.compose.material3.Icon
@@ -228,5 +232,79 @@ internal fun ScannerCard(icon: Int, title: String, text: String, tag: String, ba
             Text(text, color = c.text2, style = MaterialTheme.typography.bodyMedium)
         }
         Icon(Icons.AutoMirrored.Outlined.KeyboardArrowRight, null, tint = MatteGold)
+    }
+}
+
+/**
+ * 1.3.7 beta.3 (redesign 1.8, owner 14.12.2026): the bottom of the scan review — two round icon buttons
+ * ("More" = scan another page, "Share") and one big gold "✓ Save". Tags stay as before for the device tests.
+ */
+@Composable
+internal fun ScanReviewBottom(enabled: Boolean, onMore: () -> Unit, onShare: () -> Unit, onSave: () -> Unit) {
+    val c = LocalSignum.current
+    Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 10.dp),
+        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        RoundAction(Icons.Outlined.AddAPhoto, stringResource(R.string.scan_btn_more), "scan_continue", enabled, onMore)
+        RoundAction(Icons.Outlined.Share, stringResource(R.string.share), "scan_review_share", enabled, onShare)
+        Row(Modifier.weight(1f).heightIn(min = 54.dp).clip(RoundedCornerShape(27.dp))
+            .background(if (enabled) androidx.compose.ui.graphics.Brush.horizontalGradient(listOf(Color(0xFFC7AA72), Color(0xFFE8D3A3)))
+                else androidx.compose.ui.graphics.SolidColor(c.muted.copy(alpha = .35f)))
+            .clickable(enabled = enabled, role = Role.Button, onClick = onSave).testTag("scan_finish")
+            .padding(horizontal = 14.dp, vertical = 8.dp),
+            horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
+            Icon(Icons.Outlined.Check, null, tint = Color(0xFF1A1408), modifier = Modifier.size(24.dp))
+            Text(stringResource(R.string.save), color = Color(0xFF1A1408), style = MaterialTheme.typography.titleMedium,
+                maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(start = 8.dp))
+        }
+    }
+}
+
+@Composable
+private fun RoundAction(icon: ImageVector, label: String, tag: String, enabled: Boolean, onClick: () -> Unit) {
+    val c = LocalSignum.current
+    Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.widthIn(min = 60.dp)) {
+        Box(Modifier.size(50.dp).clip(CircleShape).background(c.surface)
+            .border(1.dp, c.text.copy(alpha = .14f), CircleShape)
+            .clickable(enabled = enabled, role = Role.Button, onClick = onClick).testTag(tag),
+            contentAlignment = Alignment.Center) {
+            Icon(icon, label, tint = if (enabled) c.text else c.muted, modifier = Modifier.size(23.dp))
+        }
+        Text(label, color = if (enabled) c.text2 else c.muted, style = MaterialTheme.typography.labelSmall, maxLines = 1,
+            overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 3.dp))
+    }
+}
+
+/** 1.3.7 beta.3: thumbnails of all scanned pages (tap = show) and a camera tile that adds a page. */
+@Composable
+internal fun ScanThumbStrip(count: Int, selected: Int, enabled: Boolean, thumb: @Composable (Int) -> android.graphics.Bitmap?,
+                            onSelect: (Int) -> Unit, onAdd: () -> Unit) {
+    val c = LocalSignum.current
+    androidx.compose.foundation.lazy.LazyRow(Modifier.fillMaxWidth().padding(vertical = 6.dp).testTag("scan_thumbs"),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 12.dp)) {
+        items(count) { i ->
+            val on = i == selected
+            Box(Modifier.size(width = 46.dp, height = 62.dp).clip(RoundedCornerShape(7.dp)).background(Color.White)
+                .border(if (on) 2.dp else 1.dp, if (on) Color(0xFFC7AA72) else c.text.copy(alpha = .15f), RoundedCornerShape(7.dp))
+                .clickable(enabled = enabled, role = Role.Button) { onSelect(i) }.testTag("scan_thumb_$i"),
+                contentAlignment = Alignment.Center) {
+                val b = thumb(i)
+                if (b != null) androidx.compose.foundation.Image(b.asImageBitmap(), null,
+                    Modifier.matchParentSize(), contentScale = androidx.compose.ui.layout.ContentScale.Crop)
+                Box(Modifier.align(Alignment.BottomCenter).padding(bottom = 3.dp).clip(RoundedCornerShape(6.dp))
+                    .background(Color.Black.copy(alpha = .55f)).padding(horizontal = 5.dp)) {
+                    Text("${i + 1}", color = Color.White, style = MaterialTheme.typography.labelSmall)
+                }
+            }
+        }
+        item {
+            Box(Modifier.size(width = 46.dp, height = 62.dp).clip(RoundedCornerShape(7.dp))
+                .border(1.dp, Color(0xFFC7AA72).copy(alpha = .7f), RoundedCornerShape(7.dp))
+                .clickable(enabled = enabled, role = Role.Button, onClick = onAdd).testTag("scan_thumb_add"),
+                contentAlignment = Alignment.Center) {
+                Icon(Icons.Outlined.AddAPhoto, stringResource(R.string.scan_add_page),
+                    tint = Color(0xFFC7AA72), modifier = Modifier.size(22.dp))
+            }
+        }
     }
 }

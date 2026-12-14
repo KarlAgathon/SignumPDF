@@ -1512,6 +1512,7 @@
     <string name="scan_kind_passport">Potni list</string>
     <string name="scan_card_fit">Postavite kartico v okvir</string>
     <string name="scan_card_closer">Približajte se, da kartica zapolni okvir</string>
+    <string name="scan_btn_more">Več</string>
     <string name="scan_passport_fit">Postavite stran potnega lista s fotografijo v okvir</string>
     <string name="scan_card_skip_back">Brez zadnje strani</string>
     <string name="scan_sig_found_many">Najdeni podpisi: %1$d. Želite enega shraniti med svoje podpise?</string>

@@ -1513,6 +1513,7 @@
     <string name="scan_kind_passport">Passport</string>
     <string name="scan_card_fit">Place the card inside the frame</string>
     <string name="scan_card_closer">Move closer so the card fills the frame</string>
+    <string name="scan_btn_more">More</string>
     <string name="scan_passport_fit">Place the passport photo page inside the frame</string>
     <string name="scan_card_skip_back">No back side</string>
     <string name="scan_sig_found_many">%1$d signatures found. Save one to your signatures?</string>

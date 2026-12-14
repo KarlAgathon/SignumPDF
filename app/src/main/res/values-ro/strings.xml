@@ -1512,6 +1512,7 @@
     <string name="scan_kind_passport">Pașaport</string>
     <string name="scan_card_fit">Așezați cardul în cadru</string>
     <string name="scan_card_closer">Apropiați-vă ca cardul să umple cadrul</string>
+    <string name="scan_btn_more">Încă</string>
     <string name="scan_passport_fit">Așezați pagina cu fotografia din pașaport în cadru</string>
     <string name="scan_card_skip_back">Fără verso</string>
     <string name="scan_sig_found_many">S-au găsit %1$d semnături. Salvați una în semnăturile dvs.?</string>

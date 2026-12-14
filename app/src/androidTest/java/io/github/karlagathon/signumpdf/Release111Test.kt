@@ -518,16 +518,21 @@ class Release111Test {
         return ScanSession.newFile(ctx).also { f -> f.outputStream().use { b.compress(Bitmap.CompressFormat.JPEG, 90, it) } }
     }
 
+    /** 1.3.7 beta.3 (redesign 1.7): Scan opens the camera at once — no scanner chooser, no single/continuous screen. */
+    private fun assertNoChooserScreens() {
+        Thread.sleep(2500)
+        rule.waitForIdle()
+        rule.onNodeWithTag("scanner_signum").assertDoesNotExist()
+        rule.onNodeWithTag("scanner_google").assertDoesNotExist()
+        rule.onNodeWithTag("scan_single_mode").assertDoesNotExist()
+        rule.onNodeWithTag("scan_continuous_mode").assertDoesNotExist()
+    }
+
     @Test fun newSessionsOfferSignumAndCanCancel() {
-        repeat(2) {
-            ui { ScanSession.clear(ctx); App.home(); App.go(Screen.Scan) }
-            rule.waitUntil(10_000) { rule.onAllNodesWithTag("scanner_signum").fetchSemanticsNodes().isNotEmpty() }
-            rule.onNodeWithTag("scanner_google").assertDoesNotExist()
-            if (it == 0) shot("120-scanner-chooser")
-            rule.onNodeWithContentDescription(ctx.getString(R.string.back)).performClick()
-            rule.waitUntil(5000) { App.top == Screen.Home }
-            assertTrue(ScanSession.load(ctx).isEmpty())
-        }
+        ui { ScanSession.clear(ctx); App.home(); App.go(Screen.Scan) }
+        assertNoChooserScreens()
+        shot("120-scan-opens-camera")
+        ui { App.home(); ScanSession.clear(ctx) }
     }
 
     @Test fun smartIdModeKeepsGoogleOutOfTheDefaultFlow() {
@@ -541,10 +546,7 @@ class Release111Test {
                 Prefs.putScanLayout("ID_CARD", "AUTO", 24f, "ID_CARD")
                 App.go(Screen.Scan)
             }
-            rule.waitUntil(10_000) { rule.onAllNodesWithTag("scanner_signum").fetchSemanticsNodes().isNotEmpty() }
-            rule.onNodeWithTag("scanner_google").assertDoesNotExist()
-            rule.onNodeWithTag("scanner_signum").performClick()
-            rule.onNodeWithTag("scan_single_mode").assertExists()
+            assertNoChooserScreens()
         } finally {
             ui {
                 App.home()
@@ -600,13 +602,8 @@ class Release111Test {
     @Test fun signumOffersSingleAndContinuousBeforeOpeningCamera() {
         ui { ScanSession.clear(ctx); App.home(); App.snack.currentSnackbarData?.dismiss() }
         ui { App.go(Screen.Scan) }
-        rule.waitUntil(10_000) { rule.onAllNodesWithTag("scanner_signum").fetchSemanticsNodes().isNotEmpty() }
-        rule.onNodeWithTag("scanner_signum").performClick()
-        rule.waitUntil(10_000) { rule.onAllNodesWithTag("scan_single_mode").fetchSemanticsNodes().isNotEmpty() }
-        rule.onNodeWithTag("scan_single_mode").assertExists()
-        rule.onNodeWithTag("scan_continuous_mode").assertExists()
-        rule.onNodeWithText("Cancel").performClick()
-        rule.waitUntil(5000) { App.top == Screen.Home }
+        assertNoChooserScreens()
+        ui { App.home(); ScanSession.clear(ctx) }
     }
 
     @Test fun readerFlipRendersATurnSettlesAndRemembersItsLayout() {
