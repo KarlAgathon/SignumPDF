@@ -2,6 +2,9 @@ package io.github.karlagathon.signumpdf.ui.workspace
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.material.icons.outlined.ArrowDropDown
+import androidx.compose.material.icons.outlined.Restore
+import androidx.compose.ui.unit.sp
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
@@ -423,30 +426,45 @@ private fun NativeTextPalette(st: WsState, actions: DocActions) {
         return
     }
     if (e.canStyle) {
-        // original font of the document, or a chosen one — a compact switch, the font list only for "custom"
-        Row(Modifier.fillMaxWidth().padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-            val original = e.family == null
-            Text(stringResource(if (original) R.string.te_font_original else R.string.te_font_custom), color = c.accent,
-                style = MaterialTheme.typography.labelMedium, modifier = Modifier.weight(1f))
-            PaletteAction(Icons.Outlined.TextFields, stringResource(R.string.te_match_original), tag = "te_match_original", active = original) {
-                // custom starts with the user's last confirmed font, style and colour (the size stays the original's)
-                val last = NewTextStyle.remembered(io.github.karlagathon.signumpdf.pdf.DocumentFonts.DEFAULT_ID)
-                st.nativeEdit = if (original) e.copy(family = last.familyId, bold = last.bold, italic = last.italic,
-                        color = NewTextStyle.decode(Prefs.lastTextStyle)?.color)
-                    else e.copy(family = null, size = null, color = null)
+        // redesign 1.4.4 / 1.6 (toolbar C, agreed 13.12.2026): Font ▾ · size · colour "A" · B / I — always visible.
+        // The document's own font cannot be restyled, so the first style change switches to the user's last font
+        // (shown in the font chip; "Original" in the list brings the document font back).
+        val original = e.family == null
+        val size = e.size ?: e.baseSize ?: 12f
+        fun custom(): NativeTextEdit = if (!original) e else {
+            val last = NewTextStyle.remembered(io.github.karlagathon.signumpdf.pdf.DocumentFonts.DEFAULT_ID)
+            e.copy(family = last.familyId, bold = last.bold, italic = last.italic, color = NewTextStyle.decode(Prefs.lastTextStyle)?.color)
+        }
+        Row(Modifier.fillMaxWidth().padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            Box(Modifier.weight(1f)) {
+                if (original) Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(c.surface2)
+                    .border(1.dp, c.cardOutline, RoundedCornerShape(12.dp)).clickable { st.nativeEdit = custom() }
+                    .padding(horizontal = 12.dp, vertical = 10.dp).testTag("te_font_chip"), verticalAlignment = Alignment.CenterVertically) {
+                    Text(stringResource(R.string.te_font_original), color = c.text, style = MaterialTheme.typography.labelLarge, modifier = Modifier.weight(1f), maxLines = 1)
+                    Icon(Icons.Outlined.ArrowDropDown, null, tint = c.text2)
+                } else DocumentFontSelect(e.family) { f -> f?.let { st.nativeEdit = e.copy(family = it) } }
+            }
+            if (!original) PaletteIcon(Icons.Outlined.Restore, stringResource(R.string.te_match_original), tag = "te_match_original") {
+                st.nativeEdit = e.copy(family = null, size = null, color = null, bold = false, italic = false)
             }
         }
-        if (e.family != null) {
-            Box(Modifier.fillMaxWidth().padding(horizontal = 4.dp)) { DocumentFontSelect(e.family) { f -> f?.let { st.nativeEdit = e.copy(family = it) } } }
-            val size = e.size ?: e.baseSize ?: 12f
-            Actions {
-                PaletteIcon(Icons.Outlined.FormatBold, stringResource(R.string.bold), active = e.bold, tag = "palette_bold") { st.nativeEdit = e.copy(bold = !e.bold) }
-                PaletteIcon(Icons.Outlined.FormatItalic, stringResource(R.string.text_italic), active = e.italic, tag = "palette_italic") { st.nativeEdit = e.copy(italic = !e.italic) }
-                PaletteIcon(Icons.Outlined.Remove, stringResource(R.string.smaller)) { st.nativeEdit = e.copy(size = (size - 1f).coerceAtLeast(4f)) }
-                Text(stringResource(R.string.te_pt, formatPt(size)), color = c.text, modifier = Modifier.align(Alignment.CenterVertically).padding(horizontal = 2.dp))
-                PaletteIcon(Icons.Outlined.Add, stringResource(R.string.larger)) { st.nativeEdit = e.copy(size = (size + 1f).coerceAtMost(200f)) }
-                ColourDot(e.color ?: 0xFF000000.toInt(), stringResource(R.string.sel_colour)) { st.paletteSub = "colour" }
+        Actions {
+            PaletteIcon(Icons.Outlined.Remove, stringResource(R.string.smaller)) { val n = custom(); st.nativeEdit = n.copy(size = (size - 1f).coerceAtLeast(4f)) }
+            Text(stringResource(R.string.te_pt, formatPt(size)), color = c.text, modifier = Modifier.align(Alignment.CenterVertically).padding(horizontal = 2.dp))
+            PaletteIcon(Icons.Outlined.Add, stringResource(R.string.larger)) { val n = custom(); st.nativeEdit = n.copy(size = (size + 1f).coerceAtMost(200f)) }
+            // colour: an "A" with the colour as a bar under it
+            Column(Modifier.align(Alignment.CenterVertically).clip(RoundedCornerShape(10.dp))
+                .clickable { st.nativeEdit = custom(); st.paletteSub = "colour" }.padding(horizontal = 10.dp, vertical = 4.dp)
+                .testTag("te_colour"), horizontalAlignment = Alignment.CenterHorizontally) {
+                Text("A", color = c.text, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold, fontSize = 18.sp)
+                Box(Modifier.size(width = 20.dp, height = 4.dp).clip(RoundedCornerShape(2.dp))
+                    .background(androidx.compose.ui.graphics.Color(e.color ?: 0xFF000000.toInt())))
             }
+            PaletteIcon(Icons.Outlined.FormatBold, stringResource(R.string.bold), active = !original && e.bold, tag = "palette_bold") {
+                val n = custom(); st.nativeEdit = n.copy(bold = !n.bold) }
+            PaletteIcon(Icons.Outlined.FormatItalic, stringResource(R.string.text_italic), active = !original && e.italic, tag = "palette_italic") {
+                val n = custom(); st.nativeEdit = n.copy(italic = !n.italic) }
         }
     } else Text(stringResource(R.string.native_style_limited), color = c.muted, style = MaterialTheme.typography.bodySmall,
         modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp))
