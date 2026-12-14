@@ -1,3 +1,20 @@
+SIGNUM PDF 1.3.7 • build 114
+
+- Scanner: DocAligner, FairScan and YOLO models find page corners, also for small and low-contrast pages.
+- Sharper, print-ready scans: text edges sharpened, calm white paper, no yellow cast, no grey blotches in dim light.
+- Pages with printed colour stay in colour; black-and-white pages get the black-and-white look.
+- Continuous scanning: page counter you can tap, "already scanned" warning, pages finished in the background.
+- ID cards: automatic zoom, exact ID-1 shape, natural colours; card-shaped pages in Document mode stay natural.
+- Crop: A4 / ID card / Letter / 1:1 shapes and straightening; passport booklet guide.
+- Scanner settings: shutter sound, vibration, background processing, picture quality; file size shown before saving.
+- Editing: floating contextual menus, one-row text formatting, image crop, Remove (Cover / Delete / Redact),
+  vector fill and line colours, own colours.
+- Signatures and certificates: signatures per person, ballpoint / fountain pen / marker, stamps incl. ORIGINAL and
+  COPY, round seals, own saved stamps, date on stamps. Watermark texts with one tap, repeat over the whole page.
+- Settings redesigned: Editing (text format, Fonts screen, save mode), Security, Printing, Updates, Appearance
+  (dark pages, text size), Backup (add or replace on restore, 30-day reminder), Diagnostics scanner card.
+- Tools as coloured tiles, Files with new tabs and cards.
+
 SIGNUM PDF 1.3.7-beta.1 • build 60 — beta for the owner only (not Stable, no update manifest change)
 
 - ID card PDF: front and back are now two separate full-resolution images on the A4 page (before: one flattened A4
