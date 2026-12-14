@@ -4,7 +4,9 @@ import struct
 import sys
 import zipfile
 
-abis = {"arm64-v8a", "armeabi-v7a", "x86", "x86_64"}
+import os
+# beta builds are arm64 only (owner phone, delivery size limit); every release build keeps all four ABIs
+abis = {"arm64-v8a"} if os.environ.get("GITHUB_REF", "").startswith("refs/heads/beta-") else {"arm64-v8a", "armeabi-v7a", "x86", "x86_64"}
 with zipfile.ZipFile(sys.argv[1]) as apk:
     files = [name for name in apk.namelist() if name.startswith("lib/") and name.endswith(".so")]
     assert {name.split("/")[1] for name in files} == abis

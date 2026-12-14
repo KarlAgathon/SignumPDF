@@ -12,8 +12,8 @@ android {
         applicationId = "io.github.karlagathon.signumpdf"
         minSdk = 26
         targetSdk = 35
-        versionCode = 110
-        versionName = "1.3.7-beta.23"
+        versionCode = 111
+        versionName = "1.3.7-beta.24"
         buildConfigField("boolean", "DIAGNOSTICS_INVITE", (project.findProperty("signumDiagnosticsInvite") == "true").toString())
         // 1.2.3 Smart Update: a public HTTPS manifest chosen by the owner (no token, no source code); empty = not set up
         // 1.2.6 (owner decision 07.12.2026): Stable channel in the public update repo (manifest + signed APK only,
@@ -56,6 +56,8 @@ android {
             signingConfig = if (hasReleaseKey) signingConfigs.getByName("signum") else signingConfigs.getByName("debug")
             buildConfigField("boolean", "OWNER_SIGNED", hasReleaseKey.toString())
             buildConfigField("boolean", "SCAN_BASE_EXPERIMENT", "false")
+            // beta.23: owner-only betas are arm64 only (his phone), so the APK stays under the 400 MB delivery limit
+            if (providers.gradleProperty("signumArm64Only").orNull == "true") ndk.abiFilters.add("arm64-v8a")
         }
         getByName("debug") {
             applicationIdSuffix = ".debug"

@@ -136,7 +136,8 @@ jobs:
           args=()
           case "$GITHUB_REF" in
             refs/heads/codex/1.1.6-design-language-fonts) args+=(-PsignumDiagnosticsInvite=true) ;;
-            refs/heads/dual-scanner-stable|refs/tags/v1.3.6|refs/heads/beta-*) args+=(-PsignumOfflineModelAssetsDir=../offline-scan-assets) ;;
+            refs/heads/dual-scanner-stable|refs/tags/v1.3.6) args+=(-PsignumOfflineModelAssetsDir=../offline-scan-assets) ;;
+            refs/heads/beta-*) args+=(-PsignumOfflineModelAssetsDir=../offline-scan-assets -PsignumArm64Only=true) ;;
           esac
           set -o pipefail
           bash ./gradlew assembleRelease --no-daemon --stacktrace "${args[@]}" 2>&1 | tee assemble-log.txt
