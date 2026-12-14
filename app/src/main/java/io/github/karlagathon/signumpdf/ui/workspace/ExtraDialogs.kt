@@ -15,6 +15,10 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.border
+import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.layout.height
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.testTag
@@ -260,11 +264,32 @@ fun ExtraDialogs(st: WsState, a: DocActions, list: LazyListState, scope: Corouti
                     preview?.let { androidx.compose.foundation.Image(it, null, Modifier.fillMaxSize().testTag("stamp_preview"),
                         contentScale = androidx.compose.ui.layout.ContentScale.Fit) }
                 }
-                Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    if (ini.isNotEmpty()) SButton(ini, { text = ini; withDate = false; round = false }, selected = text == ini)
-                    saved.forEach { sp -> SButton(sp.text.lines().first(), { text = sp.text; color = sp.color; round = sp.round; middle = sp.middle; framed = sp.framed },
-                        selected = text == sp.text) }
-                    presets.forEach { (id, p) -> SButton(p, { text = p; color = Stamps.presetColor(id) }, selected = text == p, outlined = false) }
+                // beta.28 (owner: "how do I choose another stamp, it's complicated"): every stamp as a small picture,
+                // two per row — one tap chooses it; the preview above shows exactly what will be placed
+                val choices: List<Stamps.Spec> = buildList {
+                    presets.forEach { (id, p) -> add(Stamps.Spec(p, Stamps.presetColor(id))) }
+                    if (ini.isNotEmpty()) add(Stamps.Spec(ini, Stamps.COLORS[1]))
+                    addAll(saved)
+                }
+                choices.chunked(2).forEach { pair ->
+                    Row(Modifier.fillMaxWidth().padding(vertical = 3.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        pair.forEach { sp ->
+                            val on = text == sp.text && round == sp.round
+                            val img = remember(sp) { runCatching { Stamps.bitmap(sp).asImageBitmap() }.getOrNull() }
+                            Box(Modifier.weight(1f).height(64.dp)
+                                .background(androidx.compose.ui.graphics.Color(0xFFFAF8F3), androidx.compose.foundation.shape.RoundedCornerShape(12.dp))
+                                .border(if (on) 2.5.dp else 0.dp, if (on) c.accent else androidx.compose.ui.graphics.Color.Transparent,
+                                    androidx.compose.foundation.shape.RoundedCornerShape(12.dp))
+                                .clickable {
+                                    text = sp.text; color = sp.color; round = sp.round; middle = sp.middle; framed = sp.framed
+                                    if (sp.text == ini) withDate = false
+                                }.testTag("stamp_choice").padding(8.dp), contentAlignment = Alignment.Center) {
+                                img?.let { androidx.compose.foundation.Image(it, sp.text, Modifier.fillMaxSize(),
+                                    contentScale = androidx.compose.ui.layout.ContentScale.Fit) }
+                            }
+                        }
+                        if (pair.size == 1) Spacer(Modifier.weight(1f))
+                    }
                 }
                 STextField(text, { text = it }, stringResource(R.string.stamp_text))
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -272,11 +297,12 @@ fun ExtraDialogs(st: WsState, a: DocActions, list: LazyListState, scope: Corouti
                     SButton(stringResource(R.string.stamp_shape_round), { round = true }, Modifier.weight(1f).testTag("stamp_round"), selected = round)
                 }
                 if (round) STextField(middle, { middle = it }, stringResource(R.string.stamp_center_text))
-                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.padding(vertical = 4.dp)) {
                     Stamps.COLORS.forEach { col ->
-                        Box(Modifier.padding(4.dp).heightIn(min = 32.dp).aspectRatio(1f).clickable { color = col }
-                            .then(Modifier.padding(if (color == col) 0.dp else 4.dp))
-                            .then(Modifier.background(androidx.compose.ui.graphics.Color(col), androidx.compose.foundation.shape.CircleShape)))
+                        Box(Modifier.size(40.dp).clip(androidx.compose.foundation.shape.CircleShape)
+                            .background(if (color == col) c.accent else androidx.compose.ui.graphics.Color.Transparent)
+                            .padding(4.dp).clip(androidx.compose.foundation.shape.CircleShape)
+                            .background(androidx.compose.ui.graphics.Color(col)).clickable { color = col })
                     }
                 }
                 if (!round) SwitchRow(stringResource(R.string.stamp_frame), null, framed) { framed = it }
