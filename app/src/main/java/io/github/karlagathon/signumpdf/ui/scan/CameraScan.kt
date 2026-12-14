@@ -551,10 +551,13 @@ internal fun CameraScan(
                                                 (cardZoomApplied || (zoom?.maxZoomRatio ?: 1f) < 1.15f)
                                             // beta.12 (owner screenshot 14.12.2026: an outline on the table, no card): an ID
                                             // card / passport outline must have the document's shape before it can be captured
-                                            val wrongShape = frameKind.idDocument && q != null && run {
+                                            val wrongShape = (frameKind.idDocument || frameKind == ScanKind.DOCUMENT) && q != null && run {
                                                 fun d(a: Int, b: Int) = kotlin.math.hypot(((q[a * 2] - q[b * 2]) * uw).toDouble(), ((q[a * 2 + 1] - q[b * 2 + 1]) * uh).toDouble())
                                                 val wq = (d(0, 1) + d(3, 2)) / 2; val hq = (d(0, 3) + d(1, 2)) / 2
                                                 val ratio = maxOf(wq, hq) / minOf(wq, hq).coerceAtLeast(1.0)
+                                                // beta.16 (owner Zeitnachweis 14.12.2026): the white header band of a coloured form was
+                                                // auto-captured as an extra "page" (6 : 1). A document page is never longer than ~2.2 : 1.
+                                                if (frameKind == ScanKind.DOCUMENT) return@run ratio > 2.2
                                                 val want = if (frameKind == ScanKind.PASSPORT) 125.0 / 88.0 else 85.6 / 54.0
                                                 ratio < want * .8 || ratio > want * 1.25
                                             }
