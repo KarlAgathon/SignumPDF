@@ -36,6 +36,9 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -344,8 +347,11 @@ internal fun CameraScan(
     }
     val shootNow = rememberUpdatedState<() -> Unit> { shoot(false) }
 
-    Box(Modifier.fillMaxSize().background(Color.Black).testTag("cameraScan")) {
-        Column(Modifier.fillMaxSize()) {
+    // 1.3.7 beta.12 (owner 14.12.2026, landscape bug): in landscape the preview fills the left side and the
+    // controls stand in a column on the right (redesign 1.7: "controls move to the sides"); portrait is unchanged.
+    val landscape = androidx.compose.ui.platform.LocalConfiguration.current.orientation ==
+        android.content.res.Configuration.ORIENTATION_LANDSCAPE
+    val topBar: @Composable () -> Unit = {
             Row(Modifier.fillMaxWidth().windowInsetsPadding(WindowInsets.statusBars).height(56.dp).padding(horizontal = 6.dp), verticalAlignment = Alignment.CenterVertically) {
                 IconButton(onClick = { exitCamera() }, modifier = Modifier.size(52.dp)) { Icon(Icons.Outlined.Close, stringResource(R.string.close), tint = Color.White, modifier = Modifier.size(28.dp)) }
                 // 1.2.7: large system text — the title shrinks or ends with "…", a word is never split ("Strani-ca")
@@ -379,7 +385,9 @@ internal fun CameraScan(
                     Icon(icon, stringResource(label), tint = if (torch) c.accent else Color.White)
                 }
             }
-            Box(Modifier.weight(1f).fillMaxWidth()) {
+    }
+    val previewArea: @Composable (Modifier) -> Unit = { previewModifier ->
+            Box(previewModifier) {
                 if (granted) {
                     AndroidView(factory = { vc ->
                         val pv = PreviewView(vc).apply { keepScreenOn = true; scaleType = PreviewView.ScaleType.FIT_CENTER; implementationMode = PreviewView.ImplementationMode.COMPATIBLE }
@@ -541,11 +549,20 @@ internal fun CameraScan(
                                             val cardWidth = q?.let { (0..3).maxOf { i -> it[i * 2] } - (0..3).minOf { i -> it[i * 2] } } ?: 1f
                                             val tooSmall = frameKind.idDocument && q != null && cardWidth < .40f &&
                                                 (cardZoomApplied || (zoom?.maxZoomRatio ?: 1f) < 1.15f)
+                                            // beta.12 (owner screenshot 14.12.2026: an outline on the table, no card): an ID
+                                            // card / passport outline must have the document's shape before it can be captured
+                                            val wrongShape = frameKind.idDocument && q != null && run {
+                                                fun d(a: Int, b: Int) = kotlin.math.hypot(((q[a * 2] - q[b * 2]) * uw).toDouble(), ((q[a * 2 + 1] - q[b * 2 + 1]) * uh).toDouble())
+                                                val wq = (d(0, 1) + d(3, 2)) / 2; val hq = (d(0, 3) + d(1, 2)) / 2
+                                                val ratio = maxOf(wq, hq) / minOf(wq, hq).coerceAtLeast(1.0)
+                                                val want = if (frameKind == ScanKind.PASSPORT) 125.0 / 88.0 else 85.6 / 54.0
+                                                ratio < want * .8 || ratio > want * 1.25
+                                            }
                                             cardTooSmall = tooSmall
                                             val softOnly = detection.quality == OpenCvScanner.Quality.BLURRED ||
                                                 (detection.goodQuality && detection.ambiguous)
                                             val relaxed = softOnly && steadySince != 0L && now - steadySince >= 450L
-                                            val stable = !adjustingZoom && !tooSmall && now - autoTorchStarted >= 450L && gate.ready &&
+                                            val stable = !adjustingZoom && !tooSmall && !wrongShape && now - autoTorchStarted >= 450L && gate.ready &&
                                                 ((detection.goodQuality && !detection.ambiguous) || relaxed)
                                             latestScene = scene
                                             quality = detection.quality
@@ -732,17 +749,17 @@ internal fun CameraScan(
                 if (cardBack && !capturing) io.github.karlagathon.signumpdf.ui.components.SButton(stringResource(R.string.scan_card_skip_back), onSkipBack,
                     Modifier.align(Alignment.BottomCenter).padding(bottom = 18.dp).testTag("cam_skip_back"))
             }
-            // modes
-            Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(vertical = 10.dp, horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(22.dp)) {
-                listOf(ScanKind.WHITEBOARD to R.string.scan_kind_whiteboard, ScanKind.BOOK to R.string.scan_kind_book, ScanKind.DOCUMENT to R.string.scan_kind_doc,
-                    ScanKind.CARD to R.string.scan_kind_card, ScanKind.PASSPORT to R.string.scan_kind_passport, ScanKind.BUSINESS to R.string.scan_kind_business).forEach { (k, l) ->
+    }
+    val kindChoices = listOf(ScanKind.WHITEBOARD to R.string.scan_kind_whiteboard, ScanKind.BOOK to R.string.scan_kind_book, ScanKind.DOCUMENT to R.string.scan_kind_doc,
+                    ScanKind.CARD to R.string.scan_kind_card, ScanKind.PASSPORT to R.string.scan_kind_passport, ScanKind.BUSINESS to R.string.scan_kind_business)
+    val kindItem: @Composable (ScanKind, Int) -> Unit = { k, l ->
                     Text(stringResource(l), color = if (k == kind) c.accent else Color.White, fontSize = 16.sp, fontWeight = if (k == kind) FontWeight.SemiBold else FontWeight.Normal,
                         modifier = Modifier.clickable(role = Role.Button, enabled = !cardBack && !capturing && !finishing) { if (k != kind) clearAutoPause(); onKind(k) }.sizeIn(minWidth = 48.dp, minHeight = 48.dp).wrapContentSize().padding(4.dp))
-                }
-            }
-            Row(Modifier.fillMaxWidth().windowInsetsPadding(WindowInsets.navigationBars).padding(horizontal = 24.dp, vertical = 14.dp),
-                verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
+    }
+    val galleryButton: @Composable () -> Unit = {
                 IconButton(onClick = onGallery, enabled = !cardBack && !capturing && !finishing) { Icon(Icons.Outlined.PhotoLibrary, stringResource(R.string.gallery), tint = Color.White, modifier = Modifier.size(30.dp)) }
+    }
+    val shutterButton: @Composable () -> Unit = {
                 // shutter with the "steady" progress ring for auto capture
                 val shutterLabel = stringResource(R.string.nav_scan)
                 Box(Modifier.size(78.dp).semantics { contentDescription = shutterLabel }.clickable(role = Role.Button, enabled = capture.value != null && !capturing && !finishing) { shoot(true) }.testTag("shutter"), contentAlignment = Alignment.Center) {
@@ -753,10 +770,41 @@ internal fun CameraScan(
                     }
                     Icon(Icons.Outlined.PhotoCamera, null, tint = c.accent, modifier = Modifier.size(32.dp))
                 }
+    }
+    val doneButton: @Composable () -> Unit = {
                 Box(Modifier.heightIn(min = 56.dp).widthIn(min = 56.dp, max = 112.dp).clickable(enabled = pages > 0 || capturing) { finish() }
                     .border(1.dp, Color.White, RoundedCornerShape(6.dp)).padding(horizontal = 6.dp).testTag("cam_pages"), contentAlignment = Alignment.Center) {
                     io.github.karlagathon.signumpdf.ui.components.AdaptiveLabel(stringResource(R.string.done), Color.White, maxSp = 13f, minSp = 9f)
                 }
+    }
+    Box(Modifier.fillMaxSize().background(Color.Black).testTag("cameraScan")) {
+        if (!landscape) Column(Modifier.fillMaxSize()) {
+            topBar()
+            previewArea(Modifier.weight(1f).fillMaxWidth())
+            // modes
+            Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(vertical = 10.dp, horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(22.dp)) {
+                kindChoices.forEach { (k, l) -> kindItem(k, l) }
+            }
+            Row(Modifier.fillMaxWidth().windowInsetsPadding(WindowInsets.navigationBars).padding(horizontal = 24.dp, vertical = 14.dp),
+                verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
+                galleryButton(); shutterButton(); doneButton()
+            }
+        } else Row(Modifier.fillMaxSize()) {
+            Column(Modifier.weight(1f).fillMaxHeight()) {
+                topBar()
+                previewArea(Modifier.weight(1f).fillMaxWidth())
+            }
+            Column(Modifier.width(150.dp).fillMaxHeight().windowInsetsPadding(WindowInsets.navigationBars).padding(vertical = 8.dp),
+                horizontalAlignment = Alignment.CenterHorizontally) {
+                Column(Modifier.weight(1f).verticalScroll(rememberScrollState()), horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    kindChoices.forEach { (k, l) -> kindItem(k, l) }
+                }
+                galleryButton()
+                Spacer(Modifier.height(10.dp))
+                shutterButton()
+                Spacer(Modifier.height(10.dp))
+                doneButton()
             }
         }
     }
@@ -798,7 +846,8 @@ internal val ScanKind.idDocument get() = this == ScanKind.CARD || this == ScanKi
  */
 internal fun guideQuad(kind: ScanKind, frameAspect: Float): FloatArray? {
     val ratio = when (kind) { ScanKind.CARD -> 85.6f / 54f; ScanKind.PASSPORT -> 125f / 88f; else -> return null }
-    var gw = if (frameAspect < 1f) 0.86f else 0.62f
+    // beta.12: in landscape the guide is bigger (the preview is wide now)
+    var gw = if (frameAspect < 1f) 0.86f else 0.70f
     var gh = gw * frameAspect / ratio
     if (gh > 0.8f) { gw *= 0.8f / gh; gh = 0.8f }
     val l = 0.5f - gw / 2; val t = 0.5f - gh / 2; val r = 0.5f + gw / 2; val b = 0.5f + gh / 2
