@@ -106,6 +106,7 @@ internal fun DiagnosticsScreen() {
                 }
                 if (n.isEmpty()) Text(stringResource(R.string.diag_sc_empty), color = colors.muted, modifier = Modifier.padding(top = 8.dp))
                 else {
+                    row(R.string.diag_sc_docaligner, v(Diagnostics.ScanEvent.DOCALIGNER_USED), v(Diagnostics.ScanEvent.DOCALIGNER_UNSURE), v(Diagnostics.ScanEvent.DOCALIGNER_MISSING))
                     row(R.string.diag_sc_fairscan, v(Diagnostics.ScanEvent.FAIRSCAN_MASK_USED), 0, v(Diagnostics.ScanEvent.FAIRSCAN_MISSING))
                     row(R.string.diag_sc_opencv, v(Diagnostics.ScanEvent.OPENCV_FOUND), v(Diagnostics.ScanEvent.OPENCV_AMBIGUOUS), v(Diagnostics.ScanEvent.OPENCV_NOTHING))
                     row(R.string.diag_sc_yolo, v(Diagnostics.ScanEvent.YOLO_USED), v(Diagnostics.ScanEvent.YOLO_TRIED) - v(Diagnostics.ScanEvent.YOLO_USED) - v(Diagnostics.ScanEvent.YOLO_NO_RESULT), v(Diagnostics.ScanEvent.YOLO_NO_RESULT))

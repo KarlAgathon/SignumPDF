@@ -28,6 +28,26 @@ internal object OpenCvScanner {
     }
 
     enum class Quality { READY, NO_BOUNDARY, DARK, BRIGHT, BLURRED }
+    /**
+     * beta.23: the 12 x 16 page sample (mean removed) for an outline that came from a model rather than from
+     * [analyze] — bilinear sampling inside the quad, so continuous scanning can still compare pages.
+     */
+    fun sceneOf(gray: IntArray, w: Int, h: Int, q: FloatArray): IntArray {
+        val out = IntArray(192)
+        for (j in 0 until 16) for (i in 0 until 12) {
+            val u = (i + .5f) / 12f; val v = (j + .5f) / 16f
+            val x = (1 - v) * ((1 - u) * q[0] + u * q[2]) + v * ((1 - u) * q[6] + u * q[4])
+            val y = (1 - v) * ((1 - u) * q[1] + u * q[3]) + v * ((1 - u) * q[7] + u * q[5])
+            val px = (x * (w - 1)).roundToInt().coerceIn(0, w - 1); val py = (y * (h - 1)).roundToInt().coerceIn(0, h - 1)
+            var sum = 0; var n = 0
+            for (dy in -2..2) for (dx in -2..2) { val yy = (py + dy).coerceIn(0, h - 1); val xx = (px + dx).coerceIn(0, w - 1); sum += gray[yy * w + xx]; n++ }
+            out[j * 12 + i] = sum / n
+        }
+        val mean = out.average().roundToInt()
+        for (k in out.indices) out[k] -= mean
+        return out
+    }
+
     data class Detection(val corners: FloatArray?, val quality: Quality, val scene: IntArray?,
                          /** another, clearly different page boundary scored almost as well (stacked sheets) */
                          val ambiguous: Boolean = false,

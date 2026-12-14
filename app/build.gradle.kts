@@ -12,8 +12,8 @@ android {
         applicationId = "io.github.karlagathon.signumpdf"
         minSdk = 26
         targetSdk = 35
-        versionCode = 109
-        versionName = "1.3.7-beta.22"
+        versionCode = 110
+        versionName = "1.3.7-beta.23"
         buildConfigField("boolean", "DIAGNOSTICS_INVITE", (project.findProperty("signumDiagnosticsInvite") == "true").toString())
         // 1.2.3 Smart Update: a public HTTPS manifest chosen by the owner (no token, no source code); empty = not set up
         // 1.2.6 (owner decision 07.12.2026): Stable channel in the public update repo (manifest + signed APK only,
@@ -116,6 +116,8 @@ dependencies {
         exclude(group = "org.jetbrains.kotlin", module = "kotlin-stdlib-jdk8")
     }
     implementation("com.google.ai.edge.litert:litert:1.4.1")
+    // 1.3.7 beta.23: ONNX Runtime (MIT) for the DocAligner corner model (OpenCV DNN cannot load its Einsum layers)
+    implementation("com.microsoft.onnxruntime:onnxruntime-android:1.20.0")
     val camerax = "1.4.1"
     implementation("androidx.camera:camera-core:$camerax")
     implementation("androidx.camera:camera-camera2:$camerax")

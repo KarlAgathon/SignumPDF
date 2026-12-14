@@ -1702,7 +1702,7 @@ internal fun parseDocumentFontSize(raw: String): Float? {
         ?.toFloat()
 }
 
-private fun documentTypeface(context: android.content.Context, familyId: String, bold: Boolean, italic: Boolean) =
+internal fun documentTypeface(context: android.content.Context, familyId: String, bold: Boolean, italic: Boolean) =
     runCatching { OverlayRender.typeface(context, bold, familyId, italic) }.getOrNull()
 
 @Composable

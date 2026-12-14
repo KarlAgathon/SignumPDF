@@ -436,6 +436,10 @@ internal fun CameraScan(
                                 var lastRun = 0L
                                 var lastInference = 0L
                                 var lastYolo = 0L
+                                var lastAligner = 0L
+                                var alignerCorners: FloatArray? = null
+                                var alignerAt = 0L
+                                var alignerRotation = -1
                                 var autoTorchStarted = 0L
                                 var autoTorchSuppressed = false
                                 var yoloBox: io.github.karlagathon.signumpdf.scan.YoloDocumentModel.Region? = null
@@ -493,7 +497,25 @@ internal fun CameraScan(
                                                 yoloBox = io.github.karlagathon.signumpdf.scan.YoloDocumentModel.region(vc.applicationContext, frame)
                                             } finally { frame.recycle() }
                                         }
-                                        val detection = yoloBox?.takeIf { yoloRotation == rot && it.right <= uw && it.bottom <= uh }
+                                        // beta.23: DocAligner (corner heatmaps) when the edge finder has no clear page — it finds
+                                        // pages and cards on carpet, in dim light and on similar backgrounds (owner photos)
+                                        if (missingFrames >= 1 && now0 - lastAligner >= 300) {
+                                            lastAligner = now0
+                                            val frame = android.graphics.Bitmap.createBitmap(
+                                                IntArray(upright.size) { upright[it] or (0xff shl 24) }, uw, uh, android.graphics.Bitmap.Config.ARGB_8888)
+                                            val found = try { io.github.karlagathon.signumpdf.scan.DocAlignerModel.detect(vc.applicationContext, frame) } finally { frame.recycle() }
+                                            if (found != null && found.confidence >= .5f && io.github.karlagathon.signumpdf.scan.CropGeometry.valid(found.corners) &&
+                                                io.github.karlagathon.signumpdf.scan.CropDecision.area(found.corners) > .02f) {
+                                                alignerCorners = found.corners; alignerAt = now0; alignerRotation = rot
+                                            } else alignerCorners = null
+                                        }
+                                        if (missingFrames == 0) alignerCorners = null
+                                        val aligned = alignerCorners?.takeIf { alignerRotation == rot && now0 - alignerAt < 700 }?.let { q ->
+                                            full.copy(corners = q, ambiguous = false, reviewOuterBoundary = false,
+                                                quality = if (full.quality == OpenCvScanner.Quality.NO_BOUNDARY) OpenCvScanner.Quality.READY else full.quality,
+                                                scene = full.scene ?: OpenCvScanner.sceneOf(gray, uw, uh, q))
+                                        }
+                                        val detection = aligned ?: yoloBox?.takeIf { yoloRotation == rot && it.right <= uw && it.bottom <= uh }
                                             ?.let { box ->
                                                 val region = IntArray(box.width * box.height) { i ->
                                                     upright[(box.top + i / box.width) * uw + box.left + i % box.width]

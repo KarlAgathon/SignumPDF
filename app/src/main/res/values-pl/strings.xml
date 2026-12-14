@@ -1703,4 +1703,5 @@
     <string name="diag_sc_detail">Kadr ze zdjęcia %1$d, z konturu aparatu %2$d · zdjęcia automatyczne %3$d, ręczne %4$d, odrzucone %5$d · w kolorze %6$d, czarno-białe %7$d</string>
     <string name="scan_already_scanned">Już zeskanowana (strona %1$d) – pokaż następną</string>
     <string name="scan_pages_taken">Zeskanowane strony: %1$d</string>
+    <string name="diag_sc_docaligner">DocAligner</string>
 </resources>

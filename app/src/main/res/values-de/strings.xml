@@ -1703,4 +1703,5 @@
     <string name="diag_sc_detail">Zuschnitt aus dem Foto %1$d, aus dem Kamera-Umriss %2$d · automatische Aufnahmen %3$d, manuelle %4$d, verworfen %5$d · in Farbe %6$d, schwarzweiß %7$d</string>
     <string name="scan_already_scanned">Schon gescannt (Seite %1$d) – nächste Seite zeigen</string>
     <string name="scan_pages_taken">Gescannte Seiten: %1$d</string>
+    <string name="diag_sc_docaligner">DocAligner</string>
 </resources>

@@ -1703,4 +1703,5 @@
     <string name="diag_sc_detail">Изрез из слике %1$d, из обриса камере %2$d · аутоматских снимака %3$d, ручних %4$d, одбијених %5$d · у боји %6$d, црно-бијело %7$d</string>
     <string name="scan_already_scanned">Већ скенирано (страница %1$d) – покажи сљедећу</string>
     <string name="scan_pages_taken">Скенирано страница: %1$d</string>
+    <string name="diag_sc_docaligner">DocAligner</string>
 </resources>

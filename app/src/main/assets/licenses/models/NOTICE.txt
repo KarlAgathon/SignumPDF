@@ -14,3 +14,8 @@ Training and export source: https://github.com/7RPlus-GmbH/pagescan/tree/main/tr
 Ultralytics source: https://github.com/ultralytics/ultralytics
 The SIGNUM maintainer confirmed permission to distribute these weights in the
 public SIGNUM Stable releases.
+
+DocAligner corner model fastvit_t8_h_e_bifpn_256_fp32.onnx
+DocsaidLab, https://github.com/DocsaidLab/DocAligner (repository licence: Apache-2.0)
+SHA-256: 950070fd4a46e25d46db7c35d0ed77612d9063f70d4543c7c504f0da6a943a89
+Run with ONNX Runtime (MIT licence, https://github.com/microsoft/onnxruntime).

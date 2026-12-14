@@ -158,6 +158,23 @@ private fun detectCapturedPage(file: File, kind: ScanKind, fairScan: io.github.k
     if (!OpenCvScanner.initialize()) return OpenCvScanner.Detection(null, OpenCvScanner.Quality.NO_BOUNDARY, null)
     var last = OpenCvScanner.Detection(null, OpenCvScanner.Quality.NO_BOUNDARY, null)
     var attemptedYolo = false
+    // beta.23: DocAligner first — four corner heatmaps on a 1024 px picture; trusted when every corner is clear.
+    // The corners are refined on the full photo afterwards (CaptureEdges.fit), like any other outline.
+    run {
+        val small = PdfTools.loadBitmapOriented(file.path, 1024) ?: return@run
+        try {
+            val found = io.github.karlagathon.signumpdf.scan.DocAlignerModel.detect(App.appCtx, small)
+            when {
+                found == null -> Diagnostics.scanEvent(Diagnostics.ScanEvent.DOCALIGNER_MISSING)
+                found.confidence >= .55f && io.github.karlagathon.signumpdf.scan.CropGeometry.valid(found.corners) &&
+                    io.github.karlagathon.signumpdf.scan.CropDecision.area(found.corners) > .02f -> {
+                    Diagnostics.scanEvent(Diagnostics.ScanEvent.DOCALIGNER_USED)
+                    return OpenCvScanner.Detection(found.corners, OpenCvScanner.Quality.READY, null)
+                }
+                else -> Diagnostics.scanEvent(Diagnostics.ScanEvent.DOCALIGNER_UNSURE)
+            }
+        } finally { small.recycle() }
+    }
     // beta.21 (diagnostics 14.12.2026: 2.1 s per shot): start at 1600 px — CaptureEdges.fit refines the corners on the
     // full photo afterwards, so the first pass does not need 2400 px
     for (maxSide in intArrayOf(1600, 1000)) {

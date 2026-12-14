@@ -7,6 +7,7 @@ import androidx.compose.material.icons.outlined.Restore
 import androidx.compose.material.icons.outlined.AutoAwesome
 import androidx.compose.material.icons.outlined.Image
 import androidx.compose.ui.unit.sp
+import androidx.compose.foundation.horizontalScroll
 import io.github.karlagathon.signumpdf.ui.components.goldTopLine
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -318,6 +319,71 @@ private fun BoxScope.CollapsedPalette(st: WsState, areaW: Float, areaH: Float, m
 
 private val PaletteSurface = Color(0xFF18181B)
 
+/** beta.23: the whole text format in one horizontally scrolling row of compact controls */
+@Composable
+private fun TextFormatRow(fontLabel: String, fontId: String?, size: Float, color: Int, bold: Boolean, italic: Boolean, underline: Boolean?,
+                          onFont: () -> Unit, onSize: (Float) -> Unit, onColour: () -> Unit, onBold: () -> Unit, onItalic: () -> Unit,
+                          onUnderline: (() -> Unit)?) {
+    val c = LocalSignum.current
+    val ctx = androidx.compose.ui.platform.LocalContext.current
+    Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 4.dp, vertical = 2.dp),
+        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(2.dp)) {
+        val face = remember(fontId) { fontId?.let { documentTypeface(ctx, it, false, false) } }
+        Row(Modifier.height(40.dp).widthIn(max = 132.dp).clip(RoundedCornerShape(20.dp)).background(Color(0xFF232326))
+            .border(1.dp, c.cardOutline, RoundedCornerShape(20.dp)).clickable(onClick = onFont).padding(start = 12.dp, end = 4.dp)
+            .testTag("te_font_chip"), verticalAlignment = Alignment.CenterVertically) {
+            Text(fontLabel, color = c.text, maxLines = 1, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.labelLarge,
+                fontFamily = face?.let { androidx.compose.ui.text.font.FontFamily(it) }, modifier = Modifier.weight(1f, fill = false))
+            Icon(Icons.Outlined.ArrowDropDown, null, tint = c.text2)
+        }
+        CompactIcon(Icons.Outlined.Remove, stringResource(R.string.smaller)) { onSize(-1f) }
+        Text(formatPt(size), color = c.text, style = MaterialTheme.typography.labelLarge, modifier = Modifier.widthIn(min = 24.dp))
+        CompactIcon(Icons.Outlined.Add, stringResource(R.string.larger)) { onSize(1f) }
+        Column(Modifier.size(40.dp).clip(RoundedCornerShape(10.dp)).clickable(onClick = onColour)
+            .semantics { contentDescription = App.str(R.string.sel_colour) }.testTag("te_colour"),
+            horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
+            Text("A", color = c.text, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold, fontSize = 17.sp)
+            Box(Modifier.size(width = 18.dp, height = 4.dp).clip(RoundedCornerShape(2.dp)).background(Color(color)))
+        }
+        CompactIcon(Icons.Outlined.FormatBold, stringResource(R.string.bold), active = bold, tag = "palette_bold", onClick = onBold)
+        CompactIcon(Icons.Outlined.FormatItalic, stringResource(R.string.text_italic), active = italic, tag = "palette_italic", onClick = onItalic)
+        if (onUnderline != null) CompactIcon(Icons.Outlined.FormatUnderlined, stringResource(R.string.underline), active = underline == true,
+            tag = "palette_underline", onClick = onUnderline)
+    }
+}
+
+@Composable
+private fun CompactIcon(icon: ImageVector, label: String, active: Boolean = false, tag: String? = null, onClick: () -> Unit) {
+    val c = LocalSignum.current
+    Box(Modifier.size(40.dp).clip(RoundedCornerShape(10.dp)).then(if (active) Modifier.background(c.accent.copy(alpha = .2f)) else Modifier)
+        .clickable(role = Role.Button, onClick = onClick).semantics { contentDescription = label; selected = active }
+        .then(if (tag != null) Modifier.testTag(tag) else Modifier), contentAlignment = Alignment.Center) {
+        Icon(icon, null, tint = if (active) c.accent else c.text, modifier = Modifier.size(21.dp))
+    }
+}
+
+/** beta.23: fonts right in the palette, each shown in itself (no dropdown over the page) */
+@Composable
+private fun FontList(selected: String?, allowOriginal: Boolean, onPick: (String?) -> Unit) {
+    val c = LocalSignum.current
+    val ctx = androidx.compose.ui.platform.LocalContext.current
+    Column(Modifier.fillMaxWidth().heightIn(max = 260.dp).verticalScroll(rememberScrollState())) {
+        @Composable fun item(id: String?, name: String) {
+            val face = remember(id) { id?.let { documentTypeface(ctx, it, false, false) } }
+            Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).clickable { onPick(id) }
+                .background(if (id == selected) c.accent.copy(alpha = .14f) else Color.Transparent)
+                .padding(horizontal = 12.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+                Text(name, color = c.text, fontFamily = face?.let { androidx.compose.ui.text.font.FontFamily(it) },
+                    style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f), maxLines = 1)
+                Text("Aa Čć Шш", color = c.text2, fontFamily = face?.let { androidx.compose.ui.text.font.FontFamily(it) })
+                if (id == selected) Icon(Icons.Outlined.Check, null, tint = c.accent, modifier = Modifier.padding(start = 8.dp).size(18.dp))
+            }
+        }
+        if (allowOriginal) item(null, stringResource(R.string.te_font_original))
+        io.github.karlagathon.signumpdf.pdf.DocumentFonts.catalog.forEach { item(it.id, it.name) }
+    }
+}
+
 /** an action: outline icon with its name under it; the name never wraps inside a word and never gets cut */
 @Composable
 private fun PaletteAction(icon: ImageVector, label: String, tag: String? = null, active: Boolean = false, enabled: Boolean = true,
@@ -466,37 +532,23 @@ private fun NativeTextPalette(st: WsState, actions: DocActions) {
             val last = NewTextStyle.remembered(io.github.karlagathon.signumpdf.pdf.DocumentFonts.DEFAULT_ID)
             e.copy(family = last.familyId, bold = last.bold, italic = last.italic, color = NewTextStyle.decode(Prefs.lastTextStyle)?.color)
         }
-        Row(Modifier.fillMaxWidth().padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            Box(Modifier.weight(1f)) {
-                if (original) Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(c.surface2)
-                    .border(1.dp, c.cardOutline, RoundedCornerShape(12.dp)).clickable { st.nativeEdit = custom() }
-                    .padding(horizontal = 12.dp, vertical = 10.dp).testTag("te_font_chip"), verticalAlignment = Alignment.CenterVertically) {
-                    Text(stringResource(R.string.te_font_original), color = c.text, style = MaterialTheme.typography.labelLarge, modifier = Modifier.weight(1f), maxLines = 1)
-                    Icon(Icons.Outlined.ArrowDropDown, null, tint = c.text2)
-                } else DocumentFontSelect(e.family) { f -> f?.let { st.nativeEdit = e.copy(family = it) } }
+        if (st.paletteSub == "fonts") {
+            FontList(e.family, allowOriginal = true) { f ->
+                st.paletteSub = null
+                st.nativeEdit = if (f == null) e.copy(family = null, size = null, color = null, bold = false, italic = false) else custom().copy(family = f)
             }
-            if (!original) PaletteIcon(Icons.Outlined.Restore, stringResource(R.string.te_match_original), tag = "te_match_original") {
-                st.nativeEdit = e.copy(family = null, size = null, color = null, bold = false, italic = false)
-            }
+            return
         }
-        Actions {
-            PaletteIcon(Icons.Outlined.Remove, stringResource(R.string.smaller)) { val n = custom(); st.nativeEdit = n.copy(size = (size - 1f).coerceAtLeast(4f)) }
-            Text(stringResource(R.string.te_pt, formatPt(size)), color = c.text, modifier = Modifier.align(Alignment.CenterVertically).padding(horizontal = 2.dp))
-            PaletteIcon(Icons.Outlined.Add, stringResource(R.string.larger)) { val n = custom(); st.nativeEdit = n.copy(size = (size + 1f).coerceAtMost(200f)) }
-            // colour: an "A" with the colour as a bar under it
-            Column(Modifier.align(Alignment.CenterVertically).clip(RoundedCornerShape(10.dp))
-                .clickable { st.nativeEdit = custom(); st.paletteSub = "colour" }.padding(horizontal = 10.dp, vertical = 4.dp)
-                .testTag("te_colour"), horizontalAlignment = Alignment.CenterHorizontally) {
-                Text("A", color = c.text, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold, fontSize = 18.sp)
-                Box(Modifier.size(width = 20.dp, height = 4.dp).clip(RoundedCornerShape(2.dp))
-                    .background(androidx.compose.ui.graphics.Color(e.color ?: 0xFF000000.toInt())))
-            }
-            PaletteIcon(Icons.Outlined.FormatBold, stringResource(R.string.bold), active = !original && e.bold, tag = "palette_bold") {
-                val n = custom(); st.nativeEdit = n.copy(bold = !n.bold) }
-            PaletteIcon(Icons.Outlined.FormatItalic, stringResource(R.string.text_italic), active = !original && e.italic, tag = "palette_italic") {
-                val n = custom(); st.nativeEdit = n.copy(italic = !n.italic) }
-        }
+        // beta.23 (owner: "too many taps, too much space"): everything in ONE row — font, − pt +, colour, B, I
+        TextFormatRow(
+            fontLabel = if (original) stringResource(R.string.te_font_original) else io.github.karlagathon.signumpdf.pdf.DocumentFonts.family(e.family!!).name,
+            fontId = e.family, size = size, color = e.color ?: 0xFF000000.toInt(), bold = !original && e.bold, italic = !original && e.italic, underline = null,
+            onFont = { st.paletteSub = "fonts" },
+            onSize = { d -> val n = custom(); st.nativeEdit = n.copy(size = (size + d).coerceIn(4f, 200f)) },
+            onColour = { st.nativeEdit = custom(); st.paletteSub = "colour" },
+            onBold = { val n = custom(); st.nativeEdit = n.copy(bold = !n.bold) },
+            onItalic = { val n = custom(); st.nativeEdit = n.copy(italic = !n.italic) },
+            onUnderline = null)
     } else Text(stringResource(R.string.native_style_limited), color = c.muted, style = MaterialTheme.typography.bodySmall,
         modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp))
     EndButtons(done = changed, onCancel = { actions.cancelNativeEdit() }, onDone = { actions.saveNativeEdit() })
@@ -513,27 +565,20 @@ private fun NewTextPalette(st: WsState, hooks: PaletteHooks) {
         ColourChoices(style.color) { st.newTextDraft = draft.copy(style = style.copy(color = it)); st.paletteSub = null }
         return
     }
-    // beta.17: toolbar C like editing PDF text — font, then one row: − pt + · colour A · B I U
-    Box(Modifier.fillMaxWidth().padding(horizontal = 4.dp)) {
-        DocumentFontSelect(style.familyId) { f -> f?.let { st.newTextDraft = draft.copy(style = style.copy(familyId = it)) } }
+    if (st.paletteSub == "fonts") {
+        FontList(style.familyId, allowOriginal = false) { f -> st.paletteSub = null; f?.let { st.newTextDraft = draft.copy(style = style.copy(familyId = it)) } }
+        return
     }
-    Actions {
-        PaletteIcon(Icons.Outlined.Remove, stringResource(R.string.smaller)) { st.newTextDraft = draft.copy(style = style.copy(size = (style.size - 1f).coerceAtLeast(6f))) }
-        Text(stringResource(R.string.te_pt, formatPt(style.size)), color = c.text, modifier = Modifier.align(Alignment.CenterVertically).padding(horizontal = 2.dp))
-        PaletteIcon(Icons.Outlined.Add, stringResource(R.string.larger)) { st.newTextDraft = draft.copy(style = style.copy(size = (style.size + 1f).coerceAtMost(96f))) }
-        Column(Modifier.align(Alignment.CenterVertically).clip(RoundedCornerShape(10.dp))
-            .clickable { st.paletteSub = "colour" }.padding(horizontal = 10.dp, vertical = 4.dp)
-            .semantics { contentDescription = App.str(R.string.sel_colour) }.testTag("palette_colour"), horizontalAlignment = Alignment.CenterHorizontally) {
-            Text("A", color = c.text, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold, fontSize = 18.sp)
-            Box(Modifier.size(width = 20.dp, height = 4.dp).clip(RoundedCornerShape(2.dp)).background(Color(style.color)))
-        }
-        PaletteIcon(Icons.Outlined.FormatBold, stringResource(R.string.bold), active = style.bold, tag = "palette_bold") {
-            st.newTextDraft = draft.copy(style = style.copy(bold = !style.bold)) }
-        PaletteIcon(Icons.Outlined.FormatItalic, stringResource(R.string.text_italic), active = style.italic, tag = "palette_italic") {
-            st.newTextDraft = draft.copy(style = style.copy(italic = !style.italic)) }
-        PaletteIcon(Icons.Outlined.FormatUnderlined, stringResource(R.string.underline), active = style.underline, tag = "palette_underline") {
-            st.newTextDraft = draft.copy(style = style.copy(underline = !style.underline)) }
-    }
+    // beta.23: one compact row like editing PDF text
+    TextFormatRow(
+        fontLabel = io.github.karlagathon.signumpdf.pdf.DocumentFonts.family(style.familyId).name, fontId = style.familyId,
+        size = style.size, color = style.color, bold = style.bold, italic = style.italic, underline = style.underline,
+        onFont = { st.paletteSub = "fonts" },
+        onSize = { d -> st.newTextDraft = draft.copy(style = style.copy(size = (style.size + d).coerceIn(6f, 96f))) },
+        onColour = { st.paletteSub = "colour" },
+        onBold = { st.newTextDraft = draft.copy(style = style.copy(bold = !style.bold)) },
+        onItalic = { st.newTextDraft = draft.copy(style = style.copy(italic = !style.italic)) },
+        onUnderline = { st.newTextDraft = draft.copy(style = style.copy(underline = !style.underline)) })
     draft.dateHint?.let { hint ->
         val (date, time, both) = hint.suggestions(java.util.Date(), androidx.compose.ui.platform.LocalConfiguration.current.locales[0].language)
         Actions {
