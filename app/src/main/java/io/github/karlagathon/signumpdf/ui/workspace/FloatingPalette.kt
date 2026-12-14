@@ -600,5 +600,3 @@ private fun AnnotationPalette(st: WsState, actions: DocActions) {
     EndButtons(done = false, onCancel = { st.annotSel = null }, onDone = {})
 }
 
-@Suppress("unused")
-private fun divider() = HorizontalDivider()
