@@ -1850,4 +1850,8 @@
     <string name="diag_share_zip">Podijeli kao ZIP (izvještaj + vremenska linija)</string>
     <string name="bg_already">U pozadini još radi drugi posao – sačekaj da završi.</string>
     <string name="bg_pages_changed">Za vrijeme prepoznavanja teksta stranice su dodane, obrisane ili pomjerene, pa ništa nije upisano. Pokreni ponovo.</string>
+    <string name="scan_fast">Brzo okidanje</string>
+    <string name="scan_fast_sub">Slika se snima odmah, bez dodatne obrade telefona. Isključeno = najoštrija slika.</string>
+    <string name="scan_hdr">HDR (3 snimka u jednom)</string>
+    <string name="scan_hdr_sub">Za jako svjetlo i tamne sjene: tri ekspozicije iste stranice spajaju se u jednu. Sporije; drži telefon mirno.</string>
 </resources>

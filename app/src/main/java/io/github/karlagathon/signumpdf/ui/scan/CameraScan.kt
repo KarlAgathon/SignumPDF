@@ -320,8 +320,24 @@ internal fun CameraScan(
                         }
                     }
                 }
-                for (i in 0 until BURST) {
+                // 1.12 optional HDR: three shots at −1 / 0 / +1 EV, merged from real pixels only (HdrMerge)
+                val exposure = camera.value?.cameraInfo?.exposureState
+                val hdr = io.github.karlagathon.signumpdf.data.Prefs.scanHdr && exposure?.isExposureCompensationSupported == true
+                val evSteps = if (hdr) {
+                    val step = exposure!!.exposureCompensationStep.toFloat().takeIf { it > 0f } ?: 1f
+                    val k = kotlin.math.round(1f / step).toInt().coerceIn(1, exposure.exposureCompensationRange.upper)
+                    listOf(-k.coerceAtMost(-exposure.exposureCompensationRange.lower), 0, k)
+                } else emptyList()
+                val count = if (hdr) 3 else BURST
+                for (i in 0 until count) {
                     if (!attached.get() || finishing && shots.isNotEmpty()) break
+                    if (hdr) runCatching {
+                        val fut = camera.value?.cameraControl?.setExposureCompensationIndex(evSteps[i])
+                        if (fut != null) kotlinx.coroutines.withTimeoutOrNull(800) {
+                            kotlinx.coroutines.suspendCancellableCoroutine<Unit> { k -> fut.addListener({ if (k.isActive) k.resumeWith(Result.success(Unit)) }, ContextCompat.getMainExecutor(ctx)) }
+                        }
+                        kotlinx.coroutines.delay(180)
+                    }
                     burstShot = i + 1
                     val f = File(dir, "cx_${System.nanoTime()}_$i.jpg")
                     pendingFiles += f
@@ -338,6 +354,15 @@ internal fun CameraScan(
                         }
                     }
                     if (ok) shots += f
+                }
+                if (hdr) runCatching { camera.value?.cameraControl?.setExposureCompensationIndex(0) }
+                if (hdr && shots.size == 3) {
+                    val merged = File(dir, "hdr_${System.nanoTime()}.jpg")
+                    pendingFiles += merged
+                    val ok = withContext(kotlinx.coroutines.Dispatchers.Default) { io.github.karlagathon.signumpdf.scan.HdrMerge.merge(shots, merged) }
+                    Diagnostics.mark(if (ok) "HDR_MERGED" else "HDR_KEPT_MIDDLE")
+                    val keep = if (ok) merged else shots[1]
+                    shots.clear(); shots += keep
                 }
                 burstShot = 0
                 if (shots.isEmpty()) {
@@ -455,8 +480,10 @@ internal fun CameraScan(
                                     .setResolutionStrategy(ResolutionStrategy.HIGHEST_AVAILABLE_STRATEGY)
                                     .setAllowedResolutionMode(ResolutionSelector.PREFER_HIGHER_RESOLUTION_OVER_CAPTURE_RATE)
                                     .build()
-                                val cap = ImageCapture.Builder().setCaptureMode(ImageCapture.CAPTURE_MODE_MAXIMIZE_QUALITY)
-                                    .setJpegQuality(100).setResolutionSelector(captureResolution).build()
+                                // 15.12.2026: "Fast shutter" trades the phone's multi-frame processing for speed
+                                val fast = io.github.karlagathon.signumpdf.data.Prefs.scanFast
+                                val cap = ImageCapture.Builder().setCaptureMode(if (fast) ImageCapture.CAPTURE_MODE_MINIMIZE_LATENCY else ImageCapture.CAPTURE_MODE_MAXIMIZE_QUALITY)
+                                    .setJpegQuality(if (fast) 95 else 100).setResolutionSelector(captureResolution).build()
                                 val ana = ImageAnalysis.Builder()
                                     .setOutputImageFormat(ImageAnalysis.OUTPUT_IMAGE_FORMAT_RGBA_8888)
                                     .setResolutionSelector(ResolutionSelector.Builder().setAspectRatioStrategy(AspectRatioStrategy.RATIO_4_3_FALLBACK_AUTO_STRATEGY)

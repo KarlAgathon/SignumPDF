@@ -337,6 +337,14 @@ object Prefs {
     var scanVibrate: Boolean
         get() = sp.getBoolean("scan_vibrate", true)
         set(v) { sp.edit().putBoolean("scan_vibrate", v).apply() }
+    /** 15.12.2026: faster shutter (no multi-frame processing of the phone); off = best quality */
+    var scanFast: Boolean
+        get() = sp.getBoolean("scan_fast", false)
+        set(v) { sp.edit().putBoolean("scan_fast", v).apply() }
+    /** 1.12: HDR — three exposures merged into one page (slower, for strong light and shadows) */
+    var scanHdr: Boolean
+        get() = sp.getBoolean("scan_hdr", false)
+        set(v) { sp.edit().putBoolean("scan_hdr", v).apply() }
     /** beta.26: quality of the page image in the PDF: 0 = smaller file, 1 = standard, 2 = best (print) */
     var scanQuality: Int
         get() = sp.getInt("scan_quality", 1).coerceIn(0, 2)

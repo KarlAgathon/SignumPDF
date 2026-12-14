@@ -1850,4 +1850,8 @@
     <string name="diag_share_zip">Udostępnij jako ZIP (raport + oś czasu)</string>
     <string name="bg_already">W tle trwa jeszcze inne zadanie – poczekaj, aż się zakończy.</string>
     <string name="bg_pages_changed">Podczas rozpoznawania strony dodano, usunięto lub przeniesiono, więc nic nie zapisano. Uruchom ponownie.</string>
+    <string name="scan_fast">Szybka migawka</string>
+    <string name="scan_fast_sub">Zdjęcie jest robione od razu, bez dodatkowej obróbki telefonu. Wyłączone = najostrzejsze zdjęcie.</string>
+    <string name="scan_hdr">HDR (3 zdjęcia w jednym)</string>
+    <string name="scan_hdr_sub">Przy mocnym świetle i ciemnych cieniach: łączone są trzy ekspozycje tej samej strony. Wolniej; trzymaj telefon nieruchomo.</string>
 </resources>

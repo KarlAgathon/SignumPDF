@@ -1851,4 +1851,8 @@
     <string name="diag_share_zip">Share as ZIP (report + timeline)</string>
     <string name="bg_already">Another job is still running in the background – please wait until it has finished.</string>
     <string name="bg_pages_changed">Pages were added, removed or moved during text recognition, so nothing was written. Please run it again.</string>
+    <string name="scan_fast">Fast shutter</string>
+    <string name="scan_fast_sub">The picture is taken at once, without the phone\'s extra processing. Off = the sharpest picture.</string>
+    <string name="scan_hdr">HDR (3 shots in one)</string>
+    <string name="scan_hdr_sub">For strong light and dark shadows: three exposures of the same page are combined. Slower; hold the phone still.</string>
 </resources>

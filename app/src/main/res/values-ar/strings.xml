@@ -1850,4 +1850,8 @@
     <string name="diag_share_zip">مشاركة كملف ZIP (التقرير + المخطط الزمني)</string>
     <string name="bg_already">لا تزال مهمة أخرى قيد التشغيل في الخلفية – انتظر حتى تنتهي.</string>
     <string name="bg_pages_changed">أُضيفت صفحات أو حُذفت أو نُقلت أثناء التعرّف على النص، لذا لم يُكتب شيء. شغّله مجددًا.</string>
+    <string name="scan_fast">التقاط سريع</string>
+    <string name="scan_fast_sub">تُلتقط الصورة فورًا دون معالجة إضافية من الهاتف. الإيقاف = أوضح صورة.</string>
+    <string name="scan_hdr">HDR (3 لقطات في واحدة)</string>
+    <string name="scan_hdr_sub">للضوء القوي والظلال الداكنة: تُدمج ثلاث لقطات للصفحة نفسها. أبطأ؛ أبقِ الهاتف ثابتًا.</string>
 </resources>

@@ -1850,4 +1850,8 @@
     <string name="diag_share_zip">Als ZIP teilen (Bericht + Zeitverlauf)</string>
     <string name="bg_already">Im Hintergrund läuft noch ein anderer Vorgang – bitte warte, bis er fertig ist.</string>
     <string name="bg_pages_changed">Während der Texterkennung wurden Seiten hinzugefügt, gelöscht oder verschoben – nichts wurde geschrieben. Bitte erneut starten.</string>
+    <string name="scan_fast">Schneller Auslöser</string>
+    <string name="scan_fast_sub">Das Bild wird sofort aufgenommen, ohne Zusatzverarbeitung des Handys. Aus = das schärfste Bild.</string>
+    <string name="scan_hdr">HDR (3 Aufnahmen in einer)</string>
+    <string name="scan_hdr_sub">Für starkes Licht und dunkle Schatten: drei Belichtungen derselben Seite werden kombiniert. Langsamer; Handy ruhig halten.</string>
 </resources>

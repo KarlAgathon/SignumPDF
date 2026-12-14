@@ -1850,4 +1850,8 @@
     <string name="diag_share_zip">Dela som ZIP (rapport + tidslinje)</string>
     <string name="bg_already">Ett annat jobb körs fortfarande i bakgrunden – vänta tills det är klart.</string>
     <string name="bg_pages_changed">Sidor lades till, togs bort eller flyttades under igenkänningen, så inget skrevs. Kör den igen.</string>
+    <string name="scan_fast">Snabb slutare</string>
+    <string name="scan_fast_sub">Bilden tas direkt, utan telefonens extra bearbetning. Av = den skarpaste bilden.</string>
+    <string name="scan_hdr">HDR (3 bilder i en)</string>
+    <string name="scan_hdr_sub">För starkt ljus och mörka skuggor: tre exponeringar av samma sida kombineras. Långsammare; håll telefonen stilla.</string>
 </resources>

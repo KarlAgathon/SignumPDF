@@ -1850,4 +1850,8 @@
     <string name="diag_share_zip">Del som ZIP (rapport + tidslinje)</string>
     <string name="bg_already">Et andet job kører stadig i baggrunden – vent, til det er færdigt.</string>
     <string name="bg_pages_changed">Der blev tilføjet, slettet eller flyttet sider under tekstgenkendelsen, så intet blev skrevet. Kør den igen.</string>
+    <string name="scan_fast">Hurtig udløser</string>
+    <string name="scan_fast_sub">Billedet tages straks uden telefonens ekstra behandling. Fra = det skarpeste billede.</string>
+    <string name="scan_hdr">HDR (3 billeder i ét)</string>
+    <string name="scan_hdr_sub">Til stærkt lys og mørke skygger: tre eksponeringer af samme side kombineres. Langsommere; hold telefonen stille.</string>
 </resources>

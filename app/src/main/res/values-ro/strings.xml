@@ -1850,4 +1850,8 @@
     <string name="diag_share_zip">Partajează ca ZIP (raport + cronologie)</string>
     <string name="bg_already">O altă activitate rulează încă în fundal – așteaptă să se termine.</string>
     <string name="bg_pages_changed">În timpul recunoașterii s-au adăugat, șters sau mutat pagini, deci nu s-a scris nimic. Pornește din nou.</string>
+    <string name="scan_fast">Declanșare rapidă</string>
+    <string name="scan_fast_sub">Poza se face imediat, fără procesarea suplimentară a telefonului. Oprit = cea mai clară poză.</string>
+    <string name="scan_hdr">HDR (3 cadre într-unul)</string>
+    <string name="scan_hdr_sub">Pentru lumină puternică și umbre întunecate: se combină trei expuneri ale aceleiași pagini. Mai lent; ține telefonul nemișcat.</string>
 </resources>

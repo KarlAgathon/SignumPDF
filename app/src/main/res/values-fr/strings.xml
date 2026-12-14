@@ -1850,4 +1850,8 @@
     <string name="diag_share_zip">Partager en ZIP (rapport + chronologie)</string>
     <string name="bg_already">Une autre tâche tourne encore en arrière-plan – attendez qu’elle se termine.</string>
     <string name="bg_pages_changed">Des pages ont été ajoutées, supprimées ou déplacées pendant la reconnaissance : rien n’a été écrit. Relancez-la.</string>
+    <string name="scan_fast">Déclenchement rapide</string>
+    <string name="scan_fast_sub">La photo est prise tout de suite, sans traitement supplémentaire du téléphone. Désactivé = la photo la plus nette.</string>
+    <string name="scan_hdr">HDR (3 photos en une)</string>
+    <string name="scan_hdr_sub">Pour une forte lumière et des ombres sombres : trois expositions de la même page sont combinées. Plus lent ; tenez le téléphone immobile.</string>
 </resources>

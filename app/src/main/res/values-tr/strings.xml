@@ -1850,4 +1850,8 @@
     <string name="diag_share_zip">ZIP olarak paylaş (rapor + zaman çizelgesi)</string>
     <string name="bg_already">Arka planda başka bir işlem sürüyor – bitmesini bekleyin.</string>
     <string name="bg_pages_changed">Tanıma sırasında sayfa eklendi, silindi veya taşındı; hiçbir şey yazılmadı. Yeniden çalıştırın.</string>
+    <string name="scan_fast">Hızlı deklanşör</string>
+    <string name="scan_fast_sub">Fotoğraf, telefonun ek işlemi olmadan hemen çekilir. Kapalı = en net fotoğraf.</string>
+    <string name="scan_hdr">HDR (3 çekim tek fotoğrafta)</string>
+    <string name="scan_hdr_sub">Güçlü ışık ve koyu gölgeler için aynı sayfanın üç pozu birleştirilir. Daha yavaş; telefonu sabit tutun.</string>
 </resources>

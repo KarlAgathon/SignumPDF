@@ -188,6 +188,11 @@ internal fun ScannerSettings() {
         ScanSwitch(stringResource(R.string.scan_vibrate), vibrate, "scan_vibrate") { vibrate = it; Prefs.scanVibrate = it }
         ScanSwitch(stringResource(R.string.scan_background), background, "scan_background",
             stringResource(R.string.scan_background_sub)) { background = it; Prefs.scanBackground = it }
+        // 15.12.2026: fast shutter and HDR (both apply the next time the camera opens)
+        var fast by remember { mutableStateOf(Prefs.scanFast) }
+        var hdr by remember { mutableStateOf(Prefs.scanHdr) }
+        ScanSwitch(stringResource(R.string.scan_fast), fast, "scan_fast", stringResource(R.string.scan_fast_sub)) { fast = it; Prefs.scanFast = it }
+        ScanSwitch(stringResource(R.string.scan_hdr), hdr, "scan_hdr", stringResource(R.string.scan_hdr_sub)) { hdr = it; Prefs.scanHdr = it }
         Text(stringResource(R.string.scan_quality_title), color = c.text, fontSize = 15.sp, fontWeight = FontWeight.SemiBold,
             modifier = Modifier.padding(top = 12.dp))
         var quality by remember { mutableStateOf(Prefs.scanQuality) }

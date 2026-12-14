@@ -1850,4 +1850,8 @@
     <string name="diag_share_zip">Jaa ZIP-tiedostona (raportti + aikajana)</string>
     <string name="bg_already">Taustalla on vielä toinen työ käynnissä – odota, että se valmistuu.</string>
     <string name="bg_pages_changed">Sivuja lisättiin, poistettiin tai siirrettiin tunnistuksen aikana, joten mitään ei kirjoitettu. Suorita uudelleen.</string>
+    <string name="scan_fast">Nopea laukaisu</string>
+    <string name="scan_fast_sub">Kuva otetaan heti ilman puhelimen lisäkäsittelyä. Pois = terävin kuva.</string>
+    <string name="scan_hdr">HDR (3 kuvaa yhdessä)</string>
+    <string name="scan_hdr_sub">Kirkkaaseen valoon ja tummiin varjoihin: saman sivun kolme valotusta yhdistetään. Hitaampi; pidä puhelin paikallaan.</string>
 </resources>
