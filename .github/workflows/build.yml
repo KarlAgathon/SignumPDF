@@ -512,26 +512,19 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           ls -l checked
-          python - "${{ github.repository }}" "delivery-${{ github.ref_name }}-ci${{ github.run_number }}" "${{ github.sha }}" \
-            "checked/${{ needs.build.outputs.apk }}" checked/SHA256SUMS.txt <<'PY'
-          import json, os, sys, urllib.request
-          repo, tag, sha, *files = sys.argv[1:]
-          tok = os.environ["GH_TOKEN"]
-          def call(url, data, ctype):
-              r = urllib.request.Request(url, data=data, method="POST", headers={
-                  "Authorization": "Bearer " + tok, "Accept": "application/vnd.github+json", "Content-Type": ctype})
-              with urllib.request.urlopen(r, timeout=600) as resp:
-                  return json.load(resp)
-          rel = call(f"https://api.github.com/repos/{repo}/releases", json.dumps({
-              "tag_name": tag, "target_commitish": sha, "draft": True,
-              "name": "BETA for owner only - " + tag,
-              "body": "Private beta for the owner's device test. Not Stable, not in the update channel."}).encode(), "application/json")
-          for f in files:
-              with open(f, "rb") as fh:
-                  a = call(f"https://uploads.github.com/repos/{repo}/releases/{rel['id']}/assets?name={os.path.basename(f)}",
-                           fh.read(), "application/octet-stream")
-              print("uploaded", a["name"], a["size"])
-          PY
+          # no python on the laptop outside setup-python (the Windows "python" stub exits 9009): curl only
+          TAG="delivery-${{ github.ref_name }}-ci${{ github.run_number }}"
+          REPO="${{ github.repository }}"
+          AUTH="Authorization: Bearer $GH_TOKEN"
+          BODY="{\"tag_name\":\"$TAG\",\"target_commitish\":\"${{ github.sha }}\",\"draft\":true,\"name\":\"BETA for owner only - $TAG\",\"body\":\"Private beta for the owner. Not Stable, not in the update channel.\"}"
+          curl -fsS -H "$AUTH" -H "Accept: application/vnd.github+json" -d "$BODY" "https://api.github.com/repos/$REPO/releases" > rel.json
+          ID=$(grep -o '"id": *[0-9]*' rel.json | head -1 | grep -o '[0-9]*$')
+          echo "release id $ID"
+          for f in "checked/${{ needs.build.outputs.apk }}" checked/SHA256SUMS.txt; do
+            curl -fsS -H "$AUTH" -H "Content-Type: application/octet-stream" -T "$f" \
+              "https://uploads.github.com/repos/$REPO/releases/$ID/assets?name=$(basename "$f")" -o up.json
+            grep -o '"size": *[0-9]*' up.json | head -1
+          done
 
   # Keep a single installable file for private delivery after the device tests succeed.
   private-test-apk:
