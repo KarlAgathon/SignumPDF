@@ -199,6 +199,10 @@ class Release123FormTest {
         val id = open()
         val o = Overlay("pp1", OverlayKind.RECT, 0, 300f, 760f, 60f, 30f)
         ui { Sessions.get(id)!!.setOverlays(Sessions.get(id)!!.current.overlays + o); io.github.karlagathon.signumpdf.ui.workspace.WsStateRegistry.find(id)?.selected = "pp1" }
+        // 1.3.7 beta: the precision pad moved into the floating palette's "More" group
+        rule.waitUntil(10_000) { rule.onAllNodesWithTag("palette_more").fetchSemanticsNodes().isNotEmpty() ||
+            rule.onAllNodesWithTag("precision_toggle").fetchSemanticsNodes().isNotEmpty() }
+        if (rule.onAllNodesWithTag("precision_toggle").fetchSemanticsNodes().isEmpty()) rule.onNodeWithTag("palette_more").performClick()
         rule.waitUntil(10_000) { rule.onAllNodesWithTag("precision_toggle").fetchSemanticsNodes().isNotEmpty() }
         rule.onNodeWithTag("precision_toggle").performClick()
         rule.waitUntil(10_000) { rule.onAllNodesWithTag("precision_pad").fetchSemanticsNodes().isNotEmpty() }

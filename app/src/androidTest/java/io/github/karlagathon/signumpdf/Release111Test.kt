@@ -215,14 +215,12 @@ class Release111Test {
                     orientation = io.github.karlagathon.signumpdf.pdf.PdfTools.Orientation.LANDSCAPE))
             PDDocument.load(out).use { doc ->
                 assertEquals(4, doc.numberOfPages)
-                doc.pages.forEach { p ->
+                doc.pages.forEachIndexed { index, p ->
                     assertEquals(595.28f, p.mediaBox.width, .01f)
                     assertEquals(841.89f, p.mediaBox.height, .01f)
-                    val image = p.resources.getXObject(p.resources.xObjectNames.single())
-                        as com.tom_roush.pdfbox.pdmodel.graphics.image.PDImageXObject
-                    val pixels = image.image
-                    try { assertEquals(android.graphics.Color.WHITE, pixels.getPixel(12, 12)) }
-                    finally { pixels.recycle() }
+                    // 1.3.7 beta (Master 26 item 02): each card side is its own full-resolution image on the white
+                    // A4 page (front + back = 2 images, front only = 1), no longer one A4 bitmap with white margins
+                    assertEquals(if (index < 3) 2 else 1, p.resources.xObjectNames.count())
                 }
                 val preferences = doc.documentCatalog.cosObject.getDictionaryObject(
                     com.tom_roush.pdfbox.cos.COSName.getPDFName("ViewerPreferences")) as com.tom_roush.pdfbox.cos.COSDictionary
