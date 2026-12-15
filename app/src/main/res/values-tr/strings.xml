@@ -1875,15 +1875,10 @@
     <string name="trash_empty_text">Kalıcı olarak silinecek dosya: %1$d. Bu işlem geri alınamaz.</string>
     <string name="trash_delete_doc">Belgeyi sil</string>
     <string name="img_paper">Kâğıt boyutu</string>
-    <string name="img_paper_photo">Fotoğraf gibi</string>
     <string name="img_paper_photo_hint">Her sayfa, resminin şeklini birebir alır; beyaz kenar olmaz.</string>
     <string name="img_scale">Sayfadaki boyut</string>
     <string name="img_scale_real">Gerçek boyut</string>
-    <string name="img_scale_fit">Sayfaya sığdır</string>
-    <string name="img_scale_edge">Kenar boşluksuz</string>
     <string name="img_scale_real_hint">Belge gerçek boyutunu korur (resmin çözünürlüğüne göre, yoksa 300 DPI) – ödeme dekontları, fişler ve formlar için ideal. Yalnızca sığmazsa küçültülür.</string>
-    <string name="img_scale_fit_hint">Resim, kenar boşlukları içine sığacak kadar büyütülür veya küçültülür – asla gerilmez, oranları korunur.</string>
-    <string name="img_scale_edge_hint">Kâğıt kenarına kadar olabildiğince büyük, yine aynı oranlarla – afişler ve tam sayfa fotoğraflar için.</string>
     <string name="img_pictures">Resimler · %1$d</string>
     <string name="img_paper_photo_short">Fotoğraf</string>
     <string name="img_paper_photo_sub">resim gibi</string>
@@ -1891,10 +1886,14 @@
     <string name="img_orient_auto_sub">resme göre</string>
     <string name="img_recommended">önerilen</string>
     <string name="img_scale_fit_short">Sığdır</string>
-    <string name="img_scale_fit_sub">kenar içinde</string>
-    <string name="img_scale_edge_sub">kenara kadar</string>
     <string name="img_preview_title">1. sayfanın önizlemesi</string>
     <string name="img_preview_empty">Sayfayı görmek için bir resim ekle.</string>
     <string name="img_preview_picture">Resim</string>
     <string name="img_preview_page">Sayfa</string>
+    <string name="img_scale_real_sub">çözünürlüğe göre</string>
+    <string name="img_scale_fit_hint">Belge, gerilmeden kâğıdı kenardan kenara doldurur – dikey A4\'te ödeme dekontu tıpkı gerçeği gibi tam 210 mm genişliktedir.</string>
+    <string name="img_scale_margin">Kenar boşluklu</string>
+    <string name="img_scale_margin_sub">8 mm kenar</string>
+    <string name="img_scale_margin_hint">Her yanda yaklaşık 8 mm beyaz kenarla sığabildiği kadar büyük – hiçbir şey yazıcının kenarına ulaşmaz.</string>
+    <string name="img_crop_hint">Belgenin kenarları tarayıcıdaki gibi kendiliğinden bulunur. Yalnızca belgeyi kendin işaretlemek için bir resme veya ✂ simgesine dokun.</string>
 </resources>

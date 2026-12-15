@@ -1,3 +1,9 @@
+SIGNUM PDF 1.3.9 • build 125
+
+- [NEW] Images → PDF finds the document's edges by itself, like the scanner, and puts only the document into the PDF, straightened. Tap a picture (or ✂) to mark the corners yourself.
+- [NEW] Images → PDF starts with A4 portrait and "Fit": a payment slip fills the width exactly – 210 mm, like the real one.
+- [NEW] "With margin" keeps an 8 mm white edge all round; "Real size" stays available.
+
 SIGNUM PDF 1.3.8 • build 124
 
 - [NEW] Every edit menu has "Hide": it tucks into a small tab at the left edge and you keep writing with the chosen font, size and colour. A tap on the tab brings it back.

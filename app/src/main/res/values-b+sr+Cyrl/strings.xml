@@ -1875,15 +1875,10 @@
     <string name="trash_empty_text">Трајно се брише фајлова: %1$d. Ово се не може поништити.</string>
     <string name="trash_delete_doc">Обриши документ</string>
     <string name="img_paper">Формат папира</string>
-    <string name="img_paper_photo">Као фотографија</string>
     <string name="img_paper_photo_hint">Свака страница добија тачно облик своје слике, без бијелог руба.</string>
     <string name="img_scale">Величина на страници</string>
     <string name="img_scale_real">Права величина</string>
-    <string name="img_scale_fit">Прилагоди страници</string>
-    <string name="img_scale_edge">Без маргина</string>
     <string name="img_scale_real_hint">Документ задржава своју праву величину (према резолуцији слике, 300 DPI ако је нема) – идеално за уплатнице, рачуне и обрасце. Смањи се само ако не стане.</string>
-    <string name="img_scale_fit_hint">Слика се увећа или смањи колико стане унутар маргина – никад се не развлачи, пропорције остају исте.</string>
-    <string name="img_scale_edge_hint">Што већа до руба папира, и даље истих пропорција – за плакате и фотографије преко цијеле странице.</string>
     <string name="img_pictures">Слике · %1$d</string>
     <string name="img_paper_photo_short">Фото</string>
     <string name="img_paper_photo_sub">као слика</string>
@@ -1891,10 +1886,14 @@
     <string name="img_orient_auto_sub">по слици</string>
     <string name="img_recommended">препоручено</string>
     <string name="img_scale_fit_short">Прилагоди</string>
-    <string name="img_scale_fit_sub">унутар маргина</string>
-    <string name="img_scale_edge_sub">до руба</string>
     <string name="img_preview_title">Преглед 1. странице</string>
     <string name="img_preview_empty">Додај слику да видиш страницу.</string>
     <string name="img_preview_picture">Слика</string>
     <string name="img_preview_page">Страница</string>
+    <string name="img_scale_real_sub">по резолуцији</string>
+    <string name="img_scale_fit_hint">Документ попуни папир од руба до руба, без развлачења – уплатница на А4 усправно је тачно 210 mm широка, као права.</string>
+    <string name="img_scale_margin">С маргином</string>
+    <string name="img_scale_margin_sub">руб 8 mm</string>
+    <string name="img_scale_margin_hint">Што веће стане уз бијели руб од око 8 mm свуда около – ништа не иде до руба штампача.</string>
+    <string name="img_crop_hint">Рубови документа се нађу сами, као у скенеру. Додирни слику или ✂ да сам означиш само документ.</string>
 </resources>

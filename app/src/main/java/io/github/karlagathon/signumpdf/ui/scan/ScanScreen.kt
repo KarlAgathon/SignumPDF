@@ -297,7 +297,7 @@ private fun finishInBackground(source: File, kind: ScanKind, live: FloatArray, l
     } finally { small.recycle() }
 }
 
-private fun detectCapturedPage(file: File, kind: ScanKind, fairScan: io.github.karlagathon.signumpdf.scan.FairScanModel? = null): OpenCvScanner.Detection {
+internal fun detectCapturedPage(file: File, kind: ScanKind, fairScan: io.github.karlagathon.signumpdf.scan.FairScanModel? = null): OpenCvScanner.Detection {
     val profile = OpenCvScanner.Profile.valueOf(kind.name)
     if (!OpenCvScanner.initialize()) return OpenCvScanner.Detection(null, OpenCvScanner.Quality.NO_BOUNDARY, null)
     var last = OpenCvScanner.Detection(null, OpenCvScanner.Quality.NO_BOUNDARY, null)
@@ -2221,7 +2221,7 @@ private fun Bigicon(icon: ImageVector, label: String, enabled: Boolean, onClick:
 
 /** Full-screen corner adjustment with a magnifier under the finger. */
 @Composable
-private fun CropScreen(p: ScanPage, onDone: (FloatArray) -> Unit, onCancel: () -> Unit) {
+internal fun CropScreen(p: ScanPage, onDone: (FloatArray) -> Unit, onCancel: () -> Unit) {
     val c = LocalSignum.current
     var bmp by remember { mutableStateOf<Bitmap?>(null) }
     val edgeScope = rememberCoroutineScope()

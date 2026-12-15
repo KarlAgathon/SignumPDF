@@ -1875,15 +1875,10 @@
     <string name="trash_empty_text">Archivos que se eliminarán para siempre: %1$d. No se puede deshacer.</string>
     <string name="trash_delete_doc">Eliminar documento</string>
     <string name="img_paper">Tamaño de papel</string>
-    <string name="img_paper_photo">Como la foto</string>
     <string name="img_paper_photo_hint">Cada página toma exactamente la forma de su imagen, sin borde blanco.</string>
     <string name="img_scale">Tamaño en la página</string>
     <string name="img_scale_real">Tamaño real</string>
-    <string name="img_scale_fit">Ajustar a la página</string>
-    <string name="img_scale_edge">Sin márgenes</string>
     <string name="img_scale_real_hint">El documento conserva su tamaño real (según la resolución de la imagen, 300 DPI si no la tiene): ideal para recibos de pago, tiques y formularios. Solo se reduce si no cabe.</string>
-    <string name="img_scale_fit_hint">La imagen se amplía o reduce lo que quepa dentro de los márgenes: nunca se estira, las proporciones se mantienen.</string>
-    <string name="img_scale_edge_hint">Lo más grande posible hasta el borde del papel, con las mismas proporciones: para carteles y fotos a página completa.</string>
     <string name="img_pictures">Imágenes · %1$d</string>
     <string name="img_paper_photo_short">Foto</string>
     <string name="img_paper_photo_sub">como la imagen</string>
@@ -1891,10 +1886,14 @@
     <string name="img_orient_auto_sub">según la imagen</string>
     <string name="img_recommended">recomendado</string>
     <string name="img_scale_fit_short">Ajustar</string>
-    <string name="img_scale_fit_sub">dentro de márgenes</string>
-    <string name="img_scale_edge_sub">hasta el borde</string>
     <string name="img_preview_title">Vista previa de la página 1</string>
     <string name="img_preview_empty">Añade una imagen para ver la página.</string>
     <string name="img_preview_picture">Imagen</string>
     <string name="img_preview_page">Página</string>
+    <string name="img_scale_real_sub">por resolución</string>
+    <string name="img_scale_fit_hint">El documento llena el papel de borde a borde sin estirarse: un recibo de pago en A4 vertical mide justo 210 mm de ancho, como el real.</string>
+    <string name="img_scale_margin">Con margen</string>
+    <string name="img_scale_margin_sub">borde 8 mm</string>
+    <string name="img_scale_margin_hint">Lo más grande posible con un borde blanco de unos 8 mm alrededor: nada llega al borde de la impresora.</string>
+    <string name="img_crop_hint">Los bordes del documento se detectan solos, como en el escáner. Toca una imagen o ✂ para marcar tú solo el documento.</string>
 </resources>

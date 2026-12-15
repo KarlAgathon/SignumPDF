@@ -238,9 +238,10 @@ object PdfTools {
      * 1.3.8 (user feedback 15.12.2026, Images → PDF): how a picture sits on the chosen page. The picture is never
      * stretched or deformed — its proportions always stay as they are.
      * REAL = its real size from the resolution stored in the image (300 DPI when the image has none), made smaller only
-     * when it would not fit; FIT = as large as fits inside the margins; EDGE = as large as fits, without margins.
+     * when it would not fit; FIT = as large as the paper allows, edge to edge (1.3.9, owner: a payment slip on portrait
+     * A4 is then exactly 210 mm wide, like the real one); MARGIN = as large as fits inside a margin.
      */
-    enum class ImageScale { REAL, FIT, EDGE }
+    enum class ImageScale { REAL, FIT, MARGIN }
 
     /** dots per inch stored in the image; 300 when missing or a meaningless default (phones write 72) */
     fun imageDpi(f: File): Float = runCatching {
@@ -251,18 +252,23 @@ object PdfTools {
         if (dpi in 100.0..1200.0) dpi.toFloat() else 300f
     }.getOrDefault(300f)
 
-    fun imagesToPdf(images: List<File>, out: File, layout: PageLayout, scale: ImageScale, quality: Float, progress: (Int) -> Unit = {}) {
-        val lay = layout.copy(marginPt = if (scale == ImageScale.EDGE) 0f else layout.marginPt)
+    fun imagesToPdf(images: List<File>, out: File, layout: PageLayout, scale: ImageScale, quality: Float,
+                    crops: List<FloatArray?> = emptyList(), progress: (Int) -> Unit = {}) {
+        val lay = layout.copy(marginPt = if (scale == ImageScale.FIT) 0f else layout.marginPt)
         PDDocument().use { d ->
             images.forEachIndexed { i, f ->
-                val b = loadBitmapOriented(f.absolutePath, 3000) ?: error("unreadable image ${i + 1}")
+                val loaded = loadBitmapOriented(f.absolutePath, 3000) ?: error("unreadable image ${i + 1}")
                 // the bitmap may be reduced on loading: the real size follows the original pixel count
                 val origW = runCatching {
                     val o = android.graphics.BitmapFactory.Options().apply { inJustDecodeBounds = true }
                     android.graphics.BitmapFactory.decodeFile(f.absolutePath, o); max(o.outWidth, o.outHeight)
-                }.getOrDefault(0).takeIf { it > 0 } ?: max(b.width, b.height)
+                }.getOrDefault(0).takeIf { it > 0 } ?: max(loaded.width, loaded.height)
+                val factor = origW.toFloat() / max(loaded.width, loaded.height)
+                // 1.3.9: only the document — the corners the user marked (or that were found), straightened like a scan
+                val quad = crops.getOrNull(i)
+                val b = if (quad != null) io.github.karlagathon.signumpdf.scan.Perspective.warp(loaded, quad).also { if (it !== loaded) loaded.recycle() } else loaded
                 val img = if (b.hasAlpha() && f.name.endsWith(".png", true)) LosslessFactory.createFromImage(d, b) else JPEGFactory.createFromImage(d, b, quality)
-                val maxScale = if (scale == ImageScale.REAL) 72f / imageDpi(f) * origW / max(b.width, b.height) else Float.MAX_VALUE
+                val maxScale = if (scale == ImageScale.REAL) 72f / imageDpi(f) * factor else Float.MAX_VALUE
                 addImagePage(d, img, b.width, b.height, lay, maxScale)
                 b.recycle()
                 progress(i + 1)

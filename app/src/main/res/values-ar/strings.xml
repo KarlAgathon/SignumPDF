@@ -1875,15 +1875,10 @@
     <string name="trash_empty_text">ملفات ستُحذف نهائيًا: %1$d. لا يمكن التراجع عن ذلك.</string>
     <string name="trash_delete_doc">حذف المستند</string>
     <string name="img_paper">حجم الورق</string>
-    <string name="img_paper_photo">مثل الصورة</string>
     <string name="img_paper_photo_hint">تأخذ كل صفحة شكل صورتها تمامًا، دون حافة بيضاء.</string>
     <string name="img_scale">الحجم على الصفحة</string>
     <string name="img_scale_real">الحجم الحقيقي</string>
-    <string name="img_scale_fit">ملاءمة الصفحة</string>
-    <string name="img_scale_edge">بلا هوامش</string>
     <string name="img_scale_real_hint">يحتفظ المستند بحجمه الحقيقي (حسب دقة الصورة، أو 300 نقطة في البوصة إن لم تكن محفوظة) – مثالي لقسائم الدفع والإيصالات والنماذج. يُصغَّر فقط إذا لم يتسع.</string>
-    <string name="img_scale_fit_hint">تُكبَّر الصورة أو تُصغَّر بقدر ما تتسع داخل الهوامش – دون تمديد، وتبقى النسب كما هي.</string>
-    <string name="img_scale_edge_hint">أكبر ما يمكن حتى حافة الورقة، مع بقاء النسب نفسها – للملصقات والصور بملء الصفحة.</string>
     <string name="img_pictures">الصور · %1$d</string>
     <string name="img_paper_photo_short">صورة</string>
     <string name="img_paper_photo_sub">مثل الصورة</string>
@@ -1891,10 +1886,14 @@
     <string name="img_orient_auto_sub">حسب الصورة</string>
     <string name="img_recommended">موصى به</string>
     <string name="img_scale_fit_short">ملاءمة</string>
-    <string name="img_scale_fit_sub">داخل الهوامش</string>
-    <string name="img_scale_edge_sub">حتى الحافة</string>
     <string name="img_preview_title">معاينة الصفحة 1</string>
     <string name="img_preview_empty">أضف صورة لرؤية الصفحة.</string>
     <string name="img_preview_picture">الصورة</string>
     <string name="img_preview_page">الصفحة</string>
+    <string name="img_scale_real_sub">حسب الدقة</string>
+    <string name="img_scale_fit_hint">يملأ المستند الورقة من الحافة إلى الحافة دون تمديد – قسيمة الدفع على A4 عمودي عرضها 210 مم تمامًا مثل الأصل.</string>
+    <string name="img_scale_margin">مع هامش</string>
+    <string name="img_scale_margin_sub">حافة 8 مم</string>
+    <string name="img_scale_margin_hint">أكبر ما يتسع مع حافة بيضاء نحو 8 مم من كل جانب – لا شيء يصل إلى حافة الطابعة.</string>
+    <string name="img_crop_hint">تُكتشف حواف المستند تلقائيًا كما في الماسح. المس صورة أو ✂ لتحديد المستند فقط بنفسك.</string>
 </resources>

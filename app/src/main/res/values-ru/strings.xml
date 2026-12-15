@@ -1875,15 +1875,10 @@
     <string name="trash_empty_text">Файлов будет удалено навсегда: %1$d. Это нельзя отменить.</string>
     <string name="trash_delete_doc">Удалить документ</string>
     <string name="img_paper">Формат бумаги</string>
-    <string name="img_paper_photo">Как фото</string>
     <string name="img_paper_photo_hint">Каждая страница получает точно форму своего снимка, без белых полей.</string>
     <string name="img_scale">Размер на странице</string>
     <string name="img_scale_real">Реальный размер</string>
-    <string name="img_scale_fit">По размеру страницы</string>
-    <string name="img_scale_edge">Без полей</string>
     <string name="img_scale_real_hint">Документ сохраняет свой реальный размер (по разрешению снимка, 300 DPI, если его нет) – идеально для квитанций, чеков и бланков. Уменьшается, только если не помещается.</string>
-    <string name="img_scale_fit_hint">Снимок увеличивается или уменьшается настолько, насколько помещается в поля, – никогда не растягивается, пропорции сохраняются.</string>
-    <string name="img_scale_edge_hint">Как можно больше, до края бумаги, с теми же пропорциями – для плакатов и фото на всю страницу.</string>
     <string name="img_pictures">Снимки · %1$d</string>
     <string name="img_paper_photo_short">Фото</string>
     <string name="img_paper_photo_sub">как снимок</string>
@@ -1891,10 +1886,14 @@
     <string name="img_orient_auto_sub">по снимку</string>
     <string name="img_recommended">рекомендуется</string>
     <string name="img_scale_fit_short">Вписать</string>
-    <string name="img_scale_fit_sub">в пределах полей</string>
-    <string name="img_scale_edge_sub">до края</string>
     <string name="img_preview_title">Предпросмотр стр. 1</string>
     <string name="img_preview_empty">Добавьте снимок, чтобы увидеть страницу.</string>
     <string name="img_preview_picture">Снимок</string>
     <string name="img_preview_page">Страница</string>
+    <string name="img_scale_real_sub">по разрешению</string>
+    <string name="img_scale_fit_hint">Документ заполняет лист от края до края без растягивания – квитанция на вертикальном A4 ровно 210 мм шириной, как настоящая.</string>
+    <string name="img_scale_margin">С полями</string>
+    <string name="img_scale_margin_sub">поля 8 мм</string>
+    <string name="img_scale_margin_hint">Как можно больше с белым полем около 8 мм вокруг – ничего не доходит до края принтера.</string>
+    <string name="img_crop_hint">Края документа находятся сами, как в сканере. Нажмите на снимок или ✂, чтобы самому отметить только документ.</string>
 </resources>

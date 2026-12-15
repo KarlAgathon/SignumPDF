@@ -1875,15 +1875,10 @@
     <string name="trash_empty_text">Trajno izbrisanih datotek: %1$d. Tega ni mogoče razveljaviti.</string>
     <string name="trash_delete_doc">Izbriši dokument</string>
     <string name="img_paper">Format papirja</string>
-    <string name="img_paper_photo">Kot fotografija</string>
     <string name="img_paper_photo_hint">Vsaka stran dobi točno obliko svoje slike, brez belega roba.</string>
     <string name="img_scale">Velikost na strani</string>
     <string name="img_scale_real">Prava velikost</string>
-    <string name="img_scale_fit">Prilagodi strani</string>
-    <string name="img_scale_edge">Brez robov</string>
     <string name="img_scale_real_hint">Dokument ohrani svojo pravo velikost (po ločljivosti slike, 300 DPI, če je ni) – idealno za položnice, račune in obrazce. Pomanjša se le, če ne gre na stran.</string>
-    <string name="img_scale_fit_hint">Slika se poveča ali pomanjša, kolikor gre znotraj robov – nikoli raztegnjena, razmerja ostanejo enaka.</string>
-    <string name="img_scale_edge_hint">Čim večja do roba papirja, še vedno v enakih razmerjih – za plakate in fotografije čez vso stran.</string>
     <string name="img_pictures">Slike · %1$d</string>
     <string name="img_paper_photo_short">Foto</string>
     <string name="img_paper_photo_sub">kot slika</string>
@@ -1891,10 +1886,14 @@
     <string name="img_orient_auto_sub">po sliki</string>
     <string name="img_recommended">priporočeno</string>
     <string name="img_scale_fit_short">Prilagodi</string>
-    <string name="img_scale_fit_sub">znotraj robov</string>
-    <string name="img_scale_edge_sub">do roba</string>
     <string name="img_preview_title">Predogled 1. strani</string>
     <string name="img_preview_empty">Dodaj sliko, da vidiš stran.</string>
     <string name="img_preview_picture">Slika</string>
     <string name="img_preview_page">Stran</string>
+    <string name="img_scale_real_sub">po ločljivosti</string>
+    <string name="img_scale_fit_hint">Dokument zapolni papir od roba do roba brez raztegovanja – položnica na pokončnem A4 je široka točno 210 mm, kot prava.</string>
+    <string name="img_scale_margin">Z robom</string>
+    <string name="img_scale_margin_sub">rob 8 mm</string>
+    <string name="img_scale_margin_hint">Čim večje z belim robom približno 8 mm naokoli – nič ne sega do roba tiskalnika.</string>
+    <string name="img_crop_hint">Robovi dokumenta se najdejo sami, kot v skenerju. Dotakni se slike ali ✂, da sam označiš le dokument.</string>
 </resources>

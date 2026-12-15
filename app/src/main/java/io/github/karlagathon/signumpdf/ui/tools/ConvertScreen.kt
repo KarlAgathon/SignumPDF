@@ -3,6 +3,10 @@ package io.github.karlagathon.signumpdf.ui.tools
 import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.NoteAdd
 import io.github.karlagathon.signumpdf.ui.components.goldTopLine
+import androidx.compose.material.icons.outlined.ContentCut
+import androidx.compose.material.icons.outlined.CropFree
+import kotlinx.coroutines.launch
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.ChevronLeft
 import androidx.compose.material.icons.outlined.ChevronRight
@@ -471,17 +475,73 @@ fun CreateScreen() {
     }
 }
 
+/**
+ * 1.3.9 (owner, like Adobe Scan): every picture is prepared on arrival — the document's corners are looked for
+ * (same detectors as the scanner) and only the document goes into the PDF, straightened. A tap on a picture opens the
+ * scanner's Crop screen to mark the corners by hand. Full-resolution sizes are kept for "Real size".
+ */
+private data class ImgItem(val id: Long, val uri: Uri, val file: File? = null, val crop: FloatArray? = null,
+                           val thumb: android.graphics.Bitmap? = null, val pxW: Int = 0, val pxH: Int = 0, val dpi: Float = 300f,
+                           val failed: Boolean = false)
+
+/** loads the picture small, applies [crop] and gives the thumbnail plus the size the full picture will have */
+private fun prepareImage(item: ImgItem, file: File, crop: FloatArray?): ImgItem {
+    val small = PdfTools.loadBitmapOriented(file.absolutePath, 900) ?: return item.copy(file = file, failed = true)
+    val o = android.graphics.BitmapFactory.Options().apply { inJustDecodeBounds = true }
+    android.graphics.BitmapFactory.decodeFile(file.absolutePath, o)
+    val factor = maxOf(o.outWidth, o.outHeight).toFloat().coerceAtLeast(1f) / maxOf(small.width, small.height)
+    val shown = if (crop != null) io.github.karlagathon.signumpdf.scan.Perspective.warp(small, crop) else small
+    return item.copy(file = file, crop = crop, thumb = shown, pxW = (shown.width * factor).roundToInt(), pxH = (shown.height * factor).roundToInt(),
+        dpi = PdfTools.imageDpi(file))
+}
+
 @Composable
 fun ImagesToPdfScreen(initial: List<Uri>) {
     val c = LocalSignum.current
-    val items = remember { androidx.compose.runtime.mutableStateListOf<Uri>().apply { addAll(initial) } }
-    // 1.3.8 (user feedback + approved mockup "Slike u PDF v2"): paper, orientation and size as icon tiles, live preview
+    val items = remember { androidx.compose.runtime.mutableStateListOf<ImgItem>() }
+    val scope = androidx.compose.runtime.rememberCoroutineScope()
+    // 1.3.9 (owner): defaults = A4 portrait, picture fitted edge to edge (a payment slip is then 210 mm wide)
     var paper by remember { mutableStateOf(PdfTools.Paper.A4) }
-    var orient by remember { mutableStateOf(PdfTools.Orientation.AUTO) }
-    var scaleMode by remember { mutableStateOf(PdfTools.ImageScale.REAL) }
+    var orient by remember { mutableStateOf(PdfTools.Orientation.PORTRAIT) }
+    var scaleMode by remember { mutableStateOf(PdfTools.ImageScale.FIT) }
     var quality by remember { mutableStateOf(0.9f) }
-    val pick = rememberLauncherForActivityResult(ActivityResultContracts.GetMultipleContents()) { items.addAll(it) }
+    var cropping by remember { mutableStateOf<Long?>(null) }
+    fun update(id: Long, f: (ImgItem) -> ImgItem) { val i = items.indexOfFirst { it.id == id }; if (i >= 0) items[i] = f(items[i]) }
+    fun add(uris: List<Uri>) {
+        uris.forEach { u ->
+            val item = ImgItem(System.nanoTime() + items.size, u)
+            items.add(item)
+            scope.launch {
+                val (f0, name) = copyTemp(u, "img")
+                val ext = if (name.endsWith(".png", true) || FileIO.meta(App.appCtx, u).mime.contains("png")) "png" else "jpg"
+                val file = File(f0.parentFile, f0.name + "." + ext).also { f0.renameTo(it) }
+                val crop = withContext(Dispatchers.IO) {
+                    runCatching {
+                        io.github.karlagathon.signumpdf.scan.FairScanModel(App.appCtx).use { model ->
+                            io.github.karlagathon.signumpdf.ui.scan.detectCapturedPage(file, io.github.karlagathon.signumpdf.ui.scan.ScanKind.DOCUMENT, model).corners
+                        }?.let { io.github.karlagathon.signumpdf.scan.CaptureEdges.refine(file, it) }
+                    }.getOrNull()
+                }
+                val ready = withContext(Dispatchers.IO) { prepareImage(item, file, crop) }
+                update(item.id) { ready }
+            }
+        }
+    }
+    LaunchedEffect(Unit) { if (items.isEmpty() && initial.isNotEmpty()) add(initial) }
+    val pick = rememberLauncherForActivityResult(ActivityResultContracts.GetMultipleContents()) { add(it) }
     val photo = paper == PdfTools.Paper.FIT
+    val editing = cropping?.let { id -> items.firstOrNull { it.id == id } }
+    if (editing?.file != null) {
+        io.github.karlagathon.signumpdf.ui.scan.CropScreen(
+            io.github.karlagathon.signumpdf.ui.scan.ScanPage(editing.file, crop = editing.crop ?: io.github.karlagathon.signumpdf.scan.Perspective.FULL.copyOf()),
+            onDone = { q ->
+                cropping = null
+                val full = q.contentEquals(io.github.karlagathon.signumpdf.scan.Perspective.FULL)
+                scope.launch { val r = withContext(Dispatchers.IO) { prepareImage(editing, editing.file, if (full) null else q) }; update(editing.id) { r } }
+            },
+            onCancel = { cropping = null })
+        return
+    }
     ScreenColumn {
         SignumTopBar(stringResource(R.string.tool_images_pdf), onBack = { App.back() })
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = Dims.margin)) {
@@ -489,32 +549,45 @@ fun ImagesToPdfScreen(initial: List<Uri>) {
             OptCard(Icons.Outlined.Image, stringResource(R.string.img_pictures, items.size)) {
                 Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(12.dp),
                     verticalAlignment = Alignment.Top) {
-                    items.forEachIndexed { i, u ->
+                    items.forEachIndexed { i, it ->
                         Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                            val cropLabel = stringResource(R.string.crop)
                             androidx.compose.foundation.layout.Box(Modifier.padding(top = 6.dp, end = 6.dp)) {
-                                UriThumb(u, Modifier.size(width = 96.dp, height = 64.dp).clip(RoundedCornerShape(6.dp)).border(1.dp, c.separator, RoundedCornerShape(6.dp)))
+                                androidx.compose.foundation.layout.Box(Modifier.size(width = 96.dp, height = 72.dp).clip(RoundedCornerShape(6.dp))
+                                    .border(1.dp, c.separator, RoundedCornerShape(6.dp)).background(androidx.compose.ui.graphics.Color.White)
+                                    .clickable(enabled = it.file != null, role = androidx.compose.ui.semantics.Role.Button) { cropping = it.id }
+                                    .semantics { contentDescription = cropLabel }.testTag("img_thumb_$i"), contentAlignment = Alignment.Center) {
+                                    val t = it.thumb
+                                    if (t != null) androidx.compose.foundation.Image(t.asImageBitmap(), null, Modifier.fillMaxSize(),
+                                        contentScale = androidx.compose.ui.layout.ContentScale.Fit)
+                                    else androidx.compose.material3.CircularProgressIndicator(Modifier.size(22.dp), strokeWidth = 2.dp,
+                                        color = io.github.karlagathon.signumpdf.ui.workspace.MkGold)
+                                }
                                 androidx.compose.foundation.layout.Box(Modifier.align(Alignment.TopStart).offset((-6).dp, (-6).dp).clip(CircleShape)
                                     .background(io.github.karlagathon.signumpdf.ui.workspace.MkGold).padding(horizontal = 6.dp, vertical = 1.dp)) {
                                     Text("${i + 1}", color = androidx.compose.ui.graphics.Color(0xFF111111), fontSize = 11.sp, fontWeight = FontWeight.Bold)
                                 }
                                 val rm = stringResource(R.string.remove)
                                 androidx.compose.foundation.layout.Box(Modifier.align(Alignment.TopEnd).offset(6.dp, (-6).dp).size(24.dp).clip(CircleShape)
-                                    .background(c.surface2).clickable(role = androidx.compose.ui.semantics.Role.Button) { items.removeAt(i) }
+                                    .background(c.surface2).clickable(role = androidx.compose.ui.semantics.Role.Button) { items.removeAt(i); it.file?.delete() }
                                     .semantics { contentDescription = rm }.testTag("img_remove_$i"), contentAlignment = Alignment.Center) {
                                     Icon(Icons.Outlined.Close, null, tint = c.text, modifier = Modifier.size(14.dp))
                                 }
                             }
-                            Row {
-                                IconButton(onClick = { val t = items[i - 1]; items[i - 1] = u; items[i] = t }, enabled = i > 0, modifier = Modifier.size(40.dp)) {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                IconButton(onClick = { val t = items[i - 1]; items[i - 1] = it; items[i] = t }, enabled = i > 0, modifier = Modifier.size(36.dp)) {
                                     Icon(Icons.Outlined.ChevronLeft, stringResource(R.string.move_up), tint = if (i > 0) io.github.karlagathon.signumpdf.ui.workspace.MkGold else c.separator)
                                 }
-                                IconButton(onClick = { val t = items[i + 1]; items[i + 1] = u; items[i] = t }, enabled = i < items.size - 1, modifier = Modifier.size(40.dp)) {
+                                IconButton(onClick = { cropping = it.id }, enabled = it.file != null, modifier = Modifier.size(36.dp).testTag("img_crop_$i")) {
+                                    Icon(Icons.Outlined.ContentCut, cropLabel, tint = io.github.karlagathon.signumpdf.ui.workspace.MkGold)
+                                }
+                                IconButton(onClick = { val t = items[i + 1]; items[i + 1] = it; items[i] = t }, enabled = i < items.size - 1, modifier = Modifier.size(36.dp)) {
                                     Icon(Icons.Outlined.ChevronRight, stringResource(R.string.move_down), tint = if (i < items.size - 1) io.github.karlagathon.signumpdf.ui.workspace.MkGold else c.separator)
                                 }
                             }
                         }
                     }
-                    Column(Modifier.padding(top = 6.dp).size(width = 80.dp, height = 64.dp).clip(RoundedCornerShape(10.dp))
+                    Column(Modifier.padding(top = 6.dp).size(width = 80.dp, height = 72.dp).clip(RoundedCornerShape(10.dp))
                         .border(1.5.dp, io.github.karlagathon.signumpdf.ui.workspace.MkGold, RoundedCornerShape(10.dp))
                         .clickable(role = androidx.compose.ui.semantics.Role.Button) { pick.launch("image/*") }.testTag("img_add"),
                         horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
@@ -522,6 +595,7 @@ fun ImagesToPdfScreen(initial: List<Uri>) {
                         Text(stringResource(R.string.add_images), color = c.text2, fontSize = 11.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     }
                 }
+                if (items.isNotEmpty()) Hint(stringResource(R.string.img_crop_hint))
             }
             OptCard(Icons.Outlined.Description, stringResource(R.string.img_paper)) {
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -548,17 +622,17 @@ fun ImagesToPdfScreen(initial: List<Uri>) {
                 }
                 OptCard(Icons.Outlined.AspectRatio, stringResource(R.string.img_scale)) {
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        OptTile(stringResource(R.string.img_scale_real), stringResource(R.string.img_recommended), scaleMode == PdfTools.ImageScale.REAL,
+                        OptTile(stringResource(R.string.img_scale_real), stringResource(R.string.img_scale_real_sub), scaleMode == PdfTools.ImageScale.REAL,
                             "img_scale_real", { scaleMode = PdfTools.ImageScale.REAL }) { tint -> Icon(Icons.Outlined.Straighten, null, tint = tint, modifier = Modifier.size(24.dp)) }
-                        OptTile(stringResource(R.string.img_scale_fit_short), stringResource(R.string.img_scale_fit_sub), scaleMode == PdfTools.ImageScale.FIT,
-                            "img_scale_fit", { scaleMode = PdfTools.ImageScale.FIT }) { tint -> Icon(Icons.Outlined.FitScreen, null, tint = tint, modifier = Modifier.size(24.dp)) }
-                        OptTile(stringResource(R.string.img_scale_edge), stringResource(R.string.img_scale_edge_sub), scaleMode == PdfTools.ImageScale.EDGE,
-                            "img_scale_edge", { scaleMode = PdfTools.ImageScale.EDGE }) { tint -> Icon(Icons.Outlined.Fullscreen, null, tint = tint, modifier = Modifier.size(24.dp)) }
+                        OptTile(stringResource(R.string.img_scale_fit_short), stringResource(R.string.img_recommended), scaleMode == PdfTools.ImageScale.FIT,
+                            "img_scale_fit", { scaleMode = PdfTools.ImageScale.FIT }) { tint -> Icon(Icons.Outlined.Fullscreen, null, tint = tint, modifier = Modifier.size(24.dp)) }
+                        OptTile(stringResource(R.string.img_scale_margin), stringResource(R.string.img_scale_margin_sub), scaleMode == PdfTools.ImageScale.MARGIN,
+                            "img_scale_margin", { scaleMode = PdfTools.ImageScale.MARGIN }) { tint -> Icon(Icons.Outlined.CropFree, null, tint = tint, modifier = Modifier.size(24.dp)) }
                     }
                     Hint(stringResource(when (scaleMode) {
                         PdfTools.ImageScale.REAL -> R.string.img_scale_real_hint
                         PdfTools.ImageScale.FIT -> R.string.img_scale_fit_hint
-                        PdfTools.ImageScale.EDGE -> R.string.img_scale_edge_hint
+                        PdfTools.ImageScale.MARGIN -> R.string.img_scale_margin_hint
                     }))
                 }
             }
@@ -578,22 +652,18 @@ fun ImagesToPdfScreen(initial: List<Uri>) {
         SButton(stringResource(R.string.create_pdf), {
             val list = items.toList()
             App.launchBusy(App.str(R.string.creating)) {
-                val files = list.mapIndexed { i, u ->
-                    App.busy = App.busy?.copy(fraction = i.toFloat() / (list.size * 2))
-                    val (f, name) = copyTemp(u, "img")
-                    val ext = if (name.endsWith(".png", true) || FileIO.meta(App.appCtx, u).mime.contains("png")) "png" else "jpg"
-                    File(f.parentFile, f.name + "." + ext).also { f.renameTo(it) }
-                }
+                val files = list.mapNotNull { it.file }
+                val crops = list.filter { it.file != null }.map { it.crop }
                 val out = File(App.appCtx.cacheDir, "tmp/images_${System.nanoTime()}.pdf")
                 withContext(Dispatchers.IO) {
                     PdfTools.imagesToPdf(files, out, PdfTools.PageLayout(paper, orient, 24f),
-                        if (photo) PdfTools.ImageScale.EDGE else scaleMode, quality) { n -> App.busy = App.busy?.copy(fraction = 0.5f + n.toFloat() / (files.size * 2)) }
+                        if (photo) PdfTools.ImageScale.FIT else scaleMode, quality, crops) { n -> App.busy = App.busy?.copy(fraction = n.toFloat() / files.size) }
                     files.forEach { it.delete() }
                 }
                 App.openFile(out, App.str(R.string.images_document) + ".pdf") { App.replace(Screen.Workspace(it.id, WsMode.VIEW)) }
             }
         }, Modifier.fillMaxWidth().padding(horizontal = Dims.margin, vertical = 10.dp).windowInsetsPadding(WindowInsets.navigationBars).testTag("img_create"),
-            enabled = items.isNotEmpty(), icon = Icons.Outlined.PictureAsPdf, primary = true)
+            enabled = items.isNotEmpty() && items.all { it.file != null && !it.failed }, icon = Icons.Outlined.PictureAsPdf, primary = true)
     }
 }
 
@@ -635,46 +705,18 @@ private fun PaperIcon(w: Float, h: Float, tint: androidx.compose.ui.graphics.Col
     androidx.compose.foundation.layout.Box(Modifier.size(w.dp, h.dp).border(1.6.dp, tint, RoundedCornerShape(2.dp)))
 }
 
-/** what the first picture needs for the preview: its upright size in pixels, its resolution, a small bitmap */
-private class PreviewImage(val w: Int, val h: Int, val dpi: Float, val bmp: android.graphics.Bitmap?)
-
-/** live preview of page 1 with the same arithmetic as the PDF, and the sizes in mm */
+/** live preview of page 1 with the same arithmetic as the PDF (the cropped picture), and the sizes in mm */
 @Composable
-private fun ImagePagePreview(first: Uri?, paper: PdfTools.Paper, orient: PdfTools.Orientation, scale: PdfTools.ImageScale) {
+private fun ImagePagePreview(first: ImgItem?, paper: PdfTools.Paper, orient: PdfTools.Orientation, scale: PdfTools.ImageScale) {
     val c = LocalSignum.current
-    var info by remember(first) { mutableStateOf<PreviewImage?>(null) }
-    androidx.compose.runtime.LaunchedEffect(first) {
-        info = if (first == null) null else withContext(Dispatchers.IO) {
-            runCatching {
-                val cr = App.appCtx.contentResolver
-                val o = android.graphics.BitmapFactory.Options().apply { inJustDecodeBounds = true }
-                cr.openInputStream(first)!!.use { android.graphics.BitmapFactory.decodeStream(it, null, o) }
-                val exif = runCatching { cr.openInputStream(first)!!.use { androidx.exifinterface.media.ExifInterface(it) } }.getOrNull()
-                val rot = exif?.rotationDegrees ?: 0
-                val turned = rot == 90 || rot == 270
-                val x = exif?.getAttributeDouble(androidx.exifinterface.media.ExifInterface.TAG_X_RESOLUTION, 0.0) ?: 0.0
-                val unit = exif?.getAttributeInt(androidx.exifinterface.media.ExifInterface.TAG_RESOLUTION_UNIT, 2) ?: 2
-                val d = if (unit == 3) x * 2.54 else x
-                val bmp = cr.openInputStream(first)!!.use {
-                    android.graphics.BitmapFactory.decodeStream(it, null, android.graphics.BitmapFactory.Options().apply {
-                        inSampleSize = maxOf(1, maxOf(o.outWidth, o.outHeight) / 600)
-                    })
-                }?.let { b -> if (rot != 0) android.graphics.Bitmap.createBitmap(b, 0, 0, b.width, b.height,
-                    android.graphics.Matrix().apply { postRotate(rot.toFloat()) }, true) else b }
-                PreviewImage(if (turned) o.outHeight else o.outWidth, if (turned) o.outWidth else o.outHeight,
-                    if (d in 100.0..1200.0) d.toFloat() else 300f, bmp)
-            }.getOrNull()
-        }
-    }
-    val im = info
-    if (im == null) { Text(stringResource(R.string.img_preview_empty), color = c.muted, style = MaterialTheme.typography.bodySmall); return }
+    if (first?.thumb == null || first.pxW <= 0) { Text(stringResource(R.string.img_preview_empty), color = c.muted, style = MaterialTheme.typography.bodySmall); return }
     val photo = paper == PdfTools.Paper.FIT
-    val layout = PdfTools.PageLayout(paper, orient, if (photo || scale == PdfTools.ImageScale.EDGE) 0f else 24f)
-    val box = PdfTools.pageBox(layout, im.w, im.h)
+    val layout = PdfTools.PageLayout(paper, orient, if (photo || scale == PdfTools.ImageScale.FIT) 0f else 24f)
+    val box = PdfTools.pageBox(layout, first.pxW, first.pxH)
     val m = layout.marginPt.coerceIn(0f, minOf(box.width, box.height) / 4)
-    var k = minOf((box.width - 2 * m) / im.w, (box.height - 2 * m) / im.h)
-    if (!photo && scale == PdfTools.ImageScale.REAL) k = minOf(k, 72f / im.dpi)
-    val fw = im.w * k / box.width; val fh = im.h * k / box.height
+    var k = minOf((box.width - 2 * m) / first.pxW, (box.height - 2 * m) / first.pxH)
+    if (!photo && scale == PdfTools.ImageScale.REAL) k = minOf(k, 72f / first.dpi)
+    val fw = first.pxW * k / box.width; val fh = first.pxH * k / box.height
     val longSide = 170.dp
     val (pw, ph) = if (box.width >= box.height) longSide to longSide * (box.height / box.width) else longSide * (box.width / box.height) to longSide
     fun mm(pt: Float) = (pt / 72f * 25.4f).roundToInt()
@@ -682,13 +724,13 @@ private fun ImagePagePreview(first: Uri?, paper: PdfTools.Paper, orient: PdfTool
         androidx.compose.foundation.layout.Box(Modifier.size(pw, ph).background(androidx.compose.ui.graphics.Color.White)
             .border(1.dp, c.separator).testTag("img_preview"), contentAlignment = Alignment.Center) {
             androidx.compose.foundation.layout.Box(Modifier.size(pw * fw, ph * fh)) {
-                im.bmp?.let { androidx.compose.foundation.Image(it.asImageBitmap(), null, Modifier.fillMaxSize(),
-                    contentScale = androidx.compose.ui.layout.ContentScale.FillBounds) }
+                androidx.compose.foundation.Image(first.thumb.asImageBitmap(), null, Modifier.fillMaxSize(),
+                    contentScale = androidx.compose.ui.layout.ContentScale.FillBounds)
             }
         }
         Column(Modifier.padding(start = 12.dp)) {
             Text(stringResource(R.string.img_preview_picture), color = c.text2, style = MaterialTheme.typography.bodySmall)
-            Text("${mm(im.w * k)} × ${mm(im.h * k)} mm", color = c.accent, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.bodyMedium)
+            Text("${mm(first.pxW * k)} × ${mm(first.pxH * k)} mm", color = c.accent, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.bodyMedium)
             Text(stringResource(R.string.img_preview_page), color = c.text2, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(top = 6.dp))
             Text("${mm(box.width)} × ${mm(box.height)} mm", color = c.accent, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.bodyMedium)
         }

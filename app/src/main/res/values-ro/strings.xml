@@ -1875,15 +1875,10 @@
     <string name="trash_empty_text">Fișiere șterse definitiv: %1$d. Acțiunea nu poate fi anulată.</string>
     <string name="trash_delete_doc">Șterge documentul</string>
     <string name="img_paper">Format hârtie</string>
-    <string name="img_paper_photo">Ca fotografia</string>
     <string name="img_paper_photo_hint">Fiecare pagină ia exact forma imaginii sale, fără margine albă.</string>
     <string name="img_scale">Mărime pe pagină</string>
     <string name="img_scale_real">Mărime reală</string>
-    <string name="img_scale_fit">Potrivește în pagină</string>
-    <string name="img_scale_edge">Fără margini</string>
     <string name="img_scale_real_hint">Documentul își păstrează mărimea reală (după rezoluția imaginii, 300 DPI dacă lipsește) – ideal pentru ordine de plată, chitanțe și formulare. Este micșorat doar dacă nu încape.</string>
-    <string name="img_scale_fit_hint">Imaginea este mărită sau micșorată cât încape în margini – niciodată întinsă, proporțiile rămân aceleași.</string>
-    <string name="img_scale_edge_hint">Cât mai mare până la marginea hârtiei, cu aceleași proporții – pentru afișe și fotografii pe toată pagina.</string>
     <string name="img_pictures">Imagini · %1$d</string>
     <string name="img_paper_photo_short">Foto</string>
     <string name="img_paper_photo_sub">ca imaginea</string>
@@ -1891,10 +1886,14 @@
     <string name="img_orient_auto_sub">după imagine</string>
     <string name="img_recommended">recomandat</string>
     <string name="img_scale_fit_short">Potrivește</string>
-    <string name="img_scale_fit_sub">în margini</string>
-    <string name="img_scale_edge_sub">până la margine</string>
     <string name="img_preview_title">Previzualizare pagina 1</string>
     <string name="img_preview_empty">Adaugă o imagine ca să vezi pagina.</string>
     <string name="img_preview_picture">Imagine</string>
     <string name="img_preview_page">Pagină</string>
+    <string name="img_scale_real_sub">după rezoluție</string>
+    <string name="img_scale_fit_hint">Documentul umple hârtia de la margine la margine fără să fie întins – un ordin de plată pe A4 vertical are exact 210 mm lățime, ca cel real.</string>
+    <string name="img_scale_margin">Cu margine</string>
+    <string name="img_scale_margin_sub">margine 8 mm</string>
+    <string name="img_scale_margin_hint">Cât mai mare cu o margine albă de circa 8 mm de jur împrejur – nimic nu ajunge la marginea imprimantei.</string>
+    <string name="img_crop_hint">Marginile documentului se găsesc singure, ca în scaner. Atinge o imagine sau ✂ ca să marchezi tu doar documentul.</string>
 </resources>

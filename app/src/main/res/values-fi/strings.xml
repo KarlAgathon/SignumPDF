@@ -1875,15 +1875,10 @@
     <string name="trash_empty_text">Pysyvästi poistettavia tiedostoja: %1$d. Tätä ei voi kumota.</string>
     <string name="trash_delete_doc">Poista asiakirja</string>
     <string name="img_paper">Paperikoko</string>
-    <string name="img_paper_photo">Kuin kuva</string>
     <string name="img_paper_photo_hint">Jokainen sivu saa täsmälleen kuvansa muodon, ilman valkoista reunaa.</string>
     <string name="img_scale">Koko sivulla</string>
     <string name="img_scale_real">Todellinen koko</string>
-    <string name="img_scale_fit">Sovita sivulle</string>
-    <string name="img_scale_edge">Ilman marginaaleja</string>
     <string name="img_scale_real_hint">Asiakirja säilyttää todellisen kokonsa (kuvan tarkkuuden mukaan, 300 DPI jos sitä ei ole tallennettu) – sopii maksulomakkeille, kuiteille ja lomakkeille. Sitä pienennetään vain, jos se ei mahdu.</string>
-    <string name="img_scale_fit_hint">Kuva tehdään niin suureksi kuin marginaalien sisään mahtuu – sitä ei koskaan venytetä, mittasuhteet pysyvät.</string>
-    <string name="img_scale_edge_hint">Mahdollisimman suuri paperin reunaan asti, samoin mittasuhtein – julisteille ja koko sivun kuville.</string>
     <string name="img_pictures">Kuvat · %1$d</string>
     <string name="img_paper_photo_short">Kuva</string>
     <string name="img_paper_photo_sub">kuin kuva</string>
@@ -1891,10 +1886,14 @@
     <string name="img_orient_auto_sub">kuvan mukaan</string>
     <string name="img_recommended">suositeltu</string>
     <string name="img_scale_fit_short">Sovita</string>
-    <string name="img_scale_fit_sub">marginaalien sisään</string>
-    <string name="img_scale_edge_sub">reunaan asti</string>
     <string name="img_preview_title">Sivun 1 esikatselu</string>
     <string name="img_preview_empty">Lisää kuva nähdäksesi sivun.</string>
     <string name="img_preview_picture">Kuva</string>
     <string name="img_preview_page">Sivu</string>
+    <string name="img_scale_real_sub">tarkkuuden mukaan</string>
+    <string name="img_scale_fit_hint">Asiakirja täyttää paperin reunasta reunaan venyttämättä – maksulomake pystysuuntaisella A4:llä on tasan 210 mm leveä, kuten oikea.</string>
+    <string name="img_scale_margin">Marginaalilla</string>
+    <string name="img_scale_margin_sub">8 mm reuna</string>
+    <string name="img_scale_margin_hint">Niin suuri kuin mahtuu noin 8 mm:n valkoisella reunalla joka puolella – mikään ei ulotu tulostimen reunaan.</string>
+    <string name="img_crop_hint">Asiakirjan reunat löytyvät itsestään, kuten skannerissa. Napauta kuvaa tai ✂ merkitäksesi itse vain asiakirjan.</string>
 </resources>

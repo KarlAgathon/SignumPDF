@@ -1875,15 +1875,10 @@
     <string name="trash_empty_text">Filer som raderas för gott: %1$d. Det går inte att ångra.</string>
     <string name="trash_delete_doc">Radera dokument</string>
     <string name="img_paper">Pappersformat</string>
-    <string name="img_paper_photo">Som bilden</string>
     <string name="img_paper_photo_hint">Varje sida får exakt bildens form, utan vit kant.</string>
     <string name="img_scale">Storlek på sidan</string>
     <string name="img_scale_real">Verklig storlek</string>
-    <string name="img_scale_fit">Anpassa till sidan</string>
-    <string name="img_scale_edge">Utan marginaler</string>
     <string name="img_scale_real_hint">Dokumentet behåller sin verkliga storlek (från bildens upplösning, 300 DPI om ingen finns) – perfekt för inbetalningskort, kvitton och blanketter. Det förminskas bara om det inte får plats.</string>
-    <string name="img_scale_fit_hint">Bilden görs så stor som får plats inom marginalerna – aldrig utdragen, proportionerna behålls.</string>
-    <string name="img_scale_edge_hint">Så stor som möjligt ända ut till papperskanten, med samma proportioner – för affischer och helsidesfoton.</string>
     <string name="img_pictures">Bilder · %1$d</string>
     <string name="img_paper_photo_short">Foto</string>
     <string name="img_paper_photo_sub">som bilden</string>
@@ -1891,10 +1886,14 @@
     <string name="img_orient_auto_sub">efter bilden</string>
     <string name="img_recommended">rekommenderas</string>
     <string name="img_scale_fit_short">Anpassa</string>
-    <string name="img_scale_fit_sub">inom marginaler</string>
-    <string name="img_scale_edge_sub">till kanten</string>
     <string name="img_preview_title">Förhandsvisning sida 1</string>
     <string name="img_preview_empty">Lägg till en bild för att se sidan.</string>
     <string name="img_preview_picture">Bild</string>
     <string name="img_preview_page">Sida</string>
+    <string name="img_scale_real_sub">efter upplösning</string>
+    <string name="img_scale_fit_hint">Dokumentet fyller papperet från kant till kant utan att sträckas – ett inbetalningskort på stående A4 blir exakt 210 mm brett, som originalet.</string>
+    <string name="img_scale_margin">Med marginal</string>
+    <string name="img_scale_margin_sub">8 mm kant</string>
+    <string name="img_scale_margin_hint">Så stort som får plats med en vit kant på cirka 8 mm runt om – inget når skrivarens kant.</string>
+    <string name="img_crop_hint">Dokumentets kanter hittas av sig själva, som i skannern. Tryck på en bild eller ✂ för att själv markera bara dokumentet.</string>
 </resources>
