@@ -74,6 +74,43 @@ object ScanEnhance {
             val i = gy * gw + gx
             if (k == 0) { bgR[i] = 255f; bgG[i] = 255f; bgB[i] = 255f } else { bgR[i] = r.toFloat() / k; bgG[i] = g.toFloat() / k; bgB[i] = b.toFloat() / k }
         }
+        // 15.12.2026 (owner, Zeitnachweis vs Adobe: the teal panel turned bright, blotchy cyan): inside a large coloured
+        // area the brightest pixels are the colour itself, and dividing by it bleached / stained the panel. Only blocks
+        // that look like paper (bright, almost no colour) describe the light; the others take it from paper around them.
+        run {
+            val lums = FloatArray(gw * gh) { 0.299f * bgR[it] + 0.587f * bgG[it] + 0.114f * bgB[it] }
+            val paperLum = lums.sortedArray()[(lums.size * 0.9f).toInt().coerceAtMost(lums.size - 1)]
+            // the paper's own tint (light may be warm or cool): taken from the brightest blocks
+            val bright = lums.indices.filter { lums[it] >= paperLum * 0.97f }.ifEmpty { lums.indices.toList() }
+            fun nrm(i: Int, ch: FloatArray) = ch[i] / lums[i].coerceAtLeast(1f)
+            val pr = bright.map { nrm(it, bgR) }.sorted()[bright.size / 2]
+            val pg = bright.map { nrm(it, bgG) }.sorted()[bright.size / 2]
+            val pb = bright.map { nrm(it, bgB) }.sorted()[bright.size / 2]
+            // a block is paper when its tint matches the paper's (a pastel panel differs by more than ~5 %)
+            val valid = BooleanArray(gw * gh) { i ->
+                val d = maxOf(kotlin.math.abs(nrm(i, bgR) - pr), kotlin.math.abs(nrm(i, bgG) - pg), kotlin.math.abs(nrm(i, bgB) - pb))
+                d < 0.045f && lums[i] > paperLum * 0.55f
+            }
+            if (valid.count { it } * 5 >= valid.size) {
+                var left = valid.count { !it }; var rounds = 0
+                while (left > 0 && rounds < gw + gh) {
+                    rounds++
+                    val nowValid = valid.copyOf()
+                    for (gy in 0 until gh) for (gx in 0 until gw) {
+                        val i = gy * gw + gx; if (valid[i]) continue
+                        var r = 0f; var g = 0f; var b = 0f; var k = 0
+                        for (dy in -1..1) for (dx in -1..1) {
+                            val x = gx + dx; val y = gy + dy
+                            if (x < 0 || y < 0 || x >= gw || y >= gh) continue
+                            val j = y * gw + x; if (!valid[j]) continue
+                            r += bgR[j]; g += bgG[j]; b += bgB[j]; k++
+                        }
+                        if (k > 0) { bgR[i] = r / k; bgG[i] = g / k; bgB[i] = b / k; nowValid[i] = true; left-- }
+                    }
+                    System.arraycopy(nowValid, 0, valid, 0, valid.size)
+                }
+            }
+        }
         val sr = smooth(median(bgR, gw, gh), gw, gh); val sg = smooth(median(bgG, gw, gh), gw, gh); val sb = smooth(median(bgB, gw, gh), gw, gh)
         val out = IntArray(px.size)
         val document = if (filter.isDocumentBw) ByteArray(px.size) else null
@@ -657,9 +694,16 @@ object ScanLooks {
             }
             ScanFilter.SHADOW_FREE -> Unit // the normalised page itself: lighting gone, tones and colours kept
             ScanFilter.DOCUMENT_COLOR -> for (i in px.indices) {
-                // paper pure white, text crisp and dark, colour stamps / logos a little stronger
-                fun t(v: Float) = if (v >= 0.88f) 1f else (v / 0.88f).pow(1.5f)
-                val (r, g, b) = sat(t(ch(px[i], 16)), t(ch(px[i], 8)), t(ch(px[i], 0)), 1.3f)
+                // 15.12.2026 (like Adobe): the curve works on brightness and keeps each colour's hue and strength —
+                // per-channel curves turned teal into bright cyan. Only paper (bright, no colour) becomes pure white;
+                // text gets darker and crisp; colours just a touch richer
+                val r0 = ch(px[i], 16); val g0 = ch(px[i], 8); val b0 = ch(px[i], 0)
+                val l = 0.299f * r0 + 0.587f * g0 + 0.114f * b0
+                val chroma = maxOf(r0, g0, b0) - minOf(r0, g0, b0)
+                if (l >= 0.88f && chroma < 0.045f) { px[i] = -1; continue }
+                val target = if (l >= 0.90f) l + (1f - l) * 0.6f else (l / 0.90f).pow(1.35f) * 0.90f
+                val k = if (l > 0.001f) target / l else 0f
+                val (r, g, b) = sat(r0 * k, g0 * k, b0 * k, 1.08f)
                 px[i] = pack(r, g, b)
             }
             ScanFilter.HIGH_CONTRAST -> for (i in px.indices) {
