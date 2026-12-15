@@ -1,0 +1,47 @@
+# One-time publication of SIGNUM PDF 1.3.7 (owner's decision 15.12.2026: Stable without the emulator run).
+# The tag run 49570157465 built and signed the STABLE APK; its release job stopped only because it looked for the
+# emulator artifact that does not exist. This job does the same upload from that run's artifact, nothing else.
+name: publish-1.3.7
+on:
+  push:
+    branches: [publish-1.3.7]
+permissions:
+  contents: write
+  actions: read
+jobs:
+  publish:
+    runs-on: [self-hosted, signum]
+    steps:
+      - name: Windows runner paths (Git Bash)
+        if: runner.os == 'Windows'
+        shell: cmd
+        run: |
+          >>"%GITHUB_PATH%" echo C:\Program Files\Git\usr\bin
+          >>"%GITHUB_PATH%" echo C:\Program Files\Git\bin
+      - uses: actions/checkout@v5
+        with:
+          ref: v1.3.7
+      - uses: actions/download-artifact@v4
+        with:
+          name: signum-pdf-357
+          path: dist
+          run-id: 49570157465
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - name: Check the APK is the STABLE one
+        shell: bash
+        run: |
+          ls -la dist
+          test -f dist/SIGNUM-PDF-v1.3.7-STABLE.apk
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.3.7
+          name: SIGNUM PDF 1.3.7 Stable
+          prerelease: false
+          make_latest: "true"
+          body_path: RELEASE_NOTES.txt
+          files: |
+            dist/SIGNUM-PDF-v1.3.7-STABLE.apk
+            dist/SHA256SUMS.txt
+            dist/APKSIGNER_VERIFY.txt
+            dist/TEST_SUMMARY.txt
+            RELEASE_NOTES.txt
