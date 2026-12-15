@@ -1896,4 +1896,18 @@
     <string name="img_scale_margin_sub">bordo 8 mm</string>
     <string name="img_scale_margin_hint">Il più grande possibile con un bordo bianco di circa 8 mm tutto intorno – niente arriva al bordo della stampante.</string>
     <string name="img_crop_hint">I bordi del documento vengono trovati da soli, come nello scanner. Tocca un’immagine o ✂ per segnare tu solo il documento.</string>
+    <string name="home_hint_favs">← → scorri i preferiti</string>
+    <string name="home_hint_recents">↑ ↓ scorri i recenti</string>
+    <string name="tool_chip_text">Testo · tocca dove scrivi</string>
+    <string name="tool_chip_draw">Disegno · disegna con il dito</string>
+    <string name="tool_chip_shape">Forma · trascina sulla pagina</string>
+    <string name="tool_chip_eraser">Gomma · tocca cosa coprire</string>
+    <string name="tool_chip_place">Tocca dove posizionarlo</string>
+    <string name="press_title">Qui sulla pagina</string>
+    <string name="press_select_image">Seleziona l’immagine della pagina</string>
+    <string name="press_select_image_sub">sposta, ritaglia o sostituisci la scansione o un’immagine</string>
+    <string name="press_mark_text">Seleziona il testo qui</string>
+    <string name="press_mark_text_sub">copia, evidenzia, sottolinea</string>
+    <string name="press_copy_line">Copia questa riga</string>
+    <string name="press_no_image">Qui non c’è nessuna immagine.</string>
 </resources>

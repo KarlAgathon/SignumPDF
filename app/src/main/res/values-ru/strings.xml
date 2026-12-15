@@ -1896,4 +1896,18 @@
     <string name="img_scale_margin_sub">поля 8 мм</string>
     <string name="img_scale_margin_hint">Как можно больше с белым полем около 8 мм вокруг – ничего не доходит до края принтера.</string>
     <string name="img_crop_hint">Края документа находятся сами, как в сканере. Нажмите на снимок или ✂, чтобы самому отметить только документ.</string>
+    <string name="home_hint_favs">← → листайте избранное</string>
+    <string name="home_hint_recents">↑ ↓ листайте недавние</string>
+    <string name="tool_chip_text">Текст · коснитесь, где писать</string>
+    <string name="tool_chip_draw">Рисование · рисуйте пальцем</string>
+    <string name="tool_chip_shape">Фигура · проведите по странице</string>
+    <string name="tool_chip_eraser">Ластик · коснитесь, что закрыть</string>
+    <string name="tool_chip_place">Коснитесь, куда поместить</string>
+    <string name="press_title">Здесь на странице</string>
+    <string name="press_select_image">Выбрать изображение страницы</string>
+    <string name="press_select_image_sub">переместить, обрезать или заменить скан или картинку</string>
+    <string name="press_mark_text">Выделить текст здесь</string>
+    <string name="press_mark_text_sub">копировать, выделить, подчеркнуть</string>
+    <string name="press_copy_line">Копировать эту строку</string>
+    <string name="press_no_image">Здесь нет изображения.</string>
 </resources>

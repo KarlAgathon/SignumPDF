@@ -782,7 +782,7 @@ class DocActions(val st: WsState, val ctx: Context) {
         if (r.total == 0) App.str(R.string.sanitize_nothing) else App.str(R.string.sanitize_done, r.javascript, r.attachments, r.actions, r.thumbnails + r.privateData, r.hiddenLayers) +
             (if (r.metadata) "\n" + App.str(R.string.sanitize_meta) else "")
 
-    fun pickGraphic(page: Int, x: Float, y: Float, onNone: () -> Unit) {
+    fun pickGraphic(page: Int, x: Float, y: Float, allowPageImage: Boolean = false, onNone: () -> Unit) {
         App.launchBusy(App.str(R.string.loading)) {
             val obj = withContext(Dispatchers.IO) {
                 val revision = s.current.rev
@@ -799,7 +799,11 @@ class DocActions(val st: WsState, val ctx: Context) {
                     }
                 }.getOrNull()
             }
-            if (obj == null) onNone()
+            // 1.4.0 (owner, VIKING CARE): the scanned image that fills the whole page is never picked by a simple tap —
+            // only by a long press ("Select the page image"); a tap there does nothing
+            val g = s.geoms.getOrNull(page)
+            val pageImage = obj != null && g != null && obj.bounds.width * obj.bounds.height >= 0.7f * g.width * g.height
+            if (obj == null || (pageImage && !allowPageImage)) onNone()
             else st.nativeSel = NativeSel(page, io.github.karlagathon.signumpdf.pdf.ImageObj(-1, obj.bounds, 0, 0), obj.bounds, obj)
         }
     }

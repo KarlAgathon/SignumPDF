@@ -1896,4 +1896,18 @@
     <string name="img_scale_margin_sub">rub 8 mm</string>
     <string name="img_scale_margin_hint">Što veće stane uz bijeli rub od oko 8 mm svuda okolo – ništa ne ide do ruba štampača.</string>
     <string name="img_crop_hint">Rubovi dokumenta se nađu sami, kao u skeneru. Dodirni sliku ili ✂ da sam označiš samo dokument.</string>
+    <string name="home_hint_favs">← → listaj omiljene</string>
+    <string name="home_hint_recents">↑ ↓ listaj nedavne</string>
+    <string name="tool_chip_text">Tekst · dodirni gdje pišeš</string>
+    <string name="tool_chip_draw">Crtanje · crtaj prstom</string>
+    <string name="tool_chip_shape">Oblik · povuci po stranici</string>
+    <string name="tool_chip_eraser">Gumica · dodirni šta prekriti</string>
+    <string name="tool_chip_place">Dodirni gdje da ga staviš</string>
+    <string name="press_title">Ovdje na stranici</string>
+    <string name="press_select_image">Odaberi sliku stranice</string>
+    <string name="press_select_image_sub">pomjeri, obreži ili zamijeni sken ili sliku</string>
+    <string name="press_mark_text">Označi tekst ovdje</string>
+    <string name="press_mark_text_sub">kopiraj, istakni, podvuci</string>
+    <string name="press_copy_line">Kopiraj ovaj red</string>
+    <string name="press_no_image">Ovdje nema slike.</string>
 </resources>

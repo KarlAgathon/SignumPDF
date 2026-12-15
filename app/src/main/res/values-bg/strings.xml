@@ -1896,4 +1896,18 @@
     <string name="img_scale_margin_sub">поле 8 мм</string>
     <string name="img_scale_margin_hint">Възможно най-голямо с бяло поле от около 8 мм наоколо – нищо не стига до ръба на принтера.</string>
     <string name="img_crop_hint">Ръбовете на документа се намират сами, както в скенера. Докосни снимка или ✂, за да маркираш сам само документа.</string>
+    <string name="home_hint_favs">← → разгледай любимите</string>
+    <string name="home_hint_recents">↑ ↓ разгледай последните</string>
+    <string name="tool_chip_text">Текст · докосни къде пишеш</string>
+    <string name="tool_chip_draw">Рисуване · рисувай с пръст</string>
+    <string name="tool_chip_shape">Фигура · плъзни по страницата</string>
+    <string name="tool_chip_eraser">Гума · докосни какво да покриеш</string>
+    <string name="tool_chip_place">Докосни къде да се постави</string>
+    <string name="press_title">Тук на страницата</string>
+    <string name="press_select_image">Избери изображението на страницата</string>
+    <string name="press_select_image_sub">премести, изрежи или замени сканирането или снимката</string>
+    <string name="press_mark_text">Маркирай текста тук</string>
+    <string name="press_mark_text_sub">копирай, открои, подчертай</string>
+    <string name="press_copy_line">Копирай този ред</string>
+    <string name="press_no_image">Тук няма изображение.</string>
 </resources>

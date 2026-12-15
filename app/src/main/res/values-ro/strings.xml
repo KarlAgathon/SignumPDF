@@ -1896,4 +1896,18 @@
     <string name="img_scale_margin_sub">margine 8 mm</string>
     <string name="img_scale_margin_hint">Cât mai mare cu o margine albă de circa 8 mm de jur împrejur – nimic nu ajunge la marginea imprimantei.</string>
     <string name="img_crop_hint">Marginile documentului se găsesc singure, ca în scaner. Atinge o imagine sau ✂ ca să marchezi tu doar documentul.</string>
+    <string name="home_hint_favs">← → derulează favoritele</string>
+    <string name="home_hint_recents">↑ ↓ derulează recentele</string>
+    <string name="tool_chip_text">Text · atinge unde scrii</string>
+    <string name="tool_chip_draw">Desen · desenează cu degetul</string>
+    <string name="tool_chip_shape">Formă · trage pe pagină</string>
+    <string name="tool_chip_eraser">Radieră · atinge ce vrei să acoperi</string>
+    <string name="tool_chip_place">Atinge unde să-l pui</string>
+    <string name="press_title">Aici pe pagină</string>
+    <string name="press_select_image">Selectează imaginea paginii</string>
+    <string name="press_select_image_sub">mută, decupează sau înlocuiește scanarea sau o imagine</string>
+    <string name="press_mark_text">Marchează textul aici</string>
+    <string name="press_mark_text_sub">copiază, evidențiază, subliniază</string>
+    <string name="press_copy_line">Copiază acest rând</string>
+    <string name="press_no_image">Aici nu este nicio imagine.</string>
 </resources>

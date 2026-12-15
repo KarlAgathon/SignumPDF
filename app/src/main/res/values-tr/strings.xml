@@ -1896,4 +1896,18 @@
     <string name="img_scale_margin_sub">8 mm kenar</string>
     <string name="img_scale_margin_hint">Her yanda yaklaşık 8 mm beyaz kenarla sığabildiği kadar büyük – hiçbir şey yazıcının kenarına ulaşmaz.</string>
     <string name="img_crop_hint">Belgenin kenarları tarayıcıdaki gibi kendiliğinden bulunur. Yalnızca belgeyi kendin işaretlemek için bir resme veya ✂ simgesine dokun.</string>
+    <string name="home_hint_favs">← → favorilerde gezin</string>
+    <string name="home_hint_recents">↑ ↓ son açılanlarda gezin</string>
+    <string name="tool_chip_text">Metin · yazacağın yere dokun</string>
+    <string name="tool_chip_draw">Çizim · parmağınla çiz</string>
+    <string name="tool_chip_shape">Şekil · sayfada sürükle</string>
+    <string name="tool_chip_eraser">Silgi · kapatılacak yere dokun</string>
+    <string name="tool_chip_place">Yerleştireceğin yere dokun</string>
+    <string name="press_title">Sayfada burada</string>
+    <string name="press_select_image">Sayfa görüntüsünü seç</string>
+    <string name="press_select_image_sub">taramayı veya resmi taşı, kırp ya da değiştir</string>
+    <string name="press_mark_text">Buradaki metni seç</string>
+    <string name="press_mark_text_sub">kopyala, vurgula, altını çiz</string>
+    <string name="press_copy_line">Bu satırı kopyala</string>
+    <string name="press_no_image">Burada resim yok.</string>
 </resources>

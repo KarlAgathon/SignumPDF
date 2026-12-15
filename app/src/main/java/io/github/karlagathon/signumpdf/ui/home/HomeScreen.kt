@@ -11,6 +11,7 @@ import androidx.compose.ui.semantics.selected
 import io.github.karlagathon.signumpdf.ui.components.SignumTopBar
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -188,6 +189,35 @@ fun HomeScreen() {
         if (a == HomeAction.PRINT) QuickPrint.printUri(uri) else afterPick(a, uri)
     }
 
+    fun isFav(r: RecentDoc) = r.favorite || (r.path != null && r.path in Prefs.favorites)
+    fun setFav(r: RecentDoc, on: Boolean) {
+        Prefs.setFavorite(r.uri, on)
+        r.path?.let { p -> if ((p in Prefs.favorites) != on) Prefs.toggleFavorite(p) }
+    }
+    fun shareRecent(r: RecentDoc) {
+        runCatching {
+            val parsed = Uri.parse(r.uri)
+            val u = if (parsed.scheme == "file") FileIO.openUri(ctx, java.io.File(parsed.path ?: r.path.orEmpty())) else parsed
+            val i = Intent(Intent.ACTION_SEND).setType("application/pdf").putExtra(Intent.EXTRA_STREAM, u)
+                .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            ctx.startActivity(Intent.createChooser(i, null))
+        }.onFailure { App.toast(App.str(R.string.err_read)) }
+    }
+    /** 1.4.0: one menu for a document everywhere on Home — long press on a favourite and ⋮ in Recents */
+    @Composable
+    fun docMenu(r: RecentDoc): List<MenuEntry> = listOf(
+        MenuEntry(stringResource(R.string.t_open)) { openRecent(r, HomeAction.OPEN) },
+        MenuEntry(stringResource(R.string.t_sign)) { openRecent(r, HomeAction.SIGN) },
+        MenuEntry(stringResource(R.string.t_print)) { openRecent(r, HomeAction.PRINT) },
+        MenuEntry(stringResource(R.string.share)) { shareRecent(r) },
+        if (isFav(r)) MenuEntry(stringResource(R.string.fav_remove)) { setFav(r, false) } else MenuEntry(stringResource(R.string.fav_add)) { setFav(r, true) },
+        MenuEntry(stringResource(R.string.rename)) { renameTarget = r },
+        MenuEntry(stringResource(R.string.remove_from_recents)) { Prefs.removeRecent(r.uri) },
+    ) + listOfNotNull(
+        // 1.3.8: only a real file on the device can go to the trash; documents lent by other apps stay untouched
+        if (trashable(r)) MenuEntry(stringResource(R.string.trash_delete_doc)) { trashTarget = r } else null,
+    )
+
     @Composable
     fun RecentRows(q: String, limit: Int = Int.MAX_VALUE) {
         HorizontalDivider(color = c.separator, modifier = Modifier.padding(top = 6.dp))
@@ -201,28 +231,8 @@ fun HomeScreen() {
             ).filter { it.isNotEmpty() }.joinToString(" · ")
             DocRow(
                 r.name, meta, onClick = { openRecent(r, HomeAction.OPEN) },
-                menu = listOf(
-                    MenuEntry(stringResource(R.string.t_open)) { openRecent(r, HomeAction.OPEN) },
-                    MenuEntry(stringResource(R.string.t_sign)) { openRecent(r, HomeAction.SIGN) },
-                    MenuEntry(stringResource(R.string.t_print)) { openRecent(r, HomeAction.PRINT) },
-                    MenuEntry(stringResource(R.string.share)) {
-                        runCatching {
-                            val i = Intent(Intent.ACTION_SEND).setType("application/pdf").putExtra(Intent.EXTRA_STREAM, Uri.parse(r.uri))
-                                .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-                            ctx.startActivity(Intent.createChooser(i, null))
-                        }.onFailure { App.toast(App.str(R.string.err_read)) }
-                    },
-                    MenuEntry(stringResource(R.string.rename)) { renameTarget = r },
-                    MenuEntry(stringResource(R.string.remove_from_recents)) { Prefs.removeRecent(r.uri) },
-                ) + listOfNotNull(
-                    // 1.3.8: only a real file on the device can go to the trash; documents lent by other apps stay untouched
-                    if (trashable(r)) MenuEntry(stringResource(R.string.delete)) { trashTarget = r } else null,
-                ),
-                starred = r.favorite || (r.path != null && r.path in Prefs.favorites), onStar = {
-                    val on = !(r.favorite || (r.path != null && r.path in Prefs.favorites))
-                    Prefs.setFavorite(r.uri, on)
-                    r.path?.let { p -> if ((p in Prefs.favorites) != on) Prefs.toggleFavorite(p) }
-                },
+                menu = docMenu(r),
+                starred = isFav(r), onStar = { setFav(r, !isFav(r)) },
             )
             HorizontalDivider(color = c.separator)
         }
@@ -250,8 +260,12 @@ fun HomeScreen() {
                 HorizontalDivider(color = c.separator)
             }
             Box(Modifier.weight(1f)) {
+                val homeScroll = rememberScrollState()
+                var recentHint by remember { mutableStateOf(Prefs.showHint("home_recents")) }
+                LaunchedEffect(Unit) { if (recentHint) Prefs.bumpHint("home_recents") }
+                LaunchedEffect(homeScroll.value > 200) { if (homeScroll.value > 200 && recentHint) { Prefs.retireHint("home_recents"); recentHint = false } }
                 Column(
-                    Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = Dims.margin)
+                    Modifier.fillMaxSize().verticalScroll(homeScroll).padding(horizontal = Dims.margin)
                 ) {
                     Spacer(Modifier.height(Dims.margin))
                     // beta.26 (1.4.7): the backup reminder — only when there is something to lose and the last copy is old
@@ -296,20 +310,21 @@ fun HomeScreen() {
                     // 15.12.2026 (owner): in landscape all four big buttons stand in one row, so all of them are seen at once
                     val landscape = androidx.compose.ui.platform.LocalConfiguration.current.orientation ==
                         android.content.res.Configuration.ORIENTATION_LANDSCAPE
+                    // 1.4.0 (owner 15.12.2026): the four buttons always stay big (2 x 2, one row in landscape) — favourites
+                    // scroll left/right below them and recents up/down, so the buttons never shrink
                     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(Dims.gap)) {
-                        tiles.chunked(if (favorites.isEmpty() && !landscape) 2 else 4).forEach { row ->
-                            Row(horizontalArrangement = Arrangement.spacedBy(if (favorites.isEmpty()) Dims.gap else 6.dp)) {
+                        tiles.chunked(if (landscape) 4 else 2).forEach { row ->
+                            Row(horizontalArrangement = Arrangement.spacedBy(Dims.gap)) {
                                 row.forEach { tile ->
-                                    if (favorites.isEmpty()) ActionTile(tile.icon, stringResource(tile.label), { run(tile.action) }, Modifier.weight(1f).testTag("home_" + tile.action.name.lowercase()), home = true,
+                                    ActionTile(tile.icon, stringResource(tile.label), { run(tile.action) }, Modifier.weight(1f).testTag("home_" + tile.action.name.lowercase()), home = true,
                                         subtitle = if (tile.sub != 0) stringResource(tile.sub) else null)
-                                    else CompactHomeTile(tile.icon, stringResource(tile.label), { run(tile.action) }, Modifier.weight(1f).testTag("home_" + tile.action.name.lowercase()))
                                 }
                             }
                         }
                     }
                     if (favorites.isNotEmpty() && q.isEmpty()) {
                         Spacer(Modifier.height(18.dp))
-                        FavoritesStrip(favorites) { openRecent(it, HomeAction.OPEN) }
+                        FavoritesStrip(favorites, onOpen = { openRecent(it, HomeAction.OPEN) }, menu = { r -> docMenu(r) })
                     }
 
                     if (drafts.isNotEmpty() && q.isEmpty()) {
@@ -334,12 +349,13 @@ fun HomeScreen() {
                     }
 
                     Spacer(Modifier.height(20.dp))
-                    Text(stringResource(R.string.recent_documents), color = c.text, style = MaterialTheme.typography.titleMedium)
-                    if (Prefs.recents.isNotEmpty()) Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        SButton(stringResource(R.string.recents_clear), { clearRecentDialog = true }, Modifier.weight(1f), outlined = false)
-                        SButton(stringResource(R.string.home_view_all), { tab = 3 }, Modifier.weight(1f), outlined = false)
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(stringResource(R.string.recent_documents), color = c.text, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
+                        if (Prefs.recents.size > 3 && q.isEmpty() && recentHint) HintChip(stringResource(R.string.home_hint_recents), "home_hint_recents")
                     }
-                    RecentRows(q, limit = if (q.isEmpty()) 8 else Int.MAX_VALUE)
+                    if (Prefs.recents.isNotEmpty()) SButton(stringResource(R.string.recents_clear), { clearRecentDialog = true }, outlined = false)
+                    // 1.4.0: recents scroll up/down without a limit (no separate "view all" page needed)
+                    RecentRows(q)
                     Spacer(Modifier.height(16.dp))
                 }
             }
@@ -435,41 +451,47 @@ fun ProfileAvatar(onClick: () -> Unit) {
     }
 }
 
-/** Small home button used once favourites take room on the Home screen (next update). */
+/** "Omiljeni": starred documents as first-page cards, scrolled left/right; a long press opens the document menu (1.4.0). */
+@OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
 @Composable
-private fun CompactHomeTile(icon: ImageVector, label: String, onClick: () -> Unit, modifier: Modifier) {
+private fun FavoritesStrip(favorites: List<RecentDoc>, onOpen: (RecentDoc) -> Unit, menu: @Composable (RecentDoc) -> List<MenuEntry>) {
     val c = LocalSignum.current
-    val shape = androidx.compose.foundation.shape.RoundedCornerShape(Dims.tileRadius)
-    Column(modifier.clip(shape).background(c.surface).border(Dims.border, c.homeOutline, shape)
-        .clickable(role = androidx.compose.ui.semantics.Role.Button, onClickLabel = label, onClick = onClick)
-        .heightIn(min = 76.dp).padding(horizontal = 2.dp, vertical = 10.dp),
-        horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
-        Icon(icon, null, tint = c.homeIcon, modifier = Modifier.size(30.dp))
-        Spacer(Modifier.height(4.dp))
-        io.github.karlagathon.signumpdf.ui.components.AdaptiveLabel(label, c.text, maxSp = 13f, minSp = 10f)
-    }
-}
-
-/** "Omiljeni": starred documents as small first-page cards, scrolled left/right (next update). */
-@Composable
-private fun FavoritesStrip(favorites: List<RecentDoc>, onOpen: (RecentDoc) -> Unit) {
-    val c = LocalSignum.current
+    val state = androidx.compose.foundation.lazy.rememberLazyListState()
+    var hint by remember { mutableStateOf(favorites.size > 3 && Prefs.showHint("home_favs")) }
+    LaunchedEffect(Unit) { if (hint) Prefs.bumpHint("home_favs") }
+    LaunchedEffect(state.firstVisibleItemIndex) { if (state.firstVisibleItemIndex > 0 && hint) { Prefs.retireHint("home_favs"); hint = false } }
     Row(verticalAlignment = Alignment.CenterVertically) {
         Icon(androidx.compose.material.icons.Icons.Outlined.Star, null, tint = c.accent, modifier = Modifier.size(18.dp))
         Spacer(Modifier.size(6.dp))
-        Text(stringResource(R.string.home_favorites) + " (" + favorites.size + ")", color = c.text, style = MaterialTheme.typography.titleMedium)
+        Text(stringResource(R.string.home_favorites) + " (" + favorites.size + ")", color = c.text, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
+        if (hint) HintChip(stringResource(R.string.home_hint_favs), "home_hint_favs")
     }
     Spacer(Modifier.height(8.dp))
-    androidx.compose.foundation.lazy.LazyRow(Modifier.fillMaxWidth().testTag("home_favorites"), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+    androidx.compose.foundation.lazy.LazyRow(Modifier.fillMaxWidth().testTag("home_favorites"), state = state, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
         items(favorites.size, key = { favorites[it].uri }) { i ->
             val r = favorites[i]
-            Column(Modifier.width(78.dp).clickable(onClickLabel = r.name) { onOpen(r) }, horizontalAlignment = Alignment.CenterHorizontally) {
-                FavThumb(r, Modifier.size(width = 78.dp, height = 104.dp))
-                Text(r.name.removeSuffix(".pdf").removeSuffix(".PDF"), color = c.text, style = MaterialTheme.typography.labelSmall,
-                    maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis, modifier = Modifier.padding(top = 4.dp))
+            var open by remember { mutableStateOf(false) }
+            val entries = menu(r)
+            Box {
+                Column(Modifier.width(78.dp).combinedClickable(onClickLabel = r.name, onLongClickLabel = stringResource(R.string.more_actions),
+                    onLongClick = { open = true }) { onOpen(r) }.testTag("home_fav_$i"), horizontalAlignment = Alignment.CenterHorizontally) {
+                    FavThumb(r, Modifier.size(width = 78.dp, height = 104.dp))
+                    Text(r.name.removeSuffix(".pdf").removeSuffix(".PDF"), color = c.text, style = MaterialTheme.typography.labelSmall,
+                        maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis, modifier = Modifier.padding(top = 4.dp))
+                }
+                io.github.karlagathon.signumpdf.ui.components.SMenu(open, { open = false }, entries)
             }
         }
     }
+}
+
+/** Small gold hint chip ("← → listaj omiljene"); shown a few times until the user has scrolled. */
+@Composable
+private fun HintChip(text: String, tag: String) {
+    val c = LocalSignum.current
+    Text(text, color = io.github.karlagathon.signumpdf.ui.components.V2.Gold, style = MaterialTheme.typography.labelMedium,
+        modifier = Modifier.testTag(tag).clip(androidx.compose.foundation.shape.RoundedCornerShape(10.dp))
+            .background(c.accent.copy(alpha = .14f)).padding(horizontal = 9.dp, vertical = 4.dp))
 }
 
 private val favCache = android.util.LruCache<String, android.graphics.Bitmap>(24)

@@ -651,7 +651,7 @@ fun WorkspaceScreen(scr: Screen.Workspace, st: WsState) {
             st.update(existing.copy(text = draft.text, fontSize = st2.size, bold = st2.bold, italic = st2.italic, color = st2.color,
                 fontFamilyId = st2.familyId, underline = st2.underline, strike = st2.strike, highlight = st2.highlight, w = w, h = h, cx = draft.x + w / 2, cy = draft.y + h / 2,
                 rotation = existing.rotation))
-            st.selected = if (st.textChain) null else id
+            st.selected = id
             cancelNewText()
             if (st.textChain) st.newTextStyle = st2
             scope.launch {
@@ -685,7 +685,10 @@ fun WorkspaceScreen(scr: Screen.Workspace, st: WsState) {
                 fontFamilyId=style.familyId,italic=style.italic,underline=style.underline,strike=style.strike,highlight=style.highlight))
             if (s.current.overlays.any { it.id == draft.id }) {
                 st.cancelNewText()
-                if (st.textChain) st.newTextStyle = style else textKeyboard?.hide()
+                // 1.4.0: a tap beside the text saves it and leaves it selected — move, size and turn work at once
+                st.selected = draft.id
+                if (st.textChain) st.newTextStyle = style
+                textKeyboard?.hide()
             }
         }
     }
@@ -786,13 +789,17 @@ fun WorkspaceScreen(scr: Screen.Workspace, st: WsState) {
         if (st.newTextDraft != null || st.nativeEdit != null || st.inlineEdit != null) { finishEditing(); return }
         if (st.smartPick != null) { st.smartPick = null; return }
         if (st.smartTap) {
-            // a real form field starts the continuous run; any other place keeps Smart Fill on for the next tap
+            // a real form field starts the continuous run; any other place gets ONE offer — 1.4.0 (owner, VIKING CARE):
+            // afterwards Smart Fill is off, so a tap on a free spot never opens a second list on top of the first
             val w = st.widgetAt(page, x, y)
             if (w != null && w.fillable) { startSmartRun(w); return }
+            st.smartTap = false
             smartFillAt(page, x, y); return
         }
         if (st.sfRun != null) {
             st.widgetAt(page, x, y)?.takeIf { it.fillable }?.let { w -> startSmartRun(w); return }
+            // 1.4.0: a tap on a free part of the page means done — the run ends, nothing filled is lost
+            endFill(); st.selected = null
             return
         }
         st.newTextStyle?.let { style ->
@@ -946,15 +953,25 @@ fun WorkspaceScreen(scr: Screen.Workspace, st: WsState) {
     }
 
     fun onLongPress(page: Int, x: Float, y: Float) {
-        if (s.info?.canCopy != true) { st.dialog = Dlg.Restricted; return }
         if (!actions.redactionGate()) return
         val revision = s.current
+        // 1.4.0: a long press offers what a plain tap never does — select the page image, mark text here, copy the line
         loadScan(page) { sc ->
-            if (s.current !== revision || !actions.redactionGate() || s.info?.canCopy != true) return@loadScan
-            val run = sc.runs.firstOrNull { it.bounds.contains(x, y, 2f) } ?: return@loadScan
-            val cm = ctx.getSystemService(android.content.ClipboardManager::class.java)
-            cm?.setPrimaryClip(android.content.ClipData.newPlainText("text", run.text))
-            App.toast(App.str(R.string.line_copied))
+            if (s.current !== revision || !actions.redactionGate()) return@loadScan
+            val run = sc.runs.firstOrNull { it.bounds.contains(x, y, 2f) }
+            st.dialog = Dlg.PressMenu(page, x, y, run?.text?.takeIf { s.info?.canCopy == true })
+        }
+    }
+    fun pressSelectImage(page: Int, x: Float, y: Float) {
+        st.textChain = false; st.newTextStyle = null; st.tool = Tool.SELECT
+        actions.pickGraphic(page, x, y, allowPageImage = true) { App.toast(App.str(R.string.press_no_image)) }
+    }
+    fun pressMarkText(page: Int, x: Float, y: Float) {
+        loadScan(page) { sc ->
+            val index = sc.chars.indexOfFirst { it.box.contains(x, y, 4f) }
+            if (index < 0) { App.toast(App.str(R.string.tap_on_text)); return@loadScan }
+            val (start, end) = wordAt(sc, index)
+            st.textSel = TextSel(page, start, end)
         }
     }
 
@@ -997,7 +1014,9 @@ fun WorkspaceScreen(scr: Screen.Workspace, st: WsState) {
             }
             loadScan(page) { sc ->
                 val i = charAt(sc, x, y)
-                if (i == null) { st.textSel = null; st.selDragging = false; actions.pickGraphic(page, x, y) {}; return@loadScan }
+                // 1.4.0: a long press beside text picks a logo/picture; on a bare scan it offers "Select the page image"
+                if (i == null) { st.textSel = null; st.selDragging = false
+                    actions.pickGraphic(page, x, y) { st.dialog = Dlg.PressMenu(page, x, y, null) }; return@loadScan }
                 val (a, b) = wordAt(sc, i); st.textSel = TextSel(page, a, b); st.selAnchor = a; st.selAnchorEnd = b
             }
         },
@@ -1056,15 +1075,23 @@ fun WorkspaceScreen(scr: Screen.Workspace, st: WsState) {
             palette != null && st.paletteSub != null -> st.paletteSub = null
             palette != null && palette.editing -> finishEditing()
             st.choicePick != null -> st.choicePick = null
+            // 1.4.0 (owner): Back goes back step by step — the menu opened last closes first
+            st.smartPick != null -> st.smartPick = null
             // Back first closes the keyboard of a form field: the typed value is kept (item 22)
             st.fieldEdit != null -> { commitFieldEdit(); textKeyboard?.hide() }
             st.precisionOpen -> st.precisionOpen = false
             st.formEditMode -> if (st.formSel != null || st.formAdd != null) { st.formSel = null; st.formAdd = null; st.formLive = null } else st.formEditMode = false
             st.sfRun != null || st.fillSession -> endFill()
             st.newTextDraft != null -> cancelNewText()
-            st.newTextStyle != null -> cancelNewText()
-            st.smartPick != null -> st.smartPick = null
             st.smartTap -> st.smartTap = false
+            st.pendingPlace != null -> { st.pendingPlace = null; st.tool = Tool.SELECT }
+            st.selected != null -> st.selected = null
+            st.dockPath.isNotEmpty() -> {
+                val leaving = st.dockPath.last()
+                st.dockPath = st.dockPath.dropLast(1)
+                if (leaving == "draw" || leaving == "shapes") st.tool = Tool.SELECT
+            }
+            st.newTextStyle != null || st.textChain -> { cancelNewText(); st.textChain = false; st.newTextStyle = null; st.tool = Tool.SELECT }
             st.nativeEdit != null -> st.nativeEdit?.let { e ->
                 // never lose a change by accident: Back only closes an unchanged edit
                 if (e.text == e.original && e.family == null) actions.cancelNativeEdit() else App.toast(App.str(R.string.te_keep_hint))
@@ -1360,6 +1387,16 @@ fun WorkspaceScreen(scr: Screen.Workspace, st: WsState) {
 
     if (st.sheet) ActionsSheet(st, actions)
     WorkspaceDialogs(st, actions, listState, scope)
+    (st.dialog as? Dlg.PressMenu)?.let { d ->
+        PressMenuSheet(d, onDismiss = { st.dialog = null },
+            onImage = { st.dialog = null; pressSelectImage(d.page, d.x, d.y) },
+            onText = { st.dialog = null; pressMarkText(d.page, d.x, d.y) },
+            onCopy = d.line?.let { line -> {
+                st.dialog = null
+                ctx.getSystemService(android.content.ClipboardManager::class.java)?.setPrimaryClip(android.content.ClipData.newPlainText("text", line))
+                App.toast(App.str(R.string.line_copied))
+            } })
+    }
     symbolPanel?.let { id ->
         val start = s.current.overlays.firstOrNull { it.id == id }
         if (start == null || start.kind !in SYMBOL_KINDS) symbolPanel = null

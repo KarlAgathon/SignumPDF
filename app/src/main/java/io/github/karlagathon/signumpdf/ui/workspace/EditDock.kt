@@ -3,6 +3,7 @@ package io.github.karlagathon.signumpdf.ui.workspace
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.material.icons.outlined.Close
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
@@ -164,6 +165,18 @@ internal fun BoxScope.EditDock(st: WsState, actions: DocActions, listState: Lazy
     val title = at?.let { titles[it] ?: it } ?: root
     val parent = if (at == null) null else path.getOrNull(path.size - 2)?.let { titles[it] ?: it } ?: root
 
+    // 1.4.0 smart tap: while a tool is on, a gold chip says so — the next tap does that tool and never selects anything
+    val toolLabel = when {
+        st.textChain -> stringResource(R.string.tool_chip_text)
+        st.tool == Tool.INK -> stringResource(R.string.tool_chip_draw)
+        st.tool in SHAPE_TOOLS -> stringResource(R.string.tool_chip_shape)
+        st.tool == Tool.ERASER -> stringResource(R.string.tool_chip_eraser)
+        st.tool == Tool.NOTE || st.pendingPlace != null -> stringResource(R.string.tool_chip_place)
+        else -> null
+    }
+    if (toolLabel != null) ActiveToolChip(toolLabel, Modifier.align(Alignment.TopCenter)) {
+        st.textChain = false; st.newTextStyle = null; st.pendingPlace = null; st.tool = Tool.SELECT
+    }
     // 1.3.8: "Sakrij" tucks the tool card into a tab at the left edge; the chosen tool keeps working (draw, shapes …)
     if (st.dockHidden) {
         val density = androidx.compose.ui.platform.LocalDensity.current
@@ -298,7 +311,9 @@ private fun RootTiles(st: WsState, actions: DocActions, listState: LazyListState
     MkRow {
         val textOn = st.newTextStyle != null || st.textChain
         MkTile(Icons.Outlined.TextFields, stringResource(R.string.text), active = textOn, enabled = editable, tag = "dock_text") {
-            if (textOn) { st.textChain = false; st.newTextStyle = null; st.tool = Tool.SELECT }
+            // 1.4.0 (owner, VIKING CARE form): choosing Text again must never switch it off — a tap would then pick
+            // the scanned page as an image. Text stays on until ✕ on the "Text · tap where you write" chip.
+            if (textOn) { st.selected = null; st.tool = Tool.TEXT; st.newTextStyle = st.newTextStyle ?: NewTextStyle.remembered(DocumentFonts.DEFAULT_ID) }
             else if (actions.redactionGate()) {
                 st.textChain = true; st.selected = null; st.tool = Tool.TEXT; st.mode = WsMode.EDIT
                 st.newTextStyle = NewTextStyle.remembered(DocumentFonts.DEFAULT_ID)
@@ -540,6 +555,22 @@ internal fun BoxScope.WatermarkPreview(st: WsState, wm: WmDraft, origin: Offset)
                     }
                 }
             }
+        }
+    }
+}
+
+/** 1.4.0: "Tekst · dodirni gdje pišeš ✕" — the active tool, always visible, ✕ ends it. */
+@Composable
+private fun ActiveToolChip(label: String, modifier: Modifier, onClose: () -> Unit) {
+    val c = io.github.karlagathon.signumpdf.ui.theme.LocalSignum.current
+    Row(modifier.padding(top = 8.dp).clip(androidx.compose.foundation.shape.RoundedCornerShape(20.dp))
+        .background(androidx.compose.ui.graphics.Color(0xF0141416))
+        .border(1.5.dp, c.accent, androidx.compose.foundation.shape.RoundedCornerShape(20.dp))
+        .testTag("active_tool_chip").padding(start = 14.dp, end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+        androidx.compose.material3.Text(label, color = io.github.karlagathon.signumpdf.ui.components.V2.Gold,
+            style = androidx.compose.material3.MaterialTheme.typography.labelLarge)
+        androidx.compose.material3.IconButton(onClick = onClose, modifier = Modifier.testTag("active_tool_close")) {
+            androidx.compose.material3.Icon(Icons.Outlined.Close, stringResource(R.string.close), tint = c.text)
         }
     }
 }

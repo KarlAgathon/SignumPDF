@@ -132,6 +132,8 @@ sealed interface Dlg {
     data object Info : Dlg
     /** 1.3.8: move the open document's file to the trash */
     data class TrashDoc(val path: String) : Dlg
+    /** 1.4.0: long press on the page — select the page image, mark text here, copy the line */
+    data class PressMenu(val page: Int, val x: Float, val y: Float, val line: String?) : Dlg
     data object SigWarn : Dlg
     data object SigChooser : Dlg
     data class SignatureSpot(val page: Int, val bounds: io.github.karlagathon.signumpdf.pdf.RectF2, val picking: Boolean = false) : Dlg

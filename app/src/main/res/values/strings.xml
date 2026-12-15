@@ -1897,4 +1897,18 @@
     <string name="img_scale_margin_sub">8 mm edge</string>
     <string name="img_scale_margin_hint">As large as fits with a white edge of about 8 mm all round – nothing reaches the printer\'s edge.</string>
     <string name="img_crop_hint">The document\'s edges are found by themselves, like in the scanner. Tap a picture or ✂ to mark only the document yourself.</string>
+    <string name="home_hint_favs">← → scroll favourites</string>
+    <string name="home_hint_recents">↑ ↓ scroll recents</string>
+    <string name="tool_chip_text">Text · tap where you write</string>
+    <string name="tool_chip_draw">Draw · draw with your finger</string>
+    <string name="tool_chip_shape">Shape · drag on the page</string>
+    <string name="tool_chip_eraser">Eraser · tap what to cover</string>
+    <string name="tool_chip_place">Tap where to place it</string>
+    <string name="press_title">Here on the page</string>
+    <string name="press_select_image">Select the page image</string>
+    <string name="press_select_image_sub">move, crop or replace the scan or a picture</string>
+    <string name="press_mark_text">Mark text here</string>
+    <string name="press_mark_text_sub">copy, highlight, underline</string>
+    <string name="press_copy_line">Copy this line</string>
+    <string name="press_no_image">There is no picture here.</string>
 </resources>

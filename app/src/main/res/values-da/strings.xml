@@ -1896,4 +1896,18 @@
     <string name="img_scale_margin_sub">8 mm kant</string>
     <string name="img_scale_margin_hint">Så stort som muligt med en hvid kant på ca. 8 mm hele vejen rundt – intet når printerens kant.</string>
     <string name="img_crop_hint">Dokumentets kanter findes af sig selv, som i scanneren. Tryk på et billede eller ✂ for selv at markere kun dokumentet.</string>
+    <string name="home_hint_favs">← → bladr i favoritter</string>
+    <string name="home_hint_recents">↑ ↓ bladr i seneste</string>
+    <string name="tool_chip_text">Tekst · tryk, hvor du skriver</string>
+    <string name="tool_chip_draw">Tegn · tegn med fingeren</string>
+    <string name="tool_chip_shape">Figur · træk på siden</string>
+    <string name="tool_chip_eraser">Viskelæder · tryk på det, der skal dækkes</string>
+    <string name="tool_chip_place">Tryk, hvor det skal stå</string>
+    <string name="press_title">Her på siden</string>
+    <string name="press_select_image">Vælg sidens billede</string>
+    <string name="press_select_image_sub">flyt, beskær eller erstat scanningen eller et billede</string>
+    <string name="press_mark_text">Markér tekst her</string>
+    <string name="press_mark_text_sub">kopiér, fremhæv, understreg</string>
+    <string name="press_copy_line">Kopiér denne linje</string>
+    <string name="press_no_image">Der er intet billede her.</string>
 </resources>

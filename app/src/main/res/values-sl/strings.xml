@@ -1896,4 +1896,18 @@
     <string name="img_scale_margin_sub">rob 8 mm</string>
     <string name="img_scale_margin_hint">Čim večje z belim robom približno 8 mm naokoli – nič ne sega do roba tiskalnika.</string>
     <string name="img_crop_hint">Robovi dokumenta se najdejo sami, kot v skenerju. Dotakni se slike ali ✂, da sam označiš le dokument.</string>
+    <string name="home_hint_favs">← → listaj priljubljene</string>
+    <string name="home_hint_recents">↑ ↓ listaj nedavne</string>
+    <string name="tool_chip_text">Besedilo · tapni, kjer pišeš</string>
+    <string name="tool_chip_draw">Risanje · riši s prstom</string>
+    <string name="tool_chip_shape">Oblika · povleci po strani</string>
+    <string name="tool_chip_eraser">Radirka · tapni, kaj prekriti</string>
+    <string name="tool_chip_place">Tapni, kam ga postaviš</string>
+    <string name="press_title">Tukaj na strani</string>
+    <string name="press_select_image">Izberi sliko strani</string>
+    <string name="press_select_image_sub">premakni, obreži ali zamenjaj sken ali sliko</string>
+    <string name="press_mark_text">Označi besedilo tukaj</string>
+    <string name="press_mark_text_sub">kopiraj, poudari, podčrtaj</string>
+    <string name="press_copy_line">Kopiraj to vrstico</string>
+    <string name="press_no_image">Tukaj ni slike.</string>
 </resources>

@@ -1896,4 +1896,18 @@
     <string name="img_scale_margin_sub">حافة 8 مم</string>
     <string name="img_scale_margin_hint">أكبر ما يتسع مع حافة بيضاء نحو 8 مم من كل جانب – لا شيء يصل إلى حافة الطابعة.</string>
     <string name="img_crop_hint">تُكتشف حواف المستند تلقائيًا كما في الماسح. المس صورة أو ✂ لتحديد المستند فقط بنفسك.</string>
+    <string name="home_hint_favs">← → تصفح المفضلة</string>
+    <string name="home_hint_recents">↑ ↓ تصفح الأخيرة</string>
+    <string name="tool_chip_text">نص · اضغط حيث تكتب</string>
+    <string name="tool_chip_draw">رسم · ارسم بإصبعك</string>
+    <string name="tool_chip_shape">شكل · اسحب على الصفحة</string>
+    <string name="tool_chip_eraser">ممحاة · اضغط على ما تريد تغطيته</string>
+    <string name="tool_chip_place">اضغط حيث تريد وضعه</string>
+    <string name="press_title">هنا على الصفحة</string>
+    <string name="press_select_image">تحديد صورة الصفحة</string>
+    <string name="press_select_image_sub">انقل الصورة أو المسح أو اقصصها أو استبدلها</string>
+    <string name="press_mark_text">تحديد النص هنا</string>
+    <string name="press_mark_text_sub">نسخ، تمييز، تسطير</string>
+    <string name="press_copy_line">نسخ هذا السطر</string>
+    <string name="press_no_image">لا توجد صورة هنا.</string>
 </resources>

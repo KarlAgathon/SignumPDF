@@ -1896,4 +1896,18 @@
     <string name="img_scale_margin_sub">bord 8 mm</string>
     <string name="img_scale_margin_hint">Aussi grand que possible avec un bord blanc d’environ 8 mm tout autour – rien n’atteint le bord de l’imprimante.</string>
     <string name="img_crop_hint">Les bords du document sont trouvés automatiquement, comme dans le scanner. Touchez une image ou ✂ pour marquer vous-même seulement le document.</string>
+    <string name="home_hint_favs">← → faire défiler les favoris</string>
+    <string name="home_hint_recents">↑ ↓ faire défiler les récents</string>
+    <string name="tool_chip_text">Texte · touchez où écrire</string>
+    <string name="tool_chip_draw">Dessin · dessinez avec le doigt</string>
+    <string name="tool_chip_shape">Forme · faites glisser sur la page</string>
+    <string name="tool_chip_eraser">Gomme · touchez ce qu’il faut couvrir</string>
+    <string name="tool_chip_place">Touchez l’endroit où le placer</string>
+    <string name="press_title">Ici sur la page</string>
+    <string name="press_select_image">Sélectionner l’image de la page</string>
+    <string name="press_select_image_sub">déplacer, rogner ou remplacer le scan ou une image</string>
+    <string name="press_mark_text">Sélectionner le texte ici</string>
+    <string name="press_mark_text_sub">copier, surligner, souligner</string>
+    <string name="press_copy_line">Copier cette ligne</string>
+    <string name="press_no_image">Il n’y a pas d’image ici.</string>
 </resources>

@@ -12,6 +12,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.platform.testTag
+import androidx.compose.material.icons.outlined.Image
+import androidx.compose.material.icons.outlined.TextFields
+import androidx.compose.material.icons.outlined.ContentCopy
 import io.github.karlagathon.signumpdf.pdf.FieldChange
 import io.github.karlagathon.signumpdf.pdf.FormWidget
 import io.github.karlagathon.signumpdf.pdf.OverlayKind
@@ -90,5 +94,25 @@ internal fun BoxScope.WorkspaceFloatingPanels(st: WsState, maxH: Dp, h: PanelHoo
                 else st.live?.let { st.update(it) }
             },
             onClose = { st.precisionOpen = false })
+    }
+}
+
+/** 1.4.0: long press on the page — the things a plain tap deliberately never does. */
+@androidx.compose.runtime.Composable
+internal fun PressMenuSheet(d: Dlg.PressMenu, onDismiss: () -> Unit, onImage: () -> Unit, onText: () -> Unit, onCopy: (() -> Unit)?) {
+    io.github.karlagathon.signumpdf.ui.components.SignumDialog(androidx.compose.ui.res.stringResource(io.github.karlagathon.signumpdf.R.string.press_title), onDismiss,
+        dismissLabel = androidx.compose.ui.res.stringResource(io.github.karlagathon.signumpdf.R.string.cancel)) {
+        val V = io.github.karlagathon.signumpdf.ui.components.V2
+        io.github.karlagathon.signumpdf.ui.components.V2Card(androidx.compose.material.icons.Icons.Outlined.Image,
+            androidx.compose.ui.res.stringResource(io.github.karlagathon.signumpdf.R.string.press_select_image),
+            androidx.compose.ui.res.stringResource(io.github.karlagathon.signumpdf.R.string.press_select_image_sub), V.Blue, false,
+            androidx.compose.ui.Modifier.padding(bottom = 8.dp).testTag("press_image"), radio = false, onClick = onImage)
+        io.github.karlagathon.signumpdf.ui.components.V2Card(androidx.compose.material.icons.Icons.Outlined.TextFields,
+            androidx.compose.ui.res.stringResource(io.github.karlagathon.signumpdf.R.string.press_mark_text),
+            androidx.compose.ui.res.stringResource(io.github.karlagathon.signumpdf.R.string.press_mark_text_sub), V.Green, false,
+            androidx.compose.ui.Modifier.padding(bottom = 8.dp).testTag("press_text"), radio = false, onClick = onText)
+        if (onCopy != null) io.github.karlagathon.signumpdf.ui.components.V2Card(androidx.compose.material.icons.Icons.Outlined.ContentCopy,
+            androidx.compose.ui.res.stringResource(io.github.karlagathon.signumpdf.R.string.press_copy_line), d.line?.take(60),
+            V.Gold, false, androidx.compose.ui.Modifier.testTag("press_copy"), radio = false, onClick = onCopy)
     }
 }

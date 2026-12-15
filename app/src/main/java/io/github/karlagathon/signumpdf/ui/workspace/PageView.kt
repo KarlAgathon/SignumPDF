@@ -716,7 +716,9 @@ private fun OverlayBox(o: Overlay, scale: Float, selected: Boolean, cb: androidx
                 .offset(pad, pad)
                 .requiredSize(wDp, hDp)
                 .then(if (selected) Modifier.border(1.dp, c.handle) else Modifier)
-                .pointerInput(o.id) {
+                // 1.4.0: keyed on the selection too — the gesture code reads "selected", and a stale value made a
+                // freshly placed text move only after it was picked two or three times
+                .pointerInput(o.id, selected) {
                     // one finger moves 1:1 with the finger; two fingers pinch to resize and twist to rotate
                     awaitEachGesture {
                         val down = awaitFirstDown(requireUnconsumed = false)

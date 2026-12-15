@@ -142,6 +142,11 @@ object Prefs {
     var hiddenTips by mutableStateOf<Set<String>>(emptySet()); private set
     fun hideTip(key: String) { hiddenTips = hiddenTips + key; sp.edit().putStringSet("hidden_tips", hiddenTips).apply() }
     fun resetTips() { hiddenTips = emptySet(); sp.edit().remove("hidden_tips").apply() }
+    /** 1.4.0: one-time hints are shown a few times only (key → how often it was shown); scrolling/using retires it */
+    fun hintShown(key: String): Int = sp.getInt("hint_n_$key", 0)
+    fun bumpHint(key: String) { sp.edit().putInt("hint_n_$key", hintShown(key) + 1).apply() }
+    fun retireHint(key: String) { sp.edit().putInt("hint_n_$key", 99).apply() }
+    fun showHint(key: String, times: Int = 4): Boolean = key !in hiddenTips && hintShown(key) < times
 
     // Paper and orientation are kept for the current app session. Custom margins remain a preference.
     var scanPaper by mutableStateOf("FIT"); private set

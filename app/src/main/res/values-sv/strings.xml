@@ -1896,4 +1896,18 @@
     <string name="img_scale_margin_sub">8 mm kant</string>
     <string name="img_scale_margin_hint">Så stort som får plats med en vit kant på cirka 8 mm runt om – inget når skrivarens kant.</string>
     <string name="img_crop_hint">Dokumentets kanter hittas av sig själva, som i skannern. Tryck på en bild eller ✂ för att själv markera bara dokumentet.</string>
+    <string name="home_hint_favs">← → bläddra bland favoriter</string>
+    <string name="home_hint_recents">↑ ↓ bläddra bland senaste</string>
+    <string name="tool_chip_text">Text · tryck där du skriver</string>
+    <string name="tool_chip_draw">Rita · rita med fingret</string>
+    <string name="tool_chip_shape">Form · dra på sidan</string>
+    <string name="tool_chip_eraser">Suddgummi · tryck på det som ska täckas</string>
+    <string name="tool_chip_place">Tryck där den ska placeras</string>
+    <string name="press_title">Här på sidan</string>
+    <string name="press_select_image">Markera sidans bild</string>
+    <string name="press_select_image_sub">flytta, beskär eller byt ut skanningen eller en bild</string>
+    <string name="press_mark_text">Markera text här</string>
+    <string name="press_mark_text_sub">kopiera, markera, stryk under</string>
+    <string name="press_copy_line">Kopiera den här raden</string>
+    <string name="press_no_image">Det finns ingen bild här.</string>
 </resources>

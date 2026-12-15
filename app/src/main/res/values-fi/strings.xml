@@ -1896,4 +1896,18 @@
     <string name="img_scale_margin_sub">8 mm reuna</string>
     <string name="img_scale_margin_hint">Niin suuri kuin mahtuu noin 8 mm:n valkoisella reunalla joka puolella – mikään ei ulotu tulostimen reunaan.</string>
     <string name="img_crop_hint">Asiakirjan reunat löytyvät itsestään, kuten skannerissa. Napauta kuvaa tai ✂ merkitäksesi itse vain asiakirjan.</string>
+    <string name="home_hint_favs">← → selaa suosikkeja</string>
+    <string name="home_hint_recents">↑ ↓ selaa viimeisimpiä</string>
+    <string name="tool_chip_text">Teksti · napauta kirjoituskohtaa</string>
+    <string name="tool_chip_draw">Piirrä · piirrä sormella</string>
+    <string name="tool_chip_shape">Muoto · vedä sivulla</string>
+    <string name="tool_chip_eraser">Pyyhekumi · napauta peitettävää</string>
+    <string name="tool_chip_place">Napauta sijoituskohtaa</string>
+    <string name="press_title">Tässä sivulla</string>
+    <string name="press_select_image">Valitse sivun kuva</string>
+    <string name="press_select_image_sub">siirrä, rajaa tai vaihda skannaus tai kuva</string>
+    <string name="press_mark_text">Merkitse teksti tästä</string>
+    <string name="press_mark_text_sub">kopioi, korosta, alleviivaa</string>
+    <string name="press_copy_line">Kopioi tämä rivi</string>
+    <string name="press_no_image">Tässä ei ole kuvaa.</string>
 </resources>

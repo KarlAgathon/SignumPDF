@@ -1896,4 +1896,18 @@
     <string name="img_scale_margin_sub">8 mm Rand</string>
     <string name="img_scale_margin_hint">So groß wie es mit etwa 8 mm weißem Rand ringsum passt – nichts reicht bis an den Druckerrand.</string>
     <string name="img_crop_hint">Die Ränder des Dokuments werden wie im Scanner selbst gefunden. Tippe auf ein Bild oder ✂, um nur das Dokument selbst zu markieren.</string>
+    <string name="home_hint_favs">← → Favoriten blättern</string>
+    <string name="home_hint_recents">↑ ↓ Zuletzt geöffnete blättern</string>
+    <string name="tool_chip_text">Text · dort tippen, wo du schreibst</string>
+    <string name="tool_chip_draw">Zeichnen · mit dem Finger zeichnen</string>
+    <string name="tool_chip_shape">Form · auf der Seite ziehen</string>
+    <string name="tool_chip_eraser">Radierer · tippen, was abgedeckt wird</string>
+    <string name="tool_chip_place">Tippen, wo es hin soll</string>
+    <string name="press_title">Hier auf der Seite</string>
+    <string name="press_select_image">Seitenbild auswählen</string>
+    <string name="press_select_image_sub">Scan oder Bild verschieben, zuschneiden, ersetzen</string>
+    <string name="press_mark_text">Text hier markieren</string>
+    <string name="press_mark_text_sub">kopieren, hervorheben, unterstreichen</string>
+    <string name="press_copy_line">Diese Zeile kopieren</string>
+    <string name="press_no_image">Hier ist kein Bild.</string>
 </resources>
