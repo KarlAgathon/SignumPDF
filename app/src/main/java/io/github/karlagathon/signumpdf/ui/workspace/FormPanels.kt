@@ -11,6 +11,9 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.material.icons.outlined.Check
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
@@ -132,36 +135,52 @@ internal fun SmartFillRunPanel(
             else -> emptyList()
         }
     }
-    Column(
-        Modifier.clip(RoundedCornerShape(16.dp)).background(c.surface).border(1.dp, MatteGoldWs, RoundedCornerShape(16.dp))
-            .padding(vertical = 8.dp).testTag("smart_fill_run"),
-    ) {
-        Row(Modifier.fillMaxWidth().padding(start = 12.dp, end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-            Column(Modifier.weight(1f)) {
-                Text(stringResource(R.string.sf_run_progress, run.index + 1, run.order.size), color = MatteGoldWs, style = MaterialTheme.typography.labelMedium)
-                Text(w.label.ifBlank { w.field }, color = c.text, style = MaterialTheme.typography.titleSmall, maxLines = 2, overflow = TextOverflow.Ellipsis)
+    // 15.12.2026 (owner: "lakše, modernije, da se vidi šta se unosi, da ne smeta"): a low card at the bottom in the
+    // Uredi v2 look — the form stays visible above it. The recommended value is one big gold tile (one tap fills the
+    // field and goes on), the other values are a row of tiles to swipe; ‹ goes to the previous field, ✕ ends.
+    val rec = choices.firstOrNull { it.recommended }
+    val others = choices.filter { it !== rec }
+    MkCard(Modifier.fillMaxWidth().testTag("smart_fill_run")) {
+        MkHeader(w.label.ifBlank { w.field }, stringResource(R.string.sf_run_progress, run.index + 1, run.order.size),
+            onBack = if (run.index > 0) onBack else null, onClose = onDone, closeTag = "sf_run_done")
+        if (w.value.isNotBlank() && w.kind != WidgetKind.RADIO && w.kind != WidgetKind.CHECKBOX)
+            MkHint(stringResource(R.string.sf_run_current, w.value))
+        if (rec != null) {
+            Row(Modifier.fillMaxWidth().padding(horizontal = 10.dp).padding(bottom = 8.dp).clip(RoundedCornerShape(16.dp))
+                .background(MkGold.copy(alpha = .14f)).border(1.5.dp, MkGold, RoundedCornerShape(16.dp))
+                .clickable(role = androidx.compose.ui.semantics.Role.Button) { onApply(rec.change) }.testTag("sf_run_recommended")
+                .padding(horizontal = 14.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f)) {
+                    Text(stringResource(R.string.sf_menu_recommended) + " · " + rec.title, color = MkGoldLight, style = MaterialTheme.typography.labelMedium,
+                        maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(rec.sub, color = c.text, style = MaterialTheme.typography.titleMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                }
+                Icon(Icons.Outlined.Check, null, tint = MkGoldLight)
             }
-            Box(Modifier.size(44.dp).clip(CircleShape).clickable(onClick = onDone).semantics { contentDescription = "close" },
-                contentAlignment = Alignment.Center) { Icon(Icons.Outlined.Close, stringResource(R.string.close), tint = c.text) }
+        } else if (w.kind == WidgetKind.TEXT) MkHint(stringResource(R.string.sf_menu_unclear))
+        androidx.compose.foundation.layout.Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 10.dp),
+            horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            if (w.kind == WidgetKind.TEXT || w.kind == WidgetKind.COMBO || w.kind == WidgetKind.LIST)
+                ValueTile(stringResource(R.string.sf_menu_custom), stringResource(R.string.sf_menu_custom_sub), Icons.Outlined.Keyboard, gold = true,
+                    modifier = Modifier.testTag("sf_run_custom")) { onCustom() }
+            others.forEach { ch -> ValueTile(ch.title, ch.sub, ch.icon) { onApply(ch.change) } }
+            ValueTile(stringResource(R.string.sf_run_skip), "", Icons.AutoMirrored.Outlined.ArrowForward, modifier = Modifier.testTag("sf_run_skip")) { onSkip() }
         }
-        if (w.value.isNotBlank() && w.kind != WidgetKind.RADIO && w.kind != WidgetKind.CHECKBOX) {
-            Text(stringResource(R.string.sf_run_current, w.value), color = c.text2, style = MaterialTheme.typography.bodySmall,
-                maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(horizontal = 12.dp, vertical = 2.dp))
-        }
-        if (w.kind == WidgetKind.TEXT && choices.none { it.recommended }) Text(stringResource(R.string.sf_menu_unclear), color = c.text2,
-            style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(horizontal = 12.dp, vertical = 2.dp))
-        Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()).padding(horizontal = 8.dp),
-            verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            choices.forEach { ch -> RunRow(ch, replacing = w.value.isNotBlank() && w.kind == WidgetKind.TEXT) { onApply(ch.change) } }
-        }
-        HorizontalDivider(color = c.separator, modifier = Modifier.padding(vertical = 6.dp))
-        if (w.kind == WidgetKind.TEXT || w.kind == WidgetKind.COMBO || w.kind == WidgetKind.LIST)
-            RunRow(RunChoice(stringResource(R.string.sf_menu_custom), stringResource(R.string.sf_menu_custom_sub), FieldChange.Text(""), false, Icons.Outlined.Keyboard),
-                replacing = false, pinned = true, modifier = Modifier.padding(horizontal = 8.dp).testTag("sf_run_custom")) { onCustom() }
-        Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 6.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            PanelButton(stringResource(R.string.previous), Modifier.weight(1f), enabled = run.index > 0, onClick = onBack)
-            PanelButton(stringResource(R.string.sf_run_skip), Modifier.weight(1f).testTag("sf_run_skip"), onClick = onSkip)
-            PanelButton(stringResource(R.string.done), Modifier.weight(1f).testTag("sf_run_done"), gold = true, onClick = onDone)
+    }
+}
+
+/** one value to put into the field: its name small, the value itself big */
+@Composable
+private fun ValueTile(title: String, value: String, icon: ImageVector, gold: Boolean = false, modifier: Modifier = Modifier, onClick: () -> Unit) {
+    val c = LocalSignum.current
+    Row(modifier.heightIn(min = 56.dp).widthIn(max = 240.dp).clip(RoundedCornerShape(14.dp)).background(androidx.compose.ui.graphics.Color(0xFF222225))
+        .border(1.dp, MkGold.copy(alpha = if (gold) .7f else .22f), RoundedCornerShape(14.dp))
+        .clickable(role = androidx.compose.ui.semantics.Role.Button, onClick = onClick).padding(horizontal = 12.dp, vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically) {
+        Icon(icon, null, tint = MkGoldLight, modifier = Modifier.size(20.dp))
+        Column(Modifier.padding(start = 10.dp)) {
+            Text(title, color = c.text2, style = MaterialTheme.typography.labelSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            if (value.isNotBlank()) Text(value, color = c.text, style = MaterialTheme.typography.bodyMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
     }
 }

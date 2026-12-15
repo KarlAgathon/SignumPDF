@@ -984,6 +984,12 @@ fun WorkspaceScreen(scr: Screen.Workspace, st: WsState) {
             // item 20: a long press on an added object selects the object (handled by the object), never page text
             if (st.objectGesture || st.fieldEdit != null || st.formEditMode) return@sel
             st.selected = null; st.selDragging = true
+            // 1.13 smart focus: a long press also brings the pressed spot ~30 % closer (up to 2.6×), the spot stays
+            // under the finger
+            s.geoms.getOrNull(page)?.let { g ->
+                val z0 = st.zoom
+                if (z0 < 2.6f) { val z1 = (z0 * 1.3f).coerceAtMost(2.6f); if (zoomGeo.focus(page, x, y, g.width, z0, z1)) st.zoom = z1 }
+            }
             loadScan(page) { sc ->
                 val i = charAt(sc, x, y)
                 if (i == null) { st.textSel = null; st.selDragging = false; actions.pickGraphic(page, x, y) {}; return@loadScan }

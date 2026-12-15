@@ -39,8 +39,10 @@ internal fun BoxScope.WorkspaceFloatingPanels(st: WsState, maxH: Dp, h: PanelHoo
         val target = runW?.bounds ?: pick?.spot?.target
         val g = s.geoms.getOrNull(runW?.page ?: pick?.page ?: 0)
         val onRight = target == null || g == null || (target.left + target.right) / 2f < g.width * 0.55f
-        Box(Modifier.align(if (onRight) Alignment.CenterEnd else Alignment.CenterStart).padding(16.dp)
-            .widthIn(max = 330.dp).fillMaxWidth(0.84f).heightIn(max = panelMaxH)) {
+        // 15.12.2026: the run card sits low at the bottom (the form stays visible); the field menu keeps its side
+        Box(Modifier.align(if (runW != null) Alignment.BottomCenter else if (onRight) Alignment.CenterEnd else Alignment.CenterStart)
+            .padding(if (runW != null) 8.dp else 16.dp)
+            .widthIn(max = if (runW != null) 560.dp else 330.dp).fillMaxWidth(if (runW != null) 1f else 0.84f).heightIn(max = panelMaxH)) {
             if (runW != null) SmartFillRunPanel(runW, st.sfRun!!,
                 onApply = { change -> h.commitField(runW, change); h.runStep(true) },
                 onCustom = {

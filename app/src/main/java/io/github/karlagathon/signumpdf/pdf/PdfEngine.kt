@@ -62,9 +62,10 @@ object PdfEngine {
      * Every character on the page that a text extractor can read – also text inside nested form XObjects,
      * annotations-free page content and the invisible OCR layer – in reading order, one group per line.
      */
-    fun selectableChars(d: PDDocument, pageIndex: Int, g: PageGeom): List<CharBox> {
+    fun selectableChars(d: PDDocument, pageIndex: Int, g: PageGeom, scannedPage: Boolean = false): List<CharBox> {
         val out = ArrayList<CharBox>()
         var line = -1
+        var vertical = 0
         val st = object : com.tom_roush.pdfbox.text.PDFTextStripper() {
             override fun writeString(text: String, positions: MutableList<com.tom_roush.pdfbox.text.TextPosition>) {
                 line++
@@ -85,6 +86,9 @@ object PdfEngine {
                         floatArrayOf(ox + vx * hv * 0.9f, oy + vy * hv * 0.9f), floatArrayOf(ox + ux * w + vx * hv * 0.9f, oy + uy * w + vy * hv * 0.9f),
                     ).map { g.toDisplay(it[0], it[1]) }
                     val box = RectF2(pts.minOf { it[0] }, pts.minOf { it[1] }, pts.maxOf { it[0] }, pts.maxOf { it[1] })
+                    // reading direction on screen: along the baseline
+                    val b0 = g.toDisplay(ox, oy); val b1 = g.toDisplay(ox + ux * w, oy + uy * w)
+                    if (kotlin.math.abs(b1[1] - b0[1]) > kotlin.math.abs(b1[0] - b0[0])) vertical++
                     val gap = gapNext || (!prevRight.isNaN() && box.left - prevRight > prevSize * 0.18f)
                     out += CharBox(u, box, line, gap && out.lastOrNull()?.run == line)
                     gapNext = false; prevRight = box.right; prevSize = hv
@@ -94,6 +98,14 @@ object PdfEngine {
         st.sortByPosition = true
         st.startPage = pageIndex + 1; st.endPage = pageIndex + 1
         runCatching { st.getText(d) }
+        // 15.12.2026 (owner's Adobe Scan "Rješenje" PDF): some scanners write their hidden text layer turned by 90° against
+        // the picture — selecting then paints tall blue columns over the page. On a scanned page whose hidden text runs
+        // mostly top-to-bottom, that layer does not match what is seen, so it is not offered for selection at all
+        // (the page behaves like a picture; the user can still run text recognition on request).
+        if (scannedPage && out.size >= 20 && vertical > out.size * 0.6f) {
+            io.github.karlagathon.signumpdf.diagnostics.Diagnostics.mark("TEXT_LAYER_ROTATED_IGNORED")
+            return emptyList()
+        }
         return out
     }
 
@@ -192,8 +204,10 @@ object PdfEngine {
         val sc = ContentScanner(page, g).scan()
         val pairs = sc.runs()
         val runs = pairs.map { it.first }
-        val chars = selectableChars(d, pageIndex, g)
         val imgs = sc.images.map { ImageObj(it.opIndex, it.bounds, it.pxW, it.pxH) }
+        // a scanned page: one picture covers most of it
+        val scanned = imgs.any { it.bounds.width * it.bounds.height >= g.width * g.height * 0.8f }
+        val chars = selectableChars(d, pageIndex, g, scanned)
         PageScan(runs, imgs, pageLinks(page, g), runs.isNotEmpty() || sc.nestedTextSeen, chars)
     }
 
