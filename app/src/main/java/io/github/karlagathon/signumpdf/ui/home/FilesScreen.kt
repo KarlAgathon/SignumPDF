@@ -146,7 +146,7 @@ object DeviceFiles {
 }
 
 private enum class Sort { DATE, NAME, SIZE }
-private enum class FilesTab { DEVICE, FOLDERS, FAVORITES, PHOTOS }
+private enum class FilesTab { DEVICE, FOLDERS, FAVORITES, TRASH, PHOTOS }
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
@@ -204,7 +204,7 @@ fun FilesScreen() {
         selecting = false
         selected.clear()
     }
-    BackHandler(enabled = selecting || folder != null || tab == FilesTab.PHOTOS) {
+    BackHandler(enabled = selecting || folder != null || tab == FilesTab.PHOTOS || tab == FilesTab.TRASH) {
         if (selecting) { selecting = false; selected.clear() }
         else if (folder != null) folder = null
         else changeTab(FilesTab.DEVICE)
@@ -239,7 +239,8 @@ fun FilesScreen() {
         // beta.26 (redesign 1.3 F1): one segmented control instead of three buttons
         Row(Modifier.fillMaxWidth().padding(horizontal = Dims.margin, vertical = 8.dp).clip(androidx.compose.foundation.shape.RoundedCornerShape(22.dp))
             .background(c.surface).padding(4.dp)) {
-            listOf(FilesTab.DEVICE to R.string.files_all_tabs, FilesTab.FOLDERS to R.string.files_folders_tab, FilesTab.FAVORITES to R.string.files_favorites)
+            listOf(FilesTab.DEVICE to R.string.files_all_tabs, FilesTab.FOLDERS to R.string.files_folders_tab, FilesTab.FAVORITES to R.string.files_favorites,
+                FilesTab.TRASH to R.string.trash_tab)
                 .forEach { (t, l) ->
                     val on = tab == t
                     Box(Modifier.weight(1f).heightIn(min = 42.dp).clip(androidx.compose.foundation.shape.RoundedCornerShape(18.dp))
@@ -250,6 +251,8 @@ fun FilesScreen() {
                     }
                 }
         }
+        // 1.3.8: Trash — restore within 30 days, then removed by itself
+        if (tab == FilesTab.TRASH) { TrashList(Modifier.weight(1f)) { reload++ }; return@Column }
         // folders
         val folders = (privateFolders.map { it.name } + files.map { it.folder }).filter { it.isNotEmpty() }.distinct()
         if (folder != null) Row(Modifier.fillMaxWidth().padding(horizontal = Dims.margin), verticalAlignment = Alignment.CenterVertically) {
@@ -383,10 +386,11 @@ fun FilesScreen() {
         }
     }
     deleteT?.let { list ->
-        SignumDialog(stringResource(R.string.delete), { deleteT = null }, stringResource(R.string.delete), {
-            list.forEach { f -> if (runCatching { File(f.path).delete() }.getOrDefault(false)) DeviceFiles.rescan(ctx, f.path) }
-            deleteT = null; selected.clear(); reload++
-        }) { Text(stringResource(R.string.files_delete_confirm, list.size), color = c.text) }
+        // 1.3.8: Delete moves to the trash (30 days to restore) instead of removing the file at once
+        TrashConfirmDialog(list.map { it.name }, { deleteT = null }) {
+            TrashUi.moveToTrash(list.map { it.path }) { reload++ }
+            deleteT = null; selected.clear(); selecting = false
+        }
     }
 }
 

@@ -1854,4 +1854,24 @@
     <string name="scan_fast_sub">La photo est prise tout de suite, sans traitement supplémentaire du téléphone. Désactivé = la photo la plus nette.</string>
     <string name="scan_hdr">HDR (3 photos en une)</string>
     <string name="scan_hdr_sub">Pour une forte lumière et des ombres sombres : trois expositions de la même page sont combinées. Plus lent ; tenez le téléphone immobile.</string>
+    <string name="mk_hide">Masquer</string>
+    <string name="trash_tab">Corbeille</string>
+    <string name="trash_moved">Placé dans la corbeille</string>
+    <string name="trash_undo">Annuler</string>
+    <string name="trash_confirm_title">Placer dans la corbeille ?</string>
+    <string name="trash_confirm_ok">Mettre à la corbeille</string>
+    <string name="trash_confirm_one">« %1$s » va dans la corbeille. Vous pouvez le restaurer pendant 30 jours ; ensuite, il est supprimé définitivement automatiquement.</string>
+    <string name="trash_confirm_many">Documents placés dans la corbeille : %1$d. Vous pouvez les restaurer pendant 30 jours ; ensuite, ils sont supprimés définitivement automatiquement.</string>
+    <string name="trash_info">Les fichiers de la corbeille sont supprimés automatiquement après %1$d jours.</string>
+    <string name="trash_empty_state">La corbeille est vide.</string>
+    <string name="trash_deleted_on">Supprimé le %1$s</string>
+    <string name="trash_days_left">Jours restants : %1$d</string>
+    <string name="trash_restore">Restaurer</string>
+    <string name="trash_restored">Restauré dans son dossier</string>
+    <string name="trash_delete_forever">Supprimer définitivement</string>
+    <string name="trash_forever_text">« %1$s » sera supprimé définitivement. Cette action est irréversible.</string>
+    <string name="trash_empty_all">Vider la corbeille (%1$d)</string>
+    <string name="trash_empty_title">Vider la corbeille ?</string>
+    <string name="trash_empty_text">Fichiers supprimés définitivement : %1$d. Cette action est irréversible.</string>
+    <string name="trash_delete_doc">Supprimer le document</string>
 </resources>

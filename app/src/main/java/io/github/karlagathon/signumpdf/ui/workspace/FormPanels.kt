@@ -100,6 +100,7 @@ internal fun SmartFillRunPanel(
     onSkip: () -> Unit,
     onBack: () -> Unit,
     onDone: () -> Unit,
+    onHide: () -> Unit = {},
 ) {
     val c = LocalSignum.current
     val ctx = LocalContext.current
@@ -142,7 +143,8 @@ internal fun SmartFillRunPanel(
     val others = choices.filter { it !== rec }
     MkCard(Modifier.fillMaxWidth().testTag("smart_fill_run")) {
         MkHeader(w.label.ifBlank { w.field }, stringResource(R.string.sf_run_progress, run.index + 1, run.order.size),
-            onBack = if (run.index > 0) onBack else null, onClose = onDone, closeTag = "sf_run_done")
+            onBack = if (run.index > 0) onBack else null, onClose = onDone, closeTag = "sf_run_done",
+            extra = { MkHidePill("sf_run_hide", onHide) })
         if (w.value.isNotBlank() && w.kind != WidgetKind.RADIO && w.kind != WidgetKind.CHECKBOX)
             MkHint(stringResource(R.string.sf_run_current, w.value))
         if (rec != null) {

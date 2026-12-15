@@ -1855,4 +1855,24 @@
     <string name="scan_fast_sub">The picture is taken at once, without the phone\'s extra processing. Off = the sharpest picture.</string>
     <string name="scan_hdr">HDR (3 shots in one)</string>
     <string name="scan_hdr_sub">For strong light and dark shadows: three exposures of the same page are combined. Slower; hold the phone still.</string>
+    <string name="mk_hide">Hide</string>
+    <string name="trash_tab">Trash</string>
+    <string name="trash_moved">Moved to trash</string>
+    <string name="trash_undo">Undo</string>
+    <string name="trash_confirm_title">Move to trash?</string>
+    <string name="trash_confirm_ok">Move to trash</string>
+    <string name="trash_confirm_one">“%1$s” goes to the trash. You can restore it within 30 days; after that it is deleted for good by itself.</string>
+    <string name="trash_confirm_many">Documents going to the trash: %1$d. You can restore them within 30 days; after that they are deleted for good by themselves.</string>
+    <string name="trash_info">Files in the trash are deleted by themselves after %1$d days.</string>
+    <string name="trash_empty_state">The trash is empty.</string>
+    <string name="trash_deleted_on">Deleted %1$s</string>
+    <string name="trash_days_left">Days left: %1$d</string>
+    <string name="trash_restore">Restore</string>
+    <string name="trash_restored">Restored to its folder</string>
+    <string name="trash_delete_forever">Delete forever</string>
+    <string name="trash_forever_text">“%1$s” will be deleted for good. This cannot be undone.</string>
+    <string name="trash_empty_all">Empty trash (%1$d)</string>
+    <string name="trash_empty_title">Empty trash?</string>
+    <string name="trash_empty_text">Files deleted for good: %1$d. This cannot be undone.</string>
+    <string name="trash_delete_doc">Delete document</string>
 </resources>

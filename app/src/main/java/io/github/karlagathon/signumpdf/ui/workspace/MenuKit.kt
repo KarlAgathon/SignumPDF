@@ -46,6 +46,18 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.gestures.detectVerticalDragGestures
+import androidx.compose.material.icons.outlined.KeyboardDoubleArrowLeft
+import androidx.compose.material.icons.outlined.KeyboardDoubleArrowRight
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.unit.IntOffset
+import kotlin.math.roundToInt
 import io.github.karlagathon.signumpdf.R
 import io.github.karlagathon.signumpdf.ui.components.goldTopLine
 
@@ -226,3 +238,53 @@ internal fun MkHint(text: String) {
 /** the breadcrumb word for a menu path step */
 @Composable
 internal fun mkTitle(res: Int) = stringResource(res)
+
+/**
+ * 1.3.8 (owner + user feedback 15.12.2026): every edit menu can be hidden. "Sakrij" tucks the menu into a small tab
+ * at the left edge; the user keeps working with what was chosen (font, size, colour, tool) and a tap on the tab brings
+ * the menu back exactly as it was. Hiding never saves or discards anything.
+ */
+@Composable
+internal fun MkHidePill(tag: String, onHide: () -> Unit) {
+    val label = stringResource(R.string.mk_hide)
+    Box(Modifier.heightIn(min = 48.dp).clickable(role = Role.Button, onClick = onHide)
+        .semantics { contentDescription = label }.testTag(tag).padding(horizontal = 4.dp),
+        contentAlignment = Alignment.Center) {
+        Row(Modifier.clip(RoundedCornerShape(16.dp)).border(1.2.dp, MkGold, RoundedCornerShape(16.dp))
+            .padding(start = 6.dp, end = 10.dp, top = 5.dp, bottom = 5.dp), verticalAlignment = Alignment.CenterVertically) {
+            Icon(Icons.Outlined.KeyboardDoubleArrowLeft, null, tint = MkGoldLight, modifier = Modifier.size(16.dp))
+            Spacer(Modifier.width(3.dp))
+            Text(label, color = MkGoldLight, fontSize = 12.5.sp, fontWeight = FontWeight.SemiBold, maxLines = 1,
+                overflow = TextOverflow.Ellipsis, modifier = Modifier.widthIn(max = 96.dp))
+        }
+    }
+}
+
+/**
+ * The hidden menu: a tab glued to the left edge showing what is chosen (Aa + colour + size for text, the tool's icon
+ * otherwise). Drag it up or down; a tap restores the menu. [top] is the first position in pixels within the parent.
+ */
+@Composable
+internal fun MkHiddenTab(tag: String, glyph: String? = null, icon: ImageVector? = null, swatch: Int? = null, size: String? = null,
+                         top: Float, minY: Float, maxY: Float, onRestore: () -> Unit) {
+    val label = stringResource(R.string.palette_restore)
+    var y by remember { mutableStateOf(Float.NaN) }
+    val shown = (if (y.isNaN()) top else y).coerceIn(minY, maxOf(minY, maxY))
+    Column(Modifier.offset { IntOffset(0, shown.roundToInt()) }
+        .clip(RoundedCornerShape(topEnd = 18.dp, bottomEnd = 18.dp))
+        .background(Brush.verticalGradient(listOf(MkSurfaceTop, MkSurface)))
+        .border(1.5.dp, MkGold, RoundedCornerShape(topEnd = 18.dp, bottomEnd = 18.dp))
+        .pointerInput(Unit) {
+            detectVerticalDragGestures { change, d -> change.consume(); y = ((if (y.isNaN()) top else y) + d).coerceIn(minY, maxOf(minY, maxY)) }
+        }
+        .clickable(role = Role.Button, onClick = onRestore)
+        .semantics { contentDescription = label }.testTag(tag)
+        .widthIn(min = 48.dp).padding(start = 8.dp, end = 10.dp, top = 10.dp, bottom = 8.dp),
+        horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        if (glyph != null) Text(glyph, color = MkGoldLight, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+        if (icon != null) Icon(icon, null, tint = MkGoldLight, modifier = Modifier.size(22.dp))
+        if (swatch != null) Box(Modifier.size(16.dp).clip(CircleShape).background(Color(swatch)).border(1.5.dp, Color.White, CircleShape))
+        if (size != null) Text(size, color = Color(0xFFDDDDDD), fontSize = 11.sp, maxLines = 1)
+        Icon(Icons.Outlined.KeyboardDoubleArrowRight, null, tint = MkGold, modifier = Modifier.size(18.dp))
+    }
+}

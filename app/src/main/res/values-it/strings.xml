@@ -1854,4 +1854,24 @@
     <string name="scan_fast_sub">La foto viene scattata subito, senza l’elaborazione extra del telefono. Disattivato = la foto più nitida.</string>
     <string name="scan_hdr">HDR (3 scatti in uno)</string>
     <string name="scan_hdr_sub">Per luce forte e ombre scure: si combinano tre esposizioni della stessa pagina. Più lento; tieni fermo il telefono.</string>
+    <string name="mk_hide">Nascondi</string>
+    <string name="trash_tab">Cestino</string>
+    <string name="trash_moved">Spostato nel cestino</string>
+    <string name="trash_undo">Annulla</string>
+    <string name="trash_confirm_title">Spostare nel cestino?</string>
+    <string name="trash_confirm_ok">Nel cestino</string>
+    <string name="trash_confirm_one">«%1$s» va nel cestino. Puoi ripristinarlo entro 30 giorni, poi viene eliminato definitivamente in automatico.</string>
+    <string name="trash_confirm_many">Documenti da spostare nel cestino: %1$d. Puoi ripristinarli entro 30 giorni, poi vengono eliminati definitivamente in automatico.</string>
+    <string name="trash_info">I file nel cestino vengono eliminati in automatico dopo %1$d giorni.</string>
+    <string name="trash_empty_state">Il cestino è vuoto.</string>
+    <string name="trash_deleted_on">Eliminato il %1$s</string>
+    <string name="trash_days_left">Giorni rimasti: %1$d</string>
+    <string name="trash_restore">Ripristina</string>
+    <string name="trash_restored">Ripristinato nella sua cartella</string>
+    <string name="trash_delete_forever">Elimina per sempre</string>
+    <string name="trash_forever_text">«%1$s» verrà eliminato per sempre. L’operazione non si può annullare.</string>
+    <string name="trash_empty_all">Svuota cestino (%1$d)</string>
+    <string name="trash_empty_title">Svuotare il cestino?</string>
+    <string name="trash_empty_text">File eliminati per sempre: %1$d. L’operazione non si può annullare.</string>
+    <string name="trash_delete_doc">Elimina documento</string>
 </resources>

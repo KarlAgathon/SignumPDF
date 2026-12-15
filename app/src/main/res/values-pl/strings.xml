@@ -1854,4 +1854,24 @@
     <string name="scan_fast_sub">Zdjęcie jest robione od razu, bez dodatkowej obróbki telefonu. Wyłączone = najostrzejsze zdjęcie.</string>
     <string name="scan_hdr">HDR (3 zdjęcia w jednym)</string>
     <string name="scan_hdr_sub">Przy mocnym świetle i ciemnych cieniach: łączone są trzy ekspozycje tej samej strony. Wolniej; trzymaj telefon nieruchomo.</string>
+    <string name="mk_hide">Ukryj</string>
+    <string name="trash_tab">Kosz</string>
+    <string name="trash_moved">Przeniesiono do kosza</string>
+    <string name="trash_undo">Cofnij</string>
+    <string name="trash_confirm_title">Przenieść do kosza?</string>
+    <string name="trash_confirm_ok">Do kosza</string>
+    <string name="trash_confirm_one">„%1$s” trafi do kosza. Możesz go przywrócić w ciągu 30 dni, potem zostanie automatycznie usunięty na zawsze.</string>
+    <string name="trash_confirm_many">Dokumenty do kosza: %1$d. Możesz je przywrócić w ciągu 30 dni, potem zostaną automatycznie usunięte na zawsze.</string>
+    <string name="trash_info">Pliki w koszu są usuwane automatycznie po %1$d dniach.</string>
+    <string name="trash_empty_state">Kosz jest pusty.</string>
+    <string name="trash_deleted_on">Usunięto %1$s</string>
+    <string name="trash_days_left">Pozostało dni: %1$d</string>
+    <string name="trash_restore">Przywróć</string>
+    <string name="trash_restored">Przywrócono do folderu</string>
+    <string name="trash_delete_forever">Usuń na zawsze</string>
+    <string name="trash_forever_text">„%1$s” zostanie usunięty na zawsze. Tego nie można cofnąć.</string>
+    <string name="trash_empty_all">Opróżnij kosz (%1$d)</string>
+    <string name="trash_empty_title">Opróżnić kosz?</string>
+    <string name="trash_empty_text">Pliki usuwane na zawsze: %1$d. Tego nie można cofnąć.</string>
+    <string name="trash_delete_doc">Usuń dokument</string>
 </resources>

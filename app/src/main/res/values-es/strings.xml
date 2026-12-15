@@ -1854,4 +1854,24 @@
     <string name="scan_fast_sub">La foto se toma al instante, sin el procesado extra del teléfono. Desactivado = la foto más nítida.</string>
     <string name="scan_hdr">HDR (3 fotos en una)</string>
     <string name="scan_hdr_sub">Para luz fuerte y sombras oscuras: se combinan tres exposiciones de la misma página. Más lento; mantén el teléfono quieto.</string>
+    <string name="mk_hide">Ocultar</string>
+    <string name="trash_tab">Papelera</string>
+    <string name="trash_moved">Movido a la papelera</string>
+    <string name="trash_undo">Deshacer</string>
+    <string name="trash_confirm_title">¿Mover a la papelera?</string>
+    <string name="trash_confirm_ok">A la papelera</string>
+    <string name="trash_confirm_one">«%1$s» irá a la papelera. Puedes restaurarlo durante 30 días; después se borrará definitivamente de forma automática.</string>
+    <string name="trash_confirm_many">Documentos que irán a la papelera: %1$d. Puedes restaurarlos durante 30 días; después se borrarán definitivamente de forma automática.</string>
+    <string name="trash_info">Los archivos de la papelera se borran solos tras %1$d días.</string>
+    <string name="trash_empty_state">La papelera está vacía.</string>
+    <string name="trash_deleted_on">Eliminado el %1$s</string>
+    <string name="trash_days_left">Días restantes: %1$d</string>
+    <string name="trash_restore">Restaurar</string>
+    <string name="trash_restored">Restaurado en su carpeta</string>
+    <string name="trash_delete_forever">Eliminar para siempre</string>
+    <string name="trash_forever_text">«%1$s» se eliminará para siempre. No se puede deshacer.</string>
+    <string name="trash_empty_all">Vaciar papelera (%1$d)</string>
+    <string name="trash_empty_title">¿Vaciar la papelera?</string>
+    <string name="trash_empty_text">Archivos que se eliminarán para siempre: %1$d. No se puede deshacer.</string>
+    <string name="trash_delete_doc">Eliminar documento</string>
 </resources>

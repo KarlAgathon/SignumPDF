@@ -28,6 +28,7 @@ permissions:
   contents: write
   actions: read
 
+# 1.3.8: a commit whose message contains [cloud] builds on GitHub's hosted runners (laptop off; free for a public repo).
 # All `run:` steps are bash. On the Windows laptop runner this is Git Bash (see "Windows runner paths").
 defaults:
   run:
@@ -35,7 +36,7 @@ defaults:
 
 jobs:
   build:
-    runs-on: ${{ (github.event_name == 'workflow_dispatch' && inputs.runner == 'github') && 'ubuntu-latest' || fromJSON('["self-hosted","signum"]') }}
+    runs-on: ${{ ((github.event_name == 'workflow_dispatch' && inputs.runner == 'github') || contains(github.event.head_commit.message, '[cloud]')) && 'ubuntu-latest' || fromJSON('["self-hosted","signum"]') }}
     timeout-minutes: 90
     outputs:
       apk: ${{ steps.out.outputs.name }}
@@ -279,7 +280,7 @@ jobs:
     # owner's decision 15.12.2026: v1.3.7 is released WITHOUT the emulator run (the emulator hangs on the laptop;
     # the owner tested build 123 on his phone and accepts the risk). Only this one tag; later tags need the emulator again.
     if: always() && needs.build.result != 'cancelled' && needs.build.outputs.apk != '' && github.ref != 'refs/tags/v1.3.7' && (github.event_name != 'workflow_dispatch' || inputs.emulator) && (github.event_name == 'workflow_dispatch' || !startsWith(github.ref_name, 'beta-'))
-    runs-on: ${{ (github.event_name == 'workflow_dispatch' && inputs.runner == 'github') && 'ubuntu-latest' || fromJSON('["self-hosted","signum"]') }}
+    runs-on: ${{ ((github.event_name == 'workflow_dispatch' && inputs.runner == 'github') || contains(github.event.head_commit.message, '[cloud]')) && 'ubuntu-latest' || fromJSON('["self-hosted","signum"]') }}
     # the laptop needs ~20 min to build the test APKs, ~45 for the tests and ~40 for 13 upgrade checks of a 436 MB APK
     timeout-minutes: 180
     steps:
@@ -516,7 +517,7 @@ jobs:
   beta-delivery:
     needs: build
     if: startsWith(github.ref_name, 'beta-') && needs.build.outputs.signed == 'yes' && !contains(github.event.head_commit.message, '[wip]')
-    runs-on: ${{ (github.event_name == 'workflow_dispatch' && inputs.runner == 'github') && 'ubuntu-latest' || fromJSON('["self-hosted","signum"]') }}
+    runs-on: ${{ ((github.event_name == 'workflow_dispatch' && inputs.runner == 'github') || contains(github.event.head_commit.message, '[cloud]')) && 'ubuntu-latest' || fromJSON('["self-hosted","signum"]') }}
     steps:
       - name: Windows runner paths (Git Bash, Android SDK)
         if: runner.os == 'Windows'
@@ -574,7 +575,7 @@ jobs:
   private-test-apk:
     needs: [build, emulator]
     if: (github.ref_name == 'codex/1.2.0-integrated' || github.ref_name == 'codex/1.2.1-workflow-enhancements' || github.ref_name == 'codex/1.2.1-scanner-quality') && needs.build.outputs.signed == 'yes'
-    runs-on: ${{ (github.event_name == 'workflow_dispatch' && inputs.runner == 'github') && 'ubuntu-latest' || fromJSON('["self-hosted","signum"]') }}
+    runs-on: ${{ ((github.event_name == 'workflow_dispatch' && inputs.runner == 'github') || contains(github.event.head_commit.message, '[cloud]')) && 'ubuntu-latest' || fromJSON('["self-hosted","signum"]') }}
     steps:
       - name: Windows runner paths (Git Bash, Android SDK)
         if: runner.os == 'Windows'
@@ -603,7 +604,7 @@ jobs:
   evidence:
     needs: [build, emulator]
     if: always() && needs.build.outputs.apk != ''
-    runs-on: ${{ (github.event_name == 'workflow_dispatch' && inputs.runner == 'github') && 'ubuntu-latest' || fromJSON('["self-hosted","signum"]') }}
+    runs-on: ${{ ((github.event_name == 'workflow_dispatch' && inputs.runner == 'github') || contains(github.event.head_commit.message, '[cloud]')) && 'ubuntu-latest' || fromJSON('["self-hosted","signum"]') }}
     steps:
       - name: Windows runner paths (Git Bash, Android SDK)
         if: runner.os == 'Windows'
@@ -646,7 +647,7 @@ jobs:
     needs: [build, emulator]
     # v1.3.7 only (owner's decision 15.12.2026): released without the emulator job; every other tag still needs it to pass
     if: always() && startsWith(github.ref, 'refs/tags/v') && needs.build.result == 'success' && (needs.emulator.result == 'success' || github.ref == 'refs/tags/v1.3.7') && needs.build.outputs.signed == 'yes' && endsWith(needs.build.outputs.apk, '-STABLE.apk')
-    runs-on: ${{ (github.event_name == 'workflow_dispatch' && inputs.runner == 'github') && 'ubuntu-latest' || fromJSON('["self-hosted","signum"]') }}
+    runs-on: ${{ ((github.event_name == 'workflow_dispatch' && inputs.runner == 'github') || contains(github.event.head_commit.message, '[cloud]')) && 'ubuntu-latest' || fromJSON('["self-hosted","signum"]') }}
     steps:
       - name: Windows runner paths (Git Bash, Android SDK)
         if: runner.os == 'Windows'

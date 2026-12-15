@@ -426,7 +426,7 @@ fun WorkspaceScreen(scr: Screen.Workspace, st: WsState) {
         beginFill()
         val start = from?.let { f -> order.indexOfFirst { k -> k == f.key || (f.kind == io.github.karlagathon.signumpdf.pdf.WidgetKind.RADIO && k.substringBefore('#') == f.field) } }
             ?.takeIf { it >= 0 } ?: 0
-        st.sfRun = SmartFillRun(order, start)
+        st.sfRun = SmartFillRun(order, start); st.sfHidden = false
         widgetByKey(order[start])?.let { revealField(it) }
     }
 

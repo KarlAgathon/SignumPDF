@@ -1854,4 +1854,24 @@
     <string name="scan_fast_sub">Kuva otetaan heti ilman puhelimen lisäkäsittelyä. Pois = terävin kuva.</string>
     <string name="scan_hdr">HDR (3 kuvaa yhdessä)</string>
     <string name="scan_hdr_sub">Kirkkaaseen valoon ja tummiin varjoihin: saman sivun kolme valotusta yhdistetään. Hitaampi; pidä puhelin paikallaan.</string>
+    <string name="mk_hide">Piilota</string>
+    <string name="trash_tab">Roskakori</string>
+    <string name="trash_moved">Siirretty roskakoriin</string>
+    <string name="trash_undo">Kumoa</string>
+    <string name="trash_confirm_title">Siirretäänkö roskakoriin?</string>
+    <string name="trash_confirm_ok">Roskakoriin</string>
+    <string name="trash_confirm_one">”%1$s” siirtyy roskakoriin. Voit palauttaa sen 30 päivän ajan, sen jälkeen se poistetaan pysyvästi automaattisesti.</string>
+    <string name="trash_confirm_many">Roskakoriin siirtyviä asiakirjoja: %1$d. Voit palauttaa ne 30 päivän ajan, sen jälkeen ne poistetaan pysyvästi automaattisesti.</string>
+    <string name="trash_info">Roskakorin tiedostot poistetaan automaattisesti %1$d päivän kuluttua.</string>
+    <string name="trash_empty_state">Roskakori on tyhjä.</string>
+    <string name="trash_deleted_on">Poistettu %1$s</string>
+    <string name="trash_days_left">Päiviä jäljellä: %1$d</string>
+    <string name="trash_restore">Palauta</string>
+    <string name="trash_restored">Palautettu kansioonsa</string>
+    <string name="trash_delete_forever">Poista pysyvästi</string>
+    <string name="trash_forever_text">”%1$s” poistetaan pysyvästi. Tätä ei voi kumota.</string>
+    <string name="trash_empty_all">Tyhjennä roskakori (%1$d)</string>
+    <string name="trash_empty_title">Tyhjennetäänkö roskakori?</string>
+    <string name="trash_empty_text">Pysyvästi poistettavia tiedostoja: %1$d. Tätä ei voi kumota.</string>
+    <string name="trash_delete_doc">Poista asiakirja</string>
 </resources>

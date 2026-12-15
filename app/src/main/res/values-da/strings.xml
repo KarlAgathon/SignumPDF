@@ -1854,4 +1854,24 @@
     <string name="scan_fast_sub">Billedet tages straks uden telefonens ekstra behandling. Fra = det skarpeste billede.</string>
     <string name="scan_hdr">HDR (3 billeder i ét)</string>
     <string name="scan_hdr_sub">Til stærkt lys og mørke skygger: tre eksponeringer af samme side kombineres. Langsommere; hold telefonen stille.</string>
+    <string name="mk_hide">Skjul</string>
+    <string name="trash_tab">Papirkurv</string>
+    <string name="trash_moved">Flyttet til papirkurven</string>
+    <string name="trash_undo">Fortryd</string>
+    <string name="trash_confirm_title">Flyt til papirkurven?</string>
+    <string name="trash_confirm_ok">Til papirkurven</string>
+    <string name="trash_confirm_one">“%1$s” flyttes til papirkurven. Du kan gendanne den i 30 dage, derefter slettes den automatisk for altid.</string>
+    <string name="trash_confirm_many">Dokumenter til papirkurven: %1$d. Du kan gendanne dem i 30 dage, derefter slettes de automatisk for altid.</string>
+    <string name="trash_info">Filer i papirkurven slettes automatisk efter %1$d dage.</string>
+    <string name="trash_empty_state">Papirkurven er tom.</string>
+    <string name="trash_deleted_on">Slettet %1$s</string>
+    <string name="trash_days_left">Dage tilbage: %1$d</string>
+    <string name="trash_restore">Gendan</string>
+    <string name="trash_restored">Gendannet til sin mappe</string>
+    <string name="trash_delete_forever">Slet for altid</string>
+    <string name="trash_forever_text">“%1$s” slettes for altid. Det kan ikke fortrydes.</string>
+    <string name="trash_empty_all">Tøm papirkurven (%1$d)</string>
+    <string name="trash_empty_title">Tøm papirkurven?</string>
+    <string name="trash_empty_text">Filer der slettes for altid: %1$d. Det kan ikke fortrydes.</string>
+    <string name="trash_delete_doc">Slet dokument</string>
 </resources>

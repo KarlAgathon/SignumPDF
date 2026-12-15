@@ -1854,4 +1854,24 @@
     <string name="scan_fast_sub">Fotoğraf, telefonun ek işlemi olmadan hemen çekilir. Kapalı = en net fotoğraf.</string>
     <string name="scan_hdr">HDR (3 çekim tek fotoğrafta)</string>
     <string name="scan_hdr_sub">Güçlü ışık ve koyu gölgeler için aynı sayfanın üç pozu birleştirilir. Daha yavaş; telefonu sabit tutun.</string>
+    <string name="mk_hide">Gizle</string>
+    <string name="trash_tab">Çöp kutusu</string>
+    <string name="trash_moved">Çöp kutusuna taşındı</string>
+    <string name="trash_undo">Geri al</string>
+    <string name="trash_confirm_title">Çöp kutusuna taşınsın mı?</string>
+    <string name="trash_confirm_ok">Çöpe taşı</string>
+    <string name="trash_confirm_one">“%1$s” çöp kutusuna gidecek. 30 gün içinde geri yükleyebilirsin; sonra kendiliğinden kalıcı olarak silinir.</string>
+    <string name="trash_confirm_many">Çöp kutusuna gidecek belge: %1$d. 30 gün içinde geri yükleyebilirsin; sonra kendiliğinden kalıcı olarak silinirler.</string>
+    <string name="trash_info">Çöp kutusundaki dosyalar %1$d gün sonra kendiliğinden silinir.</string>
+    <string name="trash_empty_state">Çöp kutusu boş.</string>
+    <string name="trash_deleted_on">Silinme: %1$s</string>
+    <string name="trash_days_left">Kalan gün: %1$d</string>
+    <string name="trash_restore">Geri yükle</string>
+    <string name="trash_restored">Klasörüne geri yüklendi</string>
+    <string name="trash_delete_forever">Kalıcı olarak sil</string>
+    <string name="trash_forever_text">“%1$s” kalıcı olarak silinecek. Bu işlem geri alınamaz.</string>
+    <string name="trash_empty_all">Çöp kutusunu boşalt (%1$d)</string>
+    <string name="trash_empty_title">Çöp kutusu boşaltılsın mı?</string>
+    <string name="trash_empty_text">Kalıcı olarak silinecek dosya: %1$d. Bu işlem geri alınamaz.</string>
+    <string name="trash_delete_doc">Belgeyi sil</string>
 </resources>

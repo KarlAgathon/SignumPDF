@@ -1854,4 +1854,24 @@
     <string name="scan_fast_sub">تُلتقط الصورة فورًا دون معالجة إضافية من الهاتف. الإيقاف = أوضح صورة.</string>
     <string name="scan_hdr">HDR (3 لقطات في واحدة)</string>
     <string name="scan_hdr_sub">للضوء القوي والظلال الداكنة: تُدمج ثلاث لقطات للصفحة نفسها. أبطأ؛ أبقِ الهاتف ثابتًا.</string>
+    <string name="mk_hide">إخفاء</string>
+    <string name="trash_tab">المهملات</string>
+    <string name="trash_moved">نُقل إلى المهملات</string>
+    <string name="trash_undo">تراجع</string>
+    <string name="trash_confirm_title">نقل إلى المهملات؟</string>
+    <string name="trash_confirm_ok">نقل إلى المهملات</string>
+    <string name="trash_confirm_one">سيُنقل «%1$s» إلى المهملات. يمكنك استعادته خلال 30 يومًا، وبعدها يُحذف نهائيًا تلقائيًا.</string>
+    <string name="trash_confirm_many">مستندات ستُنقل إلى المهملات: %1$d. يمكنك استعادتها خلال 30 يومًا، وبعدها تُحذف نهائيًا تلقائيًا.</string>
+    <string name="trash_info">تُحذف الملفات في المهملات تلقائيًا بعد %1$d يومًا.</string>
+    <string name="trash_empty_state">المهملات فارغة.</string>
+    <string name="trash_deleted_on">حُذف في %1$s</string>
+    <string name="trash_days_left">الأيام المتبقية: %1$d</string>
+    <string name="trash_restore">استعادة</string>
+    <string name="trash_restored">أُعيد إلى مجلده</string>
+    <string name="trash_delete_forever">حذف نهائي</string>
+    <string name="trash_forever_text">سيُحذف «%1$s» نهائيًا. لا يمكن التراجع عن ذلك.</string>
+    <string name="trash_empty_all">إفراغ المهملات (%1$d)</string>
+    <string name="trash_empty_title">إفراغ المهملات؟</string>
+    <string name="trash_empty_text">ملفات ستُحذف نهائيًا: %1$d. لا يمكن التراجع عن ذلك.</string>
+    <string name="trash_delete_doc">حذف المستند</string>
 </resources>

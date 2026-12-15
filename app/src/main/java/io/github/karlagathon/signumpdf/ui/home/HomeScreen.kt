@@ -150,6 +150,7 @@ fun HomeScreen() {
     var query by remember { mutableStateOf("") }
     var clearRecentDialog by rememberSaveable { mutableStateOf(false) }
     var renameTarget by remember { mutableStateOf<RecentDoc?>(null) }
+    var trashTarget by remember { mutableStateOf<RecentDoc?>(null) }
     var drafts by remember { mutableStateOf(Sessions.recoverable(ctx)) }
     var tab by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(0) }
     var toolQuery by rememberSaveable { mutableStateOf("") }
@@ -213,6 +214,9 @@ fun HomeScreen() {
                     },
                     MenuEntry(stringResource(R.string.rename)) { renameTarget = r },
                     MenuEntry(stringResource(R.string.remove_from_recents)) { Prefs.removeRecent(r.uri) },
+                ) + listOfNotNull(
+                    // 1.3.8: only a real file on the device can go to the trash; documents lent by other apps stay untouched
+                    if (trashable(r)) MenuEntry(stringResource(R.string.delete)) { trashTarget = r } else null,
                 ),
                 starred = r.favorite || (r.path != null && r.path in Prefs.favorites), onStar = {
                     val on = !(r.favorite || (r.path != null && r.path in Prefs.favorites))
@@ -361,6 +365,12 @@ fun HomeScreen() {
             discardDraft = null
         }, dismissLabel = stringResource(R.string.cancel)) { Text(stringResource(R.string.home_discard_draft), color = c.text) }
     }
+    trashTarget?.let { r ->
+        TrashConfirmDialog(listOf(r.name), { trashTarget = null }) {
+            trashTarget = null
+            r.path?.let { TrashUi.moveToTrash(listOf(it)) }
+        }
+    }
     renameTarget?.let { r ->
         var name by remember(r) { mutableStateOf(r.name) }
         SignumDialog(stringResource(R.string.rename), { renameTarget = null }, stringResource(R.string.ok), {
@@ -495,4 +505,11 @@ private fun FavThumb(r: RecentDoc, modifier: Modifier) {
         if (b != null) Image(b.asImageBitmap(), null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop, alignment = Alignment.TopCenter)
         else Icon(androidx.compose.material.icons.Icons.Outlined.PictureAsPdf, null, tint = androidx.compose.ui.graphics.Color.Gray, modifier = Modifier.size(30.dp))
     }
+}
+
+/** 1.3.8: a Recents entry that is a real file Signum may move (not a copy lent by another app, not app storage) */
+internal fun trashable(r: RecentDoc): Boolean {
+    val p = r.path ?: return false
+    if ("/Android/" in p) return false
+    return runCatching { java.io.File(p).isFile }.getOrDefault(false)
 }

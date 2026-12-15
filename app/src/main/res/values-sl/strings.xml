@@ -1854,4 +1854,24 @@
     <string name="scan_fast_sub">Slika se posname takoj, brez dodatne obdelave telefona. Izklopljeno = najostrejša slika.</string>
     <string name="scan_hdr">HDR (3 posnetki v enem)</string>
     <string name="scan_hdr_sub">Za močno svetlobo in temne sence: združijo se tri osvetlitve iste strani. Počasneje; telefon drži pri miru.</string>
+    <string name="mk_hide">Skrij</string>
+    <string name="trash_tab">Koš</string>
+    <string name="trash_moved">Premaknjeno v koš</string>
+    <string name="trash_undo">Razveljavi</string>
+    <string name="trash_confirm_title">Premaknem v koš?</string>
+    <string name="trash_confirm_ok">V koš</string>
+    <string name="trash_confirm_one">»%1$s« gre v koš. Obnoviš ga lahko v 30 dneh, nato se samodejno trajno izbriše.</string>
+    <string name="trash_confirm_many">Dokumentov v koš: %1$d. Obnoviš jih lahko v 30 dneh, nato se samodejno trajno izbrišejo.</string>
+    <string name="trash_info">Datoteke v košu se samodejno izbrišejo po %1$d dneh.</string>
+    <string name="trash_empty_state">Koš je prazen.</string>
+    <string name="trash_deleted_on">Izbrisano %1$s</string>
+    <string name="trash_days_left">Še dni: %1$d</string>
+    <string name="trash_restore">Obnovi</string>
+    <string name="trash_restored">Obnovljeno v svojo mapo</string>
+    <string name="trash_delete_forever">Izbriši za vedno</string>
+    <string name="trash_forever_text">»%1$s« bo trajno izbrisan. Tega ni mogoče razveljaviti.</string>
+    <string name="trash_empty_all">Izprazni koš (%1$d)</string>
+    <string name="trash_empty_title">Izpraznim koš?</string>
+    <string name="trash_empty_text">Trajno izbrisanih datotek: %1$d. Tega ni mogoče razveljaviti.</string>
+    <string name="trash_delete_doc">Izbriši dokument</string>
 </resources>

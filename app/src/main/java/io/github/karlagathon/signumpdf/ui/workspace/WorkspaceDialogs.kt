@@ -82,6 +82,7 @@ import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.FactCheck
 import androidx.compose.material.icons.outlined.FileDownload
 import androidx.compose.material.icons.outlined.Info
+import androidx.compose.material.icons.outlined.DeleteOutline
 import androidx.compose.material.icons.outlined.Layers
 import androidx.compose.material.icons.outlined.LayersClear
 import androidx.compose.material.icons.outlined.Print
@@ -267,10 +268,17 @@ fun ActionsSheet(st: WsState, a: DocActions) {
                             if (s.sourceUri != null) CategoryRow(Icons.Outlined.History, stringResource(R.string.versions_title), modifier = Modifier.testTag("document_versions")) { act { st.dialog = Dlg.Versions } }
                             CategoryRow(Icons.Outlined.DocumentScanner, stringResource(R.string.scan_add_page), modifier = Modifier.testTag("document_scan_add"),
                                 enabled = permitted(R.string.t_pages)) { act { App.scanTarget = s.id; App.go(Screen.Scan) } }
+                            // 1.3.8: Delete — the file goes to the trash (30 days to restore); only a real file on the device
+                            val trashPath = remember(s.id) {
+                                io.github.karlagathon.signumpdf.data.Prefs.recents.firstOrNull { it.uri == s.sourceUri?.toString() }
+                                    ?.takeIf { io.github.karlagathon.signumpdf.ui.home.trashable(it) }?.path
+                            }
                             titles.forEachIndexed { index, title ->
                                 val summary = items.filter { group(it.second) == index }.take(3).map { stringResource(it.second) }.joinToString(" · ")
                                 CategoryRow(icons[index], stringResource(title), summary, Modifier.testTag("document_category_$index")) { category = index }
                             }
+                            if (trashPath != null) CategoryRow(Icons.Outlined.DeleteOutline, stringResource(R.string.trash_delete_doc),
+                                modifier = Modifier.testTag("document_trash")) { act { st.dialog = Dlg.TrashDoc(trashPath) } }
                         } else items.filter { group(it.second) == category }.forEach { (icon, label, action) ->
                             CategoryRow(icon, stringResource(label), modifier = Modifier.testTag("menu_tile"), enabled = permitted(label)) { act(action) }
                         }
@@ -1364,6 +1372,12 @@ fun WorkspaceDialogs(st: WsState, a: DocActions, list: LazyListState, scope: Cor
             SButton(stringResource(R.string.extract_images), { st.dialog = null; a.extractImages() }, Modifier.fillMaxWidth().padding(vertical = 3.dp))
         }
 
+        is Dlg.TrashDoc -> io.github.karlagathon.signumpdf.ui.home.TrashConfirmDialog(listOf(java.io.File(d.path).name), dismiss) {
+            st.dialog = null
+            // the open copy is closed first (unsaved changes go with the document), then the file moves to the trash
+            a.finishClose()
+            io.github.karlagathon.signumpdf.ui.home.TrashUi.moveToTrash(listOf(d.path))
+        }
         Dlg.Info -> {
             val inf = s.info
             SignumDialog(stringResource(R.string.doc_info), dismiss, dismissLabel = stringResource(R.string.close)) {

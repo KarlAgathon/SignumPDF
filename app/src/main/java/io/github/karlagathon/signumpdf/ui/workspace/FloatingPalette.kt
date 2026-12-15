@@ -184,7 +184,8 @@ internal class PaletteHooks(
 @Composable
 internal fun BoxScope.FloatingPalette(st: WsState, actions: DocActions, hooks: PaletteHooks) {
     val kind = paletteKind(st)
-    LaunchedEffect(kind) { if (kind == null) { st.paletteCollapsed = false; st.paletteSub = null } }
+    // 1.3.8: once hidden, the menu stays hidden for the next text / object until the user taps its tab
+    LaunchedEffect(kind) { if (kind == null) st.paletteSub = null }
     // the free document area: this box, minus the keyboard when it is open
     var hostOrigin by remember { mutableStateOf(Offset.Zero) }
     var hostSize by remember { mutableStateOf(IntSize.Zero) }
@@ -199,8 +200,9 @@ internal fun BoxScope.FloatingPalette(st: WsState, actions: DocActions, hooks: P
     val landscape = hostSize.width > hostSize.height
     val c = LocalSignum.current
 
-    if (st.paletteCollapsed) {
-        CollapsedPalette(st, areaW, areaH, margin)
+    // hidden by the user, or out of the way while an object is being moved / resized / turned on the page
+    if (st.paletteCollapsed || (kind == PaletteKind.OBJECT && st.live != null)) {
+        CollapsedPalette(st, kind, areaH, margin)
         return
     }
 
@@ -228,6 +230,7 @@ internal fun BoxScope.FloatingPalette(st: WsState, actions: DocActions, hooks: P
     val edgeLabels = listOf(R.string.palette_dock_left, R.string.palette_dock_right, R.string.palette_dock_top, R.string.palette_dock_bottom)
         .map { stringResource(it) }
     val resetLabel = stringResource(R.string.palette_reset)
+    val doneLabel = stringResource(R.string.done)
     val maxW = with(density) { minOf(areaW - 2 * margin, 340.dp.toPx()).toDp() }
 
     val (title, parent) = paletteTitle(st, kind)
@@ -266,11 +269,15 @@ internal fun BoxScope.FloatingPalette(st: WsState, actions: DocActions, hooks: P
             .graphicsLayer { alpha = if (size == IntSize.Zero) 0f else 1f }
             .widthIn(max = maxW)
             .heightIn(max = with(density) { (areaH - 2 * margin).coerceAtLeast(1f).toDp() })
-            .testTag("floating_palette").semantics { contentDescription = kind.name },
+            .testTag("floating_palette").semantics {
+                contentDescription = kind.name
+                customActions = listOf(CustomAccessibilityAction(doneLabel) {
+                    endSlot.value?.let { e -> if (e.done) e.onDone() else e.onCancel() } ?: hooks.closeObject(); true })
+            },
     ) {
         MkHeader(title, parent, onBack = if (st.paletteSub != null) ({ st.paletteSub = null }) else null,
-            onClose = { endSlot.value?.let { e -> if (e.done) e.onDone() else e.onCancel() } ?: hooks.closeObject() }, handle = handle,
-            closeTag = "palette_done")
+            onClose = null, handle = handle,
+            extra = { MkHidePill("palette_hide") { st.paletteSub = null; st.paletteCollapsed = true } })
         Column(Modifier.verticalScroll(rememberScrollState())) {
           androidx.compose.runtime.CompositionLocalProvider(LocalEnd provides endSlot) {
             when (kind) {
@@ -317,27 +324,36 @@ private fun paletteTitle(st: WsState, kind: PaletteKind): Pair<String, String?> 
     return if (sub == null) base to null else sub to base
 }
 
-/** the collapsed menu: one round button at the left edge (draggable); a tap restores everything as it was */
+/** the hidden menu: the left-edge tab showing what is chosen; a tap restores the same submenu, selection and draft */
 @Composable
-private fun BoxScope.CollapsedPalette(st: WsState, areaW: Float, areaH: Float, margin: Float) {
-    val c = LocalSignum.current
+private fun CollapsedPalette(st: WsState, kind: PaletteKind, areaH: Float, margin: Float) {
     val density = LocalDensity.current
-    val d = with(density) { 48.dp.toPx() }
-    var pos by remember { mutableStateOf(PalettePlacement.Pos(margin, (areaH - d) / 2)) }
-    val shown = PalettePlacement.clamp(pos, d, d, areaW, areaH, margin)
-    val label = stringResource(R.string.palette_restore)
-    Box(Modifier.offset { IntOffset(shown.x.roundToInt(), shown.y.roundToInt()) }.size(48.dp)
-        .clip(CircleShape).background(PaletteSurface).border(1.dp, c.separator, CircleShape)
-        .semantics { contentDescription = label; role = Role.Button }
-        .pointerInput(Unit) {
-            detectDragGestures(onDrag = { change, dd ->
-                change.consume()
-                pos = PalettePlacement.clamp(PalettePlacement.Pos(pos.x + dd.x, pos.y + dd.y), d, d, areaW, areaH, margin)
-            }, onDragEnd = { pos = PalettePlacement.dock(pos, d, d, areaW, areaH, margin, margin * 2) })
-        }
-        .clickable { st.paletteCollapsed = false }
-        .testTag("palette_restore"), contentAlignment = Alignment.Center) {
-        Icon(Icons.Outlined.MoreHoriz, null, tint = c.accent, modifier = Modifier.size(24.dp))
+    val tabH = with(density) { 132.dp.toPx() }
+    val o = st.selectedOverlay()
+    val textStyle = st.newTextStyle
+    val texty = kind.editing || (kind == PaletteKind.OBJECT && o?.kind == OverlayKind.TEXT)
+    val icon = when {
+        texty -> null
+        kind == PaletteKind.TEXT_SELECTION -> Icons.Outlined.HighlightAlt
+        kind == PaletteKind.ANNOTATION -> Icons.Outlined.ChatBubbleOutline
+        kind == PaletteKind.PDF_IMAGE || o?.kind == OverlayKind.IMAGE -> Icons.Outlined.Image
+        o?.kind == OverlayKind.SIGNATURE -> Icons.Outlined.Edit
+        else -> Icons.Outlined.Tune
+    }
+    val colour = when {
+        kind == PaletteKind.OBJECT && o?.kind == OverlayKind.TEXT -> o.color
+        texty -> textStyle?.color
+        else -> null
+    }
+    val size = when {
+        kind == PaletteKind.OBJECT && o?.kind == OverlayKind.TEXT -> formatPt(o.fontSize)
+        texty -> textStyle?.size?.let { formatPt(it) }
+        else -> null
+    }
+    MkHiddenTab("palette_restore", glyph = if (texty) "Aa" else null, icon = icon, swatch = colour, size = size,
+        top = (areaH - tabH) / 2, minY = margin, maxY = areaH - tabH - margin) {
+        // while an object is being dragged the tab is only a placeholder; afterwards the menu comes back by itself
+        st.paletteCollapsed = false
     }
 }
 

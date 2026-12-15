@@ -31,6 +31,8 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.MenuBook
 import androidx.compose.material.icons.automirrored.outlined.StickyNote2
 import androidx.compose.material.icons.outlined.Add
+import androidx.compose.material.icons.outlined.AddBox
+import androidx.compose.material.icons.outlined.Tune
 import androidx.compose.material.icons.outlined.AutoFixHigh
 import androidx.compose.material.icons.outlined.AutoFixNormal
 import androidx.compose.material.icons.outlined.Brush
@@ -137,6 +139,7 @@ internal fun BoxScope.EditDock(st: WsState, actions: DocActions, listState: Lazy
     fun closeAll() {
         st.dockPath = emptyList(); st.tool = Tool.SELECT; st.textChain = false; st.newTextStyle = null
         st.pendingPlace = null; wm.text = ""
+        st.dockHidden = false
         h.setShowEditingTools(false)
     }
     fun page() = listState.firstVisibleItemIndex.coerceIn(0, (s.geoms.size - 1).coerceAtLeast(0))
@@ -161,10 +164,30 @@ internal fun BoxScope.EditDock(st: WsState, actions: DocActions, listState: Lazy
     val title = at?.let { titles[it] ?: it } ?: root
     val parent = if (at == null) null else path.getOrNull(path.size - 2)?.let { titles[it] ?: it } ?: root
 
+    // 1.3.8: "Sakrij" tucks the tool card into a tab at the left edge; the chosen tool keeps working (draw, shapes …)
+    if (st.dockHidden) {
+        val density = androidx.compose.ui.platform.LocalDensity.current
+        androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxSize()) {
+            val hPx = with(density) { maxHeight.toPx() }
+            val tabH = with(density) { 110.dp.toPx() }
+            val icon = when (path.firstOrNull()) {
+                "draw" -> Icons.Outlined.Edit
+                "shapes" -> Icons.Outlined.Category
+                "insert" -> Icons.Outlined.AddBox
+                else -> Icons.Outlined.Tune
+            }
+            MkHiddenTab("dock_restore", icon = icon, swatch = if (path.firstOrNull() in setOf("draw", "shapes")) st.shapeColor else null,
+                top = hPx * 0.55f - tabH / 2, minY = with(density) { 12.dp.toPx() }, maxY = hPx - tabH - with(density) { 12.dp.toPx() }) {
+                st.dockHidden = false
+            }
+        }
+        return
+    }
     Box(Modifier.align(Alignment.BottomCenter).fillMaxWidth().windowInsetsPadding(WindowInsets.navigationBars)
         .padding(horizontal = 8.dp, vertical = 10.dp), contentAlignment = Alignment.BottomCenter) {
         MkCard(Modifier.widthIn(max = 560.dp).fillMaxWidth().testTag("edit_dock")) {
-            MkHeader(title, parent, onBack = if (at != null) ({ back() }) else null, onClose = { closeAll() })
+            MkHeader(title, parent, onBack = if (at != null) ({ back() }) else null, onClose = { closeAll() },
+                extra = { MkHidePill("dock_hide") { st.dockHidden = true } })
             when (at) {
                 null -> RootTiles(st, actions, listState, h, editable, ::go, ::page)
                 "draw" -> {

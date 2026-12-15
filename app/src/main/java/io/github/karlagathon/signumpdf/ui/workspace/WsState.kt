@@ -130,6 +130,8 @@ sealed interface Dlg {
     data object Compress : Dlg
     data object Export : Dlg
     data object Info : Dlg
+    /** 1.3.8: move the open document's file to the trash */
+    data class TrashDoc(val path: String) : Dlg
     data object SigWarn : Dlg
     data object SigChooser : Dlg
     data class SignatureSpot(val page: Int, val bounds: io.github.karlagathon.signumpdf.pdf.RectF2, val picking: Boolean = false) : Dlg
@@ -185,6 +187,9 @@ class WsState(val s: DocumentSession, initialMode: WsMode) {
     var textSel by mutableStateOf<TextSel?>(null)
     /** 1.3.7 beta floating edit menu: collapsed into the edge button, the open submenu ("colour", "more", ...) */
     var paletteCollapsed by mutableStateOf(false)
+    /** 1.3.8: the tool card and the Smart Fill card hidden to their left-edge tab (kept until the user calls them back) */
+    var dockHidden by mutableStateOf(false)
+    var sfHidden by mutableStateOf(false)
     /** Uredi v2: the Text tool stays chosen — after one text, the next tap on an empty spot starts another */
     var textChain by mutableStateOf(false)
     /** Uredi v2: where the tool dock is (empty = the tools; "draw", "draw/shapes", "insert/stamp" …) */

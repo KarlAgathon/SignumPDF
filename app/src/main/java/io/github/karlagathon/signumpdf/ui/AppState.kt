@@ -122,6 +122,15 @@ object App {
 
     fun toast(msg: String) { scope.launch { snack.currentSnackbarData?.dismiss(); snack.showSnackbar(msg) } }
 
+    /** 1.3.8: a message with one action, e.g. "Moved to trash · UNDO" */
+    fun toastAction(msg: String, action: String, onAction: () -> Unit) {
+        scope.launch {
+            snack.currentSnackbarData?.dismiss()
+            val r = snack.showSnackbar(msg, actionLabel = action, duration = androidx.compose.material3.SnackbarDuration.Long)
+            if (r == androidx.compose.material3.SnackbarResult.ActionPerformed) onAction()
+        }
+    }
+
     /** Shows the real error kind without leaking file names or content. */
     fun fail(e: Throwable?, fallback: Int = R.string.err_generic) {
         Diagnostics.failure(e)

@@ -188,7 +188,7 @@ class InteractionTest {
         // 1.2.2: the selected text is edited directly on the page; Done writes it with the original font
         rule.onNodeWithTag("native_text_on_page").assertExists()
         shot("33a_format_palette")
-        rule.onNodeWithTag("palette_done").performClick()
+        finishPaletteEdit()
         waitRev(id, before)
         val t = PdfEngine.withDoc(s.current.rev) { PDFTextStripper().getText(it) }
         assertTrue(t, t.contains("Changed third line")); assertFalse(t.contains("Editable"))
@@ -290,7 +290,7 @@ class InteractionTest {
             assertTrue("inside the screen: $b0 in $root", b0.left >= root.left && b0.right <= root.right && b0.top >= root.top && b0.bottom <= root.bottom)
             // every action is at least 48 dp
             val min = 48f * ctx.resources.displayMetrics.density - 1f
-            listOf("palette_copy", "palette_highlight", "palette_more", "palette_handle", "palette_done").forEach { tag ->
+            listOf("palette_copy", "palette_highlight", "palette_more", "palette_handle", "palette_hide").forEach { tag ->
                 val r = rule.onNodeWithTag(tag).fetchSemanticsNode().boundsInRoot
                 assertTrue("$tag is ${r.width} x ${r.height}", r.width >= min && r.height >= min)
             }
@@ -314,5 +314,12 @@ class InteractionTest {
             io.github.karlagathon.signumpdf.data.Prefs.putPalettePosition(false, "")
             ui { Sessions.close(id); App.home() }
         }
+    }
+    /** 1.3.8: the menu's ✕ became "Hide"; finishing an edit (a tap beside it for users) is the menu's custom action */
+    private fun finishPaletteEdit() {
+        val node = rule.onNodeWithTag("floating_palette").fetchSemanticsNode()
+        val action = node.config[androidx.compose.ui.semantics.SemanticsActions.CustomActions].last()
+        rule.runOnIdle { action.action() }
+        rule.waitForIdle()
     }
 }

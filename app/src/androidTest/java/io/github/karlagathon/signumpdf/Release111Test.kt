@@ -1076,7 +1076,7 @@ class Release111Test {
             rule.onNodeWithTag("new_text_on_page").performClick()
             rule.onNodeWithTag("new_text_on_page").performTextInput("Čaša Љубав Straße")
             assertTrue(session.current.overlays.isEmpty())
-            rule.onNodeWithTag("palette_done").performClick()
+            finishPaletteEdit()
             rule.waitUntil(20_000) { session.current.overlays.any { it.text == "Čaša Љубав Straße" } }
             val overlay = session.current.overlays.single { it.text == "Čaša Љубав Straße" }
             assertEquals("pt-sans", overlay.fontFamilyId)
@@ -1108,7 +1108,7 @@ class Release111Test {
             // Uredi v2: there is no Cancel any more — ✕ with an empty text leaves nothing behind
             rule.onNodeWithTag("new_text_on_page").performClick()
             assertTrue(session.current.overlays.isEmpty())
-            rule.onNodeWithTag("palette_done").performClick()
+            finishPaletteEdit()
             rule.waitForIdle()
             assertTrue(session.current.overlays.isEmpty())
         } finally {
@@ -1140,7 +1140,11 @@ class Release111Test {
         }
     }
 
+    /** 1.3.8: the menu's ✕ became "Hide"; finishing an edit (a tap beside it for users) is the menu's custom action */
+    private fun finishPaletteEdit() {
+        val node = rule.onNodeWithTag("floating_palette").fetchSemanticsNode()
+        val action = node.config[androidx.compose.ui.semantics.SemanticsActions.CustomActions].last()
+        rule.runOnIdle { action.action() }
+        rule.waitForIdle()
+    }
 }
-
-private fun androidx.compose.ui.test.junit4.AndroidComposeTestRule<*, *>.onAllNodesWithContentDescription(d: String) =
-    this.onAllNodes(androidx.compose.ui.test.hasContentDescription(d))

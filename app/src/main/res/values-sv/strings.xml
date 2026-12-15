@@ -1854,4 +1854,24 @@
     <string name="scan_fast_sub">Bilden tas direkt, utan telefonens extra bearbetning. Av = den skarpaste bilden.</string>
     <string name="scan_hdr">HDR (3 bilder i en)</string>
     <string name="scan_hdr_sub">För starkt ljus och mörka skuggor: tre exponeringar av samma sida kombineras. Långsammare; håll telefonen stilla.</string>
+    <string name="mk_hide">Dölj</string>
+    <string name="trash_tab">Papperskorg</string>
+    <string name="trash_moved">Flyttad till papperskorgen</string>
+    <string name="trash_undo">Ångra</string>
+    <string name="trash_confirm_title">Flytta till papperskorgen?</string>
+    <string name="trash_confirm_ok">Till papperskorgen</string>
+    <string name="trash_confirm_one">”%1$s” flyttas till papperskorgen. Du kan återställa den i 30 dagar, sedan raderas den automatiskt för gott.</string>
+    <string name="trash_confirm_many">Dokument till papperskorgen: %1$d. Du kan återställa dem i 30 dagar, sedan raderas de automatiskt för gott.</string>
+    <string name="trash_info">Filer i papperskorgen raderas automatiskt efter %1$d dagar.</string>
+    <string name="trash_empty_state">Papperskorgen är tom.</string>
+    <string name="trash_deleted_on">Raderad %1$s</string>
+    <string name="trash_days_left">Dagar kvar: %1$d</string>
+    <string name="trash_restore">Återställ</string>
+    <string name="trash_restored">Återställd till sin mapp</string>
+    <string name="trash_delete_forever">Radera för gott</string>
+    <string name="trash_forever_text">”%1$s” raderas för gott. Det går inte att ångra.</string>
+    <string name="trash_empty_all">Töm papperskorgen (%1$d)</string>
+    <string name="trash_empty_title">Tömma papperskorgen?</string>
+    <string name="trash_empty_text">Filer som raderas för gott: %1$d. Det går inte att ångra.</string>
+    <string name="trash_delete_doc">Radera dokument</string>
 </resources>

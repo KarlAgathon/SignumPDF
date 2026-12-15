@@ -265,7 +265,12 @@ fun AppRoot() {
             Modifier.align(if (top == Screen.Scan) Alignment.TopCenter else Alignment.BottomCenter).windowInsetsPadding(WindowInsets.navigationBars)
                 .then(if (top == Screen.Scan) Modifier.windowInsetsPadding(WindowInsets.statusBars).padding(top = 56.dp) else Modifier)
                 .padding(bottom = if (top == Screen.Scan) 0.dp else 80.dp, start = 12.dp, end = if (top == Screen.Home) 78.dp else 12.dp),
-        ) { data -> Snackbar(containerColor = c.surface2, contentColor = c.text) { Text(data.visuals.message) } }
+        ) { data ->
+            Snackbar(containerColor = c.surface2, contentColor = c.text, action = data.visuals.actionLabel?.let { label ->
+                { androidx.compose.material3.TextButton(onClick = { data.performAction() }) {
+                    Text(label.uppercase(), color = c.accent, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold) } }
+            }) { Text(data.visuals.message) }
+        }
 
         if (top == Screen.Home && Diagnostics.invitationPending && !underTest() &&
             io.github.karlagathon.signumpdf.ui.lock.AppLock.onboardingDone && Prefs.permsAsked) {

@@ -1854,4 +1854,24 @@
     <string name="scan_fast_sub">Das Bild wird sofort aufgenommen, ohne Zusatzverarbeitung des Handys. Aus = das schärfste Bild.</string>
     <string name="scan_hdr">HDR (3 Aufnahmen in einer)</string>
     <string name="scan_hdr_sub">Für starkes Licht und dunkle Schatten: drei Belichtungen derselben Seite werden kombiniert. Langsamer; Handy ruhig halten.</string>
+    <string name="mk_hide">Ausblenden</string>
+    <string name="trash_tab">Papierkorb</string>
+    <string name="trash_moved">In den Papierkorb verschoben</string>
+    <string name="trash_undo">Rückgängig</string>
+    <string name="trash_confirm_title">In den Papierkorb verschieben?</string>
+    <string name="trash_confirm_ok">In den Papierkorb</string>
+    <string name="trash_confirm_one">„%1$s“ kommt in den Papierkorb. Du kannst die Datei 30 Tage lang wiederherstellen, danach wird sie automatisch endgültig gelöscht.</string>
+    <string name="trash_confirm_many">Dokumente für den Papierkorb: %1$d. Du kannst sie 30 Tage lang wiederherstellen, danach werden sie automatisch endgültig gelöscht.</string>
+    <string name="trash_info">Dateien im Papierkorb werden nach %1$d Tagen automatisch gelöscht.</string>
+    <string name="trash_empty_state">Der Papierkorb ist leer.</string>
+    <string name="trash_deleted_on">Gelöscht am %1$s</string>
+    <string name="trash_days_left">Noch Tage: %1$d</string>
+    <string name="trash_restore">Wiederherstellen</string>
+    <string name="trash_restored">In den Ordner zurückgelegt</string>
+    <string name="trash_delete_forever">Endgültig löschen</string>
+    <string name="trash_forever_text">„%1$s“ wird endgültig gelöscht. Das kann nicht rückgängig gemacht werden.</string>
+    <string name="trash_empty_all">Papierkorb leeren (%1$d)</string>
+    <string name="trash_empty_title">Papierkorb leeren?</string>
+    <string name="trash_empty_text">Endgültig gelöschte Dateien: %1$d. Das kann nicht rückgängig gemacht werden.</string>
+    <string name="trash_delete_doc">Dokument löschen</string>
 </resources>

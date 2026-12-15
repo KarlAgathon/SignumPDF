@@ -1854,4 +1854,24 @@
     <string name="scan_fast_sub">Снимок делается сразу, без дополнительной обработки телефоном. Выкл. = самый чёткий снимок.</string>
     <string name="scan_hdr">HDR (3 снимка в одном)</string>
     <string name="scan_hdr_sub">Для яркого света и тёмных теней: объединяются три экспозиции одной страницы. Медленнее; держите телефон неподвижно.</string>
+    <string name="mk_hide">Скрыть</string>
+    <string name="trash_tab">Корзина</string>
+    <string name="trash_moved">Перемещено в корзину</string>
+    <string name="trash_undo">Отменить</string>
+    <string name="trash_confirm_title">Переместить в корзину?</string>
+    <string name="trash_confirm_ok">В корзину</string>
+    <string name="trash_confirm_one">«%1$s» попадёт в корзину. Его можно восстановить в течение 30 дней, затем он удалится навсегда автоматически.</string>
+    <string name="trash_confirm_many">Документов в корзину: %1$d. Их можно восстановить в течение 30 дней, затем они удалятся навсегда автоматически.</string>
+    <string name="trash_info">Файлы в корзине удаляются автоматически через %1$d дней.</string>
+    <string name="trash_empty_state">Корзина пуста.</string>
+    <string name="trash_deleted_on">Удалено %1$s</string>
+    <string name="trash_days_left">Осталось дней: %1$d</string>
+    <string name="trash_restore">Восстановить</string>
+    <string name="trash_restored">Восстановлено в свою папку</string>
+    <string name="trash_delete_forever">Удалить навсегда</string>
+    <string name="trash_forever_text">«%1$s» будет удалён навсегда. Это нельзя отменить.</string>
+    <string name="trash_empty_all">Очистить корзину (%1$d)</string>
+    <string name="trash_empty_title">Очистить корзину?</string>
+    <string name="trash_empty_text">Файлов будет удалено навсегда: %1$d. Это нельзя отменить.</string>
+    <string name="trash_delete_doc">Удалить документ</string>
 </resources>

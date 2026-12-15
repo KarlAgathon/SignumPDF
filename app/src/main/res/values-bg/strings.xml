@@ -1854,4 +1854,24 @@
     <string name="scan_fast_sub">Снимката се прави веднага, без допълнителна обработка от телефона. Изкл. = най-рязката снимка.</string>
     <string name="scan_hdr">HDR (3 снимки в една)</string>
     <string name="scan_hdr_sub">При силна светлина и тъмни сенки: три експозиции на същата страница се съчетават. По-бавно; дръжте телефона неподвижно.</string>
+    <string name="mk_hide">Скрий</string>
+    <string name="trash_tab">Кошче</string>
+    <string name="trash_moved">Преместено в кошчето</string>
+    <string name="trash_undo">Отмени</string>
+    <string name="trash_confirm_title">Да се премести ли в кошчето?</string>
+    <string name="trash_confirm_ok">В кошчето</string>
+    <string name="trash_confirm_one">„%1$s“ отива в кошчето. Можеш да го възстановиш до 30 дни, след това се изтрива окончателно автоматично.</string>
+    <string name="trash_confirm_many">Документи за кошчето: %1$d. Можеш да ги възстановиш до 30 дни, след това се изтриват окончателно автоматично.</string>
+    <string name="trash_info">Файловете в кошчето се изтриват автоматично след %1$d дни.</string>
+    <string name="trash_empty_state">Кошчето е празно.</string>
+    <string name="trash_deleted_on">Изтрито на %1$s</string>
+    <string name="trash_days_left">Оставащи дни: %1$d</string>
+    <string name="trash_restore">Възстанови</string>
+    <string name="trash_restored">Възстановено в папката си</string>
+    <string name="trash_delete_forever">Изтрий завинаги</string>
+    <string name="trash_forever_text">„%1$s“ ще бъде изтрит окончателно. Това не може да се отмени.</string>
+    <string name="trash_empty_all">Изпразни кошчето (%1$d)</string>
+    <string name="trash_empty_title">Да се изпразни ли кошчето?</string>
+    <string name="trash_empty_text">Окончателно изтрити файлове: %1$d. Това не може да се отмени.</string>
+    <string name="trash_delete_doc">Изтрий документа</string>
 </resources>

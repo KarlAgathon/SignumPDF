@@ -1,6 +1,7 @@
 package io.github.karlagathon.signumpdf.ui.workspace
 
 import androidx.compose.foundation.layout.Box
+import androidx.compose.material.icons.outlined.AutoAwesome
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -35,7 +36,16 @@ internal fun BoxScope.WorkspaceFloatingPanels(st: WsState, maxH: Dp, h: PanelHoo
     val panelMaxH = maxH - 32.dp
     val runW = st.sfRun?.current?.let { k -> h.widgetByKey(k) }
     val pick = st.smartPick
-    if (st.fieldEdit == null && (runW != null || pick != null)) {
+    // 1.3.8: the Smart Fill card can be hidden to the left-edge tab; the fill keeps going from the tab
+    if (st.fieldEdit == null && runW != null && st.sfHidden) {
+        val density = androidx.compose.ui.platform.LocalDensity.current
+        val hPx = with(density) { maxH.toPx() }
+        val tabH = with(density) { 110.dp.toPx() }
+        MkHiddenTab("sf_run_restore", icon = androidx.compose.material.icons.Icons.Outlined.AutoAwesome,
+            top = hPx * 0.55f - tabH / 2, minY = with(density) { 12.dp.toPx() }, maxY = hPx - tabH - with(density) { 12.dp.toPx() }) {
+            st.sfHidden = false
+        }
+    } else if (st.fieldEdit == null && (runW != null || pick != null)) {
         val target = runW?.bounds ?: pick?.spot?.target
         val g = s.geoms.getOrNull(runW?.page ?: pick?.page ?: 0)
         val onRight = target == null || g == null || (target.left + target.right) / 2f < g.width * 0.55f
@@ -51,7 +61,8 @@ internal fun BoxScope.WorkspaceFloatingPanels(st: WsState, maxH: Dp, h: PanelHoo
                 },
                 onSkip = { h.runStep(false) },
                 onBack = { st.sfRun?.let { r -> if (r.index > 0) { st.sfRun = r.copy(index = r.index - 1); h.widgetByKey(r.order[r.index - 1])?.let { h.revealField(it) } } } },
-                onDone = { h.endFill() })
+                onDone = { st.sfHidden = false; h.endFill() },
+                onHide = { st.sfHidden = true })
             else if (pick != null) SmartFillMenu(pick, { ch -> h.smartChoice(pick, ch) }, { st.smartPick = null })
         }
     }

@@ -1854,4 +1854,24 @@
     <string name="scan_fast_sub">Slika se snima odmah, bez dodatne obrade telefona. Isključeno = najoštrija slika.</string>
     <string name="scan_hdr">HDR (3 snimke u jednoj)</string>
     <string name="scan_hdr_sub">Za jako svjetlo i tamne sjene: tri ekspozicije iste stranice spajaju se u jednu. Sporije; drži telefon mirno.</string>
+    <string name="mk_hide">Sakrij</string>
+    <string name="trash_tab">Koš</string>
+    <string name="trash_moved">Premješteno u koš</string>
+    <string name="trash_undo">Poništi</string>
+    <string name="trash_confirm_title">Premjestiti u koš?</string>
+    <string name="trash_confirm_ok">U koš</string>
+    <string name="trash_confirm_one">„%1$s” ide u koš. Možeš ga vratiti u roku od 30 dana, nakon toga se sam trajno briše.</string>
+    <string name="trash_confirm_many">Dokumenata ide u koš: %1$d. Možeš ih vratiti u roku od 30 dana, nakon toga se sami trajno brišu.</string>
+    <string name="trash_info">Datoteke u košu brišu se same nakon %1$d dana.</string>
+    <string name="trash_empty_state">Koš je prazan.</string>
+    <string name="trash_deleted_on">Obrisano %1$s</string>
+    <string name="trash_days_left">Još dana: %1$d</string>
+    <string name="trash_restore">Vrati</string>
+    <string name="trash_restored">Vraćeno u svoju mapu</string>
+    <string name="trash_delete_forever">Izbriši zauvijek</string>
+    <string name="trash_forever_text">„%1$s” bit će trajno izbrisan. Ovo se ne može poništiti.</string>
+    <string name="trash_empty_all">Isprazni koš (%1$d)</string>
+    <string name="trash_empty_title">Isprazniti koš?</string>
+    <string name="trash_empty_text">Trajno se briše datoteka: %1$d. Ovo se ne može poništiti.</string>
+    <string name="trash_delete_doc">Izbriši dokument</string>
 </resources>

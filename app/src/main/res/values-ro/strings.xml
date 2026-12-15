@@ -1854,4 +1854,24 @@
     <string name="scan_fast_sub">Poza se face imediat, fără procesarea suplimentară a telefonului. Oprit = cea mai clară poză.</string>
     <string name="scan_hdr">HDR (3 cadre într-unul)</string>
     <string name="scan_hdr_sub">Pentru lumină puternică și umbre întunecate: se combină trei expuneri ale aceleiași pagini. Mai lent; ține telefonul nemișcat.</string>
+    <string name="mk_hide">Ascunde</string>
+    <string name="trash_tab">Coș</string>
+    <string name="trash_moved">Mutat în coș</string>
+    <string name="trash_undo">Anulează</string>
+    <string name="trash_confirm_title">Muți în coș?</string>
+    <string name="trash_confirm_ok">În coș</string>
+    <string name="trash_confirm_one">„%1$s” ajunge în coș. Îl poți restaura timp de 30 de zile, apoi este șters definitiv automat.</string>
+    <string name="trash_confirm_many">Documente mutate în coș: %1$d. Le poți restaura timp de 30 de zile, apoi sunt șterse definitiv automat.</string>
+    <string name="trash_info">Fișierele din coș se șterg automat după %1$d de zile.</string>
+    <string name="trash_empty_state">Coșul este gol.</string>
+    <string name="trash_deleted_on">Șters pe %1$s</string>
+    <string name="trash_days_left">Zile rămase: %1$d</string>
+    <string name="trash_restore">Restaurează</string>
+    <string name="trash_restored">Restaurat în dosarul său</string>
+    <string name="trash_delete_forever">Șterge definitiv</string>
+    <string name="trash_forever_text">„%1$s” va fi șters definitiv. Acțiunea nu poate fi anulată.</string>
+    <string name="trash_empty_all">Golește coșul (%1$d)</string>
+    <string name="trash_empty_title">Golești coșul?</string>
+    <string name="trash_empty_text">Fișiere șterse definitiv: %1$d. Acțiunea nu poate fi anulată.</string>
+    <string name="trash_delete_doc">Șterge documentul</string>
 </resources>

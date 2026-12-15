@@ -1854,4 +1854,24 @@
     <string name="scan_fast_sub">Слика се снима одмах, без додатне обраде телефона. Искључено = најоштрија слика.</string>
     <string name="scan_hdr">HDR (3 снимка у једном)</string>
     <string name="scan_hdr_sub">За јако свјетло и тамне сјене: три експозиције исте странице спајају се у једну. Спорије; држи телефон мирно.</string>
+    <string name="mk_hide">Сакриј</string>
+    <string name="trash_tab">Канта</string>
+    <string name="trash_moved">Премјештено у канту</string>
+    <string name="trash_undo">Поништи</string>
+    <string name="trash_confirm_title">Премјестити у канту?</string>
+    <string name="trash_confirm_ok">У канту</string>
+    <string name="trash_confirm_one">„%1$s” иде у канту. Можеш га вратити у року од 30 дана, након тога се сам трајно брише.</string>
+    <string name="trash_confirm_many">Докумената иде у канту: %1$d. Можеш их вратити у року од 30 дана, након тога се сами трајно бришу.</string>
+    <string name="trash_info">Фајлови у канти бришу се сами након %1$d дана.</string>
+    <string name="trash_empty_state">Канта је празна.</string>
+    <string name="trash_deleted_on">Обрисано %1$s</string>
+    <string name="trash_days_left">Још дана: %1$d</string>
+    <string name="trash_restore">Врати</string>
+    <string name="trash_restored">Враћено у свој фолдер</string>
+    <string name="trash_delete_forever">Обриши заувијек</string>
+    <string name="trash_forever_text">„%1$s” ће бити трајно обрисан. Ово се не може поништити.</string>
+    <string name="trash_empty_all">Испразни канту (%1$d)</string>
+    <string name="trash_empty_title">Испразнити канту?</string>
+    <string name="trash_empty_text">Трајно се брише фајлова: %1$d. Ово се не може поништити.</string>
+    <string name="trash_delete_doc">Обриши документ</string>
 </resources>
