@@ -289,8 +289,11 @@ fun HomeScreen() {
                         fromRecents + fromFiles
                     }
                     // next update: big 2 x 2 buttons while there are no favourites; one compact row once there are
+                    // 15.12.2026 (owner): in landscape all four big buttons stand in one row, so all of them are seen at once
+                    val landscape = androidx.compose.ui.platform.LocalConfiguration.current.orientation ==
+                        android.content.res.Configuration.ORIENTATION_LANDSCAPE
                     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(Dims.gap)) {
-                        tiles.chunked(if (favorites.isEmpty()) 2 else 4).forEach { row ->
+                        tiles.chunked(if (favorites.isEmpty() && !landscape) 2 else 4).forEach { row ->
                             Row(horizontalArrangement = Arrangement.spacedBy(if (favorites.isEmpty()) Dims.gap else 6.dp)) {
                                 row.forEach { tile ->
                                     if (favorites.isEmpty()) ActionTile(tile.icon, stringResource(tile.label), { run(tile.action) }, Modifier.weight(1f).testTag("home_" + tile.action.name.lowercase()), home = true,
