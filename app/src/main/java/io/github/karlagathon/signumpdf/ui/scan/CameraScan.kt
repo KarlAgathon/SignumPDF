@@ -983,17 +983,42 @@ internal fun CameraScan(
                 topBar()
                 previewArea(Modifier.weight(1f).fillMaxWidth())
             }
-            Column(Modifier.width(150.dp).fillMaxHeight().windowInsetsPadding(WindowInsets.navigationBars).padding(vertical = 8.dp),
-                horizontalAlignment = Alignment.CenterHorizontally) {
-                Column(Modifier.weight(1f).verticalScroll(rememberScrollState()), horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                    kindChoices.forEach { (k, l) -> kindItem(k, l) }
+            // 15.12.2026 (owner: "orijentacija modernije i preglednije", mockup "Kamera položeno v2"): one calm dark rail —
+            // the document kinds in a card (the chosen one a gold pill), gallery + big shutter, gold Done with the page count;
+            // the rail keeps clear of the status bar and the navigation bar
+            val gold = Color(0xFFC7AA72)
+            Column(Modifier.width(190.dp).fillMaxHeight().background(Color(0xFF0B0B0C))
+                .windowInsetsPadding(WindowInsets.statusBars).windowInsetsPadding(WindowInsets.navigationBars).padding(horizontal = 10.dp, vertical = 10.dp)
+                .testTag("cam_rail"), horizontalAlignment = Alignment.CenterHorizontally) {
+                Column(Modifier.weight(1f).fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(Color(0xFF151517))
+                    .verticalScroll(rememberScrollState()).padding(vertical = 6.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                    kindChoices.forEach { (k, l) ->
+                        val on = k == kind
+                        Text(stringResource(l), color = if (on) Color(0xFF141414) else Color(0xFF9A9A9F), fontSize = if (on) 15.sp else 13.5.sp,
+                            fontWeight = if (on) FontWeight.Bold else FontWeight.Normal, maxLines = 1, textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp).fillMaxWidth().clip(RoundedCornerShape(12.dp))
+                                .then(if (on) Modifier.background(androidx.compose.ui.graphics.Brush.horizontalGradient(listOf(gold, Color(0xFFE2C98F)))) else Modifier)
+                                .clickable(role = Role.Button, enabled = !cardBack && !capturing && !finishing) { if (k != kind) clearAutoPause(); onKind(k) }
+                                .heightIn(min = 40.dp).wrapContentSize().padding(vertical = 6.dp))
+                    }
                 }
-                galleryButton()
-                Spacer(Modifier.height(10.dp))
-                shutterButton()
-                Spacer(Modifier.height(10.dp))
-                doneButton()
+                Row(Modifier.padding(top = 12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+                    Box(Modifier.size(48.dp).clip(RoundedCornerShape(14.dp)).background(Color(0xFF1A1A1C)).border(1.dp, gold.copy(alpha = .3f), RoundedCornerShape(14.dp))
+                        .clickable(enabled = !cardBack && !capturing && !finishing, role = Role.Button, onClick = onGallery), contentAlignment = Alignment.Center) {
+                        Icon(Icons.Outlined.PhotoLibrary, stringResource(R.string.gallery), tint = Color(0xFFE2C98F), modifier = Modifier.size(24.dp))
+                    }
+                    shutterButton()
+                }
+                Row(Modifier.padding(top = 12.dp).fillMaxWidth().height(48.dp).clip(RoundedCornerShape(14.dp))
+                    .background(if (pages > 0) androidx.compose.ui.graphics.Brush.horizontalGradient(listOf(gold, Color(0xFFE2C98F)))
+                        else androidx.compose.ui.graphics.SolidColor(Color(0xFF2A2A2D)))
+                    .clickable(enabled = pages > 0 || capturing, role = Role.Button) { finish() }.testTag("cam_pages"),
+                    horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
+                    Text(stringResource(R.string.done), color = if (pages > 0) Color(0xFF141414) else Color(0xFF9A9A9F), fontWeight = FontWeight.Bold, fontSize = 15.sp, maxLines = 1)
+                    if (pages > 0) Text(pages.toString(), color = Color(0xFFE2C98F), fontSize = 12.sp, fontWeight = FontWeight.Bold,
+                        modifier = Modifier.padding(start = 8.dp).clip(RoundedCornerShape(10.dp)).background(Color(0xFF141414)).padding(horizontal = 7.dp, vertical = 1.dp)
+                            .testTag("scan_page_count"))
+                }
             }
         }
     }
