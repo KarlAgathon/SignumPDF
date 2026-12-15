@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="io.github.karlagathon.signumpdf.ScanAdjustTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-12-15T00:51:56" hostname="ADIHP" time="0.001">
+<testsuite name="io.github.karlagathon.signumpdf.ScanAdjustTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-12-15T00:36:13" hostname="ADIHP" time="0.002">
   <properties/>
-  <testcase name="neutralLeavesPixelsUnchanged" classname="io.github.karlagathon.signumpdf.ScanAdjustTest" time="0.001"/>
+  <testcase name="neutralLeavesPixelsUnchanged" classname="io.github.karlagathon.signumpdf.ScanAdjustTest" time="0.002"/>
   <testcase name="alphaIsKept" classname="io.github.karlagathon.signumpdf.ScanAdjustTest" time="0.0"/>
   <testcase name="contrastPivotsOnMidGrey" classname="io.github.karlagathon.signumpdf.ScanAdjustTest" time="0.0"/>
   <testcase name="binaryDetection" classname="io.github.karlagathon.signumpdf.ScanAdjustTest" time="0.0"/>

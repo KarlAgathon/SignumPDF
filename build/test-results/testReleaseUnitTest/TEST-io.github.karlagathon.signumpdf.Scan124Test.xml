@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="io.github.karlagathon.signumpdf.Scan124Test" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-12-15T00:51:56" hostname="ADIHP" time="0.017">
+<testsuite name="io.github.karlagathon.signumpdf.Scan124Test" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-12-15T00:36:13" hostname="ADIHP" time="0.018">
   <properties/>
-  <testcase name="photoStretchesAFlatImage" classname="io.github.karlagathon.signumpdf.Scan124Test" time="0.0"/>
+  <testcase name="photoStretchesAFlatImage" classname="io.github.karlagathon.signumpdf.Scan124Test" time="0.001"/>
   <testcase name="realSizeCardOnA4IsPrintedOneToOne" classname="io.github.karlagathon.signumpdf.Scan124Test" time="0.016"/>
   <testcase name="everyNewLookKeepsPaperWhiteAndInkDark" classname="io.github.karlagathon.signumpdf.Scan124Test" time="0.001"/>
   <testcase name="strengthBlendsWithThePhoto" classname="io.github.karlagathon.signumpdf.Scan124Test" time="0.0"/>

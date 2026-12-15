@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="io.github.karlagathon.signumpdf.ShapeMathTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-12-15T00:52:08" hostname="ADIHP" time="0.0">
+<testsuite name="io.github.karlagathon.signumpdf.ShapeMathTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-12-15T00:36:25" hostname="ADIHP" time="0.0">
   <properties/>
   <testcase name="arrowFlipsDirection" classname="io.github.karlagathon.signumpdf.ShapeMathTest" time="0.0"/>
   <testcase name="triangleFlipsUpsideDown" classname="io.github.karlagathon.signumpdf.ShapeMathTest" time="0.0"/>

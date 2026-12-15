@@ -1,0 +1,8 @@
+INSTRUMENTATION_STATUS: class=io.github.karlagathon.signumpdf.DeviceSmokeTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=67
+INSTRUMENTATION_STATUS: stream=
+io.github.karlagathon.signumpdf.DeviceSmokeTest:
+INSTRUMENTATION_STATUS: test=a_homeDarkAndLight
+INSTRUMENTATION_STATUS_CODE: 1
