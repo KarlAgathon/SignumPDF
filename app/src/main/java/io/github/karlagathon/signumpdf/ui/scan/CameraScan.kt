@@ -238,10 +238,12 @@ internal fun CameraScan(
 
     var nextPageInView by remember { mutableStateOf(false) }
     var duplicatePage by remember { mutableStateOf(0) }
+    // 15.12.2026 (owner, vs Adobe Scan: "Signum okine prebrzo, prije nego uhvati uglove"): the outline must hold
+    // still a little longer (~0.6 s, 4 frames) and within a tighter shift before the automatic shot
     val docGate = remember { io.github.karlagathon.signumpdf.scan.SteadyGate(
-        tolerance = Prefs.scanShakeTolerance, holdMs = 220L, minFrames = 2) }
-    val continuousGate = remember { io.github.karlagathon.signumpdf.scan.SteadyGate(.028f, 260L, 2) }
-    val idGate = remember { io.github.karlagathon.signumpdf.scan.SteadyGate(.028f, 220L, 2) }
+        tolerance = minOf(Prefs.scanShakeTolerance, 0.03f), holdMs = 600L, minFrames = 4) }
+    val continuousGate = remember { io.github.karlagathon.signumpdf.scan.SteadyGate(.022f, 650L, 4) }
+    val idGate = remember { io.github.karlagathon.signumpdf.scan.SteadyGate(.022f, 550L, 3) }
     fun gateFor(k: ScanKind) = if (k.idDocument) idGate else if (continuousNow.value && !Prefs.scanShakeTolerant) continuousGate else docGate
     var searchingSince by remember { mutableStateOf(0L) }
     // 1.3.7 beta.2 (owner 14.12.2026, scan speed): time since the outline became steady, and "card too small"
