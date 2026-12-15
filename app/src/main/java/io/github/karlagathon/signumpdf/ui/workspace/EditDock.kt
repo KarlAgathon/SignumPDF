@@ -362,7 +362,8 @@ private fun SignatureChoice(st: WsState) {
     Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 12.dp, vertical = 3.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         mine.forEach { sig ->
-            val bmp by produceState<android.graphics.Bitmap?>(null, sig.id) { value = withContext(Dispatchers.IO) { SignatureVault.loadBitmap(sig.id) } }
+            var bmp by remember(sig.id) { mutableStateOf<android.graphics.Bitmap?>(null) }
+            LaunchedEffect(sig.id) { bmp = withContext(Dispatchers.IO) { SignatureVault.loadBitmap(sig.id) } }
             Box(Modifier.size(width = 84.dp, height = 56.dp).clip(RoundedCornerShape(13.dp)).background(Color(0xFFF4F2ED))
                 .then(if (sig.isDefault) Modifier.border(2.dp, MkGold, RoundedCornerShape(13.dp)) else Modifier)
                 .clickable(role = Role.Button) {
@@ -396,9 +397,8 @@ private fun StampChoice(st: WsState, actions: DocActions) {
     Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 12.dp, vertical = 3.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         choices.forEach { sp ->
-            val img by produceState<androidx.compose.ui.graphics.ImageBitmap?>(null, sp) {
-                value = withContext(Dispatchers.Default) { runCatching { Stamps.bitmap(sp).asImageBitmap() }.getOrNull() }
-            }
+            var img by remember(sp) { mutableStateOf<androidx.compose.ui.graphics.ImageBitmap?>(null) }
+            LaunchedEffect(sp) { img = withContext(Dispatchers.Default) { runCatching { Stamps.bitmap(sp).asImageBitmap() }.getOrNull() } }
             Box(Modifier.size(width = 88.dp, height = 56.dp).clip(RoundedCornerShape(12.dp)).background(Color(0xFFF4F2ED))
                 .clickable(role = Role.Button) {
                     val spec = if (withDate && !sp.round && !sp.text.contains('\n')) sp.copy(text = sp.text + "\n" + date) else sp
