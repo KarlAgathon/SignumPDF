@@ -197,7 +197,7 @@ private fun preferDetected(file: File, choice: io.github.karlagathon.signumpdf.s
         val cutLive = io.github.karlagathon.signumpdf.scan.CropCheck.sidesCuttingPrint(px, w, h, live)
         if (cutPhoto > 0 && cutLive == 0) choice else {
             Diagnostics.mark("CROP_PHOTO_OUTLINE_PREFERRED")
-            cd.Result(photo, false, "capture")
+            io.github.karlagathon.signumpdf.scan.CropDecision.Result(photo, false, "capture")
         }
     } finally { small.recycle() }
 }.getOrDefault(choice)
