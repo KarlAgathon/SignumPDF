@@ -1,4 +1,4 @@
-SIGNUM PDF 1.3.7 • build 118
+SIGNUM PDF 1.3.7 • build 119
 
 - [NEW] Editing redone: one floating tool card at the bottom – Text, Insert, Fill in, Draw, Shapes, Eraser.
 - [NEW] No more Done button: tap beside the text to finish, tap an empty spot for the next text.

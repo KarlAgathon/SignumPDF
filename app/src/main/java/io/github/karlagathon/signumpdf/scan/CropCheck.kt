@@ -13,8 +13,8 @@ import kotlin.math.hypot
  * at least [MIN_CHANGES] changes. Pure pixel arithmetic (no Android), so it is tested on the JVM.
  */
 object CropCheck {
-    const val MIN_CHANGES = 6
-    private const val SAMPLES = 240
+    const val MIN_CHANGES = 4
+    private const val SAMPLES = 400
 
     /** number of sides (0..4) of [quad] (normalized TL, TR, BR, BL on the [w]×[h] picture) that cut through print */
     fun sidesCuttingPrint(px: IntArray, w: Int, h: Int, quad: FloatArray): Int {
@@ -53,12 +53,12 @@ object CropCheck {
         if (n < SAMPLES / 2) return 0
         var lo = 255; var hi = 0
         for (i in 0 until n) { if (lum[i] < lo) lo = lum[i]; if (lum[i] > hi) hi = lum[i] }
-        if (hi - lo < 70) return 0
+        if (hi - lo < 40) return 0
         val t = (lo + hi) / 2
         var state = 0; var count = 0
         for (i in 0 until n) {
             val v = lum[i]
-            val now = if (v < t - 18) -1 else if (v > t + 18) 1 else state
+            val now = if (v < t - 10) -1 else if (v > t + 10) 1 else state
             if (state != 0 && now != state) count++
             state = now
         }

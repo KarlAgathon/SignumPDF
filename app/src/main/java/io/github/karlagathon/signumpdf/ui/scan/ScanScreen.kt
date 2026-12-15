@@ -179,6 +179,30 @@ private fun trimBackground(file: File, crop: FloatArray): FloatArray = runCatchi
 }.getOrDefault(crop)
 
 /**
+ * 15.12.2026 (owner, 2nd report: "Auto-detect edges finds it, the automatic crop does not"): when the photo's own
+ * detection (the same one as the Auto-detect edges button) found a larger outline around the live one, the live
+ * outline was kept (it could have been a table edge or a second sheet). Now the pixels decide: the photo's outline
+ * is taken unless IT cuts through print while the live one does not.
+ */
+private fun preferDetected(file: File, choice: io.github.karlagathon.signumpdf.scan.CropDecision.Result, photo: FloatArray?,
+                           live: FloatArray?): io.github.karlagathon.signumpdf.scan.CropDecision.Result = runCatching {
+    if (photo == null || live == null || choice.source == "capture") return choice
+    val cd = io.github.karlagathon.signumpdf.scan.CropDecision
+    if (cd.area(photo) < cd.area(live) * 1.08f || cd.cornersInside(live, photo, 0.03f) < 3) return choice
+    val small = PdfTools.loadBitmapOriented(file.path, 900) ?: return choice
+    try {
+        val w = small.width; val h = small.height
+        val px = IntArray(w * h).also { small.getPixels(it, 0, w, 0, 0, w, h) }
+        val cutPhoto = io.github.karlagathon.signumpdf.scan.CropCheck.sidesCuttingPrint(px, w, h, photo)
+        val cutLive = io.github.karlagathon.signumpdf.scan.CropCheck.sidesCuttingPrint(px, w, h, live)
+        if (cutPhoto > 0 && cutLive == 0) choice else {
+            Diagnostics.mark("CROP_PHOTO_OUTLINE_PREFERRED")
+            cd.Result(photo, false, "capture")
+        }
+    } finally { small.recycle() }
+}.getOrDefault(choice)
+
+/**
  * 15.12.2026 (owner: the camera showed the whole page, the preview cut into it): a crop whose sides run through
  * print lies inside the page. Then the larger outlines that were seen ([wider], e.g. the live outline) are tried —
  * the first that contains the crop and cuts no print wins; if none does, the whole photo trimmed by PaperBounds is
@@ -233,7 +257,8 @@ private fun finishInBackground(source: File, kind: ScanKind, live: FloatArray, l
                                startFilter: ScanFilter): Triple<FloatArray, ScanFilter, Boolean> {
     val photo = io.github.karlagathon.signumpdf.scan.FairScanModel(App.appCtx).use { detectCapturedPage(source, kind, it) }
     val liveOk = io.github.karlagathon.signumpdf.scan.CaptureEdges.mapLive(source, live, liveAspect)
-    val choice = io.github.karlagathon.signumpdf.scan.CropDecision.decide(photo.corners.takeUnless { photo.ambiguous }, liveOk)
+    val choice = preferDetected(source, io.github.karlagathon.signumpdf.scan.CropDecision.decide(photo.corners.takeUnless { photo.ambiguous }, liveOk),
+        photo.corners, liveOk)
     val fit = choice.corners?.let { io.github.karlagathon.signumpdf.scan.CaptureEdges.fit(source, it) }
     val (crop, cutsPrint) = guardInsidePage(source, trimBackground(source, fit?.corners ?: liveOk ?: live), listOf(liveOk, photo.corners))
     val uncertain = cutsPrint || choice.uncertain || (choice.source == "live" && (fit?.supportedSides ?: 0) < 3)
@@ -1019,7 +1044,7 @@ fun ScanScreen() {
                             io.github.karlagathon.signumpdf.scan.CaptureEdges.mapLive(jpeg, it.corners, it.aspect)
                         }
                         val photoCorners = photo.corners.takeUnless { photo.ambiguous }
-                        val choice = io.github.karlagathon.signumpdf.scan.CropDecision.decide(photoCorners, live)
+                        val choice = preferDetected(jpeg, io.github.karlagathon.signumpdf.scan.CropDecision.decide(photoCorners, live), photo.corners, live)
                         val refined = choice.corners?.let {
                             io.github.karlagathon.signumpdf.scan.CaptureEdges.fit(jpeg, it)
                         }
