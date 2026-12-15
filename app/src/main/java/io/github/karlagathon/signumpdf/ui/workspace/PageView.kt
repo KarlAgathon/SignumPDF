@@ -182,10 +182,13 @@ fun PageView(
     // magnifier ("loupe") above the finger while a selection is dragged, like in other PDF apps
     var loupe by remember { mutableStateOf(androidx.compose.ui.geometry.Offset.Unspecified) }
     val loupeLift = with(LocalDensity.current) { 70.dp.toPx() }
+    // 1.3.9: where the page is on screen. A long press zooms in (smart focus) and the page moves under a finger that
+    // did not move — that layout move must not stretch the selection over the line above (found by the emulator test)
+    val pageRoot = remember { androidx.compose.runtime.mutableStateOf(androidx.compose.ui.geometry.Offset.Zero) }
 
     Box(
         Modifier.requiredSize(widthDp, heightDp).background(if (darkPagesNow()) Color(0xFF141414) else Color.White)
-            .then(if (onPlaced != null) Modifier.onGloballyPositioned { onPlaced(index, it.positionInRoot(), scale) } else Modifier)
+            .onGloballyPositioned { pageRoot.value = it.positionInRoot(); onPlaced?.invoke(index, pageRoot.value, scale) }
             .magnifier(sourceCenter = { loupe }, magnifierCenter = { if (loupe.isSpecified) loupe - androidx.compose.ui.geometry.Offset(0f, loupeLift) else androidx.compose.ui.geometry.Offset.Unspecified },
                 zoom = 1.8f, size = androidx.compose.ui.unit.DpSize(170.dp, 64.dp), cornerRadius = 12.dp)
             .clipToBounds()
@@ -206,10 +209,13 @@ fun PageView(
                     if (!onText) return@awaitEachGesture
                     down.consume()
                     cbState.value.onSelStart(index, x0, y0); loupe = down.position
+                    val startRoot = pageRoot.value + down.position
+                    var fingerMoved = false
                     do {
                         val ev = awaitPointerEvent()
                         val ch = ev.changes.firstOrNull { it.id == down.id } ?: break
-                        if (ch.positionChanged()) { ch.consume(); loupe = ch.position; cbState.value.onSelMove(index, ch.position.x / sNow.value, ch.position.y / sNow.value) }
+                        if (!fingerMoved && (pageRoot.value + ch.position - startRoot).getDistance() > viewConfiguration.touchSlop) fingerMoved = true
+                        if (ch.positionChanged()) { ch.consume(); loupe = ch.position; if (fingerMoved) cbState.value.onSelMove(index, ch.position.x / sNow.value, ch.position.y / sNow.value) }
                     } while (ch.pressed)
                     loupe = androidx.compose.ui.geometry.Offset.Unspecified
                     cbState.value.onSelEnd()
@@ -217,9 +223,16 @@ fun PageView(
             }
             .pointerInput(index, inkMode, selectEnabled) {
                 // long-press starts a text selection, keep the finger down and drag to extend it
+                var startRoot = androidx.compose.ui.geometry.Offset.Zero
+                var fingerMoved = false
                 if (!inkMode && selectEnabled) detectDragGesturesAfterLongPress(
-                    onDragStart = { o -> loupe = o; cbState.value.onSelStart(index, o.x / sNow.value, o.y / sNow.value) },
-                    onDrag = { ch, _ -> ch.consume(); loupe = ch.position; cbState.value.onSelMove(index, ch.position.x / sNow.value, ch.position.y / sNow.value) },
+                    onDragStart = { o -> loupe = o; startRoot = pageRoot.value + o; fingerMoved = false; cbState.value.onSelStart(index, o.x / sNow.value, o.y / sNow.value) },
+                    onDrag = { ch, _ ->
+                        ch.consume(); loupe = ch.position
+                        // only a real finger movement extends the selection (not the page moving under the finger)
+                        if (!fingerMoved && (pageRoot.value + ch.position - startRoot).getDistance() > viewConfiguration.touchSlop) fingerMoved = true
+                        if (fingerMoved) cbState.value.onSelMove(index, ch.position.x / sNow.value, ch.position.y / sNow.value)
+                    },
                     onDragEnd = { loupe = androidx.compose.ui.geometry.Offset.Unspecified; cbState.value.onSelEnd() },
                     onDragCancel = { loupe = androidx.compose.ui.geometry.Offset.Unspecified; cbState.value.onSelEnd() },
                 )

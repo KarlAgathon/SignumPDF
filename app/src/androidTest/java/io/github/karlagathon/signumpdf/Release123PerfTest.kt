@@ -3,6 +3,7 @@ package io.github.karlagathon.signumpdf
 import android.os.Bundle
 import android.os.Debug
 import android.os.SystemClock
+import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onRoot
@@ -81,7 +82,7 @@ class Release123PerfTest {
         report("first_page_ms", tFirst.toString())
         // finger scrolling (10 swipes) and jumping through the whole document in steps of 10 pages
         val ts = SystemClock.elapsedRealtime()
-        repeat(10) { rule.onRoot().performTouchInput { swipeUp(durationMillis = 200) }; rule.waitForIdle() }
+        repeat(10) { rule.onAllNodes(androidx.compose.ui.test.isRoot()).onFirst().performTouchInput { swipeUp(durationMillis = 200) }; rule.waitForIdle() }
         report("scroll_10_swipes_ms", (SystemClock.elapsedRealtime() - ts).toString())
         val tj = SystemClock.elapsedRealtime()
         for (p in 10..119 step 10) { rule.onNode(androidx.compose.ui.test.hasScrollToIndexAction()).performScrollToIndex(p); rule.waitForIdle() }

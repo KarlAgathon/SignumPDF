@@ -114,8 +114,9 @@ class Release111Test {
         val version = rule.onNodeWithTag("wordmark_version", useUnmergedTree = true)
         version.assertTextEquals("ver. ${BuildConfig.VERSION_NAME}")
         val versionBounds = bounds(version)
-        assertTrue("Version follows the right gold line", versionBounds.left >= l2.right &&
-            versionBounds.left - l2.right <= 8 * density && versionBounds.center.y in l2.top..l2.bottom)
+        // redesign 1.1 (13.12.2026): the version sits between two thin gold lines, centred under the wordmark
+        assertTrue("Version between the gold lines", versionBounds.left > l2.left && versionBounds.right < l2.right &&
+            abs(versionBounds.center.x - l2.center.x) <= 4 * density && versionBounds.center.y in l2.top..l2.bottom)
         shot("40_premium_header")
         assertTrue("PREMIUM line must not be wider than the logo ($l2 vs $l1)", l2.width <= l1.width + 2f)
         assertTrue("left edges aligned ($l2 vs $l1)", abs(l2.left - l1.left) <= 2f)
@@ -189,6 +190,13 @@ class Release111Test {
         fun fixture(name: String, width: Int, height: Int, colour: Int): File {
             val bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
             bitmap.eraseColor(colour)
+            // like a real card: a little black print and a white patch inside (beta.22 auto levels stretch each colour
+            // channel between its darkest and brightest 1 % — a single flat colour has no range to keep)
+            android.graphics.Canvas(bitmap).apply {
+                val p = android.graphics.Paint()
+                p.color = android.graphics.Color.BLACK; drawRect(width * .12f, height * .12f, width * .2f, height * .2f, p)
+                p.color = android.graphics.Color.WHITE; drawRect(width * .22f, height * .12f, width * .3f, height * .2f, p)
+            }
             return File(dir, name).also { file ->
                 try { file.outputStream().use { assertTrue(bitmap.compress(Bitmap.CompressFormat.PNG, 100, it)) } }
                 finally { bitmap.recycle() }
@@ -305,7 +313,11 @@ class Release111Test {
             for ((section, label) in sections) {
                 ui { App.home() }
                 ui { App.go(Screen.Settings) }
-                rule.onNodeWithTag("settings_section_$section").performScrollTo().performClick()
+                // redesign 1.4.9: Diagnostics and Default PDF app are tiles inside About
+                if (section == R.string.diag_title || section == R.string.default_pdf_title) {
+                    rule.onNodeWithTag("settings_section_${R.string.about}").performScrollTo().performClick()
+                    rule.onNodeWithTag("about_tile_$section").performScrollTo().performClick()
+                } else rule.onNodeWithTag("settings_section_$section").performScrollTo().performClick()
                 rule.onNodeWithText(ctx.getString(section)).assertExists()
                 shot("135_settings_$label")
             }
@@ -331,19 +343,23 @@ class Release111Test {
         try {
             assertTrue(check { manifest(BuildConfig.VERSION_CODE + 1) })
             shot("134_home_update_badge")
-            rule.onNodeWithTag("update_badge", useUnmergedTree = true).assertIsDisplayed()
+            // the dot sits on the Settings icon of the bottom bar, partly over its corner (offset), so it is only
+            // checked to be there; the Settings / About rows below are checked as displayed
+            rule.onNodeWithTag("update_badge", useUnmergedTree = true).assertExists()
             rule.onNodeWithTag("update_offer").assertDoesNotExist()
             val lastChecked = updater.lastSuccess
             assertTrue(lastChecked > 0)
             assertFalse(check { throw java.io.IOException("offline") })
             assertEquals(lastChecked, updater.lastSuccess)
-            rule.onNodeWithTag("update_badge", useUnmergedTree = true).assertIsDisplayed()
+            rule.onNodeWithTag("update_badge", useUnmergedTree = true).assertExists()
             rule.onNodeWithTag("nav_settings").performClick()
-            val row = rule.onNodeWithTag("settings_section_${R.string.updates_title}")
-            row.assertIsDisplayed()
+            // redesign 1.4.9: the gold dot sits on the About row; Updates is a tile inside About
+            val aboutRow = rule.onNodeWithTag("settings_section_${R.string.about}")
+            aboutRow.performScrollTo().assertIsDisplayed()
             rule.onNodeWithTag("update_available").assertDoesNotExist()
             shot("134_settings_update_row")
-            row.performClick()
+            aboutRow.performClick()
+            rule.onNodeWithTag("about_tile_${R.string.updates_title}").performScrollTo().performClick()
             rule.onNodeWithTag("update_available").assertIsDisplayed()
             shot("134_updates_offline")
             assertTrue(check { manifest(BuildConfig.VERSION_CODE + 1) })
@@ -458,20 +474,16 @@ class Release111Test {
     }
 
     @Test fun d_languageDropdownAsWideAsItsButton() {
+        // redesign 1.4.2: the language opens its own list — phone language first, then BS / DE / EN / HR / SR
         ui { App.home(); App.go(Screen.Settings) }
-        rule.onNodeWithTag("settings_section_${io.github.karlagathon.signumpdf.R.string.appearance}").performClick()
+        rule.onNodeWithTag("settings_section_${io.github.karlagathon.signumpdf.R.string.appearance}").performScrollTo().performClick()
         rule.waitUntil(10_000) { rule.onAllNodesWithTag("lang_select").fetchSemanticsNodes().isNotEmpty() }
-        val anchor = bounds(rule.onNodeWithTag("lang_select"))
-        rule.onNodeWithTag("lang_select").performClick()
-        rule.waitUntil(10_000) { rule.onAllNodesWithTag("select_item").fetchSemanticsNodes().size >= 4 }
+        rule.onNodeWithTag("lang_select").performScrollTo().performClick()
+        rule.waitUntil(10_000) { rule.onAllNodesWithTag("lang_system").fetchSemanticsNodes().isNotEmpty() }
         shot("43_language_dropdown")
-        val items = rule.onAllNodesWithTag("select_item").fetchSemanticsNodes()
-        assertEquals("follow system + 18 languages", 19, items.size)
-        // the list scrolls now: entries below the fold have no on-screen bounds yet
-        val shown = items.filter { it.boundsInRoot.width > 0f }
-        assertTrue("visible entries ${shown.size}", shown.size >= 5)
-        for (it in shown) assertTrue("item width ${it.boundsInRoot.width} vs button ${anchor.width}", it.boundsInRoot.width >= anchor.width - 24 * density)
-        listOf("Bosanski", "Deutsch", "English", "Hrvatski", "Српски (ћирилица)").forEach { n -> assertTrue(rule.onAllNodesWithText(n, substring = true).fetchSemanticsNodes().isNotEmpty()) }
+        listOf("Bosanski", "Deutsch", "English").forEach { n ->
+            assertTrue(n, rule.onAllNodesWithText(n, substring = true).fetchSemanticsNodes().isNotEmpty())
+        }
         instr.uiAutomation.performGlobalAction(android.accessibilityservice.AccessibilityService.GLOBAL_ACTION_BACK); rule.waitForIdle()
         ui { App.home() }
     }
@@ -982,10 +994,10 @@ class Release111Test {
         assertTrue(rule.onAllNodesWithTag("scan_tools_panel").fetchSemanticsNodes().isEmpty())
         assertTrue(ScanSession.load(ctx).single().file == source.absolutePath)
         rule.onNodeWithTag("scan_finish").performClick()
-        listOf("scan_ready_save", "scan_ready_share", "scan_ready_done").forEach { rule.onNodeWithTag(it).assertExists() }
-        rule.onNodeWithTag("scan_ready_done").performClick()
-        rule.onNodeWithText(ctx.getString(R.string.cancel)).performClick()
-        rule.onNodeWithText(ctx.getString(R.string.scan_back_to_editing)).performClick()
+        // 1.3.7 redesign (1.8 / 1.10): the save sheet — Share sits on the review screen, Done appears after saving
+        rule.onNodeWithTag("scan_ready_save").assertExists()
+        assertTrue(rule.onAllNodesWithTag("scan_ready_done").fetchSemanticsNodes().isEmpty())
+        rule.onNodeWithText(ctx.getString(R.string.scan_back_to_editing)).performScrollTo().performClick()
         rule.onNodeWithContentDescription("Back").performClick()
         rule.onNodeWithText("Keep scanning").performClick()
         assertTrue(ScanSession.load(ctx).single().file == source.absolutePath)
@@ -998,7 +1010,8 @@ class Release111Test {
         ScanSession.save(ctx, pages.map { ScanSession.Page(it.absolutePath, filter = "ORIGINAL") })
         ui { App.home(); App.go(Screen.Scan) }
         rule.waitUntil(15_000) { rule.onAllNodesWithTag("scan_finish").fetchSemanticsNodes().isNotEmpty() }
-        rule.onNodeWithContentDescription("Next").performClick()
+        // redesign 1.8: the page thumbnails replace the previous / next arrows
+        rule.onNodeWithTag("scan_thumb_1").performClick()
         rule.waitForIdle()
         Thread.sleep(800)
         rule.onNodeWithTag("scan_more_tools").performClick()

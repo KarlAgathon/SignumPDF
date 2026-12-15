@@ -2,6 +2,7 @@ package io.github.karlagathon.signumpdf
 
 import android.graphics.Bitmap
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -110,7 +111,7 @@ class Release123FormTest {
         val p = node.positionInRoot
         val at = Offset(p.x + x * s, p.y + (841.89f - yPdf) * s)
         android.util.Log.d("SIGNUM_TAP", "test tap pdf=$x,$yPdf page=$n bounds=${node.boundsInRoot} pos=$p size=${node.size} -> $at")
-        rule.onRoot().performTouchInput { click(at) }
+        rule.onAllNodes(androidx.compose.ui.test.isRoot()).onFirst().performTouchInput { click(at) }
         // let the double-tap timeout pass on the test clock: the tap is delivered as a single tap, and the next one
         // is not taken as the second half of a double tap
         rule.mainClock.advanceTimeBy(500)

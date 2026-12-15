@@ -38,6 +38,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.magnifier
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.gestures.detectTransformGestures
@@ -1610,7 +1611,7 @@ fun ScanScreen() {
                     val ok = idle && (tab != 2 || page.back != null)
                     Box(Modifier.weight(1f).heightIn(min = 40.dp).clip(RoundedCornerShape(12.dp))
                         .background(if (on) Color.White else Color.Transparent)
-                        .clickable(enabled = ok) { cardTab = tab }.testTag("scan_id_tab_$tab"), contentAlignment = Alignment.Center) {
+                        .selectable(selected = on, enabled = ok, role = androidx.compose.ui.semantics.Role.Tab) { cardTab = tab }.testTag("scan_id_tab_$tab"), contentAlignment = Alignment.Center) {
                         Text(stringResource(text), color = if (on) Color(0xFF111111) else if (ok) colors.text else colors.muted,
                             fontSize = 14.sp, fontWeight = if (on) androidx.compose.ui.text.font.FontWeight.SemiBold else null, maxLines = 1,
                             overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)

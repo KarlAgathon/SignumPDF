@@ -11,6 +11,7 @@ import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.pinch
@@ -221,8 +222,9 @@ class InteractionTest {
         longPressDrag(Offset(90f * k, lineY(2) * k), Offset(90f * k, lineY(2) * k))
         waitMenu()
         val before = s.current.rev.name
-        rule.onNodeWithTag("palette_more").performClick()
-        rule.onNodeWithText("Erase").performClick()
+        // Uredi v2: the tiles scroll left/right — bring each one into view before tapping it
+        rule.onNodeWithTag("palette_more").performScrollTo().performClick()
+        rule.onNodeWithText("Erase").performScrollTo().performClick()
         waitRev(id, before)
         val t = PdfEngine.withDoc(s.current.rev) { PDFTextStripper().getText(it) }
         assertFalse(t, t.contains("Editable")); assertTrue(t, t.contains("third line"))
@@ -291,6 +293,7 @@ class InteractionTest {
             // every action is at least 48 dp
             val min = 48f * ctx.resources.displayMetrics.density - 1f
             listOf("palette_copy", "palette_highlight", "palette_more", "palette_handle", "palette_hide").forEach { tag ->
+                runCatching { rule.onNodeWithTag(tag).performScrollTo() }
                 val r = rule.onNodeWithTag(tag).fetchSemanticsNode().boundsInRoot
                 assertTrue("$tag is ${r.width} x ${r.height}", r.width >= min && r.height >= min)
             }
@@ -302,7 +305,7 @@ class InteractionTest {
             assertTrue("position stored", io.github.karlagathon.signumpdf.data.Prefs.palettePortrait.isNotEmpty())
             shot("61_palette_moved")
             // Uredi v2: a submenu replaces the tiles; the gold back returns one step
-            rule.onNodeWithTag("palette_more").performClick()
+            rule.onNodeWithTag("palette_more").performScrollTo().performClick()
             rule.onNodeWithText("Erase").assertExists()
             shot("62_palette_submenu")
             rule.onNodeWithTag("mk_back").performClick()

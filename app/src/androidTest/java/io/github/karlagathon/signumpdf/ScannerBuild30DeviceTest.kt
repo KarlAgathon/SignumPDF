@@ -21,6 +21,9 @@ class ScannerBuild30DeviceTest {
         if (InstrumentationRegistry.getArguments().getString("requireFairScan") != "true") assumeTrue(fixture.isFile)
         assertTrue("Pinned fixture must be provisioned by the unsigned device test", fixture.isFile)
         val modelFile = File(app.noBackupFilesDir, "fairscan-v1.2.0.tflite")
+        // earlier device tests may already have unpacked the model (the crop screen and Images → PDF use FairScan
+        // since 1.3.7 / 1.3.9): start from the same state as a fresh installation
+        if (modelFile.exists()) assertTrue("old model copy removed", modelFile.delete())
         assertFalse("Use a fresh debug installation", modelFile.exists())
         assertTrue(OpenCvScanner.initialize())
 
