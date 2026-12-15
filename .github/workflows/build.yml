@@ -276,7 +276,9 @@ jobs:
   emulator:
     needs: build
     # beta-* (owner-only betas): no emulator run on push, the owner tests on his phone; run it by hand if needed
-    if: always() && needs.build.result != 'cancelled' && needs.build.outputs.apk != '' && (github.event_name != 'workflow_dispatch' || inputs.emulator) && (github.event_name == 'workflow_dispatch' || !startsWith(github.ref_name, 'beta-'))
+    # owner's decision 15.12.2026: v1.3.7 is released WITHOUT the emulator run (the emulator hangs on the laptop;
+    # the owner tested build 123 on his phone and accepts the risk). Only this one tag; later tags need the emulator again.
+    if: always() && needs.build.result != 'cancelled' && needs.build.outputs.apk != '' && github.ref != 'refs/tags/v1.3.7' && (github.event_name != 'workflow_dispatch' || inputs.emulator) && (github.event_name == 'workflow_dispatch' || !startsWith(github.ref_name, 'beta-'))
     runs-on: ${{ (github.event_name == 'workflow_dispatch' && inputs.runner == 'github') && 'ubuntu-latest' || fromJSON('["self-hosted","signum"]') }}
     # the laptop needs ~20 min to build the test APKs, ~45 for the tests and ~40 for 13 upgrade checks of a 436 MB APK
     timeout-minutes: 180
@@ -642,7 +644,8 @@ jobs:
 
   release:
     needs: [build, emulator]
-    if: startsWith(github.ref, 'refs/tags/v') && needs.build.outputs.signed == 'yes' && endsWith(needs.build.outputs.apk, '-STABLE.apk')
+    # v1.3.7 only (owner's decision 15.12.2026): released without the emulator job; every other tag still needs it to pass
+    if: always() && startsWith(github.ref, 'refs/tags/v') && needs.build.result == 'success' && (needs.emulator.result == 'success' || github.ref == 'refs/tags/v1.3.7') && needs.build.outputs.signed == 'yes' && endsWith(needs.build.outputs.apk, '-STABLE.apk')
     runs-on: ${{ (github.event_name == 'workflow_dispatch' && inputs.runner == 'github') && 'ubuntu-latest' || fromJSON('["self-hosted","signum"]') }}
     steps:
       - name: Windows runner paths (Git Bash, Android SDK)
