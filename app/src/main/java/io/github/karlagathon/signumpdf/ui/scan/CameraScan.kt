@@ -506,6 +506,8 @@ internal fun CameraScan(
                                 // no search, no outline; the search starts once the picture is calm for two frames
                                 var motionThumb: IntArray? = null
                                 var calmFrames = 0
+                                var noiseFloor = 0.0
+                                var movingSince = 0L
                                 var movingNow = false
                                 var cameraMovingSeen = false
                                 var recentMask: ByteArray? = null
@@ -539,17 +541,34 @@ internal fun CameraScan(
                                         val (upright, uw, uh) = rotate(rgb, w, h, rot)
                                         val gray = QuadDetector.luminance(upright)
                                         run {
+                                            // 15.12.2026 fix (owner: "jasno se vidi a i dalje ne može"): the single-pixel thumbnail
+                                            // saw wood grain and low-light noise as movement and never calmed down. Now: each cell is
+                                            // the average of 16 points, a change of the whole picture's brightness (exposure) is taken
+                                            // out, the limits follow the noise of this scene, and the hold never lasts over 1 s
                                             val tw = 40; val th = 30
                                             val thumb = IntArray(tw * th) { i ->
-                                                val x = (i % tw) * uw / tw; val y = (i / tw) * uh / th
-                                                gray[y * uw + x]
+                                                val cx0 = (i % tw) * uw / tw; val cy0 = (i / tw) * uh / th
+                                                val cw = (uw / tw).coerceAtLeast(1); val ch = (uh / th).coerceAtLeast(1)
+                                                var sum = 0
+                                                for (sy in 0 until 4) for (sx in 0 until 4) {
+                                                    val x = (cx0 + (sx * 2 + 1) * cw / 8).coerceIn(0, uw - 1)
+                                                    val y = (cy0 + (sy * 2 + 1) * ch / 8).coerceIn(0, uh - 1)
+                                                    sum += gray[y * uw + x]
+                                                }
+                                                sum / 16
                                             }
                                             val before = motionThumb
                                             motionThumb = thumb
-                                            val diff = if (before == null || before.size != thumb.size) 0.0
-                                                else thumb.indices.sumOf { kotlin.math.abs(thumb[it] - before[it]) }.toDouble() / thumb.size
-                                            if (diff > 12.0) { movingNow = true; calmFrames = 0 }
-                                            else if (diff < 6.0) { calmFrames++; if (calmFrames >= 2) movingNow = false }
+                                            val diff = if (before == null || before.size != thumb.size) 0.0 else {
+                                                val shift = (thumb.sum() - before.sum()).toDouble() / thumb.size
+                                                thumb.indices.sumOf { kotlin.math.abs(thumb[it] - before[it] - shift) } / thumb.size
+                                            }
+                                            if (diff < maxOf(14.0, noiseFloor * 3.0)) noiseFloor = (if (noiseFloor <= 0.0) diff else noiseFloor * 0.85 + diff * 0.15).coerceAtMost(12.0)
+                                            val moveLimit = maxOf(14.0, noiseFloor * 3.0)
+                                            val calmLimit = maxOf(7.0, noiseFloor * 1.8 + 2.0)
+                                            if (diff > moveLimit) { if (!movingNow) movingSince = now0; movingNow = true; calmFrames = 0 }
+                                            else if (diff < calmLimit) { calmFrames++; if (calmFrames >= 2) movingNow = false }
+                                            if (movingNow && now0 - movingSince > 1000) movingNow = false
                                         }
                                         if (movingNow) {
                                             if (!cameraMovingSeen) { cameraMovingSeen = true; Diagnostics.scanEvent(Diagnostics.ScanEvent.CAMERA_MOVING_HOLD) }

@@ -178,6 +178,31 @@ private fun trimBackground(file: File, crop: FloatArray): FloatArray = runCatchi
     } finally { small.recycle() }
 }.getOrDefault(crop)
 
+/**
+ * 15.12.2026 (owner: the camera showed the whole page, the preview cut into it): a crop whose sides run through
+ * print lies inside the page. Then the larger outlines that were seen ([wider], e.g. the live outline) are tried —
+ * the first that contains the crop and cuts no print wins; if none does, the whole photo trimmed by PaperBounds is
+ * used. Returns the crop and whether the user should check it.
+ */
+private fun guardInsidePage(file: File, crop: FloatArray, wider: List<FloatArray?>): Pair<FloatArray, Boolean> = runCatching {
+    if (crop.contentEquals(Perspective.FULL)) return crop to false
+    val small = PdfTools.loadBitmapOriented(file.path, 900) ?: return crop to false
+    try {
+        val w = small.width; val h = small.height
+        val px = IntArray(w * h).also { small.getPixels(it, 0, w, 0, 0, w, h) }
+        if (io.github.karlagathon.signumpdf.scan.CropCheck.sidesCuttingPrint(px, w, h, crop) == 0) return crop to false
+        Diagnostics.mark("CROP_CUTS_PRINT")
+        val area = io.github.karlagathon.signumpdf.scan.CropDecision.area(crop)
+        wider.filterNotNull().filter { CropGeometry.valid(it) && io.github.karlagathon.signumpdf.scan.CropDecision.area(it) > area * 1.1f &&
+            io.github.karlagathon.signumpdf.scan.CropDecision.cornersInside(crop, it, 0.03f) >= 3 }
+            .firstOrNull { io.github.karlagathon.signumpdf.scan.CropCheck.sidesCuttingPrint(px, w, h, it) == 0 }
+            ?.let { Diagnostics.mark("CROP_WIDENED_TO_PAGE"); return it to false }
+        val whole = trimBackground(file, Perspective.FULL.copyOf().let { CropGeometry.expand(it, 0.98f) })
+        Diagnostics.mark("CROP_WHOLE_PHOTO")
+        whole to true
+    } finally { small.recycle() }
+}.getOrDefault(crop to false)
+
 private fun logAutoLook(scope: kotlinx.coroutines.CoroutineScope, page: ScanPage) {
     if (page.filter != ScanFilter.AUTO) return
     scope.launch(Dispatchers.Default) {
@@ -210,8 +235,8 @@ private fun finishInBackground(source: File, kind: ScanKind, live: FloatArray, l
     val liveOk = io.github.karlagathon.signumpdf.scan.CaptureEdges.mapLive(source, live, liveAspect)
     val choice = io.github.karlagathon.signumpdf.scan.CropDecision.decide(photo.corners.takeUnless { photo.ambiguous }, liveOk)
     val fit = choice.corners?.let { io.github.karlagathon.signumpdf.scan.CaptureEdges.fit(source, it) }
-    val crop = trimBackground(source, fit?.corners ?: liveOk ?: live)
-    val uncertain = choice.uncertain || (choice.source == "live" && (fit?.supportedSides ?: 0) < 3)
+    val (crop, cutsPrint) = guardInsidePage(source, trimBackground(source, fit?.corners ?: liveOk ?: live), listOf(liveOk, photo.corners))
+    val uncertain = cutsPrint || choice.uncertain || (choice.source == "live" && (fit?.supportedSides ?: 0) < 3)
     val bwStart = startFilter == ScanFilter.DOCUMENT_BW || startFilter == ScanFilter.DOCUMENT_BW_EXPLICIT ||
         startFilter == ScanFilter.DOCUMENT_CLEAN || startFilter == ScanFilter.BW
     val small = PdfTools.loadBitmapOriented(source.path, 640) ?: return Triple(crop, startFilter, uncertain)
@@ -1063,7 +1088,10 @@ fun ScanScreen() {
                     val accepted = withContext(Dispatchers.IO) {
                         val refined = reviewedCrop ?: cropChoice.corners?.let { edges ->
                             if (kind.idDocument || kind == ScanKind.BUSINESS) CropGeometry.expand(edges, 1.025f)   // beta.22: card edges were cut by a hair
-                            else if (kind == ScanKind.DOCUMENT) trimBackground(jpeg, edges) else edges
+                            else if (kind == ScanKind.DOCUMENT) guardInsidePage(jpeg, trimBackground(jpeg, edges),
+                                listOfNotNull(liveOutline?.let { io.github.karlagathon.signumpdf.scan.CaptureEdges.mapLive(jpeg, it.corners, it.aspect) },
+                                    detection.corners)).first
+                            else edges
                         } ?: Perspective.FULL.copyOf()
                         val source = ScanSession.newFile(ctx, "internal")
                         stagedFile = source
