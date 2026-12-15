@@ -184,7 +184,7 @@ fun HomeScreen() {
 
     fun openRecent(r: RecentDoc, a: HomeAction) {
         val parsed = Uri.parse(r.uri)
-        val uri = if (parsed.scheme == "file") FileIO.shareUri(ctx, java.io.File(parsed.path ?: r.path.orEmpty())) else parsed
+        val uri = if (parsed.scheme == "file") FileIO.openUri(ctx, java.io.File(parsed.path ?: r.path.orEmpty())) else parsed
         if (a == HomeAction.PRINT) QuickPrint.printUri(uri) else afterPick(a, uri)
     }
 

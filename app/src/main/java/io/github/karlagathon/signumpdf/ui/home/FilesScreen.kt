@@ -188,7 +188,7 @@ fun FilesScreen() {
 
     fun open(f: DevFile) {
         val openWorkspace: (io.github.karlagathon.signumpdf.data.DocumentSession) -> Unit = { App.go(Screen.Workspace(it.id, WsMode.EDIT)) }
-        if (f.uri.scheme == "file") App.openDocument(FileIO.shareUri(ctx, File(f.path)), openWorkspace)
+        if (f.uri.scheme == "file") App.openDocument(FileIO.openUri(ctx, File(f.path)), openWorkspace)
         else App.openDocument(f.uri, openWorkspace)
     }
     fun share(list: List<DevFile>) = runCatching {

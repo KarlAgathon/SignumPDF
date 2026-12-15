@@ -1,3 +1,8 @@
+SIGNUM PDF 1.3.10 • build 126
+
+- [FIXED] Tapping a favourite on Home no longer closes the app.
+- [FIXED] PDFs from Documents or Download can be shared from Files again.
+
 SIGNUM PDF 1.3.9 • build 125
 
 - [NEW] Images → PDF finds the document's edges by itself, like the scanner, and puts only the document into the PDF, straightened. Tap a picture (or ✂) to mark the corners yourself.

@@ -169,6 +169,12 @@ object FileIO {
 
     fun shareUri(ctx: Context, file: File): Uri = FileProvider.getUriForFile(ctx, ctx.packageName + ".files", file)
 
+    /**
+     * 1.3.10 (crash 15.12.2026: tapping a favourite on Home): a PDF anywhere on the phone (Documents, Download …)
+     * is opened by Signum itself through its own file: URI when no FileProvider root covers it — never a crash.
+     */
+    fun openUri(ctx: Context, file: File): Uri = runCatching { shareUri(ctx, file) }.getOrElse { Uri.fromFile(file) }
+
     fun stageForShare(ctx: Context, src: File, name: String): File {
         val dir = File(ctx.cacheDir, "share/${java.util.UUID.randomUUID()}").apply { check(mkdirs()) }
         val out = File(dir, sanitize(name))
