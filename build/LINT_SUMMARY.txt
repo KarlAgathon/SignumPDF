@@ -1,0 +1,5 @@
+   https://developer.android.com/develop/ui/views/launch/shortcuts/managing-shortcuts
+
+2 errors, 471 warnings
+      1 C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\java\io\github\karlagathon\signumpdf\ui\workspace\EditDock.kt:365: Error: produceState calls should assign value inside the producer lambda [ProduceStateDoesNotAssignValue from androidx.compose.runtime]
+      1 C:\actions-runner\actions-runner\_work\SignumPDF\SignumPDF\app\src\main\java\io\github\karlagathon\signumpdf\ui\workspace\EditDock.kt:399: Error: produceState calls should assign value inside the producer lambda [ProduceStateDoesNotAssignValue from androidx.compose.runtime]
