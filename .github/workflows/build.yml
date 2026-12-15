@@ -663,14 +663,15 @@ jobs:
           name: signum-pdf-${{ github.run_number }}
           path: dist
       - uses: actions/download-artifact@v4
+        if: needs.emulator.result == 'success'
         with:
           name: signum-pdf-emulator-${{ github.run_number }}
           path: emu-out
       - name: Package screenshots
-        if: runner.os == 'Linux'
+        if: runner.os == 'Linux' && needs.emulator.result == 'success'
         run: cd emu-out && zip -qr ../dist/SCREENSHOTS.zip screenshots || true
       - name: Package screenshots (Windows)
-        if: runner.os == 'Windows'
+        if: runner.os == 'Windows' && needs.emulator.result == 'success'
         shell: powershell -NoProfile -ExecutionPolicy Bypass -Command "& '{0}'"
         run: Compress-Archive -Force -Path emu-out/screenshots -DestinationPath dist/SCREENSHOTS.zip
       - uses: softprops/action-gh-release@v2
