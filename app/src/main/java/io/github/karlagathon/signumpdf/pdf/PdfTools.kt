@@ -234,6 +234,43 @@ object PdfTools {
         }
     }
 
+    /**
+     * 1.3.8 (user feedback 15.12.2026, Images → PDF): how a picture sits on the chosen page. The picture is never
+     * stretched or deformed — its proportions always stay as they are.
+     * REAL = its real size from the resolution stored in the image (300 DPI when the image has none), made smaller only
+     * when it would not fit; FIT = as large as fits inside the margins; EDGE = as large as fits, without margins.
+     */
+    enum class ImageScale { REAL, FIT, EDGE }
+
+    /** dots per inch stored in the image; 300 when missing or a meaningless default (phones write 72) */
+    fun imageDpi(f: File): Float = runCatching {
+        val e = androidx.exifinterface.media.ExifInterface(f.absolutePath)
+        val x = e.getAttributeDouble(androidx.exifinterface.media.ExifInterface.TAG_X_RESOLUTION, 0.0)
+        val unit = e.getAttributeInt(androidx.exifinterface.media.ExifInterface.TAG_RESOLUTION_UNIT, 2)
+        val dpi = if (unit == 3) x * 2.54 else x
+        if (dpi in 100.0..1200.0) dpi.toFloat() else 300f
+    }.getOrDefault(300f)
+
+    fun imagesToPdf(images: List<File>, out: File, layout: PageLayout, scale: ImageScale, quality: Float, progress: (Int) -> Unit = {}) {
+        val lay = layout.copy(marginPt = if (scale == ImageScale.EDGE) 0f else layout.marginPt)
+        PDDocument().use { d ->
+            images.forEachIndexed { i, f ->
+                val b = loadBitmapOriented(f.absolutePath, 3000) ?: error("unreadable image ${i + 1}")
+                // the bitmap may be reduced on loading: the real size follows the original pixel count
+                val origW = runCatching {
+                    val o = android.graphics.BitmapFactory.Options().apply { inJustDecodeBounds = true }
+                    android.graphics.BitmapFactory.decodeFile(f.absolutePath, o); max(o.outWidth, o.outHeight)
+                }.getOrDefault(0).takeIf { it > 0 } ?: max(b.width, b.height)
+                val img = if (b.hasAlpha() && f.name.endsWith(".png", true)) LosslessFactory.createFromImage(d, b) else JPEGFactory.createFromImage(d, b, quality)
+                val maxScale = if (scale == ImageScale.REAL) 72f / imageDpi(f) * origW / max(b.width, b.height) else Float.MAX_VALUE
+                addImagePage(d, img, b.width, b.height, lay, maxScale)
+                b.recycle()
+                progress(i + 1)
+            }
+            PdfEngine.saveVerified(d, out, images.size)
+        }
+    }
+
     /** 1.2.4 (owner request): paper size, orientation and margin of scanned pages in the PDF */
     private const val MM = 72f / 25.4f
     /** paper sizes in points (portrait); ID_CARD = ISO/IEC 7810 ID-1, PASSPORT = ID-3 */
@@ -345,7 +382,8 @@ object PdfTools {
         }
     }
 
-    private fun addImagePage(document: PDDocument, image: PDImageXObject, width: Int, height: Int, layout: PageLayout) {
+    private fun addImagePage(document: PDDocument, image: PDImageXObject, width: Int, height: Int, layout: PageLayout,
+                             maxScale: Float = Float.MAX_VALUE) {
         val size = pageBox(layout, width, height)
         val page = PDPage(size)
         document.addPage(page)
@@ -356,6 +394,8 @@ object PdfTools {
             val real = max(layout.realSize.w, layout.realSize.h) / max(width, height)
             if (real < scale) scale = real
         }
+        // 1.3.8: real size from the image's resolution — never larger than the page allows
+        if (maxScale < scale) scale = maxScale
         val w = width * scale; val h = height * scale
         PDPageContentStream(document, page).use { it.drawImage(image, (size.width - w) / 2, (size.height - h) / 2, w, h) }
     }

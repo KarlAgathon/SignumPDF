@@ -1874,4 +1874,15 @@
     <string name="trash_empty_title">¿Vaciar la papelera?</string>
     <string name="trash_empty_text">Archivos que se eliminarán para siempre: %1$d. No se puede deshacer.</string>
     <string name="trash_delete_doc">Eliminar documento</string>
+    <string name="img_paper">Tamaño de papel</string>
+    <string name="img_paper_photo">Como la foto</string>
+    <string name="img_paper_photo_hint">Cada página toma exactamente la forma de su imagen, sin borde blanco.</string>
+    <string name="img_scale">Tamaño en la página</string>
+    <string name="img_scale_real">Tamaño real</string>
+    <string name="img_scale_fit">Ajustar a la página</string>
+    <string name="img_scale_edge">Sin márgenes</string>
+    <string name="img_scale_real_hint">El documento conserva su tamaño real (según la resolución de la imagen, 300 DPI si no la tiene): ideal para recibos de pago, tiques y formularios. Solo se reduce si no cabe.</string>
+    <string name="img_scale_fit_hint">La imagen se amplía o reduce lo que quepa dentro de los márgenes: nunca se estira, las proporciones se mantienen.</string>
+    <string name="img_scale_edge_hint">Lo más grande posible hasta el borde del papel, con las mismas proporciones: para carteles y fotos a página completa.</string>
+    <string name="img_preview_size">Imagen de %1$d × %2$d mm en una página de %3$d × %4$d mm</string>
 </resources>

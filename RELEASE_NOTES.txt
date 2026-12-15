@@ -5,6 +5,8 @@ SIGNUM PDF 1.3.8 • build 124
 - [NEW] Trash: deleted PDFs go to the Trash in Files, can be restored for 30 days and are then deleted by themselves.
 - [NEW] Delete is also in Recents on Home and in the document's More menu; right after deleting, "Undo" brings the file back.
 - [NEW] The Smart Fill card can be hidden too while you check the form.
+- [NEW] Images → PDF: paper A4, A5, A3, Letter or like the photo, portrait or landscape, and a live preview of the page.
+- [FIXED] Images → PDF no longer blows a payment slip or form up over the whole page: "Real size" keeps the document's own size; "Fit to page" and "Without margins" are there when you want it bigger. Pictures are never stretched.
 
 SIGNUM PDF 1.3.7 • build 123
 

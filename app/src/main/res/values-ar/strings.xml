@@ -1874,4 +1874,15 @@
     <string name="trash_empty_title">إفراغ المهملات؟</string>
     <string name="trash_empty_text">ملفات ستُحذف نهائيًا: %1$d. لا يمكن التراجع عن ذلك.</string>
     <string name="trash_delete_doc">حذف المستند</string>
+    <string name="img_paper">حجم الورق</string>
+    <string name="img_paper_photo">مثل الصورة</string>
+    <string name="img_paper_photo_hint">تأخذ كل صفحة شكل صورتها تمامًا، دون حافة بيضاء.</string>
+    <string name="img_scale">الحجم على الصفحة</string>
+    <string name="img_scale_real">الحجم الحقيقي</string>
+    <string name="img_scale_fit">ملاءمة الصفحة</string>
+    <string name="img_scale_edge">بلا هوامش</string>
+    <string name="img_scale_real_hint">يحتفظ المستند بحجمه الحقيقي (حسب دقة الصورة، أو 300 نقطة في البوصة إن لم تكن محفوظة) – مثالي لقسائم الدفع والإيصالات والنماذج. يُصغَّر فقط إذا لم يتسع.</string>
+    <string name="img_scale_fit_hint">تُكبَّر الصورة أو تُصغَّر بقدر ما تتسع داخل الهوامش – دون تمديد، وتبقى النسب كما هي.</string>
+    <string name="img_scale_edge_hint">أكبر ما يمكن حتى حافة الورقة، مع بقاء النسب نفسها – للملصقات والصور بملء الصفحة.</string>
+    <string name="img_preview_size">الصورة %1$d × %2$d مم على صفحة %3$d × %4$d مم</string>
 </resources>

@@ -1874,4 +1874,15 @@
     <string name="trash_empty_title">Tøm papirkurven?</string>
     <string name="trash_empty_text">Filer der slettes for altid: %1$d. Det kan ikke fortrydes.</string>
     <string name="trash_delete_doc">Slet dokument</string>
+    <string name="img_paper">Papirformat</string>
+    <string name="img_paper_photo">Som billedet</string>
+    <string name="img_paper_photo_hint">Hver side får præcis billedets form, uden hvid kant.</string>
+    <string name="img_scale">Størrelse på siden</string>
+    <string name="img_scale_real">Faktisk størrelse</string>
+    <string name="img_scale_fit">Tilpas til siden</string>
+    <string name="img_scale_edge">Uden margen</string>
+    <string name="img_scale_real_hint">Dokumentet beholder sin faktiske størrelse (ud fra billedets opløsning, 300 DPI hvis ingen er gemt) – ideelt til indbetalingskort, kvitteringer og formularer. Det gøres kun mindre, hvis det ikke passer.</string>
+    <string name="img_scale_fit_hint">Billedet gøres så stort, som det kan være inden for margenerne – aldrig strakt, proportionerne bevares.</string>
+    <string name="img_scale_edge_hint">Så stort som muligt helt ud til papirkanten, stadig med samme proportioner – til plakater og helsidesfotos.</string>
+    <string name="img_preview_size">Billede %1$d × %2$d mm på en side på %3$d × %4$d mm</string>
 </resources>

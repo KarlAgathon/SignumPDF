@@ -1874,4 +1874,15 @@
     <string name="trash_empty_title">Opróżnić kosz?</string>
     <string name="trash_empty_text">Pliki usuwane na zawsze: %1$d. Tego nie można cofnąć.</string>
     <string name="trash_delete_doc">Usuń dokument</string>
+    <string name="img_paper">Format papieru</string>
+    <string name="img_paper_photo">Jak zdjęcie</string>
+    <string name="img_paper_photo_hint">Każda strona ma dokładnie kształt swojego zdjęcia, bez białej ramki.</string>
+    <string name="img_scale">Rozmiar na stronie</string>
+    <string name="img_scale_real">Rzeczywisty rozmiar</string>
+    <string name="img_scale_fit">Dopasuj do strony</string>
+    <string name="img_scale_edge">Bez marginesów</string>
+    <string name="img_scale_real_hint">Dokument zachowuje swój rzeczywisty rozmiar (wg rozdzielczości zdjęcia, 300 DPI jeśli jej brak) – idealne do przelewów, paragonów i formularzy. Zmniejsza się go tylko, gdy się nie mieści.</string>
+    <string name="img_scale_fit_hint">Zdjęcie jest tak duże, jak mieści się w marginesach – nigdy nierozciągnięte, proporcje zostają.</string>
+    <string name="img_scale_edge_hint">Jak największe aż do krawędzi papieru, nadal w tych samych proporcjach – do plakatów i zdjęć na całą stronę.</string>
+    <string name="img_preview_size">Zdjęcie %1$d × %2$d mm na stronie %3$d × %4$d mm</string>
 </resources>

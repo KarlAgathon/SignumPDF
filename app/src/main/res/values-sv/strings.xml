@@ -1874,4 +1874,15 @@
     <string name="trash_empty_title">Tömma papperskorgen?</string>
     <string name="trash_empty_text">Filer som raderas för gott: %1$d. Det går inte att ångra.</string>
     <string name="trash_delete_doc">Radera dokument</string>
+    <string name="img_paper">Pappersformat</string>
+    <string name="img_paper_photo">Som bilden</string>
+    <string name="img_paper_photo_hint">Varje sida får exakt bildens form, utan vit kant.</string>
+    <string name="img_scale">Storlek på sidan</string>
+    <string name="img_scale_real">Verklig storlek</string>
+    <string name="img_scale_fit">Anpassa till sidan</string>
+    <string name="img_scale_edge">Utan marginaler</string>
+    <string name="img_scale_real_hint">Dokumentet behåller sin verkliga storlek (från bildens upplösning, 300 DPI om ingen finns) – perfekt för inbetalningskort, kvitton och blanketter. Det förminskas bara om det inte får plats.</string>
+    <string name="img_scale_fit_hint">Bilden görs så stor som får plats inom marginalerna – aldrig utdragen, proportionerna behålls.</string>
+    <string name="img_scale_edge_hint">Så stor som möjligt ända ut till papperskanten, med samma proportioner – för affischer och helsidesfoton.</string>
+    <string name="img_preview_size">Bild %1$d × %2$d mm på en sida %3$d × %4$d mm</string>
 </resources>

@@ -1874,4 +1874,15 @@
     <string name="trash_empty_title">Izpraznim koš?</string>
     <string name="trash_empty_text">Trajno izbrisanih datotek: %1$d. Tega ni mogoče razveljaviti.</string>
     <string name="trash_delete_doc">Izbriši dokument</string>
+    <string name="img_paper">Format papirja</string>
+    <string name="img_paper_photo">Kot fotografija</string>
+    <string name="img_paper_photo_hint">Vsaka stran dobi točno obliko svoje slike, brez belega roba.</string>
+    <string name="img_scale">Velikost na strani</string>
+    <string name="img_scale_real">Prava velikost</string>
+    <string name="img_scale_fit">Prilagodi strani</string>
+    <string name="img_scale_edge">Brez robov</string>
+    <string name="img_scale_real_hint">Dokument ohrani svojo pravo velikost (po ločljivosti slike, 300 DPI, če je ni) – idealno za položnice, račune in obrazce. Pomanjša se le, če ne gre na stran.</string>
+    <string name="img_scale_fit_hint">Slika se poveča ali pomanjša, kolikor gre znotraj robov – nikoli raztegnjena, razmerja ostanejo enaka.</string>
+    <string name="img_scale_edge_hint">Čim večja do roba papirja, še vedno v enakih razmerjih – za plakate in fotografije čez vso stran.</string>
+    <string name="img_preview_size">Slika %1$d × %2$d mm na strani %3$d × %4$d mm</string>
 </resources>

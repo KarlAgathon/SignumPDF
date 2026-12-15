@@ -1874,4 +1874,15 @@
     <string name="trash_empty_title">Tyhjennetäänkö roskakori?</string>
     <string name="trash_empty_text">Pysyvästi poistettavia tiedostoja: %1$d. Tätä ei voi kumota.</string>
     <string name="trash_delete_doc">Poista asiakirja</string>
+    <string name="img_paper">Paperikoko</string>
+    <string name="img_paper_photo">Kuin kuva</string>
+    <string name="img_paper_photo_hint">Jokainen sivu saa täsmälleen kuvansa muodon, ilman valkoista reunaa.</string>
+    <string name="img_scale">Koko sivulla</string>
+    <string name="img_scale_real">Todellinen koko</string>
+    <string name="img_scale_fit">Sovita sivulle</string>
+    <string name="img_scale_edge">Ilman marginaaleja</string>
+    <string name="img_scale_real_hint">Asiakirja säilyttää todellisen kokonsa (kuvan tarkkuuden mukaan, 300 DPI jos sitä ei ole tallennettu) – sopii maksulomakkeille, kuiteille ja lomakkeille. Sitä pienennetään vain, jos se ei mahdu.</string>
+    <string name="img_scale_fit_hint">Kuva tehdään niin suureksi kuin marginaalien sisään mahtuu – sitä ei koskaan venytetä, mittasuhteet pysyvät.</string>
+    <string name="img_scale_edge_hint">Mahdollisimman suuri paperin reunaan asti, samoin mittasuhtein – julisteille ja koko sivun kuville.</string>
+    <string name="img_preview_size">Kuva %1$d × %2$d mm sivulla %3$d × %4$d mm</string>
 </resources>

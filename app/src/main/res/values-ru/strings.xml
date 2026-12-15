@@ -1874,4 +1874,15 @@
     <string name="trash_empty_title">Очистить корзину?</string>
     <string name="trash_empty_text">Файлов будет удалено навсегда: %1$d. Это нельзя отменить.</string>
     <string name="trash_delete_doc">Удалить документ</string>
+    <string name="img_paper">Формат бумаги</string>
+    <string name="img_paper_photo">Как фото</string>
+    <string name="img_paper_photo_hint">Каждая страница получает точно форму своего снимка, без белых полей.</string>
+    <string name="img_scale">Размер на странице</string>
+    <string name="img_scale_real">Реальный размер</string>
+    <string name="img_scale_fit">По размеру страницы</string>
+    <string name="img_scale_edge">Без полей</string>
+    <string name="img_scale_real_hint">Документ сохраняет свой реальный размер (по разрешению снимка, 300 DPI, если его нет) – идеально для квитанций, чеков и бланков. Уменьшается, только если не помещается.</string>
+    <string name="img_scale_fit_hint">Снимок увеличивается или уменьшается настолько, насколько помещается в поля, – никогда не растягивается, пропорции сохраняются.</string>
+    <string name="img_scale_edge_hint">Как можно больше, до края бумаги, с теми же пропорциями – для плакатов и фото на всю страницу.</string>
+    <string name="img_preview_size">Снимок %1$d × %2$d мм на странице %3$d × %4$d мм</string>
 </resources>

@@ -1874,4 +1874,15 @@
     <string name="trash_empty_title">Испразнити канту?</string>
     <string name="trash_empty_text">Трајно се брише фајлова: %1$d. Ово се не може поништити.</string>
     <string name="trash_delete_doc">Обриши документ</string>
+    <string name="img_paper">Формат папира</string>
+    <string name="img_paper_photo">Као фотографија</string>
+    <string name="img_paper_photo_hint">Свака страница добија тачно облик своје слике, без бијелог руба.</string>
+    <string name="img_scale">Величина на страници</string>
+    <string name="img_scale_real">Права величина</string>
+    <string name="img_scale_fit">Прилагоди страници</string>
+    <string name="img_scale_edge">Без маргина</string>
+    <string name="img_scale_real_hint">Документ задржава своју праву величину (према резолуцији слике, 300 DPI ако је нема) – идеално за уплатнице, рачуне и обрасце. Смањи се само ако не стане.</string>
+    <string name="img_scale_fit_hint">Слика се увећа или смањи колико стане унутар маргина – никад се не развлачи, пропорције остају исте.</string>
+    <string name="img_scale_edge_hint">Што већа до руба папира, и даље истих пропорција – за плакате и фотографије преко цијеле странице.</string>
+    <string name="img_preview_size">Слика %1$d × %2$d mm на страници %3$d × %4$d mm</string>
 </resources>

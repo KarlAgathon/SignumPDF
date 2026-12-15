@@ -1874,4 +1874,15 @@
     <string name="trash_empty_title">Svuotare il cestino?</string>
     <string name="trash_empty_text">File eliminati per sempre: %1$d. L’operazione non si può annullare.</string>
     <string name="trash_delete_doc">Elimina documento</string>
+    <string name="img_paper">Formato carta</string>
+    <string name="img_paper_photo">Come la foto</string>
+    <string name="img_paper_photo_hint">Ogni pagina prende esattamente la forma della sua immagine, senza bordo bianco.</string>
+    <string name="img_scale">Dimensione sulla pagina</string>
+    <string name="img_scale_real">Dimensione reale</string>
+    <string name="img_scale_fit">Adatta alla pagina</string>
+    <string name="img_scale_edge">Senza margini</string>
+    <string name="img_scale_real_hint">Il documento mantiene la sua dimensione reale (dalla risoluzione dell’immagine, 300 DPI se manca) – ideale per bollettini, ricevute e moduli. Viene rimpicciolito solo se non entra.</string>
+    <string name="img_scale_fit_hint">L’immagine viene ingrandita o ridotta quanto entra nei margini – mai deformata, le proporzioni restano uguali.</string>
+    <string name="img_scale_edge_hint">Il più grande possibile fino al bordo del foglio, con le stesse proporzioni – per poster e foto a tutta pagina.</string>
+    <string name="img_preview_size">Immagine %1$d × %2$d mm su una pagina %3$d × %4$d mm</string>
 </resources>

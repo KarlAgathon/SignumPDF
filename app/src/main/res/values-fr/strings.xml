@@ -1874,4 +1874,15 @@
     <string name="trash_empty_title">Vider la corbeille ?</string>
     <string name="trash_empty_text">Fichiers supprimés définitivement : %1$d. Cette action est irréversible.</string>
     <string name="trash_delete_doc">Supprimer le document</string>
+    <string name="img_paper">Format du papier</string>
+    <string name="img_paper_photo">Comme la photo</string>
+    <string name="img_paper_photo_hint">Chaque page prend exactement la forme de son image, sans bord blanc.</string>
+    <string name="img_scale">Taille sur la page</string>
+    <string name="img_scale_real">Taille réelle</string>
+    <string name="img_scale_fit">Ajuster à la page</string>
+    <string name="img_scale_edge">Sans marges</string>
+    <string name="img_scale_real_hint">Le document garde sa taille réelle (selon la résolution de l’image, 300 DPI si elle n’en a pas) – idéal pour bulletins de paiement, reçus et formulaires. Il n’est réduit que s’il ne tient pas.</string>
+    <string name="img_scale_fit_hint">L’image est agrandie ou réduite autant que les marges le permettent – jamais étirée, ses proportions restent identiques.</string>
+    <string name="img_scale_edge_hint">Aussi grande que possible jusqu’au bord du papier, avec les mêmes proportions – pour affiches et photos pleine page.</string>
+    <string name="img_preview_size">Image %1$d × %2$d mm sur une page %3$d × %4$d mm</string>
 </resources>

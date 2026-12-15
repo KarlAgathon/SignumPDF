@@ -7,6 +7,8 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.foundation.layout.Box
 import androidx.compose.ui.platform.testTag
 import androidx.compose.foundation.border
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.ui.graphics.Color
 import androidx.compose.material.icons.outlined.Description
 import androidx.compose.material.icons.outlined.Slideshow
@@ -453,7 +455,10 @@ fun CreateScreen() {
 fun ImagesToPdfScreen(initial: List<Uri>) {
     val c = LocalSignum.current
     val items = remember { androidx.compose.runtime.mutableStateListOf<Uri>().apply { addAll(initial) } }
-    var a4 by remember { mutableStateOf(true) }
+    // 1.3.8 (user feedback): paper A4/A5/A3/Letter or like the photo, orientation, and how the picture sits on the page
+    var paper by remember { mutableStateOf(PdfTools.Paper.A4) }
+    var orient by remember { mutableStateOf(PdfTools.Orientation.AUTO) }
+    var scaleMode by remember { mutableStateOf(PdfTools.ImageScale.REAL) }
     var quality by remember { mutableStateOf(0.9f) }
     val pick = rememberLauncherForActivityResult(ActivityResultContracts.GetMultipleContents()) { items.addAll(it) }
     ScreenColumn {
@@ -473,10 +478,7 @@ fun ImagesToPdfScreen(initial: List<Uri>) {
                 HorizontalDivider(color = c.separator)
             }
             SectionTitle(stringResource(R.string.options))
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                SButton(stringResource(R.string.page_a4), { a4 = true }, selected = a4)
-                SButton(stringResource(R.string.page_fit_image), { a4 = false }, selected = !a4)
-            }
+            ImagePageOptions(items.firstOrNull(), paper, { paper = it }, orient, { orient = it }, scaleMode, { scaleMode = it })
             Text(stringResource(R.string.jpeg_quality, (quality * 100).roundToInt()), color = c.text2, modifier = Modifier.padding(top = 8.dp))
             androidx.compose.material3.Slider(quality, { quality = it }, valueRange = 0.5f..1f, colors = io.github.karlagathon.signumpdf.ui.workspace.sliderColors())
             Hint(stringResource(R.string.png_alpha_note))
@@ -492,13 +494,103 @@ fun ImagesToPdfScreen(initial: List<Uri>) {
                     }
                     val out = File(App.appCtx.cacheDir, "tmp/images_${System.nanoTime()}.pdf")
                     withContext(Dispatchers.IO) {
-                        PdfTools.imagesToPdf(files, out, a4, quality) { n -> App.busy = App.busy?.copy(fraction = 0.5f + n.toFloat() / (files.size * 2)) }
+                        val photo = paper == PdfTools.Paper.FIT
+                        PdfTools.imagesToPdf(files, out, PdfTools.PageLayout(paper, orient, 24f),
+                            if (photo) PdfTools.ImageScale.EDGE else scaleMode, quality) { n -> App.busy = App.busy?.copy(fraction = 0.5f + n.toFloat() / (files.size * 2)) }
                         files.forEach { it.delete() }
                     }
                     App.openFile(out, App.str(R.string.images_document) + ".pdf") { App.replace(Screen.Workspace(it.id, WsMode.VIEW)) }
                 }
             }, Modifier.fillMaxWidth(), enabled = items.isNotEmpty())
             Spacer(Modifier.height(24.dp))
+        }
+    }
+}
+
+/** what the first picture needs for the preview: its upright size in pixels, its resolution, a small bitmap */
+private class PreviewImage(val w: Int, val h: Int, val dpi: Float, val bmp: android.graphics.Bitmap?)
+
+/**
+ * 1.3.8: paper (A4, A5, A3, Letter, like the photo), orientation (automatic, portrait, landscape) and size on the page
+ * (real size, fit to page, without margins) — with a small live preview of the first page, so the result is seen
+ * before the PDF is made. The picture is never stretched.
+ */
+@Composable
+private fun ImagePageOptions(first: Uri?, paper: PdfTools.Paper, onPaper: (PdfTools.Paper) -> Unit,
+                             orient: PdfTools.Orientation, onOrient: (PdfTools.Orientation) -> Unit,
+                             scale: PdfTools.ImageScale, onScale: (PdfTools.ImageScale) -> Unit) {
+    val c = LocalSignum.current
+    var info by remember(first) { mutableStateOf<PreviewImage?>(null) }
+    androidx.compose.runtime.LaunchedEffect(first) {
+        info = if (first == null) null else withContext(Dispatchers.IO) {
+            runCatching {
+                val cr = App.appCtx.contentResolver
+                val o = android.graphics.BitmapFactory.Options().apply { inJustDecodeBounds = true }
+                cr.openInputStream(first)!!.use { android.graphics.BitmapFactory.decodeStream(it, null, o) }
+                val exif = runCatching { cr.openInputStream(first)!!.use { androidx.exifinterface.media.ExifInterface(it) } }.getOrNull()
+                val turned = exif?.rotationDegrees == 90 || exif?.rotationDegrees == 270
+                val x = exif?.getAttributeDouble(androidx.exifinterface.media.ExifInterface.TAG_X_RESOLUTION, 0.0) ?: 0.0
+                val unit = exif?.getAttributeInt(androidx.exifinterface.media.ExifInterface.TAG_RESOLUTION_UNIT, 2) ?: 2
+                val d = if (unit == 3) x * 2.54 else x
+                val bmp = cr.openInputStream(first)!!.use {
+                    android.graphics.BitmapFactory.decodeStream(it, null, android.graphics.BitmapFactory.Options().apply {
+                        inSampleSize = maxOf(1, maxOf(o.outWidth, o.outHeight) / 600)
+                    })
+                }?.let { b -> if (turned) android.graphics.Bitmap.createBitmap(b, 0, 0, b.width, b.height,
+                    android.graphics.Matrix().apply { postRotate(exif!!.rotationDegrees.toFloat()) }, true) else b }
+                PreviewImage(if (turned) o.outHeight else o.outWidth, if (turned) o.outWidth else o.outHeight,
+                    if (d in 100.0..1200.0) d.toFloat() else 300f, bmp)
+            }.getOrNull()
+        }
+    }
+    @Composable
+    fun <T> chips(options: List<Pair<T, String>>, current: T, tag: String, pick: (T) -> Unit) {
+        Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            options.forEach { (v, label) ->
+                SButton(label, { pick(v) }, Modifier.testTag("${tag}_${v.toString().lowercase()}"), selected = v == current)
+            }
+        }
+    }
+    Text(stringResource(R.string.img_paper), color = c.text2, modifier = Modifier.padding(top = 6.dp, bottom = 4.dp))
+    chips(listOf(PdfTools.Paper.A4 to "A4", PdfTools.Paper.A5 to "A5", PdfTools.Paper.A3 to "A3", PdfTools.Paper.LETTER to "Letter",
+        PdfTools.Paper.FIT to stringResource(R.string.img_paper_photo)), paper, "img_paper", onPaper)
+    val photo = paper == PdfTools.Paper.FIT
+    if (!photo) {
+        Text(stringResource(R.string.scan_layout_orientation), color = c.text2, modifier = Modifier.padding(top = 10.dp, bottom = 4.dp))
+        chips(listOf(PdfTools.Orientation.AUTO to stringResource(R.string.scan_orient_auto),
+            PdfTools.Orientation.PORTRAIT to stringResource(R.string.scan_orient_portrait),
+            PdfTools.Orientation.LANDSCAPE to stringResource(R.string.scan_orient_landscape)), orient, "img_orient", onOrient)
+        Text(stringResource(R.string.img_scale), color = c.text2, modifier = Modifier.padding(top = 10.dp, bottom = 4.dp))
+        chips(listOf(PdfTools.ImageScale.REAL to stringResource(R.string.img_scale_real),
+            PdfTools.ImageScale.FIT to stringResource(R.string.img_scale_fit),
+            PdfTools.ImageScale.EDGE to stringResource(R.string.img_scale_edge)), scale, "img_scale", onScale)
+        Hint(stringResource(when (scale) {
+            PdfTools.ImageScale.REAL -> R.string.img_scale_real_hint
+            PdfTools.ImageScale.FIT -> R.string.img_scale_fit_hint
+            PdfTools.ImageScale.EDGE -> R.string.img_scale_edge_hint
+        }))
+    } else Hint(stringResource(R.string.img_paper_photo_hint))
+    // live preview of page 1: the same arithmetic as the PDF
+    info?.let { im ->
+        val layout = PdfTools.PageLayout(paper, orient, if (photo || scale == PdfTools.ImageScale.EDGE) 0f else 24f)
+        val box = PdfTools.pageBox(layout, im.w, im.h)
+        val m = layout.marginPt.coerceIn(0f, minOf(box.width, box.height) / 4)
+        var k = minOf((box.width - 2 * m) / im.w, (box.height - 2 * m) / im.h)
+        if (!photo && scale == PdfTools.ImageScale.REAL) k = minOf(k, 72f / im.dpi)
+        val fw = im.w * k / box.width; val fh = im.h * k / box.height
+        val previewH = 190.dp
+        val previewW = previewH * (box.width / box.height)
+        Column(Modifier.fillMaxWidth().padding(top = 12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+            androidx.compose.foundation.layout.Box(Modifier.size(previewW, previewH).background(androidx.compose.ui.graphics.Color.White)
+                .border(1.dp, c.separator).testTag("img_preview"), contentAlignment = Alignment.Center) {
+                androidx.compose.foundation.layout.Box(Modifier.size(previewW * fw, previewH * fh).background(androidx.compose.ui.graphics.Color(0xFFE9E5DC))) {
+                    im.bmp?.let { androidx.compose.foundation.Image(it.asImageBitmap(), null, Modifier.fillMaxSize(),
+                        contentScale = androidx.compose.ui.layout.ContentScale.FillBounds) }
+                }
+            }
+            Text(stringResource(R.string.img_preview_size, (im.w * k / 72f * 25.4f).roundToInt(), (im.h * k / 72f * 25.4f).roundToInt(),
+                (box.width / 72f * 25.4f).roundToInt(), (box.height / 72f * 25.4f).roundToInt()),
+                color = c.text2, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(top = 6.dp))
         }
     }
 }

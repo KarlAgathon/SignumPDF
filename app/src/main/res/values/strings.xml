@@ -1875,4 +1875,15 @@
     <string name="trash_empty_title">Empty trash?</string>
     <string name="trash_empty_text">Files deleted for good: %1$d. This cannot be undone.</string>
     <string name="trash_delete_doc">Delete document</string>
+    <string name="img_paper">Paper</string>
+    <string name="img_paper_photo">Like the photo</string>
+    <string name="img_paper_photo_hint">Each page gets exactly the shape of its picture, without a white border.</string>
+    <string name="img_scale">Size on the page</string>
+    <string name="img_scale_real">Real size</string>
+    <string name="img_scale_fit">Fit to page</string>
+    <string name="img_scale_edge">Without margins</string>
+    <string name="img_scale_real_hint">The document keeps its real size (from the picture\'s resolution, 300 DPI if none is stored) – ideal for payment slips, receipts and forms. It is made smaller only if it does not fit.</string>
+    <string name="img_scale_fit_hint">The picture is made as large as fits inside the margins – never stretched, its proportions stay the same.</string>
+    <string name="img_scale_edge_hint">As large as possible up to the edge of the paper, still with the same proportions – for posters and full-page photos.</string>
+    <string name="img_preview_size">Picture %1$d × %2$d mm on a %3$d × %4$d mm page</string>
 </resources>

@@ -1874,4 +1874,15 @@
     <string name="trash_empty_title">Golești coșul?</string>
     <string name="trash_empty_text">Fișiere șterse definitiv: %1$d. Acțiunea nu poate fi anulată.</string>
     <string name="trash_delete_doc">Șterge documentul</string>
+    <string name="img_paper">Format hârtie</string>
+    <string name="img_paper_photo">Ca fotografia</string>
+    <string name="img_paper_photo_hint">Fiecare pagină ia exact forma imaginii sale, fără margine albă.</string>
+    <string name="img_scale">Mărime pe pagină</string>
+    <string name="img_scale_real">Mărime reală</string>
+    <string name="img_scale_fit">Potrivește în pagină</string>
+    <string name="img_scale_edge">Fără margini</string>
+    <string name="img_scale_real_hint">Documentul își păstrează mărimea reală (după rezoluția imaginii, 300 DPI dacă lipsește) – ideal pentru ordine de plată, chitanțe și formulare. Este micșorat doar dacă nu încape.</string>
+    <string name="img_scale_fit_hint">Imaginea este mărită sau micșorată cât încape în margini – niciodată întinsă, proporțiile rămân aceleași.</string>
+    <string name="img_scale_edge_hint">Cât mai mare până la marginea hârtiei, cu aceleași proporții – pentru afișe și fotografii pe toată pagina.</string>
+    <string name="img_preview_size">Imagine %1$d × %2$d mm pe o pagină %3$d × %4$d mm</string>
 </resources>

@@ -1874,4 +1874,15 @@
     <string name="trash_empty_title">Да се изпразни ли кошчето?</string>
     <string name="trash_empty_text">Окончателно изтрити файлове: %1$d. Това не може да се отмени.</string>
     <string name="trash_delete_doc">Изтрий документа</string>
+    <string name="img_paper">Формат на хартията</string>
+    <string name="img_paper_photo">Като снимката</string>
+    <string name="img_paper_photo_hint">Всяка страница получава точно формата на снимката си, без бяла рамка.</string>
+    <string name="img_scale">Размер на страницата</string>
+    <string name="img_scale_real">Реален размер</string>
+    <string name="img_scale_fit">Побиране в страницата</string>
+    <string name="img_scale_edge">Без полета</string>
+    <string name="img_scale_real_hint">Документът запазва реалния си размер (по резолюцията на снимката, 300 DPI ако няма) – идеално за платежни нареждания, бележки и формуляри. Намалява се само ако не се събира.</string>
+    <string name="img_scale_fit_hint">Снимката става толкова голяма, колкото се събира в полетата – никога не се разтяга, пропорциите остават същите.</string>
+    <string name="img_scale_edge_hint">Възможно най-голяма до ръба на хартията, със същите пропорции – за плакати и снимки на цяла страница.</string>
+    <string name="img_preview_size">Снимка %1$d × %2$d мм на страница %3$d × %4$d мм</string>
 </resources>

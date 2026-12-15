@@ -1874,4 +1874,15 @@
     <string name="trash_empty_title">Çöp kutusu boşaltılsın mı?</string>
     <string name="trash_empty_text">Kalıcı olarak silinecek dosya: %1$d. Bu işlem geri alınamaz.</string>
     <string name="trash_delete_doc">Belgeyi sil</string>
+    <string name="img_paper">Kâğıt boyutu</string>
+    <string name="img_paper_photo">Fotoğraf gibi</string>
+    <string name="img_paper_photo_hint">Her sayfa, resminin şeklini birebir alır; beyaz kenar olmaz.</string>
+    <string name="img_scale">Sayfadaki boyut</string>
+    <string name="img_scale_real">Gerçek boyut</string>
+    <string name="img_scale_fit">Sayfaya sığdır</string>
+    <string name="img_scale_edge">Kenar boşluksuz</string>
+    <string name="img_scale_real_hint">Belge gerçek boyutunu korur (resmin çözünürlüğüne göre, yoksa 300 DPI) – ödeme dekontları, fişler ve formlar için ideal. Yalnızca sığmazsa küçültülür.</string>
+    <string name="img_scale_fit_hint">Resim, kenar boşlukları içine sığacak kadar büyütülür veya küçültülür – asla gerilmez, oranları korunur.</string>
+    <string name="img_scale_edge_hint">Kâğıt kenarına kadar olabildiğince büyük, yine aynı oranlarla – afişler ve tam sayfa fotoğraflar için.</string>
+    <string name="img_preview_size">%3$d × %4$d mm sayfada %1$d × %2$d mm resim</string>
 </resources>
