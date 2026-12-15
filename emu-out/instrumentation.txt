@@ -1,0 +1,1576 @@
+INSTRUMENTATION_STATUS: class=io.github.karlagathon.signumpdf.DeviceSmokeTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=67
+INSTRUMENTATION_STATUS: stream=
+io.github.karlagathon.signumpdf.DeviceSmokeTest:
+INSTRUMENTATION_STATUS: test=a_homeDarkAndLight
+INSTRUMENTATION_STATUS_CODE: 1
+s_glBindAttribLocation: bind attrib 0 name position
+s_glBindAttribLocation: bind attrib 1 name color
+s_glBindAttribLocation: bind attrib 2 name localCoord
+INSTRUMENTATION_STATUS: class=io.github.karlagathon.signumpdf.DeviceSmokeTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=67
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=a_homeDarkAndLight
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: class=io.github.karlagathon.signumpdf.DeviceSmokeTest
+INSTRUMENTATION_STATUS: current=2
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=67
+INSTRUMENTATION_STATUS: stream=
+INSTRUMENTATION_STATUS: test=b_editSignExportOnDevice
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=io.github.karlagathon.signumpdf.DeviceSmokeTest
+INSTRUMENTATION_STATUS: current=2
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=67
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=b_editSignExportOnDevice
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: class=io.github.karlagathon.signumpdf.DeviceSmokeTest
+INSTRUMENTATION_STATUS: current=3
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=67
+INSTRUMENTATION_STATUS: stream=
+INSTRUMENTATION_STATUS: test=c_ocrOfflineOnDevice
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=io.github.karlagathon.signumpdf.DeviceSmokeTest
+INSTRUMENTATION_STATUS: current=3
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=67
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=c_ocrOfflineOnDevice
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: class=io.github.karlagathon.signumpdf.DeviceSmokeTest
+INSTRUMENTATION_STATUS: current=4
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=67
+INSTRUMENTATION_STATUS: stream=
+INSTRUMENTATION_STATUS: test=d_officeAndRedactionOnDevice
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=io.github.karlagathon.signumpdf.DeviceSmokeTest
+INSTRUMENTATION_STATUS: current=4
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=67
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=d_officeAndRedactionOnDevice
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: class=io.github.karlagathon.signumpdf.DeviceSmokeTest
+INSTRUMENTATION_STATUS: current=5
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=67
+INSTRUMENTATION_STATUS: stream=
+INSTRUMENTATION_STATUS: test=printedSerbianCyrillicUsesLocalModelAndPageCoordinates
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=io.github.karlagathon.signumpdf.DeviceSmokeTest
+INSTRUMENTATION_STATUS: current=5
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=67
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=printedSerbianCyrillicUsesLocalModelAndPageCoordinates
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: class=io.github.karlagathon.signumpdf.InteractionTest
+INSTRUMENTATION_STATUS: current=6
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=67
+INSTRUMENTATION_STATUS: stream=
+io.github.karlagathon.signumpdf.InteractionTest:
+INSTRUMENTATION_STATUS: test=a_selectThenHighlightIsVisible
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=io.github.karlagathon.signumpdf.InteractionTest
+INSTRUMENTATION_STATUS: current=6
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=67
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=a_selectThenHighlightIsVisible
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: class=io.github.karlagathon.signumpdf.InteractionTest
+INSTRUMENTATION_STATUS: current=7
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=67
+INSTRUMENTATION_STATUS: stream=
+INSTRUMENTATION_STATUS: test=b_longPressSelectCopyAndUnderline
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=io.github.karlagathon.signumpdf.InteractionTest
+INSTRUMENTATION_STATUS: current=7
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=67
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=b_longPressSelectCopyAndUnderline
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: class=io.github.karlagathon.signumpdf.InteractionTest
+INSTRUMENTATION_STATUS: current=8
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=67
+INSTRUMENTATION_STATUS: stream=
+INSTRUMENTATION_STATUS: test=c_editOnlyTheSelectedWord
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=io.github.karlagathon.signumpdf.InteractionTest
+INSTRUMENTATION_STATUS: current=8
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=67
+INSTRUMENTATION_STATUS: stack=org.junit.ComparisonFailure: expected:<[]Editable> but was:<[electable second line
+]Editable>
+	at org.junit.Assert.assertEquals(Assert.java:117)
+	at org.junit.Assert.assertEquals(Assert.java:146)
+	at io.github.karlagathon.signumpdf.InteractionTest.c_editOnlyTheSelectedWord(InteractionTest.kt:185)
+
+INSTRUMENTATION_STATUS: stream=
+Error in c_editOnlyTheSelectedWord(io.github.karlagathon.signumpdf.InteractionTest):
+org.junit.ComparisonFailure: expected:<[]Editable> but was:<[electable second line
+]Editable>
+	at org.junit.Assert.assertEquals(Assert.java:117)
+	at org.junit.Assert.assertEquals(Assert.java:146)
+	at io.github.karlagathon.signumpdf.InteractionTest.c_editOnlyTheSelectedWord(InteractionTest.kt:185)
+
+INSTRUMENTATION_STATUS: test=c_editOnlyTheSelectedWord
+INSTRUMENTATION_STATUS_CODE: -2
+INSTRUMENTATION_STATUS: class=io.github.karlagathon.signumpdf.InteractionTest
+INSTRUMENTATION_STATUS: current=9
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=67
+INSTRUMENTATION_STATUS: stream=
+INSTRUMENTATION_STATUS: test=d_pinchResizesSignature
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=io.github.karlagathon.signumpdf.InteractionTest
+INSTRUMENTATION_STATUS: current=9
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=67
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=d_pinchResizesSignature
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: class=io.github.karlagathon.signumpdf.InteractionTest
+INSTRUMENTATION_STATUS: current=10
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=67
+INSTRUMENTATION_STATUS: stream=
+INSTRUMENTATION_STATUS: test=e_noModeBarOneToolbar
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=io.github.karlagathon.signumpdf.InteractionTest
+INSTRUMENTATION_STATUS: current=10
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=67
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=e_noModeBarOneToolbar
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: class=io.github.karlagathon.signumpdf.InteractionTest
+INSTRUMENTATION_STATUS: current=11
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=67
+INSTRUMENTATION_STATUS: stream=
+INSTRUMENTATION_STATUS: test=f_selectionHitsTheTouchedLineAfterZoom
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=io.github.karlagathon.signumpdf.InteractionTest
+INSTRUMENTATION_STATUS: current=11
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=67
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=f_selectionHitsTheTouchedLineAfterZoom
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: class=io.github.karlagathon.signumpdf.InteractionTest
+INSTRUMENTATION_STATUS: current=12
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=67
+INSTRUMENTATION_STATUS: stream=
+INSTRUMENTATION_STATUS: test=g_eraseSelectedWordAndPrintInMenu
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=io.github.karlagathon.signumpdf.InteractionTest
+INSTRUMENTATION_STATUS: current=12
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=67
+INSTRUMENTATION_STATUS: stack=java.lang.AssertionError: Failed to inject touch input.
+Reason: Expected exactly '1' node but could not find any node that satisfies: (Text + InputText + EditableText contains 'Erase' (ignoreCase: false))
+
+	at androidx.compose.ui.test.SemanticsNodeInteraction.fetchOneOrThrow(SemanticsNodeInteraction.kt:178)
+	at androidx.compose.ui.test.SemanticsNodeInteraction.fetchOneOrThrow$default(SemanticsNodeInteraction.kt:150)
+	at androidx.compose.ui.test.SemanticsNodeInteraction.fetchSemanticsNode(SemanticsNodeInteraction.kt:84)
+	at androidx.compose.ui.test.ActionsKt.performTouchInput(Actions.kt:389)
+	at androidx.compose.ui.test.AndroidActions.performClickImpl(Actions.android.kt:23)
+	at androidx.compose.ui.test.ActionsKt.performClick(Actions.kt:60)
+	at io.github.karlagathon.signumpdf.InteractionTest.g_eraseSelectedWordAndPrintInMenu(InteractionTest.kt:225)
+
+INSTRUMENTATION_STATUS: stream=
+Error in g_eraseSelectedWordAndPrintInMenu(io.github.karlagathon.signumpdf.InteractionTest):
+java.lang.AssertionError: Failed to inject touch input.
+Reason: Expected exactly '1' node but could not find any node that satisfies: (Text + InputText + EditableText contains 'Erase' (ignoreCase: false))
+
+	at androidx.compose.ui.test.SemanticsNodeInteraction.fetchOneOrThrow(SemanticsNodeInteraction.kt:178)
+	at androidx.compose.ui.test.SemanticsNodeInteraction.fetchOneOrThrow$default(SemanticsNodeInteraction.kt:150)
+	at androidx.compose.ui.test.SemanticsNodeInteraction.fetchSemanticsNode(SemanticsNodeInteraction.kt:84)
+	at androidx.compose.ui.test.ActionsKt.performTouchInput(Actions.kt:389)
+	at androidx.compose.ui.test.AndroidActions.performClickImpl(Actions.android.kt:23)
+	at androidx.compose.ui.test.ActionsKt.performClick(Actions.kt:60)
+	at io.github.karlagathon.signumpdf.InteractionTest.g_eraseSelectedWordAndPrintInMenu(InteractionTest.kt:225)
+
+INSTRUMENTATION_STATUS: test=g_eraseSelectedWordAndPrintInMenu
+INSTRUMENTATION_STATUS_CODE: -2
+INSTRUMENTATION_STATUS: class=io.github.karlagathon.signumpdf.InteractionTest
+INSTRUMENTATION_STATUS: current=13
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=67
+INSTRUMENTATION_STATUS: stream=
+INSTRUMENTATION_STATUS: test=h_floatingPaletteMovesCollapsesAndRestores
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=io.github.karlagathon.signumpdf.InteractionTest
+INSTRUMENTATION_STATUS: current=13
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=67
+INSTRUMENTATION_STATUS: stack=java.lang.AssertionError: palette_more is 0.0 x 0.0
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.assertTrue(Assert.java:42)
+	at io.github.karlagathon.signumpdf.InteractionTest.h_floatingPaletteMovesCollapsesAndRestores(InteractionTest.kt:295)
+
+INSTRUMENTATION_STATUS: stream=
+Error in h_floatingPaletteMovesCollapsesAndRestores(io.github.karlagathon.signumpdf.InteractionTest):
+java.lang.AssertionError: palette_more is 0.0 x 0.0
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.assertTrue(Assert.java:42)
+	at io.github.karlagathon.signumpdf.InteractionTest.h_floatingPaletteMovesCollapsesAndRestores(InteractionTest.kt:295)
+
+INSTRUMENTATION_STATUS: test=h_floatingPaletteMovesCollapsesAndRestores
+INSTRUMENTATION_STATUS_CODE: -2
+INSTRUMENTATION_STATUS: class=io.github.karlagathon.signumpdf.Release111Test
+INSTRUMENTATION_STATUS: current=14
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=67
+INSTRUMENTATION_STATUS: stream=
+io.github.karlagathon.signumpdf.Release111Test:
+INSTRUMENTATION_STATUS: test=a2_homeActionsAndGlobalNavigation
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=io.github.karlagathon.signumpdf.Release111Test
+INSTRUMENTATION_STATUS: current=14
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=67
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=a2_homeActionsAndGlobalNavigation
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: class=io.github.karlagathon.signumpdf.Release111Test
+INSTRUMENTATION_STATUS: current=15
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=67
+INSTRUMENTATION_STATUS: stream=
+INSTRUMENTATION_STATUS: test=a_premiumHeaderAlignedToWordmark
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=io.github.karlagathon.signumpdf.Release111Test
+INSTRUMENTATION_STATUS: current=15
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=67
+INSTRUMENTATION_STATUS: stack=java.lang.AssertionError: Version follows the right gold line
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.assertTrue(Assert.java:42)
+	at io.github.karlagathon.signumpdf.Release111Test.a_premiumHeaderAlignedToWordmark(Release111Test.kt:117)
+
+INSTRUMENTATION_STATUS: stream=
+Error in a_premiumHeaderAlignedToWordmark(io.github.karlagathon.signumpdf.Release111Test):
+java.lang.AssertionError: Version follows the right gold line
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.assertTrue(Assert.java:42)
+	at io.github.karlagathon.signumpdf.Release111Test.a_premiumHeaderAlignedToWordmark(Release111Test.kt:117)
+
+INSTRUMENTATION_STATUS: test=a_premiumHeaderAlignedToWordmark
+INSTRUMENTATION_STATUS_CODE: -2
+INSTRUMENTATION_STATUS: class=io.github.karlagathon.signumpdf.Release111Test
+INSTRUMENTATION_STATUS: current=16
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=67
+INSTRUMENTATION_STATUS: stream=
+INSTRUMENTATION_STATUS: test=addTextCanContinueWithEmptySampleAndCancelOnPage
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=io.github.karlagathon.signumpdf.Release111Test
+INSTRUMENTATION_STATUS: current=16
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=67
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=addTextCanContinueWithEmptySampleAndCancelOnPage
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: class=io.github.karlagathon.signumpdf.Release111Test
+INSTRUMENTATION_STATUS: current=17
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=67
+INSTRUMENTATION_STATUS: stream=
+INSTRUMENTATION_STATUS: test=b2_viewerFourActionsAndFullscreenRestore
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=io.github.karlagathon.signumpdf.Release111Test
+INSTRUMENTATION_STATUS: current=17
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=67
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=b2_viewerFourActionsAndFullscreenRestore
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: class=io.github.karlagathon.signumpdf.Release111Test
+INSTRUMENTATION_STATUS: current=18
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=67
+INSTRUMENTATION_STATUS: stream=
+INSTRUMENTATION_STATUS: test=b3_searchResultDrawsHighlightOverPage
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=io.github.karlagathon.signumpdf.Release111Test
+INSTRUMENTATION_STATUS: current=18
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=67
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=b3_searchResultDrawsHighlightOverPage
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: class=io.github.karlagathon.signumpdf.Release111Test
+INSTRUMENTATION_STATUS: current=19
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=67
+INSTRUMENTATION_STATUS: stream=
+INSTRUMENTATION_STATUS: test=b_actionMenuTilesBigAndNotCut
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=io.github.karlagathon.signumpdf.Release111Test
+INSTRUMENTATION_STATUS: current=19
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=67
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=b_actionMenuTilesBigAndNotCut
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: class=io.github.karlagathon.signumpdf.Release111Test
+INSTRUMENTATION_STATUS: current=20
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=67
+INSTRUMENTATION_STATUS: stream=
+INSTRUMENTATION_STATUS: test=c_pendingRedactionBlocksShareAndApplyRemovesText
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=io.github.karlagathon.signumpdf.Release111Test
+INSTRUMENTATION_STATUS: current=20
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=67
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=c_pendingRedactionBlocksShareAndApplyRemovesText
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: class=io.github.karlagathon.signumpdf.Release111Test
+INSTRUMENTATION_STATUS: current=21
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=67
+INSTRUMENTATION_STATUS: stream=
+INSTRUMENTATION_STATUS: test=d_languageDropdownAsWideAsItsButton
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=io.github.karlagathon.signumpdf.Release111Test
+INSTRUMENTATION_STATUS: current=21
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=67
+INSTRUMENTATION_STATUS: stack=androidx.compose.ui.test.ComposeTimeoutException: Condition still not satisfied after 10000 ms
+	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$AndroidComposeUiTestImpl.waitUntil(ComposeUiTest.android.kt:504)
+	at androidx.compose.ui.test.junit4.AndroidComposeTestRule.waitUntil(AndroidComposeTestRule.android.kt:339)
+	at io.github.karlagathon.signumpdf.Release111Test.d_languageDropdownAsWideAsItsButton(Release111Test.kt:466)
+
+INSTRUMENTATION_STATUS: stream=
+Error in d_languageDropdownAsWideAsItsButton(io.github.karlagathon.signumpdf.Release111Test):
+androidx.compose.ui.test.ComposeTimeoutException: Condition still not satisfied after 10000 ms
+	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$AndroidComposeUiTestImpl.waitUntil(ComposeUiTest.android.kt:504)
+	at androidx.compose.ui.test.junit4.AndroidComposeTestRule.waitUntil(AndroidComposeTestRule.android.kt:339)
+	at io.github.karlagathon.signumpdf.Release111Test.d_languageDropdownAsWideAsItsButton(Release111Test.kt:466)
+
+INSTRUMENTATION_STATUS: test=d_languageDropdownAsWideAsItsButton
+INSTRUMENTATION_STATUS_CODE: -2
+INSTRUMENTATION_STATUS: class=io.github.karlagathon.signumpdf.Release111Test
+INSTRUMENTATION_STATUS: current=22
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=67
+INSTRUMENTATION_STATUS: stream=
+INSTRUMENTATION_STATUS: test=e_profileCreateSaveDelete
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=io.github.karlagathon.signumpdf.Release111Test
+INSTRUMENTATION_STATUS: current=22
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=67
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=e_profileCreateSaveDelete
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: class=io.github.karlagathon.signumpdf.Release111Test
+INSTRUMENTATION_STATUS: current=23
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=67
+INSTRUMENTATION_STATUS: stream=
+INSTRUMENTATION_STATUS: test=editToolbarOffersCurrentPageCropWithoutChangingOnCancel
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=io.github.karlagathon.signumpdf.Release111Test
+INSTRUMENTATION_STATUS: current=23
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=67
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=editToolbarOffersCurrentPageCropWithoutChangingOnCancel
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: class=io.github.karlagathon.signumpdf.Release111Test
+INSTRUMENTATION_STATUS: current=24
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=67
+INSTRUMENTATION_STATUS: stream=
+INSTRUMENTATION_STATUS: test=exteriorCleanupRemovesThinConnectedBandButPreservesIsolatedInk
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=io.github.karlagathon.signumpdf.Release111Test
+INSTRUMENTATION_STATUS: current=24
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=67
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=exteriorCleanupRemovesThinConnectedBandButPreservesIsolatedInk
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: class=io.github.karlagathon.signumpdf.Release111Test
+INSTRUMENTATION_STATUS: current=25
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=67
+INSTRUMENTATION_STATUS: stream=
+INSTRUMENTATION_STATUS: test=f_pinLockBlocksAndUnlocks
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=io.github.karlagathon.signumpdf.Release111Test
+INSTRUMENTATION_STATUS: current=25
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=67
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=f_pinLockBlocksAndUnlocks
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: class=io.github.karlagathon.signumpdf.Release111Test
+INSTRUMENTATION_STATUS: current=26
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=67
+INSTRUMENTATION_STATUS: stream=
+INSTRUMENTATION_STATUS: test=g0_scanFilterAndPdfPreserveFineRulesAtSourceResolution
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=io.github.karlagathon.signumpdf.Release111Test
+INSTRUMENTATION_STATUS: current=26
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=67
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=g0_scanFilterAndPdfPreserveFineRulesAtSourceResolution
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: class=io.github.karlagathon.signumpdf.Release111Test
+INSTRUMENTATION_STATUS: current=27
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=67
+INSTRUMENTATION_STATUS: stream=
+INSTRUMENTATION_STATUS: test=g1_defaultScanKeepsColourAndSourceDimensions
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=io.github.karlagathon.signumpdf.Release111Test
+INSTRUMENTATION_STATUS: current=27
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=67
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=g1_defaultScanKeepsColourAndSourceDimensions
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: class=io.github.karlagathon.signumpdf.Release111Test
+INSTRUMENTATION_STATUS: current=28
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=67
+INSTRUMENTATION_STATUS: stream=
+INSTRUMENTATION_STATUS: test=g_scanRestoresDirectPreviewAndProtectsUnsavedPages
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=io.github.karlagathon.signumpdf.Release111Test
+INSTRUMENTATION_STATUS: current=28
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=67
+INSTRUMENTATION_STATUS: stack=java.lang.AssertionError: Failed: assertExists.
+Reason: Expected exactly '1' node but could not find any node that satisfies: (TestTag = 'scan_ready_share')
+
+	at androidx.compose.ui.test.SemanticsNodeInteraction.fetchOneOrThrow(SemanticsNodeInteraction.kt:178)
+	at androidx.compose.ui.test.SemanticsNodeInteraction.fetchOneOrThrow$default(SemanticsNodeInteraction.kt:150)
+	at androidx.compose.ui.test.SemanticsNodeInteraction.assertExists(SemanticsNodeInteraction.kt:125)
+	at androidx.compose.ui.test.SemanticsNodeInteraction.assertExists$default(SemanticsNodeInteraction.kt:124)
+	at io.github.karlagathon.signumpdf.Release111Test.g_scanRestoresDirectPreviewAndProtectsUnsavedPages(Release111Test.kt:985)
+
+INSTRUMENTATION_STATUS: stream=
+Error in g_scanRestoresDirectPreviewAndProtectsUnsavedPages(io.github.karlagathon.signumpdf.Release111Test):
+java.lang.AssertionError: Failed: assertExists.
+Reason: Expected exactly '1' node but could not find any node that satisfies: (TestTag = 'scan_ready_share')
+
+	at androidx.compose.ui.test.SemanticsNodeInteraction.fetchOneOrThrow(SemanticsNodeInteraction.kt:178)
+	at androidx.compose.ui.test.SemanticsNodeInteraction.fetchOneOrThrow$default(SemanticsNodeInteraction.kt:150)
+	at androidx.compose.ui.test.SemanticsNodeInteraction.assertExists(SemanticsNodeInteraction.kt:125)
+	at androidx.compose.ui.test.SemanticsNodeInteraction.assertExists$default(SemanticsNodeInteraction.kt:124)
+	at io.github.karlagathon.signumpdf.Release111Test.g_scanRestoresDirectPreviewAndProtectsUnsavedPages(Release111Test.kt:985)
+
+INSTRUMENTATION_STATUS: test=g_scanRestoresDirectPreviewAndProtectsUnsavedPages
+INSTRUMENTATION_STATUS_CODE: -2
+INSTRUMENTATION_STATUS: class=io.github.karlagathon.signumpdf.Release111Test
+INSTRUMENTATION_STATUS: current=29
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=67
+INSTRUMENTATION_STATUS: stream=
+INSTRUMENTATION_STATUS: test=h_previewRetainsPageOrderFilterAndRotation
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=io.github.karlagathon.signumpdf.Release111Test
+INSTRUMENTATION_STATUS: current=29
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=67
+INSTRUMENTATION_STATUS: stack=java.lang.AssertionError: Failed to inject touch input.
+Reason: Expected exactly '1' node but could not find any node that satisfies: (ContentDescription = 'Next' (ignoreCase: false))
+
+	at androidx.compose.ui.test.SemanticsNodeInteraction.fetchOneOrThrow(SemanticsNodeInteraction.kt:178)
+	at androidx.compose.ui.test.SemanticsNodeInteraction.fetchOneOrThrow$default(SemanticsNodeInteraction.kt:150)
+	at androidx.compose.ui.test.SemanticsNodeInteraction.fetchSemanticsNode(SemanticsNodeInteraction.kt:84)
+	at androidx.compose.ui.test.ActionsKt.performTouchInput(Actions.kt:389)
+	at androidx.compose.ui.test.AndroidActions.performClickImpl(Actions.android.kt:23)
+	at androidx.compose.ui.test.ActionsKt.performClick(Actions.kt:60)
+	at io.github.karlagathon.signumpdf.Release111Test.h_previewRetainsPageOrderFilterAndRotation(Release111Test.kt:1001)
+
+INSTRUMENTATION_STATUS: stream=
+Error in h_previewRetainsPageOrderFilterAndRotation(io.github.karlagathon.signumpdf.Release111Test):
+java.lang.AssertionError: Failed to inject touch input.
+Reason: Expected exactly '1' node but could not find any node that satisfies: (ContentDescription = 'Next' (ignoreCase: false))
+
+	at androidx.compose.ui.test.SemanticsNodeInteraction.fetchOneOrThrow(SemanticsNodeInteraction.kt:178)
+	at androidx.compose.ui.test.SemanticsNodeInteraction.fetchOneOrThrow$default(SemanticsNodeInteraction.kt:150)
+	at androidx.compose.ui.test.SemanticsNodeInteraction.fetchSemanticsNode(SemanticsNodeInteraction.kt:84)
+	at androidx.compose.ui.test.ActionsKt.performTouchInput(Actions.kt:389)
+	at androidx.compose.ui.test.AndroidActions.performClickImpl(Actions.android.kt:23)
+	at androidx.compose.ui.test.ActionsKt.performClick(Actions.kt:60)
+	at io.github.karlagathon.signumpdf.Release111Test.h_previewRetainsPageOrderFilterAndRotation(Release111Test.kt:1001)
+
+INSTRUMENTATION_STATUS: test=h_previewRetainsPageOrderFilterAndRotation
+INSTRUMENTATION_STATUS_CODE: -2
+INSTRUMENTATION_STATUS: class=io.github.karlagathon.signumpdf.Release111Test
+INSTRUMENTATION_STATUS: current=30
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=67
+INSTRUMENTATION_STATUS: stream=
+INSTRUMENTATION_STATUS: test=i_recentsClearConfirmationAndSettingsBottom
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=io.github.karlagathon.signumpdf.Release111Test
+INSTRUMENTATION_STATUS: current=30
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=67
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=i_recentsClearConfirmationAndSettingsBottom
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: class=io.github.karlagathon.signumpdf.Release111Test
+INSTRUMENTATION_STATUS: current=31
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=67
+INSTRUMENTATION_STATUS: stream=
+INSTRUMENTATION_STATUS: test=idCardDraftHasIndependentSidesAndExportsAtAllThreeSizes
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=io.github.karlagathon.signumpdf.Release111Test
+INSTRUMENTATION_STATUS: current=31
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=67
+INSTRUMENTATION_STATUS: stack=java.lang.IndexOutOfBoundsException: Index 0 out of bounds for length 0
+	at jdk.internal.util.Preconditions.outOfBounds(Preconditions.java:64)
+	at jdk.internal.util.Preconditions.outOfBoundsCheckIndex(Preconditions.java:70)
+	at jdk.internal.util.Preconditions.checkIndex(Preconditions.java:266)
+	at java.util.Objects.checkIndex(Objects.java:359)
+	at java.util.ArrayList.get(ArrayList.java:434)
+	at io.github.karlagathon.signumpdf.Release111Test.idCardDraftHasIndependentSidesAndExportsAtAllThreeSizes(Release111Test.kt:249)
+
+INSTRUMENTATION_STATUS: stream=
+Error in idCardDraftHasIndependentSidesAndExportsAtAllThreeSizes(io.github.karlagathon.signumpdf.Release111Test):
+java.lang.IndexOutOfBoundsException: Index 0 out of bounds for length 0
+	at jdk.internal.util.Preconditions.outOfBounds(Preconditions.java:64)
+	at jdk.internal.util.Preconditions.outOfBoundsCheckIndex(Preconditions.java:70)
+	at jdk.internal.util.Preconditions.checkIndex(Preconditions.java:266)
+	at java.util.Objects.checkIndex(Objects.java:359)
+	at java.util.ArrayList.get(ArrayList.java:434)
+	at io.github.karlagathon.signumpdf.Release111Test.idCardDraftHasIndependentSidesAndExportsAtAllThreeSizes(Release111Test.kt:249)
+
+INSTRUMENTATION_STATUS: test=idCardDraftHasIndependentSidesAndExportsAtAllThreeSizes
+INSTRUMENTATION_STATUS_CODE: -2
+INSTRUMENTATION_STATUS: class=io.github.karlagathon.signumpdf.Release111Test
+INSTRUMENTATION_STATUS: current=32
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=67
+INSTRUMENTATION_STATUS: stream=
+INSTRUMENTATION_STATUS: test=idCardReviewStartsOnA4AndAppliesScaleToTheDraft
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=io.github.karlagathon.signumpdf.Release111Test
+INSTRUMENTATION_STATUS: current=32
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=67
+INSTRUMENTATION_STATUS: stack=java.lang.AssertionError: Failed to assert the following: (Selected = 'true')
+Semantics of the node:
+Node #10152 at (l=43.0, t=1476.0, r=375.0, b=1581.0)px, Tag: 'scan_id_tab_0'
+Focused = 'false'
+Text = '[A4 preview]'
+Actions = [ClearTextSubstitution, GetTextLayoutResult, OnClick, RequestFocus, SetTextSubstitution, ShowTextSubstitution]
+MergeDescendants = 'true'
+Has 19 siblings
+Selector used: (TestTag = 'scan_id_tab_0')
+
+	at androidx.compose.ui.test.AssertionsKt.assert(Assertions.kt:260)
+	at androidx.compose.ui.test.AssertionsKt.assert$default(Assertions.kt:250)
+	at androidx.compose.ui.test.AssertionsKt.assertIsSelected(Assertions.kt:84)
+	at io.github.karlagathon.signumpdf.Release111Test.idCardReviewStartsOnA4AndAppliesScaleToTheDraft(Release111Test.kt:166)
+
+INSTRUMENTATION_STATUS: stream=
+Error in idCardReviewStartsOnA4AndAppliesScaleToTheDraft(io.github.karlagathon.signumpdf.Release111Test):
+java.lang.AssertionError: Failed to assert the following: (Selected = 'true')
+Semantics of the node:
+Node #10152 at (l=43.0, t=1476.0, r=375.0, b=1581.0)px, Tag: 'scan_id_tab_0'
+Focused = 'false'
+Text = '[A4 preview]'
+Actions = [ClearTextSubstitution, GetTextLayoutResult, OnClick, RequestFocus, SetTextSubstitution, ShowTextSubstitution]
+MergeDescendants = 'true'
+Has 19 siblings
+Selector used: (TestTag = 'scan_id_tab_0')
+
+	at androidx.compose.ui.test.AssertionsKt.assert(Assertions.kt:260)
+	at androidx.compose.ui.test.AssertionsKt.assert$default(Assertions.kt:250)
+	at androidx.compose.ui.test.AssertionsKt.assertIsSelected(Assertions.kt:84)
+	at io.github.karlagathon.signumpdf.Release111Test.idCardReviewStartsOnA4AndAppliesScaleToTheDraft(Release111Test.kt:166)
+
+INSTRUMENTATION_STATUS: test=idCardReviewStartsOnA4AndAppliesScaleToTheDraft
+INSTRUMENTATION_STATUS_CODE: -2
+INSTRUMENTATION_STATUS: class=io.github.karlagathon.signumpdf.Release111Test
+INSTRUMENTATION_STATUS: current=33
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=67
+INSTRUMENTATION_STATUS: stream=
+INSTRUMENTATION_STATUS: test=j_addTextPreviewFontAndExactSize
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=io.github.karlagathon.signumpdf.Release111Test
+INSTRUMENTATION_STATUS: current=33
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=67
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=j_addTextPreviewFontAndExactSize
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: class=io.github.karlagathon.signumpdf.Release111Test
+INSTRUMENTATION_STATUS: current=34
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=67
+INSTRUMENTATION_STATUS: stream=
+INSTRUMENTATION_STATUS: test=newSessionsOfferSignumAndCanCancel
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=io.github.karlagathon.signumpdf.Release111Test
+INSTRUMENTATION_STATUS: current=34
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=67
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=newSessionsOfferSignumAndCanCancel
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: class=io.github.karlagathon.signumpdf.Release111Test
+INSTRUMENTATION_STATUS: current=35
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=67
+INSTRUMENTATION_STATUS: stream=
+INSTRUMENTATION_STATUS: test=openCvFindsColouredPageOnTextureAtEveryRightAngle
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=io.github.karlagathon.signumpdf.Release111Test
+INSTRUMENTATION_STATUS: current=35
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=67
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=openCvFindsColouredPageOnTextureAtEveryRightAngle
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: class=io.github.karlagathon.signumpdf.Release111Test
+INSTRUMENTATION_STATUS: current=36
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=67
+INSTRUMENTATION_STATUS: stream=
+INSTRUMENTATION_STATUS: test=openCvFindsWhiteSheetOnPaleFabricWithFaintShadow
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=io.github.karlagathon.signumpdf.Release111Test
+INSTRUMENTATION_STATUS: current=36
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=67
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=openCvFindsWhiteSheetOnPaleFabricWithFaintShadow
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: class=io.github.karlagathon.signumpdf.Release111Test
+INSTRUMENTATION_STATUS: current=37
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=67
+INSTRUMENTATION_STATUS: stream=
+INSTRUMENTATION_STATUS: test=openCvProcessesSyntheticReceiptAtCaptureResolution
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=io.github.karlagathon.signumpdf.Release111Test
+INSTRUMENTATION_STATUS: current=37
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=67
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=openCvProcessesSyntheticReceiptAtCaptureResolution
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: class=io.github.karlagathon.signumpdf.Release111Test
+INSTRUMENTATION_STATUS: current=38
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=67
+INSTRUMENTATION_STATUS: stream=
+INSTRUMENTATION_STATUS: test=openCvRejectsFrameTouchingBackgroundWithoutPaper
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=io.github.karlagathon.signumpdf.Release111Test
+INSTRUMENTATION_STATUS: current=38
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=67
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=openCvRejectsFrameTouchingBackgroundWithoutPaper
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: class=io.github.karlagathon.signumpdf.Release111Test
+INSTRUMENTATION_STATUS: current=39
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=67
+INSTRUMENTATION_STATUS: stream=
+INSTRUMENTATION_STATUS: test=photoRefinementSupportsLightAndDarkBackgroundEdges
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=io.github.karlagathon.signumpdf.Release111Test
+INSTRUMENTATION_STATUS: current=39
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=67
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=photoRefinementSupportsLightAndDarkBackgroundEdges
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: class=io.github.karlagathon.signumpdf.Release111Test
+INSTRUMENTATION_STATUS: current=40
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=67
+INSTRUMENTATION_STATUS: stream=
+INSTRUMENTATION_STATUS: test=polishScreensUseTheirExistingRoutes
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=io.github.karlagathon.signumpdf.Release111Test
+INSTRUMENTATION_STATUS: current=40
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=67
+INSTRUMENTATION_STATUS: stack=java.lang.AssertionError: Action performScrollTo() failed.
+Reason: Expected exactly '1' node but could not find any node that satisfies: (TestTag = 'settings_section_2131689906')
+
+	at androidx.compose.ui.test.SemanticsNodeInteraction.fetchOneOrThrow(SemanticsNodeInteraction.kt:178)
+	at androidx.compose.ui.test.SemanticsNodeInteraction.fetchOneOrThrow$default(SemanticsNodeInteraction.kt:150)
+	at androidx.compose.ui.test.SemanticsNodeInteraction.fetchSemanticsNode(SemanticsNodeInteraction.kt:84)
+	at androidx.compose.ui.test.ActionsKt.performScrollTo(Actions.kt:82)
+	at io.github.karlagathon.signumpdf.Release111Test.polishScreensUseTheirExistingRoutes(Release111Test.kt:308)
+
+INSTRUMENTATION_STATUS: stream=
+Error in polishScreensUseTheirExistingRoutes(io.github.karlagathon.signumpdf.Release111Test):
+java.lang.AssertionError: Action performScrollTo() failed.
+Reason: Expected exactly '1' node but could not find any node that satisfies: (TestTag = 'settings_section_2131689906')
+
+	at androidx.compose.ui.test.SemanticsNodeInteraction.fetchOneOrThrow(SemanticsNodeInteraction.kt:178)
+	at androidx.compose.ui.test.SemanticsNodeInteraction.fetchOneOrThrow$default(SemanticsNodeInteraction.kt:150)
+	at androidx.compose.ui.test.SemanticsNodeInteraction.fetchSemanticsNode(SemanticsNodeInteraction.kt:84)
+	at androidx.compose.ui.test.ActionsKt.performScrollTo(Actions.kt:82)
+	at io.github.karlagathon.signumpdf.Release111Test.polishScreensUseTheirExistingRoutes(Release111Test.kt:308)
+
+INSTRUMENTATION_STATUS: test=polishScreensUseTheirExistingRoutes
+INSTRUMENTATION_STATUS_CODE: -2
+INSTRUMENTATION_STATUS: class=io.github.karlagathon.signumpdf.Release111Test
+INSTRUMENTATION_STATUS: current=41
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=67
+INSTRUMENTATION_STATUS: stream=
+INSTRUMENTATION_STATUS: test=protectedDraftReauthenticatesAndRestoresHistory
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=io.github.karlagathon.signumpdf.Release111Test
+INSTRUMENTATION_STATUS: current=41
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=67
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=protectedDraftReauthenticatesAndRestoresHistory
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: class=io.github.karlagathon.signumpdf.Release111Test
+INSTRUMENTATION_STATUS: current=42
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=67
+INSTRUMENTATION_STATUS: stream=
+INSTRUMENTATION_STATUS: test=readerFlipRendersATurnSettlesAndRemembersItsLayout
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=io.github.karlagathon.signumpdf.Release111Test
+INSTRUMENTATION_STATUS: current=42
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=67
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=readerFlipRendersATurnSettlesAndRemembersItsLayout
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: class=io.github.karlagathon.signumpdf.Release111Test
+INSTRUMENTATION_STATUS: current=43
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=67
+INSTRUMENTATION_STATUS: stream=
+INSTRUMENTATION_STATUS: test=signumOffersSingleAndContinuousBeforeOpeningCamera
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=io.github.karlagathon.signumpdf.Release111Test
+INSTRUMENTATION_STATUS: current=43
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=67
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=signumOffersSingleAndContinuousBeforeOpeningCamera
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: class=io.github.karlagathon.signumpdf.Release111Test
+INSTRUMENTATION_STATUS: current=44
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=67
+INSTRUMENTATION_STATUS: stream=
+INSTRUMENTATION_STATUS: test=smartIdModeKeepsGoogleOutOfTheDefaultFlow
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=io.github.karlagathon.signumpdf.Release111Test
+INSTRUMENTATION_STATUS: current=44
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=67
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=smartIdModeKeepsGoogleOutOfTheDefaultFlow
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: class=io.github.karlagathon.signumpdf.Release111Test
+INSTRUMENTATION_STATUS: current=45
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=67
+INSTRUMENTATION_STATUS: stream=
+INSTRUMENTATION_STATUS: test=stableUpdateBadgeOpensSettingsAndScrollsToUpdates
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=io.github.karlagathon.signumpdf.Release111Test
+INSTRUMENTATION_STATUS: current=45
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=67
+INSTRUMENTATION_STATUS: stack=java.lang.AssertionError: Assert failed: The component is not displayed!
+	at androidx.compose.ui.test.AssertionsKt.assertIsDisplayed(Assertions.kt:34)
+	at io.github.karlagathon.signumpdf.Release111Test.stableUpdateBadgeOpensSettingsAndScrollsToUpdates(Release111Test.kt:343)
+
+INSTRUMENTATION_STATUS: stream=
+Error in stableUpdateBadgeOpensSettingsAndScrollsToUpdates(io.github.karlagathon.signumpdf.Release111Test):
+java.lang.AssertionError: Assert failed: The component is not displayed!
+	at androidx.compose.ui.test.AssertionsKt.assertIsDisplayed(Assertions.kt:34)
+	at io.github.karlagathon.signumpdf.Release111Test.stableUpdateBadgeOpensSettingsAndScrollsToUpdates(Release111Test.kt:343)
+
+INSTRUMENTATION_STATUS: test=stableUpdateBadgeOpensSettingsAndScrollsToUpdates
+INSTRUMENTATION_STATUS_CODE: -2
+INSTRUMENTATION_STATUS: class=io.github.karlagathon.signumpdf.Release111Test
+INSTRUMENTATION_STATUS: current=46
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=67
+INSTRUMENTATION_STATUS: stream=
+INSTRUMENTATION_STATUS: test=z_localDiagnosticReportRejectsPrivateExceptionContent
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=io.github.karlagathon.signumpdf.Release111Test
+INSTRUMENTATION_STATUS: current=46
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=67
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=z_localDiagnosticReportRejectsPrivateExceptionContent
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: class=io.github.karlagathon.signumpdf.Release123FormTest
+INSTRUMENTATION_STATUS: current=47
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=67
+INSTRUMENTATION_STATUS: stream=
+io.github.karlagathon.signumpdf.Release123FormTest:
+INSTRUMENTATION_STATUS: test=a_tapFieldTypeNextAndDoneOnce
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=io.github.karlagathon.signumpdf.Release123FormTest
+INSTRUMENTATION_STATUS: current=47
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=67
+INSTRUMENTATION_STATUS: stack=java.lang.AssertionError: Failed to inject touch input.
+Reason: Expected exactly '1' node but found '2' nodes that satisfy: (isRoot)
+Nodes found:
+1) Node #13197 at (l=0.0, t=0.0, r=1080.0, b=2400.0)px
+Has 9 children
+2) Node #13198 at (l=0.0, t=0.0, r=1080.0, b=595.0)px
+Has 1 child
+
+	at androidx.compose.ui.test.SemanticsNodeInteraction.fetchOneOrThrow(SemanticsNodeInteraction.kt:178)
+	at androidx.compose.ui.test.SemanticsNodeInteraction.fetchOneOrThrow$default(SemanticsNodeInteraction.kt:150)
+	at androidx.compose.ui.test.SemanticsNodeInteraction.fetchSemanticsNode(SemanticsNodeInteraction.kt:84)
+	at androidx.compose.ui.test.ActionsKt.performTouchInput(Actions.kt:389)
+	at io.github.karlagathon.signumpdf.Release123FormTest.tapPdf(Release123FormTest.kt:113)
+	at io.github.karlagathon.signumpdf.Release123FormTest.tapPdf$default(Release123FormTest.kt:106)
+	at io.github.karlagathon.signumpdf.Release123FormTest.a_tapFieldTypeNextAndDoneOnce(Release123FormTest.kt:125)
+
+INSTRUMENTATION_STATUS: stream=
+Error in a_tapFieldTypeNextAndDoneOnce(io.github.karlagathon.signumpdf.Release123FormTest):
+java.lang.AssertionError: Failed to inject touch input.
+Reason: Expected exactly '1' node but found '2' nodes that satisfy: (isRoot)
+Nodes found:
+1) Node #13197 at (l=0.0, t=0.0, r=1080.0, b=2400.0)px
+Has 9 children
+2) Node #13198 at (l=0.0, t=0.0, r=1080.0, b=595.0)px
+Has 1 child
+
+	at androidx.compose.ui.test.SemanticsNodeInteraction.fetchOneOrThrow(SemanticsNodeInteraction.kt:178)
+	at androidx.compose.ui.test.SemanticsNodeInteraction.fetchOneOrThrow$default(SemanticsNodeInteraction.kt:150)
+	at androidx.compose.ui.test.SemanticsNodeInteraction.fetchSemanticsNode(SemanticsNodeInteraction.kt:84)
+	at androidx.compose.ui.test.ActionsKt.performTouchInput(Actions.kt:389)
+	at io.github.karlagathon.signumpdf.Release123FormTest.tapPdf(Release123FormTest.kt:113)
+	at io.github.karlagathon.signumpdf.Release123FormTest.tapPdf$default(Release123FormTest.kt:106)
+	at io.github.karlagathon.signumpdf.Release123FormTest.a_tapFieldTypeNextAndDoneOnce(Release123FormTest.kt:125)
+
+INSTRUMENTATION_STATUS: test=a_tapFieldTypeNextAndDoneOnce
+INSTRUMENTATION_STATUS_CODE: -2
+INSTRUMENTATION_STATUS: class=io.github.karlagathon.signumpdf.Release123FormTest
+INSTRUMENTATION_STATUS: current=48
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=67
+INSTRUMENTATION_STATUS: stream=
+INSTRUMENTATION_STATUS: test=b_checkboxRadioAndDropdownDirectly
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=io.github.karlagathon.signumpdf.Release123FormTest
+INSTRUMENTATION_STATUS: current=48
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=67
+INSTRUMENTATION_STATUS: stack=java.lang.AssertionError: Failed to inject touch input.
+Reason: Expected exactly '1' node but found '2' nodes that satisfy: (isRoot)
+Nodes found:
+1) Node #13438 at (l=0.0, t=0.0, r=1080.0, b=2400.0)px
+Has 9 children
+2) Node #13439 at (l=0.0, t=0.0, r=1080.0, b=595.0)px
+Has 1 child
+
+	at androidx.compose.ui.test.SemanticsNodeInteraction.fetchOneOrThrow(SemanticsNodeInteraction.kt:178)
+	at androidx.compose.ui.test.SemanticsNodeInteraction.fetchOneOrThrow$default(SemanticsNodeInteraction.kt:150)
+	at androidx.compose.ui.test.SemanticsNodeInteraction.fetchSemanticsNode(SemanticsNodeInteraction.kt:84)
+	at androidx.compose.ui.test.ActionsKt.performTouchInput(Actions.kt:389)
+	at io.github.karlagathon.signumpdf.Release123FormTest.tapPdf(Release123FormTest.kt:113)
+	at io.github.karlagathon.signumpdf.Release123FormTest.tapPdf$default(Release123FormTest.kt:106)
+	at io.github.karlagathon.signumpdf.Release123FormTest.b_checkboxRadioAndDropdownDirectly(Release123FormTest.kt:145)
+
+INSTRUMENTATION_STATUS: stream=
+Error in b_checkboxRadioAndDropdownDirectly(io.github.karlagathon.signumpdf.Release123FormTest):
+java.lang.AssertionError: Failed to inject touch input.
+Reason: Expected exactly '1' node but found '2' nodes that satisfy: (isRoot)
+Nodes found:
+1) Node #13438 at (l=0.0, t=0.0, r=1080.0, b=2400.0)px
+Has 9 children
+2) Node #13439 at (l=0.0, t=0.0, r=1080.0, b=595.0)px
+Has 1 child
+
+	at androidx.compose.ui.test.SemanticsNodeInteraction.fetchOneOrThrow(SemanticsNodeInteraction.kt:178)
+	at androidx.compose.ui.test.SemanticsNodeInteraction.fetchOneOrThrow$default(SemanticsNodeInteraction.kt:150)
+	at androidx.compose.ui.test.SemanticsNodeInteraction.fetchSemanticsNode(SemanticsNodeInteraction.kt:84)
+	at androidx.compose.ui.test.ActionsKt.performTouchInput(Actions.kt:389)
+	at io.github.karlagathon.signumpdf.Release123FormTest.tapPdf(Release123FormTest.kt:113)
+	at io.github.karlagathon.signumpdf.Release123FormTest.tapPdf$default(Release123FormTest.kt:106)
+	at io.github.karlagathon.signumpdf.Release123FormTest.b_checkboxRadioAndDropdownDirectly(Release123FormTest.kt:145)
+
+INSTRUMENTATION_STATUS: test=b_checkboxRadioAndDropdownDirectly
+INSTRUMENTATION_STATUS_CODE: -2
+INSTRUMENTATION_STATUS: class=io.github.karlagathon.signumpdf.Release123FormTest
+INSTRUMENTATION_STATUS: current=49
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=67
+INSTRUMENTATION_STATUS: stream=
+INSTRUMENTATION_STATUS: test=c_readOnlyAndMaxLengthAreRespected
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=io.github.karlagathon.signumpdf.Release123FormTest
+INSTRUMENTATION_STATUS: current=49
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=67
+INSTRUMENTATION_STATUS: stack=java.lang.AssertionError: Failed to inject touch input.
+Reason: Expected exactly '1' node but found '2' nodes that satisfy: (isRoot)
+Nodes found:
+1) Node #13679 at (l=0.0, t=0.0, r=1080.0, b=2400.0)px
+Has 9 children
+2) Node #13680 at (l=0.0, t=0.0, r=1080.0, b=595.0)px
+Has 1 child
+
+	at androidx.compose.ui.test.SemanticsNodeInteraction.fetchOneOrThrow(SemanticsNodeInteraction.kt:178)
+	at androidx.compose.ui.test.SemanticsNodeInteraction.fetchOneOrThrow$default(SemanticsNodeInteraction.kt:150)
+	at androidx.compose.ui.test.SemanticsNodeInteraction.fetchSemanticsNode(SemanticsNodeInteraction.kt:84)
+	at androidx.compose.ui.test.ActionsKt.performTouchInput(Actions.kt:389)
+	at io.github.karlagathon.signumpdf.Release123FormTest.tapPdf(Release123FormTest.kt:113)
+	at io.github.karlagathon.signumpdf.Release123FormTest.c_readOnlyAndMaxLengthAreRespected(Release123FormTest.kt:163)
+
+INSTRUMENTATION_STATUS: stream=
+Error in c_readOnlyAndMaxLengthAreRespected(io.github.karlagathon.signumpdf.Release123FormTest):
+java.lang.AssertionError: Failed to inject touch input.
+Reason: Expected exactly '1' node but found '2' nodes that satisfy: (isRoot)
+Nodes found:
+1) Node #13679 at (l=0.0, t=0.0, r=1080.0, b=2400.0)px
+Has 9 children
+2) Node #13680 at (l=0.0, t=0.0, r=1080.0, b=595.0)px
+Has 1 child
+
+	at androidx.compose.ui.test.SemanticsNodeInteraction.fetchOneOrThrow(SemanticsNodeInteraction.kt:178)
+	at androidx.compose.ui.test.SemanticsNodeInteraction.fetchOneOrThrow$default(SemanticsNodeInteraction.kt:150)
+	at androidx.compose.ui.test.SemanticsNodeInteraction.fetchSemanticsNode(SemanticsNodeInteraction.kt:84)
+	at androidx.compose.ui.test.ActionsKt.performTouchInput(Actions.kt:389)
+	at io.github.karlagathon.signumpdf.Release123FormTest.tapPdf(Release123FormTest.kt:113)
+	at io.github.karlagathon.signumpdf.Release123FormTest.c_readOnlyAndMaxLengthAreRespected(Release123FormTest.kt:163)
+
+INSTRUMENTATION_STATUS: test=c_readOnlyAndMaxLengthAreRespected
+INSTRUMENTATION_STATUS_CODE: -2
+INSTRUMENTATION_STATUS: class=io.github.karlagathon.signumpdf.Release123FormTest
+INSTRUMENTATION_STATUS: current=50
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=67
+INSTRUMENTATION_STATUS: stream=
+INSTRUMENTATION_STATUS: test=d_editFormMovesAndRemovesRealFields
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=io.github.karlagathon.signumpdf.Release123FormTest
+INSTRUMENTATION_STATUS: current=50
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=67
+INSTRUMENTATION_STATUS: stack=java.lang.AssertionError: Failed to inject touch input.
+Reason: Expected exactly '1' node but found '2' nodes that satisfy: (isRoot)
+Nodes found:
+1) Node #13920 at (l=0.0, t=0.0, r=1080.0, b=2400.0)px
+Has 10 children
+2) Node #13921 at (l=0.0, t=0.0, r=1080.0, b=595.0)px
+Has 1 child
+
+	at androidx.compose.ui.test.SemanticsNodeInteraction.fetchOneOrThrow(SemanticsNodeInteraction.kt:178)
+	at androidx.compose.ui.test.SemanticsNodeInteraction.fetchOneOrThrow$default(SemanticsNodeInteraction.kt:150)
+	at androidx.compose.ui.test.SemanticsNodeInteraction.fetchSemanticsNode(SemanticsNodeInteraction.kt:84)
+	at androidx.compose.ui.test.ActionsKt.performTouchInput(Actions.kt:389)
+	at io.github.karlagathon.signumpdf.Release123FormTest.tapPdf(Release123FormTest.kt:113)
+	at io.github.karlagathon.signumpdf.Release123FormTest.tapPdf$default(Release123FormTest.kt:106)
+	at io.github.karlagathon.signumpdf.Release123FormTest.d_editFormMovesAndRemovesRealFields(Release123FormTest.kt:179)
+
+INSTRUMENTATION_STATUS: stream=
+Error in d_editFormMovesAndRemovesRealFields(io.github.karlagathon.signumpdf.Release123FormTest):
+java.lang.AssertionError: Failed to inject touch input.
+Reason: Expected exactly '1' node but found '2' nodes that satisfy: (isRoot)
+Nodes found:
+1) Node #13920 at (l=0.0, t=0.0, r=1080.0, b=2400.0)px
+Has 10 children
+2) Node #13921 at (l=0.0, t=0.0, r=1080.0, b=595.0)px
+Has 1 child
+
+	at androidx.compose.ui.test.SemanticsNodeInteraction.fetchOneOrThrow(SemanticsNodeInteraction.kt:178)
+	at androidx.compose.ui.test.SemanticsNodeInteraction.fetchOneOrThrow$default(SemanticsNodeInteraction.kt:150)
+	at androidx.compose.ui.test.SemanticsNodeInteraction.fetchSemanticsNode(SemanticsNodeInteraction.kt:84)
+	at androidx.compose.ui.test.ActionsKt.performTouchInput(Actions.kt:389)
+	at io.github.karlagathon.signumpdf.Release123FormTest.tapPdf(Release123FormTest.kt:113)
+	at io.github.karlagathon.signumpdf.Release123FormTest.tapPdf$default(Release123FormTest.kt:106)
+	at io.github.karlagathon.signumpdf.Release123FormTest.d_editFormMovesAndRemovesRealFields(Release123FormTest.kt:179)
+
+INSTRUMENTATION_STATUS: test=d_editFormMovesAndRemovesRealFields
+INSTRUMENTATION_STATUS_CODE: -2
+INSTRUMENTATION_STATUS: class=io.github.karlagathon.signumpdf.Release123FormTest
+INSTRUMENTATION_STATUS: current=51
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=67
+INSTRUMENTATION_STATUS: stream=
+INSTRUMENTATION_STATUS: test=e_precisionPadMovesInMillimetres
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=io.github.karlagathon.signumpdf.Release123FormTest
+INSTRUMENTATION_STATUS: current=51
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=67
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=e_precisionPadMovesInMillimetres
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: class=io.github.karlagathon.signumpdf.Release123PerfTest
+INSTRUMENTATION_STATUS: current=52
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=67
+INSTRUMENTATION_STATUS: stream=
+io.github.karlagathon.signumpdf.Release123PerfTest:
+INSTRUMENTATION_STATUS: test=largeDocumentOpenScrollMemory
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: perf_pages=120
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: perf_file_kb=101
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: perf_pss_before_kb=398732
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: perf_open_ms=750
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: perf_first_page_ms=1032
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: class=io.github.karlagathon.signumpdf.Release123PerfTest
+INSTRUMENTATION_STATUS: current=52
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=67
+INSTRUMENTATION_STATUS: stack=java.lang.AssertionError: Failed to inject touch input.
+Reason: Expected exactly '1' node but found '2' nodes that satisfy: (isRoot)
+Nodes found:
+1) Node #14840 at (l=0.0, t=0.0, r=1080.0, b=2400.0)px
+Has 9 children
+2) Node #14841 at (l=0.0, t=0.0, r=1080.0, b=595.0)px
+Has 1 child
+
+	at androidx.compose.ui.test.SemanticsNodeInteraction.fetchOneOrThrow(SemanticsNodeInteraction.kt:178)
+	at androidx.compose.ui.test.SemanticsNodeInteraction.fetchOneOrThrow$default(SemanticsNodeInteraction.kt:150)
+	at androidx.compose.ui.test.SemanticsNodeInteraction.fetchSemanticsNode(SemanticsNodeInteraction.kt:84)
+	at androidx.compose.ui.test.ActionsKt.performTouchInput(Actions.kt:389)
+	at io.github.karlagathon.signumpdf.Release123PerfTest.largeDocumentOpenScrollMemory(Release123PerfTest.kt:84)
+
+INSTRUMENTATION_STATUS: stream=
+Error in largeDocumentOpenScrollMemory(io.github.karlagathon.signumpdf.Release123PerfTest):
+java.lang.AssertionError: Failed to inject touch input.
+Reason: Expected exactly '1' node but found '2' nodes that satisfy: (isRoot)
+Nodes found:
+1) Node #14840 at (l=0.0, t=0.0, r=1080.0, b=2400.0)px
+Has 9 children
+2) Node #14841 at (l=0.0, t=0.0, r=1080.0, b=595.0)px
+Has 1 child
+
+	at androidx.compose.ui.test.SemanticsNodeInteraction.fetchOneOrThrow(SemanticsNodeInteraction.kt:178)
+	at androidx.compose.ui.test.SemanticsNodeInteraction.fetchOneOrThrow$default(SemanticsNodeInteraction.kt:150)
+	at androidx.compose.ui.test.SemanticsNodeInteraction.fetchSemanticsNode(SemanticsNodeInteraction.kt:84)
+	at androidx.compose.ui.test.ActionsKt.performTouchInput(Actions.kt:389)
+	at io.github.karlagathon.signumpdf.Release123PerfTest.largeDocumentOpenScrollMemory(Release123PerfTest.kt:84)
+
+INSTRUMENTATION_STATUS: test=largeDocumentOpenScrollMemory
+INSTRUMENTATION_STATUS_CODE: -2
+INSTRUMENTATION_STATUS: class=io.github.karlagathon.signumpdf.Release124UnicodeTest
+INSTRUMENTATION_STATUS: current=53
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=67
+INSTRUMENTATION_STATUS: stream=
+io.github.karlagathon.signumpdf.Release124UnicodeTest:
+INSTRUMENTATION_STATUS: test=b_toolbarLabelsNeverBreakInsideAWord
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: unicode_label_breaks=0
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: class=io.github.karlagathon.signumpdf.Release124UnicodeTest
+INSTRUMENTATION_STATUS: current=53
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=67
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=b_toolbarLabelsNeverBreakInsideAWord
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: class=io.github.karlagathon.signumpdf.Release124UnicodeTest
+INSTRUMENTATION_STATUS: current=54
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=67
+INSTRUMENTATION_STATUS: stream=
+INSTRUMENTATION_STATUS: test=a_everyCharacterHasInkInSignumsView
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: unicode_U1_chars=21
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: unicode_U1_raw_platform_renderer_blank=8
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: unicode_U1_signum_view_blank=0
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: unicode_U2_chars=21
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: unicode_U2_raw_platform_renderer_blank=14
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: unicode_U2_signum_view_blank=0
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: unicode_U3_chars=54
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: unicode_U3_raw_platform_renderer_blank=47
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: unicode_U3_signum_view_blank=0
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: unicode_SIGNUM_chars=61
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: unicode_SIGNUM_raw_platform_renderer_blank=0
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: unicode_SIGNUM_signum_view_blank=0
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: class=io.github.karlagathon.signumpdf.Release124UnicodeTest
+INSTRUMENTATION_STATUS: current=54
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=67
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=a_everyCharacterHasInkInSignumsView
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: class=io.github.karlagathon.signumpdf.Release124UnicodeTest
+INSTRUMENTATION_STATUS: current=55
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=67
+INSTRUMENTATION_STATUS: stream=
+INSTRUMENTATION_STATUS: test=c_drawnSignatureIsSavedTransparentAndEditable
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=io.github.karlagathon.signumpdf.Release124UnicodeTest
+INSTRUMENTATION_STATUS: current=55
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=67
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=c_drawnSignatureIsSavedTransparentAndEditable
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: class=io.github.karlagathon.signumpdf.ReaderSyncTest
+INSTRUMENTATION_STATUS: current=56
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=67
+INSTRUMENTATION_STATUS: stream=
+io.github.karlagathon.signumpdf.ReaderSyncTest:
+INSTRUMENTATION_STATUS: test=unsavedTextIsVisibleInReadingModeAndEditorStateStays
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=io.github.karlagathon.signumpdf.ReaderSyncTest
+INSTRUMENTATION_STATUS: current=56
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=67
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=unsavedTextIsVisibleInReadingModeAndEditorStateStays
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: class=io.github.karlagathon.signumpdf.Release1210b29ScannerTest
+INSTRUMENTATION_STATUS: current=57
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=67
+INSTRUMENTATION_STATUS: stream=
+io.github.karlagathon.signumpdf.Release1210b29ScannerTest:
+INSTRUMENTATION_STATUS: test=backAndFrontAreToldApart
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=io.github.karlagathon.signumpdf.Release1210b29ScannerTest
+INSTRUMENTATION_STATUS: current=57
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=67
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=backAndFrontAreToldApart
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: class=io.github.karlagathon.signumpdf.Release1210b29ScannerTest
+INSTRUMENTATION_STATUS: current=58
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=67
+INSTRUMENTATION_STATUS: stream=
+INSTRUMENTATION_STATUS: test=paleCardOnClothIsFoundWhole
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=io.github.karlagathon.signumpdf.Release1210b29ScannerTest
+INSTRUMENTATION_STATUS: current=58
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=67
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=paleCardOnClothIsFoundWhole
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: class=io.github.karlagathon.signumpdf.Release1210b29ScannerTest
+INSTRUMENTATION_STATUS: current=59
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=67
+INSTRUMENTATION_STATUS: stream=
+INSTRUMENTATION_STATUS: test=emptyClothIsNoCard
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=io.github.karlagathon.signumpdf.Release1210b29ScannerTest
+INSTRUMENTATION_STATUS: current=59
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=67
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=emptyClothIsNoCard
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: class=io.github.karlagathon.signumpdf.ScannerBuild30DeviceTest
+INSTRUMENTATION_STATUS: current=60
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=67
+INSTRUMENTATION_STATUS: stream=
+io.github.karlagathon.signumpdf.ScannerBuild30DeviceTest:
+INSTRUMENTATION_STATUS: test=bundledModelsRunWithoutProvisioning
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=io.github.karlagathon.signumpdf.ScannerBuild30DeviceTest
+INSTRUMENTATION_STATUS: current=60
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=67
+INSTRUMENTATION_STATUS: stack=org.junit.AssumptionViolatedException: Built with the offline model test fixtures
+	at org.junit.Assume.assumeTrue(Assume.java:68)
+	at io.github.karlagathon.signumpdf.ScannerBuild30DeviceTest.bundledModelsRunWithoutProvisioning(ScannerBuild30DeviceTest.kt:70)
+	at java.lang.reflect.Method.invoke(Native Method)
+	at org.junit.runners.model.FrameworkMethod$1.runReflectiveCall(FrameworkMethod.java:59)
+	at org.junit.internal.runners.model.ReflectiveCallable.run(ReflectiveCallable.java:12)
+	at org.junit.runners.model.FrameworkMethod.invokeExplosively(FrameworkMethod.java:56)
+	at org.junit.internal.runners.statements.InvokeMethod.evaluate(InvokeMethod.java:17)
+	at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+	at org.junit.runners.BlockJUnit4ClassRunner$1.evaluate(BlockJUnit4ClassRunner.java:100)
+	at org.junit.runners.ParentRunner.runLeaf(ParentRunner.java:366)
+	at org.junit.runners.BlockJUnit4ClassRunner.runChild(BlockJUnit4ClassRunner.java:103)
+	at org.junit.runners.BlockJUnit4ClassRunner.runChild(BlockJUnit4ClassRunner.java:63)
+	at org.junit.runners.ParentRunner$4.run(ParentRunner.java:331)
+	at org.junit.runners.ParentRunner$1.schedule(ParentRunner.java:79)
+	at org.junit.runners.ParentRunner.runChildren(ParentRunner.java:329)
+	at org.junit.runners.ParentRunner.access$100(ParentRunner.java:66)
+	at org.junit.runners.ParentRunner$2.evaluate(ParentRunner.java:293)
+	at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+	at org.junit.runners.ParentRunner.run(ParentRunner.java:413)
+	at androidx.test.ext.junit.runners.AndroidJUnit4.run(AndroidJUnit4.java:162)
+	at org.junit.runners.Suite.runChild(Suite.java:128)
+	at org.junit.runners.Suite.runChild(Suite.java:27)
+	at org.junit.runners.ParentRunner$4.run(ParentRunner.java:331)
+	at org.junit.runners.ParentRunner$1.schedule(ParentRunner.java:79)
+	at org.junit.runners.ParentRunner.runChildren(ParentRunner.java:329)
+	at org.junit.runners.ParentRunner.access$100(ParentRunner.java:66)
+	at org.junit.runners.ParentRunner$2.evaluate(ParentRunner.java:293)
+	at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+	at org.junit.runners.ParentRunner.run(ParentRunner.java:413)
+	at org.junit.runner.JUnitCore.run(JUnitCore.java:137)
+	at org.junit.runner.JUnitCore.run(JUnitCore.java:115)
+	at androidx.test.internal.runner.TestExecutor.execute(TestExecutor.java:68)
+	at androidx.test.internal.runner.TestExecutor.execute(TestExecutor.java:59)
+	at androidx.test.runner.AndroidJUnitRunner.onStart(AndroidJUnitRunner.java:463)
+	at android.app.Instrumentation$InstrumentationThread.run(Instrumentation.java:2402)
+
+INSTRUMENTATION_STATUS: stream=
+io.github.karlagathon.signumpdf.ScannerBuild30DeviceTest:
+INSTRUMENTATION_STATUS: test=bundledModelsRunWithoutProvisioning
+INSTRUMENTATION_STATUS_CODE: -4
+INSTRUMENTATION_STATUS: class=io.github.karlagathon.signumpdf.ScannerBuild30DeviceTest
+INSTRUMENTATION_STATUS: current=61
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=67
+INSTRUMENTATION_STATUS: stream=
+INSTRUMENTATION_STATUS: test=segmentationAloneCannotCreateCorners
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=io.github.karlagathon.signumpdf.ScannerBuild30DeviceTest
+INSTRUMENTATION_STATUS: current=61
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=67
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=segmentationAloneCannotCreateCorners
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: class=io.github.karlagathon.signumpdf.ScannerBuild30DeviceTest
+INSTRUMENTATION_STATUS: current=62
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=67
+INSTRUMENTATION_STATUS: stream=
+INSTRUMENTATION_STATUS: test=androidInferenceAndClassicFallback
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=io.github.karlagathon.signumpdf.ScannerBuild30DeviceTest
+INSTRUMENTATION_STATUS: current=62
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=67
+INSTRUMENTATION_STATUS: stack=java.lang.AssertionError: Use a fresh debug installation
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.assertTrue(Assert.java:42)
+	at org.junit.Assert.assertFalse(Assert.java:65)
+	at io.github.karlagathon.signumpdf.ScannerBuild30DeviceTest.androidInferenceAndClassicFallback(ScannerBuild30DeviceTest.kt:24)
+
+INSTRUMENTATION_STATUS: stream=
+Error in androidInferenceAndClassicFallback(io.github.karlagathon.signumpdf.ScannerBuild30DeviceTest):
+java.lang.AssertionError: Use a fresh debug installation
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.assertTrue(Assert.java:42)
+	at org.junit.Assert.assertFalse(Assert.java:65)
+	at io.github.karlagathon.signumpdf.ScannerBuild30DeviceTest.androidInferenceAndClassicFallback(ScannerBuild30DeviceTest.kt:24)
+
+INSTRUMENTATION_STATUS: test=androidInferenceAndClassicFallback
+INSTRUMENTATION_STATUS_CODE: -2
+INSTRUMENTATION_STATUS: class=io.github.karlagathon.signumpdf.Beta137ScannerTest
+INSTRUMENTATION_STATUS: current=63
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=67
+INSTRUMENTATION_STATUS: stream=
+io.github.karlagathon.signumpdf.Beta137ScannerTest:
+INSTRUMENTATION_STATUS: test=idCardSidesStayFullResolutionOnA4
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=io.github.karlagathon.signumpdf.Beta137ScannerTest
+INSTRUMENTATION_STATUS: current=63
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=67
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=idCardSidesStayFullResolutionOnA4
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: class=io.github.karlagathon.signumpdf.Beta137ScannerTest
+INSTRUMENTATION_STATUS: current=64
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=67
+INSTRUMENTATION_STATUS: stream=
+INSTRUMENTATION_STATUS: test=singleSideIsCentredOnA4
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=io.github.karlagathon.signumpdf.Beta137ScannerTest
+INSTRUMENTATION_STATUS: current=64
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=67
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=singleSideIsCentredOnA4
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: class=io.github.karlagathon.signumpdf.Beta137DetectionBenchmark
+INSTRUMENTATION_STATUS: current=65
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=67
+INSTRUMENTATION_STATUS: stream=
+io.github.karlagathon.signumpdf.Beta137DetectionBenchmark:
+INSTRUMENTATION_STATUS: test=baseline
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: bench=A4 page on white: correct 11/12, wrong 1/12 (inside the document 1), none/ambiguous 0/12, mean 217 ms
+A4 page on wood: correct 12/12, wrong 0/12 (inside the document 0), none/ambiguous 0/12, mean 140 ms
+A4 page on cloth: correct 12/12, wrong 0/12 (inside the document 0), none/ambiguous 0/12, mean 133 ms
+A4 page on dark: correct 12/12, wrong 0/12 (inside the document 0), none/ambiguous 0/12, mean 124 ms
+ID card on white: correct 0/12, wrong 11/12 (inside the document 11), none/ambiguous 1/12, mean 339 ms
+ID card on wood: correct 12/12, wrong 0/12 (inside the document 0), none/ambiguous 0/12, mean 134 ms
+ID card on cloth: correct 12/12, wrong 0/12 (inside the document 0), none/ambiguous 0/12, mean 282 ms
+ID card on dark: correct 12/12, wrong 0/12 (inside the document 0), none/ambiguous 0/12, mean 126 ms
+INSTRUMENTATION_STATUS_CODE: 77
+INSTRUMENTATION_STATUS: class=io.github.karlagathon.signumpdf.Beta137DetectionBenchmark
+INSTRUMENTATION_STATUS: current=65
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=67
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=baseline
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: class=io.github.karlagathon.signumpdf.Beta137EditTest
+INSTRUMENTATION_STATUS: current=66
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=67
+INSTRUMENTATION_STATUS: stream=
+io.github.karlagathon.signumpdf.Beta137EditTest:
+INSTRUMENTATION_STATUS: test=whiteTitleOnPurpleKeepsItsColours
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=io.github.karlagathon.signumpdf.Beta137EditTest
+INSTRUMENTATION_STATUS: current=66
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=67
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=whiteTitleOnPurpleKeepsItsColours
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: class=io.github.karlagathon.signumpdf.Beta137EditTest
+INSTRUMENTATION_STATUS: current=67
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=67
+INSTRUMENTATION_STATUS: stream=
+INSTRUMENTATION_STATUS: test=confirmedTextFormatIsRememberedUntilChanged
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=io.github.karlagathon.signumpdf.Beta137EditTest
+INSTRUMENTATION_STATUS: current=67
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=67
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=confirmedTextFormatIsRememberedUntilChanged
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_RESULT: stream=
+
+Time: 398.442
+There were 17 failures:
+1) c_editOnlyTheSelectedWord(io.github.karlagathon.signumpdf.InteractionTest)
+org.junit.ComparisonFailure: expected:<[]Editable> but was:<[electable second line
+]Editable>
+	at org.junit.Assert.assertEquals(Assert.java:117)
+	at org.junit.Assert.assertEquals(Assert.java:146)
+	at io.github.karlagathon.signumpdf.InteractionTest.c_editOnlyTheSelectedWord(InteractionTest.kt:185)
+2) g_eraseSelectedWordAndPrintInMenu(io.github.karlagathon.signumpdf.InteractionTest)
+java.lang.AssertionError: Failed to inject touch input.
+Reason: Expected exactly '1' node but could not find any node that satisfies: (Text + InputText + EditableText contains 'Erase' (ignoreCase: false))
+
+	at androidx.compose.ui.test.SemanticsNodeInteraction.fetchOneOrThrow(SemanticsNodeInteraction.kt:178)
+	at androidx.compose.ui.test.SemanticsNodeInteraction.fetchOneOrThrow$default(SemanticsNodeInteraction.kt:150)
+	at androidx.compose.ui.test.SemanticsNodeInteraction.fetchSemanticsNode(SemanticsNodeInteraction.kt:84)
+	at androidx.compose.ui.test.ActionsKt.performTouchInput(Actions.kt:389)
+	at androidx.compose.ui.test.AndroidActions.performClickImpl(Actions.android.kt:23)
+	at androidx.compose.ui.test.ActionsKt.performClick(Actions.kt:60)
+	at io.github.karlagathon.signumpdf.InteractionTest.g_eraseSelectedWordAndPrintInMenu(InteractionTest.kt:225)
+3) h_floatingPaletteMovesCollapsesAndRestores(io.github.karlagathon.signumpdf.InteractionTest)
+java.lang.AssertionError: palette_more is 0.0 x 0.0
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.assertTrue(Assert.java:42)
+	at io.github.karlagathon.signumpdf.InteractionTest.h_floatingPaletteMovesCollapsesAndRestores(InteractionTest.kt:295)
+4) a_premiumHeaderAlignedToWordmark(io.github.karlagathon.signumpdf.Release111Test)
+java.lang.AssertionError: Version follows the right gold line
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.assertTrue(Assert.java:42)
+	at io.github.karlagathon.signumpdf.Release111Test.a_premiumHeaderAlignedToWordmark(Release111Test.kt:117)
+5) d_languageDropdownAsWideAsItsButton(io.github.karlagathon.signumpdf.Release111Test)
+androidx.compose.ui.test.ComposeTimeoutException: Condition still not satisfied after 10000 ms
+	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$AndroidComposeUiTestImpl.waitUntil(ComposeUiTest.android.kt:504)
+	at androidx.compose.ui.test.junit4.AndroidComposeTestRule.waitUntil(AndroidComposeTestRule.android.kt:339)
+	at io.github.karlagathon.signumpdf.Release111Test.d_languageDropdownAsWideAsItsButton(Release111Test.kt:466)
+6) g_scanRestoresDirectPreviewAndProtectsUnsavedPages(io.github.karlagathon.signumpdf.Release111Test)
+java.lang.AssertionError: Failed: assertExists.
+Reason: Expected exactly '1' node but could not find any node that satisfies: (TestTag = 'scan_ready_share')
+
+	at androidx.compose.ui.test.SemanticsNodeInteraction.fetchOneOrThrow(SemanticsNodeInteraction.kt:178)
+	at androidx.compose.ui.test.SemanticsNodeInteraction.fetchOneOrThrow$default(SemanticsNodeInteraction.kt:150)
+	at androidx.compose.ui.test.SemanticsNodeInteraction.assertExists(SemanticsNodeInteraction.kt:125)
+	at androidx.compose.ui.test.SemanticsNodeInteraction.assertExists$default(SemanticsNodeInteraction.kt:124)
+	at io.github.karlagathon.signumpdf.Release111Test.g_scanRestoresDirectPreviewAndProtectsUnsavedPages(Release111Test.kt:985)
+7) h_previewRetainsPageOrderFilterAndRotation(io.github.karlagathon.signumpdf.Release111Test)
+java.lang.AssertionError: Failed to inject touch input.
+Reason: Expected exactly '1' node but could not find any node that satisfies: (ContentDescription = 'Next' (ignoreCase: false))
+
+	at androidx.compose.ui.test.SemanticsNodeInteraction.fetchOneOrThrow(SemanticsNodeInteraction.kt:178)
+	at androidx.compose.ui.test.SemanticsNodeInteraction.fetchOneOrThrow$default(SemanticsNodeInteraction.kt:150)
+	at androidx.compose.ui.test.SemanticsNodeInteraction.fetchSemanticsNode(SemanticsNodeInteraction.kt:84)
+	at androidx.compose.ui.test.ActionsKt.performTouchInput(Actions.kt:389)
+	at androidx.compose.ui.test.AndroidActions.performClickImpl(Actions.android.kt:23)
+	at androidx.compose.ui.test.ActionsKt.performClick(Actions.kt:60)
+	at io.github.karlagathon.signumpdf.Release111Test.h_previewRetainsPageOrderFilterAndRotation(Release111Test.kt:1001)
+8) idCardDraftHasIndependentSidesAndExportsAtAllThreeSizes(io.github.karlagathon.signumpdf.Release111Test)
+java.lang.IndexOutOfBoundsException: Index 0 out of bounds for length 0
+	at jdk.internal.util.Preconditions.outOfBounds(Preconditions.java:64)
+	at jdk.internal.util.Preconditions.outOfBoundsCheckIndex(Preconditions.java:70)
+	at jdk.internal.util.Preconditions.checkIndex(Preconditions.java:266)
+	at java.util.Objects.checkIndex(Objects.java:359)
+	at java.util.ArrayList.get(ArrayList.java:434)
+	at io.github.karlagathon.signumpdf.Release111Test.idCardDraftHasIndependentSidesAndExportsAtAllThreeSizes(Release111Test.kt:249)
+9) idCardReviewStartsOnA4AndAppliesScaleToTheDraft(io.github.karlagathon.signumpdf.Release111Test)
+java.lang.AssertionError: Failed to assert the following: (Selected = 'true')
+Semantics of the node:
+Node #10152 at (l=43.0, t=1476.0, r=375.0, b=1581.0)px, Tag: 'scan_id_tab_0'
+Focused = 'false'
+Text = '[A4 preview]'
+Actions = [ClearTextSubstitution, GetTextLayoutResult, OnClick, RequestFocus, SetTextSubstitution, ShowTextSubstitution]
+MergeDescendants = 'true'
+Has 19 siblings
+Selector used: (TestTag = 'scan_id_tab_0')
+
+	at androidx.compose.ui.test.AssertionsKt.assert(Assertions.kt:260)
+	at androidx.compose.ui.test.AssertionsKt.assert$default(Assertions.kt:250)
+	at androidx.compose.ui.test.AssertionsKt.assertIsSelected(Assertions.kt:84)
+	at io.github.karlagathon.signumpdf.Release111Test.idCardReviewStartsOnA4AndAppliesScaleToTheDraft(Release111Test.kt:166)
+10) polishScreensUseTheirExistingRoutes(io.github.karlagathon.signumpdf.Release111Test)
+java.lang.AssertionError: Action performScrollTo() failed.
+Reason: Expected exactly '1' node but could not find any node that satisfies: (TestTag = 'settings_section_2131689906')
+
+	at androidx.compose.ui.test.SemanticsNodeInteraction.fetchOneOrThrow(SemanticsNodeInteraction.kt:178)
+	at androidx.compose.ui.test.SemanticsNodeInteraction.fetchOneOrThrow$default(SemanticsNodeInteraction.kt:150)
+	at androidx.compose.ui.test.SemanticsNodeInteraction.fetchSemanticsNode(SemanticsNodeInteraction.kt:84)
+	at androidx.compose.ui.test.ActionsKt.performScrollTo(Actions.kt:82)
+	at io.github.karlagathon.signumpdf.Release111Test.polishScreensUseTheirExistingRoutes(Release111Test.kt:308)
+11) stableUpdateBadgeOpensSettingsAndScrollsToUpdates(io.github.karlagathon.signumpdf.Release111Test)
+java.lang.AssertionError: Assert failed: The component is not displayed!
+	at androidx.compose.ui.test.AssertionsKt.assertIsDisplayed(Assertions.kt:34)
+	at io.github.karlagathon.signumpdf.Release111Test.stableUpdateBadgeOpensSettingsAndScrollsToUpdates(Release111Test.kt:343)
+12) a_tapFieldTypeNextAndDoneOnce(io.github.karlagathon.signumpdf.Release123FormTest)
+java.lang.AssertionError: Failed to inject touch input.
+Reason: Expected exactly '1' node but found '2' nodes that satisfy: (isRoot)
+Nodes found:
+1) Node #13197 at (l=0.0, t=0.0, r=1080.0, b=2400.0)px
+Has 9 children
+2) Node #13198 at (l=0.0, t=0.0, r=1080.0, b=595.0)px
+Has 1 child
+
+	at androidx.compose.ui.test.SemanticsNodeInteraction.fetchOneOrThrow(SemanticsNodeInteraction.kt:178)
+	at androidx.compose.ui.test.SemanticsNodeInteraction.fetchOneOrThrow$default(SemanticsNodeInteraction.kt:150)
+	at androidx.compose.ui.test.SemanticsNodeInteraction.fetchSemanticsNode(SemanticsNodeInteraction.kt:84)
+	at androidx.compose.ui.test.ActionsKt.performTouchInput(Actions.kt:389)
+	at io.github.karlagathon.signumpdf.Release123FormTest.tapPdf(Release123FormTest.kt:113)
+	at io.github.karlagathon.signumpdf.Release123FormTest.tapPdf$default(Release123FormTest.kt:106)
+	at io.github.karlagathon.signumpdf.Release123FormTest.a_tapFieldTypeNextAndDoneOnce(Release123FormTest.kt:125)
+13) b_checkboxRadioAndDropdownDirectly(io.github.karlagathon.signumpdf.Release123FormTest)
+java.lang.AssertionError: Failed to inject touch input.
+Reason: Expected exactly '1' node but found '2' nodes that satisfy: (isRoot)
+Nodes found:
+1) Node #13438 at (l=0.0, t=0.0, r=1080.0, b=2400.0)px
+Has 9 children
+2) Node #13439 at (l=0.0, t=0.0, r=1080.0, b=595.0)px
+Has 1 child
+
+	at androidx.compose.ui.test.SemanticsNodeInteraction.fetchOneOrThrow(SemanticsNodeInteraction.kt:178)
+	at androidx.compose.ui.test.SemanticsNodeInteraction.fetchOneOrThrow$default(SemanticsNodeInteraction.kt:150)
+	at androidx.compose.ui.test.SemanticsNodeInteraction.fetchSemanticsNode(SemanticsNodeInteraction.kt:84)
+	at androidx.compose.ui.test.ActionsKt.performTouchInput(Actions.kt:389)
+	at io.github.karlagathon.signumpdf.Release123FormTest.tapPdf(Release123FormTest.kt:113)
+	at io.github.karlagathon.signumpdf.Release123FormTest.tapPdf$default(Release123FormTest.kt:106)
+	at io.github.karlagathon.signumpdf.Release123FormTest.b_checkboxRadioAndDropdownDirectly(Release123FormTest.kt:145)
+14) c_readOnlyAndMaxLengthAreRespected(io.github.karlagathon.signumpdf.Release123FormTest)
+java.lang.AssertionError: Failed to inject touch input.
+Reason: Expected exactly '1' node but found '2' nodes that satisfy: (isRoot)
+Nodes found:
+1) Node #13679 at (l=0.0, t=0.0, r=1080.0, b=2400.0)px
+Has 9 children
+2) Node #13680 at (l=0.0, t=0.0, r=1080.0, b=595.0)px
+Has 1 child
+
+	at androidx.compose.ui.test.SemanticsNodeInteraction.fetchOneOrThrow(SemanticsNodeInteraction.kt:178)
+	at androidx.compose.ui.test.SemanticsNodeInteraction.fetchOneOrThrow$default(SemanticsNodeInteraction.kt:150)
+	at androidx.compose.ui.test.SemanticsNodeInteraction.fetchSemanticsNode(SemanticsNodeInteraction.kt:84)
+	at androidx.compose.ui.test.ActionsKt.performTouchInput(Actions.kt:389)
+	at io.github.karlagathon.signumpdf.Release123FormTest.tapPdf(Release123FormTest.kt:113)
+	at io.github.karlagathon.signumpdf.Release123FormTest.c_readOnlyAndMaxLengthAreRespected(Release123FormTest.kt:163)
+15) d_editFormMovesAndRemovesRealFields(io.github.karlagathon.signumpdf.Release123FormTest)
+java.lang.AssertionError: Failed to inject touch input.
+Reason: Expected exactly '1' node but found '2' nodes that satisfy: (isRoot)
+Nodes found:
+1) Node #13920 at (l=0.0, t=0.0, r=1080.0, b=2400.0)px
+Has 10 children
+2) Node #13921 at (l=0.0, t=0.0, r=1080.0, b=595.0)px
+Has 1 child
+
+	at androidx.compose.ui.test.SemanticsNodeInteraction.fetchOneOrThrow(SemanticsNodeInteraction.kt:178)
+	at androidx.compose.ui.test.SemanticsNodeInteraction.fetchOneOrThrow$default(SemanticsNodeInteraction.kt:150)
+	at androidx.compose.ui.test.SemanticsNodeInteraction.fetchSemanticsNode(SemanticsNodeInteraction.kt:84)
+	at androidx.compose.ui.test.ActionsKt.performTouchInput(Actions.kt:389)
+	at io.github.karlagathon.signumpdf.Release123FormTest.tapPdf(Release123FormTest.kt:113)
+	at io.github.karlagathon.signumpdf.Release123FormTest.tapPdf$default(Release123FormTest.kt:106)
+	at io.github.karlagathon.signumpdf.Release123FormTest.d_editFormMovesAndRemovesRealFields(Release123FormTest.kt:179)
+16) largeDocumentOpenScrollMemory(io.github.karlagathon.signumpdf.Release123PerfTest)
+java.lang.AssertionError: Failed to inject touch input.
+Reason: Expected exactly '1' node but found '2' nodes that satisfy: (isRoot)
+Nodes found:
+1) Node #14840 at (l=0.0, t=0.0, r=1080.0, b=2400.0)px
+Has 9 children
+2) Node #14841 at (l=0.0, t=0.0, r=1080.0, b=595.0)px
+Has 1 child
+
+	at androidx.compose.ui.test.SemanticsNodeInteraction.fetchOneOrThrow(SemanticsNodeInteraction.kt:178)
+	at androidx.compose.ui.test.SemanticsNodeInteraction.fetchOneOrThrow$default(SemanticsNodeInteraction.kt:150)
+	at androidx.compose.ui.test.SemanticsNodeInteraction.fetchSemanticsNode(SemanticsNodeInteraction.kt:84)
+	at androidx.compose.ui.test.ActionsKt.performTouchInput(Actions.kt:389)
+	at io.github.karlagathon.signumpdf.Release123PerfTest.largeDocumentOpenScrollMemory(Release123PerfTest.kt:84)
+17) androidInferenceAndClassicFallback(io.github.karlagathon.signumpdf.ScannerBuild30DeviceTest)
+java.lang.AssertionError: Use a fresh debug installation
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.assertTrue(Assert.java:42)
+	at org.junit.Assert.assertFalse(Assert.java:65)
+	at io.github.karlagathon.signumpdf.ScannerBuild30DeviceTest.androidInferenceAndClassicFallback(ScannerBuild30DeviceTest.kt:24)
+
+FAILURES!!!
+Tests run: 67,  Failures: 17
+
+
+INSTRUMENTATION_CODE: -1

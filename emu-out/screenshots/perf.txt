@@ -1,0 +1,5 @@
+pages=120
+file_kb=101
+pss_before_kb=398732
+open_ms=750
+first_page_ms=1032
