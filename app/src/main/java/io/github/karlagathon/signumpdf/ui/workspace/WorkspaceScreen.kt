@@ -796,9 +796,10 @@ fun WorkspaceScreen(scr: Screen.Workspace, st: WsState) {
             return
         }
         st.newTextStyle?.let { style ->
-            // a tap on a text already added edits that text instead of starting a new one on top of it
+            // 15.12.2026 (owner): a tap on a text already added SELECTS it (move, size, turn); a second tap edits it
             st.overlays.lastOrNull { it.page == page && it.kind == OverlayKind.TEXT && hitOverlay(it, x, y) }?.let { t ->
-                st.startEditOverlay(t, t.text.length); return
+                if (st.selected == t.id) st.startEditOverlay(t, t.text.length) else { st.newTextStyle = null; st.selected = t.id }
+                return
             }
             val hint = st.scans[st.scanKey(page)]?.let { sc -> io.github.karlagathon.signumpdf.pdf.DateHint.near(sc.chars,x,y) }
             st.startNewText(page,x,y,style,hint)
@@ -859,6 +860,10 @@ fun WorkspaceScreen(scr: Screen.Workspace, st: WsState) {
                             return
                         }
                         st.selected = hit.id; return
+                    }
+                    // Text tool still chosen (Uredi v2): this tap only ends the selection, the next one starts a new text
+                    if (st.textChain && st.selected != null) {
+                        st.selected = null; st.newTextStyle = NewTextStyle.remembered(io.github.karlagathon.signumpdf.pdf.DocumentFonts.DEFAULT_ID); return
                     }
                     st.selected = null
                     // a plain tap follows links, or picks an object that is already in the PDF (old signature, drawing,
@@ -1021,8 +1026,9 @@ fun WorkspaceScreen(scr: Screen.Workspace, st: WsState) {
         onObjectGesture = { st.objectGesture = it },
         onOverlayTap = tap@{ id, x, y ->
             val o = st.overlays.firstOrNull { it.id == id } ?: return@tap
-            if (st.selectObjects || s.info?.canModify != true || o.kind != OverlayKind.TEXT ||
-                (st.tool != Tool.SELECT && st.tool != Tool.SELECT_TEXT)) { st.selected = id; return@tap }
+            // 15.12.2026 (owner): first tap selects the text box (move, resize, rotate); a second tap opens it for editing
+            if (st.selectObjects || s.info?.canModify != true || o.kind != OverlayKind.TEXT || st.selected != id ||
+                (st.tool != Tool.SELECT && st.tool != Tool.SELECT_TEXT)) { st.newTextStyle = null; st.selected = id; return@tap }
             commitFieldEdit()
             val left = o.cx - o.w / 2; val top = o.cy - o.h / 2
             st.startEditOverlay(o, TextEditMath.caretAt(o.text, o.fontSize, left, top, o.w, x, y))

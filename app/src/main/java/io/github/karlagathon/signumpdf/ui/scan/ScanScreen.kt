@@ -178,6 +178,17 @@ private fun trimBackground(file: File, crop: FloatArray): FloatArray = runCatchi
     } finally { small.recycle() }
 }.getOrDefault(crop)
 
+/** a few millimetres more on every side that is paper; never onto the table (CropCheck.paperMargin) */
+private fun withPaperMargin(file: File, crop: FloatArray): FloatArray = runCatching {
+    if (crop.contentEquals(Perspective.FULL)) return crop
+    val small = PdfTools.loadBitmapOriented(file.path, 900) ?: return crop
+    try {
+        val w = small.width; val h = small.height
+        val px = IntArray(w * h).also { small.getPixels(it, 0, w, 0, 0, w, h) }
+        io.github.karlagathon.signumpdf.scan.CropCheck.paperMargin(px, w, h, crop, 0.012f).takeIf { CropGeometry.valid(it) } ?: crop
+    } finally { small.recycle() }
+}.getOrDefault(crop)
+
 /**
  * 15.12.2026 (owner, 2nd report: "Auto-detect edges finds it, the automatic crop does not"): when the photo's own
  * detection (the same one as the Auto-detect edges button) found a larger outline around the live one, the live
@@ -262,7 +273,7 @@ private fun finishInBackground(source: File, kind: ScanKind, live: FloatArray, l
     val fit = choice.corners?.let { io.github.karlagathon.signumpdf.scan.CaptureEdges.fit(source, it) }
     val (crop0, cutsPrint) = guardInsidePage(source, trimBackground(source, fit?.corners ?: liveOk ?: live), listOf(liveOk, photo.corners))
     // 15.12.2026 (owner: "pomjeri par milimetara na svim uglovima, previše odsiječe"): a few millimetres of margin
-    val crop = if (crop0.contentEquals(Perspective.FULL)) crop0 else CropGeometry.expand(crop0, 1.02f)
+    val crop = withPaperMargin(source, crop0)
     val uncertain = cutsPrint || choice.uncertain || (choice.source == "live" && (fit?.supportedSides ?: 0) < 3)
     val bwStart = startFilter == ScanFilter.DOCUMENT_BW || startFilter == ScanFilter.DOCUMENT_BW_EXPLICIT ||
         startFilter == ScanFilter.DOCUMENT_CLEAN || startFilter == ScanFilter.BW
@@ -1115,9 +1126,9 @@ fun ScanScreen() {
                     val accepted = withContext(Dispatchers.IO) {
                         val refined = reviewedCrop ?: cropChoice.corners?.let { edges ->
                             if (kind.idDocument || kind == ScanKind.BUSINESS) CropGeometry.expand(edges, 1.025f)   // beta.22: card edges were cut by a hair
-                            else if (kind == ScanKind.DOCUMENT) CropGeometry.expand(guardInsidePage(jpeg, trimBackground(jpeg, edges),
+                            else if (kind == ScanKind.DOCUMENT) withPaperMargin(jpeg, guardInsidePage(jpeg, trimBackground(jpeg, edges),
                                 listOfNotNull(liveOutline?.let { io.github.karlagathon.signumpdf.scan.CaptureEdges.mapLive(jpeg, it.corners, it.aspect) },
-                                    detection.corners)).first, 1.02f)
+                                    detection.corners)).first)
                             else edges
                         } ?: Perspective.FULL.copyOf()
                         val source = ScanSession.newFile(ctx, "internal")
