@@ -1884,5 +1884,17 @@
     <string name="img_scale_real_hint">Belge gerçek boyutunu korur (resmin çözünürlüğüne göre, yoksa 300 DPI) – ödeme dekontları, fişler ve formlar için ideal. Yalnızca sığmazsa küçültülür.</string>
     <string name="img_scale_fit_hint">Resim, kenar boşlukları içine sığacak kadar büyütülür veya küçültülür – asla gerilmez, oranları korunur.</string>
     <string name="img_scale_edge_hint">Kâğıt kenarına kadar olabildiğince büyük, yine aynı oranlarla – afişler ve tam sayfa fotoğraflar için.</string>
-    <string name="img_preview_size">%3$d × %4$d mm sayfada %1$d × %2$d mm resim</string>
+    <string name="img_pictures">Resimler · %1$d</string>
+    <string name="img_paper_photo_short">Fotoğraf</string>
+    <string name="img_paper_photo_sub">resim gibi</string>
+    <string name="img_orient_auto_short">Otomatik</string>
+    <string name="img_orient_auto_sub">resme göre</string>
+    <string name="img_recommended">önerilen</string>
+    <string name="img_scale_fit_short">Sığdır</string>
+    <string name="img_scale_fit_sub">kenar içinde</string>
+    <string name="img_scale_edge_sub">kenara kadar</string>
+    <string name="img_preview_title">1. sayfanın önizlemesi</string>
+    <string name="img_preview_empty">Sayfayı görmek için bir resim ekle.</string>
+    <string name="img_preview_picture">Resim</string>
+    <string name="img_preview_page">Sayfa</string>
 </resources>

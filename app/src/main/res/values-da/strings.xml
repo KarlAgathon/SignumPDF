@@ -1884,5 +1884,17 @@
     <string name="img_scale_real_hint">Dokumentet beholder sin faktiske størrelse (ud fra billedets opløsning, 300 DPI hvis ingen er gemt) – ideelt til indbetalingskort, kvitteringer og formularer. Det gøres kun mindre, hvis det ikke passer.</string>
     <string name="img_scale_fit_hint">Billedet gøres så stort, som det kan være inden for margenerne – aldrig strakt, proportionerne bevares.</string>
     <string name="img_scale_edge_hint">Så stort som muligt helt ud til papirkanten, stadig med samme proportioner – til plakater og helsidesfotos.</string>
-    <string name="img_preview_size">Billede %1$d × %2$d mm på en side på %3$d × %4$d mm</string>
+    <string name="img_pictures">Billeder · %1$d</string>
+    <string name="img_paper_photo_short">Foto</string>
+    <string name="img_paper_photo_sub">som billedet</string>
+    <string name="img_orient_auto_short">Auto</string>
+    <string name="img_orient_auto_sub">efter billedet</string>
+    <string name="img_recommended">anbefalet</string>
+    <string name="img_scale_fit_short">Tilpas</string>
+    <string name="img_scale_fit_sub">inden for margen</string>
+    <string name="img_scale_edge_sub">helt ud</string>
+    <string name="img_preview_title">Forhåndsvisning af side 1</string>
+    <string name="img_preview_empty">Tilføj et billede for at se siden.</string>
+    <string name="img_preview_picture">Billede</string>
+    <string name="img_preview_page">Side</string>
 </resources>

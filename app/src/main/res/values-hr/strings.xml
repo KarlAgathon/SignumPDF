@@ -1884,5 +1884,17 @@
     <string name="img_scale_real_hint">Dokument zadržava svoju pravu veličinu (prema rezoluciji slike, 300 DPI ako je nema) – idealno za uplatnice, račune i obrasce. Smanji se samo ako ne stane.</string>
     <string name="img_scale_fit_hint">Slika se poveća ili smanji koliko stane unutar margina – nikad se ne razvlači, proporcije ostaju iste.</string>
     <string name="img_scale_edge_hint">Što veća do ruba papira, i dalje istih proporcija – za plakate i fotografije preko cijele stranice.</string>
-    <string name="img_preview_size">Slika %1$d × %2$d mm na stranici %3$d × %4$d mm</string>
+    <string name="img_pictures">Slike · %1$d</string>
+    <string name="img_paper_photo_short">Foto</string>
+    <string name="img_paper_photo_sub">kao slika</string>
+    <string name="img_orient_auto_short">Auto</string>
+    <string name="img_orient_auto_sub">po slici</string>
+    <string name="img_recommended">preporučeno</string>
+    <string name="img_scale_fit_short">Prilagodi</string>
+    <string name="img_scale_fit_sub">unutar margina</string>
+    <string name="img_scale_edge_sub">do ruba</string>
+    <string name="img_preview_title">Pregled 1. stranice</string>
+    <string name="img_preview_empty">Dodaj sliku da vidiš stranicu.</string>
+    <string name="img_preview_picture">Slika</string>
+    <string name="img_preview_page">Stranica</string>
 </resources>

@@ -1885,5 +1885,17 @@
     <string name="img_scale_real_hint">The document keeps its real size (from the picture\'s resolution, 300 DPI if none is stored) – ideal for payment slips, receipts and forms. It is made smaller only if it does not fit.</string>
     <string name="img_scale_fit_hint">The picture is made as large as fits inside the margins – never stretched, its proportions stay the same.</string>
     <string name="img_scale_edge_hint">As large as possible up to the edge of the paper, still with the same proportions – for posters and full-page photos.</string>
-    <string name="img_preview_size">Picture %1$d × %2$d mm on a %3$d × %4$d mm page</string>
+    <string name="img_pictures">Pictures · %1$d</string>
+    <string name="img_paper_photo_short">Photo</string>
+    <string name="img_paper_photo_sub">like the picture</string>
+    <string name="img_orient_auto_short">Auto</string>
+    <string name="img_orient_auto_sub">by the picture</string>
+    <string name="img_recommended">recommended</string>
+    <string name="img_scale_fit_short">Fit</string>
+    <string name="img_scale_fit_sub">inside the margins</string>
+    <string name="img_scale_edge_sub">to the edge</string>
+    <string name="img_preview_title">Preview of page 1</string>
+    <string name="img_preview_empty">Add a picture to see the page.</string>
+    <string name="img_preview_picture">Picture</string>
+    <string name="img_preview_page">Page</string>
 </resources>

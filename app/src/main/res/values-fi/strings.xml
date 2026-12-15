@@ -1884,5 +1884,17 @@
     <string name="img_scale_real_hint">Asiakirja säilyttää todellisen kokonsa (kuvan tarkkuuden mukaan, 300 DPI jos sitä ei ole tallennettu) – sopii maksulomakkeille, kuiteille ja lomakkeille. Sitä pienennetään vain, jos se ei mahdu.</string>
     <string name="img_scale_fit_hint">Kuva tehdään niin suureksi kuin marginaalien sisään mahtuu – sitä ei koskaan venytetä, mittasuhteet pysyvät.</string>
     <string name="img_scale_edge_hint">Mahdollisimman suuri paperin reunaan asti, samoin mittasuhtein – julisteille ja koko sivun kuville.</string>
-    <string name="img_preview_size">Kuva %1$d × %2$d mm sivulla %3$d × %4$d mm</string>
+    <string name="img_pictures">Kuvat · %1$d</string>
+    <string name="img_paper_photo_short">Kuva</string>
+    <string name="img_paper_photo_sub">kuin kuva</string>
+    <string name="img_orient_auto_short">Auto</string>
+    <string name="img_orient_auto_sub">kuvan mukaan</string>
+    <string name="img_recommended">suositeltu</string>
+    <string name="img_scale_fit_short">Sovita</string>
+    <string name="img_scale_fit_sub">marginaalien sisään</string>
+    <string name="img_scale_edge_sub">reunaan asti</string>
+    <string name="img_preview_title">Sivun 1 esikatselu</string>
+    <string name="img_preview_empty">Lisää kuva nähdäksesi sivun.</string>
+    <string name="img_preview_picture">Kuva</string>
+    <string name="img_preview_page">Sivu</string>
 </resources>

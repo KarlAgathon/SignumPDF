@@ -1884,5 +1884,17 @@
     <string name="img_scale_real_hint">Il documento mantiene la sua dimensione reale (dalla risoluzione dell’immagine, 300 DPI se manca) – ideale per bollettini, ricevute e moduli. Viene rimpicciolito solo se non entra.</string>
     <string name="img_scale_fit_hint">L’immagine viene ingrandita o ridotta quanto entra nei margini – mai deformata, le proporzioni restano uguali.</string>
     <string name="img_scale_edge_hint">Il più grande possibile fino al bordo del foglio, con le stesse proporzioni – per poster e foto a tutta pagina.</string>
-    <string name="img_preview_size">Immagine %1$d × %2$d mm su una pagina %3$d × %4$d mm</string>
+    <string name="img_pictures">Immagini · %1$d</string>
+    <string name="img_paper_photo_short">Foto</string>
+    <string name="img_paper_photo_sub">come l’immagine</string>
+    <string name="img_orient_auto_short">Auto</string>
+    <string name="img_orient_auto_sub">secondo l’immagine</string>
+    <string name="img_recommended">consigliato</string>
+    <string name="img_scale_fit_short">Adatta</string>
+    <string name="img_scale_fit_sub">nei margini</string>
+    <string name="img_scale_edge_sub">fino al bordo</string>
+    <string name="img_preview_title">Anteprima pagina 1</string>
+    <string name="img_preview_empty">Aggiungi un’immagine per vedere la pagina.</string>
+    <string name="img_preview_picture">Immagine</string>
+    <string name="img_preview_page">Pagina</string>
 </resources>

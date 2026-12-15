@@ -1884,5 +1884,17 @@
     <string name="img_scale_real_hint">Документ задржава своју праву величину (према резолуцији слике, 300 DPI ако је нема) – идеално за уплатнице, рачуне и обрасце. Смањи се само ако не стане.</string>
     <string name="img_scale_fit_hint">Слика се увећа или смањи колико стане унутар маргина – никад се не развлачи, пропорције остају исте.</string>
     <string name="img_scale_edge_hint">Што већа до руба папира, и даље истих пропорција – за плакате и фотографије преко цијеле странице.</string>
-    <string name="img_preview_size">Слика %1$d × %2$d mm на страници %3$d × %4$d mm</string>
+    <string name="img_pictures">Слике · %1$d</string>
+    <string name="img_paper_photo_short">Фото</string>
+    <string name="img_paper_photo_sub">као слика</string>
+    <string name="img_orient_auto_short">Ауто</string>
+    <string name="img_orient_auto_sub">по слици</string>
+    <string name="img_recommended">препоручено</string>
+    <string name="img_scale_fit_short">Прилагоди</string>
+    <string name="img_scale_fit_sub">унутар маргина</string>
+    <string name="img_scale_edge_sub">до руба</string>
+    <string name="img_preview_title">Преглед 1. странице</string>
+    <string name="img_preview_empty">Додај слику да видиш страницу.</string>
+    <string name="img_preview_picture">Слика</string>
+    <string name="img_preview_page">Страница</string>
 </resources>

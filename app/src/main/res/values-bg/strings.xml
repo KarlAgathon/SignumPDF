@@ -1884,5 +1884,17 @@
     <string name="img_scale_real_hint">Документът запазва реалния си размер (по резолюцията на снимката, 300 DPI ако няма) – идеално за платежни нареждания, бележки и формуляри. Намалява се само ако не се събира.</string>
     <string name="img_scale_fit_hint">Снимката става толкова голяма, колкото се събира в полетата – никога не се разтяга, пропорциите остават същите.</string>
     <string name="img_scale_edge_hint">Възможно най-голяма до ръба на хартията, със същите пропорции – за плакати и снимки на цяла страница.</string>
-    <string name="img_preview_size">Снимка %1$d × %2$d мм на страница %3$d × %4$d мм</string>
+    <string name="img_pictures">Снимки · %1$d</string>
+    <string name="img_paper_photo_short">Снимка</string>
+    <string name="img_paper_photo_sub">като снимката</string>
+    <string name="img_orient_auto_short">Авто</string>
+    <string name="img_orient_auto_sub">по снимката</string>
+    <string name="img_recommended">препоръчано</string>
+    <string name="img_scale_fit_short">Побиране</string>
+    <string name="img_scale_fit_sub">в полетата</string>
+    <string name="img_scale_edge_sub">до ръба</string>
+    <string name="img_preview_title">Преглед на страница 1</string>
+    <string name="img_preview_empty">Добави снимка, за да видиш страницата.</string>
+    <string name="img_preview_picture">Снимка</string>
+    <string name="img_preview_page">Страница</string>
 </resources>

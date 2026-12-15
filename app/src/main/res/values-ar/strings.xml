@@ -1884,5 +1884,17 @@
     <string name="img_scale_real_hint">يحتفظ المستند بحجمه الحقيقي (حسب دقة الصورة، أو 300 نقطة في البوصة إن لم تكن محفوظة) – مثالي لقسائم الدفع والإيصالات والنماذج. يُصغَّر فقط إذا لم يتسع.</string>
     <string name="img_scale_fit_hint">تُكبَّر الصورة أو تُصغَّر بقدر ما تتسع داخل الهوامش – دون تمديد، وتبقى النسب كما هي.</string>
     <string name="img_scale_edge_hint">أكبر ما يمكن حتى حافة الورقة، مع بقاء النسب نفسها – للملصقات والصور بملء الصفحة.</string>
-    <string name="img_preview_size">الصورة %1$d × %2$d مم على صفحة %3$d × %4$d مم</string>
+    <string name="img_pictures">الصور · %1$d</string>
+    <string name="img_paper_photo_short">صورة</string>
+    <string name="img_paper_photo_sub">مثل الصورة</string>
+    <string name="img_orient_auto_short">تلقائي</string>
+    <string name="img_orient_auto_sub">حسب الصورة</string>
+    <string name="img_recommended">موصى به</string>
+    <string name="img_scale_fit_short">ملاءمة</string>
+    <string name="img_scale_fit_sub">داخل الهوامش</string>
+    <string name="img_scale_edge_sub">حتى الحافة</string>
+    <string name="img_preview_title">معاينة الصفحة 1</string>
+    <string name="img_preview_empty">أضف صورة لرؤية الصفحة.</string>
+    <string name="img_preview_picture">الصورة</string>
+    <string name="img_preview_page">الصفحة</string>
 </resources>

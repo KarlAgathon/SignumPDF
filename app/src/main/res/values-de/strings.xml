@@ -1884,5 +1884,17 @@
     <string name="img_scale_real_hint">Das Dokument behält seine echte Größe (aus der Bildauflösung, 300 DPI falls keine gespeichert ist) – ideal für Überweisungsträger, Belege und Formulare. Es wird nur verkleinert, wenn es nicht passt.</string>
     <string name="img_scale_fit_hint">Das Bild wird so groß, wie es innerhalb der Ränder passt – nie verzerrt, die Proportionen bleiben gleich.</string>
     <string name="img_scale_edge_hint">So groß wie möglich bis zum Papierrand, weiterhin mit gleichen Proportionen – für Plakate und ganzseitige Fotos.</string>
-    <string name="img_preview_size">Bild %1$d × %2$d mm auf einer Seite %3$d × %4$d mm</string>
+    <string name="img_pictures">Bilder · %1$d</string>
+    <string name="img_paper_photo_short">Foto</string>
+    <string name="img_paper_photo_sub">wie das Bild</string>
+    <string name="img_orient_auto_short">Auto</string>
+    <string name="img_orient_auto_sub">nach Bild</string>
+    <string name="img_recommended">empfohlen</string>
+    <string name="img_scale_fit_short">Anpassen</string>
+    <string name="img_scale_fit_sub">innerhalb der Ränder</string>
+    <string name="img_scale_edge_sub">bis zum Rand</string>
+    <string name="img_preview_title">Vorschau Seite 1</string>
+    <string name="img_preview_empty">Füge ein Bild hinzu, um die Seite zu sehen.</string>
+    <string name="img_preview_picture">Bild</string>
+    <string name="img_preview_page">Seite</string>
 </resources>

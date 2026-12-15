@@ -1884,5 +1884,17 @@
     <string name="img_scale_real_hint">Документ сохраняет свой реальный размер (по разрешению снимка, 300 DPI, если его нет) – идеально для квитанций, чеков и бланков. Уменьшается, только если не помещается.</string>
     <string name="img_scale_fit_hint">Снимок увеличивается или уменьшается настолько, насколько помещается в поля, – никогда не растягивается, пропорции сохраняются.</string>
     <string name="img_scale_edge_hint">Как можно больше, до края бумаги, с теми же пропорциями – для плакатов и фото на всю страницу.</string>
-    <string name="img_preview_size">Снимок %1$d × %2$d мм на странице %3$d × %4$d мм</string>
+    <string name="img_pictures">Снимки · %1$d</string>
+    <string name="img_paper_photo_short">Фото</string>
+    <string name="img_paper_photo_sub">как снимок</string>
+    <string name="img_orient_auto_short">Авто</string>
+    <string name="img_orient_auto_sub">по снимку</string>
+    <string name="img_recommended">рекомендуется</string>
+    <string name="img_scale_fit_short">Вписать</string>
+    <string name="img_scale_fit_sub">в пределах полей</string>
+    <string name="img_scale_edge_sub">до края</string>
+    <string name="img_preview_title">Предпросмотр стр. 1</string>
+    <string name="img_preview_empty">Добавьте снимок, чтобы увидеть страницу.</string>
+    <string name="img_preview_picture">Снимок</string>
+    <string name="img_preview_page">Страница</string>
 </resources>

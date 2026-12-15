@@ -1884,5 +1884,17 @@
     <string name="img_scale_real_hint">Documentul își păstrează mărimea reală (după rezoluția imaginii, 300 DPI dacă lipsește) – ideal pentru ordine de plată, chitanțe și formulare. Este micșorat doar dacă nu încape.</string>
     <string name="img_scale_fit_hint">Imaginea este mărită sau micșorată cât încape în margini – niciodată întinsă, proporțiile rămân aceleași.</string>
     <string name="img_scale_edge_hint">Cât mai mare până la marginea hârtiei, cu aceleași proporții – pentru afișe și fotografii pe toată pagina.</string>
-    <string name="img_preview_size">Imagine %1$d × %2$d mm pe o pagină %3$d × %4$d mm</string>
+    <string name="img_pictures">Imagini · %1$d</string>
+    <string name="img_paper_photo_short">Foto</string>
+    <string name="img_paper_photo_sub">ca imaginea</string>
+    <string name="img_orient_auto_short">Auto</string>
+    <string name="img_orient_auto_sub">după imagine</string>
+    <string name="img_recommended">recomandat</string>
+    <string name="img_scale_fit_short">Potrivește</string>
+    <string name="img_scale_fit_sub">în margini</string>
+    <string name="img_scale_edge_sub">până la margine</string>
+    <string name="img_preview_title">Previzualizare pagina 1</string>
+    <string name="img_preview_empty">Adaugă o imagine ca să vezi pagina.</string>
+    <string name="img_preview_picture">Imagine</string>
+    <string name="img_preview_page">Pagină</string>
 </resources>
