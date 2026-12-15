@@ -87,9 +87,15 @@ object ScanEnhance {
             val pg = bright.map { nrm(it, bgG) }.sorted()[bright.size / 2]
             val pb = bright.map { nrm(it, bgB) }.sorted()[bright.size / 2]
             // a block is paper when its tint matches the paper's (a pastel panel differs by more than ~5 %)
+            // a cast can also be a fixed offset (shadow keeps the same yellow): accept a small absolute difference too
+            fun off(i: Int, ch: FloatArray) = ch[i] - lums[i]
+            val ar = bright.map { off(it, bgR) }.sorted()[bright.size / 2]
+            val ag = bright.map { off(it, bgG) }.sorted()[bright.size / 2]
+            val ab = bright.map { off(it, bgB) }.sorted()[bright.size / 2]
             val valid = BooleanArray(gw * gh) { i ->
                 val d = maxOf(kotlin.math.abs(nrm(i, bgR) - pr), kotlin.math.abs(nrm(i, bgG) - pg), kotlin.math.abs(nrm(i, bgB) - pb))
-                d < 0.045f && lums[i] > paperLum * 0.55f
+                val da = maxOf(kotlin.math.abs(off(i, bgR) - ar), kotlin.math.abs(off(i, bgG) - ag), kotlin.math.abs(off(i, bgB) - ab))
+                (d < 0.045f || da < 10f) && lums[i] > paperLum * 0.55f
             }
             if (valid.count { it } * 5 >= valid.size) {
                 var left = valid.count { !it }; var rounds = 0
