@@ -100,17 +100,12 @@ object CropDecision {
 
 
     /**
-     * 1.4.3 (owner 16.12.2026, two sheets side by side): should the Auto-detect edges outline [edges] replace the
-     * automatic [crop]? Only when the automatic crop cuts print or is [uncertain], and the outline itself cuts no
-     * print; an uncertain crop that cuts nothing is only replaced by an outline of similar size (never a text block).
-     * [full] marks a crop that is the whole photo (never "cuts print"). Pure pixel arithmetic, tested on the JVM.
+     * 1.4.3 (owner 16.12.2026: "if Auto-detect edges finds it, the scan must too"): may the Auto-detect edges outline
+     * [edges] replace the automatic [crop]? Yes, unless it is a small box inside that crop (a table or text block:
+     * all four corners inside and less than 80 % of its area). [full] marks a crop that is the whole photo.
      */
-    fun preferAutoDetect(px: IntArray, w: Int, h: Int, crop: FloatArray, edges: FloatArray, uncertain: Boolean, full: Boolean = false): Boolean {
-        val cutCrop = if (full) 0 else CropCheck.sidesCuttingPrint(px, w, h, crop)
-        if (cutCrop == 0 && !uncertain) return false
-        if (CropCheck.sidesCuttingPrint(px, w, h, edges) > 0) return false
-        if (cutCrop == 0 && (area(edges) < area(crop) * 0.5f ||
-                (cornersInside(edges, crop, 0.01f) == 4 && area(edges) < area(crop) * 0.9f))) return false
-        return true
+    fun preferAutoDetect(crop: FloatArray, edges: FloatArray, full: Boolean = false): Boolean {
+        if (full) return true
+        return !(cornersInside(edges, crop, 0.01f) == 4 && area(edges) < area(crop) * 0.8f)
     }
 }

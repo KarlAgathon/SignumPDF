@@ -46,25 +46,17 @@ class Crop143Test {
         val px = scene()
         assertTrue(CropCheck.sidesCuttingPrint(px, w, h, wrong) > 0)
         assertTrue(CropCheck.sidesCuttingPrint(px, w, h, page) == 0)
-        assertTrue(CropDecision.preferAutoDetect(px, w, h, wrong, page, uncertain = false))
-        assertTrue(CropDecision.preferAutoDetect(px, w, h, wrong, page, uncertain = true))
+        assertTrue(CropDecision.preferAutoDetect(wrong, page))
+        // the owner's narrow table box inside the page (dim light): the page from Auto-detect edges wins
+        assertTrue(CropDecision.preferAutoDetect(rect(0.33f, 0.20f, 0.60f, 0.60f), page))
     }
 
-    @Test fun goodCropIsKept() {
-        val px = scene()
-        val other = rect(0.16f, 0.13f, 0.69f, 0.79f)
-        assertFalse(CropDecision.preferAutoDetect(px, w, h, page, other, uncertain = false))
-    }
 
-    @Test fun neverReplacedByAnOutlineThatCutsPrint() {
-        val px = scene()
-        assertFalse(CropDecision.preferAutoDetect(px, w, h, page, wrong, uncertain = true))
-    }
 
     @Test fun uncertainPageIsNotShrunkToTheTextBlock() {
         val px = scene()
         val block = rect(0.19f, 0.165f, 0.66f, 0.755f)
-        assertFalse(CropDecision.preferAutoDetect(px, w, h, page, block, uncertain = true))
+        assertFalse(CropDecision.preferAutoDetect(page, block))
     }
 
     /** a small receipt beside an A4 page, on a white table: the page is found, the receipt never cut into */
@@ -75,7 +67,7 @@ class Crop143Test {
         val a4 = rect(0.05f, 0.10f, 0.62f, 0.85f)
         val across = rect(0.30f, 0.20f, 0.80f, 0.70f)
         assertTrue(CropCheck.sidesCuttingPrint(px, w, h, across) > 0)
-        assertTrue(CropDecision.preferAutoDetect(px, w, h, across, a4, uncertain = false))
+        assertTrue(CropDecision.preferAutoDetect(across, a4))
     }
 
     /** an overlapping second sheet: an outline over both cuts print, the top page alone does not */
@@ -84,7 +76,7 @@ class Crop143Test {
         sheet(px, 0.55f, 0.40f, 0.95f, 0.95f)           // lies over the lower right corner of the first page
         val top = rect(0.55f, 0.40f, 0.95f, 0.95f)
         val across = rect(0.30f, 0.30f, 0.80f, 0.90f)
-        assertTrue(CropDecision.preferAutoDetect(px, w, h, across, top, uncertain = true))
+        assertTrue(CropDecision.preferAutoDetect(across, top))
     }
 
     /**
