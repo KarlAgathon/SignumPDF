@@ -172,8 +172,19 @@ private fun trimBackground(file: File, crop: FloatArray): FloatArray = runCatchi
             val px = IntArray(flat.width * flat.height).also { flat.getPixels(it, 0, flat.width, 0, 0, flat.width, flat.height) }
             val f = io.github.karlagathon.signumpdf.scan.PaperBounds.find(px, flat.width, flat.height)
             if (!io.github.karlagathon.signumpdf.scan.PaperBounds.cuts(f)) crop else {
-                Diagnostics.scanEvent(Diagnostics.ScanEvent.BACKGROUND_STRIP_CUT)
-                io.github.karlagathon.signumpdf.scan.PaperBounds.shrink(crop, f).takeIf { CropGeometry.valid(it) } ?: crop
+                val shrunk = io.github.karlagathon.signumpdf.scan.PaperBounds.shrink(crop, f).takeIf { CropGeometry.valid(it) } ?: crop
+                // 1.4.3 (owner's diagnostics 16.12.2026: every strip cut was followed by CROP_CUTS_PRINT): a "strip"
+                // whose removal makes the crop cut through print was print, not blanket — the crop stays as it was
+                val sw = small.width; val sh = small.height
+                val spx = IntArray(sw * sh).also { small.getPixels(it, 0, sw, 0, 0, sw, sh) }
+                val cc = io.github.karlagathon.signumpdf.scan.CropCheck
+                if (shrunk !== crop && cc.sidesCuttingPrint(spx, sw, sh, shrunk) > cc.sidesCuttingPrint(spx, sw, sh, crop)) {
+                    Diagnostics.mark("STRIP_CUT_SKIPPED_PRINT")
+                    crop
+                } else {
+                    Diagnostics.scanEvent(Diagnostics.ScanEvent.BACKGROUND_STRIP_CUT)
+                    shrunk
+                }
             }
         } finally { if (flat !== small) flat.recycle() }
     } finally { small.recycle() }
