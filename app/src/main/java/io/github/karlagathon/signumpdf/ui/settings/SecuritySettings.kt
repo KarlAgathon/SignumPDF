@@ -24,6 +24,17 @@ import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material.icons.outlined.LockOpen
 import androidx.compose.material.icons.outlined.Pin
 import androidx.compose.material.icons.outlined.Shield
+import androidx.compose.material.icons.outlined.Draw
+import androidx.compose.material.icons.outlined.VisibilityOff
+import androidx.compose.material.icons.outlined.History
+import androidx.compose.material.icons.outlined.SystemUpdate
+import androidx.compose.material.icons.outlined.DocumentScanner
+import androidx.compose.material.icons.outlined.Translate
+import androidx.compose.material.icons.outlined.AutoAwesome
+import androidx.compose.material.icons.outlined.PictureAsPdf
+import androidx.compose.material.icons.outlined.KeyboardArrowRight
+import androidx.compose.foundation.layout.fillMaxHeight
+import io.github.karlagathon.signumpdf.ui.components.V2Group
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -102,12 +113,13 @@ fun SecuritySettings() {
 
     // ---- how to unlock: colour tiles (tap = change the methods; Android decides which biometric window appears)
     Section(stringResource(R.string.sec_how))
-    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        MethodTile(Icons.Outlined.Fingerprint, stringResource(R.string.lock_finger), Green, L.fingerprint || (L.bio && !L.bioWeak), Modifier.weight(1f)) {
+    // 1.4.0 (owner): the three tiles are always the same size — short labels, equal height
+    Row(Modifier.fillMaxWidth().height(androidx.compose.foundation.layout.IntrinsicSize.Max), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        MethodTile(Icons.Outlined.Fingerprint, stringResource(R.string.sec_short_finger), Green, L.fingerprint || (L.bio && !L.bioWeak), Modifier.weight(1f)) {
             L.confirmIfLocked { protect = true } }
-        MethodTile(Icons.Outlined.Face, stringResource(R.string.lock_face), Blue, L.bioWeak, Modifier.weight(1f)) {
+        MethodTile(Icons.Outlined.Face, stringResource(R.string.sec_short_face), Blue, L.bioWeak, Modifier.weight(1f)) {
             L.confirmIfLocked { protect = true } }
-        MethodTile(Icons.Outlined.Pin, stringResource(R.string.lock_pin), Gold, L.pin, Modifier.weight(1f)) {
+        MethodTile(Icons.Outlined.Pin, stringResource(R.string.sec_short_pin), Gold, L.pin, Modifier.weight(1f)) {
             L.confirmIfLocked { protect = true } }
     }
     Hint(stringResource(R.string.lock_bio_note))
@@ -132,35 +144,48 @@ fun SecuritySettings() {
         }
     }
 
-    // ---- extra protection
+    // ---- 1.4.0 (owner 15.12.2026, mockup "SIGNUM Sigurnost v2"): the lower part as grouped cards with icons
     Section(stringResource(R.string.sec_extra))
-    SwitchRow(stringResource(R.string.protect_signatures), stringResource(R.string.protect_signatures_sub), Prefs.signatureLock) { on ->
-        if (on) Prefs.setSignatureLock(true) else AppLock.confirmIfLocked { Prefs.setSignatureLock(false) }
-    }
-    SwitchRow(stringResource(R.string.app_lock), stringResource(R.string.app_lock_sub), Prefs.appLock) { on ->
-        val apply: () -> Unit = { Prefs.putAppLock(on); (App.activity as? MainActivity)?.setSecure(on); Unit }
-        if (on) apply() else AppLock.confirmIfLocked(apply)
+    V2Group {
+        IconSwitch(Icons.Outlined.Draw, Purple, stringResource(R.string.protect_signatures), stringResource(R.string.protect_signatures_sub), Prefs.signatureLock) { on ->
+            if (on) Prefs.setSignatureLock(true) else AppLock.confirmIfLocked { Prefs.setSignatureLock(false) }
+        }
+        GroupDivider()
+        IconSwitch(Icons.Outlined.VisibilityOff, Blue, stringResource(R.string.app_lock), stringResource(R.string.app_lock_sub), Prefs.appLock) { on ->
+            val apply: () -> Unit = { Prefs.putAppLock(on); (App.activity as? MainActivity)?.setSecure(on); Unit }
+            if (on) apply() else AppLock.confirmIfLocked(apply)
+        }
     }
 
-    // ---- privacy
     Section(stringResource(R.string.privacy))
-    SwitchRow(stringResource(R.string.keep_history), stringResource(R.string.keep_history_sub), Prefs.keepHistory) { Prefs.setKeepHistory(it) }
+    V2Group {
+        IconSwitch(Icons.Outlined.History, Gold, stringResource(R.string.keep_history), stringResource(R.string.keep_history_sub), Prefs.keepHistory) { Prefs.setKeepHistory(it) }
+    }
 
-    // what uses the internet — must stay true to the code (update check, Google scanner module, translation packs)
-    Column(Modifier.fillMaxWidth().padding(top = 8.dp).clip(RoundedCornerShape(16.dp)).background(c.surface2)
-        .border(1.dp, c.cardOutline, RoundedCornerShape(16.dp)).padding(14.dp)) {
-        Text(stringResource(R.string.net_title), color = c.text, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
-        NetRow(stringResource(R.string.net_updates), Amber)
-        NetRow(stringResource(R.string.net_google_scanner), Amber)
-        NetRow(stringResource(R.string.net_translation), Amber)
-        NetRow(stringResource(R.string.net_files_never), Green)
+    // what uses the internet — must stay true to the code (update check, Google scanner module, translation packs, AI model)
+    Section(stringResource(R.string.net_title))
+    V2Group {
+        NetRow(Icons.Outlined.SystemUpdate, stringResource(R.string.net_updates), stringResource(R.string.net_chip_check), Amber)
+        GroupDivider()
+        NetRow(Icons.Outlined.DocumentScanner, stringResource(R.string.net_google_scanner), stringResource(R.string.net_chip_once), Amber)
+        GroupDivider()
+        NetRow(Icons.Outlined.Translate, stringResource(R.string.net_translation), stringResource(R.string.net_chip_once), Amber)
+        GroupDivider()
+        NetRow(Icons.Outlined.AutoAwesome, stringResource(R.string.net_ai_model), stringResource(R.string.net_chip_tap), Amber)
+        GroupDivider()
+        NetRow(Icons.Outlined.PictureAsPdf, stringResource(R.string.net_files_never), stringResource(R.string.net_chip_never), Green)
     }
 
     // temporary files with their real size
     val tempDirs = remember { listOf("print", "export", "camera", "tmp").map { File(ctx.cacheDir, it) } }
     var tempBytes by remember { mutableStateOf(tempDirs.sumOf { dirSize(it) }) }
     var confirmCleanup by remember { mutableStateOf(false) }
-    CategoryRow(Icons.Outlined.DeleteOutline, stringResource(R.string.clear_temp) + "  ·  " + mb(tempBytes)) { confirmCleanup = true }
+    Section(stringResource(R.string.sec_maintenance))
+    V2Group {
+        IconNav(Icons.Outlined.DeleteOutline, Red, stringResource(R.string.clear_temp), mb(tempBytes)) { confirmCleanup = true }
+        GroupDivider()
+        IconNav(Icons.Outlined.Shield, Green, stringResource(R.string.perm_settings), null) { showPerms = true }
+    }
     if (confirmCleanup) SignumDialog(stringResource(R.string.clear_temp), { confirmCleanup = false }, stringResource(R.string.delete), {
         confirmCleanup = false
         tempDirs.forEach { it.deleteRecursively() }
@@ -169,7 +194,6 @@ fun SecuritySettings() {
         tempBytes = tempDirs.sumOf { dirSize(it) }
         App.toast(App.str(R.string.cleared))
     }) { Hint(stringResource(R.string.clear_temp_scope)) }
-    CategoryRow(Icons.Outlined.Shield, stringResource(R.string.perm_settings)) { showPerms = true }
     if (showPerms) io.github.karlagathon.signumpdf.ui.home.PermissionsDialog { showPerms = false }
 
     // ---- turn the lock off (red, at the bottom)
@@ -207,23 +231,64 @@ private fun Chip(label: String, colour: Color) {
 @Composable
 private fun MethodTile(icon: ImageVector, label: String, colour: Color, on: Boolean, modifier: Modifier, onClick: () -> Unit) {
     val c = LocalSignum.current
-    Column(modifier.clip(RoundedCornerShape(16.dp)).background(if (on) colour.copy(alpha = .12f) else c.surface2)
+    Column(modifier.fillMaxHeight().clip(RoundedCornerShape(16.dp)).background(if (on) colour.copy(alpha = .12f) else c.surface2)
         .border(if (on) 1.5.dp else 1.dp, if (on) colour else c.cardOutline, RoundedCornerShape(16.dp))
         .clickable(onClick = onClick).padding(vertical = 14.dp, horizontal = 8.dp),
         horizontalAlignment = Alignment.CenterHorizontally) {
         Box(Modifier.size(44.dp).clip(RoundedCornerShape(12.dp)).background(colour), contentAlignment = Alignment.Center) {
             Icon(icon, null, tint = Color.White)
         }
-        Text(label, color = c.text, style = MaterialTheme.typography.labelLarge, maxLines = 2, overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.padding(top = 8.dp))
+        io.github.karlagathon.signumpdf.ui.components.AdaptiveLabel(label, c.text, Modifier.padding(top = 8.dp), maxSp = 15f, minSp = 11f)
+        Spacer(Modifier.weight(1f))
         Box(Modifier.padding(top = 6.dp).size(10.dp).clip(CircleShape).background(if (on) colour else c.cardOutline))
     }
 }
 
+private val Purple = Color(0xFF8B5CF6)
+
 @Composable
-private fun NetRow(label: String, colour: Color) {
-    Row(Modifier.fillMaxWidth().padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-        Box(Modifier.size(10.dp).clip(CircleShape).background(colour))
-        Text(label, color = LocalSignum.current.text2, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(start = 10.dp))
+private fun GroupDivider() = androidx.compose.material3.HorizontalDivider(color = LocalSignum.current.separator)
+
+@Composable
+private fun IconBox(icon: ImageVector, colour: Color) {
+    Box(Modifier.size(40.dp).clip(RoundedCornerShape(12.dp)).background(colour.copy(alpha = .16f)), contentAlignment = Alignment.Center) {
+        Icon(icon, null, tint = colour, modifier = Modifier.size(22.dp))
+    }
+}
+
+@Composable
+private fun IconSwitch(icon: ImageVector, colour: Color, title: String, sub: String?, checked: Boolean, onChange: (Boolean) -> Unit) {
+    val c = LocalSignum.current
+    Row(Modifier.fillMaxWidth().clickable(role = androidx.compose.ui.semantics.Role.Switch) { onChange(!checked) }.padding(vertical = 10.dp),
+        verticalAlignment = Alignment.CenterVertically) {
+        IconBox(icon, colour)
+        Column(Modifier.weight(1f).padding(horizontal = 12.dp)) {
+            Text(title, color = c.text, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold)
+            if (sub != null) Text(sub, color = c.muted, style = MaterialTheme.typography.bodySmall)
+        }
+        androidx.compose.material3.Switch(checked, onChange, colors = androidx.compose.material3.SwitchDefaults.colors(
+            checkedThumbColor = c.background, checkedTrackColor = c.accent, checkedBorderColor = c.accent,
+            uncheckedThumbColor = c.text2, uncheckedTrackColor = c.surface2, uncheckedBorderColor = c.separator))
+    }
+}
+
+@Composable
+private fun IconNav(icon: ImageVector, colour: Color, title: String, value: String?, onClick: () -> Unit) {
+    val c = LocalSignum.current
+    Row(Modifier.fillMaxWidth().clickable(onClick = onClick).padding(vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+        IconBox(icon, colour)
+        Text(title, color = c.text, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f).padding(horizontal = 12.dp))
+        if (value != null) Text(value, color = io.github.karlagathon.signumpdf.ui.components.V2.Gold, style = MaterialTheme.typography.labelLarge)
+        Icon(Icons.Outlined.KeyboardArrowRight, null, tint = c.muted)
+    }
+}
+
+@Composable
+private fun NetRow(icon: ImageVector, label: String, chip: String, colour: Color) {
+    val c = LocalSignum.current
+    Row(Modifier.fillMaxWidth().padding(vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+        Icon(icon, null, tint = c.accent, modifier = Modifier.size(22.dp))
+        Text(label, color = c.text2, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f).padding(horizontal = 12.dp))
+        Chip(chip, colour)
     }
 }

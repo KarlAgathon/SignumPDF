@@ -27,7 +27,7 @@ internal class PageTurnCapture {
             absentFrames++
             // 1.2.7: ~2 s without any outline = the page/card was really taken away (a flickering outline on a busy
             // background is not)
-            if (absentFrames >= 12) clearedView = true
+            if (absentFrames >= 7) clearedView = true
             differentFrames = 0
             movingFrames = 0
             candidate = null
@@ -76,8 +76,13 @@ internal class PageTurnCapture {
             }
             return stable && differentFrames >= (if (clearlyDifferent) 4 else 6)
         }
-        differentFrames = if (clearlyDifferent || (movingFrames >= 3 && similarNewPage)) differentFrames + 1 else 0
-        return stable && (clearedView || differentFrames >= 4)
+        // 1.4.0 (user report 16.12.2026: "takes one page, says next page, then looks at it and won't shoot"): two white
+        // text pages swapped on the same spot never differ by brightness, and the outline never disappears for 2 s.
+        // A different text layout (and not a page taken before) is a new page too — confirmed over several frames.
+        val newLayout = layoutDifferent && duplicateOf == 0 && similarNewPage
+        nextPageInView = (clearlyDifferent || newLayout) && duplicateOf == 0
+        differentFrames = if (clearlyDifferent || newLayout || (movingFrames >= 3 && similarNewPage)) differentFrames + 1 else 0
+        return stable && (clearedView || differentFrames >= (if (clearlyDifferent) 4 else 5))
     }
 
     fun captured(scene: IntArray, corners: FloatArray? = null) {

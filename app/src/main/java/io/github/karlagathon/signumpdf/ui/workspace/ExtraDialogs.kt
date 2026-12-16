@@ -398,6 +398,17 @@ fun ExtraDialogs(st: WsState, a: DocActions, list: LazyListState, scope: Corouti
             Text(stringResource(R.string.ai_nano_dl_text), color = c.text)
         }
 
+        Dlg.SummaryStart -> SummaryStartSheet(s.geoms.size, list.firstVisibleItemIndex.coerceIn(0, (s.geoms.size - 1).coerceAtLeast(0)), dismiss) { r, max, nano ->
+            st.dialog = null; a.summaryRun(r.first, r.last, max, nano)
+        }
+        is Dlg.SummaryResult -> SummaryResultSheet(d, s.name, dismiss,
+            onJump = { p -> st.dialog = null; scope.launch { list.animateScrollToItem(p.coerceIn(0, (s.geoms.size - 1).coerceAtLeast(0))) } },
+            onCopy = { copy(it) },
+            onTranslate = { t -> st.dialog = Dlg.TranslatePick(t) },
+            onShare = { t ->
+                runCatching { App.activity?.startActivity(android.content.Intent.createChooser(
+                    android.content.Intent(android.content.Intent.ACTION_SEND).setType("text/plain").putExtra(android.content.Intent.EXTRA_TEXT, t), null)) }
+            })
         is Dlg.Summary -> SignumDialog(stringResource(R.string.t_summary), dismiss, stringResource(R.string.copy), { copy(d.text) }, dismissLabel = stringResource(R.string.close)) {
             Text(listOf(R.string.ai_mode_a, R.string.ai_mode_b, R.string.ai_mode_c).getOrNull(d.mode)?.let { stringResource(it) } ?: "", color = c.muted, style = MaterialTheme.typography.bodySmall)
             Text(d.text, color = c.text, modifier = Modifier.padding(top = 6.dp))

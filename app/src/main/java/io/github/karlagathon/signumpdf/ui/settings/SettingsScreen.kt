@@ -19,6 +19,7 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.outlined.CheckCircle
+import androidx.compose.material.icons.outlined.Check
 import io.github.karlagathon.signumpdf.ui.components.languageChoices
 import io.github.karlagathon.signumpdf.ui.components.LanguageEmblem
 import androidx.compose.ui.platform.testTag
@@ -304,13 +305,10 @@ fun SettingsScreen() {
                     }
                 }
                 Spacer(Modifier.size(10.dp))
-                CategoryRow(Icons.Outlined.Info, stringResource(R.string.licenses)) { licenses = true }
-                CategoryRow(Icons.Outlined.Info, stringResource(R.string.about_technical)) { technical = !technical }
-                if (technical) Panel(Modifier.fillMaxWidth()) {
-                    Text(packageInfo.packageName, color = c.muted)
-                    Text(stringResource(if (BuildConfig.OWNER_SIGNED) R.string.build_owner_signed else R.string.build_test_signed), color = c.text2)
-                    Hint(stringResource(R.string.about_note))
-                }
+                // 1.4.0: licences as a list right here; technical details in one small card
+                LicencesList()
+                TechCard(packageInfo.versionName ?: BuildConfig.VERSION_NAME, packageInfo.packageName,
+                    stringResource(if (BuildConfig.OWNER_SIGNED) R.string.build_owner_signed else R.string.build_test_signed))
             }
             Spacer(Modifier.size(24.dp))
         }
@@ -370,50 +368,88 @@ internal fun pdfDefault(ctx: android.content.Context): PdfDefault {
     }
 }
 
+/** 1.4.0: one PDF app on the phone, with its real icon */
+private class PdfApp(val pkg: String, val label: String, val icon: androidx.compose.ui.graphics.ImageBitmap?)
+
+private fun pdfApps(ctx: android.content.Context): List<PdfApp> {
+    val probe = Intent(Intent.ACTION_VIEW).setDataAndType(android.net.Uri.parse("content://io.github.karlagathon.signumpdf.probe/doc.pdf"), "application/pdf")
+    val pm = ctx.packageManager
+    val list = runCatching {
+        if (Build.VERSION.SDK_INT >= 33) pm.queryIntentActivities(probe, android.content.pm.PackageManager.ResolveInfoFlags.of(0L))
+        else @Suppress("DEPRECATION") pm.queryIntentActivities(probe, 0)
+    }.getOrDefault(emptyList())
+    return list.map { it.activityInfo }.distinctBy { it.packageName }.map { ai ->
+        PdfApp(ai.packageName, ai.loadLabel(pm).toString(),
+            runCatching { ai.loadIcon(pm).toBitmap(96, 96).asImageBitmap() }.getOrNull())
+    }.sortedWith(compareBy({ it.pkg != ctx.packageName }, { it.label.lowercase() }))
+}
+
 /**
- * Default PDF app (1.2.3 item 18). Android lets only the user choose the default; SIGNUM never sets it silently.
- * Shows the current state, opens a small test PDF through Android's own "Open with" (Always / Just once) and, when
- * another app is the default, that app's settings where its defaults can be cleared.
+ * Default PDF app — 1.4.0 (owner 15.12.2026, mockup "SIGNUM Zadana PDF aplikacija"): the phone's PDF apps with their
+ * real icons, a gold check at the current default. Android lets only the user choose the default; "Postavi" guides
+ * through the two system steps (clear the old default, then "Always" in Android's own Open-with).
  */
 @Composable
 private fun DefaultPdfSection() {
     val c = LocalSignum.current
     val ctx = LocalContext.current
     var state by remember { mutableStateOf(pdfDefault(ctx)) }
+    var apps by remember { mutableStateOf(pdfApps(ctx)) }
+    var guide by remember { mutableStateOf<PdfApp?>(null) }
     val owner = androidx.compose.ui.platform.LocalLifecycleOwner.current
     androidx.compose.runtime.DisposableEffect(owner) {
-        val obs = androidx.lifecycle.LifecycleEventObserver { _, e -> if (e == androidx.lifecycle.Lifecycle.Event.ON_RESUME) state = pdfDefault(ctx) }
+        val obs = androidx.lifecycle.LifecycleEventObserver { _, e -> if (e == androidx.lifecycle.Lifecycle.Event.ON_RESUME) { state = pdfDefault(ctx); apps = pdfApps(ctx) } }
         owner.lifecycle.addObserver(obs)
         onDispose { owner.lifecycle.removeObserver(obs) }
     }
-    // 1.2.6 U02: one truthful status and one main action; nothing redundant when SIGNUM is already the default
-    val isSignum = state == PdfDefault.Signum
-    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(c.surface).padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
-        Icon(if (isSignum) Icons.Outlined.CheckCircle else Icons.Outlined.PictureAsPdf, null, tint = c.accent, modifier = Modifier.size(28.dp))
-        Text(when (val st = state) {
-            PdfDefault.Signum -> stringResource(R.string.default_pdf_is_signum)
-            PdfDefault.None -> stringResource(R.string.default_pdf_none)
-            is PdfDefault.Other -> stringResource(R.string.default_pdf_other, st.label)
-        }, color = c.text, modifier = Modifier.weight(1f).padding(start = 12.dp).testTag("default_pdf_state"))
+    val defaultPkg = when (val st = state) { PdfDefault.Signum -> ctx.packageName; is PdfDefault.Other -> st.pkg; PdfDefault.None -> null }
+    Text(when (val st = state) {
+        PdfDefault.Signum -> stringResource(R.string.default_pdf_is_signum)
+        PdfDefault.None -> stringResource(R.string.default_pdf_none)
+        is PdfDefault.Other -> stringResource(R.string.default_pdf_other, st.label)
+    }, color = c.text2, modifier = Modifier.padding(vertical = 8.dp).testTag("default_pdf_state"))
+    io.github.karlagathon.signumpdf.ui.components.V2Label(stringResource(R.string.default_pdf_apps))
+    io.github.karlagathon.signumpdf.ui.components.V2Group {
+        apps.forEachIndexed { i, app ->
+            if (i > 0) androidx.compose.material3.HorizontalDivider(color = c.separator)
+            val isDefault = app.pkg == defaultPkg
+            Row(Modifier.fillMaxWidth().padding(vertical = 10.dp).testTag("pdf_app_${app.pkg}"), verticalAlignment = Alignment.CenterVertically) {
+                if (app.icon != null) Image(app.icon, null, Modifier.size(42.dp).clip(RoundedCornerShape(11.dp)))
+                else Icon(Icons.Outlined.PictureAsPdf, null, tint = c.accent, modifier = Modifier.size(42.dp))
+                Column(Modifier.weight(1f).padding(horizontal = 12.dp)) {
+                    Text(app.label, color = c.text, style = MaterialTheme.typography.bodyLarge, fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold)
+                    if (isDefault) Text(stringResource(R.string.default_pdf_current), color = io.github.karlagathon.signumpdf.ui.components.V2.Gold, style = MaterialTheme.typography.bodySmall)
+                }
+                if (isDefault) Box(Modifier.size(30.dp).clip(androidx.compose.foundation.shape.CircleShape).background(c.accent), contentAlignment = Alignment.Center) {
+                    Icon(Icons.Outlined.Check, stringResource(R.string.default_pdf_current), tint = androidx.compose.ui.graphics.Color(0xFF111111), modifier = Modifier.size(18.dp))
+                } else SButton(stringResource(R.string.default_pdf_set_short), { guide = app }, Modifier.testTag("pdf_set_${app.pkg}"))
+            }
+        }
     }
-    if (!isSignum) {
-        Hint(stringResource(R.string.default_pdf_help_short))
-        SButton(stringResource(R.string.default_pdf_set), {
-            // a tiny local PDF offered to Android's own "Open with": pick SIGNUM and "Always"
-            runCatching {
-                val dir = File(ctx.cacheDir, "share").apply { mkdirs() }
-                val f = File(dir, "signum-default-test.pdf")
-                if (!f.exists()) io.github.karlagathon.signumpdf.pdf.PdfTools.textToPdf(ctx.getString(R.string.default_pdf_test_text), f)
-                val uri = androidx.core.content.FileProvider.getUriForFile(ctx, ctx.packageName + ".files", f)
-                ctx.startActivity(Intent(Intent.ACTION_VIEW).setDataAndType(uri, "application/pdf")
-                    .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK))
-            }.onFailure { App.toast(App.str(R.string.default_pdf_unavailable)) }
-        }, Modifier.fillMaxWidth().testTag("default_pdf_try"), outlined = false, primary = true)
-        (state as? PdfDefault.Other)?.let { other ->
-            SButton(stringResource(R.string.default_pdf_clear_other, other.label), {
-                runCatching { ctx.startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, android.net.Uri.parse("package:" + other.pkg))) }
-                    .onFailure { App.toast(App.str(R.string.default_pdf_unavailable)) }
-            }, Modifier.fillMaxWidth().testTag("default_pdf_clear_other"))
+    io.github.karlagathon.signumpdf.ui.components.V2Note(stringResource(R.string.default_pdf_android_note))
+    guide?.let { app ->
+        val other = state as? PdfDefault.Other
+        SignumDialog(stringResource(R.string.default_pdf_guide_title, app.label), { guide = null }, dismissLabel = stringResource(R.string.close)) {
+            if (other != null) {
+                io.github.karlagathon.signumpdf.ui.components.V2Step(1, stringResource(R.string.default_pdf_step1, other.label))
+                SButton(stringResource(R.string.default_pdf_clear_other, other.label), {
+                    runCatching { ctx.startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, android.net.Uri.parse("package:" + other.pkg))) }
+                        .onFailure { App.toast(App.str(R.string.default_pdf_unavailable)) }
+                }, Modifier.fillMaxWidth().testTag("default_pdf_clear_other"))
+            }
+            io.github.karlagathon.signumpdf.ui.components.V2Step(if (other != null) 2 else 1, stringResource(R.string.default_pdf_step2, app.label))
+            SButton(stringResource(R.string.default_pdf_open_test), {
+                // a tiny local PDF offered to Android's own "Open with": pick the app and "Always"
+                runCatching {
+                    val dir = File(ctx.cacheDir, "share").apply { mkdirs() }
+                    val f = File(dir, "signum-default-test.pdf")
+                    if (!f.exists()) io.github.karlagathon.signumpdf.pdf.PdfTools.textToPdf(ctx.getString(R.string.default_pdf_test_text), f)
+                    val uri = androidx.core.content.FileProvider.getUriForFile(ctx, ctx.packageName + ".files", f)
+                    ctx.startActivity(Intent(Intent.ACTION_VIEW).setDataAndType(uri, "application/pdf")
+                        .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK))
+                }.onFailure { App.toast(App.str(R.string.default_pdf_unavailable)) }
+                guide = null
+            }, Modifier.fillMaxWidth().testTag("default_pdf_try"), primary = true)
         }
     }
 }

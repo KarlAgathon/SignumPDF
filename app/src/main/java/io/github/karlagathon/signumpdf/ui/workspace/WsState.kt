@@ -156,6 +156,9 @@ sealed interface Dlg {
     data object CloudConfirm : Dlg
     data object NanoDownload : Dlg
     data class Summary(val text: String, val mode: Int) : Dlg
+    /** 1.4.0: summary — choose what and how long, then a result screen with page links */
+    data object SummaryStart : Dlg
+    data class SummaryResult(val result: io.github.karlagathon.signumpdf.ai.ExtractiveSummary.Result, val pages: Int, val nano: Boolean) : Dlg
     data class Translated(val src: String, val text: String, val from: io.github.karlagathon.signumpdf.ai.Translate.Lang, val to: io.github.karlagathon.signumpdf.ai.Translate.Lang) : Dlg
     data class TranslatePick(val text: String) : Dlg
     data object FormData : Dlg

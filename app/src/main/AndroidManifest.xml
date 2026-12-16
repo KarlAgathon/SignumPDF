@@ -21,6 +21,8 @@
     <queries>
         <intent><action android:name="android.media.action.IMAGE_CAPTURE" /></intent>
         <intent><action android:name="android.intent.action.TTS_SERVICE" /></intent>
+        <!-- 1.4.0: list the phone's PDF apps (with their icons) on the Default PDF app screen -->
+        <intent><action android:name="android.intent.action.VIEW" /><data android:mimeType="application/pdf" /></intent>
     </queries>
 
     <application

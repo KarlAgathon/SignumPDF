@@ -172,7 +172,7 @@ fun ToolsBody(embedded: Boolean, initialQuery: String = "") {
         ToolEntry(Icons.Outlined.LockOpen, R.string.unlock, R.string.d_unlock, C_SECURE) { App.go(Screen.Tool(ToolKind.UNLOCK)) },
         ToolEntry(Icons.Outlined.CleaningServices, R.string.t_sanitize, R.string.d_sanitize, C_SECURE) { App.go(Screen.Tool(ToolKind.SANITIZE)) },
         ToolEntry(Icons.Outlined.Block, R.string.redact, R.string.d_redact, C_SECURE) { ws(WsMode.REDACT) },
-    )
+    ).filter { io.github.karlagathon.signumpdf.data.Prefs.aiSummary || it.title != R.string.t_summary }   // 1.4.0: AI summary off = hidden
     val categories = listOf(
         Triple(C_CREATE, Icons.Outlined.NoteAdd, R.string.cat_create_edit),
         Triple(C_PAGES, Icons.Outlined.Layers, R.string.cat_pages_organise),

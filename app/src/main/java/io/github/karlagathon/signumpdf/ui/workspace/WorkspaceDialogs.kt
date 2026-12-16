@@ -224,14 +224,14 @@ fun ActionsSheet(st: WsState, a: DocActions) {
                             Triple(Icons.Outlined.EventRepeat, R.string.t_repeat_month) { st.dialog = Dlg.RepeatMonth },
                             Triple(Icons.Outlined.WorkspacePremium, R.string.t_cert_sign) { st.dialog = Dlg.CertSign },
                             Triple(Icons.Outlined.VerifiedUser, R.string.t_verify) { a.verifySignatures() },
-                            Triple(Icons.Outlined.Summarize, R.string.t_summary) { a.summary() },
+                            Triple(Icons.Outlined.Summarize, R.string.t_summary) { a.summaryStart() },
                             Triple(Icons.Outlined.RecordVoiceOver, R.string.read_aloud) { App.go(Screen.SmartRead(s.id, autoPlay = true)) },
                             Triple(Icons.Outlined.Translate, R.string.translate) { App.launchBusy(App.str(R.string.loading)) { st.dialog = Dlg.TranslatePick(a.pageTexts().joinToString("\n\n").take(20000)) } },
                             Triple(Icons.Outlined.CleaningServices, R.string.t_sanitize) { a.sanitize() },
                             Triple(Icons.Outlined.Compress, R.string.share_small) { a.shareSmall() },
                             Triple(Icons.Outlined.DarkMode, R.string.night_view) { Prefs.putNightView(!Prefs.nightView) },
                             Triple(Icons.Outlined.Info, R.string.doc_info) { st.dialog = Dlg.Info },
-                        )
+                        ).filter { Prefs.aiSummary || it.second != R.string.t_summary }   // 1.4.0: off = not offered
                         val groups = listOf(
                             setOf(R.string.t_forms, R.string.watermark, R.string.flatten_annotations, R.string.t_stamps, R.string.t_repeat_month),
                             setOf(R.string.t_pages, R.string.page_thumbs, R.string.bookmark_add, R.string.t_page_numbers),
@@ -1361,15 +1361,23 @@ fun WorkspaceDialogs(st: WsState, a: DocActions, list: LazyListState, scope: Cor
         }
 
         Dlg.Export -> SignumDialog(stringResource(R.string.export), dismiss, dismissLabel = stringResource(R.string.close)) {
-            listOf("docx" to R.string.fmt_docx, "docx_exact" to R.string.fmt_docx_exact, "xlsx" to R.string.fmt_xlsx,
-                "pptx" to R.string.fmt_pptx, "pptx_exact" to R.string.fmt_pptx_exact).forEach { (format, label) ->
-                SButton(stringResource(label), { st.dialog = null; a.saveAsFormat(format) }, Modifier.fillMaxWidth().padding(vertical = 3.dp))
-            }
-            SButton(stringResource(R.string.export_png), { st.dialog = null; a.exportImages(true, 150) }, Modifier.fillMaxWidth().padding(vertical = 3.dp))
-            SButton(stringResource(R.string.export_jpg), { st.dialog = null; a.exportImages(false, 150) }, Modifier.fillMaxWidth().padding(vertical = 3.dp))
-            SButton(stringResource(R.string.export_png_hi), { st.dialog = null; a.exportImages(true, 300) }, Modifier.fillMaxWidth().padding(vertical = 3.dp))
-            SButton(stringResource(R.string.export_txt), { st.dialog = null; a.exportText() }, Modifier.fillMaxWidth().padding(vertical = 3.dp))
-            SButton(stringResource(R.string.extract_images), { st.dialog = null; a.extractImages() }, Modifier.fillMaxWidth().padding(vertical = 3.dp))
+            fun go(f: () -> Unit) = { st.dialog = null; f() }
+            FormatPicker(
+                docs = listOf(
+                    OutFormat("docx", "DOC", 0xFF2B6CE0, R.string.fmtt_word, R.string.fmtt_word_sub, go { a.saveAsFormat("docx") }),
+                    OutFormat("docx_exact", "DOC", 0xFF1E4FA8, R.string.fmtt_word_look, R.string.fmtt_word_look_sub, go { a.saveAsFormat("docx_exact") }),
+                    OutFormat("xlsx", "XLS", 0xFF168C50, R.string.fmtt_excel, R.string.fmtt_excel_sub, go { a.saveAsFormat("xlsx") }),
+                    OutFormat("pptx", "PPT", 0xFFD9622B, R.string.fmtt_ppt, R.string.fmtt_ppt_sub, go { a.saveAsFormat("pptx") }),
+                    OutFormat("pptx_exact", "PPT", 0xFFB24A1C, R.string.fmtt_ppt_look, R.string.fmtt_ppt_look_sub, go { a.saveAsFormat("pptx_exact") }),
+                    OutFormat("txt", "TXT", 0xFF6B6B70, R.string.fmtt_text, R.string.fmtt_text_sub, go { a.exportText() }),
+                ),
+                images = listOf(
+                    OutFormat("jpg", "JPG", 0xFFE0A13A, R.string.fmtt_jpg, R.string.fmtt_jpg_sub, go { a.exportImages(false, 150) }),
+                    OutFormat("png", "PNG", 0xFF2F9E60, R.string.fmtt_png, R.string.fmtt_png_sub, go { a.exportImages(true, 150) }),
+                    OutFormat("png_hi", "PNG", 0xFF1F7A48, R.string.fmtt_png_hi, R.string.fmtt_png_hi_sub, go { a.exportImages(true, 300) }),
+                    OutFormat("img", "IMG", 0xFF7C5CE0, R.string.fmtt_pictures, R.string.fmtt_pictures_sub, go { a.extractImages() }),
+                ),
+            )
         }
 
         is Dlg.TrashDoc -> io.github.karlagathon.signumpdf.ui.home.TrashConfirmDialog(listOf(java.io.File(d.path).name), dismiss) {

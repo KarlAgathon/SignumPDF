@@ -1,5 +1,10 @@
 package io.github.karlagathon.signumpdf.ui.settings
 
+import androidx.compose.ui.platform.testTag
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material.icons.outlined.AutoAwesome
+import androidx.compose.material.icons.outlined.Bolt
+
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -27,40 +32,46 @@ import io.github.karlagathon.signumpdf.ui.components.SMenu
 import io.github.karlagathon.signumpdf.ui.components.STextField
 import kotlinx.coroutines.launch
 
-/** AI summary choice: A offline, B Gemini Nano on the phone, C cloud with the user's own key. */
+/**
+ * 1.4.0 (owner 15.12.2026, mockup "SIGNUM AI sazetak v2"): AI summary can be switched off completely and is OFF by
+ * default; models are cards — "Brzi" (built in, every phone) and Gemini Nano only where the phone really has it.
+ * Qwen comes in 1.4.1 (decided 16.12.2026) — no card for something that does not work yet.
+ */
 @Composable
 fun AiSettings() {
     val ctx = LocalContext.current
     val scope = rememberCoroutineScope()
-    // beta.17 (owner 14.12.2026): the cloud option with an own API key is gone; a stored choice of it becomes A
+    val c = io.github.karlagathon.signumpdf.ui.theme.LocalSignum.current
     var mode by remember { mutableStateOf(Prefs.aiMode.let { if (it == 2) { Prefs.aiMode = 0; 0 } else it }) }
-    var open by remember { mutableStateOf(false) }
-    val modes = listOf(R.string.ai_mode_a, R.string.ai_mode_b)
+    var nano by remember { mutableStateOf<NanoSummary.Status?>(null) }
+    var pct by remember { mutableStateOf<Int?>(null) }
+    androidx.compose.runtime.LaunchedEffect(Unit) { nano = NanoSummary.status(ctx) }
     Column {
-        io.github.karlagathon.signumpdf.ui.components.SSelect(stringResource(modes[mode]), modes.mapIndexed { i, l ->
-            io.github.karlagathon.signumpdf.ui.components.SelectEntry(ctx.getString(l), i == mode) { mode = i; Prefs.aiMode = i } }, Modifier.fillMaxWidth())
-        Hint(stringResource(listOf(R.string.ai_mode_a_sub, R.string.ai_mode_b_sub)[mode]))
-        // beta.28 (owner 15.12.2026): show the state and offer the download (internet, once) right here
-        var nano by remember { mutableStateOf<NanoSummary.Status?>(null) }
-        var pct by remember { mutableStateOf<Int?>(null) }
-        if (mode == 1) {
-            androidx.compose.runtime.LaunchedEffect(Unit) { nano = NanoSummary.status(ctx) }
-            nano?.let { Hint(stringResource(when (it) {
-                NanoSummary.Status.Ready -> R.string.ai_nano_ready
-                NanoSummary.Status.Download -> R.string.ai_nano_dl_text
-                else -> R.string.ai_nano_unsupported_a
-            })) }
-            if (nano == NanoSummary.Status.Download) SButton(
-                pct?.let { if (it < 0) App.str(R.string.ai_nano_downloading) else App.str(R.string.ai_nano_dl_pct, it) } ?: stringResource(R.string.ai_nano_dl_go), {
-                    if (pct == null) scope.launch {
-                        pct = -1
-                        runCatching { NanoSummary.download(ctx) { p -> pct = p } }
-                            .onFailure { App.toast(App.str(R.string.ai_nano_dl_failed)) }
-                        pct = null; nano = NanoSummary.status(ctx)
-                    }
-                }, Modifier.fillMaxWidth(), primary = true, enabled = pct == null)
-            else SButton(stringResource(R.string.ai_check_device), { scope.launch { nano = NanoSummary.status(ctx); App.toast(App.str(when (nano) {
-                NanoSummary.Status.Ready -> R.string.ai_nano_ready; NanoSummary.Status.Download -> R.string.ai_nano_download; else -> R.string.ai_nano_unsupported_a })) } }, Modifier.fillMaxWidth())
-        }
+        io.github.karlagathon.signumpdf.ui.components.V2Card(androidx.compose.material.icons.Icons.Outlined.AutoAwesome,
+            stringResource(R.string.ai_onoff_title), stringResource(if (Prefs.aiSummary) R.string.ai_onoff_on else R.string.ai_onoff_off),
+            io.github.karlagathon.signumpdf.ui.components.V2.Purple, Prefs.aiSummary, Modifier.testTag("ai_onoff"), radio = false,
+            right = { androidx.compose.material3.Switch(Prefs.aiSummary, { Prefs.putAiSummary(it) }, colors = androidx.compose.material3.SwitchDefaults.colors(
+                checkedThumbColor = c.background, checkedTrackColor = c.accent, checkedBorderColor = c.accent,
+                uncheckedThumbColor = c.text2, uncheckedTrackColor = c.surface2, uncheckedBorderColor = c.separator)) }) { Prefs.putAiSummary(!Prefs.aiSummary) }
+        if (Prefs.aiSummary) {
+            io.github.karlagathon.signumpdf.ui.components.V2Label(stringResource(R.string.sum_model))
+            io.github.karlagathon.signumpdf.ui.components.V2Card(androidx.compose.material.icons.Icons.Outlined.Bolt,
+                stringResource(R.string.ai_model_fast), stringResource(R.string.ai_model_fast_long), io.github.karlagathon.signumpdf.ui.components.V2.Blue,
+                mode == 0, Modifier.padding(bottom = 8.dp).testTag("ai_model_fast"), badge = stringResource(R.string.ai_builtin)) { mode = 0; Prefs.aiMode = 0 }
+            if (nano != null && nano != NanoSummary.Status.Unsupported) {
+                io.github.karlagathon.signumpdf.ui.components.V2Card(androidx.compose.material.icons.Icons.Outlined.AutoAwesome,
+                    stringResource(R.string.ai_model_nano), stringResource(if (nano == NanoSummary.Status.Ready) R.string.ai_nano_ready else R.string.ai_nano_dl_text),
+                    io.github.karlagathon.signumpdf.ui.components.V2.Green, mode == 1, Modifier.testTag("ai_model_nano")) { mode = 1; Prefs.aiMode = 1 }
+                if (nano == NanoSummary.Status.Download) SButton(
+                    pct?.let { if (it < 0) App.str(R.string.ai_nano_downloading) else App.str(R.string.ai_nano_dl_pct, it) } ?: stringResource(R.string.ai_nano_dl_go), {
+                        if (pct == null) scope.launch {
+                            pct = -1
+                            runCatching { NanoSummary.download(ctx) { p -> pct = p } }.onFailure { App.toast(App.str(R.string.ai_nano_dl_failed)) }
+                            pct = null; nano = NanoSummary.status(ctx)
+                        }
+                    }, Modifier.fillMaxWidth().padding(top = 8.dp), primary = true, enabled = pct == null)
+            }
+            io.github.karlagathon.signumpdf.ui.components.V2Note(stringResource(R.string.ai_never_invent))
+        } else io.github.karlagathon.signumpdf.ui.components.V2Note(stringResource(R.string.ai_off_note))
     }
 }

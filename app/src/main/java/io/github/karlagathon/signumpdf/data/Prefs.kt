@@ -112,6 +112,7 @@ object Prefs {
         nightView = sp.getBoolean("night_view", false)
         darkPagesMode = sp.getInt("dark_pages", if (nightView) 2 else 0).coerceIn(0, 2)
         textSize = sp.getInt("text_size", 1).coerceIn(0, 3)
+        aiSummary = sp.getBoolean("ai_summary_on", false)
         lastTextStyle = sp.getString("last_text_style", "") ?: ""
         palettePortrait = sp.getString("palette_pos_portrait", "") ?: ""
         paletteLandscape = sp.getString("palette_pos_landscape", "") ?: ""
@@ -425,6 +426,11 @@ object Prefs {
     var smartFill by mutableStateOf(true)
         private set
     fun putSmartFill(on: Boolean) { smartFill = on; sp.edit().putBoolean("smart_fill", on).apply() }
+    /** 1.4.0 (owner 15.12.2026): AI summary can be switched off completely and is OFF by default — when off it is
+     *  not offered anywhere (document menu, Tools) */
+    var aiSummary by mutableStateOf(false)
+        private set
+    fun putAiSummary(on: Boolean) { aiSummary = on; sp.edit().putBoolean("ai_summary_on", on).apply() }
     /** AI summary: 0 offline (extractive), 1 on-device Gemini Nano, 2 cloud with own key */
     var aiMode: Int
         get() = sp.getInt("ai_mode", 0)

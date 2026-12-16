@@ -1181,8 +1181,41 @@ class DocActions(val st: WsState, val ctx: Context) {
     }
 
     /** AI summary in the mode chosen in settings (A offline, B Gemini Nano, C cloud with own key after confirmation). */
+    /** 1.4.0: the summary starts with a short choice sheet (what, how long, which model) */
+    fun summaryStart() {
+        if (s.info?.canCopy != true) { st.dialog = Dlg.Restricted; return }
+        if (!redactionGate()) return
+        st.dialog = Dlg.SummaryStart
+    }
+
+    /** 1.4.0: run the chosen summary. [from]..[to] are 0-based pages; [max] key sentences; Nano only when chosen. */
+    fun summaryRun(from: Int, to: Int, max: Int, nano: Boolean) {
+        App.launchBusy(App.str(R.string.summarizing)) {
+            if (nano && io.github.karlagathon.signumpdf.ai.NanoSummary.status(ctx) == io.github.karlagathon.signumpdf.ai.NanoSummary.Status.Download) {
+                st.dialog = Dlg.NanoDownload; return@launchBusy
+            }
+            val all = pageTexts()
+            val lo = from.coerceIn(0, (all.size - 1).coerceAtLeast(0)); val hi = to.coerceIn(lo, (all.size - 1).coerceAtLeast(0))
+            val part = all.subList(lo, hi + 1)
+            if (part.joinToString("").isBlank()) { App.info = App.str(R.string.summary_no_text); return@launchBusy }
+            s.requireReadableOutput()
+            val extractive = withContext(Dispatchers.Default) { io.github.karlagathon.signumpdf.ai.ExtractiveSummary.summarizePages(part, max) }
+                .let { r -> r.copy(points = r.points.map { it.copy(page = it.page + lo) }) }
+            if (nano) {
+                val res = runCatching { io.github.karlagathon.signumpdf.ai.NanoSummary.summarize(ctx, part.joinToString("\n\n")) }
+                res.onSuccess { text ->
+                    val pts = text.lines().map { it.trim().trimStart('•', '*', '-', ' ') }.filter { it.isNotBlank() }
+                        .map { io.github.karlagathon.signumpdf.ai.ExtractiveSummary.Point(it, -1, false) }
+                    st.dialog = Dlg.SummaryResult(extractive.copy(points = pts), hi - lo + 1, true); return@launchBusy
+                }.onFailure { App.toast(App.str(R.string.ai_nano_failed)) }
+            }
+            st.dialog = Dlg.SummaryResult(extractive, hi - lo + 1, false)
+        }
+    }
+
     fun summary(confirmedCloud: Boolean = false) {
         if (s.info?.canCopy != true) { st.dialog = Dlg.Restricted; return }
+        if (!confirmedCloud) { summaryStart(); return }
         if (!redactionGate()) return
         val mode = Prefs.aiMode.let { if (it == 2) 0 else it }   // beta.17: no cloud summary any more
         if (mode == 2 && Prefs.aiKey.isBlank()) { App.info = App.str(R.string.ai_no_key); return }
@@ -1215,7 +1248,7 @@ class DocActions(val st: WsState, val ctx: Context) {
     fun downloadNanoAndSummarize() {
         App.launchBusy(App.str(R.string.ai_nano_downloading)) {
             val r = runCatching { io.github.karlagathon.signumpdf.ai.NanoSummary.download(ctx) }
-            r.onSuccess { App.toast(App.str(R.string.ai_nano_ready)); summary() }
+            r.onSuccess { App.toast(App.str(R.string.ai_nano_ready)); summaryStart() }
                 .onFailure { App.info = App.str(R.string.ai_nano_dl_failed) }
         }
     }

@@ -34,4 +34,48 @@ object ExtractiveSummary {
         val picked = score.indices.sortedByDescending { score[it] }.take(maxSentences).sorted()
         return picked.map { sents[it] }
     }
+
+    /** one key sentence with the page it comes from (0-based) and whether it is a warning */
+    data class Point(val text: String, val page: Int, val warning: Boolean)
+    data class Result(val points: List<Point>, val chapters: List<String>)
+
+    private val TOC = Regex("""(\.\s*){4,}|…{2,}|_{4,}""")
+    private val WARN = Regex("""\b(warning|caution|danger|important|warnung|achtung|vorsicht|gefahr|wichtig|upozorenje|oprez|pažnja|paznja|važno|vazno|опрез|упозорење|важно|avertissement|attention|avvertenza|attenzione|advertencia|precaución|uwaga|ostrzeżenie|atenție|avertizare|внимание|предупреждение|opozorilo|varning|varoitus|advarsel|uyarı|dikkat)\b""", RegexOption.IGNORE_CASE)
+
+    /**
+     * 1.4.0 (owner: "the summary is terrible" — table-of-contents lines with dot leaders, repeated headings): only real
+     * sentences that stand in the document, never a contents line or a running header; warnings first in importance.
+     * Chapters are the short lines that repeat on several pages (running headers) or stand alone as headings.
+     */
+    fun summarizePages(pages: List<String>, maxSentences: Int): Result {
+        val lineCount = HashMap<String, Int>()
+        pages.forEach { p -> p.lines().map { it.trim() }.filter { it.length in 4..48 }.toSet().forEach { lineCount[it] = (lineCount[it] ?: 0) + 1 } }
+        val running = lineCount.filterValues { it >= 3 && pages.size >= 3 }.keys
+        val chapters = LinkedHashSet<String>()
+        val all = ArrayList<Point>()
+        pages.forEachIndexed { pi, raw ->
+            val lines = raw.lines().map { it.trim() }
+            lines.forEach { l ->
+                if (l in running && !TOC.containsMatchIn(l) && l.any { it.isLetter() } && !l.last().isDigit()) chapters += l
+            }
+            val clean = lines.filter { l -> l.isNotEmpty() && !TOC.containsMatchIn(l) && l !in running && !l.matches(Regex("""[\d\s./-]+""")) }
+                .joinToString("\n")
+            sentences(clean).forEach { all += Point(it, pi, WARN.containsMatchIn(it)) }
+        }
+        // the same sentence on many pages (footer, disclaimer) counts once
+        val seen = HashSet<String>()
+        val unique = all.filter { seen.add(it.text.lowercase().replace(Regex("\\s+"), " ")) }
+        if (unique.size <= maxSentences) return Result(unique, chapters.take(8))
+        val words = unique.map { s -> s.text.lowercase().split(Regex("[^\\p{L}\\p{N}]+")).filter { it.length > 2 && it !in STOP } }
+        val df = HashMap<String, Int>(); val tf = HashMap<String, Int>()
+        words.forEach { ws -> ws.forEach { tf[it] = (tf[it] ?: 0) + 1 }; ws.toSet().forEach { df[it] = (df[it] ?: 0) + 1 } }
+        val n = unique.size.toDouble()
+        val score = unique.indices.map { i ->
+            val ws = words[i]; if (ws.isEmpty()) return@map 0.0
+            val base = ws.sumOf { w -> (tf[w] ?: 0) * ln(1 + n / (df[w] ?: 1)) } / (ws.size + 4)
+            base * (if (unique[i].warning) 1.6 else 1.0) * (if (unique[i].text.any { it.isDigit() }) 1.1 else 1.0)
+        }
+        val picked = score.indices.sortedByDescending { score[it] }.take(maxSentences).sorted()
+        return Result(picked.map { unique[it] }, chapters.take(8))
+    }
 }

@@ -246,6 +246,33 @@ object ScanEnhance {
         return mid > 0 && coloured * 100 >= mid * 4
     }
 
+    /**
+     * 1.4.0 (user report 16.12.2026: a notarised page with a blue stamp and signature came out black and white):
+     * small coloured marks — a stamp, a signature in blue ink — make the page "coloured" too. After white-balancing on
+     * the paper, at least 6 % of the ink pixels (and 40 samples) must carry clear colour.
+     */
+    fun hasColouredInk(px: IntArray): Boolean {
+        if (px.size < 64) return false
+        val lums = IntArray(px.size) { lum(px[it]) }
+        val cut = lums.copyOf().also { it.sort() }[(px.size * .9).toInt().coerceAtMost(px.size - 1)]
+        var sr = 0L; var sg = 0L; var sb = 0L; var n = 0
+        for (i in px.indices) if (lums[i] >= cut) { val c = px[i]; sr += c ushr 16 and 255; sg += c ushr 8 and 255; sb += c and 255; n++ }
+        if (n == 0) return false
+        val mr = sr.toFloat() / n; val mg = sg.toFloat() / n; val mb = sb.toFloat() / n
+        val top = maxOf(mr, mg, mb)
+        if (top < 60f) return false
+        val gr = top / mr.coerceAtLeast(1f); val gg = top / mg.coerceAtLeast(1f); val gb = top / mb.coerceAtLeast(1f)
+        var ink = 0; var coloured = 0
+        for (c in px) {
+            val r = minOf(255f, (c ushr 16 and 255) * gr); val g = minOf(255f, (c ushr 8 and 255) * gg); val b = minOf(255f, (c and 255) * gb)
+            val l = (r + g + b) / 3f
+            if (l < 25f || l > 175f) continue
+            ink++
+            if (maxOf(r, g, b) - minOf(r, g, b) >= 34f) coloured++
+        }
+        return coloured >= 40 && coloured * 100 >= ink * 6
+    }
+
     /** Classify the rectified page after discounting shadows and the colour of the light. */
     fun resolveAuto(px: IntArray, w: Int, h: Int, card: Boolean = false): ScanFilter {
         if (card) return ScanFilter.PHOTO
@@ -264,7 +291,7 @@ object ScanEnhance {
 
         val corrected = apply(sample, width, height, ScanFilter.SHADOW_FREE)
         ScanLooks.preserveColourInk(corrected, sample)
-        if (isColorful(corrected) || hasPrintedColour(sample)) {
+        if (isColorful(corrected) || hasPrintedColour(sample) || hasColouredInk(sample)) {
             val saturatedArea = sample.count { pixel ->
                 val r = pixel ushr 16 and 255
                 val g = pixel ushr 8 and 255
