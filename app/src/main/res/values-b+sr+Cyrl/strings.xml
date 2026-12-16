@@ -2162,4 +2162,11 @@
     <string name="vf_explain">Проверава дигиталне потписе у овом PDF-у.</string>
     <string name="rm_step">Помери датуме за</string>
     <string name="rm_preview">Пример</string>
+    <string name="sr_original">Оригинал</string>
+    <string name="sr_background">Позадина</string>
+    <string name="sr_spacing_font">Размак редова · Фонт</string>
+    <string name="sr_tight">Узак</string>
+    <string name="sr_medium">Средњи</string>
+    <string name="sr_wide">Широк</string>
+    <string name="sr_tap_hint">Додирни за мени · поновни додир га сакрије</string>
 </resources>

@@ -2163,4 +2163,11 @@
     <string name="vf_explain">Checks the digital signatures in this PDF.</string>
     <string name="rm_step">Move the dates by</string>
     <string name="rm_preview">Example</string>
+    <string name="sr_original">Original</string>
+    <string name="sr_background">Background</string>
+    <string name="sr_spacing_font">Line spacing · Font</string>
+    <string name="sr_tight">Tight</string>
+    <string name="sr_medium">Medium</string>
+    <string name="sr_wide">Wide</string>
+    <string name="sr_tap_hint">Tap for the menu · tap again to hide it</string>
 </resources>

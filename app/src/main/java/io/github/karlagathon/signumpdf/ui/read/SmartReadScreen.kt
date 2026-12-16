@@ -1,5 +1,15 @@
 package io.github.karlagathon.signumpdf.ui.read
 
+import androidx.compose.material.icons.automirrored.outlined.ArrowBack
+import androidx.compose.material.icons.outlined.ChromeReaderMode
+import androidx.compose.material.icons.outlined.PictureAsPdf
+import androidx.compose.material.icons.outlined.TouchApp
+import androidx.compose.material.icons.outlined.Fullscreen
+import androidx.compose.material.icons.outlined.Close
+import androidx.compose.material.icons.outlined.TextFields
+import androidx.compose.material.icons.outlined.Lightbulb
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.verticalScroll
 import android.content.Intent
 import android.speech.tts.TextToSpeech
 import android.speech.tts.UtteranceProgressListener
@@ -221,14 +231,34 @@ fun SmartReadScreen(sessionId: String, autoPlay: Boolean = false) {
         val atPct = if (bl0.isEmpty()) 0f else ((shownNow.getOrElse(list.firstVisibleItemIndex) { 0 } + 1).toFloat() / bl0.size).coerceIn(0f, 1f)
         androidx.compose.material3.LinearProgressIndicator(progress = { atPct }, color = io.github.karlagathon.signumpdf.ui.components.V2.Gold,
             trackColor = Color.Transparent, modifier = Modifier.fillMaxWidth().height(3.dp))
-        if (bars) SignumTopBar(stringResource(R.string.t_smart_read), onBack = { toPage(s.lastPage) }) {
-            // Smart reading / Original page view
-            Row(Modifier.clip(androidx.compose.foundation.shape.RoundedCornerShape(14.dp)).background(c.surface2).padding(3.dp)) {
-                Text(stringResource(R.string.mode_reflow), color = Color.Black, fontSize = 13.sp, fontWeight = FontWeight.Bold,
-                    modifier = Modifier.clip(androidx.compose.foundation.shape.RoundedCornerShape(11.dp))
-                        .background(io.github.karlagathon.signumpdf.ui.components.V2.Gold).padding(horizontal = 10.dp, vertical = 6.dp))
-                Text(stringResource(R.string.mode_page), color = c.text, fontSize = 13.sp, modifier = Modifier.clip(androidx.compose.foundation.shape.RoundedCornerShape(11.dp))
-                    .clickable { toPage(firstShown().let { blocks?.getOrNull(it)?.page } ?: s.lastPage) }.padding(horizontal = 10.dp, vertical = 6.dp).testTag("sr_original"))
+        // mockup "SIGNUM Pametno citanje": document name, chapter · page, switch Pametno čitanje / Original with icons
+        if (bars) Row(Modifier.fillMaxWidth().background(c.background).windowInsetsPadding(WindowInsets.statusBars)
+            .padding(horizontal = 8.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+            IconButton(onClick = { toPage(s.lastPage) }) { Icon(Icons.AutoMirrored.Outlined.ArrowBack, stringResource(R.string.back), tint = io.github.karlagathon.signumpdf.ui.components.V2.Gold) }
+            val bl = blocks.orEmpty()
+            val at = firstShown()
+            val chapter = (at downTo 0).firstOrNull { bl.getOrNull(it)?.type == BlockType.HEADING && (bl[it].level <= 2) }?.let { bl[it].text.take(40) }
+            val pages = (bl.maxOfOrNull { it.page } ?: 0) + 1
+            Column(Modifier.weight(1f).padding(start = 4.dp)) {
+                Text(s.name.removeSuffix(".pdf"), color = c.text, fontWeight = FontWeight.Bold, fontSize = 16.sp, maxLines = 1,
+                    overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+                Text(listOfNotNull(chapter, stringResource(R.string.sr_page_of, (bl.getOrNull(at)?.page ?: 0) + 1, pages)).joinToString(" · "),
+                    color = c.text2, fontSize = 12.sp, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+            }
+            Row(Modifier.clip(androidx.compose.foundation.shape.RoundedCornerShape(14.dp)).background(c.surface2).padding(3.dp),
+                verticalAlignment = Alignment.CenterVertically) {
+                Row(Modifier.clip(androidx.compose.foundation.shape.RoundedCornerShape(11.dp)).background(io.github.karlagathon.signumpdf.ui.components.V2.Gold).padding(horizontal = 10.dp, vertical = 7.dp),
+                    verticalAlignment = Alignment.CenterVertically) {
+                    Icon(Icons.Outlined.ChromeReaderMode, null, tint = Color.Black, modifier = Modifier.size(16.dp))
+                    Text(stringResource(R.string.t_smart_read), color = Color.Black, fontSize = 13.sp, fontWeight = FontWeight.Bold, maxLines = 1,
+                        modifier = Modifier.padding(start = 5.dp))
+                }
+                Row(Modifier.clip(androidx.compose.foundation.shape.RoundedCornerShape(11.dp))
+                    .clickable { toPage(firstShown().let { blocks?.getOrNull(it)?.page } ?: s.lastPage) }.padding(horizontal = 10.dp, vertical = 7.dp).testTag("sr_original"),
+                    verticalAlignment = Alignment.CenterVertically) {
+                    Icon(Icons.Outlined.PictureAsPdf, null, tint = c.text2, modifier = Modifier.size(16.dp))
+                    Text(stringResource(R.string.sr_original), color = c.text, fontSize = 13.sp, maxLines = 1, modifier = Modifier.padding(start = 5.dp))
+                }
             }
         }
         if (searching) Box(Modifier.background(c.background).padding(horizontal = 12.dp, vertical = 6.dp)) {
@@ -321,7 +351,7 @@ fun SmartReadScreen(sessionId: String, autoPlay: Boolean = false) {
             }
             }
         }
-        if (panel && bars) ReadLook(rate, { rate = it })
+        if (panel && bars && !landscape) ReadLook(rate, { rate = it }) { panel = false }
         if (bars) Column(Modifier.fillMaxWidth().background(c.background).windowInsetsPadding(WindowInsets.navigationBars).padding(horizontal = 10.dp, vertical = 6.dp)) {
             val bl = blocks.orEmpty()
             val pages = (bl.maxOfOrNull { it.page } ?: 0) + 1
@@ -336,7 +366,7 @@ fun SmartReadScreen(sessionId: String, autoPlay: Boolean = false) {
             Row(Modifier.fillMaxWidth().then(if (landscape) Modifier.height(58.dp) else Modifier), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 Box(Modifier.weight(1f)) {
                     io.github.karlagathon.signumpdf.ui.components.V2Action(Icons.AutoMirrored.Outlined.List, stringResource(R.string.sections),
-                        io.github.karlagathon.signumpdf.ui.components.V2.Blue, Modifier.fillMaxWidth()) { sectionMenu = true }
+                        io.github.karlagathon.signumpdf.ui.components.V2.Gold, Modifier.fillMaxWidth()) { sectionMenu = true }
                 val bl = blocks.orEmpty()
                 DropdownMenu(sectionMenu, { sectionMenu = false }, modifier = Modifier.background(c.surface)) {
                     DropdownMenuItem({ Text(stringResource(R.string.expand_all), color = c.text) }, { collapsed = emptySet(); sectionMenu = false })
@@ -358,17 +388,32 @@ fun SmartReadScreen(sessionId: String, autoPlay: Boolean = false) {
                 }
                 }
                 io.github.karlagathon.signumpdf.ui.components.V2Action(Icons.Outlined.Search, stringResource(R.string.search),
-                    io.github.karlagathon.signumpdf.ui.components.V2.Gold, Modifier.weight(1f)) { searching = !searching }
+                    io.github.karlagathon.signumpdf.ui.components.V2.Blue, Modifier.weight(1f)) { searching = !searching }
                 io.github.karlagathon.signumpdf.ui.components.V2Action(if (speaking) Icons.Outlined.Pause else Icons.Outlined.PlayArrow, stringResource(R.string.read_aloud),
                     io.github.karlagathon.signumpdf.ui.components.V2.Green, Modifier.weight(1f)) { toggleSpeech() }
                 io.github.karlagathon.signumpdf.ui.components.V2Action(Icons.Outlined.Translate, stringResource(R.string.translate),
                     io.github.karlagathon.signumpdf.ui.components.V2.Purple, Modifier.weight(1f)) { App.replace(Screen.Workspace(s.id, WsMode.VIEW, StartAction.TRANSLATE)) }
                 io.github.karlagathon.signumpdf.ui.components.V2Action(Icons.Outlined.FormatSize, stringResource(R.string.sr_look),
                     io.github.karlagathon.signumpdf.ui.components.V2.Orange, Modifier.weight(1f)) { panel = !panel }
-                io.github.karlagathon.signumpdf.ui.components.V2Action(Icons.Outlined.VisibilityOff, stringResource(R.string.sr_hide),
+                io.github.karlagathon.signumpdf.ui.components.V2Action(Icons.Outlined.Fullscreen, stringResource(R.string.sr_hide),
                     io.github.karlagathon.signumpdf.ui.components.V2.Gray, Modifier.weight(1f)) { bars = false; panel = false }
             }
         }
+    }
+    if (panel && bars && landscape) Box(Modifier.align(Alignment.CenterEnd).fillMaxWidth(0.5f)
+        .windowInsetsPadding(WindowInsets.navigationBars.only(androidx.compose.foundation.layout.WindowInsetsSides.Horizontal))) {
+        ReadLook(rate, { rate = it }) { panel = false }
+    }
+    // first few times: how to call the menu
+    var tapHint by remember { mutableStateOf(Prefs.showHint("sr_tap")) }
+    LaunchedEffect(Unit) { if (tapHint) Prefs.bumpHint("sr_tap") }
+    LaunchedEffect(bars) { if (!bars && tapHint) { kotlinx.coroutines.delay(4000); tapHint = false } }
+    if (tapHint && !bars) Row(Modifier.align(Alignment.BottomCenter).windowInsetsPadding(WindowInsets.navigationBars).padding(bottom = 24.dp)
+        .clip(androidx.compose.foundation.shape.RoundedCornerShape(18.dp)).background(Color(0xFF2A2A2D))
+        .border(1.dp, io.github.karlagathon.signumpdf.ui.components.V2.Gold, androidx.compose.foundation.shape.RoundedCornerShape(18.dp))
+        .padding(horizontal = 16.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+        Icon(Icons.Outlined.TouchApp, null, tint = io.github.karlagathon.signumpdf.ui.components.V2.Gold, modifier = Modifier.size(22.dp))
+        Text(stringResource(R.string.sr_tap_hint), color = Color.White, fontSize = 13.sp, modifier = Modifier.padding(start = 10.dp))
     }
     // commands hidden: a small gold handle at the top right calls them back (a tap on the text does the same)
     if (!bars) Box(Modifier.align(Alignment.TopEnd).windowInsetsPadding(WindowInsets.statusBars)
@@ -461,45 +506,69 @@ private fun ReadImage(b: ReadBlock) {
     }
 }
 
-/** 1.4.0 item 20: "Izgled" — background, size, line spacing, font, keep screen on, reading speed. All remembered. */
+/** 1.4.0 item 20 (mockup "SIGNUM Pametno citanje", panel 3): Izgled — background, letter size, line spacing, font,
+ *  keep the screen on, reading speed. All remembered. */
 @Composable
-private fun ReadLook(rate: Float, onRate: (Float) -> Unit) {
+private fun ReadLook(rate: Float, onRate: (Float) -> Unit, onClose: () -> Unit) {
     val c = LocalSignum.current
-    Panel(Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 4.dp)) {
+    val gold = io.github.karlagathon.signumpdf.ui.components.V2.Gold
+    @Composable fun label(t: String) = Text(t.uppercase(), color = gold, fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.2.sp,
+        modifier = Modifier.padding(top = 10.dp, bottom = 6.dp))
+    Panel(Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 4.dp).heightIn(max = 520.dp).verticalScroll(androidx.compose.foundation.rememberScrollState())) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Icon(Icons.Outlined.FormatSize, null, tint = gold, modifier = Modifier.size(22.dp))
+            Text(stringResource(R.string.sr_look), color = c.text, fontWeight = FontWeight.Bold, fontSize = 18.sp, modifier = Modifier.weight(1f).padding(start = 8.dp))
+            IconButton(onClick = onClose) { Icon(Icons.Outlined.Close, stringResource(R.string.close), tint = c.text2) }
+        }
+        label(stringResource(R.string.sr_background))
+        val sample = "Aa"
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            listOf(Triple(ReadTheme.LIGHT, R.string.theme_light, Color.White), Triple(ReadTheme.SEPIA, R.string.sepia, Color(0xFFF4ECD8)),
-                Triple(ReadTheme.DARK, R.string.theme_dark, Color(0xFF1C1C1F)), Triple(ReadTheme.NIGHT, R.string.sr_night, Color(0xFF000000))).forEach { (t, l, sw) ->
+            listOf(Triple(ReadTheme.LIGHT, R.string.theme_light, Color.White to Color(0xFF151515)),
+                Triple(ReadTheme.SEPIA, R.string.sepia, Color(0xFFF4ECD8) to Color(0xFF3B2F22)),
+                Triple(ReadTheme.DARK, R.string.theme_dark, Color(0xFF26262A) to Color(0xFFF2F2F2)),
+                Triple(ReadTheme.NIGHT, R.string.sr_night, Color.Black to Color(0xFFE2B36A))).forEach { (t, l, cols) ->
                 val on = Prefs.readTheme == t
-                Column(Modifier.weight(1f).clip(androidx.compose.foundation.shape.RoundedCornerShape(14.dp))
-                    .border(1.5.dp, if (on) io.github.karlagathon.signumpdf.ui.components.V2.Gold else c.cardOutline, androidx.compose.foundation.shape.RoundedCornerShape(14.dp))
-                    .clickable { Prefs.readTheme = t; Prefs.saveReader() }.padding(6.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                    Box(Modifier.size(34.dp).clip(androidx.compose.foundation.shape.CircleShape).background(sw).border(1.dp, c.separator, androidx.compose.foundation.shape.CircleShape),
-                        contentAlignment = Alignment.Center) {
-                        Icon(Icons.Outlined.FormatSize, null, tint = if (t == ReadTheme.NIGHT) Color(0xFFE2B36A) else if (t == ReadTheme.DARK) Color.White else Color(0xFF222222),
-                            modifier = Modifier.size(18.dp))
-                    }
-                    Text(stringResource(l), color = if (on) io.github.karlagathon.signumpdf.ui.components.V2.Gold else c.text, fontSize = 12.sp, maxLines = 1)
+                Column(Modifier.weight(1f).clip(androidx.compose.foundation.shape.RoundedCornerShape(14.dp)).background(cols.first)
+                    .border(if (on) 2.dp else 1.dp, if (on) gold else c.cardOutline, androidx.compose.foundation.shape.RoundedCornerShape(14.dp))
+                    .clickable { Prefs.readTheme = t; Prefs.saveReader() }.padding(vertical = 10.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                    Text(sample, color = cols.second, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+                    Text(stringResource(l), color = cols.second, fontSize = 11.5.sp, maxLines = 1)
+                }
+            }
+        }
+        label(stringResource(R.string.text_size))
+        Row(Modifier.clip(androidx.compose.foundation.shape.RoundedCornerShape(12.dp)).background(c.surface2).padding(horizontal = 12.dp),
+            verticalAlignment = Alignment.CenterVertically) {
+            Icon(Icons.Outlined.TextFields, null, tint = c.text2, modifier = Modifier.size(14.dp))
+            androidx.compose.material3.Slider(Prefs.readFontSize, { Prefs.readFontSize = it; Prefs.saveReader() }, valueRange = 12f..36f,
+                colors = sliderColors(), modifier = Modifier.weight(1f).padding(horizontal = 8.dp))
+            Icon(Icons.Outlined.TextFields, null, tint = c.text, modifier = Modifier.size(26.dp))
+        }
+        label(stringResource(R.string.sr_spacing_font))
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            listOf(1.25f to R.string.sr_tight, 1.45f to R.string.sr_medium, 1.7f to R.string.sr_wide).forEach { (v, l) ->
+                io.github.karlagathon.signumpdf.ui.components.V2Tile(stringResource(l), null, Prefs.readLineSpacing == v, Modifier.weight(1f)) {
+                    Prefs.readLineSpacing = v; Prefs.saveReader() }
+            }
+        }
+        Row(Modifier.fillMaxWidth().padding(top = 6.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            listOf(Triple("SERIF", "Serif", androidx.compose.ui.text.font.FontFamily.Serif), Triple("SANS", "Sans", androidx.compose.ui.text.font.FontFamily.SansSerif),
+                Triple("MONO", "Mono", androidx.compose.ui.text.font.FontFamily.Monospace)).forEach { (k, l, fam) ->
+                val on = Prefs.readFont == k
+                Box(Modifier.weight(1f).height(52.dp).clip(androidx.compose.foundation.shape.RoundedCornerShape(15.dp))
+                    .background(if (on) gold.copy(alpha = .12f) else c.surface)
+                    .border(1.5.dp, if (on) gold else c.cardOutline, androidx.compose.foundation.shape.RoundedCornerShape(15.dp))
+                    .clickable { Prefs.readFont = k; Prefs.saveReader() }, contentAlignment = Alignment.Center) {
+                    Text(l, color = if (on) gold else c.text, fontFamily = fam, fontWeight = FontWeight.Bold, fontSize = 15.sp)
                 }
             }
         }
         Row(Modifier.padding(top = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text("A", color = c.text2, fontSize = 13.sp)
-            androidx.compose.material3.Slider(Prefs.readFontSize, { Prefs.readFontSize = it; Prefs.saveReader() }, valueRange = 12f..36f,
-                colors = sliderColors(), modifier = Modifier.weight(1f).padding(horizontal = 8.dp))
-            Text("A", color = c.text, fontSize = 22.sp)
-        }
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            listOf(1.25f, 1.45f, 1.7f).forEach { v ->
-                io.github.karlagathon.signumpdf.ui.components.V2Tile("≡ $v", null,
-                    Prefs.readLineSpacing == v, Modifier.weight(1f)) { Prefs.readLineSpacing = v; Prefs.saveReader() }
+            Icon(Icons.Outlined.Lightbulb, null, tint = gold, modifier = Modifier.size(20.dp))
+            Box(Modifier.weight(1f).padding(start = 6.dp)) {
+                io.github.karlagathon.signumpdf.ui.components.SwitchRow(stringResource(R.string.sr_keep_on), null, Prefs.readKeepOn) { Prefs.readKeepOn = it; Prefs.saveReader() }
             }
         }
-        Row(Modifier.fillMaxWidth().padding(top = 6.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            listOf("SERIF" to "Serif", "SANS" to "Sans", "MONO" to "Mono").forEach { (k, l) ->
-                io.github.karlagathon.signumpdf.ui.components.V2Tile(l, null, Prefs.readFont == k, Modifier.weight(1f)) { Prefs.readFont = k; Prefs.saveReader() }
-            }
-        }
-        io.github.karlagathon.signumpdf.ui.components.SwitchRow(stringResource(R.string.sr_keep_on), null, Prefs.readKeepOn) { Prefs.readKeepOn = it; Prefs.saveReader() }
         Text(stringResource(R.string.speech_rate, "%.1f".format(rate)), color = c.text2, fontSize = 13.sp)
         androidx.compose.material3.Slider(rate, onRate, valueRange = 0.5f..2f, colors = sliderColors())
     }

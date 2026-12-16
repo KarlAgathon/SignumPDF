@@ -2162,4 +2162,11 @@
     <string name="vf_explain">Tarkistaa tämän PDF:n digitaaliset allekirjoitukset.</string>
     <string name="rm_step">Siirrä päivämääriä</string>
     <string name="rm_preview">Esimerkki</string>
+    <string name="sr_original">Alkuperäinen</string>
+    <string name="sr_background">Tausta</string>
+    <string name="sr_spacing_font">Riviväli · Fontti</string>
+    <string name="sr_tight">Tiivis</string>
+    <string name="sr_medium">Keskitaso</string>
+    <string name="sr_wide">Väljä</string>
+    <string name="sr_tap_hint">Napauta valikkoa varten · uudelleen piilottaaksesi</string>
 </resources>

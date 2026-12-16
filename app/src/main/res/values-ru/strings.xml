@@ -2162,4 +2162,11 @@
     <string name="vf_explain">Проверяет цифровые подписи в этом PDF.</string>
     <string name="rm_step">Сдвинуть даты на</string>
     <string name="rm_preview">Пример</string>
+    <string name="sr_original">Оригинал</string>
+    <string name="sr_background">Фон</string>
+    <string name="sr_spacing_font">Интервал · Шрифт</string>
+    <string name="sr_tight">Узкий</string>
+    <string name="sr_medium">Средний</string>
+    <string name="sr_wide">Широкий</string>
+    <string name="sr_tap_hint">Коснитесь для меню · ещё раз, чтобы скрыть</string>
 </resources>

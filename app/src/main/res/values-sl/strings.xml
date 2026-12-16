@@ -2162,4 +2162,11 @@
     <string name="vf_explain">Preveri digitalne podpise v tem PDF-ju.</string>
     <string name="rm_step">Premakni datume za</string>
     <string name="rm_preview">Primer</string>
+    <string name="sr_original">Izvirnik</string>
+    <string name="sr_background">Ozadje</string>
+    <string name="sr_spacing_font">Razmik vrstic · Pisava</string>
+    <string name="sr_tight">Ozek</string>
+    <string name="sr_medium">Srednji</string>
+    <string name="sr_wide">Širok</string>
+    <string name="sr_tap_hint">Tapnite za meni · znova, da ga skrijete</string>
 </resources>

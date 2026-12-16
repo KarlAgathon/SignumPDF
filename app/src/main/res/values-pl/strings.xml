@@ -2162,4 +2162,11 @@
     <string name="vf_explain">Sprawdza podpisy cyfrowe w tym pliku PDF.</string>
     <string name="rm_step">Przesuń daty o</string>
     <string name="rm_preview">Przykład</string>
+    <string name="sr_original">Oryginał</string>
+    <string name="sr_background">Tło</string>
+    <string name="sr_spacing_font">Interlinia · Czcionka</string>
+    <string name="sr_tight">Ciasny</string>
+    <string name="sr_medium">Średni</string>
+    <string name="sr_wide">Szeroki</string>
+    <string name="sr_tap_hint">Dotknij, by zobaczyć menu · ponownie, by ukryć</string>
 </resources>

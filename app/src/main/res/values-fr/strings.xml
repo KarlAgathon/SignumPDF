@@ -2162,4 +2162,11 @@
     <string name="vf_explain">Vérifie les signatures numériques de ce PDF.</string>
     <string name="rm_step">Décaler les dates de</string>
     <string name="rm_preview">Exemple</string>
+    <string name="sr_original">Original</string>
+    <string name="sr_background">Fond</string>
+    <string name="sr_spacing_font">Interligne · Police</string>
+    <string name="sr_tight">Serré</string>
+    <string name="sr_medium">Moyen</string>
+    <string name="sr_wide">Large</string>
+    <string name="sr_tap_hint">Touchez pour le menu · touchez encore pour le masquer</string>
 </resources>

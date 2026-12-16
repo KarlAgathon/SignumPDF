@@ -2162,4 +2162,11 @@
     <string name="vf_explain">Verifică semnăturile digitale din acest PDF.</string>
     <string name="rm_step">Mută datele cu</string>
     <string name="rm_preview">Exemplu</string>
+    <string name="sr_original">Original</string>
+    <string name="sr_background">Fundal</string>
+    <string name="sr_spacing_font">Spațiere · Font</string>
+    <string name="sr_tight">Strâns</string>
+    <string name="sr_medium">Mediu</string>
+    <string name="sr_wide">Larg</string>
+    <string name="sr_tap_hint">Atinge pentru meniu · din nou pentru a-l ascunde</string>
 </resources>

@@ -2162,4 +2162,11 @@
     <string name="vf_explain">Prüft die digitalen Signaturen in diesem PDF.</string>
     <string name="rm_step">Daten verschieben um</string>
     <string name="rm_preview">Beispiel</string>
+    <string name="sr_original">Original</string>
+    <string name="sr_background">Hintergrund</string>
+    <string name="sr_spacing_font">Zeilenabstand · Schrift</string>
+    <string name="sr_tight">Eng</string>
+    <string name="sr_medium">Mittel</string>
+    <string name="sr_wide">Weit</string>
+    <string name="sr_tap_hint">Tippen für das Menü · erneut tippen blendet es aus</string>
 </resources>

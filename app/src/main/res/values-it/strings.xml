@@ -2162,4 +2162,11 @@
     <string name="vf_explain">Controlla le firme digitali di questo PDF.</string>
     <string name="rm_step">Sposta le date di</string>
     <string name="rm_preview">Esempio</string>
+    <string name="sr_original">Originale</string>
+    <string name="sr_background">Sfondo</string>
+    <string name="sr_spacing_font">Interlinea · Carattere</string>
+    <string name="sr_tight">Stretto</string>
+    <string name="sr_medium">Medio</string>
+    <string name="sr_wide">Ampio</string>
+    <string name="sr_tap_hint">Tocca per il menu · tocca di nuovo per nasconderlo</string>
 </resources>

@@ -2162,4 +2162,11 @@
     <string name="vf_explain">Kontrollerer de digitale signaturer i denne PDF.</string>
     <string name="rm_step">Flyt datoerne med</string>
     <string name="rm_preview">Eksempel</string>
+    <string name="sr_original">Original</string>
+    <string name="sr_background">Baggrund</string>
+    <string name="sr_spacing_font">Linjeafstand · Skrift</string>
+    <string name="sr_tight">Tæt</string>
+    <string name="sr_medium">Mellem</string>
+    <string name="sr_wide">Bred</string>
+    <string name="sr_tap_hint">Tryk for menuen · tryk igen for at skjule</string>
 </resources>

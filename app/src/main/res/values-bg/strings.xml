@@ -2162,4 +2162,11 @@
     <string name="vf_explain">Проверява цифровите подписи в този PDF.</string>
     <string name="rm_step">Премести датите с</string>
     <string name="rm_preview">Пример</string>
+    <string name="sr_original">Оригинал</string>
+    <string name="sr_background">Фон</string>
+    <string name="sr_spacing_font">Междуредие · Шрифт</string>
+    <string name="sr_tight">Сбит</string>
+    <string name="sr_medium">Среден</string>
+    <string name="sr_wide">Широк</string>
+    <string name="sr_tap_hint">Докоснете за менюто · отново, за да се скрие</string>
 </resources>

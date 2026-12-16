@@ -2162,4 +2162,11 @@
     <string name="vf_explain">يتحقق من التواقيع الرقمية في ملف PDF هذا.</string>
     <string name="rm_step">إزاحة التواريخ بمقدار</string>
     <string name="rm_preview">مثال</string>
+    <string name="sr_original">الأصل</string>
+    <string name="sr_background">الخلفية</string>
+    <string name="sr_spacing_font">تباعد الأسطر · الخط</string>
+    <string name="sr_tight">ضيق</string>
+    <string name="sr_medium">متوسط</string>
+    <string name="sr_wide">واسع</string>
+    <string name="sr_tap_hint">المس لإظهار القائمة · المس مجددًا لإخفائها</string>
 </resources>

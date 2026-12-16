@@ -2162,4 +2162,11 @@
     <string name="vf_explain">Provjerava digitalne potpise u ovom PDF-u.</string>
     <string name="rm_step">Pomakni datume za</string>
     <string name="rm_preview">Primjer</string>
+    <string name="sr_original">Izvornik</string>
+    <string name="sr_background">Pozadina</string>
+    <string name="sr_spacing_font">Prored · Font</string>
+    <string name="sr_tight">Uzak</string>
+    <string name="sr_medium">Srednji</string>
+    <string name="sr_wide">Širok</string>
+    <string name="sr_tap_hint">Dodirni za izbornik · ponovni dodir ga skriva</string>
 </resources>
