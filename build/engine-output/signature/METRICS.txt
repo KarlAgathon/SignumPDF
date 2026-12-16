@@ -1,0 +1,11 @@
+case | recall(GT>0.5) | bg false positives | dot recall | max halo (lum above ink) | issues
+black/white | 1.000 | 0.0000 | 1.00 | 40 | 
+red/shadow | 1.000 | 0.0000 | 1.00 | 40 | 
+blue/yellow | 1.000 | 0.0000 | 1.00 | 40 | 
+blue/ruled | 0.996 | 0.0000 | 1.00 | 40 | 
+black/grey paper | 1.000 | 0.0000 | 1.00 | 40 | 
+pencil faint/white | 1.000 | 0.0000 | 1.00 | 84 | 
+rgba check | 1.000 | 0.0000 | 1.00 | 40 | 
+blue/pattern+text | 1.000 | 0.0440 | 1.00 | 61 | PRINTED_OVERLAP
+black thin/white | 1.000 | 0.0000 | 1.00 | 108 | 
+blank | 0.000 | 0.0000 | 0.00 | 0 | EMPTY
