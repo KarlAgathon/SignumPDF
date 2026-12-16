@@ -117,6 +117,20 @@ private fun groupColours(cat: Int): Pair<androidx.compose.ui.graphics.Color, and
     else -> androidx.compose.ui.graphics.Color(0xFF64748B) to androidx.compose.ui.graphics.Color(0xFF334155)
 }
 
+/** 1.4.0 (owner: the Advanced tools looked grey): every Advanced tool has its own colour, like the other groups */
+private fun toolColours(e: ToolEntry): Pair<androidx.compose.ui.graphics.Color, androidx.compose.ui.graphics.Color> {
+    if (e.cat != C_ADV) return groupColours(e.cat)
+    val C = androidx.compose.ui.graphics.Color
+    return when (e.title) {
+        R.string.t_cert_sign -> C(0xFFC9A464) to C(0xFF8E6E33)
+        R.string.t_verify -> C(0xFF22C55E) to C(0xFF15803D)
+        R.string.t_repeat_month -> C(0xFFA855F7) to C(0xFF6D28D9)
+        R.string.batch_title -> C(0xFFF97316) to C(0xFFC2410C)
+        R.string.compare -> C(0xFF3B82F6) to C(0xFF1E40AF)
+        else -> C(0xFF14B8A6) to C(0xFF0F766E)
+    }
+}
+
 @Composable
 fun ToolsScreen() {
     ScreenColumn {
@@ -266,7 +280,7 @@ fun ToolsBody(embedded: Boolean, initialQuery: String = "") {
                 shown.chunked(columns).forEach { row ->
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                         row.forEach { entry ->
-                            val (ca, cb) = groupColours(entry.cat)
+                            val (ca, cb) = toolColours(entry)
                             val shape = RoundedCornerShape(18.dp)
                             Column(Modifier.weight(1f).heightIn(min = 132.dp).clip(shape).background(c.surface)
                                 .border(Dims.border, c.cardOutline, shape).clickable(role = Role.Button, onClick = entry.run)

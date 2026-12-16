@@ -1,5 +1,11 @@
 package io.github.karlagathon.signumpdf.diagnostics
 
+import androidx.compose.ui.unit.sp
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.material.icons.outlined.FolderZip
+import androidx.compose.material.icons.outlined.Share
+import androidx.compose.material.icons.outlined.SaveAlt
+import androidx.compose.material.icons.outlined.Description
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
@@ -205,24 +211,30 @@ internal fun DiagnosticsScreen() {
 
     preview?.let { report ->
         SignumDialog(stringResource(R.string.diag_preview), { preview = null }, dismissLabel = stringResource(R.string.close)) {
-            Hint(stringResource(R.string.diag_export_notice))
-            SButton(stringResource(R.string.save_as), {
-                val stamp = Instant.now().toString().replace(':', '-')
-                save.launch("SIGNUM-DIAGNOSTICS_${BuildConfig.VERSION_NAME}_$stamp.txt")
-            }, Modifier.fillMaxWidth())
-            SButton(stringResource(R.string.share), {
-                App.launchBusy(App.str(R.string.loading)) {
-                    val file = Diagnostics.stageReport(report)
-                    App.activity?.startActivity(FileIO.shareIntent(context, listOf(file), "text/plain"))
+            // 1.4.0 (owner: "not modern"): header, three colour actions with icons, the report in a calm mono card
+            io.github.karlagathon.signumpdf.ui.components.V2Header(androidx.compose.material.icons.Icons.Outlined.Description, stringResource(R.string.diag_preview), stringResource(R.string.diag_export_notice), io.github.karlagathon.signumpdf.ui.components.V2.Blue)
+            Spacer(Modifier.size(6.dp))
+            io.github.karlagathon.signumpdf.ui.components.V2ActionRow {
+                io.github.karlagathon.signumpdf.ui.components.V2Action(androidx.compose.material.icons.Icons.Outlined.SaveAlt, stringResource(R.string.save_as), io.github.karlagathon.signumpdf.ui.components.V2.Gold, Modifier.weight(1f)) {
+                    val stamp = Instant.now().toString().replace(':', '-')
+                    save.launch("SIGNUM-DIAGNOSTICS_${BuildConfig.VERSION_NAME}_$stamp.txt")
                 }
-            }, Modifier.fillMaxWidth().padding(top = 8.dp))
-            SButton(stringResource(R.string.diag_share_zip), {
-                App.launchBusy(App.str(R.string.loading)) {
-                    val file = Diagnostics.stageZip(report)
-                    App.activity?.startActivity(FileIO.shareIntent(context, listOf(file), "application/zip"))
+                io.github.karlagathon.signumpdf.ui.components.V2Action(androidx.compose.material.icons.Icons.Outlined.Share, stringResource(R.string.share), io.github.karlagathon.signumpdf.ui.components.V2.Green, Modifier.weight(1f)) {
+                    App.launchBusy(App.str(R.string.loading)) {
+                        val file = Diagnostics.stageReport(report)
+                        App.activity?.startActivity(FileIO.shareIntent(context, listOf(file), "text/plain"))
+                    }
                 }
-            }, Modifier.fillMaxWidth().padding(vertical = 8.dp).testTag("diag_zip"))
-            Text(report, color = colors.text, style = androidx.compose.material3.MaterialTheme.typography.bodySmall)
+                io.github.karlagathon.signumpdf.ui.components.V2Action(androidx.compose.material.icons.Icons.Outlined.FolderZip, stringResource(R.string.diag_share_zip), io.github.karlagathon.signumpdf.ui.components.V2.Purple, Modifier.weight(1f).testTag("diag_zip")) {
+                    App.launchBusy(App.str(R.string.loading)) {
+                        val file = Diagnostics.stageZip(report)
+                        App.activity?.startActivity(FileIO.shareIntent(context, listOf(file), "application/zip"))
+                    }
+                }
+            }
+            Text(report, color = colors.text2, fontSize = 11.5.sp, fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace,
+                modifier = Modifier.fillMaxWidth().padding(top = 10.dp).clip(androidx.compose.foundation.shape.RoundedCornerShape(14.dp))
+                    .background(colors.surface2).padding(12.dp))
         }
     }
 }
