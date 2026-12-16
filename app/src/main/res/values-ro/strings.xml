@@ -1995,4 +1995,10 @@
     <string name="lic_androidx">ecranele și codul aplicației</string>
     <string name="lic_fonts">fonturi pentru text și semnături</string>
     <string name="lic_icc">profiluri de culoare pentru PDF/A</string>
+    <string name="fmtt_pdf">PDF</string>
+    <string name="fmtt_pdf_sub">copie a documentului</string>
+    <string name="fmtt_jpg1">JPG</string>
+    <string name="fmtt_jpg1_sub">această pagină ca foto</string>
+    <string name="fmtt_png1">PNG</string>
+    <string name="fmtt_png1_sub">această pagină, clară</string>
 </resources>

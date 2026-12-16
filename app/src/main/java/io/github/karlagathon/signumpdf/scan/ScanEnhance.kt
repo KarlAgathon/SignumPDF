@@ -249,7 +249,7 @@ object ScanEnhance {
     /**
      * 1.4.0 (user report 16.12.2026: a notarised page with a blue stamp and signature came out black and white):
      * small coloured marks — a stamp, a signature in blue ink — make the page "coloured" too. After white-balancing on
-     * the paper, at least 6 % of the ink pixels (and 40 samples) must carry clear colour.
+     * the paper, at least 3 % of the ink pixels (or 150 samples, at least 40) must carry clear colour.
      */
     fun hasColouredInk(px: IntArray): Boolean {
         if (px.size < 64) return false
@@ -270,7 +270,8 @@ object ScanEnhance {
             ink++
             if (maxOf(r, g, b) - minOf(r, g, b) >= 34f) coloured++
         }
-        return coloured >= 40 && coloured * 100 >= ink * 6
+        // a thin blue ballpoint signature is only a few percent of all ink on a printed page (Leo, 16.12.2026)
+        return coloured >= 40 && (coloured * 100 >= ink * 3 || coloured >= 150)
     }
 
     /** Classify the rectified page after discounting shadows and the colour of the light. */
@@ -736,7 +737,8 @@ object ScanLooks {
                 if (l >= 0.88f && chroma < 0.045f) { px[i] = -1; continue }
                 val target = if (l >= 0.90f) l + (1f - l) * 0.6f else (l / 0.90f).pow(1.35f) * 0.90f
                 val k = if (l > 0.001f) target / l else 0f
-                val (r, g, b) = sat(r0 * k, g0 * k, b0 * k, 1.08f)
+                // 1.4.0: thin coloured pen strokes (blue ballpoint signature) keep a clearly visible colour
+                val (r, g, b) = sat(r0 * k, g0 * k, b0 * k, if (chroma >= 0.10f && l < 0.80f) 1.30f else 1.08f)
                 px[i] = pack(r, g, b)
             }
             ScanFilter.HIGH_CONTRAST -> for (i in px.indices) {

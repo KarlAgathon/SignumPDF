@@ -1995,4 +1995,10 @@
     <string name="lic_androidx">uygulamanın ekranları ve kodu</string>
     <string name="lic_fonts">metin ve imza yazı tipleri</string>
     <string name="lic_icc">PDF/A için renk profilleri</string>
+    <string name="fmtt_pdf">PDF</string>
+    <string name="fmtt_pdf_sub">bu belgenin kopyası</string>
+    <string name="fmtt_jpg1">JPG</string>
+    <string name="fmtt_jpg1_sub">bu sayfa fotoğraf olarak</string>
+    <string name="fmtt_png1">PNG</string>
+    <string name="fmtt_png1_sub">bu sayfa, net</string>
 </resources>

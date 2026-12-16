@@ -1995,4 +1995,10 @@
     <string name="lic_androidx">ekrani i kod aplikacije</string>
     <string name="lic_fonts">fontovi za tekst i potpise</string>
     <string name="lic_icc">profili boja za PDF/A</string>
+    <string name="fmtt_pdf">PDF</string>
+    <string name="fmtt_pdf_sub">kopija ovog dokumenta</string>
+    <string name="fmtt_jpg1">JPG</string>
+    <string name="fmtt_jpg1_sub">ova stranica kao slika</string>
+    <string name="fmtt_png1">PNG</string>
+    <string name="fmtt_png1_sub">ova stranica, oštro</string>
 </resources>

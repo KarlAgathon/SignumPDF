@@ -205,7 +205,7 @@ fun ActionsSheet(st: WsState, a: DocActions) {
                         verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Text(s.name, color = c.text2, style = MaterialTheme.typography.bodySmall, maxLines = 1,
                             modifier = Modifier.testTag("action_sheet_filename"))
-                        val items: List<Triple<androidx.compose.ui.graphics.vector.ImageVector, Int, () -> Unit>> = listOf(
+                        val items: List<Triple<androidx.compose.ui.graphics.vector.ImageVector, Int, () -> Unit>> = listOf<Triple<androidx.compose.ui.graphics.vector.ImageVector, Int, () -> Unit>>(
                             Triple(Icons.Outlined.SwapHoriz, R.string.t_convert) { st.dialog = Dlg.SaveFormat },
                             Triple(Icons.Outlined.TextFields, R.string.t_ocr) { st.dialog = Dlg.Ocr },
                             Triple(Icons.AutoMirrored.Outlined.MenuBook, R.string.t_smart_read) { App.go(Screen.SmartRead(s.id)) },
@@ -1515,14 +1515,25 @@ fun WorkspaceDialogs(st: WsState, a: DocActions, list: LazyListState, scope: Cor
         Dlg.SaveFormat -> SignumDialog(stringResource(R.string.save_as_format), dismiss) {
             val folders = remember { io.github.karlagathon.signumpdf.io.LocalDocuments(File(ctx.filesDir, "documents")).folders() }
             if (folders.isNotEmpty()) SButton(stringResource(R.string.save_to_local_folder), { st.dialog = Dlg.SaveLocal }, Modifier.fillMaxWidth())
-            listOf(
-                "pdf" to R.string.fmt_pdf, "docx" to R.string.fmt_docx, "docx_exact" to R.string.fmt_docx_exact,
-                "pptx" to R.string.fmt_pptx, "pptx_exact" to R.string.fmt_pptx_exact, "xlsx" to R.string.fmt_xlsx, "txt" to R.string.fmt_txt,
-                "jpg" to R.string.fmt_jpg, "png" to R.string.fmt_png, "zip_jpg" to R.string.fmt_zip_jpg, "zip_png" to R.string.fmt_zip_png,
-            ).forEach { (f, l) ->
-                Text(stringResource(l), color = c.text, modifier = Modifier.fillMaxWidth().clickable { st.dialog = null; a.saveAsFormat(f) }.padding(vertical = 12.dp))
-            }
-            Text(stringResource(R.string.fmt_hint), color = c.text2, style = androidx.compose.material3.MaterialTheme.typography.bodySmall)
+            // 1.4.0 (owner 15.12.2026, mockup "SIGNUM Spremi kao formati"): formats as coloured tiles in two groups
+            fun go(f: String) = { st.dialog = null; a.saveAsFormat(f) }
+            FormatPicker(
+                docs = listOf(
+                    OutFormat("pdf", "PDF", 0xFFD9443C, R.string.fmtt_pdf, R.string.fmtt_pdf_sub, go("pdf")),
+                    OutFormat("docx", "DOC", 0xFF2B6CE0, R.string.fmtt_word, R.string.fmtt_word_sub, go("docx")),
+                    OutFormat("docx_exact", "DOC", 0xFF1E4FA8, R.string.fmtt_word_look, R.string.fmtt_word_look_sub, go("docx_exact")),
+                    OutFormat("xlsx", "XLS", 0xFF168C50, R.string.fmtt_excel, R.string.fmtt_excel_sub, go("xlsx")),
+                    OutFormat("pptx", "PPT", 0xFFD9622B, R.string.fmtt_ppt, R.string.fmtt_ppt_sub, go("pptx")),
+                    OutFormat("pptx_exact", "PPT", 0xFFB24A1C, R.string.fmtt_ppt_look, R.string.fmtt_ppt_look_sub, go("pptx_exact")),
+                    OutFormat("txt", "TXT", 0xFF6B6B70, R.string.fmtt_text, R.string.fmtt_text_sub, go("txt")),
+                ),
+                images = listOf(
+                    OutFormat("jpg", "JPG", 0xFFE0A13A, R.string.fmtt_jpg1, R.string.fmtt_jpg1_sub, go("jpg")),
+                    OutFormat("png", "PNG", 0xFF2F9E60, R.string.fmtt_png1, R.string.fmtt_png1_sub, go("png")),
+                    OutFormat("zip_jpg", "ZIP", 0xFFB8862A, R.string.fmtt_jpg, R.string.fmtt_jpg_sub, go("zip_jpg")),
+                    OutFormat("zip_png", "ZIP", 0xFF1F7A48, R.string.fmtt_png, R.string.fmtt_png_sub, go("zip_png")),
+                ),
+            )
         }
 
         Dlg.SaveLocal -> {

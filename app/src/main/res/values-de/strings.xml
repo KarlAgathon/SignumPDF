@@ -1995,4 +1995,10 @@
     <string name="lic_androidx">Bildschirme und Code der App</string>
     <string name="lic_fonts">Schriften für Text und Unterschriften</string>
     <string name="lic_icc">Farbprofile für PDF/A</string>
+    <string name="fmtt_pdf">PDF</string>
+    <string name="fmtt_pdf_sub">Kopie dieses Dokuments</string>
+    <string name="fmtt_jpg1">JPG</string>
+    <string name="fmtt_jpg1_sub">diese Seite als Foto</string>
+    <string name="fmtt_png1">PNG</string>
+    <string name="fmtt_png1_sub">diese Seite, scharf</string>
 </resources>

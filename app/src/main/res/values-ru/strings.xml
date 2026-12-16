@@ -1995,4 +1995,10 @@
     <string name="lic_androidx">экраны и код приложения</string>
     <string name="lic_fonts">шрифты для текста и подписей</string>
     <string name="lic_icc">цветовые профили для PDF/A</string>
+    <string name="fmtt_pdf">PDF</string>
+    <string name="fmtt_pdf_sub">копия этого документа</string>
+    <string name="fmtt_jpg1">JPG</string>
+    <string name="fmtt_jpg1_sub">эта страница как фото</string>
+    <string name="fmtt_png1">PNG</string>
+    <string name="fmtt_png1_sub">эта страница, чётко</string>
 </resources>

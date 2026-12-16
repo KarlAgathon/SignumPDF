@@ -1995,4 +1995,10 @@
     <string name="lic_androidx">sovelluksen näkymät ja koodi</string>
     <string name="lic_fonts">fontit tekstiin ja allekirjoituksiin</string>
     <string name="lic_icc">väriprofiilit PDF/A:lle</string>
+    <string name="fmtt_pdf">PDF</string>
+    <string name="fmtt_pdf_sub">kopio tästä asiakirjasta</string>
+    <string name="fmtt_jpg1">JPG</string>
+    <string name="fmtt_jpg1_sub">tämä sivu kuvana</string>
+    <string name="fmtt_png1">PNG</string>
+    <string name="fmtt_png1_sub">tämä sivu, terävä</string>
 </resources>

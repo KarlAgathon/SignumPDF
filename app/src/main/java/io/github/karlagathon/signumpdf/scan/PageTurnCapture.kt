@@ -27,7 +27,7 @@ internal class PageTurnCapture {
             absentFrames++
             // 1.2.7: ~2 s without any outline = the page/card was really taken away (a flickering outline on a busy
             // background is not)
-            if (absentFrames >= 7) clearedView = true
+            if (absentFrames >= 12) clearedView = true
             differentFrames = 0
             movingFrames = 0
             candidate = null
@@ -66,23 +66,21 @@ internal class PageTurnCapture {
             val neighbouringPage = reframed && changed * 32 >= scene.size && difference > scene.size * 1.25
             nextPageInView = (clearlyDifferent || similarNewPage || neighbouringPage || layoutDifferent) && duplicateOf == 0
             val earlier = candidate
-            if ((clearlyDifferent && duplicateOf == 0) || (stable && nextPageInView)) {
-                val consistent = earlier != null && scene.indices.sumOf { abs(scene[it] - earlier[it]) } * 2 < difference
+            // 1.4.0 (Leo's report: page 2 waited 10–33 s): a new page is counted while the hand settles too (not only on
+            // fully stable frames), and a candidate stays "the same page" within a looser margin
+            if ((clearlyDifferent && duplicateOf == 0) || nextPageInView) {
+                val consistent = earlier != null && scene.indices.sumOf { abs(scene[it] - earlier[it]) } < difference
                 if (!consistent) candidate = scene.copyOf()
                 differentFrames = if (consistent) (differentFrames + 1).coerceAtMost(6) else 1
             } else if (!nextPageInView) {
                 candidate = null
                 differentFrames = 0
             }
-            return stable && differentFrames >= (if (clearlyDifferent) 4 else 6)
+            return stable && differentFrames >= (if (clearlyDifferent || layoutDifferent) 3 else 6)
         }
-        // 1.4.0 (user report 16.12.2026: "takes one page, says next page, then looks at it and won't shoot"): two white
-        // text pages swapped on the same spot never differ by brightness, and the outline never disappears for 2 s.
-        // A different text layout (and not a page taken before) is a new page too — confirmed over several frames.
-        val newLayout = layoutDifferent && duplicateOf == 0 && similarNewPage
-        nextPageInView = (clearlyDifferent || newLayout) && duplicateOf == 0
-        differentFrames = if (clearlyDifferent || newLayout || (movingFrames >= 3 && similarNewPage)) differentFrames + 1 else 0
-        return stable && (clearedView || differentFrames >= (if (clearlyDifferent) 4 else 5))
+        // ID cards (front -> back) use this path: unchanged since 1.3.7 — owner 16.12.2026: "do not break ID scanning"
+        differentFrames = if (clearlyDifferent || (movingFrames >= 3 && similarNewPage)) differentFrames + 1 else 0
+        return stable && (clearedView || differentFrames >= 4)
     }
 
     fun captured(scene: IntArray, corners: FloatArray? = null) {
