@@ -215,6 +215,32 @@ private fun preferDetected(file: File, choice: io.github.karlagathon.signumpdf.s
 }.getOrDefault(choice)
 
 /**
+ * 1.4.3 (owner 16.12.2026, two sheets side by side: "if Auto-detect edges can find it, why doesn't the scan do it
+ * itself?"): the automatic crop cut through the print of both sheets while the Auto-detect edges button found the
+ * page at once. The button takes the photo's own outline even when a second sheet makes it "ambiguous"; the
+ * automatic path dropped it and kept the wrong live outline. Now, for paper (never ID cards/passports/business
+ * cards), when the automatic crop cuts print or is uncertain, the button's outline (same detection, same
+ * refinement) is used if it cuts no print. Returns null to keep the automatic crop.
+ */
+internal fun sameAsAutoDetect(file: File, kind: ScanKind, photo: FloatArray?, crop: FloatArray, uncertain: Boolean): FloatArray? = runCatching {
+    if (kind.idDocument || kind == ScanKind.BUSINESS || photo == null) return null
+    if (!CropGeometry.valid(photo) || io.github.karlagathon.signumpdf.scan.CropDecision.area(photo) < .04f) return null
+    val small = PdfTools.loadBitmapOriented(file.path, 900) ?: return null
+    try {
+        val w = small.width; val h = small.height
+        val px = IntArray(w * h).also { small.getPixels(it, 0, w, 0, 0, w, h) }
+        if (!uncertain && (crop.contentEquals(Perspective.FULL) ||
+                io.github.karlagathon.signumpdf.scan.CropCheck.sidesCuttingPrint(px, w, h, crop) == 0)) return null
+        val edges = io.github.karlagathon.signumpdf.scan.CaptureEdges.refine(file, photo)
+        if (!CropGeometry.valid(edges)) return null
+        if (!io.github.karlagathon.signumpdf.scan.CropDecision.preferAutoDetect(px, w, h, crop, edges, uncertain,
+                full = crop.contentEquals(Perspective.FULL))) return null
+        Diagnostics.mark("CROP_SAME_AS_AUTO_DETECT")
+        edges
+    } finally { small.recycle() }
+}.getOrNull()
+
+/**
  * 15.12.2026 (owner: the camera showed the whole page, the preview cut into it): a crop whose sides run through
  * print lies inside the page. Then the larger outlines that were seen ([wider], e.g. the live outline) are tried —
  * the first that contains the crop and cuts no print wins; if none does, the whole photo trimmed by PaperBounds is
@@ -272,10 +298,14 @@ private fun finishInBackground(source: File, kind: ScanKind, live: FloatArray, l
     val choice = preferDetected(source, io.github.karlagathon.signumpdf.scan.CropDecision.decide(photo.corners.takeUnless { photo.ambiguous }, liveOk),
         photo.corners, liveOk)
     val fit = choice.corners?.let { io.github.karlagathon.signumpdf.scan.CaptureEdges.fit(source, it) }
-    val (crop0, cutsPrint) = guardInsidePage(source, trimBackground(source, fit?.corners ?: liveOk ?: live), listOf(liveOk, photo.corners))
+    val (guarded, guardCut) = guardInsidePage(source, trimBackground(source, fit?.corners ?: liveOk ?: live), listOf(liveOk, photo.corners))
+    val doubtful = guardCut || choice.uncertain || (choice.source == "live" && (fit?.supportedSides ?: 0) < 3)
+    // 1.4.3: when in doubt, the Auto-detect edges outline (if it cuts no print)
+    val detected = sameAsAutoDetect(source, kind, photo.corners, guarded, doubtful)
+    val crop0 = detected ?: guarded
     // 15.12.2026 (owner: "pomjeri par milimetara na svim uglovima, previše odsiječe"): a few millimetres of margin
     val crop = withPaperMargin(source, crop0)
-    val uncertain = cutsPrint || choice.uncertain || (choice.source == "live" && (fit?.supportedSides ?: 0) < 3)
+    val uncertain = detected == null && doubtful
     val bwStart = startFilter == ScanFilter.DOCUMENT_BW || startFilter == ScanFilter.DOCUMENT_BW_EXPLICIT ||
         startFilter == ScanFilter.DOCUMENT_CLEAN || startFilter == ScanFilter.BW
     val small = PdfTools.loadBitmapOriented(source.path, 640) ?: return Triple(crop, startFilter, uncertain)
@@ -1127,9 +1157,15 @@ fun ScanScreen() {
                     val accepted = withContext(Dispatchers.IO) {
                         val refined = reviewedCrop ?: cropChoice.corners?.let { edges ->
                             if (kind.idDocument || kind == ScanKind.BUSINESS) CropGeometry.expand(edges, 1.025f)   // beta.22: card edges were cut by a hair
-                            else if (kind == ScanKind.DOCUMENT) withPaperMargin(jpeg, guardInsidePage(jpeg, trimBackground(jpeg, edges),
-                                listOfNotNull(liveOutline?.let { io.github.karlagathon.signumpdf.scan.CaptureEdges.mapLive(jpeg, it.corners, it.aspect) },
-                                    detection.corners)).first)
+                            else if (kind == ScanKind.DOCUMENT) {
+                                val (guarded, cut) = guardInsidePage(jpeg, trimBackground(jpeg, edges),
+                                    listOfNotNull(liveOutline?.let { io.github.karlagathon.signumpdf.scan.CaptureEdges.mapLive(jpeg, it.corners, it.aspect) },
+                                        detection.corners))
+                                // 1.4.3: when in doubt, the Auto-detect edges outline (if it cuts no print)
+                                val same = sameAsAutoDetect(jpeg, kind, detection.corners, guarded, cut || cropChoice.uncertain)
+                                if (same != null) autoDetected = true
+                                withPaperMargin(jpeg, same ?: guarded)
+                            }
                             else edges
                         } ?: Perspective.FULL.copyOf()
                         val source = ScanSession.newFile(ctx, "internal")
@@ -1167,7 +1203,7 @@ fun ScanScreen() {
                         ScanPage(source, crop = refined, filter = when { wholePhoto -> ScanFilter.PHOTO; cardShaped -> ScanFilter.AUTO; else -> look },
                             kind = kind, recipe = 1, noEdges = wholePhoto)
                     }
-                    if (blurry || !goodCapture || cropChoice.uncertain) softPages = softPages + accepted.file.absolutePath
+                    if (blurry || !goodCapture || (cropChoice.uncertain && !autoDetected)) softPages = softPages + accepted.file.absolutePath
                     if (accepted.noEdges) Diagnostics.scanEvent(Diagnostics.ScanEvent.NO_EDGE_NATURAL_LOOK)
                     logAutoLook(backgroundScope, accepted)
                     val frontPath = backOf

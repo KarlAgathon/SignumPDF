@@ -1,3 +1,7 @@
+SIGNUM PDF 1.4.3 • build 130
+
+- [FIXED] Scanning with two sheets side by side: the automatic crop now finds the page edges the same way as "Auto-detect edges" – no more crops cutting through both sheets.
+
 SIGNUM PDF 1.4.2 • build 129
 
 - [NEW] Everything you add (text, picture, signature, stamp, shape, drawing) stays editable after Save: open the PDF again in Signum and move, resize or turn it.

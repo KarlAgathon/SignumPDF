@@ -98,4 +98,19 @@ object CropDecision {
         return FloatArray(8) { i -> val c = if (i % 2 == 0) cx else cy; (c + (q[i] - c) * 1.012f).coerceIn(0f, 1f) }
     }
 
+
+    /**
+     * 1.4.3 (owner 16.12.2026, two sheets side by side): should the Auto-detect edges outline [edges] replace the
+     * automatic [crop]? Only when the automatic crop cuts print or is [uncertain], and the outline itself cuts no
+     * print; an uncertain crop that cuts nothing is only replaced by an outline of similar size (never a text block).
+     * [full] marks a crop that is the whole photo (never "cuts print"). Pure pixel arithmetic, tested on the JVM.
+     */
+    fun preferAutoDetect(px: IntArray, w: Int, h: Int, crop: FloatArray, edges: FloatArray, uncertain: Boolean, full: Boolean = false): Boolean {
+        val cutCrop = if (full) 0 else CropCheck.sidesCuttingPrint(px, w, h, crop)
+        if (cutCrop == 0 && !uncertain) return false
+        if (CropCheck.sidesCuttingPrint(px, w, h, edges) > 0) return false
+        if (cutCrop == 0 && (area(edges) < area(crop) * 0.5f ||
+                (cornersInside(edges, crop, 0.01f) == 4 && area(edges) < area(crop) * 0.9f))) return false
+        return true
+    }
 }
