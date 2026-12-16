@@ -423,11 +423,26 @@ internal object OpenCvScanner {
                     (center+(chosen.q[i]-center)*1.012).toFloat().coerceIn(0f,1f)
                 }
             }
+            // 1.4.3 (owner 16.12.2026, several sheets on a sofa): a page edge never runs through print. Outlines put
+            // together from the table rules of two sheets cut through the text of both; for paper such an outline is
+            // replaced by the best-scored outline that cuts no print (the same rule as the final crop, CropCheck).
+            val printPx by lazy { IntArray(gray.size) { val g = gray[it] and 255; (g shl 16) or (g shl 8) or g } }
+            fun cutsPrint(c: FloatArray) = profile == Profile.DOCUMENT && CropCheck.sidesCuttingPrint(printPx, w, h, c) > 0
+            val first = winner
+            if (first != null && cutsPrint(first)) {
+                val floor = best * .35
+                val clean = scored.filter { (c, score) -> score >= floor && CropDecision.area(c) > .03f && !cutsPrint(c) }
+                    .maxByOrNull { (c, score) ->
+                        val cx = (c[0] + c[2] + c[4] + c[6]) / 4 - .5f; val cy = (c[1] + c[3] + c[5] + c[7]) / 4 - .5f
+                        score * (1.0 - hypot(cx.toDouble(), cy.toDouble()))
+                    }
+                if (clean != null) { winner = clean.first; best = clean.second }
+            }
             val inside = winner
             var expandedBoundary = false
             if (inside != null) {
                 val outside = scored.filter { (candidate, score) ->
-                    score >= best * .68 && CropGeometry.surroundsPartial(inside, candidate)
+                    score >= best * .68 && CropGeometry.surroundsPartial(inside, candidate) && !cutsPrint(candidate)
                 }.maxByOrNull { it.second }
                 if (outside != null) {
                     winner = CropGeometry.expand(outside.first, 1.018f)
