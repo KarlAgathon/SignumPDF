@@ -37,4 +37,13 @@ class PageTurn140Test {
             page = next
         }
     }
+
+    /** owner 16.12.2026 09:30: after the page was taken away, the next steady page is taken at once — even the same one */
+    @Test fun afterThePageWasTakenAwayTheNextIsTakenAtOnce() {
+        val gate = PageTurnCapture()
+        val page = IntArray(192) { (it * 37 % 23) - 11 }
+        gate.captured(page)
+        repeat(3) { assertFalse(gate.canCapture(null, false, stationaryChanges = true)) }
+        assertTrue(gate.canCapture(page, true, stationaryChanges = true))
+    }
 }

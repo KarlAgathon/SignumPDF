@@ -749,6 +749,8 @@ internal fun CameraScan(
                                                 autoTorchSuppressed = true
                                                 autoTorchStarted = now
                                             } else if (!capturing && flashModeNow.value == 0 && !torch && !autoTorchSuppressed &&
+                                                // 1.4.0: not while waiting for the next paper page (the hand turning it darkens the view)
+                                                !(pageTurn.waiting && !frameKind.idDocument) &&
                                                 darkSince != 0L && now - darkSince >= (if (frameKind.idDocument) 950L else 550L) &&
                                                 camera.value?.cameraInfo?.hasFlashUnit() == true) {
                                                 autoTorchStarted = now

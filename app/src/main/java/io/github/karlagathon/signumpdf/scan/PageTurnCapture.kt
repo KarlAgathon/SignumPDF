@@ -15,6 +15,9 @@ internal class PageTurnCapture {
     /** 1.4.0, paper only: how much two frames of one unchanged page differ here (hand shake, light), per cell */
     private var lastScene: IntArray? = null
     private var noise = 0.0
+    /** 1.4.0 (owner 16.12.2026 09:30): paper only — something happened since the last page (taken away, turned, a hand) */
+    private var armed = false
+    private var changedFrames = 0
     var nextPageInView = false
         private set
     /** beta.20: every page taken in this session, to say "already scanned" when one comes back */
@@ -31,6 +34,7 @@ internal class PageTurnCapture {
             // 1.2.7: ~2 s without any outline = the page/card was really taken away (a flickering outline on a busy
             // background is not)
             if (absentFrames >= 12) clearedView = true
+            if (absentFrames >= 3) armed = true
             differentFrames = 0
             movingFrames = 0
             candidate = null
@@ -95,7 +99,12 @@ internal class PageTurnCapture {
                 differentFrames = 0
             }
             // a similar page (same layout) still needs 6 frames so the current page is never taken twice
-            return stable && differentFrames >= (if (clearlyDifferent || strongNew) 4 else 6)
+            // 1.4.0 (owner 16.12.2026 09:30: "page 1 instant, page 2 still fights — allow even the same page again"):
+            // once the page was taken away or clearly changed, the next steady page is taken as fast as the first one.
+            // The same page put back is allowed (the "already scanned" hint still shows).
+            changedFrames = if (meanDiff > maxOf(6.0, noise * 4.0)) changedFrames + 1 else 0
+            if (changedFrames >= 2) armed = true
+            return stable && (armed || differentFrames >= (if (clearlyDifferent || strongNew) 4 else 6))
         }
         // ID cards (front -> back) use this path: unchanged since 1.3.7 — owner 16.12.2026: "do not break ID scanning"
         differentFrames = if (clearlyDifferent || (movingFrames >= 3 && similarNewPage)) differentFrames + 1 else 0
@@ -113,6 +122,8 @@ internal class PageTurnCapture {
         accepted = null
         acceptedCorners = null
         lastScene = null
+        armed = false
+        changedFrames = 0
         nextPageInView = false
         absentFrames = 0
         clearedView = false

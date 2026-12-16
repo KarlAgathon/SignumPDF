@@ -91,7 +91,7 @@ class ScannerBuild30Test {
         repeat(24) { page ->
             val previous = scene.copyOf()
             gate.captured(previous)
-            repeat(13) { assertFalse(gate.canCapture(null, false, stationaryChanges = true)) }
+            // 1.4.0 (owner 16.12.2026): without the page being taken away, the same page is never taken again
             assertFalse(gate.canCapture(previous, true, stationaryChanges = true))
             val offset = page * 7 % 160
             for (i in offset until offset + 22) scene[i] += if (i % 2 == 0) 30 else -30
