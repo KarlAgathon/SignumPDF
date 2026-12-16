@@ -247,16 +247,15 @@ fun ConvertScreen() {
                     Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         line.forEach { d ->
                             // 1.4.0 (owner: "not modern"): each direction shows its formats as colour badges, e.g. JPG → PDF
-                            val C = androidx.compose.ui.graphics.Color
-                            val pdf = "PDF" to C(0xFFE5484D)
+                                                    val pdf = "PDF" to androidx.compose.ui.graphics.Color(0xFFE5484D)
                             val other = when (d.title) {
-                                R.string.cv_images_pdf, R.string.cv_pdf_images -> "JPG" to C(0xFFA855F7)
-                                R.string.cv_txt_pdf, R.string.cv_pdf_txt -> "TXT" to C(0xFF9CA3AF)
-                                R.string.cv_html_pdf -> "WEB" to C(0xFF14B8A6)
-                                R.string.cv_scan_searchable -> "OCR" to C(0xFF3B82F6)
-                                R.string.cv_xlsx_pdf, R.string.cv_pdf_xlsx -> "XLS" to C(0xFF22A06B)
-                                R.string.cv_pptx_pdf -> "PPT" to C(0xFFF97316)
-                                else -> "DOC" to C(0xFF2563EB)
+                                R.string.cv_images_pdf, R.string.cv_pdf_images -> "JPG" to androidx.compose.ui.graphics.Color(0xFFA855F7)
+                                R.string.cv_txt_pdf, R.string.cv_pdf_txt -> "TXT" to androidx.compose.ui.graphics.Color(0xFF9CA3AF)
+                                R.string.cv_html_pdf -> "WEB" to androidx.compose.ui.graphics.Color(0xFF14B8A6)
+                                R.string.cv_scan_searchable -> "OCR" to androidx.compose.ui.graphics.Color(0xFF3B82F6)
+                                R.string.cv_xlsx_pdf, R.string.cv_pdf_xlsx -> "XLS" to androidx.compose.ui.graphics.Color(0xFF22A06B)
+                                R.string.cv_pptx_pdf -> "PPT" to androidx.compose.ui.graphics.Color(0xFFF97316)
+                                else -> "DOC" to androidx.compose.ui.graphics.Color(0xFF2563EB)
                             }
                             val toPdf = d.title in setOf(R.string.cv_images_pdf, R.string.cv_txt_pdf, R.string.cv_html_pdf, R.string.cv_scan_searchable,
                                 R.string.cv_docx_pdf, R.string.cv_xlsx_pdf, R.string.cv_pptx_pdf)
@@ -269,7 +268,7 @@ fun ConvertScreen() {
                                     listOf(from, to).forEachIndexed { k, (label, col) ->
                                         if (k == 1) Icon(Icons.AutoMirrored.Outlined.ArrowForward, null, tint = c.muted, modifier = Modifier.padding(horizontal = 6.dp).size(18.dp))
                                         Box(Modifier.size(width = 46.dp, height = 40.dp).clip(RoundedCornerShape(10.dp)).background(col), contentAlignment = Alignment.Center) {
-                                            Text(label, color = C.White, fontWeight = androidx.compose.ui.text.font.FontWeight.ExtraBold, fontSize = 13.sp, maxLines = 1)
+                                            Text(label, color = androidx.compose.ui.graphics.Color.White, fontWeight = androidx.compose.ui.text.font.FontWeight.ExtraBold, fontSize = 13.sp, maxLines = 1)
                                         }
                                     }
                                 }

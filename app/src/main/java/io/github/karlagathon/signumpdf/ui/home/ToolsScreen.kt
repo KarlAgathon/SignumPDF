@@ -120,14 +120,13 @@ private fun groupColours(cat: Int): Pair<androidx.compose.ui.graphics.Color, and
 /** 1.4.0 (owner: the Advanced tools looked grey): every Advanced tool has its own colour, like the other groups */
 private fun toolColours(e: ToolEntry): Pair<androidx.compose.ui.graphics.Color, androidx.compose.ui.graphics.Color> {
     if (e.cat != C_ADV) return groupColours(e.cat)
-    val C = androidx.compose.ui.graphics.Color
     return when (e.title) {
-        R.string.t_cert_sign -> C(0xFFC9A464) to C(0xFF8E6E33)
-        R.string.t_verify -> C(0xFF22C55E) to C(0xFF15803D)
-        R.string.t_repeat_month -> C(0xFFA855F7) to C(0xFF6D28D9)
-        R.string.batch_title -> C(0xFFF97316) to C(0xFFC2410C)
-        R.string.compare -> C(0xFF3B82F6) to C(0xFF1E40AF)
-        else -> C(0xFF14B8A6) to C(0xFF0F766E)
+        R.string.t_cert_sign -> androidx.compose.ui.graphics.Color(0xFFC9A464) to androidx.compose.ui.graphics.Color(0xFF8E6E33)
+        R.string.t_verify -> androidx.compose.ui.graphics.Color(0xFF22C55E) to androidx.compose.ui.graphics.Color(0xFF15803D)
+        R.string.t_repeat_month -> androidx.compose.ui.graphics.Color(0xFFA855F7) to androidx.compose.ui.graphics.Color(0xFF6D28D9)
+        R.string.batch_title -> androidx.compose.ui.graphics.Color(0xFFF97316) to androidx.compose.ui.graphics.Color(0xFFC2410C)
+        R.string.compare -> androidx.compose.ui.graphics.Color(0xFF3B82F6) to androidx.compose.ui.graphics.Color(0xFF1E40AF)
+        else -> androidx.compose.ui.graphics.Color(0xFF14B8A6) to androidx.compose.ui.graphics.Color(0xFF0F766E)
     }
 }
 
