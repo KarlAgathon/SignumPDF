@@ -94,7 +94,8 @@ internal class PageTurnCapture {
                 candidate = null
                 differentFrames = 0
             }
-            return stable && differentFrames >= (if (clearlyDifferent || layoutDifferent || strongNew) 3 else 6)
+            // a similar page (same layout) still needs 6 frames so the current page is never taken twice
+            return stable && differentFrames >= (if (clearlyDifferent || strongNew) 4 else 6)
         }
         // ID cards (front -> back) use this path: unchanged since 1.3.7 — owner 16.12.2026: "do not break ID scanning"
         differentFrames = if (clearlyDifferent || (movingFrames >= 3 && similarNewPage)) differentFrames + 1 else 0
