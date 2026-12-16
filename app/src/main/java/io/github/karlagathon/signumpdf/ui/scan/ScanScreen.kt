@@ -231,11 +231,19 @@ internal fun sameAsAutoDetect(file: File, kind: ScanKind, photo: FloatArray?, cr
         val px = IntArray(w * h).also { small.getPixels(it, 0, w, 0, 0, w, h) }
         if (!uncertain && (crop.contentEquals(Perspective.FULL) ||
                 io.github.karlagathon.signumpdf.scan.CropCheck.sidesCuttingPrint(px, w, h, crop) == 0)) return null
+        val started = android.os.SystemClock.elapsedRealtime()
         val edges = io.github.karlagathon.signumpdf.scan.CaptureEdges.refine(file, photo)
-        if (!CropGeometry.valid(edges)) return null
+        if (!CropGeometry.valid(edges)) { Diagnostics.mark("CROP_AUTO_DETECT_REJECTED_INVALID"); return null }
         if (!io.github.karlagathon.signumpdf.scan.CropDecision.preferAutoDetect(px, w, h, crop, edges, uncertain,
-                full = crop.contentEquals(Perspective.FULL))) return null
+                full = crop.contentEquals(Perspective.FULL))) {
+            // why the automatic crop was kept: the outline cuts print itself, or it is only the text block
+            Diagnostics.mark(if (io.github.karlagathon.signumpdf.scan.CropCheck.sidesCuttingPrint(px, w, h, edges) > 0)
+                "CROP_AUTO_DETECT_REJECTED_CUTS_PRINT" else "CROP_AUTO_DETECT_REJECTED_SMALLER")
+            return null
+        }
         Diagnostics.mark("CROP_SAME_AS_AUTO_DETECT")
+        Diagnostics.mark("CROP_AUTO_DETECT_MS_" + ((android.os.SystemClock.elapsedRealtime() - started) / 100 * 100))
+        Diagnostics.mark("CROP_LIVE_VS_PHOTO_SHIFT_" + (io.github.karlagathon.signumpdf.scan.CropDecision.cornerShift(crop, edges) * 100).toInt() + "PCT")
         edges
     } finally { small.recycle() }
 }.getOrNull()
