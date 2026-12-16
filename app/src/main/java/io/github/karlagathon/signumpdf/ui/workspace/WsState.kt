@@ -291,6 +291,8 @@ class WsState(val s: DocumentSession, initialMode: WsMode) {
     var keepMenuFor by mutableStateOf<String?>(null)
     /** where the object was when the pad first moved it (Vrati) */
     var padStart by mutableStateOf<Overlay?>(null)
+    /** 1.4.3: where the text being typed started (id, x, y) — the pad's Undo and offset */
+    var padDraftStart by mutableStateOf<Triple<String, Float, Float>?>(null)
     /** where the user dragged the pad (pixels from its home at the bottom right) */
     var padOffset by mutableStateOf(androidx.compose.ui.geometry.Offset.Zero)
     /** explicit "Select object": a tap on an added text selects it instead of editing (item 20) */

@@ -82,12 +82,20 @@ internal fun BoxScope.WorkspaceFloatingPanels(st: WsState, maxH: Dp, h: PanelHoo
     // 1.4.3 (owner 16.12.2026): one tap on a text shows the pad at once, whatever the menu does; hidden, it waits
     // on its own left tab (✥), never merged with the menu's tab
     val autoPad = selO != null && selO.kind == OverlayKind.TEXT && st.newTextDraft == null
+    // 1.4.3 (user feedback 16.12.2026): while a text is being typed the pad is there at once — no tap beside it,
+    // no "More" first; it moves the text box being written
+    val draftNow = st.newTextDraft
     val padFor = when {
         st.formEditMode && st.formSel != null && st.precisionOpen -> "field"
+        draftNow != null -> "draft"
         selO != null && selO.kind != OverlayKind.REDACT && st.newTextDraft == null && (st.precisionOpen || autoPad) -> "object"
         else -> null
     }
     if (padFor == "object" && selO != null && st.padStart?.id != selO.id) st.padStart = selO
+    if (padFor == "draft" && draftNow != null && st.padDraftStart?.first != draftNow.id)
+        st.padDraftStart = Triple(draftNow.id, draftNow.x, draftNow.y)
+    fun draftBox(d: NewTextDraft) = RectF2(d.x, d.y, d.x + maxOf(d.style.size * 2f, d.style.size * 0.58f * d.text.length),
+        d.y + d.style.size * 1.4f)
     if (padFor != null && st.padHidden) {
         val density = androidx.compose.ui.platform.LocalDensity.current
         val hPx = with(density) { maxH.toPx() }
@@ -103,20 +111,31 @@ internal fun BoxScope.WorkspaceFloatingPanels(st: WsState, maxH: Dp, h: PanelHoo
         .offset { androidx.compose.ui.unit.IntOffset(st.padOffset.x.roundToInt(), st.padOffset.y.roundToInt()) }) {
         val cur = st.live?.takeIf { it.id == selO?.id } ?: selO
         val start = st.padStart
+        val ds = st.padDraftStart
         val off = if (padFor == "object" && cur != null && start != null)
-            ((cur.cx - start.cx) / PageBounds.mmToPt(1f)) to ((cur.cy - start.cy) / PageBounds.mmToPt(1f)) else 0f to 0f
+            ((cur.cx - start.cx) / PageBounds.mmToPt(1f)) to ((cur.cy - start.cy) / PageBounds.mmToPt(1f))
+            else if (padFor == "draft" && draftNow != null && ds != null)
+            ((draftNow.x - ds.second) / PageBounds.mmToPt(1f)) to ((draftNow.y - ds.third) / PageBounds.mmToPt(1f)) else 0f to 0f
         MovePad(stepMm = st.precisionMm, onStepMm = { st.precisionMm = it }, offsetMm = off, rotate = padFor == "object",
             onMove = { dx, dy ->
-                if (padFor == "field") st.formSel?.let { w -> s.geoms.getOrNull(w.page)?.let { g -> st.formLive = PageBounds.nudge(st.formLive ?: w.bounds, dx, dy, g) } }
+                if (padFor == "draft") st.newTextDraft?.let { d -> s.geoms.getOrNull(d.page)?.let { g ->
+                    val r = PageBounds.nudge(draftBox(d), dx, dy, g); st.newTextDraft = d.copy(x = r.left, y = r.top) } }
+                else if (padFor == "field") st.formSel?.let { w -> s.geoms.getOrNull(w.page)?.let { g -> st.formLive = PageBounds.nudge(st.formLive ?: w.bounds, dx, dy, g) } }
                 else st.selectedOverlay()?.let { o -> s.geoms.getOrNull(o.page)?.let { g -> st.live = PageBounds.nudge(st.live?.takeIf { it.id == o.id } ?: o, dx, dy, g) } }
             },
             onRotate = { deg -> st.selectedOverlay()?.let { o -> s.geoms.getOrNull(o.page)?.let { g -> st.live = PageBounds.rotate(st.live?.takeIf { it.id == o.id } ?: o, deg, g) } } },
             onRelease = {
                 if (padFor == "field") { val w = st.formSel; val r = st.formLive; if (w != null && r != null && r != w.bounds) h.formMove(w, r) }
-                else st.live?.let { st.update(it) }
+                else if (padFor == "object") st.live?.let { st.update(it) }
             },
-            onUndo = { st.padStart?.let { o -> st.live = o; st.update(o) } },
-            onCenter = { st.selectedOverlay()?.let { o -> s.geoms.getOrNull(o.page)?.let { g ->
+            onUndo = {
+                if (padFor == "draft") st.newTextDraft?.let { d -> st.padDraftStart?.takeIf { it.first == d.id }?.let { o ->
+                    st.newTextDraft = d.copy(x = o.second, y = o.third) } }
+                else st.padStart?.let { o -> st.live = o; st.update(o) }
+            },
+            onCenter = { if (padFor == "draft") st.newTextDraft?.let { d -> s.geoms.getOrNull(d.page)?.let { g ->
+                val w = draftBox(d).width; st.newTextDraft = d.copy(x = ((g.width - w) / 2f).coerceAtLeast(0f)) } }
+                else st.selectedOverlay()?.let { o -> s.geoms.getOrNull(o.page)?.let { g ->
                 val c = PageBounds.nudge(o, (g.width / 2 - o.cx) / PageBounds.mmToPt(1f), 0f, g); st.live = c; st.update(c) } } },
             onHide = { st.padHidden = true },
             onDragPad = { d ->
