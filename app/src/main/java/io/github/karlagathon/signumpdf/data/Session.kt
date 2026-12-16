@@ -320,7 +320,7 @@ class DocumentSession(
                             OverlayKind.IMAGE -> PdfEngine.decodeBitmapFile(o.ref)
                             else -> null
                     }
-                }, stampSignatures, encryptWith = encryptWith)
+                }, stampSignatures, encryptWith = encryptWith, keepEditable = stampSignatures && encryptWith == null)
             }
             out
         }
@@ -411,7 +411,13 @@ object Sessions {
         s.originalInfo = PdfEngine.info(p.source, password)
         s.openedFromCopy = p.fromCopy
         s.interruptedWriteRecovered = File(p.dir, "restored-write").isFile
-        s.history.add(HistEntry(rev0, emptyList()))
+        // 1.4.2 (owner 16.12.2026): objects Signum added earlier come back as live, editable objects (not "unsaved")
+        val lifted = if (PdfEngine.info(rev0).hasSignatures) emptyList() else runCatching {
+            val clean = File(p.dir, "rev_0_live.pdf")
+            PdfEngine.liftSignumObjects(rev0, clean, File(p.dir, "lifted")) { id -> runCatching { io.github.karlagathon.signumpdf.sign.SignatureVault.loadBitmap(id) != null }.getOrDefault(false) }
+                .also { if (it.isNotEmpty()) clean.copyTo(rev0, overwrite = true); clean.delete() }
+        }.getOrDefault(emptyList())
+        s.history.add(HistEntry(rev0, lifted))
         try { s.reload(rev0) } catch (e: Throwable) { p.dir.deleteRecursively(); return OpenResult.Error("render") }
         // next update: Recents resume — reopen on the page the document was left on
         p.uri?.let { u -> s.lastPage = Prefs.pagePosition(u.toString()).coerceIn(0, (s.geoms.size - 1).coerceAtLeast(0)) }

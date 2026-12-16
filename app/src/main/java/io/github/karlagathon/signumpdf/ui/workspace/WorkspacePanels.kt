@@ -80,7 +80,7 @@ internal fun BoxScope.WorkspaceFloatingPanels(st: WsState, maxH: Dp, h: PanelHoo
     // hides to its own left tab (lower than the menu's tab) and never covers the text menu
     val selO = st.selectedOverlay()
     // owner 16.12.2026: while the user keeps the menu hidden, the pad does not show by itself either
-    val autoPad = selO != null && selO.kind == OverlayKind.TEXT && st.newTextDraft == null && !st.paletteCollapsed
+    val autoPad = selO != null && selO.kind == OverlayKind.TEXT && st.newTextDraft == null && !st.paletteCollapsed && !st.objectMenuClosed
     val padFor = when {
         st.formEditMode && st.formSel != null && st.precisionOpen -> "field"
         selO != null && selO.kind != OverlayKind.REDACT && st.newTextDraft == null && (st.precisionOpen || autoPad) -> "object"

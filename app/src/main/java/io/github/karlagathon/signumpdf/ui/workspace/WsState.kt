@@ -285,6 +285,10 @@ class WsState(val s: DocumentSession, initialMode: WsMode) {
     var precisionOpen by mutableStateOf(false)
     /** 1.4.0 item 24: the move pad shows by itself for a selected text box; hidden to its own left tab by the user */
     var padHidden by mutableStateOf(false)
+    /** 1.4.2: a tapped object shows its handles; its menu stays closed until the ⋯ is tapped */
+    var objectMenuClosed by mutableStateOf(false)
+    /** an object that has just been made keeps its menu open (new text) */
+    var keepMenuFor by mutableStateOf<String?>(null)
     /** where the object was when the pad first moved it (Vrati) */
     var padStart by mutableStateOf<Overlay?>(null)
     /** where the user dragged the pad (pixels from its home at the bottom right) */

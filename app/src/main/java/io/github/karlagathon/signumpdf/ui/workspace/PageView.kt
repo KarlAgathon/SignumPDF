@@ -1,5 +1,8 @@
 package io.github.karlagathon.signumpdf.ui.workspace
 
+import androidx.compose.ui.semantics.role
+import androidx.compose.foundation.clickable
+import androidx.compose.material.icons.outlined.MoreHoriz
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.layout.positionInRoot
@@ -108,6 +111,8 @@ class PageCallbacks(
     val onSelEnd: () -> Unit = {},
     /** 1.2.3: a plain tap on an added text object (page coordinates of the tap) – edits it unless "Select object" */
     val onOverlayTap: (id: String, x: Float, y: Float) -> Unit = { _, _, _ -> },
+    /** 1.4.2: the small ⋯ next to a selected object opens its menu */
+    val onObjectMenu: () -> Unit = {},
     /** 1.2.3 Fill Form: text typed into a real form field, and the keyboard's Next / Done */
     val onFieldText: (String) -> Unit = {},
     val onFieldNext: () -> Unit = {},
@@ -874,6 +879,14 @@ private fun OverlayBox(o: Overlay, scale: Float, selected: Boolean, cb: androidx
                     },
                 contentAlignment = Alignment.Center,
             ) { Icon(Icons.Outlined.RotateRight, null, tint = Color.White, modifier = Modifier.size(16.dp)) }
+            // 1.4.2 (owner 16.12.2026): the menu stays hidden; this small ⋯ at the top right opens it
+            Box(
+                Modifier.offset(pad + wDp - 15.dp, 4.dp).size(30.dp).background(Color(0xFF1C1C1F), CircleShape)
+                    .border(1.5.dp, Color(0xFFD4AF37), CircleShape)
+                    .semantics { contentDescription = "menu"; role = androidx.compose.ui.semantics.Role.Button }
+                    .clickable { cb.value.onObjectMenu() }.testTag("object_menu_dots"),
+                contentAlignment = Alignment.Center,
+            ) { Icon(Icons.Outlined.MoreHoriz, null, tint = Color(0xFFD4AF37), modifier = Modifier.size(18.dp)) }
         }
     }
 }

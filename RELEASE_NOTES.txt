@@ -1,3 +1,10 @@
+SIGNUM PDF 1.4.2 • build 129
+
+- [NEW] Everything you add (text, picture, signature, stamp, shape, drawing) stays editable after Save: open the PDF again in Signum and move, resize or turn it.
+- [NEW] A tap on an added object shows its handles at once; the menu waits behind the small ⋯.
+- [NEW] Drag a text box or object past the page edge and it moves onto the next or previous page.
+- [FIXED] Edit keeps the text you edit in focus: the zoom goes to the middle of the text and stays there when the keyboard opens.
+
 SIGNUM PDF 1.4.1 • build 128
 
 - [NEW] Text you added and saved can be moved again: select it and tap "Move" – it becomes a text box with move, size and rotate.

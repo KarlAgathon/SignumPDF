@@ -1029,7 +1029,7 @@ class DocActions(val st: WsState, val ctx: Context) {
         st.nativeEdit = NativeTextEdit(d, page, rect, text, text, run?.fontSize?.takeIf { it.isFinite() && it > 0f }, canStyle,
             bold = run?.fontName?.contains("Bold", true) == true, italic = run?.fontName?.contains("Italic", true) == true,
             rev = (d as? Dlg.EditSel)?.revision ?: s.current.rev)
-        onEditZoom(page, rect.left, rect.top, run?.fontSize?.takeIf { it.isFinite() && it > 0f } ?: rect.height * 0.8f)
+        onEditZoom(page, (rect.left + rect.right) / 2f, (rect.top + rect.bottom) / 2f, run?.fontSize?.takeIf { it.isFinite() && it > 0f } ?: rect.height * 0.8f)
         if (run?.unicodeComplete == false) App.toast(App.str(R.string.edit_no_unicode))
         else if (run?.invisible == true || scanned) App.toast(App.str(R.string.edit_scan_hint))
     }

@@ -216,6 +216,21 @@ class ZoomGeo(
         }
     }
 
+    /** 1.4.2: like [reveal], but the point lands in the horizontal middle (the text being edited stays in focus) */
+    suspend fun center(page: Int, xPt: Float, yPt: Float, pageWidthPt: Float, z: Float) {
+        if (pageWidthPt <= 0f) return
+        val k = pageBaseOf(page) * z / pageWidthPt
+        val viewH = list.layoutInfo.viewportSize.height.takeIf { it > 0 } ?: 1200
+        val offset = (yPt * k - viewH / 3f).toInt().coerceAtLeast(0)
+        runCatching { list.animateScrollToItem(page, offset) }
+        if (z > 1.01f) {
+            val col = ZoomAnchor.columnWidth(viewportPx, basePagePx, z, paddingPx)
+            val pageLeft = col / 2f - pageBaseOf(page) * z / 2f
+            val target = (pageLeft + xPt * k - viewportPx / 2f).toInt().coerceIn(0, h.maxValue)
+            runCatching { h.animateScrollTo(target) }
+        }
+    }
+
     /** glyph height of [fontPt] on [page] at zoom [z], in pixels */
     fun glyphPx(page: Int, fontPt: Float, pageWidthPt: Float, z: Float): Float =
         if (pageWidthPt <= 0f) 0f else fontPt * pageBaseOf(page) * z / pageWidthPt

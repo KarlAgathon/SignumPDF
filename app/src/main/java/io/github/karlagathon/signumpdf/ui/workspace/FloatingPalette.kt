@@ -191,6 +191,7 @@ internal fun BoxScope.FloatingPalette(st: WsState, actions: DocActions, hooks: P
     var hostSize by remember { mutableStateOf(IntSize.Zero) }
     Box(Modifier.fillMaxSize().onGloballyPositioned { hostOrigin = it.positionInRoot(); hostSize = it.size })
     if (kind == null || hostSize == IntSize.Zero) return
+    if (kind == PaletteKind.OBJECT && st.objectMenuClosed) return
     val density = LocalDensity.current
     val rootHeight = LocalView.current.rootView.height
     val ime = WindowInsets.ime.getBottom(density)

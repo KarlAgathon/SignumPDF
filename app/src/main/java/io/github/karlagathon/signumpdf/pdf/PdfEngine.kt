@@ -726,22 +726,122 @@ object PdfEngine {
      * Writes all overlays into [out]. Signatures/images are image XObjects with soft-mask alpha (no white box).
      * If [stampSignatures] is true, signatures become standard rubber-stamp annotations (movable in other PDF apps).
      */
+
+    // ---------------------------------------------------------------- 1.4.2: objects stay editable after Save
+
+    private val SIGNUM_OBJ: COSName = COSName.getPDFName("SignumObj")
+    private val SIGNUM_OBJECTS: COSName = COSName.getPDFName("SignumObjects")
+
+    /** the page remembers its Signum objects: description (JSON) + the picture, for the next open in Signum */
+    private fun storeObjects(page: com.tom_roush.pdfbox.pdmodel.PDPage, list: List<Overlay>,
+                             images: Map<String, com.tom_roush.pdfbox.pdmodel.graphics.image.PDImageXObject>) {
+        val arr = com.tom_roush.pdfbox.cos.COSArray()
+        list.forEach { o ->
+            val e = com.tom_roush.pdfbox.cos.COSDictionary()
+            e.setString(COSName.getPDFName("J"), o.toJson().toString())
+            images[o.id]?.let { e.setItem(COSName.getPDFName("Img"), it.cosObject) }
+            arr.add(e)
+        }
+        page.cosObject.setItem(SIGNUM_OBJECTS, arr)
+    }
+
+    /**
+     * 1.4.2 (owner 16.12.2026: "everything I add must always stay editable"): takes Signum's own objects out of the
+     * page again — only when the drawn part is still exactly where Signum put it (marked block with the same id) —
+     * and returns them as live objects. Anything that does not match stays normal page content. Never on signed PDFs.
+     */
+    fun liftSignumObjects(src: File, out: File, imageDir: File, signatureKnown: (String) -> Boolean): List<Overlay> = withDoc(src) { d ->
+        val found = ArrayList<Overlay>()
+        if (d.documentCatalog.acroForm?.fieldTree?.any { it is PDSignatureField && it.cosObject.getDictionaryObject(COSName.V) != null } == true) return@withDoc found
+        var changed = false
+        d.pages.forEachIndexed { pi, page ->
+            val arr = page.cosObject.getDictionaryObject(SIGNUM_OBJECTS) as? com.tom_roush.pdfbox.cos.COSArray ?: return@forEachIndexed
+            val stored = (0 until arr.size()).mapNotNull { i ->
+                val e = arr.getObject(i) as? com.tom_roush.pdfbox.cos.COSDictionary ?: return@mapNotNull null
+                val o = runCatching { Overlay.fromJson(org.json.JSONObject(e.getString(COSName.getPDFName("J")))) }.getOrNull() ?: return@mapNotNull null
+                o.copy(page = pi) to e
+            }.associateBy { it.first.id }
+            page.cosObject.removeItem(SIGNUM_OBJECTS); changed = true
+            if (stored.isEmpty()) return@forEachIndexed
+            val parser = com.tom_roush.pdfbox.pdfparser.PDFStreamParser(page)
+            parser.parse()
+            val tokens = parser.tokens
+            val kept = ArrayList<Any>(tokens.size)
+            val lifted = HashSet<String>()
+            var skip = 0
+            for (t in tokens) {
+                if (skip > 0) {
+                    if (t is com.tom_roush.pdfbox.contentstream.operator.Operator) {
+                        when (t.name) { "BDC", "BMC" -> skip++; "EMC" -> skip-- }
+                    }
+                    continue
+                }
+                if (t is com.tom_roush.pdfbox.contentstream.operator.Operator && t.name == "BDC" && kept.size >= 2) {
+                    val tag = kept[kept.size - 2]; val props = kept[kept.size - 1]
+                    val id = (props as? com.tom_roush.pdfbox.cos.COSDictionary)?.getString(COSName.getPDFName("Id"))
+                    if (tag == SIGNUM_OBJ && id != null && id in stored) {
+                        kept.removeAt(kept.size - 1); kept.removeAt(kept.size - 1)
+                        lifted += id; skip = 1
+                        continue
+                    }
+                }
+                kept += t
+            }
+            if (skip > 0 || lifted.isEmpty()) return@forEachIndexed          // something unexpected: leave the page as it is
+            val ns = com.tom_roush.pdfbox.pdmodel.common.PDStream(d)
+            ns.createOutputStream(COSName.FLATE_DECODE).use { os -> com.tom_roush.pdfbox.pdfwriter.ContentStreamWriter(os).writeTokens(kept) }
+            page.setContents(ns)
+            // signature stamps written by Signum (annotations) go back to live signatures too
+            val annots = page.annotations
+            val keepAnnots = annots.filterNot { an ->
+                val nm = an.annotationName ?: return@filterNot false
+                nm.startsWith("signum-sig-") && nm.removePrefix("signum-sig-") in lifted
+            }
+            if (keepAnnots.size != annots.size) page.annotations = keepAnnots
+            for (id in lifted) {
+                val (o, e) = stored[id] ?: continue
+                val img = (e.getDictionaryObject(COSName.getPDFName("Img")) as? com.tom_roush.pdfbox.cos.COSStream)?.let { st ->
+                    runCatching { com.tom_roush.pdfbox.pdmodel.graphics.image.PDImageXObject(com.tom_roush.pdfbox.pdmodel.common.PDStream(st), null).image }.getOrNull()
+                }
+                fun savedImage(): String? = img?.let { b ->
+                    imageDir.mkdirs()
+                    val f = File(imageDir, "lifted_${o.id}.png")
+                    f.outputStream().use { b.compress(Bitmap.CompressFormat.PNG, 100, it) }; f.absolutePath
+                }
+                found += when (o.kind) {
+                    OverlayKind.IMAGE -> if (File(o.ref).isFile) o else savedImage()?.let { o.copy(ref = it) } ?: continue
+                    OverlayKind.SIGNATURE -> if (signatureKnown(o.ref)) o else savedImage()?.let { o.copy(kind = OverlayKind.IMAGE, ref = it) } ?: continue
+                    else -> o
+                }
+            }
+        }
+        if (changed) d.save(out)
+        found
+    }
+
     fun export(
         src: File, out: File, overlays: List<Overlay>, bitmapFor: (Overlay) -> Bitmap?,
         stampSignatures: Boolean, password: String? = null, encryptWith: String? = null,
+        /** 1.4.2: also store each object in the page (hidden) so Signum can make it editable again on the next open */
+        keepEditable: Boolean = false,
     ) = withDoc(src, password) { d ->
         if (d.isEncrypted) d.isAllSecurityToBeRemoved = true
         val fonts = HashMap<String, PDType0Font>()
+        val keptImages = HashMap<String, com.tom_roush.pdfbox.pdmodel.graphics.image.PDImageXObject>()
         overlays.groupBy { it.page }.forEach { (pi, list) ->
             require(pi in 0 until d.numberOfPages) { "Invalid overlay page" }
             val page = d.getPage(pi)
             val g = geom(page)
             PDPageContentStream(d, page, PDPageContentStream.AppendMode.APPEND, true, true).use { cs ->
                 for (o in list) {
+                    val editable = keepEditable && o.kind != OverlayKind.REDACT
+                    if (editable) cs.beginMarkedContent(SIGNUM_OBJ, com.tom_roush.pdfbox.pdmodel.documentinterchange.markedcontent.PDPropertyList.create(
+                        com.tom_roush.pdfbox.cos.COSDictionary().apply { setString(COSName.getPDFName("Id"), o.id) }))
                     when (o.kind) {
                         OverlayKind.IMAGE, OverlayKind.SIGNATURE -> {
                             val bmp = bitmapFor(o) ?: throw java.io.IOException("Required document image unavailable")
                             val img = imageFor(d, bmp)
+                            if (keepEditable) keptImages[o.id] = img
                             val m = frame(o, g)
                             if (o.kind == OverlayKind.SIGNATURE && stampSignatures) {
                                 val stamp = PDAnnotationRubberStamp()
@@ -879,8 +979,10 @@ object PdfEngine {
                             cs.restoreGraphicsState()
                         }
                     }
+                    if (editable) cs.endMarkedContent()
                 }
             }
+            if (keepEditable) storeObjects(page, list.filter { it.kind != OverlayKind.REDACT }, keptImages)
         }
         if (encryptWith != null) protect(d, encryptWith, encryptWith)
         saveVerified(d, out, password = encryptWith)

@@ -269,12 +269,39 @@ fun WorkspaceScreen(scr: Screen.Workspace, st: WsState) {
     val actions = remember(st) { DocActions(st, ctx) }
 
     /** Smart edit zoom (1.2.2): only when the text is too small to edit comfortably; anchored at the text. */
+    /** 1.4.2 (owner 16.12.2026): the object's centre is over the next / previous page → the same object on that page */
+    fun crossPage(o: io.github.karlagathon.signumpdf.pdf.Overlay): io.github.karlagathon.signumpdf.pdf.Overlay? {
+        val g = s.geoms.getOrNull(o.page) ?: return null
+        if (o.cy in 0f..g.height) return null
+        val (origin, scale) = st.pagePlacement[o.page] ?: return null
+        val sx = origin.x + o.cx * scale; val sy = origin.y + o.cy * scale
+        for (p in listOf(o.page + 1, o.page - 1)) {
+            val g2 = s.geoms.getOrNull(p) ?: continue
+            val (o2, sc2) = st.pagePlacement[p] ?: continue
+            val x2 = (sx - o2.x) / sc2; val y2 = (sy - o2.y) / sc2
+            if (y2 in 0f..g2.height && x2 in -o.w..(g2.width + o.w)) {
+                val moved = o.copy(page = p, cx = x2, cy = y2, w = o.w * scale / sc2, h = o.h * scale / sc2,
+                    fontSize = if (o.kind == io.github.karlagathon.signumpdf.pdf.OverlayKind.TEXT) o.fontSize * scale / sc2 else o.fontSize)
+                return PageBounds.keepInside(moved, null, g2)
+            }
+        }
+        return null
+    }
+    fun leavingPage(o: io.github.karlagathon.signumpdf.pdf.Overlay, g: io.github.karlagathon.signumpdf.pdf.PageGeom) =
+        (o.cy > g.height && o.page + 1 < s.geoms.size) || (o.cy < 0f && o.page > 0)
+
     fun autoZoomFor(page: Int, xPt: Float, yPt: Float, fontPt: Float) {
         val g = s.geoms.getOrNull(page) ?: return
         val z0 = st.zoom
         val dp = zoomGeo.glyphPx(page, fontPt, g.width, z0) / ctx.resources.displayMetrics.density
         val z1 = TextEditMath.editZoom(dp, z0, 4f)
         if (z1 > z0 + 0.01f && zoomGeo.focus(page, xPt, yPt, g.width, z0, z1)) { st.zoom = z1; st.autoZoom = z0 to z1 }
+        // 1.4.2 (owner 16.12.2026: "the zoom pulls what I edit out of focus"): once the keyboard and the menu have
+        // settled, bring the text back to a third from the top, horizontally in the middle
+        scope.launch {
+            kotlinx.coroutines.delay(420)
+            zoomGeo.center(page, xPt, yPt, g.width, st.zoom)
+        }
     }
 
     /** back to the zoom before editing – only if the user did not zoom by hand meanwhile */
@@ -286,6 +313,8 @@ fun WorkspaceScreen(scr: Screen.Workspace, st: WsState) {
         if (zoomGeo.focus(page, xPt, yPt, g.width, a.second, a.first)) st.zoom = a.first
     }
     actions.onEditZoom = { page, x, y, pt -> autoZoomFor(page, x, y, pt) }
+    // 1.4.2: tapping an object shows its handles at once; the menu waits behind the ⋯
+    LaunchedEffect(st.selected) { st.objectMenuClosed = st.selected != null && st.selected != st.keepMenuFor; if (st.selected == null) st.keepMenuFor = null }
 
     // ---------------- 1.2.3 one interaction controller for real form fields (items 19, 20, 22, 23)
     LaunchedEffect(s.current.rev) {
@@ -686,6 +715,7 @@ fun WorkspaceScreen(scr: Screen.Workspace, st: WsState) {
             if (s.current.overlays.any { it.id == draft.id }) {
                 st.cancelNewText()
                 // 1.4.0: a tap beside the text saves it and leaves it selected — move, size and turn work at once
+                st.keepMenuFor = draft.id
                 st.selected = draft.id
                 if (st.textChain) st.newTextStyle = style
                 textKeyboard?.hide()
@@ -863,7 +893,7 @@ fun WorkspaceScreen(scr: Screen.Workspace, st: WsState) {
                         if (hit.kind == OverlayKind.TEXT && st.selected == hit.id && s.info?.canModify == true) {
                             val left = hit.cx - hit.w / 2; val top = hit.cy - hit.h / 2
                             st.startEditOverlay(hit, TextEditMath.caretAt(hit.text, hit.fontSize, left, top, hit.w, x, y))
-                            autoZoomFor(hit.page, left, top, hit.fontSize)
+                            autoZoomFor(hit.page, hit.cx, hit.cy, hit.fontSize)
                             return
                         }
                         st.selected = hit.id; return
@@ -994,12 +1024,14 @@ fun WorkspaceScreen(scr: Screen.Workspace, st: WsState) {
             }
         },
         onSelect = { st.selected = it },
+        onObjectMenu = { st.objectMenuClosed = false; st.paletteCollapsed = false },
         onLive = { o ->
-            // live drag / pinch stays on the visible page (item 21)
+            // live drag / pinch stays on the visible page (item 21); 1.4.2: dragged past the top or bottom edge toward
+            // the neighbouring page it may leave the page — on release it moves onto that page
             val g = s.geoms.getOrNull(o.page)
-            st.live = if (g == null) o else PageBounds.keepInside(o, s.current.overlays.firstOrNull { it.id == o.id }, g)
+            st.live = if (g == null || crossPage(o) != null || leavingPage(o, g)) o else PageBounds.keepInside(o, s.current.overlays.firstOrNull { it.id == o.id }, g)
         },
-        onCommit = { st.update(it) },
+        onCommit = { o -> st.update(crossPage(o) ?: o) },
         onNativeLive = { r -> st.nativeSel = st.nativeSel?.copy(bounds = r) },
         onSelEnd = { st.selDragging = false },
         onSelStart = sel@{ page, x, y ->
@@ -1051,7 +1083,7 @@ fun WorkspaceScreen(scr: Screen.Workspace, st: WsState) {
             commitFieldEdit()
             val left = o.cx - o.w / 2; val top = o.cy - o.h / 2
             st.startEditOverlay(o, TextEditMath.caretAt(o.text, o.fontSize, left, top, o.w, x, y))
-            autoZoomFor(o.page, left, top, o.fontSize)
+            autoZoomFor(o.page, o.cx, o.cy, o.fontSize)
         },
         onFieldText = { t -> st.fieldEdit = st.fieldEdit?.copy(text = t) },
         onFieldNext = { nextField() },
