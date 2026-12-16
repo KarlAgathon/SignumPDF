@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.github.karlagathon.signumpdf.Release110Test" tests="20" skipped="0" failures="0" errors="0" timestamp="2026-12-16T09:38:12" hostname="ip-10-0-137-237" time="2.973">
+  <properties/>
+  <testcase name="sanitizerPhysicallyRemovesHiddenData" classname="io.github.karlagathon.signumpdf.Release110Test" time="0.037"/>
+  <testcase name="pageNumbersHeaderFooter" classname="io.github.karlagathon.signumpdf.Release110Test" time="0.054"/>
+  <testcase name="formDataXfdfFdfXmlRoundtripAndCalculation" classname="io.github.karlagathon.signumpdf.Release110Test" time="0.086"/>
+  <testcase name="graphicObjectCanBeFoundMovedAndDeleted" classname="io.github.karlagathon.signumpdf.Release110Test" time="0.039"/>
+  <testcase name="eraseAreaRemovesTextSoItCannotBeCopiedOrFound" classname="io.github.karlagathon.signumpdf.Release110Test" time="0.033"/>
+  <testcase name="extractiveSummaryKeepsOrderAndLength" classname="io.github.karlagathon.signumpdf.Release110Test" time="0.02"/>
+  <testcase name="repeatMonthCopiesFormWithNewDates" classname="io.github.karlagathon.signumpdf.Release110Test" time="0.044"/>
+  <testcase name="noteTextCanBeReadAndChanged" classname="io.github.karlagathon.signumpdf.Release110Test" time="0.031"/>
+  <testcase name="bookmarkIsStoredInOutline" classname="io.github.karlagathon.signumpdf.Release110Test" time="0.058"/>
+  <testcase name="certificateSignatureVerifiesAndDetectsChanges" classname="io.github.karlagathon.signumpdf.Release110Test" time="0.27"/>
+  <testcase name="scanNameAndBusinessCard" classname="io.github.karlagathon.signumpdf.Release110Test" time="0.025"/>
+  <testcase name="pptxExportHasSlidesTextAndPicture" classname="io.github.karlagathon.signumpdf.Release110Test" time="0.326"/>
+  <testcase name="excelCellsAreRealNumbersAndDates" classname="io.github.karlagathon.signumpdf.Release110Test" time="0.028"/>
+  <testcase name="myDataMatchesFieldNames" classname="io.github.karlagathon.signumpdf.Release110Test" time="0.019"/>
+  <testcase name="datesMoveByMonths" classname="io.github.karlagathon.signumpdf.Release110Test" time="0.03"/>
+  <testcase name="batchFailureOnOneFileDoesNotStopTheOthers" classname="io.github.karlagathon.signumpdf.Release110Test" time="0.085"/>
+  <testcase name="backupFileOfSettingsIsEncrypted" classname="io.github.karlagathon.signumpdf.Release110Test" time="0.641"/>
+  <testcase name="whiteBoxAloneIsNotDeletion" classname="io.github.karlagathon.signumpdf.Release110Test" time="0.024"/>
+  <testcase name="noTrackersAndOnlyApprovedNetworkHosts" classname="io.github.karlagathon.signumpdf.Release110Test" time="0.384"/>
+  <testcase name="backupIsEncryptedAndWrongPasswordGivesNoAccess" classname="io.github.karlagathon.signumpdf.Release110Test" time="0.734"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
