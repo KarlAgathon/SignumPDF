@@ -587,9 +587,9 @@
     <string name="cam_auto_off">Ručno</string>
     <string name="cam_flash">Bljeskalica</string>
     <string name="cam_tap">Dodirni gumb za snimanje</string>
-    <string name="scan_kind_whiteboard">Bijela ploča</string>
+    <string name="scan_kind_whiteboard">Školska ploča</string>
     <string name="scan_kind_business">Posjetnica</string>
-    <string name="f_whiteboard">Bijela ploča</string>
+    <string name="f_whiteboard">Školska ploča</string>
     <string name="card_contact">Posjetnica</string>
     <string name="card_save_contact">Spremi kao kontakt</string>
     <string name="no_contacts_app">Aplikacija za kontakte nije pronađena</string>
