@@ -1,3 +1,7 @@
+SIGNUM PDF 1.4.1 • build 128
+
+- [NEW] Text you added and saved can be moved again: select it and tap "Move" – it becomes a text box with move, size and rotate.
+
 SIGNUM PDF 1.4.0 • build 127
 
 - [FIXED] Scanner: the second page of a paper document is taken quickly; the same page is never taken twice.

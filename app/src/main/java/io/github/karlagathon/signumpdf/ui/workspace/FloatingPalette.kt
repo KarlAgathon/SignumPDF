@@ -516,6 +516,8 @@ private fun SelectionPalette(st: WsState, actions: DocActions, hooks: PaletteHoo
         }
         else -> Actions {
             if (canEdit) PaletteAction(Icons.Outlined.Edit, stringResource(R.string.sel_edit_short), tag = "palette_edit") { actions.editSelection(ts) }
+            // 1.4.0: saved text becomes a movable / resizable / turnable box again
+            if (canEdit) PaletteAction(Icons.Outlined.OpenWith, stringResource(R.string.dp_move), tag = "palette_lift") { actions.liftSelection(ts) }
             if (canCopy) PaletteAction(Icons.Outlined.ContentCopy, stringResource(R.string.sel_copy_short), tag = "palette_copy") { actions.copySelection(ts) }
             if (canAnnotate) {
                 PaletteAction(Icons.Outlined.HighlightAlt, stringResource(R.string.highlight), tag = "palette_highlight",

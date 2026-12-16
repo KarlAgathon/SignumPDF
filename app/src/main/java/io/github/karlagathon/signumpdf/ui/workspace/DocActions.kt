@@ -738,6 +738,47 @@ class DocActions(val st: WsState, val ctx: Context) {
     /** Removes the selected text itself (only the selection; scanned text is covered white). */
     fun eraseSelection(sel: TextSel) = editSelection(sel, erase = true)
 
+    /**
+     * 1.4.0 (owner 16.12.2026: "text I added and saved can't be moved, resized or turned after reopening"): after Save
+     * the added text is part of the page. "Move" takes the selected text out of the page content (verified, like Erase)
+     * and puts it back as a text box with every handle — move, size, rotate and the move pad.
+     */
+    fun liftSelection(sel: TextSel) {
+        val cached = st.scans[st.scanKey(sel.page)] ?: return
+        val n = sel.norm()
+        val text = selectionText(cached, n).trim()
+        val lineRects = selectionLines(cached, n)
+        if (text.isBlank() || lineRects.isEmpty()) return
+        if (s.info?.canModify != true) { st.dialog = Dlg.Restricted; return }
+        st.textSel = null
+        App.launchBusy(App.str(R.string.applying), Diagnostics.Operation.PDF_EDIT) {
+            fun overlap(a: io.github.karlagathon.signumpdf.pdf.RectF2, b: io.github.karlagathon.signumpdf.pdf.RectF2) =
+                maxOf(0f, minOf(a.right, b.right) - maxOf(a.left, b.left)) * maxOf(0f, minOf(a.bottom, b.bottom) - maxOf(a.top, b.top))
+            val sc = withContext(Dispatchers.IO) { PdfEngine.scanPage(s.current.rev, sel.page) }
+            val parts = lineRects.mapNotNull { r -> sc.runs.maxByOrNull { overlap(it.bounds, r) }?.takeIf { overlap(it.bounds, r) > 0f && !it.invisible }?.let { it to r } }
+            if (parts.isEmpty()) { App.toast(App.str(R.string.edit_not_here)); return@launchBusy }
+            val run = parts.first().first
+            s.commitNative { src, out ->
+                var cur = src
+                parts.forEachIndexed { i, (r, rect) ->
+                    val next = if (i == parts.size - 1) out else File(out.parentFile, out.nameWithoutExtension + "_l$i.pdf")
+                    val res = PdfEngine.replaceInRun(cur, next, sel.page, r.opIndices, rect, "", null)
+                    if (!res.verified) throw io.github.karlagathon.signumpdf.pdf.UnsupportedEditException("unverified lift")
+                    if (cur != src) cur.delete()
+                    cur = next
+                }
+            }
+            val size = run.fontSize.takeIf { it.isFinite() && it > 1f } ?: (lineRects.first().height * 0.8f)
+            val bold = run.fontName.contains("Bold", true); val italic = run.fontName.contains("Italic", true)
+            val (w, h) = OverlayRender.measureText(ctx, text, size, bold, io.github.karlagathon.signumpdf.pdf.DocumentFonts.DEFAULT_ID, italic)
+            val l = lineRects.minOf { it.left }; val t = lineRects.minOf { it.top }
+            val o = io.github.karlagathon.signumpdf.pdf.Overlay(newId(), io.github.karlagathon.signumpdf.pdf.OverlayKind.TEXT, sel.page,
+                l + w / 2f, t + h / 2f, w, h, text = text, fontSize = size, bold = bold, italic = italic)
+            st.add(o)
+            st.selected = o.id
+        }
+    }
+
     fun deleteAnnotation(page: Int, a: io.github.karlagathon.signumpdf.pdf.AnnotHit) {
         App.launchBusy(App.str(R.string.applying), Diagnostics.Operation.PDF_EDIT) {
             s.commitNative(access = DocumentAccess.ANNOTATE) { x, y -> check(PdfTools.annotations(x, page).any { it == a })
