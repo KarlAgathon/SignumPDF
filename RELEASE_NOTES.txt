@@ -1,3 +1,21 @@
+SIGNUM PDF 1.4.0 • build 127
+
+- [FIXED] Scanner: the second page of a paper document is taken quickly; the same page is never taken twice.
+- [FIXED] Scanner: a blue ballpoint signature stays blue; a brown shadow from strong light above is evened out.
+- [FIXED] Tapping a favourite on Home no longer closes the app; a long press opens Open, Sign, Print, Share, Remove, Delete.
+- [NEW] Home: the four big tiles always stay big; favourites scroll left and right, recent documents scroll without end.
+- [NEW] Editing: a tool shows a chip at the top; a tap never selects the whole scanned page (long press does).
+- [NEW] A tap beside new text saves it, and it can be moved right away; Smart Fill stops after one offer.
+- [NEW] Back closes the last opened menu first, step by step.
+- [NEW] Move pad: a gold joystick next to the text menu, Fine 0.5 / Normal 1 / Fast 5 mm, Undo and Centre; it hides to its own tab.
+- [NEW] Save as and Convert as colour tiles; Security, Default PDF app and Licences redone.
+- [NEW] AI summary is off until you switch it on; the summary shows the document's chapters and jumps to the page.
+- [NEW] Page numbers with a live page: tap where the number goes; size, cover, even/odd pages, header and footer.
+- [NEW] Split, Extract and Compress redone with clear cards; Compress shows the size before and after.
+- [NEW] Files: labelled buttons, clear selection, Sort and filter by type, source, date, signed, forms and password.
+- [NEW] OCR, Translate (more languages), Smart Read (bars hide while you read) and Several PDFs at once redone.
+- [NEW] Certificate signature, Verify, Repeat last month and Compare in the same clear style.
+
 SIGNUM PDF 1.3.10 • build 126
 
 - [FIXED] Tapping a favourite on Home no longer closes the app.

@@ -2150,4 +2150,16 @@
     <string name="b2_failed_n">Errori: %d</string>
     <string name="b2_retry">Riprova</string>
     <string name="b2_share_all">Condividi tutti</string>
+    <string name="dp_move">Sposta</string>
+    <string name="dp_fine">Fine</string>
+    <string name="dp_normal">Normale</string>
+    <string name="dp_fast">Veloce</string>
+    <string name="dp_undo">Annulla</string>
+    <string name="dp_center">Centra</string>
+    <string name="cs_explain">Firma digitale con certificato: chiunque vede chi ha firmato e se il documento è stato modificato.</string>
+    <string name="cs_step_cert">Certificato</string>
+    <string name="cs_step_details">Dettagli (facoltativi)</string>
+    <string name="vf_explain">Controlla le firme digitali di questo PDF.</string>
+    <string name="rm_step">Sposta le date di</string>
+    <string name="rm_preview">Esempio</string>
 </resources>

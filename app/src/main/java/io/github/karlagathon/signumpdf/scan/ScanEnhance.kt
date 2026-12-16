@@ -110,7 +110,7 @@ object ScanEnhance {
             fun shadowOfPaper(i: Int): Boolean {
                 if (lums[i] >= paperLum * 0.93f) return false
                 val (hue, sat) = hueSat(bgR[i], bgG[i], bgB[i])
-                if (sat - paperHs.second > 0.20f) return false
+                if (sat - paperHs.second > 0.32f) return false
                 if (sat < 0.10f) return true
                 val ph = paperHs.first
                 if (ph < 0f) return hue in 15f..65f        // neutral paper, warm (brown/beige) shadow

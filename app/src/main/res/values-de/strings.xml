@@ -2150,4 +2150,16 @@
     <string name="b2_failed_n">Fehler: %d</string>
     <string name="b2_retry">Erneut versuchen</string>
     <string name="b2_share_all">Alle teilen</string>
+    <string name="dp_move">Verschieben</string>
+    <string name="dp_fine">Fein</string>
+    <string name="dp_normal">Normal</string>
+    <string name="dp_fast">Schnell</string>
+    <string name="dp_undo">Zurück</string>
+    <string name="dp_center">Mitte</string>
+    <string name="cs_explain">Digitale Signatur mit Zertifikat: Jeder sieht, wer unterschrieben hat und ob das Dokument später geändert wurde.</string>
+    <string name="cs_step_cert">Zertifikat</string>
+    <string name="cs_step_details">Details (optional)</string>
+    <string name="vf_explain">Prüft die digitalen Signaturen in diesem PDF.</string>
+    <string name="rm_step">Daten verschieben um</string>
+    <string name="rm_preview">Beispiel</string>
 </resources>

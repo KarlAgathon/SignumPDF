@@ -42,6 +42,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import io.github.karlagathon.signumpdf.R
 import io.github.karlagathon.signumpdf.ai.CloudAi
 import io.github.karlagathon.signumpdf.ai.Translate
@@ -191,22 +192,33 @@ fun ExtraDialogs(st: WsState, a: DocActions, list: LazyListState, scope: Corouti
     }
     when (val d = st.dialog) {
         Dlg.CertSign -> {
+            // 1.4.0 item 23: numbered steps, certificate cards with validity, one gold button
             val certs = CertStore.items
             var pick by remember { mutableStateOf(certs.firstOrNull()?.id) }
             var reason by remember { mutableStateOf("") }
             var loc by remember { mutableStateOf("") }
-            SignumDialog(stringResource(R.string.t_cert_sign), dismiss, if (certs.isNotEmpty()) stringResource(R.string.sign_save_as) else null, {
-                st.dialog = null; pick?.let { a.certSign(it, reason, loc) }
-            }, confirmEnabled = pick != null, extraLabel = if (certs.isEmpty()) stringResource(R.string.certs) else null, onExtra = { st.dialog = null; App.go(Screen.Profile) }) {
-                if (certs.isEmpty()) Text(stringResource(R.string.cert_none), color = c.text)
-                certs.forEach { ce ->
-                    SButton(ce.name + (if (ce.selfMade) " · " + stringResource(R.string.cert_self) else ""), { pick = ce.id }, Modifier.fillMaxWidth().padding(vertical = 2.dp), selected = pick == ce.id)
-                }
-                if (certs.isNotEmpty()) {
+            SignumDialog(stringResource(R.string.t_cert_sign), dismiss, dismissLabel = null) {
+                io.github.karlagathon.signumpdf.ui.components.V2Header(androidx.compose.material.icons.Icons.Outlined.WorkspacePremium, stringResource(R.string.t_cert_sign), stringResource(R.string.cs_explain), io.github.karlagathon.signumpdf.ui.components.V2.Blue)
+                io.github.karlagathon.signumpdf.ui.components.V2Step(1, stringResource(R.string.cs_step_cert))
+                if (certs.isEmpty()) {
+                    io.github.karlagathon.signumpdf.ui.components.V2Note(stringResource(R.string.cert_none))
+                    Spacer(Modifier.height(12.dp))
+                    io.github.karlagathon.signumpdf.ui.components.V2Go(stringResource(R.string.certs), androidx.compose.material.icons.Icons.Outlined.WorkspacePremium) { st.dialog = null; App.go(Screen.Profile) }
+                } else {
+                    certs.forEach { ce ->
+                        val until = DateFormat.getDateInstance(DateFormat.MEDIUM).format(java.util.Date(ce.validTo))
+                        io.github.karlagathon.signumpdf.ui.components.V2Card(androidx.compose.material.icons.Icons.Outlined.WorkspacePremium, ce.name, (if (ce.selfMade) stringResource(R.string.cert_self) + " · " else "") + "→ " + until,
+                            if (ce.validTo < System.currentTimeMillis()) io.github.karlagathon.signumpdf.ui.components.V2.Red else io.github.karlagathon.signumpdf.ui.components.V2.Gold, pick == ce.id, Modifier.padding(bottom = 8.dp)) { pick = ce.id }
+                    }
+                    io.github.karlagathon.signumpdf.ui.components.V2Step(2, stringResource(R.string.cs_step_details))
                     STextField(reason, { reason = it }, stringResource(R.string.sig_reason))
                     STextField(loc, { loc = it }, stringResource(R.string.sig_location))
+                    io.github.karlagathon.signumpdf.ui.components.V2Note(stringResource(R.string.cert_sign_hint))
+                    Spacer(Modifier.height(12.dp))
+                    io.github.karlagathon.signumpdf.ui.components.V2Go(stringResource(R.string.sign_save_as), androidx.compose.material.icons.Icons.Outlined.WorkspacePremium, enabled = pick != null) {
+                        st.dialog = null; pick?.let { a.certSign(it, reason, loc) }
+                    }
                 }
-                Hint(stringResource(R.string.cert_sign_hint))
             }
         }
 
@@ -217,23 +229,21 @@ fun ExtraDialogs(st: WsState, a: DocActions, list: LazyListState, scope: Corouti
         }
 
         is Dlg.Verify -> SignumDialog(stringResource(R.string.t_verify), dismiss, dismissLabel = stringResource(R.string.close)) {
-            if (s.current.overlays.isNotEmpty()) Hint(stringResource(R.string.signed_doc_changed))
-            if (d.results.isEmpty()) Text(stringResource(R.string.verify_none), color = c.text)
+            io.github.karlagathon.signumpdf.ui.components.V2Header(androidx.compose.material.icons.Icons.Outlined.VerifiedUser, stringResource(R.string.t_verify), stringResource(R.string.vf_explain), io.github.karlagathon.signumpdf.ui.components.V2.Green)
+            if (s.current.overlays.isNotEmpty()) io.github.karlagathon.signumpdf.ui.components.V2Note(stringResource(R.string.signed_doc_changed), androidx.compose.material.icons.Icons.Outlined.WarningAmber, io.github.karlagathon.signumpdf.ui.components.V2.Orange)
+            if (d.results.isEmpty()) io.github.karlagathon.signumpdf.ui.components.V2Note(stringResource(R.string.verify_none))
             d.results.forEachIndexed { i, r ->
                 val ok = r.valid && r.coversWholeFile
-                Text("${i + 1}. ${r.signer}", color = c.text, style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(top = 8.dp))
-                r.date?.let { Text(DateFormat.getDateTimeInstance().format(it), color = c.text2, style = MaterialTheme.typography.bodySmall) }
-                r.reason?.let { Text(it, color = c.text2, style = MaterialTheme.typography.bodySmall) }
-                Text(stringResource(when {
-                    !r.valid -> R.string.verify_broken
-                    !r.coversWholeFile -> R.string.verify_changed_after
-                    else -> R.string.verify_ok
-                }), color = if (ok) c.accent else c.error)
-                if (r.selfSigned) Hint(stringResource(R.string.verify_self))
-                if (!r.certValidNow) Hint(stringResource(R.string.verify_expired))
-                r.error?.let { Hint(it) }
+                val tint = if (ok) io.github.karlagathon.signumpdf.ui.components.V2.Green else io.github.karlagathon.signumpdf.ui.components.V2.Red
+                io.github.karlagathon.signumpdf.ui.components.V2Card(if (ok) androidx.compose.material.icons.Icons.Outlined.VerifiedUser else androidx.compose.material.icons.Icons.Outlined.GppBad, "${i + 1}. ${r.signer}",
+                    listOfNotNull(r.date?.let { DateFormat.getDateTimeInstance().format(it) }, r.reason,
+                        stringResource(when { !r.valid -> R.string.verify_broken; !r.coversWholeFile -> R.string.verify_changed_after; else -> R.string.verify_ok })).joinToString("\n"),
+                    tint, ok, Modifier.padding(top = 8.dp), radio = false) {}
+                if (r.selfSigned) io.github.karlagathon.signumpdf.ui.components.V2Note(stringResource(R.string.verify_self))
+                if (!r.certValidNow) io.github.karlagathon.signumpdf.ui.components.V2Note(stringResource(R.string.verify_expired), androidx.compose.material.icons.Icons.Outlined.WarningAmber, io.github.karlagathon.signumpdf.ui.components.V2.Orange)
+                r.error?.let { io.github.karlagathon.signumpdf.ui.components.V2Note(it, androidx.compose.material.icons.Icons.Outlined.WarningAmber, io.github.karlagathon.signumpdf.ui.components.V2.Red) }
             }
-            Hint(stringResource(R.string.verify_hint))
+            io.github.karlagathon.signumpdf.ui.components.V2Note(stringResource(R.string.verify_hint))
         }
 
         Dlg.Stamp -> {
@@ -315,17 +325,20 @@ fun ExtraDialogs(st: WsState, a: DocActions, list: LazyListState, scope: Corouti
             var months by remember { mutableIntStateOf(1) }
             val sample0 = stringResource(R.string.repeat_sample)
             val sample = PdfExtra.shiftDates(sample0, months)
-            SignumDialog(stringResource(R.string.t_repeat_month), dismiss, stringResource(R.string.create_copy), {
-                st.dialog = null; a.repeatMonth(months)
-            }) {
-                Text(stringResource(R.string.repeat_hint), color = c.text2)
-                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    SButton("−", { if (months > -12) months-- }, outlined = false)
-                    Text(stringResource(R.string.repeat_months, months), color = c.text, modifier = Modifier.weight(1f))
-                    SButton("+", { if (months < 12) months++ }, outlined = false)
+            SignumDialog(stringResource(R.string.t_repeat_month), dismiss, dismissLabel = null) {
+                io.github.karlagathon.signumpdf.ui.components.V2Header(androidx.compose.material.icons.Icons.Outlined.EventRepeat, stringResource(R.string.t_repeat_month), stringResource(R.string.repeat_hint), io.github.karlagathon.signumpdf.ui.components.V2.Purple)
+                io.github.karlagathon.signumpdf.ui.components.V2Step(1, stringResource(R.string.rm_step))
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    io.github.karlagathon.signumpdf.ui.components.V2Action(androidx.compose.material.icons.Icons.Outlined.Remove, "−1", io.github.karlagathon.signumpdf.ui.components.V2.Gold, Modifier.weight(1f)) { if (months > -12) months-- }
+                    Text(stringResource(R.string.repeat_months, months), color = io.github.karlagathon.signumpdf.ui.components.V2.Gold, fontWeight = androidx.compose.ui.text.font.FontWeight.ExtraBold,
+                        fontSize = 18.sp, textAlign = androidx.compose.ui.text.style.TextAlign.Center, modifier = Modifier.weight(1.4f))
+                    io.github.karlagathon.signumpdf.ui.components.V2Action(androidx.compose.material.icons.Icons.Outlined.Add, "+1", io.github.karlagathon.signumpdf.ui.components.V2.Gold, Modifier.weight(1f)) { if (months < 12) months++ }
                 }
-                Text("$sample0  →", color = c.muted, style = MaterialTheme.typography.bodySmall)
-                Text(sample, color = c.accent)
+                io.github.karlagathon.signumpdf.ui.components.V2Step(2, stringResource(R.string.rm_preview))
+                Text(sample0, color = c.muted, fontSize = 14.sp)
+                io.github.karlagathon.signumpdf.ui.components.V2Result(androidx.compose.material.icons.Icons.Outlined.EventRepeat, sample)
+                Spacer(Modifier.height(12.dp))
+                io.github.karlagathon.signumpdf.ui.components.V2Go(stringResource(R.string.create_copy), androidx.compose.material.icons.Icons.Outlined.EventRepeat) { st.dialog = null; a.repeatMonth(months) }
             }
         }
 

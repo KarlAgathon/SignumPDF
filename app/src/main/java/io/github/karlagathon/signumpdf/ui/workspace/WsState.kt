@@ -283,6 +283,10 @@ class WsState(val s: DocumentSession, initialMode: WsMode) {
     /** precision step for the D-pad in millimetres (item 21) */
     var precisionMm by mutableFloatStateOf(1f)
     var precisionOpen by mutableStateOf(false)
+    /** 1.4.0 item 24: the move pad shows by itself for a selected text box; hidden to its own left tab by the user */
+    var padHidden by mutableStateOf(false)
+    /** where the object was when the pad first moved it (Vrati) */
+    var padStart by mutableStateOf<Overlay?>(null)
     /** explicit "Select object": a tap on an added text selects it instead of editing (item 20) */
     var selectObjects by mutableStateOf(false)
     var pendingField by mutableStateOf<io.github.karlagathon.signumpdf.pdf.PdfTools.NewField?>(null)

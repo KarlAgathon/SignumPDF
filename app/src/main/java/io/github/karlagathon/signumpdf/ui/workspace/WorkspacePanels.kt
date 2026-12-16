@@ -74,26 +74,41 @@ internal fun BoxScope.WorkspaceFloatingPanels(st: WsState, maxH: Dp, h: PanelHoo
         .widthIn(max = 440.dp).heightIn(max = maxH * 0.62f)) {
         DrawPanel(st, onHide = { st.drawPanel = false }, onDone = { st.drawPanel = false })
     }
-    // precision D-pad (item 21) for the selected object or form field
+    // precision D-pad for the selected object or form field; 1.4.0 item 24: opens by itself for a text box,
+    // hides to its own left tab (lower than the menu's tab) and never covers the text menu
     val selO = st.selectedOverlay()
+    val autoPad = selO != null && selO.kind == OverlayKind.TEXT && st.newTextDraft == null
     val padFor = when {
-        !st.precisionOpen -> null
-        st.formEditMode && st.formSel != null -> "field"
-        selO != null && selO.kind != OverlayKind.REDACT && st.newTextDraft == null -> "object"
+        st.formEditMode && st.formSel != null && st.precisionOpen -> "field"
+        selO != null && selO.kind != OverlayKind.REDACT && st.newTextDraft == null && (st.precisionOpen || autoPad) -> "object"
         else -> null
     }
-    if (padFor != null) Box(Modifier.align(Alignment.BottomStart).padding(16.dp)) {
-        PrecisionPad(stepMm = st.precisionMm, onStepMm = { st.precisionMm = it }, rotate = padFor == "object",
+    if (padFor == "object" && selO != null && st.padStart?.id != selO.id) st.padStart = selO
+    if (padFor != null && st.padHidden) {
+        val density = androidx.compose.ui.platform.LocalDensity.current
+        val hPx = with(density) { maxH.toPx() }
+        val tabH = with(density) { 90.dp.toPx() }
+        MkHiddenTab("move_pad_restore", glyph = "✥", top = hPx * 0.80f - tabH / 2, minY = with(density) { 12.dp.toPx() },
+            maxY = hPx - tabH - with(density) { 12.dp.toPx() }) { st.padHidden = false }
+    } else if (padFor != null) Box(Modifier.align(Alignment.BottomStart).padding(12.dp)) {
+        val cur = st.live?.takeIf { it.id == selO?.id } ?: selO
+        val start = st.padStart
+        val off = if (padFor == "object" && cur != null && start != null)
+            ((cur.cx - start.cx) / PageBounds.mmToPt(1f)) to ((cur.cy - start.cy) / PageBounds.mmToPt(1f)) else 0f to 0f
+        MovePad(stepMm = st.precisionMm, onStepMm = { st.precisionMm = it }, offsetMm = off, rotate = padFor == "object",
             onMove = { dx, dy ->
                 if (padFor == "field") st.formSel?.let { w -> s.geoms.getOrNull(w.page)?.let { g -> st.formLive = PageBounds.nudge(st.formLive ?: w.bounds, dx, dy, g) } }
-                else st.selectedOverlay()?.let { o -> s.geoms.getOrNull(o.page)?.let { g -> st.live = PageBounds.nudge(o, dx, dy, g) } }
+                else st.selectedOverlay()?.let { o -> s.geoms.getOrNull(o.page)?.let { g -> st.live = PageBounds.nudge(st.live?.takeIf { it.id == o.id } ?: o, dx, dy, g) } }
             },
-            onRotate = { deg -> st.selectedOverlay()?.let { o -> s.geoms.getOrNull(o.page)?.let { g -> st.live = PageBounds.rotate(o, deg, g) } } },
+            onRotate = { deg -> st.selectedOverlay()?.let { o -> s.geoms.getOrNull(o.page)?.let { g -> st.live = PageBounds.rotate(st.live?.takeIf { it.id == o.id } ?: o, deg, g) } } },
             onRelease = {
                 if (padFor == "field") { val w = st.formSel; val r = st.formLive; if (w != null && r != null && r != w.bounds) h.formMove(w, r) }
                 else st.live?.let { st.update(it) }
             },
-            onClose = { st.precisionOpen = false })
+            onUndo = { st.padStart?.let { o -> st.live = o; st.update(o) } },
+            onCenter = { st.selectedOverlay()?.let { o -> s.geoms.getOrNull(o.page)?.let { g ->
+                val c = PageBounds.nudge(o, (g.width / 2 - o.cx) / PageBounds.mmToPt(1f), 0f, g); st.live = c; st.update(c) } } },
+            onHide = { st.padHidden = true })
     }
 }
 

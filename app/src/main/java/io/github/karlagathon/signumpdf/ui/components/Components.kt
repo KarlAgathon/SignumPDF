@@ -13,6 +13,23 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.material.icons.outlined.FileOpen
+import androidx.compose.material.icons.outlined.Draw
+import androidx.compose.material.icons.outlined.Print
+import androidx.compose.material.icons.outlined.Share
+import androidx.compose.material.icons.outlined.DriveFileRenameOutline
+import androidx.compose.material.icons.outlined.Delete
+import androidx.compose.material.icons.outlined.StarOutline
+import androidx.compose.material.icons.outlined.HistoryToggleOff
+import androidx.compose.material.icons.outlined.DriveFileMove
+import androidx.compose.material.icons.outlined.FolderOpen
+import androidx.compose.material.icons.outlined.PhotoLibrary
+import androidx.compose.material.icons.outlined.Lock
+import androidx.compose.material.icons.outlined.ContentCopy
+import androidx.compose.material.icons.outlined.Edit
+import androidx.compose.material.icons.outlined.CheckCircle
+import androidx.compose.material.icons.outlined.TouchApp
+import androidx.compose.material.icons.outlined.ChevronRight
 import androidx.compose.foundation.border
 import androidx.compose.foundation.relocation.BringIntoViewRequester
 import androidx.compose.foundation.relocation.bringIntoViewRequester
@@ -369,7 +386,29 @@ fun ToolButton(
     }
 }
 
-data class MenuEntry(val label: String, val onClick: () -> Unit)
+/** 1.4.0 (owner rule 16.12.2026: every menu has an icon beside its word): [icon] may be given; otherwise a known action
+ *  label gets its icon and colour from [MenuIcons]. [danger] shows the row red (delete). */
+data class MenuEntry(val label: String, val icon: ImageVector? = null, val tint: Color? = null, val danger: Boolean = false, val onClick: () -> Unit)
+
+object MenuIcons {
+    private val map: Map<String, Pair<ImageVector, Color>> by lazy {
+        val a = io.github.karlagathon.signumpdf.ui.App
+        val gold = Color(0xFFD4AF37); val blue = Color(0xFF3B82F6); val green = Color(0xFF22A06B); val red = Color(0xFFE5484D)
+        val purple = Color(0xFFA855F7); val orange = Color(0xFFF97316); val gray = Color(0xFF9CA3AF)
+        listOf(
+            R.string.t_open to (Icons.Outlined.FileOpen to gold), R.string.t_sign to (Icons.Outlined.Draw to blue),
+            R.string.t_print to (Icons.Outlined.Print to purple), R.string.share to (Icons.Outlined.Share to green),
+            R.string.rename to (Icons.Outlined.DriveFileRenameOutline to orange), R.string.delete to (Icons.Outlined.Delete to red),
+            R.string.trash_delete_doc to (Icons.Outlined.Delete to red), R.string.fav_add to (Icons.Outlined.StarBorder to gold),
+            R.string.fav_remove to (Icons.Outlined.StarOutline to gray), R.string.remove_from_recents to (Icons.Outlined.HistoryToggleOff to gray),
+            R.string.files_move to (Icons.Outlined.DriveFileMove to blue), R.string.files_browse to (Icons.Outlined.FolderOpen to purple),
+            R.string.files_photos to (Icons.Outlined.PhotoLibrary to green), R.string.perm_allow to (Icons.Outlined.Lock to orange),
+            R.string.duplicate to (Icons.Outlined.ContentCopy to blue), R.string.sig_edit to (Icons.Outlined.Edit to orange),
+            R.string.set_default to (Icons.Outlined.CheckCircle to green), R.string.use to (Icons.Outlined.TouchApp to gold),
+        ).associate { (res, v) -> runCatching { a.str(res) }.getOrDefault("#$res") to v }
+    }
+    fun of(e: MenuEntry): Pair<ImageVector, Color>? = e.icon?.let { it to (e.tint ?: Color(0xFFD4AF37)) } ?: map[e.label]
+}
 
 @Composable
 fun DocRow(name: String, meta: String, onClick: () -> Unit, menu: List<MenuEntry>, starred: Boolean? = null, onStar: () -> Unit = {}) {
@@ -408,7 +447,17 @@ fun SMenu(expanded: Boolean, onDismiss: () -> Unit, entries: List<MenuEntry>) {
         modifier = Modifier.widthIn(min = 220.dp),
     ) {
         entries.forEach { e ->
-            DropdownMenuItem(text = { Text(e.label, color = c.text) }, onClick = { onDismiss(); e.onClick() }, modifier = Modifier.heightIn(min = 48.dp))
+            val ic = MenuIcons.of(e)
+            val red = e.danger || ic?.second == Color(0xFFE5484D)
+            DropdownMenuItem(
+                text = { Text(e.label, color = if (red) Color(0xFFFF6B6B) else c.text, fontWeight = androidx.compose.ui.text.font.FontWeight.Medium) },
+                leadingIcon = {
+                    Box(Modifier.size(34.dp).clip(RoundedCornerShape(10.dp)).background((ic?.second ?: c.accent).copy(alpha = .16f)),
+                        contentAlignment = Alignment.Center) {
+                        Icon(ic?.first ?: Icons.Outlined.ChevronRight, null, tint = ic?.second ?: c.accent, modifier = Modifier.size(20.dp))
+                    }
+                },
+                onClick = { onDismiss(); e.onClick() }, modifier = Modifier.heightIn(min = 52.dp))
         }
     }
 }

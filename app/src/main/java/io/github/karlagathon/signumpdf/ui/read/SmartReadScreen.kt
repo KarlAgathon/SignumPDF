@@ -460,7 +460,8 @@ private fun ReadLook(rate: Float, onRate: (Float) -> Unit) {
                     .clickable { Prefs.readTheme = t; Prefs.saveReader() }.padding(6.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                     Box(Modifier.size(34.dp).clip(androidx.compose.foundation.shape.CircleShape).background(sw).border(1.dp, c.separator, androidx.compose.foundation.shape.CircleShape),
                         contentAlignment = Alignment.Center) {
-                        Text("Aa", color = if (t == ReadTheme.NIGHT) Color(0xFFE2B36A) else if (t == ReadTheme.DARK) Color.White else Color(0xFF222222), fontSize = 12.sp)
+                        Icon(Icons.Outlined.FormatSize, null, tint = if (t == ReadTheme.NIGHT) Color(0xFFE2B36A) else if (t == ReadTheme.DARK) Color.White else Color(0xFF222222),
+                            modifier = Modifier.size(18.dp))
                     }
                     Text(stringResource(l), color = if (on) io.github.karlagathon.signumpdf.ui.components.V2.Gold else c.text, fontSize = 12.sp, maxLines = 1)
                 }

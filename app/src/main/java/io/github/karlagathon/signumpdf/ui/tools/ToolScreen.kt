@@ -139,7 +139,13 @@ fun ToolScreen(kind: ToolKind) {
             Spacer(Modifier.height(10.dp))
             when (kind) {
                 ToolKind.MERGE -> SButton(stringResource(R.string.add_pdfs), { pickMany.launch(arrayOf("application/pdf")) }, Modifier.fillMaxWidth())
-                ToolKind.COMPARE -> SButton(stringResource(if (files.isEmpty()) R.string.pick_first else R.string.pick_second), { pickOne.launch(arrayOf("application/pdf")) }, Modifier.fillMaxWidth(), enabled = files.size < 2)
+                // 1.4.0 item 23: two numbered steps, each picks one PDF; the gold button compares
+                ToolKind.COMPARE -> {
+                    io.github.karlagathon.signumpdf.ui.components.V2Header(androidx.compose.material.icons.Icons.Outlined.Compare, stringResource(R.string.compare), stringResource(R.string.compare_hint), io.github.karlagathon.signumpdf.ui.components.V2.Blue)
+                    io.github.karlagathon.signumpdf.ui.components.V2Step(if (files.isEmpty()) 1 else 2, stringResource(if (files.isEmpty()) R.string.pick_first else R.string.pick_second), "${files.size} / 2")
+                    if (files.size < 2) SButton(stringResource(if (files.isEmpty()) R.string.pick_first else R.string.pick_second), { pickOne.launch(arrayOf("application/pdf")) },
+                        Modifier.fillMaxWidth(), icon = androidx.compose.material.icons.Icons.Outlined.Add)
+                }
                 else -> if (files.isEmpty()) SButton(stringResource(R.string.choose_pdf), { pickOne.launch(arrayOf("application/pdf")) }, Modifier.fillMaxWidth(), primary = true)
             }
             // beta.18: picked files as cards — red PDF tile, name, pages, move up / down, red remove
@@ -246,14 +252,13 @@ fun ToolScreen(kind: ToolKind) {
                     }, Modifier.fillMaxWidth())
                 }
                 ToolKind.COMPARE -> if (files.size == 2) {
-                    SButton(stringResource(R.string.compare), {
-                        if (files.any { it.encrypted }) { App.toast(App.str(R.string.unlock_first)); return@SButton }
+                    io.github.karlagathon.signumpdf.ui.components.V2Go(stringResource(R.string.compare), androidx.compose.material.icons.Icons.Outlined.Compare) {
+                        if (files.any { it.encrypted }) { App.toast(App.str(R.string.unlock_first)); return@V2Go }
                         val a = files[0].file; val b = files[1].file
                         App.launchBusy(App.str(R.string.comparing)) {
                             diff = withContext(Dispatchers.IO) { PdfTools.compare(PdfTools.pageTexts(a), PdfTools.pageTexts(b)) }
                         }
-                    }, Modifier.fillMaxWidth())
-                    Hint(stringResource(R.string.compare_hint))
+                    }
                 }
             }
             result?.let { Spacer(Modifier.height(10.dp)); Text(it, color = c.text) }
@@ -263,6 +268,10 @@ fun ToolScreen(kind: ToolKind) {
             }
             diff?.let { d ->
                 SectionTitle(stringResource(R.string.compare_result, d.count { it.kind == '+' }, d.count { it.kind == '-' }))
+                Row(Modifier.fillMaxWidth().padding(bottom = 6.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    io.github.karlagathon.signumpdf.ui.components.V2Tile("+ " + d.count { it.kind == '+' }, null, false, Modifier.weight(1f), tint = io.github.karlagathon.signumpdf.ui.components.V2.Green) {}
+                    io.github.karlagathon.signumpdf.ui.components.V2Tile("− " + d.count { it.kind == '-' }, null, false, Modifier.weight(1f), tint = io.github.karlagathon.signumpdf.ui.components.V2.Red) {}
+                }
                 if (d.isEmpty()) Text(stringResource(R.string.compare_same_text), color = c.text2)
                 d.groupBy { it.page }.forEach { (page, lines) ->
                     Text(stringResource(R.string.page_n, page + 1), color = c.text2, modifier = Modifier.padding(top = 10.dp))
