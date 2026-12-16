@@ -512,6 +512,7 @@ internal fun CameraScan(
                                 var movingSince = 0L
                                 var movingNow = false
                                 var cameraMovingSeen = false
+                                var liveWidenSeen = false
                                 var recentMask: ByteArray? = null
                                 var maskRotation = -1
                                 var lastMetered = 0L
@@ -632,7 +633,7 @@ internal fun CameraScan(
                                                 quality = if (full.quality == OpenCvScanner.Quality.NO_BOUNDARY) OpenCvScanner.Quality.READY else full.quality,
                                                 scene = full.scene ?: OpenCvScanner.sceneOf(gray, uw, uh, q))
                                         }
-                                        val detection = aligned ?: yoloBox?.takeIf { yoloRotation == rot && it.right <= uw && it.bottom <= uh }
+                                        val detection0 = aligned ?: yoloBox?.takeIf { yoloRotation == rot && it.right <= uw && it.bottom <= uh }
                                             ?.let { box ->
                                                 val region = IntArray(box.width * box.height) { i ->
                                                     upright[(box.top + i / box.width) * uw + box.left + i % box.width]
@@ -646,6 +647,14 @@ internal fun CameraScan(
                                                 initial == null || full.ambiguous ||
                                                     (outside != null && io.github.karlagathon.signumpdf.scan.CropGeometry.surroundsPartial(initial, outside))
                                             } ?: full
+                                        // 1.4.3 (owner 16.12.2026, form with a coloured header on a sofa): a side of the
+                                        // outline that runs through print is not the paper edge — it is moved out to it
+                                        val widened = if (frameKind == ScanKind.DOCUMENT && !detection0.ambiguous) detection0.corners?.let {
+                                            io.github.karlagathon.signumpdf.scan.CropCheck.extendPastPrint(upright, uw, uh, it)
+                                        } else null
+                                        if (widened != null && !liveWidenSeen) { liveWidenSeen = true; Diagnostics.mark("LIVE_OUTLINE_PAST_PRINT") }
+                                        if (widened == null) liveWidenSeen = false
+                                        val detection = if (widened != null) detection0.copy(corners = widened) else detection0
                                         val meanLight = detection.meanLuminance ?: gray.indices.step(97)
                                             .map { gray[it] }.average()
                                         val now = android.os.SystemClock.elapsedRealtime()

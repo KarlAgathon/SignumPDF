@@ -86,4 +86,41 @@ class Crop143Test {
         val across = rect(0.30f, 0.30f, 0.80f, 0.90f)
         assertTrue(CropDecision.preferAutoDetect(px, w, h, across, top, uncertain = true))
     }
+
+    /**
+     * Live outline on the VIKING CARE form (owner 16.12.2026): turquoise header on a beige woven sofa; the outline
+     * stopped on the header's print. It must move up to the real top of the paper, and a correct outline stays.
+     */
+    private fun sofaForm(): Pair<IntArray, Pair<Int, Int>> {
+        val fw = 600; val fh = 800
+        fun c(r: Int, g: Int, b: Int) = (0xFF shl 24) or (r shl 16) or (g shl 8) or b
+        val px = IntArray(fw * fh)
+        for (y in 0 until fh) for (x in 0 until fw) {
+            val v = if ((x / 7 + y / 7) % 2 == 0) 12 else -12
+            px[y * fw + x] = c(192 + v, 182 + v, 166 + v)
+        }
+        for (y in (0.30f * fh).toInt() until (0.80f * fh).toInt()) for (x in (0.25f * fw).toInt() until (0.70f * fw).toInt()) {
+            val fy = y.toFloat() / fh; val fx = x.toFloat() / fw
+            px[y * fw + x] = if (fy < 0.42f) {
+                val text = listOf(0.32f, 0.35f, 0.388f).any { r0 -> fy >= r0 && fy < r0 + 0.024f } && (x / 9) % 3 != 0 &&
+                    fx < 0.67f && fx > 0.28f
+                if (text) c(40, 60, 70) else c(175, 215, 222)
+            } else {
+                val rule = fy < 0.65f && ((x - (0.25f * fw).toInt()) % 40 < 2 || y % 25 < 2)
+                if (rule) c(30, 30, 30) else c(245, 245, 245)
+            }
+        }
+        return px to (fw to fh)
+    }
+
+    @Test fun liveOutlineMovesPastTheHeaderToThePaperTop() {
+        val (px, size) = sofaForm(); val (fw, fh) = size
+        val live = floatArrayOf(0.26f, 0.40f, 0.69f, 0.40f, 0.69f, 0.79f, 0.26f, 0.79f)
+        val wide = CropCheck.extendPastPrint(px, fw, fh, live)
+        assertTrue(wide != null)
+        assertTrue("top ${wide!![1]}", wide[1] in 0.29f..0.315f && wide[3] in 0.29f..0.315f)
+        assertTrue(wide[5] == 0.79f && wide[7] == 0.79f)                     // the other sides stay
+        val good = floatArrayOf(0.25f, 0.30f, 0.70f, 0.30f, 0.70f, 0.80f, 0.25f, 0.80f)
+        assertTrue(CropCheck.extendPastPrint(px, fw, fh, good) == null)
+    }
 }

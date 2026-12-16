@@ -1,6 +1,8 @@
 SIGNUM PDF 1.4.3 • build 130
 
 - [FIXED] Scanning with two sheets side by side: the automatic crop now finds the page edges the same way as "Auto-detect edges" – no more crops cutting through both sheets.
+- [FIXED] Forms with a coloured header (e.g. on a sofa or blanket): the camera frame now takes the whole sheet, not only the white part below the header.
+- [FIXED] The automatic crop no longer trims a strip of the page together with the background.
 
 SIGNUM PDF 1.4.2 • build 129
 
