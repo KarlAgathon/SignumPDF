@@ -235,7 +235,9 @@ fun AppRoot() {
     Box(Modifier.fillMaxSize().background(c.background)) {
         when (top) {
             Screen.Home -> {
-                HomeScreen()
+                // 1.4.0 (owner): Back from a tool returns to the same Tools group, not to the Home tiles —
+                // the Home tabs keep their state while another screen is on top
+                tabState.SaveableStateProvider("home") { HomeScreen() }
                 if (Diagnostics.enabled) LaunchedEffect(Unit) { androidx.compose.runtime.withFrameNanos { Diagnostics.firstHomeFrame() } }
             }
             Screen.Tools -> ToolsScreen()

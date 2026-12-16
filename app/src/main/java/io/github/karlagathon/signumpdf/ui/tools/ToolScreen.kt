@@ -140,7 +140,7 @@ fun ToolScreen(kind: ToolKind) {
             when (kind) {
                 ToolKind.MERGE -> SButton(stringResource(R.string.add_pdfs), { pickMany.launch(arrayOf("application/pdf")) }, Modifier.fillMaxWidth())
                 ToolKind.COMPARE -> SButton(stringResource(if (files.isEmpty()) R.string.pick_first else R.string.pick_second), { pickOne.launch(arrayOf("application/pdf")) }, Modifier.fillMaxWidth(), enabled = files.size < 2)
-                else -> SButton(stringResource(R.string.choose_pdf), { pickOne.launch(arrayOf("application/pdf")) }, Modifier.fillMaxWidth())
+                else -> if (files.isEmpty()) SButton(stringResource(R.string.choose_pdf), { pickOne.launch(arrayOf("application/pdf")) }, Modifier.fillMaxWidth(), primary = true)
             }
             // beta.18: picked files as cards — red PDF tile, name, pages, move up / down, red remove
             files.forEachIndexed { i, p ->
@@ -190,45 +190,13 @@ fun ToolScreen(kind: ToolKind) {
                         }
                     }, Modifier.fillMaxWidth(), enabled = files.size >= 2, primary = true)
                 }
-                ToolKind.SPLIT -> if (one != null && !one.encrypted) {
-                    SwitchRow(stringResource(R.string.split_each), null, each) { each = it }
-                    if (!each) { STextField(range, { range = it }, stringResource(R.string.pages_range)); Hint(stringResource(R.string.range_hint)) }
-                    SButton(stringResource(R.string.choose_folder), { tree.launch(null) }, Modifier.fillMaxWidth())
+                // 1.4.0 (owner 15./16.12.2026): Split, Extract and Compress as clear colour cards (mockups v2)
+                ToolKind.SPLIT -> if (one != null && !one.encrypted) androidx.compose.runtime.key(one.file) { SplitV2(one.file, one.name, one.pages) }
+                ToolKind.EXTRACT_PAGES -> if (one != null && !one.encrypted) androidx.compose.runtime.key(one.file) {
+                    ExtractV2(one.file, one.name, one.pages) { out, fileName -> pendingOut = out; save.launch(fileName) }
                 }
-                ToolKind.EXTRACT_PAGES -> if (one != null && !one.encrypted) {
-                    STextField(range, { range = it }, stringResource(R.string.pages_range)); Hint(stringResource(R.string.range_hint))
-                    SButton(stringResource(R.string.extract), {
-                        val g = PdfTools.parseRanges(range, one.pages)?.flatten()?.distinct()
-                        if (g == null) { App.toast(App.str(R.string.bad_range)); return@SButton }
-                        App.launchBusy(App.str(R.string.applying)) {
-                            val out = File(App.appCtx.cacheDir, "tmp/extract_${System.nanoTime()}.pdf")
-                            withContext(Dispatchers.IO) { PdfTools.extract(one.file, out, g) }
-                            pendingOut = out; save.launch(FileIO.baseName(one.name) + "-extract.pdf")
-                        }
-                    }, Modifier.fillMaxWidth())
-                }
-                ToolKind.COMPRESS -> if (one != null && !one.encrypted) {
-                    androidx.compose.runtime.key(one.file) {
-                        TargetSizeControl(one.name, one.file.length()) { directory, limit ->
-                            PdfTools.compressToTarget(one.file, directory, limit)
-                        }
-                    }
-                    listOf(CompressLevel.LOSSLESS to R.string.compress_lossless, CompressLevel.BALANCED to R.string.compress_balanced, CompressLevel.STRONG to R.string.compress_strong).forEach { (l, t) ->
-                        SButton(stringResource(t), { level = l }, Modifier.fillMaxWidth().padding(vertical = 3.dp), selected = level == l)
-                    }
-                    Hint(stringResource(R.string.compress_hint))
-                    SButton(stringResource(R.string.start), {
-                        App.launchBusy(App.str(R.string.compressing)) {
-                            val out = File(App.appCtx.cacheDir, "tmp/compressed_${System.nanoTime()}.pdf")
-                            val n = withContext(Dispatchers.IO) { PdfTools.compress(one.file, out, level) }
-                            val before = one.file.length(); val after = out.length()
-                            if (after >= before) { result = App.str(R.string.compress_no_gain, FileIO.human(before), FileIO.human(after)); out.delete() }
-                            else {
-                                result = App.str(R.string.compress_result, FileIO.human(before), FileIO.human(after), n)
-                                pendingOut = out; save.launch(FileIO.baseName(one.name) + "-compressed.pdf")
-                            }
-                        }
-                    }, Modifier.fillMaxWidth())
+                ToolKind.COMPRESS -> if (one != null && !one.encrypted) androidx.compose.runtime.key(one.file) {
+                    CompressV2(one.file, one.name) { out, fileName -> pendingOut = out; save.launch(fileName) }
                 }
                 ToolKind.PROTECT -> if (one != null) {
                     if (one.encrypted) Text(stringResource(R.string.already_protected), color = c.error)

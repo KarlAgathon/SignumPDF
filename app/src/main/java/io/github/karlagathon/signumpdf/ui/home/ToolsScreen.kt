@@ -131,7 +131,7 @@ fun ToolsBody(embedded: Boolean, initialQuery: String = "") {
     val c = LocalSignum.current
     val searchFocus = remember { FocusRequester() }
     var query by remember(initialQuery) { mutableStateOf(initialQuery) }
-    var cat by remember { mutableStateOf(0) }
+    var cat by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(0) }
     var after by remember { mutableStateOf<(android.net.Uri) -> Unit>({}) }
     val pick = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { it?.let(after) }
     fun withPdf(block: (android.net.Uri) -> Unit) { after = block; pick.launch(arrayOf("application/pdf")) }
