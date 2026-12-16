@@ -338,7 +338,16 @@ object ScanEnhance {
         val corrected = apply(sample, width, height, ScanFilter.SHADOW_FREE)
         ScanLooks.preserveColourInk(corrected, sample)
         // 1.4.0 (owner 16.12.2026 09:11): blue pen keeps the page in colour; the shadow is removed by the colour look itself
-        if (isColorful(corrected) || hasPrintedColour(sample) || hasColouredInk(sample)) {
+        // 1.4.3 (user, notarised power of attorney 16.12.2026): a thin blue signature almost vanishes in the 240 px
+        // sample, so the ink is also looked for in a denser one (~720 px) before the page is called black and white
+        val denseInk by lazy {
+            val st2 = ((max(w, h) + 719) / 720).coerceAtLeast(1)
+            if (st2 >= stride) false else {
+                val w2 = (w + st2 - 1) / st2; val h2 = (h + st2 - 1) / st2
+                hasColouredInk(IntArray(w2 * h2) { i -> px[(i / w2) * st2 * w + (i % w2) * st2] })
+            }
+        }
+        if (isColorful(corrected) || hasPrintedColour(sample) || hasColouredInk(sample) || denseInk) {
             val saturatedArea = sample.count { pixel ->
                 val r = pixel ushr 16 and 255
                 val g = pixel ushr 8 and 255

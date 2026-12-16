@@ -336,7 +336,7 @@ private fun finishInBackground(source: File, kind: ScanKind, live: FloatArray, l
         val flat = Perspective.warp(small, crop)
         try {
             val px = IntArray(flat.width * flat.height).also { flat.getPixels(it, 0, flat.width, 0, 0, flat.width, flat.height) }
-            val colour = io.github.karlagathon.signumpdf.scan.ScanEnhance.hasPrintedColour(px)
+            val colour = (io.github.karlagathon.signumpdf.scan.ScanEnhance.hasPrintedColour(px) || io.github.karlagathon.signumpdf.scan.ScanEnhance.hasColouredInk(px))
             Diagnostics.scanEvent(if (colour) Diagnostics.ScanEvent.LOOK_COLOUR_KEPT else Diagnostics.ScanEvent.LOOK_BW)
             return Triple(crop, if (colour) ScanFilter.DOCUMENT_COLOR else startFilter, uncertain)
         } finally { if (flat !== small) flat.recycle() }
@@ -1195,7 +1195,7 @@ fun ScanScreen() {
                                 val flat = Perspective.warp(small, refined)
                                 try {
                                     val px = IntArray(flat.width * flat.height).also { flat.getPixels(it, 0, flat.width, 0, 0, flat.width, flat.height) }
-                                    io.github.karlagathon.signumpdf.scan.ScanEnhance.hasPrintedColour(px)
+                                    (io.github.karlagathon.signumpdf.scan.ScanEnhance.hasPrintedColour(px) || io.github.karlagathon.signumpdf.scan.ScanEnhance.hasColouredInk(px))
                                 } finally { if (flat !== small) flat.recycle(); small.recycle() }
                             }.getOrDefault(false)) ScanFilter.DOCUMENT_COLOR else captureFilter
                         if (bwStart) Diagnostics.scanEvent(if (look == ScanFilter.DOCUMENT_COLOR) Diagnostics.ScanEvent.LOOK_COLOUR_KEPT else Diagnostics.ScanEvent.LOOK_BW)
