@@ -3,6 +3,9 @@ SIGNUM PDF 1.4.3 • build 130
 - [FIXED] Scanning with two sheets side by side: the automatic crop now finds the page edges the same way as "Auto-detect edges" – no more crops cutting through both sheets.
 - [FIXED] Forms with a coloured header (e.g. on a sofa or blanket): the camera frame now takes the whole sheet, not only the white part below the header.
 - [FIXED] The automatic crop no longer trims a strip of the page together with the background.
+- [FIXED] On a woven sofa or blanket the automatic crop now finds the same page edges as "Auto-detect edges".
+- [FIXED] A tap beside your text only saves it – no new empty text box opens by itself; tap Text again for a new one.
+- [FIXED] Tapping a text shows the move pad at once; hidden, it waits on its own tab on the left.
 
 SIGNUM PDF 1.4.2 • build 129
 

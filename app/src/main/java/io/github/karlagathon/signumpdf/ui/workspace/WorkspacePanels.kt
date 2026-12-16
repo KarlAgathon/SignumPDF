@@ -79,8 +79,9 @@ internal fun BoxScope.WorkspaceFloatingPanels(st: WsState, maxH: Dp, h: PanelHoo
     // precision D-pad for the selected object or form field; 1.4.0 item 24: opens by itself for a text box,
     // hides to its own left tab (lower than the menu's tab) and never covers the text menu
     val selO = st.selectedOverlay()
-    // owner 16.12.2026: while the user keeps the menu hidden, the pad does not show by itself either
-    val autoPad = selO != null && selO.kind == OverlayKind.TEXT && st.newTextDraft == null && !st.paletteCollapsed && !st.objectMenuClosed
+    // 1.4.3 (owner 16.12.2026): one tap on a text shows the pad at once, whatever the menu does; hidden, it waits
+    // on its own left tab (✥), never merged with the menu's tab
+    val autoPad = selO != null && selO.kind == OverlayKind.TEXT && st.newTextDraft == null
     val padFor = when {
         st.formEditMode && st.formSel != null && st.precisionOpen -> "field"
         selO != null && selO.kind != OverlayKind.REDACT && st.newTextDraft == null && (st.precisionOpen || autoPad) -> "object"

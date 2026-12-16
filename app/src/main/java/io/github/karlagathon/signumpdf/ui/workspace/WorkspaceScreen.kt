@@ -682,7 +682,9 @@ fun WorkspaceScreen(scr: Screen.Workspace, st: WsState) {
                 rotation = existing.rotation))
             st.selected = id
             cancelNewText()
-            if (st.textChain) st.newTextStyle = st2
+            // 1.4.3 (owner 16.12.2026): the tap beside the text only saves it — no new empty box; a new text only
+            // when the user picks Text again
+            st.textChain = false; st.newTextStyle = null; if (st.tool == Tool.TEXT) st.tool = Tool.SELECT
             scope.launch {
                 val supported = withContext(Dispatchers.IO) { PdfEngine.supportsDocumentText(draft.text, st2.familyId, st2.bold, st2.italic) }
                 if (!supported) App.toast(App.str(R.string.text_font_missing_glyph))
@@ -717,7 +719,8 @@ fun WorkspaceScreen(scr: Screen.Workspace, st: WsState) {
                 // 1.4.0: a tap beside the text saves it and leaves it selected — move, size and turn work at once
                 st.keepMenuFor = draft.id
                 st.selected = draft.id
-                if (st.textChain) st.newTextStyle = style
+                // 1.4.3 (owner 16.12.2026): saving never opens a new empty box — the text stays selected to move
+                st.textChain = false; st.newTextStyle = null; if (st.tool == Tool.TEXT) st.tool = Tool.SELECT
                 textKeyboard?.hide()
             }
         }
@@ -899,8 +902,9 @@ fun WorkspaceScreen(scr: Screen.Workspace, st: WsState) {
                         st.selected = hit.id; return
                     }
                     // Text tool still chosen (Uredi v2): this tap only ends the selection, the next one starts a new text
+                    // 1.4.3 (owner 16.12.2026): a tap on an empty spot never starts a new text by itself
                     if (st.textChain && st.selected != null) {
-                        st.selected = null; st.newTextStyle = NewTextStyle.remembered(io.github.karlagathon.signumpdf.pdf.DocumentFonts.DEFAULT_ID); return
+                        st.selected = null; st.textChain = false; st.newTextStyle = null; if (st.tool == Tool.TEXT) st.tool = Tool.SELECT; return
                     }
                     st.selected = null
                     // a plain tap follows links, or picks an object that is already in the PDF (old signature, drawing,
