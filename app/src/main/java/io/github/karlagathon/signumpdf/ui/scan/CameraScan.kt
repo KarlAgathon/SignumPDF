@@ -649,7 +649,9 @@ internal fun CameraScan(
                                         val meanLight = detection.meanLuminance ?: gray.indices.step(97)
                                             .map { gray[it] }.average()
                                         val now = android.os.SystemClock.elapsedRealtime()
-                                        val scene = detection.scene
+                                        // 1.4.0: paper compares the text density per area (steady under hand shake); ID cards unchanged
+                                        val scene = if (frameKind.idDocument) detection.scene else
+                                            detection.corners?.takeIf { it.size == 8 }?.let { OpenCvScanner.layoutOf(gray, uw, uh, it) } ?: detection.scene
                                         ContextCompat.getMainExecutor(vc).execute {
                                             if (!attached.get() || frameKind != kindNow.value ||
                                                 !owner.lifecycle.currentState.isAtLeast(androidx.lifecycle.Lifecycle.State.STARTED)) return@execute

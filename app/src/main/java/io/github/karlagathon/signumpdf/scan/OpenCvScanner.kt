@@ -48,6 +48,31 @@ internal object OpenCvScanner {
         return out
     }
 
+    /**
+     * 1.4.0 (owner 16.12.2026: "first page instant, the second one it keeps searching"): paper pages only. [sceneOf] reads
+     * one 5 x 5 pixel spot per cell; on a text page that spot lands on a letter or between lines depending on 1 px of
+     * hand shake, so two frames of the SAME new page differed almost as much as two different pages and the page-turn
+     * counter kept starting over. Here every cell is the average of 8 x 8 points spread over the whole cell (the text
+     * density of that area), which stays put while the hand shakes. ID cards keep [sceneOf] unchanged.
+     */
+    fun layoutOf(gray: IntArray, w: Int, h: Int, q: FloatArray): IntArray {
+        val out = IntArray(192)
+        for (j in 0 until 16) for (i in 0 until 12) {
+            var sum = 0
+            for (sy in 0 until 8) for (sx in 0 until 8) {
+                val u = (i + (sx + .5f) / 8f) / 12f; val v = (j + (sy + .5f) / 8f) / 16f
+                val x = (1 - v) * ((1 - u) * q[0] + u * q[2]) + v * ((1 - u) * q[6] + u * q[4])
+                val y = (1 - v) * ((1 - u) * q[1] + u * q[3]) + v * ((1 - u) * q[7] + u * q[5])
+                val px = (x * (w - 1)).roundToInt().coerceIn(0, w - 1); val py = (y * (h - 1)).roundToInt().coerceIn(0, h - 1)
+                sum += gray[py * w + px]
+            }
+            out[j * 12 + i] = sum / 64
+        }
+        val mean = out.average().roundToInt()
+        for (k in out.indices) out[k] -= mean
+        return out
+    }
+
     data class Detection(val corners: FloatArray?, val quality: Quality, val scene: IntArray?,
                          /** another, clearly different page boundary scored almost as well (stacked sheets) */
                          val ambiguous: Boolean = false,

@@ -12,6 +12,9 @@ internal class PageTurnCapture {
     private var movingFrames = 0
     private var candidate: IntArray? = null
     private var acceptedCorners: FloatArray? = null
+    /** 1.4.0, paper only: how much two frames of one unchanged page differ here (hand shake, light), per cell */
+    private var lastScene: IntArray? = null
+    private var noise = 0.0
     var nextPageInView = false
         private set
     /** beta.20: every page taken in this session, to say "already scanned" when one comes back */
@@ -64,19 +67,34 @@ internal class PageTurnCapture {
             // Moving onto an adjacent sheet is supporting evidence. The rectified content
             // still has to change, so recentering the same sheet cannot arm the shutter.
             val neighbouringPage = reframed && changed * 32 >= scene.size && difference > scene.size * 1.25
-            nextPageInView = (clearlyDifferent || similarNewPage || neighbouringPage || layoutDifferent) && duplicateOf == 0
+            // 1.4.0 (owner 16.12.2026: "the first page instantly, the second it keeps searching"): the limits follow the
+            // measured frame-to-frame noise of this scene instead of fixed numbers
+            val prior = lastScene
+            lastScene = scene.copyOf()
+            if (prior != null && prior.size == scene.size) {
+                val step = scene.indices.sumOf { abs(scene[it] - prior[it]) }.toDouble() / scene.size
+                if (step < 8.0) noise = if (noise <= 0.0) step else noise * 0.8 + step * 0.2
+            }
+            val meanDiff = difference.toDouble() / scene.size
+            val areasChanged = scene.indices.count { abs(scene[it] - previous[it]) > 10 }
+            val adaptiveNew = meanDiff > maxOf(3.0, noise * 2.5) && areasChanged * 32 >= scene.size
+            val strongNew = adaptiveNew && meanDiff > maxOf(6.0, noise * 4.0)
+            nextPageInView = (clearlyDifferent || similarNewPage || neighbouringPage || layoutDifferent || adaptiveNew) && duplicateOf == 0
             val earlier = candidate
             // 1.4.0 (Leo's report: page 2 waited 10–33 s): a new page is counted while the hand settles too (not only on
-            // fully stable frames), and a candidate stays "the same page" within a looser margin
+            // fully stable frames); a frame belongs to the same new page when it is closer to it than to the old page, or
+            // differs from it only by this scene's noise
             if ((clearlyDifferent && duplicateOf == 0) || nextPageInView) {
-                val consistent = earlier != null && scene.indices.sumOf { abs(scene[it] - earlier[it]) } < difference
+                val toCandidate = earlier?.let { e -> scene.indices.sumOf { abs(scene[it] - e[it]) } }
+                val consistent = toCandidate != null && toCandidate < difference &&
+                    (toCandidate * 2 < difference || toCandidate <= scene.size * maxOf(2.0, noise * 1.5))
                 if (!consistent) candidate = scene.copyOf()
                 differentFrames = if (consistent) (differentFrames + 1).coerceAtMost(6) else 1
             } else if (!nextPageInView) {
                 candidate = null
                 differentFrames = 0
             }
-            return stable && differentFrames >= (if (clearlyDifferent || layoutDifferent) 3 else 6)
+            return stable && differentFrames >= (if (clearlyDifferent || layoutDifferent || strongNew) 3 else 6)
         }
         // ID cards (front -> back) use this path: unchanged since 1.3.7 — owner 16.12.2026: "do not break ID scanning"
         differentFrames = if (clearlyDifferent || (movingFrames >= 3 && similarNewPage)) differentFrames + 1 else 0
@@ -93,6 +111,7 @@ internal class PageTurnCapture {
     fun retry() {
         accepted = null
         acceptedCorners = null
+        lastScene = null
         nextPageInView = false
         absentFrames = 0
         clearedView = false
