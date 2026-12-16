@@ -737,8 +737,10 @@ object ScanLooks {
                 if (l >= 0.88f && chroma < 0.045f) { px[i] = -1; continue }
                 val target = if (l >= 0.90f) l + (1f - l) * 0.6f else (l / 0.90f).pow(1.35f) * 0.90f
                 val k = if (l > 0.001f) target / l else 0f
-                // 1.4.0: thin coloured pen strokes (blue ballpoint signature) keep a clearly visible colour
-                val (r, g, b) = sat(r0 * k, g0 * k, b0 * k, if (chroma >= 0.10f && l < 0.80f) 1.30f else 1.08f)
+                // 1.4.0: a thin blue/violet ballpoint stroke keeps a clearly visible colour; every other colour (red stamp,
+                // logos, photos) keeps the usual gentle 1.08 so the page does not look over-coloured
+                val blueInk = chroma >= 0.10f && l < 0.80f && b0 > r0 && b0 > g0
+                val (r, g, b) = sat(r0 * k, g0 * k, b0 * k, if (blueInk) 1.20f else 1.08f)
                 px[i] = pack(r, g, b)
             }
             ScanFilter.HIGH_CONTRAST -> for (i in px.indices) {

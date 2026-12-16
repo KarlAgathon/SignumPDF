@@ -20,4 +20,21 @@ class PageTurn140Test {
         while (frames < 10 && !gate.canCapture(shaky(page2, 4), true, stationaryChanges = true)) frames++
         assertTrue("second page taken after $frames frames", frames < 8)
     }
+
+    /** owner check 16.12.2026: at least 20 different pages in a row, each taken once, none twice */
+    @Test fun twentyFivePagesInARowEachTakenOnce() {
+        val gate = PageTurnCapture()
+        var page = IntArray(192) { (it * 37 % 23) - 11 }
+        gate.captured(page)
+        repeat(25) { n ->
+            repeat(20) { assertFalse("page ${n + 1} taken twice", gate.canCapture(shaky(page, 3), true, stationaryChanges = true)) }
+            repeat(4) { assertFalse(gate.canCapture(null, false, stationaryChanges = true)) }   // the hand turns the page
+            val next = IntArray(192) { i -> ((i * (n + 41) + n * 17) % 29) - 14 }
+            var frames = 0
+            while (frames < 12 && !gate.canCapture(shaky(next, 3), true, stationaryChanges = true)) frames++
+            assertTrue("page ${n + 2} waited $frames frames", frames < 8)
+            gate.captured(next)
+            page = next
+        }
+    }
 }
