@@ -287,6 +287,8 @@ class WsState(val s: DocumentSession, initialMode: WsMode) {
     var padHidden by mutableStateOf(false)
     /** where the object was when the pad first moved it (Vrati) */
     var padStart by mutableStateOf<Overlay?>(null)
+    /** where the user dragged the pad (pixels from its home at the bottom right) */
+    var padOffset by mutableStateOf(androidx.compose.ui.geometry.Offset.Zero)
     /** explicit "Select object": a tap on an added text selects it instead of editing (item 20) */
     var selectObjects by mutableStateOf(false)
     var pendingField by mutableStateOf<io.github.karlagathon.signumpdf.pdf.PdfTools.NewField?>(null)

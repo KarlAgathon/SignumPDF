@@ -20,6 +20,7 @@ import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.automirrored.outlined.ArrowForward
 import androidx.compose.material.icons.outlined.CenterFocusStrong
 import androidx.compose.material.icons.outlined.ChevronLeft
+import androidx.compose.material.icons.outlined.DragIndicator
 import androidx.compose.material.icons.outlined.KeyboardArrowDown
 import androidx.compose.material.icons.outlined.KeyboardArrowUp
 import androidx.compose.material.icons.outlined.RotateLeft
@@ -72,31 +73,35 @@ internal fun MovePad(
     stepMm: Float, onStepMm: (Float) -> Unit, offsetMm: Pair<Float, Float>, rotate: Boolean,
     onMove: (Float, Float) -> Unit, onRotate: (Float) -> Unit, onRelease: () -> Unit,
     onUndo: () -> Unit, onCenter: () -> Unit, onHide: () -> Unit,
+    /** 1.4.0 (owner 16.12.2026): the pad itself can be dragged by its title bar */
+    onDragPad: (Offset) -> Unit = {},
 ) {
     val c = LocalSignum.current
     val step = rememberUpdatedState(stepMm)
     val move = rememberUpdatedState(onMove)
     val release = rememberUpdatedState(onRelease)
     val scope = rememberCoroutineScope()
-    Column(Modifier.width(212.dp).clip(RoundedCornerShape(22.dp))
+    Column(Modifier.width(190.dp).clip(RoundedCornerShape(22.dp))
         .background(Brush.verticalGradient(listOf(c.surface2, c.surface))).border(1.5.dp, V2.Gold.copy(alpha = .7f), RoundedCornerShape(22.dp))
         .padding(10.dp).testTag("move_pad"), horizontalAlignment = Alignment.CenterHorizontally) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Text("✥  " + stringResource(R.string.dp_move), color = V2.Gold, fontWeight = FontWeight.Bold, fontSize = 14.sp, modifier = Modifier.weight(1f))
+        Row(Modifier.pointerInput(Unit) { detectDragGestures { change, d -> change.consume(); onDragPad(d) } }.testTag("move_pad_drag"),
+            verticalAlignment = Alignment.CenterVertically) {
+            Icon(Icons.Outlined.DragIndicator, null, tint = c.text2, modifier = Modifier.size(20.dp))
+            Text("✥ " + stringResource(R.string.dp_move), color = V2.Gold, fontWeight = FontWeight.Bold, fontSize = 14.sp, modifier = Modifier.weight(1f))
             Box(Modifier.size(34.dp).clip(CircleShape).clickable(onClick = onHide).testTag("move_pad_hide"), contentAlignment = Alignment.Center) {
                 Icon(Icons.Outlined.ChevronLeft, stringResource(R.string.sr_hide), tint = c.text2)
             }
         }
         // arrows around the analog knob
-        Box(Modifier.size(150.dp), contentAlignment = Alignment.Center) {
+        Box(Modifier.size(128.dp), contentAlignment = Alignment.Center) {
             PadKey(Icons.Outlined.KeyboardArrowUp, stringResource(R.string.move_up), Modifier.align(Alignment.TopCenter), { onMove(0f, -step.value) }, onRelease, "pad_up")
             PadKey(Icons.Outlined.KeyboardArrowDown, stringResource(R.string.move_down), Modifier.align(Alignment.BottomCenter), { onMove(0f, step.value) }, onRelease, "pad_down")
             PadKey(Icons.AutoMirrored.Outlined.ArrowBack, stringResource(R.string.move_left), Modifier.align(Alignment.CenterStart), { onMove(-step.value, 0f) }, onRelease, "pad_left")
             PadKey(Icons.AutoMirrored.Outlined.ArrowForward, stringResource(R.string.move_right), Modifier.align(Alignment.CenterEnd), { onMove(step.value, 0f) }, onRelease, "pad_right")
             // the knob: drag it, the object glides; further out = faster; let go = it springs back
             var knob by remember { mutableStateOf(Offset.Zero) }
-            val radius = with(LocalDensity.current) { 26.dp.toPx() }
-            Box(Modifier.size(64.dp).clip(CircleShape).background(V2.Gold.copy(alpha = .12f)).border(1.dp, V2.Gold.copy(alpha = .4f), CircleShape)
+            val radius = with(LocalDensity.current) { 22.dp.toPx() }
+            Box(Modifier.size(54.dp).clip(CircleShape).background(V2.Gold.copy(alpha = .12f)).border(1.dp, V2.Gold.copy(alpha = .4f), CircleShape)
                 .pointerInput(Unit) {
                     var job: Job? = null
                     detectDragGestures(
@@ -118,7 +123,7 @@ internal fun MovePad(
                         knob = if (len > radius) n * (radius / len) else n
                     }
                 }.testTag("pad_knob"), contentAlignment = Alignment.Center) {
-                Box(Modifier.offset { IntOffset(knob.x.roundToInt(), knob.y.roundToInt()) }.size(34.dp).clip(CircleShape)
+                Box(Modifier.offset { IntOffset(knob.x.roundToInt(), knob.y.roundToInt()) }.size(30.dp).clip(CircleShape)
                     .background(Brush.radialGradient(listOf(Color(0xFFF3DDA5), V2.Gold))))
             }
         }
@@ -134,14 +139,23 @@ internal fun MovePad(
                 }
             }
         }
-        Row(Modifier.padding(top = 6.dp), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-            SmallAct(Icons.Outlined.Undo, stringResource(R.string.dp_undo), Modifier.weight(1f), onUndo)
-            SmallAct(Icons.Outlined.CenterFocusStrong, stringResource(R.string.dp_center), Modifier.weight(1f), onCenter)
+        Row(Modifier.padding(top = 6.dp), horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
+            SmallIcon(Icons.Outlined.Undo, stringResource(R.string.dp_undo), onUndo)
+            SmallIcon(Icons.Outlined.CenterFocusStrong, stringResource(R.string.dp_center), onCenter)
+            if (rotate) {
+                PadKey(Icons.Outlined.RotateLeft, stringResource(R.string.rotate_left_1), Modifier, { onRotate(-1f) }, onRelease)
+                PadKey(Icons.Outlined.RotateRight, stringResource(R.string.rotate_right_1), Modifier, { onRotate(1f) }, onRelease)
+            }
         }
-        if (rotate) Row(Modifier.padding(top = 4.dp), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-            PadKey(Icons.Outlined.RotateLeft, stringResource(R.string.rotate_left_1), Modifier, { onRotate(-1f) }, onRelease)
-            PadKey(Icons.Outlined.RotateRight, stringResource(R.string.rotate_right_1), Modifier, { onRotate(1f) }, onRelease)
-        }
+    }
+}
+
+@Composable
+private fun SmallIcon(icon: ImageVector, label: String, onClick: () -> Unit) {
+    val c = LocalSignum.current
+    Box(Modifier.size(40.dp).clip(CircleShape).background(c.surface2).clickable(onClick = onClick)
+        .semantics { contentDescription = label; role = Role.Button }, contentAlignment = Alignment.Center) {
+        Icon(icon, null, tint = V2.Gold, modifier = Modifier.size(20.dp))
     }
 }
 
@@ -161,7 +175,7 @@ private fun PadKey(icon: ImageVector, label: String, modifier: Modifier, onStep:
     val scope = rememberCoroutineScope()
     val stepNow = rememberUpdatedState(onStep)
     val releaseNow = rememberUpdatedState(onRelease)
-    Box(modifier.size(44.dp).clip(CircleShape).background(c.surface2)
+    Box(modifier.size(40.dp).clip(CircleShape).background(c.surface2)
         .semantics { contentDescription = label; role = Role.Button }
         .pointerInput(Unit) {
             detectTapGestures(onPress = {

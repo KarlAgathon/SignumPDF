@@ -1,5 +1,7 @@
 package io.github.karlagathon.signumpdf.ui.workspace
 
+import androidx.compose.foundation.layout.offset
+import kotlin.math.roundToInt
 import androidx.compose.foundation.layout.Box
 import androidx.compose.material.icons.outlined.AutoAwesome
 import androidx.compose.foundation.layout.BoxScope
@@ -88,9 +90,15 @@ internal fun BoxScope.WorkspaceFloatingPanels(st: WsState, maxH: Dp, h: PanelHoo
         val density = androidx.compose.ui.platform.LocalDensity.current
         val hPx = with(density) { maxH.toPx() }
         val tabH = with(density) { 90.dp.toPx() }
-        MkHiddenTab("move_pad_restore", glyph = "✥", top = hPx * 0.80f - tabH / 2, minY = with(density) { 12.dp.toPx() },
+        MkHiddenTab("move_pad_restore", glyph = "✥", top = hPx * 0.86f - tabH / 2, minY = with(density) { 12.dp.toPx() },
             maxY = hPx - tabH - with(density) { 12.dp.toPx() }) { st.padHidden = false }
-    } else if (padFor != null) Box(Modifier.align(Alignment.BottomStart).padding(12.dp)) {
+    } else if (padFor != null) {
+        val density = androidx.compose.ui.platform.LocalDensity.current
+        val screenW = androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp.dp
+        val padRoomX = with(density) { (screenW - 214.dp).coerceAtLeast(0.dp).toPx() }
+        val padRoomY = with(density) { (maxH - 400.dp).coerceAtLeast(0.dp).toPx() }
+        Box(Modifier.align(Alignment.BottomEnd).padding(12.dp)
+        .offset { androidx.compose.ui.unit.IntOffset(st.padOffset.x.roundToInt(), st.padOffset.y.roundToInt()) }) {
         val cur = st.live?.takeIf { it.id == selO?.id } ?: selO
         val start = st.padStart
         val off = if (padFor == "object" && cur != null && start != null)
@@ -108,7 +116,13 @@ internal fun BoxScope.WorkspaceFloatingPanels(st: WsState, maxH: Dp, h: PanelHoo
             onUndo = { st.padStart?.let { o -> st.live = o; st.update(o) } },
             onCenter = { st.selectedOverlay()?.let { o -> s.geoms.getOrNull(o.page)?.let { g ->
                 val c = PageBounds.nudge(o, (g.width / 2 - o.cx) / PageBounds.mmToPt(1f), 0f, g); st.live = c; st.update(c) } } },
-            onHide = { st.padHidden = true })
+            onHide = { st.padHidden = true },
+            onDragPad = { d ->
+                // stays on screen: at most to the left edge / top, never past the bottom right home
+                val n = st.padOffset + d
+                st.padOffset = androidx.compose.ui.geometry.Offset(n.x.coerceIn(-padRoomX, 0f), n.y.coerceIn(-padRoomY, 0f))
+            })
+    }
     }
 }
 
