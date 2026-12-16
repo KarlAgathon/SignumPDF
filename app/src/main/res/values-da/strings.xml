@@ -2134,4 +2134,20 @@
     <string name="sr_font">Skrift</string>
     <string name="sr_keep_on">Hold skærmen tændt</string>
     <string name="sr_page_of">Side %1$d af %2$d</string>
+    <string name="b2_step1">Tilføj PDF’er</string>
+    <string name="b2_step2">Hvad skal der ske</string>
+    <string name="b2_step3">Hvor skal de gemmes</string>
+    <string name="b2_d_compress">Mindre filer, samme udseende</string>
+    <string name="b2_d_protect">Samme adgangskode på hver PDF</string>
+    <string name="b2_d_ocr">Scanninger bliver søgbar tekst</string>
+    <string name="b2_d_numbers">Nummer nederst i midten på hver side</string>
+    <string name="b2_d_watermark">Samme tekst hen over hver side</string>
+    <string name="b2_d_clean">Fjerner skjulte data og scripts</string>
+    <string name="b2_folder">Vælg en mappe</string>
+    <string name="b2_folder_note">De nye filer lægges i den mappe, du vælger. Originalerne forbliver uændrede.</string>
+    <string name="b2_go">%1$s · %2$d PDF’er</string>
+    <string name="b2_done_n">Færdige: %d</string>
+    <string name="b2_failed_n">Fejl: %d</string>
+    <string name="b2_retry">Prøv igen</string>
+    <string name="b2_share_all">Del alle</string>
 </resources>

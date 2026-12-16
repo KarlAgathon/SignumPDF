@@ -2134,4 +2134,20 @@
     <string name="sr_font">Yazı tipi</string>
     <string name="sr_keep_on">Ekran açık kalsın</string>
     <string name="sr_page_of">Sayfa %1$d / %2$d</string>
+    <string name="b2_step1">PDF ekle</string>
+    <string name="b2_step2">Ne yapılsın</string>
+    <string name="b2_step3">Nereye kaydedilsin</string>
+    <string name="b2_d_compress">Daha küçük dosya, aynı görünüm</string>
+    <string name="b2_d_protect">Her PDF’ye aynı parola</string>
+    <string name="b2_d_ocr">Taramalar aranabilir metne dönüşür</string>
+    <string name="b2_d_numbers">Her sayfanın alt ortasına numara</string>
+    <string name="b2_d_watermark">Her sayfada aynı metin</string>
+    <string name="b2_d_clean">Gizli verileri ve betikleri kaldırır</string>
+    <string name="b2_folder">Klasör seç</string>
+    <string name="b2_folder_note">Yeni dosyalar seçtiğiniz klasöre gider. Özgün dosyalar değişmez.</string>
+    <string name="b2_go">%1$s · %2$d PDF</string>
+    <string name="b2_done_n">Tamam: %d</string>
+    <string name="b2_failed_n">Hata: %d</string>
+    <string name="b2_retry">Yeniden dene</string>
+    <string name="b2_share_all">Tümünü paylaş</string>
 </resources>

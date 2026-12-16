@@ -2134,4 +2134,20 @@
     <string name="sr_font">Police</string>
     <string name="sr_keep_on">Garder l’écran allumé</string>
     <string name="sr_page_of">Page %1$d sur %2$d</string>
+    <string name="b2_step1">Ajouter des PDF</string>
+    <string name="b2_step2">Que faire</string>
+    <string name="b2_step3">Où enregistrer</string>
+    <string name="b2_d_compress">Fichiers plus petits, même aspect</string>
+    <string name="b2_d_protect">Le même mot de passe sur chaque PDF</string>
+    <string name="b2_d_ocr">Les scans deviennent du texte consultable</string>
+    <string name="b2_d_numbers">Numéro en bas au centre de chaque page</string>
+    <string name="b2_d_watermark">Le même texte sur chaque page</string>
+    <string name="b2_d_clean">Supprime données cachées et scripts</string>
+    <string name="b2_folder">Choisir un dossier</string>
+    <string name="b2_folder_note">Les nouveaux fichiers vont dans le dossier choisi. Les originaux restent intacts.</string>
+    <string name="b2_go">%1$s · %2$d PDF</string>
+    <string name="b2_done_n">Terminés : %d</string>
+    <string name="b2_failed_n">Échecs : %d</string>
+    <string name="b2_retry">Réessayer</string>
+    <string name="b2_share_all">Tout partager</string>
 </resources>

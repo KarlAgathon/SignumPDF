@@ -2134,4 +2134,20 @@
     <string name="sr_font">Typsnitt</string>
     <string name="sr_keep_on">Håll skärmen på</string>
     <string name="sr_page_of">Sida %1$d av %2$d</string>
+    <string name="b2_step1">Lägg till PDF:er</string>
+    <string name="b2_step2">Vad ska göras</string>
+    <string name="b2_step3">Var ska de sparas</string>
+    <string name="b2_d_compress">Mindre filer, samma utseende</string>
+    <string name="b2_d_protect">Samma lösenord på varje PDF</string>
+    <string name="b2_d_ocr">Skanningar blir sökbar text</string>
+    <string name="b2_d_numbers">Nummer nere i mitten på varje sida</string>
+    <string name="b2_d_watermark">Samma text över varje sida</string>
+    <string name="b2_d_clean">Tar bort dolda data och skript</string>
+    <string name="b2_folder">Välj en mapp</string>
+    <string name="b2_folder_note">De nya filerna hamnar i mappen du väljer. Originalen förblir oförändrade.</string>
+    <string name="b2_go">%1$s · %2$d PDF:er</string>
+    <string name="b2_done_n">Klara: %d</string>
+    <string name="b2_failed_n">Misslyckade: %d</string>
+    <string name="b2_retry">Försök igen</string>
+    <string name="b2_share_all">Dela alla</string>
 </resources>

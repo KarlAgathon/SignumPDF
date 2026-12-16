@@ -2134,4 +2134,20 @@
     <string name="sr_font">Carattere</string>
     <string name="sr_keep_on">Schermo sempre acceso</string>
     <string name="sr_page_of">Pag. %1$d di %2$d</string>
+    <string name="b2_step1">Aggiungi PDF</string>
+    <string name="b2_step2">Cosa fare</string>
+    <string name="b2_step3">Dove salvare</string>
+    <string name="b2_d_compress">File più piccoli, stesso aspetto</string>
+    <string name="b2_d_protect">La stessa password su ogni PDF</string>
+    <string name="b2_d_ocr">Le scansioni diventano testo ricercabile</string>
+    <string name="b2_d_numbers">Numero in basso al centro di ogni pagina</string>
+    <string name="b2_d_watermark">Lo stesso testo su ogni pagina</string>
+    <string name="b2_d_clean">Rimuove dati nascosti e script</string>
+    <string name="b2_folder">Scegli una cartella</string>
+    <string name="b2_folder_note">I nuovi file vanno nella cartella scelta. Gli originali restano invariati.</string>
+    <string name="b2_go">%1$s · %2$d PDF</string>
+    <string name="b2_done_n">Completati: %d</string>
+    <string name="b2_failed_n">Errori: %d</string>
+    <string name="b2_retry">Riprova</string>
+    <string name="b2_share_all">Condividi tutti</string>
 </resources>

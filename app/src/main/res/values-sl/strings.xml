@@ -2134,4 +2134,20 @@
     <string name="sr_font">Pisava</string>
     <string name="sr_keep_on">Zaslon ostane prižgan</string>
     <string name="sr_page_of">Str. %1$d od %2$d</string>
+    <string name="b2_step1">Dodaj PDF-je</string>
+    <string name="b2_step2">Kaj narediti</string>
+    <string name="b2_step3">Kam shraniti</string>
+    <string name="b2_d_compress">Manjše datoteke, enak videz</string>
+    <string name="b2_d_protect">Isto geslo za vsak PDF</string>
+    <string name="b2_d_ocr">Skeni postanejo iskalno besedilo</string>
+    <string name="b2_d_numbers">Številka spodaj na sredini vsake strani</string>
+    <string name="b2_d_watermark">Isto besedilo čez vsako stran</string>
+    <string name="b2_d_clean">Odstrani skrite podatke in skripte</string>
+    <string name="b2_folder">Izberi mapo</string>
+    <string name="b2_folder_note">Nove datoteke gredo v izbrano mapo. Izvirniki ostanejo nespremenjeni.</string>
+    <string name="b2_go">%1$s · %2$d PDF</string>
+    <string name="b2_done_n">Končano: %d</string>
+    <string name="b2_failed_n">Napake: %d</string>
+    <string name="b2_retry">Poskusi znova</string>
+    <string name="b2_share_all">Deli vse</string>
 </resources>

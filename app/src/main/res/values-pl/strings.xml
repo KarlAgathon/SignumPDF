@@ -2134,4 +2134,20 @@
     <string name="sr_font">Czcionka</string>
     <string name="sr_keep_on">Ekran nie gaśnie</string>
     <string name="sr_page_of">Str. %1$d z %2$d</string>
+    <string name="b2_step1">Dodaj pliki PDF</string>
+    <string name="b2_step2">Co zrobić</string>
+    <string name="b2_step3">Gdzie zapisać</string>
+    <string name="b2_d_compress">Mniejsze pliki, ten sam wygląd</string>
+    <string name="b2_d_protect">To samo hasło dla każdego PDF</string>
+    <string name="b2_d_ocr">Skany stają się tekstem do wyszukania</string>
+    <string name="b2_d_numbers">Numer na dole pośrodku każdej strony</string>
+    <string name="b2_d_watermark">Ten sam tekst na każdej stronie</string>
+    <string name="b2_d_clean">Usuwa ukryte dane i skrypty</string>
+    <string name="b2_folder">Wybierz folder</string>
+    <string name="b2_folder_note">Nowe pliki trafią do wybranego folderu. Oryginały pozostają bez zmian.</string>
+    <string name="b2_go">%1$s · %2$d PDF</string>
+    <string name="b2_done_n">Gotowe: %d</string>
+    <string name="b2_failed_n">Błędy: %d</string>
+    <string name="b2_retry">Spróbuj ponownie</string>
+    <string name="b2_share_all">Udostępnij wszystkie</string>
 </resources>

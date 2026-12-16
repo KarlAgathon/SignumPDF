@@ -2134,4 +2134,20 @@
     <string name="sr_font">Fuente</string>
     <string name="sr_keep_on">Mantener la pantalla encendida</string>
     <string name="sr_page_of">Pág. %1$d de %2$d</string>
+    <string name="b2_step1">Añadir PDF</string>
+    <string name="b2_step2">Qué hacer</string>
+    <string name="b2_step3">Dónde guardar</string>
+    <string name="b2_d_compress">Archivos más pequeños, mismo aspecto</string>
+    <string name="b2_d_protect">La misma contraseña en cada PDF</string>
+    <string name="b2_d_ocr">Los escaneos pasan a texto buscable</string>
+    <string name="b2_d_numbers">Número abajo en el centro de cada página</string>
+    <string name="b2_d_watermark">El mismo texto en cada página</string>
+    <string name="b2_d_clean">Quita datos ocultos y scripts</string>
+    <string name="b2_folder">Elegir carpeta</string>
+    <string name="b2_folder_note">Los archivos nuevos van a la carpeta que elijas. Los originales no cambian.</string>
+    <string name="b2_go">%1$s · %2$d PDF</string>
+    <string name="b2_done_n">Listos: %d</string>
+    <string name="b2_failed_n">Con error: %d</string>
+    <string name="b2_retry">Reintentar</string>
+    <string name="b2_share_all">Compartir todo</string>
 </resources>

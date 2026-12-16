@@ -2134,4 +2134,20 @@
     <string name="sr_font">Шрифт</string>
     <string name="sr_keep_on">Екранът остава включен</string>
     <string name="sr_page_of">Стр. %1$d от %2$d</string>
+    <string name="b2_step1">Добави PDF файлове</string>
+    <string name="b2_step2">Какво да се направи</string>
+    <string name="b2_step3">Къде да се запази</string>
+    <string name="b2_d_compress">По-малки файлове, същият вид</string>
+    <string name="b2_d_protect">Една и съща парола за всеки PDF</string>
+    <string name="b2_d_ocr">Сканираното става текст за търсене</string>
+    <string name="b2_d_numbers">Номер долу в средата на всяка страница</string>
+    <string name="b2_d_watermark">Един и същ текст върху всяка страница</string>
+    <string name="b2_d_clean">Премахва скрити данни и скриптове</string>
+    <string name="b2_folder">Избери папка</string>
+    <string name="b2_folder_note">Новите файлове отиват в избраната папка. Оригиналите остават непроменени.</string>
+    <string name="b2_go">%1$s · %2$d PDF</string>
+    <string name="b2_done_n">Готови: %d</string>
+    <string name="b2_failed_n">Грешки: %d</string>
+    <string name="b2_retry">Опитай отново</string>
+    <string name="b2_share_all">Сподели всички</string>
 </resources>

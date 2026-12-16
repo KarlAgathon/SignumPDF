@@ -47,7 +47,9 @@ object ScanEnhance {
             val gray = normalizedGray(px, w, h)
             val mask = ByteArray(bw.size) { if (bw[it] == -1) 255.toByte() else 0 }
             val soft = softInk(gray, mask)
-            return IntArray(soft.size) { val v = soft[it].toInt() and 255; 0xff000000.toInt() or (v * 0x010101) }
+            val out = IntArray(soft.size) { val v = soft[it].toInt() and 255; 0xff000000.toInt() or (v * 0x010101) }
+            keepInkColour(out, px)
+            return out
         }
         if (filter.isDocumentBw && resemblesBinarySource(px)) {
             return if (filter == ScanFilter.DOCUMENT_BW_EXPLICIT) binaryPixels(px) else px
@@ -92,10 +94,33 @@ object ScanEnhance {
             val ar = bright.map { off(it, bgR) }.sorted()[bright.size / 2]
             val ag = bright.map { off(it, bgG) }.sorted()[bright.size / 2]
             val ab = bright.map { off(it, bgB) }.sorted()[bright.size / 2]
+            // 1.4.0 (owner 16.12.2026: strong light from above leaves a brown shadow; daylight is fine): a shadow is lit only by
+            // the room's other light, so it is warmer/browner than the paper and failed the tint test above — it was kept
+            // like a coloured panel. A block that is darker than the paper, has the paper's hue (or almost no colour) and
+            // is only a little more saturated is a shadow and is evened out. Real panels (teal, pastel yellow) differ in
+            // hue or are not darker, and keep their colour.
+            fun hueSat(r: Float, g: Float, b: Float): Pair<Float, Float> {
+                val mx = maxOf(r, g, b); val mn = minOf(r, g, b); val d = mx - mn
+                val sat = if (mx <= 0f) 0f else d / mx
+                if (d < 1f) return -1f to sat
+                val h = when (mx) { r -> ((g - b) / d).mod(6f); g -> (b - r) / d + 2f; else -> (r - g) / d + 4f } * 60f
+                return h to sat
+            }
+            val paperHs = hueSat(pr * 100f, pg * 100f, pb * 100f)
+            fun shadowOfPaper(i: Int): Boolean {
+                if (lums[i] >= paperLum * 0.93f) return false
+                val (hue, sat) = hueSat(bgR[i], bgG[i], bgB[i])
+                if (sat - paperHs.second > 0.20f) return false
+                if (sat < 0.10f) return true
+                val ph = paperHs.first
+                if (ph < 0f) return hue in 15f..65f        // neutral paper, warm (brown/beige) shadow
+                val dh = kotlin.math.abs(hue - ph).let { minOf(it, 360f - it) }
+                return dh < 30f
+            }
             val valid = BooleanArray(gw * gh) { i ->
                 val d = maxOf(kotlin.math.abs(nrm(i, bgR) - pr), kotlin.math.abs(nrm(i, bgG) - pg), kotlin.math.abs(nrm(i, bgB) - pb))
                 val da = maxOf(kotlin.math.abs(off(i, bgR) - ar), kotlin.math.abs(off(i, bgG) - ag), kotlin.math.abs(off(i, bgB) - ab))
-                (d < 0.045f || da < 10f) && lums[i] > paperLum * 0.55f
+                (d < 0.045f || da < 10f || shadowOfPaper(i)) && lums[i] > paperLum * 0.55f
             }
             if (valid.count { it } * 5 >= valid.size) {
                 var left = valid.count { !it }; var rounds = 0
@@ -251,6 +276,26 @@ object ScanEnhance {
      * small coloured marks — a stamp, a signature in blue ink — make the page "coloured" too. After white-balancing on
      * the paper, at least 3 % of the ink pixels (or 150 samples, at least 40) must carry clear colour.
      */
+    /**
+     * 1.4.0: on the Document look, a stroke that is ink here (dark after cleaning) and clearly coloured in the photo
+     * keeps its own colour — a blue ballpoint signature stays blue, a stamp keeps its colour. Paper, shadows and
+     * everything the cleaning made white stay white (no brown shadow comes back). Only real ink pixels are touched.
+     */
+    fun keepInkColour(out: IntArray, photo: IntArray) {
+        if (out.size != photo.size) return
+        for (i in out.indices) {
+            val v = out[i] and 255
+            if (v > 170) continue
+            val c = photo[i]
+            val r = c ushr 16 and 255; val g = c ushr 8 and 255; val b = c and 255
+            val hi = maxOf(r, g, b); val lo = minOf(r, g, b)
+            if (hi - lo < 45) continue
+            // keep the hue of the ink, at the darkness the clean look gave it
+            val k = (v + 40).coerceAtMost(200) / hi.coerceAtLeast(1).toFloat()
+            out[i] = (0xff shl 24) or ((r * k).toInt().coerceIn(0, 255) shl 16) or ((g * k).toInt().coerceIn(0, 255) shl 8) or (b * k).toInt().coerceIn(0, 255)
+        }
+    }
+
     fun hasColouredInk(px: IntArray): Boolean {
         if (px.size < 64) return false
         val lums = IntArray(px.size) { lum(px[it]) }
@@ -292,6 +337,7 @@ object ScanEnhance {
 
         val corrected = apply(sample, width, height, ScanFilter.SHADOW_FREE)
         ScanLooks.preserveColourInk(corrected, sample)
+        // 1.4.0 (owner 16.12.2026 09:11): blue pen keeps the page in colour; the shadow is removed by the colour look itself
         if (isColorful(corrected) || hasPrintedColour(sample) || hasColouredInk(sample)) {
             val saturatedArea = sample.count { pixel ->
                 val r = pixel ushr 16 and 255

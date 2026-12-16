@@ -2134,4 +2134,20 @@
     <string name="sr_font">Font</string>
     <string name="sr_keep_on">Ecranul rămâne aprins</string>
     <string name="sr_page_of">Pag. %1$d din %2$d</string>
+    <string name="b2_step1">Adaugă PDF-uri</string>
+    <string name="b2_step2">Ce să facă</string>
+    <string name="b2_step3">Unde se salvează</string>
+    <string name="b2_d_compress">Fișiere mai mici, același aspect</string>
+    <string name="b2_d_protect">Aceeași parolă pe fiecare PDF</string>
+    <string name="b2_d_ocr">Scanările devin text căutabil</string>
+    <string name="b2_d_numbers">Număr jos, la mijlocul fiecărei pagini</string>
+    <string name="b2_d_watermark">Același text pe fiecare pagină</string>
+    <string name="b2_d_clean">Elimină datele ascunse și scripturile</string>
+    <string name="b2_folder">Alege un dosar</string>
+    <string name="b2_folder_note">Fișierele noi merg în dosarul ales. Originalele rămân neschimbate.</string>
+    <string name="b2_go">%1$s · %2$d PDF-uri</string>
+    <string name="b2_done_n">Gata: %d</string>
+    <string name="b2_failed_n">Erori: %d</string>
+    <string name="b2_retry">Reîncearcă</string>
+    <string name="b2_share_all">Partajează tot</string>
 </resources>

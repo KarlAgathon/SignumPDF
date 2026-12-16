@@ -2134,4 +2134,20 @@
     <string name="sr_font">Fontti</string>
     <string name="sr_keep_on">Pidä näyttö päällä</string>
     <string name="sr_page_of">Sivu %1$d/%2$d</string>
+    <string name="b2_step1">Lisää PDF:t</string>
+    <string name="b2_step2">Mitä tehdään</string>
+    <string name="b2_step3">Minne tallennetaan</string>
+    <string name="b2_d_compress">Pienemmät tiedostot, sama ulkoasu</string>
+    <string name="b2_d_protect">Sama salasana jokaiseen PDF:ään</string>
+    <string name="b2_d_ocr">Skannauksista tulee haettavaa tekstiä</string>
+    <string name="b2_d_numbers">Numero jokaisen sivun alareunan keskelle</string>
+    <string name="b2_d_watermark">Sama teksti jokaisen sivun päälle</string>
+    <string name="b2_d_clean">Poistaa piilotetut tiedot ja skriptit</string>
+    <string name="b2_folder">Valitse kansio</string>
+    <string name="b2_folder_note">Uudet tiedostot menevät valitsemaasi kansioon. Alkuperäiset pysyvät ennallaan.</string>
+    <string name="b2_go">%1$s · %2$d PDF:ää</string>
+    <string name="b2_done_n">Valmiit: %d</string>
+    <string name="b2_failed_n">Epäonnistui: %d</string>
+    <string name="b2_retry">Yritä uudelleen</string>
+    <string name="b2_share_all">Jaa kaikki</string>
 </resources>

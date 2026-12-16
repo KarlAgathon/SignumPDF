@@ -2134,4 +2134,20 @@
     <string name="sr_font">الخط</string>
     <string name="sr_keep_on">إبقاء الشاشة مضاءة</string>
     <string name="sr_page_of">صفحة %1$d من %2$d</string>
+    <string name="b2_step1">أضف ملفات PDF</string>
+    <string name="b2_step2">ما المطلوب</string>
+    <string name="b2_step3">مكان الحفظ</string>
+    <string name="b2_d_compress">ملفات أصغر بالمظهر نفسه</string>
+    <string name="b2_d_protect">كلمة المرور نفسها لكل PDF</string>
+    <string name="b2_d_ocr">تصبح المسوح نصًا قابلًا للبحث</string>
+    <string name="b2_d_numbers">رقم أسفل وسط كل صفحة</string>
+    <string name="b2_d_watermark">النص نفسه على كل صفحة</string>
+    <string name="b2_d_clean">يزيل البيانات المخفية والبرامج النصية</string>
+    <string name="b2_folder">اختر مجلدًا</string>
+    <string name="b2_folder_note">تُحفظ الملفات الجديدة في المجلد الذي تختاره. تبقى الأصول دون تغيير.</string>
+    <string name="b2_go">%1$s · %2$d PDF</string>
+    <string name="b2_done_n">تم: %d</string>
+    <string name="b2_failed_n">فشل: %d</string>
+    <string name="b2_retry">إعادة المحاولة</string>
+    <string name="b2_share_all">مشاركة الكل</string>
 </resources>
