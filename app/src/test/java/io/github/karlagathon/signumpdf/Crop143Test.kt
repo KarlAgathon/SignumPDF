@@ -102,7 +102,7 @@ class Crop143Test {
         for (y in (0.30f * fh).toInt() until (0.80f * fh).toInt()) for (x in (0.25f * fw).toInt() until (0.70f * fw).toInt()) {
             val fy = y.toFloat() / fh; val fx = x.toFloat() / fw
             px[y * fw + x] = if (fy < 0.42f) {
-                val text = listOf(0.32f, 0.35f, 0.388f).any { r0 -> fy >= r0 && fy < r0 + 0.024f } && (x / 9) % 3 != 0 &&
+                val text = listOf(0.32f, 0.35f, 0.388f).any { r0 -> fy >= r0 && fy < r0 + 0.024f } && (x / 9) % 3 == 0 &&
                     fx < 0.67f && fx > 0.28f
                 if (text) c(40, 60, 70) else c(175, 215, 222)
             } else {
@@ -122,5 +122,14 @@ class Crop143Test {
         assertTrue(wide[5] == 0.79f && wide[7] == 0.79f)                     // the other sides stay
         val good = floatArrayOf(0.25f, 0.30f, 0.70f, 0.30f, 0.70f, 0.80f, 0.25f, 0.80f)
         assertTrue(CropCheck.extendPastPrint(px, fw, fh, good) == null)
+    }
+
+    /** a high-contrast woven sofa (as bright as paper): the real page edge — or just outside it — never "cuts print" */
+    @Test fun wovenSofaIsNotPrint() {
+        val px = IntArray(w * h) { i -> val x = i % w; val y = i / w; grey(60 + ((x * 7 + y * 13) % 9) * 18) }
+        sheet(px, 0.15f, 0.12f, 0.70f, 0.80f)
+        assertTrue(CropCheck.sidesCuttingPrint(px, w, h, page) == 0)
+        assertTrue(CropCheck.sidesCuttingPrint(px, w, h, rect(0.14f, 0.11f, 0.71f, 0.81f)) == 0)
+        assertTrue(CropCheck.sidesCuttingPrint(px, w, h, rect(0.38f, 0.30f, 0.82f, 0.66f)) > 0)
     }
 }

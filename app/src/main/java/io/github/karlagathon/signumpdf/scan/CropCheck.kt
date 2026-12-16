@@ -117,6 +117,14 @@ object CropCheck {
         var lo = 255; var hi = 0
         for (i in 0 until n) { if (lum[i] < lo) lo = lum[i]; if (lum[i] > hi) hi = lum[i] }
         if (hi - lo < 40) return 0
+        // 1.4.3 (owner's sofa photos 16.12.2026): a woven blanket or sofa is as bright as paper and changes as often
+        // as print. Paper is flat white between the marks: most samples lie close to the line's bright level
+        // (measured 0.56–0.98 on paper, 0.17–0.27 on the sofa). A line that is not paper-like never counts as print.
+        val sorted = lum.copyOf(n).also { it.sort() }
+        val bright = sorted[n * 9 / 10]
+        var flat = 0
+        for (i in 0 until n) if (lum[i] >= bright - 14) flat++
+        if (flat < n * 0.42f) return 0
         val t = (lo + hi) / 2
         var state = 0; var count = 0
         for (i in 0 until n) {
