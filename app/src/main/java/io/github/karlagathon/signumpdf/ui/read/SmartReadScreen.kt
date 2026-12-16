@@ -11,6 +11,8 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -201,7 +203,7 @@ fun SmartReadScreen(sessionId: String, autoPlay: Boolean = false) {
     LaunchedEffect(list) {
         var last = 0L
         snapshotFlow { list.firstVisibleItemIndex.toLong() * 100_000 + list.firstVisibleItemScrollOffset }.collect { now ->
-            if (now > last + 400 && !searching && !panel && !sectionMenu) bars = false
+            if (false && now > last + 400) bars = false   // 16.12.2026: only a tap shows / hides the commands
             last = now
         }
     }
@@ -212,7 +214,9 @@ fun SmartReadScreen(sessionId: String, autoPlay: Boolean = false) {
         if (below is Screen.Workspace && below.sessionId == s.id) App.back() else App.replace(Screen.Workspace(s.id, WsMode.VIEW))
     }
 
-    Column(Modifier.fillMaxSize().background(bg)) {
+    val landscape = androidx.compose.ui.platform.LocalConfiguration.current.orientation == android.content.res.Configuration.ORIENTATION_LANDSCAPE
+    Box(Modifier.fillMaxSize().background(bg)) {
+    Column(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.navigationBars.only(androidx.compose.foundation.layout.WindowInsetsSides.Horizontal))) {
         val bl0 = blocks.orEmpty()
         val atPct = if (bl0.isEmpty()) 0f else ((shownNow.getOrElse(list.firstVisibleItemIndex) { 0 } + 1).toFloat() / bl0.size).coerceIn(0f, 1f)
         androidx.compose.material3.LinearProgressIndicator(progress = { atPct }, color = io.github.karlagathon.signumpdf.ui.components.V2.Gold,
@@ -248,8 +252,10 @@ fun SmartReadScreen(sessionId: String, autoPlay: Boolean = false) {
                 awaitEachGesture {
                     val down = awaitFirstDown(requireUnconsumed = false, pass = androidx.compose.ui.input.pointer.PointerEventPass.Initial)
                     val up = waitForUpOrCancellation(pass = androidx.compose.ui.input.pointer.PointerEventPass.Initial)
-                    if (up != null && up.uptimeMillis - down.uptimeMillis < 300 && (up.position - down.position).getDistance() < 24f &&
-                        down.position.x in size.width / 3f..size.width * 2f / 3f) { bars = !bars; if (!bars) panel = false }
+                    // owner 16.12.2026: one tap anywhere shows the commands, the next tap hides them
+                    if (up != null && up.uptimeMillis - down.uptimeMillis < 300 && (up.position - down.position).getDistance() < 24f) {
+                        bars = !bars; if (!bars) panel = false
+                    }
                 }
             }) {
                 LazyColumn(state = list, modifier = Modifier.fillMaxSize(), contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = Prefs.readMargin.dp, vertical = 8.dp)) {
@@ -327,7 +333,7 @@ fun SmartReadScreen(sessionId: String, autoPlay: Boolean = false) {
                     if (pos >= 0) scope.launch { list.scrollToItem(pos) }
                 }, valueRange = 0f..(pages - 1).toFloat(), colors = sliderColors(), modifier = Modifier.weight(1f))
             }
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            Row(Modifier.fillMaxWidth().then(if (landscape) Modifier.height(58.dp) else Modifier), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 Box(Modifier.weight(1f)) {
                     io.github.karlagathon.signumpdf.ui.components.V2Action(Icons.AutoMirrored.Outlined.List, stringResource(R.string.sections),
                         io.github.karlagathon.signumpdf.ui.components.V2.Blue, Modifier.fillMaxWidth()) { sectionMenu = true }
@@ -363,6 +369,15 @@ fun SmartReadScreen(sessionId: String, autoPlay: Boolean = false) {
                     io.github.karlagathon.signumpdf.ui.components.V2.Gray, Modifier.weight(1f)) { bars = false; panel = false }
             }
         }
+    }
+    // commands hidden: a small gold handle at the top right calls them back (a tap on the text does the same)
+    if (!bars) Box(Modifier.align(Alignment.TopEnd).windowInsetsPadding(WindowInsets.statusBars)
+        .windowInsetsPadding(WindowInsets.navigationBars.only(androidx.compose.foundation.layout.WindowInsetsSides.Horizontal))
+        .padding(10.dp).size(44.dp).clip(androidx.compose.foundation.shape.CircleShape)
+        .background(c.surface.copy(alpha = .9f)).border(1.5.dp, io.github.karlagathon.signumpdf.ui.components.V2.Gold, androidx.compose.foundation.shape.CircleShape)
+        .clickable { bars = true }.testTag("sr_menu_handle"), contentAlignment = Alignment.Center) {
+        Icon(Icons.AutoMirrored.Outlined.List, stringResource(R.string.sections), tint = io.github.karlagathon.signumpdf.ui.components.V2.Gold)
+    }
     }
 }
 
