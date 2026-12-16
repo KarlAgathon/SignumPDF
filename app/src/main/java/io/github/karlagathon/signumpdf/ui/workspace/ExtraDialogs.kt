@@ -1,5 +1,12 @@
 package io.github.karlagathon.signumpdf.ui.workspace
 
+import androidx.compose.material.icons.outlined.WorkspacePremium
+import androidx.compose.material.icons.outlined.VerifiedUser
+import androidx.compose.material.icons.outlined.WarningAmber
+import androidx.compose.material.icons.outlined.GppBad
+import androidx.compose.material.icons.outlined.EventRepeat
+import androidx.compose.material.icons.outlined.Remove
+import androidx.compose.material.icons.outlined.Add
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Paint

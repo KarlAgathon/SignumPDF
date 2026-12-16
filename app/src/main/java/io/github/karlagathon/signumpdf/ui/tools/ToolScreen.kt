@@ -1,5 +1,7 @@
 package io.github.karlagathon.signumpdf.ui.tools
 
+import androidx.compose.material.icons.outlined.Compare
+import androidx.compose.material.icons.outlined.Add
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
