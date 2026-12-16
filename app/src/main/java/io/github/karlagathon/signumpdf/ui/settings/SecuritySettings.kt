@@ -114,7 +114,9 @@ fun SecuritySettings() {
     // ---- how to unlock: colour tiles (tap = change the methods; Android decides which biometric window appears)
     Section(stringResource(R.string.sec_how))
     // 1.4.0 (owner): the three tiles are always the same size — short labels, equal height
-    Row(Modifier.fillMaxWidth().height(androidx.compose.foundation.layout.IntrinsicSize.Max), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    // 1.4.0 fix (owner's crash 16.12.2026): no intrinsic height here — the tile labels shrink to fit (BoxWithConstraints),
+    // which cannot be measured intrinsically; the three tiles get one fixed height instead
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         MethodTile(Icons.Outlined.Fingerprint, stringResource(R.string.sec_short_finger), Green, L.fingerprint || (L.bio && !L.bioWeak), Modifier.weight(1f)) {
             L.confirmIfLocked { protect = true } }
         MethodTile(Icons.Outlined.Face, stringResource(R.string.sec_short_face), Blue, L.bioWeak, Modifier.weight(1f)) {
@@ -231,7 +233,7 @@ private fun Chip(label: String, colour: Color) {
 @Composable
 private fun MethodTile(icon: ImageVector, label: String, colour: Color, on: Boolean, modifier: Modifier, onClick: () -> Unit) {
     val c = LocalSignum.current
-    Column(modifier.fillMaxHeight().clip(RoundedCornerShape(16.dp)).background(if (on) colour.copy(alpha = .12f) else c.surface2)
+    Column(modifier.height(118.dp).clip(RoundedCornerShape(16.dp)).background(if (on) colour.copy(alpha = .12f) else c.surface2)
         .border(if (on) 1.5.dp else 1.dp, if (on) colour else c.cardOutline, RoundedCornerShape(16.dp))
         .clickable(onClick = onClick).padding(vertical = 14.dp, horizontal = 8.dp),
         horizontalAlignment = Alignment.CenterHorizontally) {
