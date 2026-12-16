@@ -318,7 +318,7 @@ fun ConvertScreen() {
 /** HTML -> PDF through Android's print system ("Save as PDF"), with scripts and network loads disabled. */
 @SuppressLint("SetJavaScriptEnabled")
 @Composable
-private fun HtmlPrintDialog(uri: Uri, close: () -> Unit) {
+internal fun HtmlPrintDialog(uri: Uri, close: () -> Unit) {
     var web by remember { mutableStateOf<WebView?>(null) }
     var ready by remember { mutableStateOf(false) }
     SignumDialog(stringResource(R.string.cv_html_pdf), close, stringResource(R.string.t_print), {

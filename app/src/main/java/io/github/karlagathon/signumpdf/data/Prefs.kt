@@ -9,7 +9,7 @@ import org.json.JSONArray
 import org.json.JSONObject
 
 enum class ThemeMode { DARK, LIGHT, SYSTEM }
-enum class ReadTheme { LIGHT, DARK, SEPIA }
+enum class ReadTheme { LIGHT, DARK, SEPIA, NIGHT }
 
 data class RecentDoc(
     val uri: String,
@@ -55,6 +55,9 @@ object Prefs {
     var readLineSpacing by mutableStateOf(1.45f)
     var readMargin by mutableStateOf(20f)
     var readTheme by mutableStateOf(ReadTheme.LIGHT)
+    /** 1.4.0 Smart Read: SERIF / SANS / MONO and keep the screen on while reading */
+    var readFont by mutableStateOf("SERIF")
+    var readKeepOn by mutableStateOf(false)
     var flattenOnSave by mutableStateOf(true)
     var scanAutoEdges = true
     /** use the phone's smart document scanner (Google Play services, on-device) when available */
@@ -84,6 +87,7 @@ object Prefs {
         readLineSpacing = sp.getFloat("r_line", 1.45f)
         readMargin = sp.getFloat("r_margin", 20f)
         readTheme = runCatching { ReadTheme.valueOf(sp.getString("r_theme2", "LIGHT")!!) }.getOrDefault(ReadTheme.LIGHT)
+        readFont = sp.getString("r_font", "SERIF")!!; readKeepOn = sp.getBoolean("r_keep_on", false)
         flattenOnSave = sp.getBoolean("flatten", true)
         scanAutoEdges = sp.getBoolean("scan_auto", true)
         scanSmart = sp.getBoolean("scan_smart2", false)
@@ -170,7 +174,8 @@ object Prefs {
     fun setFlatten(on: Boolean) { flattenOnSave = on; sp.edit().putBoolean("flatten", on).apply() }
     fun saveReader() {
         sp.edit().putFloat("r_size", readFontSize).putFloat("r_line", readLineSpacing)
-            .putFloat("r_margin", readMargin).putString("r_theme2", readTheme.name).apply()
+            .putFloat("r_margin", readMargin).putString("r_theme2", readTheme.name)
+            .putString("r_font", readFont).putBoolean("r_keep_on", readKeepOn).apply()
     }
 
     @Synchronized

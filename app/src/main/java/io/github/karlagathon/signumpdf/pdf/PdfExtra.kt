@@ -37,11 +37,14 @@ object PdfExtra {
         src: File, out: File, format: Int, position: Int, startAt: Int = 1, skipFirst: Boolean = false,
         header: String = "", footer: String = "", fontSize: Float = 10f, pageWord: String = "Page", ofWord: String = "of",
         password: String? = null,
+        /** 1.4.0: only these pages (0-based) get the number, header and footer; null = all */
+        only: ((Int) -> Boolean)? = null,
     ): Int = PdfEngine.withDoc(src, password) { d ->
         val font = PdfEngine.loadFont(d)
         val total = d.numberOfPages - (if (skipFirst) 1 else 0) + startAt - 1
         var drawn = 0
         d.pages.forEachIndexed { i, page ->
+            if (only != null && !only(i)) return@forEachIndexed
             val g = PdfEngine.geom(page)
             val margin = 24f
             fun put(text: String, pos: Int) {

@@ -88,6 +88,17 @@ import io.github.karlagathon.signumpdf.ui.components.SButton
 import io.github.karlagathon.signumpdf.ui.components.SMenu
 import io.github.karlagathon.signumpdf.ui.components.STextField
 import io.github.karlagathon.signumpdf.ui.components.SignumDialog
+import androidx.compose.material.icons.outlined.AutoAwesomeMotion
+import androidx.compose.material.icons.outlined.Check
+import androidx.compose.material.icons.outlined.Close
+import androidx.compose.material.icons.outlined.Delete
+import androidx.compose.material.icons.outlined.DriveFileMove
+import androidx.compose.material.icons.outlined.Share
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.sp
+import io.github.karlagathon.signumpdf.ui.components.V2
+import io.github.karlagathon.signumpdf.ui.components.V2Action
+import io.github.karlagathon.signumpdf.ui.components.V2Chip
 import io.github.karlagathon.signumpdf.ui.theme.Dims
 import io.github.karlagathon.signumpdf.ui.theme.LocalSignum
 import kotlinx.coroutines.Dispatchers
@@ -97,7 +108,7 @@ import java.text.DateFormat
 import java.util.Date
 
 /** A PDF on the device. */
-data class DevFile(val uri: Uri, val path: String, val name: String, val size: Long, val modified: Long) {
+data class DevFile(val uri: Uri, val path: String, val name: String, val size: Long, val modified: Long, val mime: String = "application/pdf") {
     val folder: String get() = File(path).parentFile?.name.orEmpty()
 }
 
@@ -145,7 +156,6 @@ object DeviceFiles {
     }
 }
 
-private enum class Sort { DATE, NAME, SIZE }
 private enum class FilesTab { DEVICE, FOLDERS, FAVORITES, TRASH, PHOTOS }
 
 @OptIn(ExperimentalFoundationApi::class)
@@ -155,8 +165,11 @@ fun FilesScreen() {
     val ctx = LocalContext.current
     val local = remember { io.github.karlagathon.signumpdf.io.LocalDocuments(File(ctx.filesDir, "documents")) }
     var tab by remember { mutableStateOf(FilesTab.DEVICE) }
-    var sort by remember { mutableStateOf(Sort.DATE) }
-    var asc by remember { mutableStateOf(false) }
+    // 1.4.0 item 17: one sort + filter state instead of the Date/Name/Size text menu
+    var filter by remember { mutableStateOf(FilesFilter()) }
+    var filterSheet by remember { mutableStateOf(false) }
+    var others by remember { mutableStateOf<List<DevFile>>(emptyList()) }
+    var flagTick by remember { mutableIntStateOf(0) }
     var query by remember { mutableStateOf("") }
     var folder by remember { mutableStateOf<String?>(null) }
     var files by remember { mutableStateOf<List<DevFile>>(emptyList()) }
@@ -164,7 +177,6 @@ fun FilesScreen() {
     var allowed by remember { mutableStateOf(FileIO.allFiles()) }
     var selecting by remember { mutableStateOf(false) }
     val selected = remember { mutableStateListOf<DevFile>() }
-    var sortMenu by remember { mutableStateOf(false) }
     var newFolder by remember { mutableStateOf(false) }
     var folderActions by remember { mutableStateOf<File?>(null) }
     var renameFolder by remember { mutableStateOf<File?>(null) }
@@ -184,10 +196,44 @@ fun FilesScreen() {
         privateFolders = folders
         files = documents
     }
+    LaunchedEffect(reload, allowed, filter.kind) {
+        others = if (filter.kind == FKind.PDF) emptyList() else withContext(Dispatchers.IO) { mediaFiles(ctx, filter.kind) }
+    }
+    // the "special" PDF filters need each PDF opened once; done in the background, the list fills in as it goes
+    LaunchedEffect(filter.special.isNotEmpty(), files) {
+        if (filter.special.isEmpty()) return@LaunchedEffect
+        withContext(Dispatchers.IO) {
+            files.forEachIndexed { i, f -> if (PdfFlagCache.peek(f) == null) { PdfFlagCache.read(f); if (i % 8 == 7) flagTick++ } }
+        }
+        flagTick++
+    }
     val browse = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { u -> u?.let { App.openDocument(it) { s -> App.go(Screen.Workspace(s.id, WsMode.EDIT)) } } }
 
+    var htmlOpen by remember { mutableStateOf<Uri?>(null) }
     fun open(f: DevFile) {
         val openWorkspace: (io.github.karlagathon.signumpdf.data.DocumentSession) -> Unit = { App.go(Screen.Workspace(it.id, WsMode.EDIT)) }
+        when (kindOf(f.mime)) {
+            FKind.IMAGES -> { App.go(Screen.ImagesToPdf(listOf(f.uri))); return }
+            FKind.WEB -> { htmlOpen = f.uri; return }
+            FKind.WORD, FKind.EXCEL, FKind.POWERPOINT, FKind.TEXT -> {
+                App.launchBusy(App.str(R.string.converting)) {
+                    val out = File(App.appCtx.cacheDir, "tmp/files_${System.nanoTime()}.pdf").also { it.parentFile?.mkdirs() }
+                    val report = withContext(Dispatchers.IO) {
+                        val src = File(App.appCtx.cacheDir, "tmp/files_src_${System.nanoTime()}_" + f.name)
+                        runCatching {
+                            ctx.contentResolver.openInputStream(f.uri)!!.use { input -> src.outputStream().use { input.copyTo(it) } }
+                            if (kindOf(f.mime) == FKind.TEXT) { io.github.karlagathon.signumpdf.pdf.PdfTools.textToPdf(src.readText(), out); null }
+                            else io.github.karlagathon.signumpdf.office.OfficeConvert.toPdf(src, out)
+                        }.also { src.delete() }
+                    }
+                    report.onFailure { out.delete(); App.toast(App.str(R.string.err_convert)); return@launchBusy }
+                    App.openFile(out, FileIO.baseName(f.name) + ".pdf", openWorkspace)
+                    report.getOrNull()?.let { App.info = io.github.karlagathon.signumpdf.ui.tools.officeReport(it) }
+                }
+                return
+            }
+            else -> {}
+        }
         if (f.uri.scheme == "file") App.openDocument(FileIO.openUri(ctx, File(f.path)), openWorkspace)
         else App.openDocument(f.uri, openWorkspace)
     }
@@ -211,29 +257,26 @@ fun FilesScreen() {
     }
     Column(Modifier.fillMaxSize().testTag("filesScreen")) {
         if (tab == FilesTab.PHOTOS) { PhotosGrid(); return@Column }
-        // tools row: search, select, new folder, sort
-        Row(Modifier.fillMaxWidth().padding(horizontal = Dims.margin), verticalAlignment = Alignment.CenterVertically) {
-            STextField(query, { query = it }, stringResource(R.string.search), Modifier.weight(1f))
-            IconButton(onClick = { selecting = !selecting; if (!selecting) selected.clear() }) {
-                Icon(Icons.Outlined.CheckBox, stringResource(R.string.files_select), tint = if (selecting) c.accent else c.text)
+        // 1.4.0 item 16 (owner: "a bare checkbox icon is unclear"): search, then four labelled colour buttons
+        STextField(query, { query = it }, stringResource(R.string.search), Modifier.fillMaxWidth().padding(horizontal = Dims.margin))
+        Row(Modifier.fillMaxWidth().padding(horizontal = Dims.margin).padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            V2Action(Icons.Outlined.CheckBox, stringResource(R.string.files_select_many), if (selecting) V2.Gold else V2.Blue,
+                Modifier.weight(1f).testTag("files_select")) { selecting = !selecting; if (!selecting) selected.clear() }
+            V2Action(Icons.Outlined.CreateNewFolder, stringResource(R.string.files_new_folder), V2.Green, Modifier.weight(1f)) { newFolder = true }
+            Box(Modifier.weight(1f)) {
+                V2Action(Icons.Outlined.Sort, stringResource(R.string.files_sort), V2.Gold, Modifier.fillMaxWidth().testTag("files_sort")) { filterSheet = true }
+                if (filter.active > 0) Text(filter.active.toString(), color = Color.Black, fontSize = 11.sp, fontWeight = FontWeight.Bold,
+                    modifier = Modifier.align(Alignment.TopEnd).padding(4.dp).clip(androidx.compose.foundation.shape.CircleShape).background(V2.Gold)
+                        .padding(horizontal = 6.dp, vertical = 1.dp))
             }
-            IconButton(onClick = { newFolder = true }) { Icon(Icons.Outlined.CreateNewFolder, stringResource(R.string.files_new_folder), tint = c.text) }
-            Box {
+            Box(Modifier.weight(1f)) {
                 var sources by remember { mutableStateOf(false) }
-                IconButton(onClick = { sources = true }) { Icon(Icons.Outlined.MoreVert, stringResource(R.string.more_actions), tint = c.text) }
+                V2Action(Icons.Outlined.FolderOpen, stringResource(R.string.files_sources), V2.Purple, Modifier.fillMaxWidth()) { sources = true }
                 SMenu(sources, { sources = false }, buildList {
                     add(MenuEntry(App.str(R.string.files_browse)) { browse.launch(arrayOf("application/pdf")) })
                     add(MenuEntry(App.str(R.string.files_photos)) { changeTab(FilesTab.PHOTOS) })
                     if (!allowed) add(MenuEntry(App.str(R.string.perm_allow)) { runCatching { ctx.startActivity(Perms.allFilesIntent(ctx)) } })
                 })
-            }
-            Box {
-                IconButton(onClick = { sortMenu = true }) { Icon(Icons.Outlined.Sort, stringResource(R.string.files_sort), tint = c.text) }
-                SMenu(sortMenu, { sortMenu = false }, listOf(
-                    MenuEntry(App.str(R.string.sort_date)) { if (sort == Sort.DATE) asc = !asc else { sort = Sort.DATE; asc = false } },
-                    MenuEntry(App.str(R.string.sort_name)) { if (sort == Sort.NAME) asc = !asc else { sort = Sort.NAME; asc = true } },
-                    MenuEntry(App.str(R.string.sort_size)) { if (sort == Sort.SIZE) asc = !asc else { sort = Sort.SIZE; asc = false } },
-                ))
             }
         }
         // beta.26 (redesign 1.3 F1): one segmented control instead of three buttons
@@ -262,16 +305,33 @@ fun FilesScreen() {
                 SButton(stringResource(R.string.more), { folderActions = active }, outlined = false)
             }
         }
-        if (selected.isNotEmpty()) Row(Modifier.fillMaxWidth().background(c.surface).padding(horizontal = Dims.margin, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            Text(stringResource(R.string.n_selected, selected.size), color = c.text, modifier = Modifier.weight(1f))
-            SButton(stringResource(R.string.share), { share(selected.toList()) }, outlined = false)
-            SButton(stringResource(R.string.files_move), { moveT = selected.toList() }, outlined = false)
-            SButton(stringResource(R.string.batch), { App.go(Screen.Batch(selected.map { it.uri })) ; selected.clear() }, outlined = false)
-            SButton(stringResource(R.string.delete), { deleteT = selected.toList() }, outlined = false)
+        if (selecting) Column(Modifier.fillMaxWidth().padding(horizontal = Dims.margin, vertical = 6.dp).clip(androidx.compose.foundation.shape.RoundedCornerShape(18.dp))
+            .background(c.surface).padding(10.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(stringResource(R.string.n_selected, selected.size), color = V2.Gold, fontWeight = FontWeight.Bold, fontSize = 16.sp, modifier = Modifier.weight(1f))
+                IconButton(onClick = { selecting = false; selected.clear() }) { Icon(Icons.Outlined.Close, stringResource(R.string.close), tint = c.text) }
+            }
+            if (selected.isNotEmpty()) Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                V2Action(Icons.Outlined.Share, stringResource(R.string.share), V2.Green, Modifier.weight(1f)) { share(selected.toList()) }
+                V2Action(Icons.Outlined.DriveFileMove, stringResource(R.string.files_move), V2.Blue, Modifier.weight(1f)) { moveT = selected.toList() }
+                V2Action(Icons.Outlined.AutoAwesomeMotion, stringResource(R.string.files_process_all), V2.Purple, Modifier.weight(1f)) {
+                    App.go(Screen.Batch(selected.filter { it.mime == "application/pdf" }.map { it.uri })); selected.clear() }
+                V2Action(Icons.Outlined.Delete, stringResource(R.string.files_to_trash), V2.Red, Modifier.weight(1f)) { deleteT = selected.toList() }
+            }
         }
-        val shown = files.filter { f -> (tab != FilesTab.FAVORITES || isFav(f)) && (folder == null || f.folder == folder) && (query.isBlank() || f.name.contains(query, true)) }
-            .let { l -> when (sort) { Sort.DATE -> l.sortedBy { it.modified }; Sort.NAME -> l.sortedBy { it.name.lowercase() }; Sort.SIZE -> l.sortedBy { it.size } } }
-            .let { if (asc) it else it.reversed() }
+        // active filters as removable chips above the list
+        if (filter.active > 0) Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = Dims.margin, vertical = 4.dp),
+            horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            if (filter.kind != FKind.PDF) V2Chip(kindLabel(filter.kind) + "  ✕", true, filter.kind.tint) { filter = filter.copy(kind = FKind.PDF) }
+            filter.sources.forEach { src -> V2Chip(sourceLabel(src) + "  ✕", true) { filter = filter.copy(sources = filter.sources - src) } }
+            if (filter.days >= 0) V2Chip(daysLabel(filter.days) + "  ✕", true) { filter = filter.copy(days = -1) }
+            filter.special.forEach { sp -> V2Chip(specialLabel(sp) + "  ✕", true, V2.Blue) { filter = filter.copy(special = filter.special - sp) } }
+        }
+        val now = System.currentTimeMillis()
+        val ticked = flagTick   // re-filter as the background PDF check fills in
+        val pool = when (filter.kind) { FKind.PDF -> files; FKind.ALL -> files + others; else -> others }
+        val shown = filter.order(pool.filter { f -> (tab != FilesTab.FAVORITES || isFav(f)) && (folder == null || f.folder == folder) &&
+            (query.isBlank() || f.name.contains(query, true)) && ticked >= 0 && filter.matches(f, now) { PdfFlagCache.peek(it) } })
         if (shown.isEmpty() && (tab != FilesTab.FOLDERS || folder != null)) Text(stringResource(R.string.files_empty), color = c.muted, modifier = Modifier.padding(Dims.margin))
         LazyColumn(Modifier.weight(1f)) {
             if (folder == null && tab == FilesTab.FOLDERS) {
@@ -285,21 +345,31 @@ fun FilesScreen() {
                 Row(
                     Modifier.fillMaxWidth().padding(horizontal = Dims.margin - 6.dp, vertical = 3.dp)
                         .clip(androidx.compose.foundation.shape.RoundedCornerShape(16.dp))
-                        .background(if (sel) c.accent.copy(alpha = 0.15f) else c.surface)
+                        .background(if (sel) c.accent.copy(alpha = 0.28f) else c.surface)
+                        .border(if (sel) 2.dp else 0.dp, if (sel) V2.Gold else Color.Transparent, androidx.compose.foundation.shape.RoundedCornerShape(16.dp))
                         .combinedClickable(onClick = { if (selecting) { if (sel) selected.remove(f) else selected.add(f) } else open(f) },
                             onLongClick = { selecting = true; if (sel) selected.remove(f) else selected.add(f) })
                         .padding(horizontal = 10.dp, vertical = 8.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
+                    if (selecting) {
+                        Box(Modifier.padding(end = 10.dp).size(30.dp).clip(androidx.compose.foundation.shape.CircleShape)
+                            .background(if (sel) V2.Gold else Color.Transparent)
+                            .border(2.5.dp, if (sel) V2.Gold else c.muted, androidx.compose.foundation.shape.CircleShape), contentAlignment = Alignment.Center) {
+                            if (sel) Icon(Icons.Outlined.Check, null, tint = Color.Black, modifier = Modifier.size(20.dp))
+                        }
+                    }
                     var th by remember(f.path) { mutableStateOf<Bitmap?>(null) }
-                    LaunchedEffect(f.path) { th = withContext(Dispatchers.IO) { DeviceFiles.thumb(f.path, 120) } }
+                    LaunchedEffect(f.path) { if (f.mime == "application/pdf") th = withContext(Dispatchers.IO) { DeviceFiles.thumb(f.path, 120) } }
                     Box(Modifier.width(52.dp).height(68.dp).clip(androidx.compose.foundation.shape.RoundedCornerShape(8.dp))
                         .border(1.dp, c.separator, androidx.compose.foundation.shape.RoundedCornerShape(8.dp)).background(Color.White), contentAlignment = Alignment.Center) {
                         th?.let { Image(it.asImageBitmap(), null, Modifier.fillMaxSize(), contentScale = ContentScale.Fit) }
+                        if (f.mime != "application/pdf") kindOf(f.mime).let { k -> Text(kindLabel(k).take(4).uppercase(), color = Color.White, fontSize = 11.sp,
+                            fontWeight = FontWeight.Bold, modifier = Modifier.clip(androidx.compose.foundation.shape.RoundedCornerShape(5.dp)).background(k.tint).padding(horizontal = 5.dp, vertical = 2.dp)) }
                     }
                     Spacer(Modifier.width(14.dp))
                     Column(Modifier.weight(1f)) {
-                        Text(f.name.removeSuffix(".pdf"), color = c.text, style = MaterialTheme.typography.bodyLarge, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                        Text(if (f.mime == "application/pdf") f.name.removeSuffix(".pdf") else f.name, color = c.text, style = MaterialTheme.typography.bodyLarge, maxLines = 2, overflow = TextOverflow.Ellipsis)
                         Text(listOfNotNull(DateFormat.getDateInstance(DateFormat.SHORT).format(Date(f.modified)),
                             FileIO.human(f.size), f.folder.takeIf { folder -> folder.isNotBlank() && folder.any { it.isLetter() } }).joinToString(" · "), color = c.muted, style = MaterialTheme.typography.bodySmall, maxLines = 1)
                     }
@@ -385,6 +455,14 @@ fun FilesScreen() {
             }
         }
     }
+    if (filterSheet) FilesFilterSheet(filter, count = { cand ->
+        val base = when (cand.kind) { FKind.PDF -> files; FKind.ALL -> files + others; else -> if (cand.kind == filter.kind) others else null }
+        if (base == null) null else {
+            if (cand.special.isNotEmpty() && base.any { PdfFlagCache.peek(it) == null }) null
+            else base.count { cand.matches(it, System.currentTimeMillis()) { f -> PdfFlagCache.peek(f) } }
+        }
+    }, onDismiss = { filterSheet = false }) { filter = it; filterSheet = false }
+    htmlOpen?.let { u -> io.github.karlagathon.signumpdf.ui.tools.HtmlPrintDialog(u) { htmlOpen = null } }
     deleteT?.let { list ->
         // 1.3.8: Delete moves to the trash (30 days to restore) instead of removing the file at once
         TrashConfirmDialog(list.map { it.name }, { deleteT = null }) {

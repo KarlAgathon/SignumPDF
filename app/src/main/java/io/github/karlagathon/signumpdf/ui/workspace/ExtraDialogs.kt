@@ -329,36 +329,8 @@ fun ExtraDialogs(st: WsState, a: DocActions, list: LazyListState, scope: Corouti
             }
         }
 
-        Dlg.PageNumbers -> {
-            var fmt by remember { mutableIntStateOf(Prefs.pageNumFormat) }
-            var pos by remember { mutableIntStateOf(Prefs.pageNumPos) }
-            var start by remember { mutableStateOf("1") }
-            var skip by remember { mutableStateOf(false) }
-            var header by remember { mutableStateOf("") }
-            var footer by remember { mutableStateOf("") }
-            var size by remember { mutableStateOf(10f) }
-            val total = s.geoms.size
-            SignumDialog(stringResource(R.string.t_page_numbers), dismiss, stringResource(R.string.apply), {
-                st.dialog = null; a.pageNumbers(fmt, pos, start.toIntOrNull() ?: 1, skip, header, footer, size)
-            }) {
-                Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    (0..3).forEach { f -> SButton(PdfExtra.pageLabel(f, 1, total, stringResource(R.string.pn_page), stringResource(R.string.pn_of)), { fmt = f }, selected = fmt == f, outlined = false) }
-                }
-                Text(stringResource(R.string.pn_position), color = c.text2, modifier = Modifier.padding(top = 8.dp))
-                Column {
-                    listOf(0..2, 3..5).forEach { r ->
-                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                            r.forEach { p -> SButton(listOf("↖", "↑", "↗", "↙", "↓", "↘")[p], { pos = p }, Modifier.weight(1f), selected = pos == p, outlined = false) }
-                        }
-                    }
-                }
-                STextField(start, { start = it.filter { ch -> ch.isDigit() }.take(5) }, stringResource(R.string.pn_start))
-                SwitchRow(stringResource(R.string.pn_skip_first), null, skip) { skip = it }
-                STextField(header, { header = it }, stringResource(R.string.pn_header))
-                STextField(footer, { footer = it }, stringResource(R.string.pn_footer))
-                Text(stringResource(R.string.font_size, size.toInt()), color = c.text2)
-                androidx.compose.material3.Slider(size, { size = it }, valueRange = 7f..18f, colors = sliderColors())
-            }
+        Dlg.PageNumbers -> PageNumbersSheet(s.geoms.size, s.name, dismiss) { fmt, pos, start, skip, header, footer, size, only ->
+            st.dialog = null; a.pageNumbers(fmt, pos, start, skip, header, footer, size, only)
         }
 
         Dlg.Thumbs -> SignumDialog(stringResource(R.string.page_thumbs), dismiss, dismissLabel = stringResource(R.string.close),
@@ -415,18 +387,25 @@ fun ExtraDialogs(st: WsState, a: DocActions, list: LazyListState, scope: Corouti
             Hint(stringResource(R.string.summary_hint))
         }
 
-        is Dlg.TranslatePick -> SignumDialog(stringResource(R.string.translate), dismiss) {
-            Text(d.text.take(300), color = c.text2, style = MaterialTheme.typography.bodySmall)
-            Row(Modifier.fillMaxWidth().padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                Translate.Lang.entries.forEach { l ->
-                    SButton("${l.flag} ${stringResource(when (l) { Translate.Lang.DE -> R.string.lang_de; Translate.Lang.EN -> R.string.lang_en; Translate.Lang.BS -> R.string.lang_bs })}", { st.dialog = null; a.translateText(d.text, l) }, Modifier.weight(1f), outlined = false)
-                }
-            }
-            Hint(stringResource(R.string.translate_hint))
+        is Dlg.TranslatePick -> TranslateSheet(d.text, d.pages, list.firstVisibleItemIndex.coerceIn(0, (s.geoms.size - 1).coerceAtLeast(0)), dismiss) { text, from, to ->
+            st.dialog = null; a.translateText(text, from, to)
         }
 
-        is Dlg.Translated -> SignumDialog("${d.from.flag} → ${d.to.flag}", dismiss, stringResource(R.string.copy), { copy(d.text) }, dismissLabel = stringResource(R.string.close)) {
-            Text(d.text, color = c.text)
+        is Dlg.Translated -> {
+            val savePdf = androidx.activity.compose.rememberLauncherForActivityResult(
+                androidx.activity.result.contract.ActivityResultContracts.CreateDocument("application/pdf")) { u ->
+                if (u != null) App.launchBusy(App.str(R.string.saving)) {
+                    kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                        val f = java.io.File(ctx.cacheDir, "export/translated_${System.nanoTime()}.pdf").apply { parentFile?.mkdirs() }
+                        io.github.karlagathon.signumpdf.pdf.PdfTools.textToPdf(d.text, f)
+                        io.github.karlagathon.signumpdf.io.FileIO.writeToUri(ctx, f, u); f.delete()
+                    }
+                    App.toast(App.str(R.string.saved))
+                }
+            }
+            TranslatedSheet(d, dismiss, onCopy = { copy(it) }, onSavePdf = { savePdf.launch(s.name.removeSuffix(".pdf") + " (" + d.to.uppercase() + ").pdf") },
+                onShare = { t -> runCatching { ctx.startActivity(android.content.Intent.createChooser(
+                    android.content.Intent(android.content.Intent.ACTION_SEND).setType("text/plain").putExtra(android.content.Intent.EXTRA_TEXT, t), null)) } })
         }
 
         else -> Unit

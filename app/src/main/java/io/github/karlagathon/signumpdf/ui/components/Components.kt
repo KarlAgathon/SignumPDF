@@ -656,25 +656,37 @@ fun BackgroundPill(b: io.github.karlagathon.signumpdf.ui.Busy) {
         }
         return
     }
+    // 1.4.0 item 18: a progress card — % ring, what is happening, time left, the last recognised line, Stop / Hide left
+    val elapsed = android.os.SystemClock.elapsedRealtime() - b.startedAt
+    val left = (b.fraction ?: 0f).takeIf { it in 0.05f..0.99f && elapsed > 3_000 }?.let { f -> ((elapsed / f - elapsed) / 1000).toLong() }
     androidx.compose.ui.window.Popup(alignment = Alignment.TopCenter, offset = with(density) { androidx.compose.ui.unit.IntOffset(0, 96.dp.roundToPx()) },
         properties = androidx.compose.ui.window.PopupProperties(focusable = false)) {
-        Row(Modifier.padding(horizontal = 16.dp).widthIn(max = 420.dp).clip(RoundedCornerShape(18.dp)).background(c.surface)
-            .border(1.dp, gold.copy(alpha = .6f), RoundedCornerShape(18.dp)).goldTopLine().padding(start = 14.dp, end = 4.dp, top = 8.dp, bottom = 8.dp)
-            .testTag("bg_pill"), verticalAlignment = Alignment.CenterVertically) {
-            Column(Modifier.weight(1f)) {
-                Text(b.text, color = c.text, style = MaterialTheme.typography.bodyMedium, maxLines = 1,
-                    overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
-                androidx.compose.material3.LinearProgressIndicator(progress = { pct / 100f }, color = gold, trackColor = c.separator,
-                    modifier = Modifier.fillMaxWidth().padding(top = 6.dp).height(4.dp).clip(RoundedCornerShape(2.dp)))
-            }
-            Text("$pct %", color = gold, style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(horizontal = 10.dp))
-            androidx.compose.material3.IconButton(onClick = { io.github.karlagathon.signumpdf.ui.App.backgroundHidden = true }, modifier = Modifier.testTag("bg_hide")) {
-                Icon(Icons.Outlined.ChevronLeft, stringResource(R.string.palette_collapse), tint = c.text2)
-            }
-            b.cancel?.let { cancel ->
-                androidx.compose.material3.IconButton(onClick = cancel, modifier = Modifier.testTag("bg_cancel")) {
-                    Icon(Icons.Outlined.Close, stringResource(R.string.cancel), tint = c.text2)
+        Column(Modifier.padding(horizontal = 16.dp).widthIn(max = 440.dp).fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(c.surface)
+            .border(1.dp, gold.copy(alpha = .6f), RoundedCornerShape(20.dp)).goldTopLine().padding(14.dp).testTag("bg_pill")) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Box(Modifier.size(58.dp), contentAlignment = Alignment.Center) {
+                    androidx.compose.material3.CircularProgressIndicator(progress = { pct / 100f }, color = gold, strokeWidth = 5.dp,
+                        trackColor = c.separator, modifier = Modifier.size(58.dp))
+                    Text("$pct%", color = c.text, fontSize = 14.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.ExtraBold)
                 }
+                Column(Modifier.weight(1f).padding(start = 12.dp)) {
+                    Text(b.text, color = c.text, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold, fontSize = 15.sp, maxLines = 2,
+                        overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+                    if (left != null) Text(stringResource(R.string.bg_time_left,
+                        if (left >= 60) "${left / 60} min" else "${left.coerceAtLeast(1)} s"), color = c.text2, fontSize = 13.sp)
+                }
+            }
+            b.preview?.let { p ->
+                Text(stringResource(R.string.bg_last_text), color = c.muted, fontSize = 11.5.sp, modifier = Modifier.padding(top = 10.dp))
+                Text("„$p“", color = c.text2, fontSize = 13.sp, maxLines = 2, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+                    modifier = Modifier.fillMaxWidth().padding(top = 2.dp).clip(RoundedCornerShape(10.dp)).background(c.surface2).padding(8.dp))
+            }
+            Row(Modifier.fillMaxWidth().padding(top = 10.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                b.cancel?.let { cancel ->
+                    SButton(stringResource(R.string.bg_stop), cancel, Modifier.weight(1f).testTag("bg_cancel"), icon = Icons.Outlined.Close, outlined = true)
+                }
+                SButton(stringResource(R.string.bg_hide_left), { io.github.karlagathon.signumpdf.ui.App.backgroundHidden = true },
+                    Modifier.weight(1f).testTag("bg_hide"), icon = Icons.Outlined.ChevronLeft, outlined = true)
             }
         }
     }

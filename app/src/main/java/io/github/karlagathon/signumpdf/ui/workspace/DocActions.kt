@@ -543,7 +543,7 @@ class DocActions(val st: WsState, val ctx: Context) {
             val r = s.renderer ?: throw java.io.IOException("No page renderer")
             pages.forEachIndexed { i, p ->
                 ensureActive()
-                App.background = App.background?.copy(text = App.str(R.string.ocr_page, p + 1, s.geoms.size), fraction = i.toFloat() / pages.size)
+                App.background = App.background?.copy(text = App.str(R.string.ocr_page, i + 1, pages.size), fraction = i.toFloat() / pages.size)
                 // pages that already have text: with "also logos and pictures" only the parts that are not text yet are added
                 var existing: List<RectF2>? = null
                 if (output == OcrOutput.SEARCHABLE) {
@@ -557,6 +557,7 @@ class DocActions(val st: WsState, val ctx: Context) {
                 val bmp = withContext(Dispatchers.IO) { r.renderBlocking(p, (g.width * k).roundToInt(), (g.height * k).roundToInt(), print = true) } ?: throw java.io.IOException("Page render failed")
                 val res = OcrEngine.recognize(bmp, 1f / k)
                 bmp.recycle()
+                res.lines.lastOrNull { it.text.isNotBlank() }?.text?.let { t -> App.background = App.background?.copy(preview = t.take(120), fraction = (i + 1f) / pages.size) }
                 val recognized = if (output == OcrOutput.SEARCHABLE) res.words.ifEmpty { res.lines } else res.lines
                 lines[p] = existing?.let { ex -> recognized.filter { notCovered(it.box, ex) } } ?: recognized
                 res.confidence?.let { confs += it }
@@ -1114,10 +1115,11 @@ class DocActions(val st: WsState, val ctx: Context) {
         }
     }
 
-    fun pageNumbers(format: Int, position: Int, start: Int, skipFirst: Boolean, header: String, footer: String, size: Float) {
+    fun pageNumbers(format: Int, position: Int, start: Int, skipFirst: Boolean, header: String, footer: String, size: Float,
+                    only: ((Int) -> Boolean)? = null) {
         Prefs.pageNumFormat = format; Prefs.pageNumPos = position
         App.launchBusy(App.str(R.string.applying)) {
-            s.commitNative { a, b -> io.github.karlagathon.signumpdf.pdf.PdfExtra.addPageNumbers(a, b, format, position, start, skipFirst, header, footer, size, App.str(R.string.pn_page), App.str(R.string.pn_of)) }
+            s.commitNative { a, b -> io.github.karlagathon.signumpdf.pdf.PdfExtra.addPageNumbers(a, b, format, position, start, skipFirst, header, footer, size, App.str(R.string.pn_page), App.str(R.string.pn_of), only = only) }
             App.toast(App.str(R.string.done))
         }
     }
@@ -1170,12 +1172,11 @@ class DocActions(val st: WsState, val ctx: Context) {
         }
     }
 
-    fun translateText(text: String, to: io.github.karlagathon.signumpdf.ai.Translate.Lang) {
+    fun translateText(text: String, from: String, to: String) {
         if (s.info?.canCopy != true) { st.dialog = Dlg.Restricted; return }
         if (!redactionGate()) return
         App.launchBusy(App.str(R.string.translating)) {
-            val from = io.github.karlagathon.signumpdf.ai.Translate.guess(text)
-            val r = runCatching { io.github.karlagathon.signumpdf.ai.Translate.translate(text, from, to) }
+            val r = runCatching { io.github.karlagathon.signumpdf.ai.Translate.translateCode(text, from, to) }
             r.onSuccess { st.dialog = Dlg.Translated(text, it, from, to) }.onFailure { App.info = App.str(R.string.translate_failed) }
         }
     }

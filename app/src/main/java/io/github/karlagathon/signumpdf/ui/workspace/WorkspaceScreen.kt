@@ -574,7 +574,7 @@ fun WorkspaceScreen(scr: Screen.Workspace, st: WsState) {
             StartAction.SAVE_COPY -> actions.saveAs()
             StartAction.EXPORT -> st.dialog = Dlg.Export
             StartAction.SAVE_FORMAT -> st.dialog = Dlg.SaveFormat
-            StartAction.TRANSLATE -> App.launchBusy(App.str(R.string.loading)) { st.dialog = Dlg.TranslatePick(actions.pageTexts().joinToString("\n\n").take(20000)) }
+            StartAction.TRANSLATE -> App.launchBusy(App.str(R.string.loading)) { actions.pageTexts().let { t -> st.dialog = Dlg.TranslatePick(t.joinToString("\n\n").take(20000), t) } }
             StartAction.NONE -> Unit
         }
     }

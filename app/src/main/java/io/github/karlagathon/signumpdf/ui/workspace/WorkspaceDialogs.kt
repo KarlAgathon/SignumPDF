@@ -226,7 +226,7 @@ fun ActionsSheet(st: WsState, a: DocActions) {
                             Triple(Icons.Outlined.VerifiedUser, R.string.t_verify) { a.verifySignatures() },
                             Triple(Icons.Outlined.Summarize, R.string.t_summary) { a.summaryStart() },
                             Triple(Icons.Outlined.RecordVoiceOver, R.string.read_aloud) { App.go(Screen.SmartRead(s.id, autoPlay = true)) },
-                            Triple(Icons.Outlined.Translate, R.string.translate) { App.launchBusy(App.str(R.string.loading)) { st.dialog = Dlg.TranslatePick(a.pageTexts().joinToString("\n\n").take(20000)) } },
+                            Triple(Icons.Outlined.Translate, R.string.translate) { App.launchBusy(App.str(R.string.loading)) { a.pageTexts().let { t -> st.dialog = Dlg.TranslatePick(t.joinToString("\n\n").take(20000), t) } } },
                             Triple(Icons.Outlined.CleaningServices, R.string.t_sanitize) { a.sanitize() },
                             Triple(Icons.Outlined.Compress, R.string.share_small) { a.shareSmall() },
                             Triple(Icons.Outlined.DarkMode, R.string.night_view) { Prefs.putNightView(!Prefs.nightView) },
@@ -1178,37 +1178,8 @@ fun WorkspaceDialogs(st: WsState, a: DocActions, list: LazyListState, scope: Cor
             }
         }
 
-        Dlg.Ocr -> {
-            var scope2 by remember { mutableStateOf(0) } // 0 = this page, 1 = all, 2 = range
-            var range by remember { mutableStateOf("1-${s.geoms.size}") }
-            var out by remember { mutableStateOf(OcrOutput.SEARCHABLE) }
-            var force by remember { mutableStateOf(false) }
-            var cyrillic by remember { mutableStateOf(Prefs.cyrillicOcr) }
-            SignumDialog(stringResource(R.string.t_ocr), dismiss, stringResource(R.string.start), {
-                val pages = when (scope2) {
-                    0 -> listOf(list.firstVisibleItemIndex)
-                    1 -> s.geoms.indices.toList()
-                    else -> PdfTools.parseRanges(range, s.geoms.size)?.flatten()?.distinct()
-                }
-                if (pages == null) App.toast(App.str(R.string.bad_range)) else { st.dialog = null; a.runOcr(pages, out, force) }
-            }) {
-                SwitchRow(stringResource(R.string.ocr_serbian), null, cyrillic) {
-                    cyrillic = it
-                    Prefs.cyrillicOcr = it
-                }
-                Hint(stringResource(R.string.ocr_info))
-                Text(stringResource(R.string.pages), color = c.text2)
-                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    listOf(R.string.this_page, R.string.all_pages, R.string.range).forEachIndexed { i, l -> SButton(stringResource(l), { scope2 = i }, selected = scope2 == i) }
-                }
-                if (scope2 == 2) STextField(range, { range = it }, stringResource(R.string.pages_range))
-                Spacer(Modifier.height(8.dp))
-                Text(stringResource(R.string.output), color = c.text2)
-                listOf(OcrOutput.SEARCHABLE to R.string.ocr_out_searchable, OcrOutput.RECONSTRUCT to R.string.ocr_out_reconstruct, OcrOutput.TEXT to R.string.ocr_out_text).forEach { (o, l) ->
-                    SButton(stringResource(l), { out = o }, Modifier.fillMaxWidth().padding(vertical = 3.dp), selected = out == o)
-                }
-                if (out == OcrOutput.SEARCHABLE) SwitchRow(stringResource(R.string.ocr_force), stringResource(R.string.ocr_force_sub), force) { force = it }
-            }
+        Dlg.Ocr -> OcrSheet(s.geoms.size, list.firstVisibleItemIndex.coerceIn(0, (s.geoms.size - 1).coerceAtLeast(0)), dismiss) { pages, out, force ->
+            st.dialog = null; a.runOcr(pages, out, force)
         }
 
         Dlg.Forms -> FormsDialog(st, a, dismiss)

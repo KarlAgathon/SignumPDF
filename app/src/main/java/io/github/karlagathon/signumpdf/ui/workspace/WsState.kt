@@ -159,8 +159,9 @@ sealed interface Dlg {
     /** 1.4.0: summary — choose what and how long, then a result screen with page links */
     data object SummaryStart : Dlg
     data class SummaryResult(val result: io.github.karlagathon.signumpdf.ai.ExtractiveSummary.Result, val pages: Int, val nano: Boolean) : Dlg
-    data class Translated(val src: String, val text: String, val from: io.github.karlagathon.signumpdf.ai.Translate.Lang, val to: io.github.karlagathon.signumpdf.ai.Translate.Lang) : Dlg
-    data class TranslatePick(val text: String) : Dlg
+    data class Translated(val src: String, val text: String, val from: String, val to: String) : Dlg
+    /** 1.4.0: [pages] = the document's page texts when the whole document can be translated (scope tiles) */
+    data class TranslatePick(val text: String, val pages: List<String>? = null) : Dlg
     data object FormData : Dlg
     /** 1.2.3 Edit Form: properties of a real field, and the confirmation before removing it */
     data class FieldProps(val w: io.github.karlagathon.signumpdf.pdf.FormWidget) : Dlg

@@ -45,7 +45,9 @@ sealed interface Screen {
     data object MyData : Screen
 }
 
-data class Busy(val text: String, val fraction: Float? = null, val cancel: (() -> Unit)? = null)
+data class Busy(val text: String, val fraction: Float? = null, val cancel: (() -> Unit)? = null,
+                /** 1.4.0: last recognised line (OCR progress card) and when the job started (time left) */
+                val preview: String? = null, val startedAt: Long = android.os.SystemClock.elapsedRealtime())
 
 /** App-wide UI state: navigation stack, progress, messages and the document-open flow (incl. passwords). */
 object App {
