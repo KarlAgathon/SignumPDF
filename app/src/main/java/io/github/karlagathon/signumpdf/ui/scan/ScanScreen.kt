@@ -1108,6 +1108,7 @@ fun ScanScreen() {
                         detection.quality == OpenCvScanner.Quality.NO_BOUNDARY && !blurry
                     val goodCapture = detection.goodQuality || usableLive
                     var reviewedCrop: FloatArray? = null
+                    var autoDetected = false   // 1.4.3: crop taken from the Auto-detect edges outline
                     if (manual && (cropChoice.corners == null || cropChoice.uncertain)) {
                         if (detection.ambiguous) Diagnostics.scanEvent(Diagnostics.ScanEvent.AMBIGUOUS_BOUNDARY)
                         val decision = kotlinx.coroutines.CompletableDeferred<FloatArray?>()
