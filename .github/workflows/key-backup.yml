@@ -1,0 +1,53 @@
+name: Key backup (one-time, private draft)
+# Owner's request 17.12.2026: one encrypted backup of the signing key and secrets of this project.
+# Runs only on a push to the branch "key-backup". The archive is AES-256 encrypted with the owner's own
+# password (secret BACKUP_ZIP_PASSWORD) and attached to a DRAFT release, which only the owner can see.
+# No secret value is printed. Existing secrets are only read, never changed.
+on:
+  push:
+    branches: [key-backup]
+permissions:
+  contents: write
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Pack encrypted backup
+        env:
+          KS: ${{ secrets.SIGNUM_KEYSTORE_B64 }}
+          PW: ${{ secrets.SIGNUM_KEY_PASSWORD }}
+          ZIPPW: ${{ secrets.BACKUP_ZIP_PASSWORD }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          if [ -z "${ZIPPW:-}" ]; then echo "::error::Secret BACKUP_ZIP_PASSWORD is missing - add it first"; exit 1; fi
+          if [ -z "${KS:-}" ] || [ -z "${PW:-}" ]; then echo "::error::Signing secrets are missing"; exit 1; fi
+          umask 077
+          work=$(mktemp -d); dir="$work/SIGNUM-key-backup"; mkdir "$dir"
+          printf '%s' "$KS" | base64 -d > "$dir/signum-release.p12"
+          printf '%s' "$KS" > "$dir/signum-release.p12.b64"
+          printf '%s\n' "$PW" > "$dir/key-password.txt"
+          keytool -list -v -keystore "$dir/signum-release.p12" -storepass "$PW" -alias signum 2>/dev/null \
+            | grep -E "Alias|Owner|Valid|SHA256|SHA1" > "$dir/certificate-info.txt" || true
+          cat > "$dir/README.txt" <<TXT
+          SIGNUM PDF - signing key backup (made $(date -u +%Y-%m-%d) from the GitHub secrets of ${{ github.repository }})
+
+          Files
+            signum-release.p12        the signing keystore (alias "signum")
+            signum-release.p12.b64    the same keystore as base64 text = value of the GitHub secret SIGNUM_KEYSTORE_B64
+            key-password.txt  keystore and key password = value of the GitHub secret SIGNUM_KEY_PASSWORD
+            certificate-info.txt  certificate fingerprints (to check it is the right key)
+
+          Restore into GitHub (Settings > Secrets and variables > Actions):
+            SIGNUM_KEYSTORE_B64   = contents of signum-release.p12.b64
+            SIGNUM_KEY_PASSWORD   = contents of key-password.txt
+          Keep this archive offline (USB stick + password manager). Without this key no update
+          of the installed app can ever be installed over it.
+          TXT
+          sed -i 's/^          //' "$dir/README.txt"
+          (cd "$work" && 7z a -tzip -mem=AES256 -p"$ZIPPW" "SIGNUM-key-backup.zip" "SIGNUM-key-backup" > /dev/null)
+          gh release create "key-backup-${{ github.run_number }}" "$work/SIGNUM-key-backup.zip" --draft \
+            --target "${{ github.sha }}" --title "Key backup (private draft - delete after download)" \
+            --notes "Encrypted backup of the signing key. Password = your secret BACKUP_ZIP_PASSWORD. Download, then delete this draft." \
+            -R "${{ github.repository }}"
+          rm -rf "$work"
