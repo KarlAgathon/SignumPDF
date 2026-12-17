@@ -133,24 +133,9 @@ internal fun WorkspaceBottomBar(st: WsState, actions: DocActions, listState: Laz
     if (dockVisible(st, h.showEditingTools)) return
     Column(Modifier.fillMaxWidth().background(c.background)) {
         val sel = st.selectedOverlay()
-        val primaryBar = !h.showEditingTools && st.tool == Tool.SELECT && st.mode != WsMode.REDACT &&
-            st.inlineEdit == null && !st.placingText && st.pendingField == null && st.pendingPlace == null &&
-            st.nativeSel == null && st.annotSel == null && st.textSel == null && sel == null && st.nativeEdit == null &&
-            !st.fillSession && st.sfRun == null && !st.formEditMode && st.fieldEdit == null && !st.smartTap
-        if (primaryBar) {
-            // next update: one bar with bigger icons — Edit, Sign, Save, Share, More (the rest lives under More)
-            HorizontalDivider(color = c.separator)
-            val editable = s.info?.canModify == true
-            Row(Modifier.fillMaxWidth().testTag("document_speed_dial"), verticalAlignment = Alignment.Top) {
-                SpeedDialButton(Icons.Outlined.Edit, stringResource(R.string.document_edit), Modifier.weight(1f).testTag("doc_bar_edit"), editable) {
-                    st.mode = WsMode.EDIT
-                    h.setShowEditingTools(true)
-                }
-                SpeedDialButton(Icons.Outlined.Draw, stringResource(R.string.bar_sign), Modifier.weight(1f).testTag("doc_bar_sign"), editable) { st.dialog = Dlg.SigChooser }
-                SpeedDialButton(Icons.Outlined.Save, stringResource(R.string.save), Modifier.weight(1f).testTag("doc_bar_save")) { actions.saveChecked() }
-                SpeedDialButton(Icons.Outlined.Share, stringResource(R.string.share), Modifier.weight(1f).testTag("doc_bar_share")) { actions.shareChecked() }
-                SpeedDialButton(Icons.Outlined.MoreHoriz, stringResource(R.string.more), Modifier.weight(1f).testTag("viewer_document_options")) { st.sheet = true }
-            }
+        // 1.4.4 (owner's package): EDIT | INSERT | SHARE | SAVE | PRINT | MORE, also while something is selected
+        if (!h.showEditingTools && bar144Visible(st)) {
+            Bar144(st, actions, h)
         } else if (paletteKind(st) == null) Row(verticalAlignment = Alignment.CenterVertically) {
             // 1.3.7 beta: selections and edits use the floating menu (FloatingPalette) instead of this bar
             if (st.formEditMode) {

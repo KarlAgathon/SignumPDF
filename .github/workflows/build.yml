@@ -141,6 +141,11 @@ jobs:
             refs/heads/dual-scanner-stable|refs/tags/v1.3.*|refs/tags/v1.4.*|refs/heads/rc-1.3.7) args+=(-PsignumOfflineModelAssetsDir=../offline-scan-assets) ;;
             refs/heads/beta-*) args+=(-PsignumOfflineModelAssetsDir=../offline-scan-assets) ;;
           esac
+          # 1.4.4 (owner 17.12.2026): users' APK is arm64 only (~155 MB instead of 436 MB); tags also get a separate
+          # armeabi-v7a APK for old 32-bit phones (step "32-bit APK"); the updater picks the right one
+          case "$GITHUB_REF" in
+            refs/heads/beta-1.4.4*|refs/heads/beta-1.4.[5-9]*|refs/heads/beta-1.[5-9]*|refs/tags/v1.4.[4-9]*|refs/tags/v1.4.[1-9][0-9]*|refs/tags/v1.[5-9]*) args+=(-PsignumAbi=arm64-v8a) ;;
+          esac
           set -o pipefail
           bash ./gradlew assembleRelease --no-daemon --stacktrace "${args[@]}" 2>&1 | tee assemble-log.txt
 
@@ -219,6 +224,9 @@ jobs:
             echo "zipalign $BT: no -P option, checked 4-byte zip alignment; 16 KB ELF alignment: SCANNER-ABI.txt" > dist/ZIPALIGN.txt
             "$ZA" -c -v 4 "$APK" >> dist/ZIPALIGN.txt
           fi
+          case "$GITHUB_REF" in
+            refs/heads/beta-1.4.4*|refs/heads/beta-1.4.[5-9]*|refs/heads/beta-1.[5-9]*|refs/tags/v1.4.[4-9]*|refs/tags/v1.4.[1-9][0-9]*|refs/tags/v1.[5-9]*) export SIGNUM_ABIS=arm64-v8a ;;
+          esac
           python3 tools/verify_scanner_abi.py "$APK" > dist/SCANNER-ABI.txt
           cp "$APK" "dist/$NAME"
           "$ANDROID_HOME/build-tools/$BT/aapt2" dump badging "dist/$NAME" | grep -E "^package:|sdkVersion|targetSdkVersion|native-code|application-label:" > dist/PACKAGE_INFO.txt || true
@@ -238,6 +246,26 @@ jobs:
             echo "Signed with SIGNUM key: $SIGNED"; echo "Tests: ${{ steps.tests.outcome }}"
           } >> "$GITHUB_STEP_SUMMARY"
           if [ "${{ steps.tests.outcome }}" != "success" ]; then echo "::error::Engine tests failed"; fi
+
+      # 1.4.4: Stable tags also carry a small APK for old 32-bit phones (same key, same versionCode)
+      - name: 32-bit APK (armeabi-v7a, tags only)
+        id: out32
+        if: steps.out.outputs.signed == 'yes' && (startsWith(github.ref, 'refs/tags/v1.4.') || startsWith(github.ref, 'refs/tags/v1.5.')) && github.ref != 'refs/tags/v1.4.0' && github.ref != 'refs/tags/v1.4.1' && github.ref != 'refs/tags/v1.4.2' && github.ref != 'refs/tags/v1.4.3'
+        env:
+          SIGNUM_KEY_PASSWORD: ${{ secrets.SIGNUM_KEY_PASSWORD }}
+        run: |
+          set -o pipefail
+          bash ./gradlew assembleRelease --no-daemon -PsignumOfflineModelAssetsDir=../offline-scan-assets -PsignumAbi=armeabi-v7a 2>&1 | tail -5
+          APK=$(ls app/build/outputs/apk/release/*.apk | head -1)
+          BT=$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -1)
+          SIGNER="$ANDROID_HOME/build-tools/$BT/apksigner"; [ -f "$SIGNER.bat" ] && SIGNER="$SIGNER.bat"
+          "$SIGNER" verify --verbose --print-certs "$APK" | sed 's/\r$//' > dist/APKSIGNER_VERIFY_armeabi-v7a.txt
+          grep -q 'c62672aa3282d152ccdc62426bce3e01822f7ed0a68ce8ee831bf7baf600929b' dist/APKSIGNER_VERIFY_armeabi-v7a.txt
+          SIGNUM_ABIS=armeabi-v7a python3 tools/verify_scanner_abi.py "$APK" > dist/SCANNER-ABI-armeabi-v7a.txt
+          NAME="${{ steps.out.outputs.name }}"; NAME="${NAME%.apk}-armeabi-v7a.apk"
+          cp "$APK" "dist/$NAME"
+          (cd dist && sha256sum "$NAME" >> SHA256SUMS.txt && cat SHA256SUMS.txt)
+          echo "name=$NAME" >> "$GITHUB_OUTPUT"
 
       - uses: actions/upload-artifact@v4
         continue-on-error: true   # artifact storage can be full; the laptop keeps its own copy (next step)
@@ -691,6 +719,8 @@ jobs:
           body_path: RELEASE_NOTES.txt
           files: |
             dist/${{ needs.build.outputs.apk }}
+            dist/*-armeabi-v7a.apk
+            dist/APKSIGNER_VERIFY_armeabi-v7a.txt
             dist/SHA256SUMS.txt
             dist/APKSIGNER_VERIFY.txt
             dist/TEST_SUMMARY.txt

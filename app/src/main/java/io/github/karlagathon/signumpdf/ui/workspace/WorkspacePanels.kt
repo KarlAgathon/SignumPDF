@@ -85,10 +85,12 @@ internal fun BoxScope.WorkspaceFloatingPanels(st: WsState, maxH: Dp, h: PanelHoo
     // 1.4.3 (user feedback 16.12.2026): while a text is being typed the pad is there at once — no tap beside it,
     // no "More" first; it moves the text box being written
     val draftNow = st.newTextDraft
+    // 1.4.4 (owner's package, phase 07): the joystick opens ONLY from the left dock's MOVE control, never by itself
     val padFor = when {
         st.formEditMode && st.formSel != null && st.precisionOpen -> "field"
+        st.dock144 != "move" -> null
         draftNow != null -> "draft"
-        selO != null && selO.kind != OverlayKind.REDACT && st.newTextDraft == null && (st.precisionOpen || autoPad) -> "object"
+        selO != null && selO.kind != OverlayKind.REDACT -> "object"
         else -> null
     }
     if (padFor == "object" && selO != null && st.padStart?.id != selO.id) st.padStart = selO
@@ -96,7 +98,7 @@ internal fun BoxScope.WorkspaceFloatingPanels(st: WsState, maxH: Dp, h: PanelHoo
         st.padDraftStart = Triple(draftNow.id, draftNow.x, draftNow.y)
     fun draftBox(d: NewTextDraft) = RectF2(d.x, d.y, d.x + maxOf(d.style.size * 2f, d.style.size * 0.58f * d.text.length),
         d.y + d.style.size * 1.4f)
-    if (padFor != null && st.padHidden) {
+    if (padFor != null && st.padHidden && padFor == "field") {
         val density = androidx.compose.ui.platform.LocalDensity.current
         val hPx = with(density) { maxH.toPx() }
         val tabH = with(density) { 90.dp.toPx() }
@@ -116,7 +118,8 @@ internal fun BoxScope.WorkspaceFloatingPanels(st: WsState, maxH: Dp, h: PanelHoo
             ((cur.cx - start.cx) / PageBounds.mmToPt(1f)) to ((cur.cy - start.cy) / PageBounds.mmToPt(1f))
             else if (padFor == "draft" && draftNow != null && ds != null)
             ((draftNow.x - ds.second) / PageBounds.mmToPt(1f)) to ((draftNow.y - ds.third) / PageBounds.mmToPt(1f)) else 0f to 0f
-        MovePad(stepMm = st.precisionMm, onStepMm = { st.precisionMm = it }, offsetMm = off, rotate = padFor == "object",
+        // 1.4.4: 70 % of the old size by default; its bottom-right corner resizes it (double tap = default, kept)
+        ScaledPad144 { MovePad(stepMm = st.precisionMm, onStepMm = { st.precisionMm = it }, offsetMm = off, rotate = padFor == "object",
             onMove = { dx, dy ->
                 if (padFor == "draft") st.newTextDraft?.let { d -> s.geoms.getOrNull(d.page)?.let { g ->
                     val r = PageBounds.nudge(draftBox(d), dx, dy, g); st.newTextDraft = d.copy(x = r.left, y = r.top) } }
@@ -137,19 +140,20 @@ internal fun BoxScope.WorkspaceFloatingPanels(st: WsState, maxH: Dp, h: PanelHoo
                 val w = draftBox(d).width; st.newTextDraft = d.copy(x = ((g.width - w) / 2f).coerceAtLeast(0f)) } }
                 else st.selectedOverlay()?.let { o -> s.geoms.getOrNull(o.page)?.let { g ->
                 val c = PageBounds.nudge(o, (g.width / 2 - o.cx) / PageBounds.mmToPt(1f), 0f, g); st.live = c; st.update(c) } } },
-            onHide = { st.padHidden = true },
+            onHide = { if (padFor == "field") st.padHidden = true else st.dock144 = null },
             onDragPad = { d ->
                 // stays on screen: at most to the left edge / top, never past the bottom right home
                 val n = st.padOffset + d
                 st.padOffset = androidx.compose.ui.geometry.Offset(n.x.coerceIn(-padRoomX, 0f), n.y.coerceIn(-padRoomY, 0f))
-            })
+            }) }
     }
     }
 }
 
 /** 1.4.0: long press on the page — the things a plain tap deliberately never does. */
 @androidx.compose.runtime.Composable
-internal fun PressMenuSheet(d: Dlg.PressMenu, onDismiss: () -> Unit, onImage: () -> Unit, onText: () -> Unit, onCopy: (() -> Unit)?) {
+internal fun PressMenuSheet(d: Dlg.PressMenu, onDismiss: () -> Unit, onImage: () -> Unit, onText: () -> Unit, onCopy: (() -> Unit)?,
+                            onPaste: (() -> Unit)? = null, onPasteText: (() -> Unit)? = null) {
     io.github.karlagathon.signumpdf.ui.components.SignumDialog(androidx.compose.ui.res.stringResource(io.github.karlagathon.signumpdf.R.string.press_title), onDismiss,
         dismissLabel = androidx.compose.ui.res.stringResource(io.github.karlagathon.signumpdf.R.string.cancel)) {
         val V = io.github.karlagathon.signumpdf.ui.components.V2
@@ -161,6 +165,14 @@ internal fun PressMenuSheet(d: Dlg.PressMenu, onDismiss: () -> Unit, onImage: ()
             androidx.compose.ui.res.stringResource(io.github.karlagathon.signumpdf.R.string.press_mark_text),
             androidx.compose.ui.res.stringResource(io.github.karlagathon.signumpdf.R.string.press_mark_text_sub), V.Green, false,
             androidx.compose.ui.Modifier.padding(bottom = 8.dp).testTag("press_text"), radio = false, onClick = onText)
+        // 1.4.4 Smart Clipboard: a long press on the page offers Paste (the copied object, at the pressed spot) and
+        // Paste as text (only the words, in the remembered text style)
+        if (onPaste != null) io.github.karlagathon.signumpdf.ui.components.V2Card(androidx.compose.material.icons.Icons.Outlined.ContentPaste,
+            androidx.compose.ui.res.stringResource(io.github.karlagathon.signumpdf.R.string.paste), null,
+            V.Gold, false, androidx.compose.ui.Modifier.padding(bottom = 8.dp).testTag("press_paste"), radio = false, onClick = onPaste)
+        if (onPasteText != null) io.github.karlagathon.signumpdf.ui.components.V2Card(androidx.compose.material.icons.Icons.Outlined.TextFields,
+            androidx.compose.ui.res.stringResource(io.github.karlagathon.signumpdf.R.string.b144_paste_text), null,
+            V.Gold, false, androidx.compose.ui.Modifier.padding(bottom = 8.dp).testTag("press_paste_text"), radio = false, onClick = onPasteText)
         if (onCopy != null) io.github.karlagathon.signumpdf.ui.components.V2Card(androidx.compose.material.icons.Icons.Outlined.ContentCopy,
             androidx.compose.ui.res.stringResource(io.github.karlagathon.signumpdf.R.string.press_copy_line), d.line?.take(60),
             V.Gold, false, androidx.compose.ui.Modifier.testTag("press_copy"), radio = false, onClick = onCopy)

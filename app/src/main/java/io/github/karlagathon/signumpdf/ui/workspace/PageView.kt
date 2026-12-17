@@ -1,5 +1,7 @@
 package io.github.karlagathon.signumpdf.ui.workspace
 
+import androidx.compose.material3.Text
+import androidx.compose.ui.unit.sp
 import androidx.compose.ui.semantics.role
 import androidx.compose.foundation.clickable
 import androidx.compose.material.icons.outlined.MoreHoriz
@@ -720,7 +722,7 @@ private fun OverlayBox(o: Overlay, scale: Float, selected: Boolean, cb: androidx
             Modifier
                 .offset(pad, pad)
                 .requiredSize(wDp, hDp)
-                .then(if (selected) Modifier.border(1.dp, c.handle) else Modifier)
+                .then(if (selected) Modifier.border(1.5.dp, Color(0xFFD4AF37)) else Modifier)
                 // 1.4.0: keyed on the selection too — the gesture code reads "selected", and a stale value made a
                 // freshly placed text move only after it was picked two or three times
                 .pointerInput(o.id, selected) {
@@ -839,7 +841,7 @@ private fun OverlayBox(o: Overlay, scale: Float, selected: Boolean, cb: androidx
         if (selected) {
             // resize handle at the bottom-right corner; the top-left corner stays anchored
             Box(
-                Modifier.offset(pad + wDp - 15.dp, pad + hDp - 15.dp).size(30.dp).background(c.handle, CircleShape)
+                Modifier.offset(pad + wDp - 15.dp, pad + hDp - 15.dp).size(30.dp).background(Color(0xFFD4AF37), CircleShape)
                     .semantics { contentDescription = "resize" }
                     .pointerInput(o.id) {
                         detectDragGestures(
@@ -860,25 +862,41 @@ private fun OverlayBox(o: Overlay, scale: Float, selected: Boolean, cb: androidx
                     },
                 contentAlignment = Alignment.Center,
             ) { Icon(Icons.Outlined.OpenInFull, null, tint = Color.White, modifier = Modifier.size(16.dp)) }
-            // rotation handle above the top edge
+            // 1.4.4 (owner's package): a short stem from the top centre to a round gold rotation handle. Press, hold and
+            // drag it around the object's centre like a windshield wiper: free rotation through 360° and beyond in both
+            // directions (no slider, no size change, no forced snap); the live angle shows while turning
+            var turning by remember { mutableStateOf(false) }
+            Canvas(Modifier.offset(pad + wDp / 2 - 1.dp, 34.dp).size(2.dp, (pad - 34.dp).coerceAtLeast(2.dp))) {
+                drawRect(Color(0xFFD4AF37))
+            }
             Box(
-                Modifier.offset(pad + wDp / 2 - 15.dp, 4.dp).size(30.dp).background(c.handle, CircleShape)
+                Modifier.offset(pad + wDp / 2 - 15.dp, 4.dp).size(30.dp).background(Color(0xFFD4AF37), CircleShape)
                     .semantics { contentDescription = "rotate" }
                     .pointerInput(o.id) {
+                        // pointer positions are in this (already turned) box: the angle of the finger seen from the
+                        // object's centre, relative to "up", is added to the current angle on every move
+                        val centre = Offset((pad + wDp / 2 - (pad + wDp / 2 - 15.dp)).toPx(), (pad + hDp / 2 - 4.dp).toPx())
                         detectDragGestures(
-                            onDragStart = { work = cur.value },
-                            onDrag = { ch, d ->
+                            onDragStart = { work = cur.value; turning = true },
+                            onDrag = { ch, _ ->
                                 ch.consume()
                                 val b = work ?: cur.value
-                                var r = (b.rotation + d.x * 0.35f) % 360f
-                                listOf(0f, 90f, 180f, 270f, -90f, -180f, -270f).firstOrNull { abs(it - r) < 2.5f }?.let { r = it }
-                                work = b.copy(rotation = r); cb.value.onLive(work!!)
+                                val v = ch.position - centre
+                                if (v.getDistance() > 4f) {
+                                    val delta = Math.toDegrees(kotlin.math.atan2(v.x.toDouble(), -v.y.toDouble())).toFloat()
+                                    val r = ((b.rotation + delta) % 360f + 360f) % 360f
+                                    work = b.copy(rotation = r); cb.value.onLive(work!!)
+                                }
                             },
-                            onDragEnd = { work?.let { cb.value.onCommit(it) }; work = null },
+                            onDragEnd = { turning = false; work?.let { cb.value.onCommit(it) }; work = null },
+                            onDragCancel = { turning = false; work?.let { cb.value.onCommit(it) }; work = null },
                         )
-                    },
+                    }.testTag("rotate_handle144"),
                 contentAlignment = Alignment.Center,
-            ) { Icon(Icons.Outlined.RotateRight, null, tint = Color.White, modifier = Modifier.size(16.dp)) }
+            ) { Icon(Icons.Outlined.RotateRight, null, tint = Color(0xFF141414), modifier = Modifier.size(18.dp)) }
+            if (turning) Text("${(((work ?: o).rotation % 360f + 360f) % 360f).roundToInt()}°", color = Color(0xFFE2C98F),
+                fontSize = 12.sp, modifier = Modifier.offset(pad + wDp / 2 + 20.dp, 8.dp)
+                    .background(Color(0xFF17171A), androidx.compose.foundation.shape.RoundedCornerShape(8.dp)).padding(horizontal = 6.dp, vertical = 2.dp))
             // 1.4.2 (owner 16.12.2026): the menu stays hidden; this small ⋯ at the top right opens it
             Box(
                 Modifier.offset(pad + wDp - 15.dp, 4.dp).size(30.dp).background(Color(0xFF1C1C1F), CircleShape)

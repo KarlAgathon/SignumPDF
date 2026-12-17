@@ -1,3 +1,18 @@
+SIGNUM PDF 1.4.4 • build 131
+
+- [NEW] New bottom bar: Edit, Insert, Share, Save, Print, More – all six visible, one menu at a time, Back goes step by step.
+- [NEW] Edit: Text, Erase, Cover, Remove, Highlight, Underline, Strike, Comment – grey until something fitting is selected.
+- [NEW] Insert: Text, Shapes, Signature, Stamp, Watermark, Date, Time, Photo, Comment, SmartFill, Draw – endless scrolling both ways; the next tap places the item.
+- [NEW] Save menu: Save, Save as, Convert, Export.
+- [NEW] Left dock: Text defaults, Shapes defaults and the move pad (smaller, resizable, remembered).
+- [NEW] Gold selection with a rotation handle: turn freely through 360° with the angle shown; ⋯ menu Copy, Cut, Duplicate, Rotate, Arrange, Print, Delete.
+- [NEW] Smart snapping with gold guide lines and a short "Aligned" note (Settings → Editing → Smart editing).
+- [NEW] Long press on the page: Paste or Paste as text at that spot.
+- [NEW] Undo and redo up to 100 steps; a gold dot shows unsaved changes; leaving asks Save, Save as, Discard changes or Cancel.
+- [NEW] Automatic recovery copy every few seconds, kept for days (Settings → Editing → Document protection).
+- [NEW] Favourites stay even when a file leaves Recent.
+- [NEW] Smaller download: the app ships only for your phone type; the updater picks the right file.
+
 SIGNUM PDF 1.4.3 • build 130
 
 - [FIXED] Scanning with two sheets side by side: the automatic crop now finds the page edges the same way as "Auto-detect edges" – no more crops cutting through both sheets.

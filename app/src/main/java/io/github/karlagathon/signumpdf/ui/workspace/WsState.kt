@@ -299,6 +299,23 @@ class WsState(val s: DocumentSession, initialMode: WsMode) {
     var selectObjects by mutableStateOf(false)
     var pendingField by mutableStateOf<io.github.karlagathon.signumpdf.pdf.PdfTools.NewField?>(null)
     var pendingFieldOptions: List<String> = emptyList()
+    // ---------------- 1.4.4 Smart Editing (owner's package, 17.12.2026)
+    /** the open submenu of the main bar: "edit", "insert" or null (main bar) — one at a time */
+    var bar144 by mutableStateOf<String?>(null)
+    /** the one open choice list above the bar ("save", "shapes", "date", "time"…), null = none */
+    var choice144 by mutableStateOf<String?>(null)
+    /** the one expanded control of the left dock: "text", "shapes", "move" or null (all minimized) */
+    var dock144 by mutableStateOf<String?>(null)
+    /** the selected object's ⋯ context menu, and its Arrange page */
+    var ctxMenu144 by mutableStateOf(false)
+    var ctxArrange144 by mutableStateOf(false)
+    /** live alignment guides while an object is dragged (page, vertical x list, horizontal y list), never saved */
+    var guides144 by mutableStateOf<Triple<Int, List<Float>, List<Float>>?>(null)
+    /** the keyboard was hidden with the keyboard chip / Back while a text stays open for editing */
+    var imeHidden144 by mutableStateOf(false)
+    /** what the INSERT menu places with the next tap (a ready object: date / time text, shape …) */
+    fun closeMenus144() { bar144 = null; choice144 = null; ctxMenu144 = false; ctxArrange144 = false }
+
     var dialog by mutableStateOf<Dlg?>(null)
     var sheet by mutableStateOf(false)
     var searchHits by mutableStateOf<List<io.github.karlagathon.signumpdf.pdf.LocatedSearchHit>>(emptyList())
@@ -310,8 +327,9 @@ class WsState(val s: DocumentSession, initialMode: WsMode) {
     var inkOpacity by mutableFloatStateOf(io.github.karlagathon.signumpdf.data.Prefs.penOpacity.coerceIn(0.1f, 1f))
     var drawPanel by mutableStateOf(true)
     fun rememberPen() = io.github.karlagathon.signumpdf.data.Prefs.putPen(penStyle.name, inkWidth, inkColor, inkOpacity)
-    var shapeColor by mutableIntStateOf(0xFF1A237E.toInt())
-    var shapeWidth by mutableFloatStateOf(2f)
+    // 1.4.4: the SHAPES defaults are kept across documents and restarts
+    var shapeColor by mutableIntStateOf(io.github.karlagathon.signumpdf.data.Prefs.shapeColor144)
+    var shapeWidth by mutableFloatStateOf(io.github.karlagathon.signumpdf.data.Prefs.shapeWidth144)
     var markColor by mutableIntStateOf(0xFFFFEB3B.toInt())
     /** BUG 08: until the user picks a colour, highlight is yellow and underline / strike-through are red (shown in the menu) */
     var markColorChosen by mutableStateOf(false)

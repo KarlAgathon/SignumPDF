@@ -118,6 +118,8 @@ fun SignumTopBar(
     title: String,
     onBack: (() -> Unit)? = null,
     actions: @Composable RowScope.() -> Unit = {},
+    /** 1.4.4: a small gold dot before the title while the document has unsaved changes */
+    dirty: Boolean = false,
 ) {
     val c = LocalSignum.current
     Column(Modifier.fillMaxWidth().background(c.background).windowInsetsPadding(WindowInsets.statusBars)) {
@@ -127,6 +129,9 @@ fun SignumTopBar(
                     Icon(Icons.AutoMirrored.Outlined.ArrowBack, stringResource(R.string.back), tint = c.text)
                 }
             } else Spacer(Modifier.width(12.dp))
+            if (dirty) androidx.compose.foundation.layout.Box(Modifier.padding(start = 4.dp).size(9.dp)
+                .background(androidx.compose.ui.graphics.Color(0xFFD4AF37), androidx.compose.foundation.shape.CircleShape)
+                .testTag("dirty_dot144"))
             Text(
                 title, color = c.text, style = MaterialTheme.typography.titleMedium, maxLines = 1,
                 overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f).padding(horizontal = 4.dp),

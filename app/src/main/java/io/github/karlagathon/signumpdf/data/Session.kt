@@ -163,13 +163,16 @@ class DocumentSession(
         while (history.size > pointer + 1) history.removeAt(history.size - 1)
         if (savedPointer > pointer) savedPointer = -1
         history.add(e)
-        if (history.size > 31) {
+        // 1.4.4 (owner's package): at least 100 undoable steps per open document
+        if (history.size > MAX_HISTORY + 1) {
             history.removeAt(0)
             if (savedPointer >= 0) savedPointer--
         }
         pointer = history.size - 1
         persistDraft()
     }
+
+    companion object { const val MAX_HISTORY = 100 }
 
     fun undoSteps(): List<HistoryLabel> = history.subList(1, pointer + 1).asReversed().map { it.label }
     fun redoSteps(): List<HistoryLabel> = history.subList(pointer + 1, history.size).map { it.label }
@@ -430,7 +433,20 @@ object Sessions {
 
     data class DraftInfo(val id: String, val name: String, val time: Long)
 
-    fun recoverable(ctx: Context): List<DraftInfo> = root(ctx).listFiles().orEmpty().mapNotNull { d ->
+    /**
+     * 1.4.4 Settings › Document Protection › Recovery Retention (7 days): a recovery copy older than that is removed.
+     * Only Signum's own private working folders are touched — never the user's original file.
+     */
+    private fun pruneRecovery(ctx: Context, list: List<DraftInfo>): List<DraftInfo> {
+        val cutoff = System.currentTimeMillis() - Prefs.recoveryDays144.coerceIn(1, 30) * 86_400_000L
+        val (old, keep) = list.partition { it.time in 1 until cutoff }
+        old.forEach { d -> runCatching { File(root(ctx), d.id).deleteRecursively() } }
+        return keep
+    }
+
+    fun recoverable(ctx: Context): List<DraftInfo> = pruneRecovery(ctx, recoverableAll(ctx))
+
+    private fun recoverableAll(ctx: Context): List<DraftInfo> = root(ctx).listFiles().orEmpty().mapNotNull { d ->
         if (map.containsKey(d.name)) return@mapNotNull null
         val f = File(d, "draft.json")
         if (!f.exists()) {

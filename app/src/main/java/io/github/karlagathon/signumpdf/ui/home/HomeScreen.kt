@@ -189,11 +189,9 @@ fun HomeScreen() {
         if (a == HomeAction.PRINT) QuickPrint.printUri(uri) else afterPick(a, uri)
     }
 
-    fun isFav(r: RecentDoc) = r.favorite || (r.path != null && r.path in Prefs.favorites)
-    fun setFav(r: RecentDoc, on: Boolean) {
-        Prefs.setFavorite(r.uri, on)
-        r.path?.let { p -> if ((p in Prefs.favorites) != on) Prefs.toggleFavorite(p) }
-    }
+    // 1.4.4: Favourites and Recents are independent lists (Prefs.favoriteDocs)
+    fun isFav(r: RecentDoc) = Prefs.isFavoriteDoc(r)
+    fun setFav(r: RecentDoc, on: Boolean) = Prefs.setFavoriteDoc(r, on)
     fun shareRecent(r: RecentDoc) {
         runCatching {
             val parsed = Uri.parse(r.uri)
@@ -205,14 +203,15 @@ fun HomeScreen() {
     }
     /** 1.4.0: one menu for a document everywhere on Home — long press on a favourite and ⋮ in Recents */
     @Composable
-    fun docMenu(r: RecentDoc): List<MenuEntry> = listOf(
+    fun docMenu(r: RecentDoc, inRecents: Boolean = true): List<MenuEntry> = listOfNotNull(
         MenuEntry(stringResource(R.string.t_open)) { openRecent(r, HomeAction.OPEN) },
         MenuEntry(stringResource(R.string.t_sign)) { openRecent(r, HomeAction.SIGN) },
         MenuEntry(stringResource(R.string.t_print)) { openRecent(r, HomeAction.PRINT) },
         MenuEntry(stringResource(R.string.share)) { shareRecent(r) },
         if (isFav(r)) MenuEntry(stringResource(R.string.fav_remove)) { setFav(r, false) } else MenuEntry(stringResource(R.string.fav_add)) { setFav(r, true) },
         MenuEntry(stringResource(R.string.rename)) { renameTarget = r },
-        MenuEntry(stringResource(R.string.remove_from_recents)) { Prefs.removeRecent(r.uri) },
+        // 1.4.4: only a history row offers "remove from recents" — and it never touches Favourites or the file
+        if (inRecents) MenuEntry(stringResource(R.string.remove_from_recents)) { Prefs.removeRecent(r.uri) } else null,
     ) + listOfNotNull(
         // 1.3.8: only a real file on the device can go to the trash; documents lent by other apps stay untouched
         if (trashable(r)) MenuEntry(stringResource(R.string.trash_delete_doc)) { trashTarget = r } else null,
@@ -300,11 +299,12 @@ fun HomeScreen() {
                     val q = query.trim()
                     val tiles = if (q.isEmpty()) homeTiles else emptyList()
                     // starred in Recents or in Files (same star everywhere)
-                    val favorites = remember(Prefs.recents, Prefs.favorites) {
-                        val fromRecents = Prefs.recents.filter { it.favorite || (it.path != null && it.path in Prefs.favorites) }
-                        val fromFiles = Prefs.favorites.filter { p -> fromRecents.none { it.path == p } }.map { java.io.File(it) }.filter { it.isFile }
+                    // 1.4.4: Favourites come from their own list, never from the history
+                    val favorites = remember(Prefs.favoriteDocs, Prefs.favorites) {
+                        val own = Prefs.favoriteDocs
+                        val fromFiles = Prefs.favorites.filter { p -> own.none { it.path == p } }.map { java.io.File(it) }.filter { it.isFile }
                             .map { RecentDoc(Uri.fromFile(it).toString(), it.name, it.length(), "application/pdf", it.lastModified(), it.absolutePath, true) }
-                        fromRecents + fromFiles
+                        own + fromFiles
                     }
                     // next update: big 2 x 2 buttons while there are no favourites; one compact row once there are
                     // 15.12.2026 (owner): in landscape all four big buttons stand in one row, so all of them are seen at once
@@ -324,7 +324,7 @@ fun HomeScreen() {
                     }
                     if (favorites.isNotEmpty() && q.isEmpty()) {
                         Spacer(Modifier.height(18.dp))
-                        FavoritesStrip(favorites, onOpen = { openRecent(it, HomeAction.OPEN) }, menu = { r -> docMenu(r) })
+                        FavoritesStrip(favorites, onOpen = { openRecent(it, HomeAction.OPEN) }, menu = { r -> docMenu(r, inRecents = false) })
                     }
 
                     if (drafts.isNotEmpty() && q.isEmpty()) {
@@ -393,7 +393,8 @@ fun HomeScreen() {
             val newName = FileIO.sanitize(name)
             runCatching {
                 val nu = DocumentsContract.renameDocument(ctx.contentResolver, Uri.parse(r.uri), newName)
-                if (nu != null && nu.toString() != r.uri) { Prefs.removeRecent(r.uri); Prefs.addRecent(r.copy(uri = nu.toString(), name = newName)) }
+                if (nu != null && nu.toString() != r.uri) { Prefs.removeRecent(r.uri); Prefs.addRecent(r.copy(uri = nu.toString(), name = newName))
+                    Prefs.replaceFavoriteDoc(r, r.copy(uri = nu.toString(), name = newName)) }
                 else Prefs.renameRecent(r.uri, newName)
             }.onFailure { App.toast(App.str(R.string.rename_unsupported)) }
             renameTarget = null

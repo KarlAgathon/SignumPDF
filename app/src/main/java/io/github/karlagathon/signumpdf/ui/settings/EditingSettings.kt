@@ -28,6 +28,10 @@ import androidx.compose.material.icons.outlined.CalendarMonth
 import androidx.compose.material.icons.outlined.CheckCircle
 import androidx.compose.material.icons.outlined.Draw
 import androidx.compose.material.icons.outlined.Edit
+import androidx.compose.material.icons.outlined.GridOn
+import androidx.compose.material.icons.outlined.Restore
+import androidx.compose.material.icons.outlined.Shield
+import androidx.compose.material.icons.outlined.Straighten
 import androidx.compose.material.icons.outlined.ErrorOutline
 import androidx.compose.material.icons.outlined.Remove
 import androidx.compose.material.icons.outlined.Save
@@ -216,6 +220,29 @@ internal fun EditingSettings() {
         ToggleLine(Icons.Outlined.ErrorOutline, stringResource(R.string.ed_check_empty), stringResource(R.string.ed_check_empty_sub), empty, "ed_check_empty") { empty = it; Prefs.checkEmptyFields = it }
     }
 
+    // 1.4.4 Smart Editing: snapping, guide lines and the short "Aligned" feedback, each on its own switch
+    ECard {
+        CardTitle144(Icons.Outlined.GridOn, stringResource(R.string.b144_smart_editing))
+        ToggleLine(Icons.Outlined.GridOn, stringResource(R.string.b144_snap), stringResource(R.string.b144_snap_sub), Prefs.snap144, "ed_snap144") { Prefs.putSnap144(it) }
+        ToggleLine(Icons.Outlined.Straighten, stringResource(R.string.b144_guides), stringResource(R.string.b144_guides_sub), Prefs.guides144, "ed_guides144") { Prefs.putGuides144(it) }
+        ToggleLine(Icons.Outlined.CheckCircle, stringResource(R.string.b144_feedback), stringResource(R.string.b144_feedback_sub), Prefs.feedback144, "ed_feedback144") { Prefs.putFeedback144(it) }
+    }
+
+    // 1.4.4 Document Protection: the unsaved-changes question, automatic recovery copies, how often and how long
+    ECard {
+        CardTitle144(Icons.Outlined.Shield, stringResource(R.string.b144_doc_protection))
+        ToggleLine(Icons.Outlined.ErrorOutline, stringResource(R.string.b144_unsaved_warn), stringResource(R.string.b144_unsaved_warn_sub),
+            Prefs.unsavedWarn144, "ed_unsaved144") { Prefs.putUnsavedWarn144(it) }
+        ToggleLine(Icons.Outlined.Restore, stringResource(R.string.b144_auto_recovery), stringResource(R.string.b144_auto_recovery_sub),
+            Prefs.autoRecovery144, "ed_recovery144") { Prefs.putAutoRecovery144(it) }
+        Label(stringResource(R.string.b144_recovery_interval))
+        Segments144(listOf(5, 10, 30, 60), Prefs.recoverySeconds144, { it.toString() }, "ed_rec_s",
+            enabled = Prefs.autoRecovery144) { Prefs.putRecoverySeconds144(it) }
+        Label(stringResource(R.string.b144_recovery_keep))
+        Segments144(listOf(1, 3, 7, 14, 30), Prefs.recoveryDays144, { it.toString() }, "ed_rec_d",
+            enabled = Prefs.autoRecovery144) { Prefs.putRecoveryDays144(it) }
+    }
+
     ECard {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.size(46.dp).clip(RoundedCornerShape(13.dp)).background(c.surface2), contentAlignment = Alignment.Center) {
@@ -321,6 +348,36 @@ internal fun FontsScreen(current: String, onClose: () -> Unit, onPick: (String) 
                         }
                     }
                 }
+            }
+        }
+    }
+}
+
+@Composable
+private fun CardTitle144(icon: ImageVector, title: String) {
+    val c = LocalSignum.current
+    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(bottom = 4.dp)) {
+        Box(Modifier.size(46.dp).clip(RoundedCornerShape(13.dp)).background(Gold.copy(alpha = .14f)), contentAlignment = Alignment.Center) {
+            Icon(icon, null, tint = Color(0xFFE2C98F))
+        }
+        Text(title, color = c.text, fontSize = 17.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(start = 12.dp))
+    }
+}
+
+/** a row of large choice chips (wraps on narrow screens and with large fonts) */
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+@Composable
+private fun Segments144(values: List<Int>, current: Int, label: @Composable (Int) -> String, tag: String, enabled: Boolean, onPick: (Int) -> Unit) {
+    val c = LocalSignum.current
+    androidx.compose.foundation.layout.FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        values.forEach { v ->
+            val on = v == current
+            Box(Modifier.heightIn(min = 44.dp).clip(RoundedCornerShape(12.dp))
+                .background(if (on) Color.White else c.surface2)
+                .clickable(enabled = enabled, role = Role.RadioButton) { onPick(v) }.semantics { selected = on }.testTag("${tag}_$v")
+                .padding(horizontal = 16.dp, vertical = 10.dp), contentAlignment = Alignment.Center) {
+                Text(label(v), color = if (on) Color(0xFF111111) else if (enabled) c.text else c.text2, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
             }
         }
     }

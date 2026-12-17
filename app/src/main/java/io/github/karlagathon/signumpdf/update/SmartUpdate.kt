@@ -53,12 +53,24 @@ sealed interface UpdateVerdict {
 object UpdateRules {
     private val HEX64 = Regex("^[0-9a-f]{64}$")
 
-    fun parse(json: String): UpdateInfo {
+    /** the phone's processor types, best first (empty in JVM tests) */
+    fun deviceAbis(): List<String> = runCatching { Build.SUPPORTED_ABIS?.toList() }.getOrNull().orEmpty()
+
+    /**
+     * 1.4.4 (owner 17.12.2026): Stable comes as one small APK per processor type instead of one 436 MB APK for all.
+     * The manifest's optional "abis" object maps an ABI (arm64-v8a, armeabi-v7a) to its own apkUrl / sha256 /
+     * sizeBytes; the phone takes the first of its own ABIs that is listed. Older manifests and older app versions use
+     * the top-level apkUrl, which stays a complete APK.
+     */
+    fun parse(json: String, abis: List<String> = deviceAbis()): UpdateInfo {
         val o = JSONObject(json)
         val notes = o.optJSONObject("notes")?.let { n -> n.keys().asSequence().associateWith { n.optString(it) } } ?: emptyMap()
+        val split = o.optJSONObject("abis")
+        val own = abis.firstNotNullOfOrNull { abi -> split?.optJSONObject(abi) }
+        val src = own ?: o
         return UpdateInfo(
             versionCode = o.getLong("versionCode"), versionName = o.getString("versionName"),
-            apkUrl = o.getString("apkUrl"), sha256 = o.getString("sha256").lowercase(), sizeBytes = o.optLong("sizeBytes", -1),
+            apkUrl = src.getString("apkUrl"), sha256 = src.getString("sha256").lowercase(), sizeBytes = src.optLong("sizeBytes", -1),
             certSha256 = o.getString("certSha256").lowercase().replace(":", ""), notes = notes,
             minSdk = o.optInt("minSdk", 26), published = o.optString("published"),
         ).also { require(o.optString("channel") == "stable") { "channel" }; require(o.optString("packageName") == PACKAGE) { "package" } }

@@ -16,6 +16,7 @@ import androidx.compose.foundation.gestures.calculateZoom
 import androidx.compose.ui.geometry.isSpecified
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.ui.layout.onGloballyPositioned
@@ -25,6 +26,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -252,7 +254,11 @@ fun WorkspaceScreen(scr: Screen.Workspace, st: WsState) {
         st.pendingField == null && st.selected == null && st.annotSel == null && st.nativeSel == null && st.nativeEdit == null &&
         !st.fillSession && st.sfRun == null && !st.formEditMode
     /** page layout: a fill session keeps the layout that was active when it started (no jumps) */
-    val fitWholePage = readerIdle || (st.fillSession && st.fillFit)
+    // 1.4.4: selecting / placing objects no longer changes the page layout (no jump when an object is tapped);
+    // only typing, drawing, filling and Edit Form use the full-width layout
+    val fitWholePage = (st.mode != WsMode.REDACT && st.tool == Tool.SELECT && !showEditingTools && st.newTextDraft == null &&
+        st.nativeEdit == null && st.inlineEdit == null && !st.fillSession && st.sfRun == null && !st.formEditMode) ||
+        (st.fillSession && st.fillFit)
     /** id of the shape / mark whose properties panel is open (1.2.2) */
     var symbolPanel by remember { mutableStateOf<String?>(null) }
     // Uredi v2: the watermark being set up in Insert › Watermark, and where the document area starts on screen
@@ -270,6 +276,22 @@ fun WorkspaceScreen(scr: Screen.Workspace, st: WsState) {
 
     /** Smart edit zoom (1.2.2): only when the text is too small to edit comfortably; anchored at the text. */
     /** 1.4.2 (owner 16.12.2026): the object's centre is over the next / previous page → the same object on that page */
+    /**
+     * 1.4.4 Smart Snap: only a pure move (same size and angle as before the gesture) is pulled lightly onto the
+     * edges / centres of the other objects and the page centre; guides show only while dragging (Settings › Smart
+     * Editing). Resizing, turning and the joystick are never snapped.
+     */
+    fun snap144(o: io.github.karlagathon.signumpdf.pdf.Overlay, live: Boolean): io.github.karlagathon.signumpdf.pdf.Overlay {
+        val before = s.current.overlays.firstOrNull { it.id == o.id }
+        val g = s.geoms.getOrNull(o.page)
+        if (before == null || g == null || before.w != o.w || before.h != o.h || before.rotation != o.rotation ||
+            (!Prefs.snap144 && !Prefs.guides144 && !Prefs.feedback144)) { if (live) st.guides144 = null; return o }
+        val scale = st.pagePlacement[o.page]?.second ?: 1f
+        val r = Snap144.snap(o, s.current.overlays, g.width, g.height, threshold = 10f / scale.coerceAtLeast(0.1f), pull = Prefs.snap144)
+        if (live) st.guides144 = if (r.aligned) Triple(o.page, r.xs, r.ys) else null
+        return r.overlay
+    }
+
     fun crossPage(o: io.github.karlagathon.signumpdf.pdf.Overlay): io.github.karlagathon.signumpdf.pdf.Overlay? {
         val g = s.geoms.getOrNull(o.page) ?: return null
         if (o.cy in 0f..g.height) return null
@@ -608,10 +630,12 @@ fun WorkspaceScreen(scr: Screen.Workspace, st: WsState) {
         }
     }
     // periodic autosave of the working state (crash / battery-death recovery); cheap: only a small JSON is written
+    // 1.4.4 Settings › Document Protection: Automatic Recovery (on) every N seconds (10) while there are changes;
+    // the copy is private, local, never listed in Favourites / Recents / Files
     LaunchedEffect(s) {
         while (true) {
-            kotlinx.coroutines.delay(10_000)
-            if (s.dirty || s.current.overlays.isNotEmpty()) s.persistDraft()
+            kotlinx.coroutines.delay(Prefs.recoverySeconds144.coerceIn(5, 300) * 1000L)
+            if (Prefs.autoRecovery144 && (s.dirty || s.current.overlays.isNotEmpty())) s.persistDraft()
         }
     }
     // No separate View/Edit/Annotate/Sign modes any more: the document is always shown for reading and the tools
@@ -855,6 +879,10 @@ fun WorkspaceScreen(scr: Screen.Workspace, st: WsState) {
         if (hit == null && (st.tool == Tool.SELECT || st.tool == Tool.SELECT_TEXT) && st.mode != WsMode.REDACT) {
             st.widgetAt(page, x, y)?.let { w -> openField(w); return }
         }
+        // 1.4.4: a tap on an added object selects it (handles at once), also while just reading
+        if (readerIdle && hit != null && s.info?.canModify == true && st.dialog == null) {
+            st.mode = WsMode.EDIT; st.closeMenus144(); st.selected = hit.id; return
+        }
         if (readerIdle && st.dialog == null) {
             val rev = s.current.rev
             scope.launch {
@@ -905,6 +933,12 @@ fun WorkspaceScreen(scr: Screen.Workspace, st: WsState) {
                     // 1.4.3 (owner 16.12.2026): a tap on an empty spot never starts a new text by itself
                     if (st.textChain && st.selected != null) {
                         st.selected = null; st.textChain = false; st.newTextStyle = null; if (st.tool == Tool.TEXT) st.tool = Tool.SELECT; return
+                    }
+                    // 1.4.4 Smart Commit: a tap on an empty spot confirms what was done, deselects, closes the menus and
+                    // panels — and does nothing else (no word gets picked, no new text starts)
+                    if (st.selected != null || st.annotSel != null || st.bar144 != null || st.choice144 != null || st.ctxMenu144) {
+                        st.selected = null; st.annotSel = null; st.closeMenus144(); st.dock144 = null
+                        return
                     }
                     st.selected = null
                     // a plain tap follows links, or picks an object that is already in the PDF (old signature, drawing,
@@ -1028,14 +1062,16 @@ fun WorkspaceScreen(scr: Screen.Workspace, st: WsState) {
             }
         },
         onSelect = { st.selected = it },
-        onObjectMenu = { st.objectMenuClosed = false; st.paletteCollapsed = false },
+        // 1.4.4: the ⋯ beside the rotation handle opens the object's own context menu (Copy … Delete)
+        onObjectMenu = { st.ctxArrange144 = false; st.ctxMenu144 = !st.ctxMenu144; st.dock144 = null; st.bar144 = null; st.choice144 = null },
         onLive = { o ->
             // live drag / pinch stays on the visible page (item 21); 1.4.2: dragged past the top or bottom edge toward
             // the neighbouring page it may leave the page — on release it moves onto that page
             val g = s.geoms.getOrNull(o.page)
-            st.live = if (g == null || crossPage(o) != null || leavingPage(o, g)) o else PageBounds.keepInside(o, s.current.overlays.firstOrNull { it.id == o.id }, g)
+            val inside = if (g == null || crossPage(o) != null || leavingPage(o, g)) o else PageBounds.keepInside(o, s.current.overlays.firstOrNull { it.id == o.id }, g)
+            st.live = snap144(inside, live = true)
         },
-        onCommit = { o -> st.update(crossPage(o) ?: o) },
+        onCommit = { o -> st.guides144 = null; st.update(crossPage(o) ?: snap144(o, live = false)) },
         onNativeLive = { r -> st.nativeSel = st.nativeSel?.copy(bounds = r) },
         onSelEnd = { st.selDragging = false },
         onSelStart = sel@{ page, x, y ->
@@ -1104,9 +1140,25 @@ fun WorkspaceScreen(scr: Screen.Workspace, st: WsState) {
     )
 
 
+    // 1.4.4: deselecting minimizes the dock and closes the object menu; EDIT turns grey again
+    var hadTarget144 by remember { mutableStateOf(false) }
+    val target144 = editTarget144(st) || st.newTextDraft != null || st.nativeEdit != null || st.inlineEdit != null
+    LaunchedEffect(st.selected, target144) {
+        st.ctxMenu144 = false; st.ctxArrange144 = false
+        if (hadTarget144 && !target144) { st.dock144 = null; if (st.bar144 == "edit") { st.bar144 = null; st.choice144 = null } }
+        if (!target144 && st.dock144 == "move") st.dock144 = null
+        hadTarget144 = target144
+    }
+
     BackHandler {
         val palette = paletteKind(st)
         when {
+            // 1.4.4: Back closes the open choice list, then the object menu / Arrange, the dock panel, the submenu row
+            st.choice144 != null -> st.choice144 = null
+            st.ctxArrange144 -> st.ctxArrange144 = false
+            st.ctxMenu144 -> st.ctxMenu144 = false
+            st.dock144 != null -> st.dock144 = null
+            st.bar144 != null -> st.bar144 = null
             // 1.3.7 beta: Back first closes a submenu of the floating menu, then collapses it while text is typed
             palette != null && st.paletteSub != null -> st.paletteSub = null
             palette != null && palette.editing -> finishEditing()
@@ -1150,24 +1202,20 @@ fun WorkspaceScreen(scr: Screen.Workspace, st: WsState) {
         if (!fullScreen) {
             // ---------------- top bar
             io.github.karlagathon.signumpdf.ui.components.SignumTopBar(
-                title = (if (s.dirty) "• " else "") + s.name,
+                title = s.name, dirty = s.dirty,
                 onBack = {
                     if (st.newTextDraft != null) cancelNewText()
                     else if (st.newTextStyle != null) cancelNewText() else actions.close()
                 },
             ) {
-                IconButton(onClick = {
-                    if (s.undoSteps().size > 1) st.dialog = Dlg.History(redo = false)
-                    else scope.launch { st.selected = null; s.undo() }
-                }, enabled = s.canUndo && !st.placingText) {
-                    Icon(Icons.AutoMirrored.Outlined.Undo, stringResource(R.string.undo), tint = if (s.canUndo) c.text else c.muted)
-                }
-                IconButton(onClick = {
-                    if (s.redoSteps().size > 1) st.dialog = Dlg.History(redo = true)
-                    else scope.launch { st.selected = null; s.redo() }
-                }, enabled = s.canRedo && !st.placingText) {
-                    Icon(Icons.AutoMirrored.Outlined.Redo, stringResource(R.string.redo), tint = if (s.canRedo) c.text else c.muted)
-                }
+                // 1.4.4 (owner's package): Undo / Redo — one tap is one step (no dialog, no zoom change), gold when
+                // available, grey when not; a long press still opens the numbered history
+                UndoRedo144(Icons.AutoMirrored.Outlined.Undo, stringResource(R.string.undo), s.canUndo && !st.placingText, "doc_undo",
+                    onTap = { scope.launch { st.selected = null; s.undo() } },
+                    onLong = { if (s.undoSteps().isNotEmpty()) st.dialog = Dlg.History(redo = false) })
+                UndoRedo144(Icons.AutoMirrored.Outlined.Redo, stringResource(R.string.redo), s.canRedo && !st.placingText, "doc_redo",
+                    onTap = { scope.launch { st.selected = null; s.redo() } },
+                    onLong = { if (s.redoSteps().isNotEmpty()) st.dialog = Dlg.History(redo = true) })
                 // next update: reading mode (book icon)
                 IconButton(onClick = { App.go(Screen.Reader(s.id)) }, enabled = !st.placingText && !s.pendingRedaction,
                     modifier = Modifier.testTag("doc_reader")) {
@@ -1177,11 +1225,8 @@ fun WorkspaceScreen(scr: Screen.Workspace, st: WsState) {
                 s.sourceUri?.toString()?.let { u ->
                     val rec = Prefs.recents.firstOrNull { it.uri == u }
                     if (rec != null) {
-                        val fav = rec.favorite || (rec.path != null && rec.path in Prefs.favorites)
-                        IconButton(onClick = {
-                            Prefs.setFavorite(u, !fav)
-                            rec.path?.let { p -> if ((p in Prefs.favorites) == fav) Prefs.toggleFavorite(p) }
-                        }, modifier = Modifier.testTag("doc_favorite")) {
+                        val fav = Prefs.isFavoriteDoc(rec)
+                        IconButton(onClick = { Prefs.setFavoriteDoc(rec, !fav) }, modifier = Modifier.testTag("doc_favorite")) {
                             Icon(if (fav) Icons.Filled.Star else Icons.Outlined.StarBorder, stringResource(if (fav) R.string.fav_remove else R.string.fav_add),
                                 tint = if (fav) c.accent else c.text)
                         }
@@ -1375,6 +1420,17 @@ fun WorkspaceScreen(scr: Screen.Workspace, st: WsState) {
                 openSymbolPanel = { symbolPanel = it },
                 closeObject = { st.selected = null; st.tool = Tool.SELECT; showEditingTools = false; st.precisionOpen = false },
             ))
+            // 1.4.4 (owner's package): left dock TEXT / SHAPES / MOVE, the object's ⋯ menu, alignment guides,
+            // and the keyboard chip while a text is being typed
+            if (!fullScreen) {
+                LeftDock144(st) { symbolPanel = it }
+                ContextMenu144(st, actions)
+                Guides144(st)
+                if (st.newTextDraft != null || st.nativeEdit != null || st.inlineEdit != null) {
+                    val imeOpen = WindowInsets.ime.getBottom(androidx.compose.ui.platform.LocalDensity.current) > 0
+                    KeyboardChip144(imeOpen) { if (imeOpen) textKeyboard?.hide() else textKeyboard?.show() }
+                }
+            }
             // Uredi v2 (15.12.2026): Edit's tools in one floating card at the bottom; the watermark shows live on the page
             if (!fullScreen && st.dockPath.lastOrNull() in setOf("wm", "colour", "opacity", "pages") && "wm" in st.dockPath)
                 WatermarkPreview(st, wmDraft, docOrigin)
@@ -1431,7 +1487,28 @@ fun WorkspaceScreen(scr: Screen.Workspace, st: WsState) {
                 st.dialog = null
                 ctx.getSystemService(android.content.ClipboardManager::class.java)?.setPrimaryClip(android.content.ClipData.newPlainText("text", line))
                 App.toast(App.str(R.string.line_copied))
-            } })
+            } },
+            onPaste = OverlayClipboard.item?.takeIf { s.info?.canModify == true && it.kind != OverlayKind.INK }?.let { clip -> {
+                st.dialog = null
+                val g = s.geoms[d.page.coerceIn(0, s.geoms.size - 1)]
+                val copy = clip.copy(id = newId(), page = d.page, cx = d.x, cy = d.y)
+                if (PageBounds.fits(copy, g)) { val o = PageBounds.keepInside(copy, null, g); st.add(o); st.selected = o.id }
+                else st.dialog = Dlg.NoFit(copy)
+            } },
+            onPasteText = (OverlayClipboard.item?.text?.takeIf { it.isNotBlank() }
+                ?: ctx.getSystemService(android.content.ClipboardManager::class.java)?.primaryClip
+                    ?.takeIf { it.itemCount > 0 }?.getItemAt(0)?.coerceToText(ctx)?.toString()?.takeIf { it.isNotBlank() })
+                ?.takeIf { s.info?.canModify == true }?.let { txt -> {
+                    st.dialog = null
+                    val style = NewTextStyle.remembered(io.github.karlagathon.signumpdf.pdf.DocumentFonts.DEFAULT_ID)
+                    val (w, h) = OverlayRender.measureText(ctx, txt.take(2000), style.size, style.bold, style.familyId, style.italic)
+                    val g = s.geoms[d.page.coerceIn(0, s.geoms.size - 1)]
+                    val o = Overlay(newId(), OverlayKind.TEXT, d.page, d.x, d.y, w, h, text = txt.take(2000), fontSize = style.size,
+                        bold = style.bold, color = style.color, fontFamilyId = style.familyId, italic = style.italic,
+                        underline = style.underline, strike = style.strike, highlight = style.highlight, lockAspect = true)
+                    if (PageBounds.fits(o, g)) { val k = PageBounds.keepInside(o, null, g); st.add(k); st.selected = k.id }
+                    else st.dialog = Dlg.NoFit(o)
+                } })
     }
     symbolPanel?.let { id ->
         val start = s.current.overlays.firstOrNull { it.id == id }
@@ -1561,3 +1638,15 @@ class CreateAnyDocument : androidx.activity.result.contract.ActivityResultContra
 
 /** "12" or "12.5" – a PDF point size for the edit toolbar */
 internal fun formatPt(v: Float): String = if (v % 1f == 0f) v.toInt().toString() else "%.1f".format(java.util.Locale.ROOT, v)
+
+/** 1.4.4: undo / redo in the top bar — tap = one step, long press = history; gold enabled, grey disabled */
+@OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
+@Composable
+private fun UndoRedo144(icon: androidx.compose.ui.graphics.vector.ImageVector, label: String, enabled: Boolean, tag: String,
+                        onTap: () -> Unit, onLong: () -> Unit) {
+    Box(Modifier.size(48.dp).clip(RoundedCornerShape(24.dp))
+        .combinedClickable(enabled = enabled, role = androidx.compose.ui.semantics.Role.Button, onClickLabel = label,
+            onClick = onTap, onLongClick = onLong).testTag(tag), contentAlignment = Alignment.Center) {
+        Icon(icon, label, tint = if (enabled) Color(0xFFD4AF37) else Color(0xFF66666B))
+    }
+}

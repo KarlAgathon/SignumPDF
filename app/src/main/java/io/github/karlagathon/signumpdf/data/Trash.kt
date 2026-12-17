@@ -67,6 +67,8 @@ object Trash {
                 val item = Item(id, src.name, src.absolutePath, now, dst.length(), dst.absolutePath)
                 store(listOf(item) + items().filterNot { it.id == id })
                 Prefs.favorites.takeIf { path in it }?.let { Prefs.toggleFavorite(path) }
+                // the file itself went to the trash: its favourite goes with it (a history entry is only removed below)
+                Prefs.favoriteDocs.filter { it.path == path }.forEach { Prefs.setFavoriteDoc(it, false) }
                 Prefs.recents.filter { it.path == path }.forEach { Prefs.removeRecent(it.uri) }
                 rescan(path)
                 return item

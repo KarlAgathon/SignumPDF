@@ -995,10 +995,18 @@ fun WorkspaceDialogs(st: WsState, a: DocActions, list: LazyListState, scope: Cor
 
         }
 
+        // 1.4.4 Unsaved Changes Protection: Save, Save As, Discard Changes (red, apart) and Cancel; nothing is ever
+        // closed silently while changes exist
         Dlg.Close -> SignumDialog(stringResource(R.string.unsaved_title), dismiss, stringResource(R.string.save), {
             st.dialog = null; a.closeAfterSave = true; a.requestSave()
-        }, extraLabel = stringResource(R.string.discard), onExtra = { st.dialog = null; a.finishClose() }) {
+        }, extraLabel = stringResource(R.string.b144_save_as), onExtra = { st.dialog = null; a.closeAfterSave = true; a.saveAs() }) {
             Text(stringResource(R.string.unsaved_text), color = c.text)
+            Spacer(Modifier.height(14.dp))
+            androidx.compose.material3.HorizontalDivider(color = c.separator)
+            androidx.compose.material3.TextButton(onClick = { st.dialog = null; a.finishClose() },
+                modifier = Modifier.fillMaxWidth().testTag("discard_changes144")) {
+                Text(stringResource(R.string.b144_discard_changes), color = Color(0xFFE5484D), fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold)
+            }
         }
 
         Dlg.PrintChoice -> SignumDialog(stringResource(R.string.t_print), dismiss, stringResource(R.string.print_current), {

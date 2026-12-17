@@ -254,7 +254,8 @@ class DocActions(val st: WsState, val ctx: Context) {
     }
 
     fun close() {
-        if (s.dirty) st.dialog = Dlg.Close else finishClose()
+        // 1.4.4: Settings › Document Protection › Unsaved Changes Warning (on by default)
+        if (s.dirty && Prefs.unsavedWarn144) st.dialog = Dlg.Close else finishClose()
     }
 
     fun finishClose() {

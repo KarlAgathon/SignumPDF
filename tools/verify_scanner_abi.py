@@ -8,6 +8,9 @@ import os
 # beta builds are arm64 only only when built with SIGNUM_ARM64_ONLY=true; the full owner update (14.12.2026,
 # "full update od 400+ mb") and every release build keep all four ABIs
 abis = {"arm64-v8a"} if os.environ.get("SIGNUM_ARM64_ONLY", "") == "true" else {"arm64-v8a", "armeabi-v7a", "x86", "x86_64"}
+# 1.4.4: per-processor APKs (SIGNUM_ABIS=arm64-v8a or armeabi-v7a) carry exactly that ABI
+if os.environ.get("SIGNUM_ABIS", "").strip():
+    abis = {a.strip() for a in os.environ["SIGNUM_ABIS"].split(",") if a.strip()}
 with zipfile.ZipFile(sys.argv[1]) as apk:
     files = [name for name in apk.namelist() if name.startswith("lib/") and name.endswith(".so")]
     assert {name.split("/")[1] for name in files} == abis

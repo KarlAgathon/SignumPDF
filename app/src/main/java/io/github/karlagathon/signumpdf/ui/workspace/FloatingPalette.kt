@@ -191,7 +191,8 @@ internal fun BoxScope.FloatingPalette(st: WsState, actions: DocActions, hooks: P
     var hostSize by remember { mutableStateOf(IntSize.Zero) }
     Box(Modifier.fillMaxSize().onGloballyPositioned { hostOrigin = it.positionInRoot(); hostSize = it.size })
     if (kind == null || hostSize == IntSize.Zero) return
-    if (kind == PaletteKind.OBJECT && st.objectMenuClosed) return
+    // 1.4.4 (owner's package): no menu opens by itself — it opens from the left dock's TEXT control only
+    if (st.dock144 != "text") return
     val density = LocalDensity.current
     val rootHeight = LocalView.current.rootView.height
     val ime = WindowInsets.ime.getBottom(density)
@@ -202,10 +203,8 @@ internal fun BoxScope.FloatingPalette(st: WsState, actions: DocActions, hooks: P
     val c = LocalSignum.current
 
     // hidden by the user, or out of the way while an object is being moved / resized / turned on the page
-    if (st.paletteCollapsed || (kind == PaletteKind.OBJECT && st.live != null)) {
-        CollapsedPalette(st, kind, areaH, margin)
-        return
-    }
+    // out of the way while an object is being moved / resized / turned on the page (the dock stays reachable)
+    if (kind == PaletteKind.OBJECT && st.live != null) return
 
     var size by remember(kind) { mutableStateOf(IntSize.Zero) }
     // beta.17: Cancel / Done sit in the header row next to the grab bar (no separate empty row under the actions)
@@ -278,7 +277,7 @@ internal fun BoxScope.FloatingPalette(st: WsState, actions: DocActions, hooks: P
     ) {
         MkHeader(title, parent, onBack = if (st.paletteSub != null) ({ st.paletteSub = null }) else null,
             onClose = null, handle = handle,
-            extra = { MkHidePill("palette_hide") { st.paletteSub = null; st.paletteCollapsed = true } })
+            extra = { MkHidePill("palette_hide") { st.paletteSub = null; st.dock144 = null } })
         Column(Modifier.verticalScroll(rememberScrollState())) {
           androidx.compose.runtime.CompositionLocalProvider(LocalEnd provides endSlot) {
             when (kind) {

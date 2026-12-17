@@ -108,7 +108,17 @@ object Prefs {
             sp.edit().remove("toolbar").putBoolean("toolbar_v112", true).apply()
         }
         toolbar = loadToolbar()
+        snap144 = sp.getBoolean("b144_snap", true); guides144 = sp.getBoolean("b144_guides", true)
+        feedback144 = sp.getBoolean("b144_feedback", true)
+        unsavedWarn144 = sp.getBoolean("b144_unsaved_warn", true); autoRecovery144 = sp.getBoolean("b144_auto_recovery", true)
+        recoverySeconds144 = sp.getInt("b144_recovery_s", 10).coerceIn(5, 300); recoveryDays144 = sp.getInt("b144_recovery_d", 7).coerceIn(1, 30)
         favorites = sp.getStringSet("favs", emptySet())!!.toSet()
+        // 1.4.4: favourites live in their own list; stars saved inside the history move there once
+        favoriteDocs = loadFavoriteDocs()
+        if (!sp.contains("fav_docs")) {
+            favoriteDocs = savedRecents.filter { it.favorite }.fold(emptyList()) { acc, d -> if (acc.any { sameRecent(it, d) }) acc else acc + d }
+            storeFavoriteDocs()
+        }
         easyView = sp.getBoolean("easy_view", false)
         profileName = sp.getString("p_name", "")!!; profileEmail = sp.getString("p_mail", "")!!
         profilePhoto = sp.getString("p_photo", "")!!.ifEmpty { null }
@@ -190,7 +200,7 @@ object Prefs {
         if (!keepHistory) return
         val matching = recents.filter { sameRecent(it, doc) }
         val updated = doc.copy(
-            favorite = doc.favorite || matching.any { it.favorite },
+            favorite = false,
             path = doc.path ?: matching.firstNotNullOfOrNull { it.path },
         )
         recents = (listOf(updated) + recents.filterNot { it in matching }).take(30)
@@ -209,11 +219,55 @@ object Prefs {
         storeRecents()
     }
 
+    /**
+     * 1.4.4 (owner 17.12.2026): Favourites are their own list, fully independent of the history. Removing a document
+     * from Recents (or clearing / switching off the history, or the 30-entry limit) never takes it out of Favourites,
+     * removing a favourite never touches Recents, and neither ever deletes the PDF itself.
+     */
+    var favoriteDocs by mutableStateOf<List<RecentDoc>>(emptyList())
+        private set
+
+    fun isFavoriteDoc(doc: RecentDoc): Boolean =
+        favoriteDocs.any { sameRecent(it, doc) } || (doc.path != null && doc.path in favorites)
+
+    @Synchronized
+    fun setFavoriteDoc(doc: RecentDoc, on: Boolean) {
+        val rest = favoriteDocs.filterNot { sameRecent(it, doc) }
+        favoriteDocs = if (on) listOf(doc.copy(favorite = true)) + rest else rest
+        storeFavoriteDocs()
+        // the Files screen stars by device path: keep the same star there
+        doc.path?.let { p -> if ((p in favorites) != on) toggleFavorite(p) }
+    }
+
+    /** a favourite whose file was renamed or moved keeps its star */
+    @Synchronized
+    fun replaceFavoriteDoc(old: RecentDoc, new: RecentDoc) {
+        if (favoriteDocs.none { sameRecent(it, old) }) return
+        favoriteDocs = favoriteDocs.map { if (sameRecent(it, old)) new.copy(favorite = true) else it }
+        storeFavoriteDocs()
+    }
+
     @Synchronized
     fun setFavorite(uri: String, on: Boolean) {
-        recents = recents.map { if (it.uri == uri) it.copy(favorite = on) else it }
-        storeRecents()
+        val doc = recents.firstOrNull { it.uri == uri } ?: favoriteDocs.firstOrNull { it.uri == uri } ?: return
+        setFavoriteDoc(doc, on)
     }
+
+    private fun storeFavoriteDocs() {
+        val arr = JSONArray()
+        favoriteDocs.forEach {
+            arr.put(JSONObject().put("u", it.uri).put("n", it.name).put("s", it.size).put("m", it.mime).put("t", it.lastOpened).put("p", it.path ?: ""))
+        }
+        sp.edit().putString("fav_docs", arr.toString()).apply()
+    }
+
+    private fun loadFavoriteDocs(): List<RecentDoc> = runCatching {
+        val arr = JSONArray(sp.getString("fav_docs", "[]"))
+        (0 until arr.length()).map {
+            val o = arr.getJSONObject(it)
+            RecentDoc(o.getString("u"), o.getString("n"), o.optLong("s"), o.optString("m"), o.optLong("t"), o.optString("p").ifEmpty { null }, true)
+        }
+    }.getOrDefault(emptyList())
 
     private fun sameRecent(a: RecentDoc, b: RecentDoc): Boolean {
         if (a.uri == b.uri) return true
@@ -367,6 +421,45 @@ object Prefs {
     var scanBookChoice: String
         get() = sp.getString("scan_book_choice", "") ?: ""
         set(v) { sp.edit().putString("scan_book_choice", v).apply() }
+    // ---------------- 1.4.4 Smart Editing (owner's package 17.12.2026)
+    /** SHAPES defaults: colour and line thickness, kept until changed */
+    var shapeColor144: Int
+        get() = sp.getInt("b144_shape_color", 0xFF1A237E.toInt())
+        set(v) { sp.edit().putInt("b144_shape_color", v).apply() }
+    var shapeWidth144: Float
+        get() = sp.getFloat("b144_shape_width", 2f)
+        set(v) { sp.edit().putFloat("b144_shape_width", v).apply() }
+    var shapeFilled144: Boolean
+        get() = sp.getBoolean("b144_shape_filled", false)
+        set(v) { sp.edit().putBoolean("b144_shape_filled", v).apply() }
+    /** joystick size: 70 % of the original by default, changed by dragging its corner */
+    var padScale144: Float
+        get() = sp.getFloat("b144_pad_scale", 0.7f)
+        set(v) { sp.edit().putFloat("b144_pad_scale", v).apply() }
+    /** Settings › Smart Editing: Smart Snap, Alignment Guides, Alignment Feedback (all on by default) */
+    var snap144 by mutableStateOf(true)
+        private set
+    var guides144 by mutableStateOf(true)
+        private set
+    var feedback144 by mutableStateOf(true)
+        private set
+    fun putSnap144(v: Boolean) { snap144 = v; sp.edit().putBoolean("b144_snap", v).apply() }
+    fun putGuides144(v: Boolean) { guides144 = v; sp.edit().putBoolean("b144_guides", v).apply() }
+    fun putFeedback144(v: Boolean) { feedback144 = v; sp.edit().putBoolean("b144_feedback", v).apply() }
+    /** Settings › Document Protection */
+    var unsavedWarn144 by mutableStateOf(true)
+        private set
+    var autoRecovery144 by mutableStateOf(true)
+        private set
+    var recoverySeconds144 by mutableStateOf(10)
+        private set
+    var recoveryDays144 by mutableStateOf(7)
+        private set
+    fun putUnsavedWarn144(v: Boolean) { unsavedWarn144 = v; sp.edit().putBoolean("b144_unsaved_warn", v).apply() }
+    fun putAutoRecovery144(v: Boolean) { autoRecovery144 = v; sp.edit().putBoolean("b144_auto_recovery", v).apply() }
+    fun putRecoverySeconds144(v: Int) { recoverySeconds144 = v; sp.edit().putInt("b144_recovery_s", v).apply() }
+    fun putRecoveryDays144(v: Int) { recoveryDays144 = v; sp.edit().putInt("b144_recovery_d", v).apply() }
+
     /** next update: the look new scanned pages start with (the last one applied; Auto at first) */
     var scanLastFilter: String
         get() = sp.getString("scan_last_filter", "AUTO") ?: "AUTO"
