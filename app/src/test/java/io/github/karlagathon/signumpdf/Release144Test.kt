@@ -8,9 +8,14 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
 import java.io.File
 
 /** 1.4.4 private beta (owner's package 17.12.2026): per-device update file, Smart Snap, bar order, localization. */
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [34], application = android.app.Application::class)
 class Release144Test {
     private val cert = "c62672aa3282d152ccdc62426bce3e01822f7ed0a68ce8ee831bf7baf600929b"
     private val split = """{"channel":"stable","packageName":"${UpdateRules.PACKAGE}","versionCode":131,"versionName":"1.4.4",

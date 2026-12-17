@@ -757,20 +757,22 @@ class Release111UnitTest {
         PdfTools.textToPdf("Synthetic source", source)
         document.originalInfo = PdfEngine.info(source)
         document.history.add(io.github.karlagathon.signumpdf.data.HistEntry(source, emptyList()))
-        repeat(35) { index ->
+        // 1.4.4: at least 100 undo steps (owner's package)
+        repeat(105) { index ->
             val item = io.github.karlagathon.signumpdf.pdf.Overlay(
                 "text-$index", io.github.karlagathon.signumpdf.pdf.OverlayKind.TEXT, 0,
                 10f, 10f, 10f, 10f, text = "entry $index",
             )
             document.setOverlays(document.current.overlays + item)
         }
-        assertEquals(30, document.undoSteps().size)
-        assertEquals("entry 34", document.undoSteps().first().detail)
+        assertEquals(io.github.karlagathon.signumpdf.data.DocumentSession.MAX_HISTORY, document.undoSteps().size)
+        assertTrue(document.undoSteps().size >= 100)
+        assertEquals("entry 104", document.undoSteps().first().detail)
         document.undo(4)
-        assertEquals(31, document.current.overlays.size)
+        assertEquals(101, document.current.overlays.size)
         assertEquals(4, document.redoSteps().size)
         document.redo(2)
-        assertEquals(33, document.current.overlays.size)
+        assertEquals(103, document.current.overlays.size)
     }
 
     @Test fun croppedPrintSelectionIsOnePageAndDashedUnderlineHasAppearance() {
