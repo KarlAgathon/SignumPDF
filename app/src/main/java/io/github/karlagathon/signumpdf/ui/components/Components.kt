@@ -117,9 +117,9 @@ import io.github.karlagathon.signumpdf.ui.theme.LocalSignum
 fun SignumTopBar(
     title: String,
     onBack: (() -> Unit)? = null,
-    actions: @Composable RowScope.() -> Unit = {},
     /** 1.4.4: a small gold dot before the title while the document has unsaved changes */
     dirty: Boolean = false,
+    actions: @Composable RowScope.() -> Unit = {},
 ) {
     val c = LocalSignum.current
     Column(Modifier.fillMaxWidth().background(c.background).windowInsetsPadding(WindowInsets.statusBars)) {
