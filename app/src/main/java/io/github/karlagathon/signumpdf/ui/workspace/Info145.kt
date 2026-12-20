@@ -1,5 +1,6 @@
 package io.github.karlagathon.signumpdf.ui.workspace
 
+import io.github.karlagathon.signumpdf.ui.App
 import android.content.Context
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -40,7 +41,6 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import io.github.karlagathon.signumpdf.App
 import io.github.karlagathon.signumpdf.R
 import io.github.karlagathon.signumpdf.data.DocumentSession
 import io.github.karlagathon.signumpdf.io.FileIO

@@ -77,7 +77,7 @@ internal fun SaveSheet145(st: WsState, actions: DocActions, onClose: () -> Unit)
         // the main action: save into this document
         Row(Modifier.fillMaxWidth().padding(top = 14.dp).heightIn(min = 76.dp).clip(RoundedCornerShape(22.dp))
             .background(if (dirty) G145 else c.surface2)
-            .clickable(role = Role.Button) { onClose(); if (dirty) actions.saveChecked() else io.github.karlagathon.signumpdf.App.toast(noChanges) }
+            .clickable(role = Role.Button) { onClose(); if (dirty) actions.saveChecked() else io.github.karlagathon.signumpdf.ui.App.toast(noChanges) }
             .padding(horizontal = 18.dp, vertical = 12.dp).testTag("save145_save"), verticalAlignment = Alignment.CenterVertically) {
             Icon(Icons.Outlined.Save, null, tint = if (dirty) Color(0xFF18160E) else c.text2, modifier = Modifier.size(32.dp))
             Column(Modifier.padding(start = 14.dp)) {

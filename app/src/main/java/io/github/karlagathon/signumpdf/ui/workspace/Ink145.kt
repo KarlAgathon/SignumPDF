@@ -1,5 +1,6 @@
 package io.github.karlagathon.signumpdf.ui.workspace
 
+import io.github.karlagathon.signumpdf.ui.App
 import android.graphics.Bitmap
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -26,7 +27,6 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import io.github.karlagathon.signumpdf.App
 import io.github.karlagathon.signumpdf.R
 import io.github.karlagathon.signumpdf.pdf.Overlay
 import io.github.karlagathon.signumpdf.pdf.OverlayKind

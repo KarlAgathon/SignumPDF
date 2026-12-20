@@ -37,6 +37,15 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.automirrored.outlined.FormatAlignLeft
+import androidx.compose.material.icons.automirrored.outlined.FormatAlignRight
+import androidx.compose.material.icons.automirrored.outlined.FormatListBulleted
+import androidx.compose.material.icons.automirrored.outlined.FormatIndentIncrease
+import androidx.compose.material.icons.automirrored.outlined.FormatIndentDecrease
+import androidx.compose.material.icons.outlined.FormatAlignCenter
+import androidx.compose.material.icons.outlined.FormatAlignJustify
+import androidx.compose.material.icons.outlined.FormatClear
+import androidx.compose.material.icons.outlined.FormatListNumbered
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.VolumeUp
 import androidx.compose.material.icons.outlined.AutoFixNormal
@@ -651,10 +660,10 @@ private fun ObjectPalette(st: WsState, actions: DocActions, hooks: PaletteHooks)
             st.update(sel.copy(color = (col and 0x00FFFFFF) or (sel.color and 0xFF000000.toInt()))); st.paletteSub = null } }
         // 1.4.5 item 36: Left · Centre · Right · Justified (big icon + word, the chosen one gold)
         "align" -> Actions {
-            listOf(Triple(androidx.compose.material.icons.Icons.Outlined.FormatAlignLeft, R.string.a145_left, 0),
-                Triple(androidx.compose.material.icons.Icons.Outlined.FormatAlignCenter, R.string.a145_center, 1),
-                Triple(androidx.compose.material.icons.Icons.Outlined.FormatAlignRight, R.string.a145_right, 2),
-                Triple(androidx.compose.material.icons.Icons.Outlined.FormatAlignJustify, R.string.a145_justify, 3)).forEach { (icon, label, a) ->
+            listOf(Triple(Icons.AutoMirrored.Outlined.FormatAlignLeft, R.string.a145_left, 0),
+                Triple(Icons.Outlined.FormatAlignCenter, R.string.a145_center, 1),
+                Triple(Icons.AutoMirrored.Outlined.FormatAlignRight, R.string.a145_right, 2),
+                Triple(Icons.Outlined.FormatAlignJustify, R.string.a145_justify, 3)).forEach { (icon, label, a) ->
                 // justified needs at least two lines with spaces; otherwise it is greyed (owner rule: every option works)
                 val usable = a != 3 || sel.text.split('\n').count { it.trim().contains(' ') } >= 2
                 PaletteAction(icon, stringResource(label), tag = "palette_align_$a", active = sel.align == a, enabled = usable) {
@@ -670,17 +679,17 @@ private fun ObjectPalette(st: WsState, actions: DocActions, hooks: PaletteHooks)
                 val (w, h) = OverlayRender.measureText(App.appCtx, t, sel.fontSize, sel.bold, sel.fontFamilyId, sel.italic)
                 st.update(sel.copy(text = t, w = maxOf(w, sel.w), h = maxOf(h, sel.h)))
             }
-            PaletteAction(androidx.compose.material.icons.Icons.Outlined.FormatClear, stringResource(R.string.l145_none), active = kind == io.github.karlagathon.signumpdf.pdf.TextLayout145.ListKind.NONE) {
+            PaletteAction(Icons.Outlined.FormatClear, stringResource(R.string.l145_none), active = kind == io.github.karlagathon.signumpdf.pdf.TextLayout145.ListKind.NONE) {
                 set(io.github.karlagathon.signumpdf.pdf.TextLayout145.ListKind.NONE, "") }
-            PaletteAction(androidx.compose.material.icons.Icons.Outlined.FormatListBulleted, stringResource(R.string.l145_bullets), active = kind == io.github.karlagathon.signumpdf.pdf.TextLayout145.ListKind.BULLET) {
+            PaletteAction(Icons.AutoMirrored.Outlined.FormatListBulleted, stringResource(R.string.l145_bullets), active = kind == io.github.karlagathon.signumpdf.pdf.TextLayout145.ListKind.BULLET) {
                 set(io.github.karlagathon.signumpdf.pdf.TextLayout145.ListKind.BULLET, "•") }
             listOf("1.", "1)", "a)", "A.", "I.").forEach { style ->
-                PaletteAction(androidx.compose.material.icons.Icons.Outlined.FormatListNumbered, style, tag = "palette_list_$style") {
+                PaletteAction(Icons.Outlined.FormatListNumbered, style, tag = "palette_list_$style") {
                     set(io.github.karlagathon.signumpdf.pdf.TextLayout145.ListKind.NUMBER, style) }
             }
-            PaletteAction(androidx.compose.material.icons.Icons.Outlined.FormatIndentIncrease, stringResource(R.string.l145_indent)) {
+            PaletteAction(Icons.AutoMirrored.Outlined.FormatIndentIncrease, stringResource(R.string.l145_indent)) {
                 st.update(sel.copy(text = io.github.karlagathon.signumpdf.pdf.TextLayout145.indentLast(sel.text, true, "1."))) }
-            PaletteAction(androidx.compose.material.icons.Icons.Outlined.FormatIndentDecrease, stringResource(R.string.l145_outdent)) {
+            PaletteAction(Icons.AutoMirrored.Outlined.FormatIndentDecrease, stringResource(R.string.l145_outdent)) {
                 st.update(sel.copy(text = io.github.karlagathon.signumpdf.pdf.TextLayout145.indentLast(sel.text, false, "1."))) }
         }
         "more" -> Actions {
@@ -704,8 +713,8 @@ private fun ObjectPalette(st: WsState, actions: DocActions, hooks: PaletteHooks)
             // Uredi v2 (mockup 3): a text is changed right on the page — Write opens it with the format tiles
             if (sel.kind == OverlayKind.TEXT && s.info?.canModify == true) {
                 PaletteAction(Icons.Outlined.Edit, stringResource(R.string.mk_write), tag = "palette_write") { st.startEditOverlay(sel, sel.text.length) }
-                PaletteAction(androidx.compose.material.icons.Icons.Outlined.FormatAlignLeft, stringResource(R.string.a145_alignment), tag = "palette_align") { st.paletteSub = "align" }
-                PaletteAction(androidx.compose.material.icons.Icons.Outlined.FormatListBulleted, stringResource(R.string.l145_list), tag = "palette_list") { st.paletteSub = "list" }
+                PaletteAction(Icons.AutoMirrored.Outlined.FormatAlignLeft, stringResource(R.string.a145_alignment), tag = "palette_align") { st.paletteSub = "align" }
+                PaletteAction(Icons.AutoMirrored.Outlined.FormatListBulleted, stringResource(R.string.l145_list), tag = "palette_list") { st.paletteSub = "list" }
             }
             else if (sel.kind in SYMBOL_KINDS) PaletteAction(Icons.Outlined.Tune, stringResource(R.string.properties)) { hooks.openSymbolPanel(sel.id) }
             else if (sel.kind != OverlayKind.TEXT) PaletteAction(Icons.Outlined.Tune, stringResource(R.string.properties)) { st.dialog = Dlg.Props(sel) }

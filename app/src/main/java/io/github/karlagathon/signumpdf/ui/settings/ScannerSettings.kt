@@ -74,10 +74,10 @@ internal fun ScannerSettings() {
     // 1.4.5 (owner 20.12.2026): only two scanners, chosen from a drop-down — SIGNUM SCANNER by default — and the
     // explanation of the chosen one right under it. An older "Smart" choice counts as SIGNUM.
     var selection by remember { mutableStateOf(Prefs.scannerSelection.let { if (it == ScannerSelection.SMART) ScannerSelection.SIGNUM else it }) }
-    var open by remember { mutableStateOf(false) }
+    var pickerOpen by remember { mutableStateOf(false) }
     val googleOk = remember {
         runCatching { com.google.android.gms.common.GoogleApiAvailability.getInstance()
-            .isGooglePlayServicesAvailable(io.github.karlagathon.signumpdf.App.appCtx) == com.google.android.gms.common.ConnectionResult.SUCCESS }
+            .isGooglePlayServicesAvailable(io.github.karlagathon.signumpdf.ui.App.appCtx) == com.google.android.gms.common.ConnectionResult.SUCCESS }
             .getOrDefault(false)
     }
     val options = listOf(
@@ -88,14 +88,14 @@ internal fun ScannerSettings() {
     val current = options.first { it.first == selection }
     Box {
         Row(Modifier.fillMaxWidth().padding(vertical = 5.dp).clip(RoundedCornerShape(20.dp)).background(c.surface)
-            .border(1.5.dp, Gold, RoundedCornerShape(20.dp)).clickable(role = Role.Button) { open = true }
+            .border(1.5.dp, Gold, RoundedCornerShape(20.dp)).clickable(role = Role.Button) { pickerOpen = true }
             .padding(horizontal = 16.dp, vertical = 14.dp).testTag("scanner_dropdown"), verticalAlignment = Alignment.CenterVertically) {
             Icon(current.third, null, tint = Gold, modifier = Modifier.size(28.dp))
             Text(stringResource(current.second.first), color = c.text, fontSize = 18.sp, fontWeight = FontWeight.SemiBold,
                 maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f).padding(start = 14.dp))
             Icon(Icons.Outlined.ExpandMore, null, tint = c.text)
         }
-        androidx.compose.material3.DropdownMenu(open, { open = false }, Modifier.background(c.surface)) {
+        androidx.compose.material3.DropdownMenu(pickerOpen, { pickerOpen = false }, Modifier.background(c.surface)) {
             options.forEach { (option, texts, icon) ->
                 val enabled = option != ScannerSelection.GOOGLE || googleOk
                 androidx.compose.material3.DropdownMenuItem(
@@ -103,7 +103,7 @@ internal fun ScannerSettings() {
                         fontWeight = if (option == selection) FontWeight.SemiBold else null) },
                     leadingIcon = { Icon(icon, null, tint = if (option == selection) Gold else c.text2) },
                     enabled = enabled,
-                    onClick = { selection = option; Prefs.scannerSelection = option; open = false },
+                    onClick = { selection = option; Prefs.scannerSelection = option; pickerOpen = false },
                     modifier = Modifier.testTag("scanner_option_${option.name.lowercase()}"))
             }
         }

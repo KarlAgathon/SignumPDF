@@ -319,7 +319,7 @@ object Models {
         /** the real model file: bundled asset (copied to cache for hashing) or a downloaded copy */
         fun locate(): File? {
             val c = Diag2.appCtx() ?: return null
-            asset ?: return null
+            val asset = this.asset ?: return null
             File(c.noBackupFilesDir, asset.substringAfterLast('/')).takeIf { it.isFile }?.let { return it }
             val dir = asset.substringBeforeLast('/', "")
             val listed = runCatching { c.assets.list(dir)?.contains(asset.substringAfterLast('/')) == true }.getOrDefault(false)
