@@ -1,5 +1,7 @@
 package io.github.karlagathon.signumpdf.update
 
+import androidx.compose.material.icons.automirrored.outlined.ArrowForward
+import androidx.compose.foundation.border
 import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.layout.height
 import android.content.Intent
@@ -91,6 +93,8 @@ fun UpdateSection() {
         UpdatePhase.FAILED -> stringResource(R.string.update_check_failed)
         UpdatePhase.IDLE -> stringResource(if (SmartUpdate.configured) R.string.update_idle else R.string.update_not_configured)
     }
+    // 1.4.5 item 38 (owner): the SIGNUM logo in the middle, under it the installed and the coming version
+    UpdateHero145(version, versionCode, offer)
     Panel(Modifier.fillMaxWidth()) {
         Column(Modifier.fillMaxWidth().padding(vertical = 8.dp), horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -150,12 +154,20 @@ fun UpdateSection() {
             .format(java.util.Date(SmartUpdate.lastSuccess))
         Hint(stringResource(R.string.update_last_checked, time))
     }
+    // 1.4.5 item 30: the download belongs to the app, not to this screen — it continues when you leave
     fun beginDownload() {
-        if (job?.isActive != true) job = scope.launch { downloadAndInstall(ctx) }
+        if (phase == UpdatePhase.READY) { if (job?.isActive != true) job = scope.launch { downloadAndInstall(ctx) } }
+        else {
+            if (android.os.Build.VERSION.SDK_INT >= 33 && androidx.core.content.ContextCompat.checkSelfPermission(ctx,
+                    android.Manifest.permission.POST_NOTIFICATIONS) != android.content.pm.PackageManager.PERMISSION_GRANTED)
+                (ctx as? android.app.Activity)?.requestPermissions(arrayOf(android.Manifest.permission.POST_NOTIFICATIONS), 4501)
+            BackgroundUpdate.start(ctx)
+        }
     }
+    if (phase == UpdatePhase.DOWNLOADING) Hint(stringResource(R.string.u145_continues))
     when (phase) {
         UpdatePhase.DOWNLOADING, UpdatePhase.VERIFYING, UpdatePhase.STAGING ->
-            SButton(stringResource(R.string.cancel), { job?.cancel() }, Modifier.fillMaxWidth())
+            SButton(stringResource(R.string.u145_pause), { BackgroundUpdate.pause(); job?.cancel() }, Modifier.fillMaxWidth().testTag("update_pause"))
         UpdatePhase.AVAILABLE, UpdatePhase.READY -> if (!SmartUpdate.stale) {
             SButton(stringResource(if (phase == UpdatePhase.READY) R.string.update_install else R.string.update_now),
                 { beginDownload() }, Modifier.fillMaxWidth().testTag("update_now"), primary = true)
@@ -245,6 +257,40 @@ internal fun WhatsNew(notes: String) {
                         .padding(horizontal = 6.dp, vertical = 2.dp))
                 Text(text, color = io.github.karlagathon.signumpdf.ui.theme.LocalSignum.current.text, style = MaterialTheme.typography.bodyMedium,
                     modifier = Modifier.weight(1f))
+            }
+        }
+    }
+}
+
+
+@Composable
+private fun UpdateHero145(version: String, code: Long, offer: UpdateInfo?) {
+    val c = LocalSignum.current
+    val gold = androidx.compose.ui.graphics.Color(0xFFD4AF37)
+    Column(Modifier.fillMaxWidth().padding(vertical = 10.dp).testTag("update_hero145"), horizontalAlignment = Alignment.CenterHorizontally) {
+        androidx.compose.foundation.layout.Row(verticalAlignment = Alignment.CenterVertically) {
+            Text("Signum", color = c.text, fontSize = 40.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold)
+            Text("PDF", color = androidx.compose.ui.graphics.Color.White, fontSize = 18.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.Black,
+                modifier = Modifier.padding(start = 10.dp).clip(androidx.compose.foundation.shape.RoundedCornerShape(8.dp))
+                    .background(androidx.compose.ui.graphics.Color(0xFFD62828)).padding(horizontal = 8.dp, vertical = 3.dp))
+        }
+        Text("── ver. $version ──", color = androidx.compose.ui.graphics.Color(0xFFE2C98F), fontSize = 14.sp, modifier = Modifier.padding(top = 4.dp))
+        androidx.compose.foundation.layout.Row(Modifier.fillMaxWidth().padding(top = 12.dp), horizontalArrangement = Arrangement.spacedBy(10.dp),
+            verticalAlignment = Alignment.CenterVertically) {
+            @Composable fun card(label: Int, value: String, coming: Boolean, m: Modifier) {
+                Column(m.clip(androidx.compose.foundation.shape.RoundedCornerShape(18.dp))
+                    .background(if (coming) androidx.compose.ui.graphics.Color(0xFF3A3219) else c.surface)
+                    .then(if (coming) Modifier.border(1.dp, gold, androidx.compose.foundation.shape.RoundedCornerShape(18.dp)) else Modifier)
+                    .padding(vertical = 10.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                    Text(stringResource(label).uppercase(), color = if (coming) androidx.compose.ui.graphics.Color(0xFFE2C98F) else c.text2, fontSize = 11.sp,
+                        fontWeight = androidx.compose.ui.text.font.FontWeight.Bold)
+                    Text(value, color = c.text, fontSize = 18.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold)
+                }
+            }
+            card(R.string.u145_current, "$version ($code)", false, Modifier.weight(1f))
+            if (offer != null) {
+                Icon(Icons.AutoMirrored.Outlined.ArrowForward, null, tint = gold)
+                card(R.string.u145_coming, "${offer.versionName} (${offer.versionCode})", true, Modifier.weight(1f))
             }
         }
     }

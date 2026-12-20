@@ -20,7 +20,7 @@ class Scan140FilterTest {
 
     @Test fun bluePenKeepsColour() {
         val w = 240; val h = 180
-        assertEquals(ScanFilter.DOCUMENT_COLOR, ScanEnhance.resolveAuto(note(w, h), w, h))
+        assertEquals(ScanFilter.SMART_BW, ScanEnhance.resolveAuto(note(w, h), w, h))
     }
 
     @Test fun colourLookRemovesTheBrownShadow() {

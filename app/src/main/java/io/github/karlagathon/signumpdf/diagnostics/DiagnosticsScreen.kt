@@ -38,6 +38,7 @@ import io.github.karlagathon.signumpdf.BuildConfig
 import io.github.karlagathon.signumpdf.R
 import io.github.karlagathon.signumpdf.io.FileIO
 import io.github.karlagathon.signumpdf.ui.App
+import androidx.compose.foundation.horizontalScroll
 import io.github.karlagathon.signumpdf.ui.components.*
 import io.github.karlagathon.signumpdf.ui.theme.LocalSignum
 import kotlinx.coroutines.Dispatchers
@@ -56,6 +57,7 @@ internal fun DiagnosticsScreen() {
     var coverage by remember { mutableStateOf(Diagnostics.Coverage.DAY) }
     var preview by remember { mutableStateOf<String?>(null) }
     var clear by remember { mutableStateOf(false) }
+    var export2 by remember { mutableStateOf(false) }
     val version = Diagnostics.revision
     LaunchedEffect(version, Diagnostics.enabled, coverage) { status = null; status = Diagnostics.status(coverage) }
     val save = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("text/plain")) { uri ->
@@ -100,9 +102,12 @@ internal fun DiagnosticsScreen() {
             Text(stringResource(R.string.diag_local_notice), color = colors.text2, style = androidx.compose.material3.MaterialTheme.typography.bodySmall,
                 modifier = Modifier.padding(top = 8.dp))
         }
+        // 1.4.5 Advanced Diagnostics 2.0: recording level OFF / BASIC / ADVANCED / LAB
+        Diag2LevelCard()
         val labels = mapOf(Diagnostics.Coverage.CURRENT to R.string.diag_current, Diagnostics.Coverage.DAY to R.string.diag_day,
             Diagnostics.Coverage.WEEK to R.string.diag_week)
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        // 1.4.5: the chips scroll instead of being cut off ("Last 7")
+        Row(Modifier.fillMaxWidth().horizontalScroll(androidx.compose.foundation.rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Diagnostics.Coverage.entries.forEach { cv ->
                 val on = coverage == cv
                 Text(stringResource(labels.getValue(cv)), color = if (on) androidx.compose.ui.graphics.Color(0xFF111111) else colors.text,
@@ -116,16 +121,23 @@ internal fun DiagnosticsScreen() {
             val missing = stringResource(R.string.diag_no_samples)
             fun percent(value: Double?) = value?.let { String.format(Locale.getDefault(), "%.0f %%", it) } ?: missing
             data class M(val icon: androidx.compose.ui.graphics.vector.ImageVector, val label: Int, val value: String,
-                         val verdict: Int?, val tone: androidx.compose.ui.graphics.Color, val strong: Boolean = false)
+                         val verdict: Int?, val tone: androidx.compose.ui.graphics.Color, val strong: Boolean = false, val sub: String? = null)
+            val cores = Runtime.getRuntime().availableProcessors().coerceAtLeast(1)
             val ok = R.string.diag_v_ok; val high = R.string.diag_v_high; val low = R.string.diag_v_low
             val ram = metrics.ramMiB; val cpu = metrics.cpu; val frames = metrics.framesOnTime; val crashes = metrics.crashes ?: 0
             val cards = listOf(
+                // 1.4.5: under a minute is shown in seconds (it used to say "0 min")
                 M(androidx.compose.material.icons.Icons.Outlined.Schedule, R.string.diag_active,
-                    metrics.activeMs?.let { stringResource(R.string.diag_minutes, it / 60_000) } ?: missing, null, colors.text2),
+                    metrics.activeMs?.let { if (it < 60_000) stringResource(R.string.d145_seconds, it / 1000) else stringResource(R.string.diag_minutes, it / 60_000) } ?: missing, null, colors.text2),
                 M(androidx.compose.material.icons.Icons.Outlined.Memory, R.string.diag_ram, ram?.let { stringResource(R.string.diag_mib, it) } ?: missing,
                     ram?.let { if (it < 350L) ok else high }, if ((ram ?: 0L) < 350L) good else warn),
-                M(androidx.compose.material.icons.Icons.Outlined.Speed, R.string.diag_cpu, percent(cpu),
-                    cpu?.let { if (it < 30.0) ok else high }, if ((cpu ?: 0.0) < 30.0) good else warn),
+                // 1.4.5 item 27: the share of the whole phone (all cores = 100 %), with the same load in cores below —
+                // the old figure was "one core = 100 %", so 117 % only meant a little more than one core
+                M(androidx.compose.material.icons.Icons.Outlined.Speed, R.string.diag_cpu,
+                    cpu?.let { String.format(Locale.getDefault(), "%.0f %%", it / cores) } ?: missing, null,
+                    if ((cpu ?: 0.0) / cores < 25.0) good else warn,
+                    sub = cpu?.let { stringResource(R.string.d145_cores, String.format(Locale.getDefault(), "%.1f", it / 100.0), cores) + " · " +
+                        stringResource(if (it / cores < 25.0) ok else high) }),
                 M(androidx.compose.material.icons.Icons.Outlined.Animation, R.string.diag_rendering, percent(frames),
                     frames?.let { if (it >= 90.0) ok else low }, if ((frames ?: 100.0) >= 90.0) good else warn),
                 M(androidx.compose.material.icons.Icons.Outlined.BugReport, R.string.diag_crashes, metrics.crashes?.toString() ?: missing,
@@ -143,6 +155,7 @@ internal fun DiagnosticsScreen() {
                     Text(m.value, color = if (m.strong) bad else colors.text, style = androidx.compose.material3.MaterialTheme.typography.titleLarge,
                         modifier = Modifier.padding(top = 2.dp))
                     m.verdict?.let { Text(stringResource(it), color = m.tone, style = androidx.compose.material3.MaterialTheme.typography.bodySmall) }
+                    m.sub?.let { Text(it, color = m.tone, style = androidx.compose.material3.MaterialTheme.typography.bodySmall) }
                 }
             }
         }
@@ -195,7 +208,11 @@ internal fun DiagnosticsScreen() {
                     maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis, modifier = Modifier.padding(top = 4.dp))
             }
         }
-        SButton(stringResource(R.string.diag_full), { create(false) }, Modifier.fillMaxWidth(), primary = true,
+        // 1.4.5: the four detail groups (models & decisions, device, operations, LAB benchmark) and one export
+        Diag2Sections()
+        SButton(stringResource(R.string.d145_export), { export2 = true }, Modifier.fillMaxWidth().testTag("diag2_export"), primary = true,
+            icon = androidx.compose.material.icons.Icons.Outlined.Summarize)
+        SButton(stringResource(R.string.diag_full), { create(false) }, Modifier.fillMaxWidth(),
             icon = androidx.compose.material.icons.Icons.Outlined.Summarize)
         SButton(stringResource(R.string.diag_crash), { create(true) }, Modifier.fillMaxWidth(), enabled = status?.hasCrash == true,
             icon = androidx.compose.material.icons.Icons.Outlined.BugReport)
@@ -203,8 +220,10 @@ internal fun DiagnosticsScreen() {
         SButton(stringResource(R.string.diag_clear), { clear = true }, Modifier.fillMaxWidth(), danger = true,
             icon = androidx.compose.material.icons.Icons.Outlined.Delete)
     }
+    if (export2) Diag2ExportSheet({ runCatching { Diagnostics.report(coverage, false) }.getOrNull() }) { export2 = false }
     if (clear) SignumDialog(stringResource(R.string.diag_clear), { clear = false }, stringResource(R.string.delete), {
         preview = null
+        Diag2.clear()
         App.activity?.let(Diagnostics::clear)
         clear = false
     }) { Hint(stringResource(R.string.diag_clear_confirm)) }
@@ -212,7 +231,8 @@ internal fun DiagnosticsScreen() {
     preview?.let { report ->
         SignumDialog(stringResource(R.string.diag_preview), { preview = null }, dismissLabel = stringResource(R.string.close)) {
             // 1.4.0 (owner: "not modern"): header, three colour actions with icons, the report in a calm mono card
-            io.github.karlagathon.signumpdf.ui.components.V2Header(androidx.compose.material.icons.Icons.Outlined.Description, stringResource(R.string.diag_preview), stringResource(R.string.diag_export_notice), io.github.karlagathon.signumpdf.ui.components.V2.Blue)
+            // 1.4.5: the title is shown once (the dialog has it); only the notice stays
+            Text(stringResource(R.string.diag_export_notice), color = colors.text2, style = androidx.compose.material3.MaterialTheme.typography.bodySmall)
             Spacer(Modifier.size(6.dp))
             io.github.karlagathon.signumpdf.ui.components.V2ActionRow {
                 io.github.karlagathon.signumpdf.ui.components.V2Action(androidx.compose.material.icons.Icons.Outlined.SaveAlt, stringResource(R.string.save_as), io.github.karlagathon.signumpdf.ui.components.V2.Gold, Modifier.weight(1f)) {
@@ -225,7 +245,7 @@ internal fun DiagnosticsScreen() {
                         App.activity?.startActivity(FileIO.shareIntent(context, listOf(file), "text/plain"))
                     }
                 }
-                io.github.karlagathon.signumpdf.ui.components.V2Action(androidx.compose.material.icons.Icons.Outlined.FolderZip, stringResource(R.string.diag_share_zip), io.github.karlagathon.signumpdf.ui.components.V2.Purple, Modifier.weight(1f).testTag("diag_zip")) {
+                io.github.karlagathon.signumpdf.ui.components.V2Action(androidx.compose.material.icons.Icons.Outlined.FolderZip, stringResource(R.string.d145_zip_short), io.github.karlagathon.signumpdf.ui.components.V2.Purple, Modifier.weight(1f).testTag("diag_zip")) {
                     App.launchBusy(App.str(R.string.loading)) {
                         val file = Diagnostics.stageZip(report)
                         App.activity?.startActivity(FileIO.shareIntent(context, listOf(file), "application/zip"))

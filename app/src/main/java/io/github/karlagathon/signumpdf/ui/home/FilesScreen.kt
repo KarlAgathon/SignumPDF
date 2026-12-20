@@ -260,18 +260,19 @@ fun FilesScreen() {
         // 1.4.0 item 16 (owner: "a bare checkbox icon is unclear"): search, then four labelled colour buttons
         STextField(query, { query = it }, stringResource(R.string.search), Modifier.fillMaxWidth().padding(horizontal = Dims.margin))
         Row(Modifier.fillMaxWidth().padding(horizontal = Dims.margin).padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            V2Action(Icons.Outlined.CheckBox, stringResource(R.string.files_select_many), if (selecting) V2.Gold else V2.Blue,
+            // 1.4.5 item 40 (owner: "no colours — gold, black, white"): every button the same calm style
+            GoldAction145(Icons.Outlined.CheckBox, stringResource(R.string.files_select_many), selecting,
                 Modifier.weight(1f).testTag("files_select")) { selecting = !selecting; if (!selecting) selected.clear() }
-            V2Action(Icons.Outlined.CreateNewFolder, stringResource(R.string.files_new_folder), V2.Green, Modifier.weight(1f)) { newFolder = true }
+            GoldAction145(Icons.Outlined.CreateNewFolder, stringResource(R.string.files_new_folder), false, Modifier.weight(1f)) { newFolder = true }
             Box(Modifier.weight(1f)) {
-                V2Action(Icons.Outlined.Sort, stringResource(R.string.files_sort), V2.Gold, Modifier.fillMaxWidth().testTag("files_sort")) { filterSheet = true }
+                GoldAction145(Icons.Outlined.Sort, stringResource(R.string.files_sort), false, Modifier.fillMaxWidth().testTag("files_sort")) { filterSheet = true }
                 if (filter.active > 0) Text(filter.active.toString(), color = Color.Black, fontSize = 11.sp, fontWeight = FontWeight.Bold,
                     modifier = Modifier.align(Alignment.TopEnd).padding(4.dp).clip(androidx.compose.foundation.shape.CircleShape).background(V2.Gold)
                         .padding(horizontal = 6.dp, vertical = 1.dp))
             }
             Box(Modifier.weight(1f)) {
                 var sources by remember { mutableStateOf(false) }
-                V2Action(Icons.Outlined.FolderOpen, stringResource(R.string.files_sources), V2.Purple, Modifier.fillMaxWidth()) { sources = true }
+                GoldAction145(Icons.Outlined.FolderOpen, stringResource(R.string.files_sources), false, Modifier.fillMaxWidth()) { sources = true }
                 SMenu(sources, { sources = false }, buildList {
                     add(MenuEntry(App.str(R.string.files_browse)) { browse.launch(arrayOf("application/pdf")) })
                     add(MenuEntry(App.str(R.string.files_photos)) { changeTab(FilesTab.PHOTOS) })
@@ -287,9 +288,9 @@ fun FilesScreen() {
                 .forEach { (t, l) ->
                     val on = tab == t
                     Box(Modifier.weight(1f).heightIn(min = 42.dp).clip(androidx.compose.foundation.shape.RoundedCornerShape(18.dp))
-                        .background(if (on) Color.White else Color.Transparent).selectable(selected = on, role = androidx.compose.ui.semantics.Role.Tab) { changeTab(t) }
+                        .background(if (on) V2.Gold else Color.Transparent).selectable(selected = on, role = androidx.compose.ui.semantics.Role.Tab) { changeTab(t) }
                         .testTag("files_tab_${t.name.lowercase()}"), contentAlignment = Alignment.Center) {
-                        Text(stringResource(l), color = if (on) Color(0xFF111111) else c.text2, style = MaterialTheme.typography.titleSmall,
+                        Text(stringResource(l), color = if (on) Color(0xFF111111) else c.text, style = MaterialTheme.typography.titleSmall,
                             maxLines = 1, overflow = TextOverflow.Ellipsis)
                     }
                 }
@@ -496,5 +497,21 @@ private fun PhotosGrid() {
                 }
             }
         }
+    }
+}
+
+
+/** 1.4.5 item 40: dark tile, thin gold frame, gold icon, white word (gold fill when switched on) */
+@androidx.compose.runtime.Composable
+private fun GoldAction145(icon: androidx.compose.ui.graphics.vector.ImageVector, label: String, on: Boolean, modifier: Modifier = Modifier, onClick: () -> Unit) {
+    val c = io.github.karlagathon.signumpdf.ui.theme.LocalSignum.current
+    val shape = androidx.compose.foundation.shape.RoundedCornerShape(18.dp)
+    Column(modifier.clip(shape).background(if (on) V2.Gold else c.surface)
+        .border(1.dp, if (on) V2.Gold else Color(0xFF3C3624), shape)
+        .clickable(role = androidx.compose.ui.semantics.Role.Button, onClick = onClick).heightIn(min = 74.dp).padding(6.dp),
+        horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
+        Icon(icon, null, tint = if (on) Color(0xFF141414) else V2.Gold, modifier = Modifier.size(26.dp))
+        androidx.compose.foundation.layout.Spacer(Modifier.size(4.dp))
+        io.github.karlagathon.signumpdf.ui.components.AdaptiveLabel(label, if (on) Color(0xFF141414) else c.text, maxSp = 13.5f, minSp = 10f)
     }
 }

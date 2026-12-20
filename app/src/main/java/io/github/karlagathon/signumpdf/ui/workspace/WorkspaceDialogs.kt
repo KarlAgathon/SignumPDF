@@ -793,7 +793,13 @@ fun WorkspaceDialogs(st: WsState, a: DocActions, list: LazyListState, scope: Cor
             val u = Uri.parse(d.uri)
             if (u.scheme in setOf("http", "https", "mailto", "tel")) runCatching { ctx.startActivity(Intent(Intent.ACTION_VIEW, u)) }
             else App.toast(App.str(R.string.link_blocked))
-        }) { Text(d.uri, color = c.text2); Hint(stringResource(R.string.link_warning)) }
+        }, extraLabel = stringResource(R.string.copy), onExtra = {
+            // 1.4.5 item 25: Copy instead of opening
+            st.dialog = null
+            val text = d.uri.removePrefix("mailto:")
+            ctx.getSystemService(android.content.ClipboardManager::class.java)?.setPrimaryClip(android.content.ClipData.newPlainText("link", text))
+            App.toast(App.str(R.string.line_copied))
+        }) { Text(d.uri.removePrefix("mailto:"), color = c.text2); Hint(stringResource(R.string.link_warning)) }
 
         is Dlg.Outline -> SignumDialog(stringResource(R.string.outline), dismiss, dismissLabel = stringResource(R.string.close)) {
             d.items.forEach { o ->
@@ -978,12 +984,34 @@ fun WorkspaceDialogs(st: WsState, a: DocActions, list: LazyListState, scope: Cor
             }
         }
 
+        // 1.4.5 item 24: number pad opens at once, a wrong number is shown red (1–N), plus a slider and First / Last
         Dlg.GoTo -> {
+            val total = s.geoms.size
             var n by remember { mutableStateOf("") }
-            SignumDialog(stringResource(R.string.go_to_page), dismiss, stringResource(R.string.ok), {
-                val p = n.toIntOrNull()
-                if (p == null || p < 1 || p > s.geoms.size) App.toast(App.str(R.string.bad_page)) else { st.dialog = null; scope.launch { list.scrollToItem(p - 1) } }
-            }) { STextField(n, { n = it.filter { ch -> ch.isDigit() } }, stringResource(R.string.page_of, s.geoms.size)) }
+            var slide by remember { mutableStateOf((list.firstVisibleItemIndex + 1).toFloat()) }
+            val p = n.toIntOrNull()
+            val bad = n.isNotEmpty() && (p == null || p < 1 || p > total)
+            fun go(page: Int) { st.dialog = null; scope.launch { list.scrollToItem((page - 1).coerceIn(0, (total - 1).coerceAtLeast(0))) } }
+            val focus = remember { androidx.compose.ui.focus.FocusRequester() }
+            LaunchedEffect(Unit) { runCatching { focus.requestFocus() } }
+            SignumDialog(stringResource(R.string.go_to_page), dismiss, stringResource(R.string.g145_go), {
+                if (p == null || bad) App.toast(App.str(R.string.bad_page)) else go(p)
+            }, confirmEnabled = p != null && !bad) {
+                STextField(n, { n = it.filter { ch -> ch.isDigit() }.take(6) }, stringResource(R.string.page_of, total),
+                    Modifier.fillMaxWidth().focusRequester(focus).testTag("goto_number"), isError = bad,
+                    keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(keyboardType = androidx.compose.ui.text.input.KeyboardType.Number,
+                        imeAction = androidx.compose.ui.text.input.ImeAction.Go),
+                    supportingText = if (bad) { { Text("1–$total", color = Color(0xFFE5484D)) } } else null)
+                if (total > 1) {
+                    Text(stringResource(R.string.page_of, total).let { "${slide.toInt()} / $total" }, color = c.text, modifier = Modifier.padding(top = 10.dp))
+                    androidx.compose.material3.Slider(slide, { slide = it }, valueRange = 1f..total.toFloat(),
+                        onValueChangeFinished = { n = slide.toInt().toString() }, modifier = Modifier.testTag("goto_slider"))
+                    androidx.compose.foundation.layout.Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        SButton(stringResource(R.string.g145_first), { go(1) }, Modifier.weight(1f))
+                        SButton(stringResource(R.string.g145_last), { go(total) }, Modifier.weight(1f))
+                    }
+                }
+            }
         }
 
         // next update: Smart Save — Save changes (original) or Save as new copy
@@ -995,19 +1023,12 @@ fun WorkspaceDialogs(st: WsState, a: DocActions, list: LazyListState, scope: Cor
 
         }
 
-        // 1.4.4 Unsaved Changes Protection: Save, Save As, Discard Changes (red, apart) and Cancel; nothing is ever
-        // closed silently while changes exist
-        Dlg.Close -> SignumDialog(stringResource(R.string.unsaved_title), dismiss, stringResource(R.string.save), {
-            st.dialog = null; a.closeAfterSave = true; a.requestSave()
-        }, extraLabel = stringResource(R.string.b144_save_as), onExtra = { st.dialog = null; a.closeAfterSave = true; a.saveAs() }) {
-            Text(stringResource(R.string.unsaved_text), color = c.text)
-            Spacer(Modifier.height(14.dp))
-            androidx.compose.material3.HorizontalDivider(color = c.separator)
-            androidx.compose.material3.TextButton(onClick = { st.dialog = null; a.finishClose() },
-                modifier = Modifier.fillMaxWidth().testTag("discard_changes144")) {
-                Text(stringResource(R.string.b144_discard_changes), color = Color(0xFFE5484D), fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold)
-            }
-        }
+        // 1.4.5 item 23 (mockup "SIGNUM_1.4.5_Nespremljene_promjene"): Save (gold), Save as, Discard changes (red, apart)
+        // and Continue editing; a tap outside or Back also continues editing — nothing is ever closed silently
+        Dlg.Close -> UnsavedDialog145(s.name, dismiss,
+            onSave = { st.dialog = null; a.closeAfterSave = true; a.requestSave() },
+            onSaveAs = { st.dialog = null; a.closeAfterSave = true; a.saveAs() },
+            onDiscard = { st.dialog = null; a.finishClose() })
 
         Dlg.PrintChoice -> SignumDialog(stringResource(R.string.t_print), dismiss, stringResource(R.string.print_current), {
             st.dialog = null; QuickPrint.printSession(s)
@@ -1339,24 +1360,27 @@ fun WorkspaceDialogs(st: WsState, a: DocActions, list: LazyListState, scope: Cor
             }
         }
 
-        Dlg.Export -> SignumDialog(stringResource(R.string.export), dismiss, dismissLabel = stringResource(R.string.close)) {
+        // 1.4.5 items 26 / 42: category rows that scroll sideways, the chosen format and the gold button always visible
+        Dlg.Export -> {
             fun go(f: () -> Unit) = { st.dialog = null; f() }
-            FormatPicker(
-                docs = listOf(
+            FormatSheet145(stringResource(R.string.export), listOf(
+                FormatGroup(R.string.fmt_group_docs, listOf(
                     OutFormat("docx", "DOC", 0xFF2B6CE0, R.string.fmtt_word, R.string.fmtt_word_sub, go { a.saveAsFormat("docx") }),
                     OutFormat("docx_exact", "DOC", 0xFF1E4FA8, R.string.fmtt_word_look, R.string.fmtt_word_look_sub, go { a.saveAsFormat("docx_exact") }),
                     OutFormat("xlsx", "XLS", 0xFF168C50, R.string.fmtt_excel, R.string.fmtt_excel_sub, go { a.saveAsFormat("xlsx") }),
-                    OutFormat("pptx", "PPT", 0xFFD9622B, R.string.fmtt_ppt, R.string.fmtt_ppt_sub, go { a.saveAsFormat("pptx") }),
-                    OutFormat("pptx_exact", "PPT", 0xFFB24A1C, R.string.fmtt_ppt_look, R.string.fmtt_ppt_look_sub, go { a.saveAsFormat("pptx_exact") }),
-                    OutFormat("txt", "TXT", 0xFF6B6B70, R.string.fmtt_text, R.string.fmtt_text_sub, go { a.exportText() }),
-                ),
-                images = listOf(
+                )),
+                FormatGroup(R.string.fmt_group_images, listOf(
                     OutFormat("jpg", "JPG", 0xFFE0A13A, R.string.fmtt_jpg, R.string.fmtt_jpg_sub, go { a.exportImages(false, 150) }),
                     OutFormat("png", "PNG", 0xFF2F9E60, R.string.fmtt_png, R.string.fmtt_png_sub, go { a.exportImages(true, 150) }),
                     OutFormat("png_hi", "PNG", 0xFF1F7A48, R.string.fmtt_png_hi, R.string.fmtt_png_hi_sub, go { a.exportImages(true, 300) }),
                     OutFormat("img", "IMG", 0xFF7C5CE0, R.string.fmtt_pictures, R.string.fmtt_pictures_sub, go { a.extractImages() }),
-                ),
-            )
+                )),
+                FormatGroup(R.string.f145_group_other, listOf(
+                    OutFormat("pptx", "PPT", 0xFFD9622B, R.string.fmtt_ppt, R.string.fmtt_ppt_sub, go { a.saveAsFormat("pptx") }),
+                    OutFormat("pptx_exact", "PPT", 0xFFB24A1C, R.string.fmtt_ppt_look, R.string.fmtt_ppt_look_sub, go { a.saveAsFormat("pptx_exact") }),
+                    OutFormat("txt", "TXT", 0xFF6B6B70, R.string.fmtt_text, R.string.fmtt_text_sub, go { a.exportText() }),
+                )),
+            ), "export", dismiss)
         }
 
         is Dlg.TrashDoc -> io.github.karlagathon.signumpdf.ui.home.TrashConfirmDialog(listOf(java.io.File(d.path).name), dismiss) {
@@ -1365,69 +1389,8 @@ fun WorkspaceDialogs(st: WsState, a: DocActions, list: LazyListState, scope: Cor
             a.finishClose()
             io.github.karlagathon.signumpdf.ui.home.TrashUi.moveToTrash(listOf(d.path))
         }
-        Dlg.Info -> {
-            val inf = s.info
-            SignumDialog(stringResource(R.string.doc_info), dismiss, dismissLabel = stringResource(R.string.close)) {
-                Text(s.name, color = c.text)
-                Text(stringResource(R.string.info_pages, s.geoms.size), color = c.text2)
-                Text(stringResource(R.string.info_size, FileIO.human(s.current.rev.length())), color = c.text2)
-                // 1.2.3: metadata stored in the file; missing values are shown as unknown, never guessed
-                val unknown = stringResource(R.string.info_unknown)
-                val dateFormat = remember { java.text.DateFormat.getDateTimeInstance(java.text.DateFormat.MEDIUM, java.text.DateFormat.SHORT) }
-                @Composable fun row(label: Int, value: String?) {
-                    androidx.compose.foundation.layout.Row(Modifier.fillMaxWidth().padding(top = 4.dp)) {
-                        Text(stringResource(label), color = c.text2, modifier = Modifier.weight(0.42f),
-                            style = androidx.compose.material3.MaterialTheme.typography.bodySmall)
-                        Text(value ?: unknown, color = if (value == null) c.text2 else c.text, modifier = Modifier.weight(0.58f),
-                            style = androidx.compose.material3.MaterialTheme.typography.bodySmall)
-                    }
-                }
-                if (inf != null) {
-                    row(R.string.info_title, inf.title)
-                    row(R.string.info_author, inf.author)
-                    row(R.string.info_subject, inf.subject)
-                    if (inf.keywords != null) row(R.string.info_keywords, inf.keywords)
-                    row(R.string.info_creator, inf.creator)
-                    row(R.string.info_producer, inf.producer)
-                    row(R.string.info_created, inf.created?.let { dateFormat.format(java.util.Date(it)) })
-                    row(R.string.info_modified, inf.modified?.let { dateFormat.format(java.util.Date(it)) })
-                    row(R.string.info_version, inf.version?.let { "PDF $it" })
-                    row(R.string.info_page_size, if (inf.pageWidthPt != null && inf.pageHeightPt != null)
-                        "%.0f × %.0f mm".format(inf.pageWidthPt * 25.4f / 72f, inf.pageHeightPt * 25.4f / 72f) else null)
-                    row(R.string.info_security, stringResource(if (inf.encrypted || s.password != null) R.string.info_security_protected else R.string.info_security_none))
-                    row(R.string.info_fields, inf.fieldCount.toString())
-                    row(R.string.info_signatures, inf.signatureCount.toString())
-                    // 1.2.3 item 05: the real location as far as Android reveals it; nothing invented
-                    val loc = remember(s.sourceUri) { io.github.karlagathon.signumpdf.io.DocLocations.of(ctx, s.sourceUri, ctx.getString(R.string.info_internal_storage)) }
-                    row(R.string.info_location, when {
-                        s.openedFromCopy -> stringResource(R.string.info_location_copy)
-                        loc.path != null -> loc.path
-                        loc.provider != null -> stringResource(R.string.info_location_provider, loc.provider)
-                        else -> null
-                    })
-                    androidx.compose.foundation.layout.Row(Modifier.fillMaxWidth().padding(top = 6.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        loc.parent?.let { folder ->
-                            SButton(stringResource(R.string.info_open_location), {
-                                if (!io.github.karlagathon.signumpdf.io.DocLocations.openFolder(ctx, folder)) App.toast(App.str(R.string.info_open_location_unavailable))
-                            }, Modifier.weight(1f).testTag("info_open_location"))
-                        }
-                        if (loc.path != null || loc.uri != null) SButton(stringResource(R.string.info_copy_location), {
-                            ctx.getSystemService(android.content.ClipboardManager::class.java)?.setPrimaryClip(
-                                android.content.ClipData.newPlainText("location", loc.path ?: loc.uri))
-                            App.toast(App.str(R.string.copied))
-                        }, Modifier.weight(1f).testTag("info_copy_location"), outlined = loc.parent == null)
-                    }
-                    if (loc.parent == null && loc.uri != null && !s.openedFromCopy) Hint(stringResource(R.string.info_location_fallback))
-                    androidx.compose.foundation.layout.Spacer(Modifier.height(6.dp))
-                    if (s.password != null) Text(stringResource(R.string.info_was_protected), color = c.text2)
-                    if (inf.hasForm) Text(stringResource(R.string.info_form), color = c.text2)
-                    if (inf.hasXfa) Text(stringResource(R.string.xfa_warning), color = c.error)
-                    if (inf.hasSignatures) Text(stringResource(R.string.info_signed), color = c.error)
-                    if (!inf.canModify) Text(stringResource(R.string.info_restricted), color = c.error)
-                }
-                if (!s.sourceWritable) Hint(stringResource(R.string.info_read_only))
-            }
-        }
+        // 1.4.5 item 39 (mockup "SIGNUM_1.4.5_Info_dokumenta"): hero with chips, groups, security tiles, location + actions
+        Dlg.Info -> Info145(s, ctx, dismiss, onShare = { st.dialog = null; a.shareChecked() })
 
         Dlg.SigWarn -> SignumDialog(stringResource(R.string.notice), dismiss, stringResource(R.string.ok), dismiss) {
             Text(stringResource(R.string.sig_warning), color = c.text)
@@ -1491,28 +1454,30 @@ fun WorkspaceDialogs(st: WsState, a: DocActions, list: LazyListState, scope: Cor
             }
         }
 
-        Dlg.SaveFormat -> SignumDialog(stringResource(R.string.save_as_format), dismiss) {
+        Dlg.SaveFormat -> {
             val folders = remember { io.github.karlagathon.signumpdf.io.LocalDocuments(File(ctx.filesDir, "documents")).folders() }
-            if (folders.isNotEmpty()) SButton(stringResource(R.string.save_to_local_folder), { st.dialog = Dlg.SaveLocal }, Modifier.fillMaxWidth())
-            // 1.4.0 (owner 15.12.2026, mockup "SIGNUM Spremi kao formati"): formats as coloured tiles in two groups
             fun go(f: String) = { st.dialog = null; a.saveAsFormat(f) }
-            FormatPicker(
-                docs = listOf(
+            FormatSheet145(stringResource(R.string.save_as_format), listOf(
+                FormatGroup(R.string.fmt_group_docs, listOf(
                     OutFormat("pdf", "PDF", 0xFFD9443C, R.string.fmtt_pdf, R.string.fmtt_pdf_sub, go("pdf")),
                     OutFormat("docx", "DOC", 0xFF2B6CE0, R.string.fmtt_word, R.string.fmtt_word_sub, go("docx")),
                     OutFormat("docx_exact", "DOC", 0xFF1E4FA8, R.string.fmtt_word_look, R.string.fmtt_word_look_sub, go("docx_exact")),
                     OutFormat("xlsx", "XLS", 0xFF168C50, R.string.fmtt_excel, R.string.fmtt_excel_sub, go("xlsx")),
-                    OutFormat("pptx", "PPT", 0xFFD9622B, R.string.fmtt_ppt, R.string.fmtt_ppt_sub, go("pptx")),
-                    OutFormat("pptx_exact", "PPT", 0xFFB24A1C, R.string.fmtt_ppt_look, R.string.fmtt_ppt_look_sub, go("pptx_exact")),
-                    OutFormat("txt", "TXT", 0xFF6B6B70, R.string.fmtt_text, R.string.fmtt_text_sub, go("txt")),
-                ),
-                images = listOf(
+                )),
+                FormatGroup(R.string.fmt_group_images, listOf(
                     OutFormat("jpg", "JPG", 0xFFE0A13A, R.string.fmtt_jpg1, R.string.fmtt_jpg1_sub, go("jpg")),
                     OutFormat("png", "PNG", 0xFF2F9E60, R.string.fmtt_png1, R.string.fmtt_png1_sub, go("png")),
                     OutFormat("zip_jpg", "ZIP", 0xFFB8862A, R.string.fmtt_jpg, R.string.fmtt_jpg_sub, go("zip_jpg")),
                     OutFormat("zip_png", "ZIP", 0xFF1F7A48, R.string.fmtt_png, R.string.fmtt_png_sub, go("zip_png")),
-                ),
-            )
+                )),
+                FormatGroup(R.string.f145_group_other, listOf(
+                    OutFormat("pptx", "PPT", 0xFFD9622B, R.string.fmtt_ppt, R.string.fmtt_ppt_sub, go("pptx")),
+                    OutFormat("pptx_exact", "PPT", 0xFFB24A1C, R.string.fmtt_ppt_look, R.string.fmtt_ppt_look_sub, go("pptx_exact")),
+                    OutFormat("txt", "TXT", 0xFF6B6B70, R.string.fmtt_text, R.string.fmtt_text_sub, go("txt")),
+                )),
+            ), "save_as", dismiss, extra = if (folders.isEmpty()) null else { {
+                SButton(stringResource(R.string.save_to_local_folder), { st.dialog = Dlg.SaveLocal }, Modifier.fillMaxWidth())
+            } })
         }
 
         Dlg.SaveLocal -> {

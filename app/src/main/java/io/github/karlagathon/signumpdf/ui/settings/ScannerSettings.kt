@@ -28,6 +28,7 @@ import androidx.compose.material.icons.outlined.DeveloperBoard
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.MenuBook
 import androidx.compose.material.icons.outlined.PanTool
+import androidx.compose.material.icons.outlined.ExpandMore
 import androidx.compose.material.icons.outlined.PhotoCamera
 import androidx.compose.material.icons.outlined.Tune
 import androidx.compose.material3.Icon
@@ -70,43 +71,47 @@ private val Gold = Color(0xFFC7AA72)
 @Composable
 internal fun ScannerSettings() {
     val c = LocalSignum.current
-    var selection by remember { mutableStateOf(Prefs.scannerSelection) }
+    // 1.4.5 (owner 20.12.2026): only two scanners, chosen from a drop-down — SIGNUM SCANNER by default — and the
+    // explanation of the chosen one right under it. An older "Smart" choice counts as SIGNUM.
+    var selection by remember { mutableStateOf(Prefs.scannerSelection.let { if (it == ScannerSelection.SMART) ScannerSelection.SIGNUM else it }) }
+    var open by remember { mutableStateOf(false) }
+    val googleOk = remember {
+        runCatching { com.google.android.gms.common.GoogleApiAvailability.getInstance()
+            .isGooglePlayServicesAvailable(io.github.karlagathon.signumpdf.App.appCtx) == com.google.android.gms.common.ConnectionResult.SUCCESS }
+            .getOrDefault(false)
+    }
+    val options = listOf(
+        Triple(ScannerSelection.SIGNUM, R.string.s145_signum_scanner to R.string.s145_signum_scanner_sub, Icons.Outlined.PhotoCamera),
+        Triple(ScannerSelection.GOOGLE, R.string.s145_google_scanner to R.string.s145_google_scanner_sub, Icons.Outlined.CenterFocusWeak),
+    )
     SectionLabel(stringResource(R.string.scanner_which))
-    listOf(
-        Triple(ScannerSelection.SMART, R.string.scanner_smart to R.string.scanner_smart_sub,
-            Triple(Icons.Outlined.AutoAwesome, Color(0xFFD9BB7E), Color(0xFF8E6E33))),
-        Triple(ScannerSelection.SIGNUM, R.string.scanner_internal to R.string.scanner_signum_card_sub,
-            Triple(Icons.Outlined.PhotoCamera, Color(0xFF3B82F6), Color(0xFF1E40AF))),
-        Triple(ScannerSelection.GOOGLE, R.string.scanner_google to R.string.scanner_google_card_sub,
-            Triple(Icons.Outlined.CenterFocusWeak, Color(0xFF22C55E), Color(0xFF15803D))),
-    ).forEach { (option, texts, look) ->
-        val on = selection == option
-        Row(Modifier.fillMaxWidth().padding(vertical = 5.dp).clip(RoundedCornerShape(20.dp))
-            .background(if (on) Brush.horizontalGradient(listOf(Color(0xFF241F15), c.surface)) else Brush.horizontalGradient(listOf(c.surface, c.surface)))
-            .border(if (on) 1.5.dp else 1.dp, if (on) Gold else c.cardOutline, RoundedCornerShape(20.dp))
-            .clickable(role = Role.RadioButton) { selection = option; Prefs.scannerSelection = option }
-            .padding(14.dp).testTag("scanner_card_${option.name.lowercase()}"),
-            verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.size(52.dp).clip(RoundedCornerShape(15.dp))
-                .background(Brush.linearGradient(listOf(look.second, look.third))), contentAlignment = Alignment.Center) {
-                Icon(look.first, null, tint = Color.White, modifier = Modifier.size(28.dp))
-            }
-            Column(Modifier.weight(1f).padding(start = 14.dp)) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(stringResource(texts.first), color = c.text, fontSize = 18.sp, fontWeight = FontWeight.SemiBold,
-                        maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
-                    if (option == ScannerSelection.SMART) Box(Modifier.padding(start = 8.dp).clip(RoundedCornerShape(10.dp))
-                        .background(Color.White).padding(horizontal = 7.dp, vertical = 1.dp)) {
-                        Text(stringResource(R.string.badge_recommended), color = Color(0xFF1A1408), fontSize = 10.sp, fontWeight = FontWeight.Bold)
-                    }
-                }
-                Text(stringResource(texts.second), color = c.text2, fontSize = 13.sp)
-            }
-            Box(Modifier.size(26.dp).clip(CircleShape).border(2.dp, if (on) Gold else c.text2.copy(alpha = .6f), CircleShape),
-                contentAlignment = Alignment.Center) {
-                if (on) Box(Modifier.size(14.dp).clip(CircleShape).background(Gold))
+    val current = options.first { it.first == selection }
+    Box {
+        Row(Modifier.fillMaxWidth().padding(vertical = 5.dp).clip(RoundedCornerShape(20.dp)).background(c.surface)
+            .border(1.5.dp, Gold, RoundedCornerShape(20.dp)).clickable(role = Role.Button) { open = true }
+            .padding(horizontal = 16.dp, vertical = 14.dp).testTag("scanner_dropdown"), verticalAlignment = Alignment.CenterVertically) {
+            Icon(current.third, null, tint = Gold, modifier = Modifier.size(28.dp))
+            Text(stringResource(current.second.first), color = c.text, fontSize = 18.sp, fontWeight = FontWeight.SemiBold,
+                maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f).padding(start = 14.dp))
+            Icon(Icons.Outlined.ExpandMore, null, tint = c.text)
+        }
+        androidx.compose.material3.DropdownMenu(open, { open = false }, Modifier.background(c.surface)) {
+            options.forEach { (option, texts, icon) ->
+                val enabled = option != ScannerSelection.GOOGLE || googleOk
+                androidx.compose.material3.DropdownMenuItem(
+                    text = { Text(stringResource(texts.first), color = if (enabled) c.text else c.text2, fontSize = 17.sp,
+                        fontWeight = if (option == selection) FontWeight.SemiBold else null) },
+                    leadingIcon = { Icon(icon, null, tint = if (option == selection) Gold else c.text2) },
+                    enabled = enabled,
+                    onClick = { selection = option; Prefs.scannerSelection = option; open = false },
+                    modifier = Modifier.testTag("scanner_option_${option.name.lowercase()}"))
             }
         }
+    }
+    Card {
+        Text(stringResource(current.second.second), color = c.text2, fontSize = 14.sp)
+        if (selection == ScannerSelection.GOOGLE && !googleOk) Text(stringResource(R.string.s145_google_unavailable),
+            color = Color(0xFFE0A13A), fontSize = 14.sp, modifier = Modifier.padding(top = 6.dp))
     }
 
     // shaking hand 0 … 10

@@ -17,7 +17,8 @@ import kotlin.math.sin
 object PageBounds {
     const val PT_PER_MM = 72f / 25.4f
     /** D-pad steps in millimetres (technical default, adjustable) */
-    val STEPS_MM = listOf(0.1f, 1f, 5f)
+    // 1.4.5 item 15 (owner): 0.5 / 1 / 5 mm
+    val STEPS_MM = listOf(0.5f, 1f, 5f)
     const val ROTATE_STEP = 1f
 
     fun mmToPt(mm: Float) = mm * PT_PER_MM

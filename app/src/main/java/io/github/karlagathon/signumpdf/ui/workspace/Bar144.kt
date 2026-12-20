@@ -70,6 +70,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.github.karlagathon.signumpdf.R
 import io.github.karlagathon.signumpdf.data.Prefs
+import androidx.compose.material.icons.outlined.Tune
+import androidx.compose.material.icons.outlined.Palette
+import androidx.compose.foundation.combinedClickable
 import io.github.karlagathon.signumpdf.pdf.DocumentFonts
 import io.github.karlagathon.signumpdf.pdf.MarkupType
 import io.github.karlagathon.signumpdf.pdf.Overlay
@@ -119,49 +122,101 @@ internal fun editTarget144(st: WsState): Boolean =
 internal fun Bar144(st: WsState, actions: DocActions, h: BarHooks) {
     val c = LocalSignum.current
     Column(Modifier.fillMaxWidth().background(c.background)) {
-        st.choice144?.let { ChoiceList144(st, actions, h, it) }
+        when (st.style145) {
+            "colour" -> {
+                val annot = st.annotSel
+                val sel = st.selectedOverlay()
+                val start = sel?.color ?: st.markColor
+                val isHighlight = annot != null && annot.second.subtype == "Highlight"
+                CustomColourDialog(start, { st.style145 = null }, opacity = if (isHighlight) Prefs.markOpacity145 else null,
+                    highlightPreview = isHighlight, onOpacity = { Prefs.putMarkOpacity145(it) }) { col ->
+                    st.style145 = null
+                    if (annot != null) actions.restyleAnnotation(annot.first, annot.second, col)
+                    else if (sel != null) st.update(sel.copy(color = col))
+                }
+            }
+            "ink" -> st.selectedOverlay()?.let { o -> InkStyleDialog145(st, o) { st.style145 = null } } ?: run { st.style145 = null }
+        }
+        st.choice144?.let {
+            when (it) {
+                "save" -> SaveSheet145(st, actions) { st.choice144 = null }
+                "customize" -> CustomizeBars145(editItems144(st, actions), insertItems144(st, h)) { st.choice144 = null }
+                else -> ChoiceList144(st, actions, h, it)
+            }
+        }
         HorizontalDivider(color = c.separator)
         when (st.bar144) {
-            "edit" -> SubRow144("edit", editItems144(st, actions)) { st.bar144 = null; st.choice144 = null }
-            "insert" -> SubRow144("insert", insertItems144(st, h)) { st.bar144 = null; st.choice144 = null }
+            "edit" -> SubRow144("edit", arrange145("edit", editItems144(st, actions))) { st.bar144 = null; st.choice144 = null }
+            "insert" -> SubRow144("insert", arrange145("insert", insertItems144(st, h))) { st.bar144 = null; st.choice144 = null }
             else -> MainRow144(st, actions)
         }
     }
+}
+
+/** 1.4.5 item 17: the six main buttons in the order and with the on/off the user chose */
+internal val MAIN145 = listOf("edit", "insert", "share", "save", "print", "more")
+
+/** the user's order / on-off applied to a list of items (unknown items keep their place at the end) */
+@Composable
+internal fun arrange145(key: String, items: List<Item144>): List<Item144> {
+    @Suppress("UNUSED_VARIABLE") val rev = Prefs.barRevision145
+    val layout = Prefs.barLayout145(key, items.map { it.key })
+    return layout.filter { it.second }.mapNotNull { (id, _) -> items.firstOrNull { it.key == id } }
 }
 
 @Composable
 private fun MainRow144(st: WsState, actions: DocActions) {
     val s = st.s
     val canEdit = editTarget144(st) && (s.info?.canModify == true || s.info?.canAnnotate == true)
+    @Suppress("UNUSED_VARIABLE") val rev = Prefs.barRevision145
+    val shown = Prefs.barLayout145("main", MAIN145).filter { it.second }.map { it.first }
+    val customize = { st.closeMenus144(); st.choice144 = "customize" }
+    if (shown.isEmpty()) {
+        // everything was switched off: one small button brings the choice back (owner: never get stuck)
+        Row(Modifier.fillMaxWidth().heightIn(min = 56.dp).clickable(role = Role.Button) { customize() }.testTag("bar145_customize_only"),
+            horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
+            Icon(Icons.Outlined.Tune, null, tint = Gold144)
+            Text(stringResource(R.string.t145_customize), color = Gold144, modifier = Modifier.padding(start = 8.dp))
+        }
+        return
+    }
     Row(Modifier.fillMaxWidth().testTag("document_speed_dial").padding(vertical = 2.dp), verticalAlignment = Alignment.Top) {
         val m = Modifier.weight(1f)
-        BarButton144(Icons.Outlined.Edit, stringResource(R.string.document_edit), m.testTag("doc_bar_edit"), canEdit, st.bar144 == "edit") {
-            st.choice144 = null; st.dock144 = null; st.ctxMenu144 = false; st.bar144 = "edit"
-        }
-        BarButton144(Icons.Outlined.AddCircleOutline, stringResource(R.string.insert), m.testTag("doc_bar_insert"), true, st.bar144 == "insert") {
-            st.choice144 = null; st.dock144 = null; st.ctxMenu144 = false; st.bar144 = "insert"
-        }
-        BarButton144(Icons.Outlined.Share, stringResource(R.string.share), m.testTag("doc_bar_share")) {
-            st.closeMenus144(); actions.shareChecked()
-        }
-        // SAVE is always enabled, also for an unchanged document
-        BarButton144(Icons.Outlined.Save, stringResource(R.string.save), m.testTag("doc_bar_save"), true, st.choice144 == "save") {
-            st.bar144 = null; st.choice144 = if (st.choice144 == "save") null else "save"
-        }
-        BarButton144(Icons.Outlined.Print, stringResource(R.string.t_print), m.testTag("doc_bar_print")) {
-            st.closeMenus144(); actions.print()
-        }
-        BarButton144(Icons.Outlined.MoreHoriz, stringResource(R.string.more), m.testTag("viewer_document_options")) {
-            st.closeMenus144(); st.sheet = true
+        shown.forEach { id ->
+            when (id) {
+                "edit" -> BarButton144(Icons.Outlined.Edit, stringResource(R.string.document_edit), m.testTag("doc_bar_edit"), canEdit, st.bar144 == "edit", customize) {
+                    st.choice144 = null; st.dock144 = null; st.ctxMenu144 = false; st.bar144 = "edit"
+                }
+                "insert" -> BarButton144(Icons.Outlined.AddCircleOutline, stringResource(R.string.insert), m.testTag("doc_bar_insert"), true, st.bar144 == "insert", customize) {
+                    st.choice144 = null; st.dock144 = null; st.ctxMenu144 = false; st.bar144 = "insert"
+                }
+                "share" -> BarButton144(Icons.Outlined.Share, stringResource(R.string.share), m.testTag("doc_bar_share"), onLong = customize) {
+                    st.closeMenus144(); actions.shareChecked()
+                }
+                // SAVE is always enabled, also for an unchanged document
+                "save" -> BarButton144(Icons.Outlined.Save, stringResource(R.string.save), m.testTag("doc_bar_save"), true, st.choice144 == "save", customize) {
+                    st.bar144 = null; st.choice144 = if (st.choice144 == "save") null else "save"
+                }
+                "print" -> BarButton144(Icons.Outlined.Print, stringResource(R.string.t_print), m.testTag("doc_bar_print"), onLong = customize) {
+                    st.closeMenus144(); actions.print()
+                }
+                "more" -> BarButton144(Icons.Outlined.MoreHoriz, stringResource(R.string.more), m.testTag("viewer_document_options"), onLong = customize) {
+                    st.closeMenus144(); st.sheet = true
+                }
+            }
         }
     }
 }
 
 @Composable
-private fun BarButton144(icon: ImageVector, label: String, modifier: Modifier, enabled: Boolean = true, active: Boolean = false, onClick: () -> Unit) {
+@OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
+private fun BarButton144(icon: ImageVector, label: String, modifier: Modifier, enabled: Boolean = true, active: Boolean = false,
+                         onLong: (() -> Unit)? = null, onClick: () -> Unit) {
     val tint = when { !enabled -> Disabled144; active -> GoldLight144; else -> Color.White }
     Column(
-        modifier.heightIn(min = 60.dp).clickable(enabled = enabled, role = Role.Button, onClickLabel = label, onClick = onClick)
+        // 1.4.5 item 17: a long press on the bar opens "Customize toolbar" (also on a greyed button)
+        modifier.heightIn(min = 60.dp).combinedClickable(role = Role.Button, onClickLabel = label,
+            onLongClick = onLong, onClick = { if (enabled) onClick() })
             .padding(vertical = 6.dp),
         horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
@@ -215,7 +270,7 @@ private fun RowItem144(it: Item144, modifier: Modifier) {
         Box(Modifier.size(30.dp), contentAlignment = Alignment.Center) {
             if (it.glyph != null) it.glyph.invoke(tint) else if (it.icon != null) Icon(it.icon, null, tint = tint, modifier = Modifier.size(30.dp))
         }
-        Text(it.label, color = tint, fontSize = 12.5.sp, maxLines = 1, softWrap = false, textAlign = TextAlign.Center)
+        OneLine145(it.label, tint)
     }
 }
 
@@ -289,6 +344,17 @@ private fun editItems144(st: WsState, actions: DocActions): List<Item144> {
             enabled = (canAnnotate && ts != null) || (canModify && textObj != null)) {
             done()
             if (ts != null) actions.markSelection(ts, MarkupType.STRIKEOUT, null) else textStyle { it.copy(strike = !it.strike) }
+        },
+        // 1.4.5 items 18 / 19: colour of a highlight / underline (with see-through) or of a text, shape or drawing
+        Item144("colour", Icons.Outlined.Palette, stringResource(R.string.i145_colour),
+            enabled = (canAnnotate && annot != null && annot.second.subtype in setOf("Highlight", "Underline", "StrikeOut")) ||
+                (canModify && sel != null && sel.kind !in setOf(OverlayKind.SIGNATURE, OverlayKind.IMAGE))) {
+            done(); st.style145 = "colour"
+        },
+        // 1.4.5 item 21: signature / stamp / picture — colour, brightness, contrast, thickness
+        Item144("ink", Icons.Outlined.Tune, stringResource(R.string.i145_ink_short),
+            enabled = canModify && sel != null && sel.kind in setOf(OverlayKind.SIGNATURE, OverlayKind.IMAGE)) {
+            done(); st.style145 = "ink"
         },
         Item144("comment", Icons.Outlined.ChatBubbleOutline, stringResource(R.string.comment),
             enabled = canAnnotate && (ts != null || sel != null || native != null || annot != null)) {
@@ -486,3 +552,24 @@ internal fun shapeItems144(st: WsState): List<Item144> {
     return base.take(i + 1) + square + base.drop(i + 1) + quotes
 }
 private const val QUOTE_GLYPH144 = "\u201C\u201D"
+
+
+/**
+ * 1.4.5 item 22: a label that always stays on one line (e.g. "Wasserzeichen", "Filigrana"): it shrinks a little when
+ * needed, down to a readable minimum; a word is never broken.
+ */
+@Composable
+internal fun OneLine145(text: String, color: Color, maxSp: Float = 12.5f, minSp: Float = 9f) {
+    BoxWithConstraints(Modifier.fillMaxWidth().padding(horizontal = 2.dp), contentAlignment = Alignment.Center) {
+        val measurer = androidx.compose.ui.text.rememberTextMeasurer()
+        val base = androidx.compose.material3.LocalTextStyle.current
+        val avail = constraints.maxWidth
+        val size = remember(text, avail, base) {
+            var sp = maxSp
+            while (sp > minSp && measurer.measure(text, base.copy(fontSize = sp.sp), softWrap = false, maxLines = 1).size.width > avail) sp -= 0.5f
+            sp
+        }
+        Text(text, color = color, fontSize = size.sp, maxLines = 1, softWrap = false, textAlign = TextAlign.Center,
+            overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+    }
+}

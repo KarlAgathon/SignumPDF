@@ -235,6 +235,12 @@ class DocumentSession(
     }
 
     /** Builds the file that Save / Print / Share use: the current revision with all placed objects written in. */
+    /**
+     * 1.4.5 item 14 (owner): ordinary Save keeps Signum's objects editable for the next open (the PDF looks the same
+     * everywhere else); only "Save as locked" — a conscious choice that always makes a new copy — flattens them.
+     */
+    @Volatile var lockedExport = false
+
     suspend fun protectedCopy(ctx: Context, stamp: Boolean): File = mutex.withLock {
         requireReadableOutput()
         if (originalInfo?.encrypted == true) {
@@ -242,7 +248,7 @@ class DocumentSession(
                 val out = File.createTempFile("protected_", ".pdf", ctx.cacheDir)
                 try {
                     if (originalRevision) originalFile.copyTo(out, overwrite = true) else {
-                        val clear = renderRevision(ctx, current, stamp, null)
+                        val clear = renderRevision(ctx, current, stamp, null, keep = !lockedExport)
                         try {
                             io.github.karlagathon.signumpdf.pdf.ProtectedOutput.write(originalFile, clear, out, password)
                         } finally { clear.delete() }
@@ -253,7 +259,7 @@ class DocumentSession(
                     throw failure
                 }
             }
-        } else renderRevision(ctx, current, stamp, null)
+        } else renderRevision(ctx, current, stamp, null, keep = !lockedExport)
     }
 
     suspend fun exportCurrent(ctx: Context, stampSignatures: Boolean, encryptWith: String? = null): File = mutex.withLock {
@@ -307,7 +313,8 @@ class DocumentSession(
         }
     }
 
-    private suspend fun renderRevision(ctx: Context, e: HistEntry, stampSignatures: Boolean, encryptWith: String?): File =
+    private suspend fun renderRevision(ctx: Context, e: HistEntry, stampSignatures: Boolean, encryptWith: String?,
+                                       keep: Boolean = stampSignatures): File =
 
         withContext(Dispatchers.IO) {
             val dirOut = File(ctx.cacheDir, "export").apply { mkdirs() }
@@ -323,7 +330,7 @@ class DocumentSession(
                             OverlayKind.IMAGE -> PdfEngine.decodeBitmapFile(o.ref)
                             else -> null
                     }
-                }, stampSignatures, encryptWith = encryptWith, keepEditable = stampSignatures && encryptWith == null)
+                }, stampSignatures, encryptWith = encryptWith, keepEditable = keep && encryptWith == null)
             }
             out
         }

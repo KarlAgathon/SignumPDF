@@ -44,7 +44,10 @@ object DocAlignerModel {
     }
 
     @Synchronized
-    fun detect(context: Context, image: Bitmap): Result? = try {
+    fun detect(context: Context, image: Bitmap): Result? = io.github.karlagathon.signumpdf.diagnostics.Diag2.exec("docaligner") { detect0(context, image) }
+
+    @Synchronized
+    private fun detect0(context: Context, image: Bitmap): Result? = try {
         load(context)
         session?.let { run(it, image) }
     } catch (_: java.io.FileNotFoundException) {

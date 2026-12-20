@@ -891,11 +891,27 @@ object PdfEngine {
                             lines.forEachIndexed { i, line ->
                                 val down = o.h - (o.fontSize * 1.0f + i * o.fontSize * 1.25f) // from bottom-left upwards
                                 val shown = TextShaping.visual(line)
+                                val lw = runCatching { font.getStringWidth(shown) / 1000f * o.fontSize }.getOrDefault(0f)
+                                val last = i == lines.lastIndex || lines[i + 1].isBlank()
                                 // right-to-left paragraphs (Arabic) start at the right edge of the box
-                                val across = if (TextShaping.isRtlParagraph(line))
-                                    (o.w - 2f - runCatching { font.getStringWidth(shown) / 1000f * o.fontSize }.getOrDefault(0f)).coerceAtLeast(2f) else 2f
-                                cs.setTextMatrix(Matrix(u[0], u[1], u[2], u[3], u[4] + u[2] * down + u[0] * across, u[5] + u[3] * down + u[1] * across))
-                                cs.showText(shown)
+                                if (TextShaping.isRtlParagraph(line)) {
+                                    val across = (o.w - 2f - lw).coerceAtLeast(2f)
+                                    cs.setTextMatrix(Matrix(u[0], u[1], u[2], u[3], u[4] + u[2] * down + u[0] * across, u[5] + u[3] * down + u[1] * across))
+                                    cs.showText(shown)
+                                } else if (o.align == TextLayout145.JUSTIFY && !last && line.trim().contains(' ')) {
+                                    // 1.4.5 item 36: justified — word by word with the extra space spread over the gaps
+                                    val gap = TextLayout145.justifyGap(line, lw, o.w, false)
+                                    var across = 2f
+                                    line.split(' ').forEach { word ->
+                                        cs.setTextMatrix(Matrix(u[0], u[1], u[2], u[3], u[4] + u[2] * down + u[0] * across, u[5] + u[3] * down + u[1] * across))
+                                        cs.showText(TextShaping.visual(word))
+                                        across += runCatching { font.getStringWidth("$word ") / 1000f * o.fontSize }.getOrDefault(0f) + gap
+                                    }
+                                } else {
+                                    val across = TextLayout145.lineX(o.align, lw, o.w)
+                                    cs.setTextMatrix(Matrix(u[0], u[1], u[2], u[3], u[4] + u[2] * down + u[0] * across, u[5] + u[3] * down + u[1] * across))
+                                    cs.showText(shown)
+                                }
                             }
                             cs.endText()
                             if (o.underline) {

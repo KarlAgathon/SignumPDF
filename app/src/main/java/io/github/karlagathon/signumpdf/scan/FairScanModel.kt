@@ -29,7 +29,9 @@ internal class FairScanModel(private val context: Context) : AutoCloseable {
     private val values by lazy { FloatArray(FairScanInput.PIXELS) }
 
     @Synchronized
-    fun mask(pixels: IntArray, w: Int, h: Int): ByteArray? {
+    fun mask(pixels: IntArray, w: Int, h: Int): ByteArray? = io.github.karlagathon.signumpdf.diagnostics.Diag2.exec("fairscan") { mask0(pixels, w, h) }
+
+    private fun mask0(pixels: IntArray, w: Int, h: Int): ByteArray? {
         if (closed) return null
         val start = android.os.SystemClock.elapsedRealtime()
         return try {

@@ -12,6 +12,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.FileDownload
@@ -85,5 +87,78 @@ private fun FormatTile(f: OutFormat, on: Boolean, modifier: Modifier, onClick: (
         Spacer(Modifier.size(6.dp))
         AdaptiveLabel(stringResource(f.label), if (on) io.github.karlagathon.signumpdf.ui.components.V2.Gold else c.text, maxSp = 13.5f, minSp = 10f)
         Text(stringResource(f.sub), color = c.muted, fontSize = 10.5.sp, textAlign = TextAlign.Center, maxLines = 2)
+    }
+}
+
+/** a row of formats (1.4.5 item 26) */
+internal data class FormatGroup(val title: Int, val formats: List<OutFormat>)
+
+/**
+ * 1.4.5 item 26 (owner 20.12.2026, mockup "SIGNUM_1.4.5_Spremi_kao_footer"): the Save / Convert / Export sheet.
+ * The formats sit in category rows that scroll left / right without an end; the chosen format and the gold button
+ * are pinned at the bottom and always visible — nothing has to be scrolled to reach Save.
+ */
+@Composable
+internal fun FormatSheet145(title: String, groups: List<FormatGroup>, memoryKey: String, onDismiss: () -> Unit,
+                            extra: (@Composable () -> Unit)? = null) {
+    val c = LocalSignum.current
+    val all = groups.flatMap { it.formats }
+    if (all.isEmpty()) return
+    var chosen by rememberSaveable { mutableStateOf(io.github.karlagathon.signumpdf.data.Prefs.lastFormat(memoryKey)
+        ?.takeIf { id -> all.any { it.id == id } } ?: all.first().id) }
+    val pick = all.firstOrNull { it.id == chosen } ?: all.first()
+    androidx.compose.ui.window.Dialog(onDismiss, androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false)) {
+        Column(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 24.dp).clip(RoundedCornerShape(28.dp))
+            .background(c.surface).border(1.dp, Color(0xFF3C3624), RoundedCornerShape(28.dp)).testTag("fmt_sheet145")) {
+            Text(title, color = c.text, fontSize = 24.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(start = 20.dp, top = 18.dp, end = 20.dp))
+            Text(stringResource(R.string.f145_pick_hint), color = c.text2, fontSize = 13.sp, modifier = Modifier.padding(horizontal = 20.dp, vertical = 2.dp))
+            Column(Modifier.weight(1f, fill = false).androidxVerticalScroll()) {
+                groups.forEach { g ->
+                    if (g.formats.isEmpty()) return@forEach
+                    Row(Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, top = 14.dp, bottom = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Text(stringResource(g.title).uppercase(), color = Color(0xFFD4AF37), fontSize = 13.sp, fontWeight = FontWeight.Bold,
+                            letterSpacing = 1.sp, modifier = Modifier.weight(1f))
+                        if (g.formats.size > 2) Text("← " + stringResource(R.string.f145_scroll) + " →", color = c.text2, fontSize = 12.sp)
+                    }
+                    InfiniteFormatRow(g.formats, chosen) { chosen = it }
+                }
+                extra?.let { Box(Modifier.padding(horizontal = 20.dp, vertical = 8.dp)) { it() } }
+            }
+            // pinned footer
+            Box(Modifier.fillMaxWidth().size(1.dp).background(Color(0xFF3C3C42)))
+            Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 12.dp)) {
+                Text(stringResource(R.string.f145_chosen) + " " + stringResource(pick.label) + " · " + stringResource(pick.sub),
+                    color = c.text, fontSize = 14.sp, maxLines = 2)
+                Spacer(Modifier.size(10.dp))
+                V2Go(stringResource(R.string.fmt_save_as, stringResource(pick.label)), Icons.Outlined.FileDownload, Modifier.testTag("fmt_go")) {
+                    io.github.karlagathon.signumpdf.data.Prefs.setLastFormat(memoryKey, pick.id)
+                    pick.action()
+                }
+                Box(Modifier.fillMaxWidth().heightIn(min = 52.dp).clip(RoundedCornerShape(16.dp)).clickable(role = Role.Button) { onDismiss() }
+                    .testTag("fmt_cancel"), contentAlignment = Alignment.Center) {
+                    Text(stringResource(R.string.cancel), color = c.text, fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun Modifier.androidxVerticalScroll(): Modifier =
+    this.verticalScroll(androidx.compose.foundation.rememberScrollState())
+
+/** endless left / right: the list repeats, starting on a multiple of its size so the first tile is the first format */
+@Composable
+private fun InfiniteFormatRow(list: List<OutFormat>, chosen: String, onPick: (String) -> Unit) {
+    val n = list.size
+    val loop = n > 2
+    val start = if (loop) (Int.MAX_VALUE / 2).let { it - it % n } else 0
+    val state = androidx.compose.foundation.lazy.rememberLazyListState(start)
+    androidx.compose.foundation.lazy.LazyRow(state = state, horizontalArrangement = Arrangement.spacedBy(10.dp),
+        contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 20.dp)) {
+        items(if (loop) Int.MAX_VALUE else n) { i ->
+            val f = list[i % n]
+            FormatTile(f, f.id == chosen, Modifier.width(132.dp)) { onPick(f.id) }
+        }
     }
 }

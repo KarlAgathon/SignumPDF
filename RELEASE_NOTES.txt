@@ -1,3 +1,22 @@
+SIGNUM PDF 1.4.5 • build 132
+
+- [NEW] Scan "Pages" screen: tick pages (or all) and apply filter, auto edges, rotate, brightness/contrast, reorder, delete, share or save – nothing ticked means the current page.
+- [NEW] Scanner choice in Settings: SIGNUM SCANNER (default) or GOOGLE SCANNER, with a short explanation.
+- [NEW] Smart B/W: black-and-white documents get clean white paper and black text; coloured parts (stamps, signatures, logos) keep their colour.
+- [FIXED] Scanned documents fill the PDF page edge to edge – no white border around the sheet.
+- [FIXED] A coloured document no longer starts in the plain colour filter by default.
+- [NEW] Everything you add stays editable after Save; "Save locked" makes a separate copy that can no longer be edited.
+- [FIXED] Tap outside deselects; Draw mode never selects objects.
+- [NEW] Customisable bars: switch off or reorder every item in the main bar, Edit and Insert (long press the bar).
+- [NEW] New colour picker with field, hue, HEX and opacity; highlight colour and opacity, also for existing highlights.
+- [NEW] Signature and stamp: colour, brightness, contrast and thickness.
+- [NEW] Text alignment (left, centre, right, justify) and lists (bullets, numbers, indent).
+- [NEW] Go to page, link and e-mail detection with Open/Copy.
+- [NEW] New Save, Save as / Convert / Export, Unsaved changes, Document options and Document info screens.
+- [NEW] Updates download in the background, with pause and resume; new Update center.
+- [NEW] Diagnostics 2.0: recording levels, model and decision records, device info, CPU as % of the whole phone, private export (TXT/JSON/CSV/ZIP), LAB benchmark.
+- [CHANGED] Move pad steps 0.5 / 1 / 5 mm; Files screen in gold, black and white.
+
 SIGNUM PDF 1.4.4 • build 131
 
 - [NEW] New bottom bar: Edit, Insert, Share, Save, Print, More – all six visible, one menu at a time, Back goes step by step.

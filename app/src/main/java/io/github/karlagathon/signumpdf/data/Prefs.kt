@@ -325,7 +325,9 @@ object Prefs {
     internal var scannerSelection: io.github.karlagathon.signumpdf.scan.ScannerSelection
         get() = io.github.karlagathon.signumpdf.scan.ScannerSelection.entries
             .firstOrNull { it.name == sp.getString("scanner_selection", null) }
-            ?: io.github.karlagathon.signumpdf.scan.ScannerSelection.SMART
+            // 1.4.5: SIGNUM SCANNER is the default; the retired "Smart" choice counts as SIGNUM
+            ?.let { if (it == io.github.karlagathon.signumpdf.scan.ScannerSelection.SMART) io.github.karlagathon.signumpdf.scan.ScannerSelection.SIGNUM else it }
+            ?: io.github.karlagathon.signumpdf.scan.ScannerSelection.SIGNUM
         set(value) { sp.edit().putString("scanner_selection", value.name).apply() }
 
     /** redesign 1.4.3: shaking hand 0 (steady) … 10 (shakes a lot); default 6. Older on/off setting maps to 7 / 4. */
@@ -365,6 +367,38 @@ object Prefs {
         get() = sp.getBoolean("backup_reminder", true)
         set(v) { sp.edit().putBoolean("backup_reminder", v).apply() }
     /** beta.26 (1.4.4): Save — 0 = the same file, 1 = a new copy, 2 = ask every time */
+    /**
+     * 1.4.5 item 17 (owner: "everything can be changed"): order and on/off of the main bar and of the Edit / Insert
+     * lists. Stored as "id:1,id:0,…"; ids the app adds later appear at the end, switched on.
+     */
+    fun barLayout145(key: String, defaults: List<String>): List<Pair<String, Boolean>> {
+        val saved = sp.getString("bar145_$key", null)?.split(',')?.mapNotNull { e ->
+            val p = e.split(':'); if (p.size == 2 && p[0] in defaults) p[0] to (p[1] == "1") else null
+        }.orEmpty().distinctBy { it.first }
+        return saved + defaults.filter { d -> saved.none { it.first == d } }.map { it to true }
+    }
+    fun setBarLayout145(key: String, layout: List<Pair<String, Boolean>>?) {
+        if (layout == null) sp.edit().remove("bar145_$key").apply()
+        else sp.edit().putString("bar145_$key", layout.joinToString(",") { "${it.first}:${if (it.second) 1 else 0}" }).apply()
+        barRevision145++
+    }
+    /** 1.4.5 item 36: the last alignment, used for the next new text */
+    val textAlign145: Int get() = sp.getInt("text_align145", 0).coerceIn(0, 3)
+    fun putTextAlign145(v: Int) { sp.edit().putInt("text_align145", v.coerceIn(0, 3)).apply() }
+
+    /** 1.4.5 item 18: see-through amount of new highlights (0.1 … 0.9) */
+    val markOpacity145: Float get() = sp.getFloat("mark_opacity145", 0.42f).coerceIn(0.1f, 0.9f)
+    fun putMarkOpacity145(v: Float) {
+        sp.edit().putFloat("mark_opacity145", v.coerceIn(0.1f, 0.9f)).apply()
+        io.github.karlagathon.signumpdf.pdf.PdfTools.highlightOpacity = v.coerceIn(0.1f, 0.9f)
+    }
+    /** bumped on every change so the bars recompose */
+    var barRevision145 by mutableStateOf(0)
+
+    /** 1.4.5 item 26: the last format chosen in a format sheet (per sheet), pre-selected next time */
+    fun lastFormat(key: String): String? = sp.getString("fmt_last_$key", null)
+    fun setLastFormat(key: String, id: String) { sp.edit().putString("fmt_last_$key", id).apply() }
+
     var saveMode: Int
         get() = sp.getInt("save_mode", 2).coerceIn(0, 2)
         set(v) { sp.edit().putInt("save_mode", v.coerceIn(0, 2)).apply() }

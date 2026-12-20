@@ -119,13 +119,17 @@ internal fun BoxScope.LeftDock144(st: WsState, openSymbolPanel: (String) -> Unit
     val sel = st.selectedOverlay()
     Column(Modifier.align(Alignment.CenterStart).padding(start = 4.dp).testTag("dock144"),
         verticalArrangement = Arrangement.spacedBy(44.dp)) {   // gap ≈ one icon height
-        DockButton144(Icons.Outlined.TextFields, stringResource(R.string.text), "dock144_text", st.dock144 == "text", true) {
+        // 1.4.5 item 37: a hidden object panel waits in its own category (gold dot) — Text for text, Shapes for the rest
+        DockButton144(Icons.Outlined.TextFields, stringResource(R.string.text), "dock144_text", st.dock144 == "text", true,
+            waiting = sel?.kind == OverlayKind.TEXT && st.dock144 != "text") {
             st.choice144 = null; st.ctxMenu144 = false
             st.dock144 = if (st.dock144 == "text") null else "text"
         }
-        DockButton144(Icons.Outlined.Category, stringResource(R.string.mk_shapes), "dock144_shapes", st.dock144 == "shapes", true) {
+        DockButton144(Icons.Outlined.Category, stringResource(R.string.mk_shapes), "dock144_shapes", st.dock144 == "shapes" || st.dock144 == "object", true,
+            waiting = sel != null && sel.kind != OverlayKind.TEXT && st.dock144 != "object") {
             st.choice144 = null; st.ctxMenu144 = false
             if (sel != null && sel.kind in SYMBOL_KINDS) { st.dock144 = null; openSymbolPanel(sel.id) }
+            else if (sel != null && sel.kind != OverlayKind.TEXT) st.dock144 = if (st.dock144 == "object") null else "object"
             else st.dock144 = if (st.dock144 == "shapes") null else "shapes"
         }
         DockButton144(Icons.Outlined.OpenWith, stringResource(R.string.dp_move), "dock144_move", st.dock144 == "move", movable144(st)) {
@@ -140,14 +144,18 @@ internal fun BoxScope.LeftDock144(st: WsState, openSymbolPanel: (String) -> Unit
 }
 
 @Composable
-private fun DockButton144(icon: ImageVector, label: String, tag: String, on: Boolean, enabled: Boolean, onClick: () -> Unit) {
+private fun DockButton144(icon: ImageVector, label: String, tag: String, on: Boolean, enabled: Boolean, waiting: Boolean = false, onClick: () -> Unit) {
     val tint = when { !enabled -> Grey144; on -> Color(0xFF141414); else -> GL144 }
+    Box {
     Box(Modifier.size(46.dp).clip(RoundedCornerShape(14.dp))
         .background(if (on) G144 else Dark144.copy(alpha = .92f))
         .border(1.dp, if (enabled) G144.copy(alpha = .7f) else Grey144.copy(alpha = .5f), RoundedCornerShape(14.dp))
         .clickable(enabled = enabled, role = Role.Button, onClickLabel = label, onClick = onClick)
         .semantics { contentDescription = label }.testTag(tag), contentAlignment = Alignment.Center) {
         Icon(icon, null, tint = tint, modifier = Modifier.size(26.dp))
+    }
+    if (waiting) Box(Modifier.align(Alignment.TopEnd).offset(x = 4.dp, y = (-4).dp).size(12.dp).clip(androidx.compose.foundation.shape.CircleShape)
+        .background(G144).testTag("${tag}_waiting"))
     }
 }
 

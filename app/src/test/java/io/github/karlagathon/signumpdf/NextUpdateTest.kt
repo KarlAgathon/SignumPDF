@@ -136,7 +136,7 @@ class NextUpdateTest {
         val text = IntArray(10_000) { if (it % 13 == 0) rgb(20, 20, 20) else rgb(245, 245, 240) }
         val stamp = IntArray(10_000) { if (it % 20 == 0) rgb(30, 60, 200) else if (it % 13 == 0) rgb(20, 20, 20) else rgb(245, 245, 240) }
         assertEquals(ScanFilter.DOCUMENT_CLEAN, ScanEnhance.resolveAuto(text, 100, text.size / 100))
-        assertEquals(ScanFilter.DOCUMENT_COLOR, ScanEnhance.resolveAuto(stamp, 100, stamp.size / 100))
+        assertEquals(ScanFilter.SMART_BW, ScanEnhance.resolveAuto(stamp, 100, stamp.size / 100))
     }
 
     @Test fun autoUsesDocumentForPrintedPaperInUnevenWarmLight() {

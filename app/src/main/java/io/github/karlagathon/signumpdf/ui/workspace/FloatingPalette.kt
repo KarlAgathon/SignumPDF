@@ -192,7 +192,7 @@ internal fun BoxScope.FloatingPalette(st: WsState, actions: DocActions, hooks: P
     Box(Modifier.fillMaxSize().onGloballyPositioned { hostOrigin = it.positionInRoot(); hostSize = it.size })
     if (kind == null || hostSize == IntSize.Zero) return
     // 1.4.4 (owner's package): no menu opens by itself — it opens from the left dock's TEXT control only
-    if (st.dock144 != "text") return
+    if (st.dock144 != "text" && st.dock144 != "object") return
     val density = LocalDensity.current
     val rootHeight = LocalView.current.rootView.height
     val ime = WindowInsets.ime.getBottom(density)
@@ -649,6 +649,40 @@ private fun ObjectPalette(st: WsState, actions: DocActions, hooks: PaletteHooks)
     when (st.paletteSub) {
         "colour" -> { ColourChoices((sel.color and 0x00FFFFFF) or (0xFF shl 24)) { col ->
             st.update(sel.copy(color = (col and 0x00FFFFFF) or (sel.color and 0xFF000000.toInt()))); st.paletteSub = null } }
+        // 1.4.5 item 36: Left · Centre · Right · Justified (big icon + word, the chosen one gold)
+        "align" -> Actions {
+            listOf(Triple(androidx.compose.material.icons.Icons.Outlined.FormatAlignLeft, R.string.a145_left, 0),
+                Triple(androidx.compose.material.icons.Icons.Outlined.FormatAlignCenter, R.string.a145_center, 1),
+                Triple(androidx.compose.material.icons.Icons.Outlined.FormatAlignRight, R.string.a145_right, 2),
+                Triple(androidx.compose.material.icons.Icons.Outlined.FormatAlignJustify, R.string.a145_justify, 3)).forEach { (icon, label, a) ->
+                // justified needs at least two lines with spaces; otherwise it is greyed (owner rule: every option works)
+                val usable = a != 3 || sel.text.split('\n').count { it.trim().contains(' ') } >= 2
+                PaletteAction(icon, stringResource(label), tag = "palette_align_$a", active = sel.align == a, enabled = usable) {
+                    st.update(sel.copy(align = a)); io.github.karlagathon.signumpdf.data.Prefs.putTextAlign145(a)
+                }
+            }
+        }
+        // 1.4.5 item 35: none · bullets · numbers, number style, one level deeper / back for the last line
+        "list" -> Actions {
+            val kind = io.github.karlagathon.signumpdf.pdf.TextLayout145.kindOf(sel.text)
+            fun set(k: io.github.karlagathon.signumpdf.pdf.TextLayout145.ListKind, style: String) {
+                val t = io.github.karlagathon.signumpdf.pdf.TextLayout145.apply(sel.text, k, style)
+                val (w, h) = OverlayRender.measureText(App.appCtx, t, sel.fontSize, sel.bold, sel.fontFamilyId, sel.italic)
+                st.update(sel.copy(text = t, w = maxOf(w, sel.w), h = maxOf(h, sel.h)))
+            }
+            PaletteAction(androidx.compose.material.icons.Icons.Outlined.FormatClear, stringResource(R.string.l145_none), active = kind == io.github.karlagathon.signumpdf.pdf.TextLayout145.ListKind.NONE) {
+                set(io.github.karlagathon.signumpdf.pdf.TextLayout145.ListKind.NONE, "") }
+            PaletteAction(androidx.compose.material.icons.Icons.Outlined.FormatListBulleted, stringResource(R.string.l145_bullets), active = kind == io.github.karlagathon.signumpdf.pdf.TextLayout145.ListKind.BULLET) {
+                set(io.github.karlagathon.signumpdf.pdf.TextLayout145.ListKind.BULLET, "•") }
+            listOf("1.", "1)", "a)", "A.", "I.").forEach { style ->
+                PaletteAction(androidx.compose.material.icons.Icons.Outlined.FormatListNumbered, style, tag = "palette_list_$style") {
+                    set(io.github.karlagathon.signumpdf.pdf.TextLayout145.ListKind.NUMBER, style) }
+            }
+            PaletteAction(androidx.compose.material.icons.Icons.Outlined.FormatIndentIncrease, stringResource(R.string.l145_indent)) {
+                st.update(sel.copy(text = io.github.karlagathon.signumpdf.pdf.TextLayout145.indentLast(sel.text, true, "1."))) }
+            PaletteAction(androidx.compose.material.icons.Icons.Outlined.FormatIndentDecrease, stringResource(R.string.l145_outdent)) {
+                st.update(sel.copy(text = io.github.karlagathon.signumpdf.pdf.TextLayout145.indentLast(sel.text, false, "1."))) }
+        }
         "more" -> Actions {
             if (sel.kind != OverlayKind.REDACT) PaletteAction(Icons.Outlined.Pages, stringResource(R.string.copy_to_pages)) { st.dialog = Dlg.CopyPages(sel) }
             PaletteAction(Icons.Outlined.FlipToFront, stringResource(R.string.bring_front)) { s.setOverlays(s.current.overlays.filter { it.id != sel.id } + sel) }
@@ -668,8 +702,11 @@ private fun ObjectPalette(st: WsState, actions: DocActions, hooks: PaletteHooks)
             return
         } else Actions {
             // Uredi v2 (mockup 3): a text is changed right on the page — Write opens it with the format tiles
-            if (sel.kind == OverlayKind.TEXT && s.info?.canModify == true)
+            if (sel.kind == OverlayKind.TEXT && s.info?.canModify == true) {
                 PaletteAction(Icons.Outlined.Edit, stringResource(R.string.mk_write), tag = "palette_write") { st.startEditOverlay(sel, sel.text.length) }
+                PaletteAction(androidx.compose.material.icons.Icons.Outlined.FormatAlignLeft, stringResource(R.string.a145_alignment), tag = "palette_align") { st.paletteSub = "align" }
+                PaletteAction(androidx.compose.material.icons.Icons.Outlined.FormatListBulleted, stringResource(R.string.l145_list), tag = "palette_list") { st.paletteSub = "list" }
+            }
             else if (sel.kind in SYMBOL_KINDS) PaletteAction(Icons.Outlined.Tune, stringResource(R.string.properties)) { hooks.openSymbolPanel(sel.id) }
             else if (sel.kind != OverlayKind.TEXT) PaletteAction(Icons.Outlined.Tune, stringResource(R.string.properties)) { st.dialog = Dlg.Props(sel) }
             if (sel.kind == OverlayKind.IMAGE) PaletteAction(Icons.Outlined.FindReplace, stringResource(R.string.replace_image)) {

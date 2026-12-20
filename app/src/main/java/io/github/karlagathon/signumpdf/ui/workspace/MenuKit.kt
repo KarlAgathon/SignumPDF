@@ -207,6 +207,18 @@ internal fun MkColours(current: Int, onPick: (Int) -> Unit) {
             Box(Modifier.size(34.dp).then(if (on) Modifier.border(2.dp, MkGold, CircleShape) else Modifier).padding(if (on) 4.dp else 2.dp)
                 .clip(CircleShape).background(Color(own or (0xFF shl 24))).clickable(role = Role.Button) { onPick(own or (0xFF shl 24)) })
         }
+        // 1.4.5 item 19: "+" opens the full colour picker (field, hue, #code, preview)
+        var picking by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
+        Box(Modifier.size(34.dp).clip(CircleShape)
+            .background(androidx.compose.ui.graphics.Brush.sweepGradient(listOf(Color.Red, Color.Yellow, Color.Green, Color.Cyan, Color.Blue, Color.Magenta, Color.Red)))
+            .clickable(role = Role.Button) { picking = true }.testTag("mk_colour_custom"), contentAlignment = Alignment.Center) {
+            Text("+", color = Color.White, fontSize = 18.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold)
+        }
+        if (picking) CustomColourDialog(current, { picking = false }) { col ->
+            picking = false
+            io.github.karlagathon.signumpdf.data.Prefs.customColour = col
+            onPick(col)
+        }
     }
 }
 

@@ -97,8 +97,13 @@ internal fun BoxScope.WorkspaceFloatingPanels(st: WsState, maxH: Dp, h: PanelHoo
     if (padFor == "object" && selO != null && st.padStart?.id != selO.id) st.padStart = selO
     if (padFor == "draft" && draftNow != null && st.padDraftStart?.first != draftNow.id)
         st.padDraftStart = Triple(draftNow.id, draftNow.x, draftNow.y)
-    fun draftBox(d: NewTextDraft) = RectF2(d.x, d.y, d.x + maxOf(d.style.size * 2f, d.style.size * 0.58f * d.text.length),
-        d.y + d.style.size * 1.4f)
+    // 1.4.5 item 15: the box of the text being typed is measured (every line, real font), not estimated from the number
+    // of letters — the estimate made a long text "wider than the page" and pinned it, so it would not move freely
+    fun draftBox(d: NewTextDraft): RectF2 {
+        val (w, h) = runCatching { OverlayRender.measureText(io.github.karlagathon.signumpdf.App.appCtx, d.text.ifEmpty { " " }, d.style.size,
+            d.style.bold, d.style.familyId, d.style.italic) }.getOrDefault(d.style.size * 2f to d.style.size * 1.4f)
+        return RectF2(d.x, d.y, d.x + maxOf(w, d.style.size * 2f), d.y + maxOf(h, d.style.size * 1.2f))
+    }
     if (padFor != null && st.padHidden && padFor == "field") {
         val density = androidx.compose.ui.platform.LocalDensity.current
         val hPx = with(density) { maxH.toPx() }

@@ -102,6 +102,7 @@ class MainActivity : FragmentActivity() {
     override fun onResume() {
         super.onResume()
         App.activity = this
+        io.github.karlagathon.signumpdf.update.BackgroundUpdate.foreground = true
         Diagnostics.start(this)
         if (!underTest()) lifecycleScope.launch {
             io.github.karlagathon.signumpdf.update.SmartUpdate.startupCheck(applicationContext)
@@ -109,6 +110,7 @@ class MainActivity : FragmentActivity() {
     }
 
     override fun onPause() {
+        io.github.karlagathon.signumpdf.update.BackgroundUpdate.foreground = false
         Diagnostics.stop()
         super.onPause()
     }
@@ -127,7 +129,16 @@ class MainActivity : FragmentActivity() {
     }
     override fun onDestroy() { if (App.activity === this) App.activity = null; super.onDestroy() }
 
-    override fun onNewIntent(intent: Intent) { super.onNewIntent(intent); handleIntent(intent) }
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        // 1.4.5 item 30: the update notification opens Settings › Updates (install is confirmed there by the user)
+        if (intent.getBooleanExtra("open_updates", false)) {
+            io.github.karlagathon.signumpdf.update.SmartUpdate.revealSettingsUpdate = true
+            App.go(io.github.karlagathon.signumpdf.ui.Screen.Settings)
+            return
+        }
+        handleIntent(intent)
+    }
 
     fun setSecure(on: Boolean) {
         if (on) window.addFlags(WindowManager.LayoutParams.FLAG_SECURE) else window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE)

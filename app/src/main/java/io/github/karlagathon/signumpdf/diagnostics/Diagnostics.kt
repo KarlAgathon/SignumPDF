@@ -266,6 +266,8 @@ internal object Diagnostics {
     private val timelineLock = Any()
     private fun timelineFile() = File(ctx.filesDir, "diagnostics/timeline.log")
     fun mark(code: String) {
+        // 1.4.5: every existing timeline mark is also an event of Advanced Diagnostics 2.0 (one system)
+        Diag2.event("mark", code)
         if (!enabled || !::ctx.isInitialized) return
         val line = java.time.LocalDateTime.now().withNano(0).toString().replace('T', ' ') + "  " + code.filter { it.isLetterOrDigit() || it in " _:-" }.take(60)
         worker.executor.execute {

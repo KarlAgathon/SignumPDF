@@ -89,6 +89,15 @@ class DocActions(val st: WsState, val ctx: Context) {
 
     fun saveAs() { if (redactionGate()) { warnSignedEdit(); saveAsLauncher("$base.pdf") } }
 
+    /** 1.4.5 item 14: "Save as locked" — a new copy whose objects can no longer be edited; the open document stays editable */
+    var lockNext = false
+    fun saveLocked() {
+        if (!redactionGate()) return
+        warnSignedEdit()
+        lockNext = true
+        saveAsLauncher("$base (${App.str(R.string.s145_locked_suffix)}).pdf")
+    }
+
     /** next update: before Save / Share list the form fields that are still empty; the user decides. */
     fun checkFields(then: () -> Unit) {
         val widgets = st.widgetsNow() ?: st.lastWidgets
@@ -193,9 +202,12 @@ class DocActions(val st: WsState, val ctx: Context) {
         val shouldClose = closeAfterSave
         closeAfterSave = false
         val intended = s.current
+        val locked = lockNext && newCopy
+        lockNext = false
         App.launchBusy(App.str(R.string.saving), Diagnostics.Operation.PDF_SAVE) {
             val enc = s.password
-            val out = s.protectedCopy(ctx, !Prefs.flattenOnSave)
+            val out = if (locked) try { s.lockedExport = true; s.protectedCopy(ctx, false) } finally { s.lockedExport = false }
+                else s.protectedCopy(ctx, !Prefs.flattenOnSave)
             withContext(Dispatchers.IO) {
                 // validation: parse with the engine and open with the platform renderer
                 PdfEngine.withDoc(out, enc) { require(it.numberOfPages == s.geoms.size) }
@@ -205,8 +217,8 @@ class DocActions(val st: WsState, val ctx: Context) {
                 FileIO.writeToUri(ctx, out, uri)
                 out.delete()
             }
-            if (newCopy && uri != s.sourceUri) s.sourceWritable = false
-            if (s.current === intended) s.markSaved()
+            if (newCopy && uri != s.sourceUri && !locked) s.sourceWritable = false
+            if (s.current === intended && !locked) s.markSaved()
             if (newCopy) FileIO.persist(ctx, uri)
             val recent = withContext(Dispatchers.IO) {
                 val meta = runCatching { FileIO.meta(ctx, uri) }.getOrNull()
@@ -228,7 +240,8 @@ class DocActions(val st: WsState, val ctx: Context) {
     internal fun shareWith(format: ShareFormat, pages: List<Int>?, password: String?, lock: Boolean, stripHidden: Boolean) {
         if (!redactionGate()) return
         App.launchBusy(App.str(R.string.preparing), Diagnostics.Operation.SHARE_PREPARE) {
-            val copy = s.protectedCopy(ctx, !lock)
+            val copy = if (lock) try { s.lockedExport = true; s.protectedCopy(ctx, false) } finally { s.lockedExport = false }
+                else s.protectedCopy(ctx, !lock)
             val files = withContext(Dispatchers.IO) {
                 try {
                     SharePrep.prepare(copy, java.io.File(ctx.cacheDir, "share/${java.util.UUID.randomUUID()}"),
@@ -727,6 +740,7 @@ class DocActions(val st: WsState, val ctx: Context) {
         val sc = st.scans[st.scanKey(sel.page)] ?: return
         val lines = selectionLines(sc, sel)
         val color = st.markupColor(type)
+        PdfTools.highlightOpacity = Prefs.markOpacity145
         App.launchBusy(App.str(R.string.applying), Diagnostics.Operation.PDF_EDIT) {
             s.commitNative(access = DocumentAccess.ANNOTATE) { a, b -> PdfTools.addMarkup(a, b, sel.page, lines, type, color, comment) }
             st.textSel = null
@@ -786,6 +800,16 @@ class DocActions(val st: WsState, val ctx: Context) {
                 PdfTools.deleteAnnotation(x, y, page, a.index) }
             st.annotSel = null
             if (st.dialog is Dlg.NoteView) st.dialog = null
+        }
+    }
+
+    /** 1.4.5 item 18: new colour (and the chosen see-through) for an existing highlight / underline / strike-out */
+    fun restyleAnnotation(page: Int, a: io.github.karlagathon.signumpdf.pdf.AnnotHit, argb: Int) {
+        PdfTools.highlightOpacity = Prefs.markOpacity145
+        App.launchBusy(App.str(R.string.applying), Diagnostics.Operation.PDF_EDIT) {
+            s.commitNative(access = DocumentAccess.ANNOTATE) { x, y -> check(PdfTools.annotations(x, page).any { it == a })
+                check(PdfTools.restyleMarkup(x, y, page, a.index, argb)) }
+            st.annotSel = null
         }
     }
 

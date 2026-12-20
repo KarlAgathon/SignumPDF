@@ -293,8 +293,10 @@ object PdfTools {
     /** the page box for an image of [width] × [height] pixels; the image is never stretched (aspect kept) */
     fun pageBox(layout: PageLayout, width: Int, height: Int): PDRectangle {
         if (layout.paper == Paper.FIT) {
+            // 1.4.5 (owner 20.12.2026: "no white edges, only the edges of the document"): an automatic page is
+            // exactly the scanned document — no white frame around it
             val scale = 842f / max(width, height)
-            return PDRectangle(width * scale + 2 * layout.marginPt, height * scale + 2 * layout.marginPt)
+            return PDRectangle(width * scale, height * scale)
         }
         val landscape = when (layout.orientation) {
             Orientation.AUTO -> width > height
@@ -393,7 +395,7 @@ object PdfTools {
         val size = pageBox(layout, width, height)
         val page = PDPage(size)
         document.addPage(page)
-        val margin = layout.marginPt.coerceIn(0f, min(size.width, size.height) / 4)
+        val margin = if (layout.paper == Paper.FIT) 0f else layout.marginPt.coerceIn(0f, min(size.width, size.height) / 4)
         var scale = min((size.width - 2 * margin) / width, (size.height - 2 * margin) / height)
         if (layout.realSize != RealSize.FIT) {
             // true size (printing at 100 % gives the document 1:1): the long side of the scan = the long side of the document
@@ -845,6 +847,39 @@ object PdfTools {
      * Standard text-markup annotation (one per selection, one quad per line) with its own appearance stream so it
      * shows in every viewer and in print. [comment] becomes the annotation's note text.
      */
+    /**
+     * 1.4.5 item 18: an existing highlight (or underline / strike-out) gets a new colour and see-through amount —
+     * the quads, the type and the note stay exactly the same; the annotation is rebuilt with its own appearance.
+     */
+    fun restyleMarkup(src: File, out: File, pageIndex: Int, annotIndex: Int, argb: Int, password: String? = null): Boolean {
+        val found = PdfEngine.withDoc(src, password) { d ->
+            val ann = d.getPage(pageIndex).annotations.getOrNull(annotIndex) as? PDAnnotationTextMarkup ?: return@withDoc null
+            val q = ann.quadPoints ?: return@withDoc null
+            val type = when (ann.subtype) {
+                PDAnnotationTextMarkup.SUB_TYPE_HIGHLIGHT -> MarkupType.HIGHLIGHT
+                PDAnnotationTextMarkup.SUB_TYPE_UNDERLINE -> MarkupType.UNDERLINE
+                PDAnnotationTextMarkup.SUB_TYPE_STRIKEOUT -> MarkupType.STRIKEOUT
+                else -> return@withDoc null
+            }
+            val g = PdfEngine.geom(d.getPage(pageIndex))
+            // quads back to display rectangles (TL, TR, BL, BR per line)
+            val lines = (0 until q.size / 8).map { i ->
+                val pts = (0 until 4).map { k -> g.toDisplay(q[i * 8 + k * 2], q[i * 8 + k * 2 + 1]) }
+                RectF2(pts.minOf { it[0] }, pts.minOf { it[1] }, pts.maxOf { it[0] }, pts.maxOf { it[1] })
+            }
+            Triple(type, lines, ann.contents)
+        } ?: return false
+        val tmp = File(out.parentFile, "restyle_${System.nanoTime()}.pdf")
+        try {
+            deleteAnnotation(src, tmp, pageIndex, annotIndex)
+            addMarkup(tmp, out, pageIndex, found.second, found.first, argb, found.third, password)
+        } finally { tmp.delete() }
+        return true
+    }
+
+    /** 1.4.5 item 18: highlight see-through amount (0.1 … 0.9), chosen by the user; 0.42 was the fixed value before */
+    @Volatile var highlightOpacity = 0.42f
+
     fun addMarkup(src: File, out: File, pageIndex: Int, lines: List<RectF2>, type: MarkupType, argb: Int, comment: String?, password: String? = null) =
         PdfEngine.withDoc(src, password) { d ->
             require(lines.isNotEmpty())
@@ -873,7 +908,7 @@ object PdfTools {
             PDPageContentStream(d, ap).use { cs ->
                 val r = ((argb shr 16) and 255) / 255f; val gg = ((argb shr 8) and 255) / 255f; val bb = (argb and 255) / 255f
                 if (type == MarkupType.HIGHLIGHT) {
-                    cs.setGraphicsStateParameters(PDExtendedGraphicsState().apply { nonStrokingAlphaConstant = 0.42f; blendMode = BlendMode.MULTIPLY })
+                    cs.setGraphicsStateParameters(PDExtendedGraphicsState().apply { nonStrokingAlphaConstant = highlightOpacity.coerceIn(0.1f, 0.9f); blendMode = BlendMode.MULTIPLY })
                     cs.setNonStrokingColor(r, gg, bb)
                     for (q in quads) { cs.moveTo(q[0], q[1]); cs.lineTo(q[2], q[3]); cs.lineTo(q[6], q[7]); cs.lineTo(q[4], q[5]); cs.closePath() }
                     cs.fill()

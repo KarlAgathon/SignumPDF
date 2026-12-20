@@ -331,6 +331,8 @@ class WsState(val s: DocumentSession, initialMode: WsMode) {
     var shapeColor by mutableIntStateOf(io.github.karlagathon.signumpdf.data.Prefs.shapeColor144)
     var shapeWidth by mutableFloatStateOf(io.github.karlagathon.signumpdf.data.Prefs.shapeWidth144)
     var markColor by mutableIntStateOf(0xFFFFEB3B.toInt())
+    /** 1.4.5: an open style dialog — "colour" (items 18/19) or "ink" (item 21) */
+    var style145 by mutableStateOf<String?>(null)
     /** BUG 08: until the user picks a colour, highlight is yellow and underline / strike-through are red (shown in the menu) */
     var markColorChosen by mutableStateOf(false)
     fun markupColor(type: io.github.karlagathon.signumpdf.pdf.MarkupType): Int = markupColorFor(type, markColor, markColorChosen)

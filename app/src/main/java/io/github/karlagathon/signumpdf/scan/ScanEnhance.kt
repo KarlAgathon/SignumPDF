@@ -10,7 +10,9 @@ enum class ScanFilter { SCAN, GRAY, BW, ORIGINAL, WHITEBOARD, DOCUMENT_BW, DOCUM
     // 1.2.4 (owner request): more looks, all computed from the kept original photo
     DOCUMENT_COLOR, SHADOW_FREE, HIGH_CONTRAST, RECEIPT, INK, PHOTO,
     // next update: AUTO picks "Document" or "Colour" per page; DOCUMENT_CLEAN = white paper, ink with soft edges
-    AUTO, DOCUMENT_CLEAN;
+    AUTO, DOCUMENT_CLEAN,
+    // 1.4.5 item 43 (owner): white paper, black text, and only the parts that are really coloured keep their colour
+    SMART_BW;
 
     val isDocumentBw: Boolean get() = this == DOCUMENT_BW || this == DOCUMENT_BW_EXPLICIT
 
@@ -21,7 +23,7 @@ enum class ScanFilter { SCAN, GRAY, BW, ORIGINAL, WHITEBOARD, DOCUMENT_BW, DOCUM
         /** the first four keep their 1.2.3 places; the new looks follow */
         /** next update: the four shown first (Auto, Document, Colour, Original); the rest sit under "Other filters" */
         val main = listOf(AUTO, DOCUMENT_CLEAN, DOCUMENT_COLOR, ORIGINAL)
-        val others = listOf(DOCUMENT_BW, GRAY, SCAN, SHADOW_FREE, HIGH_CONTRAST, RECEIPT, INK, WHITEBOARD, PHOTO)
+        val others = listOf(SMART_BW, DOCUMENT_BW, GRAY, SCAN, SHADOW_FREE, HIGH_CONTRAST, RECEIPT, INK, WHITEBOARD, PHOTO)
         val documentOrder = main + others
 
         fun restore(name: String): ScanFilter = entries.firstOrNull { it.name == name } ?: DOCUMENT_BW
@@ -41,6 +43,12 @@ object ScanEnhance {
     ): IntArray {
         if (filter == ScanFilter.AUTO) return apply(px, w, h, resolveAuto(px, w, h), onDocumentFallback)
         // the natural look is finished by ScanLooks.finish (gentle levels); here the photo stays as it is
+        if (filter == ScanFilter.SMART_BW) {
+            if (w < 8 || h < 8) return px
+            val clean = apply(px.copyOf(), w, h, ScanFilter.DOCUMENT_CLEAN)
+            val colour = apply(px.copyOf(), w, h, ScanFilter.DOCUMENT_COLOR)
+            return smartMix(clean, colour, w, h)
+        }
         if (filter == ScanFilter.DOCUMENT_CLEAN) {
             if (w < 8 || h < 8) return px
             val bw = apply(px, w, h, ScanFilter.DOCUMENT_BW_EXPLICIT)
@@ -296,6 +304,31 @@ object ScanEnhance {
         }
     }
 
+    /**
+     * 1.4.5 item 43: the clean black-and-white page everywhere, except where the paper-normalised colour look is
+     * clearly coloured (stamp, blue signature, logo, marker) — there the colour look is kept, with a one-pixel rim so
+     * the edges of a coloured stroke are not left grey. Nothing is drawn: every pixel comes from one of the two looks.
+     */
+    fun smartMix(clean: IntArray, colour: IntArray, w: Int, h: Int): IntArray {
+        if (clean.size != colour.size || clean.size != w * h) return clean
+        val mask = BooleanArray(clean.size) { i ->
+            val c = colour[i]
+            val r = c ushr 16 and 255; val g = c ushr 8 and 255; val b = c and 255
+            maxOf(r, g, b) - minOf(r, g, b) >= 42 && lum(c) < 238
+        }
+        // drop single specks (noise) and grow real colour areas by one pixel
+        val out = clean.copyOf()
+        for (y in 0 until h) for (x in 0 until w) {
+            var n = 0
+            for (dy in -1..1) for (dx in -1..1) {
+                val yy = y + dy; val xx = x + dx
+                if (yy in 0 until h && xx in 0 until w && mask[yy * w + xx]) n++
+            }
+            if (n >= 3) out[y * w + x] = colour[y * w + x]
+        }
+        return out
+    }
+
     fun hasColouredInk(px: IntArray): Boolean {
         if (px.size < 64) return false
         val lums = IntArray(px.size) { lum(px[it]) }
@@ -356,7 +389,7 @@ object ScanEnhance {
             }
             return if (saturatedArea * 100 >= sample.size * 8 && hasContinuousTones(sample)) {
                 ScanFilter.PHOTO
-            } else ScanFilter.DOCUMENT_COLOR
+            } else ScanFilter.SMART_BW
         }
         val ink = corrected.count { lum(it) < 185 }
         val darkInk = corrected.count { lum(it) < 55 }

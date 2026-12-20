@@ -40,7 +40,9 @@ internal object YoloDocumentModel {
     }
 
     @Synchronized
-    fun region(context: Context, image: Bitmap): Region? = try {
+    fun region(context: Context, image: Bitmap): Region? = io.github.karlagathon.signumpdf.diagnostics.Diag2.exec("yolo_doc") { region0(context, image) }
+
+    private fun region0(context: Context, image: Bitmap): Region? = try {
         if (!attempted) {
             attempted = true
             val bytes = context.assets.open(ASSET).use { it.readBytes() }

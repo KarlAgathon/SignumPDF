@@ -79,6 +79,8 @@ data class Overlay(
     val strike: Boolean = false,
     /** text objects: marker colour behind the text, 0 = none (Uredi v2) */
     val highlight: Int = 0,
+    /** 1.4.5 item 36: text alignment — 0 left, 1 centre, 2 right, 3 justified (last line of a paragraph stays left) */
+    val align: Int = 0,
 ) {
     /**
      * INK points mapped from where they were drawn into the object's current box (after move/resize), optionally
@@ -105,7 +107,7 @@ data class Overlay(
         .put("id", id).put("k", kind.name).put("p", page).put("cx", cx.toDouble()).put("cy", cy.toDouble())
         .put("w", w.toDouble()).put("h", h.toDouble()).put("r", rotation.toDouble()).put("t", text)
         .put("fs", fontSize.toDouble()).put("b", bold).put("c", color).put("sw", strokeWidth.toDouble())
-        .put("ref", ref).put("pts", JSONArray().apply { points.forEach { put(it.toDouble()) } }).put("la", lockAspect).put("fill", filled).put("rounded", rounded).put("fontFamilyId", fontFamilyId).put("italic", italic).put("u", underline).put("st", strike).put("hl", highlight)
+        .put("ref", ref).put("pts", JSONArray().apply { points.forEach { put(it.toDouble()) } }).put("la", lockAspect).put("fill", filled).put("rounded", rounded).put("fontFamilyId", fontFamilyId).put("italic", italic).put("u", underline).put("st", strike).put("hl", highlight).put("al", align)
 
     companion object {
         fun fromJson(o: JSONObject): Overlay {
@@ -125,6 +127,7 @@ data class Overlay(
                 underline = o.optBoolean("u"),
                 strike = o.optBoolean("st"),
                 highlight = o.optInt("hl", 0),
+                align = o.optInt("al", 0).coerceIn(0, 3),
             )
         }
     }

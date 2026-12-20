@@ -13,6 +13,7 @@ class SignumApp : Application() {
         PDFBoxResourceLoader.init(applicationContext)
         Prefs.init(this)
         io.github.karlagathon.signumpdf.diagnostics.Diagnostics.init(this)
+        io.github.karlagathon.signumpdf.diagnostics.Diag2.init(this)
         // 1.2.10: a crash leaves its type and code position for the next diagnostics report
         io.github.karlagathon.signumpdf.diagnostics.CrashRecorder.init(this)
         io.github.karlagathon.signumpdf.ui.lock.AppLock.init(this)

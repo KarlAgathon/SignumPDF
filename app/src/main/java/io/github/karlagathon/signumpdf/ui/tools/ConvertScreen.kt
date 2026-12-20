@@ -725,7 +725,7 @@ private fun ImagePagePreview(first: ImgItem?, paper: PdfTools.Paper, orient: Pdf
     val photo = paper == PdfTools.Paper.FIT
     val layout = PdfTools.PageLayout(paper, orient, if (photo || scale == PdfTools.ImageScale.FIT) 0f else 24f)
     val box = PdfTools.pageBox(layout, first.pxW, first.pxH)
-    val m = layout.marginPt.coerceIn(0f, minOf(box.width, box.height) / 4)
+    val m = if (layout.paper == PdfTools.Paper.FIT) 0f else layout.marginPt.coerceIn(0f, minOf(box.width, box.height) / 4)
     var k = minOf((box.width - 2 * m) / first.pxW, (box.height - 2 * m) / first.pxH)
     if (!photo && scale == PdfTools.ImageScale.REAL) k = minOf(k, 72f / first.dpi)
     val fw = first.pxW * k / box.width; val fh = first.pxH * k / box.height

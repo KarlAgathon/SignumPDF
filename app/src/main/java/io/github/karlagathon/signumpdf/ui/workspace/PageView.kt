@@ -338,8 +338,16 @@ fun PageView(
                 drawPath(p, Color(inkColor), style = Stroke(inkWidth * scale, cap = StrokeCap.Round, join = StrokeJoin.Round))
             }
         }
+
+        overlays.forEach { o ->
+            OverlayBox(o, scale, o.id == selectedId, cbState)
+        }
+
+        nativeSel?.let { (img, b) -> NativeImageBox(img, b, scale, cbState) }
+        // 1.4.5 item 13 (owner): while Draw is on, every touch is a pen stroke — the drawing layer sits above the
+        // objects, so a long or slow stroke over a signature or shape never selects it or shows its frame
         if (inkMode) {
-            Box(Modifier.requiredSize(widthDp, heightDp).pointerInput(index) {
+            Box(Modifier.requiredSize(widthDp, heightDp).testTag("ink_layer_$index").pointerInput(index) {
                 detectDragGestures(
                     onDragStart = { o -> current.clear(); current.add(o.x / sNow.value); current.add(o.y / sNow.value) },
                     onDrag = { ch, _ -> ch.consume(); current.add(ch.position.x / sNow.value); current.add(ch.position.y / sNow.value) },
@@ -348,12 +356,6 @@ fun PageView(
                 )
             })
         }
-
-        overlays.forEach { o ->
-            OverlayBox(o, scale, o.id == selectedId, cbState)
-        }
-
-        nativeSel?.let { (img, b) -> NativeImageBox(img, b, scale, cbState) }
         // Text placement has its own topmost tap target; it must not wait for a
         // double-tap gesture or select an existing overlay beneath the insertion point.
         if (placingNewText) {
@@ -787,8 +789,20 @@ private fun OverlayBox(o: Overlay, scale: Float, selected: Boolean, cb: androidx
                     if (o.highlight != 0) drawRect(Color(o.highlight))
                     val p = OverlayRender.paint(ctx, o, scale)
                     drawIntoCanvas { cv ->
-                        o.text.split('\n').forEachIndexed { i, line ->
-                            cv.nativeCanvas.drawText(line, 2f * scale, (o.fontSize + i * o.fontSize * 1.25f) * scale, p)
+                        // 1.4.5 item 36: left / centre / right / justified, same maths as the PDF writer
+                        val lines = o.text.split('\n')
+                        lines.forEachIndexed { i, line ->
+                            val y = (o.fontSize + i * o.fontSize * 1.25f) * scale
+                            val lw = p.measureText(line)
+                            val last = i == lines.lastIndex || lines[i + 1].isBlank()
+                            if (o.align == io.github.karlagathon.signumpdf.pdf.TextLayout145.JUSTIFY && !last && line.trim().contains(' ')) {
+                                val gap = io.github.karlagathon.signumpdf.pdf.TextLayout145.justifyGap(line, lw / scale, o.w, false) * scale
+                                var x = 2f * scale
+                                line.split(' ').forEach { word ->
+                                    cv.nativeCanvas.drawText(word, x, y, p)
+                                    x += p.measureText("$word ") + gap
+                                }
+                            } else cv.nativeCanvas.drawText(line, io.github.karlagathon.signumpdf.pdf.TextLayout145.lineX(o.align, lw / scale, o.w) * scale, y, p)
                         }
                     }
                 }

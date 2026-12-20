@@ -278,12 +278,20 @@ object SmartUpdate {
                     if (!out.delete()) error("Cannot replace cached download")
                     phase = UpdatePhase.DOWNLOADING
                 }
-                val c = (URL(i.apkUrl).openConnection() as HttpURLConnection).apply { connectTimeout = 15_000; readTimeout = 30_000 }
+                // 1.4.5 item 30: an interrupted download continues where it stopped (HTTP Range); a server that ignores
+                // the range answers 200 and the file starts again from zero
+                val have = if (part.exists()) part.length() else 0L
+                val c = (URL(i.apkUrl).openConnection() as HttpURLConnection).apply {
+                    connectTimeout = 15_000; readTimeout = 30_000
+                    if (have > 0) setRequestProperty("Range", "bytes=$have-")
+                }
                 try {
-                    if (c.responseCode != 200) error("HTTP ${c.responseCode}")
+                    val resumed = c.responseCode == 206 && have > 0
+                    if (c.responseCode != 200 && !resumed) error("HTTP ${c.responseCode}")
                     if (c.url.protocol != "https") error("redirected to ${c.url.protocol}")
-                    if (total <= 0) total = c.contentLengthLong.coerceAtLeast(0)
-                    c.inputStream.use { ins -> part.outputStream().use { os ->
+                    if (total <= 0) total = (c.contentLengthLong.coerceAtLeast(0) + if (resumed) have else 0L)
+                    bytes = if (resumed) have else 0L
+                    c.inputStream.use { ins -> java.io.FileOutputStream(part, resumed).use { os ->
                         val b = ByteArray(64 * 1024)
                         while (true) {
                             coroutineContext.ensureActive()
@@ -301,9 +309,13 @@ object SmartUpdate {
             phase = UpdatePhase.READY
             return out
         } catch (e: kotlinx.coroutines.CancellationException) {
-            part.delete(); phase = UpdatePhase.AVAILABLE; throw e
+            // paused / cancelled: the part already downloaded is kept for the next start (1.4.5 item 30)
+            phase = UpdatePhase.AVAILABLE; throw e
         } catch (e: Exception) {
-            part.delete(); error = e.message ?: e.javaClass.simpleName; phase = UpdatePhase.FAILED
+            // a failed check deletes the part (never install or resume something that did not verify); a network
+            // error keeps it so the download can continue
+            if (phase == UpdatePhase.VERIFYING) part.delete()
+            error = e.message ?: e.javaClass.simpleName; phase = UpdatePhase.FAILED
             return null
         }
     }

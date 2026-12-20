@@ -1,5 +1,8 @@
 package io.github.karlagathon.signumpdf.ui.workspace
 
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.gestures.detectDragGestures
+import kotlin.math.roundToInt
 import androidx.compose.material.icons.outlined.StarBorder
 import androidx.compose.material.icons.filled.Star
 import android.net.Uri
@@ -62,6 +65,7 @@ import androidx.compose.material.icons.outlined.DeleteForever
 import androidx.compose.material.icons.outlined.Share
 import androidx.compose.material.icons.outlined.Save
 import androidx.compose.material.icons.outlined.Close
+import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.ContentCopy
 import androidx.compose.material.icons.outlined.ContentPaste
 import androidx.compose.material.icons.outlined.Delete
@@ -737,7 +741,8 @@ fun WorkspaceScreen(scr: Screen.Workspace, st: WsState) {
                 return@launchBusy
             st.add(Overlay(draft.id,OverlayKind.TEXT,draft.page,draft.x+w/2,draft.y+h/2,w,h,
                 text=draft.text,fontSize=style.size,bold=style.bold,color=style.color,
-                fontFamilyId=style.familyId,italic=style.italic,underline=style.underline,strike=style.strike,highlight=style.highlight))
+                fontFamilyId=style.familyId,italic=style.italic,underline=style.underline,strike=style.strike,highlight=style.highlight,
+                align=if (draft.text.contains('\n')) io.github.karlagathon.signumpdf.data.Prefs.textAlign145 else 0))
             if (s.current.overlays.any { it.id == draft.id }) {
                 st.cancelNewText()
                 // 1.4.0: a tap beside the text saves it and leaves it selected — move, size and turn work at once
@@ -950,6 +955,14 @@ fun WorkspaceScreen(scr: Screen.Workspace, st: WsState) {
                             if (l.pageIndex != null) scope.launch { listState.animateScrollToItem(l.pageIndex.coerceIn(0, s.geoms.size - 1)) }
                             else if (l.uri != null) st.dialog = Dlg.Link(l.uri)
                             return@loadScan
+                        }
+                        // 1.4.5 item 25: an address written as plain text (no link in the PDF) — Open / Copy is offered
+                        sc.runs.firstOrNull { !it.invisible && it.bounds.contains(x, y, 2f) }?.let { run ->
+                            val frac = if (run.bounds.width > 0f) (x - run.bounds.left) / run.bounds.width else 0f
+                            io.github.karlagathon.signumpdf.pdf.TextLinks145.at(run.text, frac)?.let { uri ->
+                                st.dialog = Dlg.Link(uri)
+                                return@loadScan
+                            }
                         }
                         if (s.info?.canModify == false) return@loadScan
                         scope.launch {
@@ -1244,18 +1257,18 @@ fun WorkspaceScreen(scr: Screen.Workspace, st: WsState) {
                             if (Prefs.smartFill && s.info?.canFill != false) DocAction(Icons.Outlined.FactCheck, App.str(R.string.sf_title), "smart_fill") { st.dialog = Dlg.SmartFill } else null,
                         ),
                         App.str(R.string.dm_group_tools) to listOfNotNull(
-                            if (canSwitch && !s.pendingRedaction) DocAction(Icons.Outlined.StickyNote2, App.str(R.string.manage_annotations), "annotations") { st.dialog = Dlg.Annotations } else null,
+                            if (canSwitch && !s.pendingRedaction) DocAction(Icons.Outlined.StickyNote2, App.str(R.string.dm145_comments), "annotations") { st.dialog = Dlg.Annotations } else null,
                             DocAction(Icons.Outlined.Search, App.str(R.string.search), "search") { st.dialog = Dlg.Search },
                             DocAction(Icons.AutoMirrored.Outlined.MenuBook, App.str(R.string.outline), "outline") { actions.showOutline() },
                             DocAction(Icons.Outlined.Pages, App.str(R.string.go_to_page), "go_to") { st.dialog = Dlg.GoTo },
                         ),
                         App.str(R.string.dm_group_view) to listOfNotNull(
-                            if (canSwitch) DocAction(Icons.Outlined.FilterNone, App.str(R.string.open_another_document), "open_another") { openTab.launch(arrayOf("application/pdf")) } else null,
-                            DocAction(Icons.Outlined.FactCheck, App.str(R.string.doc_info), "info") { st.dialog = Dlg.Info },
+                            if (canSwitch) DocAction(Icons.Outlined.FilterNone, App.str(R.string.dm145_open_other), "open_another") { openTab.launch(arrayOf("application/pdf")) } else null,
+                            DocAction(Icons.Outlined.Info, App.str(R.string.dm145_info), "info") { st.dialog = Dlg.Info },
                             if (readerIdle) DocAction(Icons.Outlined.Square, App.str(R.string.viewer_full_screen), "full_screen") { fullScreen = true } else null,
                             DocAction(Icons.Outlined.Close, App.str(R.string.close_document), "close") { actions.close() },
                         ),
-                    )) { overflow = false }
+                    ), subtitle = s.name + " · " + App.str(R.string.info_pages, s.geoms.size)) { overflow = false }
                 }
             }
             HorizontalDivider(color = c.separator)
@@ -1369,7 +1382,7 @@ fun WorkspaceScreen(scr: Screen.Workspace, st: WsState) {
                         val ns = st.nativeSel?.takeIf { it.page == i }
                         PageView(
                             index = i, geom = g, renderer = s.renderer, widthDp = pageWidth(g), overlays = pageOverlays,
-                            selectedId = st.selected, scan = st.scans[st.scanKey(i)],
+                            selectedId = if (st.tool == Tool.INK) null else st.selected, scan = st.scans[st.scanKey(i)],
                             searchHighlights = st.searchHits.flatMapIndexed { index, hit ->
                                 if (hit.page == i) hit.boxes.map { it to (index == st.searchIndex) } else emptyList()
                             },
@@ -1452,7 +1465,10 @@ fun WorkspaceScreen(scr: Screen.Workspace, st: WsState) {
             } else Text(
                 "${listState.firstVisibleItemIndex + 1} / ${s.geoms.size}",
                 color = c.text, style = MaterialTheme.typography.labelMedium,
-                modifier = Modifier.align(Alignment.TopEnd).padding(10.dp).clip(RoundedCornerShape(8.dp)).background(c.background.copy(alpha = 0.75f)).padding(horizontal = 8.dp, vertical = 4.dp),
+                // 1.4.5 item 24: a tap on the page counter opens "Go to page"
+                modifier = Modifier.align(Alignment.TopEnd).padding(10.dp).clip(RoundedCornerShape(8.dp)).background(c.background.copy(alpha = 0.75f))
+                    .clickable(enabled = s.geoms.size > 1, role = androidx.compose.ui.semantics.Role.Button) { st.dialog = Dlg.GoTo }
+                    .padding(horizontal = 12.dp, vertical = 8.dp).testTag("page_counter145"),
             )
         }
 
@@ -1571,37 +1587,77 @@ fun PaletteRow(selected: Int, onPick: (Int) -> Unit) {
     }
 }
 
-/** beta.26: any colour — hue, strength and brightness sliders, or a #RRGGBB code; live preview. */
+/**
+ * 1.4.5 items 18 / 19 (mockup "Color & Opacity"): any colour — a saturation / brightness field, a hue bar, a #RRGGBB
+ * code that only applies when valid (a wrong code turns the field red), optionally the see-through amount, and a
+ * live preview (a highlighted line when [highlightPreview], else a plain swatch).
+ */
 @Composable
-internal fun CustomColourDialog(start: Int, onDismiss: () -> Unit, onPick: (Int) -> Unit) {
+internal fun CustomColourDialog(start: Int, onDismiss: () -> Unit, opacity: Float? = null, highlightPreview: Boolean = false,
+                                onOpacity: (Float) -> Unit = {}, onPick: (Int) -> Unit) {
     val c = LocalSignum.current
     val hsv = remember { FloatArray(3).also { android.graphics.Color.colorToHSV(start, it) } }
     var h by remember { androidx.compose.runtime.mutableFloatStateOf(hsv[0]) }
     var sat by remember { androidx.compose.runtime.mutableFloatStateOf(hsv[1]) }
     var v by remember { androidx.compose.runtime.mutableFloatStateOf(hsv[2]) }
+    var alpha by remember { androidx.compose.runtime.mutableFloatStateOf(opacity ?: 1f) }
     val colour = android.graphics.Color.HSVToColor(floatArrayOf(h, sat, v))
     var hex by remember { mutableStateOf("%06X".format(start and 0xffffff)) }
-    io.github.karlagathon.signumpdf.ui.components.SignumDialog(stringResource(R.string.colour_custom), onDismiss,
-        stringResource(R.string.apply), { onPick(colour or (0xFF shl 24)) }) {
-        Box(Modifier.fillMaxWidth().height(56.dp).clip(RoundedCornerShape(14.dp)).background(Color(colour))
-            .border(1.dp, c.separator, RoundedCornerShape(14.dp)).testTag("custom_colour_preview"))
-        @Composable fun bar(value: Float, range: ClosedFloatingPointRange<Float>, track: List<Color>, tag: String, set: (Float) -> Unit) {
-            Box(Modifier.fillMaxWidth().padding(top = 12.dp).height(14.dp).clip(RoundedCornerShape(7.dp))
-                .background(androidx.compose.ui.graphics.Brush.horizontalGradient(track)))
-            androidx.compose.material3.Slider(value, { set(it); hex = "%06X".format(android.graphics.Color.HSVToColor(floatArrayOf(h, sat, v)) and 0xffffff) },
-                valueRange = range, modifier = Modifier.fillMaxWidth().testTag(tag),
-                colors = androidx.compose.material3.SliderDefaults.colors(thumbColor = Color.White,
-                    activeTrackColor = Color.Transparent, inactiveTrackColor = Color.Transparent))
-        }
-        bar(h, 0f..360f, (0..6).map { Color(android.graphics.Color.HSVToColor(floatArrayOf(it * 60f, 1f, 1f))) }, "custom_hue") { h = it }
-        bar(sat, 0f..1f, listOf(Color(android.graphics.Color.HSVToColor(floatArrayOf(h, 0f, v))), Color(android.graphics.Color.HSVToColor(floatArrayOf(h, 1f, v)))), "custom_sat") { sat = it }
-        bar(v, 0f..1f, listOf(Color.Black, Color(android.graphics.Color.HSVToColor(floatArrayOf(h, sat, 1f)))), "custom_val") { v = it }
-        io.github.karlagathon.signumpdf.ui.components.STextField(hex, { t ->
-            hex = t.removePrefix("#").uppercase().take(6)
-            if (hex.length == 6) hex.toIntOrNull(16)?.let { rgb ->
-                val out = FloatArray(3); android.graphics.Color.colorToHSV(rgb or (0xFF shl 24), out); h = out[0]; sat = out[1]; v = out[2]
+    var hexBad by remember { mutableStateOf(false) }
+    fun syncHex() { hex = "%06X".format(android.graphics.Color.HSVToColor(floatArrayOf(h, sat, v)) and 0xffffff); hexBad = false }
+    io.github.karlagathon.signumpdf.ui.components.SignumDialog(stringResource(if (opacity != null) R.string.c145_colour_opacity else R.string.colour_custom), onDismiss,
+        stringResource(R.string.apply), { if (opacity != null) onOpacity(alpha); onPick(colour or (0xFF shl 24)) }) {
+        // saturation (left → right) × brightness (top → bottom) for the current hue
+        Box(Modifier.fillMaxWidth().height(170.dp).clip(RoundedCornerShape(14.dp))
+            .background(androidx.compose.ui.graphics.Brush.horizontalGradient(listOf(Color.White, Color(android.graphics.Color.HSVToColor(floatArrayOf(h, 1f, 1f))))))
+            .background(androidx.compose.ui.graphics.Brush.verticalGradient(listOf(Color.Transparent, Color.Black)))
+            .pointerInput(Unit) {
+                fun at(p: androidx.compose.ui.geometry.Offset) {
+                    sat = (p.x / size.width).coerceIn(0f, 1f); v = 1f - (p.y / size.height).coerceIn(0f, 1f); syncHex()
+                }
+                detectTapGestures { at(it) }
             }
-        }, "#RRGGBB")
+            .pointerInput(Unit) {
+                detectDragGestures { ch, _ -> ch.consume()
+                    sat = (ch.position.x / size.width).coerceIn(0f, 1f); v = 1f - (ch.position.y / size.height).coerceIn(0f, 1f); syncHex() }
+            }.testTag("custom_sv")) {
+            androidx.compose.foundation.Canvas(Modifier.fillMaxSize()) {
+                val p = androidx.compose.ui.geometry.Offset(sat * size.width, (1f - v) * size.height)
+                drawCircle(Color.White, 13.dp.toPx(), p, style = androidx.compose.ui.graphics.drawscope.Stroke(3.dp.toPx()))
+                drawCircle(Color.Black, 15.dp.toPx(), p, style = androidx.compose.ui.graphics.drawscope.Stroke(1.dp.toPx()))
+            }
+        }
+        Box(Modifier.fillMaxWidth().padding(top = 12.dp).height(14.dp).clip(RoundedCornerShape(7.dp))
+            .background(androidx.compose.ui.graphics.Brush.horizontalGradient((0..6).map { Color(android.graphics.Color.HSVToColor(floatArrayOf(it * 60f, 1f, 1f))) })))
+        androidx.compose.material3.Slider(h, { h = it; syncHex() }, valueRange = 0f..360f, modifier = Modifier.fillMaxWidth().testTag("custom_hue"),
+            colors = androidx.compose.material3.SliderDefaults.colors(thumbColor = Color.White,
+                activeTrackColor = Color.Transparent, inactiveTrackColor = Color.Transparent))
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(HEX_LABEL, color = c.text2, modifier = Modifier.padding(end = 10.dp))
+            io.github.karlagathon.signumpdf.ui.components.STextField(hex, { t ->
+                hex = t.removePrefix("#").uppercase().filter { it in "0123456789ABCDEF" }.take(6)
+                val full = when (hex.length) { 3 -> hex.map { "$it$it" }.joinToString(""); 6 -> hex; else -> null }
+                hexBad = full == null && hex.isNotEmpty()
+                full?.toIntOrNull(16)?.let { rgb ->
+                    val out = FloatArray(3); android.graphics.Color.colorToHSV(rgb or (0xFF shl 24), out); h = out[0]; sat = out[1]; v = out[2]
+                }
+            }, "#RRGGBB", Modifier.weight(1f).testTag("custom_hex"), isError = hexBad)
+        }
+        if (hexBad) Text(stringResource(R.string.c145_hex_bad), color = Color(0xFFE5484D), fontSize = 12.sp)
+        if (opacity != null) {
+            Row(Modifier.padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                Text(stringResource(R.string.c145_opacity), color = c.text, modifier = Modifier.weight(1f))
+                Text("${(alpha * 100).roundToInt()} %", color = c.text, fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold)
+            }
+            androidx.compose.material3.Slider(alpha, { alpha = it }, valueRange = 0.1f..0.9f, modifier = Modifier.fillMaxWidth().testTag("custom_opacity"))
+        }
+        // live preview
+        Box(Modifier.fillMaxWidth().padding(top = 8.dp).height(56.dp).clip(RoundedCornerShape(14.dp)).background(Color.White)
+            .border(1.dp, c.separator, RoundedCornerShape(14.dp)).testTag("custom_colour_preview"), contentAlignment = Alignment.Center) {
+            if (highlightPreview) Box(Modifier.fillMaxWidth().padding(horizontal = 14.dp).height(32.dp).background(Color(colour).copy(alpha = alpha)),
+                contentAlignment = Alignment.Center) { Text(stringResource(R.string.c145_preview_text), color = Color(0xFF1A1A1A)) }
+            else Box(Modifier.fillMaxSize().background(Color(colour).copy(alpha = alpha)))
+        }
     }
 }
 
@@ -1650,3 +1706,4 @@ private fun UndoRedo144(icon: androidx.compose.ui.graphics.vector.ImageVector, l
         Icon(icon, label, tint = if (enabled) Color(0xFFD4AF37) else Color(0xFF66666B))
     }
 }
+private const val HEX_LABEL = "HEX"
