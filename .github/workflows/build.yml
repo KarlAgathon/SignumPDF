@@ -253,8 +253,13 @@ jobs:
         if: steps.out.outputs.signed == 'yes' && (startsWith(github.ref, 'refs/tags/v1.4.') || startsWith(github.ref, 'refs/tags/v1.5.')) && github.ref != 'refs/tags/v1.4.0' && github.ref != 'refs/tags/v1.4.1' && github.ref != 'refs/tags/v1.4.2' && github.ref != 'refs/tags/v1.4.3'
         env:
           SIGNUM_KEY_PASSWORD: ${{ secrets.SIGNUM_KEY_PASSWORD }}
+          KS: ${{ secrets.SIGNUM_KEYSTORE_B64 }}
         run: |
           set -o pipefail
+          # 1.4.5 fix: the key was already removed above, so the 32-bit APK came out debug-signed (the cert check below
+          # stopped it). Write the SIGNUM key again for this build only and remove it when the step ends.
+          trap 'rm -f app/signum-release.p12' EXIT
+          printf '%s' "$KS" | base64 -d > app/signum-release.p12 && chmod 600 app/signum-release.p12
           bash ./gradlew assembleRelease --no-daemon -PsignumOfflineModelAssetsDir=../offline-scan-assets -PsignumAbi=armeabi-v7a 2>&1 | tail -5
           APK=$(ls app/build/outputs/apk/release/*.apk | head -1)
           BT=$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -1)
