@@ -1,0 +1,6 @@
+total 28240
+drwxr-xr-x 2 runner runner     4096 Dec 20 21:17 .
+drwxr-xr-x 3 runner runner     4096 Dec 20 21:17 ..
+-rw------- 1 runner runner 13167814 Dec 20 21:17 docaligner_fastvit_t8.onnx
+-rw------- 1 runner runner  4921040 Dec 20 21:17 fairscan-v1.2.0.tflite
+-rw------- 1 runner runner 10814034 Dec 20 21:17 yolo_doc_v1.onnx

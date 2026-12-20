@@ -1,0 +1,17 @@
+     7252  1981-01-01 01:01   lib/armeabi-v7a/libandroidx.graphics.path.so
+   872872  1981-01-01 01:01   lib/armeabi-v7a/libc++_shared.so
+    20380  1981-01-01 01:01   lib/armeabi-v7a/libimage_processing_util_jni.so
+   187096  1981-01-01 01:01   lib/armeabi-v7a/libjpeg.so
+  2160740  1981-01-01 01:01   lib/armeabi-v7a/libleptonica.so
+  6781940  1981-01-01 01:01   lib/armeabi-v7a/libmlkit_google_ocr_pipeline.so
+ 13242336  1981-01-01 01:01   lib/armeabi-v7a/libonnxruntime.so
+    73676  1981-01-01 01:01   lib/armeabi-v7a/libonnxruntime4j_jni.so
+ 15811024  1981-01-01 01:01   lib/armeabi-v7a/libopencv_java4.so
+   162104  1981-01-01 01:01   lib/armeabi-v7a/libpngx.so
+     3440  1981-01-01 01:01   lib/armeabi-v7a/libsurface_util_jni.so
+  2572124  1981-01-01 01:01   lib/armeabi-v7a/libtensorflowlite_jni.so
+  3004948  1981-01-01 01:01   lib/armeabi-v7a/libtesseract.so
+ 11608808  1981-01-01 01:01   lib/armeabi-v7a/libtranslate_jni.so
+ 13167814  1981-01-01 01:01   assets/models/docaligner_fastvit_t8.onnx
+  4921040  1981-01-01 01:01   assets/models/fairscan-v1.2.0.tflite
+ 10814034  1981-01-01 01:01   assets/models/yolo_doc_v1.onnx
