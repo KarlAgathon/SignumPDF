@@ -1,0 +1,5 @@
+Traceback (most recent call last):
+  File "/home/runner/work/SignumPDF/SignumPDF/tools/verify_scanner_abi.py", line 16, in <module>
+    assert {name.split("/")[1] for name in files} == abis
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError
