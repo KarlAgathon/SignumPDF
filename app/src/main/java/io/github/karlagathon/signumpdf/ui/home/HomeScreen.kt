@@ -82,6 +82,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import io.github.karlagathon.signumpdf.R
 import io.github.karlagathon.signumpdf.data.Prefs
 import io.github.karlagathon.signumpdf.data.RecentDoc
@@ -324,6 +325,13 @@ fun HomeScreen() {
                             }
                         }
                     }
+                    // 1.5.1 (owner 21.12.2026, mockup "Čitanje ideje" 1): "Nastavi čitati" — the last document read, with
+                    // where you are and a gold bar of what is read; only real, stored positions are shown
+                    val cont151 = if (q.isEmpty()) Prefs.recents.firstOrNull { Prefs.pageCount151(it.uri) > 1 } else null
+                    if (cont151 != null) {
+                        Spacer(Modifier.height(18.dp))
+                        ContinueCard151(cont151, Prefs.pagePosition(cont151.uri), Prefs.pageCount151(cont151.uri)) { openRecent(cont151, HomeAction.OPEN) }
+                    }
                     if (favorites.isNotEmpty() && q.isEmpty()) {
                         Spacer(Modifier.height(18.dp))
                         FavoritesStrip(favorites, onOpen = { openRecent(it, HomeAction.OPEN) }, menu = { r -> docMenu(r, inRecents = false) })
@@ -537,4 +545,38 @@ internal fun trashable(r: RecentDoc): Boolean {
     val p = r.path ?: return false
     if ("/Android/" in p) return false
     return runCatching { java.io.File(p).isFile }.getOrDefault(false)
+}
+
+
+@Composable
+private fun ContinueCard151(r: RecentDoc, page: Int, pages: Int, onOpen: () -> Unit) {
+    val gold = androidx.compose.ui.graphics.Color(0xFFD4AF37)
+    val p = (page + 1).coerceIn(1, pages)
+    val frac = p.toFloat() / pages
+    androidx.compose.foundation.layout.Column(Modifier.fillMaxWidth()) {
+        Text(stringResource(R.string.d151_continue), color = androidx.compose.ui.graphics.Color.White, fontSize = 20.sp,
+            fontWeight = androidx.compose.ui.text.font.FontWeight.Bold, modifier = Modifier.padding(bottom = 8.dp))
+        Row(Modifier.fillMaxWidth().clip(androidx.compose.foundation.shape.RoundedCornerShape(20.dp))
+            .background(androidx.compose.ui.graphics.Color(0xFF1C1C1C))
+            .border(1.dp, androidx.compose.ui.graphics.Color(0xFF4A4020), androidx.compose.foundation.shape.RoundedCornerShape(20.dp))
+            .clickable(role = androidx.compose.ui.semantics.Role.Button, onClick = onOpen).padding(14.dp).testTag("home_continue151"),
+            verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.size(64.dp, 84.dp).clip(androidx.compose.foundation.shape.RoundedCornerShape(8.dp))
+                .background(androidx.compose.ui.graphics.Color(0xFF2E2E2E)), contentAlignment = Alignment.Center) {
+                Icon(androidx.compose.material.icons.Icons.AutoMirrored.Outlined.MenuBook, null, tint = gold, modifier = Modifier.size(34.dp))
+            }
+            androidx.compose.foundation.layout.Column(Modifier.weight(1f).padding(horizontal = 14.dp)) {
+                Text(r.name, color = androidx.compose.ui.graphics.Color.White, fontSize = 17.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold,
+                    maxLines = 2, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+                Text(stringResource(R.string.d151_page_of, p, pages) + " · ${(frac * 100).toInt()}%", color = androidx.compose.ui.graphics.Color(0xFF9A9A9A),
+                    fontSize = 14.sp, modifier = Modifier.padding(top = 4.dp, bottom = 8.dp))
+                androidx.compose.material3.LinearProgressIndicator(progress = { frac }, color = gold, trackColor = androidx.compose.ui.graphics.Color(0xFF3A3A3A),
+                    modifier = Modifier.fillMaxWidth().height(6.dp).clip(androidx.compose.foundation.shape.RoundedCornerShape(3.dp)))
+            }
+            Box(Modifier.clip(androidx.compose.foundation.shape.RoundedCornerShape(20.dp)).background(gold).padding(horizontal = 14.dp, vertical = 10.dp)) {
+                Text(stringResource(R.string.d151_continue_btn), color = androidx.compose.ui.graphics.Color.Black, fontSize = 15.sp,
+                    fontWeight = androidx.compose.ui.text.font.FontWeight.Bold)
+            }
+        }
+    }
 }

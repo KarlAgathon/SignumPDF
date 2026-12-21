@@ -2456,4 +2456,9 @@
     <string name="d150_look_size">الحجم</string>
     <string name="d150_look_paper">الخلفية</string>
     <string name="d150_smart">ذكي</string>
+    <string name="d151_marginless">بدون هوامش</string>
+    <string name="d151_resumed">تمت المتابعة من الصفحة %1$d</string>
+    <string name="d151_continue">متابعة القراءة</string>
+    <string name="d151_continue_btn">متابعة</string>
+    <string name="d151_page_of">صفحة %1$d من %2$d</string>
 </resources>

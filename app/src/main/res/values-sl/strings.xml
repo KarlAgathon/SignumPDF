@@ -2452,4 +2452,9 @@
     <string name="d150_look_size">Velikost</string>
     <string name="d150_look_paper">Ozadje</string>
     <string name="d150_smart">Pametno</string>
+    <string name="d151_marginless">Brez robov</string>
+    <string name="d151_resumed">Nadaljevano s strani %1$d</string>
+    <string name="d151_continue">Nadaljuj z branjem</string>
+    <string name="d151_continue_btn">Nadaljuj</string>
+    <string name="d151_page_of">str. %1$d od %2$d</string>
 </resources>

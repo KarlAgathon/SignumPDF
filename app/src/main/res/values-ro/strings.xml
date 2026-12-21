@@ -2450,4 +2450,9 @@
     <string name="d150_look_size">Mărime</string>
     <string name="d150_look_paper">Fundal</string>
     <string name="d150_smart">Inteligent</string>
+    <string name="d151_marginless">Fără margini</string>
+    <string name="d151_resumed">Continuat de la pagina %1$d</string>
+    <string name="d151_continue">Continuă lectura</string>
+    <string name="d151_continue_btn">Continuă</string>
+    <string name="d151_page_of">pag. %1$d din %2$d</string>
 </resources>

@@ -48,6 +48,8 @@ sealed interface Screen {
 data class Busy(val text: String, val fraction: Float? = null,
                 /** 1.4.0: last recognised line (OCR progress card) and when the job started (time left) */
                 val preview: String? = null, val startedAt: Long = android.os.SystemClock.elapsedRealtime(),
+                /** 1.5.1: what is being worked on (e.g. the file name), shown in the waiting card */
+                val subject: String? = null,
                 val cancel: (() -> Unit)? = null)
 
 /** App-wide UI state: navigation stack, progress, messages and the document-open flow (incl. passwords). */
@@ -161,11 +163,14 @@ object App {
 
     private val activeJobs = linkedMapOf<Job, Busy>()
 
-    internal fun launchBusy(text: String, operation: Diagnostics.Operation?, block: suspend CoroutineScope.() -> Unit): Job {
+    internal fun launchBusy(text: String, operation: Diagnostics.Operation?, block: suspend CoroutineScope.() -> Unit): Job =
+        launchBusy(text, operation, null, block)
+
+    internal fun launchBusy(text: String, operation: Diagnostics.Operation?, subject: String?, block: suspend CoroutineScope.() -> Unit): Job {
         lateinit var job: Job
         job = scope.launch(start = kotlinx.coroutines.CoroutineStart.LAZY) {
             val ticket = operation?.let(Diagnostics::begin)
-            val indicator = Busy(text, null) { job.cancel() }
+            val indicator = Busy(text, null, subject = subject) { job.cancel() }
             activeJobs[job] = indicator
             busy = indicator
             var outcome = Diagnostics.Outcome.SUCCESS
@@ -211,7 +216,7 @@ object App {
 
     /** Opens a PDF into a working session, asking for a password if needed. */
     fun openDocument(uri: Uri, then: (DocumentSession) -> Unit) {
-        launchBusy(str(R.string.opening)) {
+        launchBusy(str(R.string.opening), null, displayName151(uri)) {
             val ticket = Diagnostics.begin(Diagnostics.Operation.PDF_OPEN)
             val result = Sessions.open(appCtx, uri)
             Diagnostics.finish(ticket, when (result) {
@@ -224,8 +229,15 @@ object App {
     }
 
     fun openFile(file: java.io.File, name: String, then: (DocumentSession) -> Unit) {
-        launchBusy(str(R.string.opening)) { handle(Sessions.openFile(appCtx, file, name), then) }
+        launchBusy(str(R.string.opening), null, name) { handle(Sessions.openFile(appCtx, file, name), then) }
     }
+
+    /** 1.5.1: the file's name for the waiting card; null when the provider does not tell it. */
+    private fun displayName151(uri: Uri): String? = runCatching {
+        appCtx.contentResolver.query(uri, arrayOf(android.provider.OpenableColumns.DISPLAY_NAME), null, null, null)?.use { c ->
+            if (c.moveToFirst()) c.getString(0) else null
+        }
+    }.getOrNull() ?: uri.lastPathSegment?.substringAfterLast('/')?.substringAfterLast(':')?.takeIf { it.isNotBlank() }
 
     internal fun handle(r: OpenResult, then: (DocumentSession) -> Unit) {
         when (r) {

@@ -242,7 +242,12 @@ fun WorkspaceScreen(scr: Screen.Workspace, st: WsState) {
             else App.openDocument(uri) { opened -> App.go(Screen.Workspace(opened.id, WsMode.VIEW)) }
         }
     }
-    val listState = rememberLazyListState(initialFirstVisibleItemIndex = s.lastPage.coerceAtMost((s.geoms.size - 1).coerceAtLeast(0)))
+    // 1.5.1 (owner 21.12.2026): a document opens where it was left (remembered per file), with a short note
+    val resume151 = remember(s.id) {
+        if (s.lastPage > 0) 0 else (s.sourceUri?.let { Prefs.pagePosition(it.toString()) } ?: 0).coerceIn(0, (s.geoms.size - 1).coerceAtLeast(0))
+    }
+    val listState = rememberLazyListState(initialFirstVisibleItemIndex = (if (resume151 > 0) resume151 else s.lastPage).coerceAtMost((s.geoms.size - 1).coerceAtLeast(0)))
+    LaunchedEffect(s.id) { if (resume151 > 0) App.toast(App.str(R.string.d151_resumed, resume151 + 1)) }
     val hScroll = rememberScrollState()
     val zoomGeo = remember(listState, hScroll) { ZoomGeo(listState, hScroll, scope) }
     var overflow by remember { mutableStateOf(false) }
@@ -652,7 +657,7 @@ fun WorkspaceScreen(scr: Screen.Workspace, st: WsState) {
         if (inf.hasSignatures && inf.canModify && !st.sigWarned) { st.sigWarned = true; st.dialog = Dlg.SigWarn }
         if (inf.hasXfa) App.toast(App.str(R.string.xfa_warning))
     }
-    LaunchedEffect(listState) { snapshotFlow { listState.firstVisibleItemIndex }.collect { s.lastPage = it; s.sourceUri?.let { u -> Prefs.setPagePosition(u.toString(), it) } } }
+    LaunchedEffect(listState) { snapshotFlow { listState.firstVisibleItemIndex }.collect { s.lastPage = it; s.sourceUri?.let { u -> Prefs.setPagePosition(u.toString(), it); Prefs.setPageCount151(u.toString(), s.geoms.size) } } }
 
     fun loadScan(page: Int, then: (PageScan) -> Unit = {}) {
         val key = st.scanKey(page)

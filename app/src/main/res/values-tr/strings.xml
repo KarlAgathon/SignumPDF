@@ -2448,4 +2448,9 @@
     <string name="d150_look_size">Boyut</string>
     <string name="d150_look_paper">Arka plan</string>
     <string name="d150_smart">Akıllı</string>
+    <string name="d151_marginless">Kenar boşluksuz</string>
+    <string name="d151_resumed">%1$d. sayfadan devam edildi</string>
+    <string name="d151_continue">Okumaya devam et</string>
+    <string name="d151_continue_btn">Devam</string>
+    <string name="d151_page_of">sayfa %1$d / %2$d</string>
 </resources>

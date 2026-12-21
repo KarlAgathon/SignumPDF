@@ -150,6 +150,10 @@ fun SmartReadScreen(sessionId: String, autoPlay: Boolean = false) {
     var shownNow by remember { mutableStateOf(listOf<Int>()) }
     var tts by remember { mutableStateOf<TextToSpeech?>(null) }
     DisposableEffect(Unit) { onDispose { tts?.stop(); tts?.shutdown() } }
+    // 1.5.1 (owner 21.12.2026): Back always leaves Smart Read — first it stops the voice, then it closes, never a choice
+    androidx.activity.compose.BackHandler {
+        if (speaking) { tts?.stop(); speaking = false } else leaveTo151(s.id, StartAction.NONE)
+    }
     fun speakFrom(i: Int) {
         val b = blocks ?: return
         val order = shownNow.filter { it >= i }
@@ -332,7 +336,11 @@ fun SmartReadScreen(sessionId: String, autoPlay: Boolean = false) {
                                 Text(stringResource(R.string.page_no_text, blk.page + 1), color = c.text2)
                                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(top = 8.dp)) {
                                     SButton(stringResource(R.string.view_page), { toPage(blk.page) })
-                                    SButton(stringResource(R.string.t_ocr), { App.replace(Screen.Workspace(s.id, WsMode.VIEW, StartAction.OCR)) })
+                                    // 1.5.1: never a second workspace on top of the first (its exit asked to choose); while
+                                    // OCR already runs, no second OCR — the text appears here by itself when it is done
+                                    if (App.background != null) Text(stringResource(R.string.ocr_running), color = c.text2,
+                                        modifier = Modifier.align(Alignment.CenterVertically).testTag("smartread_ocr_running151"))
+                                    else SButton(stringResource(R.string.t_ocr), { leaveTo151(s.id, StartAction.OCR) })
                                 }
                             }
                             else -> {
@@ -573,4 +581,14 @@ private fun ReadLook(rate: Float, onRate: (Float) -> Unit, onClose: () -> Unit) 
         Text(stringResource(R.string.speech_rate, "%.1f".format(rate)), color = c.text2, fontSize = 13.sp)
         androidx.compose.material3.Slider(rate, onRate, valueRange = 0.5f..2f, colors = sliderColors())
     }
+}
+
+
+/** 1.5.1: leave Smart Read to the document underneath (or open it when Smart Read was the first screen). */
+internal fun leaveTo151(sessionId: String, action: StartAction) {
+    val below = App.stack.getOrNull(App.stack.size - 2)
+    if (below is Screen.Workspace && below.sessionId == sessionId) {
+        App.back()
+        if (action != StartAction.NONE) App.replace(below.copy(action = action))
+    } else App.replace(Screen.Workspace(sessionId, WsMode.VIEW, action))
 }

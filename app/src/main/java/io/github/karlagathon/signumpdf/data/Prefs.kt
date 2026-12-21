@@ -615,6 +615,9 @@ object Prefs {
     /** Workspace page a document was left on (Recents resume); key is the document's URI. */
     fun pagePosition(uri: String): Int = sp.getInt("page_" + uri.hashCode(), 0)
     fun setPagePosition(uri: String, page: Int) { if (pagePosition(uri) != page) sp.edit().putInt("page_" + uri.hashCode(), page).apply() }
+    /** 1.5.1: page count beside the position, for the "Nastavi čitati" card (0 = not known) */
+    fun pageCount151(uri: String): Int = sp.getInt("pages_" + uri.hashCode(), 0)
+    fun setPageCount151(uri: String, n: Int) { if (pageCount151(uri) != n) sp.edit().putInt("pages_" + uri.hashCode(), n).apply() }
 
     private fun storeRecents() {
         val arr = JSONArray()

@@ -2449,4 +2449,9 @@
     <string name="d150_look_size">Size</string>
     <string name="d150_look_paper">Background</string>
     <string name="d150_smart">Smart</string>
+    <string name="d151_marginless">No margins</string>
+    <string name="d151_resumed">Continued from page %1$d</string>
+    <string name="d151_continue">Continue reading</string>
+    <string name="d151_continue_btn">Continue</string>
+    <string name="d151_page_of">page %1$d of %2$d</string>
 </resources>

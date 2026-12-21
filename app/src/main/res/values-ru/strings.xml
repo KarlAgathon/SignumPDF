@@ -2452,4 +2452,9 @@
     <string name="d150_look_size">Размер</string>
     <string name="d150_look_paper">Фон</string>
     <string name="d150_smart">Умно</string>
+    <string name="d151_marginless">Без полей</string>
+    <string name="d151_resumed">Продолжено со стр. %1$d</string>
+    <string name="d151_continue">Продолжить чтение</string>
+    <string name="d151_continue_btn">Дальше</string>
+    <string name="d151_page_of">стр. %1$d из %2$d</string>
 </resources>

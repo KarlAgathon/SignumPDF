@@ -2450,4 +2450,9 @@
     <string name="d150_look_size">Tamaño</string>
     <string name="d150_look_paper">Fondo</string>
     <string name="d150_smart">Inteligente</string>
+    <string name="d151_marginless">Sin márgenes</string>
+    <string name="d151_resumed">Continuado desde la página %1$d</string>
+    <string name="d151_continue">Seguir leyendo</string>
+    <string name="d151_continue_btn">Seguir</string>
+    <string name="d151_page_of">pág. %1$d de %2$d</string>
 </resources>

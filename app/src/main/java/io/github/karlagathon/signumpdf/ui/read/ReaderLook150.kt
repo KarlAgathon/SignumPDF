@@ -54,6 +54,11 @@ import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.material.icons.outlined.Pageview
+import androidx.compose.material.icons.outlined.ChromeReaderMode
+import androidx.compose.material.icons.outlined.RecordVoiceOver
+import androidx.compose.material.icons.outlined.AutoStories
+import androidx.compose.material.icons.outlined.DarkMode
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.github.karlagathon.signumpdf.R
@@ -96,7 +101,7 @@ internal fun ReaderLookSheet150(
                 ReaderLayout.DOUBLE to R.string.reader_double, ReaderLayout.FLIP to R.string.reader_flip), layout, { "reader_layout_" + it.name.lowercase() }, onLayout) { l, c -> drawLayout(l, c) }
             Section(R.string.d150_look_size)
             Cards(listOf(ReaderScale.AUTO to R.string.d150_smart, ReaderScale.WIDTH to R.string.reader_fit_width,
-                ReaderScale.PAGE to R.string.reader_full_page), scale, { "reader_scale_" + it.name.lowercase() }, onScale) { s, c -> drawScale(s, c) }
+                ReaderScale.PAGE to R.string.reader_full_page, ReaderScale.MARGINLESS to R.string.d151_marginless), scale, { "reader_scale_" + it.name.lowercase() }, onScale) { s, c -> drawScale(s, c) }
             Section(R.string.d150_look_paper)
             Cards(listOf(ReaderTone.ORIGINAL to R.string.reader_original, ReaderTone.SEPIA to R.string.reader_sepia,
                 ReaderTone.NIGHT to R.string.reader_night), tone, { "reader_tone_" + it.name.lowercase() }, onTone) { t, _ -> drawTone(t) }
@@ -179,6 +184,10 @@ private fun DrawScope.drawScale(s: ReaderScale, c: Color) {
         }
         ReaderScale.WIDTH -> page(w * .2f, h * .02f, w * .6f, h * .96f, c)
         ReaderScale.PAGE -> page(w * .32f, h * .14f, w * .36f, h * .72f, c)
+        ReaderScale.MARGINLESS -> {
+            drawRoundRect(c.copy(alpha = .3f), Offset(w * .2f, h * .02f), Size(w * .6f, h * .96f), CornerRadius(8f), style = Stroke(1.dp.toPx()))
+            for (k in 0..4) drawLine(c, Offset(w * .22f, h * (.15f + .17f * k)), Offset(w * .78f, h * (.15f + .17f * k)), 2.5.dp.toPx())
+        }
     }
 }
 
@@ -192,4 +201,38 @@ private fun DrawScope.drawTone(t: ReaderTone) {
     drawRoundRect(bg, Offset(w * .2f, h * .05f), Size(w * .6f, h * .9f), CornerRadius(8f))
     drawRoundRect(Color(0xFF5A5A5A), Offset(w * .2f, h * .05f), Size(w * .6f, h * .9f), CornerRadius(8f), style = Stroke(1.dp.toPx()))
     for (k in 1..4) drawLine(fg, Offset(w * .3f, h * (.05f + .18f * k)), Offset(w * (if (k == 4) .55f else .7f), h * (.05f + .18f * k)), 2.dp.toPx())
+}
+
+
+/** 1.5.1: the reading menu under the page — slider with the page number and big tiles that scroll left / right. */
+@Composable
+internal fun ReaderMenu151(page: Int, count: Int, night: Boolean, onPage: (Int) -> Unit, onGoTo: () -> Unit, onLook: () -> Unit,
+    onAloud: () -> Unit, onSmart: () -> Unit, onNight: () -> Unit) {
+    var drag by androidx.compose.runtime.remember(page) { androidx.compose.runtime.mutableFloatStateOf(page.toFloat()) }
+    Column(Modifier.fillMaxWidth().background(Color(0xFF121212)).windowInsetsPadding(WindowInsets.navigationBars)
+        .padding(horizontal = 12.dp, vertical = 8.dp).testTag("reader_menu151")) {
+        if (count > 1) Row(verticalAlignment = Alignment.CenterVertically) {
+            Text("${drag.toInt() + 1}", color = G, fontSize = 15.sp, fontWeight = FontWeight.Bold, modifier = Modifier.width(44.dp))
+            Slider(drag, { drag = it }, valueRange = 0f..(count - 1).toFloat(), onValueChangeFinished = { onPage(drag.toInt()) },
+                modifier = Modifier.weight(1f).testTag("reader_slider151"),
+                colors = SliderDefaults.colors(thumbColor = G, activeTrackColor = G, inactiveTrackColor = Color(0xFF3A3A3A)))
+            Text("$count", color = Gr, fontSize = 14.sp, textAlign = TextAlign.End, modifier = Modifier.width(48.dp))
+        }
+        Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            @Composable fun tile(icon: androidx.compose.ui.graphics.vector.ImageVector, label: Int, tag: String, on: Boolean = false, run: () -> Unit) {
+                Column(Modifier.width(104.dp).clip(RoundedCornerShape(16.dp)).background(if (on) G else T).clickable(role = Role.Button, onClick = run)
+                    .heightIn(min = 76.dp).padding(6.dp).testTag(tag), horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.Center) {
+                    Icon(icon, null, tint = if (on) Color.Black else G, modifier = Modifier.size(28.dp))
+                    Text(stringResource(label), color = if (on) Color.Black else Color.White, fontSize = 13.sp, maxLines = 2,
+                        textAlign = TextAlign.Center, modifier = Modifier.padding(top = 4.dp))
+                }
+            }
+            tile(androidx.compose.material.icons.Icons.Outlined.Pageview, R.string.go_to_page, "reader_goto151", run = onGoTo)
+            tile(androidx.compose.material.icons.Icons.Outlined.ChromeReaderMode, R.string.d150_look_title, "reader_look151", run = onLook)
+            tile(androidx.compose.material.icons.Icons.Outlined.RecordVoiceOver, R.string.read_aloud, "reader_aloud151", run = onAloud)
+            tile(androidx.compose.material.icons.Icons.Outlined.AutoStories, R.string.t_smart_read, "reader_smart151", run = onSmart)
+            tile(androidx.compose.material.icons.Icons.Outlined.DarkMode, R.string.reader_night, "reader_night151", on = night, run = onNight)
+        }
+    }
 }

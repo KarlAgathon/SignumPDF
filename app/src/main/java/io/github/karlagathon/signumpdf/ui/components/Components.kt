@@ -3,6 +3,8 @@ package io.github.karlagathon.signumpdf.ui.components
 import androidx.compose.ui.graphics.asImageBitmap
 import android.graphics.Bitmap
 import androidx.compose.material.icons.outlined.Check
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.material.icons.outlined.Description
 import androidx.compose.material.icons.outlined.KeyboardArrowDown
 import androidx.compose.material.icons.outlined.KeyboardArrowUp
 import androidx.compose.ui.layout.onSizeChanged
@@ -575,16 +577,45 @@ fun SignumDialog(
     }
 }
 
+/**
+ * 1.5.1 (owner 21.12.2026, mockup "Otvaranje"; rule: every wait in the app looks like this): a calm card — what is
+ * worked on (file name), a gold bar that slides while the end is unknown and fills with the real progress once it
+ * is known (never an invented percentage), the action in words and Cancel. Short waits (< 0.4 s) show nothing.
+ */
 @Composable
-fun ProgressDialog(text: String, fraction: Float?, onCancel: (() -> Unit)?) {
-    val c = LocalSignum.current
-    SignumDialog(title = text, onDismiss = { onCancel?.invoke() }, dismissLabel = if (onCancel != null) stringResource(R.string.cancel) else null) {
-        if (fraction != null) {
-            LinearProgressIndicator(progress = { fraction }, modifier = Modifier.fillMaxWidth(), color = c.text, trackColor = c.separator)
-            Spacer(Modifier.size(6.dp))
-            Text("${(fraction * 100).toInt()} %", color = c.text2, style = MaterialTheme.typography.bodySmall)
-        } else {
-            Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) { CircularProgressIndicator(color = c.text) }
+fun ProgressDialog(text: String, fraction: Float?, onCancel: (() -> Unit)?, subject: String? = null) {
+    var shown by remember { mutableStateOf(false) }
+    LaunchedEffect(Unit) { kotlinx.coroutines.delay(400); shown = true }
+    if (!shown) return
+    val gold = Color(0xFFD4AF37)
+    androidx.compose.ui.window.Dialog(onDismissRequest = { onCancel?.invoke() },
+        properties = androidx.compose.ui.window.DialogProperties(dismissOnClickOutside = false, usePlatformDefaultWidth = false)) {
+        Column(Modifier.padding(horizontal = 28.dp).fillMaxWidth().clip(RoundedCornerShape(26.dp)).background(Color(0xFF141414))
+            .border(1.dp, Color(0xFF4A4020), RoundedCornerShape(26.dp)).padding(22.dp).testTag("busy_card151"),
+            horizontalAlignment = Alignment.CenterHorizontally) {
+            if (subject != null) {
+                Box(Modifier.size(64.dp, 80.dp).clip(RoundedCornerShape(8.dp)).background(Color(0xFF262626)), contentAlignment = Alignment.Center) {
+                    Icon(Icons.Outlined.Description, null, tint = gold, modifier = Modifier.size(36.dp))
+                }
+                Spacer(Modifier.size(12.dp))
+                Text(subject, color = Color.White, fontSize = 17.sp, fontWeight = FontWeight.SemiBold, maxLines = 2,
+                    overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center)
+                Spacer(Modifier.size(16.dp))
+            }
+            if (fraction != null) LinearProgressIndicator(progress = { fraction.coerceIn(0f, 1f) }, modifier = Modifier.fillMaxWidth().height(6.dp).clip(RoundedCornerShape(3.dp)),
+                color = gold, trackColor = Color(0xFF3A3A3A))
+            else LinearProgressIndicator(modifier = Modifier.fillMaxWidth().height(6.dp).clip(RoundedCornerShape(3.dp)), color = gold, trackColor = Color(0xFF3A3A3A))
+            Spacer(Modifier.size(12.dp))
+            Text(if (fraction != null) "$text  ${(fraction * 100).toInt()} %" else text, color = Color.White, fontSize = 16.sp,
+                fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center)
+            if (onCancel != null) {
+                Spacer(Modifier.size(16.dp))
+                Box(Modifier.clip(RoundedCornerShape(22.dp)).border(1.5.dp, Color(0xFF5A5A5A), RoundedCornerShape(22.dp))
+                    .clickable(role = Role.Button) { onCancel() }.heightIn(min = 48.dp).padding(horizontal = 28.dp).testTag("busy_cancel151"),
+                    contentAlignment = Alignment.Center) {
+                    Text(stringResource(R.string.cancel), color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
+                }
+            }
         }
     }
 }

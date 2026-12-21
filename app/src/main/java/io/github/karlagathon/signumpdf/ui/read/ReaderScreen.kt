@@ -98,14 +98,57 @@ import kotlin.math.roundToInt
 enum class ReaderLayout { VERTICAL, SWIPE, DOUBLE, FLIP }
 
 /** Page colours in reading mode. */
-enum class ReaderScale { AUTO, WIDTH, PAGE }
+enum class ReaderScale { AUTO, WIDTH, PAGE, MARGINLESS }
+
+/**
+ * 1.5.1 (owner 21.12.2026, "Bez margina"): the printed area of a page as fractions (left, top, right, bottom) — the
+ * white page margins are cut off for display only, the PDF is not changed. Null when the page looks empty.
+ */
+internal fun contentBounds151(px: IntArray, w: Int, h: Int): FloatArray? {
+    if (w <= 0 || h <= 0 || px.size < w * h) return null
+    val cols = IntArray(w); val rows = IntArray(h)
+    for (y in 0 until h) for (x in 0 until w) {
+        val c = px[y * w + x]
+        val lum = (((c shr 16) and 255) * 3 + ((c shr 8) and 255) * 6 + (c and 255)) / 10
+        if (lum < 225) { cols[x]++; rows[y]++ }
+    }
+    val minCol = maxOf(1, h / 300); val minRow = maxOf(1, w / 300)
+    val l = cols.indexOfFirst { it >= minCol }; val r = cols.indexOfLast { it >= minCol }
+    val t = rows.indexOfFirst { it >= minRow }; val b = rows.indexOfLast { it >= minRow }
+    if (l < 0 || t < 0 || r <= l || b <= t) return null
+    val padX = w * .012f; val padY = h * .012f
+    return floatArrayOf(((l - padX) / w).coerceIn(0f, 1f), ((t - padY) / h).coerceIn(0f, 1f),
+        ((r + 1 + padX) / w).coerceIn(0f, 1f), ((b + 1 + padY) / h).coerceIn(0f, 1f))
+}
+
+private object Crop151 { val cache = java.util.concurrent.ConcurrentHashMap<String, FloatArray>() }
+
+/** The printed area of page [index] (cached), measured once on a small render. */
+@Composable
+private fun rememberCrop151(renderer: io.github.karlagathon.signumpdf.pdf.PageRenderer?, index: Int, geom: PageGeom, on: Boolean): FloatArray? {
+    if (!on || renderer == null) return null
+    val key = "${System.identityHashCode(renderer)}_$index"
+    var crop by remember(key) { mutableStateOf(Crop151.cache[key]) }
+    LaunchedEffect(key) {
+        if (crop != null) return@LaunchedEffect
+        val w = 320; val h = (w * geom.height / geom.width.coerceAtLeast(1f)).roundToInt().coerceIn(50, 2000)
+        val bmp = renderer.render(index, w, h) ?: return@LaunchedEffect
+        val found = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
+            val px = IntArray(bmp.width * bmp.height)
+            bmp.getPixels(px, 0, bmp.width, 0, 0, bmp.width, bmp.height)
+            contentBounds151(px, bmp.width, bmp.height)
+        } ?: floatArrayOf(0f, 0f, 1f, 1f)
+        Crop151.cache[key] = found; crop = found
+    }
+    return crop
+}
 
 internal fun readerPageWidth(viewWidth: Float, viewHeight: Float, aspect: Float, scale: ReaderScale): Float {
     if (!viewWidth.isFinite() || !viewHeight.isFinite() || !aspect.isFinite() ||
         viewWidth <= 0f || viewHeight <= 0f || aspect <= 0f) return 0f
     val fitPage = minOf(viewWidth, viewHeight * aspect)
     return when (scale) {
-        ReaderScale.WIDTH -> viewWidth
+        ReaderScale.WIDTH, ReaderScale.MARGINLESS -> viewWidth
         ReaderScale.PAGE -> fitPage
         ReaderScale.AUTO -> when {
             aspect >= 1f -> fitPage
@@ -153,14 +196,18 @@ fun ReaderScreen(sessionId: String) {
     val key = s.sourceUri?.toString() ?: s.id
     val count = s.geoms.size.coerceAtLeast(1)
     var layout by rememberSaveable { mutableStateOf(ReaderPrefs.layout(key)) }
-    var scale by rememberSaveable { mutableStateOf(ReaderPrefs.scale(key)) }
+    // 1.5.1: landscape has its own size choice and starts as "Bez margina"; portrait keeps the previous choice
+    val landscape151 = androidx.compose.ui.platform.LocalConfiguration.current.orientation == android.content.res.Configuration.ORIENTATION_LANDSCAPE
+    var scale by remember(landscape151) { mutableStateOf(ReaderPrefs.scale(key, landscape151)) }
     var zoom by rememberSaveable { mutableStateOf(1f) }
     var tone by rememberSaveable { mutableStateOf(ReaderPrefs.tone()) }
     var light by rememberSaveable { mutableStateOf(ReaderPrefs.brightness()) }
     var bars by rememberSaveable { mutableStateOf(true) }
     var panel by rememberSaveable { mutableStateOf(false) }
     var page by rememberSaveable { mutableStateOf(Prefs.pagePosition(key).coerceIn(0, count - 1)) }
-    fun keepPage(p: Int) { page = p; s.lastPage = p; Prefs.setPagePosition(key, p) }
+    fun keepPage(p: Int) { page = p; s.lastPage = p; Prefs.setPagePosition(key, p); Prefs.setPageCount151(key, count) }
+    var jump151 by remember { mutableStateOf<Int?>(null) }
+    var goto151 by remember { mutableStateOf(false) }
     BackHandler { if (panel) panel = false else App.back() }
 
     // The fold follows the gesture directly. Pager settling still obeys Android animation settings.
@@ -203,7 +250,7 @@ fun ReaderScreen(sessionId: String) {
             Box(Modifier.fillMaxSize().background(Color(0x40000000)).clickable(
                 interactionSource = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }, indication = null) { panel = false }) {
                 ReaderLookSheet150(layout, scale, tone, light,
-                    onLayout = { layout = it; ReaderPrefs.setLayout(key, it) }, onScale = { scale = it; ReaderPrefs.setScale(key, it) },
+                    onLayout = { layout = it; ReaderPrefs.setLayout(key, it) }, onScale = { scale = it; ReaderPrefs.setScale(key, it, landscape151) },
                     onTone = { tone = it; ReaderPrefs.setTone(it) }, onLight = { light = it; ReaderPrefs.setBrightness(it) },
                     onHide = { panel = false }, modifier = Modifier.align(Alignment.BottomCenter))
             }
@@ -251,7 +298,7 @@ fun ReaderScreen(sessionId: String) {
             when (layout) {
                 ReaderLayout.VERTICAL -> {
                     val list = rememberLazyListState(page)
-                    val paddingPx = with(density) { 16.dp.toPx() }
+                    val paddingPx = with(density) { (if (scale == ReaderScale.MARGINLESS) 20.dp else 16.dp).toPx() }
                     val viewportW = boxW - paddingPx
                     val viewportH = boxH - paddingPx
                     var previousSizing by remember { mutableStateOf(Triple(viewportW, viewportH, scale)) }
@@ -268,14 +315,18 @@ fun ReaderScreen(sessionId: String) {
                         }
                     }
                     LaunchedEffect(list) { snapshotFlow { list.firstVisibleItemIndex }.collect { keepPage(it) } }
-                    LazyColumn(Modifier.fillMaxSize().then(zoomLayer), state = list, contentPadding = PaddingValues(8.dp),
+                    LaunchedEffect(jump151) { jump151?.let { list.scrollToItem(it.coerceIn(0, count - 1)); jump151 = null } }
+                    LazyColumn(Modifier.fillMaxSize().then(zoomLayer), state = list, contentPadding = PaddingValues(if (scale == ReaderScale.MARGINLESS) 10.dp else 8.dp),
                         verticalArrangement = Arrangement.spacedBy(8.dp), horizontalAlignment = Alignment.CenterHorizontally,
                         userScrollEnabled = zoom <= 1.01f) {
                         itemsIndexed(s.geoms) { i, g ->
-                            val aspect = (g.width / g.height.coerceAtLeast(1f)).coerceAtLeast(.01f)
+                            val crop = rememberCrop151(renderer, i, g, scale == ReaderScale.MARGINLESS)
+                            val cw = crop?.let { (it[2] - it[0]).coerceAtLeast(.05f) } ?: 1f
+                            val ch = crop?.let { (it[3] - it[1]).coerceAtLeast(.05f) } ?: 1f
+                            val aspect = ((g.width * cw) / (g.height * ch).coerceAtLeast(1f)).coerceAtLeast(.01f)
                             val width = readerPageWidth(viewportW, viewportH, aspect, scale)
                             if (width > 0f) ReaderPage(renderer, i, g,
-                                Modifier.width(with(density) { width.toDp() }).aspectRatio(aspect), filter, sharp)
+                                Modifier.width(with(density) { width.toDp() }).aspectRatio(aspect), filter, sharp, crop = crop)
                         }
                     }
                 }
@@ -284,6 +335,7 @@ fun ReaderScreen(sessionId: String) {
                     val pager = androidx.compose.runtime.key(per) {
                         rememberPagerState(page / per) { (count + per - 1) / per }
                     }
+                    LaunchedEffect(jump151) { jump151?.let { pager.scrollToPage((it.coerceIn(0, count - 1)) / per); jump151 = null } }
                     LaunchedEffect(pager, per, layout) {
                         snapshotFlow { if (layout == ReaderLayout.FLIP) pager.settledPage else pager.currentPage }
                             .collect { keepPage((it * per).coerceAtMost(count - 1)) }
@@ -322,10 +374,18 @@ fun ReaderScreen(sessionId: String) {
             }
             }
             // 1.2.6 R03: real screen brightness for this window only (no system permission); restored when leaving
-            if (bars) Text("${page + 1} / $count", color = Color.White, style = MaterialTheme.typography.labelMedium,
-                modifier = Modifier.align(Alignment.BottomCenter).padding(10.dp).clip(RoundedCornerShape(8.dp))
-                    .background(Color(0x99000000)).padding(horizontal = 10.dp, vertical = 4.dp).testTag("reader_counter"))
         }
+        // 1.5.1 (owner 21.12.2026, mockup "Položeno meni"): a tap on the page shows the reading menu — page slider and
+        // big tiles in one row that scrolls left / right; another tap hides everything again
+        if (bars) ReaderMenu151(page, count, tone == ReaderTone.NIGHT,
+            onPage = { jump151 = it }, onGoTo = { goto151 = true }, onLook = { panel = true },
+            onAloud = { App.go(io.github.karlagathon.signumpdf.ui.Screen.SmartRead(s.id, autoPlay = true)) },
+            onSmart = { App.go(io.github.karlagathon.signumpdf.ui.Screen.SmartRead(s.id)) },
+            onNight = { tone = if (tone == ReaderTone.NIGHT) ReaderTone.ORIGINAL else ReaderTone.NIGHT; ReaderPrefs.setTone(tone) })
+        if (goto151) io.github.karlagathon.signumpdf.ui.workspace.GoToSheet150(page + 1, count, thumb = { i, m ->
+            s.geoms.getOrNull(i)?.let { g -> ReaderPage(renderer, i, g, m.aspectRatio((g.width / g.height.coerceAtLeast(1f)).coerceIn(.3f, 3f)), null) }
+        }, onGo = { goto151 = false; jump151 = it - 1 }, onOverview = { goto151 = false }, onBookmarks = { goto151 = false },
+            onDismiss = { goto151 = false })
     }
 }
 
@@ -350,17 +410,28 @@ private fun rememberReducedMotion(panel: Boolean): Boolean {
 }
 
 @Composable
-private fun ReaderPage(renderer: io.github.karlagathon.signumpdf.pdf.PageRenderer?, index: Int, geom: PageGeom, modifier: Modifier, filter: ColorFilter?, sharp: Float = 1f, fold: Float = 0f) {
+private fun ReaderPage(renderer: io.github.karlagathon.signumpdf.pdf.PageRenderer?, index: Int, geom: PageGeom, modifier: Modifier, filter: ColorFilter?, sharp: Float = 1f, fold: Float = 0f, crop: FloatArray? = null) {
     BoxWithConstraints(if (fold == 0f) modifier.background(Color.White) else modifier) {
-        // bounded: at most ~3000 px wide even when zoomed (memory)
+        // bounded: at most ~3000 px wide even when zoomed (memory); with "Bez margina" the whole page is rendered
+        // wider so the printed part fills the box
         val step = if (sharp >= 1.8f) 2f else if (sharp >= 1.3f) 1.5f else 1f
-        val wPx = (with(LocalDensity.current) { maxWidth.toPx() } * step).roundToInt().coerceIn(200, 3000)
+        val cropW = crop?.let { (it[2] - it[0]).coerceAtLeast(.05f) } ?: 1f
+        val wPx = (with(LocalDensity.current) { maxWidth.toPx() } * step / cropW).roundToInt().coerceIn(200, 3000)
         var bmp by remember(renderer, index, wPx) { mutableStateOf(renderer?.cachedClosest(index, wPx)) }
         LaunchedEffect(renderer, index, wPx) {
             renderer?.render(index, wPx, (wPx * geom.height / geom.width.coerceAtLeast(1f)).roundToInt())?.let { bmp = it }
         }
         bmp?.let { bitmap ->
-            if (fold == 0f) {
+            if (crop != null && fold == 0f) {
+                val img = remember(bitmap) { bitmap.asImageBitmap() }
+                androidx.compose.foundation.Canvas(Modifier.fillMaxSize()) {
+                    val sx = (crop[0] * img.width).roundToInt(); val sy = (crop[1] * img.height).roundToInt()
+                    val sw = ((crop[2] - crop[0]) * img.width).roundToInt().coerceAtLeast(1)
+                    val sh = ((crop[3] - crop[1]) * img.height).roundToInt().coerceAtLeast(1)
+                    drawImage(img, androidx.compose.ui.unit.IntOffset(sx, sy), androidx.compose.ui.unit.IntSize(sw, sh),
+                        dstSize = androidx.compose.ui.unit.IntSize(size.width.roundToInt(), size.height.roundToInt()), colorFilter = filter)
+                }
+            } else if (fold == 0f) {
                 Image(bitmap.asImageBitmap(), null, Modifier.fillMaxSize(), contentScale = ContentScale.Fit, colorFilter = filter)
             } else {
                 val paint = remember(filter) {
@@ -417,10 +488,13 @@ object ReaderPrefs {
     private val sp get() = App.appCtx.getSharedPreferences("reader", android.content.Context.MODE_PRIVATE)
     fun layout(doc: String): ReaderLayout = runCatching { ReaderLayout.valueOf(sp.getString("l_" + doc.hashCode(), null) ?: "VERTICAL") }.getOrDefault(ReaderLayout.VERTICAL)
     fun setLayout(doc: String, l: ReaderLayout) { sp.edit().putString("l_" + doc.hashCode(), l.name).apply() }
-    fun scale(doc: String): ReaderScale = runCatching {
-        ReaderScale.valueOf(sp.getString("scale_" + doc.hashCode(), null) ?: "AUTO")
-    }.getOrDefault(ReaderScale.AUTO)
-    fun setScale(doc: String, scale: ReaderScale) { sp.edit().putString("scale_" + doc.hashCode(), scale.name).apply() }
+    fun scale(doc: String, landscape: Boolean = false): ReaderScale = runCatching {
+        val fallback = if (landscape) "MARGINLESS" else "AUTO"
+        ReaderScale.valueOf(sp.getString((if (landscape) "scaleL_" else "scale_") + doc.hashCode(), null) ?: fallback)
+    }.getOrDefault(if (landscape) ReaderScale.MARGINLESS else ReaderScale.AUTO)
+    fun setScale(doc: String, scale: ReaderScale, landscape: Boolean = false) {
+        sp.edit().putString((if (landscape) "scaleL_" else "scale_") + doc.hashCode(), scale.name).apply()
+    }
     fun tone(): ReaderTone = runCatching { ReaderTone.valueOf(sp.getString("tone", null) ?: "ORIGINAL") }.getOrDefault(ReaderTone.ORIGINAL)
     fun setTone(t: ReaderTone) { sp.edit().putString("tone", t.name).apply() }
     fun brightness(): Float = sp.getFloat("light", 1f)

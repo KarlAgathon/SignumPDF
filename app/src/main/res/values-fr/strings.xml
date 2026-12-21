@@ -2450,4 +2450,9 @@
     <string name="d150_look_size">Taille</string>
     <string name="d150_look_paper">Fond</string>
     <string name="d150_smart">Intelligent</string>
+    <string name="d151_marginless">Sans marges</string>
+    <string name="d151_resumed">Reprise à la page %1$d</string>
+    <string name="d151_continue">Reprendre la lecture</string>
+    <string name="d151_continue_btn">Reprendre</string>
+    <string name="d151_page_of">page %1$d sur %2$d</string>
 </resources>

@@ -2450,4 +2450,9 @@
     <string name="d150_look_size">Величина</string>
     <string name="d150_look_paper">Подлога</string>
     <string name="d150_smart">Паметно</string>
+    <string name="d151_marginless">Без маргина</string>
+    <string name="d151_resumed">Настављено са стр. %1$d</string>
+    <string name="d151_continue">Настави читање</string>
+    <string name="d151_continue_btn">Настави</string>
+    <string name="d151_page_of">стр. %1$d од %2$d</string>
 </resources>
