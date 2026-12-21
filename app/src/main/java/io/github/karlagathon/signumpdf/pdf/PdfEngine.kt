@@ -778,7 +778,11 @@ object PdfEngine {
                 }
                 if (t is com.tom_roush.pdfbox.contentstream.operator.Operator && t.name == "BDC" && kept.size >= 2) {
                     val tag = kept[kept.size - 2]; val props = kept[kept.size - 1]
-                    val id = (props as? com.tom_roush.pdfbox.cos.COSDictionary)?.getString(COSName.getPDFName("Id"))
+                    // 1.4.6 item 2: PDFBox writes the property list as a named resource (/SignumObj /Prop0 BDC), not inline —
+                    // the id has to be looked up in the page's /Properties, or no object was ever found again
+                    val dict = (props as? com.tom_roush.pdfbox.cos.COSDictionary)
+                        ?: (props as? COSName)?.let { n -> runCatching { page.resources?.getProperties(n)?.cosObject }.getOrNull() }
+                    val id = dict?.getString(COSName.getPDFName("Id"))
                     if (tag == SIGNUM_OBJ && id != null && id in stored) {
                         kept.removeAt(kept.size - 1); kept.removeAt(kept.size - 1)
                         lifted += id; skip = 1

@@ -52,8 +52,9 @@ internal object ReportParse {
         return out
     }
 
-    fun value(report: String, key: String): String? = report.lineSequence().map { it.trim() }
-        .firstOrNull { it.startsWith("$key=") }?.substringAfter('=')?.substringBefore(';')?.trim()?.takeIf { it.isNotEmpty() && it != "N/A" }
+    /** "key=value" anywhere in a line, also after "; " (e.g. "coverage=DAY; recorded_sessions=41") */
+    fun value(report: String, key: String): String? = report.lineSequence().flatMap { it.split(';').asSequence() }.map { it.trim() }
+        .firstOrNull { it.startsWith("$key=") }?.substringAfter('=')?.trim()?.takeIf { it.isNotEmpty() && it != "N/A" }
 }
 
 @Composable
