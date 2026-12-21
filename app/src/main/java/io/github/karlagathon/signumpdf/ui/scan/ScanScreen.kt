@@ -2008,8 +2008,7 @@ fun ScanScreen() {
         if (pick149) PickPages149(pages.size, picked149, { i -> pageThumb(pages[i]) },
             onDone = { picked149 = it; scope149 = Scope149.PICKED; pick149 = false }, onCancel = { pick149 = false })
         if (editor149) ScanToolsEditor149(toolLabels) { editor149 = false }
-    } else
-    Column(Modifier.fillMaxSize().background(colors.background).windowInsetsPadding(WindowInsets.navigationBars).testTag("scan_preview")) {
+    } else Column(Modifier.fillMaxSize().background(colors.background).windowInsetsPadding(WindowInsets.navigationBars).testTag("scan_preview")) {
         SignumTopBar(stringResource(R.string.scan_preview_header), onBack = { exit() }) {
             if (page != null) {
                 Text(stringResource(R.string.scan_page_counter, selected + 1, pages.size), color = colors.text)
