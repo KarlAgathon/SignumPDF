@@ -17,8 +17,9 @@ class Release151Test {
         val px = IntArray(w * h) { 0xFFFFFFFF.toInt() }
         for (y in 30 until 110) for (x in 20 until 80) px[y * w + x] = 0xFF202020.toInt()
         val b = contentBounds151(px, w, h)!!
-        assertTrue(b[0] in .17f...2f); assertTrue(b[2] in .8f...83f)
-        assertTrue(b[1] in .19f...22f); assertTrue(b[3] in .78f...8f)
+        fun near(v: Float, lo: Float, hi: Float) = assertTrue("$v not in $lo..$hi", v >= lo && v <= hi)
+        near(b[0], .17f, .2f); near(b[2], .8f, .83f)
+        near(b[1], .19f, .22f); near(b[3], .78f, .8f)
         assertNull(contentBounds151(IntArray(w * h) { 0xFFFFFFFF.toInt() }, w, h))
     }
 
