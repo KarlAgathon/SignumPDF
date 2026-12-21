@@ -988,34 +988,14 @@ fun WorkspaceDialogs(st: WsState, a: DocActions, list: LazyListState, scope: Cor
             }
         }
 
-        // 1.4.5 item 24: number pad opens at once, a wrong number is shown red (1–N), plus a slider and First / Last
+        // 1.5.0 (owner 21.12.2026, mockup "Idi na stranicu"): the go-to-page bottom sheet
         Dlg.GoTo -> {
             val total = s.geoms.size
-            var n by remember { mutableStateOf("") }
-            var slide by remember { mutableStateOf((list.firstVisibleItemIndex + 1).toFloat()) }
-            val p = n.toIntOrNull()
-            val bad = n.isNotEmpty() && (p == null || p < 1 || p > total)
             fun go(page: Int) { st.dialog = null; scope.launch { list.scrollToItem((page - 1).coerceIn(0, (total - 1).coerceAtLeast(0))) } }
-            val focus = remember { androidx.compose.ui.focus.FocusRequester() }
-            LaunchedEffect(Unit) { runCatching { focus.requestFocus() } }
-            SignumDialog(stringResource(R.string.go_to_page), dismiss, stringResource(R.string.g145_go), {
-                if (p == null || bad) App.toast(App.str(R.string.bad_page)) else go(p)
-            }, confirmEnabled = p != null && !bad) {
-                STextField(n, { n = it.filter { ch -> ch.isDigit() }.take(6) }, stringResource(R.string.page_of, total),
-                    Modifier.fillMaxWidth().focusRequester(focus).testTag("goto_number"), isError = bad,
-                    keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(keyboardType = androidx.compose.ui.text.input.KeyboardType.Number,
-                        imeAction = androidx.compose.ui.text.input.ImeAction.Go),
-                    supportingText = if (bad) { { Text("1–$total", color = Color(0xFFE5484D)) } } else null)
-                if (total > 1) {
-                    Text(stringResource(R.string.page_of, total).let { "${slide.toInt()} / $total" }, color = c.text, modifier = Modifier.padding(top = 10.dp))
-                    androidx.compose.material3.Slider(slide, { slide = it }, valueRange = 1f..total.toFloat(),
-                        onValueChangeFinished = { n = slide.toInt().toString() }, modifier = Modifier.testTag("goto_slider"))
-                    androidx.compose.foundation.layout.Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        SButton(stringResource(R.string.g145_first), { go(1) }, Modifier.weight(1f))
-                        SButton(stringResource(R.string.g145_last), { go(total) }, Modifier.weight(1f))
-                    }
-                }
-            }
+            GoToSheet150(list.firstVisibleItemIndex + 1, total, thumb = { i, m ->
+                s.geoms.getOrNull(i)?.let { g -> io.github.karlagathon.signumpdf.ui.tools.PageThumb(s.renderer, i, g, 220,
+                    m.then(Modifier.aspectRatio((g.width / g.height).coerceIn(.3f, 3f)))) }
+            }, onGo = { go(it) }, onOverview = { st.dialog = Dlg.Thumbs }, onBookmarks = { st.dialog = null; a.showOutline() }, onDismiss = dismiss)
         }
 
         // next update: Smart Save — Save changes (original) or Save as new copy

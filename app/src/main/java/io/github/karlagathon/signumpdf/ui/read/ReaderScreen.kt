@@ -197,51 +197,15 @@ fun ReaderScreen(sessionId: String) {
                 Icon(Icons.Outlined.AutoStories, stringResource(R.string.reader_settings), tint = if (panel) c.accent else c.text)
             }
         }
-        if (bars && panel) Column(Modifier.fillMaxWidth().weight(.75f, fill = false)
-            .background(c.surface).verticalScroll(rememberScrollState()).padding(12.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text(stringResource(R.string.reader_scale), color = c.text2)
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                listOf(ReaderScale.AUTO to R.string.scan_filter_auto, ReaderScale.WIDTH to R.string.reader_fit_width,
-                    ReaderScale.PAGE to R.string.reader_full_page).forEach { (mode, label) ->
-                    SButton(stringResource(label), { scale = mode; ReaderPrefs.setScale(key, mode) },
-                        Modifier.weight(1f).testTag("reader_scale_" + mode.name.lowercase()), selected = scale == mode)
-                }
-            }
-            if (layout != ReaderLayout.VERTICAL && scale != ReaderScale.PAGE) {
-                Text(stringResource(R.string.reader_pager_fits), color = c.text2, style = MaterialTheme.typography.bodySmall)
-            }
-            Text(stringResource(R.string.reader_navigation), color = c.text2)
-            // 1.2.6: layouts as 2 x 2 tiles with icons, colours as swatches, a compact brightness slider
-            listOf(ReaderLayout.VERTICAL to R.string.reader_vertical, ReaderLayout.SWIPE to R.string.reader_swipe,
-                ReaderLayout.DOUBLE to R.string.reader_double, ReaderLayout.FLIP to R.string.reader_flip).chunked(2).forEach { row ->
-                Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.fillMaxWidth()) {
-                    row.forEach { (l, label) ->
-                        SButton(stringResource(label), { layout = l; ReaderPrefs.setLayout(key, l) }, Modifier.weight(1f).testTag("reader_layout_" + l.name.lowercase()),
-                            selected = layout == l, icon = when (l) {
-                                ReaderLayout.VERTICAL -> Icons.Outlined.ViewAgenda; ReaderLayout.SWIPE -> Icons.Outlined.ViewCarousel
-                                ReaderLayout.DOUBLE -> Icons.Outlined.AutoStories; ReaderLayout.FLIP -> Icons.AutoMirrored.Outlined.MenuBook })
-                    }
-                }
-            }
-            if (layout == ReaderLayout.FLIP && reduceMotion) {
-                Text(stringResource(R.string.reader_flip_reduced_motion), color = c.text2,
-                    style = MaterialTheme.typography.bodySmall)
-            }
-            Row(horizontalArrangement = Arrangement.spacedBy(14.dp), modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                listOf(Triple(ReaderTone.ORIGINAL, R.string.reader_original, Color.White), Triple(ReaderTone.SEPIA, R.string.reader_sepia, Color(0xFFE9D9B8)),
-                    Triple(ReaderTone.NIGHT, R.string.reader_night, Color(0xFF1C1C1C))).forEach { (t, label, swatch) ->
-                    Column(Modifier.clip(RoundedCornerShape(10.dp)).clickable { tone = t; ReaderPrefs.setTone(t) }
-                        .semantics { selected = tone == t }.padding(6.dp).testTag("reader_tone_" + t.name.lowercase()),
-                        horizontalAlignment = Alignment.CenterHorizontally) {
-                        Box(Modifier.size(36.dp).clip(androidx.compose.foundation.shape.CircleShape).background(swatch)
-                            .border(if (tone == t) 3.dp else 1.dp, if (tone == t) c.accent else c.separator, androidx.compose.foundation.shape.CircleShape))
-                        Text(stringResource(label), color = if (tone == t) c.accent else c.text, style = MaterialTheme.typography.labelMedium)
-                    }
-                }
-                Icon(Icons.Outlined.WbSunny, stringResource(R.string.reader_brightness), tint = c.text, modifier = Modifier.padding(start = 6.dp))
-                Slider(light, { light = it; ReaderPrefs.setBrightness(it) }, valueRange = 0.05f..1f, modifier = Modifier.weight(1f).testTag("reader_brightness"),
-                    colors = io.github.karlagathon.signumpdf.ui.workspace.sliderColors())
+        // 1.5.0 (owner 21.12.2026, mockup "Izgled čitanja"): the layout panel is a bottom sheet with drawn cards
+        if (bars && panel) androidx.compose.ui.window.Dialog({ panel = false },
+            androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
+            Box(Modifier.fillMaxSize().background(Color(0x40000000)).clickable(
+                interactionSource = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }, indication = null) { panel = false }) {
+                ReaderLookSheet150(layout, scale, tone, light,
+                    onLayout = { layout = it; ReaderPrefs.setLayout(key, it) }, onScale = { scale = it; ReaderPrefs.setScale(key, it) },
+                    onTone = { tone = it; ReaderPrefs.setTone(it) }, onLight = { light = it; ReaderPrefs.setBrightness(it) },
+                    onHide = { panel = false }, modifier = Modifier.align(Alignment.BottomCenter))
             }
         }
         BoxWithConstraints(Modifier.weight(1f).fillMaxWidth().clipToBounds()) {

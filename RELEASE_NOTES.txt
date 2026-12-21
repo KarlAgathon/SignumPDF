@@ -1,3 +1,15 @@
+SIGNUM PDF 1.5.0 • build 137
+
+- [CHANGED] One picture, then the scan preview. "Continue" opens "Continue scanning": Document, ID card, Passport, Whiteboard or Book as five big cards, the switch "Several pages in a row" (remembered) and a gold "Open camera".
+- [NEW] Camera: the kind wheel (chosen kind big and gold in the middle, swipe left / right, it never ends) with new drawn icons; one row of equal round buttons Pages · Capture · Done, both with the page count; Done stops at any time.
+- [CHANGED] Camera top bar: X, "Kind · page N", ⋮ and flash. Automatic capture, shutter sound, the guide and the gallery are in ⋮.
+- [NEW] ID card and passport guide: steps "1 Front — 2 Back" (passport "1 Photo page — 2 Others"), four rounded corners that turn gold when the card sits right, gold arrows when the card is too small, "Capture manually" after 10 seconds. Card detection and processing are unchanged. The guide can be turned off in ⋮.
+- [CHANGED] The page outline in the camera is gold when it is confirmed (was green).
+- [NEW] Go to page: a bottom sheet with a big page number and a picture of the target page, −10 / −1 / +1 / +10, a thick gold slider, First · Last · Page overview · Bookmarks and a gold "Go to page N".
+- [NEW] Reading layout as a bottom sheet with drawn cards: Way of reading, Size (Smart · Width · Whole page), Background, Brightness; "Hide" or swipe down.
+- [CHANGED] Smart Read: the buttons are gold only and scroll left / right, nothing is cut off.
+- [FIXED] Select all highlights the typed text; lists in the text row (• 1. 1) a) A. I.).
+
 SIGNUM PDF 1.4.9 • build 136
 
 - [NEW] Scan preview, new and simpler: the page, big page thumbnails (5 at a time, swipe for more), big tools (5 at a time, swipe for more) and three gold buttons Share · Save as · Continue. A tool opens its own options in the same place; Back returns.

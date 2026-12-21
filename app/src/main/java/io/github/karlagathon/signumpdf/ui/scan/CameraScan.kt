@@ -60,6 +60,7 @@ import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.Flip
 import androidx.compose.material.icons.outlined.FlashOff
 import androidx.compose.material.icons.outlined.FlashAuto
+import androidx.compose.material.icons.outlined.MoreVert
 import androidx.compose.material.icons.outlined.FlashOn
 import androidx.compose.material.icons.outlined.PhotoLibrary
 import androidx.compose.material3.Icon
@@ -263,6 +264,10 @@ internal fun CameraScan(
     // 1.3.7 beta (Master 26, item 11 / P0-B): white outline + blue dots = candidate (quality checks running);
     // green outline + green dots = confirmed — in Auto the capture request is issued in the same transition
     var confirmed by remember { mutableStateOf(false) }
+    var guide150 by remember { mutableStateOf(Prefs.scanGuide150) }
+    var idWaitTick by remember { mutableIntStateOf(0) }
+    LaunchedEffect(kind, pages, cardBack) { idWaitTick = 0; while (kind.idDocument) { kotlinx.coroutines.delay(1000); idWaitTick++ } }
+    val manual150 = kind.idDocument && idWaitTick >= 10 && !capturing && !finishing
     var readyAt by remember { mutableStateOf(0L) }
     DisposableEffect(owner) {
         val observer = androidx.lifecycle.LifecycleEventObserver { _, event ->
@@ -416,24 +421,34 @@ internal fun CameraScan(
             Row(Modifier.fillMaxWidth().windowInsetsPadding(WindowInsets.statusBars).height(56.dp).padding(horizontal = 6.dp), verticalAlignment = Alignment.CenterVertically) {
                 IconButton(onClick = { exitCamera() }, modifier = Modifier.size(52.dp)) { Icon(Icons.Outlined.Close, stringResource(R.string.close), tint = Color.White, modifier = Modifier.size(28.dp)) }
                 // 1.2.7: large system text — the title shrinks or ends with "…", a word is never split ("Strani-ca")
+                // 1.5.0 (owner 21.12.2026, "Kamera B"): a calm top bar — X, "Kind · str. N" in the middle, ⋮ and flash;
+                // Auto, sound, the guide and the gallery moved into ⋮
                 Text(when {
-                    cardBack -> stringResource(R.string.scan_card_turn)
+                    cardBack -> stringResource(R.string.d150_title_step, stringResource(kindLabel150(kind)), stringResource(R.string.d150_step_back))
                     capturedFlash != 0L -> stringResource(R.string.cam_captured_n, pages)
-                    pages > 0 -> stringResource(R.string.scan_page_n_cam, pages)
-                    else -> stringResource(R.string.nav_scan)
-                }, color = Color.White, fontSize = 15.sp,
+                    else -> stringResource(R.string.d150_title, stringResource(kindLabel150(kind)), pages + 1)
+                }, color = Color.White, fontSize = 17.sp, fontWeight = FontWeight.SemiBold, textAlign = androidx.compose.ui.text.style.TextAlign.Center,
                     maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
-                    modifier = Modifier.weight(1f).padding(start = 4.dp))
-                Row(Modifier.clickable { clearAutoPause(); auto = !auto; Prefs.scanAutoCapture = auto }.padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Icon(Icons.Outlined.AutoAwesome, null, tint = if (auto) c.accent else Color.White)
-                    Text(stringResource(if (auto) R.string.cam_auto_on else R.string.cam_auto_off), color = Color.White, fontSize = 13.sp, modifier = Modifier.padding(start = 6.dp),
-                        maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
-                }
-                // beta.27 (owner: "the camera sound cannot be turned off"): sound on/off right in the camera
+                    modifier = Modifier.weight(1f).padding(horizontal = 4.dp).testTag("cam_title150"))
+                var menu150 by remember { mutableStateOf(false) }
                 var soundOn by remember { mutableStateOf(Prefs.scanSound) }
-                IconButton(onClick = { soundOn = !soundOn; Prefs.scanSound = soundOn }, modifier = Modifier.testTag("cam_sound")) {
-                    Icon(if (soundOn) Icons.AutoMirrored.Outlined.VolumeUp else Icons.AutoMirrored.Outlined.VolumeOff,
-                        stringResource(R.string.scan_sound), tint = Color.White)
+                Box {
+                    IconButton(onClick = { menu150 = true }, modifier = Modifier.size(48.dp).testTag("cam_more150")) {
+                        Icon(Icons.Outlined.MoreVert, stringResource(R.string.more), tint = Color.White)
+                    }
+                    androidx.compose.material3.DropdownMenu(menu150, { menu150 = false }, containerColor = Color(0xFF1A1A1A)) {
+                        @Composable fun item(text: Int, on: Boolean, tag: String, click: () -> Unit) {
+                            androidx.compose.material3.DropdownMenuItem(text = { Text(stringResource(text), color = Color.White, fontSize = 16.sp) }, onClick = click,
+                                trailingIcon = { androidx.compose.material3.Switch(on, null, colors = androidx.compose.material3.SwitchDefaults.colors(
+                                    checkedThumbColor = Color.Black, checkedTrackColor = Gold150)) }, modifier = Modifier.testTag(tag))
+                        }
+                        item(R.string.d150_auto, auto, "cam_auto") { clearAutoPause(); auto = !auto; Prefs.scanAutoCapture = auto }
+                        item(R.string.scan_sound, soundOn, "cam_sound") { soundOn = !soundOn; Prefs.scanSound = soundOn }
+                        item(R.string.d150_guide, guide150, "cam_guide150") { guide150 = !guide150; Prefs.scanGuide150 = guide150 }
+                        androidx.compose.material3.DropdownMenuItem(text = { Text(stringResource(R.string.gallery), color = Color.White, fontSize = 16.sp) },
+                            leadingIcon = { Icon(Icons.Outlined.PhotoLibrary, null, tint = Gold150) }, enabled = !cardBack && !capturing && !finishing,
+                            onClick = { menu150 = false; onGallery() })
+                    }
                 }
                 IconButton(enabled = boundCamera?.cameraInfo?.hasFlashUnit() == true, onClick = {
                     flashMode = (flashMode + 1) % 3
@@ -883,7 +898,12 @@ internal fun CameraScan(
                             clipPath(hole, androidx.compose.ui.graphics.ClipOp.Difference) {
                                 drawRect(Color.Black.copy(alpha = dim))
                             }
-                            drawRoundRect(Color.White.copy(alpha = if (quad == null) 0.95f else 0.45f), Offset(l, t), androidx.compose.ui.geometry.Size(r - l, b - t), radius,
+                            // 1.5.0 (owner 21.12.2026, "Lična vodič"): four rounded corners, gold once the card sits right;
+                            // the dashed frame stays when the guide is turned off in ⋮
+                            if (guide150) {
+                                guideCorners150(l, t, r, b, if (quad != null && confirmed) Gold150 else Color.White)
+                                if (quad != null && cardTooSmall && !capturing) closerArrows150(l, t, r, b)
+                            } else drawRoundRect(Color.White.copy(alpha = if (quad == null) 0.95f else 0.45f), Offset(l, t), androidx.compose.ui.geometry.Size(r - l, b - t), radius,
                                 style = Stroke(2.5.dp.toPx(), pathEffect = androidx.compose.ui.graphics.PathEffect.dashPathEffect(floatArrayOf(18f, 12f))))
                             // beta.26 (mockup 1.7 passport): an open booklet — the upper page faintly above the fold, the
                             // data page in the guide with the place of the photo, so it is clear which page goes where
@@ -907,7 +927,7 @@ internal fun CameraScan(
                         val outline = Path().apply { moveTo(pts[0].x, pts[0].y); for (i in 1..3) lineTo(pts[i].x, pts[i].y); close() }
                         // 1.3.7 beta: thin white outline + blue dots while checking; green outline + green dots when
                         // confirmed (no white line under the green one); thin white rings; no glow, no pulse
-                        val green = Color(0xFF22C55E); val blue = Color(0xFF2196F3)
+                        val green = Gold150; val blue = Color(0xFF2196F3)   // 1.5.0: confirmed = gold (gold / black / white)
                         val ok = confirmed
                         drawPath(outline, if (ok) green else Color.White.copy(alpha = 0.9f), style = Stroke((if (ok) 1.8f else 1.5f).dp.toPx()))
                         val dot = 4.dp.toPx(); val ring = 1.dp.toPx()
@@ -941,8 +961,10 @@ internal fun CameraScan(
                 }
                 val hintText = (if (hint == R.string.scan_already_scanned) stringResource(hint, duplicatePage) else stringResource(hint)) +
                     (if (burstShot > 0) "  " + "●".repeat(burstShot) + "○".repeat((BURST - burstShot).coerceAtLeast(0)) else "")
+                val steps150 = guide150 && kind.idDocument
+                if (steps150) StepChips150(kind, cardBack, Modifier.align(Alignment.TopCenter).padding(top = 12.dp))
                 Row(
-                    Modifier.align(if (kind.idDocument) Alignment.TopCenter else Alignment.BottomCenter).padding(top = if (kind.idDocument) 14.dp else 0.dp, start = 16.dp, end = 16.dp, bottom = 10.dp)
+                    Modifier.align(if (kind.idDocument && !steps150) Alignment.TopCenter else Alignment.BottomCenter).padding(top = if (kind.idDocument && !steps150) 14.dp else 0.dp, start = 16.dp, end = 16.dp, bottom = if (manual150) 78.dp else 10.dp)
                         .background(Color(0xB0000000), RoundedCornerShape(22.dp)).padding(horizontal = 20.dp, vertical = 12.dp).testTag("cam_hint"),
                     verticalAlignment = Alignment.CenterVertically) {
                     if (hint == R.string.scan_card_turn) Icon(Icons.Outlined.Flip, null, tint = c.accent,
@@ -956,37 +978,13 @@ internal fun CameraScan(
                 // 1.2.7: an ID card without a back side to scan
                 if (cardBack && !capturing) io.github.karlagathon.signumpdf.ui.components.SButton(stringResource(R.string.scan_card_skip_back), onSkipBack,
                     Modifier.align(Alignment.BottomCenter).padding(bottom = 18.dp).testTag("cam_skip_back"))
+                // 1.5.0: an ID card or passport the camera has not taken after 10 s — "Snimi ručno", nobody stays stuck
+                else if (manual150) io.github.karlagathon.signumpdf.ui.components.SButton(stringResource(R.string.d150_manual), { shoot(true) },
+                    Modifier.align(Alignment.BottomCenter).padding(bottom = 18.dp).testTag("cam_manual150"))
             }
     }
     val kindChoices = listOf(ScanKind.WHITEBOARD to R.string.scan_kind_whiteboard, ScanKind.BOOK to R.string.scan_kind_book, ScanKind.DOCUMENT to R.string.scan_kind_doc,
                     ScanKind.CARD to R.string.scan_kind_card, ScanKind.PASSPORT to R.string.scan_kind_passport, ScanKind.BUSINESS to R.string.scan_kind_business)
-    val kindItem: @Composable (ScanKind, Int) -> Unit = { k, l ->
-                    Text(stringResource(l), color = if (k == kind) c.accent else Color.White, fontSize = 16.sp, fontWeight = if (k == kind) FontWeight.SemiBold else FontWeight.Normal,
-                        modifier = Modifier.clickable(role = Role.Button, enabled = !cardBack && !capturing && !finishing) { if (k != kind) clearAutoPause(); onKind(k) }.sizeIn(minWidth = 48.dp, minHeight = 48.dp).wrapContentSize().padding(4.dp))
-    }
-    val galleryButton: @Composable () -> Unit = {
-        // beta.20 (owner 14.12.2026): bottom left shows how many pages are taken — a page stack with the number,
-        // it pops a little on every new page; next to it the gallery import
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            if (pages > 0) {
-                val pop = remember { androidx.compose.animation.core.Animatable(1f) }
-                LaunchedEffect(pages) { pop.snapTo(1.25f); pop.animateTo(1f, androidx.compose.animation.core.spring(dampingRatio = .45f)) }
-                val countLabel = stringResource(R.string.scan_pages_taken, pages)
-                // beta.22 (owner): tapping the stack opens the scanned pages (preview, share, save, scan more)
-                Box(Modifier.size(width = 44.dp, height = 56.dp).graphicsLayer { scaleX = pop.value; scaleY = pop.value }
-                    .clickable(enabled = !capturing && !finishing, role = Role.Button) { finish() }
-                    .semantics { contentDescription = countLabel }.testTag("scan_page_count")) {
-                    Box(Modifier.offset(6.dp, 0.dp).size(36.dp, 48.dp).clip(RoundedCornerShape(5.dp)).background(Color(0xFF8E8E93)))
-                    Box(Modifier.offset(0.dp, 6.dp).size(36.dp, 48.dp).clip(RoundedCornerShape(5.dp)).background(Color.White)
-                        .border(1.dp, Color(0xFFC6A66B), RoundedCornerShape(5.dp)), contentAlignment = Alignment.Center) {
-                        Text(pages.toString(), color = Color(0xFF15120C), fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,
-                            fontSize = 20.sp)
-                    }
-                }
-            }
-            IconButton(onClick = onGallery, enabled = !cardBack && !capturing && !finishing) { Icon(Icons.Outlined.PhotoLibrary, stringResource(R.string.gallery), tint = Color.White, modifier = Modifier.size(if (pages > 0) 26.dp else 30.dp)) }
-        }
-    }
     val shutterButton: @Composable () -> Unit = {
                 // shutter with the "steady" progress ring for auto capture
                 val shutterLabel = stringResource(R.string.nav_scan)
@@ -999,24 +997,15 @@ internal fun CameraScan(
                     Icon(Icons.Outlined.PhotoCamera, null, tint = c.accent, modifier = Modifier.size(32.dp))
                 }
     }
-    val doneButton: @Composable () -> Unit = {
-                Box(Modifier.heightIn(min = 56.dp).widthIn(min = 56.dp, max = 112.dp).clickable(enabled = pages > 0 || capturing) { finish() }
-                    .border(1.dp, Color.White, RoundedCornerShape(6.dp)).padding(horizontal = 6.dp).testTag("cam_pages"), contentAlignment = Alignment.Center) {
-                    io.github.karlagathon.signumpdf.ui.components.AdaptiveLabel(stringResource(R.string.done), Color.White, maxSp = 13f, minSp = 9f)
-                }
-    }
     Box(Modifier.fillMaxSize().background(Color.Black).testTag("cameraScan")) {
         if (!landscape) Column(Modifier.fillMaxSize()) {
             topBar()
             previewArea(Modifier.weight(1f).fillMaxWidth())
-            // modes
-            Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(vertical = 10.dp, horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(22.dp)) {
-                kindChoices.forEach { (k, l) -> kindItem(k, l) }
-            }
-            Row(Modifier.fillMaxWidth().windowInsetsPadding(WindowInsets.navigationBars).padding(horizontal = 24.dp, vertical = 14.dp),
-                verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
-                galleryButton(); shutterButton(); doneButton()
-            }
+            // 1.5.0 (owner 21.12.2026, "Kamera B"): the kind wheel and one row of equal round buttons, close to the bottom
+            KindWheel150(kind, !cardBack && !capturing && !finishing) { k -> if (k != kind) clearAutoPause(); onKind(k) }
+            CamBottom150(pages, steady, auto, shutterEnabled = capture.value != null && !capturing && !finishing,
+                sideEnabled = !cardBack && !capturing && !finishing, doneEnabled = pages > 0 || capturing,
+                onPages = { finish() }, onGallery = onGallery, onShoot = { shoot(true) }, onDone = { finish() })
         } else Row(Modifier.fillMaxSize()) {
             Column(Modifier.weight(1f).fillMaxHeight()) {
                 topBar()

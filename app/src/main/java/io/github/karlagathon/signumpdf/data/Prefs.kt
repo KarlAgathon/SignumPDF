@@ -305,6 +305,14 @@ object Prefs {
     var scanAutoCapture: Boolean
         get() = sp.getBoolean("scan_autocap", true)
         set(v) { sp.edit().putBoolean("scan_autocap", v).apply() }
+    /** 1.5.0 (owner 21.12.2026): "Više stranica zaredom" — off = one picture, then the scan preview */
+    var scanContinuous150: Boolean
+        get() = sp.getBoolean("scan_continuous150", false)
+        set(v) { sp.edit().putBoolean("scan_continuous150", v).apply() }
+    /** 1.5.0: the ID card / passport guide (steps, gold corners, arrows); can be turned off in the camera's ⋮ */
+    var scanGuide150: Boolean
+        get() = sp.getBoolean("scan_guide150", true)
+        set(v) { sp.edit().putBoolean("scan_guide150", v).apply() }
     /** next update: "Easy view" (larger text and buttons, stronger contrast); observable so the UI switches at once */
     var easyView by mutableStateOf(false)
         private set

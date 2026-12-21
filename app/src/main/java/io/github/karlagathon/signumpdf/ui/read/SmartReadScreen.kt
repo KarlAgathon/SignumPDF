@@ -10,6 +10,7 @@ import androidx.compose.material.icons.outlined.TextFields
 import androidx.compose.material.icons.outlined.Lightbulb
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.horizontalScroll
 import android.content.Intent
 import android.speech.tts.TextToSpeech
 import android.speech.tts.UtteranceProgressListener
@@ -363,8 +364,8 @@ fun SmartReadScreen(sessionId: String, autoPlay: Boolean = false) {
                     if (pos >= 0) scope.launch { list.scrollToItem(pos) }
                 }, valueRange = 0f..(pages - 1).toFloat(), colors = sliderColors(), modifier = Modifier.weight(1f))
             }
-            Row(Modifier.fillMaxWidth().then(if (landscape) Modifier.height(58.dp) else Modifier), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                Box(Modifier.weight(1f)) {
+            Row(Modifier.fillMaxWidth().horizontalScroll(androidx.compose.foundation.rememberScrollState()).then(if (landscape) Modifier.height(58.dp) else Modifier), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                Box(Modifier.width(80.dp)) {
                     io.github.karlagathon.signumpdf.ui.components.V2Action(Icons.AutoMirrored.Outlined.List, stringResource(R.string.sections),
                         io.github.karlagathon.signumpdf.ui.components.V2.Gold, Modifier.fillMaxWidth()) { sectionMenu = true }
                 val bl = blocks.orEmpty()
@@ -388,15 +389,15 @@ fun SmartReadScreen(sessionId: String, autoPlay: Boolean = false) {
                 }
                 }
                 io.github.karlagathon.signumpdf.ui.components.V2Action(Icons.Outlined.Search, stringResource(R.string.search),
-                    io.github.karlagathon.signumpdf.ui.components.V2.Blue, Modifier.weight(1f)) { searching = !searching }
+                    io.github.karlagathon.signumpdf.ui.components.V2.Gold, Modifier.width(80.dp)) { searching = !searching }
                 io.github.karlagathon.signumpdf.ui.components.V2Action(if (speaking) Icons.Outlined.Pause else Icons.Outlined.PlayArrow, stringResource(R.string.read_aloud),
-                    io.github.karlagathon.signumpdf.ui.components.V2.Green, Modifier.weight(1f)) { toggleSpeech() }
+                    io.github.karlagathon.signumpdf.ui.components.V2.Gold, Modifier.width(80.dp)) { toggleSpeech() }
                 io.github.karlagathon.signumpdf.ui.components.V2Action(Icons.Outlined.Translate, stringResource(R.string.translate),
-                    io.github.karlagathon.signumpdf.ui.components.V2.Purple, Modifier.weight(1f)) { App.replace(Screen.Workspace(s.id, WsMode.VIEW, StartAction.TRANSLATE)) }
+                    io.github.karlagathon.signumpdf.ui.components.V2.Gold, Modifier.width(80.dp)) { App.replace(Screen.Workspace(s.id, WsMode.VIEW, StartAction.TRANSLATE)) }
                 io.github.karlagathon.signumpdf.ui.components.V2Action(Icons.Outlined.FormatSize, stringResource(R.string.sr_look),
-                    io.github.karlagathon.signumpdf.ui.components.V2.Orange, Modifier.weight(1f)) { panel = !panel }
+                    io.github.karlagathon.signumpdf.ui.components.V2.Gold, Modifier.width(80.dp)) { panel = !panel }
                 io.github.karlagathon.signumpdf.ui.components.V2Action(Icons.Outlined.Fullscreen, stringResource(R.string.sr_hide),
-                    io.github.karlagathon.signumpdf.ui.components.V2.Gray, Modifier.weight(1f)) { bars = false; panel = false }
+                    io.github.karlagathon.signumpdf.ui.components.V2.Gold, Modifier.width(80.dp)) { bars = false; panel = false }
             }
         }
     }
