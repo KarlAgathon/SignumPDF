@@ -1,5 +1,7 @@
 package io.github.karlagathon.signumpdf.ui.workspace
 
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -84,7 +86,9 @@ internal fun MovePad(
     Column(Modifier.width(190.dp).clip(RoundedCornerShape(22.dp))
         .background(Brush.verticalGradient(listOf(c.surface2, c.surface))).border(1.5.dp, V2.Gold.copy(alpha = .7f), RoundedCornerShape(22.dp))
         .padding(10.dp).testTag("move_pad"), horizontalAlignment = Alignment.CenterHorizontally) {
-        Row(Modifier.pointerInput(Unit) { detectDragGestures { change, d -> change.consume(); onDragPad(d) } }.testTag("move_pad_drag"),
+        // 1.4.6 item 9: the pad is dragged by its holder (ScaledPad144) in screen pixels, from the title or any free
+        // part — a scaled-down title row was too small a target and its deltas were in the unscaled layer's units
+        Row(Modifier.fillMaxWidth().heightIn(min = 40.dp).testTag("move_pad_drag"),
             verticalAlignment = Alignment.CenterVertically) {
             Icon(Icons.Outlined.DragIndicator, null, tint = c.text2, modifier = Modifier.size(20.dp))
             Text("✥ " + stringResource(R.string.dp_move), color = V2.Gold, fontWeight = FontWeight.Bold, fontSize = 14.sp, modifier = Modifier.weight(1f))

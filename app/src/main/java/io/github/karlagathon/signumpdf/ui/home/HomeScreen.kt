@@ -154,6 +154,8 @@ fun HomeScreen() {
     var trashTarget by remember { mutableStateOf<RecentDoc?>(null) }
     var drafts by remember { mutableStateOf(Sessions.recoverable(ctx)) }
     var tab by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(0) }
+    // 1.4.6 item 3: "Open location" from Document info lands on Files
+    androidx.compose.runtime.LaunchedEffect(App.filesReveal) { if (App.filesReveal != null) tab = 2 }
     var toolQuery by rememberSaveable { mutableStateOf("") }
     // first start (and once after the update to 1.1.1): "Protect your Signum", then the permissions
     // next update: a short introduction on the very first start only (an update from an older version skips it)

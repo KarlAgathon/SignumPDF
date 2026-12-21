@@ -1,5 +1,6 @@
 package io.github.karlagathon.signumpdf.ui.workspace
 
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.material.icons.outlined.ContentPaste
 import androidx.compose.foundation.layout.offset
 import kotlin.math.roundToInt
@@ -113,10 +114,22 @@ internal fun BoxScope.WorkspaceFloatingPanels(st: WsState, maxH: Dp, h: PanelHoo
     } else if (padFor != null) {
         val density = androidx.compose.ui.platform.LocalDensity.current
         val screenW = androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp.dp
-        val padRoomX = with(density) { (screenW - 214.dp).coerceAtLeast(0.dp).toPx() }
-        val padRoomY = with(density) { (maxH - 400.dp).coerceAtLeast(0.dp).toPx() }
+        // 1.4.6 items 1 / 9 (owner 21.12.2026): the room is computed from the pad's REAL measured size (small or big),
+        // not from fixed 214 x 400 dp — so it reaches the top bar and every edge at any size
+        var padSize by remember { androidx.compose.runtime.mutableStateOf(androidx.compose.ui.unit.IntSize.Zero) }
+        val margin = with(density) { 24.dp.toPx() }
+        val padRoomX = (with(density) { screenW.toPx() } - padSize.width - margin).coerceAtLeast(0f)
+        val padRoomY = (with(density) { maxH.toPx() } - padSize.height - margin).coerceAtLeast(0f)
+        androidx.compose.runtime.LaunchedEffect(padSize, padRoomX, padRoomY) {
+            st.padOffset = androidx.compose.ui.geometry.Offset(st.padOffset.x.coerceIn(-padRoomX, 0f), st.padOffset.y.coerceIn(-padRoomY, 0f))
+        }
+        val dragPad: (androidx.compose.ui.geometry.Offset) -> Unit = { d ->
+            val n = st.padOffset + d
+            st.padOffset = androidx.compose.ui.geometry.Offset(n.x.coerceIn(-padRoomX, 0f), n.y.coerceIn(-padRoomY, 0f))
+        }
         Box(Modifier.align(Alignment.BottomEnd).padding(12.dp)
-        .offset { androidx.compose.ui.unit.IntOffset(st.padOffset.x.roundToInt(), st.padOffset.y.roundToInt()) }) {
+        .offset { androidx.compose.ui.unit.IntOffset(st.padOffset.x.roundToInt(), st.padOffset.y.roundToInt()) }
+        .onSizeChanged { padSize = it }) {
         val cur = st.live?.takeIf { it.id == selO?.id } ?: selO
         val start = st.padStart
         val ds = st.padDraftStart
@@ -125,7 +138,7 @@ internal fun BoxScope.WorkspaceFloatingPanels(st: WsState, maxH: Dp, h: PanelHoo
             else if (padFor == "draft" && draftNow != null && ds != null)
             ((draftNow.x - ds.second) / PageBounds.mmToPt(1f)) to ((draftNow.y - ds.third) / PageBounds.mmToPt(1f)) else 0f to 0f
         // 1.4.4: 70 % of the old size by default; its bottom-right corner resizes it (double tap = default, kept)
-        ScaledPad144 { MovePad(stepMm = st.precisionMm, onStepMm = { st.precisionMm = it }, offsetMm = off, rotate = padFor == "object",
+        ScaledPad144(onDrag = dragPad) { MovePad(stepMm = st.precisionMm, onStepMm = { st.precisionMm = it }, offsetMm = off, rotate = padFor == "object",
             onMove = { dx, dy ->
                 if (padFor == "draft") st.newTextDraft?.let { d -> s.geoms.getOrNull(d.page)?.let { g ->
                     val r = PageBounds.nudge(draftBox(d), dx, dy, g); st.newTextDraft = d.copy(x = r.left, y = r.top) } }
@@ -147,11 +160,7 @@ internal fun BoxScope.WorkspaceFloatingPanels(st: WsState, maxH: Dp, h: PanelHoo
                 else st.selectedOverlay()?.let { o -> s.geoms.getOrNull(o.page)?.let { g ->
                 val c = PageBounds.nudge(o, (g.width / 2 - o.cx) / PageBounds.mmToPt(1f), 0f, g); st.live = c; st.update(c) } } },
             onHide = { if (padFor == "field") st.padHidden = true else st.dock144 = null },
-            onDragPad = { d ->
-                // stays on screen: at most to the left edge / top, never past the bottom right home
-                val n = st.padOffset + d
-                st.padOffset = androidx.compose.ui.geometry.Offset(n.x.coerceIn(-padRoomX, 0f), n.y.coerceIn(-padRoomY, 0f))
-            }) }
+            onDragPad = dragPad) }
     }
     }
 }

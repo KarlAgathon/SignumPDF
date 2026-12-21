@@ -1,3 +1,16 @@
+SIGNUM PDF 1.4.6 • build 133
+
+- [NEW] Scanner: two new corner detectors from the Neural Engine lab run first — DocCornerNet LEAN finds the page live, FastViT SA24 crops it right after the shot. When they are not sure, the previous detectors take over. ID cards are not affected. Switch in Settings › Scanner.
+- [NEW] A tap on a scanned page selects only the thing under the finger (logo, stamp, signature) — never the whole page. When more than one thing is there, Signum asks what you mean.
+- [NEW] Edit text on a scan: only the selected part is read on the phone, you check and change it, and the new text replaces the old in the same place.
+- [FIXED] A signature you saved stays movable and editable — also after Share, Compress, Protect or page changes.
+- [NEW] Document info shows the exact place of the file and opens it in Files with the file highlighted.
+- [CHANGED] After saving a scan you go straight back to Home; the new file is first in Recents with a short "Saved · Open" bar.
+- [FIXED] The move pad can be dragged up to the top bar, also when it is made small.
+- [CHANGED] Files: gold, black and white buttons; "Process all" is now "Process" with its options right there.
+- [CHANGED] Updates: more space, and "What's new" opens over the whole screen with Export (detailed PDF or TXT).
+- [CHANGED] Diagnostics report preview with a summary and folded sections, in gold, black and white.
+
 SIGNUM PDF 1.4.5 • build 132
 
 - [NEW] Scan "Pages" screen: tick pages (or all) and apply filter, auto edges, rotate, brightness/contrast, reorder, delete, share or save – nothing ticked means the current page.

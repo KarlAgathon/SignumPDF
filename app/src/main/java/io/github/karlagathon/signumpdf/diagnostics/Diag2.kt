@@ -344,6 +344,13 @@ object Models {
         register(Entry("fairscan", "FairScan segmentation v1.2.0", Kind.NEURAL_MODEL, "document mask (live and final page detection)",
             "LiteRT (TensorFlow Lite)", asset = "models/fairscan-v1.2.0.tflite", source = "github.com/pynicolas/fairscan-segmentation-model",
             license = "see Settings › Licences", input = "RGB image, resized", output = "per-pixel document mask"))
+        // 1.4.6 item 7: the two ATLAS detectors run first; the others take over when they find nothing usable
+        register(Entry("lean", "DocCornerNet LEAN (scanic)", Kind.NEURAL_MODEL, "live corners, first in the chain (paper documents)",
+            "ONNX Runtime 1.22", asset = "models/doccornernet_lean.onnx", source = "github.com/marquaye/scanic", license = "MIT",
+            input = "224x224 RGB, ImageNet mean/std, NHWC", output = "4 corners + score", quantization = "float32"))
+        register(Entry("sa24", "DocAligner FastViT-SA24", Kind.NEURAL_MODEL, "corners right after capture, first in the chain (paper documents)",
+            "ONNX Runtime 1.22", asset = "models/docaligner_fastvit_sa24.onnx", source = "github.com/DocsaidLab/DocAligner (release 1.1.1)", license = "Apache-2.0",
+            input = "256x256 BGR /255, NCHW", output = "4 corner heat-maps 128x128", quantization = "float32"))
         register(Entry("docaligner", "DocAligner FastViT-T8", Kind.NEURAL_MODEL, "final corner regression after capture",
             "ONNX Runtime 1.22", asset = "models/docaligner_fastvit_t8.onnx", input = "RGB image", output = "4 corner heat-maps + confidence"))
         register(Entry("yolo_doc", "YOLO document region v1", Kind.NEURAL_MODEL, "coarse document region proposal (OpenCV still finds the edges)",

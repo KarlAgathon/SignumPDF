@@ -330,6 +330,11 @@ object Prefs {
             ?: io.github.karlagathon.signumpdf.scan.ScannerSelection.SIGNUM
         set(value) { sp.edit().putString("scanner_selection", value.name).apply() }
 
+    /** 1.4.6 item 7: LEAN (live) + SA24 (after capture) first in the corner chain; on by default, one switch turns both off */
+    var atlasDetectors: Boolean
+        get() = sp.getBoolean("atlas_detectors_146", true)
+        set(v) { sp.edit().putBoolean("atlas_detectors_146", v).apply() }
+
     /** redesign 1.4.3: shaking hand 0 (steady) … 10 (shakes a lot); default 6. Older on/off setting maps to 7 / 4. */
     var scanShakeLevel: Int
         get() = if (sp.contains("scan_shake_level")) sp.getInt("scan_shake_level", 6).coerceIn(0, 10)

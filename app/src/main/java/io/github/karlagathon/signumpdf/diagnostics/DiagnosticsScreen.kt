@@ -234,27 +234,28 @@ internal fun DiagnosticsScreen() {
             // 1.4.5: the title is shown once (the dialog has it); only the notice stays
             Text(stringResource(R.string.diag_export_notice), color = colors.text2, style = androidx.compose.material3.MaterialTheme.typography.bodySmall)
             Spacer(Modifier.size(6.dp))
-            io.github.karlagathon.signumpdf.ui.components.V2ActionRow {
-                io.github.karlagathon.signumpdf.ui.components.V2Action(androidx.compose.material.icons.Icons.Outlined.SaveAlt, stringResource(R.string.save_as), io.github.karlagathon.signumpdf.ui.components.V2.Gold, Modifier.weight(1f)) {
+            // 1.4.6 item 8: summary + folded sections, then the export in gold / black / white
+            ReportPreview146(report)
+            Text(stringResource(R.string.d146_export_label).uppercase(), color = androidx.compose.ui.graphics.Color(0xFFD4AF37), fontSize = 12.sp,
+                fontWeight = androidx.compose.ui.text.font.FontWeight.Bold, modifier = Modifier.padding(top = 14.dp, bottom = 6.dp))
+            androidx.compose.foundation.layout.Row(Modifier.fillMaxWidth(), horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(8.dp)) {
+                io.github.karlagathon.signumpdf.ui.home.GoldAction145(androidx.compose.material.icons.Icons.Outlined.SaveAlt, stringResource(R.string.save_as), false, Modifier.weight(1f)) {
                     val stamp = Instant.now().toString().replace(':', '-')
                     save.launch("SIGNUM-DIAGNOSTICS_${BuildConfig.VERSION_NAME}_$stamp.txt")
                 }
-                io.github.karlagathon.signumpdf.ui.components.V2Action(androidx.compose.material.icons.Icons.Outlined.Share, stringResource(R.string.share), io.github.karlagathon.signumpdf.ui.components.V2.Green, Modifier.weight(1f)) {
+                io.github.karlagathon.signumpdf.ui.home.GoldAction145(androidx.compose.material.icons.Icons.Outlined.Share, stringResource(R.string.share), true, Modifier.weight(1f)) {
                     App.launchBusy(App.str(R.string.loading)) {
                         val file = Diagnostics.stageReport(report)
                         App.activity?.startActivity(FileIO.shareIntent(context, listOf(file), "text/plain"))
                     }
                 }
-                io.github.karlagathon.signumpdf.ui.components.V2Action(androidx.compose.material.icons.Icons.Outlined.FolderZip, stringResource(R.string.d145_zip_short), io.github.karlagathon.signumpdf.ui.components.V2.Purple, Modifier.weight(1f).testTag("diag_zip")) {
+                io.github.karlagathon.signumpdf.ui.home.GoldAction145(androidx.compose.material.icons.Icons.Outlined.FolderZip, stringResource(R.string.d145_zip_short), false, Modifier.weight(1f).testTag("diag_zip")) {
                     App.launchBusy(App.str(R.string.loading)) {
                         val file = Diagnostics.stageZip(report)
                         App.activity?.startActivity(FileIO.shareIntent(context, listOf(file), "application/zip"))
                     }
                 }
             }
-            Text(report, color = colors.text2, fontSize = 11.5.sp, fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace,
-                modifier = Modifier.fillMaxWidth().padding(top = 10.dp).clip(androidx.compose.foundation.shape.RoundedCornerShape(14.dp))
-                    .background(colors.surface2).padding(12.dp))
         }
     }
 }

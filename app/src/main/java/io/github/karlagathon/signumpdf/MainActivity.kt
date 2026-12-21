@@ -268,7 +268,7 @@ fun AppRoot() {
             is Screen.Reader -> io.github.karlagathon.signumpdf.ui.read.ReaderScreen(top.sessionId)
             is Screen.Tool -> Readable { ToolScreen(top.kind) }
             is Screen.ImagesToPdf -> Readable { ImagesToPdfScreen(top.uris) }
-            is Screen.Batch -> Readable { io.github.karlagathon.signumpdf.ui.tools.BatchScreen(top.uris) }
+            is Screen.Batch -> Readable { io.github.karlagathon.signumpdf.ui.tools.BatchScreen(top.uris, top.preset) }
             is Screen.ProfileSection -> Readable { io.github.karlagathon.signumpdf.ui.settings.ProfileScreen(top.title) }
             Screen.Profile -> Readable { io.github.karlagathon.signumpdf.ui.settings.ProfileScreen() }
             Screen.MyData -> Readable { io.github.karlagathon.signumpdf.ui.settings.MyDataScreen() }

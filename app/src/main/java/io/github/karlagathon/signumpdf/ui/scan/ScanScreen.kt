@@ -358,6 +358,23 @@ private fun detectCapturedPage0(file: File, kind: ScanKind, fairScan: io.github.
     if (!OpenCvScanner.initialize()) return OpenCvScanner.Detection(null, OpenCvScanner.Quality.NO_BOUNDARY, null)
     var last = OpenCvScanner.Detection(null, OpenCvScanner.Quality.NO_BOUNDARY, null)
     var attemptedYolo = false
+    // 1.4.6 item 7 (owner 21.12.2026): FastViT SA24 first for paper documents — only with enough free memory, at most
+    // 1.5 s. When it finds nothing, or clearly disagrees with DocAligner T8, the 1.4.5 chain below decides as before.
+    if (kind == ScanKind.DOCUMENT && io.github.karlagathon.signumpdf.data.Prefs.atlasDetectors &&
+        io.github.karlagathon.signumpdf.scan.Atlas146.Sa24.roomFor(App.appCtx)) run {
+        val small = PdfTools.loadBitmapOriented(file.path, 1024) ?: return@run
+        try {
+            val sa = io.github.karlagathon.signumpdf.scan.Atlas146.Sa24.detect(App.appCtx, small)
+            if (sa == null) { Diagnostics.mark("SA24_NO_RESULT"); return@run }
+            val t8 = io.github.karlagathon.signumpdf.scan.DocAlignerModel.detect(App.appCtx, small)
+                ?.takeIf { it.confidence >= .55f && io.github.karlagathon.signumpdf.scan.CropGeometry.valid(it.corners) }
+            if (t8 != null && io.github.karlagathon.signumpdf.scan.Atlas146.maxShift(sa.corners, t8.corners) > .06f) {
+                Diagnostics.mark("SA24_DISAGREES_T8"); return@run
+            }
+            Diagnostics.mark("SA24_USED")
+            return OpenCvScanner.Detection(sa.corners, OpenCvScanner.Quality.READY, null)
+        } finally { small.recycle() }
+    } else if (kind == ScanKind.DOCUMENT && io.github.karlagathon.signumpdf.data.Prefs.atlasDetectors) Diagnostics.mark("SA24_SKIPPED_MEMORY")
     // beta.23: DocAligner first — four corner heatmaps on a 1024 px picture; trusted when every corner is clear.
     // The corners are refined on the full photo afterwards (CaptureEdges.fit), like any other outline.
     run {
@@ -718,6 +735,8 @@ private fun renderIdSheet(page: ScanPage, maxSide: Int): ScanRender? {
 @Composable
 fun ScanScreen() {
     val ctx = App.appCtx
+    // 1.4.6 item 7: the 83 MB SA24 session lives only while the scanner is open
+    androidx.compose.runtime.DisposableEffect(Unit) { onDispose { io.github.karlagathon.signumpdf.scan.Atlas146.Sa24.release() } }
     val colors = LocalSignum.current
     val restored = remember { ScanSession.restore(ctx) }
     var pages by remember { mutableStateOf(restored.pages.map { it.toPage() }) }
@@ -1390,6 +1409,7 @@ fun ScanScreen() {
         pendingSave = true
         runCatching { save.launch(filename) }.onFailure { pendingSave = false; App.fail(it) }
     }
+    fun filenameOf(u: android.net.Uri): String = u.lastPathSegment?.substringAfterLast('/') ?: ""
     fun completeScan() {
         ScanSession.clear(ctx)
         App.home()
@@ -1424,6 +1444,24 @@ fun ScanScreen() {
             savedLayout = layout
             savedUri = first
             savedMime = format.mime
+            // 1.4.6 item 6 (owner 21.12.2026): after a REAL, checked save the scanner closes and Home shows the file
+            // first in Recents with a short "Saved · Open" bar. A cancelled folder picker or a failed write never gets
+            // here (the user stays on this screen and nothing is lost).
+            val done = first ?: return@launchBusy
+            val (name, size) = withContext(Dispatchers.IO) {
+                runCatching {
+                    ctx.contentResolver.query(done, arrayOf(android.provider.OpenableColumns.DISPLAY_NAME, android.provider.OpenableColumns.SIZE), null, null, null)?.use { c ->
+                        if (c.moveToFirst()) (c.getString(0) ?: "") to (if (c.isNull(1)) -1L else c.getLong(1)) else null
+                    }
+                }.getOrNull() ?: ("" to -1L)
+            }
+            if (size == 0L) throw java.io.IOException("saved file is empty")
+            if (format == ScanSaveFormat.PDF) runCatching {
+                Prefs.addRecent(io.github.karlagathon.signumpdf.data.RecentDoc(done.toString(), name.ifEmpty { filenameOf(done) }, size.coerceAtLeast(0), format.mime, System.currentTimeMillis()))
+            }
+            val mime = format.mime
+            completeScan()
+            App.toastAction(App.str(R.string.s146_saved_home, name.ifEmpty { filenameOf(done) }), App.str(R.string.open)) { openSaved(done, mime) }
         }
     }
     val saveAny = rememberLauncherForActivityResult(io.github.karlagathon.signumpdf.ui.workspace.CreateAnyDocument()) { uri ->
@@ -1473,7 +1511,7 @@ fun ScanScreen() {
                         }
                     }
                 }
-                Text(stringResource(R.string.scan_document_ready_count, pages.size), color = colors.text2, fontSize = 13.sp)
+                Text(androidx.compose.ui.res.pluralStringResource(R.plurals.p146_pages_pdf, pages.size, pages.size), color = colors.text2, fontSize = 13.sp)
                 io.github.karlagathon.signumpdf.ui.components.STextField(
                     readyName, { readyName = it; savedUri = null }, stringResource(R.string.file_name), isError = filename == null)
                 // smart name chips: what was scanned + today's date

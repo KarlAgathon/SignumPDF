@@ -95,10 +95,11 @@ private enum class BatchOp(val label: Int, val suffix: String, val desc: Int, va
 
 /** Batch processing: one action over many PDFs; each file is processed on its own, errors are listed per file. */
 @Composable
-fun BatchScreen(initial: List<Uri>) {
+fun BatchScreen(initial: List<Uri>, preset: String? = null) {
     val c = LocalSignum.current
     val files = remember { mutableStateListOf<Pair<String, File>>() }
-    var op by remember { mutableStateOf(BatchOp.COMPRESS) }
+    // 1.4.6 item 10: Files › Obradi opens with the action the user already chose
+    var op by remember { mutableStateOf(BatchOp.entries.firstOrNull { it.name == preset } ?: BatchOp.COMPRESS) }
     var pw by remember { mutableStateOf("") }
     var wm by remember { mutableStateOf("") }
     var results by remember { mutableStateOf<List<Batch.Result>?>(null) }
@@ -159,13 +160,14 @@ fun BatchScreen(initial: List<Uri>) {
     // a result list with sizes and the reason for every failure
     ScreenColumn {
         SignumTopBar(stringResource(R.string.batch_title), onBack = { App.back() })
-        Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = Dims.margin).windowInsetsPadding(WindowInsets.navigationBars)) {
+        // 1.4.6 item 10: the scroll area ends above Android's navigation bar (content no longer runs under it)
+        Column(Modifier.weight(1f).windowInsetsPadding(WindowInsets.navigationBars).verticalScroll(rememberScrollState()).padding(horizontal = Dims.margin)) {
             val r = results
             if (r != null) {
                 Spacer(Modifier.height(10.dp))
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    V2Tile(stringResource(R.string.b2_done_n, r.count { it.ok }), null, false, Modifier.weight(1f), tint = V2.Green) {}
-                    V2Tile(stringResource(R.string.b2_failed_n, r.count { !it.ok }), null, false, Modifier.weight(1f), tint = V2.Red) {}
+                    V2Tile(stringResource(R.string.b2_done_n, r.count { it.ok }), null, false, Modifier.weight(1f), tint = V2.Gold) {}
+                    V2Tile(stringResource(R.string.b2_failed_n, r.count { !it.ok }), null, false, Modifier.weight(1f), tint = V2.Gold) {}
                 }
                 r.forEach { x ->
                     val before = files.firstOrNull { it.first == x.name }?.second?.length() ?: 0L
@@ -180,11 +182,11 @@ fun BatchScreen(initial: List<Uri>) {
                     }
                 }
                 Spacer(Modifier.height(12.dp))
-                V2ActionRow {
-                    if (r.any { !it.ok }) V2Action(Icons.Outlined.Refresh, stringResource(R.string.b2_retry), V2.Orange, Modifier.weight(1f)) {
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    if (r.any { !it.ok }) io.github.karlagathon.signumpdf.ui.home.GoldAction145(Icons.Outlined.Refresh, stringResource(R.string.b2_retry), false, Modifier.weight(1f)) {
                         only = r.filter { !it.ok }.map { it.name }.toSet(); tree.launch(lastTree)
                     }
-                    if (r.any { it.ok }) V2Action(Icons.Outlined.Share, stringResource(R.string.b2_share_all), V2.Green, Modifier.weight(1f)) {
+                    if (r.any { it.ok }) io.github.karlagathon.signumpdf.ui.home.GoldAction145(Icons.Outlined.Share, stringResource(R.string.b2_share_all), true, Modifier.weight(1f)) {
                         runCatching {
                             val uris = ArrayList(r.mapNotNull { it.out }.map { FileIO.shareUri(App.appCtx, it) })
                             App.appCtx.startActivity(android.content.Intent.createChooser(android.content.Intent(android.content.Intent.ACTION_SEND_MULTIPLE)
@@ -192,7 +194,7 @@ fun BatchScreen(initial: List<Uri>) {
                                 .addFlags(android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION), null).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK))
                         }
                     }
-                    V2Action(Icons.Outlined.Add, stringResource(R.string.batch_title), V2.Blue, Modifier.weight(1f)) { results = null }
+                    io.github.karlagathon.signumpdf.ui.home.GoldAction145(Icons.Outlined.Add, stringResource(R.string.batch_title), false, Modifier.weight(1f)) { results = null }
                 }
                 Spacer(Modifier.height(24.dp))
                 return@Column

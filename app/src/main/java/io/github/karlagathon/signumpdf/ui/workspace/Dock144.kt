@@ -366,11 +366,14 @@ internal fun BoxScope.KeyboardChip144(open: Boolean, onToggle: () -> Unit) {
 
 /** the joystick drawn at the kept scale (70 % at first); dragging its bottom-right corner resizes it live */
 @Composable
-internal fun ScaledPad144(content: @Composable () -> Unit) {
+internal fun ScaledPad144(onDrag: (androidx.compose.ui.geometry.Offset) -> Unit = {}, content: @Composable () -> Unit) {
     var scale by remember { androidx.compose.runtime.mutableFloatStateOf(Prefs.padScale144.coerceIn(0.5f, 1.3f)) }
     val density = LocalDensity.current
     val basePx = with(density) { 190.dp.toPx() }
-    Box {
+    // 1.4.6 item 9: drag anywhere on the pad (not on the knob or a button, which use the touch themselves); the
+    // deltas here are real screen pixels at every size, so a small pad moves as freely as a big one
+    val drag = androidx.compose.runtime.rememberUpdatedState(onDrag)
+    Box(Modifier.pointerInput(Unit) { detectDragGestures { ch, d -> ch.consume(); drag.value(d) } }.testTag("pad146_holder")) {
         Box(Modifier.layout { m, _ ->
             val p = m.measure(androidx.compose.ui.unit.Constraints())
             layout((p.width * scale).roundToInt(), (p.height * scale).roundToInt()) {

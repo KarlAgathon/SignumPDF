@@ -870,7 +870,11 @@ class DocActions(val st: WsState, val ctx: Context) {
             // only by a long press ("Select the page image"); a tap there does nothing
             val g = s.geoms.getOrNull(page)
             val pageImage = obj != null && g != null && obj.bounds.width * obj.bounds.height >= 0.7f * g.width * g.height
-            if (obj == null || (pageImage && !allowPageImage)) onNone()
+            // 1.4.6 item 4: on a scanned page a tap takes only the thing under the finger (logo, stamp, signature…)
+            if (pageImage && !allowPageImage) {
+                val region = withContext(Dispatchers.IO) { runCatching { findRegion(page, x, y) }.getOrNull() }
+                if (region != null) st.region146 = RegionSel(page, region) else onNone()
+            } else if (obj == null) onNone()
             else st.nativeSel = NativeSel(page, io.github.karlagathon.signumpdf.pdf.ImageObj(-1, obj.bounds, 0, 0), obj.bounds, obj)
         }
     }

@@ -187,6 +187,9 @@ class WsState(val s: DocumentSession, initialMode: WsMode) {
     var zoom by mutableFloatStateOf(1f)
     val scans = mutableStateMapOf<String, PageScan>()
     var nativeSel by mutableStateOf<NativeSel?>(null)
+    /** 1.4.6 item 4: a part of a scanned page chosen with a tap, and the "what do you mean?" question */
+    var region146 by mutableStateOf<RegionSel?>(null)
+    var regionAsk146 by mutableStateOf<RegionAsk?>(null)
     /** an annotation already in the PDF (old signature, ink, shape, comment) chosen for removal */
     var annotSel by mutableStateOf<Pair<Int, io.github.karlagathon.signumpdf.pdf.AnnotHit>?>(null)
     var pendingPlace by mutableStateOf<Overlay?>(null)

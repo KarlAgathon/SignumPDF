@@ -107,7 +107,7 @@ class Release145Test {
 
     @Test fun releaseIs145() {
         val g = listOf(java.io.File("build.gradle.kts"), java.io.File("app/build.gradle.kts")).first { it.exists() && it.readText().contains("versionCode") }.readText()
-        assertTrue(g.contains("versionCode = 132"))
-        assertTrue(g.contains("versionName = \"1.4.5\""))
+        // 1.4.6: later versions keep counting up
+        assertTrue(Regex("versionCode = (\\d+)").find(g)!!.groupValues[1].toInt() >= 132)
     }
 }

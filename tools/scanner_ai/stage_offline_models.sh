@@ -28,3 +28,11 @@ stage docaligner_fastvit_t8.onnx \
   950070fd4a46e25d46db7c35d0ed77612d9063f70d4543c7c504f0da6a943a89 \
   "https://drive.usercontent.google.com/download?id=1W88oOkHjMza6xXbDxrG8k_C-Tf2aYKJ4&export=download&confirm=t" \
   || echo "DocAligner model not staged (download failed); the app runs without it"
+# 1.4.6 item 7 (owner 21.12.2026): the two ATLAS detectors from his Neural Engine lab — required, so a release can
+# never ship without them. LEAN: scanic (MIT). SA24: DocAligner 1.1.1 release (Apache-2.0).
+stage doccornernet_lean.onnx \
+  4882f465e4fc57b6b1ade4d50efe0f245fd73e5bb294f74f2d97256ca4fcf48c \
+  https://raw.githubusercontent.com/marquaye/scanic/480193b724fd2f2ad523a1cc279a3c65ce37dc2c/scripts/ml-spike/model/doccornernet_lean.onnx
+stage docaligner_fastvit_sa24.onnx \
+  7f9f5a8935b2eb22b3ee0245d34996063f54562df390d34714af2d76928695bc \
+  https://github.com/DocsaidLab/DocAligner/releases/download/1.1.1/fastvit_sa24_h_e_bifpn_256_fp32.onnx

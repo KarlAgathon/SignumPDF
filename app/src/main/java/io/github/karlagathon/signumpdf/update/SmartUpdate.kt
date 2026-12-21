@@ -39,8 +39,11 @@ data class UpdateInfo(
     val notes: Map<String, String>,
     val minSdk: Int,
     val published: String,
+    /** 1.4.6 item 12: the detailed explanation of every change, for the "What's new" export (blocks split by an empty line) */
+    val details: Map<String, String> = emptyMap(),
 ) {
     fun notesFor(lang: String): String = notes[lang] ?: notes["en"] ?: notes.values.firstOrNull().orEmpty()
+    fun detailsFor(lang: String): String = details[lang] ?: details["en"] ?: ""
 }
 
 sealed interface UpdateVerdict {
@@ -73,6 +76,7 @@ object UpdateRules {
             apkUrl = src.getString("apkUrl"), sha256 = src.getString("sha256").lowercase(), sizeBytes = src.optLong("sizeBytes", -1),
             certSha256 = o.getString("certSha256").lowercase().replace(":", ""), notes = notes,
             minSdk = o.optInt("minSdk", 26), published = o.optString("published"),
+            details = o.optJSONObject("details")?.let { n -> n.keys().asSequence().associateWith { n.optString(it) } } ?: emptyMap(),
         ).also { require(o.optString("channel") == "stable") { "channel" }; require(o.optString("packageName") == PACKAGE) { "package" } }
     }
 

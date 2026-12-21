@@ -394,7 +394,7 @@ fun WorkspaceScreen(scr: Screen.Workspace, st: WsState) {
 
     fun beginFill() {
         if (!st.fillSession) { st.fillSession = true; st.fillFit = readerIdle }
-        st.selected = null; st.textSel = null; st.annotSel = null; st.nativeSel = null; st.choicePick = null
+        st.selected = null; st.textSel = null; st.annotSel = null; st.nativeSel = null; st.choicePick = null; st.region146 = null
     }
 
     /** a tap on a real form field in neutral mode: keyboard, toggle, choice list or signature – at once */
@@ -984,9 +984,17 @@ fun WorkspaceScreen(scr: Screen.Workspace, st: WsState) {
                                 }
                             }
                             val index = sc.chars.indexOfFirst { it.box.contains(x, y) }
+                            st.region146 = null
                             if (index >= 0) {
                                 val (start, end) = wordAt(sc, index)
-                                st.textSel = TextSel(page, start, end)
+                                // 1.4.6 item 4: on a scan, the word may sit inside a logo or stamp — when the part around
+                                // it is clearly bigger than the word, the user chooses what is meant
+                                val wb = sc.chars[start].box; val we = sc.chars[end].box
+                                val wordArea = (we.right - wb.left).coerceAtLeast(1f) * (maxOf(wb.bottom, we.bottom) - minOf(wb.top, we.top)).coerceAtLeast(1f)
+                                val region = if (st.tool == Tool.SELECT) withContext(Dispatchers.IO) { runCatching { actions.findRegion(page, x, y) }.getOrNull() } else null
+                                if (region != null && region.width * region.height > wordArea * 2.5f && sc.images.isNotEmpty())
+                                    st.regionAsk146 = RegionAsk(page, region, start to end)
+                                else st.textSel = TextSel(page, start, end)
                             } else if (st.tool == Tool.SELECT) {
                                 actions.pickGraphic(page, x, y) {
                                     io.github.karlagathon.signumpdf.pdf.DateHint.near(sc.chars, x, y)?.takeIf { io.github.karlagathon.signumpdf.data.Prefs.offerDate }?.let {
@@ -1204,6 +1212,7 @@ fun WorkspaceScreen(scr: Screen.Workspace, st: WsState) {
             st.pendingField != null -> st.pendingField = null
             st.annotSel != null -> st.annotSel = null
             st.nativeSel != null -> st.nativeSel = null
+            st.region146 != null -> st.region146 = null
             st.selected != null -> st.selected = null
             st.tool != Tool.SELECT -> st.tool = Tool.SELECT
             showEditingTools -> showEditingTools = false
@@ -1386,7 +1395,7 @@ fun WorkspaceScreen(scr: Screen.Workspace, st: WsState) {
                             searchHighlights = st.searchHits.flatMapIndexed { index, hit ->
                                 if (hit.page == i) hit.boxes.map { it to (index == st.searchIndex) } else emptyList()
                             },
-                            mark = st.annotSel?.takeIf { it.first == i }?.second?.bounds,
+                            mark = st.annotSel?.takeIf { it.first == i }?.second?.bounds ?: st.region146?.takeIf { it.page == i }?.bounds,
                             showRuns = st.mode == WsMode.REDACT,
                             inkMode = st.tool == Tool.INK, inkColor = st.penColor(), inkWidth = st.inkWidth,
                             nativeSel = ns?.let { it.img to it.bounds }, cb = cb,
@@ -1408,6 +1417,7 @@ fun WorkspaceScreen(scr: Screen.Workspace, st: WsState) {
                     }
                 }
             }
+            if (st.region146 != null) Box(Modifier.align(Alignment.BottomCenter)) { Region146Bar(st, actions) }
             WorkspaceFloatingPanels(st, maxHeight, PanelHooks(
                 widgetByKey = { widgetByKey(it) }, commitField = { w, ch -> commitField(w, ch) }, runStep = { runStep(it) },
                 revealField = { revealField(it) }, endFill = { endFill() }, smartChoice = { p, ch -> smartChoice(p, ch) },
@@ -1495,6 +1505,7 @@ fun WorkspaceScreen(scr: Screen.Workspace, st: WsState) {
 
     if (st.sheet) ActionsSheet(st, actions)
     WorkspaceDialogs(st, actions, listState, scope)
+    Region146Ask(st, actions)
     (st.dialog as? Dlg.PressMenu)?.let { d ->
         PressMenuSheet(d, onDismiss = { st.dialog = null },
             onImage = { st.dialog = null; pressSelectImage(d.page, d.x, d.y) },

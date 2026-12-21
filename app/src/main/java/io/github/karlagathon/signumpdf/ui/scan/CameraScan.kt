@@ -217,6 +217,8 @@ internal fun CameraScan(
         withContext(kotlinx.coroutines.Dispatchers.IO) {
             io.github.karlagathon.signumpdf.scan.FairScanModel.prepare(ctx.applicationContext)
             io.github.karlagathon.signumpdf.scan.DocAlignerModel.prepare(ctx.applicationContext)
+            // 1.4.6 item 7: LEAN (1.8 MB) is ready before the first frame
+            if (io.github.karlagathon.signumpdf.data.Prefs.atlasDetectors) io.github.karlagathon.signumpdf.scan.Atlas146.Lean.prepare(ctx.applicationContext)
         }
     }
     val providerRef = remember { mutableStateOf<ProcessCameraProvider?>(null) }
@@ -496,6 +498,10 @@ internal fun CameraScan(
                                 var lastInference = 0L
                                 var lastYolo = 0L
                                 var lastAligner = 0L
+                                var lastLean = 0L
+                                var leanCorners: FloatArray? = null
+                                var leanRotation = -1
+                                var leanSeen = false
                                 var alignerCorners: FloatArray? = null
                                 var alignerAt = 0L
                                 var alignerRotation = -1
@@ -594,6 +600,17 @@ internal fun CameraScan(
                                         }
                                         val checkGlare = torchNow.value
                                         val full = OpenCvScanner.analyze(gray, uw, uh, upright, profile, recentMask, checkGlare)
+                                        // 1.4.6 item 7 (owner 21.12.2026): DocCornerNet LEAN first for paper documents (~8 ms);
+                                        // when it is not sure, everything below decides exactly as in 1.4.5. Never for ID cards.
+                                        if (frameKind == ScanKind.DOCUMENT && io.github.karlagathon.signumpdf.data.Prefs.atlasDetectors && now0 - lastLean >= 90) {
+                                            lastLean = now0
+                                            val frame = android.graphics.Bitmap.createBitmap(
+                                                IntArray(upright.size) { upright[it] or (0xff shl 24) }, uw, uh, android.graphics.Bitmap.Config.ARGB_8888)
+                                            leanCorners = try { io.github.karlagathon.signumpdf.scan.Atlas146.Lean.detect(vc.applicationContext, frame)?.corners } finally { frame.recycle() }
+                                            leanRotation = rot
+                                            if (leanCorners != null && !leanSeen) { leanSeen = true; Diagnostics.mark("LEAN_LIVE_USED") }
+                                            if (leanCorners == null && leanSeen) { leanSeen = false; Diagnostics.mark("LEAN_LIVE_FALLBACK") }
+                                        } else if (frameKind != ScanKind.DOCUMENT) leanCorners = null
                                         missingFrames = if (full.corners == null || full.ambiguous || full.reviewOuterBoundary) missingFrames + 1 else 0
                                         if (missingFrames == 0 || yoloRotation != rot) yoloBox = null
                                         if (missingFrames >= 2 && now0 - lastYolo >= 1800) {
@@ -633,7 +650,12 @@ internal fun CameraScan(
                                                 quality = if (full.quality == OpenCvScanner.Quality.NO_BOUNDARY) OpenCvScanner.Quality.READY else full.quality,
                                                 scene = full.scene ?: OpenCvScanner.sceneOf(gray, uw, uh, q))
                                         }
-                                        val detection0 = aligned ?: yoloBox?.takeIf { yoloRotation == rot && it.right <= uw && it.bottom <= uh }
+                                        val leanFull = leanCorners?.takeIf { leanRotation == rot }?.let { q ->
+                                            full.copy(corners = q, ambiguous = false, reviewOuterBoundary = false,
+                                                quality = if (full.quality == OpenCvScanner.Quality.NO_BOUNDARY) OpenCvScanner.Quality.READY else full.quality,
+                                                scene = full.scene ?: OpenCvScanner.sceneOf(gray, uw, uh, q))
+                                        }
+                                        val detection0 = leanFull ?: aligned ?: yoloBox?.takeIf { yoloRotation == rot && it.right <= uw && it.bottom <= uh }
                                             ?.let { box ->
                                                 val region = IntArray(box.width * box.height) { i ->
                                                     upright[(box.top + i / box.width) * uw + box.left + i % box.width]

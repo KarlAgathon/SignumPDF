@@ -143,11 +143,20 @@ internal fun Info145(s: DocumentSession, ctx: Context, onClose: () -> Unit, onSh
                     ctx.getSystemService(android.content.ClipboardManager::class.java)?.setPrimaryClip(android.content.ClipData.newPlainText("name", s.name))
                     App.toast(App.str(R.string.copied))
                 }
-                act(Icons.Outlined.Folder, R.string.info_open_location, "info_open_location", loc.parent != null) {
-                    loc.parent?.let { if (!io.github.karlagathon.signumpdf.io.DocLocations.openFolder(ctx, it)) App.toast(App.str(R.string.info_open_location_unavailable)) }
+                // 1.4.6 item 3: SIGNUM's own Files opens that folder with the file highlighted
+                act(Icons.Outlined.Folder, R.string.info_open_location, "info_open_location", loc.file != null || loc.parent != null) {
+                    val f = loc.file
+                    if (f != null && java.io.File(f).isFile) { onClose(); App.revealInFiles(f) }
+                    else loc.parent?.let { if (!io.github.karlagathon.signumpdf.io.DocLocations.openFolder(ctx, it)) App.toast(App.str(R.string.info_open_location_unavailable)) }
                 }
                 act(Icons.Outlined.Share, R.string.share, "info_share", true, onShare)
             }
+            if (loc.parent != null) Text(stringResource(R.string.i146_open_system_files), color = GoldLI, fontSize = 14.sp, fontWeight = FontWeight.SemiBold,
+                modifier = Modifier.fillMaxWidth().padding(top = 8.dp).clip(RoundedCornerShape(12.dp))
+                    .clickable { loc.parent?.let { if (!io.github.karlagathon.signumpdf.io.DocLocations.openFolder(ctx, it)) App.toast(App.str(R.string.info_open_location_unavailable)) } }
+                    .padding(10.dp).testTag("info_open_system_files"), textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+            if (loc.file == null && loc.parent == null && !s.openedFromCopy) Text(stringResource(R.string.i146_no_location, loc.provider ?: unknown),
+                color = c.text2, fontSize = 13.sp, modifier = Modifier.padding(top = 6.dp))
             if (s.password != null) Text(stringResource(R.string.info_was_protected), color = c.text2, modifier = Modifier.padding(top = 6.dp))
             if (inf?.hasForm == true) Text(stringResource(R.string.info_form), color = c.text2)
             if (!s.sourceWritable) Text(stringResource(R.string.info_read_only), color = c.text2, fontSize = 13.sp)

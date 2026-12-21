@@ -95,6 +95,14 @@ class DocumentSession(
     val canUndo get() = pointer > 0
     val canRedo get() = pointer < history.size - 1
 
+    /** 1.4.6 item 2: Signum's objects written into [file] are taken out again as live objects (file updated in place) */
+    internal fun liftLive(file: File): List<Overlay> = runCatching {
+        val clean = File(dir, "lift_${System.nanoTime()}.pdf")
+        PdfEngine.liftSignumObjects(file, clean, File(dir, "lifted")) { id ->
+            runCatching { io.github.karlagathon.signumpdf.sign.SignatureVault.loadBitmap(id) != null }.getOrDefault(false) }
+            .also { if (it.isNotEmpty()) clean.copyTo(file, overwrite = true); clean.delete() }
+    }.getOrDefault(emptyList())
+
     fun newRevFile(): File { while (File(dir, "rev_$revCounter.pdf").exists()) revCounter++; return File(dir, "rev_${revCounter++}.pdf") }
 
     suspend fun reload(file: File) = withContext(Dispatchers.IO) {
@@ -137,7 +145,9 @@ class DocumentSession(
                 throw failure
             } finally { source.delete() }
         }
-        push(HistEntry(out, emptyList()))
+        // 1.4.6 item 2: page operations no longer swallow the placed objects — they come back as live objects
+        val lifted = withContext(Dispatchers.IO) { liftLive(out) }
+        push(HistEntry(out, lifted))
         reload(out)
     }
 
@@ -293,7 +303,7 @@ class DocumentSession(
         val entry = current
         val marks = entry.overlays.filter { it.kind == OverlayKind.REDACT }
         require(marks.isNotEmpty())
-        val source = renderRevision(ctx, HistEntry(entry.rev, entry.overlays - marks.toSet()), false, null)
+        val source = renderRevision(ctx, HistEntry(entry.rev, entry.overlays - marks.toSet()), false, null, keep = false)
         withContext(Dispatchers.IO) {
             val output = File.createTempFile("redacted_", ".pdf", source.parentFile)
             try {
@@ -313,8 +323,14 @@ class DocumentSession(
         }
     }
 
+    /**
+     * 1.4.6 item 2 (owner 21.12.2026, VIKING CARE form: a saved signature could not be moved again): every file Signum
+     * writes keeps its objects editable — Save, Save as, Share, Compress, Protect, Print… Before, every path except
+     * plain Save took `keep` from the "stamp signatures" switch, so with the default setting the signature was burned
+     * into the page with no way back. Only "Save locked" (lockedExport) and applying redactions write flat pages.
+     */
     private suspend fun renderRevision(ctx: Context, e: HistEntry, stampSignatures: Boolean, encryptWith: String?,
-                                       keep: Boolean = stampSignatures): File =
+                                       keep: Boolean = !lockedExport): File =
 
         withContext(Dispatchers.IO) {
             val dirOut = File(ctx.cacheDir, "export").apply { mkdirs() }

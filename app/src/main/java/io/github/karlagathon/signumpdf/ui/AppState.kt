@@ -39,7 +39,7 @@ sealed interface Screen {
     data class Reader(val sessionId: String) : Screen
     data class Tool(val kind: ToolKind) : Screen
     data class ImagesToPdf(val uris: List<Uri>) : Screen
-    data class Batch(val uris: List<Uri>) : Screen
+    data class Batch(val uris: List<Uri>, val preset: String? = null) : Screen
     data class ProfileSection(val title: Int) : Screen
     data object Profile : Screen
     data object MyData : Screen
@@ -116,6 +116,10 @@ object App {
         }
         if (stack.isEmpty()) stack.add(Screen.Home)
     }
+
+    /** 1.4.6 item 3: Files opens the folder of this file and highlights it (read once by Home / Files) */
+    var filesReveal by mutableStateOf<String?>(null)
+    fun revealInFiles(path: String) { filesReveal = path; if (top != Screen.Home) stack.add(Screen.Home) }   // Back returns to the document
 
     fun replace(s: Screen) { stack[stack.size - 1] = s }
     fun back(): Boolean { if (stack.size <= 1) return false; stack.removeAt(stack.size - 1); return true }

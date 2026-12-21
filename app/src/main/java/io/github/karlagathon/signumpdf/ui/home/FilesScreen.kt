@@ -178,6 +178,10 @@ fun FilesScreen() {
     var selecting by remember { mutableStateOf(false) }
     val selected = remember { mutableStateListOf<DevFile>() }
     var newFolder by remember { mutableStateOf(false) }
+    var processUris by remember { mutableStateOf<List<android.net.Uri>?>(null) }
+    // 1.4.6 item 3: a file to show — its folder opens, the list scrolls to it and it glows gold for a few seconds
+    var reveal by remember { mutableStateOf<String?>(null) }
+    val listState = androidx.compose.foundation.lazy.rememberLazyListState()
     var folderActions by remember { mutableStateOf<File?>(null) }
     var renameFolder by remember { mutableStateOf<File?>(null) }
     var deleteFolder by remember { mutableStateOf<File?>(null) }
@@ -313,11 +317,12 @@ fun FilesScreen() {
                 IconButton(onClick = { selecting = false; selected.clear() }) { Icon(Icons.Outlined.Close, stringResource(R.string.close), tint = c.text) }
             }
             if (selected.isNotEmpty()) Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                V2Action(Icons.Outlined.Share, stringResource(R.string.share), V2.Green, Modifier.weight(1f)) { share(selected.toList()) }
-                V2Action(Icons.Outlined.DriveFileMove, stringResource(R.string.files_move), V2.Blue, Modifier.weight(1f)) { moveT = selected.toList() }
-                V2Action(Icons.Outlined.AutoAwesomeMotion, stringResource(R.string.files_process_all), V2.Purple, Modifier.weight(1f)) {
-                    App.go(Screen.Batch(selected.filter { it.mime == "application/pdf" }.map { it.uri })); selected.clear() }
-                V2Action(Icons.Outlined.Delete, stringResource(R.string.files_to_trash), V2.Red, Modifier.weight(1f)) { deleteT = selected.toList() }
+                // 1.4.6 item 10: gold / black / white only; "Process all" → "Obradi" with its options right here
+                GoldAction145(Icons.Outlined.Share, stringResource(R.string.share), false, Modifier.weight(1f)) { share(selected.toList()) }
+                GoldAction145(Icons.Outlined.DriveFileMove, stringResource(R.string.files_move), false, Modifier.weight(1f)) { moveT = selected.toList() }
+                GoldAction145(androidx.compose.material.icons.Icons.Outlined.Handyman, stringResource(R.string.f146_process), true, Modifier.weight(1f).testTag("files_process146")) {
+                    processUris = selected.filter { it.mime == "application/pdf" }.map { it.uri } }
+                GoldAction145(Icons.Outlined.Delete, stringResource(R.string.files_to_trash), false, Modifier.weight(1f)) { deleteT = selected.toList() }
             }
         }
         // active filters as removable chips above the list
@@ -333,8 +338,18 @@ fun FilesScreen() {
         val pool = when (filter.kind) { FKind.PDF -> files; FKind.ALL -> files + others; else -> others }
         val shown = filter.order(pool.filter { f -> (tab != FilesTab.FAVORITES || isFav(f)) && (folder == null || f.folder == folder) &&
             (query.isBlank() || f.name.contains(query, true)) && ticked >= 0 && filter.matches(f, now) { PdfFlagCache.peek(it) } })
+        androidx.compose.runtime.LaunchedEffect(App.filesReveal, files) {
+            val want = App.filesReveal ?: return@LaunchedEffect
+            val hit = files.firstOrNull { it.path == want } ?: return@LaunchedEffect
+            tab = FilesTab.FOLDERS; folder = hit.folder; query = ""; filter = FilesFilter()
+            reveal = want; App.filesReveal = null
+            kotlinx.coroutines.delay(150)
+            val idx = filter.order(files.filter { it.folder == hit.folder }).indexOfFirst { it.path == want }
+            if (idx >= 0) runCatching { listState.animateScrollToItem(idx) }
+            kotlinx.coroutines.delay(4000); reveal = null
+        }
         if (shown.isEmpty() && (tab != FilesTab.FOLDERS || folder != null)) Text(stringResource(R.string.files_empty), color = c.muted, modifier = Modifier.padding(Dims.margin))
-        LazyColumn(Modifier.weight(1f)) {
+        LazyColumn(Modifier.weight(1f), state = listState) {
             if (folder == null && tab == FilesTab.FOLDERS) {
                 items(folders.filter { it.contains(query, true) }, key = { "folder_" + it }) { name ->
                     CategoryRow(Icons.Outlined.FolderOpen, name, modifier = Modifier.padding(horizontal = Dims.margin, vertical = 3.dp)) { folder = name }
@@ -346,8 +361,8 @@ fun FilesScreen() {
                 Row(
                     Modifier.fillMaxWidth().padding(horizontal = Dims.margin - 6.dp, vertical = 3.dp)
                         .clip(androidx.compose.foundation.shape.RoundedCornerShape(16.dp))
-                        .background(if (sel) c.accent.copy(alpha = 0.28f) else c.surface)
-                        .border(if (sel) 2.dp else 0.dp, if (sel) V2.Gold else Color.Transparent, androidx.compose.foundation.shape.RoundedCornerShape(16.dp))
+                        .background(if (sel || reveal == f.path) c.accent.copy(alpha = 0.28f) else c.surface)
+                        .border(if (sel || reveal == f.path) 2.dp else 0.dp, if (sel || reveal == f.path) V2.Gold else Color.Transparent, androidx.compose.foundation.shape.RoundedCornerShape(16.dp))
                         .combinedClickable(onClick = { if (selecting) { if (sel) selected.remove(f) else selected.add(f) } else open(f) },
                             onLongClick = { selecting = true; if (sel) selected.remove(f) else selected.add(f) })
                         .padding(horizontal = 10.dp, vertical = 8.dp),
@@ -393,6 +408,7 @@ fun FilesScreen() {
         }
     }
 
+    processUris?.takeIf { it.isNotEmpty() }?.let { u -> ProcessSheet146(u) { processUris = null; selecting = false; selected.clear() } }
     if (newFolder) {
         var n by remember { mutableStateOf("") }
         SignumDialog(stringResource(R.string.files_new_folder), { newFolder = false }, stringResource(R.string.ok), {
@@ -503,7 +519,7 @@ private fun PhotosGrid() {
 
 /** 1.4.5 item 40: dark tile, thin gold frame, gold icon, white word (gold fill when switched on) */
 @androidx.compose.runtime.Composable
-private fun GoldAction145(icon: androidx.compose.ui.graphics.vector.ImageVector, label: String, on: Boolean, modifier: Modifier = Modifier, onClick: () -> Unit) {
+internal fun GoldAction145(icon: androidx.compose.ui.graphics.vector.ImageVector, label: String, on: Boolean, modifier: Modifier = Modifier, onClick: () -> Unit) {
     val c = io.github.karlagathon.signumpdf.ui.theme.LocalSignum.current
     val shape = androidx.compose.foundation.shape.RoundedCornerShape(18.dp)
     Column(modifier.clip(shape).background(if (on) V2.Gold else c.surface)

@@ -1,5 +1,8 @@
 package io.github.karlagathon.signumpdf.update
 
+import androidx.compose.foundation.clickable
+import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
+import androidx.compose.material.icons.outlined.NewReleases
 import androidx.compose.material.icons.automirrored.outlined.ArrowForward
 import androidx.compose.foundation.border
 import androidx.compose.ui.draw.clip
@@ -112,6 +115,11 @@ fun UpdateSection() {
             Text(status, color = c.text, style = MaterialTheme.typography.bodyLarge,
                 textAlign = TextAlign.Center, modifier = Modifier.testTag("update_status"))
             Text(stringResource(R.string.update_installed, version, versionCode), color = c.text2, textAlign = TextAlign.Center)
+            if (SmartUpdate.lastSuccess > 0L) {
+                val time = java.text.DateFormat.getDateTimeInstance(java.text.DateFormat.MEDIUM, java.text.DateFormat.SHORT, locale)
+                    .format(java.util.Date(SmartUpdate.lastSuccess))
+                Text(stringResource(R.string.update_last_checked, time), color = c.text2, style = MaterialTheme.typography.bodySmall, textAlign = TextAlign.Center)
+            }
         }
         // beta.18 (1.4.9): steps check → download → security → install, and %, speed and time left while downloading
         if (active || phase == UpdatePhase.READY || phase == UpdatePhase.COMPLETED) {
@@ -148,12 +156,7 @@ fun UpdateSection() {
         }
         if (SmartUpdate.stale) Hint(stringResource(R.string.update_cached))
     }
-    SwitchRow(stringResource(R.string.update_check_start), stringResource(R.string.update_check_start_sub), Prefs.updateCheck) { Prefs.putUpdateCheck(it) }
-    if (SmartUpdate.lastSuccess > 0L) {
-        val time = java.text.DateFormat.getDateTimeInstance(java.text.DateFormat.MEDIUM, java.text.DateFormat.SHORT, locale)
-            .format(java.util.Date(SmartUpdate.lastSuccess))
-        Hint(stringResource(R.string.update_last_checked, time))
-    }
+    androidx.compose.foundation.layout.Spacer(Modifier.height(14.dp))
     // 1.4.5 item 30: the download belongs to the app, not to this screen — it continues when you leave
     fun beginDownload() {
         if (phase == UpdatePhase.READY) { if (job?.isActive != true) job = scope.launch { downloadAndInstall(ctx) } }
@@ -179,13 +182,37 @@ fun UpdateSection() {
             { if (job?.isActive != true) job = scope.launch { SmartUpdate.check(ctx) } },
             Modifier.fillMaxWidth().testTag("update_check"), primary = offer == null || SmartUpdate.stale)
     }
-    val notes = (offer ?: SmartUpdate.installedNotes)?.notesFor(notesLanguage(locale.language)).orEmpty()
-    if (!active && notes.isNotBlank()) {
-        CategoryRow(Icons.Outlined.Info, stringResource(R.string.update_notes)) { notesOpen = !notesOpen }
-        if (notesOpen) WhatsNew(notes)
+    // 1.4.6 item 11 (owner 21.12.2026: "everything squeezed together"): spaced cards, the switch in its own card,
+    // "What's new" opens over the whole screen (scrollable, Back, Export)
+    androidx.compose.foundation.layout.Spacer(Modifier.height(16.dp))
+    Panel(Modifier.fillMaxWidth()) {
+        SwitchRow(stringResource(R.string.update_check_start), stringResource(R.string.update_check_start_sub), Prefs.updateCheck) { Prefs.putUpdateCheck(it) }
     }
-    CategoryRow(Icons.Outlined.VerifiedUser, stringResource(R.string.update_security)) { securityOpen = !securityOpen }
-    if (securityOpen) Hint(stringResource(R.string.update_help))
+    val lang = notesLanguage(locale.language)
+    val notesInfo = offer ?: SmartUpdate.installedNotes
+    val notes = notesInfo?.notesFor(lang).orEmpty()
+    Text(stringResource(R.string.w146_more).uppercase(), color = androidx.compose.ui.graphics.Color(0xFFD4AF37), fontSize = 12.sp,
+        fontWeight = androidx.compose.ui.text.font.FontWeight.Bold, modifier = Modifier.padding(top = 20.dp, bottom = 8.dp))
+    @Composable fun moreRow(icon: androidx.compose.ui.graphics.vector.ImageVector, title: String, sub: String, tag: String, onClick: () -> Unit) {
+        androidx.compose.foundation.layout.Row(Modifier.fillMaxWidth().padding(bottom = 12.dp).clip(androidx.compose.foundation.shape.RoundedCornerShape(20.dp))
+            .background(c.surface).clickable(onClick = onClick).padding(14.dp).testTag(tag), verticalAlignment = Alignment.CenterVertically) {
+            androidx.compose.foundation.layout.Box(Modifier.size(44.dp).clip(androidx.compose.foundation.shape.RoundedCornerShape(12.dp))
+                .background(androidx.compose.ui.graphics.Color(0xFFD4AF37).copy(alpha = .16f)), contentAlignment = Alignment.Center) {
+                Icon(icon, null, tint = androidx.compose.ui.graphics.Color(0xFFD4AF37))
+            }
+            Column(Modifier.weight(1f).padding(start = 14.dp)) {
+                Text(title, color = c.text, fontSize = 16.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold)
+                Text(sub, color = c.text2, fontSize = 13.sp)
+            }
+            Icon(Icons.AutoMirrored.Outlined.KeyboardArrowRight, null, tint = c.text2)
+        }
+    }
+    if (!active && notes.isNotBlank() && notesInfo != null)
+        moreRow(Icons.Outlined.NewReleases, stringResource(R.string.update_notes), stringResource(R.string.w146_notes_sub, notesInfo.versionName), "update_notes146") { notesOpen = true }
+    moreRow(Icons.Outlined.VerifiedUser, stringResource(R.string.update_security), stringResource(R.string.w146_security_sub), "update_security146") { securityOpen = !securityOpen }
+    if (securityOpen) Text(stringResource(R.string.update_help), color = c.text2, fontSize = 13.sp,
+        modifier = Modifier.fillMaxWidth().clip(androidx.compose.foundation.shape.RoundedCornerShape(18.dp)).background(c.surface).padding(14.dp))
+    if (notesOpen && notesInfo != null) WhatsNewScreen146(notesInfo, lang) { notesOpen = false }
 }
 
 /** download (if needed), verify, then Android's own install confirmation; asks for "unknown apps" permission first */
@@ -275,7 +302,8 @@ private fun UpdateHero145(version: String, code: Long, offer: UpdateInfo?) {
                     .background(androidx.compose.ui.graphics.Color(0xFFD62828)).padding(horizontal = 8.dp, vertical = 3.dp))
         }
         Text("── ver. $version ──", color = androidx.compose.ui.graphics.Color(0xFFE2C98F), fontSize = 14.sp, modifier = Modifier.padding(top = 4.dp))
-        androidx.compose.foundation.layout.Row(Modifier.fillMaxWidth().padding(top = 12.dp), horizontalArrangement = Arrangement.spacedBy(10.dp),
+        // 1.4.6 item 11: the installed / coming cards only when a new version is offered ("Installed" was shown twice)
+        if (offer != null) androidx.compose.foundation.layout.Row(Modifier.fillMaxWidth().padding(top = 12.dp), horizontalArrangement = Arrangement.spacedBy(10.dp),
             verticalAlignment = Alignment.CenterVertically) {
             @Composable fun card(label: Int, value: String, coming: Boolean, m: Modifier) {
                 Column(m.clip(androidx.compose.foundation.shape.RoundedCornerShape(18.dp))

@@ -113,6 +113,11 @@ internal fun ScannerSettings() {
         if (selection == ScannerSelection.GOOGLE && !googleOk) Text(stringResource(R.string.s145_google_unavailable),
             color = Color(0xFFE0A13A), fontSize = 14.sp, modifier = Modifier.padding(top = 6.dp))
     }
+    // 1.4.6 item 7: the two new corner detectors (on by default); off = exactly the 1.4.5 chain
+    if (selection == ScannerSelection.SIGNUM) Card {
+        var atlas by remember { mutableStateOf(Prefs.atlasDetectors) }
+        ScanSwitch(stringResource(R.string.s146_atlas), atlas, "scan_atlas146", stringResource(R.string.s146_atlas_sub)) { atlas = it; Prefs.atlasDetectors = it }
+    }
 
     // shaking hand 0 … 10
     var level by remember { mutableFloatStateOf(Prefs.scanShakeLevel.toFloat()) }
