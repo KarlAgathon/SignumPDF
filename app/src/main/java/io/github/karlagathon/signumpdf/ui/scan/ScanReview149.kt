@@ -4,6 +4,7 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -436,10 +437,9 @@ internal fun FormatRows149() {
             Text(label, color = if (on) GoldSoft149 else c.text, fontSize = 16.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
         }
     }
-    val P = io.github.karlagathon.signumpdf.pdf.PdfTools.Paper
-    val papers = listOf(P.FIT to stringResource(R.string.scan_fmt_auto), P.A4 to "A4", P.A5 to "A5", P.LETTER to stringResource(R.string.scan_paper_letter),
-        P.ID_CARD to stringResource(R.string.scan_kind_card), P.PASSPORT to stringResource(R.string.scan_kind_passport), P.A3 to "A3",
-        P.LEGAL to stringResource(R.string.scan_paper_legal))
+    val papers = listOf(io.github.karlagathon.signumpdf.pdf.PdfTools.Paper.FIT to stringResource(R.string.scan_fmt_auto), io.github.karlagathon.signumpdf.pdf.PdfTools.Paper.A4 to "A4", io.github.karlagathon.signumpdf.pdf.PdfTools.Paper.A5 to "A5", io.github.karlagathon.signumpdf.pdf.PdfTools.Paper.LETTER to stringResource(R.string.scan_paper_letter),
+        io.github.karlagathon.signumpdf.pdf.PdfTools.Paper.ID_CARD to stringResource(R.string.scan_kind_card), io.github.karlagathon.signumpdf.pdf.PdfTools.Paper.PASSPORT to stringResource(R.string.scan_kind_passport), io.github.karlagathon.signumpdf.pdf.PdfTools.Paper.A3 to "A3",
+        io.github.karlagathon.signumpdf.pdf.PdfTools.Paper.LEGAL to stringResource(R.string.scan_paper_legal))
     LazyRow(Modifier.fillMaxWidth().padding(vertical = 4.dp), contentPadding = PaddingValues(horizontal = 10.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         items(papers.size) { i -> val (p, l) = papers[i]; chip(l, paper == p, "scan149_paper_${p.name}") { store(p, margin) } }
     }
@@ -534,7 +534,7 @@ internal fun SignOnPage149(spec: SignSpec149, pageBitmap: android.graphics.Bitma
             .size(with(density) { w.toDp() }, with(density) { h.toDp() })
             .border(2.dp, Gold149)
             .pointerInput(spec) {
-                androidx.compose.foundation.gestures.detectDragGestures(onDragEnd = { latest(cur) }) { ch, d ->
+                detectDragGestures(onDragEnd = { latest(cur) }) { ch, d ->
                     ch.consume()
                     cur = cur.copy(x = (cur.x + d.x / imgW).coerceIn(0f, (1f - cur.w).coerceAtLeast(0f)),
                         y = (cur.y + d.y / imgH).coerceIn(0f, (1f - h / imgH).coerceAtLeast(0f)))
@@ -542,7 +542,7 @@ internal fun SignOnPage149(spec: SignSpec149, pageBitmap: android.graphics.Bitma
             }.testTag("scan149_sign_box")) {
             Box(Modifier.align(Alignment.BottomEnd).offset(x = 12.dp, y = 12.dp).size(28.dp).clip(CircleShape).background(Gold149)
                 .pointerInput(spec) {
-                    androidx.compose.foundation.gestures.detectDragGestures(onDragEnd = { latest(cur) }) { ch, d ->
+                    detectDragGestures(onDragEnd = { latest(cur) }) { ch, d ->
                         ch.consume()
                         cur = cur.copy(w = (cur.w + d.x / imgW).coerceIn(.06f, (1f - cur.x).coerceAtLeast(.06f)))
                     }
