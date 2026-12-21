@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.github.karlagathon.signumpdf.AnnotateEditTest" tests="13" skipped="0" failures="0" errors="0" timestamp="2026-12-21T22:52:13" hostname="runnervmee2he" time="2.97">
+  <properties/>
+  <testcase name="smartReadKeepsBoldColourAndHeadingLevels" classname="io.github.karlagathon.signumpdf.AnnotateEditTest" time="2.01"/>
+  <testcase name="tableOfContentsReflowsAsEntries" classname="io.github.karlagathon.signumpdf.AnnotateEditTest" time="0.072"/>
+  <testcase name="scannedOcrTextIsEditedVisibly" classname="io.github.karlagathon.signumpdf.AnnotateEditTest" time="0.105"/>
+  <testcase name="eraseWholeLine" classname="io.github.karlagathon.signumpdf.AnnotateEditTest" time="0.068"/>
+  <testcase name="eraseRemovesOnlyTheSelectedWord" classname="io.github.karlagathon.signumpdf.AnnotateEditTest" time="0.058"/>
+  <testcase name="nestedTextIsSelectableAndBecomesEditable" classname="io.github.karlagathon.signumpdf.AnnotateEditTest" time="0.102"/>
+  <testcase name="editOnlyTheSelectedWordKeepsTheRestOfTheLine" classname="io.github.karlagathon.signumpdf.AnnotateEditTest" time="0.071"/>
+  <testcase name="watermarkTextColorFontAndImage" classname="io.github.karlagathon.signumpdf.AnnotateEditTest" time="0.214"/>
+  <testcase name="multiLineHighlightWithCommentAndVisibleInViewCopy" classname="io.github.karlagathon.signumpdf.AnnotateEditTest" time="0.054"/>
+  <testcase name="charBoxesSupportWordAndMultiLineSelection" classname="io.github.karlagathon.signumpdf.AnnotateEditTest" time="0.044"/>
+  <testcase name="formattedReplacementAndRepeatedEditing" classname="io.github.karlagathon.signumpdf.AnnotateEditTest" time="0.101"/>
+  <testcase name="inkMovedAndScaledIsExportedAtNewPlace" classname="io.github.karlagathon.signumpdf.AnnotateEditTest" time="0.032"/>
+  <testcase name="oldAnnotationCanBeFoundAndRemoved" classname="io.github.karlagathon.signumpdf.AnnotateEditTest" time="0.034"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
