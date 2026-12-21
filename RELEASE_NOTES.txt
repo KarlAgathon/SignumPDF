@@ -7,6 +7,12 @@ SIGNUM PDF 1.5.1 • build 138
 - [NEW] "Continue reading" on the home screen with the page and a gold bar of what is read; documents open where you left them ("Continued from page N").
 - [CHANGED] Every wait (opening, loading, translating…) uses one calm card: file name, a gold bar that slides until the real progress is known, Cancel. Short waits show nothing.
 - [FIXED] Smart Read: Back always leaves; while OCR runs it says so instead of starting a second OCR.
+- [NEW] Reader: a double tap zooms the tapped column (half of the page) to the full width; a double tap on the other half moves there, on the same half back to fit.
+- [NEW] Reader menu shows the chapter (when the PDF has a table of contents) and, while the slider is dragged, a small picture of that page.
+- [CHANGED] Text selection: one row of big buttons that scrolls left / right — Highlight, Underline, Strikethrough, Note, Copy, Translate, Read aloud, Print and the gold Edit.
+- [NEW] My notes: "Export notes" shares all notes as text (page · kind · text). Reader menu has a My notes tile.
+- [CHANGED] A hidden background job (OCR) waits as one icon low on the left with a gold dot, never on top of other buttons.
+- [CHANGED] "No margins" also works page by page.
 
 SIGNUM PDF 1.5.0 • build 137
 
