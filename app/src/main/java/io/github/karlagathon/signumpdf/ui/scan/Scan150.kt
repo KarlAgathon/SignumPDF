@@ -1,5 +1,6 @@
 package io.github.karlagathon.signumpdf.ui.scan
 
+import androidx.compose.animation.core.animateFloat
 import androidx.compose.ui.graphics.asImageBitmap
 import io.github.karlagathon.signumpdf.ui.theme.choice152
 import io.github.karlagathon.signumpdf.ui.theme.champagne
