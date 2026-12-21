@@ -422,11 +422,12 @@ private fun InlineEditor(e: InlineEdit, scale: Float, cb: androidx.compose.runti
     val fsPx = e.run.fontSize * e.sizeFactor * scale
     var value by remember(e.page, e.run.opIndices) { mutableStateOf(androidx.compose.ui.text.input.TextFieldValue(e.text, androidx.compose.ui.text.TextRange(e.text.length))) }
     LaunchedEffect(e.page, e.run.opIndices) { runCatching { focus.requestFocus() } }
-    SelectAllListener147(onCollapse = { value = collapsed(value) }) { value = SelectAll147.all(value); runCatching { focus.requestFocus() } }
+    SelectAllListener147(onCollapse = { value = collapsed(value) }, onFocus = { runCatching { focus.requestFocus() } }) { value = SelectAll147.all(value) }
     Box(
         Modifier.offset { IntOffset((b.left * scale).roundToInt() - 4, (b.top * scale).roundToInt() - 4) }
             .background(backing).border(1.5.dp, Color(0xFF2196F3)).padding(horizontal = 4.dp, vertical = 2.dp)
     ) {
+        androidx.compose.runtime.CompositionLocalProvider(androidx.compose.foundation.text.selection.LocalTextSelectionColors provides SelectionColors149) {
         androidx.compose.foundation.text.BasicTextField(
             value = value,
             onValueChange = { SelectAll147.seen(it); value = it; cb.value.onInlineText(it.text) },
@@ -440,6 +441,7 @@ private fun InlineEditor(e: InlineEdit, scale: Float, cb: androidx.compose.runti
             keyboardActions = androidx.compose.foundation.text.KeyboardActions(onDone = { cb.value.onInlineDone() }),
             modifier = Modifier.focusRequester(focus).widthIn(min = with(density) { (b.width * scale).toDp() } + 16.dp),
         )
+        }
     }
 }
 
@@ -469,11 +471,12 @@ private fun NativeEditor(e: NativeTextEdit, scale: Float, cb: androidx.compose.r
         runCatching { focus.requestFocus() }
         keyboard?.show()
     }
-    SelectAllListener147(onCollapse = { field = collapsed(field) }) { field = SelectAll147.all(field); runCatching { focus.requestFocus() } }
+    SelectAllListener147(onCollapse = { field = collapsed(field) }, onFocus = { runCatching { focus.requestFocus() } }) { field = SelectAll147.all(field) }
     Box(
         Modifier.offset { IntOffset((b.left * scale).roundToInt() - 3, (b.top * scale).roundToInt() - 3) }
             .background(backing).border(1.5.dp, Color(0xFF2196F3)).padding(horizontal = 2.dp)
     ) {
+        androidx.compose.runtime.CompositionLocalProvider(androidx.compose.foundation.text.selection.LocalTextSelectionColors provides SelectionColors149) {
         androidx.compose.foundation.text.BasicTextField(
             value = field,
             onValueChange = { SelectAll147.seen(it); field = it; cb.value.onNativeText(it.text) },
@@ -491,6 +494,7 @@ private fun NativeEditor(e: NativeTextEdit, scale: Float, cb: androidx.compose.r
             modifier = Modifier.focusRequester(focus).widthIn(min = with(density) { (b.width * scale).toDp() } + 8.dp)
                 .testTag("native_text_on_page"),
         )
+        }
     }
 }
 
@@ -522,9 +526,10 @@ private fun NewTextEditor(d: NewTextDraft, geom: PageGeom, scale: Float,
         focus.requestFocus()
         keyboard?.show()
     }
-    SelectAllListener147(onCollapse = { field = collapsed(field) }) { field = SelectAll147.all(field); runCatching { focus.requestFocus() } }
+    SelectAllListener147(onCollapse = { field = collapsed(field) }, onFocus = { runCatching { focus.requestFocus() } }) { field = SelectAll147.all(field) }
     Box(Modifier.offset { IntOffset(((d.x+2f)*scale).roundToInt(), (d.y*scale).roundToInt()) }
         .border(1.dp, c.accent)) {
+        androidx.compose.runtime.CompositionLocalProvider(androidx.compose.foundation.text.selection.LocalTextSelectionColors provides SelectionColors149) {
         androidx.compose.foundation.text.BasicTextField(
             value = field,
             onValueChange = { SelectAll147.seen(it); field = it; cb.value.onNewText(it.text) },
@@ -548,6 +553,7 @@ private fun NewTextEditor(d: NewTextDraft, geom: PageGeom, scale: Float,
             modifier = Modifier.widthIn(min = minimum, max = available)
                 .focusRequester(focus).testTag("new_text_on_page"),
         )
+        }
     }
 }
 
@@ -586,7 +592,7 @@ private fun FieldEditor(e: FieldEdit, scale: Float, cb: androidx.compose.runtime
     }
     // 1.4.9 (owner 21.12.2026: "Select all selects the box, not my text; I can't align it"): a field bar above the
     // field — Select all marks the typed text, Left / Centre / Right set the field's own alignment (/Q)
-    SelectAllListener147(onCollapse = { field = collapsed(field) }) { field = SelectAll147.all(field); runCatching { focus.requestFocus() } }
+    SelectAllListener147(onCollapse = { field = collapsed(field) }, onFocus = { runCatching { focus.requestFocus() } }) { field = SelectAll147.all(field) }
     Row(Modifier.offset { IntOffset((b.left * scale).roundToInt(), ((b.top * scale).roundToInt() - with(density) { 60.dp.roundToPx() }).coerceAtLeast(0)) }
         .clip(androidx.compose.foundation.shape.RoundedCornerShape(16.dp)).background(Color(0xFF1C1B19))
         .border(1.dp, Color(0xFFC6A66B), androidx.compose.foundation.shape.RoundedCornerShape(16.dp))
@@ -610,6 +616,7 @@ private fun FieldEditor(e: FieldEdit, scale: Float, cb: androidx.compose.runtime
         .requiredSize(with(density) { (b.width * scale).toDp() }, with(density) { (b.height * scale).toDp() })
         .background(Color.White).border(1.5.dp, Color(0xFFC6A66B))
         .testTag("form_field_editor")) {
+        androidx.compose.runtime.CompositionLocalProvider(androidx.compose.foundation.text.selection.LocalTextSelectionColors provides SelectionColors149) {
         androidx.compose.foundation.text.BasicTextField(
             value = field,
             onValueChange = { v -> SelectAll147.seen(v)
@@ -630,6 +637,7 @@ private fun FieldEditor(e: FieldEdit, scale: Float, cb: androidx.compose.runtime
             visualTransformation = if (w.password) androidx.compose.ui.text.input.PasswordVisualTransformation() else androidx.compose.ui.text.input.VisualTransformation.None,
             modifier = Modifier.fillMaxSize().padding(horizontal = 2.dp).focusRequester(focus).testTag("form_field_input"),
         )
+        }
         if (w.maxLen > 0) androidx.compose.material3.Text("${field.text.length}/${w.maxLen}", color = c.muted,
             style = androidx.compose.material3.MaterialTheme.typography.labelSmall,
             modifier = Modifier.align(Alignment.BottomEnd).padding(1.dp))

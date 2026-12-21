@@ -650,6 +650,21 @@ private fun NewTextPalette(st: WsState, hooks: PaletteHooks) {
                     io.github.karlagathon.signumpdf.data.Prefs.putTextAlign145(a)
                 }
             }
+            // 1.4.10 (owner 21.12.2026: "lists too in this row — 1 2 3, bullets"): the same list choices as for a
+            // finished text box, applied to the text being typed
+            val TL = io.github.karlagathon.signumpdf.pdf.TextLayout145
+            val kind = TL.kindOf(draft.text)
+            fun setList(k: io.github.karlagathon.signumpdf.pdf.TextLayout145.ListKind, style: String) {
+                st.newTextDraft = draft.copy(text = TL.apply(TL.trimLines(draft.text), k, style))
+            }
+            PaletteAction(Icons.Outlined.FormatClear, stringResource(R.string.l145_none), tag = "palette_typing_list_none",
+                active = kind == io.github.karlagathon.signumpdf.pdf.TextLayout145.ListKind.NONE) { setList(io.github.karlagathon.signumpdf.pdf.TextLayout145.ListKind.NONE, "") }
+            PaletteAction(Icons.AutoMirrored.Outlined.FormatListBulleted, stringResource(R.string.l145_bullets), tag = "palette_typing_list_bullets",
+                active = kind == io.github.karlagathon.signumpdf.pdf.TextLayout145.ListKind.BULLET) { setList(io.github.karlagathon.signumpdf.pdf.TextLayout145.ListKind.BULLET, "•") }
+            listOf("1.", "1)", "a)", "A.", "I.").forEach { styleL ->
+                PaletteAction(Icons.Outlined.FormatListNumbered, styleL, tag = "palette_typing_list_$styleL") {
+                    setList(io.github.karlagathon.signumpdf.pdf.TextLayout145.ListKind.NUMBER, styleL) }
+            }
         })
     draft.dateHint?.let { hint ->
         val (date, time, both) = hint.suggestions(java.util.Date(), androidx.compose.ui.platform.LocalConfiguration.current.locales[0].language)

@@ -62,16 +62,20 @@ object SelectAll147 {
 
 /** in an open text field: selects everything when the menu's "Select all" is tapped */
 @Composable
-internal fun SelectAllListener147(onCollapse: () -> Unit = {}, onAll: () -> Unit) {
+internal fun SelectAllListener147(onCollapse: () -> Unit = {}, onFocus: () -> Unit = {}, onAll: () -> Unit) {
     val start = remember { SelectAll147.tick }
     val t = SelectAll147.tick
     LaunchedEffect(t) {
         if (t == start) return@LaunchedEffect
         if (SelectAll147.all) {
-            onAll()
-            // 1.4.9 (owner: "Select all doesn't show the selection"): the tap on the menu moved focus for a moment —
-            // the selection is set again after the field has its focus back, so it is drawn with its handles
+            // 1.4.10 (owner 21.12.2026 17:55: still no blue over the text): a field draws its selection only while it
+            // has the focus — focus first, wait for it, then select (twice, so a late focus change cannot undo it)
+            onFocus()
             androidx.compose.runtime.withFrameNanos { }
+            onAll()
+            androidx.compose.runtime.withFrameNanos { }
+            kotlinx.coroutines.delay(60)
+            onFocus()
             onAll()
         } else if (!SelectAll147.justSelected()) onCollapse()
     }
@@ -80,3 +84,8 @@ internal fun SelectAllListener147(onCollapse: () -> Unit = {}, onAll: () -> Unit
 /** the selection made smaller to a caret at its end (no Copy / Paste / Cut bubble) */
 internal fun collapsed(v: TextFieldValue): TextFieldValue =
     if (v.selection.collapsed) v else v.copy(selection = TextRange(v.selection.end))
+
+/** 1.4.10: the selection is always drawn clearly blue over the text, with gold handles */
+internal val SelectionColors149 = androidx.compose.foundation.text.selection.TextSelectionColors(
+    handleColor = androidx.compose.ui.graphics.Color(0xFFD4AF37),
+    backgroundColor = androidx.compose.ui.graphics.Color(0x804A90E2))
