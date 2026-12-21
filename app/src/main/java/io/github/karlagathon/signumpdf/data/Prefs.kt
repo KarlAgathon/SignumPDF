@@ -475,6 +475,12 @@ object Prefs {
     var padScale144: Float
         get() = sp.getFloat("b144_pad_scale", 0.7f)
         set(v) { sp.edit().putFloat("b144_pad_scale", v).apply() }
+    /** 1.4.9: where the Text / Shapes panels were left (px from top-left, NaN = default) and their size */
+    fun panel149(key: String): Triple<Float, Float, Float> = Triple(sp.getFloat("p149_${key}_x", Float.NaN),
+        sp.getFloat("p149_${key}_y", Float.NaN), sp.getFloat("p149_${key}_s", 1f))
+    fun putPanel149(key: String, x: Float, y: Float, scale: Float) {
+        sp.edit().putFloat("p149_${key}_x", x).putFloat("p149_${key}_y", y).putFloat("p149_${key}_s", scale).apply()
+    }
     /** Settings › Smart Editing: Smart Snap, Alignment Guides, Alignment Feedback (all on by default) */
     var snap144 by mutableStateOf(true)
         private set

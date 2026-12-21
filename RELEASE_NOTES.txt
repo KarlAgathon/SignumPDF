@@ -1,3 +1,18 @@
+SIGNUM PDF 1.4.9 • build 136
+
+- [NEW] Scan preview, new and simpler: the page, big page thumbnails (5 at a time, swipe for more), big tools (5 at a time, swipe for more) and three gold buttons Share · Save as · Continue. A tool opens its own options in the same place; Back returns.
+- [NEW] Filter, crop, rotate and brightness for this page, picked pages or all pages. Filters are pictures of your own page in one swipeable row.
+- [NEW] Scan tools: Sign (put a saved signature right on the scan), All edges, Blank pages, Text (OCR, only when you choose it), Format with paper and margins. "Edit" at the end of the row: change the order and hide tools.
+- [NEW] Hold a finger on the page to see the original photo; let go for the filter. Tap the page for full screen.
+- [NEW] Long press a page thumbnail: drag it to a new place, or Duplicate · Rotate · Remove. Undo next to the title, and "Page removed · Undo".
+- [NEW] Form fields: a bar above the field with Select all and Left / Centre / Right; the alignment is saved in the form itself.
+- [FIXED] Select all now really selects the typed text; Copy / Paste / Cut disappears as soon as you tap elsewhere.
+- [FIXED] Alignment moves every line (spaces at line starts are removed).
+- [CHANGED] Text menu in one row (Select all and alignment in the same row).
+- [NEW] The Text panel has "Insert text"; the Text and Shapes panels can be moved and made smaller or bigger, also after resizing.
+- [CHANGED] Shapes panel in three rows: shapes, colours, thickness — each swipes left and right.
+- [CHANGED] Edit bars: hold the dots and drag, gold switch to hide; also in More › Edit bars.
+
 SIGNUM PDF 1.4.8 • build 135
 
 - [FIXED] Scanned documents: no more grey haze around lines of text — the paper is white right up to the letters, black text stays black, colour stays only where there is colour (the Whiteboard idea applied to the automatic document look).

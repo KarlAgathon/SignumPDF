@@ -377,8 +377,12 @@ private val PaletteSurface = Color(0xFF18181B)
 private fun TextFormatRow(fontLabel: String, fontId: String?, size: Float, color: Int, bold: Boolean, italic: Boolean, underline: Boolean?,
                           onFont: () -> Unit, onSize: (Float) -> Unit, onColour: () -> Unit, onBold: () -> Unit, onItalic: () -> Unit,
                           onUnderline: (() -> Unit)?, strike: Boolean? = null, onStrike: (() -> Unit)? = null,
-                          highlight: Int? = null, onMarker: (() -> Unit)? = null) {
+                          highlight: Int? = null, onMarker: (() -> Unit)? = null,
+                          extraFirst: (@Composable androidx.compose.foundation.layout.RowScope.() -> Unit)? = null,
+                          extra: (@Composable androidx.compose.foundation.layout.RowScope.() -> Unit)? = null) {
+    // 1.4.9 (owner 21.12.2026: "no second row — one row I can scroll left and right"): everything in this one row
     Actions {
+        extraFirst?.invoke(this)
         MkTile(null, fontLabel.take(14), glyph = "Aa", tag = "te_font_chip", onClick = onFont)
         MkStepper(formatPt(size), stringResource(R.string.mk_size), { onSize(-1f) }, { onSize(1f) }, tag = "te_size")
         MkTile(null, stringResource(R.string.sel_colour), swatch = color, tag = "te_colour", onClick = onColour)
@@ -390,6 +394,7 @@ private fun TextFormatRow(fontLabel: String, fontId: String?, size: Float, color
             tag = "palette_strike", onClick = onStrike)
         if (onMarker != null) MkTile(Icons.Outlined.HighlightAlt, stringResource(R.string.mk_marker), active = (highlight ?: 0) != 0,
             tag = "palette_marker", onClick = onMarker)
+        extra?.invoke(this)
     }
 }
 
@@ -589,10 +594,10 @@ private fun NativeTextPalette(st: WsState, actions: DocActions) {
             onColour = { st.nativeEdit = custom(); st.paletteSub = "colour" },
             onBold = { val n = custom(); st.nativeEdit = n.copy(bold = !n.bold) },
             onItalic = { val n = custom(); st.nativeEdit = n.copy(italic = !n.italic) },
-            onUnderline = null)
+            onUnderline = null, extraFirst = { SelectAllAction147() })
     } else Text(stringResource(R.string.native_style_limited), color = c.muted, style = MaterialTheme.typography.bodySmall,
         modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp))
-    Actions { SelectAllAction147() }
+    if (!e.canStyle) Actions { SelectAllAction147() }
     EndButtons(done = changed, onCancel = { actions.cancelNativeEdit() }, onDone = { actions.saveNativeEdit() })
 }
 
@@ -631,7 +636,21 @@ private fun NewTextPalette(st: WsState, hooks: PaletteHooks) {
         onItalic = { st.newTextDraft = draft.copy(style = style.copy(italic = !style.italic)) },
         onUnderline = { st.newTextDraft = draft.copy(style = style.copy(underline = !style.underline)) },
         strike = style.strike, onStrike = { st.newTextDraft = draft.copy(style = style.copy(strike = !style.strike)) },
-        highlight = style.highlight, onMarker = { st.paletteSub = "marker" })
+        highlight = style.highlight, onMarker = { st.paletteSub = "marker" },
+        extraFirst = { SelectAllAction147() },
+        extra = {
+            // 1.4.9: alignment while typing — every line lines up (spaces at line starts/ends removed)
+            val cur = if (draft.align >= 0) draft.align else io.github.karlagathon.signumpdf.data.Prefs.textAlign145
+            listOf(Triple(Icons.AutoMirrored.Outlined.FormatAlignLeft, R.string.a145_left, 0),
+                Triple(Icons.Outlined.FormatAlignCenter, R.string.a145_center, 1),
+                Triple(Icons.AutoMirrored.Outlined.FormatAlignRight, R.string.a145_right, 2),
+                Triple(Icons.Outlined.FormatAlignJustify, R.string.a145_justify, 3)).forEach { (icon, label, a) ->
+                PaletteAction(icon, stringResource(label), tag = "palette_typing_align_$a", active = cur == a) {
+                    st.newTextDraft = draft.copy(align = a, text = io.github.karlagathon.signumpdf.pdf.TextLayout145.trimLines(draft.text))
+                    io.github.karlagathon.signumpdf.data.Prefs.putTextAlign145(a)
+                }
+            }
+        })
     draft.dateHint?.let { hint ->
         val (date, time, both) = hint.suggestions(java.util.Date(), androidx.compose.ui.platform.LocalConfiguration.current.locales[0].language)
         Actions {
@@ -641,7 +660,6 @@ private fun NewTextPalette(st: WsState, hooks: PaletteHooks) {
             }
         }
     }
-    Actions { SelectAllAction147() }
     EndButtons(done = draft.text.isNotBlank(), onCancel = hooks.cancelNewText, onDone = hooks.finishNewText)
 }
 
@@ -684,7 +702,10 @@ private fun ObjectPalette(st: WsState, actions: DocActions, hooks: PaletteHooks)
                 // justified needs at least two lines with spaces; otherwise it is greyed (owner rule: every option works)
                 val usable = a != 3 || sel.text.split('\n').count { it.trim().contains(' ') } >= 2
                 PaletteAction(icon, stringResource(label), tag = "palette_align_$a", active = sel.align == a, enabled = usable) {
-                    st.update(sel.copy(align = a)); io.github.karlagathon.signumpdf.data.Prefs.putTextAlign145(a)
+                    val t = io.github.karlagathon.signumpdf.pdf.TextLayout145.trimLines(sel.text)
+                    val (tw, th) = OverlayRender.measureText(App.appCtx, t, sel.fontSize, sel.bold, sel.fontFamilyId, sel.italic)
+                    st.update(sel.copy(align = a, text = t, w = maxOf(tw, if (t == sel.text) sel.w else tw), h = maxOf(th, if (t == sel.text) sel.h else th)))
+                    io.github.karlagathon.signumpdf.data.Prefs.putTextAlign145(a)
                 }
             }
         }

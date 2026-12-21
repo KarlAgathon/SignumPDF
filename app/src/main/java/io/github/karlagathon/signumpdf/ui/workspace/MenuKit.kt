@@ -148,7 +148,8 @@ internal fun MkTile(icon: ImageVector?, label: String, active: Boolean = false, 
             else -> Modifier.background(MkTile).border(1.dp, MkGold.copy(alpha = .22f), RoundedCornerShape(15.dp))
         })
     val tint = when { !enabled -> Color(0xFF6A6A6F); danger -> MkRed; active -> Color(0xFF141414); else -> MkGoldLight }
-    Column(Modifier.widthIn(min = 56.dp).clip(RoundedCornerShape(12.dp)).clickable(enabled = enabled, role = Role.Button, onClick = onClick)
+    Column(Modifier.widthIn(min = 56.dp).clip(RoundedCornerShape(12.dp)).clickable(enabled = enabled, role = Role.Button,
+            onClick = { SelectAll147.collapse(); onClick() })
         .semantics { selected = active; contentDescription = label }.then(if (tag != null) Modifier.testTag(tag) else Modifier)
         .padding(horizontal = 2.dp, vertical = 2.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         Box(tile, contentAlignment = Alignment.Center) {

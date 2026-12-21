@@ -16,7 +16,21 @@ import androidx.compose.ui.text.input.TextFieldValue
  */
 object SelectAll147 {
     var tick by mutableIntStateOf(0)
-    fun request() { tick++ }
+    /** what the last [tick] asks for: true = select everything, false = 1.4.9 collapse the selection */
+    var all = true
+        private set
+    fun request() { all = true; tick++ }
+
+    /**
+     * 1.4.9 (owner 21.12.2026: "Copy / Paste / Cut stays wherever I tap"): a tap anywhere else (page, menu, other box)
+     * collapses the selection of the open text field, so Android's bubble closes at once; the caret stays.
+     */
+    fun collapse() { all = false; tick++ }
+
+    @Volatile private var selectedAt = 0L
+    /** the field's own gestures (long press, double tap) just made a selection: a touch then must not undo it */
+    fun seen(v: TextFieldValue) { if (!v.selection.collapsed) selectedAt = android.os.SystemClock.uptimeMillis() }
+    fun justSelected(): Boolean = android.os.SystemClock.uptimeMillis() - selectedAt < 450
 
     /** the whole text selected */
     fun all(v: TextFieldValue): TextFieldValue = v.copy(selection = TextRange(0, v.text.length))
@@ -48,8 +62,21 @@ object SelectAll147 {
 
 /** in an open text field: selects everything when the menu's "Select all" is tapped */
 @Composable
-internal fun SelectAllListener147(onAll: () -> Unit) {
+internal fun SelectAllListener147(onCollapse: () -> Unit = {}, onAll: () -> Unit) {
     val start = remember { SelectAll147.tick }
     val t = SelectAll147.tick
-    LaunchedEffect(t) { if (t != start) onAll() }
+    LaunchedEffect(t) {
+        if (t == start) return@LaunchedEffect
+        if (SelectAll147.all) {
+            onAll()
+            // 1.4.9 (owner: "Select all doesn't show the selection"): the tap on the menu moved focus for a moment —
+            // the selection is set again after the field has its focus back, so it is drawn with its handles
+            androidx.compose.runtime.withFrameNanos { }
+            onAll()
+        } else if (!SelectAll147.justSelected()) onCollapse()
+    }
 }
+
+/** the selection made smaller to a caret at its end (no Copy / Paste / Cut bubble) */
+internal fun collapsed(v: TextFieldValue): TextFieldValue =
+    if (v.selection.collapsed) v else v.copy(selection = TextRange(v.selection.end))

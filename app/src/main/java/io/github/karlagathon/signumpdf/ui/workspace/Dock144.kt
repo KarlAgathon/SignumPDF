@@ -45,6 +45,7 @@ import androidx.compose.material.icons.outlined.KeyboardArrowDown
 import androidx.compose.material.icons.outlined.KeyboardArrowUp
 import androidx.compose.material.icons.outlined.Layers
 import androidx.compose.material.icons.outlined.OpenWith
+import androidx.compose.material.icons.outlined.OpenInFull
 import androidx.compose.material.icons.outlined.Print
 import androidx.compose.material.icons.outlined.RotateRight
 import androidx.compose.material.icons.outlined.TextFields
@@ -138,8 +139,8 @@ internal fun BoxScope.LeftDock144(st: WsState, openSymbolPanel: (String) -> Unit
         }
     }
     when (st.dock144) {
-        "text" -> if (paletteKind(st) == null) DockPanel144(stringResource(R.string.b144_text_defaults), { st.dock144 = null }) { TextDefaults144() }
-        "shapes" -> DockPanel144(stringResource(R.string.mk_shapes), { st.dock144 = null }) { ShapesDefaults144(st) }
+        "text" -> if (paletteKind(st) == null) DockPanel144(stringResource(R.string.b144_text_defaults), { st.dock144 = null }, key = "text") { TextDefaults144(st) }
+        "shapes" -> DockPanel144(stringResource(R.string.mk_shapes), { st.dock144 = null }, key = "shapes") { ShapesDefaults144(st) }
     }
 }
 
@@ -159,21 +160,89 @@ private fun DockButton144(icon: ImageVector, label: String, tag: String, on: Boo
     }
 }
 
+/**
+ * 1.4.9 (owner 21.12.2026: "the Text and Shapes panels must move, get smaller and bigger like the joystick — and still
+ * move after resizing"): the header is the handle (drag anywhere on the page), the gold corner bottom-right resizes
+ * (70–140 %). The panel is always kept fully on screen; place and size are remembered per panel.
+ */
 @Composable
-private fun BoxScope.DockPanel144(title: String, onClose: () -> Unit, content: @Composable () -> Unit) {
-    Box(Modifier.align(Alignment.CenterStart).padding(start = 58.dp, end = 12.dp).widthIn(max = 330.dp)) {
-        MkCard(Modifier.fillMaxWidth().heightIn(max = 460.dp).testTag("dock144_panel")) {
-            MkHeader(title, onClose = onClose, closeTag = "dock144_close")
-            Column(Modifier.verticalScroll(rememberScrollState())) { content() }
+private fun BoxScope.DockPanel144(title: String, onClose: () -> Unit, key: String = "panel", content: @Composable () -> Unit) {
+    val density = LocalDensity.current
+    var parent by remember { mutableStateOf(IntSize.Zero) }
+    var own by remember { mutableStateOf(IntSize.Zero) }
+    val saved = remember(key) { Prefs.panel149(key) }
+    var pos by remember(key) { mutableStateOf(Offset(saved.first, saved.second)) }
+    var scale by remember(key) { mutableStateOf(saved.third.coerceIn(.7f, 1.4f)) }
+    val startX = with(density) { 58.dp.toPx() }
+    fun clamp(p: Offset): Offset {
+        if (parent == IntSize.Zero || own == IntSize.Zero) return p
+        val w = own.width * scale; val h = own.height * scale
+        return Offset(p.x.coerceIn(0f, (parent.width - w).coerceAtLeast(0f)), p.y.coerceIn(0f, (parent.height - h).coerceAtLeast(0f)))
+    }
+    fun save() { Prefs.putPanel149(key, pos.x, pos.y, scale) }
+    Box(Modifier.fillMaxSize().onSizeChanged { parent = it }) {
+        val start = if (pos.x.isNaN() || pos.y.isNaN())
+            Offset(startX, ((parent.height - own.height * scale) / 2f).coerceAtLeast(0f)) else pos
+        val at = clamp(start)
+        Box(Modifier.offset { IntOffset(at.x.roundToInt(), at.y.roundToInt()) }
+            .layout { m, c ->
+                val p = m.measure(c.copy(minWidth = 0, minHeight = 0))
+                layout((p.width * scale).roundToInt(), (p.height * scale).roundToInt()) {
+                    p.placeWithLayer(0, 0) { scaleX = scale; scaleY = scale
+                        transformOrigin = androidx.compose.ui.graphics.TransformOrigin(0f, 0f) }
+                }
+            }
+            .widthIn(max = 330.dp).onSizeChanged { if (scale > 0f) own = IntSize((it.width / scale).roundToInt(), (it.height / scale).roundToInt()) }
+            .testTag("dock144_panel_holder")) {
+            MkCard(Modifier.fillMaxWidth().heightIn(max = 460.dp).testTag("dock144_panel")) {
+                MkHeader(title, onClose = onClose, closeTag = "dock144_close",
+                    handle = Modifier.pointerInput(key) {
+                        detectDragGestures(onDragEnd = { save() }) { ch, d ->
+                            ch.consume()
+                            val base = if (pos.x.isNaN() || pos.y.isNaN()) at else pos
+                            pos = clamp(base + d)
+                        }
+                    }.testTag("dock144_panel_handle"))
+                Column(Modifier.verticalScroll(rememberScrollState())) { content() }
+            }
+            // resize corner
+            Box(Modifier.align(Alignment.BottomEnd).size(30.dp).clip(RoundedCornerShape(topStart = 12.dp, bottomEnd = 18.dp))
+                .background(G144.copy(alpha = .85f))
+                .pointerInput(key) {
+                    detectDragGestures(onDragEnd = { save() }) { ch, d ->
+                        ch.consume()
+                        val w = own.width.coerceAtLeast(1)
+                        scale = (scale + d.x / w).coerceIn(.7f, 1.4f)
+                        if (!pos.x.isNaN()) pos = clamp(pos)
+                    }
+                }.semantics { contentDescription = App.str(R.string.d149_resize) }.testTag("dock144_panel_resize"),
+                contentAlignment = Alignment.Center) {
+                Icon(Icons.Outlined.OpenInFull, null, tint = Color(0xFF141414), modifier = Modifier.size(16.dp))
+            }
         }
     }
 }
 
 /** the next text's font, size, colour and styles — kept across documents and restarts until changed */
 @Composable
-private fun TextDefaults144() {
+private fun TextDefaults144(st: WsState) {
     var style by remember { mutableStateOf(NewTextStyle.remembered(DocumentFonts.DEFAULT_ID)) }
     fun set(s: NewTextStyle) { style = s; NewTextStyle.remember(s) }
+    // 1.4.9 (owner 21.12.2026: "the text panel opens, but I can't insert text from it"): one gold button —
+    // the panel closes and the next tap on the page starts a text in these settings
+    Box(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 6.dp).height(52.dp).clip(RoundedCornerShape(16.dp))
+        .background(G144).clickable(role = Role.Button) {
+            if (st.s.info?.canModify == true) {
+                st.dock144 = null; st.selected = null; st.textChain = true; st.tool = Tool.TEXT
+                st.mode = io.github.karlagathon.signumpdf.ui.WsMode.EDIT; st.newTextStyle = style
+            }
+        }.testTag("dock144_insert_text"), contentAlignment = Alignment.Center) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Icon(Icons.Outlined.TextFields, null, tint = Color(0xFF141414), modifier = Modifier.size(24.dp))
+            Text(stringResource(R.string.d149_insert_text), color = Color(0xFF141414), fontSize = 17.sp, fontWeight = FontWeight.Bold,
+                modifier = Modifier.padding(start = 8.dp))
+        }
+    }
     Box(Modifier.padding(horizontal = 12.dp, vertical = 4.dp)) { DocumentFontSelect(style.familyId) { f -> f?.let { set(style.copy(familyId = it)) } } }
     Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
         SmallTool144(Icons.Outlined.TextDecrease, stringResource(R.string.smaller), false) { set(style.copy(size = (style.size - 1f).coerceAtLeast(6f))) }
@@ -206,26 +275,37 @@ private fun SmallTool144(icon: ImageVector, label: String, on: Boolean, onClick:
 /** the shape library (same engine and defaults as INSERT › Shapes) with the kept colour / thickness / fill */
 @Composable
 private fun ShapesDefaults144(st: WsState) {
+    // 1.4.9 (owner 21.12.2026: "row 1 all shapes, row 2 colours, row 3 thickness — each scrolls left/right"):
+    // three rows instead of a big grid, so the panel is about half as tall
     val items = shapeItems144(st)
-    Column(Modifier.padding(horizontal = 8.dp)) {
-        items.chunked(4).forEach { row ->
-            Row(Modifier.fillMaxWidth()) {
-                row.forEach { it ->
-                    Column(Modifier.weight(1f).heightIn(min = 64.dp).clip(RoundedCornerShape(12.dp))
-                        .clickable(role = Role.Button) { st.dock144 = null; it.onClick() }.testTag("dock144_" + it.key).padding(4.dp),
-                        horizontalAlignment = Alignment.CenterHorizontally) {
-                        Box(Modifier.size(30.dp), contentAlignment = Alignment.Center) {
-                            if (it.glyph != null) it.glyph.invoke(GL144) else if (it.icon != null) Icon(it.icon, null, tint = GL144, modifier = Modifier.size(26.dp))
-                        }
-                        Text(it.label, color = Color(0xFFD6D6D8), fontSize = 10.5.sp, maxLines = 1, softWrap = false)
-                    }
-                }
-                repeat(4 - row.size) { Spacer(Modifier.weight(1f)) }
+    LoopRow149(items, tag = "dock144_shapes_row") { it ->
+        Column(Modifier.width(76.dp).heightIn(min = 78.dp).clip(RoundedCornerShape(14.dp)).background(Color(0xFF222225))
+            .clickable(role = Role.Button) { st.dock144 = null; it.onClick() }.testTag("dock144_" + it.key).padding(6.dp),
+            horizontalAlignment = Alignment.CenterHorizontally) {
+            Box(Modifier.size(36.dp), contentAlignment = Alignment.Center) {
+                if (it.glyph != null) it.glyph.invoke(GL144) else if (it.icon != null) Icon(it.icon, null, tint = GL144, modifier = Modifier.size(32.dp))
             }
+            Text(it.label, color = Color(0xFFD6D6D8), fontSize = 12.sp, maxLines = 1, softWrap = false,
+                overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis, modifier = Modifier.padding(top = 4.dp))
         }
     }
+    Spacer(Modifier.height(6.dp))
     MkColours(st.shapeColor) { st.shapeColor = it; Prefs.shapeColor144 = it }
-    MkWidths(listOf(1f, 2f, 4f, 6f, 9f), st.shapeWidth) { st.shapeWidth = it; Prefs.shapeWidth144 = it }
+    LoopRow149(listOf(1f, 2f, 3f, 4f, 6f, 9f, 12f, 16f), tag = "dock144_width_row") { w ->
+        val on = kotlin.math.abs(w - st.shapeWidth) < 0.01f
+        Column(Modifier.width(70.dp).clip(RoundedCornerShape(12.dp)).background(if (on) Color(0xFF3A3122) else Color(0xFF222225))
+            .border(1.dp, if (on) G144 else Color.Transparent, RoundedCornerShape(12.dp))
+            .clickable(role = Role.Button) { st.shapeWidth = w; Prefs.shapeWidth144 = w }.testTag("mk_width_$w").padding(vertical = 8.dp),
+            horizontalAlignment = Alignment.CenterHorizontally) {
+            Box(Modifier.height(18.dp), contentAlignment = Alignment.Center) {
+                Box(Modifier.width(36.dp).height((w * 0.9f).coerceIn(1f, 14f).dp).clip(RoundedCornerShape(6.dp))
+                    .background(if (on) GL144 else Color(0xFFD6D6D8)))
+            }
+            Text(java.text.NumberFormat.getNumberInstance().format(w) + " pt", color = if (on) GL144 else Color(0xFFBDBDC2),
+                fontSize = 12.sp, fontWeight = if (on) FontWeight.SemiBold else FontWeight.Normal, modifier = Modifier.padding(top = 4.dp))
+        }
+    }
+    Spacer(Modifier.height(8.dp))
 }
 
 // ------------------------------------------------------------------------------------------- context menu (⋯)

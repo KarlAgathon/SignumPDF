@@ -63,7 +63,9 @@ data class NewTextDraft(val id: String, val page: Int, val x: Float, val y: Floa
                         /** id of the text object being edited in place (1.2.2); null = new text */
                         val editing: String? = null,
                         /** caret position when editing starts; -1 = end */
-                        val caret: Int = -1)
+                        val caret: Int = -1,
+                        /** 1.4.9: alignment chosen while typing (TextLayout145.LEFT…JUSTIFY); -1 = the remembered one */
+                        val align: Int = -1)
 
 /**
  * Inline editing of text that is part of the PDF (1.2.2). [d] is the selection / line found by the engine;
@@ -75,7 +77,7 @@ data class NativeTextEdit(val d: Dlg, val page: Int, val rect: io.github.karlaga
                           val size: Float? = null, val caret: Int = -1, val rev: java.io.File? = null)
 
 /** A real form text / choice field being typed into (Fill Form, 1.2.3); [text] is committed as the field value. */
-data class FieldEdit(val w: io.github.karlagathon.signumpdf.pdf.FormWidget, val text: String, val rev: java.io.File)
+data class FieldEdit(val w: io.github.karlagathon.signumpdf.pdf.FormWidget, val text: String, val rev: java.io.File, val align: Int = w.align)
 
 /**
  * Continuous Smart Fill over the real form fields (1.2.3 item 19): activated once, walks the fields in order;
@@ -245,7 +247,7 @@ class WsState(val s: DocumentSession, initialMode: WsMode) {
         tool = Tool.TEXT
         newTextDraft = NewTextDraft(java.util.UUID.randomUUID().toString(), o.page, o.cx - o.w / 2, o.cy - o.h / 2,
             NewTextStyle(o.fontFamilyId, o.fontSize, o.bold, o.italic, o.color, o.underline, o.strike, o.highlight), s.current.rev, o.text,
-            editing = o.id, caret = caret)
+            editing = o.id, caret = caret, align = o.align)
     }
 
     fun cancelNewText() {

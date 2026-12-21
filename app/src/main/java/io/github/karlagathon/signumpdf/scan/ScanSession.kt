@@ -36,6 +36,8 @@ object ScanSession {
         val strength: Int = 100,
         val cardScale: Int = 100,
         val backEdits: ScanSideEdits? = null,
+        /** 1.4.9: a saved signature placed on the page, "id|x|y|w" (fractions of the finished page) */
+        val sign: String? = null,
     )
 
     fun dir(ctx: Context) = File(ctx.filesDir, "scan_session").apply { mkdirs() }
@@ -53,6 +55,7 @@ object ScanSession {
                 .put("k", p.kind).put("h", p.high).put("recipe", p.recipe)
                 .put("br", p.brightness).put("ct", p.contrast).put("st", p.strength)
                 .put("cardScale", IdCardLayout.scale(p.cardScale))
+                .put("sg", p.sign.orEmpty())
                 .put("rear", p.backEdits?.let {
                     JSONObject().put("r", it.rotation).put("fl", it.filter).put("recipe", it.recipe)
                         .put("br", it.brightness).put("ct", it.contrast).put("st", it.strength)
@@ -91,6 +94,7 @@ object ScanSession {
                 brightness = o.optInt("br").coerceIn(-100, 100), contrast = o.optInt("ct").coerceIn(-100, 100),
                 strength = o.optInt("st", 100).coerceIn(0, 100),
                 cardScale = IdCardLayout.scale(o.optInt("cardScale", 100)),
+                sign = o.optString("sg").takeIf { it.isNotBlank() },
                 backEdits = o.optJSONObject("rear")?.let {
                     ScanSideEdits(it.optInt("r").takeIf { rotation -> rotation in setOf(0, 90, 180, 270) } ?: 0,
                         it.optString("fl", ScanFilter.AUTO.name), it.optInt("recipe").coerceIn(0, 1),

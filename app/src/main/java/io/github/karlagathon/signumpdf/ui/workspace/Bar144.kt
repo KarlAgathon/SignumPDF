@@ -169,7 +169,7 @@ private fun MainRow144(st: WsState, actions: DocActions) {
     val s = st.s
     val canEdit = editTarget144(st) && (s.info?.canModify == true || s.info?.canAnnotate == true)
     @Suppress("UNUSED_VARIABLE") val rev = Prefs.barRevision145
-    val shown = Prefs.barLayout145("main", MAIN145).filter { it.second }.map { it.first }
+    val shown = Prefs.barLayout145("main", MAIN145).filter { it.second || it.first == "more" }.map { it.first }
     val customize = { st.closeMenus144(); st.choice144 = "customize" }
     if (shown.isEmpty()) {
         // everything was switched off: one small button brings the choice back (owner: never get stuck)

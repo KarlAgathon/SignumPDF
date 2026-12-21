@@ -89,31 +89,17 @@ internal fun CustomizeBars145(edit: List<Item144>, insert: List<Item144>, onClos
             }
         }
         Column(Modifier.weight(1f, fill = false).heightIn(max = 420.dp).verticalScroll(rememberScrollState())) {
-            layout.forEachIndexed { i, (id, on) ->
+            // 1.4.9 item 9: hold the dots and drag; gold switch on/off ("More" always stays so this screen is reachable)
+            val rows = layout.map { (id, on) ->
                 val item = (if (tab == 1) edit else insert).firstOrNull { it.key == id }
                 val label = if (tab == 0) mainLabels[id]?.let { stringResource(it.first) } ?: id else item?.label ?: id
                 val icon = if (tab == 0) mainLabels[id]?.second else item?.icon
-                Row(Modifier.fillMaxWidth().padding(vertical = 3.dp).heightIn(min = 56.dp).clip(RoundedCornerShape(16.dp)).background(c.surface2)
-                    .padding(horizontal = 10.dp).testTag("customize145_row_$id"), verticalAlignment = Alignment.CenterVertically) {
-                    if (icon != null) Icon(icon, null, tint = if (on) G else c.text2, modifier = Modifier.size(24.dp))
-                    Text(label, color = if (on) c.text else c.text2, fontSize = 16.sp, maxLines = 1, overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.weight(1f).padding(start = 12.dp))
-                    Box(Modifier.size(44.dp).clip(CircleShape).clickable(enabled = i > 0, role = Role.Button) {
-                        store(layout.toMutableList().apply { add(i - 1, removeAt(i)) }) }.testTag("customize145_up_$id"), contentAlignment = Alignment.Center) {
-                        Icon(Icons.Outlined.KeyboardArrowUp, stringResource(R.string.move_up), tint = if (i > 0) c.text else c.muted)
-                    }
-                    Box(Modifier.size(44.dp).clip(CircleShape).clickable(enabled = i < layout.lastIndex, role = Role.Button) {
-                        store(layout.toMutableList().apply { add(i + 1, removeAt(i)) }) }.testTag("customize145_down_$id"), contentAlignment = Alignment.Center) {
-                        Icon(Icons.Outlined.KeyboardArrowDown, stringResource(R.string.move_down), tint = if (i < layout.lastIndex) c.text else c.muted)
-                    }
-                    Box(Modifier.size(34.dp).clip(CircleShape).background(if (on) G else Color.Transparent)
-                        .border(2.dp, if (on) G else c.text2, CircleShape)
-                        .clickable(role = Role.Checkbox) { store(layout.map { if (it.first == id) id to !on else it }) }
-                        .testTag("customize145_on_$id"), contentAlignment = Alignment.Center) {
-                        if (on) Icon(Icons.Outlined.Check, null, tint = Color(0xFF141414), modifier = Modifier.size(20.dp))
-                    }
-                }
+                io.github.karlagathon.signumpdf.ui.components.DragRow149(id, label, icon, on || (tab == 0 && id == "more"), locked = tab == 0 && id == "more")
             }
+            io.github.karlagathon.signumpdf.ui.components.DragList149(rows,
+                onMove = { from, to -> store(io.github.karlagathon.signumpdf.ui.components.DragOrder149.move(layout, from, to)) },
+                onToggle = { id -> store(layout.map { if (it.first == id) id to !it.second else it }) },
+                tagPrefix = "customize145", surface = c.surface2, text = c.text, muted = c.text2)
         }
         Text(stringResource(R.string.t145_hint), color = c.text2, fontSize = 12.sp, modifier = Modifier.padding(top = 8.dp))
         Row(Modifier.fillMaxWidth().padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {

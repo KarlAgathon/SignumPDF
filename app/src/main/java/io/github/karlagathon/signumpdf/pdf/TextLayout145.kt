@@ -5,6 +5,12 @@ package io.github.karlagathon.signumpdf.pdf
  * writer, so what you see is what is saved.
  */
 object TextLayout145 {
+    /**
+     * 1.4.9 (owner 21.12.2026: "Left moved only some lines, the 2nd and 3rd stayed indented"): before an alignment
+     * every line loses the spaces at its start and end, so all lines really line up; list markers stay.
+     */
+    fun trimLines(text: String): String = text.split('\n').joinToString("\n") { it.trim(' ', '\t', '\u00A0') }
+
     const val LEFT = 0; const val CENTER = 1; const val RIGHT = 2; const val JUSTIFY = 3
 
     /** x offset of a line inside a box of [boxW] (2 pt padding as before) */

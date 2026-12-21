@@ -56,6 +56,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Tune
 import androidx.activity.compose.BackHandler
 import io.github.karlagathon.signumpdf.ui.components.CategoryRow
 import androidx.compose.material.icons.outlined.DarkMode
@@ -265,6 +266,9 @@ fun ActionsSheet(st: WsState, a: DocActions) {
                             }
                             CategoryRow(Icons.AutoMirrored.Outlined.MenuBook, stringResource(R.string.reader_mode),
                                 modifier = Modifier.testTag("document_reader")) { act { App.go(Screen.Reader(s.id)) } }
+                            // 1.4.9 item 9: the bar editor can be found (before: only a long press on the bar)
+                            CategoryRow(Icons.Outlined.Tune, stringResource(R.string.d149_edit_bars),
+                                modifier = Modifier.testTag("document_edit_bars")) { act { st.closeMenus144(); st.choice144 = "customize" } }
                             if (s.sourceUri != null) CategoryRow(Icons.Outlined.History, stringResource(R.string.versions_title), modifier = Modifier.testTag("document_versions")) { act { st.dialog = Dlg.Versions } }
                             CategoryRow(Icons.Outlined.DocumentScanner, stringResource(R.string.scan_add_page), modifier = Modifier.testTag("document_scan_add"),
                                 enabled = permitted(R.string.t_pages)) { act { App.scanTarget = s.id; App.go(Screen.Scan) } }

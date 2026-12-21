@@ -74,6 +74,8 @@ data class FormWidget(
     val export: String? = null,
     /** radio group: export value of the selected button, if any */
     val groupValueExport: String? = null,
+    /** 1.4.9: text field alignment (/Q): 0 left, 1 centre, 2 right */
+    val align: Int = 0,
 ) {
     val fillable get() = !readOnly && !hidden && kind in setOf(WidgetKind.TEXT, WidgetKind.CHECKBOX, WidgetKind.RADIO, WidgetKind.COMBO, WidgetKind.LIST)
     val key get() = "$field#$widget"
@@ -81,7 +83,7 @@ data class FormWidget(
 
 /** A change of a field value; applied as the real /V (and /AS) with regenerated appearances. */
 sealed interface FieldChange {
-    data class Text(val value: String) : FieldChange
+    data class Text(val value: String, val align: Int? = null) : FieldChange
     /** check box widget with [onValue] ticked or cleared */
     data class Check(val onValue: String, val checked: Boolean) : FieldChange
     /** radio group: the export state to select */
@@ -159,7 +161,8 @@ object FormEngine {
         return when (f) {
             is PDTextField -> base.copy(kind = WidgetKind.TEXT, value = runCatching { f.value ?: "" }.getOrDefault(""),
                 multiline = f.isMultiline, maxLen = f.maxLen, comb = f.isComb, password = f.isPassword,
-                fontSize = daSize(f.defaultAppearance), keyboard = keyboardFor(f, label))
+                fontSize = daSize(f.defaultAppearance), keyboard = keyboardFor(f, label),
+                align = runCatching { f.q }.getOrDefault(0).coerceIn(0, 2))
             is PDCheckBox -> {
                 val on = onState(w) ?: runCatching { f.onValue }.getOrNull() ?: "Yes"
                 val v = runCatching { f.value }.getOrDefault("Off") ?: "Off"
@@ -238,6 +241,8 @@ object FormEngine {
             is FieldChange.Text -> {
                 val t = f as? PDTextField ?: throw UnsupportedEditException("not a text field")
                 val v = if (t.maxLen > 0 && ch.value.length > t.maxLen) throw UnsupportedEditException("max length") else ch.value
+                // 1.4.9: alignment chosen while typing is the field's own /Q, so every PDF reader shows it the same
+                ch.align?.let { q -> t.q = q.coerceIn(0, 2) }
                 setText(d, form, t, v)
             }
             is FieldChange.Check -> {

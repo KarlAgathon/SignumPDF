@@ -1,5 +1,11 @@
 package io.github.karlagathon.signumpdf.ui.workspace
 
+import androidx.compose.material.icons.outlined.FormatAlignCenter
+import androidx.compose.material.icons.automirrored.outlined.FormatAlignRight
+import androidx.compose.material.icons.automirrored.outlined.FormatAlignLeft
+import androidx.compose.material.icons.outlined.SelectAll
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.layout.Row
 import androidx.compose.material3.Text
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.semantics.role
@@ -117,6 +123,7 @@ class PageCallbacks(
     val onObjectMenu: () -> Unit = {},
     /** 1.2.3 Fill Form: text typed into a real form field, and the keyboard's Next / Done */
     val onFieldText: (String) -> Unit = {},
+    val onFieldAlign: (Int) -> Unit = {},
     val onFieldNext: () -> Unit = {},
     /** 1.2.3 Fill Form: the value(s) picked in a dropdown / list field; null = closed without a choice */
     val onChoice: (io.github.karlagathon.signumpdf.pdf.FormWidget, List<String>?) -> Unit = { _, _ -> },
@@ -415,14 +422,14 @@ private fun InlineEditor(e: InlineEdit, scale: Float, cb: androidx.compose.runti
     val fsPx = e.run.fontSize * e.sizeFactor * scale
     var value by remember(e.page, e.run.opIndices) { mutableStateOf(androidx.compose.ui.text.input.TextFieldValue(e.text, androidx.compose.ui.text.TextRange(e.text.length))) }
     LaunchedEffect(e.page, e.run.opIndices) { runCatching { focus.requestFocus() } }
-    SelectAllListener147 { value = SelectAll147.all(value); runCatching { focus.requestFocus() } }
+    SelectAllListener147(onCollapse = { value = collapsed(value) }) { value = SelectAll147.all(value); runCatching { focus.requestFocus() } }
     Box(
         Modifier.offset { IntOffset((b.left * scale).roundToInt() - 4, (b.top * scale).roundToInt() - 4) }
             .background(backing).border(1.5.dp, Color(0xFF2196F3)).padding(horizontal = 4.dp, vertical = 2.dp)
     ) {
         androidx.compose.foundation.text.BasicTextField(
             value = value,
-            onValueChange = { value = it; cb.value.onInlineText(it.text) },
+            onValueChange = { SelectAll147.seen(it); value = it; cb.value.onInlineText(it.text) },
             singleLine = true,
             textStyle = androidx.compose.ui.text.TextStyle(
                 color = e.color?.let { Color(it) } ?: ink,
@@ -462,14 +469,14 @@ private fun NativeEditor(e: NativeTextEdit, scale: Float, cb: androidx.compose.r
         runCatching { focus.requestFocus() }
         keyboard?.show()
     }
-    SelectAllListener147 { field = SelectAll147.all(field); runCatching { focus.requestFocus() } }
+    SelectAllListener147(onCollapse = { field = collapsed(field) }) { field = SelectAll147.all(field); runCatching { focus.requestFocus() } }
     Box(
         Modifier.offset { IntOffset((b.left * scale).roundToInt() - 3, (b.top * scale).roundToInt() - 3) }
             .background(backing).border(1.5.dp, Color(0xFF2196F3)).padding(horizontal = 2.dp)
     ) {
         androidx.compose.foundation.text.BasicTextField(
             value = field,
-            onValueChange = { field = it; cb.value.onNativeText(it.text) },
+            onValueChange = { SelectAll147.seen(it); field = it; cb.value.onNativeText(it.text) },
             singleLine = true,
             textStyle = androidx.compose.ui.text.TextStyle(
                 color = e.color?.let { Color(it) } ?: ink,
@@ -515,12 +522,12 @@ private fun NewTextEditor(d: NewTextDraft, geom: PageGeom, scale: Float,
         focus.requestFocus()
         keyboard?.show()
     }
-    SelectAllListener147 { field = SelectAll147.all(field); runCatching { focus.requestFocus() } }
+    SelectAllListener147(onCollapse = { field = collapsed(field) }) { field = SelectAll147.all(field); runCatching { focus.requestFocus() } }
     Box(Modifier.offset { IntOffset(((d.x+2f)*scale).roundToInt(), (d.y*scale).roundToInt()) }
         .border(1.dp, c.accent)) {
         androidx.compose.foundation.text.BasicTextField(
             value = field,
-            onValueChange = { field = it; cb.value.onNewText(it.text) },
+            onValueChange = { SelectAll147.seen(it); field = it; cb.value.onNewText(it.text) },
             singleLine = false,
             textStyle = androidx.compose.ui.text.TextStyle(
                 color = Color(style.color),
@@ -532,6 +539,9 @@ private fun NewTextEditor(d: NewTextDraft, geom: PageGeom, scale: Float,
                     androidx.compose.ui.text.style.TextDecoration.Underline.takeIf { style.underline },
                     androidx.compose.ui.text.style.TextDecoration.LineThrough.takeIf { style.strike })),
                 background = if (style.highlight != 0) Color(style.highlight) else Color.Unspecified,
+                textAlign = when (if (d.align >= 0) d.align else if (d.text.contains('\n')) io.github.karlagathon.signumpdf.data.Prefs.textAlign145 else 0) {
+                    1 -> androidx.compose.ui.text.style.TextAlign.Center; 2 -> androidx.compose.ui.text.style.TextAlign.End
+                    3 -> androidx.compose.ui.text.style.TextAlign.Justify; else -> androidx.compose.ui.text.style.TextAlign.Start },
             ),
             cursorBrush = androidx.compose.ui.graphics.SolidColor(Color(style.color)),
             keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(imeAction = androidx.compose.ui.text.input.ImeAction.Default),
@@ -574,13 +584,35 @@ private fun FieldEditor(e: FieldEdit, scale: Float, cb: androidx.compose.runtime
         io.github.karlagathon.signumpdf.pdf.FieldKeyboard.NUMBER -> androidx.compose.ui.text.input.KeyboardType.Number
         else -> androidx.compose.ui.text.input.KeyboardType.Text
     }
+    // 1.4.9 (owner 21.12.2026: "Select all selects the box, not my text; I can't align it"): a field bar above the
+    // field — Select all marks the typed text, Left / Centre / Right set the field's own alignment (/Q)
+    SelectAllListener147(onCollapse = { field = collapsed(field) }) { field = SelectAll147.all(field); runCatching { focus.requestFocus() } }
+    Row(Modifier.offset { IntOffset((b.left * scale).roundToInt(), ((b.top * scale).roundToInt() - with(density) { 60.dp.roundToPx() }).coerceAtLeast(0)) }
+        .clip(androidx.compose.foundation.shape.RoundedCornerShape(16.dp)).background(Color(0xFF1C1B19))
+        .border(1.dp, Color(0xFFC6A66B), androidx.compose.foundation.shape.RoundedCornerShape(16.dp))
+        .padding(horizontal = 4.dp).testTag("form_field_bar149"),
+        verticalAlignment = Alignment.CenterVertically) {
+        @Composable fun btn(icon: androidx.compose.ui.graphics.vector.ImageVector, label: Int, on: Boolean, tag: String, click: () -> Unit) {
+            Box(Modifier.size(52.dp).clip(androidx.compose.foundation.shape.RoundedCornerShape(12.dp))
+                .background(if (on) Color(0xFF3A3122) else Color.Transparent).clickable(onClick = click).testTag(tag),
+                contentAlignment = Alignment.Center) {
+                Icon(icon, androidx.compose.ui.res.stringResource(label), tint = Color(0xFFD6B46E), modifier = Modifier.size(28.dp))
+            }
+        }
+        btn(Icons.Outlined.SelectAll, R.string.s147_select_all, false, "field_select_all") { field = SelectAll147.all(field); runCatching { focus.requestFocus() } }
+        if (!w.comb) {
+            btn(Icons.AutoMirrored.Outlined.FormatAlignLeft, R.string.a145_left, e.align == 0, "field_align_0") { cb.value.onFieldAlign(0) }
+            btn(Icons.Outlined.FormatAlignCenter, R.string.a145_center, e.align == 1, "field_align_1") { cb.value.onFieldAlign(1) }
+            btn(Icons.AutoMirrored.Outlined.FormatAlignRight, R.string.a145_right, e.align == 2, "field_align_2") { cb.value.onFieldAlign(2) }
+        }
+    }
     Box(Modifier.offset { IntOffset((b.left * scale).roundToInt(), (b.top * scale).roundToInt()) }
         .requiredSize(with(density) { (b.width * scale).toDp() }, with(density) { (b.height * scale).toDp() })
         .background(Color.White).border(1.5.dp, Color(0xFFC6A66B))
         .testTag("form_field_editor")) {
         androidx.compose.foundation.text.BasicTextField(
             value = field,
-            onValueChange = { v ->
+            onValueChange = { v -> SelectAll147.seen(v)
                 val limited = if (w.maxLen > 0 && v.text.length > w.maxLen) v.copy(text = v.text.take(w.maxLen),
                     selection = androidx.compose.ui.text.TextRange(minOf(v.selection.end, w.maxLen))) else v
                 val clean = if (!w.multiline && limited.text.contains('\n')) limited.copy(text = limited.text.replace("\n", " ")) else limited
@@ -588,6 +620,7 @@ private fun FieldEditor(e: FieldEdit, scale: Float, cb: androidx.compose.runtime
             },
             singleLine = !w.multiline,
             textStyle = androidx.compose.ui.text.TextStyle(color = Color.Black, fontSize = sizeSp,
+                textAlign = when (e.align) { 1 -> androidx.compose.ui.text.style.TextAlign.Center; 2 -> androidx.compose.ui.text.style.TextAlign.End; else -> androidx.compose.ui.text.style.TextAlign.Start },
                 platformStyle = androidx.compose.ui.text.PlatformTextStyle(includeFontPadding = false)),
             cursorBrush = androidx.compose.ui.graphics.SolidColor(Color.Black),
             keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(keyboardType = type,

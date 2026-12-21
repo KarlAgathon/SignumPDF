@@ -383,7 +383,8 @@ fun WorkspaceScreen(scr: Screen.Workspace, st: WsState) {
     fun commitFieldEdit(): Boolean {
         val e = st.fieldEdit ?: return false
         st.fieldEdit = null
-        if (e.text != e.w.value) commitField(e.w, io.github.karlagathon.signumpdf.pdf.FieldChange.Text(e.text))
+        if (e.text != e.w.value || e.align != e.w.align)
+            commitField(e.w, io.github.karlagathon.signumpdf.pdf.FieldChange.Text(e.text, e.align.takeIf { it != e.w.align }))
         return true
     }
 
@@ -705,7 +706,7 @@ fun WorkspaceScreen(scr: Screen.Workspace, st: WsState) {
             val st2 = draft.style
             NewTextStyle.remember(st2)
             val (w, h) = OverlayRender.measureText(ctx, draft.text, st2.size, st2.bold, st2.familyId, st2.italic)
-            st.update(existing.copy(text = draft.text, fontSize = st2.size, bold = st2.bold, italic = st2.italic, color = st2.color,
+            st.update(existing.copy(align = if (draft.align >= 0) draft.align else existing.align, text = draft.text, fontSize = st2.size, bold = st2.bold, italic = st2.italic, color = st2.color,
                 fontFamilyId = st2.familyId, underline = st2.underline, strike = st2.strike, highlight = st2.highlight, w = w, h = h, cx = draft.x + w / 2, cy = draft.y + h / 2,
                 rotation = existing.rotation))
             st.selected = id
@@ -742,7 +743,7 @@ fun WorkspaceScreen(scr: Screen.Workspace, st: WsState) {
             st.add(Overlay(draft.id,OverlayKind.TEXT,draft.page,draft.x+w/2,draft.y+h/2,w,h,
                 text=draft.text,fontSize=style.size,bold=style.bold,color=style.color,
                 fontFamilyId=style.familyId,italic=style.italic,underline=style.underline,strike=style.strike,highlight=style.highlight,
-                align=if (draft.text.contains('\n')) io.github.karlagathon.signumpdf.data.Prefs.textAlign145 else 0))
+                align=if (draft.align >= 0) draft.align else if (draft.text.contains('\n')) io.github.karlagathon.signumpdf.data.Prefs.textAlign145 else 0))
             if (s.current.overlays.any { it.id == draft.id }) {
                 st.cancelNewText()
                 // 1.4.0: a tap beside the text saves it and leaves it selected — move, size and turn work at once
@@ -1147,6 +1148,7 @@ fun WorkspaceScreen(scr: Screen.Workspace, st: WsState) {
             autoZoomFor(o.page, o.cx, o.cy, o.fontSize)
         },
         onFieldText = { t -> st.fieldEdit = st.fieldEdit?.copy(text = t) },
+        onFieldAlign = { q -> st.fieldEdit = st.fieldEdit?.copy(align = q) },
         onFieldNext = { nextField() },
         onChoice = { w, values ->
             st.choicePick = null
@@ -1335,6 +1337,8 @@ fun WorkspaceScreen(scr: Screen.Workspace, st: WsState) {
                     // number of fingers changes. Two-finger pan is contained in the midpoint movement.
                     awaitEachGesture {
                         awaitFirstDown(requireUnconsumed = false)
+                        // 1.4.9: a touch on the page closes Android's Copy / Paste / Cut bubble of an open text field
+                        SelectAll147.collapse()
                         var multiSeen = false
                         var anchor: PinchAnchor? = null
                         var fingers = 0
