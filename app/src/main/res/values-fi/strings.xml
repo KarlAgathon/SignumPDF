@@ -2386,4 +2386,5 @@
     <string name="w146_more">Lisää</string>
     <string name="w146_notes_sub">kaikki muutokset versiossa %1$s</string>
     <string name="w146_security_sub">miten jokainen versio tarkistetaan</string>
+    <string name="s147_select_all">Valitse kaikki</string>
 </resources>

@@ -1,3 +1,10 @@
+SIGNUM PDF 1.4.7 • build 134
+
+- [FIXED] Scanner: the automatic shot fires again as soon as the page is outlined — the outline no longer jumps from frame to frame.
+- [IMPROVED] White paper on a light table: when FastViT finds no corners after the shot, LEAN looks at the photo too before the older detectors.
+- [CHANGED] Every scanned document page gets the same clean look: snow-white paper, black text, colour only where the page really has colour (stamps, logos, coloured print, blue pen). No yellow, no grey pages, no shadows — for automatic and manual shots alike.
+- [NEW] "Select all" in the text menu while typing or editing text, and for text of the document (the word, then the whole line, then the whole page).
+
 SIGNUM PDF 1.4.6 • build 133
 
 - [NEW] Scanner: two new corner detectors from the Neural Engine lab run first — DocCornerNet LEAN finds the page live, FastViT SA24 crops it right after the shot. When they are not sure, the previous detectors take over. ID cards are not affected. Switch in Settings › Scanner.

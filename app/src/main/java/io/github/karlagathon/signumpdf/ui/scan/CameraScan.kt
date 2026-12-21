@@ -671,7 +671,9 @@ internal fun CameraScan(
                                             } ?: full
                                         // 1.4.3 (owner 16.12.2026, form with a coloured header on a sofa): a side of the
                                         // outline that runs through print is not the paper edge — it is moved out to it
-                                        val widened = if (frameKind == ScanKind.DOCUMENT && !detection0.ambiguous) detection0.corners?.let {
+                                        // 1.4.7 (owner's diagnostics 21.12.2026: LIVE_OUTLINE_PAST_PRINT 20+ times, auto capture never fired): LEAN finds
+                                        // the paper edge itself — widening its corners every frame made the outline jump, so it is left as it is
+                                        val widened = if (frameKind == ScanKind.DOCUMENT && !detection0.ambiguous && detection0 !== leanFull) detection0.corners?.let {
                                             io.github.karlagathon.signumpdf.scan.CropCheck.extendPastPrint(upright, uw, uh, it)
                                         } else null
                                         if (widened != null && !liveWidenSeen) { liveWidenSeen = true; Diagnostics.mark("LIVE_OUTLINE_PAST_PRINT") }

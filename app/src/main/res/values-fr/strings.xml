@@ -2388,4 +2388,5 @@
     <string name="w146_more">Plus</string>
     <string name="w146_notes_sub">tous les changements de %1$s</string>
     <string name="w146_security_sub">comment chaque version est vérifiée</string>
+    <string name="s147_select_all">Tout sélectionner</string>
 </resources>

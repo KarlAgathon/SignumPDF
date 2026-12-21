@@ -45,9 +45,9 @@ object ScanEnhance {
         // the natural look is finished by ScanLooks.finish (gentle levels); here the photo stays as it is
         if (filter == ScanFilter.SMART_BW) {
             if (w < 8 || h < 8) return px
-            val clean = apply(px.copyOf(), w, h, ScanFilter.DOCUMENT_CLEAN)
-            val colour = apply(px.copyOf(), w, h, ScanFilter.DOCUMENT_COLOR)
-            return smartMix(clean, colour, w, h)
+            // 1.4.7 (owner 21.12.2026: "every page the same — snow-white paper, black text, colour only where there
+            // is colour, no yellow, no shadows"): one look for every document page, see [paperWhite]
+            return paperWhite(px, w, h)
         }
         if (filter == ScanFilter.DOCUMENT_CLEAN) {
             if (w < 8 || h < 8) return px
@@ -309,6 +309,104 @@ object ScanEnhance {
      * clearly coloured (stamp, blue signature, logo, marker) — there the colour look is kept, with a one-pixel rim so
      * the edges of a coloured stroke are not left grey. Nothing is drawn: every pixel comes from one of the two looks.
      */
+    /**
+     * 1.4.7 — the paper-white look. 1) The light that falls on the paper is measured in small blocks (the brightest
+     * paper in each block, holes from logos/photos filled from their neighbours) and every pixel is divided by it:
+     * shadows, yellow light and a grey cast vanish, the paper becomes 255. 2) Pixels that are really coloured
+     * (stamp, logo, blue pen) keep that colour; everything else becomes grey ink on white with a tone curve that
+     * keeps black text black and the soft letter edges. Nothing is added: every output pixel is the input pixel,
+     * only lit evenly. Pure, so it is tested on the JVM.
+     */
+    fun paperWhite(px: IntArray, w: Int, h: Int): IntArray {
+        if (w < 8 || h < 8 || px.size < w * h) return px
+        val bs = (maxOf(w, h) / 40).coerceAtLeast(4)
+        val gw = (w + bs - 1) / bs; val gh = (h + bs - 1) / bs
+        val bg = Array(3) { FloatArray(gw * gh) }
+        val ok = BooleanArray(gw * gh)
+        val lumBlock = FloatArray(gw * gh)
+        val hist = IntArray(256)
+        for (gy in 0 until gh) for (gx in 0 until gw) {
+            java.util.Arrays.fill(hist, 0)
+            val x0 = gx * bs; val y0 = gy * bs; val x1 = minOf(w, x0 + bs); val y1 = minOf(h, y0 + bs)
+            var n = 0
+            for (y in y0 until y1) for (x in x0 until x1) { hist[lum(px[y * w + x])]++; n++ }
+            // the 90th brightest percent of the block is its paper
+            var acc = 0; var cut = 255
+            while (cut > 0 && acc + hist[cut] < n / 10) { acc += hist[cut]; cut-- }
+            var sr = 0L; var sg = 0L; var sb = 0L; var m = 0
+            for (y in y0 until y1) for (x in x0 until x1) {
+                val c = px[y * w + x]; if (lum(c) >= cut) { sr += c ushr 16 and 255; sg += c ushr 8 and 255; sb += c and 255; m++ }
+            }
+            val k = gy * gw + gx
+            if (m > 0) { bg[0][k] = sr.toFloat() / m; bg[1][k] = sg.toFloat() / m; bg[2][k] = sb.toFloat() / m; lumBlock[k] = cut.toFloat() }
+        }
+        // blocks much darker than the page's paper are a logo, photo or dark print — filled from their neighbours
+        val paper = lumBlock.copyOf().also { it.sort() }[(lumBlock.size * 3) / 4].coerceAtLeast(40f)
+        // a block is paper when it is not far darker than the page's paper, nor than the paper right around it (a
+        // soft shadow darkens both), and it is not strongly coloured (a stamp or logo is never the light)
+        for (k in ok.indices) {
+            val gx = k % gw; val gy = k / gw
+            var near = 0f
+            for (dy in -2..2) for (dx in -2..2) { val yy = gy + dy; val xx = gx + dx; if (yy in 0 until gh && xx in 0 until gw) near = maxOf(near, lumBlock[yy * gw + xx]) }
+            val sat = maxOf(bg[0][k], bg[1][k], bg[2][k]) - minOf(bg[0][k], bg[1][k], bg[2][k])
+            ok[k] = lumBlock[k] >= paper * .45f && lumBlock[k] >= near * .6f && sat <= 70f
+        }
+        repeat(maxOf(gw, gh)) {
+            var changed = false
+            for (gy in 0 until gh) for (gx in 0 until gw) {
+                val k = gy * gw + gx; if (ok[k]) continue
+                var cnt = 0; val sum = FloatArray(3)
+                for (dy in -1..1) for (dx in -1..1) {
+                    val yy = gy + dy; val xx = gx + dx
+                    if (yy in 0 until gh && xx in 0 until gw && ok[yy * gw + xx]) { val j = yy * gw + xx; for (c in 0..2) sum[c] += bg[c][j]; cnt++ }
+                }
+                if (cnt > 0) { for (c in 0..2) bg[c][k] = sum[c] / cnt; ok[k] = true; changed = true }
+            }
+            if (!changed) return@repeat
+        }
+        for (k in ok.indices) if (!ok[k]) { for (c in 0..2) bg[c][k] = paper }
+        // gentle 3x3 smoothing of the light map
+        val sm = Array(3) { c -> FloatArray(gw * gh) { k ->
+            val gx = k % gw; val gy = k / gw; var s = 0f; var n = 0
+            for (dy in -1..1) for (dx in -1..1) { val yy = gy + dy; val xx = gx + dx; if (yy in 0 until gh && xx in 0 until gw) { s += bg[c][yy * gw + xx]; n++ } }
+            (s / n).coerceAtLeast(30f)
+        } }
+        val norm = IntArray(w * h)
+        for (y in 0 until h) {
+            val fy = ((y + .5f) / bs - .5f).coerceIn(0f, (gh - 1).toFloat()); val y0 = fy.toInt(); val y1 = minOf(gh - 1, y0 + 1); val ty = fy - y0
+            for (x in 0 until w) {
+                val fx = ((x + .5f) / bs - .5f).coerceIn(0f, (gw - 1).toFloat()); val x0 = fx.toInt(); val x1 = minOf(gw - 1, x0 + 1); val tx = fx - x0
+                val c = px[y * w + x]
+                var o = 0xff000000.toInt()
+                for (ch in 0..2) {
+                    val m = sm[ch]
+                    val l = (m[y0 * gw + x0] * (1 - tx) + m[y0 * gw + x1] * tx) * (1 - ty) + (m[y1 * gw + x0] * (1 - tx) + m[y1 * gw + x1] * tx) * ty
+                    val v = (c ushr (16 - ch * 8)) and 255
+                    o = o or ((v * 255f / l).toInt().coerceIn(0, 255) shl (16 - ch * 8))
+                }
+                norm[y * w + x] = o
+            }
+        }
+        // coloured where it is really coloured (and not a lone speck); everything else ink on white
+        val colour = BooleanArray(w * h) { i ->
+            val c = norm[i]; val r = c ushr 16 and 255; val g = c ushr 8 and 255; val b = c and 255
+            maxOf(r, g, b) - minOf(r, g, b) >= 48 && lum(c) < 236
+        }
+        val out = IntArray(w * h)
+        for (y in 0 until h) for (x in 0 until w) {
+            val i = y * w + x
+            var n = 0
+            if (colour[i]) for (dy in -1..1) for (dx in -1..1) { val yy = y + dy; val xx = x + dx; if (yy in 0 until h && xx in 0 until w && colour[yy * w + xx]) n++ }
+            out[i] = if (n >= 3) norm[i] else {
+                val l = lum(norm[i])
+                val t = ((l - 70f) / (212f - 70f)).coerceIn(0f, 1f)
+                val v = (255f * Math.pow(t.toDouble(), 1.7).toFloat()).toInt().coerceIn(0, 255)
+                0xff000000.toInt() or (v * 0x010101)
+            }
+        }
+        return out
+    }
+
     fun smartMix(clean: IntArray, colour: IntArray, w: Int, h: Int): IntArray {
         if (clean.size != colour.size || clean.size != w * h) return clean
         val mask = BooleanArray(clean.size) { i ->

@@ -2390,4 +2390,5 @@
     <string name="w146_more">Ещё</string>
     <string name="w146_notes_sub">все изменения в %1$s</string>
     <string name="w146_security_sub">как проверяется каждая версия</string>
+    <string name="s147_select_all">Выбрать всё</string>
 </resources>

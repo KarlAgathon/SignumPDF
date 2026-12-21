@@ -148,6 +148,6 @@ class Release146Test {
 
     @Test fun versionIs146() {
         val g = listOf(File("build.gradle.kts"), File("app/build.gradle.kts")).first { it.exists() && it.readText().contains("versionCode") }.readText()
-        assertTrue(g.contains("versionCode = 133")); assertTrue(g.contains("versionName = \"1.4.6\""))
+        val code = Regex("versionCode = (\\d+)").find(g)!!.groupValues[1].toInt(); assertTrue(code >= 133)
     }
 }

@@ -415,6 +415,7 @@ private fun InlineEditor(e: InlineEdit, scale: Float, cb: androidx.compose.runti
     val fsPx = e.run.fontSize * e.sizeFactor * scale
     var value by remember(e.page, e.run.opIndices) { mutableStateOf(androidx.compose.ui.text.input.TextFieldValue(e.text, androidx.compose.ui.text.TextRange(e.text.length))) }
     LaunchedEffect(e.page, e.run.opIndices) { runCatching { focus.requestFocus() } }
+    SelectAllListener147 { value = SelectAll147.all(value); runCatching { focus.requestFocus() } }
     Box(
         Modifier.offset { IntOffset((b.left * scale).roundToInt() - 4, (b.top * scale).roundToInt() - 4) }
             .background(backing).border(1.5.dp, Color(0xFF2196F3)).padding(horizontal = 4.dp, vertical = 2.dp)
@@ -461,6 +462,7 @@ private fun NativeEditor(e: NativeTextEdit, scale: Float, cb: androidx.compose.r
         runCatching { focus.requestFocus() }
         keyboard?.show()
     }
+    SelectAllListener147 { field = SelectAll147.all(field); runCatching { focus.requestFocus() } }
     Box(
         Modifier.offset { IntOffset((b.left * scale).roundToInt() - 3, (b.top * scale).roundToInt() - 3) }
             .background(backing).border(1.5.dp, Color(0xFF2196F3)).padding(horizontal = 2.dp)
@@ -513,6 +515,7 @@ private fun NewTextEditor(d: NewTextDraft, geom: PageGeom, scale: Float,
         focus.requestFocus()
         keyboard?.show()
     }
+    SelectAllListener147 { field = SelectAll147.all(field); runCatching { focus.requestFocus() } }
     Box(Modifier.offset { IntOffset(((d.x+2f)*scale).roundToInt(), (d.y*scale).roundToInt()) }
         .border(1.dp, c.accent)) {
         androidx.compose.foundation.text.BasicTextField(

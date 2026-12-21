@@ -333,10 +333,17 @@ private fun finishInBackground(source: File, kind: ScanKind, live: FloatArray, l
             maxOf(w, h) / minOf(w, h).coerceAtLeast(1.0)
         }
         if (ratio in 1.48..1.75) return Triple(crop, ScanFilter.AUTO, uncertain)
-        if (!bwStart) return Triple(crop, startFilter, uncertain)
+        // 1.4.7 (owner 21.12.2026): every paper document page gets the same paper-white look (photos stay photos)
+        val paperDoc = kind == ScanKind.DOCUMENT && (startFilter == ScanFilter.AUTO || (bwStart && startFilter != ScanFilter.DOCUMENT_BW_EXPLICIT))
+        if (!bwStart && !paperDoc) return Triple(crop, startFilter, uncertain)
         val flat = Perspective.warp(small, crop)
         try {
             val px = IntArray(flat.width * flat.height).also { flat.getPixels(it, 0, flat.width, 0, 0, flat.width, flat.height) }
+            if (paperDoc) {
+                val photo = io.github.karlagathon.signumpdf.scan.ScanEnhance.resolveAuto(px, flat.width, flat.height) == ScanFilter.PHOTO
+                Diagnostics.mark(if (photo) "LOOK_PHOTO_KEPT" else "LOOK_PAPER_WHITE")
+                return Triple(crop, if (photo) startFilter else ScanFilter.SMART_BW, uncertain)
+            }
             val colour = (io.github.karlagathon.signumpdf.scan.ScanEnhance.hasPrintedColour(px) || io.github.karlagathon.signumpdf.scan.ScanEnhance.hasColouredInk(px))
             Diagnostics.scanEvent(if (colour) Diagnostics.ScanEvent.LOOK_COLOUR_KEPT else Diagnostics.ScanEvent.LOOK_BW)
             return Triple(crop, if (colour) ScanFilter.SMART_BW else startFilter, uncertain)
@@ -365,7 +372,20 @@ private fun detectCapturedPage0(file: File, kind: ScanKind, fairScan: io.github.
         val small = PdfTools.loadBitmapOriented(file.path, 1024) ?: return@run
         try {
             val sa = io.github.karlagathon.signumpdf.scan.Atlas146.Sa24.detect(App.appCtx, small)
-            if (sa == null) { Diagnostics.mark("SA24_NO_RESULT"); return@run }
+            if (sa == null) {
+                Diagnostics.mark("SA24_NO_RESULT")
+                // 1.4.7: SA24 often finds nothing on white paper on a light table — LEAN (10 ms) is asked on the photo too
+                val lean = io.github.karlagathon.signumpdf.scan.Atlas146.Lean.detect(App.appCtx, small)
+                if (lean != null) {
+                    val t8 = io.github.karlagathon.signumpdf.scan.DocAlignerModel.detect(App.appCtx, small)
+                        ?.takeIf { it.confidence >= .55f && io.github.karlagathon.signumpdf.scan.CropGeometry.valid(it.corners) }
+                    if (t8 == null || io.github.karlagathon.signumpdf.scan.Atlas146.maxShift(lean.corners, t8.corners) <= .06f) {
+                        Diagnostics.mark("LEAN_PHOTO_USED"); return OpenCvScanner.Detection(lean.corners, OpenCvScanner.Quality.READY, null)
+                    }
+                    Diagnostics.mark("LEAN_PHOTO_DISAGREES_T8")
+                }
+                return@run
+            }
             val t8 = io.github.karlagathon.signumpdf.scan.DocAlignerModel.detect(App.appCtx, small)
                 ?.takeIf { it.confidence >= .55f && io.github.karlagathon.signumpdf.scan.CropGeometry.valid(it.corners) }
             if (t8 != null && io.github.karlagathon.signumpdf.scan.Atlas146.maxShift(sa.corners, t8.corners) > .06f) {
@@ -1222,7 +1242,17 @@ fun ScanScreen() {
                         // beta.19, owner rule 14.12.2026: a page with printed colour is always started in colour, even
                         // when the start filter for its kind is a black-and-white look; only B&W pages get B&W
                         val bwStart = captureFilter == ScanFilter.DOCUMENT_BW || captureFilter == ScanFilter.DOCUMENT_BW_EXPLICIT || captureFilter == ScanFilter.DOCUMENT_CLEAN || captureFilter == ScanFilter.BW
-                        val look = if (target == null && bwStart && runCatching {
+                        // 1.4.7: a paper document page — manual or automatic — gets the same paper-white look
+                        val paperDoc = target == null && kind == ScanKind.DOCUMENT && (captureFilter == ScanFilter.AUTO || (bwStart && captureFilter != ScanFilter.DOCUMENT_BW_EXPLICIT)) && runCatching {
+                            val small = PdfTools.loadBitmapOriented(source.path, 640) ?: return@runCatching false
+                            val flat = Perspective.warp(small, refined)
+                            try {
+                                val px = IntArray(flat.width * flat.height).also { flat.getPixels(it, 0, flat.width, 0, 0, flat.width, flat.height) }
+                                io.github.karlagathon.signumpdf.scan.ScanEnhance.resolveAuto(px, flat.width, flat.height) != ScanFilter.PHOTO
+                            } finally { if (flat !== small) flat.recycle(); small.recycle() }
+                        }.getOrDefault(false)
+                        if (paperDoc) Diagnostics.mark("LOOK_PAPER_WHITE")
+                        val look = if (paperDoc) ScanFilter.SMART_BW else if (target == null && bwStart && runCatching {
                                 val small = PdfTools.loadBitmapOriented(source.path, 640) ?: return@runCatching false
                                 val flat = Perspective.warp(small, refined)
                                 try {

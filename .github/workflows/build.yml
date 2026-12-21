@@ -321,7 +321,8 @@ jobs:
     # Stable approved 17:20: v1.4.3 likewise.
     # owner 20.12.2026 22:12 ("da" to publishing v1.4.5 without the emulator test): v1.4.5 likewise (arm64-only APK cannot run on the x86 emulator).
     # owner 21.12.2026 11:32 ("da da" to publishing v1.4.6 without the emulator test): v1.4.6 likewise.
-    if: always() && needs.build.result != 'cancelled' && needs.build.outputs.apk != '' && github.ref != 'refs/tags/v1.3.7' && github.ref != 'refs/tags/v1.3.9' && github.ref != 'refs/tags/v1.4.0' && github.ref != 'refs/tags/v1.4.1' && github.ref != 'refs/tags/v1.4.2' && github.ref != 'refs/tags/v1.4.3' && github.ref != 'refs/tags/v1.4.5' && github.ref != 'refs/tags/v1.4.6' && (github.event_name != 'workflow_dispatch' || inputs.emulator) && (github.event_name == 'workflow_dispatch' || !startsWith(github.ref_name, 'beta-'))
+    # owner 21.12.2026 12:13 ("mozes bez emulatora salji svima stable 1 4 7"): v1.4.7 likewise.
+    if: always() && needs.build.result != 'cancelled' && needs.build.outputs.apk != '' && github.ref != 'refs/tags/v1.3.7' && github.ref != 'refs/tags/v1.3.9' && github.ref != 'refs/tags/v1.4.0' && github.ref != 'refs/tags/v1.4.1' && github.ref != 'refs/tags/v1.4.2' && github.ref != 'refs/tags/v1.4.3' && github.ref != 'refs/tags/v1.4.5' && github.ref != 'refs/tags/v1.4.6' && github.ref != 'refs/tags/v1.4.7' && (github.event_name != 'workflow_dispatch' || inputs.emulator) && (github.event_name == 'workflow_dispatch' || !startsWith(github.ref_name, 'beta-'))
     runs-on: ${{ ((github.event_name == 'workflow_dispatch' && inputs.runner == 'github') || contains(github.event.head_commit.message, '[cloud]')) && 'ubuntu-latest' || fromJSON('["self-hosted","signum"]') }}
     # the laptop needs ~20 min to build the test APKs, ~45 for the tests and ~40 for 13 upgrade checks of a 436 MB APK
     timeout-minutes: 180
@@ -688,7 +689,7 @@ jobs:
   release:
     needs: [build, emulator]
     # v1.3.7 only (owner's decision 15.12.2026): released without the emulator job; every other tag still needs it to pass
-    if: always() && startsWith(github.ref, 'refs/tags/v') && needs.build.result == 'success' && (needs.emulator.result == 'success' || github.ref == 'refs/tags/v1.3.7' || github.ref == 'refs/tags/v1.3.9' || github.ref == 'refs/tags/v1.4.0' || github.ref == 'refs/tags/v1.4.1' || github.ref == 'refs/tags/v1.4.2' || github.ref == 'refs/tags/v1.4.3' || github.ref == 'refs/tags/v1.4.5' || github.ref == 'refs/tags/v1.4.6') && needs.build.outputs.signed == 'yes' && endsWith(needs.build.outputs.apk, '-STABLE.apk')
+    if: always() && startsWith(github.ref, 'refs/tags/v') && needs.build.result == 'success' && (needs.emulator.result == 'success' || github.ref == 'refs/tags/v1.3.7' || github.ref == 'refs/tags/v1.3.9' || github.ref == 'refs/tags/v1.4.0' || github.ref == 'refs/tags/v1.4.1' || github.ref == 'refs/tags/v1.4.2' || github.ref == 'refs/tags/v1.4.3' || github.ref == 'refs/tags/v1.4.5' || github.ref == 'refs/tags/v1.4.6' || github.ref == 'refs/tags/v1.4.7') && needs.build.outputs.signed == 'yes' && endsWith(needs.build.outputs.apk, '-STABLE.apk')
     runs-on: ${{ ((github.event_name == 'workflow_dispatch' && inputs.runner == 'github') || contains(github.event.head_commit.message, '[cloud]')) && 'ubuntu-latest' || fromJSON('["self-hosted","signum"]') }}
     steps:
       - name: Windows runner paths (Git Bash, Android SDK)

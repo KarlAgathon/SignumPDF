@@ -47,6 +47,7 @@ import androidx.compose.material.icons.outlined.FormatAlignJustify
 import androidx.compose.material.icons.outlined.FormatClear
 import androidx.compose.material.icons.outlined.FormatListNumbered
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.SelectAll
 import androidx.compose.material.icons.automirrored.outlined.VolumeUp
 import androidx.compose.material.icons.outlined.AutoFixNormal
 import androidx.compose.material.icons.outlined.Backspace
@@ -528,6 +529,15 @@ private fun SelectionPalette(st: WsState, actions: DocActions, hooks: PaletteHoo
             // 1.4.0: saved text becomes a movable / resizable / turnable box again
             if (canEdit) PaletteAction(Icons.Outlined.OpenWith, stringResource(R.string.dp_move), tag = "palette_lift") { actions.liftSelection(ts) }
             if (canCopy) PaletteAction(Icons.Outlined.ContentCopy, stringResource(R.string.sel_copy_short), tag = "palette_copy") { actions.copySelection(ts) }
+            // 1.4.7: word → whole line → whole page
+            PaletteAction(Icons.Outlined.SelectAll, stringResource(R.string.s147_select_all), tag = "palette_select_all") {
+                val chars = st.scans[st.scanKey(ts.page)]?.chars.orEmpty()
+                if (chars.isNotEmpty()) {
+                    val tops = FloatArray(chars.size) { chars[it].box.top }; val bottoms = FloatArray(chars.size) { chars[it].box.bottom }
+                    val (a, b) = SelectAll147.widen(ts.a, ts.b, chars.size) { SelectAll147.lineOf(tops, bottoms, it) }
+                    st.textSel = TextSel(ts.page, a, b)
+                }
+            }
             if (canAnnotate) {
                 PaletteAction(Icons.Outlined.HighlightAlt, stringResource(R.string.highlight), tag = "palette_highlight",
                     swatch = st.markupColor(MarkupType.HIGHLIGHT)) { actions.markSelection(ts, MarkupType.HIGHLIGHT, null) }
@@ -582,8 +592,13 @@ private fun NativeTextPalette(st: WsState, actions: DocActions) {
             onUnderline = null)
     } else Text(stringResource(R.string.native_style_limited), color = c.muted, style = MaterialTheme.typography.bodySmall,
         modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp))
+    Actions { SelectAllAction147() }
     EndButtons(done = changed, onCancel = { actions.cancelNativeEdit() }, onDone = { actions.saveNativeEdit() })
 }
+
+@Composable
+private fun SelectAllAction147() =
+    PaletteAction(Icons.Outlined.SelectAll, stringResource(R.string.s147_select_all), tag = "palette_select_all_text") { SelectAll147.request() }
 
 // ---------------------------------------------------------------- new text
 
@@ -626,6 +641,7 @@ private fun NewTextPalette(st: WsState, hooks: PaletteHooks) {
             }
         }
     }
+    Actions { SelectAllAction147() }
     EndButtons(done = draft.text.isNotBlank(), onCancel = hooks.cancelNewText, onDone = hooks.finishNewText)
 }
 
@@ -644,6 +660,7 @@ private fun InlinePalette(st: WsState, actions: DocActions) {
         PaletteIcon(Icons.Outlined.Add, stringResource(R.string.larger)) { st.inlineEdit = e.copy(sizeFactor = (e.sizeFactor + 0.1f).coerceAtMost(4f)) }
         ColourDot(e.color ?: 0xFF000000.toInt(), stringResource(R.string.sel_colour)) { st.paletteSub = "colour" }
         PaletteIcon(Icons.Outlined.Delete, stringResource(R.string.delete)) { st.inlineEdit = e.copy(text = ""); actions.applyInline() }
+        SelectAllAction147()
     }
     EndButtons(done = true, onCancel = { st.inlineEdit = null }, onDone = { actions.applyInline() })
 }
