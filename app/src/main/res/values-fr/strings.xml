@@ -827,7 +827,7 @@
     <string name="lock_face">Reconnaissance faciale</string>
     <string name="lock_face_sub">Déverrouiller avec votre visage (tel que configuré sur ce téléphone)</string>
     <string name="lock_pin">Code PIN</string>
-    <string name="lock_pin_sub">Créer un code PIN à 4 chiffres</string>
+    <string name="lock_pin_sub">Créez un code PIN de la longueur souhaitée (au moins 4 chiffres)</string>
     <string name="lock_none">Aucun</string>
     <string name="lock_none_sub">Continuer sans protection</string>
     <string name="lock_not_enrolled">Non configuré sur ce téléphone – ajoutez-le d\'abord dans les paramètres Android</string>
@@ -836,7 +836,7 @@
     <string name="lock_bio_note">L\'empreinte et le visage utilisent la fenêtre de déverrouillage d\'Android ; c\'est le téléphone, et non Signum, qui décide laquelle apparaît.</string>
     <string name="lock_continue">Continuer</string>
     <string name="lock_change_pin">Changer le code PIN</string>
-    <string name="lock_pin_new">Saisissez un nouveau code PIN à 4 chiffres</string>
+    <string name="lock_pin_new">Saisissez un nouveau code PIN</string>
     <string name="lock_pin_repeat">Répétez le code PIN</string>
     <string name="lock_pin_mismatch">Les codes PIN ne correspondent pas. Recommencez.</string>
     <string name="lock_on_done">Le verrouillage de l\'application est activé</string>
@@ -2457,4 +2457,22 @@
     <string name="d151_page_of">page %1$d sur %2$d</string>
     <string name="d151_editing">Modification</string>
     <string name="d151_export_notes">Exporter les notes</string>
+    <string name="d152_remove_from">Retirer de « Reprendre la lecture »</string>
+    <string name="d152_opens_page">Ouvre la page %1$d</string>
+    <string name="d152_stays">Le document reste sur le téléphone</string>
+    <string name="d152_stay_many">Les documents restent sur le téléphone</string>
+    <string name="d152_remove_all">Tout retirer</string>
+    <string name="d152_remove_picked">Retirer la sélection (%1$d)</string>
+    <string name="d152_removed">Retiré de « Reprendre la lecture »</string>
+    <string name="d152_put_back">Annuler</string>
+    <string name="d152_last_read">Dernière lue : %1$d</string>
+    <string name="d152_back_to_start">Rétablir</string>
+    <string name="d152_more_options">Plus d’options</string>
+    <string name="d152_mirror">Miroir</string>
+    <string name="d152_pin_hint">Au moins 4 chiffres. Un code plus long est plus sûr. Confirmez avec ✓.</string>
+    <string name="d152_pin_ok">Confirmer le code PIN</string>
+    <string name="d152_pages">Pages : %1$d</string>
+    <string name="d152_finger">Retirez le doigt de la feuille</string>
+    <string name="d152_shadow">Une ombre couvre la feuille</string>
+    <string name="d152_mrz">Montrez les deux lignes du bas (&lt;&lt;&lt;)</string>
 </resources>

@@ -60,7 +60,7 @@ internal object ReportParse {
 @Composable
 internal fun ReportPreview146(report: String) {
     val c = LocalSignum.current
-    val gold = Color(0xFFD4AF37)
+    val gold = io.github.karlagathon.signumpdf.ui.theme.LocalSignum.current.homeIcon
     val all = remember(report) { ReportParse.sections(report) }
     val head = all.firstOrNull { it.name.isEmpty() }
     val parts = all.filter { it.name.isNotEmpty() }
@@ -92,7 +92,7 @@ internal fun ReportPreview146(report: String) {
 @Composable
 private fun Fold(title: String, count: Int, lines: List<String>, startOpen: Boolean) {
     val c = LocalSignum.current
-    val gold = Color(0xFFD4AF37)
+    val gold = io.github.karlagathon.signumpdf.ui.theme.LocalSignum.current.homeIcon
     var open by remember(title) { mutableStateOf(startOpen) }
     val shape = RoundedCornerShape(18.dp)
     Column(Modifier.fillMaxWidth().padding(top = 8.dp).clip(shape).background(c.surface2)

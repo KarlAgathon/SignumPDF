@@ -828,7 +828,7 @@
     <string name="lock_face">Face recognition</string>
     <string name="lock_face_sub">Unlock with your face (as set up on this phone)</string>
     <string name="lock_pin">PIN code</string>
-    <string name="lock_pin_sub">Create a 4-digit PIN</string>
+    <string name="lock_pin_sub">Create a PIN as long as you like (at least 4 digits)</string>
     <string name="lock_none">None</string>
     <string name="lock_none_sub">Continue without protection</string>
     <string name="lock_not_enrolled">Not set up on this phone – add it in the Android settings first</string>
@@ -837,7 +837,7 @@
     <string name="lock_bio_note">Fingerprint and face use Android\'s own unlock window; which of them appears is decided by the phone, not by Signum.</string>
     <string name="lock_continue">Continue</string>
     <string name="lock_change_pin">Change PIN</string>
-    <string name="lock_pin_new">Enter a new 4-digit PIN</string>
+    <string name="lock_pin_new">Enter a new PIN</string>
     <string name="lock_pin_repeat">Repeat the PIN</string>
     <string name="lock_pin_mismatch">The PINs did not match. Please start again.</string>
     <string name="lock_on_done">App lock is on</string>
@@ -2456,4 +2456,22 @@
     <string name="d151_page_of">page %1$d of %2$d</string>
     <string name="d151_editing">Editing</string>
     <string name="d151_export_notes">Export notes</string>
+    <string name="d152_remove_from">Remove from Continue reading</string>
+    <string name="d152_opens_page">Opens page %1$d</string>
+    <string name="d152_stays">The document stays on your phone</string>
+    <string name="d152_stay_many">The documents stay on your phone</string>
+    <string name="d152_remove_all">Remove all</string>
+    <string name="d152_remove_picked">Remove selected (%1$d)</string>
+    <string name="d152_removed">Removed from Continue reading</string>
+    <string name="d152_put_back">Undo</string>
+    <string name="d152_last_read">Last read: %1$d</string>
+    <string name="d152_back_to_start">Back to start</string>
+    <string name="d152_more_options">More options</string>
+    <string name="d152_mirror">Mirror</string>
+    <string name="d152_pin_hint">At least 4 digits. A longer PIN is safer. Confirm with ✓.</string>
+    <string name="d152_pin_ok">Confirm PIN</string>
+    <string name="d152_pages">Pages: %1$d</string>
+    <string name="d152_finger">Move your finger off the page</string>
+    <string name="d152_shadow">A shadow falls on the page</string>
+    <string name="d152_mrz">Show both bottom lines (&lt;&lt;&lt;)</string>
 </resources>

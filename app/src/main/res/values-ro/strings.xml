@@ -827,7 +827,7 @@
     <string name="lock_face">Recunoaștere facială</string>
     <string name="lock_face_sub">Deblochează cu fața (așa cum este configurată pe acest telefon)</string>
     <string name="lock_pin">Cod PIN</string>
-    <string name="lock_pin_sub">Creează un PIN din 4 cifre</string>
+    <string name="lock_pin_sub">Creează un PIN oricât de lung (cel puțin 4 cifre)</string>
     <string name="lock_none">Niciuna</string>
     <string name="lock_none_sub">Continuă fără protecție</string>
     <string name="lock_not_enrolled">Neconfigurat pe acest telefon – adaugă-l mai întâi în setările Android</string>
@@ -836,7 +836,7 @@
     <string name="lock_bio_note">Amprenta și fața folosesc fereastra de deblocare Android; telefonul, nu Signum, decide care apare.</string>
     <string name="lock_continue">Continuă</string>
     <string name="lock_change_pin">Schimbă PIN-ul</string>
-    <string name="lock_pin_new">Introdu un PIN nou din 4 cifre</string>
+    <string name="lock_pin_new">Introdu un PIN nou</string>
     <string name="lock_pin_repeat">Repetă PIN-ul</string>
     <string name="lock_pin_mismatch">PIN-urile nu s-au potrivit. Începe din nou.</string>
     <string name="lock_on_done">Blocarea aplicației este activată</string>
@@ -2457,4 +2457,22 @@
     <string name="d151_page_of">pag. %1$d din %2$d</string>
     <string name="d151_editing">Editare</string>
     <string name="d151_export_notes">Exportă notițele</string>
+    <string name="d152_remove_from">Elimină din „Continuă lectura”</string>
+    <string name="d152_opens_page">Deschide pagina %1$d</string>
+    <string name="d152_stays">Documentul rămâne pe telefon</string>
+    <string name="d152_stay_many">Documentele rămân pe telefon</string>
+    <string name="d152_remove_all">Elimină tot</string>
+    <string name="d152_remove_picked">Elimină selecția (%1$d)</string>
+    <string name="d152_removed">Eliminat din „Continuă lectura”</string>
+    <string name="d152_put_back">Anulează</string>
+    <string name="d152_last_read">Ultima citită: %1$d</string>
+    <string name="d152_back_to_start">Revino la inițial</string>
+    <string name="d152_more_options">Mai multe opțiuni</string>
+    <string name="d152_mirror">Oglindire</string>
+    <string name="d152_pin_hint">Cel puțin 4 cifre. Un PIN mai lung este mai sigur. Confirmă cu ✓.</string>
+    <string name="d152_pin_ok">Confirmă PIN-ul</string>
+    <string name="d152_pages">Pagini: %1$d</string>
+    <string name="d152_finger">Ia degetul de pe foaie</string>
+    <string name="d152_shadow">Cade o umbră pe foaie</string>
+    <string name="d152_mrz">Arată ambele rânduri de jos (&lt;&lt;&lt;)</string>
 </resources>

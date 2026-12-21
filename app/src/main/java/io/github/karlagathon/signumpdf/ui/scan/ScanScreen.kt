@@ -1155,6 +1155,13 @@ fun ScanScreen() {
             SignumDialog(stringResource(R.string.scan_quality_warning), { decision.complete(false) },
                 stringResource(R.string.scan_keep_capture), { decision.complete(true) }) {}
         }
+        // 1.5.2: a small picture of the card's front for the "turn it over" help; the pages themselves are only read
+        var front152 by remember { mutableStateOf<Bitmap?>(null) }
+        LaunchedEffect(backOf) {
+            front152 = null
+            val page = pages.firstOrNull { it.file.absolutePath == backOf } ?: return@LaunchedEffect
+            front152 = withContext(Dispatchers.IO) { runCatching { renderScanPage(page, 260, composeCard = false)?.bitmap }.getOrNull() }
+        }
         CameraScan(scanKind, { scanKind = it }, pages.size, backOf != null, continuous && replacement == null,
             onShot = { jpeg, kind, manual, blurry, fairScan, liveOutline ->
                 val target = replacement
@@ -1400,7 +1407,7 @@ fun ScanScreen() {
                 if (pages.isEmpty()) { ScanSession.clear(ctx); App.back() }
             }, onGallery = { internalCamera = false; importImages.launch(arrayOf("image/*")) },
             onNoCamera = { Diagnostics.scanEvent(Diagnostics.ScanEvent.CAMERA_DENIED_OR_UNAVAILABLE); internalCamera = false; googleError = R.string.scanner_internal_failed },
-            onSkipBack = { Diagnostics.scanEvent(Diagnostics.ScanEvent.REAR_SKIPPED); backOf = null; internalCamera = false })
+            onSkipBack = { Diagnostics.scanEvent(Diagnostics.ScanEvent.REAR_SKIPPED); backOf = null; internalCamera = false }, front152 = front152)
         return
     }
 

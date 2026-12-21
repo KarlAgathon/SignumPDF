@@ -1,5 +1,6 @@
 package io.github.karlagathon.signumpdf.ui.scan
 
+import io.github.karlagathon.signumpdf.scan.LiveHints152
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.foundation.layout.offset
 import androidx.compose.ui.draw.clip
@@ -158,6 +159,8 @@ internal fun CameraScan(
     onNoCamera: () -> Unit,
     /** 1.2.7: ID card without a back side to scan */
     onSkipBack: () -> Unit = {},
+    /** 1.5.2: a small picture of the front already taken (shown beside "turn the card over"; display only) */
+    front152: android.graphics.Bitmap? = null,
 ) {
     val ctx = LocalContext.current
     val c = LocalSignum.current
@@ -252,6 +255,9 @@ internal fun CameraScan(
     // 1.3.7 beta.2 (owner 14.12.2026, scan speed): time since the outline became steady, and "card too small"
     var steadySince by remember { mutableStateOf(0L) }
     var cardTooSmall by remember { mutableStateOf(false) }
+    // 1.5.2: display-only signs in the live picture of a document or passport (never an ID card)
+    var live152 by remember { mutableStateOf(LiveHints152.Result()) }
+    LaunchedEffect(kind) { live152 = LiveHints152.Result() }
     var latestScene by remember { mutableStateOf<IntArray?>(null) }
     // 1.2.8: fingerprint of the card's front — the back must look different
     var frontScene by remember { mutableStateOf<IntArray?>(null) }
@@ -426,6 +432,8 @@ internal fun CameraScan(
                 Text(when {
                     cardBack -> stringResource(R.string.d150_title_step, stringResource(kindLabel150(kind)), stringResource(R.string.d150_step_back))
                     capturedFlash != 0L -> stringResource(R.string.cam_captured_n, pages)
+                    // 1.5.2: the page's shape is DIN A and seen straight (A4 and A5 have the same shape)
+                    live152.aFormat && kind == ScanKind.DOCUMENT -> stringResource(R.string.d150_title, stringResource(kindLabel150(kind)) + " A4 / A5", pages + 1)
                     else -> stringResource(R.string.d150_title, stringResource(kindLabel150(kind)), pages + 1)
                 }, color = Color.White, fontSize = 17.sp, fontWeight = FontWeight.SemiBold, textAlign = androidx.compose.ui.text.style.TextAlign.Center,
                     maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
@@ -440,7 +448,7 @@ internal fun CameraScan(
                         @Composable fun item(text: Int, on: Boolean, tag: String, click: () -> Unit) {
                             androidx.compose.material3.DropdownMenuItem(text = { Text(stringResource(text), color = Color.White, fontSize = 16.sp) }, onClick = click,
                                 trailingIcon = { androidx.compose.material3.Switch(on, null, colors = androidx.compose.material3.SwitchDefaults.colors(
-                                    checkedThumbColor = Color.Black, checkedTrackColor = Gold150)) }, modifier = Modifier.testTag(tag))
+                                    checkedThumbColor = Gold150, checkedTrackColor = Color(0xFF3A3324), checkedBorderColor = Color(0xFFC7AA72))) }, modifier = Modifier.testTag(tag))
                         }
                         item(R.string.d150_auto, auto, "cam_auto") { clearAutoPause(); auto = !auto; Prefs.scanAutoCapture = auto }
                         item(R.string.scan_sound, soundOn, "cam_sound") { soundOn = !soundOn; Prefs.scanSound = soundOn }
@@ -534,6 +542,10 @@ internal fun CameraScan(
                                 var movingNow = false
                                 var cameraMovingSeen = false
                                 var liveWidenSeen = false
+                                var lastHint152 = 0L
+                                val calmHint152 = LiveHints152.Calm(LiveHints152.Hint.NONE)
+                                val calmFormat152 = LiveHints152.Calm(false)
+                                val calmMrz152 = LiveHints152.Calm(false, need = 2)
                                 var recentMask: ByteArray? = null
                                 var maskRotation = -1
                                 var lastMetered = 0L
@@ -694,6 +706,25 @@ internal fun CameraScan(
                                         if (widened != null && !liveWidenSeen) { liveWidenSeen = true; Diagnostics.mark("LIVE_OUTLINE_PAST_PRINT") }
                                         if (widened == null) liveWidenSeen = false
                                         val detection = if (widened != null) detection0.copy(corners = widened) else detection0
+                                        // 1.5.2: only shown, never part of the capture decision below; skipped for every other kind
+                                        if ((frameKind == ScanKind.DOCUMENT || frameKind == ScanKind.PASSPORT) && now0 - lastHint152 >= 300) {
+                                            lastHint152 = now0
+                                            val hints = LiveHints152
+                                            val seen = runCatching {
+                                                val q8 = detection.corners?.takeIf { it.size == 8 && !detection.ambiguous }
+                                                val doc = frameKind == ScanKind.DOCUMENT
+                                                LiveHints152.Result(
+                                                    calmHint152.feed(when {
+                                                        q8 == null || !doc -> LiveHints152.Hint.NONE
+                                                        hints.finger(upright, uw, uh, q8) -> LiveHints152.Hint.FINGER
+                                                        hints.shadow(gray, uw, uh, q8) -> LiveHints152.Hint.SHADOW
+                                                        else -> LiveHints152.Hint.NONE
+                                                    }),
+                                                    calmFormat152.feed(doc && q8 != null && hints.aFormat(q8, uw, uh)),
+                                                    calmMrz152.feed(!doc && q8 != null && hints.mrz(gray, uw, uh, q8)))
+                                            }.getOrDefault(LiveHints152.Result())
+                                            ContextCompat.getMainExecutor(vc).execute { if (attached.get() && frameKind == kindNow.value) live152 = seen }
+                                        }
                                         val meanLight = detection.meanLuminance ?: gray.indices.step(97)
                                             .map { gray[it] }.average()
                                         val now = android.os.SystemClock.elapsedRealtime()
@@ -923,6 +954,12 @@ internal fun CameraScan(
                             }
                         }
                         val q = quad ?: return@Canvas
+                        // 1.5.2 passport: the place of the two "<<<" lines turns gold when the camera sees both of them
+                        if (kind == ScanKind.PASSPORT && guide150 && q.size == 8 && live152.mrz) {
+                            fun p(u: Float, v: Float) = LiveHints152.at(q, u, v).let { (x, y) -> Offset(ox + x * cw, oy + y * ch) }
+                            val band = Path().apply { p(.03f, .74f).let { moveTo(it.x, it.y) }; for ((u, v) in listOf(.97f to .74f, .97f to .98f, .03f to .98f)) p(u, v).let { lineTo(it.x, it.y) }; close() }
+                            drawPath(band, Gold150.copy(alpha = .22f)); drawPath(band, Gold150, style = Stroke(2.dp.toPx()))
+                        }
                         val pts = (0 until 4).map { Offset(ox + q[it * 2] * cw, oy + q[it * 2 + 1] * ch) }
                         val outline = Path().apply { moveTo(pts[0].x, pts[0].y); for (i in 1..3) lineTo(pts[i].x, pts[i].y); close() }
                         // 1.3.7 beta: thin white outline + blue dots while checking; green outline + green dots when
@@ -957,12 +994,21 @@ internal fun CameraScan(
                     quad == null && kind == ScanKind.CARD -> R.string.scan_card_fit
                     quad == null -> R.string.cam_looking
                     quality == OpenCvScanner.Quality.DARK -> R.string.cam_dark
+                    // 1.5.2: only in the place of the ordinary "hold still", so nothing more important is covered
+                    kind == ScanKind.DOCUMENT && live152.hint == LiveHints152.Hint.FINGER -> R.string.d152_finger
+                    kind == ScanKind.DOCUMENT && live152.hint == LiveHints152.Hint.SHADOW -> R.string.d152_shadow
+                    kind == ScanKind.PASSPORT && guide150 && !live152.mrz && steadySince != 0L &&
+                        android.os.SystemClock.elapsedRealtime() - steadySince > 1500 -> R.string.d152_mrz
                     else -> R.string.cam_blurred
                 }
                 val hintText = (if (hint == R.string.scan_already_scanned) stringResource(hint, duplicatePage) else stringResource(hint)) +
                     (if (burstShot > 0) "  " + "●".repeat(burstShot) + "○".repeat((BURST - burstShot).coerceAtLeast(0)) else "")
                 val steps150 = guide150 && kind.idDocument
-                if (steps150) StepChips150(kind, cardBack, Modifier.align(Alignment.TopCenter).padding(top = 12.dp))
+                if (steps150) Column(Modifier.align(Alignment.TopCenter).padding(top = 12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                    StepChips150(kind, cardBack, Modifier)
+                    // 1.5.2: the front that was taken and a drawing of the turn; gone as soon as the back is in the picture
+                    if (kind == ScanKind.CARD && cardBack && !capturing && !backLooksDifferent && !landscape) TurnCard152(front152)
+                }
                 Row(
                     Modifier.align(if (kind.idDocument && !steps150) Alignment.TopCenter else Alignment.BottomCenter).padding(top = if (kind.idDocument && !steps150) 14.dp else 0.dp, start = 16.dp, end = 16.dp, bottom = if (manual150) 78.dp else 10.dp)
                         .background(Color(0xB0000000), RoundedCornerShape(22.dp)).padding(horizontal = 20.dp, vertical = 12.dp).testTag("cam_hint"),
@@ -1022,10 +1068,10 @@ internal fun CameraScan(
                     .verticalScroll(rememberScrollState()).padding(vertical = 6.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                     kindChoices.forEach { (k, l) ->
                         val on = k == kind
-                        Text(stringResource(l), color = if (on) Color(0xFF141414) else Color(0xFF9A9A9F), fontSize = if (on) 15.sp else 13.5.sp,
+                        Text(stringResource(l), color = if (on) Gold150 else Color(0xFF9A9A9F), fontSize = if (on) 15.sp else 13.5.sp,
                             fontWeight = if (on) FontWeight.Bold else FontWeight.Normal, maxLines = 1, textAlign = androidx.compose.ui.text.style.TextAlign.Center,
                             modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp).fillMaxWidth().clip(RoundedCornerShape(12.dp))
-                                .then(if (on) Modifier.background(androidx.compose.ui.graphics.Brush.horizontalGradient(listOf(gold, Color(0xFFE2C98F)))) else Modifier)
+                                .then(if (on) Modifier.background(Color(0xFF2C281E)).border(1.5.dp, Gold150, RoundedCornerShape(12.dp)) else Modifier)
                                 .clickable(role = Role.Button, enabled = !cardBack && !capturing && !finishing) { if (k != kind) clearAutoPause(); onKind(k) }
                                 .heightIn(min = 40.dp).wrapContentSize().padding(vertical = 6.dp))
                     }

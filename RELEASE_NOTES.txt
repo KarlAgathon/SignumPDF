@@ -1,3 +1,15 @@
+SIGNUM PDF 1.5.2 • build 139
+
+- [CHANGED] New design: the soft champagne gold of the home screen on every screen instead of the strong yellow. Full gold only on the one main button; what is chosen is dark with a gold outline. Scan preview has three equal slim buttons, the toolbar editor smaller dark switches, "Editing" a dark strip with a gold line.
+- [NEW] Continue reading: a long press opens a menu with "Remove from Continue reading"; "Remove" above the card opens a list to remove selected or all documents, with Undo. Documents stay on the phone and in Recents.
+- [FIXED] Go to page: the number can be deleted completely (the first digit used to come back). A tap selects the whole number. With the phone sideways the number, the page picture, −1 / +1 and the gold button stay in one row above the keyboard. New: "Last read" goes back to the page before the last jump.
+- [CHANGED] Shape properties: a small panel at the bottom instead of a large window, the page stays bright and visible. Colours in one scrolling row; thickness, size, rotation, opacity, mirror and fill behind icons.
+- [CHANGED] PIN: as long as you like, from 4 digits, confirmed with the check button. An existing 4-digit PIN keeps working.
+- [CHANGED] The waiting time after wrong PINs no longer depends on date and time, so changing the clock does not shorten it.
+- [NEW] Trash is encrypted on the phone; files already in the trash are encrypted once after the update. Unsaved work left from an earlier run is encrypted at the next start. While a document is open its working copy stays readable in Signum's private storage.
+- [NEW] Opening a document shows its page count and first page in the waiting card as soon as they are known.
+- [NEW] Camera, documents: a hint when a finger or a shadow is on the page, and "A4 / A5" in the title when the page has that shape. Passport: the two bottom lines turn gold when both are visible. ID card: a small picture of the front and a turning card. All of this is display only; detection, capture and processing are unchanged.
+
 SIGNUM PDF 1.5.1 • build 138
 
 - [CHANGED] Reading first: a document opened to read shows only the page and three icons bottom right — My notes, Reading and the three dots that bring the bars back. A tap on the page hides or shows the bars.

@@ -827,7 +827,7 @@
     <string name="lock_face">Ansigtsgenkendelse</string>
     <string name="lock_face_sub">Lås op med dit ansigt (som konfigureret på denne telefon)</string>
     <string name="lock_pin">PIN-kode</string>
-    <string name="lock_pin_sub">Opret en firecifret PIN-kode</string>
+    <string name="lock_pin_sub">Opret en PIN-kode, så lang du vil (mindst 4 cifre)</string>
     <string name="lock_none">Ingen</string>
     <string name="lock_none_sub">Fortsæt uden beskyttelse</string>
     <string name="lock_not_enrolled">Ikke konfigureret på denne telefon – tilføj det først i Android-indstillingerne</string>
@@ -836,7 +836,7 @@
     <string name="lock_bio_note">Fingeraftryk og ansigt bruger Androids eget oplåsningsvindue; det er telefonen, ikke Signum, der bestemmer, hvilket der vises.</string>
     <string name="lock_continue">Fortsæt</string>
     <string name="lock_change_pin">Skift PIN-kode</string>
-    <string name="lock_pin_new">Indtast en ny firecifret PIN-kode</string>
+    <string name="lock_pin_new">Indtast en ny PIN-kode</string>
     <string name="lock_pin_repeat">Gentag PIN-koden</string>
     <string name="lock_pin_mismatch">PIN-koderne stemte ikke overens. Start forfra.</string>
     <string name="lock_on_done">Applåsen er slået til</string>
@@ -2455,4 +2455,22 @@
     <string name="d151_page_of">side %1$d af %2$d</string>
     <string name="d151_editing">Redigering</string>
     <string name="d151_export_notes">Eksportér noter</string>
+    <string name="d152_remove_from">Fjern fra Fortsæt læsning</string>
+    <string name="d152_opens_page">Åbner side %1$d</string>
+    <string name="d152_stays">Dokumentet bliver på telefonen</string>
+    <string name="d152_stay_many">Dokumenterne bliver på telefonen</string>
+    <string name="d152_remove_all">Fjern alle</string>
+    <string name="d152_remove_picked">Fjern valgte (%1$d)</string>
+    <string name="d152_removed">Fjernet fra Fortsæt læsning</string>
+    <string name="d152_put_back">Fortryd</string>
+    <string name="d152_last_read">Sidst læst: %1$d</string>
+    <string name="d152_back_to_start">Nulstil</string>
+    <string name="d152_more_options">Flere valg</string>
+    <string name="d152_mirror">Spejlvend</string>
+    <string name="d152_pin_hint">Mindst 4 cifre. En længere PIN-kode er sikrere. Bekræft med ✓.</string>
+    <string name="d152_pin_ok">Bekræft PIN-kode</string>
+    <string name="d152_pages">Sider: %1$d</string>
+    <string name="d152_finger">Flyt fingeren væk fra papiret</string>
+    <string name="d152_shadow">Der er en skygge på papiret</string>
+    <string name="d152_mrz">Vis begge nederste linjer (&lt;&lt;&lt;)</string>
 </resources>

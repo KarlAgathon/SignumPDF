@@ -1,5 +1,7 @@
 package io.github.karlagathon.signumpdf.ui.workspace
 
+import io.github.karlagathon.signumpdf.ui.theme.champagne
+import io.github.karlagathon.signumpdf.ui.theme.Champagne
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -100,7 +102,7 @@ import kotlin.math.roundToInt
  * otherwise the shape library with the remembered colour / thickness / fill. MOVE needs a movable selection.
  */
 
-private val G144 = Color(0xFFD4AF37)
+private val G144 = Color(0xFFE2C98F)
 private val GL144 = Color(0xFFE2C98F)
 private val Dark144 = Color(0xFF17171A)
 private val Grey144 = Color(0xFF66666B)
@@ -152,11 +154,11 @@ internal fun BoxScope.LeftDock144(st: WsState, editing: Boolean, openSymbolPanel
 
 @Composable
 private fun DockButton144(icon: ImageVector, label: String, tag: String, on: Boolean, enabled: Boolean, waiting: Boolean = false, onClick: () -> Unit) {
-    val tint = when { !enabled -> Grey144; on -> Color(0xFF141414); else -> GL144 }
+    val tint = when { !enabled -> Grey144; else -> GL144 }
     Box {
     Box(Modifier.size(46.dp).clip(RoundedCornerShape(14.dp))
-        .background(if (on) G144 else Dark144.copy(alpha = .92f))
-        .border(1.dp, if (enabled) G144.copy(alpha = .7f) else Grey144.copy(alpha = .5f), RoundedCornerShape(14.dp))
+        .background(if (on) Champagne.Chosen else Dark144.copy(alpha = .92f))
+        .border(if (on) 2.dp else 1.dp, if (enabled) G144.copy(alpha = .7f) else Grey144.copy(alpha = .5f), RoundedCornerShape(14.dp))
         .clickable(enabled = enabled, role = Role.Button, onClickLabel = label, onClick = onClick)
         .semantics { contentDescription = label }.testTag(tag), contentAlignment = Alignment.Center) {
         Icon(icon, null, tint = tint, modifier = Modifier.size(26.dp))
@@ -237,7 +239,7 @@ private fun TextDefaults144(st: WsState) {
     // 1.4.9 (owner 21.12.2026: "the text panel opens, but I can't insert text from it"): one gold button —
     // the panel closes and the next tap on the page starts a text in these settings
     Box(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 6.dp).height(52.dp).clip(RoundedCornerShape(16.dp))
-        .background(G144).clickable(role = Role.Button) {
+        .champagne().clickable(role = Role.Button) {
             if (st.s.info?.canModify == true) {
                 st.dock144 = null; st.selected = null; st.textChain = true; st.tool = Tool.TEXT
                 st.mode = io.github.karlagathon.signumpdf.ui.WsMode.EDIT; st.newTextStyle = style
@@ -271,10 +273,10 @@ private fun TextDefaults144(st: WsState) {
 
 @Composable
 private fun SmallTool144(icon: ImageVector, label: String, on: Boolean, onClick: () -> Unit) {
-    Box(Modifier.size(48.dp).clip(RoundedCornerShape(12.dp)).background(if (on) G144 else Color(0xFF222225))
+    Box(Modifier.size(48.dp).clip(RoundedCornerShape(12.dp)).background(if (on) Champagne.Chosen else Color(0xFF222225)).then(if (on) Modifier.border(1.5.dp, G144, RoundedCornerShape(12.dp)) else Modifier)
         .clickable(role = Role.Button, onClickLabel = label, onClick = onClick).semantics { contentDescription = label },
         contentAlignment = Alignment.Center) {
-        Icon(icon, null, tint = if (on) Color(0xFF141414) else GL144, modifier = Modifier.size(24.dp))
+        Icon(icon, null, tint = GL144, modifier = Modifier.size(24.dp))
     }
 }
 

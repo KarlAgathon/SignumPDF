@@ -1002,11 +1002,16 @@ fun WorkspaceDialogs(st: WsState, a: DocActions, list: LazyListState, scope: Cor
         // 1.5.0 (owner 21.12.2026, mockup "Idi na stranicu"): the go-to-page bottom sheet
         Dlg.GoTo -> {
             val total = s.geoms.size
-            fun go(page: Int) { st.dialog = null; scope.launch { list.scrollToItem((page - 1).coerceIn(0, (total - 1).coerceAtLeast(0))) } }
+            val key152 = s.sourceUri?.toString()
+            fun go(page: Int) {
+                key152?.let { Prefs.setLastRead152(it, list.firstVisibleItemIndex + 1) }
+                st.dialog = null; scope.launch { list.scrollToItem((page - 1).coerceIn(0, (total - 1).coerceAtLeast(0))) }
+            }
             GoToSheet150(list.firstVisibleItemIndex + 1, total, thumb = { i, m ->
                 s.geoms.getOrNull(i)?.let { g -> io.github.karlagathon.signumpdf.ui.tools.PageThumb(s.renderer, i, g, 220,
                     m.then(Modifier.aspectRatio((g.width / g.height).coerceIn(.3f, 3f)))) }
-            }, onGo = { go(it) }, onOverview = { st.dialog = Dlg.Thumbs }, onBookmarks = { st.dialog = null; a.showOutline() }, onDismiss = dismiss)
+            }, onGo = { go(it) }, onOverview = { st.dialog = Dlg.Thumbs }, onBookmarks = { st.dialog = null; a.showOutline() },
+                lastRead = key152?.let { Prefs.lastRead152(it) }, onDismiss = dismiss)
         }
 
         // next update: Smart Save — Save changes (original) or Save as new copy

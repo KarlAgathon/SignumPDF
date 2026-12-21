@@ -47,7 +47,8 @@ import io.github.karlagathon.signumpdf.io.FileIO
 import io.github.karlagathon.signumpdf.ui.components.SignumDialog
 import io.github.karlagathon.signumpdf.ui.theme.LocalSignum
 
-private val GoldI = Color(0xFFD4AF37)
+/** 1.5.2: champagne on dark, its deep variant on the light theme (readable text) */
+private val GoldI: Color @androidx.compose.runtime.Composable get() = io.github.karlagathon.signumpdf.ui.theme.LocalSignum.current.homeIcon
 private val GoldLI = Color(0xFFE2C98F)
 
 @Composable

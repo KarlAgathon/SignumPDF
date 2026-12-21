@@ -296,7 +296,10 @@ fun AppRoot() {
         // 1.2.3 Smart Update: one background check per start (default on, only with an owner-set HTTPS channel)
 
         io.github.karlagathon.signumpdf.ui.components.HelpTipHost()
-        App.busy?.let { b -> ProgressDialog(b.text, b.fraction, b.cancel, b.subject) }
+        App.busy?.let { b -> ProgressDialog(b.text, b.fraction, b.cancel, b.subject,
+            // 1.5.2: only the opening of a document has a subject; its page count and first page appear when known
+            pages = if (b.subject != null) io.github.karlagathon.signumpdf.data.OpenPreview152.seen?.pages else null,
+            first = if (b.subject != null) io.github.karlagathon.signumpdf.data.OpenPreview152.seen?.first else null) }
         App.background?.let { b -> io.github.karlagathon.signumpdf.ui.components.BackgroundPill(b) }
         App.info?.let { msg ->
             SignumDialog(title = stringResource(R.string.notice), onDismiss = { App.info = null }, confirmLabel = stringResource(R.string.ok), onConfirm = { App.info = null }, dismissLabel = null) {

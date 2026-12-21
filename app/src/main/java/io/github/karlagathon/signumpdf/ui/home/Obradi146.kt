@@ -51,7 +51,7 @@ import io.github.karlagathon.signumpdf.ui.theme.LocalSignum
 @Composable
 internal fun ProcessSheet146(uris: List<Uri>, onClose: () -> Unit) {
     val c = LocalSignum.current
-    val gold = Color(0xFFD4AF37)
+    val gold = io.github.karlagathon.signumpdf.ui.theme.LocalSignum.current.homeIcon
     ModalBottomSheet(onDismissRequest = onClose, containerColor = c.surface) {
         Column(Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 18.dp).padding(bottom = 16.dp).testTag("process146_sheet")) {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -82,7 +82,7 @@ internal fun ProcessSheet146(uris: List<Uri>, onClose: () -> Unit) {
 @Composable
 private fun Tile(icon: ImageVector, title: String, sub: String, modifier: Modifier, onClick: () -> Unit) {
     val c = LocalSignum.current
-    val gold = Color(0xFFD4AF37)
+    val gold = io.github.karlagathon.signumpdf.ui.theme.LocalSignum.current.homeIcon
     val shape = RoundedCornerShape(20.dp)
     Column(modifier.heightIn(min = 112.dp).clip(shape).background(Color(0xFF121214)).border(1.dp, Color(0xFF5A4E28), shape)
         .clickable(onClick = onClick).padding(14.dp).testTag("process146_tile")) {

@@ -1,5 +1,9 @@
 package io.github.karlagathon.signumpdf.ui.scan
 
+import androidx.compose.ui.graphics.asImageBitmap
+import io.github.karlagathon.signumpdf.ui.theme.choice152
+import io.github.karlagathon.signumpdf.ui.theme.champagne
+import io.github.karlagathon.signumpdf.ui.theme.Champagne
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -67,8 +71,8 @@ import io.github.karlagathon.signumpdf.R
 import kotlin.math.abs
 
 /** 1.5.0 (owner 21.12.2026, mockups "Nastavi skenirati", "Kamera B", "Lična vodič", "Pasoš vodič"): gold / black / white. */
-internal val Gold150 = Color(0xFFD4AF37)
-internal val Tile150 = Color(0xFF1E1E1E)
+internal val Gold150 = Color(0xFFE2C98F)
+internal val Tile150 = Color(0xFF161619)
 private val Grey150 = Color(0xFF9A9A9A)
 
 /** The camera's document kinds in wheel order; the first five are the "Nastavi skenirati" cards. */
@@ -172,10 +176,10 @@ internal fun KindWheel150(kind: ScanKind, enabled: Boolean, onKind: (ScanKind) -
                 val k = wheelStep150(kind, o)
                 val side: Dp = when (abs(o)) { 0 -> 76.dp; 1 -> 54.dp; else -> 44.dp }
                 val label = stringResource(kindLabel150(k))
-                Box(Modifier.size(side).clip(CircleShape).background(if (o == 0) Gold150 else Tile150)
+                Box(Modifier.size(side).clip(CircleShape).choice152(o == 0, CircleShape, Tile150)
                     .clickable(enabled = enabled && o != 0, role = Role.Button) { onKind(k) }
                     .semantics { contentDescription = label }.testTag("cam_kind_${k.name}"), contentAlignment = Alignment.Center) {
-                    KindIcon150(k, if (o == 0) Color.Black else Gold150.copy(alpha = if (abs(o) == 2) .75f else 1f), Modifier.size(side * .56f))
+                    KindIcon150(k, Gold150.copy(alpha = if (abs(o) == 2) .75f else 1f), Modifier.size(side * .56f))
                 }
             }
         }
@@ -241,7 +245,7 @@ internal fun CamBottom150(
                         topLeft = Offset(2.dp.toPx(), 2.dp.toPx()), size = androidx.compose.ui.geometry.Size(size.width - 4.dp.toPx(), size.height - 4.dp.toPx()),
                         style = Stroke(4.dp.toPx(), cap = StrokeCap.Round))
                 }
-                Box(Modifier.size(68.dp).clip(CircleShape).background(Gold150), contentAlignment = Alignment.Center) {
+                Box(Modifier.size(68.dp).clip(CircleShape).champagne(), contentAlignment = Alignment.Center) {
                     Icon(Icons.Outlined.PhotoCamera, null, tint = Color.Black, modifier = Modifier.size(32.dp))
                 }
             }
@@ -249,9 +253,9 @@ internal fun CamBottom150(
         val doneLabel = stringResource(R.string.done)
         Labelled150(doneLabel, Gold150) {
             Box(Modifier.size(64.dp).alpha(if (doneEnabled) 1f else .45f)) {
-                Box(Modifier.size(64.dp).clip(CircleShape).background(Gold150).clickable(enabled = doneEnabled, role = Role.Button, onClick = onDone)
+                Box(Modifier.size(64.dp).clip(CircleShape).background(Tile150).border(1.5.dp, Champagne.Line, CircleShape).clickable(enabled = doneEnabled, role = Role.Button, onClick = onDone)
                     .semantics { contentDescription = doneLabel }.testTag("cam_pages"), contentAlignment = Alignment.Center) {
-                    Icon(Icons.Outlined.Check, null, tint = Color.Black, modifier = Modifier.size(36.dp))
+                    Icon(Icons.Outlined.Check, null, tint = Gold150, modifier = Modifier.size(36.dp))
                 }
                 if (pages > 0) Badge150(pages, true, Modifier.align(Alignment.TopEnd).offset(6.dp, (-4).dp))
             }
@@ -266,12 +270,12 @@ internal fun StepChips150(kind: ScanKind, second: Boolean, modifier: Modifier) {
     val next = if (kind == ScanKind.PASSPORT) R.string.d150_step_more else R.string.d150_step_back
     Row(modifier.testTag("cam_steps150"), verticalAlignment = Alignment.CenterVertically) {
         @Composable fun chip(n: Int, text: Int, active: Boolean, done: Boolean) {
-            Row(Modifier.clip(RoundedCornerShape(22.dp)).background(if (active) Gold150 else Color(0xCC1E1E1E))
-                .border(1.5.dp, Gold150, RoundedCornerShape(22.dp)).heightIn(min = 40.dp).padding(horizontal = 14.dp, vertical = 8.dp),
+            Row(Modifier.clip(RoundedCornerShape(22.dp)).background(if (active) Champagne.Chosen else Color(0xCC1E1E1E))
+                .border(if (active) 2.dp else 1.dp, if (active || done) Gold150 else Color(0xFF5A5A5A), RoundedCornerShape(22.dp)).heightIn(min = 40.dp).padding(horizontal = 14.dp, vertical = 8.dp),
                 verticalAlignment = Alignment.CenterVertically) {
                 if (done) Icon(Icons.Outlined.Check, null, tint = Gold150, modifier = Modifier.size(18.dp).padding(end = 2.dp))
-                else Text("$n  ", color = if (active) Color.Black else Color.White, fontSize = 15.sp, fontWeight = FontWeight.Bold)
-                Text(stringResource(text), color = if (active) Color.Black else if (done) Gold150 else Color.White, fontSize = 15.sp,
+                else Text("$n  ", color = if (active) Gold150 else Color.White, fontSize = 15.sp, fontWeight = FontWeight.Bold)
+                Text(stringResource(text), color = if (active || done) Gold150 else Color.White, fontSize = 15.sp,
                     fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
         }
@@ -331,11 +335,11 @@ internal fun ContinueSheet150(start: ScanKind, onOpen: (ScanKind, Boolean) -> Un
             WHEEL150.take(5).forEach { k ->
                 val on = k == chosen
                 Row(Modifier.fillMaxWidth().padding(vertical = 4.dp).clip(RoundedCornerShape(16.dp)).background(Tile150)
-                    .border(2.dp, if (on) Gold150 else Tile150, RoundedCornerShape(16.dp))
+                    .border(if (on) 2.dp else 1.dp, if (on) Gold150 else Champagne.Edge, RoundedCornerShape(16.dp))
                     .clickable(role = Role.RadioButton) { chosen = k }.padding(10.dp).testTag("scan_next_${k.name}"),
                     verticalAlignment = Alignment.CenterVertically) {
-                    Box(Modifier.size(52.dp).clip(RoundedCornerShape(12.dp)).background(if (on) Gold150 else Color(0xFF303030)), contentAlignment = Alignment.Center) {
-                        KindIcon150(k, if (on) Color.Black else Gold150, Modifier.size(32.dp))
+                    Box(Modifier.size(52.dp).clip(RoundedCornerShape(12.dp)).background(if (on) Champagne.Chosen else Color(0xFF202023)), contentAlignment = Alignment.Center) {
+                        KindIcon150(k, Gold150, Modifier.size(32.dp))
                     }
                     Column(Modifier.weight(1f).padding(horizontal = 14.dp)) {
                         Text(stringResource(kindLabel150(k)), color = Color.White, fontSize = 19.sp, fontWeight = FontWeight.SemiBold, maxLines = 2)
@@ -350,10 +354,10 @@ internal fun ContinueSheet150(start: ScanKind, onOpen: (ScanKind, Boolean) -> Un
                     Text(stringResource(R.string.d150_multi), color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.SemiBold)
                     Text(stringResource(R.string.d150_multi_sub), color = Grey150, fontSize = 14.sp)
                 }
-                Switch(multi, { multi = it }, colors = SwitchDefaults.colors(checkedThumbColor = Color.Black, checkedTrackColor = Gold150,
+                Switch(multi, { multi = it }, colors = SwitchDefaults.colors(checkedThumbColor = Gold150, checkedTrackColor = Color(0xFF3A3324), checkedBorderColor = Champagne.Line,
                     uncheckedThumbColor = Color.White, uncheckedTrackColor = Color(0xFF3A3A3A), uncheckedBorderColor = Color(0xFF5A5A5A)))
             }
-            Row(Modifier.fillMaxWidth().heightIn(min = 60.dp).clip(RoundedCornerShape(18.dp)).background(Gold150)
+            Row(Modifier.fillMaxWidth().heightIn(min = 60.dp).clip(RoundedCornerShape(30.dp)).champagne()
                 .clickable(role = Role.Button) { onOpen(chosen, multi) }.padding(12.dp).testTag("scan_open_camera150"),
                 horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
                 Icon(Icons.Outlined.PhotoCamera, null, tint = Color.Black, modifier = Modifier.size(28.dp))
@@ -363,5 +367,39 @@ internal fun ContinueSheet150(start: ScanKind, onOpen: (ScanKind, Boolean) -> Un
             Spacer(Modifier.height(8.dp))
         }
     }
+    }
+}
+
+/** 1.5.2 (mockup "Lična vodič"): the front already taken, and a card that turns over — display only. */
+@Composable
+internal fun TurnCard152(front: android.graphics.Bitmap?) {
+    val turn = androidx.compose.animation.core.rememberInfiniteTransition(label = "turn152").animateFloat(0f, 180f,
+        androidx.compose.animation.core.infiniteRepeatable(androidx.compose.animation.core.tween(1300, delayMillis = 700, easing = androidx.compose.animation.core.FastOutSlowInEasing)), label = "turn152")
+    Row(Modifier.padding(top = 8.dp).clip(RoundedCornerShape(16.dp)).background(Color(0xCC101012)).padding(horizontal = 12.dp, vertical = 8.dp).testTag("cam_turn152"),
+        verticalAlignment = Alignment.CenterVertically) {
+        if (front != null) {
+            Box(Modifier.width(66.dp).height(42.dp).clip(RoundedCornerShape(5.dp)).background(Color.White).border(1.5.dp, Gold150, RoundedCornerShape(5.dp))) {
+                androidx.compose.foundation.Image(front.asImageBitmap(), stringResource(R.string.d150_step_front), Modifier.fillMaxSize(),
+                    contentScale = androidx.compose.ui.layout.ContentScale.Crop)
+            }
+            Icon(Icons.Outlined.Check, null, tint = Gold150, modifier = Modifier.padding(horizontal = 6.dp).size(20.dp))
+        }
+        Canvas(Modifier.width(66.dp).height(42.dp)) {
+            // the card seen while it turns round its upright axis: first the side with the photo, then the back
+            val a = Math.toRadians(turn.value.toDouble())
+            val half = (abs(kotlin.math.cos(a)).toFloat() * size.width / 2).coerceAtLeast(1.5.dp.toPx())
+            val cx = size.width / 2; val st = Stroke(2.dp.toPx())
+            drawRoundRect(Gold150, Offset(cx - half, 2.dp.toPx()), androidx.compose.ui.geometry.Size(half * 2, size.height - 4.dp.toPx()),
+                androidx.compose.ui.geometry.CornerRadius(4.dp.toPx()), style = st)
+            if (half > size.width * .2f) {
+                val l = cx - half
+                if (turn.value < 90f) {
+                    drawCircle(Gold150, half * .24f, Offset(l + half * .5f, size.height * .45f), style = st)
+                    for (k in 0..2) drawLine(Gold150, Offset(l + half * .95f, size.height * (.3f + .2f * k)), Offset(l + half * 1.7f, size.height * (.3f + .2f * k)), 2.dp.toPx())
+                } else {
+                    for (k in 0..2) drawLine(Gold150, Offset(l + half * .25f, size.height * (.3f + .2f * k)), Offset(l + half * 1.75f, size.height * (.3f + .2f * k)), 2.dp.toPx())
+                }
+            }
+        }
     }
 }

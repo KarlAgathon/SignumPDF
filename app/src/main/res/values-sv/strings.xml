@@ -827,7 +827,7 @@
     <string name="lock_face">Ansiktsigenkänning</string>
     <string name="lock_face_sub">Lås upp med ditt ansikte (enligt inställningen på den här telefonen)</string>
     <string name="lock_pin">PIN-kod</string>
-    <string name="lock_pin_sub">Skapa en fyrsiffrig PIN-kod</string>
+    <string name="lock_pin_sub">Skapa en PIN-kod så lång du vill (minst 4 siffror)</string>
     <string name="lock_none">Ingen</string>
     <string name="lock_none_sub">Fortsätt utan skydd</string>
     <string name="lock_not_enrolled">Inte inställt på den här telefonen – lägg först till det i Androids inställningar</string>
@@ -836,7 +836,7 @@
     <string name="lock_bio_note">Fingeravtryck och ansikte använder Androids eget upplåsningsfönster; det är telefonen, inte Signum, som avgör vilket som visas.</string>
     <string name="lock_continue">Fortsätt</string>
     <string name="lock_change_pin">Ändra PIN-kod</string>
-    <string name="lock_pin_new">Ange en ny fyrsiffrig PIN-kod</string>
+    <string name="lock_pin_new">Ange en ny PIN-kod</string>
     <string name="lock_pin_repeat">Upprepa PIN-koden</string>
     <string name="lock_pin_mismatch">PIN-koderna stämde inte överens. Börja om.</string>
     <string name="lock_on_done">Applåset är på</string>
@@ -2455,4 +2455,22 @@
     <string name="d151_page_of">sida %1$d av %2$d</string>
     <string name="d151_editing">Redigering</string>
     <string name="d151_export_notes">Exportera anteckningar</string>
+    <string name="d152_remove_from">Ta bort från Fortsätt läsa</string>
+    <string name="d152_opens_page">Öppnar sida %1$d</string>
+    <string name="d152_stays">Dokumentet finns kvar på telefonen</string>
+    <string name="d152_stay_many">Dokumenten finns kvar på telefonen</string>
+    <string name="d152_remove_all">Ta bort alla</string>
+    <string name="d152_remove_picked">Ta bort valda (%1$d)</string>
+    <string name="d152_removed">Borttaget från Fortsätt läsa</string>
+    <string name="d152_put_back">Ångra</string>
+    <string name="d152_last_read">Senast läst: %1$d</string>
+    <string name="d152_back_to_start">Återställ</string>
+    <string name="d152_more_options">Fler alternativ</string>
+    <string name="d152_mirror">Spegla</string>
+    <string name="d152_pin_hint">Minst 4 siffror. En längre PIN-kod är säkrare. Bekräfta med ✓.</string>
+    <string name="d152_pin_ok">Bekräfta PIN-kod</string>
+    <string name="d152_pages">Sidor: %1$d</string>
+    <string name="d152_finger">Flytta fingret från papperet</string>
+    <string name="d152_shadow">En skugga faller på papperet</string>
+    <string name="d152_mrz">Visa båda nedersta raderna (&lt;&lt;&lt;)</string>
 </resources>

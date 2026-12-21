@@ -1,5 +1,6 @@
 package io.github.karlagathon.signumpdf.ui.read
 
+import io.github.karlagathon.signumpdf.ui.theme.choice152
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -64,7 +65,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.github.karlagathon.signumpdf.R
 
-private val G = Color(0xFFD4AF37)
+private val G = Color(0xFFE2C98F)
 private val T = Color(0xFF1E1E1E)
 private val Gr = Color(0xFF9A9A9A)
 
@@ -236,11 +237,11 @@ internal fun ReaderMenu151(page: Int, count: Int, night: Boolean, onPage: (Int) 
         }
         Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             @Composable fun tile(icon: androidx.compose.ui.graphics.vector.ImageVector, label: Int, tag: String, on: Boolean = false, run: () -> Unit) {
-                Column(Modifier.width(104.dp).clip(RoundedCornerShape(16.dp)).background(if (on) G else T).clickable(role = Role.Button, onClick = run)
+                Column(Modifier.width(104.dp).clip(RoundedCornerShape(16.dp)).choice152(on, RoundedCornerShape(16.dp), T).clickable(role = Role.Button, onClick = run)
                     .heightIn(min = 76.dp).padding(6.dp).testTag(tag), horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.Center) {
-                    Icon(icon, null, tint = if (on) Color.Black else G, modifier = Modifier.size(28.dp))
-                    Text(stringResource(label), color = if (on) Color.Black else Color.White, fontSize = 13.sp, maxLines = 2,
+                    Icon(icon, null, tint = G, modifier = Modifier.size(28.dp))
+                    Text(stringResource(label), color = if (on) G else Color.White, fontSize = 13.sp, maxLines = 2,
                         textAlign = TextAlign.Center, modifier = Modifier.padding(top = 4.dp))
                 }
             }

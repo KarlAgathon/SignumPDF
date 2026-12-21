@@ -827,7 +827,7 @@
     <string name="lock_face">Распознавание лица</string>
     <string name="lock_face_sub">Разблокировка лицом (как настроено на этом телефоне)</string>
     <string name="lock_pin">PIN-код</string>
-    <string name="lock_pin_sub">Создать 4-значный PIN-код</string>
+    <string name="lock_pin_sub">Создайте PIN-код любой длины (не менее 4 цифр)</string>
     <string name="lock_none">Нет</string>
     <string name="lock_none_sub">Продолжить без защиты</string>
     <string name="lock_not_enrolled">Не настроено на этом телефоне – сначала добавьте в настройках Android</string>
@@ -836,7 +836,7 @@
     <string name="lock_bio_note">Отпечаток и лицо используют окно разблокировки Android; что именно появится, решает телефон, а не Signum.</string>
     <string name="lock_continue">Продолжить</string>
     <string name="lock_change_pin">Изменить PIN-код</string>
-    <string name="lock_pin_new">Введите новый 4-значный PIN-код</string>
+    <string name="lock_pin_new">Введите новый PIN-код</string>
     <string name="lock_pin_repeat">Повторите PIN-код</string>
     <string name="lock_pin_mismatch">PIN-коды не совпали. Начните заново.</string>
     <string name="lock_on_done">Блокировка приложения включена</string>
@@ -2459,4 +2459,22 @@
     <string name="d151_page_of">стр. %1$d из %2$d</string>
     <string name="d151_editing">Редактирование</string>
     <string name="d151_export_notes">Экспорт заметок</string>
+    <string name="d152_remove_from">Убрать из «Продолжить чтение»</string>
+    <string name="d152_opens_page">Откроет страницу %1$d</string>
+    <string name="d152_stays">Документ останется на телефоне</string>
+    <string name="d152_stay_many">Документы останутся на телефоне</string>
+    <string name="d152_remove_all">Убрать все</string>
+    <string name="d152_remove_picked">Убрать выбранные (%1$d)</string>
+    <string name="d152_removed">Убрано из «Продолжить чтение»</string>
+    <string name="d152_put_back">Вернуть</string>
+    <string name="d152_last_read">Последняя: %1$d</string>
+    <string name="d152_back_to_start">Вернуть как было</string>
+    <string name="d152_more_options">Другие параметры</string>
+    <string name="d152_mirror">Отразить</string>
+    <string name="d152_pin_hint">Не менее 4 цифр. Длинный PIN-код надёжнее. Подтвердите ✓.</string>
+    <string name="d152_pin_ok">Подтвердить PIN-код</string>
+    <string name="d152_pages">Страниц: %1$d</string>
+    <string name="d152_finger">Уберите палец с листа</string>
+    <string name="d152_shadow">На лист падает тень</string>
+    <string name="d152_mrz">Покажите обе нижние строки (&lt;&lt;&lt;)</string>
 </resources>

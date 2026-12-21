@@ -827,7 +827,7 @@
     <string name="lock_face">التعرف على الوجه</string>
     <string name="lock_face_sub">فتح القفل بوجهك (كما هو معدّ على هذا الهاتف)</string>
     <string name="lock_pin">رمز PIN</string>
-    <string name="lock_pin_sub">إنشاء رمز PIN من 4 أرقام</string>
+    <string name="lock_pin_sub">إنشاء رمز PIN بالطول الذي تريده (4 أرقام على الأقل)</string>
     <string name="lock_none">بلا</string>
     <string name="lock_none_sub">المتابعة بلا حماية</string>
     <string name="lock_not_enrolled">غير معدّ على هذا الهاتف – أضفه أولاً في إعدادات Android</string>
@@ -836,7 +836,7 @@
     <string name="lock_bio_note">تستخدم البصمة والوجه نافذة فتح القفل الخاصة بـ Android؛ والهاتف هو الذي يقرر أيهما يظهر، وليس Signum.</string>
     <string name="lock_continue">متابعة</string>
     <string name="lock_change_pin">تغيير PIN</string>
-    <string name="lock_pin_new">أدخل رمز PIN جديدًا من 4 أرقام</string>
+    <string name="lock_pin_new">أدخل رمز PIN جديدًا</string>
     <string name="lock_pin_repeat">كرر رمز PIN</string>
     <string name="lock_pin_mismatch">رمزا PIN غير متطابقين. ابدأ من جديد.</string>
     <string name="lock_on_done">قفل التطبيق مفعّل</string>
@@ -2463,4 +2463,22 @@
     <string name="d151_page_of">صفحة %1$d من %2$d</string>
     <string name="d151_editing">التحرير</string>
     <string name="d151_export_notes">تصدير الملاحظات</string>
+    <string name="d152_remove_from">إزالة من «متابعة القراءة»</string>
+    <string name="d152_opens_page">يفتح الصفحة %1$d</string>
+    <string name="d152_stays">يبقى المستند على هاتفك</string>
+    <string name="d152_stay_many">تبقى المستندات على هاتفك</string>
+    <string name="d152_remove_all">إزالة الكل</string>
+    <string name="d152_remove_picked">إزالة المحدد (%1$d)</string>
+    <string name="d152_removed">تمت الإزالة من «متابعة القراءة»</string>
+    <string name="d152_put_back">تراجع</string>
+    <string name="d152_last_read">آخر قراءة: %1$d</string>
+    <string name="d152_back_to_start">العودة إلى البداية</string>
+    <string name="d152_more_options">خيارات أخرى</string>
+    <string name="d152_mirror">عكس</string>
+    <string name="d152_pin_hint">4 أرقام على الأقل. الرمز الأطول أكثر أمانًا. أكّد بـ ✓.</string>
+    <string name="d152_pin_ok">تأكيد رمز PIN</string>
+    <string name="d152_pages">الصفحات: %1$d</string>
+    <string name="d152_finger">أبعد إصبعك عن الورقة</string>
+    <string name="d152_shadow">هناك ظل على الورقة</string>
+    <string name="d152_mrz">أظهر السطرين السفليين (&lt;&lt;&lt;)</string>
 </resources>

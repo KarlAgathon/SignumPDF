@@ -236,7 +236,7 @@ internal fun DiagnosticsScreen() {
             Spacer(Modifier.size(6.dp))
             // 1.4.6 item 8: summary + folded sections, then the export in gold / black / white
             ReportPreview146(report)
-            Text(stringResource(R.string.d146_export_label).uppercase(), color = androidx.compose.ui.graphics.Color(0xFFD4AF37), fontSize = 12.sp,
+            Text(stringResource(R.string.d146_export_label).uppercase(), color = c.homeIcon, fontSize = 12.sp,
                 fontWeight = androidx.compose.ui.text.font.FontWeight.Bold, modifier = Modifier.padding(top = 14.dp, bottom = 6.dp))
             androidx.compose.foundation.layout.Row(Modifier.fillMaxWidth(), horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(8.dp)) {
                 io.github.karlagathon.signumpdf.ui.home.GoldAction145(androidx.compose.material.icons.Icons.Outlined.SaveAlt, stringResource(R.string.save_as), false, Modifier.weight(1f)) {

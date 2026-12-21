@@ -1,5 +1,6 @@
 package io.github.karlagathon.signumpdf.ui.workspace
 
+import io.github.karlagathon.signumpdf.ui.theme.Champagne
 import androidx.compose.material.icons.outlined.TextFields
 import android.content.Context
 import android.speech.tts.TextToSpeech
@@ -99,19 +100,19 @@ fun SelectionMenu(
     val shape = RoundedCornerShape(12.dp)
     // 1.5.1 (owner 21.12.2026, "Bilješke"): one row of big labelled buttons that scrolls left / right — the study
     // marks first, then Copy · Translate · Read aloud · Print, and the gold Edit at the end of the reading part
-    val gold = Color(0xFFD4AF37)
+    val gold = Color(0xFFE2C98F)
     Column(Modifier.testTag("selMenu").widthIn(max = minOf(420.dp, LocalConfiguration.current.screenWidthDp.dp - 16.dp))
         .clip(shape).background(Color(0xFF141414)).border(BorderStroke(1.dp, Color(0xFF4A4020)), shape)) {
         Row(Modifier.horizontalScroll(rememberScrollState()).padding(6.dp), horizontalArrangement = Arrangement.spacedBy(4.dp),
             verticalAlignment = Alignment.CenterVertically) {
             @Composable fun tile(icon: androidx.compose.ui.graphics.vector.ImageVector, label: String, tag: String, bar: Int? = null,
                                  strong: Boolean = false, run: () -> Unit) {
-                Column(Modifier.width(76.dp).clip(RoundedCornerShape(12.dp)).background(if (strong) gold else Color(0xFF222222))
+                Column(Modifier.width(76.dp).clip(RoundedCornerShape(12.dp)).background(if (strong) Champagne.Chosen else Color(0xFF1C1C1F)).then(if (strong) Modifier.border(1.5.dp, gold, RoundedCornerShape(12.dp)) else Modifier)
                     .clickable(role = androidx.compose.ui.semantics.Role.Button, onClick = run).heightIn(min = 68.dp).padding(4.dp).testTag(tag),
                     horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
-                    Icon(icon, null, tint = if (strong) Color.Black else gold, modifier = Modifier.size(24.dp))
+                    Icon(icon, null, tint = gold, modifier = Modifier.size(24.dp))
                     if (bar != null) Box(Modifier.padding(top = 2.dp).size(22.dp, 3.dp).background(Color(bar)))
-                    Text(label, color = if (strong) Color.Black else Color.White, fontSize = 12.sp, maxLines = 2,
+                    Text(label, color = if (strong) gold else Color.White, fontSize = 12.sp, maxLines = 2,
                         textAlign = androidx.compose.ui.text.style.TextAlign.Center, modifier = Modifier.padding(top = 3.dp))
                 }
             }

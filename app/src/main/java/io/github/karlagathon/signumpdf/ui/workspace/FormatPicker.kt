@@ -116,7 +116,7 @@ internal fun FormatSheet145(title: String, groups: List<FormatGroup>, memoryKey:
                 groups.forEach { g ->
                     if (g.formats.isEmpty()) return@forEach
                     Row(Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, top = 14.dp, bottom = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Text(stringResource(g.title).uppercase(), color = Color(0xFFD4AF37), fontSize = 13.sp, fontWeight = FontWeight.Bold,
+                        Text(stringResource(g.title).uppercase(), color = c.homeIcon, fontSize = 13.sp, fontWeight = FontWeight.Bold,
                             letterSpacing = 1.sp, modifier = Modifier.weight(1f))
                         if (g.formats.size > 2) Text("← " + stringResource(R.string.f145_scroll) + " →", color = c.text2, fontSize = 12.sp)
                     }

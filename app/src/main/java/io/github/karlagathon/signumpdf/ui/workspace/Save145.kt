@@ -1,5 +1,7 @@
 package io.github.karlagathon.signumpdf.ui.workspace
 
+import io.github.karlagathon.signumpdf.ui.theme.Champagne
+import io.github.karlagathon.signumpdf.ui.theme.champagne
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -44,7 +46,8 @@ import io.github.karlagathon.signumpdf.R
 import io.github.karlagathon.signumpdf.data.Prefs
 import io.github.karlagathon.signumpdf.ui.theme.LocalSignum
 
-private val G145 = Color(0xFFD4AF37)
+/** 1.5.2: champagne on dark, its deep variant on the light theme (readable text) */
+private val G145: Color @androidx.compose.runtime.Composable get() = io.github.karlagathon.signumpdf.ui.theme.LocalSignum.current.homeIcon
 private val Line145 = Color(0xFF3C3624)
 
 /** label of a format id for the "last used" chips */
@@ -76,7 +79,7 @@ internal fun SaveSheet145(st: WsState, actions: DocActions, onClose: () -> Unit)
         }
         // the main action: save into this document
         Row(Modifier.fillMaxWidth().padding(top = 14.dp).heightIn(min = 76.dp).clip(RoundedCornerShape(22.dp))
-            .background(if (dirty) G145 else c.surface2)
+            .champagne(dirty, c.surface2)
             .clickable(role = Role.Button) { onClose(); if (dirty) actions.saveChecked() else io.github.karlagathon.signumpdf.ui.App.toast(noChanges) }
             .padding(horizontal = 18.dp, vertical = 12.dp).testTag("save145_save"), verticalAlignment = Alignment.CenterVertically) {
             Icon(Icons.Outlined.Save, null, tint = if (dirty) Color(0xFF18160E) else c.text2, modifier = Modifier.size(32.dp))
@@ -148,7 +151,7 @@ internal fun UnsavedDialog145(name: String, onContinue: () -> Unit, onSave: () -
                     }
                 }
             }
-            choice(Icons.Outlined.Save, R.string.save, R.string.s145_save_sub, G145, Color(0xFF18160E), Color(0xFF3C3214), null, "unsaved145_save", onSave)
+            choice(Icons.Outlined.Save, R.string.save, R.string.s145_save_sub, Champagne.Soft, Color(0xFF18160E), Color(0xFF3C3214), null, "unsaved145_save", onSave)
             choice(Icons.Outlined.SaveAs, R.string.save_as, R.string.s145_save_as_sub, c.surface2, c.text, c.text2, null, "unsaved145_save_as", onSaveAs)
             Box(Modifier.fillMaxWidth().padding(vertical = 8.dp).size(1.dp).background(Color(0xFF38383E)))
             choice(Icons.Outlined.Delete, R.string.b144_discard_changes, R.string.u145_discard_sub, Color(0xFF2E1A1C), Color(0xFFE5484D),

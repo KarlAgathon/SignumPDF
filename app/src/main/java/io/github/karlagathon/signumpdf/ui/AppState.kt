@@ -218,6 +218,7 @@ object App {
 
     /** Opens a PDF into a working session, asking for a password if needed. */
     fun openDocument(uri: Uri, then: (DocumentSession) -> Unit) {
+        io.github.karlagathon.signumpdf.data.OpenPreview152.reset()
         launchBusy(str(R.string.opening), null, displayName151(uri)) {
             val ticket = Diagnostics.begin(Diagnostics.Operation.PDF_OPEN)
             val result = Sessions.open(appCtx, uri)
@@ -231,6 +232,7 @@ object App {
     }
 
     fun openFile(file: java.io.File, name: String, then: (DocumentSession) -> Unit) {
+        io.github.karlagathon.signumpdf.data.OpenPreview152.reset()
         launchBusy(str(R.string.opening), null, name) { handle(Sessions.openFile(appCtx, file, name), then) }
     }
 

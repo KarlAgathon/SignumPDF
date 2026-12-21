@@ -1,5 +1,8 @@
 package io.github.karlagathon.signumpdf.diagnostics
 
+import io.github.karlagathon.signumpdf.ui.theme.Champagne
+import io.github.karlagathon.signumpdf.ui.theme.choice152
+import io.github.karlagathon.signumpdf.ui.theme.champagne
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -55,8 +58,10 @@ import org.json.JSONObject
 import java.io.File
 import java.util.Locale
 
-private val Gd = Color(0xFFD4AF37)
-private val GdL = Color(0xFFE2C98F)
+/** 1.5.2: champagne on dark, its deep variant on the light theme (readable text) */
+private val Gd: Color @androidx.compose.runtime.Composable get() = io.github.karlagathon.signumpdf.ui.theme.LocalSignum.current.homeIcon
+/** 1.5.2: champagne on dark, its deep variant on the light theme (readable text) */
+private val GdL: Color @androidx.compose.runtime.Composable get() = io.github.karlagathon.signumpdf.ui.theme.LocalSignum.current.homeIcon
 
 /** 1.4.5 Diagnostics 2.0 — exports (JSON primary, NDJSON events, TXT summary, CSV statistics, ZIP of all) */
 object Diag2Export {
@@ -171,11 +176,11 @@ internal fun Diag2LevelCard() {
             listOf(Diag2.Level.OFF to R.string.d145_off, Diag2.Level.BASIC to R.string.d145_basic,
                 Diag2.Level.ADVANCED to R.string.d145_advanced, Diag2.Level.LAB to R.string.d145_lab).forEach { (l, sub) ->
                 val on = level == l
-                Column(Modifier.weight(1f).heightIn(min = 64.dp).clip(RoundedCornerShape(16.dp)).background(if (on) Gd else c.surface2)
+                Column(Modifier.weight(1f).heightIn(min = 64.dp).clip(RoundedCornerShape(16.dp)).choice152(on, RoundedCornerShape(16.dp), c.surface2, c.separator)
                     .clickable(role = Role.RadioButton) { level = l; Diag2.setLevel(l) }.padding(vertical = 8.dp).testTag("diag2_level_${l.name.lowercase()}"),
                     horizontalAlignment = Alignment.CenterHorizontally) {
-                    Text(l.name, color = if (on) Color(0xFF141414) else c.text, fontSize = 13.sp, fontWeight = FontWeight.Bold, maxLines = 1)
-                    Text(stringResource(sub), color = if (on) Color(0xFF3C3214) else c.text2, fontSize = 11.sp, maxLines = 1)
+                    Text(l.name, color = if (on) Champagne.Soft else c.text, fontSize = 13.sp, fontWeight = FontWeight.Bold, maxLines = 1)
+                    Text(stringResource(sub), color = if (on) Color(0xFFBDB49E) else c.text2, fontSize = 11.sp, maxLines = 1)
                 }
             }
         }
@@ -281,7 +286,7 @@ private fun LabDetail() {
         return
     }
     Text(stringResource(R.string.d145_bench_sub), color = c.text2, fontSize = 13.sp)
-    Box(Modifier.fillMaxWidth().padding(top = 8.dp).heightIn(min = 52.dp).clip(RoundedCornerShape(16.dp)).background(Gd)
+    Box(Modifier.fillMaxWidth().padding(top = 8.dp).heightIn(min = 52.dp).clip(RoundedCornerShape(26.dp)).champagne()
         .clickable(role = Role.Button) { pick.launch("image/*") }.testTag("diag2_bench"), contentAlignment = Alignment.Center) {
         Text(stringResource(R.string.d145_bench_run), color = Color(0xFF141414), fontWeight = FontWeight.Bold)
     }
@@ -336,8 +341,8 @@ internal fun Diag2ExportSheet(legacy: suspend () -> String?, onClose: () -> Unit
                 Diag2Export.Period.DAY to R.string.diag_day, Diag2Export.Period.WEEK to R.string.diag_week,
                 Diag2Export.Period.MONTH to R.string.d145_p_month, Diag2Export.Period.ALL to R.string.d145_p_all).forEach { (p, l) ->
                 val on = p == period
-                Text(stringResource(l), color = if (on) Color(0xFF141414) else c.text, fontSize = 14.sp, maxLines = 1,
-                    modifier = Modifier.clip(RoundedCornerShape(20.dp)).background(if (on) Gd else c.surface2)
+                Text(stringResource(l), color = if (on) Champagne.Soft else c.text, fontSize = 14.sp, maxLines = 1,
+                    modifier = Modifier.clip(RoundedCornerShape(20.dp)).choice152(on, RoundedCornerShape(20.dp), c.surface2, c.separator)
                         .clickable { period = p }.padding(horizontal = 14.dp, vertical = 10.dp).testTag("diag2_p_${p.name.lowercase()}"))
             }
         }
@@ -359,7 +364,7 @@ internal fun Diag2ExportSheet(legacy: suspend () -> String?, onClose: () -> Unit
         Mono(preview)
         Text(stringResource(R.string.d145_no_images), color = c.text2, fontSize = 12.sp, modifier = Modifier.padding(top = 6.dp))
         Row(Modifier.fillMaxWidth().padding(top = 10.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Box(Modifier.weight(1f).heightIn(min = 54.dp).clip(RoundedCornerShape(16.dp)).background(Gd)
+            Box(Modifier.weight(1f).heightIn(min = 54.dp).clip(RoundedCornerShape(26.dp)).champagne()
                 .clickable(role = Role.Button) {
                     App.launchBusy(App.str(R.string.loading)) {
                         val f = Diag2Export.stage(period, format, legacy())

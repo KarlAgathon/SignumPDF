@@ -1,5 +1,7 @@
 package io.github.karlagathon.signumpdf.ui.workspace
 
+import io.github.karlagathon.signumpdf.ui.theme.choice152
+import io.github.karlagathon.signumpdf.ui.theme.champagne
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -51,7 +53,7 @@ import io.github.karlagathon.signumpdf.R
 import io.github.karlagathon.signumpdf.data.Prefs
 import io.github.karlagathon.signumpdf.ui.theme.LocalSignum
 
-private val G = Color(0xFFD4AF37)
+private val G = Color(0xFFE2C98F)
 
 /**
  * 1.4.5 item 17 (owner, mockup "Customize Toolbar"; "sve neka budu moguće mijenjati"): the main bar and the Edit /
@@ -79,12 +81,12 @@ internal fun CustomizeBars145(edit: List<Item144>, insert: List<Item144>, onClos
             Box(Modifier.size(48.dp).clip(CircleShape).background(c.surface2).clickable(role = Role.Button) { onClose() },
                 contentAlignment = Alignment.Center) { Icon(Icons.Outlined.Close, stringResource(R.string.close), tint = c.text) }
         }
-        // tabs: selected = full gold, black text (owner, item 40)
+        // tabs: chosen = gold outline (1.5.2 New Design)
         Row(Modifier.fillMaxWidth().padding(vertical = 10.dp).clip(RoundedCornerShape(24.dp)).background(c.surface2).padding(4.dp)) {
             listOf(R.string.t145_tab_main, R.string.document_edit, R.string.insert).forEachIndexed { i, l ->
-                Box(Modifier.weight(1f).heightIn(min = 44.dp).clip(RoundedCornerShape(20.dp)).background(if (tab == i) G else Color.Transparent)
+                Box(Modifier.weight(1f).heightIn(min = 44.dp).clip(RoundedCornerShape(20.dp)).choice152(tab == i, RoundedCornerShape(20.dp), Color.Transparent, Color.Transparent)
                     .clickable(role = Role.Tab) { tab = i }.testTag("customize145_tab_$i"), contentAlignment = Alignment.Center) {
-                    Text(stringResource(l), color = if (tab == i) Color(0xFF141414) else c.text, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
+                    Text(stringResource(l), color = if (tab == i) G else c.text, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
                 }
             }
         }
@@ -103,12 +105,12 @@ internal fun CustomizeBars145(edit: List<Item144>, insert: List<Item144>, onClos
         }
         Text(stringResource(R.string.t145_hint), color = c.text2, fontSize = 12.sp, modifier = Modifier.padding(top = 8.dp))
         Row(Modifier.fillMaxWidth().padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            Box(Modifier.weight(1f).heightIn(min = 52.dp).clip(RoundedCornerShape(16.dp)).border(1.dp, Color(0xFF3C3624), RoundedCornerShape(16.dp))
+            Box(Modifier.weight(1f).heightIn(min = 52.dp).clip(RoundedCornerShape(26.dp)).border(1.dp, Color(0xFF3C3624), RoundedCornerShape(26.dp))
                 .clickable(role = Role.Button) { Prefs.setBarLayout145(key, null); layout = Prefs.barLayout145(key, defaults) }
                 .testTag("customize145_reset"), contentAlignment = Alignment.Center) {
                 Text(stringResource(R.string.t145_reset), color = c.text, fontSize = 15.sp, maxLines = 1)
             }
-            Box(Modifier.weight(1f).heightIn(min = 52.dp).clip(RoundedCornerShape(16.dp)).background(G)
+            Box(Modifier.weight(1f).heightIn(min = 52.dp).clip(RoundedCornerShape(26.dp)).champagne()
                 .clickable(role = Role.Button) { onClose() }.testTag("customize145_done"), contentAlignment = Alignment.Center) {
                 Text(stringResource(R.string.done), color = Color(0xFF141414), fontSize = 15.sp, fontWeight = FontWeight.Bold, maxLines = 1)
             }

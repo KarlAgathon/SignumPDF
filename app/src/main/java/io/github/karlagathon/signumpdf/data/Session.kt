@@ -227,10 +227,11 @@ class DocumentSession(
                 val bytes = data.toString().toByteArray()
                 if (current.isFile) {
                     val previous = current.readBytes()
-                    if (runCatching { JSONObject(previous.decodeToString()).has("rev") }.getOrDefault(false))
+                    if (runCatching { JSONObject(Sealed.readSmall(current).decodeToString()).has("rev") }.getOrDefault(false))
                         File(dir, "previous.json").replaceDurably(previous)
                 }
-                current.replaceDurably(bytes)
+                // 1.5.2: names, texts and places of objects are encrypted at once
+                Sealed.writeSmall(current, bytes)
                 draftWriteFailed = false
             } catch (_: Exception) { draftWriteFailed = true }
         }
@@ -398,6 +399,7 @@ object Sessions {
             }
         }
         if (!FileIO.looksLikePdf(src)) { dir.deleteRecursively(); return@withContext OpenResult.Error("notpdf") }
+        OpenPreview152.look(src)
         if (!fromCopy) { FileIO.persist(ctx, uri); RecentCopies.remember(ctx, uri, src) }
         val recentName = Prefs.recents.firstOrNull { it.uri == uri.toString() }?.name
         if (recoveredWrite) File(dir, "restored-write").createNewFile()
@@ -411,6 +413,7 @@ object Sessions {
         val id = UUID.randomUUID().toString().take(12)
         val dir = File(root(ctx), id).apply { mkdirs() }
         val src = File(dir, "source.pdf"); file.copyTo(src, overwrite = true)
+        OpenPreview152.look(src)
         val p = PendingOpen(dir, null, name, false, src)
         if (PdfEngine.needsPassword(src)) return@withContext OpenResult.NeedPassword(p)
         finish(p, null)
@@ -454,6 +457,36 @@ object Sessions {
 
     fun close(id: String) { map.remove(id)?.close() }
 
+    private val sealLock = Any()
+    private val opening = java.util.Collections.synchronizedSet(HashSet<String>())
+
+    /**
+     * 1.5.2: working folders left over from an earlier run (the app was closed or stopped with unsaved changes) are
+     * encrypted at the next start. The folder of a document that is open right now must stay readable for Android's
+     * PDF renderer; it lies in Signum's private storage and is deleted when the document is closed. Folders without
+     * unsaved changes cannot be recovered by anybody, so after a day they are removed instead of kept.
+     */
+    fun sealLeftovers(ctx: Context) {
+        val r = root(ctx)
+        // the names are taken now, before any document can be opened in this run
+        val names = r.list().orEmpty().toList()
+        if (names.isEmpty()) return
+        Thread {
+            for (name in names) synchronized(sealLock) {
+                val d = File(r, name)
+                if (!d.isDirectory || name in opening || map.containsKey(name)) return@synchronized
+                val draft = File(d, "draft.json"); val previous = File(d, "previous.json")
+                val clean = when {
+                    draft.isFile -> runCatching { !JSONObject(Sealed.readSmall(draft).decodeToString()).optBoolean("dirty") }.getOrDefault(false)
+                    else -> !previous.isFile
+                }
+                val stamp = (if (draft.isFile) draft else d).lastModified()
+                if (clean && System.currentTimeMillis() - stamp > 86_400_000L) d.deleteRecursively()
+                else runCatching { Sealed.sealDir(d) }
+            }
+        }.apply { priority = Thread.MIN_PRIORITY }.start()
+    }
+
     data class DraftInfo(val id: String, val name: String, val time: Long)
 
     /**
@@ -477,7 +510,7 @@ object Sessions {
             return@mapNotNull if (previous.isFile) DraftInfo(d.name, ctx.getString(R.string.recover_title), previous.lastModified()) else null
         }
         runCatching {
-            val o = JSONObject(f.readText())
+            val o = JSONObject(Sealed.readSmall(f).decodeToString())
             if (!o.optBoolean("dirty")) null else DraftInfo(d.name, o.optString("name"), o.optLong("t"))
         }.getOrElse { DraftInfo(d.name, ctx.getString(R.string.recover_title), f.lastModified()) }
     }
@@ -490,6 +523,7 @@ object Sessions {
     }
 
     private suspend fun restoreDraft(dir: File, password: String?): OpenResult {
+        synchronized(sealLock) { opening += dir.name; Sealed.openDir(dir) }
         val policy = PdfEngine.info(File(dir, "source.pdf"), password)
         fun entry(record: JSONObject): HistEntry {
             val file = File(dir, record.getString("rev")).canonicalFile
@@ -505,7 +539,7 @@ object Sessions {
             })
         }
         fun read(file: File): Pair<JSONObject, HistEntry> {
-            val obj = JSONObject(file.readText())
+            val obj = JSONObject(Sealed.readSmall(file).decodeToString())
             require(obj.optInt("version", 1) in 1..2)
             return obj to entry(obj)
         }

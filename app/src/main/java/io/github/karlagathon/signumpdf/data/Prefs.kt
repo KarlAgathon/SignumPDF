@@ -137,6 +137,7 @@ object Prefs {
         penOpacity = sp.getFloat("pen_opacity", 1f)
         hiddenTips = sp.getStringSet("hidden_tips", emptySet())!!.toSet()
         updateCheck = sp.getBoolean("update_check", true)
+        continueHidden152 = sp.getStringSet("continue_hidden152", null)?.toSet() ?: emptySet()
         scanPaper = "FIT"
         scanOrientation = "AUTO"
         scanMargin = sp.getFloat("scan_margin", 24f)
@@ -205,6 +206,8 @@ object Prefs {
         )
         recents = (listOf(updated) + recents.filterNot { it in matching }).take(30)
         storeRecents()
+        // 1.5.2: a document removed from "Continue reading" comes back there once it is opened again
+        if (continueHidden152.isNotEmpty()) hideContinue152(continueHidden152 - doc.uri - matching.map { it.uri }.toSet())
     }
 
     @Synchronized
@@ -618,6 +621,19 @@ object Prefs {
     /** 1.5.1: page count beside the position, for the "Nastavi čitati" card (0 = not known) */
     fun pageCount151(uri: String): Int = sp.getInt("pages_" + uri.hashCode(), 0)
     fun setPageCount151(uri: String, n: Int) { if (pageCount151(uri) != n) sp.edit().putInt("pages_" + uri.hashCode(), n).apply() }
+
+    /** 1.5.2: documents taken off "Continue reading" (their file, Recents entry and page stay as they are) */
+    var continueHidden152 by mutableStateOf<Set<String>>(emptySet()); private set
+    @Synchronized
+    fun hideContinue152(uris: Set<String>) {
+        continueHidden152 = uris.filter { u -> recents.any { it.uri == u } }.toSet()
+        sp.edit().putStringSet("continue_hidden152", continueHidden152).apply()
+    }
+    fun continueReading152(): List<RecentDoc> = recents.filter { pageCount151(it.uri) > 1 && it.uri !in continueHidden152 }
+
+    /** 1.5.2: the page (1-based) that was being read before the last "Go to page" jump; 0 = none */
+    fun lastRead152(uri: String): Int = sp.getInt("lastread_" + uri.hashCode(), 0)
+    fun setLastRead152(uri: String, page: Int) { sp.edit().putInt("lastread_" + uri.hashCode(), page).apply() }
 
     private fun storeRecents() {
         val arr = JSONArray()

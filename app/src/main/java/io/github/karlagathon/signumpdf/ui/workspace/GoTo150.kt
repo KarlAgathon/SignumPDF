@@ -60,76 +60,136 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import io.github.karlagathon.signumpdf.R
+import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.text.TextRange
+import androidx.compose.ui.text.input.TextFieldValue
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.material.icons.outlined.Close
+import androidx.compose.material.icons.outlined.History
+import androidx.compose.foundation.layout.statusBars
+import androidx.compose.ui.platform.LocalConfiguration
+import io.github.karlagathon.signumpdf.ui.theme.Champagne
+import io.github.karlagathon.signumpdf.ui.theme.champagne
+import androidx.compose.foundation.horizontalScroll
 
-private val G150 = Color(0xFFD4AF37)
-private val T150 = Color(0xFF1E1E1E)
+private val G150 = Champagne.Soft
+private val T150 = Champagne.Card
 private val Gr150 = Color(0xFF9A9A9A)
 
 /** Pure (tested): the page a typed text and a step lead to, kept inside 1..total; null when the text is not a page. */
 internal object GoTo150 {
     fun parse(text: String, total: Int): Int? = text.toIntOrNull()?.takeIf { total > 0 && it in 1..total }
     fun step(page: Int, by: Int, total: Int): Int = (page + by).coerceIn(1, total.coerceAtLeast(1))
+    /** 1.5.2: what may stand in the field after typing — digits only; an EMPTY field stays empty */
+    fun clean(text: String): String = text.filter { it in '0'..'9' }.take(6)
+    /** 1.5.2: the "last read" page is offered only when it is a real page of this document and not the one shown now */
+    fun lastRead(stored: Int, current: Int, total: Int): Int? = stored.takeIf { it in 1..total && it != current }
 }
 
 /**
- * 1.5.0 (owner 21.12.2026, mockup "Idi na stranicu"): a bottom sheet — where you are now, a big page number with the
- * target page shown beside it, −10 / −1 / +1 / +10, a thick gold slider with the page number, First / Last /
- * Page overview / Bookmarks and one gold "Go to page N".
+ * 1.5.0 (mockup "Idi na stranicu"), 1.5.2 (owner 22.12.2026: "the first digit always stays, I can't delete the
+ * number"): the field holds exactly what was typed. Before, an empty field was filled again with the last page.
+ * A tap on the number selects it whole, an empty field shows the current page only as a shadow and the button waits.
+ * On a phone lying flat the number, the page picture, −1 / +1 and the gold button are one row above the keyboard.
  */
 @Composable
 internal fun GoToSheet150(
     current: Int, total: Int, thumb: @Composable (Int, Modifier) -> Unit,
-    onGo: (Int) -> Unit, onOverview: () -> Unit, onBookmarks: () -> Unit, onDismiss: () -> Unit,
+    onGo: (Int) -> Unit, onOverview: (() -> Unit)?, onBookmarks: (() -> Unit)?, lastRead: Int? = null, onDismiss: () -> Unit,
 ) {
     var target by remember { mutableStateOf(current.coerceIn(1, total.coerceAtLeast(1))) }
-    var text by remember { mutableStateOf("") }
-    val typed = text.isNotEmpty()
-    val valid = !typed || GoTo150.parse(text, total) != null
-    fun set(p: Int) { target = p.coerceIn(1, total.coerceAtLeast(1)); text = "" }
+    var field by remember { mutableStateOf(TextFieldValue(current.coerceIn(1, total.coerceAtLeast(1)).toString())) }
+    var focused by remember { mutableStateOf(false) }
+    val valid = GoTo150.parse(field.text, total) != null
+    val wrong = field.text.isNotEmpty() && !valid
+    fun set(p: Int) {
+        target = p.coerceIn(1, total.coerceAtLeast(1))
+        val t = target.toString()
+        field = TextFieldValue(t, TextRange(t.length))
+    }
+    // the tap that gives focus also places the cursor; the whole number is selected right after it
+    LaunchedEffect(focused) {
+        if (focused) { kotlinx.coroutines.delay(60); field = field.copy(selection = TextRange(0, field.text.length)) }
+    }
+    val flat = LocalConfiguration.current.orientation == android.content.res.Configuration.ORIENTATION_LANDSCAPE
+
+    @Composable fun numberField(m: Modifier) {
+        Column(m) {
+            Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(T150)
+                .border(2.dp, if (wrong) Color(0xFFE5484D) else G150, RoundedCornerShape(18.dp)).padding(horizontal = 16.dp, vertical = if (flat) 4.dp else 10.dp),
+                verticalAlignment = Alignment.CenterVertically) {
+                val style = TextStyle(color = Color.White, fontSize = if (flat) 32.sp else 40.sp, fontWeight = FontWeight.Bold)
+                Box(Modifier.weight(1f), contentAlignment = Alignment.CenterStart) {
+                    if (field.text.isEmpty()) Text(current.toString(), style = style.copy(color = Color(0xFF55555A)), maxLines = 1,
+                        modifier = Modifier.testTag("goto_shadow152"))
+                    BasicTextField(field, { v ->
+                        val t = GoTo150.clean(v.text)
+                        field = if (t == v.text) v else TextFieldValue(t, TextRange(t.length))
+                        GoTo150.parse(t, total)?.let { target = it }
+                    }, Modifier.fillMaxWidth().onFocusChanged { focused = it.isFocused }.testTag("goto_number"), singleLine = true,
+                        cursorBrush = SolidColor(G150), textStyle = style,
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Go),
+                        keyboardActions = KeyboardActions(onGo = { if (valid) onGo(target) }))
+                }
+                Text("/ $total", color = Gr150, fontSize = if (flat) 18.sp else 22.sp, maxLines = 1)
+            }
+            if (wrong) Text("1–$total", color = Color(0xFFE5484D), fontSize = 14.sp, modifier = Modifier.padding(top = 4.dp))
+        }
+    }
+    @Composable fun preview(w: Int, h: Int) {
+        Box(Modifier.width(w.dp).heightIn(min = h.dp, max = (h * 3 / 2).dp).clip(RoundedCornerShape(10.dp)).background(Color.White)
+            .border(2.dp, G150, RoundedCornerShape(10.dp)).testTag("goto_preview150"), contentAlignment = Alignment.Center) {
+            thumb(target - 1, Modifier.fillMaxWidth())
+        }
+    }
+    @Composable fun step(by: Int, m: Modifier) {
+        Box(m.heightIn(min = 54.dp).clip(RoundedCornerShape(16.dp)).background(T150).border(1.dp, Champagne.Edge, RoundedCornerShape(16.dp))
+            .clickable(role = Role.Button) { set(GoTo150.step(target, by, total)) }.testTag("goto_step$by"), contentAlignment = Alignment.Center) {
+            Text(if (by > 0) "+$by" else "−${-by}", color = G150, fontSize = 20.sp, fontWeight = FontWeight.Bold, maxLines = 1)
+        }
+    }
+    @Composable fun go(m: Modifier) {
+        Box(m.heightIn(min = 56.dp).clip(RoundedCornerShape(28.dp)).champagne(valid, Color(0xFF242428))
+            .clickable(enabled = valid, role = Role.Button) { onGo(target) }.padding(horizontal = 12.dp).testTag("goto_go150"), contentAlignment = Alignment.Center) {
+            Text(if (valid) stringResource(R.string.d150_goto_go, target) else stringResource(R.string.go_to_page),
+                color = if (valid) Champagne.Ink else Color(0xFF7A7A7F), fontSize = if (flat) 17.sp else 19.sp, fontWeight = FontWeight.Bold,
+                textAlign = TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis)
+        }
+    }
+
     Dialog(onDismiss, DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
         Box(Modifier.fillMaxSize().background(Color(0x99000000))
             .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null, onClick = onDismiss).testTag("goto_sheet150")) {
-            Column(Modifier.align(Alignment.BottomCenter).fillMaxWidth()
-                .clip(RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)).background(Color(0xFF121212))
+            Column(Modifier.align(Alignment.BottomCenter).fillMaxWidth().windowInsetsPadding(WindowInsets.statusBars)
+                .clip(RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)).background(Color(0xFF101012))
                 .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) {}
                 .windowInsetsPadding(WindowInsets.navigationBars).windowInsetsPadding(WindowInsets.ime)
-                .verticalScroll(rememberScrollState()).padding(horizontal = 18.dp, vertical = 10.dp)) {
-                Box(Modifier.align(Alignment.CenterHorizontally).size(56.dp, 5.dp).clip(RoundedCornerShape(3.dp)).background(Color(0xFF5A5A5A)))
-                Spacer(Modifier.height(12.dp))
-                Text(stringResource(R.string.go_to_page), color = Color.White, fontSize = 24.sp, fontWeight = FontWeight.Bold)
-                Text(stringResource(R.string.d150_goto_now, current, total), color = Gr150, fontSize = 16.sp, modifier = Modifier.padding(bottom = 12.dp))
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Column(Modifier.weight(1f)) {
-                        Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(T150)
-                            .border(2.dp, if (valid) G150 else Color(0xFFE5484D), RoundedCornerShape(18.dp)).padding(horizontal = 16.dp, vertical = 10.dp),
-                            verticalAlignment = Alignment.CenterVertically) {
-                            BasicTextField(if (typed) text else target.toString(), { v ->
-                                text = v.filter { it.isDigit() }.take(6)
-                                GoTo150.parse(text, total)?.let { target = it }
-                            }, Modifier.weight(1f).testTag("goto_number"), singleLine = true, cursorBrush = SolidColor(G150),
-                                textStyle = TextStyle(color = Color.White, fontSize = 40.sp, fontWeight = FontWeight.Bold),
-                                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Go),
-                                keyboardActions = KeyboardActions(onGo = { if (valid) onGo(target) }))
-                            Text("/ $total", color = Gr150, fontSize = 22.sp, maxLines = 1)
-                        }
-                        if (!valid) Text("1–$total", color = Color(0xFFE5484D), fontSize = 14.sp, modifier = Modifier.padding(top = 4.dp))
+                .verticalScroll(rememberScrollState()).padding(horizontal = 18.dp, vertical = 8.dp)) {
+                if (flat) {
+                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                        Text(stringResource(R.string.go_to_page), color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.Bold, maxLines = 1)
+                        Text(stringResource(R.string.d150_goto_now, current, total), color = Gr150, fontSize = 14.sp, maxLines = 1,
+                            overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f).padding(horizontal = 14.dp))
+                        Box(Modifier.size(44.dp).clip(RoundedCornerShape(22.dp)).clickable(role = Role.Button, onClick = onDismiss).testTag("goto_close152"),
+                            contentAlignment = Alignment.Center) { Icon(Icons.Outlined.Close, stringResource(R.string.close), tint = Color.White) }
                     }
-                    Spacer(Modifier.width(14.dp))
-                    Box(Modifier.width(86.dp).heightIn(min = 110.dp).clip(RoundedCornerShape(10.dp)).background(Color.White)
-                        .border(2.dp, G150, RoundedCornerShape(10.dp)).testTag("goto_preview150"), contentAlignment = Alignment.Center) {
-                        thumb(target - 1, Modifier.fillMaxWidth())
+                    Row(Modifier.fillMaxWidth().testTag("goto_flat152"), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        numberField(Modifier.weight(1.3f)); preview(52, 60); step(-1, Modifier.width(60.dp)); step(1, Modifier.width(60.dp)); go(Modifier.weight(1f))
+                    }
+                } else {
+                    Box(Modifier.align(Alignment.CenterHorizontally).size(56.dp, 5.dp).clip(RoundedCornerShape(3.dp)).background(Color(0xFF5A5A5A)))
+                    Spacer(Modifier.height(12.dp))
+                    Text(stringResource(R.string.go_to_page), color = Color.White, fontSize = 24.sp, fontWeight = FontWeight.Bold)
+                    Text(stringResource(R.string.d150_goto_now, current, total), color = Gr150, fontSize = 16.sp, modifier = Modifier.padding(bottom = 12.dp))
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        numberField(Modifier.weight(1f)); Spacer(Modifier.width(14.dp)); preview(86, 110)
                     }
                 }
                 Row(Modifier.fillMaxWidth().padding(top = 14.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    listOf(-10, -1, 1, 10).forEach { by ->
-                        Box(Modifier.weight(1f).heightIn(min = 54.dp).clip(RoundedCornerShape(14.dp)).background(T150)
-                            .clickable(role = Role.Button) { set(GoTo150.step(target, by, total)) }.testTag("goto_step$by"), contentAlignment = Alignment.Center) {
-                            Text(if (by > 0) "+$by" else "−${-by}", color = G150, fontSize = 20.sp, fontWeight = FontWeight.Bold)
-                        }
-                    }
+                    (if (flat) listOf(-10, 10) else listOf(-10, -1, 1, 10)).forEach { by -> step(by, Modifier.weight(1f)) }
                 }
                 if (total > 1) {
-                    Box(Modifier.fillMaxWidth().padding(top = 16.dp)) {
+                    Box(Modifier.fillMaxWidth().padding(top = 12.dp)) {
                         Slider(target.toFloat(), { set(it.toInt()) }, valueRange = 1f..total.toFloat(),
                             colors = SliderDefaults.colors(thumbColor = G150, activeTrackColor = G150, inactiveTrackColor = Color(0xFF3A3A3A),
                                 activeTickColor = Color.Transparent, inactiveTickColor = Color.Transparent),
@@ -140,26 +200,26 @@ internal fun GoToSheet150(
                         Text("$total", color = Gr150, fontSize = 13.sp)
                     }
                 }
-                Row(Modifier.fillMaxWidth().padding(top = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    @Composable fun quick(icon: ImageVector, label: Int, tag: String, run: () -> Unit) {
-                        Column(Modifier.weight(1f).clip(RoundedCornerShape(14.dp)).background(T150).clickable(role = Role.Button, onClick = run)
-                            .heightIn(min = 72.dp).padding(6.dp).testTag(tag), horizontalAlignment = Alignment.CenterHorizontally,
+                Row(Modifier.fillMaxWidth().padding(top = 12.dp).horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    @Composable fun quick(icon: ImageVector, label: String, tag: String, run: () -> Unit) {
+                        Column(Modifier.width(84.dp).clip(RoundedCornerShape(16.dp)).background(T150).border(1.dp, Champagne.Edge, RoundedCornerShape(16.dp))
+                            .clickable(role = Role.Button, onClick = run)
+                            .heightIn(min = 76.dp).padding(6.dp).testTag(tag), horizontalAlignment = Alignment.CenterHorizontally,
                             verticalArrangement = Arrangement.Center) {
                             Icon(icon, null, tint = G150, modifier = Modifier.size(26.dp))
-                            Text(stringResource(label), color = Color.White, fontSize = 13.sp, maxLines = 2, textAlign = TextAlign.Center,
+                            Text(label, color = Color.White, fontSize = 13.sp, maxLines = 2, textAlign = TextAlign.Center,
                                 overflow = TextOverflow.Ellipsis)
                         }
                     }
-                    quick(Icons.Outlined.FirstPage, R.string.g145_first, "goto_first") { onGo(1) }
-                    quick(Icons.Outlined.LastPage, R.string.g145_last, "goto_last") { onGo(total) }
-                    quick(Icons.Outlined.GridView, R.string.page_thumbs, "goto_overview150", onOverview)
-                    quick(Icons.Outlined.Bookmarks, R.string.outline, "goto_bookmarks150", onBookmarks)
+                    // 1.5.2: back to the page that was being read before the last jump (stored per document)
+                    val last = lastRead?.let { GoTo150.lastRead(it, current, total) }
+                    if (last != null) quick(Icons.Outlined.History, stringResource(R.string.d152_last_read, last), "goto_last_read152") { onGo(last) }
+                    quick(Icons.Outlined.FirstPage, stringResource(R.string.g145_first), "goto_first") { onGo(1) }
+                    quick(Icons.Outlined.LastPage, stringResource(R.string.g145_last), "goto_last") { onGo(total) }
+                    if (onOverview != null) quick(Icons.Outlined.GridView, stringResource(R.string.page_thumbs), "goto_overview150", onOverview)
+                    if (onBookmarks != null) quick(Icons.Outlined.Bookmarks, stringResource(R.string.outline), "goto_bookmarks150", onBookmarks)
                 }
-                Box(Modifier.fillMaxWidth().padding(top = 14.dp, bottom = 6.dp).heightIn(min = 60.dp).clip(RoundedCornerShape(18.dp))
-                    .background(if (valid) G150 else Color(0xFF3A3A3A)).clickable(enabled = valid, role = Role.Button) { onGo(target) }
-                    .testTag("goto_go150"), contentAlignment = Alignment.Center) {
-                    Text(stringResource(R.string.d150_goto_go, target), color = if (valid) Color.Black else Gr150, fontSize = 19.sp, fontWeight = FontWeight.Bold)
-                }
+                if (!flat) go(Modifier.fillMaxWidth().padding(top = 14.dp, bottom = 6.dp))
             }
         }
     }

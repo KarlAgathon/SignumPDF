@@ -416,7 +416,10 @@ fun ReaderScreen(sessionId: String) {
             onNight = { tone = if (tone == ReaderTone.NIGHT) ReaderTone.ORIGINAL else ReaderTone.NIGHT; ReaderPrefs.setTone(tone) })
         if (goto151) io.github.karlagathon.signumpdf.ui.workspace.GoToSheet150(page + 1, count, thumb = { i, m ->
             s.geoms.getOrNull(i)?.let { g -> ReaderPage(renderer, i, g, m.aspectRatio((g.width / g.height.coerceAtLeast(1f)).coerceIn(.3f, 3f)), null) }
-        }, onGo = { goto151 = false; jump151 = it - 1 }, onOverview = { goto151 = false }, onBookmarks = { goto151 = false },
+        }, onGo = { p -> s.sourceUri?.let { u -> io.github.karlagathon.signumpdf.data.Prefs.setLastRead152(u.toString(), page + 1) }; goto151 = false; jump151 = p - 1 },
+            // the reader has no overview or bookmark list of its own: those tiles are not shown here (before, they only closed the sheet)
+            onOverview = null, onBookmarks = null,
+            lastRead = s.sourceUri?.let { u -> io.github.karlagathon.signumpdf.data.Prefs.lastRead152(u.toString()) },
             onDismiss = { goto151 = false })
     }
 }

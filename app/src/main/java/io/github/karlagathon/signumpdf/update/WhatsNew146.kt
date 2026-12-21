@@ -1,5 +1,7 @@
 package io.github.karlagathon.signumpdf.update
 
+import io.github.karlagathon.signumpdf.ui.theme.choice152
+import io.github.karlagathon.signumpdf.ui.theme.Champagne
 import android.content.Context
 import android.graphics.Canvas
 import android.graphics.Paint
@@ -58,7 +60,8 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.File
 
-private val GoldW = Color(0xFFD4AF37)
+/** 1.5.2: champagne on dark, its deep variant on the light theme (readable text) */
+private val GoldW: Color @androidx.compose.runtime.Composable get() = io.github.karlagathon.signumpdf.ui.theme.LocalSignum.current.homeIcon
 
 /** 1.4.6 item 12: one change for the export — tag, short title, and the longer explanation when the manifest has it */
 internal data class Change146(val tag: NoteTag?, val title: String, val detail: String)
@@ -138,9 +141,9 @@ private fun ExportDialog146(info: UpdateInfo, lang: String, onClose: () -> Unit)
         Row(Modifier.fillMaxWidth().padding(top = 12.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             listOf(true to R.string.w146_pdf, false to R.string.w146_txt).forEach { (isPdf, label) ->
                 val on = pdf == isPdf
-                Column(Modifier.weight(1f).clip(RoundedCornerShape(18.dp)).background(if (on) GoldW else c.surface2).clickable { pdf = isPdf }.padding(14.dp)
+                Column(Modifier.weight(1f).clip(RoundedCornerShape(18.dp)).choice152(on, RoundedCornerShape(18.dp), c.surface2, c.separator).clickable { pdf = isPdf }.padding(14.dp)
                     .testTag(if (isPdf) "w146_pdf" else "w146_txt")) {
-                    Text(stringResource(label), color = if (on) Color(0xFF141414) else c.text, fontWeight = FontWeight.SemiBold, fontSize = 15.sp)
+                    Text(stringResource(label), color = if (on) Champagne.Soft else c.text, fontWeight = FontWeight.SemiBold, fontSize = 15.sp)
                 }
             }
         }

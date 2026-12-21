@@ -90,7 +90,7 @@ import io.github.karlagathon.signumpdf.ui.theme.LocalSignum
  * Back closes the list, then the row. Only one menu is ever open.
  */
 
-private val Gold144 = Color(0xFFD4AF37)
+private val Gold144 = Color(0xFFE2C98F)
 private val GoldLight144 = Color(0xFFE2C98F)
 private val Panel144 = Color(0xFF17171A)
 private val Disabled144 = Color(0xFF66666B)

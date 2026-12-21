@@ -827,7 +827,7 @@
     <string name="lock_face">Riconoscimento del volto</string>
     <string name="lock_face_sub">Sblocca con il tuo volto (come configurato su questo telefono)</string>
     <string name="lock_pin">Codice PIN</string>
-    <string name="lock_pin_sub">Crea un PIN di 4 cifre</string>
+    <string name="lock_pin_sub">Crea un PIN lungo quanto vuoi (almeno 4 cifre)</string>
     <string name="lock_none">Nessuno</string>
     <string name="lock_none_sub">Continua senza protezione</string>
     <string name="lock_not_enrolled">Non configurato su questo telefono: aggiungilo prima nelle impostazioni di Android</string>
@@ -836,7 +836,7 @@
     <string name="lock_bio_note">Impronta e volto usano la finestra di sblocco di Android; quale compare lo decide il telefono, non Signum.</string>
     <string name="lock_continue">Continua</string>
     <string name="lock_change_pin">Cambia PIN</string>
-    <string name="lock_pin_new">Inserisci un nuovo PIN di 4 cifre</string>
+    <string name="lock_pin_new">Inserisci un nuovo PIN</string>
     <string name="lock_pin_repeat">Ripeti il PIN</string>
     <string name="lock_pin_mismatch">I PIN non corrispondono. Ricomincia.</string>
     <string name="lock_on_done">Il blocco app è attivo</string>
@@ -2457,4 +2457,22 @@
     <string name="d151_page_of">pag. %1$d di %2$d</string>
     <string name="d151_editing">Modifica</string>
     <string name="d151_export_notes">Esporta note</string>
+    <string name="d152_remove_from">Rimuovi da Continua a leggere</string>
+    <string name="d152_opens_page">Apre la pagina %1$d</string>
+    <string name="d152_stays">Il documento resta sul telefono</string>
+    <string name="d152_stay_many">I documenti restano sul telefono</string>
+    <string name="d152_remove_all">Rimuovi tutti</string>
+    <string name="d152_remove_picked">Rimuovi selezionati (%1$d)</string>
+    <string name="d152_removed">Rimosso da Continua a leggere</string>
+    <string name="d152_put_back">Annulla</string>
+    <string name="d152_last_read">Ultima letta: %1$d</string>
+    <string name="d152_back_to_start">Ripristina</string>
+    <string name="d152_more_options">Altre opzioni</string>
+    <string name="d152_mirror">Specchia</string>
+    <string name="d152_pin_hint">Almeno 4 cifre. Un PIN più lungo è più sicuro. Conferma con ✓.</string>
+    <string name="d152_pin_ok">Conferma PIN</string>
+    <string name="d152_pages">Pagine: %1$d</string>
+    <string name="d152_finger">Togli il dito dal foglio</string>
+    <string name="d152_shadow">C’è un’ombra sul foglio</string>
+    <string name="d152_mrz">Mostra le due righe in basso (&lt;&lt;&lt;)</string>
 </resources>

@@ -1,5 +1,6 @@
 package io.github.karlagathon.signumpdf.ui.components
 
+import io.github.karlagathon.signumpdf.ui.theme.Champagne
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -59,7 +60,7 @@ object DragOrder149 {
 
 class DragRow149(val id: String, val label: String, val icon: ImageVector?, val on: Boolean, val locked: Boolean = false)
 
-private val Gold = Color(0xFFD4AF37)
+private val Gold = Color(0xFFE2C98F)
 
 /**
  * 1.4.9 item 9 (owner 21.12.2026: "hold the dots and drag up/down — not arrows; a small switch to turn off"):
@@ -119,12 +120,13 @@ fun DragList149(rows: List<DragRow149>, onMove: (Int, Int) -> Unit, onToggle: (S
                 Text(r.label, color = if (r.on) text else muted, fontSize = 18.sp, fontWeight = FontWeight.Medium, maxLines = 1,
                     overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f).padding(start = 14.dp))
                 // switch
-                Box(Modifier.padding(end = 14.dp).size(width = 56.dp, height = 32.dp).clip(RoundedCornerShape(16.dp))
-                    .background(if (r.on) Gold else Color(0xFF3C3C3E))
+                Box(Modifier.padding(end = 14.dp).size(width = 50.dp, height = 28.dp).clip(RoundedCornerShape(14.dp))
+                    .background(if (r.on) Color(0xFF3A3324) else Color(0xFF242427))
+                    .border(1.dp, if (r.on) Champagne.Line else Color(0xFF4A4A4F), RoundedCornerShape(14.dp))
                     .clickable(enabled = !r.locked, role = Role.Switch) { onToggle(r.id) }
                     .semantics { stateDescription = if (r.on) "on" else "off" }.testTag("${tagPrefix}_on_${r.id}")) {
-                    Box(Modifier.align(if (r.on) Alignment.CenterEnd else Alignment.CenterStart).padding(4.dp).size(24.dp).clip(CircleShape)
-                        .background(if (r.on) Color(0xFF141414) else Color(0xFFAAAAAA)))
+                    Box(Modifier.align(if (r.on) Alignment.CenterEnd else Alignment.CenterStart).padding(3.dp).size(22.dp).clip(CircleShape)
+                        .background(if (r.on) Gold else Color(0xFF8A8A8F)))
                 }
             }
         }

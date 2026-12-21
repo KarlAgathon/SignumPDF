@@ -133,7 +133,7 @@ fun SignumTopBar(
                 }
             } else Spacer(Modifier.width(12.dp))
             if (dirty) androidx.compose.foundation.layout.Box(Modifier.padding(start = 4.dp).size(9.dp)
-                .background(androidx.compose.ui.graphics.Color(0xFFD4AF37), androidx.compose.foundation.shape.CircleShape)
+                .background(androidx.compose.ui.graphics.Color(0xFFE2C98F), androidx.compose.foundation.shape.CircleShape)
                 .testTag("dirty_dot144"))
             Text(
                 title, color = c.text, style = MaterialTheme.typography.titleMedium, maxLines = 1,
@@ -166,7 +166,7 @@ fun Modifier.goldTopLine(inset: androidx.compose.ui.unit.Dp = 22.dp, thickness: 
             size = androidx.compose.ui.geometry.Size(size.width - 2 * i, thickness.toPx()))
     }
 
-val GoldGradient = androidx.compose.ui.graphics.Brush.horizontalGradient(listOf(Color(0xFFC7AA72), Color(0xFFE8D3A3)))
+val GoldGradient = io.github.karlagathon.signumpdf.ui.theme.Champagne.Fill // 1.5.2: one gold for every main button
 
 @Composable
 fun Wordmark(modifier: Modifier = Modifier, showVersion: Boolean = false) {
@@ -401,7 +401,7 @@ data class MenuEntry(val label: String, val icon: ImageVector? = null, val tint:
 object MenuIcons {
     private val map: Map<String, Pair<ImageVector, Color>> by lazy {
         val a = io.github.karlagathon.signumpdf.ui.App
-        val gold = Color(0xFFD4AF37); val blue = Color(0xFF3B82F6); val green = Color(0xFF22A06B); val red = Color(0xFFE5484D)
+        val gold = Color(0xFFE2C98F); val blue = Color(0xFF3B82F6); val green = Color(0xFF22A06B); val red = Color(0xFFE5484D)
         val purple = Color(0xFFA855F7); val orange = Color(0xFFF97316); val gray = Color(0xFF9CA3AF)
         listOf(
             R.string.t_open to (Icons.Outlined.FileOpen to gold), R.string.t_sign to (Icons.Outlined.Draw to blue),
@@ -415,7 +415,7 @@ object MenuIcons {
             R.string.set_default to (Icons.Outlined.CheckCircle to green), R.string.use to (Icons.Outlined.TouchApp to gold),
         ).associate { (res, v) -> runCatching { a.str(res) }.getOrDefault("#$res") to v }
     }
-    fun of(e: MenuEntry): Pair<ImageVector, Color>? = e.icon?.let { it to (e.tint ?: Color(0xFFD4AF37)) } ?: map[e.label]
+    fun of(e: MenuEntry): Pair<ImageVector, Color>? = e.icon?.let { it to (e.tint ?: Color(0xFFE2C98F)) } ?: map[e.label]
 }
 
 @Composable
@@ -584,23 +584,29 @@ fun SignumDialog(
  * is known (never an invented percentage), the action in words and Cancel. Short waits (< 0.4 s) show nothing.
  */
 @Composable
-fun ProgressDialog(text: String, fraction: Float?, onCancel: (() -> Unit)?, subject: String? = null) {
+fun ProgressDialog(text: String, fraction: Float?, onCancel: (() -> Unit)?, subject: String? = null,
+                   pages: Int? = null, first: android.graphics.Bitmap? = null) {
     var shown by remember { mutableStateOf(false) }
     LaunchedEffect(Unit) { kotlinx.coroutines.delay(400); shown = true }
     if (!shown) return
-    val gold = Color(0xFFD4AF37)
+    val gold = Color(0xFFE2C98F)
     androidx.compose.ui.window.Dialog(onDismissRequest = { onCancel?.invoke() },
         properties = androidx.compose.ui.window.DialogProperties(dismissOnClickOutside = false, usePlatformDefaultWidth = false)) {
         Column(Modifier.padding(horizontal = 28.dp).fillMaxWidth().clip(RoundedCornerShape(26.dp)).background(Color(0xFF141414))
             .border(1.dp, Color(0xFF4A4020), RoundedCornerShape(26.dp)).padding(22.dp).testTag("busy_card151"),
             horizontalAlignment = Alignment.CenterHorizontally) {
             if (subject != null) {
-                Box(Modifier.size(64.dp, 80.dp).clip(RoundedCornerShape(8.dp)).background(Color(0xFF262626)), contentAlignment = Alignment.Center) {
-                    Icon(Icons.Outlined.Description, null, tint = gold, modifier = Modifier.size(36.dp))
+                Box(Modifier.size(84.dp, 112.dp).clip(RoundedCornerShape(8.dp)).background(Color(0xFF262626)).border(1.dp, Color(0xFF4A4020), RoundedCornerShape(8.dp)),
+                    contentAlignment = Alignment.Center) {
+                    if (first != null) androidx.compose.foundation.Image(first.asImageBitmap(), null,
+                        Modifier.fillMaxWidth().testTag("busy_first152"), contentScale = androidx.compose.ui.layout.ContentScale.FillWidth)
+                    else Icon(Icons.Outlined.Description, null, tint = gold, modifier = Modifier.size(36.dp))
                 }
                 Spacer(Modifier.size(12.dp))
                 Text(subject, color = Color.White, fontSize = 17.sp, fontWeight = FontWeight.SemiBold, maxLines = 2,
                     overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center)
+                if (pages != null) Text(stringResource(R.string.d152_pages, pages), color = Color(0xFFA0A0A0), fontSize = 14.sp,
+                    modifier = Modifier.padding(top = 4.dp).testTag("busy_pages152"))
                 Spacer(Modifier.size(16.dp))
             }
             if (fraction != null) LinearProgressIndicator(progress = { fraction.coerceIn(0f, 1f) }, modifier = Modifier.fillMaxWidth().height(6.dp).clip(RoundedCornerShape(3.dp)),
@@ -736,13 +742,13 @@ fun BackgroundPill(b: io.github.karlagathon.signumpdf.ui.Busy) {
             properties = androidx.compose.ui.window.PopupProperties(focusable = false)) {
             Box(Modifier.size(56.dp)) {
                 Box(Modifier.size(52.dp).clip(RoundedCornerShape(16.dp)).background(androidx.compose.ui.graphics.Color(0xFF16140F))
-                    .border(1.5.dp, androidx.compose.ui.graphics.Color(0xFFD4AF37), RoundedCornerShape(16.dp))
+                    .border(1.5.dp, androidx.compose.ui.graphics.Color(0xFFE2C98F), RoundedCornerShape(16.dp))
                     .clickable { io.github.karlagathon.signumpdf.ui.App.backgroundHidden = false }.testTag("bg_restore"),
                     contentAlignment = Alignment.Center) {
-                    Icon(androidx.compose.material.icons.Icons.Outlined.DocumentScanner, b.text, tint = androidx.compose.ui.graphics.Color(0xFFD4AF37),
+                    Icon(androidx.compose.material.icons.Icons.Outlined.DocumentScanner, b.text, tint = androidx.compose.ui.graphics.Color(0xFFE2C98F),
                         modifier = Modifier.size(28.dp))
                 }
-                Box(Modifier.align(Alignment.TopEnd).size(16.dp).clip(CircleShape).background(androidx.compose.ui.graphics.Color(0xFFD4AF37))
+                Box(Modifier.align(Alignment.TopEnd).size(16.dp).clip(CircleShape).background(androidx.compose.ui.graphics.Color(0xFFE2C98F))
                     .border(2.dp, androidx.compose.ui.graphics.Color.Black, CircleShape).testTag("bg_dot151"))
             }
         }

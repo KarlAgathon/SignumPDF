@@ -827,7 +827,7 @@
     <string name="lock_face">Разпознаване на лице</string>
     <string name="lock_face_sub">Отключване с лице (както е настроено на този телефон)</string>
     <string name="lock_pin">ПИН код</string>
-    <string name="lock_pin_sub">Създаване на 4-цифрен ПИН</string>
+    <string name="lock_pin_sub">Създайте ПИН с желана дължина (поне 4 цифри)</string>
     <string name="lock_none">Без</string>
     <string name="lock_none_sub">Продължаване без защита</string>
     <string name="lock_not_enrolled">Не е настроено на този телефон – първо го добавете в настройките на Android</string>
@@ -836,7 +836,7 @@
     <string name="lock_bio_note">Пръстовият отпечатък и лицето използват прозореца за отключване на Android; кое се показва, решава телефонът, а не Signum.</string>
     <string name="lock_continue">Продължаване</string>
     <string name="lock_change_pin">Смяна на ПИН</string>
-    <string name="lock_pin_new">Въведете нов 4-цифрен ПИН</string>
+    <string name="lock_pin_new">Въведете нов ПИН</string>
     <string name="lock_pin_repeat">Повторете ПИН</string>
     <string name="lock_pin_mismatch">ПИН кодовете не съвпаднаха. Започнете отначало.</string>
     <string name="lock_on_done">Заключването на приложението е включено</string>
@@ -2455,4 +2455,22 @@
     <string name="d151_page_of">стр. %1$d от %2$d</string>
     <string name="d151_editing">Редактиране</string>
     <string name="d151_export_notes">Експортирай бележките</string>
+    <string name="d152_remove_from">Премахване от „Продължи четенето“</string>
+    <string name="d152_opens_page">Отваря страница %1$d</string>
+    <string name="d152_stays">Документът остава на телефона</string>
+    <string name="d152_stay_many">Документите остават на телефона</string>
+    <string name="d152_remove_all">Премахни всички</string>
+    <string name="d152_remove_picked">Премахни избраните (%1$d)</string>
+    <string name="d152_removed">Премахнато от „Продължи четенето“</string>
+    <string name="d152_put_back">Върни</string>
+    <string name="d152_last_read">Последно четено: %1$d</string>
+    <string name="d152_back_to_start">Върни началното</string>
+    <string name="d152_more_options">Още опции</string>
+    <string name="d152_mirror">Огледално</string>
+    <string name="d152_pin_hint">Поне 4 цифри. По-дългият ПИН е по-сигурен. Потвърдете с ✓.</string>
+    <string name="d152_pin_ok">Потвърди ПИН</string>
+    <string name="d152_pages">Страници: %1$d</string>
+    <string name="d152_finger">Махнете пръста от листа</string>
+    <string name="d152_shadow">Върху листа пада сянка</string>
+    <string name="d152_mrz">Покажете двата долни реда (&lt;&lt;&lt;)</string>
 </resources>

@@ -87,5 +87,5 @@ internal fun collapsed(v: TextFieldValue): TextFieldValue =
 
 /** 1.4.10: the selection is always drawn clearly blue over the text, with gold handles */
 internal val SelectionColors149 = androidx.compose.foundation.text.selection.TextSelectionColors(
-    handleColor = androidx.compose.ui.graphics.Color(0xFFD4AF37),
+    handleColor = androidx.compose.ui.graphics.Color(0xFFE2C98F),
     backgroundColor = androidx.compose.ui.graphics.Color(0x804A90E2))

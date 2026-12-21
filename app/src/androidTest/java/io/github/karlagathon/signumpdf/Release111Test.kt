@@ -514,11 +514,11 @@ class Release111Test {
         rule.waitUntil(10_000) { rule.onAllNodesWithTag("lock_screen").fetchSemanticsNodes().isNotEmpty() }
         // nothing of the app is composed while locked
         assertTrue(rule.onAllNodesWithTag("premium_line").fetchSemanticsNodes().isEmpty())
-        listOf("0", "0", "0", "0").forEach { rule.onNodeWithTag("pin_$it").performClick() }
+        listOf("0", "0", "0", "0", "ok").forEach { rule.onNodeWithTag("pin_$it").performClick() }
         rule.waitUntil(5_000) { rule.onAllNodesWithText("Wrong PIN", substring = true).fetchSemanticsNodes().isNotEmpty() }
         assertTrue(App.locked)
         shot("46_lock_wrong_pin")
-        listOf("1", "2", "3", "4").forEach { rule.onNodeWithTag("pin_$it").performClick() }
+        listOf("1", "2", "3", "4", "ok").forEach { rule.onNodeWithTag("pin_$it").performClick() }
         rule.waitUntil(5_000) { !App.locked }
         ui { AppLock.disable() }
         assertFalse(AppLock.enabled)

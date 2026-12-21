@@ -827,7 +827,7 @@
     <string name="lock_face">Kasvojentunnistus</string>
     <string name="lock_face_sub">Avaa lukitus kasvoilla (tähän puhelimeen määritetyllä tavalla)</string>
     <string name="lock_pin">PIN-koodi</string>
-    <string name="lock_pin_sub">Luo nelinumeroinen PIN-koodi</string>
+    <string name="lock_pin_sub">Luo haluamasi pituinen PIN-koodi (vähintään 4 numeroa)</string>
     <string name="lock_none">Ei mitään</string>
     <string name="lock_none_sub">Jatka ilman suojausta</string>
     <string name="lock_not_enrolled">Ei määritetty tässä puhelimessa – lisää se ensin Androidin asetuksissa</string>
@@ -836,7 +836,7 @@
     <string name="lock_bio_note">Sormenjälki ja kasvot käyttävät Androidin omaa avausikkunaa; puhelin, ei Signum, päättää, kumpi näkyy.</string>
     <string name="lock_continue">Jatka</string>
     <string name="lock_change_pin">Vaihda PIN-koodi</string>
-    <string name="lock_pin_new">Anna uusi nelinumeroinen PIN-koodi</string>
+    <string name="lock_pin_new">Anna uusi PIN-koodi</string>
     <string name="lock_pin_repeat">Toista PIN-koodi</string>
     <string name="lock_pin_mismatch">PIN-koodit eivät täsmänneet. Aloita alusta.</string>
     <string name="lock_on_done">Sovelluslukko on käytössä</string>
@@ -2455,4 +2455,22 @@
     <string name="d151_page_of">sivu %1$d / %2$d</string>
     <string name="d151_editing">Muokkaus</string>
     <string name="d151_export_notes">Vie muistiinpanot</string>
+    <string name="d152_remove_from">Poista Jatka lukemista -kohdasta</string>
+    <string name="d152_opens_page">Avaa sivun %1$d</string>
+    <string name="d152_stays">Asiakirja säilyy puhelimessa</string>
+    <string name="d152_stay_many">Asiakirjat säilyvät puhelimessa</string>
+    <string name="d152_remove_all">Poista kaikki</string>
+    <string name="d152_remove_picked">Poista valitut (%1$d)</string>
+    <string name="d152_removed">Poistettu Jatka lukemista -kohdasta</string>
+    <string name="d152_put_back">Kumoa</string>
+    <string name="d152_last_read">Viimeksi luettu: %1$d</string>
+    <string name="d152_back_to_start">Palauta alkuperäinen</string>
+    <string name="d152_more_options">Lisää valintoja</string>
+    <string name="d152_mirror">Peilaa</string>
+    <string name="d152_pin_hint">Vähintään 4 numeroa. Pidempi PIN-koodi on turvallisempi. Vahvista painamalla ✓.</string>
+    <string name="d152_pin_ok">Vahvista PIN-koodi</string>
+    <string name="d152_pages">Sivuja: %1$d</string>
+    <string name="d152_finger">Siirrä sormi pois paperilta</string>
+    <string name="d152_shadow">Paperilla on varjo</string>
+    <string name="d152_mrz">Näytä molemmat alarivit (&lt;&lt;&lt;)</string>
 </resources>

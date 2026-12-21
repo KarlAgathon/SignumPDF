@@ -57,9 +57,4 @@ class Release151Test {
         assertEquals("Permissions", io.github.karlagathon.signumpdf.ui.read.chapterAt151(o, 20))
         assertNull(io.github.karlagathon.signumpdf.ui.read.chapterAt151(emptyList(), 3))
     }
-
-    @Test fun versionIs151() {
-        val g = listOf(File("build.gradle.kts"), File("app/build.gradle.kts")).first { it.exists() && it.readText().contains("versionCode") }.readText()
-        assertTrue(g.contains("versionCode = 138")); assertTrue(g.contains("versionName = \"1.5.1\""))
-    }
 }

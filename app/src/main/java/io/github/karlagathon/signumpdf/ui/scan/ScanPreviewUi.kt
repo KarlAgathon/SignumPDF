@@ -247,7 +247,7 @@ internal fun ScanReviewBottom(enabled: Boolean, onMore: () -> Unit, onShare: () 
         RoundAction(Icons.Outlined.AddAPhoto, stringResource(R.string.scan_btn_more), "scan_continue", enabled, onMore)
         RoundAction(Icons.Outlined.Share, stringResource(R.string.share), "scan_review_share", enabled, onShare)
         Row(Modifier.weight(1f).heightIn(min = 54.dp).clip(RoundedCornerShape(27.dp))
-            .background(if (enabled) androidx.compose.ui.graphics.Brush.horizontalGradient(listOf(Color(0xFFC7AA72), Color(0xFFE8D3A3)))
+            .background(if (enabled) io.github.karlagathon.signumpdf.ui.theme.Champagne.Fill
                 else androidx.compose.ui.graphics.SolidColor(c.muted.copy(alpha = .35f)))
             .clickable(enabled = enabled, role = Role.Button, onClick = onSave).testTag("scan_finish")
             .padding(horizontal = 14.dp, vertical = 8.dp),

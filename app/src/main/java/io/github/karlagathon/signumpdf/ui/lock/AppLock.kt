@@ -33,7 +33,10 @@ enum class RelockTimeout(val milliseconds: Long?) {
 
 /** PIN verifier and lockout rules (pure, testable). The PIN itself is never stored or logged. */
 object PinRules {
-    const val LEN = 4
+    /** 1.5.2 (owner 22.12.2026): the user chooses the length — 4 digits are enough for those who want it short */
+    const val MIN = 4
+    /** only a technical limit so the entry stays usable */
+    const val MAX = 32
     const val FREE_TRIES = 5
 
     fun salt(): ByteArray = ByteArray(16).also { SecureRandom().nextBytes(it) }
@@ -46,18 +49,29 @@ object PinRules {
     fun verifier(pin: String, salt: ByteArray = salt()): ByteArray = salt + hash(pin, salt)
 
     fun matches(pin: String, verifier: ByteArray): Boolean {
-        if (verifier.size != 48 || pin.length != LEN) return false
+        if (verifier.size != 48 || pin.length !in MIN..MAX) return false
         return MessageDigest.isEqual(hash(pin, verifier.copyOfRange(0, 16)), verifier.copyOfRange(16, 48))
     }
 
-    fun valid(pin: String) = pin.length == LEN && pin.all { it.isDigit() }
+    fun valid(pin: String) = pin.length in MIN..MAX && pin.all { it.isDigit() }
 
     /** wait after [fails] wrong PINs: none for the first 5, then 30 s, 1 min, 2 min … up to 1 h */
     fun lockoutMs(fails: Int): Long = if (fails < FREE_TRIES) 0L else minOf(30_000L shl (fails - FREE_TRIES).coerceAtMost(7), 3_600_000L)
+
+    /**
+     * 1.5.2: how long the lock still waits, measured with the phone's running time since its start ([now], [setAt]) and
+     * the number of starts ([boot], [setBoot]) — never with date and time, so changing the clock does not shorten it.
+     * After a restart the running time begins at zero and the wait counts again from there.
+     */
+    fun remainingMs(waitMs: Long, setAt: Long, setBoot: Int, now: Long, boot: Int): Long {
+        if (waitMs <= 0) return 0
+        val passed = if (boot == setBoot && now >= setAt) now - setAt else now
+        return (waitMs - passed.coerceAtLeast(0)).coerceIn(0, waitMs)
+    }
 }
 
 /**
- * App lock (optional, works offline): fingerprint / face through Android's BiometricPrompt and/or an own 4-digit PIN.
+ * App lock (optional, works offline): fingerprint / face through Android's BiometricPrompt and/or an own PIN (4 digits or more).
  * Android decides which biometric appears in its prompt; the app cannot force fingerprint or face separately.
  * Privacy mode (hide from recents, block screenshots) is a separate switch.
  */
@@ -129,8 +143,8 @@ object AppLock {
         val e = sp().edit().putBoolean("lock_bio", useBio).putBoolean("lock_bio_weak", useBio && faceWeak)
             .putBoolean("lock_fingerprint", useFingerprint).putBoolean("onboard_lock_done", true).remove("lock_devcred")
         when {
-            newPin != null -> e.putString("lock_pin_v", Base64.encodeToString(Crypto.localEncrypt(PinRules.verifier(newPin)), Base64.NO_WRAP)).putInt("lock_fail", 0).putLong("lock_until", 0)
-            !keepPin -> e.remove("lock_pin_v").remove("lock_fail").remove("lock_until")
+            newPin != null -> e.putString("lock_pin_v", Base64.encodeToString(Crypto.localEncrypt(PinRules.verifier(newPin)), Base64.NO_WRAP)).putInt("lock_fail", 0).putLong("lock_wait", 0).remove("lock_until")
+            !keepPin -> e.remove("lock_pin_v").remove("lock_fail").remove("lock_until").remove("lock_wait")
         }
         e.commit()
         init(appCtx)
@@ -144,15 +158,25 @@ object AppLock {
 
     sealed interface PinResult { data object Ok : PinResult; data class Wrong(val left: Int) : PinResult; data class Wait(val ms: Long) : PinResult }
 
-    fun waitMs(): Long = (sp().getLong("lock_until", 0) - System.currentTimeMillis()).coerceAtLeast(0)
+    private fun boot(): Int = runCatching { android.provider.Settings.Global.getInt(appCtx.contentResolver, android.provider.Settings.Global.BOOT_COUNT) }.getOrDefault(-1)
+    private fun running(): Long = android.os.SystemClock.elapsedRealtime()
+
+    private fun startWait(ms: Long) = sp().edit().putLong("lock_wait", ms).putLong("lock_wait_at", running()).putInt("lock_wait_boot", boot()).remove("lock_until")
+
+    fun waitMs(): Long {
+        val p = sp()
+        // a wait started by an older version (kept by date and time) goes on with its full length for these wrong tries
+        if (p.getLong("lock_until", 0) > 0) startWait(PinRules.lockoutMs(p.getInt("lock_fail", 0))).commit()
+        return PinRules.remainingMs(p.getLong("lock_wait", 0), p.getLong("lock_wait_at", 0), p.getInt("lock_wait_boot", -1), running(), boot())
+    }
 
     fun checkPin(entered: String): PinResult {
         val w = waitMs(); if (w > 0) return PinResult.Wait(w)
         val v = runCatching { Crypto.localDecrypt(Base64.decode(sp().getString("lock_pin_v", null), Base64.NO_WRAP)) }.getOrNull()
-        if (v != null && PinRules.matches(entered, v)) { sp().edit().putInt("lock_fail", 0).putLong("lock_until", 0).commit(); return PinResult.Ok }
+        if (v != null && PinRules.matches(entered, v)) { sp().edit().putInt("lock_fail", 0).putLong("lock_wait", 0).commit(); return PinResult.Ok }
         val fails = sp().getInt("lock_fail", 0) + 1
         val lock = PinRules.lockoutMs(fails)
-        sp().edit().putInt("lock_fail", fails).putLong("lock_until", if (lock > 0) System.currentTimeMillis() + lock else 0).commit()
+        startWait(lock).putInt("lock_fail", fails).commit()
         return if (lock > 0) PinResult.Wait(lock) else PinResult.Wrong(PinRules.FREE_TRIES - fails)
     }
 

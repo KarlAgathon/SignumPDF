@@ -827,7 +827,7 @@
     <string name="lock_face">Rozpoznawanie twarzy</string>
     <string name="lock_face_sub">Odblokuj twarzą (tak jak skonfigurowano na tym telefonie)</string>
     <string name="lock_pin">Kod PIN</string>
-    <string name="lock_pin_sub">Utwórz 4-cyfrowy PIN</string>
+    <string name="lock_pin_sub">Utwórz PIN dowolnej długości (co najmniej 4 cyfry)</string>
     <string name="lock_none">Brak</string>
     <string name="lock_none_sub">Kontynuuj bez ochrony</string>
     <string name="lock_not_enrolled">Nieskonfigurowane na tym telefonie – najpierw dodaj w ustawieniach Androida</string>
@@ -836,7 +836,7 @@
     <string name="lock_bio_note">Odcisk palca i twarz korzystają z okna odblokowania Androida; o tym, które się pojawi, decyduje telefon, nie Signum.</string>
     <string name="lock_continue">Dalej</string>
     <string name="lock_change_pin">Zmień PIN</string>
-    <string name="lock_pin_new">Wpisz nowy 4-cyfrowy PIN</string>
+    <string name="lock_pin_new">Wpisz nowy PIN</string>
     <string name="lock_pin_repeat">Powtórz PIN</string>
     <string name="lock_pin_mismatch">Kody PIN nie były zgodne. Zacznij od nowa.</string>
     <string name="lock_on_done">Blokada aplikacji jest włączona</string>
@@ -2459,4 +2459,22 @@
     <string name="d151_page_of">str. %1$d z %2$d</string>
     <string name="d151_editing">Edycja</string>
     <string name="d151_export_notes">Eksportuj notatki</string>
+    <string name="d152_remove_from">Usuń z „Czytaj dalej”</string>
+    <string name="d152_opens_page">Otwiera stronę %1$d</string>
+    <string name="d152_stays">Dokument zostaje w telefonie</string>
+    <string name="d152_stay_many">Dokumenty zostają w telefonie</string>
+    <string name="d152_remove_all">Usuń wszystkie</string>
+    <string name="d152_remove_picked">Usuń wybrane (%1$d)</string>
+    <string name="d152_removed">Usunięto z „Czytaj dalej”</string>
+    <string name="d152_put_back">Cofnij</string>
+    <string name="d152_last_read">Ostatnio czytana: %1$d</string>
+    <string name="d152_back_to_start">Przywróć</string>
+    <string name="d152_more_options">Więcej opcji</string>
+    <string name="d152_mirror">Odbicie</string>
+    <string name="d152_pin_hint">Co najmniej 4 cyfry. Dłuższy PIN jest bezpieczniejszy. Potwierdź ✓.</string>
+    <string name="d152_pin_ok">Potwierdź PIN</string>
+    <string name="d152_pages">Strony: %1$d</string>
+    <string name="d152_finger">Zabierz palec z kartki</string>
+    <string name="d152_shadow">Na kartkę pada cień</string>
+    <string name="d152_mrz">Pokaż oba dolne wiersze (&lt;&lt;&lt;)</string>
 </resources>

@@ -63,7 +63,7 @@ data class RegionSel(val page: Int, val bounds: RectF2)
 /** 1.4.6 item 4: the tap could mean more than one thing — the user chooses */
 data class RegionAsk(val page: Int, val region: RectF2?, val word: Pair<Int, Int>?)
 
-private val GoldR = Color(0xFFD4AF37)
+private val GoldR = Color(0xFFE2C98F)
 
 /** renders the page at [width] px and finds the thing under (x, y) — page points in, page points out */
 internal fun DocActions.findRegion(page: Int, x: Float, y: Float): RectF2? {

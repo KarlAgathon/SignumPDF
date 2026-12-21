@@ -26,7 +26,9 @@ class SignumApp : Application() {
         runCatching { io.github.karlagathon.signumpdf.data.MyData.init(this) }
         runCatching { io.github.karlagathon.signumpdf.sign.CertStore.init(this) }
         // 1.3.8: the trash empties files older than 30 days by itself (checked at every start, off the main thread)
-        Thread { runCatching { io.github.karlagathon.signumpdf.data.Trash.init(this) } }.start()
+        Thread { runCatching { io.github.karlagathon.signumpdf.data.Trash.init(this); io.github.karlagathon.signumpdf.data.Trash.sealOld() } }.start()
+        // 1.5.2: unsaved work left from the last run is encrypted
+        runCatching { io.github.karlagathon.signumpdf.data.Sessions.sealLeftovers(this) }
         // Leftover share/print/export temp files from an earlier run are never needed again.
         listOf("share", "print", "export", "camera", "tmp").forEach { File(cacheDir, it).deleteRecursively() }
     }

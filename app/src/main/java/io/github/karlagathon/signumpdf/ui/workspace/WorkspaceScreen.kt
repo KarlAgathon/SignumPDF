@@ -1,5 +1,8 @@
 package io.github.karlagathon.signumpdf.ui.workspace
 
+import androidx.compose.ui.draw.drawWithContent
+import io.github.karlagathon.signumpdf.ui.theme.champagne
+import io.github.karlagathon.signumpdf.ui.theme.Champagne
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.gestures.detectDragGestures
 import kotlin.math.roundToInt
@@ -11,6 +14,7 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.gestures.animateScrollBy
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
@@ -1335,20 +1339,24 @@ fun WorkspaceScreen(scr: Screen.Workspace, st: WsState) {
             }
 
         }
-        // 1.5.1: while editing, a gold "Uređivanje" strip with Gotovo — always clear which way you are working
-        if (!fullScreen && showEditingTools) Row(Modifier.fillMaxWidth().background(Color(0xFFD4AF37))
+        // 1.5.1 / 1.5.2: while editing, a dark "Uređivanje" strip with a gold line and a gold Gotovo — always clear which way you are working
+        if (!fullScreen && showEditingTools) Row(Modifier.fillMaxWidth().background(Color(0xFF181612)).drawWithContent {
+                drawContent()
+                drawRect(androidx.compose.ui.graphics.Brush.horizontalGradient(listOf(Champagne.Line.copy(alpha = 0f), Champagne.Soft, Champagne.Light, Champagne.Soft, Champagne.Line.copy(alpha = 0f))),
+                    topLeft = androidx.compose.ui.geometry.Offset(0f, size.height - 2.dp.toPx()), size = androidx.compose.ui.geometry.Size(size.width, 2.dp.toPx()))
+            }
             .padding(start = 16.dp, end = 8.dp, top = 4.dp, bottom = 4.dp).testTag("editing_strip151"), verticalAlignment = Alignment.CenterVertically) {
-            Icon(Icons.Outlined.Edit, null, tint = Color.Black, modifier = Modifier.size(22.dp))
-            Text(stringResource(R.string.d151_editing), color = Color.Black, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,
+            Icon(Icons.Outlined.Edit, null, tint = Champagne.Soft, modifier = Modifier.size(22.dp))
+            Text(stringResource(R.string.d151_editing), color = Champagne.Soft, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,
                 fontSize = 17.sp, modifier = Modifier.weight(1f).padding(start = 10.dp))
-            Row(Modifier.clip(RoundedCornerShape(20.dp)).background(Color.Black).clickable(role = androidx.compose.ui.semantics.Role.Button) {
+            Row(Modifier.clip(RoundedCornerShape(20.dp)).champagne().clickable(role = androidx.compose.ui.semantics.Role.Button) {
                     if (st.newTextDraft != null) finishNewText()
                     st.selected = null; st.dock144 = null; st.tool = Tool.SELECT
                     showEditingTools = false; if (st.mode == WsMode.EDIT) st.mode = WsMode.VIEW
                     fullScreen = true
                 }.heightIn(min = 40.dp).padding(horizontal = 14.dp).testTag("editing_done151"), verticalAlignment = Alignment.CenterVertically) {
-                Icon(Icons.Outlined.Check, null, tint = Color(0xFFD4AF37), modifier = Modifier.size(20.dp))
-                Text(stringResource(R.string.done), color = Color(0xFFD4AF37), fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,
+                Icon(Icons.Outlined.Check, null, tint = Champagne.Ink, modifier = Modifier.size(20.dp))
+                Text(stringResource(R.string.done), color = Champagne.Ink, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,
                     fontSize = 16.sp, modifier = Modifier.padding(start = 6.dp))
             }
         }
@@ -1568,11 +1576,21 @@ fun WorkspaceScreen(scr: Screen.Workspace, st: WsState) {
     symbolPanel?.let { id ->
         val start = s.current.overlays.firstOrNull { it.id == id }
         if (start == null || start.kind !in SYMBOL_KINDS) symbolPanel = null
-        else SymbolPanel(start,
+        else {
+        // 1.5.2: the page is not covered — when the shape would sit under the small panel, the page moves up a little
+        val panelPx = with(androidx.compose.ui.platform.LocalDensity.current) { 190.dp.toPx() }
+        LaunchedEffect(id) {
+            val item = listState.layoutInfo.visibleItemsInfo.firstOrNull { it.index == start.page } ?: return@LaunchedEffect
+            val g = s.geoms.getOrNull(start.page) ?: return@LaunchedEffect
+            val bottom = item.offset + item.size * ((start.cy + start.h / 2f) / g.height.coerceAtLeast(1f))
+            val by = Symbol152.lift(bottom, listState.layoutInfo.viewportEndOffset.toFloat(), panelPx)
+            if (by > 0f) listState.animateScrollBy(by)
+        }
+        SymbolPanel(start,
             onLive = { st.live = it },
             onDone = { done -> symbolPanel = null; st.live = null; if (done != start) st.update(done); st.selected = done.id },
-            onCancel = { symbolPanel = null; st.live = null },
             onAdvanced = { cur -> symbolPanel = null; st.live = null; if (cur != start) st.update(cur); st.dialog = Dlg.Props(cur) })
+        }
     }
 }
 
@@ -1742,7 +1760,7 @@ private fun UndoRedo144(icon: androidx.compose.ui.graphics.vector.ImageVector, l
     Box(Modifier.size(48.dp).clip(RoundedCornerShape(24.dp))
         .combinedClickable(enabled = enabled, role = androidx.compose.ui.semantics.Role.Button, onClickLabel = label,
             onClick = onTap, onLongClick = onLong).testTag(tag), contentAlignment = Alignment.Center) {
-        Icon(icon, label, tint = if (enabled) Color(0xFFD4AF37) else Color(0xFF66666B))
+        Icon(icon, label, tint = if (enabled) Color(0xFFE2C98F) else Color(0xFF66666B))
     }
 }
 private const val HEX_LABEL = "HEX"
@@ -1750,7 +1768,7 @@ private const val HEX_LABEL = "HEX"
 
 @Composable
 private fun ReadColumn151(modifier: Modifier, busy: Boolean, onNotes: () -> Unit, onRead: () -> Unit, onBars: () -> Unit) {
-    val gold = Color(0xFFD4AF37)
+    val gold = Color(0xFFE2C98F)
     Box(modifier) {
         Column(Modifier.clip(RoundedCornerShape(28.dp)).background(Color(0xF0141414)).border(1.dp, Color(0xFF4A4020), RoundedCornerShape(28.dp))
             .padding(vertical = 6.dp).testTag("read_column151"), horizontalAlignment = Alignment.CenterHorizontally) {

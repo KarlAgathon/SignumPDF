@@ -827,7 +827,7 @@
     <string name="lock_face">Yüz tanıma</string>
     <string name="lock_face_sub">Yüzünüzle kilidi açın (bu telefonda ayarlandığı şekilde)</string>
     <string name="lock_pin">PIN kodu</string>
-    <string name="lock_pin_sub">4 haneli bir PIN oluşturun</string>
+    <string name="lock_pin_sub">İstediğiniz uzunlukta bir PIN oluşturun (en az 4 hane)</string>
     <string name="lock_none">Hiçbiri</string>
     <string name="lock_none_sub">Koruma olmadan devam et</string>
     <string name="lock_not_enrolled">Bu telefonda ayarlanmamış – önce Android ayarlarından ekleyin</string>
@@ -836,7 +836,7 @@
     <string name="lock_bio_note">Parmak izi ve yüz, Android\'in kendi kilit açma penceresini kullanır; hangisinin görüneceğine Signum değil telefon karar verir.</string>
     <string name="lock_continue">Devam</string>
     <string name="lock_change_pin">PIN\'i değiştir</string>
-    <string name="lock_pin_new">4 haneli yeni bir PIN girin</string>
+    <string name="lock_pin_new">Yeni bir PIN girin</string>
     <string name="lock_pin_repeat">PIN\'i tekrarlayın</string>
     <string name="lock_pin_mismatch">PIN\'ler eşleşmedi. Lütfen baştan başlayın.</string>
     <string name="lock_on_done">Uygulama kilidi açık</string>
@@ -2455,4 +2455,22 @@
     <string name="d151_page_of">sayfa %1$d / %2$d</string>
     <string name="d151_editing">Düzenleme</string>
     <string name="d151_export_notes">Notları dışa aktar</string>
+    <string name="d152_remove_from">Okumaya devam et listesinden kaldır</string>
+    <string name="d152_opens_page">%1$d. sayfayı açar</string>
+    <string name="d152_stays">Belge telefonunuzda kalır</string>
+    <string name="d152_stay_many">Belgeler telefonunuzda kalır</string>
+    <string name="d152_remove_all">Tümünü kaldır</string>
+    <string name="d152_remove_picked">Seçilenleri kaldır (%1$d)</string>
+    <string name="d152_removed">Okumaya devam et listesinden kaldırıldı</string>
+    <string name="d152_put_back">Geri al</string>
+    <string name="d152_last_read">Son okunan: %1$d</string>
+    <string name="d152_back_to_start">Başa döndür</string>
+    <string name="d152_more_options">Diğer seçenekler</string>
+    <string name="d152_mirror">Aynala</string>
+    <string name="d152_pin_hint">En az 4 hane. Daha uzun PIN daha güvenlidir. ✓ ile onaylayın.</string>
+    <string name="d152_pin_ok">PIN kodunu onayla</string>
+    <string name="d152_pages">Sayfa: %1$d</string>
+    <string name="d152_finger">Parmağınızı kâğıttan çekin</string>
+    <string name="d152_shadow">Kâğıda gölge düşüyor</string>
+    <string name="d152_mrz">Alttaki iki satırı gösterin (&lt;&lt;&lt;)</string>
 </resources>

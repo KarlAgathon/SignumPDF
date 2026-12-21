@@ -827,7 +827,7 @@
     <string name="lock_face">Gesichtserkennung</string>
     <string name="lock_face_sub">Mit dem Gesicht entsperren (wie auf diesem Telefon eingerichtet)</string>
     <string name="lock_pin">PIN-Code</string>
-    <string name="lock_pin_sub">4-stellige PIN festlegen</string>
+    <string name="lock_pin_sub">PIN in beliebiger Länge festlegen (mind. 4 Ziffern)</string>
     <string name="lock_none">Keine</string>
     <string name="lock_none_sub">Ohne Schutz fortfahren</string>
     <string name="lock_not_enrolled">Auf diesem Telefon nicht eingerichtet – zuerst in den Android-Einstellungen hinzufügen</string>
@@ -836,7 +836,7 @@
     <string name="lock_bio_note">Fingerabdruck und Gesicht nutzen das Entsperrfenster von Android; welches erscheint, entscheidet das Telefon, nicht Signum.</string>
     <string name="lock_continue">Weiter</string>
     <string name="lock_change_pin">PIN ändern</string>
-    <string name="lock_pin_new">Neue 4-stellige PIN eingeben</string>
+    <string name="lock_pin_new">Neue PIN eingeben</string>
     <string name="lock_pin_repeat">PIN wiederholen</string>
     <string name="lock_pin_mismatch">Die PINs stimmen nicht überein. Bitte neu beginnen.</string>
     <string name="lock_on_done">App-Sperre ist eingeschaltet</string>
@@ -2455,4 +2455,22 @@
     <string name="d151_page_of">Seite %1$d von %2$d</string>
     <string name="d151_editing">Bearbeiten</string>
     <string name="d151_export_notes">Notizen exportieren</string>
+    <string name="d152_remove_from">Aus „Weiterlesen“ entfernen</string>
+    <string name="d152_opens_page">Öffnet Seite %1$d</string>
+    <string name="d152_stays">Das Dokument bleibt auf dem Handy</string>
+    <string name="d152_stay_many">Die Dokumente bleiben auf dem Handy</string>
+    <string name="d152_remove_all">Alle entfernen</string>
+    <string name="d152_remove_picked">Auswahl entfernen (%1$d)</string>
+    <string name="d152_removed">Aus „Weiterlesen“ entfernt</string>
+    <string name="d152_put_back">Rückgängig</string>
+    <string name="d152_last_read">Zuletzt gelesen: %1$d</string>
+    <string name="d152_back_to_start">Zurücksetzen</string>
+    <string name="d152_more_options">Weitere Optionen</string>
+    <string name="d152_mirror">Spiegeln</string>
+    <string name="d152_pin_hint">Mindestens 4 Ziffern. Eine längere PIN ist sicherer. Mit ✓ bestätigen.</string>
+    <string name="d152_pin_ok">PIN bestätigen</string>
+    <string name="d152_pages">Seiten: %1$d</string>
+    <string name="d152_finger">Finger vom Blatt nehmen</string>
+    <string name="d152_shadow">Schatten auf dem Blatt</string>
+    <string name="d152_mrz">Beide unteren Zeilen (&lt;&lt;&lt;) zeigen</string>
 </resources>

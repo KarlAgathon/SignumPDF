@@ -827,7 +827,7 @@
     <string name="lock_face">Prepoznavanje lica</string>
     <string name="lock_face_sub">Otključaj licem (kako je postavljeno na telefonu)</string>
     <string name="lock_pin">PIN kod</string>
-    <string name="lock_pin_sub">Napravi PIN od 4 cifre</string>
+    <string name="lock_pin_sub">Napravi PIN koliko želiš dug (najmanje 4 cifre)</string>
     <string name="lock_none">Bez zaštite</string>
     <string name="lock_none_sub">Nastavi bez zaštite</string>
     <string name="lock_not_enrolled">Nije postavljeno na ovom telefonu – prvo dodaj u Android postavkama</string>
@@ -836,7 +836,7 @@
     <string name="lock_bio_note">Otisak i lice koriste Androidov prozor za otključavanje; koji se pojavi odlučuje telefon, a ne Signum.</string>
     <string name="lock_continue">Nastavi</string>
     <string name="lock_change_pin">Promijeni PIN</string>
-    <string name="lock_pin_new">Unesi novi PIN od 4 cifre</string>
+    <string name="lock_pin_new">Unesi novi PIN</string>
     <string name="lock_pin_repeat">Ponovi PIN</string>
     <string name="lock_pin_mismatch">PIN-ovi se ne poklapaju. Počni ponovo.</string>
     <string name="lock_on_done">Zaključavanje aplikacije uključeno</string>
@@ -2457,4 +2457,22 @@
     <string name="d151_page_of">str. %1$d od %2$d</string>
     <string name="d151_editing">Uređivanje</string>
     <string name="d151_export_notes">Izvezi bilješke</string>
+    <string name="d152_remove_from">Ukloni iz „Nastavi čitati“</string>
+    <string name="d152_opens_page">Otvara stranicu %1$d</string>
+    <string name="d152_stays">Dokument ostaje na telefonu</string>
+    <string name="d152_stay_many">Dokumenti ostaju na telefonu</string>
+    <string name="d152_remove_all">Ukloni sve</string>
+    <string name="d152_remove_picked">Ukloni izabrane (%1$d)</string>
+    <string name="d152_removed">Uklonjeno iz „Nastavi čitati“</string>
+    <string name="d152_put_back">Vrati</string>
+    <string name="d152_last_read">Zadnje čitano: %1$d</string>
+    <string name="d152_back_to_start">Vrati na početak</string>
+    <string name="d152_more_options">Još opcija</string>
+    <string name="d152_mirror">Ogledalo</string>
+    <string name="d152_pin_hint">Najmanje 4 cifre. Duži PIN je sigurniji. Potvrdi sa ✓.</string>
+    <string name="d152_pin_ok">Potvrdi PIN</string>
+    <string name="d152_pages">Stranica: %1$d</string>
+    <string name="d152_finger">Skloni prst s papira</string>
+    <string name="d152_shadow">Sjena pada na papir</string>
+    <string name="d152_mrz">Neka se vide oba donja reda (&lt;&lt;&lt;)</string>
 </resources>

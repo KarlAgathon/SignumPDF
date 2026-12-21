@@ -768,7 +768,7 @@ private fun OverlayBox(o: Overlay, scale: Float, selected: Boolean, cb: androidx
             Modifier
                 .offset(pad, pad)
                 .requiredSize(wDp, hDp)
-                .then(if (selected) Modifier.border(1.5.dp, Color(0xFFD4AF37)) else Modifier)
+                .then(if (selected) Modifier.border(1.5.dp, Color(0xFFE2C98F)) else Modifier)
                 // 1.4.0: keyed on the selection too — the gesture code reads "selected", and a stale value made a
                 // freshly placed text move only after it was picked two or three times
                 .pointerInput(o.id, selected) {
@@ -899,7 +899,7 @@ private fun OverlayBox(o: Overlay, scale: Float, selected: Boolean, cb: androidx
         if (selected) {
             // resize handle at the bottom-right corner; the top-left corner stays anchored
             Box(
-                Modifier.offset(pad + wDp - 15.dp, pad + hDp - 15.dp).size(30.dp).background(Color(0xFFD4AF37), CircleShape)
+                Modifier.offset(pad + wDp - 15.dp, pad + hDp - 15.dp).size(30.dp).background(Color(0xFFE2C98F), CircleShape)
                     .semantics { contentDescription = "resize" }
                     .pointerInput(o.id) {
                         detectDragGestures(
@@ -925,10 +925,10 @@ private fun OverlayBox(o: Overlay, scale: Float, selected: Boolean, cb: androidx
             // directions (no slider, no size change, no forced snap); the live angle shows while turning
             var turning by remember { mutableStateOf(false) }
             Canvas(Modifier.offset(pad + wDp / 2 - 1.dp, 34.dp).size(2.dp, (pad - 34.dp).coerceAtLeast(2.dp))) {
-                drawRect(Color(0xFFD4AF37))
+                drawRect(Color(0xFFE2C98F))
             }
             Box(
-                Modifier.offset(pad + wDp / 2 - 15.dp, 4.dp).size(30.dp).background(Color(0xFFD4AF37), CircleShape)
+                Modifier.offset(pad + wDp / 2 - 15.dp, 4.dp).size(30.dp).background(Color(0xFFE2C98F), CircleShape)
                     .semantics { contentDescription = "rotate" }
                     .pointerInput(o.id) {
                         // pointer positions are in this (already turned) box: the angle of the finger seen from the
@@ -958,11 +958,11 @@ private fun OverlayBox(o: Overlay, scale: Float, selected: Boolean, cb: androidx
             // 1.4.2 (owner 16.12.2026): the menu stays hidden; this small ⋯ at the top right opens it
             Box(
                 Modifier.offset(pad + wDp - 15.dp, 4.dp).size(30.dp).background(Color(0xFF1C1C1F), CircleShape)
-                    .border(1.5.dp, Color(0xFFD4AF37), CircleShape)
+                    .border(1.5.dp, Color(0xFFE2C98F), CircleShape)
                     .semantics { contentDescription = "menu"; role = androidx.compose.ui.semantics.Role.Button }
                     .clickable { cb.value.onObjectMenu() }.testTag("object_menu_dots"),
                 contentAlignment = Alignment.Center,
-            ) { Icon(Icons.Outlined.MoreHoriz, null, tint = Color(0xFFD4AF37), modifier = Modifier.size(18.dp)) }
+            ) { Icon(Icons.Outlined.MoreHoriz, null, tint = Color(0xFFE2C98F), modifier = Modifier.size(18.dp)) }
         }
     }
 }

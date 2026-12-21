@@ -1,5 +1,8 @@
 package io.github.karlagathon.signumpdf.ui.lock
 
+import io.github.karlagathon.signumpdf.ui.theme.champagne
+import io.github.karlagathon.signumpdf.ui.theme.Champagne
+import androidx.compose.foundation.horizontalScroll
 import android.content.Intent
 import android.net.Uri
 import android.provider.Settings
@@ -144,7 +147,7 @@ private fun PinSetup(onCancel: () -> Unit, onPin: (String) -> Unit) {
     var first by remember { mutableStateOf<String?>(null) }
     var msg by remember { mutableStateOf<Int?>(null) }
     PinPad(title = stringResource(if (first == null) R.string.lock_pin_new else R.string.lock_pin_repeat), message = msg?.let { stringResource(it) },
-        onCancel = onCancel) { p ->
+        hint = stringResource(R.string.d152_pin_hint), onCancel = onCancel) { p ->
         val f = first
         if (f == null) { first = p; msg = null; true }
         else if (f == p) { onPin(p); true }
@@ -152,31 +155,44 @@ private fun PinSetup(onCancel: () -> Unit, onPin: (String) -> Unit) {
     }
 }
 
-/** 4-digit PIN pad; [onEntered] returns true when the input should be cleared */
+/**
+ * PIN pad; [onEntered] returns true when the input should be cleared. 1.5.2: the PIN has as many digits as the user
+ * likes (at least 4), so OK confirms it — the pad does not reveal how long the right PIN is.
+ */
 @Composable
-fun PinPad(title: String, message: String?, onCancel: (() -> Unit)?, extra: (@Composable () -> Unit)? = null, onEntered: (String) -> Boolean) {
+fun PinPad(title: String, message: String?, onCancel: (() -> Unit)?, extra: (@Composable () -> Unit)? = null, hint: String? = null, onEntered: (String) -> Boolean) {
     val c = LocalSignum.current
     var pin by remember { mutableStateOf("") }
-    Column(Modifier.fillMaxSize().padding(20.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(20.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
         Text(title, color = c.text, style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center)
-        Row(Modifier.padding(vertical = 18.dp), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-            repeat(PinRules.LEN) { i -> Box(Modifier.size(16.dp).clip(CircleShape).border(2.dp, c.accent, CircleShape).background(if (i < pin.length) c.accent else c.background)) }
+        if (hint != null) Text(hint, color = c.text2, style = MaterialTheme.typography.bodySmall, textAlign = TextAlign.Center, modifier = Modifier.padding(top = 6.dp))
+        // one dot per digit typed; with a long PIN the row scrolls and stays on the last digits
+        val dots = rememberScrollState()
+        LaunchedEffect(pin.length) { dots.scrollTo(dots.maxValue) }
+        Row(Modifier.padding(vertical = 18.dp).heightIn(min = 16.dp).widthIn(max = 260.dp).horizontalScroll(dots).testTag("pin_dots"), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            repeat(maxOf(PinRules.MIN, pin.length)) { i ->
+                Box(Modifier.size(16.dp).clip(CircleShape).border(2.dp, c.accent, CircleShape).background(if (i < pin.length) c.accent else c.background)) }
         }
         Text(message ?: " ", color = c.error, textAlign = TextAlign.Center, style = MaterialTheme.typography.bodySmall, modifier = Modifier.heightIn(min = 36.dp))
-        val keys = listOf("1", "2", "3", "4", "5", "6", "7", "8", "9", "", "0", "<")
+        val keys = listOf("1", "2", "3", "4", "5", "6", "7", "8", "9", "<", "0", "ok")
+        val ready = pin.length >= PinRules.MIN
         keys.chunked(3).forEach { row ->
             Row(horizontalArrangement = Arrangement.spacedBy(18.dp), modifier = Modifier.padding(vertical = 6.dp)) {
                 row.forEach { k ->
-                    Box(Modifier.size(72.dp).clip(CircleShape).then(if (k.isEmpty()) Modifier else Modifier.border(1.dp, c.separator, CircleShape)
-                        .clickable(role = Role.Button) {
-                            if (k == "<") pin = pin.dropLast(1)
-                            else if (pin.length < PinRules.LEN) {
-                                pin += k
-                                if (pin.length == PinRules.LEN && onEntered(pin)) pin = ""
+                    Box(Modifier.size(72.dp).clip(CircleShape)
+                        .then(if (k == "ok") Modifier.champagne(ready, c.surface) else Modifier.border(1.dp, c.separator, CircleShape))
+                        .clickable(enabled = k != "ok" || ready, role = Role.Button) {
+                            when (k) {
+                                "<" -> pin = pin.dropLast(1)
+                                "ok" -> if (onEntered(pin)) pin = ""
+                                else -> if (pin.length < PinRules.MAX) pin += k
                             }
-                        }).testTag("pin_$k"), contentAlignment = Alignment.Center) {
-                        if (k == "<") Icon(Icons.AutoMirrored.Outlined.Backspace, stringResource(R.string.delete), tint = c.text)
-                        else Text(k, color = c.text, fontSize = 26.sp)
+                        }.testTag("pin_$k"), contentAlignment = Alignment.Center) {
+                        when (k) {
+                            "<" -> Icon(Icons.AutoMirrored.Outlined.Backspace, stringResource(R.string.delete), tint = c.text)
+                            "ok" -> Icon(Icons.Outlined.Check, stringResource(R.string.d152_pin_ok), tint = if (ready) Champagne.Ink else c.muted, modifier = Modifier.size(34.dp))
+                            else -> Text(k, color = c.text, fontSize = 26.sp)
+                        }
                     }
                 }
             }

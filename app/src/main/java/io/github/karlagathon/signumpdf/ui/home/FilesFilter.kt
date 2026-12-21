@@ -51,7 +51,7 @@ enum class FKind(val mimes: List<String>, val tint: Color) {
     POWERPOINT(listOf("application/vnd.openxmlformats-officedocument.presentationml.presentation"), Color(0xFFF97316)),
     TEXT(listOf("text/plain"), Color(0xFF9CA3AF)),
     WEB(listOf("text/html"), Color(0xFF14B8A6)),
-    ALL(emptyList(), Color(0xFFD4AF37)),
+    ALL(emptyList(), Color(0xFFE2C98F)),
 }
 
 enum class FSort { NEWEST, OPENED, NAME, LARGEST }

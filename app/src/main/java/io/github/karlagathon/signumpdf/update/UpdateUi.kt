@@ -191,14 +191,14 @@ fun UpdateSection() {
     val lang = notesLanguage(locale.language)
     val notesInfo = offer ?: SmartUpdate.installedNotes
     val notes = notesInfo?.notesFor(lang).orEmpty()
-    Text(stringResource(R.string.w146_more).uppercase(), color = androidx.compose.ui.graphics.Color(0xFFD4AF37), fontSize = 12.sp,
+    Text(stringResource(R.string.w146_more).uppercase(), color = c.homeIcon, fontSize = 12.sp,
         fontWeight = androidx.compose.ui.text.font.FontWeight.Bold, modifier = Modifier.padding(top = 20.dp, bottom = 8.dp))
     @Composable fun moreRow(icon: androidx.compose.ui.graphics.vector.ImageVector, title: String, sub: String, tag: String, onClick: () -> Unit) {
         androidx.compose.foundation.layout.Row(Modifier.fillMaxWidth().padding(bottom = 12.dp).clip(androidx.compose.foundation.shape.RoundedCornerShape(20.dp))
             .background(c.surface).clickable(onClick = onClick).padding(14.dp).testTag(tag), verticalAlignment = Alignment.CenterVertically) {
             androidx.compose.foundation.layout.Box(Modifier.size(44.dp).clip(androidx.compose.foundation.shape.RoundedCornerShape(12.dp))
-                .background(androidx.compose.ui.graphics.Color(0xFFD4AF37).copy(alpha = .16f)), contentAlignment = Alignment.Center) {
-                Icon(icon, null, tint = androidx.compose.ui.graphics.Color(0xFFD4AF37))
+                .background(c.homeIcon.copy(alpha = .16f)), contentAlignment = Alignment.Center) {
+                Icon(icon, null, tint = c.homeIcon)
             }
             Column(Modifier.weight(1f).padding(start = 14.dp)) {
                 Text(title, color = c.text, fontSize = 16.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold)
@@ -293,7 +293,7 @@ internal fun WhatsNew(notes: String) {
 @Composable
 private fun UpdateHero145(version: String, code: Long, offer: UpdateInfo?) {
     val c = LocalSignum.current
-    val gold = androidx.compose.ui.graphics.Color(0xFFD4AF37)
+    val gold = c.homeIcon
     Column(Modifier.fillMaxWidth().padding(vertical = 10.dp).testTag("update_hero145"), horizontalAlignment = Alignment.CenterHorizontally) {
         androidx.compose.foundation.layout.Row(verticalAlignment = Alignment.CenterVertically) {
             Text("Signum", color = c.text, fontSize = 40.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold)
@@ -301,7 +301,7 @@ private fun UpdateHero145(version: String, code: Long, offer: UpdateInfo?) {
                 modifier = Modifier.padding(start = 10.dp).clip(androidx.compose.foundation.shape.RoundedCornerShape(8.dp))
                     .background(androidx.compose.ui.graphics.Color(0xFFD62828)).padding(horizontal = 8.dp, vertical = 3.dp))
         }
-        Text("── ver. $version ──", color = androidx.compose.ui.graphics.Color(0xFFE2C98F), fontSize = 14.sp, modifier = Modifier.padding(top = 4.dp))
+        Text("── ver. $version ──", color = gold, fontSize = 14.sp, modifier = Modifier.padding(top = 4.dp))
         // 1.4.6 item 11: the installed / coming cards only when a new version is offered ("Installed" was shown twice)
         if (offer != null) androidx.compose.foundation.layout.Row(Modifier.fillMaxWidth().padding(top = 12.dp), horizontalArrangement = Arrangement.spacedBy(10.dp),
             verticalAlignment = Alignment.CenterVertically) {

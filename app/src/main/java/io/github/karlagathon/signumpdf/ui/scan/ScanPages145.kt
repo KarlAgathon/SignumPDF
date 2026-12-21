@@ -1,5 +1,7 @@
 package io.github.karlagathon.signumpdf.ui.scan
 
+import io.github.karlagathon.signumpdf.ui.theme.Champagne
+import io.github.karlagathon.signumpdf.ui.theme.choice152
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -88,7 +90,8 @@ internal class PagesActions145(
     val open: (Int) -> Unit,
 )
 
-private val Gold145 = Color(0xFFD4AF37)
+/** 1.5.2: champagne on dark, its deep variant on the light theme (readable text) */
+private val Gold145: Color @androidx.compose.runtime.Composable get() = io.github.karlagathon.signumpdf.ui.theme.LocalSignum.current.homeIcon
 
 @Composable
 internal fun ScanPagesSheet145(count: Int, current: Int, enabled: Boolean, labels: Map<ScanFilter, Int>,
@@ -110,12 +113,12 @@ internal fun ScanPagesSheet145(count: Int, current: Int, enabled: Boolean, label
                     else stringResource(R.string.p145_ticked_n, ticked.size, count), color = c.text2, fontSize = 13.sp, maxLines = 2)
             }
             val all = ticked.size == count && count > 0
-            Row(Modifier.heightIn(min = 44.dp).clip(RoundedCornerShape(22.dp)).background(if (all) Gold145 else c.surface)
+            Row(Modifier.heightIn(min = 44.dp).clip(RoundedCornerShape(22.dp)).choice152(all, RoundedCornerShape(22.dp), c.surface, c.separator)
                 .clickable(role = Role.Checkbox) { ticked = if (all) emptySet() else (0 until count).toSet() }
                 .padding(horizontal = 14.dp).testTag("pages145_all"), verticalAlignment = Alignment.CenterVertically) {
                 Icon(if (all) Icons.Outlined.CheckBox else Icons.Outlined.CheckBoxOutlineBlank, null,
-                    tint = if (all) Color(0xFF141414) else c.text, modifier = Modifier.size(20.dp))
-                Text(stringResource(R.string.p145_select_all), color = if (all) Color(0xFF141414) else c.text, fontSize = 14.sp,
+                    tint = if (all) Champagne.Soft else c.text, modifier = Modifier.size(20.dp))
+                Text(stringResource(R.string.p145_select_all), color = if (all) Champagne.Soft else c.text, fontSize = 14.sp,
                     fontWeight = FontWeight.SemiBold, maxLines = 1, modifier = Modifier.padding(start = 6.dp))
             }
         }
