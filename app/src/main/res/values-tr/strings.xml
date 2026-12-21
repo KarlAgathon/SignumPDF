@@ -2453,4 +2453,5 @@
     <string name="d151_continue">Okumaya devam et</string>
     <string name="d151_continue_btn">Devam</string>
     <string name="d151_page_of">sayfa %1$d / %2$d</string>
+    <string name="d151_editing">Düzenleme</string>
 </resources>

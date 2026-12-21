@@ -1,3 +1,13 @@
+SIGNUM PDF 1.5.1 • build 138
+
+- [CHANGED] Reading first: a document opened to read shows only the page and three icons bottom right — My notes, Reading and the three dots that bring the bars back. A tap on the page hides or shows the bars.
+- [CHANGED] Editing is a clear mode: a gold "Editing" strip with Done. The left tools appear only while editing and only for what is selected (Text for text, Shapes and Move for objects), one under the other.
+- [NEW] Reader: "No margins" — the white page margins are cut for display only, the text is bigger; it is the default when the phone is turned sideways (your own choice is remembered).
+- [NEW] Reader menu on a tap: page slider and big tiles in one row (Go to page, Reading layout, Read aloud, Smart Read, Night).
+- [NEW] "Continue reading" on the home screen with the page and a gold bar of what is read; documents open where you left them ("Continued from page N").
+- [CHANGED] Every wait (opening, loading, translating…) uses one calm card: file name, a gold bar that slides until the real progress is known, Cancel. Short waits show nothing.
+- [FIXED] Smart Read: Back always leaves; while OCR runs it says so instead of starting a second OCR.
+
 SIGNUM PDF 1.5.0 • build 137
 
 - [CHANGED] One picture, then the scan preview. "Continue" opens "Continue scanning": Document, ID card, Passport, Whiteboard or Book as five big cards, the switch "Several pages in a row" (remembered) and a gold "Open camera".

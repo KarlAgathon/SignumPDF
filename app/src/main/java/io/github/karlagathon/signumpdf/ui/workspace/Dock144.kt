@@ -115,25 +115,31 @@ internal fun dockAvailable144(st: WsState): Boolean =
         st.mode != io.github.karlagathon.signumpdf.ui.WsMode.REDACT
 
 @Composable
-internal fun BoxScope.LeftDock144(st: WsState, openSymbolPanel: (String) -> Unit) {
+internal fun BoxScope.LeftDock144(st: WsState, editing: Boolean, openSymbolPanel: (String) -> Unit) {
     if (!dockAvailable144(st)) return
     val sel = st.selectedOverlay()
-    Column(Modifier.align(Alignment.CenterStart).padding(start = 4.dp).testTag("dock144"),
-        verticalArrangement = Arrangement.spacedBy(44.dp)) {   // gap ≈ one icon height
+    // 1.5.1 (owner 21.12.2026): the left tools belong to editing only, and only those tied to what is selected or
+    // being made appear — one under the other, never on top of each other; reading keeps the left side empty
+    val textOn = editing && (sel?.kind == OverlayKind.TEXT || st.dock144 == "text" || st.newTextDraft != null ||
+        st.nativeEdit != null || st.inlineEdit != null)
+    val shapesOn = editing && ((sel != null && sel.kind != OverlayKind.TEXT) || st.dock144 == "shapes" || st.dock144 == "object")
+    val moveOn = editing && movable144(st)
+    if (textOn || shapesOn || moveOn) Column(Modifier.align(Alignment.CenterStart).padding(start = 4.dp).testTag("dock144"),
+        verticalArrangement = Arrangement.spacedBy(16.dp)) {
         // 1.4.5 item 37: a hidden object panel waits in its own category (gold dot) — Text for text, Shapes for the rest
-        DockButton144(Icons.Outlined.TextFields, stringResource(R.string.text), "dock144_text", st.dock144 == "text", true,
+        if (textOn) DockButton144(Icons.Outlined.TextFields, stringResource(R.string.text), "dock144_text", st.dock144 == "text", true,
             waiting = sel?.kind == OverlayKind.TEXT && st.dock144 != "text") {
             st.choice144 = null; st.ctxMenu144 = false
             st.dock144 = if (st.dock144 == "text") null else "text"
         }
-        DockButton144(Icons.Outlined.Category, stringResource(R.string.mk_shapes), "dock144_shapes", st.dock144 == "shapes" || st.dock144 == "object", true,
+        if (shapesOn) DockButton144(Icons.Outlined.Category, stringResource(R.string.mk_shapes), "dock144_shapes", st.dock144 == "shapes" || st.dock144 == "object", true,
             waiting = sel != null && sel.kind != OverlayKind.TEXT && st.dock144 != "object") {
             st.choice144 = null; st.ctxMenu144 = false
             if (sel != null && sel.kind in SYMBOL_KINDS) { st.dock144 = null; openSymbolPanel(sel.id) }
             else if (sel != null && sel.kind != OverlayKind.TEXT) st.dock144 = if (st.dock144 == "object") null else "object"
             else st.dock144 = if (st.dock144 == "shapes") null else "shapes"
         }
-        DockButton144(Icons.Outlined.OpenWith, stringResource(R.string.dp_move), "dock144_move", st.dock144 == "move", movable144(st)) {
+        if (moveOn) DockButton144(Icons.Outlined.OpenWith, stringResource(R.string.dp_move), "dock144_move", st.dock144 == "move", movable144(st)) {
             st.choice144 = null; st.ctxMenu144 = false
             st.dock144 = if (st.dock144 == "move") null else "move"
         }

@@ -33,6 +33,7 @@ import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.imePadding
@@ -257,7 +258,9 @@ fun WorkspaceScreen(scr: Screen.Workspace, st: WsState) {
     var showEditingTools by rememberSaveable(s.id) {
         mutableStateOf(scr.mode in setOf(WsMode.EDIT, WsMode.SIGN, WsMode.ANNOTATE))
     }
-    var fullScreen by rememberSaveable(s.id) { mutableStateOf(false) }
+    // 1.5.1 (owner 21.12.2026, "Čitanje i Uređivanje"): a document opened just to read starts as clean reading —
+    // only the three icons on the right; their three dots bring the bars back
+    var fullScreen by rememberSaveable(s.id) { mutableStateOf(scr.mode == WsMode.VIEW && scr.action == StartAction.NONE) }
     val readerIdle = st.mode != WsMode.REDACT && st.tool == Tool.SELECT && !showEditingTools &&
         st.textSel == null && st.inlineEdit == null && !st.placingText && st.pendingPlace == null &&
         st.pendingField == null && st.selected == null && st.annotSel == null && st.nativeSel == null && st.nativeEdit == null &&
@@ -1331,6 +1334,23 @@ fun WorkspaceScreen(scr: Screen.Workspace, st: WsState) {
             }
 
         }
+        // 1.5.1: while editing, a gold "Uređivanje" strip with Gotovo — always clear which way you are working
+        if (!fullScreen && showEditingTools) Row(Modifier.fillMaxWidth().background(Color(0xFFD4AF37))
+            .padding(start = 16.dp, end = 8.dp, top = 4.dp, bottom = 4.dp).testTag("editing_strip151"), verticalAlignment = Alignment.CenterVertically) {
+            Icon(Icons.Outlined.Edit, null, tint = Color.Black, modifier = Modifier.size(22.dp))
+            Text(stringResource(R.string.d151_editing), color = Color.Black, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,
+                fontSize = 17.sp, modifier = Modifier.weight(1f).padding(start = 10.dp))
+            Row(Modifier.clip(RoundedCornerShape(20.dp)).background(Color.Black).clickable(role = androidx.compose.ui.semantics.Role.Button) {
+                    if (st.newTextDraft != null) finishNewText()
+                    st.selected = null; st.dock144 = null; st.tool = Tool.SELECT
+                    showEditingTools = false; if (st.mode == WsMode.EDIT) st.mode = WsMode.VIEW
+                    fullScreen = true
+                }.heightIn(min = 40.dp).padding(horizontal = 14.dp).testTag("editing_done151"), verticalAlignment = Alignment.CenterVertically) {
+                Icon(Icons.Outlined.Check, null, tint = Color(0xFFD4AF37), modifier = Modifier.size(20.dp))
+                Text(stringResource(R.string.done), color = Color(0xFFD4AF37), fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,
+                    fontSize = 16.sp, modifier = Modifier.padding(start = 6.dp))
+            }
+        }
 
         // ---------------- document
         BoxWithConstraints(
@@ -1455,7 +1475,7 @@ fun WorkspaceScreen(scr: Screen.Workspace, st: WsState) {
             // 1.4.4 (owner's package): left dock TEXT / SHAPES / MOVE, the object's ⋯ menu, alignment guides,
             // and the keyboard chip while a text is being typed
             if (!fullScreen) {
-                LeftDock144(st) { symbolPanel = it }
+                LeftDock144(st, showEditingTools || st.mode != WsMode.VIEW) { symbolPanel = it }
                 ContextMenu144(st, actions)
                 Guides144(st)
                 if (st.newTextDraft != null || st.nativeEdit != null || st.inlineEdit != null) {
@@ -1475,12 +1495,10 @@ fun WorkspaceScreen(scr: Screen.Workspace, st: WsState) {
             ), wmDraft)
             // page indicator
             if (fullScreen) {
-                IconButton(
-                    onClick = { fullScreen = false },
-                    modifier = Modifier.align(Alignment.CenterEnd).padding(end = 4.dp)
-                        .size(48.dp).clip(RoundedCornerShape(24.dp)).background(c.surface)
-                        .testTag("viewer_restore_controls"),
-                ) { Icon(Icons.Outlined.MoreVert, stringResource(R.string.viewer_show_controls), tint = c.text) }
+                // 1.5.1 (owner 21.12.2026, mockup "Tri tačke"): reading — three icons bottom right: My notes, Reading,
+                // and the three dots that bring the bars back (gold dot while something works in the background)
+                ReadColumn151(Modifier.align(Alignment.BottomEnd).padding(end = 8.dp, bottom = 12.dp), App.background != null,
+                    onNotes = { st.dialog = Dlg.Annotations }, onRead = { App.go(Screen.Reader(s.id)) }, onBars = { fullScreen = false })
             } else Text(
                 "${listState.firstVisibleItemIndex + 1} / ${s.geoms.size}",
                 color = c.text, style = MaterialTheme.typography.labelMedium,
@@ -1727,3 +1745,22 @@ private fun UndoRedo144(icon: androidx.compose.ui.graphics.vector.ImageVector, l
     }
 }
 private const val HEX_LABEL = "HEX"
+
+
+@Composable
+private fun ReadColumn151(modifier: Modifier, busy: Boolean, onNotes: () -> Unit, onRead: () -> Unit, onBars: () -> Unit) {
+    val gold = Color(0xFFD4AF37)
+    Box(modifier) {
+        Column(Modifier.clip(RoundedCornerShape(28.dp)).background(Color(0xF0141414)).border(1.dp, Color(0xFF4A4020), RoundedCornerShape(28.dp))
+            .padding(vertical = 6.dp).testTag("read_column151"), horizontalAlignment = Alignment.CenterHorizontally) {
+            IconButton(onClick = onNotes, modifier = Modifier.size(52.dp).testTag("read_notes151")) {
+                Icon(Icons.Outlined.StickyNote2, stringResource(R.string.dm145_comments), tint = gold) }
+            IconButton(onClick = onRead, modifier = Modifier.size(52.dp).testTag("read_reader151")) {
+                Icon(Icons.AutoMirrored.Outlined.MenuBook, stringResource(R.string.reader_settings), tint = gold) }
+            IconButton(onClick = onBars, modifier = Modifier.size(52.dp).testTag("viewer_restore_controls")) {
+                Icon(Icons.Outlined.MoreVert, stringResource(R.string.viewer_show_controls), tint = Color.White) }
+        }
+        if (busy) Box(Modifier.align(Alignment.TopEnd).offset(4.dp, (-4).dp).size(16.dp).clip(RoundedCornerShape(8.dp))
+            .background(gold).border(2.dp, Color.Black, RoundedCornerShape(8.dp)).testTag("read_busy151"))
+    }
+}

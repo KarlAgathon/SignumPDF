@@ -2455,4 +2455,5 @@
     <string name="d151_continue">Nastavi čitati</string>
     <string name="d151_continue_btn">Nastavi</string>
     <string name="d151_page_of">str. %1$d od %2$d</string>
+    <string name="d151_editing">Uređivanje</string>
 </resources>

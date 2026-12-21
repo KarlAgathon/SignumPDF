@@ -2455,4 +2455,5 @@
     <string name="d151_continue">Seguir leyendo</string>
     <string name="d151_continue_btn">Seguir</string>
     <string name="d151_page_of">pág. %1$d de %2$d</string>
+    <string name="d151_editing">Edición</string>
 </resources>
