@@ -400,8 +400,9 @@ fun ReaderScreen(sessionId: String) {
         }
         // 1.5.1 (owner 21.12.2026, mockup "Položeno meni"): a tap on the page shows the reading menu — page slider and
         // big tiles in one row that scrolls left / right; another tap hides everything again
-        val outline151 by androidx.compose.runtime.produceState(emptyList<io.github.karlagathon.signumpdf.pdf.OutlineEntry>(), s.current.rev) {
-            value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+        var outline151 by remember(s.current.rev) { mutableStateOf(emptyList<io.github.karlagathon.signumpdf.pdf.OutlineEntry>()) }
+        LaunchedEffect(s.current.rev) {
+            outline151 = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
                 runCatching { io.github.karlagathon.signumpdf.pdf.PdfTools.outline(s.current.rev) }.getOrDefault(emptyList())
             }
         }
