@@ -111,4 +111,4 @@ private fun Fold(title: String, count: Int, lines: List<String>, startOpen: Bool
     }
 }
 
-private const val SUMMARY_FMT = "SIGNUM %1$s · build %2$s"
+private const val SUMMARY_FMT = "SIGNUM %1\$s · build %2\$s"

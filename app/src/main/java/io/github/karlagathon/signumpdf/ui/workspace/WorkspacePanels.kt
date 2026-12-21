@@ -1,5 +1,7 @@
 package io.github.karlagathon.signumpdf.ui.workspace
 
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.material.icons.outlined.ContentPaste
 import androidx.compose.foundation.layout.offset
@@ -116,7 +118,7 @@ internal fun BoxScope.WorkspaceFloatingPanels(st: WsState, maxH: Dp, h: PanelHoo
         val screenW = androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp.dp
         // 1.4.6 items 1 / 9 (owner 21.12.2026): the room is computed from the pad's REAL measured size (small or big),
         // not from fixed 214 x 400 dp — so it reaches the top bar and every edge at any size
-        var padSize by remember { androidx.compose.runtime.mutableStateOf(androidx.compose.ui.unit.IntSize.Zero) }
+        var padSize by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(androidx.compose.ui.unit.IntSize.Zero) }
         val margin = with(density) { 24.dp.toPx() }
         val padRoomX = (with(density) { screenW.toPx() } - padSize.width - margin).coerceAtLeast(0f)
         val padRoomY = (with(density) { maxH.toPx() } - padSize.height - margin).coerceAtLeast(0f)

@@ -1,5 +1,6 @@
 package io.github.karlagathon.signumpdf.ui.home
 
+import androidx.compose.material.icons.outlined.Handyman
 import android.content.ContentUris
 import android.content.Context
 import android.content.Intent
