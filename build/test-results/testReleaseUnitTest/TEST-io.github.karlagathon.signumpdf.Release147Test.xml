@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.github.karlagathon.signumpdf.Release147Test" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-21T11:40:58" hostname="ip-10-0-139-19" time="0.112">
+  <properties/>
+  <testcase name="everyPageGetsSnowWhitePaperBlackTextAndKeepsTrueColour" classname="io.github.karlagathon.signumpdf.Release147Test" time="0.107"/>
+  <testcase name="selectAllWidensWordThenLineThenPage" classname="io.github.karlagathon.signumpdf.Release147Test" time="0.005"/>
+  <testcase name="versionIs147" classname="io.github.karlagathon.signumpdf.Release147Test" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
