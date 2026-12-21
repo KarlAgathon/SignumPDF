@@ -5,6 +5,7 @@ import android.graphics.Bitmap
 import androidx.compose.material.icons.outlined.Check
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.material.icons.outlined.Description
+import androidx.compose.material.icons.outlined.DocumentScanner
 import androidx.compose.material.icons.outlined.KeyboardArrowDown
 import androidx.compose.material.icons.outlined.KeyboardArrowUp
 import androidx.compose.ui.layout.onSizeChanged
@@ -729,14 +730,20 @@ fun BackgroundPill(b: io.github.karlagathon.signumpdf.ui.Busy) {
     val pct = ((b.fraction ?: 0f) * 100).toInt().coerceIn(0, 100)
     val density = androidx.compose.ui.platform.LocalDensity.current
     if (io.github.karlagathon.signumpdf.ui.App.backgroundHidden) {
-        androidx.compose.ui.window.Popup(alignment = Alignment.CenterStart, offset = with(density) { androidx.compose.ui.unit.IntOffset(6.dp.roundToPx(), 0) },
+        // 1.5.1 (owner 21.12.2026, mockup "Skriveni panel v2"): hidden, the job is one icon low on the left — below
+        // the editing tools, never on top of them — with a gold dot while it runs (no number); a tap opens the card
+        androidx.compose.ui.window.Popup(alignment = Alignment.BottomStart, offset = with(density) { androidx.compose.ui.unit.IntOffset(6.dp.roundToPx(), (-150).dp.roundToPx()) },
             properties = androidx.compose.ui.window.PopupProperties(focusable = false)) {
-            Box(Modifier.size(52.dp).clip(CircleShape).background(c.surface).border(1.5.dp, gold, CircleShape)
-                .clickable { io.github.karlagathon.signumpdf.ui.App.backgroundHidden = false }.testTag("bg_restore"),
-                contentAlignment = Alignment.Center) {
-                androidx.compose.material3.CircularProgressIndicator(progress = { pct / 100f }, color = gold, strokeWidth = 3.dp,
-                    trackColor = c.separator, modifier = Modifier.size(46.dp))
-                Text("$pct%", color = c.text, fontSize = 11.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold)
+            Box(Modifier.size(56.dp)) {
+                Box(Modifier.size(52.dp).clip(RoundedCornerShape(16.dp)).background(androidx.compose.ui.graphics.Color(0xFF16140F))
+                    .border(1.5.dp, androidx.compose.ui.graphics.Color(0xFFD4AF37), RoundedCornerShape(16.dp))
+                    .clickable { io.github.karlagathon.signumpdf.ui.App.backgroundHidden = false }.testTag("bg_restore"),
+                    contentAlignment = Alignment.Center) {
+                    Icon(androidx.compose.material.icons.Icons.Outlined.DocumentScanner, b.text, tint = androidx.compose.ui.graphics.Color(0xFFD4AF37),
+                        modifier = Modifier.size(28.dp))
+                }
+                Box(Modifier.align(Alignment.TopEnd).size(16.dp).clip(CircleShape).background(androidx.compose.ui.graphics.Color(0xFFD4AF37))
+                    .border(2.dp, androidx.compose.ui.graphics.Color.Black, CircleShape).testTag("bg_dot151"))
             }
         }
         return

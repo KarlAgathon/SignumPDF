@@ -61,6 +61,8 @@ object App {
     /** 1.15: a long job that runs in the background (OCR) — a small pill instead of a blocking dialog */
     var background by mutableStateOf<Busy?>(null)
     var backgroundHidden by mutableStateOf(false)
+    /** 1.5.1: open "My notes" when this document's workspace shows again (from the reader menu) */
+    var pendingNotes151 by mutableStateOf<String?>(null)
     var passwordRequest by mutableStateOf<PasswordRequest?>(null)
     var info by mutableStateOf<String?>(null)
     /** 1.2.3: an optional tool help (key, text) shown once unless the user chose "Don't show again" */

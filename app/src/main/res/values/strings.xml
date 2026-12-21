@@ -2455,4 +2455,5 @@
     <string name="d151_continue_btn">Continue</string>
     <string name="d151_page_of">page %1$d of %2$d</string>
     <string name="d151_editing">Editing</string>
+    <string name="d151_export_notes">Export notes</string>
 </resources>

@@ -44,6 +44,20 @@ class Release151Test {
         assertTrue(r.contains("internal fun leaveTo151("))
     }
 
+    @Test fun columnZoomCentresTheTappedHalf() {
+        assertEquals(.5f, io.github.karlagathon.signumpdf.ui.read.columnPan151(true, 2f), .001f)
+        assertEquals(-.5f, io.github.karlagathon.signumpdf.ui.read.columnPan151(false, 2f), .001f)
+    }
+
+    @Test fun chapterIsTheLastEntryBeforeThePage() {
+        val o = listOf(io.github.karlagathon.signumpdf.pdf.OutlineEntry("Intro", 0, 0), io.github.karlagathon.signumpdf.pdf.OutlineEntry("Files", 10, 0),
+            io.github.karlagathon.signumpdf.pdf.OutlineEntry("Permissions", 14, 1))
+        assertEquals("Intro", io.github.karlagathon.signumpdf.ui.read.chapterAt151(o, 5))
+        assertEquals("Files", io.github.karlagathon.signumpdf.ui.read.chapterAt151(o, 12))
+        assertEquals("Permissions", io.github.karlagathon.signumpdf.ui.read.chapterAt151(o, 20))
+        assertNull(io.github.karlagathon.signumpdf.ui.read.chapterAt151(emptyList(), 3))
+    }
+
     @Test fun versionIs151() {
         val g = listOf(File("build.gradle.kts"), File("app/build.gradle.kts")).first { it.exists() && it.readText().contains("versionCode") }.readText()
         assertTrue(g.contains("versionCode = 138")); assertTrue(g.contains("versionName = \"1.5.1\""))

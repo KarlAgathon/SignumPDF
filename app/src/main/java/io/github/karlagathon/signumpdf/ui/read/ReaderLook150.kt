@@ -59,6 +59,7 @@ import androidx.compose.material.icons.outlined.ChromeReaderMode
 import androidx.compose.material.icons.outlined.RecordVoiceOver
 import androidx.compose.material.icons.outlined.AutoStories
 import androidx.compose.material.icons.outlined.DarkMode
+import androidx.compose.material.icons.outlined.StickyNote2
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.github.karlagathon.signumpdf.R
@@ -207,13 +208,28 @@ private fun DrawScope.drawTone(t: ReaderTone) {
 /** 1.5.1: the reading menu under the page — slider with the page number and big tiles that scroll left / right. */
 @Composable
 internal fun ReaderMenu151(page: Int, count: Int, night: Boolean, onPage: (Int) -> Unit, onGoTo: () -> Unit, onLook: () -> Unit,
-    onAloud: () -> Unit, onSmart: () -> Unit, onNight: () -> Unit) {
+    onAloud: () -> Unit, onSmart: () -> Unit, onNight: () -> Unit,
+    chapterOf: (Int) -> String? = { null }, thumb: (@Composable (Int, Modifier) -> Unit)? = null, onNotes: (() -> Unit)? = null) {
     var drag by androidx.compose.runtime.remember(page) { androidx.compose.runtime.mutableFloatStateOf(page.toFloat()) }
+    var dragging by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
     Column(Modifier.fillMaxWidth().background(Color(0xFF121212)).windowInsetsPadding(WindowInsets.navigationBars)
         .padding(horizontal = 12.dp, vertical = 8.dp).testTag("reader_menu151")) {
+        // 1.5.1 (mockup "Čitanje ideje" 4): where you are — chapter (when the PDF has a table of contents) and page;
+        // while the slider is dragged, a small picture of that page with its chapter shows above the finger
+        val p = drag.toInt().coerceIn(0, count - 1)
+        if (dragging && thumb != null) Row(Modifier.fillMaxWidth().padding(bottom = 6.dp), horizontalArrangement = Arrangement.Center) {
+            Column(Modifier.clip(RoundedCornerShape(14.dp)).background(Color(0xFF1E1E1E)).border(1.5.dp, G, RoundedCornerShape(14.dp))
+                .padding(8.dp).testTag("reader_scrub151"), horizontalAlignment = Alignment.CenterHorizontally) {
+                Box(Modifier.width(96.dp)) { thumb(p, Modifier.fillMaxWidth()) }
+                Text(stringResource(R.string.d151_page_of, p + 1, count), color = G, fontSize = 13.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 4.dp))
+                chapterOf(p)?.let { Text(it, color = Color.White, fontSize = 12.sp, maxLines = 1, modifier = Modifier.width(140.dp), textAlign = TextAlign.Center) }
+            }
+        }
+        chapterOf(p)?.let { Text(it + " · " + stringResource(R.string.d151_page_of, p + 1, count), color = Gr, fontSize = 13.sp, maxLines = 1,
+            modifier = Modifier.padding(start = 4.dp, bottom = 2.dp).testTag("reader_chapter151")) }
         if (count > 1) Row(verticalAlignment = Alignment.CenterVertically) {
             Text("${drag.toInt() + 1}", color = G, fontSize = 15.sp, fontWeight = FontWeight.Bold, modifier = Modifier.width(44.dp))
-            Slider(drag, { drag = it }, valueRange = 0f..(count - 1).toFloat(), onValueChangeFinished = { onPage(drag.toInt()) },
+            Slider(drag, { drag = it; dragging = true }, valueRange = 0f..(count - 1).toFloat(), onValueChangeFinished = { dragging = false; onPage(drag.toInt()) },
                 modifier = Modifier.weight(1f).testTag("reader_slider151"),
                 colors = SliderDefaults.colors(thumbColor = G, activeTrackColor = G, inactiveTrackColor = Color(0xFF3A3A3A)))
             Text("$count", color = Gr, fontSize = 14.sp, textAlign = TextAlign.End, modifier = Modifier.width(48.dp))
@@ -233,6 +249,12 @@ internal fun ReaderMenu151(page: Int, count: Int, night: Boolean, onPage: (Int) 
             tile(androidx.compose.material.icons.Icons.Outlined.RecordVoiceOver, R.string.read_aloud, "reader_aloud151", run = onAloud)
             tile(androidx.compose.material.icons.Icons.Outlined.AutoStories, R.string.t_smart_read, "reader_smart151", run = onSmart)
             tile(androidx.compose.material.icons.Icons.Outlined.DarkMode, R.string.reader_night, "reader_night151", on = night, run = onNight)
+            if (onNotes != null) tile(androidx.compose.material.icons.Icons.Outlined.StickyNote2, R.string.dm145_comments, "reader_notes151", run = onNotes)
         }
     }
 }
+
+
+/** 1.5.1: the chapter a page belongs to — the last table-of-contents entry that starts on or before it. */
+internal fun chapterAt151(outline: List<io.github.karlagathon.signumpdf.pdf.OutlineEntry>, page: Int): String? =
+    outline.filter { it.page in 0..page && it.title.isNotBlank() }.maxByOrNull { it.page * 16 + it.level }?.title?.trim()

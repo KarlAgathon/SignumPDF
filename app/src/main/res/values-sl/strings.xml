@@ -2458,4 +2458,5 @@
     <string name="d151_continue_btn">Nadaljuj</string>
     <string name="d151_page_of">str. %1$d od %2$d</string>
     <string name="d151_editing">Urejanje</string>
+    <string name="d151_export_notes">Izvozi zapiske</string>
 </resources>

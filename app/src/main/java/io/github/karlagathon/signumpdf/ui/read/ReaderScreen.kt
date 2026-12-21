@@ -160,6 +160,9 @@ internal fun readerPageWidth(viewWidth: Float, viewHeight: Float, aspect: Float,
 
 enum class ReaderTone { ORIGINAL, SEPIA, NIGHT }
 
+/** 1.5.1: horizontal pan (share of the view width) that centres the left or right column at zoom [z]. */
+internal fun columnPan151(left: Boolean, z: Float): Float = ((if (left) .25f else -.25f) * z).coerceIn(-(z - 1f) / 2f, (z - 1f) / 2f)
+
 /**
  * Next update: reading mode ("book"). Vertical scroll, one page at a time with a swipe, or two pages side by side;
  * original / sepia / night colours; brightness; one tap hides the bars. Page and layout are remembered per document.
@@ -288,7 +291,19 @@ fun ReaderScreen(sessionId: String) {
                 .pointerInput(Unit) {
                     detectTapGestures(
                         onTap = { bars = !bars; if (!bars) panel = false },
-                        onDoubleTap = { if (zoom > 1.01f) resetZoom() else zoom = 2.5f },
+                        // 1.5.1 (owner 21.12.2026, "pametni zum"): double tap zooms the half (column) that was tapped to the
+                        // full width; a double tap on the other half moves to that column, on the same half returns to fit
+                        onDoubleTap = { at ->
+                            val z = 2f
+                            val left = at.x < boxW / 2f
+                            val target = columnPan151(left, z)
+                            if (zoom > 1.01f && kotlin.math.abs(panRelative[0] - target) < .05f) resetZoom()
+                            else {
+                                zoom = z
+                                val ty = ((at.y - boxH / 2f) * (1f - z) / boxH.coerceAtLeast(1f)).coerceIn(-(z - 1f) / 2f, (z - 1f) / 2f)
+                                panRelative = listOf(target, if (zoom > 1.01f && panRelative[1] != 0f) panRelative[1] else ty)
+                            }
+                        },
                     )
                 }
             val zoomLayer = Modifier.graphicsLayer { scaleX = zoom; scaleY = zoom; translationX = panRelative[0] * boxW; translationY = panRelative[1] * boxH }
@@ -358,7 +373,14 @@ fun ReaderScreen(sessionId: String) {
                         val geoms = (0 until per).mapNotNull { k -> s.geoms.getOrNull(spread * per + k)?.let { spread * per + k to it } }
                         val gutter = with(LocalDensity.current) { 4.dp.toPx() }
                         val pad = with(LocalDensity.current) { 6.dp.toPx() }
-                        val aspects = geoms.map { it.second.width / it.second.height.coerceAtLeast(1f) }
+                        // 1.5.1: "Bez margina" page by page too — the printed area of each page fills the spread
+                        val crops = geoms.map { (i, g) -> rememberCrop151(renderer, i, g, scale == ReaderScale.MARGINLESS) }
+                        val aspects = geoms.mapIndexed { k, (_, g) ->
+                            val cr = crops[k]
+                            val cw = cr?.let { (it[2] - it[0]).coerceAtLeast(.05f) } ?: 1f
+                            val ch = cr?.let { (it[3] - it[1]).coerceAtLeast(.05f) } ?: 1f
+                            (g.width * cw) / (g.height * ch).coerceAtLeast(1f)
+                        }
                         val availW = boxW - 2 * pad - gutter * (geoms.size - 1); val availH = boxH - 2 * pad
                         val hPx = minOf(availH, availW / aspects.sum().coerceAtLeast(0.01f))
                         // 1.2.7: zoom only the spread on screen — a zoomed neighbour grew into view from the side
@@ -366,7 +388,8 @@ fun ReaderScreen(sessionId: String) {
                             verticalAlignment = Alignment.CenterVertically) {
                             val dens = LocalDensity.current
                             geoms.forEachIndexed { k, (i, g) ->
-                                ReaderPage(renderer, i, g, Modifier.size(with(dens) { (hPx * aspects[k]).toDp() }, with(dens) { hPx.toDp() }), filter, sharp, fold)
+                                ReaderPage(renderer, i, g, Modifier.size(with(dens) { (hPx * aspects[k]).toDp() }, with(dens) { hPx.toDp() }), filter, sharp, fold,
+                                    crop = if (fold == 0f) crops[k] else null)
                             }
                         }
                     }
@@ -377,7 +400,15 @@ fun ReaderScreen(sessionId: String) {
         }
         // 1.5.1 (owner 21.12.2026, mockup "Položeno meni"): a tap on the page shows the reading menu — page slider and
         // big tiles in one row that scrolls left / right; another tap hides everything again
+        val outline151 by androidx.compose.runtime.produceState(emptyList<io.github.karlagathon.signumpdf.pdf.OutlineEntry>(), s.current.rev) {
+            value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                runCatching { io.github.karlagathon.signumpdf.pdf.PdfTools.outline(s.current.rev) }.getOrDefault(emptyList())
+            }
+        }
         if (bars) ReaderMenu151(page, count, tone == ReaderTone.NIGHT,
+            chapterOf = { chapterAt151(outline151, it) },
+            thumb = { i, m -> s.geoms.getOrNull(i)?.let { g -> ReaderPage(renderer, i, g, m.aspectRatio((g.width / g.height.coerceAtLeast(1f)).coerceIn(.3f, 3f)), null) } },
+            onNotes = { App.back(); App.pendingNotes151 = s.id },
             onPage = { jump151 = it }, onGoTo = { goto151 = true }, onLook = { panel = true },
             onAloud = { App.go(io.github.karlagathon.signumpdf.ui.Screen.SmartRead(s.id, autoPlay = true)) },
             onSmart = { App.go(io.github.karlagathon.signumpdf.ui.Screen.SmartRead(s.id)) },

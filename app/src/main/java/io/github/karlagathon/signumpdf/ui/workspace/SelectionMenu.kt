@@ -58,6 +58,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.compose.material.icons.outlined.Palette
 import io.github.karlagathon.signumpdf.ui.App
 import kotlinx.coroutines.launch
 import io.github.karlagathon.signumpdf.R
@@ -95,46 +97,47 @@ fun SelectionMenu(
     val c = LocalSignum.current
     var palette by remember { mutableStateOf(false) }
     val shape = RoundedCornerShape(12.dp)
-    Column(
-        Modifier.testTag("selMenu")
-            .widthIn(max = minOf(340.dp, LocalConfiguration.current.screenWidthDp.dp - 16.dp))
-            .heightIn(max = LocalConfiguration.current.screenHeightDp.dp * 0.6f)
-            .clip(shape).background(c.surface).border(BorderStroke(1.dp, c.accent), shape)
-            .verticalScroll(rememberScrollState()),
-    ) {
-        if (canAnnotate) Row(Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 4.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-            run {
-                MenuIcon(Icons.Outlined.ChatBubbleOutline, stringResource(R.string.comment), onComment)
-                // each markup button shows the colour it will really use (colour bar under the icon)
-                MenuIcon(Icons.Outlined.HighlightAlt, stringResource(R.string.highlight), onHighlight, colorFor(io.github.karlagathon.signumpdf.pdf.MarkupType.HIGHLIGHT))
-                MenuIcon(Icons.Outlined.FormatUnderlined, stringResource(R.string.underline), onUnderline, colorFor(io.github.karlagathon.signumpdf.pdf.MarkupType.UNDERLINE))
-                MenuIcon(Icons.Outlined.MoreHoriz, stringResource(R.string.dashed_underline), onDashedUnderline, colorFor(io.github.karlagathon.signumpdf.pdf.MarkupType.DASHED_UNDERLINE))
-                MenuIcon(Icons.Outlined.FormatStrikethrough, stringResource(R.string.strikeout), onStrike, colorFor(io.github.karlagathon.signumpdf.pdf.MarkupType.STRIKEOUT))
-                val cd = stringResource(R.string.sel_colour)
-                Box(
-                    Modifier.size(48.dp).clickable { palette = !palette }.padding(10.dp).clip(CircleShape).background(Color(color)).border(1.dp, c.text2, CircleShape)
-                        .semantics { contentDescription = cd },
-                )
+    // 1.5.1 (owner 21.12.2026, "Bilješke"): one row of big labelled buttons that scrolls left / right — the study
+    // marks first, then Copy · Translate · Read aloud · Print, and the gold Edit at the end of the reading part
+    val gold = Color(0xFFD4AF37)
+    Column(Modifier.testTag("selMenu").widthIn(max = minOf(420.dp, LocalConfiguration.current.screenWidthDp.dp - 16.dp))
+        .clip(shape).background(Color(0xFF141414)).border(BorderStroke(1.dp, Color(0xFF4A4020)), shape)) {
+        Row(Modifier.horizontalScroll(rememberScrollState()).padding(6.dp), horizontalArrangement = Arrangement.spacedBy(4.dp),
+            verticalAlignment = Alignment.CenterVertically) {
+            @Composable fun tile(icon: androidx.compose.ui.graphics.vector.ImageVector, label: String, tag: String, bar: Int? = null,
+                                 strong: Boolean = false, run: () -> Unit) {
+                Column(Modifier.width(76.dp).clip(RoundedCornerShape(12.dp)).background(if (strong) gold else Color(0xFF222222))
+                    .clickable(role = androidx.compose.ui.semantics.Role.Button, onClick = run).heightIn(min = 68.dp).padding(4.dp).testTag(tag),
+                    horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
+                    Icon(icon, null, tint = if (strong) Color.Black else gold, modifier = Modifier.size(24.dp))
+                    if (bar != null) Box(Modifier.padding(top = 2.dp).size(22.dp, 3.dp).background(Color(bar)))
+                    Text(label, color = if (strong) Color.Black else Color.White, fontSize = 12.sp, maxLines = 2,
+                        textAlign = androidx.compose.ui.text.style.TextAlign.Center, modifier = Modifier.padding(top = 3.dp))
+                }
             }
+            if (canAnnotate) {
+                tile(Icons.Outlined.HighlightAlt, stringResource(R.string.highlight), "sel_hl151", colorFor(io.github.karlagathon.signumpdf.pdf.MarkupType.HIGHLIGHT), run = onHighlight)
+                tile(Icons.Outlined.FormatUnderlined, stringResource(R.string.underline), "sel_ul151", colorFor(io.github.karlagathon.signumpdf.pdf.MarkupType.UNDERLINE), run = onUnderline)
+                tile(Icons.Outlined.FormatStrikethrough, stringResource(R.string.strikeout), "sel_st151", colorFor(io.github.karlagathon.signumpdf.pdf.MarkupType.STRIKEOUT), run = onStrike)
+                tile(Icons.Outlined.ChatBubbleOutline, stringResource(R.string.comment), "sel_note151", run = onComment)
+                tile(Icons.Outlined.MoreHoriz, stringResource(R.string.dashed_underline), "sel_dash151", colorFor(io.github.karlagathon.signumpdf.pdf.MarkupType.DASHED_UNDERLINE), run = onDashedUnderline)
+                tile(Icons.Outlined.Palette, stringResource(R.string.sel_colour), "sel_colour151", color) { palette = !palette }
+            }
+            if (canCopy) tile(Icons.Outlined.ContentCopy, stringResource(R.string.sel_copy_short), "sel_copy151", run = onCopy)
+            if (canCopy) tile(Icons.Outlined.Translate, stringResource(R.string.translate), "sel_tr151", run = onTranslate)
+            if (canCopy) tile(Icons.AutoMirrored.Outlined.VolumeUp, stringResource(if (speaking) R.string.sel_stop_short else R.string.sel_read_short), "sel_speak151", run = onSpeak)
+            if (canPrint) tile(Icons.Outlined.Print, stringResource(R.string.print_selection), "sel_print151", run = onPrint)
+            if (canEdit) tile(Icons.Outlined.Edit, stringResource(R.string.sel_edit_short), "sel_edit151", strong = true, run = onEdit)
+            if (canEdit) tile(Icons.Outlined.TextFields, stringResource(R.string.text_change_case), "sel_case151", run = onCase)
+            if (canEdit) tile(Icons.Outlined.Backspace, stringResource(R.string.sel_erase_short), "sel_erase151", run = onErase)
         }
         if (palette) {
-            Text(stringResource(R.string.sel_colour_scope), color = c.text2, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(horizontal = 12.dp, vertical = 2.dp))
+            Text(stringResource(R.string.sel_colour_scope), color = Color(0xFF9A9A9A), style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(horizontal = 12.dp, vertical = 2.dp))
             Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 8.dp, vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 PALETTE.forEach { p ->
                     DocumentSwatch(p, color) { onColor(it); palette = false }
                 }
             }
-        }
-        if (canEdit) HorizontalDivider(color = c.separator)
-        // Wrap labelled commands so their full hit targets remain inside the popup.
-        FlowRow(Modifier.fillMaxWidth().padding(horizontal = 2.dp)) {
-            if (canCopy) MenuRow(Icons.Outlined.ContentCopy, stringResource(R.string.sel_copy_short), onCopy)
-            if (canEdit) MenuRow(Icons.Outlined.Edit, stringResource(R.string.sel_edit_short), onEdit)
-            if (canEdit) MenuRow(Icons.Outlined.TextFields, stringResource(R.string.text_change_case), onCase)
-            if (canEdit) MenuRow(Icons.Outlined.Backspace, stringResource(R.string.sel_erase_short), onErase)
-            if (canPrint) MenuRow(Icons.Outlined.Print, stringResource(R.string.print_selection), onPrint)
-            if (canCopy) MenuRow(Icons.AutoMirrored.Outlined.VolumeUp, stringResource(if (speaking) R.string.sel_stop_short else R.string.sel_read_short), onSpeak)
-            if (canCopy) MenuRow(Icons.Outlined.Translate, stringResource(R.string.translate), onTranslate)
         }
     }
 }

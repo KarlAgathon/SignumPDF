@@ -2454,4 +2454,5 @@
     <string name="d151_continue_btn">Fortsätt</string>
     <string name="d151_page_of">sida %1$d av %2$d</string>
     <string name="d151_editing">Redigering</string>
+    <string name="d151_export_notes">Exportera anteckningar</string>
 </resources>

@@ -2454,4 +2454,5 @@
     <string name="d151_continue_btn">Jatka</string>
     <string name="d151_page_of">sivu %1$d / %2$d</string>
     <string name="d151_editing">Muokkaus</string>
+    <string name="d151_export_notes">Vie muistiinpanot</string>
 </resources>

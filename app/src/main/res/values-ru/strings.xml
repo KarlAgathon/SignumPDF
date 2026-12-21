@@ -2458,4 +2458,5 @@
     <string name="d151_continue_btn">Дальше</string>
     <string name="d151_page_of">стр. %1$d из %2$d</string>
     <string name="d151_editing">Редактирование</string>
+    <string name="d151_export_notes">Экспорт заметок</string>
 </resources>

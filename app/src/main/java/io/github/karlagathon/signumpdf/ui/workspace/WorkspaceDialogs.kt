@@ -845,6 +845,17 @@ fun WorkspaceDialogs(st: WsState, a: DocActions, list: LazyListState, scope: Cor
             SignumDialog(stringResource(R.string.manage_annotations), dismiss, dismissLabel = stringResource(R.string.close)) {
                 STextField(query, { query = it }, stringResource(R.string.search))
                 if (native == null) Hint(stringResource(R.string.loading))
+                // 1.5.1 (owner 21.12.2026): export the notes as plain text (page · kind · text) to share or keep
+                val ctx151 = androidx.compose.ui.platform.LocalContext.current
+                val exportTitle = stringResource(R.string.d151_export_notes)
+                if (!native.isNullOrEmpty()) SButton(exportTitle, {
+                    val text = native.orEmpty().sortedBy { it.first }.joinToString("\n") { (pg, h) ->
+                        listOf(ctx151.getString(R.string.page_n, pg + 1), annotNameText151(ctx151, h.subtype), h.contents.trim()).filter { it.isNotBlank() }.joinToString(" · ")
+                    }
+                    val send = android.content.Intent(android.content.Intent.ACTION_SEND).setType("text/plain")
+                        .putExtra(android.content.Intent.EXTRA_SUBJECT, s.name).putExtra(android.content.Intent.EXTRA_TEXT, s.name + "\n\n" + text)
+                    runCatching { ctx151.startActivity(android.content.Intent.createChooser(send, exportTitle)) }
+                }, Modifier.fillMaxWidth().testTag("notes_export151"))
                 val marks = revision.overlays.filter { it.kind in setOf(OverlayKind.TEXT, OverlayKind.INK,
                     OverlayKind.RECT, OverlayKind.ELLIPSE, OverlayKind.LINE, OverlayKind.ARROW, OverlayKind.TRIANGLE) }
                 val pages = (native.orEmpty().map { it.first } + marks.map { it.page }).distinct().sorted()
@@ -1860,3 +1871,11 @@ private fun FieldPropsDialog(st: WsState, w: io.github.karlagathon.signumpdf.pdf
         Hint(stringResource(R.string.field_props_hint))
     }
 }
+
+
+/** 1.5.1: the readable name of an annotation kind, outside composition (export). */
+internal fun annotNameText151(ctx: android.content.Context, subtype: String): String = ctx.getString(when (subtype) {
+    "Highlight" -> R.string.highlight; "Underline" -> R.string.underline; "StrikeOut" -> R.string.strikeout
+    "Text", "FreeText" -> R.string.comment
+    else -> R.string.comment
+})

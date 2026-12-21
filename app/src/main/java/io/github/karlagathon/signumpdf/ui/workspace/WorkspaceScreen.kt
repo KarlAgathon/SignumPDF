@@ -249,6 +249,7 @@ fun WorkspaceScreen(scr: Screen.Workspace, st: WsState) {
     }
     val listState = rememberLazyListState(initialFirstVisibleItemIndex = (if (resume151 > 0) resume151 else s.lastPage).coerceAtMost((s.geoms.size - 1).coerceAtLeast(0)))
     LaunchedEffect(s.id) { if (resume151 > 0) App.toast(App.str(R.string.d151_resumed, resume151 + 1)) }
+    LaunchedEffect(App.pendingNotes151) { if (App.pendingNotes151 == s.id) { App.pendingNotes151 = null; st.dialog = Dlg.Annotations } }
     val hScroll = rememberScrollState()
     val zoomGeo = remember(listState, hScroll) { ZoomGeo(listState, hScroll, scope) }
     var overflow by remember { mutableStateOf(false) }
