@@ -138,7 +138,7 @@ jobs:
           args=()
           case "$GITHUB_REF" in
             refs/heads/codex/1.1.6-design-language-fonts) args+=(-PsignumDiagnosticsInvite=true) ;;
-            refs/heads/dual-scanner-stable|refs/tags/v1.3.*|refs/tags/v1.4.*|refs/heads/rc-1.3.7) args+=(-PsignumOfflineModelAssetsDir=../offline-scan-assets) ;;
+            refs/heads/dual-scanner-stable|refs/tags/v1.3.*|refs/tags/v1.4.*|refs/tags/v1.5.*|refs/heads/rc-1.3.7) args+=(-PsignumOfflineModelAssetsDir=../offline-scan-assets) ;;
             refs/heads/beta-*) args+=(-PsignumOfflineModelAssetsDir=../offline-scan-assets) ;;
           esac
           # 1.4.4 (owner 17.12.2026): users' APK is arm64 only (~155 MB instead of 436 MB); tags also get a separate
@@ -189,7 +189,7 @@ jobs:
         run: |
           [ "$RUNNER_OS" = "Windows" ] && set -x   # laptop runner: trace this step
           APK=$(ls app/build/outputs/apk/release/*.apk | head -1)
-          if [[ "$GITHUB_REF" == refs/heads/dual-scanner-stable || "$GITHUB_REF" == refs/tags/v1.3.* || "$GITHUB_REF" == refs/tags/v1.4.* || "$GITHUB_REF" == refs/heads/rc-1.3.7 ]]; then
+          if [[ "$GITHUB_REF" == refs/heads/dual-scanner-stable || "$GITHUB_REF" == refs/tags/v1.3.* || "$GITHUB_REF" == refs/tags/v1.4.* || "$GITHUB_REF" == refs/tags/v1.5.* || "$GITHUB_REF" == refs/heads/rc-1.3.7 ]]; then
             for MODEL in fairscan-v1.2.0.tflite yolo_doc_v1.onnx doccornernet_lean.onnx docaligner_fastvit_sa24.onnx; do
               unzip -p "$APK" "assets/models/$MODEL" | cmp - "offline-scan-assets/models/$MODEL"
             done
@@ -324,7 +324,8 @@ jobs:
     # owner 21.12.2026 12:13 ("mozes bez emulatora salji svima stable 1 4 7"): v1.4.7 likewise.
     # owner 21.12.2026 13:07 ("vazi salji svima"): v1.4.8 likewise.
     # owner 21.12.2026 15:43 ("pravi update 1 4 9 ... bez emulatora i salji svima"): v1.4.9 likewise.
-    if: always() && needs.build.result != 'cancelled' && needs.build.outputs.apk != '' && github.ref != 'refs/tags/v1.3.7' && github.ref != 'refs/tags/v1.3.9' && github.ref != 'refs/tags/v1.4.0' && github.ref != 'refs/tags/v1.4.1' && github.ref != 'refs/tags/v1.4.2' && github.ref != 'refs/tags/v1.4.3' && github.ref != 'refs/tags/v1.4.5' && github.ref != 'refs/tags/v1.4.6' && github.ref != 'refs/tags/v1.4.7' && github.ref != 'refs/tags/v1.4.8' && github.ref != 'refs/tags/v1.4.9' && (github.event_name != 'workflow_dispatch' || inputs.emulator) && (github.event_name == 'workflow_dispatch' || !startsWith(github.ref_name, 'beta-'))
+    # owner 21.12.2026 18:59 ("da objavi", answer to "v1.5.0 bez emulatora?"): v1.5.0 likewise.
+    if: always() && needs.build.result != 'cancelled' && needs.build.outputs.apk != '' && github.ref != 'refs/tags/v1.3.7' && github.ref != 'refs/tags/v1.3.9' && github.ref != 'refs/tags/v1.4.0' && github.ref != 'refs/tags/v1.4.1' && github.ref != 'refs/tags/v1.4.2' && github.ref != 'refs/tags/v1.4.3' && github.ref != 'refs/tags/v1.4.5' && github.ref != 'refs/tags/v1.4.6' && github.ref != 'refs/tags/v1.4.7' && github.ref != 'refs/tags/v1.4.8' && github.ref != 'refs/tags/v1.4.9' && github.ref != 'refs/tags/v1.5.0' && (github.event_name != 'workflow_dispatch' || inputs.emulator) && (github.event_name == 'workflow_dispatch' || !startsWith(github.ref_name, 'beta-'))
     runs-on: ${{ ((github.event_name == 'workflow_dispatch' && inputs.runner == 'github') || contains(github.event.head_commit.message, '[cloud]')) && 'ubuntu-latest' || fromJSON('["self-hosted","signum"]') }}
     # the laptop needs ~20 min to build the test APKs, ~45 for the tests and ~40 for 13 upgrade checks of a 436 MB APK
     timeout-minutes: 180
@@ -510,7 +511,7 @@ jobs:
       - name: Build test APKs
         run: |
           args=()
-          if [[ "$GITHUB_REF" == refs/heads/dual-scanner-stable || "$GITHUB_REF" == refs/tags/v1.3.* || "$GITHUB_REF" == refs/tags/v1.4.* || "$GITHUB_REF" == refs/heads/rc-1.3.7 ]]; then
+          if [[ "$GITHUB_REF" == refs/heads/dual-scanner-stable || "$GITHUB_REF" == refs/tags/v1.3.* || "$GITHUB_REF" == refs/tags/v1.4.* || "$GITHUB_REF" == refs/tags/v1.5.* || "$GITHUB_REF" == refs/heads/rc-1.3.7 ]]; then
             args+=(-PsignumOfflineModelAssetsDir=../offline-scan-assets)
           fi
           bash ./gradlew assembleDebug assembleDebugAndroidTest --no-daemon --stacktrace --max-workers=2 -PsignumEmulatorTarget=true "${args[@]}"
@@ -691,7 +692,7 @@ jobs:
   release:
     needs: [build, emulator]
     # v1.3.7 only (owner's decision 15.12.2026): released without the emulator job; every other tag still needs it to pass
-    if: always() && startsWith(github.ref, 'refs/tags/v') && needs.build.result == 'success' && (needs.emulator.result == 'success' || github.ref == 'refs/tags/v1.3.7' || github.ref == 'refs/tags/v1.3.9' || github.ref == 'refs/tags/v1.4.0' || github.ref == 'refs/tags/v1.4.1' || github.ref == 'refs/tags/v1.4.2' || github.ref == 'refs/tags/v1.4.3' || github.ref == 'refs/tags/v1.4.5' || github.ref == 'refs/tags/v1.4.6' || github.ref == 'refs/tags/v1.4.7' || github.ref == 'refs/tags/v1.4.8' || github.ref == 'refs/tags/v1.4.9') && needs.build.outputs.signed == 'yes' && endsWith(needs.build.outputs.apk, '-STABLE.apk')
+    if: always() && startsWith(github.ref, 'refs/tags/v') && needs.build.result == 'success' && (needs.emulator.result == 'success' || github.ref == 'refs/tags/v1.3.7' || github.ref == 'refs/tags/v1.3.9' || github.ref == 'refs/tags/v1.4.0' || github.ref == 'refs/tags/v1.4.1' || github.ref == 'refs/tags/v1.4.2' || github.ref == 'refs/tags/v1.4.3' || github.ref == 'refs/tags/v1.4.5' || github.ref == 'refs/tags/v1.4.6' || github.ref == 'refs/tags/v1.4.7' || github.ref == 'refs/tags/v1.4.8' || github.ref == 'refs/tags/v1.4.9' || github.ref == 'refs/tags/v1.5.0') && needs.build.outputs.signed == 'yes' && endsWith(needs.build.outputs.apk, '-STABLE.apk')
     runs-on: ${{ ((github.event_name == 'workflow_dispatch' && inputs.runner == 'github') || contains(github.event.head_commit.message, '[cloud]')) && 'ubuntu-latest' || fromJSON('["self-hosted","signum"]') }}
     steps:
       - name: Windows runner paths (Git Bash, Android SDK)
