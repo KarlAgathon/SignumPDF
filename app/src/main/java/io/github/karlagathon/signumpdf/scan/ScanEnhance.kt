@@ -387,22 +387,31 @@ object ScanEnhance {
                 norm[y * w + x] = o
             }
         }
-        // coloured where it is really coloured (and not a lone speck); everything else ink on white
+        return paperTone(norm, w, h)
+    }
+
+    /**
+     * 1.4.7 (owner 21.12.2026, PNT letter: grey haze round the text lines; Whiteboard had none): the camera's own
+     * sharpening leaves bright rims round letters, so the paper level near text comes out too high and the paper
+     * there grey (~0.85 of white). Like the Whiteboard curve, everything near paper becomes white; black text stays
+     * black; pixels that are really coloured (and not a lone speck) keep their colour. Works on an evenly lit page.
+     */
+    fun paperTone(norm: IntArray, w: Int, h: Int): IntArray {
+        if (w < 3 || h < 3 || norm.size < w * h) return norm
         val colour = BooleanArray(w * h) { i ->
             val c = norm[i]; val r = c ushr 16 and 255; val g = c ushr 8 and 255; val b = c and 255
             maxOf(r, g, b) - minOf(r, g, b) >= 48 && lum(c) < 236
+        }
+        val tone = IntArray(256) { l ->
+            val t = ((l - 70f) / (212f - 70f)).coerceIn(0f, 1f)
+            (255f * Math.pow(t.toDouble(), 1.7).toFloat()).toInt().coerceIn(0, 255)
         }
         val out = IntArray(w * h)
         for (y in 0 until h) for (x in 0 until w) {
             val i = y * w + x
             var n = 0
             if (colour[i]) for (dy in -1..1) for (dx in -1..1) { val yy = y + dy; val xx = x + dx; if (yy in 0 until h && xx in 0 until w && colour[yy * w + xx]) n++ }
-            out[i] = if (n >= 3) norm[i] else {
-                val l = lum(norm[i])
-                val t = ((l - 70f) / (212f - 70f)).coerceIn(0f, 1f)
-                val v = (255f * Math.pow(t.toDouble(), 1.7).toFloat()).toInt().coerceIn(0, 255)
-                0xff000000.toInt() or (v * 0x010101)
-            }
+            out[i] = if (n >= 3) norm[i] else 0xff000000.toInt() or (tone[lum(norm[i])] * 0x010101)
         }
         return out
     }

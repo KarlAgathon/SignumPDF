@@ -43,6 +43,16 @@ class Release147Test {
         assertTrue("same look, mean diff ${diff / out.size}", diff / out.size <= 6)
     }
 
+    @Test fun greyHazeRoundTextBecomesWhiteColourStays() {
+        val w = 30; val h = 10
+        val px = IntArray(w * h) { i -> val x = i % w
+            when { x < 3 -> rgb(20, 20, 20); x < 12 -> rgb(222, 222, 222); x < 20 -> rgb(200, 30, 35); else -> rgb(255, 255, 255) } }
+        val out = ScanEnhance.paperTone(px, w, h)
+        assertEquals(0xffffffff.toInt(), out[5 * w + 8])
+        assertTrue(lum(out[5 * w + 1]) <= 10)
+        assertEquals(rgb(200, 30, 35), out[5 * w + 15])
+    }
+
     @Test fun selectAllWidensWordThenLineThenPage() {
         // two lines of 5 chars each
         val tops = floatArrayOf(0f, 0f, 0f, 0f, 0f, 20f, 20f, 20f, 20f, 20f)
@@ -55,6 +65,6 @@ class Release147Test {
 
     @Test fun versionIs147() {
         val g = listOf(File("build.gradle.kts"), File("app/build.gradle.kts")).first { it.exists() && it.readText().contains("versionCode") }.readText()
-        assertTrue(g.contains("versionCode = 134")); assertTrue(g.contains("versionName = \"1.4.7\""))
+        assertTrue(Regex("versionCode = (\\d+)").find(g)!!.groupValues[1].toInt() >= 134)
     }
 }

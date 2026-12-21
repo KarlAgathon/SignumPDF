@@ -716,6 +716,12 @@ private fun renderIdSheet(page: ScanPage, maxSide: Int): ScanRender? {
                 OpenCvScanner.enhance(source, page.filter, card = cardLook)
             } catch (failure: Throwable) { source.recycle(); throw failure }
             val look = if (page.filter == ScanFilter.AUTO) result.look else page.filter
+            // 1.4.7: the colour-normalised page of Smart B/W gets the paper-white tone (no grey haze round text)
+            if (look == ScanFilter.SMART_BW && !result.binary) {
+                val b = result.bitmap; val w = b.width; val h = b.height
+                val px = IntArray(w * h).also { b.getPixels(it, 0, w, 0, 0, w, h) }
+                b.setPixels(io.github.karlagathon.signumpdf.scan.ScanEnhance.paperTone(px, w, h), 0, w, 0, 0, w, h)
+            }
             val separateSource = source.takeIf { it !== result.bitmap }
             try {
                 if (look.isLook || look == ScanFilter.PHOTO || look == ScanFilter.WHITEBOARD) {
