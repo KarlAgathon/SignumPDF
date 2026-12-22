@@ -135,7 +135,7 @@ class SmartRead154Test {
         rule.onAllNodesWithTag("chapter156", useUnmergedTree = true)[2].performClick(); rule.waitForIdle(); shot("06_after_chapter")
         wait("sr_menu_handle"); tap("sr_menu_handle")
         val again = rule.onNodeWithTag("sr_opt_close", useUnmergedTree = true).fetchSemanticsNode().boundsInWindow.center + origin()
-        finger(Offset(w * .9f, again.y), Offset(w * .1f, again.y))
+        repeat(5) { if (!has("sr_opt_mark") || rule.onNodeWithTag("sr_opt_mark", useUnmergedTree = true).fetchSemanticsNode().boundsInWindow.let { it.width < 40f || it.right > w }) finger(Offset(w * .8f, again.y), Offset(w * .35f, again.y)) }
         tap("sr_opt_mark"); wait("mark_bar154"); shot("07_mark_bar")
         // Mark opens with the highlighter already on
         finger(Offset(w * .2f, h * .35f), Offset(w * .75f, h * .35f)); waitHits(id, 1); shot("08_highlighted")

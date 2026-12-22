@@ -634,6 +634,8 @@ fun SmartReadScreen(sessionId: String, autoPlay: Boolean = false) {
     suspend fun settle() {
         frames(2)
         val bottom = pageEnd(); val top = pageTop
+        // the left page begins with a whole line, never with the lower half of one
+        rows156().firstOrNull { it.top < top - 1f && it.bottom > top + 1f && it.bottom - it.top < (bottom - top) * .3f }?.let { if (list.canScrollBackward) { list.scrollBy(it.top - top); frames(1) } }
         val next = goesOn(list, rows156())
         turn.cover = Turn156.next(rows156(), top, bottom)
         turn.roof = if (list.canScrollBackward) top else 0f

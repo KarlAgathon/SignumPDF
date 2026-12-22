@@ -204,6 +204,7 @@ class Update156Test {
         }
         turn(false); wait("mark_bar154")
         val m = box("mark_bar154"); finger(m.center + origin(), Offset(m.center.x, h * .7f), steps = 20)
+        repeat(3) { val r = box("mark_bar154"); if (!has("mark_colour156") || box("mark_colour156").let { it.width < 40f || it.right > box("mark_hide154").left + 2f }) finger(Offset(r.left + r.width * .6f, r.center.y) + origin(), Offset(r.left + r.width * .15f, r.center.y) + origin()) }
         tap("mark_colour156"); wait("style156"); shot("93_colours")
         tap("colour_own156"); wait("hue156"); shot("94_own_colour")
         val hue = box("hue156"); finger(Offset(hue.left + hue.width * .6f, hue.center.y) + origin()); shot("95_own_blue"); tap("own_done156")

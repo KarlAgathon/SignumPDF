@@ -235,8 +235,8 @@ class Update157Test {
             tap("mark_hide154"); wait("mark_tab154"); val tab = box("mark_tab154"); finger(Offset(v.width * .4f, v.height * .8f), Offset(v.width * .4f, v.height * .4f)); assertEquals("the tab stays", tab.top, box("mark_tab154").top, 1f); shot("241_tab_$e"); tap("mark_tab154"); wait("mark_bar154")
             tap("mark_close157"); assertTrue("nothing is left", !has("mark_bar154") && !has("mark_tab154"))
             option("look"); wait("look157"); fits("look157"); assertTrue("one bar only", !has("mark_bar154")); shot("242_look_$e")
-            for (k in listOf("paper", "size", "spacing", "font", "voice")) if (has("look157_$k")) {
-                val r = box("look157"); repeat(3) { if (box("look157_$k").right > box("look157_hide157").left) finger(Offset(r.left + r.width * .6f, r.center.y) + origin(), Offset(r.left + r.width * .15f, r.center.y) + origin()) }
+            for (k in listOf("paper", "size", "spacing", "font", "voice")) if (k in listOf("spacing", "font", "voice") || has("look157_$k")) {
+                val r = box("look157"); repeat(3) { if (!has("look157_$k") || box("look157_$k").let { it.width < 40f || it.right > box("look157_hide157").left + 2f || it.left < r.left }) finger(Offset(r.left + r.width * .6f, r.center.y) + origin(), Offset(r.left + r.width * .15f, r.center.y) + origin()) }
                 tap("look157_$k"); wait("look_back157"); shot("243_look_${k}_$e"); tap("look_back157") }
             tap("look157_close157"); assertTrue(!has("look157"))
         }
