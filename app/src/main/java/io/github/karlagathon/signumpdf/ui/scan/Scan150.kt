@@ -214,63 +214,6 @@ internal fun DrawScope.closerArrows150(l: Float, t: Float, r: Float, b: Float) {
     arrow(cx, t + g, 0f, -1f); arrow(cx, b - g, 0f, 1f); arrow(l + g, cy, -1f, 0f); arrow(r - g, cy, 1f, 0f)
 }
 
-/**
- * "Nastavi skenirati": what comes next (five big cards, the last kind pre-selected), the "Više stranica zaredom"
- * switch (remembered) and a gold "Otvori kameru".
- */
-@Composable
-internal fun ContinueSheet150(start: ScanKind, onOpen: (ScanKind, Boolean) -> Unit, onDismiss: () -> Unit) {
-    var chosen by remember { mutableStateOf(if (start in WHEEL150.take(5)) start else ScanKind.DOCUMENT) }
-    var multi by remember { mutableStateOf(io.github.karlagathon.signumpdf.data.Prefs.scanContinuous150) }
-    androidx.compose.ui.window.Dialog(onDismiss, androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
-    Box(Modifier.fillMaxSize().background(Color(0x99000000))
-        .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null, onClick = onDismiss)
-        .testTag("scan_continue_sheet150")) {
-        Column(Modifier.align(Alignment.BottomCenter).fillMaxWidth()
-            .clip(RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)).background(Color(0xFF121212))
-            .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) {}
-            .windowInsetsPadding(WindowInsets.navigationBars).verticalScroll(rememberScrollState()).padding(horizontal = 18.dp, vertical = 10.dp)) {
-            Box(Modifier.align(Alignment.CenterHorizontally).size(56.dp, 5.dp).clip(RoundedCornerShape(3.dp)).background(Color(0xFF5A5A5A)))
-            Spacer(Modifier.height(14.dp))
-            Text(stringResource(R.string.d150_continue_title), color = Color.White, fontSize = 24.sp, fontWeight = FontWeight.Bold)
-            Text(stringResource(R.string.d150_continue_sub), color = Grey150, fontSize = 16.sp, modifier = Modifier.padding(bottom = 10.dp))
-            WHEEL150.take(5).forEach { k ->
-                val on = k == chosen
-                Row(Modifier.fillMaxWidth().padding(vertical = 4.dp).clip(RoundedCornerShape(16.dp)).background(Tile150)
-                    .border(if (on) 2.dp else 1.dp, if (on) Gold150 else Champagne.Edge, RoundedCornerShape(16.dp))
-                    .clickable(role = Role.RadioButton) { chosen = k }.padding(10.dp).testTag("scan_next_${k.name}"),
-                    verticalAlignment = Alignment.CenterVertically) {
-                    Box(Modifier.size(52.dp).clip(RoundedCornerShape(12.dp)).background(if (on) Champagne.Chosen else Color(0xFF202023)), contentAlignment = Alignment.Center) {
-                        KindIcon150(k, Gold150, Modifier.size(32.dp))
-                    }
-                    Column(Modifier.weight(1f).padding(horizontal = 14.dp)) {
-                        Text(stringResource(kindLabel150(k)), color = Color.White, fontSize = 19.sp, fontWeight = FontWeight.SemiBold, maxLines = 2)
-                        Text(stringResource(kindSub150(k)), color = Grey150, fontSize = 14.sp, maxLines = 2)
-                    }
-                    if (on) Icon(Icons.Outlined.Check, null, tint = Gold150, modifier = Modifier.size(28.dp))
-                }
-            }
-            Row(Modifier.fillMaxWidth().clickable(role = Role.Switch) { multi = !multi }.padding(vertical = 12.dp).testTag("scan_multi150"),
-                verticalAlignment = Alignment.CenterVertically) {
-                Column(Modifier.weight(1f)) {
-                    Text(stringResource(R.string.d150_multi), color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.SemiBold)
-                    Text(stringResource(R.string.d150_multi_sub), color = Grey150, fontSize = 14.sp)
-                }
-                Switch(multi, { multi = it }, colors = SwitchDefaults.colors(checkedThumbColor = Gold150, checkedTrackColor = Color(0xFF3A3324), checkedBorderColor = Champagne.Line,
-                    uncheckedThumbColor = Color.White, uncheckedTrackColor = Color(0xFF3A3A3A), uncheckedBorderColor = Color(0xFF5A5A5A)))
-            }
-            // 1.5.3: no pill — the round gold button of the camera
-            Column(Modifier.align(Alignment.CenterHorizontally).clip(RoundedCornerShape(18.dp)).clickable(role = Role.Button) { onOpen(chosen, multi) }
-                .padding(horizontal = 16.dp, vertical = 4.dp).testTag("scan_open_camera150"), horizontalAlignment = Alignment.CenterHorizontally) {
-                io.github.karlagathon.signumpdf.ui.components.GoldRound153(Icons.Outlined.PhotoCamera, 80.dp)
-                Text(stringResource(R.string.d150_open_camera), color = Gold150, fontSize = 17.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 4.dp))
-            }
-            Spacer(Modifier.height(8.dp))
-        }
-    }
-    }
-}
-
 /** 1.5.2 (mockup "Lična vodič"): the front already taken, and a card that turns over — display only. */
 @Composable
 internal fun TurnCard152(front: android.graphics.Bitmap?) {

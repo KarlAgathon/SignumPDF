@@ -74,7 +74,7 @@ class Update158Test {
     private val h get() = ctx.resources.displayMetrics.heightPixels.toFloat()
     private fun turn(land: Boolean) { ui { App.activity?.requestedOrientation = if (land) ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE else ActivityInfo.SCREEN_ORIENTATION_PORTRAIT }; Thread.sleep(3000); rule.waitForIdle() }
     private fun box(tag: String, n: Int = 0) = rule.onAllNodesWithTag(tag, useUnmergedTree = true).fetchSemanticsNodes()[n].boundsInWindow
-    private val name get() = if (ctx.resources.configuration.smallestScreenWidthDp >= 600) "tab" else "phone"
+    private val name get() = if (ctx.resources.configuration.smallestScreenWidthDp >= 600) "tab" else if (ctx.resources.configuration.fontScale > 1.2f) "big" else "phone"
     private fun view() = App.activity!!.window.decorView
 
     private val folder get() = File(ctx.filesDir, "documents/Papers").apply { mkdirs() }
@@ -83,7 +83,7 @@ class Update158Test {
         names.forEachIndexed { i, n -> val f = File(folder, "$n.pdf"); PdfTools.textToPdf(n + "\n" + "Some lines of text for the first page. ".repeat(20 + i * 30), f); f.setLastModified(System.currentTimeMillis() - i * 86_400_000L * 3) }
         ui { names.take(5).forEach { n -> val p = File(folder, "$n.pdf").absolutePath; if (p !in Prefs.favorites) Prefs.toggleFavorite(p) } }
     }
-    @org.junit.After fun clean() { runCatching { ui { folder.listFiles().orEmpty().forEach { if (it.absolutePath in Prefs.favorites) Prefs.toggleFavorite(it.absolutePath) }; Prefs.carefulCard158 = true }; folder.deleteRecursively() } }
+    @org.junit.After fun clean() { runCatching { ui { folder.listFiles().orEmpty().forEach { if (it.absolutePath in Prefs.favorites) Prefs.toggleFavorite(it.absolutePath) }; Prefs.carefulCard158 = false }; folder.deleteRecursively() } }
     private fun all(tag: String) = rule.onAllNodesWithTag(tag, useUnmergedTree = true).fetchSemanticsNodes()
     /** nothing is cut: what is drawn is as big as what was measured */
     private fun whole(tag: String) = all(tag).forEach { n -> val b = n.boundsInWindow; assertTrue("$tag is cut: $b of ${n.size}", b.width >= n.size.width - 2 && b.height >= n.size.height - 2) }
@@ -140,7 +140,9 @@ class Update158Test {
             tap("settings_section_${R.string.nav_scan}"); wait("scan_page_card"); shot("320_scan_settings_$e")
             for (p in listOf("which", "card", "book", "filter", "shake", "sound")) {
                 tap("scan_page_$p"); assertTrue(!has("scan_page_which")); shot("321_${p}_$e")
-                if (p == "card") { tap("way_fast158"); assertTrue(!Prefs.carefulCard158); shot("322_fast_$e"); tap("way_careful158"); assertTrue(Prefs.carefulCard158) }
+                if (p == "card") { tap("way_fast158"); assertTrue(!Prefs.carefulCard158); shot("322_fast_$e"); tap("way_careful158"); assertTrue(Prefs.carefulCard158)
+                    // written down, so it is still there after the app was closed; and a new read gives the same
+                    ui { Prefs.init(ctx) }; assertTrue("remembered", Prefs.carefulCard158); shot("323_careful_$e"); ui { Prefs.carefulCard158 = false } }
                 back(); wait("scan_page_which")
             }
             back(); wait("settings_section_${R.string.nav_scan}"); ui { App.back() }
@@ -155,7 +157,7 @@ class Update158Test {
             for (k in 0 until 6) {
                 whole("kinds_scan158"); whole("kinds_close158"); whole("kind_now158"); shot("330_kind_${k}_$e")
                 seen += rule.onAllNodesWithTag("kind_now158", useUnmergedTree = true).fetchSemanticsNodes().first().config.getOrNull(androidx.compose.ui.semantics.SemanticsProperties.ContentDescription).toString()
-                if (has("kind_way158")) { tap("kind_way158"); wait("card_way158"); shot("331_way_$e"); tap("way_fast158"); back(); assertTrue(!Prefs.carefulCard158); ui { Prefs.carefulCard158 = true } }
+                if (has("kind_way158")) { tap("kind_way158"); wait("card_way158"); shot("331_way_$e"); tap("way_careful158"); back(); assertTrue(Prefs.carefulCard158); ui { Prefs.carefulCard158 = false } }
                 val b = box("kind_now158"); finger(Offset(b.right - 20, b.center.y), Offset(b.left + 30, b.center.y)); Thread.sleep(500); rule.waitForIdle()
             }
             assertEquals("every kind comes by swiping: $seen", 6, seen.size)

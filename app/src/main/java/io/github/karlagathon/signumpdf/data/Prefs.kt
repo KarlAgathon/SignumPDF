@@ -125,7 +125,7 @@ object Prefs {
         appLock = sp.getBoolean("app_lock", false)
         nightView = sp.getBoolean("night_view", false)
         sepia157 = sp.getBoolean("paper_sepia157", false)
-        careful158State = sp.getBoolean("card_careful158", true)
+        careful158State = sp.getBoolean("card_careful158", false)
         darkPagesMode = sp.getInt("dark_pages", if (nightView) 2 else 0).coerceIn(0, 2)
         textSize = sp.getInt("text_size", 1).coerceIn(0, 3)
         aiSummary = sp.getBoolean("ai_summary_on", false)
@@ -314,11 +314,12 @@ object Prefs {
     var scanContinuous150: Boolean
         get() = sp.getBoolean("scan_continuous150", false)
         set(v) { sp.edit().putBoolean("scan_continuous150", v).apply() }
-    /** 1.5.8: an ID card is focused first, then taken ("Pažljivo"); off = exactly as in 1.5.7 ("Brzo") */
+    /** 1.5.8: an ID card is focused first, then taken ("Pažljivo"); off = exactly as in 1.5.7 ("Brzo").
+     *  Owner 23.12.2026: "Brzo" is the default; what the user chooses stays until the user changes it, also after closing the app */
     var carefulCard158: Boolean
         get() = careful158State
         set(v) { careful158State = v; sp.edit().putBoolean("card_careful158", v).apply() }
-    private var careful158State by mutableStateOf(true)
+    private var careful158State by mutableStateOf(false)
     /** 1.5.8: the kind that was scanned last stands in the middle */
     var lastKind158: String
         get() = sp.getString("scan_last_kind158", "DOCUMENT") ?: "DOCUMENT"
