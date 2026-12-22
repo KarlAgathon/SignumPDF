@@ -66,6 +66,18 @@ class Home155Test {
         assertTrue("the card is low", b("home_continue151").height < b("home_open").height * .75f)
         ui { fav.drop(1).forEach { Prefs.setFavoriteDoc(it, true) } }
         shot("51_home_three")
+        // a real finger from right to left and back: the third favourite comes in whole, nothing is cut
+        fun shown(tag: String) = rule.onAllNodesWithTag(tag, useUnmergedTree = true).fetchSemanticsNodes().firstOrNull()?.boundsInRoot
+        val y = b("home_fav_0").center.y; val width = ctx.resources.displayMetrics.widthPixels.toFloat()
+        fun swipe(from: Float, to: Float) {
+            val t0 = android.os.SystemClock.uptimeMillis()
+            fun send(what: Int, x: Float) = android.view.MotionEvent.obtain(t0, android.os.SystemClock.uptimeMillis(), what, x, y, 0).also { it.source = android.view.InputDevice.SOURCE_TOUCHSCREEN; instr.uiAutomation.injectInputEvent(it, true); it.recycle() }
+            send(android.view.MotionEvent.ACTION_DOWN, from); for (i in 1..20) { Thread.sleep(12); send(android.view.MotionEvent.ACTION_MOVE, from + (to - from) * i / 20) }
+            send(android.view.MotionEvent.ACTION_UP, to); rule.waitForIdle(); Thread.sleep(600); rule.waitForIdle()
+        }
+        swipe(width * .85f, width * .25f); shot("53_home_swiped")
+        val third = shown("home_fav_2"); assertTrue("the third favourite is whole after the swipe ($third)", third != null && third.width >= b("home_open").width - 2f && third.right <= width)
+        swipe(width * .25f, width * .85f); assertEquals("back at the first one", b("home_open").left, b("home_fav_0").left, 2f)
         ui { App.activity?.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE }; Thread.sleep(2500); shot("52_home_landscape")
         ui { App.activity?.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_PORTRAIT }; Thread.sleep(2500)
         rule.onNodeWithTag("home_continue151", useUnmergedTree = true).performClick()
