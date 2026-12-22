@@ -388,6 +388,8 @@ fun ReaderScreen(sessionId: String) {
                             .collect { keepPage((it * per).coerceAtMost(count - 1)) }
                     }
                     HorizontalPager(pager, Modifier.fillMaxSize().testTag("reader_pager"), key = { it * per }, userScrollEnabled = zoom <= 1.01f,
+                        // a quarter of the way is enough to turn the page
+                        flingBehavior = androidx.compose.foundation.pager.PagerDefaults.flingBehavior(pager, snapPositionalThreshold = .25f),
                         beyondViewportPageCount = 1) { spread ->
                         val turningFrom = pager.settledPage
                         val drag = (pager.currentPage - turningFrom) + pager.currentPageOffsetFraction
@@ -440,7 +442,7 @@ fun ReaderScreen(sessionId: String) {
             io.github.karlagathon.signumpdf.pdf.Extra156(it.page, it.text, io.github.karlagathon.signumpdf.pdf.RectF2(it.cx - it.w / 2, it.cy - it.h / 2, it.cx + it.w / 2, it.cy + it.h / 2), io.github.karlagathon.signumpdf.pdf.SearchSource.ADDED_TEXT) } }
         if (find.open) {
             find.Work(s.current.rev, count, added) { page..minOf(count - 1, page + 2) }
-            SearchBar156(find.query, find.at, if (find.query.isBlank()) null else find.hits.size, { find.query = it }, { find.step(it) }, { find.list = true }) { find.close() }
+            SearchBar156(find.query, find.at, find.total, { find.query = it }, { find.step(it) }, { find.list = true }) { find.close() }
             if (find.list) SearchSheet156(find.query, find.hits, find.at, find.options, { find.options = it }, onPick = { find.pick(it); find.list = false }, onDismiss = { find.list = false })
         }
         if (dots && !options && !panel) Box(Modifier.align(Alignment.BottomEnd).windowInsetsPadding(WindowInsets.displayCutout).padding(end = 10.dp, bottom = 12.dp)) {

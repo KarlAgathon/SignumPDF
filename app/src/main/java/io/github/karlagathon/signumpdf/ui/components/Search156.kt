@@ -104,7 +104,7 @@ internal class Search156 {
     var jump by mutableIntStateOf(0)
         private set
     private var from = 0
-    private var asked = ""
+    private var asked by mutableStateOf("")
     private var moved = false
     private var texts = arrayOfNulls<String>(0)
     private var notes = emptyList<Extra156>()
@@ -112,6 +112,8 @@ internal class Search156 {
     private var source: Any? = null
     private val boxes = mutableStateMapOf<Int, List<List<RectF2>>>()
 
+    /** how many places, or null while nothing can be said yet */
+    val total: Int? get() = if (query.isBlank() || (hits.isEmpty() && (reading || asked != "$query|$options"))) null else hits.size
     val current: Hit156? get() = hits.getOrNull(at)
     fun start(page: Int) { open = true; from = page; moved = false }
     fun close() { open = false; list = false; query = ""; hits = emptyList(); at = 0; boxes.clear(); asked = "" }

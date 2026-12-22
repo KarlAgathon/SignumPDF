@@ -1629,7 +1629,7 @@ fun WorkspaceScreen(scr: Screen.Workspace, st: WsState) {
                     val box = kotlinx.coroutines.withTimeoutOrNull(6000) { snapshotFlow { find.place(h) }.first { it != null } } ?: return@LaunchedEffect
                     s.geoms.getOrNull(h.page)?.let { g -> zoomGeo.reveal(h.page, box.left, (box.top + box.bottom) / 2, g.width, st.zoom) }
                 }
-                SearchBar156(find.query, find.at, if (find.query.isBlank()) null else find.hits.size, { find.query = it }, { find.step(it) }, { find.list = true }) { find.close() }
+                SearchBar156(find.query, find.at, find.total, { find.query = it }, { find.step(it) }, { find.list = true }) { find.close() }
                 if (find.list) io.github.karlagathon.signumpdf.ui.components.SearchSheet156(find.query, find.hits, find.at, find.options, { find.options = it }, onPick = { find.pick(it); find.list = false }, onDismiss = { find.list = false },
                     onReplace = if (s.info?.canModify == true && !s.pendingRedaction) ({ find.list = false; st.dialog = Dlg.Search }) else null)
             }

@@ -225,6 +225,6 @@ private fun Entry154(icon: ImageVector?, label: String, on: Boolean, tag: String
         horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(4.dp)) {
         if (icon != null) Icon(icon, null, tint = Champagne.Soft, modifier = Modifier.size(26.dp))
         else Box(Modifier.size(26.dp).clip(CircleShape).background(colour ?: Champagne.Soft).border(1.5.dp, Champagne.Soft, CircleShape))
-        AdaptiveLabel(label, if (on) Champagne.Soft else Color.White, Modifier.fillMaxWidth().padding(horizontal = 1.dp), maxSp = 13f, minSp = 8f)
+        AdaptiveLabel(label, if (on) Champagne.Soft else Color.White, Modifier.fillMaxWidth().padding(horizontal = 4.dp), maxSp = 13f, minSp = 8f)
     }
 }

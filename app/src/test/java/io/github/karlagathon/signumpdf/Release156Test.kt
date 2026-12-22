@@ -92,7 +92,7 @@ class Release156Test {
 
     @Test fun fontAndSizeOfALineInPieces() {
         val src = source(); val out = File(ctx.cacheDir, "o156c.pdf"); val (run, _) = line(src, "oxygen")
-        val family = io.github.karlagathon.signumpdf.pdf.DocumentFonts.families.first().id
+        val family = io.github.karlagathon.signumpdf.pdf.DocumentFonts.catalog.first().id
         Restyle156.font(src, out, 0, listOf(Piece156(run.opIndices, run.bounds)), TextFormat(true, 1.25f, blue, family)) { ctx.assets.open(it) }
         val now = line(out, "supplemental").second.filter { it.unicode?.isBlank() == false }
         assertEquals("Addingsupplementaloxygen", now.joinToString("") { it.unicode.orEmpty() }); assertTrue(now.all { it.color == blue })
@@ -103,7 +103,7 @@ class Release156Test {
     @Test fun wordsThatDoNotFitAreRefusedAndNothingIsWritten() {
         val src = source(); val out = File(ctx.cacheDir, "o156d.pdf").apply { delete() }; val (run, g) = line(src, "short")
         val word = g.take(5); val rect = RectF2(word.first().x0, run.bounds.top, word.last().x1, run.bounds.bottom)
-        val family = io.github.karlagathon.signumpdf.pdf.DocumentFonts.families.first().id
+        val family = io.github.karlagathon.signumpdf.pdf.DocumentFonts.catalog.first().id
         val e = runCatching { Restyle156.font(src, out, 0, listOf(Piece156(run.opIndices, rect)), TextFormat(false, 3f, null, family)) { ctx.assets.open(it) } }.exceptionOrNull()
         assertTrue("$e", e is NoRoom156); assertFalse(out.exists())
     }
@@ -172,6 +172,12 @@ class Release156Test {
         val hits = Find156.hits(texts, emptyList(), "type")
         assertEquals(listOf(0, 0, 2), hits.map { it.page }); assertEquals(listOf(0, 1, 0), hits.map { it.nth })
         assertEquals(2, Find156.startAt(hits, 1)); assertEquals(0, Find156.startAt(hits, 3))
+    }
+
+    @Test fun aWordWrittenInPiecesIsFoundInTheRealPdf() {
+        val texts = arrayOfNulls<String>(1); Find156.read(source()) { i, t, _ -> texts[i] = t }
+        assertEquals("${texts[0]}", 1, Find156.hits(texts.toList(), emptyList(), "supplemental").size)
+        assertEquals(1, Find156.boxes(source(), 0, "oxygen").size)
     }
 
     @Test fun contentsAreInOrder() {

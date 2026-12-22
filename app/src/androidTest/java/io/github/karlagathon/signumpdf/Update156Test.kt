@@ -166,7 +166,7 @@ class Update156Test {
     }
 
     private fun every(reader: Boolean, tagEnd: String) {
-        val id = open(8)
+        var id = open(8)
         fun enter() { if (reader) { if (App.top !is Screen.Reader) ui { App.go(Screen.Reader(id)) } } else if (App.top !is Screen.SmartRead) ui { App.go(Screen.SmartRead(id)) }; wait("sr_menu_handle") }
         for (land in listOf(false, true)) {
             turn(land); val e = tagEnd + if (land) "_wide" else ""
@@ -177,7 +177,7 @@ class Update156Test {
             enter(); option("look"); shot("84_look$e"); back()
             enter(); option("edit"); rule.waitUntil(10_000) { App.top is Screen.Workspace }; Thread.sleep(1500); shot("85_edit$e")
             assertTrue("one document only", App.stack.count { it is Screen.Workspace } == 1)
-            ui { while (App.stack.size > 1 && App.top !is Screen.Workspace) App.back(); App.closeWorkspace(id) }; break
+            ui { while (App.stack.size > 1 && App.top !is Screen.Workspace) App.back(); App.closeWorkspace(id) }; if (!land) id = open(8)
         }
     }
     @Test fun b_everyIconSmart() = every(false, "_smart")
@@ -218,7 +218,8 @@ class Update156Test {
         option("contents"); wait("contents156"); rule.onAllNodesWithTag("chapter156", useUnmergedTree = true)[2].performClick(); rule.waitForIdle(); shot("103_chapter")
         ui { App.back() }; rule.waitUntil(10_000) { App.top is Screen.Workspace }
         ui { App.go(Screen.Reader(id)) }; wait("sr_menu_handle"); option("search"); wait("search_text156")
-        rule.onNodeWithTag("search_text156", useUnmergedTree = true).performTextInput("gate"); Thread.sleep(2500); rule.waitForIdle(); tap("search_next156"); Thread.sleep(800); shot("104_found_reading")
+        rule.onNodeWithTag("search_text156", useUnmergedTree = true).performTextInput("gate"); repeat(20) { rule.mainClock.advanceTimeBy(300); Thread.sleep(200); rule.waitForIdle() }; tap("search_next156"); repeat(5) { rule.mainClock.advanceTimeBy(300); Thread.sleep(200) }; shot("104_found_reading")
+        rule.onNodeWithTag("search_count156", useUnmergedTree = true).fetchSemanticsNode(); tap("search_count156"); wait("search_list156", 5_000); assertTrue("eight gates", rule.onAllNodesWithTag("search_row156", useUnmergedTree = true).fetchSemanticsNodes().size >= 5); shot("105_list_reading")
     }
 
     @Test fun g_colourOfPdfText() {
@@ -233,10 +234,11 @@ class Update156Test {
     }
     private fun option0(id: String) {
         ui { App.go(Screen.SmartRead(id)) }; wait("sr_menu_handle"); option("edit"); rule.waitUntil(10_000) { App.top is Screen.Workspace }; Thread.sleep(2000); shot("110_editing")
-        val o = origin(); val scale = w / 595f
+        val o = origin()
         // a tap on the heading of the page
-        finger(Offset(120f * scale, h * .5f - (421f - 72f) * scale) + Offset(0f, 0f)); Thread.sleep(1500); shot("111_text_tapped")
+        val vh = App.activity!!.window.decorView.height.toFloat(); finger(Offset(w * .2f, vh * .593f)); Thread.sleep(1500); shot("111_text_tapped")
         if (has("text_bar156")) { textBar(id); return }
+        for (t in listOf("ctx_text153", "ctx_colour153", "ctx_font153")) if (has(t)) { tap(t); Thread.sleep(800); rule.waitForIdle(); shot("111b_$t"); if (has("text_bar156")) { textBar(id); return } }
         android.util.Log.i("S154", "no text bar, tags: " + listOf("ctx_colour153", "ctx_font153").filter { has(it) } + " origin $o")
     }
     private fun textBar(id: String) {

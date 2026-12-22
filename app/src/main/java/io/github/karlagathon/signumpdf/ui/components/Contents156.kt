@@ -89,6 +89,8 @@ internal object Chapters156 {
     /** the entry that is being read: the last one that starts at or before this place */
     fun now(list: List<Chapter156>, page: Int, block: Int = -1): Chapter156? =
         if (block >= 0 && list.any { it.block >= 0 }) list.filter { it.block in 0..block }.maxByOrNull { it.block * 16L + it.level }
+            // before the first chapter of this very page: the page counts
+            ?: list.filter { it.page == page }.minByOrNull { it.block }
         else list.filter { it.page <= page }.let { l -> val p = l.maxOfOrNull { it.page } ?: return null; if (p == page) l.first { it.page == p } else l.last { it.page == p } }
 }
 
