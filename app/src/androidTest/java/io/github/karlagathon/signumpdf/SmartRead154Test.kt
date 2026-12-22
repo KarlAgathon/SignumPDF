@@ -47,6 +47,14 @@ class SmartRead154Test {
             App.stack.filterIsInstance<Screen.Workspace>().map { it.sessionId }.distinct().forEach { App.closeWorkspace(it) } } }
     }
 
+    /** what was on the screen when a test failed */
+    @get:Rule val onFail = object : org.junit.rules.TestWatcher() {
+        override fun failed(e: Throwable?, description: org.junit.runner.Description?) { runCatching { raw("FAIL_" + description?.methodName) } }
+    }
+    private fun raw(name: String) {
+        val dir = File(ctx.filesDir, "screens").apply { mkdirs() }
+        instr.uiAutomation.takeScreenshot()?.let { b -> File(dir, "$name.png").outputStream().use { b.compress(Bitmap.CompressFormat.PNG, 100, it) } }
+    }
     private fun shot(name: String) {
         rule.waitForIdle(); Thread.sleep(900)
         val dir = File(ctx.filesDir, "screens").apply { mkdirs() }
@@ -87,7 +95,7 @@ class SmartRead154Test {
         return id!!
     }
     private fun has(tag: String) = rule.onAllNodesWithTag(tag, useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty()
-    private fun wait(tag: String, ms: Long = 40_000) = rule.waitUntil(ms) { has(tag) }
+    private fun wait(tag: String, ms: Long = 40_000) = try { rule.waitUntil(ms) { has(tag) } } catch (e: Throwable) { raw("FAIL_wait_$tag"); throw AssertionError("$tag not shown, top=${App.top}", e) }
     private fun tap(tag: String) { wait(tag); rule.onNodeWithTag(tag, useUnmergedTree = true).performClick(); rule.waitForIdle() }
     /** a real finger through the whole system, not a simulated Compose event */
     private fun finger(a: Offset, b: Offset? = null, hold: Long = 0, steps: Int = 12) {
@@ -118,7 +126,7 @@ class SmartRead154Test {
         tap("sr_menu_handle"); rule.onNodeWithTag("sr_opt_close", useUnmergedTree = true).assertIsDisplayed(); shot("03_options")
         val row = rule.onNodeWithTag("sr_opt_close", useUnmergedTree = true).fetchSemanticsNode().boundsInWindow.center
         finger(Offset(w * .9f, row.y), Offset(w * .1f, row.y)); shot("04_options_scrolled")
-        back(); rule.waitForIdle(); assertTrue(!has("sr_options154"))
+        back(); rule.waitForIdle(); if (has("sr_options154")) raw("FAIL_options_after_back"); assertTrue("Back closes the options, top=${App.top}", !has("sr_options154"))
         tap("sr_menu_handle"); tap("sr_opt_contents"); wait("sr_contents154"); shot("05_contents")
         rule.onAllNodesWithTag("sr_chapter154", useUnmergedTree = true)[2].performClick(); rule.waitForIdle(); shot("06_after_chapter")
         wait("sr_menu_handle"); tap("sr_menu_handle")

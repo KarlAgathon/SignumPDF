@@ -5,12 +5,12 @@ on:
   push:
     branches: ["beta-*"]
 permissions:
-  contents: read
+  contents: write
 jobs:
   screens:
     if: contains(github.event.head_commit.message, '[screens]')
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 50
     steps:
       - name: Free disk space
         run: sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/share/boost /usr/local/lib/android/sdk/ndk /usr/local/.ghcup /opt/hostedtoolcache/CodeQL || true
@@ -35,9 +35,12 @@ jobs:
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back emulated
           script: bash .github/scripts/screens-154.sh
-      - uses: actions/upload-artifact@v4
+      - name: Publish the pictures (a generated document only, nothing personal)
         if: always()
-        with:
-          name: screens-${{ github.run_number }}
-          path: emu-out/
-          retention-days: 7
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd emu-out && echo "run ${{ github.run_number }} commit ${{ github.sha }}" > RUN.txt
+          git init -q -b log && git add -A
+          git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm "screens run ${{ github.run_number }}"
+          git push -qf "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git" "log:refs/heads/ci-evidence/screens-154"
