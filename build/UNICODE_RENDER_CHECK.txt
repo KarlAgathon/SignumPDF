@@ -1,0 +1,39 @@
+U1-edited.pdf: 51 characters checked – OK
+U1_type1_differences.display.pdf: 72 characters checked – OK
+U1_type1_differences.pdf: 72 characters checked – reproduces defect (expected)
+   page 1: 'Č' U+010C no ink
+   page 1: 'ć' U+0107 no ink
+   page 1: 'Ć' U+0106 no ink
+   page 1: 'ć' U+0107 no ink
+   page 1: 'Đ' U+0110 no ink
+   page 1: 'ć' U+0107 no ink
+   page 1: 'ć' U+0107 no ink
+   page 1: 'ć' U+0107 no ink
+   page 1: 'č' U+010D no ink
+   page 1: 'ć' U+0107 no ink
+   page 1: 'đ' U+0111 no ink
+   page 1: 'Č' U+010C no ink
+U2_truetype_arial.display.pdf: 71 characters checked – OK
+U3_type0_identity.display.pdf: 116 characters checked – OK
+U3_type0_identity.pdf: 116 characters checked – reproduces defect (expected)
+   page 1: 'Č' U+010C no ink
+   page 1: 'ć' U+0107 no ink
+   page 1: 'Ć' U+0106 no ink
+   page 1: 'ć' U+0107 no ink
+   page 1: 'Đ' U+0110 no ink
+   page 1: 'ć' U+0107 no ink
+   page 1: 'ć' U+0107 no ink
+   page 1: 'ć' U+0107 no ink
+   page 1: 'č' U+010D no ink
+   page 1: 'ć' U+0107 no ink
+   page 1: 'đ' U+0111 no ink
+   page 1: 'Č' U+010C no ink
+U4_form_ap_helvetica.display.pdf: 77 characters checked – OK
+U5_form_no_ap.display.pdf: 77 characters checked – OK
+locale-AR.display.pdf: 94 characters checked – OK
+locale-BSHRSRLatin.display.pdf: 88 characters checked – OK
+locale-DE.display.pdf: 77 characters checked – OK
+locale-SRCyrillic.display.pdf: 96 characters checked – OK
+owner-fixture-filled.display.pdf: 1301 characters checked – OK
+owner-fixture-filled.pdf: 1158 characters checked – OK
+independent renderer (PDFium, no system fonts): every character visible
