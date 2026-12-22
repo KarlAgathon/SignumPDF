@@ -6,6 +6,8 @@ SIGNUM PDF 1.5.4 • build 141
 - [NEW] Smart Read: highlight, underline, strikethrough and notes. They are written into the real page and are there in the document and in My notes. When the words are not found on the page for sure, nothing is marked and the original page is offered.
 - [NEW] Marking bar, in Smart Read and in a document: it moves up and down, goes along with the text, hides at the left or right edge, and the chosen tool stays on. Up and down scrolls, along a line marks.
 - [NEW] Smart Read: Contents with chapters, page slider and about how long the rest takes to read.
+- [FIXED] Smart Read opens on the page the document is on, and the document returns to the page that was read last.
+- [FIXED] The page no longer turns white for a moment after a mark is written.
 - [FIXED] Smart Read: thin leftovers of pictures are no longer shown, and a calm frame stands where a picture is still loading.
 
 SIGNUM PDF 1.5.3 • build 140
