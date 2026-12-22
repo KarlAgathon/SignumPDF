@@ -1,0 +1,174 @@
+package io.github.karlagathon.signumpdf
+
+import android.content.pm.ActivityInfo
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.graphics.Color
+import android.graphics.Paint
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onAllNodesWithTag
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.performClick
+import androidx.test.espresso.Espresso
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.platform.app.InstrumentationRegistry
+import com.tom_roush.pdfbox.pdmodel.PDDocument
+import com.tom_roush.pdfbox.pdmodel.PDPage
+import com.tom_roush.pdfbox.pdmodel.PDPageContentStream
+import com.tom_roush.pdfbox.pdmodel.common.PDRectangle
+import com.tom_roush.pdfbox.pdmodel.font.PDType1Font
+import com.tom_roush.pdfbox.pdmodel.graphics.image.LosslessFactory
+import io.github.karlagathon.signumpdf.data.Sessions
+import io.github.karlagathon.signumpdf.pdf.PdfTools
+import io.github.karlagathon.signumpdf.ui.App
+import io.github.karlagathon.signumpdf.ui.Screen
+import io.github.karlagathon.signumpdf.ui.WsMode
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.FixMethodOrder
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.junit.runners.MethodSorters
+import java.io.File
+
+/** 1.5.4: Smart Read and the marking bar with real touches on a generated document (nothing personal in it). */
+@RunWith(AndroidJUnit4::class)
+@FixMethodOrder(MethodSorters.NAME_ASCENDING)
+class SmartRead154Test {
+    @get:Rule val rule = createAndroidComposeRule<MainActivity>()
+    private val instr get() = InstrumentationRegistry.getInstrumentation()
+    private val ctx get() = instr.targetContext
+    private fun ui(block: () -> Unit) { instr.runOnMainSync(block); rule.waitForIdle() }
+
+    @org.junit.After fun closeAll() {
+        runCatching { ui { App.activity?.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
+            App.stack.filterIsInstance<Screen.Workspace>().map { it.sessionId }.distinct().forEach { App.closeWorkspace(it) } } }
+    }
+
+    private fun shot(name: String) {
+        rule.waitForIdle(); Thread.sleep(900)
+        val dir = File(ctx.filesDir, "screens").apply { mkdirs() }
+        instr.uiAutomation.takeScreenshot()?.let { b -> File(dir, "$name.png").outputStream().use { b.compress(Bitmap.CompressFormat.PNG, 100, it) } }
+    }
+
+    private fun document(pages: Int): File {
+        val f = File(ctx.cacheDir, "signum_154_$pages.pdf")
+        val words = "The river keeps its own calendar and the people along the bank have learned to read it slowly over many years".split(" ")
+        PDDocument().use { d ->
+            val pic = Bitmap.createBitmap(600, 300, Bitmap.Config.ARGB_8888).also { b -> Canvas(b).apply { drawColor(Color.rgb(60, 90, 120)); drawCircle(300f, 150f, 110f, Paint().apply { color = Color.rgb(230, 200, 120) }) } }
+            val img = LosslessFactory.createFromImage(d, pic)
+            repeat(pages) { n ->
+                val p = PDPage(PDRectangle.A4); d.addPage(p)
+                PDPageContentStream(d, p).use { c ->
+                    c.beginText(); c.setFont(PDType1Font.HELVETICA_BOLD, 22f); c.newLineAtOffset(60f, 770f); c.showText("Chapter ${n + 1} By the water"); c.endText()
+                    var y = 735f
+                    repeat(3) { par ->
+                        repeat(5) { l ->
+                            c.beginText(); c.setFont(PDType1Font.HELVETICA, 11f); c.newLineAtOffset(60f, y)
+                            c.showText((0 until 14).joinToString(" ") { words[(it + l * 5 + par * 3 + n) % words.size] } + if (l == 4) "." else ""); c.endText(); y -= 15f
+                        }
+                        y -= 14f
+                    }
+                    if (n % 3 == 0) c.drawImage(img, 60f, y - 200f, 400f, 200f)
+                }
+            }
+            d.save(f)
+        }
+        return f
+    }
+
+    private fun open(pages: Int): String {
+        var id: String? = null
+        val f = document(pages)
+        ui { App.openFile(f, "River notes.pdf") { s -> id = s.id; App.go(Screen.Workspace(s.id, WsMode.VIEW)) } }
+        rule.waitUntil(40_000) { id != null && App.top is Screen.Workspace }
+        return id!!
+    }
+    private fun has(tag: String) = rule.onAllNodesWithTag(tag, useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty()
+    private fun wait(tag: String, ms: Long = 40_000) = rule.waitUntil(ms) { has(tag) }
+    private fun tap(tag: String) { wait(tag); rule.onNodeWithTag(tag, useUnmergedTree = true).performClick(); rule.waitForIdle() }
+    /** a real finger through the whole system, not a simulated Compose event */
+    private fun finger(vararg pts: Offset, hold: Long = 0, steps: Int = 12) {
+        val t0 = android.os.SystemClock.uptimeMillis()
+        fun send(a: Int, o: Offset) = android.view.MotionEvent.obtain(t0, android.os.SystemClock.uptimeMillis(), a, o.x, o.y, 0)
+            .also { it.source = android.view.InputDevice.SOURCE_TOUCHSCREEN; instr.uiAutomation.injectInputEvent(it, true); it.recycle() }
+        send(android.view.MotionEvent.ACTION_DOWN, pts.first()); if (hold > 0) Thread.sleep(hold)
+        for (k in 1 until pts.size) for (i in 1..steps) { Thread.sleep(12); send(android.view.MotionEvent.ACTION_MOVE, pts[k - 1] + (pts[k] - pts[k - 1]) * (i / steps.toFloat())) }
+        send(android.view.MotionEvent.ACTION_UP, pts.last()); rule.waitForIdle(); Thread.sleep(400)
+    }
+    private val w get() = ctx.resources.displayMetrics.widthPixels.toFloat()
+    private val h get() = ctx.resources.displayMetrics.heightPixels.toFloat()
+    private fun hits(id: String) = PdfTools.annotationIndex(Sessions.get(id)!!.current.rev).filter { it.second.lines.isNotEmpty() }
+    private fun waitHits(id: String, n: Int) {
+        val end = android.os.SystemClock.uptimeMillis() + 25_000
+        while (android.os.SystemClock.uptimeMillis() < end) { if (hits(id).size == n) return; rule.mainClock.advanceTimeBy(200); rule.waitForIdle(); Thread.sleep(200) }
+        shot("fail_hits_$n"); assertEquals("marks in the PDF", n, hits(id).size)
+    }
+
+    @Test fun a_readingOptionsAndMarks() {
+        val id = open(12)
+        ui { App.go(Screen.SmartRead(id)) }
+        wait("sr_menu_handle"); shot("01_reading")
+        finger(Offset(w / 2, h * .45f)); assertTrue("a tap on the text hides the dots", !has("sr_menu_handle")); shot("02_dots_hidden")
+        finger(Offset(w / 2, h * .45f)); wait("sr_menu_handle")
+        tap("sr_menu_handle"); rule.onNodeWithTag("sr_opt_close", useUnmergedTree = true).assertIsDisplayed(); shot("03_options")
+        val row = rule.onNodeWithTag("sr_opt_close", useUnmergedTree = true).fetchSemanticsNode().boundsInWindow.center
+        finger(Offset(w * .9f, row.y), Offset(w * .1f, row.y)); shot("04_options_scrolled")
+        Espresso.pressBack(); rule.waitForIdle(); assertTrue(!has("sr_options154"))
+        tap("sr_menu_handle"); tap("sr_opt_contents"); wait("sr_contents154"); shot("05_contents")
+        rule.onAllNodesWithTag("sr_chapter154", useUnmergedTree = true)[2].performClick(); rule.waitForIdle(); shot("06_after_chapter")
+        wait("sr_menu_handle"); tap("sr_menu_handle")
+        val again = rule.onNodeWithTag("sr_opt_close", useUnmergedTree = true).fetchSemanticsNode().boundsInWindow.center
+        finger(Offset(w * .9f, again.y), Offset(w * .1f, again.y))
+        tap("sr_opt_mark"); wait("mark_bar154"); shot("07_mark_bar")
+        // Mark opens with the highlighter already on
+        finger(Offset(w * .2f, h * .35f), Offset(w * .75f, h * .35f)); waitHits(id, 1); shot("08_highlighted")
+        tap("mark_UNDERLINE")
+        finger(Offset(w * .2f, h * .55f), Offset(w * .75f, h * .55f)); waitHits(id, 2); shot("09_underlined")
+        assertTrue("the tool stays on and the bar stays", has("mark_bar154"))
+        finger(Offset(w / 2, h * .7f), Offset(w / 2, h * .5f)); assertEquals("up and down only scrolls", 2, hits(id).size); shot("10_bar_after_scroll")
+        val at = rule.onNodeWithTag("mark_move154", useUnmergedTree = true).fetchSemanticsNode().boundsInWindow.center
+        finger(at, Offset(at.x, h * .25f)); shot("11_bar_moved")
+        tap("mark_hide154"); wait("mark_tab154"); shot("12_bar_hidden")
+        tap("mark_tab154"); wait("mark_bar154")
+        Espresso.pressBack(); rule.waitForIdle(); assertTrue(!has("mark_bar154"))
+        finger(Offset(w * .4f, h * .45f), hold = 900); wait("mark_bar154"); shot("13_word_chosen")
+        Espresso.pressBack(); Espresso.pressBack(); rule.waitForIdle()
+        Espresso.pressBack(); rule.waitUntil(10_000) { App.top is Screen.Workspace }
+        shot("14_back_in_document"); assertEquals(2, hits(id).size)
+    }
+
+    @Test fun b_landscapeAndLook() {
+        val id = open(6)
+        ui { App.go(Screen.SmartRead(id)) }
+        wait("sr_menu_handle")
+        ui { App.activity?.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE }
+        Thread.sleep(3000); wait("sr_menu_handle"); tap("sr_menu_handle"); shot("20_landscape_options")
+        tap("sr_opt_look"); shot("21_landscape_look")
+        Espresso.pressBack(); rule.waitForIdle()
+        ui { App.activity?.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_PORTRAIT }
+        Thread.sleep(3000); wait("sr_menu_handle"); tap("sr_menu_handle")
+        for (k in listOf("goto")) { tap("sr_opt_$k"); shot("22_$k"); Espresso.pressBack(); rule.waitForIdle() }
+        shot("23_end")
+    }
+
+    @Test fun c_openingRing() {
+        val id = open(160)
+        ui { App.go(Screen.SmartRead(id)) }
+        // the test clock would wait for the whole opening, so the screen is photographed directly
+        val dir = File(ctx.filesDir, "screens").apply { mkdirs() }
+        repeat(8) { k -> Thread.sleep(700); instr.uiAutomation.takeScreenshot()?.let { b -> File(dir, "30_ring_$k.png").outputStream().use { b.compress(Bitmap.CompressFormat.PNG, 100, it) } } }
+        wait("sr_menu_handle", 120_000); shot("31_ring_done")
+    }
+
+    @Test fun d_markingInTheDocument() {
+        val id = open(3); Thread.sleep(2500); shot("40_document")
+        finger(Offset(w * .35f, h * .3f), hold = 900); shot("41_document_chosen")
+        assertTrue("the marking bar comes with chosen text", has("mark_bar154"))
+        tap("mark_HIGHLIGHT"); waitHits(id, 1); shot("42_document_marked")
+        finger(Offset(w * .15f, h * .4f), Offset(w * .7f, h * .4f)); shot("43_document_line")
+    }
+}
