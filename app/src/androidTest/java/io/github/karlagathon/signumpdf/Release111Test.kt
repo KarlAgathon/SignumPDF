@@ -652,21 +652,21 @@ class Release111Test {
         }
         var id: String? = null
         try {
-            setScale("1")
-            ui {
+            android.util.Log.i("S154", "flip step 1"); setScale("1")
+            android.util.Log.i("S154", "flip step 2"); ui {
                 App.home()
                 App.openFile(file, file.name) {
                     id = it.id
                     App.go(Screen.Reader(it.id))
                 }
             }
-            rule.waitUntil(20_000) { id != null && App.top is Screen.Reader }
-            rule.onNodeWithTag("sr_menu_handle", useUnmergedTree = true).performClick(); look156()
-            rule.onNodeWithTag("reader_scale_width").performClick()
-            rule.onNodeWithTag("reader_layout_vertical").assertExists()
+            android.util.Log.i("S154", "flip step 3"); rule.waitUntil(20_000) { id != null && App.top is Screen.Reader }
+            android.util.Log.i("S154", "flip step 4"); rule.onNodeWithTag("sr_menu_handle", useUnmergedTree = true).performClick(); look156()
+            android.util.Log.i("S154", "flip step 5"); rule.onNodeWithTag("reader_scale_width").performClick()
+            android.util.Log.i("S154", "flip step 6"); rule.onNodeWithTag("reader_layout_vertical").assertExists()
             shot("135_reader_scale_menu")
-            rule.onNodeWithTag("reader_layout_flip").performScrollTo().performClick()
-            rule.onNodeWithTag("sr_menu_handle", useUnmergedTree = true).performClick(); rule.onNodeWithTag("reader_hide150").performClick(); rule.waitForIdle()
+            android.util.Log.i("S154", "flip step 7"); rule.onNodeWithTag("reader_layout_flip").performScrollTo().performClick()
+            android.util.Log.i("S154", "flip step 8"); rule.onNodeWithTag("sr_menu_handle", useUnmergedTree = true).performClick(); rule.onNodeWithTag("reader_hide150").performClick(); rule.waitForIdle()
             val pager = rule.onNodeWithTag("reader_pager")
             fun counter(text: String) = rule.waitUntil(8_000) {
                 rule.onAllNodesWithText(text).fetchSemanticsNodes().isNotEmpty()
@@ -675,44 +675,44 @@ class Release111Test {
                 val color = it.getPixel(it.width / 2, it.height / 2)
                 android.graphics.Color.red(color) > 160 && android.graphics.Color.blue(color) < 70
             }
-            rule.waitUntil(10_000) { hasRed() }
-            pager.performTouchInput {
+            android.util.Log.i("S154", "flip step 9"); rule.waitUntil(10_000) { hasRed() }
+            android.util.Log.i("S154", "flip step 10"); pager.performTouchInput {
                 down(center)
                 moveTo(center.copy(x = center.x * 0.30f), delayMillis = 180)
             }
-            val during = pager.captureToImage().asAndroidBitmap()
+            android.util.Log.i("S154", "flip step 11"); val during = pager.captureToImage().asAndroidBitmap()
             val turned = (during.width * 3 / 4 until during.width step 5).any { x ->
                 (during.height / 4 until during.height * 3 / 4 step 5).any { y ->
                     val color = during.getPixel(x, y)
                     android.graphics.Color.blue(color) > 160 && android.graphics.Color.red(color) < 70
                 }
             }
-            pager.performTouchInput { cancel() }
-            assertTrue("The incoming blue page is exposed beneath the turning red page", turned)
-            rule.waitUntil(8_000) { Sessions.get(id!!)!!.lastPage == 0 }
-            pager.performTouchInput { swipeLeft() }
-            rule.waitUntil(8_000) { Sessions.get(id!!)!!.lastPage == 1 }
-            pager.performTouchInput { swipeLeft() }
-            rule.waitUntil(8_000) { Sessions.get(id!!)!!.lastPage == 1 }
-            pager.performTouchInput { swipeRight() }
-            rule.waitUntil(8_000) { Sessions.get(id!!)!!.lastPage == 0 }
+            android.util.Log.i("S154", "flip step 12"); pager.performTouchInput { cancel() }
+            android.util.Log.i("S154", "flip step 13"); assertTrue("The incoming blue page is exposed beneath the turning red page", turned)
+            android.util.Log.i("S154", "flip step 14"); rule.waitUntil(8_000) { Sessions.get(id!!)!!.lastPage == 0 }
+            android.util.Log.i("S154", "flip step 15"); pager.performTouchInput { swipeLeft() }
+            android.util.Log.i("S154", "flip step 16"); rule.waitUntil(8_000) { Sessions.get(id!!)!!.lastPage == 1 }
+            android.util.Log.i("S154", "flip step 17"); pager.performTouchInput { swipeLeft() }
+            android.util.Log.i("S154", "flip step 18"); rule.waitUntil(8_000) { Sessions.get(id!!)!!.lastPage == 1 }
+            android.util.Log.i("S154", "flip step 19"); pager.performTouchInput { swipeRight() }
+            android.util.Log.i("S154", "flip step 20"); rule.waitUntil(8_000) { Sessions.get(id!!)!!.lastPage == 0 }
 
-            setScale("0")
-            rule.waitUntil(5_000) { readScale().toFloatOrNull() == 0f }
-            rule.onNodeWithTag("sr_menu_handle", useUnmergedTree = true).performClick(); look156()
+            android.util.Log.i("S154", "flip step 21"); setScale("0")
+            android.util.Log.i("S154", "flip step 22"); rule.waitUntil(5_000) { readScale().toFloatOrNull() == 0f }
+            android.util.Log.i("S154", "flip step 23"); rule.onNodeWithTag("sr_menu_handle", useUnmergedTree = true).performClick(); look156()
             val reduced = ctx.getString(R.string.reader_flip_reduced_motion)
-            counter(reduced)
-            rule.onNodeWithTag("reader_layout_flip").assertExists(); rule.onNodeWithTag("reader_hide150").performClick()
+            android.util.Log.i("S154", "flip step 24"); counter(reduced)
+            android.util.Log.i("S154", "flip step 25"); rule.onNodeWithTag("reader_layout_flip").assertExists(); rule.onNodeWithTag("reader_hide150").performClick()
             val sessionId = requireNotNull(id)
-            ui { App.back() }
-            rule.onNodeWithTag("reader").assertDoesNotExist()
-            ui { App.go(Screen.Reader(sessionId)) }
-            rule.onNodeWithTag("sr_menu_handle", useUnmergedTree = true).performClick(); look156()
-            rule.onNodeWithTag("reader_layout_flip").assertIsSelected()
-            counter(reduced)
+            android.util.Log.i("S154", "flip step 26"); ui { App.back() }
+            android.util.Log.i("S154", "flip step 27"); rule.onNodeWithTag("reader").assertDoesNotExist()
+            android.util.Log.i("S154", "flip step 28"); ui { App.go(Screen.Reader(sessionId)) }
+            android.util.Log.i("S154", "flip step 29"); rule.onNodeWithTag("sr_menu_handle", useUnmergedTree = true).performClick(); look156()
+            android.util.Log.i("S154", "flip step 30"); rule.onNodeWithTag("reader_layout_flip").assertIsSelected()
+            android.util.Log.i("S154", "flip step 31"); counter(reduced)
         } finally {
-            setScale(scale)
-            ui { App.home(); id?.let(Sessions::close) }
+            android.util.Log.i("S154", "flip step 32"); setScale(scale)
+            android.util.Log.i("S154", "flip step 33"); ui { App.home(); id?.let(Sessions::close) }
             file.delete()
         }
     }
