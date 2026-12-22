@@ -4,6 +4,7 @@ import io.github.karlagathon.signumpdf.ui.home.HomeNames155
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.io.File
 
 class Release155Test {
     @Test fun namesOnTheStartScreen() {
