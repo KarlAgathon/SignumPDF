@@ -665,8 +665,8 @@ class Release111Test {
             android.util.Log.i("S154", "flip step 5"); rule.onNodeWithTag("reader_scale_width").performClick()
             android.util.Log.i("S154", "flip step 6"); rule.onNodeWithTag("reader_layout_vertical").assertExists()
             shot("135_reader_scale_menu")
-            android.util.Log.i("S154", "flip step 7"); rule.onNodeWithTag("reader_layout_flip").performScrollTo().performClick()
-            android.util.Log.i("S154", "flip step 8"); rule.onNodeWithTag("sr_menu_handle", useUnmergedTree = true).performClick(); rule.onNodeWithTag("reader_hide150").performClick(); rule.waitForIdle()
+            android.util.Log.i("S154", "flip step 7"); rule.onNodeWithTag("reader_layout_flip").performClick()
+            android.util.Log.i("S154", "flip step 8"); rule.onNodeWithTag("reader_hide150").performClick(); rule.waitForIdle()
             val pager = rule.onNodeWithTag("reader_pager")
             fun counter(text: String) = rule.waitUntil(8_000) {
                 rule.onAllNodesWithText(text).fetchSemanticsNodes().isNotEmpty()
