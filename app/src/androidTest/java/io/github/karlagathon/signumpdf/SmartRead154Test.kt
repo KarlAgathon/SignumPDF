@@ -103,10 +103,13 @@ class SmartRead154Test {
         val t0 = android.os.SystemClock.uptimeMillis()
         fun send(what: Int, o: Offset) = android.view.MotionEvent.obtain(t0, android.os.SystemClock.uptimeMillis(), what, o.x, o.y, 0)
             .also { it.source = android.view.InputDevice.SOURCE_TOUCHSCREEN; instr.uiAutomation.injectInputEvent(it, true); it.recycle() }
-        send(android.view.MotionEvent.ACTION_DOWN, pts.first()); if (hold > 0) Thread.sleep(hold)
+        send(android.view.MotionEvent.ACTION_DOWN, pts.first())
+        // a long press runs on the clock of the Compose test
+        if (hold > 0) { rule.mainClock.advanceTimeBy(hold); Thread.sleep(hold); rule.waitForIdle() }
         for (k in 1 until pts.size) for (i in 1..steps) { Thread.sleep(12); send(android.view.MotionEvent.ACTION_MOVE, pts[k - 1] + (pts[k] - pts[k - 1]) * (i / steps.toFloat())) }
         send(android.view.MotionEvent.ACTION_UP, pts.last()); rule.waitForIdle(); Thread.sleep(400)
     }
+    private fun origin(): Offset { val at = IntArray(2); instr.runOnMainSync { App.activity?.window?.decorView?.getLocationOnScreen(at) }; return Offset(at[0].toFloat(), at[1].toFloat()) }
     private fun back() { instr.uiAutomation.performGlobalAction(android.accessibilityservice.AccessibilityService.GLOBAL_ACTION_BACK); Thread.sleep(700); rule.waitForIdle() }
     private val w get() = ctx.resources.displayMetrics.widthPixels.toFloat()
     private val h get() = ctx.resources.displayMetrics.heightPixels.toFloat()
@@ -124,13 +127,13 @@ class SmartRead154Test {
         finger(Offset(w / 2, h * .45f)); assertTrue("a tap on the text hides the dots", !has("sr_menu_handle")); shot("02_dots_hidden")
         finger(Offset(w / 2, h * .45f)); wait("sr_menu_handle")
         tap("sr_menu_handle"); rule.onNodeWithTag("sr_opt_close", useUnmergedTree = true).assertIsDisplayed(); shot("03_options")
-        val row = rule.onNodeWithTag("sr_opt_close", useUnmergedTree = true).fetchSemanticsNode().boundsInWindow.center
+        val row = rule.onNodeWithTag("sr_opt_close", useUnmergedTree = true).fetchSemanticsNode().boundsInWindow.center + origin()
         finger(Offset(w * .9f, row.y), Offset(w * .1f, row.y)); shot("04_options_scrolled")
         back(); rule.waitForIdle(); if (has("sr_options154")) raw("FAIL_options_after_back"); assertTrue("Back closes the options, top=${App.top}", !has("sr_options154"))
         tap("sr_menu_handle"); tap("sr_opt_contents"); wait("sr_contents154"); shot("05_contents")
         rule.onAllNodesWithTag("sr_chapter154", useUnmergedTree = true)[2].performClick(); rule.waitForIdle(); shot("06_after_chapter")
         wait("sr_menu_handle"); tap("sr_menu_handle")
-        val again = rule.onNodeWithTag("sr_opt_close", useUnmergedTree = true).fetchSemanticsNode().boundsInWindow.center
+        val again = rule.onNodeWithTag("sr_opt_close", useUnmergedTree = true).fetchSemanticsNode().boundsInWindow.center + origin()
         finger(Offset(w * .9f, again.y), Offset(w * .1f, again.y))
         tap("sr_opt_mark"); wait("mark_bar154"); shot("07_mark_bar")
         // Mark opens with the highlighter already on
@@ -139,7 +142,7 @@ class SmartRead154Test {
         finger(Offset(w * .2f, h * .55f), Offset(w * .75f, h * .55f)); waitHits(id, 2); shot("09_underlined")
         assertTrue("the tool stays on and the bar stays", has("mark_bar154"))
         finger(Offset(w / 2, h * .7f), Offset(w / 2, h * .5f)); assertEquals("up and down only scrolls", 2, hits(id).size); shot("10_bar_after_scroll")
-        val at = rule.onNodeWithTag("mark_move154", useUnmergedTree = true).fetchSemanticsNode().boundsInWindow.center
+        val at = rule.onNodeWithTag("mark_move154", useUnmergedTree = true).fetchSemanticsNode().boundsInWindow.center + origin()
         finger(at, Offset(at.x, h * .25f)); shot("11_bar_moved")
         tap("mark_hide154"); wait("mark_tab154"); shot("12_bar_hidden")
         tap("mark_tab154"); wait("mark_bar154")
@@ -165,11 +168,12 @@ class SmartRead154Test {
     }
 
     @Test fun c_openingRing() {
-        val id = open(160)
-        ui { App.go(Screen.SmartRead(id)) }
-        // the test clock would wait for the whole opening, so the screen is photographed directly
-        val dir = File(ctx.filesDir, "screens").apply { mkdirs() }
-        repeat(8) { k -> Thread.sleep(700); instr.uiAutomation.takeScreenshot()?.let { b -> File(dir, "30_ring_$k.png").outputStream().use { b.compress(Bitmap.CompressFormat.PNG, 100, it) } } }
+        val id = open(120)
+        android.util.Log.i("S154", "document open")
+        rule.mainClock.autoAdvance = false
+        instr.runOnMainSync { App.go(Screen.SmartRead(id)) }
+        repeat(14) { k -> rule.mainClock.advanceTimeBy(400); Thread.sleep(400); android.util.Log.i("S154", "ring $k"); raw("30_ring_%02d".format(k)) }
+        rule.mainClock.autoAdvance = true
         wait("sr_menu_handle", 120_000); shot("31_ring_done")
     }
 

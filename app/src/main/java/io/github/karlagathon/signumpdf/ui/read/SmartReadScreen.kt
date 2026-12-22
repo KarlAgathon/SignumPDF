@@ -332,7 +332,11 @@ fun SmartReadScreen(sessionId: String, autoPlay: Boolean = false) {
         val ctl = window?.let { androidx.core.view.WindowCompat.getInsetsController(it, it.decorView) }
         ctl?.systemBarsBehavior = androidx.core.view.WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
         ctl?.hide(androidx.core.view.WindowInsetsCompat.Type.systemBars())
-        onDispose { ctl?.show(androidx.core.view.WindowInsetsCompat.Type.systemBars()) }
+        // the paper goes up to the edge beside the camera too; the text itself keeps away from the camera (see [cut])
+        val before = window?.attributes?.let { if (android.os.Build.VERSION.SDK_INT >= 28) it.layoutInDisplayCutoutMode else 0 } ?: 0
+        fun edge(mode: Int) { if (android.os.Build.VERSION.SDK_INT >= 28) window?.let { w -> w.attributes = w.attributes.also { it.layoutInDisplayCutoutMode = mode } } }
+        edge(android.view.WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES)
+        onDispose { edge(before); ctl?.show(androidx.core.view.WindowInsetsCompat.Type.systemBars()) }
     }
 
     fun toPage(p: Int, action: StartAction = StartAction.NONE) { s.lastPage = p; leaveTo151(s.id, action) }
@@ -622,6 +626,7 @@ fun SmartReadScreen(sessionId: String, autoPlay: Boolean = false) {
         // first few times: how to call the options
         var tapHint by remember { mutableStateOf(Prefs.showHint("sr_dots154")) }
         LaunchedEffect(Unit) { if (tapHint) { Prefs.bumpHint("sr_dots154"); kotlinx.coroutines.delay(4000); tapHint = false } }
+        LaunchedEffect(dots, options) { if (!dots || options) tapHint = false }
         if (tapHint && !sheetOpen && !marking) Row(Modifier.align(Alignment.BottomCenter).padding(bottom = 76.dp, start = 16.dp, end = 16.dp).clip(RoundedCornerShape(16.dp)).background(Color(0xFF101012))
             .border(1.dp, Color(0xFF786848), RoundedCornerShape(16.dp)).padding(horizontal = 16.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
             Icon(Icons.Outlined.TouchApp, null, tint = Champagne.Soft, modifier = Modifier.size(24.dp))

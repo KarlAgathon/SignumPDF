@@ -9,6 +9,7 @@ $A shell settings put secure immersive_mode_confirmations confirmed || true
 sleep 15; $A logcat -c || true
 timeout 300 adb install -r app/build/outputs/apk/debug/app-debug.apk
 timeout 120 adb install -r app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
+adb logcat -v time > "$OUT/logcat.txt" 2>/dev/null &
 for T in a_readingOptionsAndMarks b_landscapeAndLook d_markingInTheDocument c_openingRing; do
   echo "== $T" | tee -a "$OUT/instrumentation.txt"
   timeout 420 adb shell am instrument -w -e class "io.github.karlagathon.signumpdf.SmartRead154Test#$T" "$DBG.test/androidx.test.runner.AndroidJUnitRunner" > "$OUT/one.txt" 2>&1
@@ -16,6 +17,6 @@ for T in a_readingOptionsAndMarks b_landscapeAndLook d_markingInTheDocument c_op
   $A exec-out run-as "$DBG" tar -cf - -C files screens > "$OUT/s.tar" && tar -xf "$OUT/s.tar" -C "$OUT/screenshots" --strip-components=1
   rm -f "$OUT/s.tar"
 done
-$A logcat -d > "$OUT/logcat.txt" || true
-grep -A25 "FATAL EXCEPTION" "$OUT/logcat.txt" | head -60 | tee "$OUT/crashes.txt"; rm -f "$OUT/logcat.txt" "$OUT/one.txt"
+grep -E "S154|OutOfMemory|lowmemorykiller|Fatal signal|signumpdf.*died" "$OUT/logcat.txt" | tail -60 > "$OUT/notes.txt"
+grep -A25 "FATAL EXCEPTION" "$OUT/logcat.txt" | head -60 | tee "$OUT/crashes.txt"; rm -f "$OUT/logcat.txt" "$OUT/one.txt"; kill %1 2>/dev/null
 exit $FAIL
