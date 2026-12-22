@@ -2,6 +2,7 @@ SIGNUM PDF 1.5.5 • build 142
 
 - [CHANGED] Start screen: Continue reading is a low card with the name in one line, below it the progress bar and the page ("35 of 92") in one line, and a smaller play button.
 - [CHANGED] Start screen: Favourites are as wide as the big buttons, filled with the top of the first page, with the short name below in the same size as the buttons.
+- [FIXED] Start screen: a new favourite is seen at once instead of staying hidden at the left.
 - [CHANGED] Start screen: PREMIUM stands below the name instead of the version number. The version is in Settings.
 
 SIGNUM PDF 1.5.4 • build 141

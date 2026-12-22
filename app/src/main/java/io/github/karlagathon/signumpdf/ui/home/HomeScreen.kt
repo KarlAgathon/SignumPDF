@@ -468,6 +468,10 @@ fun ProfileAvatar(onClick: () -> Unit) {
 private fun FavoritesStrip(favorites: List<RecentDoc>, onOpen: (RecentDoc) -> Unit, menu: @Composable (RecentDoc) -> List<MenuEntry>) {
     val c = LocalSignum.current
     val state = androidx.compose.foundation.lazy.rememberLazyListState()
+    // 1.5.5: a new favourite stands first — the row goes back to the start, or it would stay hidden at the left
+    val newest = favorites.firstOrNull()?.uri.orEmpty()
+    var shownFirst by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(newest) }
+    LaunchedEffect(newest) { if (newest != shownFirst) { shownFirst = newest; state.scrollToItem(0) } }
     var hint by remember { mutableStateOf(favorites.size > 2 && Prefs.showHint("home_favs")) }
     LaunchedEffect(Unit) { if (hint) Prefs.bumpHint("home_favs") }
     LaunchedEffect(state.firstVisibleItemIndex) { if (state.firstVisibleItemIndex > 0 && hint) { Prefs.retireHint("home_favs"); hint = false } }

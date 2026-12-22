@@ -54,7 +54,7 @@ class Home155Test {
     @Test fun a_startScreen() {
         val read = doc("RIVER HANDBOOK.pdf", 92); val fav = listOf(doc("BLANK FORM TRAVEL.pdf", 1), doc("Bill.pdf", 1), doc("Minutes of the meeting.pdf", 2))
         ui {
-            App.home()
+            App.home(); fav.forEach { Prefs.setFavoriteDoc(it, false) }
             Prefs.addRecent(read); Prefs.setPagePosition(read.uri, 34); Prefs.setPageCount151(read.uri, 92)
             fav.take(1).forEach { Prefs.setFavoriteDoc(it, true) }
         }
@@ -66,6 +66,7 @@ class Home155Test {
         assertTrue("the card is low", b("home_continue151").height < b("home_open").height * .75f)
         ui { fav.drop(1).forEach { Prefs.setFavoriteDoc(it, true) } }
         shot("51_home_three")
+        assertEquals("a new favourite is seen at once", b("home_open").left, b("home_fav_0").left, 2f)
         // a real finger from right to left and back: the third favourite comes in whole, nothing is cut
         fun shown(tag: String) = rule.onAllNodesWithTag(tag, useUnmergedTree = true).fetchSemanticsNodes().firstOrNull()?.boundsInRoot
         val y = b("home_fav_0").center.y; val width = ctx.resources.displayMetrics.widthPixels.toFloat()
