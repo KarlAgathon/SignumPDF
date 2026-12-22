@@ -11,7 +11,6 @@ import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
-import androidx.test.espresso.Espresso
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.tom_roush.pdfbox.pdmodel.PDDocument
@@ -91,14 +90,16 @@ class SmartRead154Test {
     private fun wait(tag: String, ms: Long = 40_000) = rule.waitUntil(ms) { has(tag) }
     private fun tap(tag: String) { wait(tag); rule.onNodeWithTag(tag, useUnmergedTree = true).performClick(); rule.waitForIdle() }
     /** a real finger through the whole system, not a simulated Compose event */
-    private fun finger(vararg pts: Offset, hold: Long = 0, steps: Int = 12) {
+    private fun finger(a: Offset, b: Offset? = null, hold: Long = 0, steps: Int = 12) {
+        val pts = listOfNotNull(a, b)
         val t0 = android.os.SystemClock.uptimeMillis()
-        fun send(a: Int, o: Offset) = android.view.MotionEvent.obtain(t0, android.os.SystemClock.uptimeMillis(), a, o.x, o.y, 0)
+        fun send(what: Int, o: Offset) = android.view.MotionEvent.obtain(t0, android.os.SystemClock.uptimeMillis(), what, o.x, o.y, 0)
             .also { it.source = android.view.InputDevice.SOURCE_TOUCHSCREEN; instr.uiAutomation.injectInputEvent(it, true); it.recycle() }
         send(android.view.MotionEvent.ACTION_DOWN, pts.first()); if (hold > 0) Thread.sleep(hold)
         for (k in 1 until pts.size) for (i in 1..steps) { Thread.sleep(12); send(android.view.MotionEvent.ACTION_MOVE, pts[k - 1] + (pts[k] - pts[k - 1]) * (i / steps.toFloat())) }
         send(android.view.MotionEvent.ACTION_UP, pts.last()); rule.waitForIdle(); Thread.sleep(400)
     }
+    private fun back() { instr.uiAutomation.performGlobalAction(android.accessibilityservice.AccessibilityService.GLOBAL_ACTION_BACK); Thread.sleep(700); rule.waitForIdle() }
     private val w get() = ctx.resources.displayMetrics.widthPixels.toFloat()
     private val h get() = ctx.resources.displayMetrics.heightPixels.toFloat()
     private fun hits(id: String) = PdfTools.annotationIndex(Sessions.get(id)!!.current.rev).filter { it.second.lines.isNotEmpty() }
@@ -117,7 +118,7 @@ class SmartRead154Test {
         tap("sr_menu_handle"); rule.onNodeWithTag("sr_opt_close", useUnmergedTree = true).assertIsDisplayed(); shot("03_options")
         val row = rule.onNodeWithTag("sr_opt_close", useUnmergedTree = true).fetchSemanticsNode().boundsInWindow.center
         finger(Offset(w * .9f, row.y), Offset(w * .1f, row.y)); shot("04_options_scrolled")
-        Espresso.pressBack(); rule.waitForIdle(); assertTrue(!has("sr_options154"))
+        back(); rule.waitForIdle(); assertTrue(!has("sr_options154"))
         tap("sr_menu_handle"); tap("sr_opt_contents"); wait("sr_contents154"); shot("05_contents")
         rule.onAllNodesWithTag("sr_chapter154", useUnmergedTree = true)[2].performClick(); rule.waitForIdle(); shot("06_after_chapter")
         wait("sr_menu_handle"); tap("sr_menu_handle")
@@ -134,10 +135,10 @@ class SmartRead154Test {
         finger(at, Offset(at.x, h * .25f)); shot("11_bar_moved")
         tap("mark_hide154"); wait("mark_tab154"); shot("12_bar_hidden")
         tap("mark_tab154"); wait("mark_bar154")
-        Espresso.pressBack(); rule.waitForIdle(); assertTrue(!has("mark_bar154"))
+        back(); rule.waitForIdle(); assertTrue(!has("mark_bar154"))
         finger(Offset(w * .4f, h * .45f), hold = 900); wait("mark_bar154"); shot("13_word_chosen")
-        Espresso.pressBack(); Espresso.pressBack(); rule.waitForIdle()
-        Espresso.pressBack(); rule.waitUntil(10_000) { App.top is Screen.Workspace }
+        back(); back(); rule.waitForIdle()
+        back(); rule.waitUntil(10_000) { App.top is Screen.Workspace }
         shot("14_back_in_document"); assertEquals(2, hits(id).size)
     }
 
@@ -148,10 +149,10 @@ class SmartRead154Test {
         ui { App.activity?.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE }
         Thread.sleep(3000); wait("sr_menu_handle"); tap("sr_menu_handle"); shot("20_landscape_options")
         tap("sr_opt_look"); shot("21_landscape_look")
-        Espresso.pressBack(); rule.waitForIdle()
+        back(); rule.waitForIdle()
         ui { App.activity?.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_PORTRAIT }
         Thread.sleep(3000); wait("sr_menu_handle"); tap("sr_menu_handle")
-        for (k in listOf("goto")) { tap("sr_opt_$k"); shot("22_$k"); Espresso.pressBack(); rule.waitForIdle() }
+        for (k in listOf("goto")) { tap("sr_opt_$k"); shot("22_$k"); back(); rule.waitForIdle() }
         shot("23_end")
     }
 
