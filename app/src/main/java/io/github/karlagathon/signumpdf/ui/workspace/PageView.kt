@@ -187,15 +187,20 @@ fun PageView(
     val heightDp = widthDp * (geom.height / geom.width)
     val bucket = ((pxW.coerceAtMost(2600f) / 320f).roundToInt().coerceAtLeast(1) * 320)
     // keep the last valid picture (any resolution) on screen until the sharper one is ready: no white flashes
-    var bmp by remember(renderer, index) { mutableStateOf<Bitmap?>(renderer?.cachedClosest(index, bucket)) }
+    // 1.5.4: also when the document was changed (a mark was written): the old picture stays until the new one is drawn
+    val lastBmp = remember(index, geom.width, geom.height) { arrayOfNulls<Bitmap>(1) }
+    var bmp by remember(renderer, index) { mutableStateOf<Bitmap?>(renderer?.cachedClosest(index, bucket) ?: lastBmp[0]) }
     LaunchedEffect(renderer, index, bucket) {
         val r = renderer ?: return@LaunchedEffect
         val h = (bucket * geom.height / geom.width).roundToInt()
-        r.cached(index, bucket)?.let { bmp = it; return@LaunchedEffect }
+        r.cached(index, bucket)?.let { bmp = it; lastBmp[0] = it; return@LaunchedEffect }
         // during a pinch the bucket changes many times per second: wait briefly so obsolete renders are
         // cancelled (this effect restarts) instead of queueing behind each other while pages stay blank
-        if (bmp != null) kotlinx.coroutines.delay(140)
-        r.render(index, bucket, h)?.let { bmp = it }
+        val old = bmp != null && r.cachedClosest(index, bucket) == null
+        if (bmp != null && !old) kotlinx.coroutines.delay(140)
+        val fresh = r.render(index, bucket, h)
+        // a picture of the earlier state never stays when the new one cannot be drawn
+        if (fresh != null) { bmp = fresh; lastBmp[0] = fresh } else if (old) { bmp = null; lastBmp[0] = null }
     }
     val cbState = rememberUpdatedState(cb)
     val desc = stringResource(R.string.page_n, index + 1)

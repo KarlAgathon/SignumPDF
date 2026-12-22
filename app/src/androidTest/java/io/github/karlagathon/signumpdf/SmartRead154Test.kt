@@ -189,6 +189,9 @@ class SmartRead154Test {
         tap("mark_HIGHLIGHT"); waitHits(id, 1); shot("42_document_marked")
         shot("43_bar_with_copy")
         // along a line of the second page with the tool on
-        finger(Offset(w * .1f, h * .93f), Offset(w * .6f, h * .93f)); waitHits(id, 2); shot("44_document_line")
+        finger(Offset(w * .1f, h * .93f), Offset(w * .6f, h * .93f)); waitHits(id, 2); raw("44_right_after"); shot("44_document_line")
+        val b = instr.uiAutomation.takeScreenshot().copy(Bitmap.Config.ARGB_8888, false)
+        var inked = 0; for (x in 0 until b.width step 4) for (y in b.height / 3 until b.height * 9 / 10 step 4) if (b.getPixel(x, y).let { Color.red(it) < 200 && Color.blue(it) > 90 }) inked++
+        assertTrue("the page is drawn after the mark ($inked)", inked > 1000)
     }
 }
