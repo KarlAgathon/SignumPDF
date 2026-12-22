@@ -746,6 +746,8 @@ fun SmartReadScreen(sessionId: String, autoPlay: Boolean = false) {
             }
         }
         }
+        // measured outside of the drawing: inside the recorded sheet the density asks itself without end
+        val foldPx = with(LocalDensity.current) { 26.dp.toPx() }
         androidx.compose.foundation.layout.Row(Modifier.fillMaxSize().graphicsLayer {
             // page by page: the new page comes in from the side the old one makes room at
             translationX = if (slides && turn.sheet != null) (if (turn.dir < 0) (1f + turn.fold) else (turn.fold - 1f)) * size.width else 0f
@@ -757,7 +759,7 @@ fun SmartReadScreen(sessionId: String, autoPlay: Boolean = false) {
                 fun hide(x: Float, w: Float, y: Float) { if (!y.isNaN()) drawRect(paperNow, Offset(x, y), androidx.compose.ui.geometry.Size(w, (all.height - y).coerceAtLeast(0f))) }
                 hide(0f, half, turn.cover); if (double) hide(half, half, if (rightEmpty) 0f else turn.coverRight)
                 // the fold of an open book
-                if (double) { val f = 26.dp.toPx(); val dark = Color.Black.copy(alpha = if (darkPaper) .5f else .13f)
+                if (double) { val f = foldPx; val dark = Color.Black.copy(alpha = if (darkPaper) .5f else .13f)
                     drawRect(androidx.compose.ui.graphics.Brush.horizontalGradient(listOf(Color.Transparent, dark, Color.Transparent), half - f, half + f), Offset(half - f, 0f), androidx.compose.ui.geometry.Size(2 * f, all.height)) }
             }
             drawLayer(sheetLayer)
