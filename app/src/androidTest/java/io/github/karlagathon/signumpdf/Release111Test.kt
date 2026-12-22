@@ -35,6 +35,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.swipe
 import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -619,6 +620,13 @@ class Release111Test {
         ui { App.home(); ScanSession.clear(ctx) }
     }
 
+    private fun look156() {
+        rule.waitForIdle()
+        repeat(4) { if (runCatching { rule.onNodeWithTag("sr_opt_look", useUnmergedTree = true).assertIsDisplayed() }.isFailure)
+            rule.onNodeWithTag("sr_opt_close", useUnmergedTree = true).performTouchInput { swipe(center, center.copy(x = center.x - 600f), 200) } }
+        rule.onNodeWithTag("sr_opt_look", useUnmergedTree = true).performClick()
+    }
+
     @Test fun readerFlipRendersATurnSettlesAndRemembersItsLayout() {
         fun readScale() = instr.uiAutomation.executeShellCommand("settings get global animator_duration_scale")
             .let { android.os.ParcelFileDescriptor.AutoCloseInputStream(it).bufferedReader().use { r -> r.readText().trim() } }
@@ -653,12 +661,12 @@ class Release111Test {
                 }
             }
             rule.waitUntil(20_000) { id != null && App.top is Screen.Reader }
-            rule.onNodeWithTag("sr_menu_handle", useUnmergedTree = true).performClick(); rule.onNodeWithTag("sr_opt_look", useUnmergedTree = true).performScrollTo().performClick()
+            rule.onNodeWithTag("sr_menu_handle", useUnmergedTree = true).performClick(); look156()
             rule.onNodeWithTag("reader_scale_width").performClick()
             rule.onNodeWithTag("reader_layout_vertical").assertExists()
             shot("135_reader_scale_menu")
             rule.onNodeWithTag("reader_layout_flip").performScrollTo().performClick()
-            rule.onNodeWithTag("sr_menu_handle", useUnmergedTree = true).performClick(); rule.onNodeWithTag("sr_opt_look", useUnmergedTree = true).performScrollTo().performClick()
+            rule.onNodeWithTag("sr_menu_handle", useUnmergedTree = true).performClick(); look156()
             val pager = rule.onNodeWithTag("reader_pager")
             fun counter(text: String) = rule.waitUntil(8_000) {
                 rule.onAllNodesWithText(text).fetchSemanticsNodes().isNotEmpty()
@@ -691,7 +699,7 @@ class Release111Test {
 
             setScale("0")
             rule.waitUntil(5_000) { readScale().toFloatOrNull() == 0f }
-            rule.onNodeWithTag("sr_menu_handle", useUnmergedTree = true).performClick(); rule.onNodeWithTag("sr_opt_look", useUnmergedTree = true).performScrollTo().performClick()
+            rule.onNodeWithTag("sr_menu_handle", useUnmergedTree = true).performClick(); look156()
             val reduced = ctx.getString(R.string.reader_flip_reduced_motion)
             counter(reduced)
             rule.onNodeWithTag("reader_layout_flip").assertExists()
@@ -699,7 +707,7 @@ class Release111Test {
             ui { App.back() }
             rule.onNodeWithTag("reader").assertDoesNotExist()
             ui { App.go(Screen.Reader(sessionId)) }
-            rule.onNodeWithTag("sr_menu_handle", useUnmergedTree = true).performClick(); rule.onNodeWithTag("sr_opt_look", useUnmergedTree = true).performScrollTo().performClick()
+            rule.onNodeWithTag("sr_menu_handle", useUnmergedTree = true).performClick(); look156()
             rule.onNodeWithTag("reader_layout_flip").assertIsSelected()
             counter(reduced)
         } finally {
