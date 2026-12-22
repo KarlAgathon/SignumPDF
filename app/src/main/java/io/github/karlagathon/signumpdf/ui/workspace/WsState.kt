@@ -319,6 +319,26 @@ class WsState(val s: DocumentSession, initialMode: WsMode) {
     /** the keyboard was hidden with the keyboard chip / Back while a text stays open for editing */
     var imeHidden144 by mutableStateOf(false)
     /** what the INSERT menu places with the next tap (a ready object: date / time text, shape …) */
+    // ---------------- 1.5.3
+    /** editing: a tap picks what to change, the bar shows only the tools for that thing */
+    var editing153 by mutableStateOf(false)
+    /** the open step of a tool ("size", "move") */
+    var sub153 by mutableStateOf<String?>(null)
+    /** the list to open ("fonts", "colour") as soon as the chosen text is open for typing */
+    var want153 by mutableStateOf<String?>(null)
+    /** the note picked in My notes: circled on the page, with its small panel */
+    var note153 by mutableStateOf<Note153?>(null)
+    /** the first tab of the order / on-off sheet (0 main, 1 Edit, 2 Insert) */
+    var orderTab153 by mutableIntStateOf(0)
+
+    /** never greyed: a document that may not be changed says why */
+    fun startEditing153(): Boolean {
+        if (s.info?.canModify != true) { dialog = Dlg.Restricted; return false }
+        closeMenus144(); dock144 = null; sub153 = null; note153 = null
+        tool = Tool.SELECT; mode = WsMode.EDIT; editing153 = true
+        return true
+    }
+
     fun closeMenus144() { bar144 = null; choice144 = null; ctxMenu144 = false; ctxArrange144 = false }
 
     var dialog by mutableStateOf<Dlg?>(null)

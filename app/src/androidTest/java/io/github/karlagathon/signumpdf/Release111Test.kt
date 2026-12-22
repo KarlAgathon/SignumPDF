@@ -437,6 +437,7 @@ class Release111Test {
         rule.onNodeWithTag("document_speed_dial").assertDoesNotExist()
         shot("41c_viewer_fullscreen")
         rule.onNodeWithTag("viewer_restore_controls").performClick()
+        rule.onNodeWithTag("read_tools153").performClick()   // 1.5.3: the dots fan out, Tools brings the bars back
         rule.onNodeWithTag("document_speed_dial").assertExists()
         ui { Sessions.close(id); App.home() }
     }

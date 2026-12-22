@@ -1043,7 +1043,6 @@
     <string name="scan_internal_license">OpenCV 4.13.0 · Apache License 2.0</string>
     <string name="native_style_limited">Для настроек шрифта нужна целая редактируемая строка исходного текста PDF.</string>
     <string name="scan_keep_capture">Оставить эту страницу</string>
-    <string name="crop_zoom">Масштаб</string>
     <string name="previous_write_recovered">Предыдущее сохранение было прервано. Восстановленный документ содержит версию до этого сохранения. Используйте «Сохранить как», чтобы выбрать место.</string>
     <string name="cam_dark">Добавьте света или включите фонарик</string>
     <string name="cam_blurred">Не двигайтесь и дайте камере сфокусироваться</string>
@@ -1054,7 +1053,6 @@
     <string name="replace_with">Заменить на</string>
     <string name="review_replacements">Проверить замены</string>
     <string name="confirm_text_deletion">Подтвердить удаление текста</string>
-    <string name="manage_annotations">Управление аннотациями</string>
     <string name="detect_blank_pages">Найти пустые страницы</string>
     <string name="blank_candidates_count">Возможно пустые страницы: %1$d</string>
     <string name="target_size">Максимальный размер (МБ, 1 МБ = 1 000 000 байт)</string>
@@ -1443,7 +1441,6 @@
     <string name="scan_filter_colour">Цвет</string>
     <string name="scan_filters_other">Другие фильтры</string>
     <string name="scan_adjust">Яркость, контраст и сила</string>
-    <string name="scan_soft_retake">Немного размыто. Снять ещё раз?</string>
     <string name="scan_rotate">Повернуть</string>
     <string name="scan_continue_short">Продолжить</string>
     <string name="scan_done_save_title">Сохранить скан?</string>
@@ -1512,7 +1509,6 @@
     <string name="scan_kind_passport">Паспорт</string>
     <string name="scan_card_fit">Поместите карту в рамку</string>
     <string name="scan_card_closer">Подойдите ближе, чтобы карта заполнила рамку</string>
-    <string name="scan_btn_more">Ещё</string>
     <string name="scan_passport_fit">Поместите страницу паспорта с фото в рамку</string>
     <string name="scan_card_skip_back">Без оборотной стороны</string>
     <string name="scan_sig_found_many">Найдено подписей: %1$d. Сохранить одну в ваши подписи?</string>
@@ -1705,7 +1701,6 @@
     <string name="scan_pages_taken">Отсканировано страниц: %1$d</string>
     <string name="diag_sc_docaligner">DocAligner</string>
     <string name="crop_card">Карта</string>
-    <string name="crop_straighten">Выровнять</string>
     <string name="scan_capture_title">Съёмка</string>
     <string name="scan_capture_sub">Звук, вибрация, скорость и качество изображения</string>
     <string name="scan_sound">Звук затвора</string>
@@ -2207,18 +2202,9 @@
     <string name="b144_auto_recovery_sub">Хранит личную копию работы на этом устройстве на случай закрытия приложения</string>
     <string name="b144_recovery_interval">Копия для восстановления каждые (секунды)</string>
     <string name="b144_recovery_keep">Хранить копии для восстановления (дни)</string>
-    <string name="p145_pages_title">Страницы</string>
-    <string name="p145_none_ticked">Ничего не отмечено: действия применяются к текущей странице</string>
-    <string name="p145_ticked_n">Отмечено %1$d из %2$d</string>
     <string name="p145_select_all">Все</string>
-    <string name="p145_move_earlier">Переместить раньше</string>
-    <string name="p145_move_later">Переместить позже</string>
     <string name="p145_auto_edges">Авто края</string>
-    <string name="p145_adjust">Настроить</string>
-    <string name="p145_applies_to">Для %1$d стр.</string>
-    <string name="p145_apply">Применить</string>
     <string name="p145_quality">Сила</string>
-    <string name="p145_reset">Вернуть оригинал</string>
     <string name="p145_delete_n">Удалить %1$d стр. из этого скана?</string>
     <string name="p145_edges_missed">Края не найдены на %1$d стр.; оставлены как были</string>
     <string name="p145_smart_bw">Умный Ч/Б</string>
@@ -2409,7 +2395,6 @@
     <string name="d149_pick_n">Применить к %1$d</string>
     <string name="d149_pick_pages">Какие страницы?</string>
     <string name="d149_resize">Изменить размер</string>
-    <string name="d149_save_as">Сохранить как</string>
     <string name="d149_scope_all">Все (%1$d)</string>
     <string name="d149_scope_picked">Выбранные…</string>
     <string name="d149_scope_this">Эта</string>
@@ -2464,7 +2449,6 @@
     <string name="d152_stays">Документ останется на телефоне</string>
     <string name="d152_stay_many">Документы останутся на телефоне</string>
     <string name="d152_remove_all">Убрать все</string>
-    <string name="d152_remove_picked">Убрать выбранные (%1$d)</string>
     <string name="d152_removed">Убрано из «Продолжить чтение»</string>
     <string name="d152_put_back">Вернуть</string>
     <string name="d152_last_read">Последняя: %1$d</string>
@@ -2477,4 +2461,39 @@
     <string name="d152_finger">Уберите палец с листа</string>
     <string name="d152_shadow">На лист падает тень</string>
     <string name="d152_mrz">Покажите обе нижние строки (&lt;&lt;&lt;)</string>
+    <string name="d153_share_n">Поделиться (%1$d)</string>
+    <string name="d153_save_n">Сохранить (%1$d)</string>
+    <string name="d153_remove_n">Убрать (%1$d)</string>
+    <string name="d153_pages_removed">Убрано страниц: %1$d</string>
+    <string name="d153_crop_hint">Перетащите углы к краям листа</string>
+    <string name="d153_crop_zoom_hint">Увеличьте снимок двумя пальцами</string>
+    <string name="d153_straighten">Выровнять</string>
+    <string name="d153_zoom_in">Увеличить</string>
+    <string name="d153_find_edges">Найти края</string>
+    <string name="d153_no_edges">Края листа не найдены</string>
+    <string name="d153_dark">Снимок слишком тёмный</string>
+    <string name="d153_bright">Снимок слишком светлый</string>
+    <string name="d153_blurred">Снимок немного размыт</string>
+    <string name="d153_check_edges">Проверьте, верно ли найдены края</string>
+    <string name="d153_shoot_again">Переснять</string>
+    <string name="d153_cut_out">Лист вырезан</string>
+    <string name="d153_fan_notes">Заметки</string>
+    <string name="d153_fan_read">Чтение</string>
+    <string name="d153_fan_tools">Инструменты</string>
+    <string name="d153_menu">Открыть меню</string>
+    <string name="d153_tap_to_edit">Коснитесь того, что хотите изменить</string>
+    <string name="d153_change">Изменить</string>
+    <string name="d153_font">Шрифт</string>
+    <string name="d153_order">Порядок</string>
+    <string name="d153_marked">Выделено</string>
+    <string name="d153_drawing">Рисунок</string>
+    <string name="d153_drawings">Рисунки</string>
+    <string name="d153_stamps">Штампы</string>
+    <string name="d153_shape">Фигура</string>
+    <string name="d153_my_notes">Мои заметки</string>
+    <string name="d153_by_hand">Нарисовано от руки</string>
+    <string name="d153_no_notes">Заметок пока нет</string>
+    <string name="d153_no_notes_how">Удерживайте палец на тексте и выберите выделение или заметку.</string>
+    <string name="d153_add_note">Добавить заметку</string>
+    <string name="d153_note_removed">Убрано</string>
 </resources>

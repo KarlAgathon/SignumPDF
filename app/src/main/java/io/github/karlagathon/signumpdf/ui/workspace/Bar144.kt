@@ -32,7 +32,6 @@ import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.CropSquare
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.Draw
-import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.Event
 import androidx.compose.material.icons.outlined.FileUpload
 import androidx.compose.material.icons.outlined.FormatStrikethrough
@@ -140,15 +139,16 @@ internal fun Bar144(st: WsState, actions: DocActions, h: BarHooks) {
         st.choice144?.let {
             when (it) {
                 "save" -> SaveSheet145(st, actions) { st.choice144 = null }
-                "customize" -> CustomizeBars145(editItems144(st, actions), insertItems144(st, h)) { st.choice144 = null }
+                "customize" -> CustomizeBars145(editItems144(st, actions), insertItems144(st, h), st.orderTab153) { st.choice144 = null; st.orderTab153 = 0 }
                 else -> ChoiceList144(st, actions, h, it)
             }
         }
-        HorizontalDivider(color = c.separator)
+        if (!st.editing153 || st.bar144 != null || editTarget144(st) || st.selectedOverlay() != null) HorizontalDivider(color = c.separator)
         when (st.bar144) {
-            "edit" -> SubRow144("edit", arrange145("edit", editItems144(st, actions))) { st.bar144 = null; st.choice144 = null }
-            "insert" -> SubRow144("insert", arrange145("insert", insertItems144(st, h))) { st.bar144 = null; st.choice144 = null }
-            else -> MainRow144(st, actions)
+            "edit" -> SubRow144("edit", arrange145("edit", editItems144(st, actions)).let { all -> if (st.editing153) all.filter { it.enabled } else all },
+                onOrder = { st.orderTab153 = 1; st.choice144 = "customize" }) { st.bar144 = null; st.choice144 = null }
+            "insert" -> SubRow144("insert", arrange145("insert", insertItems144(st, h)), onOrder = { st.orderTab153 = 2; st.choice144 = "customize" }) { st.bar144 = null; st.choice144 = null }
+            else -> if (st.editing153) EditTools153(st, actions, h) else MainRow144(st, actions)
         }
     }
 }
@@ -167,10 +167,9 @@ internal fun arrange145(key: String, items: List<Item144>): List<Item144> {
 @Composable
 private fun MainRow144(st: WsState, actions: DocActions) {
     val s = st.s
-    val canEdit = editTarget144(st) && (s.info?.canModify == true || s.info?.canAnnotate == true)
     @Suppress("UNUSED_VARIABLE") val rev = Prefs.barRevision145
     val shown = Prefs.barLayout145("main", MAIN145).filter { it.second || it.first == "more" }.map { it.first }
-    val customize = { st.closeMenus144(); st.choice144 = "customize" }
+    val customize = { st.closeMenus144(); st.orderTab153 = 0; st.choice144 = "customize" }
     if (shown.isEmpty()) {
         // everything was switched off: one small button brings the choice back (owner: never get stuck)
         Row(Modifier.fillMaxWidth().heightIn(min = 56.dp).clickable(role = Role.Button) { customize() }.testTag("bar145_customize_only"),
@@ -184,8 +183,9 @@ private fun MainRow144(st: WsState, actions: DocActions) {
         val m = Modifier.weight(1f)
         shown.forEach { id ->
             when (id) {
-                "edit" -> BarButton144(Icons.Outlined.Edit, stringResource(R.string.document_edit), m.testTag("doc_bar_edit"), canEdit, st.bar144 == "edit", customize) {
-                    st.choice144 = null; st.dock144 = null; st.ctxMenu144 = false; st.bar144 = "edit"
+                "edit" -> BarButton144(io.github.karlagathon.signumpdf.ui.components.Icons153.Pen, stringResource(R.string.document_edit), m.testTag("doc_bar_edit"), onLong = customize) {
+                    // 1.5.3: always works — editing starts, and a tap picks what to change
+                    st.startEditing153()
                 }
                 "insert" -> BarButton144(Icons.Outlined.AddCircleOutline, stringResource(R.string.insert), m.testTag("doc_bar_insert"), true, st.bar144 == "insert", customize) {
                     st.choice144 = null; st.dock144 = null; st.ctxMenu144 = false; st.bar144 = "insert"
@@ -231,11 +231,11 @@ private fun BarButton144(icon: ImageVector, label: String, modifier: Modifier, e
  * (last → first and first → last); about four are seen on a phone, more on wide screens.
  */
 @Composable
-private fun SubRow144(name: String, items: List<Item144>, onBack: () -> Unit) {
+private fun SubRow144(name: String, items: List<Item144>, onOrder: () -> Unit, onBack: () -> Unit) {
     val c = LocalSignum.current
     BoxWithConstraints(Modifier.fillMaxWidth().testTag("bar144_$name")) {
         val backW = 58.dp
-        val avail = maxWidth - backW
+        val avail = maxWidth - backW * 2
         val count = if (avail < 420.dp) 4 else (avail.value / 96f).toInt().coerceAtLeast(4)
         val itemW = avail / count
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -245,7 +245,8 @@ private fun SubRow144(name: String, items: List<Item144>, onBack: () -> Unit) {
                 Text(stringResource(R.string.back), color = Gold144, fontSize = 12.sp, maxLines = 1, softWrap = false)
             }
             Box(Modifier.width(1.dp).height(44.dp).background(c.separator))
-            if (items.isEmpty()) return@Row
+            if (items.isEmpty()) androidx.compose.foundation.layout.Spacer(Modifier.weight(1f))
+            else {
             val n = items.size
             val start = remember(name, n) { (Int.MAX_VALUE / 2).let { it - it % n } }
             val state = rememberLazyListState(start)
@@ -254,6 +255,14 @@ private fun SubRow144(name: String, items: List<Item144>, onBack: () -> Unit) {
                     val it = items[i % n]
                     RowItem144(it, Modifier.width(itemW))
                 }
+            }
+            }
+            // 1.5.3: order and on / off always at hand at the right end
+            Box(Modifier.width(1.dp).height(44.dp).background(c.separator))
+            Column(Modifier.width(backW).heightIn(min = 64.dp).clickable(role = Role.Button, onClick = onOrder).testTag("bar144_order153").padding(vertical = 6.dp),
+                horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Icon(Icons.Outlined.Tune, null, tint = Gold144, modifier = Modifier.size(28.dp))
+                io.github.karlagathon.signumpdf.ui.components.AdaptiveLabel(stringResource(R.string.d153_order), Gold144, Modifier.fillMaxWidth().padding(horizontal = 1.dp), maxSp = 12f, minSp = 8f)
             }
         }
     }

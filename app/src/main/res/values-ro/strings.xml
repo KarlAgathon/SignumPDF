@@ -1043,7 +1043,6 @@
     <string name="scan_internal_license">OpenCV 4.13.0 · Apache License 2.0</string>
     <string name="native_style_limited">Setările fontului necesită un rând complet și editabil de text PDF nativ.</string>
     <string name="scan_keep_capture">Păstrează această pagină</string>
-    <string name="crop_zoom">Zoom</string>
     <string name="previous_write_recovered">O salvare anterioară a fost întreruptă. Documentul recuperat conține versiunea de dinaintea acelei salvări. Folosește Salvează ca pentru a alege o destinație.</string>
     <string name="cam_dark">Adaugă lumină sau aprinde lanterna</string>
     <string name="cam_blurred">Nu mișca și lasă camera să focalizeze</string>
@@ -1054,7 +1053,6 @@
     <string name="replace_with">Înlocuiește cu</string>
     <string name="review_replacements">Verifică înlocuirile</string>
     <string name="confirm_text_deletion">Confirmă ștergerea textului</string>
-    <string name="manage_annotations">Gestionează adnotările</string>
     <string name="detect_blank_pages">Detectează paginile goale</string>
     <string name="blank_candidates_count">Pagini posibil goale: %1$d</string>
     <string name="target_size">Dimensiune maximă (MB, 1 MB = 1.000.000 octeți)</string>
@@ -1443,7 +1441,6 @@
     <string name="scan_filter_colour">Color</string>
     <string name="scan_filters_other">Alte filtre</string>
     <string name="scan_adjust">Luminozitate, contrast și intensitate</string>
-    <string name="scan_soft_retake">Puțin neclar. Refaci poza?</string>
     <string name="scan_rotate">Rotește</string>
     <string name="scan_continue_short">Continuă</string>
     <string name="scan_done_save_title">Salvezi scanarea?</string>
@@ -1512,7 +1509,6 @@
     <string name="scan_kind_passport">Pașaport</string>
     <string name="scan_card_fit">Așezați cardul în cadru</string>
     <string name="scan_card_closer">Apropiați-vă ca cardul să umple cadrul</string>
-    <string name="scan_btn_more">Încă</string>
     <string name="scan_passport_fit">Așezați pagina cu fotografia din pașaport în cadru</string>
     <string name="scan_card_skip_back">Fără verso</string>
     <string name="scan_sig_found_many">S-au găsit %1$d semnături. Salvați una în semnăturile dvs.?</string>
@@ -1705,7 +1701,6 @@
     <string name="scan_pages_taken">Pagini scanate: %1$d</string>
     <string name="diag_sc_docaligner">DocAligner</string>
     <string name="crop_card">Card</string>
-    <string name="crop_straighten">Îndreaptă</string>
     <string name="scan_capture_title">Fotografiere</string>
     <string name="scan_capture_sub">Sunet, vibrație, viteză și calitatea imaginii</string>
     <string name="scan_sound">Sunet la declanșare</string>
@@ -2207,18 +2202,9 @@
     <string name="b144_auto_recovery_sub">Păstrează o copie privată a lucrului pe acest dispozitiv dacă aplicația se închide</string>
     <string name="b144_recovery_interval">Copie de recuperare la fiecare (secunde)</string>
     <string name="b144_recovery_keep">Păstrează copiile de recuperare (zile)</string>
-    <string name="p145_pages_title">Pagini</string>
-    <string name="p145_none_ticked">Nimic bifat: acțiunile se aplică paginii curente</string>
-    <string name="p145_ticked_n">%1$d din %2$d bifate</string>
     <string name="p145_select_all">Toate</string>
-    <string name="p145_move_earlier">Mută înainte</string>
-    <string name="p145_move_later">Mută după</string>
     <string name="p145_auto_edges">Margini auto</string>
-    <string name="p145_adjust">Ajustează</string>
-    <string name="p145_applies_to">Se aplică la %1$d pagină(i)</string>
-    <string name="p145_apply">Aplică</string>
     <string name="p145_quality">Intensitate</string>
-    <string name="p145_reset">Revino la original</string>
     <string name="p145_delete_n">Elimini %1$d pagină(i) din această scanare?</string>
     <string name="p145_edges_missed">Margini negăsite pe %1$d pagină(i); au rămas neschimbate</string>
     <string name="p145_smart_bw">A/N inteligent</string>
@@ -2407,7 +2393,6 @@
     <string name="d149_pick_n">Aplică la %1$d</string>
     <string name="d149_pick_pages">Ce pagini?</string>
     <string name="d149_resize">Redimensionează</string>
-    <string name="d149_save_as">Salvează ca</string>
     <string name="d149_scope_all">Toate (%1$d)</string>
     <string name="d149_scope_picked">Alese…</string>
     <string name="d149_scope_this">Aceasta</string>
@@ -2462,7 +2447,6 @@
     <string name="d152_stays">Documentul rămâne pe telefon</string>
     <string name="d152_stay_many">Documentele rămân pe telefon</string>
     <string name="d152_remove_all">Elimină tot</string>
-    <string name="d152_remove_picked">Elimină selecția (%1$d)</string>
     <string name="d152_removed">Eliminat din „Continuă lectura”</string>
     <string name="d152_put_back">Anulează</string>
     <string name="d152_last_read">Ultima citită: %1$d</string>
@@ -2475,4 +2459,39 @@
     <string name="d152_finger">Ia degetul de pe foaie</string>
     <string name="d152_shadow">Cade o umbră pe foaie</string>
     <string name="d152_mrz">Arată ambele rânduri de jos (&lt;&lt;&lt;)</string>
+    <string name="d153_share_n">Distribuie (%1$d)</string>
+    <string name="d153_save_n">Salvează (%1$d)</string>
+    <string name="d153_remove_n">Elimină (%1$d)</string>
+    <string name="d153_pages_removed">Pagini eliminate: %1$d</string>
+    <string name="d153_crop_hint">Trage colțurile până la marginile hârtiei</string>
+    <string name="d153_crop_zoom_hint">Mărește imaginea cu două degete</string>
+    <string name="d153_straighten">Îndreaptă</string>
+    <string name="d153_zoom_in">Mărește</string>
+    <string name="d153_find_edges">Găsește marginile</string>
+    <string name="d153_no_edges">Marginile hârtiei nu au fost găsite</string>
+    <string name="d153_dark">Imaginea este prea întunecată</string>
+    <string name="d153_bright">Imaginea este prea luminoasă</string>
+    <string name="d153_blurred">Imaginea este puțin neclară</string>
+    <string name="d153_check_edges">Verifică dacă marginile sunt corecte</string>
+    <string name="d153_shoot_again">Fotografiază din nou</string>
+    <string name="d153_cut_out">Hârtia este decupată</string>
+    <string name="d153_fan_notes">Note</string>
+    <string name="d153_fan_read">Citire</string>
+    <string name="d153_fan_tools">Instrumente</string>
+    <string name="d153_menu">Deschide meniul</string>
+    <string name="d153_tap_to_edit">Atinge ce vrei să modifici</string>
+    <string name="d153_change">Modifică</string>
+    <string name="d153_font">Font</string>
+    <string name="d153_order">Aranjează</string>
+    <string name="d153_marked">Evidențiat</string>
+    <string name="d153_drawing">Desen</string>
+    <string name="d153_drawings">Desene</string>
+    <string name="d153_stamps">Ștampile</string>
+    <string name="d153_shape">Formă</string>
+    <string name="d153_my_notes">Notele mele</string>
+    <string name="d153_by_hand">Desenat de mână</string>
+    <string name="d153_no_notes">Încă nu există note</string>
+    <string name="d153_no_notes_how">Ține degetul pe text și alege evidențiere sau notă.</string>
+    <string name="d153_add_note">Adaugă o notă</string>
+    <string name="d153_note_removed">Eliminat</string>
 </resources>

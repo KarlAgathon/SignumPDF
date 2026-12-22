@@ -617,7 +617,7 @@ fun ProgressDialog(text: String, fraction: Float?, onCancel: (() -> Unit)?, subj
                 fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center)
             if (onCancel != null) {
                 Spacer(Modifier.size(16.dp))
-                Box(Modifier.clip(RoundedCornerShape(22.dp)).border(1.5.dp, Color(0xFF5A5A5A), RoundedCornerShape(22.dp))
+                Box(Modifier.clip(RoundedCornerShape(14.dp)).border(1.5.dp, Color(0xFF5A5A5A), RoundedCornerShape(14.dp))
                     .clickable(role = Role.Button) { onCancel() }.heightIn(min = 48.dp).padding(horizontal = 28.dp).testTag("busy_cancel151"),
                     contentAlignment = Alignment.Center) {
                     Text(stringResource(R.string.cancel), color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)

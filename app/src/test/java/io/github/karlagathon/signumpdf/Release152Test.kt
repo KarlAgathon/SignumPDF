@@ -166,9 +166,4 @@ class Release152Test {
         val left = main().walkTopDown().filter { it.extension == "kt" && it.readText().contains("0xFFD4AF37") }.map { it.name }.toList()
         assertTrue("$left", left.isEmpty())
     }
-
-    @Test fun versionIs152() {
-        val g = listOf(File("build.gradle.kts"), File("app/build.gradle.kts")).first { it.exists() && it.readText().contains("versionCode") }.readText()
-        assertTrue(g.contains("versionCode = 139")); assertTrue(g.contains("versionName = \"1.5.2\""))
-    }
 }

@@ -130,7 +130,8 @@ private fun DrawScope.drawKind150(kind: ScanKind, color: Color) {
             poly(.27f, -.8f, .27f, -.45f, .62f, -.45f)
             line(-.37f, -.05f, .37f, -.05f); line(-.37f, .23f, .37f, .23f); line(-.37f, .51f, .12f, .51f)
         }
-        ScanKind.CARD, ScanKind.BUSINESS -> {
+        ScanKind.BUSINESS -> with(io.github.karlagathon.signumpdf.ui.components.BusinessCard153) { draw(color, cx, cy, h, w) }
+        ScanKind.CARD -> {
             rect(-.95f, -.62f, .95f, .62f, .15f)
             drawCircle(color, .2f * h, Offset(cx - .48f * h, cy - .12f * h), style = st)
             drawArc(color, 200f, 140f, false, Offset(cx - .78f * h, cy + .05f * h), androidx.compose.ui.geometry.Size(.6f * h, .55f * h), style = st)
@@ -165,27 +166,33 @@ internal fun KindWheel150(kind: ScanKind, enabled: Boolean, onKind: (ScanKind) -
     var drag by remember { mutableFloatStateOf(0f) }
     Column(Modifier.fillMaxWidth().testTag("cam_wheel150"), horizontalAlignment = Alignment.CenterHorizontally) {
         Text("‹  " + stringResource(R.string.d150_swipe) + "  ›", color = Grey150, fontSize = 12.sp)
-        Row(Modifier.fillMaxWidth().height(92.dp).padding(horizontal = 8.dp)
+        Row(Modifier.fillMaxWidth().padding(horizontal = 4.dp)
             .pointerInput(enabled, kind) {
                 if (enabled) detectHorizontalDragGestures(onDragEnd = {
                     if (drag < -48f) onKind(wheelStep150(kind, 1)) else if (drag > 48f) onKind(wheelStep150(kind, -1))
                     drag = 0f
                 }, onDragCancel = { drag = 0f }) { _, d -> drag += d }
             },
-            horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.CenterVertically) {
+            verticalAlignment = Alignment.Top) {
             for (o in -2..2) {
                 val k = wheelStep150(kind, o)
                 val side: Dp = when (abs(o)) { 0 -> 76.dp; 1 -> 54.dp; else -> 44.dp }
                 val label = stringResource(kindLabel150(k))
-                Box(Modifier.size(side).clip(CircleShape).choice152(o == 0, CircleShape, Tile150)
-                    .clickable(enabled = enabled && o != 0, role = Role.Button) { onKind(k) }
-                    .semantics { contentDescription = label }.testTag("cam_kind_${k.name}"), contentAlignment = Alignment.Center) {
-                    KindIcon150(k, Gold150.copy(alpha = if (abs(o) == 2) .75f else 1f), Modifier.size(side * .56f))
+                // 1.5.3: the names stand under the neighbours too, so every icon explains itself
+                Column(Modifier.weight(if (o == 0) 1.35f else 1f), horizontalAlignment = Alignment.CenterHorizontally) {
+                    Box(Modifier.height(76.dp), contentAlignment = Alignment.Center) {
+                        Box(Modifier.size(side).clip(CircleShape).choice152(o == 0, CircleShape, Tile150)
+                            .clickable(enabled = enabled && o != 0, role = Role.Button) { onKind(k) }
+                            .semantics { contentDescription = label }.testTag("cam_kind_${k.name}"), contentAlignment = Alignment.Center) {
+                            KindIcon150(k, Gold150.copy(alpha = if (abs(o) == 2) .75f else 1f), Modifier.size(side * .56f))
+                        }
+                    }
+                    if (o == 0) Text(label, color = Gold150, fontSize = 17.sp, fontWeight = FontWeight.Bold, maxLines = 1,
+                        overflow = TextOverflow.Ellipsis, modifier = Modifier.testTag("cam_kind_name"))
+                    else io.github.karlagathon.signumpdf.ui.components.AdaptiveLabel(label, Grey150, Modifier.fillMaxWidth().padding(horizontal = 1.dp), maxSp = 13f, minSp = 9f)
                 }
             }
         }
-        Text(stringResource(kindLabel150(kind)), color = Gold150, fontSize = 17.sp, fontWeight = FontWeight.Bold, maxLines = 1,
-            overflow = TextOverflow.Ellipsis, modifier = Modifier.testTag("cam_kind_name"))
     }
 }
 
@@ -271,8 +278,8 @@ internal fun StepChips150(kind: ScanKind, second: Boolean, modifier: Modifier) {
     val next = if (kind == ScanKind.PASSPORT) R.string.d150_step_more else R.string.d150_step_back
     Row(modifier.testTag("cam_steps150"), verticalAlignment = Alignment.CenterVertically) {
         @Composable fun chip(n: Int, text: Int, active: Boolean, done: Boolean) {
-            Row(Modifier.clip(RoundedCornerShape(22.dp)).background(if (active) Champagne.Chosen else Color(0xCC1E1E1E))
-                .border(if (active) 2.dp else 1.dp, if (active || done) Gold150 else Color(0xFF5A5A5A), RoundedCornerShape(22.dp)).heightIn(min = 40.dp).padding(horizontal = 14.dp, vertical = 8.dp),
+            Row(Modifier.clip(RoundedCornerShape(12.dp)).background(if (active) Champagne.Chosen else Color(0xCC1E1E1E))
+                .border(if (active) 2.dp else 1.dp, if (active || done) Gold150 else Color(0xFF5A5A5A), RoundedCornerShape(12.dp)).heightIn(min = 40.dp).padding(horizontal = 14.dp, vertical = 8.dp),
                 verticalAlignment = Alignment.CenterVertically) {
                 if (done) Icon(Icons.Outlined.Check, null, tint = Gold150, modifier = Modifier.size(18.dp).padding(end = 2.dp))
                 else Text("$n  ", color = if (active) Gold150 else Color.White, fontSize = 15.sp, fontWeight = FontWeight.Bold)
@@ -358,12 +365,11 @@ internal fun ContinueSheet150(start: ScanKind, onOpen: (ScanKind, Boolean) -> Un
                 Switch(multi, { multi = it }, colors = SwitchDefaults.colors(checkedThumbColor = Gold150, checkedTrackColor = Color(0xFF3A3324), checkedBorderColor = Champagne.Line,
                     uncheckedThumbColor = Color.White, uncheckedTrackColor = Color(0xFF3A3A3A), uncheckedBorderColor = Color(0xFF5A5A5A)))
             }
-            Row(Modifier.fillMaxWidth().heightIn(min = 60.dp).clip(RoundedCornerShape(30.dp)).champagne()
-                .clickable(role = Role.Button) { onOpen(chosen, multi) }.padding(12.dp).testTag("scan_open_camera150"),
-                horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
-                Icon(Icons.Outlined.PhotoCamera, null, tint = Color.Black, modifier = Modifier.size(28.dp))
-                Text(stringResource(R.string.d150_open_camera), color = Color.Black, fontSize = 19.sp, fontWeight = FontWeight.Bold,
-                    modifier = Modifier.padding(start = 10.dp))
+            // 1.5.3: no pill — the round gold button of the camera
+            Column(Modifier.align(Alignment.CenterHorizontally).clip(RoundedCornerShape(18.dp)).clickable(role = Role.Button) { onOpen(chosen, multi) }
+                .padding(horizontal = 16.dp, vertical = 4.dp).testTag("scan_open_camera150"), horizontalAlignment = Alignment.CenterHorizontally) {
+                io.github.karlagathon.signumpdf.ui.components.GoldRound153(Icons.Outlined.PhotoCamera, 80.dp)
+                Text(stringResource(R.string.d150_open_camera), color = Gold150, fontSize = 17.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 4.dp))
             }
             Spacer(Modifier.height(8.dp))
         }

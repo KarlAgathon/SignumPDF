@@ -1043,7 +1043,6 @@
     <string name="scan_internal_license">OpenCV 4.13.0 · licenca Apache 2.0</string>
     <string name="native_style_limited">Postavke fonta zahtijevaju cijeli red izvornog PDF teksta koji se može urediti.</string>
     <string name="scan_keep_capture">Zadrži stranicu</string>
-    <string name="crop_zoom">Zumiranje</string>
     <string name="previous_write_recovered">Prethodno čuvanje je prekinuto. Otvorena je verzija dokumenta prije tog čuvanja. Odaberite odredište pomoću opcije Sačuvaj kao.</string>
     <string-array name="document_colors">
         <item>Crna</item>
@@ -1070,7 +1069,6 @@
     <string name="replace_with">Zamijeni sa</string>
     <string name="review_replacements">Pregledaj zamjene</string>
     <string name="confirm_text_deletion">Potvrdi brisanje teksta</string>
-    <string name="manage_annotations">Upravljaj anotacijama</string>
     <string name="detect_blank_pages">Pronađi prazne stranice</string>
     <string name="blank_candidates_count">Moguće prazne stranice: %1$d</string>
     <string name="target_size">Najveća veličina (MB, 1 MB = 1 000 000 bajtova)</string>
@@ -1443,7 +1441,6 @@
     <string name="scan_filter_colour">Boja</string>
     <string name="scan_filters_other">Ostali filteri</string>
     <string name="scan_adjust">Svjetlina, kontrast i jačina</string>
-    <string name="scan_soft_retake">Malo mutno. Slikati ponovo?</string>
     <string name="scan_rotate">Okreni</string>
     <string name="scan_continue_short">Nastavi</string>
     <string name="scan_done_save_title">Sačuvati sken?</string>
@@ -1512,7 +1509,6 @@
     <string name="scan_kind_passport">Pasoš</string>
     <string name="scan_card_fit">Postavite karticu u okvir</string>
     <string name="scan_card_closer">Približite se da kartica ispuni okvir</string>
-    <string name="scan_btn_more">Još</string>
     <string name="scan_passport_fit">Postavite stranicu pasoša sa slikom u okvir</string>
     <string name="scan_card_skip_back">Nema stražnje strane</string>
     <string name="scan_sig_found_many">Pronađeno potpisa: %1$d. Spremiti jedan u vaše potpise?</string>
@@ -1705,7 +1701,6 @@
     <string name="scan_pages_taken">Skenirano stranica: %1$d</string>
     <string name="diag_sc_docaligner">DocAligner</string>
     <string name="crop_card">Kartica</string>
-    <string name="crop_straighten">Ispravi nagib</string>
     <string name="scan_capture_title">Snimanje</string>
     <string name="scan_capture_sub">Zvuk, vibracija, brzina i kvalitet slike</string>
     <string name="scan_sound">Zvuk okidanja</string>
@@ -2207,18 +2202,9 @@
     <string name="b144_auto_recovery_sub">Čuva privatnu kopiju tvog rada na ovom uređaju ako se aplikacija zatvori</string>
     <string name="b144_recovery_interval">Kopija za oporavak svakih (sekundi)</string>
     <string name="b144_recovery_keep">Čuvaj kopije za oporavak (dana)</string>
-    <string name="p145_pages_title">Stranice</string>
-    <string name="p145_none_ticked">Ništa nije označeno: radnje važe za trenutnu stranicu</string>
-    <string name="p145_ticked_n">Označeno %1$d od %2$d</string>
     <string name="p145_select_all">Sve</string>
-    <string name="p145_move_earlier">Pomjeri naprijed</string>
-    <string name="p145_move_later">Pomjeri nazad</string>
     <string name="p145_auto_edges">Auto rubovi</string>
-    <string name="p145_adjust">Podesi</string>
-    <string name="p145_applies_to">Važi za %1$d str.</string>
-    <string name="p145_apply">Primijeni</string>
     <string name="p145_quality">Jačina</string>
-    <string name="p145_reset">Vrati na original</string>
     <string name="p145_delete_n">Ukloniti %1$d str. iz ovog skena?</string>
     <string name="p145_edges_missed">Rubovi nisu nađeni na %1$d str.; ostale su kakve su bile</string>
     <string name="p145_smart_bw">Pametni C/B</string>
@@ -2407,7 +2393,6 @@
     <string name="d149_pick_n">Primijeni na %1$d</string>
     <string name="d149_pick_pages">Koje stranice?</string>
     <string name="d149_resize">Promijeni veličinu</string>
-    <string name="d149_save_as">Spremi kao</string>
     <string name="d149_scope_all">Sve (%1$d)</string>
     <string name="d149_scope_picked">Odabrane…</string>
     <string name="d149_scope_this">Ova</string>
@@ -2462,7 +2447,6 @@
     <string name="d152_stays">Dokument ostaje na telefonu</string>
     <string name="d152_stay_many">Dokumenti ostaju na telefonu</string>
     <string name="d152_remove_all">Ukloni sve</string>
-    <string name="d152_remove_picked">Ukloni izabrane (%1$d)</string>
     <string name="d152_removed">Uklonjeno iz „Nastavi čitati“</string>
     <string name="d152_put_back">Vrati</string>
     <string name="d152_last_read">Zadnje čitano: %1$d</string>
@@ -2475,4 +2459,39 @@
     <string name="d152_finger">Skloni prst s papira</string>
     <string name="d152_shadow">Sjena pada na papir</string>
     <string name="d152_mrz">Neka se vide oba donja reda (&lt;&lt;&lt;)</string>
+    <string name="d153_share_n">Podijeli (%1$d)</string>
+    <string name="d153_save_n">Sačuvaj (%1$d)</string>
+    <string name="d153_remove_n">Ukloni (%1$d)</string>
+    <string name="d153_pages_removed">Uklonjeno stranica: %1$d</string>
+    <string name="d153_crop_hint">Povuci uglove do ivica papira</string>
+    <string name="d153_crop_zoom_hint">Povećaj sliku s dva prsta</string>
+    <string name="d153_straighten">Ispravi</string>
+    <string name="d153_zoom_in">Uvećaj</string>
+    <string name="d153_find_edges">Nađi ivice</string>
+    <string name="d153_no_edges">Ivice papira nisu nađene</string>
+    <string name="d153_dark">Slika je pretamna</string>
+    <string name="d153_bright">Slika je presvijetla</string>
+    <string name="d153_blurred">Slika je malo mutna</string>
+    <string name="d153_check_edges">Provjeri jesu li ivice tačne</string>
+    <string name="d153_shoot_again">Slikaj ponovo</string>
+    <string name="d153_cut_out">Papir je izrezan</string>
+    <string name="d153_fan_notes">Bilješke</string>
+    <string name="d153_fan_read">Čitanje</string>
+    <string name="d153_fan_tools">Alati</string>
+    <string name="d153_menu">Otvori meni</string>
+    <string name="d153_tap_to_edit">Dodirni ono što želiš urediti</string>
+    <string name="d153_change">Promijeni</string>
+    <string name="d153_font">Font</string>
+    <string name="d153_order">Poredaj</string>
+    <string name="d153_marked">Istaknuto</string>
+    <string name="d153_drawing">Crtež</string>
+    <string name="d153_drawings">Crteži</string>
+    <string name="d153_stamps">Pečati</string>
+    <string name="d153_shape">Oblik</string>
+    <string name="d153_my_notes">Moje bilješke</string>
+    <string name="d153_by_hand">Rukom nacrtano</string>
+    <string name="d153_no_notes">Još nema bilješki</string>
+    <string name="d153_no_notes_how">Drži prst na tekstu i izaberi Istakni ili Bilješka.</string>
+    <string name="d153_add_note">Dodaj bilješku</string>
+    <string name="d153_note_removed">Uklonjeno</string>
 </resources>

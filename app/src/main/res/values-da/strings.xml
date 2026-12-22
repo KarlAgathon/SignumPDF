@@ -1043,7 +1043,6 @@
     <string name="scan_internal_license">OpenCV 4.13.0 · Apache License 2.0</string>
     <string name="native_style_limited">Skrifttypeindstillinger kræver en hel, redigerbar linje med indbygget PDF-tekst.</string>
     <string name="scan_keep_capture">Behold denne side</string>
-    <string name="crop_zoom">Zoom</string>
     <string name="previous_write_recovered">En tidligere lagring blev afbrudt. Det gendannede dokument indeholder versionen fra før denne lagring. Brug Gem som for at vælge en placering.</string>
     <string name="cam_dark">Tilføj lys, eller tænd lommelygten</string>
     <string name="cam_blurred">Hold stille, og lad kameraet fokusere</string>
@@ -1054,7 +1053,6 @@
     <string name="replace_with">Erstat med</string>
     <string name="review_replacements">Gennemse erstatninger</string>
     <string name="confirm_text_deletion">Bekræft sletning af tekst</string>
-    <string name="manage_annotations">Administrer kommentarer</string>
     <string name="detect_blank_pages">Find tomme sider</string>
     <string name="blank_candidates_count">Muligvis tomme sider: %1$d</string>
     <string name="target_size">Maksimal størrelse (MB, 1 MB = 1.000.000 byte)</string>
@@ -1443,7 +1441,6 @@
     <string name="scan_filter_colour">Farve</string>
     <string name="scan_filters_other">Andre filtre</string>
     <string name="scan_adjust">Lysstyrke, kontrast og styrke</string>
-    <string name="scan_soft_retake">Lidt sløret. Tag billedet igen?</string>
     <string name="scan_rotate">Rotér</string>
     <string name="scan_continue_short">Fortsæt</string>
     <string name="scan_done_save_title">Gem scanningen?</string>
@@ -1512,7 +1509,6 @@
     <string name="scan_kind_passport">Pas</string>
     <string name="scan_card_fit">Læg kortet inden for rammen</string>
     <string name="scan_card_closer">Gå tættere på, så kortet fylder rammen</string>
-    <string name="scan_btn_more">Flere</string>
     <string name="scan_passport_fit">Læg passets billedside inden for rammen</string>
     <string name="scan_card_skip_back">Ingen bagside</string>
     <string name="scan_sig_found_many">%1$d underskrifter fundet. Gem én blandt dine underskrifter?</string>
@@ -1705,7 +1701,6 @@
     <string name="scan_pages_taken">Scannede sider: %1$d</string>
     <string name="diag_sc_docaligner">DocAligner</string>
     <string name="crop_card">Kort</string>
-    <string name="crop_straighten">Ret op</string>
     <string name="scan_capture_title">Optagelse</string>
     <string name="scan_capture_sub">Lyd, vibration, hastighed og billedkvalitet</string>
     <string name="scan_sound">Lukkerlyd</string>
@@ -2207,18 +2202,9 @@
     <string name="b144_auto_recovery_sub">Gemmer en privat kopi af dit arbejde på enheden, hvis appen lukker</string>
     <string name="b144_recovery_interval">Gendannelseskopi hvert (sekunder)</string>
     <string name="b144_recovery_keep">Behold gendannelseskopier (dage)</string>
-    <string name="p145_pages_title">Sider</string>
-    <string name="p145_none_ticked">Intet markeret: handlinger gælder den aktuelle side</string>
-    <string name="p145_ticked_n">%1$d af %2$d markeret</string>
     <string name="p145_select_all">Alle</string>
-    <string name="p145_move_earlier">Flyt frem</string>
-    <string name="p145_move_later">Flyt tilbage</string>
     <string name="p145_auto_edges">Auto-kanter</string>
-    <string name="p145_adjust">Juster</string>
-    <string name="p145_applies_to">Gælder %1$d side(r)</string>
-    <string name="p145_apply">Anvend</string>
     <string name="p145_quality">Styrke</string>
-    <string name="p145_reset">Tilbage til original</string>
     <string name="p145_delete_n">Fjern %1$d side(r) fra denne scanning?</string>
     <string name="p145_edges_missed">Ingen kanter fundet på %1$d side(r); de er uændrede</string>
     <string name="p145_smart_bw">Smart S/H</string>
@@ -2405,7 +2391,6 @@
     <string name="d149_pick_n">Brug på %1$d</string>
     <string name="d149_pick_pages">Hvilke sider?</string>
     <string name="d149_resize">Skift størrelse</string>
-    <string name="d149_save_as">Gem som</string>
     <string name="d149_scope_all">Alle (%1$d)</string>
     <string name="d149_scope_picked">Valgte…</string>
     <string name="d149_scope_this">Denne</string>
@@ -2460,7 +2445,6 @@
     <string name="d152_stays">Dokumentet bliver på telefonen</string>
     <string name="d152_stay_many">Dokumenterne bliver på telefonen</string>
     <string name="d152_remove_all">Fjern alle</string>
-    <string name="d152_remove_picked">Fjern valgte (%1$d)</string>
     <string name="d152_removed">Fjernet fra Fortsæt læsning</string>
     <string name="d152_put_back">Fortryd</string>
     <string name="d152_last_read">Sidst læst: %1$d</string>
@@ -2473,4 +2457,39 @@
     <string name="d152_finger">Flyt fingeren væk fra papiret</string>
     <string name="d152_shadow">Der er en skygge på papiret</string>
     <string name="d152_mrz">Vis begge nederste linjer (&lt;&lt;&lt;)</string>
+    <string name="d153_share_n">Del (%1$d)</string>
+    <string name="d153_save_n">Gem (%1$d)</string>
+    <string name="d153_remove_n">Fjern (%1$d)</string>
+    <string name="d153_pages_removed">Fjernede sider: %1$d</string>
+    <string name="d153_crop_hint">Træk hjørnerne ud til papirets kanter</string>
+    <string name="d153_crop_zoom_hint">Forstør billedet med to fingre</string>
+    <string name="d153_straighten">Ret op</string>
+    <string name="d153_zoom_in">Forstør</string>
+    <string name="d153_find_edges">Find kanter</string>
+    <string name="d153_no_edges">Papirets kanter blev ikke fundet</string>
+    <string name="d153_dark">Billedet er for mørkt</string>
+    <string name="d153_bright">Billedet er for lyst</string>
+    <string name="d153_blurred">Billedet er lidt sløret</string>
+    <string name="d153_check_edges">Tjek, om kanterne passer</string>
+    <string name="d153_shoot_again">Tag igen</string>
+    <string name="d153_cut_out">Papiret er skåret til</string>
+    <string name="d153_fan_notes">Noter</string>
+    <string name="d153_fan_read">Læsning</string>
+    <string name="d153_fan_tools">Værktøjer</string>
+    <string name="d153_menu">Åbn menuen</string>
+    <string name="d153_tap_to_edit">Tryk på det, du vil ændre</string>
+    <string name="d153_change">Ret</string>
+    <string name="d153_font">Skrifttype</string>
+    <string name="d153_order">Ordne</string>
+    <string name="d153_marked">Fremhævet</string>
+    <string name="d153_drawing">Tegning</string>
+    <string name="d153_drawings">Tegninger</string>
+    <string name="d153_stamps">Stempler</string>
+    <string name="d153_shape">Form</string>
+    <string name="d153_my_notes">Mine noter</string>
+    <string name="d153_by_hand">Tegnet i hånden</string>
+    <string name="d153_no_notes">Ingen noter endnu</string>
+    <string name="d153_no_notes_how">Hold fingeren på teksten, og vælg fremhævning eller note.</string>
+    <string name="d153_add_note">Tilføj note</string>
+    <string name="d153_note_removed">Fjernet</string>
 </resources>

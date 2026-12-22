@@ -151,6 +151,8 @@ fun PageView(
     cb: PageCallbacks,
     textSel: TextSel? = null,
     mark: RectF2? = null,
+    /** 1.5.3: the note picked in My notes, circled in gold */
+    ring: RectF2? = null,
     searchHighlights: List<Pair<RectF2, Boolean>> = emptyList(),
     inline: InlineEdit? = null,
     newText: NewTextDraft? = null,
@@ -280,6 +282,15 @@ fun PageView(
         }
 
         // an object already in the PDF that was tapped (old signature, drawing...): dashed gold frame
+        if (ring != null) Canvas(Modifier.fillMaxSize().testTag("note_ring153")) {
+            val pad = 8.dp.toPx()
+            val l = ring.left * scale - pad; val t = ring.top * scale - pad
+            val rw = (ring.right - ring.left) * scale + 2 * pad; val rh = (ring.bottom - ring.top) * scale + 2 * pad
+            // something small gets a circle, a long line a rounded frame
+            val r = minOf(minOf(rw, rh) / 2, 26.dp.toPx())
+            drawRoundRect(Color(0xFFB08A3C), Offset(l, t), androidx.compose.ui.geometry.Size(rw, rh), androidx.compose.ui.geometry.CornerRadius(r),
+                style = androidx.compose.ui.graphics.drawscope.Stroke(3.dp.toPx()))
+        }
         if (mark != null) Canvas(Modifier.fillMaxSize()) {
             drawRect(Color(0xFFB79A58), topLeft = Offset(mark.left * scale - 3f, mark.top * scale - 3f),
                 size = androidx.compose.ui.geometry.Size((mark.right - mark.left) * scale + 6f, (mark.bottom - mark.top) * scale + 6f),

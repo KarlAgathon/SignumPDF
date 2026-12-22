@@ -1043,7 +1043,6 @@
     <string name="scan_internal_license">OpenCV 4.13.0 · Apache License 2.0</string>
     <string name="native_style_limited">Yazı tipi ayarları, tam ve düzenlenebilir bir yerel PDF metin satırı gerektirir.</string>
     <string name="scan_keep_capture">Bu sayfayı tut</string>
-    <string name="crop_zoom">Yakınlaştır</string>
     <string name="previous_write_recovered">Önceki bir kaydetme kesintiye uğradı. Kurtarılan belge o kaydetmeden önceki sürümü içeriyor. Hedef seçmek için Farklı kaydet\'i kullanın.</string>
     <string name="cam_dark">Işık ekleyin veya feneri açın</string>
     <string name="cam_blurred">Sabit tutun ve kameranın odaklanmasını bekleyin</string>
@@ -1054,7 +1053,6 @@
     <string name="replace_with">Şununla değiştir</string>
     <string name="review_replacements">Değişiklikleri incele</string>
     <string name="confirm_text_deletion">Metin silmeyi onayla</string>
-    <string name="manage_annotations">Açıklamaları yönet</string>
     <string name="detect_blank_pages">Boş sayfaları algıla</string>
     <string name="blank_candidates_count">Muhtemel boş sayfalar: %1$d</string>
     <string name="target_size">En büyük boyut (MB, 1 MB = 1.000.000 bayt)</string>
@@ -1443,7 +1441,6 @@
     <string name="scan_filter_colour">Renkli</string>
     <string name="scan_filters_other">Diğer filtreler</string>
     <string name="scan_adjust">Parlaklık, kontrast ve yoğunluk</string>
-    <string name="scan_soft_retake">Biraz bulanık. Yeniden çekilsin mi?</string>
     <string name="scan_rotate">Döndür</string>
     <string name="scan_continue_short">Devam</string>
     <string name="scan_done_save_title">Tarama kaydedilsin mi?</string>
@@ -1512,7 +1509,6 @@
     <string name="scan_kind_passport">Pasaport</string>
     <string name="scan_card_fit">Kartı çerçevenin içine yerleştirin</string>
     <string name="scan_card_closer">Kart çerçeveyi dolduracak kadar yaklaşın</string>
-    <string name="scan_btn_more">Daha</string>
     <string name="scan_passport_fit">Pasaportun fotoğraflı sayfasını çerçeveye yerleştirin</string>
     <string name="scan_card_skip_back">Arka yüz yok</string>
     <string name="scan_sig_found_many">%1$d imza bulundu. Birini imzalarınıza kaydedilsin mi?</string>
@@ -1705,7 +1701,6 @@
     <string name="scan_pages_taken">Taranan sayfa: %1$d</string>
     <string name="diag_sc_docaligner">DocAligner</string>
     <string name="crop_card">Kart</string>
-    <string name="crop_straighten">Düzelt</string>
     <string name="scan_capture_title">Çekim</string>
     <string name="scan_capture_sub">Ses, titreşim, hız ve görüntü kalitesi</string>
     <string name="scan_sound">Deklanşör sesi</string>
@@ -2207,18 +2202,9 @@
     <string name="b144_auto_recovery_sub">Uygulama kapanırsa çalışmanızın özel bir kopyasını bu cihazda tutar</string>
     <string name="b144_recovery_interval">Kurtarma kopyası her (saniye)</string>
     <string name="b144_recovery_keep">Kurtarma kopyalarını sakla (gün)</string>
-    <string name="p145_pages_title">Sayfalar</string>
-    <string name="p145_none_ticked">Hiçbiri işaretli değil: işlemler geçerli sayfaya uygulanır</string>
-    <string name="p145_ticked_n">%2$d sayfadan %1$d işaretli</string>
     <string name="p145_select_all">Tümü</string>
-    <string name="p145_move_earlier">Öne taşı</string>
-    <string name="p145_move_later">Geri taşı</string>
     <string name="p145_auto_edges">Otomatik kenar</string>
-    <string name="p145_adjust">Ayarla</string>
-    <string name="p145_applies_to">%1$d sayfaya uygulanır</string>
-    <string name="p145_apply">Uygula</string>
     <string name="p145_quality">Yoğunluk</string>
-    <string name="p145_reset">Orijinale dön</string>
     <string name="p145_delete_n">Bu taramadan %1$d sayfa kaldırılsın mı?</string>
     <string name="p145_edges_missed">%1$d sayfada kenar bulunamadı; olduğu gibi bırakıldı</string>
     <string name="p145_smart_bw">Akıllı S/B</string>
@@ -2405,7 +2391,6 @@
     <string name="d149_pick_n">%1$d sayfaya uygula</string>
     <string name="d149_pick_pages">Hangi sayfalar?</string>
     <string name="d149_resize">Yeniden boyutlandır</string>
-    <string name="d149_save_as">Farklı kaydet</string>
     <string name="d149_scope_all">Tümü (%1$d)</string>
     <string name="d149_scope_picked">Seçilenler…</string>
     <string name="d149_scope_this">Bu</string>
@@ -2460,7 +2445,6 @@
     <string name="d152_stays">Belge telefonunuzda kalır</string>
     <string name="d152_stay_many">Belgeler telefonunuzda kalır</string>
     <string name="d152_remove_all">Tümünü kaldır</string>
-    <string name="d152_remove_picked">Seçilenleri kaldır (%1$d)</string>
     <string name="d152_removed">Okumaya devam et listesinden kaldırıldı</string>
     <string name="d152_put_back">Geri al</string>
     <string name="d152_last_read">Son okunan: %1$d</string>
@@ -2473,4 +2457,39 @@
     <string name="d152_finger">Parmağınızı kâğıttan çekin</string>
     <string name="d152_shadow">Kâğıda gölge düşüyor</string>
     <string name="d152_mrz">Alttaki iki satırı gösterin (&lt;&lt;&lt;)</string>
+    <string name="d153_share_n">Paylaş (%1$d)</string>
+    <string name="d153_save_n">Kaydet (%1$d)</string>
+    <string name="d153_remove_n">Kaldır (%1$d)</string>
+    <string name="d153_pages_removed">Kaldırılan sayfa: %1$d</string>
+    <string name="d153_crop_hint">Köşeleri kâğıdın kenarlarına sürükle</string>
+    <string name="d153_crop_zoom_hint">Resmi iki parmakla büyüt</string>
+    <string name="d153_straighten">Düzelt</string>
+    <string name="d153_zoom_in">Büyüt</string>
+    <string name="d153_find_edges">Kenarları bul</string>
+    <string name="d153_no_edges">Kâğıdın kenarları bulunamadı</string>
+    <string name="d153_dark">Resim çok karanlık</string>
+    <string name="d153_bright">Resim çok parlak</string>
+    <string name="d153_blurred">Resim biraz bulanık</string>
+    <string name="d153_check_edges">Kenarların doğru olup olmadığını kontrol et</string>
+    <string name="d153_shoot_again">Yeniden çek</string>
+    <string name="d153_cut_out">Kâğıt kırpıldı</string>
+    <string name="d153_fan_notes">Notlar</string>
+    <string name="d153_fan_read">Okuma</string>
+    <string name="d153_fan_tools">Araçlar</string>
+    <string name="d153_menu">Menüyü aç</string>
+    <string name="d153_tap_to_edit">Değiştirmek istediğine dokun</string>
+    <string name="d153_change">Değiştir</string>
+    <string name="d153_font">Yazı tipi</string>
+    <string name="d153_order">Düzenle</string>
+    <string name="d153_marked">Vurgulanan</string>
+    <string name="d153_drawing">Çizim</string>
+    <string name="d153_drawings">Çizimler</string>
+    <string name="d153_stamps">Damgalar</string>
+    <string name="d153_shape">Şekil</string>
+    <string name="d153_my_notes">Notlarım</string>
+    <string name="d153_by_hand">Elle çizilmiş</string>
+    <string name="d153_no_notes">Henüz not yok</string>
+    <string name="d153_no_notes_how">Parmağını metnin üzerinde tut, vurgulamayı veya notu seç.</string>
+    <string name="d153_add_note">Not ekle</string>
+    <string name="d153_note_removed">Kaldırıldı</string>
 </resources>

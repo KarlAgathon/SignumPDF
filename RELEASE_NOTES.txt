@@ -1,3 +1,15 @@
+SIGNUM PDF 1.5.3 • build 140
+
+- [CHANGED] After a scan the app always goes straight to the scan preview; Crop no longer opens by itself. When something is not right the real reason is shown (edges not found, too dark, too bright, blurry) with Crop and Take again. ID cards and passports are detected, captured and processed exactly as before.
+- [CHANGED] Scan preview and Crop use the camera's bottom row: one big round gold button in the middle, dark circles beside it. Tools are plain gold icons with a word. Crop has one row of tools, bigger corners and a short hint.
+- [CHANGED] The separate Pages screen is gone. Remove works on this page, picked pages or all; Share and Save ask "all or picked" only when there are several pages; Strength is under Light; pages are reordered by dragging their thumbnails.
+- [CHANGED] No more pill buttons: the main button is round and gold (Continue reading, Open camera, Go to page, Done in editing). New business-card icon, and names under the neighbouring kinds in the camera wheel.
+- [CHANGED] Reading: only the page and small dots. A tap on the page hides or shows the dots and never opens the bars. The dots fan out into Notes, Reading, Edit and Tools.
+- [CHANGED] Edit always works: tap what you want to change and the bar shows only the tools for that text, picture, shape or note. Pictures of a PDF can be turned by 90 degrees. The round gold check returns to the clean page.
+- [NEW] "Arrange" at the right end of the Insert and Edit rows: order and on / off of the tools.
+- [NEW] My notes: grouped by page, with tabs for the kinds that exist, the highlighted words, search and the date when the PDF has one. A tap jumps to the place, circles it and offers Edit, Copy, Share and Remove.
+- [FIXED] Exported notes now include everything in the list, also text, drawings and shapes added in Signum.
+
 SIGNUM PDF 1.5.2 • build 139
 
 - [CHANGED] New design: the soft champagne gold of the home screen on every screen instead of the strong yellow. Full gold only on the one main button; what is chosen is dark with a gold outline. Scan preview has three equal slim buttons, the toolbar editor smaller dark switches, "Editing" a dark strip with a gold line.

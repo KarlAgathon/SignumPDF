@@ -507,7 +507,9 @@ object PdfEngine {
 
     /** Removes an image drawn by the page (the Do operator), or moves/resizes it by rewriting its matrix. */
     fun transformImage(src: File, out: File, pageIndex: Int, opIndex: Int, newBounds: RectF2?, password: String? = null,
-                       flipH: Boolean = false, flipV: Boolean = false, opacity: Float? = null) =
+                       flipH: Boolean = false, flipV: Boolean = false, opacity: Float? = null,
+                       /** 1.5.3: a quarter turn clockwise around the middle, a little smaller when it would leave the page */
+                       turn: Boolean = false) =
         withDoc(src, password) { d ->
             val page = d.getPage(pageIndex)
             val g = geom(page)
@@ -531,7 +533,7 @@ object PdfEngine {
                 val sideways = g.rotation == 90 || g.rotation == 270
                 val mirrorX = if (sideways) flipV else flipH
                 val mirrorY = if (sideways) flipH else flipV
-                val pMat = floatArrayOf(
+                val pMat = if (turn) Turn153.matrix(o, page.cropBox.width, page.cropBox.height) else floatArrayOf(
                     if (mirrorX) -sx else sx, 0f, 0f, if (mirrorY) -sy else sy,
                     if (mirrorX) n[2] + sx * o[0] else n[0] - sx * o[0],
                     if (mirrorY) n[3] + sy * o[1] else n[1] - sy * o[1],

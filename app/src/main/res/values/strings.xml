@@ -1044,7 +1044,6 @@
     <string name="scan_internal_license">OpenCV 4.13.0 · Apache License 2.0</string>
     <string name="native_style_limited">Font settings require a complete, editable line of native PDF text.</string>
     <string name="scan_keep_capture">Keep this page</string>
-    <string name="crop_zoom">Zoom</string>
     <string name="previous_write_recovered">A previous save was interrupted. The recovered document contains the version from before that save. Use Save as to choose a destination.</string>
     <string-array name="document_colors">
         <item>Black</item>
@@ -1071,7 +1070,6 @@
     <string name="replace_with">Replace with</string>
     <string name="review_replacements">Review replacements</string>
     <string name="confirm_text_deletion">Confirm text deletion</string>
-    <string name="manage_annotations">Manage annotations</string>
     <string name="detect_blank_pages">Detect blank pages</string>
     <string name="blank_candidates_count">Potentially blank pages: %1$d</string>
     <string name="target_size">Maximum size (MB, 1 MB = 1,000,000 bytes)</string>
@@ -1444,7 +1442,6 @@
     <string name="scan_filter_colour">Colour</string>
     <string name="scan_filters_other">Other filters</string>
     <string name="scan_adjust">Brightness, contrast and strength</string>
-    <string name="scan_soft_retake">A bit blurry. Take it again?</string>
     <string name="scan_rotate">Rotate</string>
     <string name="scan_continue_short">Continue</string>
     <string name="scan_done_save_title">Save the scan?</string>
@@ -1513,7 +1510,6 @@
     <string name="scan_kind_passport">Passport</string>
     <string name="scan_card_fit">Place the card inside the frame</string>
     <string name="scan_card_closer">Move closer so the card fills the frame</string>
-    <string name="scan_btn_more">More</string>
     <string name="scan_passport_fit">Place the passport photo page inside the frame</string>
     <string name="scan_card_skip_back">No back side</string>
     <string name="scan_sig_found_many">%1$d signatures found. Save one to your signatures?</string>
@@ -1706,7 +1702,6 @@
     <string name="scan_pages_taken">%1$d pages scanned</string>
     <string name="diag_sc_docaligner">DocAligner</string>
     <string name="crop_card">ID card</string>
-    <string name="crop_straighten">Straighten</string>
     <string name="scan_capture_title">Taking pictures</string>
     <string name="scan_capture_sub">Sound, vibration, speed and picture quality</string>
     <string name="scan_sound">Shutter sound</string>
@@ -2208,18 +2203,9 @@
     <string name="b144_auto_recovery_sub">Keeps a private copy of your work on this device in case the app closes</string>
     <string name="b144_recovery_interval">Recovery copy every (seconds)</string>
     <string name="b144_recovery_keep">Keep recovery copies (days)</string>
-    <string name="p145_pages_title">Pages</string>
-    <string name="p145_none_ticked">Nothing ticked: actions apply to the current page</string>
-    <string name="p145_ticked_n">%1$d of %2$d ticked</string>
     <string name="p145_select_all">All</string>
-    <string name="p145_move_earlier">Move earlier</string>
-    <string name="p145_move_later">Move later</string>
     <string name="p145_auto_edges">Auto edges</string>
-    <string name="p145_adjust">Adjust</string>
-    <string name="p145_applies_to">Applies to %1$d page(s)</string>
-    <string name="p145_apply">Apply</string>
     <string name="p145_quality">Strength</string>
-    <string name="p145_reset">Back to original</string>
     <string name="p145_delete_n">Remove %1$d page(s) from this scan?</string>
     <string name="p145_edges_missed">Edges not found on %1$d page(s); they were left as they were</string>
     <string name="p145_smart_bw">Smart B&amp;W</string>
@@ -2406,7 +2392,6 @@
     <string name="d149_pick_n">Use %1$d</string>
     <string name="d149_pick_pages">Which pages?</string>
     <string name="d149_resize">Resize</string>
-    <string name="d149_save_as">Save as</string>
     <string name="d149_scope_all">All (%1$d)</string>
     <string name="d149_scope_picked">Picked…</string>
     <string name="d149_scope_this">This one</string>
@@ -2461,7 +2446,6 @@
     <string name="d152_stays">The document stays on your phone</string>
     <string name="d152_stay_many">The documents stay on your phone</string>
     <string name="d152_remove_all">Remove all</string>
-    <string name="d152_remove_picked">Remove selected (%1$d)</string>
     <string name="d152_removed">Removed from Continue reading</string>
     <string name="d152_put_back">Undo</string>
     <string name="d152_last_read">Last read: %1$d</string>
@@ -2474,4 +2458,39 @@
     <string name="d152_finger">Move your finger off the page</string>
     <string name="d152_shadow">A shadow falls on the page</string>
     <string name="d152_mrz">Show both bottom lines (&lt;&lt;&lt;)</string>
+    <string name="d153_share_n">Share (%1$d)</string>
+    <string name="d153_save_n">Save (%1$d)</string>
+    <string name="d153_remove_n">Remove (%1$d)</string>
+    <string name="d153_pages_removed">Pages removed: %1$d</string>
+    <string name="d153_crop_hint">Drag the corners to the edges of the paper</string>
+    <string name="d153_crop_zoom_hint">Enlarge the picture with two fingers</string>
+    <string name="d153_straighten">Straighten</string>
+    <string name="d153_zoom_in">Enlarge</string>
+    <string name="d153_find_edges">Find edges</string>
+    <string name="d153_no_edges">The edges of the paper were not found</string>
+    <string name="d153_dark">The picture is too dark</string>
+    <string name="d153_bright">The picture is too bright</string>
+    <string name="d153_blurred">The picture is a bit blurry</string>
+    <string name="d153_check_edges">Check whether the edges are right</string>
+    <string name="d153_shoot_again">Take again</string>
+    <string name="d153_cut_out">The paper is cut out</string>
+    <string name="d153_fan_notes">Notes</string>
+    <string name="d153_fan_read">Reading</string>
+    <string name="d153_fan_tools">Tools</string>
+    <string name="d153_menu">Open the menu</string>
+    <string name="d153_tap_to_edit">Tap what you want to change</string>
+    <string name="d153_change">Change</string>
+    <string name="d153_font">Font</string>
+    <string name="d153_order">Arrange</string>
+    <string name="d153_marked">Highlighted</string>
+    <string name="d153_drawing">Drawing</string>
+    <string name="d153_drawings">Drawings</string>
+    <string name="d153_stamps">Stamps</string>
+    <string name="d153_shape">Shape</string>
+    <string name="d153_my_notes">My notes</string>
+    <string name="d153_by_hand">Drawn by hand</string>
+    <string name="d153_no_notes">No notes yet</string>
+    <string name="d153_no_notes_how">Hold your finger on the text and choose Highlight or Note.</string>
+    <string name="d153_add_note">Add a note</string>
+    <string name="d153_note_removed">Removed</string>
 </resources>

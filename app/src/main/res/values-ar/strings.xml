@@ -1043,7 +1043,6 @@
     <string name="scan_internal_license">OpenCV 4.13.0 · Apache License 2.0</string>
     <string name="native_style_limited">تتطلب إعدادات الخط سطرًا كاملاً قابلاً للتحرير من نص PDF الأصلي.</string>
     <string name="scan_keep_capture">الاحتفاظ بهذه الصفحة</string>
-    <string name="crop_zoom">تكبير</string>
     <string name="previous_write_recovered">انقطع حفظ سابق. يحتوي المستند المسترد على الإصدار السابق لذلك الحفظ. استخدم «حفظ باسم» لاختيار الوجهة.</string>
     <string name="cam_dark">أضف إضاءة أو شغّل المصباح</string>
     <string name="cam_blurred">ثبّت الهاتف ودع الكاميرا تركّز</string>
@@ -1054,7 +1053,6 @@
     <string name="replace_with">الاستبدال بـ</string>
     <string name="review_replacements">مراجعة عمليات الاستبدال</string>
     <string name="confirm_text_deletion">تأكيد حذف النص</string>
-    <string name="manage_annotations">إدارة التعليقات</string>
     <string name="detect_blank_pages">اكتشاف الصفحات الفارغة</string>
     <string name="blank_candidates_count">صفحات قد تكون فارغة: %1$d</string>
     <string name="target_size">الحجم الأقصى (ميغابايت، 1 ميغابايت = 1.000.000 بايت)</string>
@@ -1443,7 +1441,6 @@
     <string name="scan_filter_colour">ألوان</string>
     <string name="scan_filters_other">مرشحات أخرى</string>
     <string name="scan_adjust">السطوع والتباين والشدة</string>
-    <string name="scan_soft_retake">الصورة غير واضحة قليلًا. هل تريد إعادة التصوير؟</string>
     <string name="scan_rotate">تدوير</string>
     <string name="scan_continue_short">متابعة</string>
     <string name="scan_done_save_title">حفظ المسح؟</string>
@@ -1512,7 +1509,6 @@
     <string name="scan_kind_passport">جواز السفر</string>
     <string name="scan_card_fit">ضع البطاقة داخل الإطار</string>
     <string name="scan_card_closer">اقترب حتى تملأ البطاقة الإطار</string>
-    <string name="scan_btn_more">المزيد</string>
     <string name="scan_passport_fit">ضع صفحة الصورة في جواز السفر داخل الإطار</string>
     <string name="scan_card_skip_back">لا يوجد وجه خلفي</string>
     <string name="scan_sig_found_many">تم العثور على %1$d توقيعات. هل تريد حفظ أحدها في توقيعاتك؟</string>
@@ -1705,7 +1701,6 @@
     <string name="scan_pages_taken">الصفحات الممسوحة: %1$d</string>
     <string name="diag_sc_docaligner">DocAligner</string>
     <string name="crop_card">بطاقة</string>
-    <string name="crop_straighten">تقويم الميل</string>
     <string name="scan_capture_title">التصوير</string>
     <string name="scan_capture_sub">الصوت والاهتزاز والسرعة وجودة الصورة</string>
     <string name="scan_sound">صوت الالتقاط</string>
@@ -2207,18 +2202,9 @@
     <string name="b144_auto_recovery_sub">يحتفظ بنسخة خاصة من عملك على هذا الجهاز في حال إغلاق التطبيق</string>
     <string name="b144_recovery_interval">نسخة استرداد كل (ثوانٍ)</string>
     <string name="b144_recovery_keep">الاحتفاظ بنسخ الاسترداد (أيام)</string>
-    <string name="p145_pages_title">الصفحات</string>
-    <string name="p145_none_ticked">لم يتم تحديد شيء: تُطبَّق الإجراءات على الصفحة الحالية</string>
-    <string name="p145_ticked_n">تم تحديد %1$d من %2$d</string>
     <string name="p145_select_all">الكل</string>
-    <string name="p145_move_earlier">تحريك للأمام</string>
-    <string name="p145_move_later">تحريك للخلف</string>
     <string name="p145_auto_edges">حواف تلقائية</string>
-    <string name="p145_adjust">ضبط</string>
-    <string name="p145_applies_to">ينطبق على %1$d صفحة</string>
-    <string name="p145_apply">تطبيق</string>
     <string name="p145_quality">القوة</string>
-    <string name="p145_reset">العودة إلى الأصل</string>
     <string name="p145_delete_n">إزالة %1$d صفحة من هذا المسح؟</string>
     <string name="p145_edges_missed">لم يُعثر على الحواف في %1$d صفحة؛ بقيت كما هي</string>
     <string name="p145_smart_bw">أبيض/أسود ذكي</string>
@@ -2413,7 +2399,6 @@
     <string name="d149_pick_n">تطبيق على %1$d</string>
     <string name="d149_pick_pages">أي صفحات؟</string>
     <string name="d149_resize">تغيير الحجم</string>
-    <string name="d149_save_as">حفظ باسم</string>
     <string name="d149_scope_all">الكل (%1$d)</string>
     <string name="d149_scope_picked">المحددة…</string>
     <string name="d149_scope_this">هذه</string>
@@ -2468,7 +2453,6 @@
     <string name="d152_stays">يبقى المستند على هاتفك</string>
     <string name="d152_stay_many">تبقى المستندات على هاتفك</string>
     <string name="d152_remove_all">إزالة الكل</string>
-    <string name="d152_remove_picked">إزالة المحدد (%1$d)</string>
     <string name="d152_removed">تمت الإزالة من «متابعة القراءة»</string>
     <string name="d152_put_back">تراجع</string>
     <string name="d152_last_read">آخر قراءة: %1$d</string>
@@ -2481,4 +2465,39 @@
     <string name="d152_finger">أبعد إصبعك عن الورقة</string>
     <string name="d152_shadow">هناك ظل على الورقة</string>
     <string name="d152_mrz">أظهر السطرين السفليين (&lt;&lt;&lt;)</string>
+    <string name="d153_share_n">مشاركة (%1$d)</string>
+    <string name="d153_save_n">حفظ (%1$d)</string>
+    <string name="d153_remove_n">إزالة (%1$d)</string>
+    <string name="d153_pages_removed">الصفحات المُزالة: %1$d</string>
+    <string name="d153_crop_hint">اسحب الزوايا إلى حواف الورقة</string>
+    <string name="d153_crop_zoom_hint">كبّر الصورة بإصبعين</string>
+    <string name="d153_straighten">تعديل الميل</string>
+    <string name="d153_zoom_in">تكبير</string>
+    <string name="d153_find_edges">إيجاد الحواف</string>
+    <string name="d153_no_edges">لم يتم العثور على حواف الورقة</string>
+    <string name="d153_dark">الصورة مظلمة جدًا</string>
+    <string name="d153_bright">الصورة ساطعة جدًا</string>
+    <string name="d153_blurred">الصورة ضبابية قليلًا</string>
+    <string name="d153_check_edges">تحقّق من صحة الحواف</string>
+    <string name="d153_shoot_again">التقاط مجددًا</string>
+    <string name="d153_cut_out">تم قص الورقة</string>
+    <string name="d153_fan_notes">الملاحظات</string>
+    <string name="d153_fan_read">القراءة</string>
+    <string name="d153_fan_tools">الأدوات</string>
+    <string name="d153_menu">فتح القائمة</string>
+    <string name="d153_tap_to_edit">المس ما تريد تغييره</string>
+    <string name="d153_change">تغيير</string>
+    <string name="d153_font">الخط</string>
+    <string name="d153_order">ترتيب</string>
+    <string name="d153_marked">مُميَّز</string>
+    <string name="d153_drawing">رسم</string>
+    <string name="d153_drawings">الرسوم</string>
+    <string name="d153_stamps">الأختام</string>
+    <string name="d153_shape">شكل</string>
+    <string name="d153_my_notes">ملاحظاتي</string>
+    <string name="d153_by_hand">مرسوم باليد</string>
+    <string name="d153_no_notes">لا توجد ملاحظات بعد</string>
+    <string name="d153_no_notes_how">اضغط مطولًا على النص واختر التمييز أو الملاحظة.</string>
+    <string name="d153_add_note">إضافة ملاحظة</string>
+    <string name="d153_note_removed">تمت الإزالة</string>
 </resources>

@@ -1043,7 +1043,6 @@
     <string name="scan_internal_license">OpenCV 4.13.0 · Apache-Lizenz 2.0</string>
     <string name="native_style_limited">Schrifteinstellungen erfordern eine vollständige, bearbeitbare PDF-Textzeile.</string>
     <string name="scan_keep_capture">Seite behalten</string>
-    <string name="crop_zoom">Zoom</string>
     <string name="previous_write_recovered">Ein Speichervorgang wurde unterbrochen. Das wiederhergestellte Dokument enthält die vorherige Version. Wählen Sie unter Speichern unter ein Ziel.</string>
     <string-array name="document_colors">
         <item>Schwarz</item>
@@ -1070,7 +1069,6 @@
     <string name="replace_with">Ersetzen durch</string>
     <string name="review_replacements">Ersetzungen prüfen</string>
     <string name="confirm_text_deletion">Textlöschung bestätigen</string>
-    <string name="manage_annotations">Anmerkungen verwalten</string>
     <string name="detect_blank_pages">Leere Seiten erkennen</string>
     <string name="blank_candidates_count">Möglicherweise leere Seiten: %1$d</string>
     <string name="target_size">Maximale Größe (MB, 1 MB = 1.000.000 Byte)</string>
@@ -1443,7 +1441,6 @@
     <string name="scan_filter_colour">Farbe</string>
     <string name="scan_filters_other">Weitere Filter</string>
     <string name="scan_adjust">Helligkeit, Kontrast und Stärke</string>
-    <string name="scan_soft_retake">Etwas unscharf. Noch einmal aufnehmen?</string>
     <string name="scan_rotate">Drehen</string>
     <string name="scan_continue_short">Weiter</string>
     <string name="scan_done_save_title">Scan speichern?</string>
@@ -1512,7 +1509,6 @@
     <string name="scan_kind_passport">Reisepass</string>
     <string name="scan_card_fit">Karte in den Rahmen legen</string>
     <string name="scan_card_closer">Näher heran, bis die Karte den Rahmen füllt</string>
-    <string name="scan_btn_more">Weitere</string>
     <string name="scan_passport_fit">Bildseite des Reisepasses in den Rahmen legen</string>
     <string name="scan_card_skip_back">Keine Rückseite</string>
     <string name="scan_sig_found_many">%1$d Unterschriften gefunden. Eine davon speichern?</string>
@@ -1705,7 +1701,6 @@
     <string name="scan_pages_taken">Gescannte Seiten: %1$d</string>
     <string name="diag_sc_docaligner">DocAligner</string>
     <string name="crop_card">Ausweiskarte</string>
-    <string name="crop_straighten">Begradigen</string>
     <string name="scan_capture_title">Aufnahme</string>
     <string name="scan_capture_sub">Ton, Vibration, Tempo und Bildqualität</string>
     <string name="scan_sound">Auslöserton</string>
@@ -2207,18 +2202,9 @@
     <string name="b144_auto_recovery_sub">Bewahrt eine private Kopie deiner Arbeit auf diesem Gerät, falls die App schließt</string>
     <string name="b144_recovery_interval">Wiederherstellungskopie alle (Sekunden)</string>
     <string name="b144_recovery_keep">Wiederherstellungskopien behalten (Tage)</string>
-    <string name="p145_pages_title">Seiten</string>
-    <string name="p145_none_ticked">Nichts markiert: Aktionen gelten für die aktuelle Seite</string>
-    <string name="p145_ticked_n">%1$d von %2$d markiert</string>
     <string name="p145_select_all">Alle</string>
-    <string name="p145_move_earlier">Nach vorne</string>
-    <string name="p145_move_later">Nach hinten</string>
     <string name="p145_auto_edges">Auto-Ränder</string>
-    <string name="p145_adjust">Anpassen</string>
-    <string name="p145_applies_to">Gilt für %1$d Seite(n)</string>
-    <string name="p145_apply">Anwenden</string>
     <string name="p145_quality">Stärke</string>
-    <string name="p145_reset">Zurück zum Original</string>
     <string name="p145_delete_n">%1$d Seite(n) aus diesem Scan entfernen?</string>
     <string name="p145_edges_missed">Auf %1$d Seite(n) keine Ränder gefunden; sie bleiben unverändert</string>
     <string name="p145_smart_bw">Smart S/W</string>
@@ -2405,7 +2391,6 @@
     <string name="d149_pick_n">Für %1$d anwenden</string>
     <string name="d149_pick_pages">Welche Seiten?</string>
     <string name="d149_resize">Größe ändern</string>
-    <string name="d149_save_as">Speichern unter</string>
     <string name="d149_scope_all">Alle (%1$d)</string>
     <string name="d149_scope_picked">Ausgewählt…</string>
     <string name="d149_scope_this">Diese</string>
@@ -2460,7 +2445,6 @@
     <string name="d152_stays">Das Dokument bleibt auf dem Handy</string>
     <string name="d152_stay_many">Die Dokumente bleiben auf dem Handy</string>
     <string name="d152_remove_all">Alle entfernen</string>
-    <string name="d152_remove_picked">Auswahl entfernen (%1$d)</string>
     <string name="d152_removed">Aus „Weiterlesen“ entfernt</string>
     <string name="d152_put_back">Rückgängig</string>
     <string name="d152_last_read">Zuletzt gelesen: %1$d</string>
@@ -2473,4 +2457,39 @@
     <string name="d152_finger">Finger vom Blatt nehmen</string>
     <string name="d152_shadow">Schatten auf dem Blatt</string>
     <string name="d152_mrz">Beide unteren Zeilen (&lt;&lt;&lt;) zeigen</string>
+    <string name="d153_share_n">Teilen (%1$d)</string>
+    <string name="d153_save_n">Speichern (%1$d)</string>
+    <string name="d153_remove_n">Entfernen (%1$d)</string>
+    <string name="d153_pages_removed">Entfernte Seiten: %1$d</string>
+    <string name="d153_crop_hint">Ziehe die Ecken an die Papierkanten</string>
+    <string name="d153_crop_zoom_hint">Vergrößere das Bild mit zwei Fingern</string>
+    <string name="d153_straighten">Ausrichten</string>
+    <string name="d153_zoom_in">Vergrößern</string>
+    <string name="d153_find_edges">Kanten finden</string>
+    <string name="d153_no_edges">Papierkanten nicht gefunden</string>
+    <string name="d153_dark">Das Bild ist zu dunkel</string>
+    <string name="d153_bright">Das Bild ist zu hell</string>
+    <string name="d153_blurred">Das Bild ist etwas unscharf</string>
+    <string name="d153_check_edges">Prüfe, ob die Kanten stimmen</string>
+    <string name="d153_shoot_again">Neu aufnehmen</string>
+    <string name="d153_cut_out">Papier ist zugeschnitten</string>
+    <string name="d153_fan_notes">Notizen</string>
+    <string name="d153_fan_read">Lesen</string>
+    <string name="d153_fan_tools">Werkzeuge</string>
+    <string name="d153_menu">Menü öffnen</string>
+    <string name="d153_tap_to_edit">Tippe an, was du ändern möchtest</string>
+    <string name="d153_change">Ändern</string>
+    <string name="d153_font">Schrift</string>
+    <string name="d153_order">Ordnen</string>
+    <string name="d153_marked">Markiert</string>
+    <string name="d153_drawing">Zeichnung</string>
+    <string name="d153_drawings">Zeichnungen</string>
+    <string name="d153_stamps">Stempel</string>
+    <string name="d153_shape">Form</string>
+    <string name="d153_my_notes">Meine Notizen</string>
+    <string name="d153_by_hand">Von Hand gezeichnet</string>
+    <string name="d153_no_notes">Noch keine Notizen</string>
+    <string name="d153_no_notes_how">Halte den Finger auf den Text und wähle Markieren oder Notiz.</string>
+    <string name="d153_add_note">Notiz hinzufügen</string>
+    <string name="d153_note_removed">Entfernt</string>
 </resources>

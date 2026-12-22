@@ -26,9 +26,14 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.MenuBook
+import io.github.karlagathon.signumpdf.ui.components.Icons153
 import androidx.compose.material.icons.outlined.Check
+import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.outlined.Close
+import androidx.compose.material.icons.outlined.PlaylistRemove
 import androidx.compose.material.icons.outlined.Remove
+import io.github.karlagathon.signumpdf.ui.components.CameraRow153
+import io.github.karlagathon.signumpdf.ui.components.Round153
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -87,11 +92,11 @@ internal fun ContinueSection152(docs: List<RecentDoc>, onOpen: (RecentDoc) -> Un
     Column(Modifier.fillMaxWidth()) {
         Row(Modifier.fillMaxWidth().padding(bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
             Text(stringResource(R.string.d151_continue), color = c.text, fontSize = 20.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
-            val pill = RoundedCornerShape(24.dp)
-            Row(Modifier.clip(pill).background(c.surface).border(1.dp, c.accent, pill).clickable(role = Role.Button) { picking = true }
-                .heightIn(min = 44.dp).padding(horizontal = 14.dp).testTag("continue_remove152"), verticalAlignment = Alignment.CenterVertically) {
-                Icon(Icons.Outlined.Remove, null, tint = c.homeIcon, modifier = Modifier.size(20.dp))
-                Text(stringResource(R.string.remove), color = c.text, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, modifier = Modifier.padding(start = 6.dp))
+            // 1.5.3 (owner: idea C2): a small rounded square with a soft gold edge, icon only
+            val label = stringResource(R.string.d152_remove_from)
+            Box(Modifier.size(48.dp).clip(RoundedCornerShape(14.dp)).background(c.surface).border(1.dp, Champagne.Line.copy(alpha = .55f), RoundedCornerShape(14.dp))
+                .clickable(role = Role.Button, onClickLabel = label) { picking = true }.testTag("continue_remove152"), contentAlignment = Alignment.Center) {
+                Icon(Icons.Outlined.PlaylistRemove, label, tint = c.homeIcon, modifier = Modifier.size(30.dp))
             }
         }
         Box {
@@ -100,20 +105,20 @@ internal fun ContinueSection152(docs: List<RecentDoc>, onOpen: (RecentDoc) -> Un
                 .goldTopLine().combinedClickable(role = Role.Button, onLongClickLabel = stringResource(R.string.more_actions), onLongClick = { menu = true }) { onOpen(r) }
                 .padding(14.dp).testTag("home_continue151"), verticalAlignment = Alignment.CenterVertically) {
                 Box(Modifier.size(64.dp, 84.dp).clip(RoundedCornerShape(10.dp)).background(c.surface2), contentAlignment = Alignment.Center) {
-                    Icon(Icons.AutoMirrored.Outlined.MenuBook, null, tint = c.homeIcon, modifier = Modifier.size(34.dp))
+                    Icon(Icons153.Book, null, tint = c.homeIcon, modifier = Modifier.size(34.dp))
                 }
                 Column(Modifier.weight(1f).padding(horizontal = 14.dp)) {
                     Text(r.name, color = c.text, fontSize = 17.sp, fontWeight = FontWeight.SemiBold, maxLines = 2, overflow = TextOverflow.Ellipsis)
                     Text(where152(page, pages), color = c.text2, fontSize = 14.sp, modifier = Modifier.padding(top = 4.dp, bottom = 8.dp))
                     ReadBar152(page.toFloat() / pages)
                 }
-                Box(Modifier.clip(RoundedCornerShape(22.dp)).champagne().padding(horizontal = 14.dp, vertical = 10.dp)) {
-                    Text(stringResource(R.string.d151_continue_btn), color = Champagne.Ink, fontSize = 15.sp, fontWeight = FontWeight.Bold, maxLines = 1)
+                Box(Modifier.size(56.dp).clip(CircleShape).champagne(), contentAlignment = Alignment.Center) {
+                    Icon(Icons.Filled.PlayArrow, stringResource(R.string.d151_continue_btn), tint = Champagne.Ink, modifier = Modifier.size(34.dp))
                 }
             }
             DropdownMenu(menu, { menu = false }, offset = DpOffset(40.dp, 6.dp), shape = RoundedCornerShape(22.dp), containerColor = Color(0xFF1A1A1D),
                 border = androidx.compose.foundation.BorderStroke(1.dp, Champagne.Edge), modifier = Modifier.widthIn(min = 260.dp, max = 340.dp).testTag("continue_menu152")) {
-                MenuRow152(Icons.AutoMirrored.Outlined.MenuBook, stringResource(R.string.d151_continue), stringResource(R.string.d152_opens_page, page), "continue_open152") { menu = false; onOpen(r) }
+                MenuRow152(Icons153.Book, stringResource(R.string.d151_continue), stringResource(R.string.d152_opens_page, page), "continue_open152") { menu = false; onOpen(r) }
                 HorizontalDivider(color = Champagne.Edge, modifier = Modifier.padding(start = 70.dp, end = 16.dp))
                 MenuRow152(Icons.Outlined.Remove, stringResource(R.string.d152_remove_from), stringResource(R.string.d152_stays), "continue_remove_one152") {
                     menu = false; removeFromContinue152(setOf(r.uri)) }
@@ -181,23 +186,11 @@ private fun RemoveSheet152(docs: List<RecentDoc>, onClose: () -> Unit) {
                         }
                     }
                 }
-                Row(Modifier.fillMaxWidth().padding(top = 12.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    val pill = RoundedCornerShape(28.dp)
-                    Box(Modifier.weight(1f).heightIn(min = 54.dp).clip(pill).border(1.5.dp, Champagne.Line, pill)
-                        .clickable(role = Role.Button) { removeFromContinue152(docs.map { it.uri }.toSet()); onClose() }.padding(horizontal = 8.dp).testTag("continue_remove_all152"),
-                        contentAlignment = Alignment.Center) {
-                        Text(stringResource(R.string.d152_remove_all), color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center, maxLines = 2)
-                    }
-                    Box(Modifier.weight(1.3f).heightIn(min = 54.dp).clip(pill).champagne(chosen.isNotEmpty(), Color(0xFF242428))
-                        .clickable(enabled = chosen.isNotEmpty(), role = Role.Button) { removeFromContinue152(chosen); onClose() }.padding(horizontal = 8.dp).testTag("continue_remove_picked152"),
-                        contentAlignment = Alignment.Center) {
-                        Text(stringResource(R.string.d152_remove_picked, chosen.size), color = if (chosen.isNotEmpty()) Champagne.Ink else Color(0xFF7A7A7F),
-                            fontSize = 16.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center, maxLines = 2)
-                    }
-                }
-                Box(Modifier.fillMaxWidth().heightIn(min = 48.dp).clip(RoundedCornerShape(24.dp)).clickable(role = Role.Button, onClick = onClose), contentAlignment = Alignment.Center) {
-                    Text(stringResource(R.string.close), color = Champagne.Soft, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
-                }
+                CameraRow153(
+                    Round153(Icons.Outlined.Close, stringResource(R.string.close), "continue_close152", run = onClose),
+                    Round153(Icons.Outlined.Remove, stringResource(R.string.d153_remove_n, chosen.size), "continue_remove_picked152", chosen.isNotEmpty()) { removeFromContinue152(chosen); onClose() },
+                    Round153(Icons.Outlined.PlaylistRemove, stringResource(R.string.d152_remove_all), "continue_remove_all152") { removeFromContinue152(docs.map { it.uri }.toSet()); onClose() },
+                    Modifier.padding(top = 8.dp))
             }
         }
     }

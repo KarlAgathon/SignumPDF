@@ -100,7 +100,6 @@ import androidx.compose.material.icons.outlined.Pages
 import androidx.compose.material.icons.outlined.Print
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material.icons.outlined.Square
-import androidx.compose.material.icons.outlined.StickyNote2
 import androidx.compose.material.icons.outlined.TextFields
 import androidx.compose.material.icons.outlined.Tune
 import androidx.compose.material3.HorizontalDivider
@@ -266,7 +265,12 @@ fun WorkspaceScreen(scr: Screen.Workspace, st: WsState) {
     // 1.5.1 (owner 21.12.2026, "Čitanje i Uređivanje"): a document opened just to read starts as clean reading —
     // only the three icons on the right; their three dots bring the bars back
     var fullScreen by rememberSaveable(s.id) { mutableStateOf(scr.mode == WsMode.VIEW && scr.action == StartAction.NONE) }
-    val readerIdle = st.mode != WsMode.REDACT && st.tool == Tool.SELECT && !showEditingTools &&
+    // 1.5.3 (mockups "Čitanje tačkice" / "Lepeza"): the small dots, their fan, and whether the bars came from Tools
+    var dots153 by rememberSaveable(s.id) { mutableStateOf(true) }
+    var fan153 by remember(s.id) { mutableStateOf(false) }
+    var bars153 by rememberSaveable(s.id) { mutableStateOf(false) }
+    fun cleanPage153() { fullScreen = true; dots153 = true; fan153 = false; bars153 = false }
+    val readerIdle = st.mode != WsMode.REDACT && st.tool == Tool.SELECT && !showEditingTools && !st.editing153 &&
         st.textSel == null && st.inlineEdit == null && !st.placingText && st.pendingPlace == null &&
         st.pendingField == null && st.selected == null && st.annotSel == null && st.nativeSel == null && st.nativeEdit == null &&
         !st.fillSession && st.sfRun == null && !st.formEditMode
@@ -888,18 +892,24 @@ fun WorkspaceScreen(scr: Screen.Workspace, st: WsState) {
             st.startNewText(page,x,y,style,hint)
             return
         }
-        if (st.textSel != null) { st.textSel = null; return }
+        // 1.5.3: while editing, a tap on something else picks it at once
+        if (st.textSel != null) { st.textSel = null; if (!st.editing153) return }
         if (st.inlineEdit != null) { actions.applyInline(); return }
         st.pendingPlace?.let { place(it, page, x, y); return }
         st.pendingField?.let { t -> st.pendingField = null; actions.addField(page, x, y, t); return }
-        if (st.nativeSel != null) return
+        if (st.note153 != null) { st.note153 = null; return }
+        if (st.nativeSel != null) {
+            // 1.5.3: while editing, a tap beside the picture keeps what was moved or resized and lets go of it
+            if (st.editing153) { st.sub153 = null; st.closeMenus144(); st.dock144 = null; st.nativeSel?.let { actions.applyNativeImage(it, delete = false) } }
+            return
+        }
         val hit = st.overlays.lastOrNull { it.page == page && hitOverlay(it, x, y) }
         // item 20: in neutral mode (no explicit tool) a real form field is filled directly
         if (hit == null && (st.tool == Tool.SELECT || st.tool == Tool.SELECT_TEXT) && st.mode != WsMode.REDACT) {
             st.widgetAt(page, x, y)?.let { w -> openField(w); return }
         }
         // 1.4.4: a tap on an added object selects it (handles at once), also while just reading
-        if (readerIdle && hit != null && s.info?.canModify == true && st.dialog == null) {
+        if (readerIdle && !fullScreen && hit != null && s.info?.canModify == true && st.dialog == null) {
             st.mode = WsMode.EDIT; st.closeMenus144(); st.selected = hit.id; return
         }
         if (readerIdle && st.dialog == null) {
@@ -916,8 +926,12 @@ fun WorkspaceScreen(scr: Screen.Workspace, st: WsState) {
                 when {
                     link?.pageIndex != null -> listState.animateScrollToItem(link.pageIndex.coerceIn(0, s.geoms.lastIndex))
                     link?.uri != null -> st.dialog = Dlg.Link(link.uri)
+                    // 1.5.3: a tap never opens the bars — on the clean page it hides / shows the dots, with the bars open it hides them
+                    fullScreen && annotation != null && (annotation.subtype in setOf("Text", "FreeText") || annotation.contents.isNotBlank()) ->
+                        st.note153 = Note153(page, Notes153.kindOf(annotation.subtype), annotation.bounds, annotation.contents.trim(), annotation.date, annotation, null)
+                    fullScreen -> dots153 = !dots153
                     hit != null -> Unit
-                    annotation == null -> fullScreen = !fullScreen
+                    annotation == null -> cleanPage153()
                     !fullScreen && s.info?.canAnnotate == true -> {
                         st.annotSel = page to annotation
                         if (annotation.subtype in setOf("Text", "FreeText") || annotation.contents.isNotBlank())
@@ -957,21 +971,21 @@ fun WorkspaceScreen(scr: Screen.Workspace, st: WsState) {
                     // panels — and does nothing else (no word gets picked, no new text starts)
                     if (st.selected != null || st.annotSel != null || st.bar144 != null || st.choice144 != null || st.ctxMenu144) {
                         st.selected = null; st.annotSel = null; st.closeMenus144(); st.dock144 = null
-                        return
+                        if (!st.editing153) return
                     }
                     st.selected = null
                     // a plain tap follows links, or picks an object that is already in the PDF (old signature, drawing,
                     // comment, picture) so it can be removed; text is changed via selection -> Edit
                     st.annotSel = null
                     loadScan(page) { sc ->
-                        val l = sc.links.firstOrNull { it.bounds.contains(x, y, 2f) }
+                        val l = if (st.editing153) null else sc.links.firstOrNull { it.bounds.contains(x, y, 2f) }
                         if (l != null) {
                             if (l.pageIndex != null) scope.launch { listState.animateScrollToItem(l.pageIndex.coerceIn(0, s.geoms.size - 1)) }
                             else if (l.uri != null) st.dialog = Dlg.Link(l.uri)
                             return@loadScan
                         }
                         // 1.4.5 item 25: an address written as plain text (no link in the PDF) — Open / Copy is offered
-                        sc.runs.firstOrNull { !it.invisible && it.bounds.contains(x, y, 2f) }?.let { run ->
+                        if (!st.editing153) sc.runs.firstOrNull { !it.invisible && it.bounds.contains(x, y, 2f) }?.let { run ->
                             val frac = if (run.bounds.width > 0f) (x - run.bounds.left) / run.bounds.width else 0f
                             io.github.karlagathon.signumpdf.pdf.TextLinks145.at(run.text, frac)?.let { uri ->
                                 st.dialog = Dlg.Link(uri)
@@ -985,10 +999,10 @@ fun WorkspaceScreen(scr: Screen.Workspace, st: WsState) {
                             if (ann != null) {
                                 st.annotSel = page to ann
                                 // notes and comments open with their text, ready to read or change
-                                if (ann.subtype in setOf("Text", "FreeText") || ann.contents.isNotBlank()) st.dialog = Dlg.NoteView(page, ann)
+                                if (!st.editing153 && (ann.subtype in setOf("Text", "FreeText") || ann.contents.isNotBlank())) st.dialog = Dlg.NoteView(page, ann)
                                 return@launch
                             }
-                            if (st.tool == Tool.SELECT && io.github.karlagathon.signumpdf.data.Prefs.offerSignature) {
+                            if (st.tool == Tool.SELECT && !st.editing153 && io.github.karlagathon.signumpdf.data.Prefs.offerSignature) {
                                 val spot = withContext(Dispatchers.IO) {
                                     runCatching { PdfTools.signatureSpot(s.current.rev, page, x, y, sc.chars) }.getOrNull()
                                 }
@@ -1000,7 +1014,13 @@ fun WorkspaceScreen(scr: Screen.Workspace, st: WsState) {
                             val index = sc.chars.indexOfFirst { it.box.contains(x, y) }
                             st.region146 = null
                             if (index >= 0) {
-                                val (start, end) = wordAt(sc, index)
+                                // 1.5.3: while editing the whole line is taken, not one word
+                                val (start, end) = if (!st.editing153) wordAt(sc, index) else {
+                                    val run = sc.chars[index].run
+                                    var a = index; while (a > 0 && sc.chars[a - 1].run == run) a--
+                                    var b = index; while (b < sc.chars.lastIndex && sc.chars[b + 1].run == run) b++
+                                    a to b
+                                }
                                 // 1.4.6 item 4: on a scan, the word may sit inside a logo or stamp — when the part around
                                 // it is clearly bigger than the word, the user chooses what is meant
                                 val wb = sc.chars[start].box; val we = sc.chars[end].box
@@ -1011,7 +1031,7 @@ fun WorkspaceScreen(scr: Screen.Workspace, st: WsState) {
                                 else st.textSel = TextSel(page, start, end)
                             } else if (st.tool == Tool.SELECT) {
                                 actions.pickGraphic(page, x, y) {
-                                    io.github.karlagathon.signumpdf.pdf.DateHint.near(sc.chars, x, y)?.takeIf { io.github.karlagathon.signumpdf.data.Prefs.offerDate }?.let {
+                                    io.github.karlagathon.signumpdf.pdf.DateHint.near(sc.chars, x, y)?.takeIf { !st.editing153 && io.github.karlagathon.signumpdf.data.Prefs.offerDate }?.let {
                                         st.dialog = Dlg.NewText(page, x, y, null, dateHint = it)
                                     }
                                 }
@@ -1096,7 +1116,7 @@ fun WorkspaceScreen(scr: Screen.Workspace, st: WsState) {
                 st.selected = null
             }
         },
-        onSelect = { st.selected = it },
+        onSelect = { if (fullScreen) dots153 = !dots153 else st.selected = it },
         // 1.4.4: the ⋯ beside the rotation handle opens the object's own context menu (Copy … Delete)
         onObjectMenu = { st.ctxArrange144 = false; st.ctxMenu144 = !st.ctxMenu144; st.dock144 = null; st.bar144 = null; st.choice144 = null },
         onLive = { o ->
@@ -1152,6 +1172,7 @@ fun WorkspaceScreen(scr: Screen.Workspace, st: WsState) {
         onObjectGesture = { st.objectGesture = it },
         onOverlayTap = tap@{ id, x, y ->
             val o = st.overlays.firstOrNull { it.id == id } ?: return@tap
+            if (fullScreen) { dots153 = !dots153; return@tap }
             // 15.12.2026 (owner): first tap selects the text box (move, resize, rotate); a second tap opens it for editing
             if (st.selectObjects || s.info?.canModify != true || o.kind != OverlayKind.TEXT || st.selected != id ||
                 (st.tool != Tool.SELECT && st.tool != Tool.SELECT_TEXT)) { st.newTextStyle = null; st.selected = id; return@tap }
@@ -1186,11 +1207,49 @@ fun WorkspaceScreen(scr: Screen.Workspace, st: WsState) {
         hadTarget144 = target144
     }
 
+    /** 1.5.3: the round gold check — everything stays, and it is the clean page again */
+    fun leaveEditing153() {
+        if (st.newTextDraft != null || st.nativeEdit != null || st.inlineEdit != null) finishEditing()
+        st.nativeSel?.let { actions.applyNativeImage(it, delete = false) }
+        st.selected = null; st.textSel = null; st.annotSel = null; st.dock144 = null; st.sub153 = null; st.want153 = null
+        st.closeMenus144(); st.tool = Tool.SELECT; st.precisionOpen = false
+        showEditingTools = false; st.editing153 = false
+        if (st.mode == WsMode.EDIT) st.mode = WsMode.VIEW
+        cleanPage153()
+    }
+    /** Edit from the fan or from marked text */
+    fun edit153() { if (st.startEditing153()) { fullScreen = false; fan153 = false } }
+
+    // the text chosen with Font or Colour is open for typing: its list opens at once
+    LaunchedEffect(st.nativeEdit != null, st.newTextDraft != null) {
+        val want = st.want153 ?: return@LaunchedEffect
+        val e = st.nativeEdit
+        if (e == null && st.newTextDraft == null) return@LaunchedEffect
+        st.want153 = null
+        if (e != null && !e.canStyle) { st.dock144 = "text"; return@LaunchedEffect }
+        if (e != null && want == "colour") st.nativeEdit = customFont153(e)
+        kotlinx.coroutines.delay(30)
+        st.dock144 = "text"; st.paletteSub = want
+    }
+    // a note picked in My notes: go there; a changed document makes it stale
+    LaunchedEffect(st.note153) {
+        val n = st.note153 ?: return@LaunchedEffect
+        s.geoms.getOrNull(n.page)?.let { g -> zoomGeo.reveal(n.page, n.bounds.left, (n.bounds.top + n.bounds.bottom) / 2, g.width, st.zoom) }
+    }
+    LaunchedEffect(s.current) { if (st.note153 != null) st.note153 = null }
+    // a picture or object picked by a long press on the clean page is there to be changed
+    LaunchedEffect(fullScreen, st.nativeSel != null, st.selected != null) {
+        if (fullScreen && (st.nativeSel != null || st.selected != null) && s.info?.canModify == true) edit153()
+    }
+
     BackHandler {
         val palette = paletteKind(st)
         when {
             // 1.4.4: Back closes the open choice list, then the object menu / Arrange, the dock panel, the submenu row
-            st.choice144 != null -> st.choice144 = null
+            fan153 -> fan153 = false
+            st.note153 != null -> st.note153 = null
+            st.choice144 != null -> { st.choice144 = null; st.orderTab153 = 0 }
+            st.sub153 != null -> { st.sub153 = null; st.nativeSel?.let { n -> if (n.bounds != (n.graphic?.bounds ?: n.img.bounds)) actions.applyNativeImage(n, delete = false) } }
             st.ctxArrange144 -> st.ctxArrange144 = false
             st.ctxMenu144 -> st.ctxMenu144 = false
             st.dock144 != null -> st.dock144 = null
@@ -1221,8 +1280,9 @@ fun WorkspaceScreen(scr: Screen.Workspace, st: WsState) {
                 if (e.text == e.original && e.family == null) actions.cancelNativeEdit() else App.toast(App.str(R.string.te_keep_hint))
             }
             st.sheet -> st.sheet = false
-            fullScreen -> fullScreen = false
             st.textSel != null -> st.textSel = null
+            // 1.5.3: from the clean page Back closes the document — it never opens the bars first
+            fullScreen && st.tool == Tool.SELECT && st.pendingPlace == null && st.pendingField == null -> actions.close()
             st.pendingPlace != null -> { st.pendingPlace = null; st.tool = Tool.SELECT }
             st.pendingField != null -> st.pendingField = null
             st.annotSel != null -> st.annotSel = null
@@ -1230,13 +1290,15 @@ fun WorkspaceScreen(scr: Screen.Workspace, st: WsState) {
             st.region146 != null -> st.region146 = null
             st.selected != null -> st.selected = null
             st.tool != Tool.SELECT -> st.tool = Tool.SELECT
+            st.editing153 -> leaveEditing153()
             showEditingTools -> showEditingTools = false
+            bars153 -> cleanPage153()
             else -> actions.close()
         }
     }
 
     Column(Modifier.fillMaxSize().background(c.background).windowInsetsPadding(WindowInsets.safeDrawing).imePadding()) {
-        if (!fullScreen) {
+        if (!fullScreen && !st.editing153) {
             // ---------------- top bar
             io.github.karlagathon.signumpdf.ui.components.SignumTopBar(
                 title = s.name, dirty = s.dirty,
@@ -1256,7 +1318,7 @@ fun WorkspaceScreen(scr: Screen.Workspace, st: WsState) {
                 // next update: reading mode (book icon)
                 IconButton(onClick = { App.go(Screen.Reader(s.id)) }, enabled = !st.placingText && !s.pendingRedaction,
                     modifier = Modifier.testTag("doc_reader")) {
-                    Icon(Icons.AutoMirrored.Outlined.MenuBook, stringResource(R.string.reader_mode), tint = c.text)
+                    Icon(io.github.karlagathon.signumpdf.ui.components.Icons153.Book, stringResource(R.string.reader_mode), tint = c.text)
                 }
                 // next update: star pins this document to "Favourites" on Home
                 s.sourceUri?.toString()?.let { u ->
@@ -1281,7 +1343,7 @@ fun WorkspaceScreen(scr: Screen.Workspace, st: WsState) {
                             if (Prefs.smartFill && s.info?.canFill != false) DocAction(Icons.Outlined.FactCheck, App.str(R.string.sf_title), "smart_fill") { st.dialog = Dlg.SmartFill } else null,
                         ),
                         App.str(R.string.dm_group_tools) to listOfNotNull(
-                            if (canSwitch && !s.pendingRedaction) DocAction(Icons.Outlined.StickyNote2, App.str(R.string.dm145_comments), "annotations") { st.dialog = Dlg.Annotations } else null,
+                            if (canSwitch && !s.pendingRedaction) DocAction(io.github.karlagathon.signumpdf.ui.components.Icons153.Note, App.str(R.string.d153_my_notes), "annotations") { st.dialog = Dlg.Annotations } else null,
                             DocAction(Icons.Outlined.Search, App.str(R.string.search), "search") { st.dialog = Dlg.Search },
                             DocAction(Icons.AutoMirrored.Outlined.MenuBook, App.str(R.string.outline), "outline") { actions.showOutline() },
                             DocAction(Icons.Outlined.Pages, App.str(R.string.go_to_page), "go_to") { st.dialog = Dlg.GoTo },
@@ -1289,7 +1351,7 @@ fun WorkspaceScreen(scr: Screen.Workspace, st: WsState) {
                         App.str(R.string.dm_group_view) to listOfNotNull(
                             if (canSwitch) DocAction(Icons.Outlined.FilterNone, App.str(R.string.dm145_open_other), "open_another") { openTab.launch(arrayOf("application/pdf")) } else null,
                             DocAction(Icons.Outlined.Info, App.str(R.string.dm145_info), "info") { st.dialog = Dlg.Info },
-                            if (readerIdle) DocAction(Icons.Outlined.Square, App.str(R.string.viewer_full_screen), "full_screen") { fullScreen = true } else null,
+                            if (readerIdle) DocAction(Icons.Outlined.Square, App.str(R.string.viewer_full_screen), "full_screen") { cleanPage153() } else null,
                             DocAction(Icons.Outlined.Close, App.str(R.string.close_document), "close") { actions.close() },
                         ),
                     ), subtitle = s.name + " · " + App.str(R.string.info_pages, s.geoms.size)) { overflow = false }
@@ -1340,24 +1402,25 @@ fun WorkspaceScreen(scr: Screen.Workspace, st: WsState) {
 
         }
         // 1.5.1 / 1.5.2: while editing, a dark "Uređivanje" strip with a gold line and a gold Gotovo — always clear which way you are working
-        if (!fullScreen && showEditingTools) Row(Modifier.fillMaxWidth().background(Color(0xFF181612)).drawWithContent {
+        if (!fullScreen && (showEditingTools || st.editing153)) Row(Modifier.fillMaxWidth().background(Color(0xFF181612)).drawWithContent {
                 drawContent()
                 drawRect(androidx.compose.ui.graphics.Brush.horizontalGradient(listOf(Champagne.Line.copy(alpha = 0f), Champagne.Soft, Champagne.Light, Champagne.Soft, Champagne.Line.copy(alpha = 0f))),
                     topLeft = androidx.compose.ui.geometry.Offset(0f, size.height - 2.dp.toPx()), size = androidx.compose.ui.geometry.Size(size.width, 2.dp.toPx()))
             }
             .padding(start = 16.dp, end = 8.dp, top = 4.dp, bottom = 4.dp).testTag("editing_strip151"), verticalAlignment = Alignment.CenterVertically) {
-            Icon(Icons.Outlined.Edit, null, tint = Champagne.Soft, modifier = Modifier.size(22.dp))
+            Icon(io.github.karlagathon.signumpdf.ui.components.Icons153.Pen, null, tint = Champagne.Soft, modifier = Modifier.size(24.dp))
             Text(stringResource(R.string.d151_editing), color = Champagne.Soft, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,
                 fontSize = 17.sp, modifier = Modifier.weight(1f).padding(start = 10.dp))
-            Row(Modifier.clip(RoundedCornerShape(20.dp)).champagne().clickable(role = androidx.compose.ui.semantics.Role.Button) {
-                    if (st.newTextDraft != null) finishNewText()
-                    st.selected = null; st.dock144 = null; st.tool = Tool.SELECT
-                    showEditingTools = false; if (st.mode == WsMode.EDIT) st.mode = WsMode.VIEW
-                    fullScreen = true
-                }.heightIn(min = 40.dp).padding(horizontal = 14.dp).testTag("editing_done151"), verticalAlignment = Alignment.CenterVertically) {
-                Icon(Icons.Outlined.Check, null, tint = Champagne.Ink, modifier = Modifier.size(20.dp))
-                Text(stringResource(R.string.done), color = Champagne.Ink, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,
-                    fontSize = 16.sp, modifier = Modifier.padding(start = 6.dp))
+            if (st.editing153) {
+                UndoRedo144(Icons.AutoMirrored.Outlined.Undo, stringResource(R.string.undo), s.canUndo && !st.placingText, "edit_undo153",
+                    onTap = { scope.launch { st.selected = null; s.undo() } }, onLong = { if (s.undoSteps().isNotEmpty()) st.dialog = Dlg.History(redo = false) })
+                UndoRedo144(Icons.AutoMirrored.Outlined.Redo, stringResource(R.string.redo), s.canRedo && !st.placingText, "edit_redo153",
+                    onTap = { scope.launch { st.selected = null; s.redo() } }, onLong = { if (s.redoSteps().isNotEmpty()) st.dialog = Dlg.History(redo = true) })
+            }
+            // 1.5.3: no pill — a round gold check
+            Box(Modifier.padding(start = 8.dp).size(48.dp).clip(RoundedCornerShape(24.dp)).champagne().clickable(role = androidx.compose.ui.semantics.Role.Button) { leaveEditing153() }
+                .testTag("editing_done151"), contentAlignment = Alignment.Center) {
+                Icon(Icons.Outlined.Check, stringResource(R.string.done), tint = Champagne.Ink, modifier = Modifier.size(28.dp))
             }
         }
 
@@ -1433,6 +1496,7 @@ fun WorkspaceScreen(scr: Screen.Workspace, st: WsState) {
                             searchHighlights = st.searchHits.flatMapIndexed { index, hit ->
                                 if (hit.page == i) hit.boxes.map { it to (index == st.searchIndex) } else emptyList()
                             },
+                            ring = st.note153?.takeIf { it.page == i }?.bounds,
                             mark = st.annotSel?.takeIf { it.first == i }?.second?.bounds ?: st.region146?.takeIf { it.page == i }?.bounds,
                             showRuns = st.mode == WsMode.REDACT,
                             inkMode = st.tool == Tool.INK, inkColor = st.penColor(), inkWidth = st.inkWidth,
@@ -1484,7 +1548,9 @@ fun WorkspaceScreen(scr: Screen.Workspace, st: WsState) {
             // 1.4.4 (owner's package): left dock TEXT / SHAPES / MOVE, the object's ⋯ menu, alignment guides,
             // and the keyboard chip while a text is being typed
             if (!fullScreen) {
-                LeftDock144(st, showEditingTools || st.mode != WsMode.VIEW) { symbolPanel = it }
+                // 1.5.3: while editing, the bar already has the tools of the tapped thing; the left side is for typing and More
+                if (!st.editing153 || st.bar144 == "edit" || st.newTextDraft != null || st.nativeEdit != null || st.inlineEdit != null)
+                    LeftDock144(st, showEditingTools || st.mode != WsMode.VIEW) { symbolPanel = it }
                 ContextMenu144(st, actions)
                 Guides144(st)
                 if (st.newTextDraft != null || st.nativeEdit != null || st.inlineEdit != null) {
@@ -1504,10 +1570,10 @@ fun WorkspaceScreen(scr: Screen.Workspace, st: WsState) {
             ), wmDraft)
             // page indicator
             if (fullScreen) {
-                // 1.5.1 (owner 21.12.2026, mockup "Tri tačke"): reading — three icons bottom right: My notes, Reading,
-                // and the three dots that bring the bars back (gold dot while something works in the background)
-                ReadColumn151(Modifier.align(Alignment.BottomEnd).padding(end = 8.dp, bottom = 12.dp), App.background != null,
-                    onNotes = { st.dialog = Dlg.Annotations }, onRead = { App.go(Screen.Reader(s.id)) }, onBars = { fullScreen = false })
+                if (st.textSel != null) ReadSelection153(st, actions, onEdit = { edit153() }, onMore = { fullScreen = false; bars153 = true; if (st.mode == WsMode.VIEW) st.mode = WsMode.ANNOTATE; st.dock144 = "text" })
+                else if (st.note153 == null) FanMenu153(fan153, { fan153 = it }, dots153 && st.tool == Tool.SELECT, App.background != null,
+                    onNotes = { st.dialog = Dlg.Annotations }, onRead = { App.go(Screen.Reader(s.id)) }, onEdit = { edit153() },
+                    onTools = { fullScreen = false; bars153 = true })
             } else Text(
                 "${listState.firstVisibleItemIndex + 1} / ${s.geoms.size}",
                 color = c.text, style = MaterialTheme.typography.labelMedium,
@@ -1516,6 +1582,15 @@ fun WorkspaceScreen(scr: Screen.Workspace, st: WsState) {
                     .clickable(enabled = s.geoms.size > 1, role = androidx.compose.ui.semantics.Role.Button) { st.dialog = Dlg.GoTo }
                     .padding(horizontal = 12.dp, vertical = 8.dp).testTag("page_counter145"),
             )
+            if (st.editing153 && !fullScreen && !editTarget144(st) && st.selectedOverlay() == null && st.newTextDraft == null && st.nativeEdit == null && st.inlineEdit == null &&
+                st.region146 == null && st.dialog == null && App.busy == null) EditHint153()
+            NotePanel153(st, actions) { id ->
+                if (st.startEditing153()) {
+                    fullScreen = false; st.selected = id
+                    st.overlays.firstOrNull { it.id == id }?.takeIf { it.kind == OverlayKind.TEXT }?.let { o ->
+                        st.startEditOverlay(o, o.text.length); autoZoomFor(o.page, o.cx, o.cy, o.fontSize) }
+                }
+            }
         }
 
         // next update: walking through the empty fields the check found
@@ -1764,22 +1839,3 @@ private fun UndoRedo144(icon: androidx.compose.ui.graphics.vector.ImageVector, l
     }
 }
 private const val HEX_LABEL = "HEX"
-
-
-@Composable
-private fun ReadColumn151(modifier: Modifier, busy: Boolean, onNotes: () -> Unit, onRead: () -> Unit, onBars: () -> Unit) {
-    val gold = Color(0xFFE2C98F)
-    Box(modifier) {
-        Column(Modifier.clip(RoundedCornerShape(28.dp)).background(Color(0xF0141414)).border(1.dp, Color(0xFF4A4020), RoundedCornerShape(28.dp))
-            .padding(vertical = 6.dp).testTag("read_column151"), horizontalAlignment = Alignment.CenterHorizontally) {
-            IconButton(onClick = onNotes, modifier = Modifier.size(52.dp).testTag("read_notes151")) {
-                Icon(Icons.Outlined.StickyNote2, stringResource(R.string.dm145_comments), tint = gold) }
-            IconButton(onClick = onRead, modifier = Modifier.size(52.dp).testTag("read_reader151")) {
-                Icon(Icons.AutoMirrored.Outlined.MenuBook, stringResource(R.string.reader_settings), tint = gold) }
-            IconButton(onClick = onBars, modifier = Modifier.size(52.dp).testTag("viewer_restore_controls")) {
-                Icon(Icons.Outlined.MoreVert, stringResource(R.string.viewer_show_controls), tint = Color.White) }
-        }
-        if (busy) Box(Modifier.align(Alignment.TopEnd).offset(4.dp, (-4).dp).size(16.dp).clip(RoundedCornerShape(8.dp))
-            .background(gold).border(2.dp, Color.Black, RoundedCornerShape(8.dp)).testTag("read_busy151"))
-    }
-}

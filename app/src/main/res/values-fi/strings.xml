@@ -1043,7 +1043,6 @@
     <string name="scan_internal_license">OpenCV 4.13.0 · Apache License 2.0</string>
     <string name="native_style_limited">Fonttiasetukset edellyttävät kokonaista, muokattavaa riviä alkuperäistä PDF-tekstiä.</string>
     <string name="scan_keep_capture">Säilytä tämä sivu</string>
-    <string name="crop_zoom">Zoomaus</string>
     <string name="previous_write_recovered">Edellinen tallennus keskeytyi. Palautettu asiakirja sisältää sitä tallennusta edeltävän version. Valitse kohde Tallenna nimellä -toiminnolla.</string>
     <string name="cam_dark">Lisää valoa tai sytytä taskulamppu</string>
     <string name="cam_blurred">Pidä vakaana ja anna kameran tarkentaa</string>
@@ -1054,7 +1053,6 @@
     <string name="replace_with">Korvaa tekstillä</string>
     <string name="review_replacements">Tarkista korvaukset</string>
     <string name="confirm_text_deletion">Vahvista tekstin poisto</string>
-    <string name="manage_annotations">Hallitse merkintöjä</string>
     <string name="detect_blank_pages">Tunnista tyhjät sivut</string>
     <string name="blank_candidates_count">Mahdollisesti tyhjät sivut: %1$d</string>
     <string name="target_size">Enimmäiskoko (Mt, 1 Mt = 1 000 000 tavua)</string>
@@ -1443,7 +1441,6 @@
     <string name="scan_filter_colour">Värit</string>
     <string name="scan_filters_other">Muut suodattimet</string>
     <string name="scan_adjust">Kirkkaus, kontrasti ja voimakkuus</string>
-    <string name="scan_soft_retake">Hieman epätarkka. Otetaanko uudelleen?</string>
     <string name="scan_rotate">Kierrä</string>
     <string name="scan_continue_short">Jatka</string>
     <string name="scan_done_save_title">Tallennetaanko skannaus?</string>
@@ -1512,7 +1509,6 @@
     <string name="scan_kind_passport">Passi</string>
     <string name="scan_card_fit">Aseta kortti kehyksen sisään</string>
     <string name="scan_card_closer">Tule lähemmäs, jotta kortti täyttää kehyksen</string>
-    <string name="scan_btn_more">Lisää</string>
     <string name="scan_passport_fit">Aseta passin kuvasivu kehyksen sisään</string>
     <string name="scan_card_skip_back">Ei kääntöpuolta</string>
     <string name="scan_sig_found_many">Löytyi %1$d allekirjoitusta. Tallennetaanko yksi allekirjoituksiisi?</string>
@@ -1705,7 +1701,6 @@
     <string name="scan_pages_taken">Skannattuja sivuja: %1$d</string>
     <string name="diag_sc_docaligner">DocAligner</string>
     <string name="crop_card">Kortti</string>
-    <string name="crop_straighten">Suorista</string>
     <string name="scan_capture_title">Kuvaaminen</string>
     <string name="scan_capture_sub">Ääni, värinä, nopeus ja kuvanlaatu</string>
     <string name="scan_sound">Laukaisuääni</string>
@@ -2207,18 +2202,9 @@
     <string name="b144_auto_recovery_sub">Säilyttää yksityisen kopion työstäsi tässä laitteessa, jos sovellus sulkeutuu</string>
     <string name="b144_recovery_interval">Palautuskopio joka (sekuntia)</string>
     <string name="b144_recovery_keep">Säilytä palautuskopiot (päivää)</string>
-    <string name="p145_pages_title">Sivut</string>
-    <string name="p145_none_ticked">Mitään ei ole valittu: toiminnot koskevat nykyistä sivua</string>
-    <string name="p145_ticked_n">%1$d / %2$d valittu</string>
     <string name="p145_select_all">Kaikki</string>
-    <string name="p145_move_earlier">Siirrä aiemmaksi</string>
-    <string name="p145_move_later">Siirrä myöhemmäksi</string>
     <string name="p145_auto_edges">Autom. reunat</string>
-    <string name="p145_adjust">Säädä</string>
-    <string name="p145_applies_to">Koskee %1$d sivua</string>
-    <string name="p145_apply">Käytä</string>
     <string name="p145_quality">Voimakkuus</string>
-    <string name="p145_reset">Palauta alkuperäinen</string>
     <string name="p145_delete_n">Poistetaanko %1$d sivua tästä skannauksesta?</string>
     <string name="p145_edges_missed">Reunoja ei löytynyt %1$d sivulta; ne jäivät ennalleen</string>
     <string name="p145_smart_bw">Älykäs M/V</string>
@@ -2405,7 +2391,6 @@
     <string name="d149_pick_n">Käytä %1$d sivulle</string>
     <string name="d149_pick_pages">Mitkä sivut?</string>
     <string name="d149_resize">Muuta kokoa</string>
-    <string name="d149_save_as">Tallenna nimellä</string>
     <string name="d149_scope_all">Kaikki (%1$d)</string>
     <string name="d149_scope_picked">Valitut…</string>
     <string name="d149_scope_this">Tämä</string>
@@ -2460,7 +2445,6 @@
     <string name="d152_stays">Asiakirja säilyy puhelimessa</string>
     <string name="d152_stay_many">Asiakirjat säilyvät puhelimessa</string>
     <string name="d152_remove_all">Poista kaikki</string>
-    <string name="d152_remove_picked">Poista valitut (%1$d)</string>
     <string name="d152_removed">Poistettu Jatka lukemista -kohdasta</string>
     <string name="d152_put_back">Kumoa</string>
     <string name="d152_last_read">Viimeksi luettu: %1$d</string>
@@ -2473,4 +2457,39 @@
     <string name="d152_finger">Siirrä sormi pois paperilta</string>
     <string name="d152_shadow">Paperilla on varjo</string>
     <string name="d152_mrz">Näytä molemmat alarivit (&lt;&lt;&lt;)</string>
+    <string name="d153_share_n">Jaa (%1$d)</string>
+    <string name="d153_save_n">Tallenna (%1$d)</string>
+    <string name="d153_remove_n">Poista (%1$d)</string>
+    <string name="d153_pages_removed">Poistettuja sivuja: %1$d</string>
+    <string name="d153_crop_hint">Vedä kulmat paperin reunoihin</string>
+    <string name="d153_crop_zoom_hint">Suurenna kuvaa kahdella sormella</string>
+    <string name="d153_straighten">Suorista</string>
+    <string name="d153_zoom_in">Suurenna</string>
+    <string name="d153_find_edges">Etsi reunat</string>
+    <string name="d153_no_edges">Paperin reunoja ei löytynyt</string>
+    <string name="d153_dark">Kuva on liian tumma</string>
+    <string name="d153_bright">Kuva on liian vaalea</string>
+    <string name="d153_blurred">Kuva on hieman epätarkka</string>
+    <string name="d153_check_edges">Tarkista, ovatko reunat oikein</string>
+    <string name="d153_shoot_again">Kuvaa uudelleen</string>
+    <string name="d153_cut_out">Paperi on rajattu</string>
+    <string name="d153_fan_notes">Muistiinpanot</string>
+    <string name="d153_fan_read">Lukeminen</string>
+    <string name="d153_fan_tools">Työkalut</string>
+    <string name="d153_menu">Avaa valikko</string>
+    <string name="d153_tap_to_edit">Napauta sitä, mitä haluat muuttaa</string>
+    <string name="d153_change">Muuta</string>
+    <string name="d153_font">Fontti</string>
+    <string name="d153_order">Järjestä</string>
+    <string name="d153_marked">Korostettu</string>
+    <string name="d153_drawing">Piirros</string>
+    <string name="d153_drawings">Piirrokset</string>
+    <string name="d153_stamps">Leimat</string>
+    <string name="d153_shape">Muoto</string>
+    <string name="d153_my_notes">Omat muistiinpanot</string>
+    <string name="d153_by_hand">Käsin piirretty</string>
+    <string name="d153_no_notes">Ei vielä muistiinpanoja</string>
+    <string name="d153_no_notes_how">Pidä sormea tekstin päällä ja valitse korostus tai muistiinpano.</string>
+    <string name="d153_add_note">Lisää muistiinpano</string>
+    <string name="d153_note_removed">Poistettu</string>
 </resources>

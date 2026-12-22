@@ -286,7 +286,7 @@ private fun LabDetail() {
         return
     }
     Text(stringResource(R.string.d145_bench_sub), color = c.text2, fontSize = 13.sp)
-    Box(Modifier.fillMaxWidth().padding(top = 8.dp).heightIn(min = 52.dp).clip(RoundedCornerShape(26.dp)).champagne()
+    Box(Modifier.fillMaxWidth().padding(top = 8.dp).heightIn(min = 52.dp).clip(RoundedCornerShape(16.dp)).champagne()
         .clickable(role = Role.Button) { pick.launch("image/*") }.testTag("diag2_bench"), contentAlignment = Alignment.Center) {
         Text(stringResource(R.string.d145_bench_run), color = Color(0xFF141414), fontWeight = FontWeight.Bold)
     }
@@ -364,7 +364,7 @@ internal fun Diag2ExportSheet(legacy: suspend () -> String?, onClose: () -> Unit
         Mono(preview)
         Text(stringResource(R.string.d145_no_images), color = c.text2, fontSize = 12.sp, modifier = Modifier.padding(top = 6.dp))
         Row(Modifier.fillMaxWidth().padding(top = 10.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Box(Modifier.weight(1f).heightIn(min = 54.dp).clip(RoundedCornerShape(26.dp)).champagne()
+            Box(Modifier.weight(1f).heightIn(min = 54.dp).clip(RoundedCornerShape(16.dp)).champagne()
                 .clickable(role = Role.Button) {
                     App.launchBusy(App.str(R.string.loading)) {
                         val f = Diag2Export.stage(period, format, legacy())

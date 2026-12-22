@@ -902,6 +902,7 @@ object PdfTools {
             ann.isPrinted = true
             if (!comment.isNullOrBlank()) ann.contents = comment
             ann.annotationName = "signum-" + System.nanoTime()
+            ann.modifiedDate = PdfDate153.now()
             val ap = PDAppearanceStream(d)
             ap.bBox = rect
             ap.resources = PDResources()
@@ -942,6 +943,7 @@ object PdfTools {
         if (author.isNotBlank()) ann.titlePopup = author
         ann.color = rgb(0xFFF2C94C.toInt())
         ann.isPrinted = true
+        ann.modifiedDate = PdfDate153.now()
         val ap = PDAppearanceStream(d)
         ap.bBox = rect
         ap.resources = PDResources()
@@ -1218,7 +1220,13 @@ object PdfTools {
             if (st !in editableAnnotations || a.isHidden || a.isNoView) return@mapIndexedNotNull null
             val r = a.rectangle ?: return@mapIndexedNotNull null
             val c1 = g.toDisplay(r.lowerLeftX, r.lowerLeftY); val c2 = g.toDisplay(r.upperRightX, r.upperRightY)
-            AnnotHit(i, RectF2(minOf(c1[0], c2[0]), minOf(c1[1], c2[1]), maxOf(c1[0], c2[0]), maxOf(c1[1], c2[1])), st, a.contents.orEmpty())
+            val q = (a as? PDAnnotationTextMarkup)?.quadPoints
+            val lines = if (q == null) emptyList() else (0 until q.size / 8).map { l ->
+                val pts = (0 until 4).map { k -> g.toDisplay(q[l * 8 + k * 2], q[l * 8 + k * 2 + 1]) }
+                RectF2(pts.minOf { it[0] }, pts.minOf { it[1] }, pts.maxOf { it[0] }, pts.maxOf { it[1] })
+            }
+            AnnotHit(i, RectF2(minOf(c1[0], c2[0]), minOf(c1[1], c2[1]), maxOf(c1[0], c2[0]), maxOf(c1[1], c2[1])), st, a.contents.orEmpty(), lines,
+                PdfDate153.parse(runCatching { a.modifiedDate }.getOrNull() ?: a.cosObject.getString(COSName.getPDFName("CreationDate"))))
         }
     }
 
@@ -1228,7 +1236,7 @@ object PdfTools {
         require(a.subtype in editableAnnotations && !a.isLocked && !a.isReadOnly)
         a.contents = text
         (a.cosObject.getDictionaryObject(COSName.getPDFName("Popup")) as? com.tom_roush.pdfbox.cos.COSDictionary)?.setString(COSName.CONTENTS, text)
-        a.modifiedDate = java.util.Calendar.getInstance().let { c -> "D:%04d%02d%02d%02d%02d%02d".format(c.get(1), c.get(2) + 1, c.get(5), c.get(11), c.get(12), c.get(13)) }
+        a.modifiedDate = PdfDate153.now()
         PdfEngine.saveVerified(d, out)
     }
 

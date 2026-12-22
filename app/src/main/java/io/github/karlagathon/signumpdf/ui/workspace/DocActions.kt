@@ -364,6 +364,9 @@ class DocActions(val st: WsState, val ctx: Context) {
         }
     }
 
+    /** 1.5.3: a picture that is part of the PDF, turned by 90° clockwise */
+    fun turnNativeImage(n: NativeSel) = imageOp(n) { a, b -> PdfEngine.transformImage(a, b, n.page, n.img.opIndex, n.bounds, turn = true) }
+
     // 1.3.7 beta.15 (redesign 1.6 image bar)
     private fun imageOp(n: NativeSel, block: (java.io.File, java.io.File) -> Unit) {
         if (n.graphic != null) return
@@ -794,12 +797,14 @@ class DocActions(val st: WsState, val ctx: Context) {
         }
     }
 
-    fun deleteAnnotation(page: Int, a: io.github.karlagathon.signumpdf.pdf.AnnotHit) {
+    fun deleteAnnotation(page: Int, a: io.github.karlagathon.signumpdf.pdf.AnnotHit, offerUndo: Boolean = false) {
         App.launchBusy(App.str(R.string.applying), Diagnostics.Operation.PDF_EDIT) {
             s.commitNative(access = DocumentAccess.ANNOTATE) { x, y -> check(PdfTools.annotations(x, page).any { it == a })
                 PdfTools.deleteAnnotation(x, y, page, a.index) }
             st.annotSel = null
             if (st.dialog is Dlg.NoteView) st.dialog = null
+            // 1.5.3: the clean page has no Undo button, so it is offered right here
+            if (offerUndo) App.toastAction(App.str(R.string.d153_note_removed), App.str(R.string.undo)) { App.scope.launch { s.undo() } }
         }
     }
 

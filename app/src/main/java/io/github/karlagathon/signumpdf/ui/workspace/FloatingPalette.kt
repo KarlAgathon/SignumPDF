@@ -574,10 +574,7 @@ private fun NativeTextPalette(st: WsState, actions: DocActions) {
         // (shown in the font chip; "Original" in the list brings the document font back).
         val original = e.family == null
         val size = e.size ?: e.baseSize ?: 12f
-        fun custom(): NativeTextEdit = if (!original) e else {
-            val last = NewTextStyle.remembered(io.github.karlagathon.signumpdf.pdf.DocumentFonts.DEFAULT_ID)
-            e.copy(family = last.familyId, bold = last.bold, italic = last.italic, color = NewTextStyle.decode(Prefs.lastTextStyle)?.color)
-        }
+        fun custom(): NativeTextEdit = customFont153(e)
         if (st.paletteSub == "fonts") {
             FontList(e.family, allowOriginal = true) { f ->
                 st.paletteSub = null
@@ -599,6 +596,12 @@ private fun NativeTextPalette(st: WsState, actions: DocActions) {
         modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp))
     if (!e.canStyle) Actions { SelectAllAction147() }
     EndButtons(done = changed, onCancel = { actions.cancelNativeEdit() }, onDone = { actions.saveNativeEdit() })
+}
+
+/** the document's own font cannot be restyled: the first change of colour or style takes the user's last font */
+internal fun customFont153(e: NativeTextEdit): NativeTextEdit = if (e.family != null) e else {
+    val last = NewTextStyle.remembered(io.github.karlagathon.signumpdf.pdf.DocumentFonts.DEFAULT_ID)
+    e.copy(family = last.familyId, bold = last.bold, italic = last.italic, color = NewTextStyle.decode(Prefs.lastTextStyle)?.color)
 }
 
 @Composable

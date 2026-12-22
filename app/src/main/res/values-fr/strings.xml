@@ -1043,7 +1043,6 @@
     <string name="scan_internal_license">OpenCV 4.13.0 · Apache License 2.0</string>
     <string name="native_style_limited">Les réglages de police nécessitent une ligne complète et modifiable de texte PDF natif.</string>
     <string name="scan_keep_capture">Conserver cette page</string>
-    <string name="crop_zoom">Zoom</string>
     <string name="previous_write_recovered">Un enregistrement précédent a été interrompu. Le document récupéré contient la version d\'avant cet enregistrement. Utilisez Enregistrer sous pour choisir une destination.</string>
     <string name="cam_dark">Ajoutez de la lumière ou allumez la lampe torche</string>
     <string name="cam_blurred">Ne bougez pas et laissez l\'appareil faire la mise au point</string>
@@ -1054,7 +1053,6 @@
     <string name="replace_with">Remplacer par</string>
     <string name="review_replacements">Vérifier les remplacements</string>
     <string name="confirm_text_deletion">Confirmer la suppression du texte</string>
-    <string name="manage_annotations">Gérer les annotations</string>
     <string name="detect_blank_pages">Détecter les pages vierges</string>
     <string name="blank_candidates_count">Pages potentiellement vierges : %1$d</string>
     <string name="target_size">Taille maximale (Mo, 1 Mo = 1 000 000 octets)</string>
@@ -1443,7 +1441,6 @@
     <string name="scan_filter_colour">Couleur</string>
     <string name="scan_filters_other">Autres filtres</string>
     <string name="scan_adjust">Luminosité, contraste et intensité</string>
-    <string name="scan_soft_retake">Un peu flou. Reprendre la photo ?</string>
     <string name="scan_rotate">Pivoter</string>
     <string name="scan_continue_short">Continuer</string>
     <string name="scan_done_save_title">Enregistrer le scan ?</string>
@@ -1512,7 +1509,6 @@
     <string name="scan_kind_passport">Passeport</string>
     <string name="scan_card_fit">Placez la carte dans le cadre</string>
     <string name="scan_card_closer">Rapprochez-vous pour que la carte remplisse le cadre</string>
-    <string name="scan_btn_more">Plus</string>
     <string name="scan_passport_fit">Placez la page photo du passeport dans le cadre</string>
     <string name="scan_card_skip_back">Pas de verso</string>
     <string name="scan_sig_found_many">%1$d signatures trouvées. En enregistrer une dans vos signatures ?</string>
@@ -1705,7 +1701,6 @@
     <string name="scan_pages_taken">Pages numérisées : %1$d</string>
     <string name="diag_sc_docaligner">DocAligner</string>
     <string name="crop_card">Carte</string>
-    <string name="crop_straighten">Redresser</string>
     <string name="scan_capture_title">Prise de vue</string>
     <string name="scan_capture_sub">Son, vibration, vitesse et qualité d’image</string>
     <string name="scan_sound">Son du déclencheur</string>
@@ -2207,18 +2202,9 @@
     <string name="b144_auto_recovery_sub">Conserve une copie privée de votre travail sur cet appareil si l\'app se ferme</string>
     <string name="b144_recovery_interval">Copie de récupération toutes les (secondes)</string>
     <string name="b144_recovery_keep">Conserver les copies de récupération (jours)</string>
-    <string name="p145_pages_title">Pages</string>
-    <string name="p145_none_ticked">Rien de coché : les actions s\'appliquent à la page actuelle</string>
-    <string name="p145_ticked_n">%1$d sur %2$d cochées</string>
     <string name="p145_select_all">Toutes</string>
-    <string name="p145_move_earlier">Déplacer avant</string>
-    <string name="p145_move_later">Déplacer après</string>
     <string name="p145_auto_edges">Bords auto</string>
-    <string name="p145_adjust">Ajuster</string>
-    <string name="p145_applies_to">S\'applique à %1$d page(s)</string>
-    <string name="p145_apply">Appliquer</string>
     <string name="p145_quality">Intensité</string>
-    <string name="p145_reset">Revenir à l\'original</string>
     <string name="p145_delete_n">Retirer %1$d page(s) de ce scan ?</string>
     <string name="p145_edges_missed">Bords introuvables sur %1$d page(s) ; laissées telles quelles</string>
     <string name="p145_smart_bw">N&amp;B intelligent</string>
@@ -2407,7 +2393,6 @@
     <string name="d149_pick_n">Appliquer à %1$d</string>
     <string name="d149_pick_pages">Quelles pages ?</string>
     <string name="d149_resize">Redimensionner</string>
-    <string name="d149_save_as">Enregistrer sous</string>
     <string name="d149_scope_all">Toutes (%1$d)</string>
     <string name="d149_scope_picked">Choisies…</string>
     <string name="d149_scope_this">Celle-ci</string>
@@ -2462,7 +2447,6 @@
     <string name="d152_stays">Le document reste sur le téléphone</string>
     <string name="d152_stay_many">Les documents restent sur le téléphone</string>
     <string name="d152_remove_all">Tout retirer</string>
-    <string name="d152_remove_picked">Retirer la sélection (%1$d)</string>
     <string name="d152_removed">Retiré de « Reprendre la lecture »</string>
     <string name="d152_put_back">Annuler</string>
     <string name="d152_last_read">Dernière lue : %1$d</string>
@@ -2475,4 +2459,39 @@
     <string name="d152_finger">Retirez le doigt de la feuille</string>
     <string name="d152_shadow">Une ombre couvre la feuille</string>
     <string name="d152_mrz">Montrez les deux lignes du bas (&lt;&lt;&lt;)</string>
+    <string name="d153_share_n">Partager (%1$d)</string>
+    <string name="d153_save_n">Enregistrer (%1$d)</string>
+    <string name="d153_remove_n">Retirer (%1$d)</string>
+    <string name="d153_pages_removed">Pages retirées : %1$d</string>
+    <string name="d153_crop_hint">Faites glisser les coins jusqu’aux bords du papier</string>
+    <string name="d153_crop_zoom_hint">Agrandissez l’image avec deux doigts</string>
+    <string name="d153_straighten">Redresser</string>
+    <string name="d153_zoom_in">Agrandir</string>
+    <string name="d153_find_edges">Trouver les bords</string>
+    <string name="d153_no_edges">Les bords du papier n’ont pas été trouvés</string>
+    <string name="d153_dark">L’image est trop sombre</string>
+    <string name="d153_bright">L’image est trop claire</string>
+    <string name="d153_blurred">L’image est un peu floue</string>
+    <string name="d153_check_edges">Vérifiez que les bords sont corrects</string>
+    <string name="d153_shoot_again">Reprendre</string>
+    <string name="d153_cut_out">Le papier est recadré</string>
+    <string name="d153_fan_notes">Notes</string>
+    <string name="d153_fan_read">Lecture</string>
+    <string name="d153_fan_tools">Outils</string>
+    <string name="d153_menu">Ouvrir le menu</string>
+    <string name="d153_tap_to_edit">Touchez ce que vous voulez modifier</string>
+    <string name="d153_change">Modifier</string>
+    <string name="d153_font">Police</string>
+    <string name="d153_order">Organiser</string>
+    <string name="d153_marked">Surligné</string>
+    <string name="d153_drawing">Dessin</string>
+    <string name="d153_drawings">Dessins</string>
+    <string name="d153_stamps">Tampons</string>
+    <string name="d153_shape">Forme</string>
+    <string name="d153_my_notes">Mes notes</string>
+    <string name="d153_by_hand">Dessiné à la main</string>
+    <string name="d153_no_notes">Pas encore de notes</string>
+    <string name="d153_no_notes_how">Gardez le doigt sur le texte et choisissez surligner ou note.</string>
+    <string name="d153_add_note">Ajouter une note</string>
+    <string name="d153_note_removed">Retiré</string>
 </resources>

@@ -37,6 +37,10 @@ import androidx.compose.material.icons.automirrored.outlined.RotateLeft
 import androidx.compose.material.icons.automirrored.outlined.RotateRight
 import androidx.compose.material.icons.outlined.AddAPhoto
 import androidx.compose.material.icons.outlined.CheckBox
+import androidx.compose.material.icons.outlined.CheckCircle
+import androidx.compose.material.icons.outlined.Close
+import androidx.compose.material.icons.outlined.Crop
+import androidx.compose.material.icons.outlined.PhotoCamera
 import androidx.compose.material.icons.outlined.CheckBoxOutlineBlank
 import androidx.compose.material.icons.outlined.ContentCopy
 import androidx.compose.material.icons.outlined.Delete
@@ -96,7 +100,6 @@ internal val Gold149 = Color(0xFFE2C98F)
 private val GoldSoft149 = Color(0xFFE2C98F)
 private val Ink149 = Color(0xFF141414)
 private val Bubble149 = Color(0xFF26241F)
-private val Red149 = Color(0xFFE5484D)
 
 /** a tool of the scan preview */
 internal class ScanTool149(val key: String, val icon: ImageVector, val label: String, val enabled: Boolean = true,
@@ -114,7 +117,7 @@ internal object Scope149 {
 
 /** the default order of the tools; the user can reorder and hide them (Prefs key "scan149") */
 internal val SCAN_TOOLS149 = listOf("filter", "crop", "rotate", "retake", "format", "adjust", "sign", "edges", "blank",
-    "ocr", "cut", "gallery", "export", "remove")
+    "ocr", "cut", "gallery", "export", "duplicate", "remove")
 
 // ------------------------------------------------------------------------------------------------ thumbnails
 
@@ -180,8 +183,8 @@ internal fun ScanThumbs149(count: Int, selected: Int, enabled: Boolean, thumb: @
                         DropdownMenuItem({ Text(stringResource(R.string.scan_rot_right), color = Color.White, fontSize = 17.sp) },
                             { menuFor = -1; onRotate(i) }, leadingIcon = { Icon(Icons.AutoMirrored.Outlined.RotateRight, null, tint = Gold149) },
                             modifier = Modifier.testTag("scan_thumb_rotate"))
-                        DropdownMenuItem({ Text(stringResource(R.string.remove), color = Red149, fontSize = 17.sp) },
-                            { menuFor = -1; onRemove(i) }, leadingIcon = { Icon(Icons.Outlined.Delete, null, tint = Red149) },
+                        DropdownMenuItem({ Text(stringResource(R.string.remove), color = Color.White, fontSize = 17.sp) },
+                            { menuFor = -1; onRemove(i) }, leadingIcon = { Icon(Icons.Outlined.Delete, null, tint = Gold149) },
                             modifier = Modifier.testTag("scan_thumb_remove"))
                     }
                 }
@@ -192,43 +195,31 @@ internal fun ScanThumbs149(count: Int, selected: Int, enabled: Boolean, thumb: @
 
 // ------------------------------------------------------------------------------------------------ tool row
 
-/** one big round tool: icon in a soft circle, a word under it; ~5 fit the screen */
+/** one tool: a plain gold icon and the word under it, no circle (1.5.3) */
 @Composable
 private fun ToolBubble149(t: ScanTool149, width: androidx.compose.ui.unit.Dp) {
     val c = LocalSignum.current
-    Column(Modifier.width(width).clip(RoundedCornerShape(16.dp))
-        .clickable(enabled = t.enabled, role = Role.Button, onClick = t.run).padding(vertical = 4.dp)
+    Column(Modifier.width(width).clip(RoundedCornerShape(16.dp)).background(if (t.active) Champagne.Chosen else Color.Transparent)
+        .clickable(enabled = t.enabled, role = Role.Button, onClick = t.run).padding(vertical = 8.dp)
         .semantics { contentDescription = t.label }.testTag("scan149_tool_${t.key}"),
         horizontalAlignment = Alignment.CenterHorizontally) {
-        Box(Modifier.size(60.dp).clip(CircleShape)
-            .background(if (t.active) Color(0xFF3A3122) else Color(0xFF24221F))
-            .border(if (t.active) 2.dp else 0.dp, if (t.active) Gold149 else Color.Transparent, CircleShape),
-            contentAlignment = Alignment.Center) {
-            Icon(t.icon, null, tint = when { !t.enabled -> c.muted; t.danger -> Red149; else -> Gold149 }, modifier = Modifier.size(30.dp))
-        }
-        Text(t.label, color = when { !t.enabled -> c.muted; t.active -> GoldSoft149; else -> c.text }, fontSize = 14.sp,
-            fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center,
-            modifier = Modifier.padding(top = 6.dp))
+        Icon(t.icon, null, tint = if (t.enabled) c.homeIcon else c.muted, modifier = Modifier.size(30.dp))
+        // the whole word always shows: it gets a little smaller instead of being cut ("From gallery")
+        io.github.karlagathon.signumpdf.ui.components.AdaptiveLabel(t.label, when { !t.enabled -> c.muted; t.active -> c.homeIcon; else -> c.text },
+            Modifier.fillMaxWidth().padding(start = 2.dp, end = 2.dp, top = 6.dp), maxSp = 14f, minSp = 9f)
     }
 }
 
 /** the tools in one row (5 visible, swipe for more); [edit] at the end opens the order / hide editor */
 @Composable
-internal fun ScanToolRow149(tools: List<ScanTool149>, edit: ScanTool149?) {
+internal fun ScanToolRow149(tools: List<ScanTool149>, edit: ScanTool149?, visible: Int = 5) {
     BoxWithConstraints(Modifier.fillMaxWidth()) {
-        val w = (maxWidth - 16.dp) / 5.2f
+        val w = (maxWidth - 16.dp) / (if (tools.size + (if (edit != null) 1 else 0) > visible) visible + .2f else visible.toFloat())
         LazyRow(Modifier.fillMaxWidth().padding(vertical = 4.dp).testTag("scan149_tools"),
             contentPadding = PaddingValues(horizontal = 8.dp)) {
             items(tools.size) { i -> ToolBubble149(tools[i], w) }
             if (edit != null) item {
-                Column(Modifier.width(w).clip(RoundedCornerShape(16.dp)).clickable(role = Role.Button, onClick = edit.run)
-                    .padding(vertical = 4.dp).testTag("scan149_tool_edit"), horizontalAlignment = Alignment.CenterHorizontally) {
-                    Box(Modifier.size(60.dp).clip(CircleShape).border(2.dp, Gold149, CircleShape), contentAlignment = Alignment.Center) {
-                        Icon(edit.icon, null, tint = Gold149, modifier = Modifier.size(28.dp))
-                    }
-                    Text(edit.label, color = GoldSoft149, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, maxLines = 1,
-                        modifier = Modifier.padding(top = 6.dp))
-                }
+                Box(Modifier.testTag("scan149_tool_edit")) { ToolBubble149(ScanTool149("edit_order", edit.icon, edit.label, run = edit.run), w) }
             }
         }
     }
@@ -253,9 +244,9 @@ internal fun ScanToolPanel149(title: String, onBack: () -> Unit, scope: Int?, co
                         Scope149.PICKED to stringResource(R.string.d149_scope_picked),
                         Scope149.ALL to stringResource(R.string.d149_scope_all, count)).forEach { (k, label) ->
                         val on = scope == k
-                        Box(Modifier.heightIn(min = 40.dp).clip(RoundedCornerShape(20.dp))
+                        Box(Modifier.heightIn(min = 40.dp).clip(RoundedCornerShape(12.dp))
                             .background(if (on) Color(0xFF3A3122) else Color(0xFF24221F))
-                            .border(1.dp, if (on) Gold149 else Color(0xFF3A3834), RoundedCornerShape(20.dp))
+                            .border(1.dp, if (on) Gold149 else Color(0xFF3A3834), RoundedCornerShape(12.dp))
                             .clickable(role = Role.Tab) { onScope(k) }.padding(horizontal = 12.dp).testTag("scan149_scope_$k"),
                             contentAlignment = Alignment.Center) {
                             Text(label, color = if (on) GoldSoft149 else c.text, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
@@ -271,35 +262,17 @@ internal fun ScanToolPanel149(title: String, onBack: () -> Unit, scope: Int?, co
 
 /** options of a tool as big round bubbles in one swipeable row */
 @Composable
-internal fun ScanOptionRow149(options: List<ScanTool149>) = ScanToolRow149(options, null)
+internal fun ScanOptionRow149(options: List<ScanTool149>, visible: Int = 5) = ScanToolRow149(options, null, visible)
 
 // ------------------------------------------------------------------------------------------------ bottom
 
-/** Share · Save as · Continue — three buttons of the same size, icon and a short word */
+/** 1.5.3 (mockup "Stil kamere"): Share · big gold Save · Continue, like the camera's bottom row */
 @Composable
 internal fun ScanBottom149(enabled: Boolean, onShare: () -> Unit, onSave: () -> Unit, onContinue: () -> Unit) {
-    val c = LocalSignum.current
-    Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        listOf(Triple(Icons.Outlined.Share, R.string.share, "scan_review_share") to onShare,
-            Triple(Icons.Outlined.Save, R.string.d149_save_as, "scan_finish") to onSave,
-            Triple(Icons.Outlined.AddAPhoto, R.string.d149_continue, "scan_continue") to onContinue).forEach { (spec, run) ->
-            val (icon, label, tag) = spec
-            // 1.5.2 (owner, option B): three equal slim pills; only Save as is gold, the others dark with a gold outline
-            val main = tag == "scan_finish"
-            val pill = RoundedCornerShape(30.dp)
-            val ink = when { !enabled -> c.muted; main -> Ink149; else -> c.text }
-            Row(Modifier.weight(1f).heightIn(min = 60.dp).clip(pill)
-                .then(if (main) Modifier.champagne(enabled, c.muted.copy(alpha = .35f))
-                    else Modifier.background(c.surface).border(1.5.dp, if (enabled) Champagne.Line else c.separator, pill))
-                .clickable(enabled = enabled, role = Role.Button, onClick = run).padding(horizontal = 8.dp, vertical = 8.dp).testTag(tag),
-                horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
-                Icon(icon, null, tint = if (main || !enabled) ink else c.homeIcon, modifier = Modifier.size(24.dp))
-                // the word keeps its size when it fits and only then gets a little smaller (large system fonts)
-                io.github.karlagathon.signumpdf.ui.components.AdaptiveLabel(stringResource(label), ink,
-                    Modifier.weight(1f, fill = false).padding(start = 6.dp), maxSp = 16f, minSp = 11f)
-            }
-        }
-    }
+    io.github.karlagathon.signumpdf.ui.components.CameraRow153(
+        io.github.karlagathon.signumpdf.ui.components.Round153(Icons.Outlined.Share, stringResource(R.string.share), "scan_review_share", enabled, onShare),
+        io.github.karlagathon.signumpdf.ui.components.Round153(Icons.Outlined.Save, stringResource(R.string.save), "scan_finish", enabled, onSave),
+        io.github.karlagathon.signumpdf.ui.components.Round153(Icons.Outlined.AddAPhoto, stringResource(R.string.d149_continue), "scan_continue", enabled, onContinue))
 }
 
 // ------------------------------------------------------------------------------------------------ dialogs
@@ -307,7 +280,7 @@ internal fun ScanBottom149(enabled: Boolean, onShare: () -> Unit, onSave: () -> 
 /** "Picked…": tick the pages an action is for (big tiles) */
 @Composable
 internal fun PickPages149(count: Int, initial: Set<Int>, thumb: @Composable (Int) -> android.graphics.Bitmap?,
-                          onDone: (Set<Int>) -> Unit, onCancel: () -> Unit) {
+                          onDone: (Set<Int>) -> Unit, onCancel: () -> Unit, label: Int = R.string.d149_pick_n) {
     val c = LocalSignum.current
     var ticked by remember { mutableStateOf(initial) }
     Dialog(onCancel, DialogProperties(usePlatformDefaultWidth = false)) {
@@ -329,14 +302,14 @@ internal fun PickPages149(count: Int, initial: Set<Int>, thumb: @Composable (Int
                 }
             }
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                Box(Modifier.weight(1f).heightIn(min = 52.dp).clip(RoundedCornerShape(26.dp)).border(2.dp, Gold149, RoundedCornerShape(26.dp))
+                Box(Modifier.weight(1f).heightIn(min = 52.dp).clip(RoundedCornerShape(16.dp)).border(2.dp, Gold149, RoundedCornerShape(16.dp))
                     .clickable(role = Role.Button, onClick = onCancel), contentAlignment = Alignment.Center) {
                     Text(stringResource(R.string.cancel), color = c.homeIcon, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
                 }
-                Box(Modifier.weight(1f).heightIn(min = 52.dp).clip(RoundedCornerShape(26.dp)).champagne(ticked.isNotEmpty(), c.muted)
+                Box(Modifier.weight(1f).heightIn(min = 52.dp).clip(RoundedCornerShape(16.dp)).champagne(ticked.isNotEmpty(), c.muted)
                     .clickable(enabled = ticked.isNotEmpty(), role = Role.Button) { onDone(ticked) }.testTag("scan149_pick_done"),
                     contentAlignment = Alignment.Center) {
-                    Text(stringResource(R.string.d149_pick_n, ticked.size), color = Ink149, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                    Text(stringResource(label, ticked.size), color = Ink149, fontSize = 16.sp, fontWeight = FontWeight.Bold)
                 }
             }
         }
@@ -360,13 +333,13 @@ internal fun ScanToolsEditor149(labels: Map<String, Pair<String, ImageVector>>, 
                     tagPrefix = "scan149_editor", surface = c.surface2, text = c.text, muted = c.text2)
             }
             Row(Modifier.fillMaxWidth().padding(top = 10.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                Box(Modifier.weight(1f).heightIn(min = 52.dp).clip(RoundedCornerShape(26.dp)).border(2.dp, Gold149, RoundedCornerShape(26.dp))
+                Box(Modifier.weight(1f).heightIn(min = 52.dp).clip(RoundedCornerShape(16.dp)).border(2.dp, Gold149, RoundedCornerShape(16.dp))
                     .clickable(role = Role.Button) { io.github.karlagathon.signumpdf.data.Prefs.setBarLayout145("scan149", null)
                         layout = io.github.karlagathon.signumpdf.data.Prefs.barLayout145("scan149", SCAN_TOOLS149) }
                     .testTag("scan149_editor_reset"), contentAlignment = Alignment.Center) {
                     Text(stringResource(R.string.t145_reset), color = c.homeIcon, fontSize = 16.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
                 }
-                Box(Modifier.weight(1f).heightIn(min = 52.dp).clip(RoundedCornerShape(26.dp)).champagne()
+                Box(Modifier.weight(1f).heightIn(min = 52.dp).clip(RoundedCornerShape(16.dp)).champagne()
                     .clickable(role = Role.Button, onClick = onClose).testTag("scan149_editor_done"), contentAlignment = Alignment.Center) {
                     Text(stringResource(R.string.done), color = Ink149, fontSize = 16.sp, fontWeight = FontWeight.Bold, maxLines = 1)
                 }
@@ -439,8 +412,8 @@ internal fun FormatRows149() {
         io.github.karlagathon.signumpdf.data.Prefs.putScanLayout(p.name, now.orientation.name, m, real.name)
     }
     @Composable fun chip(label: String, on: Boolean, tag: String, click: () -> Unit) {
-        Box(Modifier.heightIn(min = 48.dp).clip(RoundedCornerShape(24.dp)).background(if (on) Color(0xFF3A3122) else Color(0xFF24221F))
-            .border(if (on) 2.dp else 1.dp, if (on) Gold149 else Color(0xFF3A3834), RoundedCornerShape(24.dp))
+        Box(Modifier.heightIn(min = 48.dp).clip(RoundedCornerShape(14.dp)).background(if (on) Color(0xFF3A3122) else Color(0xFF24221F))
+            .border(if (on) 2.dp else 1.dp, if (on) Gold149 else Color(0xFF3A3834), RoundedCornerShape(14.dp))
             .clickable(role = Role.RadioButton, onClick = click).padding(horizontal = 16.dp).testTag(tag), contentAlignment = Alignment.Center) {
             Text(label, color = if (on) GoldSoft149 else c.text, fontSize = 16.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
         }
@@ -460,22 +433,24 @@ internal fun FormatRows149() {
 
 /** light: brightness and contrast as − value + steppers (big, no thin slider) */
 @Composable
-internal fun LightRows149(brightness: Int, contrast: Int, onChange: (Int, Int) -> Unit) {
+internal fun LightRows149(brightness: Int, contrast: Int, strength: Int, onChange: (Int, Int, Int) -> Unit) {
     val c = LocalSignum.current
-    @Composable fun stepper(label: String, v: Int, tag: String, set: (Int) -> Unit) {
+    @Composable fun stepper(label: String, v: Int, tag: String, range: IntRange = -100..100, set: (Int) -> Unit) {
         Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 3.dp), verticalAlignment = Alignment.CenterVertically) {
             Text(label, color = c.text, fontSize = 16.sp, modifier = Modifier.weight(1f))
             listOf(-10 to "−", 10 to "+").forEachIndexed { k, (d, sym) ->
-                if (k == 1) Text(if (v > 0) "+$v" else "$v", color = GoldSoft149, fontSize = 18.sp, fontWeight = FontWeight.Bold,
+                if (k == 1) Text(if (range.first == 0) "$v %" else if (v > 0) "+$v" else "$v", color = GoldSoft149, fontSize = 18.sp, fontWeight = FontWeight.Bold,
                     textAlign = TextAlign.Center, modifier = Modifier.width(64.dp).testTag("${tag}_value"))
                 Box(Modifier.size(52.dp).clip(CircleShape).background(Color(0xFF24221F)).border(1.dp, Gold149, CircleShape)
-                    .clickable(role = Role.Button) { set((v + d).coerceIn(-100, 100)) }.testTag("${tag}_${if (d < 0) "minus" else "plus"}"),
+                    .clickable(role = Role.Button) { set((v + d).coerceIn(range)) }.testTag("${tag}_${if (d < 0) "minus" else "plus"}"),
                     contentAlignment = Alignment.Center) { Text(sym, color = Gold149, fontSize = 24.sp, fontWeight = FontWeight.Bold) }
             }
         }
     }
-    stepper(stringResource(R.string.scan_brightness), brightness, "scan149_brightness") { onChange(it, contrast) }
-    stepper(stringResource(R.string.scan_contrast), contrast, "scan149_contrast") { onChange(brightness, it) }
+    stepper(stringResource(R.string.scan_brightness), brightness, "scan149_brightness") { onChange(it, contrast, strength) }
+    stepper(stringResource(R.string.scan_contrast), contrast, "scan149_contrast") { onChange(brightness, it, strength) }
+    // 1.5.3: how strong the look is — was only on the Pages screen that is gone now
+    stepper(stringResource(R.string.p145_quality), strength, "scan149_strength", 0..100) { onChange(brightness, contrast, it) }
 }
 
 /** the user's saved signatures (and stamps) in one row; tap = put it on this page */
@@ -555,6 +530,82 @@ internal fun SignOnPage149(spec: SignSpec149, pageBitmap: android.graphics.Bitma
                         cur = cur.copy(w = (cur.w + d.x / imgW).coerceIn(.06f, (1f - cur.x).coerceAtLeast(.06f)))
                     }
                 }.testTag("scan149_sign_resize"))
+        }
+    }
+}
+
+// ------------------------------------------------------------------------------------------------ 1.5.3
+
+/** what can be done with a set of pages (0-based) */
+internal class PageActs153(
+    val filter: (Set<Int>, io.github.karlagathon.signumpdf.scan.ScanFilter) -> Unit,
+    val autoEdges: (Set<Int>) -> Unit,
+    val rotate: (Set<Int>, Int) -> Unit,
+    val adjust: (Set<Int>, Int, Int, Int) -> Unit,
+    val move: (Int, Int) -> Unit,
+    val delete: (Set<Int>) -> Unit,
+)
+
+internal fun whyText153(w: io.github.karlagathon.signumpdf.scan.ScanWhy153): Int = when (w) {
+    io.github.karlagathon.signumpdf.scan.ScanWhy153.NO_EDGES -> R.string.d153_no_edges
+    io.github.karlagathon.signumpdf.scan.ScanWhy153.DARK -> R.string.d153_dark
+    io.github.karlagathon.signumpdf.scan.ScanWhy153.BRIGHT -> R.string.d153_bright
+    io.github.karlagathon.signumpdf.scan.ScanWhy153.BLURRED -> R.string.d153_blurred
+    io.github.karlagathon.signumpdf.scan.ScanWhy153.CHECK_EDGES -> R.string.d153_check_edges
+}
+
+/** the real reason, with the two things that help: Crop and Retake */
+@Composable
+internal fun ScanWhyRow153(why: io.github.karlagathon.signumpdf.scan.ScanWhy153, enabled: Boolean, onCrop: (() -> Unit)?, onRetake: () -> Unit, onClose: () -> Unit) {
+    val c = LocalSignum.current
+    val edges = why == io.github.karlagathon.signumpdf.scan.ScanWhy153.NO_EDGES || why == io.github.karlagathon.signumpdf.scan.ScanWhy153.CHECK_EDGES
+    Column(Modifier.fillMaxWidth().padding(horizontal = 12.dp).testTag("scan_soft_hint")) {
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            Icon(if (edges) Icons.Outlined.Crop else Icons.Outlined.PhotoCamera, null, tint = c.homeIcon, modifier = Modifier.padding(start = 6.dp).size(24.dp))
+            Text(stringResource(whyText153(why)), color = c.text, fontSize = 16.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f).padding(start = 10.dp))
+            Box(Modifier.size(44.dp).clip(CircleShape).clickable(role = Role.Button, onClick = onClose).testTag("scan_why_close153"), contentAlignment = Alignment.Center) {
+                Icon(Icons.Outlined.Close, stringResource(R.string.close), tint = c.text2, modifier = Modifier.size(22.dp))
+            }
+        }
+        Row(Modifier.fillMaxWidth().padding(bottom = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            listOfNotNull(onCrop?.let { Triple(Icons.Outlined.Crop, R.string.crop, "scan_why_crop153") to it },
+                Triple(Icons.Outlined.PhotoCamera, R.string.d153_shoot_again, "scan_why_retake153") to onRetake).forEach { (spec, run) ->
+                Row(Modifier.weight(1f).heightIn(min = 50.dp).clip(RoundedCornerShape(12.dp)).background(c.surface)
+                    .clickable(enabled = enabled, role = Role.Button, onClick = run).padding(horizontal = 10.dp).testTag(spec.third),
+                    horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
+                    Icon(spec.first, null, tint = c.homeIcon, modifier = Modifier.size(24.dp))
+                    io.github.karlagathon.signumpdf.ui.components.AdaptiveLabel(stringResource(spec.second), c.text,
+                        Modifier.weight(1f, fill = false).padding(start = 8.dp), maxSp = 16f, minSp = 11f)
+                }
+            }
+        }
+    }
+}
+
+/** "The paper is cut out" — shown for a moment after a good scan */
+@Composable
+internal fun CutNote153(onGone: () -> Unit) {
+    val c = LocalSignum.current
+    val gone by rememberUpdatedState(onGone)
+    androidx.compose.runtime.LaunchedEffect(Unit) { kotlinx.coroutines.delay(2500); gone() }
+    Row(Modifier.fillMaxWidth().padding(vertical = 6.dp).testTag("scan_cut153"), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
+        Icon(Icons.Outlined.CheckCircle, null, tint = c.homeIcon, modifier = Modifier.size(22.dp))
+        Text(stringResource(R.string.d153_cut_out), color = c.text, fontSize = 16.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(start = 8.dp))
+    }
+}
+
+/** several pages: all of them, or only the ones that are ticked */
+@Composable
+internal fun AllOrPicked153(share: Boolean, count: Int, onAll: () -> Unit, onPick: () -> Unit, onClose: () -> Unit) {
+    val c = LocalSignum.current
+    Dialog(onClose, DialogProperties(usePlatformDefaultWidth = false)) {
+        Column(Modifier.fillMaxWidth(.94f).widthIn(max = 520.dp).clip(RoundedCornerShape(24.dp)).background(c.surface).padding(16.dp).testTag("scan_which153")) {
+            Text(stringResource(if (share) R.string.share else R.string.save), color = c.text, fontSize = 22.sp, fontWeight = FontWeight.Bold)
+            Text(stringResource(R.string.d149_pick_pages), color = c.text2, fontSize = 16.sp, modifier = Modifier.padding(bottom = 12.dp))
+            io.github.karlagathon.signumpdf.ui.components.CameraRow153(
+                io.github.karlagathon.signumpdf.ui.components.Round153(Icons.Outlined.Close, stringResource(R.string.cancel), "scan_which_cancel153", run = onClose),
+                io.github.karlagathon.signumpdf.ui.components.Round153(if (share) Icons.Outlined.Share else Icons.Outlined.Save, stringResource(R.string.d149_scope_all, count), "scan_which_all153", run = onAll),
+                io.github.karlagathon.signumpdf.ui.components.Round153(Icons.Outlined.CheckBox, stringResource(R.string.d149_scope_picked), "scan_which_pick153", run = onPick))
         }
     }
 }

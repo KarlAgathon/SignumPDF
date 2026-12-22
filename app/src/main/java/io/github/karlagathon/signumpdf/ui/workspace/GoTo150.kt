@@ -27,6 +27,7 @@ import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.ArrowForward
 import androidx.compose.material.icons.outlined.Bookmarks
 import androidx.compose.material.icons.outlined.FirstPage
 import androidx.compose.material.icons.outlined.GridView
@@ -148,12 +149,14 @@ internal fun GoToSheet150(
             Text(if (by > 0) "+$by" else "−${-by}", color = G150, fontSize = 20.sp, fontWeight = FontWeight.Bold, maxLines = 1)
         }
     }
-    @Composable fun go(m: Modifier) {
-        Box(m.heightIn(min = 56.dp).clip(RoundedCornerShape(28.dp)).champagne(valid, Color(0xFF242428))
-            .clickable(enabled = valid, role = Role.Button) { onGo(target) }.padding(horizontal = 12.dp).testTag("goto_go150"), contentAlignment = Alignment.Center) {
+    // 1.5.3: no pill — the round gold button of the camera, the page it goes to under it
+    @Composable fun go(m: Modifier, size: Int = 80) {
+        Column(m.clip(RoundedCornerShape(18.dp)).clickable(enabled = valid, role = Role.Button) { onGo(target) }.padding(horizontal = 8.dp, vertical = 4.dp).testTag("goto_go150"),
+            horizontalAlignment = Alignment.CenterHorizontally) {
+            io.github.karlagathon.signumpdf.ui.components.GoldRound153(Icons.AutoMirrored.Outlined.ArrowForward, size.dp, valid)
             Text(if (valid) stringResource(R.string.d150_goto_go, target) else stringResource(R.string.go_to_page),
-                color = if (valid) Champagne.Ink else Color(0xFF7A7A7F), fontSize = if (flat) 17.sp else 19.sp, fontWeight = FontWeight.Bold,
-                textAlign = TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                color = if (valid) G150 else Color(0xFF7A7A7F), fontSize = if (flat) 13.sp else 17.sp, fontWeight = FontWeight.Bold,
+                textAlign = TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 4.dp))
         }
     }
 
@@ -174,7 +177,7 @@ internal fun GoToSheet150(
                             contentAlignment = Alignment.Center) { Icon(Icons.Outlined.Close, stringResource(R.string.close), tint = Color.White) }
                     }
                     Row(Modifier.fillMaxWidth().testTag("goto_flat152"), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                        numberField(Modifier.weight(1.3f)); preview(52, 60); step(-1, Modifier.width(60.dp)); step(1, Modifier.width(60.dp)); go(Modifier.weight(1f))
+                        numberField(Modifier.weight(1.3f)); preview(52, 60); step(-1, Modifier.width(60.dp)); step(1, Modifier.width(60.dp)); go(Modifier.weight(1f), 56)
                     }
                 } else {
                     Box(Modifier.align(Alignment.CenterHorizontally).size(56.dp, 5.dp).clip(RoundedCornerShape(3.dp)).background(Color(0xFF5A5A5A)))

@@ -136,7 +136,7 @@ internal fun SignaturesTab(
         owners.forEach { o ->
             val on = o == owner
             val count = SignatureVault.items.count { it.owner == o }
-            Row(Modifier.heightIn(min = 48.dp).clip(RoundedCornerShape(26.dp)).background(if (on) Color.White else c.surface)
+            Row(Modifier.heightIn(min = 48.dp).clip(RoundedCornerShape(14.dp)).background(if (on) Color.White else c.surface)
                 .clickable(role = Role.Tab) { SignatureVault.owner = o }.semantics { selected = on }
                 .testTag("sig_person_${owners.indexOf(o)}").padding(start = 6.dp, end = 16.dp, top = 6.dp, bottom = 6.dp),
                 verticalAlignment = Alignment.CenterVertically) {

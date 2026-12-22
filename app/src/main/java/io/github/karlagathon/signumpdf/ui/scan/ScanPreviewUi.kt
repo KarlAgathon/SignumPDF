@@ -27,8 +27,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
 import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.AddAPhoto
-import androidx.compose.material.icons.outlined.Check
-import androidx.compose.material.icons.outlined.Share
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.MoreHoriz
@@ -232,45 +230,6 @@ internal fun ScannerCard(icon: Int, title: String, text: String, tag: String, ba
             Text(text, color = c.text2, style = MaterialTheme.typography.bodyMedium)
         }
         Icon(Icons.AutoMirrored.Outlined.KeyboardArrowRight, null, tint = MatteGold)
-    }
-}
-
-/**
- * 1.3.7 beta.3 (redesign 1.8, owner 14.12.2026): the bottom of the scan review — two round icon buttons
- * ("More" = scan another page, "Share") and one big gold "✓ Save". Tags stay as before for the device tests.
- */
-@Composable
-internal fun ScanReviewBottom(enabled: Boolean, onMore: () -> Unit, onShare: () -> Unit, onSave: () -> Unit) {
-    val c = LocalSignum.current
-    Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 10.dp),
-        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-        RoundAction(Icons.Outlined.AddAPhoto, stringResource(R.string.scan_btn_more), "scan_continue", enabled, onMore)
-        RoundAction(Icons.Outlined.Share, stringResource(R.string.share), "scan_review_share", enabled, onShare)
-        Row(Modifier.weight(1f).heightIn(min = 54.dp).clip(RoundedCornerShape(27.dp))
-            .background(if (enabled) io.github.karlagathon.signumpdf.ui.theme.Champagne.Fill
-                else androidx.compose.ui.graphics.SolidColor(c.muted.copy(alpha = .35f)))
-            .clickable(enabled = enabled, role = Role.Button, onClick = onSave).testTag("scan_finish")
-            .padding(horizontal = 14.dp, vertical = 8.dp),
-            horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
-            Icon(Icons.Outlined.Check, null, tint = Color(0xFF1A1408), modifier = Modifier.size(24.dp))
-            Text(stringResource(R.string.save), color = Color(0xFF1A1408), style = MaterialTheme.typography.titleMedium,
-                maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(start = 8.dp))
-        }
-    }
-}
-
-@Composable
-private fun RoundAction(icon: ImageVector, label: String, tag: String, enabled: Boolean, onClick: () -> Unit) {
-    val c = LocalSignum.current
-    Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.widthIn(min = 60.dp)) {
-        Box(Modifier.size(50.dp).clip(CircleShape).background(c.surface)
-            .border(1.dp, c.text.copy(alpha = .14f), CircleShape)
-            .clickable(enabled = enabled, role = Role.Button, onClick = onClick).testTag(tag),
-            contentAlignment = Alignment.Center) {
-            Icon(icon, label, tint = if (enabled) c.text else c.muted, modifier = Modifier.size(23.dp))
-        }
-        Text(label, color = if (enabled) c.text2 else c.muted, style = MaterialTheme.typography.labelSmall, maxLines = 1,
-            overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 3.dp))
     }
 }
 

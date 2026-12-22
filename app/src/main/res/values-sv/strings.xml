@@ -1043,7 +1043,6 @@
     <string name="scan_internal_license">OpenCV 4.13.0 · Apache License 2.0</string>
     <string name="native_style_limited">Typsnittsinställningar kräver en hel, redigerbar rad med inbyggd PDF-text.</string>
     <string name="scan_keep_capture">Behåll den här sidan</string>
-    <string name="crop_zoom">Zoom</string>
     <string name="previous_write_recovered">En tidigare lagring avbröts. Det återställda dokumentet innehåller versionen från före den lagringen. Använd Spara som för att välja en plats.</string>
     <string name="cam_dark">Öka ljuset eller tänd ficklampan</string>
     <string name="cam_blurred">Håll stilla och låt kameran fokusera</string>
@@ -1054,7 +1053,6 @@
     <string name="replace_with">Ersätt med</string>
     <string name="review_replacements">Granska ersättningar</string>
     <string name="confirm_text_deletion">Bekräfta borttagning av text</string>
-    <string name="manage_annotations">Hantera kommentarer</string>
     <string name="detect_blank_pages">Hitta tomma sidor</string>
     <string name="blank_candidates_count">Möjligen tomma sidor: %1$d</string>
     <string name="target_size">Maxstorlek (MB, 1 MB = 1 000 000 byte)</string>
@@ -1443,7 +1441,6 @@
     <string name="scan_filter_colour">Färg</string>
     <string name="scan_filters_other">Andra filter</string>
     <string name="scan_adjust">Ljusstyrka, kontrast och styrka</string>
-    <string name="scan_soft_retake">Lite suddigt. Ta om bilden?</string>
     <string name="scan_rotate">Rotera</string>
     <string name="scan_continue_short">Fortsätt</string>
     <string name="scan_done_save_title">Spara skanningen?</string>
@@ -1512,7 +1509,6 @@
     <string name="scan_kind_passport">Pass</string>
     <string name="scan_card_fit">Lägg kortet inom ramen</string>
     <string name="scan_card_closer">Gå närmare så att kortet fyller ramen</string>
-    <string name="scan_btn_more">Fler</string>
     <string name="scan_passport_fit">Lägg passets bildsida inom ramen</string>
     <string name="scan_card_skip_back">Ingen baksida</string>
     <string name="scan_sig_found_many">%1$d underskrifter hittades. Spara en bland dina underskrifter?</string>
@@ -1705,7 +1701,6 @@
     <string name="scan_pages_taken">Skannade sidor: %1$d</string>
     <string name="diag_sc_docaligner">DocAligner</string>
     <string name="crop_card">Kort</string>
-    <string name="crop_straighten">Räta upp</string>
     <string name="scan_capture_title">Fotografering</string>
     <string name="scan_capture_sub">Ljud, vibration, hastighet och bildkvalitet</string>
     <string name="scan_sound">Slutarljud</string>
@@ -2207,18 +2202,9 @@
     <string name="b144_auto_recovery_sub">Sparar en privat kopia av ditt arbete på enheten om appen stängs</string>
     <string name="b144_recovery_interval">Återställningskopia var (sekunder)</string>
     <string name="b144_recovery_keep">Behåll återställningskopior (dagar)</string>
-    <string name="p145_pages_title">Sidor</string>
-    <string name="p145_none_ticked">Inget markerat: åtgärder gäller den aktuella sidan</string>
-    <string name="p145_ticked_n">%1$d av %2$d markerade</string>
     <string name="p145_select_all">Alla</string>
-    <string name="p145_move_earlier">Flytta tidigare</string>
-    <string name="p145_move_later">Flytta senare</string>
     <string name="p145_auto_edges">Auto-kanter</string>
-    <string name="p145_adjust">Justera</string>
-    <string name="p145_applies_to">Gäller %1$d sida/or</string>
-    <string name="p145_apply">Använd</string>
     <string name="p145_quality">Styrka</string>
-    <string name="p145_reset">Tillbaka till original</string>
     <string name="p145_delete_n">Ta bort %1$d sida/or från skanningen?</string>
     <string name="p145_edges_missed">Inga kanter hittades på %1$d sida/or; de lämnades som de var</string>
     <string name="p145_smart_bw">Smart S/V</string>
@@ -2405,7 +2391,6 @@
     <string name="d149_pick_n">Använd på %1$d</string>
     <string name="d149_pick_pages">Vilka sidor?</string>
     <string name="d149_resize">Ändra storlek</string>
-    <string name="d149_save_as">Spara som</string>
     <string name="d149_scope_all">Alla (%1$d)</string>
     <string name="d149_scope_picked">Valda…</string>
     <string name="d149_scope_this">Denna</string>
@@ -2460,7 +2445,6 @@
     <string name="d152_stays">Dokumentet finns kvar på telefonen</string>
     <string name="d152_stay_many">Dokumenten finns kvar på telefonen</string>
     <string name="d152_remove_all">Ta bort alla</string>
-    <string name="d152_remove_picked">Ta bort valda (%1$d)</string>
     <string name="d152_removed">Borttaget från Fortsätt läsa</string>
     <string name="d152_put_back">Ångra</string>
     <string name="d152_last_read">Senast läst: %1$d</string>
@@ -2473,4 +2457,39 @@
     <string name="d152_finger">Flytta fingret från papperet</string>
     <string name="d152_shadow">En skugga faller på papperet</string>
     <string name="d152_mrz">Visa båda nedersta raderna (&lt;&lt;&lt;)</string>
+    <string name="d153_share_n">Dela (%1$d)</string>
+    <string name="d153_save_n">Spara (%1$d)</string>
+    <string name="d153_remove_n">Ta bort (%1$d)</string>
+    <string name="d153_pages_removed">Borttagna sidor: %1$d</string>
+    <string name="d153_crop_hint">Dra hörnen till papperets kanter</string>
+    <string name="d153_crop_zoom_hint">Förstora bilden med två fingrar</string>
+    <string name="d153_straighten">Räta upp</string>
+    <string name="d153_zoom_in">Förstora</string>
+    <string name="d153_find_edges">Hitta kanter</string>
+    <string name="d153_no_edges">Papperets kanter hittades inte</string>
+    <string name="d153_dark">Bilden är för mörk</string>
+    <string name="d153_bright">Bilden är för ljus</string>
+    <string name="d153_blurred">Bilden är lite suddig</string>
+    <string name="d153_check_edges">Kontrollera att kanterna stämmer</string>
+    <string name="d153_shoot_again">Ta om</string>
+    <string name="d153_cut_out">Papperet är beskuret</string>
+    <string name="d153_fan_notes">Anteckningar</string>
+    <string name="d153_fan_read">Läsning</string>
+    <string name="d153_fan_tools">Verktyg</string>
+    <string name="d153_menu">Öppna menyn</string>
+    <string name="d153_tap_to_edit">Tryck på det du vill ändra</string>
+    <string name="d153_change">Ändra</string>
+    <string name="d153_font">Typsnitt</string>
+    <string name="d153_order">Ordna</string>
+    <string name="d153_marked">Markerat</string>
+    <string name="d153_drawing">Teckning</string>
+    <string name="d153_drawings">Teckningar</string>
+    <string name="d153_stamps">Stämplar</string>
+    <string name="d153_shape">Form</string>
+    <string name="d153_my_notes">Mina anteckningar</string>
+    <string name="d153_by_hand">Ritat för hand</string>
+    <string name="d153_no_notes">Inga anteckningar än</string>
+    <string name="d153_no_notes_how">Håll fingret på texten och välj markering eller anteckning.</string>
+    <string name="d153_add_note">Lägg till anteckning</string>
+    <string name="d153_note_removed">Borttaget</string>
 </resources>

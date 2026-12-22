@@ -114,7 +114,7 @@ internal fun SaveSheet145(st: WsState, actions: DocActions, onClose: () -> Unit)
                 modifier = Modifier.padding(top = 16.dp, bottom = 6.dp))
             LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 items(recent) { id ->
-                    Box(Modifier.heightIn(min = 44.dp).clip(RoundedCornerShape(22.dp)).background(c.surface2)
+                    Box(Modifier.heightIn(min = 44.dp).clip(RoundedCornerShape(12.dp)).background(c.surface2)
                         .clickable(role = Role.Button) { onClose(); actions.saveAsFormat(id) }.padding(horizontal = 16.dp)
                         .testTag("save145_recent_$id"), contentAlignment = Alignment.Center) {
                         Text(stringResource(formatLabels.getValue(id)), color = c.text, fontSize = 14.sp, maxLines = 1)

@@ -115,7 +115,7 @@ internal fun WhatsNewScreen146(info: UpdateInfo, lang: String, onClose: () -> Un
                 }
                 Spacer(Modifier.size(12.dp))
             }
-            Row(Modifier.fillMaxWidth().padding(16.dp).heightIn(min = 54.dp).clip(RoundedCornerShape(27.dp)).border(1.5.dp, GoldW, RoundedCornerShape(27.dp))
+            Row(Modifier.fillMaxWidth().padding(16.dp).heightIn(min = 54.dp).clip(RoundedCornerShape(16.dp)).border(1.5.dp, GoldW, RoundedCornerShape(16.dp))
                 .clickable(onClick = onClose).testTag("whats_new146_close"), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
                 Icon(Icons.AutoMirrored.Outlined.ArrowBack, null, tint = GoldW)
                 Text(stringResource(R.string.back), color = c.text, fontSize = 17.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(start = 10.dp))
