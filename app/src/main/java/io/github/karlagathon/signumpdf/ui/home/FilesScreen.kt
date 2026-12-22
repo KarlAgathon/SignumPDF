@@ -313,7 +313,7 @@ fun FilesScreen() {
                     GoldAction145(Icons.Outlined.Sort, stringResource(R.string.files_sort), filterSheet, Modifier.fillMaxWidth().testTag("files_sort"), soft = true, onClick = sort)
                     if (filtered && !filterSheet) Box(Modifier.align(Alignment.TopEnd).padding(8.dp).size(10.dp).clip(androidx.compose.foundation.shape.CircleShape).background(V2.Gold).testTag("sort_dot158"))
                 }
-                Box(Modifier.weight(1f)) { sources { open -> GoldAction145(Icons.Outlined.FolderOpen, stringResource(R.string.files_sources), false, Modifier.fillMaxWidth().testTag("files_sources158"), open) } }
+                Box(Modifier.weight(1f)) { sources { open -> GoldAction145(Icons.Outlined.FolderOpen, stringResource(R.string.files_sources), false, Modifier.fillMaxWidth().testTag("files_sources158"), onClick = open) } }
             }
         }
         // 1.5.8 (mockup "Poredaj traka"): sorting and filtering take the place of the tabs; the list stays in view
