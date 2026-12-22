@@ -479,8 +479,8 @@ internal fun SignRow149(current: String?, onPick: (String) -> Unit, onRemove: ()
             Column(Modifier.width(96.dp).heightIn(min = 84.dp).clip(RoundedCornerShape(16.dp)).background(Color(0xFF24221F))
                 .clickable(role = Role.Button, onClick = onRemove).padding(8.dp).testTag("scan149_sig_remove"),
                 horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
-                Icon(Icons.Outlined.Delete, null, tint = Red149, modifier = Modifier.size(28.dp))
-                Text(stringResource(R.string.remove), color = Red149, fontSize = 14.sp, maxLines = 1)
+                Icon(Icons.Outlined.Delete, null, tint = Gold149, modifier = Modifier.size(28.dp))
+                Text(stringResource(R.string.remove), color = Gold149, fontSize = 14.sp, maxLines = 1)
             }
         }
         item {

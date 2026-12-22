@@ -4,7 +4,7 @@ package io.github.karlagathon.signumpdf.scan
  * 1.5.3 (owner 22.12.2026): why a scanned page may need another look — the real reason is shown on the scan preview
  * instead of always "a bit blurry". Kept as "REASON|file path" in a saveable set.
  */
-enum class ScanWhy153 {
+internal enum class ScanWhy153 {
     NO_EDGES, DARK, BRIGHT, BLURRED, CHECK_EDGES;
 
     companion object {
