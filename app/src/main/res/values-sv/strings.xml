@@ -2500,4 +2500,5 @@
     <string name="d154_goto">Gå till sida</string>
     <string name="d154_aloud">Högt</string>
     <string name="d154_mark">Markera</string>
+    <string name="d155_of">%1$d av %2$d</string>
 </resources>

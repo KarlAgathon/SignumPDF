@@ -2501,4 +2501,5 @@
     <string name="d154_goto">Go to page</string>
     <string name="d154_aloud">Aloud</string>
     <string name="d154_mark">Mark</string>
+    <string name="d155_of">%1$d of %2$d</string>
 </resources>

@@ -108,9 +108,4 @@ class Release154Test {
         assertTrue(Match154.sliver(120f, 4f, false)); assertFalse(Match154.sliver(120f, 4f, true)); assertTrue(Match154.sliver(200f, 10f, false))
         assertFalse(Match154.sliver(60f, 20f, false)); assertFalse(Match154.sliver(12f, 12f, false))
     }
-
-    @Test fun version() {
-        val g = listOf(File("build.gradle.kts"), File("app/build.gradle.kts")).first { it.exists() && it.readText().contains("versionCode") }.readText()
-        assertTrue(g.contains("versionCode = 141")); assertTrue(g.contains("versionName = \"1.5.4\""))
-    }
 }

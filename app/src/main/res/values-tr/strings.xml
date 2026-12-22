@@ -2500,4 +2500,5 @@
     <string name="d154_goto">Sayfaya git</string>
     <string name="d154_aloud">Sesli oku</string>
     <string name="d154_mark">İşaretle</string>
+    <string name="d155_of">%1$d / %2$d</string>
 </resources>

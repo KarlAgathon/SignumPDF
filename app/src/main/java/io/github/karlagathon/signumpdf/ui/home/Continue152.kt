@@ -37,6 +37,7 @@ import io.github.karlagathon.signumpdf.ui.components.Round153
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -68,6 +69,16 @@ import io.github.karlagathon.signumpdf.ui.theme.Champagne
 import io.github.karlagathon.signumpdf.ui.theme.LocalSignum
 import io.github.karlagathon.signumpdf.ui.theme.champagne
 
+/** 1.5.5: file names on the start screen */
+internal object HomeNames155 {
+    fun bare(name: String): String = (if (name.endsWith(".pdf", true)) name.dropLast(4) else name).trim().ifEmpty { name }
+    /** at most [max] characters, then the dots; never half of a character */
+    fun short(name: String, max: Int = 8): String {
+        val b = bare(name)
+        return if (b.codePointCount(0, b.length) <= max) b else b.substring(0, b.offsetByCodePoints(0, max)).trimEnd() + "…"
+    }
+}
+
 /** takes documents off "Continue reading" (nothing is deleted) and offers to put them back */
 private fun removeFromContinue152(uris: Set<String>) {
     val before = Prefs.continueHidden152
@@ -90,11 +101,11 @@ internal fun ContinueSection152(docs: List<RecentDoc>, onOpen: (RecentDoc) -> Un
     var menu by remember(r.uri) { mutableStateOf(false) }
     var picking by remember { mutableStateOf(false) }
     Column(Modifier.fillMaxWidth()) {
-        Row(Modifier.fillMaxWidth().padding(bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.fillMaxWidth().padding(bottom = 2.dp), verticalAlignment = Alignment.CenterVertically) {
             Text(stringResource(R.string.d151_continue), color = c.text, fontSize = 20.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
-            // 1.5.3 (owner: idea C2): a small rounded square with a soft gold edge, icon only
+            // 1.5.5 (mockup "Početni ekran A2"): the icon alone, without a frame
             val label = stringResource(R.string.d152_remove_from)
-            Box(Modifier.size(48.dp).clip(RoundedCornerShape(14.dp)).background(c.surface).border(1.dp, Champagne.Line.copy(alpha = .55f), RoundedCornerShape(14.dp))
+            Box(Modifier.size(48.dp).clip(RoundedCornerShape(14.dp))
                 .clickable(role = Role.Button, onClickLabel = label) { picking = true }.testTag("continue_remove152"), contentAlignment = Alignment.Center) {
                 Icon(Icons.Outlined.PlaylistRemove, label, tint = c.homeIcon, modifier = Modifier.size(30.dp))
             }
@@ -103,17 +114,18 @@ internal fun ContinueSection152(docs: List<RecentDoc>, onOpen: (RecentDoc) -> Un
             val shape = RoundedCornerShape(20.dp)
             Row(Modifier.fillMaxWidth().clip(shape).background(c.surface).border(if (menu) 1.5.dp else 1.dp, if (menu) c.homeIcon else c.homeOutline, shape)
                 .goldTopLine().combinedClickable(role = Role.Button, onLongClickLabel = stringResource(R.string.more_actions), onLongClick = { menu = true }) { onOpen(r) }
-                .padding(14.dp).testTag("home_continue151"), verticalAlignment = Alignment.CenterVertically) {
-                Box(Modifier.size(64.dp, 84.dp).clip(RoundedCornerShape(10.dp)).background(c.surface2), contentAlignment = Alignment.Center) {
-                    Icon(Icons153.Book, null, tint = c.homeIcon, modifier = Modifier.size(34.dp))
+                .padding(horizontal = 12.dp, vertical = 8.dp).testTag("home_continue151"), verticalAlignment = Alignment.CenterVertically) {
+                Icon(Icons153.Book, null, tint = c.homeIcon, modifier = Modifier.size(30.dp))
+                // 1.5.5: a low card — the name in one line, below it the bar and "35 of 92" in one line
+                Column(Modifier.weight(1f).padding(horizontal = 12.dp)) {
+                    Text(HomeNames155.bare(r.name), color = c.text, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Row(Modifier.padding(top = 2.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Box(Modifier.weight(1f)) { ReadBar152(page.toFloat() / pages) }
+                        Text(stringResource(R.string.d155_of, page, pages), color = c.text2, fontSize = 14.sp, maxLines = 1, softWrap = false, modifier = Modifier.padding(start = 10.dp))
+                    }
                 }
-                Column(Modifier.weight(1f).padding(horizontal = 14.dp)) {
-                    Text(r.name, color = c.text, fontSize = 17.sp, fontWeight = FontWeight.SemiBold, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                    Text(where152(page, pages), color = c.text2, fontSize = 14.sp, modifier = Modifier.padding(top = 4.dp, bottom = 8.dp))
-                    ReadBar152(page.toFloat() / pages)
-                }
-                Box(Modifier.size(56.dp).clip(CircleShape).champagne(), contentAlignment = Alignment.Center) {
-                    Icon(Icons.Filled.PlayArrow, stringResource(R.string.d151_continue_btn), tint = Champagne.Ink, modifier = Modifier.size(34.dp))
+                Box(Modifier.size(42.dp).clip(CircleShape).champagne(), contentAlignment = Alignment.Center) {
+                    Icon(Icons.Filled.PlayArrow, stringResource(R.string.d151_continue_btn), tint = Champagne.Ink, modifier = Modifier.size(26.dp))
                 }
             }
             DropdownMenu(menu, { menu = false }, offset = DpOffset(40.dp, 6.dp), shape = RoundedCornerShape(22.dp), containerColor = Color(0xFF1A1A1D),

@@ -112,7 +112,7 @@ class Release111Test {
         val l1 = bounds(rule.onNodeWithTag("wordmark_line1", useUnmergedTree = true))
         val l2 = bounds(rule.onNodeWithTag("premium_line", useUnmergedTree = true))
         val version = rule.onNodeWithTag("wordmark_version", useUnmergedTree = true)
-        version.assertTextEquals("ver. ${BuildConfig.VERSION_NAME}")
+        version.assertTextEquals("PREMIUM")
         val versionBounds = bounds(version)
         // redesign 1.1 (13.12.2026): the version sits between two thin gold lines, centred under the wordmark
         assertTrue("Version between the gold lines", versionBounds.left > l2.left && versionBounds.right < l2.right &&

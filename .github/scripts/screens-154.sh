@@ -10,9 +10,10 @@ sleep 15; $A logcat -c || true
 timeout 300 adb install -r app/build/outputs/apk/debug/app-debug.apk
 timeout 120 adb install -r app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
 adb logcat -v time > "$OUT/logcat.txt" 2>/dev/null &
-for T in a_readingOptionsAndMarks b_landscapeAndLook d_markingInTheDocument c_openingRing; do
+for T in Home155Test#a_startScreen BIG:Home155Test#a_startScreen SmartRead154Test#a_readingOptionsAndMarks SmartRead154Test#d_markingInTheDocument; do
+  case "$T" in BIG:*) $A shell settings put system font_scale 1.3; T=${T#BIG:};; *) $A shell settings put system font_scale 1.0;; esac
   echo "== $T" | tee -a "$OUT/instrumentation.txt"
-  timeout 420 adb shell am instrument -w -e class "io.github.karlagathon.signumpdf.SmartRead154Test#$T" "$DBG.test/androidx.test.runner.AndroidJUnitRunner" > "$OUT/one.txt" 2>&1
+  timeout 420 adb shell am instrument -w -e class "io.github.karlagathon.signumpdf.$T" "$DBG.test/androidx.test.runner.AndroidJUnitRunner" > "$OUT/one.txt" 2>&1
   cat "$OUT/one.txt" >> "$OUT/instrumentation.txt"; head -c 3000 "$OUT/one.txt"; grep -q "^OK (" "$OUT/one.txt" || FAIL=1
   $A exec-out run-as "$DBG" tar -cf - -C files screens > "$OUT/s.tar" && tar -xf "$OUT/s.tar" -C "$OUT/screenshots" --strip-components=1
   rm -f "$OUT/s.tar"

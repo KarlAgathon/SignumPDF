@@ -2502,4 +2502,5 @@
     <string name="d154_goto">Idi na str.</string>
     <string name="d154_aloud">Naglas</string>
     <string name="d154_mark">Označi</string>
+    <string name="d155_of">%1$d od %2$d</string>
 </resources>

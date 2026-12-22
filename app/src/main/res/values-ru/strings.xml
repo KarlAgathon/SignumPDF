@@ -2504,4 +2504,5 @@
     <string name="d154_goto">К странице</string>
     <string name="d154_aloud">Вслух</string>
     <string name="d154_mark">Отметить</string>
+    <string name="d155_of">%1$d из %2$d</string>
 </resources>

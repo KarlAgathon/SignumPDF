@@ -468,29 +468,38 @@ fun ProfileAvatar(onClick: () -> Unit) {
 private fun FavoritesStrip(favorites: List<RecentDoc>, onOpen: (RecentDoc) -> Unit, menu: @Composable (RecentDoc) -> List<MenuEntry>) {
     val c = LocalSignum.current
     val state = androidx.compose.foundation.lazy.rememberLazyListState()
-    var hint by remember { mutableStateOf(favorites.size > 3 && Prefs.showHint("home_favs")) }
+    var hint by remember { mutableStateOf(favorites.size > 2 && Prefs.showHint("home_favs")) }
     LaunchedEffect(Unit) { if (hint) Prefs.bumpHint("home_favs") }
     LaunchedEffect(state.firstVisibleItemIndex) { if (state.firstVisibleItemIndex > 0 && hint) { Prefs.retireHint("home_favs"); hint = false } }
     Row(verticalAlignment = Alignment.CenterVertically) {
         Icon(androidx.compose.material.icons.Icons.Outlined.Star, null, tint = c.accent, modifier = Modifier.size(18.dp))
         Spacer(Modifier.size(6.dp))
-        Text(stringResource(R.string.home_favorites) + " (" + favorites.size + ")", color = c.text, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
+        Text(stringResource(R.string.home_favorites) + " (" + favorites.size + ")", color = c.text, fontSize = 20.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold, modifier = Modifier.weight(1f))
         if (hint) HintChip(stringResource(R.string.home_hint_favs), "home_hint_favs")
     }
     Spacer(Modifier.height(8.dp))
-    androidx.compose.foundation.lazy.LazyRow(Modifier.fillMaxWidth().testTag("home_favorites"), state = state, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-        items(favorites.size, key = { favorites[it].uri }) { i ->
-            val r = favorites[i]
-            var open by remember { mutableStateOf(false) }
-            val entries = menu(r)
-            Box {
-                Column(Modifier.width(78.dp).combinedClickable(onClickLabel = r.name, onLongClickLabel = stringResource(R.string.more_actions),
-                    onLongClick = { open = true }) { onOpen(r) }.testTag("home_fav_$i"), horizontalAlignment = Alignment.CenterHorizontally) {
-                    FavThumb(r, Modifier.size(width = 78.dp, height = 104.dp))
-                    Text(r.name.removeSuffix(".pdf").removeSuffix(".PDF"), color = c.text, style = MaterialTheme.typography.labelSmall,
-                        maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis, modifier = Modifier.padding(top = 4.dp))
+    // 1.5.5 (mockup "Početni ekran A2"): cards as wide as the big buttons above, filled with the top of the first page
+    val across = if (androidx.compose.ui.platform.LocalConfiguration.current.orientation == android.content.res.Configuration.ORIENTATION_LANDSCAPE) 4 else 2
+    androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxWidth()) {
+        val w = (maxWidth - Dims.gap * (across - 1)) / across
+        val shape = androidx.compose.foundation.shape.RoundedCornerShape(Dims.tileRadius)
+        androidx.compose.foundation.lazy.LazyRow(Modifier.fillMaxWidth().testTag("home_favorites"), state = state, horizontalArrangement = Arrangement.spacedBy(Dims.gap),
+            flingBehavior = androidx.compose.foundation.gestures.snapping.rememberSnapFlingBehavior(state)) {
+            items(favorites.size, key = { favorites[it].uri }) { i ->
+                val r = favorites[i]
+                var open by remember { mutableStateOf(false) }
+                val entries = menu(r)
+                Box {
+                    Column(Modifier.width(w).clip(shape).background(c.surface).border(Dims.border, c.homeOutline, shape)
+                        .combinedClickable(onClickLabel = r.name, onLongClickLabel = stringResource(R.string.more_actions), onLongClick = { open = true }) { onOpen(r) }
+                        .testTag("home_fav_$i"), horizontalAlignment = Alignment.CenterHorizontally) {
+                        FavThumb(r, Modifier.fillMaxWidth().height(90.dp))
+                        Text(HomeNames155.short(r.name), color = c.text, style = MaterialTheme.typography.titleMedium, maxLines = 1,
+                            overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+                            modifier = Modifier.padding(horizontal = 6.dp, vertical = 6.dp).semantics { contentDescription = r.name })
+                    }
+                    io.github.karlagathon.signumpdf.ui.components.SMenu(open, { open = false }, entries)
                 }
-                io.github.karlagathon.signumpdf.ui.components.SMenu(open, { open = false }, entries)
             }
         }
     }
@@ -509,7 +518,6 @@ private val favCache = android.util.LruCache<String, android.graphics.Bitmap>(24
 
 @Composable
 private fun FavThumb(r: RecentDoc, modifier: Modifier) {
-    val c = LocalSignum.current
     val ctx = LocalContext.current
     var bmp by remember(r.uri) { mutableStateOf(favCache.get(r.uri)) }
     LaunchedEffect(r.uri) {
@@ -521,10 +529,12 @@ private fun FavThumb(r: RecentDoc, modifier: Modifier) {
                 pfd.use { fd ->
                     android.graphics.pdf.PdfRenderer(fd).use { pr ->
                         pr.openPage(0).use { pg ->
-                            val w = 180; val h = (w * pg.height / pg.width.coerceAtLeast(1)).coerceIn(60, 360)
+                            // only the top of the page is shown, so only that part is drawn (sharp, and little memory)
+                            val w = 600; val k = w.toFloat() / pg.width.coerceAtLeast(1)
+                            val h = (k * pg.height).toInt().coerceIn(60, 420)
                             android.graphics.Bitmap.createBitmap(w, h, android.graphics.Bitmap.Config.ARGB_8888).also { b ->
                                 b.eraseColor(android.graphics.Color.WHITE)
-                                pg.render(b, null, null, android.graphics.pdf.PdfRenderer.Page.RENDER_MODE_FOR_DISPLAY)
+                                pg.render(b, null, android.graphics.Matrix().apply { setScale(k, k) }, android.graphics.pdf.PdfRenderer.Page.RENDER_MODE_FOR_DISPLAY)
                             }
                         }
                     }
@@ -532,8 +542,7 @@ private fun FavThumb(r: RecentDoc, modifier: Modifier) {
             }.getOrNull()?.also { favCache.put(r.uri, it) }
         }
     }
-    val shape = androidx.compose.foundation.shape.RoundedCornerShape(4.dp)
-    Box(modifier.clip(shape).background(androidx.compose.ui.graphics.Color.White).border(1.dp, c.accent, shape), contentAlignment = Alignment.Center) {
+    Box(modifier.background(androidx.compose.ui.graphics.Color.White), contentAlignment = Alignment.Center) {
         val b = bmp
         if (b != null) Image(b.asImageBitmap(), null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop, alignment = Alignment.TopCenter)
         else Icon(androidx.compose.material.icons.Icons.Outlined.PictureAsPdf, null, tint = androidx.compose.ui.graphics.Color.Gray, modifier = Modifier.size(30.dp))

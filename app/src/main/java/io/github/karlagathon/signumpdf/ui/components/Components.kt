@@ -181,11 +181,11 @@ fun Wordmark(modifier: Modifier = Modifier, showVersion: Boolean = false) {
                         Modifier.border(1.5.dp, c.brandRed, RoundedCornerShape(5.dp)).padding(horizontal = 5.dp, vertical = 1.dp)
                     ) { Text("PDF", color = c.brandRed, fontSize = 14.sp, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false) }
                 }
-                // redesign 1.1 (agreed 13.12.2026): no PREMIUM — the version sits between two thin gold lines
+                // 1.5.5 (owner 22.12.2026): PREMIUM between two thin gold lines; the version number is in Settings
                 if (showVersion) Row(Modifier.fillMaxWidth().testTag("premium_line"), verticalAlignment = Alignment.CenterVertically) {
                     Box(Modifier.weight(1f).height(1.dp).background(c.accent.copy(alpha = .7f)))
-                    Text("ver. ${io.github.karlagathon.signumpdf.BuildConfig.VERSION_NAME}", color = c.text2, fontSize = 10.sp,
-                        letterSpacing = .5.sp, maxLines = 1, softWrap = false,
+                    Text("PREMIUM", color = c.accent, fontSize = 10.sp, fontWeight = FontWeight.Medium,
+                        letterSpacing = 2.sp, maxLines = 1, softWrap = false,
                         modifier = Modifier.padding(horizontal = 6.dp).testTag("wordmark_version"))
                     Box(Modifier.weight(1f).height(1.dp).background(c.accent.copy(alpha = .7f)))
                 }
