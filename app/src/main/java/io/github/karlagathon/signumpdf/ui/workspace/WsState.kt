@@ -100,7 +100,9 @@ sealed interface Dlg {
     data object Versions : Dlg
     data class EditRun(val page: Int, val run: TextRun) : Dlg
     /** Edit exactly the selected text: one part per selected line (run + selected area on that line). */
-    data class EditSel(val page: Int, val text: String, val parts: List<Pair<List<Int>, io.github.karlagathon.signumpdf.pdf.RectF2>>, val scanned: Boolean, val caseOnly: Boolean = false, val revision: java.io.File? = null, val run: TextRun? = null) : Dlg
+    data class EditSel(val page: Int, val text: String, val parts: List<Pair<List<Int>, io.github.karlagathon.signumpdf.pdf.RectF2>>, val scanned: Boolean, val caseOnly: Boolean = false, val revision: java.io.File? = null, val run: TextRun? = null,
+                       /** 1.5.6: the run of the first line, also when several lines are chosen; [styled] = every letter is known, so it can be coloured */
+                       val first: TextRun? = run, val styled: Boolean = false) : Dlg
     data class NewText(val page: Int, val x: Float, val y: Float, val existing: Overlay?, val dateHint: io.github.karlagathon.signumpdf.pdf.DateHint? = null) : Dlg
     data class PageCrop(val page: Int) : Dlg
     /** beta.26: crop a picture that is part of the PDF */
@@ -348,8 +350,20 @@ class WsState(val s: DocumentSession, initialMode: WsMode) {
 
     var dialog by mutableStateOf<Dlg?>(null)
     var sheet by mutableStateOf(false)
-    var searchHits by mutableStateOf<List<io.github.karlagathon.signumpdf.pdf.LocatedSearchHit>>(emptyList())
-    var searchIndex by mutableIntStateOf(0)
+    /** 1.5.6: the search of this document */
+    internal val search156 = io.github.karlagathon.signumpdf.ui.components.Search156()
+    /** the last pictures of the pages on screen: they stay until the changed page is drawn */
+    val lastBitmaps156 = object : LinkedHashMap<Int, android.graphics.Bitmap>(8, .75f, true) {
+        override fun removeEldestEntry(eldest: MutableMap.MutableEntry<Int, android.graphics.Bitmap>?) = size > 4
+    }
+    /** the look a tapped mark is about to get (null = not being changed) */
+    var noteLook156 by mutableStateOf<io.github.karlagathon.signumpdf.ui.components.MarkStyle156?>(null)
+    fun applyNoteLook156(actions: DocActions) {
+        val n = note153; val look = noteLook156; noteLook156 = null
+        val hit = n?.hit ?: return
+        if (look == null || (look.argb == hit.argb && look.width == hit.width && look.opacity == hit.opacity)) return
+        note153 = null; actions.restyleAnnotation(n.page, hit, look.argb, look)
+    }
     // the draw panel starts with the last used pen (1.2.3 item 07)
     var inkColor by mutableIntStateOf(io.github.karlagathon.signumpdf.data.Prefs.penColor)
     var inkWidth by mutableFloatStateOf(io.github.karlagathon.signumpdf.data.Prefs.penWidth)

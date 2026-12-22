@@ -345,7 +345,7 @@ private fun RootTiles(st: WsState, actions: DocActions, listState: LazyListState
             if (actions.redactionGate()) st.dialog = Dlg.PageCrop(page())
         }
         MkTile(Icons.Outlined.FactCheck, stringResource(R.string.t_forms), tag = "dock_forms") { st.dialog = Dlg.Forms }
-        MkTile(Icons.Outlined.Search, stringResource(R.string.search), tag = "dock_search") { st.dialog = Dlg.Search }
+        MkTile(Icons.Outlined.Search, stringResource(R.string.search), tag = "dock_search") { st.search156.start(s.lastPage) }
         MkTile(Icons.AutoMirrored.Outlined.MenuBook, stringResource(R.string.t_smart_read), tag = "dock_read") { App.go(Screen.SmartRead(s.id)) }
         MkTile(Icons.Outlined.MoreHoriz, stringResource(R.string.more), tag = "dock_more") { st.sheet = true }
     }

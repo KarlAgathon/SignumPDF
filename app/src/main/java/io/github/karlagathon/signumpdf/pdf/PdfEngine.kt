@@ -586,7 +586,7 @@ object PdfEngine {
 
     /** The picture itself, at its own resolution (for "Save as PNG"). */
     fun imageBitmap(src: File, pageIndex: Int, opIndex: Int, password: String? = null): Bitmap =
-        withDoc(src, password) { d -> imageAt(d, pageIndex, opIndex).img.image }
+        withDoc(src, password) { d -> imageAt(d, pageIndex, opIndex).img.let { Pictures156.bitmap(it) ?: it.image } }
 
     /** Moves an image above everything ([front]) or below everything on its page. */
     fun arrangeImage(src: File, out: File, pageIndex: Int, opIndex: Int, front: Boolean, password: String? = null) =
@@ -625,7 +625,7 @@ object PdfEngine {
                   password: String? = null) =
         withDoc(src, password) { d ->
             val a = imageAt(d, pageIndex, opIndex)
-            val full = a.img.image
+            val full = Pictures156.bitmap(a.img) ?: a.img.image
             val w0 = full.width; val h0 = full.height
             val x0 = (l * w0).toInt().coerceIn(0, w0 - 1); val y0 = (t * h0).toInt().coerceIn(0, h0 - 1)
             val x1 = ((1f - r) * w0).toInt().coerceIn(x0 + 1, w0); val y1 = ((1f - b) * h0).toInt().coerceIn(y0 + 1, h0)
@@ -657,7 +657,7 @@ object PdfEngine {
     fun removeImageBackground(src: File, out: File, pageIndex: Int, opIndex: Int, password: String? = null): Int =
         withDoc(src, password) { d ->
             val a = imageAt(d, pageIndex, opIndex)
-            val bmp = a.img.image.copy(Bitmap.Config.ARGB_8888, true)
+            val bmp = (Pictures156.bitmap(a.img) ?: a.img.image).copy(Bitmap.Config.ARGB_8888, true)
             val w = bmp.width; val h = bmp.height
             val px = IntArray(w * h).also { bmp.getPixels(it, 0, w, 0, 0, w, h) }
             var cleared = 0

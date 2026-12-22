@@ -851,7 +851,8 @@ object PdfTools {
      * 1.4.5 item 18: an existing highlight (or underline / strike-out) gets a new colour and see-through amount —
      * the quads, the type and the note stay exactly the same; the annotation is rebuilt with its own appearance.
      */
-    fun restyleMarkup(src: File, out: File, pageIndex: Int, annotIndex: Int, argb: Int, password: String? = null): Boolean {
+    fun restyleMarkup(src: File, out: File, pageIndex: Int, annotIndex: Int, argb: Int, password: String? = null, width: Float? = null, opacity: Float? = null): Boolean {
+        var before = 1f
         val found = PdfEngine.withDoc(src, password) { d ->
             val ann = d.getPage(pageIndex).annotations.getOrNull(annotIndex) as? PDAnnotationTextMarkup ?: return@withDoc null
             val q = ann.quadPoints ?: return@withDoc null
@@ -861,6 +862,7 @@ object PdfTools {
                 PDAnnotationTextMarkup.SUB_TYPE_STRIKEOUT -> MarkupType.STRIKEOUT
                 else -> return@withDoc null
             }
+            before = ann.cosObject.getFloat(WIDTH156, 1f)
             val g = PdfEngine.geom(d.getPage(pageIndex))
             // quads back to display rectangles (TL, TR, BL, BR per line)
             val lines = (0 until q.size / 8).map { i ->
@@ -872,7 +874,7 @@ object PdfTools {
         val tmp = File(out.parentFile, "restyle_${System.nanoTime()}.pdf")
         try {
             deleteAnnotation(src, tmp, pageIndex, annotIndex)
-            addMarkup(tmp, out, pageIndex, found.second, found.first, argb, found.third, password)
+            addMarkup(tmp, out, pageIndex, found.second, found.first, argb, found.third, password, width ?: before, opacity)
         } finally { tmp.delete() }
         return true
     }
@@ -880,7 +882,11 @@ object PdfTools {
     /** 1.4.5 item 18: highlight see-through amount (0.1 … 0.9), chosen by the user; 0.42 was the fixed value before */
     @Volatile var highlightOpacity = 0.42f
 
-    fun addMarkup(src: File, out: File, pageIndex: Int, lines: List<RectF2>, type: MarkupType, argb: Int, comment: String?, password: String? = null) =
+    private val WIDTH156 = COSName.getPDFName("SIGNUMWidth")
+
+    /** 1.5.6: [width] = strength of an underline / strike-out (1 = thin), [opacity] 0.1 … 1 (null = as before) */
+    fun addMarkup(src: File, out: File, pageIndex: Int, lines: List<RectF2>, type: MarkupType, argb: Int, comment: String?, password: String? = null,
+                  width: Float = 1f, opacity: Float? = null) =
         PdfEngine.withDoc(src, password) { d ->
             require(lines.isNotEmpty())
             val page = d.getPage(pageIndex)
@@ -903,23 +909,27 @@ object PdfTools {
             if (!comment.isNullOrBlank()) ann.contents = comment
             ann.annotationName = "signum-" + System.nanoTime()
             ann.modifiedDate = PdfDate153.now()
+            val seen = (opacity ?: if (type == MarkupType.HIGHLIGHT) highlightOpacity else 1f).coerceIn(0.1f, 1f)
+            ann.constantOpacity = seen
+            if (type != MarkupType.HIGHLIGHT) ann.cosObject.setFloat(WIDTH156, width.coerceIn(.5f, 4f))
             val ap = PDAppearanceStream(d)
             ap.bBox = rect
             ap.resources = PDResources()
             PDPageContentStream(d, ap).use { cs ->
                 val r = ((argb shr 16) and 255) / 255f; val gg = ((argb shr 8) and 255) / 255f; val bb = (argb and 255) / 255f
                 if (type == MarkupType.HIGHLIGHT) {
-                    cs.setGraphicsStateParameters(PDExtendedGraphicsState().apply { nonStrokingAlphaConstant = highlightOpacity.coerceIn(0.1f, 0.9f); blendMode = BlendMode.MULTIPLY })
+                    cs.setGraphicsStateParameters(PDExtendedGraphicsState().apply { nonStrokingAlphaConstant = seen; blendMode = BlendMode.MULTIPLY })
                     cs.setNonStrokingColor(r, gg, bb)
                     for (q in quads) { cs.moveTo(q[0], q[1]); cs.lineTo(q[2], q[3]); cs.lineTo(q[6], q[7]); cs.lineTo(q[4], q[5]); cs.closePath() }
                     cs.fill()
                 } else {
+                    if (seen < .995f) cs.setGraphicsStateParameters(PDExtendedGraphicsState().apply { strokingAlphaConstant = seen })
                     cs.setStrokingColor(r, gg, bb)
                     if (type == MarkupType.DASHED_UNDERLINE) cs.setLineDashPattern(floatArrayOf(3f, 2f), 0f)
                     for (q in quads) {
                         // baseline/middle line along the quad's bottom/centre edge (works for rotated pages)
                         val h = kotlin.math.hypot((q[0] - q[4]).toDouble(), (q[1] - q[5]).toDouble()).toFloat()
-                        cs.setLineWidth(max(0.8f, h * 0.07f))
+                        cs.setLineWidth(max(0.8f, h * 0.07f) * width.coerceIn(.5f, 4f))
                         val t = if (type == MarkupType.STRIKEOUT) 0.45f else 0.12f
                         val ax = q[4] + (q[0] - q[4]) * t; val ay = q[5] + (q[1] - q[5]) * t
                         val bx = q[6] + (q[2] - q[6]) * t; val by = q[7] + (q[3] - q[7]) * t
@@ -1227,7 +1237,8 @@ object PdfTools {
             }
             AnnotHit(i, RectF2(minOf(c1[0], c2[0]), minOf(c1[1], c2[1]), maxOf(c1[0], c2[0]), maxOf(c1[1], c2[1])), st, a.contents.orEmpty(), lines,
                 PdfDate153.parse(runCatching { a.modifiedDate }.getOrNull() ?: a.cosObject.getString(COSName.getPDFName("CreationDate"))),
-                runCatching { a.color?.toRGB()?.let { it or 0xFF000000.toInt() } }.getOrNull())
+                runCatching { a.color?.toRGB()?.let { it or 0xFF000000.toInt() } }.getOrNull(),
+                a.cosObject.getFloat(WIDTH156, 1f), a.cosObject.getFloat(COSName.CA, -1f).takeIf { it in 0f..1f })
         }
     }
 

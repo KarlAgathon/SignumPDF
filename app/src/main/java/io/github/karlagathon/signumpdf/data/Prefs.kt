@@ -490,6 +490,13 @@ object Prefs {
     fun panel149(key: String): Triple<Float, Float, Float> = Triple(sp.getFloat("p149_${key}_x", Float.NaN),
         sp.getFloat("p149_${key}_y", Float.NaN), sp.getFloat("p149_${key}_s", 1f))
     /** 1.5.4: the marking bar — its height on the screen (0 … 1) and the side it was last hidden at */
+    /** 1.5.6: colour, line strength and opacity of each marking tool, as "argb;width;opacity" */
+    fun markStyle156(key: String): String? = sp.getString("mark_style156_$key", null)
+    fun putMarkStyle156(key: String, v: String) { sp.edit().putString("mark_style156_$key", v).apply() }
+    /** 1.5.6: own colours, the last one first */
+    var ownColours156: List<Int>
+        get() = sp.getString("own_colours156", "").orEmpty().split(',').mapNotNull { it.toIntOrNull() }
+        set(v) { sp.edit().putString("own_colours156", v.distinct().take(5).joinToString(",")).apply() }
     var markBarAt154: Float
         get() = sp.getFloat("mark_bar_at154", .6f).coerceIn(0f, 1f)
         set(v) { sp.edit().putFloat("mark_bar_at154", v.coerceIn(0f, 1f)).apply() }

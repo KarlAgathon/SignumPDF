@@ -45,6 +45,8 @@ data class ReadBlock(
     val image: File? = null,
     val widthFrac: Float = 1f,
     val aspect: Float = 1f,
+    /** 1.5.6: a small sign (a warning triangle) that stands beside the first line of this text on the page */
+    val icon: File? = null,
 )
 
 private const val BLACK = 0xFF000000.toInt()
@@ -85,11 +87,13 @@ private class Img(val file: File, val x0: Float, val y0: Float, val w: Float, va
  * The source text is never summarised or reworded; only line breaks and end-of-line hyphenation are joined.
  */
 object Reflow {
-    fun extract(file: File, password: String? = null, imageDir: File? = null, onPage: (Int, Int) -> Unit = { _, _ -> }): List<ReadBlock> =
+    fun extract(file: File, password: String? = null, imageDir: File? = null, clean: Boolean = false, onPage: (Int, Int) -> Unit = { _, _ -> }): List<ReadBlock> =
         PdfEngine.withDoc(file, password) { d ->
             val out = ArrayList<ReadBlock>()
             val n = d.numberOfPages
             imageDir?.mkdirs()
+            class Sheet(val segs: List<Seg>, val w: Float, val h: Float, val imgs: List<Img>)
+            val sheets = ArrayList<Sheet>()
             for (p in 0 until n) {
                 val segs = ArrayList<Seg>()
                 val colors = IdentityHashMap<TextPosition, Int>()
@@ -135,22 +139,37 @@ object Reflow {
                 val page = d.getPage(p)
                 val pageW = page.cropBox.width
                 val imgs = if (imageDir != null) runCatching { images(page, p, imageDir) }.getOrDefault(emptyList()) else emptyList()
-                val blocks = layout(segs, pageW, p)
-                val merged = placeImages(blocks, imgs, pageW, p)
-                if (merged.isEmpty()) out += ReadBlock(BlockType.NO_TEXT, "", p) else out += merged
+                val turned = page.rotation % 180 != 0
+                sheets += Sheet(segs, pageW, if (turned) page.cropBox.width else page.cropBox.height, imgs)
                 onPage(p + 1, n)
+            }
+            // 1.5.6: page numbers and running lines are not part of the text (only for reading, never for the Word file)
+            val all = if (clean) sheets.flatMapIndexed { p, s -> s.segs.map { p to it } } else emptyList()
+            val gone = java.util.Collections.newSetFromMap(IdentityHashMap<Seg, Boolean>())
+            if (clean) Furniture156.of(all.map { (p, s) -> Furniture156.Bit(p, s.buf.sb.toString(), s.y, sheets[p].h) }).forEach { gone += all[it].second }
+            sheets.forEachIndexed { p, s ->
+                val kept = s.segs.filter { it !in gone }.ifEmpty { s.segs }
+                val merged = placeImages(layout(kept, s.w, p), s.imgs, s.w, p, kept)
+                if (merged.isEmpty()) out += ReadBlock(BlockType.NO_TEXT, "", p) else out += merged
             }
             levels(out)
         }
 
     /** Puts each picture before the first text block that starts below it. */
-    private fun placeImages(blocks: List<ReadBlock>, imgs: List<Img>, pageW: Float, page: Int): List<ReadBlock> {
+    private fun placeImages(blocks: List<ReadBlock>, imgs: List<Img>, pageW: Float, page: Int, segs: List<Seg>): List<ReadBlock> {
         if (imgs.isEmpty()) return blocks
         val res = ArrayList(blocks)
         // 1.5.4: thin leftovers (rules, pieces of frames) are not shown as pictures; slices of one picture stay
         val real = imgs.filter { a -> !Match154.sliver(a.w, a.h, imgs.any { b -> b !== a && b.x0 < a.x0 + a.w && a.x0 < b.x0 + b.w &&
             (kotlin.math.abs(b.y0 + b.h - a.y0) < 2f || kotlin.math.abs(a.y0 + a.h - b.y0) < 2f) }) }
-        for (im in real.sortedByDescending { it.y0 }) {
+        // 1.5.6: from the top down — a picture above another one stays above it
+        for (im in real.sortedBy { it.y0 }) {
+            // a small sign right before the first words of a block stays beside them
+            if (im.h < 40f && im.w < 48f) {
+                val beside = segs.filter { it.y > im.y0 + im.h * .3f && it.y < im.y0 + im.h * 1.35f && it.x0 >= im.x0 + im.w - 3f && it.x0 - im.x0 - im.w < 28f }.minByOrNull { it.x0 }
+                val k = if (beside == null) -1 else res.indexOfFirst { it.type != BlockType.IMAGE && it.type != BlockType.TOC_ENTRY && it.icon == null && abs(it.y - beside.y) < 2f && it.text.startsWith(beside.buf.sb.toString().trim().take(12)) }
+                if (k >= 0) { res[k] = res[k].copy(icon = im.file); continue }
+            }
             val b = ReadBlock(BlockType.IMAGE, "", page, y = im.y0, image = im.file,
                 widthFrac = (im.w / pageW).coerceIn(0.05f, 1f), aspect = (im.w / im.h).coerceIn(0.05f, 20f))
             val at = res.indexOfFirst { it.type != BlockType.IMAGE && it.y > im.y0 + 2f }
@@ -189,9 +208,9 @@ object Reflow {
                             if (found.size >= 40) return
                             val x0 = m.translateX - box.lowerLeftX
                             val yTop = box.upperRightY - (m.translateY + h)
-                            val f = File(dir, "p${pageIndex}_${found.size}.png")
+                            val f = File(dir, "q${pageIndex}_${found.size}.png")
                             val ok = f.exists() || runCatching {
-                                val bmp = xo.image ?: return@runCatching false
+                                val bmp = io.github.karlagathon.signumpdf.pdf.Pictures156.bitmap(xo) ?: return@runCatching false
                                 val k = min(1f, 1400f / max(bmp.width, bmp.height))
                                 val scaled = if (k < 1f) android.graphics.Bitmap.createScaledBitmap(bmp, (bmp.width * k).toInt().coerceAtLeast(1), (bmp.height * k).toInt().coerceAtLeast(1), true) else bmp
                                 f.outputStream().use { o -> scaled.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, o) }

@@ -123,7 +123,7 @@ internal fun BoxScope.LeftDock144(st: WsState, editing: Boolean, openSymbolPanel
     // 1.5.1 (owner 21.12.2026): the left tools belong to editing only, and only those tied to what is selected or
     // being made appear — one under the other, never on top of each other; reading keeps the left side empty
     val textOn = editing && (sel?.kind == OverlayKind.TEXT || st.dock144 == "text" || st.newTextDraft != null ||
-        st.nativeEdit != null || st.inlineEdit != null)
+        st.inlineEdit != null) && st.nativeEdit == null
     val shapesOn = editing && ((sel != null && sel.kind != OverlayKind.TEXT) || st.dock144 == "shapes" || st.dock144 == "object")
     val moveOn = editing && movable144(st)
     if (textOn || shapesOn || moveOn) Column(Modifier.align(Alignment.CenterStart).padding(start = 4.dp).testTag("dock144"),

@@ -52,7 +52,7 @@ object PdfToOffice {
                                 val bytes: ByteArray; val ext: String
                                 if (jpeg) { bytes = x.cosObject.createRawInputStream().use { it.readBytes() }; ext = "jpeg" }
                                 else {
-                                    val bmp = runCatching { x.image }.getOrNull() ?: continue
+                                    val bmp = runCatching { io.github.karlagathon.signumpdf.pdf.Pictures156.bitmap(x) }.getOrNull() ?: continue
                                     val bo = ByteArrayOutputStream(); bmp.compress(Bitmap.CompressFormat.PNG, 100, bo); bytes = bo.toByteArray(); ext = "png"
                                 }
                                 // display size: scale pixel size to fit the text width (6 in), keep aspect

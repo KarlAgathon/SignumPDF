@@ -200,7 +200,8 @@ internal fun BoxScope.FloatingPalette(st: WsState, actions: DocActions, hooks: P
     var hostOrigin by remember { mutableStateOf(Offset.Zero) }
     var hostSize by remember { mutableStateOf(IntSize.Zero) }
     Box(Modifier.fillMaxSize().onGloballyPositioned { hostOrigin = it.positionInRoot(); hostSize = it.size })
-    if (kind == null || hostSize == IntSize.Zero) return
+    // 1.5.6: text of the PDF has its own bar above the keyboard (TextBar156)
+    if (kind == null || kind == PaletteKind.TEXT_EDIT || hostSize == IntSize.Zero) return
     // 1.4.4 (owner's package): no menu opens by itself — it opens from the left dock's TEXT control only
     if (st.dock144 != "text" && st.dock144 != "object") return
     val density = LocalDensity.current
@@ -292,7 +293,7 @@ internal fun BoxScope.FloatingPalette(st: WsState, actions: DocActions, hooks: P
           androidx.compose.runtime.CompositionLocalProvider(LocalEnd provides endSlot) {
             when (kind) {
                 PaletteKind.TEXT_SELECTION -> SelectionPalette(st, actions, hooks)
-                PaletteKind.TEXT_EDIT -> NativeTextPalette(st, actions)
+                PaletteKind.TEXT_EDIT -> Unit
                 PaletteKind.NEW_TEXT -> NewTextPalette(st, hooks)
                 PaletteKind.INLINE_TEXT -> InlinePalette(st, actions)
                 PaletteKind.OBJECT -> ObjectPalette(st, actions, hooks)
@@ -410,7 +411,7 @@ private fun CompactIcon(icon: ImageVector, label: String, active: Boolean = fals
 
 /** beta.23: fonts right in the palette, each shown in itself (no dropdown over the page) */
 @Composable
-private fun FontList(selected: String?, allowOriginal: Boolean, onPick: (String?) -> Unit) {
+internal fun FontList(selected: String?, allowOriginal: Boolean, onPick: (String?) -> Unit) {
     val c = LocalSignum.current
     val ctx = androidx.compose.ui.platform.LocalContext.current
     Column(Modifier.fillMaxWidth().heightIn(max = 260.dp).verticalScroll(rememberScrollState())) {
@@ -559,49 +560,11 @@ private fun SelectionPalette(st: WsState, actions: DocActions, hooks: PaletteHoo
 
 // ---------------------------------------------------------------- text of the PDF being edited (02, 03 of the map)
 
-@Composable
-private fun NativeTextPalette(st: WsState, actions: DocActions) {
-    val e = st.nativeEdit ?: return
-    val c = LocalSignum.current
-    val changed = e.text != e.original || e.family != null
-    if (st.paletteSub == "colour") {
-        ColourChoices(e.color ?: 0xFF000000.toInt()) { st.nativeEdit = e.copy(color = it); st.paletteSub = null }
-        return
-    }
-    if (e.canStyle) {
-        // redesign 1.4.4 / 1.6 (toolbar C, agreed 13.12.2026): Font ▾ · size · colour "A" · B / I — always visible.
-        // The document's own font cannot be restyled, so the first style change switches to the user's last font
-        // (shown in the font chip; "Original" in the list brings the document font back).
-        val original = e.family == null
-        val size = e.size ?: e.baseSize ?: 12f
-        fun custom(): NativeTextEdit = customFont153(e)
-        if (st.paletteSub == "fonts") {
-            FontList(e.family, allowOriginal = true) { f ->
-                st.paletteSub = null
-                st.nativeEdit = if (f == null) e.copy(family = null, size = null, color = null, bold = false, italic = false) else custom().copy(family = f)
-            }
-            return
-        }
-        // beta.23 (owner: "too many taps, too much space"): everything in ONE row — font, − pt +, colour, B, I
-        TextFormatRow(
-            fontLabel = if (original) stringResource(R.string.te_font_original) else io.github.karlagathon.signumpdf.pdf.DocumentFonts.family(e.family!!).name,
-            fontId = e.family, size = size, color = e.color ?: 0xFF000000.toInt(), bold = !original && e.bold, italic = !original && e.italic, underline = null,
-            onFont = { st.paletteSub = "fonts" },
-            onSize = { d -> val n = custom(); st.nativeEdit = n.copy(size = (size + d).coerceIn(4f, 200f)) },
-            onColour = { st.nativeEdit = custom(); st.paletteSub = "colour" },
-            onBold = { val n = custom(); st.nativeEdit = n.copy(bold = !n.bold) },
-            onItalic = { val n = custom(); st.nativeEdit = n.copy(italic = !n.italic) },
-            onUnderline = null, extraFirst = { SelectAllAction147() })
-    } else Text(stringResource(R.string.native_style_limited), color = c.muted, style = MaterialTheme.typography.bodySmall,
-        modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp))
-    if (!e.canStyle) Actions { SelectAllAction147() }
-    EndButtons(done = changed, onCancel = { actions.cancelNativeEdit() }, onDone = { actions.saveNativeEdit() })
-}
 
 /** the document's own font cannot be restyled: the first change of colour or style takes the user's last font */
 internal fun customFont153(e: NativeTextEdit): NativeTextEdit = if (e.family != null) e else {
     val last = NewTextStyle.remembered(io.github.karlagathon.signumpdf.pdf.DocumentFonts.DEFAULT_ID)
-    e.copy(family = last.familyId, bold = last.bold, italic = last.italic, color = NewTextStyle.decode(Prefs.lastTextStyle)?.color)
+    e.copy(family = last.familyId, bold = e.bold, italic = e.italic)
 }
 
 @Composable

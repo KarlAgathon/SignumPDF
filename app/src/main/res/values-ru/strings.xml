@@ -2505,4 +2505,9 @@
     <string name="d154_aloud">Вслух</string>
     <string name="d154_mark">Отметить</string>
     <string name="d155_of">%1$d из %2$d</string>
+    <string name="d156_places">Мест: %1$d</string>
+    <string name="d156_reading_now">Сейчас вы читаете</string>
+    <string name="d156_no_room">Новый текст не помещается в этой строке. Выберите меньший размер или более узкий шрифт.</string>
+    <string name="d156_scan_text">Этот текст — часть изображения. Слова можно изменить, но не цвет и не шрифт.</string>
+    <string name="d156_keyboard">Клавиатура</string>
 </resources>

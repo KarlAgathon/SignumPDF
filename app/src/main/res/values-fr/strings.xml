@@ -2503,4 +2503,9 @@
     <string name="d154_aloud">À voix haute</string>
     <string name="d154_mark">Annoter</string>
     <string name="d155_of">%1$d sur %2$d</string>
+    <string name="d156_places">Endroits : %1$d</string>
+    <string name="d156_reading_now">Vous lisez</string>
+    <string name="d156_no_room">Le nouveau texte ne tient pas sur cette ligne. Choisissez une taille plus petite ou une police plus étroite.</string>
+    <string name="d156_scan_text">Ce texte fait partie d’une image. Ses mots peuvent être modifiés, mais pas sa couleur ni sa police.</string>
+    <string name="d156_keyboard">Clavier</string>
 </resources>

@@ -37,7 +37,7 @@ object ImageExport {
         val out = ArrayList<Found>()
         walk(d) { page, img ->
             val thumb = runCatching {
-                val full = img.image
+                val full = Pictures156.bitmap(img)
                 val k = thumbSide.toFloat() / maxOf(full.width, full.height)
                 if (k < 1f) Bitmap.createScaledBitmap(full, (full.width * k).toInt().coerceAtLeast(1), (full.height * k).toInt().coerceAtLeast(1), true)
                     .also { if (it !== full) full.recycle() } else full
@@ -54,7 +54,7 @@ object ImageExport {
         walk(d) { page, img ->
             val number = index++
             if (number !in numbers) return@walk
-            val bmp = runCatching { img.image }.getOrNull() ?: return@walk
+            val bmp = runCatching { Pictures156.bitmap(img) }.getOrNull() ?: return@walk
             try {
                 sink("page${page + 1}_image${number + 1}.png")?.use { if (bmp.compress(Bitmap.CompressFormat.PNG, 100, it)) n++ }
             } finally { bmp.recycle() }

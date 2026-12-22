@@ -419,7 +419,7 @@ internal fun WorkspaceBottomBar(st: WsState, actions: DocActions, listState: Laz
                     when (st.mode) {
                         WsMode.VIEW -> {
                             // file does not allow changes
-                            ToolButton(Icons.Outlined.Search, stringResource(R.string.search), { st.dialog = Dlg.Search })
+                            ToolButton(Icons.Outlined.Search, stringResource(R.string.search), { st.search156.start(s.lastPage) })
                             ToolButton(Icons.AutoMirrored.Outlined.MenuBook, stringResource(R.string.t_smart_read), { App.go(Screen.SmartRead(s.id)) })
                             ToolButton(Icons.Outlined.Print, stringResource(R.string.t_print), { actions.print() })
                             more()
@@ -504,7 +504,7 @@ internal fun EditTools(st: WsState, actions: DocActions, listState: LazyListStat
                     BarItem.DATE -> ToolButton(Icons.Outlined.Event, stringResource(R.string.date_time), { st.dialog = Dlg.DateTime })
                     BarItem.ERASER -> ToolButton(Icons.Outlined.AutoFixNormal, stringResource(R.string.eraser), { st.tool = Tool.ERASER; App.helpTip("tool_eraser", App.str(R.string.eraser_hint)) }, selected = st.tool == Tool.ERASER)
                     BarItem.FORMS -> ToolButton(Icons.Outlined.FactCheck, stringResource(R.string.t_forms), { st.dialog = Dlg.Forms })
-                    BarItem.SEARCH -> ToolButton(Icons.Outlined.Search, stringResource(R.string.search), { st.dialog = Dlg.Search })
+                    BarItem.SEARCH -> ToolButton(Icons.Outlined.Search, stringResource(R.string.search), { st.search156.start(s.lastPage) })
                     BarItem.SMART_READ -> ToolButton(Icons.AutoMirrored.Outlined.MenuBook, stringResource(R.string.t_smart_read), { App.go(Screen.SmartRead(s.id)) })
                     BarItem.PRINT -> ToolButton(Icons.Outlined.Print, stringResource(R.string.t_print), { actions.print() })
                     BarItem.SHARE -> ToolButton(Icons.Outlined.Share, stringResource(R.string.share), { actions.share() })

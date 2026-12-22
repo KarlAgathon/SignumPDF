@@ -2503,4 +2503,9 @@
     <string name="d154_aloud">En voz alta</string>
     <string name="d154_mark">Marcar</string>
     <string name="d155_of">%1$d de %2$d</string>
+    <string name="d156_places">Lugares: %1$d</string>
+    <string name="d156_reading_now">Estás leyendo</string>
+    <string name="d156_no_room">El texto nuevo no cabe en esta línea. Elige un tamaño menor o una fuente más estrecha.</string>
+    <string name="d156_scan_text">Este texto forma parte de una imagen. Puedes cambiar las palabras, pero no el color ni la fuente.</string>
+    <string name="d156_keyboard">Teclado</string>
 </resources>

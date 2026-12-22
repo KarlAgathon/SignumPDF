@@ -2503,4 +2503,9 @@
     <string name="d154_aloud">Naglas</string>
     <string name="d154_mark">Označi</string>
     <string name="d155_of">%1$d od %2$d</string>
+    <string name="d156_places">Mjesta: %1$d</string>
+    <string name="d156_reading_now">Sada čitaš</string>
+    <string name="d156_no_room">Novi tekst ne stane u ovaj redak. Odaberi manju veličinu ili uži font.</string>
+    <string name="d156_scan_text">Ovaj tekst je dio slike. Riječi se mogu promijeniti, ali ne i boja ni font.</string>
+    <string name="d156_keyboard">Tipkovnica</string>
 </resources>

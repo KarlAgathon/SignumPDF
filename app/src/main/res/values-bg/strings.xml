@@ -2501,4 +2501,9 @@
     <string name="d154_aloud">На глас</string>
     <string name="d154_mark">Маркирай</string>
     <string name="d155_of">%1$d от %2$d</string>
+    <string name="d156_places">Места: %1$d</string>
+    <string name="d156_reading_now">Сега четеш</string>
+    <string name="d156_no_room">Новият текст не се побира в този ред. Избери по-малък размер или по-тесен шрифт.</string>
+    <string name="d156_scan_text">Този текст е част от изображение. Думите могат да се променят, но не и цветът или шрифтът.</string>
+    <string name="d156_keyboard">Клавиатура</string>
 </resources>

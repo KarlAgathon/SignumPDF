@@ -174,7 +174,7 @@ internal fun BoxScope.MarkLayer154(st: WsState, actions: DocActions, onEdit: () 
     MarkBar154(st.markBar154, st.markTool154, extras) { t ->
         when {
             !may -> st.dialog = Dlg.Restricted
-            ts != null -> { st.markTool154 = t; if (t == MarkTool154.NOTE) st.dialog = Dlg.Comment(ts) else actions.markSelection(ts, t.type, null) }
+            ts != null -> { st.markTool154 = t; if (t == MarkTool154.NOTE) st.dialog = Dlg.Comment(ts) else actions.markSelection(ts, t.type, null, io.github.karlagathon.signumpdf.ui.components.MarkStyles156.of(t.type)) }
             else -> st.markTool154 = if (st.markTool154 == t) null else t
         }
     }

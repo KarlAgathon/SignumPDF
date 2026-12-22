@@ -2501,4 +2501,9 @@
     <string name="d154_aloud">Vorlesen</string>
     <string name="d154_mark">Markieren</string>
     <string name="d155_of">%1$d von %2$d</string>
+    <string name="d156_places">%1$d Stellen</string>
+    <string name="d156_reading_now">Du liest gerade</string>
+    <string name="d156_no_room">Der neue Text passt nicht in diese Zeile. Wähle eine kleinere Größe oder eine schmalere Schrift.</string>
+    <string name="d156_scan_text">Dieser Text gehört zu einem Bild. Die Wörter lassen sich ändern, Farbe und Schrift nicht.</string>
+    <string name="d156_keyboard">Tastatur</string>
 </resources>

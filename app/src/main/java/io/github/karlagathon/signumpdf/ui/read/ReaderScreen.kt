@@ -83,6 +83,22 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.displayCutout
+import androidx.compose.foundation.layout.only
+import androidx.compose.material.icons.automirrored.outlined.List
+import androidx.compose.material.icons.automirrored.outlined.VolumeUp
+import androidx.compose.material.icons.outlined.BorderColor
+import androidx.compose.material.icons.outlined.DarkMode
+import androidx.compose.material.icons.outlined.FormatSize
+import androidx.compose.material.icons.outlined.LightMode
+import androidx.compose.material.icons.outlined.Pageview
+import androidx.compose.material.icons.outlined.Search
+import io.github.karlagathon.signumpdf.ui.components.Search156
+import io.github.karlagathon.signumpdf.ui.components.SearchBar156
+import io.github.karlagathon.signumpdf.ui.components.SearchSheet156
+import kotlinx.coroutines.flow.first
 import io.github.karlagathon.signumpdf.R
 import io.github.karlagathon.signumpdf.data.Prefs
 import io.github.karlagathon.signumpdf.data.Sessions
@@ -205,13 +221,21 @@ fun ReaderScreen(sessionId: String) {
     var zoom by rememberSaveable { mutableStateOf(1f) }
     var tone by rememberSaveable { mutableStateOf(ReaderPrefs.tone()) }
     var light by rememberSaveable { mutableStateOf(ReaderPrefs.brightness()) }
-    var bars by rememberSaveable { mutableStateOf(true) }
+    // 1.5.6 (owner 22.12.2026, mockup "Čitanje koraci"): only the page and three small dots; the dots open the row of round icons
+    var dots by rememberSaveable { mutableStateOf(true) }
+    var options by remember { mutableStateOf(false) }
+    var contents by remember { mutableStateOf(false) }
+    var notes by remember { mutableStateOf(false) }
+    val find = remember { Search156() }
     var panel by rememberSaveable { mutableStateOf(false) }
-    var page by rememberSaveable { mutableStateOf(Prefs.pagePosition(key).coerceIn(0, count - 1)) }
+    var page by rememberSaveable { mutableStateOf((if (s.sourceUri == null) s.lastPage else Prefs.pagePosition(key)).coerceIn(0, count - 1)) }
     fun keepPage(p: Int) { page = p; s.lastPage = p; Prefs.setPagePosition(key, p); Prefs.setPageCount151(key, count) }
     var jump151 by remember { mutableStateOf<Int?>(null) }
     var goto151 by remember { mutableStateOf(false) }
-    BackHandler { if (panel) panel = false else App.back() }
+    fun leave(action: io.github.karlagathon.signumpdf.ui.StartAction) { s.lastPage = page; Prefs.setPagePosition(key, page); leaveTo151(s.id, action) }
+    BackHandler {
+        when { find.list -> find.list = false; find.open -> find.close(); options -> options = false; panel -> panel = false; else -> App.back() }
+    }
 
     // The fold follows the gesture directly. Pager settling still obeys Android animation settings.
     val reduceMotion = rememberReducedMotion(panel)
@@ -223,16 +247,15 @@ fun ReaderScreen(sessionId: String) {
         val before = window?.attributes?.screenBrightness ?: android.view.WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_NONE
         onDispose { window?.let { w -> w.attributes = w.attributes.apply { screenBrightness = before } } }
     }
-    // 1.2.6 R02: true full screen while the bars are hidden (status and navigation bars too); back on exit
-    LaunchedEffect(window, bars) {
-        window?.let { w ->
-            val ctl = androidx.core.view.WindowCompat.getInsetsController(w, w.decorView)
-            ctl.systemBarsBehavior = androidx.core.view.WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
-            if (bars) ctl.show(androidx.core.view.WindowInsetsCompat.Type.systemBars()) else ctl.hide(androidx.core.view.WindowInsetsCompat.Type.systemBars())
-        }
-    }
+    // the whole screen while reading: no clock, battery or phone buttons (a swipe from the edge shows them)
     androidx.compose.runtime.DisposableEffect(window) {
-        onDispose { window?.let { w -> androidx.core.view.WindowCompat.getInsetsController(w, w.decorView).show(androidx.core.view.WindowInsetsCompat.Type.systemBars()) } }
+        val ctl = window?.let { androidx.core.view.WindowCompat.getInsetsController(it, it.decorView) }
+        ctl?.systemBarsBehavior = androidx.core.view.WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+        ctl?.hide(androidx.core.view.WindowInsetsCompat.Type.systemBars())
+        val before = window?.attributes?.let { if (android.os.Build.VERSION.SDK_INT >= 28) it.layoutInDisplayCutoutMode else 0 } ?: 0
+        fun edge(mode: Int) { if (android.os.Build.VERSION.SDK_INT >= 28) window?.let { w -> w.attributes = w.attributes.also { it.layoutInDisplayCutoutMode = mode } } }
+        edge(android.view.WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES)
+        onDispose { edge(before); ctl?.show(androidx.core.view.WindowInsetsCompat.Type.systemBars()) }
     }
     LaunchedEffect(window, light) {
         window?.let { w -> w.attributes = w.attributes.apply {
@@ -241,14 +264,10 @@ fun ReaderScreen(sessionId: String) {
     val paper = when (tone) { ReaderTone.ORIGINAL -> Color(0xFF2A2A2A); ReaderTone.SEPIA -> Color(0xFF3B3226); ReaderTone.NIGHT -> Color.Black }
 
     val density = LocalDensity.current
-    Column(Modifier.fillMaxSize().background(paper).windowInsetsPadding(WindowInsets.safeDrawing).testTag("reader")) {
-        if (bars) SignumTopBar(s.name, onBack = { App.back() }) {
-            IconButton(onClick = { panel = !panel }, modifier = Modifier.testTag("reader_settings")) {
-                Icon(Icons.Outlined.AutoStories, stringResource(R.string.reader_settings), tint = if (panel) c.accent else c.text)
-            }
-        }
+    val cutTop = WindowInsets.displayCutout.asPaddingValues().calculateTopPadding()
+    Box(Modifier.fillMaxSize().background(paper).testTag("reader")) {
         // 1.5.0 (owner 21.12.2026, mockup "Izgled čitanja"): the layout panel is a bottom sheet with drawn cards
-        if (bars && panel) androidx.compose.ui.window.Dialog({ panel = false },
+        if (panel) androidx.compose.ui.window.Dialog({ panel = false },
             androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
             Box(Modifier.fillMaxSize().background(Color(0x40000000)).clickable(
                 interactionSource = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }, indication = null) { panel = false }) {
@@ -258,7 +277,8 @@ fun ReaderScreen(sessionId: String) {
                     onHide = { panel = false }, modifier = Modifier.align(Alignment.BottomCenter))
             }
         }
-        BoxWithConstraints(Modifier.weight(1f).fillMaxWidth().clipToBounds()) {
+        // the paper goes up to the camera; pages that stand still keep away from it
+        BoxWithConstraints(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.displayCutout.only(WindowInsetsSides.Horizontal)).padding(top = if (layout == ReaderLayout.VERTICAL) 0.dp else cutTop).clipToBounds()) {
             // 1.2.6 R01: pinch zoom (fit … 4x) and pan in every layout; while zoomed, one finger pans and pages do not
             // turn; double tap = fit / 2.5x. The zoom is reset when the page or the layout changes.
             var panRelative by rememberSaveable { mutableStateOf(listOf(0f, 0f)) }
@@ -290,7 +310,7 @@ fun ReaderScreen(sessionId: String) {
                 }
                 .pointerInput(Unit) {
                     detectTapGestures(
-                        onTap = { bars = !bars; if (!bars) panel = false },
+                        onTap = { if (options) options = false else dots = !dots },
                         // 1.5.1 (owner 21.12.2026, "pametni zum"): double tap zooms the half (column) that was tapped to the
                         // full width; a double tap on the other half moves to that column, on the same half returns to fit
                         onDoubleTap = { at ->
@@ -331,7 +351,18 @@ fun ReaderScreen(sessionId: String) {
                     }
                     LaunchedEffect(list) { snapshotFlow { list.firstVisibleItemIndex }.collect { keepPage(it) } }
                     LaunchedEffect(jump151) { jump151?.let { list.scrollToItem(it.coerceIn(0, count - 1)); jump151 = null } }
-                    LazyColumn(Modifier.fillMaxSize().then(zoomLayer), state = list, contentPadding = PaddingValues(if (scale == ReaderScale.MARGINLESS) 10.dp else 8.dp),
+                    // a found place stands in the upper third of the screen
+                    LaunchedEffect(find.jump) {
+                        val h = find.current ?: return@LaunchedEffect
+                        if (find.jump == 0) return@LaunchedEffect
+                        list.scrollToItem(h.page.coerceIn(0, count - 1))
+                        val box = kotlinx.coroutines.withTimeoutOrNull(6000) { snapshotFlow { find.place(h) }.first { it != null } } ?: return@LaunchedEffect
+                        val g = s.geoms.getOrNull(h.page) ?: return@LaunchedEffect
+                        repeat(2) { androidx.compose.runtime.withFrameNanos { } }
+                        val size = list.layoutInfo.visibleItemsInfo.firstOrNull { it.index == h.page }?.size ?: return@LaunchedEffect
+                        list.scrollToItem(h.page, ((box.top + box.bottom) / 2 / g.height.coerceAtLeast(1f) * size - boxH * .33f).toInt().coerceAtLeast(0))
+                    }
+                    LazyColumn(Modifier.fillMaxSize().then(zoomLayer), state = list, contentPadding = (if (scale == ReaderScale.MARGINLESS) 10.dp else 8.dp).let { PaddingValues(start = it, end = it, top = it + cutTop, bottom = it) },
                         verticalArrangement = Arrangement.spacedBy(8.dp), horizontalAlignment = Alignment.CenterHorizontally,
                         userScrollEnabled = zoom <= 1.01f) {
                         itemsIndexed(s.geoms) { i, g ->
@@ -341,7 +372,7 @@ fun ReaderScreen(sessionId: String) {
                             val aspect = ((g.width * cw) / (g.height * ch).coerceAtLeast(1f)).coerceAtLeast(.01f)
                             val width = readerPageWidth(viewportW, viewportH, aspect, scale)
                             if (width > 0f) ReaderPage(renderer, i, g,
-                                Modifier.width(with(density) { width.toDp() }).aspectRatio(aspect), filter, sharp, crop = crop)
+                                Modifier.width(with(density) { width.toDp() }).aspectRatio(aspect), filter, sharp, crop = crop, marks = find.marks(i))
                         }
                     }
                 }
@@ -351,6 +382,7 @@ fun ReaderScreen(sessionId: String) {
                         rememberPagerState(page / per) { (count + per - 1) / per }
                     }
                     LaunchedEffect(jump151) { jump151?.let { pager.scrollToPage((it.coerceIn(0, count - 1)) / per); jump151 = null } }
+                    LaunchedEffect(find.jump) { if (find.jump > 0) find.current?.let { pager.scrollToPage(it.page.coerceIn(0, count - 1) / per) } }
                     LaunchedEffect(pager, per, layout) {
                         snapshotFlow { if (layout == ReaderLayout.FLIP) pager.settledPage else pager.currentPage }
                             .collect { keepPage((it * per).coerceAtMost(count - 1)) }
@@ -389,7 +421,7 @@ fun ReaderScreen(sessionId: String) {
                             val dens = LocalDensity.current
                             geoms.forEachIndexed { k, (i, g) ->
                                 ReaderPage(renderer, i, g, Modifier.size(with(dens) { (hPx * aspects[k]).toDp() }, with(dens) { hPx.toDp() }), filter, sharp, fold,
-                                    crop = if (fold == 0f) crops[k] else null)
+                                    crop = crops[k], marks = if (fold == 0f) find.marks(i) else emptyList())
                             }
                         }
                     }
@@ -398,22 +430,39 @@ fun ReaderScreen(sessionId: String) {
             }
             // 1.2.6 R03: real screen brightness for this window only (no system permission); restored when leaving
         }
-        // 1.5.1 (owner 21.12.2026, mockup "Položeno meni"): a tap on the page shows the reading menu — page slider and
-        // big tiles in one row that scrolls left / right; another tap hides everything again
-        var outline151 by remember(s.current.rev) { mutableStateOf(emptyList<io.github.karlagathon.signumpdf.pdf.OutlineEntry>()) }
+        var outline by remember(s.current.rev) { mutableStateOf(emptyList<io.github.karlagathon.signumpdf.ui.components.Chapter156>()) }
         LaunchedEffect(s.current.rev) {
-            outline151 = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
-                runCatching { io.github.karlagathon.signumpdf.pdf.PdfTools.outline(s.current.rev) }.getOrDefault(emptyList())
+            outline = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                runCatching { io.github.karlagathon.signumpdf.ui.components.Chapters156.of(io.github.karlagathon.signumpdf.pdf.PdfTools.outline(s.current.rev)) }.getOrDefault(emptyList())
             }
         }
-        if (bars) ReaderMenu151(page, count, tone == ReaderTone.NIGHT,
-            chapterOf = { chapterAt151(outline151, it) },
-            thumb = { i, m -> s.geoms.getOrNull(i)?.let { g -> ReaderPage(renderer, i, g, m.aspectRatio((g.width / g.height.coerceAtLeast(1f)).coerceIn(.3f, 3f)), null) } },
-            onNotes = { App.back(); App.pendingNotes151 = s.id },
-            onPage = { jump151 = it }, onGoTo = { goto151 = true }, onLook = { panel = true },
-            onAloud = { App.go(io.github.karlagathon.signumpdf.ui.Screen.SmartRead(s.id, autoPlay = true)) },
-            onSmart = { App.go(io.github.karlagathon.signumpdf.ui.Screen.SmartRead(s.id)) },
-            onNight = { tone = if (tone == ReaderTone.NIGHT) ReaderTone.ORIGINAL else ReaderTone.NIGHT; ReaderPrefs.setTone(tone) })
+        val added = remember(s.current) { s.current.overlays.filter { it.kind == io.github.karlagathon.signumpdf.pdf.OverlayKind.TEXT && it.text.isNotBlank() }.map {
+            io.github.karlagathon.signumpdf.pdf.Extra156(it.page, it.text, io.github.karlagathon.signumpdf.pdf.RectF2(it.cx - it.w / 2, it.cy - it.h / 2, it.cx + it.w / 2, it.cy + it.h / 2), io.github.karlagathon.signumpdf.pdf.SearchSource.ADDED_TEXT) } }
+        if (find.open) {
+            find.Work(s.current.rev, count, added) { page..minOf(count - 1, page + 2) }
+            SearchBar156(find.query, find.at, if (find.query.isBlank()) null else find.hits.size, { find.query = it }, { find.step(it) }, { find.list = true }) { find.close() }
+            if (find.list) SearchSheet156(find.query, find.hits, find.at, find.options, { find.options = it }, onPick = { find.pick(it); find.list = false }, onDismiss = { find.list = false })
+        }
+        if (dots && !options && !panel) Box(Modifier.align(Alignment.BottomEnd).windowInsetsPadding(WindowInsets.displayCutout).padding(end = 10.dp, bottom = 12.dp)) {
+            Dots154(if (count <= 1) 1f else (page + 1f) / count, { options = true }) }
+        if (options) {
+            fun opt(key: String, icon: androidx.compose.ui.graphics.vector.ImageVector, label: String, run: () -> Unit) = Option154(key, icon, label) { options = false; run() }
+            OptionsRow154(listOf(
+                opt("goto", Icons.Outlined.Pageview, stringResource(R.string.d154_goto)) { goto151 = true },
+                opt("contents", Icons.AutoMirrored.Outlined.List, stringResource(R.string.d154_contents)) { contents = true },
+                opt("notes", io.github.karlagathon.signumpdf.ui.components.Icons153.Note, stringResource(R.string.d153_fan_notes)) { notes = true },
+                opt("search", Icons.Outlined.Search, stringResource(R.string.search)) { find.start(page) },
+                opt("aloud", Icons.AutoMirrored.Outlined.VolumeUp, stringResource(R.string.d154_aloud)) { s.lastPage = page; App.go(io.github.karlagathon.signumpdf.ui.Screen.SmartRead(s.id, autoPlay = true)) },
+                opt("look", Icons.Outlined.FormatSize, stringResource(R.string.sr_look)) { panel = true },
+                opt("smart", Icons.Outlined.AutoStories, stringResource(R.string.t_smart_read)) { s.lastPage = page; App.go(io.github.karlagathon.signumpdf.ui.Screen.SmartRead(s.id)) },
+                opt("night", if (tone == ReaderTone.NIGHT) Icons.Outlined.LightMode else Icons.Outlined.DarkMode, stringResource(if (tone == ReaderTone.NIGHT) R.string.reader_original else R.string.reader_night)) {
+                    tone = if (tone == ReaderTone.NIGHT) ReaderTone.ORIGINAL else ReaderTone.NIGHT; ReaderPrefs.setTone(tone) },
+                opt("mark", Icons.Outlined.BorderColor, stringResource(R.string.d154_mark)) { leave(io.github.karlagathon.signumpdf.ui.StartAction.MARK) },
+                opt("edit", io.github.karlagathon.signumpdf.ui.components.Icons153.Pen, stringResource(R.string.document_edit)) { leave(io.github.karlagathon.signumpdf.ui.StartAction.EDIT) })) { options = false }
+        }
+        if (contents) io.github.karlagathon.signumpdf.ui.components.ContentsSheet156(outline, page, count, onPage = { jump151 = it }, onChapter = { contents = false; jump151 = it.page },
+            onSearch = { contents = false; find.start(page) }) { contents = false }
+        if (notes) io.github.karlagathon.signumpdf.ui.workspace.NotesSheet154(s, { notes = false }, onAdd = { notes = false; leave(io.github.karlagathon.signumpdf.ui.StartAction.MARK) }, onPick = { n -> notes = false; jump151 = n.page })
         if (goto151) io.github.karlagathon.signumpdf.ui.workspace.GoToSheet150(page + 1, count, thumb = { i, m ->
             s.geoms.getOrNull(i)?.let { g -> ReaderPage(renderer, i, g, m.aspectRatio((g.width / g.height.coerceAtLeast(1f)).coerceIn(.3f, 3f)), null) }
         }, onGo = { p -> s.sourceUri?.let { u -> io.github.karlagathon.signumpdf.data.Prefs.setLastRead152(u.toString(), page + 1) }; goto151 = false; jump151 = p - 1 },
@@ -425,7 +474,7 @@ fun ReaderScreen(sessionId: String) {
 }
 
 @Composable
-private fun rememberReducedMotion(panel: Boolean): Boolean {
+internal fun rememberReducedMotion(panel: Boolean): Boolean {
     val resolver = LocalContext.current.contentResolver
     val setting = android.provider.Settings.Global.ANIMATOR_DURATION_SCALE
     fun reduced(): Boolean {
@@ -445,7 +494,8 @@ private fun rememberReducedMotion(panel: Boolean): Boolean {
 }
 
 @Composable
-private fun ReaderPage(renderer: io.github.karlagathon.signumpdf.pdf.PageRenderer?, index: Int, geom: PageGeom, modifier: Modifier, filter: ColorFilter?, sharp: Float = 1f, fold: Float = 0f, crop: FloatArray? = null) {
+private fun ReaderPage(renderer: io.github.karlagathon.signumpdf.pdf.PageRenderer?, index: Int, geom: PageGeom, modifier: Modifier, filter: ColorFilter?, sharp: Float = 1f, fold: Float = 0f, crop: FloatArray? = null,
+                       marks: List<Pair<io.github.karlagathon.signumpdf.pdf.RectF2, Boolean>> = emptyList()) {
     BoxWithConstraints(if (fold == 0f) modifier.background(Color.White) else modifier) {
         // bounded: at most ~3000 px wide even when zoomed (memory); with "Bez margina" the whole page is rendered
         // wider so the printed part fills the box
@@ -473,31 +523,24 @@ private fun ReaderPage(renderer: io.github.karlagathon.signumpdf.pdf.PageRendere
                     android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG or android.graphics.Paint.FILTER_BITMAP_FLAG)
                         .apply { colorFilter = filter?.asAndroidColorFilter() }
                 }
-                androidx.compose.foundation.Canvas(Modifier.fillMaxSize()) {
-                    val columns = 24
-                    val amount = kotlin.math.abs(fold).coerceIn(0f, 1f)
-                    val fromLeft = fold > 0
-                    val foldWidth = (.28f + .72f * amount)
-                    val sheetWidth = (1f - amount).coerceAtLeast(.001f)
-                    val vertices = FloatArray((columns + 1) * 4)
-                    val shade = IntArray((columns + 1) * 2)
-                    for (row in 0..1) for (col in 0..columns) {
-                        val fraction = col.toFloat() / columns
-                        val u = if (fromLeft) fraction else 1 - fraction
-                        val bend = ((u - (1 - foldWidth)) / foldWidth).coerceIn(0f, 1f)
-                        val curve = kotlin.math.sin(bend * 1.57f)
-                        val x = u * sheetWidth - .18f * 4 * amount * (1 - amount) * curve * curve
-                        val lift = .055f * 4 * amount * (1 - amount) * curve
-                        val indexInMesh = row * (columns + 1) + col
-                        vertices[indexInMesh * 2] = size.width * if (fromLeft) x else 1 - x
-                        vertices[indexInMesh * 2 + 1] = size.height * if (row == 0) lift else 1 - lift
-                        val light = (255 - 105 * curve * kotlin.math.sin(amount * 3.14f)).roundToInt().coerceIn(0, 255)
-                        shade[indexInMesh] = 0xff000000.toInt() or (light * 0x010101)
-                    }
-                    drawIntoCanvas {
-                        it.nativeCanvas.drawBitmapMesh(bitmap, columns, 1, vertices, 0, shade, 0, paint)
-                    }
-                }
+                // "Bez margina": the sheet shows the same printed part as the page did
+                val part = remember(bitmap, crop) { crop?.let { c -> runCatching {
+                    val x = (c[0] * bitmap.width).roundToInt().coerceIn(0, bitmap.width - 1); val y = (c[1] * bitmap.height).roundToInt().coerceIn(0, bitmap.height - 1)
+                    android.graphics.Bitmap.createBitmap(bitmap, x, y, ((c[2] - c[0]) * bitmap.width).roundToInt().coerceIn(1, bitmap.width - x), ((c[3] - c[1]) * bitmap.height).roundToInt().coerceIn(1, bitmap.height - y))
+                }.getOrNull() } ?: bitmap }
+                androidx.compose.foundation.Canvas(Modifier.fillMaxSize().testTag("reader_turning156")) { foldedSheet156(part, fold, paint) }
+            }
+        }
+        // found places: gold = the one that is shown
+        if (marks.isNotEmpty() && fold == 0f) androidx.compose.foundation.Canvas(Modifier.fillMaxSize().testTag("reader_found_$index")) {
+            val l = (crop?.get(0) ?: 0f) * geom.width; val tp = (crop?.get(1) ?: 0f) * geom.height
+            val kx = size.width / (((crop?.get(2) ?: 1f) - (crop?.get(0) ?: 0f)) * geom.width).coerceAtLeast(1f)
+            val ky = size.height / (((crop?.get(3) ?: 1f) - (crop?.get(1) ?: 0f)) * geom.height).coerceAtLeast(1f)
+            marks.forEach { (b, on) ->
+                val at = androidx.compose.ui.geometry.Offset((b.left - l) * kx - 2f, (b.top - tp) * ky - 1f); val sz = androidx.compose.ui.geometry.Size(b.width * kx + 4f, b.height * ky + 2f)
+                val r = androidx.compose.ui.geometry.CornerRadius(3.dp.toPx())
+                drawRoundRect(if (on) Color(0xFFE0A92E).copy(alpha = .55f) else Color(0xFFC7AA72).copy(alpha = .32f), at, sz, r)
+                if (on) drawRoundRect(Color(0xFF7A5A12), at, sz, r, style = androidx.compose.ui.graphics.drawscope.Stroke(1.5.dp.toPx()))
             }
         }
     }
@@ -521,8 +564,8 @@ private fun toneFilter(t: ReaderTone): ColorFilter? = when (t) {
 /** Reading-mode settings: layout per document, colours and brightness for all documents. */
 object ReaderPrefs {
     private val sp get() = App.appCtx.getSharedPreferences("reader", android.content.Context.MODE_PRIVATE)
-    fun layout(doc: String): ReaderLayout = runCatching { ReaderLayout.valueOf(sp.getString("l_" + doc.hashCode(), null) ?: "VERTICAL") }.getOrDefault(ReaderLayout.VERTICAL)
-    fun setLayout(doc: String, l: ReaderLayout) { sp.edit().putString("l_" + doc.hashCode(), l.name).apply() }
+    fun layout(doc: String): ReaderLayout = runCatching { ReaderLayout.valueOf(sp.getString("l_" + doc.hashCode(), null) ?: sp.getString("l_last156", null) ?: "FLIP") }.getOrDefault(ReaderLayout.FLIP)
+    fun setLayout(doc: String, l: ReaderLayout) { sp.edit().putString("l_" + doc.hashCode(), l.name).putString("l_last156", l.name).apply() }
     fun scale(doc: String, landscape: Boolean = false): ReaderScale = runCatching {
         val fallback = if (landscape) "MARGINLESS" else "AUTO"
         ReaderScale.valueOf(sp.getString((if (landscape) "scaleL_" else "scale_") + doc.hashCode(), null) ?: fallback)

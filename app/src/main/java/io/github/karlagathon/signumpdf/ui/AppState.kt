@@ -21,7 +21,7 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
 
 enum class WsMode { VIEW, EDIT, ANNOTATE, SIGN, REDACT }
-enum class StartAction { NONE, SIGN, OCR, FORMS, WATERMARK, CERT_SIGN, VERIFY, STAMP, REPEAT_MONTH, PAGE_NUMBERS, READ_ALOUD, SUMMARY, SAVE_FORMAT, SAVE_COPY, EXPORT, TRANSLATE, EDIT }
+enum class StartAction { NONE, SIGN, OCR, FORMS, WATERMARK, CERT_SIGN, VERIFY, STAMP, REPEAT_MONTH, PAGE_NUMBERS, READ_ALOUD, SUMMARY, SAVE_FORMAT, SAVE_COPY, EXPORT, TRANSLATE, EDIT, MARK }
 enum class ToolKind { MERGE, COMPARE, PROTECT, UNLOCK, COMPRESS, EXTRACT_PAGES, SPLIT, SANITIZE }
 
 sealed interface Screen {
@@ -149,6 +149,7 @@ object App {
             is SecurityException -> str(R.string.info_restricted)
             is io.github.karlagathon.signumpdf.data.ProtectionUnavailable -> str(R.string.protected_rewrite)
             is OutOfMemoryError -> str(R.string.err_memory)
+            is io.github.karlagathon.signumpdf.pdf.NoRoom156 -> str(R.string.d156_no_room)
             is io.github.karlagathon.signumpdf.pdf.UnsupportedEditException -> str(R.string.err_unsupported_edit)
             is io.github.karlagathon.signumpdf.pdf.PdfPasswordException -> str(R.string.err_password)
             is java.io.IOException -> str(R.string.err_io)

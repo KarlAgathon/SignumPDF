@@ -175,6 +175,8 @@ fun PageView(
     choicePick: io.github.karlagathon.signumpdf.pdf.FormWidget? = null,
     /** the field Smart Fill is asking about: gold frame */
     focusField: RectF2? = null,
+    /** 1.5.6: the last pictures of the pages, kept over a change of the document */
+    lastBitmaps: MutableMap<Int, Bitmap>? = null,
     /** 1.3.7 beta: where this page is on screen (root pixels) and its pixels per point — for the floating menu */
     onPlaced: ((Int, androidx.compose.ui.geometry.Offset, Float) -> Unit)? = null,
 ) {
@@ -188,19 +190,21 @@ fun PageView(
     val bucket = ((pxW.coerceAtMost(2600f) / 320f).roundToInt().coerceAtLeast(1) * 320)
     // keep the last valid picture (any resolution) on screen until the sharper one is ready: no white flashes
     // 1.5.4: also when the document was changed (a mark was written): the old picture stays until the new one is drawn
-    val lastBmp = remember(index, geom.width, geom.height) { arrayOfNulls<Bitmap>(1) }
-    var bmp by remember(renderer, index) { mutableStateOf<Bitmap?>(renderer?.cachedClosest(index, bucket) ?: lastBmp[0]) }
+    // (the page is made anew for every change, so the picture is kept outside of it)
+    fun kept() = lastBitmaps?.get(index)?.takeIf { !it.isRecycled && kotlin.math.abs(it.width.toFloat() / it.height - geom.width / geom.height) < .02f }
+    fun keep(b: Bitmap?) { if (b == null) lastBitmaps?.remove(index) else lastBitmaps?.put(index, b) }
+    var bmp by remember(renderer, index) { mutableStateOf<Bitmap?>(renderer?.cachedClosest(index, bucket) ?: kept()) }
     LaunchedEffect(renderer, index, bucket) {
         val r = renderer ?: return@LaunchedEffect
         val h = (bucket * geom.height / geom.width).roundToInt()
-        r.cached(index, bucket)?.let { bmp = it; lastBmp[0] = it; return@LaunchedEffect }
+        r.cached(index, bucket)?.let { bmp = it; keep(it); return@LaunchedEffect }
         // during a pinch the bucket changes many times per second: wait briefly so obsolete renders are
         // cancelled (this effect restarts) instead of queueing behind each other while pages stay blank
         val old = bmp != null && r.cachedClosest(index, bucket) == null
         if (bmp != null && !old) kotlinx.coroutines.delay(140)
         val fresh = r.render(index, bucket, h)
         // a picture of the earlier state never stays when the new one cannot be drawn
-        if (fresh != null) { bmp = fresh; lastBmp[0] = fresh } else if (old) { bmp = null; lastBmp[0] = null }
+        if (fresh != null) { bmp = fresh; keep(fresh) } else if (old) { bmp = null; keep(null) }
     }
     val cbState = rememberUpdatedState(cb)
     val desc = stringResource(R.string.page_n, index + 1)
@@ -293,11 +297,12 @@ fun PageView(
 
         if (searchHighlights.isNotEmpty()) Canvas(Modifier.fillMaxSize().testTag("search_highlight_$index")) {
             for ((box, active) in searchHighlights) {
-                drawRect(
-                    Color(0xFF90CAF9).copy(alpha = if (active) 0.55f else 0.30f),
-                    Offset(box.left * scale, box.top * scale),
-                    androidx.compose.ui.geometry.Size((box.width * scale).coerceAtLeast(0f), (box.height * scale).coerceAtLeast(0f)),
-                )
+                // 1.5.6: gold = the place that is shown, pale = the others
+                val at = Offset(box.left * scale - 2f, box.top * scale - 1f)
+                val sz = androidx.compose.ui.geometry.Size((box.width * scale + 4f).coerceAtLeast(0f), (box.height * scale + 2f).coerceAtLeast(0f))
+                val r = androidx.compose.ui.geometry.CornerRadius(3.dp.toPx())
+                drawRoundRect(if (active) Color(0xFFE0A92E).copy(alpha = .55f) else Color(0xFFC7AA72).copy(alpha = .32f), at, sz, r)
+                if (active) drawRoundRect(Color(0xFF7A5A12), at, sz, r, style = androidx.compose.ui.graphics.drawscope.Stroke(1.5.dp.toPx()))
             }
         }
 

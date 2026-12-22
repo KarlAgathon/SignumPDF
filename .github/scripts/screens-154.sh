@@ -10,7 +10,7 @@ sleep 15; $A logcat -c || true
 timeout 300 adb install -r app/build/outputs/apk/debug/app-debug.apk
 timeout 120 adb install -r app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
 adb logcat -v time > "$OUT/logcat.txt" 2>/dev/null &
-for T in Home155Test#a_startScreen BIG:Home155Test#a_startScreen; do
+for T in Update156Test#a_turningPages Update156Test#b_everyIconSmart Update156Test#c_everyIconReading Update156Test#d_editFromSmartWide Update156Test#e_barColoursAndDots Update156Test#f_searchAndContents Update156Test#g_colourOfPdfText SmartRead154Test#a_readingOptionsAndMarks SmartRead154Test#d_markingInTheDocument; do
   case "$T" in BIG:*) $A shell settings put system font_scale 1.3; T=${T#BIG:};; *) $A shell settings put system font_scale 1.0;; esac
   echo "== $T" | tee -a "$OUT/instrumentation.txt"
   timeout 420 adb shell am instrument -w -e class "io.github.karlagathon.signumpdf.$T" "$DBG.test/androidx.test.runner.AndroidJUnitRunner" > "$OUT/one.txt" 2>&1

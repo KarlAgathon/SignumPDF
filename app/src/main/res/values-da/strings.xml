@@ -2501,4 +2501,9 @@
     <string name="d154_aloud">Højt</string>
     <string name="d154_mark">Markér</string>
     <string name="d155_of">%1$d af %2$d</string>
+    <string name="d156_places">%1$d steder</string>
+    <string name="d156_reading_now">Du læser nu</string>
+    <string name="d156_no_room">Den nye tekst kan ikke være på linjen. Vælg en mindre størrelse eller en smallere skrifttype.</string>
+    <string name="d156_scan_text">Teksten er en del af et billede. Ordene kan ændres, men ikke farven eller skrifttypen.</string>
+    <string name="d156_keyboard">Tastatur</string>
 </resources>

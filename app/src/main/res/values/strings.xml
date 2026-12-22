@@ -2502,4 +2502,9 @@
     <string name="d154_aloud">Aloud</string>
     <string name="d154_mark">Mark</string>
     <string name="d155_of">%1$d of %2$d</string>
+    <string name="d156_places">%1$d places</string>
+    <string name="d156_reading_now">You are reading</string>
+    <string name="d156_no_room">The new text does not fit in this line. Choose a smaller size or a narrower font.</string>
+    <string name="d156_scan_text">This text is part of a picture. Its words can be changed, but not its colour or font.</string>
+    <string name="d156_keyboard">Keyboard</string>
 </resources>

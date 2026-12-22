@@ -261,7 +261,7 @@ fun ActionsSheet(st: WsState, a: DocActions) {
                                     Modifier.weight(1f).testTag("document_print"), enabled = permitted(R.string.t_print), icon = Icons.Outlined.Print)
                                 SButton(stringResource(R.string.export), { act { st.dialog = Dlg.Export } },
                                     Modifier.weight(1f).testTag("document_export"), enabled = permitted(R.string.export), icon = Icons.Outlined.FileDownload)
-                                SButton(stringResource(R.string.search), { act { st.dialog = Dlg.Search } },
+                                SButton(stringResource(R.string.search), { act { st.search156.start(s.lastPage) } },
                                     Modifier.weight(1f).testTag("document_search"), icon = Icons.Outlined.Search)
                             }
                             CategoryRow(Icons.AutoMirrored.Outlined.MenuBook, stringResource(R.string.reader_mode),
@@ -805,13 +805,10 @@ fun WorkspaceDialogs(st: WsState, a: DocActions, list: LazyListState, scope: Cor
             App.toast(App.str(R.string.line_copied))
         }) { Text(d.uri.removePrefix("mailto:"), color = c.text2); Hint(stringResource(R.string.link_warning)) }
 
-        is Dlg.Outline -> SignumDialog(stringResource(R.string.outline), dismiss, dismissLabel = stringResource(R.string.close)) {
-            d.items.forEach { o ->
-                Text(o.title, color = if (o.page >= 0) c.text else c.muted, modifier = Modifier.fillMaxWidth().clickable(enabled = o.page >= 0) {
-                    st.dialog = null; scope.launch { list.animateScrollToItem(o.page) }
-                }.padding(start = (o.level * 14).dp, top = 10.dp, bottom = 10.dp))
-            }
-        }
+        // 1.5.6: the same contents sheet as in Reading and Smart Read
+        is Dlg.Outline -> io.github.karlagathon.signumpdf.ui.components.ContentsSheet156(remember(d) { io.github.karlagathon.signumpdf.ui.components.Chapters156.of(d.items) },
+            list.firstVisibleItemIndex, s.geoms.size, onPage = { p -> scope.launch { list.scrollToItem(p) } }, onChapter = { ch -> st.dialog = null; scope.launch { list.scrollToItem(ch.page) } },
+            onSearch = { st.dialog = null; st.search156.start(list.firstVisibleItemIndex) }, onDismiss = dismiss)
 
         is Dlg.History -> {
             val steps = if (d.redo) s.redoSteps() else s.undoSteps()
@@ -836,9 +833,10 @@ fun WorkspaceDialogs(st: WsState, a: DocActions, list: LazyListState, scope: Cor
         Dlg.Annotations -> NotesSheet153(st, dismiss)
 
         Dlg.Search -> {
-            var q by remember { mutableStateOf("") }
-            var matchCase by remember { mutableStateOf(false) }
-            var wholeWords by remember { mutableStateOf(false) }
+            // opened from the list of places (Replace): the word and its options come along
+            var q by remember { mutableStateOf(st.search156.query) }
+            var matchCase by remember { mutableStateOf(st.search156.options.matchCase) }
+            var wholeWords by remember { mutableStateOf(st.search156.options.wholeWords) }
             var onlyCurrent by remember { mutableStateOf(false) }
             var hits by remember(q, matchCase, wholeWords, onlyCurrent, s.pointer) { mutableStateOf<List<LocatedSearchHit>?>(null) }
             SignumDialog(stringResource(R.string.search), dismiss, stringResource(R.string.search), {
@@ -903,7 +901,6 @@ fun WorkspaceDialogs(st: WsState, a: DocActions, list: LazyListState, scope: Cor
                                         check(s.current === revision && !s.pendingRedaction)
                                         PdfEngine.applyReplacements(source, out, confirmed)
                                     }
-                                    st.searchHits = emptyList()
                                     st.dialog = null
                                 }
                             })
@@ -913,7 +910,7 @@ fun WorkspaceDialogs(st: WsState, a: DocActions, list: LazyListState, scope: Cor
                 hits?.let { h ->
                     Text(stringResource(R.string.hits_n, h.size), color = c.text2, modifier = Modifier.padding(vertical = 6.dp))
                     if (h.isEmpty()) Hint(stringResource(R.string.search_none_hint))
-                    h.take(200).forEachIndexed { index, hit ->
+                    h.take(200).forEach { hit ->
                         val kind = stringResource(when (hit.source) {
                             SearchSource.PAGE_TEXT -> R.string.search_page_text
                             SearchSource.NOTE -> R.string.note
@@ -921,8 +918,6 @@ fun WorkspaceDialogs(st: WsState, a: DocActions, list: LazyListState, scope: Cor
                         })
                         Text(stringResource(R.string.page_n, hit.page + 1) + " · " + kind + " · " + hit.text, color = c.text, maxLines = 2,
                             modifier = Modifier.fillMaxWidth().clickable {
-                                st.searchHits = h
-                                st.searchIndex = index
                                 st.dialog = null
                                 scope.launch { list.animateScrollToItem(hit.page) }
                             }.heightIn(min = 48.dp).padding(vertical = 8.dp))
@@ -1331,7 +1326,7 @@ fun WorkspaceDialogs(st: WsState, a: DocActions, list: LazyListState, scope: Cor
         is Dlg.Comment -> {
             var text by remember(d) { mutableStateOf("") }
             SignumDialog(stringResource(R.string.comment), dismiss, stringResource(R.string.apply), {
-                a.markSelection(d.sel, io.github.karlagathon.signumpdf.pdf.MarkupType.HIGHLIGHT, text)
+                a.markSelection(d.sel, io.github.karlagathon.signumpdf.pdf.MarkupType.HIGHLIGHT, text, if (st.marking154) io.github.karlagathon.signumpdf.ui.components.MarkStyles156.of(io.github.karlagathon.signumpdf.pdf.MarkupType.HIGHLIGHT) else null)
             }, confirmEnabled = text.isNotBlank()) {
                 STextField(text, { text = it }, stringResource(R.string.comment), singleLine = false)
                 Hint(stringResource(R.string.comment_hint))

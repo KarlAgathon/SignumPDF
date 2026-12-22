@@ -37,6 +37,7 @@ import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.BorderColor
 import androidx.compose.material.icons.outlined.Category
 import androidx.compose.material.icons.outlined.Close
+import androidx.compose.material.icons.outlined.Palette
 import androidx.compose.material.icons.outlined.ContentCopy
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.Gesture
@@ -325,6 +326,11 @@ internal fun BoxScope.NotePanel153(st: WsState, actions: DocActions, onEditObjec
     val may = if (n.hit != null) s.info?.canAnnotate == true else s.info?.canModify == true
     Column(Modifier.align(Alignment.BottomCenter).padding(10.dp).widthIn(max = 560.dp).fillMaxWidth().clip(shape).background(Color(0xFF101012)).border(1.dp, Color(0xFF4A4334), shape).goldTopLine()
         .testTag("note_panel153")) {
+        val look = st.noteLook156
+        if (look != null && n.hit != null) {
+            io.github.karlagathon.signumpdf.ui.components.StylePanel156(kindType156(n.hit.subtype), look, { st.noteLook156 = it }, { st.applyNoteLook156(actions) })
+            return@Column
+        }
         Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
             Text(name + " · " + stringResource(R.string.page_n, n.page + 1), color = Champagne.Soft, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
             RoundIcon153(Icons.Outlined.Close, stringResource(R.string.close), "note_panel_close153") { st.note153 = null }
@@ -336,6 +342,9 @@ internal fun BoxScope.NotePanel153(st: WsState, actions: DocActions, onEditObjec
         ToolStrip153(listOfNotNull(
             if (may) Item144("edit", Icons153.Pen, stringResource(R.string.document_edit)) {
                 if (n.hit != null) st.dialog = Dlg.NoteView(n.page, n.hit) else n.mark?.let(onEditObject) } else null,
+            // 1.5.6: colour, line strength and opacity of a mark
+            if (may && n.hit != null && kindType156(n.hit.subtype) != null) Item144("colour", Icons.Outlined.Palette, stringResource(R.string.sel_colour)) {
+                val h = n.hit; st.noteLook156 = io.github.karlagathon.signumpdf.ui.components.MarkStyle156(h.argb ?: 0xFFFFEB3B.toInt(), h.width, h.opacity ?: if (h.subtype == "Highlight") .42f else 1f) } else null,
             if (n.text.isNotEmpty() && s.info?.canCopy != false) Item144("copy", Icons.Outlined.ContentCopy, stringResource(R.string.sel_copy_short)) {
                 ctx.getSystemService(android.content.ClipboardManager::class.java)?.setPrimaryClip(android.content.ClipData.newPlainText("note", n.text)); App.toast(copied) } else null,
             Item144("share", Icons.Outlined.Share, stringResource(R.string.share)) {
@@ -345,4 +354,12 @@ internal fun BoxScope.NotePanel153(st: WsState, actions: DocActions, onEditObjec
                 if (n.hit != null) actions.deleteAnnotation(n.page, n.hit, offerUndo = true)
                 else n.mark?.let { id -> st.remove(id); App.toastAction(gone, undo) { App.scope.launch { s.undo() } } } } else null))
     }
+}
+
+/** the kinds of marks that have a colour of their own */
+private fun kindType156(subtype: String): io.github.karlagathon.signumpdf.pdf.MarkupType? = when (subtype) {
+    "Highlight" -> io.github.karlagathon.signumpdf.pdf.MarkupType.HIGHLIGHT
+    "Underline" -> io.github.karlagathon.signumpdf.pdf.MarkupType.UNDERLINE
+    "StrikeOut" -> io.github.karlagathon.signumpdf.pdf.MarkupType.STRIKEOUT
+    else -> null
 }

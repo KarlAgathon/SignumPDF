@@ -2505,4 +2505,9 @@
     <string name="d154_aloud">Na głos</string>
     <string name="d154_mark">Zaznacz</string>
     <string name="d155_of">%1$d z %2$d</string>
+    <string name="d156_places">Miejsca: %1$d</string>
+    <string name="d156_reading_now">Teraz czytasz</string>
+    <string name="d156_no_room">Nowy tekst nie mieści się w tym wierszu. Wybierz mniejszy rozmiar lub węższą czcionkę.</string>
+    <string name="d156_scan_text">Ten tekst jest częścią obrazu. Można zmienić słowa, ale nie kolor ani czcionkę.</string>
+    <string name="d156_keyboard">Klawiatura</string>
 </resources>

@@ -2501,4 +2501,9 @@
     <string name="d154_aloud">Sesli oku</string>
     <string name="d154_mark">İşaretle</string>
     <string name="d155_of">%1$d / %2$d</string>
+    <string name="d156_places">%1$d yer</string>
+    <string name="d156_reading_now">Şu an okuyorsun</string>
+    <string name="d156_no_room">Yeni metin bu satıra sığmıyor. Daha küçük bir boyut veya daha dar bir yazı tipi seç.</string>
+    <string name="d156_scan_text">Bu metin bir resmin parçası. Kelimeler değiştirilebilir, ama renk ve yazı tipi değiştirilemez.</string>
+    <string name="d156_keyboard">Klavye</string>
 </resources>

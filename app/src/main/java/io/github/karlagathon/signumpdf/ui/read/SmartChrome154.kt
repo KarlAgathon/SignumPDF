@@ -224,8 +224,8 @@ internal fun BoxScope.OptionsRow154(items: List<Option154>, onClose: () -> Unit)
 /** the thin gold slider */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-internal fun SlimSlider154(value: Float, range: ClosedFloatingPointRange<Float>, tag: String, onChange: (Float) -> Unit) {
-    Slider(value, onChange, Modifier.fillMaxWidth().testTag(tag), valueRange = range,
+internal fun SlimSlider154(value: Float, range: ClosedFloatingPointRange<Float>, tag: String, onDone: (() -> Unit)? = null, onChange: (Float) -> Unit) {
+    Slider(value, onChange, Modifier.fillMaxWidth().testTag(tag), valueRange = range, onValueChangeFinished = onDone,
         thumb = { Box(Modifier.size(20.dp).clip(CircleShape).champagne()) },
         track = {
             val span = range.endInclusive - range.start
@@ -233,70 +233,4 @@ internal fun SlimSlider154(value: Float, range: ClosedFloatingPointRange<Float>,
             Box(Modifier.fillMaxWidth().height(4.dp).clip(RoundedCornerShape(2.dp)).background(Color(0xFF3A3A3E))) {
                 Box(Modifier.fillMaxWidth(part).height(4.dp).background(Soft154)) }
         })
-}
-
-internal class Chapter154(val index: Int, val title: String, val page: Int, val level: Int)
-
-/** chapters, the page and how long the rest takes, in one place */
-@Composable
-internal fun ContentsSheet154(chapters: List<Chapter154>, current: Int, page: Int, pages: Int, minutes: Int, onPage: (Int) -> Unit, onChapter: (Chapter154) -> Unit,
-                              onSearch: () -> Unit, onFold: (Boolean) -> Unit, onDismiss: () -> Unit) {
-    var at by remember { mutableStateOf(page.toFloat()) }
-    val list = rememberLazyListState((chapters.indexOfFirst { it.index == current } - 2).coerceAtLeast(0))
-    Dialog(onDismiss, DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
-        Box(Modifier.fillMaxSize().background(Color(0x80000000)).windowInsetsPadding(WindowInsets.statusBars)
-            .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null, onClick = onDismiss), contentAlignment = Alignment.BottomCenter) {
-            Column(Modifier.widthIn(max = 640.dp).fillMaxWidth().padding(top = 32.dp).clip(RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)).background(Color(0xFF101012)).goldTopLine()
-                .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) {}
-                .windowInsetsPadding(WindowInsets.navigationBars).padding(horizontal = 16.dp, vertical = 10.dp).testTag("sr_contents154")) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(stringResource(R.string.d154_contents), color = Color.White, fontSize = 23.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
-                    Box(Modifier.size(50.dp).clip(CircleShape).clickable(role = Role.Button, onClick = onSearch).testTag("sr_contents_search154"), contentAlignment = Alignment.Center) {
-                        Icon(Icons.Outlined.Search, stringResource(R.string.search), tint = Soft154, modifier = Modifier.size(28.dp)) }
-                }
-                Row(Modifier.fillMaxWidth()) {
-                    Text(stringResource(R.string.sr_page_of, at.toInt() + 1, pages), color = Soft154, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
-                    if (minutes > 0) Text(stringResource(R.string.d154_left_min, minutes), color = Grey154, fontSize = 15.sp)
-                }
-                if (pages > 1) SlimSlider154(at, 0f..(pages - 1).toFloat(), "sr_page_slider154") { at = it; onPage(it.toInt()) }
-                LazyColumn(Modifier.fillMaxWidth().weight(1f, fill = false).heightIn(max = 460.dp), state = list) {
-                    items(chapters, key = { it.index }) { ch ->
-                        val on = ch.index == current
-                        val shape = RoundedCornerShape(14.dp)
-                        Row(Modifier.fillMaxWidth().clip(shape).then(if (on) Modifier.background(Champagne.Chosen).border(1.dp, Soft154, shape) else Modifier)
-                            .clickable(role = Role.Button) { onChapter(ch) }.heightIn(min = 50.dp).padding(start = if (ch.level > 1) 26.dp else 12.dp, end = 12.dp, top = 8.dp, bottom = 8.dp)
-                            .testTag("sr_chapter154"), verticalAlignment = Alignment.CenterVertically) {
-                            Text(ch.title, color = if (on) Soft154 else Color.White, fontSize = if (ch.level > 1) 16.sp else 17.sp, fontWeight = if (on) FontWeight.Bold else FontWeight.Medium,
-                                maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
-                            Text("${ch.page + 1}", color = if (on) Soft154 else Grey154, fontSize = 15.sp, modifier = Modifier.padding(start = 12.dp))
-                        }
-                    }
-                }
-                if (chapters.isNotEmpty()) Row(Modifier.fillMaxWidth()) {
-                    listOf(R.string.expand_all to true, R.string.collapse_all to false).forEach { (l, open) ->
-                        Box(Modifier.weight(1f).heightIn(min = 48.dp).clip(RoundedCornerShape(14.dp)).clickable(role = Role.Button) { onFold(open) }.testTag("sr_fold_$open"), contentAlignment = Alignment.Center) {
-                            Text(stringResource(l), color = Soft154, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center) }
-                    }
-                }
-            }
-        }
-    }
-}
-
-/** search: one line at the top, only while searching */
-@Composable
-internal fun BoxScope.SearchLine154(query: String, hits: Int?, onQuery: (String) -> Unit, onClose: () -> Unit) {
-    val shape = RoundedCornerShape(18.dp)
-    val focus = remember { androidx.compose.ui.focus.FocusRequester() }
-    LaunchedEffect(Unit) { runCatching { focus.requestFocus() } }
-    Row(Modifier.align(Alignment.TopCenter).windowInsetsPadding(WindowInsets.displayCutout).padding(10.dp).widthIn(max = 620.dp).fillMaxWidth().clip(shape).background(Color(0xFF101012))
-        .border(1.dp, Champagne.Line, shape).padding(start = 14.dp).testTag("sr_search154"), verticalAlignment = Alignment.CenterVertically) {
-        Icon(Icons.Outlined.Search, null, tint = Soft154, modifier = Modifier.size(24.dp))
-        BasicTextField(query, onQuery, Modifier.weight(1f).padding(horizontal = 12.dp, vertical = 16.dp).focusRequester(focus), singleLine = true, cursorBrush = SolidColor(Soft154),
-            textStyle = TextStyle(color = Color.White, fontSize = 17.sp),
-            decorationBox = { inner -> Box { if (query.isEmpty()) Text(stringResource(R.string.search_in_document), color = Grey154, fontSize = 17.sp, maxLines = 1); inner() } })
-        if (hits != null) Text("$hits", color = Soft154, fontSize = 15.sp, fontWeight = FontWeight.Bold)
-        Box(Modifier.size(52.dp).clip(CircleShape).clickable(role = Role.Button, onClick = onClose).testTag("sr_search_close154"), contentAlignment = Alignment.Center) {
-            Icon(Icons.Outlined.Close, stringResource(R.string.close), tint = Color.White, modifier = Modifier.size(24.dp)) }
-    }
 }

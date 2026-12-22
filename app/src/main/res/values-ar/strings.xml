@@ -2509,4 +2509,9 @@
     <string name="d154_aloud">بصوت عالٍ</string>
     <string name="d154_mark">تحديد</string>
     <string name="d155_of">%1$d من %2$d</string>
+    <string name="d156_places">المواضع: %1$d</string>
+    <string name="d156_reading_now">تقرأ الآن</string>
+    <string name="d156_no_room">النص الجديد لا يتسع في هذا السطر. اختر حجمًا أصغر أو خطًا أضيق.</string>
+    <string name="d156_scan_text">هذا النص جزء من صورة. يمكن تغيير كلماته، لكن ليس لونه أو خطه.</string>
+    <string name="d156_keyboard">لوحة المفاتيح</string>
 </resources>

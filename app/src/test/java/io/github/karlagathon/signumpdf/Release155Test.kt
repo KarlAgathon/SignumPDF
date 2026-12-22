@@ -4,7 +4,6 @@ import io.github.karlagathon.signumpdf.ui.home.HomeNames155
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import java.io.File
 
 class Release155Test {
     @Test fun namesOnTheStartScreen() {
@@ -16,10 +15,5 @@ class Release155Test {
         assertEquals(".pdf", HomeNames155.bare(".pdf"))
         val emoji = "\uD83D\uDE00"
         assertEquals(emoji.repeat(8) + "…", HomeNames155.short(emoji.repeat(9) + ".pdf"))
-    }
-
-    @Test fun version() {
-        val g = listOf(File("build.gradle.kts"), File("app/build.gradle.kts")).first { it.exists() && it.readText().contains("versionCode") }.readText()
-        assertTrue(g.contains("versionCode = 142")); assertTrue(g.contains("versionName = \"1.5.5\""))
     }
 }

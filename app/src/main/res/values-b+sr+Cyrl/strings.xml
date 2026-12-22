@@ -2503,4 +2503,9 @@
     <string name="d154_aloud">Наглас</string>
     <string name="d154_mark">Означи</string>
     <string name="d155_of">%1$d од %2$d</string>
+    <string name="d156_places">Места: %1$d</string>
+    <string name="d156_reading_now">Сада читаш</string>
+    <string name="d156_no_room">Нови текст не стане у овај ред. Изабери мању величину или ужи фонт.</string>
+    <string name="d156_scan_text">Овај текст је део слике. Речи се могу променити, али не и боја ни фонт.</string>
+    <string name="d156_keyboard">Тастатура</string>
 </resources>

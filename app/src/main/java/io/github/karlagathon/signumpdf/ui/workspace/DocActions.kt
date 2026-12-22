@@ -739,13 +739,13 @@ class DocActions(val st: WsState, val ctx: Context) {
         printSelection(selection.page, bounds)
     }
 
-    fun markSelection(sel: TextSel, type: io.github.karlagathon.signumpdf.pdf.MarkupType, comment: String?) {
+    fun markSelection(sel: TextSel, type: io.github.karlagathon.signumpdf.pdf.MarkupType, comment: String?, style: io.github.karlagathon.signumpdf.ui.components.MarkStyle156? = null) {
         val sc = st.scans[st.scanKey(sel.page)] ?: return
         val lines = selectionLines(sc, sel)
-        val color = st.markupColor(type)
+        val color = style?.argb ?: st.markupColor(type)
         PdfTools.highlightOpacity = Prefs.markOpacity145
         App.launchBusy(App.str(R.string.applying), Diagnostics.Operation.PDF_EDIT) {
-            s.commitNative(access = DocumentAccess.ANNOTATE) { a, b -> PdfTools.addMarkup(a, b, sel.page, lines, type, color, comment) }
+            s.commitNative(access = DocumentAccess.ANNOTATE) { a, b -> PdfTools.addMarkup(a, b, sel.page, lines, type, color, comment, width = style?.width ?: 1f, opacity = style?.opacity) }
             st.textSel = null
             if (st.dialog is Dlg.Comment) st.dialog = null
             st.tool = Tool.SELECT
@@ -809,11 +809,11 @@ class DocActions(val st: WsState, val ctx: Context) {
     }
 
     /** 1.4.5 item 18: new colour (and the chosen see-through) for an existing highlight / underline / strike-out */
-    fun restyleAnnotation(page: Int, a: io.github.karlagathon.signumpdf.pdf.AnnotHit, argb: Int) {
+    fun restyleAnnotation(page: Int, a: io.github.karlagathon.signumpdf.pdf.AnnotHit, argb: Int, style: io.github.karlagathon.signumpdf.ui.components.MarkStyle156? = null) {
         PdfTools.highlightOpacity = Prefs.markOpacity145
         App.launchBusy(App.str(R.string.applying), Diagnostics.Operation.PDF_EDIT) {
             s.commitNative(access = DocumentAccess.ANNOTATE) { x, y -> check(PdfTools.annotations(x, page).any { it == a })
-                check(PdfTools.restyleMarkup(x, y, page, a.index, argb)) }
+                check(PdfTools.restyleMarkup(x, y, page, a.index, argb, width = style?.width, opacity = style?.opacity)) }
             st.annotSel = null
         }
     }
@@ -984,7 +984,7 @@ class DocActions(val st: WsState, val ctx: Context) {
                 return@launchBusy
             }
             val d = Dlg.EditSel(sel.page, text, ok.map { it.second!!.opIndices to it.first }, ok.any { it.second!!.invisible },
-                caseOnly, s.current.rev, ok.singleOrNull()?.second)
+                caseOnly, s.current.rev, ok.singleOrNull()?.second, first = ok.first().second, styled = ok.all { !it.second!!.invisible && it.second!!.unicodeComplete })
             if (erase) saveSelectionEdit(d, "", null) else if (caseOnly) st.dialog = d else startNativeEdit(d)
         }
     }
@@ -1052,13 +1052,13 @@ class DocActions(val st: WsState, val ctx: Context) {
      */
     fun startNativeEdit(d: Dlg) {
         val (page, run, text, rect, scanned) = when (d) {
-            is Dlg.EditSel -> NativeStart(d.page, d.run, d.text, d.parts.firstOrNull()?.second ?: d.run?.bounds, d.scanned)
+            is Dlg.EditSel -> NativeStart(d.page, d.run ?: d.first, d.text, d.parts.firstOrNull()?.second ?: d.run?.bounds, d.scanned)
             is Dlg.EditRun -> NativeStart(d.page, d.run, d.run.text, d.run.bounds, false)
             else -> return
         }
         if (rect == null) { App.toast(App.str(R.string.edit_not_here)); return }
-        val canStyle = run != null && !run.invisible && run.unicodeComplete && run.opIndices.size == 1 && !scanned &&
-            (d !is Dlg.EditSel || d.text.trim() == run.text.trim())
+        // 1.5.6: a line written in many pieces, and only some words of it, can be coloured and restyled too
+        val canStyle = !scanned && (if (d is Dlg.EditSel) d.styled else run != null && !run.invisible && run.unicodeComplete)
         st.dialog = null
         st.nativeEdit = NativeTextEdit(d, page, rect, text, text, run?.fontSize?.takeIf { it.isFinite() && it > 0f }, canStyle,
             bold = run?.fontName?.contains("Bold", true) == true, italic = run?.fontName?.contains("Italic", true) == true,
@@ -1088,7 +1088,8 @@ class DocActions(val st: WsState, val ctx: Context) {
             e.color ?: 0xFF000000.toInt(), NewTextStyle.remembered(e.family).underline))
         st.nativeEdit = null
         onEditZoomEnd(e.page, e.rect.left, e.rect.top)
-        if (e.text == e.original && format == null) return
+        if (e.text == e.original && format == null && e.color == null) return
+        if (e.canStyle && (format != null || e.color != null)) { saveStyled156(e, format); return }
         when (val d = e.d) {
             is Dlg.EditSel -> saveSelectionEdit(d, e.text, format)
             is Dlg.EditRun -> App.launchBusy(App.str(R.string.applying), Diagnostics.Operation.PDF_EDIT) {
@@ -1104,6 +1105,35 @@ class DocActions(val st: WsState, val ctx: Context) {
                     R.string.edit_substituted_short else R.string.edit_saved_short))
             }
             else -> Unit
+        }
+    }
+
+    /** 1.5.6: a new colour keeps the letters of the document; a new font or size writes the chosen words again */
+    private fun saveStyled156(e: NativeTextEdit, format: io.github.karlagathon.signumpdf.pdf.TextFormat?) {
+        val d = e.d; val clean = e.text.replace('\n', ' '); val same = e.text == e.original
+        val parts = when (d) { is Dlg.EditSel -> d.parts; is Dlg.EditRun -> listOf(d.run.opIndices to d.run.bounds); else -> return }
+        App.launchBusy(App.str(R.string.applying), Diagnostics.Operation.PDF_EDIT) {
+            s.commitNative { src, out ->
+                if (e.rev != null && src != e.rev) throw io.github.karlagathon.signumpdf.pdf.UnsupportedEditException("stale revision")
+                val r = io.github.karlagathon.signumpdf.pdf.Restyle156
+                if (format != null) r.font(src, out, e.page, parts.mapIndexed { i, (ops, rect) -> io.github.karlagathon.signumpdf.pdf.Piece156(ops, rect, if (same) null else if (i == 0) clean else "") }, format) { ctx.assets.open(it) }
+                else if (same) r.colour(src, out, e.page, parts.map { (ops, rect) -> io.github.karlagathon.signumpdf.pdf.Piece156(ops, rect) }, e.color!!)
+                else {
+                    // new words first (in the font of the document where it has the letters), then their colour
+                    val made = ArrayList<File>(); var cur = src
+                    parts.forEachIndexed { i, (ops, rect) ->
+                        val next = File(out.parentFile, out.nameWithoutExtension + "_c$i.pdf"); made += next
+                        if (!PdfEngine.replaceInRun(cur, next, e.page, ops, rect, if (i == 0) clean else "", null).verified) throw io.github.karlagathon.signumpdf.pdf.UnsupportedEditException("unverified text")
+                        cur = next
+                    }
+                    try {
+                        val piece = r.find(cur, e.page, parts.first().second, clean)
+                        if (piece != null) r.colour(cur, out, e.page, listOf(piece), e.color!!) else if (clean.isBlank()) cur.copyTo(out, overwrite = true)
+                        else throw io.github.karlagathon.signumpdf.pdf.UnsupportedEditException("new words not found")
+                    } finally { made.forEach { it.delete() } }
+                }
+            }
+            App.toast(App.str(R.string.edit_saved_short))
         }
     }
 

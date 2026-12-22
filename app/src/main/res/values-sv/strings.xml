@@ -2501,4 +2501,9 @@
     <string name="d154_aloud">Högt</string>
     <string name="d154_mark">Markera</string>
     <string name="d155_of">%1$d av %2$d</string>
+    <string name="d156_places">%1$d ställen</string>
+    <string name="d156_reading_now">Du läser nu</string>
+    <string name="d156_no_room">Den nya texten får inte plats på raden. Välj en mindre storlek eller ett smalare typsnitt.</string>
+    <string name="d156_scan_text">Texten är en del av en bild. Orden kan ändras, men inte färgen eller typsnittet.</string>
+    <string name="d156_keyboard">Tangentbord</string>
 </resources>

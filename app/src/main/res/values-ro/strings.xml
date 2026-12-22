@@ -2503,4 +2503,9 @@
     <string name="d154_aloud">Cu voce</string>
     <string name="d154_mark">Marchează</string>
     <string name="d155_of">%1$d din %2$d</string>
+    <string name="d156_places">Locuri: %1$d</string>
+    <string name="d156_reading_now">Citești acum</string>
+    <string name="d156_no_room">Textul nou nu încape pe acest rând. Alege o mărime mai mică sau un font mai îngust.</string>
+    <string name="d156_scan_text">Acest text face parte dintr-o imagine. Cuvintele pot fi schimbate, dar nu și culoarea sau fontul.</string>
+    <string name="d156_keyboard">Tastatură</string>
 </resources>

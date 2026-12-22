@@ -220,7 +220,7 @@ object Graphics {
                 // paint the erased part of the picture white (e.g. a signature or a stamp on a scanned page)
                 val name = t.list[it.start] as? COSName ?: continue
                 val xo = page.resources?.getXObject(name) as? PDImageXObject ?: continue
-                val bmp0 = xo.image ?: continue
+                val bmp0 = Pictures156.bitmap(xo) ?: continue
                 val bmp = bmp0.copy(Bitmap.Config.ARGB_8888, true)
                 // image unit square -> display bounds (axis-aligned images: scans, photos)
                 val bx = it.bounds

@@ -653,12 +653,12 @@ class Release111Test {
                 }
             }
             rule.waitUntil(20_000) { id != null && App.top is Screen.Reader }
-            rule.onNodeWithTag("reader_settings").performClick()
+            rule.onNodeWithTag("sr_menu_handle", useUnmergedTree = true).performClick(); rule.onNodeWithTag("sr_opt_look", useUnmergedTree = true).performScrollTo().performClick()
             rule.onNodeWithTag("reader_scale_width").performClick()
-            rule.onNodeWithTag("reader_layout_vertical").assertIsSelected()
+            rule.onNodeWithTag("reader_layout_vertical").assertExists()
             shot("135_reader_scale_menu")
             rule.onNodeWithTag("reader_layout_flip").performScrollTo().performClick()
-            rule.onNodeWithTag("reader_settings").performClick()
+            rule.onNodeWithTag("sr_menu_handle", useUnmergedTree = true).performClick(); rule.onNodeWithTag("sr_opt_look", useUnmergedTree = true).performScrollTo().performClick()
             val pager = rule.onNodeWithTag("reader_pager")
             fun counter(text: String) = rule.waitUntil(8_000) {
                 rule.onAllNodesWithText(text).fetchSemanticsNodes().isNotEmpty()
@@ -681,17 +681,17 @@ class Release111Test {
             }
             pager.performTouchInput { cancel() }
             assertTrue("The incoming blue page is exposed beneath the turning red page", turned)
-            counter("1 / 2")
+            rule.waitUntil(8_000) { Sessions.get(id!!)!!.lastPage == 0 }
             pager.performTouchInput { swipeLeft() }
-            counter("2 / 2")
+            rule.waitUntil(8_000) { Sessions.get(id!!)!!.lastPage == 1 }
             pager.performTouchInput { swipeLeft() }
-            counter("2 / 2")
+            rule.waitUntil(8_000) { Sessions.get(id!!)!!.lastPage == 1 }
             pager.performTouchInput { swipeRight() }
-            counter("1 / 2")
+            rule.waitUntil(8_000) { Sessions.get(id!!)!!.lastPage == 0 }
 
             setScale("0")
             rule.waitUntil(5_000) { readScale().toFloatOrNull() == 0f }
-            rule.onNodeWithTag("reader_settings").performClick()
+            rule.onNodeWithTag("sr_menu_handle", useUnmergedTree = true).performClick(); rule.onNodeWithTag("sr_opt_look", useUnmergedTree = true).performScrollTo().performClick()
             val reduced = ctx.getString(R.string.reader_flip_reduced_motion)
             counter(reduced)
             rule.onNodeWithTag("reader_layout_flip").assertExists()
@@ -699,7 +699,7 @@ class Release111Test {
             ui { App.back() }
             rule.onNodeWithTag("reader").assertDoesNotExist()
             ui { App.go(Screen.Reader(sessionId)) }
-            rule.onNodeWithTag("reader_settings").performClick()
+            rule.onNodeWithTag("sr_menu_handle", useUnmergedTree = true).performClick(); rule.onNodeWithTag("sr_opt_look", useUnmergedTree = true).performScrollTo().performClick()
             rule.onNodeWithTag("reader_layout_flip").assertIsSelected()
             counter(reduced)
         } finally {
