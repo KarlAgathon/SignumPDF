@@ -154,10 +154,11 @@ class Update157Test {
     private fun view() = App.activity!!.window.decorView
 
     @Test fun a_menus() {
-        for (n in listOf(3, 1, 2, 4, 5, 6)) { val f = document(n); val id = arrayOf<String?>(null)
-            ui { App.openFile(f, listOf("River notes", "Invoice", "Contract", "Request", "Manual", "Letter")[n % 6] + ".pdf") { s -> id[0] = s.id; App.go(Screen.Workspace(s.id, WsMode.VIEW)) } }
-            rule.waitUntil(40_000) { id[0] != null }; Thread.sleep(500)
-            ui { App.closeWorkspace(id[0]!!); io.github.karlagathon.signumpdf.data.Prefs.recents.firstOrNull()?.let { io.github.karlagathon.signumpdf.data.Prefs.setFavoriteDoc(it, true) } } }
+        // six documents on the phone, one of them half read
+        val p = io.github.karlagathon.signumpdf.data.Prefs
+        listOf("Invoice", "Request", "Contract", "Letter", "Report", "Astral handbook").forEachIndexed { k, name -> val f = document(k + 2); val own = File(ctx.filesDir, "$name.pdf"); f.copyTo(own, true)
+            val doc = io.github.karlagathon.signumpdf.data.RecentDoc(android.net.Uri.fromFile(own).toString(), "$name.pdf", own.length(), "application/pdf", System.currentTimeMillis(), own.absolutePath, false)
+            ui { p.addRecent(doc); p.setFavoriteDoc(doc, true); if (k == 5) { p.setPageCount151(doc.uri, 7); p.setPagePosition(doc.uri, 2) } } }
         for (land in listOf(false, true)) {
             turn(land); val e = name + if (land) "_wide" else ""
             wait("nav_home"); for (k in listOf("home", "tools", "files", "settings")) fits("nav_$k")
@@ -187,8 +188,8 @@ class Update157Test {
                 option("search"); wait("search156"); shot("213_flat_search_$name"); tap("search_close156")
                 option("look"); wait("look157"); shot("214_flat_look_$name")
                 val more = if (has("look157_size_more")) "look157_size_more" else { tap("look157_size"); "size_more157" }; tap(more); tap(more); shot("215_flat_bigger_$name")
-                if (has("look_back157")) tap("look_back157"); tap("look157_close")
-                assertTrue(!has("look157") && !has("look157_tab"))
+                if (has("look_back157")) tap("look_back157"); tap("look157_close157")
+                assertTrue(!has("look157") && !has("look157_tab157"))
                 option("mark"); wait("mark_bar154"); shot("216_flat_mark_$name"); tap("mark_close157"); assertTrue(!has("mark_bar154") && !has("mark_tab154"))
                 option("way"); wait("way157"); shot("217_flat_way_$name"); tap("way157_double"); rule.waitUntil(10_000) { App.top is Screen.Reader }; Thread.sleep(2000); shot("218_flat_double_$name")
                 assertTrue("a choice closes the bar", !has("way157"))
@@ -205,8 +206,8 @@ class Update157Test {
             turn(land); wait("sr_menu_handle"); val e = name + if (land) "_wide" else ""
             for (k in listOf("double", "flip", "swipe", "vertical")) {
                 option("way"); wait("way157"); if (k == "double") shot("230_way_$e")
-                if (!has("way157_$k")) { assertTrue("two pages are missing only on an upright phone", k == "double" && !land && name == "phone"); tap("way157_close"); continue }
-                tap("way157_$k"); assertTrue("a choice closes the bar", !has("way157") && !has("way157_tab")); Thread.sleep(1000)
+                if (!has("way157_$k")) { assertTrue("two pages are missing only on an upright phone", k == "double" && !land && name == "phone"); tap("way157_close157"); continue }
+                tap("way157_$k"); assertTrue("a choice closes the bar", !has("way157") && !has("way157_tab157")); Thread.sleep(1000)
                 shot("231_${k}_$e"); val v = view()
                 if (k == "vertical") finger(Offset(v.width * .5f, v.height * .8f), Offset(v.width * .5f, v.height * .3f)) else finger(Offset(v.width * .85f, v.height * .5f), Offset(v.width * .2f, v.height * .5f))
                 Thread.sleep(1200); rule.waitForIdle(); shot("232_${k}_next_$e")
@@ -221,7 +222,9 @@ class Update157Test {
             turn(land); wait("sr_menu_handle"); val e = name + if (land) "_wide" else ""; val v = view()
             option("way"); tap("way157_vertical"); option("mark"); wait("mark_bar154")
             for ((n, to) in listOf("left_top" to Offset(0f, 0f), "right_top" to Offset(v.width.toFloat(), 0f), "left_low" to Offset(0f, v.height.toFloat()), "right_low" to Offset(v.width - 5f, v.height - 5f), "middle" to Offset(v.width * .5f, v.height * .4f))) {
-                val b = box("mark_bar154"); finger(b.center + origin(), to + origin(), steps = 25); val at = box("mark_bar154")
+                // a corner by the grip, the middle by any icon
+                val b = box("mark_bar154"); val from = if (n == "middle") b.center else box("mark_move154").center
+                finger(from + origin(), to + (from - b.center).let { if (n.startsWith("left")) Offset(20f, it.y) else if (n == "middle") Offset.Zero else Offset(from.x - b.right, it.y) } + origin(), steps = 25); val at = box("mark_bar154")
                 fits("mark_bar154"); assertTrue("off the dots", !at.overlaps(box("sr_menu_handle")))
                 if (n.startsWith("left")) assertTrue("at the left $at", at.left < v.width * .14f); if (n.startsWith("right")) assertTrue("at the right $at", at.right > v.width * .86f)
                 if (n.endsWith("top")) assertTrue("at the top $at", at.top < v.height * .22f)
@@ -233,7 +236,7 @@ class Update157Test {
             tap("mark_close157"); assertTrue("nothing is left", !has("mark_bar154") && !has("mark_tab154"))
             option("look"); wait("look157"); fits("look157"); assertTrue("one bar only", !has("mark_bar154")); shot("242_look_$e")
             for (k in listOf("paper", "size", "spacing", "font", "voice")) if (has("look157_$k")) { tap("look157_$k"); wait("look_back157"); shot("243_look_${k}_$e"); tap("look_back157") }
-            tap("look157_close"); assertTrue(!has("look157"))
+            tap("look157_close157"); assertTrue(!has("look157"))
         }
         assertEquals("nothing was marked by scrolling", 0, hits(id).size)
     }

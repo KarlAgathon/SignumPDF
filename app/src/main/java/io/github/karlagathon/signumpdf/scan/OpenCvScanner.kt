@@ -514,7 +514,8 @@ internal object OpenCvScanner {
     /** Remove only narrow, continuous exterior strips from an already rectified document.
      * Sample a bounded thumbnail but apply the crop at the original resolution.
      * Never erase interior pixels, trim a fixed margin, or change the Original filter. */
-    fun cleanExterior(input: Bitmap): Bitmap {
+    /** [card]: a card has colours up to its edge, so its rim is never painted in a "paper" colour (1.5.7: that drew stripes over it) */
+    fun cleanExterior(input: Bitmap, card: Boolean = false): Bitmap {
         val w=input.width; val h=input.height
         if(min(w,h)<200) return input
         val factor=min(1.0,1200.0/max(w,h))
@@ -562,7 +563,7 @@ internal object OpenCvScanner {
         val t=(trim(2)*h.toDouble()/sh).roundToInt()
         val b=(trim(3)*h.toDouble()/sh).roundToInt()
         val trimmed = if(l+r+t+b==0 || w-l-r<2 || h-t-b<2) input else Bitmap.createBitmap(input,l,t,w-l-r,h-t-b)
-        return paintExteriorWedges(trimmed)
+        return if(card) trimmed else paintExteriorWedges(trimmed)
     }
 
     /**

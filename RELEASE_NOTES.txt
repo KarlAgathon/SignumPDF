@@ -6,6 +6,7 @@ SIGNUM PDF 1.5.7 • build 144
 - [CHANGED] Smart Read: Look is a low bar with paper, size, spacing, font, screen on and voice speed. The text changes at once.
 - [CHANGED] The start screen, Settings, Tools and all other menus fill the whole screen on tablets and lying down, one row below the other, with sizes that fit the device.
 - [CHANGED] Home, Tools, Files and Settings are four big fields on tablets and lying down.
+- [FIXED] ID cards: no more bright stripes over the edge of the card, and a thin strip of the table around it is cut off. Finding and capturing the card is unchanged.
 - [FIXED] Smart Read: page numbers with the name of the chapter no longer stand in the text, also over two lines and in short chapters, and a heading in two lines is one heading.
 
 SIGNUM PDF 1.5.6 • build 143

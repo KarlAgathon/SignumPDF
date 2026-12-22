@@ -336,6 +336,6 @@ internal fun BoxScope.PageLook157(st: WsState, bar: io.github.karlagathon.signum
         io.github.karlagathon.signumpdf.ui.read.Paper157("NIGHT", R.string.reader_night, Color.Black, Color(0xFFE2E2E2))), now,
         { k -> p.putDarkPagesMode(if (k == "NIGHT") 2 else 0); p.putSepia157(k == "SEPIA") },
         st.zoom, 1f..3f, .1f, "${kotlin.math.round(st.zoom * 100).toInt()} %", { z ->
-            val c = androidx.compose.ui.geometry.Offset(size.width / 2f, size.height / 3f)
+            val c = androidx.compose.ui.geometry.Offset(0f, size.height / 3f)
             geo.capture(c, st.zoom)?.let { geo.applyAnchor(it, c, z) }; st.zoom = z })) { onClose() }
 }

@@ -103,6 +103,29 @@ class Release157Test {
         assertEquals(listOf("Chapter 2: The Man Who was Going Nowhere"), heads.map { it.text }); assertNotNull(heads)
     }
 
+    /** generated card: blue with bright bars up to the edge, round corners, [rim] pixels of a brown table around it */
+    private fun card(rim: Int, frame: Boolean = false, w: Int = 900, h: Int = 567): IntArray {
+        val r = 33
+        return IntArray(w * h) { i -> val x = i % w; val y = i / w
+            val ax = minOf(x - rim, w - 1 - rim - x); val ay = minOf(y - rim, h - 1 - rim - y)
+            val out = ax < 0 || ay < 0 || (ax < r && ay < r && (r - ax) * (r - ax) + (r - ay) * (r - ay) > r * r)
+            if (out) 0x5A2210 + (x * 7 + y * 3) % 9 else if (frame && minOf(ax, ay) < 12) 0xF0F0F0 else if (y > h / 2 && y / 40 % 2 == 0) 0xEDE6DA else 0x1E4FA3 }
+    }
+
+    @Test fun theTableAroundACardGoesAndTheCardIsNeverPainted() {
+        val cut = io.github.karlagathon.signumpdf.scan.CardRim157.of(card(9), 900, 567)
+        cut.forEach { assertTrue(cut.toList().toString(), it in 9..12) }
+        assertEquals(listOf(0, 0, 0, 0), io.github.karlagathon.signumpdf.scan.CardRim157.of(card(0), 900, 567).toList())
+        // a white frame that is printed on the card stays
+        assertEquals(listOf(0, 0, 0, 0), io.github.karlagathon.signumpdf.scan.CardRim157.of(card(0, frame = true), 900, 567).toList())
+        // no stripes: every pixel of the card is as it was photographed
+        val px = card(0).map { it or (0xFF shl 24) }.toIntArray()
+        val b = android.graphics.Bitmap.createBitmap(px, 900, 567, android.graphics.Bitmap.Config.ARGB_8888)
+        val o = io.github.karlagathon.signumpdf.scan.OpenCvScanner.cleanExterior(b, card = true)
+        val got = IntArray(o.width * o.height).also { o.getPixels(it, 0, o.width, 0, 0, o.width, o.height) }
+        assertEquals(900 * 567, got.size); assertTrue(got.contentEquals(px))
+    }
+
     @Test fun version() {
         val g = listOf(File("build.gradle.kts"), File("app/build.gradle.kts")).first { it.exists() && it.readText().contains("versionCode") }.readText()
         assertTrue(g.contains("versionCode = 144")); assertTrue(g.contains("versionName = \"1.5.7\""))

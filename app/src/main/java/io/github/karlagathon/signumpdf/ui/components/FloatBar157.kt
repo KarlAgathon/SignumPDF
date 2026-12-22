@@ -3,7 +3,8 @@ package io.github.karlagathon.signumpdf.ui.components
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.gestures.detectDragGestures
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import androidx.compose.foundation.gestures.snapping.rememberSnapFlingBehavior
 import androidx.compose.foundation.layout.Arrangement
@@ -43,15 +44,21 @@ import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.input.pointer.positionChange
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
@@ -66,6 +73,7 @@ import androidx.compose.ui.unit.dp
 import io.github.karlagathon.signumpdf.R
 import io.github.karlagathon.signumpdf.data.Prefs
 import io.github.karlagathon.signumpdf.ui.theme.Champagne
+import kotlin.math.abs
 import kotlin.math.roundToInt
 
 /** Pure (tested): where a bar stands. Its place is a share of the free room, so it survives turning the phone. */
@@ -141,10 +149,32 @@ fun BoxScope.FloatBar157(bar: BarSpot157, tag: String, tab: ImageVector, items: 
         val shape = RoundedCornerShape(20.dp)
         // upright on a phone it is a little narrower than the screen, so it can be moved to the sides too
         val barW = with(density) { val a = areaW.toDp(); minOf(maxWidth, if (a < 600.dp) (a * .9f).coerceAtLeast(minOf(a, 320.dp)) else a - 20.dp) }
+        val moveNow by rememberUpdatedState<(Offset) -> Unit> { d -> bar.drag(d.x, d.y, at(ownW, ownH), areaW, areaH, ownW, ownH) }
+        var scrolls by remember { mutableStateOf(false) }
+        val slides by rememberUpdatedState(inside != null || scrolls)
         Row(Modifier.align(Alignment.TopStart).offset { if (ownH == 0) IntOffset(areaW * 2, 0) else at(ownW, ownH) }.width(barW)
             .onSizeChanged { ownH = it.height; ownW = it.width }.shadow(10.dp, shape).clip(shape).background(Color(0xFF101012)).border(1.dp, Color(0xFF5A5038), shape).goldTopLine()
             // any part of the bar moves it; where the icons can scroll, a movement along the row scrolls them
-            .pointerInput(bar) { detectDragGestures(onDragEnd = { bar.keep() }) { ch, d -> ch.consume(); bar.drag(d.x, d.y, at(ownW, ownH), areaW, areaH, ownW, ownH) } }
+            .pointerInput(bar) {
+                val grip = 36.dp.toPx()
+                awaitEachGesture {
+                    val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
+                    var sum = Offset.Zero; var mine = false
+                    while (true) {
+                        val ch = awaitPointerEvent(PointerEventPass.Initial).changes.firstOrNull { it.id == down.id } ?: break
+                        if (!ch.pressed) break
+                        val d = ch.positionChange()
+                        if (!mine) {
+                            sum += d
+                            if (sum.getDistance() <= viewConfiguration.touchSlop) continue
+                            // along the row: the icons (or the slider) may move; everywhere else and in every other direction the bar
+                            if (slides && down.position.x > grip && abs(sum.x) > abs(sum.y) * 1.4f) break
+                            mine = true; ch.consume(); moveNow(sum)
+                        } else { ch.consume(); moveNow(d) }
+                    }
+                    if (mine) bar.keep()
+                }
+            }
             .testTag(tag), verticalAlignment = Alignment.CenterVertically) {
             if (inside != null) { inside(); return@Row }
             val moveLabel = stringResource(R.string.dp_move)
@@ -159,6 +189,7 @@ fun BoxScope.FloatBar157(bar: BarSpot157, tag: String, tab: ImageVector, items: 
                 val w = this.maxWidth / seen
                 val row = rememberLazyListState()
                 val sheets = (count + seen - 1) / seen
+                SideEffect { scrolls = sheets > 1 }
                 val sheet by remember(count, seen) { derivedStateOf { if (!row.canScrollForward) sheets - 1 else ((row.firstVisibleItemIndex + seen / 2) / seen).coerceIn(0, sheets - 1) } }
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
                     LazyRow(state = row, flingBehavior = rememberSnapFlingBehavior(row), userScrollEnabled = sheets > 1) {
@@ -168,8 +199,8 @@ fun BoxScope.FloatBar157(bar: BarSpot157, tag: String, tab: ImageVector, items: 
                 }
             }
             Line157()
-            Entry157(BarItem157("hide", if (bar.left) Icons.Outlined.KeyboardDoubleArrowLeft else Icons.Outlined.KeyboardDoubleArrowRight, stringResource(R.string.sr_hide)) { bar.hide() }, hideTag, Modifier.width(52.dp))
-            Entry157(BarItem157("close", Icons.Outlined.Close, stringResource(R.string.close), run = onClose), closeTag, Modifier.width(54.dp))
+            Entry157(BarItem157("hide", if (bar.left) Icons.Outlined.KeyboardDoubleArrowLeft else Icons.Outlined.KeyboardDoubleArrowRight, stringResource(R.string.sr_hide)) { bar.hide() }, hideTag, Modifier.width(52.dp).align(Alignment.Top))
+            Entry157(BarItem157("close", Icons.Outlined.Close, stringResource(R.string.close), run = onClose), closeTag, Modifier.width(54.dp).align(Alignment.Top))
         }
     }
 }

@@ -622,7 +622,16 @@ private fun renderCardSide(side: ScanPage, maxSide: Int): ScanRender? {
  */
 private fun finishCard(input: Bitmap): Bitmap {
     var bmp = input
-    runCatching { OpenCvScanner.cleanExterior(bmp) }.getOrNull()?.let { if (it !== bmp) { bmp.recycle(); bmp = it } }
+    runCatching { OpenCvScanner.cleanExterior(bmp, card = true) }.getOrNull()?.let { if (it !== bmp) { bmp.recycle(); bmp = it } }
+    // 1.5.7: a strip of the table around the card, whatever colours they have
+    runCatching {
+        val k = minOf(1f, 900f / maxOf(bmp.width, bmp.height)); val sw = (bmp.width * k).roundToInt(); val sh = (bmp.height * k).roundToInt()
+        val small = Bitmap.createScaledBitmap(bmp, sw, sh, true)
+        val px = IntArray(sw * sh).also { small.getPixels(it, 0, sw, 0, 0, sw, sh) }
+        if (small !== bmp) small.recycle()
+        val r = io.github.karlagathon.signumpdf.scan.CardRim157.of(px, sw, sh).map { (it / k).roundToInt() }
+        if (r.any { it > 0 }) Bitmap.createBitmap(bmp, r[0], r[1], bmp.width - r[0] - r[2], bmp.height - r[1] - r[3]) else bmp
+    }.getOrNull()?.let { if (it !== bmp) { bmp.recycle(); bmp = it } }
     val card = 85.6f / 53.98f
     val ratio = bmp.width.toFloat() / bmp.height
     val target = if (ratio >= 1f) card else 1f / card
@@ -741,7 +750,7 @@ private fun renderIdSheet(page: ScanPage, maxSide: Int): ScanRender? {
         if (internal) {
             val result = try {
                 if (page.filter != ScanFilter.ORIGINAL && !crop.contentEquals(Perspective.FULL)) {
-                    val cleaned = OpenCvScanner.cleanExterior(source)
+                    val cleaned = OpenCvScanner.cleanExterior(source, card = cardLook)
                     if (cleaned !== source) { source.recycle(); source = cleaned }
                 }
                 OpenCvScanner.enhance(source, page.filter, card = cardLook)

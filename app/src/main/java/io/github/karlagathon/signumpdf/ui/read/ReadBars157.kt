@@ -122,17 +122,20 @@ internal class Looks157(
 @Stable
 internal class LookSpot157 : BarSpot157("look") { var open by mutableStateOf<String?>(null) }
 
+/** letters that only show a look; the same in every language */
+private val SAMPLE157 = "Aa" to "Ag"
+
 @Composable
 private fun Paper157Draw(p: Paper157, on: Boolean) {
     Box(Modifier.size(28.dp).then(if (on) Modifier.border(2.dp, Champagne.Soft, RoundedCornerShape(9.dp)).padding(3.dp) else Modifier.padding(1.dp)).clip(RoundedCornerShape(7.dp)).background(p.back)
-        .border(1.dp, Color(0xFF6A665C), RoundedCornerShape(7.dp)), contentAlignment = Alignment.Center) { Text("Aa", color = p.ink, fontSize = 11.sp, fontWeight = FontWeight.Bold, maxLines = 1) }
+        .border(1.dp, Color(0xFF6A665C), RoundedCornerShape(7.dp)), contentAlignment = Alignment.Center) { Text(SAMPLE157.first, color = p.ink, fontSize = 11.sp, fontWeight = FontWeight.Bold, maxLines = 1) }
 }
 
 @Composable
 private fun Gap157(d: Dp) { Canvas(Modifier.size(28.dp)) { for (k in -1..1) drawLine(Champagne.Soft, Offset(3.dp.toPx(), center.y + k * d.toPx()), Offset(size.width - (if (k == 1) 10 else 3).dp.toPx(), center.y + k * d.toPx()), 2.4.dp.toPx(), StrokeCap.Round) } }
 
 @Composable
-private fun Ag157(f: FontFamily) { Text("Ag", color = Champagne.Soft, fontSize = 20.sp, fontWeight = FontWeight.Bold, fontFamily = f, maxLines = 1) }
+private fun Ag157(f: FontFamily) { Text(SAMPLE157.second, color = Champagne.Soft, fontSize = 20.sp, fontWeight = FontWeight.Bold, fontFamily = f, maxLines = 1) }
 
 @Composable
 private fun RowScope.Steps157(v: Float, range: ClosedFloatingPointRange<Float>, step: Float, text: String, tag: String, minus: String, plus: String, on: (Float) -> Unit) {
