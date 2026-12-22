@@ -1,5 +1,7 @@
 package io.github.karlagathon.signumpdf.ui.workspace
 
+import io.github.karlagathon.signumpdf.ui.read.LookBar157
+import io.github.karlagathon.signumpdf.ui.read.OptionsRow154
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material.icons.outlined.Pageview
 import androidx.compose.material.icons.outlined.FormatSize
@@ -299,7 +301,7 @@ internal fun EditTools153(st: WsState, actions: DocActions, h: BarHooks) {
     }
 }
 
-internal class ReadHooks157(val page: Int, val close: () -> Unit, val way: () -> Unit, val look: () -> Unit, val mark: () -> Unit, val edit: () -> Unit, val tools: () -> Unit)
+internal class ReadHooks157(val page: Int, val close: () -> Unit, val contents: () -> Unit, val way: () -> Unit, val look: () -> Unit, val mark: () -> Unit, val edit: () -> Unit, val tools: () -> Unit)
 
 /** 1.5.7 (mockup "Položeno čitanje"): lying down the three dots of a document offer everything for reading at once */
 @Composable
@@ -308,9 +310,9 @@ internal fun BoxScope.Read157(st: WsState, h: ReadHooks157) {
     val night = darkPagesNow()
     fun opt(key: String, icon: ImageVector, label: String, run: () -> Unit) = io.github.karlagathon.signumpdf.ui.read.Option154(key, icon, label) { h.close(); run() }
     fun leave(sc: io.github.karlagathon.signumpdf.ui.Screen) { s.lastPage = h.page; s.sourceUri?.let { io.github.karlagathon.signumpdf.data.Prefs.setPagePosition(it.toString(), h.page) }; io.github.karlagathon.signumpdf.ui.App.go(sc) }
-    io.github.karlagathon.signumpdf.ui.read.OptionsRow154(listOf(
+    OptionsRow154(listOf(
         opt("goto", Icons.Outlined.Pageview, stringResource(R.string.d154_goto)) { st.dialog = Dlg.GoTo },
-        opt("contents", Icons.AutoMirrored.Outlined.List, stringResource(R.string.d154_contents)) { st.dialog = Dlg.Outline },
+        opt("contents", Icons.AutoMirrored.Outlined.List, stringResource(R.string.d154_contents), h.contents),
         opt("notes", Icons153.Note, stringResource(R.string.d153_fan_notes)) { st.dialog = Dlg.Annotations },
         opt("search", Icons.Outlined.Search, stringResource(R.string.search)) { st.search156.start(h.page) },
         opt("way", io.github.karlagathon.signumpdf.ui.read.WayIcon157, stringResource(R.string.d157_way), h.way),
@@ -328,7 +330,7 @@ internal fun BoxScope.Read157(st: WsState, h: ReadHooks157) {
 internal fun BoxScope.PageLook157(st: WsState, bar: io.github.karlagathon.signumpdf.ui.read.LookSpot157, geo: ZoomGeo, size: androidx.compose.ui.unit.IntSize, onClose: () -> Unit) {
     val p = io.github.karlagathon.signumpdf.data.Prefs
     val now = if (darkPagesNow()) "NIGHT" else if (p.sepia157) "SEPIA" else "ORIGINAL"
-    io.github.karlagathon.signumpdf.ui.read.LookBar157(bar, io.github.karlagathon.signumpdf.ui.read.Looks157(listOf(
+    LookBar157(bar, io.github.karlagathon.signumpdf.ui.read.Looks157(listOf(
         io.github.karlagathon.signumpdf.ui.read.Paper157("ORIGINAL", R.string.reader_original, Color.White, Color(0xFF151515)),
         io.github.karlagathon.signumpdf.ui.read.Paper157("SEPIA", R.string.reader_sepia, Color(0xFFF4ECD8), Color(0xFF3B2F22)),
         io.github.karlagathon.signumpdf.ui.read.Paper157("NIGHT", R.string.reader_night, Color.Black, Color(0xFFE2E2E2))), now,

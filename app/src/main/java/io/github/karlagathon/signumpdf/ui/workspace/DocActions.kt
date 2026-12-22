@@ -277,6 +277,9 @@ class DocActions(val st: WsState, val ctx: Context) {
         App.closeWorkspace(s.id)
     }
 
+    /** 1.5.7: also without chapters: the sheet has the page slider */
+    fun contents157() { App.launchBusy(App.str(R.string.loading)) { st.dialog = Dlg.Outline(withContext(Dispatchers.IO) { PdfTools.outline(s.current.rev) }) } }
+
     fun showOutline() {
         App.launchBusy(App.str(R.string.loading)) {
             val items = withContext(Dispatchers.IO) { PdfTools.outline(s.current.rev) }

@@ -1,5 +1,6 @@
 package io.github.karlagathon.signumpdf.ui.workspace
 
+import io.github.karlagathon.signumpdf.ui.read.WayBar157
 import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.draw.drawWithContent
@@ -1655,12 +1656,12 @@ fun WorkspaceScreen(scr: Screen.Workspace, st: WsState) {
                         if (App.background != null) Box(Modifier.align(Alignment.TopEnd).size(15.dp).clip(CircleShape).background(Champagne.Soft).border(2.dp, Color.Black, CircleShape).testTag("read_busy151"))
                     }
                     if (options157) Read157(st, ReadHooks157(
-                        page = listState.firstVisibleItemIndex, close = { options157 = false },
+                        page = listState.firstVisibleItemIndex, close = { options157 = false }, contents = { actions.contents157() },
                         way = { st.marking154 = false; st.markTool154 = null; looking157 = false; wayBar157.side = 0; waying157 = true },
                         look = { st.marking154 = false; st.markTool154 = null; waying157 = false; lookBar157.side = 0; lookBar157.open = null; looking157 = true },
                         mark = { waying157 = false; looking157 = false; if (s.info?.canAnnotate == true) { st.markBar154.side = 0; st.marking154 = true; st.markTool154 = io.github.karlagathon.signumpdf.ui.components.MarkTool154.HIGHLIGHT } else st.dialog = Dlg.Restricted },
                         edit = { edit153() }, tools = { fullScreen = false; bars153 = true }))
-                    if (waying157 && !options157 && chosen == null) io.github.karlagathon.signumpdf.ui.read.WayBar157(wayBar157, io.github.karlagathon.signumpdf.ui.read.ReaderLayout.VERTICAL, true, { l ->
+                    if (waying157 && !options157 && chosen == null) WayBar157(wayBar157, io.github.karlagathon.signumpdf.ui.read.ReaderLayout.VERTICAL, true, { l ->
                         waying157 = false; io.github.karlagathon.signumpdf.ui.read.ReaderPrefs.setLayout(readKey157, l, true); s.wayOpened157 = true
                         if (l != io.github.karlagathon.signumpdf.ui.read.ReaderLayout.VERTICAL) { s.lastPage = listState.firstVisibleItemIndex; s.sourceUri?.let { Prefs.setPagePosition(it.toString(), s.lastPage) }; App.go(Screen.Reader(s.id)) } }) { waying157 = false }
                     if (looking157 && !options157 && chosen == null) PageLook157(st, lookBar157, zoomGeo, docSize157) { looking157 = false; lookBar157.open = null }

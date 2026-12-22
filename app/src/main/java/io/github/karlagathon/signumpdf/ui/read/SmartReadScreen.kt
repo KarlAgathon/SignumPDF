@@ -301,6 +301,7 @@ fun SmartReadScreen(sessionId: String, autoPlay: Boolean = false) {
 
     // ------- text to speech (installed Android voices; nothing is sent anywhere by this app)
     var shownNow by remember { mutableStateOf(listOf<Int>()) }
+    val turn = remember { Turn156() }
     var tts by remember { mutableStateOf<TextToSpeech?>(null) }
     DisposableEffect(Unit) { onDispose { tts?.stop(); tts?.shutdown() } }
     fun speakFrom(i: Int) {
@@ -573,7 +574,6 @@ fun SmartReadScreen(sessionId: String, autoPlay: Boolean = false) {
     val read = if (b.isEmpty()) 0f else if (list.firstVisibleItemIndex > 0 && !list.canScrollForward) 1f else ((first + 1).toFloat() / b.size).coerceIn(0f, 1f)
     val pages = (b.maxOfOrNull { it.page } ?: 0) + 1
     // 1.5.6: a swipe to the side turns the page like in a book
-    val turn = remember { Turn156() }
     val sheetLayer = androidx.compose.ui.graphics.rememberGraphicsLayer()
     val sheetPaint = remember { android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG or android.graphics.Paint.FILTER_BITMAP_FLAG) }
     val still = rememberReducedMotion(panel)
