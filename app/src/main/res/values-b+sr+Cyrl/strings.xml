@@ -2508,4 +2508,15 @@
     <string name="d156_no_room">Нови текст не стане у овај ред. Изабери мању величину или ужи фонт.</string>
     <string name="d156_scan_text">Овај текст је део слике. Речи се могу променити, али не и боја ни фонт.</string>
     <string name="d156_keyboard">Тастатура</string>
+    <string name="d157_way">Начин</string>
+    <string name="d157_turn">Листање</string>
+    <string name="d157_paper">Папир</string>
+    <string name="d157_spacing">Размак</string>
+    <string name="d157_screen">Екран укључен</string>
+    <string name="d157_voice">Брзина гласа</string>
+    <string name="d157_font_book">Књига</string>
+    <string name="d157_font_modern">Модерно</string>
+    <string name="d157_font_type">Писаћа машина</string>
+    <string name="d157_screen_on">Екран остаје укључен док читате.</string>
+    <string name="d157_screen_off">Екран се гаси како је подешено на уређају.</string>
 </resources>

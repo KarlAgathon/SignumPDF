@@ -215,9 +215,9 @@ fun ToolsBody(embedded: Boolean, initialQuery: String = "") {
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = Dims.margin),
             verticalArrangement = Arrangement.spacedBy(8.dp)) {
             if (cat == 0 && query.isBlank()) {
-                val width = androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp
+                val fit = io.github.karlagathon.signumpdf.ui.components.fit157()
                 val fontScale = androidx.compose.ui.platform.LocalDensity.current.fontScale
-                val columns = if (width >= 330 && fontScale <= 1.35f) 2 else 1
+                val columns = fit.groups(fontScale)
                 val height = if (fontScale <= 1.15f) 124.dp else 150.dp
                 val summaries = mapOf(
                     C_CREATE to listOf(R.string.t_scan, R.string.t_create, R.string.t_edit),
@@ -253,7 +253,7 @@ fun ToolsBody(embedded: Boolean, initialQuery: String = "") {
                                 }
                             }
                         }
-                        if (row.size < columns) Spacer(Modifier.weight(1f))
+                        repeat(columns - row.size) { Spacer(Modifier.weight(1f)) }
                     }
                 }
             } else {
@@ -273,9 +273,9 @@ fun ToolsBody(embedded: Boolean, initialQuery: String = "") {
                     (query.isBlank() && entry.cat == cat) || (query.isNotBlank() &&
                         (label.contains(query.trim(), true) || summary.contains(query.trim(), true)))
                 }
-                val width = androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp
+                val fit = io.github.karlagathon.signumpdf.ui.components.fit157()
                 val fontScale = androidx.compose.ui.platform.LocalDensity.current.fontScale
-                val columns = if (width >= 330 && fontScale <= 1.35f) 2 else 1
+                val columns = fit.tools(fontScale)
                 shown.chunked(columns).forEach { row ->
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                         row.forEach { entry ->
@@ -293,7 +293,7 @@ fun ToolsBody(embedded: Boolean, initialQuery: String = "") {
                                     overflow = TextOverflow.Ellipsis)
                             }
                         }
-                        if (row.size < columns) Spacer(Modifier.weight(1f))
+                        repeat(columns - row.size) { Spacer(Modifier.weight(1f)) }
                     }
                 }
             }

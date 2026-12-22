@@ -1,5 +1,14 @@
 package io.github.karlagathon.signumpdf.ui.workspace
 
+import androidx.compose.material.icons.outlined.Search
+import androidx.compose.material.icons.outlined.Pageview
+import androidx.compose.material.icons.outlined.FormatSize
+import androidx.compose.material.icons.outlined.LightMode
+import androidx.compose.material.icons.outlined.DarkMode
+import androidx.compose.material.icons.outlined.BorderColor
+import androidx.compose.material.icons.outlined.AutoStories
+import androidx.compose.material.icons.automirrored.outlined.VolumeUp
+import androidx.compose.material.icons.automirrored.outlined.List
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
@@ -171,7 +180,7 @@ internal fun BoxScope.MarkLayer154(st: WsState, actions: DocActions, onEdit: () 
         if (s.info?.canCopy == true) MarkExtra154("copy", Icons.Outlined.ContentCopy, copy) { actions.copySelection(ts) } else null,
         if (s.info?.canModify == true) MarkExtra154("edit", Icons153.Pen, edit, onEdit) else null,
         MarkExtra154("more", Icons.Outlined.MoreHoriz, more, onMore))
-    MarkBar154(st.markBar154, st.markTool154, extras) { t ->
+    MarkBar154(st.markBar154, st.markTool154, extras, { st.marking154 = false; st.markTool154 = null; st.textSel = null }) { t ->
         when {
             !may -> st.dialog = Dlg.Restricted
             ts != null -> { st.markTool154 = t; if (t == MarkTool154.NOTE) st.dialog = Dlg.Comment(ts) else actions.markSelection(ts, t.type, null, io.github.karlagathon.signumpdf.ui.components.MarkStyles156.of(t.type)) }
@@ -288,4 +297,43 @@ internal fun EditTools153(st: WsState, actions: DocActions, h: BarHooks) {
             st.dock144 = if (ts != null || sel?.kind == OverlayKind.TEXT) "text" else "object"
         })
     }
+}
+
+internal class ReadHooks157(val page: Int, val close: () -> Unit, val way: () -> Unit, val look: () -> Unit, val mark: () -> Unit, val edit: () -> Unit, val tools: () -> Unit)
+
+/** 1.5.7 (mockup "Položeno čitanje"): lying down the three dots of a document offer everything for reading at once */
+@Composable
+internal fun BoxScope.Read157(st: WsState, h: ReadHooks157) {
+    val s = st.s
+    val night = darkPagesNow()
+    fun opt(key: String, icon: ImageVector, label: String, run: () -> Unit) = io.github.karlagathon.signumpdf.ui.read.Option154(key, icon, label) { h.close(); run() }
+    fun leave(sc: io.github.karlagathon.signumpdf.ui.Screen) { s.lastPage = h.page; s.sourceUri?.let { io.github.karlagathon.signumpdf.data.Prefs.setPagePosition(it.toString(), h.page) }; io.github.karlagathon.signumpdf.ui.App.go(sc) }
+    io.github.karlagathon.signumpdf.ui.read.OptionsRow154(listOf(
+        opt("goto", Icons.Outlined.Pageview, stringResource(R.string.d154_goto)) { st.dialog = Dlg.GoTo },
+        opt("contents", Icons.AutoMirrored.Outlined.List, stringResource(R.string.d154_contents)) { st.dialog = Dlg.Outline },
+        opt("notes", Icons153.Note, stringResource(R.string.d153_fan_notes)) { st.dialog = Dlg.Annotations },
+        opt("search", Icons.Outlined.Search, stringResource(R.string.search)) { st.search156.start(h.page) },
+        opt("way", io.github.karlagathon.signumpdf.ui.read.WayIcon157, stringResource(R.string.d157_way), h.way),
+        opt("look", Icons.Outlined.FormatSize, stringResource(R.string.sr_look), h.look),
+        opt("aloud", Icons.AutoMirrored.Outlined.VolumeUp, stringResource(R.string.d154_aloud)) { leave(io.github.karlagathon.signumpdf.ui.Screen.SmartRead(s.id, autoPlay = true)) },
+        opt("mark", Icons.Outlined.BorderColor, stringResource(R.string.d154_mark), h.mark),
+        opt("edit", Icons153.Pen, stringResource(R.string.document_edit), h.edit),
+        opt("night", if (night) Icons.Outlined.LightMode else Icons.Outlined.DarkMode, stringResource(if (night) R.string.reader_original else R.string.reader_night)) { io.github.karlagathon.signumpdf.data.Prefs.putDarkPagesMode(if (night) 0 else 2) },
+        opt("smart", Icons.Outlined.AutoStories, stringResource(R.string.t_smart_read)) { leave(io.github.karlagathon.signumpdf.ui.Screen.SmartRead(s.id)) },
+        opt("tools", Icons153.Bars, stringResource(R.string.d153_fan_tools), h.tools))) { h.close() }
+}
+
+/** paper and size of the pages of a document (their letters are the letters of the PDF) */
+@Composable
+internal fun BoxScope.PageLook157(st: WsState, bar: io.github.karlagathon.signumpdf.ui.read.LookSpot157, geo: ZoomGeo, size: androidx.compose.ui.unit.IntSize, onClose: () -> Unit) {
+    val p = io.github.karlagathon.signumpdf.data.Prefs
+    val now = if (darkPagesNow()) "NIGHT" else if (p.sepia157) "SEPIA" else "ORIGINAL"
+    io.github.karlagathon.signumpdf.ui.read.LookBar157(bar, io.github.karlagathon.signumpdf.ui.read.Looks157(listOf(
+        io.github.karlagathon.signumpdf.ui.read.Paper157("ORIGINAL", R.string.reader_original, Color.White, Color(0xFF151515)),
+        io.github.karlagathon.signumpdf.ui.read.Paper157("SEPIA", R.string.reader_sepia, Color(0xFFF4ECD8), Color(0xFF3B2F22)),
+        io.github.karlagathon.signumpdf.ui.read.Paper157("NIGHT", R.string.reader_night, Color.Black, Color(0xFFE2E2E2))), now,
+        { k -> p.putDarkPagesMode(if (k == "NIGHT") 2 else 0); p.putSepia157(k == "SEPIA") },
+        st.zoom, 1f..3f, .1f, "${kotlin.math.round(st.zoom * 100).toInt()} %", { z ->
+            val c = androidx.compose.ui.geometry.Offset(size.width / 2f, size.height / 3f)
+            geo.capture(c, st.zoom)?.let { geo.applyAnchor(it, c, z) }; st.zoom = z })) { onClose() }
 }

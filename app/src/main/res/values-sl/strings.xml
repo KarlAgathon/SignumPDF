@@ -2510,4 +2510,15 @@
     <string name="d156_no_room">Novo besedilo ne gre v to vrstico. Izberi manjšo velikost ali ožjo pisavo.</string>
     <string name="d156_scan_text">To besedilo je del slike. Besede lahko spremeniš, barve in pisave pa ne.</string>
     <string name="d156_keyboard">Tipkovnica</string>
+    <string name="d157_way">Način</string>
+    <string name="d157_turn">Listanje</string>
+    <string name="d157_paper">Papir</string>
+    <string name="d157_spacing">Razmik</string>
+    <string name="d157_screen">Zaslon vklopljen</string>
+    <string name="d157_voice">Hitrost glasu</string>
+    <string name="d157_font_book">Knjiga</string>
+    <string name="d157_font_modern">Moderno</string>
+    <string name="d157_font_type">Pisalni stroj</string>
+    <string name="d157_screen_on">Zaslon ostane vklopljen med branjem.</string>
+    <string name="d157_screen_off">Zaslon se izklopi, kot je nastavljeno v napravi.</string>
 </resources>

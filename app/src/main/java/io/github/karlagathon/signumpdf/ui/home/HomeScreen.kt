@@ -311,16 +311,15 @@ fun HomeScreen() {
                     }
                     // next update: big 2 x 2 buttons while there are no favourites; one compact row once there are
                     // 15.12.2026 (owner): in landscape all four big buttons stand in one row, so all of them are seen at once
-                    val landscape = androidx.compose.ui.platform.LocalConfiguration.current.orientation ==
-                        android.content.res.Configuration.ORIENTATION_LANDSCAPE
+                    val fit = io.github.karlagathon.signumpdf.ui.components.fit157()
                     // 1.4.0 (owner 15.12.2026): the four buttons always stay big (2 x 2, one row in landscape) — favourites
                     // scroll left/right below them and recents up/down, so the buttons never shrink
                     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(Dims.gap)) {
-                        tiles.chunked(if (landscape) 4 else 2).forEach { row ->
+                        tiles.chunked(if (fit.one) 4 else 2).forEach { row ->
                             Row(horizontalArrangement = Arrangement.spacedBy(Dims.gap)) {
                                 row.forEach { tile ->
                                     ActionTile(tile.icon, stringResource(tile.label), { run(tile.action) }, Modifier.weight(1f).testTag("home_" + tile.action.name.lowercase()), home = true,
-                                        subtitle = if (tile.sub != 0) stringResource(tile.sub) else null)
+                                        subtitle = if (tile.sub != 0) stringResource(tile.sub) else null, low = fit.low)
                                 }
                             }
                         }
@@ -415,37 +414,53 @@ fun HomeScreen() {
 /** Instrumented tests drive the app themselves; the first-run permission sheet would only get in their way. */
 internal fun underTest(): Boolean = runCatching { Class.forName("androidx.test.platform.app.InstrumentationRegistry"); true }.getOrDefault(false)
 
+/**
+ * 1.5.7 (mockup "Donji meni"): on wide screens four big fields as wide as the buttons above; the whole field can be tapped.
+ * An upright phone keeps its low row.
+ */
 @Composable
 private fun BottomNav(tab: Int, onTab: (Int) -> Unit, onSettings: () -> Unit) {
     val c = LocalSignum.current
+    val fit = io.github.karlagathon.signumpdf.ui.components.fit157()
     Column(Modifier.fillMaxWidth().background(c.surface)) {
         HorizontalDivider(color = c.separator)
-        Row(Modifier.fillMaxWidth().windowInsetsPadding(WindowInsets.navigationBars).height(76.dp), verticalAlignment = Alignment.CenterVertically) {
-            NavItem(Icons.Outlined.Home, stringResource(R.string.nav_home), tab == 0, Modifier.weight(1f).testTag("nav_home")) { onTab(0) }
-            NavItem(Icons.Outlined.GridView, stringResource(R.string.nav_tools), tab == 1, Modifier.weight(1f).testTag("nav_tools")) { onTab(1) }
-            NavItem(Icons.Outlined.Folder, stringResource(R.string.nav_files), tab == 2, Modifier.weight(1f).testTag("nav_files")) { onTab(2) }
-            NavItem(Icons.Outlined.Settings, stringResource(R.string.settings), false, Modifier.weight(1f).testTag("nav_settings"),
+        Row(Modifier.fillMaxWidth().windowInsetsPadding(WindowInsets.navigationBars)
+            .then(if (fit.one) Modifier.padding(horizontal = Dims.margin, vertical = if (fit.low) 5.dp else 8.dp).height(if (fit.low) 50.dp else 66.dp) else Modifier.height(76.dp)),
+            horizontalArrangement = Arrangement.spacedBy(if (fit.one) Dims.gap else 0.dp), verticalAlignment = Alignment.CenterVertically) {
+            NavItem(Icons.Outlined.Home, stringResource(R.string.nav_home), tab == 0, Modifier.weight(1f).testTag("nav_home"), fit) { onTab(0) }
+            NavItem(Icons.Outlined.GridView, stringResource(R.string.nav_tools), tab == 1, Modifier.weight(1f).testTag("nav_tools"), fit) { onTab(1) }
+            NavItem(Icons.Outlined.Folder, stringResource(R.string.nav_files), tab == 2, Modifier.weight(1f).testTag("nav_files"), fit) { onTab(2) }
+            NavItem(Icons.Outlined.Settings, stringResource(R.string.settings), false, Modifier.weight(1f).testTag("nav_settings"), fit,
                 update = io.github.karlagathon.signumpdf.update.SmartUpdate.info != null, onClick = onSettings)
         }
     }
 }
 
 @Composable
-private fun NavItem(icon: androidx.compose.ui.graphics.vector.ImageVector, label: String, on: Boolean, modifier: Modifier, enabled: Boolean = true, update: Boolean = false, onClick: () -> Unit) {
+private fun NavItem(icon: androidx.compose.ui.graphics.vector.ImageVector, label: String, on: Boolean, modifier: Modifier, fit: io.github.karlagathon.signumpdf.ui.components.Fit157, update: Boolean = false, onClick: () -> Unit) {
     val c = LocalSignum.current
     val updateLabel = if (update) label + ", " + stringResource(R.string.update_dialog_title) else null
-    Column(modifier.fillMaxHeight().alpha(if (enabled) 1f else 0.38f).clickable(enabled = enabled, onClick = onClick).semantics {
-        selected = on
-        if (updateLabel != null) contentDescription = updateLabel
-    }, horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
-        // 1.2.3: navigation icons 30 % larger than the 24 dp baseline; labels unchanged
-        Box(Modifier.size(31.dp)) {
-            Icon(icon, null, Modifier.fillMaxSize(), tint = if (on) c.accent else c.text)
-            if (update) io.github.karlagathon.signumpdf.update.UpdateBadge(
-                Modifier.align(Alignment.TopEnd).offset(x = 6.dp, y = (-3).dp))
+    val shape = androidx.compose.foundation.shape.RoundedCornerShape(if (fit.low) 16.dp else Dims.tileRadius)
+    val own = modifier.fillMaxHeight().then(if (!fit.one) Modifier else Modifier.clip(shape).background(if (on) c.accent.copy(alpha = .16f) else c.surface)
+        .border(if (on) 1.5.dp else Dims.border, if (on) c.accent else c.homeOutline, shape))
+        .clickable(onClick = onClick).semantics {
+            selected = on
+            if (updateLabel != null) contentDescription = updateLabel
         }
-        Text(label, color = if (on) c.accent else c.text, style = MaterialTheme.typography.labelSmall,
-            textAlign = androidx.compose.ui.text.style.TextAlign.Center, maxLines = 2)
+    @Composable fun picture(size: androidx.compose.ui.unit.Dp) = Box(Modifier.size(size)) {
+        Icon(icon, null, Modifier.fillMaxSize(), tint = if (on) c.accent else c.text)
+        if (update) io.github.karlagathon.signumpdf.update.UpdateBadge(Modifier.align(Alignment.TopEnd).offset(x = 6.dp, y = (-3).dp))
+    }
+    val tint = if (on) c.accent else c.text
+    // the word beside the icon where there is room for it (always on a phone lying down: there is no height)
+    if (fit.one && (fit.low || fit.width / fit.scale >= 840)) Row(own.padding(horizontal = 8.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center) {
+        picture(if (fit.low) 27.dp else 32.dp)
+        io.github.karlagathon.signumpdf.ui.components.AdaptiveLabel(label, tint, Modifier.padding(start = 10.dp).weight(1f, fill = false), maxSp = 17f, minSp = 11f)
+    } else Column(own, horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
+        // 1.2.3: navigation icons 30 % larger than the 24 dp baseline; labels unchanged
+        picture(31.dp)
+        if (fit.one) io.github.karlagathon.signumpdf.ui.components.AdaptiveLabel(label, tint, Modifier.padding(horizontal = 4.dp), maxSp = 15f, minSp = 10f)
+        else Text(label, color = tint, style = MaterialTheme.typography.labelSmall, textAlign = androidx.compose.ui.text.style.TextAlign.Center, maxLines = 2)
     }
 }
 
@@ -483,7 +498,7 @@ private fun FavoritesStrip(favorites: List<RecentDoc>, onOpen: (RecentDoc) -> Un
     }
     Spacer(Modifier.height(8.dp))
     // 1.5.5 (mockup "Početni ekran A2"): cards as wide as the big buttons above, filled with the top of the first page
-    val across = if (androidx.compose.ui.platform.LocalConfiguration.current.orientation == android.content.res.Configuration.ORIENTATION_LANDSCAPE) 4 else 2
+    val fit = io.github.karlagathon.signumpdf.ui.components.fit157(); val across = fit.favourites
     androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxWidth()) {
         val w = (maxWidth - Dims.gap * (across - 1)) / across
         val shape = androidx.compose.foundation.shape.RoundedCornerShape(Dims.tileRadius)
@@ -497,7 +512,7 @@ private fun FavoritesStrip(favorites: List<RecentDoc>, onOpen: (RecentDoc) -> Un
                     Column(Modifier.width(w).clip(shape).background(c.surface).border(Dims.border, c.homeOutline, shape)
                         .combinedClickable(onClickLabel = r.name, onLongClickLabel = stringResource(R.string.more_actions), onLongClick = { open = true }) { onOpen(r) }
                         .testTag("home_fav_$i"), horizontalAlignment = Alignment.CenterHorizontally) {
-                        FavThumb(r, Modifier.fillMaxWidth().height(90.dp))
+                        FavThumb(r, Modifier.fillMaxWidth().height(fit.thumb.dp))
                         Text(HomeNames155.short(r.name), color = c.text, style = MaterialTheme.typography.titleMedium, maxLines = 1,
                             overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
                             modifier = Modifier.padding(horizontal = 6.dp, vertical = 6.dp).semantics { contentDescription = r.name })

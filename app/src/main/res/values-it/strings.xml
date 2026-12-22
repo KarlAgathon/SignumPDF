@@ -2508,4 +2508,15 @@
     <string name="d156_no_room">Il nuovo testo non entra in questa riga. Scegli una dimensione minore o un carattere più stretto.</string>
     <string name="d156_scan_text">Questo testo fa parte di un’immagine. Puoi cambiare le parole, ma non il colore o il carattere.</string>
     <string name="d156_keyboard">Tastiera</string>
+    <string name="d157_way">Modalità</string>
+    <string name="d157_turn">Sfoglia</string>
+    <string name="d157_paper">Carta</string>
+    <string name="d157_spacing">Spaziatura</string>
+    <string name="d157_screen">Schermo acceso</string>
+    <string name="d157_voice">Velocità voce</string>
+    <string name="d157_font_book">Libro</string>
+    <string name="d157_font_modern">Moderno</string>
+    <string name="d157_font_type">Macchina da scrivere</string>
+    <string name="d157_screen_on">Lo schermo resta acceso durante la lettura.</string>
+    <string name="d157_screen_off">Lo schermo si spegne come impostato nel dispositivo.</string>
 </resources>

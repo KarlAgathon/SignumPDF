@@ -228,7 +228,7 @@ fun Panel(modifier: Modifier = Modifier, outlined: Boolean = true, content: @Com
 
 @Composable
 fun ActionTile(icon: ImageVector, label: String, onClick: () -> Unit, modifier: Modifier = Modifier,
-    enabled: Boolean = true, selected: Boolean = false, thumbnail: Bitmap? = null, home: Boolean = false, subtitle: String? = null) {
+    enabled: Boolean = true, selected: Boolean = false, thumbnail: Bitmap? = null, home: Boolean = false, subtitle: String? = null, low: Boolean = false) {
     val c = LocalSignum.current
     val shape = RoundedCornerShape(Dims.tileRadius)
     Column(
@@ -239,17 +239,17 @@ fun ActionTile(icon: ImageVector, label: String, onClick: () -> Unit, modifier: 
             .then(if (home && enabled) Modifier.goldTopLine(inset = 18.dp, thickness = 3.dp) else Modifier)
             .semantics { this.selected = selected }
             .clickable(enabled = enabled, role = Role.Button, onClickLabel = label, onClick = onClick)
-            .heightIn(min = if (home) 112.dp else 92.dp)
-            .padding(horizontal = 6.dp, vertical = 12.dp),
+            .heightIn(min = if (home && low) 86.dp else if (home) 112.dp else 92.dp)
+            .padding(horizontal = 6.dp, vertical = if (low) 8.dp else 12.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
     ) {
         if (thumbnail != null) androidx.compose.foundation.Image(thumbnail.asImageBitmap(), null, Modifier.size(56.dp))
-        else Icon(icon, null, tint = if (!enabled) c.muted else if (home) c.homeIcon else c.text, modifier = Modifier.size(if (home) 44.dp else 28.dp))
+        else Icon(icon, null, tint = if (!enabled) c.muted else if (home) c.homeIcon else c.text, modifier = Modifier.size(if (home && low) 32.dp else if (home) 44.dp else 28.dp))
         if (thumbnail != null) Box(Modifier.size(16.dp)) {
             if (selected) Icon(Icons.Outlined.Check, null, tint = c.accent, modifier = Modifier.fillMaxSize())
         }
-        Spacer(Modifier.size(8.dp))
+        Spacer(Modifier.size(if (low) 3.dp else 8.dp))
         Text(label, color = if (enabled) c.text else c.muted, style = if (home) MaterialTheme.typography.titleMedium else MaterialTheme.typography.labelLarge, textAlign = TextAlign.Center, maxLines = if (home) 2 else Int.MAX_VALUE)
         if (subtitle != null) Text(subtitle, color = c.text2, style = MaterialTheme.typography.bodySmall, textAlign = TextAlign.Center,
             maxLines = 2, modifier = Modifier.padding(top = 2.dp))

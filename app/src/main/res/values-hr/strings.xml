@@ -2508,4 +2508,15 @@
     <string name="d156_no_room">Novi tekst ne stane u ovaj redak. Odaberi manju veličinu ili uži font.</string>
     <string name="d156_scan_text">Ovaj tekst je dio slike. Riječi se mogu promijeniti, ali ne i boja ni font.</string>
     <string name="d156_keyboard">Tipkovnica</string>
+    <string name="d157_way">Način</string>
+    <string name="d157_turn">Listanje</string>
+    <string name="d157_paper">Papir</string>
+    <string name="d157_spacing">Razmak</string>
+    <string name="d157_screen">Zaslon uključen</string>
+    <string name="d157_voice">Brzina glasa</string>
+    <string name="d157_font_book">Knjiga</string>
+    <string name="d157_font_modern">Moderno</string>
+    <string name="d157_font_type">Pisaći stroj</string>
+    <string name="d157_screen_on">Zaslon ostaje uključen dok čitate.</string>
+    <string name="d157_screen_off">Zaslon se gasi kako je postavljeno na uređaju.</string>
 </resources>

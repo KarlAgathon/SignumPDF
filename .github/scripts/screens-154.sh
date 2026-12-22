@@ -10,7 +10,10 @@ sleep 15; $A logcat -c || true
 timeout 300 adb install -r app/build/outputs/apk/debug/app-debug.apk
 timeout 120 adb install -r app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
 adb logcat -v time > "$OUT/logcat.txt" 2>/dev/null &
-for T in Release111Test#readerFlipRendersATurnSettlesAndRemembersItsLayout; do
+for T in Update157Test#a_menus Update157Test#b_documentLyingDown Update157Test#c_waysInSmartRead Update157Test#d_barsStayWhereTheyAre TAB:Update157Test#a_menus TAB:Update157Test#b_documentLyingDown TAB:Update157Test#c_waysInSmartRead TAB:Update157Test#d_barsStayWhereTheyAre; do
+  # the size of a 10 inch tablet: 800 x 1280 dp
+  case "$T" in TAB:*) $A shell wm size 1200x1920; $A shell wm density 240; T=${T#TAB:};; *) $A shell wm size reset; $A shell wm density reset;; esac
+  sleep 3
   case "$T" in BIG:*) $A shell settings put system font_scale 1.3; T=${T#BIG:};; *) $A shell settings put system font_scale 1.0;; esac
   # the page turns only when the phone has its animations on
   case "$T" in *turningPages*) V=1.0;; *) V=0;; esac

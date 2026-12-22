@@ -2506,4 +2506,15 @@
     <string name="d156_no_room">Uusi teksti ei mahdu tälle riville. Valitse pienempi koko tai kapeampi fontti.</string>
     <string name="d156_scan_text">Tämä teksti on osa kuvaa. Sanoja voi muuttaa, mutta ei väriä tai fonttia.</string>
     <string name="d156_keyboard">Näppäimistö</string>
+    <string name="d157_way">Lukutapa</string>
+    <string name="d157_turn">Sivun kääntö</string>
+    <string name="d157_paper">Paperi</string>
+    <string name="d157_spacing">Riviväli</string>
+    <string name="d157_screen">Näyttö päällä</string>
+    <string name="d157_voice">Puhenopeus</string>
+    <string name="d157_font_book">Kirja</string>
+    <string name="d157_font_modern">Moderni</string>
+    <string name="d157_font_type">Kirjoituskone</string>
+    <string name="d157_screen_on">Näyttö pysyy päällä lukemisen aikana.</string>
+    <string name="d157_screen_off">Näyttö sammuu laitteen asetusten mukaan.</string>
 </resources>

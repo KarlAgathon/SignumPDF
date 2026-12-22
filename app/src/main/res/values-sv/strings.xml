@@ -2506,4 +2506,15 @@
     <string name="d156_no_room">Den nya texten får inte plats på raden. Välj en mindre storlek eller ett smalare typsnitt.</string>
     <string name="d156_scan_text">Texten är en del av en bild. Orden kan ändras, men inte färgen eller typsnittet.</string>
     <string name="d156_keyboard">Tangentbord</string>
+    <string name="d157_way">Läsläge</string>
+    <string name="d157_turn">Bläddra</string>
+    <string name="d157_paper">Papper</string>
+    <string name="d157_spacing">Avstånd</string>
+    <string name="d157_screen">Skärmen på</string>
+    <string name="d157_voice">Rösthastighet</string>
+    <string name="d157_font_book">Bok</string>
+    <string name="d157_font_modern">Modern</string>
+    <string name="d157_font_type">Skrivmaskin</string>
+    <string name="d157_screen_on">Skärmen är på medan du läser.</string>
+    <string name="d157_screen_off">Skärmen släcks enligt enhetens inställningar.</string>
 </resources>

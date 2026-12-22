@@ -4,8 +4,6 @@ import android.graphics.Bitmap
 import android.graphics.Paint
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
-import androidx.compose.foundation.gestures.scrollBy
-import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
@@ -76,17 +74,18 @@ internal class Turn156 {
     var fold by mutableFloatStateOf(0f); private set
     /** a line that does not fit whole on the turned page is hidden from here on; the next page begins with it */
     var cover by mutableFloatStateOf(Float.NaN)
+    /** the same for the right one of two pages */
+    var coverRight by mutableFloatStateOf(Float.NaN)
     /** what is left of the page before above the first line is hidden too (0 = nothing) */
     var roof by mutableFloatStateOf(0f)
     var busy = false; private set
-    private var roofBefore = 0f
-    private var moved = 0f
-    private var before = Float.NaN
-    private var dir = -1
+    var dir = -1; private set
+    /** how to get back when the page is let go before it is turned */
+    var undo: suspend () -> Unit = {}
     private var finger = 0f
 
     /** where one line (or picture) begins and ends on the screen */
-    class Row(val top: Float, val bottom: Float)
+    class Row(val top: Float, val bottom: Float, val item: Int = -1, val itemTop: Float = 0f)
 
     companion object {
         /** the top of the first row that is not whole above [bottom]; without one, [bottom] itself */
@@ -97,45 +96,35 @@ internal class Turn156 {
     }
 
     /** scrolling by hand: everything is seen again */
-    fun open() { cover = Float.NaN; roof = 0f }
+    fun open() { cover = Float.NaN; coverRight = Float.NaN; roof = 0f }
 
     fun drag(dx: Float, width: Float) { finger = (dx / width.coerceAtLeast(1f)).coerceIn(-1f, 1f); if (sheet != null) fold = if (dir < 0) finger.coerceAtMost(0f) else finger.coerceAtLeast(0f) }
 
-    /** [to] -1 = next page, 1 = the page before; false when there is none */
-    suspend fun begin(to: Int, list: LazyListState, layer: GraphicsLayer, plain: Boolean, top: Float, bottom: Float, rows: () -> List<Row>, onMoved: (Float) -> Unit): Boolean {
+    /**
+     * [to] -1 = next page, 1 = the page before. [move] puts the text to the other page and says whether there is one;
+     * the picture of the old page lies on top until it is turned away. False when there is no such page.
+     */
+    suspend fun begin(to: Int, layer: GraphicsLayer, plain: Boolean, move: suspend () -> Boolean): Boolean {
         if (busy) return false
-        if (if (to < 0) !list.canScrollForward else !list.canScrollBackward) return false
-        busy = true; dir = to; finger = 0f; before = cover; roofBefore = roof
+        busy = true; dir = to; finger = 0f; val c = cover; val r = roof; val e = coverRight
         try {
-            // the whole line that is hidden or cut is where the next page begins
-            val goal = if (to < 0) (cover.takeIf { !it.isNaN() } ?: next(rows(), top, bottom)) - top else -(bottom - top)
             val picture = if (plain) null else runCatching { layer.toImageBitmap().asAndroidBitmap().let { if (it.config == Bitmap.Config.ARGB_8888) it else it.copy(Bitmap.Config.ARGB_8888, false) } }.getOrNull()
-            fold = 0f; sheet = picture; cover = Float.NaN; roof = 0f
-            moved = list.scrollBy(goal)
-            withFrameNanos { }; withFrameNanos { }
-            if (to > 0 && list.canScrollBackward) {
-                // going back: the page begins with a whole line and ends where the last one began
-                val d = first(rows(), top, top + (bottom - top) * .3f) - top
-                if (d > 1f) { moved += list.scrollBy(d); withFrameNanos { } }
-            }
-            cover = if (to < 0) { if (list.canScrollForward) next(rows(), top, bottom) else Float.NaN } else (top - moved).coerceIn(top, bottom)
-            // at the very end or beginning of the text the page may begin in the middle of a line that was seen before
-            roof = if (list.canScrollBackward && (to > 0 || moved > goal - 2f)) top else 0f
-            onMoved(-moved)
+            fold = 0f; sheet = picture
+            if (!move()) { cover = c; roof = r; coverRight = e; sheet = null; busy = false; return false }
             drag(finger * 1000f, 1000f)
             return true
-        } catch (e: Throwable) { busy = false; sheet = null; throw e }
+        } catch (x: Throwable) { busy = false; sheet = null; throw x }
     }
 
-    suspend fun end(turn: Boolean, list: LazyListState, onMoved: (Float) -> Unit) {
+    /** [undo] puts the text back to the page it came from */
+    suspend fun end(turn: Boolean, undo: suspend () -> Unit) {
         if (!busy) return
         try {
             val a = Animatable(fold)
             if (turn) { if (sheet != null) a.animateTo(dir.toFloat(), tween((360 * (1 - abs(fold))).roundToInt().coerceAtLeast(120))) { fold = value } }
             else {
                 if (sheet != null) a.animateTo(0f, tween(180)) { fold = value }
-                val back = list.scrollBy(-moved); onMoved(-back); cover = before; roof = roofBefore
-                withFrameNanos { }
+                undo(); withFrameNanos { }
             }
         } finally { sheet = null; fold = 0f; busy = false }
     }

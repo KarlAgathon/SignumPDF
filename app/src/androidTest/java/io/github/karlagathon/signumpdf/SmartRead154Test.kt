@@ -145,7 +145,7 @@ class SmartRead154Test {
         val barY = { rule.onNodeWithTag("mark_bar154", useUnmergedTree = true).fetchSemanticsNode().boundsInWindow.top }
         val was = barY()
         finger(Offset(w / 2, h * .92f), Offset(w / 2, h * .80f), steps = 30)
-        assertTrue("the bar goes along with the text ($was -> ${barY()})", barY() < was - 60f)
+        assertEquals("the bar stays where it is", was, barY(), 1f)
         assertEquals("up and down only scrolls", 2, hits(id).size); shot("10_bar_after_scroll")
         val at = rule.onNodeWithTag("mark_move154", useUnmergedTree = true).fetchSemanticsNode().boundsInWindow.center + origin()
         finger(at, Offset(at.x, h * .25f)); shot("11_bar_moved"); assertTrue("the bar was moved (${barY()})", barY() < h * .35f)
@@ -164,7 +164,7 @@ class SmartRead154Test {
         wait("sr_menu_handle")
         ui { App.activity?.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE }
         Thread.sleep(3000); wait("sr_menu_handle"); tap("sr_menu_handle"); shot("20_landscape_options")
-        tap("sr_opt_look"); shot("21_landscape_look")
+        tap("sr_opt_look"); wait("look157"); shot("21_landscape_look")
         back(); rule.waitForIdle()
         ui { App.activity?.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_PORTRAIT }
         Thread.sleep(3000); wait("sr_menu_handle"); tap("sr_menu_handle")

@@ -332,6 +332,8 @@ class WsState(val s: DocumentSession, initialMode: WsMode) {
     var note153 by mutableStateOf<Note153?>(null)
     /** 1.5.4: the marking bar is open while reading, and the tool that stays switched on */
     var marking154 by mutableStateOf(false)
+    /** 1.5.7: lying down the whole page is shown instead of the text from edge to edge */
+    var whole157 by mutableStateOf(false)
     var markTool154 by mutableStateOf<io.github.karlagathon.signumpdf.ui.components.MarkTool154?>(null)
     val markBar154 = io.github.karlagathon.signumpdf.ui.components.MarkBarState154()
 

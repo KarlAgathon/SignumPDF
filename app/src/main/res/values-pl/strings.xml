@@ -2510,4 +2510,15 @@
     <string name="d156_no_room">Nowy tekst nie mieści się w tym wierszu. Wybierz mniejszy rozmiar lub węższą czcionkę.</string>
     <string name="d156_scan_text">Ten tekst jest częścią obrazu. Można zmienić słowa, ale nie kolor ani czcionkę.</string>
     <string name="d156_keyboard">Klawiatura</string>
+    <string name="d157_way">Tryb</string>
+    <string name="d157_turn">Kartkowanie</string>
+    <string name="d157_paper">Papier</string>
+    <string name="d157_spacing">Odstęp</string>
+    <string name="d157_screen">Ekran włączony</string>
+    <string name="d157_voice">Tempo głosu</string>
+    <string name="d157_font_book">Książka</string>
+    <string name="d157_font_modern">Nowoczesny</string>
+    <string name="d157_font_type">Maszynowy</string>
+    <string name="d157_screen_on">Ekran pozostaje włączony podczas czytania.</string>
+    <string name="d157_screen_off">Ekran wygasa zgodnie z ustawieniami urządzenia.</string>
 </resources>

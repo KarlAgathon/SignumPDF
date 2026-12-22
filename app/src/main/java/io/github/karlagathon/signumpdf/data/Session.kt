@@ -87,6 +87,8 @@ class DocumentSession(
     var renderer by mutableStateOf<PageRenderer?>(null)
         private set
     var lastPage by mutableIntStateOf(0)
+    /** 1.5.7: the remembered way of reading was already opened by itself for this document */
+    var wayOpened157 = false
     val mutex = Mutex()
     private var revCounter = 0
 

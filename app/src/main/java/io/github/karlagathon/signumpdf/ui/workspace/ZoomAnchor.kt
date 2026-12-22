@@ -139,6 +139,11 @@ class ZoomGeo(
     /** width of a page at zoom 1, in pixels (pages may differ in size) */
     var pageBaseOf: (Int) -> Float = { basePagePx }
     var paddingPx = 0f
+    /** 1.5.7: the shown part of a page (left, top, right, bottom as shares) and its height for a width of 1 */
+    var frameOf: (Int) -> FloatArray = { io.github.karlagathon.signumpdf.ui.read.Trim157.WHOLE }
+    var ratioOf: (Int) -> Float = { 1f }
+    private fun middle(page: Int) = frameOf(page).let { (it[0] + it[2]) / 2f }
+    private fun cutTop(page: Int, pagePx: Float) = frameOf(page)[1] * pagePx * ratioOf(page)
     private var hGen = 0
 
     fun capture(c: androidx.compose.ui.geometry.Offset, z: Float): PinchAnchor? {
@@ -180,10 +185,11 @@ class ZoomGeo(
         val info = list.layoutInfo
         val item = info.visibleItemsInfo.firstOrNull { it.index == page } ?: return
         if (z0 <= 0f) return
-        val cy = item.offset + info.beforeContentPadding + yPx
+        val cut = cutTop(page, pagePx); val mid = middle(page)
+        val cy = item.offset + info.beforeContentPadding + yPx - cut
         val col = ZoomAnchor.columnWidth(viewportPx, basePagePx, z0, paddingPx)
-        val cx = col / 2f - pagePx / 2f - h.value + xPx
-        applyAnchor(ZoomAnchor.tapAnchor(page, xPx, yPx, pagePx, z0), androidx.compose.ui.geometry.Offset(cx, cy), z1)
+        val cx = col / 2f - pagePx * mid - h.value + xPx
+        applyAnchor(ZoomAnchor.tapAnchor(page, xPx - pagePx * (mid - .5f), yPx - cut, pagePx, z0), androidx.compose.ui.geometry.Offset(cx, cy), z1)
     }
 
     /**
@@ -206,11 +212,11 @@ class ZoomGeo(
         if (pageWidthPt <= 0f) return
         val k = pageBaseOf(page) * z / pageWidthPt
         val viewH = list.layoutInfo.viewportSize.height.takeIf { it > 0 } ?: 1200
-        val offset = (yPt * k - viewH / 3f).toInt().coerceAtLeast(0)
+        val offset = (yPt * k - cutTop(page, pageBaseOf(page) * z) - viewH / 3f).toInt().coerceAtLeast(0)
         runCatching { list.animateScrollToItem(page, offset) }
         if (z > 1.01f) {
             val col = ZoomAnchor.columnWidth(viewportPx, basePagePx, z, paddingPx)
-            val pageLeft = col / 2f - pageBaseOf(page) * z / 2f
+            val pageLeft = col / 2f - pageBaseOf(page) * z * middle(page)
             val target = (pageLeft + xPt * k - viewportPx / 4f).toInt().coerceIn(0, h.maxValue)
             runCatching { h.animateScrollTo(target) }
         }
@@ -221,11 +227,11 @@ class ZoomGeo(
         if (pageWidthPt <= 0f) return
         val k = pageBaseOf(page) * z / pageWidthPt
         val viewH = list.layoutInfo.viewportSize.height.takeIf { it > 0 } ?: 1200
-        val offset = (yPt * k - viewH / 3f).toInt().coerceAtLeast(0)
+        val offset = (yPt * k - cutTop(page, pageBaseOf(page) * z) - viewH / 3f).toInt().coerceAtLeast(0)
         runCatching { list.animateScrollToItem(page, offset) }
         if (z > 1.01f) {
             val col = ZoomAnchor.columnWidth(viewportPx, basePagePx, z, paddingPx)
-            val pageLeft = col / 2f - pageBaseOf(page) * z / 2f
+            val pageLeft = col / 2f - pageBaseOf(page) * z * middle(page)
             val target = (pageLeft + xPt * k - viewportPx / 2f).toInt().coerceIn(0, h.maxValue)
             runCatching { h.animateScrollTo(target) }
         }

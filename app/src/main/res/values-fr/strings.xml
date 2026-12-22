@@ -2508,4 +2508,15 @@
     <string name="d156_no_room">Le nouveau texte ne tient pas sur cette ligne. Choisissez une taille plus petite ou une police plus étroite.</string>
     <string name="d156_scan_text">Ce texte fait partie d’une image. Ses mots peuvent être modifiés, mais pas sa couleur ni sa police.</string>
     <string name="d156_keyboard">Clavier</string>
+    <string name="d157_way">Mode</string>
+    <string name="d157_turn">Tourner</string>
+    <string name="d157_paper">Papier</string>
+    <string name="d157_spacing">Espacement</string>
+    <string name="d157_screen">Écran allumé</string>
+    <string name="d157_voice">Vitesse de la voix</string>
+    <string name="d157_font_book">Livre</string>
+    <string name="d157_font_modern">Moderne</string>
+    <string name="d157_font_type">Machine à écrire</string>
+    <string name="d157_screen_on">L’écran reste allumé pendant la lecture.</string>
+    <string name="d157_screen_off">L’écran s’éteint selon les réglages de l’appareil.</string>
 </resources>

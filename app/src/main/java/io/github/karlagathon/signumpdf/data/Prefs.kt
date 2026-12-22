@@ -124,6 +124,7 @@ object Prefs {
         profilePhoto = sp.getString("p_photo", "")!!.ifEmpty { null }
         appLock = sp.getBoolean("app_lock", false)
         nightView = sp.getBoolean("night_view", false)
+        sepia157 = sp.getBoolean("paper_sepia157", false)
         darkPagesMode = sp.getInt("dark_pages", if (nightView) 2 else 0).coerceIn(0, 2)
         textSize = sp.getInt("text_size", 1).coerceIn(0, 3)
         aiSummary = sp.getBoolean("ai_summary_on", false)
@@ -497,12 +498,14 @@ object Prefs {
     var ownColours156: List<Int>
         get() = sp.getString("own_colours156", "").orEmpty().split(',').mapNotNull { it.toIntOrNull() }
         set(v) { sp.edit().putString("own_colours156", v.distinct().take(5).joinToString(",")).apply() }
-    var markBarAt154: Float
-        get() = sp.getFloat("mark_bar_at154", .6f).coerceIn(0f, 1f)
-        set(v) { sp.edit().putFloat("mark_bar_at154", v.coerceIn(0f, 1f)).apply() }
-    var markBarSide154: Int
-        get() = if (sp.getInt("mark_bar_side154", 1) < 0) -1 else 1
-        set(v) { sp.edit().putInt("mark_bar_side154", v).apply() }
+    /** 1.5.7: where a bar was left (share of the free room), upright and lying down apart */
+    fun barX157(key: String, lying: Boolean): Float = sp.getFloat("bar157_${key}_${lying}_x", .5f).coerceIn(0f, 1f)
+    fun barY157(key: String, lying: Boolean): Float = sp.getFloat("bar157_${key}_${lying}_y", if (key == "mark") .62f else .8f).coerceIn(0f, 1f)
+    fun putBar157(key: String, lying: Boolean, x: Float, y: Float) { sp.edit().putFloat("bar157_${key}_${lying}_x", x).putFloat("bar157_${key}_${lying}_y", y).apply() }
+    /** 1.5.7: the pages of a document look like old paper (display only) */
+    var sepia157 by mutableStateOf(false)
+        private set
+    fun putSepia157(on: Boolean) { sepia157 = on; sp.edit().putBoolean("paper_sepia157", on).apply() }
     fun putPanel149(key: String, x: Float, y: Float, scale: Float) {
         sp.edit().putFloat("p149_${key}_x", x).putFloat("p149_${key}_y", y).putFloat("p149_${key}_s", scale).apply()
     }

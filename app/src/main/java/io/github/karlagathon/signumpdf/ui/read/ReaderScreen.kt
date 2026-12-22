@@ -137,26 +137,12 @@ internal fun contentBounds151(px: IntArray, w: Int, h: Int): FloatArray? {
         ((r + 1 + padX) / w).coerceIn(0f, 1f), ((b + 1 + padY) / h).coerceIn(0f, 1f))
 }
 
-private object Crop151 { val cache = java.util.concurrent.ConcurrentHashMap<String, FloatArray>() }
-
-/** The printed area of page [index] (cached), measured once on a small render. */
+/** The printed area of page [index]; 1.5.7: one letter size for the whole document (see [Trim157]). */
 @Composable
-private fun rememberCrop151(renderer: io.github.karlagathon.signumpdf.pdf.PageRenderer?, index: Int, geom: PageGeom, on: Boolean): FloatArray? {
-    if (!on || renderer == null) return null
-    val key = "${System.identityHashCode(renderer)}_$index"
-    var crop by remember(key) { mutableStateOf(Crop151.cache[key]) }
-    LaunchedEffect(key) {
-        if (crop != null) return@LaunchedEffect
-        val w = 320; val h = (w * geom.height / geom.width.coerceAtLeast(1f)).roundToInt().coerceIn(50, 2000)
-        val bmp = renderer.render(index, w, h) ?: return@LaunchedEffect
-        val found = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
-            val px = IntArray(bmp.width * bmp.height)
-            bmp.getPixels(px, 0, bmp.width, 0, 0, bmp.width, bmp.height)
-            contentBounds151(px, bmp.width, bmp.height)
-        } ?: floatArrayOf(0f, 0f, 1f, 1f)
-        Crop151.cache[key] = found; crop = found
-    }
-    return crop
+private fun rememberCrop151(trim: Trim157, index: Int, on: Boolean): FloatArray? {
+    if (!on) return null
+    trim.Page(index)
+    return if (trim.ready) trim.of(index) else null
 }
 
 internal fun readerPageWidth(viewWidth: Float, viewHeight: Float, aspect: Float, scale: ReaderScale): Float {
@@ -221,6 +207,9 @@ fun ReaderScreen(sessionId: String) {
     var zoom by rememberSaveable { mutableStateOf(1f) }
     var tone by rememberSaveable { mutableStateOf(ReaderPrefs.tone()) }
     var light by rememberSaveable { mutableStateOf(ReaderPrefs.brightness()) }
+    val trim157 = rememberTrim157(renderer, s.geoms, scale == ReaderScale.MARGINLESS, s.lastPage)
+    var waying by remember { mutableStateOf(false) }
+    val wayBar = remember { io.github.karlagathon.signumpdf.ui.components.BarSpot157("way") }
     // 1.5.6 (owner 22.12.2026, mockup "Čitanje koraci"): only the page and three small dots; the dots open the row of round icons
     var dots by rememberSaveable { mutableStateOf(true) }
     var options by remember { mutableStateOf(false) }
@@ -234,7 +223,7 @@ fun ReaderScreen(sessionId: String) {
     var goto151 by remember { mutableStateOf(false) }
     fun leave(action: io.github.karlagathon.signumpdf.ui.StartAction) { s.lastPage = page; Prefs.setPagePosition(key, page); leaveTo151(s.id, action) }
     BackHandler {
-        when { find.list -> find.list = false; find.open -> find.close(); options -> options = false; panel -> panel = false; else -> App.back() }
+        when { find.list -> find.list = false; find.open -> find.close(); options -> options = false; waying -> waying = false; panel -> panel = false; else -> App.back() }
     }
 
     // The fold follows the gesture directly. Pager settling still obeys Android animation settings.
@@ -368,7 +357,7 @@ fun ReaderScreen(sessionId: String) {
                         verticalArrangement = Arrangement.spacedBy(8.dp), horizontalAlignment = Alignment.CenterHorizontally,
                         userScrollEnabled = zoom <= 1.01f) {
                         itemsIndexed(s.geoms) { i, g ->
-                            val crop = rememberCrop151(renderer, i, g, scale == ReaderScale.MARGINLESS)
+                            val crop = rememberCrop151(trim157, i, scale == ReaderScale.MARGINLESS)
                             val cw = crop?.let { (it[2] - it[0]).coerceAtLeast(.05f) } ?: 1f
                             val ch = crop?.let { (it[3] - it[1]).coerceAtLeast(.05f) } ?: 1f
                             val aspect = ((g.width * cw) / (g.height * ch).coerceAtLeast(1f)).coerceAtLeast(.01f)
@@ -410,7 +399,7 @@ fun ReaderScreen(sessionId: String) {
                         val gutter = with(LocalDensity.current) { 4.dp.toPx() }
                         val pad = with(LocalDensity.current) { 6.dp.toPx() }
                         // 1.5.1: "Bez margina" page by page too — the printed area of each page fills the spread
-                        val crops = geoms.map { (i, g) -> rememberCrop151(renderer, i, g, scale == ReaderScale.MARGINLESS) }
+                        val crops = geoms.map { (i, g) -> rememberCrop151(trim157, i, scale == ReaderScale.MARGINLESS) }
                         val aspects = geoms.mapIndexed { k, (_, g) ->
                             val cr = crops[k]
                             val cw = cr?.let { (it[2] - it[0]).coerceAtLeast(.05f) } ?: 1f
@@ -456,14 +445,18 @@ fun ReaderScreen(sessionId: String) {
                 opt("contents", Icons.AutoMirrored.Outlined.List, stringResource(R.string.d154_contents)) { contents = true },
                 opt("notes", io.github.karlagathon.signumpdf.ui.components.Icons153.Note, stringResource(R.string.d153_fan_notes)) { notes = true },
                 opt("search", Icons.Outlined.Search, stringResource(R.string.search)) { find.start(page) },
-                opt("aloud", Icons.AutoMirrored.Outlined.VolumeUp, stringResource(R.string.d154_aloud)) { s.lastPage = page; App.go(io.github.karlagathon.signumpdf.ui.Screen.SmartRead(s.id, autoPlay = true)) },
+                opt("way", WayIcon157, stringResource(R.string.d157_way)) { wayBar.side = 0; waying = true },
                 opt("look", Icons.Outlined.FormatSize, stringResource(R.string.sr_look)) { panel = true },
+                opt("aloud", Icons.AutoMirrored.Outlined.VolumeUp, stringResource(R.string.d154_aloud)) { s.lastPage = page; App.go(io.github.karlagathon.signumpdf.ui.Screen.SmartRead(s.id, autoPlay = true)) },
                 opt("smart", Icons.Outlined.AutoStories, stringResource(R.string.t_smart_read)) { s.lastPage = page; App.go(io.github.karlagathon.signumpdf.ui.Screen.SmartRead(s.id)) },
                 opt("night", if (tone == ReaderTone.NIGHT) Icons.Outlined.LightMode else Icons.Outlined.DarkMode, stringResource(if (tone == ReaderTone.NIGHT) R.string.reader_original else R.string.reader_night)) {
                     tone = if (tone == ReaderTone.NIGHT) ReaderTone.ORIGINAL else ReaderTone.NIGHT; ReaderPrefs.setTone(tone) },
                 opt("mark", Icons.Outlined.BorderColor, stringResource(R.string.d154_mark)) { leave(io.github.karlagathon.signumpdf.ui.StartAction.MARK) },
-                opt("edit", io.github.karlagathon.signumpdf.ui.components.Icons153.Pen, stringResource(R.string.document_edit)) { leave(io.github.karlagathon.signumpdf.ui.StartAction.EDIT) })) { options = false }
+                opt("edit", io.github.karlagathon.signumpdf.ui.components.Icons153.Pen, stringResource(R.string.document_edit)) { leave(io.github.karlagathon.signumpdf.ui.StartAction.EDIT) },
+                opt("tools", io.github.karlagathon.signumpdf.ui.components.Icons153.Bars, stringResource(R.string.d153_fan_tools)) { leave(io.github.karlagathon.signumpdf.ui.StartAction.TOOLS) })) { options = false }
         }
+        if (waying && !options && !panel) WayBar157(wayBar, layout, landscape151 || androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp >= 600, {
+            layout = it; ReaderPrefs.setLayout(key, it, landscape151); waying = false }) { waying = false }
         if (contents) io.github.karlagathon.signumpdf.ui.components.ContentsSheet156(outline, page, count, onPage = { jump151 = it }, onChapter = { contents = false; jump151 = it.page },
             onSearch = { contents = false; find.start(page) }) { contents = false }
         if (notes) io.github.karlagathon.signumpdf.ui.workspace.NotesSheet154(s, { notes = false }, onAdd = { notes = false; leave(io.github.karlagathon.signumpdf.ui.StartAction.MARK) }, onPick = { n -> notes = false; jump151 = n.page })
@@ -536,6 +529,10 @@ private fun ReaderPage(renderer: io.github.karlagathon.signumpdf.pdf.PageRendere
                 androidx.compose.foundation.Canvas(Modifier.fillMaxSize().testTag("reader_turning156")) { foldedSheet156(part, fold, paint) }
             }
         }
+        // larger than its picture can be: the part on the screen at its real size
+        val full157 = (with(LocalDensity.current) { maxWidth.toPx() } / cropW).roundToInt()
+        if (fold == 0f && full157 > 3050) { val fh = (full157 * geom.height / geom.width.coerceAtLeast(1f)).roundToInt(); val l = crop?.get(0) ?: 0f; val tp = crop?.get(1) ?: 0f
+            io.github.karlagathon.signumpdf.ui.components.Sharp157(renderer, index, full157, fh, -l * full157, -tp * fh, (l * full157).toInt(), ((crop?.get(2) ?: 1f) * full157).toInt(), filter) }
         // found places: gold = the one that is shown
         if (marks.isNotEmpty() && fold == 0f) androidx.compose.foundation.Canvas(Modifier.fillMaxSize().testTag("reader_found_$index")) {
             val l = (crop?.get(0) ?: 0f) * geom.width; val tp = (crop?.get(1) ?: 0f) * geom.height
@@ -575,6 +572,9 @@ object ReaderPrefs {
         return (sp.getString(k + doc.hashCode(), null) ?: sp.getString(k + "last156", null))?.let { v -> ReaderLayout.entries.firstOrNull { it.name == v } } ?: fallback
     }
     fun setLayout(doc: String, l: ReaderLayout, landscape: Boolean = false) { val k = if (landscape) "lL_" else "l_"; sp.edit().putString(k + doc.hashCode(), l.name).putString(k + "last156", l.name).apply() }
+    /** Smart Read has its own way of reading, upright and lying down apart */
+    fun smart(lying: Boolean): ReaderLayout = sp.getString("smart157_$lying", null)?.let { v -> ReaderLayout.entries.firstOrNull { it.name == v } } ?: ReaderLayout.FLIP
+    fun setSmart(l: ReaderLayout, lying: Boolean) { sp.edit().putString("smart157_$lying", l.name).apply() }
     fun scale(doc: String, landscape: Boolean = false): ReaderScale = runCatching {
         val fallback = if (landscape) "MARGINLESS" else "AUTO"
         ReaderScale.valueOf(sp.getString((if (landscape) "scaleL_" else "scale_") + doc.hashCode(), null) ?: fallback)

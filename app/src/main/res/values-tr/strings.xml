@@ -2506,4 +2506,15 @@
     <string name="d156_no_room">Yeni metin bu satıra sığmıyor. Daha küçük bir boyut veya daha dar bir yazı tipi seç.</string>
     <string name="d156_scan_text">Bu metin bir resmin parçası. Kelimeler değiştirilebilir, ama renk ve yazı tipi değiştirilemez.</string>
     <string name="d156_keyboard">Klavye</string>
+    <string name="d157_way">Mod</string>
+    <string name="d157_turn">Sayfa çevirme</string>
+    <string name="d157_paper">Kâğıt</string>
+    <string name="d157_spacing">Aralık</string>
+    <string name="d157_screen">Ekran açık</string>
+    <string name="d157_voice">Ses hızı</string>
+    <string name="d157_font_book">Kitap</string>
+    <string name="d157_font_modern">Modern</string>
+    <string name="d157_font_type">Daktilo</string>
+    <string name="d157_screen_on">Okurken ekran açık kalır.</string>
+    <string name="d157_screen_off">Ekran, cihaz ayarına göre kapanır.</string>
 </resources>

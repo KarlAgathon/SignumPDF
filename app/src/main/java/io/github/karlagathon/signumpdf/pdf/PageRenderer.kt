@@ -81,6 +81,20 @@ class PageRenderer(val file: File) : Closeable {
         }
     }
 
+    /** 1.5.7: a part of a page that is [fullW] x [fullH] pixels large, at exactly that size */
+    suspend fun renderPart(page: Int, fullW: Int, fullH: Int, x: Int, y: Int, w: Int, h: Int): Bitmap? = withContext(Dispatchers.IO) {
+        if (w <= 0 || h <= 0) return@withContext null
+        lock.withLock {
+            if (closed || page !in 0 until pageCount) return@withLock null
+            val bmp = try { Bitmap.createBitmap(w.coerceAtMost(4096), h.coerceAtMost(4096), Bitmap.Config.ARGB_8888) } catch (e: OutOfMemoryError) { cache.evictAll(); return@withLock null }
+            bmp.eraseColor(Color.WHITE)
+            renderer.openPage(page).use { p ->
+                val m = android.graphics.Matrix().apply { setScale(fullW.toFloat() / p.width.coerceAtLeast(1), fullH.toFloat() / p.height.coerceAtLeast(1)); postTranslate(-x.toFloat(), -y.toFloat()) }
+                p.render(bmp, null, m, PdfRenderer.Page.RENDER_MODE_FOR_DISPLAY) }
+            bmp
+        }
+    }
+
     /** Blocking render for exports / OCR (caller already on a worker thread). */
     fun renderBlocking(page: Int, widthPx: Int, heightPx: Int, print: Boolean = false): Bitmap? = synchronized(this) {
         if (closed) return null

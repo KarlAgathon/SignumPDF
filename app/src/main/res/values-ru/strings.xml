@@ -2510,4 +2510,15 @@
     <string name="d156_no_room">Новый текст не помещается в этой строке. Выберите меньший размер или более узкий шрифт.</string>
     <string name="d156_scan_text">Этот текст — часть изображения. Слова можно изменить, но не цвет и не шрифт.</string>
     <string name="d156_keyboard">Клавиатура</string>
+    <string name="d157_way">Режим</string>
+    <string name="d157_turn">Листание</string>
+    <string name="d157_paper">Бумага</string>
+    <string name="d157_spacing">Интервал</string>
+    <string name="d157_screen">Экран включён</string>
+    <string name="d157_voice">Скорость голоса</string>
+    <string name="d157_font_book">Книжный</string>
+    <string name="d157_font_modern">Современный</string>
+    <string name="d157_font_type">Машинка</string>
+    <string name="d157_screen_on">Экран не гаснет во время чтения.</string>
+    <string name="d157_screen_off">Экран гаснет по настройкам устройства.</string>
 </resources>

@@ -177,6 +177,8 @@ fun PageView(
     focusField: RectF2? = null,
     /** 1.5.6: the last pictures of the pages, kept over a change of the document */
     lastBitmaps: MutableMap<Int, Bitmap>? = null,
+    /** 1.5.7: the columns of the page that are shown (left and right share), when its white edges are left out */
+    columns: Pair<Float, Float>? = null,
     /** 1.3.7 beta: where this page is on screen (root pixels) and its pixels per point — for the floating menu */
     onPlaced: ((Int, androidx.compose.ui.geometry.Offset, Float) -> Unit)? = null,
 ) {
@@ -216,7 +218,7 @@ fun PageView(
     val pageRoot = remember { androidx.compose.runtime.mutableStateOf(androidx.compose.ui.geometry.Offset.Zero) }
 
     Box(
-        Modifier.requiredSize(widthDp, heightDp).background(if (darkPagesNow()) Color(0xFF141414) else Color.White)
+        Modifier.requiredSize(widthDp, heightDp).background(if (darkPagesNow()) Color(0xFF141414) else if (io.github.karlagathon.signumpdf.data.Prefs.sepia157) Color(0xFFF4ECD8) else Color.White)
             .onGloballyPositioned { pageRoot.value = it.positionInRoot(); onPlaced?.invoke(index, pageRoot.value, scale) }
             .magnifier(sourceCenter = { loupe }, magnifierCenter = { if (loupe.isSpecified) loupe - androidx.compose.ui.geometry.Offset(0f, loupeLift) else androidx.compose.ui.geometry.Offset.Unspecified },
                 zoom = 1.8f, size = androidx.compose.ui.unit.DpSize(170.dp, 64.dp), cornerRadius = 12.dp)
@@ -293,7 +295,12 @@ fun PageView(
             }
     ) {
         bmp?.let { Image(it.asImageBitmap(), null, Modifier.requiredSize(widthDp, heightDp), contentScale = ContentScale.FillBounds,
-            colorFilter = if (darkPagesNow()) NIGHT else null) }
+            colorFilter = pageFilter157()) }
+        // larger than the picture can be: the part on the screen at its real size
+        if (pxW > 2650f && !inkMode) {
+            val fw = pxW.roundToInt(); val fh = (pxW * geom.height / geom.width).roundToInt()
+            io.github.karlagathon.signumpdf.ui.components.Sharp157(renderer, index, fw, fh, 0f, 0f, ((columns?.first ?: 0f) * fw).toInt(), ((columns?.second ?: 1f) * fw).toInt().coerceAtMost(fw), pageFilter157())
+        }
 
         if (searchHighlights.isNotEmpty()) Canvas(Modifier.fillMaxSize().testTag("search_highlight_$index")) {
             for ((box, active) in searchHighlights) {
@@ -1059,6 +1066,16 @@ private fun NativeImageBox(img: ImageObj, b: RectF2, scale: Float, cb: androidx.
 @Composable
 internal fun darkPagesNow(): Boolean = io.github.karlagathon.signumpdf.data.Prefs.nightView ||
     (io.github.karlagathon.signumpdf.data.Prefs.darkPagesMode == 1 && io.github.karlagathon.signumpdf.ui.theme.isDarkUi())
+
+/** 1.5.7: warm paper, the same as in Reading */
+private val WARM = androidx.compose.ui.graphics.ColorFilter.colorMatrix(androidx.compose.ui.graphics.ColorMatrix(floatArrayOf(
+    0.957f, 0f, 0f, 0f, 0f,
+    0f, 0.925f, 0f, 0f, 0f,
+    0f, 0f, 0.847f, 0f, 0f,
+    0f, 0f, 0f, 1f, 0f)))
+
+@Composable
+private fun pageFilter157(): androidx.compose.ui.graphics.ColorFilter? = if (darkPagesNow()) NIGHT else if (io.github.karlagathon.signumpdf.data.Prefs.sepia157) WARM else null
 
 /** night view: inverted page colours, slightly softened (paper becomes dark grey, black text light grey) */
 private val NIGHT = androidx.compose.ui.graphics.ColorFilter.colorMatrix(androidx.compose.ui.graphics.ColorMatrix(floatArrayOf(

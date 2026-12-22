@@ -2507,4 +2507,15 @@
     <string name="d156_no_room">The new text does not fit in this line. Choose a smaller size or a narrower font.</string>
     <string name="d156_scan_text">This text is part of a picture. Its words can be changed, but not its colour or font.</string>
     <string name="d156_keyboard">Keyboard</string>
+    <string name="d157_way">Mode</string>
+    <string name="d157_turn">Page turn</string>
+    <string name="d157_paper">Paper</string>
+    <string name="d157_spacing">Spacing</string>
+    <string name="d157_screen">Screen on</string>
+    <string name="d157_voice">Voice speed</string>
+    <string name="d157_font_book">Book</string>
+    <string name="d157_font_modern">Modern</string>
+    <string name="d157_font_type">Typewriter</string>
+    <string name="d157_screen_on">The screen stays on while you read.</string>
+    <string name="d157_screen_off">The screen turns off as set on the phone.</string>
 </resources>

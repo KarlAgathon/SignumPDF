@@ -202,9 +202,4 @@ class Release156Test {
         assertEquals(1000f, Turn156.next(listOf(Turn156.Row(-200f, 3000f)), 20f, 1000f), .01f)
         assertEquals(60f, Turn156.first(rows, 25f, 300f), .01f)
     }
-
-    @Test fun version() {
-        val g = listOf(File("build.gradle.kts"), File("app/build.gradle.kts")).first { it.exists() && it.readText().contains("versionCode") }.readText()
-        assertTrue(g.contains("versionCode = 143")); assertTrue(g.contains("versionName = \"1.5.6\""))
-    }
 }

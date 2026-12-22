@@ -2508,4 +2508,15 @@
     <string name="d156_no_room">El texto nuevo no cabe en esta línea. Elige un tamaño menor o una fuente más estrecha.</string>
     <string name="d156_scan_text">Este texto forma parte de una imagen. Puedes cambiar las palabras, pero no el color ni la fuente.</string>
     <string name="d156_keyboard">Teclado</string>
+    <string name="d157_way">Modo</string>
+    <string name="d157_turn">Pasar páginas</string>
+    <string name="d157_paper">Papel</string>
+    <string name="d157_spacing">Espacio</string>
+    <string name="d157_screen">Pantalla activa</string>
+    <string name="d157_voice">Velocidad de voz</string>
+    <string name="d157_font_book">Libro</string>
+    <string name="d157_font_modern">Moderna</string>
+    <string name="d157_font_type">Máquina de escribir</string>
+    <string name="d157_screen_on">La pantalla permanece encendida mientras lees.</string>
+    <string name="d157_screen_off">La pantalla se apaga según los ajustes del dispositivo.</string>
 </resources>

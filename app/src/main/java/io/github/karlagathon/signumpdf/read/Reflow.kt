@@ -146,7 +146,7 @@ object Reflow {
             // 1.5.6: page numbers and running lines are not part of the text (only for reading, never for the Word file)
             val all = if (clean) sheets.flatMapIndexed { p, s -> s.segs.map { p to it } } else emptyList()
             val gone = java.util.Collections.newSetFromMap(IdentityHashMap<Seg, Boolean>())
-            if (clean) Furniture156.of(all.map { (p, s) -> Furniture156.Bit(p, s.buf.sb.toString(), s.y, sheets[p].h) }).forEach { gone += all[it].second }
+            if (clean) Furniture156.of(all.map { (p, s) -> Furniture156.Bit(p, s.buf.sb.toString(), s.y, sheets[p].h, s.x0) }).forEach { gone += all[it].second }
             sheets.forEachIndexed { p, s ->
                 val kept = s.segs.filter { it !in gone }.ifEmpty { s.segs }
                 val merged = placeImages(layout(kept, s.w, p), s.imgs, s.w, p, kept)
@@ -243,6 +243,15 @@ object Reflow {
         return out
     }
 
+    /** Pure (tested): is a big line the second half of the heading above it? Two chapters below each other stay two. */
+    internal fun headingGoesOn157(before: String, line: String, sizeBefore: Float, size: Float, gap: Float): Boolean {
+        if (abs(size - sizeBefore) > size * .06f || gap <= 0f || gap > size * 1.75f) return false
+        if (before.isEmpty() || line.isEmpty() || line.first().isDigit() || before.last() in ".!?") return false
+        val a = before.split(Regex("\\W+")).firstOrNull { it.isNotEmpty() }?.lowercase(); val b = line.split(Regex("\\W+")).firstOrNull { it.isNotEmpty() }?.lowercase()
+        // "Chapter 1 …" and "Chapter 2 …"
+        return a == null || a != b || line.none { it.isDigit() }
+    }
+
     private fun layout(segs: List<Seg>, pageW: Float, page: Int): List<ReadBlock> {
         if (segs.isEmpty()) return emptyList()
         // 1) merge segments into lines
@@ -304,9 +313,12 @@ object Reflow {
             val heading = (ln.size >= body * 1.18f && t.length < 160) || boldHeading
             val isBullet = bullet.containsMatchIn(t)
             val gap = if (prev == null) 0f else ln.y - prev.y
-            val newBlock = prev == null || heading != (curType == BlockType.HEADING) || isBullet ||
+            // 1.5.7: a chapter's name that is broken over two lines is one heading
+            val goesOn = prev != null && heading && curType == BlockType.HEADING && cur.length > 0 && ln.size >= body * 1.18f && !isBullet &&
+                headingGoesOn157(prev.text.trim(), t, prev.size, ln.size, gap)
+            val newBlock = !goesOn && (prev == null || heading != (curType == BlockType.HEADING) || isBullet ||
                 gap > lineGap * 1.55f || gap < 0 || abs(ln.size - prev.size) > body * 0.15f || prevShort ||
-                (ln.x0 - minX > body * 1.5f && (prev.x1 - prev.x0) < (ln.x1 - ln.x0) * 0.8f)
+                (ln.x0 - minX > body * 1.5f && (prev.x1 - prev.x0) < (ln.x1 - ln.x0) * 0.8f))
             if (newBlock) {
                 flush()
                 curType = when { heading -> BlockType.HEADING; isBullet -> BlockType.LIST_ITEM; else -> BlockType.PARAGRAPH }

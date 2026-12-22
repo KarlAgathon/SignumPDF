@@ -1,5 +1,6 @@
 package io.github.karlagathon.signumpdf
 
+import io.github.karlagathon.signumpdf.ui.components.Full157
 import io.github.karlagathon.signumpdf.diagnostics.Diagnostics
 import io.github.karlagathon.signumpdf.ui.components.languageChoices
 import io.github.karlagathon.signumpdf.ui.components.LanguageEmblem
@@ -14,7 +15,6 @@ import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.statusBars
@@ -201,18 +201,6 @@ private fun LanguageSetup() {
     }
 }
 
-/**
- * 1.2.3 tablet adaptation: lists and forms keep a readable width (840 dp, Material "medium" breakpoint) and are
- * centred on tablets and in landscape instead of stretching a phone layout. Phones are unchanged. The document
- * workspace, scanner, home and tools grids keep the full width.
- */
-@Composable
-private fun Readable(content: @Composable () -> Unit) {
-    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
-        Box(Modifier.widthIn(max = 840.dp).fillMaxSize()) { content() }
-    }
-}
-
 @Composable
 fun AppRoot() {
     val c = LocalSignum.current
@@ -248,14 +236,14 @@ fun AppRoot() {
             Screen.Home -> {
                 // 1.4.0 (owner): Back from a tool returns to the same Tools group, not to the Home tiles —
                 // the Home tabs keep their state while another screen is on top
-                tabState.SaveableStateProvider("home") { HomeScreen() }
+                tabState.SaveableStateProvider("home") { Full157 { HomeScreen() } }
                 if (Diagnostics.enabled) LaunchedEffect(Unit) { androidx.compose.runtime.withFrameNanos { Diagnostics.firstHomeFrame() } }
             }
-            Screen.Tools -> ToolsScreen()
-            Screen.Settings -> Readable { SettingsScreen() }
-            Screen.Signatures -> Readable { SignatureLibraryScreen(pickMode = false, onPicked = {}) }
-            Screen.Create -> Readable { CreateScreen() }
-            Screen.Convert -> Readable { ConvertScreen() }
+            Screen.Tools -> Full157 { ToolsScreen() }
+            Screen.Settings -> Full157 { SettingsScreen() }
+            Screen.Signatures -> Full157 { SignatureLibraryScreen(pickMode = false, onPicked = {}) }
+            Screen.Create -> Full157 { CreateScreen() }
+            Screen.Convert -> Full157 { ConvertScreen() }
             Screen.Scan -> androidx.compose.runtime.key(App.scanEntry) { ScanScreen() }
             is Screen.Workspace -> tabState.SaveableStateProvider(top.sessionId) {
                 val session = io.github.karlagathon.signumpdf.data.Sessions.get(top.sessionId)
@@ -266,12 +254,12 @@ fun AppRoot() {
             is Screen.Pages -> PagesScreen(top.sessionId)
             is Screen.SmartRead -> SmartReadScreen(top.sessionId, top.autoPlay)
             is Screen.Reader -> io.github.karlagathon.signumpdf.ui.read.ReaderScreen(top.sessionId)
-            is Screen.Tool -> Readable { ToolScreen(top.kind) }
-            is Screen.ImagesToPdf -> Readable { ImagesToPdfScreen(top.uris) }
-            is Screen.Batch -> Readable { io.github.karlagathon.signumpdf.ui.tools.BatchScreen(top.uris, top.preset) }
-            is Screen.ProfileSection -> Readable { io.github.karlagathon.signumpdf.ui.settings.ProfileScreen(top.title) }
-            Screen.Profile -> Readable { io.github.karlagathon.signumpdf.ui.settings.ProfileScreen() }
-            Screen.MyData -> Readable { io.github.karlagathon.signumpdf.ui.settings.MyDataScreen() }
+            is Screen.Tool -> Full157 { ToolScreen(top.kind) }
+            is Screen.ImagesToPdf -> Full157 { ImagesToPdfScreen(top.uris) }
+            is Screen.Batch -> Full157 { io.github.karlagathon.signumpdf.ui.tools.BatchScreen(top.uris, top.preset) }
+            is Screen.ProfileSection -> Full157 { io.github.karlagathon.signumpdf.ui.settings.ProfileScreen(top.title) }
+            Screen.Profile -> Full157 { io.github.karlagathon.signumpdf.ui.settings.ProfileScreen() }
+            Screen.MyData -> Full157 { io.github.karlagathon.signumpdf.ui.settings.MyDataScreen() }
         }
         SnackbarHost(
             App.snack,

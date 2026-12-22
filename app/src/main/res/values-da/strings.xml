@@ -2506,4 +2506,15 @@
     <string name="d156_no_room">Den nye tekst kan ikke være på linjen. Vælg en mindre størrelse eller en smallere skrifttype.</string>
     <string name="d156_scan_text">Teksten er en del af et billede. Ordene kan ændres, men ikke farven eller skrifttypen.</string>
     <string name="d156_keyboard">Tastatur</string>
+    <string name="d157_way">Læsemåde</string>
+    <string name="d157_turn">Bladring</string>
+    <string name="d157_paper">Papir</string>
+    <string name="d157_spacing">Afstand</string>
+    <string name="d157_screen">Skærm tændt</string>
+    <string name="d157_voice">Talehastighed</string>
+    <string name="d157_font_book">Bog</string>
+    <string name="d157_font_modern">Moderne</string>
+    <string name="d157_font_type">Skrivemaskine</string>
+    <string name="d157_screen_on">Skærmen forbliver tændt, mens du læser.</string>
+    <string name="d157_screen_off">Skærmen slukker som indstillet på enheden.</string>
 </resources>
