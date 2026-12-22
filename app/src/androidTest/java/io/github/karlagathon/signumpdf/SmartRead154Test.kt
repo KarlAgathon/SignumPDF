@@ -56,6 +56,7 @@ class SmartRead154Test {
         instr.uiAutomation.takeScreenshot()?.let { b -> File(dir, "$name.png").outputStream().use { b.compress(Bitmap.CompressFormat.PNG, 100, it) } }
     }
     private fun shot(name: String) {
+        android.util.Log.i("S154", "shot $name")
         rule.waitForIdle(); Thread.sleep(900)
         val dir = File(ctx.filesDir, "screens").apply { mkdirs() }
         instr.uiAutomation.takeScreenshot()?.let { b -> File(dir, "$name.png").outputStream().use { b.compress(Bitmap.CompressFormat.PNG, 100, it) } }
