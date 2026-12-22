@@ -6,6 +6,7 @@ import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
@@ -236,13 +237,23 @@ class Update156Test {
         ui { App.go(Screen.SmartRead(id)) }; wait("sr_menu_handle"); option("edit"); rule.waitUntil(10_000) { App.top is Screen.Workspace }; Thread.sleep(2000); shot("110_editing")
         val o = origin()
         // a tap on the heading of the page
-        val vh = App.activity!!.window.decorView.height.toFloat(); finger(Offset(w * .2f, vh * .593f)); Thread.sleep(1500); shot("111_text_tapped")
+        val vh = App.activity!!.window.decorView.height.toFloat(); finger(Offset(w * .2f, vh * .593f)); repeat(6) { rule.mainClock.advanceTimeBy(300); Thread.sleep(250) }; shot("111_text_tapped")
         if (has("text_bar156")) { textBar(id); return }
-        for (t in listOf("ctx_text153", "ctx_colour153", "ctx_font153")) if (has(t)) { tap(t); Thread.sleep(800); rule.waitForIdle(); shot("111b_$t"); if (has("text_bar156")) { textBar(id); return } }
-        android.util.Log.i("S154", "no text bar, tags: " + listOf("ctx_colour153", "ctx_font153").filter { has(it) } + " origin $o")
+        for (t in rule.onAllNodes(androidx.compose.ui.test.hasClickAction(), useUnmergedTree = true).fetchSemanticsNodes().mapNotNull { n -> n.config.getOrNull(androidx.compose.ui.semantics.SemanticsProperties.TestTag) }.also { android.util.Log.i("S154", "tags $it") }.filter { it.endsWith("colour") }) if (has(t)) { tap(t); Thread.sleep(800); rule.waitForIdle(); shot("111b_$t"); if (has("text_bar156")) { textBar(id); return } }
+        raw("FAIL_no_bar"); org.junit.Assert.fail("no text bar"); android.util.Log.i("S154", "no text bar, tags: " + listOf("ctx_colour153", "ctx_font153").filter { has(it) } + " origin $o")
     }
     private fun textBar(id: String) {
-        tap("text_colour156"); wait("style156"); shot("112_text_colours"); rule.onAllNodesWithTag("colour156_1554B8", useUnmergedTree = true).fetchSemanticsNodes().let { android.util.Log.i("S154", "blue ${it.size}") }
-        tap("style_back156"); shot("113_text_bar_end")
+        if (!has("style156")) tap("text_colour156"); wait("style156"); shot("112_text_colours")
+        tap("colour156_1554B8"); tap("style_back156"); wait("text_font156"); shot("113_text_bar_blue")
+        val rev = Sessions.get(id)!!.current.rev
+        repeat(4) { if (!has("text_done156")) { val b = box("text_bar156"); finger(Offset(b.left + b.width * .75f, b.center.y) + origin(), Offset(b.left + b.width * .2f, b.center.y) + origin()) } }
+        shot("114_text_bar_end"); tap("text_done156")
+        val end = android.os.SystemClock.uptimeMillis() + 25_000
+        while (Sessions.get(id)!!.current.rev == rev && android.os.SystemClock.uptimeMillis() < end) { rule.mainClock.advanceTimeBy(200); rule.waitForIdle(); Thread.sleep(200) }
+        shot("115_text_is_blue")
+        val glyphs = io.github.karlagathon.signumpdf.pdf.PdfEngine.withDoc(Sessions.get(id)!!.current.rev) { d -> val p = d.getPage(0)
+            io.github.karlagathon.signumpdf.pdf.ContentScanner(p, io.github.karlagathon.signumpdf.pdf.PdfEngine.geom(p)).scan().glyphs.filter { (it.color and 0xFFFFFF) == 0x1554B8 }.joinToString("") { it.unicode.orEmpty() } }
+        android.util.Log.i("S154", "blue letters: $glyphs"); assertTrue("blue letters are in the PDF: $glyphs", glyphs.isNotBlank() && "Openingtherivergate".contains(glyphs.filterNot { it.isWhitespace() }))
+        // a larger size through the same bar
     }
 }

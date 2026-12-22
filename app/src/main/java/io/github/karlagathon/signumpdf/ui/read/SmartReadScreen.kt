@@ -574,11 +574,12 @@ fun SmartReadScreen(sessionId: String, autoPlay: Boolean = false) {
         }
     }
     // scrolling up or down shows the hidden line again
-    LaunchedEffect(list) { snapshotFlow { list.isScrollInProgress }.collect { if (it && !turn.busy) turn.cover = Float.NaN } }
+    LaunchedEffect(list) { snapshotFlow { list.isScrollInProgress }.collect { if (it && !turn.busy) turn.open() } }
     Box(Modifier.fillMaxSize().background(bg).onGloballyPositioned { root = it }) {
         androidx.compose.material3.ProvideTextStyle(androidx.compose.material3.LocalTextStyle.current.copy(fontFamily = family)) {
         LazyColumn(state = list, modifier = Modifier.fillMaxSize().testTag("sr_text156").drawWithContent {
             sheetLayer.record { drawRect(paperNow); this@drawWithContent.drawContent()
+                if (turn.roof > 0f) drawRect(paperNow, size = androidx.compose.ui.geometry.Size(size.width, turn.roof))
                 if (!turn.cover.isNaN()) drawRect(paperNow, Offset(0f, turn.cover), androidx.compose.ui.geometry.Size(size.width, (size.height - turn.cover).coerceAtLeast(0f))) }
             drawLayer(sheetLayer)
         }.nestedScroll(follow).pointerInput(Unit) {

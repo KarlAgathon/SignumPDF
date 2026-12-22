@@ -76,7 +76,10 @@ internal class Turn156 {
     var fold by mutableFloatStateOf(0f); private set
     /** a line that does not fit whole on the turned page is hidden from here on; the next page begins with it */
     var cover by mutableFloatStateOf(Float.NaN)
+    /** what is left of the page before above the first line is hidden too (0 = nothing) */
+    var roof by mutableFloatStateOf(0f)
     var busy = false; private set
+    private var roofBefore = 0f
     private var moved = 0f
     private var before = Float.NaN
     private var dir = -1
@@ -93,18 +96,21 @@ internal class Turn156 {
         fun first(rows: List<Row>, top: Float, limit: Float): Float = rows.filter { it.top >= top - 1f && it.top < limit }.minOfOrNull { it.top } ?: top
     }
 
+    /** scrolling by hand: everything is seen again */
+    fun open() { cover = Float.NaN; roof = 0f }
+
     fun drag(dx: Float, width: Float) { finger = (dx / width.coerceAtLeast(1f)).coerceIn(-1f, 1f); if (sheet != null) fold = if (dir < 0) finger.coerceAtMost(0f) else finger.coerceAtLeast(0f) }
 
     /** [to] -1 = next page, 1 = the page before; false when there is none */
     suspend fun begin(to: Int, list: LazyListState, layer: GraphicsLayer, plain: Boolean, top: Float, bottom: Float, rows: () -> List<Row>, onMoved: (Float) -> Unit): Boolean {
         if (busy) return false
         if (if (to < 0) !list.canScrollForward else !list.canScrollBackward) return false
-        busy = true; dir = to; finger = 0f; before = cover
+        busy = true; dir = to; finger = 0f; before = cover; roofBefore = roof
         try {
             // the whole line that is hidden or cut is where the next page begins
             val goal = if (to < 0) (cover.takeIf { !it.isNaN() } ?: next(rows(), top, bottom)) - top else -(bottom - top)
             val picture = if (plain) null else runCatching { layer.toImageBitmap().asAndroidBitmap().let { if (it.config == Bitmap.Config.ARGB_8888) it else it.copy(Bitmap.Config.ARGB_8888, false) } }.getOrNull()
-            fold = 0f; sheet = picture; cover = Float.NaN
+            fold = 0f; sheet = picture; cover = Float.NaN; roof = 0f
             moved = list.scrollBy(goal)
             withFrameNanos { }; withFrameNanos { }
             if (to > 0 && list.canScrollBackward) {
@@ -113,6 +119,8 @@ internal class Turn156 {
                 if (d > 1f) { moved += list.scrollBy(d); withFrameNanos { } }
             }
             cover = if (to < 0) { if (list.canScrollForward) next(rows(), top, bottom) else Float.NaN } else (top - moved).coerceIn(top, bottom)
+            // at the very end or beginning of the text the page may begin in the middle of a line that was seen before
+            roof = if (list.canScrollBackward && (to > 0 || moved > goal - 2f)) top else 0f
             onMoved(-moved)
             drag(finger * 1000f, 1000f)
             return true
@@ -126,7 +134,7 @@ internal class Turn156 {
             if (turn) { if (sheet != null) a.animateTo(dir.toFloat(), tween((360 * (1 - abs(fold))).roundToInt().coerceAtLeast(120))) { fold = value } }
             else {
                 if (sheet != null) a.animateTo(0f, tween(180)) { fold = value }
-                val back = list.scrollBy(-moved); onMoved(-back); cover = before
+                val back = list.scrollBy(-moved); onMoved(-back); cover = before; roof = roofBefore
                 withFrameNanos { }
             }
         } finally { sheet = null; fold = 0f; busy = false }

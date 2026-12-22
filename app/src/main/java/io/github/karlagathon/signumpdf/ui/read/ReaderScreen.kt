@@ -214,9 +214,9 @@ fun ReaderScreen(sessionId: String) {
     val c = LocalSignum.current
     val key = s.sourceUri?.toString() ?: s.id
     val count = s.geoms.size.coerceAtLeast(1)
-    var layout by rememberSaveable { mutableStateOf(ReaderPrefs.layout(key)) }
     // 1.5.1: landscape has its own size choice and starts as "Bez margina"; portrait keeps the previous choice
     val landscape151 = androidx.compose.ui.platform.LocalConfiguration.current.orientation == android.content.res.Configuration.ORIENTATION_LANDSCAPE
+    var layout by remember(landscape151) { mutableStateOf(ReaderPrefs.layout(key, landscape151)) }
     var scale by remember(landscape151) { mutableStateOf(ReaderPrefs.scale(key, landscape151)) }
     var zoom by rememberSaveable { mutableStateOf(1f) }
     var tone by rememberSaveable { mutableStateOf(ReaderPrefs.tone()) }
@@ -272,7 +272,7 @@ fun ReaderScreen(sessionId: String) {
             Box(Modifier.fillMaxSize().background(Color(0x40000000)).clickable(
                 interactionSource = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }, indication = null) { panel = false }) {
                 ReaderLookSheet150(layout, scale, tone, light,
-                    onLayout = { layout = it; ReaderPrefs.setLayout(key, it) }, onScale = { scale = it; ReaderPrefs.setScale(key, it, landscape151) },
+                    onLayout = { layout = it; ReaderPrefs.setLayout(key, it, landscape151) }, onScale = { scale = it; ReaderPrefs.setScale(key, it, landscape151) },
                     onTone = { tone = it; ReaderPrefs.setTone(it) }, onLight = { light = it; ReaderPrefs.setBrightness(it) },
                     onHide = { panel = false }, modifier = Modifier.align(Alignment.BottomCenter))
             }
@@ -566,8 +566,12 @@ private fun toneFilter(t: ReaderTone): ColorFilter? = when (t) {
 /** Reading-mode settings: layout per document, colours and brightness for all documents. */
 object ReaderPrefs {
     private val sp get() = App.appCtx.getSharedPreferences("reader", android.content.Context.MODE_PRIVATE)
-    fun layout(doc: String): ReaderLayout = runCatching { ReaderLayout.valueOf(sp.getString("l_" + doc.hashCode(), null) ?: sp.getString("l_last156", null) ?: "FLIP") }.getOrDefault(ReaderLayout.FLIP)
-    fun setLayout(doc: String, l: ReaderLayout) { sp.edit().putString("l_" + doc.hashCode(), l.name).putString("l_last156", l.name).apply() }
+    /** 1.5.6: upright the pages turn like in a book; lying down a whole page would be too small to read, so there it scrolls until something else is chosen */
+    fun layout(doc: String, landscape: Boolean = false): ReaderLayout {
+        val k = if (landscape) "lL_" else "l_"; val fallback = if (landscape) ReaderLayout.VERTICAL else ReaderLayout.FLIP
+        return (sp.getString(k + doc.hashCode(), null) ?: sp.getString(k + "last156", null))?.let { v -> ReaderLayout.entries.firstOrNull { it.name == v } } ?: fallback
+    }
+    fun setLayout(doc: String, l: ReaderLayout, landscape: Boolean = false) { val k = if (landscape) "lL_" else "l_"; sp.edit().putString(k + doc.hashCode(), l.name).putString(k + "last156", l.name).apply() }
     fun scale(doc: String, landscape: Boolean = false): ReaderScale = runCatching {
         val fallback = if (landscape) "MARGINLESS" else "AUTO"
         ReaderScale.valueOf(sp.getString((if (landscape) "scaleL_" else "scale_") + doc.hashCode(), null) ?: fallback)

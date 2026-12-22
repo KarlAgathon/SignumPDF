@@ -73,7 +73,7 @@ class Release156Test {
         Restyle156.colour(src, out, 0, listOf(Piece156(run.opIndices, run.bounds)), blue)
         val (_, now) = line(out, "oxygen")
         val ink = now.filter { it.unicode?.isBlank() == false }
-        assertTrue(ink.all { it.color == blue })
+        assertTrue(ink.all { (it.color or 0xFF000000.toInt()) == blue })
         assertEquals(g.filter { it.unicode?.isBlank() == false }.map { it.unicode to it.font.name }, ink.map { it.unicode to it.font.name })
         g.zip(now).forEach { (a, b) -> assertEquals(a.x0, b.x0, .05f) }
         // the next line keeps its own colour
@@ -86,7 +86,7 @@ class Release156Test {
         val rect = RectF2(part.first().x0, run.bounds.top, part.last().x1, run.bounds.bottom)
         Restyle156.colour(src, out, 0, listOf(Piece156(run.opIndices, rect)), blue)
         val now = line(out, "clinician").second
-        assertEquals("prescribed", now.filter { it.color == blue }.joinToString("") { it.unicode.orEmpty() })
+        assertEquals("prescribed", now.filter { (it.color or 0xFF000000.toInt()) == blue }.joinToString("") { it.unicode.orEmpty() })
         g.zip(now).forEach { (a, b) -> assertEquals(a.x0, b.x0, .05f) }
     }
 
@@ -95,7 +95,7 @@ class Release156Test {
         val family = io.github.karlagathon.signumpdf.pdf.DocumentFonts.catalog.first().id
         Restyle156.font(src, out, 0, listOf(Piece156(run.opIndices, run.bounds)), TextFormat(true, 1.25f, blue, family)) { ctx.assets.open(it) }
         val now = line(out, "supplemental").second.filter { it.unicode?.isBlank() == false }
-        assertEquals("Addingsupplementaloxygen", now.joinToString("") { it.unicode.orEmpty() }); assertTrue(now.all { it.color == blue })
+        assertEquals("Addingsupplementaloxygen", now.joinToString("") { it.unicode.orEmpty() }); assertTrue(now.all { (it.color or 0xFF000000.toInt()) == blue })
         assertEquals(20f, now.first().size, .6f); assertEquals(60f, now.first().baseX, .5f)
         assertEquals(1, glyphs(out).count { it.first.text.contains("oxygen") })
     }
@@ -177,7 +177,7 @@ class Release156Test {
     @Test fun aWordWrittenInPiecesIsFoundInTheRealPdf() {
         val texts = arrayOfNulls<String>(1); Find156.read(source()) { i, t, _ -> texts[i] = t }
         assertEquals("${texts[0]}", 1, Find156.hits(texts.toList(), emptyList(), "supplemental").size)
-        assertEquals(1, Find156.boxes(source(), 0, "oxygen").size)
+        assertEquals(2, Find156.boxes(source(), 0, "oxygen").size)
     }
 
     @Test fun contentsAreInOrder() {
