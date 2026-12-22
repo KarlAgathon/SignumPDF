@@ -1116,7 +1116,7 @@ fun WorkspaceScreen(scr: Screen.Workspace, st: WsState) {
                 st.selected = null
             }
         },
-        onSelect = { if (fullScreen) dots153 = !dots153 else st.selected = it },
+        onSelect = { st.selected = it },
         // 1.4.4: the ⋯ beside the rotation handle opens the object's own context menu (Copy … Delete)
         onObjectMenu = { st.ctxArrange144 = false; st.ctxMenu144 = !st.ctxMenu144; st.dock144 = null; st.bar144 = null; st.choice144 = null },
         onLive = { o ->
@@ -1172,7 +1172,6 @@ fun WorkspaceScreen(scr: Screen.Workspace, st: WsState) {
         onObjectGesture = { st.objectGesture = it },
         onOverlayTap = tap@{ id, x, y ->
             val o = st.overlays.firstOrNull { it.id == id } ?: return@tap
-            if (fullScreen) { dots153 = !dots153; return@tap }
             // 15.12.2026 (owner): first tap selects the text box (move, resize, rotate); a second tap opens it for editing
             if (st.selectObjects || s.info?.canModify != true || o.kind != OverlayKind.TEXT || st.selected != id ||
                 (st.tool != Tool.SELECT && st.tool != Tool.SELECT_TEXT)) { st.newTextStyle = null; st.selected = id; return@tap }
@@ -1496,6 +1495,7 @@ fun WorkspaceScreen(scr: Screen.Workspace, st: WsState) {
                             searchHighlights = st.searchHits.flatMapIndexed { index, hit ->
                                 if (hit.page == i) hit.boxes.map { it to (index == st.searchIndex) } else emptyList()
                             },
+                            locked = fullScreen,
                             ring = st.note153?.takeIf { it.page == i }?.bounds,
                             mark = st.annotSel?.takeIf { it.first == i }?.second?.bounds ?: st.region146?.takeIf { it.page == i }?.bounds,
                             showRuns = st.mode == WsMode.REDACT,

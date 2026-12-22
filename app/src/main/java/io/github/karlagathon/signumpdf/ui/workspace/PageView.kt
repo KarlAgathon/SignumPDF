@@ -151,6 +151,8 @@ fun PageView(
     cb: PageCallbacks,
     textSel: TextSel? = null,
     mark: RectF2? = null,
+    /** 1.5.3: clean reading — added objects cannot be moved by accident, touches go to the page */
+    locked: Boolean = false,
     /** 1.5.3: the note picked in My notes, circled in gold */
     ring: RectF2? = null,
     searchHighlights: List<Pair<RectF2, Boolean>> = emptyList(),
@@ -358,7 +360,7 @@ fun PageView(
         }
 
         overlays.forEach { o ->
-            OverlayBox(o, scale, o.id == selectedId, cbState)
+            OverlayBox(o, scale, o.id == selectedId, cbState, locked)
         }
 
         nativeSel?.let { (img, b) -> NativeImageBox(img, b, scale, cbState) }
@@ -753,7 +755,7 @@ private fun rot(dx: Float, dy: Float, deg: Float): Pair<Float, Float> {
 }
 
 @Composable
-private fun OverlayBox(o: Overlay, scale: Float, selected: Boolean, cb: androidx.compose.runtime.State<PageCallbacks>) {
+private fun OverlayBox(o: Overlay, scale: Float, selected: Boolean, cb: androidx.compose.runtime.State<PageCallbacks>, locked: Boolean = false) {
     val sNow = rememberUpdatedState(scale)
     val c = LocalSignum.current
     val ctx = LocalContext.current
@@ -782,7 +784,7 @@ private fun OverlayBox(o: Overlay, scale: Float, selected: Boolean, cb: androidx
                 .then(if (selected) Modifier.border(1.5.dp, Color(0xFFE2C98F)) else Modifier)
                 // 1.4.0: keyed on the selection too — the gesture code reads "selected", and a stale value made a
                 // freshly placed text move only after it was picked two or three times
-                .pointerInput(o.id, selected) {
+                .then(if (locked) Modifier else Modifier.pointerInput(o.id, selected) {
                     // one finger moves 1:1 with the finger; two fingers pinch to resize and twist to rotate
                     awaitEachGesture {
                         val down = awaitFirstDown(requireUnconsumed = false)
@@ -833,7 +835,7 @@ private fun OverlayBox(o: Overlay, scale: Float, selected: Boolean, cb: androidx
                         work?.let { cb.value.onCommit(it) }; work = null
                         cb.value.onObjectGesture(false)
                     }
-                }
+                })
         ) {
             when (o.kind) {
                 OverlayKind.SIGNATURE, OverlayKind.IMAGE -> bitmap?.let {
