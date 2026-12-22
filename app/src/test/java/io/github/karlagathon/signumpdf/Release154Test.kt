@@ -21,6 +21,7 @@ import org.robolectric.RobolectricTestRunner
 import java.io.File
 
 @RunWith(RobolectricTestRunner::class)
+@org.robolectric.annotation.Config(sdk = [34], application = android.app.Application::class)
 class Release154Test {
     /** lines of a page, each letter 6 wide, lines 14 apart */
     private fun page(vararg lines: String, x: Float = 0f): List<CharBox> = lines.flatMapIndexed { n, l ->
