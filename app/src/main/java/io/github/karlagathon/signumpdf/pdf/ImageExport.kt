@@ -37,7 +37,7 @@ object ImageExport {
         val out = ArrayList<Found>()
         walk(d) { page, img ->
             val thumb = runCatching {
-                val full = Pictures156.bitmap(img)
+                val full = Pictures156.bitmap(img) ?: img.image
                 val k = thumbSide.toFloat() / maxOf(full.width, full.height)
                 if (k < 1f) Bitmap.createScaledBitmap(full, (full.width * k).toInt().coerceAtLeast(1), (full.height * k).toInt().coerceAtLeast(1), true)
                     .also { if (it !== full) full.recycle() } else full

@@ -103,8 +103,8 @@ object Restyle156 {
             val before = ArrayList<Any>(); var start = p - 1
             when (o.name) {
                 "Tj", "TJ" -> Unit
-                "'" -> before += op("T*")
-                "\"" -> { start = p - 3; before += listOf(t.list[p - 3], op("Tw"), t.list[p - 2], op("Tc"), op("T*")) }
+                "'" -> before.add(op("T*"))
+                "\"" -> { start = p - 3; before.addAll(listOf(t.list[p - 3], op("Tw"), t.list[p - 2], op("Tc"), op("T*"))) }
                 else -> throw UnsupportedEditException("not a text operator: ${o.name}")
             }
             val fresh = before + build(a, start)
@@ -128,9 +128,9 @@ object Restyle156 {
                     fun on(i: Int): Boolean = (i until a.size).firstOrNull { a[it].glyph != null }?.let { a[it].glyph in marked } ?: false
                     val yes = on(k); var z = k + 1
                     while (z < a.size && on(z) == yes) z++
-                    if (yes) tokens += rgb(argb)
-                    tokens += array(a.subList(k, z)); tokens += op("TJ")
-                    if (yes) tokens += back
+                    if (yes) tokens.addAll(rgb(argb))
+                    tokens.add(array(a.subList(k, z))); tokens.add(op("TJ"))
+                    if (yes) tokens.addAll(back)
                     k = z
                 }
                 tokens
@@ -179,7 +179,7 @@ object Restyle156 {
                     val g = a[k].glyph
                     if (g == null || g !in gone) { keep += a[k]; k++; continue }
                     // the chosen letters leave a gap exactly as wide as they were
-                    var z = k; var end = g
+                    var z = k; var end: GlyphRec = g
                     while (z < a.size && (a[z].glyph == null || a[z].glyph in gone)) { a[z].glyph?.let { end = it }; z++ }
                     // numbers after the last chosen letter are kept
                     var cut = z; while (cut > k && a[cut - 1].glyph == null) cut--
