@@ -88,7 +88,7 @@ class Update156Test {
                     line(60f, 815f, 8f, "River handbook"); line(520f, 25f, 8f, "${n + 1}")
                     c.drawImage(sign, 60f, 250f, 19f, 16f); line(86f, 253f, 14f, "WARNING"); line(60f, 230f, 11f, "Keep the boat away from the weir when the water is high.")
                     c.beginText(); c.setFont(PDType1Font.HELVETICA_BOLD, 16f); c.newLineAtOffset(60f, 190f); c.showText("Opening the "); c.showText("river "); c.showText("gate"); c.showText(" "); c.endText()
-                    if (n % 3 == 1) c.drawImage(img, 60f, 50f, 250f, 120f)
+                    if (n % 3 == 2) c.drawImage(img, 60f, 50f, 250f, 120f)
                 }
             }
             d.save(f)
@@ -254,6 +254,9 @@ class Update156Test {
         val glyphs = io.github.karlagathon.signumpdf.pdf.PdfEngine.withDoc(Sessions.get(id)!!.current.rev) { d -> val p = d.getPage(0)
             io.github.karlagathon.signumpdf.pdf.ContentScanner(p, io.github.karlagathon.signumpdf.pdf.PdfEngine.geom(p)).scan().glyphs.filter { (it.color and 0xFFFFFF) == 0x1554B8 }.joinToString("") { it.unicode.orEmpty() } }
         android.util.Log.i("S154", "blue letters: $glyphs"); assertTrue("blue letters are in the PDF: $glyphs", glyphs.isNotBlank() && "Openingtherivergate".contains(glyphs.filterNot { it.isWhitespace() }))
-        // a larger size through the same bar
+        var blue = 0
+        repeat(20) { if (blue < 60) { rule.mainClock.advanceTimeBy(300); Thread.sleep(400); val b = instr.uiAutomation.takeScreenshot().copy(Bitmap.Config.ARGB_8888, false)
+            blue = 0; for (x in 0 until b.width step 2) for (y in b.height / 5 until b.height * 9 / 10 step 2) if (b.getPixel(x, y).let { Color.blue(it) - Color.red(it) > 90 && Color.red(it) < 80 && Color.green(it) in 50..130 }) blue++ ; android.util.Log.i("S154", "blue seen $it: $blue") } }
+        shot("116_text_is_blue_later"); assertTrue("the page shows the new colour ($blue)", blue >= 60)
     }
 }

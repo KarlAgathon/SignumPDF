@@ -346,6 +346,8 @@ fun ReaderScreen(sessionId: String) {
                         val after = readerPageWidth(viewportW, viewportH, aspect, scale)
                         previousSizing = Triple(viewportW, viewportH, scale)
                         if (before > 0f && after > 0f && before != after) {
+                            // never while the list is just being laid out (turning the phone)
+                            androidx.compose.runtime.withFrameNanos { }
                             list.scrollToItem(index, (list.firstVisibleItemScrollOffset * after / before).toInt())
                         }
                     }
