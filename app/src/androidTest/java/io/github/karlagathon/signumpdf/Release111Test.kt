@@ -666,7 +666,7 @@ class Release111Test {
             rule.onNodeWithTag("reader_layout_vertical").assertExists()
             shot("135_reader_scale_menu")
             rule.onNodeWithTag("reader_layout_flip").performScrollTo().performClick()
-            rule.onNodeWithTag("sr_menu_handle", useUnmergedTree = true).performClick(); look156()
+            rule.onNodeWithTag("sr_menu_handle", useUnmergedTree = true).performClick(); rule.onNodeWithTag("reader_hide150").performClick(); rule.waitForIdle()
             val pager = rule.onNodeWithTag("reader_pager")
             fun counter(text: String) = rule.waitUntil(8_000) {
                 rule.onAllNodesWithText(text).fetchSemanticsNodes().isNotEmpty()
@@ -702,7 +702,7 @@ class Release111Test {
             rule.onNodeWithTag("sr_menu_handle", useUnmergedTree = true).performClick(); look156()
             val reduced = ctx.getString(R.string.reader_flip_reduced_motion)
             counter(reduced)
-            rule.onNodeWithTag("reader_layout_flip").assertExists()
+            rule.onNodeWithTag("reader_layout_flip").assertExists(); rule.onNodeWithTag("reader_hide150").performClick()
             val sessionId = requireNotNull(id)
             ui { App.back() }
             rule.onNodeWithTag("reader").assertDoesNotExist()
