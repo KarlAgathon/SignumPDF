@@ -164,7 +164,8 @@ internal fun CameraScan(
     /** 1.5.2: a small picture of the front already taken (shown beside "turn the card over"; display only) */
     front152: android.graphics.Bitmap? = null,
     /** 1.5.8: a tap on the name above opens the choice of what is scanned */
-    onPickKind: (() -> Unit)? = null,
+    mayPick158: Boolean = false,
+    onPickKind: () -> Unit = {},
 ) {
     val ctx = LocalContext.current
     val c = LocalSignum.current
@@ -477,7 +478,7 @@ internal fun CameraScan(
     val landscape = androidx.compose.ui.platform.LocalConfiguration.current.orientation ==
         android.content.res.Configuration.ORIENTATION_LANDSCAPE
     val topBar: @Composable () -> Unit = {
-        CamTop158(stringResource(kindLabel150(kind)), onPickKind != null && !cardBack && !capturing && !finishing, { exitCamera() }, { if (attached.compareAndSet(true, false)) { captureJob?.cancel(); onPickKind?.invoke() } },
+        CamTop158(stringResource(kindLabel150(kind)), mayPick158 && !cardBack && !capturing && !finishing, { exitCamera() }, { if (attached.compareAndSet(true, false)) { captureJob?.cancel(); onPickKind() } },
             auto, { clearAutoPause(); auto = !auto; Prefs.scanAutoCapture = auto }, flashMode, torch, boundCamera?.cameraInfo?.hasFlashUnit() == true) {
             flashMode = (flashMode + 1) % 3
             Prefs.scanFlashMode = flashMode

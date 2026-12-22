@@ -2574,4 +2574,5 @@
     <string name="d158_guide_sub">Contour, flèches et étapes sur l\'image de la caméra</string>
     <string name="d158_scan_sub">Appareil photo, carte d\'identité, filtres</string>
     <string name="d158_still">Ne bouge pas</string>
+    <string name="d158_new_low">Nouveau</string>
 </resources>

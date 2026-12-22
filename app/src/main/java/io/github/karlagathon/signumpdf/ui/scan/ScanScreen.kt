@@ -809,11 +809,10 @@ fun ScanScreen() {
     var provider by rememberSaveable { mutableStateOf(restored.provider.takeIf { restored.pages.isNotEmpty() }) }
     var chooser by rememberSaveable { mutableStateOf(restored.pages.isEmpty() && !restored.needsReview) }
     var internalCamera by rememberSaveable { mutableStateOf(false) }
-    var modeChooser by rememberSaveable { mutableStateOf(false) }
     var continuous by rememberSaveable { mutableStateOf(false) }
     // 1.5.8: "Šta skeniraš?" — opened at the start, from the name in the camera and by "continue"
-    var kinds158 by rememberSaveable { mutableStateOf(false) }
-    var kindsFrom158 by rememberSaveable { mutableStateOf("") }
+    // 0 = closed, 1 = at the start, 2 = from the camera, 3 = "continue"
+    var kinds158 by rememberSaveable { mutableIntStateOf(0) }
     var scanKind by rememberSaveable { mutableStateOf(ScanKind.DOCUMENT) }
     var reviewRecovery by rememberSaveable { mutableStateOf(restored.needsReview) }
     var selectingTarget by rememberSaveable { mutableStateOf<Int?>(null) }
@@ -1048,7 +1047,7 @@ fun ScanScreen() {
     }
 
     /** 1.5.8: the next page — first what it is (the scanner of Google asks by itself) */
-    fun continue158() { if (provider == ScannerProvider.GOOGLE) { continuous = true; capture(askMode = false) } else { scanKind = pages.lastOrNull()?.kind ?: scanKind; kindsFrom158 = "more"; kinds158 = true } }
+    fun continue158() { if (provider == ScannerProvider.GOOGLE) { continuous = true; capture(askMode = false) } else { scanKind = pages.lastOrNull()?.kind ?: scanKind; kinds158 = 3 } }
     LaunchedEffect(chooser) {
         // 1.3.7 beta.3: tapping Scan opens the camera at once (the chooser screen is gone)
         if (chooser && !reviewRecovery) {
@@ -1058,7 +1057,7 @@ fun ScanScreen() {
             if (selectingTarget != null || !own) capture(selectingTarget)
             else {
                 scanKind = ScanKind.entries.firstOrNull { it.name == Prefs.lastKind158 } ?: ScanKind.DOCUMENT
-                if (direct) { continuous = true; capture(askMode = false) } else { kindsFrom158 = ""; kinds158 = true }
+                if (direct) { continuous = true; capture(askMode = false) } else kinds158 = 1
             }
         }
     }
@@ -1111,46 +1110,11 @@ fun ScanScreen() {
         Box(Modifier.fillMaxSize().background(Color.Black))
         return
     }
-    if (modeChooser) {
-        fun cancelMode() {
-            modeChooser = false
-            if (pages.isEmpty()) { ScanSession.clear(ctx); App.back() }
-        }
-        fun startMode(multiple: Boolean) {
-            continuous = multiple
-            // 1.2.7 (P0): the chosen format decides the camera mode — "ID card" scans front + back of a card with
-            // the card-shaped guide, "Passport" the photo page; a page format goes back to documents
-            scanKind = when (scanLayout().paper) {
-                PdfTools.Paper.ID_CARD -> ScanKind.CARD
-                PdfTools.Paper.PASSPORT -> ScanKind.PASSPORT
-                else -> if (scanKind == ScanKind.CARD || scanKind == ScanKind.PASSPORT) ScanKind.DOCUMENT else scanKind
-            }
-            modeChooser = false
-            capture(askMode = false)
-        }
-        BackHandler { cancelMode() }
-        Column(Modifier.fillMaxSize().background(colors.background).windowInsetsPadding(WindowInsets.safeDrawing)
-            .verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Text(stringResource(R.string.scan_session_mode), color = colors.text, fontSize = 22.sp)
-            // next update: the format is chosen here, before the first picture; the last one used is pre-selected and
-            // it stays for every page of this scan session (continuous scanning included)
-            ScanLayoutChip(true) { layoutDialog = true }
-            Text(stringResource(R.string.scan_session_format_hint), color = colors.text2, fontSize = 13.sp,
-                modifier = Modifier.padding(horizontal = 14.dp))
-            CategoryRow(Icons.Outlined.Description, stringResource(R.string.scan_single_mode),
-                stringResource(R.string.scan_single_mode_sub), Modifier.testTag("scan_single_mode")) { startMode(false) }
-            CategoryRow(Icons.Outlined.NoteAdd, stringResource(R.string.scan_continuous_mode),
-                stringResource(R.string.scan_continuous_mode_sub), Modifier.testTag("scan_continuous_mode")) { startMode(true) }
-            SButton(stringResource(R.string.cancel), { cancelMode() })
-        }
-        if (layoutDialog) ScanLayoutDialog { layoutDialog = false }
-        return
-    }
-    if (kinds158 && !internalCamera) {
-        fun open158(k: ScanKind) { kinds158 = false; scanKind = k; continuous = true; capture(askMode = false) }
-        Kinds158(scanKind, onOpen = { k -> Prefs.lastKind158 = k.name; open158(k) }, onClose = {
-            if (kindsFrom158 == "camera") open158(scanKind)
-            else { kinds158 = false; if (pages.isEmpty()) { ScanSession.clear(ctx); App.back() } }
+    if (kinds158 != 0 && !internalCamera) {
+        Kinds158(scanKind, onOpen = { k -> Prefs.lastKind158 = k.name; kinds158 = 0; scanKind = k; continuous = true; capture(askMode = false) }, onClose = {
+            val from = kinds158; kinds158 = 0
+            if (from == 2) { continuous = true; capture(askMode = false) }
+            else if (pages.isEmpty()) { ScanSession.clear(ctx); App.back() }
         })
         return
     }
@@ -1442,7 +1406,7 @@ fun ScanScreen() {
             }, onGallery = { internalCamera = false; importImages.launch(arrayOf("image/*")) },
             onNoCamera = { Diagnostics.scanEvent(Diagnostics.ScanEvent.CAMERA_DENIED_OR_UNAVAILABLE); internalCamera = false; googleError = R.string.scanner_internal_failed },
             onSkipBack = { Diagnostics.scanEvent(Diagnostics.ScanEvent.REAR_SKIPPED); backOf = null; internalCamera = false }, front152 = front152,
-            onPickKind = if (replacement == null) ({ internalCamera = false; kindsFrom158 = "camera"; kinds158 = true }) else null)
+            mayPick158 = replacement == null, onPickKind = { internalCamera = false; kinds158 = 2 })
         return
     }
 

@@ -31,6 +31,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
@@ -196,6 +197,9 @@ fun FilesScreen() {
     // 1.4.6 item 3: a file to show — its folder opens, the list scrolls to it and it glows gold for a few seconds
     var reveal by remember { mutableStateOf<String?>(null) }
     val listState = androidx.compose.foundation.lazy.rememberLazyListState()
+    // 1.5.8: another order or filter starts at the top of the list again
+    var sorted158 by remember { mutableStateOf(filter) }
+    LaunchedEffect(filter) { if (filter != sorted158) { sorted158 = filter; listState.scrollToItem(0) } }
     var folderActions by remember { mutableStateOf<File?>(null) }
     var renameFolder by remember { mutableStateOf<File?>(null) }
     var deleteFolder by remember { mutableStateOf<File?>(null) }
@@ -292,10 +296,10 @@ fun FilesScreen() {
         val sort = { filterSheet = !filterSheet; if (tab == FilesTab.TRASH) changeTab(FilesTab.DEVICE) }
         if (low) Row(Modifier.fillMaxWidth().windowInsetsPadding(androidx.compose.foundation.layout.WindowInsets.statusBars).padding(horizontal = Dims.margin).padding(top = 7.dp, bottom = 6.dp), horizontalArrangement = Arrangement.spacedBy(7.dp), verticalAlignment = Alignment.CenterVertically) {
             // 1.5.8 (mockup "Telefon položeno" 1): one low row, so the documents have the height
-            io.github.karlagathon.signumpdf.ui.components.AdaptiveLabel(stringResource(R.string.nav_files), c.text, Modifier.width(98.dp), maxSp = 22f, minSp = 13f)
+            io.github.karlagathon.signumpdf.ui.components.AdaptiveLabel(stringResource(R.string.nav_files), c.text, Modifier.widthIn(max = 116.dp), maxSp = 22f, minSp = 13f)
             Search158(query, { query = it }, stringResource(R.string.search), Modifier.weight(1.5f))
             Low158(Icons.Outlined.CheckBox, stringResource(R.string.d158_mark), selecting, Modifier.weight(1f).testTag("files_select"), run = mark)
-            Low158(Icons.Outlined.CreateNewFolder, stringResource(R.string.d158_new), false, Modifier.weight(1f).testTag("files_new158")) { newFolder = true }
+            Low158(Icons.Outlined.CreateNewFolder, stringResource(R.string.d158_new_low), false, Modifier.weight(1f).testTag("files_new158")) { newFolder = true }
             Low158(Icons.Outlined.Sort, stringResource(R.string.files_sort), filterSheet, Modifier.weight(1f).testTag("files_sort"), dot = filtered, run = sort)
             Box(Modifier.weight(1f)) { sources { open -> Low158(Icons.Outlined.FolderOpen, stringResource(R.string.files_sources), false, Modifier.fillMaxWidth().testTag("files_sources158"), run = open) } }
         } else {
@@ -303,10 +307,10 @@ fun FilesScreen() {
             STextField(query, { query = it }, stringResource(R.string.search), Modifier.fillMaxWidth().padding(horizontal = Dims.margin))
             Row(Modifier.fillMaxWidth().padding(horizontal = Dims.margin).padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 // 1.4.5 item 40 (owner: "no colours — gold, black, white"): every button the same calm style
-                GoldAction145(Icons.Outlined.CheckBox, stringResource(R.string.d158_mark), selecting, Modifier.weight(1f).testTag("files_select"), mark)
+                GoldAction145(Icons.Outlined.CheckBox, stringResource(R.string.d158_mark), selecting, Modifier.weight(1f).testTag("files_select"), soft = true, onClick = mark)
                 GoldAction145(Icons.Outlined.CreateNewFolder, stringResource(R.string.d158_new), false, Modifier.weight(1f).testTag("files_new158")) { newFolder = true }
                 Box(Modifier.weight(1f)) {
-                    GoldAction145(Icons.Outlined.Sort, stringResource(R.string.files_sort), filterSheet, Modifier.fillMaxWidth().testTag("files_sort"), sort)
+                    GoldAction145(Icons.Outlined.Sort, stringResource(R.string.files_sort), filterSheet, Modifier.fillMaxWidth().testTag("files_sort"), soft = true, onClick = sort)
                     if (filtered && !filterSheet) Box(Modifier.align(Alignment.TopEnd).padding(8.dp).size(10.dp).clip(androidx.compose.foundation.shape.CircleShape).background(V2.Gold).testTag("sort_dot158"))
                 }
                 Box(Modifier.weight(1f)) { sources { open -> GoldAction145(Icons.Outlined.FolderOpen, stringResource(R.string.files_sources), false, Modifier.fillMaxWidth().testTag("files_sources158"), open) } }
@@ -542,15 +546,17 @@ private fun PhotosGrid() {
 
 /** 1.4.5 item 40: dark tile, thin gold frame, gold icon, white word (gold fill when switched on) */
 @androidx.compose.runtime.Composable
-internal fun GoldAction145(icon: androidx.compose.ui.graphics.vector.ImageVector, label: String, on: Boolean, modifier: Modifier = Modifier, onClick: () -> Unit) {
+internal fun GoldAction145(icon: androidx.compose.ui.graphics.vector.ImageVector, label: String, on: Boolean, modifier: Modifier = Modifier, soft: Boolean = false, onClick: () -> Unit) {
     val c = io.github.karlagathon.signumpdf.ui.theme.LocalSignum.current
+    // 1.5.8: a switched-on tool is outlined; the full gold stays for the one main thing
+    val full = on && !soft
     val shape = androidx.compose.foundation.shape.RoundedCornerShape(18.dp)
-    Column(modifier.clip(shape).background(if (on) V2.Gold else c.surface)
-        .border(1.dp, if (on) V2.Gold else Color(0xFF3C3624), shape)
+    Column(modifier.clip(shape).background(if (full) V2.Gold else if (on) c.accent.copy(alpha = .16f) else c.surface)
+        .border(if (on) 1.5.dp else 1.dp, if (on) V2.Gold else Color(0xFF3C3624), shape)
         .clickable(role = androidx.compose.ui.semantics.Role.Button, onClick = onClick).heightIn(min = 74.dp).padding(6.dp),
         horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
-        Icon(icon, null, tint = if (on) Color(0xFF141414) else V2.Gold, modifier = Modifier.size(26.dp))
+        Icon(icon, null, tint = if (full) Color(0xFF141414) else V2.Gold, modifier = Modifier.size(26.dp))
         androidx.compose.foundation.layout.Spacer(Modifier.size(4.dp))
-        io.github.karlagathon.signumpdf.ui.components.AdaptiveLabel(label, if (on) Color(0xFF141414) else c.text, maxSp = 13.5f, minSp = 10f)
+        io.github.karlagathon.signumpdf.ui.components.AdaptiveLabel(label, if (full) Color(0xFF141414) else if (on) c.homeIcon else c.text, maxSp = 13.5f, minSp = 10f)
     }
 }
