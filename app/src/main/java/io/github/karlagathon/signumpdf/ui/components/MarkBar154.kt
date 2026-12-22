@@ -32,6 +32,10 @@ import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.foundation.gestures.snapping.rememberSnapFlingBehavior
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -142,11 +146,21 @@ fun BoxScope.MarkBar154(bar: MarkBarState154, tool: MarkTool154?, extras: List<M
             Box(Modifier.width(1.dp).height(40.dp).background(Color(0xFF33333A)))
             BoxWithConstraints(Modifier.weight(1f)) {
                 val count = MarkTool154.entries.size + extras.size
-                val seen = (maxWidth.value / 66f).toInt().coerceIn(3, 9)
-                val w = maxWidth / (if (count > seen) seen + .35f else count.toFloat())
-                LazyRow {
+                // whole icons only; when there are more, the row stops at whole icons and the points say so
+                val seen = if (maxWidth.value / count >= 56f) count else (maxWidth.value / 66f).toInt().coerceIn(3, 9)
+                val w = maxWidth / seen
+                val row = rememberLazyListState()
+                val sheets = (count + seen - 1) / seen
+                val sheet by remember(count, seen) { derivedStateOf {
+                    if (!row.canScrollForward) sheets - 1 else ((row.firstVisibleItemIndex + seen / 2) / seen).coerceIn(0, sheets - 1) } }
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                LazyRow(state = row, flingBehavior = rememberSnapFlingBehavior(row)) {
                     items(MarkTool154.entries, key = { it.name }) { t -> Entry154(t.icon, stringResource(t.label), t == tool, "mark_${t.name}", Modifier.width(w)) { onTool(t) } }
                     items(extras, key = { it.key }) { e -> Entry154(e.icon, e.label, false, "mark_x_${e.key}", Modifier.width(w), e.run) }
+                }
+                if (sheets > 1) Row(Modifier.padding(bottom = 6.dp), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+                    repeat(sheets) { i -> Box(Modifier.size(5.dp).clip(CircleShape).background(if (i == sheet) Champagne.Soft else Color(0xFF4A4A4E))) }
+                }
                 }
             }
             Box(Modifier.width(1.dp).height(40.dp).background(Color(0xFF33333A)))

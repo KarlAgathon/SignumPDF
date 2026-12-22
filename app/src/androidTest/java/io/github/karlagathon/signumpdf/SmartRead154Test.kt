@@ -141,7 +141,11 @@ class SmartRead154Test {
         tap("mark_UNDERLINE")
         finger(Offset(w * .2f, h * .55f), Offset(w * .75f, h * .55f)); waitHits(id, 2); shot("09_underlined")
         assertTrue("the tool stays on and the bar stays", has("mark_bar154"))
-        finger(Offset(w / 2, h * .7f), Offset(w / 2, h * .5f)); assertEquals("up and down only scrolls", 2, hits(id).size); shot("10_bar_after_scroll")
+        val barY = { rule.onNodeWithTag("mark_bar154", useUnmergedTree = true).fetchSemanticsNode().boundsInWindow.top }
+        val was = barY()
+        finger(Offset(w / 2, h * .92f), Offset(w / 2, h * .80f), steps = 30)
+        assertTrue("the bar goes along with the text ($was -> ${barY()})", barY() < was - 60f)
+        assertEquals("up and down only scrolls", 2, hits(id).size); shot("10_bar_after_scroll")
         val at = rule.onNodeWithTag("mark_move154", useUnmergedTree = true).fetchSemanticsNode().boundsInWindow.center + origin()
         finger(at, Offset(at.x, h * .25f)); shot("11_bar_moved")
         tap("mark_hide154"); wait("mark_tab154"); shot("12_bar_hidden")
@@ -150,7 +154,7 @@ class SmartRead154Test {
         finger(Offset(w * .4f, h * .45f), hold = 900); wait("mark_bar154"); shot("13_word_chosen")
         back(); back(); rule.waitForIdle()
         back(); rule.waitUntil(10_000) { App.top is Screen.Workspace }
-        shot("14_back_in_document"); assertEquals(2, hits(id).size)
+        shot("14_back_in_document"); assertTrue("the document is on the page that was read (${Sessions.get(id)!!.lastPage})", Sessions.get(id)!!.lastPage >= 1); assertEquals(2, hits(id).size)
     }
 
     @Test fun b_landscapeAndLook() {
@@ -182,6 +186,8 @@ class SmartRead154Test {
         finger(Offset(w * .35f, h * .3f), hold = 900); shot("41_document_chosen")
         assertTrue("the marking bar comes with chosen text", has("mark_bar154"))
         tap("mark_HIGHLIGHT"); waitHits(id, 1); shot("42_document_marked")
-        finger(Offset(w * .15f, h * .4f), Offset(w * .7f, h * .4f)); shot("43_document_line")
+        shot("43_bar_with_copy")
+        // along a line of the second page with the tool on
+        finger(Offset(w * .1f, h * .93f), Offset(w * .6f, h * .93f)); waitHits(id, 2); shot("44_document_line")
     }
 }

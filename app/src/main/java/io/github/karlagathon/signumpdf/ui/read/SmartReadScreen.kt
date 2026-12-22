@@ -257,7 +257,9 @@ fun SmartReadScreen(sessionId: String, autoPlay: Boolean = false) {
         ring.cancel()
         if (ringOn) { readyNow = true; kotlinx.coroutines.delay(450) }
         blocks = fresh
-        val pos = Prefs.readingPosition(posKey)
+        // the text opens on the page the document is on; the exact place is kept when it belongs to that page
+        val kept = Prefs.readingPosition(posKey)
+        val pos = if (fresh.getOrNull(kept)?.page.let { it == s.lastPage || it == s.lastPage + 1 }) kept else fresh.indexOfFirst { it.page >= s.lastPage }
         if (pos > 0 && pos < fresh.size) list.scrollToItem(pos)
         loadMarks()
     }
@@ -339,7 +341,10 @@ fun SmartReadScreen(sessionId: String, autoPlay: Boolean = false) {
         onDispose { edge(before); ctl?.show(androidx.core.view.WindowInsetsCompat.Type.systemBars()) }
     }
 
-    fun toPage(p: Int, action: StartAction = StartAction.NONE) { s.lastPage = p; leaveTo151(s.id, action) }
+    fun toPage(p: Int, action: StartAction = StartAction.NONE) {
+        // page 1 counts too: without the stored place the document would open at an older one
+        s.lastPage = p; s.sourceUri?.let { Prefs.setPagePosition(it.toString(), p) }; leaveTo151(s.id, action)
+    }
     fun pageNow(): Int = blocks?.getOrNull(firstShown())?.page ?: 0
     fun jump(page: Int) {
         val b = blocks ?: return
@@ -432,8 +437,8 @@ fun SmartReadScreen(sessionId: String, autoPlay: Boolean = false) {
         return best.takeIf { far < 200f }
     }
     fun wordAt(sp: Spot154): Chosen154? = blocks?.getOrNull(sp.block)?.let { b -> Match154.word(b.text, sp.at).let { Chosen154(Spot154(sp.block, it.first), Spot154(sp.block, it.last)) } }
-    /** from [first] to the finger, always whole words at the start */
-    fun grow(first: Chosen154, to: Spot154): Chosen154 = if (to < first.from) Chosen154(to, first.to) else if (to > first.to) Chosen154(first.from, to) else first
+    /** from [first] to the finger, always whole words */
+    fun grow(first: Chosen154, finger: Spot154): Chosen154 = (wordAt(finger) ?: Chosen154(finger, finger)).let { if (finger < first.from) it.from else it.to }.let { to -> if (to < first.from) Chosen154(to, first.to) else if (to > first.to) Chosen154(first.from, to) else first }
     fun finished() {
         choosing = false
         val c = chosen ?: return
@@ -469,7 +474,7 @@ fun SmartReadScreen(sessionId: String, autoPlay: Boolean = false) {
             searching -> { searching = false; query = "" }
             // 1.5.1 (owner 21.12.2026): Back always leaves Smart Read — first it stops the voice, then it closes, never a choice
             speaking -> { tts?.stop(); speaking = false }
-            else -> leaveTo151(s.id, StartAction.NONE)
+            else -> toPage(pageNow())
         }
     }
 
