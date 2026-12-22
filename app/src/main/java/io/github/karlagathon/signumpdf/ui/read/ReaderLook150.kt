@@ -77,7 +77,7 @@ private val Gr = Color(0xFF9A9A9A)
 internal fun ReaderLookSheet150(
     layout: ReaderLayout, scale: ReaderScale, tone: ReaderTone, light: Float,
     onLayout: (ReaderLayout) -> Unit, onScale: (ReaderScale) -> Unit, onTone: (ReaderTone) -> Unit, onLight: (Float) -> Unit,
-    onHide: () -> Unit, modifier: Modifier = Modifier,
+    onHide: () -> Unit, modifier: Modifier = Modifier, still: Boolean = false,
 ) {
     var drag by remember { mutableFloatStateOf(0f) }
     Column(modifier.fillMaxWidth().heightIn(max = 560.dp)
@@ -101,6 +101,7 @@ internal fun ReaderLookSheet150(
             Section(R.string.d150_look_way)
             Cards(listOf(ReaderLayout.VERTICAL to R.string.reader_vertical, ReaderLayout.SWIPE to R.string.reader_swipe,
                 ReaderLayout.DOUBLE to R.string.reader_double, ReaderLayout.FLIP to R.string.reader_flip), layout, { "reader_layout_" + it.name.lowercase() }, onLayout) { l, c -> drawLayout(l, c) }
+            if (still && layout == ReaderLayout.FLIP) Text(stringResource(R.string.reader_flip_reduced_motion), color = Gr, fontSize = 14.sp, modifier = Modifier.padding(top = 8.dp))
             Section(R.string.d150_look_size)
             Cards(listOf(ReaderScale.AUTO to R.string.d150_smart, ReaderScale.WIDTH to R.string.reader_fit_width,
                 ReaderScale.PAGE to R.string.reader_full_page, ReaderScale.MARGINLESS to R.string.d151_marginless), scale, { "reader_scale_" + it.name.lowercase() }, onScale) { s, c -> drawScale(s, c) }

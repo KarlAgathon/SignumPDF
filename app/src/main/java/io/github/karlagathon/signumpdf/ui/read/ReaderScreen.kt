@@ -271,7 +271,7 @@ fun ReaderScreen(sessionId: String) {
             androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
             Box(Modifier.fillMaxSize().background(Color(0x40000000)).clickable(
                 interactionSource = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }, indication = null) { panel = false }) {
-                ReaderLookSheet150(layout, scale, tone, light,
+                ReaderLookSheet150(layout, scale, tone, light, still = reduceMotion,
                     onLayout = { layout = it; ReaderPrefs.setLayout(key, it, landscape151) }, onScale = { scale = it; ReaderPrefs.setScale(key, it, landscape151) },
                     onTone = { tone = it; ReaderPrefs.setTone(it) }, onLight = { light = it; ReaderPrefs.setBrightness(it) },
                     onHide = { panel = false }, modifier = Modifier.align(Alignment.BottomCenter))
@@ -483,7 +483,8 @@ internal fun rememberReducedMotion(panel: Boolean): Boolean {
     val setting = android.provider.Settings.Global.ANIMATOR_DURATION_SCALE
     fun reduced(): Boolean {
         val scale = android.provider.Settings.Global.getFloat(resolver, setting, 1f)
-        return scale == 0f || !android.animation.ValueAnimator.areAnimatorsEnabled()
+        // 1.5.6: only the setting of the phone counts; battery saving must not take the page turning away
+        return scale == 0f
     }
     var result by remember(resolver) { mutableStateOf(reduced()) }
     LaunchedEffect(resolver, panel) { result = reduced() }
