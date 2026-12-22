@@ -240,9 +240,10 @@ fun HomeScreen() {
         }
     }
 
+    val low = io.github.karlagathon.signumpdf.ui.components.fit157().low
     ScreenColumn {
         if (tab == 1) Column(Modifier.weight(1f)) { ToolsBody(embedded = true, initialQuery = toolQuery) }
-        if (tab == 2) Column(Modifier.weight(1f)) { SignumTopBar(stringResource(R.string.nav_files)); FilesScreen() }
+        if (tab == 2) Column(Modifier.weight(1f)) { if (!low) SignumTopBar(stringResource(R.string.nav_files)); FilesScreen() }
         if (tab == 3) Column(Modifier.weight(1f)) {
             SignumTopBar(stringResource(R.string.recent_documents), onBack = { tab = 0 })
             Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(Dims.margin)) {
@@ -253,8 +254,8 @@ fun HomeScreen() {
         BackHandler(enabled = tab != 0) { tab = 0 }
         if (tab == 0) Column(Modifier.weight(1f)) {
             Column(Modifier.windowInsetsPadding(WindowInsets.statusBars)) {
-                Row(Modifier.fillMaxWidth().height(60.dp).padding(start = Dims.margin, end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Wordmark(Modifier.weight(1f), showVersion = true)
+                Row(Modifier.fillMaxWidth().height(if (low) 46.dp else 60.dp).padding(start = Dims.margin, end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Wordmark(Modifier.weight(1f), showVersion = !low)
                     IconButton(onClick = { searching = !searching; query = "" }) {
                         Icon(if (searching) Icons.Outlined.Close else Icons.Outlined.Search, stringResource(R.string.search), tint = c.text)
                     }
@@ -269,7 +270,7 @@ fun HomeScreen() {
                 Column(
                     Modifier.fillMaxSize().verticalScroll(homeScroll).padding(horizontal = Dims.margin)
                 ) {
-                    Spacer(Modifier.height(Dims.margin))
+                    Spacer(Modifier.height(if (low) 4.dp else Dims.margin))
                     // beta.26 (1.4.7): the backup reminder — only when there is something to lose and the last copy is old
                     run {
                         val sp = App.appCtx.getSharedPreferences("signum", android.content.Context.MODE_PRIVATE)
@@ -319,7 +320,9 @@ fun HomeScreen() {
                             Row(horizontalArrangement = Arrangement.spacedBy(Dims.gap)) {
                                 row.forEach { tile ->
                                     ActionTile(tile.icon, stringResource(tile.label), { run(tile.action) }, Modifier.weight(1f).testTag("home_" + tile.action.name.lowercase()), home = true,
-                                        subtitle = if (tile.sub != 0) stringResource(tile.sub) else null, low = fit.low)
+                                        subtitle = if (tile.sub != 0) stringResource(tile.sub) else null, low = fit.low,
+                                        // 1.5.8: held down = the camera at once, with the kind used last
+                                        onLong = if (tile.action == HomeAction.SCAN) ({ App.scanDirect158 = true; App.go(Screen.Scan) }) else null)
                                 }
                             }
                         }
@@ -328,11 +331,11 @@ fun HomeScreen() {
                     // where you are and a gold bar of what is read; only real, stored positions are shown
                     val cont152 = if (q.isEmpty()) Prefs.continueReading152() else emptyList()
                     if (cont152.isNotEmpty()) {
-                        Spacer(Modifier.height(18.dp))
+                        Spacer(Modifier.height(if (fit.low) 7.dp else 18.dp))
                         ContinueSection152(cont152) { openRecent(it, HomeAction.OPEN) }
                     }
                     if (favorites.isNotEmpty() && q.isEmpty()) {
-                        Spacer(Modifier.height(18.dp))
+                        Spacer(Modifier.height(if (fit.low) 7.dp else 18.dp))
                         FavoritesStrip(favorites, onOpen = { openRecent(it, HomeAction.OPEN) }, menu = { r -> docMenu(r, inRecents = false) })
                     }
 
@@ -493,10 +496,10 @@ private fun FavoritesStrip(favorites: List<RecentDoc>, onOpen: (RecentDoc) -> Un
     Row(verticalAlignment = Alignment.CenterVertically) {
         Icon(androidx.compose.material.icons.Icons.Outlined.Star, null, tint = c.accent, modifier = Modifier.size(18.dp))
         Spacer(Modifier.size(6.dp))
-        Text(stringResource(R.string.home_favorites) + " (" + favorites.size + ")", color = c.text, fontSize = 20.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold, modifier = Modifier.weight(1f))
+        Text(stringResource(R.string.home_favorites) + " (" + favorites.size + ")", color = c.text, fontSize = if (io.github.karlagathon.signumpdf.ui.components.fit157().low) 16.sp else 20.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold, modifier = Modifier.weight(1f))
         if (hint) HintChip(stringResource(R.string.home_hint_favs), "home_hint_favs")
     }
-    Spacer(Modifier.height(8.dp))
+    Spacer(Modifier.height(if (io.github.karlagathon.signumpdf.ui.components.fit157().low) 3.dp else 8.dp))
     // 1.5.5 (mockup "Početni ekran A2"): cards as wide as the big buttons above, filled with the top of the first page
     val fit = io.github.karlagathon.signumpdf.ui.components.fit157(); val across = fit.favourites
     androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxWidth()) {
@@ -515,7 +518,7 @@ private fun FavoritesStrip(favorites: List<RecentDoc>, onOpen: (RecentDoc) -> Un
                         FavThumb(r, Modifier.fillMaxWidth().height(fit.thumb.dp))
                         Text(HomeNames155.short(r.name), color = c.text, style = MaterialTheme.typography.titleMedium, maxLines = 1,
                             overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
-                            modifier = Modifier.padding(horizontal = 6.dp, vertical = 6.dp).semantics { contentDescription = r.name })
+                            modifier = Modifier.padding(horizontal = 6.dp, vertical = if (fit.low) 2.dp else 6.dp).semantics { contentDescription = r.name })
                     }
                     io.github.karlagathon.signumpdf.ui.components.SMenu(open, { open = false }, entries)
                 }
@@ -533,7 +536,7 @@ private fun HintChip(text: String, tag: String) {
             .background(c.accent.copy(alpha = .14f)).padding(horizontal = 9.dp, vertical = 4.dp))
 }
 
-private val favCache = android.util.LruCache<String, android.graphics.Bitmap>(24)
+internal val favCache = android.util.LruCache<String, android.graphics.Bitmap>(24)
 
 @Composable
 private fun FavThumb(r: RecentDoc, modifier: Modifier) {

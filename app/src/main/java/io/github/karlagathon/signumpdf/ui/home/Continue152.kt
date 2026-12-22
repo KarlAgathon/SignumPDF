@@ -101,7 +101,9 @@ internal fun ContinueSection152(docs: List<RecentDoc>, onOpen: (RecentDoc) -> Un
     var menu by remember(r.uri) { mutableStateOf(false) }
     var picking by remember { mutableStateOf(false) }
     Column(Modifier.fillMaxWidth()) {
-        Row(Modifier.fillMaxWidth().padding(bottom = 2.dp), verticalAlignment = Alignment.CenterVertically) {
+        // 1.5.8: a phone lying down — the heading stands in the card itself; "remove" comes with a long press
+        val low = io.github.karlagathon.signumpdf.ui.components.fit157().low
+        if (!low) Row(Modifier.fillMaxWidth().padding(bottom = 2.dp), verticalAlignment = Alignment.CenterVertically) {
             Text(stringResource(R.string.d151_continue), color = c.text, fontSize = 20.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
             // 1.5.5 (mockup "Početni ekran A2"): the icon alone, without a frame
             val label = stringResource(R.string.d152_remove_from)
@@ -114,11 +116,11 @@ internal fun ContinueSection152(docs: List<RecentDoc>, onOpen: (RecentDoc) -> Un
             val shape = RoundedCornerShape(20.dp)
             Row(Modifier.fillMaxWidth().clip(shape).background(c.surface).border(if (menu) 1.5.dp else 1.dp, if (menu) c.homeIcon else c.homeOutline, shape)
                 .goldTopLine().combinedClickable(role = Role.Button, onLongClickLabel = stringResource(R.string.more_actions), onLongClick = { menu = true }) { onOpen(r) }
-                .padding(horizontal = 12.dp, vertical = 8.dp).testTag("home_continue151"), verticalAlignment = Alignment.CenterVertically) {
+                .padding(horizontal = 12.dp, vertical = if (low) 5.dp else 8.dp).testTag("home_continue151"), verticalAlignment = Alignment.CenterVertically) {
                 Icon(Icons153.Book, null, tint = c.homeIcon, modifier = Modifier.size(30.dp))
                 // 1.5.5: a low card — the name in one line, below it the bar and "35 of 92" in one line
                 Column(Modifier.weight(1f).padding(horizontal = 12.dp)) {
-                    Text(HomeNames155.bare(r.name), color = c.text, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(if (low) stringResource(R.string.d151_continue) + ": " + HomeNames155.bare(r.name) else HomeNames155.bare(r.name), color = c.text, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     Row(Modifier.padding(top = 2.dp), verticalAlignment = Alignment.CenterVertically) {
                         Box(Modifier.weight(1f)) { ReadBar152(page.toFloat() / pages) }
                         Text(stringResource(R.string.d155_of, page, pages), color = c.text2, fontSize = 14.sp, maxLines = 1, softWrap = false, modifier = Modifier.padding(start = 10.dp))

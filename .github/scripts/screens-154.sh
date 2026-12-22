@@ -10,7 +10,7 @@ sleep 15; $A logcat -c || true
 timeout 300 adb install -r app/build/outputs/apk/debug/app-debug.apk
 timeout 120 adb install -r app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
 adb logcat -v time > "$OUT/logcat.txt" 2>/dev/null &
-for T in Update157Test#d_barsStayWhereTheyAre SmartRead154Test#a_readingOptionsAndMarks Update156Test#e_barColoursAndDots TAB:Update157Test#c_waysInSmartRead Update157Test#b_documentLyingDown ReaderSyncTest; do
+for T in Update158Test#a_menusLyingDown Update158Test#b_sortBar Update158Test#c_scannerSettings Update158Test#d_whatAreYouScanning BIG:Update158Test#a_menusLyingDown BIG:Update158Test#d_whatAreYouScanning TAB:Update158Test#a_menusLyingDown TAB:Update158Test#b_sortBar TAB:Update158Test#d_whatAreYouScanning; do
   # the size of a 10 inch tablet: 800 x 1280 dp
   case "$T" in TAB:*) $A shell wm size 1200x1920; $A shell wm density 240; T=${T#TAB:};; *) $A shell wm size reset; $A shell wm density reset;; esac
   sleep 3

@@ -25,7 +25,7 @@ internal data class Fit157(val tablet: Boolean, val lying: Boolean, val width: I
     /** the four big buttons in one row, and the four big fields at the bottom */
     val one get() = lying || tablet
     val favourites get() = if (tablet) (if (lying) 5 else 3) else if (lying) 4 else 2
-    val thumb get() = if (tablet) (if (lying) 112 else 136) else 90
+    val thumb get() = if (tablet) (if (lying) 112 else 136) else if (low) 58 else 90
     /** letters and icons a little bigger on a tablet: it is held further away */
     val scale get() = if (!tablet) 1f else if (minOf(width, height) >= 720) 1.15f else 1.08f
     fun groups(font: Float) = if (width < 330 || font > 1.35f) 1 else if (width >= 600) 3 else 2
@@ -39,7 +39,15 @@ internal fun fit157(): Fit157 { val c = LocalConfiguration.current
 /** a menu screen: the whole width, never under the camera or the buttons of the phone at the side */
 @Composable
 internal fun Full157(content: @Composable () -> Unit) {
-    val d = LocalDensity.current; val s = fit157().scale
+    val fit = fit157(); val d = LocalDensity.current; val s = fit.scale
+    // 1.5.8 (mockup "Telefon položeno"): a phone lying down has little height — the clock comes back when pulled down
+    val window = (androidx.compose.ui.platform.LocalView.current.context as? android.app.Activity)?.window ?: io.github.karlagathon.signumpdf.ui.App.activity?.window
+    androidx.compose.runtime.DisposableEffect(fit.low, window) {
+        val ctl = if (fit.low) window?.let { androidx.core.view.WindowCompat.getInsetsController(it, it.decorView) } else null
+        ctl?.systemBarsBehavior = androidx.core.view.WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+        ctl?.hide(androidx.core.view.WindowInsetsCompat.Type.statusBars())
+        onDispose { ctl?.show(androidx.core.view.WindowInsetsCompat.Type.statusBars()) }
+    }
     Box(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal))) {
         CompositionLocalProvider(LocalDensity provides if (s == 1f) d else Density(d.density * s, d.fontScale)) { content() }
     }

@@ -109,10 +109,11 @@ fun SettingsScreen() {
     val ctx = LocalContext.current
     var licenses by remember { mutableStateOf(false) }
     var section by rememberSaveable { mutableStateOf<Int?>(null) }
+    var scanPage by rememberSaveable { mutableStateOf<ScanPage158?>(null) }
     val categoryScroll = rememberScrollState()
     val sectionScroll = rememberScrollState()
     val available = SmartUpdate.info != null
-    LaunchedEffect(section) {
+    LaunchedEffect(section, scanPage) {
         if (section != null) sectionScroll.scrollTo(0)
         if (section == null && SmartUpdate.revealSettingsUpdate) {
             SmartUpdate.revealSettingsUpdate = false
@@ -126,7 +127,7 @@ fun SettingsScreen() {
     val sections = listOf(
         Triple(R.string.profile, Icons.Outlined.Person, R.string.profile_backup_certs),
         Triple(R.string.appearance, Icons.Outlined.DarkMode, R.string.language),
-        Triple(R.string.nav_scan, Icons.Outlined.DocumentScanner, R.string.scanner_internal),
+        Triple(R.string.nav_scan, Icons.Outlined.DocumentScanner, R.string.d158_scan_sub),
         Triple(R.string.t_edit, Icons.Outlined.Edit, R.string.settings_saving_section),
         Triple(R.string.my_signatures, Icons.Outlined.Draw, R.string.certs),
         Triple(R.string.security, Icons.Outlined.Shield, R.string.privacy),
@@ -139,10 +140,10 @@ fun SettingsScreen() {
     val groupBefore = mapOf(R.string.appearance to R.string.settings_group_app, R.string.my_signatures to R.string.settings_group_sign,
         R.string.backup to R.string.settings_group_data, R.string.about to R.string.about)
     // the sections opened from the About tiles go back to About
-    fun up() { section = if (section in setOf(R.string.updates_title, R.string.default_pdf_title, R.string.diag_title, R.string.t_print)) R.string.about else null }
+    fun up() { if (section == R.string.nav_scan && scanPage != null) scanPage = null else section = if (section in setOf(R.string.updates_title, R.string.default_pdf_title, R.string.diag_title, R.string.t_print)) R.string.about else null }
     BackHandler(enabled = section != null) { up() }
     ScreenColumn {
-        SignumTopBar(stringResource(section ?: R.string.settings), onBack = { if (section != null) up() else App.back() })
+        SignumTopBar(stringResource((if (section == R.string.nav_scan) scanPage?.title else null) ?: section ?: R.string.settings), onBack = { if (section != null) up() else App.back() })
         Column(Modifier.weight(1f).windowInsetsPadding(WindowInsets.navigationBars).verticalScroll(if (section == null) categoryScroll else sectionScroll).padding(horizontal = Dims.margin, vertical = 8.dp)) {
             if (section == null) Column(Modifier.padding(vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 sections.forEach { (title, icon, subtitle) ->
@@ -167,8 +168,8 @@ fun SettingsScreen() {
             if (section == R.string.updates_title) io.github.karlagathon.signumpdf.update.UpdateSection()
             if (section == R.string.nav_scan) {
                 // redesign 1.4.3: coloured scanner cards, shaking-hand slider, start filter per kind, open book
-                ScannerSettings()
-                if (!remember(ctx) { FairScanModel.bundled(ctx) }) {
+                ScannerSettings(scanPage) { scanPage = it }
+                if (scanPage == ScanPage158.WHICH && !remember(ctx) { FairScanModel.bundled(ctx) }) {
                     var fairScanInstalled by remember { mutableStateOf(FairScanModel.installed(ctx)) }
                     var loadingModel by remember { mutableStateOf(false) }
                     val scope = rememberCoroutineScope()

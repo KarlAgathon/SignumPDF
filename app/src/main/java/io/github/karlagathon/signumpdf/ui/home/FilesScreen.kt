@@ -66,6 +66,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.layout.statusBars
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
@@ -145,6 +148,7 @@ object DeviceFiles {
     fun rescan(ctx: Context, vararg paths: String) = MediaScannerConnection.scanFile(ctx, paths, null, null)
 
     private val thumbs = LruCache<String, Bitmap>(60)
+    fun forget158() = thumbs.evictAll()
     fun thumb(path: String, w: Int): Bitmap? {
         thumbs.get(path)?.let { return it }
         val b = runCatching {
@@ -168,7 +172,16 @@ fun FilesScreen() {
     var tab by remember { mutableStateOf(FilesTab.DEVICE) }
     // 1.4.0 item 17: one sort + filter state instead of the Date/Name/Size text menu
     var filter by remember { mutableStateOf(FilesFilter()) }
-    var filterSheet by remember { mutableStateOf(false) }
+    var filterSheet by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
+    // 1.5.8: on a phone lying down everything above the list is one low row; the tabs go away while scrolling
+    val low = io.github.karlagathon.signumpdf.ui.components.fit157().low
+    var hideTabs by remember { mutableStateOf(false) }
+    val scrolling = remember { object : androidx.compose.ui.input.nestedscroll.NestedScrollConnection {
+        override fun onPostScroll(consumed: androidx.compose.ui.geometry.Offset, available: androidx.compose.ui.geometry.Offset, source: androidx.compose.ui.input.nestedscroll.NestedScrollSource): androidx.compose.ui.geometry.Offset {
+            if (consumed.y < -3f) hideTabs = true else if (consumed.y > 3f || available.y > 3f) hideTabs = false
+            return androidx.compose.ui.geometry.Offset.Zero
+        }
+    } }
     var others by remember { mutableStateOf<List<DevFile>>(emptyList()) }
     var flagTick by remember { mutableIntStateOf(0) }
     var query by remember { mutableStateOf("") }
@@ -251,6 +264,7 @@ fun FilesScreen() {
 
     fun changeTab(next: FilesTab) {
         tab = next
+        hideTabs = false
         folder = null
         selecting = false
         selected.clear()
@@ -262,44 +276,58 @@ fun FilesScreen() {
     }
     Column(Modifier.fillMaxSize().testTag("filesScreen")) {
         if (tab == FilesTab.PHOTOS) { PhotosGrid(); return@Column }
-        // 1.4.0 item 16 (owner: "a bare checkbox icon is unclear"): search, then four labelled colour buttons
-        STextField(query, { query = it }, stringResource(R.string.search), Modifier.fillMaxWidth().padding(horizontal = Dims.margin))
-        Row(Modifier.fillMaxWidth().padding(horizontal = Dims.margin).padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            // 1.4.5 item 40 (owner: "no colours — gold, black, white"): every button the same calm style
-            GoldAction145(Icons.Outlined.CheckBox, stringResource(R.string.files_select_many), selecting,
-                Modifier.weight(1f).testTag("files_select")) { selecting = !selecting; if (!selecting) selected.clear() }
-            GoldAction145(Icons.Outlined.CreateNewFolder, stringResource(R.string.files_new_folder), false, Modifier.weight(1f)) { newFolder = true }
-            Box(Modifier.weight(1f)) {
-                GoldAction145(Icons.Outlined.Sort, stringResource(R.string.files_sort), false, Modifier.fillMaxWidth().testTag("files_sort")) { filterSheet = true }
-                if (filter.active > 0) Text(filter.active.toString(), color = Color.Black, fontSize = 11.sp, fontWeight = FontWeight.Bold,
-                    modifier = Modifier.align(Alignment.TopEnd).padding(4.dp).clip(androidx.compose.foundation.shape.CircleShape).background(V2.Gold)
-                        .padding(horizontal = 6.dp, vertical = 1.dp))
-            }
-            Box(Modifier.weight(1f)) {
-                var sources by remember { mutableStateOf(false) }
-                GoldAction145(Icons.Outlined.FolderOpen, stringResource(R.string.files_sources), false, Modifier.fillMaxWidth()) { sources = true }
-                SMenu(sources, { sources = false }, buildList {
+        val sources: @Composable (@Composable (() -> Unit) -> Unit) -> Unit = { button ->
+            Box {
+                var open by remember { mutableStateOf(false) }
+                button { open = true }
+                SMenu(open, { open = false }, buildList {
                     add(MenuEntry(App.str(R.string.files_browse)) { browse.launch(arrayOf("application/pdf")) })
                     add(MenuEntry(App.str(R.string.files_photos)) { changeTab(FilesTab.PHOTOS) })
                     if (!allowed) add(MenuEntry(App.str(R.string.perm_allow)) { runCatching { ctx.startActivity(Perms.allFilesIntent(ctx)) } })
                 })
             }
         }
+        val mark = { selecting = !selecting; if (!selecting) selected.clear() }
+        val filtered = filter.active > 0
+        val sort = { filterSheet = !filterSheet; if (tab == FilesTab.TRASH) changeTab(FilesTab.DEVICE) }
+        if (low) Row(Modifier.fillMaxWidth().windowInsetsPadding(androidx.compose.foundation.layout.WindowInsets.statusBars).padding(horizontal = Dims.margin).padding(top = 7.dp, bottom = 6.dp), horizontalArrangement = Arrangement.spacedBy(7.dp), verticalAlignment = Alignment.CenterVertically) {
+            // 1.5.8 (mockup "Telefon položeno" 1): one low row, so the documents have the height
+            io.github.karlagathon.signumpdf.ui.components.AdaptiveLabel(stringResource(R.string.nav_files), c.text, Modifier.width(98.dp), maxSp = 22f, minSp = 13f)
+            Search158(query, { query = it }, stringResource(R.string.search), Modifier.weight(1.5f))
+            Low158(Icons.Outlined.CheckBox, stringResource(R.string.d158_mark), selecting, Modifier.weight(1f).testTag("files_select"), run = mark)
+            Low158(Icons.Outlined.CreateNewFolder, stringResource(R.string.d158_new), false, Modifier.weight(1f).testTag("files_new158")) { newFolder = true }
+            Low158(Icons.Outlined.Sort, stringResource(R.string.files_sort), filterSheet, Modifier.weight(1f).testTag("files_sort"), dot = filtered, run = sort)
+            Box(Modifier.weight(1f)) { sources { open -> Low158(Icons.Outlined.FolderOpen, stringResource(R.string.files_sources), false, Modifier.fillMaxWidth().testTag("files_sources158"), run = open) } }
+        } else {
+            // 1.4.0 item 16 (owner: "a bare checkbox icon is unclear"): search, then four labelled buttons
+            STextField(query, { query = it }, stringResource(R.string.search), Modifier.fillMaxWidth().padding(horizontal = Dims.margin))
+            Row(Modifier.fillMaxWidth().padding(horizontal = Dims.margin).padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                // 1.4.5 item 40 (owner: "no colours — gold, black, white"): every button the same calm style
+                GoldAction145(Icons.Outlined.CheckBox, stringResource(R.string.d158_mark), selecting, Modifier.weight(1f).testTag("files_select"), mark)
+                GoldAction145(Icons.Outlined.CreateNewFolder, stringResource(R.string.d158_new), false, Modifier.weight(1f).testTag("files_new158")) { newFolder = true }
+                Box(Modifier.weight(1f)) {
+                    GoldAction145(Icons.Outlined.Sort, stringResource(R.string.files_sort), filterSheet, Modifier.fillMaxWidth().testTag("files_sort"), sort)
+                    if (filtered && !filterSheet) Box(Modifier.align(Alignment.TopEnd).padding(8.dp).size(10.dp).clip(androidx.compose.foundation.shape.CircleShape).background(V2.Gold).testTag("sort_dot158"))
+                }
+                Box(Modifier.weight(1f)) { sources { open -> GoldAction145(Icons.Outlined.FolderOpen, stringResource(R.string.files_sources), false, Modifier.fillMaxWidth().testTag("files_sources158"), open) } }
+            }
+        }
+        // 1.5.8 (mockup "Poredaj traka"): sorting and filtering take the place of the tabs; the list stays in view
+        if (filterSheet) SortBar158(filter, { filter = it }, { filterSheet = false }, Modifier.padding(horizontal = Dims.margin, vertical = if (low) 2.dp else 8.dp))
         // beta.26 (redesign 1.3 F1): one segmented control instead of three buttons
-        Row(Modifier.fillMaxWidth().padding(horizontal = Dims.margin, vertical = 8.dp).clip(androidx.compose.foundation.shape.RoundedCornerShape(22.dp))
-            .background(c.surface).padding(4.dp)) {
+        else androidx.compose.animation.AnimatedVisibility(!low || !hideTabs) { Row(Modifier.fillMaxWidth().padding(horizontal = Dims.margin, vertical = if (low) 2.dp else 8.dp).clip(androidx.compose.foundation.shape.RoundedCornerShape(22.dp))
+            .background(c.surface).padding(if (low) 2.dp else 4.dp)) {
             listOf(FilesTab.DEVICE to R.string.files_all_tabs, FilesTab.FOLDERS to R.string.files_folders_tab, FilesTab.FAVORITES to R.string.files_favorites,
                 FilesTab.TRASH to R.string.trash_tab)
                 .forEach { (t, l) ->
                     val on = tab == t
-                    Box(Modifier.weight(1f).heightIn(min = 42.dp).clip(androidx.compose.foundation.shape.RoundedCornerShape(18.dp))
+                    Box(Modifier.weight(1f).heightIn(min = if (low) 36.dp else 42.dp).clip(androidx.compose.foundation.shape.RoundedCornerShape(18.dp))
                         .background(if (on) V2.Gold else Color.Transparent).selectable(selected = on, role = androidx.compose.ui.semantics.Role.Tab) { changeTab(t) }
                         .testTag("files_tab_${t.name.lowercase()}"), contentAlignment = Alignment.Center) {
-                        Text(stringResource(l), color = if (on) Color(0xFF111111) else c.text, style = MaterialTheme.typography.titleSmall,
-                            maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        io.github.karlagathon.signumpdf.ui.components.AdaptiveLabel(stringResource(l), if (on) Color(0xFF111111) else c.text, Modifier.fillMaxWidth().padding(horizontal = 4.dp), maxSp = 15f, minSp = 9f)
                     }
                 }
-        }
+        } }
         // 1.3.8: Trash — restore within 30 days, then removed by itself
         if (tab == FilesTab.TRASH) { TrashList(Modifier.weight(1f)) { reload++ }; return@Column }
         // folders
@@ -311,7 +339,16 @@ fun FilesScreen() {
                 SButton(stringResource(R.string.more), { folderActions = active }, outlined = false)
             }
         }
-        if (selecting) Column(Modifier.fillMaxWidth().padding(horizontal = Dims.margin, vertical = 6.dp).clip(androidx.compose.foundation.shape.RoundedCornerShape(18.dp))
+        if (selecting && low) Row(Modifier.fillMaxWidth().padding(horizontal = Dims.margin, vertical = 3.dp), horizontalArrangement = Arrangement.spacedBy(7.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text(stringResource(R.string.n_selected, selected.size), color = V2.Gold, fontWeight = FontWeight.Bold, fontSize = 15.sp, maxLines = 2, modifier = Modifier.width(98.dp))
+            if (selected.isEmpty()) Spacer(Modifier.weight(1f)) else {
+                Low158(Icons.Outlined.Share, stringResource(R.string.share), false, Modifier.weight(1f)) { share(selected.toList()) }
+                Low158(Icons.Outlined.DriveFileMove, stringResource(R.string.files_move), false, Modifier.weight(1f)) { moveT = selected.toList() }
+                Low158(Icons.Outlined.Handyman, stringResource(R.string.f146_process), true, Modifier.weight(1f).testTag("files_process146")) { processUris = selected.filter { it.mime == "application/pdf" }.map { it.uri } }
+                Low158(Icons.Outlined.Delete, stringResource(R.string.files_to_trash), false, Modifier.weight(1f)) { deleteT = selected.toList() }
+            }
+            IconButton(onClick = { selecting = false; selected.clear() }) { Icon(Icons.Outlined.Close, stringResource(R.string.close), tint = c.text) }
+        } else if (selecting) Column(Modifier.fillMaxWidth().padding(horizontal = Dims.margin, vertical = 6.dp).clip(androidx.compose.foundation.shape.RoundedCornerShape(18.dp))
             .background(c.surface).padding(10.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(stringResource(R.string.n_selected, selected.size), color = V2.Gold, fontWeight = FontWeight.Bold, fontSize = 16.sp, modifier = Modifier.weight(1f))
@@ -325,14 +362,6 @@ fun FilesScreen() {
                     processUris = selected.filter { it.mime == "application/pdf" }.map { it.uri } }
                 GoldAction145(Icons.Outlined.Delete, stringResource(R.string.files_to_trash), false, Modifier.weight(1f)) { deleteT = selected.toList() }
             }
-        }
-        // active filters as removable chips above the list
-        if (filter.active > 0) Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = Dims.margin, vertical = 4.dp),
-            horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            if (filter.kind != FKind.PDF) V2Chip(kindLabel(filter.kind) + "  ✕", true, filter.kind.tint) { filter = filter.copy(kind = FKind.PDF) }
-            filter.sources.forEach { src -> V2Chip(sourceLabel(src) + "  ✕", true) { filter = filter.copy(sources = filter.sources - src) } }
-            if (filter.days >= 0) V2Chip(daysLabel(filter.days) + "  ✕", true) { filter = filter.copy(days = -1) }
-            filter.special.forEach { sp -> V2Chip(specialLabel(sp) + "  ✕", true, V2.Blue) { filter = filter.copy(special = filter.special - sp) } }
         }
         val now = System.currentTimeMillis()
         val ticked = flagTick   // re-filter as the background PDF check fills in
@@ -349,8 +378,8 @@ fun FilesScreen() {
             if (idx >= 0) runCatching { listState.animateScrollToItem(idx) }
             kotlinx.coroutines.delay(4000); reveal = null
         }
-        if (shown.isEmpty() && (tab != FilesTab.FOLDERS || folder != null)) Text(stringResource(R.string.files_empty), color = c.muted, modifier = Modifier.padding(Dims.margin))
-        LazyColumn(Modifier.weight(1f), state = listState) {
+        if (shown.isEmpty() && (tab != FilesTab.FOLDERS || folder != null)) Text(stringResource(if (filter.special.isNotEmpty() && files.any { PdfFlagCache.peek(it) == null }) R.string.fs_checking else R.string.files_empty), color = c.muted, modifier = Modifier.padding(Dims.margin))
+        LazyColumn(Modifier.weight(1f).nestedScroll(scrolling).testTag("files_list158"), state = listState) {
             if (folder == null && tab == FilesTab.FOLDERS) {
                 items(folders.filter { it.contains(query, true) }, key = { "folder_" + it }) { name ->
                     CategoryRow(Icons.Outlined.FolderOpen, name, modifier = Modifier.padding(horizontal = Dims.margin, vertical = 3.dp)) { folder = name }
@@ -360,13 +389,13 @@ fun FilesScreen() {
                 var menu by remember { mutableStateOf(false) }
                 val sel = f in selected
                 Row(
-                    Modifier.fillMaxWidth().padding(horizontal = Dims.margin - 6.dp, vertical = 3.dp)
+                    Modifier.fillMaxWidth().testTag("files_row158").padding(horizontal = Dims.margin - 6.dp, vertical = if (low) 1.5.dp else 3.dp)
                         .clip(androidx.compose.foundation.shape.RoundedCornerShape(16.dp))
                         .background(if (sel || reveal == f.path) c.accent.copy(alpha = 0.28f) else c.surface)
                         .border(if (sel || reveal == f.path) 2.dp else 0.dp, if (sel || reveal == f.path) V2.Gold else Color.Transparent, androidx.compose.foundation.shape.RoundedCornerShape(16.dp))
                         .combinedClickable(onClick = { if (selecting) { if (sel) selected.remove(f) else selected.add(f) } else open(f) },
                             onLongClick = { selecting = true; if (sel) selected.remove(f) else selected.add(f) })
-                        .padding(horizontal = 10.dp, vertical = 8.dp),
+                        .padding(horizontal = 10.dp, vertical = if (low) 2.dp else 8.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     if (selecting) {
@@ -378,7 +407,7 @@ fun FilesScreen() {
                     }
                     var th by remember(f.path) { mutableStateOf<Bitmap?>(null) }
                     LaunchedEffect(f.path) { if (f.mime == "application/pdf") th = withContext(Dispatchers.IO) { DeviceFiles.thumb(f.path, 120) } }
-                    Box(Modifier.width(52.dp).height(68.dp).clip(androidx.compose.foundation.shape.RoundedCornerShape(8.dp))
+                    Box(Modifier.width(if (low) 34.dp else 52.dp).height(if (low) 44.dp else 68.dp).clip(androidx.compose.foundation.shape.RoundedCornerShape(8.dp))
                         .border(1.dp, c.separator, androidx.compose.foundation.shape.RoundedCornerShape(8.dp)).background(Color.White), contentAlignment = Alignment.Center) {
                         th?.let { Image(it.asImageBitmap(), null, Modifier.fillMaxSize(), contentScale = ContentScale.Fit) }
                         if (f.mime != "application/pdf") kindOf(f.mime).let { k -> Text(kindLabel(k).take(4).uppercase(), color = Color.White, fontSize = 11.sp,
@@ -386,7 +415,7 @@ fun FilesScreen() {
                     }
                     Spacer(Modifier.width(14.dp))
                     Column(Modifier.weight(1f)) {
-                        Text(if (f.mime == "application/pdf") f.name.removeSuffix(".pdf") else f.name, color = c.text, style = MaterialTheme.typography.bodyLarge, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                        Text(if (f.mime == "application/pdf") f.name.removeSuffix(".pdf") else f.name, color = c.text, style = MaterialTheme.typography.bodyLarge, maxLines = if (low) 1 else 2, overflow = TextOverflow.Ellipsis)
                         Text(listOfNotNull(DateFormat.getDateInstance(DateFormat.SHORT).format(Date(f.modified)),
                             FileIO.human(f.size), f.folder.takeIf { folder -> folder.isNotBlank() && folder.any { it.isLetter() } }).joinToString(" · "), color = c.muted, style = MaterialTheme.typography.bodySmall, maxLines = 1)
                     }
@@ -473,13 +502,6 @@ fun FilesScreen() {
             }
         }
     }
-    if (filterSheet) FilesFilterSheet(filter, count = { cand ->
-        val base = when (cand.kind) { FKind.PDF -> files; FKind.ALL -> files + others; else -> if (cand.kind == filter.kind) others else null }
-        if (base == null) null else {
-            if (cand.special.isNotEmpty() && base.any { PdfFlagCache.peek(it) == null }) null
-            else base.count { cand.matches(it, System.currentTimeMillis()) { f -> PdfFlagCache.peek(f) } }
-        }
-    }, onDismiss = { filterSheet = false }) { filter = it; filterSheet = false }
     htmlOpen?.let { u -> io.github.karlagathon.signumpdf.ui.tools.HtmlPrintDialog(u) { htmlOpen = null } }
     deleteT?.let { list ->
         // 1.3.8: Delete moves to the trash (30 days to restore) instead of removing the file at once

@@ -125,6 +125,7 @@ object Prefs {
         appLock = sp.getBoolean("app_lock", false)
         nightView = sp.getBoolean("night_view", false)
         sepia157 = sp.getBoolean("paper_sepia157", false)
+        careful158State = sp.getBoolean("card_careful158", true)
         darkPagesMode = sp.getInt("dark_pages", if (nightView) 2 else 0).coerceIn(0, 2)
         textSize = sp.getInt("text_size", 1).coerceIn(0, 3)
         aiSummary = sp.getBoolean("ai_summary_on", false)
@@ -313,6 +314,15 @@ object Prefs {
     var scanContinuous150: Boolean
         get() = sp.getBoolean("scan_continuous150", false)
         set(v) { sp.edit().putBoolean("scan_continuous150", v).apply() }
+    /** 1.5.8: an ID card is focused first, then taken ("Pažljivo"); off = exactly as in 1.5.7 ("Brzo") */
+    var carefulCard158: Boolean
+        get() = careful158State
+        set(v) { careful158State = v; sp.edit().putBoolean("card_careful158", v).apply() }
+    private var careful158State by mutableStateOf(true)
+    /** 1.5.8: the kind that was scanned last stands in the middle */
+    var lastKind158: String
+        get() = sp.getString("scan_last_kind158", "DOCUMENT") ?: "DOCUMENT"
+        set(v) { sp.edit().putString("scan_last_kind158", v).apply() }
     /** 1.5.0: the ID card / passport guide (steps, gold corners, arrows); can be turned off in the camera's ⋮ */
     var scanGuide150: Boolean
         get() = sp.getBoolean("scan_guide150", true)
@@ -468,9 +478,9 @@ object Prefs {
     /** redesign 1.4.3: the filter a new page of each kind starts with ("AUTO" = Signum picks) */
     fun scanStartFilter(kind: String): String = sp.getString("scan_start_filter_$kind", "AUTO") ?: "AUTO"
     fun setScanStartFilter(kind: String, filter: String) { sp.edit().putString("scan_start_filter_$kind", filter).apply() }
-    /** 1.2.6 S04: remembered open-book choice ("left", "right", "both", "whole"); empty = ask each time */
+    /** 1.2.6 S04: remembered open-book choice ("left", "right", "both", "whole"); empty = ask each time (1.5.8: both pages unless chosen otherwise) */
     var scanBookChoice: String
-        get() = sp.getString("scan_book_choice", "") ?: ""
+        get() = sp.getString("scan_book_choice", "both") ?: ""
         set(v) { sp.edit().putString("scan_book_choice", v).apply() }
     // ---------------- 1.4.4 Smart Editing (owner's package 17.12.2026)
     /** SHAPES defaults: colour and line thickness, kept until changed */

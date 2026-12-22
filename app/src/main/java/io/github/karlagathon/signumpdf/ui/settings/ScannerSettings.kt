@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -24,6 +25,7 @@ import androidx.compose.material.icons.outlined.Badge
 import androidx.compose.material.icons.outlined.CenterFocusWeak
 import androidx.compose.material.icons.outlined.ContactPage
 import androidx.compose.material.icons.outlined.Description
+import androidx.compose.material.icons.outlined.DocumentScanner
 import androidx.compose.material.icons.outlined.DeveloperBoard
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.MenuBook
@@ -67,9 +69,46 @@ import kotlin.math.roundToInt
 
 private val Gold = Color(0xFFC7AA72)
 
-/** Redesign 1.4.3 (agreed 13.12.2026): Settings → Scanner, as in the mockup "SIGNUM 1.4.3 Skener 1–3". */
+/** 1.5.8 (mockup "Put do lične"): Settings → Scan is a short list; each entry opens its own page, what is chosen stands at the right */
+internal enum class ScanPage158(val title: Int, val sub: Int, val icon: ImageVector) {
+    WHICH(R.string.scanner_which, R.string.d158_sub_which, Icons.Outlined.DocumentScanner),
+    CARD(R.string.scan_kind_card, R.string.d158_sub_card, Icons.Outlined.Badge),
+    BOOK(R.string.scan_kind_book, R.string.d158_sub_book, Icons.Outlined.MenuBook),
+    FILTER(R.string.start_filter_title, R.string.d158_sub_filter, Icons.Outlined.Tune),
+    SHAKE(R.string.scan_shake_title, R.string.d158_sub_shake, Icons.Outlined.PanTool),
+    SOUND(R.string.d158_sound, R.string.d158_sub_sound, Icons.Outlined.PhotoCamera),
+}
+
 @Composable
-internal fun ScannerSettings() {
+internal fun ScannerSettings(page: ScanPage158?, onPage: (ScanPage158) -> Unit) {
+    when (page) {
+        null -> Column(Modifier.padding(vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            ScanPage158.entries.forEach { p ->
+                val value = when (p) {
+                    ScanPage158.WHICH -> if (Prefs.scannerSelection == ScannerSelection.GOOGLE) "Google" else "SIGNUM"
+                    ScanPage158.CARD -> stringResource(if (Prefs.carefulCard158) R.string.d158_careful else R.string.d158_fast)
+                    ScanPage158.BOOK -> stringResource(when (Prefs.scanBookChoice) { "both" -> R.string.book_two_pages; "whole" -> R.string.book_one_picture; "left" -> R.string.scan_book_left; "right" -> R.string.scan_book_right; else -> R.string.book_ask })
+                    ScanPage158.SHAKE -> Prefs.scanShakeLevel.toString()
+                    else -> null
+                }
+                io.github.karlagathon.signumpdf.ui.components.CategoryRow(p.icon, stringResource(p.title), stringResource(p.sub), Modifier.testTag("scan_page_${p.name.lowercase()}"),
+                    trailing = value?.let { v -> { Text(v, color = LocalSignum.current.homeIcon, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, maxLines = 2,
+                        textAlign = androidx.compose.ui.text.style.TextAlign.End, modifier = Modifier.widthIn(max = 116.dp).testTag("scan_value_${p.name.lowercase()}")) } }) { onPage(p) }
+            }
+        }
+        ScanPage158.WHICH -> WhichPage158()
+        ScanPage158.CARD -> { io.github.karlagathon.signumpdf.ui.scan.CardWay158()
+            Card { var guide by remember { mutableStateOf(Prefs.scanGuide150) }
+                ScanSwitch(stringResource(R.string.d150_guide), guide, "scan_guide158", stringResource(R.string.d158_guide_sub)) { guide = it; Prefs.scanGuide150 = it } } }
+        ScanPage158.BOOK -> BookPage158()
+        ScanPage158.FILTER -> FilterPage158()
+        ScanPage158.SHAKE -> ShakePage158()
+        ScanPage158.SOUND -> SoundPage158()
+    }
+}
+
+@Composable
+private fun WhichPage158() {
     val c = LocalSignum.current
     // 1.4.5 (owner 20.12.2026): only two scanners, chosen from a drop-down — SIGNUM SCANNER by default — and the
     // explanation of the chosen one right under it. An older "Smart" choice counts as SIGNUM.
@@ -84,7 +123,6 @@ internal fun ScannerSettings() {
         Triple(ScannerSelection.SIGNUM, R.string.s145_signum_scanner to R.string.s145_signum_scanner_sub, Icons.Outlined.PhotoCamera),
         Triple(ScannerSelection.GOOGLE, R.string.s145_google_scanner to R.string.s145_google_scanner_sub, Icons.Outlined.CenterFocusWeak),
     )
-    SectionLabel(stringResource(R.string.scanner_which))
     val current = options.first { it.first == selection }
     Box {
         Row(Modifier.fillMaxWidth().padding(vertical = 5.dp).clip(RoundedCornerShape(20.dp)).background(c.surface)
@@ -118,7 +156,11 @@ internal fun ScannerSettings() {
         var atlas by remember { mutableStateOf(Prefs.atlasDetectors) }
         ScanSwitch(stringResource(R.string.s146_atlas), atlas, "scan_atlas146", stringResource(R.string.s146_atlas_sub)) { atlas = it; Prefs.atlasDetectors = it }
     }
+}
 
+@Composable
+private fun ShakePage158() {
+    val c = LocalSignum.current
     // shaking hand 0 … 10
     var level by remember { mutableFloatStateOf(Prefs.scanShakeLevel.toFloat()) }
     Card {
@@ -136,7 +178,11 @@ internal fun ScannerSettings() {
         }
         InfoBox(stringResource(R.string.shake_info))
     }
+}
 
+@Composable
+private fun FilterPage158() {
+    val c = LocalSignum.current
     // starting filter per kind of document
     var open by remember { mutableStateOf<ScanKind?>(ScanKind.DOCUMENT) }
     Card {
@@ -187,7 +233,11 @@ internal fun ScannerSettings() {
             }
         }
     }
+}
 
+@Composable
+private fun SoundPage158() {
+    val c = LocalSignum.current
     // beta.26 (1.4.3 rest): taking pictures — sound, vibration, background processing, picture quality
     Card {
         CardHead(Icons.Outlined.PhotoCamera, stringResource(R.string.scan_capture_title), stringResource(R.string.scan_capture_sub))
@@ -219,7 +269,11 @@ internal fun ScannerSettings() {
             }
         }
     }
+}
 
+@Composable
+private fun BookPage158() {
+    val c = LocalSignum.current
     // open book: two pages / one picture / ask
     var book by remember { mutableStateOf(Prefs.scanBookChoice) }
     Card {
@@ -251,12 +305,6 @@ private fun ScanSwitch(label: String, on: Boolean, tag: String, sub: String? = n
         androidx.compose.material3.Switch(on, onChange, colors = androidx.compose.material3.SwitchDefaults.colors(
             checkedThumbColor = Color.White, checkedTrackColor = Gold))
     }
-}
-
-@Composable
-private fun SectionLabel(text: String) {
-    Text(text.uppercase(), color = LocalSignum.current.text, fontSize = 13.sp, fontWeight = FontWeight.Bold, letterSpacing = .8.sp,
-        modifier = Modifier.padding(top = 8.dp, bottom = 4.dp))
 }
 
 @Composable

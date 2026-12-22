@@ -12,6 +12,7 @@ import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.ui.platform.testTag
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.BorderStroke
@@ -126,7 +127,7 @@ fun SignumTopBar(
 ) {
     val c = LocalSignum.current
     Column(Modifier.fillMaxWidth().background(c.background).windowInsetsPadding(WindowInsets.statusBars)) {
-        Row(Modifier.fillMaxWidth().heightIn(min = 56.dp).padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.fillMaxWidth().heightIn(min = if (fit157().low) 48.dp else 56.dp).padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
             if (onBack != null) {
                 IconButton(onClick = onBack) {
                     Icon(Icons.AutoMirrored.Outlined.ArrowBack, stringResource(R.string.back), tint = c.text)
@@ -228,9 +229,18 @@ fun Panel(modifier: Modifier = Modifier, outlined: Boolean = true, content: @Com
 
 @Composable
 fun ActionTile(icon: ImageVector, label: String, onClick: () -> Unit, modifier: Modifier = Modifier,
-    enabled: Boolean = true, selected: Boolean = false, thumbnail: Bitmap? = null, home: Boolean = false, subtitle: String? = null, low: Boolean = false) {
+    enabled: Boolean = true, selected: Boolean = false, thumbnail: Bitmap? = null, home: Boolean = false, subtitle: String? = null, low: Boolean = false, onLong: (() -> Unit)? = null) {
     val c = LocalSignum.current
     val shape = RoundedCornerShape(Dims.tileRadius)
+    // 1.5.8: a phone lying down — the word beside the icon, half the height
+    if (home && low) {
+        Row(modifier.clip(shape).background(c.surface).border(Dims.border, c.homeOutline, shape).goldTopLine(inset = 18.dp, thickness = 3.dp)
+            .tap158(enabled, label, onLong, onClick).height(64.dp).padding(horizontal = 10.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center) {
+            Icon(icon, null, tint = c.homeIcon, modifier = Modifier.size(30.dp))
+            AdaptiveLabel(label, c.text, Modifier.padding(start = 12.dp).weight(1f, fill = false), maxSp = 19f, minSp = 11f)
+        }
+        return
+    }
     Column(
         modifier
             .clip(shape)
@@ -238,8 +248,8 @@ fun ActionTile(icon: ImageVector, label: String, onClick: () -> Unit, modifier: 
             .border(if (selected) 2.dp else Dims.border, if (selected) c.accent else if (enabled && home) c.homeOutline else if (enabled) c.cardOutline else c.separator, shape)
             .then(if (home && enabled) Modifier.goldTopLine(inset = 18.dp, thickness = 3.dp) else Modifier)
             .semantics { this.selected = selected }
-            .clickable(enabled = enabled, role = Role.Button, onClickLabel = label, onClick = onClick)
-            .heightIn(min = if (home && low) 86.dp else if (home) 112.dp else 92.dp)
+            .tap158(enabled, label, onLong, onClick)
+            .heightIn(min = if (home) 112.dp else 92.dp)
             .padding(horizontal = 6.dp, vertical = if (low) 8.dp else 12.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
@@ -255,6 +265,11 @@ fun ActionTile(icon: ImageVector, label: String, onClick: () -> Unit, modifier: 
             maxLines = 2, modifier = Modifier.padding(top = 2.dp))
     }
 }
+
+@OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
+private fun Modifier.tap158(enabled: Boolean, label: String, onLong: (() -> Unit)?, onClick: () -> Unit): Modifier =
+    if (onLong == null) clickable(enabled = enabled, role = Role.Button, onClickLabel = label, onClick = onClick)
+    else this.combinedClickable(enabled = enabled, role = Role.Button, onClickLabel = label, onLongClick = onLong, onClick = onClick)
 
 @Composable
 fun CategoryRow(icon: ImageVector, title: String, description: String? = null, modifier: Modifier = Modifier, enabled: Boolean = true, highlighted: Boolean = false, trailing: (@Composable () -> Unit)? = null, onClick: () -> Unit) {

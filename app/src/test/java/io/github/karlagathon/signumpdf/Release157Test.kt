@@ -125,9 +125,4 @@ class Release157Test {
         val got = IntArray(o.width * o.height).also { o.getPixels(it, 0, o.width, 0, 0, o.width, o.height) }
         assertEquals(900 * 567, got.size); assertTrue(got.contentEquals(px))
     }
-
-    @Test fun version() {
-        val g = listOf(File("build.gradle.kts"), File("app/build.gradle.kts")).first { it.exists() && it.readText().contains("versionCode") }.readText()
-        assertTrue(g.contains("versionCode = 144")); assertTrue(g.contains("versionName = \"1.5.7\""))
-    }
 }

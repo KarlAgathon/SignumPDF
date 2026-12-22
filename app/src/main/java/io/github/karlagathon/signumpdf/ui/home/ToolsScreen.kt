@@ -196,7 +196,13 @@ fun ToolsBody(embedded: Boolean, initialQuery: String = "") {
     )
     BackHandler(enabled = cat != 0 || query.isNotEmpty()) { if (query.isNotEmpty()) query = "" else cat = 0 }
     Column(Modifier.fillMaxSize()) {
-        if (embedded) {
+        val low = io.github.karlagathon.signumpdf.ui.components.fit157().low
+        if (low) Row(Modifier.fillMaxWidth().then(if (embedded) Modifier.windowInsetsPadding(WindowInsets.statusBars) else Modifier).padding(horizontal = Dims.margin).padding(top = 7.dp, bottom = 7.dp), verticalAlignment = Alignment.CenterVertically) {
+            // 1.5.8 (mockup "Telefon položeno" 3): the name and the search in one row, all six groups below without scrolling
+            if (embedded) Wordmark(Modifier.weight(1f), showVersion = false)
+            Search158(query, { query = it }, stringResource(R.string.search_tools), Modifier.weight(1f).focusRequester(searchFocus))
+        }
+        else if (embedded) {
             Column(Modifier.windowInsetsPadding(WindowInsets.statusBars)) {
                 Row(Modifier.fillMaxWidth().height(60.dp).padding(start = Dims.margin, end = 4.dp),
                     verticalAlignment = Alignment.CenterVertically) {
@@ -210,9 +216,10 @@ fun ToolsBody(embedded: Boolean, initialQuery: String = "") {
             Text(stringResource(R.string.nav_tools), style = MaterialTheme.typography.headlineSmall,
                 color = c.text, modifier = Modifier.padding(start = Dims.margin, top = 14.dp))
         }
-        STextField(query, { query = it }, stringResource(R.string.search_tools),
+        if (!low) STextField(query, { query = it }, stringResource(R.string.search_tools),
             Modifier.padding(horizontal = Dims.margin, vertical = 8.dp).focusRequester(searchFocus))
-        Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = Dims.margin),
+        androidx.compose.foundation.layout.BoxWithConstraints(Modifier.weight(1f)) { val room = maxHeight
+        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = Dims.margin),
             verticalArrangement = Arrangement.spacedBy(8.dp)) {
             if (cat == 0 && query.isBlank()) {
                 val fit = io.github.karlagathon.signumpdf.ui.components.fit157()
@@ -233,12 +240,12 @@ fun ToolsBody(embedded: Boolean, initialQuery: String = "") {
                         row.forEach { (id, icon, title) ->
                             val shape = RoundedCornerShape(20.dp)
                             val (ca, cb) = groupColours(id)
-                            Column(Modifier.weight(1f).height(height + 18.dp).clip(shape).background(c.surface)
+                            Column(Modifier.weight(1f).height(if (low && columns == 3) ((room - 14.dp) / 2).coerceIn((62 + 42 * fontScale).dp, 142.dp) else height + 18.dp).clip(shape).background(c.surface)
                                 .border(Dims.border, c.cardOutline, shape)
-                                .clickable(role = Role.Button) { cat = id }.testTag("tools_category_$id").padding(14.dp),
+                                .clickable(role = Role.Button) { cat = id }.testTag("tools_category_$id").padding(horizontal = 14.dp, vertical = if (low) 8.dp else 14.dp),
                                 verticalArrangement = Arrangement.SpaceBetween) {
                                 Row(verticalAlignment = Alignment.CenterVertically) {
-                                    Box(Modifier.size(46.dp).clip(RoundedCornerShape(14.dp))
+                                    Box(Modifier.size(if (low) 36.dp else 46.dp).clip(RoundedCornerShape(if (low) 11.dp else 14.dp))
                                         .background(androidx.compose.ui.graphics.Brush.linearGradient(listOf(ca, cb))), contentAlignment = Alignment.Center) {
                                         Icon(icon, null, tint = androidx.compose.ui.graphics.Color.White, modifier = Modifier.size(26.dp))
                                     }
@@ -247,7 +254,7 @@ fun ToolsBody(embedded: Boolean, initialQuery: String = "") {
                                 }
                                 Column {
                                     Text(stringResource(title), color = c.text, style = MaterialTheme.typography.titleMedium,
-                                        maxLines = 2, overflow = TextOverflow.Ellipsis)
+                                        maxLines = if (low) 1 else 2, overflow = TextOverflow.Ellipsis)
                                     Text(summaries.getValue(id).joinToString(" · ") { App.str(it) },
                                         color = c.muted, style = MaterialTheme.typography.bodySmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
                                 }
@@ -297,6 +304,7 @@ fun ToolsBody(embedded: Boolean, initialQuery: String = "") {
                     }
                 }
             }
+        }
         }
     }
 }

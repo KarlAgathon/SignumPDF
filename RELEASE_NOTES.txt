@@ -1,3 +1,14 @@
+SIGNUM PDF 1.5.8 • build 145
+
+- [NEW] What are you scanning? One big picture for document, ID card, passport, book, business card and whiteboard, with one short explanation. Swipe left or right, then Scan. Holding down Scan on the start screen opens the camera at once.
+- [CHANGED] The camera shows only what is needed: close, the kind, automatic or by hand, flash, gallery or the pages taken, the gold button and Done.
+- [NEW] ID card guide: a see-through outline shows where the photo and the lines belong, a gold frame lies round the card and fills up, one short sentence says what to do.
+- [NEW] ID card, Careful: the camera focuses first, then takes the picture. A soft picture is taken once more and the sharper one stays. The back waits until the card is turned over. Fast is the way it was before. The choice is in Settings, Scan, ID card, and right where the card is chosen.
+- [CHANGED] Phone lying down: Home, Tools and Files use the height for what matters. Files shows the documents, the tabs make room while scrolling, all six groups of tools are seen at once.
+- [CHANGED] Files: sorting and filtering are one low bar, the list stays in view and changes at once.
+- [CHANGED] Settings, Scan is a short list with the chosen value beside each entry.
+- [CHANGED] In the background SIGNUM gives memory back, so Android closes it less often.
+
 SIGNUM PDF 1.5.7 • build 144
 
 - [NEW] Any document lying down, even one page: the text goes from edge to edge at once, with one letter size on all pages, the whole screen and only three dots. Two taps show the whole page. The PDF is not changed.

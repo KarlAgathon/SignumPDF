@@ -38,11 +38,23 @@ class SignumApp : Application() {
     override fun onTrimMemory(level: Int) {
         super.onTrimMemory(level)
         io.github.karlagathon.signumpdf.pdf.PageRenderer.trimAll(level)
-        if (level >= android.content.ComponentCallbacks2.TRIM_MEMORY_UI_HIDDEN) io.github.karlagathon.signumpdf.sign.SignatureVault.clearCache()
+        if (level >= android.content.ComponentCallbacks2.TRIM_MEMORY_UI_HIDDEN) { io.github.karlagathon.signumpdf.sign.SignatureVault.clearCache(); less158() }
+    }
+
+    /**
+     * 1.5.8: Android ended the app in the background again and again because it held too much memory. Small pictures and the models of
+     * the scanner are given back (they load again by themselves); never while the scanner is open.
+     */
+    private fun less158() {
+        io.github.karlagathon.signumpdf.ui.home.favCache.evictAll()
+        io.github.karlagathon.signumpdf.ui.home.DeviceFiles.forget158()
+        if (io.github.karlagathon.signumpdf.ui.App.stack.any { it == io.github.karlagathon.signumpdf.ui.Screen.Scan }) return
+        Thread({ runCatching { io.github.karlagathon.signumpdf.scan.DocAlignerModel.release(); io.github.karlagathon.signumpdf.scan.Atlas146.Lean.release(); io.github.karlagathon.signumpdf.scan.Atlas146.Sa24.release() } }, "less158").start()
     }
 
     override fun onLowMemory() {
         super.onLowMemory()
+        less158()
         io.github.karlagathon.signumpdf.pdf.PageRenderer.trimAll(android.content.ComponentCallbacks2.TRIM_MEMORY_COMPLETE)
         io.github.karlagathon.signumpdf.sign.SignatureVault.clearCache()
     }

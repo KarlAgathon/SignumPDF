@@ -76,9 +76,6 @@ internal val Gold150 = Color(0xFFE2C98F)
 internal val Tile150 = Color(0xFF161619)
 private val Grey150 = Color(0xFF9A9A9A)
 
-/** The camera's document kinds in wheel order; the first five are the "Nastavi skenirati" cards. */
-internal val WHEEL150 = listOf(ScanKind.DOCUMENT, ScanKind.CARD, ScanKind.PASSPORT, ScanKind.WHITEBOARD, ScanKind.BOOK, ScanKind.BUSINESS)
-
 internal fun kindLabel150(k: ScanKind): Int = when (k) {
     ScanKind.DOCUMENT -> R.string.scan_kind_doc
     ScanKind.CARD -> R.string.scan_kind_card
@@ -86,123 +83,6 @@ internal fun kindLabel150(k: ScanKind): Int = when (k) {
     ScanKind.WHITEBOARD -> R.string.scan_kind_whiteboard
     ScanKind.BOOK -> R.string.scan_kind_book
     ScanKind.BUSINESS -> R.string.scan_kind_business
-}
-
-private fun kindSub150(k: ScanKind): Int = when (k) {
-    ScanKind.DOCUMENT -> R.string.d150_doc_sub
-    ScanKind.CARD -> R.string.d150_card_sub
-    ScanKind.PASSPORT -> R.string.d150_pass_sub
-    ScanKind.WHITEBOARD -> R.string.d150_board_sub
-    ScanKind.BOOK -> R.string.d150_book_sub
-    ScanKind.BUSINESS -> R.string.scan_kind_business
-}
-
-/** Pure wheel step (tested): the kind [step] places away from [kind], wrapping round (infinite). */
-internal fun wheelStep150(kind: ScanKind, step: Int): ScanKind {
-    val n = WHEEL150.size
-    val i = WHEEL150.indexOf(kind).coerceAtLeast(0)
-    return WHEEL150[((i + step) % n + n) % n]
-}
-
-/** Drawn line icons for the document kinds, all with the same stroke. */
-@Composable
-internal fun KindIcon150(kind: ScanKind, color: Color, modifier: Modifier) {
-    Canvas(modifier) { drawKind150(kind, color) }
-}
-
-private fun DrawScope.drawKind150(kind: ScanKind, color: Color) {
-    val h = size.minDimension / 2f
-    val cx = size.width / 2f; val cy = size.height / 2f
-    val w = (h * 0.13f).coerceAtLeast(1.5f)
-    val st = Stroke(w, cap = StrokeCap.Round, join = StrokeJoin.Round)
-    fun line(x0: Float, y0: Float, x1: Float, y1: Float) = drawLine(color, Offset(cx + x0 * h, cy + y0 * h), Offset(cx + x1 * h, cy + y1 * h), w, StrokeCap.Round)
-    fun poly(vararg p: Float, close: Boolean = false) = drawPath(Path().apply {
-        moveTo(cx + p[0] * h, cy + p[1] * h)
-        var i = 2
-        while (i < p.size) { lineTo(cx + p[i] * h, cy + p[i + 1] * h); i += 2 }
-        if (close) close()
-    }, color, style = st)
-    fun rect(l: Float, t: Float, r: Float, b: Float, rad: Float) = drawRoundRect(color, Offset(cx + l * h, cy + t * h),
-        androidx.compose.ui.geometry.Size((r - l) * h, (b - t) * h), androidx.compose.ui.geometry.CornerRadius(rad * h), style = st)
-    when (kind) {
-        ScanKind.DOCUMENT -> {
-            poly(-.62f, -.8f, .27f, -.8f, .62f, -.45f, .62f, .8f, -.62f, .8f, close = true)
-            poly(.27f, -.8f, .27f, -.45f, .62f, -.45f)
-            line(-.37f, -.05f, .37f, -.05f); line(-.37f, .23f, .37f, .23f); line(-.37f, .51f, .12f, .51f)
-        }
-        ScanKind.BUSINESS -> with(io.github.karlagathon.signumpdf.ui.components.BusinessCard153) { draw(color, cx, cy, h, w) }
-        ScanKind.CARD -> {
-            rect(-.95f, -.62f, .95f, .62f, .15f)
-            drawCircle(color, .2f * h, Offset(cx - .48f * h, cy - .12f * h), style = st)
-            drawArc(color, 200f, 140f, false, Offset(cx - .78f * h, cy + .05f * h), androidx.compose.ui.geometry.Size(.6f * h, .55f * h), style = st)
-            line(.05f, -.28f, .7f, -.28f); line(.05f, 0f, .7f, 0f); line(.05f, .28f, .5f, .28f)
-        }
-        ScanKind.PASSPORT -> {
-            rect(-.65f, -.85f, .65f, .85f, .12f)
-            drawCircle(color, .32f * h, Offset(cx, cy - .18f * h), style = st)
-            line(-.32f, -.18f, .32f, -.18f)
-            drawOval(color, Offset(cx - .13f * h, cy - .5f * h), androidx.compose.ui.geometry.Size(.26f * h, .64f * h), style = Stroke(w * .7f))
-            line(-.3f, .48f, .3f, .48f)
-        }
-        ScanKind.WHITEBOARD -> {
-            rect(-.9f, -.75f, .9f, .4f, .1f)
-            poly(-.55f, -.3f, -.15f, -.05f, .2f, -.35f, .55f, -.1f)
-            line(-.45f, .4f, -.7f, .9f); line(.45f, .4f, .7f, .9f)
-        }
-        ScanKind.BOOK -> {
-            poly(0f, -.55f, -.35f, -.75f, -.95f, -.7f, -.95f, .6f, -.35f, .55f, 0f, .75f)
-            poly(0f, -.55f, .35f, -.75f, .95f, -.7f, .95f, .6f, .35f, .55f, 0f, .75f)
-            line(0f, -.55f, 0f, .75f)
-        }
-    }
-}
-
-/**
- * The kind wheel under the camera picture: the chosen kind big and gold in the middle, two smaller ones on each side;
- * swipe left / right or tap. It wraps round, so it never ends.
- */
-@Composable
-internal fun KindWheel150(kind: ScanKind, enabled: Boolean, onKind: (ScanKind) -> Unit) {
-    var drag by remember { mutableFloatStateOf(0f) }
-    Column(Modifier.fillMaxWidth().testTag("cam_wheel150"), horizontalAlignment = Alignment.CenterHorizontally) {
-        Text("‹  " + stringResource(R.string.d150_swipe) + "  ›", color = Grey150, fontSize = 12.sp)
-        Row(Modifier.fillMaxWidth().padding(horizontal = 4.dp)
-            .pointerInput(enabled, kind) {
-                if (enabled) detectHorizontalDragGestures(onDragEnd = {
-                    if (drag < -48f) onKind(wheelStep150(kind, 1)) else if (drag > 48f) onKind(wheelStep150(kind, -1))
-                    drag = 0f
-                }, onDragCancel = { drag = 0f }) { _, d -> drag += d }
-            },
-            verticalAlignment = Alignment.Top) {
-            for (o in -2..2) {
-                val k = wheelStep150(kind, o)
-                val side: Dp = when (abs(o)) { 0 -> 76.dp; 1 -> 54.dp; else -> 44.dp }
-                val label = stringResource(kindLabel150(k))
-                // 1.5.3: the names stand under the neighbours too, so every icon explains itself
-                Column(Modifier.weight(if (o == 0) 1.35f else 1f), horizontalAlignment = Alignment.CenterHorizontally) {
-                    Box(Modifier.height(76.dp), contentAlignment = Alignment.Center) {
-                        Box(Modifier.size(side).clip(CircleShape).choice152(o == 0, CircleShape, Tile150)
-                            .clickable(enabled = enabled && o != 0, role = Role.Button) { onKind(k) }
-                            .semantics { contentDescription = label }.testTag("cam_kind_${k.name}"), contentAlignment = Alignment.Center) {
-                            KindIcon150(k, Gold150.copy(alpha = if (abs(o) == 2) .75f else 1f), Modifier.size(side * .56f))
-                        }
-                    }
-                    if (o == 0) Text(label, color = Gold150, fontSize = 17.sp, fontWeight = FontWeight.Bold, maxLines = 1,
-                        overflow = TextOverflow.Ellipsis, modifier = Modifier.testTag("cam_kind_name"))
-                    else io.github.karlagathon.signumpdf.ui.components.AdaptiveLabel(label, Grey150, Modifier.fillMaxWidth().padding(horizontal = 1.dp), maxSp = 13f, minSp = 9f)
-                }
-            }
-        }
-    }
-}
-
-/** Number badge on the round buttons. */
-@Composable
-private fun Badge150(n: Int, onGold: Boolean, modifier: Modifier) {
-    Box(modifier.size(26.dp).clip(CircleShape).background(if (onGold) Color.Black else Gold150)
-        .border(2.dp, Gold150, CircleShape), contentAlignment = Alignment.Center) {
-        Text(n.toString(), color = if (onGold) Gold150 else Color.Black, fontSize = 13.sp, fontWeight = FontWeight.Bold, maxLines = 1)
-    }
 }
 
 @Composable
@@ -222,51 +102,65 @@ internal fun CamBottom150(
     pages: Int, steady: Float, auto: Boolean, shutterEnabled: Boolean, sideEnabled: Boolean, doneEnabled: Boolean,
     onPages: () -> Unit, onGallery: () -> Unit, onShoot: () -> Unit, onDone: () -> Unit,
 ) {
-    Row(Modifier.fillMaxWidth().windowInsetsPadding(WindowInsets.navigationBars).padding(horizontal = 18.dp, vertical = 6.dp),
+    Row(Modifier.fillMaxWidth().windowInsetsPadding(WindowInsets.navigationBars).padding(horizontal = 18.dp).padding(top = 12.dp, bottom = 14.dp),
         horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.Top) {
-        if (pages > 0) {
-            val label = stringResource(R.string.scan_pages_taken, pages)
-            Labelled150(stringResource(R.string.d150_pages), Grey150) {
-                Box(Modifier.size(64.dp)) {
-                    Box(Modifier.size(64.dp).clip(CircleShape).background(Tile150).border(1.dp, Color(0xFF3A3A3A), CircleShape)
-                        .clickable(enabled = sideEnabled, role = Role.Button, onClick = onPages)
-                        .semantics { contentDescription = label }.testTag("scan_page_count"), contentAlignment = Alignment.Center) {
-                        Box(Modifier.offset(4.dp, (-3).dp).size(20.dp, 27.dp).clip(RoundedCornerShape(3.dp)).background(Color(0xFF6A6A6A)))
-                        Box(Modifier.offset((-2).dp, 2.dp).size(20.dp, 27.dp).clip(RoundedCornerShape(3.dp)).background(Color.White))
-                    }
-                    Badge150(pages, false, Modifier.align(Alignment.TopEnd).offset(6.dp, (-4).dp))
-                }
-            }
-        } else Labelled150(stringResource(R.string.gallery), Grey150) {
-            Box(Modifier.size(64.dp).clip(CircleShape).background(Tile150).clickable(enabled = sideEnabled, role = Role.Button, onClick = onGallery)
-                .testTag("cam_gallery150"), contentAlignment = Alignment.Center) {
-                Icon(Icons.Outlined.PhotoLibrary, stringResource(R.string.gallery), tint = Gold150, modifier = Modifier.size(28.dp))
-            }
-        }
-        val shutterLabel = stringResource(R.string.nav_scan)
-        Labelled150(stringResource(R.string.d150_shoot), Grey150) {
-            Box(Modifier.size(86.dp).semantics { contentDescription = shutterLabel }
-                .clickable(enabled = shutterEnabled, role = Role.Button, onClick = onShoot).testTag("shutter"), contentAlignment = Alignment.Center) {
-                Canvas(Modifier.size(86.dp)) {
-                    drawCircle(Gold150, size.minDimension / 2 - 2.dp.toPx(), style = Stroke(3.dp.toPx()))
-                    if (auto && steady > 0f) drawArc(Color.White, -90f, 360f * steady, false,
-                        topLeft = Offset(2.dp.toPx(), 2.dp.toPx()), size = androidx.compose.ui.geometry.Size(size.width - 4.dp.toPx(), size.height - 4.dp.toPx()),
-                        style = Stroke(4.dp.toPx(), cap = StrokeCap.Round))
-                }
-                Box(Modifier.size(68.dp).clip(CircleShape).champagne(), contentAlignment = Alignment.Center) {
-                    Icon(Icons.Outlined.PhotoCamera, null, tint = Color.Black, modifier = Modifier.size(32.dp))
-                }
+        CamPages158(pages, sideEnabled, onPages, onGallery)
+        CamShutter158(steady, auto, shutterEnabled, onShoot)
+        CamDone158(pages, doneEnabled, onDone)
+    }
+}
+
+/** the gallery until the first picture; then the pages that were taken, with their number */
+@Composable
+internal fun CamPages158(pages: Int, enabled: Boolean, onPages: () -> Unit, onGallery: () -> Unit) {
+    if (pages > 0) {
+        val label = stringResource(R.string.scan_pages_taken, pages)
+        Labelled150(stringResource(R.string.d150_pages), Color.White) {
+            Box(Modifier.size(72.dp).clip(RoundedCornerShape(16.dp)).clickable(enabled = enabled, role = Role.Button, onClick = onPages)
+                .semantics { contentDescription = label }.testTag("scan_page_count"), contentAlignment = Alignment.Center) {
+                val shape = RoundedCornerShape(4.dp)
+                if (pages > 2) Box(Modifier.offset(7.dp, 6.dp).size(38.dp, 52.dp).clip(shape).background(Color(0xFFC9C9C9)).border(.8.dp, Color(0xFF777777), shape))
+                if (pages > 1) Box(Modifier.offset(3.5.dp, 3.dp).size(38.dp, 52.dp).clip(shape).background(Color(0xFFE4E4E4)).border(.8.dp, Color(0xFF777777), shape))
+                Column(Modifier.size(38.dp, 52.dp).clip(shape).background(Color.White).padding(horizontal = 6.dp, vertical = 9.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                    for (k in 0 until 4) Box(Modifier.fillMaxWidth(if (k % 2 == 0) 1f else .7f).height(2.5.dp).background(Color(0xFF9A9A9A))) }
+                Box(Modifier.align(Alignment.TopEnd).size(26.dp).clip(CircleShape).champagne(), contentAlignment = Alignment.Center) {
+                    Text(pages.toString(), color = Color(0xFF18140C), fontSize = if (pages > 99) 10.sp else 14.sp, fontWeight = FontWeight.Bold, maxLines = 1) }
             }
         }
-        val doneLabel = stringResource(R.string.done)
-        Labelled150(doneLabel, Gold150) {
-            Box(Modifier.size(64.dp).alpha(if (doneEnabled) 1f else .45f)) {
-                Box(Modifier.size(64.dp).clip(CircleShape).background(Tile150).border(1.5.dp, Champagne.Line, CircleShape).clickable(enabled = doneEnabled, role = Role.Button, onClick = onDone)
-                    .semantics { contentDescription = doneLabel }.testTag("cam_pages"), contentAlignment = Alignment.Center) {
-                    Icon(Icons.Outlined.Check, null, tint = Gold150, modifier = Modifier.size(36.dp))
-                }
-                if (pages > 0) Badge150(pages, true, Modifier.align(Alignment.TopEnd).offset(6.dp, (-4).dp))
-            }
+    } else Labelled150(stringResource(R.string.gallery), Color.White) {
+        Box(Modifier.size(64.dp).alpha(if (enabled) 1f else .45f).clip(CircleShape).background(Tile150).border(1.dp, Color.White.copy(alpha = .22f), CircleShape).clickable(enabled = enabled, role = Role.Button, onClick = onGallery)
+            .testTag("cam_gallery150"), contentAlignment = Alignment.Center) {
+            Icon(Icons.Outlined.PhotoLibrary, stringResource(R.string.gallery), tint = Gold150, modifier = Modifier.size(28.dp))
+        }
+    }
+}
+
+@Composable
+internal fun CamShutter158(steady: Float, auto: Boolean, enabled: Boolean, onShoot: () -> Unit) {
+    val shutterLabel = stringResource(R.string.nav_scan)
+    Box(Modifier.size(90.dp).semantics { contentDescription = shutterLabel }
+        .clip(CircleShape).clickable(enabled = enabled, role = Role.Button, onClick = onShoot).testTag("shutter"), contentAlignment = Alignment.Center) {
+        Canvas(Modifier.size(86.dp)) {
+            drawCircle(Gold150, size.minDimension / 2 - 2.dp.toPx(), style = Stroke(3.dp.toPx()))
+            if (auto && steady > 0f) drawArc(Color.White, -90f, 360f * steady, false,
+                topLeft = Offset(2.dp.toPx(), 2.dp.toPx()), size = androidx.compose.ui.geometry.Size(size.width - 4.dp.toPx(), size.height - 4.dp.toPx()),
+                style = Stroke(4.dp.toPx(), cap = StrokeCap.Round))
+        }
+        Box(Modifier.size(68.dp).clip(CircleShape).champagne(), contentAlignment = Alignment.Center) {
+            Icon(Icons.Outlined.PhotoCamera, null, tint = Color.Black, modifier = Modifier.size(32.dp))
+        }
+    }
+}
+
+/** stands there only when there is something to finish */
+@Composable
+internal fun CamDone158(pages: Int, enabled: Boolean, onDone: () -> Unit) {
+    if (pages <= 0) { Spacer(Modifier.width(96.dp).height(1.dp)); return }
+    val doneLabel = stringResource(R.string.done)
+    Labelled150(doneLabel, Gold150) {
+        Box(Modifier.size(66.dp).alpha(if (enabled) 1f else .45f).clip(CircleShape).champagne().clickable(enabled = enabled, role = Role.Button, onClick = onDone)
+            .semantics { contentDescription = doneLabel }.testTag("cam_pages"), contentAlignment = Alignment.Center) {
+            Icon(Icons.Outlined.Check, null, tint = Color(0xFF18140C), modifier = Modifier.size(36.dp))
         }
     }
 }

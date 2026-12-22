@@ -1,0 +1,180 @@
+package io.github.karlagathon.signumpdf
+
+import android.content.pm.ActivityInfo
+import android.graphics.Bitmap
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.semantics.getOrNull
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onAllNodesWithTag
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.performClick
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.platform.app.InstrumentationRegistry
+import io.github.karlagathon.signumpdf.pdf.PdfTools
+import io.github.karlagathon.signumpdf.data.Prefs
+import io.github.karlagathon.signumpdf.ui.App
+import io.github.karlagathon.signumpdf.ui.Screen
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.FixMethodOrder
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.junit.runners.MethodSorters
+import java.io.File
+
+/** 1.5.8: a phone lying down, the sort bar, "What are you scanning?", the clean camera and the scanner settings — real touches, made-up files. */
+@RunWith(AndroidJUnit4::class)
+@FixMethodOrder(MethodSorters.NAME_ASCENDING)
+class Update158Test {
+    @get:Rule val rule = createAndroidComposeRule<MainActivity>()
+    private val instr get() = InstrumentationRegistry.getInstrumentation()
+    private val ctx get() = instr.targetContext
+    private fun ui(block: () -> Unit) { instr.runOnMainSync(block); rule.waitForIdle() }
+
+    @org.junit.After fun closeAll() {
+        runCatching { ui { App.activity?.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
+            App.stack.filterIsInstance<Screen.Workspace>().map { it.sessionId }.distinct().forEach { App.closeWorkspace(it) } } }
+    }
+
+    /** what was on the screen when a test failed */
+    @get:Rule val onFail = object : org.junit.rules.TestWatcher() {
+        override fun failed(e: Throwable?, description: org.junit.runner.Description?) { runCatching { raw("FAIL_" + description?.methodName) } }
+    }
+    private fun raw(name: String) {
+        val dir = File(ctx.filesDir, "screens").apply { mkdirs() }
+        instr.uiAutomation.takeScreenshot()?.let { b -> File(dir, "$name.png").outputStream().use { b.compress(Bitmap.CompressFormat.PNG, 100, it) } }
+    }
+    private fun shot(name: String) {
+        android.util.Log.i("S154", "shot $name")
+        rule.waitForIdle(); Thread.sleep(900)
+        val dir = File(ctx.filesDir, "screens").apply { mkdirs() }
+        instr.uiAutomation.takeScreenshot()?.let { b -> File(dir, "$name.png").outputStream().use { b.compress(Bitmap.CompressFormat.PNG, 100, it) } }
+    }
+
+    private fun has(tag: String) = rule.onAllNodesWithTag(tag, useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty()
+    private fun wait(tag: String, ms: Long = 40_000) = try { rule.waitUntil(ms) { has(tag) } } catch (e: Throwable) { raw("FAIL_wait_$tag"); throw AssertionError("$tag not shown, top=${App.top}", e) }
+    private fun tap(tag: String) { wait(tag); rule.onNodeWithTag(tag, useUnmergedTree = true).performClick(); rule.waitForIdle() }
+    /** a real finger through the whole system, not a simulated Compose event */
+    private fun finger(a: Offset, b: Offset? = null, hold: Long = 0, steps: Int = 12) {
+        val pts = listOfNotNull(a, b)
+        val t0 = android.os.SystemClock.uptimeMillis()
+        fun send(what: Int, o: Offset) = android.view.MotionEvent.obtain(t0, android.os.SystemClock.uptimeMillis(), what, o.x, o.y, 0)
+            .also { it.source = android.view.InputDevice.SOURCE_TOUCHSCREEN; instr.uiAutomation.injectInputEvent(it, true); it.recycle() }
+        send(android.view.MotionEvent.ACTION_DOWN, pts.first())
+        // a long press runs on the clock of the Compose test
+        if (hold > 0) { rule.mainClock.advanceTimeBy(hold); Thread.sleep(hold); rule.waitForIdle() }
+        for (k in 1 until pts.size) for (i in 1..steps) { Thread.sleep(12); send(android.view.MotionEvent.ACTION_MOVE, pts[k - 1] + (pts[k] - pts[k - 1]) * (i / steps.toFloat())) }
+        send(android.view.MotionEvent.ACTION_UP, pts.last()); rule.waitForIdle(); Thread.sleep(400)
+    }
+    private fun origin(): Offset { val at = IntArray(2); instr.runOnMainSync { App.activity?.window?.decorView?.getLocationOnScreen(at) }; return Offset(at[0].toFloat(), at[1].toFloat()) }
+    private fun back() { instr.uiAutomation.performGlobalAction(android.accessibilityservice.AccessibilityService.GLOBAL_ACTION_BACK); Thread.sleep(700); rule.waitForIdle() }
+    private val w get() = ctx.resources.displayMetrics.widthPixels.toFloat()
+    private val h get() = ctx.resources.displayMetrics.heightPixels.toFloat()
+    private fun turn(land: Boolean) { ui { App.activity?.requestedOrientation = if (land) ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE else ActivityInfo.SCREEN_ORIENTATION_PORTRAIT }; Thread.sleep(3000); rule.waitForIdle() }
+    private fun box(tag: String, n: Int = 0) = rule.onAllNodesWithTag(tag, useUnmergedTree = true).fetchSemanticsNodes()[n].boundsInWindow
+    private val name get() = if (ctx.resources.configuration.smallestScreenWidthDp >= 600) "tab" else "phone"
+    private fun view() = App.activity!!.window.decorView
+
+    private val folder get() = File(ctx.filesDir, "documents/Papers").apply { mkdirs() }
+    private fun files() {
+        val names = listOf("Contract of employment", "December invoice", "Letter to the city", "Travel costs", "Insurance", "Lease of the flat", "Application", "School report", "Car papers", "Power bill", "Recipe book", "Guarantee")
+        names.forEachIndexed { i, n -> val f = File(folder, "$n.pdf"); PdfTools.textToPdf(n + "\n" + "Some lines of text for the first page. ".repeat(20 + i * 30), f); f.setLastModified(System.currentTimeMillis() - i * 86_400_000L * 3) }
+        ui { names.take(5).forEach { n -> val p = File(folder, "$n.pdf").absolutePath; if (p !in Prefs.favorites) Prefs.toggleFavorite(p) } }
+    }
+    @org.junit.After fun clean() { runCatching { ui { folder.listFiles().orEmpty().forEach { if (it.absolutePath in Prefs.favorites) Prefs.toggleFavorite(it.absolutePath) }; Prefs.carefulCard158 = true }; folder.deleteRecursively() } }
+    private fun all(tag: String) = rule.onAllNodesWithTag(tag, useUnmergedTree = true).fetchSemanticsNodes()
+    /** nothing is cut: what is drawn is as big as what was measured */
+    private fun whole(tag: String) = all(tag).forEach { n -> val b = n.boundsInWindow; assertTrue("$tag is cut: $b of ${n.size}", b.width >= n.size.width - 2 && b.height >= n.size.height - 2) }
+    private fun rows(): List<androidx.compose.ui.semantics.SemanticsNode> { val end = box("nav_home").top; return all("files_row158").filter { val b = it.boundsInWindow; b.height >= it.size.height - 2 && b.bottom <= end + 1 } }
+    private fun ways() = listOf(false, true)
+    private fun e(land: Boolean) = name + if (land) "_land" else ""
+
+    @Test fun a_menusLyingDown() {
+        files()
+        for (land in ways()) {
+            ui { App.home() }; turn(land); tap("nav_home"); val e = e(land); val low = land && name != "tab"
+            for (t in listOf("home_open", "home_scan", "home_sign", "home_print", "nav_home", "nav_tools", "nav_files", "nav_settings")) whole(t)
+            shot("300_home_$e")
+            if (low) assertTrue("favourites are seen without scrolling", box("home_fav_0").bottom <= box("nav_home").top + 1)
+            tap("nav_tools"); rule.waitForIdle(); shot("301_tools_$e")
+            if (low) { val g = (1..12).map { "tools_category_$it" }.filter { has(it) }; assertEquals(6, g.size); g.forEach { whole(it); assertTrue("$it above the menu", box(it).bottom <= box("nav_home").top + 1) } }
+            val v = view()
+            tap("nav_files"); wait("files_row158"); shot("302_files_$e")
+            for (t in listOf("files_select", "files_new158", "files_sort", "files_sources158")) whole(t)
+            if (low) {
+                assertTrue("documents are seen: ${rows().size}", rows().size >= 3); assertTrue(has("files_tab_device"))
+                finger(Offset(v.width * .5f, v.height * .72f), Offset(v.width * .5f, v.height * .42f)); rule.waitForIdle(); Thread.sleep(500)
+                assertTrue("the tabs make room while scrolling", !has("files_tab_device")); shot("303_files_down_$e")
+                repeat(3) { finger(Offset(v.width * .5f, v.height * .35f), Offset(v.width * .5f, v.height * .75f)) }; Thread.sleep(500); assertTrue("the tabs are back", has("files_tab_device"))
+            }
+            tap("files_select"); shot("304_files_mark_$e"); rule.onAllNodesWithTag("files_row158", useUnmergedTree = true)[0].performClick(); shot("305_files_marked_$e"); back()
+            for (t in listOf("folders", "favorites", "trash")) { tap("files_tab_$t"); shot("306_files_${t}_$e") }
+            tap("files_tab_device"); tap("nav_home")
+            for ((k, s) in listOf("settings" to Screen.Settings, "convert" to Screen.Convert, "signatures" to Screen.Signatures, "profile" to Screen.Profile, "create" to Screen.Create, "mydata" to Screen.MyData)) {
+                ui { App.go(s) }; Thread.sleep(500); shot("307_${k}_$e")
+                finger(Offset(v.width * .5f, v.height * .8f), Offset(v.width * .5f, v.height * .25f)); shot("308_${k}_down_$e"); ui { App.back() } }
+        }
+    }
+
+    @Test fun b_sortBar() {
+        files()
+        fun names() = rule.onAllNodesWithTag("files_row158", useUnmergedTree = true).fetchSemanticsNodes().sortedBy { it.boundsInWindow.top }.map { n -> n.config.getOrNull(androidx.compose.ui.semantics.SemanticsProperties.Text)?.firstOrNull()?.text
+            ?: n.children.flatMap { c -> listOf(c) + c.children }.firstNotNullOfOrNull { it.config.getOrNull(androidx.compose.ui.semantics.SemanticsProperties.Text)?.firstOrNull()?.text }.orEmpty() }
+        for (land in ways()) {
+            ui { App.home() }; turn(land); val e = e(land); tap("nav_files"); wait("files_row158")
+            tap("files_sort"); wait("sort_bar158"); assertTrue(!has("files_tab_device")); assertTrue("the list stays in view", rows().size >= 2); shot("310_sort_$e")
+            tap("sb_sort"); shot("311_sort_order_$e"); tap("sb_sort_name"); rule.waitForIdle(); val n = names(); assertEquals("by name", "Application", n.first()); shot("312_by_name_$e")
+            tap("sb_sort_name"); assertTrue("turned round", names().first() > "S"); tap("sb_back"); wait("sb_reset"); whole("sb_reset"); whole("sb_close"); assertTrue(!has("sort_dot158") || land); shot("313_chosen_$e")
+            tap("sb_kind"); shot("314_kinds_$e"); tap("sb_kind_all"); tap("sb_back"); tap("sb_when"); tap("sb_when_7"); Thread.sleep(300); assertEquals(3, all("files_row158").size); shot("315_when_$e"); tap("sb_back")
+            tap("sb_from"); shot("316_from_$e"); back(); assertTrue(has("sb_close")); tap("sb_close"); wait("files_tab_device"); wait("sort_dot158"); shot("317_dot_$e")
+            tap("files_sort"); tap("sb_reset"); tap("sb_close"); assertTrue(!has("sort_dot158")); assertTrue(names().first().startsWith("Contract"))
+            tap("nav_home")
+        }
+    }
+
+    @Test fun c_scannerSettings() {
+        for (land in ways()) {
+            ui { App.home(); App.go(Screen.Settings) }; turn(land); val e = e(land)
+            tap("settings_section_${R.string.nav_scan}"); wait("scan_page_card"); shot("320_scan_settings_$e")
+            for (p in listOf("which", "card", "book", "filter", "shake", "sound")) {
+                tap("scan_page_$p"); assertTrue(!has("scan_page_which")); shot("321_${p}_$e")
+                if (p == "card") { tap("way_fast158"); assertTrue(!Prefs.carefulCard158); shot("322_fast_$e"); tap("way_careful158"); assertTrue(Prefs.carefulCard158) }
+                back(); wait("scan_page_which")
+            }
+            back(); wait("settings_section_${R.string.nav_scan}"); ui { App.back() }
+        }
+    }
+
+    @Test fun d_whatAreYouScanning() {
+        runCatching { instr.uiAutomation.grantRuntimePermission(ctx.packageName, android.Manifest.permission.CAMERA) }
+        for (land in ways()) {
+            ui { io.github.karlagathon.signumpdf.scan.ScanSession.clear(ctx); Prefs.lastKind158 = "DOCUMENT"; App.home(); App.go(Screen.Scan) }; turn(land); val e = e(land)
+            wait("kinds158"); val seen = mutableSetOf<String>(); val v = view()
+            for (k in 0 until 6) {
+                whole("kinds_scan158"); whole("kinds_close158"); whole("kind_now158"); shot("330_kind_${k}_$e")
+                seen += rule.onAllNodesWithTag("kind_now158", useUnmergedTree = true).fetchSemanticsNodes().first().config.getOrNull(androidx.compose.ui.semantics.SemanticsProperties.ContentDescription).toString()
+                if (has("kind_way158")) { tap("kind_way158"); wait("card_way158"); shot("331_way_$e"); tap("way_fast158"); back(); assertTrue(!Prefs.carefulCard158); ui { Prefs.carefulCard158 = true } }
+                val b = box("kind_now158"); finger(Offset(b.right - 20, b.center.y), Offset(b.left + 30, b.center.y)); Thread.sleep(500); rule.waitForIdle()
+            }
+            assertEquals("every kind comes by swiping: $seen", 6, seen.size)
+            // round once: the document is in the middle again; the next one is the ID card
+            val b = box("kind_now158"); finger(Offset(b.right - 20, b.center.y), Offset(b.left + 30, b.center.y)); Thread.sleep(400); wait("kind_way158")
+            tap("kinds_scan158"); assertEquals("CARD", Prefs.lastKind158); Thread.sleep(6000); rule.waitForIdle(); shot("332_camera_card_$e")
+            if (has("cameraScan")) {
+                for (t in listOf("cam_close158", "cam_auto", "cam_flash158", "shutter", "cam_gallery150")) whole(t)
+                tap("cam_auto"); Thread.sleep(300); shot("333_camera_hand_$e"); tap("cam_auto")
+                tap("cam_title150"); wait("kinds158"); shot("334_change_$e"); tap("kinds_close158"); wait("cameraScan"); Thread.sleep(1500); tap("cam_title150"); wait("kinds158")
+                val d = box("kind_now158"); finger(Offset(d.left + 30, d.center.y), Offset(d.right - 20, d.center.y)); Thread.sleep(400); tap("kinds_scan158"); Thread.sleep(4000); shot("335_camera_doc_$e")
+                tap("cam_close158")
+            } else android.util.Log.i("S154", "no camera here")
+            ui { App.home(); io.github.karlagathon.signumpdf.scan.ScanSession.clear(ctx) }
+        }
+        // held down: the camera at once
+        turn(false); wait("home_scan"); val s = box("home_scan"); ui { App.scanDirect158 = false }
+        finger(s.center, hold = 900); Thread.sleep(1500); assertTrue("no choice in between", App.top is Screen.Scan && !has("kinds158")); shot("336_direct_$name"); ui { App.home() }
+        assertTrue(v0(s))
+    }
+    private fun v0(r: androidx.compose.ui.geometry.Rect) = r.width > 0
+}

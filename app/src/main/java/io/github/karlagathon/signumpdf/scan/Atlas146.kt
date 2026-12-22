@@ -81,6 +81,8 @@ object Atlas146 {
         private val dev = floatArrayOf(.229f, .224f, .225f)
 
         @Synchronized fun prepare(ctx: Context) { open(ctx) }
+        /** 1.5.8: gives the memory back; the next use opens it again */
+        @Synchronized fun release() { runCatching { s?.close() }; s = null; tried = false }
 
         private fun open(ctx: Context): OrtSession? {
             if (!tried) { tried = true

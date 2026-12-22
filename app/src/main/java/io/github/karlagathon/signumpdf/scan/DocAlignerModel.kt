@@ -35,6 +35,9 @@ object DocAlignerModel {
         try { load(context) } catch (e: Throwable) { Log.w("SignumDocAligner", "Corner model unavailable: ${e.javaClass.simpleName}"); session = null }
     }
 
+    /** 1.5.8: gives the memory back; the next use loads the model again */
+    @Synchronized fun release() { runCatching { session?.close() }; session = null; attempted = false }
+
     private fun load(context: Context) {
         if (attempted) return
         attempted = true

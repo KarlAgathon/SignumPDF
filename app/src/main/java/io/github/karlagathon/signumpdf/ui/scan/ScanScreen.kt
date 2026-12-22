@@ -811,7 +811,9 @@ fun ScanScreen() {
     var internalCamera by rememberSaveable { mutableStateOf(false) }
     var modeChooser by rememberSaveable { mutableStateOf(false) }
     var continuous by rememberSaveable { mutableStateOf(false) }
-    var continue150 by rememberSaveable { mutableStateOf(false) }
+    // 1.5.8: "Šta skeniraš?" — opened at the start, from the name in the camera and by "continue"
+    var kinds158 by rememberSaveable { mutableStateOf(false) }
+    var kindsFrom158 by rememberSaveable { mutableStateOf("") }
     var scanKind by rememberSaveable { mutableStateOf(ScanKind.DOCUMENT) }
     var reviewRecovery by rememberSaveable { mutableStateOf(restored.needsReview) }
     var selectingTarget by rememberSaveable { mutableStateOf<Int?>(null) }
@@ -989,8 +991,8 @@ fun ScanScreen() {
             if (askMode && target == null && cardFront == null) {
                 // 1.3.7 beta.3 (redesign 1.7): no single / continuous question — every scan continues until "Done";
                 // the document type is picked in the camera's bottom carousel
-                // 1.5.0 (owner 21.12.2026): one picture, then the scan preview — unless "Više stranica zaredom" is on
-                continuous = io.github.karlagathon.signumpdf.data.Prefs.scanContinuous150
+                // 1.5.8 (owner 22.12.2026): no question any more — the camera stays until "Done", an ID card ends by itself
+                continuous = true
                 scanKind = when (scanLayout().paper) {
                     PdfTools.Paper.ID_CARD -> ScanKind.CARD
                     PdfTools.Paper.PASSPORT -> ScanKind.PASSPORT
@@ -1045,11 +1047,19 @@ fun ScanScreen() {
             }
     }
 
+    /** 1.5.8: the next page — first what it is (the scanner of Google asks by itself) */
+    fun continue158() { if (provider == ScannerProvider.GOOGLE) { continuous = true; capture(askMode = false) } else { scanKind = pages.lastOrNull()?.kind ?: scanKind; kindsFrom158 = "more"; kinds158 = true } }
     LaunchedEffect(chooser) {
         // 1.3.7 beta.3: tapping Scan opens the camera at once (the chooser screen is gone)
         if (chooser && !reviewRecovery) {
             chooser = false
-            capture(selectingTarget)
+            val direct = App.scanDirect158; App.scanDirect158 = false
+            val own = (provider ?: Prefs.scannerSelection.preferred ?: ScannerProvider.SIGNUM) == ScannerProvider.SIGNUM
+            if (selectingTarget != null || !own) capture(selectingTarget)
+            else {
+                scanKind = ScanKind.entries.firstOrNull { it.name == Prefs.lastKind158 } ?: ScanKind.DOCUMENT
+                if (direct) { continuous = true; capture(askMode = false) } else { kindsFrom158 = ""; kinds158 = true }
+            }
         }
     }
 
@@ -1134,6 +1144,14 @@ fun ScanScreen() {
             SButton(stringResource(R.string.cancel), { cancelMode() })
         }
         if (layoutDialog) ScanLayoutDialog { layoutDialog = false }
+        return
+    }
+    if (kinds158 && !internalCamera) {
+        fun open158(k: ScanKind) { kinds158 = false; scanKind = k; continuous = true; capture(askMode = false) }
+        Kinds158(scanKind, onOpen = { k -> Prefs.lastKind158 = k.name; open158(k) }, onClose = {
+            if (kindsFrom158 == "camera") open158(scanKind)
+            else { kinds158 = false; if (pages.isEmpty()) { ScanSession.clear(ctx); App.back() } }
+        })
         return
     }
     if (internalCamera) {
@@ -1423,7 +1441,8 @@ fun ScanScreen() {
                 if (pages.isEmpty()) { ScanSession.clear(ctx); App.back() }
             }, onGallery = { internalCamera = false; importImages.launch(arrayOf("image/*")) },
             onNoCamera = { Diagnostics.scanEvent(Diagnostics.ScanEvent.CAMERA_DENIED_OR_UNAVAILABLE); internalCamera = false; googleError = R.string.scanner_internal_failed },
-            onSkipBack = { Diagnostics.scanEvent(Diagnostics.ScanEvent.REAR_SKIPPED); backOf = null; internalCamera = false }, front152 = front152)
+            onSkipBack = { Diagnostics.scanEvent(Diagnostics.ScanEvent.REAR_SKIPPED); backOf = null; internalCamera = false }, front152 = front152,
+            onPickKind = if (replacement == null) ({ internalCamera = false; kindsFrom158 = "camera"; kinds158 = true }) else null)
         return
     }
 
@@ -2039,15 +2058,8 @@ fun ScanScreen() {
                 }
                 else -> Unit
             }
-            ScanBottom149(idle, onShare = { startShare153() }, onSave = { startSave153() }, onContinue = { continue150 = true })
+            ScanBottom149(idle, onShare = { startShare153() }, onSave = { startSave153() }, onContinue = { continue158() })
         }
-        if (continue150) ContinueSheet150(pages.lastOrNull()?.kind ?: scanKind, onOpen = { k, multi ->
-            continue150 = false
-            io.github.karlagathon.signumpdf.data.Prefs.scanContinuous150 = multi
-            continuous = multi
-            scanKind = k
-            capture(askMode = false)
-        }, onDismiss = { continue150 = false })
         if (pick149) PickPages149(pages.size, picked149, { i -> pageThumb(pages[i]) },
             onDone = { picked149 = it; scope149 = Scope149.PICKED; pick149 = false }, onCancel = { pick149 = false })
         if (editor149) ScanToolsEditor149(toolLabels) { editor149 = false }
@@ -2375,7 +2387,7 @@ fun ScanScreen() {
             add(ScanAction(Icons.AutoMirrored.Outlined.ArrowForward, stringResource(R.string.move_later), "scan_move_later", selected < pages.lastIndex) { move(selected + 1) })
             add(ScanAction(Icons.Outlined.PhotoCamera, stringResource(R.string.scan_rescan), "scan_rescan", idle && (!isCard || editingSide)) { done(); retakeCurrent() })
             add(ScanAction(Icons.Outlined.Delete, stringResource(R.string.scan_remove_page), "scan_remove") { done(); discardDialog = true })
-            add(ScanAction(Icons.Outlined.NoteAdd, stringResource(R.string.scan_continue), "scan_panel_continue", idle) { done(); capture() })
+            add(ScanAction(Icons.Outlined.NoteAdd, stringResource(R.string.scan_continue), "scan_panel_continue", idle) { done(); continue158() })
             add(ScanAction(Icons.Outlined.PhotoLibrary, stringResource(R.string.quick_gallery), "scan_insert_gallery", idle) { done(); importImages.launch(arrayOf("image/*")) })
             if (provider == ScannerProvider.GOOGLE) add(ScanAction(Icons.Outlined.DocumentScanner,
                 stringResource(R.string.scanner_internal), "scan_change_scanner", idle) {

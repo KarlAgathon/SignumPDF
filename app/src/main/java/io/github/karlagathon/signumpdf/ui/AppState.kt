@@ -81,6 +81,8 @@ object App {
     val top: Screen get() = stack.last()
 
     var scanEntry by mutableStateOf(0L)
+    /** 1.5.8: a long press on "Skeniraj" — the camera at once, with the kind that was used last */
+    var scanDirect158 = false
         private set
     /** next update: "Scan and add a page" — the open document the scanned pages are added to (read once by the scanner) */
     var scanTarget: String? = null
