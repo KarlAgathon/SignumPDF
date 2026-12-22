@@ -365,7 +365,6 @@
     <string name="signature_legal_note">En bild av en handskriven signatur är inte en certifikatbaserad digital signatur: den verifierar inte identitet, gör inte dokumentet manipuleringssäkert och är inte en kvalificerad elektronisk signatur (eIDAS).</string>
     <string name="signature_saved">Signaturen sparad</string>
     <string name="signatures_locked">Signaturerna är låsta.</string>
-    <string name="smart_read_preparing">Förbereder Smart Read… %1$d%%</string>
     <string name="speech_rate">Talhastighet: %1$s×</string>
     <string name="split">Dela upp</string>
     <string name="split_done">%1$d av %2$d filer sparade</string>
@@ -497,7 +496,6 @@
     <string name="sel_stop_reading">Sluta läsa</string>
     <string name="sel_colour">Färg</string>
     <string name="sel_edit_hint_bar">Markera text (tryck länge) för att redigera, kopiera eller märka den.</string>
-    <string name="sections">Avsnitt</string>
     <string name="expand_all">Expandera alla</string>
     <string name="collapse_all">Komprimera alla</string>
     <string name="ocr_here">Ingen markerbar text här (logotyp, bild eller konturtext). Vill du känna igen den här sidan?</string>
@@ -2163,7 +2161,6 @@
     <string name="sr_tight">Tät</string>
     <string name="sr_medium">Mellan</string>
     <string name="sr_wide">Glest</string>
-    <string name="sr_tap_hint">Tryck för menyn · tryck igen för att dölja</string>
     <string name="b144_cover">Täck över</string>
     <string name="b144_watermark">Vattenstämpel</string>
     <string name="b144_date">Datum</string>
@@ -2492,4 +2489,15 @@
     <string name="d153_no_notes_how">Håll fingret på texten och välj markering eller anteckning.</string>
     <string name="d153_add_note">Lägg till anteckning</string>
     <string name="d153_note_removed">Borttaget</string>
+    <string name="d154_bar_back">Visa markeringsraden</string>
+    <string name="d154_ready">Klart</string>
+    <string name="d154_preparing">Förbereder för läsning</string>
+    <string name="d154_left_s">cirka %1$d s kvar</string>
+    <string name="d154_left_min">cirka %1$d min kvar</string>
+    <string name="d154_contents">Innehåll</string>
+    <string name="d154_hint">Tryck på prickarna för alla alternativ</string>
+    <string name="d154_not_found">Stället hittades inte säkert på sidan, så inget markerades</string>
+    <string name="d154_goto">Gå till sida</string>
+    <string name="d154_aloud">Högt</string>
+    <string name="d154_mark">Markera</string>
 </resources>

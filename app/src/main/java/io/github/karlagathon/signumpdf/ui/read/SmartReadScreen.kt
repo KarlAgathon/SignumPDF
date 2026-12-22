@@ -1,40 +1,81 @@
 package io.github.karlagathon.signumpdf.ui.read
 
-import androidx.compose.material.icons.automirrored.outlined.ArrowBack
-import androidx.compose.material.icons.outlined.ChromeReaderMode
 import androidx.compose.material.icons.outlined.PictureAsPdf
 import androidx.compose.material.icons.outlined.TouchApp
-import androidx.compose.material.icons.outlined.Fullscreen
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.TextFields
 import androidx.compose.material.icons.outlined.Lightbulb
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.foundation.horizontalScroll
 import android.content.Intent
 import android.speech.tts.TextToSpeech
 import android.speech.tts.UtteranceProgressListener
+import androidx.compose.foundation.gestures.detectDragGestures
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.calculateEndPadding
+import androidx.compose.foundation.layout.calculateStartPadding
+import androidx.compose.foundation.layout.displayCutout
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.automirrored.outlined.VolumeUp
+import androidx.compose.material.icons.outlined.BorderColor
+import androidx.compose.material.icons.outlined.ContentCopy
+import androidx.compose.material.icons.outlined.Delete
+import androidx.compose.material.icons.outlined.Image
+import androidx.compose.material.icons.outlined.Pageview
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
+import androidx.compose.ui.input.nestedscroll.NestedScrollSource
+import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.layout.LayoutCoordinates
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.TextLayoutResult
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.LayoutDirection
+import io.github.karlagathon.signumpdf.data.DocumentAccess
+import io.github.karlagathon.signumpdf.pdf.AnnotHit
+import io.github.karlagathon.signumpdf.pdf.CharBox
+import io.github.karlagathon.signumpdf.pdf.MarkupType
+import io.github.karlagathon.signumpdf.pdf.PdfEngine
+import io.github.karlagathon.signumpdf.pdf.PdfTools
+import io.github.karlagathon.signumpdf.pdf.RectF2
+import io.github.karlagathon.signumpdf.read.Match154
+import io.github.karlagathon.signumpdf.ui.components.Icons153
+import io.github.karlagathon.signumpdf.ui.components.MarkBar154
+import io.github.karlagathon.signumpdf.ui.components.MarkBarState154
+import io.github.karlagathon.signumpdf.ui.components.MarkExtra154
+import io.github.karlagathon.signumpdf.ui.components.MarkTool154
+import io.github.karlagathon.signumpdf.ui.theme.Champagne
+import io.github.karlagathon.signumpdf.ui.theme.champagne
+import io.github.karlagathon.signumpdf.ui.workspace.markupColorFor
+import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.FormatSize
 import androidx.compose.material.icons.outlined.ExpandLess
@@ -42,9 +83,6 @@ import androidx.compose.material.icons.outlined.ExpandMore
 import androidx.compose.material.icons.automirrored.outlined.List
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.aspectRatio
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.runtime.produceState
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.lerp
@@ -53,22 +91,18 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.material.icons.outlined.Pause
-import androidx.compose.material.icons.outlined.PlayArrow
 import androidx.compose.material.icons.outlined.Search
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -78,7 +112,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.github.karlagathon.signumpdf.R
@@ -95,7 +128,6 @@ import io.github.karlagathon.signumpdf.ui.WsMode
 import io.github.karlagathon.signumpdf.ui.components.Panel
 import io.github.karlagathon.signumpdf.ui.components.SButton
 import io.github.karlagathon.signumpdf.ui.components.STextField
-import io.github.karlagathon.signumpdf.ui.components.SignumTopBar
 import io.github.karlagathon.signumpdf.ui.theme.LocalSignum
 import io.github.karlagathon.signumpdf.ui.workspace.sliderColors
 import kotlinx.coroutines.Dispatchers
@@ -109,20 +141,43 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
-import androidx.compose.foundation.gestures.waitForUpOrCancellation
 import androidx.compose.material.icons.outlined.Translate
-import androidx.compose.material.icons.outlined.VisibilityOff
 
-/** Reflowed reading view. Appearance only — the PDF itself is never changed by Smart Read. */
+/** a place in the shown text: block and character */
+private data class Spot154(val block: Int, val at: Int) : Comparable<Spot154> {
+    override fun compareTo(other: Spot154): Int = compareValuesBy(this, other, { it.block }, { it.at })
+}
+
+/** chosen text, both ends included */
+private data class Chosen154(val a: Spot154, val b: Spot154) {
+    val from: Spot154 get() = minOf(a, b)
+    val to: Spot154 get() = maxOf(a, b)
+    fun inBlock(i: Int, length: Int): IntRange? = if (length == 0 || i < from.block || i > to.block) null
+        else ((if (i == from.block) from.at else 0)..(if (i == to.block) to.at else length - 1)).takeIf { it.first <= it.last }
+}
+
+/** a mark as it is drawn in the text; [hit] = null while it is still being written into the PDF */
+private class Mark154(val block: Int, val range: IntRange, val type: MarkupType, val argb: Int, val page: Int, val hit: AnnotHit?)
+
+/** where a block is on the screen right now */
+private class Placed154 { var layout: TextLayoutResult? = null; var at: LayoutCoordinates? = null; var lead = 0 }
+
+/**
+ * Reflowed reading view. The text itself is never changed here; marks (highlight, underline, strikethrough, note) are
+ * written into the real page, so they are there in the document and in My notes too.
+ */
 @Composable
 fun SmartReadScreen(sessionId: String, autoPlay: Boolean = false) {
     val s = Sessions.get(sessionId)
     if (s == null) { LaunchedEffect(Unit) { App.back() }; return }
-    val c = LocalSignum.current
     val ctx = LocalContext.current
     val scope = rememberCoroutineScope()
     var blocks by remember { mutableStateOf<List<ReadBlock>?>(null) }
-    var progress by remember { mutableStateOf(0f) }
+    var done by remember { mutableIntStateOf(0) }
+    var total by remember { mutableIntStateOf(0) }
+    var left by remember { mutableStateOf<Int?>(null) }
+    var ringOn by remember { mutableStateOf(false) }
+    var readyNow by remember { mutableStateOf(false) }
     var panel by remember { mutableStateOf(false) }
     var searching by remember { mutableStateOf(false) }
     var query by remember { mutableStateOf("") }
@@ -131,18 +186,78 @@ fun SmartReadScreen(sessionId: String, autoPlay: Boolean = false) {
     var ttsIndex by remember { mutableIntStateOf(-1) }
     val list = rememberLazyListState()
     var collapsed by remember { mutableStateOf(setOf<Int>()) }
-    var sectionMenu by remember { mutableStateOf(false) }
     val posKey = s.name.hashCode().toString() + "_" + s.geoms.size
+    // what is open around the text
+    var dots by rememberSaveable { mutableStateOf(true) }
+    var options by remember { mutableStateOf(false) }
+    var contents by remember { mutableStateOf(false) }
+    var goTo by remember { mutableStateOf(false) }
+    var notes by remember { mutableStateOf(false) }
+    // marking
+    var chosen by remember { mutableStateOf<Chosen154?>(null) }
+    var choosing by remember { mutableStateOf(false) }
+    var tool by remember { mutableStateOf<MarkTool154?>(null) }
+    var marking by remember { mutableStateOf(false) }
+    var marks by remember { mutableStateOf<List<Mark154>>(emptyList()) }
+    var waiting by remember { mutableStateOf<List<Mark154>>(emptyList()) }
+    var openMark by remember { mutableStateOf<Mark154?>(null) }
+    var noteFor by remember { mutableStateOf<Chosen154?>(null) }
+    val bar = remember { MarkBarState154() }
+    val placed = remember { HashMap<Int, Placed154>() }
+    val pageChars = remember { HashMap<Int, List<CharBox>>() }
+    val maps = remember { HashMap<Int, IntArray>() }
+    val writing = remember { java.util.concurrent.atomic.AtomicInteger() }
+    val lock = remember { Mutex() }
+    val ours = remember { HashSet<String>() }
+    var root by remember { mutableStateOf<LayoutCoordinates?>(null) }
+    val mayMark = s.info?.canAnnotate == true
+
+    suspend fun charsOf(page: Int): List<CharBox> = pageChars[page] ?: withContext(Dispatchers.IO) {
+        runCatching { PdfEngine.scanPage(s.current.rev, page).chars }.getOrDefault(emptyList()) }.also { pageChars[page] = it }
+    suspend fun mapOf(block: Int, b: ReadBlock): IntArray = maps[block] ?: charsOf(b.page).let { ch ->
+        withContext(Dispatchers.Default) { Match154.align(b.text, ch, b.y) } }.also { maps[block] = it }
+    suspend fun loadMarks() {
+        val b = blocks ?: return
+        val found = withContext(Dispatchers.IO) { runCatching { PdfTools.annotationIndex(s.current.rev) }.getOrDefault(emptyList()) }.filter { it.second.lines.isNotEmpty() }
+        val byPage = found.groupBy({ it.first }, { it.second })
+        val out = ArrayList<Mark154>()
+        b.forEachIndexed { i, blk ->
+            val hits = byPage[blk.page] ?: return@forEachIndexed
+            if (blk.text.isBlank()) return@forEachIndexed
+            val map = mapOf(i, blk); val ch = charsOf(blk.page)
+            for (h in hits) Match154.ranges(blk.text, map, h.lines, ch).forEach { rg ->
+                val type = when (h.subtype) { "Underline", "Squiggly" -> MarkupType.UNDERLINE; "StrikeOut" -> MarkupType.STRIKEOUT; else -> MarkupType.HIGHLIGHT }
+                out += Mark154(i, rg, type, h.argb ?: 0xFFFFEB3B.toInt(), blk.page, h)
+            }
+        }
+        marks = out
+    }
 
     LaunchedEffect(s.current.rev) {
-        blocks = runCatching {
+        // our own mark was written: the words are the same, only the marks are read again
+        if ((writing.get() > 0 || s.current.rev.name in ours) && blocks != null) return@LaunchedEffect
+        val began = android.os.SystemClock.elapsedRealtime()
+        blocks = null; pageChars.clear(); maps.clear(); done = 0; total = 0; left = null; readyNow = false; ringOn = false
+        chosen = null; marks = emptyList(); openMark = null
+        // a short document opens without the ring flashing by
+        val ring = launch { kotlinx.coroutines.delay(500); ringOn = true }
+        val job = coroutineContext
+        val fresh = try {
             withContext(Dispatchers.IO) {
                 val dir = java.io.File(ctx.cacheDir, "smartread/" + Integer.toHexString((s.current.rev.absolutePath + s.current.rev.length()).hashCode()))
-                Reflow.extract(s.current.rev, null, dir) { p, n -> progress = p.toFloat() / n }
+                Reflow.extract(s.current.rev, null, dir) { p, n ->
+                    job.ensureActive()
+                    done = p; total = n; left = Match154.left(p, n, android.os.SystemClock.elapsedRealtime() - began)
+                }
             }
-        }.getOrElse { App.fail(it); emptyList() }
+        } catch (stop: kotlinx.coroutines.CancellationException) { throw stop }
+        catch (failure: Exception) { App.fail(failure); emptyList() }
+        ring.cancel()
+        if (ringOn) { readyNow = true; kotlinx.coroutines.delay(450) }
+        blocks = fresh
         val pos = Prefs.readingPosition(posKey)
-        if (pos > 0 && pos < (blocks?.size ?: 0)) list.scrollToItem(pos)
+        if (pos > 0 && pos < fresh.size) list.scrollToItem(pos)
+        loadMarks()
     }
     LaunchedEffect(list) { snapshotFlow { list.firstVisibleItemIndex }.collect { if (blocks != null) Prefs.setReadingPosition(posKey, it) } }
 
@@ -150,10 +265,6 @@ fun SmartReadScreen(sessionId: String, autoPlay: Boolean = false) {
     var shownNow by remember { mutableStateOf(listOf<Int>()) }
     var tts by remember { mutableStateOf<TextToSpeech?>(null) }
     DisposableEffect(Unit) { onDispose { tts?.stop(); tts?.shutdown() } }
-    // 1.5.1 (owner 21.12.2026): Back always leaves Smart Read — first it stops the voice, then it closes, never a choice
-    androidx.activity.compose.BackHandler {
-        if (speaking) { tts?.stop(); speaking = false } else leaveTo151(s.id, StartAction.NONE)
-    }
     fun speakFrom(i: Int) {
         val b = blocks ?: return
         val order = shownNow.filter { it >= i }
@@ -208,230 +319,401 @@ fun SmartReadScreen(sessionId: String, autoPlay: Boolean = false) {
         ReadTheme.SEPIA -> Triple(Color(0xFFF4ECD8), Color(0xFF3B2F22), Color(0xFF7A6A55))
         ReadTheme.NIGHT -> Triple(Color(0xFF000000), Color(0xFFE2B36A), Color(0xFF8C6D3F))
     }
+    val darkPaper = Prefs.readTheme == ReadTheme.DARK || Prefs.readTheme == ReadTheme.NIGHT
     val family = when (Prefs.readFont) { "SANS" -> androidx.compose.ui.text.font.FontFamily.SansSerif
         "MONO" -> androidx.compose.ui.text.font.FontFamily.Monospace; else -> androidx.compose.ui.text.font.FontFamily.Serif }
-    // 1.4.0 item 20 (owner: "the top bar must hide so the user can just read"): bars hide while scrolling down,
-    // a tap in the middle of the text brings them back
-    var bars by remember { mutableStateOf(true) }
     val view = androidx.compose.ui.platform.LocalView.current
     DisposableEffect(Prefs.readKeepOn) { view.keepScreenOn = Prefs.readKeepOn; onDispose { view.keepScreenOn = false } }
-    LaunchedEffect(list) {
-        var last = 0L
-        snapshotFlow { list.firstVisibleItemIndex.toLong() * 100_000 + list.firstVisibleItemScrollOffset }.collect { now ->
-            if (false && now > last + 400) bars = false   // 16.12.2026: only a tap shows / hides the commands
-            last = now
+    // the whole screen: no clock, battery or phone buttons while Smart Read is open (a swipe from the edge shows them)
+    val window = App.activity?.window
+    DisposableEffect(window) {
+        val ctl = window?.let { androidx.core.view.WindowCompat.getInsetsController(it, it.decorView) }
+        ctl?.systemBarsBehavior = androidx.core.view.WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+        ctl?.hide(androidx.core.view.WindowInsetsCompat.Type.systemBars())
+        onDispose { ctl?.show(androidx.core.view.WindowInsetsCompat.Type.systemBars()) }
+    }
+
+    fun toPage(p: Int, action: StartAction = StartAction.NONE) { s.lastPage = p; leaveTo151(s.id, action) }
+    fun pageNow(): Int = blocks?.getOrNull(firstShown())?.page ?: 0
+    fun jump(page: Int) {
+        val b = blocks ?: return
+        val pos = shownNow.indexOfFirst { b[it].page >= page }
+        if (pos >= 0) scope.launch { list.scrollToItem(pos) }
+    }
+    fun closeMarking() { marking = false; tool = null; chosen = null }
+
+    /** writes the marks into the real pages; the text shows them at once */
+    fun write(c: Chosen154, t: MarkTool154, comment: String?) {
+        val b = blocks ?: return
+        val color = markupColorFor(t.type, 0xFFFFEB3B.toInt(), false)
+        val parts = (c.from.block..c.to.block).filter { it in shownNow && b[it].type != BlockType.IMAGE && b[it].type != BlockType.NO_TEXT }
+            .mapNotNull { i -> c.inBlock(i, b[i].text.length)?.takeIf { rg -> b[i].text.substring(rg.first, rg.last + 1).isNotBlank() }?.let { i to it } }
+        if (parts.isEmpty()) return
+        val batch = parts.map { (i, rg) -> Mark154(i, rg, t.type, color, b[i].page, null) }
+        waiting = waiting + batch
+        // the app's own scope: leaving Smart Read right after a mark must not lose it
+        App.scope.launch {
+            lock.withLock {
+                writing.incrementAndGet()
+                try {
+                    val lines = LinkedHashMap<Int, MutableList<RectF2>>()
+                    var lost = false
+                    for ((i, rg) in parts) {
+                        val found = Match154.lines(b[i].text, mapOf(i, b[i]), rg.first, rg.last + 1, charsOf(b[i].page))
+                        if (found == null) lost = true else lines.getOrPut(b[i].page) { ArrayList() } += found
+                    }
+                    // never a mark in the wrong place: when the words are not found for sure, nothing is written
+                    if (lost || lines.isEmpty()) App.toastAction(App.str(R.string.d154_not_found), App.str(R.string.sr_original)) { toPage(b[parts.first().first].page) }
+                    else {
+                        PdfTools.highlightOpacity = Prefs.markOpacity145
+                        s.commitNative(access = DocumentAccess.ANNOTATE) { src, out ->
+                            var cur = src
+                            lines.entries.forEachIndexed { k, (page, rects) ->
+                                val next = if (k == lines.size - 1) out else java.io.File(out.parentFile, out.nameWithoutExtension + "_m$k.pdf")
+                                PdfTools.addMarkup(cur, next, page, rects, t.type, color, if (k == 0) comment else null)
+                                if (cur != src) cur.delete()
+                                cur = next
+                            }
+                        }
+                        ours += s.current.rev.name
+                        loadMarks()
+                    }
+                } catch (stop: kotlinx.coroutines.CancellationException) { throw stop }
+                catch (failure: Exception) { App.fail(failure) }
+                finally { waiting = waiting - batch.toSet(); writing.decrementAndGet() }
+            }
+        }
+    }
+    fun removeMark(m: Mark154) {
+        val hit = m.hit ?: return
+        openMark = null
+        App.scope.launch {
+            lock.withLock {
+                writing.incrementAndGet()
+                try {
+                    s.commitNative(access = DocumentAccess.ANNOTATE) { a, o ->
+                        check(PdfTools.annotations(a, m.page).any { it == hit }); PdfTools.deleteAnnotation(a, o, m.page, hit.index) }
+                    ours += s.current.rev.name
+                    loadMarks()
+                } catch (stop: kotlinx.coroutines.CancellationException) { throw stop }
+                catch (failure: Exception) { App.fail(failure) }
+                finally { writing.decrementAndGet() }
+            }
+        }
+    }
+    fun use(t: MarkTool154) {
+        val c = chosen
+        if (!mayMark) { App.toast(App.str(R.string.restricted_text)); return }
+        if (c != null) { tool = t; if (t == MarkTool154.NOTE) noteFor = c else { write(c, t, null); chosen = null } }
+        else tool = if (tool == t) null else t
+    }
+
+    /** the character under a finger, in screen coordinates of the text area */
+    fun spotAt(p: Offset): Spot154? {
+        val r = root?.takeIf { it.isAttached } ?: return null
+        val b = blocks ?: return null
+        var best: Spot154? = null; var far = Float.MAX_VALUE
+        for ((i, pl) in placed) {
+            val at = pl.at?.takeIf { it.isAttached } ?: continue; val lay = pl.layout ?: continue
+            val o = r.localPositionOf(at, Offset.Zero); val h = at.size.height
+            val d = if (p.y < o.y) o.y - p.y else if (p.y > o.y + h) p.y - o.y - h else 0f
+            if (d < far && b[i].text.isNotEmpty()) {
+                far = d
+                val raw = lay.getOffsetForPosition(Offset((p.x - o.x).coerceIn(0f, at.size.width.toFloat()), (p.y - o.y).coerceIn(0f, h.toFloat())))
+                best = Spot154(i, (raw - pl.lead).coerceIn(0, b[i].text.lastIndex))
+            }
+        }
+        return best.takeIf { far < 200f }
+    }
+    fun wordAt(sp: Spot154): Chosen154? = blocks?.getOrNull(sp.block)?.let { b -> Match154.word(b.text, sp.at).let { Chosen154(Spot154(sp.block, it.first), Spot154(sp.block, it.last)) } }
+    /** from [first] to the finger, always whole words at the start */
+    fun grow(first: Chosen154, to: Spot154): Chosen154 = if (to < first.from) Chosen154(to, first.to) else if (to > first.to) Chosen154(first.from, to) else first
+    fun finished() {
+        choosing = false
+        val c = chosen ?: return
+        marking = true
+        val t = tool ?: return
+        if (t == MarkTool154.NOTE) noteFor = c else { write(c, t, null); chosen = null }
+    }
+    fun tapped(p: Offset) {
+        if (chosen != null) { chosen = null; return }
+        if (openMark != null) { openMark = null; return }
+        if (options) { options = false; return }
+        if (panel) { panel = false; return }
+        val sp = spotAt(p)
+        val pl = sp?.let { placed[it.block] }; val at = pl?.at?.takeIf { it.isAttached }; val r = root
+        if (sp != null && at != null && r != null) {
+            val o = r.localPositionOf(at, Offset.Zero)
+            val inside = p.y >= o.y && p.y <= o.y + at.size.height
+            val m = if (inside && tool == null) marks.lastOrNull { it.block == sp.block && sp.at in it.range } else null
+            if (m != null) { openMark = m; return }
+        }
+        dots = !dots
+    }
+    val tapNow by rememberUpdatedState<(Offset) -> Unit> { tapped(it) }
+
+    androidx.activity.compose.BackHandler {
+        when {
+            blocks == null -> leaveTo151(s.id, StartAction.NONE)
+            options -> options = false
+            panel -> panel = false
+            openMark != null -> openMark = null
+            chosen != null -> chosen = null
+            marking -> closeMarking()
+            searching -> { searching = false; query = "" }
+            // 1.5.1 (owner 21.12.2026): Back always leaves Smart Read — first it stops the voice, then it closes, never a choice
+            speaking -> { tts?.stop(); speaking = false }
+            else -> leaveTo151(s.id, StartAction.NONE)
         }
     }
 
-    fun toPage(p: Int) {
-        s.lastPage = p
-        val below = App.stack.getOrNull(App.stack.size - 2)
-        if (below is Screen.Workspace && below.sessionId == s.id) App.back() else App.replace(Screen.Workspace(s.id, WsMode.VIEW))
+    val b = blocks
+    if (b == null) {
+        if (ringOn) Preparing154(s.name.removeSuffix(".pdf"), done, total, left, readyNow) { leaveTo151(s.id, StartAction.NONE) }
+        else Box(Modifier.fillMaxSize().background(Color(0xFF0B0B0D)))
+        return
+    }
+    val cut = WindowInsets.displayCutout.asPaddingValues()
+    val shown = if (query.isBlank()) b.indices.filter { isVisible(b, collapsed, it) } else b.indices.filter { b[it].text.contains(query, true) }
+    shownNow = shown
+    val first = shown.getOrElse(list.firstVisibleItemIndex) { 0 }
+    val read = if (b.isEmpty()) 0f else if (list.firstVisibleItemIndex > 0 && !list.canScrollForward) 1f else ((first + 1).toFloat() / b.size).coerceIn(0f, 1f)
+    val pages = (b.maxOfOrNull { it.page } ?: 0) + 1
+    val follow = remember { object : NestedScrollConnection {
+        // the marking bar goes along with the text and stops at the edges
+        override fun onPostScroll(consumed: Offset, available: Offset, source: NestedScrollSource): Offset { bar.follow(consumed.y); return Offset.Zero }
+    } }
+    Box(Modifier.fillMaxSize().background(bg).onGloballyPositioned { root = it }) {
+        androidx.compose.material3.ProvideTextStyle(androidx.compose.material3.LocalTextStyle.current.copy(fontFamily = family)) {
+        LazyColumn(state = list, modifier = Modifier.fillMaxSize().nestedScroll(follow).pointerInput(Unit) {
+            awaitEachGesture {
+                val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
+                // 0 = a tap, 1 = scrolling or something else, 2 = drawn along a line with a tool on; null = held still
+                val kind = withTimeoutOrNull(viewConfiguration.longPressTimeoutMillis) {
+                    while (true) {
+                        val ev = awaitPointerEvent(PointerEventPass.Initial)
+                        if (ev.changes.count { it.pressed } > 1) return@withTimeoutOrNull 1
+                        val ch = ev.changes.firstOrNull { it.id == down.id } ?: return@withTimeoutOrNull 1
+                        if (!ch.pressed) return@withTimeoutOrNull 0
+                        val d = ch.position - down.position
+                        if (d.getDistance() > viewConfiguration.touchSlop) return@withTimeoutOrNull if (tool != null && kotlin.math.abs(d.x) > kotlin.math.abs(d.y)) { ch.consume(); 2 } else 1
+                    }
+                    @Suppress("UNREACHABLE_CODE") 1
+                }
+                if (kind == 1) return@awaitEachGesture
+                if (kind == 0) { tapNow(down.position); return@awaitEachGesture }
+                val start = spotAt(down.position)?.let { wordAt(it) } ?: return@awaitEachGesture
+                options = false; openMark = null
+                choosing = true; chosen = start
+                if (kind == null) view.performHapticFeedback(android.view.HapticFeedbackConstants.LONG_PRESS)
+                while (true) {
+                    val ev = awaitPointerEvent(PointerEventPass.Initial)
+                    ev.changes.forEach { it.consume() }
+                    val ch = ev.changes.firstOrNull { it.id == down.id } ?: break
+                    if (!ch.pressed) break
+                    if ((ch.position - down.position).getDistance() > viewConfiguration.touchSlop) spotAt(ch.position)?.let { chosen = grow(start, it) }
+                }
+                finished()
+            }
+        }, contentPadding = PaddingValues(start = Prefs.readMargin.dp + cut.calculateStartPadding(LayoutDirection.Ltr), end = Prefs.readMargin.dp + cut.calculateEndPadding(LayoutDirection.Ltr),
+            top = 16.dp + cut.calculateTopPadding() + if (searching) 64.dp else 0.dp, bottom = 96.dp)) {
+            itemsIndexed(shown, key = { _, idx -> idx }) { i, idx ->
+                val blk = b[idx]
+                val prev = shown.getOrNull(i - 1)?.let { b[it] }
+                if (prev == null || prev.page != blk.page) Text(stringResource(R.string.page_link, blk.page + 1), color = fg2.copy(alpha = 0.7f), fontSize = 11.sp,
+                    modifier = Modifier.clickable { toPage(blk.page) }.padding(top = 12.dp, bottom = 4.dp))
+                val size = Prefs.readFontSize
+                val lh = (size * Prefs.readLineSpacing).sp
+                val isTts = ttsIndex == idx && speaking
+                val lead = leadOf(blk)
+                val place = remember(idx) { Placed154() }
+                DisposableEffect(idx) { placed[idx] = place; onDispose { if (placed[idx] === place) placed.remove(idx) } }
+                place.lead = lead
+                val here = remember(marks, waiting, idx) { (marks + waiting).filter { it.block == idx } }
+                val pick = chosen?.inBlock(idx, blk.text.length)
+                val follows = Modifier.onGloballyPositioned { place.at = it }
+                fun look(heading: Boolean) = styled(blk, fg, darkPaper, query, fg2, heading).let { base -> if (here.isEmpty() && pick == null) base else marked154(base, lead, here, pick, darkPaper) }
+                when (blk.type) {
+                    BlockType.HEADING -> {
+                        val f = when (blk.level) { 1 -> 1.55f; 2 -> 1.3f; else -> 1.12f }
+                        val section = blk.level <= 2
+                        val open = idx !in collapsed
+                        Row(Modifier.fillMaxWidth().padding(top = (if (blk.level == 1) 18 else 12).dp, bottom = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+                            Text(look(true), color = fg, fontSize = (size * f).sp, lineHeight = (size * f * 1.25f).sp, fontWeight = FontWeight.Bold,
+                                onTextLayout = { place.layout = it }, modifier = Modifier.weight(1f).then(follows))
+                            // only the small arrow folds a section: a tap on the text is for the dots
+                            if (section && query.isBlank()) Icon(if (open) Icons.Outlined.ExpandLess else Icons.Outlined.ExpandMore, stringResource(if (open) R.string.collapse_all else R.string.expand_all),
+                                tint = fg2.copy(alpha = .7f), modifier = Modifier.padding(start = 4.dp).size(40.dp).clip(CircleShape).clickable { collapsed = if (open) collapsed + idx else collapsed - idx }.padding(9.dp))
+                        }
+                    }
+                    BlockType.TOC_ENTRY -> Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalAlignment = Alignment.Bottom) {
+                        val parts = blk.text.split('\t')
+                        Text(parts[0], color = fg, fontSize = size.sp, lineHeight = lh, modifier = Modifier.weight(1f))
+                        Text(parts.getOrElse(1) { "" }, color = fg2, fontSize = size.sp, modifier = Modifier.padding(start = 12.dp))
+                    }
+                    BlockType.IMAGE -> ReadImage(blk, fg2)
+                    BlockType.NO_TEXT -> Panel(Modifier.fillMaxWidth().padding(vertical = 8.dp)) {
+                        val c = LocalSignum.current
+                        Text(stringResource(R.string.page_no_text, blk.page + 1), color = c.text2)
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(top = 8.dp)) {
+                            SButton(stringResource(R.string.view_page), { toPage(blk.page) })
+                            // 1.5.1: while OCR already runs, no second OCR — the text appears here by itself when it is done
+                            if (App.background != null) Text(stringResource(R.string.ocr_running), color = c.text2, modifier = Modifier.align(Alignment.CenterVertically).testTag("smartread_ocr_running151"))
+                            else SButton(stringResource(R.string.t_ocr), { leaveTo151(s.id, StartAction.OCR) })
+                        }
+                    }
+                    else -> {
+                        val bulletPad = if (blk.type == BlockType.LIST_ITEM) 14.dp else 0.dp
+                        val bs = blk.scale.coerceIn(0.8f, 1.15f)
+                        Text(look(false), color = fg, fontSize = (size * bs).sp, lineHeight = lh, onTextLayout = { place.layout = it },
+                            modifier = Modifier.fillMaxWidth().then(if (isTts) Modifier.background(fg2.copy(alpha = 0.18f)) else Modifier).padding(start = bulletPad, bottom = (size * 0.8f).dp).then(follows))
+                        if (blk.uncertain) Text(stringResource(R.string.layout_uncertain), color = fg2, fontSize = 11.sp, modifier = Modifier.clickable { toPage(blk.page) }.padding(bottom = 8.dp))
+                    }
+                }
+            }
+        }
+        }
+        // the two ends of the chosen text
+        if (chosen != null && !choosing) {
+            val c = chosen!!
+            listOf(true, false).forEach { start ->
+                val end = if (start) c.from else c.to
+                Handle154(list, { root }, placed[end.block], end.at, start, onMove = { p ->
+                    spotAt(p)?.let { sp -> chosen = if (start) Chosen154(if (sp > c.to) c.to else sp, chosen?.to ?: c.to) else Chosen154(chosen?.from ?: c.from, if (sp < c.from) c.from else sp) } })
+            }
+        }
+        if (searching) SearchLine154(query, if (query.isBlank()) null else shown.size, { query = it }) { searching = false; query = "" }
+        val sheetOpen = options || contents || goTo || notes || panel
+        if (marking && !choosing && !sheetOpen && noteFor == null && openMark == null) MarkBar154(bar, tool,
+            chosen?.let { c -> listOf(MarkExtra154("copy", Icons.Outlined.ContentCopy, stringResource(R.string.sel_copy_short)) {
+                if (s.info?.canCopy == false) App.toast(App.str(R.string.restricted_text)) else {
+                    val text = (c.from.block..c.to.block).filter { it in shown }.mapNotNull { k -> c.inBlock(k, b[k].text.length)?.let { b[k].text.substring(it.first, it.last + 1) } }.joinToString("\n")
+                    ctx.getSystemService(android.content.ClipboardManager::class.java)?.setPrimaryClip(android.content.ClipData.newPlainText("text", text))
+                    App.toast(App.str(R.string.copied)); chosen = null
+                }
+            }) } ?: emptyList()) { use(it) }
+        if (dots && !options && !panel && openMark == null && chosen == null) Row(Modifier.align(Alignment.BottomEnd).windowInsetsPadding(WindowInsets.displayCutout).padding(end = 10.dp, bottom = 12.dp),
+            verticalAlignment = Alignment.CenterVertically) {
+            if (speaking) Box(Modifier.size(56.dp).clip(CircleShape).clickable(role = Role.Button) { toggleSpeech() }.testTag("sr_pause154"), contentAlignment = Alignment.Center) {
+                Box(Modifier.size(44.dp).clip(CircleShape).champagne(), contentAlignment = Alignment.Center) {
+                    Icon(Icons.Outlined.Pause, stringResource(R.string.read_aloud), tint = Champagne.Ink, modifier = Modifier.size(26.dp)) }
+            }
+            Dots154(read, { options = true })
+        }
+        openMark?.let { m -> MarkPanel154(m.hit?.contents.orEmpty(), mayMark && m.hit != null, { removeMark(m) }) { openMark = null } }
+        if (options) {
+            fun opt(key: String, icon: androidx.compose.ui.graphics.vector.ImageVector, label: String, run: () -> Unit) = Option154(key, icon, label) { options = false; run() }
+            OptionsRow154(listOf(
+                opt("goto", Icons.Outlined.Pageview, stringResource(R.string.d154_goto)) { goTo = true },
+                opt("contents", Icons.AutoMirrored.Outlined.List, stringResource(R.string.d154_contents)) { contents = true },
+                opt("notes", Icons153.Note, stringResource(R.string.d153_fan_notes)) { notes = true },
+                opt("search", Icons.Outlined.Search, stringResource(R.string.search)) { searching = true },
+                opt("aloud", if (speaking) Icons.Outlined.Pause else Icons.AutoMirrored.Outlined.VolumeUp, stringResource(R.string.d154_aloud)) { toggleSpeech() },
+                opt("look", Icons.Outlined.FormatSize, stringResource(R.string.sr_look)) { panel = true },
+                opt("translate", Icons.Outlined.Translate, stringResource(R.string.translate)) { toPage(pageNow(), StartAction.TRANSLATE) },
+                opt("mark", Icons.Outlined.BorderColor, stringResource(R.string.d154_mark)) { bar.side = 0; marking = true; if (mayMark && tool == null) tool = MarkTool154.HIGHLIGHT },
+                opt("edit", Icons153.Pen, stringResource(R.string.document_edit)) { toPage(pageNow(), StartAction.EDIT) },
+                opt("original", Icons.Outlined.PictureAsPdf, stringResource(R.string.sr_original)) { toPage(pageNow()) })) { options = false }
+        }
+        if (panel) Box(Modifier.align(Alignment.BottomEnd).fillMaxWidth(if (LocalConfiguration.current.orientation == android.content.res.Configuration.ORIENTATION_LANDSCAPE) .5f else 1f)
+            .windowInsetsPadding(WindowInsets.displayCutout).padding(bottom = 6.dp)) { ReadLook(rate, { rate = it }) { panel = false } }
+        // first few times: how to call the options
+        var tapHint by remember { mutableStateOf(Prefs.showHint("sr_dots154")) }
+        LaunchedEffect(Unit) { if (tapHint) { Prefs.bumpHint("sr_dots154"); kotlinx.coroutines.delay(4000); tapHint = false } }
+        if (tapHint && !sheetOpen && !marking) Row(Modifier.align(Alignment.BottomCenter).padding(bottom = 76.dp, start = 16.dp, end = 16.dp).clip(RoundedCornerShape(16.dp)).background(Color(0xFF101012))
+            .border(1.dp, Color(0xFF786848), RoundedCornerShape(16.dp)).padding(horizontal = 16.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+            Icon(Icons.Outlined.TouchApp, null, tint = Champagne.Soft, modifier = Modifier.size(24.dp))
+            Text(stringResource(R.string.d154_hint), color = Color.White, fontSize = 15.sp, modifier = Modifier.padding(start = 10.dp))
+        }
     }
 
-    val landscape = androidx.compose.ui.platform.LocalConfiguration.current.orientation == android.content.res.Configuration.ORIENTATION_LANDSCAPE
-    Box(Modifier.fillMaxSize().background(bg)) {
-    Column(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.navigationBars.only(androidx.compose.foundation.layout.WindowInsetsSides.Horizontal))) {
-        val bl0 = blocks.orEmpty()
-        val atPct = if (bl0.isEmpty()) 0f else ((shownNow.getOrElse(list.firstVisibleItemIndex) { 0 } + 1).toFloat() / bl0.size).coerceIn(0f, 1f)
-        androidx.compose.material3.LinearProgressIndicator(progress = { atPct }, color = io.github.karlagathon.signumpdf.ui.components.V2.Gold,
-            trackColor = Color.Transparent, modifier = Modifier.fillMaxWidth().height(3.dp))
-        // mockup "SIGNUM Pametno citanje": document name, chapter · page, switch Pametno čitanje / Original with icons
-        if (bars) Row(Modifier.fillMaxWidth().background(c.background).windowInsetsPadding(WindowInsets.statusBars)
-            .padding(horizontal = 8.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-            IconButton(onClick = { toPage(s.lastPage) }) { Icon(Icons.AutoMirrored.Outlined.ArrowBack, stringResource(R.string.back), tint = io.github.karlagathon.signumpdf.ui.components.V2.Gold) }
-            val bl = blocks.orEmpty()
-            val at = firstShown()
-            val chapter = (at downTo 0).firstOrNull { bl.getOrNull(it)?.type == BlockType.HEADING && (bl[it].level <= 2) }?.let { bl[it].text.take(40) }
-            val pages = (bl.maxOfOrNull { it.page } ?: 0) + 1
-            Column(Modifier.weight(1f).padding(start = 4.dp)) {
-                Text(s.name.removeSuffix(".pdf"), color = c.text, fontWeight = FontWeight.Bold, fontSize = 16.sp, maxLines = 1,
-                    overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
-                Text(listOfNotNull(chapter, stringResource(R.string.sr_page_of, (bl.getOrNull(at)?.page ?: 0) + 1, pages)).joinToString(" · "),
-                    color = c.text2, fontSize = 12.sp, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
-            }
-            Row(Modifier.clip(androidx.compose.foundation.shape.RoundedCornerShape(14.dp)).background(c.surface2).padding(3.dp),
-                verticalAlignment = Alignment.CenterVertically) {
-                Row(Modifier.clip(androidx.compose.foundation.shape.RoundedCornerShape(11.dp)).background(io.github.karlagathon.signumpdf.ui.components.V2.Gold).padding(horizontal = 10.dp, vertical = 7.dp),
-                    verticalAlignment = Alignment.CenterVertically) {
-                    Icon(Icons.Outlined.ChromeReaderMode, null, tint = Color.Black, modifier = Modifier.size(16.dp))
-                    Text(stringResource(R.string.t_smart_read), color = Color.Black, fontSize = 13.sp, fontWeight = FontWeight.Bold, maxLines = 1,
-                        modifier = Modifier.padding(start = 5.dp))
-                }
-                Row(Modifier.clip(androidx.compose.foundation.shape.RoundedCornerShape(11.dp))
-                    .clickable { toPage(firstShown().let { blocks?.getOrNull(it)?.page } ?: s.lastPage) }.padding(horizontal = 10.dp, vertical = 7.dp).testTag("sr_original"),
-                    verticalAlignment = Alignment.CenterVertically) {
-                    Icon(Icons.Outlined.PictureAsPdf, null, tint = c.text2, modifier = Modifier.size(16.dp))
-                    Text(stringResource(R.string.sr_original), color = c.text, fontSize = 13.sp, maxLines = 1, modifier = Modifier.padding(start = 5.dp))
-                }
-            }
-        }
-        if (searching) Box(Modifier.background(c.background).padding(horizontal = 12.dp, vertical = 6.dp)) {
-            STextField(query, { query = it }, stringResource(R.string.search_in_document))
-        }
-        val b = blocks
-        if (b == null) {
-            Column(Modifier.fillMaxWidth().padding(24.dp)) {
-                Text(stringResource(R.string.smart_read_preparing, (progress * 100).toInt()), color = fg2)
-            }
-        } else {
-            val shown = if (query.isBlank()) b.indices.filter { isVisible(b, collapsed, it) } else b.indices.filter { b[it].text.contains(query, true) }
-            shownNow = shown
-            val percent = if (b.isEmpty()) 0 else ((shown.getOrElse(list.firstVisibleItemIndex) { 0 } + 1) * 100 / b.size).coerceAtMost(100)
-            if (bars || query.isNotBlank()) Text(stringResource(R.string.read_progress, percent) + if (query.isNotBlank()) " · " + stringResource(R.string.hits_n, shown.size) else "",
-                color = fg2, fontSize = 12.sp, modifier = Modifier.padding(horizontal = Prefs.readMargin.dp, vertical = 4.dp))
-            val dark = Prefs.readTheme == ReadTheme.DARK
-            androidx.compose.material3.ProvideTextStyle(androidx.compose.material3.LocalTextStyle.current.copy(fontFamily = family)) {
-            SelectionContainer(Modifier.weight(1f).pointerInput(Unit) {
-                // a short tap in the middle third toggles the bars; observed only (selection keeps working)
-                awaitEachGesture {
-                    val down = awaitFirstDown(requireUnconsumed = false, pass = androidx.compose.ui.input.pointer.PointerEventPass.Initial)
-                    val up = waitForUpOrCancellation(pass = androidx.compose.ui.input.pointer.PointerEventPass.Initial)
-                    // owner 16.12.2026: one tap anywhere shows the commands, the next tap hides them
-                    if (up != null && up.uptimeMillis - down.uptimeMillis < 300 && (up.position - down.position).getDistance() < 24f) {
-                        bars = !bars; if (!bars) panel = false
-                    }
-                }
-            }) {
-                LazyColumn(state = list, modifier = Modifier.fillMaxSize(), contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = Prefs.readMargin.dp, vertical = 8.dp)) {
-                    itemsIndexed(shown, key = { _, idx -> idx }) { i, idx ->
-                        val blk = b[idx]
-                        val prev = shown.getOrNull(i - 1)?.let { b[it] }
-                        if (prev == null || prev.page != blk.page) {
-                            Text(
-                                stringResource(R.string.page_link, blk.page + 1), color = fg2.copy(alpha = 0.7f), fontSize = 11.sp,
-                                modifier = Modifier.clickable { toPage(blk.page) }.padding(top = 12.dp, bottom = 4.dp),
-                            )
-                        }
-                        val size = Prefs.readFontSize
-                        val lh = (size * Prefs.readLineSpacing).sp
-                        val isTts = ttsIndex == idx && speaking
-                        when (blk.type) {
-                            BlockType.HEADING -> {
-                                val f = when (blk.level) { 1 -> 1.55f; 2 -> 1.3f; else -> 1.12f }
-                                val section = blk.level <= 2
-                                val open = idx !in collapsed
-                                Row(
-                                    Modifier.fillMaxWidth()
-                                        .then(if (section && query.isBlank()) Modifier.clickable { collapsed = if (open) collapsed + idx else collapsed - idx } else Modifier)
-                                        .padding(top = (if (blk.level == 1) 18 else 12).dp, bottom = 6.dp),
-                                    verticalAlignment = Alignment.CenterVertically,
-                                ) {
-                                    Text(
-                                        styled(blk, fg, dark, query, fg2, headingColor = true), color = fg, fontSize = (size * f).sp, lineHeight = (size * f * 1.25f).sp,
-                                        fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f),
-                                    )
-                                    if (section && query.isBlank()) Icon(if (open) Icons.Outlined.ExpandLess else Icons.Outlined.ExpandMore, null, tint = fg2, modifier = Modifier.padding(start = 8.dp))
-                                }
-                            }
-                            BlockType.TOC_ENTRY -> Row(
-                                Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalAlignment = Alignment.Bottom,
-                            ) {
-                                val parts = blk.text.split('\t')
-                                Text(parts[0], color = fg, fontSize = size.sp, lineHeight = lh, modifier = Modifier.weight(1f))
-                                Text(parts.getOrElse(1) { "" }, color = fg2, fontSize = size.sp, modifier = Modifier.padding(start = 12.dp))
-                            }
-                            BlockType.IMAGE -> ReadImage(blk)
-                            BlockType.NO_TEXT -> Panel(Modifier.fillMaxWidth().padding(vertical = 8.dp)) {
-                                Text(stringResource(R.string.page_no_text, blk.page + 1), color = c.text2)
-                                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(top = 8.dp)) {
-                                    SButton(stringResource(R.string.view_page), { toPage(blk.page) })
-                                    // 1.5.1: never a second workspace on top of the first (its exit asked to choose); while
-                                    // OCR already runs, no second OCR — the text appears here by itself when it is done
-                                    if (App.background != null) Text(stringResource(R.string.ocr_running), color = c.text2,
-                                        modifier = Modifier.align(Alignment.CenterVertically).testTag("smartread_ocr_running151"))
-                                    else SButton(stringResource(R.string.t_ocr), { leaveTo151(s.id, StartAction.OCR) })
-                                }
-                            }
-                            else -> {
-                                val bulletPad = if (blk.type == BlockType.LIST_ITEM) 14.dp else 0.dp
-                                val bs = (blk.scale.coerceIn(0.8f, 1.15f))
-                                Text(
-                                    styled(blk, fg, dark, query, fg2), color = fg, fontSize = (size * bs).sp, lineHeight = lh,
-                                    modifier = Modifier.fillMaxWidth().then(if (isTts) Modifier.background(fg2.copy(alpha = 0.18f)) else Modifier)
-                                        .padding(start = bulletPad, bottom = (size * 0.8f).dp),
-                                )
-                                if (blk.uncertain) Text(stringResource(R.string.layout_uncertain), color = fg2, fontSize = 11.sp, modifier = Modifier.clickable { toPage(blk.page) }.padding(bottom = 8.dp))
-                            }
-                        }
-                    }
-                    item { Spacer(Modifier.height(80.dp)) }
-                }
-            }
-            }
-        }
-        if (panel && bars && !landscape) ReadLook(rate, { rate = it }) { panel = false }
-        if (bars) Column(Modifier.fillMaxWidth().background(c.background).windowInsetsPadding(WindowInsets.navigationBars).padding(horizontal = 10.dp, vertical = 6.dp)) {
-            val bl = blocks.orEmpty()
-            val pages = (bl.maxOfOrNull { it.page } ?: 0) + 1
-            val pageNow = bl.getOrNull(firstShown())?.page ?: 0
-            if (pages > 1) Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(stringResource(R.string.sr_page_of, pageNow + 1, pages), color = c.text2, fontSize = 12.sp, modifier = Modifier.width(96.dp))
-                androidx.compose.material3.Slider(pageNow.toFloat(), { v ->
-                    val target = v.toInt(); val pos = shownNow.indexOfFirst { bl[it].page >= target }
-                    if (pos >= 0) scope.launch { list.scrollToItem(pos) }
-                }, valueRange = 0f..(pages - 1).toFloat(), colors = sliderColors(), modifier = Modifier.weight(1f))
-            }
-            Row(Modifier.fillMaxWidth().horizontalScroll(androidx.compose.foundation.rememberScrollState()).then(if (landscape) Modifier.height(58.dp) else Modifier), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                Box(Modifier.width(80.dp)) {
-                    io.github.karlagathon.signumpdf.ui.components.V2Action(Icons.AutoMirrored.Outlined.List, stringResource(R.string.sections),
-                        io.github.karlagathon.signumpdf.ui.components.V2.Gold, Modifier.fillMaxWidth()) { sectionMenu = true }
-                val bl = blocks.orEmpty()
-                DropdownMenu(sectionMenu, { sectionMenu = false }, modifier = Modifier.background(c.surface)) {
-                    DropdownMenuItem({ Text(stringResource(R.string.expand_all), color = c.text) }, { collapsed = emptySet(); sectionMenu = false })
-                    DropdownMenuItem({ Text(stringResource(R.string.collapse_all), color = c.text) }, {
-                        collapsed = bl.indices.filter { bl[it].type == BlockType.HEADING && bl[it].level <= 2 }.toSet(); sectionMenu = false
-                    })
-                    HorizontalDivider(color = c.separator)
-                    bl.forEachIndexed { i, h ->
-                        if (h.type == BlockType.HEADING && h.level <= 2) DropdownMenuItem(
-                            { Text(h.text.take(70), color = c.text, fontWeight = if (h.level == 1) FontWeight.SemiBold else FontWeight.Normal, maxLines = 2) },
-                            {
-                                sectionMenu = false; query = ""
-                                collapsed = collapsed - i - sectionParents(bl, i)
-                                scope.launch { kotlinx.coroutines.delay(60); visibleIndex(bl, collapsed, i)?.let { list.animateScrollToItem(it) } }
-                            },
-                            modifier = Modifier.padding(start = if (h.level == 2) 14.dp else 0.dp),
-                        )
-                    }
-                }
-                }
-                io.github.karlagathon.signumpdf.ui.components.V2Action(Icons.Outlined.Search, stringResource(R.string.search),
-                    io.github.karlagathon.signumpdf.ui.components.V2.Gold, Modifier.width(80.dp)) { searching = !searching }
-                io.github.karlagathon.signumpdf.ui.components.V2Action(if (speaking) Icons.Outlined.Pause else Icons.Outlined.PlayArrow, stringResource(R.string.read_aloud),
-                    io.github.karlagathon.signumpdf.ui.components.V2.Gold, Modifier.width(80.dp)) { toggleSpeech() }
-                io.github.karlagathon.signumpdf.ui.components.V2Action(Icons.Outlined.Translate, stringResource(R.string.translate),
-                    io.github.karlagathon.signumpdf.ui.components.V2.Gold, Modifier.width(80.dp)) { App.replace(Screen.Workspace(s.id, WsMode.VIEW, StartAction.TRANSLATE)) }
-                io.github.karlagathon.signumpdf.ui.components.V2Action(Icons.Outlined.FormatSize, stringResource(R.string.sr_look),
-                    io.github.karlagathon.signumpdf.ui.components.V2.Gold, Modifier.width(80.dp)) { panel = !panel }
-                io.github.karlagathon.signumpdf.ui.components.V2Action(Icons.Outlined.Fullscreen, stringResource(R.string.sr_hide),
-                    io.github.karlagathon.signumpdf.ui.components.V2.Gold, Modifier.width(80.dp)) { bars = false; panel = false }
-            }
-        }
+    val heads = remember(b) { b.mapIndexedNotNull { i, h -> if (h.type == BlockType.HEADING && h.level <= 2) Chapter154(i, h.text.take(90), h.page, h.level) else null } }
+    if (contents) {
+        val restWords = remember(first) { b.drop(first).sumOf { x -> x.text.split(' ', '\n', '\t').count { it.isNotBlank() } } }
+        ContentsSheet154(heads, heads.lastOrNull { it.index <= first }?.index ?: -1, pageNow(), pages, Match154.minutes(restWords), onPage = { jump(it) },
+            onChapter = { ch -> contents = false; query = ""; searching = false; collapsed = collapsed - ch.index - sectionParents(b, ch.index)
+                scope.launch { kotlinx.coroutines.delay(60); visibleIndex(b, collapsed, ch.index)?.let { list.animateScrollToItem(it) } } },
+            onSearch = { contents = false; searching = true },
+            onFold = { open -> collapsed = if (open) emptySet() else heads.map { it.index }.toSet() }) { contents = false }
     }
-    if (panel && bars && landscape) Box(Modifier.align(Alignment.CenterEnd).fillMaxWidth(0.5f)
-        .windowInsetsPadding(WindowInsets.navigationBars.only(androidx.compose.foundation.layout.WindowInsetsSides.Horizontal))) {
-        ReadLook(rate, { rate = it }) { panel = false }
+    if (goTo) io.github.karlagathon.signumpdf.ui.workspace.GoToSheet150(pageNow() + 1, s.geoms.size.coerceAtLeast(1), thumb = { i, m ->
+        s.geoms.getOrNull(i)?.let { g -> io.github.karlagathon.signumpdf.ui.tools.PageThumb(s.renderer, i, g, 220, m.then(Modifier.aspectRatio((g.width / g.height).coerceIn(.3f, 3f)))) }
+    }, onGo = { p -> s.sourceUri?.let { Prefs.setLastRead152(it.toString(), pageNow() + 1) }; goTo = false; query = ""; searching = false; jump(p - 1) },
+        onOverview = null, onBookmarks = null, lastRead = s.sourceUri?.let { Prefs.lastRead152(it.toString()) }, onDismiss = { goTo = false })
+    if (notes) io.github.karlagathon.signumpdf.ui.workspace.NotesSheet154(s, { notes = false }, onAdd = { bar.side = 0; marking = true; tool = MarkTool154.NOTE }, onPick = { n ->
+        notes = false; query = ""; searching = false
+        val m = marks.firstOrNull { it.hit == n.hit && n.hit != null }
+        val pos = m?.let { shownNow.indexOf(it.block) } ?: -1
+        if (pos >= 0) { scope.launch { list.scrollToItem(pos) }; openMark = m } else jump(n.page)
+    })
+    noteFor?.let { c ->
+        var text by remember(c) { mutableStateOf("") }
+        io.github.karlagathon.signumpdf.ui.components.SignumDialog(stringResource(R.string.note), { noteFor = null; chosen = null }, stringResource(R.string.save), {
+            noteFor = null; chosen = null; write(c, MarkTool154.NOTE, text.trim()) }, confirmEnabled = text.isNotBlank()) {
+            STextField(text, { text = it }, stringResource(R.string.note_text), singleLine = false) }
     }
-    // first few times: how to call the menu
-    var tapHint by remember { mutableStateOf(Prefs.showHint("sr_tap")) }
-    LaunchedEffect(Unit) { if (tapHint) Prefs.bumpHint("sr_tap") }
-    LaunchedEffect(bars) { if (!bars && tapHint) { kotlinx.coroutines.delay(4000); tapHint = false } }
-    if (tapHint && !bars) Row(Modifier.align(Alignment.BottomCenter).windowInsetsPadding(WindowInsets.navigationBars).padding(bottom = 24.dp)
-        .clip(androidx.compose.foundation.shape.RoundedCornerShape(18.dp)).background(Color(0xFF2A2A2D))
-        .border(1.dp, io.github.karlagathon.signumpdf.ui.components.V2.Gold, androidx.compose.foundation.shape.RoundedCornerShape(18.dp))
-        .padding(horizontal = 16.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
-        Icon(Icons.Outlined.TouchApp, null, tint = io.github.karlagathon.signumpdf.ui.components.V2.Gold, modifier = Modifier.size(22.dp))
-        Text(stringResource(R.string.sr_tap_hint), color = Color.White, fontSize = 13.sp, modifier = Modifier.padding(start = 10.dp))
+}
+
+/** the bullet that is drawn before a list entry without its own */
+private fun leadOf(b: ReadBlock): Int =
+    if (b.type == BlockType.LIST_ITEM && !b.text.trimStart().startsWith("•") && !Regex("^(\\d{1,3}[.)]|[a-z][.)]|[-*\u25CF\u25AA\u25A0])\\s").containsMatchIn(b.text)) 2 else 0
+
+private fun marked154(base: AnnotatedString, lead: Int, marks: List<Mark154>, pick: IntRange?, dark: Boolean): AnnotatedString = buildAnnotatedString {
+    append(base)
+    fun put(st: SpanStyle, r: IntRange) { val a = (lead + r.first).coerceIn(0, length); val z = (lead + r.last + 1).coerceIn(a, length); if (z > a) addStyle(st, a, z) }
+    marks.filter { it.type == MarkupType.HIGHLIGHT }.forEach { put(SpanStyle(background = Color(it.argb).copy(alpha = if (dark) .38f else .5f)), it.range) }
+    // one letter can be underlined and struck through: both lines are given together
+    val lines = marks.filter { it.type != MarkupType.HIGHLIGHT }
+    val cuts = (lines.map { it.range.first } + lines.map { it.range.last + 1 }).distinct().sorted()
+    cuts.zipWithNext().forEach { (a, z) ->
+        val on = lines.filter { a in it.range }
+        if (on.isNotEmpty()) put(SpanStyle(textDecoration = androidx.compose.ui.text.style.TextDecoration.combine(on.map {
+            if (it.type == MarkupType.STRIKEOUT) androidx.compose.ui.text.style.TextDecoration.LineThrough else androidx.compose.ui.text.style.TextDecoration.Underline }.distinct())), a until z)
     }
-    // commands hidden: a small gold handle at the top right calls them back (a tap on the text does the same)
-    if (!bars) Box(Modifier.align(Alignment.TopEnd).windowInsetsPadding(WindowInsets.statusBars)
-        .windowInsetsPadding(WindowInsets.navigationBars.only(androidx.compose.foundation.layout.WindowInsetsSides.Horizontal))
-        .padding(10.dp).size(44.dp).clip(androidx.compose.foundation.shape.CircleShape)
-        .background(c.surface.copy(alpha = .9f)).border(1.5.dp, io.github.karlagathon.signumpdf.ui.components.V2.Gold, androidx.compose.foundation.shape.CircleShape)
-        .clickable { bars = true }.testTag("sr_menu_handle"), contentAlignment = Alignment.Center) {
-        Icon(Icons.AutoMirrored.Outlined.List, stringResource(R.string.sections), tint = io.github.karlagathon.signumpdf.ui.components.V2.Gold)
+    if (pick != null) put(SpanStyle(background = Champagne.Soft.copy(alpha = if (dark) .45f else .6f)), pick)
+}
+
+/** a round gold handle at one end of the chosen text */
+@Composable
+private fun Handle154(list: androidx.compose.foundation.lazy.LazyListState, root: () -> LayoutCoordinates?, place: Placed154?, at: Int, start: Boolean, onMove: (Offset) -> Unit) {
+    val move by rememberUpdatedState(onMove)
+    val density = androidx.compose.ui.platform.LocalDensity.current
+    val half = with(density) { 22.dp.toPx() }
+    fun spot(): Offset? {
+        val r = root()?.takeIf { it.isAttached } ?: return null
+        val co = place?.at?.takeIf { it.isAttached } ?: return null; val lay = place.layout ?: return null
+        val i = (at + place.lead).coerceIn(0, (lay.layoutInput.text.length - 1).coerceAtLeast(0))
+        val box = runCatching { lay.getBoundingBox(i) }.getOrNull() ?: return null
+        return r.localPositionOf(co, Offset(if (start) box.left else box.right, box.bottom))
     }
+    // read while placing, so it stays at its letter when the text scrolls
+    var last by remember { mutableStateOf(Offset(-1000f, -1000f)) }
+    Box(Modifier.offset {
+        list.firstVisibleItemScrollOffset; list.firstVisibleItemIndex
+        val p = spot() ?: Offset(-1000f, -1000f); last = p
+        IntOffset((p.x - half).toInt(), (p.y - half * .45f).toInt())
+    }.size(44.dp).pointerInput(start) {
+        var p = Offset.Zero
+        detectDragGestures(onDragStart = { p = last }) { ch, d -> ch.consume(); p += d; move(Offset(p.x, p.y - 14.dp.toPx())) }
+    }.testTag(if (start) "sr_handle_start154" else "sr_handle_end154"), contentAlignment = Alignment.Center) {
+        Box(Modifier.size(16.dp).clip(CircleShape).background(Champagne.Soft).border(1.dp, Color(0xFF7A6434), CircleShape))
+    }
+}
+
+/** a tapped mark: its note, and Remove */
+@Composable
+private fun androidx.compose.foundation.layout.BoxScope.MarkPanel154(note: String, may: Boolean, onRemove: () -> Unit, onClose: () -> Unit) {
+    val shape = RoundedCornerShape(20.dp)
+    Row(Modifier.align(Alignment.BottomCenter).windowInsetsPadding(WindowInsets.displayCutout).padding(12.dp).widthIn(max = 560.dp).fillMaxWidth().clip(shape).background(Color(0xFF101012))
+        .border(1.dp, Color(0xFF5A5038), shape).padding(start = 16.dp, top = 6.dp, bottom = 6.dp).testTag("sr_mark_panel154"), verticalAlignment = Alignment.CenterVertically) {
+        Text(note.ifBlank { stringResource(R.string.d153_marked) }, color = Color.White, fontSize = 16.sp, maxLines = 6, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+        if (may) Column(Modifier.clip(RoundedCornerShape(14.dp)).clickable(role = Role.Button, onClick = onRemove).padding(horizontal = 14.dp, vertical = 8.dp).testTag("sr_mark_remove154"),
+            horizontalAlignment = Alignment.CenterHorizontally) {
+            Icon(Icons.Outlined.Delete, null, tint = Champagne.Soft, modifier = Modifier.size(26.dp))
+            Text(stringResource(R.string.remove), color = Color.White, fontSize = 13.sp)
+        }
+        Box(Modifier.size(52.dp).clip(CircleShape).clickable(role = Role.Button, onClick = onClose), contentAlignment = Alignment.Center) {
+            Icon(Icons.Outlined.Close, stringResource(R.string.close), tint = Color.White, modifier = Modifier.size(24.dp)) }
     }
 }
 
@@ -447,7 +729,7 @@ private fun readable(col: Int, fg: Color, dark: Boolean): Color {
 }
 
 private fun styled(b: ReadBlock, fg: Color, dark: Boolean, query: String, mark: Color, headingColor: Boolean = false): AnnotatedString = buildAnnotatedString {
-    if (b.type == BlockType.LIST_ITEM && !b.text.trimStart().startsWith("•") && !Regex("^(\\d{1,3}[.)]|[a-z][.)]|[-*\u25CF\u25AA\u25A0])\\s").containsMatchIn(b.text)) append("• ")
+    if (leadOf(b) > 0) append("• ")
     val off = length
     append(b.text)
     for (sp in b.spans) {
@@ -499,19 +781,26 @@ private fun visibleIndex(b: List<ReadBlock>, collapsed: Set<Int>, i: Int): Int? 
 }
 
 @Composable
-private fun ReadImage(b: ReadBlock) {
+private fun ReadImage(b: ReadBlock, tint: Color) {
     val f = b.image ?: return
     var bmp by remember(f) { mutableStateOf<ImageBitmap?>(null) }
     LaunchedEffect(f) {
-        bmp = withContext(Dispatchers.IO) { runCatching { android.graphics.BitmapFactory.decodeFile(f.absolutePath)?.asImageBitmap() }.getOrNull() }
+        bmp = withContext(Dispatchers.IO) { runCatching {
+            // as sharp as the screen needs, not larger: big pictures appear sooner
+            val o = android.graphics.BitmapFactory.Options().apply { inJustDecodeBounds = true }
+            android.graphics.BitmapFactory.decodeFile(f.absolutePath, o)
+            var n = 1; while (o.outWidth / (n * 2) >= 1600) n *= 2
+            android.graphics.BitmapFactory.decodeFile(f.absolutePath, android.graphics.BitmapFactory.Options().apply { inSampleSize = n })?.asImageBitmap()
+        }.getOrNull() }
     }
+    val shape = RoundedCornerShape(10.dp)
     Box(Modifier.fillMaxWidth().padding(vertical = 8.dp), contentAlignment = Alignment.Center) {
         val img = bmp
-        if (img != null) Image(
-            img, null, contentScale = ContentScale.Fit,
-            modifier = Modifier.fillMaxWidth((b.widthFrac * 1.25f).coerceIn(0.12f, 1f)).aspectRatio(b.aspect),
-        )
-        else Spacer(Modifier.fillMaxWidth((b.widthFrac * 1.25f).coerceIn(0.12f, 1f)).aspectRatio(b.aspect))
+        val m = Modifier.fillMaxWidth((b.widthFrac * 1.25f).coerceIn(0.12f, 1f)).aspectRatio(b.aspect)
+        if (img != null) Image(img, null, contentScale = ContentScale.Fit, modifier = m)
+        // 1.5.4: a calm frame while the picture is read, never an empty page
+        else Box(m.clip(shape).background(tint.copy(alpha = .1f)).border(1.dp, tint.copy(alpha = .22f), shape), contentAlignment = Alignment.Center) {
+            Icon(Icons.Outlined.Image, null, tint = tint.copy(alpha = .5f), modifier = Modifier.size(34.dp)) }
     }
 }
 

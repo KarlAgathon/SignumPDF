@@ -365,7 +365,6 @@
     <string name="signature_legal_note">Изображение собственноручной подписи не является цифровой подписью на основе сертификата: оно не подтверждает личность, не защищает документ от изменений и не является квалифицированной электронной подписью (eIDAS).</string>
     <string name="signature_saved">Подпись сохранена</string>
     <string name="signatures_locked">Подписи заблокированы.</string>
-    <string name="smart_read_preparing">Подготовка Smart Read… %1$d%%</string>
     <string name="speech_rate">Скорость речи: %1$s×</string>
     <string name="split">Разделить</string>
     <string name="split_done">Сохранено файлов: %1$d из %2$d</string>
@@ -497,7 +496,6 @@
     <string name="sel_stop_reading">Остановить чтение</string>
     <string name="sel_colour">Цвет</string>
     <string name="sel_edit_hint_bar">Выделите текст (долгое нажатие), чтобы изменить, скопировать или отметить его.</string>
-    <string name="sections">Разделы</string>
     <string name="expand_all">Развернуть все</string>
     <string name="collapse_all">Свернуть все</string>
     <string name="ocr_here">Здесь нет выделяемого текста (логотип, рисунок или текст в кривых). Распознать эту страницу?</string>
@@ -2163,7 +2161,6 @@
     <string name="sr_tight">Узкий</string>
     <string name="sr_medium">Средний</string>
     <string name="sr_wide">Широкий</string>
-    <string name="sr_tap_hint">Коснитесь для меню · ещё раз, чтобы скрыть</string>
     <string name="b144_cover">Закрыть</string>
     <string name="b144_watermark">Водяной знак</string>
     <string name="b144_date">Дата</string>
@@ -2496,4 +2493,15 @@
     <string name="d153_no_notes_how">Удерживайте палец на тексте и выберите выделение или заметку.</string>
     <string name="d153_add_note">Добавить заметку</string>
     <string name="d153_note_removed">Убрано</string>
+    <string name="d154_bar_back">Показать панель пометок</string>
+    <string name="d154_ready">Готово</string>
+    <string name="d154_preparing">Подготовка к чтению</string>
+    <string name="d154_left_s">осталось около %1$d с</string>
+    <string name="d154_left_min">осталось около %1$d мин</string>
+    <string name="d154_contents">Содержание</string>
+    <string name="d154_hint">Коснитесь точек, чтобы увидеть все варианты</string>
+    <string name="d154_not_found">Это место не удалось точно найти на странице, поэтому ничего не отмечено</string>
+    <string name="d154_goto">К странице</string>
+    <string name="d154_aloud">Вслух</string>
+    <string name="d154_mark">Отметить</string>
 </resources>

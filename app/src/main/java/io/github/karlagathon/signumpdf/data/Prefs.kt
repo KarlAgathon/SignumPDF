@@ -489,6 +489,13 @@ object Prefs {
     /** 1.4.9: where the Text / Shapes panels were left (px from top-left, NaN = default) and their size */
     fun panel149(key: String): Triple<Float, Float, Float> = Triple(sp.getFloat("p149_${key}_x", Float.NaN),
         sp.getFloat("p149_${key}_y", Float.NaN), sp.getFloat("p149_${key}_s", 1f))
+    /** 1.5.4: the marking bar — its height on the screen (0 … 1) and the side it was last hidden at */
+    var markBarAt154: Float
+        get() = sp.getFloat("mark_bar_at154", .6f).coerceIn(0f, 1f)
+        set(v) { sp.edit().putFloat("mark_bar_at154", v.coerceIn(0f, 1f)).apply() }
+    var markBarSide154: Int
+        get() = if (sp.getInt("mark_bar_side154", 1) < 0) -1 else 1
+        set(v) { sp.edit().putInt("mark_bar_side154", v).apply() }
     fun putPanel149(key: String, x: Float, y: Float, scale: Float) {
         sp.edit().putFloat("p149_${key}_x", x).putFloat("p149_${key}_y", y).putFloat("p149_${key}_s", scale).apply()
     }

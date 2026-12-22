@@ -365,7 +365,6 @@
     <string name="signature_legal_note">Imaginea unei semnături olografe nu este o semnătură digitală bazată pe certificat: nu verifică identitatea, nu face documentul rezistent la falsificare și nu este o semnătură electronică calificată (eIDAS).</string>
     <string name="signature_saved">Semnătură salvată</string>
     <string name="signatures_locked">Semnăturile sunt blocate.</string>
-    <string name="smart_read_preparing">Se pregătește Smart Read… %1$d%%</string>
     <string name="speech_rate">Viteza vorbirii: %1$s×</string>
     <string name="split">Împarte</string>
     <string name="split_done">%1$d din %2$d fișiere salvate</string>
@@ -497,7 +496,6 @@
     <string name="sel_stop_reading">Oprește citirea</string>
     <string name="sel_colour">Culoare</string>
     <string name="sel_edit_hint_bar">Selectează text (apăsare lungă) pentru a-l edita, copia sau marca.</string>
-    <string name="sections">Secțiuni</string>
     <string name="expand_all">Extinde tot</string>
     <string name="collapse_all">Restrânge tot</string>
     <string name="ocr_here">Niciun text selectabil aici (logo, imagine sau text vectorizat). Recunoști această pagină?</string>
@@ -2163,7 +2161,6 @@
     <string name="sr_tight">Strâns</string>
     <string name="sr_medium">Mediu</string>
     <string name="sr_wide">Larg</string>
-    <string name="sr_tap_hint">Atinge pentru meniu · din nou pentru a-l ascunde</string>
     <string name="b144_cover">Acoperă</string>
     <string name="b144_watermark">Filigran</string>
     <string name="b144_date">Dată</string>
@@ -2494,4 +2491,15 @@
     <string name="d153_no_notes_how">Ține degetul pe text și alege evidențiere sau notă.</string>
     <string name="d153_add_note">Adaugă o notă</string>
     <string name="d153_note_removed">Eliminat</string>
+    <string name="d154_bar_back">Arată bara de marcare</string>
+    <string name="d154_ready">Gata</string>
+    <string name="d154_preparing">Se pregătește pentru citire</string>
+    <string name="d154_left_s">încă aproximativ %1$d s</string>
+    <string name="d154_left_min">încă aproximativ %1$d min</string>
+    <string name="d154_contents">Cuprins</string>
+    <string name="d154_hint">Atinge punctele pentru toate opțiunile</string>
+    <string name="d154_not_found">Locul nu a fost găsit cu siguranță în pagină, așa că nu s-a marcat nimic</string>
+    <string name="d154_goto">La pagina</string>
+    <string name="d154_aloud">Cu voce</string>
+    <string name="d154_mark">Marchează</string>
 </resources>

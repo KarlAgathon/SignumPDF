@@ -1,3 +1,13 @@
+SIGNUM PDF 1.5.4 • build 141
+
+- [CHANGED] Smart Read: only the text and three small dots on the whole screen, without clock, battery and phone buttons. A tap on the text hides or shows the dots; the thin gold ring around them shows how much is read.
+- [NEW] Smart Read options in one row of round icons that scrolls left and right: Go to page, Contents, Notes, Search, Aloud, Look, Translate, Mark, Edit and Original. Close is one of the icons and covers nothing.
+- [NEW] Smart Read: opening shows a gold ring with the real percentage, the page being prepared and about how long it still takes. Short documents open without it.
+- [NEW] Smart Read: highlight, underline, strikethrough and notes. They are written into the real page and are there in the document and in My notes. When the words are not found on the page for sure, nothing is marked and the original page is offered.
+- [NEW] Marking bar, in Smart Read and in a document: it moves up and down, goes along with the text, hides at the left or right edge, and the chosen tool stays on. Up and down scrolls, along a line marks.
+- [NEW] Smart Read: Contents with chapters, page slider and about how long the rest takes to read.
+- [FIXED] Smart Read: thin leftovers of pictures are no longer shown, and a calm frame stands where a picture is still loading.
+
 SIGNUM PDF 1.5.3 • build 140
 
 - [CHANGED] After a scan the app always goes straight to the scan preview; Crop no longer opens by itself. When something is not right the real reason is shown (edges not found, too dark, too bright, blurry) with Crop and Take again. ID cards and passports are detected, captured and processed exactly as before.

@@ -365,7 +365,6 @@
     <string name="signature_legal_note">Das Bild einer handschriftlichen Unterschrift ist keine zertifikatsbasierte digitale Signatur: Es bestätigt keine Identität, ermöglicht keine Erkennung nachträglicher Dokumentänderungen und ist keine qualifizierte elektronische Signatur (eIDAS).</string>
     <string name="signature_saved">Unterschrift gespeichert</string>
     <string name="signatures_locked">Unterschriften sind gesperrt.</string>
-    <string name="smart_read_preparing">Smart Read wird vorbereitet… %1$d%%</string>
     <string name="speech_rate">Sprechtempo: %1$s×</string>
     <string name="split">Teilen</string>
     <string name="split_done">%1$d von %2$d Dateien gespeichert</string>
@@ -497,7 +496,6 @@
     <string name="sel_stop_reading">Vorlesen stoppen</string>
     <string name="sel_colour">Farbe</string>
     <string name="sel_edit_hint_bar">Text lange drücken und markieren, um ihn zu bearbeiten, zu kopieren oder zu markieren.</string>
-    <string name="sections">Abschnitte</string>
     <string name="expand_all">Alle aufklappen</string>
     <string name="collapse_all">Alle zuklappen</string>
     <string name="ocr_here">Hier ist kein auswählbarer Text (Logo, Bild oder Text als Grafik). Seite erkennen?</string>
@@ -2163,7 +2161,6 @@
     <string name="sr_tight">Eng</string>
     <string name="sr_medium">Mittel</string>
     <string name="sr_wide">Weit</string>
-    <string name="sr_tap_hint">Tippen für das Menü · erneut tippen blendet es aus</string>
     <string name="b144_cover">Abdecken</string>
     <string name="b144_watermark">Wasserzeichen</string>
     <string name="b144_date">Datum</string>
@@ -2492,4 +2489,15 @@
     <string name="d153_no_notes_how">Halte den Finger auf den Text und wähle Markieren oder Notiz.</string>
     <string name="d153_add_note">Notiz hinzufügen</string>
     <string name="d153_note_removed">Entfernt</string>
+    <string name="d154_bar_back">Markierleiste zeigen</string>
+    <string name="d154_ready">Bereit</string>
+    <string name="d154_preparing">Wird zum Lesen vorbereitet</string>
+    <string name="d154_left_s">noch etwa %1$d s</string>
+    <string name="d154_left_min">noch etwa %1$d min</string>
+    <string name="d154_contents">Inhalt</string>
+    <string name="d154_hint">Tippe auf die Punkte für alle Optionen</string>
+    <string name="d154_not_found">Diese Stelle wurde auf der Seite nicht sicher gefunden, daher wurde nichts markiert</string>
+    <string name="d154_goto">Gehe zu S.</string>
+    <string name="d154_aloud">Vorlesen</string>
+    <string name="d154_mark">Markieren</string>
 </resources>

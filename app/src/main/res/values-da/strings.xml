@@ -365,7 +365,6 @@
     <string name="signature_legal_note">Et billede af en håndskrevet signatur er ikke en certifikatbaseret digital signatur: den bekræfter ikke identitet, gør ikke dokumentet manipulationssikkert og er ikke en kvalificeret elektronisk signatur (eIDAS).</string>
     <string name="signature_saved">Signatur gemt</string>
     <string name="signatures_locked">Signaturerne er låst.</string>
-    <string name="smart_read_preparing">Forbereder Smart Read… %1$d%%</string>
     <string name="speech_rate">Talehastighed: %1$s×</string>
     <string name="split">Opdel</string>
     <string name="split_done">%1$d af %2$d filer gemt</string>
@@ -497,7 +496,6 @@
     <string name="sel_stop_reading">Stop oplæsning</string>
     <string name="sel_colour">Farve</string>
     <string name="sel_edit_hint_bar">Markér tekst (tryk længe) for at redigere, kopiere eller markere den.</string>
-    <string name="sections">Afsnit</string>
     <string name="expand_all">Udvid alle</string>
     <string name="collapse_all">Skjul alle</string>
     <string name="ocr_here">Ingen tekst, der kan markeres, her (logo, billede eller konturtekst). Vil du genkende denne side?</string>
@@ -2163,7 +2161,6 @@
     <string name="sr_tight">Tæt</string>
     <string name="sr_medium">Mellem</string>
     <string name="sr_wide">Bred</string>
-    <string name="sr_tap_hint">Tryk for menuen · tryk igen for at skjule</string>
     <string name="b144_cover">Dæk over</string>
     <string name="b144_watermark">Vandmærke</string>
     <string name="b144_date">Dato</string>
@@ -2492,4 +2489,15 @@
     <string name="d153_no_notes_how">Hold fingeren på teksten, og vælg fremhævning eller note.</string>
     <string name="d153_add_note">Tilføj note</string>
     <string name="d153_note_removed">Fjernet</string>
+    <string name="d154_bar_back">Vis markeringslinjen</string>
+    <string name="d154_ready">Klar</string>
+    <string name="d154_preparing">Gøres klar til læsning</string>
+    <string name="d154_left_s">ca. %1$d s tilbage</string>
+    <string name="d154_left_min">ca. %1$d min tilbage</string>
+    <string name="d154_contents">Indhold</string>
+    <string name="d154_hint">Tryk på prikkerne for alle muligheder</string>
+    <string name="d154_not_found">Stedet blev ikke fundet med sikkerhed på siden, så intet blev markeret</string>
+    <string name="d154_goto">Gå til side</string>
+    <string name="d154_aloud">Højt</string>
+    <string name="d154_mark">Markér</string>
 </resources>

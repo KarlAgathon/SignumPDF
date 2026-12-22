@@ -365,7 +365,6 @@
     <string name="signature_legal_note">La imagen de una firma manuscrita no es una firma digital con certificado: no verifica la identidad, no hace que el documento revele manipulaciones y no es una firma electrónica cualificada (eIDAS).</string>
     <string name="signature_saved">Firma guardada</string>
     <string name="signatures_locked">Las firmas están bloqueadas.</string>
-    <string name="smart_read_preparing">Preparando Smart Read… %1$d%%</string>
     <string name="speech_rate">Velocidad de voz: %1$s×</string>
     <string name="split">Dividir</string>
     <string name="split_done">%1$d de %2$d archivos guardados</string>
@@ -497,7 +496,6 @@
     <string name="sel_stop_reading">Dejar de leer</string>
     <string name="sel_colour">Color</string>
     <string name="sel_edit_hint_bar">Selecciona texto (mantén pulsado) para editarlo, copiarlo o marcarlo.</string>
-    <string name="sections">Secciones</string>
     <string name="expand_all">Desplegar todo</string>
     <string name="collapse_all">Contraer todo</string>
     <string name="ocr_here">Aquí no hay texto seleccionable (logotipo, imagen o texto trazado). ¿Reconocer esta página?</string>
@@ -2163,7 +2161,6 @@
     <string name="sr_tight">Estrecho</string>
     <string name="sr_medium">Medio</string>
     <string name="sr_wide">Amplio</string>
-    <string name="sr_tap_hint">Toca para el menú · vuelve a tocar para ocultarlo</string>
     <string name="b144_cover">Cubrir</string>
     <string name="b144_watermark">Marca de agua</string>
     <string name="b144_date">Fecha</string>
@@ -2494,4 +2491,15 @@
     <string name="d153_no_notes_how">Mantén el dedo sobre el texto y elige resaltar o nota.</string>
     <string name="d153_add_note">Añadir nota</string>
     <string name="d153_note_removed">Quitado</string>
+    <string name="d154_bar_back">Mostrar la barra de marcado</string>
+    <string name="d154_ready">Listo</string>
+    <string name="d154_preparing">Preparando para leer</string>
+    <string name="d154_left_s">quedan unos %1$d s</string>
+    <string name="d154_left_min">quedan unos %1$d min</string>
+    <string name="d154_contents">Contenido</string>
+    <string name="d154_hint">Toca los puntos para ver todas las opciones</string>
+    <string name="d154_not_found">No se encontró este lugar con seguridad en la página, así que no se marcó nada</string>
+    <string name="d154_goto">Ir a pág.</string>
+    <string name="d154_aloud">En voz alta</string>
+    <string name="d154_mark">Marcar</string>
 </resources>

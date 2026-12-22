@@ -177,8 +177,18 @@ private fun shareText153(ctx: android.content.Context, subject: String, text: St
 
 /** "My notes": grouped by page, with tabs for the kinds that exist; a tap jumps to the place in the document */
 @Composable
-internal fun NotesSheet153(st: WsState, onDismiss: () -> Unit) {
-    val s = st.s; val ctx = LocalContext.current
+internal fun NotesSheet153(st: WsState, onDismiss: () -> Unit) = NotesSheet154(st.s, onDismiss,
+    onAdd = {
+        // the next tap on the page places the note
+        st.selected = null; st.textSel = null; st.tool = Tool.NOTE
+        if (st.mode == io.github.karlagathon.signumpdf.ui.WsMode.VIEW) st.mode = io.github.karlagathon.signumpdf.ui.WsMode.ANNOTATE
+        App.toast(App.str(R.string.tap_to_place))
+    }, onPick = { n -> st.selected = null; st.annotSel = null; st.textSel = null; st.dialog = null; st.note153 = n })
+
+/** the same list for the document and for Smart Read (1.5.4) */
+@Composable
+internal fun NotesSheet154(s: io.github.karlagathon.signumpdf.data.DocumentSession, onDismiss: () -> Unit, onAdd: () -> Unit, onPick: (Note153) -> Unit) {
+    val ctx = LocalContext.current
     val revision = s.current
     var native by remember(revision) { mutableStateOf<List<Pair<Int, AnnotHit>>?>(null) }
     var under by remember(revision) { mutableStateOf<Map<Int, List<CharBox>>>(emptyMap()) }
@@ -215,12 +225,7 @@ internal fun NotesSheet153(st: WsState, onDismiss: () -> Unit) {
                 }
                 when {
                     all == null -> Text(stringResource(R.string.loading), color = Grey153, fontSize = 16.sp, modifier = Modifier.padding(vertical = 40.dp).align(Alignment.CenterHorizontally))
-                    all.isEmpty() -> Empty153(canAdd = s.info?.canAnnotate == true) {
-                        // the next tap on the page places the note
-                        onDismiss(); st.selected = null; st.textSel = null; st.tool = Tool.NOTE
-                        if (st.mode == io.github.karlagathon.signumpdf.ui.WsMode.VIEW) st.mode = io.github.karlagathon.signumpdf.ui.WsMode.ANNOTATE
-                        App.toast(App.str(R.string.tap_to_place))
-                    }
+                    all.isEmpty() -> Empty153(canAdd = s.info?.canAnnotate == true) { onDismiss(); onAdd() }
                     else -> {
                         if (searching) BasicTextField(query, { query = it }, Modifier.fillMaxWidth().padding(vertical = 8.dp).clip(RoundedCornerShape(14.dp)).background(Champagne.Card)
                             .border(1.dp, Champagne.Line, RoundedCornerShape(14.dp)).padding(horizontal = 14.dp, vertical = 14.dp).testTag("notes_query153"),
@@ -249,7 +254,7 @@ internal fun NotesSheet153(st: WsState, onDismiss: () -> Unit) {
                                 items(list.size) { i ->
                                     val n = list[i]
                                     NoteCard153(n, names.getValue(n.kind), n.date?.let { noteDate153(it, locale) }) {
-                                        if (s.current === revision) { st.selected = null; st.annotSel = null; st.textSel = null; st.dialog = null; st.note153 = n }
+                                        if (s.current === revision) onPick(n)
                                     }
                                 }
                             }

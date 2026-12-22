@@ -106,9 +106,4 @@ class Release153Test {
         assertFalse(src("ui/scan/ScanScreen.kt").contains("pagesSheet"))
         assertFalse(src("ui/workspace/Bar144.kt").contains("canEdit"))
     }
-
-    @Test fun version() {
-        val g = listOf(File("build.gradle.kts"), File("app/build.gradle.kts")).first { it.exists() && it.readText().contains("versionCode") }.readText()
-        assertTrue(g.contains("versionCode = 140")); assertTrue(g.contains("versionName = \"1.5.3\""))
-    }
 }

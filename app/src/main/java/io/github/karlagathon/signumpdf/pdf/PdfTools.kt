@@ -1226,7 +1226,8 @@ object PdfTools {
                 RectF2(pts.minOf { it[0] }, pts.minOf { it[1] }, pts.maxOf { it[0] }, pts.maxOf { it[1] })
             }
             AnnotHit(i, RectF2(minOf(c1[0], c2[0]), minOf(c1[1], c2[1]), maxOf(c1[0], c2[0]), maxOf(c1[1], c2[1])), st, a.contents.orEmpty(), lines,
-                PdfDate153.parse(runCatching { a.modifiedDate }.getOrNull() ?: a.cosObject.getString(COSName.getPDFName("CreationDate"))))
+                PdfDate153.parse(runCatching { a.modifiedDate }.getOrNull() ?: a.cosObject.getString(COSName.getPDFName("CreationDate"))),
+                runCatching { a.color?.toRGB()?.let { it or 0xFF000000.toInt() } }.getOrNull())
         }
     }
 

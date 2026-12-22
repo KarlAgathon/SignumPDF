@@ -365,7 +365,6 @@
     <string name="signature_legal_note">Käsinkirjoitetun allekirjoituksen kuva ei ole varmenteeseen perustuva digitaalinen allekirjoitus: se ei varmista henkilöllisyyttä, ei paljasta asiakirjan peukalointia eikä ole hyväksytty sähköinen allekirjoitus (eIDAS).</string>
     <string name="signature_saved">Allekirjoitus tallennettu</string>
     <string name="signatures_locked">Allekirjoitukset on lukittu.</string>
-    <string name="smart_read_preparing">Valmistellaan Smart Readia… %1$d%%</string>
     <string name="speech_rate">Puhenopeus: %1$s×</string>
     <string name="split">Jaa osiin</string>
     <string name="split_done">%1$d/%2$d tiedostoa tallennettu</string>
@@ -497,7 +496,6 @@
     <string name="sel_stop_reading">Lopeta lukeminen</string>
     <string name="sel_colour">Väri</string>
     <string name="sel_edit_hint_bar">Valitse teksti (pitkä painallus) muokataksesi, kopioidaksesi tai merkitäksesi sen.</string>
-    <string name="sections">Osiot</string>
     <string name="expand_all">Laajenna kaikki</string>
     <string name="collapse_all">Tiivistä kaikki</string>
     <string name="ocr_here">Tässä ei ole valittavaa tekstiä (logo, kuva tai ääriviivateksti). Tunnistetaanko tämä sivu?</string>
@@ -2163,7 +2161,6 @@
     <string name="sr_tight">Tiivis</string>
     <string name="sr_medium">Keskitaso</string>
     <string name="sr_wide">Väljä</string>
-    <string name="sr_tap_hint">Napauta valikkoa varten · uudelleen piilottaaksesi</string>
     <string name="b144_cover">Peitä</string>
     <string name="b144_watermark">Vesileima</string>
     <string name="b144_date">Päivämäärä</string>
@@ -2492,4 +2489,15 @@
     <string name="d153_no_notes_how">Pidä sormea tekstin päällä ja valitse korostus tai muistiinpano.</string>
     <string name="d153_add_note">Lisää muistiinpano</string>
     <string name="d153_note_removed">Poistettu</string>
+    <string name="d154_bar_back">Näytä merkintäpalkki</string>
+    <string name="d154_ready">Valmis</string>
+    <string name="d154_preparing">Valmistellaan luettavaksi</string>
+    <string name="d154_left_s">noin %1$d s jäljellä</string>
+    <string name="d154_left_min">noin %1$d min jäljellä</string>
+    <string name="d154_contents">Sisältö</string>
+    <string name="d154_hint">Napauta pisteitä nähdäksesi kaikki valinnat</string>
+    <string name="d154_not_found">Kohtaa ei löytynyt sivulta varmasti, joten mitään ei merkitty</string>
+    <string name="d154_goto">Siirry sivulle</string>
+    <string name="d154_aloud">Ääneen</string>
+    <string name="d154_mark">Merkitse</string>
 </resources>

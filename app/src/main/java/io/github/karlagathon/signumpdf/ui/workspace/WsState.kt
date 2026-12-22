@@ -328,13 +328,18 @@ class WsState(val s: DocumentSession, initialMode: WsMode) {
     var want153 by mutableStateOf<String?>(null)
     /** the note picked in My notes: circled on the page, with its small panel */
     var note153 by mutableStateOf<Note153?>(null)
+    /** 1.5.4: the marking bar is open while reading, and the tool that stays switched on */
+    var marking154 by mutableStateOf(false)
+    var markTool154 by mutableStateOf<io.github.karlagathon.signumpdf.ui.components.MarkTool154?>(null)
+    val markBar154 = io.github.karlagathon.signumpdf.ui.components.MarkBarState154()
+
     /** the first tab of the order / on-off sheet (0 main, 1 Edit, 2 Insert) */
     var orderTab153 by mutableIntStateOf(0)
 
     /** never greyed: a document that may not be changed says why */
     fun startEditing153(): Boolean {
         if (s.info?.canModify != true) { dialog = Dlg.Restricted; return false }
-        closeMenus144(); dock144 = null; sub153 = null; note153 = null
+        closeMenus144(); dock144 = null; sub153 = null; note153 = null; marking154 = false; markTool154 = null
         tool = Tool.SELECT; mode = WsMode.EDIT; editing153 = true
         return true
     }

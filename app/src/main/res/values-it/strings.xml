@@ -365,7 +365,6 @@
     <string name="signature_legal_note">L\'immagine di una firma autografa non è una firma digitale con certificato: non verifica l\'identità, non rende evidente la manomissione del documento e non è una firma elettronica qualificata (eIDAS).</string>
     <string name="signature_saved">Firma salvata</string>
     <string name="signatures_locked">Le firme sono bloccate.</string>
-    <string name="smart_read_preparing">Preparazione di Smart Read… %1$d%%</string>
     <string name="speech_rate">Velocità di lettura: %1$s×</string>
     <string name="split">Dividi</string>
     <string name="split_done">%1$d di %2$d file salvati</string>
@@ -497,7 +496,6 @@
     <string name="sel_stop_reading">Interrompi lettura</string>
     <string name="sel_colour">Colore</string>
     <string name="sel_edit_hint_bar">Seleziona il testo (tieni premuto) per modificarlo, copiarlo o contrassegnarlo.</string>
-    <string name="sections">Sezioni</string>
     <string name="expand_all">Espandi tutto</string>
     <string name="collapse_all">Comprimi tutto</string>
     <string name="ocr_here">Nessun testo selezionabile qui (logo, immagine o testo vettorializzato). Riconoscere questa pagina?</string>
@@ -2163,7 +2161,6 @@
     <string name="sr_tight">Stretto</string>
     <string name="sr_medium">Medio</string>
     <string name="sr_wide">Ampio</string>
-    <string name="sr_tap_hint">Tocca per il menu · tocca di nuovo per nasconderlo</string>
     <string name="b144_cover">Copri</string>
     <string name="b144_watermark">Filigrana</string>
     <string name="b144_date">Data</string>
@@ -2494,4 +2491,15 @@
     <string name="d153_no_notes_how">Tieni il dito sul testo e scegli evidenzia o nota.</string>
     <string name="d153_add_note">Aggiungi nota</string>
     <string name="d153_note_removed">Rimosso</string>
+    <string name="d154_bar_back">Mostra la barra per evidenziare</string>
+    <string name="d154_ready">Pronto</string>
+    <string name="d154_preparing">Preparazione alla lettura</string>
+    <string name="d154_left_s">ancora circa %1$d s</string>
+    <string name="d154_left_min">ancora circa %1$d min</string>
+    <string name="d154_contents">Indice</string>
+    <string name="d154_hint">Tocca i puntini per tutte le opzioni</string>
+    <string name="d154_not_found">Questo punto non è stato trovato con certezza nella pagina, quindi non è stato segnato nulla</string>
+    <string name="d154_goto">Vai a pag.</string>
+    <string name="d154_aloud">Ad alta voce</string>
+    <string name="d154_mark">Segna</string>
 </resources>

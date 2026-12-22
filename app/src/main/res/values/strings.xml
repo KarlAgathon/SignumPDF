@@ -366,7 +366,6 @@
     <string name="signature_legal_note">An image of a handwritten signature is not a certificate-based digital signature: it does not verify identity, does not make the document tamper-evident and is not a qualified electronic signature (eIDAS).</string>
     <string name="signature_saved">Signature saved</string>
     <string name="signatures_locked">Signatures are locked.</string>
-    <string name="smart_read_preparing">Preparing Smart Read… %1$d%%</string>
     <string name="speech_rate">Speech rate: %1$s×</string>
     <string name="split">Split</string>
     <string name="split_done">%1$d of %2$d files saved</string>
@@ -498,7 +497,6 @@
     <string name="sel_stop_reading">Stop reading</string>
     <string name="sel_colour">Colour</string>
     <string name="sel_edit_hint_bar">Select text (long-press) to edit, copy or mark it.</string>
-    <string name="sections">Sections</string>
     <string name="expand_all">Expand all</string>
     <string name="collapse_all">Collapse all</string>
     <string name="ocr_here">No selectable text here (logo, picture or outlined text). Recognise this page?</string>
@@ -2164,7 +2162,6 @@
     <string name="sr_tight">Tight</string>
     <string name="sr_medium">Medium</string>
     <string name="sr_wide">Wide</string>
-    <string name="sr_tap_hint">Tap for the menu · tap again to hide it</string>
     <string name="b144_cover">Cover</string>
     <string name="b144_watermark">Watermark</string>
     <string name="b144_date">Date</string>
@@ -2493,4 +2490,15 @@
     <string name="d153_no_notes_how">Hold your finger on the text and choose Highlight or Note.</string>
     <string name="d153_add_note">Add a note</string>
     <string name="d153_note_removed">Removed</string>
+    <string name="d154_bar_back">Show the marking bar</string>
+    <string name="d154_ready">Ready</string>
+    <string name="d154_preparing">Preparing for reading</string>
+    <string name="d154_left_s">about %1$d s left</string>
+    <string name="d154_left_min">about %1$d min left</string>
+    <string name="d154_contents">Contents</string>
+    <string name="d154_hint">Tap the dots for all options</string>
+    <string name="d154_not_found">This place was not found on the page for sure, so nothing was marked</string>
+    <string name="d154_goto">Go to page</string>
+    <string name="d154_aloud">Aloud</string>
+    <string name="d154_mark">Mark</string>
 </resources>

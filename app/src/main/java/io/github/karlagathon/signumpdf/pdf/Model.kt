@@ -50,7 +50,7 @@ enum class OverlayKind { TEXT, IMAGE, SIGNATURE, RECT, ELLIPSE, LINE, ARROW, TRI
 /** An annotation that already exists in the PDF (old signature stamp, ink, shape, comment...), in display space. */
 data class AnnotHit(val index: Int, val bounds: RectF2, val subtype: String, val contents: String = "",
     /** 1.5.3: one rectangle per marked line (highlight, underline …), and the date when the PDF has one */
-    val lines: List<RectF2> = emptyList(), val date: Long? = null)
+    val lines: List<RectF2> = emptyList(), val date: Long? = null, val argb: Int? = null)
 
 /**
  * An object placed by the user that is not yet written into the PDF content. Lives in the draft (undoable,

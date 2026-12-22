@@ -365,7 +365,6 @@
     <string name="signature_legal_note">L\'image d\'une signature manuscrite n\'est pas une signature numérique par certificat : elle ne vérifie pas l\'identité, ne rend pas le document infalsifiable et n\'est pas une signature électronique qualifiée (eIDAS).</string>
     <string name="signature_saved">Signature enregistrée</string>
     <string name="signatures_locked">Les signatures sont verrouillées.</string>
-    <string name="smart_read_preparing">Préparation de Smart Read… %1$d%%</string>
     <string name="speech_rate">Vitesse de lecture : %1$s×</string>
     <string name="split">Diviser</string>
     <string name="split_done">%1$d fichiers sur %2$d enregistrés</string>
@@ -497,7 +496,6 @@
     <string name="sel_stop_reading">Arrêter la lecture</string>
     <string name="sel_colour">Couleur</string>
     <string name="sel_edit_hint_bar">Sélectionnez du texte (appui long) pour le modifier, le copier ou le marquer.</string>
-    <string name="sections">Sections</string>
     <string name="expand_all">Tout développer</string>
     <string name="collapse_all">Tout réduire</string>
     <string name="ocr_here">Pas de texte sélectionnable ici (logo, image ou texte vectorisé). Reconnaître cette page ?</string>
@@ -2163,7 +2161,6 @@
     <string name="sr_tight">Serré</string>
     <string name="sr_medium">Moyen</string>
     <string name="sr_wide">Large</string>
-    <string name="sr_tap_hint">Touchez pour le menu · touchez encore pour le masquer</string>
     <string name="b144_cover">Masquer</string>
     <string name="b144_watermark">Filigrane</string>
     <string name="b144_date">Date</string>
@@ -2494,4 +2491,15 @@
     <string name="d153_no_notes_how">Gardez le doigt sur le texte et choisissez surligner ou note.</string>
     <string name="d153_add_note">Ajouter une note</string>
     <string name="d153_note_removed">Retiré</string>
+    <string name="d154_bar_back">Afficher la barre d’annotation</string>
+    <string name="d154_ready">Prêt</string>
+    <string name="d154_preparing">Préparation pour la lecture</string>
+    <string name="d154_left_s">encore environ %1$d s</string>
+    <string name="d154_left_min">encore environ %1$d min</string>
+    <string name="d154_contents">Sommaire</string>
+    <string name="d154_hint">Touchez les points pour toutes les options</string>
+    <string name="d154_not_found">Cet endroit n’a pas été trouvé avec certitude sur la page, rien n’a donc été marqué</string>
+    <string name="d154_goto">Aller à la p.</string>
+    <string name="d154_aloud">À voix haute</string>
+    <string name="d154_mark">Annoter</string>
 </resources>

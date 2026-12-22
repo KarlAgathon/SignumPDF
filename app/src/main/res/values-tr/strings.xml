@@ -365,7 +365,6 @@
     <string name="signature_legal_note">El yazısı imzanın görüntüsü sertifika tabanlı bir dijital imza değildir: kimliği doğrulamaz, belgeyi değişikliğe karşı korumaz ve nitelikli elektronik imza (eIDAS) değildir.</string>
     <string name="signature_saved">İmza kaydedildi</string>
     <string name="signatures_locked">İmzalar kilitli.</string>
-    <string name="smart_read_preparing">Smart Read hazırlanıyor… %%%1$d</string>
     <string name="speech_rate">Konuşma hızı: %1$s×</string>
     <string name="split">Böl</string>
     <string name="split_done">%1$d / %2$d dosya kaydedildi</string>
@@ -497,7 +496,6 @@
     <string name="sel_stop_reading">Okumayı durdur</string>
     <string name="sel_colour">Renk</string>
     <string name="sel_edit_hint_bar">Düzenlemek, kopyalamak veya işaretlemek için metni seçin (uzun basın).</string>
-    <string name="sections">Bölümler</string>
     <string name="expand_all">Tümünü genişlet</string>
     <string name="collapse_all">Tümünü daralt</string>
     <string name="ocr_here">Burada seçilebilir metin yok (logo, resim veya anahat metin). Bu sayfa tanınsın mı?</string>
@@ -2163,7 +2161,6 @@
     <string name="sr_tight">Dar</string>
     <string name="sr_medium">Orta</string>
     <string name="sr_wide">Geniş</string>
-    <string name="sr_tap_hint">Menü için dokunun · gizlemek için yine dokunun</string>
     <string name="b144_cover">Ört</string>
     <string name="b144_watermark">Filigran</string>
     <string name="b144_date">Tarih</string>
@@ -2492,4 +2489,15 @@
     <string name="d153_no_notes_how">Parmağını metnin üzerinde tut, vurgulamayı veya notu seç.</string>
     <string name="d153_add_note">Not ekle</string>
     <string name="d153_note_removed">Kaldırıldı</string>
+    <string name="d154_bar_back">İşaretleme çubuğunu göster</string>
+    <string name="d154_ready">Hazır</string>
+    <string name="d154_preparing">Okuma için hazırlanıyor</string>
+    <string name="d154_left_s">yaklaşık %1$d sn kaldı</string>
+    <string name="d154_left_min">yaklaşık %1$d dk kaldı</string>
+    <string name="d154_contents">İçindekiler</string>
+    <string name="d154_hint">Tüm seçenekler için noktalara dokun</string>
+    <string name="d154_not_found">Bu yer sayfada kesin olarak bulunamadı, bu yüzden hiçbir şey işaretlenmedi</string>
+    <string name="d154_goto">Sayfaya git</string>
+    <string name="d154_aloud">Sesli oku</string>
+    <string name="d154_mark">İşaretle</string>
 </resources>

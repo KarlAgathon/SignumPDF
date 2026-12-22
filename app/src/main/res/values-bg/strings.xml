@@ -365,7 +365,6 @@
     <string name="signature_legal_note">Изображението на саморъчен подпис не е цифров подпис, базиран на сертификат: не потвърждава самоличността, не прави документа защитен от промени и не е квалифициран електронен подпис (eIDAS).</string>
     <string name="signature_saved">Подписът е запазен</string>
     <string name="signatures_locked">Подписите са заключени.</string>
-    <string name="smart_read_preparing">Подготовка на Smart Read… %1$d%%</string>
     <string name="speech_rate">Скорост на говора: %1$s×</string>
     <string name="split">Разделяне</string>
     <string name="split_done">Запазени файлове: %1$d от %2$d</string>
@@ -497,7 +496,6 @@
     <string name="sel_stop_reading">Спиране на четенето</string>
     <string name="sel_colour">Цвят</string>
     <string name="sel_edit_hint_bar">Изберете текст (задръжте), за да го редактирате, копирате или маркирате.</string>
-    <string name="sections">Раздели</string>
     <string name="expand_all">Разгъване на всички</string>
     <string name="collapse_all">Свиване на всички</string>
     <string name="ocr_here">Тук няма текст за избиране (лого, картина или текст в криви). Да се разпознае ли тази страница?</string>
@@ -2163,7 +2161,6 @@
     <string name="sr_tight">Сбит</string>
     <string name="sr_medium">Среден</string>
     <string name="sr_wide">Широк</string>
-    <string name="sr_tap_hint">Докоснете за менюто · отново, за да се скрие</string>
     <string name="b144_cover">Покриване</string>
     <string name="b144_watermark">Воден знак</string>
     <string name="b144_date">Дата</string>
@@ -2492,4 +2489,15 @@
     <string name="d153_no_notes_how">Задръж пръст върху текста и избери маркиране или бележка.</string>
     <string name="d153_add_note">Добави бележка</string>
     <string name="d153_note_removed">Премахнато</string>
+    <string name="d154_bar_back">Покажи лентата за маркиране</string>
+    <string name="d154_ready">Готово</string>
+    <string name="d154_preparing">Подготвя се за четене</string>
+    <string name="d154_left_s">остават около %1$d с</string>
+    <string name="d154_left_min">остават около %1$d мин</string>
+    <string name="d154_contents">Съдържание</string>
+    <string name="d154_hint">Докосни точките за всички опции</string>
+    <string name="d154_not_found">Това място не е намерено със сигурност на страницата, затова нищо не е маркирано</string>
+    <string name="d154_goto">Към стр.</string>
+    <string name="d154_aloud">На глас</string>
+    <string name="d154_mark">Маркирай</string>
 </resources>

@@ -147,7 +147,10 @@ object Reflow {
     private fun placeImages(blocks: List<ReadBlock>, imgs: List<Img>, pageW: Float, page: Int): List<ReadBlock> {
         if (imgs.isEmpty()) return blocks
         val res = ArrayList(blocks)
-        for (im in imgs.sortedByDescending { it.y0 }) {
+        // 1.5.4: thin leftovers (rules, pieces of frames) are not shown as pictures; slices of one picture stay
+        val real = imgs.filter { a -> !Match154.sliver(a.w, a.h, imgs.any { b -> b !== a && b.x0 < a.x0 + a.w && a.x0 < b.x0 + b.w &&
+            (kotlin.math.abs(b.y0 + b.h - a.y0) < 2f || kotlin.math.abs(a.y0 + a.h - b.y0) < 2f) }) }
+        for (im in real.sortedByDescending { it.y0 }) {
             val b = ReadBlock(BlockType.IMAGE, "", page, y = im.y0, image = im.file,
                 widthFrac = (im.w / pageW).coerceIn(0.05f, 1f), aspect = (im.w / im.h).coerceIn(0.05f, 20f))
             val at = res.indexOfFirst { it.type != BlockType.IMAGE && it.y > im.y0 + 2f }

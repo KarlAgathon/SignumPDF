@@ -365,7 +365,6 @@
     <string name="signature_legal_note">Obraz odręcznego podpisu nie jest podpisem cyfrowym opartym na certyfikacie: nie potwierdza tożsamości, nie zabezpiecza dokumentu przed zmianami i nie jest kwalifikowanym podpisem elektronicznym (eIDAS).</string>
     <string name="signature_saved">Podpis zapisany</string>
     <string name="signatures_locked">Podpisy są zablokowane.</string>
-    <string name="smart_read_preparing">Przygotowywanie Smart Read… %1$d%%</string>
     <string name="speech_rate">Tempo mowy: %1$s×</string>
     <string name="split">Podziel</string>
     <string name="split_done">Zapisano plików: %1$d z %2$d</string>
@@ -497,7 +496,6 @@
     <string name="sel_stop_reading">Zatrzymaj czytanie</string>
     <string name="sel_colour">Kolor</string>
     <string name="sel_edit_hint_bar">Zaznacz tekst (przytrzymaj), aby go edytować, kopiować lub oznaczyć.</string>
-    <string name="sections">Sekcje</string>
     <string name="expand_all">Rozwiń wszystko</string>
     <string name="collapse_all">Zwiń wszystko</string>
     <string name="ocr_here">Brak tekstu do zaznaczenia (logo, obraz lub tekst w krzywych). Rozpoznać tę stronę?</string>
@@ -2163,7 +2161,6 @@
     <string name="sr_tight">Ciasny</string>
     <string name="sr_medium">Średni</string>
     <string name="sr_wide">Szeroki</string>
-    <string name="sr_tap_hint">Dotknij, by zobaczyć menu · ponownie, by ukryć</string>
     <string name="b144_cover">Wymaż</string>
     <string name="b144_watermark">Znak wodny</string>
     <string name="b144_date">Data</string>
@@ -2496,4 +2493,15 @@
     <string name="d153_no_notes_how">Przytrzymaj palec na tekście i wybierz wyróżnienie lub notatkę.</string>
     <string name="d153_add_note">Dodaj notatkę</string>
     <string name="d153_note_removed">Usunięto</string>
+    <string name="d154_bar_back">Pokaż pasek zaznaczania</string>
+    <string name="d154_ready">Gotowe</string>
+    <string name="d154_preparing">Przygotowuję do czytania</string>
+    <string name="d154_left_s">jeszcze około %1$d s</string>
+    <string name="d154_left_min">jeszcze około %1$d min</string>
+    <string name="d154_contents">Spis treści</string>
+    <string name="d154_hint">Dotknij kropek, aby zobaczyć wszystkie opcje</string>
+    <string name="d154_not_found">Nie znaleziono na pewno tego miejsca na stronie, więc nic nie zaznaczono</string>
+    <string name="d154_goto">Idź do str.</string>
+    <string name="d154_aloud">Na głos</string>
+    <string name="d154_mark">Zaznacz</string>
 </resources>

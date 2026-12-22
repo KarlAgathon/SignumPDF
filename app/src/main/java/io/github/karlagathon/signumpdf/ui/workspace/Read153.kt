@@ -31,7 +31,6 @@ import androidx.compose.material.icons.automirrored.outlined.RotateRight
 import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.ArrowDownward
 import androidx.compose.material.icons.outlined.ArrowUpward
-import androidx.compose.material.icons.outlined.BorderColor
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.ContentCopy
 import androidx.compose.material.icons.outlined.Delete
@@ -67,12 +66,14 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.github.karlagathon.signumpdf.R
-import io.github.karlagathon.signumpdf.pdf.MarkupType
 import io.github.karlagathon.signumpdf.pdf.Overlay
 import io.github.karlagathon.signumpdf.pdf.OverlayKind
 import io.github.karlagathon.signumpdf.pdf.RectF2
 import io.github.karlagathon.signumpdf.ui.components.AdaptiveLabel
 import io.github.karlagathon.signumpdf.ui.components.Icons153
+import io.github.karlagathon.signumpdf.ui.components.MarkBar154
+import io.github.karlagathon.signumpdf.ui.components.MarkExtra154
+import io.github.karlagathon.signumpdf.ui.components.MarkTool154
 import io.github.karlagathon.signumpdf.ui.theme.Champagne
 import io.github.karlagathon.signumpdf.ui.theme.champagne
 
@@ -158,21 +159,25 @@ internal fun ToolStrip153(items: List<Item144>, modifier: Modifier = Modifier, o
     }
 }
 
-/** marked text while reading: what a reader needs, everything else waits under More */
+/** 1.5.4: the floating marking bar while reading; Copy, Edit and More only while text is chosen */
 @Composable
-internal fun BoxScope.ReadSelection153(st: WsState, actions: DocActions, onEdit: () -> Unit, onMore: () -> Unit) {
-    val ts = st.textSel ?: return
-    if (st.selDragging || st.dialog != null) return
+internal fun BoxScope.MarkLayer154(st: WsState, actions: DocActions, onEdit: () -> Unit, onMore: () -> Unit) {
     val s = st.s
-    val items = listOfNotNull(
-        if (s.info?.canAnnotate == true) Item144("mark", Icons.Outlined.BorderColor, stringResource(R.string.highlight)) { actions.markSelection(ts, MarkupType.HIGHLIGHT, null) } else null,
-        if (s.info?.canAnnotate == true) Item144("note", Icons153.Note, stringResource(R.string.note)) { st.dialog = Dlg.Comment(ts) } else null,
-        if (s.info?.canCopy == true) Item144("copy", Icons.Outlined.ContentCopy, stringResource(R.string.sel_copy_short)) { actions.copySelection(ts) } else null,
-        if (s.info?.canModify == true) Item144("edit", Icons153.Pen, stringResource(R.string.document_edit), onClick = onEdit) else null,
-        Item144("more", Icons.Outlined.MoreHoriz, stringResource(R.string.more), onClick = onMore),
-    )
-    Box(Modifier.align(Alignment.BottomCenter).padding(10.dp).widthIn(max = 560.dp).clip(RoundedCornerShape(20.dp)).background(Color(0xFF101012))
-        .border(1.dp, Color(0xFF4A4334), RoundedCornerShape(20.dp)).testTag("read_selection153")) { ToolStrip153(items) }
+    val ts = st.textSel
+    if (ts != null && st.selDragging) return
+    val may = s.info?.canAnnotate == true
+    val copy = stringResource(R.string.sel_copy_short); val edit = stringResource(R.string.document_edit); val more = stringResource(R.string.more)
+    val extras = if (ts == null) emptyList() else listOfNotNull(
+        if (s.info?.canCopy == true) MarkExtra154("copy", Icons.Outlined.ContentCopy, copy) { actions.copySelection(ts) } else null,
+        if (s.info?.canModify == true) MarkExtra154("edit", Icons153.Pen, edit, onEdit) else null,
+        MarkExtra154("more", Icons.Outlined.MoreHoriz, more, onMore))
+    MarkBar154(st.markBar154, st.markTool154, extras) { t ->
+        when {
+            !may -> st.dialog = Dlg.Restricted
+            ts != null -> { st.markTool154 = t; if (t == MarkTool154.NOTE) st.dialog = Dlg.Comment(ts) else actions.markSelection(ts, t.type, null) }
+            else -> st.markTool154 = if (st.markTool154 == t) null else t
+        }
+    }
 }
 
 /** "Tap what you want to change" */

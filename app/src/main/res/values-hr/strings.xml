@@ -365,7 +365,6 @@
     <string name="signature_legal_note">Slika vlastoručnog potpisa nije digitalni potpis temeljen na certifikatu: ne potvrđuje identitet, ne omogućuje otkrivanje naknadnih izmjena dokumenta i nije kvalificirani elektronički potpis (eIDAS).</string>
     <string name="signature_saved">Potpis spremljen</string>
     <string name="signatures_locked">Potpisi su zaključani.</string>
-    <string name="smart_read_preparing">Pripremam pametno čitanje...%1$d%%</string>
     <string name="speech_rate">Brzina govora: %1$s×</string>
     <string name="split">Podijeli</string>
     <string name="split_done">%1$d od %2$d datoteka snimljenih</string>
@@ -497,7 +496,6 @@
     <string name="sel_stop_reading">Zaustavi čitanje</string>
     <string name="sel_colour">Boja</string>
     <string name="sel_edit_hint_bar">Odaberite tekst (dugi tlak) za uređivanje, kopiranje ili označivanje.</string>
-    <string name="sections">Odjeljke</string>
     <string name="expand_all">Proširi sve</string>
     <string name="collapse_all">Sažmi sve</string>
     <string name="ocr_here">Ovdje nema teksta koji se može odabrati (logotip, slika ili tekst pretvoren u obrise). Prepoznati tekst na ovoj stranici?</string>
@@ -2163,7 +2161,6 @@
     <string name="sr_tight">Uzak</string>
     <string name="sr_medium">Srednji</string>
     <string name="sr_wide">Širok</string>
-    <string name="sr_tap_hint">Dodirni za izbornik · ponovni dodir ga skriva</string>
     <string name="b144_cover">Prekrij</string>
     <string name="b144_watermark">Žig</string>
     <string name="b144_date">Datum</string>
@@ -2494,4 +2491,15 @@
     <string name="d153_no_notes_how">Drži prst na tekstu i odaberi Istakni ili Bilješka.</string>
     <string name="d153_add_note">Dodaj bilješku</string>
     <string name="d153_note_removed">Uklonjeno</string>
+    <string name="d154_bar_back">Prikaži traku za označavanje</string>
+    <string name="d154_ready">Spremno</string>
+    <string name="d154_preparing">Pripremam za čitanje</string>
+    <string name="d154_left_s">još oko %1$d s</string>
+    <string name="d154_left_min">još oko %1$d min</string>
+    <string name="d154_contents">Sadržaj</string>
+    <string name="d154_hint">Dodirni točkice za sve mogućnosti</string>
+    <string name="d154_not_found">Ovo mjesto nije sigurno pronađeno na stranici pa ništa nije označeno</string>
+    <string name="d154_goto">Idi na str.</string>
+    <string name="d154_aloud">Naglas</string>
+    <string name="d154_mark">Označi</string>
 </resources>

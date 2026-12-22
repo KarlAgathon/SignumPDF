@@ -164,6 +164,8 @@ fun PageView(
     placingNewText: Boolean = false,
     selectEnabled: Boolean = true,
     dragSelect: Boolean = false,
+    /** 1.5.4: a marking tool is on — a finger drawn along a line marks it, up and down still scrolls */
+    markDrag: Boolean = false,
     selMenu: (@Composable () -> Unit)? = null,
     fieldEdit: FieldEdit? = null,
     /** Edit Form: every widget of this page outlined; the selected one can be moved and resized */
@@ -237,6 +239,31 @@ fun PageView(
                     } while (ch.pressed)
                     loupe = androidx.compose.ui.geometry.Offset.Unspecified
                     cbState.value.onSelEnd()
+                }
+            }
+            .pointerInput(index, markDrag, scan) {
+                if (markDrag) awaitEachGesture {
+                    val down = awaitFirstDown(requireUnconsumed = false)
+                    var marking = false
+                    while (true) {
+                        val ev = awaitPointerEvent()
+                        if (ev.changes.count { it.pressed } > 1) break
+                        val ch = ev.changes.firstOrNull { it.id == down.id } ?: break
+                        if (!ch.pressed) break
+                        if (!marking) {
+                            if (ch.isConsumed) break
+                            val d = ch.position - down.position
+                            if (d.getDistance() <= viewConfiguration.touchSlop) continue
+                            val x0 = down.position.x / sNow.value; val y0 = down.position.y / sNow.value
+                            if (kotlin.math.abs(d.x) <= kotlin.math.abs(d.y) || scan?.chars?.any { it.box.contains(x0, y0, 6f) } != true) break
+                            marking = true
+                            cbState.value.onSelStart(index, x0, y0)
+                        }
+                        ch.consume(); loupe = ch.position
+                        cbState.value.onSelMove(index, ch.position.x / sNow.value, ch.position.y / sNow.value)
+                    }
+                    loupe = androidx.compose.ui.geometry.Offset.Unspecified
+                    if (marking) cbState.value.onSelEnd()
                 }
             }
             .pointerInput(index, inkMode, selectEnabled) {

@@ -365,7 +365,6 @@
     <string name="signature_legal_note">Slika lastnoročnega podpisa ni digitalni podpis na podlagi potrdila: ne potrjuje identitete, ne razkrije posegov v dokument in ni kvalificiran elektronski podpis (eIDAS).</string>
     <string name="signature_saved">Podpis shranjen</string>
     <string name="signatures_locked">Podpisi so zaklenjeni.</string>
-    <string name="smart_read_preparing">Pripravljanje Smart Read … %1$d%%</string>
     <string name="speech_rate">Hitrost govora: %1$s×</string>
     <string name="split">Razdeli</string>
     <string name="split_done">Shranjenih datotek: %1$d od %2$d</string>
@@ -497,7 +496,6 @@
     <string name="sel_stop_reading">Ustavi branje</string>
     <string name="sel_colour">Barva</string>
     <string name="sel_edit_hint_bar">Izberite besedilo (pridržite), da ga uredite, kopirate ali označite.</string>
-    <string name="sections">Razdelki</string>
     <string name="expand_all">Razširi vse</string>
     <string name="collapse_all">Strni vse</string>
     <string name="ocr_here">Tukaj ni izbirljivega besedila (logotip, slika ali besedilo v obrisih). Prepoznam to stran?</string>
@@ -2163,7 +2161,6 @@
     <string name="sr_tight">Ozek</string>
     <string name="sr_medium">Srednji</string>
     <string name="sr_wide">Širok</string>
-    <string name="sr_tap_hint">Tapnite za meni · znova, da ga skrijete</string>
     <string name="b144_cover">Prekrij</string>
     <string name="b144_watermark">Vodni žig</string>
     <string name="b144_date">Datum</string>
@@ -2496,4 +2493,15 @@
     <string name="d153_no_notes_how">Pridrži prst na besedilu in izberi označevanje ali zapisek.</string>
     <string name="d153_add_note">Dodaj zapisek</string>
     <string name="d153_note_removed">Odstranjeno</string>
+    <string name="d154_bar_back">Pokaži vrstico za označevanje</string>
+    <string name="d154_ready">Pripravljeno</string>
+    <string name="d154_preparing">Pripravljam za branje</string>
+    <string name="d154_left_s">še približno %1$d s</string>
+    <string name="d154_left_min">še približno %1$d min</string>
+    <string name="d154_contents">Vsebina</string>
+    <string name="d154_hint">Dotakni se pik za vse možnosti</string>
+    <string name="d154_not_found">To mesto na strani ni bilo zanesljivo najdeno, zato ni nič označeno</string>
+    <string name="d154_goto">Pojdi na str.</string>
+    <string name="d154_aloud">Na glas</string>
+    <string name="d154_mark">Označi</string>
 </resources>

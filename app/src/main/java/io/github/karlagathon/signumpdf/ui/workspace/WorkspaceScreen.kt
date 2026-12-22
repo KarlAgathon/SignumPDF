@@ -269,6 +269,19 @@ fun WorkspaceScreen(scr: Screen.Workspace, st: WsState) {
     var dots153 by rememberSaveable(s.id) { mutableStateOf(true) }
     var fan153 by remember(s.id) { mutableStateOf(false) }
     var bars153 by rememberSaveable(s.id) { mutableStateOf(false) }
+    // the marking bar goes along with the text
+    LaunchedEffect(listState, st.marking154) {
+        if (!st.marking154) return@LaunchedEffect
+        var index = listState.firstVisibleItemIndex; var off = listState.firstVisibleItemScrollOffset
+        val sizes = HashMap<Int, Int>()
+        snapshotFlow { listState.firstVisibleItemIndex to listState.firstVisibleItemScrollOffset }.collect { (i, o) ->
+            listState.layoutInfo.visibleItemsInfo.forEach { sizes[it.index] = it.size + listState.layoutInfo.mainAxisItemSpacing }
+            // over to another page: the height of the page that was passed counts too
+            val size = sizes[minOf(i, index)] ?: listState.layoutInfo.viewportSize.height
+            val d = when { i == index -> o - off; i > index -> o - off + size; else -> o - off - size }
+            st.markBar154.follow(-d.toFloat()); index = i; off = o
+        }
+    }
     fun cleanPage153() { fullScreen = true; dots153 = true; fan153 = false; bars153 = false }
     val readerIdle = st.mode != WsMode.REDACT && st.tool == Tool.SELECT && !showEditingTools && !st.editing153 &&
         st.textSel == null && st.inlineEdit == null && !st.placingText && st.pendingPlace == null &&
@@ -648,6 +661,7 @@ fun WorkspaceScreen(scr: Screen.Workspace, st: WsState) {
             StartAction.EXPORT -> st.dialog = Dlg.Export
             StartAction.SAVE_FORMAT -> st.dialog = Dlg.SaveFormat
             StartAction.TRANSLATE -> App.launchBusy(App.str(R.string.loading)) { actions.pageTexts().let { t -> st.dialog = Dlg.TranslatePick(t.joinToString("\n\n").take(20000), t) } }
+            StartAction.EDIT -> { st.startEditing153() }
             StartAction.NONE -> Unit
         }
     }
@@ -681,8 +695,8 @@ fun WorkspaceScreen(scr: Screen.Workspace, st: WsState) {
         }
     }
     // in edit mode show editable lines/images of visible pages
-    LaunchedEffect(st.mode, s.current.rev, listState.firstVisibleItemIndex) {
-        if (!readerIdle) {
+    LaunchedEffect(st.mode, s.current.rev, listState.firstVisibleItemIndex, st.marking154) {
+        if (!readerIdle || st.marking154) {
             val f = listState.firstVisibleItemIndex
             (f..(f + 2)).filter { it < s.geoms.size }.forEach { loadScan(it) }
         }
@@ -1098,6 +1112,18 @@ fun WorkspaceScreen(scr: Screen.Workspace, st: WsState) {
         }
     }
 
+    /** 1.5.4: a marking tool is on — what was just drawn over is marked at once, and the tool stays on */
+    fun mark154() {
+        val ts = st.textSel; val t = st.markTool154
+        if (!fullScreen || ts == null) return
+        st.marking154 = true
+        when (t) {
+            null -> Unit
+            io.github.karlagathon.signumpdf.ui.components.MarkTool154.NOTE -> st.dialog = Dlg.Comment(ts)
+            else -> actions.markSelection(ts, t.type, null)
+        }
+    }
+
     val cb = PageCallbacks(
         onTap = ::onTap,
         onLongPress = ::onLongPress,
@@ -1128,14 +1154,14 @@ fun WorkspaceScreen(scr: Screen.Workspace, st: WsState) {
         },
         onCommit = { o -> st.guides144 = null; st.update(crossPage(o) ?: snap144(o, live = false)) },
         onNativeLive = { r -> st.nativeSel = st.nativeSel?.copy(bounds = r) },
-        onSelEnd = { st.selDragging = false },
+        onSelEnd = { st.selDragging = false; mark154() },
         onSelStart = sel@{ page, x, y ->
             // item 20: a long press on an added object selects the object (handled by the object), never page text
             if (st.objectGesture || st.fieldEdit != null || st.formEditMode) return@sel
             st.selected = null; st.selDragging = true
             // 1.13 smart focus: a long press also brings the pressed spot ~30 % closer (up to 2.6×), the spot stays
             // under the finger
-            s.geoms.getOrNull(page)?.let { g ->
+            if (st.markTool154 == null) s.geoms.getOrNull(page)?.let { g ->
                 val z0 = st.zoom
                 if (z0 < 2.6f) { val z1 = (z0 * 1.3f).coerceAtMost(2.6f); if (zoomGeo.focus(page, x, y, g.width, z0, z1)) st.zoom = z1 }
             }
@@ -1246,6 +1272,7 @@ fun WorkspaceScreen(scr: Screen.Workspace, st: WsState) {
         when {
             // 1.4.4: Back closes the open choice list, then the object menu / Arrange, the dock panel, the submenu row
             fan153 -> fan153 = false
+            fullScreen && st.marking154 -> { if (st.textSel != null) st.textSel = null else { st.marking154 = false; st.markTool154 = null } }
             st.note153 != null -> st.note153 = null
             st.choice144 != null -> { st.choice144 = null; st.orderTab153 = 0 }
             st.sub153 != null -> { st.sub153 = null; st.nativeSel?.let { n -> if (n.bounds != (n.graphic?.bounds ?: n.img.bounds)) actions.applyNativeImage(n, delete = false) } }
@@ -1512,6 +1539,7 @@ fun WorkspaceScreen(scr: Screen.Workspace, st: WsState) {
                             placingNewText = st.newTextStyle != null,
                             selectEnabled = !st.placingText && (st.tool == Tool.SELECT || st.tool == Tool.SELECT_TEXT) && st.mode != WsMode.REDACT && st.pendingPlace == null,
                             dragSelect = st.tool == Tool.SELECT_TEXT,
+                            markDrag = fullScreen && st.markTool154 != null,
                             // 1.3.7 beta: the text-selection commands live in the floating menu (FloatingPalette)
                             selMenu = null,
                             onPlaced = { page, origin, scale -> st.pagePlacement[page] = origin to scale },
@@ -1570,10 +1598,13 @@ fun WorkspaceScreen(scr: Screen.Workspace, st: WsState) {
             ), wmDraft)
             // page indicator
             if (fullScreen) {
-                if (st.textSel != null) ReadSelection153(st, actions, onEdit = { edit153() }, onMore = { fullScreen = false; bars153 = true; if (st.mode == WsMode.VIEW) st.mode = WsMode.ANNOTATE; st.dock144 = "text" })
-                else if (st.note153 == null) FanMenu153(fan153, { fan153 = it }, dots153 && st.tool == Tool.SELECT, App.background != null,
+                val chosen = st.textSel?.takeIf { !st.selDragging && st.dialog == null }
+                if (chosen != null && !st.marking154) LaunchedEffect(Unit) { st.marking154 = true }
+                if (chosen == null && st.note153 == null) FanMenu153(fan153, { fan153 = it }, dots153 && st.tool == Tool.SELECT, App.background != null,
                     onNotes = { st.dialog = Dlg.Annotations }, onRead = { App.go(Screen.Reader(s.id)) }, onEdit = { edit153() },
                     onTools = { fullScreen = false; bars153 = true })
+                if (st.marking154 && st.dialog == null && st.note153 == null && !fan153) MarkLayer154(st, actions, onEdit = { edit153() },
+                    onMore = { fullScreen = false; bars153 = true; st.marking154 = false; st.markTool154 = null; if (st.mode == WsMode.VIEW) st.mode = WsMode.ANNOTATE; st.dock144 = "text" })
             } else Text(
                 "${listState.firstVisibleItemIndex + 1} / ${s.geoms.size}",
                 color = c.text, style = MaterialTheme.typography.labelMedium,
