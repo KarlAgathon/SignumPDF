@@ -747,7 +747,7 @@ fun SmartReadScreen(sessionId: String, autoPlay: Boolean = false) {
         }
         }
         // measured outside of the drawing: inside the recorded sheet the density asks itself without end
-        val foldPx = with(LocalDensity.current) { 26.dp.toPx() }
+        val foldPx = with(androidx.compose.ui.platform.LocalDensity.current) { 26.dp.toPx() }
         androidx.compose.foundation.layout.Row(Modifier.fillMaxSize().graphicsLayer {
             // page by page: the new page comes in from the side the old one makes room at
             translationX = if (slides && turn.sheet != null) (if (turn.dir < 0) (1f + turn.fold) else (turn.fold - 1f)) * size.width else 0f
