@@ -19,6 +19,10 @@ import io.github.karlagathon.signumpdf.data.Prefs
 import io.github.karlagathon.signumpdf.ui.App
 import io.github.karlagathon.signumpdf.ui.Screen
 import androidx.activity.compose.setContent
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material.icons.outlined.Check
+import androidx.compose.ui.unit.dp
 import io.github.karlagathon.signumpdf.pdf.PdfEngine
 import io.github.karlagathon.signumpdf.pdf.Touch159
 import io.github.karlagathon.signumpdf.scan.Qr159
@@ -225,6 +229,32 @@ class Update159Test {
     }
 
     /** the new words in the language of the app (set from outside) */
+    /** the front of a card, shown for a moment after it was taken: as sharp as the scan, and nothing lies on it */
+    @Test fun j_takenCard() {
+        val w = 2000; val h = 1500; val photo = android.graphics.Bitmap.createBitmap(w, h, android.graphics.Bitmap.Config.ARGB_8888); val c = android.graphics.Canvas(photo); val p = android.graphics.Paint(3)
+        c.drawColor(0xFF201A16.toInt()); p.color = 0xFFDCE8EE.toInt(); c.drawRoundRect(200f, 246f, 1800f, 1255f, 60f, 60f, p); p.color = 0xFF9AA7B0.toInt(); c.drawRect(290f, 420f, 700f, 950f, p)
+        p.color = 0xFF16202A.toInt(); p.textSize = 78f; c.drawText("MUSTERKARTE", 780f, 400f, p); p.textSize = 46f
+        listOf("Name  Mustermann", "Vorname  Erika", "Nummer  0000 0000 0000", "Nur ein Muster").forEachIndexed { k, s -> c.drawText(s, 780f, 540f + k * 110f, p) }
+        val f = File(folder, "card159.jpg"); f.outputStream().use { photo.compress(android.graphics.Bitmap.CompressFormat.JPEG, 95, it) }
+        val page = io.github.karlagathon.signumpdf.ui.scan.ScanPage(f, floatArrayOf(.1f, .164f, .9f, .164f, .9f, .8367f, .1f, .8367f), kind = io.github.karlagathon.signumpdf.ui.scan.ScanKind.CARD, recipe = 1)
+        val before = Prefs.carefulCard158
+        try {
+            ui { Prefs.carefulCard158 = true }; val t0 = android.os.SystemClock.elapsedRealtime(); val pic = io.github.karlagathon.signumpdf.ui.scan.takenPicture158(page)!!
+            android.util.Log.i("SIGNUMTEST", "taken picture ${pic.width}x${pic.height} in ${android.os.SystemClock.elapsedRealtime() - t0} ms")
+            assertTrue("as sharp as the screen: ${pic.width}", pic.width >= 1200)
+            for (land in listOf(false, true)) { turn(land)
+                show { androidx.compose.foundation.layout.Box(with(androidx.compose.ui.Modifier) { fillMaxSize() }) {
+                    io.github.karlagathon.signumpdf.ui.scan.Taken158(pic, true)
+                    io.github.karlagathon.signumpdf.ui.scan.StepChips150(io.github.karlagathon.signumpdf.ui.scan.ScanKind.CARD, true, with(androidx.compose.ui.Modifier) { align(androidx.compose.ui.Alignment.TopCenter).padding(top = 12.dp) })
+                    io.github.karlagathon.signumpdf.ui.scan.TipPlate158(io.github.karlagathon.signumpdf.ui.scan.Tip158(androidx.compose.material.icons.Icons.Outlined.Check, App.str(R.string.d158_sharp), App.str(R.string.d158_now_turn)),
+                        with(androidx.compose.ui.Modifier) { align(androidx.compose.ui.Alignment.BottomCenter).padding(bottom = 10.dp) }) } }
+                Thread.sleep(1200); wait("cam_taken_picture158"); shot("500_taken_${e(land)}")
+                val card = all("cam_taken_picture158").first().boundsInWindow; val tip = all("cam_hint").first().boundsInWindow
+                assertTrue("the sentence stands below the card: $card $tip", tip.top >= card.bottom - 2) }
+            ui { Prefs.carefulCard158 = false }; assertTrue("Fast stays quick", io.github.karlagathon.signumpdf.ui.scan.takenPicture158(page)!!.width <= 260)
+        } finally { ui { Prefs.carefulCard158 = before }; turn(false) }
+    }
+
     @Test fun w_words() {
         val l = App.activity!!.resources.configuration.locales[0].language; val f = File(folder, "A.pdf"); PdfTools.textToPdf(letter, f, 13f); val g = File(folder, "B.pdf"); PdfTools.textToPdf(letter.replace("80", "90"), g, 13f)
         val id = open("Power", letter); touchSpot(id, Touch159.Kind.PHONE); shot("490_${l}_touch"); ui { state(id).touched159 = null; state(id).lens159 = true }; wait("lens159"); shot("491_${l}_lens"); ui { state(id).lens159 = false; state(id).dialog = io.github.karlagathon.signumpdf.ui.workspace.Dlg.ShareSheet }

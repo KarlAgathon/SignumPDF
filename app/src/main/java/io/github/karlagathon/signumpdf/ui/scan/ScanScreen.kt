@@ -617,6 +617,15 @@ private fun renderCardSide(side: ScanPage, maxSide: Int): ScanRender? {
 }
 
 /**
+ * 1.5.9 (owner 23.12.2026): the card shown for a moment after the front was taken. It was drawn 260 pixels wide, made for
+ * the small picture beside "turn it over", and looked blurred on the whole screen although the scan itself was sharp.
+ * Now it is the finished side as it stands on the sheet. Fast shows only the small picture, so it stays quick.
+ */
+internal fun takenPicture158(page: ScanPage): Bitmap? = runCatching {
+    (if (io.github.karlagathon.signumpdf.data.Prefs.carefulCard158) renderCardSide(page, 1500) else renderScanPage(page, 260, composeCard = false))?.bitmap?.apply { setHasMipMap(true) }
+}.getOrNull()
+
+/**
  * beta.16 (owner test 14.12.2026, driving licence on a black laptop): a thin black strip stayed on one side of the
  * back, the back came out 3.5 % too wide (tilted shot) and the round card corners showed the black background.
  * Now every card side: (1) loses a dark outside strip, also with the Original look, (2) gets the real ID-1 shape
@@ -1156,7 +1165,7 @@ fun ScanScreen() {
         LaunchedEffect(backOf) {
             front152 = null
             val page = pages.firstOrNull { it.file.absolutePath == backOf } ?: return@LaunchedEffect
-            front152 = withContext(Dispatchers.IO) { runCatching { renderScanPage(page, 260, composeCard = false)?.bitmap }.getOrNull() }
+            front152 = withContext(Dispatchers.IO) { takenPicture158(page) }
         }
         Box(Modifier.fillMaxSize()) {
         CameraScan(scanKind, { scanKind = it }, pages.size, backOf != null, continuous && replacement == null,

@@ -10,6 +10,7 @@ SIGNUM PDF 1.5.9 • build 146
 - [NEW] Same documents: Files shows when a document is there more than once. One always stays, the others go to the trash only when you say so.
 - [CHANGED] What has changed: two versions of a text, every difference in gold, old and new side by side when lying down. Only text is compared.
 - [FIXED] Scanning several papers one after the other: the outline no longer jumps between two answers, so the next paper is taken sooner. A blurred page is taken once more and the sharper one stays.
+- [CHANGED] ID card, Careful: the picture shown for a moment after the front was taken is now as sharp as the scan itself.
 - [NEW] What are you scanning? One big picture for document, ID card, passport, book, business card and whiteboard, with one short explanation. Swipe left or right, then Scan. Holding down Scan on the start screen opens the camera at once.
 - [CHANGED] The camera shows only what is needed: close, the kind, automatic or by hand, flash, gallery or the pages taken, the gold button and Done.
 - [NEW] ID card guide: a see-through outline shows where the photo and the lines belong, a gold frame lies round the card and fills up, one short sentence says what to do.

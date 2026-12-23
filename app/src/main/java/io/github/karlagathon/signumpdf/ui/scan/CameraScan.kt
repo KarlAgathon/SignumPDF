@@ -290,7 +290,8 @@ internal fun CameraScan(
     var turned158 by remember { mutableStateOf(false) }
     var soft158 by remember { mutableStateOf(false) }
     var showTaken158 by remember { mutableStateOf(false) }
-    LaunchedEffect(front152) { if (careful158 && front152 != null && cardBack) { showTaken158 = true; kotlinx.coroutines.delay(1300); showTaken158 = false } }
+    // from the moment the front is taken: first the words, then the sharp picture as soon as it is drawn
+    LaunchedEffect(front152, cardBack) { showTaken158 = careful158 && cardBack; if (showTaken158) { kotlinx.coroutines.delay(if (front152 == null) 3000 else 1900); showTaken158 = false } }
     DisposableEffect(owner) {
         val observer = androidx.lifecycle.LifecycleEventObserver { _, event ->
             if (event == androidx.lifecycle.Lifecycle.Event.ON_STOP) {

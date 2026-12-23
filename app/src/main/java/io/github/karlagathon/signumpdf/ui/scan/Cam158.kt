@@ -125,9 +125,9 @@ internal fun BoxScope.Taken158(picture: Bitmap?, shown: Boolean) {
     val grow = remember(picture) { Animatable(.74f) }
     LaunchedEffect(picture) { grow.animateTo(1f, tween(420, easing = FastOutSlowInEasing)) }
     val shape = RoundedCornerShape(18.dp)
-    Box(Modifier.matchParentSize().background(Color.Black.copy(alpha = .55f)).testTag("cam_taken158"), contentAlignment = Alignment.Center) {
-        Image(picture.asImageBitmap(), stringResource(R.string.d150_step_front), Modifier.fillMaxWidth(.92f).aspectRatio(picture.width.toFloat() / picture.height.coerceAtLeast(1), matchHeightConstraintsFirst = false)
-            .graphicsLayer { scaleX = grow.value; scaleY = grow.value }.clip(shape).border(3.dp, Gold150, shape), contentScale = ContentScale.Fit)
-        Box(Modifier.align(Alignment.TopCenter).padding(top = 18.dp).size(46.dp).clip(CircleShape).champagne(), contentAlignment = Alignment.Center) { Icon(Icons.Outlined.Check, null, tint = Color(0xFF18140C), modifier = Modifier.size(28.dp)) }
+    // room for "Front / Back" above and the sentence below, so nothing lies on the card; the tick stands in both of them already
+    Box(Modifier.matchParentSize().background(Color.Black.copy(alpha = .7f)).padding(horizontal = 16.dp, vertical = 76.dp).testTag("cam_taken158"), contentAlignment = Alignment.Center) {
+        Image(picture.asImageBitmap(), stringResource(R.string.d150_step_front), Modifier.aspectRatio(picture.width.toFloat() / picture.height.coerceAtLeast(1)).testTag("cam_taken_picture158")
+            .graphicsLayer { scaleX = grow.value; scaleY = grow.value }.clip(shape).background(Color.White).border(3.dp, Gold150, shape), contentScale = ContentScale.Fit)
     }
 }
