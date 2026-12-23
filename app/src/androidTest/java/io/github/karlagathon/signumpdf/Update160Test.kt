@@ -273,7 +273,8 @@ class Update160Test {
         ui { App.home(); App.openDocument(android.net.Uri.fromFile(f)) { s -> id = s.id; App.go(Screen.Workspace(s.id, WsMode.VIEW)) } }; rule.waitUntil(30_000) { id.isNotEmpty() && App.top is Screen.Workspace }; Thread.sleep(2500); rule.waitForIdle()
         val st = io.github.karlagathon.signumpdf.ui.workspace.WsStateRegistry.find(id)!!
         for (sentence in listOf(false, true)) {
-            ui { Prefs.lensWords159 = sentence; st.lens159 = true }; wait("lens159_pad"); Thread.sleep(1500); rule.waitForIdle(); val v = view(); val p = Offset(v.width * .3f, v.height * .5f)
+            ui { Prefs.lensWords159 = sentence; st.lens159 = true }; wait("lens159_pad"); Thread.sleep(1500); rule.waitForIdle(); val v = view(); // a line of text, never the empty place between two pages
+            val p = rule.runOnUiThread { val (o, k) = st.pagePlacement[0]!!; val c = st.scans[st.scanKey(0)]!!.chars.minBy { c -> kotlin.math.abs(o.y + c.box.top * k - v.height * .4f) + kotlin.math.abs(o.x + c.box.left * k - v.width * .3f) }.box; Offset(o.x + (c.left + c.right) / 2 * k, o.y + (c.top + c.bottom) / 2 * k) }
             finger(p, hold = 900); try { rule.waitUntil(8000) { rule.runOnUiThread { st.textSel != null } } } catch (e: Throwable) { shot("695_lens_FAIL_$sentence"); throw AssertionError("nothing chosen, sentence $sentence, at $p", e) }; wait("mark_bar154"); assertTrue("it makes room", !has("lens159")); shot("694_lens_chosen_$sentence")
             val one = rule.runOnUiThread { st.textSel!!.norm() }; assertTrue("a word", one.b >= one.a)
             ui { st.textSel = null }; wait("lens159"); assertTrue("it is there again", rule.runOnUiThread { st.lens159 }); Thread.sleep(500)
