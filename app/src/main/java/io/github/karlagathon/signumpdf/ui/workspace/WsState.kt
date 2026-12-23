@@ -350,6 +350,8 @@ class WsState(val s: DocumentSession, initialMode: WsMode) {
     val spots159 = mutableStateMapOf<String, List<io.github.karlagathon.signumpdf.pdf.Touch159.Spot>>()
     var touched159 by mutableStateOf<Pair<Int, io.github.karlagathon.signumpdf.pdf.Touch159.Spot>?>(null)
     var lens159 by mutableStateOf(false)
+    /** 1.6.0: it makes room for the words that were chosen with it, and is there again afterwards */
+    val lensOn160 get() = lens159 && !editing153 && (textSel == null || selDragging)
     /** where the magnifier opens: page and place on it; null = the middle of the screen */
     var lensAt159: Triple<Int, Float, Float>? = null
 
@@ -360,7 +362,7 @@ class WsState(val s: DocumentSession, initialMode: WsMode) {
     fun startEditing153(): Boolean {
         if (s.info?.canModify != true) { dialog = Dlg.Restricted; return false }
         closeMenus144(); dock144 = null; sub153 = null; note153 = null; marking154 = false; markTool154 = null
-        tool = Tool.SELECT; mode = WsMode.EDIT; editing153 = true
+        tool = Tool.SELECT; mode = WsMode.EDIT; editing153 = true; lens159 = false
         return true
     }
 

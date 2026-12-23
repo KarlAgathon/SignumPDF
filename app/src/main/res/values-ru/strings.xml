@@ -2709,4 +2709,17 @@
     <string name="d160_in_next">Следующая страница через</string>
     <string name="d160_in_done">Готово через</string>
     <string name="d160_sentence_hint">Вся фраза крупными буквами</string>
+    <string name="w160_all">Всё</string>
+    <string name="w160_page">Страница</string>
+    <string name="w160_smart">Smart</string>
+    <string name="w160_paper">Бумага</string>
+    <string name="w160_free">Свободно</string>
+    <string name="w160_whole">Целиком</string>
+    <string name="w160_edges">Края</string>
+    <string name="w160_blank">Пустые</string>
+    <string name="w160_left">Влево</string>
+    <string name="w160_right">Вправо</string>
+    <string name="w160_add">Добавить</string>
+    <string name="w160_new">Новая</string>
+    <string name="w160_lens_hold">Удерживайте слово, чтобы выделить текст. Двумя пальцами двигайте страницу.</string>
 </resources>

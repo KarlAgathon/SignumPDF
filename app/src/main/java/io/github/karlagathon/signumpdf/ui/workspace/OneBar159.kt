@@ -127,16 +127,16 @@ internal object One159 {
         Opt159("HIGHLIGHT", Icons.Outlined.BorderColor, R.string.highlight), Opt159("UNDERLINE", Icons.Outlined.FormatUnderlined, R.string.underline),
         Opt159("x_move", Icons.Outlined.OpenWith, R.string.dp_move), Opt159("x_change", Icons153.Pen, R.string.d153_change), Opt159("x_copy", Icons.Outlined.ContentCopy, R.string.sel_copy_short), Opt159("x_lens", Icons.Outlined.ZoomIn, R.string.d159_lens),
         Opt159("NOTE", Icons153.Note, R.string.note), Opt159("colour", Icons.Outlined.Palette, R.string.sel_colour), Opt159("STRIKE", Icons.Outlined.FormatStrikethrough, R.string.strikeout),
-        Opt159("x_all", Icons.Outlined.SelectAll, R.string.s147_select_all), Opt159("x_erase", Icons.Outlined.Backspace, R.string.sel_erase_short), Opt159("x_translate", Icons.Outlined.Translate, R.string.translate),
+        Opt159("x_all", Icons.Outlined.SelectAll, R.string.w160_all), Opt159("x_erase", Icons.Outlined.Backspace, R.string.sel_erase_short), Opt159("x_translate", Icons.Outlined.Translate, R.string.translate),
         Opt159("x_aloud", Icons.AutoMirrored.Outlined.VolumeUp, R.string.d154_aloud), Opt159("opacity", Icons.Outlined.Opacity, R.string.opacity), Opt159("width", Icons.Outlined.LineWeight, R.string.i145_thickness),
         Opt159("x_case", Icons.Outlined.TextFields, R.string.d159_bar_case), Opt159("x_dashed", Icons.Outlined.MoreHoriz, R.string.d159_bar_dashed), Opt159("x_print", Icons.Outlined.Print, R.string.t_print))
     val DOC = listOf(
         Opt159("edit", Icons153.Pen, R.string.document_edit), Opt159("insert", Icons.Outlined.AddCircleOutline, R.string.insert), Opt159("undo", Icons.AutoMirrored.Outlined.Undo, R.string.undo),
         Opt159("sign", Icons.Outlined.Draw, R.string.t_sign), Opt159("lens", Icons.Outlined.ZoomIn, R.string.d159_lens), Opt159("share", Icons.Outlined.Share, R.string.share), Opt159("print", Icons.Outlined.Print, R.string.t_print), Opt159("save", Icons.Outlined.Save, R.string.save),
         Opt159("search", Icons.Outlined.Search, R.string.search), Opt159("notes", Icons153.Note, R.string.d153_fan_notes), Opt159("read", Icons153.Book, R.string.d153_fan_read),
-        Opt159("mark", Icons.Outlined.BorderColor, R.string.d154_mark), Opt159("contents", Icons.AutoMirrored.Outlined.List, R.string.d154_contents), Opt159("goto", Icons.Outlined.Pageview, R.string.d154_goto),
+        Opt159("mark", Icons.Outlined.BorderColor, R.string.d154_mark), Opt159("contents", Icons.AutoMirrored.Outlined.List, R.string.d154_contents), Opt159("goto", Icons.Outlined.Pageview, R.string.w160_page),
         Opt159("aloud", Icons.AutoMirrored.Outlined.VolumeUp, R.string.d154_aloud), Opt159("way", io.github.karlagathon.signumpdf.ui.read.WayIcon157, R.string.d157_way), Opt159("look", Icons.Outlined.FormatSize, R.string.sr_look),
-        Opt159("smart", Icons.Outlined.AutoStories, R.string.t_smart_read), Opt159("night", Icons.Outlined.DarkMode, R.string.reader_night), Opt159("redo", Icons.AutoMirrored.Outlined.Redo, R.string.redo),
+        Opt159("smart", Icons.Outlined.AutoStories, R.string.w160_smart), Opt159("night", Icons.Outlined.DarkMode, R.string.reader_night), Opt159("redo", Icons.AutoMirrored.Outlined.Redo, R.string.redo),
         Opt159("tools", Icons153.Bars, R.string.d153_fan_tools))
     val PICTURE = listOf(
         Opt159("move", Icons.Outlined.OpenWith, R.string.dp_move), Opt159("size", Icons.Outlined.PhotoSizeSelectLarge, R.string.d150_look_size), Opt159("turn", Icons.AutoMirrored.Outlined.RotateRight, R.string.scan_rotate),

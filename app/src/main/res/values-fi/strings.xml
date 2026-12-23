@@ -323,7 +323,7 @@
     <string name="recover_title">Tallentamattomia muutoksia löytyi</string>
     <string name="rectangle">Suorakulmio</string>
     <string name="redact">Peitä pysyvästi</string>
-    <string name="redo">Tee uudelleen</string>
+    <string name="redo">Toista</string>
     <string name="remove_background">Poista vaalea tausta</string>
     <string name="remove_background_sub">Valinnainen. Tekee paperinvalkoisista pikseleistä läpinäkyviä ja rajaa reunat.</string>
     <string name="remove_from_recents">Poista viimeisimmistä</string>
@@ -889,7 +889,7 @@
     <string name="scan_resume">Jatka</string>
     <string name="scan_resume_text">%1$d sivun skannaus jäi kesken. Jatketaanko näillä sivuilla?</string>
     <string name="scan_resume_title">Keskeneräinen skannaus</string>
-    <string name="scan_retake">Ota uudelleen</string>
+    <string name="scan_retake">Uudelleen</string>
     <string name="scan_review_title">Tarkistus – %1$d sivua</string>
     <string name="scan_whole_photo">Koko valokuva</string>
     <string name="scanner_choose">Mitä skanneria haluat käyttää?</string>
@@ -2703,4 +2703,17 @@
     <string name="d160_in_next">Seuraava sivu</string>
     <string name="d160_in_done">Valmis</string>
     <string name="d160_sentence_hint">Koko lause isolla tekstillä</string>
+    <string name="w160_all">Kaikki</string>
+    <string name="w160_page">Sivu</string>
+    <string name="w160_smart">Smart</string>
+    <string name="w160_paper">Paperi</string>
+    <string name="w160_free">Vapaa</string>
+    <string name="w160_whole">Koko</string>
+    <string name="w160_edges">Reunat</string>
+    <string name="w160_blank">Tyhjät</string>
+    <string name="w160_left">Vasemmalle</string>
+    <string name="w160_right">Oikealle</string>
+    <string name="w160_add">Lisää</string>
+    <string name="w160_new">Uusi</string>
+    <string name="w160_lens_hold">Valitse tekstiä painamalla sanaa pitkään. Siirrä sivua kahdella sormella.</string>
 </resources>

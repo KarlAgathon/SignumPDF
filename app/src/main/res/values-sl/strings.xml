@@ -323,7 +323,7 @@
     <string name="recover_title">Najdene so bile neshranjene spremembe</string>
     <string name="rectangle">Pravokotnik</string>
     <string name="redact">Počrni</string>
-    <string name="redo">Uveljavi znova</string>
+    <string name="redo">Ponovi</string>
     <string name="remove_background">Odstrani svetlo ozadje</string>
     <string name="remove_background_sub">Neobvezno. Bele slikovne pike papirja naredi prosojne in obreže robove.</string>
     <string name="remove_from_recents">Odstrani iz nedavnih</string>
@@ -2508,7 +2508,7 @@
     <string name="d154_hint">Dotakni se pik za vse možnosti</string>
     <string name="d154_not_found">To mesto na strani ni bilo zanesljivo najdeno, zato ni nič označeno</string>
     <string name="d154_goto">Pojdi na str.</string>
-    <string name="d154_aloud">Na glas</string>
+    <string name="d154_aloud">Poslušaj</string>
     <string name="d154_mark">Označi</string>
     <string name="d155_of">%1$d od %2$d</string>
     <string name="d156_places">Mesta: %1$d</string>
@@ -2671,7 +2671,7 @@
     <string name="d159_twin_one">Eden mora ostati.</string>
     <string name="d159_twins_back">Iz koša jih lahko vrnete.</string>
     <string name="d159_twins_go">V koš (%1$d)</string>
-    <string name="d159_bar_case">Črke Aa</string>
+    <string name="d159_bar_case">Črke</string>
     <string name="d159_bar_dashed">Črtkano</string>
     <string name="d159_bar_hint">Povlecite, da spremenite vrstni red. Kar izklopite, izgine iz vrstice in ga lahko kadar koli vrnete.</string>
     <string name="d159_bar_tune">Razvrsti</string>
@@ -2709,4 +2709,17 @@
     <string name="d160_in_next">Naslednja stran čez</string>
     <string name="d160_in_done">Končano čez</string>
     <string name="d160_sentence_hint">Cel stavek z velikimi črkami</string>
+    <string name="w160_all">Vse</string>
+    <string name="w160_page">Stran</string>
+    <string name="w160_smart">Smart</string>
+    <string name="w160_paper">Papir</string>
+    <string name="w160_free">Prosto</string>
+    <string name="w160_whole">Cela</string>
+    <string name="w160_edges">Robovi</string>
+    <string name="w160_blank">Prazne</string>
+    <string name="w160_left">Levo</string>
+    <string name="w160_right">Desno</string>
+    <string name="w160_add">Dodaj</string>
+    <string name="w160_new">Nov</string>
+    <string name="w160_lens_hold">Pridrži besedo, da izbereš besedilo. Z dvema prstoma premikaš stran.</string>
 </resources>

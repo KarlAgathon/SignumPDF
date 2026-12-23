@@ -889,7 +889,7 @@
     <string name="scan_resume">Fortsetzen</string>
     <string name="scan_resume_text">Ein Scan mit %1$d Seiten wurde nicht beendet. Mit diesen Seiten fortfahren?</string>
     <string name="scan_resume_title">Nicht beendeter Scan</string>
-    <string name="scan_retake">Neu aufnehmen</string>
+    <string name="scan_retake">Nochmal</string>
     <string name="scan_review_title">Überprüfen – %1$d Seiten</string>
     <string name="scan_whole_photo">Ganzes Foto</string>
     <string name="scanner_choose">Welchen Scanner möchten Sie verwenden?</string>
@@ -1029,7 +1029,7 @@
     <string name="draft_write_failed">Die Wiederherstellungskopie konnte nicht aktualisiert werden. Speichern Sie Ihre Änderungen vor dem Verlassen.</string>
     <string name="draft_history_partial">Aktueller Stand wiederhergestellt. Frühere Bearbeitungsschritte sind nicht verfügbar.</string>
     <string name="protected_rewrite">Der ursprüngliche PDF-Schutz kann bei diesem Vorgang nicht erhalten bleiben. Der Eigentümer kann eine separat geschützte Kopie erstellen.</string>
-    <string name="crop_ratio">Seitenverhältnis beibehalten</string>
+    <string name="crop_ratio">Verhältnis</string>
     <string name="crop_free">Freier Zuschnitt</string>
     <string name="scanner_choice">Scanner wählen</string>
     <string name="scanner_internal">SIGNUM Scanner</string>
@@ -2703,4 +2703,17 @@
     <string name="d160_in_next">Nächste Seite in</string>
     <string name="d160_in_done">Fertig in</string>
     <string name="d160_sentence_hint">Der ganze Satz in großer Schrift</string>
+    <string name="w160_all">Alles</string>
+    <string name="w160_page">Seite</string>
+    <string name="w160_smart">Smart</string>
+    <string name="w160_paper">Papier</string>
+    <string name="w160_free">Frei</string>
+    <string name="w160_whole">Ganz</string>
+    <string name="w160_edges">Kanten</string>
+    <string name="w160_blank">Leere</string>
+    <string name="w160_left">Links</string>
+    <string name="w160_right">Rechts</string>
+    <string name="w160_add">Hinzufügen</string>
+    <string name="w160_new">Neu</string>
+    <string name="w160_lens_hold">Halte ein Wort gedrückt, um Text auszuwählen. Mit zwei Fingern bewegst du die Seite.</string>
 </resources>

@@ -889,7 +889,7 @@
     <string name="scan_resume">Продължаване</string>
     <string name="scan_resume_text">Сканиране със страници (%1$d) не е завършено. Да се продължи ли с тези страници?</string>
     <string name="scan_resume_title">Незавършено сканиране</string>
-    <string name="scan_retake">Повторно заснемане</string>
+    <string name="scan_retake">Повтори</string>
     <string name="scan_review_title">Преглед – страници: %1$d</string>
     <string name="scan_whole_photo">Цялата снимка</string>
     <string name="scanner_choose">Кой скенер искате да използвате?</string>
@@ -2502,7 +2502,7 @@
     <string name="d154_hint">Докосни точките за всички опции</string>
     <string name="d154_not_found">Това място не е намерено със сигурност на страницата, затова нищо не е маркирано</string>
     <string name="d154_goto">Към стр.</string>
-    <string name="d154_aloud">На глас</string>
+    <string name="d154_aloud">Слушай</string>
     <string name="d154_mark">Маркирай</string>
     <string name="d155_of">%1$d от %2$d</string>
     <string name="d156_places">Места: %1$d</string>
@@ -2665,7 +2665,7 @@
     <string name="d159_twin_one">Едно трябва да остане.</string>
     <string name="d159_twins_back">Можеш да ги върнеш от кошчето.</string>
     <string name="d159_twins_go">В кошчето (%1$d)</string>
-    <string name="d159_bar_case">Букви Аа</string>
+    <string name="d159_bar_case">Букви</string>
     <string name="d159_bar_dashed">Пунктир</string>
     <string name="d159_bar_hint">Плъзни, за да смениш реда. Изключеното изчезва от лентата и можеш да го върнеш по всяко време.</string>
     <string name="d159_bar_tune">Подреди</string>
@@ -2703,4 +2703,17 @@
     <string name="d160_in_next">Следваща страница след</string>
     <string name="d160_in_done">Готово след</string>
     <string name="d160_sentence_hint">Цялото изречение с големи букви</string>
+    <string name="w160_all">Всичко</string>
+    <string name="w160_page">Страница</string>
+    <string name="w160_smart">Smart</string>
+    <string name="w160_paper">Хартия</string>
+    <string name="w160_free">Свободно</string>
+    <string name="w160_whole">Цялата</string>
+    <string name="w160_edges">Ръбове</string>
+    <string name="w160_blank">Празни</string>
+    <string name="w160_left">Наляво</string>
+    <string name="w160_right">Надясно</string>
+    <string name="w160_add">Добави</string>
+    <string name="w160_new">Нов</string>
+    <string name="w160_lens_hold">Задръж дума, за да избереш текст. С два пръста местиш страницата.</string>
 </resources>

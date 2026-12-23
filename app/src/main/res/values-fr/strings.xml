@@ -463,8 +463,8 @@
     <string name="comment_hint">Le texte sélectionné est surligné et votre commentaire y est attaché (visible dans toutes les applications PDF).</string>
     <string name="arrow">Flèche</string>
     <string name="triangle">Triangle</string>
-    <string name="smaller">Plus petit</string>
-    <string name="larger">Plus grand</string>
+    <string name="smaller">Réduire</string>
+    <string name="larger">Agrandir</string>
     <string name="copied_chars">Copié (%1$d caractères)</string>
     <string name="pen_pen">Stylo</string>
     <string name="pen_marker">Surligneur</string>
@@ -2505,7 +2505,7 @@
     <string name="d154_hint">Touchez les points pour toutes les options</string>
     <string name="d154_not_found">Cet endroit n’a pas été trouvé avec certitude sur la page, rien n’a donc été marqué</string>
     <string name="d154_goto">Aller à la p.</string>
-    <string name="d154_aloud">À voix haute</string>
+    <string name="d154_aloud">Écouter</string>
     <string name="d154_mark">Annoter</string>
     <string name="d155_of">%1$d sur %2$d</string>
     <string name="d156_places">Endroits : %1$d</string>
@@ -2706,4 +2706,17 @@
     <string name="d160_in_next">Page suivante dans</string>
     <string name="d160_in_done">Terminé dans</string>
     <string name="d160_sentence_hint">La phrase entière en grand</string>
+    <string name="w160_all">Tout</string>
+    <string name="w160_page">Page</string>
+    <string name="w160_smart">Smart</string>
+    <string name="w160_paper">Papier</string>
+    <string name="w160_free">Libre</string>
+    <string name="w160_whole">Entière</string>
+    <string name="w160_edges">Bords</string>
+    <string name="w160_blank">Vides</string>
+    <string name="w160_left">Gauche</string>
+    <string name="w160_right">Droite</string>
+    <string name="w160_add">Ajouter</string>
+    <string name="w160_new">Nouvelle</string>
+    <string name="w160_lens_hold">Maintenez un mot pour sélectionner du texte. Deux doigts déplacent la page.</string>
 </resources>

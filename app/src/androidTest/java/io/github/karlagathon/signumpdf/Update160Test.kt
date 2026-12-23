@@ -190,7 +190,7 @@ class Update160Test {
     }
 
     @Test fun f_settings() {
-        for (land in ways()) { ui { App.home(); App.go(Screen.Settings) }; turn(land); val e = e(land); tap("settings_section_${R.string.nav_scan}"); wait("scan_page_card"); Thread.sleep(700); shot("650_scanning_$e")
+        for (land in ways()) { ui { App.home() }; Thread.sleep(600); rule.waitForIdle(); turn(land); ui { App.go(Screen.Settings) }; Thread.sleep(800); val e = e(land); runCatching { rule.onNodeWithTag("settings_section_${R.string.nav_scan}", useUnmergedTree = true).performScrollTo() }; tap("settings_section_${R.string.nav_scan}"); wait("scan_page_card"); Thread.sleep(700); shot("650_scanning_$e")
             val tiles = listOf("card", "passport", "document", "book", "business", "whiteboard").map { box("scan_page_$it") }; assertTrue("all the same size: ${tiles.map { it.width to it.height }}", tiles.all { kotlin.math.abs(it.width - tiles[0].width) < 3 })
             tap("scanner_dropdown"); wait("scanner_option_google"); shot("651_main_$e"); tap("scanner_option_signum"); gone("scanner_option_google")
             for (p in listOf("card", "passport", "document", "book", "business", "whiteboard", "shake", "sound")) { tap("scan_page_$p"); Thread.sleep(500); shot("652_${p}_$e")
@@ -247,6 +247,42 @@ class Update160Test {
         fun blue(x: Int, y: Int) = bmp.getPixel(x, y).let { android.graphics.Color.blue(it) > 150 && android.graphics.Color.red(it) < 80 }
         for ((x, y) in listOf(256 to 406, 444 to 406, 256 to 494, 444 to 494, 350 to 450)) assertTrue("$x,$y is there", blue(x, y))
         for ((x, y) in listOf(110 to 210, 200 to 250, 290 to 290)) assertTrue("$x,$y is empty", !blue(x, y))
+    }
+
+    /** Smart Read: a finger that rests on a word and is then drawn to the side chooses text, the page stays; a swipe still turns it */
+    @Test fun k_restThenDrawChoosesText() {
+        val f = File(folder, "Smart words.pdf"); PdfTools.textToPdf((1..160).joinToString("\n") { "Line $it of a made-up paper with some words that are easy to read" }, f, 13f); var id = ""
+        ui { App.home(); App.openDocument(android.net.Uri.fromFile(f)) { s -> id = s.id; App.go(Screen.Workspace(s.id, WsMode.VIEW)) } }; rule.waitUntil(30_000) { id.isNotEmpty() && App.top is Screen.Workspace }
+        for (land in listOf(true, false)) {
+            ui { io.github.karlagathon.signumpdf.ui.read.ReaderPrefs.setSmart(io.github.karlagathon.signumpdf.ui.read.ReaderLayout.FLIP, land) }; turn(land)
+            ui { App.go(Screen.SmartRead(id)) }; wait("sr_text156", 60_000); Thread.sleep(2500); rule.waitForIdle(); val v = view()
+            fun at() = rule.onNodeWithTag("sr_text156", useUnmergedTree = true).fetchSemanticsNode().config[androidx.compose.ui.semantics.SemanticsProperties.VerticalScrollAxisRange].value()
+            // a little into the text, so there is a page before
+            finger(Offset(v.width * .85f, v.height * .5f), Offset(v.width * .2f, v.height * .5f), steps = 6); Thread.sleep(1500); rule.waitForIdle()
+            val p = at(); assertTrue("a swipe turns the page", p > 0f)
+            finger(Offset(v.width * .25f, v.height * .45f), Offset(v.width * .6f, v.height * .45f), hold = 320); Thread.sleep(900); rule.waitForIdle()
+            assertEquals("the text stays where it is", p, at(), .5f); assertTrue("text is chosen", has("mark_bar154")); shot("693_smart_${e(land)}")
+            tap("mark_close157"); Thread.sleep(500); if (App.top is Screen.SmartRead) back(); rule.waitUntil(20_000) { App.top is Screen.Workspace }
+        }
+        turn(false)
+    }
+
+    /** the magnifier stays on: a held word is chosen, afterwards it is there again; two fingers move the page */
+    @Test fun l_magnifierChooses() {
+        val f = File(folder, "Under the lens.pdf"); PdfTools.textToPdf((1..160).joinToString("\n") { "Line $it of a made-up paper with some words" }, f, 13f); var id = ""
+        ui { App.home(); App.openDocument(android.net.Uri.fromFile(f)) { s -> id = s.id; App.go(Screen.Workspace(s.id, WsMode.VIEW)) } }; rule.waitUntil(30_000) { id.isNotEmpty() && App.top is Screen.Workspace }; Thread.sleep(2500); rule.waitForIdle()
+        val st = io.github.karlagathon.signumpdf.ui.workspace.WsStateRegistry.find(id)!!
+        for (sentence in listOf(false, true)) {
+            ui { Prefs.lensWords159 = sentence; st.lens159 = true }; wait("lens159_pad"); Thread.sleep(1500); rule.waitForIdle(); val v = view(); val p = Offset(v.width * .3f, v.height * .5f)
+            finger(p, hold = 900); rule.waitUntil(8000) { rule.runOnUiThread { st.textSel != null } }; wait("mark_bar154"); assertTrue("it makes room", !has("lens159")); shot("694_lens_chosen_$sentence")
+            val one = rule.runOnUiThread { st.textSel!!.norm() }; assertTrue("a word", one.b >= one.a)
+            ui { st.textSel = null }; wait("lens159"); assertTrue("it is there again", rule.runOnUiThread { st.lens159 }); Thread.sleep(500)
+            finger(p, p + Offset(v.width * .3f, 0f), hold = 900); rule.waitForIdle(); val more = rule.runOnUiThread { st.textSel!!.norm() }; assertTrue("drawn further: $one $more", more.b - more.a > one.b - one.a); ui { st.textSel = null }; wait("lens159_pad"); Thread.sleep(500)
+            val y0 = rule.runOnUiThread { st.pagePlacement[0]!!.first.y }
+            rule.onNodeWithTag("lens159_pad", useUnmergedTree = true).performTouchInput { down(0, Offset(width * .3f, height * .7f)); down(1, Offset(width * .6f, height * .7f)); for (i in 1..10) { updatePointerTo(0, Offset(width * .3f, height * (.7f - .02f * i))); updatePointerTo(1, Offset(width * .6f, height * (.7f - .02f * i))); move() }; up(0); up(1) }
+            rule.waitForIdle(); Thread.sleep(500); assertTrue("the page moved", rule.runOnUiThread { st.pagePlacement[0]?.first?.y ?: -9999f } < y0 - 100f); assertTrue("still on", has("lens159"))
+            ui { st.lens159 = false }; Thread.sleep(400)
+        }
     }
 
     /** the new words in the language of the app (set from outside) */

@@ -14,6 +14,9 @@ SIGNUM PDF 1.6.0 • build 147
 - [FIXED] A picture that is moved or made larger is no longer cut off by the frame of its old place.
 - [FIXED] Letters and numbers near the edge of a scan stay whole, also when that part of the paper lies in a shadow. No black teeth along the edge any more.
 - [CHANGED] After a change the page stays in view until the new one is ready. The screen no longer goes black.
+- [FIXED] Smart Read: choosing text no longer turns the page. When the finger rests on a word for a moment and is then drawn along the line, text is chosen, beginning with that very word. A page is turned only by a swipe.
+- [NEW] Magnifier: hold a word to choose text while it stays on, two fingers move the page. It makes room for the bar and is there again afterwards.
+- [CHANGED] The icons in the bars have names of one word.
 - [FIXED] A held word stays under the finger. The page used to jump away from it, and it grew with every word that was chosen.
 - [CHANGED] Settings, Scanning: the main scanner at the top, then ID card, Passport, Document, Book, Business card and Whiteboard, all of the same size. Each shows what is chosen and has everything for itself inside.
 

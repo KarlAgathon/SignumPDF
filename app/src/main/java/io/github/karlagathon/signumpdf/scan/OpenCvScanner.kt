@@ -552,7 +552,11 @@ internal object OpenCvScanner {
         for(y in sh/4 until sh*3/4 step 3) for(x in sw/4 until sw*3/4 step 3) {
             val c=px[y*sw+x]; if(abs(gray[y*sw+x]-rim.paper)<=8) { pr+=c shr 16 and 255; pg+=c shr 8 and 255; pb+=c and 255; pn++ } }
         if(pn==0) return input
-        fun tone(level:Int): Int { val k=level.toFloat()/rim.paper; fun c(v:Long)=(v/pn*k).roundToInt().coerceIn(0,255); return (0xFF shl 24) or (c(pr) shl 16) or (c(pg) shl 8) or c(pb) }
+        fun part(sum:Long,k:Float): Int = (sum/pn*k).roundToInt().coerceIn(0,255)
+        fun tone(level:Int): Int {
+            val k=level.toFloat()/rim.paper
+            return (0xFF shl 24) or (part(pr,k) shl 16) or (part(pg,k) shl 8) or part(pb,k)
+        }
         val out=if(input.isMutable) input else input.copy(Bitmap.Config.ARGB_8888,true).also { if(it!==input) input.recycle() }
         val canvas=android.graphics.Canvas(out)
         val paint=android.graphics.Paint().apply { isAntiAlias=false }

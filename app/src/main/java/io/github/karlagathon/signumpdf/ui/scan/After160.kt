@@ -178,7 +178,7 @@ internal fun AfterView160(shot: Shot160, picture: Bitmap?, onRetake: () -> Unit,
         val again = Round153(Icons.Outlined.PhotoCamera, stringResource(R.string.scan_retake), "after160_retake") { onRetake() }
         val done = Round153(Icons.Outlined.Check, stringResource(R.string.done), "after160_done") { onDone() }
         val gold = when (shot.next) { Next160.TURN -> Round153(Icons.Outlined.Flip, stringResource(R.string.scan_card_turn), "after160_next") { onNext() }
-            Next160.MORE -> Round153(Icons.Outlined.AddAPhoto, stringResource(R.string.d160_more_pages), "after160_next") { onNext() }; Next160.LAST -> done }
+            Next160.MORE -> Round153(Icons.Outlined.AddAPhoto, stringResource(R.string.w160_add), "after160_next") { onNext() }; Next160.LAST -> done }
         CameraRow153(again, gold, if (shot.next == Next160.LAST) null else done, mainSize = if (low) 76.dp else 92.dp, sideSize = if (low) 58.dp else 72.dp, ring = if (calm) 0f else left, night = true)
     }
     val head: @Composable () -> Unit = {

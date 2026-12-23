@@ -220,19 +220,19 @@ internal fun ScanTools160(d: Do160) {
         "filter" -> ToolArea160("filter", filters160(d) + item("adjust", Icons.Outlined.WbSunny, stringResource(R.string.d149_tool_light)) { d.open("adjust") }, back) { Which160(stringResource(R.string.d149_tool_filter), d.scope, d.count, d.onScope) }
         "adjust" -> Light160(d, back)
         "crop" -> ToolArea160("crop", listOf(
-            item("free", Icons.Outlined.Crop, stringResource(R.string.d149_crop_free), run = d.run.getValue("free")),
-            item("auto", Icons.Outlined.AutoFixHigh, stringResource(R.string.d149_crop_auto)) { d.acts.autoEdges(d.targets()) },
-            item("whole", Icons.Outlined.Fullscreen, stringResource(R.string.d149_crop_whole), run = d.onWhole),
+            item("free", Icons.Outlined.Crop, stringResource(R.string.w160_free), run = d.run.getValue("free")),
+            item("auto", Icons.Outlined.AutoFixHigh, stringResource(R.string.w160_edges)) { d.acts.autoEdges(d.targets()) },
+            item("whole", Icons.Outlined.Fullscreen, stringResource(R.string.w160_whole), run = d.onWhole),
             item("cut", Icons.Outlined.ContentCut, stringResource(R.string.scan_cut), run = d.run.getValue("cut"))), back) { Which160(stringResource(R.string.crop), d.scope, d.count, d.onScope) }
         "rotate" -> ToolArea160("rotate", listOf(
-            item("r90", Icons.AutoMirrored.Outlined.RotateRight, stringResource(R.string.scan_rot_right)) { d.acts.rotate(d.targets(), 90) },
-            item("l90", RotateLeftIcon149, stringResource(R.string.scan_rot_left)) { d.acts.rotate(d.targets(), 270) },
+            item("r90", Icons.AutoMirrored.Outlined.RotateRight, stringResource(R.string.w160_right)) { d.acts.rotate(d.targets(), 90) },
+            item("l90", RotateLeftIcon149, stringResource(R.string.w160_left)) { d.acts.rotate(d.targets(), 270) },
             item("r180", Icons.Outlined.Sync, "180°") { d.acts.rotate(d.targets(), 180) }), back) { Which160(stringResource(R.string.scan_rotate), d.scope, d.count, d.onScope) }
         "format", "margin" -> Format160(d.tool, d.open, back)
         "pages" -> ToolArea160("pages", listOf(
             item("gallery", Icons.Outlined.PhotoLibrary, stringResource(R.string.gallery), run = d.run.getValue("gallery")),
             item("duplicate", Icons.Outlined.ContentCopy, stringResource(R.string.duplicate), run = d.run.getValue("duplicate")),
-            item("blank", Icons.Outlined.Block, stringResource(R.string.d149_tool_blank), run = d.run.getValue("blank")),
+            item("blank", Icons.Outlined.Block, stringResource(R.string.w160_blank), run = d.run.getValue("blank")),
             item("remove", Icons.Outlined.Delete, stringResource(R.string.remove), run = d.run.getValue("remove"))), back) { Which160(stringResource(R.string.d150_pages), null, d.count, d.onScope) }
         "remove" -> ToolArea160("remove", listOf(item("remove_now", Icons.Outlined.Delete, stringResource(R.string.d153_remove_n, d.removeCount), run = d.onRemove)), back) { Which160(stringResource(R.string.remove), d.scope, d.count, d.onScope) }
         "sign" -> Signs160(d, back)
@@ -328,7 +328,7 @@ private fun Signs160(d: Do160, back: () -> Unit) {
             b?.let { Image(it.asImageBitmap(), null, Modifier.fillMaxSize().padding(5.dp), contentScale = ContentScale.Fit) } }
     }) { d.onSign(s.id) } } +
         listOfNotNull(if (current == null) null else Row160("sig_remove", Icons.Outlined.Delete, stringResource(R.string.remove), tag = "scan149_sig_remove") { d.onSign(null) }) +
-        Row160("sig_new", Icons.Outlined.Add, stringResource(R.string.d149_new_signature), tag = "scan149_sig_new", run = d.onNewSign)
+        Row160("sig_new", Icons.Outlined.Add, stringResource(R.string.w160_new), tag = "scan149_sig_new", run = d.onNewSign)
     ToolArea160("sign", rows, back) { Which160(stringResource(if (saved.isEmpty()) R.string.d149_no_signatures else R.string.d149_tool_sign), null, d.count, d.onScope) }
 }
 
@@ -351,11 +351,11 @@ internal fun CropRow160(ready: Boolean, free: Boolean, ratio: Boolean, straighte
                         onShape: (Float) -> Unit, onWhole: () -> Unit, onStraighten: () -> Unit, onZoom: () -> Unit) {
     fun shape(key: String, label: String, r: Float, drawn: Float) = Row160(key, null, label, enabled = ready, tag = "crop_$key", draw = { Sheet160(drawn) }) { onShape(r) }
     ToolArea160("crop_screen", listOf(
-        Row160("free", Icons.Outlined.Crop, stringResource(R.string.crop_free), on = free, enabled = ready, tag = "crop_free", run = onFree),
+        Row160("free", Icons.Outlined.Crop, stringResource(R.string.w160_free), on = free, enabled = ready, tag = "crop_free", run = onFree),
         Row160("ratio", Icons.Outlined.AspectRatio, stringResource(R.string.crop_ratio), on = ratio, enabled = ready, tag = "crop_ratio", run = onRatio),
         shape("a4", "A4", 1.4142f, .71f), shape("card", stringResource(R.string.crop_card), 85.6f / 53.98f, 1.5f), shape("letter", "Letter", 11f / 8.5f, .78f), shape("square", "1:1", 1f, 1f),
         Row160("straighten", Icons.AutoMirrored.Outlined.RotateRight, stringResource(R.string.d153_straighten), on = straighten, enabled = ready, tag = "crop_straighten", run = onStraighten),
-        Row160("whole", Icons.Outlined.Fullscreen, stringResource(R.string.scan_whole_photo), enabled = ready, tag = "crop_whole", run = onWhole),
+        Row160("whole", Icons.Outlined.Fullscreen, stringResource(R.string.w160_whole), enabled = ready, tag = "crop_whole", run = onWhole),
         Row160("zoom", Icons.Outlined.ZoomIn, stringResource(R.string.d153_zoom_in), on = zoom, enabled = ready, tag = "crop_zoom", run = onZoom))) {
         if (straighten) Row(Modifier.fillMaxWidth().padding(horizontal = 18.dp), verticalAlignment = Alignment.CenterVertically) {
             Text("%+.1f°".format(java.util.Locale.ROOT, tilt), color = Gold160, fontSize = 16.sp, fontWeight = FontWeight.Bold, maxLines = 1, modifier = Modifier.width(66.dp))

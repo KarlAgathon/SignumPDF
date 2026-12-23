@@ -494,13 +494,16 @@ fun SmartReadScreen(sessionId: String, autoPlay: Boolean = false) {
             val d = if (p.y < o.y) o.y - p.y else if (p.y > o.y + h) p.y - o.y - h else 0f
             if (d < far && b[i].text.isNotEmpty()) {
                 far = d
-                val raw = lay.getOffsetForPosition(Offset((p.x - o.x).coerceIn(0f, at.size.width.toFloat()), (p.y - o.y).coerceIn(0f, h.toFloat())))
+                val x = (p.x - o.x).coerceIn(0f, at.size.width.toFloat())
+                val gap = lay.getOffsetForPosition(Offset(x, (p.y - o.y).coerceIn(0f, h.toFloat())))
+                // 1.6.0: that is the nearest gap between two letters; the letter under the finger can be the one before it ("Do" became "not")
+                val raw = if (gap > 0 && gap <= lay.layoutInput.text.length && lay.getBoundingBox(gap - 1).let { x >= it.left && x <= it.right && lay.getLineForOffset(gap - 1) == lay.getLineForOffset(gap.coerceAtMost(lay.layoutInput.text.length)) }) gap - 1 else gap
                 best = Spot154(i, (raw - pl.lead).coerceIn(0, b[i].text.lastIndex))
             }
         }
         return best.takeIf { far < 200f }
     }
-    fun wordAt(sp: Spot154): Chosen154? = blocks?.getOrNull(sp.block)?.let { b -> Match154.word(b.text, sp.at).let { Chosen154(Spot154(sp.block, it.first), Spot154(sp.block, it.last)) } }
+    fun wordAt(sp: Spot154): Chosen154? = blocks?.getOrNull(sp.block)?.let { b -> Match154.word(b.text, if (sp.at in 1..b.text.lastIndex && b.text[sp.at].isWhitespace()) sp.at - 1 else sp.at).let { Chosen154(Spot154(sp.block, it.first), Spot154(sp.block, it.last)) } }
     /** from [first] to the finger, always whole words */
     fun grow(first: Chosen154, finger: Spot154): Chosen154 = (wordAt(finger) ?: Chosen154(finger, finger)).let { if (finger < first.from) it.from else it.to }.let { to -> if (to < first.from) Chosen154(to, first.to) else if (to > first.to) Chosen154(first.from, to) else first }
     fun finished() {
@@ -657,10 +660,10 @@ fun SmartReadScreen(sessionId: String, autoPlay: Boolean = false) {
         }
         settle(); return true
     }
-    suspend fun begin157(to: Int): Boolean {
+    suspend fun begin157(to: Int, held: Boolean = false): Boolean {
         val was = list.firstVisibleItemIndex to list.firstVisibleItemScrollOffset
         val marks157 = listOf(turn.cover, turn.roof, turn.coverRight)
-        val ok = turn.begin(to, sheetLayer, calm) { if (double) pair(to) else single(to) }
+        val ok = turn.begin(to, sheetLayer, calm, held) { if (double) pair(to) else single(to) }
         if (ok) turn.undo = { list.scrollToItem(was.first, was.second); if (double) { if (to < 0) starts.removeLastOrNull(); settle() } else { turn.cover = marks157[0]; turn.roof = marks157[1]; turn.coverRight = marks157[2] } }
         return ok
     }
@@ -674,7 +677,7 @@ fun SmartReadScreen(sessionId: String, autoPlay: Boolean = false) {
     Box(Modifier.fillMaxSize().background(bg).onGloballyPositioned { root = it }) {
         androidx.compose.material3.ProvideTextStyle(androidx.compose.material3.LocalTextStyle.current.copy(fontFamily = family)) {
         val spotNow by rememberUpdatedState<(Offset) -> Spot154?> { spotAt(it) }
-        val turnNow by rememberUpdatedState<suspend (Int) -> Boolean> { begin157(it) }
+        val turnNow by rememberUpdatedState<suspend (Int, Boolean) -> Boolean> { to, held -> begin157(to, held) }
         val sideways by rememberUpdatedState(wayNow != ReaderLayout.VERTICAL)
         val slides = wayNow == ReaderLayout.SWIPE
         @Composable fun Words157(state: androidx.compose.foundation.lazy.LazyListState, where: HashMap<Int, Placed154>, side: Int, m: Modifier) {
@@ -769,6 +772,8 @@ fun SmartReadScreen(sessionId: String, autoPlay: Boolean = false) {
             awaitEachGesture {
                 val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
                 // 0 = a tap, 1 = scrolling or something else, 2 = drawn along a line with a tool on; null = held still
+                // 4 (1.6.0, owner's video 23.12.2026: the page ran away while he chose words) = the finger rested on a word and is then drawn
+                // along the line: that is choosing text, only a swipe turns the page
                 val kind = withTimeoutOrNull(viewConfiguration.longPressTimeoutMillis) {
                     while (true) {
                         val ev = awaitPointerEvent(PointerEventPass.Initial)
@@ -776,7 +781,7 @@ fun SmartReadScreen(sessionId: String, autoPlay: Boolean = false) {
                         val ch = ev.changes.firstOrNull { it.id == down.id } ?: return@withTimeoutOrNull 1
                         if (!ch.pressed) return@withTimeoutOrNull 0
                         val d = ch.position - down.position
-                        if (d.getDistance() > viewConfiguration.touchSlop) return@withTimeoutOrNull if (tool != null && kotlin.math.abs(d.x) > kotlin.math.abs(d.y)) { ch.consume(); 2 } else if (tool == null && sideways && kotlin.math.abs(d.x) > kotlin.math.abs(d.y) * 1.5f) { ch.consume(); 3 } else 1
+                        if (d.getDistance() > viewConfiguration.touchSlop) return@withTimeoutOrNull if (tool != null && kotlin.math.abs(d.x) > kotlin.math.abs(d.y)) { ch.consume(); 2 } else if (tool == null && chosen == null && kotlin.math.abs(d.x) > kotlin.math.abs(d.y) && ch.uptimeMillis - down.uptimeMillis >= REST160 && spotNow(down.position) != null) { ch.consume(); 4 } else if (tool == null && sideways && kotlin.math.abs(d.x) > kotlin.math.abs(d.y) * 1.5f) { ch.consume(); 3 } else 1
                     }
                     @Suppress("UNREACHABLE_CODE") 1
                 }
@@ -787,7 +792,7 @@ fun SmartReadScreen(sessionId: String, autoPlay: Boolean = false) {
                     var dx = 0f; val speed = androidx.compose.ui.input.pointer.util.VelocityTracker(); var up = false
                     val width = size.width.toFloat(); val start = currentEvent.changes.firstOrNull { it.id == down.id }?.position?.x ?: down.position.x
                     val way = if (start < down.position.x) -1 else 1
-                    val opened = scope.async { turnNow(way) }
+                    val opened = scope.async { turnNow(way, true) }
                     while (true) {
                         val ev = awaitPointerEvent(PointerEventPass.Initial)
                         ev.changes.forEach { it.consume() }
@@ -798,14 +803,14 @@ fun SmartReadScreen(sessionId: String, autoPlay: Boolean = false) {
                     }
                     val v = speed.calculateVelocity().x
                     val yes = up && dx * way > 0 && (kotlin.math.abs(dx) > width * .22f || v * way > 500.dp.toPx())
-                    scope.launch { if (opened.await()) turn.end(yes) { turn.undo() } }
+                    scope.launch { if (opened.await()) turn.end(yes) { turn.undo() } else if (turn.bare && yes && turnNow(way, false)) turn.end(true) { } }
                     return@awaitEachGesture
                 }
                 if (kind == 0) { tapNow(down.position); return@awaitEachGesture }
                 val start = spotNow(down.position)?.let { wordAt(it) } ?: return@awaitEachGesture
                 options = false; openMark = null
                 choosing = true; chosen = start
-                if (kind == null) view.performHapticFeedback(android.view.HapticFeedbackConstants.LONG_PRESS)
+                if (kind == null || kind == 4) view.performHapticFeedback(android.view.HapticFeedbackConstants.LONG_PRESS)
                 while (true) {
                     val ev = awaitPointerEvent(PointerEventPass.Initial)
                     ev.changes.forEach { it.consume() }
@@ -855,7 +860,7 @@ fun SmartReadScreen(sessionId: String, autoPlay: Boolean = false) {
         if (options) {
             fun opt(key: String, icon: androidx.compose.ui.graphics.vector.ImageVector, label: String, run: () -> Unit) = Option154(key, icon, label) { options = false; run() }
             OptionsRow154(listOf(
-                opt("goto", Icons.Outlined.Pageview, stringResource(R.string.d154_goto)) { goTo = true },
+                opt("goto", Icons.Outlined.Pageview, stringResource(R.string.w160_page)) { goTo = true },
                 opt("contents", Icons.AutoMirrored.Outlined.List, stringResource(R.string.d154_contents)) { contents = true },
                 opt("notes", Icons153.Note, stringResource(R.string.d153_fan_notes)) { notes = true },
                 opt("search", Icons.Outlined.Search, stringResource(R.string.search)) { openSearch() },
@@ -1114,3 +1119,6 @@ internal fun leaveTo151(sessionId: String, action: StartAction) {
         (App.stack.last() as? Screen.Workspace)?.let { if (action != StartAction.NONE) App.replace(it.copy(action = action)) }
     } else App.replace(Screen.Workspace(sessionId, WsMode.VIEW, action))
 }
+
+/** so long the finger rests on a word before drawing along the line means choosing text (ms) */
+private const val REST160 = 220L

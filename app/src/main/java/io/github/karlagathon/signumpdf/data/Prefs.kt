@@ -367,6 +367,10 @@ object Prefs {
     var lensZoom159: Int
         get() = sp.getInt("lens_zoom159", 1).coerceIn(0, 4)
         set(v) { sp.edit().putInt("lens_zoom159", v).apply() }
+    /** how often it was said that a held word is chosen (1.6.0) */
+    var lensHow160: Int
+        get() = sp.getInt("lens_how160", 0)
+        set(v) { sp.edit().putInt("lens_how160", v).apply() }
     var lensWords159: Boolean
         get() = sp.getBoolean("lens_words159", false)
         set(v) { sp.edit().putBoolean("lens_words159", v).apply() }

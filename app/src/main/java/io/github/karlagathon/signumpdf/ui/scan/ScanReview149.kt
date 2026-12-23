@@ -209,7 +209,7 @@ internal fun ScanBottom149(enabled: Boolean, onShare: () -> Unit, onSave: () -> 
     io.github.karlagathon.signumpdf.ui.components.CameraRow153(
         io.github.karlagathon.signumpdf.ui.components.Round153(Icons.AutoMirrored.Outlined.Send, if (taken > 0) stringResource(R.string.d160_send_n, taken) else stringResource(R.string.d160_send), "scan_review_share", enabled, onShare),
         io.github.karlagathon.signumpdf.ui.components.Round153(Icons.Outlined.Save, if (taken > 0) stringResource(R.string.d153_save_n, taken) else stringResource(R.string.save), "scan_finish", enabled, onSave),
-        io.github.karlagathon.signumpdf.ui.components.Round153(Icons.Outlined.AddAPhoto, if (take != null) stringResource(R.string.d159_take_n, take) else stringResource(R.string.d160_more_pages), "scan_continue", enabled, onContinue),
+        io.github.karlagathon.signumpdf.ui.components.Round153(Icons.Outlined.AddAPhoto, if (take != null) stringResource(R.string.d159_take_n, take) else stringResource(R.string.w160_add), "scan_continue", enabled, onContinue),
         mainSize = if (low) 76.dp else 90.dp, sideSize = if (low) 64.dp else 76.dp)
 }
 

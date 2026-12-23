@@ -371,7 +371,7 @@
     <string name="split_each">En fil per sida</string>
     <string name="splitting">Delar upp…</string>
     <string name="start">Starta</string>
-    <string name="strikeout">Stryk över</string>
+    <string name="strikeout">Stryk</string>
     <string name="stroke_width">Linjebredd: %1$.1f pt</string>
     <string name="t_convert">Konvertera</string>
     <string name="t_create">Skapa</string>
@@ -380,7 +380,7 @@
     <string name="t_ocr">OCR</string>
     <string name="t_open">Öppna</string>
     <string name="t_pages">Sidor</string>
-    <string name="t_print">Skriv ut</string>
+    <string name="t_print">Utskrift</string>
     <string name="t_protect">Skydda</string>
     <string name="t_scan">Skanna</string>
     <string name="t_sign">Signera</string>
@@ -889,7 +889,7 @@
     <string name="scan_resume">Fortsätt</string>
     <string name="scan_resume_text">En skanning med %1$d sidor avslutades inte. Vill du fortsätta med de här sidorna?</string>
     <string name="scan_resume_title">Oavslutad skanning</string>
-    <string name="scan_retake">Ta om</string>
+    <string name="scan_retake">Omtag</string>
     <string name="scan_review_title">Granskning – %1$d sidor</string>
     <string name="scan_whole_photo">Hela fotot</string>
     <string name="scanner_choose">Vilken skanner vill du använda?</string>
@@ -2464,7 +2464,7 @@
     <string name="d153_pages_removed">Borttagna sidor: %1$d</string>
     <string name="d153_crop_hint">Dra hörnen till papperets kanter</string>
     <string name="d153_crop_zoom_hint">Förstora bilden med två fingrar</string>
-    <string name="d153_straighten">Räta upp</string>
+    <string name="d153_straighten">Räta</string>
     <string name="d153_zoom_in">Förstora</string>
     <string name="d153_find_edges">Hitta kanter</string>
     <string name="d153_no_edges">Papperets kanter hittades inte</string>
@@ -2703,4 +2703,17 @@
     <string name="d160_in_next">Nästa sida om</string>
     <string name="d160_in_done">Klart om</string>
     <string name="d160_sentence_hint">Hela meningen med stor text</string>
+    <string name="w160_all">Allt</string>
+    <string name="w160_page">Sida</string>
+    <string name="w160_smart">Smart</string>
+    <string name="w160_paper">Papper</string>
+    <string name="w160_free">Fri</string>
+    <string name="w160_whole">Hela</string>
+    <string name="w160_edges">Kanter</string>
+    <string name="w160_blank">Tomma</string>
+    <string name="w160_left">Vänster</string>
+    <string name="w160_right">Höger</string>
+    <string name="w160_add">Fler</string>
+    <string name="w160_new">Ny</string>
+    <string name="w160_lens_hold">Håll på ett ord för att markera text. Flytta sidan med två fingrar.</string>
 </resources>

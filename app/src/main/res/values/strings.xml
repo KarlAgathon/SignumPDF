@@ -372,7 +372,7 @@
     <string name="split_each">One file per page</string>
     <string name="splitting">Splitting…</string>
     <string name="start">Start</string>
-    <string name="strikeout">Strike out</string>
+    <string name="strikeout">Strike</string>
     <string name="stroke_width">Line width: %1$.1f pt</string>
     <string name="t_convert">Convert</string>
     <string name="t_create">Create</string>
@@ -1030,7 +1030,7 @@
     <string name="draft_write_failed">Recovery copy could not be updated. Save your changes before leaving.</string>
     <string name="draft_history_partial">Recovered the current revision. Earlier undo history is unavailable.</string>
     <string name="protected_rewrite">This operation cannot retain the original PDF protection. The owner can create a separately protected copy.</string>
-    <string name="crop_ratio">Proportional</string>
+    <string name="crop_ratio">Ratio</string>
     <string name="crop_free">Free crop</string>
     <string name="scanner_choice">Choose scanner</string>
     <string name="scanner_internal">SIGNUM Scanner</string>
@@ -1699,7 +1699,7 @@
     <string name="scan_already_scanned">Already scanned (page %1$d) – show the next page</string>
     <string name="scan_pages_taken">%1$d pages scanned</string>
     <string name="diag_sc_docaligner">DocAligner</string>
-    <string name="crop_card">ID card</string>
+    <string name="crop_card">Card</string>
     <string name="scan_capture_title">Taking pictures</string>
     <string name="scan_capture_sub">Sound, vibration, speed and picture quality</string>
     <string name="scan_sound">Shutter sound</string>
@@ -2666,8 +2666,8 @@
     <string name="d159_twin_one">One of them has to stay.</string>
     <string name="d159_twins_back">You can take them back out of the trash.</string>
     <string name="d159_twins_go">To the trash (%1$d)</string>
-    <string name="d159_bar_case">Letter case</string>
-    <string name="d159_bar_dashed">Dashed line</string>
+    <string name="d159_bar_case">Case</string>
+    <string name="d159_bar_dashed">Dashed</string>
     <string name="d159_bar_hint">Drag to change the order. What you switch off leaves the bar and can come back any time.</string>
     <string name="d159_bar_tune">Reorder</string>
     <string name="d160_after">View after the photo</string>
@@ -2704,4 +2704,17 @@
     <string name="d160_in_next">Next page in</string>
     <string name="d160_in_done">Done in</string>
     <string name="d160_sentence_hint">The whole sentence in large letters</string>
+    <string name="w160_all">All</string>
+    <string name="w160_page">Page</string>
+    <string name="w160_smart">Smart</string>
+    <string name="w160_paper">Paper</string>
+    <string name="w160_free">Free</string>
+    <string name="w160_whole">Full</string>
+    <string name="w160_edges">Edges</string>
+    <string name="w160_blank">Blank</string>
+    <string name="w160_left">Left</string>
+    <string name="w160_right">Right</string>
+    <string name="w160_add">Add</string>
+    <string name="w160_new">New</string>
+    <string name="w160_lens_hold">Hold a word to choose text. Two fingers move the page.</string>
 </resources>

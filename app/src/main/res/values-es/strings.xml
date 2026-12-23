@@ -463,8 +463,8 @@
     <string name="comment_hint">El texto seleccionado se resalta y se le adjunta tu comentario (visible en cualquier app de PDF).</string>
     <string name="arrow">Flecha</string>
     <string name="triangle">Triángulo</string>
-    <string name="smaller">Más pequeño</string>
-    <string name="larger">Más grande</string>
+    <string name="smaller">Reducir</string>
+    <string name="larger">Ampliar</string>
     <string name="copied_chars">Copiado (%1$d caracteres)</string>
     <string name="pen_pen">Bolígrafo</string>
     <string name="pen_marker">Rotulador</string>
@@ -2505,7 +2505,7 @@
     <string name="d154_hint">Toca los puntos para ver todas las opciones</string>
     <string name="d154_not_found">No se encontró este lugar con seguridad en la página, así que no se marcó nada</string>
     <string name="d154_goto">Ir a pág.</string>
-    <string name="d154_aloud">En voz alta</string>
+    <string name="d154_aloud">Escuchar</string>
     <string name="d154_mark">Marcar</string>
     <string name="d155_of">%1$d de %2$d</string>
     <string name="d156_places">Lugares: %1$d</string>
@@ -2706,4 +2706,17 @@
     <string name="d160_in_next">Página siguiente en</string>
     <string name="d160_in_done">Listo en</string>
     <string name="d160_sentence_hint">La frase entera en letra grande</string>
+    <string name="w160_all">Todo</string>
+    <string name="w160_page">Página</string>
+    <string name="w160_smart">Smart</string>
+    <string name="w160_paper">Papel</string>
+    <string name="w160_free">Libre</string>
+    <string name="w160_whole">Completa</string>
+    <string name="w160_edges">Bordes</string>
+    <string name="w160_blank">Vacías</string>
+    <string name="w160_left">Izquierda</string>
+    <string name="w160_right">Derecha</string>
+    <string name="w160_add">Añadir</string>
+    <string name="w160_new">Nueva</string>
+    <string name="w160_lens_hold">Mantén pulsada una palabra para seleccionar texto. Con dos dedos mueves la página.</string>
 </resources>

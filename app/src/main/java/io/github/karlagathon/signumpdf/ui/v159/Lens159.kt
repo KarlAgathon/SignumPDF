@@ -46,6 +46,7 @@ import io.github.karlagathon.signumpdf.pdf.PageScan
 import io.github.karlagathon.signumpdf.ui.components.BarItem157
 import io.github.karlagathon.signumpdf.ui.components.fit157
 import io.github.karlagathon.signumpdf.ui.theme.Champagne
+import io.github.karlagathon.signumpdf.ui.workspace.TextSel
 import io.github.karlagathon.signumpdf.ui.workspace.WsState
 import io.github.karlagathon.signumpdf.ui.workspace.wordAt
 import kotlin.math.roundToInt
@@ -76,7 +77,7 @@ internal object LensMath159 {
     }
 
     /** the sentence around character [i]: text, and where the touched word stands in it */
-    fun sentence(sc: PageScan, i: Int, most: Int = 420): Triple<String, Int, Int> {
+    fun sentence(sc: PageScan, i: Int, most: Int = 420, chosen: IntRange? = null): Triple<String, Int, Int> {
         val c = sc.chars
         fun height(k: Int) = (c[k].box.bottom - c[k].box.top).coerceAtLeast(1f)
         // a new paragraph, a heading or another column is another sentence
@@ -92,7 +93,7 @@ internal object LensMath159 {
             return next.text.firstOrNull()?.isLowerCase() != true }
         var a = i; while (a > 0 && i - a < most && !apart(a) && !ends(a - 1)) a--
         var b = i; while (b < c.size - 1 && b - a < most && !ends(b) && !apart(b + 1)) b++
-        val (wa, wb) = wordAt(sc, i); val sb = StringBuilder(); var from = 0; var to = 0
+        val (wa, wb) = chosen?.takeIf { it.first <= b && it.last >= a }?.let { maxOf(it.first, a) to minOf(it.last, b) } ?: wordAt(sc, i); val sb = StringBuilder(); var from = 0; var to = 0
         for (k in a..b) {
             if (k > a) {
                 if (c[k].run != c[k - 1].run) {
@@ -105,6 +106,16 @@ internal object LensMath159 {
             if (k == wb) to = sb.length
         }
         return Triple(sb.toString(), from.coerceAtMost(sb.length), to.coerceIn(from.coerceAtMost(sb.length), sb.length))
+    }
+}
+
+/** two fingers move the page while the magnifier stays */
+private suspend fun androidx.compose.ui.input.pointer.AwaitPointerEventScope.pan160(list: LazyListState) {
+    while (true) {
+        val e = awaitPointerEvent(); val on = e.changes.filter { it.pressed }; val by = on.map { it.position.y - it.previousPosition.y }
+        e.changes.forEach { it.consume() }
+        if (on.isEmpty()) break
+        if (on.size > 1) list.dispatchRawDelta(-by.average().toFloat())
     }
 }
 
@@ -122,7 +133,8 @@ internal fun BoxScope.Lens159(st: WsState, list: LazyListState, origin: Offset, 
     var words by remember { mutableStateOf(Prefs.lensWords159) }
     var paper by remember { mutableIntStateOf(Prefs.lensPaper159) }
     var finger by remember { mutableStateOf(st.lensAt159?.let { (p, x, y) -> st.pagePlacement[p]?.let { (o, k) -> o + Offset(x * k, y * k) - origin } } ?: Offset.Unspecified) }
-    LaunchedEffect(Unit) { st.lensAt159 = null }
+    LaunchedEffect(Unit) { st.lensAt159 = null; st.marking154 = false; st.markTool154 = null }
+    val view = androidx.compose.ui.platform.LocalView.current
     var down by remember { mutableStateOf(false) }
     BackHandler { onClose() }
     BoxWithConstraints(Modifier.matchParentSize().testTag("lens159")) {
@@ -139,7 +151,19 @@ internal fun BoxScope.Lens159(st: WsState, list: LazyListState, origin: Offset, 
         LaunchedEffect(page, s.current.rev) { loadScan(page) }
         val scan = st.scans[st.scanKey(page)]
         val here = if (words) scan?.let { LensMath159.near(it, pt.x, pt.y) } else null
-        val said = remember(scan, here) { if (scan != null && here != null) LensMath159.sentence(scan, here) else null }
+        val picked = st.textSel?.takeIf { it.page == page }?.norm()
+        val said = remember(scan, here, picked) { if (scan != null && here != null) LensMath159.sentence(scan, here, chosen = picked?.let { it.a..it.b }) else null }
+        /** the page and the character right under a finger; null = there is no text */
+        fun charUnder(o: Offset): Pair<Int, Int>? {
+            val r = origin + o
+            for (i in seen) { val (from, kk) = st.pagePlacement[i] ?: continue; val x = (r.x - from.x) / kk; val y = (r.y - from.y) / kk; val sc = st.scans[st.scanKey(i)] ?: continue
+                if (y < 0f || y > (s.geoms.getOrNull(i)?.height ?: 0f)) continue
+                val n = LensMath159.near(sc, x, y) ?: continue; val b = sc.chars[n].box; val room = with(density) { 22.dp.toPx() } / kk
+                if (x > b.left - room && x < b.right + room && y > b.top - room && y < b.bottom + room) return i to n }
+            return null
+        }
+        val under by rememberUpdatedState<(Offset) -> Pair<Int, Int>?> { charUnder(it) }
+        val stay by rememberUpdatedState { st.lensAt159 = Triple(page, pt.x, pt.y) }
 
         // moving near the upper or lower edge turns the page on
         val edge = with(density) { 54.dp.toPx() }; val atNow by rememberUpdatedState(at)
@@ -151,7 +175,33 @@ internal fun BoxScope.Lens159(st: WsState, list: LazyListState, origin: Offset, 
         Box(Modifier.fillMaxSize().padding(end = side).pointerInput(Unit) {
             awaitEachGesture {
                 val first = awaitFirstDown(); first.consume(); finger = first.position; down = true
-                try { while (true) { val e = awaitPointerEvent(); val c = e.changes.firstOrNull { it.id == first.id } ?: break; c.consume(); if (!c.pressed) break; finger = c.position } } finally { down = false }
+                // 1.6.0 (owner's video 23.12.2026: "I have to switch it off to choose text"): one finger reads, a held word is chosen,
+                // two fingers move the page
+                try {
+                    // 0 = lifted, 1 = moved, 2 = a second finger, null = held still
+                    val kind = withTimeoutOrNull(viewConfiguration.longPressTimeoutMillis) { var out = -1
+                        while (out < 0) { val e = awaitPointerEvent(); val c = e.changes.firstOrNull { it.id == first.id }; val more = e.changes.count { it.pressed } > 1; e.changes.forEach { it.consume() }
+                            if (c == null || !c.pressed) out = 0 else if (more) out = 2 else { finger = c.position; if ((c.position - first.position).getDistance() > viewConfiguration.touchSlop) out = 1 } }
+                        out }
+                    if (kind == 0) return@awaitEachGesture
+                    if (kind == 2) { down = false; pan160(list); return@awaitEachGesture }
+                    val start = if (kind == null) under(finger) else null
+                    val word = start?.let { (p, i) -> st.scans[st.scanKey(p)]?.let { wordAt(it, i) } }
+                    if (start != null && word != null) {
+                        view.performHapticFeedback(android.view.HapticFeedbackConstants.LONG_PRESS)
+                        st.selDragging = true; st.selAnchor = word.first; st.selAnchorEnd = word.second; st.textSel = TextSel(start.first, word.first, word.second)
+                    }
+                    try {
+                        while (true) { val e = awaitPointerEvent(); val c = e.changes.firstOrNull { it.id == first.id } ?: break; val more = e.changes.count { it.pressed } > 1; e.changes.forEach { it.consume() }
+                            if (!c.pressed) break
+                            if (more && start == null) { down = false; pan160(list); break }
+                            finger = c.position
+                            if (start != null && word != null && (c.position - first.position).getDistance() > viewConfiguration.touchSlop) under(c.position)?.takeIf { it.first == start.first }?.let { (p, i) ->
+                                val (a, b) = st.scans[st.scanKey(p)]?.let { wordAt(it, i) } ?: return@let
+                                st.textSel = TextSel(p, minOf(a, word.first), maxOf(b, word.second)) }
+                        }
+                    } finally { if (st.selDragging) { stay(); st.selDragging = false; st.marking154 = true } }
+                } finally { down = false }
             }
         }.testTag("lens159_pad"))
 
@@ -183,6 +233,7 @@ internal fun BoxScope.Lens159(st: WsState, list: LazyListState, origin: Offset, 
                 s.renderer?.renderPart(page, fw, fh, (part[0] * per).roundToInt(), (part[1] * per).roundToInt(), lw.roundToInt(), lhPx.roundToInt())?.let { sharp = part to it }
             }
             val filter = when (paper) { 1 -> Cream159; 2 -> Black159; else -> null }
+            val marks160 = picked?.let { r -> scan?.chars?.subList(r.a.coerceIn(0, scan.chars.size), (r.b + 1).coerceIn(0, scan.chars.size))?.map { it.box } }.orEmpty()
             Canvas(lens.height(lh).testTag("lens159_page")) {
                 val now = sharp
                 if (now != null && !now.second.isRecycled) drawImage(now.second.asImageBitmap(), colorFilter = filter)
@@ -194,13 +245,16 @@ internal fun BoxScope.Lens159(st: WsState, list: LazyListState, origin: Offset, 
                     drawImage(b.asImageBitmap(), IntOffset(l.toInt(), t.toInt()), IntSize((rr - l).toInt().coerceAtLeast(1), (bb - t).toInt().coerceAtLeast(1)),
                         IntOffset(((l / bx - part[0]) * per).roundToInt(), ((t / by - part[1]) * per).roundToInt()), IntSize(((rr - l) / bx * per).roundToInt(), ((bb - t) / by * per).roundToInt()), colorFilter = filter, filterQuality = FilterQuality.Medium)
                 }
+                // the words that are being chosen
+                marks160.forEach { m -> drawRect(Color(0x66E3B23C), Offset((m.left - part[0]) * per, (m.top - part[1]) * per), androidx.compose.ui.geometry.Size((m.right - m.left) * per, (m.bottom - m.top) * per)) }
             }
         }
         // where the finger is (or was)
         Box(Modifier.offset { IntOffset((at.x - 21.dp.toPx()).roundToInt(), (at.y - 21.dp.toPx()).roundToInt()) }.size(42.dp).clip(CircleShape).background(Champagne.Soft.copy(alpha = if (down) .18f else .32f)).border(2.dp, Champagne.Line, CircleShape))
 
         // one word cannot say it, so the first look does: said for a moment when it is switched on
-        val hint160 = stringResource(R.string.d160_sentence_hint)
+        val hint160 = stringResource(R.string.d160_sentence_hint); val how160 = stringResource(R.string.w160_lens_hold)
+        LaunchedEffect(Unit) { if (Prefs.lensHow160 < 3) { Prefs.lensHow160 += 1; io.github.karlagathon.signumpdf.ui.App.toast(how160) } }
         androidx.compose.runtime.DisposableEffect(fit.low) { io.github.karlagathon.signumpdf.ui.App.snackLift159 = if (fit.low) 24f else 116f; onDispose { io.github.karlagathon.signumpdf.ui.App.snackLift159 = 80f } }
         val items = listOf(
             BarItem157("more", Icons.Outlined.ZoomIn, stringResource(R.string.larger)) { step = (step + 1).coerceAtMost(LensMath159.ZOOM.lastIndex); Prefs.lensZoom159 = step },

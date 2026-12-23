@@ -371,7 +371,7 @@
     <string name="split_each">Un fișier pe pagină</string>
     <string name="splitting">Se împarte…</string>
     <string name="start">Pornește</string>
-    <string name="strikeout">Taie textul</string>
+    <string name="strikeout">Tăiere</string>
     <string name="stroke_width">Grosimea liniei: %1$.1f pt</string>
     <string name="t_convert">Convertește</string>
     <string name="t_create">Creează</string>
@@ -463,8 +463,8 @@
     <string name="comment_hint">Textul selectat este evidențiat și comentariul tău este atașat (vizibil în orice aplicație PDF).</string>
     <string name="arrow">Săgeată</string>
     <string name="triangle">Triunghi</string>
-    <string name="smaller">Mai mic</string>
-    <string name="larger">Mai mare</string>
+    <string name="smaller">Micșorează</string>
+    <string name="larger">Mărește</string>
     <string name="copied_chars">Copiat (%1$d caractere)</string>
     <string name="pen_pen">Pix</string>
     <string name="pen_marker">Marker</string>
@@ -2505,7 +2505,7 @@
     <string name="d154_hint">Atinge punctele pentru toate opțiunile</string>
     <string name="d154_not_found">Locul nu a fost găsit cu siguranță în pagină, așa că nu s-a marcat nimic</string>
     <string name="d154_goto">La pagina</string>
-    <string name="d154_aloud">Cu voce</string>
+    <string name="d154_aloud">Ascultă</string>
     <string name="d154_mark">Marchează</string>
     <string name="d155_of">%1$d din %2$d</string>
     <string name="d156_places">Locuri: %1$d</string>
@@ -2706,4 +2706,17 @@
     <string name="d160_in_next">Pagina următoare în</string>
     <string name="d160_in_done">Gata în</string>
     <string name="d160_sentence_hint">Toată propoziția cu litere mari</string>
+    <string name="w160_all">Tot</string>
+    <string name="w160_page">Pagina</string>
+    <string name="w160_smart">Smart</string>
+    <string name="w160_paper">Hârtie</string>
+    <string name="w160_free">Liber</string>
+    <string name="w160_whole">Toată</string>
+    <string name="w160_edges">Margini</string>
+    <string name="w160_blank">Goale</string>
+    <string name="w160_left">Stânga</string>
+    <string name="w160_right">Dreapta</string>
+    <string name="w160_add">Adaugă</string>
+    <string name="w160_new">Nouă</string>
+    <string name="w160_lens_hold">Ține apăsat pe un cuvânt ca să selectezi text. Cu două degete muți pagina.</string>
 </resources>

@@ -2504,11 +2504,11 @@
     <string name="d154_preparing">Przygotowuję do czytania</string>
     <string name="d154_left_s">jeszcze około %1$d s</string>
     <string name="d154_left_min">jeszcze około %1$d min</string>
-    <string name="d154_contents">Spis treści</string>
+    <string name="d154_contents">Spis</string>
     <string name="d154_hint">Dotknij kropek, aby zobaczyć wszystkie opcje</string>
     <string name="d154_not_found">Nie znaleziono na pewno tego miejsca na stronie, więc nic nie zaznaczono</string>
     <string name="d154_goto">Idź do str.</string>
-    <string name="d154_aloud">Na głos</string>
+    <string name="d154_aloud">Słuchaj</string>
     <string name="d154_mark">Zaznacz</string>
     <string name="d155_of">%1$d z %2$d</string>
     <string name="d156_places">Miejsca: %1$d</string>
@@ -2671,7 +2671,7 @@
     <string name="d159_twin_one">Jeden musi zostać.</string>
     <string name="d159_twins_back">Możesz je przywrócić z kosza.</string>
     <string name="d159_twins_go">Do kosza (%1$d)</string>
-    <string name="d159_bar_case">Wielkość liter</string>
+    <string name="d159_bar_case">Litery</string>
     <string name="d159_bar_dashed">Przerywana</string>
     <string name="d159_bar_hint">Przeciągnij, aby zmienić kolejność. Wyłączone znika z paska i możesz to przywrócić w każdej chwili.</string>
     <string name="d159_bar_tune">Dostosuj</string>
@@ -2709,4 +2709,17 @@
     <string name="d160_in_next">Następna strona za</string>
     <string name="d160_in_done">Gotowe za</string>
     <string name="d160_sentence_hint">Całe zdanie dużym drukiem</string>
+    <string name="w160_all">Wszystko</string>
+    <string name="w160_page">Strona</string>
+    <string name="w160_smart">Smart</string>
+    <string name="w160_paper">Papier</string>
+    <string name="w160_free">Dowolnie</string>
+    <string name="w160_whole">Całe</string>
+    <string name="w160_edges">Krawędzie</string>
+    <string name="w160_blank">Puste</string>
+    <string name="w160_left">Lewo</string>
+    <string name="w160_right">Prawo</string>
+    <string name="w160_add">Dodaj</string>
+    <string name="w160_new">Nowy</string>
+    <string name="w160_lens_hold">Przytrzymaj słowo, aby zaznaczyć tekst. Dwoma palcami przesuwasz stronę.</string>
 </resources>

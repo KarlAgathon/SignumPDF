@@ -463,8 +463,8 @@
     <string name="comment_hint">Il testo selezionato viene evidenziato e il tuo commento viene allegato (visibile in qualsiasi app PDF).</string>
     <string name="arrow">Freccia</string>
     <string name="triangle">Triangolo</string>
-    <string name="smaller">Più piccolo</string>
-    <string name="larger">Più grande</string>
+    <string name="smaller">Riduci</string>
+    <string name="larger">Ingrandisci</string>
     <string name="copied_chars">Copiato (%1$d caratteri)</string>
     <string name="pen_pen">Penna</string>
     <string name="pen_marker">Evidenziatore</string>
@@ -2505,7 +2505,7 @@
     <string name="d154_hint">Tocca i puntini per tutte le opzioni</string>
     <string name="d154_not_found">Questo punto non è stato trovato con certezza nella pagina, quindi non è stato segnato nulla</string>
     <string name="d154_goto">Vai a pag.</string>
-    <string name="d154_aloud">Ad alta voce</string>
+    <string name="d154_aloud">Ascolta</string>
     <string name="d154_mark">Segna</string>
     <string name="d155_of">%1$d di %2$d</string>
     <string name="d156_places">Punti: %1$d</string>
@@ -2706,4 +2706,17 @@
     <string name="d160_in_next">Pagina seguente tra</string>
     <string name="d160_in_done">Fine tra</string>
     <string name="d160_sentence_hint">La frase intera in caratteri grandi</string>
+    <string name="w160_all">Tutto</string>
+    <string name="w160_page">Pagina</string>
+    <string name="w160_smart">Smart</string>
+    <string name="w160_paper">Carta</string>
+    <string name="w160_free">Libero</string>
+    <string name="w160_whole">Intera</string>
+    <string name="w160_edges">Bordi</string>
+    <string name="w160_blank">Vuote</string>
+    <string name="w160_left">Sinistra</string>
+    <string name="w160_right">Destra</string>
+    <string name="w160_add">Aggiungi</string>
+    <string name="w160_new">Nuova</string>
+    <string name="w160_lens_hold">Tieni premuta una parola per selezionare il testo. Con due dita sposti la pagina.</string>
 </resources>

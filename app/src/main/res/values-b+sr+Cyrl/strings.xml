@@ -1029,7 +1029,7 @@
     <string name="draft_write_failed">Копија за опоравак није ажурирана. Сачувајте измене пре изласка.</string>
     <string name="draft_history_partial">Враћена је тренутна верзија. Ранија историја измена није доступна.</string>
     <string name="protected_rewrite">Овим поступком није могуће задржати изворну заштиту PDF-а. Власник може направити посебно заштићену копију.</string>
-    <string name="crop_ratio">Задржи однос страница</string>
+    <string name="crop_ratio">Однос</string>
     <string name="crop_free">Слободно исецање</string>
     <string name="scanner_choice">Изаберите скенер</string>
     <string name="scanner_internal">SIGNUM скенер</string>
@@ -2668,7 +2668,7 @@
     <string name="d159_twin_one">Један мора да остане.</string>
     <string name="d159_twins_back">Из канте можеш да их вратиш.</string>
     <string name="d159_twins_go">У канту (%1$d)</string>
-    <string name="d159_bar_case">Слова Аа</string>
+    <string name="d159_bar_case">Слова</string>
     <string name="d159_bar_dashed">Испрекидано</string>
     <string name="d159_bar_hint">Превуци да промениш редослед. Што угасиш, нестане са траке и можеш да га вратиш кад хоћеш.</string>
     <string name="d159_bar_tune">Редослед</string>
@@ -2706,4 +2706,17 @@
     <string name="d160_in_next">Следећа страница за</string>
     <string name="d160_in_done">Готово за</string>
     <string name="d160_sentence_hint">Цела реченица, крупним словима</string>
+    <string name="w160_all">Све</string>
+    <string name="w160_page">Страница</string>
+    <string name="w160_smart">Паметно</string>
+    <string name="w160_paper">Папир</string>
+    <string name="w160_free">Слободно</string>
+    <string name="w160_whole">Цела</string>
+    <string name="w160_edges">Ивице</string>
+    <string name="w160_blank">Празне</string>
+    <string name="w160_left">Лево</string>
+    <string name="w160_right">Десно</string>
+    <string name="w160_add">Додај</string>
+    <string name="w160_new">Нови</string>
+    <string name="w160_lens_hold">Држи прст на речи да означиш текст. Са два прста помераш страницу.</string>
 </resources>

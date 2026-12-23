@@ -132,7 +132,7 @@
     <string name="err_read">Dosya artık açılamıyor. Paylaşan uygulama yalnızca geçici erişim verdi veya dosya taşındı. Aç ile yeniden açın – böylece Signum erişimi korur.</string>
     <string name="err_too_large">Dosya çok büyük.</string>
     <string name="err_unsupported_edit">Bu öğe doğrudan değiştirilemez. Hiçbir şey değiştirilmedi.</string>
-    <string name="export">Dışa aktar</string>
+    <string name="export">Aktar</string>
     <string name="export_jpg">Sayfalar JPEG olarak (150 dpi, ZIP)</string>
     <string name="export_png">Sayfalar PNG olarak (150 dpi, ZIP)</string>
     <string name="export_png_hi">Sayfalar PNG olarak (300 dpi, ZIP)</string>
@@ -371,7 +371,7 @@
     <string name="split_each">Her sayfa için bir dosya</string>
     <string name="splitting">Bölünüyor…</string>
     <string name="start">Başlat</string>
-    <string name="strikeout">Üstünü çiz</string>
+    <string name="strikeout">Üstçizgi</string>
     <string name="stroke_width">Çizgi kalınlığı: %1$.1f pt</string>
     <string name="t_convert">Dönüştür</string>
     <string name="t_create">Oluştur</string>
@@ -400,7 +400,7 @@
     <string name="tool_images_pdf">Görüntüler → PDF</string>
     <string name="tts_missing_voice">Bu dil için ses yüklü değil. Ses ayarları açılıyor.</string>
     <string name="tts_unavailable">Metin okuma bu cihazda kullanılamıyor.</string>
-    <string name="underline">Altını çiz</string>
+    <string name="underline">Altçizgi</string>
     <string name="undo">Geri al</string>
     <string name="undo_available">Belge kapatılana kadar bunu geri alabilirsiniz.</string>
     <string name="units_points">Değerler punto cinsindendir (1 pt = 1/72 inç), sayfanın sol üst köşesinden ölçülür.</string>
@@ -463,8 +463,8 @@
     <string name="comment_hint">Seçili metin vurgulanır ve yorumunuz ona eklenir (her PDF uygulamasında görünür).</string>
     <string name="arrow">Ok</string>
     <string name="triangle">Üçgen</string>
-    <string name="smaller">Daha küçük</string>
-    <string name="larger">Daha büyük</string>
+    <string name="smaller">Küçült</string>
+    <string name="larger">Büyüt</string>
     <string name="copied_chars">Kopyalandı (%1$d karakter)</string>
     <string name="pen_pen">Kalem</string>
     <string name="pen_marker">İşaretleyici</string>
@@ -889,7 +889,7 @@
     <string name="scan_resume">Devam</string>
     <string name="scan_resume_text">%1$d sayfalık bir tarama tamamlanmadı. Bu sayfalarla devam edilsin mi?</string>
     <string name="scan_resume_title">Tamamlanmamış tarama</string>
-    <string name="scan_retake">Yeniden çek</string>
+    <string name="scan_retake">Yeniden</string>
     <string name="scan_review_title">İnceleme – %1$d sayfa</string>
     <string name="scan_whole_photo">Fotoğrafın tamamı</string>
     <string name="scanner_choose">Hangi tarayıcıyı kullanmak istiyorsunuz?</string>
@@ -1401,7 +1401,7 @@
     <string name="scan_orient_auto">Otomatik</string>
     <string name="scan_orient_portrait">Dikey</string>
     <string name="scan_orient_landscape">Yatay</string>
-    <string name="scan_layout_margin">Kenar boşluğu</string>
+    <string name="scan_layout_margin">Kenar</string>
     <string name="scan_margin_none">Yok</string>
     <string name="scan_margin_small">Küçük</string>
     <string name="scan_margin_normal">Normal</string>
@@ -2502,7 +2502,7 @@
     <string name="d154_hint">Tüm seçenekler için noktalara dokun</string>
     <string name="d154_not_found">Bu yer sayfada kesin olarak bulunamadı, bu yüzden hiçbir şey işaretlenmedi</string>
     <string name="d154_goto">Sayfaya git</string>
-    <string name="d154_aloud">Sesli oku</string>
+    <string name="d154_aloud">Dinle</string>
     <string name="d154_mark">İşaretle</string>
     <string name="d155_of">%1$d / %2$d</string>
     <string name="d156_places">%1$d yer</string>
@@ -2665,8 +2665,8 @@
     <string name="d159_twin_one">Biri kalmalı.</string>
     <string name="d159_twins_back">Çöp kutusundan geri alabilirsin.</string>
     <string name="d159_twins_go">Çöp kutusuna (%1$d)</string>
-    <string name="d159_bar_case">Harf boyu Aa</string>
-    <string name="d159_bar_dashed">Kesik çizgi</string>
+    <string name="d159_bar_case">Harfler</string>
+    <string name="d159_bar_dashed">Kesikli</string>
     <string name="d159_bar_hint">Sırayı değiştirmek için sürükle. Kapattığın çubuktan kalkar, istediğin zaman geri gelir.</string>
     <string name="d159_bar_tune">Düzen</string>
     <string name="d160_after">Çekimden sonra önizleme</string>
@@ -2703,4 +2703,17 @@
     <string name="d160_in_next">Sonraki sayfa</string>
     <string name="d160_in_done">Bitiyor</string>
     <string name="d160_sentence_hint">Cümlenin tamamı büyük yazıyla</string>
+    <string name="w160_all">Tümü</string>
+    <string name="w160_page">Sayfa</string>
+    <string name="w160_smart">Smart</string>
+    <string name="w160_paper">Kâğıt</string>
+    <string name="w160_free">Serbest</string>
+    <string name="w160_whole">Tümü</string>
+    <string name="w160_edges">Kenarlar</string>
+    <string name="w160_blank">Boş</string>
+    <string name="w160_left">Sola</string>
+    <string name="w160_right">Sağa</string>
+    <string name="w160_add">Ekle</string>
+    <string name="w160_new">Yeni</string>
+    <string name="w160_lens_hold">Metin seçmek için bir kelimeye basılı tut. Sayfayı iki parmakla kaydır.</string>
 </resources>

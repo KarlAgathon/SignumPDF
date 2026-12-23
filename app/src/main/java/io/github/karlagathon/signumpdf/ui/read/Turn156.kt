@@ -83,6 +83,8 @@ internal class Turn156 {
     /** how to get back when the page is let go before it is turned */
     var undo: suspend () -> Unit = {}
     private var finger = 0f
+    /** the last page could not be begun with the finger down: there is no picture to turn */
+    var bare = false; private set
 
     /** where one line (or picture) begins and ends on the screen */
     class Row(val top: Float, val bottom: Float, val item: Int = -1, val itemTop: Float = 0f)
@@ -104,11 +106,14 @@ internal class Turn156 {
      * [to] -1 = next page, 1 = the page before. [move] puts the text to the other page and says whether there is one;
      * the picture of the old page lies on top until it is turned away. False when there is no such page.
      */
-    suspend fun begin(to: Int, layer: GraphicsLayer, plain: Boolean, move: suspend () -> Boolean): Boolean {
+    suspend fun begin(to: Int, layer: GraphicsLayer, plain: Boolean, held: Boolean = false, move: suspend () -> Boolean): Boolean {
+        bare = false
         if (busy) return false
         busy = true; dir = to; finger = 0f; val c = cover; val r = roof; val e = coverRight
         try {
             val picture = if (plain) null else runCatching { layer.toImageBitmap().asAndroidBitmap().let { if (it.config == Bitmap.Config.ARGB_8888) it else it.copy(Bitmap.Config.ARGB_8888, false) } }.getOrNull()
+            // 1.6.0: without a picture of the page the text would jump under the finger; then it waits until the finger is lifted
+            if (held && picture == null) { bare = true; busy = false; return false }
             fold = 0f; sheet = picture
             if (!move()) { cover = c; roof = r; coverRight = e; sheet = null; busy = false; return false }
             drag(finger * 1000f, 1000f)

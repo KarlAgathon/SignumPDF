@@ -323,7 +323,7 @@
     <string name="recover_title">Der blev fundet ikke-gemte ændringer</string>
     <string name="rectangle">Rektangel</string>
     <string name="redact">Sværte</string>
-    <string name="redo">Annuller fortryd</string>
+    <string name="redo">Gentag</string>
     <string name="remove_background">Fjern lys baggrund</string>
     <string name="remove_background_sub">Valgfrit. Gør papirhvide pixels gennemsigtige og beskærer kanterne.</string>
     <string name="remove_from_recents">Fjern fra seneste</string>
@@ -530,7 +530,7 @@
     <string name="export_failed">Dokumentet kunne ikke konverteres</string>
     <string name="eraser">Viskelæder</string>
     <string name="eraser_hint">Tryk, hvor noget skal forsvinde, og tilpas boksen over det. Vælg derefter: behold den hvide boks (dækker) eller Slet rigtigt (tekst, tegninger og billedpixels nedenunder fjernes).</string>
-    <string name="sel_erase_short">Visk ud</string>
+    <string name="sel_erase_short">Visk</string>
     <string name="annot_selected">Markeret: %1$s – vil du fjerne det fra dokumentet?</string>
     <string name="an_stamp">signatur / stempel</string>
     <string name="an_ink">tegning / håndskrevet signatur</string>
@@ -889,7 +889,7 @@
     <string name="scan_resume">Fortsæt</string>
     <string name="scan_resume_text">En scanning med %1$d sider blev ikke afsluttet. Vil du fortsætte med disse sider?</string>
     <string name="scan_resume_title">Ufærdig scanning</string>
-    <string name="scan_retake">Tag igen</string>
+    <string name="scan_retake">Igen</string>
     <string name="scan_review_title">Gennemsyn – %1$d sider</string>
     <string name="scan_whole_photo">Hele fotoet</string>
     <string name="scanner_choose">Hvilken scanner vil du bruge?</string>
@@ -2464,7 +2464,7 @@
     <string name="d153_pages_removed">Fjernede sider: %1$d</string>
     <string name="d153_crop_hint">Træk hjørnerne ud til papirets kanter</string>
     <string name="d153_crop_zoom_hint">Forstør billedet med to fingre</string>
-    <string name="d153_straighten">Ret op</string>
+    <string name="d153_straighten">Ret</string>
     <string name="d153_zoom_in">Forstør</string>
     <string name="d153_find_edges">Find kanter</string>
     <string name="d153_no_edges">Papirets kanter blev ikke fundet</string>
@@ -2703,4 +2703,17 @@
     <string name="d160_in_next">Næste side om</string>
     <string name="d160_in_done">Færdig om</string>
     <string name="d160_sentence_hint">Hele sætningen med stor skrift</string>
+    <string name="w160_all">Alt</string>
+    <string name="w160_page">Side</string>
+    <string name="w160_smart">Smart</string>
+    <string name="w160_paper">Papir</string>
+    <string name="w160_free">Fri</string>
+    <string name="w160_whole">Hele</string>
+    <string name="w160_edges">Kanter</string>
+    <string name="w160_blank">Tomme</string>
+    <string name="w160_left">Venstre</string>
+    <string name="w160_right">Højre</string>
+    <string name="w160_add">Tilføj</string>
+    <string name="w160_new">Ny</string>
+    <string name="w160_lens_hold">Hold på et ord for at vælge tekst. Flyt siden med to fingre.</string>
 </resources>

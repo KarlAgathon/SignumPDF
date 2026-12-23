@@ -2731,7 +2731,7 @@ internal fun CropScreen(p: ScanPage, onDone: (FloatArray) -> Unit, onCancel: () 
         io.github.karlagathon.signumpdf.ui.components.CameraRow153(
             io.github.karlagathon.signumpdf.ui.components.Round153(Icons.Outlined.Close, stringResource(R.string.cancel), "crop_cancel") { onCancel() },
             io.github.karlagathon.signumpdf.ui.components.Round153(Icons.Outlined.Check, stringResource(R.string.done), "crop_apply", !detectingEdges) { onDone(q.toFloatArray()) },
-            io.github.karlagathon.signumpdf.ui.components.Round153(androidx.compose.material.icons.Icons.Outlined.AutoFixHigh, stringResource(R.string.d153_find_edges), "crop_find", ready) { findEdges() },
+            io.github.karlagathon.signumpdf.ui.components.Round153(androidx.compose.material.icons.Icons.Outlined.AutoFixHigh, stringResource(R.string.w160_edges), "crop_find", ready) { findEdges() },
             mainSize = if (low) 72.dp else 84.dp, sideSize = if (low) 58.dp else 68.dp)
     }
     androidx.compose.runtime.CompositionLocalProvider(LocalSignum provides io.github.karlagathon.signumpdf.ui.theme.DarkTokens) {

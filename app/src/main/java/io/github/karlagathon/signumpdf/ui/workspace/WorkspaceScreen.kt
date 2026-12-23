@@ -1333,7 +1333,7 @@ fun WorkspaceScreen(scr: Screen.Workspace, st: WsState) {
         val palette = paletteKind(st)
         when {
             // 1.4.4: Back closes the open choice list, then the object menu / Arrange, the dock panel, the submenu row
-            st.lens159 -> st.lens159 = false
+            st.lensOn160 -> st.lens159 = false
             waying157 -> waying157 = false
             looking157 && lookBar157.open != null -> lookBar157.open = null
             looking157 -> looking157 = false
@@ -1673,7 +1673,7 @@ fun WorkspaceScreen(scr: Screen.Workspace, st: WsState) {
                 WatermarkPreview(st, wmDraft, docOrigin)
             if (!fullScreen && dockVisible(st, showEditingTools)) EditDock(st, actions, listState, bars159, wmDraft)
             // page indicator
-            if (fullScreen && !st.lens159 && st.touched159 == null) {
+            if (fullScreen && !st.lensOn160 && st.touched159 == null) {
                 val chosen = st.textSel?.takeIf { !st.selDragging && st.dialog == null }
                 if (chosen != null && !st.marking154) LaunchedEffect(Unit) { st.marking154 = true }
                 if (chosen != null && st.one159 != null) LaunchedEffect(Unit) { st.one159 = null }
@@ -1731,7 +1731,7 @@ fun WorkspaceScreen(scr: Screen.Workspace, st: WsState) {
             st.touched159?.let { (page, spot) -> if (!st.lens159 && st.dialog == null) Touched159(spot.found, s.name.removeSuffix(".pdf"),
                 onMark = { st.touched159 = null; st.textSel = TextSel(page, spot.first, spot.last) }, onClose = { st.touched159 = null },
                 modifier = Modifier.align(Alignment.BottomCenter).padding(horizontal = 12.dp, vertical = 14.dp).fillMaxWidth()) }
-            if (st.lens159) Lens159(st, listState, docOrigin, { loadScan(it) }) { st.lens159 = false }
+            if (st.lensOn160) Lens159(st, listState, docOrigin, { loadScan(it) }) { st.lens159 = false }
             NotePanel153(st, actions) { id ->
                 if (st.startEditing153()) {
                     fullScreen = false; st.selected = id

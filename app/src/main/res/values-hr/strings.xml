@@ -1029,7 +1029,7 @@
     <string name="draft_write_failed">Kopija za oporavak nije ažurirana. Spremite promjene prije izlaska.</string>
     <string name="draft_history_partial">Vraćena je trenutačna verzija. Ranija povijest promjena nije dostupna.</string>
     <string name="protected_rewrite">Ovim postupkom nije moguće zadržati izvornu zaštitu PDF-a. Vlasnik može izraditi zasebno zaštićenu kopiju.</string>
-    <string name="crop_ratio">Zadrži omjer</string>
+    <string name="crop_ratio">Omjer</string>
     <string name="crop_free">Slobodno obrezivanje</string>
     <string name="scanner_choice">Odaberite skener</string>
     <string name="scanner_internal">SIGNUM skener</string>
@@ -2668,7 +2668,7 @@
     <string name="d159_twin_one">Jedan mora ostati.</string>
     <string name="d159_twins_back">Iz koša ih možeš vratiti.</string>
     <string name="d159_twins_go">U koš (%1$d)</string>
-    <string name="d159_bar_case">Slova Aa</string>
+    <string name="d159_bar_case">Slova</string>
     <string name="d159_bar_dashed">Isprekidano</string>
     <string name="d159_bar_hint">Povuci da promijeniš redoslijed. Što isključiš, nestane s trake i možeš ga vratiti kad god želiš.</string>
     <string name="d159_bar_tune">Redoslijed</string>
@@ -2706,4 +2706,17 @@
     <string name="d160_in_next">Sljedeća stranica za</string>
     <string name="d160_in_done">Gotovo za</string>
     <string name="d160_sentence_hint">Cijela rečenica, krupnim slovima</string>
+    <string name="w160_all">Sve</string>
+    <string name="w160_page">Stranica</string>
+    <string name="w160_smart">Pametno</string>
+    <string name="w160_paper">Papir</string>
+    <string name="w160_free">Slobodno</string>
+    <string name="w160_whole">Cijela</string>
+    <string name="w160_edges">Rubovi</string>
+    <string name="w160_blank">Prazne</string>
+    <string name="w160_left">Lijevo</string>
+    <string name="w160_right">Desno</string>
+    <string name="w160_add">Dodaj</string>
+    <string name="w160_new">Novi</string>
+    <string name="w160_lens_hold">Drži prst na riječi da označiš tekst. S dva prsta pomičeš stranicu.</string>
 </resources>
