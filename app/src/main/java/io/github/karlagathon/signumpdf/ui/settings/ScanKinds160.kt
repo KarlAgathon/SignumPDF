@@ -314,9 +314,11 @@ private fun DrawScope.bookPicture160(way: String) {
     }
     val a = if (way == "") .5f else 1f
     drawRect(Color(0xFF8D6C34).copy(alpha = a), o(8f, 20f), Size(104 * k, 64 * k))
-    fun leaf(m: Float, c: Color) = drawPath(Path().apply { fun p(x: Float) = ox + (60 + m * (60 - x)) * k; moveTo(p(60f), oy + 22 * k); quadraticTo(p(34f), oy + 10 * k, p(11f), oy + 19 * k); lineTo(p(11f), oy + 79 * k); quadraticTo(p(34f), oy + 71 * k, p(60f), oy + 82 * k); close() }, c.copy(alpha = a))
+    fun p(m: Float, x: Float): Float = ox + (60f + m * (60f - x)) * k
+    fun leaf(m: Float, c: Color) = drawPath(Path().apply { moveTo(p(m, 60f), oy + 22 * k); quadraticTo(p(m, 34f), oy + 10 * k, p(m, 11f), oy + 19 * k); lineTo(p(m, 11f), oy + 79 * k); quadraticTo(p(m, 34f), oy + 71 * k, p(m, 60f), oy + 82 * k); close() }, c.copy(alpha = a))
     leaf(-1f, Color(0xFFFDFBF6)); leaf(1f, Color(0xFFECE8DF))
-    for (m in listOf(-1f, 1f)) for (i in 0 until 5) drawPath(Path().apply { fun p(x: Float) = ox + (60 + m * (60 - x)) * k; val y = oy + i * 10 * k; moveTo(p(18f), y + 30 * k); quadraticTo(p(36f), y + 23 * k, p(53f), y + 32 * k) }, Color(0xFFB9B5AB).copy(alpha = a), style = Stroke(3.6f * k, cap = StrokeCap.Round))
+    for (m in listOf(-1f, 1f)) for (i in 0 until 5) { val y = oy + i * 10 * k
+        drawPath(Path().apply { moveTo(p(m, 18f), y + 30 * k); quadraticTo(p(m, 36f), y + 23 * k, p(m, 53f), y + 32 * k) }, Color(0xFFB9B5AB).copy(alpha = a), style = Stroke(3.6f * k, cap = StrokeCap.Round)) }
     if (way == "whole") drawRoundRect(Champagne.Line, o(2f, 6f), Size(116 * k, 86 * k), CornerRadius(7 * k), style = Stroke(2.8f * k))
     else { drawCircle(Champagne.Ink, 21 * k, o(60f, 49f)); drawCircle(Champagne.Soft, 21 * k, o(60f, 49f), style = Stroke(3 * k))
         drawPath(Path().apply { moveTo(ox + 53 * k, oy + 43.5f * k); cubicTo(ox + 53 * k, oy + 33 * k, ox + 68 * k, oy + 33 * k, ox + 67.5f * k, oy + 43.5f * k); cubicTo(ox + 67 * k, oy + 49 * k, ox + 60 * k, oy + 49 * k, ox + 60 * k, oy + 55 * k) }, Champagne.Soft, style = Stroke(4 * k, cap = StrokeCap.Round)); drawCircle(Champagne.Soft, 2.7f * k, o(60f, 62f)) }
