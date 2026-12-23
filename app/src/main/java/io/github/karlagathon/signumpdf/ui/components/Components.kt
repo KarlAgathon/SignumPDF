@@ -350,7 +350,7 @@ fun SButton(
  * lines. The full label stays the accessible name. Scales with the user's font size setting.
  */
 @Composable
-fun AdaptiveLabel(text: String, color: androidx.compose.ui.graphics.Color, modifier: Modifier = Modifier, maxSp: Float = 14f, minSp: Float = 10f) {
+fun AdaptiveLabel(text: String, color: androidx.compose.ui.graphics.Color, modifier: Modifier = Modifier, maxSp: Float = 14f, minSp: Float = 10f, lines: Int = 2) {
     androidx.compose.foundation.layout.BoxWithConstraints(modifier, contentAlignment = Alignment.Center) {
         val measurer = androidx.compose.ui.text.rememberTextMeasurer()
         // measured with exactly the style the label is drawn with (app font, letter spacing)
@@ -358,7 +358,7 @@ fun AdaptiveLabel(text: String, color: androidx.compose.ui.graphics.Color, modif
         val density = LocalDensity.current
         val avail = constraints.maxWidth
         val size = androidx.compose.runtime.remember(text, avail, density.fontScale, base) {
-            val words = text.split(' ', '\u00A0').filter { it.isNotEmpty() }
+            val words = if (lines == 1) listOf(text) else text.split(' ', '\u00A0').filter { it.isNotEmpty() }
             var sp = maxSp
             fun widest(s: Float) = words.maxOfOrNull {
                 measurer.measure(it, base.copy(fontSize = s.sp), softWrap = false, maxLines = 1).size.width
@@ -369,7 +369,7 @@ fun AdaptiveLabel(text: String, color: androidx.compose.ui.graphics.Color, modif
             if (avail != androidx.compose.ui.unit.Constraints.Infinity) while (sp > 7f && widest(sp) > avail) sp -= 0.5f
             sp
         }
-        Text(text, color = color, textAlign = TextAlign.Center, maxLines = 2,
+        Text(text, color = color, textAlign = TextAlign.Center, maxLines = lines, softWrap = lines > 1,
             overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
             style = base.copy(fontSize = size.sp, lineBreak = androidx.compose.ui.text.style.LineBreak.Heading,
                 hyphens = androidx.compose.ui.text.style.Hyphens.None))

@@ -9,7 +9,14 @@ SIGNUM PDF 1.5.9 • build 146
 - [NEW] Send locked: two big pictures, Normal or Locked, with a proposed password.
 - [NEW] Same documents: Files shows when a document is there more than once. One always stays, the others go to the trash only when you say so.
 - [NEW] One bar: chosen text, the whole document and Insert use the same bar in the same look. Everything stands in one row that is swiped left and right; Move is among the first. "More" and its second menu are gone, and no other bar comes with it.
-- [NEW] Your order: at the end of the bar "Customize" puts the entries in another place or switches them off, for text, Insert, pictures and the document.
+- [NEW] Your order: at the end of the bar "Reorder" puts the entries in another place or switches them off, for text, Insert, pictures and the document.
+- [NEW] While editing the document keeps the whole screen: no strip above and no row below any more. The same bar offers what can be done with the chosen thing, with Undo in front and Done at the end.
+- [FIXED] A signature, stamp, text or shape can be chosen again at any time with one touch, also after Done: move, resize, turn, remove.
+- [NEW] A signature that is already part of a saved PDF gets the same gold frame: it goes along with the finger, can be turned and resized.
+- [FIXED] Moving a part of a line leaves the rest of the line exactly where it was.
+- [CHANGED] The menu "Here on the page" is gone. Paste stands in Insert.
+- [CHANGED] The magnifier stands in the bar for chosen text too and opens right at the chosen words.
+- [FIXED] ID card, Careful: the cut follows the real edge of the card. A title printed near the edge is no longer cut, and no thin strip of the rim stays.
 - [FIXED] The page stays exactly where it is after a mark or a change. Lying down it used to jump by half a page.
 - [FIXED] Unsaved changes with the phone lying down: Discard and Continue editing are on the screen too.
 - [CHANGED] What has changed: two versions of a text, every difference in gold, old and new side by side when lying down. Only text is compared.

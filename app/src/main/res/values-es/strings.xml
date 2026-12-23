@@ -2671,4 +2671,5 @@
     <string name="d159_bar_case">Mayúsculas</string>
     <string name="d159_bar_dashed">Discontinuo</string>
     <string name="d159_bar_hint">Arrastra para cambiar el orden. Lo que apagues desaparece de la barra y puedes recuperarlo cuando quieras.</string>
+    <string name="d159_bar_tune">Ordenar</string>
 </resources>

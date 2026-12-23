@@ -2674,4 +2674,5 @@
     <string name="d159_bar_case">Črke Aa</string>
     <string name="d159_bar_dashed">Črtkano</string>
     <string name="d159_bar_hint">Povlecite, da spremenite vrstni red. Kar izklopite, izgine iz vrstice in ga lahko kadar koli vrnete.</string>
+    <string name="d159_bar_tune">Razvrsti</string>
 </resources>

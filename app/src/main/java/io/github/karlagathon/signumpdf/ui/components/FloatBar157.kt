@@ -3,6 +3,7 @@ package io.github.karlagathon.signumpdf.ui.components
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.detectVerticalDragGestures
@@ -54,6 +55,7 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.Offset
@@ -96,8 +98,8 @@ internal object Place157 {
     fun seen(width: Float): Float = ((width / 62f).toInt().coerceAtLeast(3)) - .5f
     /** where a short message stands: 80 dp above the bottom, or above a bar that is in its way ([top] = its upper edge above the bottom) */
     fun lift(top: Float, height: Float): Float = if (top > 72f && top - height < 150f) top + 16f else 80f
-    /** the width in dp that the longest word of a label needs in the normal size of the bar */
-    fun word(label: String): Float = ((label.split(' ', '\u00A0').maxOfOrNull { it.length } ?: 0) * 6.2f + 4f).coerceAtMost(130f)
+    /** the width in dp that a label needs in one line: every entry has one line, so the bar never changes its height */
+    fun word(label: String): Float = (label.length * 6.2f + 6f).coerceAtMost(140f)
     fun share(px: Float, room: Int): Float = if (room <= 0) .5f else (px / room).coerceIn(0f, 1f)
 }
 
@@ -128,7 +130,7 @@ open class BarSpot157(val key: String) {
 
 /** an entry of a bar */
 class BarItem157(val key: String, val icon: ImageVector?, val label: String, val on: Boolean = false, val colour: Color? = null,
-                 val draw: (@Composable () -> Unit)? = null, val run: () -> Unit)
+                 val draw: (@Composable () -> Unit)? = null, val long: (() -> Unit)? = null, val dim: Boolean = false, val run: () -> Unit)
 
 /** [inside] replaces the entries while something is being chosen; [wide] entries stand only where there is much room */
 @Composable
@@ -136,7 +138,9 @@ fun BoxScope.FloatBar157(bar: BarSpot157, tag: String, tab: ImageVector, items: 
                          closeTag: String = "${tag}_close157", hideTag: String = "${tag}_hide157", moveTag: String = "${tag}_move157", tabTag: String = "${tag}_tab157", itemTag: (String) -> String = { "${tag}_$it" },
                          inside: (@Composable RowScope.() -> Unit)? = null, lead: (@Composable RowScope.(Dp) -> Unit)? = null,
                          /** 1.5.9: many entries in one row that is swiped; [rowKey] = another row starts at its beginning */
-                         long: Boolean = false, rowKey: Any? = null) {
+                         long: Boolean = false, rowKey: Any? = null,
+                         /** 1.5.9: while editing the last entry is Done instead of Close */
+                         end: BarItem157? = null) {
     var areaH by remember { mutableIntStateOf(0) }; var areaW by remember { mutableIntStateOf(0) }
     var ownH by remember { mutableIntStateOf(0) }; var ownW by remember { mutableIntStateOf(0) }
     val density = LocalDensity.current
@@ -202,7 +206,7 @@ fun BoxScope.FloatBar157(bar: BarSpot157, tag: String, tab: ImageVector, items: 
             }
             .testTag(tag), verticalAlignment = Alignment.CenterVertically) {
             if (inside != null) { inside(); return@Row }
-            if (long) { LongRow159("${tag}_row", items(true), rowKey, small, lead, barW, bar, itemTag, moveTag, hideTag, closeTag, onClose) { scrolls = it }; return@Row }
+            if (long) { LongRow159("${tag}_row", items(true), rowKey, small, lead, barW, bar, itemTag, moveTag, hideTag, closeTag, onClose, end) { scrolls = it }; return@Row }
             val moveLabel = stringResource(R.string.dp_move)
             Box(Modifier.size(34.dp, 72.dp).semantics { contentDescription = moveLabel }.testTag(moveTag), contentAlignment = Alignment.Center) {
                 Icon(Icons.Outlined.DragIndicator, null, tint = Color(0xFFA0A0A0), modifier = Modifier.size(26.dp)) }
@@ -234,12 +238,12 @@ fun BoxScope.FloatBar157(bar: BarSpot157, tag: String, tab: ImageVector, items: 
 /** the entries of a long bar: half of the next one is always seen, so everybody knows that there is more */
 @Composable
 private fun RowScope.LongRow159(rowTag: String, list: List<BarItem157>, rowKey: Any?, small: Boolean, lead: (@Composable RowScope.(Dp) -> Unit)?, barW: Dp, bar: BarSpot157, itemTag: (String) -> String,
-                                moveTag: String, hideTag: String, closeTag: String, onClose: () -> Unit, onScrolls: (Boolean) -> Unit) {
+                                moveTag: String, hideTag: String, closeTag: String, onClose: () -> Unit, last: BarItem157?, onScrolls: (Boolean) -> Unit) {
     val moveLabel = stringResource(R.string.dp_move)
     @Composable fun RowScope.end(withHide: Boolean) {
         Line157()
-        if (withHide) Entry157(BarItem157("hide", if (bar.left) Icons.Outlined.KeyboardDoubleArrowLeft else Icons.Outlined.KeyboardDoubleArrowRight, stringResource(R.string.sr_hide)) { bar.hide() }, hideTag, Modifier.width(54.dp).align(Alignment.Top))
-        Entry157(BarItem157("close", Icons.Outlined.Close, stringResource(R.string.close), run = onClose), closeTag, Modifier.width(56.dp).align(Alignment.Top))
+        if (withHide) Entry157(BarItem157("hide", if (bar.left) Icons.Outlined.KeyboardDoubleArrowLeft else Icons.Outlined.KeyboardDoubleArrowRight, stringResource(R.string.sr_hide)) { bar.hide() }, hideTag, Modifier.width(54.dp).align(Alignment.Top), 1)
+        Entry157(last ?: BarItem157("close", Icons.Outlined.Close, stringResource(R.string.close), run = onClose), closeTag, Modifier.width(if (last != null) 62.dp else 56.dp).align(Alignment.Top), 1)
     }
     @Composable fun RowScope.entries(all: List<BarItem157>) = BoxWithConstraints(Modifier.weight(1f)) {
         // a long word (Unterstreichen, 23/December/2026) gets a wider place instead of tiny letters
@@ -249,7 +253,7 @@ private fun RowScope.LongRow159(rowTag: String, list: List<BarItem157>, rowKey: 
         SideEffect { onScrolls(!fits) }
         androidx.compose.runtime.key(rowKey) {
             val row = rememberLazyListState()
-            LazyRow(Modifier.testTag(rowTag), state = row, flingBehavior = rememberSnapFlingBehavior(row), userScrollEnabled = !fits) { items(all.size, key = { all[it].key }) { i -> val e = all[i]; Entry157(e, itemTag(e.key), Modifier.width(maxOf(w, (Place157.word(e.label) * big).dp))) } }
+            LazyRow(Modifier.testTag(rowTag), state = row, flingBehavior = rememberSnapFlingBehavior(row), userScrollEnabled = !fits) { items(all.size, key = { all[it].key }) { i -> val e = all[i]; Entry157(e, itemTag(e.key), Modifier.width(maxOf(w, (Place157.word(e.label) * big).dp)), 1) } }
             if (row.canScrollForward) More159(true, Modifier.align(Alignment.CenterEnd))
             if (row.canScrollBackward) More159(false, Modifier.align(Alignment.CenterStart))
         }
@@ -281,17 +285,18 @@ private fun size157(a: Int, b: Int) = if (a > 0) a else b
 @Composable
 internal fun Line157() { Box(Modifier.width(1.dp).height(40.dp).background(Color(0xFF33333A))) }
 
+@OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
 @Composable
-internal fun Entry157(e: BarItem157, tag: String, modifier: Modifier) {
+internal fun Entry157(e: BarItem157, tag: String, modifier: Modifier, lines: Int = 2) {
     val shape = RoundedCornerShape(14.dp)
     Column(modifier.heightIn(min = 68.dp).padding(horizontal = 1.dp, vertical = 5.dp).clip(shape)
         .then(if (e.on) Modifier.background(Champagne.Chosen).border(1.dp, Champagne.Soft, shape) else Modifier)
-        .clickable(role = Role.Button, onClick = e.run).semantics { selected = e.on }.padding(vertical = 6.dp).testTag(tag),
+        .combinedClickable(enabled = !e.dim, role = Role.Button, onLongClick = e.long, onClick = e.run).semantics { selected = e.on }.padding(vertical = 6.dp).testTag(tag).then(if (e.dim) Modifier.alpha(.38f) else Modifier),
         horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(4.dp)) {
         Box(Modifier.height(28.dp), contentAlignment = Alignment.Center) {
             when { e.draw != null -> e.draw.invoke()
                 e.icon != null -> Icon(e.icon, null, tint = Champagne.Soft, modifier = Modifier.size(26.dp))
                 else -> Box(Modifier.size(26.dp).clip(CircleShape).background(e.colour ?: Champagne.Soft).border(1.5.dp, Champagne.Soft, CircleShape)) } }
-        AdaptiveLabel(e.label, if (e.on) Champagne.Soft else Color.White, Modifier.fillMaxWidth().padding(horizontal = 1.dp), maxSp = 13f, minSp = 8f)
+        AdaptiveLabel(e.label, if (e.on) Champagne.Soft else Color.White, Modifier.fillMaxWidth().padding(horizontal = 1.dp), maxSp = 13f, minSp = 8f, lines = lines)
     }
 }

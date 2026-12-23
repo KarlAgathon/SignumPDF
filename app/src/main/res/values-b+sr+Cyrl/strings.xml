@@ -2671,4 +2671,5 @@
     <string name="d159_bar_case">Слова Аа</string>
     <string name="d159_bar_dashed">Испрекидано</string>
     <string name="d159_bar_hint">Превуци да промениш редослед. Што угасиш, нестане са траке и можеш да га вратиш кад хоћеш.</string>
+    <string name="d159_bar_tune">Редослед</string>
 </resources>

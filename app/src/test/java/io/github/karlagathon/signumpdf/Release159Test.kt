@@ -182,6 +182,40 @@ class Release159Test {
         assertEquals(-30f, p.push(-10f, -20f, 16), .01f); assertEquals(24f, p.push(0f, 40f, 16), .01f); assertEquals(0f, p.push(50f, 8f, 16), .01f)
     }
 
+    /** ID card, Careful: a printed title is not the edge of the card, and a frame printed on it neither */
+    @Test fun cardIsCutAtItsEdge() {
+        val w = 1200; val h = 900; val mm = 8.0; val cw = 85.6 * mm; val ch = 53.98 * mm; val x0 = 250.0; val y0 = 200.0; val turn = Math.toRadians(2.0)
+        fun corner(x: Double, y: Double) = doubleArrayOf(x0 + x * Math.cos(turn) - y * Math.sin(turn), y0 + x * Math.sin(turn) + y * Math.cos(turn))
+        fun shot(card: Int, table: Int, title: Boolean, frame: Boolean) = IntArray(w * h) { i -> val dx = i % w - x0; val dy = i / w - y0
+            val x = (dx * Math.cos(turn) + dy * Math.sin(turn)) / mm; val y = (-dx * Math.sin(turn) + dy * Math.cos(turn)) / mm
+            when { x < 0 || y < 0 || x > 85.6 || y > 53.98 -> table
+                title && y in 1.6..3.6 && x in 18.0..68.0 && (x * 10).toInt() % 14 < 7 -> 0xFFFFFFFF.toInt()
+                frame && (x in 2.0..2.3 || x in 83.3..83.6 || y in 2.0..2.3 || y in 51.68..51.98) && x in 2.0..83.6 && y in 2.0..51.98 -> 0xFFFFFFFF.toInt()
+                else -> card } }
+        fun near(l: Double, t: Double, r: Double, b: Double) = listOf(corner(l * mm, t * mm), corner(cw - r * mm, t * mm), corner(cw - r * mm, ch - b * mm), corner(l * mm, ch - b * mm))
+            .flatMap { listOf((it[0] / w).toFloat(), (it[1] / h).toFloat()) }.toFloatArray()
+        fun off(q: FloatArray): Double { val real = near(0.0, 0.0, 0.0, 0.0); return (0..3).maxOf { Math.hypot((q[it * 2] - real[it * 2]) * w.toDouble(), (q[it * 2 + 1] - real[it * 2 + 1]) * h.toDouble()) } / mm }
+        val find = { px: IntArray, q: FloatArray -> io.github.karlagathon.signumpdf.scan.CardEdge159.find(px, w, h, q, 900.0) }
+        val blue = 0xFF4E73B2.toInt(); val brown = 0xFF3C3028.toInt()
+        assertTrue("title", off(find(shot(blue, brown, true, false), near(0.0, 1.7, 0.0, 0.0))!!) < .5)
+        assertTrue("frame", off(find(shot(blue, brown, false, true), near(2.0, 2.0, 2.0, 2.0))!!) < .5)
+        assertTrue("a strip of the table", off(find(shot(blue, brown, true, false), near(-.8, .0, -.9, -.5))!!) < .5)
+        // nothing certain to see: the card is cut as it always was
+        assertEquals(null, find(IntArray(w * h) { 0xFFF0F0F0.toInt() }, near(0.0, 0.0, 0.0, 0.0)))
+    }
+
+    /** Fast is never touched by it */
+    @Test fun exactCutIsOnlyForCareful() {
+        val c = main("ui/scan/CardCut159.kt"); assertTrue(c.contains("kind != ScanKind.CARD || !Prefs.carefulCard158")); assertTrue(main("ui/scan/ScanScreen.kt").contains("cardCut159(jpeg, kind, edges) ?: CropGeometry.expand(edges, 1.025f)"))
+    }
+
+    /** every entry of the bar stands in one line, so its height never changes */
+    @Test fun barKeepsItsHeight() {
+        val b = main("ui/components/FloatBar157.kt"); val row = b.substringAfter("private fun RowScope.LongRow159(").substringBefore("/** the row goes on here */")
+        assertEquals(Regex("Entry157\\(").findAll(row).count(), Regex(", 1\\)").findAll(row).count())
+        assertTrue(io.github.karlagathon.signumpdf.ui.workspace.One159.TEXT.indexOfFirst { it.key == "x_lens" } in 0..6); assertTrue(io.github.karlagathon.signumpdf.ui.workspace.One159.DOC.indexOfFirst { it.key == "lens" } in 0..5)
+    }
+
     /** a short message never covers an open bar */
     @Test fun messagesStandAboveTheBar() {
         val l = { top: Float, h: Float -> io.github.karlagathon.signumpdf.ui.components.Place157.lift(top, h) }

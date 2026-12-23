@@ -132,6 +132,22 @@ class DocumentSession(
         reload(out)
     }
 
+    /** 1.5.9: a picture leaves the page and is there again as an object, in one step; null = nothing was changed */
+    suspend fun commitLift159(label: HistoryLabel, op: (src: File, out: File) -> Overlay?): Pair<HistEntry, Overlay>? = mutex.withLock {
+        requireAccess(DocumentAccess.MODIFY)
+        val out = newRevFile()
+        val o = withContext(Dispatchers.IO) { runCatching { op(current.rev, out)?.takeIf { PdfEngine.geoms(out).size == geoms.size } }.getOrNull() }
+        if (o == null) { out.delete(); return@withLock null }
+        val e = HistEntry(out, current.overlays + o, label)
+        push(e); reload(out); e to o
+    }
+
+    /** it was only looked at, nothing moved: the document is what it was, without a step in Undo and without "unsaved changes" */
+    suspend fun takeBack159(e: HistEntry) = mutex.withLock {
+        if (history.lastOrNull() !== e || current !== e || pointer < 1) return@withLock
+        reload(history[pointer - 1].rev); pointer -= 1; history.removeAt(history.size - 1); persistDraft()
+    }
+
     /** Page reordering uses the visible revision so placed objects move with their original page. */
     suspend fun commitPages(ctx: Context, op: (File, File) -> Unit) = mutex.withLock {
         requireAccess(DocumentAccess.MODIFY)

@@ -235,6 +235,9 @@ fun hitOverlay(o: Overlay, x: Float, y: Float): Boolean {
     return abs(lx) <= o.w / 2 + 6 && abs(ly) <= o.h / 2 + 6
 }
 
+/** 1.5.9: a small drawing (a signature) is also hit between its strokes, not only on the line */
+internal fun hitInk159(o: Overlay, x: Float, y: Float): Boolean = o.kind == OverlayKind.INK && o.w * o.h < 60_000f && hitOverlay(o.copy(kind = OverlayKind.RECT), x, y)
+
 @Composable
 fun WorkspaceScreen(scr: Screen.Workspace, st: WsState) {
     val s = Sessions.get(scr.sessionId)
@@ -282,7 +285,7 @@ fun WorkspaceScreen(scr: Screen.Workspace, st: WsState) {
     // 1.5.7 (owner 22.12.2026, mockup "Položeno čitanje"): lying down every document is ready to read at once — the text from
     // edge to edge on the whole screen, and the three dots offer everything for reading
     val flat157 = androidx.compose.ui.platform.LocalConfiguration.current.orientation == android.content.res.Configuration.ORIENTATION_LANDSCAPE
-    val reading157 = flat157 && fullScreen
+    val reading157 = flat157 && (fullScreen || st.editing153)
     val trimOn157 = reading157 && !st.whole157
     val trim157 = io.github.karlagathon.signumpdf.ui.read.rememberTrim157(s.renderer, s.geoms, trimOn157, listState.firstVisibleItemIndex)
     var waying157 by remember(s.id) { mutableStateOf(false) }
@@ -296,7 +299,7 @@ fun WorkspaceScreen(scr: Screen.Workspace, st: WsState) {
     LaunchedEffect(s.id, reading157) {
         // 1.5.8 (owner 23.12.2026): on a phone the first turn always shows the large text from edge to edge; two pages or a whole
         // page would be tiny there and open only when they are chosen. A tablet keeps its last way.
-        if (reading157 && tablet158 && !s.wayOpened157 && scr.mode == WsMode.VIEW && scr.action == StartAction.NONE && App.top == scr) {
+        if (reading157 && !st.editing153 && tablet158 && !s.wayOpened157 && scr.mode == WsMode.VIEW && scr.action == StartAction.NONE && App.top == scr) {
             s.wayOpened157 = true
             if (io.github.karlagathon.signumpdf.ui.read.ReaderPrefs.layout(readKey157, true) != io.github.karlagathon.signumpdf.ui.read.ReaderLayout.VERTICAL) App.go(Screen.Reader(s.id))
         }
@@ -983,13 +986,15 @@ fun WorkspaceScreen(scr: Screen.Workspace, st: WsState) {
             if (st.editing153) { st.sub153 = null; st.closeMenus144(); st.dock144 = null; st.nativeSel?.let { actions.applyNativeImage(it, delete = false) } }
             return
         }
-        val hit = st.overlays.lastOrNull { it.page == page && hitOverlay(it, x, y) }
+        val hit = st.overlays.lastOrNull { it.page == page && hitOverlay(it, x, y) } ?: st.overlays.lastOrNull { it.page == page && hitInk159(it, x, y) }
         // item 20: in neutral mode (no explicit tool) a real form field is filled directly
         if (hit == null && (st.tool == Tool.SELECT || st.tool == Tool.SELECT_TEXT) && st.mode != WsMode.REDACT) {
             st.widgetAt(page, x, y)?.let { w -> openField(w); return }
         }
         // 1.4.4: a tap on an added object selects it (handles at once), also while just reading
-        if (readerIdle && !fullScreen && hit != null && s.info?.canModify == true && st.dialog == null) {
+        if (readerIdle && hit != null && s.info?.canModify == true && st.dialog == null && !st.marking154) {
+            // 1.5.9 (owner 23.12.2026): also on the clean page, after the gold check — it could not be picked again there
+            if (fullScreen) { if (st.startEditing153()) { fullScreen = false; st.one159 = null; st.selected = hit.id }; return }
             st.mode = WsMode.EDIT; st.closeMenus144(); st.selected = hit.id; return
         }
         if (readerIdle && st.dialog == null) {
@@ -1160,29 +1165,6 @@ fun WorkspaceScreen(scr: Screen.Workspace, st: WsState) {
         }
     }
 
-    fun onLongPress(page: Int, x: Float, y: Float) {
-        if (!actions.redactionGate()) return
-        val revision = s.current
-        // 1.4.0: a long press offers what a plain tap never does — select the page image, mark text here, copy the line
-        loadScan(page) { sc ->
-            if (s.current !== revision || !actions.redactionGate()) return@loadScan
-            val run = sc.runs.firstOrNull { it.bounds.contains(x, y, 2f) }
-            st.dialog = Dlg.PressMenu(page, x, y, run?.text?.takeIf { s.info?.canCopy == true })
-        }
-    }
-    fun pressSelectImage(page: Int, x: Float, y: Float) {
-        st.textChain = false; st.newTextStyle = null; st.tool = Tool.SELECT
-        actions.pickGraphic(page, x, y, allowPageImage = true) { App.toast(App.str(R.string.press_no_image)) }
-    }
-    fun pressMarkText(page: Int, x: Float, y: Float) {
-        loadScan(page) { sc ->
-            val index = sc.chars.indexOfFirst { it.box.contains(x, y, 4f) }
-            if (index < 0) { App.toast(App.str(R.string.tap_on_text)); return@loadScan }
-            val (start, end) = wordAt(sc, index)
-            st.textSel = TextSel(page, start, end)
-        }
-    }
-
     /** 1.5.4: a marking tool is on — what was just drawn over is marked at once, and the tool stays on */
     fun mark154() {
         val ts = st.textSel; val t = st.markTool154
@@ -1197,7 +1179,6 @@ fun WorkspaceScreen(scr: Screen.Workspace, st: WsState) {
 
     val cb = PageCallbacks(
         onTap = ::onTap,
-        onLongPress = ::onLongPress,
         onDoubleTap = PageCallbacks157@{ page, x, y, pagePx ->
             // 1.5.7: lying down two taps show the whole page, and two more the text from edge to edge again
             if (reading157 && st.zoom < 1.2f) { st.whole157 = !st.whole157; return@PageCallbacks157 }
@@ -1232,6 +1213,8 @@ fun WorkspaceScreen(scr: Screen.Workspace, st: WsState) {
         onSelStart = sel@{ page, x, y ->
             // item 20: a long press on an added object selects the object (handled by the object), never page text
             if (st.objectGesture || st.fieldEdit != null || st.formEditMode) return@sel
+            if (fullScreen && !st.marking154 && s.info?.canModify == true) st.overlays.lastOrNull { it.page == page && (hitOverlay(it, x, y) || hitInk159(it, x, y)) }?.let { o ->
+                if (st.startEditing153()) { fullScreen = false; st.one159 = null; st.selected = o.id }; return@sel }
             st.selected = null; st.selDragging = true
             // 1.13 smart focus: a long press also brings the pressed spot ~30 % closer (up to 2.6×), the spot stays
             // under the finger
@@ -1241,9 +1224,10 @@ fun WorkspaceScreen(scr: Screen.Workspace, st: WsState) {
             }
             loadScan(page) { sc ->
                 val i = charAt(sc, x, y)
-                // 1.4.0: a long press beside text picks a logo/picture; on a bare scan it offers "Select the page image"
+                // a long press beside text picks the picture or signature there; on an empty place nothing opens (1.5.9, owner:
+                // "ne vidim njegovu funkciju ni smisao") — Paste stands in Insert, the page image in the bar of Edit
                 if (i == null) { st.textSel = null; st.selDragging = false
-                    actions.pickGraphic(page, x, y) { st.dialog = Dlg.PressMenu(page, x, y, null) }; return@loadScan }
+                    actions.pickGraphic(page, x, y) { }; return@loadScan }
                 val (a, b) = wordAt(sc, i); st.textSel = TextSel(page, a, b); st.selAnchor = a; st.selAnchorEnd = b
             }
         },
@@ -1508,7 +1492,7 @@ fun WorkspaceScreen(scr: Screen.Workspace, st: WsState) {
             }
         }
         // 1.5.1 / 1.5.2: while editing, a dark "Uređivanje" strip with a gold line and a gold Gotovo — always clear which way you are working
-        if (!fullScreen && (showEditingTools || st.editing153)) Row(Modifier.fillMaxWidth().background(Color(0xFF181612)).drawWithContent {
+        if (!fullScreen && showEditingTools && !st.editing153) Row(Modifier.fillMaxWidth().background(Color(0xFF181612)).drawWithContent {
                 drawContent()
                 drawRect(androidx.compose.ui.graphics.Brush.horizontalGradient(listOf(Champagne.Line.copy(alpha = 0f), Champagne.Soft, Champagne.Light, Champagne.Soft, Champagne.Line.copy(alpha = 0f))),
                     topLeft = androidx.compose.ui.geometry.Offset(0f, size.height - 2.dp.toPx()), size = androidx.compose.ui.geometry.Size(size.width, 2.dp.toPx()))
@@ -1714,9 +1698,14 @@ fun WorkspaceScreen(scr: Screen.Workspace, st: WsState) {
                     .clickable(enabled = s.geoms.size > 1, role = androidx.compose.ui.semantics.Role.Button) { st.dialog = Dlg.GoTo }
                     .padding(horizontal = 12.dp, vertical = 8.dp).testTag("page_counter145"),
             )
-            Insert159(st)
+            Insert159(st); Lifted159(st)
+            // 1.5.9: while editing nothing takes room from the page; the tools stand on it in the one bar
+            if (st.editing153 && !fullScreen && !st.search156.open) {
+                if (bar144Visible(st) && st.bar144 == null) { if (st.inserting159 == null || editTarget144(st) || st.selectedOverlay() != null) EditOne159(st, actions, bars159) }
+                else EditCard159 { WorkspaceBottomBar(st, actions, listState, barScroll, bars159) }
+            }
             if (st.editing153 && !fullScreen && st.inserting159 == null && st.pendingPlace == null && st.newTextStyle == null && st.tool == Tool.SELECT && !st.smartTap && !editTarget144(st) && st.selectedOverlay() == null && st.newTextDraft == null && st.nativeEdit == null && st.inlineEdit == null &&
-                st.region146 == null && st.dialog == null && App.busy == null) EditHint153()
+                st.region146 == null && st.dialog == null && App.busy == null) EditHint153(flat157)
             // 1.5.6: the search bar over the page, the same as in Reading and Smart Read
             val find = st.search156
             if (find.open) {
@@ -1760,44 +1749,13 @@ fun WorkspaceScreen(scr: Screen.Workspace, st: WsState) {
             }, Modifier.weight(1f).testTag("unfilled_next"), outlined = false)
             IconButton(onClick = { st.missingQueue = emptyList() }) { Icon(Icons.Outlined.Close, stringResource(R.string.close), tint = c.text) }
         }
-        if (!fullScreen) WorkspaceBottomBar(st, actions, listState, barScroll, bars159)
+        if (!fullScreen && !st.editing153) WorkspaceBottomBar(st, actions, listState, barScroll, bars159)
     }
 
     if (st.sheet) ActionsSheet(st, actions)
     EditBar159(st)
     WorkspaceDialogs(st, actions, listState, scope)
     Region146Ask(st, actions)
-    (st.dialog as? Dlg.PressMenu)?.let { d ->
-        PressMenuSheet(d, onDismiss = { st.dialog = null },
-            onImage = { st.dialog = null; pressSelectImage(d.page, d.x, d.y) },
-            onText = { st.dialog = null; pressMarkText(d.page, d.x, d.y) },
-            onCopy = d.line?.let { line -> {
-                st.dialog = null
-                ctx.getSystemService(android.content.ClipboardManager::class.java)?.setPrimaryClip(android.content.ClipData.newPlainText("text", line))
-                App.toast(App.str(R.string.line_copied))
-            } },
-            onPaste = OverlayClipboard.item?.takeIf { s.info?.canModify == true && it.kind != OverlayKind.INK }?.let { clip -> {
-                st.dialog = null
-                val g = s.geoms[d.page.coerceIn(0, s.geoms.size - 1)]
-                val copy = clip.copy(id = newId(), page = d.page, cx = d.x, cy = d.y)
-                if (PageBounds.fits(copy, g)) { val o = PageBounds.keepInside(copy, null, g); st.add(o); st.selected = o.id }
-                else st.dialog = Dlg.NoFit(copy)
-            } },
-            onPasteText = (OverlayClipboard.item?.text?.takeIf { it.isNotBlank() }
-                ?: ctx.getSystemService(android.content.ClipboardManager::class.java)?.primaryClip
-                    ?.takeIf { it.itemCount > 0 }?.getItemAt(0)?.coerceToText(ctx)?.toString()?.takeIf { it.isNotBlank() })
-                ?.takeIf { s.info?.canModify == true }?.let { txt -> {
-                    st.dialog = null
-                    val style = NewTextStyle.remembered(io.github.karlagathon.signumpdf.pdf.DocumentFonts.DEFAULT_ID)
-                    val (w, h) = OverlayRender.measureText(ctx, txt.take(2000), style.size, style.bold, style.familyId, style.italic)
-                    val g = s.geoms[d.page.coerceIn(0, s.geoms.size - 1)]
-                    val o = Overlay(newId(), OverlayKind.TEXT, d.page, d.x, d.y, w, h, text = txt.take(2000), fontSize = style.size,
-                        bold = style.bold, color = style.color, fontFamilyId = style.familyId, italic = style.italic,
-                        underline = style.underline, strike = style.strike, highlight = style.highlight, lockAspect = true)
-                    if (PageBounds.fits(o, g)) { val k = PageBounds.keepInside(o, null, g); st.add(k); st.selected = k.id }
-                    else st.dialog = Dlg.NoFit(o)
-                } })
-    }
     symbolPanel?.let { id ->
         val start = s.current.overlays.firstOrNull { it.id == id }
         if (start == null || start.kind !in SYMBOL_KINDS) symbolPanel = null

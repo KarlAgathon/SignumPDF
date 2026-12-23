@@ -786,6 +786,9 @@ class DocActions(val st: WsState, val ctx: Context) {
                 overlap(q.bounds, r) > 0f && chosen.any { ch -> ((ch.box.left + ch.box.right) / 2).let { x -> ((ch.box.top + ch.box.bottom) / 2).let { y -> r.contains(x, y) && q.bounds.contains(x, y) } } } &&
                 parts.none { (p, pr) -> pr === r && p.bounds.contains((q.bounds.left + q.bounds.right) / 2, (q.bounds.top + q.bounds.bottom) / 2) } }.map { it to r } }
             s.commitNative { src, out ->
+                // 1.5.9: only the chosen letters leave the line, the rest of it does not move
+                if (runCatching { io.github.karlagathon.signumpdf.pdf.TextCut159.cut(src, out, sel.page, chosen) }.getOrDefault(false)) return@commitNative
+                out.delete()
                 var cur = src
                 // the small pieces first; one that cannot be taken out safely stays, as it always did
                 rest.forEachIndexed { i, (r, rect) ->
@@ -899,8 +902,21 @@ class DocActions(val st: WsState, val ctx: Context) {
                 val region = withContext(Dispatchers.IO) { runCatching { findRegion(page, x, y) }.getOrNull() }
                 if (region != null) st.region146 = RegionSel(page, region) else onNone()
             } else if (obj == null) onNone()
+            // 1.5.9: a signature or a stamp out of the PDF becomes the same object as one that was just placed
+            else if (!pageImage && obj.items.singleOrNull()?.image == true && s.info?.canModify == true && s.info?.hasSignatures != true && liftPicture159(obj)) Unit
             else st.nativeSel = NativeSel(page, io.github.karlagathon.signumpdf.pdf.ImageObj(-1, obj.bounds, 0, 0), obj.bounds, obj)
         }
+    }
+
+    private suspend fun liftPicture159(obj: io.github.karlagathon.signumpdf.pdf.GraphicObj): Boolean {
+        val (entry, o) = s.commitLift159(io.github.karlagathon.signumpdf.data.HistoryLabel(R.string.object_moved, obj.page)) { a, b ->
+            val dir = File(s.dir, "lifted")
+            if (!obj.requiresInlining) io.github.karlagathon.signumpdf.pdf.LiftPicture159.lift(a, b, obj, dir)
+            else { val expanded = File.createTempFile("graphic_", ".pdf", s.dir)
+                try { if (PdfTools.inlineForms(a, expanded, obj.page)) io.github.karlagathon.signumpdf.pdf.LiftPicture159.lift(expanded, b, obj, dir) else null } finally { expanded.delete() } }
+        } ?: return false
+        st.lifted159 = entry to o.id; st.nativeSel = null; st.selected = o.id
+        return true
     }
 
     fun flattenCover(cover: io.github.karlagathon.signumpdf.pdf.Overlay) {

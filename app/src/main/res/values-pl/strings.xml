@@ -2674,4 +2674,5 @@
     <string name="d159_bar_case">Wielkość liter</string>
     <string name="d159_bar_dashed">Przerywana</string>
     <string name="d159_bar_hint">Przeciągnij, aby zmienić kolejność. Wyłączone znika z paska i możesz to przywrócić w każdej chwili.</string>
+    <string name="d159_bar_tune">Dostosuj</string>
 </resources>

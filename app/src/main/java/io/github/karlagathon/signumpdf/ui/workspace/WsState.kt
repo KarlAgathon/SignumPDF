@@ -137,7 +137,6 @@ sealed interface Dlg {
     /** 1.3.8: move the open document's file to the trash */
     data class TrashDoc(val path: String) : Dlg
     /** 1.4.0: long press on the page — select the page image, mark text here, copy the line */
-    data class PressMenu(val page: Int, val x: Float, val y: Float, val line: String?) : Dlg
     data object SigWarn : Dlg
     data object SigChooser : Dlg
     data class SignatureSpot(val page: Int, val bounds: io.github.karlagathon.signumpdf.pdf.RectF2, val picking: Boolean = false) : Dlg
@@ -191,6 +190,8 @@ class WsState(val s: DocumentSession, initialMode: WsMode) {
     var zoom by mutableFloatStateOf(1f)
     val scans = mutableStateMapOf<String, PageScan>()
     var nativeSel by mutableStateOf<NativeSel?>(null)
+    /** 1.5.9: a picture of the PDF that was just picked; when nothing is done with it the document goes back to what it was */
+    var lifted159 by mutableStateOf<Pair<io.github.karlagathon.signumpdf.data.HistEntry, String>?>(null)
     /** 1.4.6 item 4: a part of a scanned page chosen with a tap, and the "what do you mean?" question */
     var region146 by mutableStateOf<RegionSel?>(null)
     var regionAsk146 by mutableStateOf<RegionAsk?>(null)
@@ -349,6 +350,8 @@ class WsState(val s: DocumentSession, initialMode: WsMode) {
     val spots159 = mutableStateMapOf<String, List<io.github.karlagathon.signumpdf.pdf.Touch159.Spot>>()
     var touched159 by mutableStateOf<Pair<Int, io.github.karlagathon.signumpdf.pdf.Touch159.Spot>?>(null)
     var lens159 by mutableStateOf(false)
+    /** where the magnifier opens: page and place on it; null = the middle of the screen */
+    var lensAt159: Triple<Int, Float, Float>? = null
 
     /** the first tab of the order / on-off sheet (0 main, 1 Edit, 2 Insert) */
     var orderTab153 by mutableIntStateOf(0)

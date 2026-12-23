@@ -2668,4 +2668,5 @@
     <string name="d159_bar_case">Versaler</string>
     <string name="d159_bar_dashed">Streckad</string>
     <string name="d159_bar_hint">Dra för att ändra ordningen. Det du stänger av försvinner från fältet och kan komma tillbaka när som helst.</string>
+    <string name="d159_bar_tune">Anpassa</string>
 </resources>

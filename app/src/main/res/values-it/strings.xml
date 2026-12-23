@@ -2671,4 +2671,5 @@
     <string name="d159_bar_case">Maiuscole</string>
     <string name="d159_bar_dashed">Tratteggio</string>
     <string name="d159_bar_hint">Trascina per cambiare l\'ordine. Ciò che spegni sparisce dalla barra e può tornare quando vuoi.</string>
+    <string name="d159_bar_tune">Ordina</string>
 </resources>

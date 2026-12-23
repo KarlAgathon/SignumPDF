@@ -23,6 +23,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.outlined.AddCircleOutline
+import androidx.compose.material.icons.outlined.ContentPaste
 import androidx.compose.material.icons.outlined.AutoFixHigh
 import androidx.compose.material.icons.outlined.Backspace
 import androidx.compose.material.icons.outlined.BorderColor
@@ -117,32 +118,38 @@ internal fun editTarget144(st: WsState): Boolean =
     st.textSel != null || st.nativeSel != null || st.annotSel != null ||
         st.selectedOverlay()?.let { it.kind != OverlayKind.REDACT } == true
 
+/** colour, line, save and order: the windows that belong to the bar, wherever the bar stands */
+@Composable
+internal fun BarDialogs144(st: WsState, actions: DocActions, h: BarHooks) {
+    when (st.style145) {
+        "colour" -> {
+            val annot = st.annotSel
+            val sel = st.selectedOverlay()
+            val start = sel?.color ?: st.markColor
+            val isHighlight = annot != null && annot.second.subtype == "Highlight"
+            CustomColourDialog(start, { st.style145 = null }, opacity = if (isHighlight) Prefs.markOpacity145 else null,
+                highlightPreview = isHighlight, onOpacity = { Prefs.putMarkOpacity145(it) }) { col ->
+                st.style145 = null
+                if (annot != null) actions.restyleAnnotation(annot.first, annot.second, col)
+                else if (sel != null) st.update(sel.copy(color = col))
+            }
+        }
+        "ink" -> st.selectedOverlay()?.let { o -> InkStyleDialog145(st, o) { st.style145 = null } } ?: run { st.style145 = null }
+    }
+    st.choice144?.let {
+        when (it) {
+            "save" -> SaveSheet145(st, actions) { st.choice144 = null }
+            "customize" -> CustomizeBars145(editItems144(st, actions), insertItems144(st, h), st.orderTab153) { st.choice144 = null; st.orderTab153 = 0 }
+            else -> ChoiceList144(st, actions, h, it)
+        }
+    }
+}
+
 @Composable
 internal fun Bar144(st: WsState, actions: DocActions, h: BarHooks) {
     val c = LocalSignum.current
     Column(Modifier.fillMaxWidth().background(c.background)) {
-        when (st.style145) {
-            "colour" -> {
-                val annot = st.annotSel
-                val sel = st.selectedOverlay()
-                val start = sel?.color ?: st.markColor
-                val isHighlight = annot != null && annot.second.subtype == "Highlight"
-                CustomColourDialog(start, { st.style145 = null }, opacity = if (isHighlight) Prefs.markOpacity145 else null,
-                    highlightPreview = isHighlight, onOpacity = { Prefs.putMarkOpacity145(it) }) { col ->
-                    st.style145 = null
-                    if (annot != null) actions.restyleAnnotation(annot.first, annot.second, col)
-                    else if (sel != null) st.update(sel.copy(color = col))
-                }
-            }
-            "ink" -> st.selectedOverlay()?.let { o -> InkStyleDialog145(st, o) { st.style145 = null } } ?: run { st.style145 = null }
-        }
-        st.choice144?.let {
-            when (it) {
-                "save" -> SaveSheet145(st, actions) { st.choice144 = null }
-                "customize" -> CustomizeBars145(editItems144(st, actions), insertItems144(st, h), st.orderTab153) { st.choice144 = null; st.orderTab153 = 0 }
-                else -> ChoiceList144(st, actions, h, it)
-            }
-        }
+        BarDialogs144(st, actions, h)
         if (!st.editing153 || st.bar144 != null || editTarget144(st) || st.selectedOverlay() != null) HorizontalDivider(color = c.separator)
         when (st.bar144) {
             "edit" -> SubRow144("edit", arrange145("edit", editItems144(st, actions)).let { all -> if (st.editing153) all.filter { it.enabled } else all },
@@ -386,6 +393,7 @@ internal fun insertItems144(st: WsState, h: BarHooks): List<Item144> {
     val s = st.s
     val canModify = s.info?.canModify == true
     val canAnnotate = s.info?.canAnnotate == true
+    val ctx = LocalContext.current; val board = ctx.getSystemService(android.content.ClipboardManager::class.java)
     /** the menu closes; the chosen thing waits for a tap on the page */
     fun start() {
         st.closeMenus144(); st.dock144 = null
@@ -425,6 +433,13 @@ internal fun insertItems144(st: WsState, h: BarHooks): List<Item144> {
         Item144("smartfill", Icons.Outlined.AutoFixHigh, stringResource(R.string.b144_smartfill), enabled = s.info?.canFill != false) {
             start()
             if (Prefs.smartFill) st.smartTap = true else st.dialog = Dlg.SmartFill
+        },
+        // 1.5.9: what was copied — an object of Signum as it is, or text from anywhere in the remembered text style
+        Item144("paste", Icons.Outlined.ContentPaste, stringResource(R.string.paste), enabled = canModify && (OverlayClipboard.item != null || board?.primaryClipDescription?.hasMimeType("text/*") == true)) {
+            start()
+            val o = OverlayClipboard.item?.takeIf { it.kind != OverlayKind.INK }
+            if (o != null) { st.pendingPlace = o.copy(id = newId()); placeHint159(st) }
+            else board?.primaryClip?.takeIf { it.itemCount > 0 }?.getItemAt(0)?.coerceToText(ctx)?.toString()?.trim()?.takeIf { it.isNotBlank() }?.let { placeText144(st, ctx, it.take(4000)) }
         },
         // owner 17.12.2026: Draw stays in INSERT as well
         Item144("draw", Icons.Outlined.Gesture, stringResource(R.string.draw), enabled = canModify) {

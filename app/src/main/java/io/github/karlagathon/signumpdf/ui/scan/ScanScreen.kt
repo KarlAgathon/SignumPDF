@@ -1295,7 +1295,7 @@ fun ScanScreen() {
                         ?: ScanFilter.AUTO
                     val accepted = withContext(Dispatchers.IO) {
                         val refined = reviewedCrop ?: cropChoice.corners?.let { edges ->
-                            if (kind.idDocument || kind == ScanKind.BUSINESS) CropGeometry.expand(edges, 1.025f)   // beta.22: card edges were cut by a hair
+                            if (kind.idDocument || kind == ScanKind.BUSINESS) cardCut159(jpeg, kind, edges) ?: CropGeometry.expand(edges, 1.025f)   // beta.22: card edges were cut by a hair
                             else if (kind == ScanKind.DOCUMENT) {
                                 val (guarded, cut) = guardInsidePage(jpeg, trimBackground(jpeg, edges),
                                     listOfNotNull(liveOutline?.let { io.github.karlagathon.signumpdf.scan.CaptureEdges.mapLive(jpeg, it.corners, it.aspect) },

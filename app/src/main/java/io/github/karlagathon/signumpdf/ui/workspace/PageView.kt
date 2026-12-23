@@ -98,7 +98,6 @@ import kotlin.math.sin
 
 class PageCallbacks(
     val onTap: (page: Int, x: Float, y: Float) -> Unit,
-    val onLongPress: (page: Int, x: Float, y: Float) -> Unit,
     /** page index, tap position in page pixels, current page width in pixels */
     val onDoubleTap: (Int, Float, Float, Float) -> Unit,
     val onInk: (page: Int, pts: List<Float>) -> Unit,
@@ -420,7 +419,7 @@ fun PageView(
             OverlayBox(o, scale, o.id == selectedId, cbState, locked)
         }
 
-        nativeSel?.let { (img, b) -> NativeImageBox(img, b, scale, cbState) }
+        nativeSel?.let { (img, b) -> NativeImageBox(img, b, scale, cbState, bmp, geom.width, geom.height) }
         // 1.4.5 item 13 (owner): while Draw is on, every touch is a pen stroke — the drawing layer sits above the
         // objects, so a long or slow stroke over a signature or shape never selects it or shows its frame
         if (inkMode) {
@@ -1046,21 +1045,31 @@ private fun OverlayBox(o: Overlay, scale: Float, selected: Boolean, cb: androidx
 
 /** Selection for an image that already exists in the PDF content: move / resize, written back to its matrix. */
 @Composable
-private fun NativeImageBox(img: ImageObj, b: RectF2, scale: Float, cb: androidx.compose.runtime.State<PageCallbacks>) {
+private fun NativeImageBox(img: ImageObj, b: RectF2, scale: Float, cb: androidx.compose.runtime.State<PageCallbacks>, page: Bitmap?, pageW: Float, pageH: Float) {
     val sNow = rememberUpdatedState(scale)
-    val c = LocalSignum.current
+    val gold = Color(0xFFE2C98F)
     val density = LocalDensity.current
     val cur = rememberUpdatedState(b)
     val pad = 24.dp
     val padPx = with(density) { pad.toPx() }
     val wDp = with(density) { (b.width * scale).toDp() }
     val hDp = with(density) { (b.height * scale).toDp() }
+    // 1.5.9: the drawing goes along with the finger; its white paper is left out, the old place turns pale until it is let go
+    val from = img.bounds
+    if (page != null && b != from) Canvas(Modifier.requiredSize(with(density) { (pageW * scale).toDp() }, with(density) { (pageH * scale).toDp() }).testTag("native_live159")) {
+        val dark = page.width / pageW; val high = page.height / pageH
+        drawRect(Color.White.copy(alpha = .78f), Offset(from.left * scale, from.top * scale), androidx.compose.ui.geometry.Size(from.width * scale, from.height * scale))
+        val x = (from.left * dark).toInt().coerceIn(0, page.width - 1); val y = (from.top * high).toInt().coerceIn(0, page.height - 1)
+        drawImage(page.asImageBitmap(), IntOffset(x, y), androidx.compose.ui.unit.IntSize((from.width * dark).toInt().coerceIn(1, page.width - x), (from.height * high).toInt().coerceIn(1, page.height - y)),
+            IntOffset((b.left * scale).roundToInt(), (b.top * scale).roundToInt()), androidx.compose.ui.unit.IntSize((b.width * scale).roundToInt().coerceAtLeast(1), (b.height * scale).roundToInt().coerceAtLeast(1)),
+            blendMode = androidx.compose.ui.graphics.BlendMode.Multiply)
+    }
     Box(
         Modifier.offset { IntOffset((b.left * scale - padPx).roundToInt(), (b.top * scale - padPx).roundToInt()) }
             .requiredSize(wDp + pad * 2, hDp + pad * 2)
     ) {
         Box(
-            Modifier.offset(pad, pad).requiredSize(wDp, hDp).border(1.5.dp, c.handle)
+            Modifier.offset(pad, pad).requiredSize(wDp, hDp).border(1.5.dp, gold)
                 .pointerInput(img.opIndex) {
                     detectDragGestures { ch, d ->
                         ch.consume(); val r = cur.value
@@ -1069,7 +1078,7 @@ private fun NativeImageBox(img: ImageObj, b: RectF2, scale: Float, cb: androidx.
                 }
         )
         Box(
-            Modifier.offset(pad + wDp - 15.dp, pad + hDp - 15.dp).size(30.dp).background(c.handle, CircleShape)
+            Modifier.offset(pad + wDp - 15.dp, pad + hDp - 15.dp).size(30.dp).background(gold, CircleShape)
                 .pointerInput(img.opIndex) {
                     detectDragGestures { ch, d ->
                         ch.consume(); val r = cur.value
@@ -1078,7 +1087,7 @@ private fun NativeImageBox(img: ImageObj, b: RectF2, scale: Float, cb: androidx.
                     }
                 },
             contentAlignment = Alignment.Center,
-        ) { Icon(Icons.Outlined.OpenInFull, null, tint = Color.White, modifier = Modifier.size(16.dp)) }
+        ) { Icon(Icons.Outlined.OpenInFull, null, tint = Color(0xFF17130B), modifier = Modifier.size(16.dp)) }
     }
 }
 

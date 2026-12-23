@@ -2674,4 +2674,5 @@
     <string name="d159_bar_case">Регистр</string>
     <string name="d159_bar_dashed">Пунктир</string>
     <string name="d159_bar_hint">Перетащи, чтобы изменить порядок. Выключенное исчезает с панели, вернуть его можно в любой момент.</string>
+    <string name="d159_bar_tune">Порядок</string>
 </resources>

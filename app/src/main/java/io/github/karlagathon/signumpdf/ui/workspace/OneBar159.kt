@@ -35,6 +35,7 @@ import androidx.compose.material.icons.outlined.AddCircleOutline
 import androidx.compose.material.icons.outlined.AutoStories
 import androidx.compose.material.icons.outlined.Backspace
 import androidx.compose.material.icons.outlined.BorderColor
+import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material.icons.outlined.ContentCopy
 import androidx.compose.material.icons.outlined.DarkMode
 import androidx.compose.material.icons.outlined.Delete
@@ -79,6 +80,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalConfiguration
@@ -122,15 +125,15 @@ internal class Opt159(val key: String, val icon: ImageVector, val label: Int)
 internal object One159 {
     val TEXT = listOf(
         Opt159("HIGHLIGHT", Icons.Outlined.BorderColor, R.string.highlight), Opt159("UNDERLINE", Icons.Outlined.FormatUnderlined, R.string.underline),
-        Opt159("x_move", Icons.Outlined.OpenWith, R.string.dp_move), Opt159("x_change", Icons153.Pen, R.string.d153_change), Opt159("x_copy", Icons.Outlined.ContentCopy, R.string.sel_copy_short),
+        Opt159("x_move", Icons.Outlined.OpenWith, R.string.dp_move), Opt159("x_change", Icons153.Pen, R.string.d153_change), Opt159("x_copy", Icons.Outlined.ContentCopy, R.string.sel_copy_short), Opt159("x_lens", Icons.Outlined.ZoomIn, R.string.d159_lens),
         Opt159("NOTE", Icons153.Note, R.string.note), Opt159("colour", Icons.Outlined.Palette, R.string.sel_colour), Opt159("STRIKE", Icons.Outlined.FormatStrikethrough, R.string.strikeout),
         Opt159("x_all", Icons.Outlined.SelectAll, R.string.s147_select_all), Opt159("x_erase", Icons.Outlined.Backspace, R.string.sel_erase_short), Opt159("x_translate", Icons.Outlined.Translate, R.string.translate),
         Opt159("x_aloud", Icons.AutoMirrored.Outlined.VolumeUp, R.string.d154_aloud), Opt159("opacity", Icons.Outlined.Opacity, R.string.opacity), Opt159("width", Icons.Outlined.LineWeight, R.string.i145_thickness),
         Opt159("x_case", Icons.Outlined.TextFields, R.string.d159_bar_case), Opt159("x_dashed", Icons.Outlined.MoreHoriz, R.string.d159_bar_dashed), Opt159("x_print", Icons.Outlined.Print, R.string.t_print))
     val DOC = listOf(
         Opt159("edit", Icons153.Pen, R.string.document_edit), Opt159("insert", Icons.Outlined.AddCircleOutline, R.string.insert), Opt159("undo", Icons.AutoMirrored.Outlined.Undo, R.string.undo),
-        Opt159("sign", Icons.Outlined.Draw, R.string.t_sign), Opt159("share", Icons.Outlined.Share, R.string.share), Opt159("print", Icons.Outlined.Print, R.string.t_print), Opt159("save", Icons.Outlined.Save, R.string.save),
-        Opt159("search", Icons.Outlined.Search, R.string.search), Opt159("notes", Icons153.Note, R.string.d153_fan_notes), Opt159("read", Icons153.Book, R.string.d153_fan_read), Opt159("lens", Icons.Outlined.ZoomIn, R.string.d159_lens),
+        Opt159("sign", Icons.Outlined.Draw, R.string.t_sign), Opt159("lens", Icons.Outlined.ZoomIn, R.string.d159_lens), Opt159("share", Icons.Outlined.Share, R.string.share), Opt159("print", Icons.Outlined.Print, R.string.t_print), Opt159("save", Icons.Outlined.Save, R.string.save),
+        Opt159("search", Icons.Outlined.Search, R.string.search), Opt159("notes", Icons153.Note, R.string.d153_fan_notes), Opt159("read", Icons153.Book, R.string.d153_fan_read),
         Opt159("mark", Icons.Outlined.BorderColor, R.string.d154_mark), Opt159("contents", Icons.AutoMirrored.Outlined.List, R.string.d154_contents), Opt159("goto", Icons.Outlined.Pageview, R.string.d154_goto),
         Opt159("aloud", Icons.AutoMirrored.Outlined.VolumeUp, R.string.d154_aloud), Opt159("way", io.github.karlagathon.signumpdf.ui.read.WayIcon157, R.string.d157_way), Opt159("look", Icons.Outlined.FormatSize, R.string.sr_look),
         Opt159("smart", Icons.Outlined.AutoStories, R.string.t_smart_read), Opt159("night", Icons.Outlined.DarkMode, R.string.reader_night), Opt159("redo", Icons.AutoMirrored.Outlined.Redo, R.string.redo),
@@ -194,6 +197,9 @@ internal fun textExtras159(st: WsState, actions: DocActions, ts: TextSel): List<
         if (may) e("x_move") { d?.edit?.invoke(); actions.liftSelection(ts) } else null,
         if (may) e("x_change") { d?.edit?.invoke(); actions.editSelection(ts) } else null,
         if (copy) e("x_copy") { actions.copySelection(ts) } else null,
+        // the magnifier opens right at the chosen words
+        if (d != null && !st.editing153) e("x_lens") { val n = ts.norm(); st.lensAt159 = st.scans[st.scanKey(ts.page)]?.chars?.getOrNull(n.a)?.box?.let { b -> Triple(ts.page, (b.left + b.right) / 2, (b.top + b.bottom) / 2) }
+            st.textSel = null; d.lens() } else null,
         e("x_all") { widen159(st, ts) },
         if (may) e("x_erase") { actions.eraseSelection(ts) } else null,
         if (copy && d != null) e("x_translate") { d.translate(ts) } else null,
@@ -224,7 +230,7 @@ internal fun BoxScope.OneBar159(st: WsState, actions: DocActions) {
     fun close(run: () -> Unit) { st.one159 = null; run() }
     /** the thing is placed while editing, where it can be moved, resized and removed */
     fun into(watch: Boolean = true, run: () -> Unit) { st.one159 = null; if (!may) { st.dialog = Dlg.Restricted; return }; d.edit(); if (watch) st.inserting159 = s.current; run() }
-    val night = darkPagesNow(); val back = stringResource(R.string.back); val tune = stringResource(R.string.t145_customize); val original = stringResource(R.string.reader_original)
+    val night = darkPagesNow(); val back = stringResource(R.string.back); val tune = stringResource(R.string.d159_bar_tune); val original = stringResource(R.string.reader_original)
     val names = (One159.DOC).associate { it.key to stringResource(it.label) }
     fun leave(sc: Screen) { s.lastPage = d.page(); s.sourceUri?.let { Prefs.setPagePosition(it.toString(), d.page()) }; st.one159 = null; App.go(sc) }
     fun of(i: Item144, sub: Boolean = false) = BarItem157(i.key, i.icon, i.label, draw = i.glyph?.let { g -> { g(Champagne.Soft) } }) { if (sub) st.one159 = i.key else into(i.key != "photo") { i.onClick() } }
@@ -259,7 +265,52 @@ internal fun BoxScope.OneBar159(st: WsState, actions: DocActions) {
     val all = if (order < 0) entries else entries + BarItem157("tune", Icons.Outlined.Tune, tune) { st.editBar159 = order }
     FloatBar157(st.oneBar159, "one159", Icons.Outlined.MoreHoriz, { all }, { st.one159 = null }, long = true, rowKey = row to Prefs.barRevision145,
         lead = if (row == "doc") null else { _ ->
-            Entry157(BarItem157("back", Icons.AutoMirrored.Outlined.ArrowBack, back) { st.one159 = One159.back(row) }, "one159_back", Modifier.width(56.dp).align(Alignment.Top)); Line157() })
+            Entry157(BarItem157("back", Icons.AutoMirrored.Outlined.ArrowBack, back) { st.one159 = One159.back(row) }, "one159_back", Modifier.width(56.dp).align(Alignment.Top), 1); Line157() })
+}
+
+/**
+ * 1.5.9 (owner 23.12.2026: "zar to ne bi trebalo biti sve dio jedne trake?"): while editing the page keeps its size and its place; the same
+ * bar stands on it with what can be done with the chosen thing. Undo in front, Done at the end. No strip above, no row below.
+ */
+@Composable
+internal fun BoxScope.EditOne159(st: WsState, actions: DocActions, h: BarHooks) {
+    BarDialogs144(st, actions, h)
+    val s = st.s; val d = st.does159 ?: return; val scope = rememberCoroutineScope()
+    val nothing = !editTarget144(st) && st.selectedOverlay() == null
+    val row = editTools159(st, actions, h)
+    if (row == null && !nothing) return
+    val undo = stringResource(R.string.undo); val redo = stringResource(R.string.redo); val back = stringResource(R.string.back); val insert = stringResource(R.string.insert); val save = stringResource(R.string.save)
+    // a scan is one big picture: it is taken as a whole only from here, never by a touch on the page
+    val at = d.page(); val g = s.geoms.getOrNull(at); val image = stringResource(R.string.image)
+    val pageImage = if (g != null && st.scans[st.scanKey(at)]?.images?.any { it.bounds.width * it.bounds.height > .7f * g.width * g.height } == true)
+        listOf(BarItem157("page_image", Icons.Outlined.Image, image) { actions.pickGraphic(at, g.width / 2, g.height / 2, allowPageImage = true) { } }) else emptyList()
+    val items = (row?.items?.filter { it.enabled }?.map { i -> BarItem157(i.key, i.icon, i.label, draw = i.glyph?.let { g -> { g(Champagne.Soft) } }) { i.onClick() } }
+        ?: listOf(BarItem157("insert", Icons.Outlined.AddCircleOutline, insert) { d.leave(); st.oneBar159.again(); st.one159 = "insert" }, BarItem157("save", Icons.Outlined.Save, save) { d.leave(); st.oneBar159.again(); st.one159 = "save" }) + pageImage)
+    val again = BarItem157("redo", Icons.AutoMirrored.Outlined.Redo, redo, long = { if (s.redoSteps().isNotEmpty()) st.dialog = Dlg.History(redo = true) }) { scope.launch { st.selected = null; s.redo() } }
+    val all = if (s.canRedo && row?.back == null) items.toMutableList().apply { add(minOf(size, 4), again) } else items
+    val done = BarItem157("done", Icons.Outlined.Check, stringResource(R.string.done), on = true) { d.leave() }
+    // out of the way while something is being moved over the page
+    Box(Modifier.matchParentSize().graphicsLayer { alpha = if (st.live != null || st.selDragging) .12f else 1f }) {
+        FloatBar157(st.oneBar159, "edit_tools153", Icons153.Pen, { all }, { d.leave() }, closeTag = "editing_done151", itemTag = { "tool153_$it" }, long = true, rowKey = row?.key ?: "none", end = done,
+            lead = { _ ->
+                if (row?.back != null) Entry157(BarItem157("back", Icons.AutoMirrored.Outlined.ArrowBack, back) { row.back.invoke() }, "tool153_strip_back", Modifier.width(56.dp).align(Alignment.Top), 1)
+                else Entry157(BarItem157("undo", Icons.AutoMirrored.Outlined.Undo, undo, long = { if (s.undoSteps().isNotEmpty()) st.dialog = Dlg.History(redo = false) }, dim = !s.canUndo || st.placingText) { scope.launch { st.selected = null; s.undo() } }, "edit_undo153", Modifier.width(56.dp).align(Alignment.Top), 1)
+                Line157() })
+    }
+}
+
+/** the few rows that are neither (typing, placing, drawing): on the page too, never beside it */
+@Composable
+internal fun BoxScope.EditCard159(content: @Composable () -> Unit) {
+    val shape = RoundedCornerShape(20.dp); var high by remember { mutableStateOf(false) }
+    Box(Modifier.align(Alignment.BottomCenter).padding(horizontal = 8.dp, vertical = 8.dp).widthIn(max = 760.dp).fillMaxWidth().onSizeChanged { high = it.height > 24 }
+        .then(if (high) Modifier.clip(shape).background(Color(0xFF101012)).border(1.dp, Color(0xFF5A5038), shape) else Modifier).testTag("edit_card159")) { content() }
+}
+
+@Composable
+internal fun Lifted159(st: WsState) {
+    val (entry, id) = st.lifted159 ?: return
+    LaunchedEffect(entry, st.selected) { if (st.selected != id) { st.lifted159 = null; st.s.takeBack159(entry) } }
 }
 
 /** after Insert was left without choosing anything the page is clean again */

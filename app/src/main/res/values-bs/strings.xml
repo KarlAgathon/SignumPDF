@@ -2671,4 +2671,5 @@
     <string name="d159_bar_case">Slova Aa</string>
     <string name="d159_bar_dashed">Isprekidano</string>
     <string name="d159_bar_hint">Prevuci da promijeniš redoslijed. Što ugasiš, nestane s trake i možeš ga vratiti kad hoćeš.</string>
+    <string name="d159_bar_tune">Redoslijed</string>
 </resources>

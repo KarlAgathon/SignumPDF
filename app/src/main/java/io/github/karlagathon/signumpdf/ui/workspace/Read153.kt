@@ -143,7 +143,7 @@ internal fun BoxScope.MarkLayer154(st: WsState, actions: DocActions) {
     if (ts != null && st.selDragging) return
     val may = s.info?.canAnnotate == true
     val extras = if (ts == null) emptyList() else textExtras159(st, actions, ts)
-    val tune = stringResource(R.string.t145_customize)
+    val tune = stringResource(R.string.d159_bar_tune)
     MarkBar154(st.markBar154, st.markTool154, extras, { st.marking154 = false; st.markTool154 = null; st.textSel = null }, long = true, arrange = { all ->
         pick159("text159", One159.TEXT, all) { it.key } + io.github.karlagathon.signumpdf.ui.components.BarItem157("x_tune", Icons.Outlined.Tune, tune) { st.editBar159 = 0 } }) { t ->
         when {
@@ -156,8 +156,9 @@ internal fun BoxScope.MarkLayer154(st: WsState, actions: DocActions) {
 
 /** "Tap what you want to change" */
 @Composable
-internal fun BoxScope.EditHint153() {
-    Row(Modifier.align(Alignment.BottomCenter).padding(14.dp).widthIn(max = 560.dp).clip(RoundedCornerShape(16.dp)).background(Color(0xFF101012))
+internal fun BoxScope.EditHint153(low: Boolean = false) {
+    // the bar stands at the bottom, so the hint is at the top
+    Row(Modifier.align(Alignment.TopCenter).padding(start = 14.dp, end = 14.dp, top = if (low) 10.dp else 58.dp).widthIn(max = 560.dp).clip(RoundedCornerShape(16.dp)).background(Color(0xFF101012))
         .border(1.dp, Color(0xFF786848), RoundedCornerShape(16.dp)).padding(horizontal = 16.dp, vertical = 14.dp).testTag("edit_hint153"),
         verticalAlignment = Alignment.CenterVertically) {
         Icon(Icons.Outlined.TouchApp, null, tint = Champagne.Soft, modifier = Modifier.size(26.dp))
@@ -188,33 +189,40 @@ internal object Step153 {
     fun turn(o: Overlay): Overlay = o.copy(rotation = (o.rotation + 90f) % 360f)
 }
 
-/** the tools for the tapped thing only: text, picture, shape or note — "More" opens the full Edit row */
+/** what can be done with the chosen thing; [back] = one step back inside the bar */
+internal class EditRow159(val key: String, val items: List<Item144>, val back: (() -> Unit)?)
+
 @Composable
 internal fun EditTools153(st: WsState, actions: DocActions, h: BarHooks) {
+    val row = editTools159(st, actions, h) ?: return
+    Box(Modifier.testTag("edit_tools153")) { ToolStrip153(row.items, onBack = row.back) }
+}
+
+/** the tools for the tapped thing only: text, picture, shape or note — "More" opens the full Edit row */
+@Composable
+internal fun editTools159(st: WsState, actions: DocActions, h: BarHooks): EditRow159? {
     val s = st.s
     val canModify = s.info?.canModify == true
     val ts = st.textSel; val sel = st.selectedOverlay(); val native = st.nativeSel; val annot = st.annotSel
-    if (ts == null && sel == null && native == null && annot == null) { LaunchedEffect(Unit) { st.sub153 = null }; return }
+    if (ts == null && sel == null && native == null && annot == null) { LaunchedEffect(Unit) { st.sub153 = null }; return null }
     // 1.5.9 (owner 23.12.2026): never two menus — while the list of "More" is open this row steps aside
-    if (st.editing153 && st.dock144 in setOf("text", "object") && paletteKind(st) != null) return
+    if (st.editing153 && st.dock144 in setOf("text", "object") && paletteKind(st) != null) return null
     val page = s.geoms.getOrNull(sel?.page ?: native?.page ?: 0)
     fun nativeBounds(f: (RectF2, Float, Float) -> RectF2) { val n = st.nativeSel; if (n != null && page != null) st.nativeSel = n.copy(bounds = f(n.bounds, page.width, page.height)) }
     fun closeSub() { st.sub153 = null; st.nativeSel?.let { n -> if (n.bounds != (n.graphic?.bounds ?: n.img.bounds)) actions.applyNativeImage(n, delete = false) } }
 
     if (st.sub153 == "size" && (sel != null || native != null)) {
         fun by(f: Float) { st.selectedOverlay()?.let { st.update(Step153.scale(it, f)) } ?: nativeBounds { r, w, hh -> Step153.scale(r, f, w, hh) } }
-        ToolStrip153(listOf(Item144("smaller", Icons.Outlined.Remove, stringResource(R.string.smaller)) { by(1 / 1.1f) },
-            Item144("larger", Icons.Outlined.Add, stringResource(R.string.larger)) { by(1.1f) }), onBack = { closeSub() })
-        return
+        return EditRow159("size", listOf(Item144("smaller", Icons.Outlined.Remove, stringResource(R.string.smaller)) { by(1 / 1.1f) },
+            Item144("larger", Icons.Outlined.Add, stringResource(R.string.larger)) { by(1.1f) }), ::closeSub)
     }
     if (st.sub153 == "move" && native != null) {
         val step = 72f / 25.4f   // 1 mm
         fun by(x: Float, y: Float) = nativeBounds { r, w, hh -> Step153.move(r, x * step, y * step, w, hh) }
-        ToolStrip153(listOf(Item144("left", Icons.AutoMirrored.Outlined.ArrowBack, stringResource(R.string.move_left)) { by(-1f, 0f) },
+        return EditRow159("move", listOf(Item144("left", Icons.AutoMirrored.Outlined.ArrowBack, stringResource(R.string.move_left)) { by(-1f, 0f) },
             Item144("up", Icons.Outlined.ArrowUpward, stringResource(R.string.move_up)) { by(0f, -1f) },
             Item144("down", Icons.Outlined.ArrowDownward, stringResource(R.string.move_down)) { by(0f, 1f) },
-            Item144("right", Icons.AutoMirrored.Outlined.ArrowForward, stringResource(R.string.move_right)) { by(1f, 0f) }), onBack = { closeSub() })
-        return
+            Item144("right", Icons.AutoMirrored.Outlined.ArrowForward, stringResource(R.string.move_right)) { by(1f, 0f) }), ::closeSub)
     }
 
     val change = stringResource(R.string.d153_change); val font = stringResource(R.string.d153_font); val colour = stringResource(R.string.sel_colour)
@@ -264,8 +272,8 @@ internal fun EditTools153(st: WsState, actions: DocActions, h: BarHooks) {
     val picture = ts == null && annot == null && sel?.kind != OverlayKind.TEXT
     val row = (if (picture) pick159("image159", One159.PICTURE, tools) { it.key } else tools) + more + texts +
         (if (ts == null) listOf(Item144("more", Icons.Outlined.MoreHoriz, stringResource(R.string.more)) { st.closeMenus144(); st.dock144 = if (sel?.kind == OverlayKind.TEXT) "text" else "object" }) else emptyList()) +
-        (if (picture || ts != null) listOf(Item144("tune", Icons.Outlined.Tune, stringResource(R.string.t145_customize)) { st.editBar159 = if (ts != null) 0 else 2 }) else emptyList())
-    Box(Modifier.testTag("edit_tools153")) { ToolStrip153(row) }
+        (if (picture || ts != null) listOf(Item144("tune", Icons.Outlined.Tune, stringResource(R.string.d159_bar_tune)) { st.editBar159 = if (ts != null) 0 else 2 }) else emptyList())
+    return EditRow159(if (ts != null) "text" else if (sel != null) "o" + sel.id else if (native != null) "native" else "note", row, null)
 }
 
 /** paper and size of the pages of a document (their letters are the letters of the PDF) */

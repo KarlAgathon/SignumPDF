@@ -53,6 +53,9 @@ object V2 {
     val Gray = Color(0xFFCFCFCF)
 }
 
+/** 1.5.9 (owner: gold, black, white): choices no longer differ by colour; only a warning stays red */
+private fun calm159(t: Color): Color = if (t == V2.Red) t else V2.Gold
+
 /** Gold capital section label ("KOLIKO SMANJITI"), optional muted text on the right. */
 @Composable
 fun V2Label(text: String, modifier: Modifier = Modifier, trailing: String? = null) {
@@ -84,6 +87,7 @@ fun V2Step(n: Int, title: String, trailing: String? = null) {
 @Composable
 fun V2Card(icon: ImageVector, title: String, desc: String?, tint: Color, selected: Boolean, modifier: Modifier = Modifier,
            badge: String? = null, right: (@Composable () -> Unit)? = null, radio: Boolean = true, onClick: () -> Unit) {
+    @Suppress("NAME_SHADOWING") val tint = calm159(tint)
     val c = LocalSignum.current
     val shape = RoundedCornerShape(20.dp)
     Row(modifier.fillMaxWidth().clip(shape).background(tint.copy(alpha = if (c.dark) .10f else .14f))
@@ -130,6 +134,7 @@ fun V2Tile(title: String, sub: String? = null, selected: Boolean, modifier: Modi
 /** A coloured action button with icon above the label (Otvori / Podijeli / Kopiraj…). */
 @Composable
 fun V2Action(icon: ImageVector, label: String, tint: Color, modifier: Modifier = Modifier, onClick: () -> Unit) {
+    @Suppress("NAME_SHADOWING") val tint = calm159(tint)
     val c = LocalSignum.current
     Column(modifier.clip(RoundedCornerShape(17.dp)).background(tint.copy(alpha = .15f)).clickable(role = Role.Button, onClick = onClick)
         .heightIn(min = 70.dp).padding(6.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
@@ -148,6 +153,7 @@ fun V2ActionRow(modifier: Modifier = Modifier, content: @Composable RowScope.() 
 /** Coloured chip (filter / quick choice). */
 @Composable
 fun V2Chip(label: String, selected: Boolean, tint: Color? = null, icon: ImageVector? = null, modifier: Modifier = Modifier, onClick: () -> Unit) {
+    @Suppress("NAME_SHADOWING") val tint = tint?.let(::calm159)
     val c = LocalSignum.current
     val shape = RoundedCornerShape(13.dp)
     val col = tint ?: c.text
@@ -188,6 +194,7 @@ fun V2Result(icon: ImageVector, text: String, modifier: Modifier = Modifier) {
 /** Card with a header icon, title and explanation — top of a sheet ("Prepoznaj tekst / Sken postaje tekst…"). */
 @Composable
 fun V2Header(icon: ImageVector, title: String, desc: String?, tint: Color = V2.Gold) {
+    @Suppress("NAME_SHADOWING") val tint = calm159(tint)
     val c = LocalSignum.current
     Row(Modifier.fillMaxWidth().padding(bottom = 4.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         Box(Modifier.size(48.dp).clip(RoundedCornerShape(14.dp)).background(tint.copy(alpha = .16f)), contentAlignment = Alignment.Center) {

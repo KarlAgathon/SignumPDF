@@ -317,8 +317,66 @@ class Update159Test {
         choose(id, 0, "Pack the papers"); entry("mark_bar154", "x_move"); tap("mark_x_move"); try { rule.waitUntil(30_000) { state(id).selectedOverlay()?.text?.contains("Pack") == true } } catch (e: Throwable) { raw("FAIL_lift"); throw AssertionError("not lifted: ${state(id).overlays.map { it.kind to it.text }}, selected ${state(id).selected}, busy ${App.busy}", e) }; Thread.sleep(800); shot("528_lifted")
         ui { App.closeWorkspace(id) }
     }
-    private fun entryStrip(key: String) { for (k in 0 until 5) { if (has("tool153_$key")) { val b = box("tool153_$key"); if (b.width > 40f && b.right <= App.activity!!.window.decorView.width + 2f) return }
-        val r = box("edit_tools153"); finger(Offset(r.left + r.width * .8f, r.center.y) + origin(), Offset(r.left + r.width * .2f, r.center.y) + origin()) } }
+    /** owner 23.12.2026: a signature that was placed and accepted could not be picked again */
+    @Test fun n_pickedAgain() {
+        val id = open("Sign", letter)
+        val ink = io.github.karlagathon.signumpdf.pdf.Overlay("sig", io.github.karlagathon.signumpdf.pdf.OverlayKind.INK, 0, 300f, 520f, 160f, 60f, color = 0xFF1A1466.toInt(), strokeWidth = 2f, points = listOf(0f, 60f, 20f, 0f, 40f, 60f, 120f, 5f, 160f, 60f))
+        val box = io.github.karlagathon.signumpdf.pdf.Overlay("box", io.github.karlagathon.signumpdf.pdf.OverlayKind.RECT, 0, 300f, 640f, 120f, 50f)
+        ui { val s = io.github.karlagathon.signumpdf.data.Sessions.get(id)!!; s.setOverlays(s.current.overlays + ink + box) }; Thread.sleep(800); rule.waitForIdle()
+        for (land in listOf(false, true)) { turn(land); if (land) { val v = App.activity!!.window.decorView; finger(Offset(v.width * .5f, v.height * .8f), Offset(v.width * .5f, v.height * .2f)); Thread.sleep(1200); rule.waitForIdle() }
+            for ((key, hold) in listOf("sig" to 0L, "box" to 0L, "sig" to 900L)) {
+                val o = if (key == "sig") ink else box; val v = App.activity!!.window.decorView
+                fun where(): Offset { val (p, k) = spot(id, 0); return p + Offset((o.cx + 12f) * k, (o.cy + 10f) * k) }
+                for (t in 0 until 5) { if (where().y < v.height * .7f && where().y > v.height * .1f) break; finger(Offset(v.width * .5f, v.height * .6f), Offset(v.width * .5f, v.height * .35f)); Thread.sleep(900); rule.waitForIdle() }
+                finger(where(), hold = hold); try { rule.waitUntil(10_000) { state(id).selected == key && state(id).editing153 } } catch (e: Throwable) { raw("FAIL_pick"); throw AssertionError("$key hold=$hold land=$land: selected ${state(id).selected}, editing ${state(id).editing153}", e) }
+                Thread.sleep(700); shot("530_${key}_${hold}_${e(land)}"); wait("tool153_move"); tap("editing_done151"); Thread.sleep(700); rule.waitForIdle(); assertTrue("clean again", !state(id).editing153 && state(id).selected == null) }
+        }
+        ui { App.closeWorkspace(id) }
+    }
+    /** owner 23.12.2026: a signature inside a saved PDF had a plain frame and jumped after the finger was lifted */
+    @Test fun o_signatureOfThePdf() {
+        val a = File(folder, "Plain.pdf"); PdfTools.textToPdf(letter, a, 13f); val f = File(folder, "Signed.pdf")
+        val bmp = Bitmap.createBitmap(600, 200, Bitmap.Config.ARGB_8888); android.graphics.Canvas(bmp).drawPath(android.graphics.Path().apply { moveTo(20f, 180f); lineTo(80f, 20f); lineTo(140f, 180f); lineTo(400f, 40f); lineTo(580f, 170f) },
+            android.graphics.Paint().apply { color = 0xFF1A3C9C.toInt(); strokeWidth = 9f; style = android.graphics.Paint.Style.STROKE; isAntiAlias = true })
+        val o = io.github.karlagathon.signumpdf.pdf.Overlay("x", io.github.karlagathon.signumpdf.pdf.OverlayKind.IMAGE, 0, 300f, 520f, 180f, 60f, rotation = 8f, ref = "x")
+        PdfEngine.export(a, f, listOf(o), { bmp }, false)
+        var id = ""; ui { App.home(); App.openDocument(android.net.Uri.fromFile(f)) { s -> id = s.id; App.go(Screen.Workspace(s.id, WsMode.VIEW)) } }
+        rule.waitUntil(30_000) { id.isNotEmpty() && App.top is Screen.Workspace }; Thread.sleep(2500); rule.waitForIdle()
+        fun ses() = io.github.karlagathon.signumpdf.data.Sessions.get(id)!!; fun at(x: Float, y: Float): Offset { val (p, k) = spot(id, 0); return p + Offset(x * k, y * k) }
+        assertTrue("it is part of the page", ses().current.overlays.isEmpty()); one("edit"); wait("editing_done151"); Thread.sleep(700)
+        finger(at(300f, 520f)); rule.waitUntil(20_000) { state(id).selectedOverlay() != null }; Thread.sleep(900); shot("540_picked_$name")
+        val got = state(id).selectedOverlay()!!; assertEquals("same place", 300f, got.cx, 1f); assertEquals(520f, got.cy, 1f); assertEquals(180f, got.w, 1f); assertEquals(60f, got.h, 1f); assertEquals("same turn", 8f, got.rotation, .5f)
+        // nothing was done with it: the document is what it was
+        finger(at(300f, 700f)); rule.waitUntil(15_000) { ses().current.overlays.isEmpty() }; assertTrue("no unsaved change", !ses().dirty && ses().history.size == 1)
+        finger(at(300f, 520f)); rule.waitUntil(20_000) { state(id).selectedOverlay() != null }; Thread.sleep(900)
+        finger(at(300f, 520f), at(360f, 620f), steps = 30); rule.waitUntil(10_000) { (state(id).selectedOverlay()?.cy ?: 0f) > 600f }; Thread.sleep(700); shot("541_moved_$name"); assertTrue("it is there once", ses().current.overlays.size == 1)
+        tap("editing_done151"); Thread.sleep(900); shot("542_done_$name")
+        val page = ses().renderer!!.renderBlocking(0, 595, 842)!!; var ink = 0; for (y in 490..550) for (x in 220..380) { val c = page.getPixel(x, y); if (android.graphics.Color.blue(c) - android.graphics.Color.red(c) > 60) ink++ }; assertEquals("the old place is empty", 0, ink)
+        ui { App.closeWorkspace(id) }
+    }
+    private fun entryStrip(key: String) = entry("edit_tools153", key)
+
+    /** owner 23.12.2026: Move opened two more bars and the page became smaller; the rest of the line slid below the moved words */
+    @Test fun p_moveKeepsEverythingElse() {
+        val id = open("Line", letter); fun chars() = PdfEngine.scanPage(io.github.karlagathon.signumpdf.data.Sessions.get(id)!!.current.rev, 0).chars
+        for (land in listOf(false, true)) { turn(land); val x = e(land); val before = chars(); val word = if (land) "service" else "Stadtwerke"
+            choose(id, 0, word); Thread.sleep(500); val place = spot(id, 0); entry("mark_bar154", "x_move"); tap("mark_x_move")
+            rule.waitUntil(30_000) { state(id).selectedOverlay()?.text?.contains(word) == true }; Thread.sleep(1200); rule.waitForIdle(); shot("550_moving_$x")
+            val now = spot(id, 0); assertTrue("the page stays as it was: $place $now", kotlin.math.abs(place.second - now.second) < .01f && (place.first - now.first).getDistance() < 3f)
+            assertTrue("one bar only", !has("editing_strip151") && !has("bar144_edit") && !has("document_speed_dial")); whole("editing_done151"); whole("edit_undo153"); whole("tool153_change")
+            val after = chars(); assertEquals("only the word is gone", before.size - word.length, after.size)
+            val rest = before.toMutableList(); for (c in after) { val k = rest.indexOfFirst { it.text == c.text && kotlin.math.abs(it.box.left - c.box.left) < .5f && kotlin.math.abs(it.box.top - c.box.top) < .5f }; assertTrue("${c.text} at ${c.box} was somewhere else", k >= 0); rest.removeAt(k) }
+            tap("editing_done151"); Thread.sleep(900); assertTrue("reading again", !state(id).editing153); val end = spot(id, 0); assertTrue("still the same place", (place.first - end.first).getDistance() < 3f) }
+        // an empty place: nothing opens
+        turn(false); val (o, k) = spot(id, 0); finger(o + Offset(300f * k, 700f * k), hold = 900); Thread.sleep(900); assertTrue("no window", state(id).dialog == null)
+        ui { App.closeWorkspace(id) }
+    }
+
+    /** the magnifier opens at the chosen words */
+    @Test fun q_magnifierForChosenText() {
+        val id = open("Lens", letter); choose(id, 0, "Musterstadt"); entry("mark_bar154", "x_lens"); tap("mark_x_lens"); wait("lens159"); Thread.sleep(900); shot("551_lens_$name"); whole("lens159_page"); tap("lens159_bar_close"); gone("lens159")
+        ui { App.closeWorkspace(id) }
+    }
 
     @Test fun w_words() {
         val l = App.activity!!.resources.configuration.locales[0].language; val f = File(folder, "A.pdf"); PdfTools.textToPdf(letter, f, 13f); val g = File(folder, "B.pdf"); PdfTools.textToPdf(letter.replace("80", "90"), g, 13f)

@@ -121,7 +121,8 @@ internal fun BoxScope.Lens159(st: WsState, list: LazyListState, origin: Offset, 
     var step by remember { mutableIntStateOf(Prefs.lensZoom159) }
     var words by remember { mutableStateOf(Prefs.lensWords159) }
     var paper by remember { mutableIntStateOf(Prefs.lensPaper159) }
-    var finger by remember { mutableStateOf(Offset.Unspecified) }
+    var finger by remember { mutableStateOf(st.lensAt159?.let { (p, x, y) -> st.pagePlacement[p]?.let { (o, k) -> o + Offset(x * k, y * k) - origin } } ?: Offset.Unspecified) }
+    LaunchedEffect(Unit) { st.lensAt159 = null }
     var down by remember { mutableStateOf(false) }
     BackHandler { onClose() }
     BoxWithConstraints(Modifier.matchParentSize().testTag("lens159")) {

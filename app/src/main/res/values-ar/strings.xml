@@ -2680,4 +2680,5 @@
     <string name="d159_bar_case">حالة الأحرف</string>
     <string name="d159_bar_dashed">خط متقطع</string>
     <string name="d159_bar_hint">اسحب لتغيير الترتيب. ما توقفه يختفي من الشريط ويمكنك إعادته في أي وقت.</string>
+    <string name="d159_bar_tune">ترتيب</string>
 </resources>
