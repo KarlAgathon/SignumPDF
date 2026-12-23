@@ -1,4 +1,4 @@
-SIGNUM PDF 1.5.8 • build 145
+SIGNUM PDF 1.5.9 • build 146
 
 - [NEW] What are you scanning? One big picture for document, ID card, passport, book, business card and whiteboard, with one short explanation. Swipe left or right, then Scan. Holding down Scan on the start screen opens the camera at once.
 - [CHANGED] The camera shows only what is needed: close, the kind, automatic or by hand, flash, gallery or the pages taken, the gold button and Done.
