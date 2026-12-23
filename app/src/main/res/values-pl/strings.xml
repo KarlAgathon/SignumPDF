@@ -2537,12 +2537,12 @@
     <string name="d158_way_now">Tryb: %1$s</string>
     <string name="d158_careful">Dokładnie</string>
     <string name="d158_fast">Szybko</string>
-    <string name="d158_careful_1">Najpierw ustawia ostrość, potem robi zdjęcie.</string>
-    <string name="d158_careful_2">Drobny druk jest czytelniejszy.</string>
+    <string name="d158_careful_1">Najpierw ustawia ostrość, potem robi zdjęcie. Jeśli jest nieostre, robi jeszcze jedno.</string>
+    <string name="d158_careful_2">Najlepiej do drobnego druku i cyfr.</string>
     <string name="d158_fast_1">Robi zdjęcie, gdy tylko znajdzie kartę.</string>
-    <string name="d158_fast_2">Tak jak dotychczas.</string>
+    <string name="d158_fast_2">Najlepiej, gdy się spieszysz i jest dobre światło.</string>
     <string name="d158_way_question">Jak fotografować kartę?</string>
-    <string name="d158_way_same">Rozdzielczość i obróbka są w obu trybach takie same.</string>
+    <string name="d158_way_same">Wybór zostaje zapamiętany. Możesz go zmienić w każdej chwili.</string>
     <string name="d158_auto">Samo</string>
     <string name="d158_manual">Ręcznie</string>
     <string name="d158_flash_auto">Lampa auto</string>

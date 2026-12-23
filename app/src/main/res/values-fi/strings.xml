@@ -2533,12 +2533,12 @@
     <string name="d158_way_now">Kuvaustapa: %1$s</string>
     <string name="d158_careful">Huolellinen</string>
     <string name="d158_fast">Nopea</string>
-    <string name="d158_careful_1">Tarkentaa ensin, kuvaa sitten.</string>
-    <string name="d158_careful_2">Pieni teksti on helpompi lukea.</string>
+    <string name="d158_careful_1">Tarkentaa ensin, kuvaa sitten. Jos kuva on epätarkka, se otetaan uudelleen.</string>
+    <string name="d158_careful_2">Paras pienelle tekstille ja numeroille.</string>
     <string name="d158_fast_1">Kuvaa heti, kun kortti löytyy.</string>
-    <string name="d158_fast_2">Samoin kuin tähän asti.</string>
+    <string name="d158_fast_2">Paras, kun on kiire ja valoa on riittävästi.</string>
     <string name="d158_way_question">Miten kortti kuvataan?</string>
-    <string name="d158_way_same">Tarkkuus ja käsittely ovat samat molemmissa.</string>
+    <string name="d158_way_same">Valintasi muistetaan. Voit vaihtaa sen milloin vain.</string>
     <string name="d158_auto">Automaattinen</string>
     <string name="d158_manual">Käsin</string>
     <string name="d158_flash_auto">Salama autom.</string>

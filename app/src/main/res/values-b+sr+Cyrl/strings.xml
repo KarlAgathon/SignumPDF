@@ -2535,12 +2535,12 @@
     <string name="d158_way_now">Сликање: %1$s</string>
     <string name="d158_careful">Пажљиво</string>
     <string name="d158_fast">Брзо</string>
-    <string name="d158_careful_1">Прво изоштри, па слика.</string>
-    <string name="d158_careful_2">Читљивија ситна слова.</string>
+    <string name="d158_careful_1">Прво изоштри, па слика. Ако је мутно, слика још једном.</string>
+    <string name="d158_careful_2">Најбоље за ситна слова и бројеве.</string>
     <string name="d158_fast_1">Слика чим нађе картицу.</string>
-    <string name="d158_fast_2">Исто као до сада.</string>
+    <string name="d158_fast_2">Најбоље кад журиш и има довољно светла.</string>
     <string name="d158_way_question">Како да сликам картицу?</string>
-    <string name="d158_way_same">Резолуција и обрада су исте у оба начина.</string>
+    <string name="d158_way_same">Избор остаје запамћен. Можеш да га промениш кад год хоћеш.</string>
     <string name="d158_auto">Слика сам</string>
     <string name="d158_manual">Ручно</string>
     <string name="d158_flash_auto">Блиц ауто</string>

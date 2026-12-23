@@ -2535,12 +2535,12 @@
     <string name="d158_way_now">Modo: %1$s</string>
     <string name="d158_careful">Con cuidado</string>
     <string name="d158_fast">Rápido</string>
-    <string name="d158_careful_1">Primero enfoca y luego hace la foto.</string>
-    <string name="d158_careful_2">La letra pequeña se lee mejor.</string>
+    <string name="d158_careful_1">Primero enfoca y luego hace la foto. Si sale borrosa, hace otra.</string>
+    <string name="d158_careful_2">Lo mejor para la letra pequeña y los números.</string>
     <string name="d158_fast_1">Hace la foto en cuanto encuentra la tarjeta.</string>
-    <string name="d158_fast_2">Igual que hasta ahora.</string>
+    <string name="d158_fast_2">Lo mejor si tienes prisa y hay buena luz.</string>
     <string name="d158_way_question">¿Cómo quieres fotografiar la tarjeta?</string>
-    <string name="d158_way_same">La resolución y el procesado son iguales en ambos modos.</string>
+    <string name="d158_way_same">Tu elección se guarda. Puedes cambiarla cuando quieras.</string>
     <string name="d158_auto">Automático</string>
     <string name="d158_manual">Manual</string>
     <string name="d158_flash_auto">Flash auto</string>

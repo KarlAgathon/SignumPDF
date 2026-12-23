@@ -2533,12 +2533,12 @@
     <string name="d158_way_now">Снимане: %1$s</string>
     <string name="d158_careful">Внимателно</string>
     <string name="d158_fast">Бързо</string>
-    <string name="d158_careful_1">Първо фокусира, после снима.</string>
-    <string name="d158_careful_2">Дребният текст се чете по-лесно.</string>
+    <string name="d158_careful_1">Първо фокусира, после снима. Ако е размазано, снима още веднъж.</string>
+    <string name="d158_careful_2">Най-добре за дребен текст и цифри.</string>
     <string name="d158_fast_1">Снима веднага щом открие картата.</string>
-    <string name="d158_fast_2">Както досега.</string>
+    <string name="d158_fast_2">Най-добре, когато бързате и има достатъчно светлина.</string>
     <string name="d158_way_question">Как да се снима картата?</string>
-    <string name="d158_way_same">Резолюцията и обработката са еднакви и при двата начина.</string>
+    <string name="d158_way_same">Изборът се запомня. Можете да го промените по всяко време.</string>
     <string name="d158_auto">Автоматично</string>
     <string name="d158_manual">Ръчно</string>
     <string name="d158_flash_auto">Светкавица авто</string>

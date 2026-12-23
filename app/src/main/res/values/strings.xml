@@ -2534,12 +2534,12 @@
     <string name="d158_way_now">Mode: %1$s</string>
     <string name="d158_careful">Careful</string>
     <string name="d158_fast">Fast</string>
-    <string name="d158_careful_1">Focuses first, then takes the picture.</string>
-    <string name="d158_careful_2">Small print is easier to read.</string>
+    <string name="d158_careful_1">Focuses first, then takes the picture. If it is blurred, it takes one more.</string>
+    <string name="d158_careful_2">Best for small print and numbers.</string>
     <string name="d158_fast_1">Takes the picture as soon as it finds the card.</string>
-    <string name="d158_fast_2">The same as before.</string>
+    <string name="d158_fast_2">Best when you are in a hurry and the light is good.</string>
     <string name="d158_way_question">How should the card be photographed?</string>
-    <string name="d158_way_same">Resolution and processing are the same either way.</string>
+    <string name="d158_way_same">Your choice is remembered. You can change it at any time.</string>
     <string name="d158_auto">Automatic</string>
     <string name="d158_manual">By hand</string>
     <string name="d158_flash_auto">Flash auto</string>

@@ -2535,12 +2535,12 @@
     <string name="d158_way_now">Modalità: %1$s</string>
     <string name="d158_careful">Accurata</string>
     <string name="d158_fast">Veloce</string>
-    <string name="d158_careful_1">Prima mette a fuoco, poi scatta.</string>
-    <string name="d158_careful_2">Le scritte piccole si leggono meglio.</string>
+    <string name="d158_careful_1">Prima mette a fuoco, poi scatta. Se è mossa, ne scatta un\'altra.</string>
+    <string name="d158_careful_2">Ideale per i caratteri piccoli e i numeri.</string>
     <string name="d158_fast_1">Scatta appena trova la tessera.</string>
-    <string name="d158_fast_2">Come finora.</string>
+    <string name="d158_fast_2">Ideale se hai fretta e c\'è buona luce.</string>
     <string name="d158_way_question">Come vuoi fotografare la tessera?</string>
-    <string name="d158_way_same">Risoluzione ed elaborazione sono uguali in entrambi i casi.</string>
+    <string name="d158_way_same">La scelta resta memorizzata. Puoi cambiarla quando vuoi.</string>
     <string name="d158_auto">Automatico</string>
     <string name="d158_manual">Manuale</string>
     <string name="d158_flash_auto">Flash auto</string>

@@ -2533,12 +2533,12 @@
     <string name="d158_way_now">Optagelse: %1$s</string>
     <string name="d158_careful">Omhyggeligt</string>
     <string name="d158_fast">Hurtigt</string>
-    <string name="d158_careful_1">Stiller først skarpt og tager så billedet.</string>
-    <string name="d158_careful_2">Den lille skrift er lettere at læse.</string>
+    <string name="d158_careful_1">Stiller først skarpt og tager så billedet. Er det uskarpt, tager den et til.</string>
+    <string name="d158_careful_2">Bedst til små bogstaver og tal.</string>
     <string name="d158_fast_1">Tager billedet, så snart kortet er fundet.</string>
-    <string name="d158_fast_2">Ligesom hidtil.</string>
+    <string name="d158_fast_2">Bedst, når du har travlt, og lyset er godt.</string>
     <string name="d158_way_question">Hvordan skal kortet fotograferes?</string>
-    <string name="d158_way_same">Opløsning og behandling er ens i begge tilfælde.</string>
+    <string name="d158_way_same">Dit valg bliver husket. Du kan altid ændre det.</string>
     <string name="d158_auto">Automatisk</string>
     <string name="d158_manual">Manuelt</string>
     <string name="d158_flash_auto">Blitz auto</string>

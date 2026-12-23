@@ -2533,12 +2533,12 @@
     <string name="d158_way_now">Fotoläge: %1$s</string>
     <string name="d158_careful">Noggrant</string>
     <string name="d158_fast">Snabbt</string>
-    <string name="d158_careful_1">Ställer in skärpan först och tar sedan bilden.</string>
-    <string name="d158_careful_2">Den finstilta texten blir lättare att läsa.</string>
+    <string name="d158_careful_1">Ställer in skärpan först och tar sedan bilden. Blir den suddig tas en till.</string>
+    <string name="d158_careful_2">Bäst för liten text och siffror.</string>
     <string name="d158_fast_1">Tar bilden så fort kortet hittas.</string>
-    <string name="d158_fast_2">Precis som förut.</string>
+    <string name="d158_fast_2">Bäst när du har bråttom och ljuset är bra.</string>
     <string name="d158_way_question">Hur ska kortet fotograferas?</string>
-    <string name="d158_way_same">Upplösning och bearbetning är desamma i båda fallen.</string>
+    <string name="d158_way_same">Ditt val sparas. Du kan ändra det när du vill.</string>
     <string name="d158_auto">Automatiskt</string>
     <string name="d158_manual">Manuellt</string>
     <string name="d158_flash_auto">Blixt auto</string>

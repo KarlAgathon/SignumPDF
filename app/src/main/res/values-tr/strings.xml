@@ -2533,12 +2533,12 @@
     <string name="d158_way_now">Çekim: %1$s</string>
     <string name="d158_careful">Özenli</string>
     <string name="d158_fast">Hızlı</string>
-    <string name="d158_careful_1">Önce netler, sonra çeker.</string>
-    <string name="d158_careful_2">Küçük yazılar daha rahat okunur.</string>
+    <string name="d158_careful_1">Önce netler, sonra çeker. Bulanıksa bir kez daha çeker.</string>
+    <string name="d158_careful_2">Küçük yazılar ve rakamlar için en iyisi.</string>
     <string name="d158_fast_1">Kartı bulur bulmaz çeker.</string>
-    <string name="d158_fast_2">Şimdiye kadarki gibi.</string>
+    <string name="d158_fast_2">Aceleniz varsa ve ışık iyiyse en iyisi.</string>
     <string name="d158_way_question">Kart nasıl çekilsin?</string>
-    <string name="d158_way_same">Çözünürlük ve işleme her ikisinde de aynıdır.</string>
+    <string name="d158_way_same">Seçiminiz hatırlanır. İstediğiniz zaman değiştirebilirsiniz.</string>
     <string name="d158_auto">Otomatik</string>
     <string name="d158_manual">Elle</string>
     <string name="d158_flash_auto">Flaş otomatik</string>

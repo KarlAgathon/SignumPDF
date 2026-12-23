@@ -2537,12 +2537,12 @@
     <string name="d158_way_now">Режим съёмки: %1$s</string>
     <string name="d158_careful">Тщательно</string>
     <string name="d158_fast">Быстро</string>
-    <string name="d158_careful_1">Сначала наводит резкость, потом снимает.</string>
-    <string name="d158_careful_2">Мелкий текст читается лучше.</string>
+    <string name="d158_careful_1">Сначала наводит резкость, потом снимает. Если вышло нечётко, снимает ещё раз.</string>
+    <string name="d158_careful_2">Лучше всего для мелкого текста и цифр.</string>
     <string name="d158_fast_1">Снимает, как только найдёт карту.</string>
-    <string name="d158_fast_2">Как и раньше.</string>
+    <string name="d158_fast_2">Лучше всего, когда вы спешите и света достаточно.</string>
     <string name="d158_way_question">Как снимать карту?</string>
-    <string name="d158_way_same">Разрешение и обработка в обоих режимах одинаковые.</string>
+    <string name="d158_way_same">Выбор запоминается. Его можно изменить в любой момент.</string>
     <string name="d158_auto">Авто</string>
     <string name="d158_manual">Вручную</string>
     <string name="d158_flash_auto">Вспышка авто</string>

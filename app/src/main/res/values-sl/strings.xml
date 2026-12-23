@@ -2537,12 +2537,12 @@
     <string name="d158_way_now">Slikanje: %1$s</string>
     <string name="d158_careful">Skrbno</string>
     <string name="d158_fast">Hitro</string>
-    <string name="d158_careful_1">Najprej izostri, nato slika.</string>
-    <string name="d158_careful_2">Drobni tisk je bolj čitljiv.</string>
+    <string name="d158_careful_1">Najprej izostri, nato slika. Če je nejasno, slika še enkrat.</string>
+    <string name="d158_careful_2">Najboljše za drobni tisk in številke.</string>
     <string name="d158_fast_1">Slika takoj, ko najde kartico.</string>
-    <string name="d158_fast_2">Tako kot doslej.</string>
+    <string name="d158_fast_2">Najboljše, ko se vam mudi in je dovolj svetlobe.</string>
     <string name="d158_way_question">Kako naj slikam kartico?</string>
-    <string name="d158_way_same">Ločljivost in obdelava sta pri obeh načinih enaki.</string>
+    <string name="d158_way_same">Izbira ostane shranjena. Spremenite jo lahko kadar koli.</string>
     <string name="d158_auto">Samodejno</string>
     <string name="d158_manual">Ročno</string>
     <string name="d158_flash_auto">Bliskavica samod.</string>

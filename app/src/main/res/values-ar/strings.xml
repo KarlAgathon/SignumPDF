@@ -2541,12 +2541,12 @@
     <string name="d158_way_now">طريقة التصوير: %1$s</string>
     <string name="d158_careful">بعناية</string>
     <string name="d158_fast">سريع</string>
-    <string name="d158_careful_1">يضبط الوضوح أولًا ثم يصوّر.</string>
-    <string name="d158_careful_2">تصبح الكتابة الصغيرة أوضح.</string>
+    <string name="d158_careful_1">يضبط الوضوح أولًا ثم يصوّر. وإن كانت الصورة غير واضحة يصوّر مرة أخرى.</string>
+    <string name="d158_careful_2">الأفضل للنصوص الصغيرة والأرقام.</string>
     <string name="d158_fast_1">يصوّر فور العثور على البطاقة.</string>
-    <string name="d158_fast_2">كما كان حتى الآن.</string>
+    <string name="d158_fast_2">الأفضل عندما تكون مستعجلًا والإضاءة جيدة.</string>
     <string name="d158_way_question">كيف تريد تصوير البطاقة؟</string>
-    <string name="d158_way_same">الدقة والمعالجة متماثلتان في الحالتين.</string>
+    <string name="d158_way_same">يُحفظ اختيارك، ويمكنك تغييره في أي وقت.</string>
     <string name="d158_auto">تلقائي</string>
     <string name="d158_manual">يدوي</string>
     <string name="d158_flash_auto">فلاش تلقائي</string>

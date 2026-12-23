@@ -2533,12 +2533,12 @@
     <string name="d158_way_now">Aufnahme: %1$s</string>
     <string name="d158_careful">Sorgfältig</string>
     <string name="d158_fast">Schnell</string>
-    <string name="d158_careful_1">Stellt erst scharf, dann wird fotografiert.</string>
-    <string name="d158_careful_2">Kleine Schrift ist besser lesbar.</string>
+    <string name="d158_careful_1">Stellt erst scharf, dann wird fotografiert. Ist das Bild unscharf, folgt ein zweites.</string>
+    <string name="d158_careful_2">Am besten für kleine Schrift und Zahlen.</string>
     <string name="d158_fast_1">Löst aus, sobald die Karte erkannt ist.</string>
-    <string name="d158_fast_2">Genau wie bisher.</string>
+    <string name="d158_fast_2">Am besten, wenn es schnell gehen soll und das Licht gut ist.</string>
     <string name="d158_way_question">Wie soll die Karte fotografiert werden?</string>
-    <string name="d158_way_same">Auflösung und Bearbeitung sind bei beiden gleich.</string>
+    <string name="d158_way_same">Die Auswahl bleibt gespeichert und lässt sich jederzeit ändern.</string>
     <string name="d158_auto">Automatisch</string>
     <string name="d158_manual">Manuell</string>
     <string name="d158_flash_auto">Blitz auto</string>

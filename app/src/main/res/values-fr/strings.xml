@@ -2535,12 +2535,12 @@
     <string name="d158_way_now">Mode : %1$s</string>
     <string name="d158_careful">Soigné</string>
     <string name="d158_fast">Rapide</string>
-    <string name="d158_careful_1">Fait d\'abord la mise au point, puis la photo.</string>
-    <string name="d158_careful_2">Les petits caractères sont plus lisibles.</string>
+    <string name="d158_careful_1">Fait d\'abord la mise au point, puis la photo. Si elle est floue, il en prend une autre.</string>
+    <string name="d158_careful_2">Idéal pour les petits caractères et les chiffres.</string>
     <string name="d158_fast_1">Prend la photo dès que la carte est trouvée.</string>
-    <string name="d158_fast_2">Comme jusqu\'à présent.</string>
+    <string name="d158_fast_2">Idéal si vous êtes pressé et que la lumière est bonne.</string>
     <string name="d158_way_question">Comment photographier la carte ?</string>
-    <string name="d158_way_same">La résolution et le traitement sont identiques dans les deux cas.</string>
+    <string name="d158_way_same">Votre choix est mémorisé. Vous pouvez le changer à tout moment.</string>
     <string name="d158_auto">Automatique</string>
     <string name="d158_manual">Manuel</string>
     <string name="d158_flash_auto">Flash auto</string>

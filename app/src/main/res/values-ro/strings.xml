@@ -2535,12 +2535,12 @@
     <string name="d158_way_now">Mod: %1$s</string>
     <string name="d158_careful">Cu grijă</string>
     <string name="d158_fast">Rapid</string>
-    <string name="d158_careful_1">Întâi focalizează, apoi face poza.</string>
-    <string name="d158_careful_2">Scrisul mărunt se citește mai ușor.</string>
+    <string name="d158_careful_1">Întâi focalizează, apoi face poza. Dacă e neclară, mai face una.</string>
+    <string name="d158_careful_2">Cel mai bun pentru scris mărunt și cifre.</string>
     <string name="d158_fast_1">Face poza imediat ce găsește cardul.</string>
-    <string name="d158_fast_2">La fel ca până acum.</string>
+    <string name="d158_fast_2">Cel mai bun când te grăbești și lumina e bună.</string>
     <string name="d158_way_question">Cum să fie fotografiat cardul?</string>
-    <string name="d158_way_same">Rezoluția și prelucrarea sunt aceleași în ambele moduri.</string>
+    <string name="d158_way_same">Alegerea rămâne memorată. O poți schimba oricând.</string>
     <string name="d158_auto">Automat</string>
     <string name="d158_manual">Manual</string>
     <string name="d158_flash_auto">Bliț auto</string>
