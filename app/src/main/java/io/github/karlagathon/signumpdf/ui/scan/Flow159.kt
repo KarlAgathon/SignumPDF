@@ -64,7 +64,10 @@ internal class Flow159 {
     /** null = all of them */
     fun part(pages: List<ScanPage>): Set<Int>? = taken(pages).takeIf { it.size < pages.size }
     fun screen(pages: List<ScanPage>, card: Boolean) = place != null || (where && last != null) || (open && pages.size > 1 && !card)
-    companion object { val Saver = listSaver<Flow159, Any>({ listOf(ArrayList(it.off), it.open, it.gapOff) }, { l -> Flow159().apply { @Suppress("UNCHECKED_CAST") run { off = (l[0] as List<String>).toSet() }; open = l[1] as Boolean; gapOff = l[2] as String } }) }
+    companion object { val Saver = listSaver<Flow159, Any>({ listOf(ArrayList(it.off), it.open, it.gapOff, it.wanted ?: 0, it.gap?.of ?: 0, ArrayList(it.gap?.seen.orEmpty())) }, { l -> Flow159().apply {
+        @Suppress("UNCHECKED_CAST") run { off = (l[0] as List<String>).toSet(); open = l[1] as Boolean; gapOff = l[2] as String
+            // the camera is open for one missing page while the phone is turned: it still belongs to its own place
+            val n = l[3] as Int; val seen = l[5] as List<Int>; if (n > 0 && seen.isNotEmpty()) { wanted = n; gap = PageGap159.Gap(listOf(n), l[4] as Int, seen) } } } }) }
 }
 
 /** a document in SIGNUM's own folder can be written as well, although no other app says so */
