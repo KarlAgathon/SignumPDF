@@ -1,7 +1,7 @@
 SIGNUM PDF 1.6.0 • build 147
 
 - [CHANGED] What are you scanning: the neighbours stand dimmed at both sides with picture and name, two large gold arrows, and the last choice is remembered.
-- [CHANGED] Scan preview: Save is the main gold button, Send and More pages are larger. The tools stand free in one row, every name in one line, and the page never changes its size.
+- [CHANGED] Scan preview: Save is the main gold button, Send and Add are larger, on a tablet lying down the page stands beside the tools. The tools stand free in one row, every name in one line, and the page never changes its size.
 - [CHANGED] Fifteen tools became eight: Filter, Crop, Rotate, Retake, Format, Pages, Sign, Text. Everything is still there, one touch deeper.
 - [CHANGED] Crop and Format: all choices in one row. Edges not found: one short sentence, and Crop and Retake light up.
 - [NEW] Save in one touch: the page, its name and one button, straight into Documents/Signum. A file with the same name is never replaced. More options (type, size, password, folder) stay open for those who want them.
