@@ -105,6 +105,8 @@ class PageCallbacks(
     val onSelect: (String) -> Unit,
     val onLive: (Overlay) -> Unit,
     val onCommit: (Overlay) -> Unit,
+    /** a movement that was cut off: the object is where it was before */
+    val onLiveDropped: () -> Unit,
     val onNativeLive: (RectF2) -> Unit,
     val onSelStart: (page: Int, x: Float, y: Float) -> Unit = { _, _, _ -> },
     val onSelMove: (page: Int, x: Float, y: Float) -> Unit = { _, _, _ -> },
@@ -837,6 +839,9 @@ private fun OverlayBox(o: Overlay, scale: Float, selected: Boolean, cb: androidx
                         val textObject = cur.value.kind == OverlayKind.TEXT
                         if (!textObject || selected) cb.value.onSelect(cur.value.id)
                         cb.value.onObjectGesture(true)
+                        // 1.5.8 (owner 23.12.2026): choosing the object restarts this code in the middle of a touch; the end
+                        // was then never told and zooming and marking stayed blocked until the document was closed
+                        try {
                         var moved = 0f
                         var active = false
                         var held = Offset.Zero
@@ -877,7 +882,10 @@ private fun OverlayBox(o: Overlay, scale: Float, selected: Boolean, cb: androidx
                             }
                         } while (ev.changes.any { it.pressed })
                         work?.let { cb.value.onCommit(it) }; work = null
-                        cb.value.onObjectGesture(false)
+                        } finally {
+                            if (work != null) { work = null; cb.value.onLiveDropped() }
+                            cb.value.onObjectGesture(false)
+                        }
                     }
                 })
         ) {
@@ -973,6 +981,7 @@ private fun OverlayBox(o: Overlay, scale: Float, selected: Boolean, cb: androidx
                                 cb.value.onLive(work!!)
                             },
                             onDragEnd = { work?.let { cb.value.onCommit(it) }; work = null },
+                            onDragCancel = { work?.let { cb.value.onCommit(it) }; work = null },
                         )
                     },
                 contentAlignment = Alignment.Center,

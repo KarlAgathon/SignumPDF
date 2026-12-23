@@ -10,6 +10,8 @@ SIGNUM PDF 1.5.8 • build 145
 - [CHANGED] Scan preview with the phone lying down: the page uses the whole height at the left, tools and Save stay beside it.
 - [CHANGED] In the background SIGNUM gives memory back, so Android closes it less often.
 - [FIXED] Text, a picture or a note chosen while the tools are open has its own tools at the bottom again.
+- [FIXED] After text was moved and editing was finished, the page could not be zoomed or marked until the document was closed. It always works now.
+- [FIXED] Moving text that has a bullet: the bullet goes along instead of staying behind, and the text keeps a font that looks like the one on the page.
 - [FIXED] The button for exact moving opens the pad with the arrows again.
 
 SIGNUM PDF 1.5.7 • build 144

@@ -1192,6 +1192,7 @@ fun WorkspaceScreen(scr: Screen.Workspace, st: WsState) {
             val inside = if (g == null || crossPage(o) != null || leavingPage(o, g)) o else PageBounds.keepInside(o, s.current.overlays.firstOrNull { it.id == o.id }, g)
             st.live = snap144(inside, live = true)
         },
+        onLiveDropped = { st.guides144 = null; st.live = null },
         onCommit = { o -> st.guides144 = null; st.update(crossPage(o) ?: snap144(o, live = false)) },
         onNativeLive = { r -> st.nativeSel = st.nativeSel?.copy(bounds = r) },
         onSelEnd = { st.selDragging = false; mark154() },
@@ -1488,6 +1489,14 @@ fun WorkspaceScreen(scr: Screen.Workspace, st: WsState) {
         BoxWithConstraints(
             Modifier.weight(1f).fillMaxWidth().background(c.surface2)
                 .onGloballyPositioned { docOrigin = it.positionInRoot(); docSize157 = it.size }
+                // 1.5.8: every new touch starts clean — nothing left over from an earlier one can block zoom or marking
+                .pointerInput(Unit) {
+                    awaitEachGesture {
+                        awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
+                        st.objectGesture = false
+                        if (st.selDragging) st.selDragging = false
+                    }
+                }
                 .pointerInput(Unit) {
                     // Pinch zoom anchored at the finger midpoint (see ZoomAnchor): the page point under the fingers
                     // is captured in zoom-1 units and kept under the (moving) midpoint; re-captured when the

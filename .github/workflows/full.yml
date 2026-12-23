@@ -21,7 +21,7 @@ jobs:
           - { name: c, tests: "Release111Test:2" }
           - { name: d, tests: "Release123PerfTest Release124UnicodeTest ReaderSyncTest Release1210b29ScannerTest ScannerBuild30DeviceTest Beta137ScannerTest Beta137DetectionBenchmark Beta137EditTest" }
           - { name: e, tests: "Update156Test Update157Test Home155Test SmartRead154Test" }
-          - { name: f, tests: "Update158Test:abcde" }
+          - { name: f, tests: "Update158Test:abcdeg" }
           - { name: release, tests: "" }
     steps:
       - name: Free disk space

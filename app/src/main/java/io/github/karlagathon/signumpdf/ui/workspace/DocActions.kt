@@ -779,8 +779,22 @@ class DocActions(val st: WsState, val ctx: Context) {
             val parts = lineRects.mapNotNull { r -> sc.runs.maxByOrNull { overlap(it.bounds, r) }?.takeIf { overlap(it.bounds, r) > 0f && !it.invisible }?.let { it to r } }
             if (parts.isEmpty()) { App.toast(App.str(R.string.edit_not_here)); return@launchBusy }
             val run = parts.first().first
+            // 1.5.8 (owner 23.12.2026): a line can be written in several pieces (a bullet and its text): every chosen
+            // piece leaves the page, not only the longest one — the bullet used to stay behind and was there twice
+            val chosen = cached.chars.subList(n.a, n.b.coerceAtMost(cached.chars.size - 1) + 1).filter { it.text.isNotBlank() }
+            val rest = lineRects.flatMap { r -> sc.runs.filter { q -> !q.invisible && parts.none { it.first === q && it.second === r } &&
+                overlap(q.bounds, r) > 0f && chosen.any { ch -> ((ch.box.left + ch.box.right) / 2).let { x -> ((ch.box.top + ch.box.bottom) / 2).let { y -> r.contains(x, y) && q.bounds.contains(x, y) } } } &&
+                parts.none { (p, pr) -> pr === r && p.bounds.contains((q.bounds.left + q.bounds.right) / 2, (q.bounds.top + q.bounds.bottom) / 2) } }.map { it to r } }
             s.commitNative { src, out ->
                 var cur = src
+                // the small pieces first; one that cannot be taken out safely stays, as it always did
+                rest.forEachIndexed { i, (r, rect) ->
+                    val next = File(out.parentFile, out.nameWithoutExtension + "_r$i.pdf")
+                    if (runCatching { PdfEngine.replaceInRun(cur, next, sel.page, r.opIndices, rect, "", null).verified }.getOrDefault(false)) {
+                        if (cur != src) cur.delete()
+                        cur = next
+                    } else next.delete()
+                }
                 parts.forEachIndexed { i, (r, rect) ->
                     val next = if (i == parts.size - 1) out else File(out.parentFile, out.nameWithoutExtension + "_l$i.pdf")
                     val res = PdfEngine.replaceInRun(cur, next, sel.page, r.opIndices, rect, "", null)
@@ -791,10 +805,12 @@ class DocActions(val st: WsState, val ctx: Context) {
             }
             val size = run.fontSize.takeIf { it.isFinite() && it > 1f } ?: (lineRects.first().height * 0.8f)
             val bold = run.fontName.contains("Bold", true); val italic = run.fontName.contains("Italic", true)
-            val (w, h) = OverlayRender.measureText(ctx, text, size, bold, io.github.karlagathon.signumpdf.pdf.DocumentFonts.DEFAULT_ID, italic)
+            val family = io.github.karlagathon.signumpdf.pdf.DocumentFonts.like(run.fontName).takeIf { PdfEngine.supportsDocumentText(text.replace('\n', ' '), it, bold, italic) }
+                ?: io.github.karlagathon.signumpdf.pdf.DocumentFonts.DEFAULT_ID
+            val (w, h) = OverlayRender.measureText(ctx, text, size, bold, family, italic)
             val l = lineRects.minOf { it.left }; val t = lineRects.minOf { it.top }
             val o = io.github.karlagathon.signumpdf.pdf.Overlay(newId(), io.github.karlagathon.signumpdf.pdf.OverlayKind.TEXT, sel.page,
-                l + w / 2f, t + h / 2f, w, h, text = text, fontSize = size, bold = bold, italic = italic)
+                l + w / 2f, t + h / 2f, w, h, text = text, fontSize = size, bold = bold, italic = italic, fontFamilyId = family)
             st.add(o)
             st.selected = o.id
         }

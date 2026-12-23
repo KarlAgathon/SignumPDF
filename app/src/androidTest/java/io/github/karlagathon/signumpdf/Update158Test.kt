@@ -10,6 +10,8 @@ import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.pinch
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import io.github.karlagathon.signumpdf.pdf.PdfTools
@@ -216,5 +218,55 @@ class Update158Test {
         ui { App.go(Screen.Settings) }; tap("settings_section_${R.string.nav_scan}"); wait("scan_page_card"); shot("352_${l}_settings"); tap("scan_page_card"); shot("353_${l}_way"); ui { App.home(); App.go(Screen.Scan) }
         wait("kinds158"); shot("354_${l}_kinds"); tap("kinds_scan158"); wait("cameraScan"); Thread.sleep(4000); whole("cam_auto"); whole("cam_flash158"); shot("355_${l}_camera"); ui { App.home() }
     }
+    // ------------------------------------------------ 1.5.8, found by the owner on 23.12.2026
+    private fun state(id: String) = io.github.karlagathon.signumpdf.ui.workspace.WsStateRegistry.find(id)!!
+    private fun sheet() = rule.onNode(androidx.compose.ui.test.hasContentDescription("Page 1"))
+    private fun pt(): Float = sheet().fetchSemanticsNode().size.width / 595.28f
+    private fun bullets(): File {
+        val f = File(ctx.cacheDir, "bullets158.pdf")
+        com.tom_roush.pdfbox.pdmodel.PDDocument().use { d ->
+            val p = com.tom_roush.pdfbox.pdmodel.PDPage(com.tom_roush.pdfbox.pdmodel.common.PDRectangle.A4); d.addPage(p)
+            val font = io.github.karlagathon.signumpdf.pdf.PdfEngine.loadFont(d); val bold = io.github.karlagathon.signumpdf.pdf.PdfEngine.loadFont(d, true)
+            com.tom_roush.pdfbox.pdmodel.PDPageContentStream(d, p).use { cs ->
+                fun put(x: Float, y: Float, s: String, b: Boolean = false) { cs.beginText(); cs.setFont(if (b) bold else font, 14f); cs.newLineAtOffset(x, y); cs.showText(s); cs.endText() }
+                put(60f, 700f, "Keep this heading"); put(60f, 640f, "The device can be used with these sources:")
+                put(60f, 615f, "\u2022", true); put(82f, 615f, "Mains power"); put(60f, 590f, "\u2022", true); put(82f, 590f, "External battery")
+            }
+            d.save(f)
+        }
+        return f
+    }
+
+    /** text is moved, a drag is cut off, editing ends: the page can be zoomed and marked afterwards, and the bullet went along */
+    @Test fun g_zoomAndMarkAfterMovingText() {
+        var id = ""
+        ui { App.openFile(bullets(), "Bullets.pdf") { s -> id = s.id; App.go(Screen.Workspace(s.id, io.github.karlagathon.signumpdf.ui.WsMode.VIEW)) } }
+        rule.waitUntil(30_000) { id.isNotEmpty() && App.top is Screen.Workspace }; Thread.sleep(2500); rule.waitForIdle()
+        val st = state(id); ui { st.startEditing153() }
+        val session = io.github.karlagathon.signumpdf.data.Sessions.get(id)!!
+        val sc = io.github.karlagathon.signumpdf.pdf.PdfEngine.scanPage(session.current.rev, 0)
+        val all = sc.chars.joinToString("") { it.text }; val from = all.indexOf("\u2022"); assertTrue(all, from > 0)
+        ui { st.scans[st.scanKey(0)] = sc; st.textSel = io.github.karlagathon.signumpdf.ui.workspace.TextSel(0, from, all.indexOf("power") + 4) }
+        tap("tool153_move")
+        rule.waitUntil(30_000) { session.current.overlays.isNotEmpty() }; shot("360_lifted")
+        val o = session.current.overlays.first(); assertTrue(o.text, o.text.startsWith("\u2022") && o.text.endsWith("Mains power"))
+        val left = io.github.karlagathon.signumpdf.pdf.PdfEngine.scanPage(session.current.rev, 0).chars.joinToString("") { it.text }
+        assertEquals("only the other bullet stays: $left", 1, left.count { it == '\u2022' }); assertTrue(left, "heading" in left && "battery" in left && "Mains" !in left)
+        // not chosen, then dragged with one finger: choosing it cuts the touch off
+        ui { st.selected = null; st.dock144 = null }
+        val k = pt(); fun at(x: Float, y: Float) = Offset(x * k, y * k)
+        sheet().performTouchInput { down(at(o.cx, o.cy)); for (i in 1..10) { moveBy(Offset(0f, 14f)); advanceEventTime(16) }; up() }
+        rule.waitForIdle(); Thread.sleep(500); shot("361_dragged")
+        assertTrue("a touch that is over still blocks the page", !st.objectGesture)
+        assertEquals("nothing half moved stays", null, st.live)
+        tap("editing_done151"); Thread.sleep(800); shot("362_clean_page")
+        val z = st.zoom; val c = at(300f, 420f)
+        sheet().performTouchInput { pinch(c - Offset(60f, 0f), c - Offset(220f, 0f), c + Offset(60f, 0f), c + Offset(220f, 0f), 400) }
+        rule.waitForIdle(); Thread.sleep(700); shot("363_zoomed"); assertTrue("the page can be zoomed: $z -> ${st.zoom}", st.zoom > z * 1.3f)
+        ui { st.zoom = 1f }; Thread.sleep(700)
+        val kk = pt(); sheet().performTouchInput { down(Offset(110f * kk, (842f - 704f) * kk)) }; rule.mainClock.advanceTimeBy(1200); Thread.sleep(1200); sheet().performTouchInput { up() }
+        rule.waitForIdle(); Thread.sleep(900); shot("364_marked"); assertTrue("text can be chosen again", st.textSel != null)
+    }
+
     private fun v0(r: androidx.compose.ui.geometry.Rect) = r.width > 0
 }

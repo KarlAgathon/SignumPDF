@@ -34,6 +34,17 @@ object DocumentFonts {
         Family("pt-sans", "PT Sans", "PTSans"),
     )
     private val byId = catalog.associateBy(Family::id)
+    /** 1.5.8: the family that looks most like the font of the page, so moved text keeps its look */
+    fun like(fontName: String): String {
+        val n = fontName.substringAfter('+').lowercase()
+        return when {
+            "dejavu" in n -> if ("mono" in n) "dejavu-mono" else if ("serif" in n) "dejavu-serif" else DEFAULT_ID
+            listOf("courier", "mono", "consol").any { it in n } -> "liberation-mono"
+            catalog.any { it.id.replace("-", "") in n.replace("-", "").replace(" ", "") } -> catalog.first { it.id.replace("-", "") in n.replace("-", "").replace(" ", "") }.id
+            listOf("times", "garamond", "georgia", "cambria", "minion", "palatino", "bookman", "century").any { it in n } || ("serif" in n && "sans" !in n) -> "liberation-serif"
+            else -> "liberation-sans"
+        }
+    }
     fun family(id: String): Family = byId[id] ?: byId.getValue(DEFAULT_ID)
 
     val licenseAssets = listOf("dejavu", "liberation", "open-sans", "Apache-2.0", "noto",
