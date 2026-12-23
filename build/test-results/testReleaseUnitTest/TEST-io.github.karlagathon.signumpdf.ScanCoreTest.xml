@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.github.karlagathon.signumpdf.ScanCoreTest" tests="17" skipped="0" failures="0" errors="0" timestamp="2026-12-23T20:07:31" hostname="ip-10-0-134-235" time="0.675">
+  <properties/>
+  <testcase name="bookSplitsIntoTwoHalves" classname="io.github.karlagathon.signumpdf.ScanCoreTest" time="0.001"/>
+  <testcase name="filterOrderAndLegacySessionNamesStayConsistent" classname="io.github.karlagathon.signumpdf.ScanCoreTest" time="0.0"/>
+  <testcase name="continuousCaptureRejectsEmptyInitialFingerprint" classname="io.github.karlagathon.signumpdf.ScanCoreTest" time="0.0"/>
+  <testcase name="documentFilterRetainsPaleFineTableRulesOrFallsBack" classname="io.github.karlagathon.signumpdf.ScanCoreTest" time="0.021"/>
+  <testcase name="continuousCaptureWaitsForPageTurnAndStability" classname="io.github.karlagathon.signumpdf.ScanCoreTest" time="0.0"/>
+  <testcase name="idCardFrontAndBackOnOneA4Page" classname="io.github.karlagathon.signumpdf.ScanCoreTest" time="0.001"/>
+  <testcase name="findsPageOnDarkDesk" classname="io.github.karlagathon.signumpdf.ScanCoreTest" time="0.304"/>
+  <testcase name="findsWhitePageOnLightDeskNotTheDeskEdgeOrTableLines" classname="io.github.karlagathon.signumpdf.ScanCoreTest" time="0.18"/>
+  <testcase name="invalidFingerprintClearsAccumulatedMotionEvidence" classname="io.github.karlagathon.signumpdf.ScanCoreTest" time="0.001"/>
+  <testcase name="horizontalDocumentWithMatchingCameraOutlinePassesBoundaryReview" classname="io.github.karlagathon.signumpdf.ScanCoreTest" time="0.0"/>
+  <testcase name="rejectedAutoCaptureDoesNotRepeatOnTheSameScene" classname="io.github.karlagathon.signumpdf.ScanCoreTest" time="0.0"/>
+  <testcase name="documentFilterKeepsThinGlyphsBlackOnShadowedPaper" classname="io.github.karlagathon.signumpdf.ScanCoreTest" time="0.025"/>
+  <testcase name="nothingOnAnEmptyDesk" classname="io.github.karlagathon.signumpdf.ScanCoreTest" time="0.082"/>
+  <testcase name="googleEdgeCheckKeepsMonochromeHeadersAndOutsideMarks" classname="io.github.karlagathon.signumpdf.ScanCoreTest" time="0.02"/>
+  <testcase name="passingHandDoesNotRearmStationaryPageButRemovalAllowsIntentionalDuplicate" classname="io.github.karlagathon.signumpdf.ScanCoreTest" time="0.0"/>
+  <testcase name="scanLookMakesShadowedPaperWhiteAndKeepsInkDark" classname="io.github.karlagathon.signumpdf.ScanCoreTest" time="0.038"/>
+  <testcase name="documentFilterKeepsPreprocessedBlackWhiteWithoutRetoning" classname="io.github.karlagathon.signumpdf.ScanCoreTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
