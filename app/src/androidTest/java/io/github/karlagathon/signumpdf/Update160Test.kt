@@ -125,9 +125,9 @@ class Update160Test {
         p.color = 0xFF16202A.toInt(); p.textSize = 84f; c.drawText(if (front) "MUSTERKARTE" else "RUECKSEITE", 560f, 190f, p); p.textSize = 52f; listOf("Name  Mustermann", "Vorname  Erika", "Nummer  0000 0000 00", "Nur ein Muster").forEachIndexed { k, s -> c.drawText(s, 560f, 340f + k * 120f, p) }; return b }
     private fun cardFile(front: Boolean) = ScanSession.newFile(ctx, "card").also { f -> f.outputStream().use { card(front).compress(Bitmap.CompressFormat.JPEG, 95, it) } }
     /** one finger on the entry of a row, rolled into sight first */
-    private fun tool(key: String, tag: String = "scan149_tool_$key") { wait("scan149_tools"); runCatching { rule.onNodeWithTag("scan149_tools", useUnmergedTree = true).performScrollToKey(key) }; rule.waitForIdle(); tap(tag); Thread.sleep(500) }
+    private fun tool(key: String, tag: String = "scan149_tool_$key") { wait("scan149_tools"); runCatching { val rows = rule.onAllNodesWithTag("scan149_tools", useUnmergedTree = true); rows[rows.fetchSemanticsNodes().size - 1].performScrollToKey(key) }; rule.waitForIdle(); tap(tag); Thread.sleep(500) }
     /** all names of the row stand in one line */
-    private fun oneLine() { val r = box("scan149_tools"); assertTrue("one row: $r", r.height < 190 * ctx.resources.displayMetrics.density) }
+    private fun oneLine() { val r = all("scan149_tools").last().boundsInWindow; assertTrue("one row: $r", r.height < 190 * ctx.resources.displayMetrics.density) }
 
     @Test fun a_kinds() {
         runCatching { instr.uiAutomation.grantRuntimePermission(ctx.packageName, android.Manifest.permission.CAMERA) }

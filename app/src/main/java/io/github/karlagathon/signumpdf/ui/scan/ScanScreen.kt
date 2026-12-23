@@ -1922,14 +1922,17 @@ fun ScanScreen() {
         } else {
             val idle = !capturing && App.busy == null && !pendingSave && imageExport == null && backgroundBusy == 0
             // document first: the whole page fits the viewport; pinch zoom is anchored at the fingers
-            Box(Modifier.fillMaxWidth().weight(1f).clipToBounds()) {
+            // 1.6.0: a phone lying down — the sheet at the left with the whole height, everything else beside it (there was no room left for it)
+            val low160 = io.github.karlagathon.signumpdf.ui.components.fit157().low
+            val sheet160: @Composable (Modifier) -> Unit = { where -> Box(where.clipToBounds()) {
                 if (preview != null) Box(Modifier.fillMaxSize().testTag("scan_expand_preview")) {
                     ZoomImage(preview.bitmap, reviewPage ?: page) { if (toolsOpen) toolsOpen = false else fullPreview = true }
                 } else Text(stringResource(if (previewFailed) R.string.scan_preview_failed else R.string.loading),
                     color = colors.text, modifier = Modifier.align(Alignment.Center).padding(12.dp))
                 // the rest of the page tools (order, cut, gallery, blank pages…) stay one tap away
                 ScanFloatingTools(false, { toolsPanel = true }, emptyList(), Modifier.align(Alignment.TopEnd).padding(8.dp))
-            }
+            } }
+            val below160: @Composable () -> Unit = {
             // beta.12: A4 / Front / Back as one segmented control (was three big gold-framed buttons)
             if (isCard) Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 6.dp).clip(RoundedCornerShape(16.dp))
                 .background(colors.surface).padding(4.dp)) {
@@ -1948,7 +1951,7 @@ fun ScanScreen() {
             if (preview?.fallback == true) Text(stringResource(R.string.scan_gray_fallback), color = colors.text2,
                 modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp))
             // 1.3.7 beta.3 (redesign 1.8): page thumbnails + camera tile instead of the previous / next arrows
-            if (addTo == null) ScanThumbStrip(pages.size, selected, idle, { i -> pageThumb(pages[i]) },
+            if (addTo == null && pages.size > 1) ScanThumbStrip(pages.size, selected, idle, { i -> pageThumb(pages[i]) },
                 onSelect = { index = it }, onAdd = { capture(askMode = false) })
             if (isCard && page.back == null) {
                 SButton(stringResource(R.string.scan_card_back_btn), { capture(cardFront = page.file.absolutePath) },
@@ -1958,9 +1961,16 @@ fun ScanScreen() {
             CardTools160(ScanWhy153.find(softPages, page.file.absolutePath), idle, editingSide || !isCard, "A4 · " + java.text.NumberFormat.getPercentInstance().format(page.cardScale / 100.0), mapOf(
                 "filters" to { filterDraft = editPage?.filter; if (!filtersSeen) { filtersSeen = true; io.github.karlagathon.signumpdf.data.Prefs.scanFiltersSeen = true } }, "crop" to { crop = true }, "rotate" to { rotateSide(90) },
                 "retake" to { softPages = ScanWhy153.put(softPages, page.file.absolutePath, null); retakeCurrent() }, "size" to { layoutDialog = true }, "remove" to { discardDialog = true }))
+            }
+            val bottom160: @Composable () -> Unit = {
             if (addTo != null) SButton(stringResource(R.string.scan_add_to_document, pages.size), { addToDocument() },
                 Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 4.dp).testTag("scan_add_to_document"), enabled = idle, primary = true)
             else ScanBottom149(idle, onShare = { share() }, onSave = { openSave153(null) }, onContinue = { capture(askMode = false) })
+            }
+            if (low160) Row(Modifier.fillMaxWidth().weight(1f)) {
+                sheet160(Modifier.weight(1f).fillMaxHeight())
+                Column(Modifier.weight(1f).fillMaxHeight()) { Column(Modifier.fillMaxWidth().weight(1f).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.Center) { below160() }; bottom160() }
+            } else { sheet160(Modifier.fillMaxWidth().weight(1f)); below160(); bottom160() }
         }
     }
     }

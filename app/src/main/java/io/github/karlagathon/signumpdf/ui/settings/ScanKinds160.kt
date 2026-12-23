@@ -9,9 +9,7 @@ import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -65,16 +63,19 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.SubcomposeLayout
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
@@ -115,7 +116,7 @@ internal fun ScanHome160(onPage: (ScanPage158) -> Unit) {
     val tiles: @Composable (Modifier, Int) -> Unit = { m, n ->
         Column(m, verticalArrangement = Arrangement.spacedBy(10.dp)) {
             ScanPage158.entries.filter { it.kind != null }.chunked(n).forEach { row ->
-                Row(Modifier.fillMaxWidth().height(IntrinsicSize.Max), horizontalArrangement = Arrangement.spacedBy(10.dp)) { row.forEach { p -> KindTile160(p, Modifier.weight(1f).fillMaxHeight()) { onPage(p) } } } }
+                Even160(row.size, 10.dp) { i, m -> KindTile160(row[i], m) { onPage(row[i]) } } }
         }
     }
     val all: @Composable () -> Unit = {
@@ -201,9 +202,9 @@ internal fun KindPage160(kind: ScanKind) {
     val pass = kind == ScanKind.PASSPORT
     var careful by remember(kind) { mutableStateOf(Prefs.careful160(pass)) }
     val own: @Composable () -> Unit = {
-        if (kind.idDocument) Row(Modifier.fillMaxWidth().height(IntrinsicSize.Max).testTag("card_way158"), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        if (kind.idDocument) {
             fun choose(v: Boolean) { careful = v; if (pass) Prefs.carefulPass160 = v else Prefs.carefulCard158 = v }
-            Way160(!careful, false, Modifier.weight(1f).fillMaxHeight()) { choose(false) }; Way160(careful, true, Modifier.weight(1f).fillMaxHeight()) { choose(true) } }
+            Box(Modifier.testTag("card_way158")) { Even160(2, 10.dp) { i, m -> Way160(careful == (i == 1), i == 1, m) { choose(i == 1) } } } }
         if (kind == ScanKind.BOOK) { Head160s(stringResource(R.string.open_book_sub)); Book160() }
     }
     val key = afterKey160(kind, careful)
@@ -308,10 +309,10 @@ private fun Paper160() {
 private fun Book160() {
     val c = LocalSignum.current
     var book by remember { mutableStateOf(Prefs.scanBookChoice) }
-    Row(Modifier.fillMaxWidth().height(IntrinsicSize.Max), horizontalArrangement = Arrangement.spacedBy(9.dp)) {
-        listOf(Triple("both", R.string.book_two_pages, R.string.d160_book_two), Triple("whole", R.string.book_one_picture, R.string.d160_book_one), Triple("", R.string.d160_book_ask, R.string.d160_book_ask_sub)).forEach { (v, t, sub) ->
+    val ways = listOf(Triple("both", R.string.book_two_pages, R.string.d160_book_two), Triple("whole", R.string.book_one_picture, R.string.d160_book_one), Triple("", R.string.d160_book_ask, R.string.d160_book_ask_sub))
+    Even160(3, 9.dp) { i, m -> val (v, t, sub) = ways[i]
             val on = book == v || (v == "" && book !in setOf("both", "whole"))
-            Box(Modifier.weight(1f).fillMaxHeight().pick160(on, 20.dp).clickable(role = Role.RadioButton) { book = v; Prefs.scanBookChoice = v }.semantics { selected = on }.testTag("book_choice_${v.ifEmpty { "ask" }}")) {
+            Box(m.pick160(on, 20.dp).clickable(role = Role.RadioButton) { book = v; Prefs.scanBookChoice = v }.semantics { selected = on }.testTag("book_choice_${v.ifEmpty { "ask" }}")) {
                 Column(Modifier.fillMaxWidth().padding(horizontal = 5.dp, vertical = 13.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                     Canvas(Modifier.widthIn(max = 130.dp).fillMaxWidth().padding(horizontal = 5.dp).height(74.dp)) { bookPicture160(v) }
                     AdaptiveLabel(stringResource(t), if (on) c.homeIcon else c.text, Modifier.fillMaxWidth().padding(top = 7.dp), maxSp = 17f, minSp = 10f)
@@ -319,7 +320,6 @@ private fun Book160() {
                 }
                 if (on) Tick160(Modifier.align(Alignment.TopEnd).padding(5.dp))
             }
-        }
     }
 }
 
@@ -343,4 +343,13 @@ private fun DrawScope.bookPicture160(way: String) {
     if (way == "whole") drawRoundRect(Champagne.Line, o(2f, 6f), Size(116 * k, 86 * k), CornerRadius(7 * k), style = Stroke(2.8f * k))
     else { drawCircle(Champagne.Ink, 21 * k, o(60f, 49f)); drawCircle(Champagne.Soft, 21 * k, o(60f, 49f), style = Stroke(3 * k))
         drawPath(Path().apply { moveTo(ox + 53 * k, oy + 43.5f * k); cubicTo(ox + 53 * k, oy + 33 * k, ox + 68 * k, oy + 33 * k, ox + 67.5f * k, oy + 43.5f * k); cubicTo(ox + 67 * k, oy + 49 * k, ox + 60 * k, oy + 49 * k, ox + 60 * k, oy + 55 * k) }, Champagne.Soft, style = Stroke(4 * k, cap = StrokeCap.Round)); drawCircle(Champagne.Soft, 2.7f * k, o(60f, 62f)) }
+}
+
+/** [n] cards beside each other, all as wide and as high as the highest one, whatever the letters of the phone need */
+@Composable
+internal fun Even160(n: Int, gap: Dp, item: @Composable (Int, Modifier) -> Unit) = SubcomposeLayout(Modifier.fillMaxWidth()) { c ->
+    val g = gap.roundToPx(); val w = ((c.maxWidth - g * (n - 1)) / n).coerceAtLeast(1)
+    val h = subcompose("high") { repeat(n) { i -> Box(Modifier.clearAndSetSemantics { }) { item(i, Modifier.fillMaxWidth()) } } }.maxOf { it.measure(Constraints(minWidth = w, maxWidth = w)).height }
+    val all = subcompose("real") { repeat(n) { i -> Box(propagateMinConstraints = true) { item(i, Modifier) } } }.map { it.measure(Constraints.fixed(w, h)) }
+    layout(c.maxWidth, h) { all.forEachIndexed { i, p -> p.placeRelative(i * (w + g), 0) } }
 }

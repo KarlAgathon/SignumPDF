@@ -132,12 +132,13 @@ private fun Entry160(e: Row160, width: Dp) {
 
 /** one line above, one row below; both keep their height whatever stands in them */
 @Composable
-internal fun ToolArea160(rowKey: String, items: List<Row160>, back: (() -> Unit)? = null, end: Row160? = null, title: @Composable () -> Unit) {
+internal fun ToolArea160(rowKey: String, items: List<Row160>, back: (() -> Unit)? = null, end: Row160? = null, quiet: Boolean = false, title: @Composable () -> Unit) {
     val scale = LocalDensity.current.fontScale
     val line = with(LocalDensity.current) { 22.sp.toDp() }
     val word = { l: String -> Place157.word(l) * scale.coerceIn(1f, 1.35f) }
     Column(Modifier.fillMaxWidth().testTag(if (back == null) "scan160_area" else "scan149_panel")) {
-        Box(Modifier.fillMaxWidth().height(22.dp + line), contentAlignment = Alignment.Center) { title() }
+        // nothing to say: a phone lying down gives this line to the tools, everywhere else the place stays, so the page never moves
+        if (!(quiet && io.github.karlagathon.signumpdf.ui.components.fit157().low)) Box(Modifier.fillMaxWidth().height(22.dp + line), contentAlignment = Alignment.Center) { title() }
         Row(Modifier.fillMaxWidth().height(56.dp + line).padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
             if (back != null) {
                 val name = stringResource(R.string.back)
@@ -240,7 +241,7 @@ internal fun ScanTools160(d: Do160) {
             @Suppress("UNUSED_VARIABLE") val changed = Prefs.barRevision145
             val row = Prefs.barLayout145("scan160", SCAN_TOOLS160).filter { it.second }.mapNotNull { (k, _) -> all[k]?.let { (l, ic) ->
                 Row160(k, ic, l, on = k in help || (k == "ocr" && d.ocr), enabled = d.idle || k == "ocr", run = d.run.getValue(k)) } }
-            ToolArea160("tools", row + Row160("edit", Icons.Outlined.Tonality, stringResource(R.string.d159_bar_tune), tag = "scan149_tool_edit", draw = { Icon(EditIcon149, null, tint = Gold160, modifier = Modifier.size(26.dp)) }, run = d.onOrder)) { Note160(d.why, d.cut) }
+            ToolArea160("tools", row + Row160("edit", Icons.Outlined.Tonality, stringResource(R.string.d159_bar_tune), tag = "scan149_tool_edit", draw = { Icon(EditIcon149, null, tint = Gold160, modifier = Modifier.size(26.dp)) }, run = d.onOrder), quiet = d.why == null && !d.cut) { Note160(d.why, d.cut) }
         }
     }
 }
@@ -341,7 +342,7 @@ internal fun CardTools160(why: ScanWhy153?, idle: Boolean, side: Boolean, size: 
         Row160("rotate", Icons.AutoMirrored.Outlined.RotateRight, stringResource(R.string.scan_rotate), enabled = idle && side, tag = "scan_quick_rotate", run = run.getValue("rotate")),
         Row160("retake", Icons.Outlined.PhotoCamera, stringResource(R.string.scan_retake), on = "retake" in help, enabled = idle, tag = "scan_quick_retake", run = run.getValue("retake")),
         Row160("size", Icons.Outlined.Description, size, enabled = idle, tag = "scan_id_size", run = run.getValue("size")),
-        Row160("remove", Icons.Outlined.Delete, stringResource(R.string.remove), enabled = idle, tag = "scan_quick_remove", run = run.getValue("remove")))) { Note160(why, false) }
+        Row160("remove", Icons.Outlined.Delete, stringResource(R.string.remove), enabled = idle, tag = "scan_quick_remove", run = run.getValue("remove"))), quiet = why == null) { Note160(why, false) }
 }
 
 /** everything of Crop in one row; the slider of Straighten stands where the sentence was */

@@ -62,7 +62,7 @@ class Release158Test {
         val c = main("ui/scan/CameraScan.kt")
         for (old in listOf("SteadyGate(.022f, 550L, 3)", "SteadyGate(.022f, 650L, 4)", "now - steadySince >= 450L", "private const val BURST = 1", "needFrames = if (Prefs.careful160(kind == ScanKind.PASSPORT)) 4 else 2",
             "val careful = careful158 && !manual && shotKind.idDocument", "DIGITAL_CARD_ZOOM && !careful158 &&", "(!careful158 || io.github.karlagathon.signumpdf.scan.CarefulCard158.backMayCome")) assertTrue(old, c.contains(old))
-        assertTrue(main("data/Prefs.kt").contains("getBoolean(\"card_careful158\", false)"))
+        assertTrue(main("data/Prefs.kt").contains("getBoolean(\"card_careful158\", true)"))
         // the way the card is chosen never touches resolution or processing
         assertFalse(main("ui/scan/ScanScreen.kt").contains("carefulCard158"))
     }

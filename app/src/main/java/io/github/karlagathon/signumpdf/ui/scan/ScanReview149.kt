@@ -137,7 +137,8 @@ internal fun ScanThumbs149(count: Int, selected: Int, enabled: Boolean, thumb: @
     val c = LocalSignum.current
     val density = LocalDensity.current
     BoxWithConstraints(Modifier.fillMaxWidth().padding(vertical = 6.dp)) {
-        val w = (maxWidth - 24.dp - 8.dp * 4) / 5.25f
+        // lying down the row of tools needs the height more
+        val w = if (io.github.karlagathon.signumpdf.ui.components.fit157().low) 48.dp else (maxWidth - 24.dp - 8.dp * 4) / 5.25f
         val stepPx = with(density) { (w + 8.dp).toPx() }
         var lifted by remember { mutableIntStateOf(-1) }
         var dx by remember { mutableFloatStateOf(0f) }

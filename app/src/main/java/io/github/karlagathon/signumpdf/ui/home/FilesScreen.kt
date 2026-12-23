@@ -428,7 +428,7 @@ fun FilesScreen() {
                     Box(Modifier.width(if (low) 34.dp else 52.dp).height(if (low) 44.dp else 68.dp).clip(androidx.compose.foundation.shape.RoundedCornerShape(8.dp))
                         .border(1.dp, c.separator, androidx.compose.foundation.shape.RoundedCornerShape(8.dp)).background(Color.White), contentAlignment = Alignment.Center) {
                         th?.let { Image(it.asImageBitmap(), null, Modifier.fillMaxSize(), contentScale = ContentScale.Fit) }
-                        if (f.mime != "application/pdf") kindOf(f.mime).let { k -> Text(kindLabel(k).take(4).uppercase(), color = Color.White, fontSize = 11.sp,
+                        if (f.mime != "application/pdf") kindOf(f.mime).let { k -> Text((if (k == FKind.IMAGES) f.name.substringAfterLast('.').ifEmpty { "IMG" } else if (k == FKind.POWERPOINT) "PPT" else kindLabel(k)).take(4).uppercase(), color = Color.White, fontSize = 11.sp,
                             fontWeight = FontWeight.Bold, modifier = Modifier.clip(androidx.compose.foundation.shape.RoundedCornerShape(5.dp)).background(k.tint).padding(horizontal = 5.dp, vertical = 2.dp)) }
                     }
                     Spacer(Modifier.width(14.dp))

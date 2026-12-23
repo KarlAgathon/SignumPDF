@@ -8,6 +8,7 @@ SIGNUM PDF 1.6.0 • build 147
 - [NEW] Own drawn pictures for PDF, JPG, PNG, Word and PowerPoint.
 - [NEW] Saved: the document, below it the exact place as a button that leads right to the file, then Send, Done and Open. Done goes Home, where the new document is marked gold for a moment.
 - [NEW] View after the photo: the picture stays for 2, 3 or 5 seconds, until you touch it, or not at all. A gold clock shows the time. Touch the picture to enlarge it; Retake, continue or finish.
+- [CHANGED] ID card and passport begin with Careful: it focuses first and shows the picture for 3 seconds. Fast is one touch away, and what you chose yourself stays.
 - [CHANGED] Starting filters: Document, Business card and Whiteboard begin with Whiteboard, Book with Black and white, ID card and Passport with Auto. What you chose yourself stays.
 - [FIXED] The gold camera button takes a picture every time, also when Auto is on.
 - [CHANGED] Settings, Scanning: the main scanner at the top, then ID card, Passport, Document, Book, Business card and Whiteboard, all of the same size. Each shows what is chosen and has everything for itself inside.
