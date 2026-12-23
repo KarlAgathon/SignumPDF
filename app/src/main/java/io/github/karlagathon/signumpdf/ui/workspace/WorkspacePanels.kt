@@ -1,5 +1,8 @@
 package io.github.karlagathon.signumpdf.ui.workspace
 
+import androidx.compose.foundation.layout.size
+import androidx.compose.ui.layout.positionInWindow
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.layout.onSizeChanged
@@ -121,7 +124,12 @@ internal fun BoxScope.WorkspaceFloatingPanels(st: WsState, maxH: Dp, h: PanelHoo
         var padSize by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(androidx.compose.ui.unit.IntSize.Zero) }
         val margin = with(density) { 24.dp.toPx() }
         val padRoomX = (with(density) { screenW.toPx() } - padSize.width - margin).coerceAtLeast(0f)
-        val padRoomY = (with(density) { maxH.toPx() } - padSize.height - margin).coerceAtLeast(0f)
+        // 1.5.9: the pad stands above the bar, never below it
+        var floor159 by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(0f) }
+        Box(Modifier.align(Alignment.BottomStart).size(1.dp).onGloballyPositioned { floor159 = it.positionInWindow().y + it.size.height })
+        val barTop = st.oneBar159.top159
+        val lift159 = if (padFor == "field" || barTop < floor159 / 2) 0f else (floor159 - barTop).coerceAtLeast(0f)
+        val padRoomY = (with(density) { maxH.toPx() } - padSize.height - margin - lift159).coerceAtLeast(0f)
         androidx.compose.runtime.LaunchedEffect(padSize, padRoomX, padRoomY) {
             st.padOffset = androidx.compose.ui.geometry.Offset(st.padOffset.x.coerceIn(-padRoomX, 0f), st.padOffset.y.coerceIn(-padRoomY, 0f))
         }
@@ -130,7 +138,7 @@ internal fun BoxScope.WorkspaceFloatingPanels(st: WsState, maxH: Dp, h: PanelHoo
             st.padOffset = androidx.compose.ui.geometry.Offset(n.x.coerceIn(-padRoomX, 0f), n.y.coerceIn(-padRoomY, 0f))
         }
         Box(Modifier.align(Alignment.BottomEnd).padding(12.dp)
-        .offset { androidx.compose.ui.unit.IntOffset(st.padOffset.x.roundToInt(), st.padOffset.y.roundToInt()) }
+        .offset { androidx.compose.ui.unit.IntOffset(st.padOffset.x.roundToInt(), (st.padOffset.y - lift159).roundToInt()) }
         .onSizeChanged { padSize = it }) {
         val cur = st.live?.takeIf { it.id == selO?.id } ?: selO
         val start = st.padStart

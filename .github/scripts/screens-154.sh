@@ -10,7 +10,7 @@ sleep 15; $A logcat -c || true
 timeout 300 adb install -r app/build/outputs/apk/debug/app-debug.apk
 timeout 120 adb install -r app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
 adb logcat -v time > "$OUT/logcat.txt" 2>/dev/null &
-for T in BIG:Update159Test#n_pickedAgain BIG:Update159Test#o_signatureOfThePdf BIG:Update159Test#p_moveKeepsEverythingElse BIG:Update159Test#q_magnifierForChosenText TAB:Update159Test#n_pickedAgain TAB:Update159Test#o_signatureOfThePdf TAB:Update159Test#p_moveKeepsEverythingElse TAB:Update159Test#q_magnifierForChosenText; do
+for T in TAB:Update159Test#m_oneBar TAB:Update159Test#n_pickedAgain TAB:Update159Test#p_moveKeepsEverythingElse BIG:Update159Test#m_oneBar BIG:Update159Test#n_pickedAgain BIG:Update159Test#p_moveKeepsEverythingElse; do
   # the size of a 10 inch tablet: 800 x 1280 dp
   case "$T" in TAB:*) $A shell wm size 1200x1920; $A shell wm density 240; T=${T#TAB:};; *) $A shell wm size reset; $A shell wm density reset;; esac
   case "$T" in L_*) $A shell cmd locale set-app-locales "$DBG" --locales "$(echo "${T%%:*}" | cut -c3-)"; T=${T#*:};; *) $A shell cmd locale set-app-locales "$DBG" --locales "";; esac

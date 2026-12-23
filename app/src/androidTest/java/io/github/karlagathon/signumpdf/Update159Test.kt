@@ -265,7 +265,9 @@ class Update159Test {
         val rev = io.github.karlagathon.signumpdf.data.Sessions.get(id)!!.current.rev; val sc = PdfEngine.scanPage(rev, page); val all = sc.chars.joinToString("") { it.text }; val w = if (word in all) word else word.replace(" ", ""); val from = all.indexOf(w); assertTrue("$word in $all", from >= 0)
         val sel = TextSel159(page, from, from + w.length - 1); ui { state(id).scans[state(id).scanKey(page)] = sc; state(id).textSel = sel }; wait("mark_bar154"); return sel
     }
-    private fun entry(row: String, key: String) { wait("${row}_row"); rule.onNodeWithTag("${row}_row", useUnmergedTree = true).performScrollToKey(key); rule.waitForIdle() }
+    private fun entry(row: String, key: String) { wait("${row}_row"); val r = rule.onNodeWithTag("${row}_row", useUnmergedTree = true)
+        // a row that fits as a whole cannot be scrolled
+        if (r.fetchSemanticsNode().config.contains(androidx.compose.ui.semantics.SemanticsActions.ScrollToIndex)) r.performScrollToKey(key); rule.waitForIdle() }
     private fun spot(id: String, page: Int) = rule.runOnUiThread { state(id).pagePlacement[page]!! }
 
     /** owner 23.12.2026: "on pomjeri se pola stranice" — a mark must not move the page, lying down least of all */
@@ -331,7 +333,8 @@ class Update159Test {
                 finger(where(), hold = hold); try { rule.waitUntil(10_000) { state(id).selected == key && state(id).editing153 } } catch (e: Throwable) { raw("FAIL_pick"); throw AssertionError("$key hold=$hold land=$land: selected ${state(id).selected}, editing ${state(id).editing153}", e) }
                 Thread.sleep(700); shot("530_${key}_${hold}_${e(land)}"); wait("tool153_move")
                 val bar = box("edit_tools153"); val (p, k) = spot(id, 0); val top = p.y + (o.cy - o.h / 2) * k; val end = p.y + (o.cy + o.h / 2) * k; assertTrue("$key is below the bar: $bar $top $end", end <= bar.top || top >= bar.bottom)
-                ; tap("editing_done151"); Thread.sleep(700); rule.waitForIdle(); assertTrue("clean again", !state(id).editing153 && state(id).selected == null) }
+                ; if (key == "sig" && hold == 0L) { tap("tool153_move"); wait("move_pad"); Thread.sleep(600); shot("531_pad_${e(land)}"); val pad = box("move_pad"); val b2 = box("edit_tools153"); assertTrue("the pad and the bar: $pad $b2", !pad.overlaps(b2)); back() }
+                tap("editing_done151"); Thread.sleep(700); rule.waitForIdle(); assertTrue("clean again", !state(id).editing153 && state(id).selected == null) }
         }
         ui { App.closeWorkspace(id) }
     }
