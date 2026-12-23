@@ -498,8 +498,11 @@ internal fun placeText144(st: WsState, ctx: android.content.Context, text: Strin
     st.pendingPlace = Overlay(newId(), OverlayKind.TEXT, 0, 0f, 0f, w, h, text = text, fontSize = style.size, bold = style.bold,
         color = style.color, fontFamilyId = style.familyId, italic = style.italic, underline = style.underline,
         strike = style.strike, highlight = style.highlight, lockAspect = true)
-    App.toast(App.str(R.string.tap_to_place))
+    placeHint159(st)
 }
+
+/** 1.5.9: while editing the row at the bottom already says it, so no second message on top of it */
+internal fun placeHint159(st: WsState) { if (!st.editing153) App.toast(App.str(R.string.tap_to_place)) }
 
 /** every existing shape (ShapeChoice) plus square and quotation marks; the next tap places it at a visible size */
 @Composable
@@ -510,7 +513,7 @@ internal fun shapeItems144(st: WsState): List<Item144> {
         if (st.mode == WsMode.VIEW && st.s.info?.canModify == true) st.mode = WsMode.EDIT
         st.pendingPlace = Overlay(newId(), kind, 0, 0f, 0f, w, h, color = st.shapeColor, strokeWidth = st.shapeWidth,
             lockAspect = lock, filled = filled, rounded = rounded)
-        App.toast(App.str(R.string.tap_to_place))
+        placeHint159(st)
     }
     fun mark(points: List<Float>, size: Float = 22f) {
         st.closeMenus144(); st.selected = null
@@ -518,7 +521,7 @@ internal fun shapeItems144(st: WsState): List<Item144> {
         val f = size / 16f
         st.pendingPlace = Overlay(newId(), OverlayKind.INK, 0, 0f, 0f, size, size, color = st.shapeColor,
             strokeWidth = (st.shapeWidth).coerceAtLeast(1.5f), points = points.map { it * f }, lockAspect = true)
-        App.toast(App.str(R.string.tap_to_place))
+        placeHint159(st)
     }
     val base = ShapeChoice.entries.map { ch ->
         Item144("shape_" + ch.name.lowercase(), null, stringResource(ch.label), glyph = { t -> ShapeIcon(ch, t, Modifier.size(26.dp)) }) {

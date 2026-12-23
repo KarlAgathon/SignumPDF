@@ -1222,7 +1222,7 @@ class DocActions(val st: WsState, val ctx: Context) {
             val (w, h) = withContext(Dispatchers.IO) { Stamps.render(spec, f) }
             st.pendingPlace = Overlay(newId(), OverlayKind.IMAGE, 0, 0f, 0f, w, h, ref = f.absolutePath, lockAspect = true)
             if (st.mode == WsMode.VIEW) st.mode = WsMode.EDIT
-            App.toast(App.str(R.string.tap_to_place))
+            placeHint159(st)
         }
     }
 

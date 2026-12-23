@@ -314,7 +314,7 @@ class Update159Test {
         tap("tool153_move"); Thread.sleep(700); shot("525_moving"); back(); ui { state(id).dock144 = null }; Thread.sleep(500); entryStrip("more"); tap("tool153_more"); Thread.sleep(700); shot("526_more"); assertTrue("one menu at a time", has("floating_palette") && !has("edit_tools153"))
         back(); Thread.sleep(500); tap("editing_done151"); Thread.sleep(900); shot("527_clean"); none()
         // Move takes the chosen text at once
-        choose(id, 0, "Pack the papers"); entry("mark_bar154", "x_move"); tap("mark_x_move"); rule.waitUntil(30_000) { state(id).selectedOverlay()?.text?.contains("Pack") == true }; Thread.sleep(800); shot("528_lifted")
+        choose(id, 0, "Pack the papers"); entry("mark_bar154", "x_move"); tap("mark_x_move"); try { rule.waitUntil(30_000) { state(id).selectedOverlay()?.text?.contains("Pack") == true } } catch (e: Throwable) { raw("FAIL_lift"); throw AssertionError("not lifted: ${state(id).overlays.map { it.kind to it.text }}, selected ${state(id).selected}, busy ${App.busy}", e) }; Thread.sleep(800); shot("528_lifted")
         ui { App.closeWorkspace(id) }
     }
     private fun entryStrip(key: String) { for (k in 0 until 5) { if (has("tool153_$key")) { val b = box("tool153_$key"); if (b.width > 40f && b.right <= App.activity!!.window.decorView.width + 2f) return }
@@ -322,7 +322,7 @@ class Update159Test {
 
     @Test fun w_words() {
         val l = App.activity!!.resources.configuration.locales[0].language; val f = File(folder, "A.pdf"); PdfTools.textToPdf(letter, f, 13f); val g = File(folder, "B.pdf"); PdfTools.textToPdf(letter.replace("80", "90"), g, 13f)
-        val id = open("Power", letter); touchSpot(id, Touch159.Kind.PHONE); shot("490_${l}_touch"); ui { state(id).touched159 = null; state(id).lens159 = true }; wait("lens159"); shot("491_${l}_lens"); ui { state(id).lens159 = false; state(id).dialog = io.github.karlagathon.signumpdf.ui.workspace.Dlg.ShareSheet }
+        val id = open("Power", letter); touchSpot(id, Touch159.Kind.PHONE); wait("touched159"); shot("490_${l}_touch"); ui { state(id).touched159 = null; state(id).lens159 = true }; wait("lens159"); shot("491_${l}_lens"); ui { state(id).lens159 = false; state(id).dialog = io.github.karlagathon.signumpdf.ui.workspace.Dlg.ShareSheet }
         wait("share159"); tap("share159_lock"); shot("492_${l}_share"); tap("share159_go"); wait("share159_send"); shot("493_${l}_password"); ui { state(id).dialog = null }; choose(id, 0, "Musterstadt"); shot("501_${l}_textbar"); entry("mark_bar154", "x_tune"); shot("502_${l}_textbar_end"); ui { state(id).textSel = null; state(id).marking154 = false; state(id).markTool154 = null }; Thread.sleep(400)
         tap("viewer_restore_controls"); wait("one159"); shot("503_${l}_docbar"); ui { state(id).one159 = null; state(id).editBar159 = 3 }; wait("editbar159"); shot("504_${l}_order"); ui { state(id).editBar159 = -1; App.closeWorkspace(id) }
         scan(listOf(1, 3), 3); wait("gap159", 90_000); shot("494_${l}_missing"); tap("scan159_stack"); tap("page159_1"); Thread.sleep(1200); shot("495_${l}_pages"); tap("pages159_save"); if (has("where159")) { shot("496_${l}_where"); tap("where159_last"); wait("place159"); Thread.sleep(1500); shot("497_${l}_place") }

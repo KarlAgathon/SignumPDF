@@ -182,6 +182,12 @@ class Release159Test {
         assertEquals(-30f, p.push(-10f, -20f, 16), .01f); assertEquals(24f, p.push(0f, 40f, 16), .01f); assertEquals(0f, p.push(50f, 8f, 16), .01f)
     }
 
+    /** a short message never covers an open bar */
+    @Test fun messagesStandAboveTheBar() {
+        val l = { top: Float, h: Float -> io.github.karlagathon.signumpdf.ui.components.Place157.lift(top, h) }
+        assertEquals(80f, l(400f, 90f), 0f); assertTrue(l(110f, 90f) > 110f); assertTrue("lying down", l(90f, 72f) > 90f); assertEquals(80f, l(60f, 50f), 0f)
+    }
+
     /** a mark, a moved line or Undo leaves the page exactly where it is */
     @Test fun placeOnThePageStays() {
         val old = floatArrayOf(.1f, .1f, .9f, .9f); val g = { n: FloatArray -> io.github.karlagathon.signumpdf.ui.read.grown157(old, n) }

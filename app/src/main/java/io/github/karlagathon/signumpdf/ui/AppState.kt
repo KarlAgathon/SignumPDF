@@ -56,6 +56,8 @@ data class Busy(val text: String, val fraction: Float? = null,
 object App {
     val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
     val snack = SnackbarHostState()
+    /** 1.5.9: how far above the bottom a short message stands (dp); an open floating bar lifts it, so it never covers the bar */
+    var snackLift159 by androidx.compose.runtime.mutableFloatStateOf(80f)
     val stack = mutableStateListOf<Screen>(Screen.Home)
     var busy by mutableStateOf<Busy?>(null)
     /** 1.15: a long job that runs in the background (OCR) — a small pill instead of a blocking dialog */

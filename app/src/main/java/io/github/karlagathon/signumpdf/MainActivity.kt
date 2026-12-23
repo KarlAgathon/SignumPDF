@@ -265,7 +265,7 @@ fun AppRoot() {
             App.snack,
             Modifier.align(if (top == Screen.Scan) Alignment.TopCenter else Alignment.BottomCenter).windowInsetsPadding(WindowInsets.navigationBars)
                 .then(if (top == Screen.Scan) Modifier.windowInsetsPadding(WindowInsets.statusBars).padding(top = 56.dp) else Modifier)
-                .padding(bottom = if (top == Screen.Scan) 0.dp else 80.dp, start = 12.dp, end = if (top == Screen.Home) 78.dp else 12.dp),
+                .padding(bottom = if (top == Screen.Scan) 0.dp else App.snackLift159.dp, start = 12.dp, end = if (top == Screen.Home) 78.dp else 12.dp),
         ) { data ->
             Snackbar(containerColor = c.surface2, contentColor = c.text, action = data.visuals.actionLabel?.let { label ->
                 { androidx.compose.material3.TextButton(onClick = { data.performAction() }) {

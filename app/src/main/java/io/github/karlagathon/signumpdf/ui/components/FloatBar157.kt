@@ -40,6 +40,7 @@ import androidx.compose.material.icons.outlined.KeyboardDoubleArrowLeft
 import androidx.compose.material.icons.outlined.KeyboardDoubleArrowRight
 import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.derivedStateOf
@@ -93,6 +94,8 @@ internal object Place157 {
     fun push(sum: Float, x: Float, room: Int): Float = if (x < 0f) minOf(sum, 0f) + x else if (x > room) maxOf(sum, 0f) + (x - room) else 0f
     /** how many entries of a long row are seen: always a half one at the end */
     fun seen(width: Float): Float = ((width / 62f).toInt().coerceAtLeast(3)) - .5f
+    /** where a short message stands: 80 dp above the bottom, or above a bar that is in its way ([top] = its upper edge above the bottom) */
+    fun lift(top: Float, height: Float): Float = if (top > 72f && top - height < 150f) top + 16f else 80f
     /** the width in dp that the longest word of a label needs in the normal size of the bar */
     fun word(label: String): Float = ((label.split(' ', '\u00A0').maxOfOrNull { it.length } ?: 0) * 6.2f + 4f).coerceAtMost(130f)
     fun share(px: Float, room: Int): Float = if (room <= 0) .5f else (px / room).coerceIn(0f, 1f)
@@ -158,6 +161,11 @@ fun BoxScope.FloatBar157(bar: BarSpot157, tag: String, tab: ImageVector, items: 
                 Icon(tab, null, tint = Champagne.Soft, modifier = Modifier.size(26.dp)) }
             return@Box
         }
+        // a short message stands above an open bar, never on it
+        LaunchedEffect(bar, long, keys, density) {
+            androidx.compose.runtime.snapshotFlow { if (ownH == 0) 80f else with(density) { Place157.lift((areaH - at(ownW, ownH).y).toDp().value, ownH.toDp().value) } }
+                .collect { io.github.karlagathon.signumpdf.ui.App.snackLift159 = it } }
+        DisposableEffect(Unit) { onDispose { io.github.karlagathon.signumpdf.ui.App.snackLift159 = 80f } }
         val shape = RoundedCornerShape(20.dp)
         // upright on a phone it is a little narrower than the screen, so it can be moved to the sides too
         val small = long && with(density) { areaW.toDp() } < 600.dp
