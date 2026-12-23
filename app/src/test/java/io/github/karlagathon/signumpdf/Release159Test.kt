@@ -204,6 +204,17 @@ class Release159Test {
         assertEquals(null, find(IntArray(w * h) { 0xFFF0F0F0.toInt() }, near(0.0, 0.0, 0.0, 0.0)))
     }
 
+    private fun main(path: String) = listOf("src/main", "app/src/main").map { java.io.File("$it/java/io/github/karlagathon/signumpdf/$path") }.first { it.exists() }.readText()
+
+    /** lying down the white edges are left out; what was placed there is not */
+    @Test fun placedThingsAreNeverCutOff() {
+        val f = floatArrayOf(.1f, .05f, .9f, .4f); val g = io.github.karlagathon.signumpdf.pdf.PageGeom(0f, 0f, 600f, 800f, 0)
+        val o = io.github.karlagathon.signumpdf.pdf.Overlay("a", io.github.karlagathon.signumpdf.pdf.OverlayKind.INK, 0, 300f, 600f, 160f, 60f)
+        val w = { l: List<io.github.karlagathon.signumpdf.pdf.Overlay>, e: Boolean -> io.github.karlagathon.signumpdf.ui.read.with159(f, l, g, e) }
+        assertTrue(w(emptyList(), false) === f); assertTrue(w(listOf(o), false).let { it[3] >= 630f / 800 && it[0] == .1f && it[2] == .9f && it[1] == .05f })
+        assertTrue("turned", w(listOf(o.copy(rotation = 90f)), false)[3] >= 680f / 800); assertEquals(1f, w(emptyList(), true)[3], 0f); assertEquals(0f, w(listOf(o.copy(cx = 20f)), false)[0], 0f)
+    }
+
     /** Fast is never touched by it */
     @Test fun exactCutIsOnlyForCareful() {
         val c = main("ui/scan/CardCut159.kt"); assertTrue(c.contains("kind != ScanKind.CARD || !Prefs.carefulCard158")); assertTrue(main("ui/scan/ScanScreen.kt").contains("cardCut159(jpeg, kind, edges) ?: CropGeometry.expand(edges, 1.025f)"))

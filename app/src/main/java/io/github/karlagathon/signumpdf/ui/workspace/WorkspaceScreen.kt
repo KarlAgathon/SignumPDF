@@ -314,10 +314,13 @@ fun WorkspaceScreen(scr: Screen.Workspace, st: WsState) {
     // the same place on the page when the white edges go or come back
     val place157 = remember(s.id) { floatArrayOf(0f, 0f) }
     val trimmed157 = trimOn157 && trim157.ready
+    // 1.5.9: placed objects are never cut off; while editing the empty rest of a page can be used, but no page in sight is pushed away
+    val held159 = heldPages159(st, listState)
+    fun frame159(i: Int) = io.github.karlagathon.signumpdf.ui.read.with159(trim157.of(i), st.overlays.filter { it.page == i }, s.geoms.getOrNull(i), st.editing153 && i !in held159)
     // 1.5.9: kept as a share of the whole page, so it is the same line with and without the white edges
     LaunchedEffect(listState, trimmed157, flat157) {
         val page = place157[0].toInt(); val part = place157[1]
-        fun frame(i: Int) = if (trimmed157) trim157.of(i) else io.github.karlagathon.signumpdf.ui.read.Trim157.WHOLE
+        fun frame(i: Int) = if (trimmed157) frame159(i) else io.github.karlagathon.signumpdf.ui.read.Trim157.WHOLE
         androidx.compose.runtime.withFrameNanos { }
         if (part > 0f) listState.layoutInfo.visibleItemsInfo.firstOrNull { it.index == page }?.let { listState.scrollToItem(page, io.github.karlagathon.signumpdf.ui.read.Spot159.offset(part, frame(page), it.size)) }
         snapshotFlow { listState.firstVisibleItemIndex to listState.firstVisibleItemScrollOffset }.collect { (i, o) ->
@@ -1566,7 +1569,7 @@ fun WorkspaceScreen(scr: Screen.Workspace, st: WsState) {
             fun baseWidth(g: io.github.karlagathon.signumpdf.pdf.PageGeom) =
                 if (fitWholePage && !landscape) minOf(widthLimit, heightLimit * (g.width / g.height.coerceAtLeast(1f))) else widthLimit
             // 1.5.7: with the white edges left out a page is wider than the screen; only its printed part is shown
-            fun frame157(i: Int) = if (trimmed157) trim157.of(i) else io.github.karlagathon.signumpdf.ui.read.Trim157.WHOLE
+            fun frame157(i: Int) = if (trimmed157) frame159(i) else io.github.karlagathon.signumpdf.ui.read.Trim157.WHOLE
             fun base157(i: Int, g: io.github.karlagathon.signumpdf.pdf.PageGeom) = if (trimmed157) frame157(i).let { boxW / (it[2] - it[0]).coerceAtLeast(.05f) } else baseWidth(g)
             fun pageWidth(i: Int, g: io.github.karlagathon.signumpdf.pdf.PageGeom) = base157(i, g) * st.zoom
             val pageW = if (trimmed157) boxW * st.zoom else (s.geoms.maxOfOrNull { baseWidth(it) } ?: widthLimit) * st.zoom

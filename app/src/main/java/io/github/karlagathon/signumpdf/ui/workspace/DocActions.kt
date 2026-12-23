@@ -811,7 +811,9 @@ class DocActions(val st: WsState, val ctx: Context) {
             val family = io.github.karlagathon.signumpdf.pdf.DocumentFonts.like(run.fontName).takeIf { PdfEngine.supportsDocumentText(text.replace('\n', ' '), it, bold, italic) }
                 ?: io.github.karlagathon.signumpdf.pdf.DocumentFonts.DEFAULT_ID
             val (w, h) = OverlayRender.measureText(ctx, text, size, bold, family, italic)
-            val l = lineRects.minOf { it.left }; val t = lineRects.minOf { it.top }
+            // 1.5.9: on the very same line as before (a letter box is .9 of its size above the line and .22 below; the object starts 2 pt in)
+            val first = chosen.firstOrNull()?.box ?: lineRects.first()
+            val l = lineRects.minOf { it.left } - 2f; val t = first.top + first.height * (.9f / 1.12f) - size
             val o = io.github.karlagathon.signumpdf.pdf.Overlay(newId(), io.github.karlagathon.signumpdf.pdf.OverlayKind.TEXT, sel.page,
                 l + w / 2f, t + h / 2f, w, h, text = text, fontSize = size, bold = bold, italic = italic, fontFamilyId = family)
             st.add(o)

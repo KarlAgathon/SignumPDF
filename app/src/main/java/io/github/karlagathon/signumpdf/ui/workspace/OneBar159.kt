@@ -310,7 +310,15 @@ internal fun BoxScope.EditCard159(content: @Composable () -> Unit) {
 @Composable
 internal fun Lifted159(st: WsState) {
     val (entry, id) = st.lifted159 ?: return
-    LaunchedEffect(entry, st.selected) { if (st.selected != id) { st.lifted159 = null; st.s.takeBack159(entry) } }
+    // not in this effect: it ends as soon as lifted159 is empty, and the page would never be put back
+    LaunchedEffect(entry, st.selected) { if (st.selected != id) { st.lifted159 = null; App.scope.launch { st.s.takeBack159(entry) } } }
+}
+
+/** the pages that had another page in sight below them when editing began: they keep their height */
+@Composable
+internal fun heldPages159(st: WsState, list: androidx.compose.foundation.lazy.LazyListState): IntRange = remember(st.editing153) {
+    val v = if (st.editing153) list.layoutInfo.visibleItemsInfo else emptyList()
+    if (v.size < 2) IntRange.EMPTY else v.first().index until v.last().index
 }
 
 /** after Insert was left without choosing anything the page is clean again */

@@ -104,6 +104,23 @@ internal fun grown157(old: FloatArray?, now: FloatArray): FloatArray {
     return floatArrayOf(minOf(old[0], now[0]), minOf(old[1], now[1]), maxOf(old[2], now[2]), maxOf(old[3], now[3]))
 }
 
+/**
+ * Pure (tested). 1.5.9: what was placed on the page belongs to the shown part as well — a signature below the last line was cut off.
+ * [open]: while editing the empty rest of the page below can be used too.
+ */
+internal fun with159(frame: FloatArray, placed: List<io.github.karlagathon.signumpdf.pdf.Overlay>, g: PageGeom?, open: Boolean): FloatArray {
+    if (g == null || g.width <= 0f || g.height <= 0f || (placed.isEmpty() && !open)) return frame
+    var l = frame[0]; var t = frame[1]; var r = frame[2]; var b = if (open) 1f else frame[3]
+    for (o in placed) {
+        val a = Math.toRadians(o.rotation.toDouble()); val c = kotlin.math.abs(kotlin.math.cos(a)).toFloat(); val s = kotlin.math.abs(kotlin.math.sin(a)).toFloat()
+        val w = (kotlin.math.abs(o.w) * c + kotlin.math.abs(o.h) * s) / 2; val h = (kotlin.math.abs(o.w) * s + kotlin.math.abs(o.h) * c) / 2
+        val x0 = (o.cx - w) / g.width; val x1 = (o.cx + w) / g.width; val y0 = (o.cy - h) / g.height
+        // a hair outside is no reason to change the size of everything
+        if (x0 < l - .008f) l = x0; if (x1 > r + .008f) r = x1; if (y0 < t - .008f) t = y0; b = maxOf(b, (o.cy + h) / g.height + .01f)
+    }
+    return floatArrayOf(l.coerceIn(0f, 1f), t.coerceIn(0f, 1f), r.coerceIn(0f, 1f), b.coerceIn(0f, 1f))
+}
+
 @Composable
 internal fun rememberTrim157(renderer: PageRenderer?, geoms: List<PageGeom>, on: Boolean, page: Int): Trim157 {
     // other pages or other sizes = another document; a mark, a moved line or Undo is not
