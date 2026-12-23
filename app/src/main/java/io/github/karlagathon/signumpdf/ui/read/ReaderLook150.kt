@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -80,10 +81,12 @@ internal fun ReaderLookSheet150(
     onHide: () -> Unit, modifier: Modifier = Modifier, still: Boolean = false,
 ) {
     var drag by remember { mutableFloatStateOf(0f) }
+    val low158 = io.github.karlagathon.signumpdf.ui.components.fit157().low
     Column(modifier.fillMaxWidth().heightIn(max = 560.dp)
         .clip(RoundedCornerShape(topStart = 26.dp, topEnd = 26.dp)).background(Color(0xFF121212))
         .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) {}
-        .windowInsetsPadding(WindowInsets.navigationBars).testTag("reader_look150")) {
+        // lying down the sheet reaches the top: its title and Hide stay below the clock
+        .then(if (low158) Modifier.windowInsetsPadding(WindowInsets.statusBars) else Modifier).windowInsetsPadding(WindowInsets.navigationBars).testTag("reader_look150")) {
         Column(Modifier.fillMaxWidth().pointerInput(Unit) {
             detectVerticalDragGestures(onDragEnd = { if (drag > 60f) onHide(); drag = 0f }, onDragCancel = { drag = 0f }) { _, d -> drag += d }
         }.padding(horizontal = 18.dp, vertical = 8.dp)) {
@@ -127,10 +130,12 @@ private fun Section(label: Int) {
 
 @Composable
 private fun <V> Cards(items: List<Pair<V, Int>>, chosen: V, tag: (V) -> String, onPick: (V) -> Unit, draw: DrawScope.(V, Color) -> Unit) {
-    Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+    // lying down the four cards share the whole width
+    val low158 = io.github.karlagathon.signumpdf.ui.components.fit157().low
+    Row(if (low158) Modifier.fillMaxWidth() else Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
         items.forEach { (v, label) ->
             val on = v == chosen
-            Column(Modifier.width(92.dp).clip(RoundedCornerShape(16.dp)).background(T)
+            Column((if (low158) Modifier.weight(1f) else Modifier.width(92.dp)).clip(RoundedCornerShape(16.dp)).background(T)
                 .border(2.dp, if (on) G else T, RoundedCornerShape(16.dp)).clickable(role = Role.RadioButton) { onPick(v) }
                 .semantics { selected = on }.padding(8.dp).testTag(tag(v)), horizontalAlignment = Alignment.CenterHorizontally) {
                 Canvas(Modifier.fillMaxWidth().height(64.dp)) { draw(v, if (on) G else Color.White) }
@@ -138,6 +143,7 @@ private fun <V> Cards(items: List<Pair<V, Int>>, chosen: V, tag: (V) -> String, 
                     textAlign = TextAlign.Center, maxLines = 2, modifier = Modifier.padding(top = 6.dp))
             }
         }
+        if (low158) repeat(4 - items.size) { androidx.compose.foundation.layout.Spacer(Modifier.weight(1f)) }
     }
 }
 

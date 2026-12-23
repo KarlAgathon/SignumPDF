@@ -200,6 +200,28 @@ class Update157Test {
         }
     }
 
+    /** 1.5.8 (owner 23.12.2026): whatever way was used last, the first turn shows the large text at once */
+    @Test fun b2_firstTurnIsLarge() {
+        if (name == "tab") return
+        fun ink(what: String) { val b = instr.uiAutomation.takeScreenshot().copy(Bitmap.Config.ARGB_8888, false); var l = b.width; var r = 0
+            for (y in b.height / 4 until b.height * 3 / 4 step 2) for (x in 0 until b.width) { val c = b.getPixel(x, y); if (Color.red(c) < 90 && Color.green(c) < 90 && Color.blue(c) < 90) { if (x < l) l = x; if (x > r) r = x } }
+            assertTrue("$what goes from edge to edge ($l..$r of ${b.width})", l < b.width * .14f && r > b.width * .76f) }
+        for (last in listOf(io.github.karlagathon.signumpdf.ui.read.ReaderLayout.DOUBLE, io.github.karlagathon.signumpdf.ui.read.ReaderLayout.SWIPE)) {
+            ui { io.github.karlagathon.signumpdf.ui.read.ReaderPrefs.setLayout("another document", last, true) }
+            val id = open(7); Thread.sleep(1500); turn(true); Thread.sleep(2500); rule.waitForIdle(); wait("sr_menu_handle"); shot("225_first_turn_$last")
+            assertTrue("no small page by itself", App.top is Screen.Workspace); ink("the first turn after $last")
+            turn(false); ui { App.go(Screen.Reader(id)) }; Thread.sleep(1500); turn(true); Thread.sleep(2500); shot("226_reader_turned_$last"); ink("Reading, turned after $last")
+            if (last == io.github.karlagathon.signumpdf.ui.read.ReaderLayout.SWIPE) {
+                option("way"); tap("way157_swipe"); wait("reader_tall158"); Thread.sleep(2000); shot("227_page_by_page"); ink("page by page"); val v = view()
+                finger(Offset(v.width * .4f, v.height * .8f), Offset(v.width * .4f, v.height * .3f)); shot("228_page_down"); ink("page by page, further down")
+                finger(Offset(v.width * .85f, v.height * .5f), Offset(v.width * .15f, v.height * .5f)); Thread.sleep(1500); shot("229_next_page"); ink("the next page")
+                option("look"); wait("reader_look150"); shot("229b_look"); assertTrue("the cards use the whole width", box("reader_scale_marginless").right > v.width * .8f); back()
+            }
+            turn(false); ui { App.closeWorkspace(id) }
+        }
+        ui { io.github.karlagathon.signumpdf.ui.read.ReaderPrefs.setLayout("another document", io.github.karlagathon.signumpdf.ui.read.ReaderLayout.VERTICAL, true) }
+    }
+
     @Test fun c_waysInSmartRead() {
         val id = open(8); ui { App.go(Screen.SmartRead(id)) }; wait("sr_menu_handle")
         for (land in listOf(false, true)) {

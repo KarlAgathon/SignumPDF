@@ -292,8 +292,11 @@ fun WorkspaceScreen(scr: Screen.Workspace, st: WsState) {
     val readKey157 = s.sourceUri?.toString() ?: s.id
     LaunchedEffect(reading157) { if (!reading157) { options157 = false; waying157 = false; looking157 = false } }
     // the way of reading that was chosen last (page turn, two pages …) opens by itself, once for a document
+    val tablet158 = androidx.compose.ui.platform.LocalConfiguration.current.smallestScreenWidthDp >= 600
     LaunchedEffect(s.id, reading157) {
-        if (reading157 && !s.wayOpened157 && scr.mode == WsMode.VIEW && scr.action == StartAction.NONE && App.top == scr) {
+        // 1.5.8 (owner 23.12.2026): on a phone the first turn always shows the large text from edge to edge; two pages or a whole
+        // page would be tiny there and open only when they are chosen. A tablet keeps its last way.
+        if (reading157 && tablet158 && !s.wayOpened157 && scr.mode == WsMode.VIEW && scr.action == StartAction.NONE && App.top == scr) {
             s.wayOpened157 = true
             if (io.github.karlagathon.signumpdf.ui.read.ReaderPrefs.layout(readKey157, true) != io.github.karlagathon.signumpdf.ui.read.ReaderLayout.VERTICAL) App.go(Screen.Reader(s.id))
         }

@@ -202,7 +202,10 @@ fun ReaderScreen(sessionId: String) {
     val count = s.geoms.size.coerceAtLeast(1)
     // 1.5.1: landscape has its own size choice and starts as "Bez margina"; portrait keeps the previous choice
     val landscape151 = androidx.compose.ui.platform.LocalConfiguration.current.orientation == android.content.res.Configuration.ORIENTATION_LANDSCAPE
-    var layout by remember(landscape151) { mutableStateOf(ReaderPrefs.layout(key, landscape151)) }
+    // 1.5.8 (owner 23.12.2026): a phone that is turned starts with the large text; another way only once it was chosen lying down
+    val phone158 = androidx.compose.ui.platform.LocalConfiguration.current.smallestScreenWidthDp < 600
+    var layout by remember(landscape151) { mutableStateOf(if (landscape151 && phone158 && !s.wayOpened157) ReaderLayout.VERTICAL else ReaderPrefs.layout(key, landscape151)) }
+    fun chooseLayout(l: ReaderLayout) { layout = l; ReaderPrefs.setLayout(key, l, landscape151); if (landscape151) s.wayOpened157 = true }
     var scale by remember(landscape151) { mutableStateOf(ReaderPrefs.scale(key, landscape151)) }
     var zoom by rememberSaveable { mutableStateOf(1f) }
     var tone by rememberSaveable { mutableStateOf(ReaderPrefs.tone()) }
@@ -261,7 +264,7 @@ fun ReaderScreen(sessionId: String) {
             Box(Modifier.fillMaxSize().background(Color(0x40000000)).clickable(
                 interactionSource = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }, indication = null) { panel = false }) {
                 ReaderLookSheet150(layout, scale, tone, light, still = reduceMotion,
-                    onLayout = { layout = it; ReaderPrefs.setLayout(key, it, landscape151) }, onScale = { scale = it; ReaderPrefs.setScale(key, it, landscape151) },
+                    onLayout = { chooseLayout(it) }, onScale = { scale = it; ReaderPrefs.setScale(key, it, landscape151) },
                     onTone = { tone = it; ReaderPrefs.setTone(it) }, onLight = { light = it; ReaderPrefs.setBrightness(it) },
                     onHide = { panel = false }, modifier = Modifier.align(Alignment.BottomCenter))
             }
@@ -408,6 +411,26 @@ fun ReaderScreen(sessionId: String) {
                         }
                         val availW = boxW - 2 * pad - gutter * (geoms.size - 1); val availH = boxH - 2 * pad
                         val hPx = minOf(availH, availW / aspects.sum().coerceAtLeast(0.01f))
+                        // 1.5.8: page by page lying down: the page is as wide as the screen and scrolls, instead of a small whole page
+                        if (layout == ReaderLayout.SWIPE && boxW > boxH && scale != ReaderScale.PAGE && aspects.isNotEmpty()) {
+                            val (i, g) = geoms[0]; val crop = crops[0]
+                            val wide = readerPageWidth(availW, availH, aspects[0].coerceAtLeast(.01f), scale); val tall = wide / aspects[0].coerceAtLeast(.01f)
+                            if (tall > availH + 1f) {
+                                val down = androidx.compose.foundation.rememberScrollState()
+                                LaunchedEffect(find.jump) {
+                                    val h = find.current?.takeIf { find.jump > 0 && it.page == i } ?: return@LaunchedEffect
+                                    val box = kotlinx.coroutines.withTimeoutOrNull(6000) { snapshotFlow { find.place(h) }.first { it != null } } ?: return@LaunchedEffect
+                                    val top = crop?.get(1) ?: 0f; val part = ((crop?.get(3) ?: 1f) - top).coerceAtLeast(.05f)
+                                    down.scrollTo((((box.top + box.bottom) / 2 / g.height.coerceAtLeast(1f) - top) / part * tall - boxH * .33f).toInt().coerceAtLeast(0))
+                                }
+                                Box(Modifier.fillMaxSize().then(if (spread == pager.currentPage) zoomLayer else Modifier).verticalScroll(down, enabled = zoom <= 1.01f).testTag("reader_tall158"),
+                                    contentAlignment = Alignment.TopCenter) {
+                                    val dens = LocalDensity.current
+                                    ReaderPage(renderer, i, g, Modifier.padding(vertical = 6.dp).size(with(dens) { wide.toDp() }, with(dens) { tall.toDp() }), filter, sharp, crop = crop, marks = find.marks(i))
+                                }
+                                return@HorizontalPager
+                            }
+                        }
                         // 1.2.7: zoom only the spread on screen — a zoomed neighbour grew into view from the side
                         Row(Modifier.fillMaxSize().then(pin).then(if (spread == pager.currentPage) zoomLayer else Modifier), horizontalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterHorizontally),
                             verticalAlignment = Alignment.CenterVertically) {
@@ -456,7 +479,7 @@ fun ReaderScreen(sessionId: String) {
                 opt("tools", io.github.karlagathon.signumpdf.ui.components.Icons153.Bars, stringResource(R.string.d153_fan_tools)) { leave(io.github.karlagathon.signumpdf.ui.StartAction.TOOLS) })) { options = false }
         }
         if (waying && !options && !panel) WayBar157(wayBar, layout, landscape151 || androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp >= 600, {
-            layout = it; ReaderPrefs.setLayout(key, it, landscape151); waying = false }) { waying = false }
+            chooseLayout(it); waying = false }) { waying = false }
         if (contents) io.github.karlagathon.signumpdf.ui.components.ContentsSheet156(outline, page, count, onPage = { jump151 = it }, onChapter = { contents = false; jump151 = it.page },
             onSearch = { contents = false; find.start(page) }) { contents = false }
         if (notes) io.github.karlagathon.signumpdf.ui.workspace.NotesSheet154(s, { notes = false }, onAdd = { notes = false; leave(io.github.karlagathon.signumpdf.ui.StartAction.MARK) }, onPick = { n -> notes = false; jump151 = n.page })
