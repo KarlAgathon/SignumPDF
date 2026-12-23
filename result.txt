@@ -1,0 +1,1 @@
+FAIL  Update158Test#g_zoomAndMarkAfterMovingText
