@@ -4,17 +4,25 @@ set -euo pipefail
 
 assets_dir="${1:?Pass the Android assets directory}"
 mkdir -p "$assets_dir/models"
+# 1.5.9: a model that is already there with the right digest stays. When its own server does not answer (504 of the
+# host on 23.12.2026), the same bytes come from the last published SIGNUM release; the digest is checked in every case.
+OWN_APK=https://github.com/KarlAgathon/SignumPDF/releases/download/v1.5.7/SIGNUM-PDF-v1.5.7-STABLE.apk
+own=""
+right() { [ -s "$2" ] && printf '%s  %s\n' "$1" "$2" | sha256sum -c - >/dev/null 2>&1; }
+get() { curl --proto '=https' --proto-redir '=https' --fail --location --silent --show-error --connect-timeout 15 --max-time "$1" --output "$2" "$3"; }
 stage() {
-  local name="$1" digest="$2" url="$3" temp
+  local name="$1" digest="$2" url="$3" temp try
+  if right "$digest" "$assets_dir/models/$name"; then echo "$name: already here"; return 0; fi
   temp=$(mktemp "$assets_dir/models/.download.XXXXXX")
-  if curl --proto '=https' --proto-redir '=https' --fail --location --silent --show-error \
-      --connect-timeout 15 --max-time 180 --retry 7 --retry-all-errors --retry-delay 12 "$url" > "$temp" &&
-     printf '%s  %s\n' "$digest" "$temp" | sha256sum -c -; then
-    mv -f "$temp" "$assets_dir/models/$name"
-  else
-    rm -f "$temp"
-    return 1
-  fi
+  for try in 1 2 3; do
+    if get 120 "$temp" "$url" && right "$digest" "$temp"; then mv -f "$temp" "$assets_dir/models/$name"; echo "$name: OK"; return 0; fi
+    sleep $((try * 5))
+  done
+  echo "$name: its server does not answer, taking it from the published release"
+  if [ -z "$own" ]; then own=$(mktemp); get 600 "$own" "$OWN_APK" || true; fi
+  if unzip -p "$own" "assets/models/$name" > "$temp" 2>/dev/null && right "$digest" "$temp"; then mv -f "$temp" "$assets_dir/models/$name"; echo "$name: OK (release)"; return 0; fi
+  rm -f "$temp"; echo "$name: not available" >&2
+  return 1
 }
 stage fairscan-v1.2.0.tflite \
   96e14d7e610dd0c27b768b228fbc553b4ec119ebe68f3a3594029a25400691d2 \

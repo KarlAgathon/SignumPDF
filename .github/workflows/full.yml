@@ -49,8 +49,8 @@ jobs:
           bash ./gradlew assembleRelease -x lintVitalRelease --no-daemon --max-workers=2 -PsignumOfflineModelAssetsDir=../offline-scan-assets -PsignumAbi=x86_64
           cp app/build/outputs/apk/release/*.apk "$RUNNER_TEMP/rel/new.apk"
           git stash -u -q || true
-          HERE=$(git rev-parse HEAD); git checkout -q v1.5.7
-          bash tools/scanner_ai/stage_offline_models.sh offline-scan-assets
+          HERE=$(git rev-parse HEAD); cp tools/scanner_ai/stage_offline_models.sh "$RUNNER_TEMP/stage.sh"; git checkout -q v1.5.7
+          bash "$RUNNER_TEMP/stage.sh" offline-scan-assets
           bash ./gradlew assembleRelease -x lintVitalRelease --no-daemon --max-workers=2 -PsignumOfflineModelAssetsDir=../offline-scan-assets -PsignumAbi=x86_64
           cp app/build/outputs/apk/release/*.apk "$RUNNER_TEMP/rel/old.apk"
           git checkout -q -f "$HERE"
