@@ -80,7 +80,7 @@ import kotlinx.coroutines.launch
 import kotlin.math.abs
 
 /** the order in "Šta skeniraš?" */
-internal val KINDS158 = listOf(ScanKind.DOCUMENT, ScanKind.CARD, ScanKind.PASSPORT, ScanKind.BOOK, ScanKind.BUSINESS, ScanKind.WHITEBOARD)
+internal val KINDS158 = listOf(ScanKind.DOCUMENT, ScanKind.CARD, ScanKind.PASSPORT, ScanKind.BOOK, ScanKind.BUSINESS, ScanKind.WHITEBOARD, ScanKind.QR)
 
 /** Pure (tested): the endless row of pictures; page [START158] shows the kind that was used last */
 internal const val START158 = 6_000
@@ -94,6 +94,7 @@ internal fun kindText158(k: ScanKind): Pair<Int, Int> = when (k) {
     ScanKind.BOOK -> R.string.d158_book_1 to R.string.d158_book_2
     ScanKind.BUSINESS -> R.string.d158_biz_1 to R.string.d158_biz_2
     ScanKind.WHITEBOARD -> R.string.d158_board_1 to R.string.d158_board_2
+    ScanKind.QR -> R.string.d159_qr_1 to R.string.d159_qr_2
 }
 
 /** 1.5.8 (owner 22.12.2026, mockup "Šta skeniraš konačno"): one big picture, swiped left and right, its explanation below, one gold button. */

@@ -45,6 +45,13 @@ internal fun DrawScope.kindPicture158(kind: ScanKind, centre: Offset, unit: Floa
             drawPath(Path().apply { moveTo(4f, 66f); cubicTo(12f, 48f, 20f, 50f, 18f, 62f); cubicTo(26f, 50f, 34f, 56f, 44f, 58f) }, Sign158, style = round(5f))
         }
         ScanKind.CARD -> cardPicture158()
+        ScanKind.QR -> {
+            shade(-66f, -66f, 132f, 132f, 14f); sheet(-66f, -66f, 132f, 132f, 14f, Card158)
+            // drawn, not a real code
+            val dots = listOf("1111111010101", "1000001011101", "1011101001001", "1011101011111", "1011101000101", "1000001010110", "1111111010101", "0000000011010", "1101011100111", "0110100011001", "1011011110101", "0100110010110", "1110101101011")
+            dots.forEachIndexed { y, l -> l.forEachIndexed { x, ch -> if (ch == '1') drawRoundRect(Color(0xFF4D3A18), Offset(-52f + x * 8f, -52f + y * 8f), Size(8.2f, 8.2f), CornerRadius(1f)) } }
+            for (k in 0..3) rotate(90f * k, Offset.Zero) { drawPath(Path().apply { moveTo(-84f, -46f); lineTo(-84f, -70f); quadraticTo(-84f, -84f, -70f, -84f); lineTo(-46f, -84f) }, Gold150, style = round(6f)) }
+        }
         ScanKind.PASSPORT -> {
             shade(-60f, -82f, 120f, 164f, 12f); sheet(-60f, -82f, 120f, 164f, 12f, Cover158)
             drawRoundRect(Gold150, Offset(-60f, -82f), Size(120f, 164f), CornerRadius(12f), style = Stroke(3f))

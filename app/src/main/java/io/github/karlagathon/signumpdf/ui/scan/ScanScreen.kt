@@ -157,7 +157,8 @@ import java.io.File
 import kotlin.math.roundToInt
 
 /** What is being scanned: a normal page, an ID / plastic card (front + back on one A4 page) or a book (two pages). */
-enum class ScanKind { DOCUMENT, CARD, BOOK, WHITEBOARD, BUSINESS, PASSPORT }
+enum class ScanKind { DOCUMENT, CARD, BOOK, WHITEBOARD, BUSINESS, PASSPORT,
+    /** 1.5.9: only read, never a page of a scan */ QR }
 
 /** Analyse the oriented photo independently of the live camera. The full JPEG is retained;
  * the best bounded analysis resolution is refined against its native-resolution edges. */
@@ -1047,6 +1048,10 @@ fun ScanScreen() {
             }
     }
 
+    /** 1.5.9: the reader for QR codes; closing it leads back to the pictures */
+    var qr159 by remember { mutableStateOf(false) }
+    var qrLast159 by remember { mutableStateOf(false) }
+
     /** 1.5.8: the next page — first what it is (the scanner of Google asks by itself) */
     fun continue158() { if (provider == ScannerProvider.GOOGLE) { continuous = true; capture(askMode = false) } else { scanKind = pages.lastOrNull()?.kind ?: scanKind; kinds158 = 3 } }
     LaunchedEffect(chooser) {
@@ -1111,8 +1116,9 @@ fun ScanScreen() {
         Box(Modifier.fillMaxSize().background(Color.Black))
         return
     }
+    if (qr159) { io.github.karlagathon.signumpdf.ui.v159.QrScreen159 { qr159 = false }; return }
     if (kinds158 != 0 && !internalCamera) {
-        Kinds158(scanKind, onOpen = { k -> Prefs.lastKind158 = k.name; kinds158 = 0; scanKind = k; continuous = true; capture(askMode = false) }, onClose = {
+        Kinds158(if (qrLast159) ScanKind.QR else scanKind, onOpen = { k -> if (k == ScanKind.QR) { qr159 = true; qrLast159 = true; return@Kinds158 }; qrLast159 = false; Prefs.lastKind158 = k.name; kinds158 = 0; scanKind = k; continuous = true; capture(askMode = false) }, onClose = {
             val from = kinds158; kinds158 = 0
             if (from == 2) { continuous = true; capture(askMode = false) }
             else if (pages.isEmpty()) { ScanSession.clear(ctx); App.back() }

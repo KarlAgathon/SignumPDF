@@ -77,6 +77,7 @@ internal fun LicencesList() {
                 listOf("licenses/models/Ultralytics-AGPL-3.0.txt", "licenses/models/PageScan-Apache-2.0.txt", "licenses/models/NOTICE.txt")),
             Lic("DocAligner · ONNX Runtime", R.string.lic_docaligner, Icons.Outlined.ViewQuilt, "Apache 2.0 · MIT", APACHE, listOf("licenses/models/NOTICE.txt", "fonts/LICENSE-Apache-2.0.txt")),
             Lic("DocCornerNet LEAN · scanic", R.string.lic_lean146, Icons.Outlined.ViewQuilt, "MIT", MIT, listOf("licenses/models/NOTICE.txt")),
+            Lic("ZXing 3.5", R.string.d159_lic_qr, Icons.Outlined.QrCode2, "Apache 2.0", APACHE, listOf("fonts/LICENSE-Apache-2.0.txt")),
             Lic("Tesseract OCR", R.string.lic_tesseract, Icons.Outlined.TextFields, "Apache 2.0", APACHE,
                 ctx.assets.list("licenses/ocr").orEmpty().sorted().map { "licenses/ocr/$it" }),
             Lic("Google ML Kit", R.string.lic_mlkit, Icons.Outlined.AutoAwesome, "Google ToS", TERMS, emptyList(), extra = "ML Kit Text Recognition, Translation, GenAI Summarization – Google ML Kit Terms of Service (developers.google.com/ml-kit/terms)."),

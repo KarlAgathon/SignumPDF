@@ -102,9 +102,10 @@ private class Fan153(val icon: ImageVector, val label: Int, val tag: String, val
 /** the dots at the bottom right and the fan of round buttons that comes out of them */
 @Composable
 internal fun BoxScope.FanMenu153(open: Boolean, onOpen: (Boolean) -> Unit, visible: Boolean, busy: Boolean,
-                                 onNotes: () -> Unit, onRead: () -> Unit, onEdit: () -> Unit, onTools: () -> Unit) {
+                                 onNotes: () -> Unit, onRead: () -> Unit, onLens: () -> Unit, onEdit: () -> Unit, onTools: () -> Unit) {
     if (!visible && !open) return
     val items = listOf(Fan153(Icons153.Note, R.string.d153_fan_notes, "read_notes151", onNotes), Fan153(Icons153.Book, R.string.d153_fan_read, "read_reader151", onRead),
+        Fan153(Icons.Outlined.ZoomIn, R.string.d159_lens, "read_lens159", onLens),
         Fan153(Icons153.Pen, R.string.document_edit, "read_edit153", onEdit), Fan153(Icons153.Bars, R.string.d153_fan_tools, "read_tools153", onTools))
     if (open) Box(Modifier.fillMaxSize().background(Color(0x52000000)).clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) { onOpen(false) }
         .testTag("fan_scrim153"))
@@ -301,7 +302,7 @@ internal fun EditTools153(st: WsState, actions: DocActions, h: BarHooks) {
     }
 }
 
-internal class ReadHooks157(val page: Int, val close: () -> Unit, val contents: () -> Unit, val way: () -> Unit, val look: () -> Unit, val mark: () -> Unit, val edit: () -> Unit, val tools: () -> Unit)
+internal class ReadHooks157(val page: Int, val close: () -> Unit, val contents: () -> Unit, val way: () -> Unit, val look: () -> Unit, val mark: () -> Unit, val edit: () -> Unit, val tools: () -> Unit, val lens: () -> Unit)
 
 /** 1.5.7 (mockup "Položeno čitanje"): lying down the three dots of a document offer everything for reading at once */
 @Composable
@@ -317,6 +318,7 @@ internal fun BoxScope.Read157(st: WsState, h: ReadHooks157) {
         opt("search", Icons.Outlined.Search, stringResource(R.string.search)) { st.search156.start(h.page) },
         opt("way", io.github.karlagathon.signumpdf.ui.read.WayIcon157, stringResource(R.string.d157_way), h.way),
         opt("look", Icons.Outlined.FormatSize, stringResource(R.string.sr_look), h.look),
+        opt("lens", Icons.Outlined.ZoomIn, stringResource(R.string.d159_lens), h.lens),
         opt("aloud", Icons.AutoMirrored.Outlined.VolumeUp, stringResource(R.string.d154_aloud)) { leave(io.github.karlagathon.signumpdf.ui.Screen.SmartRead(s.id, autoPlay = true)) },
         opt("mark", Icons.Outlined.BorderColor, stringResource(R.string.d154_mark), h.mark),
         opt("edit", Icons153.Pen, stringResource(R.string.document_edit), h.edit),

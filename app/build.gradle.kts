@@ -122,6 +122,8 @@ dependencies {
         exclude(group = "org.jetbrains.kotlin", module = "kotlin-stdlib-jdk8")
     }
     implementation("com.google.ai.edge.litert:litert:1.4.1")
+    // 1.5.9: reads QR codes on the phone (Apache-2.0)
+    implementation("com.google.zxing:core:3.5.3")
     // 1.3.7 beta.23: ONNX Runtime (MIT) for the DocAligner corner model (OpenCV DNN cannot load its Einsum layers)
     implementation("com.microsoft.onnxruntime:onnxruntime-android:1.22.0")
     val camerax = "1.4.1"

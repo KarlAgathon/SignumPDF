@@ -1,5 +1,7 @@
 package io.github.karlagathon.signumpdf.ui.workspace
 
+import io.github.karlagathon.signumpdf.ui.v159.Lens159
+import io.github.karlagathon.signumpdf.ui.v159.Touched159
 import io.github.karlagathon.signumpdf.ui.read.WayBar157
 import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.ui.graphics.graphicsLayer
@@ -701,6 +703,7 @@ fun WorkspaceScreen(scr: Screen.Workspace, st: WsState) {
             StartAction.EDIT -> if (st.startEditing153()) { fullScreen = false; fan153 = false }
             StartAction.MARK -> { cleanPage153(); if (s.info?.canAnnotate == true) { st.markBar154.side = 0; st.marking154 = true; st.markTool154 = io.github.karlagathon.signumpdf.ui.components.MarkTool154.HIGHLIGHT } else st.dialog = Dlg.Restricted }
             StartAction.TOOLS -> { fullScreen = false; bars153 = true }
+            StartAction.LENS -> { cleanPage153(); st.lens159 = true }
             StartAction.NONE -> Unit
         }
     }
@@ -740,6 +743,22 @@ fun WorkspaceScreen(scr: Screen.Workspace, st: WsState) {
             (f..(f + 2)).filter { it < s.geoms.size }.forEach { loadScan(it) }
         }
     }
+
+    // 1.5.9: numbers, dates, addresses … of the pages in view, looked for once the page rests. Only the text of the PDF itself, on the phone.
+    val touch159 = io.github.karlagathon.signumpdf.data.Prefs.touch159 && readerIdle && !st.marking154 && !st.lens159 && !s.pendingRedaction && !st.search156.open && s.info?.canCopy != false
+    LaunchedEffect(s.current.rev, listState.firstVisibleItemIndex, listState.isScrollInProgress, touch159, s.geoms.size) {
+        if (!touch159 || listState.isScrollInProgress) return@LaunchedEffect
+        kotlinx.coroutines.delay(350)
+        for (page in listState.layoutInfo.visibleItemsInfo.map { it.index }) {
+            val key = st.scanKey(page)
+            if (page !in s.geoms.indices || st.spots159.containsKey(key)) continue
+            loadScan(page) { sc -> scope.launch {
+                val monthFirst = java.util.Locale.getDefault().country == "US"
+                st.spots159[key] = withContext(Dispatchers.Default) { runCatching { io.github.karlagathon.signumpdf.pdf.Touch159.spots(sc, monthFirst) }.getOrDefault(emptyList()) } } }
+        }
+    }
+    LaunchedEffect(s.current) { st.touched159 = null }
+    LaunchedEffect(readerIdle, st.dialog) { if (!readerIdle || st.dialog != null) st.touched159 = null }
 
     fun place(o: Overlay, page: Int, x: Float, y: Float) {
         val g = s.geoms[page]
@@ -898,6 +917,8 @@ fun WorkspaceScreen(scr: Screen.Workspace, st: WsState) {
         }
     }
 
+    fun spotAt159(page: Int, x: Float, y: Float) = st.spots159[st.scanKey(page)]?.firstOrNull { p -> p.boxes.any { it.contains(x, y, 3f) } }
+
     fun onTap(page: Int, x: Float, y: Float) {
         val token = ++tapSequence
         if (io.github.karlagathon.signumpdf.BuildConfig.DEBUG) android.util.Log.d("SIGNUM_TAP", "route page=$page x=$x y=$y formEdit=${st.formEditMode} edit=${st.fieldEdit != null} widgets=${st.widgetsNow()?.size} hit=${st.widgetAt(page, x, y)?.key} tool=${st.tool} mode=${st.mode} readerIdle=$readerIdle")
@@ -979,6 +1000,9 @@ fun WorkspaceScreen(scr: Screen.Workspace, st: WsState) {
                 when {
                     link?.pageIndex != null -> listState.animateScrollToItem(link.pageIndex.coerceIn(0, s.geoms.lastIndex))
                     link?.uri != null -> st.dialog = Dlg.Link(link.uri)
+                    // 1.5.9: what is underlined in gold; a mark or a note on the same place stays first
+                    touch159 && hit == null && annotation == null && spotAt159(page, x, y) != null -> st.touched159 = page to spotAt159(page, x, y)!!
+                    st.touched159 != null -> st.touched159 = null
                     // 1.5.3: a tap never opens the bars — on the clean page it hides / shows the dots, with the bars open it hides them
                     fullScreen && annotation != null && (annotation.subtype in setOf("Text", "FreeText") || annotation.contents.isNotBlank() ||
                         // 1.5.6: a tapped mark can get another colour, also without a note
@@ -1315,6 +1339,7 @@ fun WorkspaceScreen(scr: Screen.Workspace, st: WsState) {
         val palette = paletteKind(st)
         when {
             // 1.4.4: Back closes the open choice list, then the object menu / Arrange, the dock panel, the submenu row
+            st.lens159 -> st.lens159 = false
             options157 -> options157 = false
             waying157 -> waying157 = false
             looking157 && lookBar157.open != null -> lookBar157.open = null
@@ -1326,6 +1351,7 @@ fun WorkspaceScreen(scr: Screen.Workspace, st: WsState) {
             st.search156.open -> st.search156.close()
             fullScreen && st.marking154 -> { if (st.textSel != null) st.textSel = null else { st.marking154 = false; st.markTool154 = null } }
             st.note153 != null -> st.note153 = null
+            st.touched159 != null -> st.touched159 = null
             st.choice144 != null -> { st.choice144 = null; st.orderTab153 = 0 }
             st.sub153 != null -> { st.sub153 = null; st.nativeSel?.let { n -> if (n.bounds != (n.graphic?.bounds ?: n.img.bounds)) actions.applyNativeImage(n, delete = false) } }
             st.ctxArrange144 -> st.ctxArrange144 = false
@@ -1580,6 +1606,8 @@ fun WorkspaceScreen(scr: Screen.Workspace, st: WsState) {
                             selectedId = if (st.tool == Tool.INK) null else st.selected, scan = st.scans[st.scanKey(i)],
                             searchHighlights = st.search156.marks(i), lastBitmaps = st.lastBitmaps156,
                             locked = fullScreen,
+                            lines159 = if (touch159) st.spots159[st.scanKey(i)].orEmpty().flatMap { it.boxes } else emptyList(),
+                            touched159 = st.touched159?.takeIf { it.first == i }?.second?.boxes.orEmpty(),
                             ring = st.note153?.takeIf { it.page == i }?.bounds,
                             mark = st.annotSel?.takeIf { it.first == i }?.second?.bounds ?: st.region146?.takeIf { it.page == i }?.bounds,
                             showRuns = st.mode == WsMode.REDACT,
@@ -1659,7 +1687,7 @@ fun WorkspaceScreen(scr: Screen.Workspace, st: WsState) {
                 openSymbolPanel = { symbolPanel = it },
             ), wmDraft)
             // page indicator
-            if (fullScreen) {
+            if (fullScreen && !st.lens159 && st.touched159 == null) {
                 val chosen = st.textSel?.takeIf { !st.selDragging && st.dialog == null }
                 if (chosen != null && !st.marking154) LaunchedEffect(Unit) { st.marking154 = true }
                 if (flat157) {
@@ -1672,17 +1700,17 @@ fun WorkspaceScreen(scr: Screen.Workspace, st: WsState) {
                         way = { st.marking154 = false; st.markTool154 = null; looking157 = false; wayBar157.side = 0; waying157 = true },
                         look = { st.marking154 = false; st.markTool154 = null; waying157 = false; lookBar157.side = 0; lookBar157.open = null; looking157 = true },
                         mark = { waying157 = false; looking157 = false; if (s.info?.canAnnotate == true) { st.markBar154.side = 0; st.marking154 = true; st.markTool154 = io.github.karlagathon.signumpdf.ui.components.MarkTool154.HIGHLIGHT } else st.dialog = Dlg.Restricted },
-                        edit = { edit153() }, tools = { fullScreen = false; bars153 = true }))
+                        edit = { edit153() }, tools = { fullScreen = false; bars153 = true }, lens = { looking157 = false; waying157 = false; st.marking154 = false; st.markTool154 = null; st.lens159 = true }))
                     if (waying157 && !options157 && chosen == null) WayBar157(wayBar157, io.github.karlagathon.signumpdf.ui.read.ReaderLayout.VERTICAL, true, { l ->
                         waying157 = false; io.github.karlagathon.signumpdf.ui.read.ReaderPrefs.setLayout(readKey157, l, true); s.wayOpened157 = true
                         if (l != io.github.karlagathon.signumpdf.ui.read.ReaderLayout.VERTICAL) { s.lastPage = listState.firstVisibleItemIndex; s.sourceUri?.let { Prefs.setPagePosition(it.toString(), s.lastPage) }; App.go(Screen.Reader(s.id)) } }) { waying157 = false }
                     if (looking157 && !options157 && chosen == null) PageLook157(st, lookBar157, zoomGeo, docSize157) { looking157 = false; lookBar157.open = null }
                 } else if (chosen == null && st.note153 == null) FanMenu153(fan153, { fan153 = it }, dots153 && st.tool == Tool.SELECT, App.background != null,
-                    onNotes = { st.dialog = Dlg.Annotations }, onRead = { App.go(Screen.Reader(s.id)) }, onEdit = { edit153() },
+                    onNotes = { st.dialog = Dlg.Annotations }, onRead = { App.go(Screen.Reader(s.id)) }, onLens = { st.marking154 = false; st.markTool154 = null; st.lens159 = true }, onEdit = { edit153() },
                     onTools = { fullScreen = false; bars153 = true })
                 if (st.marking154 && st.dialog == null && st.note153 == null && !fan153 && !options157 && !waying157 && !looking157) MarkLayer154(st, actions, onEdit = { edit153() },
                     onMore = { fullScreen = false; bars153 = true; st.marking154 = false; st.markTool154 = null; if (st.mode == WsMode.VIEW) st.mode = WsMode.ANNOTATE; st.dock144 = "text" })
-            } else if (!st.search156.open) Text(
+            } else if (!fullScreen && !st.search156.open) Text(
                 "${listState.firstVisibleItemIndex + 1} / ${s.geoms.size}",
                 color = c.text, style = MaterialTheme.typography.labelMedium,
                 // 1.4.5 item 24: a tap on the page counter opens "Go to page"
@@ -1710,6 +1738,10 @@ fun WorkspaceScreen(scr: Screen.Workspace, st: WsState) {
                 if (find.list) io.github.karlagathon.signumpdf.ui.components.SearchSheet156(find.query, find.hits, find.at, find.options, { find.options = it }, onPick = { find.pick(it); find.list = false }, onDismiss = { find.list = false },
                     onReplace = if (s.info?.canModify == true && !s.pendingRedaction) ({ find.list = false; st.dialog = Dlg.Search }) else null)
             }
+            st.touched159?.let { (page, spot) -> if (!st.lens159 && st.dialog == null) Touched159(spot.found, s.name.removeSuffix(".pdf"),
+                onMark = { st.touched159 = null; st.textSel = TextSel(page, spot.first, spot.last) }, onClose = { st.touched159 = null },
+                modifier = Modifier.align(Alignment.BottomCenter).padding(horizontal = 12.dp, vertical = 14.dp).fillMaxWidth()) }
+            if (st.lens159) Lens159(st, listState, docOrigin, { loadScan(it) }) { st.lens159 = false }
             NotePanel153(st, actions) { id ->
                 if (st.startEditing153()) {
                     fullScreen = false; st.selected = id

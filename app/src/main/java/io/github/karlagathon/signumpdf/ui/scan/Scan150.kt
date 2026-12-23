@@ -83,6 +83,7 @@ internal fun kindLabel150(k: ScanKind): Int = when (k) {
     ScanKind.WHITEBOARD -> R.string.scan_kind_whiteboard
     ScanKind.BOOK -> R.string.scan_kind_book
     ScanKind.BUSINESS -> R.string.scan_kind_business
+    ScanKind.QR -> R.string.d159_qr
 }
 
 @Composable

@@ -333,6 +333,14 @@ fun PageView(
         }
 
         // an object already in the PDF that was tapped (old signature, drawing...): dashed gold frame
+        // 1.5.9: a thin gold line below what can be touched; never part of the document
+        if (lines159.isNotEmpty() || touched159.isNotEmpty()) Canvas(Modifier.fillMaxSize().testTag("touch_lines159")) {
+            val s = 1.7.dp.toPx()
+            touched159.forEach { b -> drawRoundRect(Color(0x66E3BE6E), Offset(b.left * scale - s, b.top * scale - s), androidx.compose.ui.geometry.Size((b.right - b.left) * scale + 2 * s, (b.bottom - b.top) * scale + 3 * s),
+                androidx.compose.ui.geometry.CornerRadius(3.dp.toPx())) }
+            lines159.forEach { b -> val y = b.bottom * scale + 1.3.dp.toPx()
+                drawLine(Color(0xFFC79A3F), Offset(b.left * scale, y), Offset(b.right * scale, y), s, androidx.compose.ui.graphics.StrokeCap.Round) }
+        }
         if (ring != null) Canvas(Modifier.fillMaxSize().testTag("note_ring153")) {
             val pad = 8.dp.toPx()
             val l = ring.left * scale - pad; val t = ring.top * scale - pad
