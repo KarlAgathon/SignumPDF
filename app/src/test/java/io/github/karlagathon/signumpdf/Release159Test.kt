@@ -161,4 +161,9 @@ class Release159Test {
         val p = io.github.karlagathon.signumpdf.ui.v159.Pass159; val many = (1..400).map { p.new() }
         assertTrue(many.all { Regex("[A-Z][a-z]{3}-[A-Z][a-z]{3}-[A-Z][a-z]{3}-[1-9][0-9]{2}").matches(it) }); assertEquals(400, many.toSet().size)
     }
+
+    @Test fun version() {
+        val g = listOf(java.io.File("build.gradle.kts"), java.io.File("app/build.gradle.kts")).first { it.exists() && it.readText().contains("versionCode") }.readText()
+        assertTrue(g.contains("versionCode = 146")); assertTrue(g.contains("versionName = \"1.5.9\""))
+    }
 }

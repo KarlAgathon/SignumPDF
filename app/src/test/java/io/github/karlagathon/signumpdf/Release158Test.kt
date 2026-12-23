@@ -75,9 +75,4 @@ class Release158Test {
         val bar = main("ui/home/SortBar158.kt")
         for (x in listOf("FSource.entries.map", "FSpecial.entries.map", "FKind.entries.filter", "listOf(-1, 0, 7, 30)")) assertTrue(x, bar.contains(x))
     }
-
-    @Test fun version() {
-        val g = listOf(File("build.gradle.kts"), File("app/build.gradle.kts")).first { it.exists() && it.readText().contains("versionCode") }.readText()
-        assertTrue(g.contains("versionCode = 145")); assertTrue(g.contains("versionName = \"1.5.8\""))
-    }
 }

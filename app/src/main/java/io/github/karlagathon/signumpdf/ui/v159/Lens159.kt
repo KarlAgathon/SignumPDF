@@ -173,8 +173,8 @@ internal fun BoxScope.Lens159(st: WsState, list: LazyListState, origin: Offset, 
             val lw = w - with(density) { 12.dp.toPx() }; val lhPx = with(density) { lh.toPx() }
             val per = k * size; val part = LensMath159.part(pt.x, pt.y, at.x / w.coerceAtLeast(1f), per, lw, lhPx)
             // a picture of the page that is large enough for smooth moving, and the shown part at its real size once the finger rests
-            val base by produceState<Bitmap?>(s.renderer?.cachedClosest(page, 1920), page, s.renderer) {
-                val r = s.renderer ?: return@produceState; val bw = 1920; value = r.render(page, bw, (bw * g.height / g.width.coerceAtLeast(1f)).roundToInt()) ?: value }
+            var base by remember(page, s.renderer) { mutableStateOf(s.renderer?.cachedClosest(page, 1920)) }
+            LaunchedEffect(page, s.renderer) { val bw = 1920; s.renderer?.render(page, bw, (bw * g.height / g.width.coerceAtLeast(1f)).roundToInt())?.let { base = it } }
             var sharp by remember { mutableStateOf<Pair<FloatArray, Bitmap>?>(null) }
             LaunchedEffect(page, part[0], part[1], per, s.renderer) {
                 sharp = null; kotlinx.coroutines.delay(90)

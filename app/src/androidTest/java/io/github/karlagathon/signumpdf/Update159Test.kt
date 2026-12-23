@@ -95,7 +95,11 @@ class Update159Test {
     private fun whole(tag: String) { wait(tag); val v = App.activity!!.window.decorView; all(tag).forEach { n -> val b = n.boundsInWindow; assertTrue("$tag is cut: $b of ${n.size}", b.width >= n.size.width - 2 && b.height >= n.size.height - 2 && b.right <= v.width + 1 && b.bottom <= v.height + 1) } }
     private fun gone(tag: String) = rule.waitUntil(15_000) { !has(tag) }
     private fun e(land: Boolean) = name + if (land) "_land" else ""
-    private fun words(tag: String): String { val n = all(tag).first(); return rule.runOnIdle { fun t(x: androidx.compose.ui.semantics.SemanticsNode): String = (x.config.getOrNull(androidx.compose.ui.semantics.SemanticsProperties.Text)?.joinToString(" ") { it.text } ?: "") + x.children.joinToString("") { t(it) }; t(n) } }
+    private fun textOf(x: androidx.compose.ui.semantics.SemanticsNode): String {
+        val own = x.config.getOrNull(androidx.compose.ui.semantics.SemanticsProperties.Text)?.joinToString(" ") { it.text }.orEmpty()
+        return own + " " + x.children.joinToString(" ") { textOf(it) }
+    }
+    private fun words(tag: String): String { val n = all(tag).first(); return rule.runOnIdle { textOf(n) } }
     private fun state(id: String) = io.github.karlagathon.signumpdf.ui.workspace.WsStateRegistry.find(id)!!
     private fun show(content: @androidx.compose.runtime.Composable () -> Unit) { ui { App.activity!!.setContent { SignumTheme { content() } } }; Thread.sleep(800); rule.waitForIdle() }
 

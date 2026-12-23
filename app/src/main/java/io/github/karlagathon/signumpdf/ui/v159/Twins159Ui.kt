@@ -67,7 +67,7 @@ internal fun Twins159Screen(groups: List<List<DevFile>>, onTrash: (List<String>)
         Row(m.clip(s).background(if (off) Color(0xFF151518) else Color(0xFF211D15)).border(if (off) 1.dp else 1.5.dp, if (off) Color(0xFF34343A) else Champagne.Soft, s)
             .clickable(role = Role.Checkbox) { if (off) gone = gone - f.path else if (g.count { it.path !in gone } > 1) gone = gone + f.path else App.toast(one) }
             .semantics { toggleableState = if (off) ToggleableState.On else ToggleableState.Off }.padding(horizontal = 12.dp, vertical = 9.dp).testTag("twin159"), verticalAlignment = Alignment.CenterVertically) {
-            val b by produceState<android.graphics.Bitmap?>(null, f.path) { value = withContext(Dispatchers.IO) { DeviceFiles.thumb(f.path, 160) } }
+            var b by remember(f.path) { mutableStateOf<android.graphics.Bitmap?>(null) }; LaunchedEffect(f.path) { b = withContext(Dispatchers.IO) { DeviceFiles.thumb(f.path, 160) } }
             Box(Modifier.size(44.dp, 58.dp).clip(RoundedCornerShape(6.dp)).background(Color.White)) { b?.takeIf { !it.isRecycled }?.let { Image(it.asImageBitmap(), null, Modifier.matchParentSize(), contentScale = ContentScale.Crop) } }
             Column(Modifier.weight(1f).padding(horizontal = 12.dp)) {
                 Text(f.name.removeSuffix(".pdf"), color = Color.White, fontSize = 17.sp, fontWeight = FontWeight.Medium, maxLines = 2, overflow = TextOverflow.Ellipsis)

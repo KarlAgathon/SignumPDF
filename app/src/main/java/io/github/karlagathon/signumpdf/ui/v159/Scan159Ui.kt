@@ -191,7 +191,7 @@ internal fun Place159(s: DocumentSession, fresh: Int, thumb: @Composable (Int) -
             items(n + fresh) { k ->
                 val gold = k in at until at + fresh; val i = if (k < at) k else k - fresh
                 if (gold) Leaf159(thumb(k - at), "+${k - at + 1}", true, Modifier.fillMaxWidth().testTag("place159_new_${k - at}"))
-                else { val b by produceState<Bitmap?>(null, i, s.renderer) { val g = s.geoms[i]; value = s.renderer?.render(i, 240, (240 * g.height / g.width.coerceAtLeast(1f)).toInt().coerceIn(40, 900)) }
+                else { var b by remember(i, s.renderer) { mutableStateOf<Bitmap?>(null) }; LaunchedEffect(i, s.renderer) { val g = s.geoms.getOrNull(i); if (g != null) b = s.renderer?.render(i, 240, (240 * g.height / g.width.coerceAtLeast(1f)).toInt().coerceIn(40, 900)) }
                     Leaf159(b, "${i + 1}", false, Modifier.fillMaxWidth().clickable(role = Role.Button) { at = i + 1; behind = true }.testTag("place159_$i")) }
             }
         }

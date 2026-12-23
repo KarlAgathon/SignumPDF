@@ -31,7 +31,7 @@ sealed interface Qr159 {
 
         private fun web(raw: String, url: String): Web {
             val after = url.substringAfter("://"); val end = after.indexOfFirst { it == '/' || it == '?' || it == '#' }.let { if (it < 0) after.length else it }
-            // "https://bank.de@evil.com": what stands before the @ is not where it leads
+            // "bank@evil" after the two slashes: what stands before the @ is not where it leads
             val host = after.substring(0, end).substringAfterLast('@').substringBefore(':')
             return Web(raw, url, host, after.substring(end))
         }

@@ -171,7 +171,7 @@ private fun Pages(r: PageRenderer, geoms: List<PageGeom>, state: LazyListState, 
         LazyColumn(Modifier.fillMaxSize(), state = state, contentPadding = PaddingValues(bottom = 190.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             itemsIndexed(geoms) { i, g ->
                 val k = w / g.width.coerceAtLeast(1f); val h = (g.height * k).roundToInt().coerceAtLeast(1)
-                val b by produceState<Bitmap?>(null, i, w) { value = r.render(i, w, h) }
+                var b by remember(i, w) { mutableStateOf<Bitmap?>(null) }; LaunchedEffect(i, w) { b = r.render(i, w, h) }
                 Box(Modifier.fillMaxWidth().height(with(d) { h.toDp() }).background(Color.White)) {
                     b?.takeIf { !it.isRecycled }?.let { Image(it.asImageBitmap(), null, Modifier.matchParentSize(), contentScale = ContentScale.FillBounds) }
                     Canvas(Modifier.matchParentSize()) { val s = 2.dp.toPx()
