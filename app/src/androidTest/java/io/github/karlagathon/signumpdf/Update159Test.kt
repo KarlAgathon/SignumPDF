@@ -329,7 +329,9 @@ class Update159Test {
                 fun where(): Offset { val (p, k) = spot(id, 0); return p + Offset((o.cx + 12f) * k, (o.cy + 10f) * k) }
                 for (t in 0 until 5) { if (where().y < v.height * .7f && where().y > v.height * .1f) break; finger(Offset(v.width * .5f, v.height * .6f), Offset(v.width * .5f, v.height * .35f)); Thread.sleep(900); rule.waitForIdle() }
                 finger(where(), hold = hold); try { rule.waitUntil(10_000) { state(id).selected == key && state(id).editing153 } } catch (e: Throwable) { raw("FAIL_pick"); throw AssertionError("$key hold=$hold land=$land: selected ${state(id).selected}, editing ${state(id).editing153}", e) }
-                Thread.sleep(700); shot("530_${key}_${hold}_${e(land)}"); wait("tool153_move"); tap("editing_done151"); Thread.sleep(700); rule.waitForIdle(); assertTrue("clean again", !state(id).editing153 && state(id).selected == null) }
+                Thread.sleep(700); shot("530_${key}_${hold}_${e(land)}"); wait("tool153_move")
+                val bar = box("edit_tools153"); val (p, k) = spot(id, 0); val top = p.y + (o.cy - o.h / 2) * k; val end = p.y + (o.cy + o.h / 2) * k; assertTrue("$key is below the bar: $bar $top $end", end <= bar.top || top >= bar.bottom)
+                ; tap("editing_done151"); Thread.sleep(700); rule.waitForIdle(); assertTrue("clean again", !state(id).editing153 && state(id).selected == null) }
         }
         ui { App.closeWorkspace(id) }
     }

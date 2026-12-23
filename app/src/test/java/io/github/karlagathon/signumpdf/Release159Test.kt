@@ -215,6 +215,12 @@ class Release159Test {
         assertTrue("turned", w(listOf(o.copy(rotation = 90f)), false)[3] >= 680f / 800); assertEquals(1f, w(emptyList(), true)[3], 0f); assertEquals(0f, w(listOf(o.copy(cx = 20f)), false)[0], 0f)
     }
 
+    /** the bar steps aside for what was chosen, and only then */
+    @Test fun barStepsAside() {
+        val d = io.github.karlagathon.signumpdf.ui.components.Place157::dodge
+        assertEquals(null, d(800, 190, 1040, 100, 300)); assertEquals(610, d(800, 190, 1040, 800, 960)); assertEquals(260, d(0, 190, 1040, 60, 260)); assertEquals("too large", null, d(800, 190, 1040, 100, 1000)); assertEquals("touches only", null, d(800, 190, 1040, 700, 800))
+    }
+
     /** Fast is never touched by it */
     @Test fun exactCutIsOnlyForCareful() {
         val c = main("ui/scan/CardCut159.kt"); assertTrue(c.contains("kind != ScanKind.CARD || !Prefs.carefulCard158")); assertTrue(main("ui/scan/ScanScreen.kt").contains("cardCut159(jpeg, kind, edges) ?: CropGeometry.expand(edges, 1.025f)"))

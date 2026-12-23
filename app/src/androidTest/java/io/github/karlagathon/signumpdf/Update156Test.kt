@@ -245,8 +245,9 @@ class Update156Test {
     private fun option0(id: String) {
         ui { App.go(Screen.SmartRead(id)) }; wait("sr_menu_handle"); option("edit"); rule.waitUntil(10_000) { App.top is Screen.Workspace }; Thread.sleep(2000); shot("110_editing")
         val o = origin()
-        // a tap on the heading of the page
-        val vh = App.activity!!.window.decorView.height.toFloat(); finger(Offset(w * .2f, vh * .593f)); repeat(6) { rule.mainClock.advanceTimeBy(300); Thread.sleep(250) }; shot("111_text_tapped")
+        // a tap on the heading of the page, wherever the page stands
+        val head = io.github.karlagathon.signumpdf.pdf.PdfEngine.scanPage(Sessions.get(id)!!.current.rev, 0).runs.first { it.text.contains("river gate") }.bounds
+        val (p0, k0) = rule.runOnUiThread { io.github.karlagathon.signumpdf.ui.workspace.WsStateRegistry.find(id)!!.pagePlacement[0]!! }; finger(p0 + Offset((head.left + 20f) * k0, (head.top + head.bottom) / 2 * k0)); repeat(6) { rule.mainClock.advanceTimeBy(300); Thread.sleep(250) }; shot("111_text_tapped")
         if (has("text_bar156")) { textBar(id); return }
         for (t in rule.onAllNodes(androidx.compose.ui.test.hasClickAction(), useUnmergedTree = true).fetchSemanticsNodes().mapNotNull { n -> n.config.getOrNull(androidx.compose.ui.semantics.SemanticsProperties.TestTag) }.also { android.util.Log.i("S154", "tags $it") }.filter { it.endsWith("colour") }) if (has(t)) { tap(t); Thread.sleep(800); rule.waitForIdle(); shot("111b_$t"); if (has("text_bar156")) { textBar(id); return } }
         raw("FAIL_no_bar"); org.junit.Assert.fail("no text bar"); android.util.Log.i("S154", "no text bar, tags: " + listOf("ctx_colour153", "ctx_font153").filter { has(it) } + " origin $o")

@@ -13,6 +13,8 @@ SIGNUM PDF 1.5.9 • build 146
 - [NEW] While editing the document keeps the whole screen: no strip above and no row below any more. The same bar offers what can be done with the chosen thing, with Undo in front and Done at the end.
 - [FIXED] A signature, stamp, text or shape can be chosen again at any time with one touch, also after Done: move, resize, turn, remove.
 - [NEW] A signature that is already part of a saved PDF gets the same gold frame: it goes along with the finger, can be turned and resized.
+- [NEW] The bar never lies on the chosen thing: it steps aside and comes back afterwards.
+- [FIXED] Lying down, a signature placed below the text was cut off together with the white edges.
 - [FIXED] Moving a part of a line leaves the rest of the line exactly where it was.
 - [CHANGED] The menu "Here on the page" is gone. Paste stands in Insert.
 - [CHANGED] The magnifier stands in the bar for chosen text too and opens right at the chosen words.

@@ -289,6 +289,7 @@ internal fun BoxScope.EditOne159(st: WsState, actions: DocActions, h: BarHooks) 
     val again = BarItem157("redo", Icons.AutoMirrored.Outlined.Redo, redo, long = { if (s.redoSteps().isNotEmpty()) st.dialog = Dlg.History(redo = true) }) { scope.launch { st.selected = null; s.redo() } }
     val all = if (s.canRedo && row?.back == null) items.toMutableList().apply { add(minOf(size, 4), again) } else items
     val done = BarItem157("done", Icons.Outlined.Check, stringResource(R.string.done), on = true) { d.leave() }
+    KeepClear159(st, st.oneBar159)
     // out of the way while something is being moved over the page
     Box(Modifier.matchParentSize().graphicsLayer { alpha = if (st.live != null || st.selDragging) .12f else 1f }) {
         FloatBar157(st.oneBar159, "edit_tools153", Icons153.Pen, { all }, { d.leave() }, closeTag = "editing_done151", itemTag = { "tool153_$it" }, long = true, rowKey = row?.key ?: "none", end = done,
@@ -297,6 +298,26 @@ internal fun BoxScope.EditOne159(st: WsState, actions: DocActions, h: BarHooks) 
                 else Entry157(BarItem157("undo", Icons.AutoMirrored.Outlined.Undo, undo, long = { if (s.undoSteps().isNotEmpty()) st.dialog = Dlg.History(redo = false) }, dim = !s.canUndo || st.placingText) { scope.launch { st.selected = null; s.undo() } }, "edit_undo153", Modifier.width(56.dp).align(Alignment.Top), 1)
                 Line157() })
     }
+}
+
+/** the bar never lies on what was chosen: it steps just above it (or below), and back when it is no longer in the way */
+@Composable
+internal fun KeepClear159(st: WsState, bar: io.github.karlagathon.signumpdf.ui.components.BarSpot157) {
+    val density = androidx.compose.ui.platform.LocalDensity.current
+    val moving = st.live != null || st.selDragging
+    val sel = if (moving) null else st.selectedOverlay(); val native = if (moving) null else st.nativeSel; val text = if (moving) null else st.textSel
+    LaunchedEffect(moving, sel, native, text) {
+        if (moving) return@LaunchedEffect
+        fun edges(page: Int, top: Float, bottom: Float, over: Float, under: Float): Pair<Float, Float>? = st.pagePlacement[page]?.let { (o, k) -> with(density) { o.y + top * k - over.dp.toPx() to o.y + bottom * k + under.dp.toPx() } }
+        bar.clear159 = when {
+            // with its handles: turning stands above it
+            sel != null -> { val r = Math.toRadians(sel.rotation.toDouble()); val h = ((kotlin.math.abs(kotlin.math.sin(r)) * sel.w + kotlin.math.abs(kotlin.math.cos(r)) * sel.h) / 2).toFloat(); edges(sel.page, sel.cy - h, sel.cy + h, 46f, 20f) }
+            native != null -> edges(native.page, native.bounds.top, native.bounds.bottom, 46f, 20f)
+            text != null -> st.scans[st.scanKey(text.page)]?.let { sc -> selectionLines(sc, text.norm()) }?.takeIf { it.isNotEmpty() }?.let { l -> edges(text.page, l.minOf { it.top }, l.maxOf { it.bottom }, 6f, 28f) }
+            else -> null
+        }
+    }
+    androidx.compose.runtime.DisposableEffect(bar) { onDispose { bar.clear159 = null } }
 }
 
 /** the few rows that are neither (typing, placing, drawing): on the page too, never beside it */

@@ -144,6 +144,7 @@ internal fun BoxScope.MarkLayer154(st: WsState, actions: DocActions) {
     val may = s.info?.canAnnotate == true
     val extras = if (ts == null) emptyList() else textExtras159(st, actions, ts)
     val tune = stringResource(R.string.d159_bar_tune)
+    KeepClear159(st, st.markBar154)
     MarkBar154(st.markBar154, st.markTool154, extras, { st.marking154 = false; st.markTool154 = null; st.textSel = null }, long = true, arrange = { all ->
         pick159("text159", One159.TEXT, all) { it.key } + io.github.karlagathon.signumpdf.ui.components.BarItem157("x_tune", Icons.Outlined.Tune, tune) { st.editBar159 = 0 } }) { t ->
         when {

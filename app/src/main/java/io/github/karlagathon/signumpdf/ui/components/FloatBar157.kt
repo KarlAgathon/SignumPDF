@@ -64,7 +64,9 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.input.pointer.positionChange
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.layout.positionInWindow
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
@@ -100,6 +102,13 @@ internal object Place157 {
     fun lift(top: Float, height: Float): Float = if (top > 72f && top - height < 150f) top + 16f else 80f
     /** the width in dp that a label needs in one line: every entry has one line, so the bar never changes its height */
     fun word(label: String): Float = (label.length * 6.2f + 6f).coerceAtMost(140f)
+    /** where the bar goes when the chosen thing ([top]..[bottom]) lies below it: just above it, else just below; null = it stays */
+    fun dodge(y: Int, h: Int, area: Int, top: Int, bottom: Int): Int? = when {
+        y + h <= top || y >= bottom -> null
+        top - h >= 0 && top <= area -> top - h
+        bottom >= 0 && bottom + h <= area -> bottom
+        else -> null
+    }
     fun share(px: Float, room: Int): Float = if (room <= 0) .5f else (px / room).coerceIn(0f, 1f)
 }
 
@@ -114,10 +123,17 @@ open class BarSpot157(val key: String) {
     private var fx by mutableFloatStateOf(.5f)
     private var fy by mutableFloatStateOf(.7f)
     private var flat: Boolean? = null
+    /** 1.5.9: upper and lower edge in the window of what was chosen; the bar steps aside for it and comes back afterwards */
+    var clear159 by mutableStateOf<Pair<Float, Float>?>(null)
+    private var aside by mutableStateOf<Int?>(null)
+    internal fun step159(aw: Int, ah: Int, w: Int, h: Int, freeW: Int, freeH: Int, keys: Int, areaTop: Float) {
+        val c = clear159; aside = null
+        aside = if (c == null || h == 0 || ah == 0) null else Place157.dodge(place(aw, ah, w, h, freeW, freeH, keys).y, h, ah, (c.first - areaTop).roundToInt(), (c.second - areaTop).roundToInt())
+    }
     internal fun turned(lying: Boolean) { if (flat != lying) { flat = lying; fx = Prefs.barX157(key, lying); fy = Prefs.barY157(key, lying) } }
-    internal fun place(aw: Int, ah: Int, w: Int, h: Int, freeW: Int, freeH: Int, keys: Int) = Place157.at(fx, fy, aw, ah, w, h, freeW, freeH, keys)
+    internal fun place(aw: Int, ah: Int, w: Int, h: Int, freeW: Int, freeH: Int, keys: Int) = Place157.at(fx, fy, aw, ah, w, h, freeW, freeH, keys).let { p -> aside?.takeIf { keys == 0 }?.let { IntOffset(p.x, it) } ?: p }
     internal fun drag(dx: Float, dy: Float, now: IntOffset, aw: Int, ah: Int, w: Int, h: Int) {
-        fx = Place157.share(now.x + dx, aw - w); fy = Place157.share(now.y + dy, ah - h) }
+        fx = Place157.share(now.x + dx, aw - w); fy = Place157.share(now.y + dy, ah - h); aside = null }
     internal fun dragTab(dy: Float, y: Int, ah: Int, h: Int) { fy = Place157.share(y + dy, ah - h) }
     internal fun keep() { flat?.let { Prefs.putBar157(key, it, fx, fy) } }
     /** the place is read again: another bar of the same place was moved meanwhile */
@@ -143,12 +159,13 @@ fun BoxScope.FloatBar157(bar: BarSpot157, tag: String, tab: ImageVector, items: 
                          end: BarItem157? = null) {
     var areaH by remember { mutableIntStateOf(0) }; var areaW by remember { mutableIntStateOf(0) }
     var ownH by remember { mutableIntStateOf(0) }; var ownW by remember { mutableIntStateOf(0) }
+    var areaTop by remember { mutableFloatStateOf(0f) }
     val density = LocalDensity.current
     val lying = areaW > areaH
     LaunchedEffect(lying, areaW > 0) { if (areaW > 0) bar.turned(lying) }
     val freeH = with(density) { 91.dp.roundToPx() }; val freeW = with(density) { 78.dp.roundToPx() }
     val keys = WindowInsets.ime.getBottom(density)
-    Box(Modifier.matchParentSize().windowInsetsPadding(WindowInsets.displayCutout.only(WindowInsetsSides.Horizontal)).padding(vertical = 8.dp).onSizeChanged { areaH = it.height; areaW = it.width }) {
+    Box(Modifier.matchParentSize().windowInsetsPadding(WindowInsets.displayCutout.only(WindowInsetsSides.Horizontal)).padding(vertical = 8.dp).onSizeChanged { areaH = it.height; areaW = it.width }.onGloballyPositioned { areaTop = it.positionInWindow().y }) {
         if (areaW == 0) return@Box
         fun at(w: Int, h: Int) = bar.place(areaW, areaH, w, h, if (long && bar.side == 0) 0 else freeW, freeH, keys)
         if (bar.side != 0) {
@@ -165,6 +182,7 @@ fun BoxScope.FloatBar157(bar: BarSpot157, tag: String, tab: ImageVector, items: 
                 Icon(tab, null, tint = Champagne.Soft, modifier = Modifier.size(26.dp)) }
             return@Box
         }
+        LaunchedEffect(bar, bar.clear159, ownH, areaH, areaW, keys) { bar.step159(areaW, areaH, ownW, ownH, if (long) 0 else freeW, freeH, keys, areaTop) }
         // a short message stands above an open bar, never on it
         LaunchedEffect(bar, long, keys, density) {
             androidx.compose.runtime.snapshotFlow { if (ownH == 0) 80f else with(density) { Place157.lift((areaH - at(ownW, ownH).y).toDp().value, ownH.toDp().value) } }
