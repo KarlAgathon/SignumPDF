@@ -142,11 +142,11 @@ internal fun MkTile(icon: ImageVector?, label: String, active: Boolean = false, 
     // 1.5.9 (owner 23.12.2026: "svugdje isti dizajn"): a gold picture and one word on the dark bar, the chosen one in a gold frame
     val tint = when { !enabled -> Color(0xFF6A6A6F); danger -> MkRed; else -> MkGoldLight }
     val shape = RoundedCornerShape(14.dp)
-    Column(Modifier.widthIn(min = 64.dp).heightIn(min = 62.dp).clip(shape)
+    Column(Modifier.widthIn(min = 58.dp).heightIn(min = 62.dp).clip(shape)
         .then(if (active) Modifier.background(io.github.karlagathon.signumpdf.ui.theme.Champagne.Chosen).border(1.dp, MkGoldLight, shape) else Modifier).clickable(enabled = enabled, role = Role.Button,
             onClick = { SelectAll147.collapse(); onClick() })
         .semantics { selected = active; contentDescription = label }.then(if (tag != null) Modifier.testTag(tag) else Modifier)
-        .padding(horizontal = 5.dp, vertical = 6.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+        .padding(horizontal = 3.dp, vertical = 6.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         Box(Modifier.height(28.dp), contentAlignment = Alignment.Center) {
             when {
                 swatch != null -> Box(Modifier.size(25.dp).clip(CircleShape).background(Color(swatch)).border(1.5.dp, MkGoldLight, CircleShape))

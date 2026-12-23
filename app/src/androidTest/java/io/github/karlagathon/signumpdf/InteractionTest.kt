@@ -125,7 +125,7 @@ class InteractionTest {
         waitMenu()
         shot("30_selection_menu")
         val before = s.current.rev.name
-        rule.onNodeWithTag("palette_highlight").performClick()
+        rule.onNodeWithTag("palette_highlight").performScrollTo().performClick()
         waitRev(id, before)
         rule.waitUntil(20_000) { s.renderer?.file == s.current.rev }
         // what the user sees: highlight-yellow pixels in a real screenshot of the app
@@ -162,7 +162,7 @@ class InteractionTest {
         waitMenu()
         val s = Sessions.get(id)!!
         val before = s.current.rev.name
-        rule.onNodeWithTag("palette_underline").performClick()
+        rule.onNodeWithTag("palette_underline").performScrollTo().performClick()
         waitRev(id, before)
         PdfEngine.withDoc(s.current.rev) { d -> assertEquals("Underline", d.getPage(0).annotations.single().subtype) }
         ui { Sessions.close(id); App.home() }

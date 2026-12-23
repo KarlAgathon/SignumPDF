@@ -93,6 +93,8 @@ internal object Place157 {
     fun push(sum: Float, x: Float, room: Int): Float = if (x < 0f) minOf(sum, 0f) + x else if (x > room) maxOf(sum, 0f) + (x - room) else 0f
     /** how many entries of a long row are seen: always a half one at the end */
     fun seen(width: Float): Float = ((width / 62f).toInt().coerceAtLeast(3)) - .5f
+    /** the width in dp that the longest word of a label needs in the normal size of the bar */
+    fun word(label: String): Float = ((label.split(' ', '\u00A0').maxOfOrNull { it.length } ?: 0) * 6.2f + 4f).coerceAtMost(130f)
     fun share(px: Float, room: Int): Float = if (room <= 0) .5f else (px / room).coerceIn(0f, 1f)
 }
 
@@ -141,7 +143,7 @@ fun BoxScope.FloatBar157(bar: BarSpot157, tag: String, tab: ImageVector, items: 
     val keys = WindowInsets.ime.getBottom(density)
     Box(Modifier.matchParentSize().windowInsetsPadding(WindowInsets.displayCutout.only(WindowInsetsSides.Horizontal)).padding(vertical = 8.dp).onSizeChanged { areaH = it.height; areaW = it.width }) {
         if (areaW == 0) return@Box
-        fun at(w: Int, h: Int) = bar.place(areaW, areaH, w, h, freeW, freeH, keys)
+        fun at(w: Int, h: Int) = bar.place(areaW, areaH, w, h, if (long && bar.side == 0) 0 else freeW, freeH, keys)
         if (bar.side != 0) {
             val left = bar.side < 0; val r = 22.dp
             val shape = if (left) RoundedCornerShape(topEnd = r, bottomEnd = r) else RoundedCornerShape(topStart = r, bottomStart = r)
@@ -232,12 +234,14 @@ private fun RowScope.LongRow159(rowTag: String, list: List<BarItem157>, rowKey: 
         Entry157(BarItem157("close", Icons.Outlined.Close, stringResource(R.string.close), run = onClose), closeTag, Modifier.width(56.dp).align(Alignment.Top))
     }
     @Composable fun RowScope.entries(all: List<BarItem157>) = BoxWithConstraints(Modifier.weight(1f)) {
-        val fits = this.maxWidth.value / all.size.coerceAtLeast(1) >= 58f
+        // a long word (Unterstreichen, 23/December/2026) gets a wider place instead of tiny letters
+        val big = LocalDensity.current.fontScale.coerceIn(1f, 1.5f); val each = this.maxWidth.value / all.size.coerceAtLeast(1)
+        val fits = each >= maxOf(58f, all.maxOfOrNull { Place157.word(it.label) * big } ?: 0f)
         val w = if (fits) this.maxWidth / all.size.coerceAtLeast(1) else this.maxWidth / Place157.seen(this.maxWidth.value)
         SideEffect { onScrolls(!fits) }
         androidx.compose.runtime.key(rowKey) {
             val row = rememberLazyListState()
-            LazyRow(Modifier.testTag(rowTag), state = row, flingBehavior = rememberSnapFlingBehavior(row), userScrollEnabled = !fits) { items(all.size, key = { all[it].key }) { i -> val e = all[i]; Entry157(e, itemTag(e.key), Modifier.width(w)) } }
+            LazyRow(Modifier.testTag(rowTag), state = row, flingBehavior = rememberSnapFlingBehavior(row), userScrollEnabled = !fits) { items(all.size, key = { all[it].key }) { i -> val e = all[i]; Entry157(e, itemTag(e.key), Modifier.width(maxOf(w, (Place157.word(e.label) * big).dp))) } }
             if (row.canScrollForward) More159(true, Modifier.align(Alignment.CenterEnd))
             if (row.canScrollBackward) More159(false, Modifier.align(Alignment.CenterStart))
         }

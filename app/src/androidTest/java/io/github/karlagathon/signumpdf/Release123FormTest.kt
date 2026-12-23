@@ -207,7 +207,7 @@ class Release123FormTest {
         // 1.3.7 beta: the precision pad moved into the floating palette's "More" group
         rule.waitUntil(10_000) { rule.onAllNodesWithTag("palette_more").fetchSemanticsNodes().isNotEmpty() ||
             rule.onAllNodesWithTag("precision_toggle").fetchSemanticsNodes().isNotEmpty() }
-        if (rule.onAllNodesWithTag("precision_toggle").fetchSemanticsNodes().isEmpty()) rule.onNodeWithTag("palette_more").performClick()
+        if (rule.onAllNodesWithTag("precision_toggle").fetchSemanticsNodes().isEmpty()) rule.onNodeWithTag("palette_more").performScrollTo().performClick()
         rule.waitUntil(10_000) { rule.onAllNodesWithTag("precision_toggle").fetchSemanticsNodes().isNotEmpty() }
         rule.onNodeWithTag("precision_toggle").performScrollTo().performClick()
         runCatching { rule.waitUntil(10_000) { rule.onAllNodesWithTag("move_pad").fetchSemanticsNodes().isNotEmpty() } }.onFailure { shot("FAIL_pad"); throw it }

@@ -131,3 +131,12 @@ internal fun BoxScope.Taken158(picture: Bitmap?, shown: Boolean) {
             .graphicsLayer { scaleX = grow.value; scaleY = grow.value }.clip(shape).background(Color.White).border(3.dp, Gold150, shape), contentScale = ContentScale.Fit)
     }
 }
+
+/**
+ * 1.5.9 (owner 23.12.2026): the card shown for a moment after the front was taken. It was drawn 260 pixels wide, made for
+ * the small picture beside "turn it over", and looked blurred on the whole screen although the scan itself was sharp.
+ * Now it is the finished side as it stands on the sheet. Fast shows only the small picture, so it stays quick.
+ */
+internal fun takenPicture158(page: ScanPage): Bitmap? = runCatching {
+    (if (io.github.karlagathon.signumpdf.data.Prefs.carefulCard158) renderCardSide(page, 3000) else renderScanPage(page, 260, composeCard = false))?.bitmap?.apply { setHasMipMap(true) }
+}.getOrNull()

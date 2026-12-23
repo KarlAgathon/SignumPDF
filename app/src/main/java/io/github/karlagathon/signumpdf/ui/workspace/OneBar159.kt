@@ -257,7 +257,7 @@ internal fun BoxScope.OneBar159(st: WsState, actions: DocActions) {
     }
     val order = when (row) { "doc" -> 3; "insert" -> 1; else -> -1 }
     val all = if (order < 0) entries else entries + BarItem157("tune", Icons.Outlined.Tune, tune) { st.editBar159 = order }
-    FloatBar157(st.oneBar159, "one159", Icons.Outlined.MoreHoriz, { all }, { st.one159 = null }, long = true, rowKey = row,
+    FloatBar157(st.oneBar159, "one159", Icons.Outlined.MoreHoriz, { all }, { st.one159 = null }, long = true, rowKey = row to Prefs.barRevision145,
         lead = if (row == "doc") null else { _ ->
             Entry157(BarItem157("back", Icons.AutoMirrored.Outlined.ArrowBack, back) { st.one159 = One159.back(row) }, "one159_back", Modifier.width(56.dp).align(Alignment.Top)); Line157() })
 }

@@ -138,7 +138,7 @@ class Update159Test {
     }
 
     @Test fun b_magnifier() {
-        val id = open("Lease", "Die Haltung von Kleintieren ist erlaubt. ".repeat(24) + "\n\n" + letter); one("lens"); wait("lens159")
+        val id = open("Lease", "Die Haltung von Kleintieren ist erlaubt. ".repeat(24) + "\n\n" + letter); spots(id); one("lens"); wait("lens159")
         val v = App.activity!!.window.decorView; val (o, s) = rule.runOnUiThread { state(id).pagePlacement[0]!! }; val b = spots(id).first { it.found.kind == Touch159.Kind.DATE }.boxes.first()
         val at = o + Offset(b.left * s, (b.top + b.bottom) / 2 * s); finger(Offset(v.width * .2f, at.y), at); Thread.sleep(900); shot("410_lens_$name"); whole("lens159_page")
         assertTrue("the lens is as wide as the screen", box("lens159_page").width > v.width * .9f); assertTrue("the finger stays free", box("lens159_page").bottom < at.y)
@@ -262,8 +262,8 @@ class Update159Test {
     }
 
     private fun choose(id: String, page: Int, word: String): TextSel159 {
-        val rev = io.github.karlagathon.signumpdf.data.Sessions.get(id)!!.current.rev; val sc = PdfEngine.scanPage(rev, page); val all = sc.chars.joinToString("") { it.text }; val from = all.indexOf(word); assertTrue("$word in $all", from >= 0)
-        val sel = TextSel159(page, from, from + word.length - 1); ui { state(id).scans[state(id).scanKey(page)] = sc; state(id).textSel = sel }; wait("mark_bar154"); return sel
+        val rev = io.github.karlagathon.signumpdf.data.Sessions.get(id)!!.current.rev; val sc = PdfEngine.scanPage(rev, page); val all = sc.chars.joinToString("") { it.text }; val w = if (word in all) word else word.replace(" ", ""); val from = all.indexOf(w); assertTrue("$word in $all", from >= 0)
+        val sel = TextSel159(page, from, from + w.length - 1); ui { state(id).scans[state(id).scanKey(page)] = sc; state(id).textSel = sel }; wait("mark_bar154"); return sel
     }
     private fun entry(row: String, key: String) { wait("${row}_row"); rule.onNodeWithTag("${row}_row", useUnmergedTree = true).performScrollToKey(key); rule.waitForIdle() }
     private fun spot(id: String, page: Int) = rule.runOnUiThread { state(id).pagePlacement[page]!! }
@@ -275,7 +275,7 @@ class Update159Test {
             turn(land); Thread.sleep(2000); val v = App.activity!!.window.decorView
             repeat(4) { finger(Offset(v.width * .5f, v.height * .8f), Offset(v.width * .5f, v.height * .25f)) }; Thread.sleep(1500); rule.waitForIdle()
             val page = rule.runOnUiThread { state(id).pagePlacement.entries.filter { (_, o) -> o.first.y < v.height * .4f }.maxOf { it.key } }
-            val word = PdfEngine.scanPage(io.github.karlagathon.signumpdf.data.Sessions.get(id)!!.current.rev, page).chars.joinToString("") { it.text }.let { a -> Regex("line [0-9]+").find(a)!!.value }
+            val word = PdfEngine.scanPage(io.github.karlagathon.signumpdf.data.Sessions.get(id)!!.current.rev, page).chars.joinToString("") { it.text }.let { a -> Regex("line ?[0-9]+").find(a)!!.value }
             choose(id, page, word); val before = spot(id, page); shot("505_before_${e(land)}")
             val rev = io.github.karlagathon.signumpdf.data.Sessions.get(id)!!.current.rev
             entry("mark_bar154", "STRIKE"); tap("mark_STRIKE"); val worst = floatArrayOf(0f); val end = android.os.SystemClock.uptimeMillis() + 6000

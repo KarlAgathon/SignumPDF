@@ -603,7 +603,7 @@ private fun renderScanPage0(page: ScanPage, maxSide: Int, composeCard: Boolean):
 }
 
 /** a card side, full resolution, landscape (a portrait crop is turned like on the A4 preview) */
-private fun renderCardSide(side: ScanPage, maxSide: Int): ScanRender? {
+internal fun renderCardSide(side: ScanPage, maxSide: Int): ScanRender? {
     val result = renderScanPage(side, maxSide, composeCard = false) ?: return null
     val bitmap = result.bitmap
     val turned = if (side.rotation == 0 && bitmap.height > bitmap.width) {
@@ -615,15 +615,6 @@ private fun renderCardSide(side: ScanPage, maxSide: Int): ScanRender? {
     } else result
     return result.copy(bitmap = finishCard(turned.bitmap), binary = turned.binary)
 }
-
-/**
- * 1.5.9 (owner 23.12.2026): the card shown for a moment after the front was taken. It was drawn 260 pixels wide, made for
- * the small picture beside "turn it over", and looked blurred on the whole screen although the scan itself was sharp.
- * Now it is the finished side as it stands on the sheet. Fast shows only the small picture, so it stays quick.
- */
-internal fun takenPicture158(page: ScanPage): Bitmap? = runCatching {
-    (if (io.github.karlagathon.signumpdf.data.Prefs.carefulCard158) renderCardSide(page, 3000) else renderScanPage(page, 260, composeCard = false))?.bitmap?.apply { setHasMipMap(true) }
-}.getOrNull()
 
 /**
  * beta.16 (owner test 14.12.2026, driving licence on a black laptop): a thin black strip stayed on one side of the
