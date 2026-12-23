@@ -8,7 +8,7 @@ stage() {
   local name="$1" digest="$2" url="$3" temp
   temp=$(mktemp "$assets_dir/models/.download.XXXXXX")
   if curl --proto '=https' --proto-redir '=https' --fail --location --silent --show-error \
-      --connect-timeout 15 --max-time 120 --retry 2 "$url" > "$temp" &&
+      --connect-timeout 15 --max-time 180 --retry 7 --retry-all-errors --retry-delay 12 "$url" > "$temp" &&
      printf '%s  %s\n' "$digest" "$temp" | sha256sum -c -; then
     mv -f "$temp" "$assets_dir/models/$name"
   else

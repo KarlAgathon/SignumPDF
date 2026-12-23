@@ -163,7 +163,7 @@
     <string name="go_to_page">Към страница</string>
     <string name="gray_contrast">Сиво + контраст</string>
     <string name="height">Височина</string>
-    <string name="highlight">Маркиране</string>
+    <string name="highlight">Маркирай</string>
     <string name="history_off">Скорошните документи не се записват (Настройки › Поверителност).</string>
     <string name="hits_n">Съвпадения: %1$d</string>
     <string name="image">Изображение</string>
@@ -371,7 +371,7 @@
     <string name="split_each">Един файл на страница</string>
     <string name="splitting">Разделяне…</string>
     <string name="start">Старт</string>
-    <string name="strikeout">Зачертаване</string>
+    <string name="strikeout">Зачеркни</string>
     <string name="stroke_width">Дебелина на линията: %1$.1f pt</string>
     <string name="t_convert">Преобразуване</string>
     <string name="t_create">Създаване</string>
@@ -400,7 +400,7 @@
     <string name="tool_images_pdf">Изображения → PDF</string>
     <string name="tts_missing_voice">Няма инсталиран глас за този език. Отварят се настройките за глас.</string>
     <string name="tts_unavailable">Синтезът на говор не е наличен на това устройство.</string>
-    <string name="underline">Подчертаване</string>
+    <string name="underline">Подчертай</string>
     <string name="undo">Отмяна</string>
     <string name="undo_available">Можете да отмените това, докато документът не бъде затворен.</string>
     <string name="units_points">Стойности в пунктове (1 pt = 1/72 инча), измерени от горния ляв ъгъл на страницата.</string>
