@@ -70,7 +70,9 @@ for locale in LOCALES:
             x,y = content(a),content(b)
             if x and not y:
                 errors.append(f"{locale}: empty translation {key[1]}")
-            if signature(x) != signature(y):
+            # Arabic says "two pages" in one word, without the number
+            dual = key[0] == "plurals" and b.get("quantity") == "two" and not signature(y)
+            if signature(x) != signature(y) and not dual:
                 errors.append(f"{locale}: format placeholder mismatch {key[1]}")
             if CORRUPTION.search(y) or ("\ufffd" in y and "\ufffd" not in x):
                 errors.append(f"{locale}: corrupted translation {key[1]}")

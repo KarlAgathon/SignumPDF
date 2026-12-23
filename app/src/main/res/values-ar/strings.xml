@@ -2327,7 +2327,7 @@
     <plurals name="p159_pages">
         <item quantity="zero">%1$d صفحة</item>
         <item quantity="one">%1$d صفحة</item>
-        <item quantity="two">%1$d صفحة</item>
+        <item quantity="two">صفحتان</item>
         <item quantity="few">%1$d صفحات</item>
         <item quantity="many">%1$d صفحة</item>
         <item quantity="other">%1$d صفحة</item>

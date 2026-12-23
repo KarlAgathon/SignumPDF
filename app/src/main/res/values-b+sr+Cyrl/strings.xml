@@ -463,8 +463,8 @@
     <string name="comment_hint">Изабрани текст је истакнут и ваш коментар је прикачен на њега (видљиво у сваком PDF програму).</string>
     <string name="arrow">стрелица</string>
     <string name="triangle">троугао</string>
-    <string name="smaller">мањи</string>
-    <string name="larger">већи</string>
+    <string name="smaller">Мање</string>
+    <string name="larger">Веће</string>
     <string name="copied_chars">Копирани (%1$d знакови)</string>
     <string name="pen_pen">Оловка</string>
     <string name="pen_marker">Маркер</string>

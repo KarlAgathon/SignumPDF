@@ -190,7 +190,7 @@ internal fun Place159(s: DocumentSession, fresh: Int, thumb: @Composable (Int) -
         LazyVerticalGrid(GridCells.Fixed(if (fit.low) 5 else if (fit.tablet) (if (fit.lying) 7 else 5) else 3), m.testTag("place159_grid"), state = state, contentPadding = PaddingValues(18.dp), horizontalArrangement = Arrangement.spacedBy(14.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
             items(n + fresh) { k ->
                 val gold = k in at until at + fresh; val i = if (k < at) k else k - fresh
-                if (gold) Leaf159(thumb(k - at), "+${k - at + 1}", true, Modifier.fillMaxWidth().testTag("place159_new_${k - at}"))
+                if (gold) Leaf159(thumb(k - at), "\u200E+${k - at + 1}", true, Modifier.fillMaxWidth().testTag("place159_new_${k - at}"))
                 else { var b by remember(i, s.renderer) { mutableStateOf<Bitmap?>(null) }; LaunchedEffect(i, s.renderer) { val g = s.geoms.getOrNull(i); if (g != null) b = s.renderer?.render(i, 240, (240 * g.height / g.width.coerceAtLeast(1f)).toInt().coerceIn(40, 900)) }
                     Leaf159(b, "${i + 1}", false, Modifier.fillMaxWidth().clickable(role = Role.Button) { at = i + 1; behind = true }.testTag("place159_$i")) }
             }

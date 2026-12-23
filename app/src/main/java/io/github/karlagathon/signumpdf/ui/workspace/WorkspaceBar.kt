@@ -204,7 +204,7 @@ internal fun WorkspaceBottomBar(st: WsState, actions: DocActions, listState: Laz
                     }
                     val fs = st.formSel
                     if (fs != null) {
-                        ToolButton(Icons.Outlined.Tune, stringResource(R.string.properties), { st.dialog = Dlg.FieldProps(fs) }, modifier = Modifier.testTag("form_props"))
+                        ToolButton(Icons.Outlined.Tune, stringResource(R.string.properties), { st.dialog = Dlg.FieldProps(st.formSel ?: fs) }, modifier = Modifier.testTag("form_props"))
                         ToolButton(Icons.Outlined.FilterNone, stringResource(R.string.duplicate), {
                             h.formOp(R.string.history_field_added, { name ->
                                 if (fs.kind == io.github.karlagathon.signumpdf.pdf.WidgetKind.RADIO) "${fs.field}#${fs.widgetCount}" else "$name#0"
@@ -215,7 +215,7 @@ internal fun WorkspaceBottomBar(st: WsState, actions: DocActions, listState: Laz
                             }
                         }, modifier = Modifier.testTag("form_duplicate"))
                         ToolButton(Icons.Outlined.OpenWith, stringResource(R.string.precision), { st.precisionOpen = !st.precisionOpen }, selected = st.precisionOpen)
-                        ToolButton(Icons.Outlined.Delete, stringResource(R.string.delete), { st.dialog = Dlg.FieldRemove(fs) }, modifier = Modifier.testTag("form_delete"))
+                        ToolButton(Icons.Outlined.Delete, stringResource(R.string.delete), { st.dialog = Dlg.FieldRemove(st.formSel ?: fs) }, modifier = Modifier.testTag("form_delete"))
                         ToolButton(Icons.Outlined.Close, stringResource(R.string.cancel), { st.formSel = null; st.formLive = null })
                         Text(stringResource(R.string.form_edit_selected_hint), color = c.muted, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(horizontal = 8.dp))
                     } else if (st.formAdd != null) {
