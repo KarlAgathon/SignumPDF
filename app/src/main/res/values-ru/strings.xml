@@ -2585,7 +2585,7 @@
     <string name="d158_new_low">Новая</string>
     <string name="d158_scanning">Сканирование</string>
     <string name="d159_lens">Лупа</string>
-    <string name="d159_sentence">Фраза</string>
+    <string name="d159_sentence">Текст</string>
     <string name="d159_paper">Цвет</string>
     <string name="d159_no_text">На этой странице нет текста. Показана сама страница, крупнее.</string>
     <string name="d159_touch">Касание номеров и дат</string>
@@ -2686,7 +2686,6 @@
     <string name="d160_no_preview">Без просмотра</string>
     <string name="d160_calm">Смотри спокойно</string>
     <string name="d160_calm_sub">Дальше, когда нажмёшь кнопку</string>
-    <string name="d160_touch">Коснись снимка, чтобы увеличить</string>
     <string name="d160_main_scanner">Основной сканер</string>
     <string name="d160_guide">Подсказки</string>
     <string name="d160_way_fast">Снимает сразу</string>
@@ -2706,4 +2705,8 @@
     <string name="d160_folder">Папка</string>
     <string name="d160_ask">Выбираю папку каждый раз</string>
     <string name="d160_chosen">Выбранная папка</string>
+    <string name="d160_in_back">Оборот через</string>
+    <string name="d160_in_next">Следующая страница через</string>
+    <string name="d160_in_done">Готово через</string>
+    <string name="d160_sentence_hint">Вся фраза крупными буквами</string>
 </resources>

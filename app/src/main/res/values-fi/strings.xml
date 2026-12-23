@@ -2579,7 +2579,7 @@
     <string name="d158_new_low">Uusi</string>
     <string name="d158_scanning">Skannaus</string>
     <string name="d159_lens">Suurennuslasi</string>
-    <string name="d159_sentence">Lause</string>
+    <string name="d159_sentence">Teksti</string>
     <string name="d159_paper">Väri</string>
     <string name="d159_no_text">Sivulla ei ole tekstiä. Näet itse sivun suurennettuna.</string>
     <string name="d159_touch">Kosketa numeroita ja päiviä</string>
@@ -2680,7 +2680,6 @@
     <string name="d160_no_preview">Ei katselua</string>
     <string name="d160_calm">Katso rauhassa</string>
     <string name="d160_calm_sub">Jatkuu, kun kosketat painiketta</string>
-    <string name="d160_touch">Suurenna kuva koskettamalla</string>
     <string name="d160_main_scanner">Pääskanneri</string>
     <string name="d160_guide">Opastus</string>
     <string name="d160_way_fast">Ottaa kuvan heti</string>
@@ -2700,4 +2699,8 @@
     <string name="d160_folder">Kansio</string>
     <string name="d160_ask">Valitsen kansion joka kerta</string>
     <string name="d160_chosen">Valitsemasi kansio</string>
+    <string name="d160_in_back">Takapuoli</string>
+    <string name="d160_in_next">Seuraava sivu</string>
+    <string name="d160_in_done">Valmis</string>
+    <string name="d160_sentence_hint">Koko lause isolla tekstillä</string>
 </resources>

@@ -1068,6 +1068,7 @@ fun ScanScreen() {
     }
 
     if (googlePrompt) {
+        Part160 {
         val title = when {
             googleBack != null -> R.string.scan_card_turn
             googleKind == ScanKind.PASSPORT -> R.string.scan_kind_passport
@@ -1094,6 +1095,7 @@ fun ScanScreen() {
                 googleKind == ScanKind.PASSPORT -> R.string.scan_passport_fit
                 else -> R.string.scan_card_fit
             }))
+        }
         }
     }
 
@@ -1125,6 +1127,7 @@ fun ScanScreen() {
         return
     }
     if (internalCamera) {
+        Part160 {
         var qualityDecision by remember { mutableStateOf<kotlinx.coroutines.CompletableDeferred<Boolean>?>(null) }
         var bookChoice by remember { mutableStateOf<kotlinx.coroutines.CompletableDeferred<String>?>(null) }
         var cropReview by remember {
@@ -1427,6 +1430,7 @@ fun ScanScreen() {
             onDone = { shot -> if (shot.next == Next160.TURN) Diagnostics.scanEvent(Diagnostics.ScanEvent.REAR_SKIPPED); backOf = null; internalCamera = false })
         Wanted159(f159)
         }
+        }
         return
     }
 
@@ -1598,6 +1602,7 @@ fun ScanScreen() {
         }
     }
     if (documentReady && pages.isNotEmpty()) {
+        Part160 {
         // beta.28: pages still being finished in the background are not saved half-done
         val idle = App.busy == null && !pendingSave && backgroundBusy == 0
         val filename = scanFileName(readyName, saveFormat)
@@ -1617,6 +1622,7 @@ fun ScanScreen() {
             stringResource(R.string.scan_discard_and_exit), { doneDialog = false; completeScan() },
             dismissLabel = stringResource(R.string.cancel)) {
             Hint(stringResource(R.string.scan_shared_copies_remain))
+        }
         }
         return
     }
@@ -1747,6 +1753,7 @@ fun ScanScreen() {
         return
     }
     if (fullPreview && page != null) {
+        Part160 {
         Column(Modifier.fillMaxSize().background(colors.background)
             .windowInsetsPadding(WindowInsets.safeDrawing).testTag("scan_full_preview")) {
             Box(Modifier.fillMaxWidth().weight(1f).clipToBounds(), contentAlignment = Alignment.Center) {
@@ -1764,9 +1771,12 @@ fun ScanScreen() {
                 Bigicon(Icons.AutoMirrored.Outlined.ArrowForward, stringResource(R.string.next), selected < pages.lastIndex) { index = selected + 1 }
             }
         }
+        }
         return
     }
 
+    // 1.6.0: this function became longer than Android accepts (VerifyError); its large pieces are functions of their own now
+    Part160 {
     if (!isCard && addTo == null && page != null) {
         val idle = !capturing && App.busy == null && !pendingSave && imageExport == null && backgroundBusy == 0
         fun targets149(): Set<Int> = Scope149.targets(scope149, selected, picked149, pages.size)
@@ -1953,6 +1963,8 @@ fun ScanScreen() {
             else ScanBottom149(idle, onShare = { share() }, onSave = { openSave153(null) }, onContinue = { capture(askMode = false) })
         }
     }
+    }
+    Part160 {
     if (googleError != null) SignumDialog(stringResource(R.string.t_scan), { googleError = null },
         stringResource(R.string.ok), {
             googleError = null
@@ -2251,6 +2263,7 @@ fun ScanScreen() {
             crop = false
         }, onCancel = { crop = false })
     }
+    }
 }
 
 internal fun writeScanPdf(snapshot: List<ScanPage>, output: File, layout: PdfTools.PageLayout) =
@@ -2283,6 +2296,10 @@ private fun writeScanPdf0(snapshot: List<ScanPage>, output: File, layout: PdfToo
         Triple(rendered.bitmap, rendered.binary, when (io.github.karlagathon.signumpdf.data.Prefs.scanQuality) { 0 -> 0.82f; 2 -> 0.99f; else -> 0.96f })
     }
 }
+
+/** a piece of a long screen as a function of its own */
+@Composable
+private fun Part160(content: @Composable () -> Unit) = content()
 
 /** page layout of the scanned PDF, as last chosen (1.2.4) */
 internal fun scanLayout(): PdfTools.PageLayout = PdfTools.PageLayout(

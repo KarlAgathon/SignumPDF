@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
@@ -33,6 +34,7 @@ import androidx.compose.material.icons.outlined.CheckCircle
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.Flip
 import androidx.compose.material.icons.outlined.PhotoCamera
+import androidx.compose.material.icons.outlined.ZoomIn
 import androidx.compose.material.icons.outlined.ZoomOut
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
@@ -68,6 +70,7 @@ import io.github.karlagathon.signumpdf.R
 import io.github.karlagathon.signumpdf.data.Prefs
 import io.github.karlagathon.signumpdf.ui.components.CameraRow153
 import io.github.karlagathon.signumpdf.ui.components.Round153
+import io.github.karlagathon.signumpdf.ui.theme.champagne
 
 /** what comes after this picture: the back of the card, nothing more, or another page */
 internal enum class Next160 { TURN, LAST, MORE }
@@ -135,7 +138,7 @@ internal fun AfterView160(shot: Shot160, picture: Bitmap?, onRetake: () -> Unit,
         BoxWithConstraints(m.clipToBounds().testTag("after160_view"), contentAlignment = Alignment.Center) {
             val b = picture ?: return@BoxWithConstraints
             val aw = constraints.maxWidth.toFloat(); val ah = constraints.maxHeight.toFloat(); val edge = with(density) { 14.dp.toPx() }
-            val k = minOf((aw - 2 * edge) / b.width, (ah - 2 * edge) / b.height).coerceAtLeast(.001f); val w = b.width * k; val h = b.height * k
+            val k = minOf((aw - 2 * edge) / b.width, (ah - 2 * edge - with(density) { 34.dp.toPx() }) / b.height).coerceAtLeast(.001f); val w = b.width * k; val h = b.height * k
             fun hold(p: Offset, z: Float): Offset { val x = ((w * z - aw) / 2).coerceAtLeast(0f); val y = ((h * z - ah) / 2).coerceAtLeast(0f); return Offset(p.x.coerceIn(-x, x), p.y.coerceIn(-y, y)) }
             Box(Modifier.fillMaxSize().pointerInput(shot, aw, ah) {
                 detectTransformGestures { centre, move, z, _ -> calm = true; val next = (zoom * z).coerceIn(1f, 8f); val c = centre - Offset(aw / 2, ah / 2)
@@ -147,17 +150,26 @@ internal fun AfterView160(shot: Shot160, picture: Bitmap?, onRetake: () -> Unit,
                 Image(b.asImageBitmap(), stringResource(if (shot.back) R.string.d150_step_back else R.string.d150_step_front), Modifier.size(with(density) { w.toDp() }, with(density) { h.toDp() })
                     .graphicsLayer { scaleX = zoom; scaleY = zoom; translationX = pan.x; translationY = pan.y }.clip(shape).background(Color.White).border(if (zoom > 1.01f) 1.dp else 3.dp, Gold150, shape).testTag("after160_picture"), contentScale = ContentScale.FillBounds)
             }
-            if (zoom > 1.01f) Row(Modifier.align(Alignment.BottomEnd).padding(12.dp).heightIn(min = 48.dp).clip(RoundedCornerShape(16.dp)).background(Color(0xE6101012)).border(1.dp, Gold150, RoundedCornerShape(16.dp)).clickable(role = Role.Button) { zoom = 1f; pan = Offset.Zero }
-                .padding(horizontal = 14.dp).testTag("after160_whole"), verticalAlignment = Alignment.CenterVertically) {
-                Icon(Icons.Outlined.ZoomOut, null, tint = Gold150, modifier = Modifier.size(24.dp)); Text(stringResource(R.string.scan_whole_photo), color = Color.White, fontSize = 16.sp, modifier = Modifier.padding(start = 8.dp)) }
+            // on the lower edge of the picture, so nothing written on the card is covered
+            val large = zoom > 1.01f
+            Row(Modifier.align(if (large) Alignment.BottomEnd else Alignment.Center).then(if (large) Modifier.padding(12.dp) else Modifier.offset { androidx.compose.ui.unit.IntOffset(((w / 2 - 74.dp.toPx()).coerceAtLeast(0f)).toInt(), ((h / 2 + 8.dp.toPx()).coerceAtMost(ah / 2 - 22.dp.toPx())).toInt()) })
+                .heightIn(min = 44.dp).clip(RoundedCornerShape(14.dp)).background(Color(0xF0101012)).border(1.2.dp, Gold150, RoundedCornerShape(14.dp)).clickable(role = Role.Button) { calm = true; if (large) { zoom = 1f; pan = Offset.Zero } else zoom = 2.6f }
+                .padding(horizontal = 13.dp).testTag(if (large) "after160_whole" else "after160_zoom"), verticalAlignment = Alignment.CenterVertically) {
+                Icon(if (large) Icons.Outlined.ZoomOut else Icons.Outlined.ZoomIn, null, tint = Gold150, modifier = Modifier.size(22.dp)); Text(stringResource(if (large) R.string.scan_whole_photo else R.string.d153_zoom_in), color = Color.White, fontSize = 15.sp, maxLines = 1, modifier = Modifier.padding(start = 7.dp)) }
         }
     }
     val steps: @Composable () -> Unit = { if (shot.kind.idDocument) StepChips150(shot.kind, shot.back, Modifier, done1 = true, done2 = shot.back) }
+    // owner 23.12.2026 ("will my mother understand what is counting?"): the sentence says what comes next, and the number stands in it (mockups "SIGNUM_Odbrojavanje")
+    val number = kotlin.math.ceil(left * shot.seconds).toInt().coerceAtLeast(1)
     val words: @Composable () -> Unit = {
-        Column(Modifier.fillMaxWidth().padding(horizontal = 14.dp).heightIn(min = 58.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-            Row(verticalAlignment = Alignment.CenterVertically) { Icon(Icons.Outlined.CheckCircle, null, tint = Gold150, modifier = Modifier.size(25.dp))
-                Text(stringResource(if (calm) R.string.d160_calm else if (shot.soft) R.string.d158_taken else R.string.d158_sharp), color = Color.White, fontSize = 20.sp, lineHeight = 25.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(start = 9.dp).testTag("after160_words")) }
-            Text(stringResource(if (calm) R.string.d160_calm_sub else R.string.d160_touch), color = Color(0xFFD9D5CB), fontSize = 16.sp, lineHeight = 21.sp, textAlign = TextAlign.Center, modifier = Modifier.padding(top = 3.dp))
+        Column(Modifier.fillMaxWidth().padding(horizontal = 14.dp).heightIn(min = 70.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+            Row(verticalAlignment = Alignment.CenterVertically) { Icon(Icons.Outlined.CheckCircle, null, tint = Gold150, modifier = Modifier.size(24.dp))
+                Text(stringResource(if (calm) R.string.d160_calm else if (shot.soft) R.string.d158_taken else R.string.d158_sharp), color = Color.White, fontSize = if (calm) 21.sp else 18.sp, lineHeight = 25.sp, fontWeight = if (calm) FontWeight.Bold else FontWeight.SemiBold, modifier = Modifier.padding(start = 9.dp).testTag("after160_words")) }
+            if (calm) Text(stringResource(R.string.d160_calm_sub), color = Color(0xFFD9D5CB), fontSize = 16.sp, lineHeight = 21.sp, textAlign = TextAlign.Center, modifier = Modifier.padding(top = 4.dp))
+            else Row(Modifier.padding(top = 9.dp), verticalAlignment = Alignment.CenterVertically) {
+                Text(stringResource(when (shot.next) { Next160.TURN -> R.string.d160_in_back; Next160.LAST -> R.string.d160_in_done; Next160.MORE -> R.string.d160_in_next }), color = Color.White, fontSize = 21.sp, lineHeight = 26.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f, fill = false).testTag("after160_next_words"))
+                Text(stringResource(R.string.d160_sec, number), color = io.github.karlagathon.signumpdf.ui.theme.Champagne.Ink, fontSize = 20.sp, fontWeight = FontWeight.ExtraBold, maxLines = 1, modifier = Modifier.padding(start = 10.dp).clip(RoundedCornerShape(8.dp)).champagne().padding(horizontal = 11.dp, vertical = 3.dp).testTag("after160_number"))
+            }
         }
     }
     val row: @Composable (Boolean) -> Unit = { low ->
@@ -165,7 +177,7 @@ internal fun AfterView160(shot: Shot160, picture: Bitmap?, onRetake: () -> Unit,
         val done = Round153(Icons.Outlined.Check, stringResource(R.string.done), "after160_done") { onDone() }
         val gold = when (shot.next) { Next160.TURN -> Round153(Icons.Outlined.Flip, stringResource(R.string.scan_card_turn), "after160_next") { onNext() }
             Next160.MORE -> Round153(Icons.Outlined.AddAPhoto, stringResource(R.string.d160_more_pages), "after160_next") { onNext() }; Next160.LAST -> done }
-        CameraRow153(again, gold, if (shot.next == Next160.LAST) null else done, mainSize = if (low) 76.dp else 92.dp, sideSize = if (low) 58.dp else 72.dp, ring = if (calm) 0f else left, badge = if (calm || picture == null) null else kotlin.math.ceil(left * shot.seconds).toInt().coerceAtLeast(1), night = true)
+        CameraRow153(again, gold, if (shot.next == Next160.LAST) null else done, mainSize = if (low) 76.dp else 92.dp, sideSize = if (low) 58.dp else 72.dp, ring = if (calm) 0f else left, night = true)
     }
     val head: @Composable () -> Unit = {
         Row(Modifier.fillMaxWidth().padding(horizontal = 6.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) { val close = stringResource(R.string.close)

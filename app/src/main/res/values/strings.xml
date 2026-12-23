@@ -2580,7 +2580,7 @@
     <string name="d158_new_low">New</string>
     <string name="d158_scanning">Scanning</string>
     <string name="d159_lens">Magnifier</string>
-    <string name="d159_sentence">Sentence</string>
+    <string name="d159_sentence">Text</string>
     <string name="d159_paper">Colour</string>
     <string name="d159_no_text">This page has no text to read. You see the page itself, larger.</string>
     <string name="d159_touch">Touch numbers and dates</string>
@@ -2681,7 +2681,6 @@
     <string name="d160_no_preview">No view</string>
     <string name="d160_calm">Take your time</string>
     <string name="d160_calm_sub">It goes on when you touch a button</string>
-    <string name="d160_touch">Touch the picture to enlarge it</string>
     <string name="d160_main_scanner">Main scanner</string>
     <string name="d160_guide">Guide</string>
     <string name="d160_way_fast">Takes the picture right away</string>
@@ -2701,4 +2700,8 @@
     <string name="d160_folder">Folder</string>
     <string name="d160_ask">I choose the folder every time</string>
     <string name="d160_chosen">The folder you chose</string>
+    <string name="d160_in_back">Back side in</string>
+    <string name="d160_in_next">Next page in</string>
+    <string name="d160_in_done">Done in</string>
+    <string name="d160_sentence_hint">The whole sentence in large letters</string>
 </resources>

@@ -162,11 +162,6 @@ class Release159Test {
         assertTrue(many.all { Regex("[A-Z][a-z]{3}-[A-Z][a-z]{3}-[A-Z][a-z]{3}-[1-9][0-9]{2}").matches(it) }); assertEquals(400, many.toSet().size)
     }
 
-    @Test fun version() {
-        val g = listOf(java.io.File("build.gradle.kts"), java.io.File("app/build.gradle.kts")).first { it.exists() && it.readText().contains("versionCode") }.readText()
-        assertTrue(g.contains("versionCode = 146")); assertTrue(g.contains("versionName = \"1.5.9\""))
-    }
-
     /** one bar: the user's order, switched off entries, new ones of a later version at the end */
     @Test fun oneBarOrder() {
         val now = listOf("edit", "insert", "share", "print")

@@ -8,12 +8,14 @@ SIGNUM PDF 1.6.0 • build 147
 - [NEW] Own drawn pictures for PDF, JPG, PNG, Word and PowerPoint.
 - [NEW] Saved: the document, below it the exact place as a button that leads right to the file, then Send, Done and Open. Done goes Home, where the new document is marked gold for a moment.
 - [NEW] View after the photo: the picture stays for 2, 3 or 5 seconds, until you touch it, or not at all. A gold clock shows the time. Touch the picture to enlarge it; Retake, continue or finish.
+- [CHANGED] Starting filters: Document, Business card and Whiteboard begin with Whiteboard, Book with Black and white, ID card and Passport with Auto. What you chose yourself stays.
+- [FIXED] The gold camera button takes a picture every time, also when Auto is on.
 - [CHANGED] Settings, Scanning: the main scanner at the top, then ID card, Passport, Document, Book, Business card and Whiteboard, all of the same size. Each shows what is chosen and has everything for itself inside.
 
 SIGNUM PDF 1.5.9 • build 146
 
 - [NEW] Touch numbers and dates: phone numbers, e-mails, web pages, dates, addresses and IBANs get a thin gold line on the screen only. Touch one to call, write, save, copy or put it in the calendar. It can be switched off in Settings.
-- [NEW] Magnifier as wide as the screen: it stands above the finger, and "Sentence" shows the whole sentence in large letters. White, cream or black paper.
+- [NEW] Magnifier as wide as the screen: it stands above the finger, and "Text" shows the whole sentence in large letters. White, cream or black paper.
 - [NEW] QR code among the things to scan: web page, payment, WiFi or contact is shown first. SIGNUM opens and pays nothing by itself.
 - [NEW] Choose pages after scanning: touch the number of pages, untick what is not wanted. It stays in the scan and is only not saved.
 - [NEW] Missing page: when the papers have printed page numbers and one was not scanned, SIGNUM shows its empty place. A touch takes its picture and puts it there.

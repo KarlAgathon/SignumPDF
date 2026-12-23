@@ -2579,7 +2579,7 @@
     <string name="d158_new_low">Ny</string>
     <string name="d158_scanning">Skanning</string>
     <string name="d159_lens">Förstoring</string>
-    <string name="d159_sentence">Mening</string>
+    <string name="d159_sentence">Text</string>
     <string name="d159_paper">Färg</string>
     <string name="d159_no_text">Sidan har ingen text. Du ser själva sidan, förstorad.</string>
     <string name="d159_touch">Tryck på nummer och datum</string>
@@ -2680,7 +2680,6 @@
     <string name="d160_no_preview">Ingen visning</string>
     <string name="d160_calm">Titta i lugn och ro</string>
     <string name="d160_calm_sub">Fortsätter när du trycker på en knapp</string>
-    <string name="d160_touch">Tryck på bilden för att förstora den</string>
     <string name="d160_main_scanner">Huvudskanner</string>
     <string name="d160_guide">Guide</string>
     <string name="d160_way_fast">Tar bilden direkt</string>
@@ -2700,4 +2699,8 @@
     <string name="d160_folder">Mapp</string>
     <string name="d160_ask">Jag väljer mapp varje gång</string>
     <string name="d160_chosen">Mappen du valde</string>
+    <string name="d160_in_back">Baksidan om</string>
+    <string name="d160_in_next">Nästa sida om</string>
+    <string name="d160_in_done">Klart om</string>
+    <string name="d160_sentence_hint">Hela meningen med stor text</string>
 </resources>

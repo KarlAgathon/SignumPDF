@@ -2579,7 +2579,7 @@
     <string name="d158_new_low">Нова</string>
     <string name="d158_scanning">Сканиране</string>
     <string name="d159_lens">Лупа</string>
-    <string name="d159_sentence">Изречение</string>
+    <string name="d159_sentence">Текст</string>
     <string name="d159_paper">Цвят</string>
     <string name="d159_no_text">На тази страница няма текст. Виждаш самата страница, увеличена.</string>
     <string name="d159_touch">Докосни номер или дата</string>
@@ -2680,7 +2680,6 @@
     <string name="d160_no_preview">Без преглед</string>
     <string name="d160_calm">Разгледай спокойно</string>
     <string name="d160_calm_sub">Продължава, когато докоснеш бутон</string>
-    <string name="d160_touch">Докосни снимката, за да я увеличиш</string>
     <string name="d160_main_scanner">Основен скенер</string>
     <string name="d160_guide">Насоки</string>
     <string name="d160_way_fast">Снима веднага</string>
@@ -2700,4 +2699,8 @@
     <string name="d160_folder">Папка</string>
     <string name="d160_ask">Избирам папката всеки път</string>
     <string name="d160_chosen">Избраната от теб папка</string>
+    <string name="d160_in_back">Гърбът след</string>
+    <string name="d160_in_next">Следваща страница след</string>
+    <string name="d160_in_done">Готово след</string>
+    <string name="d160_sentence_hint">Цялото изречение с големи букви</string>
 </resources>

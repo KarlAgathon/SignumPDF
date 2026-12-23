@@ -2591,7 +2591,7 @@
     <string name="d158_new_low">جديد</string>
     <string name="d158_scanning">المسح الضوئي</string>
     <string name="d159_lens">مكبّر</string>
-    <string name="d159_sentence">الجملة</string>
+    <string name="d159_sentence">نص</string>
     <string name="d159_paper">اللون</string>
     <string name="d159_no_text">لا يوجد نص في هذه الصفحة. ترى الصفحة نفسها مكبّرة.</string>
     <string name="d159_touch">المس الأرقام والتواريخ</string>
@@ -2692,7 +2692,6 @@
     <string name="d160_no_preview">بدون عرض</string>
     <string name="d160_calm">خذ وقتك</string>
     <string name="d160_calm_sub">يتابع عندما تلمس زرًا</string>
-    <string name="d160_touch">المس الصورة لتكبيرها</string>
     <string name="d160_main_scanner">الماسح الرئيسي</string>
     <string name="d160_guide">الدليل</string>
     <string name="d160_way_fast">يلتقط الصورة فورًا</string>
@@ -2712,4 +2711,8 @@
     <string name="d160_folder">المجلد</string>
     <string name="d160_ask">أختار المجلد في كل مرة</string>
     <string name="d160_chosen">المجلد الذي اخترته</string>
+    <string name="d160_in_back">الوجه الخلفي بعد</string>
+    <string name="d160_in_next">الصفحة التالية بعد</string>
+    <string name="d160_in_done">ينتهي بعد</string>
+    <string name="d160_sentence_hint">الجملة كاملة بخط كبير</string>
 </resources>

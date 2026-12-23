@@ -2582,7 +2582,7 @@
     <string name="d158_new_low">Nou</string>
     <string name="d158_scanning">Scanare</string>
     <string name="d159_lens">Lupă</string>
-    <string name="d159_sentence">Propoziție</string>
+    <string name="d159_sentence">Text</string>
     <string name="d159_paper">Culoare</string>
     <string name="d159_no_text">Pagina nu conține text. Vezi pagina însăși, mărită.</string>
     <string name="d159_touch">Atinge numere și date</string>
@@ -2683,7 +2683,6 @@
     <string name="d160_no_preview">Fără vizualizare</string>
     <string name="d160_calm">Uită-te în liniște</string>
     <string name="d160_calm_sub">Continuă când atingi un buton</string>
-    <string name="d160_touch">Atinge imaginea ca să o mărești</string>
     <string name="d160_main_scanner">Scaner principal</string>
     <string name="d160_guide">Ghid</string>
     <string name="d160_way_fast">Fotografiază imediat</string>
@@ -2703,4 +2702,8 @@
     <string name="d160_folder">Dosar</string>
     <string name="d160_ask">Aleg dosarul de fiecare dată</string>
     <string name="d160_chosen">Dosarul ales</string>
+    <string name="d160_in_back">Verso în</string>
+    <string name="d160_in_next">Pagina următoare în</string>
+    <string name="d160_in_done">Gata în</string>
+    <string name="d160_sentence_hint">Toată propoziția cu litere mari</string>
 </resources>

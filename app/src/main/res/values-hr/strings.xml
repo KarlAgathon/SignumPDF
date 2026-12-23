@@ -2582,7 +2582,7 @@
     <string name="d158_new_low">Nova</string>
     <string name="d158_scanning">Skeniranje</string>
     <string name="d159_lens">Povećalo</string>
-    <string name="d159_sentence">Rečenica</string>
+    <string name="d159_sentence">Tekst</string>
     <string name="d159_paper">Boja</string>
     <string name="d159_no_text">Na ovoj stranici nema teksta za čitanje. Vidiš samu stranicu, uvećanu.</string>
     <string name="d159_touch">Dodirni broj ili datum</string>
@@ -2683,7 +2683,6 @@
     <string name="d160_no_preview">Bez pregleda</string>
     <string name="d160_calm">Pogledaj na miru</string>
     <string name="d160_calm_sub">Ide dalje kad dodirneš gumb</string>
-    <string name="d160_touch">Dodirni sliku da je povećaš</string>
     <string name="d160_main_scanner">Glavni skener</string>
     <string name="d160_guide">Vodič</string>
     <string name="d160_way_fast">Slika odmah</string>
@@ -2703,4 +2702,8 @@
     <string name="d160_folder">Mapa</string>
     <string name="d160_ask">Svaki put biram mapu</string>
     <string name="d160_chosen">Mapa koju si odabrao</string>
+    <string name="d160_in_back">Stražnja strana za</string>
+    <string name="d160_in_next">Sljedeća stranica za</string>
+    <string name="d160_in_done">Gotovo za</string>
+    <string name="d160_sentence_hint">Cijela rečenica, krupnim slovima</string>
 </resources>

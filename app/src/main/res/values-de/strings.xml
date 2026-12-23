@@ -2579,7 +2579,7 @@
     <string name="d158_new_low">Neu</string>
     <string name="d158_scanning">Scannen</string>
     <string name="d159_lens">Lupe</string>
-    <string name="d159_sentence">Satz</string>
+    <string name="d159_sentence">Text</string>
     <string name="d159_paper">Farbe</string>
     <string name="d159_no_text">Diese Seite enthält keinen lesbaren Text. Du siehst die Seite selbst, vergrößert.</string>
     <string name="d159_touch">Nummern und Daten antippen</string>
@@ -2680,7 +2680,6 @@
     <string name="d160_no_preview">Ohne Ansicht</string>
     <string name="d160_calm">Schau in Ruhe</string>
     <string name="d160_calm_sub">Weiter geht es, wenn du auf eine Taste tippst</string>
-    <string name="d160_touch">Tippe auf das Bild, um es zu vergrößern</string>
     <string name="d160_main_scanner">Hauptscanner</string>
     <string name="d160_guide">Hilfe beim Scannen</string>
     <string name="d160_way_fast">Fotografiert sofort</string>
@@ -2700,4 +2699,8 @@
     <string name="d160_folder">Ordner</string>
     <string name="d160_ask">Ich wähle den Ordner jedes Mal</string>
     <string name="d160_chosen">Der Ordner, den du gewählt hast</string>
+    <string name="d160_in_back">Rückseite in</string>
+    <string name="d160_in_next">Nächste Seite in</string>
+    <string name="d160_in_done">Fertig in</string>
+    <string name="d160_sentence_hint">Der ganze Satz in großer Schrift</string>
 </resources>

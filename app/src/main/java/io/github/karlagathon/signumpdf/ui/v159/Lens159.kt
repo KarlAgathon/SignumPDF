@@ -199,10 +199,13 @@ internal fun BoxScope.Lens159(st: WsState, list: LazyListState, origin: Offset, 
         // where the finger is (or was)
         Box(Modifier.offset { IntOffset((at.x - 21.dp.toPx()).roundToInt(), (at.y - 21.dp.toPx()).roundToInt()) }.size(42.dp).clip(CircleShape).background(Champagne.Soft.copy(alpha = if (down) .18f else .32f)).border(2.dp, Champagne.Line, CircleShape))
 
+        // one word cannot say it, so the first look does: said for a moment when it is switched on
+        val hint160 = stringResource(R.string.d160_sentence_hint)
+        androidx.compose.runtime.DisposableEffect(fit.low) { io.github.karlagathon.signumpdf.ui.App.snackLift159 = if (fit.low) 24f else 116f; onDispose { io.github.karlagathon.signumpdf.ui.App.snackLift159 = 80f } }
         val items = listOf(
             BarItem157("more", Icons.Outlined.ZoomIn, stringResource(R.string.larger)) { step = (step + 1).coerceAtMost(LensMath159.ZOOM.lastIndex); Prefs.lensZoom159 = step },
             BarItem157("less", Icons.Outlined.ZoomOut, stringResource(R.string.smaller)) { step = (step - 1).coerceAtLeast(0); Prefs.lensZoom159 = step },
-            BarItem157("words", Icons.Outlined.Notes, stringResource(R.string.d159_sentence), words) { words = !words; Prefs.lensWords159 = words },
+            BarItem157("words", Icons.Outlined.TextFields, stringResource(R.string.d159_sentence), words) { words = !words; Prefs.lensWords159 = words; if (words) io.github.karlagathon.signumpdf.ui.App.toast(hint160) },
             BarItem157("paper", Icons.Outlined.Contrast, stringResource(R.string.d159_paper)) { paper = (paper + 1) % 3; Prefs.lensPaper159 = paper })
         val close = BarItem157("close", Icons.Outlined.Close, stringResource(R.string.close), run = onClose)
         // a scanned page without text has no sentences: said once, and the page itself is shown

@@ -118,6 +118,8 @@ class Update160Test {
 
 
     private fun keys() = ui { ctx.getSystemService(android.view.inputmethod.InputMethodManager::class.java).hideSoftInputFromWindow(view().windowToken, 0) }
+    /** real time and the clock of the Compose test together */
+    private fun pass(ms: Long) { val end = android.os.SystemClock.uptimeMillis() + ms; while (android.os.SystemClock.uptimeMillis() < end) { rule.mainClock.advanceTimeBy(50); Thread.sleep(50) }; rule.waitForIdle() }
     private fun ways() = listOf(false, true)
     private fun card(front: Boolean): Bitmap { val b = Bitmap.createBitmap(1600, 1008, Bitmap.Config.ARGB_8888); val c = android.graphics.Canvas(b); val p = android.graphics.Paint(3); c.drawColor(0xFFDCE8EE.toInt()); p.color = 0xFF9AA7B0.toInt(); if (front) c.drawRect(90f, 220f, 480f, 760f, p)
         p.color = 0xFF16202A.toInt(); p.textSize = 84f; c.drawText(if (front) "MUSTERKARTE" else "RUECKSEITE", 560f, 190f, p); p.textSize = 52f; listOf("Name  Mustermann", "Vorname  Erika", "Nummer  0000 0000 00", "Nur ein Muster").forEachIndexed { k, s -> c.drawText(s, 560f, 340f + k * 120f, p) }; return b }
@@ -176,11 +178,11 @@ class Update160Test {
     @Test fun e_afterTheShot() {
         for (land in ways()) { turn(land); var went = 0; var again = 0; var done = 0; val pic = card(true)
             show { AfterView160(Shot160("x", false, ScanKind.CARD, Next160.TURN, false, 3), pic, { again++ }, { went++ }, { done++ }) }
-            wait("after160_picture"); shot("640_after_${e(land)}"); for (t in listOf("after160_retake", "after160_next", "after160_done")) whole(t); Thread.sleep(3500); rule.waitForIdle(); assertEquals("goes on by itself", 1, went)
+            wait("after160_picture"); shot("640_after_${e(land)}"); assertTrue(words("after160_number"), words("after160_number").trim().first() in "123"); whole("after160_zoom"); for (t in listOf("after160_retake", "after160_next", "after160_done")) whole(t); pass(4200); assertEquals("goes on by itself", 1, went)
             show { AfterView160(Shot160("y", false, ScanKind.CARD, Next160.TURN, false, 3), pic, { again++ }, { went++ }, { done++ }) }
-            wait("after160_picture"); finger(box("after160_view").center); wait("after160_whole"); Thread.sleep(3600); rule.waitForIdle(); assertEquals("touched: it waits", 1, went); shot("641_large_${e(land)}"); tap("after160_whole"); Thread.sleep(400); assertTrue(!has("after160_whole")); shot("642_calm_${e(land)}")
+            wait("after160_picture"); finger(box("after160_view").center); wait("after160_whole"); pass(4200); assertEquals("touched: it waits", 1, went); shot("641_large_${e(land)}"); tap("after160_whole"); Thread.sleep(400); assertTrue(!has("after160_whole")); shot("642_calm_${e(land)}")
             tap("after160_retake"); tap("after160_done"); assertEquals(1 to 1, again to done)
-            show { AfterView160(Shot160("z", true, ScanKind.CARD, Next160.LAST, true, -1), card(false), { again++ }, { went++ }, { done++ }) }; wait("after160_picture"); Thread.sleep(2500); shot("643_back_${e(land)}"); assertEquals(1, went); tap("after160_done"); assertEquals(2, done)
+            show { AfterView160(Shot160("z", true, ScanKind.CARD, Next160.LAST, true, -1), card(false), { again++ }, { went++ }, { done++ }) }; wait("after160_picture"); pass(2500); shot("643_back_${e(land)}"); assertEquals(1, went); tap("after160_done"); assertEquals(2, done)
             show { AfterView160(Shot160("d", false, ScanKind.DOCUMENT, Next160.MORE, false, 5), Bitmap.createBitmap(1240, 1754, Bitmap.Config.ARGB_8888).apply { eraseColor(android.graphics.Color.WHITE) }, { again++ }, { went++ }, { done++ }) }; wait("after160_picture"); shot("644_page_${e(land)}") }
         turn(false)
         // the finished side is as sharp as the scan
@@ -197,13 +199,23 @@ class Update160Test {
                 if (p == "book") { tap("book_choice_whole"); assertEquals("whole", Prefs.scanBookChoice); tap("book_choice_both") }
                 if (p == "document") { runCatching { rule.onNodeWithTag("start_filter_document_original", useUnmergedTree = true).performScrollTo() }; tap("start_filter_document_original"); assertEquals("ORIGINAL", Prefs.scanStartFilter("DOCUMENT"));
                     runCatching { rule.onNodeWithTag("start_paper_A4", useUnmergedTree = true).performScrollTo() }; tap("start_paper_A4"); assertEquals("A4", Prefs.scanPaper); runCatching { rule.onNodeWithTag("start_margin_0", useUnmergedTree = true).performScrollTo() }; tap("start_margin_0"); assertEquals(0f, Prefs.scanMargin, .1f); shot("655_paper_$e"); tap("start_margin_24"); ui { Prefs.startPaper160 = "FIT" } }
-                back(); wait("scan_page_card"); if (p == "document") { shot("654_chosen_$e"); ui { Prefs.setScanStartFilter("DOCUMENT", "AUTO") } } } }
+                back(); wait("scan_page_card"); if (p == "document") { shot("654_chosen_$e"); ui { Prefs.setScanStartFilter("DOCUMENT", Prefs.startLook160("DOCUMENT")) } } } }
         turn(false)
     }
 
     @Test fun g_card() {
         ui { ScanSession.clear(ctx) }; ScanSession.save(ctx, listOf(ScanSession.Page(cardFile(true).absolutePath, kind = "CARD", back = cardFile(false).absolutePath)), io.github.karlagathon.signumpdf.scan.ScannerProvider.SIGNUM); ui { App.home(); App.go(Screen.Scan) }; wait("scan_id_tab_1"); Thread.sleep(2500)
         for (land in ways()) { turn(land); Thread.sleep(1500); shot("660_card_${e(land)}"); oneLine(); tap("scan_id_tab_1"); Thread.sleep(1500); shot("661_front_${e(land)}"); tap("scan_id_tab_0") }; turn(false)
+    }
+
+    /** the gold button takes a picture although "takes by itself" is on (owner 23.12.2026) */
+    @Test fun h_theButtonAlwaysTakes() {
+        runCatching { instr.uiAutomation.grantRuntimePermission(ctx.packageName, android.Manifest.permission.CAMERA) }; val auto = Prefs.scanAutoCapture
+        try { ui { ScanSession.clear(ctx); Prefs.scanAutoCapture = true; Prefs.lastKind158 = "DOCUMENT"; Prefs.setAfter160("DOCUMENT", 3); App.home(); App.go(Screen.Scan) }; wait("kinds158"); tap("kinds_scan158"); wait("shutter"); Thread.sleep(5000)
+            rule.waitUntil(60_000) { val s = all("shutter").firstOrNull(); s != null && rule.runOnUiThread { !s.config.contains(androidx.compose.ui.semantics.SemanticsProperties.Disabled) } }; whole("cam_auto"); whole("cam_flash158"); shot("665_camera_$name"); tap("shutter"); tap("shutter")
+            val end = android.os.SystemClock.uptimeMillis() + 180_000; while (ScanSession.load(ctx).isEmpty() && android.os.SystemClock.uptimeMillis() < end) { rule.mainClock.advanceTimeBy(100); rule.waitForIdle(); Thread.sleep(200) }
+            assertTrue("taken", ScanSession.load(ctx).isNotEmpty()); wait("after160"); shot("666_after_$name"); tap("after160_done"); gone("cameraScan"); wait("scan_preview"); shot("667_preview_$name")
+        } finally { ui { Prefs.scanAutoCapture = auto; Prefs.setAfter160("DOCUMENT", 0); App.home(); ScanSession.clear(ctx) } }
     }
 
     /** the new words in the language of the app (set from outside) */

@@ -2582,7 +2582,7 @@
     <string name="d158_new_low">Нова</string>
     <string name="d158_scanning">Скенирање</string>
     <string name="d159_lens">Лупа</string>
-    <string name="d159_sentence">Реченица</string>
+    <string name="d159_sentence">Текст</string>
     <string name="d159_paper">Боја</string>
     <string name="d159_no_text">На овој страници нема текста за читање. Видиш саму страницу, увећану.</string>
     <string name="d159_touch">Додирни број или датум</string>
@@ -2683,7 +2683,6 @@
     <string name="d160_no_preview">Без прегледа</string>
     <string name="d160_calm">Погледај на миру</string>
     <string name="d160_calm_sub">Иде даље кад додирнеш дугме</string>
-    <string name="d160_touch">Додирни слику да је увећаш</string>
     <string name="d160_main_scanner">Главни скенер</string>
     <string name="d160_guide">Водич</string>
     <string name="d160_way_fast">Слика одмах</string>
@@ -2703,4 +2702,8 @@
     <string name="d160_folder">Фасцикла</string>
     <string name="d160_ask">Сваки пут бирам фасциклу</string>
     <string name="d160_chosen">Фасцикла коју си изабрао</string>
+    <string name="d160_in_back">Задња страна за</string>
+    <string name="d160_in_next">Следећа страница за</string>
+    <string name="d160_in_done">Готово за</string>
+    <string name="d160_sentence_hint">Цела реченица, крупним словима</string>
 </resources>

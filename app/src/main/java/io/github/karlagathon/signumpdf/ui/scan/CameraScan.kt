@@ -326,11 +326,15 @@ internal fun CameraScan(
         })
     }
 
+    var wanted160 by remember { mutableStateOf(false) }
+    val again160Now = remember { mutableStateOf({}) }
     fun shoot(manual: Boolean) {
         val cap = capture.value ?: return
-        if (capturing) { Diagnostics.scanEvent(Diagnostics.ScanEvent.DUPLICATE_REQUEST_BLOCKED); return }
+        // 1.6.0 (owner 23.12.2026): the gold button takes a picture every time, also with "takes by itself" on. While the camera is just
+        // busy with its own attempt the touch is remembered: that picture then counts as taken by hand, and when it is thrown away the next one comes at once
+        if (capturing) { if (manual) wanted160 = true; Diagnostics.scanEvent(Diagnostics.ScanEvent.DUPLICATE_REQUEST_BLOCKED); return }
         if (finishing || !attached.get() || (!manual && autoPaused)) return
-        capturing = true
+        capturing = true; wanted160 = false
 
         Diagnostics.scanEvent(if (manual) Diagnostics.ScanEvent.MANUAL_ATTEMPT else Diagnostics.ScanEvent.AUTOMATIC_ATTEMPT)
         Diagnostics.scanEvent(Diagnostics.ScanEvent.QUEUE_ONE)
@@ -345,6 +349,8 @@ internal fun CameraScan(
         val dir = File(ctx.cacheDir, "camera").apply { mkdirs() }
         val shots = mutableListOf<File>()
         val pendingFiles = mutableListOf<File>()
+        var byHand = manual; var took = false
+        fun hand() { if (wanted160) { byHand = true; wanted160 = false } }
         captureJob = scope.launch {
             try {
                 if (careful) {
@@ -363,6 +369,7 @@ internal fun CameraScan(
                         focusPart158 = (since / 900f).coerceAtMost(.96f)
                         go = io.github.karlagathon.signumpdf.scan.CarefulCard158.next(since, (focused && since >= 250) || since >= io.github.karlagathon.signumpdf.scan.CarefulCard158.FOCUS,
                             quality != OpenCvScanner.Quality.BLURRED, quad != null, io.github.karlagathon.signumpdf.scan.CarefulCard158.moved(start, quad))
+                        hand(); if (byHand) go = io.github.karlagathon.signumpdf.scan.CarefulCard158.Wait.TAKE
                         if (!attached.get() || finishing) go = io.github.karlagathon.signumpdf.scan.CarefulCard158.Wait.STOP
                     }
                     Diagnostics.mark(if (go == io.github.karlagathon.signumpdf.scan.CarefulCard158.Wait.TAKE) "CARD_CAREFUL_TAKE" else "CARD_CAREFUL_MOVED")
@@ -435,7 +442,8 @@ internal fun CameraScan(
                 // 1.5.8 "Pažljivo": a soft picture is taken once more; the sharper one stays, never the softer one
                 // 1.5.9 (owner's report: the hand still moved, the lower half was blurred): the same for a paper that was taken by itself
                 val soft159 = if (careful) io.github.karlagathon.signumpdf.scan.CarefulCard158.SOFT else if (!manual && shotKind == ScanKind.DOCUMENT) io.github.karlagathon.signumpdf.scan.Sharpness.SOFT * 1.5 else 0.0
-                if (!hdr && shots.size == 1 && scores[0] < soft159 && !finishing &&
+                hand()
+                if (!byHand && !hdr && shots.size == 1 && scores[0] < soft159 && !finishing &&
                     io.github.karlagathon.signumpdf.scan.CarefulCard158.moved(capturedCorners, quad) <= io.github.karlagathon.signumpdf.scan.CarefulCard158.MOVED) {
                     val f = File(dir, "cx_${System.nanoTime()}_again.jpg"); pendingFiles += f
                     val ok = kotlinx.coroutines.suspendCancellableCoroutine<Boolean> { k -> takeOne(cap, f) { saved -> if (k.isActive && attached.get()) k.resumeWith(Result.success(saved)) else f.delete() } }
@@ -451,7 +459,9 @@ internal fun CameraScan(
                 val blurry = scores.max() < io.github.karlagathon.signumpdf.scan.Sharpness.SOFT
                 val wasBack = cardBackNow.value
                 onSoft160(scores.max() < if (careful) io.github.karlagathon.signumpdf.scan.CarefulCard158.SOFT else io.github.karlagathon.signumpdf.scan.Sharpness.SOFT)
-                if (accepted.value(best, shotKind, manual, blurry, fairScan, liveOutline)) {
+                hand()
+                if (accepted.value(best, shotKind, byHand, blurry, fairScan, liveOutline)) {
+                    took = true
                     clearAutoPause()
                     capturedFlash = android.os.SystemClock.elapsedRealtime()
                     captureFeedback(ctx)
@@ -464,7 +474,7 @@ internal fun CameraScan(
                         nextPageInView = false
                         Diagnostics.scanEvent(Diagnostics.ScanEvent.DUPLICATE_WAIT)
                     }
-                } else if (!manual && attached.get() && kindNow.value == shotKind) {
+                } else if (!byHand && !wanted160 && attached.get() && kindNow.value == shotKind) {
                     pauseAuto(capturedScene)
                 }
             } finally {
@@ -477,10 +487,13 @@ internal fun CameraScan(
                 steady = 0f
                 gateFor(shotKind).reset(keepTime = true)
                 if (finishing) exitCamera()
+                else if (wanted160 && !took && attached.get()) again160Now.value()
+                wanted160 = wanted160 && capturing
             }
         }
     }
     val shootNow = rememberUpdatedState<() -> Unit> { shoot(false) }
+    androidx.compose.runtime.SideEffect { again160Now.value = { shoot(true) } }
 
     // 1.3.7 beta.12 (owner 14.12.2026, landscape bug): in landscape the preview fills the left side and the
     // controls stand in a column on the right (redesign 1.7: "controls move to the sides"); portrait is unchanged.
@@ -1078,7 +1091,7 @@ internal fun CameraScan(
             CamTop158(stringResource(kindLabel150(kind)), mayPick, { exitCamera() }, pickKind, auto, turnAuto, flashMode, torch, hasFlash, nextFlash)
             previewArea(Modifier.weight(1f).fillMaxWidth())
             // 1.5.8: what is scanned is chosen before; below the picture only what is needed now
-            CamBottom150(pages, steady, auto, shutterEnabled = capture.value != null && !capturing && !finishing,
+            CamBottom150(pages, steady, auto, shutterEnabled = capture.value != null && !finishing,
                 sideEnabled = !cardBack && !capturing && !finishing, doneEnabled = pages > 0 || capturing,
                 onPages = { finish() }, onGallery = onGallery, onShoot = { shoot(true) }, onDone = { finish() })
         } else Row(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.displayCutout.only(androidx.compose.foundation.layout.WindowInsetsSides.Horizontal))) {
@@ -1093,7 +1106,7 @@ internal fun CameraScan(
                 .testTag("cam_rail"), horizontalAlignment = Alignment.CenterHorizontally) {
                 Column(Modifier.fillMaxHeight().fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.SpaceEvenly) {
                     CamDone158(pages, pages > 0 || capturing) { finish() }
-                    CamShutter158(steady, auto, capture.value != null && !capturing && !finishing) { shoot(true) }
+                    CamShutter158(steady, auto, capture.value != null && !finishing) { shoot(true) }
                     CamPages158(pages, !cardBack && !capturing && !finishing, { finish() }, onGallery)
                 }
             }

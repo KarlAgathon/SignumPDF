@@ -2582,7 +2582,7 @@
     <string name="d158_new_low">Nouveau</string>
     <string name="d158_scanning">Numérisation</string>
     <string name="d159_lens">Loupe</string>
-    <string name="d159_sentence">Phrase</string>
+    <string name="d159_sentence">Texte</string>
     <string name="d159_paper">Couleur</string>
     <string name="d159_no_text">Cette page ne contient pas de texte. Tu vois la page elle-même, agrandie.</string>
     <string name="d159_touch">Toucher numéros et dates</string>
@@ -2683,7 +2683,6 @@
     <string name="d160_no_preview">Sans aperçu</string>
     <string name="d160_calm">Prends ton temps</string>
     <string name="d160_calm_sub">On continue quand tu touches un bouton</string>
-    <string name="d160_touch">Touche la photo pour l’agrandir</string>
     <string name="d160_main_scanner">Scanner principal</string>
     <string name="d160_guide">Guide</string>
     <string name="d160_way_fast">Prend la photo tout de suite</string>
@@ -2703,4 +2702,8 @@
     <string name="d160_folder">Dossier</string>
     <string name="d160_ask">Je choisis le dossier à chaque fois</string>
     <string name="d160_chosen">Le dossier choisi</string>
+    <string name="d160_in_back">Verso dans</string>
+    <string name="d160_in_next">Page suivante dans</string>
+    <string name="d160_in_done">Terminé dans</string>
+    <string name="d160_sentence_hint">La phrase entière en grand</string>
 </resources>

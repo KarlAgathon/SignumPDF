@@ -2579,7 +2579,7 @@
     <string name="d158_new_low">Yeni</string>
     <string name="d158_scanning">Tarama</string>
     <string name="d159_lens">Büyüteç</string>
-    <string name="d159_sentence">Cümle</string>
+    <string name="d159_sentence">Metin</string>
     <string name="d159_paper">Renk</string>
     <string name="d159_no_text">Bu sayfada metin yok. Sayfanın kendisini büyütülmüş görüyorsun.</string>
     <string name="d159_touch">Numara ve tarihlere dokun</string>
@@ -2680,7 +2680,6 @@
     <string name="d160_no_preview">Önizleme yok</string>
     <string name="d160_calm">Acele etme</string>
     <string name="d160_calm_sub">Bir düğmeye dokununca devam eder</string>
-    <string name="d160_touch">Büyütmek için resme dokun</string>
     <string name="d160_main_scanner">Ana tarayıcı</string>
     <string name="d160_guide">Rehber</string>
     <string name="d160_way_fast">Hemen çeker</string>
@@ -2700,4 +2699,8 @@
     <string name="d160_folder">Klasör</string>
     <string name="d160_ask">Klasörü her seferinde seçerim</string>
     <string name="d160_chosen">Seçtiğin klasör</string>
+    <string name="d160_in_back">Arka yüz</string>
+    <string name="d160_in_next">Sonraki sayfa</string>
+    <string name="d160_in_done">Bitiyor</string>
+    <string name="d160_sentence_hint">Cümlenin tamamı büyük yazıyla</string>
 </resources>

@@ -46,9 +46,21 @@ class Release160Test {
 
     @Test fun pagesAsPicturesGetNumbers() { assertEquals("Scan-2.jpg", numbered160("Scan.jpg", 1, 3)); assertEquals("Scan.jpg", numbered160("Scan.jpg", 0, 1)) }
 
+    @Test fun everyKindBeginsWithItsOwnLook() {
+        val look = { k: ScanKind -> io.github.karlagathon.signumpdf.data.Prefs.startLook160(k.name) }
+        for (k in listOf(ScanKind.CARD, ScanKind.PASSPORT)) assertEquals("AUTO", look(k)); assertEquals("DOCUMENT_BW", look(ScanKind.BOOK))
+        for (k in listOf(ScanKind.DOCUMENT, ScanKind.BUSINESS, ScanKind.WHITEBOARD)) assertEquals("WHITEBOARD", look(k))
+        for (k in ScanKind.entries) assertTrue(look(k), io.github.karlagathon.signumpdf.scan.ScanFilter.entries.any { it.name == look(k) })
+    }
+
     @Test fun onlyTheCarefulWayWaitsByItself() {
         assertEquals(3, afterDefault160(afterKey160(ScanKind.CARD, true))); assertEquals(3, afterDefault160(afterKey160(ScanKind.PASSPORT, true)))
         for (k in ScanKind.entries) assertEquals(k.name, 0, afterDefault160(afterKey160(k, false)))
         assertEquals("Off is always there", 0, AFTER160.first())
+    }
+
+    @Test fun version() {
+        val g = listOf(java.io.File("build.gradle.kts"), java.io.File("app/build.gradle.kts")).first { it.exists() && it.readText().contains("versionCode") }.readText()
+        assertTrue(g.contains("versionCode = 147")); assertTrue(g.contains("versionName = \"1.6.0\""))
     }
 }
