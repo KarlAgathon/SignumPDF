@@ -21,7 +21,7 @@ for G in $2; do
     $A logcat -c
     timeout 900 adb shell am instrument -w -e requireFairScan true -e class "io.github.karlagathon.signumpdf.$C#$T" "$DBG.test/androidx.test.runner.AndroidJUnitRunner" > "$OUT/one.txt" 2>&1
     if grep -q "^OK (" "$OUT/one.txt"; then echo "ok    $C#$T" | tee -a "$OUT/result.txt"; else
-      FAIL=1; echo "FAIL  $C#$T" | tee -a "$OUT/result.txt"; { echo "== $C#$T"; grep -vE "^\s+at (androidx|java|org|kotlin|android|dalvik)" "$OUT/one.txt" | head -c 2500; $A logcat -d -s SIGNUMTEST:I | tail -2; $A logcat -d | grep -A45 -E "FATAL EXCEPTION|Fatal signal|OutOfMemory" | head -70; } >> "$OUT/failures.txt"
+      FAIL=1; echo "FAIL  $C#$T" | tee -a "$OUT/result.txt"; { echo "== $C#$T"; grep -vE "^\s+at (androidx|java|org|kotlin|android|dalvik)" "$OUT/one.txt" | head -c 2500; grep -B2 -A45 "Detected multithreaded" "$OUT/one.txt" | cut -c1-240 | head -120; $A logcat -d -s SIGNUMTEST:I | cut -c1-420 | tail -90; $A logcat -d | grep -A45 -E "FATAL EXCEPTION|Fatal signal|OutOfMemory" | head -70; } >> "$OUT/failures.txt"
       timeout 60 adb exec-out screencap -p > "$OUT/screenshots/$C-$T.png"; $A shell am force-stop "$DBG"
       $A shell true || { echo "the emulator is gone" | tee -a "$OUT/result.txt"; exit 1; }
     fi

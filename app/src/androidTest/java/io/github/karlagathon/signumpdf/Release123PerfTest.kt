@@ -36,7 +36,12 @@ import java.io.File
 @RunWith(AndroidJUnit4::class)
 class Release123PerfTest {
     @get:Rule val rule = createAndroidComposeRule<MainActivity>()
-    @org.junit.After fun thread() { android.util.Log.i("SIGNUMTEST", "test thread id=" + Thread.currentThread().id) }
+    @org.junit.After fun thread() {
+        // a rare "multithreaded access" message names a thread only by its number: here are the names and what they do
+        val all = Thread.getAllStackTraces().entries.sortedBy { it.key.id }.joinToString("\n") { (t, s) -> "thread ${t.id} ${t.name} · ${s.take(6).joinToString(" < ") { it.className.substringAfterLast('.') + "." + it.methodName }}" }
+        File(ctx.filesDir, "screens").apply { mkdirs() }.let { File(it, "threads.txt").writeText("test thread ${Thread.currentThread().id}\n$all") }
+        all.lines().forEach { android.util.Log.i("SIGNUMTEST", it) }
+    }
     private val instr get() = InstrumentationRegistry.getInstrumentation()
     private val ctx get() = instr.targetContext
 
