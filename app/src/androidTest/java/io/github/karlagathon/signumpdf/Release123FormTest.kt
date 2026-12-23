@@ -7,6 +7,7 @@ import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
@@ -212,13 +213,13 @@ class Release123FormTest {
         if (rule.onAllNodesWithTag("precision_toggle").fetchSemanticsNodes().isEmpty()) rule.onNodeWithTag("palette_more").performClick()
         rule.waitUntil(10_000) { rule.onAllNodesWithTag("precision_toggle").fetchSemanticsNodes().isNotEmpty() }
         rule.onNodeWithTag("precision_toggle").performScrollTo().performClick()
-        runCatching { rule.waitUntil(10_000) { rule.onAllNodesWithTag("precision_pad").fetchSemanticsNodes().isNotEmpty() } }.onFailure { shot("FAIL_pad"); throw it }
+        runCatching { rule.waitUntil(10_000) { rule.onAllNodesWithTag("move_pad").fetchSemanticsNodes().isNotEmpty() } }.onFailure { shot("FAIL_pad"); throw it }
         shot("63_precision_pad")
         rule.onNodeWithTag("pad_right").performClick()
         rule.waitUntil(10_000) { Sessions.get(id)!!.current.overlays.first { it.id == "pp1" }.cx > 300.5f }
         assertEquals(300f + 72f / 25.4f, Sessions.get(id)!!.current.overlays.first { it.id == "pp1" }.cx, 0.05f)
         // 5 mm steps towards the top edge: the object stops inside the page
-        rule.onNodeWithTag("pad_step").performClick() // 1 → 5 mm
+        rule.onNodeWithText("5 mm", useUnmergedTree = true).performClick() // since 1.4.0 the step is chosen on the pad itself
         repeat(4) { rule.onNodeWithTag("pad_up").performClick(); rule.waitForIdle() }
         rule.waitUntil(10_000) { Sessions.get(id)!!.current.overlays.first { it.id == "pp1" }.cy < 760f }
         val top = Sessions.get(id)!!.current.overlays.first { it.id == "pp1" }

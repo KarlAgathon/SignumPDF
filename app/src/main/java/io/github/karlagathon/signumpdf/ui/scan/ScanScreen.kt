@@ -2024,13 +2024,17 @@ fun ScanScreen() {
                 }
                 else -> Unit
             }
-            ScanBottom149(idle, onShare = { startShare153() }, onSave = { startSave153() }, onContinue = { continue158() })
             }
+            val bottom158: @Composable () -> Unit = { ScanBottom149(idle, onShare = { startShare153() }, onSave = { startSave153() }, onContinue = { continue158() }) }
             // 1.5.8: a phone lying down — the page at the left with the whole height, everything else beside it
             if (io.github.karlagathon.signumpdf.ui.components.fit157().low) Row(Modifier.fillMaxWidth().weight(1f)) {
                 sheet158(Modifier.weight(1f).fillMaxHeight())
-                Column(Modifier.weight(1f).fillMaxHeight().verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.Center) { below158() }
-            } else { sheet158(Modifier.fillMaxWidth().weight(1f)); below158() }
+                // Share, Save and Continue always stay in sight; only the tools above them scroll when there is no room
+                Column(Modifier.weight(1f).fillMaxHeight()) {
+                    Column(Modifier.fillMaxWidth().weight(1f).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.Center) { below158() }
+                    bottom158()
+                }
+            } else { sheet158(Modifier.fillMaxWidth().weight(1f)); below158(); bottom158() }
         }
         if (pick149) PickPages149(pages.size, picked149, { i -> pageThumb(pages[i]) },
             onDone = { picked149 = it; scope149 = Scope149.PICKED; pick149 = false }, onCancel = { pick149 = false })

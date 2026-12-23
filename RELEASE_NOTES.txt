@@ -7,7 +7,10 @@ SIGNUM PDF 1.5.8 • build 145
 - [CHANGED] Phone lying down: Home, Tools and Files use the height for what matters. Files shows the documents, the tabs make room while scrolling, all six groups of tools are seen at once.
 - [CHANGED] Files: sorting and filtering are one low bar, the list stays in view and changes at once.
 - [CHANGED] Settings, Scan is a short list with the chosen value beside each entry.
+- [CHANGED] Scan preview with the phone lying down: the page uses the whole height at the left, tools and Save stay beside it.
 - [CHANGED] In the background SIGNUM gives memory back, so Android closes it less often.
+- [FIXED] Text, a picture or a note chosen while the tools are open has its own tools at the bottom again.
+- [FIXED] The button for exact moving opens the pad with the arrows again.
 
 SIGNUM PDF 1.5.7 • build 144
 
