@@ -145,6 +145,7 @@ class ZoomGeo(
     private fun middle(page: Int) = frameOf(page).let { (it[0] + it[2]) / 2f }
     private fun cutTop(page: Int, pagePx: Float) = frameOf(page)[1] * pagePx * ratioOf(page)
     private var hGen = 0
+    private var vGen = 0
 
     fun capture(c: androidx.compose.ui.geometry.Offset, z: Float): PinchAnchor? {
         val info = list.layoutInfo
@@ -164,10 +165,20 @@ class ZoomGeo(
         val pad = list.layoutInfo.beforeContentPadding
         val top = ZoomAnchor.pageTop(a.dy, c.y, z1)
         val offset = kotlin.math.round(pad - top).toInt()
-        // 1.6.0 (owner's video 23.12.2026): placed together with the new size, in one step. It used to be placed first, with the old size of
-        // the page above; that page then grew and pushed the touched word down, away from the finger
-        try { list.requestScrollToItem(a.page, offset) }
-        catch (e: IllegalArgumentException) { list.requestScrollToItem(a.page, offset.coerceAtLeast(0)) }
+        val turn = ++vGen
+        scope.launch {
+            try { list.scrollToItem(a.page, offset) }
+            catch (e: IllegalArgumentException) { list.scrollToItem(a.page, offset.coerceAtLeast(0)) }
+            // 1.6.0 (owner's video 23.12.2026): this places it with the old size of the page above; when that page has grown it has pushed
+            // the touched word down, away from the finger. So the place is looked at once more as soon as the new sizes are there
+            repeat(2) {
+                androidx.compose.runtime.withFrameNanos { }
+                if (turn != vGen) return@launch
+                val now = list.layoutInfo.visibleItemsInfo.firstOrNull { it.index == a.page }?.offset ?: return@repeat
+                val off = (now + offset).toFloat()
+                if (kotlin.math.abs(off) > 1f) list.dispatchRawDelta(off)
+            }
+        }
         val col = ZoomAnchor.columnWidth(viewportPx, basePagePx, z1, paddingPx)
         val target = kotlin.math.round(ZoomAnchor.horizontalScroll(a.u, c.x, col, viewportPx, z1)).toInt()
         val gen = ++hGen
