@@ -9,6 +9,7 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.performScrollToIndex
 import androidx.compose.ui.test.performTouchInput
@@ -210,8 +211,8 @@ class Release123FormTest {
             rule.onAllNodesWithTag("precision_toggle").fetchSemanticsNodes().isNotEmpty() }
         if (rule.onAllNodesWithTag("precision_toggle").fetchSemanticsNodes().isEmpty()) rule.onNodeWithTag("palette_more").performClick()
         rule.waitUntil(10_000) { rule.onAllNodesWithTag("precision_toggle").fetchSemanticsNodes().isNotEmpty() }
-        rule.onNodeWithTag("precision_toggle").performClick()
-        rule.waitUntil(10_000) { rule.onAllNodesWithTag("precision_pad").fetchSemanticsNodes().isNotEmpty() }
+        rule.onNodeWithTag("precision_toggle").performScrollTo().performClick()
+        runCatching { rule.waitUntil(10_000) { rule.onAllNodesWithTag("precision_pad").fetchSemanticsNodes().isNotEmpty() } }.onFailure { shot("FAIL_pad"); throw it }
         shot("63_precision_pad")
         rule.onNodeWithTag("pad_right").performClick()
         rule.waitUntil(10_000) { Sessions.get(id)!!.current.overlays.first { it.id == "pp1" }.cx > 300.5f }

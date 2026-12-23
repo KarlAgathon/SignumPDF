@@ -48,6 +48,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -1912,7 +1913,7 @@ fun ScanScreen() {
                 }
             }
             // the page; tap = whole screen (idea 7), hold = the original photo (idea 3)
-            Box(Modifier.fillMaxWidth().weight(1f).clipToBounds()) {
+            val sheet158: @Composable (Modifier) -> Unit = { where -> Box(where.clipToBounds()) {
                 val original = if (holdOriginal149) originalPreview(page.file, 1600) else null
                 val shown = original ?: preview?.bitmap
                 if (shown != null) Box(Modifier.fillMaxSize().testTag("scan_expand_preview")) {
@@ -1940,7 +1941,8 @@ fun ScanScreen() {
                     }
                     LaunchedEffect(msg) { kotlinx.coroutines.delay(4000); if (undoBar149 == msg) undoBar149 = null }
                 }
-            }
+            } }
+            val below158: @Composable androidx.compose.foundation.layout.ColumnScope.() -> Unit = {
             if (preview?.fallback == true) Text(stringResource(R.string.scan_gray_fallback), color = colors.text2,
                 modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp))
             // at most ~5 big thumbnails, the rest by swiping (owner: for weak eyes); 1.5.3: none for a single page
@@ -2023,6 +2025,12 @@ fun ScanScreen() {
                 else -> Unit
             }
             ScanBottom149(idle, onShare = { startShare153() }, onSave = { startSave153() }, onContinue = { continue158() })
+            }
+            // 1.5.8: a phone lying down — the page at the left with the whole height, everything else beside it
+            if (io.github.karlagathon.signumpdf.ui.components.fit157().low) Row(Modifier.fillMaxWidth().weight(1f)) {
+                sheet158(Modifier.weight(1f).fillMaxHeight())
+                Column(Modifier.weight(1f).fillMaxHeight().verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.Center) { below158() }
+            } else { sheet158(Modifier.fillMaxWidth().weight(1f)); below158() }
         }
         if (pick149) PickPages149(pages.size, picked149, { i -> pageThumb(pages[i]) },
             onDone = { picked149 = it; scope149 = Scope149.PICKED; pick149 = false }, onCancel = { pick149 = false })

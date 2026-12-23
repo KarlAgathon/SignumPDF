@@ -194,6 +194,7 @@ class Update158Test {
             ui { io.github.karlagathon.signumpdf.scan.ScanSession.clear(ctx); Prefs.scanAutoCapture = false; Prefs.lastKind158 = "DOCUMENT"; App.home(); App.go(Screen.Scan) }
             wait("kinds158"); tap("kind_now158"); wait("cameraScan"); take(1); assertTrue("the camera stays", has("cameraScan")); whole("cam_pages"); shot("340_one_$name"); take(2); shot("341_two_$name")
             tap("cam_pages"); rule.waitUntil(30_000) { !has("cameraScan") }; Thread.sleep(3000); shot("342_preview_$name")
+            turn(true); Thread.sleep(2500); for (b in listOf("scan_review_share", "scan_finish", "scan_continue")) whole(b); shot("342_preview_${name}_land"); tap("scan149_tool_filter"); shot("342_filter_${name}_land"); turn(false)
             ui { App.home(); io.github.karlagathon.signumpdf.scan.ScanSession.clear(ctx); Prefs.lastKind158 = "BOOK"; App.go(Screen.Scan) }
             wait("kinds158"); tap("kinds_scan158"); take(2); shot("343_book_$name"); tap("cam_pages"); Thread.sleep(3000); shot("344_book_preview_$name")
             ui { App.home(); io.github.karlagathon.signumpdf.scan.ScanSession.clear(ctx); Prefs.lastKind158 = "WHITEBOARD"; App.go(Screen.Scan) }
