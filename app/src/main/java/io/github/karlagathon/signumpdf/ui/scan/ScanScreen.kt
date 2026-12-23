@@ -622,7 +622,7 @@ private fun renderCardSide(side: ScanPage, maxSide: Int): ScanRender? {
  * Now it is the finished side as it stands on the sheet. Fast shows only the small picture, so it stays quick.
  */
 internal fun takenPicture158(page: ScanPage): Bitmap? = runCatching {
-    (if (io.github.karlagathon.signumpdf.data.Prefs.carefulCard158) renderCardSide(page, 1500) else renderScanPage(page, 260, composeCard = false))?.bitmap?.apply { setHasMipMap(true) }
+    (if (io.github.karlagathon.signumpdf.data.Prefs.carefulCard158) renderCardSide(page, 3000) else renderScanPage(page, 260, composeCard = false))?.bitmap?.apply { setHasMipMap(true) }
 }.getOrNull()
 
 /**

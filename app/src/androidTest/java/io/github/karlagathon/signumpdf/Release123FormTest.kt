@@ -88,7 +88,7 @@ class Release123FormTest {
 
     private fun open(startPage: Int = 0): String {
         var id: String? = null
-        ui { App.openFile(fixture(), "SIGNUM_Form_Test.pdf") { s -> id = s.id; App.go(Screen.Workspace(s.id, WsMode.VIEW, io.github.karlagathon.signumpdf.ui.workspace.StartAction.TOOLS)) } }
+        ui { App.openFile(fixture(), "SIGNUM_Form_Test.pdf") { s -> id = s.id; App.go(Screen.Workspace(s.id, WsMode.VIEW, io.github.karlagathon.signumpdf.ui.StartAction.TOOLS)) } }
         rule.waitUntil(30_000) { id != null && App.top is Screen.Workspace }
         Thread.sleep(2500); rule.waitForIdle()
         // a tap is routed to a form field only once the fields of the current revision are known

@@ -102,7 +102,7 @@ class Release111Test {
 
     private fun open(mode: WsMode = WsMode.VIEW): String {
         var id: String? = null
-        ui { App.openFile(fixture(), "R111.pdf") { s -> id = s.id; App.go(Screen.Workspace(s.id, mode, if (mode == WsMode.VIEW) io.github.karlagathon.signumpdf.ui.workspace.StartAction.TOOLS else io.github.karlagathon.signumpdf.ui.workspace.StartAction.NONE)) } }
+        ui { App.openFile(fixture(), "R111.pdf") { s -> id = s.id; App.go(Screen.Workspace(s.id, mode, if (mode == WsMode.VIEW) io.github.karlagathon.signumpdf.ui.StartAction.TOOLS else io.github.karlagathon.signumpdf.ui.StartAction.NONE)) } }
         rule.waitUntil(30_000) { id != null && App.top is Screen.Workspace }
         Thread.sleep(2000); rule.waitForIdle()
         return id!!
