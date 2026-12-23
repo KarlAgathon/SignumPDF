@@ -38,7 +38,7 @@ def through():
     return False
 check("install 1.5.7", "Success" in adb("install", "-r", old, t=600)); sh("logcat", "-c")
 start(); check("first start of 1.5.7", through()); pic("old_home")
-check("update in place to 1.5.8", "Success" in adb("install", "-r", new, t=600)); check("version", "versionName=1.5.8" in sh("dumpsys", "package", P))
+check("update in place to 1.5.9", "Success" in adb("install", "-r", new, t=600)); check("version", "versionName=1.5.9" in sh("dumpsys", "package", P))
 sh("logcat", "-c"); r = sh("cmd", "package", "compile", "-m", "verify", "-f", P, t=900); say("   verify: " + r.strip()[:80])
 v = [l for l in sh("logcat", "-d").splitlines() if re.search(r"VerifyError|Verifier rejected|[Vv]erification error|soft failure|hard failure|failed lock verification", l)]
 (out / "verify.txt").write_text("\n".join(v)); check("every class accepted", not any("signumpdf" in l and not "lock verification" in l for l in v), f"({len(v)} notes)")
