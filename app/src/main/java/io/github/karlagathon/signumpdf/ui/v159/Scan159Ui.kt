@@ -85,7 +85,7 @@ private fun Leaf159(picture: Bitmap?, number: String, gold: Boolean, modifier: M
 @Composable
 internal fun Pages159(count: Int, taken: Set<Int>, enabled: Boolean, thumb: @Composable (Int) -> Bitmap?, big: @Composable (Int, () -> Unit) -> Unit, onToggle: (Int) -> Unit, onAll: () -> Unit, onNone: () -> Unit,
                       onThrow: () -> Unit, onShare: () -> Unit, onSave: () -> Unit, onContinue: () -> Unit, onClose: () -> Unit) {
-    val fit = fit157()
+    val fit = fit157(); io.github.karlagathon.signumpdf.ui.components.LowBars158()
     var looking by remember { mutableStateOf(false) }
     var open by remember { mutableIntStateOf(-1) }
     BackHandler { if (open >= 0) open = -1 else onClose() }
@@ -157,7 +157,7 @@ internal class Target159(val uri: String, val name: String, val pages: Int)
 /** 1.5.9: where the scan goes — a document of its own (first), the one used last, or any other */
 @Composable
 internal fun Where159(pages: Int, last: Target159, onNew: () -> Unit, onLast: () -> Unit, onOther: () -> Unit, onClose: () -> Unit) {
-    val fit = fit157(); BackHandler { onClose() }
+    val fit = fit157(); io.github.karlagathon.signumpdf.ui.components.LowBars158(); BackHandler { onClose() }
     val new: @Composable (Modifier) -> Unit = { m -> Choice159(Art159.NEW, stringResource(R.string.d159_new_doc), stringResource(R.string.d159_new_doc_sub), true, "where159_new", m, if (fit.low) 120.dp else 138.dp, onNew) }
     val old: @Composable (Modifier) -> Unit = { m -> Choice159(Art159.ADD, last.name, if (last.pages > 0) stringResource(R.string.d159_add_sub, last.pages) else stringResource(R.string.d159_add_sub0), null, "where159_last", m, if (fit.low) 120.dp else 138.dp, onLast) }
     val other: @Composable (Modifier) -> Unit = { m -> val s = RoundedCornerShape(20.dp)
@@ -178,7 +178,7 @@ internal fun Where159(pages: Int, last: Target159, onNew: () -> Unit, onLast: ()
 /** 1.5.9: where in the document — the new pages are gold; a touch on a page puts them behind it */
 @Composable
 internal fun Place159(s: DocumentSession, fresh: Int, thumb: @Composable (Int) -> Bitmap?, onAdd: (Int) -> Unit, onClose: () -> Unit) {
-    val n = s.geoms.size; var at by remember { mutableIntStateOf(n) }; val fit = fit157(); BackHandler { onClose() }
+    val n = s.geoms.size; var at by remember { mutableIntStateOf(n) }; val fit = fit157(); io.github.karlagathon.signumpdf.ui.components.LowBars158(); BackHandler { onClose() }
     var behind by remember { mutableStateOf(false) }
     val state = rememberLazyGridState(initialFirstVisibleItemIndex = (n - 3).coerceAtLeast(0))
     LaunchedEffect(at) { if (at == 0) state.animateScrollToItem(0) else if (at == n) state.animateScrollToItem((n + fresh - 1).coerceAtLeast(0)) }

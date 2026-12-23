@@ -93,7 +93,7 @@ internal fun CompareScreen159(first: Pair<File, File>? = null) {
         } }
     val shown = both
     if (shown != null) { Changes159(shown) { both = null }; return }
-    val fit = fit157(); val tap = stringResource(R.string.d159_cmp_pick)
+    val fit = fit157(); val tap = stringResource(R.string.d159_cmp_pick); io.github.karlagathon.signumpdf.ui.components.LowBars158()
     Column(Modifier.fillMaxSize().background(Ground159).windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom)).testTag("compare159")) {
         SignumTopBar(stringResource(R.string.d159_cmp), onBack = { App.back() })
         val one: @Composable (Modifier) -> Unit = { m -> Choice159(Art159.OLD, stringResource(R.string.d159_cmp_old), old?.name ?: tap, null, "compare159_old", m, if (fit.low) 104.dp else 138.dp) { pickOld.launch(arrayOf("application/pdf")) } }
@@ -118,6 +118,8 @@ private fun Changes159(b: Both, onClose: () -> Unit) {
     // two pages side by side need width
     val two = fit.lying || fit.tablet
     fun boxes(old: Boolean, page: Int) = b.changes.withIndex().flatMap { (i, c) -> (if (old) c.oldAt else c.newAt).filter { it.first == page }.map { it.second to (i == at) } }
+    io.github.karlagathon.signumpdf.ui.components.LowBars158()
+    if (list) { ChangeList159(b, at, { at = it; list = false }) { list = false }; return }
     Column(Modifier.fillMaxSize().background(Ground159).windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom)).testTag("changes159")) {
         if (!fit.low) SignumTopBar(if (two) stringResource(R.string.d159_cmp) else b.new.name, onBack = onClose)
         Box(Modifier.fillMaxWidth().weight(1f)) {
@@ -140,16 +142,18 @@ private fun Changes159(b: Both, onClose: () -> Unit) {
                 BarItem157("next", Icons.Outlined.KeyboardArrowDown, stringResource(R.string.next)) { at = (at + 1) % b.changes.size }, BarItem157("list", Icons.Outlined.FormatListBulleted, stringResource(R.string.d159_cmp_list)) { list = true })
             Bar159(bar, BarItem157("close", Icons.Outlined.Close, stringResource(R.string.close), run = onClose), "changes159_bar", Modifier.align(Alignment.BottomCenter).padding(horizontal = 14.dp, vertical = if (fit.low) 6.dp else 14.dp).widthIn(max = 600.dp).fillMaxWidth(),
                 head = { Words(now, Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = if (fit.low) 5.dp else 10.dp).testTag("changes159_now"), if (fit.low) 1 else 3) })
-            if (list) Column(Modifier.matchParentSize().background(Ground159).testTag("changes159_list")) {
-                SignumTopBar(stringResource(R.string.d159_cmp_list), onBack = { list = false })
-                LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
-                    itemsIndexed(b.changes) { i, c ->
-                        Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(if (i == at) Champagne.Chosen else Color(0xFF151518)).clickable(role = Role.Button) { at = i; list = false }.padding(14.dp).testTag("change159_$i"), verticalAlignment = Alignment.CenterVertically) {
-                            Text("${i + 1}", color = Champagne.Soft, fontSize = 18.sp, fontWeight = FontWeight.Bold, modifier = Modifier.widthIn(min = 34.dp))
-                            Column(Modifier.weight(1f)) { Words(c, Modifier, 6); Text(stringResource(R.string.d159_page, c.newPage + 1), color = Color(0xFFAAA69D), fontSize = 14.sp, modifier = Modifier.padding(top = 3.dp)) }
-                        }
-                    }
-                }
+        }
+    }
+}
+
+@Composable
+private fun ChangeList159(b: Both, at: Int, onPick: (Int) -> Unit, onClose: () -> Unit) = Column(Modifier.fillMaxSize().background(Ground159).windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom)).testTag("changes159_list")) {
+    SignumTopBar(stringResource(R.string.d159_cmp_list), onBack = onClose)
+    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
+        itemsIndexed(b.changes) { i, c ->
+            Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(if (i == at) Champagne.Chosen else Color(0xFF151518)).clickable(role = Role.Button) { onPick(i) }.padding(14.dp).testTag("change159_$i"), verticalAlignment = Alignment.CenterVertically) {
+                Text("${i + 1}", color = Champagne.Soft, fontSize = 18.sp, fontWeight = FontWeight.Bold, modifier = Modifier.widthIn(min = 34.dp))
+                Column(Modifier.weight(1f)) { Words(c, Modifier, 6); Text(stringResource(R.string.d159_page, c.newPage + 1), color = Color(0xFFAAA69D), fontSize = 14.sp, modifier = Modifier.padding(top = 3.dp)) }
             }
         }
     }

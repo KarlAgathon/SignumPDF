@@ -59,7 +59,7 @@ internal fun Share159(summary: String, mayLock: Boolean, ready: Boolean, options
             if (step == 0) {
                 SignumTopBar(stringResource(R.string.share), onBack = onClose)
                 Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                    val h = if (fit.low) 96.dp else 128.dp
+                    val h = if (fit.low) 64.dp else 128.dp
                     val a: @Composable (Modifier) -> Unit = { m -> Choice159(Art159.PLAIN, stringResource(R.string.d159_plain), stringResource(R.string.d159_plain_sub), !lock, "share159_plain", m, h) { lock = false } }
                     val b: @Composable (Modifier) -> Unit = { m -> Choice159(Art159.LOCK, stringResource(R.string.d159_locked), stringResource(R.string.d159_locked_sub), lock, "share159_lock", m, h) { if (!mayLock) onLock(); lock = true } }
                     if (fit.one) Row(wide.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(14.dp)) { a(Modifier.weight(1f).fillMaxHeight()); b(Modifier.weight(1f).fillMaxHeight()) } else { a(wide); b(wide) }

@@ -118,16 +118,16 @@ class Update159Test {
         assertEquals(Touch159.Kind.entries.toSet() - Touch159.Kind.WEB, spots(id).map { it.found.kind }.toSet()); shot("400_lines_$name")
         for (k in listOf(Touch159.Kind.IBAN, Touch159.Kind.PHONE, Touch159.Kind.DATE, Touch159.Kind.MAIL, Touch159.Kind.ADDRESS)) {
             touchSpot(id, k); whole("touched159"); shot("401_${k.name.lowercase()}_$name"); tap("touched159_close"); gone("touched159") }
-        touchSpot(id, Touch159.Kind.IBAN); assertTrue(words("touched159_value"), "DE89 3704 0044 0532 0130 00" in words("touched159_value")); tap("touched159_copy"); gone("touched159")
+        touchSpot(id, Touch159.Kind.IBAN); wait("touched159_value"); assertTrue(words("touched159_value"), "DE89 3704 0044 0532 0130 00" in words("touched159_value")); tap("touched159_copy"); gone("touched159")
         val clip = ctx.getSystemService(android.content.ClipboardManager::class.java); ui { assertEquals("DE89370400440532013000", clip.primaryClip?.getItemAt(0)?.text?.toString()) }
-        touchSpot(id, Touch159.Kind.DATE); tap("touched159_mark"); rule.waitUntil(8000) { rule.runOnUiThread { state(id).textSel != null } }; shot("402_marked_$name"); back(); back()
+        touchSpot(id, Touch159.Kind.DATE); wait("touched159"); tap("touched159_mark"); rule.waitUntil(8000) { rule.runOnUiThread { state(id).textSel != null } }; shot("402_marked_$name"); back(); back()
         turn(true); Thread.sleep(2500); shot("403_lines_${name}_land"); ui { state(id).textSel = null; state(id).marking154 = false; state(id).markTool154 = null }
         runCatching { touchSpot(id, Touch159.Kind.PHONE); whole("touched159"); for (t in listOf("call", "sms", "contact", "copy", "close")) whole("touched159_$t") }.onFailure { shot("FAIL_touch_land"); throw it }; shot("404_phone_${name}_land"); back(); gone("touched159")
         ui { Prefs.touch159 = false }; Thread.sleep(600); assertTrue("switched off", !has("touch_lines159"))
     }
 
     @Test fun b_magnifier() {
-        val id = open("Lease", letter + "\n\n" + "Die Haltung von Kleintieren ist erlaubt. ".repeat(60)); tap("viewer_restore_controls"); tap("read_lens159"); wait("lens159")
+        val id = open("Lease", "Die Haltung von Kleintieren ist erlaubt. ".repeat(60) + "\n\n" + letter); tap("viewer_restore_controls"); tap("read_lens159"); wait("lens159")
         val v = App.activity!!.window.decorView; val (o, s) = rule.runOnUiThread { state(id).pagePlacement[0]!! }; val b = spots(id).first { it.found.kind == Touch159.Kind.DATE }.boxes.first()
         val at = o + Offset(b.left * s, (b.top + b.bottom) / 2 * s); finger(Offset(v.width * .2f, at.y), at); Thread.sleep(900); shot("410_lens_$name"); whole("lens159_page")
         assertTrue("the lens is as wide as the screen", box("lens159_page").width > v.width * .9f); assertTrue("the finger stays free", box("lens159_page").bottom < at.y)

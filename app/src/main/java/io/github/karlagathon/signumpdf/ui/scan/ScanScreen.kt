@@ -57,7 +57,6 @@ import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
-import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.layout.width
@@ -90,7 +89,6 @@ import androidx.compose.material.icons.outlined.AutoAwesome
 import androidx.compose.material.icons.outlined.Badge
 import androidx.compose.material.icons.automirrored.outlined.MenuBook
 import androidx.compose.material.icons.outlined.Close
-import androidx.compose.material.icons.outlined.FindInPage
 import androidx.compose.material.icons.outlined.Description
 import androidx.compose.material.icons.outlined.DocumentScanner
 import androidx.compose.material.icons.outlined.AspectRatio
@@ -852,18 +850,8 @@ fun ScanScreen() {
     // 1.4.5 items 01–06: the Pages screen (grid with ticks) and "save only the ticked pages"
     /** 1.5.3: the page that was just cut out cleanly ("Papir je izrezan", gone after a moment) */
     var cutNote153 by remember { mutableStateOf<String?>(null) }
-    /** 1.5.9 (his idea): the pages that were unticked — they stay in the scan and are only not saved or shared */
-    var off159 by rememberSaveable { mutableStateOf(setOf<String>()) }
-    var pagesOpen159 by rememberSaveable { mutableStateOf(false) }
-    /** "Where should I save it?" and the document the scan is put into */
-    var where159 by remember { mutableStateOf(false) }
-    var last159 by remember { mutableStateOf<io.github.karlagathon.signumpdf.ui.v159.Target159?>(null) }
-    var place159 by remember { mutableStateOf<io.github.karlagathon.signumpdf.data.DocumentSession?>(null) }
-    /** a page number that is printed on the papers but was not scanned, and the one that is being taken now */
-    var gap159 by remember { mutableStateOf<io.github.karlagathon.signumpdf.scan.PageGap159.Gap?>(null) }
-    var gapOff159 by rememberSaveable { mutableStateOf("") }
-    var wanted159 by remember { mutableStateOf<Int?>(null) }
-    val read159 = remember { HashMap<String, io.github.karlagathon.signumpdf.scan.PageGap159.No?>() }
+    /** 1.5.9: what happens after scanning (page choice, missing page, where to save); on its own, this function is long enough */
+    val f159 = rememberSaveable(saver = Flow159.Saver) { Flow159() }
     var saveOnly by remember { mutableStateOf<Set<Int>?>(null) }
     /** next update: scanning from inside a document adds the pages to it ("Scan and add a page") */
     val addTo = remember { App.scanTarget.also { App.scanTarget = null } }
@@ -1060,9 +1048,6 @@ fun ScanScreen() {
             }
     }
 
-    /** 1.5.9: the reader for QR codes; closing it leads back to the pictures */
-    var qr159 by remember { mutableStateOf(false) }
-    var qrLast159 by remember { mutableStateOf(false) }
 
     /** 1.5.8: the next page — first what it is (the scanner of Google asks by itself) */
     fun continue158() { if (provider == ScannerProvider.GOOGLE) { continuous = true; capture(askMode = false) } else { scanKind = pages.lastOrNull()?.kind ?: scanKind; kinds158 = 3 } }
@@ -1128,9 +1113,9 @@ fun ScanScreen() {
         Box(Modifier.fillMaxSize().background(Color.Black))
         return
     }
-    if (qr159) { io.github.karlagathon.signumpdf.ui.v159.QrScreen159 { qr159 = false }; return }
+    if (f159.qr) { io.github.karlagathon.signumpdf.ui.v159.QrScreen159 { f159.qr = false }; return }
     if (kinds158 != 0 && !internalCamera) {
-        Kinds158(if (qrLast159) ScanKind.QR else scanKind, onOpen = { k -> if (k == ScanKind.QR) { qr159 = true; qrLast159 = true; return@Kinds158 }; qrLast159 = false; Prefs.lastKind158 = k.name; kinds158 = 0; scanKind = k; continuous = true; capture(askMode = false) }, onClose = {
+        Kinds158(if (f159.qrLast) ScanKind.QR else scanKind, onOpen = { k -> if (k == ScanKind.QR) { f159.qr = true; f159.qrLast = true; return@Kinds158 }; f159.qrLast = false; Prefs.lastKind158 = k.name; kinds158 = 0; scanKind = k; continuous = true; capture(askMode = false) }, onClose = {
             val from = kinds158; kinds158 = 0
             if (from == 2) { continuous = true; capture(askMode = false) }
             else if (pages.isEmpty()) { ScanSession.clear(ctx); App.back() }
@@ -1404,11 +1389,11 @@ fun ScanScreen() {
                         }
                         commit(pages + added, pages.size + added.size - 1)
                         if (!continuous) internalCamera = false
-                    } else if (wanted159 != null) {
+                    } else if (f159.wanted != null) {
                         // 1.5.9: the missing page goes to its own place
-                        val put = io.github.karlagathon.signumpdf.scan.PageGap159.place(gap159?.seen.orEmpty(), wanted159!!).coerceIn(0, pages.size)
+                        val put = io.github.karlagathon.signumpdf.scan.PageGap159.place(f159.gap?.seen.orEmpty(), f159.wanted!!).coerceIn(0, pages.size)
                         commit(pages.toMutableList().apply { add(put, accepted) }, put)
-                        wanted159 = null; continuous = true; internalCamera = false
+                        f159.wanted = null; continuous = true; internalCamera = false
                     } else {
                         commit(pages + accepted, pages.size)
                         if (kind == ScanKind.CARD) backOf = accepted.file.absolutePath
@@ -1425,16 +1410,15 @@ fun ScanScreen() {
                 result.isSuccess
             }, onClose = {
                 internalCamera = false
-                if (wanted159 != null) { wanted159 = null; continuous = true }
+                if (f159.wanted != null) { f159.wanted = null; continuous = true }
                 replacement = null
                 backOf = null
                 if (pages.isEmpty()) { ScanSession.clear(ctx); App.back() }
             }, onGallery = { internalCamera = false; importImages.launch(arrayOf("image/*")) },
             onNoCamera = { Diagnostics.scanEvent(Diagnostics.ScanEvent.CAMERA_DENIED_OR_UNAVAILABLE); internalCamera = false; googleError = R.string.scanner_internal_failed },
             onSkipBack = { Diagnostics.scanEvent(Diagnostics.ScanEvent.REAR_SKIPPED); backOf = null; internalCamera = false }, front152 = front152,
-            mayPick158 = replacement == null && wanted159 == null, onPickKind = { internalCamera = false; kinds158 = 2 })
-        wanted159?.let { n -> io.github.karlagathon.signumpdf.ui.v159.Numbers159(gap159?.of ?: n, n, Modifier.align(Alignment.TopCenter)
-            .then(if (io.github.karlagathon.signumpdf.ui.components.fit157().low) Modifier.padding(top = 8.dp) else Modifier.windowInsetsPadding(WindowInsets.safeDrawing.only(androidx.compose.foundation.layout.WindowInsetsSides.Top)).padding(top = 100.dp))) }
+            mayPick158 = replacement == null && f159.wanted == null, onPickKind = { internalCamera = false; kinds158 = 2 })
+        Wanted159(f159)
         }
         return
     }
@@ -1581,7 +1565,7 @@ fun ScanScreen() {
                 if (partSize == 0L) throw java.io.IOException("saved file is empty")
                 val done = first ?: return@launchBusy; val mime = format.mime
                 if (format == ScanSaveFormat.PDF) runCatching { Prefs.addRecent(io.github.karlagathon.signumpdf.data.RecentDoc(done.toString(), partName.ifEmpty { filenameOf(done) }, partSize.coerceAtLeast(0), mime, System.currentTimeMillis())) }
-                savedPages = null; savedUri = null; saveOnly = null; documentReady = false; pagesOpen159 = false
+                savedPages = null; savedUri = null; saveOnly = null; documentReady = false; f159.open = false
                 App.toastAction(App.str(R.string.s146_saved_home, partName.ifEmpty { filenameOf(done) }), App.str(R.string.open)) { openSaved(done, mime) }
                 return@launchBusy
             }
@@ -1843,78 +1827,14 @@ fun ScanScreen() {
                 if (next.isEmpty()) App.back()
             },
         )
-    fun taken159() = io.github.karlagathon.signumpdf.ui.v159.Left159.taken(pages.map { it.file.absolutePath }, off159)
-    /** null = all of them */
-    fun part159(): Set<Int>? = taken159().takeIf { it.size < pages.size }
     fun openSave153(only: Set<Int>?) { saveOnly = only; if (readyName.isBlank()) readyName = name(); documentReady = true }
-    fun startShare153() { if (taken159().isEmpty()) pagesOpen159 = true else share(only = part159()) }
-    fun startSave153() { if (taken159().isEmpty()) pagesOpen159 = true else if (last159 != null && addTo == null && pages.none { it.kind.idDocument }) where159 = true else openSave153(part159()) }
-    // the document that was used last and can be written to
-    LaunchedEffect(Unit) {
-        last159 = withContext(Dispatchers.IO) { Prefs.recents.filter { it.mime == "application/pdf" }.take(6).firstNotNullOfOrNull { r -> runCatching {
-            val u = android.net.Uri.parse(r.uri); val m = FileIO.meta(ctx, u)
-            if (!(m.writable || own159(u)) || ctx.contentResolver.openInputStream(u)?.use { it.read() } != '%'.code) null else io.github.karlagathon.signumpdf.ui.v159.Target159(r.uri, r.name.removeSuffix(".pdf"), Prefs.pageCount151(r.uri)) }.getOrNull() } }
-    }
-    fun openTarget159(u: android.net.Uri) = App.openDocument(u) { s ->
-        if (s.info?.canModify != true || s.info?.encrypted == true) { App.toast(App.str(R.string.d159_locked_doc)); io.github.karlagathon.signumpdf.data.Sessions.close(s.id) } else { where159 = false; place159 = s } }
-    val pickTarget159 = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { u -> if (u != null) openTarget159(u) }
-    /** the pages go into [target] before page [at]; the document is saved, and the step can be undone in it */
-    fun addAt159(target: io.github.karlagathon.signumpdf.data.DocumentSession, at: Int) {
-        val part = part159(); val snapshot = part?.let { o -> pages.filterIndexed { i, _ -> i in o } } ?: pages
-        App.launchBusy(App.str(R.string.saving), Diagnostics.Operation.SCAN_SAVE) {
-            val temp = File.createTempFile("scan_add_", ".pdf", ctx.cacheDir); val joined = File.createTempFile("scan_join_", ".pdf", ctx.cacheDir)
-            try {
-                withContext(Dispatchers.IO) { writeScanPdf(snapshot, temp, scanLayout()) }
-                val n = target.geoms.size
-                if (at >= n) target.commitNative(label = io.github.karlagathon.signumpdf.data.HistoryLabel(R.string.history_scan_added)) { a, b -> PdfTools.merge(listOf(a, temp), b) }
-                else target.commitPages(ctx) { a, b ->
-                    PdfTools.merge(listOf(a, temp), joined)
-                    val all = io.github.karlagathon.signumpdf.pdf.PdfEngine.withDoc(joined) { it.numberOfPages }
-                    PdfTools.reorder(joined, b, (0 until at) + (n until all) + (at until n))
-                }
-            } finally { temp.delete(); joined.delete() }
-            target.lastPage = at
-            // the document on the phone is written at once; what it was before is kept as a version
-            val u = target.sourceUri
-            if (u != null && (target.sourceWritable || own159(u))) runCatching {
-                val out = target.protectedCopy(ctx, !Prefs.flattenOnSave)
-                try { withContext(Dispatchers.IO) {
-                    io.github.karlagathon.signumpdf.pdf.PdfEngine.withDoc(out) { require(it.numberOfPages == target.geoms.size) }
-                    io.github.karlagathon.signumpdf.data.Versions.keep(ctx, u); FileIO.writeToUri(ctx, out, u) } } finally { out.delete() }
-                target.markSaved()
-            }.onFailure { if (it is kotlinx.coroutines.CancellationException) throw it; App.fail(it) }
-            place159 = null
-            App.toast(App.str(R.string.scan_pages_added, snapshot.size))
-            val to = io.github.karlagathon.signumpdf.ui.Screen.Workspace(target.id, io.github.karlagathon.signumpdf.ui.WsMode.VIEW)
-            if (part == null) { ScanSession.clear(ctx); App.home(); App.go(to) } else { pagesOpen159 = false; App.go(to) }
-        }
-    }
-    // 1.5.9 "Fali li stranica?": the printed page numbers are read on the phone, only until the first page without one
-    LaunchedEffect(pages, backgroundBusy) {
-        if (backgroundBusy > 0 || pages.size !in 2..80 || addTo != null || pages.any { it.kind != ScanKind.DOCUMENT }) { gap159 = null; return@LaunchedEffect }
-        kotlinx.coroutines.delay(700)
-        val list = pages.map { p ->
-            val key = p.file.absolutePath + "|" + p.crop.contentHashCode() + "|" + p.rotation
-            if (key !in read159) read159[key] = withContext(Dispatchers.Default) { runCatching { number159(p) }.getOrNull() }
-            read159[key] ?: run { gap159 = null; return@LaunchedEffect }
-        }
-        gap159 = io.github.karlagathon.signumpdf.scan.PageGap159.of(list)
-    }
-    val gapNow159 = gap159?.takeIf { it.missing.toString() != gapOff159 }
-    fun take159(n: Int) { gapOff159 = ""; wanted159 = n; continuous = false; scanKind = ScanKind.DOCUMENT; provider = ScannerProvider.SIGNUM; capture(askMode = false) }
-    place159?.let { s -> io.github.karlagathon.signumpdf.ui.v159.Place159(s, taken159().size, { k -> taken159().sorted().getOrNull(k)?.let { pageThumb(pages[it]) } }, { addAt159(s, it) }) {
-        place159 = null; io.github.karlagathon.signumpdf.data.Sessions.close(s.id); where159 = true }; return }
-    if (where159) last159?.let { l -> io.github.karlagathon.signumpdf.ui.v159.Where159(taken159().size, l, { where159 = false; openSave153(part159()) }, { openTarget159(android.net.Uri.parse(l.uri)) }, { pickTarget159.launch(arrayOf("application/pdf")) }) { where159 = false }; return }
-    if (pagesOpen159 && pages.size > 1 && !isCard) {
-        val keys = io.github.karlagathon.signumpdf.ui.v159.Left159.keys(pages.map { it.file.absolutePath })
-        io.github.karlagathon.signumpdf.ui.v159.Pages159(pages.size, taken159(), !capturing && App.busy == null && !pendingSave && backgroundBusy == 0, { i -> pages.getOrNull(i)?.let { pageThumb(it, 320) } },
-            big = { i, close -> val b = pages.getOrNull(i)?.let { pageThumb(it, 2000) }; if (b != null) ZoomImage(b, i) { close() } },
-            onToggle = { i -> off159 = if (keys[i] in off159) off159 - keys[i] else off159 + keys[i] }, onAll = { off159 = emptySet() }, onNone = { off159 = keys.toSet() },
-            onThrow = {
-                val t = taken159(); val gone = pages.size - t.size
-                userCommit(pages.filterIndexed { i, _ -> i in t }, 0); off159 = emptySet()
-                App.toastAction(App.str(R.string.d153_pages_removed, gone), App.str(R.string.undo)) { undo149() }
-            }, onShare = { startShare153() }, onSave = { startSave153() }, onContinue = { pagesOpen159 = false; continue158() }) { pagesOpen159 = false }
+    fun startShare153() { if (f159.taken(pages).isEmpty()) f159.open = true else share(only = f159.part(pages)) }
+    fun startSave153() { if (f159.taken(pages).isEmpty()) f159.open = true else if (f159.last != null && addTo == null && pages.none { it.kind.idDocument }) f159.where = true else openSave153(f159.part(pages)) }
+    fun take159(n: Int) { f159.gapOff = ""; f159.wanted = n; continuous = false; scanKind = ScanKind.DOCUMENT; provider = ScannerProvider.SIGNUM; capture(askMode = false) }
+    Flow159Work(f159, pages, backgroundBusy, addTo != null)
+    if (f159.screen(pages, isCard)) {
+        Flow159Screens(f159, pages, !capturing && App.busy == null && !pendingSave && backgroundBusy == 0, onNew = { openSave153(f159.part(pages)) }, onKeep = { next -> userCommit(next, 0) }, onUndo = { undo149() },
+            onShare = { startShare153() }, onSave = { startSave153() }, onContinue = { continue158() })
         return
     }
     if (fullPreview && page != null) {
@@ -2019,10 +1939,7 @@ fun ScanScreen() {
             val why153 = ScanWhy153.find(softPages, page.file.absolutePath)
             if (why153 != null) ScanWhyRow153(why153, idle, onCrop = { crop = true }, onRetake = { retakeCurrent() },
                 onClose = { softPages = ScanWhy153.put(softPages, page.file.absolutePath, null) })
-            else if (gapNow159 != null) io.github.karlagathon.signumpdf.ui.v159.Plate159(androidx.compose.material.icons.Icons.Outlined.FindInPage, stringResource(R.string.d159_missing, gapNow159.missing.first()), stringResource(R.string.d159_missing_sub), "gap159",
-                Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp), onClick = { if (idle) take159(gapNow159.missing.first()) }) {
-                Box(Modifier.size(44.dp).clip(CircleShape).clickable(role = androidx.compose.ui.semantics.Role.Button) { gapOff159 = gapNow159.missing.toString() }.testTag("gap159_close"), contentAlignment = Alignment.Center) {
-                    Icon(Icons.Outlined.Close, stringResource(R.string.close), tint = Color(0xFFC9C5BC), modifier = Modifier.size(22.dp)) } }
+            else if (f159.gapNow != null) GapPlate159(f159, idle) { take159(it) }
             else if (cutNote153 == page.file.absolutePath) CutNote153 { cutNote153 = null }
             }
             val sheet158: @Composable (Modifier) -> Unit = { where -> Box(where.clipToBounds()) {
@@ -2044,7 +1961,7 @@ fun ScanScreen() {
                     }
                 }
                 if (pages.size > 1 && tool149 == null && undoBar149 == null && !holdOriginal149)
-                    io.github.karlagathon.signumpdf.ui.v159.Stack159(taken159().size, pages.size, idle, Modifier.align(Alignment.BottomCenter).padding(bottom = 8.dp)) { pagesOpen159 = true }
+                    io.github.karlagathon.signumpdf.ui.v159.Stack159(f159.taken(pages).size, pages.size, idle, Modifier.align(Alignment.BottomCenter).padding(bottom = 8.dp)) { f159.open = true }
                 undoBar149?.let { msg ->
                     Row(Modifier.align(Alignment.BottomCenter).padding(10.dp).fillMaxWidth().clip(RoundedCornerShape(16.dp))
                         .background(Color(0xFF26241F)).border(1.dp, Gold149, RoundedCornerShape(16.dp)).padding(horizontal = 14.dp, vertical = 6.dp)
@@ -2071,7 +1988,7 @@ fun ScanScreen() {
                     val next = pages.filterIndexed { k, _ -> k != i }
                     if (next.isEmpty()) discardDialog = true
                     else { userCommit(next, selected.coerceAtMost(next.lastIndex)); undoBar149 = App.str(R.string.d149_page_removed, i + 1) }
-                }, gap = gapNow159, onTake = { n -> take159(n) })
+                }, gap = f159.gapNow, onTake = { n -> take159(n) })
             if (!low158) note158()
             if (!low158 || (tool149 == null && pages.size > 1)) HorizontalDivider149()
             when (tool149) {
@@ -2135,8 +2052,8 @@ fun ScanScreen() {
                 else -> Unit
             }
             }
-            val bottom158: @Composable () -> Unit = { ScanBottom149(idle, onShare = { startShare153() }, onSave = { startSave153() }, onContinue = { if (gapNow159 != null) take159(gapNow159.missing.first()) else continue158() },
-                taken = if (pages.size > 1) taken159().size else 0, take = gapNow159?.missing?.first()) }
+            val bottom158: @Composable () -> Unit = { ScanBottom149(idle, onShare = { startShare153() }, onSave = { startSave153() }, onContinue = { val g = f159.gapNow; if (g != null) take159(g.missing.first()) else continue158() },
+                taken = if (pages.size > 1) f159.taken(pages).size else 0, take = f159.gapNow?.missing?.first()) }
             // 1.5.8: a phone lying down — the page at the left with the whole height, everything else beside it
             if (low158) Row(Modifier.fillMaxWidth().weight(1f)) {
                 // what there is to say about the page stands under the page, so the tools keep their names
@@ -2729,7 +2646,7 @@ internal val scanFilterLabels = mapOf(
 
 /** beta.12: the thumbnail shows the finished page (crop + filter), not the raw photo */
 @Composable
-private fun pageThumb(page: ScanPage, side: Int = 200): Bitmap? {
+internal fun pageThumb(page: ScanPage, side: Int = 200): Bitmap? {
     var image by remember(page, side) { mutableStateOf<Bitmap?>(null) }
     LaunchedEffect(page, side) { image = withContext(Dispatchers.IO) { runCatching { renderScanPage(page, side)?.bitmap }.getOrNull() } }
     return image
@@ -2745,7 +2662,7 @@ private fun originalPreview(file: File, maxSide: Int): Bitmap? {
 }
 
 @Composable
-private fun ZoomImage(b: Bitmap, key: Any, onHold: ((Boolean) -> Unit)? = null, onTap: () -> Unit) {
+internal fun ZoomImage(b: Bitmap, key: Any, onHold: ((Boolean) -> Unit)? = null, onTap: () -> Unit) {
     var scale by remember(key) { mutableFloatStateOf(1f) }
     var offset by remember(key) { mutableStateOf(Offset.Zero) }
     var area by remember { mutableStateOf(IntSize.Zero) }
@@ -3071,16 +2988,4 @@ internal suspend fun ocrScanPdf149(pdf: File, password: String?) {
         io.github.karlagathon.signumpdf.pdf.PdfTools.addOcrLayer(pdf, out, lines, password)
         if (out.length() > 0) out.copyTo(pdf, overwrite = true)
     } finally { out.delete() }
-}
-
-/** a document in SIGNUM's own folder can be written as well, although no other app says so */
-private fun own159(u: android.net.Uri) = u.scheme == "file" && u.path?.let { File(it).canWrite() } == true
-
-/** 1.5.9: the page number printed at the top or the bottom of a scanned paper; null = none, or not certain */
-private suspend fun number159(page: ScanPage): io.github.karlagathon.signumpdf.scan.PageGap159.No? {
-    val b = renderScanPage(page, 1700)?.bitmap ?: return null
-    try {
-        val h = b.height; val lines = io.github.karlagathon.signumpdf.ocr.OcrEngine.recognize(b, 1f).lines
-        return io.github.karlagathon.signumpdf.scan.PageGap159.read(lines.filter { val y = (it.box.top + it.box.bottom) / 2; y < h * .14f || y > h * .84f }.map { it.text })
-    } finally { b.recycle() }
 }
