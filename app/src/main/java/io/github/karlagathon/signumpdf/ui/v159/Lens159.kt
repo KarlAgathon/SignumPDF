@@ -1,0 +1,214 @@
+package io.github.karlagathon.signumpdf.ui.v159
+
+import android.graphics.Bitmap
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.*
+import androidx.compose.material3.Text
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.graphics.ColorMatrix
+import androidx.compose.ui.graphics.FilterQuality
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.IntSize
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import io.github.karlagathon.signumpdf.R
+import io.github.karlagathon.signumpdf.data.Prefs
+import io.github.karlagathon.signumpdf.pdf.PageScan
+import io.github.karlagathon.signumpdf.ui.components.BarItem157
+import io.github.karlagathon.signumpdf.ui.components.fit157
+import io.github.karlagathon.signumpdf.ui.theme.Champagne
+import io.github.karlagathon.signumpdf.ui.workspace.WsState
+import io.github.karlagathon.signumpdf.ui.workspace.wordAt
+import kotlin.math.roundToInt
+
+/** Pure (tested): what the wide magnifier shows. */
+internal object LensMath159 {
+    val ZOOM = floatArrayOf(1.5f, 2f, 2.6f, 3.4f, 4.4f)
+
+    /** the part of the page (in points: left, top, width, height) that fills a lens of [w] x [h] pixels. The word under the finger stays under the finger, so one movement from edge to edge reads the whole line. */
+    fun part(x: Float, y: Float, share: Float, pxPerPt: Float, w: Float, h: Float): FloatArray {
+        val pw = w / pxPerPt.coerceAtLeast(.01f); val ph = h / pxPerPt.coerceAtLeast(.01f)
+        return floatArrayOf(x - share.coerceIn(0f, 1f) * pw, y - ph / 2, pw, ph)
+    }
+
+    /** above the finger, so the hand never covers it; below only where there is no room above */
+    fun top(finger: Float, lens: Float, area: Float, gap: Float): Float {
+        val above = finger - gap - lens
+        return if (above >= 0f) above else (finger + gap).coerceAtMost((area - lens).coerceAtLeast(0f))
+    }
+
+    /** the nearest character to a point of the page, also between the lines */
+    fun near(sc: PageScan, x: Float, y: Float): Int? {
+        var best = -1; var far = Float.MAX_VALUE
+        sc.chars.forEachIndexed { i, c ->
+            val dx = maxOf(c.box.left - x, 0f, x - c.box.right); val dy = maxOf(c.box.top - y, 0f, y - c.box.bottom); val d = dx * dx + dy * dy * 6f
+            if (d < far) { far = d; best = i } }
+        return best.takeIf { it >= 0 }
+    }
+
+    /** the sentence around character [i]: text, and where the touched word stands in it */
+    fun sentence(sc: PageScan, i: Int, most: Int = 420): Triple<String, Int, Int> {
+        val c = sc.chars
+        fun height(k: Int) = (c[k].box.bottom - c[k].box.top).coerceAtLeast(1f)
+        // a new paragraph, a heading or another column is another sentence
+        fun apart(k: Int): Boolean { val a = c[k - 1]; val b = c[k]; if (a.run == b.run) return b.box.left - a.box.right > height(k) * 3f
+            return b.box.top - a.box.bottom > height(k) * .9f || b.box.top < a.box.top - height(k) || kotlin.math.abs(height(k) - height(k - 1)) > height(k) * .35f }
+        fun ends(k: Int): Boolean { val t = c[k].text; if (t != "." && t != "!" && t != "?" && t != ":") return false
+            val next = c.getOrNull(k + 1) ?: return true
+            if (!next.spaceBefore && next.run == c[k].run) return false
+            if (t == ":" ) return next.run != c[k].run
+            // "3. Januar", "Nr. 5", "z. B.": no end
+            var digits = 0; while (k - 1 - digits >= 0 && c[k - 1 - digits].text.firstOrNull()?.isDigit() == true && !(digits > 0 && c[k - digits].spaceBefore)) digits++
+            if (t == "." && (digits in 1..2 || (k < 2 || c[k - 1].spaceBefore || c[k - 2].spaceBefore))) return next.run != c[k].run && next.text.firstOrNull()?.isUpperCase() == true
+            return next.text.firstOrNull()?.isLowerCase() != true }
+        var a = i; while (a > 0 && i - a < most && !apart(a) && !ends(a - 1)) a--
+        var b = i; while (b < c.size - 1 && b - a < most && !ends(b) && !apart(b + 1)) b++
+        val (wa, wb) = wordAt(sc, i); val sb = StringBuilder(); var from = 0; var to = 0
+        for (k in a..b) {
+            if (k > a) {
+                if (c[k].run != c[k - 1].run) {
+                    // a word divided at the end of a line is put together again
+                    if (c[k - 1].text in setOf("-", "\u00AD", "\u2010") && sb.length > 1 && sb[sb.length - 2].isLetter() && c[k].text.firstOrNull()?.isLowerCase() == true) sb.setLength(sb.length - 1) else sb.append(' ')
+                } else if (c[k].spaceBefore) sb.append(' ')
+            }
+            if (k == wa) from = sb.length
+            sb.append(c[k].text)
+            if (k == wb) to = sb.length
+        }
+        return Triple(sb.toString(), from.coerceAtMost(sb.length), to.coerceIn(from.coerceAtMost(sb.length), sb.length))
+    }
+}
+
+private val Cream159 = ColorFilter.colorMatrix(ColorMatrix(floatArrayOf(.985f, 0f, 0f, 0f, 0f, 0f, .955f, 0f, 0f, 0f, 0f, 0f, .87f, 0f, 0f, 0f, 0f, 0f, 1f, 0f)))
+private val Black159 = ColorFilter.colorMatrix(ColorMatrix(floatArrayOf(-1f, 0f, 0f, 0f, 255f, 0f, -1f, 0f, 0f, 255f, 0f, 0f, -1f, 0f, 255f, 0f, 0f, 0f, 1f, 0f)))
+
+/**
+ * 1.5.9 (owner 23.12.2026: "ovo pogotovo razviti … širinu koliko zahvati"): a magnifier as wide as the screen. The finger moves over
+ * the text, the lens stands above it. "Sentence" shows the whole sentence in large letters. Nothing in the document is changed.
+ */
+@Composable
+internal fun BoxScope.Lens159(st: WsState, list: LazyListState, origin: Offset, loadScan: (Int) -> Unit, onClose: () -> Unit) {
+    val s = st.s; val fit = fit157(); val density = LocalDensity.current
+    var step by remember { mutableIntStateOf(Prefs.lensZoom159) }
+    var words by remember { mutableStateOf(Prefs.lensWords159) }
+    var paper by remember { mutableIntStateOf(Prefs.lensPaper159) }
+    var finger by remember { mutableStateOf(Offset.Unspecified) }
+    var down by remember { mutableStateOf(false) }
+    BackHandler { onClose() }
+    BoxWithConstraints(Modifier.matchParentSize().testTag("lens159")) {
+        val side = if (fit.low) 84.dp else 0.dp
+        val w = constraints.maxWidth - with(density) { side.toPx() }; val h = constraints.maxHeight.toFloat()
+        val at = if (finger == Offset.Unspecified) Offset(w * .5f, h * .52f) else Offset(finger.x.coerceIn(0f, w), finger.y.coerceIn(0f, h))
+        // the page under the finger; between two pages the nearer one
+        val seen = list.layoutInfo.visibleItemsInfo.map { it.index }
+        val root = origin + at
+        val hit = seen.mapNotNull { i -> val (o, k) = st.pagePlacement[i] ?: return@mapNotNull null; val g = s.geoms.getOrNull(i) ?: return@mapNotNull null
+            val y = (root.y - o.y) / k; Triple(i, Offset((root.x - o.x) / k, y.coerceIn(0f, g.height)), maxOf(-y, y - g.height, 0f)) }.minByOrNull { it.third }
+        val page = hit?.first ?: 0; val pt = hit?.second ?: Offset.Zero; val k = st.pagePlacement[page]?.second ?: 1f
+        val g = s.geoms.getOrNull(page) ?: return@BoxWithConstraints
+        LaunchedEffect(page, s.current.rev) { loadScan(page) }
+        val scan = st.scans[st.scanKey(page)]
+        val here = if (words) scan?.let { LensMath159.near(it, pt.x, pt.y) } else null
+        val said = remember(scan, here) { if (scan != null && here != null) LensMath159.sentence(scan, here) else null }
+
+        // moving near the upper or lower edge turns the page on
+        val edge = with(density) { 54.dp.toPx() }; val atNow by rememberUpdatedState(at)
+        LaunchedEffect(down) {
+            if (down) while (true) { withFrameNanos { }
+                val d = if (atNow.y > h - edge) (atNow.y - h + edge) / edge * 9f else if (atNow.y < edge) -(edge - atNow.y) / edge * 9f else 0f
+                if (d != 0f) list.dispatchRawDelta(d * density.density / 2f) }
+        }
+        Box(Modifier.fillMaxSize().padding(end = side).pointerInput(Unit) {
+            awaitEachGesture {
+                val first = awaitFirstDown(); first.consume(); finger = first.position; down = true
+                try { while (true) { val e = awaitPointerEvent(); val c = e.changes.firstOrNull { it.id == first.id } ?: break; c.consume(); if (!c.pressed) break; finger = c.position } } finally { down = false }
+            }
+        }.testTag("lens159_pad"))
+
+        val shape = RoundedCornerShape(24.dp); val gap = with(density) { 40.dp.toPx() }
+        val colours = when (paper) { 1 -> Color(0xFFFBF3DF) to Color(0xFF1B1B1B); 2 -> Color(0xFF0C0C0D) to Color(0xFFF7F4EC); else -> Color.White to Color(0xFF1B1B1B) }
+        var own by remember { mutableIntStateOf(0) }
+        val lens = Modifier.offset { IntOffset(with(density) { 6.dp.roundToPx() }, LensMath159.top(at.y, own.toFloat(), h - if (fit.low) 0f else with(density) { 100.dp.toPx() }, gap).roundToInt()) }
+            .width(with(density) { w.toDp() } - 12.dp).onSizeChanged { own = it.height }.shadow(18.dp, shape).clip(shape).background(colours.first).border(3.dp, Champagne.Soft, shape)
+        val size = LensMath159.ZOOM[step]
+        if (words && said != null) Box(lens.heightIn(max = with(density) { (h * .5f).toDp() }).verticalScroll(rememberScrollState()).padding(horizontal = 18.dp, vertical = 15.dp).testTag("lens159_words")) {
+            // letters by themselves, so this grows less steeply than the picture
+            val sp = (17f + 5f * step).sp
+            Text(buildAnnotatedString {
+                append(said.first.substring(0, said.second))
+                withStyle(SpanStyle(background = Color(0xFFF0D492), color = Color(0xFF1B1B1B), fontWeight = FontWeight.SemiBold)) { append(said.first.substring(said.second, said.third)) }
+                append(said.first.substring(said.third))
+            }, color = colours.second, fontSize = sp, lineHeight = sp * 1.42f, modifier = Modifier.testTag("lens159_sentence"))
+        } else {
+            val lh = if (fit.low) 124.dp else if (fit.tablet) 200.dp else 150.dp
+            val lw = w - with(density) { 12.dp.toPx() }; val lhPx = with(density) { lh.toPx() }
+            val per = k * size; val part = LensMath159.part(pt.x, pt.y, at.x / w.coerceAtLeast(1f), per, lw, lhPx)
+            // a picture of the page that is large enough for smooth moving, and the shown part at its real size once the finger rests
+            val base by produceState<Bitmap?>(s.renderer?.cachedClosest(page, 1920), page, s.renderer) {
+                val r = s.renderer ?: return@produceState; val bw = 1920; value = r.render(page, bw, (bw * g.height / g.width.coerceAtLeast(1f)).roundToInt()) ?: value }
+            var sharp by remember { mutableStateOf<Pair<FloatArray, Bitmap>?>(null) }
+            LaunchedEffect(page, part[0], part[1], per, s.renderer) {
+                sharp = null; kotlinx.coroutines.delay(90)
+                val fw = (g.width * per).roundToInt(); val fh = (g.height * per).roundToInt()
+                s.renderer?.renderPart(page, fw, fh, (part[0] * per).roundToInt(), (part[1] * per).roundToInt(), lw.roundToInt(), lhPx.roundToInt())?.let { sharp = part to it }
+            }
+            val filter = when (paper) { 1 -> Cream159; 2 -> Black159; else -> null }
+            Canvas(lens.height(lh).testTag("lens159_page")) {
+                val now = sharp
+                if (now != null && !now.second.isRecycled) drawImage(now.second.asImageBitmap(), colorFilter = filter)
+                else base?.takeIf { !it.isRecycled }?.let { b ->
+                    val bx = b.width / g.width; val by = b.height / g.height
+                    // only what is on the page; the rest stays paper
+                    val l = (part[0] * bx).coerceIn(0f, b.width - 1f); val t = (part[1] * by).coerceIn(0f, b.height - 1f)
+                    val rr = ((part[0] + part[2]) * bx).coerceIn(l + 1f, b.width.toFloat()); val bb = ((part[1] + part[3]) * by).coerceIn(t + 1f, b.height.toFloat())
+                    drawImage(b.asImageBitmap(), IntOffset(l.toInt(), t.toInt()), IntSize((rr - l).toInt().coerceAtLeast(1), (bb - t).toInt().coerceAtLeast(1)),
+                        IntOffset(((l / bx - part[0]) * per).roundToInt(), ((t / by - part[1]) * per).roundToInt()), IntSize(((rr - l) / bx * per).roundToInt(), ((bb - t) / by * per).roundToInt()), colorFilter = filter, filterQuality = FilterQuality.Medium)
+                }
+            }
+        }
+        // where the finger is (or was)
+        Box(Modifier.offset { IntOffset((at.x - 21.dp.toPx()).roundToInt(), (at.y - 21.dp.toPx()).roundToInt()) }.size(42.dp).clip(CircleShape).background(Champagne.Soft.copy(alpha = if (down) .18f else .32f)).border(2.dp, Champagne.Line, CircleShape))
+
+        val items = listOf(
+            BarItem157("more", Icons.Outlined.ZoomIn, stringResource(R.string.larger)) { step = (step + 1).coerceAtMost(LensMath159.ZOOM.lastIndex); Prefs.lensZoom159 = step },
+            BarItem157("less", Icons.Outlined.ZoomOut, stringResource(R.string.smaller)) { step = (step - 1).coerceAtLeast(0); Prefs.lensZoom159 = step },
+            BarItem157("words", Icons.Outlined.Notes, stringResource(R.string.d159_sentence), words) { words = !words; Prefs.lensWords159 = words },
+            BarItem157("paper", Icons.Outlined.Contrast, stringResource(R.string.d159_paper)) { paper = (paper + 1) % 3; Prefs.lensPaper159 = paper })
+        val close = BarItem157("close", Icons.Outlined.Close, stringResource(R.string.close), run = onClose)
+        // a scanned page without text has no sentences: said once, and the page itself is shown
+        if (words && scan != null && scan.chars.isEmpty()) Plate159(Icons.Outlined.Info, stringResource(R.string.d159_no_text), null, "lens159_none", Modifier.align(Alignment.TopCenter).padding(12.dp).padding(end = side).widthIn(max = 460.dp))
+        if (fit.low) Side159(items + close, "lens159_bar", Modifier.align(Alignment.CenterEnd).fillMaxHeight())
+        else Bar159(items, close, "lens159_bar", Modifier.align(Alignment.BottomCenter).padding(horizontal = 12.dp, vertical = 14.dp).widthIn(max = 560.dp).fillMaxWidth())
+    }
+}
+
+

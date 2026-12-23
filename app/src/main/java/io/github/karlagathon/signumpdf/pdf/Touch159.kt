@@ -114,7 +114,8 @@ object Touch159 {
         return out
     }
 
-    class Spot(val found: Found, val boxes: List<RectF2>)
+    /** [first] and [last]: its characters in the scan of the page */
+    class Spot(val found: Found, val boxes: List<RectF2>, val first: Int, val last: Int)
 
     /** the places on a scanned page (its characters know their line and where they stand) */
     fun spots(scan: PageScan, monthFirst: Boolean = false): List<Spot> {
@@ -132,11 +133,12 @@ object Touch159 {
             lines += sb.toString(); map += at.toIntArray()
         }
         return find(lines, monthFirst).mapNotNull { f ->
-            val boxes = f.parts.mapNotNull { (l, r) ->
-                val cs = r.mapNotNull { map[l].getOrNull(it) }.distinct().map { scan.chars[it].box }
+            val ids = f.parts.map { (l, r) -> r.mapNotNull { map[l].getOrNull(it) }.distinct() }
+            val boxes = ids.mapNotNull { one ->
+                val cs = one.map { scan.chars[it].box }
                 if (cs.isEmpty()) null else RectF2(cs.minOf { it.left }, cs.minOf { it.top }, cs.maxOf { it.right }, cs.maxOf { it.bottom })
             }
-            if (boxes.isEmpty()) null else Spot(f, boxes)
+            if (boxes.isEmpty()) null else Spot(f, boxes, ids.flatten().min(), ids.flatten().max())
         }
     }
 }

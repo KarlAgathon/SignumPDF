@@ -157,6 +157,9 @@ fun PageView(
     locked: Boolean = false,
     /** 1.5.3: the note picked in My notes, circled in gold */
     ring: RectF2? = null,
+    /** 1.5.9: what can be touched (a thin gold line, on the screen only) and what was touched */
+    lines159: List<RectF2> = emptyList(),
+    touched159: List<RectF2> = emptyList(),
     searchHighlights: List<Pair<RectF2, Boolean>> = emptyList(),
     inline: InlineEdit? = null,
     newText: NewTextDraft? = null,

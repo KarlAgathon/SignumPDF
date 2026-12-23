@@ -126,6 +126,7 @@ object Prefs {
         nightView = sp.getBoolean("night_view", false)
         sepia157 = sp.getBoolean("paper_sepia157", false)
         careful158State = sp.getBoolean("card_careful158", false)
+        touch159State = sp.getBoolean("touch159", true)
         darkPagesMode = sp.getInt("dark_pages", if (nightView) 2 else 0).coerceIn(0, 2)
         textSize = sp.getInt("text_size", 1).coerceIn(0, 3)
         aiSummary = sp.getBoolean("ai_summary_on", false)
@@ -320,6 +321,21 @@ object Prefs {
         get() = careful158State
         set(v) { careful158State = v; sp.edit().putBoolean("card_careful158", v).apply() }
     private var careful158State by mutableStateOf(false)
+    /** 1.5.9: numbers, dates and addresses on a page can be touched (thin gold line) */
+    var touch159: Boolean
+        get() = touch159State
+        set(v) { touch159State = v; sp.edit().putBoolean("touch159", v).apply() }
+    private var touch159State by mutableStateOf(true)
+    /** 1.5.9 the wide magnifier: how large, whole sentence or the page itself, paper (0 white, 1 cream, 2 black) */
+    var lensZoom159: Int
+        get() = sp.getInt("lens_zoom159", 1).coerceIn(0, 4)
+        set(v) { sp.edit().putInt("lens_zoom159", v).apply() }
+    var lensWords159: Boolean
+        get() = sp.getBoolean("lens_words159", false)
+        set(v) { sp.edit().putBoolean("lens_words159", v).apply() }
+    var lensPaper159: Int
+        get() = sp.getInt("lens_paper159", 0).coerceIn(0, 2)
+        set(v) { sp.edit().putInt("lens_paper159", v).apply() }
     /** 1.5.8: the kind that was scanned last stands in the middle */
     var lastKind158: String
         get() = sp.getString("scan_last_kind158", "DOCUMENT") ?: "DOCUMENT"

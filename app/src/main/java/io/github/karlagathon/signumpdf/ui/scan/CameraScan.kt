@@ -429,15 +429,17 @@ internal fun CameraScan(
                 if (!attached.get()) return@launch
                 var scores = withContext(kotlinx.coroutines.Dispatchers.Default) { shots.map { sharpnessOf(it) } }
                 // 1.5.8 "Pažljivo": a soft picture is taken once more; the sharper one stays, never the softer one
-                if (careful && !hdr && shots.size == 1 && scores[0] < io.github.karlagathon.signumpdf.scan.CarefulCard158.SOFT && !finishing &&
+                // 1.5.9 (owner's report: the hand still moved, the lower half was blurred): the same for a paper that was taken by itself
+                val soft159 = if (careful) io.github.karlagathon.signumpdf.scan.CarefulCard158.SOFT else if (!manual && shotKind == ScanKind.DOCUMENT) io.github.karlagathon.signumpdf.scan.Sharpness.SOFT * 1.5 else 0.0
+                if (!hdr && shots.size == 1 && scores[0] < soft159 && !finishing &&
                     io.github.karlagathon.signumpdf.scan.CarefulCard158.moved(capturedCorners, quad) <= io.github.karlagathon.signumpdf.scan.CarefulCard158.MOVED) {
                     val f = File(dir, "cx_${System.nanoTime()}_again.jpg"); pendingFiles += f
                     val ok = kotlinx.coroutines.suspendCancellableCoroutine<Boolean> { k -> takeOne(cap, f) { saved -> if (k.isActive && attached.get()) k.resumeWith(Result.success(saved)) else f.delete() } }
                     val second = if (ok) withContext(kotlinx.coroutines.Dispatchers.Default) { sharpnessOf(f) } else 0.0
                     val scene = latestScene; val before = capturedScene
-                    val same = scene == null || before == null || scene.size != before.size || io.github.karlagathon.signumpdf.scan.CardSides.similarity(scene, before) > io.github.karlagathon.signumpdf.scan.CardSides.SAME_ABOVE
+                    val same = scene == null || before == null || scene.size != before.size || (if (careful) io.github.karlagathon.signumpdf.scan.CardSides.similarity(scene, before) > io.github.karlagathon.signumpdf.scan.CardSides.SAME_ABOVE else (PageTurnCapture.correlation(scene, before) ?: 1.0) > .8)
                     val better = ok && io.github.karlagathon.signumpdf.scan.CarefulCard158.better(scores[0], second, same)
-                    Diagnostics.mark(if (better) "CARD_SECOND_SHARPER" else "CARD_FIRST_KEPT")
+                    Diagnostics.mark(if (careful) { if (better) "CARD_SECOND_SHARPER" else "CARD_FIRST_KEPT" } else if (better) "PAGE_SECOND_SHARPER" else "PAGE_FIRST_KEPT")
                     if (better) { shots.clear(); shots += f; scores = listOf(second) }
                     if (!attached.get()) return@launch
                 }
@@ -534,6 +536,10 @@ internal fun CameraScan(
                                 var leanCorners: FloatArray? = null
                                 var leanRotation = -1
                                 var leanSeen = false
+                                // 1.5.9: the outline that really lies on the edges of the paper, kept while the finders change their minds
+                                val pick159 = io.github.karlagathon.signumpdf.scan.OutlinePick159()
+                                var leanAt159 = 0L
+                                var said159 = false
                                 var alignerCorners: FloatArray? = null
                                 var alignerAt = 0L
                                 var alignerRotation = -1
@@ -616,6 +622,7 @@ internal fun CameraScan(
                                             if (movingNow && now0 - movingSince > 1000) movingNow = false
                                         }
                                         if (movingNow) {
+                                            pick159.reset()
                                             if (!cameraMovingSeen) { cameraMovingSeen = true; Diagnostics.scanEvent(Diagnostics.ScanEvent.CAMERA_MOVING_HOLD) }
                                             ContextCompat.getMainExecutor(vc).execute {
                                                 if (!attached.get()) return@execute
@@ -647,6 +654,9 @@ internal fun CameraScan(
                                             if (leanCorners != null && !leanSeen) { leanSeen = true; Diagnostics.mark("LEAN_LIVE_USED") }
                                             if (leanCorners == null && leanSeen) { leanSeen = false; Diagnostics.mark("LEAN_LIVE_FALLBACK") }
                                         } else if (frameKind != ScanKind.DOCUMENT) leanCorners = null
+                                        // 1.5.9: LEAN is not sure, or its outline does not lie on edges: the other finder is asked as well
+                                        if (leanCorners != null) leanAt159 = now0
+                                        val doubt159 = frameKind == ScanKind.DOCUMENT && (leanCorners?.let { io.github.karlagathon.signumpdf.scan.OutlinePick159.support(gray, uw, uh, it) < .35f } ?: (now0 - leanAt159 < 2_000))
                                         missingFrames = if (full.corners == null || full.ambiguous || full.reviewOuterBoundary) missingFrames + 1 else 0
                                         if (missingFrames == 0 || yoloRotation != rot) yoloBox = null
                                         if (missingFrames >= 2 && now0 - lastYolo >= 1800) {
@@ -665,7 +675,7 @@ internal fun CameraScan(
                                         // beta.27 (owner 14.12.2026, white form on a white wall): the edge finder locked onto the
                                         // table inside the page. DocAligner also runs (less often) when the edge finder is sure,
                                         // and wins when it sees a clearly larger page around that outline.
-                                        if ((missingFrames >= 1 && now0 - lastAligner >= 300) || (missingFrames == 0 && now0 - lastAligner >= 600)) {
+                                        if (((missingFrames >= 1 || doubt159) && now0 - lastAligner >= 300) || (missingFrames == 0 && now0 - lastAligner >= 600)) {
                                             lastAligner = now0
                                             val frame = android.graphics.Bitmap.createBitmap(
                                                 IntArray(upright.size) { upright[it] or (0xff shl 24) }, uw, uh, android.graphics.Bitmap.Config.ARGB_8888)
@@ -678,7 +688,7 @@ internal fun CameraScan(
                                                     Diagnostics.scanEvent(Diagnostics.ScanEvent.DOCALIGNER_LIVE_OVER_INNER)
                                             } else alignerCorners = null
                                         }
-                                        if (missingFrames == 0) alignerCorners = alignerCorners?.takeIf { outer ->
+                                        if (missingFrames == 0 && !doubt159) alignerCorners = alignerCorners?.takeIf { outer ->
                                             full.corners?.let { inner -> io.github.karlagathon.signumpdf.scan.CropGeometry.enclosesLarger(outer, inner) } == true
                                         }
                                         val aligned = alignerCorners?.takeIf { alignerRotation == rot && now0 - alignerAt < 700 }?.let { q ->
@@ -691,7 +701,13 @@ internal fun CameraScan(
                                                 quality = if (full.quality == OpenCvScanner.Quality.NO_BOUNDARY) OpenCvScanner.Quality.READY else full.quality,
                                                 scene = full.scene ?: OpenCvScanner.sceneOf(gray, uw, uh, q))
                                         }
-                                        val detection0 = leanFull ?: aligned ?: yoloBox?.takeIf { yoloRotation == rot && it.right <= uw && it.bottom <= uh }
+                                        val chosen159 = if (frameKind != ScanKind.DOCUMENT) null else pick159.pick(gray, uw, uh, listOf(leanFull?.corners, aligned?.corners, full.corners), now0)
+                                        if (pick159.held && !said159) { said159 = true; Diagnostics.mark("OUTLINE_HELD") } else if (chosen159 != null && !pick159.held) said159 = false
+                                        val held159 = if (chosen159 == -1) pick159.outline?.let { q -> full.copy(corners = q, ambiguous = false, reviewOuterBoundary = false,
+                                            quality = if (full.quality == OpenCvScanner.Quality.NO_BOUNDARY) OpenCvScanner.Quality.READY else full.quality, scene = full.scene ?: OpenCvScanner.sceneOf(gray, uw, uh, q)) } else null
+                                        // the edge finder overrules the others only with an outline that clearly lies on edges, so it is sure
+                                        val edges159 = if (chosen159 == 2 && (leanFull ?: aligned) != null) full.copy(ambiguous = false, reviewOuterBoundary = false) else null
+                                        val detection0 = held159 ?: edges159 ?: (if (chosen159 == 1) aligned else null) ?: leanFull ?: aligned ?: yoloBox?.takeIf { yoloRotation == rot && it.right <= uw && it.bottom <= uh }
                                             ?.let { box ->
                                                 val region = IntArray(box.width * box.height) { i ->
                                                     upright[(box.top + i / box.width) * uw + box.left + i % box.width]
@@ -709,7 +725,7 @@ internal fun CameraScan(
                                         // outline that runs through print is not the paper edge — it is moved out to it
                                         // 1.4.7 (owner's diagnostics 21.12.2026: LIVE_OUTLINE_PAST_PRINT 20+ times, auto capture never fired): LEAN finds
                                         // the paper edge itself — widening its corners every frame made the outline jump, so it is left as it is
-                                        val widened = if (frameKind == ScanKind.DOCUMENT && !detection0.ambiguous && detection0 !== leanFull) detection0.corners?.let {
+                                        val widened = if (frameKind == ScanKind.DOCUMENT && !detection0.ambiguous && detection0 !== leanFull && held159 == null) detection0.corners?.let {
                                             io.github.karlagathon.signumpdf.scan.CropCheck.extendPastPrint(upright, uw, uh, it)
                                         } else null
                                         if (widened != null && !liveWidenSeen) { liveWidenSeen = true; Diagnostics.mark("LIVE_OUTLINE_PAST_PRINT") }

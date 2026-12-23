@@ -104,4 +104,43 @@ class Release159Test {
             assertEquals(b, out); assertEquals(a.size, i)
         }
     }
+
+    /** a bright sheet on a darker table with grain; the finders disagree every half second, like on 23.12.2026 */
+    @Test fun theOutlineStaysOnThePaper() {
+        val w = 720; val h = 960; val rnd = java.util.Random(3)
+        val gray = IntArray(w * h) { val x = it % w; val y = it / w; (if (x in 240..480 && y in 300..640) 205 else 120 + (y / 7 % 3) * 6) + rnd.nextInt(9) }
+        val right = floatArrayOf(240f / w, 300f / h, 480f / w, 300f / h, 480f / w, 640f / h, 240f / w, 640f / h)
+        val wrong = floatArrayOf(290f / w, 262f / h, 486f / w, 288f / h, 388f / w, 668f / h, 236f / w, 612f / h)
+        val o = io.github.karlagathon.signumpdf.scan.OutlinePick159
+        assertTrue("${o.support(gray, w, h, right)}", o.support(gray, w, h, right) > .9f); assertTrue("${o.support(gray, w, h, wrong)}", o.support(gray, w, h, wrong) < .45f)
+        val p = io.github.karlagathon.signumpdf.scan.OutlinePick159(); val gate = io.github.karlagathon.signumpdf.scan.SteadyGate(.022f, 650L, 4); var at = -1L
+        for (k in 0 until 30) { val now = 1000L + k * 170
+            // LEAN: half a second right, half a second gone; the edge finder is wrong meanwhile
+            val lean = if (k / 3 % 2 == 0) right else null
+            val n = p.pick(gray, w, h, listOf(lean, null, wrong), now); val q = if (n == -1) p.outline else if (n == 0) lean else wrong
+            gate.feed(q, now); if (gate.ready && at < 0) at = now - 1000 }
+        assertTrue("steady after $at ms", at in 1..1400)
+        // the first finder is wrong all the time, the edges are right: the edges win
+        p.reset(); assertEquals(2, p.pick(gray, w, h, listOf(wrong, null, right), 1L))
+        // white paper on a white table has no edges to look at: as before, the first finder counts
+        val flat = IntArray(w * h) { 200 + rnd.nextInt(5) }; p.reset(); assertEquals(0, p.pick(flat, w, h, listOf(right, null, wrong), 1L))
+        // a dark box printed inside of the paper never becomes the page
+        val box = gray.copyOf(); for (y in 340 until 420) for (x in 260 until 460) box[y * w + x] = 60
+        val inner = floatArrayOf(260f / w, 340f / h, 460f / w, 340f / h, 460f / w, 420f / h, 260f / w, 420f / h); p.reset(); assertEquals(0, p.pick(box, w, h, listOf(right, null, inner), 1L))
+        // gone: it is not kept for ever
+        p.reset(); p.pick(gray, w, h, listOf(right, null, null), 1L); val empty = IntArray(w * h) { 120 }; assertNull(p.pick(empty, w, h, listOf(null, null, null), 200L))
+    }
+
+    @Test fun magnifier() {
+        val m = io.github.karlagathon.signumpdf.ui.v159.LensMath159
+        val a = m.part(100f, 50f, 0f, 2f, 600f, 200f); assertEquals(100f, a[0], .01f); assertEquals(300f, a[2], .01f); assertEquals(0f, a[1], .01f)
+        assertEquals("the word stays under the finger at the right edge too", 400f, m.part(400f, 50f, 1f, 2f, 600f, 200f).let { it[0] + it[2] }, .01f)
+        assertEquals(60f, m.top(300f, 200f, 800f, 40f), .01f); assertEquals("no room above: below", 140f, m.top(100f, 200f, 800f, 40f), .01f)
+        var run = -1; val chars = ArrayList<CharBox>()
+        fun line(t: String, y: Float) { run++; var sp = false; t.forEachIndexed { i, ch -> if (ch == ' ') sp = true else { chars += CharBox(ch.toString(), RectF2(i * 5f, y, i * 5f + 5f, y + 10f), run, sp); sp = false } } }
+        line("Erster Satz. Die Kündi-", 0f); line("gung gilt ab dem 3. Januar 2027. Ende.", 14f); line("Überschrift", 60f)
+        val sc = PageScan(emptyList(), emptyList(), emptyList(), true, chars); val i = m.near(sc, 32f, 19f)!!
+        val (text, from, to) = m.sentence(sc, i); assertEquals("Die Kündigung gilt ab dem 3. Januar 2027.", text); assertEquals("gilt", text.substring(from, to))
+        assertEquals("Überschrift", m.sentence(sc, chars.size - 2).first)
+    }
 }

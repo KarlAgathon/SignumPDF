@@ -337,6 +337,11 @@ class WsState(val s: DocumentSession, initialMode: WsMode) {
     var markTool154 by mutableStateOf<io.github.karlagathon.signumpdf.ui.components.MarkTool154?>(null)
     val markBar154 = io.github.karlagathon.signumpdf.ui.components.MarkBarState154()
 
+    /** 1.5.9: numbers, dates, addresses … of the pages that were looked at (by [scanKey]), the one that was touched, the wide magnifier */
+    val spots159 = mutableStateMapOf<String, List<io.github.karlagathon.signumpdf.pdf.Touch159.Spot>>()
+    var touched159 by mutableStateOf<Pair<Int, io.github.karlagathon.signumpdf.pdf.Touch159.Spot>?>(null)
+    var lens159 by mutableStateOf(false)
+
     /** the first tab of the order / on-off sheet (0 main, 1 Edit, 2 Insert) */
     var orderTab153 by mutableIntStateOf(0)
 
