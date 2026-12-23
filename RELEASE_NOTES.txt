@@ -1,3 +1,15 @@
+SIGNUM PDF 1.6.0 • build 147
+
+- [CHANGED] What are you scanning: the neighbours stand dimmed at both sides with picture and name, two large gold arrows, and the last choice is remembered.
+- [CHANGED] Scan preview: Save is the main gold button, Send and More pages are larger. The tools stand free in one row, every name in one line, and the page never changes its size.
+- [CHANGED] Fifteen tools became eight: Filter, Crop, Rotate, Retake, Format, Pages, Sign, Text. Everything is still there, one touch deeper.
+- [CHANGED] Crop and Format: all choices in one row. Edges not found: one short sentence, and Crop and Retake light up.
+- [NEW] Save in one touch: the page, its name and one button, straight into Documents/Signum. A file with the same name is never replaced. More options (type, size, password, folder) stay open for those who want them.
+- [NEW] Own drawn pictures for PDF, JPG, PNG, Word and PowerPoint.
+- [NEW] Saved: the document, below it the exact place as a button that leads right to the file, then Send, Done and Open. Done goes Home, where the new document is marked gold for a moment.
+- [NEW] View after the photo: the picture stays for 2, 3 or 5 seconds, until you touch it, or not at all. A gold clock shows the time. Touch the picture to enlarge it; Retake, continue or finish.
+- [CHANGED] Settings, Scanning: the main scanner at the top, then ID card, Passport, Document, Book, Business card and Whiteboard, all of the same size. Each shows what is chosen and has everything for itself inside.
+
 SIGNUM PDF 1.5.9 • build 146
 
 - [NEW] Touch numbers and dates: phone numbers, e-mails, web pages, dates, addresses and IBANs get a thin gold line on the screen only. Touch one to call, write, save, copy or put it in the calendar. It can be switched off in Settings.

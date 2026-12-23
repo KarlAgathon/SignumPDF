@@ -35,6 +35,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.automirrored.outlined.RotateLeft
 import androidx.compose.material.icons.automirrored.outlined.RotateRight
+import androidx.compose.material.icons.automirrored.outlined.Send
 import androidx.compose.material.icons.outlined.AddAPhoto
 import androidx.compose.material.icons.outlined.CheckBox
 import androidx.compose.material.icons.outlined.CheckCircle
@@ -115,9 +116,8 @@ internal object Scope149 {
     }
 }
 
-/** the default order of the tools; the user can reorder and hide them (Prefs key "scan149") */
-internal val SCAN_TOOLS149 = listOf("filter", "crop", "rotate", "retake", "format", "adjust", "sign", "edges", "blank",
-    "ocr", "cut", "gallery", "export", "duplicate", "remove")
+/** 1.6.0: eight tools instead of fifteen, nothing is gone: Brightness is in Filter, Cut and Auto edges in Crop, the rest in Pages; pictures are a file type of Save */
+internal val SCAN_TOOLS160 = listOf("filter", "crop", "rotate", "retake", "format", "pages", "sign", "ocr")
 
 // ------------------------------------------------------------------------------------------------ thumbnails
 
@@ -199,86 +199,17 @@ internal fun ScanThumbs149(count: Int, selected: Int, enabled: Boolean, thumb: @
     }
 }
 
-// ------------------------------------------------------------------------------------------------ tool row
-
-/** one tool: a plain gold icon and the word under it, no circle (1.5.3) */
-@Composable
-private fun ToolBubble149(t: ScanTool149, width: androidx.compose.ui.unit.Dp) {
-    val c = LocalSignum.current
-    Column(Modifier.width(width).clip(RoundedCornerShape(16.dp)).background(if (t.active) Champagne.Chosen else Color.Transparent)
-        .clickable(enabled = t.enabled, role = Role.Button, onClick = t.run).padding(vertical = 8.dp)
-        .semantics { contentDescription = t.label }.testTag("scan149_tool_${t.key}"),
-        horizontalAlignment = Alignment.CenterHorizontally) {
-        Icon(t.icon, null, tint = if (t.enabled) c.homeIcon else c.muted, modifier = Modifier.size(30.dp))
-        // the whole word always shows: it gets a little smaller instead of being cut ("From gallery")
-        io.github.karlagathon.signumpdf.ui.components.AdaptiveLabel(t.label, when { !t.enabled -> c.muted; t.active -> c.homeIcon; else -> c.text },
-            Modifier.fillMaxWidth().padding(start = 2.dp, end = 2.dp, top = 6.dp), maxSp = 14f, minSp = 9f)
-    }
-}
-
-/** the tools in one row (5 visible, swipe for more); [edit] at the end opens the order / hide editor */
-@Composable
-internal fun ScanToolRow149(tools: List<ScanTool149>, edit: ScanTool149?, visible: Int = 5) {
-    BoxWithConstraints(Modifier.fillMaxWidth()) {
-        val w = (maxWidth - 16.dp) / (if (tools.size + (if (edit != null) 1 else 0) > visible) visible + .2f else visible.toFloat())
-        LazyRow(Modifier.fillMaxWidth().padding(vertical = 4.dp).testTag("scan149_tools"),
-            contentPadding = PaddingValues(horizontal = 8.dp)) {
-            items(tools.size) { i -> ToolBubble149(tools[i], w) }
-            if (edit != null) item {
-                Box(Modifier.testTag("scan149_tool_edit")) { ToolBubble149(ScanTool149("edit_order", edit.icon, edit.label, run = edit.run), w) }
-            }
-        }
-    }
-}
-
-/** a tool's own row: "← Name", the page choice (this / picked / all) and its options */
-@Composable
-internal fun ScanToolPanel149(title: String, onBack: () -> Unit, scope: Int?, count: Int, onScope: (Int) -> Unit,
-                              content: @Composable () -> Unit) {
-    val c = LocalSignum.current
-    Column(Modifier.fillMaxWidth().testTag("scan149_panel")) {
-        Row(Modifier.fillMaxWidth().padding(start = 4.dp, end = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-            Row(Modifier.clip(RoundedCornerShape(20.dp)).clickable(role = Role.Button, onClick = onBack)
-                .heightIn(min = 48.dp).padding(horizontal = 8.dp).testTag("scan149_panel_back"), verticalAlignment = Alignment.CenterVertically) {
-                Icon(Icons.AutoMirrored.Outlined.ArrowBack, stringResource(R.string.back), tint = c.homeIcon, modifier = Modifier.size(26.dp))
-                Text(title, color = c.text, fontSize = 18.sp, fontWeight = FontWeight.SemiBold, maxLines = 1,
-                    overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(start = 8.dp).widthIn(max = 150.dp))
-            }
-            if (scope != null && count > 1) {
-                Row(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.End)) {
-                    listOf(Scope149.THIS to stringResource(R.string.d149_scope_this),
-                        Scope149.PICKED to stringResource(R.string.d149_scope_picked),
-                        Scope149.ALL to stringResource(R.string.d149_scope_all, count)).forEach { (k, label) ->
-                        val on = scope == k
-                        Box(Modifier.heightIn(min = 40.dp).clip(RoundedCornerShape(12.dp))
-                            .background(if (on) Color(0xFF3A3122) else Color(0xFF24221F))
-                            .border(1.dp, if (on) Gold149 else Color(0xFF3A3834), RoundedCornerShape(12.dp))
-                            .clickable(role = Role.Tab) { onScope(k) }.padding(horizontal = 12.dp).testTag("scan149_scope_$k"),
-                            contentAlignment = Alignment.Center) {
-                            Text(label, color = if (on) GoldSoft149 else c.text, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
-                        }
-                    }
-                }
-            }
-        }
-        content()
-    }
-}
-
-
-/** options of a tool as big round bubbles in one swipeable row */
-@Composable
-internal fun ScanOptionRow149(options: List<ScanTool149>, visible: Int = 5) = ScanToolRow149(options, null, visible)
-
 // ------------------------------------------------------------------------------------------------ bottom
 
-/** 1.5.3 (mockup "Stil kamere"): Share · big gold Save · Continue, like the camera's bottom row */
+/** 1.6.0 (mockup "SIGNUM_Korak_4"): Send · big gold Save · More pages; the two at the sides are nearly as large as Save */
 @Composable
 internal fun ScanBottom149(enabled: Boolean, onShare: () -> Unit, onSave: () -> Unit, onContinue: () -> Unit, taken: Int = 0, take: Int? = null) {
+    val low = io.github.karlagathon.signumpdf.ui.components.fit157().low
     io.github.karlagathon.signumpdf.ui.components.CameraRow153(
-        io.github.karlagathon.signumpdf.ui.components.Round153(Icons.Outlined.Share, if (taken > 0) stringResource(R.string.d153_share_n, taken) else stringResource(R.string.share), "scan_review_share", enabled, onShare),
+        io.github.karlagathon.signumpdf.ui.components.Round153(Icons.AutoMirrored.Outlined.Send, if (taken > 0) stringResource(R.string.d160_send_n, taken) else stringResource(R.string.d160_send), "scan_review_share", enabled, onShare),
         io.github.karlagathon.signumpdf.ui.components.Round153(Icons.Outlined.Save, if (taken > 0) stringResource(R.string.d153_save_n, taken) else stringResource(R.string.save), "scan_finish", enabled, onSave),
-        io.github.karlagathon.signumpdf.ui.components.Round153(Icons.Outlined.AddAPhoto, if (take != null) stringResource(R.string.d159_take_n, take) else stringResource(R.string.d149_continue), "scan_continue", enabled, onContinue))
+        io.github.karlagathon.signumpdf.ui.components.Round153(Icons.Outlined.AddAPhoto, if (take != null) stringResource(R.string.d159_take_n, take) else stringResource(R.string.d160_more_pages), "scan_continue", enabled, onContinue),
+        mainSize = if (low) 76.dp else 90.dp, sideSize = if (low) 64.dp else 76.dp)
 }
 
 // ------------------------------------------------------------------------------------------------ dialogs
@@ -326,8 +257,8 @@ internal fun PickPages149(count: Int, initial: Set<Int>, thumb: @Composable (Int
 @Composable
 internal fun ScanToolsEditor149(labels: Map<String, Pair<String, ImageVector>>, onClose: () -> Unit) {
     val c = LocalSignum.current
-    var layout by remember { mutableStateOf(io.github.karlagathon.signumpdf.data.Prefs.barLayout145("scan149", SCAN_TOOLS149)) }
-    fun store(next: List<Pair<String, Boolean>>) { layout = next; io.github.karlagathon.signumpdf.data.Prefs.setBarLayout145("scan149", next) }
+    var layout by remember { mutableStateOf(io.github.karlagathon.signumpdf.data.Prefs.barLayout145("scan160", SCAN_TOOLS160)) }
+    fun store(next: List<Pair<String, Boolean>>) { layout = next; io.github.karlagathon.signumpdf.data.Prefs.setBarLayout145("scan160", next) }
     Dialog(onClose, DialogProperties(usePlatformDefaultWidth = false)) {
         Column(Modifier.fillMaxWidth(.96f).clip(RoundedCornerShape(24.dp)).background(c.surface).padding(14.dp).testTag("scan149_editor")) {
             Text(stringResource(R.string.d149_edit_tools), color = c.text, fontSize = 22.sp, fontWeight = FontWeight.Bold)
@@ -340,8 +271,8 @@ internal fun ScanToolsEditor149(labels: Map<String, Pair<String, ImageVector>>, 
             }
             Row(Modifier.fillMaxWidth().padding(top = 10.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 Box(Modifier.weight(1f).heightIn(min = 52.dp).clip(RoundedCornerShape(16.dp)).border(2.dp, Gold149, RoundedCornerShape(16.dp))
-                    .clickable(role = Role.Button) { io.github.karlagathon.signumpdf.data.Prefs.setBarLayout145("scan149", null)
-                        layout = io.github.karlagathon.signumpdf.data.Prefs.barLayout145("scan149", SCAN_TOOLS149) }
+                    .clickable(role = Role.Button) { io.github.karlagathon.signumpdf.data.Prefs.setBarLayout145("scan160", null)
+                        layout = io.github.karlagathon.signumpdf.data.Prefs.barLayout145("scan160", SCAN_TOOLS160) }
                     .testTag("scan149_editor_reset"), contentAlignment = Alignment.Center) {
                     Text(stringResource(R.string.t145_reset), color = c.homeIcon, fontSize = 16.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
                 }
@@ -359,149 +290,6 @@ internal val EditIcon149: ImageVector get() = Icons.Outlined.Edit
 
 /** rotate-left icon re-export so ScanScreen keeps its imports small */
 internal val RotateLeftIcon149: ImageVector get() = Icons.AutoMirrored.Outlined.RotateLeft
-
-// ------------------------------------------------------------------------------------------------ tool contents
-
-@Composable
-internal fun HorizontalDivider149() {
-    Box(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 2.dp).height(1.dp).background(Color(0xFF2E2C28)))
-}
-
-/** filters as pictures of this very page, one swipeable row; the chosen one is gold */
-@Composable
-internal fun FilterStrip149(page: ScanPage, filters: List<io.github.karlagathon.signumpdf.scan.ScanFilter>,
-                            onPick: (io.github.karlagathon.signumpdf.scan.ScanFilter) -> Unit) {
-    val c = LocalSignum.current
-    val low158 = io.github.karlagathon.signumpdf.ui.components.fit157().low // lying down: lower pictures, so the names stay in sight
-    BoxWithConstraints(Modifier.fillMaxWidth()) {
-        val w = (maxWidth - 16.dp) / 4.3f
-        LazyRow(Modifier.fillMaxWidth().padding(vertical = 6.dp).testTag("scan149_filters"), contentPadding = PaddingValues(horizontal = 8.dp),
-            horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            items(filters.size) { i ->
-                val f = filters[i]
-                val on = page.filter == f || (f == io.github.karlagathon.signumpdf.scan.ScanFilter.DOCUMENT_BW &&
-                    page.filter == io.github.karlagathon.signumpdf.scan.ScanFilter.DOCUMENT_BW_EXPLICIT)
-                var img by remember(page.file, page.crop.contentHashCode(), page.rotation, f) { mutableStateOf<android.graphics.Bitmap?>(null) }
-                androidx.compose.runtime.LaunchedEffect(page.file, page.crop.contentHashCode(), page.rotation, f) {
-                    img = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
-                        runCatching { renderScanPage(page.copy(filter = f, brightness = 0, contrast = 0, strength = 100, sign = null), 220)?.bitmap }.getOrNull()
-                    }
-                }
-                Column(Modifier.width(w).clip(RoundedCornerShape(14.dp)).background(if (on) Color(0xFF3A3122) else Color(0xFF24221F))
-                    .border(if (on) 2.dp else 1.dp, if (on) Gold149 else Color(0xFF3A3834), RoundedCornerShape(14.dp))
-                    .clickable(role = Role.Button) { onPick(f) }.padding(6.dp).testTag("scan149_filter_${f.name.lowercase()}"),
-                    horizontalAlignment = Alignment.CenterHorizontally) {
-                    Box(Modifier.fillMaxWidth().aspectRatio(if (low158) 1f else .8f).clip(RoundedCornerShape(8.dp)).background(Color.White)) {
-                        img?.let { Image(it.asImageBitmap(), null, Modifier.matchParentSize(), contentScale = ContentScale.Crop) }
-                    }
-                    Text(stringResource(scanFilterLabels.getValue(f)), color = if (on) GoldSoft149 else c.text, fontSize = 13.sp,
-                        fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 4.dp))
-                }
-            }
-        }
-    }
-}
-
-/** paper size and margin of the scanned PDF, both as big chips (stored like the Scan format dialog) */
-@Composable
-internal fun FormatRows149() {
-    val c = LocalSignum.current
-    val now = scanLayout()
-    var paper by remember { mutableStateOf(now.paper) }
-    var margin by remember { mutableFloatStateOf(now.marginPt) }
-    fun store(p: io.github.karlagathon.signumpdf.pdf.PdfTools.Paper, m: Float) {
-        paper = p; margin = m
-        val real = when (p) {
-            io.github.karlagathon.signumpdf.pdf.PdfTools.Paper.ID_CARD -> io.github.karlagathon.signumpdf.pdf.PdfTools.RealSize.ID_CARD
-            io.github.karlagathon.signumpdf.pdf.PdfTools.Paper.PASSPORT -> io.github.karlagathon.signumpdf.pdf.PdfTools.RealSize.PASSPORT
-            else -> io.github.karlagathon.signumpdf.pdf.PdfTools.RealSize.FIT
-        }
-        io.github.karlagathon.signumpdf.data.Prefs.putScanLayout(p.name, now.orientation.name, m, real.name)
-    }
-    @Composable fun chip(label: String, on: Boolean, tag: String, click: () -> Unit) {
-        Box(Modifier.heightIn(min = 48.dp).clip(RoundedCornerShape(14.dp)).background(if (on) Color(0xFF3A3122) else Color(0xFF24221F))
-            .border(if (on) 2.dp else 1.dp, if (on) Gold149 else Color(0xFF3A3834), RoundedCornerShape(14.dp))
-            .clickable(role = Role.RadioButton, onClick = click).padding(horizontal = 16.dp).testTag(tag), contentAlignment = Alignment.Center) {
-            Text(label, color = if (on) GoldSoft149 else c.text, fontSize = 16.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
-        }
-    }
-    val papers = listOf(io.github.karlagathon.signumpdf.pdf.PdfTools.Paper.FIT to stringResource(R.string.scan_fmt_auto), io.github.karlagathon.signumpdf.pdf.PdfTools.Paper.A4 to "A4", io.github.karlagathon.signumpdf.pdf.PdfTools.Paper.A5 to "A5", io.github.karlagathon.signumpdf.pdf.PdfTools.Paper.LETTER to stringResource(R.string.scan_paper_letter),
-        io.github.karlagathon.signumpdf.pdf.PdfTools.Paper.ID_CARD to stringResource(R.string.scan_kind_card), io.github.karlagathon.signumpdf.pdf.PdfTools.Paper.PASSPORT to stringResource(R.string.scan_kind_passport), io.github.karlagathon.signumpdf.pdf.PdfTools.Paper.A3 to "A3",
-        io.github.karlagathon.signumpdf.pdf.PdfTools.Paper.LEGAL to stringResource(R.string.scan_paper_legal))
-    LazyRow(Modifier.fillMaxWidth().padding(vertical = 4.dp), contentPadding = PaddingValues(horizontal = 10.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        items(papers.size) { i -> val (p, l) = papers[i]; chip(l, paper == p, "scan149_paper_${p.name}") { store(p, margin) } }
-    }
-    val margins = listOf(0f to R.string.scan_margin_none, 12f to R.string.scan_margin_small, 24f to R.string.scan_margin_normal, 48f to R.string.scan_margin_large)
-    LazyRow(Modifier.fillMaxWidth().padding(vertical = 4.dp), contentPadding = PaddingValues(horizontal = 10.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        item { Text(stringResource(R.string.scan_layout_margin), color = c.text2, fontSize = 15.sp, modifier = Modifier.padding(top = 12.dp, end = 4.dp)) }
-        items(margins.size) { i -> val (m, l) = margins[i]; chip(stringResource(l), margin == m, "scan149_margin_${m.toInt()}") { store(paper, m) } }
-    }
-}
-
-/** light: brightness and contrast as − value + steppers (big, no thin slider) */
-@Composable
-internal fun LightRows149(brightness: Int, contrast: Int, strength: Int, onChange: (Int, Int, Int) -> Unit) {
-    val c = LocalSignum.current
-    @Composable fun stepper(label: String, v: Int, tag: String, range: IntRange = -100..100, set: (Int) -> Unit) {
-        Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 3.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text(label, color = c.text, fontSize = 16.sp, modifier = Modifier.weight(1f))
-            listOf(-10 to "−", 10 to "+").forEachIndexed { k, (d, sym) ->
-                if (k == 1) Text(if (range.first == 0) "$v %" else if (v > 0) "+$v" else "$v", color = GoldSoft149, fontSize = 18.sp, fontWeight = FontWeight.Bold,
-                    textAlign = TextAlign.Center, modifier = Modifier.width(64.dp).testTag("${tag}_value"))
-                Box(Modifier.size(52.dp).clip(CircleShape).background(Color(0xFF24221F)).border(1.dp, Gold149, CircleShape)
-                    .clickable(role = Role.Button) { set((v + d).coerceIn(range)) }.testTag("${tag}_${if (d < 0) "minus" else "plus"}"),
-                    contentAlignment = Alignment.Center) { Text(sym, color = Gold149, fontSize = 24.sp, fontWeight = FontWeight.Bold) }
-            }
-        }
-    }
-    stepper(stringResource(R.string.scan_brightness), brightness, "scan149_brightness") { onChange(it, contrast, strength) }
-    stepper(stringResource(R.string.scan_contrast), contrast, "scan149_contrast") { onChange(brightness, it, strength) }
-    // 1.5.3: how strong the look is — was only on the Pages screen that is gone now
-    stepper(stringResource(R.string.p145_quality), strength, "scan149_strength", 0..100) { onChange(brightness, contrast, it) }
-}
-
-/** the user's saved signatures (and stamps) in one row; tap = put it on this page */
-@Composable
-internal fun SignRow149(current: String?, onPick: (String) -> Unit, onRemove: () -> Unit, onNew: () -> Unit) {
-    val c = LocalSignum.current
-    val items = io.github.karlagathon.signumpdf.sign.SignatureVault.items
-    LazyRow(Modifier.fillMaxWidth().padding(vertical = 6.dp).testTag("scan149_signatures"), contentPadding = PaddingValues(horizontal = 10.dp),
-        horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        items(items.size) { i ->
-            val sgn = items[i]
-            val on = sgn.id == current
-            val bmp = remember(sgn.id) { io.github.karlagathon.signumpdf.sign.SignatureVault.loadBitmap(sgn.id) }
-            Column(Modifier.width(120.dp).clip(RoundedCornerShape(16.dp)).background(if (on) Color(0xFF3A3122) else Color(0xFF24221F))
-                .border(if (on) 2.dp else 1.dp, if (on) Gold149 else Color(0xFF3A3834), RoundedCornerShape(16.dp))
-                .clickable(role = Role.Button) { onPick(sgn.id) }.padding(8.dp).testTag("scan149_sig_$i"),
-                horizontalAlignment = Alignment.CenterHorizontally) {
-                Box(Modifier.fillMaxWidth().height(48.dp).clip(RoundedCornerShape(8.dp)).background(Color.White), contentAlignment = Alignment.Center) {
-                    bmp?.let { Image(it.asImageBitmap(), sgn.name, Modifier.fillMaxSize().padding(4.dp), contentScale = ContentScale.Fit) }
-                }
-                Text(sgn.name.ifBlank { "—" }, color = if (on) GoldSoft149 else c.text, fontSize = 14.sp, fontWeight = FontWeight.SemiBold,
-                    maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 4.dp))
-            }
-        }
-        if (current != null) item {
-            Column(Modifier.width(96.dp).heightIn(min = 84.dp).clip(RoundedCornerShape(16.dp)).background(Color(0xFF24221F))
-                .clickable(role = Role.Button, onClick = onRemove).padding(8.dp).testTag("scan149_sig_remove"),
-                horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
-                Icon(Icons.Outlined.Delete, null, tint = Gold149, modifier = Modifier.size(28.dp))
-                Text(stringResource(R.string.remove), color = Gold149, fontSize = 14.sp, maxLines = 1)
-            }
-        }
-        item {
-            Column(Modifier.width(96.dp).heightIn(min = 84.dp).clip(RoundedCornerShape(16.dp)).border(2.dp, Gold149, RoundedCornerShape(16.dp))
-                .clickable(role = Role.Button, onClick = onNew).padding(8.dp).testTag("scan149_sig_new"),
-                horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
-                Text("+", color = Gold149, fontSize = 28.sp, fontWeight = FontWeight.Bold)
-                Text(stringResource(R.string.d149_new_signature), color = GoldSoft149, fontSize = 14.sp, maxLines = 1)
-            }
-        }
-    }
-    if (items.isEmpty()) Text(stringResource(R.string.d149_no_signatures), color = c.text2, fontSize = 15.sp,
-        modifier = Modifier.padding(horizontal = 14.dp, vertical = 4.dp))
-}
 
 /**
  * the placed signature over the page picture: a gold frame that is moved with a finger; the gold corner makes it
@@ -559,44 +347,4 @@ internal fun whyText153(w: io.github.karlagathon.signumpdf.scan.ScanWhy153): Int
     io.github.karlagathon.signumpdf.scan.ScanWhy153.BRIGHT -> R.string.d153_bright
     io.github.karlagathon.signumpdf.scan.ScanWhy153.BLURRED -> R.string.d153_blurred
     io.github.karlagathon.signumpdf.scan.ScanWhy153.CHECK_EDGES -> R.string.d153_check_edges
-}
-
-/** the real reason, with the two things that help: Crop and Retake */
-@Composable
-internal fun ScanWhyRow153(why: io.github.karlagathon.signumpdf.scan.ScanWhy153, enabled: Boolean, onCrop: (() -> Unit)?, onRetake: () -> Unit, onClose: () -> Unit) {
-    val c = LocalSignum.current
-    val edges = why == io.github.karlagathon.signumpdf.scan.ScanWhy153.NO_EDGES || why == io.github.karlagathon.signumpdf.scan.ScanWhy153.CHECK_EDGES
-    Column(Modifier.fillMaxWidth().padding(horizontal = 12.dp).testTag("scan_soft_hint")) {
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            Icon(if (edges) Icons.Outlined.Crop else Icons.Outlined.PhotoCamera, null, tint = c.homeIcon, modifier = Modifier.padding(start = 6.dp).size(24.dp))
-            Text(stringResource(whyText153(why)), color = c.text, fontSize = 16.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f).padding(start = 10.dp))
-            Box(Modifier.size(44.dp).clip(CircleShape).clickable(role = Role.Button, onClick = onClose).testTag("scan_why_close153"), contentAlignment = Alignment.Center) {
-                Icon(Icons.Outlined.Close, stringResource(R.string.close), tint = c.text2, modifier = Modifier.size(22.dp))
-            }
-        }
-        Row(Modifier.fillMaxWidth().padding(bottom = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            listOfNotNull(onCrop?.let { Triple(Icons.Outlined.Crop, R.string.crop, "scan_why_crop153") to it },
-                Triple(Icons.Outlined.PhotoCamera, R.string.d153_shoot_again, "scan_why_retake153") to onRetake).forEach { (spec, run) ->
-                Row(Modifier.weight(1f).heightIn(min = 50.dp).clip(RoundedCornerShape(12.dp)).background(c.surface)
-                    .clickable(enabled = enabled, role = Role.Button, onClick = run).padding(horizontal = 10.dp).testTag(spec.third),
-                    horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
-                    Icon(spec.first, null, tint = c.homeIcon, modifier = Modifier.size(24.dp))
-                    io.github.karlagathon.signumpdf.ui.components.AdaptiveLabel(stringResource(spec.second), c.text,
-                        Modifier.weight(1f, fill = false).padding(start = 8.dp), maxSp = 16f, minSp = 11f)
-                }
-            }
-        }
-    }
-}
-
-/** "The paper is cut out" — shown for a moment after a good scan */
-@Composable
-internal fun CutNote153(onGone: () -> Unit) {
-    val c = LocalSignum.current
-    val gone by rememberUpdatedState(onGone)
-    androidx.compose.runtime.LaunchedEffect(Unit) { kotlinx.coroutines.delay(2500); gone() }
-    Row(Modifier.fillMaxWidth().padding(vertical = 6.dp).testTag("scan_cut153"), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
-        Icon(Icons.Outlined.CheckCircle, null, tint = c.homeIcon, modifier = Modifier.size(22.dp))
-        Text(stringResource(R.string.d153_cut_out), color = c.text, fontSize = 16.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(start = 8.dp))
-    }
 }

@@ -143,12 +143,12 @@ class Update158Test {
         for (land in ways()) {
             ui { App.home(); App.go(Screen.Settings) }; turn(land); val e = e(land)
             tap("settings_section_${R.string.nav_scan}"); wait("scan_page_card"); shot("320_scan_settings_$e")
-            for (p in listOf("which", "card", "book", "filter", "shake", "sound")) {
-                tap("scan_page_$p"); assertTrue(!has("scan_page_which")); shot("321_${p}_$e")
+            for (p in listOf("card", "book", "document", "shake", "sound")) {
+                tap("scan_page_$p"); assertTrue(!has("scan_page_card")); shot("321_${p}_$e")
                 if (p == "card") { tap("way_fast158"); assertTrue(!Prefs.carefulCard158); shot("322_fast_$e"); tap("way_careful158"); assertTrue(Prefs.carefulCard158)
                     // written down, so it is still there after the app was closed; and a new read gives the same
                     ui { Prefs.init(ctx) }; assertTrue("remembered", Prefs.carefulCard158); shot("323_careful_$e"); ui { Prefs.carefulCard158 = false } }
-                back(); wait("scan_page_which")
+                back(); wait("scan_page_card")
             }
             back(); wait("settings_section_${R.string.nav_scan}"); ui { App.back() }
         }

@@ -69,92 +69,19 @@ import kotlin.math.roundToInt
 
 private val Gold = Color(0xFFC7AA72)
 
-/** 1.5.8 (mockup "Put do lične"): Settings → Scan is a short list; each entry opens its own page, what is chosen stands at the right */
-internal enum class ScanPage158(val title: Int, val sub: Int, val icon: ImageVector) {
-    WHICH(R.string.scanner_which, R.string.d158_sub_which, Icons.Outlined.DocumentScanner),
-    CARD(R.string.scan_kind_card, R.string.d158_sub_card, Icons.Outlined.Badge),
-    BOOK(R.string.scan_kind_book, R.string.d158_sub_book, Icons.Outlined.MenuBook),
-    FILTER(R.string.start_filter_title, R.string.d158_sub_filter, Icons.Outlined.Tune),
-    SHAKE(R.string.scan_shake_title, R.string.d158_sub_shake, Icons.Outlined.PanTool),
-    SOUND(R.string.d158_sound, R.string.d158_sub_sound, Icons.Outlined.PhotoCamera),
+/** 1.6.0 (mockups "SIGNUM_Postavke_skenera" 1c … 4): the main scanner, six kinds of the same size, then what counts for all of them */
+internal enum class ScanPage158(val title: Int, val kind: ScanKind? = null) {
+    CARD(R.string.scan_kind_card, ScanKind.CARD), PASSPORT(R.string.scan_kind_passport, ScanKind.PASSPORT), DOCUMENT(R.string.scan_kind_doc, ScanKind.DOCUMENT), BOOK(R.string.scan_kind_book, ScanKind.BOOK),
+    BUSINESS(R.string.scan_kind_business, ScanKind.BUSINESS), WHITEBOARD(R.string.scan_kind_whiteboard, ScanKind.WHITEBOARD), SHAKE(R.string.scan_shake_title), SOUND(R.string.d158_sound),
 }
 
 @Composable
 internal fun ScannerSettings(page: ScanPage158?, onPage: (ScanPage158) -> Unit) {
     when (page) {
-        null -> Column(Modifier.padding(vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            ScanPage158.entries.forEach { p ->
-                val value = when (p) {
-                    ScanPage158.WHICH -> if (Prefs.scannerSelection == ScannerSelection.GOOGLE) "Google" else "SIGNUM"
-                    ScanPage158.CARD -> stringResource(if (Prefs.carefulCard158) R.string.d158_careful else R.string.d158_fast)
-                    ScanPage158.BOOK -> stringResource(when (Prefs.scanBookChoice) { "both" -> R.string.book_two_pages; "whole" -> R.string.book_one_picture; "left" -> R.string.scan_book_left; "right" -> R.string.scan_book_right; else -> R.string.book_ask })
-                    ScanPage158.SHAKE -> Prefs.scanShakeLevel.toString()
-                    else -> null
-                }
-                io.github.karlagathon.signumpdf.ui.components.CategoryRow(p.icon, stringResource(p.title), stringResource(p.sub), Modifier.testTag("scan_page_${p.name.lowercase()}"),
-                    trailing = value?.let { v -> { Text(v, color = LocalSignum.current.homeIcon, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, maxLines = 2,
-                        textAlign = androidx.compose.ui.text.style.TextAlign.End, modifier = Modifier.widthIn(max = 116.dp).testTag("scan_value_${p.name.lowercase()}")) } }) { onPage(p) }
-            }
-        }
-        ScanPage158.WHICH -> WhichPage158()
-        ScanPage158.CARD -> { io.github.karlagathon.signumpdf.ui.scan.CardWay158()
-            Card { var guide by remember { mutableStateOf(Prefs.scanGuide150) }
-                ScanSwitch(stringResource(R.string.d150_guide), guide, "scan_guide158", stringResource(R.string.d158_guide_sub)) { guide = it; Prefs.scanGuide150 = it } } }
-        ScanPage158.BOOK -> BookPage158()
-        ScanPage158.FILTER -> FilterPage158()
+        null -> ScanHome160(onPage)
         ScanPage158.SHAKE -> ShakePage158()
         ScanPage158.SOUND -> SoundPage158()
-    }
-}
-
-@Composable
-private fun WhichPage158() {
-    val c = LocalSignum.current
-    // 1.4.5 (owner 20.12.2026): only two scanners, chosen from a drop-down — SIGNUM SCANNER by default — and the
-    // explanation of the chosen one right under it. An older "Smart" choice counts as SIGNUM.
-    var selection by remember { mutableStateOf(Prefs.scannerSelection.let { if (it == ScannerSelection.SMART) ScannerSelection.SIGNUM else it }) }
-    var pickerOpen by remember { mutableStateOf(false) }
-    val googleOk = remember {
-        runCatching { com.google.android.gms.common.GoogleApiAvailability.getInstance()
-            .isGooglePlayServicesAvailable(io.github.karlagathon.signumpdf.ui.App.appCtx) == com.google.android.gms.common.ConnectionResult.SUCCESS }
-            .getOrDefault(false)
-    }
-    val options = listOf(
-        Triple(ScannerSelection.SIGNUM, R.string.s145_signum_scanner to R.string.s145_signum_scanner_sub, Icons.Outlined.PhotoCamera),
-        Triple(ScannerSelection.GOOGLE, R.string.s145_google_scanner to R.string.s145_google_scanner_sub, Icons.Outlined.CenterFocusWeak),
-    )
-    val current = options.first { it.first == selection }
-    Box {
-        Row(Modifier.fillMaxWidth().padding(vertical = 5.dp).clip(RoundedCornerShape(20.dp)).background(c.surface)
-            .border(1.5.dp, Gold, RoundedCornerShape(20.dp)).clickable(role = Role.Button) { pickerOpen = true }
-            .padding(horizontal = 16.dp, vertical = 14.dp).testTag("scanner_dropdown"), verticalAlignment = Alignment.CenterVertically) {
-            Icon(current.third, null, tint = Gold, modifier = Modifier.size(28.dp))
-            Text(stringResource(current.second.first), color = c.text, fontSize = 18.sp, fontWeight = FontWeight.SemiBold,
-                maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f).padding(start = 14.dp))
-            Icon(Icons.Outlined.ExpandMore, null, tint = c.text)
-        }
-        androidx.compose.material3.DropdownMenu(pickerOpen, { pickerOpen = false }, Modifier.background(c.surface)) {
-            options.forEach { (option, texts, icon) ->
-                val enabled = option != ScannerSelection.GOOGLE || googleOk
-                androidx.compose.material3.DropdownMenuItem(
-                    text = { Text(stringResource(texts.first), color = if (enabled) c.text else c.text2, fontSize = 17.sp,
-                        fontWeight = if (option == selection) FontWeight.SemiBold else null) },
-                    leadingIcon = { Icon(icon, null, tint = if (option == selection) Gold else c.text2) },
-                    enabled = enabled,
-                    onClick = { selection = option; Prefs.scannerSelection = option; pickerOpen = false },
-                    modifier = Modifier.testTag("scanner_option_${option.name.lowercase()}"))
-            }
-        }
-    }
-    Card {
-        Text(stringResource(current.second.second), color = c.text2, fontSize = 14.sp)
-        if (selection == ScannerSelection.GOOGLE && !googleOk) Text(stringResource(R.string.s145_google_unavailable),
-            color = Color(0xFFE0A13A), fontSize = 14.sp, modifier = Modifier.padding(top = 6.dp))
-    }
-    // 1.4.6 item 7: the two new corner detectors (on by default); off = exactly the 1.4.5 chain
-    if (selection == ScannerSelection.SIGNUM) Card {
-        var atlas by remember { mutableStateOf(Prefs.atlasDetectors) }
-        ScanSwitch(stringResource(R.string.s146_atlas), atlas, "scan_atlas146", stringResource(R.string.s146_atlas_sub)) { atlas = it; Prefs.atlasDetectors = it }
+        else -> KindPage160(page.kind ?: return)
     }
 }
 
@@ -181,61 +108,6 @@ private fun ShakePage158() {
 }
 
 @Composable
-private fun FilterPage158() {
-    val c = LocalSignum.current
-    // starting filter per kind of document
-    var open by remember { mutableStateOf<ScanKind?>(ScanKind.DOCUMENT) }
-    Card {
-        CardHead(Icons.Outlined.Tune, stringResource(R.string.start_filter_title), stringResource(R.string.start_filter_sub))
-        listOf(
-            Triple(ScanKind.DOCUMENT, Icons.Outlined.Description, R.string.scan_kind_doc to R.string.kind_doc_sub),
-            Triple(ScanKind.CARD, Icons.Outlined.Badge, R.string.scan_kind_card to R.string.kind_card_sub),
-            Triple(ScanKind.BOOK, Icons.Outlined.MenuBook, R.string.scan_kind_book to R.string.kind_book_sub),
-            Triple(ScanKind.WHITEBOARD, Icons.Outlined.DeveloperBoard, R.string.scan_kind_whiteboard to R.string.kind_whiteboard_sub),
-            Triple(ScanKind.BUSINESS, Icons.Outlined.ContactPage, R.string.scan_kind_business to R.string.kind_business_sub),
-        ).forEach { (kind, icon, texts) ->
-            var chosen by remember(kind) { mutableStateOf(Prefs.scanStartFilter(kind.name)) }
-            val filter = ScanFilter.entries.firstOrNull { it.name == chosen } ?: ScanFilter.AUTO
-            val expanded = open == kind
-            Column(Modifier.fillMaxWidth().padding(top = 8.dp).clip(RoundedCornerShape(16.dp))
-                .then(if (expanded) Modifier.border(1.dp, Gold.copy(alpha = .5f), RoundedCornerShape(16.dp)).background(c.surface2) else Modifier)) {
-                Row(Modifier.fillMaxWidth().clickable { open = if (expanded) null else kind }.padding(10.dp)
-                    .testTag("start_filter_${kind.name.lowercase()}"), verticalAlignment = Alignment.CenterVertically) {
-                    Box(Modifier.size(44.dp).clip(RoundedCornerShape(12.dp)).background(c.surface2), contentAlignment = Alignment.Center) {
-                        Icon(icon, null, tint = c.text, modifier = Modifier.size(24.dp))
-                    }
-                    Column(Modifier.weight(1f).padding(start = 12.dp)) {
-                        Text(stringResource(texts.first), color = c.text, fontSize = 16.sp)
-                        Text(stringResource(texts.second), color = c.text2, fontSize = 12.sp)
-                    }
-                    if (!expanded) {
-                        FilterSwatch(filter, 30.dp)
-                        Text(stringResource(scanFilterLabels[filter] ?: R.string.scan_filter_auto), color = Gold, fontSize = 14.sp,
-                            modifier = Modifier.padding(start = 8.dp))
-                    }
-                }
-                if (expanded) Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(start = 10.dp, end = 10.dp, bottom = 12.dp),
-                    horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    (listOf(ScanFilter.AUTO) + ScanFilter.documentOrder.filter { it != ScanFilter.AUTO }).forEach { f ->
-                        val on = f == filter
-                        Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.width(72.dp)
-                            .clickable { chosen = f.name; Prefs.setScanStartFilter(kind.name, f.name) }
-                            .testTag("start_filter_${kind.name.lowercase()}_${f.name.lowercase()}")) {
-                            Box(Modifier.border(if (on) 2.5.dp else 0.dp, if (on) Gold else Color.Transparent, RoundedCornerShape(12.dp)).padding(2.dp)) {
-                                FilterSwatch(f, 62.dp)
-                            }
-                            Text(stringResource(scanFilterLabels[f] ?: R.string.scan_filter_auto), color = if (on) c.text else c.text2,
-                                fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, fontWeight = if (on) FontWeight.Bold else FontWeight.Normal,
-                                modifier = Modifier.padding(top = 4.dp))
-                        }
-                    }
-                }
-            }
-        }
-    }
-}
-
-@Composable
 private fun SoundPage158() {
     val c = LocalSignum.current
     // beta.26 (1.4.3 rest): taking pictures — sound, vibration, background processing, picture quality
@@ -253,6 +125,9 @@ private fun SoundPage158() {
         var hdr by remember { mutableStateOf(Prefs.scanHdr) }
         ScanSwitch(stringResource(R.string.scan_fast), fast, "scan_fast", stringResource(R.string.scan_fast_sub)) { fast = it; Prefs.scanFast = it }
         ScanSwitch(stringResource(R.string.scan_hdr), hdr, "scan_hdr", stringResource(R.string.scan_hdr_sub)) { hdr = it; Prefs.scanHdr = it }
+        // 1.4.6 item 7: the two corner detectors (on by default); off = exactly the 1.4.5 chain
+        if (Prefs.scannerSelection != ScannerSelection.GOOGLE) { var atlas by remember { mutableStateOf(Prefs.atlasDetectors) }
+            ScanSwitch(stringResource(R.string.s146_atlas), atlas, "scan_atlas146", stringResource(R.string.s146_atlas_sub)) { atlas = it; Prefs.atlasDetectors = it } }
         Text(stringResource(R.string.scan_quality_title), color = c.text, fontSize = 15.sp, fontWeight = FontWeight.SemiBold,
             modifier = Modifier.padding(top = 12.dp))
         var quality by remember { mutableStateOf(Prefs.scanQuality) }
@@ -272,28 +147,7 @@ private fun SoundPage158() {
 }
 
 @Composable
-private fun BookPage158() {
-    val c = LocalSignum.current
-    // open book: two pages / one picture / ask
-    var book by remember { mutableStateOf(Prefs.scanBookChoice) }
-    Card {
-        CardHead(Icons.Outlined.MenuBook, stringResource(R.string.open_book_title), stringResource(R.string.open_book_sub))
-        Row(Modifier.fillMaxWidth().padding(top = 10.dp).clip(RoundedCornerShape(14.dp)).background(c.surface2).padding(4.dp)) {
-            listOf("both" to R.string.book_two_pages, "whole" to R.string.book_one_picture, "" to R.string.book_ask).forEach { (v, l) ->
-                val on = book == v || (v == "" && book !in setOf("both", "whole"))
-                Box(Modifier.weight(1f).heightIn(min = 42.dp).clip(RoundedCornerShape(11.dp))
-                    .background(if (on) Color.White else Color.Transparent)
-                    .clickable { book = v; Prefs.scanBookChoice = v }.testTag("book_choice_${v.ifEmpty { "ask" }}"),
-                    contentAlignment = Alignment.Center) {
-                    Text(stringResource(l), color = if (on) Color(0xFF111111) else c.text2, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun ScanSwitch(label: String, on: Boolean, tag: String, sub: String? = null, onChange: (Boolean) -> Unit) {
+internal fun ScanSwitch(label: String, on: Boolean, tag: String, sub: String? = null, onChange: (Boolean) -> Unit) {
     val c = LocalSignum.current
     Row(Modifier.fillMaxWidth().padding(top = 8.dp).clip(RoundedCornerShape(12.dp))
         .clickable(role = Role.Switch) { onChange(!on) }.testTag(tag).padding(vertical = 6.dp),
@@ -308,7 +162,7 @@ private fun ScanSwitch(label: String, on: Boolean, tag: String, sub: String? = n
 }
 
 @Composable
-private fun Card(content: @Composable () -> Unit) {
+internal fun Card(content: @Composable () -> Unit) {
     val c = LocalSignum.current
     Column(Modifier.fillMaxWidth().padding(top = 12.dp).clip(RoundedCornerShape(20.dp)).background(c.surface)
         .border(1.dp, c.cardOutline, RoundedCornerShape(20.dp)).goldTopLine().padding(16.dp)) { content() }
@@ -342,7 +196,7 @@ private fun InfoBox(text: String) {
 
 /** A small paper that shows what a filter does (lines in the look's colours). */
 @Composable
-private fun FilterSwatch(f: ScanFilter, size: androidx.compose.ui.unit.Dp) {
+internal fun FilterSwatch(f: ScanFilter, size: androidx.compose.ui.unit.Dp, small: Boolean = false) {
     val paper = when (f) { ScanFilter.ORIGINAL, ScanFilter.PHOTO -> Color(0xFFE6DFD0); ScanFilter.GRAY, ScanFilter.RECEIPT -> Color(0xFFEDEDED)
         ScanFilter.WHITEBOARD -> Color(0xFFF4F6F2); ScanFilter.DOCUMENT_COLOR, ScanFilter.SCAN -> Color(0xFFFFFDF6); else -> Color.White }
     val ink: List<Color> = when (f) {
@@ -359,7 +213,7 @@ private fun FilterSwatch(f: ScanFilter, size: androidx.compose.ui.unit.Dp) {
                 Box(Modifier.fillMaxWidth(if (i % 2 == 0) .95f else .7f).height(size * .06f).clip(RoundedCornerShape(2.dp)).background(col))
             }
         }
-        if (f == ScanFilter.AUTO) Box(Modifier.align(Alignment.TopEnd).size(size * .3f).clip(RoundedCornerShape(5.dp)).background(Gold),
+        if (f == ScanFilter.AUTO && !small) Box(Modifier.align(Alignment.TopEnd).size(size * .3f).clip(RoundedCornerShape(5.dp)).background(Gold),
             contentAlignment = Alignment.Center) { Text("A", color = Color(0xFF1A1408), fontSize = (size.value * .18f).sp, fontWeight = FontWeight.Bold) }
     }
 }

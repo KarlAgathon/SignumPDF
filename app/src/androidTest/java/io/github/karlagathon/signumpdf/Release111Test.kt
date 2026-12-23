@@ -937,14 +937,14 @@ class Release111Test {
         assertFalse(has("cameraScan")); assertFalse(has("kinds158"))
         rule.onNodeWithTag("scan_preview").assertExists()
         rule.onNodeWithTag("scan149_tool_filter").performClick()
-        rule.waitUntil(10_000) { has("scan149_filters") }
-        fun pick(f: String) { rule.onNodeWithTag("scan149_filters").performScrollToNode(androidx.compose.ui.test.hasTestTag("scan149_filter_$f")); rule.onNodeWithTag("scan149_filter_$f").performClick(); rule.waitForIdle() }
+        rule.waitUntil(10_000) { has("scan149_panel") }
+        fun pick(f: String) { rule.onNodeWithTag("scan149_tools").performScrollToNode(androidx.compose.ui.test.hasTestTag("scan149_filter_$f")); rule.onNodeWithTag("scan149_filter_$f").performClick(); rule.waitForIdle() }
         pick("original"); rule.waitUntil(15_000) { ScanSession.load(ctx).single().filter == "ORIGINAL" }
         shot("50c_scan_review")
         pick("document_bw"); rule.waitUntil(15_000) { ScanSession.load(ctx).single().filter.startsWith("DOCUMENT_BW") }
         rule.onNodeWithTag("scan149_undo").performClick(); rule.waitUntil(15_000) { ScanSession.load(ctx).single().filter == "ORIGINAL" }
         rule.onNodeWithTag("scan149_panel_back").performClick()
-        rule.waitUntil(10_000) { has("scan149_tools") }
+        rule.waitUntil(10_000) { has("scan160_area") }
         rule.onNodeWithTag("scan149_tool_rotate").performClick(); rule.waitUntil(10_000) { has("scan149_tool_r90") }
         rule.onNodeWithTag("scan149_tool_r90").performClick(); rule.waitUntil(15_000) { ScanSession.load(ctx).single().rotation == 90 }
         assertEquals(source.absolutePath, ScanSession.load(ctx).single().file)

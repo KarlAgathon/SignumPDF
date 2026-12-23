@@ -43,6 +43,8 @@ sealed interface Screen {
     data class ProfileSection(val title: Int) : Screen
     data object Profile : Screen
     data object MyData : Screen
+    /** 1.6.0: a scan was saved: the document, its exact place, Send · Done · Open */
+    data object Saved : Screen
 }
 
 data class Busy(val text: String, val fraction: Float? = null,
@@ -128,6 +130,10 @@ object App {
     /** 1.4.6 item 3: Files opens the folder of this file and highlights it (read once by Home / Files) */
     var filesReveal by mutableStateOf<String?>(null)
     fun revealInFiles(path: String) { filesReveal = path; if (top != Screen.Home) stack.add(Screen.Home) }   // Back returns to the document
+
+    /** 1.6.0: what the screen "Saved" shows; and the document Home marks gold for a moment */
+    var saved160 by mutableStateOf<io.github.karlagathon.signumpdf.ui.scan.Saved160?>(null)
+    var fresh160 by mutableStateOf<String?>(null)
 
     fun replace(s: Screen) { stack[stack.size - 1] = s }
     fun back(): Boolean { if (stack.size <= 1) return false; stack.removeAt(stack.size - 1); return true }

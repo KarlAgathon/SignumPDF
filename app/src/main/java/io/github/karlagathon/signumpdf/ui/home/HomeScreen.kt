@@ -231,11 +231,11 @@ fun HomeScreen() {
             val meta = listOf(
                 DateFormat.getDateInstance(DateFormat.SHORT).format(Date(r.lastOpened)), FileIO.human(r.size)
             ).filter { it.isNotEmpty() }.joinToString(" · ")
-            DocRow(
+            io.github.karlagathon.signumpdf.ui.scan.Fresh160(r.uri) { DocRow(
                 r.name, meta, onClick = { openRecent(r, HomeAction.OPEN) },
                 menu = docMenu(r),
                 starred = isFav(r), onStar = { setFav(r, !isFav(r)) },
-            )
+            ) }
             HorizontalDivider(color = c.separator)
         }
     }

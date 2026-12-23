@@ -332,6 +332,21 @@ object Prefs {
         get() = careful158State
         set(v) { careful158State = v; sp.edit().putBoolean("card_careful158", v).apply() }
     private var careful158State by mutableStateOf(false)
+    /** 1.6.0: a passport has its own choice; until it is made the one of the ID card counts */
+    var carefulPass160: Boolean
+        get() = sp.getBoolean("pass_careful160", carefulCard158)
+        set(v) { sp.edit().putBoolean("pass_careful160", v).apply() }
+    fun careful160(passport: Boolean): Boolean = if (passport) carefulPass160 else carefulCard158
+    /** 1.6.0: how long a picture stays after it was taken, in seconds; 0 = not at all, -1 = until touched ([key] see afterKey160) */
+    fun after160(key: String): Int = sp.getInt("after160_$key", io.github.karlagathon.signumpdf.ui.scan.afterDefault160(key))
+    fun setAfter160(key: String, seconds: Int) { sp.edit().putInt("after160_$key", seconds).apply() }
+    /** 1.6.0: the save screen: "More options" stays as it was left, and where a scan goes (false = Documents/Signum at once) */
+    var saveMore160: Boolean
+        get() = sp.getBoolean("save_more160", false)
+        set(v) { sp.edit().putBoolean("save_more160", v).apply() }
+    var saveAsk160: Boolean
+        get() = sp.getBoolean("save_ask160", false)
+        set(v) { sp.edit().putBoolean("save_ask160", v).apply() }
     /** 1.5.9: numbers, dates and addresses on a page can be touched (thin gold line) */
     var touch159: Boolean
         get() = touch159State
@@ -355,6 +370,9 @@ object Prefs {
     var scanGuide150: Boolean
         get() = sp.getBoolean("scan_guide150", true)
         set(v) { sp.edit().putBoolean("scan_guide150", v).apply() }
+    var guidePass160: Boolean
+        get() = sp.getBoolean("scan_guide_pass160", scanGuide150)
+        set(v) { sp.edit().putBoolean("scan_guide_pass160", v).apply() }
     /** next update: "Easy view" (larger text and buttons, stronger contrast); observable so the UI switches at once */
     var easyView by mutableStateOf(false)
         private set
@@ -504,7 +522,7 @@ object Prefs {
         get() = sp.getInt("scan_quality", 1).coerceIn(0, 2)
         set(v) { sp.edit().putInt("scan_quality", v.coerceIn(0, 2)).apply() }
     /** redesign 1.4.3: the filter a new page of each kind starts with ("AUTO" = Signum picks) */
-    fun scanStartFilter(kind: String): String = sp.getString("scan_start_filter_$kind", "AUTO") ?: "AUTO"
+    fun scanStartFilter(kind: String): String = sp.getString("scan_start_filter_$kind", null) ?: if (kind == "PASSPORT") scanStartFilter("CARD") else "AUTO"
     fun setScanStartFilter(kind: String, filter: String) { sp.edit().putString("scan_start_filter_$kind", filter).apply() }
     /** 1.2.6 S04: remembered open-book choice ("left", "right", "both", "whole"); empty = ask each time (1.5.8: both pages unless chosen otherwise) */
     var scanBookChoice: String

@@ -118,6 +118,9 @@ internal class PageTurnCapture {
         acceptedCorners = corners?.takeIf { it.size == 8 }?.copyOf()
     }
 
+    /** 1.6.0: the last picture is thrown away and taken once more */
+    fun forget() { retry(); if (history.isNotEmpty()) history.removeAt(history.size - 1) }
+
     fun retry() {
         accepted = null
         acceptedCorners = null

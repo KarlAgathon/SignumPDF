@@ -38,6 +38,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
+import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowLeft
 import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.PhotoCamera
@@ -86,6 +87,9 @@ internal val KINDS158 = listOf(ScanKind.DOCUMENT, ScanKind.CARD, ScanKind.PASSPO
 internal const val START158 = 6_000
 internal fun kindAt158(page: Int, first: ScanKind): ScanKind { val n = KINDS158.size; return KINDS158[(((page - START158 + KINDS158.indexOf(first).coerceAtLeast(0)) % n) + n) % n] }
 
+/** how much smaller the cards beside the middle one are */
+private const val SMALLER160 = .14f
+
 /** what to do, and what comes out of it */
 internal fun kindText158(k: ScanKind): Pair<Int, Int> = when (k) {
     ScanKind.DOCUMENT -> R.string.d158_doc_1 to R.string.d158_doc_2
@@ -116,24 +120,49 @@ internal fun Kinds158(first: ScanKind, onOpen: (ScanKind) -> Unit, onClose: () -
             val low = flat && maxHeight < 480.dp
             val room = if (flat) maxWidth * .54f else maxWidth
             val cardH = (if (low) maxHeight * .74f else if (flat) maxHeight * .6f else maxHeight * .43f).coerceIn(170.dp, 460.dp)
-            val cardW = minOf(room * .74f, cardH * .98f, 430.dp)
-            val pictures: @Composable (Modifier) -> Unit = { m ->
-                HorizontalPager(pager, m.height(cardH + 8.dp).testTag("kinds_pager158"), contentPadding = PaddingValues(horizontal = (room - cardW) / 2), pageSize = PageSize.Fixed(cardW), pageSpacing = 14.dp,
+            // 1.6.0 (owner 23.12.2026, mockup "Šta skeniraš" A): the neighbours stand dimmed at both sides with their picture and name
+            val cardW = minOf(room * .62f, cardH * .98f, 430.dp)
+            val side = ((room - cardW) / 2 - 6.dp).coerceIn(48.dp, 150.dp)
+            val rtl = androidx.compose.ui.platform.LocalLayoutDirection.current == androidx.compose.ui.unit.LayoutDirection.Rtl
+            val arrow = 56.dp
+            val pictures: @Composable (Modifier) -> Unit = { m -> Box(m.height(cardH + 8.dp)) {
+                HorizontalPager(pager, Modifier.fillMaxSize().testTag("kinds_pager158"), contentPadding = PaddingValues(horizontal = (room - cardW) / 2), pageSize = PageSize.Fixed(cardW), pageSpacing = 6.dp,
                     beyondViewportPageCount = 1, verticalAlignment = Alignment.CenterVertically) { i ->
                     val k = kindAt158(i, first); val label = stringResource(kindLabel150(k)); val mid = i == pager.currentPage
                     val shape = RoundedCornerShape(28.dp)
-                    Column(Modifier.width(cardW).height(cardH).graphicsLayer {
-                            val far = abs(pager.currentPage - i + pager.currentPageOffsetFraction).coerceIn(0f, 1f); val s = 1f - .2f * far; scaleX = s; scaleY = s; alpha = 1f - .5f * far }
+                    // -1 … 1: how far it stands beside the middle, and at which side
+                    val at by remember(i) { derivedStateOf { (i - pager.currentPage - pager.currentPageOffsetFraction).coerceIn(-1f, 1f) } }
+                    Box(Modifier.width(cardW).height(cardH).graphicsLayer {
+                            val s = 1f - SMALLER160 * abs(at); scaleX = s; scaleY = s; alpha = 1f - .38f * abs(at)
+                            // it gets smaller towards the middle card, so it stays right beside it
+                            transformOrigin = androidx.compose.ui.graphics.TransformOrigin(if ((at > 0f) != rtl) 0f else 1f, .5f) }
                         .clip(shape).background(Color(0x6B0C0B09)).background(Brush.verticalGradient(listOf(Color.White.copy(alpha = .17f), Color.White.copy(alpha = .05f))))
-                        .border(if (mid) 2.5.dp else 1.dp, if (mid) Gold150 else Color.White.copy(alpha = .2f), shape)
+                        .border(if (mid) 2.5.dp else 1.dp, if (mid) Gold150 else Color(0x99786848), shape)
                         .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null, role = Role.Button) { if (i == pager.currentPage) onOpen(k) else scope.launch { pager.animateScrollToPage(i) } }
-                        .semantics { contentDescription = label }.testTag(if (mid) "kind_now158" else "kind_side158"), horizontalAlignment = Alignment.CenterHorizontally) {
-                        Canvas(Modifier.weight(1f).fillMaxWidth()) { kindPicture158(k, Offset(size.width / 2, size.height * .53f), minOf(size.width / 262f, size.height / 224f)) }
-                        io.github.karlagathon.signumpdf.ui.components.AdaptiveLabel(label, if (mid) Gold150 else Color.White, Modifier.fillMaxWidth().padding(horizontal = 12.dp).padding(bottom = if (low) 12.dp else 24.dp),
-                            maxSp = if (low) 22f else 28f, minSp = 15f)
+                        .semantics { contentDescription = label }.testTag(if (mid) "kind_now158" else "kind_side158")) {
+                        Column(Modifier.fillMaxSize().graphicsLayer { alpha = (1f - 2f * abs(at)).coerceIn(0f, 1f) }, horizontalAlignment = Alignment.CenterHorizontally) {
+                            Canvas(Modifier.weight(1f).fillMaxWidth()) { kindPicture158(k, Offset(size.width / 2, size.height * .53f), minOf(size.width / 262f, size.height / 224f)) }
+                            io.github.karlagathon.signumpdf.ui.components.AdaptiveLabel(label, if (mid) Gold150 else Color.White, Modifier.fillMaxWidth().padding(horizontal = 12.dp).padding(bottom = if (low) 12.dp else 24.dp),
+                                maxSp = if (low) 22f else 28f, minSp = 15f)
+                        }
+                        // beside the middle: the same picture and the name in the part that can be seen, above the arrow
+                        Column(Modifier.align(if (at > 0f) Alignment.CenterStart else Alignment.CenterEnd).width(side / (1f - SMALLER160)).fillMaxHeight().graphicsLayer { alpha = (2f * abs(at) - 1f).coerceIn(0f, 1f) }
+                            .padding(start = 4.dp, end = 4.dp, bottom = (arrow + 14.dp) / (1f - SMALLER160)), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
+                            Canvas(Modifier.fillMaxWidth().height(minOf(side, 110.dp))) { kindPicture158(k, Offset(size.width / 2, size.height / 2), minOf(size.width / 236f, size.height / 224f)) }
+                            io.github.karlagathon.signumpdf.ui.components.AdaptiveLabel(label, Color.White, Modifier.fillMaxWidth().padding(top = 4.dp), maxSp = 17f, minSp = 11f)
+                        }
                     }
                 }
-            }
+                @Composable fun arrow(next: Boolean) {
+                    val name = stringResource(if (next) R.string.next else R.string.previous)
+                    Box(Modifier.align(if (next) Alignment.BottomEnd else Alignment.BottomStart).padding(bottom = cardH * (SMALLER160 / 2) + 12.dp)
+                        .padding(horizontal = ((side - arrow) / 2).coerceAtLeast(2.dp)).size(arrow).clip(CircleShape).background(Color(0xF018140C)).border(1.8.dp, Gold150, CircleShape)
+                        .clickable(role = Role.Button) { scope.launch { pager.animateScrollToPage(pager.currentPage + if (next) 1 else -1) } }
+                        .semantics { contentDescription = name }.testTag(if (next) "kinds_next160" else "kinds_prev160"), contentAlignment = Alignment.Center) {
+                        Icon(if (next) Icons.AutoMirrored.Outlined.KeyboardArrowRight else Icons.AutoMirrored.Outlined.KeyboardArrowLeft, null, tint = Gold150, modifier = Modifier.size(34.dp)) }
+                }
+                arrow(false); arrow(true)
+            } }
             val words: @Composable (Modifier) -> Unit = { m ->
                 val (a, b) = kindText158(now)
                 Column(m, horizontalAlignment = Alignment.CenterHorizontally) {
@@ -151,9 +180,9 @@ internal fun Kinds158(first: ScanKind, onOpen: (ScanKind) -> Unit, onClose: () -
             val go: @Composable () -> Unit = {
                 val label = stringResource(R.string.t_scan)
                 Column(Modifier.clip(RoundedCornerShape(20.dp)).clickable(role = Role.Button) { onOpen(now) }.padding(horizontal = 14.dp, vertical = 4.dp).testTag("kinds_scan158"), horizontalAlignment = Alignment.CenterHorizontally) {
-                    val side = if (low) 66.dp else 82.dp
-                    Box(Modifier.size(side).border(2.5.dp, Gold150, CircleShape).padding(6.dp).clip(CircleShape).champagne(), contentAlignment = Alignment.Center) {
-                        Icon(Icons.Outlined.PhotoCamera, null, tint = Color(0xFF18140C), modifier = Modifier.size(side * .4f)) }
+                    val round = if (low) 66.dp else 82.dp
+                    Box(Modifier.size(round).border(2.5.dp, Gold150, CircleShape).padding(6.dp).clip(CircleShape).champagne(), contentAlignment = Alignment.Center) {
+                        Icon(Icons.Outlined.PhotoCamera, null, tint = Color(0xFF18140C), modifier = Modifier.size(round * .4f)) }
                     Text(label, color = Gold150, fontSize = 17.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 4.dp))
                 }
             }

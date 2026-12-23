@@ -118,25 +118,5 @@ internal fun TipPlate158(tip: Tip158, modifier: Modifier) {
     }
 }
 
-/** the side of the card that was just taken, a little larger for a moment: everybody sees at once whether it can be read */
-@Composable
-internal fun BoxScope.Taken158(picture: Bitmap?, shown: Boolean) {
-    if (picture == null || !shown || picture.isRecycled) return
-    val grow = remember(picture) { Animatable(.74f) }
-    LaunchedEffect(picture) { grow.animateTo(1f, tween(420, easing = FastOutSlowInEasing)) }
-    val shape = RoundedCornerShape(18.dp)
-    // room for "Front / Back" above and the sentence below, so nothing lies on the card; the tick stands in both of them already
-    Box(Modifier.matchParentSize().background(Color.Black.copy(alpha = .7f)).padding(horizontal = 16.dp, vertical = 76.dp).testTag("cam_taken158"), contentAlignment = Alignment.Center) {
-        Image(picture.asImageBitmap(), stringResource(R.string.d150_step_front), Modifier.aspectRatio(picture.width.toFloat() / picture.height.coerceAtLeast(1)).testTag("cam_taken_picture158")
-            .graphicsLayer { scaleX = grow.value; scaleY = grow.value }.clip(shape).background(Color.White).border(3.dp, Gold150, shape), contentScale = ContentScale.Fit)
-    }
-}
-
-/**
- * 1.5.9 (owner 23.12.2026): the card shown for a moment after the front was taken. It was drawn 260 pixels wide, made for
- * the small picture beside "turn it over", and looked blurred on the whole screen although the scan itself was sharp.
- * Now it is the finished side as it stands on the sheet. Fast shows only the small picture, so it stays quick.
- */
-internal fun takenPicture158(page: ScanPage): Bitmap? = runCatching {
-    (if (io.github.karlagathon.signumpdf.data.Prefs.carefulCard158) renderCardSide(page, 3000) else renderScanPage(page, 260, composeCard = false))?.bitmap?.apply { setHasMipMap(true) }
-}.getOrNull()
+/** the small picture beside "turn the card over"; the big one after a picture is After160 */
+internal fun takenPicture158(page: ScanPage): Bitmap? = runCatching { renderScanPage(page, 260, composeCard = false)?.bitmap?.apply { setHasMipMap(true) } }.getOrNull()

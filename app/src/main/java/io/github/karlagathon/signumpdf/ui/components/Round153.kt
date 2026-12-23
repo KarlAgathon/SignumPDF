@@ -44,15 +44,22 @@ import io.github.karlagathon.signumpdf.ui.theme.champagne
 class Round153(val icon: ImageVector, val label: String, val tag: String, val enabled: Boolean = true, val run: () -> Unit)
 
 @Composable
-fun GoldRound153(icon: ImageVector, size: Dp = 80.dp, enabled: Boolean = true) {
+fun GoldRound153(icon: ImageVector, size: Dp = 80.dp, enabled: Boolean = true, ring: Float? = null, badge: Int? = null) {
     val c = LocalSignum.current
     Box(Modifier.size(size), contentAlignment = Alignment.Center) {
         Canvas(Modifier.size(size)) {
-            drawCircle(if (enabled) Champagne.Soft else c.muted.copy(alpha = .4f), this.size.minDimension / 2 - 1.5.dp.toPx(), style = Stroke(2.5.dp.toPx()))
+            if (ring == null) drawCircle(if (enabled) Champagne.Soft else c.muted.copy(alpha = .4f), this.size.minDimension / 2 - 1.5.dp.toPx(), style = Stroke(2.5.dp.toPx()))
+            else { val w = 4.5.dp.toPx(); val o = androidx.compose.ui.geometry.Offset(w / 2, w / 2); val z = androidx.compose.ui.geometry.Size(this.size.width - w, this.size.height - w)
+                // 1.6.0: the time that is left, running out clockwise
+                drawArc(Color(0xFF574A2F), 0f, 360f, false, o, z, style = Stroke(w))
+                if (ring > 0f) drawArc(Color(0xFFFBEFD2), -90f, 360f * ring.coerceAtMost(1f), false, o, z, style = Stroke(w, cap = androidx.compose.ui.graphics.StrokeCap.Round)) }
         }
         Box(Modifier.size(size * .81f).clip(CircleShape).champagne(enabled, Color(0xFF2A2A2D)), contentAlignment = Alignment.Center) {
             Icon(icon, null, tint = if (enabled) Champagne.Ink else Color(0xFF7A7A7F), modifier = Modifier.size(size * .38f))
         }
+        if (badge != null) Box(Modifier.align(Alignment.TopEnd).size(size * .3f).clip(CircleShape).background(Color(0xFF0A0A0B)).padding(2.5.dp).clip(CircleShape).champagne(), contentAlignment = Alignment.Center) {
+            androidx.compose.material3.Text(badge.toString(), color = Champagne.Ink, fontSize = androidx.compose.ui.unit.TextUnit(size.value * .16f / androidx.compose.ui.platform.LocalDensity.current.fontScale, androidx.compose.ui.unit.TextUnitType.Sp),
+                fontWeight = androidx.compose.ui.text.font.FontWeight.Bold, maxLines = 1) }
     }
 }
 
@@ -67,7 +74,9 @@ private fun DarkRound153(icon: ImageVector, size: Dp, enabled: Boolean) {
 
 /** the bottom row in camera style: [left] and [right] dark, [main] big and gold in the middle */
 @Composable
-fun CameraRow153(left: Round153?, main: Round153, right: Round153?, modifier: Modifier = Modifier, mainSize: Dp = 80.dp, sideSize: Dp = 60.dp) {
+fun CameraRow153(left: Round153?, main: Round153, right: Round153?, modifier: Modifier = Modifier, mainSize: Dp = 80.dp, sideSize: Dp = 60.dp,
+                 /** 1.6.0: a clock round the gold button, its number, and [night] = always white letters (over the camera) */
+                 ring: Float? = null, badge: Int? = null, night: Boolean = false) {
     val c = LocalSignum.current
     Row(modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 6.dp), verticalAlignment = Alignment.Top) {
         listOf(left, main, right).forEachIndexed { i, b ->
@@ -77,9 +86,9 @@ fun CameraRow153(left: Round153?, main: Round153, right: Round153?, modifier: Mo
                 .clickable(enabled = b.enabled, role = Role.Button, onClick = b.run).semantics { contentDescription = b.label }.testTag(b.tag),
                 horizontalAlignment = Alignment.CenterHorizontally) {
                 Box(Modifier.height(mainSize), contentAlignment = Alignment.Center) {
-                    if (gold) GoldRound153(b.icon, mainSize, b.enabled) else DarkRound153(b.icon, sideSize, b.enabled)
+                    if (gold) GoldRound153(b.icon, mainSize, b.enabled, ring, badge) else DarkRound153(b.icon, sideSize, b.enabled)
                 }
-                AdaptiveLabel(b.label, if (!b.enabled) c.muted else if (gold) c.homeIcon else c.text,
+                AdaptiveLabel(b.label, if (!b.enabled) c.muted else if (gold) (if (night) Champagne.Soft else c.homeIcon) else if (night) Color.White else c.text,
                     Modifier.fillMaxWidth().padding(horizontal = 2.dp, vertical = 4.dp), maxSp = 15f, minSp = 10f)
             }
         }

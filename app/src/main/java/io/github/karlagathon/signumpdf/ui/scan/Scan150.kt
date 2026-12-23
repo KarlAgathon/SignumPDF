@@ -169,7 +169,7 @@ internal fun CamDone158(pages: Int, enabled: Boolean, onDone: () -> Unit) {
 
 /** "1 Prednja — 2 Zadnja" (ID card) or "1 Stranica sa slikom — 2 Ostale" (passport). */
 @Composable
-internal fun StepChips150(kind: ScanKind, second: Boolean, modifier: Modifier) {
+internal fun StepChips150(kind: ScanKind, second: Boolean, modifier: Modifier, done1: Boolean = second, done2: Boolean = false) {
     val first = if (kind == ScanKind.PASSPORT) R.string.d150_step_photo else R.string.d150_step_front
     val next = if (kind == ScanKind.PASSPORT) R.string.d150_step_more else R.string.d150_step_back
     Row(modifier.testTag("cam_steps150"), verticalAlignment = Alignment.CenterVertically) {
@@ -183,9 +183,9 @@ internal fun StepChips150(kind: ScanKind, second: Boolean, modifier: Modifier) {
                     fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
         }
-        chip(1, first, !second, second)
+        chip(1, first, !second, done1)
         Box(Modifier.width(18.dp).height(2.dp).background(if (second) Gold150 else Color(0xFF5A5A5A)))
-        chip(2, next, second, false)
+        chip(2, next, second, done2)
     }
 }
 

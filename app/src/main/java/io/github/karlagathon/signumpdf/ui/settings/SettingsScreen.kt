@@ -169,7 +169,7 @@ fun SettingsScreen() {
             if (section == R.string.nav_scan) {
                 // redesign 1.4.3: coloured scanner cards, shaking-hand slider, start filter per kind, open book
                 ScannerSettings(scanPage) { scanPage = it }
-                if (scanPage == ScanPage158.WHICH && !remember(ctx) { FairScanModel.bundled(ctx) }) {
+                if (scanPage == ScanPage158.SOUND && !remember(ctx) { FairScanModel.bundled(ctx) }) {
                     var fairScanInstalled by remember { mutableStateOf(FairScanModel.installed(ctx)) }
                     var loadingModel by remember { mutableStateOf(false) }
                     val scope = rememberCoroutineScope()

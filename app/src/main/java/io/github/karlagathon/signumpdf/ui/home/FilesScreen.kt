@@ -379,13 +379,16 @@ fun FilesScreen() {
         val pool = when (filter.kind) { FKind.PDF -> files; FKind.ALL -> files + others; else -> others }
         val shown = filter.order(pool.filter { f -> (tab != FilesTab.FAVORITES || isFav(f)) && (folder == null || f.folder == folder) &&
             (query.isBlank() || f.name.contains(query, true)) && ticked >= 0 && filter.matches(f, now) { PdfFlagCache.peek(it) } })
-        androidx.compose.runtime.LaunchedEffect(App.filesReveal, files) {
+        androidx.compose.runtime.LaunchedEffect(App.filesReveal, files, others) {
             val want = App.filesReveal ?: return@LaunchedEffect
-            val hit = files.firstOrNull { it.path == want } ?: return@LaunchedEffect
-            tab = FilesTab.FOLDERS; folder = hit.folder; query = ""; filter = FilesFilter()
+            // 1.6.0: a scan saved as a picture or for Word is shown too, not only a PDF
+            val pdf = want.endsWith(".pdf", true)
+            if (!pdf && filter.kind != FKind.ALL) { filter = FilesFilter(kind = FKind.ALL); return@LaunchedEffect }
+            val hit = (if (pdf) files else others).firstOrNull { it.path == want } ?: return@LaunchedEffect
+            tab = FilesTab.FOLDERS; folder = hit.folder; query = ""; filter = FilesFilter(kind = if (pdf) FKind.PDF else FKind.ALL)
             reveal = want; App.filesReveal = null
             kotlinx.coroutines.delay(150)
-            val idx = filter.order(files.filter { it.folder == hit.folder }).indexOfFirst { it.path == want }
+            val idx = filter.order((if (pdf) files else files + others).filter { it.folder == hit.folder }).indexOfFirst { it.path == want }
             if (idx >= 0) runCatching { listState.animateScrollToItem(idx) }
             kotlinx.coroutines.delay(4000); reveal = null
         }

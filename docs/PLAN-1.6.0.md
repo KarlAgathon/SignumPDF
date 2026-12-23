@@ -22,3 +22,15 @@ Always upright, lying down, tablet, large font, 18 languages. Fast ID card scann
 8. Saved: the document; below it a separate button Location with a folder icon and the real path (Documents > Signum), which opens
    our Files in that folder with the document marked (App.revealInFiles); Send · Done (house, goes Home) · Open.
    On Home the new document is first and marked for a moment.
+
+## Added 23.12.2026 17:02 (preview after the shot: approved by the owner; settings by kind: mockups SIGNUM_Postavke_skenera_1 … 3, waiting for his word)
+
+9. After each side of an ID card / passport the picture stays on the screen: Retake · gold button (Turn the card / Done) · Done, a ring around the
+   gold button shows the time that is left; a touch on the card enlarges it and stops the time. Never in the scan flow as an extra option.
+10. Settings > Scanning by kind: ID card and passport, Document, Book, Business card, Whiteboard with the same pictures as "What are you scanning?";
+    below "For all kinds": which scanner, shaking hands, sound and quality. Each kind: (ID: Fast / Careful), preview time (none, 2, 3, 5 s, until touched), starting filter, (ID: guide), (Book: which pages).
+    Defaults: Careful 3 s, Fast none, Document none. The page "Starting filter" goes away.
+
+17:08 / 17:09 (owner): six kinds, all tiles the same size: ID card, Passport, Document, Book, Business card, Whiteboard (mockup 1b). The old page "Starting filter" with rows that open goes away.
+Book gets pictures for "2 pages / 1 picture / Ask me" (mockup 4), then preview and filter. Every kind has the same order: its own things, preview, starting filter. Passport has its own settings.
+17:11 (owner): on the first page every tile tells what is chosen (way / preview / pages, and the filter with its small picture; mockup 1c). The main scanner is a drop-down at the top (SIGNUM / Google, mockup 1d); Google stays.
