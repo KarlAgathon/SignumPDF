@@ -917,7 +917,7 @@
     <string name="lock_30_minutes">30 minuta</string>
     <string name="lock_1_hour">1 sat</string>
     <string name="lock_cold_start">Samo kada je aplikacija potpuno zatvorena</string>
-    <string name="document_edit">Uređivanje</string>
+    <string name="document_edit">Uredi</string>
     <string name="scan_quality_warning">Stranica izgleda pretamno ili mutno. Ponovno snimiti?</string>
     <string name="scan_multiple">Višestruko skeniranje</string>
     <string name="cover_retains_content">Prekrivanje samo skriva izvorni sadržaj. Za brisanje osjetljivih podataka koristi brisanje sadržaja, trajno uklanjanje ili uklanjanje objekta.</string>

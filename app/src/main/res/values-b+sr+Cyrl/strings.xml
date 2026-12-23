@@ -166,7 +166,7 @@
     <string name="highlight">Истакни</string>
     <string name="history_off">Скорашњи документи нису снимљени (Подешавања › Приватност).</string>
     <string name="hits_n">%1$d поклапања</string>
-    <string name="image">слика</string>
+    <string name="image">Слика</string>
     <string name="image_moved">Матрица слике ажурирана у садржају странице</string>
     <string name="image_removed">Слика уклоњена из садржаја странице</string>
     <string name="images_document">Слике</string>
@@ -917,7 +917,7 @@
     <string name="lock_30_minutes">30 минута</string>
     <string name="lock_1_hour">1 сат</string>
     <string name="lock_cold_start">Само када је програм потпуно затворен</string>
-    <string name="document_edit">Уређивање</string>
+    <string name="document_edit">Уреди</string>
     <string name="scan_quality_warning">Страница изгледа претамно или мутно. Поново снимити?</string>
     <string name="scan_multiple">Вишеструко скенирање</string>
     <string name="cover_retains_content">Прекривање само визуелно скрива оригинални садржај. За брисање осетљивих података користи брисање садржаја, трајно уклањање или уклањање објекта.</string>
