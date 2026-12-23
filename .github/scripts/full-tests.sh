@@ -13,7 +13,7 @@ M=$(mktemp); if curl -fLsS --retry 2 'https://github.com/pynicolas/fairscan-segm
 for G in $2; do
   C=${G%%:*}; P=""; case "$G" in *:*) P=${G#*:};; esac
   F=app/src/androidTest/java/io/github/karlagathon/signumpdf/$C.kt
-  LIST=$(grep -A2 "@Test" "$F" | grep -oE "fun +[A-Za-z0-9_]+" | awk '{print $2}')
+  LIST=$(grep -A1 "@Test" "$F" | grep -oE "@Test fun +[A-Za-z0-9_]+" | awk '{print $3}')
   N=$(echo "$LIST" | wc -l); H=$(((N + 1) / 2))
   case "$P" in 1) LIST=$(echo "$LIST" | head -$H);; 2) LIST=$(echo "$LIST" | tail -n +$((H + 1)));; ?*) LIST=$(echo "$LIST" | grep -E "^[$P]_");; esac
   for T in $LIST; do

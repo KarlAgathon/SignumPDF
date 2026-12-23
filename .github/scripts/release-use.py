@@ -32,7 +32,7 @@ def through():
     for k in range(14):
         s = seen()
         if {"Home", "Tools", "Files", "Settings"} <= s and {"Open", "Scan"} <= s and not {"Skip", "Not now", "Later"} & s: return True
-        if not tap("English", "Continue", "Skip", "Not now", "Later", "Skip for now", "Done", "OK", "Close", "Allow later", "Next"): say("   at: " + ", ".join(sorted(s))[:300]); pic(f"first_{k}"); sh("input", "keyevent", "4"); time.sleep(2)
+        if not tap("Continue", "Skip", "Not now", "Later", "Skip for now", "Done", "OK", "Close", "Allow later", "Next"): say("   at: " + ", ".join(sorted(s))[:300]); pic(f"first_{k}"); sh("input", "keyevent", "4"); time.sleep(2)
         if not sh("pidof", P).strip(): start()
     return False
 check("install 1.5.7", "Success" in adb("install", "-r", old, t=600)); sh("logcat", "-c")

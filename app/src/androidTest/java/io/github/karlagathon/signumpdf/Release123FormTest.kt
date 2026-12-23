@@ -89,6 +89,9 @@ class Release123FormTest {
         ui { App.openFile(fixture(), "SIGNUM_Form_Test.pdf") { s -> id = s.id; App.go(Screen.Workspace(s.id, WsMode.VIEW)) } }
         rule.waitUntil(30_000) { id != null && App.top is Screen.Workspace }
         Thread.sleep(2500); rule.waitForIdle()
+        // since 1.5.1 a document opens as a clean page: the dots, then Tools bring the bars
+        run { rule.waitUntil(15_000) { rule.onAllNodesWithTag("viewer_restore_controls").fetchSemanticsNodes().isNotEmpty() }
+            rule.onNodeWithTag("viewer_restore_controls").performClick(); rule.waitForIdle(); rule.onNodeWithTag("read_tools153").performClick(); rule.waitForIdle() }
         // a tap is routed to a form field only once the fields of the current revision are known
         rule.waitUntil(20_000) { io.github.karlagathon.signumpdf.ui.workspace.WsStateRegistry.find(id!!)?.widgetsNow() != null }
         if (startPage > 0) {
@@ -199,7 +202,9 @@ class Release123FormTest {
     @Test fun e_precisionPadMovesInMillimetres() {
         val id = open()
         val o = Overlay("pp1", OverlayKind.RECT, 0, 300f, 760f, 60f, 30f)
-        ui { Sessions.get(id)!!.setOverlays(Sessions.get(id)!!.current.overlays + o); io.github.karlagathon.signumpdf.ui.workspace.WsStateRegistry.find(id)?.selected = "pp1" }
+        ui { Sessions.get(id)!!.setOverlays(Sessions.get(id)!!.current.overlays + o); io.github.karlagathon.signumpdf.ui.workspace.WsStateRegistry.find(id)?.let { it.selected = "pp1" } }
+        // since 1.4.4 the menu opens from the control at the left
+        rule.waitForIdle(); ui { io.github.karlagathon.signumpdf.ui.workspace.WsStateRegistry.find(id)?.dock144 = "text" }
         // 1.3.7 beta: the precision pad moved into the floating palette's "More" group
         rule.waitUntil(10_000) { rule.onAllNodesWithTag("palette_more").fetchSemanticsNodes().isNotEmpty() ||
             rule.onAllNodesWithTag("precision_toggle").fetchSemanticsNodes().isNotEmpty() }

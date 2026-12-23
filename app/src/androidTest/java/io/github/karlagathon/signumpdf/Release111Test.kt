@@ -35,6 +35,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.swipe
 import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.text.TextLayoutResult
@@ -99,11 +100,14 @@ class Release111Test {
         return f
     }
 
-    private fun open(): String {
+    private fun open(mode: WsMode = WsMode.VIEW): String {
         var id: String? = null
-        ui { App.openFile(fixture(), "R111.pdf") { s -> id = s.id; App.go(Screen.Workspace(s.id, WsMode.VIEW)) } }
+        ui { App.openFile(fixture(), "R111.pdf") { s -> id = s.id; App.go(Screen.Workspace(s.id, mode)) } }
         rule.waitUntil(30_000) { id != null && App.top is Screen.Workspace }
         Thread.sleep(2000); rule.waitForIdle()
+        // since 1.5.1 a document opens as a clean page: the dots, then Tools bring the bars
+        if (mode == WsMode.VIEW) { rule.waitUntil(15_000) { rule.onAllNodesWithTag("viewer_restore_controls").fetchSemanticsNodes().isNotEmpty() }
+            rule.onNodeWithTag("viewer_restore_controls").performClick(); rule.waitForIdle(); rule.onNodeWithTag("read_tools153").performClick(); rule.waitForIdle() }
         return id!!
     }
 
@@ -255,6 +259,7 @@ class Release111Test {
                                 android.graphics.Color.blue(pixel) > 180 && android.graphics.Color.red(pixel) < 70
                             }
                             val percent = sizes.getOrElse(index) { 100 }
+                            if (reds.isEmpty() || (index < 3 && blues.isEmpty())) { File(ctx.filesDir, "screens").apply { mkdirs() }.let { d -> File(d, "FAIL_card_$index.png").outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) } } }
                             val row = reds[reds.size / 2]
                             val redWidth = (0 until bitmap.width).count { col ->
                                 val pixel = bitmap.getPixel(col, row)
@@ -424,7 +429,7 @@ class Release111Test {
         val id = open()
         val toolbar = bounds(rule.onNodeWithTag("document_speed_dial"))
         var right = toolbar.left
-        for (tag in listOf("doc_bar_edit", "doc_bar_sign", "doc_bar_save", "doc_bar_share", "viewer_document_options")) {  // next update
+        for (tag in listOf("doc_bar_edit", "doc_bar_insert", "doc_bar_share", "doc_bar_save", "doc_bar_print", "viewer_document_options")) {  // next update
             val label = tag
             val item = bounds(rule.onNodeWithTag(tag))
             assertTrue("$label outside toolbar", item.left >= right - 1f && item.right <= toolbar.right + 1f)
@@ -447,10 +452,7 @@ class Release111Test {
         val id = open()
         rule.onNodeWithContentDescription("More actions").performClick()
         rule.onNodeWithText("Search").performClick()
-        rule.onNodeWithText("Search in document").performTextInput("Public")
-        rule.onNode(hasText("Search") and hasClickAction()).performClick()
-        rule.waitUntil(10_000) { rule.onAllNodesWithText("Page text", substring = true).fetchSemanticsNodes().isNotEmpty() }
-        rule.onNodeWithText("Page text", substring = true).performClick()
+        rule.onNodeWithTag("search_text156").performTextInput("Public")
         rule.waitUntil(10_000) { rule.onAllNodesWithTag("search_highlight_0", useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty() }
         ui { Sessions.close(id); App.home() }
     }
@@ -460,7 +462,7 @@ class Release111Test {
         val s = Sessions.get(id)!!
         // a redaction mark over the first line (display space, points)
         ui { s.setOverlays(listOf(Overlay("r1", OverlayKind.REDACT, 0, 160f, 842f - 767f, 220f, 30f))) }
-        rule.onNodeWithText("Share").performClick()
+        rule.onNodeWithTag("doc_bar_share").performClick()
         rule.waitUntil(10_000) { rule.onAllNodesWithText("Redaction not applied yet").fetchSemanticsNodes().isNotEmpty() }
         shot("42_redaction_gate")
         rule.onNodeWithText("Apply redaction").performClick()
@@ -764,12 +766,11 @@ class Release111Test {
     }
 
     @Test fun editToolbarOffersCurrentPageCropWithoutChangingOnCancel() {
-        val id=open()
+        val id=open(WsMode.EDIT)
         val session=checkNotNull(Sessions.get(id))
         val before=session.current.rev
         try {
-            rule.onNodeWithText("Edit").performClick()
-            rule.onNodeWithText("Crop").performScrollTo().performClick()
+            rule.onNodeWithTag("dock_crop").performScrollTo().performClick()
             rule.onNodeWithText("Apply").assertExists()
             rule.onNodeWithText("Cancel").performClick()
             assertEquals(before,session.current.rev)
@@ -932,84 +933,34 @@ class Release111Test {
         }
     }
 
+    /** 1.5.8: the scan preview as it is since 1.4.9 (tool row, one tool at a time, undo) */
     @Test fun g_scanRestoresDirectPreviewAndProtectsUnsavedPages() {
         ui { ScanSession.clear(ctx) }
         val source = page(android.graphics.Color.BLACK, "SAMPLE")
         ScanSession.save(ctx, listOf(ScanSession.Page(source.absolutePath)))
         ui { App.home(); App.snack.currentSnackbarData?.dismiss() }
         ui { App.go(Screen.Scan) }
-        rule.waitUntil(15_000) { rule.onAllNodesWithTag("scan_finish").fetchSemanticsNodes().isNotEmpty() }
-        assertTrue(rule.onAllNodesWithTag("choose_signum").fetchSemanticsNodes().isEmpty())
-        assertTrue(rule.onAllNodesWithTag("cameraScan").fetchSemanticsNodes().isEmpty())
-        rule.waitUntil(15_000) { rule.onAllNodesWithTag("scan_expand_preview").fetchSemanticsNodes().isNotEmpty() }
-        // next update: page tools visible (Filter, Crop, Rotate, Retake); Continue, Share, Save, Export, Done below
+        fun has(tag: String) = rule.onAllNodesWithTag(tag, useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty()
+        rule.waitUntil(20_000) { has("scan_expand_preview") }
+        assertFalse(has("cameraScan")); assertFalse(has("kinds158"))
         rule.onNodeWithTag("scan_preview").assertExists()
-        listOf("scan_continue", "scan_finish", "scan_filters", "scan_quick_crop",
-            "scan_quick_rotate", "scan_quick_retake", "scan_more_tools").forEach { tag -> rule.onNodeWithTag(tag).assertExists() }
-        rule.onNodeWithTag("scan_expand_preview").performClick()
-        rule.waitUntil(5_000) { rule.onAllNodesWithTag("scan_full_preview").fetchSemanticsNodes().isNotEmpty() }
-        shot("50b_scan_fullscreen")
-        rule.onNodeWithContentDescription("Show document controls").performClick()
-        rule.waitUntil(5_000) { rule.onAllNodesWithTag("scan_filters").fetchSemanticsNodes().isNotEmpty() }
+        rule.onNodeWithTag("scan149_tool_filter").performClick()
+        rule.waitUntil(10_000) { has("scan149_filters") }
+        fun pick(f: String) { rule.onNodeWithTag("scan149_filters").performScrollToNode(androidx.compose.ui.test.hasTestTag("scan149_filter_$f")); rule.onNodeWithTag("scan149_filter_$f").performClick(); rule.waitForIdle() }
+        pick("original"); rule.waitUntil(15_000) { ScanSession.load(ctx).single().filter == "ORIGINAL" }
         shot("50c_scan_review")
-        // A look is previewed until Apply. Other looks sit under "Other filters".
-        rule.waitUntil(15_000) {
-            rule.onAllNodes(androidx.compose.ui.test.hasTestTag("scan_filters") and androidx.compose.ui.test.isEnabled()).fetchSemanticsNodes().isNotEmpty()
-        }
-        rule.onNodeWithTag("scan_filters").performClick()
-        rule.waitUntil(10_000) { rule.onAllNodesWithTag("scan_look_original").fetchSemanticsNodes().isNotEmpty() }
-        val originalRecipe = ScanSession.load(ctx).single().filter
-        rule.onNodeWithTag("scan_look_original").performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick)
-        assertEquals(originalRecipe, ScanSession.load(ctx).single().filter)
-        rule.onNodeWithText(ctx.getString(R.string.apply)).performClick()
-        rule.waitForIdle()
-        assertEquals("ORIGINAL", ScanSession.load(ctx).single().filter)
-        // the page renders again with the new look; the Filter button is enabled once it is shown
-        fun filtersReady() = rule.waitUntil(15_000) {
-            rule.onAllNodes(androidx.compose.ui.test.hasTestTag("scan_filters") and androidx.compose.ui.test.isEnabled()).fetchSemanticsNodes().isNotEmpty()
-        }
-        filtersReady()
-        rule.onNodeWithTag("scan_filters").performClick()
-        rule.waitUntil(10_000) { rule.onAllNodesWithTag("scan_filters_other").fetchSemanticsNodes().isNotEmpty() }
-        rule.onNodeWithTag("scan_filters_other").performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick)
-        rule.waitUntil(10_000) { rule.onAllNodesWithTag("scan_look_document_bw").fetchSemanticsNodes().isNotEmpty() }
-        rule.onNodeWithTag("scan_look_document_bw").performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick)
-        rule.onNodeWithText(ctx.getString(R.string.apply)).performClick()
-        rule.waitForIdle()
-        assertEquals("DOCUMENT_BW_EXPLICIT", ScanSession.load(ctx).single().filter)
-        // Cancel keeps the applied look
-        filtersReady()
-        rule.onNodeWithTag("scan_filters").performClick()
-        rule.waitUntil(10_000) { rule.onAllNodesWithText("Cancel").fetchSemanticsNodes().isNotEmpty() }
-        rule.onNodeWithText("Cancel").performClick()
-        rule.waitForIdle()
-        assertEquals("DOCUMENT_BW_EXPLICIT", ScanSession.load(ctx).single().filter)
-        // categorized panel: one category at a time, existing actions reachable, clear close button
-        rule.onNodeWithTag("scan_more_tools").performClick()
-        rule.onNodeWithTag("scan_tools_panel").assertExists()
-        listOf("scan_edit_crop", "scan_rotate_right", "scan_panel_filters").forEach { tag -> rule.onNodeWithTag(tag).assertExists() }
-        shot("50d_scan_tools_panel")
-        // the panel tab, not the new Export button under the page
-        rule.onNode(hasText("Export") and androidx.compose.ui.test.SemanticsMatcher.expectValue(
-            androidx.compose.ui.semantics.SemanticsProperties.Role, androidx.compose.ui.semantics.Role.Tab)).performClick()
-        listOf("scan_export_jpg", "scan_export_png").forEach { tag -> rule.onNodeWithTag(tag).assertExists() }
-        assertTrue(rule.onAllNodesWithTag("scan_rescan").fetchSemanticsNodes().isEmpty())
-        rule.onNodeWithText("Manage").performClick()
-        listOf("scan_panel_continue", "scan_insert_gallery", "scan_detect_blank").forEach { tag -> rule.onNodeWithTag(tag).assertExists() }
-        // the panel's own Close (the filter hint under the page has a Close as well)
-        rule.onNode(androidx.compose.ui.test.hasContentDescription("Close") and androidx.compose.ui.test.hasAnyAncestor(
-            androidx.compose.ui.test.hasTestTag("scan_tools_panel"))).performClick()
-        rule.waitForIdle()
-        assertTrue(rule.onAllNodesWithTag("scan_tools_panel").fetchSemanticsNodes().isEmpty())
-        assertTrue(ScanSession.load(ctx).single().file == source.absolutePath)
-        rule.onNodeWithTag("scan_finish").performClick()
-        // 1.3.7 redesign (1.8 / 1.10): the save sheet — Share sits on the review screen, Done appears after saving
-        rule.onNodeWithTag("scan_ready_save").assertExists()
-        assertTrue(rule.onAllNodesWithTag("scan_ready_done").fetchSemanticsNodes().isEmpty())
-        rule.onNodeWithText(ctx.getString(R.string.scan_back_to_editing)).performScrollTo().performClick()
+        pick("document_bw"); rule.waitUntil(15_000) { ScanSession.load(ctx).single().filter.startsWith("DOCUMENT_BW") }
+        rule.onNodeWithTag("scan149_undo").performClick(); rule.waitUntil(15_000) { ScanSession.load(ctx).single().filter == "ORIGINAL" }
+        rule.onNodeWithTag("scan149_panel_back").performClick()
+        rule.waitUntil(10_000) { has("scan149_tools") }
+        rule.onNodeWithTag("scan149_tool_rotate").performClick(); rule.waitUntil(10_000) { has("scan149_tool_r90") }
+        rule.onNodeWithTag("scan149_tool_r90").performClick(); rule.waitUntil(15_000) { ScanSession.load(ctx).single().rotation == 90 }
+        assertEquals(source.absolutePath, ScanSession.load(ctx).single().file)
+        rule.onNodeWithTag("scan149_panel_back").performClick()
+        // leaving asks first, nothing is lost
         rule.onNodeWithContentDescription("Back").performClick()
         rule.onNodeWithText("Keep scanning").performClick()
-        assertTrue(ScanSession.load(ctx).single().file == source.absolutePath)
+        assertEquals(source.absolutePath, ScanSession.load(ctx).single().file)
         ui { ScanSession.clear(ctx); App.home() }
     }
 
@@ -1018,24 +969,15 @@ class Release111Test {
         val pages = listOf(page(android.graphics.Color.BLACK, "ONE"), page(android.graphics.Color.BLACK, "TWO"))
         ScanSession.save(ctx, pages.map { ScanSession.Page(it.absolutePath, filter = "ORIGINAL") })
         ui { App.home(); App.go(Screen.Scan) }
-        rule.waitUntil(15_000) { rule.onAllNodesWithTag("scan_finish").fetchSemanticsNodes().isNotEmpty() }
-        // redesign 1.8: the page thumbnails replace the previous / next arrows
-        rule.onNodeWithTag("scan_thumb_1").performClick()
-        rule.waitForIdle()
-        Thread.sleep(800)
-        rule.onNodeWithTag("scan_more_tools").performClick()
-        rule.onNodeWithText(ctx.getString(R.string.scan_cat_manage)).performClick()
-        rule.onNodeWithTag("scan_move_earlier").performClick()
-        rule.waitForIdle()
-        Thread.sleep(800)
-        rule.onNodeWithTag("scan_more_tools").performClick()
-        rule.onNodeWithText(ctx.getString(R.string.scan_edit_enhance)).performClick()
-        rule.onNodeWithTag("scan_rotate_right").performClick()
-        rule.waitForIdle()
+        rule.waitUntil(20_000) { rule.onAllNodesWithTag("scan_thumb_1").fetchSemanticsNodes().isNotEmpty() }
+        rule.onNodeWithTag("scan_thumb_1").performClick(); rule.waitForIdle(); Thread.sleep(800)
+        rule.onNodeWithTag("scan149_tool_rotate").performClick()
+        rule.waitUntil(10_000) { rule.onAllNodesWithTag("scan149_tool_r90").fetchSemanticsNodes().isNotEmpty() }
+        rule.onNodeWithTag("scan149_tool_r90").performClick()
+        rule.waitUntil(15_000) { ScanSession.load(ctx).any { it.rotation == 90 } }
         val restored = ScanSession.load(ctx)
-        assertEquals(listOf(pages[1].absolutePath, pages[0].absolutePath), restored.map { it.file })
-        assertEquals(90, restored[0].rotation)
-        assertEquals("ORIGINAL", restored[0].filter)
+        assertEquals(pages.map { it.absolutePath }, restored.map { it.file })
+        assertEquals(listOf(0, 90), restored.map { it.rotation }); assertTrue(restored.all { it.filter == "ORIGINAL" })
         shot("50_scan_page_preview")
         ui { ScanSession.clear(ctx); App.home() }
     }
@@ -1054,17 +996,16 @@ class Release111Test {
             )
         }
         try {
-            rule.onNodeWithText("View all").performScrollTo().performClick()
-            rule.onNodeWithText(historyFile.name).assertExists()
+            rule.waitUntil(10_000) { rule.onAllNodesWithText("SAMPLE-HISTORY", substring = true).fetchSemanticsNodes().isNotEmpty() }
             shot("52_recent_documents")
-            rule.onNodeWithText("Clear all").performClick()
+            rule.onNodeWithText(ctx.getString(R.string.recents_clear)).performScrollTo().performClick()
             rule.onNodeWithText("Clear recent documents?").assertExists()
             shot("53_clear_recent_confirmation")
             rule.onNodeWithText("Cancel").performClick()
-            rule.onNodeWithText(historyFile.name).assertExists()
-            rule.onNodeWithText("Clear all").performClick()
+            assertTrue(rule.onAllNodesWithText("SAMPLE-HISTORY", substring = true).fetchSemanticsNodes().isNotEmpty())
+            rule.onNodeWithText(ctx.getString(R.string.recents_clear)).performScrollTo().performClick()
             rule.onNode(hasText("Clear all") and hasAnyAncestor(isDialog())).performClick()
-            rule.onNodeWithText(historyFile.name).assertDoesNotExist()
+            assertTrue(rule.onAllNodesWithText("SAMPLE-HISTORY", substring = true).fetchSemanticsNodes().isEmpty())
             assertTrue(historyFile.isFile)
             ui { App.home(); App.go(Screen.Settings) }
             rule.onNodeWithTag("settings_section_${R.string.about}").performScrollTo()
@@ -1077,12 +1018,11 @@ class Release111Test {
     }
 
     @Test fun j_addTextPreviewFontAndExactSize() {
-        val id = open()
+        val id = open(WsMode.EDIT)
         val session = checkNotNull(Sessions.get(id))
         try {
             // Uredi v2 (15.12.2026): Text in the tool card, then a tap on the page — no form in between
             io.github.karlagathon.signumpdf.data.Prefs.putLastTextStyle("pt-sans|12.375|false|false|false|-16777216")
-            rule.onNodeWithText("Edit").performClick()
             rule.onNodeWithTag("dock_text").performScrollTo().performClick()
             shot("56_text_tool_on")
             rule.waitUntil(10_000) {
@@ -1112,10 +1052,9 @@ class Release111Test {
     }
 
     @Test fun addTextCanContinueWithEmptySampleAndCancelOnPage() {
-        val id = open()
+        val id = open(WsMode.EDIT)
         val session = checkNotNull(Sessions.get(id))
         try {
-            rule.onNodeWithText("Edit").performClick()
             rule.onNodeWithTag("dock_text").performScrollTo().performClick()
             assertTrue(session.current.overlays.isEmpty())
             rule.waitUntil(10_000) {

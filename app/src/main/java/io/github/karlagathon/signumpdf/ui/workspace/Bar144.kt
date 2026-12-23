@@ -148,7 +148,7 @@ internal fun Bar144(st: WsState, actions: DocActions, h: BarHooks) {
             "edit" -> SubRow144("edit", arrange145("edit", editItems144(st, actions)).let { all -> if (st.editing153) all.filter { it.enabled } else all },
                 onOrder = { st.orderTab153 = 1; st.choice144 = "customize" }) { st.bar144 = null; st.choice144 = null }
             "insert" -> SubRow144("insert", arrange145("insert", insertItems144(st, h)), onOrder = { st.orderTab153 = 2; st.choice144 = "customize" }) { st.bar144 = null; st.choice144 = null }
-            else -> if (st.editing153) EditTools153(st, actions, h) else MainRow144(st, actions)
+            else -> if (st.editing153 || h.showEditingTools) EditTools153(st, actions, h) else MainRow144(st, actions)
         }
     }
 }

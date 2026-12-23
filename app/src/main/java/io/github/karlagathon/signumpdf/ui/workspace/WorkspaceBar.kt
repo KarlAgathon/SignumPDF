@@ -134,7 +134,8 @@ internal fun WorkspaceBottomBar(st: WsState, actions: DocActions, listState: Laz
     Column(Modifier.fillMaxWidth().background(c.background)) {
         val sel = st.selectedOverlay()
         // 1.4.4 (owner's package): EDIT | INSERT | SHARE | SAVE | PRINT | MORE, also while something is selected
-        if (!h.showEditingTools && bar144Visible(st)) {
+        // 1.5.8: something chosen on the page while the tool card is open — its tools stand here, as in tap-to-edit
+        if ((!h.showEditingTools || st.textSel != null || st.nativeSel != null || st.annotSel != null) && bar144Visible(st)) {
             Bar144(st, actions, h)
         } else if (paletteKind(st) == null) Row(verticalAlignment = Alignment.CenterVertically) {
             // 1.3.7 beta: selections and edits use the floating menu (FloatingPalette) instead of this bar

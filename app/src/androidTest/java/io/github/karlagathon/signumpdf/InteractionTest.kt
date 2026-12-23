@@ -112,7 +112,10 @@ class InteractionTest {
         rule.waitForIdle()
     }
 
-    private fun waitMenu() = rule.waitUntil(10_000) { rule.onAllNodesWithText("Copy").fetchSemanticsNodes().isNotEmpty() }
+    /** since 1.4.4 the menu of the chosen text opens from the text control at the left, not by itself */
+    private fun waitMenu() { rule.waitUntil(10_000) { menuState()?.textSel != null }; ui { menuState()?.dock144 = "text" }; copyShown() }
+    private fun menuState() = (App.top as? Screen.Workspace)?.let { io.github.karlagathon.signumpdf.ui.workspace.WsStateRegistry.find(it.sessionId) }
+    private fun copyShown() = rule.waitUntil(10_000) { rule.onAllNodesWithText("Copy").fetchSemanticsNodes().isNotEmpty() }
 
     @Test fun a_selectThenHighlightIsVisible() {
         val id = open(WsMode.EDIT)
@@ -260,6 +263,8 @@ class InteractionTest {
         Thread.sleep(1500)
         val k = scale()
         val c = Offset(300f * k, 500f * k)
+        // the first touch chooses the signature, then two fingers resize it
+        page().performTouchInput { click(c) }; rule.mainClock.advanceTimeBy(500); rule.waitForIdle()
         page().performTouchInput { pinch(c - Offset(40f, 0f), c - Offset(90f, 0f), c + Offset(40f, 0f), c + Offset(90f, 0f), durationMillis = 600) }
         rule.waitForIdle(); Thread.sleep(800)
         shot("33a_after_pinch")
@@ -320,6 +325,8 @@ class InteractionTest {
     }
     /** 1.3.8: the menu's ✕ became "Hide"; finishing an edit (a tap beside it for users) is the menu's custom action */
     private fun finishPaletteEdit() {
+        // since 1.5.6 text of the PDF has its own bar; the gold check in the strip finishes
+        if (rule.onAllNodesWithTag("floating_palette").fetchSemanticsNodes().isEmpty()) { rule.onNodeWithTag("editing_done151").performClick(); rule.waitForIdle(); return }
         val node = rule.onNodeWithTag("floating_palette").fetchSemanticsNode()
         val action = node.config[androidx.compose.ui.semantics.SemanticsActions.CustomActions].last()
         rule.runOnIdle { action.action() }
