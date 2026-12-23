@@ -748,13 +748,19 @@ fun WorkspaceScreen(scr: Screen.Workspace, st: WsState) {
     val touch159 = io.github.karlagathon.signumpdf.data.Prefs.touch159 && readerIdle && !st.marking154 && !st.lens159 && !s.pendingRedaction && !st.search156.open && s.info?.canCopy != false
     LaunchedEffect(s.current.rev, listState.firstVisibleItemIndex, listState.isScrollInProgress, touch159, s.geoms.size) {
         if (!touch159 || listState.isScrollInProgress) return@LaunchedEffect
-        kotlinx.coroutines.delay(350)
-        for (page in listState.layoutInfo.visibleItemsInfo.map { it.index }) {
-            val key = st.scanKey(page)
-            if (page !in s.geoms.indices || st.spots159.containsKey(key)) continue
-            loadScan(page) { sc -> scope.launch {
-                val monthFirst = java.util.Locale.getDefault().country == "US"
-                st.spots159[key] = withContext(Dispatchers.Default) { runCatching { io.github.karlagathon.signumpdf.pdf.Touch159.spots(sc, monthFirst) }.getOrDefault(emptyList()) } } }
+        // on a busy phone the page may not stand there yet: looked again a few times; every page is read once
+        val asked = HashSet<String>()
+        for (turn in 0..4) {
+            kotlinx.coroutines.delay(if (turn == 0) 350L else 1500L)
+            val pages = listState.layoutInfo.visibleItemsInfo.map { it.index }.filter { it in s.geoms.indices }
+            val open = pages.filter { !st.spots159.containsKey(st.scanKey(it)) }
+            if (pages.isNotEmpty() && open.isEmpty()) return@LaunchedEffect
+            for (page in open) {
+                val key = st.scanKey(page)
+                if (asked.add(key)) loadScan(page) { sc -> scope.launch {
+                    val monthFirst = java.util.Locale.getDefault().country == "US"
+                    st.spots159[key] = withContext(Dispatchers.Default) { runCatching { io.github.karlagathon.signumpdf.pdf.Touch159.spots(sc, monthFirst) }.getOrDefault(emptyList()) } } }
+            }
         }
     }
     LaunchedEffect(s.current) { st.touched159 = null }
