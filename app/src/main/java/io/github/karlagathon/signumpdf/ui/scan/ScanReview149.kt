@@ -292,7 +292,7 @@ internal fun PickPages149(count: Int, initial: Set<Int>, thumb: @Composable (Int
     Dialog(onCancel, DialogProperties(usePlatformDefaultWidth = false)) {
         Column(Modifier.fillMaxWidth(.94f).clip(RoundedCornerShape(24.dp)).background(c.surface).padding(14.dp).testTag("scan149_pick")) {
             Text(stringResource(R.string.d149_pick_pages), color = c.text, fontSize = 20.sp, fontWeight = FontWeight.Bold)
-            LazyVerticalGrid(GridCells.Fixed(3), Modifier.fillMaxWidth().heightIn(max = 420.dp).padding(vertical = 10.dp),
+            LazyVerticalGrid(GridCells.Adaptive(96.dp), Modifier.fillMaxWidth().weight(1f, fill = false).heightIn(max = 420.dp).padding(vertical = 10.dp),
                 horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 items(count) { i ->
                     val on = i in ticked
@@ -332,7 +332,7 @@ internal fun ScanToolsEditor149(labels: Map<String, Pair<String, ImageVector>>, 
         Column(Modifier.fillMaxWidth(.96f).clip(RoundedCornerShape(24.dp)).background(c.surface).padding(14.dp).testTag("scan149_editor")) {
             Text(stringResource(R.string.d149_edit_tools), color = c.text, fontSize = 22.sp, fontWeight = FontWeight.Bold)
             Text(stringResource(R.string.d149_edit_hint), color = c.text2, fontSize = 14.sp, modifier = Modifier.padding(vertical = 6.dp))
-            Column(Modifier.heightIn(max = 460.dp).verticalScroll(rememberScrollState())) {
+            Column(Modifier.weight(1f, fill = false).heightIn(max = 460.dp).verticalScroll(rememberScrollState())) {
                 DragList149(layout.mapNotNull { (id, on) -> labels[id]?.let { DragRow149(id, it.first, it.second, on) } },
                     onMove = { from, to -> store(DragOrder149.move(layout.filter { it.first in labels }, from, to)) },
                     onToggle = { id -> store(layout.map { if (it.first == id) id to !it.second else it }) },

@@ -24,6 +24,7 @@ jobs:
           - { name: f, tests: "Update158Test:abcdeg" }
           - { name: g, tests: "Update159Test:abcde" }
           - { name: h, tests: "Update159Test:fghij" }
+          - { name: i, tests: "Update159Test:klm" }
           - { name: release, tests: "" }
     steps:
       - name: Free disk space

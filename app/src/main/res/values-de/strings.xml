@@ -2665,4 +2665,7 @@
     <string name="d159_twin_one">Eines muss bleiben.</string>
     <string name="d159_twins_back">Aus dem Papierkorb kannst du sie zurückholen.</string>
     <string name="d159_twins_go">In den Papierkorb (%1$d)</string>
+    <string name="d159_bar_case">Groß/klein</string>
+    <string name="d159_bar_dashed">Gestrichelt</string>
+    <string name="d159_bar_hint">Zum Umordnen ziehen. Was du ausschaltest, verschwindet aus der Leiste und kann jederzeit zurück.</string>
 </resources>

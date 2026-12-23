@@ -2671,4 +2671,7 @@
     <string name="d159_twin_one">Один должен остаться.</string>
     <string name="d159_twins_back">Их можно вернуть из корзины.</string>
     <string name="d159_twins_go">В корзину (%1$d)</string>
+    <string name="d159_bar_case">Регистр</string>
+    <string name="d159_bar_dashed">Пунктир</string>
+    <string name="d159_bar_hint">Перетащи, чтобы изменить порядок. Выключенное исчезает с панели, вернуть его можно в любой момент.</string>
 </resources>

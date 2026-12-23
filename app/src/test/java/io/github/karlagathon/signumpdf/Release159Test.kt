@@ -166,4 +166,28 @@ class Release159Test {
         val g = listOf(java.io.File("build.gradle.kts"), java.io.File("app/build.gradle.kts")).first { it.exists() && it.readText().contains("versionCode") }.readText()
         assertTrue(g.contains("versionCode = 146")); assertTrue(g.contains("versionName = \"1.5.9\""))
     }
+
+    /** one bar: the user's order, switched off entries, new ones of a later version at the end */
+    @Test fun oneBarOrder() {
+        val now = listOf("edit", "insert", "share", "print")
+        val pick = { l: List<Pair<String, Boolean>> -> io.github.karlagathon.signumpdf.ui.workspace.One159.pick(l, now) { it } }
+        assertEquals(now, pick(emptyList())); assertEquals(listOf("share", "edit", "insert"), pick(listOf("share" to true, "print" to false, "gone" to true)))
+        val back = io.github.karlagathon.signumpdf.ui.workspace.One159::back
+        assertEquals("insert", back("shapes")); assertEquals("doc", back("insert")); assertEquals("doc", back("save")); assertNull(back("doc"))
+        for (l in listOf(io.github.karlagathon.signumpdf.ui.workspace.One159.TEXT, io.github.karlagathon.signumpdf.ui.workspace.One159.DOC)) assertEquals(l.size, l.map { it.key }.toSet().size)
+        assertTrue("Move is among the first", io.github.karlagathon.signumpdf.ui.workspace.One159.TEXT.indexOfFirst { it.key == "x_move" } < 4)
+        // half an entry is always seen, and a push against the edge hides the bar
+        val p = io.github.karlagathon.signumpdf.ui.components.Place157
+        assertEquals(4.5f, p.seen(333f), .01f); assertEquals(.5f, p.seen(560f) % 1f, .01f)
+        assertEquals(-30f, p.push(-10f, -20f, 16), .01f); assertEquals(24f, p.push(0f, 40f, 16), .01f); assertEquals(0f, p.push(50f, 8f, 16), .01f)
+    }
+
+    /** a mark, a moved line or Undo leaves the page exactly where it is */
+    @Test fun placeOnThePageStays() {
+        val old = floatArrayOf(.1f, .1f, .9f, .9f); val g = { n: FloatArray -> io.github.karlagathon.signumpdf.ui.read.grown157(old, n) }
+        assertTrue(g(floatArrayOf(.1f, .1f, .9f, .9f)) === old); assertTrue("less on it", g(floatArrayOf(.2f, .3f, .8f, .7f)) === old); assertTrue("empty now", g(floatArrayOf(0f, 0f, 0f, 1f)) === old)
+        assertEquals(listOf(.1f, .05f, .9f, .9f), g(floatArrayOf(.3f, .05f, .5f, .5f)).toList())
+        val s = io.github.karlagathon.signumpdf.ui.read.Spot159; val whole = floatArrayOf(0f, 0f, 1f, 1f)
+        val share = s.share(400, old, 800); assertEquals(.5f, share, .001f); assertEquals(500, s.offset(share, whole, 1000)); assertEquals(400, s.offset(share, old, 800)); assertEquals(0, s.offset(.02f, old, 800))
+    }
 }

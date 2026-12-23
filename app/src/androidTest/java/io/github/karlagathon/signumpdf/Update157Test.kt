@@ -12,6 +12,7 @@ import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollToKey
 import androidx.compose.ui.test.performTextInput
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
@@ -131,7 +132,11 @@ class Update157Test {
 
     private fun turn(land: Boolean) { ui { App.activity?.requestedOrientation = if (land) ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE else ActivityInfo.SCREEN_ORIENTATION_PORTRAIT }; Thread.sleep(3000); rule.waitForIdle() }
     private fun box(tag: String, n: Int = 0) = rule.onAllNodesWithTag(tag, useUnmergedTree = true).fetchSemanticsNodes()[n].boundsInWindow
+    /** 1.5.9: in a document everything stands in the one bar */
+    private fun one(key: String) { if (!has("one159")) tap(if (has("viewer_restore_controls")) "viewer_restore_controls" else "sr_menu_handle"); wait("one159_row")
+        rule.onNodeWithTag("one159_row", useUnmergedTree = true).performScrollToKey(key); rule.waitForIdle(); tap("one159_$key") }
     private fun option(key: String) {
+        if (App.top is Screen.Workspace) { one(key); return }
         if (!has("sr_options154")) tap("sr_menu_handle")
         wait("sr_opt_close"); val y = box("sr_opt_close").center.y; val vw = App.activity!!.window.decorView.width.toFloat()
         fun inside() = has("sr_opt_$key") && box("sr_opt_$key").let { it.left >= 0f && it.right <= vw && it.width > 40f }
@@ -181,7 +186,7 @@ class Update157Test {
                 return l to r }
             val (l, r) = ink(); assertTrue("the text goes from edge to edge ($l..$r of ${v.width})", l < v.width * .12f && r > v.width * .78f)
             finger(Offset(v.width * .4f, v.height * .8f), Offset(v.width * .4f, v.height * .3f)); shot("211_flat_down_${n}_$name")
-            tap("sr_menu_handle"); wait("sr_options154"); shot("212_flat_options_${n}_$name"); back()
+            tap("sr_menu_handle"); wait("one159"); shot("212_flat_options_${n}_$name"); back()
             if (n == 7) {
                 option("goto"); shot("213_flat_goto_$name"); back()
                 option("contents"); wait("contents156"); shot("213_flat_contents_$name"); back()

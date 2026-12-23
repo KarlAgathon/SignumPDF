@@ -2665,4 +2665,7 @@
     <string name="d159_twin_one">Едно трябва да остане.</string>
     <string name="d159_twins_back">Можеш да ги върнеш от кошчето.</string>
     <string name="d159_twins_go">В кошчето (%1$d)</string>
+    <string name="d159_bar_case">Букви Аа</string>
+    <string name="d159_bar_dashed">Пунктир</string>
+    <string name="d159_bar_hint">Плъзни, за да смениш реда. Изключеното изчезва от лентата и можеш да го върнеш по всяко време.</string>
 </resources>

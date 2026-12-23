@@ -54,6 +54,7 @@ import androidx.compose.material.icons.outlined.PhotoSizeSelectLarge
 import androidx.compose.material.icons.outlined.Remove
 import androidx.compose.material.icons.outlined.TextFields
 import androidx.compose.material.icons.outlined.TouchApp
+import androidx.compose.material.icons.outlined.Tune
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -98,57 +99,17 @@ import io.github.karlagathon.signumpdf.ui.theme.champagne
 private val Dark153 = Color(0xFF22201C)
 private val Off153 = Color(0xFF66666B)
 
-private class Fan153(val icon: ImageVector, val label: Int, val tag: String, val run: () -> Unit)
-
-/** the dots at the bottom right and the fan of round buttons that comes out of them */
+/** the small dots at the bottom right; they open the one bar (1.5.9) */
 @Composable
-internal fun BoxScope.FanMenu153(open: Boolean, onOpen: (Boolean) -> Unit, visible: Boolean, busy: Boolean,
-                                 onNotes: () -> Unit, onRead: () -> Unit, onLens: () -> Unit, onEdit: () -> Unit, onTools: () -> Unit) {
-    if (!visible && !open) return
-    val items = listOf(Fan153(Icons153.Note, R.string.d153_fan_notes, "read_notes151", onNotes), Fan153(Icons153.Book, R.string.d153_fan_read, "read_reader151", onRead),
-        Fan153(Icons.Outlined.ZoomIn, R.string.d159_lens, "read_lens159", onLens),
-        Fan153(Icons153.Pen, R.string.document_edit, "read_edit153", onEdit), Fan153(Icons153.Bars, R.string.d153_fan_tools, "read_tools153", onTools))
-    if (open) Box(Modifier.fillMaxSize().background(Color(0x52000000)).clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) { onOpen(false) }
-        .testTag("fan_scrim153"))
-    val flat = LocalConfiguration.current.orientation == android.content.res.Configuration.ORIENTATION_LANDSCAPE
-
-    @Composable fun round(it: Fan153, order: Int) {
-        // they fly out of the dots one after the other
-        var out by remember { mutableStateOf(false) }
-        LaunchedEffect(Unit) { out = true }
-        val t by animateFloatAsState(if (out) 1f else 0f, tween(180, delayMillis = order * 35), label = "fan")
-        val label = stringResource(it.label)
-        val fly = Modifier.graphicsLayer { alpha = t; scaleX = .6f + .4f * t; scaleY = .6f + .4f * t
-            if (flat) translationX = (1f - t) * 60.dp.toPx() else translationY = (1f - t) * 60.dp.toPx() }
-        @Composable fun word() = Box(Modifier.clip(RoundedCornerShape(10.dp)).background(Dark153).border(1.dp, Color(0xFF4A4334), RoundedCornerShape(10.dp))
-            .padding(horizontal = 12.dp, vertical = 7.dp)) { Text(label, color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.SemiBold, maxLines = 1) }
-        @Composable fun circle() = Box(Modifier.size(56.dp).clip(CircleShape).background(Dark153).border(1.dp, Color(0xFF786848), CircleShape), contentAlignment = Alignment.Center) {
-            Icon(it.icon, null, tint = Champagne.Soft, modifier = Modifier.size(28.dp)) }
-        val tap = fly.clickable(interactionSource = remember { MutableInteractionSource() }, indication = null, role = Role.Button) { onOpen(false); it.run() }
-            .semantics { contentDescription = label }.testTag(it.tag)
-        if (flat) Column(tap, horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) { word(); circle() }
-        else Row(tap, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) { word(); circle() }
-    }
-    @Composable fun dots() {
-        val label = stringResource(if (open) R.string.close else R.string.d153_menu)
-        Box(Modifier.size(56.dp).clip(CircleShape).clickable(role = Role.Button) { onOpen(!open) }.semantics { contentDescription = label }
-            .testTag("viewer_restore_controls"), contentAlignment = Alignment.Center) {
-            if (open) Box(Modifier.size(56.dp).clip(CircleShape).champagne(), contentAlignment = Alignment.Center) {
-                Icon(Icons.Outlined.Close, null, tint = Champagne.Ink, modifier = Modifier.size(28.dp)) }
-            else Box(Modifier.size(44.dp).clip(CircleShape).background(Color(0xE6222120)).border(1.dp, Color(0xFF786848), CircleShape), contentAlignment = Alignment.Center) {
-                Icon(Icons.Outlined.MoreHoriz, null, tint = Champagne.Soft, modifier = Modifier.size(28.dp)) }
-            // something works in the background (OCR …)
-            if (busy && !open) Box(Modifier.align(Alignment.TopEnd).offset((-2).dp, 2.dp).size(15.dp).clip(CircleShape).background(Champagne.Soft)
-                .border(2.dp, Color.Black, CircleShape).testTag("read_busy151"))
-        }
-    }
-    val place = Modifier.align(Alignment.BottomEnd).padding(end = 10.dp, bottom = 12.dp).testTag("fan153")
-    if (flat) Row(place, horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.Bottom) {
-        if (open) items.forEachIndexed { i, f -> round(f, items.size - 1 - i) }
-        dots()
-    } else Column(place, verticalArrangement = Arrangement.spacedBy(12.dp), horizontalAlignment = Alignment.End) {
-        if (open) items.forEachIndexed { i, f -> round(f, items.size - 1 - i) }
-        dots()
+internal fun BoxScope.Dots153(busy: Boolean, onOpen: () -> Unit) {
+    val label = stringResource(R.string.d153_menu)
+    Box(Modifier.align(Alignment.BottomEnd).padding(end = 10.dp, bottom = 12.dp).size(56.dp).clip(CircleShape).clickable(role = Role.Button, onClick = onOpen).semantics { contentDescription = label }
+        .testTag("viewer_restore_controls"), contentAlignment = Alignment.Center) {
+        Box(Modifier.size(44.dp).clip(CircleShape).background(Color(0xE6222120)).border(1.dp, Color(0xFF786848), CircleShape), contentAlignment = Alignment.Center) {
+            Icon(Icons.Outlined.MoreHoriz, null, tint = Champagne.Soft, modifier = Modifier.size(28.dp)) }
+        // something works in the background (OCR …)
+        if (busy) Box(Modifier.align(Alignment.TopEnd).offset((-2).dp, 2.dp).size(15.dp).clip(CircleShape).background(Champagne.Soft)
+            .border(2.dp, Color.Black, CircleShape).testTag("read_busy151"))
     }
 }
 
@@ -164,7 +125,9 @@ internal fun ToolStrip153(items: List<Item144>, modifier: Modifier = Modifier, o
                 val tint = when { !t.enabled -> Off153; t.key == "strip_back" -> Champagne.Soft; else -> Color.White }
                 Column(Modifier.width(w).heightIn(min = 68.dp).clickable(enabled = t.enabled, role = Role.Button, onClick = t.onClick).padding(vertical = 8.dp)
                     .testTag("tool153_" + t.key), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(5.dp)) {
-                    t.icon?.let { Icon(it, null, tint = tint, modifier = Modifier.size(28.dp)) }
+                    // 1.5.9: gold pictures and white words, as in the one bar
+                    val gold = when { !t.enabled -> Off153; t.danger -> tint; else -> Champagne.Soft }
+                    if (t.glyph != null) Box(Modifier.size(28.dp), contentAlignment = Alignment.Center) { t.glyph.invoke(gold) } else t.icon?.let { Icon(it, null, tint = gold, modifier = Modifier.size(28.dp)) }
                     AdaptiveLabel(t.label, tint, Modifier.fillMaxWidth().padding(horizontal = 2.dp))
                 }
             }
@@ -172,19 +135,17 @@ internal fun ToolStrip153(items: List<Item144>, modifier: Modifier = Modifier, o
     }
 }
 
-/** 1.5.4: the floating marking bar while reading; Copy, Edit and More only while text is chosen */
+/** 1.5.4: the floating marking bar while reading. 1.5.9: with chosen text everything for it stands in this one row, in the user's order */
 @Composable
-internal fun BoxScope.MarkLayer154(st: WsState, actions: DocActions, onEdit: () -> Unit, onMore: () -> Unit) {
+internal fun BoxScope.MarkLayer154(st: WsState, actions: DocActions) {
     val s = st.s
     val ts = st.textSel
     if (ts != null && st.selDragging) return
     val may = s.info?.canAnnotate == true
-    val copy = stringResource(R.string.sel_copy_short); val edit = stringResource(R.string.document_edit); val more = stringResource(R.string.more)
-    val extras = if (ts == null) emptyList() else listOfNotNull(
-        if (s.info?.canCopy == true) MarkExtra154("copy", Icons.Outlined.ContentCopy, copy) { actions.copySelection(ts) } else null,
-        if (s.info?.canModify == true) MarkExtra154("edit", Icons153.Pen, edit, onEdit) else null,
-        MarkExtra154("more", Icons.Outlined.MoreHoriz, more, onMore))
-    MarkBar154(st.markBar154, st.markTool154, extras, { st.marking154 = false; st.markTool154 = null; st.textSel = null }) { t ->
+    val extras = if (ts == null) emptyList() else textExtras159(st, actions, ts)
+    val tune = stringResource(R.string.t145_customize)
+    MarkBar154(st.markBar154, st.markTool154, extras, { st.marking154 = false; st.markTool154 = null; st.textSel = null }, long = true, arrange = { all ->
+        pick159("text159", One159.TEXT, all) { it.key } + io.github.karlagathon.signumpdf.ui.components.BarItem157("x_tune", Icons.Outlined.Tune, tune) { st.editBar159 = 0 } }) { t ->
         when {
             !may -> st.dialog = Dlg.Restricted
             ts != null -> { st.markTool154 = t; if (t == MarkTool154.NOTE) st.dialog = Dlg.Comment(ts) else actions.markSelection(ts, t.type, null, io.github.karlagathon.signumpdf.ui.components.MarkStyles156.of(t.type)) }
@@ -234,6 +195,8 @@ internal fun EditTools153(st: WsState, actions: DocActions, h: BarHooks) {
     val canModify = s.info?.canModify == true
     val ts = st.textSel; val sel = st.selectedOverlay(); val native = st.nativeSel; val annot = st.annotSel
     if (ts == null && sel == null && native == null && annot == null) { LaunchedEffect(Unit) { st.sub153 = null }; return }
+    // 1.5.9 (owner 23.12.2026): never two menus — while the list of "More" is open this row steps aside
+    if (st.editing153 && st.dock144 in setOf("text", "object") && paletteKind(st) != null) return
     val page = s.geoms.getOrNull(sel?.page ?: native?.page ?: 0)
     fun nativeBounds(f: (RectF2, Float, Float) -> RectF2) { val n = st.nativeSel; if (n != null && page != null) st.nativeSel = n.copy(bounds = f(n.bounds, page.width, page.height)) }
     fun closeSub() { st.sub153 = null; st.nativeSel?.let { n -> if (n.bounds != (n.graphic?.bounds ?: n.img.bounds)) actions.applyNativeImage(n, delete = false) } }
@@ -294,38 +257,15 @@ internal fun EditTools153(st: WsState, actions: DocActions, h: BarHooks) {
             Item144("remove", Icons.Outlined.Delete, remove) { actions.deleteAnnotation(annot.first, annot.second) })
         else -> emptyList()
     }
-    Box(Modifier.testTag("edit_tools153")) {
-        ToolStrip153(tools + Item144("more", Icons.Outlined.MoreHoriz, stringResource(R.string.more)) {
-            st.bar144 = "edit"
-            // the full menu of the thing opens with it, like before
-            st.dock144 = if (ts != null || sel?.kind == OverlayKind.TEXT) "text" else "object"
-        })
-    }
-}
-
-internal class ReadHooks157(val page: Int, val close: () -> Unit, val contents: () -> Unit, val way: () -> Unit, val look: () -> Unit, val mark: () -> Unit, val edit: () -> Unit, val tools: () -> Unit, val lens: () -> Unit)
-
-/** 1.5.7 (mockup "Položeno čitanje"): lying down the three dots of a document offer everything for reading at once */
-@Composable
-internal fun BoxScope.Read157(st: WsState, h: ReadHooks157) {
-    val s = st.s
-    val night = darkPagesNow()
-    fun opt(key: String, icon: ImageVector, label: String, run: () -> Unit) = io.github.karlagathon.signumpdf.ui.read.Option154(key, icon, label) { h.close(); run() }
-    fun leave(sc: io.github.karlagathon.signumpdf.ui.Screen) { s.lastPage = h.page; s.sourceUri?.let { io.github.karlagathon.signumpdf.data.Prefs.setPagePosition(it.toString(), h.page) }; io.github.karlagathon.signumpdf.ui.App.go(sc) }
-    OptionsRow154(listOf(
-        opt("goto", Icons.Outlined.Pageview, stringResource(R.string.d154_goto)) { st.dialog = Dlg.GoTo },
-        opt("contents", Icons.AutoMirrored.Outlined.List, stringResource(R.string.d154_contents), h.contents),
-        opt("notes", Icons153.Note, stringResource(R.string.d153_fan_notes)) { st.dialog = Dlg.Annotations },
-        opt("search", Icons.Outlined.Search, stringResource(R.string.search)) { st.search156.start(h.page) },
-        opt("way", io.github.karlagathon.signumpdf.ui.read.WayIcon157, stringResource(R.string.d157_way), h.way),
-        opt("look", Icons.Outlined.FormatSize, stringResource(R.string.sr_look), h.look),
-        opt("lens", Icons.Outlined.ZoomIn, stringResource(R.string.d159_lens), h.lens),
-        opt("aloud", Icons.AutoMirrored.Outlined.VolumeUp, stringResource(R.string.d154_aloud)) { leave(io.github.karlagathon.signumpdf.ui.Screen.SmartRead(s.id, autoPlay = true)) },
-        opt("mark", Icons.Outlined.BorderColor, stringResource(R.string.d154_mark), h.mark),
-        opt("edit", Icons153.Pen, stringResource(R.string.document_edit), h.edit),
-        opt("night", if (night) Icons.Outlined.LightMode else Icons.Outlined.DarkMode, stringResource(if (night) R.string.reader_original else R.string.reader_night)) { io.github.karlagathon.signumpdf.data.Prefs.putDarkPagesMode(if (night) 0 else 2) },
-        opt("smart", Icons.Outlined.AutoStories, stringResource(R.string.t_smart_read)) { leave(io.github.karlagathon.signumpdf.ui.Screen.SmartRead(s.id)) },
-        opt("tools", Icons153.Bars, stringResource(R.string.d153_fan_tools), h.tools))) { h.close() }
+    // what stood in a second menu before: marks, cover, note, adjust … and for text copy, translate, read aloud
+    val had = tools.map { it.key }.toSet() + setOf("text", "erase", "colour", "remove")
+    val more = editItems144(st, actions).filter { it.enabled && it.key !in had && !(annot != null && it.key == "comment") }
+    val texts = if (ts == null) emptyList() else textExtras159(st, actions, ts).filter { it.key !in setOf("move", "change", "erase") }.map { e -> Item144(e.key, e.icon, e.label) { e.run() } }
+    val picture = ts == null && annot == null && sel?.kind != OverlayKind.TEXT
+    val row = (if (picture) pick159("image159", One159.PICTURE, tools) { it.key } else tools) + more + texts +
+        (if (ts == null) listOf(Item144("more", Icons.Outlined.MoreHoriz, stringResource(R.string.more)) { st.closeMenus144(); st.dock144 = if (sel?.kind == OverlayKind.TEXT) "text" else "object" }) else emptyList()) +
+        (if (picture || ts != null) listOf(Item144("tune", Icons.Outlined.Tune, stringResource(R.string.t145_customize)) { st.editBar159 = if (ts != null) 0 else 2 }) else emptyList())
+    Box(Modifier.testTag("edit_tools153")) { ToolStrip153(row) }
 }
 
 /** paper and size of the pages of a document (their letters are the letters of the PDF) */

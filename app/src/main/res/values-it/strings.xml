@@ -2668,4 +2668,7 @@
     <string name="d159_twin_one">Uno deve restare.</string>
     <string name="d159_twins_back">Puoi recuperarli dal cestino.</string>
     <string name="d159_twins_go">Nel cestino (%1$d)</string>
+    <string name="d159_bar_case">Maiuscole</string>
+    <string name="d159_bar_dashed">Tratteggio</string>
+    <string name="d159_bar_hint">Trascina per cambiare l\'ordine. Ciò che spegni sparisce dalla barra e può tornare quando vuoi.</string>
 </resources>

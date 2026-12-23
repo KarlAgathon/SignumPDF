@@ -101,18 +101,22 @@ class MarkBarState154 : BarSpot157("mark") {
  * Smart Read. A tool stays on until it is tapped again. 1.5.7: anywhere on the screen, Hide leaves a small tab, Close nothing.
  */
 @Composable
-fun BoxScope.MarkBar154(bar: MarkBarState154, tool: MarkTool154?, extras: List<MarkExtra154>, onClose: () -> Unit, onTool: (MarkTool154) -> Unit) {
+fun BoxScope.MarkBar154(bar: MarkBarState154, tool: MarkTool154?, extras: List<MarkExtra154>, onClose: () -> Unit,
+                       /** 1.5.9: one long row, in the order the user chose */
+                       long: Boolean = false, arrange: (@Composable (List<BarItem157>) -> List<BarItem157>)? = null, onTool: (MarkTool154) -> Unit) {
     val type = tool?.type ?: MarkupType.HIGHLIGHT
     val style = MarkStyles156.of(type)
     val names = MarkTool154.entries.associateWith { stringResource(it.label) }
     val colour = stringResource(R.string.sel_colour); val width = stringResource(R.string.i145_thickness); val opacity = stringResource(R.string.opacity)
-    FloatBar157(bar, "mark_bar154", tool?.icon ?: Icons153.Pen, { wide ->
+    val entries = { wide: Boolean ->
         MarkTool154.entries.map { t -> BarItem157(t.name, t.icon, names.getValue(t), t == tool) { onTool(t) } } +
             BarItem157("colour", null, colour, colour = Color(style.argb)) { bar.styling = 1 } +
             (if (wide && type != MarkupType.HIGHLIGHT) listOf(BarItem157("width", Icons.Outlined.LineWeight, width) { bar.styling = 2 }) else emptyList()) +
             (if (wide) listOf(BarItem157("opacity", Icons.Outlined.Opacity, opacity) { bar.styling = 2 }) else emptyList()) +
             extras.map { e -> BarItem157("x_" + e.key, e.icon, e.label) { e.run() } }
-    }, onClose, hideTag = "mark_hide154", moveTag = "mark_move154", tabTag = "mark_tab154", closeTag = "mark_close157",
+    }
+    val all = entries(true); val row = arrange?.invoke(all) ?: all
+    FloatBar157(bar, "mark_bar154", tool?.icon ?: Icons153.Pen, { wide -> if (long) row else entries(wide) }, onClose, long = long, rowKey = extras.isEmpty(), hideTag = "mark_hide154", moveTag = "mark_move154", tabTag = "mark_tab154", closeTag = "mark_close157",
         itemTag = { k -> when (k) { "colour", "width", "opacity" -> "mark_${k}156"; else -> "mark_$k" } },
         inside = if (bar.styling == 0) null else { { StylePanel156(type, MarkStyles156.of(type), { MarkStyles156.put(type, it) }, { bar.styling = 0 }, part = bar.styling - 1) } })
 }

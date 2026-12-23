@@ -336,6 +336,14 @@ class WsState(val s: DocumentSession, initialMode: WsMode) {
     var whole157 by mutableStateOf(false)
     var markTool154 by mutableStateOf<io.github.karlagathon.signumpdf.ui.components.MarkTool154?>(null)
     val markBar154 = io.github.karlagathon.signumpdf.ui.components.MarkBarState154()
+    /** 1.5.9, one bar: the row that is open ("doc", "insert", "shapes" …; null = closed), its place (the same as for chosen text), and what it needs from the screen */
+    var one159 by mutableStateOf<String?>(null)
+    val oneBar159 = io.github.karlagathon.signumpdf.ui.components.BarSpot157("mark")
+    internal var does159 by mutableStateOf<Does159?>(null)
+    /** the list whose order is being changed: 0 text, 1 insert, 2 picture, 3 document; -1 = none */
+    var editBar159 by mutableStateOf(-1)
+    /** the version of the document when Insert was chosen; null = nothing is being inserted */
+    var inserting159 by mutableStateOf<Any?>(null)
 
     /** 1.5.9: numbers, dates, addresses … of the pages that were looked at (by [scanKey]), the one that was touched, the wide magnifier */
     val spots159 = mutableStateMapOf<String, List<io.github.karlagathon.signumpdf.pdf.Touch159.Spot>>()

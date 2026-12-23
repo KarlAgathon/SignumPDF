@@ -32,6 +32,8 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowLeft
+import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.DragIndicator
 import androidx.compose.material.icons.outlined.KeyboardDoubleArrowLeft
@@ -87,6 +89,10 @@ internal object Place157 {
         if (keys > 0) y = y.coerceAtMost((areaH - keys - h).coerceAtLeast(0))
         return IntOffset(x, y)
     }
+    /** how far a bar was pushed on beyond the edge it already stands at */
+    fun push(sum: Float, x: Float, room: Int): Float = if (x < 0f) minOf(sum, 0f) + x else if (x > room) maxOf(sum, 0f) + (x - room) else 0f
+    /** how many entries of a long row are seen: always a half one at the end */
+    fun seen(width: Float): Float = ((width / 62f).toInt().coerceAtLeast(3)) - .5f
     fun share(px: Float, room: Int): Float = if (room <= 0) .5f else (px / room).coerceIn(0f, 1f)
 }
 
@@ -107,6 +113,8 @@ open class BarSpot157(val key: String) {
         fx = Place157.share(now.x + dx, aw - w); fy = Place157.share(now.y + dy, ah - h) }
     internal fun dragTab(dy: Float, y: Int, ah: Int, h: Int) { fy = Place157.share(y + dy, ah - h) }
     internal fun keep() { flat?.let { Prefs.putBar157(key, it, fx, fy) } }
+    /** the place is read again: another bar of the same place was moved meanwhile */
+    fun again() { side = 0; flat = null }
     /** to the edge the bar is nearer to */
     fun hide() { side = if (fx < .5f) -1 else 1 }
     fun hide(to: Int) { side = if (to < 0) -1 else 1 }
@@ -121,7 +129,9 @@ class BarItem157(val key: String, val icon: ImageVector?, val label: String, val
 @Composable
 fun BoxScope.FloatBar157(bar: BarSpot157, tag: String, tab: ImageVector, items: (wide: Boolean) -> List<BarItem157>, onClose: () -> Unit, maxWidth: Dp = 700.dp,
                          closeTag: String = "${tag}_close157", hideTag: String = "${tag}_hide157", moveTag: String = "${tag}_move157", tabTag: String = "${tag}_tab157", itemTag: (String) -> String = { "${tag}_$it" },
-                         inside: (@Composable RowScope.() -> Unit)? = null, lead: (@Composable RowScope.(Dp) -> Unit)? = null) {
+                         inside: (@Composable RowScope.() -> Unit)? = null, lead: (@Composable RowScope.(Dp) -> Unit)? = null,
+                         /** 1.5.9: many entries in one row that is swiped; [rowKey] = another row starts at its beginning */
+                         long: Boolean = false, rowKey: Any? = null) {
     var areaH by remember { mutableIntStateOf(0) }; var areaW by remember { mutableIntStateOf(0) }
     var ownH by remember { mutableIntStateOf(0) }; var ownW by remember { mutableIntStateOf(0) }
     val density = LocalDensity.current
@@ -148,15 +158,20 @@ fun BoxScope.FloatBar157(bar: BarSpot157, tag: String, tab: ImageVector, items: 
         }
         val shape = RoundedCornerShape(20.dp)
         // upright on a phone it is a little narrower than the screen, so it can be moved to the sides too
-        val barW = with(density) { val a = areaW.toDp(); minOf(maxWidth, if (a < 600.dp) (a * .9f).coerceAtLeast(minOf(a, 320.dp)) else a - 20.dp) }
-        val moveNow by rememberUpdatedState<(Offset) -> Unit> { d -> bar.drag(d.x, d.y, at(ownW, ownH), areaW, areaH, ownW, ownH) }
+        val small = long && with(density) { areaW.toDp() } < 600.dp
+        val barW = with(density) { val a = areaW.toDp(); if (long) minOf(maxOf(maxWidth, 760.dp), a - 16.dp) else minOf(maxWidth, if (a < 600.dp) (a * .9f).coerceAtLeast(minOf(a, 320.dp)) else a - 20.dp) }
+        // pushed on against the edge it goes behind it, like with Hide
+        var push by remember { mutableFloatStateOf(0f) }
+        val moveNow by rememberUpdatedState<(Offset) -> Unit> { d -> val now = at(ownW, ownH); push = Place157.push(push, now.x + d.x, areaW - ownW)
+            bar.drag(d.x, d.y, now, areaW, areaH, ownW, ownH) }
+        val away by rememberUpdatedState<() -> Unit> { if (long && abs(push) > with(density) { 56.dp.toPx() }) bar.hide(if (push < 0) -1 else 1); push = 0f }
         var scrolls by remember { mutableStateOf(false) }
         val slides by rememberUpdatedState(inside != null || scrolls)
         Row(Modifier.align(Alignment.TopStart).offset { if (ownH == 0) IntOffset(areaW * 2, 0) else at(ownW, ownH) }.width(barW)
             .onSizeChanged { ownH = it.height; ownW = it.width }.shadow(10.dp, shape).clip(shape).background(Color(0xFF101012)).border(1.dp, Color(0xFF5A5038), shape).goldTopLine()
             // any part of the bar moves it; where the icons can scroll, a movement along the row scrolls them
-            .pointerInput(bar) {
-                val grip = 36.dp.toPx()
+            .pointerInput(bar, small) {
+                val grip = if (small) 0f else 36.dp.toPx(); val top = if (small) 16.dp.toPx() else 0f
                 awaitEachGesture {
                     val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
                     var sum = Offset.Zero; var mine = false
@@ -168,15 +183,16 @@ fun BoxScope.FloatBar157(bar: BarSpot157, tag: String, tab: ImageVector, items: 
                             sum += d
                             if (sum.getDistance() <= viewConfiguration.touchSlop) continue
                             // along the row: the icons (or the slider) may move; everywhere else and in every other direction the bar
-                            if (slides && down.position.x > grip && abs(sum.x) > abs(sum.y) * 1.4f) break
+                            if (slides && down.position.x > grip && down.position.y > top && abs(sum.x) > abs(sum.y) * 1.4f) break
                             mine = true; ch.consume(); moveNow(sum)
                         } else { ch.consume(); moveNow(d) }
                     }
-                    if (mine) bar.keep()
+                    if (mine) { away(); bar.keep() }
                 }
             }
             .testTag(tag), verticalAlignment = Alignment.CenterVertically) {
             if (inside != null) { inside(); return@Row }
+            if (long) { LongRow159("${tag}_row", items(true), rowKey, small, lead, barW, bar, itemTag, moveTag, hideTag, closeTag, onClose) { scrolls = it }; return@Row }
             val moveLabel = stringResource(R.string.dp_move)
             Box(Modifier.size(34.dp, 72.dp).semantics { contentDescription = moveLabel }.testTag(moveTag), contentAlignment = Alignment.Center) {
                 Icon(Icons.Outlined.DragIndicator, null, tint = Color(0xFFA0A0A0), modifier = Modifier.size(26.dp)) }
@@ -203,6 +219,49 @@ fun BoxScope.FloatBar157(bar: BarSpot157, tag: String, tab: ImageVector, items: 
             Entry157(BarItem157("close", Icons.Outlined.Close, stringResource(R.string.close), run = onClose), closeTag, Modifier.width(54.dp).align(Alignment.Top))
         }
     }
+}
+
+/** the entries of a long bar: half of the next one is always seen, so everybody knows that there is more */
+@Composable
+private fun RowScope.LongRow159(rowTag: String, list: List<BarItem157>, rowKey: Any?, small: Boolean, lead: (@Composable RowScope.(Dp) -> Unit)?, barW: Dp, bar: BarSpot157, itemTag: (String) -> String,
+                                moveTag: String, hideTag: String, closeTag: String, onClose: () -> Unit, onScrolls: (Boolean) -> Unit) {
+    val moveLabel = stringResource(R.string.dp_move)
+    @Composable fun RowScope.end(withHide: Boolean) {
+        Line157()
+        if (withHide) Entry157(BarItem157("hide", if (bar.left) Icons.Outlined.KeyboardDoubleArrowLeft else Icons.Outlined.KeyboardDoubleArrowRight, stringResource(R.string.sr_hide)) { bar.hide() }, hideTag, Modifier.width(54.dp).align(Alignment.Top))
+        Entry157(BarItem157("close", Icons.Outlined.Close, stringResource(R.string.close), run = onClose), closeTag, Modifier.width(56.dp).align(Alignment.Top))
+    }
+    @Composable fun RowScope.entries(all: List<BarItem157>) = BoxWithConstraints(Modifier.weight(1f)) {
+        val fits = this.maxWidth.value / all.size.coerceAtLeast(1) >= 58f
+        val w = if (fits) this.maxWidth / all.size.coerceAtLeast(1) else this.maxWidth / Place157.seen(this.maxWidth.value)
+        SideEffect { onScrolls(!fits) }
+        androidx.compose.runtime.key(rowKey) {
+            val row = rememberLazyListState()
+            LazyRow(Modifier.testTag(rowTag), state = row, flingBehavior = rememberSnapFlingBehavior(row), userScrollEnabled = !fits) { items(all.size, key = { all[it].key }) { i -> val e = all[i]; Entry157(e, itemTag(e.key), Modifier.width(w)) } }
+            if (row.canScrollForward) More159(true, Modifier.align(Alignment.CenterEnd))
+            if (row.canScrollBackward) More159(false, Modifier.align(Alignment.CenterStart))
+        }
+    }
+    if (small) Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
+        Box(Modifier.fillMaxWidth().height(14.dp).semantics { contentDescription = moveLabel }.testTag(moveTag), contentAlignment = Alignment.Center) { Box(Modifier.size(38.dp, 4.dp).clip(CircleShape).background(Color(0xFF6A665E))) }
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            lead?.invoke(this, barW)
+            // held upright there is room for one word at the end; Hide stands at the end of the row, or the bar is pushed to the edge
+            entries(list + BarItem157("hide", if (bar.left) Icons.Outlined.KeyboardDoubleArrowLeft else Icons.Outlined.KeyboardDoubleArrowRight, stringResource(R.string.sr_hide)) { bar.hide() })
+            end(false)
+        }
+    } else {
+        Box(Modifier.size(34.dp, 72.dp).semantics { contentDescription = moveLabel }.testTag(moveTag), contentAlignment = Alignment.Center) { Icon(Icons.Outlined.DragIndicator, null, tint = Color(0xFFA0A0A0), modifier = Modifier.size(26.dp)) }
+        Line157(); lead?.invoke(this, barW); entries(list); end(true)
+    }
+}
+
+/** the row goes on here */
+@Composable
+private fun More159(right: Boolean, modifier: Modifier) {
+    val dark = Color(0xFF101012); val c = listOf(dark.copy(alpha = 0f), dark)
+    Box(modifier.size(26.dp, 60.dp).background(androidx.compose.ui.graphics.Brush.horizontalGradient(if (right) c else c.reversed())), contentAlignment = if (right) Alignment.CenterEnd else Alignment.CenterStart) {
+        Icon(if (right) Icons.AutoMirrored.Outlined.KeyboardArrowRight else Icons.AutoMirrored.Outlined.KeyboardArrowLeft, null, tint = Champagne.Soft, modifier = Modifier.size(20.dp)) }
 }
 
 private fun size157(a: Int, b: Int) = if (a > 0) a else b

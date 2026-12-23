@@ -220,7 +220,7 @@ private fun BarButton144(icon: ImageVector, label: String, modifier: Modifier, e
             .padding(vertical = 6.dp),
         horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
-        Icon(icon, null, tint = tint, modifier = Modifier.size(28.dp))
+        Icon(icon, null, tint = if (enabled) GoldLight144 else tint, modifier = Modifier.size(28.dp))
         // one word, never wrapped or cut: AdaptiveLabel shrinks only when the system font is huge
         io.github.karlagathon.signumpdf.ui.components.AdaptiveLabel(label, tint, Modifier.fillMaxWidth().padding(horizontal = 1.dp))
     }
@@ -277,7 +277,8 @@ private fun RowItem144(it: Item144, modifier: Modifier) {
         horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
         Box(Modifier.size(30.dp), contentAlignment = Alignment.Center) {
-            if (it.glyph != null) it.glyph.invoke(tint) else if (it.icon != null) Icon(it.icon, null, tint = tint, modifier = Modifier.size(30.dp))
+            val gold = if (it.enabled && !it.danger) GoldLight144 else tint
+            if (it.glyph != null) it.glyph.invoke(gold) else if (it.icon != null) Icon(it.icon, null, tint = gold, modifier = Modifier.size(30.dp))
         }
         OneLine145(it.label, tint)
     }
@@ -286,7 +287,7 @@ private fun RowItem144(it: Item144, modifier: Modifier) {
 // ------------------------------------------------------------------------------------------------ EDIT
 
 @Composable
-private fun editItems144(st: WsState, actions: DocActions): List<Item144> {
+internal fun editItems144(st: WsState, actions: DocActions): List<Item144> {
     val s = st.s
     val canModify = s.info?.canModify == true
     val canAnnotate = s.info?.canAnnotate == true
@@ -381,7 +382,7 @@ private fun editItems144(st: WsState, actions: DocActions): List<Item144> {
 // ------------------------------------------------------------------------------------------------ INSERT
 
 @Composable
-private fun insertItems144(st: WsState, h: BarHooks): List<Item144> {
+internal fun insertItems144(st: WsState, h: BarHooks): List<Item144> {
     val s = st.s
     val canModify = s.info?.canModify == true
     val canAnnotate = s.info?.canAnnotate == true
@@ -436,8 +437,6 @@ private fun insertItems144(st: WsState, h: BarHooks): List<Item144> {
 
 @Composable
 private fun ChoiceList144(st: WsState, actions: DocActions, h: BarHooks, which: String) {
-    val ctx = LocalContext.current
-    val locale = LocalConfiguration.current.locales[0]
     val title: String
     val items: List<Item144>
     when (which) {
@@ -460,18 +459,7 @@ private fun ChoiceList144(st: WsState, actions: DocActions, h: BarHooks, which: 
         }
         "date", "time" -> {
             title = stringResource(if (which == "date") R.string.b144_date else R.string.b144_time)
-            val now = java.util.Date()
-            val patterns = if (which == "date") listOf("dd.MM.yyyy", "dd/MMMM/yyyy", "dd/MMM/yyyy")
-                else listOf("HH:mm", "HH:mm:ss", "h:mm a", "h:mm:ss a")
-            items = patterns.map { p ->
-                // 01.01.2026 · 01/Januar/2026 · 01/Jan/2026 (month names in the app language, short ones without a dot)
-                val raw = java.text.SimpleDateFormat(p, locale).format(now)
-                val text = if ("MMM" in p) raw.replace(".", "") else raw
-                Item144("fmt_$p", null, text) {
-                    st.closeMenus144()
-                    placeText144(st, ctx, text)
-                }
-            }
+            items = timeItems159(st, which)
         }
         else -> { st.choice144 = null; return }
     }

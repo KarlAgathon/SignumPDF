@@ -55,21 +55,34 @@ internal class Frames157(private val left: FloatArray, private val width: Float)
     }
 }
 
-/** the white edges of one document (1.5.7, owner 22.12.2026: "tekst od ivice do ivice"); the PDF is not changed */
+/**
+ * The white edges of one document (1.5.7, owner 22.12.2026: "tekst od ivice do ivice"); the PDF is not changed.
+ * 1.5.9 (owner 23.12.2026, "pomjeri se pola stranice"): the frames belong to the document, not to one version of its file. They
+ * used to be thrown away with every mark or edit; the pages were other heights for a moment and the place on the screen was lost.
+ */
 @Stable
-internal class Trim157(private val renderer: PageRenderer?, private val geoms: List<PageGeom>) {
+internal class Trim157(private val geoms: List<PageGeom>) {
     private val seen = mutableStateMapOf<Int, FloatArray>()
+    /** the version of the file a page was looked at in */
+    private val from = HashMap<Int, PageRenderer>()
+    var renderer by mutableStateOf<PageRenderer?>(null)
     private var frames by mutableStateOf<Frames157?>(null)
     val ready: Boolean get() = frames != null
 
     private suspend fun look(i: Int) {
-        if (i in seen || renderer == null) return
+        val r = renderer ?: return
+        if (from[i] === r) return
         val g = geoms.getOrNull(i) ?: return
         val w = 320; val h = (w * g.height / g.width.coerceAtLeast(1f)).roundToInt().coerceIn(50, 2000)
-        val bmp = renderer.render(i, w, h) ?: return
-        seen[i] = withContext(Dispatchers.Default) { runCatching { val px = IntArray(bmp.width * bmp.height); bmp.getPixels(px, 0, bmp.width, 0, 0, bmp.width, bmp.height); contentBounds151(px, bmp.width, bmp.height) }.getOrNull() } ?: floatArrayOf(0f, 0f, 0f, 1f)
+        val bmp = r.render(i, w, h) ?: return
+        val now = withContext(Dispatchers.Default) { runCatching { val px = IntArray(bmp.width * bmp.height); bmp.getPixels(px, 0, bmp.width, 0, 0, bmp.width, bmp.height); contentBounds151(px, bmp.width, bmp.height) }.getOrNull() } ?: floatArrayOf(0f, 0f, 0f, 1f)
+        from[i] = r
+        val next = grown157(seen[i], now)
+        if (next !== seen[i]) seen[i] = next
     }
-    suspend fun prepare(page: Int) { if (frames != null) return; Frames157.sample(page, geoms.size).forEach { look(it) }; frames = Frames157.from(seen) ?: Frames157(floatArrayOf(0f, 0f), 1f) }
+    suspend fun prepare(page: Int) { if (frames != null || renderer == null) return; Frames157.sample(page, geoms.size).forEach { look(it) }; frames = Frames157.from(seen) ?: Frames157(floatArrayOf(0f, 0f), 1f) }
+    /** the pages around are known before they come into sight, so nothing changes its height while it is being read */
+    suspend fun ahead(page: Int) { if (frames != null) for (k in intArrayOf(0, 1, -1, 2, -2, 3)) look(page + k) }
 
     /** the shown part of page [i]; the whole page until it is known */
     fun of(i: Int): FloatArray {
@@ -77,14 +90,32 @@ internal class Trim157(private val renderer: PageRenderer?, private val geoms: L
         return f.of(i, seen[i]?.takeIf { it[2] - it[0] > .02f })
     }
 
-    @Composable fun Page(i: Int) { LaunchedEffect(this, i, ready) { if (ready) look(i) } }
+    @Composable fun Page(i: Int) { LaunchedEffect(this, i, ready, renderer) { if (ready) look(i) } }
 
     companion object { val WHOLE = floatArrayOf(0f, 0f, 1f, 1f) }
 }
 
+/** Pure (tested): after a change a page keeps its frame; it only becomes larger when something now stands outside of it */
+internal fun grown157(old: FloatArray?, now: FloatArray): FloatArray {
+    if (old == null || old[2] - old[0] <= .02f) return now
+    if (now[2] - now[0] <= .02f) return old
+    val e = .006f
+    if (now[0] >= old[0] - e && now[1] >= old[1] - e && now[2] <= old[2] + e && now[3] <= old[3] + e) return old
+    return floatArrayOf(minOf(old[0], now[0]), minOf(old[1], now[1]), maxOf(old[2], now[2]), maxOf(old[3], now[3]))
+}
+
 @Composable
 internal fun rememberTrim157(renderer: PageRenderer?, geoms: List<PageGeom>, on: Boolean, page: Int): Trim157 {
-    val trim = remember(renderer, geoms.size) { Trim157(renderer, geoms) }
-    LaunchedEffect(trim, on) { if (on) trim.prepare(page) }
+    // other pages or other sizes = another document; a mark, a moved line or Undo is not
+    val trim = remember(geoms) { Trim157(geoms) }
+    androidx.compose.runtime.SideEffect { if (trim.renderer !== renderer) trim.renderer = renderer }
+    LaunchedEffect(trim, on, trim.renderer) { if (on) trim.prepare(page) }
+    LaunchedEffect(trim, on, page, trim.ready) { if (on) trim.ahead(page) }
     return trim
+}
+
+/** Pure (tested): a place on a page as a share of the whole page, whatever part of it is shown */
+internal object Spot159 {
+    fun share(offset: Int, frame: FloatArray, size: Int): Float = frame[1] + offset.toFloat() / size.coerceAtLeast(1) * (frame[3] - frame[1])
+    fun offset(share: Float, frame: FloatArray, size: Int): Int = ((share - frame[1]) / (frame[3] - frame[1]).coerceAtLeast(.02f) * size).roundToInt().coerceIn(0, (size - 1).coerceAtLeast(0))
 }

@@ -2668,4 +2668,7 @@
     <string name="d159_twin_one">Unul trebuie să rămână.</string>
     <string name="d159_twins_back">Le poți recupera din coș.</string>
     <string name="d159_twins_go">În coș (%1$d)</string>
+    <string name="d159_bar_case">Majuscule</string>
+    <string name="d159_bar_dashed">Punctat</string>
+    <string name="d159_bar_hint">Trage pentru a schimba ordinea. Ce oprești dispare din bară și poate reveni oricând.</string>
 </resources>

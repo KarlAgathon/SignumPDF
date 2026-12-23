@@ -2677,4 +2677,7 @@
     <string name="d159_twin_one">يجب أن تبقى نسخة واحدة.</string>
     <string name="d159_twins_back">يمكنك استعادتها من المهملات.</string>
     <string name="d159_twins_go">إلى المهملات (%1$d)</string>
+    <string name="d159_bar_case">حالة الأحرف</string>
+    <string name="d159_bar_dashed">خط متقطع</string>
+    <string name="d159_bar_hint">اسحب لتغيير الترتيب. ما توقفه يختفي من الشريط ويمكنك إعادته في أي وقت.</string>
 </resources>

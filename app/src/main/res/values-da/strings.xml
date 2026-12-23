@@ -2665,4 +2665,7 @@
     <string name="d159_twin_one">Ét skal blive.</string>
     <string name="d159_twins_back">Du kan hente dem op af papirkurven igen.</string>
     <string name="d159_twins_go">Til papirkurv (%1$d)</string>
+    <string name="d159_bar_case">Store/små</string>
+    <string name="d159_bar_dashed">Stiplet</string>
+    <string name="d159_bar_hint">Træk for at ændre rækkefølgen. Det, du slår fra, forsvinder fra bjælken og kan altid komme tilbage.</string>
 </resources>

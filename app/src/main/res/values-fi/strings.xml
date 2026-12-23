@@ -2665,4 +2665,7 @@
     <string name="d159_twin_one">Yhden täytyy jäädä.</string>
     <string name="d159_twins_back">Voit palauttaa ne roskakorista.</string>
     <string name="d159_twins_go">Roskakoriin (%1$d)</string>
+    <string name="d159_bar_case">Kirjainkoko</string>
+    <string name="d159_bar_dashed">Katkoviiva</string>
+    <string name="d159_bar_hint">Muuta järjestystä vetämällä. Pois kytketty katoaa palkista, ja saat sen takaisin milloin vain.</string>
 </resources>

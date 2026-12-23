@@ -8,6 +8,10 @@ SIGNUM PDF 1.5.9 • build 146
 - [NEW] Save a scan into a document you already have: at the start, after any page or at the end.
 - [NEW] Send locked: two big pictures, Normal or Locked, with a proposed password.
 - [NEW] Same documents: Files shows when a document is there more than once. One always stays, the others go to the trash only when you say so.
+- [NEW] One bar: chosen text, the whole document and Insert use the same bar in the same look. Everything stands in one row that is swiped left and right; Move is among the first. "More" and its second menu are gone, and no other bar comes with it.
+- [NEW] Your order: at the end of the bar "Customize" puts the entries in another place or switches them off, for text, Insert, pictures and the document.
+- [FIXED] The page stays exactly where it is after a mark or a change. Lying down it used to jump by half a page.
+- [FIXED] Unsaved changes with the phone lying down: Discard and Continue editing are on the screen too.
 - [CHANGED] What has changed: two versions of a text, every difference in gold, old and new side by side when lying down. Only text is compared.
 - [FIXED] Scanning several papers one after the other: the outline no longer jumps between two answers, so the next paper is taken sooner. A blurred page is taken once more and the sharper one stays.
 - [CHANGED] ID card, Careful: the picture shown for a moment after the front was taken is now as sharp as the scan itself.

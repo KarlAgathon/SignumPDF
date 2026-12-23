@@ -2665,4 +2665,7 @@
     <string name="d159_twin_one">Biri kalmalı.</string>
     <string name="d159_twins_back">Çöp kutusundan geri alabilirsin.</string>
     <string name="d159_twins_go">Çöp kutusuna (%1$d)</string>
+    <string name="d159_bar_case">Harf boyu Aa</string>
+    <string name="d159_bar_dashed">Kesik çizgi</string>
+    <string name="d159_bar_hint">Sırayı değiştirmek için sürükle. Kapattığın çubuktan kalkar, istediğin zaman geri gelir.</string>
 </resources>

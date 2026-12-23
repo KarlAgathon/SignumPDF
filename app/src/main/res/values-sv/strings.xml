@@ -2665,4 +2665,7 @@
     <string name="d159_twin_one">Ett måste vara kvar.</string>
     <string name="d159_twins_back">Du kan hämta tillbaka dem ur papperskorgen.</string>
     <string name="d159_twins_go">Till papperskorgen (%1$d)</string>
+    <string name="d159_bar_case">Versaler</string>
+    <string name="d159_bar_dashed">Streckad</string>
+    <string name="d159_bar_hint">Dra för att ändra ordningen. Det du stänger av försvinner från fältet och kan komma tillbaka när som helst.</string>
 </resources>

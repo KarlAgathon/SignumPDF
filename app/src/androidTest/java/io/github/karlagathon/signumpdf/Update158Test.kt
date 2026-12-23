@@ -242,7 +242,7 @@ class Update158Test {
         var id = ""
         ui { App.openFile(bullets(), "Bullets.pdf") { s -> id = s.id; App.go(Screen.Workspace(s.id, io.github.karlagathon.signumpdf.ui.WsMode.VIEW)) } }
         rule.waitUntil(30_000) { id.isNotEmpty() && App.top is Screen.Workspace }; Thread.sleep(2500); rule.waitForIdle()
-        val st = state(id); tap("viewer_restore_controls"); tap("read_edit153"); rule.waitUntil(15_000) { st.editing153 }
+        val st = state(id); tap("viewer_restore_controls"); tap("one159_edit"); rule.waitUntil(15_000) { st.editing153 }
         val session = io.github.karlagathon.signumpdf.data.Sessions.get(id)!!
         val sc = io.github.karlagathon.signumpdf.pdf.PdfEngine.scanPage(session.current.rev, 0)
         val all = sc.chars.joinToString("") { it.text }; val from = all.indexOf("\u2022"); assertTrue(all, from > 0)

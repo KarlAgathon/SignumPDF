@@ -102,12 +102,9 @@ class Release111Test {
 
     private fun open(mode: WsMode = WsMode.VIEW): String {
         var id: String? = null
-        ui { App.openFile(fixture(), "R111.pdf") { s -> id = s.id; App.go(Screen.Workspace(s.id, mode)) } }
+        ui { App.openFile(fixture(), "R111.pdf") { s -> id = s.id; App.go(Screen.Workspace(s.id, mode, if (mode == WsMode.VIEW) io.github.karlagathon.signumpdf.ui.workspace.StartAction.TOOLS else io.github.karlagathon.signumpdf.ui.workspace.StartAction.NONE)) } }
         rule.waitUntil(30_000) { id != null && App.top is Screen.Workspace }
         Thread.sleep(2000); rule.waitForIdle()
-        // since 1.5.1 a document opens as a clean page: the dots, then Tools bring the bars
-        if (mode == WsMode.VIEW) { rule.waitUntil(15_000) { rule.onAllNodesWithTag("viewer_restore_controls").fetchSemanticsNodes().isNotEmpty() }
-            rule.onNodeWithTag("viewer_restore_controls").performClick(); rule.waitForIdle(); rule.onNodeWithTag("read_tools153").performClick(); rule.waitForIdle() }
         return id!!
     }
 
@@ -438,8 +435,8 @@ class Release111Test {
         rule.onNodeWithTag("document_speed_dial").assertDoesNotExist()
         shot("41c_viewer_fullscreen")
         rule.onNodeWithTag("viewer_restore_controls").performClick()
-        rule.onNodeWithTag("read_tools153").performClick()   // 1.5.3: the dots fan out, Tools brings the bars back
-        rule.onNodeWithTag("document_speed_dial").assertExists()
+        rule.waitForIdle(); rule.onNodeWithTag("one159").assertExists()   // 1.5.9: the dots open the one bar over the page, no other bar comes with it
+        rule.onNodeWithTag("document_speed_dial").assertDoesNotExist()
         ui { Sessions.close(id); App.home() }
     }
 

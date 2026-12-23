@@ -2671,4 +2671,7 @@
     <string name="d159_twin_one">Jeden musi zostać.</string>
     <string name="d159_twins_back">Możesz je przywrócić z kosza.</string>
     <string name="d159_twins_go">Do kosza (%1$d)</string>
+    <string name="d159_bar_case">Wielkość liter</string>
+    <string name="d159_bar_dashed">Przerywana</string>
+    <string name="d159_bar_hint">Przeciągnij, aby zmienić kolejność. Wyłączone znika z paska i możesz to przywrócić w każdej chwili.</string>
 </resources>

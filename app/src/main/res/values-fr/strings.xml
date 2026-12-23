@@ -2668,4 +2668,7 @@
     <string name="d159_twin_one">Il faut en garder un.</string>
     <string name="d159_twins_back">Tu peux les récupérer dans la corbeille.</string>
     <string name="d159_twins_go">À la corbeille (%1$d)</string>
+    <string name="d159_bar_case">Majuscules</string>
+    <string name="d159_bar_dashed">Pointillé</string>
+    <string name="d159_bar_hint">Fais glisser pour changer l\'ordre. Ce que tu désactives quitte la barre et peut revenir à tout moment.</string>
 </resources>

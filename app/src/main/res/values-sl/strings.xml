@@ -2671,4 +2671,7 @@
     <string name="d159_twin_one">Eden mora ostati.</string>
     <string name="d159_twins_back">Iz koša jih lahko vrnete.</string>
     <string name="d159_twins_go">V koš (%1$d)</string>
+    <string name="d159_bar_case">Črke Aa</string>
+    <string name="d159_bar_dashed">Črtkano</string>
+    <string name="d159_bar_hint">Povlecite, da spremenite vrstni red. Kar izklopite, izgine iz vrstice in ga lahko kadar koli vrnete.</string>
 </resources>

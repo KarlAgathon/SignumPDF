@@ -2668,4 +2668,7 @@
     <string name="d159_twin_one">Један мора да остане.</string>
     <string name="d159_twins_back">Из канте можеш да их вратиш.</string>
     <string name="d159_twins_go">У канту (%1$d)</string>
+    <string name="d159_bar_case">Слова Аа</string>
+    <string name="d159_bar_dashed">Испрекидано</string>
+    <string name="d159_bar_hint">Превуци да промениш редослед. Што угасиш, нестане са траке и можеш да га вратиш кад хоћеш.</string>
 </resources>

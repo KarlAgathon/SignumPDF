@@ -70,17 +70,15 @@ import io.github.karlagathon.signumpdf.ui.components.goldTopLine
  */
 internal val MkGold = Color(0xFFC7AA72)
 internal val MkGoldLight = Color(0xFFE2C98F)
-private val MkSurfaceTop = Color(0xFF1D1C1A)
-private val MkSurface = Color(0xFF141416)
-private val MkTile = Color(0xFF222225)
+private val MkSurfaceTop = Color(0xFF17171A)
+private val MkSurface = Color(0xFF101012)
 internal val MkRed = Color(0xFFFF8A8E)
 internal val MkGoldBrush = Brush.linearGradient(listOf(MkGold, Color(0xFFE8D3A3)))
 
 @Composable
 internal fun MkCard(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
-    Column(modifier.clip(RoundedCornerShape(22.dp)).background(Brush.verticalGradient(listOf(MkSurfaceTop, MkSurface)))
-        .border(1.dp, Color.White.copy(alpha = .12f), RoundedCornerShape(22.dp)).goldTopLine()
-        .padding(top = 8.dp, bottom = 8.dp), content = content)
+    val shape = RoundedCornerShape(20.dp)
+    Column(modifier.clip(shape).background(Color(0xFF101012)).border(1.dp, Color(0xFF5A5038), shape).goldTopLine().padding(vertical = 4.dp), content = content)
 }
 
 /** header: ‹ (when [onBack]) + "parent › title" or the title alone, optional extra content, ✕ */
@@ -141,26 +139,23 @@ internal fun MkRow(state: ScrollState = rememberScrollState(), content: @Composa
 @Composable
 internal fun MkTile(icon: ImageVector?, label: String, active: Boolean = false, danger: Boolean = false, enabled: Boolean = true,
                     swatch: Int? = null, glyph: String? = null, tag: String? = null, onClick: () -> Unit) {
-    val tile = Modifier.size(46.dp).clip(RoundedCornerShape(15.dp)).then(
-        when {
-            danger -> Modifier.background(Color(0x33E5484D))
-            active -> Modifier.background(MkGoldBrush)
-            else -> Modifier.background(MkTile).border(1.dp, MkGold.copy(alpha = .22f), RoundedCornerShape(15.dp))
-        })
-    val tint = when { !enabled -> Color(0xFF6A6A6F); danger -> MkRed; active -> Color(0xFF141414); else -> MkGoldLight }
-    Column(Modifier.widthIn(min = 56.dp).clip(RoundedCornerShape(12.dp)).clickable(enabled = enabled, role = Role.Button,
+    // 1.5.9 (owner 23.12.2026: "svugdje isti dizajn"): a gold picture and one word on the dark bar, the chosen one in a gold frame
+    val tint = when { !enabled -> Color(0xFF6A6A6F); danger -> MkRed; else -> MkGoldLight }
+    val shape = RoundedCornerShape(14.dp)
+    Column(Modifier.widthIn(min = 64.dp).heightIn(min = 62.dp).clip(shape)
+        .then(if (active) Modifier.background(io.github.karlagathon.signumpdf.ui.theme.Champagne.Chosen).border(1.dp, MkGoldLight, shape) else Modifier).clickable(enabled = enabled, role = Role.Button,
             onClick = { SelectAll147.collapse(); onClick() })
         .semantics { selected = active; contentDescription = label }.then(if (tag != null) Modifier.testTag(tag) else Modifier)
-        .padding(horizontal = 2.dp, vertical = 2.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-        Box(tile, contentAlignment = Alignment.Center) {
+        .padding(horizontal = 5.dp, vertical = 6.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+        Box(Modifier.height(28.dp), contentAlignment = Alignment.Center) {
             when {
-                swatch != null -> Box(Modifier.size(22.dp).clip(CircleShape).background(Color(swatch)).border(2.dp, Color.White, CircleShape))
+                swatch != null -> Box(Modifier.size(25.dp).clip(CircleShape).background(Color(swatch)).border(1.5.dp, MkGoldLight, CircleShape))
                 glyph != null -> Text(glyph, color = tint, fontSize = 18.sp, fontWeight = FontWeight.Bold)
-                icon != null -> Icon(icon, null, tint = tint, modifier = Modifier.size(22.dp))
+                icon != null -> Icon(icon, null, tint = tint, modifier = Modifier.size(26.dp))
             }
         }
-        Text(label, color = when { danger -> MkRed; active -> MkGoldLight; !enabled -> Color(0xFF6A6A6F); else -> Color(0xFFD6D6D8) },
-            fontSize = 10.5.sp, fontWeight = if (active) FontWeight.SemiBold else FontWeight.Normal, maxLines = 1, softWrap = false,
+        Text(label, color = when { danger -> MkRed; active -> MkGoldLight; !enabled -> Color(0xFF6A6A6F); else -> Color.White },
+            fontSize = 13.sp, fontWeight = if (active) FontWeight.SemiBold else FontWeight.Normal, maxLines = 1, softWrap = false,
             overflow = TextOverflow.Visible, modifier = Modifier.padding(top = 4.dp))
     }
 }
@@ -169,20 +164,20 @@ internal fun MkTile(icon: ImageVector?, label: String, active: Boolean = false, 
 @Composable
 internal fun MkStepper(value: String, label: String, onMinus: () -> Unit, onPlus: () -> Unit, tag: String? = null) {
     Column(Modifier.widthIn(min = 92.dp).padding(horizontal = 2.dp, vertical = 2.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-        Row(Modifier.height(46.dp).clip(RoundedCornerShape(15.dp)).background(MkTile).border(1.dp, MkGold.copy(alpha = .22f), RoundedCornerShape(15.dp)),
+        Row(Modifier.height(34.dp),
             verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.size(36.dp, 46.dp).clickable(role = Role.Button, onClick = onMinus).semantics { contentDescription = io.github.karlagathon.signumpdf.ui.App.str(R.string.smaller) }
+            Box(Modifier.size(38.dp, 34.dp).clickable(role = Role.Button, onClick = onMinus).semantics { contentDescription = io.github.karlagathon.signumpdf.ui.App.str(R.string.smaller) }
                 .then(if (tag != null) Modifier.testTag("${tag}_minus") else Modifier), contentAlignment = Alignment.Center) {
-                Text("−", color = MkGoldLight, fontSize = 19.sp)
+                Text("−", color = MkGoldLight, fontSize = 24.sp)
             }
             Text(value, color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Bold, modifier = Modifier.widthIn(min = 22.dp),
                 textAlign = androidx.compose.ui.text.style.TextAlign.Center)
-            Box(Modifier.size(36.dp, 46.dp).clickable(role = Role.Button, onClick = onPlus).semantics { contentDescription = io.github.karlagathon.signumpdf.ui.App.str(R.string.larger) }
+            Box(Modifier.size(38.dp, 34.dp).clickable(role = Role.Button, onClick = onPlus).semantics { contentDescription = io.github.karlagathon.signumpdf.ui.App.str(R.string.larger) }
                 .then(if (tag != null) Modifier.testTag("${tag}_plus") else Modifier), contentAlignment = Alignment.Center) {
-                Text("+", color = MkGoldLight, fontSize = 19.sp)
+                Text("+", color = MkGoldLight, fontSize = 24.sp)
             }
         }
-        Text(label, color = Color(0xFFD6D6D8), fontSize = 10.5.sp, maxLines = 1, modifier = Modifier.padding(top = 4.dp))
+        Text(label, color = Color.White, fontSize = 13.sp, maxLines = 1, modifier = Modifier.padding(top = 4.dp))
     }
 }
 
@@ -263,12 +258,10 @@ internal fun MkHidePill(tag: String, onHide: () -> Unit) {
     Box(Modifier.heightIn(min = 48.dp).clickable(role = Role.Button, onClick = onHide)
         .semantics { contentDescription = label }.testTag(tag).padding(horizontal = 4.dp),
         contentAlignment = Alignment.Center) {
-        Row(Modifier.clip(RoundedCornerShape(16.dp)).border(1.2.dp, MkGold, RoundedCornerShape(16.dp))
-            .padding(start = 6.dp, end = 10.dp, top = 5.dp, bottom = 5.dp), verticalAlignment = Alignment.CenterVertically) {
-            Icon(Icons.Outlined.KeyboardDoubleArrowLeft, null, tint = MkGoldLight, modifier = Modifier.size(16.dp))
-            Spacer(Modifier.width(3.dp))
-            Text(label, color = MkGoldLight, fontSize = 12.5.sp, fontWeight = FontWeight.SemiBold, maxLines = 1,
-                overflow = TextOverflow.Ellipsis, modifier = Modifier.widthIn(max = 96.dp))
+        Row(Modifier.padding(horizontal = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+            Icon(Icons.Outlined.KeyboardDoubleArrowLeft, null, tint = MkGoldLight, modifier = Modifier.size(24.dp))
+            Spacer(Modifier.width(5.dp))
+            Text(label, color = Color.White, fontSize = 14.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.widthIn(max = 110.dp))
         }
     }
 }

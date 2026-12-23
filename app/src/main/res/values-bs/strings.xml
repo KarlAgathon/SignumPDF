@@ -2668,4 +2668,7 @@
     <string name="d159_twin_one">Jedan mora ostati.</string>
     <string name="d159_twins_back">Iz kante ih možeš vratiti.</string>
     <string name="d159_twins_go">U kantu (%1$d)</string>
+    <string name="d159_bar_case">Slova Aa</string>
+    <string name="d159_bar_dashed">Isprekidano</string>
+    <string name="d159_bar_hint">Prevuci da promijeniš redoslijed. Što ugasiš, nestane s trake i možeš ga vratiti kad hoćeš.</string>
 </resources>

@@ -2668,4 +2668,7 @@
     <string name="d159_twin_one">Uno tiene que quedarse.</string>
     <string name="d159_twins_back">Puedes recuperarlos de la papelera.</string>
     <string name="d159_twins_go">A la papelera (%1$d)</string>
+    <string name="d159_bar_case">Mayúsculas</string>
+    <string name="d159_bar_dashed">Discontinuo</string>
+    <string name="d159_bar_hint">Arrastra para cambiar el orden. Lo que apagues desaparece de la barra y puedes recuperarlo cuando quieras.</string>
 </resources>

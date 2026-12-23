@@ -2666,4 +2666,7 @@
     <string name="d159_twin_one">One of them has to stay.</string>
     <string name="d159_twins_back">You can take them back out of the trash.</string>
     <string name="d159_twins_go">To the trash (%1$d)</string>
+    <string name="d159_bar_case">Letter case</string>
+    <string name="d159_bar_dashed">Dashed line</string>
+    <string name="d159_bar_hint">Drag to change the order. What you switch off leaves the bar and can come back any time.</string>
 </resources>
