@@ -274,7 +274,7 @@ class Update160Test {
         val st = io.github.karlagathon.signumpdf.ui.workspace.WsStateRegistry.find(id)!!
         for (sentence in listOf(false, true)) {
             ui { Prefs.lensWords159 = sentence; st.lens159 = true }; wait("lens159_pad"); Thread.sleep(1500); rule.waitForIdle(); val v = view(); val p = Offset(v.width * .3f, v.height * .5f)
-            finger(p, hold = 900); rule.waitUntil(8000) { rule.runOnUiThread { st.textSel != null } }; wait("mark_bar154"); assertTrue("it makes room", !has("lens159")); shot("694_lens_chosen_$sentence")
+            finger(p, hold = 900); try { rule.waitUntil(8000) { rule.runOnUiThread { st.textSel != null } } } catch (e: Throwable) { shot("695_lens_FAIL_$sentence"); throw AssertionError("nothing chosen, sentence $sentence, at $p", e) }; wait("mark_bar154"); assertTrue("it makes room", !has("lens159")); shot("694_lens_chosen_$sentence")
             val one = rule.runOnUiThread { st.textSel!!.norm() }; assertTrue("a word", one.b >= one.a)
             ui { st.textSel = null }; wait("lens159"); assertTrue("it is there again", rule.runOnUiThread { st.lens159 }); Thread.sleep(500)
             finger(p, p + Offset(v.width * .3f, 0f), hold = 900); rule.waitForIdle(); val more = rule.runOnUiThread { st.textSel!!.norm() }; assertTrue("drawn further: $one $more", more.b - more.a > one.b - one.a); ui { st.textSel = null }; wait("lens159_pad"); Thread.sleep(500)

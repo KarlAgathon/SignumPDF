@@ -210,7 +210,8 @@ class InteractionTest {
         // zoom in (double tap) at the first line – since 1.2.2 the tapped point stays under the finger, so the first
         // line stays on screen; the touch must still map to the line under the finger
         page().performTouchInput { doubleClick(Offset(90f * k0, lineY(0) * k0)) }
-        rule.waitForIdle(); Thread.sleep(800); rule.waitForIdle()
+        // the page finds its place in the next frames; on a phone they come by themselves, here the clock has to be moved
+        rule.waitForIdle(); rule.mainClock.advanceTimeBy(800); Thread.sleep(800); rule.waitForIdle()
         val k = scale()
         assertTrue("zoomed ($k0 -> $k)", k > k0 * 1.5f)
         longPressDrag(Offset(90f * k, lineY(0) * k), Offset(200f * k, lineY(0) * k))

@@ -214,7 +214,9 @@ internal fun BoxScope.Lens159(st: WsState, list: LazyListState, origin: Offset, 
         val lens = Modifier.offset { IntOffset(with(density) { 6.dp.roundToPx() }, LensMath159.top(at.y, own.toFloat(), h - if (fit.low) 0f else with(density) { 100.dp.toPx() }, gap).roundToInt()) }
             .width(with(density) { w.toDp() } - 12.dp).onSizeChanged { own = it.height }.shadow(18.dp, shape).clip(shape).background(colours.first).border(3.dp, Champagne.Soft, shape)
         val size = LensMath159.ZOOM[step]
-        if (words && said != null) Box(lens.heightIn(max = with(density) { (h * .5f).toDp() }).verticalScroll(rememberScrollState()).padding(horizontal = 18.dp, vertical = 15.dp).testTag("lens159_words")) {
+        if (words && said != null) Box(lens.heightIn(max = with(density) { (h * .5f).toDp() })
+            // only a sentence that is too long takes the finger; else the page under the card can be touched as well
+            .then(if (own >= h * .5f - 3f) Modifier.verticalScroll(rememberScrollState()) else Modifier).padding(horizontal = 18.dp, vertical = 15.dp).testTag("lens159_words")) {
             // letters by themselves, so this grows less steeply than the picture
             val sp = (17f + 5f * step).sp
             Text(buildAnnotatedString {
