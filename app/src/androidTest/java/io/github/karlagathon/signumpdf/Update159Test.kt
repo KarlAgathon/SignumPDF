@@ -23,6 +23,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.outlined.Check
 import androidx.compose.ui.unit.dp
+import io.github.karlagathon.signumpdf.ui.scan.Taken158
 import io.github.karlagathon.signumpdf.pdf.PdfEngine
 import io.github.karlagathon.signumpdf.pdf.Touch159
 import io.github.karlagathon.signumpdf.scan.Qr159
@@ -236,7 +237,7 @@ class Update159Test {
         p.color = 0xFF16202A.toInt(); p.textSize = 78f; c.drawText("MUSTERKARTE", 780f, 400f, p); p.textSize = 46f
         listOf("Name  Mustermann", "Vorname  Erika", "Nummer  0000 0000 0000", "Nur ein Muster").forEachIndexed { k, s -> c.drawText(s, 780f, 540f + k * 110f, p) }
         val f = File(folder, "card159.jpg"); f.outputStream().use { photo.compress(android.graphics.Bitmap.CompressFormat.JPEG, 95, it) }
-        val page = io.github.karlagathon.signumpdf.ui.scan.ScanPage(f, floatArrayOf(.1f, .164f, .9f, .164f, .9f, .8367f, .1f, .8367f), kind = io.github.karlagathon.signumpdf.ui.scan.ScanKind.CARD, recipe = 1)
+        val page = io.github.karlagathon.signumpdf.ui.scan.ScanPage(f, crop = floatArrayOf(.1f, .164f, .9f, .164f, .9f, .8367f, .1f, .8367f), kind = io.github.karlagathon.signumpdf.ui.scan.ScanKind.CARD, recipe = 1)
         val before = Prefs.carefulCard158
         try {
             ui { Prefs.carefulCard158 = true }; val t0 = android.os.SystemClock.elapsedRealtime(); val pic = io.github.karlagathon.signumpdf.ui.scan.takenPicture158(page)!!
@@ -244,7 +245,7 @@ class Update159Test {
             assertTrue("as sharp as the screen: ${pic.width}", pic.width >= 1200)
             for (land in listOf(false, true)) { turn(land)
                 show { androidx.compose.foundation.layout.Box(with(androidx.compose.ui.Modifier) { fillMaxSize() }) {
-                    io.github.karlagathon.signumpdf.ui.scan.Taken158(pic, true)
+                    Taken158(pic, true)
                     io.github.karlagathon.signumpdf.ui.scan.StepChips150(io.github.karlagathon.signumpdf.ui.scan.ScanKind.CARD, true, with(androidx.compose.ui.Modifier) { align(androidx.compose.ui.Alignment.TopCenter).padding(top = 12.dp) })
                     io.github.karlagathon.signumpdf.ui.scan.TipPlate158(io.github.karlagathon.signumpdf.ui.scan.Tip158(androidx.compose.material.icons.Icons.Outlined.Check, App.str(R.string.d158_sharp), App.str(R.string.d158_now_turn)),
                         with(androidx.compose.ui.Modifier) { align(androidx.compose.ui.Alignment.BottomCenter).padding(bottom = 10.dp) }) } }
