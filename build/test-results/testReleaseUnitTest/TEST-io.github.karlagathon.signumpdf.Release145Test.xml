@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.github.karlagathon.signumpdf.Release145Test" tests="9" skipped="0" failures="0" errors="0" timestamp="2026-12-23T06:57:00" hostname="runnervmee2he" time="0.148">
+  <properties/>
+  <testcase name="releaseIs145" classname="io.github.karlagathon.signumpdf.Release145Test" time="0.02"/>
+  <testcase name="statsShowSampleCountAndPrivacyCleans" classname="io.github.karlagathon.signumpdf.Release145Test" time="0.017"/>
+  <testcase name="alignmentAndJustify" classname="io.github.karlagathon.signumpdf.Release145Test" time="0.015"/>
+  <testcase name="smartBwKeepsOnlyRealColour" classname="io.github.karlagathon.signumpdf.Release145Test" time="0.016"/>
+  <testcase name="cpuIsShareOfWholePhoneAndCores" classname="io.github.karlagathon.signumpdf.Release145Test" time="0.016"/>
+  <testcase name="inkStyleKeepsTransparentBackground" classname="io.github.karlagathon.signumpdf.Release145Test" time="0.014"/>
+  <testcase name="automaticPageHasNoWhiteBorder" classname="io.github.karlagathon.signumpdf.Release145Test" time="0.014"/>
+  <testcase name="listsAddAndRemoveMarkers" classname="io.github.karlagathon.signumpdf.Release145Test" time="0.015"/>
+  <testcase name="linksAndEmailsAreFoundNotInvented" classname="io.github.karlagathon.signumpdf.Release145Test" time="0.021"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
