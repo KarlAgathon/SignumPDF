@@ -342,7 +342,8 @@ class Update159Test {
         PdfEngine.export(a, f, listOf(o), { bmp }, false)
         var id = ""; ui { App.home(); App.openDocument(android.net.Uri.fromFile(f)) { s -> id = s.id; App.go(Screen.Workspace(s.id, WsMode.VIEW)) } }
         rule.waitUntil(30_000) { id.isNotEmpty() && App.top is Screen.Workspace }; Thread.sleep(2500); rule.waitForIdle()
-        fun ses() = io.github.karlagathon.signumpdf.data.Sessions.get(id)!!; fun at(x: Float, y: Float): Offset { val (p, k) = spot(id, 0); return p + Offset(x * k, y * k) }
+        fun ses() = io.github.karlagathon.signumpdf.data.Sessions.get(id)!!
+        fun at(x: Float, y: Float): Offset { val (p, k) = spot(id, 0); return p + Offset(x * k, y * k) }
         assertTrue("it is part of the page", ses().current.overlays.isEmpty()); one("edit"); wait("editing_done151"); Thread.sleep(700)
         finger(at(300f, 520f)); rule.waitUntil(20_000) { state(id).selectedOverlay() != null }; Thread.sleep(900); shot("540_picked_$name")
         val got = state(id).selectedOverlay()!!; assertEquals("same place", 300f, got.cx, 1f); assertEquals(520f, got.cy, 1f); assertEquals(180f, got.w, 1f); assertEquals(60f, got.h, 1f); assertEquals("same turn", 8f, got.rotation, .5f)
