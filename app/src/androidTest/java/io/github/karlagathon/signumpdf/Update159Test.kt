@@ -101,7 +101,7 @@ class Update159Test {
     }
     private fun words(tag: String): String { val n = all(tag).first(); return rule.runOnIdle { textOf(n) } }
     private fun state(id: String) = io.github.karlagathon.signumpdf.ui.workspace.WsStateRegistry.find(id)!!
-    private fun show(content: @androidx.compose.runtime.Composable () -> Unit) { ui { App.activity!!.setContent { SignumTheme { content() } } }; Thread.sleep(800); rule.waitForIdle() }
+    private fun show(content: @androidx.compose.runtime.Composable () -> Unit) { ui { (App.activity as androidx.activity.ComponentActivity).setContent { SignumTheme { content() } } }; Thread.sleep(800); rule.waitForIdle() }
 
     private val letter = "Stadtwerke Musterstadt\nMusterweg 12, 24500 Musterstadt\nTelefon 04321 123456\nservice@example.de\n\nSehr geehrte Damen und Herren,\nbitte zahlen Sie den offenen Betrag bis zum 15.01.2027.\nIBAN DE89 3704 0044 0532 0130 00\n\nDer Mieter zahlt kleine Reparaturen bis zu einem Betrag von 80 Euro im Einzelfall. Die Ruhezeiten von 22 Uhr bis 6 Uhr sind einzuhalten.\nMit freundlichen Gruessen"
     private fun open(name: String, text: String): String {
