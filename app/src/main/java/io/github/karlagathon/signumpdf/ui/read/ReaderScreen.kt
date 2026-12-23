@@ -464,14 +464,14 @@ fun ReaderScreen(sessionId: String) {
         if (options) {
             fun opt(key: String, icon: androidx.compose.ui.graphics.vector.ImageVector, label: String, run: () -> Unit) = Option154(key, icon, label) { options = false; run() }
             OptionsRow154(listOf(
-                opt("goto", Icons.Outlined.Pageview, stringResource(R.string.d154_goto)) { goto151 = true },
+                opt("goto", Icons.Outlined.Pageview, stringResource(R.string.w160_page)) { goto151 = true },
                 opt("contents", Icons.AutoMirrored.Outlined.List, stringResource(R.string.d154_contents)) { contents = true },
                 opt("notes", io.github.karlagathon.signumpdf.ui.components.Icons153.Note, stringResource(R.string.d153_fan_notes)) { notes = true },
                 opt("search", Icons.Outlined.Search, stringResource(R.string.search)) { find.start(page) },
                 opt("way", WayIcon157, stringResource(R.string.d157_way)) { wayBar.side = 0; waying = true },
                 opt("look", Icons.Outlined.FormatSize, stringResource(R.string.sr_look)) { panel = true },
                 opt("aloud", Icons.AutoMirrored.Outlined.VolumeUp, stringResource(R.string.d154_aloud)) { s.lastPage = page; App.go(io.github.karlagathon.signumpdf.ui.Screen.SmartRead(s.id, autoPlay = true)) },
-                opt("smart", Icons.Outlined.AutoStories, stringResource(R.string.t_smart_read)) { s.lastPage = page; App.go(io.github.karlagathon.signumpdf.ui.Screen.SmartRead(s.id)) },
+                opt("smart", Icons.Outlined.AutoStories, stringResource(R.string.w160_smart)) { s.lastPage = page; App.go(io.github.karlagathon.signumpdf.ui.Screen.SmartRead(s.id)) },
                 opt("night", if (tone == ReaderTone.NIGHT) Icons.Outlined.LightMode else Icons.Outlined.DarkMode, stringResource(if (tone == ReaderTone.NIGHT) R.string.reader_original else R.string.reader_night)) {
                     tone = if (tone == ReaderTone.NIGHT) ReaderTone.ORIGINAL else ReaderTone.NIGHT; ReaderPrefs.setTone(tone) },
                 opt("mark", Icons.Outlined.BorderColor, stringResource(R.string.d154_mark)) { leave(io.github.karlagathon.signumpdf.ui.StartAction.MARK) },

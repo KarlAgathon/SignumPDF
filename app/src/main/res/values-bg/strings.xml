@@ -2716,4 +2716,6 @@
     <string name="w160_add">Добави</string>
     <string name="w160_new">Нов</string>
     <string name="w160_lens_hold">Задръж дума, за да избереш текст. С два пръста местиш страницата.</string>
+    <string name="w160_fill">Попълни</string>
+    <string name="w160_object">Обект</string>
 </resources>

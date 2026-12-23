@@ -2722,4 +2722,6 @@
     <string name="w160_add">Dodaj</string>
     <string name="w160_new">Nov</string>
     <string name="w160_lens_hold">Pridrži besedo, da izbereš besedilo. Z dvema prstoma premikaš stran.</string>
+    <string name="w160_fill">Izpolni</string>
+    <string name="w160_object">Predmet</string>
 </resources>

@@ -2716,4 +2716,6 @@
     <string name="w160_add">Fler</string>
     <string name="w160_new">Ny</string>
     <string name="w160_lens_hold">Håll på ett ord för att markera text. Flytta sidan med två fingrar.</string>
+    <string name="w160_fill">Fyll</string>
+    <string name="w160_object">Objekt</string>
 </resources>

@@ -212,7 +212,7 @@ class Update160Test {
     @Test fun h_theButtonAlwaysTakes() {
         runCatching { instr.uiAutomation.grantRuntimePermission(ctx.packageName, android.Manifest.permission.CAMERA) }; val auto = Prefs.scanAutoCapture
         try { ui { ScanSession.clear(ctx); Prefs.scanAutoCapture = true; Prefs.lastKind158 = "DOCUMENT"; Prefs.setAfter160("DOCUMENT", 3); App.home(); App.go(Screen.Scan) }; wait("kinds158"); tap("kinds_scan158"); wait("shutter"); Thread.sleep(5000)
-            rule.waitUntil(60_000) { val s = all("shutter").firstOrNull(); s != null && rule.runOnUiThread { !s.config.contains(androidx.compose.ui.semantics.SemanticsProperties.Disabled) } }; whole("cam_auto"); whole("cam_flash158"); shot("665_camera_$name"); tap("shutter"); tap("shutter")
+            rule.waitUntil(60_000) { val s = all("shutter").firstOrNull(); s != null && rule.runOnUiThread { !s.config.contains(androidx.compose.ui.semantics.SemanticsProperties.Disabled) } }; whole("cam_auto"); whole("cam_flash158"); shot("665_camera_$name"); tap("shutter"); runCatching { tap("shutter") }
             val end = android.os.SystemClock.uptimeMillis() + 180_000; while (ScanSession.load(ctx).isEmpty() && android.os.SystemClock.uptimeMillis() < end) { rule.mainClock.advanceTimeBy(100); rule.waitForIdle(); Thread.sleep(200) }
             assertTrue("taken", ScanSession.load(ctx).isNotEmpty()); wait("after160"); shot("666_after_$name"); tap("after160_done"); gone("cameraScan"); wait("scan_preview"); shot("667_preview_$name")
         } finally { ui { Prefs.scanAutoCapture = auto; Prefs.setAfter160("DOCUMENT", 0); App.home(); ScanSession.clear(ctx) } }

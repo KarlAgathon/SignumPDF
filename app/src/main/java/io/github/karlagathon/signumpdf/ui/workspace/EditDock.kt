@@ -272,8 +272,8 @@ internal fun BoxScope.EditDock(st: WsState, actions: DocActions, listState: Lazy
                     MkTile(Icons.Outlined.Draw, stringResource(R.string.signature), enabled = editable, tag = "dock_ins_sig") { go("sig") }
                     MkTile(Icons.Outlined.Verified, stringResource(R.string.mk_stamp), enabled = editable, tag = "dock_ins_stamp") { go("stamp") }
                     MkTile(Icons.Outlined.WaterDrop, stringResource(R.string.watermark), enabled = editable, tag = "dock_ins_wm") { go("wm") }
-                    MkTile(Icons.Outlined.Image, stringResource(R.string.mk_image_logo), enabled = editable, tag = "dock_ins_image") { h.pickImage() }
-                    MkTile(Icons.Outlined.Event, stringResource(R.string.date_time), enabled = editable, tag = "dock_ins_date") { st.dialog = Dlg.DateTime }
+                    MkTile(Icons.Outlined.Image, stringResource(R.string.image), enabled = editable, tag = "dock_ins_image") { h.pickImage() }
+                    MkTile(Icons.Outlined.Event, stringResource(R.string.date), enabled = editable, tag = "dock_ins_date") { st.dialog = Dlg.DateTime }
                     MkTile(Icons.AutoMirrored.Outlined.StickyNote2, stringResource(R.string.note), active = st.tool == Tool.NOTE, tag = "dock_ins_note") {
                         st.tool = Tool.NOTE; App.toast(App.str(R.string.tap_to_place))
                     }
@@ -320,7 +320,7 @@ private fun RootTiles(st: WsState, actions: DocActions, listState: LazyListState
             }
         }
         MkTile(Icons.Outlined.Add, stringResource(R.string.insert), tag = "dock_insert") { go("insert") }
-        if (Prefs.smartFill && editable) MkTile(Icons.Outlined.AutoFixHigh, stringResource(R.string.mk_fill), tag = "smart_fill_tool") {
+        if (Prefs.smartFill && editable) MkTile(Icons.Outlined.AutoFixHigh, stringResource(R.string.w160_fill), tag = "smart_fill_tool") {
             st.selected = null; st.textSel = null; st.smartTap = true
         }
         MkTile(Icons.Outlined.Draw, stringResource(R.string.draw), active = st.tool == Tool.INK, tag = "dock_draw") { go("draw") }
@@ -338,7 +338,7 @@ private fun RootTiles(st: WsState, actions: DocActions, listState: LazyListState
                 }
             }
         }
-        MkTile(Icons.Outlined.HighlightAlt, stringResource(R.string.select_object), active = st.selectObjects, tag = "select_object_tool") {
+        MkTile(Icons.Outlined.HighlightAlt, stringResource(R.string.w160_object), active = st.selectObjects, tag = "select_object_tool") {
             st.selectObjects = !st.selectObjects
         }
         if (editable) MkTile(Icons.Outlined.Crop, stringResource(R.string.crop), tag = "dock_crop") {
@@ -346,7 +346,7 @@ private fun RootTiles(st: WsState, actions: DocActions, listState: LazyListState
         }
         MkTile(Icons.Outlined.FactCheck, stringResource(R.string.t_forms), tag = "dock_forms") { st.dialog = Dlg.Forms }
         MkTile(Icons.Outlined.Search, stringResource(R.string.search), tag = "dock_search") { st.search156.start(s.lastPage) }
-        MkTile(Icons.AutoMirrored.Outlined.MenuBook, stringResource(R.string.t_smart_read), tag = "dock_read") { App.go(Screen.SmartRead(s.id)) }
+        MkTile(Icons.AutoMirrored.Outlined.MenuBook, stringResource(R.string.w160_smart), tag = "dock_read") { App.go(Screen.SmartRead(s.id)) }
         MkTile(Icons.Outlined.MoreHoriz, stringResource(R.string.more), tag = "dock_more") { st.sheet = true }
     }
 }

@@ -113,7 +113,11 @@ class InteractionTest {
     }
 
     /** since 1.4.4 the menu of the chosen text opens from the text control at the left, not by itself */
-    private fun waitMenu() { rule.waitUntil(10_000) { menuState()?.textSel != null }; ui { menuState()?.dock144 = "text" }; copyShown() }
+    private fun waitMenu() {
+        try { rule.waitUntil(10_000) { menuState()?.textSel != null } } catch (e: Throwable) { shot("FAIL_not_chosen"); throw AssertionError("no text was chosen: zoom ${menuState()?.zoom}, place ${menuState()?.pagePlacement?.get(0)}, top ${App.top}", e) }
+        ui { menuState()?.dock144 = "text" }
+        try { copyShown() } catch (e: Throwable) { shot("FAIL_no_menu"); throw AssertionError("the menu is not there: ${menuState()?.textSel}, ${menuState()?.dock144}", e) }
+    }
     private fun menuState() = (App.top as? Screen.Workspace)?.let { io.github.karlagathon.signumpdf.ui.workspace.WsStateRegistry.find(it.sessionId) }
     private fun copyShown() = rule.waitUntil(10_000) { rule.onAllNodesWithText("Copy").fetchSemanticsNodes().isNotEmpty() }
 
@@ -303,7 +307,7 @@ class InteractionTest {
                 assertTrue("$tag is ${r.width} x ${r.height}", r.width >= min && r.height >= min)
             }
             // drag by the handle: the menu follows and the place is remembered
-            rule.onNodeWithTag("palette_handle").performTouchInput { down(center); moveBy(Offset(0f, 300f)); moveBy(Offset(-200f, 200f)); up() }
+            rule.onNodeWithTag("palette_handle").performTouchInput { down(center); moveBy(Offset(0f, 300f)); moveBy(Offset(-200f, 500f)); up() }
             rule.waitForIdle()
             val b1 = palette.fetchSemanticsNode().boundsInRoot
             assertTrue("moved: $b0 -> $b1", kotlin.math.abs(b1.top - b0.top) > 100f || kotlin.math.abs(b1.left - b0.left) > 100f)

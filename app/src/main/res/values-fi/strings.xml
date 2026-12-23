@@ -2716,4 +2716,6 @@
     <string name="w160_add">Lisää</string>
     <string name="w160_new">Uusi</string>
     <string name="w160_lens_hold">Valitse tekstiä painamalla sanaa pitkään. Siirrä sivua kahdella sormella.</string>
+    <string name="w160_fill">Täytä</string>
+    <string name="w160_object">Kohde</string>
 </resources>

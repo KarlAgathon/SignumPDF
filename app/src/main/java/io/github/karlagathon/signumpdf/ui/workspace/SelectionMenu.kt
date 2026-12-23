@@ -121,7 +121,7 @@ fun SelectionMenu(
                 tile(Icons.Outlined.FormatUnderlined, stringResource(R.string.underline), "sel_ul151", colorFor(io.github.karlagathon.signumpdf.pdf.MarkupType.UNDERLINE), run = onUnderline)
                 tile(Icons.Outlined.FormatStrikethrough, stringResource(R.string.strikeout), "sel_st151", colorFor(io.github.karlagathon.signumpdf.pdf.MarkupType.STRIKEOUT), run = onStrike)
                 tile(Icons.Outlined.ChatBubbleOutline, stringResource(R.string.comment), "sel_note151", run = onComment)
-                tile(Icons.Outlined.MoreHoriz, stringResource(R.string.dashed_underline), "sel_dash151", colorFor(io.github.karlagathon.signumpdf.pdf.MarkupType.DASHED_UNDERLINE), run = onDashedUnderline)
+                tile(Icons.Outlined.MoreHoriz, stringResource(R.string.d159_bar_dashed), "sel_dash151", colorFor(io.github.karlagathon.signumpdf.pdf.MarkupType.DASHED_UNDERLINE), run = onDashedUnderline)
                 tile(Icons.Outlined.Palette, stringResource(R.string.sel_colour), "sel_colour151", color) { palette = !palette }
             }
             if (canCopy) tile(Icons.Outlined.ContentCopy, stringResource(R.string.sel_copy_short), "sel_copy151", run = onCopy)
@@ -129,7 +129,7 @@ fun SelectionMenu(
             if (canCopy) tile(Icons.AutoMirrored.Outlined.VolumeUp, stringResource(if (speaking) R.string.sel_stop_short else R.string.sel_read_short), "sel_speak151", run = onSpeak)
             if (canPrint) tile(Icons.Outlined.Print, stringResource(R.string.print_selection), "sel_print151", run = onPrint)
             if (canEdit) tile(Icons.Outlined.Edit, stringResource(R.string.sel_edit_short), "sel_edit151", strong = true, run = onEdit)
-            if (canEdit) tile(Icons.Outlined.TextFields, stringResource(R.string.text_change_case), "sel_case151", run = onCase)
+            if (canEdit) tile(Icons.Outlined.TextFields, stringResource(R.string.d159_bar_case), "sel_case151", run = onCase)
             if (canEdit) tile(Icons.Outlined.Backspace, stringResource(R.string.sel_erase_short), "sel_erase151", run = onErase)
         }
         if (palette) {

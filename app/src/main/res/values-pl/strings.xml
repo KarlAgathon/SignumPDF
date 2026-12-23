@@ -2722,4 +2722,6 @@
     <string name="w160_add">Dodaj</string>
     <string name="w160_new">Nowy</string>
     <string name="w160_lens_hold">Przytrzymaj słowo, aby zaznaczyć tekst. Dwoma palcami przesuwasz stronę.</string>
+    <string name="w160_fill">Wypełnij</string>
+    <string name="w160_object">Obiekt</string>
 </resources>

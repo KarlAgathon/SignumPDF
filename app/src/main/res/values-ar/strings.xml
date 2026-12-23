@@ -2728,4 +2728,6 @@
     <string name="w160_add">إضافة</string>
     <string name="w160_new">جديد</string>
     <string name="w160_lens_hold">اضغط مطولًا على كلمة لتحديد النص. حرّك الصفحة بإصبعين.</string>
+    <string name="w160_fill">تعبئة</string>
+    <string name="w160_object">عنصر</string>
 </resources>

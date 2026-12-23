@@ -2717,4 +2717,6 @@
     <string name="w160_add">Add</string>
     <string name="w160_new">New</string>
     <string name="w160_lens_hold">Hold a word to choose text. Two fingers move the page.</string>
+    <string name="w160_fill">Fill</string>
+    <string name="w160_object">Object</string>
 </resources>

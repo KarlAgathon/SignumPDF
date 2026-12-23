@@ -502,7 +502,7 @@ internal fun EditTools(st: WsState, actions: DocActions, listState: LazyListStat
                     }
                     BarItem.NOTE -> ToolButton(Icons.Outlined.StickyNote2, stringResource(R.string.note), { st.tool = Tool.NOTE; App.toast(App.str(R.string.tap_to_place)) }, selected = st.tool == Tool.NOTE)
                     BarItem.IMAGE -> ToolButton(Icons.Outlined.Image, stringResource(R.string.image), { h.pickImage() })
-                    BarItem.DATE -> ToolButton(Icons.Outlined.Event, stringResource(R.string.date_time), { st.dialog = Dlg.DateTime })
+                    BarItem.DATE -> ToolButton(Icons.Outlined.Event, stringResource(R.string.date), { st.dialog = Dlg.DateTime })
                     BarItem.ERASER -> ToolButton(Icons.Outlined.AutoFixNormal, stringResource(R.string.eraser), { st.tool = Tool.ERASER; App.helpTip("tool_eraser", App.str(R.string.eraser_hint)) }, selected = st.tool == Tool.ERASER)
                     BarItem.FORMS -> ToolButton(Icons.Outlined.FactCheck, stringResource(R.string.t_forms), { st.dialog = Dlg.Forms })
                     BarItem.SEARCH -> ToolButton(Icons.Outlined.Search, stringResource(R.string.search), { st.search156.start(s.lastPage) })
@@ -516,7 +516,7 @@ internal fun EditTools(st: WsState, actions: DocActions, listState: LazyListStat
                 if (actions.redactionGate()) st.dialog = Dlg.PageCrop(listState.firstVisibleItemIndex.coerceIn(0,s.geoms.lastIndex))
             })
             // item 20: explicit alternative to long press – a tap then selects added objects instead of editing them
-            ToolButton(Icons.Outlined.HighlightAlt, stringResource(R.string.select_object), { st.selectObjects = !st.selectObjects },
+            ToolButton(Icons.Outlined.HighlightAlt, stringResource(R.string.w160_object), { st.selectObjects = !st.selectObjects },
                 selected = st.selectObjects, modifier = Modifier.testTag("select_object_tool"))
             ToolButton(Icons.Outlined.Tune, stringResource(R.string.bar_edit), { st.dialog = Dlg.Toolbar })
 }

@@ -2719,4 +2719,6 @@
     <string name="w160_add">Dodaj</string>
     <string name="w160_new">Novi</string>
     <string name="w160_lens_hold">Drži prst na riječi da označiš tekst. S dva prsta pomičeš stranicu.</string>
+    <string name="w160_fill">Popuni</string>
+    <string name="w160_object">Objekt</string>
 </resources>

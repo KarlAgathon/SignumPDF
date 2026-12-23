@@ -167,8 +167,9 @@ internal fun BoxScope.Lens159(st: WsState, list: LazyListState, origin: Offset, 
 
         // moving near the upper or lower edge turns the page on
         val edge = with(density) { 54.dp.toPx() }; val atNow by rememberUpdatedState(at)
-        LaunchedEffect(down) {
-            if (down) while (true) { withFrameNanos { }
+        val near = down && (at.y > h - edge || at.y < edge)
+        LaunchedEffect(near) {
+            if (near) while (true) { withFrameNanos { }
                 val d = if (atNow.y > h - edge) (atNow.y - h + edge) / edge * 9f else if (atNow.y < edge) -(edge - atNow.y) / edge * 9f else 0f
                 if (d != 0f) list.dispatchRawDelta(d * density.density / 2f) }
         }

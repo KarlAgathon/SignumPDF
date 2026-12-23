@@ -2716,4 +2716,6 @@
     <string name="w160_add">Hinzufügen</string>
     <string name="w160_new">Neu</string>
     <string name="w160_lens_hold">Halte ein Wort gedrückt, um Text auszuwählen. Mit zwei Fingern bewegst du die Seite.</string>
+    <string name="w160_fill">Ausfüllen</string>
+    <string name="w160_object">Objekt</string>
 </resources>

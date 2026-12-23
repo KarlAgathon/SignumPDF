@@ -521,9 +521,9 @@ private fun SelectionPalette(st: WsState, actions: DocActions, hooks: PaletteHoo
         }
         "more" -> Actions {
             if (canAnnotate) PaletteAction(Icons.Outlined.ChatBubbleOutline, stringResource(R.string.comment)) { st.dialog = Dlg.Comment(ts) }
-            if (canAnnotate) PaletteAction(Icons.Outlined.MoreHoriz, stringResource(R.string.dashed_underline),
+            if (canAnnotate) PaletteAction(Icons.Outlined.MoreHoriz, stringResource(R.string.d159_bar_dashed),
                 swatch = st.markupColor(MarkupType.DASHED_UNDERLINE)) { actions.markSelection(ts, MarkupType.DASHED_UNDERLINE, null) }
-            if (canEdit) PaletteAction(Icons.Outlined.TextFields, stringResource(R.string.text_change_case)) { actions.editSelection(ts, caseOnly = true) }
+            if (canEdit) PaletteAction(Icons.Outlined.TextFields, stringResource(R.string.d159_bar_case)) { actions.editSelection(ts, caseOnly = true) }
             if (canEdit) PaletteAction(Icons.Outlined.Backspace, stringResource(R.string.sel_erase_short)) { actions.eraseSelection(ts) }
             if (canPrint) PaletteAction(Icons.Outlined.Print, stringResource(R.string.print_selection)) { actions.printSelection(ts) }
             if (canCopy) PaletteAction(Icons.AutoMirrored.Outlined.VolumeUp,
@@ -536,7 +536,7 @@ private fun SelectionPalette(st: WsState, actions: DocActions, hooks: PaletteHoo
             if (canEdit) PaletteAction(Icons.Outlined.OpenWith, stringResource(R.string.dp_move), tag = "palette_lift") { actions.liftSelection(ts) }
             if (canCopy) PaletteAction(Icons.Outlined.ContentCopy, stringResource(R.string.sel_copy_short), tag = "palette_copy") { actions.copySelection(ts) }
             // 1.4.7: word → whole line → whole page
-            PaletteAction(Icons.Outlined.SelectAll, stringResource(R.string.s147_select_all), tag = "palette_select_all") {
+            PaletteAction(Icons.Outlined.SelectAll, stringResource(R.string.w160_all), tag = "palette_select_all") {
                 val chars = st.scans[st.scanKey(ts.page)]?.chars.orEmpty()
                 if (chars.isNotEmpty()) {
                     val tops = FloatArray(chars.size) { chars[it].box.top }; val bottoms = FloatArray(chars.size) { chars[it].box.bottom }
@@ -569,7 +569,7 @@ internal fun customFont153(e: NativeTextEdit): NativeTextEdit = if (e.family != 
 
 @Composable
 private fun SelectAllAction147() =
-    PaletteAction(Icons.Outlined.SelectAll, stringResource(R.string.s147_select_all), tag = "palette_select_all_text") { SelectAll147.request() }
+    PaletteAction(Icons.Outlined.SelectAll, stringResource(R.string.w160_all), tag = "palette_select_all_text") { SelectAll147.request() }
 
 // ---------------------------------------------------------------- new text
 

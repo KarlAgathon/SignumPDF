@@ -2716,4 +2716,6 @@
     <string name="w160_add">Tilføj</string>
     <string name="w160_new">Ny</string>
     <string name="w160_lens_hold">Hold på et ord for at vælge tekst. Flyt siden med to fingre.</string>
+    <string name="w160_fill">Udfyld</string>
+    <string name="w160_object">Objekt</string>
 </resources>

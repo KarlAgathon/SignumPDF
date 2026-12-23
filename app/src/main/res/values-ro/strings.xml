@@ -2719,4 +2719,6 @@
     <string name="w160_add">Adaugă</string>
     <string name="w160_new">Nouă</string>
     <string name="w160_lens_hold">Ține apăsat pe un cuvânt ca să selectezi text. Cu două degete muți pagina.</string>
+    <string name="w160_fill">Completează</string>
+    <string name="w160_object">Obiect</string>
 </resources>

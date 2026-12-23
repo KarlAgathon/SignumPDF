@@ -2719,4 +2719,6 @@
     <string name="w160_add">Aggiungi</string>
     <string name="w160_new">Nuova</string>
     <string name="w160_lens_hold">Tieni premuta una parola per selezionare il testo. Con due dita sposti la pagina.</string>
+    <string name="w160_fill">Compila</string>
+    <string name="w160_object">Oggetto</string>
 </resources>

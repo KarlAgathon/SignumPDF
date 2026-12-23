@@ -2716,4 +2716,6 @@
     <string name="w160_add">Ekle</string>
     <string name="w160_new">Yeni</string>
     <string name="w160_lens_hold">Metin seçmek için bir kelimeye basılı tut. Sayfayı iki parmakla kaydır.</string>
+    <string name="w160_fill">Doldur</string>
+    <string name="w160_object">Nesne</string>
 </resources>
