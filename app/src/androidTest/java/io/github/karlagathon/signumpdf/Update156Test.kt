@@ -153,12 +153,15 @@ class Update156Test {
         send(android.view.MotionEvent.ACTION_UP, b); rule.waitForIdle(); Thread.sleep(900); rule.waitForIdle()
     }
 
+    /** the first test after the start of a slow emulator: the page may need a moment to come to rest */
+    private fun page(id: String, n: Int) { runCatching { rule.waitUntil(10_000) { Sessions.get(id)!!.lastPage == n } }; assertEquals("page", n, Sessions.get(id)!!.lastPage) }
+
     @Test fun a_turningPages() {
         val id = open(8)
         ui { App.go(Screen.Reader(id)) }; wait("reader_pager"); Thread.sleep(1500)
         half(Offset(w * .85f, h * .5f), Offset(w * .35f, h * .5f), "60_reading_turning")
-        assertEquals("next page", 1, Sessions.get(id)!!.lastPage); shot("61_reading_turned")
-        half(Offset(w * .15f, h * .5f), Offset(w * .7f, h * .5f), "62_reading_back"); assertEquals("page before", 0, Sessions.get(id)!!.lastPage)
+        page(id, 1); shot("61_reading_turned")
+        half(Offset(w * .15f, h * .5f), Offset(w * .7f, h * .5f), "62_reading_back"); page(id, 0)
         turn(true); shot("63_reading_landscape"); turn(false)
         back(); rule.waitUntil(10_000) { App.top is Screen.Workspace }
         ui { App.go(Screen.SmartRead(id)) }; wait("sr_menu_handle"); shot("64_smart_first")
