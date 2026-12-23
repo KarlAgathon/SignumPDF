@@ -1,0 +1,231 @@
+package io.github.karlagathon.signumpdf
+
+import android.content.pm.ActivityInfo
+import android.graphics.Bitmap
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.semantics.getOrNull
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onAllNodesWithTag
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.pinch
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.platform.app.InstrumentationRegistry
+import io.github.karlagathon.signumpdf.pdf.PdfTools
+import io.github.karlagathon.signumpdf.data.Prefs
+import io.github.karlagathon.signumpdf.ui.App
+import io.github.karlagathon.signumpdf.ui.Screen
+import androidx.activity.compose.setContent
+import io.github.karlagathon.signumpdf.pdf.PdfEngine
+import io.github.karlagathon.signumpdf.pdf.Touch159
+import io.github.karlagathon.signumpdf.scan.Qr159
+import io.github.karlagathon.signumpdf.scan.ScanSession
+import io.github.karlagathon.signumpdf.ui.WsMode
+import io.github.karlagathon.signumpdf.ui.theme.SignumTheme
+import io.github.karlagathon.signumpdf.ui.v159.*
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.FixMethodOrder
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.junit.runners.MethodSorters
+import java.io.File
+
+/** 1.5.9: touch and do, magnifier, QR codes, missing page, page choice, where to save, comparing, locked sharing, same documents — real touches, made-up papers. */
+@RunWith(AndroidJUnit4::class)
+@FixMethodOrder(MethodSorters.NAME_ASCENDING)
+class Update159Test {
+    @get:Rule val rule = createAndroidComposeRule<MainActivity>()
+    private val instr get() = InstrumentationRegistry.getInstrumentation()
+    private val ctx get() = instr.targetContext
+    private fun ui(block: () -> Unit) { instr.runOnMainSync(block); rule.waitForIdle() }
+
+    @org.junit.After fun closeAll() {
+        runCatching { ui { App.activity?.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
+            App.stack.filterIsInstance<Screen.Workspace>().map { it.sessionId }.distinct().forEach { App.closeWorkspace(it) } } }
+    }
+
+    /** what was on the screen when a test failed */
+    @get:Rule val onFail = object : org.junit.rules.TestWatcher() {
+        override fun failed(e: Throwable?, description: org.junit.runner.Description?) { runCatching { raw("FAIL_" + description?.methodName) } }
+    }
+    private fun raw(name: String) {
+        val dir = File(ctx.filesDir, "screens").apply { mkdirs() }
+        instr.uiAutomation.takeScreenshot()?.let { b -> File(dir, "$name.png").outputStream().use { b.compress(Bitmap.CompressFormat.PNG, 100, it) } }
+    }
+    private fun shot(name: String) {
+        android.util.Log.i("S154", "shot $name")
+        rule.waitForIdle(); Thread.sleep(900)
+        val dir = File(ctx.filesDir, "screens").apply { mkdirs() }
+        instr.uiAutomation.takeScreenshot()?.let { b -> File(dir, "$name.png").outputStream().use { b.compress(Bitmap.CompressFormat.PNG, 100, it) } }
+    }
+
+    private fun has(tag: String) = rule.onAllNodesWithTag(tag, useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty()
+    private fun wait(tag: String, ms: Long = 40_000) = try { rule.waitUntil(ms) { has(tag) } } catch (e: Throwable) { raw("FAIL_wait_$tag"); throw AssertionError("$tag not shown, top=${App.top}", e) }
+    private fun tap(tag: String) { wait(tag); if (tag.startsWith("sb_") || tag.startsWith("scan_page_") || tag.startsWith("settings_section_") || tag.startsWith("way_")) runCatching { rule.onNodeWithTag(tag, useUnmergedTree = true).performScrollTo() }; rule.onNodeWithTag(tag, useUnmergedTree = true).performClick(); rule.waitForIdle() }
+    /** a real finger through the whole system, not a simulated Compose event */
+    private fun finger(a: Offset, b: Offset? = null, hold: Long = 0, steps: Int = 12) {
+        val pts = listOfNotNull(a, b)
+        val t0 = android.os.SystemClock.uptimeMillis()
+        fun send(what: Int, o: Offset) = android.view.MotionEvent.obtain(t0, android.os.SystemClock.uptimeMillis(), what, o.x, o.y, 0)
+            .also { it.source = android.view.InputDevice.SOURCE_TOUCHSCREEN; instr.uiAutomation.injectInputEvent(it, true); it.recycle() }
+        send(android.view.MotionEvent.ACTION_DOWN, pts.first())
+        // a long press runs on the clock of the Compose test
+        if (hold > 0) { rule.mainClock.advanceTimeBy(hold); Thread.sleep(hold); rule.waitForIdle() }
+        for (k in 1 until pts.size) for (i in 1..steps) { Thread.sleep(12); send(android.view.MotionEvent.ACTION_MOVE, pts[k - 1] + (pts[k] - pts[k - 1]) * (i / steps.toFloat())) }
+        send(android.view.MotionEvent.ACTION_UP, pts.last()); rule.waitForIdle(); Thread.sleep(400)
+    }
+    private fun origin(): Offset { val at = IntArray(2); instr.runOnMainSync { App.activity?.window?.decorView?.getLocationOnScreen(at) }; return Offset(at[0].toFloat(), at[1].toFloat()) }
+    private fun back() { instr.uiAutomation.performGlobalAction(android.accessibilityservice.AccessibilityService.GLOBAL_ACTION_BACK); Thread.sleep(700); rule.waitForIdle() }
+    private val w get() = ctx.resources.displayMetrics.widthPixels.toFloat()
+    private val h get() = ctx.resources.displayMetrics.heightPixels.toFloat()
+    private fun turn(land: Boolean) { ui { App.activity?.requestedOrientation = if (land) ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE else ActivityInfo.SCREEN_ORIENTATION_PORTRAIT }; Thread.sleep(3000); rule.waitForIdle() }
+    private fun box(tag: String, n: Int = 0) = rule.onAllNodesWithTag(tag, useUnmergedTree = true).fetchSemanticsNodes()[n].boundsInWindow
+    private val name get() = if (ctx.resources.configuration.smallestScreenWidthDp >= 600) "tab" else if (ctx.resources.configuration.fontScale > 1.2f) "big" else "phone"
+    private fun view() = App.activity!!.window.decorView
+
+    private val folder get() = File(ctx.filesDir, "documents/Papers").apply { mkdirs() }
+    @org.junit.After fun clean() { runCatching { ui { ScanSession.clear(ctx); Prefs.recents.filter { it.uri.startsWith("file") }.forEach { Prefs.removeRecent(it.uri) }; Prefs.touch159 = true }; folder.deleteRecursively() } }
+    private fun all(tag: String) = rule.onAllNodesWithTag(tag, useUnmergedTree = true).fetchSemanticsNodes()
+    /** nothing is cut, and nothing hangs out of the screen */
+    private fun whole(tag: String) { wait(tag); val v = App.activity!!.window.decorView; all(tag).forEach { n -> val b = n.boundsInWindow; assertTrue("$tag is cut: $b of ${n.size}", b.width >= n.size.width - 2 && b.height >= n.size.height - 2 && b.right <= v.width + 1 && b.bottom <= v.height + 1) } }
+    private fun gone(tag: String) = rule.waitUntil(15_000) { !has(tag) }
+    private fun e(land: Boolean) = name + if (land) "_land" else ""
+    private fun words(tag: String): String { val n = all(tag).first(); return rule.runOnIdle { fun t(x: androidx.compose.ui.semantics.SemanticsNode): String = (x.config.getOrNull(androidx.compose.ui.semantics.SemanticsProperties.Text)?.joinToString(" ") { it.text } ?: "") + x.children.joinToString("") { t(it) }; t(n) } }
+    private fun state(id: String) = io.github.karlagathon.signumpdf.ui.workspace.WsStateRegistry.find(id)!!
+    private fun show(content: @androidx.compose.runtime.Composable () -> Unit) { ui { App.activity!!.setContent { SignumTheme { content() } } }; Thread.sleep(800); rule.waitForIdle() }
+
+    private val letter = "Stadtwerke Musterstadt\nMusterweg 12, 24500 Musterstadt\nTelefon 04321 123456\nservice@example.de\n\nSehr geehrte Damen und Herren,\nbitte zahlen Sie den offenen Betrag bis zum 15.01.2027.\nIBAN DE89 3704 0044 0532 0130 00\n\nDer Mieter zahlt kleine Reparaturen bis zu einem Betrag von 80 Euro im Einzelfall. Die Ruhezeiten von 22 Uhr bis 6 Uhr sind einzuhalten.\nMit freundlichen Gruessen"
+    private fun open(name: String, text: String): String {
+        val f = File(folder, "$name.pdf"); PdfTools.textToPdf(text, f, 13f); var id = ""
+        ui { App.home(); App.openDocument(android.net.Uri.fromFile(f)) { s -> id = s.id; App.go(Screen.Workspace(s.id, WsMode.VIEW)) } }
+        rule.waitUntil(30_000) { id.isNotEmpty() && App.top is Screen.Workspace }; Thread.sleep(2500); rule.waitForIdle(); return id
+    }
+    private fun spots(id: String) = state(id).let { st -> rule.waitUntil(20_000) { rule.runOnUiThread { st.spots159[st.scanKey(0)] != null } }; rule.runOnUiThread { st.spots159[st.scanKey(0)]!! } }
+    private fun touchSpot(id: String, k: Touch159.Kind) { val sp = spots(id).first { it.found.kind == k }; val b = sp.boxes.first(); val (o, s) = rule.runOnUiThread { state(id).pagePlacement[0]!! }
+        finger(o + Offset((b.left + b.right) / 2 * s, (b.top + b.bottom) / 2 * s)); Thread.sleep(500) }
+
+    @Test fun a_touchAndDo() {
+        val id = open("Power", letter)
+        assertEquals(Touch159.Kind.entries.toSet() - Touch159.Kind.WEB, spots(id).map { it.found.kind }.toSet()); shot("400_lines_$name")
+        for (k in listOf(Touch159.Kind.IBAN, Touch159.Kind.PHONE, Touch159.Kind.DATE, Touch159.Kind.MAIL, Touch159.Kind.ADDRESS)) {
+            touchSpot(id, k); whole("touched159"); shot("401_${k.name.lowercase()}_$name"); tap("touched159_close"); gone("touched159") }
+        touchSpot(id, Touch159.Kind.IBAN); assertTrue(words("touched159_value"), "DE89 3704 0044 0532 0130 00" in words("touched159_value")); tap("touched159_copy"); gone("touched159")
+        val clip = ctx.getSystemService(android.content.ClipboardManager::class.java); ui { assertEquals("DE89370400440532013000", clip.primaryClip?.getItemAt(0)?.text?.toString()) }
+        touchSpot(id, Touch159.Kind.DATE); tap("touched159_mark"); rule.waitUntil(8000) { rule.runOnUiThread { state(id).textSel != null } }; shot("402_marked_$name"); back(); back()
+        turn(true); Thread.sleep(2500); shot("403_lines_${name}_land"); ui { state(id).textSel = null; state(id).marking154 = false; state(id).markTool154 = null }
+        runCatching { touchSpot(id, Touch159.Kind.PHONE); whole("touched159"); for (t in listOf("call", "sms", "contact", "copy", "close")) whole("touched159_$t") }.onFailure { shot("FAIL_touch_land"); throw it }; shot("404_phone_${name}_land"); back(); gone("touched159")
+        ui { Prefs.touch159 = false }; Thread.sleep(600); assertTrue("switched off", !has("touch_lines159"))
+    }
+
+    @Test fun b_magnifier() {
+        val id = open("Lease", letter + "\n\n" + "Die Haltung von Kleintieren ist erlaubt. ".repeat(60)); tap("viewer_restore_controls"); tap("read_lens159"); wait("lens159")
+        val v = App.activity!!.window.decorView; val (o, s) = rule.runOnUiThread { state(id).pagePlacement[0]!! }; val b = spots(id).first { it.found.kind == Touch159.Kind.DATE }.boxes.first()
+        val at = o + Offset(b.left * s, (b.top + b.bottom) / 2 * s); finger(Offset(v.width * .2f, at.y), at); Thread.sleep(900); shot("410_lens_$name"); whole("lens159_page")
+        assertTrue("the lens is as wide as the screen", box("lens159_page").width > v.width * .9f); assertTrue("the finger stays free", box("lens159_page").bottom < at.y)
+        repeat(3) { tap("lens159_bar_more") }; Thread.sleep(700); shot("411_lens_large_$name"); repeat(3) { tap("lens159_bar_less") }
+        tap("lens159_bar_words"); wait("lens159_sentence"); assertTrue(words("lens159_sentence"), "15.01.2027" in words("lens159_sentence")); shot("412_sentence_$name")
+        tap("lens159_bar_paper"); shot("413_cream_$name"); tap("lens159_bar_paper"); shot("414_black_$name"); turn(true); Thread.sleep(2000)
+        finger(Offset(v.height * .3f, v.width * .7f), Offset(v.height * .4f, v.width * .7f)); Thread.sleep(900); for (t in listOf("more", "less", "words", "paper", "close")) whole("lens159_bar_$t"); shot("415_sentence_${name}_land"); tap("lens159_bar_words"); tap("lens159_bar_paper"); Thread.sleep(900); shot("416_lens_${name}_land")
+        assertTrue("remembered", !Prefs.lensWords159); tap("lens159_bar_close"); gone("lens159"); ui { Prefs.lensZoom159 = 1 }
+    }
+
+    @Test fun c_codes() {
+        runCatching { instr.uiAutomation.grantRuntimePermission(ctx.packageName, android.Manifest.permission.CAMERA) }
+        val pay = "BCD\n002\n1\nSCT\n\nMusterfirma GmbH\nDE89370400440532013000\nEUR42.90\n\n\nRechnung 0001"
+        for (t in listOf("https://example.de/rechnung/0001", pay, "WIFI:T:WPA;S:Zu Hause;P:geheim;;", "Grüße aus Köln")) {
+            val m = com.google.zxing.qrcode.QRCodeWriter().encode(t, com.google.zxing.BarcodeFormat.QR_CODE, 420, 420, mapOf(com.google.zxing.EncodeHintType.CHARACTER_SET to "UTF-8"))
+            // turned, as a paper lies on the table, light on dark as well
+            for (inv in listOf(false, true)) { val g = ByteArray(480 * 480) { val x = it % 480 - 30; val y = it / 480 - 30; val on = x in 0 until 420 && y in 0 until 420 && m.get(y, 419 - x); (if (on != inv) 30 else 225).toByte() }; assertEquals(t, QrRead159.grey(g, 480, 480, 480)) } }
+        ui { ScanSession.clear(ctx); Prefs.lastKind158 = "DOCUMENT"; App.home(); App.go(Screen.Scan) }; wait("kinds158")
+        val k = box("kind_now158"); finger(Offset(k.left + 30, k.center.y), Offset(k.right - 20, k.center.y)); Thread.sleep(600); shot("420_kind_$name"); tap("kinds_scan158"); wait("qr159"); Thread.sleep(3000); whole("qr159_hint"); shot("421_reader_$name")
+        assertEquals("the last kind is not changed", "DOCUMENT", Prefs.lastKind158); turn(true); shot("422_reader_${name}_land"); back(); wait("kinds158"); shot("423_kind_${name}_land"); turn(false)
+        for ((n, t) in listOf("web" to "https://example.de/rechnung/0001?kunde=12", "pay" to pay, "wifi" to "WIFI:T:WPA;S:Zu Hause;P:geheim123;;", "text" to "Ein kurzer Text.")) {
+            show { QrScreen159(Qr159.of(t)) {} }; for (land in listOf(false, true)) { turn(land); Thread.sleep(600); whole("qr159_bar"); whole("qr159_bar_close"); shot("424_${n}_${e(land)}") }; turn(false) }
+        show { QrScreen159(Qr159.of(pay)) {} }; tap("qr159_row_1"); ui { assertEquals("DE89 3704 0044 0532 0130 00", ctx.getSystemService(android.content.ClipboardManager::class.java).primaryClip?.getItemAt(0)?.text?.toString()) }
+    }
+
+    private fun paper(n: Int, of: Int?): File {
+        val b = Bitmap.createBitmap(1240, 1754, Bitmap.Config.ARGB_8888); val c = android.graphics.Canvas(b); c.drawColor(android.graphics.Color.WHITE)
+        val p = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply { color = android.graphics.Color.BLACK; textSize = 60f }; c.drawText("Mietvertrag, Teil $n", 110f, 260f, p); p.textSize = 34f
+        for (k in 0 until 22) c.drawText("Der Mieter zahlt die Miete im Voraus. Absatz ${n * 30 + k}", 110f, 380f + k * 52f, p)
+        if (of != null) c.drawText("Seite $n von $of", 900f, 1680f, p)
+        return ScanSession.newFile(ctx, "paper").also { f -> f.outputStream().use { b.compress(Bitmap.CompressFormat.JPEG, 92, it) }; b.recycle() }
+    }
+    private fun scan(numbers: List<Int>, of: Int?) { ui { ScanSession.clear(ctx) }; val f = numbers.map { paper(it, of) }; ScanSession.save(ctx, f.map { ScanSession.Page(it.absolutePath, filter = "ORIGINAL") }, io.github.karlagathon.signumpdf.scan.ScannerProvider.SIGNUM)
+        ui { App.home(); App.go(Screen.Scan) }; wait("scan_thumb_1"); Thread.sleep(1500); rule.waitForIdle() }
+
+    @Test fun d_missingPage() {
+        runCatching { instr.uiAutomation.grantRuntimePermission(ctx.packageName, android.Manifest.permission.CAMERA) }
+        scan(listOf(1, 2, 4, 5), 5); wait("gap159", 90_000); whole("gap159"); whole("gap159_3"); assertTrue(box("gap159_3").left > box("scan_thumb_1").left && box("gap159_3").left < box("scan_thumb_2").left); shot("430_missing_$name")
+        turn(true); wait("gap159"); shot("431_missing_${name}_land"); turn(false); wait("gap159_3"); tap("gap159_3"); wait("numbers159"); Thread.sleep(3500); shot("432_camera_$name"); turn(true); shot("433_camera_${name}_land"); turn(false)
+        // really taken with the camera of the emulator
+        rule.waitUntil(60_000) { val s = all("shutter").firstOrNull(); s != null && rule.runOnUiThread { !s.config.contains(androidx.compose.ui.semantics.SemanticsProperties.Disabled) } }; Thread.sleep(1500); val before = ScanSession.load(ctx).map { it.file }; tap("shutter")
+        val end = android.os.SystemClock.uptimeMillis() + 180_000; while (ScanSession.load(ctx).size < 5 && android.os.SystemClock.uptimeMillis() < end) { rule.mainClock.advanceTimeBy(100); rule.waitForIdle(); Thread.sleep(300) }
+        val now = ScanSession.load(ctx).map { it.file }; assertEquals("five pages", 5, now.size); assertEquals("the new one is the third", before, now.filterIndexed { i, _ -> i != 2 }); gone("cameraScan"); Thread.sleep(2500); shot("434_in_its_place_$name")
+        // nothing is claimed without printed numbers
+        scan(listOf(1, 2, 4), null); Thread.sleep(9000); rule.waitForIdle(); assertTrue(!has("gap159")); scan(listOf(1, 3), 3); wait("gap159", 90_000); tap("gap159_close"); gone("gap159"); assertTrue(!has("gap159_2"))
+    }
+
+    @Test fun e_choosePages() {
+        scan((1..8).toList(), null); whole("scan159_stack"); shot("440_stack_$name"); assertTrue(words("scan_finish"), "8" in words("scan_finish")); tap("scan159_stack"); wait("pages159"); Thread.sleep(2500); shot("441_all_$name")
+        tap("page159_2"); tap("page159_5"); shot("442_six_$name"); for (t in listOf("pages159_share", "pages159_save", "pages159_continue", "pages159_all", "pages159_none", "pages159_big", "pages159_throw")) whole(t); assertTrue(words("pages159_save"), "6" in words("pages159_save"))
+        turn(true); wait("pages159"); Thread.sleep(1200); for (t in listOf("pages159_share", "pages159_save", "pages159_continue", "pages159_all", "pages159_throw")) whole(t); shot("443_six_${name}_land"); turn(false)
+        tap("pages159_none"); assertTrue(words("pages159_save"), "0" in words("pages159_save")); tap("page159_0"); tap("page159_1"); tap("pages159_big"); tap("page159_3"); wait("page159_big"); Thread.sleep(2500); shot("444_big_$name"); back(); gone("page159_big"); tap("pages159_big")
+        back(); gone("pages159"); wait("scan159_stack"); assertTrue("2 of 8 is remembered: ${words("scan159_stack")}", "2" in words("scan159_stack")); shot("445_two_$name")
+        tap("scan_finish"); if (has("where159")) tap("where159_new"); wait("scan_save_sheet"); shot("446_save_$name"); back(); wait("scan159_stack"); tap("scan159_stack"); tap("pages159_throw"); Thread.sleep(1200); rule.waitForIdle(); assertEquals(2, ScanSession.load(ctx).size); shot("447_thrown_$name")
+    }
+
+    @Test fun f_intoADocument() {
+        val id = open("Contract of the flat", "Page one of the contract\n" + "Some lines. ".repeat(900)); val n = rule.runOnUiThread { io.github.karlagathon.signumpdf.data.Sessions.get(id)!!.geoms.size }; assertTrue("several pages: $n", n >= 3); val f = File(folder, "Contract of the flat.pdf")
+        ui { App.closeWorkspace(id); App.home() }; scan(listOf(1, 2), null); Thread.sleep(1500); tap("scan_finish"); wait("where159"); Thread.sleep(600); shot("450_where_$name"); assertTrue(words("where159_last"), "$n" in words("where159_last"))
+        turn(true); wait("where159"); shot("451_where_${name}_land"); whole("where159_new"); turn(false)
+        tap("where159_last"); wait("place159"); Thread.sleep(2500); shot("452_end_$name"); turn(true); Thread.sleep(1500); whole("place159_add"); whole("place159_cancel"); shot("453_end_${name}_land"); turn(false); tap("place159_first"); Thread.sleep(700); shot("454_start_$name"); tap("place159_after"); Thread.sleep(700); shot("455_after_$name")
+        tap("place159_add"); rule.waitUntil(60_000) { App.top is Screen.Workspace }; Thread.sleep(3000); shot("456_added_$name")
+        assertEquals("written into the file", n + 2, PdfEngine.withDoc(f) { it.numberOfPages }); assertTrue("the first page stays the first", "Page one" in PdfTools.pageTexts(f)[0]); assertTrue("new pages are pictures", PdfTools.pageTexts(f)[1].isBlank() && PdfTools.pageTexts(f)[3].isNotBlank())
+        val s = io.github.karlagathon.signumpdf.data.Sessions.get((App.top as Screen.Workspace).sessionId)!!; assertTrue(!s.dirty && s.canUndo); kotlinx.coroutines.runBlocking { s.undo() }; assertEquals("the step can be undone", n, s.geoms.size); assertTrue("the scan is done", ScanSession.load(ctx).isEmpty())
+    }
+
+    @Test fun g_whatHasChanged() {
+        val filler = (1..70).joinToString("\n") { "Paragraph $it of the contract stays as it is." }
+        val a = File(folder, "Lease.pdf"); val b = File(folder, "Lease new.pdf"); PdfTools.textToPdf("Lease\nThe rent is 650 Euro a month.\n$filler\nDogs need consent.\nThe notice period is three months.", a, 13f); PdfTools.textToPdf("Lease\nThe rent is 690 Euro a month.\n$filler\nThe notice period is six months.", b, 13f)
+        show { CompareScreen159(a to b) }; for (land in listOf(false, true)) { turn(land); wait("compare159"); whole("compare159_go"); shot("460_choose_${e(land)}") }; turn(false)
+        tap("compare159_go"); wait("changes159"); Thread.sleep(2500); assertTrue(words("changes159_now"), "650" in words("changes159_now") && "690" in words("changes159_now")); shot("461_one_$name"); assertTrue(words("changes159_bar_count"), "1 / 3" in words("changes159_bar_count"))
+        tap("changes159_bar_next"); Thread.sleep(1500); shot("462_two_$name"); tap("changes159_bar_list"); wait("changes159_list"); assertEquals(3, (0..9).count { has("change159_$it") }); shot("463_list_$name"); tap("change159_2"); Thread.sleep(1500); assertTrue("six" in words("changes159_now")); shot("464_three_$name")
+        turn(true); Thread.sleep(2500); if (!has("changes159")) { tap("compare159_go"); wait("changes159"); Thread.sleep(2000) }; for (t in listOf("back", "count", "next", "list", "close")) whole("changes159_bar_$t"); shot("465_beside_${name}_land"); turn(false)
+        show { CompareScreen159(a to a) }; tap("compare159_go"); wait("compare159_said"); shot("466_same_$name")
+    }
+
+    @Test fun h_sendLocked() {
+        val id = open("Payslip", letter); ui { state(id).dialog = io.github.karlagathon.signumpdf.ui.workspace.Dlg.ShareSheet }; wait("share159"); shot("470_how_$name"); whole("share159_go"); tap("share159_more"); Thread.sleep(700); shot("471_more_$name"); tap("share159_more")
+        turn(true); wait("share159"); whole("share159_go"); shot("472_how_${name}_land"); turn(false); tap("share159_lock"); shot("473_locked_$name"); tap("share159_go"); wait("share159_send"); val p = words("share159_pass"); assertTrue(p, Regex("[A-Z][a-z]{3}-[A-Z][a-z]{3}-[A-Z][a-z]{3}-\\d{3}").containsMatchIn(p)); shot("474_password_$name")
+        tap("share159_bar_other"); assertTrue(words("share159_pass") != p); turn(true); wait("share159_send"); shot("475_password_${name}_land"); turn(false)
+        val word = words("share159_pass"); tap("share159_send"); Thread.sleep(6000)
+        val out = File(ctx.cacheDir, "share").walkTopDown().filter { it.extension == "pdf" }.maxByOrNull { it.lastModified() }!!; assertTrue("locked", PdfEngine.needsPassword(out)); assertEquals(1, PdfEngine.withDoc(out, Regex("[A-Z][a-z]{3}(-[A-Z][a-z]{3}){2}-\\d{3}").find(word)!!.value) { it.numberOfPages }); raw("476_sent_$name"); back()
+    }
+
+    @Test fun i_sameDocuments() {
+        for ((k, n) in listOf("Lease of the flat", "Manual", "Power bill").withIndex()) PdfTools.textToPdf(n + " text ".repeat(40 + k * 60), File(folder, "$n.pdf")); val now = System.currentTimeMillis()
+        File(folder, "Lease of the flat.pdf").let { it.setLastModified(now - 5 * 86_400_000L); it.copyTo(File(folder, "Lease of the flat (1).pdf")); it.copyTo(File(folder, "Copy 2.pdf")) }; File(folder, "Manual.pdf").let { it.setLastModified(now - 86_400_000L); it.copyTo(File(folder, "Manual copy.pdf")) }
+        for (land in listOf(false, true)) { ui { App.home() }; turn(land); tap("nav_files"); wait("files_twins159"); whole("files_twins159"); shot("480_files_${e(land)}"); tap("files_twins159"); wait("twins159"); Thread.sleep(1500); whole("twins159_go"); shot("481_pairs_${e(land)}"); assertEquals(5, all("twin159").size); assertTrue(words("twins159_go"), "3" in words("twins159_go")); back(); gone("twins159"); tap("nav_home") }
+        turn(false); tap("nav_files"); tap("files_twins159"); wait("twins159")
+        // the one that stays cannot be ticked while it is the only one; another one can stay instead
+        rule.onAllNodesWithTag("twin159", useUnmergedTree = true)[0].performClick(); rule.waitForIdle(); assertTrue("3" in words("twins159_go")); rule.onAllNodesWithTag("twin159", useUnmergedTree = true)[1].performClick(); rule.waitForIdle(); assertTrue("2" in words("twins159_go")); shot("482_two_$name")
+        tap("twins159_go"); rule.waitUntil(30_000) { folder.listFiles()!!.size == 4 }; Thread.sleep(1500); shot("483_after_$name"); assertTrue(File(folder, "Lease of the flat.pdf").exists() && File(folder, "Power bill.pdf").exists())
+        runCatching { io.github.karlagathon.signumpdf.data.Trash.items().forEach { io.github.karlagathon.signumpdf.data.Trash.deleteForever(it) } }
+    }
+
+    /** the new words in the language of the app (set from outside) */
+    @Test fun w_words() {
+        val l = App.activity!!.resources.configuration.locales[0].language; val f = File(folder, "A.pdf"); PdfTools.textToPdf(letter, f, 13f); val g = File(folder, "B.pdf"); PdfTools.textToPdf(letter.replace("80", "90"), g, 13f)
+        val id = open("Power", letter); touchSpot(id, Touch159.Kind.PHONE); shot("490_${l}_touch"); ui { state(id).touched159 = null; state(id).lens159 = true }; wait("lens159"); shot("491_${l}_lens"); ui { state(id).lens159 = false; state(id).dialog = io.github.karlagathon.signumpdf.ui.workspace.Dlg.ShareSheet }
+        wait("share159"); tap("share159_lock"); shot("492_${l}_share"); tap("share159_go"); wait("share159_send"); shot("493_${l}_password"); ui { state(id).dialog = null; App.closeWorkspace(id) }
+        scan(listOf(1, 3), 3); wait("gap159", 90_000); shot("494_${l}_missing"); tap("scan159_stack"); tap("page159_1"); Thread.sleep(1200); shot("495_${l}_pages"); tap("pages159_save"); if (has("where159")) { shot("496_${l}_where"); tap("where159_last"); wait("place159"); Thread.sleep(1500); shot("497_${l}_place") }
+        ui { App.home(); ScanSession.clear(ctx) }; show { QrScreen159(Qr159.of("BCD\n002\n1\nSCT\n\nMusterfirma GmbH\nDE89370400440532013000\nEUR42.90\n\n\nRechnung 0001")) {} }; shot("498_${l}_pay"); show { CompareScreen159(f to g) }; shot("499_${l}_compare")
+        val d = { n: String -> io.github.karlagathon.signumpdf.ui.home.DevFile(android.net.Uri.fromFile(f), f.path + n, n, 9000, 1_780_000_000_000L) }; show { Twins159Screen(listOf(listOf(d("A.pdf"), d("B.pdf"))), {}) {} }; shot("499b_${l}_twins")
+    }
+}

@@ -91,9 +91,9 @@ internal object QrRead159 {
  * by itself — that needs a touch, and then the phone's own app does it.
  */
 @Composable
-internal fun QrScreen159(onClose: () -> Unit) {
+internal fun QrScreen159(first: Qr159? = null, onClose: () -> Unit) {
     val ctx = LocalContext.current; val low = fit157().lying
-    var found by remember { mutableStateOf<Qr159?>(null) }
+    var found by remember { mutableStateOf(first) }
     var light by remember { mutableStateOf(false) }
     var camera by remember { mutableStateOf<Camera?>(null) }
     var granted by remember { mutableStateOf(ContextCompat.checkSelfPermission(ctx, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED) }

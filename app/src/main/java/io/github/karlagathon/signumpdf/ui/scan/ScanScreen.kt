@@ -57,6 +57,7 @@ import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.layout.width
@@ -1433,7 +1434,7 @@ fun ScanScreen() {
             onSkipBack = { Diagnostics.scanEvent(Diagnostics.ScanEvent.REAR_SKIPPED); backOf = null; internalCamera = false }, front152 = front152,
             mayPick158 = replacement == null && wanted159 == null, onPickKind = { internalCamera = false; kinds158 = 2 })
         wanted159?.let { n -> io.github.karlagathon.signumpdf.ui.v159.Numbers159(gap159?.of ?: n, n, Modifier.align(Alignment.TopCenter)
-            .then(if (io.github.karlagathon.signumpdf.ui.components.fit157().low) Modifier.padding(top = 8.dp) else Modifier.windowInsetsPadding(WindowInsets.statusBars).padding(top = 100.dp))) }
+            .then(if (io.github.karlagathon.signumpdf.ui.components.fit157().low) Modifier.padding(top = 8.dp) else Modifier.windowInsetsPadding(WindowInsets.safeDrawing.only(androidx.compose.foundation.layout.WindowInsetsSides.Top)).padding(top = 100.dp))) }
         }
         return
     }
@@ -1852,7 +1853,7 @@ fun ScanScreen() {
     LaunchedEffect(Unit) {
         last159 = withContext(Dispatchers.IO) { Prefs.recents.filter { it.mime == "application/pdf" }.take(6).firstNotNullOfOrNull { r -> runCatching {
             val u = android.net.Uri.parse(r.uri); val m = FileIO.meta(ctx, u)
-            if (!m.writable || ctx.contentResolver.openInputStream(u)?.use { it.read() } != '%'.code) null else io.github.karlagathon.signumpdf.ui.v159.Target159(r.uri, r.name.removeSuffix(".pdf"), Prefs.pageCount151(r.uri)) }.getOrNull() } }
+            if (!(m.writable || own159(u)) || ctx.contentResolver.openInputStream(u)?.use { it.read() } != '%'.code) null else io.github.karlagathon.signumpdf.ui.v159.Target159(r.uri, r.name.removeSuffix(".pdf"), Prefs.pageCount151(r.uri)) }.getOrNull() } }
     }
     fun openTarget159(u: android.net.Uri) = App.openDocument(u) { s ->
         if (s.info?.canModify != true || s.info?.encrypted == true) { App.toast(App.str(R.string.d159_locked_doc)); io.github.karlagathon.signumpdf.data.Sessions.close(s.id) } else { where159 = false; place159 = s } }
@@ -1875,7 +1876,7 @@ fun ScanScreen() {
             target.lastPage = at
             // the document on the phone is written at once; what it was before is kept as a version
             val u = target.sourceUri
-            if (u != null && target.sourceWritable) runCatching {
+            if (u != null && (target.sourceWritable || own159(u))) runCatching {
                 val out = target.protectedCopy(ctx, !Prefs.flattenOnSave)
                 try { withContext(Dispatchers.IO) {
                     io.github.karlagathon.signumpdf.pdf.PdfEngine.withDoc(out) { require(it.numberOfPages == target.geoms.size) }
@@ -3071,6 +3072,9 @@ internal suspend fun ocrScanPdf149(pdf: File, password: String?) {
         if (out.length() > 0) out.copyTo(pdf, overwrite = true)
     } finally { out.delete() }
 }
+
+/** a document in SIGNUM's own folder can be written as well, although no other app says so */
+private fun own159(u: android.net.Uri) = u.scheme == "file" && u.path?.let { File(it).canWrite() } == true
 
 /** 1.5.9: the page number printed at the top or the bottom of a scanned paper; null = none, or not certain */
 private suspend fun number159(page: ScanPage): io.github.karlagathon.signumpdf.scan.PageGap159.No? {

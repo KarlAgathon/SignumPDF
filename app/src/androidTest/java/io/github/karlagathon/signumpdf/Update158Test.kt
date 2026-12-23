@@ -159,13 +159,13 @@ class Update158Test {
         for (land in ways()) {
             ui { io.github.karlagathon.signumpdf.scan.ScanSession.clear(ctx); Prefs.lastKind158 = "DOCUMENT"; App.home(); App.go(Screen.Scan) }; turn(land); val e = e(land)
             wait("kinds158"); val seen = mutableSetOf<String>(); val v = view()
-            for (k in 0 until 6) {
+            for (k in 0 until 7) {
                 whole("kinds_scan158"); whole("kinds_close158"); whole("kind_now158"); shot("330_kind_${k}_$e")
                 val now = all("kind_now158").first(); seen += rule.runOnIdle { now.config.getOrNull(androidx.compose.ui.semantics.SemanticsProperties.ContentDescription).toString() }
                 if (has("kind_way158")) { tap("kind_way158"); wait("card_way158"); shot("331_way_$e"); tap("way_careful158"); back(); assertTrue(Prefs.carefulCard158); ui { Prefs.carefulCard158 = false } }
                 val b = box("kind_now158"); finger(Offset(b.right - 20, b.center.y), Offset(b.left + 30, b.center.y)); Thread.sleep(500); rule.waitForIdle()
             }
-            assertEquals("every kind comes by swiping: $seen", 6, seen.size)
+            assertEquals("every kind comes by swiping: $seen", 7, seen.size)
             // round once: the document is in the middle again; the next one is the ID card
             val b = box("kind_now158"); finger(Offset(b.right - 20, b.center.y), Offset(b.left + 30, b.center.y)); Thread.sleep(400); wait("kind_way158")
             tap("kinds_scan158"); assertEquals("CARD", Prefs.lastKind158); Thread.sleep(6000); rule.waitForIdle(); shot("332_camera_card_$e")

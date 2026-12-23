@@ -69,8 +69,8 @@ private class Both(val old: Text159, val new: Text159, val oldGeoms: List<PageGe
 
 /** 1.5.9 (mockup "Šta je promijenjeno"): two versions of a text; every difference is gold, two keys lead from one to the next */
 @Composable
-internal fun CompareScreen159() {
-    var old by remember { mutableStateOf<Text159?>(null) }; var new by remember { mutableStateOf<Text159?>(null) }
+internal fun CompareScreen159(first: Pair<File, File>? = null) {
+    var old by remember { mutableStateOf(first?.let { Text159(it.first, it.first.nameWithoutExtension) }) }; var new by remember { mutableStateOf(first?.let { Text159(it.second, it.second.nameWithoutExtension) }) }
     var both by remember { mutableStateOf<Both?>(null) }; var said by remember { mutableStateOf<Int?>(null) }
     fun take(u: Uri?, first: Boolean) { u ?: return
         App.launchBusy(App.str(R.string.loading)) {

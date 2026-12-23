@@ -3,6 +3,7 @@ package io.github.karlagathon.signumpdf.ui.workspace
 import io.github.karlagathon.signumpdf.ui.read.LookBar157
 import io.github.karlagathon.signumpdf.ui.read.OptionsRow154
 import androidx.compose.material.icons.outlined.Search
+import androidx.compose.material.icons.outlined.ZoomIn
 import androidx.compose.material.icons.outlined.Pageview
 import androidx.compose.material.icons.outlined.FormatSize
 import androidx.compose.material.icons.outlined.LightMode
