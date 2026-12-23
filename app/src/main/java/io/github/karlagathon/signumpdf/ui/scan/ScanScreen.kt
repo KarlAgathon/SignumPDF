@@ -1393,7 +1393,7 @@ fun ScanScreen() {
                         // 1.5.9: the missing page goes to its own place
                         val put = io.github.karlagathon.signumpdf.scan.PageGap159.place(f159.gap?.seen.orEmpty(), f159.wanted!!).coerceIn(0, pages.size)
                         commit(pages.toMutableList().apply { add(put, accepted) }, put)
-                        f159.wanted = null; continuous = true; internalCamera = false
+                        f159.wanted = null; f159.gap = null; continuous = true; internalCamera = false
                     } else {
                         commit(pages + accepted, pages.size)
                         if (kind == ScanKind.CARD) backOf = accepted.file.absolutePath
@@ -1945,7 +1945,9 @@ fun ScanScreen() {
             val sheet158: @Composable (Modifier) -> Unit = { where -> Box(where.clipToBounds()) {
                 val original = if (holdOriginal149) originalPreview(page.file, 1600) else null
                 val shown = original ?: preview?.bitmap
-                if (shown != null) Box(Modifier.fillMaxSize().testTag("scan_expand_preview")) {
+                // the number of pages stands below the page, not on it (lying down there is no height for that)
+                val stack159 = pages.size > 1 && tool149 == null && undoBar149 == null && !holdOriginal149
+                if (shown != null) Box(Modifier.fillMaxSize().padding(bottom = if (pages.size > 1 && tool149 == null && !low158) 58.dp else 0.dp).testTag("scan_expand_preview")) {
                     ZoomImage(shown, reviewPage ?: page, onHold = { holdOriginal149 = it }) { fullPreview = true }
                 } else Text(stringResource(if (previewFailed) R.string.scan_preview_failed else R.string.loading),
                     color = colors.text, modifier = Modifier.align(Alignment.Center).padding(12.dp))
@@ -1960,7 +1962,7 @@ fun ScanScreen() {
                         commit(pages.mapIndexed { i, p -> if (i == selected) p.copy(sign = next.encode()) else p }, selected)
                     }
                 }
-                if (pages.size > 1 && tool149 == null && undoBar149 == null && !holdOriginal149)
+                if (stack159)
                     io.github.karlagathon.signumpdf.ui.v159.Stack159(f159.taken(pages).size, pages.size, idle, Modifier.align(Alignment.BottomCenter).padding(bottom = 8.dp)) { f159.open = true }
                 undoBar149?.let { msg ->
                     Row(Modifier.align(Alignment.BottomCenter).padding(10.dp).fillMaxWidth().clip(RoundedCornerShape(16.dp))

@@ -29,6 +29,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -108,12 +109,12 @@ internal fun QrScreen159(first: Qr159? = null, onClose: () -> Unit) {
     io.github.karlagathon.signumpdf.ui.components.LowBars158()
 
     val view: @Composable (Modifier) -> Unit = { m ->
-        Box(m.background(Color.Black)) {
+        Box(m.background(Color.Black).clipToBounds()) {
             if (granted) Eye159(found == null, { camera = it }) { if (found == null) found = Qr159.of(it) }
             if (found == null) Frame159(Modifier.align(Alignment.Center))
             Row(Modifier.align(Alignment.TopStart).fillMaxWidth().windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top)).padding(6.dp), verticalAlignment = Alignment.CenterVertically) {
                 Key159(Icons.Outlined.Close, stringResource(R.string.close), "qr159_close") { close() }
-                Text(stringResource(R.string.d159_qr), color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, modifier = Modifier.weight(1f).padding(horizontal = 8.dp))
+                Box(Modifier.weight(1f).padding(horizontal = 6.dp)) { Text(stringResource(R.string.d159_qr), color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, modifier = Modifier.clip(RoundedCornerShape(14.dp)).background(Color(0xB3101012)).padding(horizontal = 14.dp, vertical = 9.dp)) }
                 if (camera?.cameraInfo?.hasFlashUnit() == true) Key159(if (light) Icons.Outlined.FlashOn else Icons.Outlined.FlashOff, stringResource(if (light) R.string.d158_flash_on else R.string.d158_flash_off), "qr159_light") {
                     light = !light; camera?.cameraControl?.enableTorch(light) }
                 Key159(Icons.Outlined.PhotoLibrary, stringResource(R.string.gallery), "qr159_gallery") { pick.launch("image/*") }

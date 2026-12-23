@@ -1,6 +1,5 @@
 package io.github.karlagathon.signumpdf.ui.v159
 
-import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -31,7 +30,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.github.karlagathon.signumpdf.R
-import io.github.karlagathon.signumpdf.ui.App
 import io.github.karlagathon.signumpdf.ui.components.SignumTopBar
 import io.github.karlagathon.signumpdf.ui.components.fit157
 import io.github.karlagathon.signumpdf.ui.home.DevFile
@@ -57,15 +55,15 @@ internal object Twins159 {
 
 /** the pairs: one always stays, what is ticked goes to the Trash (and can come back from there) */
 @Composable
-internal fun Twins159Screen(groups: List<List<DevFile>>, onTrash: (List<String>) -> Unit, onClose: () -> Unit) {
-    BackHandler { onClose() }
+internal fun Twins159Screen(groups: List<List<DevFile>>, onTrash: (List<String>) -> Unit, onClose: () -> Unit) = androidx.compose.ui.window.Dialog(onClose, androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
+    var must by remember { mutableStateOf(false) }
     val fit = fit157(); var gone by remember(groups) { mutableStateOf(groups.flatMap { it.drop(1) }.map { it.path }.toSet()) }
     val stays = stringResource(R.string.d159_twin_stays); val one = stringResource(R.string.d159_twin_one)
     val day = java.text.DateFormat.getDateInstance(java.text.DateFormat.MEDIUM)
     val row: @Composable (List<DevFile>, DevFile, Modifier) -> Unit = { g, f, m ->
         val off = f.path in gone; val s = RoundedCornerShape(20.dp)
         Row(m.clip(s).background(if (off) Color(0xFF151518) else Color(0xFF211D15)).border(if (off) 1.dp else 1.5.dp, if (off) Color(0xFF34343A) else Champagne.Soft, s)
-            .clickable(role = Role.Checkbox) { if (off) gone = gone - f.path else if (g.count { it.path !in gone } > 1) gone = gone + f.path else App.toast(one) }
+            .clickable(role = Role.Checkbox) { must = false; if (off) gone = gone - f.path else if (g.count { it.path !in gone } > 1) gone = gone + f.path else must = true }
             .semantics { toggleableState = if (off) ToggleableState.On else ToggleableState.Off }.padding(horizontal = 12.dp, vertical = 9.dp).testTag("twin159"), verticalAlignment = Alignment.CenterVertically) {
             var b by remember(f.path) { mutableStateOf<android.graphics.Bitmap?>(null) }; LaunchedEffect(f.path) { b = withContext(Dispatchers.IO) { DeviceFiles.thumb(f.path, 160) } }
             Box(Modifier.size(44.dp, 58.dp).clip(RoundedCornerShape(6.dp)).background(Color.White)) { b?.takeIf { !it.isRecycled }?.let { Image(it.asImageBitmap(), null, Modifier.matchParentSize(), contentScale = ContentScale.Crop) } }
@@ -87,7 +85,7 @@ internal fun Twins159Screen(groups: List<List<DevFile>>, onTrash: (List<String>)
                 else g.forEach { row(g, it, wide) }
             }
         }
-        if (!fit.low) Plate159(Icons.Outlined.Delete, stringResource(R.string.d159_twins_back), null, "twins159_note", Modifier.align(Alignment.CenterHorizontally).widthIn(max = 620.dp).fillMaxWidth().padding(horizontal = 16.dp))
+        if (!fit.low || must) Plate159(if (must) Icons.Outlined.Lock else Icons.Outlined.Delete, if (must) one else stringResource(R.string.d159_twins_back), null, "twins159_note", Modifier.align(Alignment.CenterHorizontally).widthIn(max = 620.dp).fillMaxWidth().padding(horizontal = 16.dp))
         Gold159(stringResource(R.string.d159_twins_go, gone.size), "twins159_go", Modifier.align(Alignment.CenterHorizontally).widthIn(max = 620.dp).fillMaxWidth().padding(horizontal = 16.dp, vertical = if (fit.low) 6.dp else 14.dp), gone.isNotEmpty()) { onTrash(gone.toList()) }
     }
 }

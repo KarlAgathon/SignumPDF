@@ -101,7 +101,8 @@ class Update159Test {
     }
     private fun words(tag: String): String { val n = all(tag).first(); return rule.runOnIdle { textOf(n) } }
     private fun state(id: String) = io.github.karlagathon.signumpdf.ui.workspace.WsStateRegistry.find(id)!!
-    private fun show(content: @androidx.compose.runtime.Composable () -> Unit) { ui { (App.activity as androidx.activity.ComponentActivity).setContent { SignumTheme { content() } } }; Thread.sleep(800); rule.waitForIdle() }
+    private var shows = 0
+    private fun show(content: @androidx.compose.runtime.Composable () -> Unit) { val n = ++shows; ui { (App.activity as androidx.activity.ComponentActivity).setContent { SignumTheme { androidx.compose.runtime.key(n) { content() } } } }; Thread.sleep(800); rule.waitForIdle() }
 
     private val letter = "Stadtwerke Musterstadt\nMusterweg 12, 24500 Musterstadt\nTelefon 04321 123456\nservice@example.de\n\nSehr geehrte Damen und Herren,\nbitte zahlen Sie den offenen Betrag bis zum 15.01.2027.\nIBAN DE89 3704 0044 0532 0130 00\n\nDer Mieter zahlt kleine Reparaturen bis zu einem Betrag von 80 Euro im Einzelfall. Die Ruhezeiten von 22 Uhr bis 6 Uhr sind einzuhalten.\nMit freundlichen Gruessen"
     private fun open(name: String, text: String): String {
@@ -127,7 +128,7 @@ class Update159Test {
     }
 
     @Test fun b_magnifier() {
-        val id = open("Lease", "Die Haltung von Kleintieren ist erlaubt. ".repeat(60) + "\n\n" + letter); tap("viewer_restore_controls"); tap("read_lens159"); wait("lens159")
+        val id = open("Lease", "Die Haltung von Kleintieren ist erlaubt. ".repeat(24) + "\n\n" + letter); tap("viewer_restore_controls"); tap("read_lens159"); wait("lens159")
         val v = App.activity!!.window.decorView; val (o, s) = rule.runOnUiThread { state(id).pagePlacement[0]!! }; val b = spots(id).first { it.found.kind == Touch159.Kind.DATE }.boxes.first()
         val at = o + Offset(b.left * s, (b.top + b.bottom) / 2 * s); finger(Offset(v.width * .2f, at.y), at); Thread.sleep(900); shot("410_lens_$name"); whole("lens159_page")
         assertTrue("the lens is as wide as the screen", box("lens159_page").width > v.width * .9f); assertTrue("the finger stays free", box("lens159_page").bottom < at.y)

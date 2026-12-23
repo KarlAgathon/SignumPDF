@@ -103,7 +103,7 @@ internal fun Pages159(count: Int, taken: Set<Int>, enabled: Boolean, thumb: @Com
         }
     }
     val tools = listOf(BarItem157("all", Icons.Outlined.DoneAll, stringResource(R.string.d159_all), run = onAll), BarItem157("none", Icons.Outlined.RemoveDone, stringResource(R.string.d159_none), run = onNone),
-        BarItem157("big", Icons.Outlined.OpenInFull, stringResource(R.string.d159_enlarge), looking) { looking = !looking }, BarItem157("throw", Icons.Outlined.Delete, stringResource(R.string.d159_throw)) { if (taken.size in 1 until count) onThrow() })
+        BarItem157("big", Icons.Outlined.OpenInFull, stringResource(R.string.d159_enlarge), looking) { looking = !looking }) + (if (taken.size in 1 until count) listOf(BarItem157("throw", Icons.Outlined.Delete, stringResource(R.string.d159_throw), run = onThrow)) else emptyList())
     val some = enabled && taken.isNotEmpty()
     val buttons: @Composable (Modifier, Boolean) -> Unit = { m, small ->
         CameraRow153(Round153(Icons.Outlined.Share, stringResource(R.string.d153_share_n, taken.size), "pages159_share", some, onShare), Round153(Icons.Outlined.Save, stringResource(R.string.d153_save_n, taken.size), "pages159_save", some, onSave),

@@ -235,7 +235,7 @@ fun FilesScreen() {
     var twins159 by remember { mutableStateOf<List<List<DevFile>>>(emptyList()) }; var twinsOpen159 by remember { mutableStateOf(false) }
     LaunchedEffect(files) { twins159 = withContext(Dispatchers.IO) { io.github.karlagathon.signumpdf.ui.v159.Twins159.find(files, { it.path }, { it.size }, { it.modified }, { io.github.karlagathon.signumpdf.ui.v159.Twins159.hash(File(it.path)) }) }
         if (twins159.isEmpty()) twinsOpen159 = false }
-    if (twinsOpen159 && twins159.isNotEmpty()) { io.github.karlagathon.signumpdf.ui.v159.Twins159Screen(twins159, { paths -> twinsOpen159 = false; TrashUi.moveToTrash(paths) { reload++ } }) { twinsOpen159 = false }; return }
+    if (twinsOpen159 && twins159.isNotEmpty()) { io.github.karlagathon.signumpdf.ui.v159.Twins159Screen(twins159, { paths -> twinsOpen159 = false; TrashUi.moveToTrash(paths) { reload++ } }) { twinsOpen159 = false } }
     val browse = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { u -> u?.let { App.openDocument(it) { s -> App.go(Screen.Workspace(s.id, WsMode.EDIT)) } } }
 
     var htmlOpen by remember { mutableStateOf<Uri?>(null) }
