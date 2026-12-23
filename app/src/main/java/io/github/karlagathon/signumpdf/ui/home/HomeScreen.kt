@@ -214,7 +214,7 @@ fun HomeScreen() {
         if (isFav(r)) MenuEntry(stringResource(R.string.fav_remove)) { setFav(r, false) } else MenuEntry(stringResource(R.string.fav_add)) { setFav(r, true) },
         MenuEntry(stringResource(R.string.rename)) { renameTarget = r },
         // 1.4.4: only a history row offers "remove from recents" — and it never touches Favourites or the file
-        if (inRecents) MenuEntry(stringResource(R.string.remove_from_recents)) { Prefs.removeRecent(r.uri) } else null,
+        if (inRecents) MenuEntry(stringResource(R.string.remove_from_recents)) { Prefs.forgetRecent159(r.uri) } else null,
     ) + listOfNotNull(
         // 1.3.8: only a real file on the device can go to the trash; documents lent by other apps stay untouched
         if (trashable(r)) MenuEntry(stringResource(R.string.trash_delete_doc)) { trashTarget = r } else null,

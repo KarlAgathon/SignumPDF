@@ -15,7 +15,7 @@ import java.io.File
  */
 object Backup {
     // device-only data is never in a backup: recents, positions, API key, drafts and the app lock (PIN verifier, lock state)
-    private val skip = listOf("recents", "pos_", "perms_asked", "ai_key", "draft_", "app_lock", "lock_", "onboard_", "bk_last_", "bk_reminder_", "continue_hidden152", "lastread_")
+    private val skip = listOf("recents", "pos_", "perms_asked", "ai_key", "draft_", "app_lock", "lock_", "onboard_", "bk_last_", "bk_reminder_", "continue_hidden152", "continue_kept159", "lastread_")
 
     fun create(ctx: Context, password: CharArray): ByteArray {
         val root = JSONObject().put("app", "Signum PDF").put("v", 1).put("time", System.currentTimeMillis())

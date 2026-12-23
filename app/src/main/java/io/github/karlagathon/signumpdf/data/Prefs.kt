@@ -140,6 +140,7 @@ object Prefs {
         penOpacity = sp.getFloat("pen_opacity", 1f)
         hiddenTips = sp.getStringSet("hidden_tips", emptySet())!!.toSet()
         updateCheck = sp.getBoolean("update_check", true)
+        reading159 = loadRecents("continue_kept159")
         continueHidden152 = sp.getStringSet("continue_hidden152", null)?.toSet() ?: emptySet()
         scanPaper = "FIT"
         scanOrientation = "AUTO"
@@ -196,7 +197,7 @@ object Prefs {
     fun setKeepHistory(on: Boolean) {
         keepHistory = on
         sp.edit().putBoolean("history", on).apply()
-        if (!on) { clearRecents(); RecentCopies.clear() }
+        if (!on) { clearRecents(keepReading = false); RecentCopies.clear() }
     }
 
     @Synchronized
@@ -209,6 +210,7 @@ object Prefs {
         )
         recents = (listOf(updated) + recents.filterNot { it in matching }).take(30)
         storeRecents()
+        if (reading159.any { sameRecent(it, doc) }) keepReading159(reading159.filterNot { sameRecent(it, doc) })
         // 1.5.2: a document removed from "Continue reading" comes back there once it is opened again
         if (continueHidden152.isNotEmpty()) hideContinue152(continueHidden152 - doc.uri - matching.map { it.uri }.toSet())
     }
@@ -217,6 +219,15 @@ object Prefs {
     fun removeRecent(uri: String) {
         recents = recents.filterNot { it.uri == uri }
         storeRecents()
+        if (reading159.any { it.uri == uri }) keepReading159(reading159.filterNot { it.uri == uri })
+    }
+
+    /** taken out of "Recent documents" by the user: what is being read stays under "Continue reading" */
+    @Synchronized
+    fun forgetRecent159(uri: String) {
+        val stays = continueReading152().filter { it.uri == uri }
+        removeRecent(uri)
+        if (stays.isNotEmpty()) keepReading159(stays + reading159)
     }
 
     @Synchronized
@@ -654,7 +665,14 @@ object Prefs {
         set(v) { sp.edit().putBoolean("perms_asked", v).apply() }
 
     @Synchronized
-    fun clearRecents() { recents = emptyList(); storeRecents() }
+    fun clearRecents(keepReading: Boolean = true) {
+        keepReading159(if (keepReading) continueReading152() else emptyList())
+        recents = emptyList(); storeRecents()
+    }
+
+    /** 1.5.9 (owner 23.12.2026): being read, but no longer among the recent documents. "Continue reading" has its own button for removing */
+    private var reading159 by mutableStateOf<List<RecentDoc>>(emptyList())
+    private fun keepReading159(list: List<RecentDoc>) { reading159 = list.distinctBy { it.uri }.take(30); sp.edit().putString("continue_kept159", json(reading159)).apply() }
 
     fun readingPosition(key: String): Int = sp.getInt("pos_$key", 0)
     fun setReadingPosition(key: String, v: Int) { sp.edit().putInt("pos_$key", v).apply() }
@@ -670,25 +688,27 @@ object Prefs {
     var continueHidden152 by mutableStateOf<Set<String>>(emptySet()); private set
     @Synchronized
     fun hideContinue152(uris: Set<String>) {
-        continueHidden152 = uris.filter { u -> recents.any { it.uri == u } }.toSet()
+        continueHidden152 = uris.filter { u -> recents.any { it.uri == u } || reading159.any { it.uri == u } }.toSet()
         sp.edit().putStringSet("continue_hidden152", continueHidden152).apply()
     }
-    fun continueReading152(): List<RecentDoc> = recents.filter { pageCount151(it.uri) > 1 && it.uri !in continueHidden152 }
+    fun continueReading152(): List<RecentDoc> = (recents + reading159.filterNot { k -> recents.any { sameRecent(it, k) } }).filter { pageCount151(it.uri) > 1 && it.uri !in continueHidden152 }
 
     /** 1.5.2: the page (1-based) that was being read before the last "Go to page" jump; 0 = none */
     fun lastRead152(uri: String): Int = sp.getInt("lastread_" + uri.hashCode(), 0)
     fun setLastRead152(uri: String, page: Int) { sp.edit().putInt("lastread_" + uri.hashCode(), page).apply() }
 
-    private fun storeRecents() {
+    private fun storeRecents() { sp.edit().putString("recents", json(recents)).apply() }
+
+    private fun json(docs: List<RecentDoc>): String {
         val arr = JSONArray()
-        recents.forEach {
+        docs.forEach {
             arr.put(JSONObject().put("u", it.uri).put("n", it.name).put("s", it.size).put("m", it.mime).put("t", it.lastOpened).put("p", it.path ?: "").put("f", it.favorite))
         }
-        sp.edit().putString("recents", arr.toString()).apply()
+        return arr.toString()
     }
 
-    private fun loadRecents(): List<RecentDoc> = runCatching {
-        val arr = JSONArray(sp.getString("recents", "[]"))
+    private fun loadRecents(key: String = "recents"): List<RecentDoc> = runCatching {
+        val arr = JSONArray(sp.getString(key, "[]"))
         (0 until arr.length()).map {
             val o = arr.getJSONObject(it)
             RecentDoc(o.getString("u"), o.getString("n"), o.optLong("s"), o.optString("m"), o.optLong("t"), o.optString("p").ifEmpty { null }, o.optBoolean("f"))

@@ -182,6 +182,23 @@ class Release111UnitTest {
         assertEquals("second", b.readText())
     }
 
+    /** 1.5.9 (owner 23.12.2026): "Clear" under Recent documents took "Continue reading" away as well */
+    @Test fun clearingRecentsLeavesWhatIsBeingRead() {
+        Prefs.init(ctx); Prefs.setKeepHistory(true)
+        fun doc(n: String, t: Long) = io.github.karlagathon.signumpdf.data.RecentDoc("content://x/$n", "$n.pdf", 1, "application/pdf", t)
+        fun reading() = Prefs.continueReading152().map { it.name }
+        Prefs.clearRecents(keepReading = false)
+        Prefs.addRecent(doc("letter", 1)); Prefs.setPageCount151("content://x/letter", 1)
+        Prefs.addRecent(doc("book", 2)); Prefs.setPageCount151("content://x/book", 92)
+        Prefs.addRecent(doc("guide", 3)); Prefs.setPageCount151("content://x/guide", 12)
+        Prefs.clearRecents(); assertTrue(Prefs.recents.isEmpty()); assertEquals(listOf("guide.pdf", "book.pdf"), reading())
+        Prefs.init(ctx); assertEquals("also after a restart", listOf("guide.pdf", "book.pdf"), reading())
+        Prefs.hideContinue152(setOf("content://x/guide")); assertEquals("its own button still removes", listOf("book.pdf"), reading())
+        Prefs.addRecent(doc("book", 9)); assertEquals("never twice", listOf("book.pdf"), reading()); assertEquals(1, Prefs.recents.size)
+        Prefs.forgetRecent159("content://x/book"); assertTrue(Prefs.recents.isEmpty()); assertEquals(listOf("book.pdf"), reading())
+        Prefs.setKeepHistory(false); assertTrue("no history at all when it is switched off", reading().isEmpty()); Prefs.setKeepHistory(true)
+    }
+
     @Test fun existingInstallKeepsChosenThemeAndSkipsLanguageSetup() {
         ctx.getSharedPreferences("signum", Context.MODE_PRIVATE).edit()
             .putBoolean("toolbar_v112", true).putString("theme", "LIGHT").commit()
