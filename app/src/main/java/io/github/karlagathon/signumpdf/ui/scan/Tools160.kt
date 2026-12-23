@@ -284,7 +284,7 @@ private fun Light160(d: Do160, back: () -> Unit) {
 
 /** a sheet of this shape, drawn like the other gold pictures */
 @Composable
-private fun Sheet160(ratio: Float, inset: Float = 0f) {
+internal fun Sheet160(ratio: Float, inset: Float = 0f) {
     val h = 27.dp
     Box(Modifier.size(h * ratio.coerceAtMost(1.55f), if (ratio > 1.1f) h * .8f else h).border(2.dp, Gold160, RoundedCornerShape(3.dp)), contentAlignment = Alignment.Center) {
         if (inset > 0f) Box(Modifier.fillMaxSize().padding(2.dp + (inset * 14).dp).border(1.dp, Gold160.copy(alpha = .6f), RoundedCornerShape(1.dp)))

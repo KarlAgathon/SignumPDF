@@ -843,6 +843,7 @@ fun ScanScreen() {
     var imageExport by remember { mutableStateOf<Boolean?>(null) }
     /** next update: pages whose best picture is still a bit blurry — the review offers a retake, nothing is blocked */
     var softPages by rememberSaveable { mutableStateOf(setOf<String>()) }
+    LaunchedEffect(Unit) { if (pages.isEmpty()) io.github.karlagathon.signumpdf.data.Prefs.layoutToStart160() }
     // beta.26 (1.12): pages of a continuous scan are finished in the background, one after another
     val backgroundScope = rememberCoroutineScope()
     val backgroundLane = remember { Dispatchers.IO.limitedParallelism(1) }

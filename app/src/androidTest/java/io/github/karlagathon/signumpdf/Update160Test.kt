@@ -117,6 +117,7 @@ class Update160Test {
         ui { App.home(); App.go(Screen.Scan) }; wait("scan_expand_preview"); Thread.sleep(1500); rule.waitForIdle() }
 
 
+    private fun keys() = ui { ctx.getSystemService(android.view.inputmethod.InputMethodManager::class.java).hideSoftInputFromWindow(view().windowToken, 0) }
     private fun ways() = listOf(false, true)
     private fun card(front: Boolean): Bitmap { val b = Bitmap.createBitmap(1600, 1008, Bitmap.Config.ARGB_8888); val c = android.graphics.Canvas(b); val p = android.graphics.Paint(3); c.drawColor(0xFFDCE8EE.toInt()); p.color = 0xFF9AA7B0.toInt(); if (front) c.drawRect(90f, 220f, 480f, 760f, p)
         p.color = 0xFF16202A.toInt(); p.textSize = 84f; c.drawText(if (front) "MUSTERKARTE" else "RUECKSEITE", 560f, 190f, p); p.textSize = 52f; listOf("Name  Mustermann", "Vorname  Erika", "Nummer  0000 0000 00", "Nur ein Muster").forEachIndexed { k, s -> c.drawText(s, 560f, 340f + k * 120f, p) }; return b }
@@ -161,13 +162,13 @@ class Update160Test {
         scan(listOf(1, 2), null); tap("scan_finish"); if (has("where159")) tap("where159_new"); wait("scan_save_sheet"); Thread.sleep(1500); shot("630_save_$name"); whole("scan_ready_save"); assertTrue(!has("scan_fmt_pdf"))
         turn(true); shot("631_save_${name}_land"); whole("scan_ready_save"); tap("scan160_more"); wait("scan_fmt_pdf"); Thread.sleep(1500); shot("632_more_${name}_land"); turn(false); shot("633_more_$name"); assertTrue("remembered", Prefs.saveMore160)
         for (f in listOf("pdf", "jpg", "png", "docx", "pptx")) { wait("scan_fmt_$f"); val b = box("scan_fmt_$f"); assertTrue(b.width > 40) }
-        rule.onNodeWithTag("scan160_name", useUnmergedTree = true).performTextReplacement(stem); rule.waitForIdle(); androidx.test.espresso.Espresso.closeSoftKeyboard(); Thread.sleep(800); tap("scan_ready_save"); wait("saved160", 90_000); Thread.sleep(1500); shot("634_saved_$name")
+        rule.onNodeWithTag("scan160_name", useUnmergedTree = true).performTextReplacement(stem); rule.waitForIdle(); keys(); Thread.sleep(800); tap("scan_ready_save"); wait("saved160", 90_000); Thread.sleep(1500); shot("634_saved_$name")
         val f = File(dir, "$stem.pdf"); assertTrue("really there: $f ${App.saved160?.path}", f.isFile && f.length() > 1000 && App.saved160!!.path == f.absolutePath); assertTrue(words("saved160_path"), "Documents › Signum" in words("saved160_path")); assertEquals(0, ScanSession.load(ctx).size)
         for (t in listOf("saved160_send", "saved160_done", "saved160_open", "saved160_place")) whole(t); turn(true); for (t in listOf("saved160_send", "saved160_done", "saved160_open")) whole(t); shot("635_saved_${name}_land"); turn(false)
         tap("saved160_done"); wait("home_fresh160"); shot("636_home_$name"); assertEquals(f.absolutePath, Prefs.recents.first().path)
         // the same name again is never written over; and every kind of file really arrives
         for ((x, n) in listOf("pdf" to "$stem (2).pdf", "jpg" to "$stem-1.jpg", "docx" to "$stem.docx", "pptx" to "$stem.pptx", "png" to "$stem-2.png")) { scan(listOf(1, 2), null); tap("scan_finish"); if (has("where159")) tap("where159_new"); wait("scan_fmt_$x"); tap("scan_fmt_$x")
-            rule.onNodeWithTag("scan160_name", useUnmergedTree = true).performTextReplacement(stem); rule.waitForIdle(); androidx.test.espresso.Espresso.closeSoftKeyboard(); Thread.sleep(800); if (x == "docx") shot("637_word_$name"); tap("scan_ready_save"); wait("saved160", 120_000); Thread.sleep(700); assertTrue("$n is there: ${dir.list()?.toList()}", File(dir, n).length() > 500); if (x == "jpg") shot("638_saved_jpg_$name")
+            rule.onNodeWithTag("scan160_name", useUnmergedTree = true).performTextReplacement(stem); rule.waitForIdle(); keys(); Thread.sleep(800); if (x == "docx") shot("637_word_$name"); tap("scan_ready_save"); wait("saved160", 120_000); Thread.sleep(700); assertTrue("$n is there: ${dir.list()?.toList()}", File(dir, n).length() > 500); if (x == "jpg") shot("638_saved_jpg_$name")
             if (x == "docx") { tap("saved160_place"); Thread.sleep(3000); shot("639_place_$name") }; ui { App.home() } }
         dir.listFiles().orEmpty().filter { it.name.startsWith(stem) }.forEach { it.delete() }
     }
@@ -194,7 +195,8 @@ class Update160Test {
                 if (p == "card") { tap("way_careful158"); wait("after160_2"); assertTrue(words("after160_text"), "3" in words("after160_text")); runCatching { rule.onNodeWithTag("after160_3", useUnmergedTree = true).performScrollTo() }; tap("after160_3"); assertEquals(5, Prefs.after160("CARD_CAREFUL")); shot("653_five_$e")
                     val a = box("after160_3"); val b = box("after160_0"); finger(Offset(a.center.x, a.top + a.height * .3f), Offset(b.center.x, a.top + a.height * .3f)); assertEquals("drawn to Off", 0, Prefs.after160("CARD_CAREFUL")); tap("after160_4"); assertEquals(-1, Prefs.after160("CARD_CAREFUL")); tap("after160_2"); tap("way_fast158"); assertEquals("fast stays quick", 0, Prefs.after160("CARD_FAST")) }
                 if (p == "book") { tap("book_choice_whole"); assertEquals("whole", Prefs.scanBookChoice); tap("book_choice_both") }
-                if (p == "document") { runCatching { rule.onNodeWithTag("start_filter_document_original", useUnmergedTree = true).performScrollTo() }; tap("start_filter_document_original"); assertEquals("ORIGINAL", Prefs.scanStartFilter("DOCUMENT")) }
+                if (p == "document") { runCatching { rule.onNodeWithTag("start_filter_document_original", useUnmergedTree = true).performScrollTo() }; tap("start_filter_document_original"); assertEquals("ORIGINAL", Prefs.scanStartFilter("DOCUMENT"));
+                    runCatching { rule.onNodeWithTag("start_paper_A4", useUnmergedTree = true).performScrollTo() }; tap("start_paper_A4"); assertEquals("A4", Prefs.scanPaper); runCatching { rule.onNodeWithTag("start_margin_0", useUnmergedTree = true).performScrollTo() }; tap("start_margin_0"); assertEquals(0f, Prefs.scanMargin, .1f); shot("655_paper_$e"); tap("start_margin_24"); ui { Prefs.startPaper160 = "FIT" } }
                 back(); wait("scan_page_card"); if (p == "document") { shot("654_chosen_$e"); ui { Prefs.setScanStartFilter("DOCUMENT", "AUTO") } } } }
         turn(false)
     }

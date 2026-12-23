@@ -177,6 +177,17 @@ object Prefs {
         scanPaper = paper; scanOrientation = orientation; scanMargin = margin; scanRealSize = realSize
         sp.edit().putFloat("scan_margin", margin).apply()
     }
+    /** 1.6.0: paper and margin every new scan of papers begins with (Settings, Scanning, Document); changed on a page they count for that scan only */
+    var startPaper160: String
+        get() = sp.getString("start_paper160", "FIT") ?: "FIT"
+        set(v) { sp.edit().putString("start_paper160", v).apply(); layoutToStart160() }
+    var startMargin160: Float
+        get() = sp.getFloat("start_margin160", scanMargin)
+        set(v) { sp.edit().putFloat("start_margin160", v).apply(); layoutToStart160() }
+    fun layoutToStart160() {
+        if (sp.contains("start_paper160")) { scanPaper = startPaper160; scanRealSize = "FIT" }
+        if (sp.contains("start_margin160")) scanMargin = startMargin160
+    }
 
     // 1.2.3 item 03: Smart Update check at start (default on)
     var updateCheck by mutableStateOf(true); private set

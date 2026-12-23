@@ -34,3 +34,4 @@ Always upright, lying down, tablet, large font, 18 languages. Fast ID card scann
 17:08 / 17:09 (owner): six kinds, all tiles the same size: ID card, Passport, Document, Book, Business card, Whiteboard (mockup 1b). The old page "Starting filter" with rows that open goes away.
 Book gets pictures for "2 pages / 1 picture / Ask me" (mockup 4), then preview and filter. Every kind has the same order: its own things, preview, starting filter. Passport has its own settings.
 17:11 (owner): on the first page every tile tells what is chosen (way / preview / pages, and the filter with its small picture; mockup 1c). The main scanner is a drop-down at the top (SIGNUM / Google, mockup 1d); Google stays.
+17:31 (owner asked what opens for Document; mockup 3b): preview, starting filter, paper size, margin; both count for every new scan.

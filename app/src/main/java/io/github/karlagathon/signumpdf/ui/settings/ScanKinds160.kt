@@ -26,6 +26,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
+import androidx.compose.material.icons.outlined.AutoAwesome
 import androidx.compose.material.icons.outlined.Bolt
 import androidx.compose.material.icons.outlined.CenterFocusStrong
 import androidx.compose.material.icons.outlined.CenterFocusWeak
@@ -212,8 +213,8 @@ internal fun KindPage160(kind: ScanKind) {
         Box(Modifier.padding(top = 14.dp)) { Line160s(Icons.Outlined.TipsAndUpdates, stringResource(R.string.d160_guide), stringResource(R.string.d158_guide_sub), "scan_guide158", onClick = { on = !on; if (pass) Prefs.guidePass160 = on else Prefs.scanGuide150 = on }) { Switch160(on) } } } }
     if (fit157().lying) Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
         if (kind.idDocument || kind == ScanKind.BOOK) { Column(Modifier.weight(1f)) { own(); guide() }; Column(Modifier.weight(1f)) { after(); look() } }
-        else { Column(Modifier.weight(1f)) { after() }; Column(Modifier.weight(1f)) { look() } }
-    } else Column(Modifier.fillMaxWidth().padding(vertical = 8.dp)) { own(); if (kind.idDocument || kind == ScanKind.BOOK) Box(Modifier.height(14.dp)); after(); look(); guide() }
+        else { Column(Modifier.weight(1f)) { after() }; Column(Modifier.weight(1f)) { look(); if (kind == ScanKind.DOCUMENT) Paper160() } }
+    } else Column(Modifier.fillMaxWidth().padding(vertical = 8.dp)) { own(); if (kind.idDocument || kind == ScanKind.BOOK) Box(Modifier.height(14.dp)); after(); look(); if (kind == ScanKind.DOCUMENT) Paper160(); guide() }
 }
 
 @Composable
@@ -281,6 +282,26 @@ private fun Looks160(kind: ScanKind) {
                 AdaptiveLabel(stringResource(scanFilterLabels[f] ?: R.string.scan_filter_auto), if (on) c.homeIcon else c.text2, Modifier.fillMaxWidth().padding(top = 5.dp, start = 1.dp, end = 1.dp), maxSp = 14f, minSp = 9f)
             } }
     }
+}
+
+/** the paper of the PDF and the white margin round the page (owner 23.12.2026, mockup 3b): every new scan begins with them */
+@Composable
+private fun Paper160() {
+    val c = LocalSignum.current
+    var paper by remember { mutableStateOf(Prefs.startPaper160) }; var margin by remember { mutableStateOf(Prefs.startMargin160) }
+    @Composable fun one(on: Boolean, label: String, tag: String, m: Modifier, pick: () -> Unit, draw: @Composable () -> Unit) = Column(m.clip(RoundedCornerShape(16.dp)).clickable(role = Role.RadioButton, onClick = pick).semantics { selected = on }.padding(vertical = 3.dp).testTag(tag), horizontalAlignment = Alignment.CenterHorizontally) {
+        Box(Modifier.fillMaxWidth().height(60.dp).pick160(on, 15.dp), contentAlignment = Alignment.Center) { draw() }
+        AdaptiveLabel(label, if (on) c.homeIcon else c.text2, Modifier.fillMaxWidth().padding(top = 5.dp), maxSp = 14.5f, minSp = 9f, lines = 1) }
+    Head160s(stringResource(R.string.scan_layout_paper))
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(7.dp)) {
+        listOf(Triple("FIT", stringResource(R.string.d160_auto), 0f), Triple("A4", "A4", .71f), Triple("A5", "A5", .62f), Triple("LETTER", stringResource(R.string.scan_paper_letter), .78f), Triple("LEGAL", stringResource(R.string.scan_paper_legal), .6f)).forEach { (k, l, r) ->
+            one(paper == k, l, "start_paper_$k", Modifier.weight(1f), { paper = k; Prefs.startPaper160 = k }) { if (r == 0f) Icon(Icons.Outlined.AutoAwesome, null, tint = c.homeIcon, modifier = Modifier.size(27.dp)) else io.github.karlagathon.signumpdf.ui.scan.Sheet160(r) } } }
+    Head160s(stringResource(R.string.scan_layout_margin))
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(7.dp)) {
+        listOf(Triple(0f, R.string.scan_margin_none, 0f), Triple(12f, R.string.scan_margin_small, 3f), Triple(24f, R.string.scan_margin_normal, 6f), Triple(48f, R.string.scan_margin_large, 9.5f)).forEach { (m, l, i) ->
+            one(margin == m, stringResource(l), "start_margin_${m.toInt()}", Modifier.weight(1f), { margin = m; Prefs.startMargin160 = m }) {
+                Canvas(Modifier.size(30.dp, 41.dp)) { drawRoundRect(Color.White, cornerRadius = CornerRadius(3.dp.toPx())); if (!c.dark) drawRoundRect(Color(0xFFB8B1A2), cornerRadius = CornerRadius(3.dp.toPx()), style = Stroke(1.dp.toPx()))
+                    val e = i.dp.toPx(); var y = e + 1.5.dp.toPx(); while (y < size.height - e) { drawLine(Color(0xFF8A857A), Offset(e, y), Offset(size.width - e, y), 2.4.dp.toPx()); y += 5.5.dp.toPx() } } } } }
 }
 
 @Composable
