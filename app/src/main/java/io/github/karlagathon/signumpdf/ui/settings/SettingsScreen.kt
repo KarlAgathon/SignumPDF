@@ -204,6 +204,8 @@ fun SettingsScreen() {
             Text(stringResource(R.string.text_size_title), color = LocalSignum.current.text, style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(top = 12.dp))
             Segmented(listOf(R.string.ts_small, R.string.ts_normal, R.string.ts_large, R.string.ts_largest), Prefs.textSize, "text_size") { Prefs.putTextSize(it) }
             // next update: one switch for older users — larger text and buttons, stronger contrast
+            // 1.5.9
+            SwitchRow(stringResource(R.string.d159_touch), stringResource(R.string.d159_touch_sub), Prefs.touch159) { Prefs.touch159 = it }
             SwitchRow(stringResource(R.string.easy_view), stringResource(R.string.easy_view_sub), Prefs.easyView) { Prefs.putEasyView(it) }
 
             // 1.2.3 item 06: optional help tips that were hidden with "Don't show again" come back here

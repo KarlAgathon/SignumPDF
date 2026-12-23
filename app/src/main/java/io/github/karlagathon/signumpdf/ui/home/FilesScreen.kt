@@ -96,6 +96,8 @@ import io.github.karlagathon.signumpdf.ui.components.SignumDialog
 import androidx.compose.material.icons.outlined.AutoAwesomeMotion
 import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material.icons.outlined.Close
+import androidx.compose.material.icons.outlined.ContentCopy
+import androidx.compose.material.icons.outlined.ChevronRight
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.DriveFileMove
 import androidx.compose.material.icons.outlined.Share
@@ -229,6 +231,11 @@ fun FilesScreen() {
         }
         flagTick++
     }
+    // 1.5.9: the same document more than once (compared byte by byte, in the background)
+    var twins159 by remember { mutableStateOf<List<List<DevFile>>>(emptyList()) }; var twinsOpen159 by remember { mutableStateOf(false) }
+    LaunchedEffect(files) { twins159 = withContext(Dispatchers.IO) { io.github.karlagathon.signumpdf.ui.v159.Twins159.find(files, { it.path }, { it.size }, { it.modified }, { io.github.karlagathon.signumpdf.ui.v159.Twins159.hash(File(it.path)) }) }
+        if (twins159.isEmpty()) twinsOpen159 = false }
+    if (twinsOpen159 && twins159.isNotEmpty()) { io.github.karlagathon.signumpdf.ui.v159.Twins159Screen(twins159, { paths -> twinsOpen159 = false; TrashUi.moveToTrash(paths) { reload++ } }) { twinsOpen159 = false }; return }
     val browse = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { u -> u?.let { App.openDocument(it) { s -> App.go(Screen.Workspace(s.id, WsMode.EDIT)) } } }
 
     var htmlOpen by remember { mutableStateOf<Uri?>(null) }
@@ -384,6 +391,10 @@ fun FilesScreen() {
         }
         if (shown.isEmpty() && (tab != FilesTab.FOLDERS || folder != null)) Text(stringResource(if (filter.special.isNotEmpty() && files.any { PdfFlagCache.peek(it) == null }) R.string.fs_checking else R.string.files_empty), color = c.muted, modifier = Modifier.padding(Dims.margin))
         LazyColumn(Modifier.weight(1f).nestedScroll(scrolling).testTag("files_list158"), state = listState) {
+            if (tab == FilesTab.DEVICE && folder == null && query.isBlank() && !selecting && twins159.isNotEmpty()) item(key = "twins159") {
+                io.github.karlagathon.signumpdf.ui.v159.Plate159(Icons.Outlined.ContentCopy, stringResource(R.string.d159_twins_n, twins159.sumOf { it.size - 1 }), stringResource(R.string.d159_twins_size, FileIO.human(twins159.sumOf { g -> g.drop(1).sumOf { it.size } })), "files_twins159",
+                    Modifier.fillMaxWidth().padding(horizontal = Dims.margin - 6.dp, vertical = 4.dp), onClick = { twinsOpen159 = true }) { Icon(Icons.Outlined.ChevronRight, null, tint = io.github.karlagathon.signumpdf.ui.theme.Champagne.Soft) }
+            }
             if (folder == null && tab == FilesTab.FOLDERS) {
                 items(folders.filter { it.contains(query, true) }, key = { "folder_" + it }) { name ->
                     CategoryRow(Icons.Outlined.FolderOpen, name, modifier = Modifier.padding(horizontal = Dims.margin, vertical = 3.dp)) { folder = name }

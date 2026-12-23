@@ -143,4 +143,22 @@ class Release159Test {
         val (text, from, to) = m.sentence(sc, i); assertEquals("Die Kündigung gilt ab dem 3. Januar 2027.", text); assertEquals("gilt", text.substring(from, to))
         assertEquals("Überschrift", m.sentence(sc, chars.size - 2).first)
     }
+
+    @Test fun pagesLeftOut() {
+        val l = io.github.karlagathon.signumpdf.ui.v159.Left159; val f = listOf("a", "b", "a", "c")
+        assertEquals(listOf("a#0", "b#0", "a#1", "c#0"), l.keys(f)); assertEquals(setOf(0, 1, 2, 3), l.taken(f, emptySet()))
+        assertEquals("only the second copy is left out", setOf(0, 1, 3), l.taken(f, setOf("a#1"))); assertEquals("order does not matter", setOf(0, 2, 3), l.taken(listOf("c", "b", "a", "a"), setOf("b#0")))
+    }
+
+    @Test fun sameDocuments() {
+        class F(val p: String, val s: Long, val t: Long, val h: String?)
+        val all = listOf(F("/a/new.pdf", 10, 5, "x"), F("/a/old.pdf", 10, 1, "x"), F("/a/other.pdf", 10, 2, "y"), F("/a/alone.pdf", 7, 2, "x"), F("/a/unread.pdf", 10, 0, null), F("/a/old.pdf", 10, 1, "x"), F("/b/1", 0, 0, "z"), F("/b/2", 0, 0, "z"))
+        val asked = ArrayList<String>(); val g = io.github.karlagathon.signumpdf.ui.v159.Twins159.find(all, { it.p }, { it.s }, { it.t }, { asked += it.p; it.h })
+        assertEquals(listOf(listOf("/a/old.pdf", "/a/new.pdf")), g.map { l -> l.map { it.p } }); assertTrue("a file of another size is never read", "/a/alone.pdf" !in asked)
+    }
+
+    @Test fun proposedPassword() {
+        val p = io.github.karlagathon.signumpdf.ui.v159.Pass159; val many = (1..400).map { p.new() }
+        assertTrue(many.all { Regex("[A-Z][a-z]{3}-[A-Z][a-z]{3}-[A-Z][a-z]{3}-[1-9][0-9]{2}").matches(it) }); assertEquals(400, many.toSet().size)
+    }
 }

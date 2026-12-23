@@ -80,6 +80,7 @@ private suspend fun pickedOf(u: Uri): Picked {
 
 @Composable
 fun ToolScreen(kind: ToolKind) {
+    if (kind == ToolKind.COMPARE) { io.github.karlagathon.signumpdf.ui.v159.CompareScreen159(); return }
     val c = LocalSignum.current
     val title = when (kind) {
         ToolKind.MERGE -> R.string.merge; ToolKind.COMPARE -> R.string.compare; ToolKind.PROTECT -> R.string.t_protect
@@ -95,7 +96,6 @@ fun ToolScreen(kind: ToolKind) {
     var allowPrint by remember { mutableStateOf(true) }
     var allowCopy by remember { mutableStateOf(true) }
     var allowModify by remember { mutableStateOf(false) }
-    var diff by remember { mutableStateOf<List<DiffLine>?>(null) }
     var result by remember { mutableStateOf<String?>(null) }
     var pendingOut by remember { mutableStateOf<File?>(null) }
 
@@ -126,13 +126,13 @@ fun ToolScreen(kind: ToolKind) {
             result = App.str(R.string.split_done, ok, groups.size)
         }
     }
-    val multi = kind == ToolKind.MERGE || kind == ToolKind.COMPARE
+    val multi = kind == ToolKind.MERGE
     val pickMany = rememberLauncherForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { list ->
         App.launchBusy(App.str(R.string.loading)) { list.forEach { files += pickedOf(it) } }
     }
     val pickOne = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { u ->
         u ?: return@rememberLauncherForActivityResult
-        App.launchBusy(App.str(R.string.loading)) { val p = pickedOf(u); if (!multi) files.clear(); files += p; diff = null; result = null }
+        App.launchBusy(App.str(R.string.loading)) { val p = pickedOf(u); if (!multi) files.clear(); files += p; result = null }
     }
 
     ScreenColumn {
@@ -141,13 +141,6 @@ fun ToolScreen(kind: ToolKind) {
             Spacer(Modifier.height(10.dp))
             when (kind) {
                 ToolKind.MERGE -> SButton(stringResource(R.string.add_pdfs), { pickMany.launch(arrayOf("application/pdf")) }, Modifier.fillMaxWidth())
-                // 1.4.0 item 23: two numbered steps, each picks one PDF; the gold button compares
-                ToolKind.COMPARE -> {
-                    io.github.karlagathon.signumpdf.ui.components.V2Header(androidx.compose.material.icons.Icons.Outlined.Compare, stringResource(R.string.compare), stringResource(R.string.compare_hint), io.github.karlagathon.signumpdf.ui.components.V2.Blue)
-                    io.github.karlagathon.signumpdf.ui.components.V2Step(if (files.isEmpty()) 1 else 2, stringResource(if (files.isEmpty()) R.string.pick_first else R.string.pick_second), "${files.size} / 2")
-                    if (files.size < 2) SButton(stringResource(if (files.isEmpty()) R.string.pick_first else R.string.pick_second), { pickOne.launch(arrayOf("application/pdf")) },
-                        Modifier.fillMaxWidth(), icon = androidx.compose.material.icons.Icons.Outlined.Add)
-                }
                 else -> if (files.isEmpty()) SButton(stringResource(R.string.choose_pdf), { pickOne.launch(arrayOf("application/pdf")) }, Modifier.fillMaxWidth(), primary = true)
             }
             // beta.18: picked files as cards — red PDF tile, name, pages, move up / down, red remove
@@ -178,7 +171,7 @@ fun ToolScreen(kind: ToolKind) {
                             val t = files[i + 1]; files[i + 1] = p; files[i] = t }
                     }
                     small(androidx.compose.material.icons.Icons.Outlined.Close, stringResource(R.string.remove), true,
-                        androidx.compose.ui.graphics.Color(0xFFFF6B6B)) { files.removeAt(i); diff = null }
+                        androidx.compose.ui.graphics.Color(0xFFFF6B6B)) { files.removeAt(i) }
                 }
             }
             if (kind == ToolKind.MERGE && files.size >= 2) Text(stringResource(R.string.info_pages, files.sumOf { it.pages }),
@@ -253,93 +246,15 @@ fun ToolScreen(kind: ToolKind) {
                         }
                     }, Modifier.fillMaxWidth())
                 }
-                ToolKind.COMPARE -> if (files.size == 2) {
-                    io.github.karlagathon.signumpdf.ui.components.V2Go(stringResource(R.string.compare), androidx.compose.material.icons.Icons.Outlined.Compare) {
-                        if (files.any { it.encrypted }) { App.toast(App.str(R.string.unlock_first)); return@V2Go }
-                        val a = files[0].file; val b = files[1].file
-                        App.launchBusy(App.str(R.string.comparing)) {
-                            diff = withContext(Dispatchers.IO) { PdfTools.compare(PdfTools.pageTexts(a), PdfTools.pageTexts(b)) }
-                        }
-                    }
-                }
+                ToolKind.COMPARE -> Unit
             }
             result?.let { Spacer(Modifier.height(10.dp)); Text(it, color = c.text) }
-            if (kind == ToolKind.COMPARE && files.size == 2 && diff != null && files.none { it.encrypted }) {
-                SectionTitle(stringResource(R.string.compare_visual))
-                VisualCompare(files[0].file, files[1].file)
-            }
-            diff?.let { d ->
-                SectionTitle(stringResource(R.string.compare_result, d.count { it.kind == '+' }, d.count { it.kind == '-' }))
-                Row(Modifier.fillMaxWidth().padding(bottom = 6.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    io.github.karlagathon.signumpdf.ui.components.V2Tile("+ " + d.count { it.kind == '+' }, null, false, Modifier.weight(1f), tint = io.github.karlagathon.signumpdf.ui.components.V2.Green) {}
-                    io.github.karlagathon.signumpdf.ui.components.V2Tile("− " + d.count { it.kind == '-' }, null, false, Modifier.weight(1f), tint = io.github.karlagathon.signumpdf.ui.components.V2.Red) {}
-                }
-                if (d.isEmpty()) Text(stringResource(R.string.compare_same_text), color = c.text2)
-                d.groupBy { it.page }.forEach { (page, lines) ->
-                    Text(stringResource(R.string.page_n, page + 1), color = c.text2, modifier = Modifier.padding(top = 10.dp))
-                    lines.take(300).forEach { l ->
-                        Text(
-                            (when (l.kind) { '+' -> "+ "; '-' -> "− "; else -> "? " }) + l.text,
-                            color = when (l.kind) { '-' -> c.error; '?' -> c.muted; else -> c.text },
-                            style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(vertical = 2.dp),
-                        )
-                    }
-                }
-            }
             Spacer(Modifier.height(24.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {}
         }
     }
 }
 
-
-/** Side-by-side page comparison; differences are marked red on the second document. */
-@Composable
-private fun VisualCompare(a: File, b: File) {
-    val c = LocalSignum.current
-    var page by remember { mutableStateOf(0) }
-    val pagesA = remember(a) { runCatching { PdfEngine.withDoc(a) { it.numberOfPages } }.getOrDefault(0) }
-    val pagesB = remember(b) { runCatching { PdfEngine.withDoc(b) { it.numberOfPages } }.getOrDefault(0) }
-    val n = maxOf(pagesA, pagesB)
-    var imgs by remember { mutableStateOf<Triple<android.graphics.Bitmap?, android.graphics.Bitmap?, Int>?>(null) }
-    LaunchedEffect(a, b, page) {
-        imgs = withContext(Dispatchers.IO) {
-            val w = 700
-            fun rend(f: File, p: Int, h: Int): android.graphics.Bitmap? = if (p >= runCatching { PdfEngine.withDoc(f) { it.numberOfPages } }.getOrDefault(0)) null
-                else io.github.karlagathon.signumpdf.pdf.PageRenderer(f).use { it.renderBlocking(p, w, h, print = true) }
-            val g = runCatching { PdfEngine.geoms(if (page < pagesA) a else b)[page] }.getOrNull() ?: return@withContext null
-            val h = (w * g.height / g.width).toInt()
-            val ba = rend(a, page, h); val bb = rend(b, page, h)
-            var changed = 0
-            val marked = bb?.copy(android.graphics.Bitmap.Config.ARGB_8888, true)
-            if (ba != null && marked != null) {
-                val pa = IntArray(w * h); val pb = IntArray(w * h)
-                ba.getPixels(pa, 0, w, 0, 0, w, h); marked.getPixels(pb, 0, w, 0, 0, w, h)
-                for (i in pa.indices) {
-                    fun lum(p: Int) = ((p shr 16 and 255) * 3 + (p shr 8 and 255) * 6 + (p and 255)) / 10
-                    if (kotlin.math.abs(lum(pa[i]) - lum(pb[i])) > 48) { pb[i] = (0xFFE53935).toInt(); changed++ }
-                }
-                marked.setPixels(pb, 0, w, 0, 0, w, h)
-            }
-            Triple(ba, marked, changed)
-        }
-    }
-    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        SButton("‹", { if (page > 0) page-- }, enabled = page > 0, outlined = false)
-        Text(stringResource(R.string.page_n, page + 1) + " / $n", color = c.text, modifier = Modifier.weight(1f))
-        SButton("›", { if (page < n - 1) page++ }, enabled = page < n - 1, outlined = false)
-    }
-    val t = imgs
-    if (t == null) Text(stringResource(R.string.loading), color = c.text2) else {
-        Text(if (t.third == 0) stringResource(R.string.compare_page_same) else stringResource(R.string.compare_page_diff), color = if (t.third == 0) c.text2 else c.error, style = MaterialTheme.typography.bodySmall)
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            listOf(t.first, t.second).forEach { bmp ->
-                if (bmp != null) androidx.compose.foundation.Image(bmp.asImageBitmap(), null, Modifier.weight(1f).aspectRatio(bmp.width.toFloat() / bmp.height))
-                else Box(Modifier.weight(1f).aspectRatio(0.7f), contentAlignment = Alignment.Center) { Text("—", color = c.muted) }
-            }
-        }
-    }
-}
 
 @Composable
 internal fun TargetSizeControl(name: String, currentBytes: Long,

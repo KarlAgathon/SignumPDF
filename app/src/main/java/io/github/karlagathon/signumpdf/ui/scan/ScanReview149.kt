@@ -129,7 +129,11 @@ internal val SCAN_TOOLS149 = listOf("filter", "crop", "rotate", "retake", "forma
 @Composable
 internal fun ScanThumbs149(count: Int, selected: Int, enabled: Boolean, thumb: @Composable (Int) -> android.graphics.Bitmap?,
                            warn: (Int) -> Boolean, onSelect: (Int) -> Unit, onWarn: (Int) -> Unit, onMove: (Int, Int) -> Unit,
-                           onDuplicate: (Int) -> Unit, onRotate: (Int) -> Unit, onRemove: (Int) -> Unit) {
+                           onDuplicate: (Int) -> Unit, onRotate: (Int) -> Unit, onRemove: (Int) -> Unit,
+                           gap: io.github.karlagathon.signumpdf.scan.PageGap159.Gap? = null, onTake: (Int) -> Unit = {}) {
+    // 1.5.9: a missing page has its own dashed place between the others (negative = its number)
+    val cells = remember(count, gap) { val by = gap?.missing.orEmpty().groupBy { io.github.karlagathon.signumpdf.scan.PageGap159.place(gap!!.seen, it) }
+        (0..count).flatMap { k -> by[k].orEmpty().map { -it } + (if (k < count) listOf(k) else emptyList()) } }
     val c = LocalSignum.current
     val density = LocalDensity.current
     BoxWithConstraints(Modifier.fillMaxWidth().padding(vertical = 6.dp)) {
@@ -141,7 +145,9 @@ internal fun ScanThumbs149(count: Int, selected: Int, enabled: Boolean, thumb: @
         val move by rememberUpdatedState(onMove)
         LazyRow(Modifier.fillMaxWidth().testTag("scan149_thumbs"), horizontalArrangement = Arrangement.spacedBy(8.dp),
             contentPadding = PaddingValues(horizontal = 12.dp)) {
-            items(count) { i ->
+            items(cells.size) { cell ->
+                val i = cells[cell]
+                if (i < 0) { io.github.karlagathon.signumpdf.ui.v159.Gap159(-i, enabled, Modifier.width(w)) { onTake(-i) }; return@items }
                 val on = i == selected
                 val up = i == lifted
                 Box(Modifier.width(w)
@@ -150,13 +156,13 @@ internal fun ScanThumbs149(count: Int, selected: Int, enabled: Boolean, thumb: @
                         .clip(RoundedCornerShape(10.dp)).background(Color.White)
                         .border(if (on || up) 3.dp else 1.dp, if (on || up) Gold149 else c.text.copy(alpha = .18f), RoundedCornerShape(10.dp))
                         .clickable(enabled = enabled, role = Role.Button) { onSelect(i) }
-                        .pointerInput(i, count, enabled) {
+                        .pointerInput(i, cells, enabled) {
                             if (!enabled) return@pointerInput
                             detectDragGesturesAfterLongPress(
                                 onDragStart = { lifted = i; dx = 0f },
                                 onDragEnd = {
                                     val from = lifted
-                                    val to = DragOrder149.target(from, dx, stepPx, count)
+                                    val to = cells.take(DragOrder149.target(cells.indexOf(from), dx, stepPx, cells.size) + (if (dx > 0) 1 else 0)).count { it >= 0 }.let { if (dx > 0) it - 1 else it }.coerceIn(0, count - 1)
                                     val moved = kotlin.math.abs(dx) > stepPx * .35f
                                     lifted = -1; dx = 0f
                                     if (from >= 0) { if (moved && to != from) move(from, to) else menuFor = from }
@@ -268,11 +274,11 @@ internal fun ScanOptionRow149(options: List<ScanTool149>, visible: Int = 5) = Sc
 
 /** 1.5.3 (mockup "Stil kamere"): Share · big gold Save · Continue, like the camera's bottom row */
 @Composable
-internal fun ScanBottom149(enabled: Boolean, onShare: () -> Unit, onSave: () -> Unit, onContinue: () -> Unit) {
+internal fun ScanBottom149(enabled: Boolean, onShare: () -> Unit, onSave: () -> Unit, onContinue: () -> Unit, taken: Int = 0, take: Int? = null) {
     io.github.karlagathon.signumpdf.ui.components.CameraRow153(
-        io.github.karlagathon.signumpdf.ui.components.Round153(Icons.Outlined.Share, stringResource(R.string.share), "scan_review_share", enabled, onShare),
-        io.github.karlagathon.signumpdf.ui.components.Round153(Icons.Outlined.Save, stringResource(R.string.save), "scan_finish", enabled, onSave),
-        io.github.karlagathon.signumpdf.ui.components.Round153(Icons.Outlined.AddAPhoto, stringResource(R.string.d149_continue), "scan_continue", enabled, onContinue))
+        io.github.karlagathon.signumpdf.ui.components.Round153(Icons.Outlined.Share, if (taken > 0) stringResource(R.string.d153_share_n, taken) else stringResource(R.string.share), "scan_review_share", enabled, onShare),
+        io.github.karlagathon.signumpdf.ui.components.Round153(Icons.Outlined.Save, if (taken > 0) stringResource(R.string.d153_save_n, taken) else stringResource(R.string.save), "scan_finish", enabled, onSave),
+        io.github.karlagathon.signumpdf.ui.components.Round153(Icons.Outlined.AddAPhoto, if (take != null) stringResource(R.string.d159_take_n, take) else stringResource(R.string.d149_continue), "scan_continue", enabled, onContinue))
 }
 
 // ------------------------------------------------------------------------------------------------ dialogs
@@ -592,21 +598,5 @@ internal fun CutNote153(onGone: () -> Unit) {
     Row(Modifier.fillMaxWidth().padding(vertical = 6.dp).testTag("scan_cut153"), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
         Icon(Icons.Outlined.CheckCircle, null, tint = c.homeIcon, modifier = Modifier.size(22.dp))
         Text(stringResource(R.string.d153_cut_out), color = c.text, fontSize = 16.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(start = 8.dp))
-    }
-}
-
-/** several pages: all of them, or only the ones that are ticked */
-@Composable
-internal fun AllOrPicked153(share: Boolean, count: Int, onAll: () -> Unit, onPick: () -> Unit, onClose: () -> Unit) {
-    val c = LocalSignum.current
-    Dialog(onClose, DialogProperties(usePlatformDefaultWidth = false)) {
-        Column(Modifier.fillMaxWidth(.94f).widthIn(max = 520.dp).clip(RoundedCornerShape(24.dp)).background(c.surface).padding(16.dp).testTag("scan_which153")) {
-            Text(stringResource(if (share) R.string.share else R.string.save), color = c.text, fontSize = 22.sp, fontWeight = FontWeight.Bold)
-            Text(stringResource(R.string.d149_pick_pages), color = c.text2, fontSize = 16.sp, modifier = Modifier.padding(bottom = 12.dp))
-            io.github.karlagathon.signumpdf.ui.components.CameraRow153(
-                io.github.karlagathon.signumpdf.ui.components.Round153(Icons.Outlined.Close, stringResource(R.string.cancel), "scan_which_cancel153", run = onClose),
-                io.github.karlagathon.signumpdf.ui.components.Round153(if (share) Icons.Outlined.Share else Icons.Outlined.Save, stringResource(R.string.d149_scope_all, count), "scan_which_all153", run = onAll),
-                io.github.karlagathon.signumpdf.ui.components.Round153(Icons.Outlined.CheckBox, stringResource(R.string.d149_scope_picked), "scan_which_pick153", run = onPick))
-        }
     }
 }
