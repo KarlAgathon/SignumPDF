@@ -214,7 +214,9 @@ class InteractionTest {
         rule.waitForIdle(); rule.mainClock.advanceTimeBy(800); Thread.sleep(800); rule.waitForIdle()
         val k = scale()
         assertTrue("zoomed ($k0 -> $k)", k > k0 * 1.5f)
-        longPressDrag(Offset(90f * k, lineY(0) * k), Offset(200f * k, lineY(0) * k))
+        // the test counts from the visible corner of the page, and the page now begins outside the screen
+        val out = page().fetchSemanticsNode().let { it.positionInRoot - it.boundsInRoot.topLeft }
+        longPressDrag(Offset(90f * k, lineY(0) * k) + out, Offset(200f * k, lineY(0) * k) + out)
         waitMenu()
         rule.onNodeWithText("Copy").performClick()
         val clip = ctx.getSystemService(ClipboardManager::class.java).primaryClip?.getItemAt(0)?.text?.toString() ?: ""

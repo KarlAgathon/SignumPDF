@@ -67,6 +67,9 @@ internal object LensMath159 {
         return if (above >= 0f) above else (finger + gap).coerceAtMost((area - lens).coerceAtLeast(0f))
     }
 
+    /** the height a card may have so that it fits above the finger or below it */
+    fun most(finger: Float, area: Float, gap: Float, wish: Float): Float = minOf(wish, maxOf(finger - gap, area - finger - gap)).coerceAtLeast(1f)
+
     /** the nearest character to a point of the page, also between the lines */
     fun near(sc: PageScan, x: Float, y: Float): Int? {
         var best = -1; var far = Float.MAX_VALUE
@@ -214,9 +217,11 @@ internal fun BoxScope.Lens159(st: WsState, list: LazyListState, origin: Offset, 
         val lens = Modifier.offset { IntOffset(with(density) { 6.dp.roundToPx() }, LensMath159.top(at.y, own.toFloat(), h - if (fit.low) 0f else with(density) { 100.dp.toPx() }, gap).roundToInt()) }
             .width(with(density) { w.toDp() } - 12.dp).onSizeChanged { own = it.height }.shadow(18.dp, shape).clip(shape).background(colours.first).border(3.dp, Champagne.Soft, shape)
         val size = LensMath159.ZOOM[step]
-        if (words && said != null) Box(lens.heightIn(max = with(density) { (h * .5f).toDp() })
+        // the card never lies over the finger: it is as high as the room above it or below it, whichever is larger
+        val most = LensMath159.most(at.y, h - if (fit.low) 0f else with(density) { 100.dp.toPx() }, gap, h * .5f)
+        if (words && said != null) Box(lens.heightIn(max = with(density) { most.toDp() })
             // only a sentence that is too long takes the finger; else the page under the card can be touched as well
-            .then(if (own >= h * .5f - 3f) Modifier.verticalScroll(rememberScrollState()) else Modifier).padding(horizontal = 18.dp, vertical = 15.dp).testTag("lens159_words")) {
+            .then(if (own >= most - 3f) Modifier.verticalScroll(rememberScrollState()) else Modifier).padding(horizontal = 18.dp, vertical = 15.dp).testTag("lens159_words")) {
             // letters by themselves, so this grows less steeply than the picture
             val sp = (17f + 5f * step).sp
             Text(buildAnnotatedString {

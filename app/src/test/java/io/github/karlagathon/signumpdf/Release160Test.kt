@@ -59,6 +59,14 @@ class Release160Test {
         assertEquals("Off is always there", 0, AFTER160.first())
     }
 
+    @Test fun theCardOfTheMagnifierNeverCoversTheFinger() {
+        val lens = io.github.karlagathon.signumpdf.ui.v159.LensMath159
+        for (area in listOf(700f, 1100f, 2100f)) for (y in listOf(0f, .1f, .3f, .5f, .7f, 1f).map { it * area }) {
+            val high = lens.most(y, area, 100f, area * .5f); val top = lens.top(y, high, area, 100f)
+            assertTrue("$area $y: $top + $high", top + high <= y - 99f || top >= y + 99f || high <= 1f)
+        }
+    }
+
     @Test fun version() {
         val g = listOf(java.io.File("build.gradle.kts"), java.io.File("app/build.gradle.kts")).first { it.exists() && it.readText().contains("versionCode") }.readText()
         assertTrue(g.contains("versionCode = 147")); assertTrue(g.contains("versionName = \"1.6.0\""))

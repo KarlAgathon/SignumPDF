@@ -269,7 +269,7 @@ class Update160Test {
 
     /** the magnifier stays on: a held word is chosen, afterwards it is there again; two fingers move the page */
     @Test fun l_magnifierChooses() {
-        val f = File(folder, "Under the lens.pdf"); PdfTools.textToPdf((1..160).joinToString("\n") { "Line $it of a made-up paper with some words" }, f, 13f); var id = ""
+        val f = File(folder, "Under the lens.pdf"); PdfTools.textToPdf((1..160).joinToString("\n") { "Line $it of a made-up paper with some words." }, f, 13f); var id = ""
         ui { App.home(); App.openDocument(android.net.Uri.fromFile(f)) { s -> id = s.id; App.go(Screen.Workspace(s.id, WsMode.VIEW)) } }; rule.waitUntil(30_000) { id.isNotEmpty() && App.top is Screen.Workspace }; Thread.sleep(2500); rule.waitForIdle()
         val st = io.github.karlagathon.signumpdf.ui.workspace.WsStateRegistry.find(id)!!
         for (sentence in listOf(false, true)) {
