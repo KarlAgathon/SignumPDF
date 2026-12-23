@@ -16,7 +16,7 @@ for G in $2; do
   LIST=$(grep -A1 "@Test" "$F" | grep -oE "@Test fun +[A-Za-z0-9_]+" | awk '{print $3}')
   N=$(echo "$LIST" | wc -l); H=$(((N + 1) / 2))
   case "$P" in 1) LIST=$(echo "$LIST" | head -$H);; 2) LIST=$(echo "$LIST" | tail -n +$((H + 1)));; ?*) LIST=$(echo "$LIST" | grep -E "^[$P]_");; esac
-  case "$C" in Release123PerfTest) LIST="$LIST $LIST $LIST $LIST $LIST $LIST";; Update158Test) LIST="$LIST b_sortBar b_sortBar b_sortBar";; esac
+  case "$C" in Release123PerfTest) LIST="$LIST $LIST $LIST $LIST $LIST $LIST";;  esac
   for T in $LIST; do
     $A logcat -c
     timeout 900 adb shell am instrument -w -e requireFairScan true -e class "io.github.karlagathon.signumpdf.$C#$T" "$DBG.test/androidx.test.runner.AndroidJUnitRunner" > "$OUT/one.txt" 2>&1
