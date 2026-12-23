@@ -242,7 +242,7 @@ class Update158Test {
         var id = ""
         ui { App.openFile(bullets(), "Bullets.pdf") { s -> id = s.id; App.go(Screen.Workspace(s.id, io.github.karlagathon.signumpdf.ui.WsMode.VIEW)) } }
         rule.waitUntil(30_000) { id.isNotEmpty() && App.top is Screen.Workspace }; Thread.sleep(2500); rule.waitForIdle()
-        val st = state(id); ui { st.startEditing153() }
+        val st = state(id); tap("viewer_restore_controls"); tap("read_edit153"); rule.waitUntil(15_000) { st.editing153 }
         val session = io.github.karlagathon.signumpdf.data.Sessions.get(id)!!
         val sc = io.github.karlagathon.signumpdf.pdf.PdfEngine.scanPage(session.current.rev, 0)
         val all = sc.chars.joinToString("") { it.text }; val from = all.indexOf("\u2022"); assertTrue(all, from > 0)
@@ -250,8 +250,7 @@ class Update158Test {
         tap("tool153_move")
         rule.waitUntil(30_000) { session.current.overlays.isNotEmpty() }; shot("360_lifted")
         val o = session.current.overlays.first(); assertTrue(o.text, o.text.startsWith("\u2022") && o.text.endsWith("Mains power"))
-        val left = io.github.karlagathon.signumpdf.pdf.PdfEngine.scanPage(session.current.rev, 0).chars.joinToString("") { it.text }
-        assertEquals("only the other bullet stays: $left", 1, left.count { it == '\u2022' }); assertTrue(left, "heading" in left && "battery" in left && "Mains" !in left)
+        val moved = session.current.rev
         // not chosen, then dragged with one finger: choosing it cuts the touch off
         ui { st.selected = null; st.dock144 = null }
         val k = pt(); fun at(x: Float, y: Float) = Offset(x * k, y * k)
@@ -266,6 +265,8 @@ class Update158Test {
         ui { st.zoom = 1f }; Thread.sleep(700)
         val kk = pt(); sheet().performTouchInput { down(Offset(110f * kk, (842f - 704f) * kk)) }; rule.mainClock.advanceTimeBy(1200); Thread.sleep(1200); sheet().performTouchInput { up() }
         rule.waitForIdle(); Thread.sleep(900); shot("364_marked"); assertTrue("text can be chosen again", st.textSel != null)
+        val left = io.github.karlagathon.signumpdf.pdf.PdfEngine.scanPage(moved, 0).chars.joinToString("") { it.text }
+        assertEquals("only the other bullet stays: $left", 1, left.count { it == '\u2022' }); assertTrue(left, "heading" in left && "battery" in left && "Mains" !in left)
     }
 
     private fun v0(r: androidx.compose.ui.geometry.Rect) = r.width > 0
