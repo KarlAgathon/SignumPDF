@@ -715,7 +715,8 @@ private fun ObjectPalette(st: WsState, actions: DocActions, hooks: PaletteHooks)
             if (sel.kind != OverlayKind.REDACT) PaletteAction(Icons.Outlined.Pages, stringResource(R.string.copy_to_pages)) { st.dialog = Dlg.CopyPages(sel) }
             PaletteAction(Icons.Outlined.FlipToFront, stringResource(R.string.bring_front)) { s.setOverlays(s.current.overlays.filter { it.id != sel.id } + sel) }
             PaletteAction(Icons.Outlined.FlipToBack, stringResource(R.string.send_back)) { s.setOverlays(listOf(sel) + s.current.overlays.filter { it.id != sel.id }) }
-            PaletteAction(Icons.Outlined.OpenWith, stringResource(R.string.precision), active = st.precisionOpen, tag = "precision_toggle") { st.precisionOpen = !st.precisionOpen }
+            // 1.5.8: opens the move pad (since 1.4.4 this button did nothing for a placed object)
+            PaletteAction(Icons.Outlined.OpenWith, stringResource(R.string.precision), tag = "precision_toggle") { st.paletteSub = null; st.padHidden = false; st.dock144 = "move" }
             if (sel.kind == OverlayKind.IMAGE) {
                 PaletteAction(Icons.Outlined.Flip, stringResource(R.string.flip_horizontal)) { actions.flipImage(sel, true) }
                 PaletteAction(Icons.Outlined.SwapVert, stringResource(R.string.flip_vertical)) { actions.flipImage(sel, false) }

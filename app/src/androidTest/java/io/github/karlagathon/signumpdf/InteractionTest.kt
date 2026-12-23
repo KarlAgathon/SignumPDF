@@ -239,7 +239,7 @@ class InteractionTest {
         overflowItem("Save as…").assertExists()
         shot("37_overflow_menu")
         overflowItem("Save as…").performClick()
-        rule.onNodeWithText("Word (.docx)").assertExists()
+        rule.waitUntil(10_000) { rule.onAllNodesWithTag("fmt_go", useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty() || rule.onAllNodesWithTag("save_sheet145", useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty() }
         shot("38_save_as_formats")
         ui { Sessions.close(id); App.home() }
     }

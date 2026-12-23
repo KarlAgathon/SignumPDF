@@ -250,21 +250,16 @@ class Release111Test {
                             val white = bitmap.getPixel(12, 12)
                             assertTrue(android.graphics.Color.red(white) >= 254 && android.graphics.Color.green(white) >= 254 &&
                                 android.graphics.Color.blue(white) >= 254)
-                            val reds = (0 until bitmap.height).filter { row ->
-                                val pixel = bitmap.getPixel(210, row)
-                                android.graphics.Color.red(pixel) > 180 && android.graphics.Color.blue(pixel) < 70
-                            }
-                            val blues = (0 until bitmap.height).filter { row ->
-                                val pixel = bitmap.getPixel(210, row)
-                                android.graphics.Color.blue(pixel) > 180 && android.graphics.Color.red(pixel) < 70
-                            }
+                            // the automatic look takes the tint out of a card of one single colour, so the place and the size of
+                            // both cards are read, not their colour: the front above the middle, the back below it
+                            fun card(col: Int, row: Int) = bitmap.getPixel(col, row).let { android.graphics.Color.green(it) < 120 }
                             val percent = sizes.getOrElse(index) { 100 }
-                            if (reds.isEmpty() || (index < 3 && blues.isEmpty())) { File(ctx.filesDir, "screens").apply { mkdirs() }.let { d -> File(d, "FAIL_card_$index.png").outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) } } }
-                            val row = reds[reds.size / 2]
-                            val redWidth = (0 until bitmap.width).count { col ->
-                                val pixel = bitmap.getPixel(col, row)
-                                android.graphics.Color.red(pixel) > 180 && android.graphics.Color.blue(pixel) < 70
-                            }
+                            val rows = (0 until bitmap.height).filter { card(210, it) }
+                            val reds = if (index < 3) rows.filter { it < bitmap.height / 2 } else rows
+                            val blues = if (index < 3) rows.filter { it >= bitmap.height / 2 } else emptyList()
+                            assertTrue("card on page $index", reds.isNotEmpty())
+                            val row = reds[reds.size * 3 / 4]
+                            val redWidth = (0 until bitmap.width).count { card(it, row) }
                             assertEquals(85.6f * percent / 100f, redWidth / 2f, 1f)
                             assertEquals(54f * percent / 100f, reds.size / 2f, 1f)
                             if (index < sizes.size) {
@@ -1103,6 +1098,8 @@ class Release111Test {
 
     /** 1.3.8: the menu's ✕ became "Hide"; finishing an edit (a tap beside it for users) is the menu's custom action */
     private fun finishPaletteEdit() {
+        // since 1.4.4 no menu stands open by itself; the gold check in the strip finishes
+        if (rule.onAllNodesWithTag("floating_palette").fetchSemanticsNodes().isEmpty()) { rule.onNodeWithTag("editing_done151").performClick(); rule.waitForIdle(); return }
         val node = rule.onNodeWithTag("floating_palette").fetchSemanticsNode()
         val action = node.config[androidx.compose.ui.semantics.SemanticsActions.CustomActions].last()
         rule.runOnIdle { action.action() }

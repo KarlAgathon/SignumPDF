@@ -86,8 +86,9 @@ internal fun kindLabel150(k: ScanKind): Int = when (k) {
 }
 
 @Composable
-private fun Labelled150(label: String, labelColor: Color, content: @Composable () -> Unit) {
-    Column(Modifier.width(96.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+private fun Labelled150(label: String, labelColor: Color, enabled: Boolean = true, onClick: () -> Unit = {}, content: @Composable () -> Unit) {
+    // the word below the button can be tapped as well
+    Column(Modifier.width(96.dp).clickable(remember { MutableInteractionSource() }, null, enabled, onClick = onClick), horizontalAlignment = Alignment.CenterHorizontally) {
         Box(Modifier.height(88.dp), contentAlignment = Alignment.Center) { content() }
         Text(label, color = labelColor, fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center)
     }
@@ -115,7 +116,7 @@ internal fun CamBottom150(
 internal fun CamPages158(pages: Int, enabled: Boolean, onPages: () -> Unit, onGallery: () -> Unit) {
     if (pages > 0) {
         val label = stringResource(R.string.scan_pages_taken, pages)
-        Labelled150(stringResource(R.string.d150_pages), Color.White) {
+        Labelled150(stringResource(R.string.d150_pages), Color.White, enabled, onPages) {
             Box(Modifier.size(72.dp).clip(RoundedCornerShape(16.dp)).clickable(enabled = enabled, role = Role.Button, onClick = onPages)
                 .semantics { contentDescription = label }.testTag("scan_page_count"), contentAlignment = Alignment.Center) {
                 val shape = RoundedCornerShape(4.dp)
@@ -127,7 +128,7 @@ internal fun CamPages158(pages: Int, enabled: Boolean, onPages: () -> Unit, onGa
                     Text(pages.toString(), color = Color(0xFF18140C), fontSize = if (pages > 99) 10.sp else 14.sp, fontWeight = FontWeight.Bold, maxLines = 1) }
             }
         }
-    } else Labelled150(stringResource(R.string.gallery), Color.White) {
+    } else Labelled150(stringResource(R.string.gallery), Color.White, enabled, onGallery) {
         Box(Modifier.size(64.dp).alpha(if (enabled) 1f else .45f).clip(CircleShape).background(Tile150).border(1.dp, Color.White.copy(alpha = .22f), CircleShape).clickable(enabled = enabled, role = Role.Button, onClick = onGallery)
             .testTag("cam_gallery150"), contentAlignment = Alignment.Center) {
             Icon(Icons.Outlined.PhotoLibrary, stringResource(R.string.gallery), tint = Gold150, modifier = Modifier.size(28.dp))
@@ -157,7 +158,7 @@ internal fun CamShutter158(steady: Float, auto: Boolean, enabled: Boolean, onSho
 internal fun CamDone158(pages: Int, enabled: Boolean, onDone: () -> Unit) {
     if (pages <= 0) { Spacer(Modifier.width(96.dp).height(1.dp)); return }
     val doneLabel = stringResource(R.string.done)
-    Labelled150(doneLabel, Gold150) {
+    Labelled150(doneLabel, Gold150, enabled, onDone) {
         Box(Modifier.size(66.dp).alpha(if (enabled) 1f else .45f).clip(CircleShape).champagne().clickable(enabled = enabled, role = Role.Button, onClick = onDone)
             .semantics { contentDescription = doneLabel }.testTag("cam_pages"), contentAlignment = Alignment.Center) {
             Icon(Icons.Outlined.Check, null, tint = Color(0xFF18140C), modifier = Modifier.size(36.dp))

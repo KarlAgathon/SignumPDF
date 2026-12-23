@@ -65,6 +65,7 @@ class Release123PerfTest {
 
     @Test fun largeDocumentOpenScrollMemory() {
         val file = bigPdf(120)
+        report("test_thread", Thread.currentThread().let { "${it.id} ${it.name}" })
         report("pages", "120")
         report("file_kb", (file.length() / 1024).toString())
         System.gc(); SystemClock.sleep(500)
