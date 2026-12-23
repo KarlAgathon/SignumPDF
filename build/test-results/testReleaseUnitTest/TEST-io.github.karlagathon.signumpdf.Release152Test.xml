@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.github.karlagathon.signumpdf.Release152Test" tests="16" skipped="0" failures="0" errors="0" timestamp="2026-12-23T20:34:31" hostname="runnervmee2he" time="0.646">
+  <properties/>
+  <testcase name="theNumberCanBeDeletedCompletely" classname="io.github.karlagathon.signumpdf.Release152Test" time="0.0"/>
+  <testcase name="aSignMustStayForAWhile" classname="io.github.karlagathon.signumpdf.Release152Test" time="0.001"/>
+  <testcase name="sealedFilesComeBackIdentical" classname="io.github.karlagathon.signumpdf.Release152Test" time="0.066"/>
+  <testcase name="pinHasAnyLengthFromFourDigits" classname="io.github.karlagathon.signumpdf.Release152Test" time="0.464"/>
+  <testcase name="hintsNeverDecideACapture" classname="io.github.karlagathon.signumpdf.Release152Test" time="0.0"/>
+  <testcase name="bothPassportLinesAreNeeded" classname="io.github.karlagathon.signumpdf.Release152Test" time="0.033"/>
+  <testcase name="thePlainYellowIsGone" classname="io.github.karlagathon.signumpdf.Release152Test" time="0.024"/>
+  <testcase name="shadowIsNotPrint" classname="io.github.karlagathon.signumpdf.Release152Test" time="0.011"/>
+  <testcase name="shapeToolsFitTheShape" classname="io.github.karlagathon.signumpdf.Release152Test" time="0.001"/>
+  <testcase name="aDraftFolderIsSealedAndOpenedAgain" classname="io.github.karlagathon.signumpdf.Release152Test" time="0.012"/>
+  <testcase name="whenEncryptingFailsThePlainFileStays" classname="io.github.karlagathon.signumpdf.Release152Test" time="0.001"/>
+  <testcase name="dinShapeOnlyWhenSeenStraight" classname="io.github.karlagathon.signumpdf.Release152Test" time="0.0"/>
+  <testcase name="oldPlainListsAreStillRead" classname="io.github.karlagathon.signumpdf.Release152Test" time="0.0"/>
+  <testcase name="changedOrCutFilesAreRefused" classname="io.github.karlagathon.signumpdf.Release152Test" time="0.026"/>
+  <testcase name="fingerOnlyOverTheEdge" classname="io.github.karlagathon.signumpdf.Release152Test" time="0.006"/>
+  <testcase name="theWaitDoesNotDependOnTheClock" classname="io.github.karlagathon.signumpdf.Release152Test" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
