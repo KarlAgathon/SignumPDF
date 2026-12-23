@@ -63,19 +63,17 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.layout.SubcomposeLayout
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
@@ -347,9 +345,10 @@ private fun DrawScope.bookPicture160(way: String) {
 
 /** [n] cards beside each other, all as wide and as high as the highest one, whatever the letters of the phone need */
 @Composable
-internal fun Even160(n: Int, gap: Dp, item: @Composable (Int, Modifier) -> Unit) = SubcomposeLayout(Modifier.fillMaxWidth()) { c ->
-    val g = gap.roundToPx(); val w = ((c.maxWidth - g * (n - 1)) / n).coerceAtLeast(1)
-    val h = subcompose("high") { repeat(n) { i -> Box(Modifier.clearAndSetSemantics { }) { item(i, Modifier.fillMaxWidth()) } } }.maxOf { it.measure(Constraints(minWidth = w, maxWidth = w)).height }
-    val all = subcompose("real") { repeat(n) { i -> Box(propagateMinConstraints = true) { item(i, Modifier) } } }.map { it.measure(Constraints.fixed(w, h)) }
-    layout(c.maxWidth, h) { all.forEachIndexed { i, p -> p.placeRelative(i * (w + g), 0) } }
+internal fun Even160(n: Int, gap: Dp, item: @Composable (Int, Modifier) -> Unit) {
+    val conf = androidx.compose.ui.platform.LocalConfiguration.current; val density = androidx.compose.ui.platform.LocalDensity.current
+    var tall by remember(conf.screenWidthDp, density.fontScale, n) { mutableStateOf(0) }
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(gap)) {
+        repeat(n) { i -> item(i, Modifier.weight(1f).heightIn(min = with(density) { tall.toDp() }).onSizeChanged { if (it.height > tall) tall = it.height }) }
+    }
 }

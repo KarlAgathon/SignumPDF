@@ -1908,7 +1908,7 @@ fun ScanScreen() {
     } else Column(Modifier.fillMaxSize().background(colors.background).windowInsetsPadding(WindowInsets.navigationBars).testTag("scan_preview")) {
         SignumTopBar(stringResource(R.string.scan_preview_header), onBack = { exit() }) {
             if (page != null) {
-                Text(stringResource(R.string.scan_page_counter, selected + 1, pages.size), color = colors.text)
+                Text(stringResource(R.string.scan_page_counter, selected + 1, pages.size), color = colors.text, modifier = Modifier.padding(end = 14.dp))
             }
         }
         if (page == null) {
