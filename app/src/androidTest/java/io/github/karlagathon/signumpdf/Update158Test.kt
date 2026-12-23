@@ -179,5 +179,37 @@ class Update158Test {
         finger(s.center, hold = 900); Thread.sleep(1500); assertTrue("no choice in between", App.top is Screen.Scan && !has("kinds158")); shot("336_direct_$name"); ui { App.home() }
         assertTrue(v0(s))
     }
+
+    /** by hand, really taken with the camera of the emulator: pages stay in the camera, Done leads to the preview, the next page is chosen again */
+    @Test fun e_takePictures() {
+        runCatching { instr.uiAutomation.grantRuntimePermission(ctx.packageName, android.Manifest.permission.CAMERA) }
+        val auto = Prefs.scanAutoCapture
+        try {
+            fun taken() = io.github.karlagathon.signumpdf.scan.ScanSession.load(ctx).size
+            fun take(want: Int) { rule.waitUntil(30_000) { has("shutter") }; Thread.sleep(2500); tap("shutter")
+                val end = android.os.SystemClock.uptimeMillis() + 60_000; while (taken() < want && android.os.SystemClock.uptimeMillis() < end) { rule.mainClock.advanceTimeBy(100); rule.waitForIdle(); Thread.sleep(300) }
+                assertEquals("pages taken", want, taken()) }
+            ui { io.github.karlagathon.signumpdf.scan.ScanSession.clear(ctx); Prefs.scanAutoCapture = false; Prefs.lastKind158 = "DOCUMENT"; App.home(); App.go(Screen.Scan) }
+            wait("kinds158"); tap("kind_now158"); wait("cameraScan"); take(1); assertTrue("the camera stays", has("cameraScan")); whole("cam_pages"); shot("340_one_$name"); take(2); shot("341_two_$name")
+            tap("cam_pages"); rule.waitUntil(30_000) { !has("cameraScan") }; Thread.sleep(3000); shot("342_preview_$name")
+            ui { App.home(); io.github.karlagathon.signumpdf.scan.ScanSession.clear(ctx); Prefs.lastKind158 = "BOOK"; App.go(Screen.Scan) }
+            wait("kinds158"); tap("kinds_scan158"); take(2); shot("343_book_$name"); tap("cam_pages"); Thread.sleep(3000); shot("344_book_preview_$name")
+            ui { App.home(); io.github.karlagathon.signumpdf.scan.ScanSession.clear(ctx); Prefs.lastKind158 = "WHITEBOARD"; App.go(Screen.Scan) }
+            wait("kinds158"); tap("kinds_scan158"); take(1); tap("cam_close158"); Thread.sleep(2500); shot("345_board_$name")
+            // both ways of the card open, wait and close without trouble
+            for (careful in listOf(true, false)) { ui { App.home(); io.github.karlagathon.signumpdf.scan.ScanSession.clear(ctx); Prefs.scanAutoCapture = true; Prefs.carefulCard158 = careful; Prefs.lastKind158 = "CARD"; App.go(Screen.Scan) }
+                wait("kinds158"); tap("kinds_scan158"); wait("cameraScan"); Thread.sleep(12_000); rule.waitForIdle(); shot("346_card_${careful}_$name") }
+        } finally { ui { Prefs.scanAutoCapture = auto; Prefs.carefulCard158 = false; App.home(); io.github.karlagathon.signumpdf.scan.ScanSession.clear(ctx) } }
+    }
+
+    /** the new words in the language of the app (set from outside) */
+    @Test fun f_words() {
+        files(); runCatching { instr.uiAutomation.grantRuntimePermission(ctx.packageName, android.Manifest.permission.CAMERA) }
+        val l = App.activity!!.resources.configuration.locales[0].language
+        ui { Prefs.lastKind158 = "CARD"; App.home() }; turn(true); tap("nav_files"); wait("files_row158"); tap("files_sort"); shot("350_${l}_files_land"); tap("sb_close"); turn(false)
+        tap("files_sort"); shot("351_${l}_files"); tap("sb_close"); tap("nav_home")
+        ui { App.go(Screen.Settings) }; tap("settings_section_${R.string.nav_scan}"); wait("scan_page_card"); shot("352_${l}_settings"); tap("scan_page_card"); shot("353_${l}_way"); ui { App.home(); App.go(Screen.Scan) }
+        wait("kinds158"); shot("354_${l}_kinds"); tap("kinds_scan158"); wait("cameraScan"); Thread.sleep(4000); whole("cam_auto"); whole("cam_flash158"); shot("355_${l}_camera"); ui { App.home() }
+    }
     private fun v0(r: androidx.compose.ui.geometry.Rect) = r.width > 0
 }

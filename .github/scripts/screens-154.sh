@@ -10,9 +10,10 @@ sleep 15; $A logcat -c || true
 timeout 300 adb install -r app/build/outputs/apk/debug/app-debug.apk
 timeout 120 adb install -r app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
 adb logcat -v time > "$OUT/logcat.txt" 2>/dev/null &
-for T in Update158Test#b_sortBar Update158Test#c_scannerSettings Update158Test#d_whatAreYouScanning TAB:Update158Test#d_whatAreYouScanning BIG:Update158Test#b_sortBar; do
+for T in Update158Test#e_takePictures L_bs:Update158Test#f_words L_sr-Cyrl:Update158Test#f_words L_hr:Update158Test#f_words L_de:Update158Test#f_words L_ar:Update158Test#f_words L_bg:Update158Test#f_words L_da:Update158Test#f_words L_es:Update158Test#f_words L_fi:Update158Test#f_words L_fr:Update158Test#f_words L_it:Update158Test#f_words L_pl:Update158Test#f_words L_ro:Update158Test#f_words L_ru:Update158Test#f_words L_sl:Update158Test#f_words L_sv:Update158Test#f_words L_tr:Update158Test#f_words; do
   # the size of a 10 inch tablet: 800 x 1280 dp
   case "$T" in TAB:*) $A shell wm size 1200x1920; $A shell wm density 240; T=${T#TAB:};; *) $A shell wm size reset; $A shell wm density reset;; esac
+  case "$T" in L_*) $A shell cmd locale set-app-locales "$DBG" --locales "$(echo "${T%%:*}" | cut -c3-)"; T=${T#*:};; *) $A shell cmd locale set-app-locales "$DBG" --locales "";; esac
   sleep 3
   case "$T" in BIG:*) $A shell settings put system font_scale 1.3; T=${T#BIG:};; *) $A shell settings put system font_scale 1.0;; esac
   # the page turns only when the phone has its animations on
