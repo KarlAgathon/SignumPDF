@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.github.karlagathon.signumpdf.Crop143Test" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-12-23T15:37:17" hostname="runnervmee2he" time="0.078">
+  <properties/>
+  <testcase name="wrongCropAcrossTwoSheetsTakesTheAutoDetectOutline" classname="io.github.karlagathon.signumpdf.Crop143Test" time="0.03"/>
+  <testcase name="overlappingSheets" classname="io.github.karlagathon.signumpdf.Crop143Test" time="0.004"/>
+  <testcase name="differentSizesOnWhiteTable" classname="io.github.karlagathon.signumpdf.Crop143Test" time="0.007"/>
+  <testcase name="liveOutlineMovesPastTheHeaderToThePaperTop" classname="io.github.karlagathon.signumpdf.Crop143Test" time="0.02"/>
+  <testcase name="uncertainPageIsNotShrunkToTheTextBlock" classname="io.github.karlagathon.signumpdf.Crop143Test" time="0.003"/>
+  <testcase name="wovenSofaIsNotPrint" classname="io.github.karlagathon.signumpdf.Crop143Test" time="0.012"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
