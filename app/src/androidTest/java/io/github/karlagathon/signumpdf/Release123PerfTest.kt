@@ -36,6 +36,7 @@ import java.io.File
 @RunWith(AndroidJUnit4::class)
 class Release123PerfTest {
     @get:Rule val rule = createAndroidComposeRule<MainActivity>()
+    @org.junit.After fun thread() { android.util.Log.i("SIGNUMTEST", "test thread id=" + Thread.currentThread().id) }
     private val instr get() = InstrumentationRegistry.getInstrumentation()
     private val ctx get() = instr.targetContext
 

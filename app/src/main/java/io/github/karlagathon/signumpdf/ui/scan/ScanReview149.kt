@@ -366,6 +366,7 @@ internal fun HorizontalDivider149() {
 internal fun FilterStrip149(page: ScanPage, filters: List<io.github.karlagathon.signumpdf.scan.ScanFilter>,
                             onPick: (io.github.karlagathon.signumpdf.scan.ScanFilter) -> Unit) {
     val c = LocalSignum.current
+    val low158 = io.github.karlagathon.signumpdf.ui.components.fit157().low // lying down: lower pictures, so the names stay in sight
     BoxWithConstraints(Modifier.fillMaxWidth()) {
         val w = (maxWidth - 16.dp) / 4.3f
         LazyRow(Modifier.fillMaxWidth().padding(vertical = 6.dp).testTag("scan149_filters"), contentPadding = PaddingValues(horizontal = 8.dp),
@@ -384,7 +385,7 @@ internal fun FilterStrip149(page: ScanPage, filters: List<io.github.karlagathon.
                     .border(if (on) 2.dp else 1.dp, if (on) Gold149 else Color(0xFF3A3834), RoundedCornerShape(14.dp))
                     .clickable(role = Role.Button) { onPick(f) }.padding(6.dp).testTag("scan149_filter_${f.name.lowercase()}"),
                     horizontalAlignment = Alignment.CenterHorizontally) {
-                    Box(Modifier.fillMaxWidth().aspectRatio(.8f).clip(RoundedCornerShape(8.dp)).background(Color.White)) {
+                    Box(Modifier.fillMaxWidth().aspectRatio(if (low158) 1f else .8f).clip(RoundedCornerShape(8.dp)).background(Color.White)) {
                         img?.let { Image(it.asImageBitmap(), null, Modifier.matchParentSize(), contentScale = ContentScale.Crop) }
                     }
                     Text(stringResource(scanFilterLabels.getValue(f)), color = if (on) GoldSoft149 else c.text, fontSize = 13.sp,

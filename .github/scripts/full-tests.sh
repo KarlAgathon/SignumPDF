@@ -16,12 +16,12 @@ for G in $2; do
   LIST=$(grep -A1 "@Test" "$F" | grep -oE "@Test fun +[A-Za-z0-9_]+" | awk '{print $3}')
   N=$(echo "$LIST" | wc -l); H=$(((N + 1) / 2))
   case "$P" in 1) LIST=$(echo "$LIST" | head -$H);; 2) LIST=$(echo "$LIST" | tail -n +$((H + 1)));; ?*) LIST=$(echo "$LIST" | grep -E "^[$P]_");; esac
-  case "$C" in Release123PerfTest) LIST="$LIST $LIST $LIST $LIST $LIST $LIST";; esac
+  case "$C" in Release123PerfTest) LIST="$LIST $LIST $LIST $LIST $LIST $LIST";; Update158Test) LIST="$LIST b_sortBar b_sortBar b_sortBar";; esac
   for T in $LIST; do
     $A logcat -c
     timeout 900 adb shell am instrument -w -e requireFairScan true -e class "io.github.karlagathon.signumpdf.$C#$T" "$DBG.test/androidx.test.runner.AndroidJUnitRunner" > "$OUT/one.txt" 2>&1
     if grep -q "^OK (" "$OUT/one.txt"; then echo "ok    $C#$T" | tee -a "$OUT/result.txt"; else
-      FAIL=1; echo "FAIL  $C#$T" | tee -a "$OUT/result.txt"; { echo "== $C#$T"; grep -vE "^\s+at (androidx|java|org|kotlin|android|dalvik)" "$OUT/one.txt" | head -c 2500; $A logcat -d | grep -A45 -E "FATAL EXCEPTION|Fatal signal|OutOfMemory" | head -70; } >> "$OUT/failures.txt"
+      FAIL=1; echo "FAIL  $C#$T" | tee -a "$OUT/result.txt"; { echo "== $C#$T"; grep -vE "^\s+at (androidx|java|org|kotlin|android|dalvik)" "$OUT/one.txt" | head -c 2500; $A logcat -d -s SIGNUMTEST:I | tail -2; $A logcat -d | grep -A45 -E "FATAL EXCEPTION|Fatal signal|OutOfMemory" | head -70; } >> "$OUT/failures.txt"
       timeout 60 adb exec-out screencap -p > "$OUT/screenshots/$C-$T.png"; $A shell am force-stop "$DBG"
       $A shell true || { echo "the emulator is gone" | tee -a "$OUT/result.txt"; exit 1; }
     fi

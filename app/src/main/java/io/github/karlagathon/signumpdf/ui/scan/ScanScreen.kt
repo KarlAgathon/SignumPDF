@@ -1912,7 +1912,15 @@ fun ScanScreen() {
                     Icon(Icons.AutoMirrored.Outlined.Undo, stringResource(R.string.undo), tint = if (history149.isNotEmpty()) Gold149 else colors.muted)
                 }
             }
+            val low158 = io.github.karlagathon.signumpdf.ui.components.fit157().low
             // the page; tap = whole screen (idea 7), hold = the original photo (idea 3)
+            // 1.5.3: the real reason when something is not right, else a short "cut out" that goes away by itself
+            val note158: @Composable () -> Unit = {
+            val why153 = ScanWhy153.find(softPages, page.file.absolutePath)
+            if (why153 != null) ScanWhyRow153(why153, idle, onCrop = { crop = true }, onRetake = { retakeCurrent() },
+                onClose = { softPages = ScanWhy153.put(softPages, page.file.absolutePath, null) })
+            else if (cutNote153 == page.file.absolutePath) CutNote153 { cutNote153 = null }
+            }
             val sheet158: @Composable (Modifier) -> Unit = { where -> Box(where.clipToBounds()) {
                 val original = if (holdOriginal149) originalPreview(page.file, 1600) else null
                 val shown = original ?: preview?.bitmap
@@ -1946,7 +1954,7 @@ fun ScanScreen() {
             if (preview?.fallback == true) Text(stringResource(R.string.scan_gray_fallback), color = colors.text2,
                 modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp))
             // at most ~5 big thumbnails, the rest by swiping (owner: for weak eyes); 1.5.3: none for a single page
-            if (pages.size > 1) ScanThumbs149(pages.size, selected, idle, { i -> pageThumb(pages[i]) },
+            if (pages.size > 1 && !(low158 && tool149 != null)) ScanThumbs149(pages.size, selected, idle, { i -> pageThumb(pages[i]) },
                 warn = { i -> pages.getOrNull(i)?.let { ScanWhy153.find(softPages, it.file.absolutePath) } != null },
                 onSelect = { index = it },
                 onWarn = { i -> index = i },
@@ -1958,12 +1966,8 @@ fun ScanScreen() {
                     if (next.isEmpty()) discardDialog = true
                     else { userCommit(next, selected.coerceAtMost(next.lastIndex)); undoBar149 = App.str(R.string.d149_page_removed, i + 1) }
                 })
-            // 1.5.3: the real reason when something is not right, else a short "cut out" that goes away by itself
-            val why153 = ScanWhy153.find(softPages, page.file.absolutePath)
-            if (why153 != null) ScanWhyRow153(why153, idle, onCrop = { crop = true }, onRetake = { retakeCurrent() },
-                onClose = { softPages = ScanWhy153.put(softPages, page.file.absolutePath, null) })
-            else if (cutNote153 == page.file.absolutePath) CutNote153 { cutNote153 = null }
-            HorizontalDivider149()
+            if (!low158) note158()
+            if (!low158 || (tool149 == null && pages.size > 1)) HorizontalDivider149()
             when (tool149) {
                 null -> ScanToolRow149(shownTools, ScanTool149("edit", EditIcon149, stringResource(R.string.d149_tool_edit)) { editor149 = true })
                 "filter" -> ScanToolPanel149(stringResource(R.string.d149_tool_filter), { openTool(null) }, scope149, pages.size,
@@ -2027,8 +2031,9 @@ fun ScanScreen() {
             }
             val bottom158: @Composable () -> Unit = { ScanBottom149(idle, onShare = { startShare153() }, onSave = { startSave153() }, onContinue = { continue158() }) }
             // 1.5.8: a phone lying down — the page at the left with the whole height, everything else beside it
-            if (io.github.karlagathon.signumpdf.ui.components.fit157().low) Row(Modifier.fillMaxWidth().weight(1f)) {
-                sheet158(Modifier.weight(1f).fillMaxHeight())
+            if (low158) Row(Modifier.fillMaxWidth().weight(1f)) {
+                // what there is to say about the page stands under the page, so the tools keep their names
+                Column(Modifier.weight(1f).fillMaxHeight()) { sheet158(Modifier.fillMaxWidth().weight(1f)); note158() }
                 // Share, Save and Continue always stay in sight; only the tools above them scroll when there is no room
                 Column(Modifier.weight(1f).fillMaxHeight()) {
                     Column(Modifier.fillMaxWidth().weight(1f).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.Center) { below158() }

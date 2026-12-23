@@ -84,6 +84,7 @@ class Update158Test {
         names.forEachIndexed { i, n -> val f = File(folder, "$n.pdf"); PdfTools.textToPdf(n + "\n" + "Some lines of text for the first page. ".repeat(20 + i * 30), f); f.setLastModified(System.currentTimeMillis() - i * 86_400_000L * 3) }
         ui { names.take(5).forEach { n -> val p = File(folder, "$n.pdf").absolutePath; if (p !in Prefs.favorites) Prefs.toggleFavorite(p) } }
     }
+    @org.junit.After fun thread() { android.util.Log.i("SIGNUMTEST", "test thread id=" + Thread.currentThread().id) }
     @org.junit.After fun clean() { runCatching { ui { folder.listFiles().orEmpty().forEach { if (it.absolutePath in Prefs.favorites) Prefs.toggleFavorite(it.absolutePath) }; Prefs.carefulCard158 = false }; folder.deleteRecursively() } }
     private fun all(tag: String) = rule.onAllNodesWithTag(tag, useUnmergedTree = true).fetchSemanticsNodes()
     /** nothing is cut: what is drawn is as big as what was measured */
@@ -121,8 +122,9 @@ class Update158Test {
 
     @Test fun b_sortBar() {
         files()
-        fun names() = rule.onAllNodesWithTag("files_row158", useUnmergedTree = true).fetchSemanticsNodes().sortedBy { it.boundsInWindow.top }.map { n -> n.config.getOrNull(androidx.compose.ui.semantics.SemanticsProperties.Text)?.firstOrNull()?.text
-            ?: n.children.flatMap { c -> listOf(c) + c.children }.firstNotNullOfOrNull { it.config.getOrNull(androidx.compose.ui.semantics.SemanticsProperties.Text)?.firstOrNull()?.text }.orEmpty() }
+        // semantics are read on the main thread: read from the test thread they can collide with a frame being drawn
+        fun names(): List<String> { val rows = rule.onAllNodesWithTag("files_row158", useUnmergedTree = true).fetchSemanticsNodes(); return rule.runOnIdle { rows.sortedBy { it.boundsInWindow.top }.map { n -> n.config.getOrNull(androidx.compose.ui.semantics.SemanticsProperties.Text)?.firstOrNull()?.text
+            ?: n.children.flatMap { c -> listOf(c) + c.children }.firstNotNullOfOrNull { it.config.getOrNull(androidx.compose.ui.semantics.SemanticsProperties.Text)?.firstOrNull()?.text }.orEmpty() } } }
         for (land in ways()) {
             ui { App.home() }; turn(land); val e = e(land); tap("nav_files"); wait("files_row158")
             tap("files_sort"); wait("sort_bar158"); assertTrue(!has("files_tab_device")); assertTrue("the list stays in view", rows().size >= 2); shot("310_sort_$e")
@@ -157,7 +159,7 @@ class Update158Test {
             wait("kinds158"); val seen = mutableSetOf<String>(); val v = view()
             for (k in 0 until 6) {
                 whole("kinds_scan158"); whole("kinds_close158"); whole("kind_now158"); shot("330_kind_${k}_$e")
-                seen += rule.onAllNodesWithTag("kind_now158", useUnmergedTree = true).fetchSemanticsNodes().first().config.getOrNull(androidx.compose.ui.semantics.SemanticsProperties.ContentDescription).toString()
+                val now = all("kind_now158").first(); seen += rule.runOnIdle { now.config.getOrNull(androidx.compose.ui.semantics.SemanticsProperties.ContentDescription).toString() }
                 if (has("kind_way158")) { tap("kind_way158"); wait("card_way158"); shot("331_way_$e"); tap("way_careful158"); back(); assertTrue(Prefs.carefulCard158); ui { Prefs.carefulCard158 = false } }
                 val b = box("kind_now158"); finger(Offset(b.right - 20, b.center.y), Offset(b.left + 30, b.center.y)); Thread.sleep(500); rule.waitForIdle()
             }
@@ -188,7 +190,7 @@ class Update158Test {
             fun taken() = io.github.karlagathon.signumpdf.scan.ScanSession.load(ctx).size
             fun take(want: Int) { rule.waitUntil(30_000) { has("shutter") }
                 // the camera of the emulator needs a while: the button is only alive once it is there
-                rule.waitUntil(60_000) { all("shutter").firstOrNull()?.config?.contains(androidx.compose.ui.semantics.SemanticsProperties.Disabled) == false }; Thread.sleep(1500); tap("shutter"); Thread.sleep(1500); raw("339_after_shot_$want")
+                rule.waitUntil(60_000) { val s = all("shutter").firstOrNull(); s != null && rule.runOnUiThread { !s.config.contains(androidx.compose.ui.semantics.SemanticsProperties.Disabled) } }; Thread.sleep(1500); tap("shutter"); Thread.sleep(1500); raw("339_after_shot_$want")
                 val end = android.os.SystemClock.uptimeMillis() + 180_000; while (taken() < want && android.os.SystemClock.uptimeMillis() < end) { rule.mainClock.advanceTimeBy(100); rule.waitForIdle(); Thread.sleep(300) }
                 if (taken() != want) raw("FAIL_taken_$want"); assertEquals("pages taken", want, taken()) }
             ui { io.github.karlagathon.signumpdf.scan.ScanSession.clear(ctx); Prefs.scanAutoCapture = false; Prefs.lastKind158 = "DOCUMENT"; App.home(); App.go(Screen.Scan) }
