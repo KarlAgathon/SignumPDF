@@ -186,9 +186,11 @@ class Update158Test {
         val auto = Prefs.scanAutoCapture
         try {
             fun taken() = io.github.karlagathon.signumpdf.scan.ScanSession.load(ctx).size
-            fun take(want: Int) { rule.waitUntil(30_000) { has("shutter") }; Thread.sleep(2500); tap("shutter")
-                val end = android.os.SystemClock.uptimeMillis() + 60_000; while (taken() < want && android.os.SystemClock.uptimeMillis() < end) { rule.mainClock.advanceTimeBy(100); rule.waitForIdle(); Thread.sleep(300) }
-                assertEquals("pages taken", want, taken()) }
+            fun take(want: Int) { rule.waitUntil(30_000) { has("shutter") }
+                // the camera of the emulator needs a while: the button is only alive once it is there
+                rule.waitUntil(60_000) { all("shutter").firstOrNull()?.config?.contains(androidx.compose.ui.semantics.SemanticsProperties.Disabled) == false }; Thread.sleep(1500); tap("shutter"); Thread.sleep(1500); raw("339_after_shot_$want")
+                val end = android.os.SystemClock.uptimeMillis() + 180_000; while (taken() < want && android.os.SystemClock.uptimeMillis() < end) { rule.mainClock.advanceTimeBy(100); rule.waitForIdle(); Thread.sleep(300) }
+                if (taken() != want) raw("FAIL_taken_$want"); assertEquals("pages taken", want, taken()) }
             ui { io.github.karlagathon.signumpdf.scan.ScanSession.clear(ctx); Prefs.scanAutoCapture = false; Prefs.lastKind158 = "DOCUMENT"; App.home(); App.go(Screen.Scan) }
             wait("kinds158"); tap("kind_now158"); wait("cameraScan"); take(1); assertTrue("the camera stays", has("cameraScan")); whole("cam_pages"); shot("340_one_$name"); take(2); shot("341_two_$name")
             tap("cam_pages"); rule.waitUntil(30_000) { !has("cameraScan") }; Thread.sleep(3000); shot("342_preview_$name")

@@ -2575,4 +2575,5 @@
     <string name="d158_scan_sub">Appareil photo, carte d\'identité, filtres</string>
     <string name="d158_still">Ne bouge pas</string>
     <string name="d158_new_low">Nouveau</string>
+    <string name="d158_scanning">Numérisation</string>
 </resources>

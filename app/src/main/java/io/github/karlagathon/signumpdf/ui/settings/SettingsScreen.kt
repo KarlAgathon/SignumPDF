@@ -143,7 +143,7 @@ fun SettingsScreen() {
     fun up() { if (section == R.string.nav_scan && scanPage != null) scanPage = null else section = if (section in setOf(R.string.updates_title, R.string.default_pdf_title, R.string.diag_title, R.string.t_print)) R.string.about else null }
     BackHandler(enabled = section != null) { up() }
     ScreenColumn {
-        SignumTopBar(stringResource((if (section == R.string.nav_scan) scanPage?.title else null) ?: section ?: R.string.settings), onBack = { if (section != null) up() else App.back() })
+        SignumTopBar(stringResource((if (section == R.string.nav_scan) scanPage?.title else null) ?: section?.let { if (it == R.string.nav_scan) R.string.d158_scanning else it } ?: R.string.settings), onBack = { if (section != null) up() else App.back() })
         Column(Modifier.weight(1f).windowInsetsPadding(WindowInsets.navigationBars).verticalScroll(if (section == null) categoryScroll else sectionScroll).padding(horizontal = Dims.margin, vertical = 8.dp)) {
             if (section == null) Column(Modifier.padding(vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 sections.forEach { (title, icon, subtitle) ->
@@ -153,7 +153,7 @@ fun SettingsScreen() {
                     }
                     val isUpdate = title == R.string.about
                     val highlight = isUpdate && available
-                    CategoryRow(icon, stringResource(title),
+                    CategoryRow(icon, stringResource(if (title == R.string.nav_scan) R.string.d158_scanning else title),
                         stringResource(if (highlight) R.string.update_dialog_title else subtitle),
                         Modifier.testTag("settings_section_$title"),
                         highlighted = highlight, trailing = if (highlight) ({ UpdateBadge() }) else null) {

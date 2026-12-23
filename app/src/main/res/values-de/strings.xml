@@ -2573,4 +2573,5 @@
     <string name="d158_scan_sub">Kamera, Ausweis, Filter</string>
     <string name="d158_still">Ruhig halten</string>
     <string name="d158_new_low">Neu</string>
+    <string name="d158_scanning">Scannen</string>
 </resources>

@@ -2573,4 +2573,5 @@
     <string name="d158_scan_sub">Kamera, id-kort, filtre</string>
     <string name="d158_still">Hold den stille</string>
     <string name="d158_new_low">Ny</string>
+    <string name="d158_scanning">Scanning</string>
 </resources>

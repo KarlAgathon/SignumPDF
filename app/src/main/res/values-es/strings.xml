@@ -2575,4 +2575,5 @@
     <string name="d158_scan_sub">Cámara, documento de identidad, filtros</string>
     <string name="d158_still">No te muevas</string>
     <string name="d158_new_low">Nueva</string>
+    <string name="d158_scanning">Escaneo</string>
 </resources>
