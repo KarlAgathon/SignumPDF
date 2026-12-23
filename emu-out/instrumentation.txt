@@ -1,0 +1,495 @@
+INSTRUMENTATION_STATUS: class=io.github.karlagathon.signumpdf.DeviceSmokeTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=67
+INSTRUMENTATION_STATUS: stream=
+io.github.karlagathon.signumpdf.DeviceSmokeTest:
+INSTRUMENTATION_STATUS: test=a_homeDarkAndLight
+INSTRUMENTATION_STATUS_CODE: 1
+s_glBindAttribLocation: bind attrib 0 name position
+s_glBindAttribLocation: bind attrib 1 name color
+s_glBindAttribLocation: bind attrib 2 name localCoord
+INSTRUMENTATION_STATUS: class=io.github.karlagathon.signumpdf.DeviceSmokeTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=67
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=a_homeDarkAndLight
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: class=io.github.karlagathon.signumpdf.DeviceSmokeTest
+INSTRUMENTATION_STATUS: current=2
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=67
+INSTRUMENTATION_STATUS: stream=
+INSTRUMENTATION_STATUS: test=b_editSignExportOnDevice
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=io.github.karlagathon.signumpdf.DeviceSmokeTest
+INSTRUMENTATION_STATUS: current=2
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=67
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=b_editSignExportOnDevice
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: class=io.github.karlagathon.signumpdf.DeviceSmokeTest
+INSTRUMENTATION_STATUS: current=3
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=67
+INSTRUMENTATION_STATUS: stream=
+INSTRUMENTATION_STATUS: test=c_ocrOfflineOnDevice
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=io.github.karlagathon.signumpdf.DeviceSmokeTest
+INSTRUMENTATION_STATUS: current=3
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=67
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=c_ocrOfflineOnDevice
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: class=io.github.karlagathon.signumpdf.DeviceSmokeTest
+INSTRUMENTATION_STATUS: current=4
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=67
+INSTRUMENTATION_STATUS: stream=
+INSTRUMENTATION_STATUS: test=d_officeAndRedactionOnDevice
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=io.github.karlagathon.signumpdf.DeviceSmokeTest
+INSTRUMENTATION_STATUS: current=4
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=67
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=d_officeAndRedactionOnDevice
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: class=io.github.karlagathon.signumpdf.DeviceSmokeTest
+INSTRUMENTATION_STATUS: current=5
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=67
+INSTRUMENTATION_STATUS: stream=
+INSTRUMENTATION_STATUS: test=printedSerbianCyrillicUsesLocalModelAndPageCoordinates
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=io.github.karlagathon.signumpdf.DeviceSmokeTest
+INSTRUMENTATION_STATUS: current=5
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=67
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=printedSerbianCyrillicUsesLocalModelAndPageCoordinates
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: class=io.github.karlagathon.signumpdf.InteractionTest
+INSTRUMENTATION_STATUS: current=6
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=67
+INSTRUMENTATION_STATUS: stream=
+io.github.karlagathon.signumpdf.InteractionTest:
+INSTRUMENTATION_STATUS: test=a_selectThenHighlightIsVisible
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=io.github.karlagathon.signumpdf.InteractionTest
+INSTRUMENTATION_STATUS: current=6
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=67
+INSTRUMENTATION_STATUS: stack=androidx.compose.ui.test.ComposeTimeoutException: Condition still not satisfied after 10000 ms
+	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$AndroidComposeUiTestImpl.waitUntil(ComposeUiTest.android.kt:504)
+	at androidx.compose.ui.test.junit4.AndroidComposeTestRule.waitUntil(AndroidComposeTestRule.android.kt:339)
+	at io.github.karlagathon.signumpdf.InteractionTest.waitMenu(InteractionTest.kt:115)
+	at io.github.karlagathon.signumpdf.InteractionTest.a_selectThenHighlightIsVisible(InteractionTest.kt:122)
+
+INSTRUMENTATION_STATUS: stream=
+Error in a_selectThenHighlightIsVisible(io.github.karlagathon.signumpdf.InteractionTest):
+androidx.compose.ui.test.ComposeTimeoutException: Condition still not satisfied after 10000 ms
+	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$AndroidComposeUiTestImpl.waitUntil(ComposeUiTest.android.kt:504)
+	at androidx.compose.ui.test.junit4.AndroidComposeTestRule.waitUntil(AndroidComposeTestRule.android.kt:339)
+	at io.github.karlagathon.signumpdf.InteractionTest.waitMenu(InteractionTest.kt:115)
+	at io.github.karlagathon.signumpdf.InteractionTest.a_selectThenHighlightIsVisible(InteractionTest.kt:122)
+
+INSTRUMENTATION_STATUS: test=a_selectThenHighlightIsVisible
+INSTRUMENTATION_STATUS_CODE: -2
+INSTRUMENTATION_STATUS: class=io.github.karlagathon.signumpdf.InteractionTest
+INSTRUMENTATION_STATUS: current=7
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=67
+INSTRUMENTATION_STATUS: stream=
+INSTRUMENTATION_STATUS: test=b_longPressSelectCopyAndUnderline
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=io.github.karlagathon.signumpdf.InteractionTest
+INSTRUMENTATION_STATUS: current=7
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=67
+INSTRUMENTATION_STATUS: stack=androidx.compose.ui.test.ComposeTimeoutException: Condition still not satisfied after 10000 ms
+	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$AndroidComposeUiTestImpl.waitUntil(ComposeUiTest.android.kt:504)
+	at androidx.compose.ui.test.junit4.AndroidComposeTestRule.waitUntil(AndroidComposeTestRule.android.kt:339)
+	at io.github.karlagathon.signumpdf.InteractionTest.waitMenu(InteractionTest.kt:115)
+	at io.github.karlagathon.signumpdf.InteractionTest.b_longPressSelectCopyAndUnderline(InteractionTest.kt:154)
+
+INSTRUMENTATION_STATUS: stream=
+Error in b_longPressSelectCopyAndUnderline(io.github.karlagathon.signumpdf.InteractionTest):
+androidx.compose.ui.test.ComposeTimeoutException: Condition still not satisfied after 10000 ms
+	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$AndroidComposeUiTestImpl.waitUntil(ComposeUiTest.android.kt:504)
+	at androidx.compose.ui.test.junit4.AndroidComposeTestRule.waitUntil(AndroidComposeTestRule.android.kt:339)
+	at io.github.karlagathon.signumpdf.InteractionTest.waitMenu(InteractionTest.kt:115)
+	at io.github.karlagathon.signumpdf.InteractionTest.b_longPressSelectCopyAndUnderline(InteractionTest.kt:154)
+
+INSTRUMENTATION_STATUS: test=b_longPressSelectCopyAndUnderline
+INSTRUMENTATION_STATUS_CODE: -2
+INSTRUMENTATION_STATUS: class=io.github.karlagathon.signumpdf.InteractionTest
+INSTRUMENTATION_STATUS: current=8
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=67
+INSTRUMENTATION_STATUS: stream=
+INSTRUMENTATION_STATUS: test=c_editOnlyTheSelectedWord
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=io.github.karlagathon.signumpdf.InteractionTest
+INSTRUMENTATION_STATUS: current=8
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=67
+INSTRUMENTATION_STATUS: stack=androidx.compose.ui.test.ComposeTimeoutException: Condition still not satisfied after 10000 ms
+	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$AndroidComposeUiTestImpl.waitUntil(ComposeUiTest.android.kt:504)
+	at androidx.compose.ui.test.junit4.AndroidComposeTestRule.waitUntil(AndroidComposeTestRule.android.kt:339)
+	at io.github.karlagathon.signumpdf.InteractionTest.waitMenu(InteractionTest.kt:115)
+	at io.github.karlagathon.signumpdf.InteractionTest.c_editOnlyTheSelectedWord(InteractionTest.kt:180)
+
+INSTRUMENTATION_STATUS: stream=
+Error in c_editOnlyTheSelectedWord(io.github.karlagathon.signumpdf.InteractionTest):
+androidx.compose.ui.test.ComposeTimeoutException: Condition still not satisfied after 10000 ms
+	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$AndroidComposeUiTestImpl.waitUntil(ComposeUiTest.android.kt:504)
+	at androidx.compose.ui.test.junit4.AndroidComposeTestRule.waitUntil(AndroidComposeTestRule.android.kt:339)
+	at io.github.karlagathon.signumpdf.InteractionTest.waitMenu(InteractionTest.kt:115)
+	at io.github.karlagathon.signumpdf.InteractionTest.c_editOnlyTheSelectedWord(InteractionTest.kt:180)
+
+INSTRUMENTATION_STATUS: test=c_editOnlyTheSelectedWord
+INSTRUMENTATION_STATUS_CODE: -2
+INSTRUMENTATION_STATUS: class=io.github.karlagathon.signumpdf.InteractionTest
+INSTRUMENTATION_STATUS: current=9
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=67
+INSTRUMENTATION_STATUS: stream=
+INSTRUMENTATION_STATUS: test=d_pinchResizesSignature
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=io.github.karlagathon.signumpdf.InteractionTest
+INSTRUMENTATION_STATUS: current=9
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=67
+INSTRUMENTATION_STATUS: stack=java.lang.AssertionError: pinch must enlarge the signature (w=150.0)
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.assertTrue(Assert.java:42)
+	at io.github.karlagathon.signumpdf.InteractionTest.d_pinchResizesSignature(InteractionTest.kt:267)
+
+INSTRUMENTATION_STATUS: stream=
+Error in d_pinchResizesSignature(io.github.karlagathon.signumpdf.InteractionTest):
+java.lang.AssertionError: pinch must enlarge the signature (w=150.0)
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.assertTrue(Assert.java:42)
+	at io.github.karlagathon.signumpdf.InteractionTest.d_pinchResizesSignature(InteractionTest.kt:267)
+
+INSTRUMENTATION_STATUS: test=d_pinchResizesSignature
+INSTRUMENTATION_STATUS_CODE: -2
+INSTRUMENTATION_STATUS: class=io.github.karlagathon.signumpdf.InteractionTest
+INSTRUMENTATION_STATUS: current=10
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=67
+INSTRUMENTATION_STATUS: stream=
+INSTRUMENTATION_STATUS: test=e_noModeBarOneToolbar
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=io.github.karlagathon.signumpdf.InteractionTest
+INSTRUMENTATION_STATUS: current=10
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=67
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=e_noModeBarOneToolbar
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: class=io.github.karlagathon.signumpdf.InteractionTest
+INSTRUMENTATION_STATUS: current=11
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=67
+INSTRUMENTATION_STATUS: stream=
+INSTRUMENTATION_STATUS: test=f_selectionHitsTheTouchedLineAfterZoom
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=io.github.karlagathon.signumpdf.InteractionTest
+INSTRUMENTATION_STATUS: current=11
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=67
+INSTRUMENTATION_STATUS: stack=androidx.compose.ui.test.ComposeTimeoutException: Condition still not satisfied after 10000 ms
+	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$AndroidComposeUiTestImpl.waitUntil(ComposeUiTest.android.kt:504)
+	at androidx.compose.ui.test.junit4.AndroidComposeTestRule.waitUntil(AndroidComposeTestRule.android.kt:339)
+	at io.github.karlagathon.signumpdf.InteractionTest.waitMenu(InteractionTest.kt:115)
+	at io.github.karlagathon.signumpdf.InteractionTest.f_selectionHitsTheTouchedLineAfterZoom(InteractionTest.kt:210)
+
+INSTRUMENTATION_STATUS: stream=
+Error in f_selectionHitsTheTouchedLineAfterZoom(io.github.karlagathon.signumpdf.InteractionTest):
+androidx.compose.ui.test.ComposeTimeoutException: Condition still not satisfied after 10000 ms
+	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$AndroidComposeUiTestImpl.waitUntil(ComposeUiTest.android.kt:504)
+	at androidx.compose.ui.test.junit4.AndroidComposeTestRule.waitUntil(AndroidComposeTestRule.android.kt:339)
+	at io.github.karlagathon.signumpdf.InteractionTest.waitMenu(InteractionTest.kt:115)
+	at io.github.karlagathon.signumpdf.InteractionTest.f_selectionHitsTheTouchedLineAfterZoom(InteractionTest.kt:210)
+
+INSTRUMENTATION_STATUS: test=f_selectionHitsTheTouchedLineAfterZoom
+INSTRUMENTATION_STATUS_CODE: -2
+INSTRUMENTATION_STATUS: class=io.github.karlagathon.signumpdf.InteractionTest
+INSTRUMENTATION_STATUS: current=12
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=67
+INSTRUMENTATION_STATUS: stream=
+INSTRUMENTATION_STATUS: test=g_eraseSelectedWordAndPrintInMenu
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=io.github.karlagathon.signumpdf.InteractionTest
+INSTRUMENTATION_STATUS: current=12
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=67
+INSTRUMENTATION_STATUS: stack=androidx.compose.ui.test.ComposeTimeoutException: Condition still not satisfied after 10000 ms
+	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$AndroidComposeUiTestImpl.waitUntil(ComposeUiTest.android.kt:504)
+	at androidx.compose.ui.test.junit4.AndroidComposeTestRule.waitUntil(AndroidComposeTestRule.android.kt:339)
+	at io.github.karlagathon.signumpdf.InteractionTest.waitMenu(InteractionTest.kt:115)
+	at io.github.karlagathon.signumpdf.InteractionTest.g_eraseSelectedWordAndPrintInMenu(InteractionTest.kt:223)
+
+INSTRUMENTATION_STATUS: stream=
+Error in g_eraseSelectedWordAndPrintInMenu(io.github.karlagathon.signumpdf.InteractionTest):
+androidx.compose.ui.test.ComposeTimeoutException: Condition still not satisfied after 10000 ms
+	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$AndroidComposeUiTestImpl.waitUntil(ComposeUiTest.android.kt:504)
+	at androidx.compose.ui.test.junit4.AndroidComposeTestRule.waitUntil(AndroidComposeTestRule.android.kt:339)
+	at io.github.karlagathon.signumpdf.InteractionTest.waitMenu(InteractionTest.kt:115)
+	at io.github.karlagathon.signumpdf.InteractionTest.g_eraseSelectedWordAndPrintInMenu(InteractionTest.kt:223)
+
+INSTRUMENTATION_STATUS: test=g_eraseSelectedWordAndPrintInMenu
+INSTRUMENTATION_STATUS_CODE: -2
+INSTRUMENTATION_STATUS: class=io.github.karlagathon.signumpdf.InteractionTest
+INSTRUMENTATION_STATUS: current=13
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=67
+INSTRUMENTATION_STATUS: stream=
+INSTRUMENTATION_STATUS: test=h_floatingPaletteMovesCollapsesAndRestores
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=io.github.karlagathon.signumpdf.InteractionTest
+INSTRUMENTATION_STATUS: current=13
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=67
+INSTRUMENTATION_STATUS: stack=androidx.compose.ui.test.ComposeTimeoutException: Condition still not satisfied after 10000 ms
+	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$AndroidComposeUiTestImpl.waitUntil(ComposeUiTest.android.kt:504)
+	at androidx.compose.ui.test.junit4.AndroidComposeTestRule.waitUntil(AndroidComposeTestRule.android.kt:339)
+	at io.github.karlagathon.signumpdf.InteractionTest.waitMenu(InteractionTest.kt:115)
+	at io.github.karlagathon.signumpdf.InteractionTest.h_floatingPaletteMovesCollapsesAndRestores(InteractionTest.kt:285)
+
+INSTRUMENTATION_STATUS: stream=
+Error in h_floatingPaletteMovesCollapsesAndRestores(io.github.karlagathon.signumpdf.InteractionTest):
+androidx.compose.ui.test.ComposeTimeoutException: Condition still not satisfied after 10000 ms
+	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$AndroidComposeUiTestImpl.waitUntil(ComposeUiTest.android.kt:504)
+	at androidx.compose.ui.test.junit4.AndroidComposeTestRule.waitUntil(AndroidComposeTestRule.android.kt:339)
+	at io.github.karlagathon.signumpdf.InteractionTest.waitMenu(InteractionTest.kt:115)
+	at io.github.karlagathon.signumpdf.InteractionTest.h_floatingPaletteMovesCollapsesAndRestores(InteractionTest.kt:285)
+
+INSTRUMENTATION_STATUS: test=h_floatingPaletteMovesCollapsesAndRestores
+INSTRUMENTATION_STATUS_CODE: -2
+INSTRUMENTATION_STATUS: class=io.github.karlagathon.signumpdf.Release111Test
+INSTRUMENTATION_STATUS: current=14
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=67
+INSTRUMENTATION_STATUS: stream=
+io.github.karlagathon.signumpdf.Release111Test:
+INSTRUMENTATION_STATUS: test=a2_homeActionsAndGlobalNavigation
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=io.github.karlagathon.signumpdf.Release111Test
+INSTRUMENTATION_STATUS: current=14
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=67
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=a2_homeActionsAndGlobalNavigation
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: class=io.github.karlagathon.signumpdf.Release111Test
+INSTRUMENTATION_STATUS: current=15
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=67
+INSTRUMENTATION_STATUS: stream=
+INSTRUMENTATION_STATUS: test=a_premiumHeaderAlignedToWordmark
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=io.github.karlagathon.signumpdf.Release111Test
+INSTRUMENTATION_STATUS: current=15
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=67
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=a_premiumHeaderAlignedToWordmark
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: class=io.github.karlagathon.signumpdf.Release111Test
+INSTRUMENTATION_STATUS: current=16
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=67
+INSTRUMENTATION_STATUS: stream=
+INSTRUMENTATION_STATUS: test=addTextCanContinueWithEmptySampleAndCancelOnPage
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=io.github.karlagathon.signumpdf.Release111Test
+INSTRUMENTATION_STATUS: current=16
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=67
+INSTRUMENTATION_STATUS: stack=java.lang.AssertionError: Failed to inject touch input.
+Reason: Expected exactly '1' node but could not find any node that satisfies: (Text + InputText + EditableText contains 'Edit' (ignoreCase: false))
+
+	at androidx.compose.ui.test.SemanticsNodeInteraction.fetchOneOrThrow(SemanticsNodeInteraction.kt:178)
+	at androidx.compose.ui.test.SemanticsNodeInteraction.fetchOneOrThrow$default(SemanticsNodeInteraction.kt:150)
+	at androidx.compose.ui.test.SemanticsNodeInteraction.fetchSemanticsNode(SemanticsNodeInteraction.kt:84)
+	at androidx.compose.ui.test.ActionsKt.performTouchInput(Actions.kt:389)
+	at androidx.compose.ui.test.AndroidActions.performClickImpl(Actions.android.kt:23)
+	at androidx.compose.ui.test.ActionsKt.performClick(Actions.kt:60)
+	at io.github.karlagathon.signumpdf.Release111Test.addTextCanContinueWithEmptySampleAndCancelOnPage(Release111Test.kt:1118)
+
+INSTRUMENTATION_STATUS: stream=
+Error in addTextCanContinueWithEmptySampleAndCancelOnPage(io.github.karlagathon.signumpdf.Release111Test):
+java.lang.AssertionError: Failed to inject touch input.
+Reason: Expected exactly '1' node but could not find any node that satisfies: (Text + InputText + EditableText contains 'Edit' (ignoreCase: false))
+
+	at androidx.compose.ui.test.SemanticsNodeInteraction.fetchOneOrThrow(SemanticsNodeInteraction.kt:178)
+	at androidx.compose.ui.test.SemanticsNodeInteraction.fetchOneOrThrow$default(SemanticsNodeInteraction.kt:150)
+	at androidx.compose.ui.test.SemanticsNodeInteraction.fetchSemanticsNode(SemanticsNodeInteraction.kt:84)
+	at androidx.compose.ui.test.ActionsKt.performTouchInput(Actions.kt:389)
+	at androidx.compose.ui.test.AndroidActions.performClickImpl(Actions.android.kt:23)
+	at androidx.compose.ui.test.ActionsKt.performClick(Actions.kt:60)
+	at io.github.karlagathon.signumpdf.Release111Test.addTextCanContinueWithEmptySampleAndCancelOnPage(Release111Test.kt:1118)
+
+INSTRUMENTATION_STATUS: test=addTextCanContinueWithEmptySampleAndCancelOnPage
+INSTRUMENTATION_STATUS_CODE: -2
+INSTRUMENTATION_STATUS: class=io.github.karlagathon.signumpdf.Release111Test
+INSTRUMENTATION_STATUS: current=17
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=67
+INSTRUMENTATION_STATUS: stream=
+INSTRUMENTATION_STATUS: test=b2_viewerFourActionsAndFullscreenRestore
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=io.github.karlagathon.signumpdf.Release111Test
+INSTRUMENTATION_STATUS: current=17
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=67
+INSTRUMENTATION_STATUS: stack=java.lang.AssertionError: Failed: assertExists.
+Reason: Expected exactly '1' node but could not find any node that satisfies: (TestTag = 'document_speed_dial')
+
+	at androidx.compose.ui.test.SemanticsNodeInteraction.fetchOneOrThrow(SemanticsNodeInteraction.kt:178)
+	at androidx.compose.ui.test.SemanticsNodeInteraction.fetchOneOrThrow$default(SemanticsNodeInteraction.kt:150)
+	at androidx.compose.ui.test.SemanticsNodeInteraction.fetchSemanticsNode(SemanticsNodeInteraction.kt:84)
+	at androidx.compose.ui.test.SemanticsNodeInteraction.fetchSemanticsNode$default(SemanticsNodeInteraction.kt:83)
+	at io.github.karlagathon.signumpdf.Release111Test.bounds(Release111Test.kt:85)
+	at io.github.karlagathon.signumpdf.Release111Test.b2_viewerFourActionsAndFullscreenRestore(Release111Test.kt:425)
+
+INSTRUMENTATION_STATUS: stream=
+Error in b2_viewerFourActionsAndFullscreenRestore(io.github.karlagathon.signumpdf.Release111Test):
+java.lang.AssertionError: Failed: assertExists.
+Reason: Expected exactly '1' node but could not find any node that satisfies: (TestTag = 'document_speed_dial')
+
+	at androidx.compose.ui.test.SemanticsNodeInteraction.fetchOneOrThrow(SemanticsNodeInteraction.kt:178)
+	at androidx.compose.ui.test.SemanticsNodeInteraction.fetchOneOrThrow$default(SemanticsNodeInteraction.kt:150)
+	at androidx.compose.ui.test.SemanticsNodeInteraction.fetchSemanticsNode(SemanticsNodeInteraction.kt:84)
+	at androidx.compose.ui.test.SemanticsNodeInteraction.fetchSemanticsNode$default(SemanticsNodeInteraction.kt:83)
+	at io.github.karlagathon.signumpdf.Release111Test.bounds(Release111Test.kt:85)
+	at io.github.karlagathon.signumpdf.Release111Test.b2_viewerFourActionsAndFullscreenRestore(Release111Test.kt:425)
+
+INSTRUMENTATION_STATUS: test=b2_viewerFourActionsAndFullscreenRestore
+INSTRUMENTATION_STATUS_CODE: -2
+INSTRUMENTATION_STATUS: class=io.github.karlagathon.signumpdf.Release111Test
+INSTRUMENTATION_STATUS: current=18
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=67
+INSTRUMENTATION_STATUS: stream=
+INSTRUMENTATION_STATUS: test=b3_searchResultDrawsHighlightOverPage
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=io.github.karlagathon.signumpdf.Release111Test
+INSTRUMENTATION_STATUS: current=18
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=67
+INSTRUMENTATION_STATUS: stack=java.lang.AssertionError: Failed to inject touch input.
+Reason: Expected exactly '1' node but could not find any node that satisfies: (ContentDescription = 'More actions' (ignoreCase: false))
+
+	at androidx.compose.ui.test.SemanticsNodeInteraction.fetchOneOrThrow(SemanticsNodeInteraction.kt:178)
+	at androidx.compose.ui.test.SemanticsNodeInteraction.fetchOneOrThrow$default(SemanticsNodeInteraction.kt:150)
+	at androidx.compose.ui.test.SemanticsNodeInteraction.fetchSemanticsNode(SemanticsNodeInteraction.kt:84)
+	at androidx.compose.ui.test.ActionsKt.performTouchInput(Actions.kt:389)
+	at androidx.compose.ui.test.AndroidActions.performClickImpl(Actions.android.kt:23)
+	at androidx.compose.ui.test.ActionsKt.performClick(Actions.kt:60)
+	at io.github.karlagathon.signumpdf.Release111Test.b3_searchResultDrawsHighlightOverPage(Release111Test.kt:448)
+
+INSTRUMENTATION_STATUS: stream=
+Error in b3_searchResultDrawsHighlightOverPage(io.github.karlagathon.signumpdf.Release111Test):
+java.lang.AssertionError: Failed to inject touch input.
+Reason: Expected exactly '1' node but could not find any node that satisfies: (ContentDescription = 'More actions' (ignoreCase: false))
+
+	at androidx.compose.ui.test.SemanticsNodeInteraction.fetchOneOrThrow(SemanticsNodeInteraction.kt:178)
+	at androidx.compose.ui.test.SemanticsNodeInteraction.fetchOneOrThrow$default(SemanticsNodeInteraction.kt:150)
+	at androidx.compose.ui.test.SemanticsNodeInteraction.fetchSemanticsNode(SemanticsNodeInteraction.kt:84)
+	at androidx.compose.ui.test.ActionsKt.performTouchInput(Actions.kt:389)
+	at androidx.compose.ui.test.AndroidActions.performClickImpl(Actions.android.kt:23)
+	at androidx.compose.ui.test.ActionsKt.performClick(Actions.kt:60)
+	at io.github.karlagathon.signumpdf.Release111Test.b3_searchResultDrawsHighlightOverPage(Release111Test.kt:448)
+
+INSTRUMENTATION_STATUS: test=b3_searchResultDrawsHighlightOverPage
+INSTRUMENTATION_STATUS_CODE: -2
+INSTRUMENTATION_STATUS: class=io.github.karlagathon.signumpdf.Release111Test
+INSTRUMENTATION_STATUS: current=19
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=67
+INSTRUMENTATION_STATUS: stream=
+INSTRUMENTATION_STATUS: test=b_actionMenuTilesBigAndNotCut
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=io.github.karlagathon.signumpdf.Release111Test
+INSTRUMENTATION_STATUS: current=19
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=67
+INSTRUMENTATION_STATUS: stack=java.lang.AssertionError: Failed to inject touch input.
+Reason: Expected exactly '1' node but could not find any node that satisfies: (TestTag = 'viewer_document_options')
+
+	at androidx.compose.ui.test.SemanticsNodeInteraction.fetchOneOrThrow(SemanticsNodeInteraction.kt:178)
+	at androidx.compose.ui.test.SemanticsNodeInteraction.fetchOneOrThrow$default(SemanticsNodeInteraction.kt:150)
+	at androidx.compose.ui.test.SemanticsNodeInteraction.fetchSemanticsNode(SemanticsNodeInteraction.kt:84)
+	at androidx.compose.ui.test.ActionsKt.performTouchInput(Actions.kt:389)
+	at androidx.compose.ui.test.AndroidActions.performClickImpl(Actions.android.kt:23)
+	at androidx.compose.ui.test.ActionsKt.performClick(Actions.kt:60)
+	at io.github.karlagathon.signumpdf.Release111Test.b_actionMenuTilesBigAndNotCut(Release111Test.kt:382)
+
+INSTRUMENTATION_STATUS: stream=
+Error in b_actionMenuTilesBigAndNotCut(io.github.karlagathon.signumpdf.Release111Test):
+java.lang.AssertionError: Failed to inject touch input.
+Reason: Expected exactly '1' node but could not find any node that satisfies: (TestTag = 'viewer_document_options')
+
+	at androidx.compose.ui.test.SemanticsNodeInteraction.fetchOneOrThrow(SemanticsNodeInteraction.kt:178)
+	at androidx.compose.ui.test.SemanticsNodeInteraction.fetchOneOrThrow$default(SemanticsNodeInteraction.kt:150)
+	at androidx.compose.ui.test.SemanticsNodeInteraction.fetchSemanticsNode(SemanticsNodeInteraction.kt:84)
+	at androidx.compose.ui.test.ActionsKt.performTouchInput(Actions.kt:389)
+	at androidx.compose.ui.test.AndroidActions.performClickImpl(Actions.android.kt:23)
+	at androidx.compose.ui.test.ActionsKt.performClick(Actions.kt:60)
+	at io.github.karlagathon.signumpdf.Release111Test.b_actionMenuTilesBigAndNotCut(Release111Test.kt:382)
+
+INSTRUMENTATION_STATUS: test=b_actionMenuTilesBigAndNotCut
+INSTRUMENTATION_STATUS_CODE: -2
+INSTRUMENTATION_STATUS: class=io.github.karlagathon.signumpdf.Release111Test
+INSTRUMENTATION_STATUS: current=20
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=67
+INSTRUMENTATION_STATUS: stream=
+INSTRUMENTATION_STATUS: test=c_pendingRedactionBlocksShareAndApplyRemovesText
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=io.github.karlagathon.signumpdf.Release111Test
+INSTRUMENTATION_STATUS: current=20
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=67
+INSTRUMENTATION_STATUS: stack=java.lang.AssertionError: Failed to inject touch input.
+Reason: Expected exactly '1' node but could not find any node that satisfies: (Text + InputText + EditableText contains 'Share' (ignoreCase: false))
+
+	at androidx.compose.ui.test.SemanticsNodeInteraction.fetchOneOrThrow(SemanticsNodeInteraction.kt:178)
+	at androidx.compose.ui.test.SemanticsNodeInteraction.fetchOneOrThrow$default(SemanticsNodeInteraction.kt:150)
+	at androidx.compose.ui.test.SemanticsNodeInteraction.fetchSemanticsNode(SemanticsNodeInteraction.kt:84)
+	at androidx.compose.ui.test.ActionsKt.performTouchInput(Actions.kt:389)
+	at androidx.compose.ui.test.AndroidActions.performClickImpl(Actions.android.kt:23)
+	at androidx.compose.ui.test.ActionsKt.performClick(Actions.kt:60)
+	at io.github.karlagathon.signumpdf.Release111Test.c_pendingRedactionBlocksShareAndApplyRemovesText(Release111Test.kt:463)
+
+INSTRUMENTATION_STATUS: stream=
+Error in c_pendingRedactionBlocksShareAndApplyRemovesText(io.github.karlagathon.signumpdf.Release111Test):
+java.lang.AssertionError: Failed to inject touch input.
+Reason: Expected exactly '1' node but could not find any node that satisfies: (Text + InputText + EditableText contains 'Share' (ignoreCase: false))
+
+	at androidx.compose.ui.test.SemanticsNodeInteraction.fetchOneOrThrow(SemanticsNodeInteraction.kt:178)
+	at androidx.compose.ui.test.SemanticsNodeInteraction.fetchOneOrThrow$default(SemanticsNodeInteraction.kt:150)
+	at androidx.compose.ui.test.SemanticsNodeInteraction.fetchSemanticsNode(SemanticsNodeInteraction.kt:84)
+	at androidx.compose.ui.test.ActionsKt.performTouchInput(Actions.kt:389)
+	at androidx.compose.ui.test.AndroidActions.performClickImpl(Actions.android.kt:23)
+	at androidx.compose.ui.test.ActionsKt.performClick(Actions.kt:60)
+	at io.github.karlagathon.signumpdf.Release111Test.c_pendingRedactionBlocksShareAndApplyRemovesText(Release111Test.kt:463)
+
+INSTRUMENTATION_STATUS: test=c_pendingRedactionBlocksShareAndApplyRemovesText
+INSTRUMENTATION_STATUS_CODE: -2
+INSTRUMENTATION_STATUS: class=io.github.karlagathon.signumpdf.Release111Test
+INSTRUMENTATION_STATUS: current=21
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=67
+INSTRUMENTATION_STATUS: stream=
+INSTRUMENTATION_STATUS: test=d_languageDropdownAsWideAsItsButton
+INSTRUMENTATION_STATUS_CODE: 1
