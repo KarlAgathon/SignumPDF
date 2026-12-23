@@ -878,7 +878,7 @@
     <string name="scan_filters">Filtry</string>
     <string name="scan_keep_scanning">Zachowaj strony</string>
     <string name="scan_leave_title">Opuścić skanowanie?</string>
-    <string name="scan_leave_text">Zeskanowane strony (%1$d) nie są jeszcze zapisane jako PDF. Odrzucić je?</string>
+    <string name="scan_leave_text">Skan nie jest jeszcze zapisany. Chcesz go zapisać?</string>
     <string name="scan_no_edges_adjust">Nie znaleziono krawędzi strony – dopasuj narożniki przez Przytnij</string>
     <string name="scan_page_n_cam">Strona %1$d</string>
     <string name="scan_page_preview">Strona %1$d – podgląd</string>

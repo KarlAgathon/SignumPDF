@@ -878,7 +878,7 @@
     <string name="scan_filters">Фильтры</string>
     <string name="scan_keep_scanning">Оставить страницы</string>
     <string name="scan_leave_title">Выйти из сканирования?</string>
-    <string name="scan_leave_text">Отсканированные страницы (%1$d) ещё не сохранены в PDF. Удалить их?</string>
+    <string name="scan_leave_text">Скан ещё не сохранён. Сохранить его?</string>
     <string name="scan_no_edges_adjust">Края страницы не найдены – подправьте углы через «Обрезать»</string>
     <string name="scan_page_n_cam">Страница %1$d</string>
     <string name="scan_page_preview">Страница %1$d – предпросмотр</string>

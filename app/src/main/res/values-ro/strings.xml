@@ -878,7 +878,7 @@
     <string name="scan_filters">Filtre</string>
     <string name="scan_keep_scanning">Păstrează paginile</string>
     <string name="scan_leave_title">Părăsești scanarea?</string>
-    <string name="scan_leave_text">%1$d pagini scanate nu sunt încă salvate ca PDF. Renunți la ele?</string>
+    <string name="scan_leave_text">Scanarea nu este încă salvată. Vrei să o salvezi?</string>
     <string name="scan_no_edges_adjust">Marginile paginii nu au fost găsite – ajustează colțurile cu Decupează</string>
     <string name="scan_page_n_cam">Pagina %1$d</string>
     <string name="scan_page_preview">Pagina %1$d – previzualizare</string>

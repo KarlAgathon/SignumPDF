@@ -878,7 +878,7 @@
     <string name="scan_filters">Filtre</string>
     <string name="scan_keep_scanning">Behold siderne</string>
     <string name="scan_leave_title">Vil du forlade scanningen?</string>
-    <string name="scan_leave_text">%1$d scannede sider er endnu ikke gemt som PDF. Vil du kassere dem?</string>
+    <string name="scan_leave_text">Scanningen er ikke gemt endnu. Vil du gemme den?</string>
     <string name="scan_no_edges_adjust">Sidekanter blev ikke fundet – justér hjørnerne med Beskær</string>
     <string name="scan_page_n_cam">Side %1$d</string>
     <string name="scan_page_preview">Side %1$d – eksempel</string>

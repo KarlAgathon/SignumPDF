@@ -878,7 +878,7 @@
     <string name="scan_filters">Filtros</string>
     <string name="scan_keep_scanning">Conservar las páginas</string>
     <string name="scan_leave_title">¿Salir del escaneo?</string>
-    <string name="scan_leave_text">%1$d páginas escaneadas aún no se han guardado como PDF. ¿Descartarlas?</string>
+    <string name="scan_leave_text">El escaneo aún no está guardado. ¿Quieres guardarlo?</string>
     <string name="scan_no_edges_adjust">No se encontraron los bordes: ajusta las esquinas con Recortar</string>
     <string name="scan_page_n_cam">Página %1$d</string>
     <string name="scan_page_preview">Página %1$d: vista previa</string>

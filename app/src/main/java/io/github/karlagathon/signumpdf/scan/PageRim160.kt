@@ -1,0 +1,80 @@
+package io.github.karlagathon.signumpdf.scan
+
+import kotlin.math.max
+import kotlin.math.min
+import kotlin.math.roundToInt
+
+/**
+ * 1.6.0 (owner's video 23.12.2026, a letter photographed in the evening): what is not paper along the edge of a cut-out page.
+ * Until now every edge was compared with the brightest paper in the middle of the page. The lower part of the letter lay in a soft
+ * shadow, so the paper there counted as table: it was painted over line by line, right through the small print, and what was left
+ * became black teeth. Now each line is compared with the paper beside it, the depth has to agree with the lines around it, and the
+ * colour that is painted is that of the paper right there. Pure, so it is tested on the JVM. Sides: 0 left, 1 right, 2 top, 3 bottom.
+ */
+internal object PageRim160 {
+    private fun at(g: IntArray, w: Int, h: Int, side: Int, a: Int, d: Int) = when (side) { 0 -> g[a * w + d]; 1 -> g[a * w + w - 1 - d]; 2 -> g[d * w + a]; else -> g[(h - 1 - d) * w + a] }
+
+    /** the paper of the page: the bright majority in its middle */
+    fun paper(g: IntArray, w: Int, h: Int): Int {
+        val count = IntArray(256); var n = 0
+        for (y in h / 4 until h * 3 / 4 step 3) for (x in w / 4 until w * 3 / 4 step 3) { count[g[y * w + x].coerceIn(0, 255)]++; n++ }
+        if (n == 0) return 0
+        var left = (n * .8).toInt().coerceAtMost(n - 1)
+        for (v in 0..255) { left -= count[v]; if (left < 0) return v }
+        return 255
+    }
+
+    /** how much of each side is cut away: a narrow strip that is there along most of the side */
+    fun trim(g: IntArray, w: Int, h: Int): IntArray {
+        val paper = paper(g, w, h)
+        return IntArray(4) { side ->
+            val depth = if (side < 2) w else h; val length = if (side < 2) h else w
+            val limit = (depth * .03).roundToInt().coerceIn(2, 36); val probe = (limit + 4).coerceAtMost(depth - 1)
+            val runs = ArrayList<Int>(); var started = 0
+            for (a in length / 12 until length - length / 12 step max(1, length / 240)) {
+                val inner = at(g, w, h, side, a, probe)
+                if (inner < max(90f, min(150f, paper * .6f))) { runs.add(0); continue }   // dark inside too: a dark page or a photo, do not guess
+                val step = min(38f, max(22f, inner * .25f)); var d = 0
+                while (d < limit && inner - at(g, w, h, side, a, d) >= step) d++
+                if (d > 0) started++
+                runs.add(d)
+            }
+            runs.sort()
+            fun part(f: Double) = runs[((runs.size - 1) * f).roundToInt()]
+            // a run that hits the limit everywhere is not an edge strip (dark border printed on the page)
+            if (runs.isEmpty() || started < runs.size * .55 || runs[runs.size / 2] >= limit) 0
+            // an even strip goes completely; of a wedge only what is there nearly everywhere, so nothing of the page goes with it
+            else ((if (part(.9) - part(.1) <= 6) part(.9) else part(.25)) + 1).coerceAtMost(limit)
+        }
+    }
+
+    /** [runs]: for each side and line how many pixels from outside are not paper; [level]: the brightness of the paper beside them */
+    class Rim(val runs: Array<IntArray>, val level: Array<IntArray>, val paper: Int) { val any get() = runs.any { r -> r.any { it > 0 } } }
+
+    fun wedges(g: IntArray, w: Int, h: Int): Rim? {
+        val paper = paper(g, w, h); if (paper < 100) return null
+        val runs = Array(4) { IntArray(if (it < 2) h else w) }; val levels = Array(4) { IntArray(if (it < 2) h else w) }
+        for (side in 0 until 4) {
+            val depth = if (side < 2) w else h; val length = if (side < 2) h else w
+            val limit = (depth * .07).roundToInt().coerceAtLeast(2); val to = min(depth, limit * 3); if (to <= limit) continue
+            val strip = IntArray(to - limit)
+            val own = IntArray(length) { a -> for (d in strip.indices) strip[d] = at(g, w, h, side, a, limit + d); strip.sort(); strip[(strip.size * .75).toInt()] }
+            val near = max(4, length / 40)
+            val raw = IntArray(length) { a ->
+                val level = middle(own, a, near); levels[side][a] = level
+                if (level < paper * .5f) 0 else {
+                    val cut = level - max(26f, level * .2f); var d = 0
+                    while (d < limit && at(g, w, h, side, a, d) < cut) d++
+                    // a run that reaches the limit is not a wedge but content or a dark page border: leave the line
+                    if (d < limit) d else 0
+                }
+            }
+            val around = max(4, length / 90)
+            for (a in 0 until length) { val m = middle(raw, a, around); runs[side][a] = if (raw[a] == 0) m else min(raw[a], m + 2) }
+            if (runs[side].count { it > 0 } < length / 5) runs[side].fill(0)
+        }
+        return Rim(runs, levels, paper).takeIf { it.any }
+    }
+
+    private fun middle(v: IntArray, at: Int, r: Int): Int { val p = v.copyOfRange(max(0, at - r), min(v.size, at + r + 1)); p.sort(); return p[p.size / 2] }
+}

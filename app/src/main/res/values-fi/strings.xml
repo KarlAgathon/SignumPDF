@@ -878,7 +878,7 @@
     <string name="scan_filters">Suodattimet</string>
     <string name="scan_keep_scanning">Säilytä sivut</string>
     <string name="scan_leave_title">Poistutaanko skannauksesta?</string>
-    <string name="scan_leave_text">%1$d skannattua sivua ei ole vielä tallennettu PDF:ksi. Hylätäänkö ne?</string>
+    <string name="scan_leave_text">Skannausta ei ole vielä tallennettu. Haluatko tallentaa sen?</string>
     <string name="scan_no_edges_adjust">Sivun reunoja ei löytynyt – säädä kulmia Rajaa-toiminnolla</string>
     <string name="scan_page_n_cam">Sivu %1$d</string>
     <string name="scan_page_preview">Sivu %1$d – esikatselu</string>

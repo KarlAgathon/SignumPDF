@@ -878,7 +878,7 @@
     <string name="scan_filters">عوامل التصفية</string>
     <string name="scan_keep_scanning">الاحتفاظ بالصفحات</string>
     <string name="scan_leave_title">هل تريد مغادرة المسح؟</string>
-    <string name="scan_leave_text">%1$d صفحة ممسوحة لم تُحفظ بعد كملف PDF. هل تريد تجاهلها؟</string>
+    <string name="scan_leave_text">لم يُحفظ المسح بعد. هل تريد حفظه؟</string>
     <string name="scan_no_edges_adjust">لم يتم العثور على حواف الصفحة – اضبط الزوايا عبر «قص»</string>
     <string name="scan_page_n_cam">الصفحة %1$d</string>
     <string name="scan_page_preview">الصفحة %1$d – معاينة</string>

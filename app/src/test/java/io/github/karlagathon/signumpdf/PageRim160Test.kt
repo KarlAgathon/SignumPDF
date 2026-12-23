@@ -1,0 +1,48 @@
+package io.github.karlagathon.signumpdf
+
+import io.github.karlagathon.signumpdf.scan.PageRim160
+import org.junit.Assert.assertArrayEquals
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+/** 1.6.0 (owner's video 23.12.2026): the edge of a page is cleaned without touching the print */
+class PageRim160Test {
+    private val w = 640; private val h = 900
+    /** a made-up letter: small print near the lower edge, the light falls off towards the bottom and the left */
+    private fun letter(dim: Boolean = true) = IntArray(w * h) { i ->
+        val x = i % w; val y = i / w
+        val paper = if (!dim) 225 else (172 - 46f * (y / h.toFloat()) * (y / h.toFloat()) - 14f * (1 - x / w.toFloat())).toInt()
+        val print = (y in 852..882 && x in 22..600 && (y / 5) % 2 == 0 && (x / 3) % 3 != 0) || (y in 200..700 && x in 60..500 && (y / 7) % 3 == 0 && (x / 4) % 3 != 0) || (x in 14..15 && y in 846..886)
+        if (print) paper / 3 else paper
+    }
+
+    @Test fun paperInTheShadowIsPaper() {
+        assertNull("nothing is painted", PageRim160.wedges(letter(), w, h)); assertArrayEquals(intArrayOf(0, 0, 0, 0), PageRim160.trim(letter(), w, h))
+        assertNull(PageRim160.wedges(letter(false), w, h))
+    }
+
+    @Test fun theTableBesideThePageGoesAndThePrintStays() {
+        val g = letter(); fun table(y: Int) = 12 * (h - y) / h     // a wedge on the left: 12 px at the top, nothing at the bottom
+        for (y in 0 until h) for (x in 0 until table(y)) g[y * w + x] = 60 + (x * 7 + y * 3) % 20
+        val r = PageRim160.wedges(g, w, h); assertNotNull(r)
+        for (y in 20 until h - 20) assertTrue("line $y: ${r!!.runs[0][y]} of ${table(y)}", r.runs[0][y] in table(y) - 1..table(y) + 2)
+        assertTrue("the small print", (846..886).all { r!!.runs[0][it] < 14 }); assertEquals(0, r!!.runs[3].max()); assertEquals(0, r.runs[1].max())
+        assertTrue("the colour of the paper right there", r.level[0][880] < r.level[0][60])
+    }
+
+    @Test fun anEvenStripIsCutAlsoInDimLight() {
+        val g = letter(); for (y in h - 6 until h) for (x in 0 until w) g[y * w + x] = 40
+        assertEquals(7, PageRim160.trim(g, w, h)[3]); assertEquals(0, PageRim160.trim(g, w, h)[2])
+    }
+
+    @Test fun ofAWedgeOnlyTheCommonPartIsCut() {
+        val g = letter(); fun table(y: Int) = 2 + 14 * (h - y) / h
+        for (y in 0 until h) for (x in 0 until table(y)) g[y * w + x] = 50
+        assertTrue(PageRim160.trim(g, w, h)[0] in 3..9)
+    }
+
+    @Test fun aDarkPageIsLeftAlone() { assertNull(PageRim160.wedges(IntArray(w * h) { 60 }, w, h)) }
+}

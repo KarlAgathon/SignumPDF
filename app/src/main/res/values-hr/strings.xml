@@ -878,7 +878,7 @@
     <string name="scan_filters">Filtri</string>
     <string name="scan_keep_scanning">Zadrži stranice</string>
     <string name="scan_leave_title">Ostaviti skeniranje?</string>
-    <string name="scan_leave_text">Skenirane stranice još nisu spremljene kao PDF. Odbaciti ih? Broj stranica: %1$d.</string>
+    <string name="scan_leave_text">Sken još nije spremljen. Želiš li ga spremiti?</string>
     <string name="scan_no_edges_adjust">Stranica rubovi nisu pronađeni – prilagoditi kutove s Crop</string>
     <string name="scan_page_n_cam">Stranica %1$d</string>
     <string name="scan_page_preview">Stranica %1$d – pregled</string>

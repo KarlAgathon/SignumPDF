@@ -538,6 +538,12 @@ object PdfEngine {
                     if (mirrorX) n[2] + sx * o[0] else n[0] - sx * o[0],
                     if (mirrorY) n[3] + sy * o[1] else n[1] - sy * o[1],
                 )
+                // 1.6.0: a frame that would cut the picture at its new place goes along
+                if (opacity == null || opacity >= 0.999f) {
+                    val c = listOf(o[0] to o[1], o[2] to o[1], o[0] to o[3], o[2] to o[3]).map { (x, y) -> Affine.apply(pMat, x, y).let { g.toDisplay(it[0], it[1]) } }
+                    val to = RectF2(c.minOf { it[0] }, c.minOf { it[1] }, c.maxOf { it[0] }, c.maxOf { it[1] })
+                    if (MoveOut160.move(t.list, g, listOf(GfxItem(p - 1, p, img.bounds, img.ctm, true)), to, pMat)) { writeTokens(d, page, t.list); saveVerified(d, out); return@withDoc }
+                }
                 val nMat = Affine.mul(Affine.mul(img.ctm, pMat), Affine.inv(img.ctm))
                 val repl = ArrayList<Any>()
                 repl += Operator.getOperator("q")

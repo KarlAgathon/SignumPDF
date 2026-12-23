@@ -878,7 +878,7 @@
     <string name="scan_filters">Filtreler</string>
     <string name="scan_keep_scanning">Sayfaları tut</string>
     <string name="scan_leave_title">Taramadan çıkılsın mı?</string>
-    <string name="scan_leave_text">%1$d taranmış sayfa henüz PDF olarak kaydedilmedi. Atılsın mı?</string>
+    <string name="scan_leave_text">Tarama henüz kaydedilmedi. Kaydetmek ister misin?</string>
     <string name="scan_no_edges_adjust">Sayfa kenarları bulunamadı – köşeleri Kırp ile ayarlayın</string>
     <string name="scan_page_n_cam">Sayfa %1$d</string>
     <string name="scan_page_preview">Sayfa %1$d – önizleme</string>

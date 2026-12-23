@@ -164,10 +164,10 @@ class ZoomGeo(
         val pad = list.layoutInfo.beforeContentPadding
         val top = ZoomAnchor.pageTop(a.dy, c.y, z1)
         val offset = kotlin.math.round(pad - top).toInt()
-        scope.launch {
-            try { list.scrollToItem(a.page, offset) }
-            catch (e: IllegalArgumentException) { list.scrollToItem(a.page, offset.coerceAtLeast(0)) }
-        }
+        // 1.6.0 (owner's video 23.12.2026): placed together with the new size, in one step. It used to be placed first, with the old size of
+        // the page above; that page then grew and pushed the touched word down, away from the finger
+        try { list.requestScrollToItem(a.page, offset) }
+        catch (e: IllegalArgumentException) { list.requestScrollToItem(a.page, offset.coerceAtLeast(0)) }
         val col = ZoomAnchor.columnWidth(viewportPx, basePagePx, z1, paddingPx)
         val target = kotlin.math.round(ZoomAnchor.horizontalScroll(a.u, c.x, col, viewportPx, z1)).toInt()
         val gen = ++hGen

@@ -1666,11 +1666,15 @@ fun ScanScreen() {
         if (showingOtherSide && page != null) capture(cardFront = page.file.absolutePath)
         else capture(selected)
     }
-    var rendered by remember(reviewPage, editingSide) { mutableStateOf<ScanRender?>(null) }
+    // 1.6.0 (owner's video 23.12.2026: the page went black after every change): the picture stays until the new one is there,
+    // and a page that is shown for the first time comes in a small size first
+    var rendered by remember(reviewPage?.file?.absolutePath, editingSide) { mutableStateOf<ScanRender?>(null) }
+    var fresh160 by remember(reviewPage, editingSide) { mutableStateOf(false) }
     var previewFailed by remember(reviewPage) { mutableStateOf(false) }
     LaunchedEffect(reviewPage, editingSide) {
         if (reviewPage != null) {
             try {
+                if (rendered == null) rendered = withContext(Dispatchers.Default) { runCatching { renderScanPage(reviewPage, 1100, composeCard = !editingSide) }.getOrNull() }
                 rendered = withContext(Dispatchers.Default) {
                     val result = renderScanPage(reviewPage, if (isCard) 3508 else Int.MAX_VALUE, composeCard = !editingSide) ?: throw java.io.IOException()
                     val bitmap = result.bitmap
@@ -1685,6 +1689,7 @@ fun ScanScreen() {
                         result.copy(bitmap = previewBitmap)
                     } else result
                 }
+                fresh160 = true
             } catch (error: Exception) {
                 if (error is kotlinx.coroutines.CancellationException) throw error
                 previewFailed = true
@@ -1694,7 +1699,7 @@ fun ScanScreen() {
         }
     }
     val preview = rendered
-    val enabled = preview != null && !capturing && App.busy == null && !pendingSave && imageExport == null
+    val enabled = preview != null && fresh160 && !capturing && App.busy == null && !pendingSave && imageExport == null
 
     val pageActs = PageActs153(
             filter = { set, f ->
@@ -1839,6 +1844,7 @@ fun ScanScreen() {
                     ZoomImage(shown, reviewPage ?: page, onHold = { holdOriginal149 = it }) { fullPreview = true }
                 } else Text(stringResource(if (previewFailed) R.string.scan_preview_failed else R.string.loading),
                     color = colors.text, modifier = Modifier.align(Alignment.Center).padding(12.dp))
+                if (shown != null && !fresh160 && !previewFailed) androidx.compose.material3.CircularProgressIndicator(Modifier.align(Alignment.Center).size(44.dp).testTag("scan160_wait"), color = Gold149, strokeWidth = 3.dp)
                 if (holdOriginal149) Box(Modifier.align(Alignment.TopCenter).padding(top = 10.dp).clip(RoundedCornerShape(18.dp))
                     .background(Color(0xFF26241F)).border(1.dp, Gold149, RoundedCornerShape(18.dp)).padding(horizontal = 16.dp, vertical = 8.dp)
                     .testTag("scan149_original_label")) {
@@ -1985,7 +1991,7 @@ fun ScanScreen() {
     if (leaveDialog) SignumDialog(stringResource(R.string.scan_leave_title), { leaveDialog = false },
         stringResource(R.string.scan_discard_session), { ScanSession.clear(ctx); App.back() },
         dismissLabel = stringResource(R.string.scan_cancel_keep)) {
-        Hint(stringResource(R.string.scan_leave_text, pages.size))
+        Hint(stringResource(R.string.scan_leave_text))
         // 1.3.7 beta.3 (redesign 1.8): "Save and exit" first — leaving should not cost the pages
         if (pages.isNotEmpty() && addTo == null) SButton(stringResource(R.string.save), {
             leaveDialog = false

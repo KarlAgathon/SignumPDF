@@ -39,3 +39,6 @@ Book gets pictures for "2 pages / 1 picture / Ask me" (mockup 4), then preview a
 17:35 (owner): the gold camera button takes a picture every time, also with "Auto" on (it was locked while the camera made its own attempts).
 17:37 (owner): starting filters: Document, Business card, Whiteboard = Whiteboard; Book = Black and white (pages with printed colour keep it, rule of 14.12.2026); ID card and passport = Auto, the same quality.
 17:54 (owner): ID card and passport: Careful is the default (with 3 s), Fast stays as the other choice; a choice made by the user is kept.
+18:47 (owner, video of choosing text): the held word jumped away from the finger and the page grew 30 % with every word: fixed. Noted for later: "Applying…" darkens the whole screen for about a second with every highlight.
+18:50 (owner, video): a moved picture was cut off by the frame of its old place: the frame goes along, or the picture is drawn again outside it (MoveOut160).
+18:52 (owner, video of a scan): small print in the shadow at the lower edge was painted over in stripes and black teeth stayed at the edge, with every filter: each line is now compared with the paper beside it (PageRim160). The page stays in view while the next one is made. "1 scanned pages" is gone.

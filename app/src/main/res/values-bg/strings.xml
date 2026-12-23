@@ -878,7 +878,7 @@
     <string name="scan_filters">Филтри</string>
     <string name="scan_keep_scanning">Запазване на страниците</string>
     <string name="scan_leave_title">Да се излезе ли от сканирането?</string>
-    <string name="scan_leave_text">Сканирани страници (%1$d) още не са запазени като PDF. Да се отхвърлят ли?</string>
+    <string name="scan_leave_text">Сканирането още не е запазено. Искаш ли да го запазиш?</string>
     <string name="scan_no_edges_adjust">Краищата на страницата не са открити – коригирайте ъглите с „Изрязване“</string>
     <string name="scan_page_n_cam">Страница %1$d</string>
     <string name="scan_page_preview">Страница %1$d – визуализация</string>

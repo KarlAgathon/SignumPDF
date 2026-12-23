@@ -879,7 +879,7 @@
     <string name="scan_filters">Filters</string>
     <string name="scan_keep_scanning">Keep the pages</string>
     <string name="scan_leave_title">Leave the scan?</string>
-    <string name="scan_leave_text">%1$d scanned pages are not saved as a PDF yet. Discard them?</string>
+    <string name="scan_leave_text">The scan is not saved yet. Do you want to save it?</string>
     <string name="scan_no_edges_adjust">Page edges not found – adjust the corners with Crop</string>
     <string name="scan_page_n_cam">Page %1$d</string>
     <string name="scan_page_preview">Page %1$d – preview</string>

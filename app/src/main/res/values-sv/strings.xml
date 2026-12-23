@@ -878,7 +878,7 @@
     <string name="scan_filters">Filter</string>
     <string name="scan_keep_scanning">Behåll sidorna</string>
     <string name="scan_leave_title">Vill du lämna skanningen?</string>
-    <string name="scan_leave_text">%1$d skannade sidor har inte sparats som PDF ännu. Vill du kasta dem?</string>
+    <string name="scan_leave_text">Skanningen är inte sparad än. Vill du spara den?</string>
     <string name="scan_no_edges_adjust">Sidkanterna hittades inte – justera hörnen med Beskär</string>
     <string name="scan_page_n_cam">Sida %1$d</string>
     <string name="scan_page_preview">Sida %1$d – förhandsvisning</string>

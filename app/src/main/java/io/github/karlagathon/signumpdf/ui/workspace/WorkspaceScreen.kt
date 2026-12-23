@@ -1219,11 +1219,12 @@ fun WorkspaceScreen(scr: Screen.Workspace, st: WsState) {
             if (fullScreen && !st.marking154 && s.info?.canModify == true) st.overlays.lastOrNull { it.page == page && (hitOverlay(it, x, y) || hitInk159(it, x, y)) }?.let { o ->
                 if (st.startEditing153()) { fullScreen = false; st.one159 = null; st.selected = o.id }; return@sel }
             st.selected = null; st.selDragging = true
-            // 1.13 smart focus: a long press also brings the pressed spot ~30 % closer (up to 2.6×), the spot stays
+            // 1.13 smart focus: a long press also brings the pressed spot ~30 % closer, the spot stays
             // under the finger
             if (st.markTool154 == null) s.geoms.getOrNull(page)?.let { g ->
                 val z0 = st.zoom
-                if (z0 < 2.6f) { val z1 = (z0 * 1.3f).coerceAtMost(2.6f); if (zoomGeo.focus(page, x, y, g.width, z0, z1)) st.zoom = z1 }
+                // 1.6.0: once, not again with every word that is chosen (it grew 30 % each time until the lines did not fit any more)
+                if (z0 < 1.25f) { val z1 = 1.3f; if (zoomGeo.focus(page, x, y, g.width, z0, z1)) st.zoom = z1 }
             }
             loadScan(page) { sc ->
                 val i = charAt(sc, x, y)

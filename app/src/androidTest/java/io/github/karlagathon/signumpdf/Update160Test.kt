@@ -218,6 +218,37 @@ class Update160Test {
         } finally { ui { Prefs.scanAutoCapture = auto; Prefs.setAfter160("DOCUMENT", 0); App.home(); ScanSession.clear(ctx) } }
     }
 
+    /** a held word stays under the finger, also on a page that begins in the middle of the screen; and the page grows once, not with every word */
+    @Test fun i_wordUnderTheFinger() {
+        val f = File(folder, "Held word.pdf"); PdfTools.textToPdf("First page\n" + (1..260).joinToString("\n") { "Line $it of a made-up paper with some words" }, f, 13f); var id = ""
+        ui { App.home(); App.openDocument(android.net.Uri.fromFile(f)) { s -> id = s.id; App.go(Screen.Workspace(s.id, WsMode.VIEW)) } }; rule.waitUntil(30_000) { id.isNotEmpty() && App.top is Screen.Workspace }; Thread.sleep(2500); rule.waitForIdle()
+        val st = io.github.karlagathon.signumpdf.ui.workspace.WsStateRegistry.find(id)!!; val v = view(); var tries = 0
+        // the second page begins in the middle
+        while (tries++ < 12) { val top = rule.runOnUiThread { st.pagePlacement[1]?.first?.y }; if (top != null && top > v.height * .25f && top < v.height * .55f) break; finger(Offset(v.width * .5f, v.height * .7f), Offset(v.width * .5f, v.height * .55f), steps = 30); Thread.sleep(500) }
+        fun at(): Pair<Offset, Float> = rule.runOnUiThread { st.pagePlacement[1]!! }
+        val (o, k) = at(); assertTrue("page 2 begins in the middle: $o", o.y > v.height * .2f); val z0 = rule.runOnUiThread { st.zoom }; val press = Offset(v.width * .3f, o.y + v.height * .25f); val pt = (press - o) / k; shot("690_before_$name")
+        finger(press, hold = 900); Thread.sleep(1500); rule.waitForIdle(); shot("691_held_$name"); val (o2, k2) = at(); val now = o2 + pt * k2; assertTrue("a word is chosen", rule.runOnUiThread { st.textSel != null }); val z1 = rule.runOnUiThread { st.zoom }; assertTrue("closer: $z0 → $z1", z1 > z0)
+        assertTrue("under the finger: $press → $now", (now - press).getDistance() < 40f)
+        finger(now + Offset(v.width * .1f, 90f), hold = 900); Thread.sleep(1200); rule.waitForIdle(); assertEquals("grows once", z1, rule.runOnUiThread { st.zoom }, .01f); shot("692_again_$name")
+    }
+
+    /** a picture inside a frame is moved: all of it is seen at the new place, nothing is left at the old one (drawn by Android itself) */
+    @Test fun j_aMovedPictureIsWhole() {
+        val src = File(folder, "Frame.pdf"); val out = File(folder, "Frame moved.pdf")
+        com.tom_roush.pdfbox.pdmodel.PDDocument().use { d ->
+            val p = com.tom_roush.pdfbox.pdmodel.PDPage(com.tom_roush.pdfbox.pdmodel.common.PDRectangle(500f, 700f)); d.addPage(p); p.resources = com.tom_roush.pdfbox.pdmodel.PDResources()
+            p.resources.put(com.tom_roush.pdfbox.cos.COSName.getPDFName("Im0"), com.tom_roush.pdfbox.pdmodel.graphics.image.LosslessFactory.createFromImage(d, Bitmap.createBitmap(40, 20, Bitmap.Config.ARGB_8888).apply { eraseColor(0xFF1030C0.toInt()) }))
+            val c = com.tom_roush.pdfbox.pdmodel.common.PDStream(d); c.createOutputStream().use { it.write("q 100 400 200 100 re W n q 200 0 0 100 100 400 cm /Im0 Do Q Q".toByteArray()) }; p.setContents(c); d.save(src)
+        }
+        val hit = io.github.karlagathon.signumpdf.pdf.Graphics.objectAt(src, 0, 200f, 250f)!!; val b = hit.bounds
+        io.github.karlagathon.signumpdf.pdf.Graphics.transform(src, out, hit, io.github.karlagathon.signumpdf.pdf.RectF2(b.left + 150f, b.top + 200f, b.right + 150f, b.bottom + 200f))
+        val bmp = Bitmap.createBitmap(500, 700, Bitmap.Config.ARGB_8888).apply { eraseColor(-1) }
+        android.os.ParcelFileDescriptor.open(out, android.os.ParcelFileDescriptor.MODE_READ_ONLY).use { fd -> android.graphics.pdf.PdfRenderer(fd).use { r -> r.openPage(0).use { it.render(bmp, null, null, android.graphics.pdf.PdfRenderer.Page.RENDER_MODE_FOR_DISPLAY) } } }
+        fun blue(x: Int, y: Int) = bmp.getPixel(x, y).let { android.graphics.Color.blue(it) > 150 && android.graphics.Color.red(it) < 80 }
+        for ((x, y) in listOf(256 to 406, 444 to 406, 256 to 494, 444 to 494, 350 to 450)) assertTrue("$x,$y is there", blue(x, y))
+        for ((x, y) in listOf(110 to 210, 200 to 250, 290 to 290)) assertTrue("$x,$y is empty", !blue(x, y))
+    }
+
     /** the new words in the language of the app (set from outside) */
     @Test fun w_words() {
         val l = App.activity!!.resources.configuration.locales[0].language; ui { Prefs.saveMore160 = true }

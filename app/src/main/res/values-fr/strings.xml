@@ -878,7 +878,7 @@
     <string name="scan_filters">Filtres</string>
     <string name="scan_keep_scanning">Conserver les pages</string>
     <string name="scan_leave_title">Quitter la numérisation ?</string>
-    <string name="scan_leave_text">%1$d pages numérisées ne sont pas encore enregistrées en PDF. Les abandonner ?</string>
+    <string name="scan_leave_text">La numérisation n\'est pas encore enregistrée. Voulez-vous l\'enregistrer ?</string>
     <string name="scan_no_edges_adjust">Bords de la page introuvables – ajustez les coins avec Rogner</string>
     <string name="scan_page_n_cam">Page %1$d</string>
     <string name="scan_page_preview">Page %1$d – aperçu</string>

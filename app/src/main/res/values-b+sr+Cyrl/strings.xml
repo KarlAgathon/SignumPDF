@@ -878,7 +878,7 @@
     <string name="scan_filters">Филтери</string>
     <string name="scan_keep_scanning">Задржи странице</string>
     <string name="scan_leave_title">Напустити скенирање?</string>
-    <string name="scan_leave_text">Скениране странице још нису сачуване као PDF. Одбацити их? Број страница: %1$d.</string>
+    <string name="scan_leave_text">Скен још није сачуван. Желиш ли да га сачуваш?</string>
     <string name="scan_no_edges_adjust">Ивице страница нису нађене — прилагодите углове са Цртачем</string>
     <string name="scan_page_n_cam">Страница %1$d</string>
     <string name="scan_page_preview">Страница %1$d — преглед</string>

@@ -11,6 +11,10 @@ SIGNUM PDF 1.6.0 • build 147
 - [CHANGED] ID card and passport begin with Careful: it focuses first and shows the picture for 3 seconds. Fast is one touch away, and what you chose yourself stays.
 - [CHANGED] Starting filters: Document, Business card and Whiteboard begin with Whiteboard, Book with Black and white, ID card and Passport with Auto. What you chose yourself stays.
 - [FIXED] The gold camera button takes a picture every time, also when Auto is on.
+- [FIXED] A picture that is moved or made larger is no longer cut off by the frame of its old place.
+- [FIXED] Letters and numbers near the edge of a scan stay whole, also when that part of the paper lies in a shadow. No black teeth along the edge any more.
+- [CHANGED] After a change the page stays in view until the new one is ready. The screen no longer goes black.
+- [FIXED] A held word stays under the finger. The page used to jump away from it, and it grew with every word that was chosen.
 - [CHANGED] Settings, Scanning: the main scanner at the top, then ID card, Passport, Document, Book, Business card and Whiteboard, all of the same size. Each shows what is chosen and has everything for itself inside.
 
 SIGNUM PDF 1.5.9 • build 146

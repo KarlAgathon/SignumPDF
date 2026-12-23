@@ -525,53 +525,18 @@ internal object OpenCvScanner {
         try { sample.getPixels(px,0,sw,0,0,sw,sh) }
         finally { if(sample!==input) sample.recycle() }
         val gray=QuadDetector.luminance(px)
-        fun trim(side:Int): Int {
-            val depth=if(side<2) sw else sh
-            val length=if(side<2) sh else sw
-            // beta.15 (owner 14.12.2026): a jagged dark edge (table / background seen past the paper edge, uneven
-            // width) was kept because the old rule wanted one straight band. Now each line measures its own dark
-            // run from the outside; when most lines start dark, the crop takes the 90th percentile of those runs
-            // (still never more than 3 % of the side), so the whole ragged strip goes.
-            val limit=(depth*.03).roundToInt().coerceIn(2,36)
-            val probe=(limit+4).coerceAtMost(depth-1)
-            fun at(a:Int,d:Int): Int = when(side) {
-                0 -> gray[a*sw+d]
-                1 -> gray[a*sw+sw-1-d]
-                2 -> gray[d*sw+a]
-                else -> gray[(sh-1-d)*sw+a]
-            }
-            val runs=ArrayList<Int>()
-            var started=0; var count=0
-            for(a in length/12 until length-length/12 step max(1,length/240)) {
-                count++
-                val inner=at(a,probe)
-                if(inner<150) { runs.add(0); continue }   // dark inside too: a dark page or a photo, do not guess
-                var d=0
-                while(d<limit && inner-at(a,d)>=38) d++
-                if(d>0) started++
-                runs.add(d)
-            }
-            if(count==0 || started<count*.55) return 0
-            runs.sort()
-            val p90=runs[((runs.size-1)*.9).roundToInt()]
-            // a run that hits the limit everywhere is not an edge strip (dark border printed on the page)
-            if(runs[runs.size/2]>=limit) return 0
-            return (p90+1).coerceAtMost(limit)
-        }
-        val l=(trim(0)*w.toDouble()/sw).roundToInt()
-        val r=(trim(1)*w.toDouble()/sw).roundToInt()
-        val t=(trim(2)*h.toDouble()/sh).roundToInt()
-        val b=(trim(3)*h.toDouble()/sh).roundToInt()
+        val rim=PageRim160.trim(gray,sw,sh)
+        val l=(rim[0]*w.toDouble()/sw).roundToInt()
+        val r=(rim[1]*w.toDouble()/sw).roundToInt()
+        val t=(rim[2]*h.toDouble()/sh).roundToInt()
+        val b=(rim[3]*h.toDouble()/sh).roundToInt()
         val trimmed = if(l+r+t+b==0 || w-l-r<2 || h-t-b<2) input else Bitmap.createBitmap(input,l,t,w-l-r,h-t-b)
         return if(card) trimmed else paintExteriorWedges(trimmed)
     }
 
     /**
-     * beta.22 (owner 3-page test 14.12.2026): when a corner is a little off, a WEDGE of table / carpet stays along one
-     * side (narrow at one end, wider at the other) or a torn corner shows the background. Such background is not
-     * paper: on each line, the run of non-paper pixels that touches the outside edge (at most 7 % deep and stopping
-     * at the first paper pixel) is painted in the page's own paper colour. Text sits behind a paper margin, so it is
-     * never reached; nothing is painted when the side does not look like that.
+     * beta.22 (owner 3-page test 14.12.2026): when a corner is a little off, a WEDGE of table / carpet stays along one side or a torn
+     * corner shows the background. It is painted in the colour of the paper beside it. 1.6.0: how deep it is, is measured by [PageRim160].
      */
     private fun paintExteriorWedges(input: Bitmap): Bitmap {
         val w=input.width; val h=input.height
@@ -582,42 +547,18 @@ internal object OpenCvScanner {
         val px=IntArray(sw*sh)
         try { sample.getPixels(px,0,sw,0,0,sw,sh) } finally { if(sample!==input) sample.recycle() }
         val gray=QuadDetector.luminance(px)
-        // paper level: the bright majority in the middle of the page
-        val mid=ArrayList<Int>()
-        for(y in sh/4 until sh*3/4 step 3) for(x in sw/4 until sw*3/4 step 3) mid += gray[y*sw+x]
-        if(mid.isEmpty()) return input
-        mid.sort()
-        val paper=mid[(mid.size*.8).toInt().coerceAtMost(mid.size-1)]
-        if(paper<150) return input
+        val rim=PageRim160.wedges(gray,sw,sh) ?: return input
         var pr=0L; var pg=0L; var pb=0L; var pn=0
         for(y in sh/4 until sh*3/4 step 3) for(x in sw/4 until sw*3/4 step 3) {
-            val c=px[y*sw+x]; if(abs(gray[y*sw+x]-paper)<=8) { pr+=c shr 16 and 255; pg+=c shr 8 and 255; pb+=c and 255; pn++ } }
+            val c=px[y*sw+x]; if(abs(gray[y*sw+x]-rim.paper)<=8) { pr+=c shr 16 and 255; pg+=c shr 8 and 255; pb+=c and 255; pn++ } }
         if(pn==0) return input
-        val paperColour=(0xFF shl 24) or ((pr/pn).toInt() shl 16) or ((pg/pn).toInt() shl 8) or (pb/pn).toInt()
-        fun isPaper(v:Int)=v>=paper-26
-        // runs[side][line] in sample pixels
-        val runs=Array(4){ side -> IntArray(if(side<2) sh else sw) }
-        var anyPaint=false
-        for(side in 0 until 4) {
-            val depth=if(side<2) sw else sh; val length=if(side<2) sh else sw
-            val limit=(depth*.07).roundToInt().coerceAtLeast(2)
-            fun at(a:Int,d:Int)=when(side){0->gray[a*sw+d];1->gray[a*sw+sw-1-d];2->gray[d*sw+a];else->gray[(sh-1-d)*sw+a]}
-            var touched=0
-            for(a in 0 until length) {
-                var d=0
-                while(d<limit && !isPaper(at(a,d))) d++
-                // a run that reaches the limit is not a wedge but content or a dark page border: leave the line
-                runs[side][a]=if(d in 1 until limit) d else 0
-                if(runs[side][a]>0) touched++
-            }
-            if(touched < length/5) java.util.Arrays.fill(runs[side],0) else anyPaint=true
-        }
-        if(!anyPaint) return input
+        fun tone(level:Int): Int { val k=level.toFloat()/rim.paper; fun c(v:Long)=(v/pn*k).roundToInt().coerceIn(0,255); return (0xFF shl 24) or (c(pr) shl 16) or (c(pg) shl 8) or c(pb) }
         val out=if(input.isMutable) input else input.copy(Bitmap.Config.ARGB_8888,true).also { if(it!==input) input.recycle() }
         val canvas=android.graphics.Canvas(out)
-        val paint=android.graphics.Paint().apply { color=paperColour; isAntiAlias=false }
+        val paint=android.graphics.Paint().apply { isAntiAlias=false }
         val kx=w.toFloat()/sw; val ky=h.toFloat()/sh
-        for(side in 0 until 4) for((a,d) in runs[side].withIndex()) if(d>0) {
+        for(side in 0 until 4) for((a,d) in rim.runs[side].withIndex()) if(d>0) {
+            paint.color=tone(rim.level[side][a])
             val extra=1.5f
             when(side){
                 0->canvas.drawRect(0f,a*ky,(d+extra)*kx,(a+1)*ky,paint)

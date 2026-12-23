@@ -142,7 +142,9 @@ object Graphics {
             floatArrayOf(sx, 0f, 0f, sy, n[0] - sx * o[0], n[1] - sy * o[1])
         }
         val removedImages = obj.items.filter { it.image }.mapNotNull { t.list[it.start] as? COSName }.toSet()
-        for (it in obj.items.sortedByDescending { it.start }) {
+        // 1.6.0: a frame that cuts the object goes along, else a part of it is gone at the new place
+        val framed = newBounds != null && pMat != null && MoveOut160.move(t.list, g, obj.items, newBounds, pMat)
+        if (!framed) for (it in obj.items.sortedByDescending { it.start }) {
             val slice = ArrayList(t.list.subList(it.start, it.end + 1))
             repeat(it.end - it.start + 1) { _ -> t.list.removeAt(it.start) }
             if (pMat != null) {

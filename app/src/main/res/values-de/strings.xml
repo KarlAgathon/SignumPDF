@@ -878,7 +878,7 @@
     <string name="scan_filters">Filter</string>
     <string name="scan_keep_scanning">Seiten behalten</string>
     <string name="scan_leave_title">Scan verlassen?</string>
-    <string name="scan_leave_text">%1$d gescannte Seiten sind noch nicht als PDF gespeichert. Verwerfen?</string>
+    <string name="scan_leave_text">Der Scan ist noch nicht gespeichert. Möchtest du ihn speichern?</string>
     <string name="scan_no_edges_adjust">Seitenränder nicht gefunden – Ecken mit „Zuschneiden“ einstellen</string>
     <string name="scan_page_n_cam">Seite %1$d</string>
     <string name="scan_page_preview">Seite %1$d – Vorschau</string>
