@@ -1,0 +1,74 @@
+name: All device tests
+
+# 1.5.8: every device test, each one on its own, on GitHub's free machines, when a commit message contains [full].
+# The released form of the app (small, checked code) is updated from the last Stable, started and used as well.
+on:
+  push:
+    branches: ["beta-*"]
+permissions:
+  contents: write
+jobs:
+  device:
+    if: contains(github.event.head_commit.message, '[full]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: a, tests: "DeviceSmokeTest InteractionTest Release123FormTest" }
+          - { name: b, tests: "Release111Test:1" }
+          - { name: c, tests: "Release111Test:2" }
+          - { name: d, tests: "Release123PerfTest Release124UnicodeTest ReaderSyncTest Release1210b29ScannerTest ScannerBuild30DeviceTest Beta137ScannerTest Beta137DetectionBenchmark Beta137EditTest" }
+          - { name: e, tests: "Update156Test Update157Test Home155Test SmartRead154Test" }
+          - { name: f, tests: "Update158Test:abcde" }
+          - { name: release, tests: "" }
+    steps:
+      - name: Free disk space
+        run: sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/share/boost /usr/local/lib/android/sdk/ndk /usr/local/.ghcup /opt/hostedtoolcache/CodeQL || true
+      - uses: actions/checkout@v5
+        with: { fetch-depth: 0 }
+      - uses: actions/setup-java@v5
+        with: { distribution: temurin, java-version: "17" }
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - run: bash tools/scanner_ai/stage_offline_models.sh offline-scan-assets
+      - if: matrix.name != 'release'
+        run: bash ./gradlew assembleDebug assembleDebugAndroidTest --no-daemon --max-workers=2 -PsignumEmulatorTarget=true -PsignumOfflineModelAssetsDir=../offline-scan-assets
+      - name: The released form for the emulator, the last Stable and this one (signed with the throw-away test key of this machine)
+        if: matrix.name == 'release'
+        run: |
+          set -e
+          mkdir -p "$RUNNER_TEMP/rel"
+          bash ./gradlew assembleRelease -x lintVitalRelease --no-daemon --max-workers=2 -PsignumOfflineModelAssetsDir=../offline-scan-assets -PsignumAbi=x86_64
+          cp app/build/outputs/apk/release/*.apk "$RUNNER_TEMP/rel/new.apk"
+          git stash -u -q || true
+          HERE=$(git rev-parse HEAD); git checkout -q v1.5.7
+          bash tools/scanner_ai/stage_offline_models.sh offline-scan-assets
+          bash ./gradlew assembleRelease -x lintVitalRelease --no-daemon --max-workers=2 -PsignumOfflineModelAssetsDir=../offline-scan-assets -PsignumAbi=x86_64
+          cp app/build/outputs/apk/release/*.apk "$RUNNER_TEMP/rel/old.apk"
+          git checkout -q -f "$HERE"
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          arch: x86_64
+          target: google_apis
+          profile: pixel_6
+          cores: 4
+          ram-size: 3072M
+          disk-size: 6144M
+          disable-animations: true
+          emulator-options: -no-window -gpu swangle_indirect -noaudio -no-boot-anim -camera-back emulated
+          script: bash .github/scripts/full-tests.sh "${{ matrix.name }}" "${{ matrix.tests }}"
+      - name: Publish the result (generated documents only, nothing personal)
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p emu-out && cd emu-out && echo "run ${{ github.run_number }} commit ${{ github.sha }}" > RUN.txt
+          git init -q -b log && git add -A
+          git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm "device tests ${{ github.run_number }}"
+          git push -qf "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git" "log:refs/heads/ci-evidence/full-${{ matrix.name }}"
