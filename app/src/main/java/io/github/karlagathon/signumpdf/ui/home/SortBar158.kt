@@ -97,11 +97,11 @@ internal fun SortBar158(f: FilesFilter, onChange: (FilesFilter) -> Unit, onClose
     }
     val shape = RoundedCornerShape(20.dp)
     Column(modifier.fillMaxWidth()) {
-        Row(Modifier.fillMaxWidth().clip(shape).background(c.surface).border(1.dp, if (c.dark) androidx.compose.ui.graphics.Color(0xFF5A5038) else c.homeOutline, shape).goldTopLine().testTag("sort_bar158"), verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.fillMaxWidth().clip(shape).background(c.surface).border(1.dp, if (c.dark) androidx.compose.ui.graphics.Color(0xFF5A5038) else c.homeOutline, shape).goldTopLine().testTag("sort_bar158"), verticalAlignment = Alignment.Top) {
             if (page != 0) { Item158(Icons.Outlined.ChevronLeft, stringResource(R.string.back), false, "sb_back", Modifier.width(56.dp)) { page = 0 }; Rule158() }
             BoxWithConstraints(Modifier.weight(1f)) {
                 // whole fields only: what does not fit comes by swiping
-                val fit = (maxWidth.value / 68f).toInt().coerceIn(2, 12); val seen = minOf(fit, list.size); val w = maxWidth / seen
+                val fit = (maxWidth.value / 58f).toInt().coerceIn(2, 12); val seen = minOf(fit, list.size); val w = maxWidth / seen
                 val row = rememberLazyListState()
                 LaunchedEffect(page) { row.scrollToItem((list.indexOfFirst { it.on } - seen + 1).coerceAtLeast(0).takeIf { page != 0 } ?: 0) }
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
@@ -114,8 +114,8 @@ internal fun SortBar158(f: FilesFilter, onChange: (FilesFilter) -> Unit, onClose
             }
             if (page == 0) {
                 Rule158()
-                if (f != FilesFilter()) Item158(Icons.Outlined.RestartAlt, stringResource(R.string.fs_reset), false, "sb_reset", Modifier.width(62.dp)) { onChange(FilesFilter()) }
-                Item158(Icons.Outlined.Close, stringResource(R.string.close), false, "sb_close", Modifier.width(62.dp), run = onClose)
+                if (f != FilesFilter()) Item158(Icons.Outlined.RestartAlt, stringResource(R.string.fs_reset), false, "sb_reset", Modifier.width(56.dp)) { onChange(FilesFilter()) }
+                Item158(Icons.Outlined.Close, stringResource(R.string.close), false, "sb_close", Modifier.width(56.dp), run = onClose)
             }
         }
         if (page == 4 && f.kind != FKind.PDF) Text(stringResource(R.string.fs_kind_note), color = c.text2, fontSize = 13.sp, modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp))
@@ -123,7 +123,7 @@ internal fun SortBar158(f: FilesFilter, onChange: (FilesFilter) -> Unit, onClose
 }
 
 @Composable
-private fun Rule158() { Box(Modifier.width(1.dp).height(38.dp).background(LocalSignum.current.separator)) }
+private fun Rule158() { Box(Modifier.padding(top = 11.dp).width(1.dp).height(38.dp).background(LocalSignum.current.separator)) }
 
 @Composable
 private fun Item158(icon: ImageVector, label: String, on: Boolean, tag: String, modifier: Modifier, framed: Boolean = false, run: () -> Unit) {

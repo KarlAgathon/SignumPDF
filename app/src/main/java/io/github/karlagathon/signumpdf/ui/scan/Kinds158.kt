@@ -100,6 +100,7 @@ internal fun kindText158(k: ScanKind): Pair<Int, Int> = when (k) {
 @Composable
 internal fun Kinds158(first: ScanKind, onOpen: (ScanKind) -> Unit, onClose: () -> Unit) {
     var way by remember { mutableStateOf(false) }
+    io.github.karlagathon.signumpdf.ui.components.LowBars158()
     BackHandler { if (way) way = false else onClose() }
     val pager = rememberPagerState(START158) { START158 * 2 }
     val now by remember { derivedStateOf { kindAt158(pager.currentPage, first) } }
@@ -107,7 +108,9 @@ internal fun Kinds158(first: ScanKind, onOpen: (ScanKind) -> Unit, onClose: () -
     Box(Modifier.fillMaxSize().background(Color(0xFF0B0A08)).testTag("kinds158")) {
         Behind158(Modifier.matchParentSize())
         Box(Modifier.matchParentSize().background(Color(0x99000000)))
-        BoxWithConstraints(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing)) {
+        // a tablet is held further away: everything a little bigger
+        val density = androidx.compose.ui.platform.LocalDensity.current; val big = if (fit157().tablet) 1.25f else 1f
+        androidx.compose.runtime.CompositionLocalProvider(androidx.compose.ui.platform.LocalDensity provides androidx.compose.ui.unit.Density(density.density * big, density.fontScale)) { BoxWithConstraints(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing)) {
             val flat = maxWidth > maxHeight
             val low = flat && maxHeight < 480.dp
             val room = if (flat) maxWidth * .54f else maxWidth
@@ -160,11 +163,11 @@ internal fun Kinds158(first: ScanKind, onOpen: (ScanKind) -> Unit, onClose: () -
                     verticalArrangement = Arrangement.Center) { title(Modifier.fillMaxWidth().padding(horizontal = 40.dp).padding(bottom = if (low) 6.dp else 18.dp)); words(Modifier.fillMaxWidth()); go() }
             } else Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).heightIn(min = maxHeight), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.SpaceBetween) {
                 title(Modifier.fillMaxWidth().padding(start = 56.dp, end = 56.dp, top = 52.dp, bottom = 12.dp))
-                pictures(Modifier.fillMaxWidth()); words(Modifier.fillMaxWidth().padding(horizontal = 26.dp, vertical = 14.dp)); Box(Modifier.padding(bottom = 26.dp)) { go() }
+                pictures(Modifier.fillMaxWidth()); words(Modifier.fillMaxWidth().heightIn(min = 168.dp).padding(horizontal = 26.dp, vertical = 14.dp)); Box(Modifier.padding(bottom = 26.dp)) { go() }
             }
             Box(Modifier.align(Alignment.TopStart).padding(4.dp).size(52.dp).clip(CircleShape).clickable(role = Role.Button, onClick = onClose).testTag("kinds_close158"), contentAlignment = Alignment.Center) {
                 Icon(Icons.Outlined.Close, stringResource(R.string.close), tint = Color.White, modifier = Modifier.size(28.dp)) }
-        }
+        } }
         if (way) Column(Modifier.matchParentSize().background(Color(0xFF0A0A0B)).clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) {}
             .windowInsetsPadding(WindowInsets.safeDrawing).testTag("kinds_way158")) {
             Row(Modifier.fillMaxWidth().padding(4.dp), verticalAlignment = Alignment.CenterVertically) {

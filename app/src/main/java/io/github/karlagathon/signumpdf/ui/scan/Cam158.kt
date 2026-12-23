@@ -76,6 +76,23 @@ internal fun CamTop158(title: String, mayChange: Boolean, onClose: () -> Unit, o
     }
 }
 
+/** the same for a camera lying down: beside the picture, so the picture keeps the whole height */
+@Composable
+internal fun CamSide158(title: String, mayChange: Boolean, onClose: () -> Unit, onTitle: () -> Unit, auto: Boolean, onAuto: () -> Unit, flash: Int, lit: Boolean, hasFlash: Boolean, onFlash: () -> Unit, modifier: Modifier) {
+    Column(modifier, horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.SpaceBetween) {
+        val close = stringResource(R.string.close)
+        Box(Modifier.size(52.dp).clip(CircleShape).clickable(role = Role.Button, onClick = onClose).semantics { contentDescription = close }.testTag("cam_close158"), contentAlignment = Alignment.Center) {
+            Icon(Icons.Outlined.Close, null, tint = Color.White, modifier = Modifier.size(28.dp)) }
+        Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).clickable(enabled = mayChange, role = Role.Button, onClick = onTitle).padding(vertical = 6.dp).testTag("cam_title150"), horizontalAlignment = Alignment.CenterHorizontally) {
+            io.github.karlagathon.signumpdf.ui.components.AdaptiveLabel(title, Color.White, Modifier.fillMaxWidth(), maxSp = 17f, minSp = 10f)
+            if (mayChange) Icon(Icons.Outlined.KeyboardArrowDown, null, tint = Gold150, modifier = Modifier.size(24.dp))
+        }
+        TopKey158(if (auto) Icons.Outlined.MotionPhotosAuto else Icons.Outlined.TouchApp, stringResource(if (auto) R.string.d158_auto else R.string.d158_manual), true, false, "cam_auto", onAuto)
+        TopKey158(when (flash) { 1 -> Icons.Outlined.FlashOn; 2 -> Icons.Outlined.FlashOff; else -> Icons.Outlined.FlashAuto },
+            stringResource(when (flash) { 1 -> R.string.d158_flash_on; 2 -> R.string.d158_flash_off; else -> R.string.d158_flash_auto }), hasFlash, lit, "cam_flash158", onFlash)
+    }
+}
+
 @Composable
 private fun TopKey158(icon: ImageVector, label: String, enabled: Boolean, on: Boolean, tag: String, run: () -> Unit) {
     Column(Modifier.width(74.dp).clip(RoundedCornerShape(14.dp)).clickable(enabled = enabled, role = Role.Button, onClick = run).alpha(if (enabled) 1f else .4f).testTag(tag), horizontalAlignment = Alignment.CenterHorizontally) {

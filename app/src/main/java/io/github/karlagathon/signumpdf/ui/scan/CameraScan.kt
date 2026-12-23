@@ -48,6 +48,8 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.only
+import androidx.compose.foundation.layout.displayCutout
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBars
@@ -477,13 +479,12 @@ internal fun CameraScan(
     // controls stand in a column on the right (redesign 1.7: "controls move to the sides"); portrait is unchanged.
     val landscape = androidx.compose.ui.platform.LocalConfiguration.current.orientation ==
         android.content.res.Configuration.ORIENTATION_LANDSCAPE
-    val topBar: @Composable () -> Unit = {
-        CamTop158(stringResource(kindLabel150(kind)), mayPick158 && !cardBack && !capturing && !finishing, { exitCamera() }, { if (attached.compareAndSet(true, false)) { captureJob?.cancel(); onPickKind() } },
-            auto, { clearAutoPause(); auto = !auto; Prefs.scanAutoCapture = auto }, flashMode, torch, boundCamera?.cameraInfo?.hasFlashUnit() == true) {
-            flashMode = (flashMode + 1) % 3
-            Prefs.scanFlashMode = flashMode
-        }
-    }
+    io.github.karlagathon.signumpdf.ui.components.LowBars158()
+    val mayPick = mayPick158 && !cardBack && !capturing && !finishing
+    val pickKind = { if (attached.compareAndSet(true, false)) { captureJob?.cancel(); onPickKind() } }
+    val turnAuto = { clearAutoPause(); auto = !auto; Prefs.scanAutoCapture = auto }
+    val nextFlash = { flashMode = (flashMode + 1) % 3; Prefs.scanFlashMode = flashMode }
+    val hasFlash = boundCamera?.cameraInfo?.hasFlashUnit() == true
     val previewArea: @Composable (Modifier) -> Unit = { previewModifier ->
             Box(previewModifier) {
                 if (granted) {
@@ -1054,17 +1055,16 @@ internal fun CameraScan(
     }
     Box(Modifier.fillMaxSize().background(Color.Black).testTag("cameraScan")) {
         if (!landscape) Column(Modifier.fillMaxSize()) {
-            topBar()
+            CamTop158(stringResource(kindLabel150(kind)), mayPick, { exitCamera() }, pickKind, auto, turnAuto, flashMode, torch, hasFlash, nextFlash)
             previewArea(Modifier.weight(1f).fillMaxWidth())
             // 1.5.8: what is scanned is chosen before; below the picture only what is needed now
             CamBottom150(pages, steady, auto, shutterEnabled = capture.value != null && !capturing && !finishing,
                 sideEnabled = !cardBack && !capturing && !finishing, doneEnabled = pages > 0 || capturing,
                 onPages = { finish() }, onGallery = onGallery, onShoot = { shoot(true) }, onDone = { finish() })
-        } else Row(Modifier.fillMaxSize()) {
-            Column(Modifier.weight(1f).fillMaxHeight()) {
-                topBar()
-                previewArea(Modifier.weight(1f).fillMaxWidth())
-            }
+        } else Row(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.displayCutout.only(androidx.compose.foundation.layout.WindowInsetsSides.Horizontal))) {
+            CamSide158(stringResource(kindLabel150(kind)), mayPick, { exitCamera() }, pickKind, auto, turnAuto, flashMode, torch, hasFlash, nextFlash,
+                Modifier.width(108.dp).fillMaxHeight().windowInsetsPadding(WindowInsets.statusBars).windowInsetsPadding(WindowInsets.navigationBars.only(androidx.compose.foundation.layout.WindowInsetsSides.Bottom)).padding(horizontal = 6.dp, vertical = 8.dp))
+            previewArea(Modifier.weight(1f).fillMaxHeight().windowInsetsPadding(WindowInsets.statusBars).windowInsetsPadding(WindowInsets.navigationBars.only(androidx.compose.foundation.layout.WindowInsetsSides.Bottom)))
             // 15.12.2026 (owner: "orijentacija modernije i preglednije", mockup "Kamera položeno v2"): one calm dark rail —
             // the document kinds in a card (the chosen one a gold pill), gallery + big shutter, gold Done with the page count;
             // the rail keeps clear of the status bar and the navigation bar

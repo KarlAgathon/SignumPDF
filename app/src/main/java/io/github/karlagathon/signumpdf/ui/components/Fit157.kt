@@ -40,6 +40,15 @@ internal fun fit157(): Fit157 { val c = LocalConfiguration.current
 @Composable
 internal fun Full157(content: @Composable () -> Unit) {
     val fit = fit157(); val d = LocalDensity.current; val s = fit.scale
+    LowBars158()
+    Box(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal))) {
+        CompositionLocalProvider(LocalDensity provides if (s == 1f) d else Density(d.density * s, d.fontScale)) { content() }
+    }
+}
+
+@Composable
+internal fun LowBars158() {
+    val fit = fit157()
     // 1.5.8 (mockup "Telefon položeno"): a phone lying down has little height — the clock comes back when pulled down
     val window = (androidx.compose.ui.platform.LocalView.current.context as? android.app.Activity)?.window ?: io.github.karlagathon.signumpdf.ui.App.activity?.window
     androidx.compose.runtime.DisposableEffect(fit.low, window) {
@@ -47,8 +56,5 @@ internal fun Full157(content: @Composable () -> Unit) {
         ctl?.systemBarsBehavior = androidx.core.view.WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
         ctl?.hide(androidx.core.view.WindowInsetsCompat.Type.statusBars())
         onDispose { ctl?.show(androidx.core.view.WindowInsetsCompat.Type.statusBars()) }
-    }
-    Box(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal))) {
-        CompositionLocalProvider(LocalDensity provides if (s == 1f) d else Density(d.density * s, d.fontScale)) { content() }
     }
 }
