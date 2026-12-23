@@ -309,7 +309,7 @@ class Update159Test {
         ui { Prefs.setBarLayout145("doc159", listOf("share" to true, "print" to false)) }; rule.waitForIdle(); Thread.sleep(500); if (!has("one159")) tap("viewer_restore_controls"); wait("one159_share")
         assertTrue("Share is the first", box("one159_share").left < box("one159_edit").left); assertTrue("Print is off", !has("one159_print")); ui { Prefs.setBarLayout145("doc159", null) }
         // a shape is put on the page from the bar
-        one("insert"); entry("one159", "shapes"); tap("one159_shapes"); wait("one159_shape_rectangle"); tap("one159_shape_rectangle"); rule.waitUntil(10_000) { state(id).pendingPlace != null }; shot("523_place")
+        one("insert"); entry("one159", "shapes"); tap("one159_shapes"); wait("one159_back"); Thread.sleep(500); entry("one159", "shape_rectangle"); tap("one159_shape_rectangle"); rule.waitUntil(10_000) { state(id).pendingPlace != null }; shot("523_place")
         val (o, s) = spot(id, 0); finger(o + Offset(300 * s, 500 * s)); rule.waitUntil(10_000) { state(id).selectedOverlay() != null }; Thread.sleep(700); shot("524_placed"); none()
         tap("tool153_move"); Thread.sleep(700); shot("525_moving"); back(); ui { state(id).dock144 = null }; Thread.sleep(500); entryStrip("more"); tap("tool153_more"); Thread.sleep(700); shot("526_more"); assertTrue("one menu at a time", has("floating_palette") && !has("edit_tools153"))
         back(); Thread.sleep(500); tap("editing_done151"); Thread.sleep(900); shot("527_clean"); none()
