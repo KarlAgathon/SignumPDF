@@ -211,7 +211,7 @@ class Update160Test {
     /** the gold button takes a picture although "takes by itself" is on (owner 23.12.2026) */
     @Test fun h_theButtonAlwaysTakes() {
         runCatching { instr.uiAutomation.grantRuntimePermission(ctx.packageName, android.Manifest.permission.CAMERA) }; val auto = Prefs.scanAutoCapture
-        try { ui { ScanSession.clear(ctx); Prefs.scanAutoCapture = true; Prefs.lastKind158 = "DOCUMENT"; Prefs.setAfter160("DOCUMENT", 3); App.home(); App.go(Screen.Scan) }; wait("kinds158"); tap("kinds_scan158"); wait("shutter"); Thread.sleep(5000)
+        try { ui { ScanSession.clear(ctx); Prefs.scanAutoCapture = true; Prefs.lastKind158 = "DOCUMENT"; Prefs.setAfter160("DOCUMENT", -1); App.home(); App.go(Screen.Scan) }; wait("kinds158"); tap("kinds_scan158"); wait("shutter"); Thread.sleep(5000)
             rule.waitUntil(60_000) { val s = all("shutter").firstOrNull(); s != null && rule.runOnUiThread { !s.config.contains(androidx.compose.ui.semantics.SemanticsProperties.Disabled) } }; whole("cam_auto"); whole("cam_flash158"); shot("665_camera_$name"); tap("shutter"); runCatching { tap("shutter") }
             val end = android.os.SystemClock.uptimeMillis() + 180_000; while (ScanSession.load(ctx).isEmpty() && android.os.SystemClock.uptimeMillis() < end) { rule.mainClock.advanceTimeBy(100); rule.waitForIdle(); Thread.sleep(200) }
             assertTrue("taken", ScanSession.load(ctx).isNotEmpty()); wait("after160"); shot("666_after_$name"); tap("after160_done"); gone("cameraScan"); wait("scan_preview"); shot("667_preview_$name")
@@ -280,7 +280,7 @@ class Update160Test {
             finger(p, p + Offset(v.width * .3f, 0f), hold = 900); rule.waitForIdle(); val more = rule.runOnUiThread { st.textSel!!.norm() }; assertTrue("drawn further: $one $more", more.b - more.a > one.b - one.a); ui { st.textSel = null }; wait("lens159_pad"); Thread.sleep(500)
             val y0 = rule.runOnUiThread { st.pagePlacement[0]!!.first.y }
             rule.onNodeWithTag("lens159_pad", useUnmergedTree = true).performTouchInput { down(0, Offset(width * .3f, height * .7f)); down(1, Offset(width * .6f, height * .7f)); for (i in 1..10) { updatePointerTo(0, Offset(width * .3f, height * (.7f - .02f * i))); updatePointerTo(1, Offset(width * .6f, height * (.7f - .02f * i))); move() }; up(0); up(1) }
-            rule.waitForIdle(); Thread.sleep(500); assertTrue("the page moved", rule.runOnUiThread { st.pagePlacement[0]?.first?.y ?: -9999f } < y0 - 100f); assertTrue("still on", has("lens159"))
+            rule.waitForIdle(); Thread.sleep(500); rule.runOnUiThread { st.pagePlacement[0]?.first?.y ?: -9999f }.let { y1 -> assertTrue("the page moved: $y0 to $y1, $sentence", y1 < y0 - 100f) }; assertTrue("still on", has("lens159"))
             ui { st.lens159 = false }; Thread.sleep(400)
         }
     }

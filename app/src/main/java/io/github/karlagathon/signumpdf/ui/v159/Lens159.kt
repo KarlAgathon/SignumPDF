@@ -115,6 +115,7 @@ private suspend fun androidx.compose.ui.input.pointer.AwaitPointerEventScope.pan
         val e = awaitPointerEvent(); val on = e.changes.filter { it.pressed }; val by = on.map { it.position.y - it.previousPosition.y }
         e.changes.forEach { it.consume() }
         if (on.isEmpty()) break
+        if (io.github.karlagathon.signumpdf.BuildConfig.DEBUG) android.util.Log.d("SIGNUM_TAP", "pan $by at ${list.firstVisibleItemIndex} ${list.firstVisibleItemScrollOffset}")
         if (on.size > 1) list.dispatchRawDelta(-by.average().toFloat())
     }
 }
@@ -184,6 +185,7 @@ internal fun BoxScope.Lens159(st: WsState, list: LazyListState, origin: Offset, 
                         while (out < 0) { val e = awaitPointerEvent(); val c = e.changes.firstOrNull { it.id == first.id }; val more = e.changes.count { it.pressed } > 1; e.changes.forEach { it.consume() }
                             if (c == null || !c.pressed) out = 0 else if (more) out = 2 else { finger = c.position; if ((c.position - first.position).getDistance() > viewConfiguration.touchSlop) out = 1 } }
                         out }
+                    if (io.github.karlagathon.signumpdf.BuildConfig.DEBUG) android.util.Log.d("SIGNUM_TAP", "lens $kind")
                     if (kind == 0) return@awaitEachGesture
                     if (kind == 2) { down = false; pan160(list); return@awaitEachGesture }
                     val start = if (kind == null) under(finger) else null

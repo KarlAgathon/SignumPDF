@@ -10,7 +10,7 @@ sleep 15; $A logcat -c || true
 timeout 300 adb install -r app/build/outputs/apk/debug/app-debug.apk
 timeout 120 adb install -r app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
 adb logcat -v time > "$OUT/logcat.txt" 2>/dev/null &
-for T in Update160Test#f_settings Update160Test#w_words TAB:Update160Test#b_oneRow TAB:Update160Test#c_crop TAB:Update160Test#d_saveInOneTouch TAB:Update160Test#e_afterTheShot TAB:Update160Test#f_settings TAB:Update160Test#g_card BIG:Update160Test#b_oneRow BIG:Update160Test#c_crop BIG:Update160Test#d_saveInOneTouch BIG:Update160Test#e_afterTheShot BIG:Update160Test#f_settings BIG:Update160Test#a_kinds Update159Test#b_magnifier L_de:Update160Test#w_words L_ar:Update160Test#w_words L_ru:Update160Test#w_words L_sl:Update160Test#w_words L_hr:Update160Test#w_words L_bs:Update160Test#w_words L_sr-Cyrl:Update160Test#w_words L_tr:Update160Test#w_words L_fi:Update160Test#w_words L_fr:Update160Test#w_words L_pl:Update160Test#w_words L_it:Update160Test#w_words L_es:Update160Test#w_words L_bg:Update160Test#w_words L_da:Update160Test#w_words L_ro:Update160Test#w_words L_sv:Update160Test#w_words; do
+for T in InteractionTest#f_selectionHitsTheTouchedLineAfterZoom Update160Test#l_magnifierChooses Update160Test#h_theButtonAlwaysTakes TAB:Update160Test#b_oneRow; do
   # the size of a 10 inch tablet: 800 x 1280 dp
   case "$T" in TAB:*) $A shell wm size 1200x1920; $A shell wm density 240; T=${T#TAB:};; *) $A shell wm size reset; $A shell wm density reset;; esac
   case "$T" in L_*) $A shell cmd locale set-app-locales "$DBG" --locales "$(echo "${T%%:*}" | cut -c3-)"; T=${T#*:};; *) $A shell cmd locale set-app-locales "$DBG" --locales "";; esac
@@ -30,6 +30,6 @@ for T in Update160Test#f_settings Update160Test#w_words TAB:Update160Test#b_oneR
   $A exec-out run-as "$DBG" tar -cf - -C files screens > "$OUT/s.tar" && tar -xf "$OUT/s.tar" -C "$OUT/screenshots" --strip-components=1
   rm -f "$OUT/s.tar"
 done
-tail -40 "$OUT/logcat.txt" > "$OUT/last.txt"; grep -E "S154|OutOfMemory|Fatal signal|signumpdf.*died" "$OUT/logcat.txt" | tail -60 > "$OUT/notes.txt"
+tail -40 "$OUT/logcat.txt" > "$OUT/last.txt"; grep -E "S154|SIGNUM_TAP|OutOfMemory|Fatal signal|signumpdf.*died" "$OUT/logcat.txt" | tail -160 > "$OUT/notes.txt"
 grep -A25 "FATAL EXCEPTION" "$OUT/logcat.txt" | head -60 | tee "$OUT/crashes.txt"; rm -f "$OUT/logcat.txt" "$OUT/one.txt"; kill %1 2>/dev/null
 exit $FAIL

@@ -1215,6 +1215,7 @@ fun WorkspaceScreen(scr: Screen.Workspace, st: WsState) {
         onSelEnd = { st.selDragging = false; mark154() },
         onSelStart = sel@{ page, x, y ->
             // item 20: a long press on an added object selects the object (handled by the object), never page text
+            if (io.github.karlagathon.signumpdf.BuildConfig.DEBUG) android.util.Log.d("SIGNUM_TAP", "hold $page $x,$y object ${st.objectGesture} field ${st.fieldEdit != null}")
             if (st.objectGesture || st.fieldEdit != null || st.formEditMode) return@sel
             if (fullScreen && !st.marking154 && s.info?.canModify == true) st.overlays.lastOrNull { it.page == page && (hitOverlay(it, x, y) || hitInk159(it, x, y)) }?.let { o ->
                 if (st.startEditing153()) { fullScreen = false; st.one159 = null; st.selected = o.id }; return@sel }
@@ -1228,6 +1229,7 @@ fun WorkspaceScreen(scr: Screen.Workspace, st: WsState) {
             }
             loadScan(page) { sc ->
                 val i = charAt(sc, x, y)
+                if (io.github.karlagathon.signumpdf.BuildConfig.DEBUG) android.util.Log.d("SIGNUM_TAP", "held $page $x,$y zoom ${st.zoom} char $i of ${sc.chars.size}")
                 // a long press beside text picks the picture or signature there; on an empty place nothing opens (1.5.9, owner:
                 // "ne vidim njegovu funkciju ni smisao") — Paste stands in Insert, the page image in the bar of Edit
                 if (i == null) { st.textSel = null; st.selDragging = false

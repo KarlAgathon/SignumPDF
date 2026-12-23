@@ -1832,7 +1832,8 @@ fun ScanScreen() {
                     Icon(Icons.AutoMirrored.Outlined.Undo, stringResource(R.string.undo), tint = if (history149.isNotEmpty()) Gold149 else colors.muted)
                 }
             }
-            val low158 = io.github.karlagathon.signumpdf.ui.components.fit157().low
+            // 1.6.0: a tablet lying down as well: below each other the page was left with nearly no height
+            val low158 = io.github.karlagathon.signumpdf.ui.components.fit157().lying; val flat160 = io.github.karlagathon.signumpdf.ui.components.fit157().low
             // the page; tap = whole screen (idea 7), hold = the original photo (idea 3)
             val why160 = ScanWhy153.find(softPages, page.file.absolutePath)
             val sheet158: @Composable (Modifier) -> Unit = { where -> Box(where.clipToBounds()) {
@@ -1873,7 +1874,7 @@ fun ScanScreen() {
             if (preview?.fallback == true) Text(stringResource(R.string.scan_gray_fallback), color = colors.text2,
                 modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp))
             // at most ~5 big thumbnails, the rest by swiping (owner: for weak eyes); 1.5.3: none for a single page
-            if (pages.size > 1 && !(low158 && tool149 != null)) ScanThumbs149(pages.size, selected, idle, { i -> pageThumb(pages[i]) },
+            if (pages.size > 1 && !(flat160 && tool149 != null)) ScanThumbs149(pages.size, selected, idle, { i -> pageThumb(pages[i]) },
                 warn = { i -> pages.getOrNull(i)?.let { ScanWhy153.find(softPages, it.file.absolutePath) } != null },
                 onSelect = { index = it },
                 onWarn = { i -> index = i },
