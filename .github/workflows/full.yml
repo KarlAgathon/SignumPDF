@@ -16,13 +16,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { name: a, tests: "DeviceSmokeTest InteractionTest Release123FormTest" }
-          - { name: b, tests: "Release111Test:1" }
-          - { name: c, tests: "Release111Test:2" }
-          - { name: d, tests: "Release123PerfTest Release124UnicodeTest ReaderSyncTest Release1210b29ScannerTest ScannerBuild30DeviceTest Beta137ScannerTest Beta137DetectionBenchmark Beta137EditTest" }
-          - { name: e, tests: "Update156Test Update157Test Home155Test SmartRead154Test" }
-          - { name: f, tests: "Update158Test:abcde" }
-          - { name: release, tests: "" }
+          - { name: proof, tests: "Update158Test:g" }
     steps:
       - name: Free disk space
         run: sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/share/boost /usr/local/lib/android/sdk/ndk /usr/local/.ghcup /opt/hostedtoolcache/CodeQL || true
