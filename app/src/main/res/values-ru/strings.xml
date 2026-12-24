@@ -2730,4 +2730,11 @@
     <string name="w161_place_field">Коснитесь места для поля</string>
     <string name="w161_place_it">Коснитесь нужного места</string>
     <string name="w161_copied">Скопировано · Коснитесь нужного места</string>
+    <string name="w161_only_here">Остаётся только на этом телефоне.</string>
+    <string name="w161_data">Данные</string>
+    <string name="w161_person">Личное</string>
+    <string name="w161_address">Адрес</string>
+    <string name="w161_contact">Контакты</string>
+    <string name="w161_vehicle">Автомобиль</string>
+    <string name="w161_x_of_y">%1$d из %2$d</string>
 </resources>

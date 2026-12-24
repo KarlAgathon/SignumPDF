@@ -136,7 +136,7 @@ fun ProfileScreen(section: Int? = null) {
         // optional hint after creating: faster form filling with My data (never forced)
         if (created && Prefs.smartFill && "profile_smart_fill" !in Prefs.hiddenTips) smartHint = true
     }
-    androidx.activity.compose.BackHandler(enabled = dirty) { confirmDiscard = true }
+    androidx.activity.compose.BackHandler(enabled = dirty || (editing && Prefs.profileExists)) { if (dirty) confirmDiscard = true else cancelEdit() }
     val bmp = remember(photo) { photo?.let { runCatching { android.graphics.BitmapFactory.decodeFile(it) }.getOrNull() } }
     val pickPhoto = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { u ->
         u ?: return@rememberLauncherForActivityResult
@@ -179,7 +179,7 @@ fun ProfileScreen(section: Int? = null) {
     var makeCert by remember { mutableStateOf(false) }
 
     ScreenColumn {
-        SignumTopBar(stringResource(section ?: R.string.profile), onBack = { if (dirty) confirmDiscard = true else App.back() })
+        SignumTopBar(stringResource(section ?: R.string.profile), onBack = { if (dirty) confirmDiscard = true else if (editing && Prefs.profileExists) cancelEdit() else App.back() })
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = Dims.margin).windowInsetsPadding(WindowInsets.navigationBars)) {
             Spacer(Modifier.height(16.dp))
             if (section == null || section == R.string.profile) {
@@ -196,53 +196,11 @@ fun ProfileScreen(section: Int? = null) {
                     SButton("+  " + stringResource(R.string.profile_add), { startEdit() }, Modifier.fillMaxWidth().padding(top = 8.dp).testTag("profile_create"), primary = true)
                 }
             } else {
-                Box(Modifier.align(Alignment.CenterHorizontally).size(110.dp).clip(CircleShape).border(2.dp, c.accent, CircleShape)
-                    .then(if (editing) Modifier.clickable { pickPhoto.launch("image/*") } else Modifier),
-                    contentAlignment = Alignment.Center) {
-                    if (bmp != null) Image(bmp.asImageBitmap(), null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
-                    else Text(if (editing) stringResource(R.string.profile_photo) else io.github.karlagathon.signumpdf.ui.workspace.Stamps.initials(Prefs.profileName).ifEmpty { "?" }, color = c.muted, style = MaterialTheme.typography.labelMedium)
-                }
-                Spacer(Modifier.height(12.dp))
-                if (editing) {
-                    if (photo != null) SButton(stringResource(R.string.profile_photo_remove), { photo = null }, Modifier.align(Alignment.CenterHorizontally), outlined = false)
-                    STextField(name, { name = it }, stringResource(R.string.card_name) + " *", Modifier.testTag("profile_name"))
-                    STextField(email, { email = it }, stringResource(R.string.card_email), Modifier.padding(top = 6.dp).testTag("profile_email"))
-                    if (!emailOk) Text(stringResource(R.string.profile_email_invalid), color = c.error, style = MaterialTheme.typography.bodySmall)
-                    Hint(stringResource(R.string.profile_local_hint))
-                    Row(Modifier.fillMaxWidth().padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        SButton(stringResource(R.string.cancel), { cancelEdit() }, Modifier.weight(1f))
-                        SButton(stringResource(if (Prefs.profileExists) R.string.profile_save else R.string.profile_create), { saveProfile() }, Modifier.weight(1f).testTag("profile_save"),
-                            enabled = name.isNotBlank() && emailOk, outlined = false)
-                    }
-                } else {
-                    Text(Prefs.profileName.ifBlank { "—" }, color = c.text, style = MaterialTheme.typography.titleMedium, modifier = Modifier.align(Alignment.CenterHorizontally))
-                    if (Prefs.profileEmail.isNotBlank()) Text(Prefs.profileEmail, color = c.text2, modifier = Modifier.align(Alignment.CenterHorizontally))
-                    Text(stringResource(R.string.profile_local_badge), color = c.muted, style = MaterialTheme.typography.bodySmall, modifier = Modifier.align(Alignment.CenterHorizontally).padding(top = 4.dp))
-                    Row(Modifier.fillMaxWidth().padding(top = 10.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        SButton(stringResource(R.string.profile_edit), { startEdit() }, Modifier.weight(1f))
-                        SButton(stringResource(R.string.profile_delete), { confirmDelete = true }, Modifier.weight(1f), outlined = false)
-                    }
-                }
+                if (editing) ProfileEdit161(name, { name = it }, email, { email = it }, bmp, emailOk, name.isNotBlank() && emailOk && (dirty || !Prefs.profileExists), { pickPhoto.launch("image/*") }, { photo = null }, ::saveProfile)
+                else ProfileCard161(bmp, ::startEdit) { confirmDelete = true }
             }
 
-            // beta.18 (1.4.1): counters — what this phone keeps for the profile
-            Row(Modifier.fillMaxWidth().padding(top = 18.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                listOf(
-                    Triple(io.github.karlagathon.signumpdf.sign.SignatureVault.items.size, R.string.bk_signatures, androidx.compose.ui.graphics.Color(0xFFC6A66B)),
-                    Triple(MyData.items.size, R.string.bk_people, androidx.compose.ui.graphics.Color(0xFF3B7BE0)),
-                    Triple(CertStore.items.size, R.string.bk_certs, androidx.compose.ui.graphics.Color(0xFF2FA866)),
-                ).forEach { (n, label, col) ->
-                    Column(Modifier.weight(1f).clip(RoundedCornerShape(16.dp)).background(c.surface)
-                        .border(1.dp, c.cardOutline, RoundedCornerShape(16.dp)).padding(vertical = 12.dp, horizontal = 8.dp),
-                        horizontalAlignment = Alignment.CenterHorizontally) {
-                        Text(n.toString(), color = col, style = MaterialTheme.typography.headlineSmall)
-                        Text(stringResource(label), color = c.text2, style = MaterialTheme.typography.labelSmall, maxLines = 2,
-                            textAlign = androidx.compose.ui.text.style.TextAlign.Center)
-                    }
-                }
-            }
-            SectionTitle(stringResource(R.string.t_my_data))
-            SButton(stringResource(R.string.t_my_data) + " (${MyData.items.size})", { App.go(Screen.MyData) }, Modifier.fillMaxWidth(), primary = MyData.items.isEmpty())
+            Tiles161()
 
             }
             if (section == null || section == R.string.backup) {
@@ -417,7 +375,7 @@ fun MyDataScreen() {
             .onSuccess { App.toast(App.str(R.string.saved)) }.onFailure { App.fail(it) }
     }
     androidx.activity.compose.BackHandler { if (unlocked && dirty()) confirmLeave = true else App.back() }
-    ScreenColumn {
+    ScreenColumn(Modifier.imePadding()) {
         SignumTopBar(stringResource(R.string.pd_title), onBack = { if (unlocked && dirty()) confirmLeave = true else App.back() })
         if (!unlocked) {
             Column(Modifier.fillMaxWidth().padding(Dims.margin), horizontalAlignment = Alignment.CenterHorizontally,
@@ -427,22 +385,12 @@ fun MyDataScreen() {
             }
             return@ScreenColumn
         }
-        Column(Modifier.weight(1f).windowInsetsPadding(WindowInsets.navigationBars).imePadding()
+        Column(Modifier.weight(1f)
             .verticalScroll(rememberScrollState()).padding(horizontal = Dims.margin).testTag("personal_data"), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Hint(stringResource(R.string.pd_sub))
             if (MyData.unreadable) Hint(stringResource(R.string.pd_unreadable))
             if (!io.github.karlagathon.signumpdf.ui.lock.AppLock.enabled) Hint(stringResource(R.string.pd_lock_hint))
-            io.github.karlagathon.signumpdf.data.PersonalField.entries.forEach { f ->
-                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    androidx.compose.material3.Icon(personalIcon(f), null, tint = c.accent, modifier = Modifier.size(24.dp))
-                    STextField(values[f].orEmpty(), { values[f] = it }, stringResource(f.label), Modifier.weight(1f).showAboveKeyboard().testTag("pd_" + f.key),
-                        keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(keyboardType = when (f) {
-                            io.github.karlagathon.signumpdf.data.PersonalField.PHONE -> androidx.compose.ui.text.input.KeyboardType.Phone
-                            io.github.karlagathon.signumpdf.data.PersonalField.EMAIL -> androidx.compose.ui.text.input.KeyboardType.Email
-                            else -> androidx.compose.ui.text.input.KeyboardType.Text
-                        }))
-                }
-            }
+            DataGroups161(values, { Modifier.showAboveKeyboard() }) { f, v -> values[f] = v }
             Text(stringResource(R.string.pd_other), color = c.text2, style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(top = 10.dp))
             rows.forEachIndexed { i, (k, v) ->
                 Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -452,11 +400,10 @@ fun MyDataScreen() {
                 }
             }
             SButton(stringResource(R.string.md_add), { rows.add("" to "") }, Modifier.fillMaxWidth(), outlined = false)
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(vertical = 10.dp)) {
-                SButton(stringResource(R.string.pd_delete_all), { confirmDelete = true }, Modifier.weight(1f), outlined = false)
-                SButton(stringResource(R.string.save), { save() }, Modifier.weight(1f).testTag("pd_save"))
-            }
+            SButton(stringResource(R.string.pd_delete_all), { confirmDelete = true }, Modifier.fillMaxWidth().padding(vertical = 6.dp), outlined = false)
         }
+        // always on the screen, also above the keyboard
+        Column(Modifier.fillMaxWidth().windowInsetsPadding(WindowInsets.navigationBars).padding(horizontal = Dims.margin, vertical = 10.dp)) { Save161(dirty(), "pd_save") { save() } }
     }
     if (confirmDelete) SignumDialog(stringResource(R.string.pd_delete_all), { confirmDelete = false }, stringResource(R.string.delete), {
         confirmDelete = false
@@ -476,21 +423,6 @@ private fun Modifier.showAboveKeyboard() = composed {
         if (focused && ime > 0) requester.bringIntoView()
     }
     bringIntoViewRequester(requester).onFocusChanged { focused = it.isFocused }
-}
-
-private fun personalIcon(f: io.github.karlagathon.signumpdf.data.PersonalField): androidx.compose.ui.graphics.vector.ImageVector = when (f) {
-    io.github.karlagathon.signumpdf.data.PersonalField.FIRST_NAME, io.github.karlagathon.signumpdf.data.PersonalField.LAST_NAME ->
-        androidx.compose.material.icons.Icons.Outlined.Person
-    io.github.karlagathon.signumpdf.data.PersonalField.BIRTH_DATE -> androidx.compose.material.icons.Icons.Outlined.Event
-    io.github.karlagathon.signumpdf.data.PersonalField.BIRTH_PLACE -> androidx.compose.material.icons.Icons.Outlined.Place
-    io.github.karlagathon.signumpdf.data.PersonalField.STREET -> androidx.compose.material.icons.Icons.Outlined.Home
-    io.github.karlagathon.signumpdf.data.PersonalField.HOUSE_NUMBER -> androidx.compose.material.icons.Icons.Outlined.Tag
-    io.github.karlagathon.signumpdf.data.PersonalField.POSTAL_CODE -> androidx.compose.material.icons.Icons.Outlined.LocalPostOffice
-    io.github.karlagathon.signumpdf.data.PersonalField.CITY -> androidx.compose.material.icons.Icons.Outlined.LocationCity
-    io.github.karlagathon.signumpdf.data.PersonalField.COUNTRY -> androidx.compose.material.icons.Icons.Outlined.Flag
-    io.github.karlagathon.signumpdf.data.PersonalField.PHONE -> androidx.compose.material.icons.Icons.Outlined.Phone
-    io.github.karlagathon.signumpdf.data.PersonalField.EMAIL -> androidx.compose.material.icons.Icons.Outlined.Email
-    io.github.karlagathon.signumpdf.data.PersonalField.VEHICLE -> androidx.compose.material.icons.Icons.Outlined.DirectionsCar
 }
 
 @Suppress("unused") private fun human(b: Long) = FileIO.human(b)

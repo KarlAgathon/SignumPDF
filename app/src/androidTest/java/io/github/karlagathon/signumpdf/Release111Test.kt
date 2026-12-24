@@ -498,7 +498,7 @@ class Release111Test {
         rule.waitUntil(5_000) { Prefs.profileName == "Test Person" }
         assertEquals("test@example.org", Prefs.profileEmail)
         shot("45_profile_saved")
-        rule.onNodeWithText("Delete profile").performClick()
+        rule.onNodeWithContentDescription("Delete profile").performClick()
         rule.onAllNodesWithText("Delete")[0].performClick()
         rule.waitUntil(5_000) { Prefs.profileName.isEmpty() }
         ui { App.home() }

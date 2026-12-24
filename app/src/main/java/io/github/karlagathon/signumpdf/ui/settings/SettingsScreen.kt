@@ -41,6 +41,7 @@ import androidx.compose.material.icons.outlined.Draw
 import androidx.compose.material.icons.outlined.Shield
 import androidx.compose.material.icons.outlined.Save
 import androidx.compose.material.icons.outlined.Translate
+import androidx.compose.material.icons.outlined.Badge
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.PictureAsPdf
 import androidx.compose.material.icons.outlined.SystemUpdate
@@ -126,6 +127,7 @@ fun SettingsScreen() {
     }
     val sections = listOf(
         Triple(R.string.profile, Icons.Outlined.Person, R.string.profile_backup_certs),
+        Triple(R.string.t_my_data, androidx.compose.material.icons.Icons.Outlined.Badge, R.string.d_my_data),
         Triple(R.string.appearance, Icons.Outlined.DarkMode, R.string.language),
         Triple(R.string.nav_scan, Icons.Outlined.DocumentScanner, R.string.d158_scan_sub),
         Triple(R.string.t_edit, Icons.Outlined.Edit, R.string.settings_saving_section),
@@ -158,7 +160,7 @@ fun SettingsScreen() {
                         Modifier.testTag("settings_section_$title"),
                         highlighted = highlight, trailing = if (highlight) ({ UpdateBadge() }) else null) {
                         // 1.2.3 item 04: Profile and Backup open their screen directly (no in-between "Profile" button)
-                        if (title == R.string.profile || title == R.string.backup) App.go(Screen.ProfileSection(title)) else section = title
+                        if (title == R.string.profile || title == R.string.backup) App.go(Screen.ProfileSection(title)) else if (title == R.string.t_my_data) App.go(Screen.MyData) else section = title
                     }
                 }
             }

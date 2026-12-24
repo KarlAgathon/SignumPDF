@@ -2724,4 +2724,11 @@
     <string name="w161_place_field">Napauta kohtaa, johon kenttä tulee</string>
     <string name="w161_place_it">Napauta kohtaa, johon se tulee</string>
     <string name="w161_copied">Kopioitu · Napauta kohtaa, johon se tulee</string>
+    <string name="w161_only_here">Pysyy vain tässä puhelimessa.</string>
+    <string name="w161_data">Tiedot</string>
+    <string name="w161_person">Henkilö</string>
+    <string name="w161_address">Osoite</string>
+    <string name="w161_contact">Yhteystiedot</string>
+    <string name="w161_vehicle">Ajoneuvo</string>
+    <string name="w161_x_of_y">%1$d / %2$d</string>
 </resources>

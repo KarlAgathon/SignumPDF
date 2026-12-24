@@ -2724,4 +2724,11 @@
     <string name="w161_place_field">Tryk der, hvor feltet skal være</string>
     <string name="w161_place_it">Tryk der, hvor det skal være</string>
     <string name="w161_copied">Kopieret · Tryk der, hvor det skal være</string>
+    <string name="w161_only_here">Bliver kun på denne telefon.</string>
+    <string name="w161_data">Data</string>
+    <string name="w161_person">Person</string>
+    <string name="w161_address">Adresse</string>
+    <string name="w161_contact">Kontakt</string>
+    <string name="w161_vehicle">Køretøj</string>
+    <string name="w161_x_of_y">%1$d af %2$d</string>
 </resources>
