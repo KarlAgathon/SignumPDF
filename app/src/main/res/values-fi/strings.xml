@@ -2762,4 +2762,17 @@
     <string name="w162_pages_gone">sivut poistetaan</string>
     <string name="k164_place">Aseta kortti tähän</string>
     <string name="k164_passport">Aseta kuvasivu tähän</string>
+    <string name="n165_layers">Tasot</string>
+    <string name="n165_repeat">Toista</string>
+    <string name="n165_minimize">Pienennä</string>
+    <string name="h165_move">Siirtää valittua ohjaimella tai nuolilla.</string>
+    <string name="h165_copy">Kopioi, leikkaa, liitä tai tee toinen samanlainen.</string>
+    <string name="h165_delete">Poistaa valitun. Kumoa palauttaa sen.</string>
+    <string name="h165_layers">Vie sen muiden eteen tai taakse.</string>
+    <string name="h165_repeat">Lisää saman myös muille sivuille.</string>
+    <string name="h165_minimize">Siirtää palkin reunaan, jolloin sivu näkyy.</string>
+    <string name="h165_cover">Peittää tämän kohdan valkoisella.</string>
+    <string name="h165_ink">Muuttaa musteen tummuutta ja selkeyttä.</string>
+    <string name="h165_swap">Vaihtaa toisen kuvan samaan kohtaan.</string>
+    <string name="h165_note">Lisää kommentin tähän kohtaan.</string>
 </resources>

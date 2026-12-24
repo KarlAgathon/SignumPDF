@@ -108,8 +108,13 @@ fun SignumTheme(content: @Composable () -> Unit) {
     val density = androidx.compose.ui.platform.LocalDensity.current
     // beta.26 (1.4.2): text size in four steps on top of the system setting (and of easy view)
     val step = floatArrayOf(0.9f, 1f, 1.12f, 1.25f)[io.github.karlagathon.signumpdf.data.Prefs.textSize]
-    val scaled = if (!easy) androidx.compose.ui.unit.Density(density.density, density.fontScale * step)
-        else androidx.compose.ui.unit.Density(density.density * 1.10f, density.fontScale * 1.12f * step)
+    // 1.6.5 (owner 25.12.2026): whatever the phone asks for, at least 360 dp of width stay and the system letters grow to 1.3 at most;
+    // the text size chosen inside the app comes on top of that
+    val narrow = androidx.compose.ui.platform.LocalConfiguration.current.smallestScreenWidthDp
+    val fit = if (narrow in 1..359) narrow / 360f else 1f
+    val font = density.fontScale.coerceAtMost(1.3f)
+    val scaled = if (!easy) androidx.compose.ui.unit.Density(density.density * fit, font * step)
+        else androidx.compose.ui.unit.Density(density.density * fit * 1.10f, font * 1.12f * step)
     CompositionLocalProvider(LocalSignum provides t, androidx.compose.ui.platform.LocalDensity provides scaled) {
         MaterialTheme(colorScheme = scheme, typography = type, content = content)
     }

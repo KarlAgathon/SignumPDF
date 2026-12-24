@@ -2774,4 +2774,17 @@
     <string name="w162_pages_gone">تُحذف الصفحات</string>
     <string name="k164_place">ضع البطاقة هنا</string>
     <string name="k164_passport">ضع صفحة الصورة هنا</string>
+    <string name="n165_layers">الطبقات</string>
+    <string name="n165_repeat">تكرار</string>
+    <string name="n165_minimize">تصغير</string>
+    <string name="h165_move">يحرّك العنصر المحدد بعصا التحكم أو بالأسهم.</string>
+    <string name="h165_copy">انسخ أو قص أو الصق أو أنشئ نسخة ثانية.</string>
+    <string name="h165_delete">يحذف العنصر المحدد، والتراجع يعيده.</string>
+    <string name="h165_layers">يضعه أمام العناصر الأخرى أو خلفها.</string>
+    <string name="h165_repeat">يضع العنصر نفسه على صفحات أخرى أيضًا.</string>
+    <string name="h165_minimize">يطوي الشريط إلى الحافة فتظهر الصفحة كاملة.</string>
+    <string name="h165_cover">يغطي هذا الموضع برقعة بيضاء.</string>
+    <string name="h165_ink">يغيّر مدى قتامة الحبر ووضوحه.</string>
+    <string name="h165_swap">يضع صورة أخرى في المكان نفسه.</string>
+    <string name="h165_note">يضيف تعليقًا في هذا الموضع.</string>
 </resources>

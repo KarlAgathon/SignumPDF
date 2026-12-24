@@ -2768,4 +2768,17 @@
     <string name="w162_pages_gone">strony zostaną usunięte</string>
     <string name="k164_place">Połóż kartę tutaj</string>
     <string name="k164_passport">Połóż tutaj stronę ze zdjęciem</string>
+    <string name="n165_layers">Warstwy</string>
+    <string name="n165_repeat">Powtórz</string>
+    <string name="n165_minimize">Zwiń</string>
+    <string name="h165_move">Przesuwa zaznaczenie joystickiem lub strzałkami.</string>
+    <string name="h165_copy">Kopiuj, wytnij, wklej lub zrób drugi taki sam.</string>
+    <string name="h165_delete">Usuwa zaznaczenie. Cofnij je przywraca.</string>
+    <string name="h165_layers">Umieszcza przed lub za innymi elementami.</string>
+    <string name="h165_repeat">Wstawia to samo także na inne strony.</string>
+    <string name="h165_minimize">Chowa pasek przy krawędzi i odsłania stronę.</string>
+    <string name="h165_cover">Zakrywa to miejsce białą łatą.</string>
+    <string name="h165_ink">Zmienia, jak ciemny i wyraźny jest tusz.</string>
+    <string name="h165_swap">Wstawia inne zdjęcie w to samo miejsce.</string>
+    <string name="h165_note">Dodaje komentarz w tym miejscu.</string>
 </resources>

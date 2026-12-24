@@ -60,6 +60,9 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
+import androidx.compose.foundation.combinedClickable
+import androidx.compose.material.icons.outlined.MoreHoriz
+import io.github.karlagathon.signumpdf.ui.components.Grid165
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
@@ -118,13 +121,14 @@ private val Gold160: Color @Composable get() = LocalSignum.current.homeIcon
 private val Text160: Color @Composable get() = LocalSignum.current.text
 private val Soft160: Color @Composable get() = LocalSignum.current.let { if (it.dark) Color(0xFF3A3222) else it.homeIcon.copy(alpha = .16f) }
 
+@OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
 @Composable
 private fun Entry160(e: Row160, width: Dp) {
-    Column(Modifier.width(width).clip(RoundedCornerShape(14.dp)).clickable(enabled = e.enabled, role = Role.Button, onClick = e.run)
+    Column(Modifier.width(width).clip(RoundedCornerShape(14.dp)).combinedClickable(enabled = e.enabled, role = Role.Button, onLongClick = { io.github.karlagathon.signumpdf.ui.App.toast(e.label) }, onClick = e.run)
         .semantics { contentDescription = e.label; selected = e.on }.testTag(e.tag).padding(vertical = 5.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         Box(Modifier.size(50.dp, 42.dp).clip(RoundedCornerShape(13.dp)).background(if (e.on && e.draw == null) Soft160 else Color.Transparent), contentAlignment = Alignment.Center) {
             if (e.draw != null) e.draw.invoke()
-            else if (e.icon != null) Icon(e.icon, null, tint = if (e.enabled) Gold160 else LocalSignum.current.muted, modifier = Modifier.size(28.dp))
+            else if (e.icon != null) Icon(e.icon, null, tint = if (!e.enabled) LocalSignum.current.muted else if (e.key in io.github.karlagathon.signumpdf.ui.components.Menu165.RED) io.github.karlagathon.signumpdf.ui.components.Menu165.Red else Gold160, modifier = Modifier.size(28.dp))
         }
         AdaptiveLabel(e.label, if (!e.enabled) LocalSignum.current.muted else if (e.on) Gold160 else Text160, Modifier.fillMaxWidth().padding(horizontal = 1.dp).padding(top = 3.dp), maxSp = 14f, minSp = 10f, lines = 1)
     }
@@ -132,29 +136,44 @@ private fun Entry160(e: Row160, width: Dp) {
 
 /** one line above, one row below; both keep their height whatever stands in them */
 @Composable
-internal fun ToolArea160(rowKey: String, items: List<Row160>, back: (() -> Unit)? = null, end: Row160? = null, quiet: Boolean = false, twoLines: Boolean = false, title: @Composable () -> Unit) {
+internal fun ToolArea160(rowKey: String, items: List<Row160>, back: (() -> Unit)? = null, end: Row160? = null, quiet: Boolean = false, twoLines: Boolean = false, choices: Boolean = back != null, title: @Composable () -> Unit) {
     val scale = LocalDensity.current.fontScale
     val line = with(LocalDensity.current) { 22.sp.toDp() }
     val word = { l: String -> Place157.word(l) * scale.coerceIn(1f, 1.35f) }
     Column(Modifier.fillMaxWidth().testTag(if (back == null) "scan160_area" else "scan149_panel")) {
         // nothing to say: a phone lying down gives this line to the tools, everywhere else the place stays, so the page never moves
         if (!(quiet && io.github.karlagathon.signumpdf.ui.components.fit157().low)) Box(Modifier.fillMaxWidth().height(22.dp + if (twoLines && scale > 1.12f) line * 2 else line), contentAlignment = Alignment.Center) { title() }
-        Row(Modifier.fillMaxWidth().height(56.dp + line).padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-            if (back != null) {
-                val name = stringResource(R.string.back)
-                Entry160(Row160("back", Icons.AutoMirrored.Outlined.ArrowBack, name, tag = "scan149_panel_back", run = back), maxOf(word(name), 54f).dp)
-                Line160()
-            }
-            BoxWithConstraints(Modifier.weight(1f)) {
-                val widths = Fit160.widths(items.map { word(it.label) }, maxWidth.value)
-                val fits = widths.sum() <= maxWidth.value + .5f
-                key(rowKey) {
-                    LazyRow(Modifier.fillMaxWidth().testTag("scan149_tools"), state = rememberLazyListState(), userScrollEnabled = !fits, horizontalArrangement = if (fits) Arrangement.Center else Arrangement.Start) {
-                        items(items.size, key = { items[it].key }) { i -> Entry160(items[i], widths[i].dp) }
+        // 1.6.5: choices stand in two rows and scroll; a first row shows four tools and More
+        val name = stringResource(R.string.back); val moreName = stringResource(R.string.more)
+        var open by remember(rowKey) { mutableStateOf(false) }
+        BoxWithConstraints(Modifier.fillMaxWidth().padding(horizontal = 4.dp)) {
+            val whole = maxWidth.value
+            val widest = maxOf(items.maxOfOrNull { word(it.label) } ?: 58f, 64f)
+            val beside = (if (back != null) maxOf(word(name), 58f) else 0f) + (if (end != null) maxOf(word(end.label), 62f) else 0f)
+            val grid = choices && items.sumOf { maxOf(word(it.label), 54f).toDouble() } > whole - beside
+            val split = if (choices) items to emptyList<Row160>() else io.github.karlagathon.signumpdf.ui.components.Menu165.split(items)
+            val columns = (whole / widest).toInt().coerceIn(3, 8)
+            Column {
+                if (grid) Grid165(items.size, columns, 80, Modifier.testTag("scan149_tools")) { i, m -> Box(m, contentAlignment = Alignment.Center) { Entry160(items[i], (whole / columns).dp) } }
+                else if (open && split.second.isNotEmpty()) Grid165(split.second.size, columns, 80, Modifier.testTag("scan165_more")) { i, m -> Box(m, contentAlignment = Alignment.Center) { Entry160(split.second[i], (whole / columns).dp) } }
+                Row(Modifier.fillMaxWidth().heightIn(min = 56.dp + line), verticalAlignment = Alignment.CenterVertically) {
+                    if (back != null) {
+                        Entry160(Row160("back", Icons.AutoMirrored.Outlined.ArrowBack, name, tag = "scan149_panel_back", run = back), maxOf(word(name), 54f).dp)
+                        Line160()
                     }
+                    BoxWithConstraints(Modifier.weight(1f)) {
+                        val front = if (grid) emptyList() else if (split.second.isEmpty()) split.first else split.first + Row160("more", Icons.Outlined.MoreHoriz, moreName, on = open, tag = "scan165_tool_more") { open = !open }
+                        val widths = Fit160.widths(front.map { word(it.label) }, maxWidth.value)
+                        val fits = widths.sum() <= maxWidth.value + .5f
+                        key(rowKey) {
+                            LazyRow(Modifier.fillMaxWidth().then(if (grid) Modifier else Modifier.testTag("scan149_tools")), state = rememberLazyListState(), userScrollEnabled = !fits, horizontalArrangement = if (fits) Arrangement.Center else Arrangement.Start) {
+                                items(front.size, key = { front[it].key }) { i -> Entry160(front[i], widths[i].dp) }
+                            }
+                        }
+                    }
+                    if (end != null) { Line160(); Entry160(end, maxOf(word(end.label), 58f).dp) }
                 }
             }
-            if (end != null) { Line160(); Entry160(end, maxOf(word(end.label), 58f).dp) }
         }
     }
 }
@@ -356,7 +375,7 @@ internal fun CropRow160(ready: Boolean, free: Boolean, ratio: Boolean, straighte
         shape("a4", "A4", 1.4142f, .71f), shape("card", stringResource(R.string.crop_card), 85.6f / 53.98f, 1.5f), shape("letter", "Letter", 11f / 8.5f, .78f), shape("square", "1:1", 1f, 1f),
         Row160("straighten", Icons.AutoMirrored.Outlined.RotateRight, stringResource(R.string.d153_straighten), on = straighten, enabled = ready, tag = "crop_straighten", run = onStraighten),
         Row160("whole", Icons.Outlined.Fullscreen, stringResource(R.string.w160_whole), enabled = ready, tag = "crop_whole", run = onWhole),
-        Row160("zoom", Icons.Outlined.ZoomIn, stringResource(R.string.d153_zoom_in), on = zoom, enabled = ready, tag = "crop_zoom", run = onZoom)), twoLines = true) {
+        Row160("zoom", Icons.Outlined.ZoomIn, stringResource(R.string.d153_zoom_in), on = zoom, enabled = ready, tag = "crop_zoom", run = onZoom)), twoLines = true, choices = true) {
         if (straighten) Row(Modifier.fillMaxWidth().padding(horizontal = 18.dp), verticalAlignment = Alignment.CenterVertically) {
             Text("%+.1f°".format(java.util.Locale.ROOT, tilt), color = Gold160, fontSize = 16.sp, fontWeight = FontWeight.Bold, maxLines = 1, modifier = Modifier.width(66.dp))
             androidx.compose.material3.Slider(tilt, onTilt, valueRange = -15f..15f, onValueChangeFinished = onTiltDone, colors = androidx.compose.material3.SliderDefaults.colors(thumbColor = Gold160, activeTrackColor = Gold160, inactiveTrackColor = LocalSignum.current.separator),

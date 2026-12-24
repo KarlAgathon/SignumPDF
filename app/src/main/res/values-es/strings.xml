@@ -2765,4 +2765,17 @@
     <string name="w162_pages_gone">las páginas se borran</string>
     <string name="k164_place">Coloca la tarjeta aquí</string>
     <string name="k164_passport">Coloca aquí la página de la foto</string>
+    <string name="n165_layers">Capas</string>
+    <string name="n165_repeat">Repetir</string>
+    <string name="n165_minimize">Minimizar</string>
+    <string name="h165_move">Mueve lo elegido con el joystick o las flechas.</string>
+    <string name="h165_copy">Copia, corta, pega o haz otro igual.</string>
+    <string name="h165_delete">Quita lo elegido. Deshacer lo recupera.</string>
+    <string name="h165_layers">Lo pone delante o detrás de otros elementos.</string>
+    <string name="h165_repeat">Pone lo mismo también en otras páginas.</string>
+    <string name="h165_minimize">Recoge la barra al borde y deja libre la página.</string>
+    <string name="h165_cover">Cubre este punto con un parche blanco.</string>
+    <string name="h165_ink">Cambia lo oscura y nítida que es la tinta.</string>
+    <string name="h165_swap">Pone otra imagen en el mismo lugar.</string>
+    <string name="h165_note">Añade un comentario en este punto.</string>
 </resources>

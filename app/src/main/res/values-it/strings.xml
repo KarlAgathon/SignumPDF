@@ -2765,4 +2765,17 @@
     <string name="w162_pages_gone">le pagine vengono eliminate</string>
     <string name="k164_place">Metti qui la tessera</string>
     <string name="k164_passport">Metti qui la pagina con la foto</string>
+    <string name="n165_layers">Livelli</string>
+    <string name="n165_repeat">Ripeti</string>
+    <string name="n165_minimize">Riduci</string>
+    <string name="h165_move">Sposta la selezione con il joystick o le frecce.</string>
+    <string name="h165_copy">Copia, taglia, incolla o duplica.</string>
+    <string name="h165_delete">Rimuove la selezione. Annulla la ripristina.</string>
+    <string name="h165_layers">La porta davanti o dietro agli altri elementi.</string>
+    <string name="h165_repeat">Mette lo stesso elemento anche su altre pagine.</string>
+    <string name="h165_minimize">Sposta la barra sul bordo e libera la pagina.</string>
+    <string name="h165_cover">Copre questo punto con un riquadro bianco.</string>
+    <string name="h165_ink">Cambia quanto è scuro e nitido l’inchiostro.</string>
+    <string name="h165_swap">Mette un’altra immagine nello stesso punto.</string>
+    <string name="h165_note">Aggiunge un commento in questo punto.</string>
 </resources>

@@ -2768,4 +2768,17 @@
     <string name="w162_pages_gone">страницы удаляются</string>
     <string name="k164_place">Поместите карту сюда</string>
     <string name="k164_passport">Поместите сюда страницу с фото</string>
+    <string name="n165_layers">Слои</string>
+    <string name="n165_repeat">Повторить</string>
+    <string name="n165_minimize">Свернуть</string>
+    <string name="h165_move">Двигает выбранное джойстиком или стрелками.</string>
+    <string name="h165_copy">Копировать, вырезать, вставить или сделать ещё одно.</string>
+    <string name="h165_delete">Удаляет выбранное. «Отменить» вернёт его.</string>
+    <string name="h165_layers">Помещает впереди или позади других объектов.</string>
+    <string name="h165_repeat">Добавляет то же самое и на другие страницы.</string>
+    <string name="h165_minimize">Убирает панель к краю, страница видна целиком.</string>
+    <string name="h165_cover">Закрывает это место белой заплаткой.</string>
+    <string name="h165_ink">Меняет темноту и чёткость чернил.</string>
+    <string name="h165_swap">Ставит другую картинку на то же место.</string>
+    <string name="h165_note">Добавляет комментарий в этом месте.</string>
 </resources>

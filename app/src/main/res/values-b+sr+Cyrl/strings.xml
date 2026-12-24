@@ -2765,4 +2765,17 @@
     <string name="w162_pages_gone">странице се бришу</string>
     <string name="k164_place">Стави картицу овде</string>
     <string name="k164_passport">Стави страну са сликом овде</string>
+    <string name="n165_layers">Слојеви</string>
+    <string name="n165_repeat">Понови</string>
+    <string name="n165_minimize">Умањи</string>
+    <string name="h165_move">Помера изабрано, џојстиком или стрелицама.</string>
+    <string name="h165_copy">Копирај, исеци, налепи или направи још један.</string>
+    <string name="h165_delete">Брише изабрано. Опозови га враћа.</string>
+    <string name="h165_layers">Ставља испред или иза других ствари.</string>
+    <string name="h165_repeat">Ставља исто и на друге странице.</string>
+    <string name="h165_minimize">Склања траку уз ивицу, страница је слободна.</string>
+    <string name="h165_cover">Прекрива ово место белом површином.</string>
+    <string name="h165_ink">Мења колико је мастило тамно и јасно.</string>
+    <string name="h165_swap">Ставља другу слику на исто место.</string>
+    <string name="h165_note">Додаје коментар на ово место.</string>
 </resources>

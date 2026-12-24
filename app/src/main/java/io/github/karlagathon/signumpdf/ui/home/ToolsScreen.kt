@@ -222,6 +222,17 @@ fun ToolsBody(embedded: Boolean, initialQuery: String = "") {
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = Dims.margin),
             verticalArrangement = Arrangement.spacedBy(8.dp)) {
             if (cat == 0 && query.isBlank()) {
+                // 1.6.5: the four that are used most stand on top
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    listOf(R.string.t_scan, R.string.t_sign, R.string.merge, R.string.compress).mapNotNull { id -> tools.firstOrNull { it.title == id } }.forEach { e ->
+                        val shape = RoundedCornerShape(16.dp)
+                        Column(Modifier.weight(1f).heightIn(min = 66.dp).clip(shape).background(c.surface).border(Dims.border, c.accent, shape).clickable(role = Role.Button, onClick = e.run)
+                            .testTag("tools_top_${e.title}").padding(vertical = 8.dp, horizontal = 2.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                            Icon(e.icon, null, tint = c.accent, modifier = Modifier.size(26.dp))
+                            io.github.karlagathon.signumpdf.ui.components.AdaptiveLabel(stringResource(e.title), c.text, Modifier.fillMaxWidth(), maxSp = 13f, minSp = 9f, lines = 2)
+                        }
+                    }
+                }
                 val fit = io.github.karlagathon.signumpdf.ui.components.fit157()
                 val fontScale = androidx.compose.ui.platform.LocalDensity.current.fontScale
                 val columns = fit.groups(fontScale)

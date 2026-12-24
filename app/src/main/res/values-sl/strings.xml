@@ -2768,4 +2768,17 @@
     <string name="w162_pages_gone">strani se izbrišejo</string>
     <string name="k164_place">Kartico položi sem</string>
     <string name="k164_passport">Sem položi stran s fotografijo</string>
+    <string name="n165_layers">Plasti</string>
+    <string name="n165_repeat">Ponovi</string>
+    <string name="n165_minimize">Pomanjšaj</string>
+    <string name="h165_move">Premika izbrano z igralno palico ali puščicami.</string>
+    <string name="h165_copy">Kopiraj, izreži, prilepi ali naredi še enega.</string>
+    <string name="h165_delete">Odstrani izbrano. Razveljavi ga vrne.</string>
+    <string name="h165_layers">Postavi pred ali za druge elemente.</string>
+    <string name="h165_repeat">Isto postavi tudi na druge strani.</string>
+    <string name="h165_minimize">Umakne vrstico na rob, stran je prosta.</string>
+    <string name="h165_cover">Prekrije to mesto z belo.</string>
+    <string name="h165_ink">Spremeni, kako temno in jasno je črnilo.</string>
+    <string name="h165_swap">Na isto mesto postavi drugo sliko.</string>
+    <string name="h165_note">Doda komentar na to mesto.</string>
 </resources>

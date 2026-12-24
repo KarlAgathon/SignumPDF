@@ -2762,4 +2762,17 @@
     <string name="w162_pages_gone">siderne slettes</string>
     <string name="k164_place">Læg kortet her</string>
     <string name="k164_passport">Læg siden med billedet her</string>
+    <string name="n165_layers">Lag</string>
+    <string name="n165_repeat">Gentag</string>
+    <string name="n165_minimize">Minimer</string>
+    <string name="h165_move">Flytter det valgte med joysticket eller pilene.</string>
+    <string name="h165_copy">Kopiér, klip, sæt ind eller lav en til.</string>
+    <string name="h165_delete">Fjerner det valgte. Fortryd henter det tilbage.</string>
+    <string name="h165_layers">Lægger det foran eller bag andre ting.</string>
+    <string name="h165_repeat">Sætter det samme på andre sider også.</string>
+    <string name="h165_minimize">Skubber bjælken til kanten, så siden er fri.</string>
+    <string name="h165_cover">Dækker dette sted med hvidt.</string>
+    <string name="h165_ink">Ændrer hvor mørkt og tydeligt blækket er.</string>
+    <string name="h165_swap">Sætter et andet billede på samme sted.</string>
+    <string name="h165_note">Tilføjer en kommentar her.</string>
 </resources>

@@ -2765,4 +2765,17 @@
     <string name="w162_pages_gone">les pages sont supprimées</string>
     <string name="k164_place">Place la carte ici</string>
     <string name="k164_passport">Place la page photo ici</string>
+    <string name="n165_layers">Calques</string>
+    <string name="n165_repeat">Répéter</string>
+    <string name="n165_minimize">Réduire</string>
+    <string name="h165_move">Déplace la sélection avec le joystick ou les flèches.</string>
+    <string name="h165_copy">Copier, couper, coller ou dupliquer.</string>
+    <string name="h165_delete">Supprime la sélection. Annuler la rétablit.</string>
+    <string name="h165_layers">La place devant ou derrière les autres éléments.</string>
+    <string name="h165_repeat">Place le même élément sur d’autres pages.</string>
+    <string name="h165_minimize">Range la barre sur le bord et libère la page.</string>
+    <string name="h165_cover">Couvre cet endroit d’un cache blanc.</string>
+    <string name="h165_ink">Règle la noirceur et la netteté de l’encre.</string>
+    <string name="h165_swap">Met une autre image au même endroit.</string>
+    <string name="h165_note">Ajoute un commentaire à cet endroit.</string>
 </resources>

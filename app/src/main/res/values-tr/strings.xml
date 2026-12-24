@@ -2762,4 +2762,17 @@
     <string name="w162_pages_gone">sayfalar silinir</string>
     <string name="k164_place">Kartı buraya yerleştir</string>
     <string name="k164_passport">Fotoğraflı sayfayı buraya yerleştir</string>
+    <string name="n165_layers">Katmanlar</string>
+    <string name="n165_repeat">Tekrarla</string>
+    <string name="n165_minimize">Küçült</string>
+    <string name="h165_move">Seçileni kumanda kolu veya oklarla taşır.</string>
+    <string name="h165_copy">Kopyala, kes, yapıştır veya bir tane daha yap.</string>
+    <string name="h165_delete">Seçileni siler. Geri al geri getirir.</string>
+    <string name="h165_layers">Diğer öğelerin önüne veya arkasına koyar.</string>
+    <string name="h165_repeat">Aynısını diğer sayfalara da koyar.</string>
+    <string name="h165_minimize">Çubuğu kenara çeker, sayfa açık kalır.</string>
+    <string name="h165_cover">Bu yeri beyaz bir yamayla örter.</string>
+    <string name="h165_ink">Mürekkebin koyuluğunu ve netliğini değiştirir.</string>
+    <string name="h165_swap">Aynı yere başka bir resim koyar.</string>
+    <string name="h165_note">Bu yere yorum ekler.</string>
 </resources>

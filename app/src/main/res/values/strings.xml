@@ -2763,4 +2763,17 @@
     <string name="w162_pages_gone">the pages are deleted</string>
     <string name="k164_place">Place the card here</string>
     <string name="k164_passport">Place the photo page here</string>
+    <string name="n165_layers">Layers</string>
+    <string name="n165_repeat">Repeat</string>
+    <string name="n165_minimize">Minimize</string>
+    <string name="h165_move">Moves what is chosen, with the joystick or the arrows.</string>
+    <string name="h165_copy">Copy, cut, paste or make a second one.</string>
+    <string name="h165_delete">Removes what is chosen. Undo brings it back.</string>
+    <string name="h165_layers">Puts it in front of or behind other things.</string>
+    <string name="h165_repeat">Puts the same thing on other pages too.</string>
+    <string name="h165_minimize">Tucks the bar to the edge, the page is free.</string>
+    <string name="h165_cover">Lays a white patch over this place.</string>
+    <string name="h165_ink">Changes how dark and clear the ink is.</string>
+    <string name="h165_swap">Puts another picture in the same place.</string>
+    <string name="h165_note">Adds a comment at this place.</string>
 </resources>

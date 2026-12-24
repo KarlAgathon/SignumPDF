@@ -50,6 +50,7 @@ import androidx.compose.material.icons.outlined.FindReplace
 import androidx.compose.material.icons.outlined.FormatSize
 import androidx.compose.material.icons.outlined.FormatStrikethrough
 import androidx.compose.material.icons.outlined.FormatUnderlined
+import androidx.compose.material.icons.outlined.Gesture
 import androidx.compose.material.icons.outlined.Image
 import androidx.compose.material.icons.outlined.LineWeight
 import androidx.compose.material.icons.outlined.MoreHoriz
@@ -236,7 +237,7 @@ internal fun BoxScope.OneBar159(st: WsState, actions: DocActions) {
     fun close(run: () -> Unit) { st.one159 = null; run() }
     /** the thing is placed while editing, where it can be moved, resized and removed */
     fun into(watch: Boolean = true, run: () -> Unit) { st.one159 = null; if (!may) { st.dialog = Dlg.Restricted; return }; d.edit(); if (watch) st.inserting159 = s.current; run() }
-    val starred = doc161(s)?.let { Prefs.isFavoriteDoc(it) } == true; val more = stringResource(R.string.more)
+    val starred = doc161(s)?.let { Prefs.isFavoriteDoc(it) } == true;
     val night = darkPagesNow(); val back = stringResource(R.string.back); val tune = stringResource(R.string.d159_bar_tune); val original = stringResource(R.string.reader_original)
     val names = (One159.DOC).associate { it.key to stringResource(it.label) }
     fun leave(sc: Screen) { s.lastPage = d.page(); s.sourceUri?.let { Prefs.setPagePosition(it.toString(), d.page()) }; st.one159 = null; App.go(sc) }
@@ -269,12 +270,10 @@ internal fun BoxScope.OneBar159(st: WsState, actions: DocActions) {
             } }
         }
     }
-    // the first eight, the others wait under "More" (they are the same entries, in the same order)
-    val plain = row == "doc" || row == "rest"; val cut = One159.FRONT - 1
-    val order = when (row) { "rest" -> 3; "insert" -> 1; else -> -1 }
-    val seen = if (!plain) entries else if (row == "rest") entries.drop(cut) else entries.take(cut) + BarItem157("more", Icons.Outlined.MoreHoriz, more, group = true) { st.one159 = "rest" }
-    val all = if (order < 0) seen else seen + BarItem157("tune", Icons.Outlined.Tune, tune) { st.editBar159 = order }
-    FloatBar157(st.oneBar159, "one159", Icons.Outlined.MoreHoriz, { all }, { st.one159 = null }, long = true, rowKey = row to Prefs.barRevision145,
+    // 1.6.5: four on the bar, the others under More (the bar itself does that); a row opened out of it shows all
+    val order = when (row) { "doc" -> 3; "insert" -> 1; else -> -1 }
+    val all = if (order < 0) entries else entries + BarItem157("tune", Icons.Outlined.Tune, tune) { st.editBar159 = order }
+    FloatBar157(st.oneBar159, "one159", Icons.Outlined.MoreHoriz, { all }, { st.one159 = null }, long = true, rowKey = row to Prefs.barRevision145, top = row == "doc",
         lead = if (row == "doc") null else { _ ->
             Entry157(BarItem157("back", Icons.AutoMirrored.Outlined.ArrowBack, back) { st.one159 = One159.back(row) }, "one159_back", Modifier.width(56.dp).align(Alignment.Top), 1); Line157() })
 }
@@ -298,7 +297,12 @@ internal fun BoxScope.EditOne159(st: WsState, actions: DocActions, h: BarHooks, 
     val undo = stringResource(R.string.undo); val redo = stringResource(R.string.redo); val back = stringResource(R.string.back); val insert = stringResource(R.string.insert); val save = stringResource(R.string.save); val paste = stringResource(R.string.paste)
     // a scan is one big picture: it is taken as a whole only from here, never by a touch on the page
     val at = d.page(); val g = s.geoms.getOrNull(at); val image = stringResource(R.string.image); val ctx = LocalContext.current
+    val inserts = insertItems144(st, d.bars)
+    fun from(key: String, icon: ImageVector) = inserts.firstOrNull { it.key == key && it.enabled }?.let { i -> BarItem157(key, icon, i.label) { i.onClick() } }
     val items = row?.items ?: listOfNotNull(
+        from("text", Icons.Outlined.TextFields), from("signature", Icons.Outlined.Draw),
+        inserts.firstOrNull { it.key == "date" && it.enabled }?.let { i -> BarItem157("date", Icons.Outlined.Event, i.label, group = true) { d.leave(); st.oneBar159.again(); st.one159 = "date" } },
+        from("draw", Icons.Outlined.Gesture),
         BarItem157("undo", Icons.AutoMirrored.Outlined.Undo, undo, dim = !s.canUndo, long = { if (s.undoSteps().isNotEmpty()) st.dialog = Dlg.History(redo = false) }) { scope.launch { st.selected = null; s.undo() } },
         BarItem157("redo", Icons.AutoMirrored.Outlined.Redo, redo, dim = !s.canRedo, long = { if (s.redoSteps().isNotEmpty()) st.dialog = Dlg.History(redo = true) }) { scope.launch { st.selected = null; s.redo() } },
         BarItem157("insert", Icons.Outlined.AddCircleOutline, insert, group = true) { d.leave(); st.oneBar159.again(); st.one159 = "insert" },
@@ -315,7 +319,7 @@ internal fun BoxScope.EditOne159(st: WsState, actions: DocActions, h: BarHooks, 
         val lead: (@Composable androidx.compose.foundation.layout.RowScope.(androidx.compose.ui.unit.Dp) -> Unit)? = row?.back?.let { b -> { _ ->
             Entry157(BarItem157("back", Icons.AutoMirrored.Outlined.ArrowBack, back) { b() }, "tool153_strip_back", Modifier.width(44.dp), 1, false) } }
         FloatBar157(st.oneBar159, "edit_tools153", Icons153.Pen, { items }, { d.leave() }, closeTag = "editing_done151", itemTag = { "tool153_$it" }, long = true, rowKey = row?.key ?: "none", end = done,
-            words = row?.words != false, hide = row == null, lead = lead,
+            words = row?.words != false, hide = row == null, lead = lead, top = row?.back == null,
             inside = row?.inside?.let { body -> { lead?.invoke(this, 0.dp); body(); io.github.karlagathon.signumpdf.ui.components.End161(done, "editing_done151") } })
     }
 }

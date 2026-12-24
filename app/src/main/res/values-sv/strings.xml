@@ -2762,4 +2762,17 @@
     <string name="w162_pages_gone">sidorna tas bort</string>
     <string name="k164_place">Lägg kortet här</string>
     <string name="k164_passport">Lägg sidan med bilden här</string>
+    <string name="n165_layers">Lager</string>
+    <string name="n165_repeat">Upprepa</string>
+    <string name="n165_minimize">Minimera</string>
+    <string name="h165_move">Flyttar det valda med styrspaken eller pilarna.</string>
+    <string name="h165_copy">Kopiera, klipp ut, klistra in eller gör en till.</string>
+    <string name="h165_delete">Tar bort det valda. Ångra hämtar tillbaka det.</string>
+    <string name="h165_layers">Lägger det framför eller bakom annat.</string>
+    <string name="h165_repeat">Sätter samma sak även på andra sidor.</string>
+    <string name="h165_minimize">Fäller in fältet vid kanten så sidan blir fri.</string>
+    <string name="h165_cover">Täcker den här platsen med vitt.</string>
+    <string name="h165_ink">Ändrar hur mörkt och tydligt bläcket är.</string>
+    <string name="h165_swap">Sätter en annan bild på samma plats.</string>
+    <string name="h165_note">Lägger till en kommentar här.</string>
 </resources>

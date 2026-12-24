@@ -2762,4 +2762,17 @@
     <string name="w162_pages_gone">die Seiten werden gelöscht</string>
     <string name="k164_place">Karte hierhin legen</string>
     <string name="k164_passport">Seite mit dem Foto hierhin legen</string>
+    <string name="n165_layers">Ebenen</string>
+    <string name="n165_repeat">Wiederholen</string>
+    <string name="n165_minimize">Minimieren</string>
+    <string name="h165_move">Verschiebt die Auswahl mit Joystick oder Pfeilen.</string>
+    <string name="h165_copy">Kopieren, ausschneiden, einfügen oder verdoppeln.</string>
+    <string name="h165_delete">Entfernt die Auswahl. Rückgängig holt sie zurück.</string>
+    <string name="h165_layers">Legt sie vor oder hinter andere Elemente.</string>
+    <string name="h165_repeat">Setzt dasselbe auch auf andere Seiten.</string>
+    <string name="h165_minimize">Schiebt die Leiste an den Rand, die Seite ist frei.</string>
+    <string name="h165_cover">Deckt diese Stelle weiß ab.</string>
+    <string name="h165_ink">Ändert, wie dunkel und klar die Tinte ist.</string>
+    <string name="h165_swap">Setzt ein anderes Bild an dieselbe Stelle.</string>
+    <string name="h165_note">Fügt an dieser Stelle einen Kommentar hinzu.</string>
 </resources>

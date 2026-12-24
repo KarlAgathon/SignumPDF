@@ -2762,4 +2762,17 @@
     <string name="w162_pages_gone">страниците се изтриват</string>
     <string name="k164_place">Постави картата тук</string>
     <string name="k164_passport">Постави тук страницата със снимката</string>
+    <string name="n165_layers">Слоеве</string>
+    <string name="n165_repeat">Повтори</string>
+    <string name="n165_minimize">Смали</string>
+    <string name="h165_move">Мести избраното с джойстика или стрелките.</string>
+    <string name="h165_copy">Копирайте, изрежете, поставете или дублирайте.</string>
+    <string name="h165_delete">Изтрива избраното. „Отмени“ го връща.</string>
+    <string name="h165_layers">Поставя го пред или зад други неща.</string>
+    <string name="h165_repeat">Поставя същото и на други страници.</string>
+    <string name="h165_minimize">Прибира лентата в края, страницата е свободна.</string>
+    <string name="h165_cover">Покрива това място с бяло.</string>
+    <string name="h165_ink">Променя колко тъмно и ясно е мастилото.</string>
+    <string name="h165_swap">Поставя друга снимка на същото място.</string>
+    <string name="h165_note">Добавя коментар на това място.</string>
 </resources>

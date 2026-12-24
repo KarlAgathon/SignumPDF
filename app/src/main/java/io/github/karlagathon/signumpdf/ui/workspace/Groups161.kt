@@ -126,6 +126,7 @@ import io.github.karlagathon.signumpdf.pdf.TextCase
 import io.github.karlagathon.signumpdf.pdf.TextLayout145
 import io.github.karlagathon.signumpdf.ui.App
 import io.github.karlagathon.signumpdf.ui.components.BarItem157
+import io.github.karlagathon.signumpdf.ui.components.rows165
 import io.github.karlagathon.signumpdf.ui.components.Icons153
 import io.github.karlagathon.signumpdf.ui.theme.Champagne
 import kotlinx.coroutines.delay
@@ -301,7 +302,7 @@ internal fun row161(st: WsState, actions: DocActions, h: BarHooks, keyboard: Pai
         val nl = stringResource(R.string.move_left); val nr = stringResource(R.string.move_right); val nu = stringResource(R.string.move_up); val nd = stringResource(R.string.move_down)
         val step = st.precisionMm; val nCentre = stringResource(R.string.dp_center); val nTurnL = stringResource(R.string.rotate_left_1); val nTurnR = stringResource(R.string.rotate_right_1); val nBackThere = stringResource(R.string.dp_undo)
         rows["move"] = { listOfNotNull(
-            i("knob", null, nMove, draw = { Knob161(st, { x, y -> m.by(x * st.precisionMm, y * st.precisionMm) }, m::end) }) { },
+            BarItem157("knob", null, nMove, draw = { Knob161(st, { x, y -> m.by(x * st.precisionMm, y * st.precisionMm) }, m::end, if (rows165() == 1) 72.dp else 104.dp) }) { },
             i("left", Icons.AutoMirrored.Outlined.ArrowBack, nl) { m.by(-step, 0f); m.end() }, i("right", Icons.AutoMirrored.Outlined.ArrowForward, nr) { m.by(step, 0f); m.end() },
             i("up", Icons.Outlined.ArrowUpward, nu) { m.by(0f, -step); m.end() }, i("down", Icons.Outlined.ArrowDownward, nd) { m.by(0f, step); m.end() },
             i("step", null, "${if (step < 1f) formatPt(step) else step.toInt().toString()} mm", draw = { Letters161(if (step < 1f) formatPt(step) else step.toInt().toString(), true, "mm") }) { st.precisionMm = when { step < 1f -> 1f; step < 5f -> 5f; else -> .5f } },
@@ -340,8 +341,8 @@ internal fun row161(st: WsState, actions: DocActions, h: BarHooks, keyboard: Pai
         (if (sel!!.kind in setOf(OverlayKind.WHITEOUT, OverlayKind.REDACT)) emptyList() else listOf(1f, 2f, 4f, 8f).map { w -> i("width_${w.toInt()}", null, "${w.toInt()} pt", sel.strokeWidth == w, draw = { Stroke161(w) }) { st.update(sel.copy(strokeWidth = w)) } }) }
 
     // ---------------------------------------------------------------- More
-    val nAlign = stringResource(R.string.a145_alignment); val nList = stringResource(R.string.l145_list); val nArrange = stringResource(R.string.b144_arrange); val nWrite = stringResource(if (ts != null) R.string.d153_change else R.string.mk_write)
-    val nNote = stringResource(R.string.note); val nPrint = stringResource(R.string.t_print); val nPages = stringResource(R.string.copy_to_pages); val nHide = stringResource(R.string.sr_hide); val nTranslate = stringResource(R.string.translate)
+    val nAlign = stringResource(R.string.a145_alignment); val nList = stringResource(R.string.l145_list); val nArrange = stringResource(R.string.n165_layers); val nWrite = stringResource(if (ts != null) R.string.d153_change else R.string.mk_write)
+    val nNote = stringResource(R.string.note); val nPrint = stringResource(R.string.t_print); val nPages = stringResource(R.string.n165_repeat); val nHide = stringResource(R.string.n165_minimize); val nTranslate = stringResource(R.string.translate)
     val nCover = stringResource(R.string.b144_cover); val nProps = stringResource(R.string.properties); val nPng = stringResource(R.string.img_save_png); val nDash = stringResource(R.string.d159_bar_dashed)
     val nFront = stringResource(R.string.b144_front); val nForward = stringResource(R.string.b144_forward); val nBackward = stringResource(R.string.b144_backward); val nToBack = stringResource(R.string.b144_to_back)
     val samePage = if (sel == null) emptyList() else s.current.overlays.filter { it.page == sel.page }; val at = samePage.indexOfFirst { it.id == sel?.id }
@@ -352,7 +353,7 @@ internal fun row161(st: WsState, actions: DocActions, h: BarHooks, keyboard: Pai
     rows["more"] = { when {
         draft != null -> listOfNotNull(
             dates?.getOrNull(0)?.let { v -> i("date", Icons.Outlined.Event, v) { st.newTextDraft = st.newTextDraft?.copy(text = v) } }, dates?.getOrNull(1)?.let { v -> i("time", Icons.Outlined.Schedule, v) { st.newTextDraft = st.newTextDraft?.copy(text = v) } },
-            sub("align", Icons.AutoMirrored.Outlined.FormatAlignLeft, nAlign, "more/align"), sub("list", Icons.AutoMirrored.Outlined.FormatListBulleted, nList, "more/list"), hideIt)
+            sub("align", Icons.AutoMirrored.Outlined.FormatAlignLeft, nAlign, "align"), sub("list", Icons.AutoMirrored.Outlined.FormatListBulleted, nList, "list"), hideIt)
         ts != null -> listOfNotNull(
             i("change", Icons153.Pen, nWrite, enabled = may) { actions.editSelection(ts) }, i("note", Icons153.Note, nNote, enabled = annotate) { st.dialog = Dlg.Comment(ts) },
             extras["translate"]?.let { e -> i("translate", Icons.Outlined.Translate, nTranslate) { e.run() } }, extras["aloud"]?.let { e -> i("aloud", e.icon, e.label) { e.run() } }, extras["all"]?.let { e -> i("all", e.icon, e.label) { e.run() } },
@@ -365,25 +366,25 @@ internal fun row161(st: WsState, actions: DocActions, h: BarHooks, keyboard: Pai
             i("print", Icons.Outlined.Print, nPrint, enabled = s.info?.canPrint != false) { printBounds(native.page, native.bounds) }, hideIt)
         sel != null -> listOfNotNull(
             if (typed != null) i("change", Icons153.Pen, nWrite) { st.startEditOverlay(typed, typed.text.length) } else null,
-            if (typed != null) sub("align", Icons.AutoMirrored.Outlined.FormatAlignLeft, nAlign, "more/align") else null, if (typed != null) sub("list", Icons.AutoMirrored.Outlined.FormatListBulleted, nList, "more/list") else null,
+            if (typed != null) sub("align", Icons.AutoMirrored.Outlined.FormatAlignLeft, nAlign, "align") else null, if (typed != null) sub("list", Icons.AutoMirrored.Outlined.FormatListBulleted, nList, "list") else null,
             if (sel.kind in setOf(OverlayKind.WHITEOUT, OverlayKind.REDACT)) i("ways", Icons.Outlined.Tune, nProps) { st.dock144 = "object" } else null,
             if (typed != null && copyable) i("translate", Icons.Outlined.Translate, nTranslate) { st.dialog = Dlg.TranslatePick(typed.text) } else null,
             i("note", Icons153.Note, nNote, enabled = annotate) { st.selected = null; st.dialog = Dlg.Note(sel.page, sel.cx, sel.cy - sel.h / 2) },
-            if (samePage.size > 1) sub("arrange", Icons.Outlined.Layers, nArrange, "more/arrange") else null, if (sel.kind != OverlayKind.REDACT) i("pages", Icons.Outlined.Pages, nPages) { st.dialog = Dlg.CopyPages(sel) } else null,
+            if (samePage.size > 1) sub("arrange", Icons.Outlined.Layers, nArrange, "arrange") else null, if (sel.kind != OverlayKind.REDACT) i("pages", Icons.Outlined.Pages, nPages) { st.dialog = Dlg.CopyPages(sel) } else null,
             i("print", Icons.Outlined.Print, nPrint, enabled = s.info?.canPrint != false) { printBounds(sel.page, RectF2(sel.cx - sel.w / 2, sel.cy - sel.h / 2, sel.cx + sel.w / 2, sel.cy + sel.h / 2)) }, hideIt)
         else -> listOf(hideIt)
     } }
-    if (sel != null && samePage.size > 1) rows["more/arrange"] = { listOf(
+    if (sel != null && samePage.size > 1) rows["arrange"] = { listOf(
         i("to_front", Icons.Outlined.FlipToFront, nFront, enabled = at < samePage.lastIndex) { reorder161(st, sel, samePage.size) }, i("forward", Icons.Outlined.ArrowUpward, nForward, enabled = at < samePage.lastIndex) { reorder161(st, sel, at + 1) },
         i("backward", Icons.Outlined.ArrowDownward, nBackward, enabled = at > 0) { reorder161(st, sel, at - 1) }, i("to_back", Icons.Outlined.FlipToBack, nToBack, enabled = at > 0) { reorder161(st, sel, 0) }) }
     if (typed != null || draft != null) {
         val al = listOf(Triple(Icons.AutoMirrored.Outlined.FormatAlignLeft, stringResource(R.string.a145_left), 0), Triple(Icons.Outlined.FormatAlignCenter, stringResource(R.string.a145_center), 1),
             Triple(Icons.AutoMirrored.Outlined.FormatAlignRight, stringResource(R.string.a145_right), 2), Triple(Icons.Outlined.FormatAlignJustify, stringResource(R.string.a145_justify), 3))
-        rows["more/align"] = { al.map { (icon, name, a) -> i("align_$a", icon, name, look?.align == a, enabled = a != 3 || look?.text.orEmpty().split('\n').count { it.trim().contains(' ') } >= 2) {
+        rows["align"] = { al.map { (icon, name, a) -> i("align_$a", icon, name, look?.align == a, enabled = a != 3 || look?.text.orEmpty().split('\n').count { it.trim().contains(' ') } >= 2) {
             change { it.copy(align = a, text = TextLayout145.trimLines(it.text)) }; Prefs.putTextAlign145(a) } } }
         val kind = TextLayout145.kindOf(look?.text.orEmpty()); val plain = stringResource(R.string.l145_none); val bullets = stringResource(R.string.l145_bullets)
         fun list(k: TextLayout145.ListKind, style: String) = change { it.copy(text = TextLayout145.apply(TextLayout145.trimLines(it.text), k, style)) }
-        rows["more/list"] = { listOf(i("list_none", Icons.Outlined.FormatClear, plain, kind == TextLayout145.ListKind.NONE) { list(TextLayout145.ListKind.NONE, "") },
+        rows["list"] = { listOf(i("list_none", Icons.Outlined.FormatClear, plain, kind == TextLayout145.ListKind.NONE) { list(TextLayout145.ListKind.NONE, "") },
             i("list_bullets", Icons.AutoMirrored.Outlined.FormatListBulleted, bullets, kind == TextLayout145.ListKind.BULLET) { list(TextLayout145.ListKind.BULLET, "•") }) +
             listOf("1.", "1)", "a)", "A.", "I.").map { n -> i("list_$n", Icons.Outlined.FormatListNumbered, n, draw = { Letters161(n) }) { list(TextLayout145.ListKind.NUMBER, n) } } }
     }
@@ -394,7 +395,9 @@ internal fun row161(st: WsState, actions: DocActions, h: BarHooks, keyboard: Pai
         val back = { st.group161 = Path161.back(shown) }
         if (shown == "colour/strength") return Row161(shown, emptyList(), false, back) { Strength161(((look?.color ?: sel?.color ?: -1) ushr 24).let { if (it == 0) 255 else it }, Modifier.weight(1f), isTs = ts != null) { a ->
             val o = st.selectedOverlay(); if (o != null && o.kind != OverlayKind.TEXT) st.update(o.copy(color = (o.color and 0xFFFFFF) or (a shl 24))) else change { it.copy(color = (it.color and 0xFFFFFF) or (a shl 24)) } } }
-        return Row161(shown, rows.getValue(shown)(), shown == "text/fonts", back)
+        // the joystick stands large beside its arrows
+        if (shown == "move") return Row161(shown, rows.getValue(shown)(), true, back) { MovePanel165(st, rows.getValue(shown)(), Modifier.weight(1f)) }
+        return Row161(shown, rows.getValue(shown)(), true, back)
     }
     val undo = if (keyboard != null) i("keyboard", if (keyboard.first) Icons.Outlined.KeyboardHide else Icons.Outlined.Keyboard, stringResource(R.string.d156_keyboard)) { keyboard.second() }
         else BarItem157("undo", Icons.AutoMirrored.Outlined.Undo, stringResource(R.string.undo), dim = !s.canUndo, long = { if (s.undoSteps().isNotEmpty()) st.dialog = Dlg.History(redo = false) }) { scope.launch { st.selected = null; s.undo() } }
@@ -403,12 +406,23 @@ internal fun row161(st: WsState, actions: DocActions, h: BarHooks, keyboard: Pai
     val copyIt = sub("copy", Icons.Outlined.ContentCopy, nCopy, "copy")
     // a text of the PDF is taken by the finger at once, the arrows are there as well
     val moveIt = i("move", Icons.Outlined.OpenWith, nMove, enabled = may, group = true) { open("move"); if (ts != null) actions.liftSelection(ts) }
-    val moreIt = sub("more", Icons.Outlined.MoreHoriz, nMore, "more")
-    return Row161(if (isText) "text_" else if (picture) "picture_" else "shape_", when {
-        isText -> listOf(undo, sub("text", Icons.Outlined.TextFields, nText, "text"), sub("colour", Icons.Outlined.Palette, nColour, "colour"), copyIt, moveIt, moreIt)
-        picture -> listOf(undo, sub("picture", if (sel?.kind == OverlayKind.SIGNATURE) Icons.Outlined.Draw else Icons.Outlined.Image, nPicture, "picture"), copyIt, moveIt, moreIt)
-        else -> listOfNotNull(undo, sub("shape", Icons.Outlined.PhotoSizeSelectLarge, nShape, "shape"), if (inked && sel?.kind != OverlayKind.WHITEOUT) sub("colour", Icons.Outlined.Palette, nColour, "colour") else null, copyIt, moveIt, moreIt)
-    }, true, null)
+    // 1.6.5: Delete stands on the bar itself; the first four are seen, everything else waits under More in two rows
+    val deleteIt = rows.getValue("copy")().firstOrNull { it.key == "delete" }
+    val context = if (isText) "text" else if (picture) "picture" else "shape"
+    val others = listOfNotNull(
+        if (isText) sub("text", Icons.Outlined.TextFields, nText, "text") else null,
+        if (isText || (!picture && inked && sel?.kind != OverlayKind.WHITEOUT)) sub("colour", Icons.Outlined.Palette, nColour, "colour") else null,
+        if (movable) moveIt else null, copyIt,
+        if (picture) sub("picture", if (sel?.kind == OverlayKind.SIGNATURE) Icons.Outlined.Draw else Icons.Outlined.Image, nPicture, "picture") else null,
+        if (!isText && !picture) sub("shape", Icons.Outlined.PhotoSizeSelectLarge, nShape, "shape") else null) + rows.getValue("more")()
+    @Suppress("UNUSED_VARIABLE") val rev = Prefs.barRevision145
+    val layout = "sel165_$context"
+    val mine = One159.pick(Prefs.barLayout145(layout, others.map { it.key }), others) { it.key }
+    val off = others - mine.toSet()
+    var reorder by remember { mutableStateOf(false) }
+    val tune = BarItem157("tune", Icons.Outlined.Tune, stringResource(R.string.d159_bar_tune)) { reorder = true }
+    if (reorder) Reorder165(layout, others) { reorder = false }
+    return Row161("${context}_", listOfNotNull(undo) + mine.take(2) + listOfNotNull(deleteIt) + mine.drop(2) + off + tune, true, null)
 }
 
 private fun cover161(st: WsState, at: Pair<Int, RectF2>?) {
@@ -495,11 +509,11 @@ private fun Strength161(now: Int, modifier: Modifier, isTs: Boolean, onPick: (In
 
 /** the joystick in the bar: drag the gold knob, the thing glides; further out is faster, let go and it springs back */
 @Composable
-private fun Knob161(st: WsState, onMove: (Float, Float) -> Unit, onEnd: () -> Unit) {
+private fun Knob161(st: WsState, onMove: (Float, Float) -> Unit, onEnd: () -> Unit, across: androidx.compose.ui.unit.Dp = 40.dp) {
     val scope = rememberCoroutineScope(); val move by rememberUpdatedState(onMove); val end by rememberUpdatedState(onEnd)
-    var knob by remember { mutableStateOf(Offset.Zero) }; val r = with(LocalDensity.current) { 13.dp.toPx() }
+    var knob by remember { mutableStateOf(Offset.Zero) }; val r = with(LocalDensity.current) { (across * .33f).toPx() }
     DisposableEffect(Unit) { onDispose { st.oneBar159.still161 = null; st.knob161 = false } }
-    Box(Modifier.requiredSize(40.dp).onGloballyPositioned { st.oneBar159.still161 = it.boundsInWindow() }.clip(CircleShape).background(Color(0xFF2A261D)).border(1.dp, Champagne.Line, CircleShape)
+    Box(Modifier.requiredSize(across).onGloballyPositioned { st.oneBar159.still161 = it.boundsInWindow() }.clip(CircleShape).background(Color(0xFF2A261D)).border(1.dp, Champagne.Line, CircleShape)
         .pointerInput(Unit) { awaitEachGesture { awaitFirstDown(requireUnconsumed = false).consume() } }
         .pointerInput(Unit) {
             var job: kotlinx.coroutines.Job? = null
@@ -507,6 +521,6 @@ private fun Knob161(st: WsState, onMove: (Float, Float) -> Unit, onEnd: () -> Un
             detectDragGestures(onDragStart = { st.knob161 = true; job = scope.launch { while (true) { val v = knob / r; if (hypot(v.x, v.y) > .15f) move(v.x, v.y); delay(60) } } }, onDragEnd = { stop() }, onDragCancel = { stop() }) { ch, d ->
                 ch.consume(); val n = knob + d; val len = hypot(n.x, n.y); knob = if (len > r) n * (r / len) else n }
         }.testTag("pad_knob"), contentAlignment = Alignment.Center) {
-        Box(Modifier.offset { IntOffset(knob.x.roundToInt(), knob.y.roundToInt()) }.size(22.dp).clip(CircleShape).background(Brush.radialGradient(listOf(Champagne.Light, Champagne.Line))))
+        Box(Modifier.offset { IntOffset(knob.x.roundToInt(), knob.y.roundToInt()) }.size(across * .5f).clip(CircleShape).background(Brush.radialGradient(listOf(Champagne.Light, Champagne.Line))))
     }
 }

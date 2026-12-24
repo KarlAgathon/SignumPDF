@@ -2765,4 +2765,17 @@
     <string name="w162_pages_gone">paginile se șterg</string>
     <string name="k164_place">Pune cardul aici</string>
     <string name="k164_passport">Pune aici pagina cu fotografia</string>
+    <string name="n165_layers">Straturi</string>
+    <string name="n165_repeat">Repetă</string>
+    <string name="n165_minimize">Restrânge</string>
+    <string name="h165_move">Mută selecția cu joystickul sau cu săgețile.</string>
+    <string name="h165_copy">Copiază, taie, lipește sau mai fă unul.</string>
+    <string name="h165_delete">Șterge selecția. Anulează o aduce înapoi.</string>
+    <string name="h165_layers">O pune în fața sau în spatele altor elemente.</string>
+    <string name="h165_repeat">Pune același lucru și pe alte pagini.</string>
+    <string name="h165_minimize">Strânge bara la margine, pagina rămâne liberă.</string>
+    <string name="h165_cover">Acoperă acest loc cu alb.</string>
+    <string name="h165_ink">Schimbă cât de închisă și clară e cerneala.</string>
+    <string name="h165_swap">Pune altă imagine în același loc.</string>
+    <string name="h165_note">Adaugă un comentariu în acest loc.</string>
 </resources>
