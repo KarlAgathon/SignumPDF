@@ -2721,4 +2721,10 @@
     <string name="w160_lens_hold">Maintenez un mot pour sélectionner du texte. Deux doigts déplacent la page.</string>
     <string name="w160_fill">Remplir</string>
     <string name="w160_object">Objet</string>
+    <string name="w161_star">Favori</string>
+    <string name="w161_strength">Intensité</string>
+    <string name="w161_place_text">Touche l’endroit où va le texte</string>
+    <string name="w161_place_field">Touche l’endroit où va le champ</string>
+    <string name="w161_place_it">Touche l’endroit voulu</string>
+    <string name="w161_copied">Copié · Touche l’endroit voulu</string>
 </resources>

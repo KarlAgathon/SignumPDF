@@ -353,14 +353,12 @@ internal fun WorkspaceBottomBar(st: WsState, actions: DocActions, listState: Laz
                     else if (sel.kind != OverlayKind.REDACT) ToolButton(Icons.Outlined.Tune, stringResource(R.string.properties), { st.dialog = Dlg.Props(sel) })
                     ToolButton(Icons.Outlined.FilterNone, stringResource(R.string.duplicate), {
                         // the copy stays on the page (item 21): shifted back inside when the offset would leave it
-                        val g = s.geoms.getOrNull(sel.page)
-                        val copy = sel.copy(id = newId(), cx = sel.cx + 12, cy = sel.cy + 12, points = sel.points.mapIndexed { i, v -> v + 12f })
-                        st.add(if (g == null) copy else PageBounds.keepInside(copy, null, g))
+                        Clip161.duplicate(st, sel)
                     })
                     if (sel.kind != OverlayKind.REDACT) ToolButton(Icons.Outlined.Pages, stringResource(R.string.copy_to_pages), { st.dialog = Dlg.CopyPages(sel) })
                     if (sel.kind != OverlayKind.REDACT) ToolButton(Icons.Outlined.OpenWith, stringResource(R.string.precision), { st.precisionOpen = !st.precisionOpen },
                         selected = st.precisionOpen, modifier = Modifier.testTag("precision_toggle"))
-                    ToolButton(Icons.Outlined.ContentCopy, stringResource(R.string.copy), { OverlayClipboard.item = sel; App.toast(App.str(R.string.copied)) })
+                    ToolButton(Icons.Outlined.ContentCopy, stringResource(R.string.copy), { Clip161.copy(st, sel) })
                     ToolButton(Icons.Outlined.FlipToFront, stringResource(R.string.bring_front), {
                         s.setOverlays(s.current.overlays.filter { it.id != sel.id } + sel)
                     })
@@ -444,7 +442,7 @@ internal fun WorkspaceBottomBar(st: WsState, actions: DocActions, listState: Laz
             }
         }
         }
-        if (st.tool != Tool.SELECT && st.tool != Tool.INK && st.pendingPlace == null && st.selected == null && st.textSel == null) {
+        if (st.tool != Tool.SELECT && st.tool != Tool.INK && st.newTextDraft == null && st.newTextStyle == null && st.nativeEdit == null && st.dialog == null && st.pendingPlace == null && st.selected == null && st.textSel == null) {
             Text(
                 stringResource(if (st.tool == Tool.SELECT_TEXT) R.string.select_text_hint else R.string.tool_active_hint), color = c.muted, style = MaterialTheme.typography.bodySmall,
                 maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(horizontal = Dims.margin, vertical = 2.dp),

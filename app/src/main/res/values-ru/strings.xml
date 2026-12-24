@@ -2724,4 +2724,10 @@
     <string name="w160_lens_hold">Удерживайте слово, чтобы выделить текст. Двумя пальцами двигайте страницу.</string>
     <string name="w160_fill">Заполнить</string>
     <string name="w160_object">Объект</string>
+    <string name="w161_star">Избранное</string>
+    <string name="w161_strength">Насыщенность</string>
+    <string name="w161_place_text">Коснитесь места для текста</string>
+    <string name="w161_place_field">Коснитесь места для поля</string>
+    <string name="w161_place_it">Коснитесь нужного места</string>
+    <string name="w161_copied">Скопировано · Коснитесь нужного места</string>
 </resources>

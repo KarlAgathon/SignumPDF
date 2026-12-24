@@ -393,7 +393,7 @@ internal fun insertItems144(st: WsState, h: BarHooks): List<Item144> {
     val s = st.s
     val canModify = s.info?.canModify == true
     val canAnnotate = s.info?.canAnnotate == true
-    val ctx = LocalContext.current; val board = ctx.getSystemService(android.content.ClipboardManager::class.java)
+    val ctx = LocalContext.current;
     /** the menu closes; the chosen thing waits for a tap on the page */
     fun start() {
         st.closeMenus144(); st.dock144 = null
@@ -435,12 +435,7 @@ internal fun insertItems144(st: WsState, h: BarHooks): List<Item144> {
             if (Prefs.smartFill) st.smartTap = true else st.dialog = Dlg.SmartFill
         },
         // 1.5.9: what was copied — an object of Signum as it is, or text from anywhere in the remembered text style
-        Item144("paste", Icons.Outlined.ContentPaste, stringResource(R.string.paste), enabled = canModify && (OverlayClipboard.item != null || board?.primaryClipDescription?.hasMimeType("text/*") == true)) {
-            start()
-            val o = OverlayClipboard.item?.takeIf { it.kind != OverlayKind.INK }
-            if (o != null) { st.pendingPlace = o.copy(id = newId()); placeHint159(st) }
-            else board?.primaryClip?.takeIf { it.itemCount > 0 }?.getItemAt(0)?.coerceToText(ctx)?.toString()?.trim()?.takeIf { it.isNotBlank() }?.let { placeText144(st, ctx, it.take(4000)) }
-        },
+        Item144("paste", Icons.Outlined.ContentPaste, stringResource(R.string.paste), enabled = canModify && Clip161.any(ctx)) { start(); Clip161.paste(st, ctx) },
         // owner 17.12.2026: Draw stays in INSERT as well
         Item144("draw", Icons.Outlined.Gesture, stringResource(R.string.draw), enabled = canModify) {
             start(); st.tool = Tool.INK; st.drawPanel = true

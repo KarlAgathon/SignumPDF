@@ -2730,4 +2730,10 @@
     <string name="w160_lens_hold">اضغط مطولًا على كلمة لتحديد النص. حرّك الصفحة بإصبعين.</string>
     <string name="w160_fill">تعبئة</string>
     <string name="w160_object">عنصر</string>
+    <string name="w161_star">مفضّل</string>
+    <string name="w161_strength">الشدّة</string>
+    <string name="w161_place_text">المس المكان الذي تريد النص فيه</string>
+    <string name="w161_place_field">المس المكان الذي تريد الحقل فيه</string>
+    <string name="w161_place_it">المس المكان الذي تريد وضعه فيه</string>
+    <string name="w161_copied">تم النسخ · المس المكان الذي تريد وضعه فيه</string>
 </resources>

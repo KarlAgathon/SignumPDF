@@ -2718,4 +2718,10 @@
     <string name="w160_lens_hold">Valitse tekstiä painamalla sanaa pitkään. Siirrä sivua kahdella sormella.</string>
     <string name="w160_fill">Täytä</string>
     <string name="w160_object">Kohde</string>
+    <string name="w161_star">Suosikki</string>
+    <string name="w161_strength">Vahvuus</string>
+    <string name="w161_place_text">Napauta kohtaa, johon teksti tulee</string>
+    <string name="w161_place_field">Napauta kohtaa, johon kenttä tulee</string>
+    <string name="w161_place_it">Napauta kohtaa, johon se tulee</string>
+    <string name="w161_copied">Kopioitu · Napauta kohtaa, johon se tulee</string>
 </resources>

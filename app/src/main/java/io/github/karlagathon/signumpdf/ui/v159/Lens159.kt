@@ -144,7 +144,11 @@ internal fun BoxScope.Lens159(st: WsState, list: LazyListState, origin: Offset, 
     BoxWithConstraints(Modifier.matchParentSize().testTag("lens159")) {
         val side = if (fit.low) 84.dp else 0.dp
         val w = constraints.maxWidth - with(density) { side.toPx() }; val h = constraints.maxHeight.toFloat()
-        val at = if (finger == Offset.Unspecified) Offset(w * .5f, h * .52f) else Offset(finger.x.coerceIn(0f, w), finger.y.coerceIn(0f, h))
+        // 1.6.1 (owner): the magnifier stands still at the bottom, over the whole width; the finger reads above it
+        var own by remember { mutableIntStateOf(0) }
+        val under161 = if (fit.low) with(density) { 8.dp.toPx() } else with(density) { 104.dp.toPx() }
+        val floor161 = (h - under161 - own - with(density) { 8.dp.toPx() }).coerceAtLeast(h * .25f)
+        val at = if (finger == Offset.Unspecified) Offset(w * .5f, h * .3f) else Offset(finger.x.coerceIn(0f, w), finger.y.coerceIn(0f, floor161))
         // the page under the finger; between two pages the nearer one
         val seen = list.layoutInfo.visibleItemsInfo.map { it.index }
         val root = origin + at
@@ -170,11 +174,11 @@ internal fun BoxScope.Lens159(st: WsState, list: LazyListState, origin: Offset, 
         val stay by rememberUpdatedState { st.lensAt159 = Triple(page, pt.x, pt.y) }
 
         // moving near the upper or lower edge turns the page on
-        val edge = with(density) { 54.dp.toPx() }; val atNow by rememberUpdatedState(at)
-        val near = down && (at.y > h - edge || at.y < edge)
+        val edge = with(density) { 54.dp.toPx() }; val atNow by rememberUpdatedState(at); val floorNow by rememberUpdatedState(floor161)
+        val near = down && (at.y > floor161 - edge || at.y < edge)
         LaunchedEffect(near) {
             if (near) while (true) { withFrameNanos { }
-                val d = if (atNow.y > h - edge) (atNow.y - h + edge) / edge * 9f else if (atNow.y < edge) -(edge - atNow.y) / edge * 9f else 0f
+                val d = if (atNow.y > floorNow - edge) (atNow.y - floorNow + edge) / edge * 9f else if (atNow.y < edge) -(edge - atNow.y) / edge * 9f else 0f
                 if (d != 0f) list.dispatchRawDelta(d * density.density / 2f) }
         }
         Box(Modifier.fillMaxSize().padding(end = side).pointerInput(Unit) {
@@ -211,14 +215,12 @@ internal fun BoxScope.Lens159(st: WsState, list: LazyListState, origin: Offset, 
             }
         }.testTag("lens159_pad"))
 
-        val shape = RoundedCornerShape(24.dp); val gap = with(density) { 40.dp.toPx() }
+        val shape = RoundedCornerShape(24.dp)
         val colours = when (paper) { 1 -> Color(0xFFFBF3DF) to Color(0xFF1B1B1B); 2 -> Color(0xFF0C0C0D) to Color(0xFFF7F4EC); else -> Color.White to Color(0xFF1B1B1B) }
-        var own by remember { mutableIntStateOf(0) }
-        val lens = Modifier.offset { IntOffset(with(density) { 6.dp.roundToPx() }, LensMath159.top(at.y, own.toFloat(), h - if (fit.low) 0f else with(density) { 100.dp.toPx() }, gap).roundToInt()) }
+        val lens = Modifier.offset { IntOffset(with(density) { 6.dp.roundToPx() }, (h - under161 - own).roundToInt()) }
             .width(with(density) { w.toDp() } - 12.dp).onSizeChanged { own = it.height }.shadow(18.dp, shape).clip(shape).background(colours.first).border(3.dp, Champagne.Soft, shape)
         val size = LensMath159.ZOOM[step]
-        // the card never lies over the finger: it is as high as the room above it or below it, whichever is larger
-        val most = LensMath159.most(at.y, h - if (fit.low) 0f else with(density) { 100.dp.toPx() }, gap, h * .5f)
+        val most = h * (if (fit.low) .55f else .4f)
         if (words && said != null) Box(lens.heightIn(max = with(density) { most.toDp() })
             // only a sentence that is too long takes the finger; else the page under the card can be touched as well
             .then(if (own >= most - 3f) Modifier.verticalScroll(rememberScrollState()) else Modifier).padding(horizontal = 18.dp, vertical = 15.dp).testTag("lens159_words")) {

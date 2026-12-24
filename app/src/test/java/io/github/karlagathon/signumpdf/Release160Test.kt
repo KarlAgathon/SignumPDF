@@ -54,7 +54,7 @@ class Release160Test {
     }
 
     @Test fun onlyTheCarefulWayWaitsByItself() {
-        assertEquals(3, afterDefault160(afterKey160(ScanKind.CARD, true))); assertEquals(3, afterDefault160(afterKey160(ScanKind.PASSPORT, true)))
+        assertEquals(-1, afterDefault160(afterKey160(ScanKind.CARD, true))); assertEquals(-1, afterDefault160(afterKey160(ScanKind.PASSPORT, true)))
         for (k in ScanKind.entries) assertEquals(k.name, 0, afterDefault160(afterKey160(k, false)))
         assertEquals("Off is always there", 0, AFTER160.first())
     }

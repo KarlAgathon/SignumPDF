@@ -15,8 +15,8 @@ object Snap144 {
         val aligned get() = xs.isNotEmpty() || ys.isNotEmpty()
     }
 
-    /** [o] = where the finger has it; [others] = the other objects on that page; returns the snapped position */
-    fun snap(o: Overlay, others: List<Overlay>, pageW: Float, pageH: Float, threshold: Float, pull: Boolean): Result {
+    /** [rows] = middles of the table rows at that place; [o] = where the finger has it; [others] = the other objects on that page; returns the snapped position */
+    fun snap(o: Overlay, others: List<Overlay>, pageW: Float, pageH: Float, threshold: Float, pull: Boolean, rows: List<Float> = emptyList()): Result {
         val hw = o.w / 2; val hh = o.h / 2
         val vx = mutableListOf(pageW / 2); val vy = mutableListOf(pageH / 2)
         others.filter { it.id != o.id && it.page == o.page }.forEach { b ->
@@ -32,7 +32,8 @@ object Snap144 {
             return pick
         }
         val bx = best(listOf(o.cx - hw, o.cx, o.cx + hw), vx)
-        val by = best(listOf(o.cy - hh, o.cy, o.cy + hh), vy)
+        // 1.6.1: also into the middle of a table row
+        val by = listOfNotNull(best(listOf(o.cy - hh, o.cy, o.cy + hh), vy), best(listOf(o.cy), rows)).minByOrNull { abs(it.first) }
         // drawn marks keep their points relative to their own box (Overlay.inkPoints): moving cx / cy is enough
         val moved = if (pull) o.copy(cx = o.cx + (bx?.first ?: 0f), cy = o.cy + (by?.first ?: 0f)) else o
         return Result(moved, listOfNotNull(bx?.second), listOfNotNull(by?.second))

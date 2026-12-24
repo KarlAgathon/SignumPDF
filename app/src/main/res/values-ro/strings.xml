@@ -2721,4 +2721,10 @@
     <string name="w160_lens_hold">Ține apăsat pe un cuvânt ca să selectezi text. Cu două degete muți pagina.</string>
     <string name="w160_fill">Completează</string>
     <string name="w160_object">Obiect</string>
+    <string name="w161_star">Favorit</string>
+    <string name="w161_strength">Intensitate</string>
+    <string name="w161_place_text">Atinge locul pentru text</string>
+    <string name="w161_place_field">Atinge locul pentru câmp</string>
+    <string name="w161_place_it">Atinge locul dorit</string>
+    <string name="w161_copied">Copiat · Atinge locul dorit</string>
 </resources>

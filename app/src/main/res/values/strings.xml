@@ -2719,4 +2719,10 @@
     <string name="w160_lens_hold">Hold a word to choose text. Two fingers move the page.</string>
     <string name="w160_fill">Fill</string>
     <string name="w160_object">Object</string>
+    <string name="w161_star">Favourite</string>
+    <string name="w161_strength">Strength</string>
+    <string name="w161_place_text">Tap where the text goes</string>
+    <string name="w161_place_field">Tap where the field goes</string>
+    <string name="w161_place_it">Tap where it should go</string>
+    <string name="w161_copied">Copied · Tap where it should go</string>
 </resources>

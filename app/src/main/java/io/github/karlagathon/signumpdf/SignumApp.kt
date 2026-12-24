@@ -47,6 +47,7 @@ class SignumApp : Application() {
      */
     private fun less158() {
         io.github.karlagathon.signumpdf.ui.home.favCache.evictAll()
+        io.github.karlagathon.signumpdf.ui.workspace.OverlayRender.forget()
         io.github.karlagathon.signumpdf.ui.home.DeviceFiles.forget158()
         if (io.github.karlagathon.signumpdf.ui.App.stack.any { it == io.github.karlagathon.signumpdf.ui.Screen.Scan }) return
         Thread({ runCatching { io.github.karlagathon.signumpdf.scan.DocAlignerModel.release(); io.github.karlagathon.signumpdf.scan.Atlas146.Lean.release(); io.github.karlagathon.signumpdf.scan.Atlas146.Sa24.release() } }, "less158").start()

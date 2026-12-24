@@ -2721,4 +2721,10 @@
     <string name="w160_lens_hold">Tieni premuta una parola per selezionare il testo. Con due dita sposti la pagina.</string>
     <string name="w160_fill">Compila</string>
     <string name="w160_object">Oggetto</string>
+    <string name="w161_star">Preferito</string>
+    <string name="w161_strength">Intensità</string>
+    <string name="w161_place_text">Tocca dove va il testo</string>
+    <string name="w161_place_field">Tocca dove va il campo</string>
+    <string name="w161_place_it">Tocca dove metterlo</string>
+    <string name="w161_copied">Copiato · Tocca dove metterlo</string>
 </resources>

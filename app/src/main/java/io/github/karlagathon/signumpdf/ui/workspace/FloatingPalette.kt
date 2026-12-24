@@ -170,7 +170,7 @@ internal fun paletteTarget(st: WsState, kind: PaletteKind): Pair<Int, RectF2>? =
     PaletteKind.TEXT_SELECTION -> st.textSel?.norm()?.let { ts ->
         val chars = st.scans[st.scanKey(ts.page)]?.chars.orEmpty()
         if (chars.isEmpty()) null else {
-            val part = chars.subList(ts.a.coerceIn(0, chars.size - 1), ts.b.coerceIn(0, chars.size - 1) + 1)
+            val part = io.github.karlagathon.signumpdf.pdf.Column161.pick(chars, ts.a, ts.b, ts.band).ifEmpty { return null }
             ts.page to RectF2(part.minOf { it.box.left }, part.minOf { it.box.top }, part.maxOf { it.box.right }, part.maxOf { it.box.bottom })
         }
     }
@@ -741,11 +741,9 @@ private fun ObjectPalette(st: WsState, actions: DocActions, hooks: PaletteHooks)
             if (sel.kind == OverlayKind.IMAGE) PaletteAction(Icons.Outlined.FindReplace, stringResource(R.string.replace_image)) {
                 actions.replaceTarget = sel; actions.replaceNative = null; hooks.replaceImage() }
             PaletteAction(Icons.Outlined.FilterNone, stringResource(R.string.duplicate)) {
-                val g = s.geoms.getOrNull(sel.page)
-                val copy = sel.copy(id = newId(), cx = sel.cx + 12, cy = sel.cy + 12, points = sel.points.map { it + 12f })
-                st.add(if (g == null) copy else PageBounds.keepInside(copy, null, g))
+                Clip161.duplicate(st, sel)
             }
-            PaletteAction(Icons.Outlined.ContentCopy, stringResource(R.string.copy)) { OverlayClipboard.item = sel; App.toast(App.str(R.string.copied)) }
+            PaletteAction(Icons.Outlined.ContentCopy, stringResource(R.string.copy)) { Clip161.copy(st, sel) }
             if (shape) ColourDot((sel.color and 0x00FFFFFF) or (0xFF shl 24), stringResource(R.string.sel_colour)) { st.paletteSub = "colour" }
             PaletteAction(Icons.Outlined.Delete, stringResource(R.string.delete), tag = "palette_delete") { st.remove(sel.id) }
             PaletteAction(Icons.Outlined.MoreHoriz, stringResource(R.string.more), tag = "palette_more") { st.paletteSub = "more" }

@@ -2718,4 +2718,10 @@
     <string name="w160_lens_hold">Håll på ett ord för att markera text. Flytta sidan med två fingrar.</string>
     <string name="w160_fill">Fyll</string>
     <string name="w160_object">Objekt</string>
+    <string name="w161_star">Favorit</string>
+    <string name="w161_strength">Styrka</string>
+    <string name="w161_place_text">Tryck där texten ska stå</string>
+    <string name="w161_place_field">Tryck där fältet ska vara</string>
+    <string name="w161_place_it">Tryck där det ska vara</string>
+    <string name="w161_copied">Kopierat · Tryck där det ska vara</string>
 </resources>

@@ -122,6 +122,8 @@ class PageCallbacks(
     val onOverlayTap: (id: String, x: Float, y: Float) -> Unit = { _, _, _ -> },
     /** 1.4.2: the small ⋯ next to a selected object opens its menu */
     val onObjectMenu: () -> Unit = {},
+    /** 1.6.1: while the one bar is there its groups have everything, so no second menu on the frame */
+    val menuDots: Boolean = true,
     /** 1.2.3 Fill Form: text typed into a real form field, and the keyboard's Next / Done */
     val onFieldText: (String) -> Unit = {},
     val onFieldAlign: (Int) -> Unit = {},
@@ -360,7 +362,7 @@ fun PageView(
         val sel = textSel?.takeIf { it.page == index }?.norm()
         if (sel != null && chars.isNotEmpty()) {
             val a = sel.a.coerceIn(0, chars.size - 1); val b = sel.b.coerceIn(0, chars.size - 1)
-            val lines = chars.subList(a, b + 1).groupBy { it.run }.values.map { l ->
+            val lines = io.github.karlagathon.signumpdf.pdf.Column161.pick(chars, a, b, sel.band).groupBy { it.run }.values.map { l ->
                 RectF2(l.minOf { it.box.left }, l.minOf { it.box.top }, l.maxOf { it.box.right }, l.maxOf { it.box.bottom })
             }
             Canvas(Modifier.requiredSize(widthDp, heightDp)) {
@@ -368,7 +370,7 @@ fun PageView(
                     drawRect(Color(0x552196F3), Offset(r.left * scale, r.top * scale), androidx.compose.ui.geometry.Size(r.width * scale, r.height * scale))
                 }
             }
-            val first = chars[a].box; val last = chars[b].box
+            val first = if (sel.band == null) chars[a].box else lines.firstOrNull() ?: chars[a].box; val last = if (sel.band == null) chars[b].box else lines.lastOrNull() ?: chars[b].box
             SelHandle(first.left * scale, first.bottom * scale, true, onActive = { a -> loupe = if (a) androidx.compose.ui.geometry.Offset(first.left * scale, (first.top + first.bottom) / 2 * scale) else androidx.compose.ui.geometry.Offset.Unspecified }) { dx, dy -> cbState.value.onSelHandle(index, true, dx / sNow.value, dy / sNow.value) }
             SelHandle(last.right * scale, last.bottom * scale, false, onActive = { a -> loupe = if (a) androidx.compose.ui.geometry.Offset(last.right * scale, (last.top + last.bottom) / 2 * scale) else androidx.compose.ui.geometry.Offset.Unspecified }) { dx, dy -> cbState.value.onSelHandle(index, false, dx / sNow.value, dy / sNow.value) }
             // floating menu next to the selection (above it, or below when there is no room above)
@@ -974,7 +976,7 @@ private fun OverlayBox(o: Overlay, scale: Float, selected: Boolean, cb: androidx
         if (selected) {
             // resize handle at the bottom-right corner; the top-left corner stays anchored
             Box(
-                Modifier.offset(pad + wDp - 15.dp, pad + hDp - 15.dp).size(30.dp).background(Color(0xFFE2C98F), CircleShape)
+                Modifier.offset(pad + wDp - 2.dp, pad + hDp - 2.dp).size(30.dp).background(Color(0xFFE2C98F), CircleShape)
                     .semantics { contentDescription = "resize" }
                     .pointerInput(o.id) {
                         detectDragGestures(
@@ -1032,7 +1034,7 @@ private fun OverlayBox(o: Overlay, scale: Float, selected: Boolean, cb: androidx
                 fontSize = 12.sp, modifier = Modifier.offset(pad + wDp / 2 + 20.dp, 8.dp)
                     .background(Color(0xFF17171A), androidx.compose.foundation.shape.RoundedCornerShape(8.dp)).padding(horizontal = 6.dp, vertical = 2.dp))
             // 1.4.2 (owner 16.12.2026): the menu stays hidden; this small ⋯ at the top right opens it
-            Box(
+            if (cb.value.menuDots) Box(
                 Modifier.offset(pad + wDp - 15.dp, 4.dp).size(30.dp).background(Color(0xFF1C1C1F), CircleShape)
                     .border(1.5.dp, Color(0xFFE2C98F), CircleShape)
                     .semantics { contentDescription = "menu"; role = androidx.compose.ui.semantics.Role.Button }

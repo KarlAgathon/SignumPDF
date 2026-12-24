@@ -31,9 +31,10 @@ object OverlayRender {
 
     /** Text box size in points for the given content. */
     fun measureText(ctx: Context, text: String, fontSize: Float, bold: Boolean, familyId: String = DocumentFonts.DEFAULT_ID, italic: Boolean = false): Pair<Float, Float> {
-        val p = Paint().apply { typeface = typeface(ctx, bold, familyId, italic); textSize = fontSize }
+        // 1.6.1: measured large and scaled down — at 9 pt the phone rounds every letter and the frame was too narrow or too wide
+        val p = Paint(Paint.ANTI_ALIAS_FLAG or Paint.LINEAR_TEXT_FLAG or Paint.SUBPIXEL_TEXT_FLAG).apply { typeface = typeface(ctx, bold, familyId, italic); textSize = 200f }
         val lines = text.split('\n')
-        val w = (lines.maxOfOrNull { p.measureText(it) } ?: 0f) + 4f
+        val w = (lines.maxOfOrNull { p.measureText(it) } ?: 0f) * fontSize / 200f + 4f
         val h = fontSize * (1f + 1.25f * (lines.size - 1)) + fontSize * 0.35f
         return w.coerceAtLeast(fontSize) to h
     }

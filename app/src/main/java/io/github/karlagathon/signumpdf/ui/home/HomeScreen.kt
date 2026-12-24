@@ -30,7 +30,6 @@ import androidx.compose.material.icons.outlined.Folder
 import android.content.Intent
 import androidx.compose.ui.draw.alpha
 import android.net.Uri
-import android.provider.DocumentsContract
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
@@ -403,12 +402,9 @@ fun HomeScreen() {
         var name by remember(r) { mutableStateOf(r.name) }
         SignumDialog(stringResource(R.string.rename), { renameTarget = null }, stringResource(R.string.ok), {
             val newName = FileIO.sanitize(name)
-            runCatching {
-                val nu = DocumentsContract.renameDocument(ctx.contentResolver, Uri.parse(r.uri), newName)
-                if (nu != null && nu.toString() != r.uri) { Prefs.removeRecent(r.uri); Prefs.addRecent(r.copy(uri = nu.toString(), name = newName))
-                    Prefs.replaceFavoriteDoc(r, r.copy(uri = nu.toString(), name = newName)) }
-                else Prefs.renameRecent(r.uri, newName)
-            }.onFailure { App.toast(App.str(R.string.rename_unsupported)) }
+            io.github.karlagathon.signumpdf.ui.App.launchBusy(App.str(R.string.applying)) {
+                if (!kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { io.github.karlagathon.signumpdf.data.Rename161.run(ctx, r, newName) }) App.toast(App.str(R.string.rename_unsupported))
+            }
             renameTarget = null
         }) { STextField(name, { name = it }, stringResource(R.string.file_name)) }
     }

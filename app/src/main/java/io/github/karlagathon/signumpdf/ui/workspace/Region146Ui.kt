@@ -45,6 +45,10 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.foundation.layout.BoxScope
+import io.github.karlagathon.signumpdf.ui.components.BarItem157
+import io.github.karlagathon.signumpdf.ui.components.FloatBar157
+import io.github.karlagathon.signumpdf.ui.components.Icons153
 import io.github.karlagathon.signumpdf.R
 import io.github.karlagathon.signumpdf.pdf.Overlay
 import io.github.karlagathon.signumpdf.pdf.OverlayKind
@@ -119,7 +123,7 @@ internal fun DocActions.liftRegion(r: RegionSel) {
         val img = Overlay(newId(), OverlayKind.IMAGE, r.page, (b.left + b.right) / 2, (b.top + b.bottom) / 2, b.width, b.height, ref = file.absolutePath)
         st.add(img)
         st.selected = img.id
-        st.dock144 = "move"
+        st.group161 = "move"
     }
 }
 
@@ -169,39 +173,18 @@ internal fun DocActions.replaceRegionText(r: RegionSel, text: String, size: Floa
 
 /** the bar shown while a part is chosen (mockup "SIGNUM_1.4.6_Dodir_logo") */
 @Composable
-internal fun Region146Bar(st: WsState, actions: DocActions) {
+internal fun BoxScope.Region146Bar(st: WsState, actions: DocActions) {
     val r = st.region146 ?: return
     val c = LocalSignum.current
     var edit by remember(r) { mutableStateOf<Pair<String, Float>?>(null) }
-    Column(Modifier.fillMaxWidth().padding(10.dp).clip(RoundedCornerShape(26.dp)).background(Color(0xFF16161A))
-        .border(1.5.dp, GoldR.copy(alpha = .6f), RoundedCornerShape(26.dp)).padding(vertical = 10.dp).testTag("region146_bar")) {
-        Row(Modifier.padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically) {
-            Icon(Icons.Outlined.AutoAwesome, null, tint = GoldR, modifier = Modifier.size(20.dp))
-            Text(stringResource(R.string.r146_found), color = GoldR, fontWeight = FontWeight.SemiBold, fontSize = 15.sp,
-                maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f).padding(start = 8.dp))
-            Box(Modifier.size(36.dp).clip(RoundedCornerShape(18.dp)).clickable { st.region146 = null }.testTag("region146_close"), contentAlignment = Alignment.Center) {
-                Icon(Icons.Outlined.Close, stringResource(R.string.cancel), tint = c.text2)
-            }
-        }
-        Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(top = 6.dp, start = 8.dp, end = 8.dp),
-            horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-            @Composable fun act(icon: ImageVector, label: Int, sub: Int?, tag: String, run: () -> Unit) {
-                Column(Modifier.width(92.dp).clip(RoundedCornerShape(16.dp)).clickable(onClick = run).padding(vertical = 8.dp).testTag(tag),
-                    horizontalAlignment = Alignment.CenterHorizontally) {
-                    Icon(icon, null, tint = GoldR, modifier = Modifier.size(26.dp))
-                    Text(stringResource(label), color = c.text, fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 4.dp))
-                    if (sub != null) Text(stringResource(sub), color = c.text2, fontSize = 10.sp, maxLines = 2, lineHeight = 12.sp,
-                        textAlign = androidx.compose.ui.text.style.TextAlign.Center)
-                }
-            }
-            act(Icons.Outlined.TextFields, R.string.r146_edit_text, R.string.r146_edit_text_sub, "region146_edit") {
-                actions.ocrRegion(r) { t, size -> edit = t to size }
-            }
-            act(Icons.Outlined.OpenWith, R.string.r146_move, R.string.r146_move_sub, "region146_move") { actions.liftRegion(r) }
-            act(Icons.Outlined.CropSquare, R.string.r146_cover, R.string.r146_cover_sub, "region146_cover") { actions.coverRegion(r) }
-            act(Icons.Outlined.Crop, R.string.r146_png, null, "region146_png") { actions.saveRegionPng(r) }
-        }
-    }
+    // 1.6.1 (owner 24.12.2026): the same bar as everywhere — it can be moved and hidden, one word under each icon
+    val nEdit = stringResource(R.string.sel_edit_short); val nMove = stringResource(R.string.dp_move); val nCover = stringResource(R.string.b144_cover); val nCut = stringResource(R.string.b144_cut)
+    androidx.activity.compose.BackHandler { st.region146 = null }
+    FloatBar157(st.oneBar159, "region146_bar", Icons.Outlined.AutoAwesome, { listOf(
+        BarItem157("edit", Icons153.Pen, nEdit) { actions.ocrRegion(r) { t, size -> edit = t to size } },
+        BarItem157("move", Icons.Outlined.OpenWith, nMove) { actions.liftRegion(r) },
+        BarItem157("cover", Icons.Outlined.CropSquare, nCover) { actions.coverRegion(r) },
+        BarItem157("png", Icons.Outlined.Crop, nCut) { actions.saveRegionPng(r) }) }, { st.region146 = null }, long = true, closeTag = "region146_close", itemTag = { "region146_$it" }, hide = false)
     edit?.let { (text0, size) ->
         var text by remember(text0) { mutableStateOf(text0) }
         SignumDialog(stringResource(R.string.r146_edit_text), { edit = null }, stringResource(R.string.apply), {

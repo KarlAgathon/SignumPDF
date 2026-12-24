@@ -125,6 +125,8 @@ object Redactor {
             page.cosObject.removeItem(COSName.getPDFName("Thumb"))
             page.cosObject.removeItem(COSName.getPDFName("PieceInfo"))
             page.cosObject.removeItem(COSName.METADATA)
+            // 1.6.1: the hidden description of what Signum added (texts and pictures) goes too
+            page.cosObject.removeItem(COSName.getPDFName("SignumObjects"))
             page.cosObject.removeItem(COSName.getPDFName("StructParents"))
             val img = JPEGFactory.createFromImage(d, bmp, 0.9f)
             bmp.recycle()
@@ -182,6 +184,7 @@ object Redactor {
                 }
                 return res
             }
+            form.cosObject.removeItem(COSName.getPDFName("XFA"))
             form.fields = prune(form.fields)
             if (form.fields.isEmpty()) d.documentCatalog.cosObject.removeItem(COSName.ACRO_FORM)
         }

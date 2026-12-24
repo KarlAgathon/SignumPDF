@@ -2718,4 +2718,10 @@
     <string name="w160_lens_hold">Halte ein Wort gedrückt, um Text auszuwählen. Mit zwei Fingern bewegst du die Seite.</string>
     <string name="w160_fill">Ausfüllen</string>
     <string name="w160_object">Objekt</string>
+    <string name="w161_star">Favorit</string>
+    <string name="w161_strength">Stärke</string>
+    <string name="w161_place_text">Tippe an, wo der Text hin soll</string>
+    <string name="w161_place_field">Tippe an, wo das Feld hin soll</string>
+    <string name="w161_place_it">Tippe an, wo es hin soll</string>
+    <string name="w161_copied">Kopiert · Tippe an, wo es hin soll</string>
 </resources>

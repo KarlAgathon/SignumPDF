@@ -122,7 +122,7 @@ internal fun Bar159(items: List<BarItem157>, last: BarItem157?, tag: String, mod
         Row(Modifier.fillMaxWidth().padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
             if (lead != null) { lead(); Line157() }
             items.forEach { Entry157(it, "${tag}_${it.key}", Modifier.weight(1f).align(Alignment.Top)) }
-            if (last != null) { Line157(); Entry157(last, "${tag}_${last.key}", Modifier.weight(1f).align(Alignment.Top)) }
+            if (last != null) { Line157(); io.github.karlagathon.signumpdf.ui.components.End161(last, "${tag}_${last.key}") }
         }
     }
 }

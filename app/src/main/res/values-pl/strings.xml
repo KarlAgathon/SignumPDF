@@ -2724,4 +2724,10 @@
     <string name="w160_lens_hold">Przytrzymaj słowo, aby zaznaczyć tekst. Dwoma palcami przesuwasz stronę.</string>
     <string name="w160_fill">Wypełnij</string>
     <string name="w160_object">Obiekt</string>
+    <string name="w161_star">Ulubione</string>
+    <string name="w161_strength">Intensywność</string>
+    <string name="w161_place_text">Dotknij miejsca na tekst</string>
+    <string name="w161_place_field">Dotknij miejsca na pole</string>
+    <string name="w161_place_it">Dotknij, gdzie ma być</string>
+    <string name="w161_copied">Skopiowano · Dotknij, gdzie ma być</string>
 </resources>

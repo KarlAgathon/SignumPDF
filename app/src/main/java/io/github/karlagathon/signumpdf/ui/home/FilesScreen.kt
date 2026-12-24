@@ -478,7 +478,7 @@ fun FilesScreen() {
         var name by remember(target) { mutableStateOf(target.name) }
         SignumDialog(stringResource(R.string.rename), { renameFolder = null }, stringResource(R.string.ok), {
             runCatching { local.renameFolder(target, name) }.onSuccess { renamed ->
-                renamed.listFiles().orEmpty().forEach { Prefs.moveFavorite(File(target, it.name).absolutePath, it.absolutePath) }
+                renamed.listFiles().orEmpty().forEach { fileMoved161(File(target, it.name), it) }
                 folder = renamed.name
                 renameFolder = null
                 reload++
@@ -498,7 +498,7 @@ fun FilesScreen() {
         var n by remember(f) { mutableStateOf(f.name.removeSuffix(".pdf")) }
         SignumDialog(stringResource(R.string.rename), { renameT = null }, stringResource(R.string.ok), {
             val src = File(f.path); val dst = File(src.parentFile, FileIO.sanitize(n).removeSuffix(".pdf") + ".pdf")
-            if (!dst.exists() && runCatching { src.renameTo(dst) }.getOrDefault(false)) { DeviceFiles.rescan(ctx, src.absolutePath, dst.absolutePath); Prefs.moveFavorite(src.absolutePath, dst.absolutePath) } else App.toast(App.str(R.string.rename_unsupported))
+            if (!dst.exists() && runCatching { src.renameTo(dst) }.getOrDefault(false)) { DeviceFiles.rescan(ctx, src.absolutePath, dst.absolutePath); fileMoved161(src, dst) } else App.toast(App.str(R.string.rename_unsupported))
             renameT = null; reload++
         }) { STextField(n, { n = it }, stringResource(R.string.file_name)) }
     }
@@ -510,7 +510,7 @@ fun FilesScreen() {
                 Row(Modifier.fillMaxWidth().combinedClickable(onClick = {
                     t.mkdirs(); var fails = 0
                     list.forEach { f -> val src = File(f.path); val dst = File(t, src.name)
-                        if (src.absolutePath != dst.absolutePath && !dst.exists() && runCatching { src.renameTo(dst) || (src.copyTo(dst, false).exists() && src.delete()) }.getOrDefault(false)) { DeviceFiles.rescan(ctx, src.absolutePath, dst.absolutePath); Prefs.moveFavorite(src.absolutePath, dst.absolutePath) } else fails++ }
+                        if (src.absolutePath != dst.absolutePath && !dst.exists() && runCatching { src.renameTo(dst) || (src.copyTo(dst, false).exists() && src.delete()) }.getOrDefault(false)) { DeviceFiles.rescan(ctx, src.absolutePath, dst.absolutePath); fileMoved161(src, dst) } else fails++ }
                     if (fails > 0) App.toast(App.str(R.string.err_io))
                     moveT = null; selected.clear(); reload++
                 }).padding(vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -573,4 +573,11 @@ internal fun GoldAction145(icon: androidx.compose.ui.graphics.vector.ImageVector
         androidx.compose.foundation.layout.Spacer(Modifier.size(4.dp))
         io.github.karlagathon.signumpdf.ui.components.AdaptiveLabel(label, if (full) Color(0xFF141414) else if (on) c.homeIcon else c.text, maxSp = 13.5f, minSp = 10f)
     }
+}
+
+/** 1.6.1: Recents and Favourites on Home follow a file that got another name or place here */
+private fun fileMoved161(from: File, to: File) {
+    Prefs.moveFavorite(from.absolutePath, to.absolutePath)
+    val old = (Prefs.recents + Prefs.favoriteDocs).firstOrNull { it.path == from.absolutePath || it.uri == android.net.Uri.fromFile(from).toString() } ?: return
+    Prefs.renamed161(old.copy(path = from.absolutePath), old.copy(uri = if (old.uri.startsWith("file")) android.net.Uri.fromFile(to).toString() else old.uri, name = to.name, path = to.absolutePath))
 }

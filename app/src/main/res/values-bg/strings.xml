@@ -2718,4 +2718,10 @@
     <string name="w160_lens_hold">Задръж дума, за да избереш текст. С два пръста местиш страницата.</string>
     <string name="w160_fill">Попълни</string>
     <string name="w160_object">Обект</string>
+    <string name="w161_star">Любим</string>
+    <string name="w161_strength">Плътност</string>
+    <string name="w161_place_text">Докосни къде да бъде текстът</string>
+    <string name="w161_place_field">Докосни къде да бъде полето</string>
+    <string name="w161_place_it">Докосни къде да бъде</string>
+    <string name="w161_copied">Копирано · Докосни къде да бъде</string>
 </resources>

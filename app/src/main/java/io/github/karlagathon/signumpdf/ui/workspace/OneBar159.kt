@@ -37,6 +37,8 @@ import androidx.compose.material.icons.outlined.Backspace
 import androidx.compose.material.icons.outlined.BorderColor
 import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material.icons.outlined.ContentCopy
+import androidx.compose.material.icons.outlined.ContentPaste
+import androidx.compose.material.icons.outlined.TouchApp
 import androidx.compose.material.icons.outlined.DarkMode
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.Description
@@ -63,6 +65,8 @@ import androidx.compose.material.icons.outlined.Schedule
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material.icons.outlined.SelectAll
 import androidx.compose.material.icons.outlined.Share
+import androidx.compose.material.icons.outlined.Star
+import androidx.compose.material.icons.outlined.StarBorder
 import androidx.compose.material.icons.outlined.SwapHoriz
 import androidx.compose.material.icons.outlined.TextFields
 import androidx.compose.material.icons.outlined.Translate
@@ -130,14 +134,15 @@ internal object One159 {
         Opt159("x_all", Icons.Outlined.SelectAll, R.string.w160_all), Opt159("x_erase", Icons.Outlined.Backspace, R.string.sel_erase_short), Opt159("x_translate", Icons.Outlined.Translate, R.string.translate),
         Opt159("x_aloud", Icons.AutoMirrored.Outlined.VolumeUp, R.string.d154_aloud), Opt159("opacity", Icons.Outlined.Opacity, R.string.opacity), Opt159("width", Icons.Outlined.LineWeight, R.string.i145_thickness),
         Opt159("x_case", Icons.Outlined.TextFields, R.string.d159_bar_case), Opt159("x_dashed", Icons.Outlined.MoreHoriz, R.string.d159_bar_dashed), Opt159("x_print", Icons.Outlined.Print, R.string.t_print))
+    /** 1.6.1: what is used most stands in front; what does not belong to the first eight waits under "More" */
     val DOC = listOf(
-        Opt159("edit", Icons153.Pen, R.string.document_edit), Opt159("insert", Icons.Outlined.AddCircleOutline, R.string.insert), Opt159("undo", Icons.AutoMirrored.Outlined.Undo, R.string.undo),
-        Opt159("sign", Icons.Outlined.Draw, R.string.t_sign), Opt159("lens", Icons.Outlined.ZoomIn, R.string.d159_lens), Opt159("share", Icons.Outlined.Share, R.string.share), Opt159("print", Icons.Outlined.Print, R.string.t_print), Opt159("save", Icons.Outlined.Save, R.string.save),
-        Opt159("search", Icons.Outlined.Search, R.string.search), Opt159("notes", Icons153.Note, R.string.d153_fan_notes), Opt159("read", Icons153.Book, R.string.d153_fan_read),
-        Opt159("mark", Icons.Outlined.BorderColor, R.string.d154_mark), Opt159("contents", Icons.AutoMirrored.Outlined.List, R.string.d154_contents), Opt159("goto", Icons.Outlined.Pageview, R.string.w160_page),
-        Opt159("aloud", Icons.AutoMirrored.Outlined.VolumeUp, R.string.d154_aloud), Opt159("way", io.github.karlagathon.signumpdf.ui.read.WayIcon157, R.string.d157_way), Opt159("look", Icons.Outlined.FormatSize, R.string.sr_look),
-        Opt159("smart", Icons.Outlined.AutoStories, R.string.w160_smart), Opt159("night", Icons.Outlined.DarkMode, R.string.reader_night), Opt159("redo", Icons.AutoMirrored.Outlined.Redo, R.string.redo),
-        Opt159("tools", Icons153.Bars, R.string.d153_fan_tools))
+        Opt159("edit", Icons153.Pen, R.string.document_edit), Opt159("insert", Icons.Outlined.AddCircleOutline, R.string.insert), Opt159("sign", Icons.Outlined.Draw, R.string.t_sign), Opt159("lens", Icons.Outlined.ZoomIn, R.string.d159_lens),
+        Opt159("star", Icons.Outlined.StarBorder, R.string.w161_star), Opt159("search", Icons.Outlined.Search, R.string.search), Opt159("save", Icons.Outlined.Save, R.string.save), Opt159("share", Icons.Outlined.Share, R.string.share),
+        Opt159("undo", Icons.AutoMirrored.Outlined.Undo, R.string.undo), Opt159("print", Icons.Outlined.Print, R.string.t_print), Opt159("notes", Icons153.Note, R.string.d153_fan_notes), Opt159("read", Icons153.Book, R.string.d153_fan_read),
+        Opt159("mark", Icons.Outlined.BorderColor, R.string.d154_mark), Opt159("contents", Icons.AutoMirrored.Outlined.List, R.string.d154_contents), Opt159("goto", Icons.Outlined.Pageview, R.string.w160_page), Opt159("aloud", Icons.AutoMirrored.Outlined.VolumeUp, R.string.d154_aloud),
+        Opt159("way", io.github.karlagathon.signumpdf.ui.read.WayIcon157, R.string.d157_way), Opt159("look", Icons.Outlined.FormatSize, R.string.sr_look), Opt159("smart", Icons.Outlined.AutoStories, R.string.w160_smart), Opt159("night", Icons.Outlined.DarkMode, R.string.reader_night),
+        Opt159("redo", Icons.AutoMirrored.Outlined.Redo, R.string.redo), Opt159("tools", Icons153.Bars, R.string.d153_fan_tools))
+    const val FRONT = 8
     val PICTURE = listOf(
         Opt159("move", Icons.Outlined.OpenWith, R.string.dp_move), Opt159("size", Icons.Outlined.PhotoSizeSelectLarge, R.string.d150_look_size), Opt159("turn", Icons.AutoMirrored.Outlined.RotateRight, R.string.scan_rotate),
         Opt159("swap", Icons.Outlined.FindReplace, R.string.replace_image), Opt159("colour", Icons.Outlined.Palette, R.string.sel_colour), Opt159("remove", Icons.Outlined.Delete, R.string.remove))
@@ -230,6 +235,7 @@ internal fun BoxScope.OneBar159(st: WsState, actions: DocActions) {
     fun close(run: () -> Unit) { st.one159 = null; run() }
     /** the thing is placed while editing, where it can be moved, resized and removed */
     fun into(watch: Boolean = true, run: () -> Unit) { st.one159 = null; if (!may) { st.dialog = Dlg.Restricted; return }; d.edit(); if (watch) st.inserting159 = s.current; run() }
+    val starred = doc161(s)?.let { Prefs.isFavoriteDoc(it) } == true; val more = stringResource(R.string.more)
     val night = darkPagesNow(); val back = stringResource(R.string.back); val tune = stringResource(R.string.d159_bar_tune); val original = stringResource(R.string.reader_original)
     val names = (One159.DOC).associate { it.key to stringResource(it.label) }
     fun leave(sc: Screen) { s.lastPage = d.page(); s.sourceUri?.let { Prefs.setPagePosition(it.toString(), d.page()) }; st.one159 = null; App.go(sc) }
@@ -246,8 +252,9 @@ internal fun BoxScope.OneBar159(st: WsState, actions: DocActions) {
                 BarItem157("export", Icons.Outlined.FileUpload, stringResource(R.string.export)) { close { st.dialog = Dlg.Export } })
         }
         else -> pick159("doc159", One159.DOC, One159.DOC.filter { o -> when (o.key) {
-            "edit", "insert", "sign" -> may; "undo" -> s.canUndo; "redo" -> s.canRedo; "way", "look" -> d.flat; "mark" -> info?.canAnnotate == true; "print" -> info?.canPrint != false; else -> true } }) { it.key }.map { o ->
-            BarItem157(o.key, o.icon, if (o.key == "night" && night) original else names.getValue(o.key)) { when (o.key) {
+            "edit", "insert", "sign" -> may; "undo" -> s.canUndo; "redo" -> s.canRedo; "way", "look" -> d.flat; "mark" -> info?.canAnnotate == true; "print" -> info?.canPrint != false; "star" -> doc161(s) != null; else -> true } }) { it.key }.map { o ->
+            BarItem157(o.key, if (o.key == "star" && starred) Icons.Outlined.Star else o.icon, if (o.key == "night" && night) original else names.getValue(o.key), on = o.key == "star" && starred, group = o.key == "insert" || o.key == "save") { when (o.key) {
+                "star" -> star161(s, !starred)
                 "edit" -> close(d.edit); "insert" -> st.one159 = "insert"; "save" -> st.one159 = "save"
                 "undo" -> scope.launch { st.selected = null; s.undo() }; "redo" -> scope.launch { st.selected = null; s.redo() }
                 "sign" -> into { st.dialog = Dlg.SigChooser }
@@ -261,8 +268,11 @@ internal fun BoxScope.OneBar159(st: WsState, actions: DocActions) {
             } }
         }
     }
-    val order = when (row) { "doc" -> 3; "insert" -> 1; else -> -1 }
-    val all = if (order < 0) entries else entries + BarItem157("tune", Icons.Outlined.Tune, tune) { st.editBar159 = order }
+    // the first eight, the others wait under "More" (they are the same entries, in the same order)
+    val plain = row == "doc" || row == "rest"; val cut = One159.FRONT - 1
+    val order = when (row) { "rest" -> 3; "insert" -> 1; else -> -1 }
+    val seen = if (!plain) entries else if (row == "rest") entries.drop(cut) else entries.take(cut) + BarItem157("more", Icons.Outlined.MoreHoriz, more, group = true) { st.one159 = "rest" }
+    val all = if (order < 0) seen else seen + BarItem157("tune", Icons.Outlined.Tune, tune) { st.editBar159 = order }
     FloatBar157(st.oneBar159, "one159", Icons.Outlined.MoreHoriz, { all }, { st.one159 = null }, long = true, rowKey = row to Prefs.barRevision145,
         lead = if (row == "doc") null else { _ ->
             Entry157(BarItem157("back", Icons.AutoMirrored.Outlined.ArrowBack, back) { st.one159 = One159.back(row) }, "one159_back", Modifier.width(56.dp).align(Alignment.Top), 1); Line157() })
@@ -273,30 +283,71 @@ internal fun BoxScope.OneBar159(st: WsState, actions: DocActions) {
  * bar stands on it with what can be done with the chosen thing. Undo in front, Done at the end. No strip above, no row below.
  */
 @Composable
-internal fun BoxScope.EditOne159(st: WsState, actions: DocActions, h: BarHooks) {
+internal fun BoxScope.EditOne159(st: WsState, actions: DocActions, h: BarHooks, keyboard: Pair<Boolean, () -> Unit>? = null) {
     BarDialogs144(st, actions, h)
     val s = st.s; val d = st.does159 ?: return; val scope = rememberCoroutineScope()
-    val nothing = !editTarget144(st) && st.selectedOverlay() == null
-    val row = editTools159(st, actions, h)
+    val typing = st.newTextDraft != null
+    val nothing = !typing && !editTarget144(st) && st.selectedOverlay() == null
+    // what cannot be done here any more is closed; a group stays open when the next thing is touched
+    LaunchedEffect(nothing, App.busy == null) { if (nothing && App.busy == null) { kotlinx.coroutines.delay(500); st.group161 = null } }
+    // the panel for covering and blacking out stands alone, never two menus
+    if (st.dock144 == "object" && paletteKind(st) != null) return
+    val row = row161(st, actions, h, keyboard)
     if (row == null && !nothing) return
-    val undo = stringResource(R.string.undo); val redo = stringResource(R.string.redo); val back = stringResource(R.string.back); val insert = stringResource(R.string.insert); val save = stringResource(R.string.save)
+    val undo = stringResource(R.string.undo); val redo = stringResource(R.string.redo); val back = stringResource(R.string.back); val insert = stringResource(R.string.insert); val save = stringResource(R.string.save); val paste = stringResource(R.string.paste)
     // a scan is one big picture: it is taken as a whole only from here, never by a touch on the page
-    val at = d.page(); val g = s.geoms.getOrNull(at); val image = stringResource(R.string.image)
-    val pageImage = if (g != null && st.scans[st.scanKey(at)]?.images?.any { it.bounds.width * it.bounds.height > .7f * g.width * g.height } == true)
-        listOf(BarItem157("page_image", Icons.Outlined.Image, image) { actions.pickGraphic(at, g.width / 2, g.height / 2, allowPageImage = true) { } }) else emptyList()
-    val items = (row?.items?.filter { it.enabled }?.map { i -> BarItem157(i.key, i.icon, i.label, draw = i.glyph?.let { g -> { g(Champagne.Soft) } }) { i.onClick() } }
-        ?: listOf(BarItem157("insert", Icons.Outlined.AddCircleOutline, insert) { d.leave(); st.oneBar159.again(); st.one159 = "insert" }, BarItem157("save", Icons.Outlined.Save, save) { d.leave(); st.oneBar159.again(); st.one159 = "save" }) + pageImage)
-    val again = BarItem157("redo", Icons.AutoMirrored.Outlined.Redo, redo, long = { if (s.redoSteps().isNotEmpty()) st.dialog = Dlg.History(redo = true) }) { scope.launch { st.selected = null; s.redo() } }
-    val all = if (s.canRedo && row?.back == null) items.toMutableList().apply { add(minOf(size, 4), again) } else items
-    val done = BarItem157("done", Icons.Outlined.Check, stringResource(R.string.done), on = true) { d.leave() }
+    val at = d.page(); val g = s.geoms.getOrNull(at); val image = stringResource(R.string.image); val ctx = LocalContext.current
+    val items = row?.items ?: listOfNotNull(
+        BarItem157("undo", Icons.AutoMirrored.Outlined.Undo, undo, dim = !s.canUndo, long = { if (s.undoSteps().isNotEmpty()) st.dialog = Dlg.History(redo = false) }) { scope.launch { st.selected = null; s.undo() } },
+        BarItem157("redo", Icons.AutoMirrored.Outlined.Redo, redo, dim = !s.canRedo, long = { if (s.redoSteps().isNotEmpty()) st.dialog = Dlg.History(redo = true) }) { scope.launch { st.selected = null; s.redo() } },
+        BarItem157("insert", Icons.Outlined.AddCircleOutline, insert, group = true) { d.leave(); st.oneBar159.again(); st.one159 = "insert" },
+        if (s.info?.canModify == true && Clip161.any(ctx)) BarItem157("paste", Icons.Outlined.ContentPaste, paste) { Clip161.paste(st, ctx) } else null,
+        if (g != null && st.scans[st.scanKey(at)]?.images?.any { it.bounds.width * it.bounds.height > .7f * g.width * g.height } == true)
+            BarItem157("page_image", Icons.Outlined.Image, image) { actions.pickGraphic(at, g.width / 2, g.height / 2, allowPageImage = true) { } } else null,
+        BarItem157("save", Icons.Outlined.Save, save, group = true) { d.leave(); st.oneBar159.again(); st.one159 = "save" })
+    val done = BarItem157("done", Icons.Outlined.Check, stringResource(R.string.done)) { d.leave() }
     KeepClear159(st, st.oneBar159)
-    // out of the way while something is being moved over the page
-    Box(Modifier.matchParentSize().graphicsLayer { alpha = if (st.live != null || st.selDragging) .12f else 1f }) {
-        FloatBar157(st.oneBar159, "edit_tools153", Icons153.Pen, { all }, { d.leave() }, closeTag = "editing_done151", itemTag = { "tool153_$it" }, long = true, rowKey = row?.key ?: "none", end = done,
-            lead = { _ ->
-                if (row?.back != null) Entry157(BarItem157("back", Icons.AutoMirrored.Outlined.ArrowBack, back) { row.back.invoke() }, "tool153_strip_back", Modifier.width(56.dp).align(Alignment.Top), 1)
-                else Entry157(BarItem157("undo", Icons.AutoMirrored.Outlined.Undo, undo, long = { if (s.undoSteps().isNotEmpty()) st.dialog = Dlg.History(redo = false) }, dim = !s.canUndo || st.placingText) { scope.launch { st.selected = null; s.undo() } }, "edit_undo153", Modifier.width(56.dp).align(Alignment.Top), 1)
-                Line157() })
+    // Back goes one step inside the bar first
+    BackHandler(row?.back != null) { row?.back?.invoke() }
+    // out of the way while something is moved over the page with the finger; it stays while its own knob is held
+    Box(Modifier.matchParentSize().graphicsLayer { alpha = if ((st.live != null || st.selDragging) && !st.knob161) .12f else 1f }) {
+        val lead: (@Composable androidx.compose.foundation.layout.RowScope.(androidx.compose.ui.unit.Dp) -> Unit)? = row?.back?.let { b -> { _ ->
+            Entry157(BarItem157("back", Icons.AutoMirrored.Outlined.ArrowBack, back) { b() }, "tool153_strip_back", Modifier.width(44.dp), 1, false) } }
+        FloatBar157(st.oneBar159, "edit_tools153", Icons153.Pen, { items }, { d.leave() }, closeTag = "editing_done151", itemTag = { "tool153_$it" }, long = true, rowKey = row?.key ?: "none", end = done,
+            words = row?.words != false, hide = row == null, lead = lead,
+            inside = row?.inside?.let { body -> { lead?.invoke(this, 0.dp); body(); io.github.karlagathon.signumpdf.ui.components.End161(done, "editing_done151") } })
+    }
+}
+
+/** the document that is open, as Favourites and Recents know it */
+private fun doc161(s: io.github.karlagathon.signumpdf.data.DocumentSession): io.github.karlagathon.signumpdf.data.RecentDoc? {
+    val uri = s.sourceUri?.toString() ?: return null
+    return (Prefs.recents + Prefs.favoriteDocs).firstOrNull { it.uri == uri } ?: io.github.karlagathon.signumpdf.data.RecentDoc(uri, s.name, -1L, "application/pdf", System.currentTimeMillis())
+}
+private fun star161(s: io.github.karlagathon.signumpdf.data.DocumentSession, on: Boolean) { doc161(s)?.let { Prefs.setFavoriteDoc(it, on) } }
+
+/** 1.6.1: one short line that says what the next touch does, and a gold X; it covers as little as possible */
+@Composable
+internal fun BoxScope.Ask161(st: WsState, actions: DocActions, h: BarHooks) {
+    val text = when { st.newTextStyle != null -> R.string.w161_place_text; st.pendingField != null -> R.string.w161_place_field; st.copied161 -> R.string.w161_copied; else -> R.string.w161_place_it }
+    val shape = RoundedCornerShape(20.dp)
+    Row(Modifier.align(Alignment.BottomCenter).padding(horizontal = 8.dp, vertical = 8.dp).widthIn(max = 460.dp).fillMaxWidth().clip(shape).background(Color(0xFF101012)).border(1.dp, Color(0xFF5A5038), shape)
+        .padding(start = 14.dp).testTag("ask161"), verticalAlignment = Alignment.CenterVertically) {
+        Icon(Icons.Outlined.TouchApp, null, tint = Champagne.Soft, modifier = Modifier.size(24.dp))
+        Text(stringResource(text), color = Color.White, fontSize = 16.sp, lineHeight = 20.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f).padding(horizontal = 10.dp, vertical = 8.dp))
+        io.github.karlagathon.signumpdf.ui.components.End161(BarItem157("cancel", Icons.Outlined.Close, stringResource(R.string.cancel)) {
+            if (st.newTextStyle != null) { h.cancelNewText(); st.textChain = false }; st.pendingField = null; st.pendingPlace = null; st.copied161 = false; st.tool = Tool.SELECT }, "ask161_cancel")
+    }
+}
+
+/** 1.6.1: "7 / 10" beside the three dots, also while reading; a touch opens "Go to page". One page needs no number. */
+@Composable
+internal fun PageNo161(page: Int, pages: Int, modifier: Modifier, onOpen: () -> Unit) {
+    if (pages <= 1) return
+    val label = stringResource(R.string.w160_page)
+    Box(modifier.heightIn(min = 44.dp).clickable(interactionSource = null, indication = null, role = Role.Button, onClickLabel = label, onClick = onOpen).testTag("page_counter145"), contentAlignment = Alignment.Center) {
+        Text("$page / $pages", color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, softWrap = false,
+            modifier = Modifier.clip(RoundedCornerShape(14.dp)).background(Color(0xE6222120)).border(1.dp, Color(0xFF5A5038), RoundedCornerShape(14.dp)).padding(horizontal = 11.dp, vertical = 6.dp))
     }
 }
 
@@ -307,7 +358,7 @@ internal fun KeepClear159(st: WsState, bar: io.github.karlagathon.signumpdf.ui.c
     val moving = st.live != null || st.selDragging
     val sel = if (moving) null else st.selectedOverlay(); val native = if (moving) null else st.nativeSel; val text = if (moving) null else st.textSel
     LaunchedEffect(moving, sel, native, text) {
-        if (moving) return@LaunchedEffect
+        if (moving || st.knob161) return@LaunchedEffect
         fun edges(page: Int, top: Float, bottom: Float, over: Float, under: Float): Pair<Float, Float>? = st.pagePlacement[page]?.let { (o, k) -> with(density) { o.y + top * k - over.dp.toPx() to o.y + bottom * k + under.dp.toPx() } }
         bar.clear159 = when {
             // with its handles: turning stands above it

@@ -2724,4 +2724,10 @@
     <string name="w160_lens_hold">Pridrži besedo, da izbereš besedilo. Z dvema prstoma premikaš stran.</string>
     <string name="w160_fill">Izpolni</string>
     <string name="w160_object">Predmet</string>
+    <string name="w161_star">Priljubljen</string>
+    <string name="w161_strength">Jakost</string>
+    <string name="w161_place_text">Dotakni se mesta za besedilo</string>
+    <string name="w161_place_field">Dotakni se mesta za polje</string>
+    <string name="w161_place_it">Dotakni se želenega mesta</string>
+    <string name="w161_copied">Kopirano · Dotakni se želenega mesta</string>
 </resources>

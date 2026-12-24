@@ -503,7 +503,7 @@ object PdfTools {
                                 zip.putNextEntry(ZipEntry("page${pageNo}_image$n.jpg"))
                                 x.cosObject.createRawInputStream().use { it.copyTo(zip) }
                             } else {
-                                val bmp = runCatching { x.image }.getOrNull() ?: continue
+                                val bmp = runCatching { Pictures156.bitmap(x) }.getOrNull() ?: continue
                                 zip.putNextEntry(ZipEntry("page${pageNo}_image$n.png"))
                                 bmp.compress(Bitmap.CompressFormat.PNG, 100, zip)
                             }
@@ -684,26 +684,30 @@ object PdfTools {
         if (level != CompressLevel.LOSSLESS) {
             val maxSide = if (level == CompressLevel.BALANCED) 1700 else 1100
             val q = if (level == CompressLevel.BALANCED) 0.72f else 0.55f
-            val done = HashSet<Any>()
+            // 1.6.1: a picture used on several pages is made smaller on every one of them, else both versions were in the file
+            val done = HashMap<Any, PDImageXObject?>(); val seenForms = HashSet<Any>()
             fun walk(res: PDResources?, depth: Int) {
                 if (res == null || depth > 4) return
                 for (name in res.xObjectNames.toList()) {
                     val x = runCatching { res.getXObject(name) }.getOrNull() ?: continue
                     when (x) {
                         is PDImageXObject -> {
-                            if (!done.add(x.cosObject)) continue
+                            if (x.cosObject in done) { done[x.cosObject]?.let { res.put(name, it); changed++ }; continue }
+                            done[x.cosObject] = null
                             // keep masked/transparent images untouched (transparency must survive)
                             if (x.bitsPerComponent == 1 || x.cosObject.getDictionaryObject(COSName.SMASK) != null || x.isStencil ||
                                 x.cosObject.getDictionaryObject(COSName.MASK) != null) continue
                             if (max(x.width, x.height) <= maxSide && x.cosObject.filters?.toString()?.contains("DCTDecode") == true) continue
-                            val bmp = runCatching { x.image }.getOrNull() ?: continue
+                            // colours that cannot be read with certainty are never written anew
+                            if (!Pictures156.sure(x)) continue
+                            val bmp = runCatching { Pictures156.bitmap(x) }.getOrNull() ?: continue
                             val s = min(1f, maxSide.toFloat() / max(bmp.width, bmp.height))
                             val scaled = if (s < 1f) Bitmap.createScaledBitmap(bmp, (bmp.width * s).toInt().coerceAtLeast(1), (bmp.height * s).toInt().coerceAtLeast(1), true) else bmp
                             val opaque = scaled.copy(Bitmap.Config.ARGB_8888, false)
                             val nimg = JPEGFactory.createFromImage(d, opaque, q)
-                            if (nimg.cosObject.length < x.cosObject.length) { res.put(name, nimg); changed++ }
+                            if (nimg.cosObject.length < x.cosObject.length) { res.put(name, nimg); done[x.cosObject] = nimg; done[nimg.cosObject] = null; changed++ }
                         }
-                        is PDFormXObject -> walk(x.resources, depth + 1)
+                        is PDFormXObject -> if (seenForms.add(x.cosObject)) walk(x.resources, depth + 1)
                         else -> Unit
                     }
                 }

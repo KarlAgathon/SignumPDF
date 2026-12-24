@@ -2718,4 +2718,10 @@
     <string name="w160_lens_hold">Hold på et ord for at vælge tekst. Flyt siden med to fingre.</string>
     <string name="w160_fill">Udfyld</string>
     <string name="w160_object">Objekt</string>
+    <string name="w161_star">Favorit</string>
+    <string name="w161_strength">Styrke</string>
+    <string name="w161_place_text">Tryk der, hvor teksten skal stå</string>
+    <string name="w161_place_field">Tryk der, hvor feltet skal være</string>
+    <string name="w161_place_it">Tryk der, hvor det skal være</string>
+    <string name="w161_copied">Kopieret · Tryk der, hvor det skal være</string>
 </resources>

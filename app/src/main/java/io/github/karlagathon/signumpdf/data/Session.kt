@@ -362,7 +362,8 @@ class DocumentSession(
                 PdfEngine.export(e.rev, out, e.overlays, { o ->
                     when (o.kind) {
                             OverlayKind.SIGNATURE -> SignatureVault.loadBitmap(o.ref)
-                            OverlayKind.IMAGE -> PdfEngine.decodeBitmapFile(o.ref)
+                            // 1.6.1: a picture taken out of the page keeps every pixel it had
+                            OverlayKind.IMAGE -> PdfEngine.decodeBitmapFile(o.ref, 8000)
                             else -> null
                     }
                 }, stampSignatures, encryptWith = encryptWith, keepEditable = keep && encryptWith == null)

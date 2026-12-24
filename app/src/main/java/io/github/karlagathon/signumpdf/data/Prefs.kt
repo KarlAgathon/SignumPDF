@@ -241,10 +241,17 @@ object Prefs {
         if (stays.isNotEmpty()) keepReading159(stays + reading159)
     }
 
+    /** 1.6.1: one file has a new name: it stays in its place in Recents, in Favourites (both lists) and under "Continue reading" */
     @Synchronized
-    fun renameRecent(uri: String, newName: String) {
-        recents = recents.map { if (it.uri == uri) it.copy(name = newName) else it }
-        storeRecents()
+    fun renamed161(old: RecentDoc, new: RecentDoc) {
+        fun same(d: RecentDoc) = sameRecent(d, old) || (old.path != null && d.path == old.path)
+        fun change(d: RecentDoc) = if (same(d)) d.copy(uri = if (d.uri == old.uri || new.uri != old.uri) new.uri else d.uri, name = new.name, path = if (d.path == null) null else new.path) else d
+        if (recents.any(::same)) { recents = recents.map(::change); storeRecents() }
+        if (favoriteDocs.any(::same)) { favoriteDocs = favoriteDocs.map(::change); storeFavoriteDocs() }
+        if (reading159.any(::same)) keepReading159(reading159.map(::change))
+        val from = old.path; val to = new.path
+        if (from != null && to != null && from != to) moveFavorite(from, to)
+        if (new.uri != old.uri) { setPagePosition(new.uri, pagePosition(old.uri)); setPageCount151(new.uri, pageCount151(old.uri)) }
     }
 
     /**

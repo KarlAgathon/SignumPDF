@@ -233,7 +233,7 @@ object Graphics {
                 val px0 = (if (flipX) 1 - fx1 else fx0) * bmp.width; val px1 = (if (flipX) 1 - fx0 else fx1) * bmp.width
                 val py0 = (if (flipY) fy0 else 1 - fy1) * bmp.height; val py1 = (if (flipY) fy1 else 1 - fy0) * bmp.height
                 Canvas(bmp).drawRect(px0, py0, px1, py1, Paint().apply { color = Color.WHITE; style = Paint.Style.FILL })
-                val jpeg = xo.suffix == "jpg" || xo.suffix == "jpeg"
+                val jpeg = (xo.suffix == "jpg" || xo.suffix == "jpeg") && !xo.cosObject.containsKey(COSName.SMASK) && !xo.cosObject.containsKey(COSName.MASK)
                 val ni = if (jpeg) JPEGFactory.createFromImage(d, bmp, 0.9f) else LosslessFactory.createFromImage(d, bmp)
                 val newName = page.resources.add(ni)
                 t.list[it.start] = newName

@@ -38,6 +38,8 @@ object LiftPicture159 {
         if (x.isStencil || x.width.toLong() * x.height > MOST) return@withDoc null
         // a photo stays in its own file format: it would lose a little each time
         if (!x.cosObject.containsKey(COSName.SMASK) && x.stream.filters.orEmpty().any { it.name in setOf("DCTDecode", "JPXDecode") }) return@withDoc null
+        // 1.6.1: only what can be read exactly; else it stays a picture of the page and is moved the old way
+        if (!Pictures156.sure(x)) return@withDoc null
         val alpha = plain(page, g, t.list, item) ?: return@withDoc null
         val place = place(g, item.ctm) ?: return@withDoc null
         val bmp = Pictures156.bitmap(x) ?: return@withDoc null

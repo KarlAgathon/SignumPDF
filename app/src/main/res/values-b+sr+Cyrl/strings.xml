@@ -2721,4 +2721,10 @@
     <string name="w160_lens_hold">Држи прст на речи да означиш текст. Са два прста помераш страницу.</string>
     <string name="w160_fill">Попуни</string>
     <string name="w160_object">Објекат</string>
+    <string name="w161_star">Омиљени</string>
+    <string name="w161_strength">Јачина</string>
+    <string name="w161_place_text">Додирни где иде текст</string>
+    <string name="w161_place_field">Додирни где иде поље</string>
+    <string name="w161_place_it">Додирни где да стоји</string>
+    <string name="w161_copied">Копирано · Додирни где да стоји</string>
 </resources>

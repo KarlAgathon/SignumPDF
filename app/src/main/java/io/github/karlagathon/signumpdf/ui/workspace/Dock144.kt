@@ -373,16 +373,14 @@ internal fun BoxScope.ContextMenu144(st: WsState, actions: DocActions) {
             return@Column
         }
         CtxRow144(Icons.Outlined.ContentCopy, stringResource(R.string.copy), "ctx144_copy") {
-            OverlayClipboard.item = sel; st.ctxMenu144 = false; App.toast(App.str(R.string.copied))
+            st.ctxMenu144 = false; Clip161.copy(st, sel)
         }
         CtxRow144(Icons.Outlined.ContentCut, stringResource(R.string.b144_cut), "ctx144_cut", enabled = canModify) {
             OverlayClipboard.item = sel; st.ctxMenu144 = false; st.remove(sel.id)
         }
         CtxRow144(Icons.Outlined.FilterNone, stringResource(R.string.duplicate), "ctx144_duplicate", enabled = canModify) {
             st.ctxMenu144 = false
-            val g = s.geoms.getOrNull(sel.page)
-            val copy = sel.copy(id = newId(), cx = sel.cx + 12, cy = sel.cy + 12)
-            st.add(if (g == null) copy else PageBounds.keepInside(copy, null, g))
+            Clip161.duplicate(st, sel)
         }
         CtxRow144(Icons.Outlined.RotateRight, stringResource(R.string.b144_rotate), "ctx144_rotate",
             enabled = canModify && sel.kind != OverlayKind.REDACT) {
@@ -417,27 +415,6 @@ private fun CtxRow144(icon: ImageVector, label: String, tag: String, enabled: Bo
 }
 
 // ------------------------------------------------------------------------------------------- guides, keyboard chip
-
-/** thin dashed gold guides on the page while an object is aligned; a small "Aligned" note — never saved / printed */
-@Composable
-internal fun BoxScope.Guides144(st: WsState) {
-    val g = st.guides144 ?: return
-    val (page, xs, ys) = g
-    val place = st.pagePlacement[page] ?: return
-    val geom = st.s.geoms.getOrNull(page) ?: return
-    var origin by remember { mutableStateOf(Offset.Zero) }
-    if (Prefs.guides144) Canvas(Modifier.fillMaxSize().onGloballyPositioned { origin = it.positionInRoot() }) {
-        val (o, scale) = place
-        val ox = o.x - origin.x; val oy = o.y - origin.y
-        val dash = PathEffect.dashPathEffect(floatArrayOf(10f, 8f))
-        xs.forEach { x -> drawLine(G144, Offset(ox + x * scale, oy), Offset(ox + x * scale, oy + geom.height * scale), 2f, pathEffect = dash) }
-        ys.forEach { y -> drawLine(G144, Offset(ox, oy + y * scale), Offset(ox + geom.width * scale, oy + y * scale), 2f, pathEffect = dash) }
-    }
-    if (Prefs.feedback144) Box(Modifier.align(Alignment.TopCenter).padding(top = 10.dp).clip(RoundedCornerShape(12.dp))
-        .background(Dark144).border(1.dp, G144, RoundedCornerShape(12.dp)).padding(horizontal = 12.dp, vertical = 5.dp).testTag("aligned144")) {
-        Text(stringResource(R.string.b144_aligned), color = GL144, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
-    }
-}
 
 /** while a text is being typed: a small gold keyboard chip hides / shows the keyboard; the text stays open */
 @Composable

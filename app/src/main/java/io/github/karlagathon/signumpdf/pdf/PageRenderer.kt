@@ -38,8 +38,7 @@ class PageRenderer(val file: File) : Closeable {
     /** 1.2.4 item 04: give memory back when Android asks (bitmaps are derived data, re-rendered when needed) */
     fun trim(level: Int) {
         when {
-            level >= android.content.ComponentCallbacks2.TRIM_MEMORY_BACKGROUND -> cache.evictAll()
-            level >= android.content.ComponentCallbacks2.TRIM_MEMORY_UI_HIDDEN -> cache.trimToSize(cache.maxSize() / 4)
+            level >= android.content.ComponentCallbacks2.TRIM_MEMORY_UI_HIDDEN -> cache.evictAll()   // 1.6.1: nothing is kept while the app is not seen, the pages are drawn again in a moment
             level >= android.content.ComponentCallbacks2.TRIM_MEMORY_RUNNING_LOW -> cache.trimToSize(cache.maxSize() / 2)
         }
     }
@@ -75,7 +74,8 @@ class PageRenderer(val file: File) : Closeable {
             val w = widthPx.coerceIn(16, 4096); val h = heightPx.coerceIn(16, 6144)
             val bmp = try { Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888) } catch (e: OutOfMemoryError) { cache.evictAll(); return@withLock null }
             bmp.eraseColor(Color.WHITE)
-            renderer.openPage(page).use { it.render(bmp, null, null, PdfRenderer.Page.RENDER_MODE_FOR_DISPLAY) }
+            // 1.6.1: a damaged page stays white, the app and the other pages go on
+            if (runCatching { renderer.openPage(page).use { it.render(bmp, null, null, PdfRenderer.Page.RENDER_MODE_FOR_DISPLAY) } }.isFailure) return@withLock bmp
             cache.put(key, bmp)
             bmp
         }
@@ -88,9 +88,9 @@ class PageRenderer(val file: File) : Closeable {
             if (closed || page !in 0 until pageCount) return@withLock null
             val bmp = try { Bitmap.createBitmap(w.coerceAtMost(4096), h.coerceAtMost(4096), Bitmap.Config.ARGB_8888) } catch (e: OutOfMemoryError) { cache.evictAll(); return@withLock null }
             bmp.eraseColor(Color.WHITE)
-            renderer.openPage(page).use { p ->
+            runCatching { renderer.openPage(page).use { p ->
                 val m = android.graphics.Matrix().apply { setScale(fullW.toFloat() / p.width.coerceAtLeast(1), fullH.toFloat() / p.height.coerceAtLeast(1)); postTranslate(-x.toFloat(), -y.toFloat()) }
-                p.render(bmp, null, m, PdfRenderer.Page.RENDER_MODE_FOR_DISPLAY) }
+                p.render(bmp, null, m, PdfRenderer.Page.RENDER_MODE_FOR_DISPLAY) } }
             bmp
         }
     }

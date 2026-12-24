@@ -79,8 +79,8 @@ internal class Shot160(val path: String, val back: Boolean, val kind: ScanKind, 
 
 /** Pure (tested): the setting belongs to what is scanned; a card has one for "Careful" and one for "Fast" */
 internal fun afterKey160(kind: ScanKind, careful: Boolean): String = if (kind.idDocument) kind.name + (if (careful) "_CAREFUL" else "_FAST") else kind.name
-/** three seconds for the careful way, nothing for everything that has to be quick */
-internal fun afterDefault160(key: String): Int = if (key.endsWith("_CAREFUL")) 3 else 0
+/** 1.6.1 (owner 24.12.2026: "the picture stays, I look at it slowly and go on myself"): the careful way waits for a touch; nothing for everything that has to be quick */
+internal fun afterDefault160(key: String): Int = if (key.endsWith("_CAREFUL")) -1 else 0
 /** none, 2, 3, 5 seconds, until touched */
 internal val AFTER160 = listOf(0, 2, 3, 5, -1)
 

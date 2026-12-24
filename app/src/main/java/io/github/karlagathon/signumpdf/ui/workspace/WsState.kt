@@ -24,7 +24,8 @@ enum class PenStyle(val alpha: Int) { PEN(255), MARKER(110), BRUSH(200) }
 data class NativeSel(val page: Int, val img: ImageObj, val bounds: RectF2, val graphic: io.github.karlagathon.signumpdf.pdf.GraphicObj? = null)
 
 /** Text selection on one page: indices into PageScan.chars, inclusive, a <= b after [norm]. */
-data class TextSel(val page: Int, val a: Int, val b: Int) { fun norm() = if (a <= b) this else TextSel(page, b, a) }
+/** [band] = left and right edge of the table column that is meant (1.6.1), null = the running text from [a] to [b] */
+data class TextSel(val page: Int, val a: Int, val b: Int, val band: Pair<Float, Float>? = null) { fun norm() = if (a <= b) this else TextSel(page, b, a, band) }
 
 /** Inline (on-page) editing of an existing text line. */
 data class InlineEdit(val page: Int, val run: io.github.karlagathon.signumpdf.pdf.TextRun, val text: String, val bold: Boolean, val sizeFactor: Float, val color: Int?)
@@ -318,6 +319,13 @@ class WsState(val s: DocumentSession, initialMode: WsMode) {
     var ctxMenu144 by mutableStateOf(false)
     var ctxArrange144 by mutableStateOf(false)
     /** live alignment guides while an object is dragged (page, vertical x list, horizontal y list), never saved */
+    /** 1.6.1: the open group of the one bar ("text", "text/size", "colour" …), the last copy waits for its place, a finger was held on an empty place */
+    var group161 by mutableStateOf<String?>(null)
+    internal var grid161 by mutableStateOf<Grid161?>(null)
+    /** the knob of the bar is held: neither the bar nor the page moves away meanwhile */
+    var knob161 by mutableStateOf(false)
+    var copied161 by mutableStateOf(false)
+    var pasteAt161 by mutableStateOf<Triple<Int, Float, Float>?>(null)
     var guides144 by mutableStateOf<Triple<Int, List<Float>, List<Float>>?>(null)
     /** the keyboard was hidden with the keyboard chip / Back while a text stays open for editing */
     var imeHidden144 by mutableStateOf(false)
@@ -444,7 +452,13 @@ class WsState(val s: DocumentSession, initialMode: WsMode) {
 }
 
 /** Overlay clipboard shared across documents. */
-object OverlayClipboard { var item: Overlay? = null }
+object OverlayClipboard {
+    /** when it was copied: what was copied last wins, here or in another app */
+    var at = 0L
+        private set
+    var item: Overlay? = null
+        set(v) { field = v; at = if (v == null) 0L else System.currentTimeMillis() }
+}
 
 /** highlight: the chosen colour (yellow by default); underline / strike-through: red until the user picks a colour */
 fun markupColorFor(type: io.github.karlagathon.signumpdf.pdf.MarkupType, color: Int, chosen: Boolean): Int =

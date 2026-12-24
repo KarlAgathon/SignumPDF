@@ -2718,4 +2718,10 @@
     <string name="w160_lens_hold">Metin seçmek için bir kelimeye basılı tut. Sayfayı iki parmakla kaydır.</string>
     <string name="w160_fill">Doldur</string>
     <string name="w160_object">Nesne</string>
+    <string name="w161_star">Favori</string>
+    <string name="w161_strength">Yoğunluk</string>
+    <string name="w161_place_text">Metnin geleceği yere dokun</string>
+    <string name="w161_place_field">Alanın geleceği yere dokun</string>
+    <string name="w161_place_it">Geleceği yere dokun</string>
+    <string name="w161_copied">Kopyalandı · Geleceği yere dokun</string>
 </resources>

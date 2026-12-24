@@ -764,7 +764,16 @@ class DocActions(val st: WsState, val ctx: Context) {
      * the added text is part of the page. "Move" takes the selected text out of the page content (verified, like Erase)
      * and puts it back as a text box with every handle — move, size, rotate and the move pad.
      */
-    fun liftSelection(sel: TextSel) {
+    /** the colour a text has on the page: the dot in its place that differs most from the paper around it (1.6.1; it always became black) */
+    private suspend fun inkOf161(page: Int, r: RectF2): Int {
+        val g = s.geoms.getOrNull(page) ?: return 0xFF000000.toInt()
+        val k = (4f).coerceAtMost(3000f / g.width.coerceAtLeast(1f)); val w = (r.width * k).roundToInt().coerceIn(4, 1600); val h = (r.height * k).roundToInt().coerceIn(4, 1600)
+        val b = s.renderer?.renderPart(page, (g.width * k).roundToInt(), (g.height * k).roundToInt(), (r.left * k).roundToInt(), (r.top * k).roundToInt(), w, h) ?: return 0xFF000000.toInt()
+        return withContext(Dispatchers.Default) { val px = IntArray(b.width * b.height); b.getPixels(px, 0, b.width, 0, 0, b.width, b.height); b.recycle(); io.github.karlagathon.signumpdf.pdf.Ink161.of(px) }
+    }
+
+    /** [cut] = false: only the copy, the page stays as it is; [change] = what is different about the new object, before it is placed */
+    fun liftSelection(sel: TextSel, cut: Boolean = true, change: (io.github.karlagathon.signumpdf.pdf.Overlay) -> io.github.karlagathon.signumpdf.pdf.Overlay = { it }) {
         val cached = st.scans[st.scanKey(sel.page)] ?: return
         val n = sel.norm()
         val text = selectionText(cached, n).trim()
@@ -781,11 +790,12 @@ class DocActions(val st: WsState, val ctx: Context) {
             val run = parts.first().first
             // 1.5.8 (owner 23.12.2026): a line can be written in several pieces (a bullet and its text): every chosen
             // piece leaves the page, not only the longest one — the bullet used to stay behind and was there twice
-            val chosen = cached.chars.subList(n.a, n.b.coerceAtMost(cached.chars.size - 1) + 1).filter { it.text.isNotBlank() }
+            val chosen = io.github.karlagathon.signumpdf.pdf.Column161.pick(cached.chars, n.a, n.b, n.band).filter { it.text.isNotBlank() }
             val rest = lineRects.flatMap { r -> sc.runs.filter { q -> !q.invisible && parts.none { it.first === q && it.second === r } &&
                 overlap(q.bounds, r) > 0f && chosen.any { ch -> ((ch.box.left + ch.box.right) / 2).let { x -> ((ch.box.top + ch.box.bottom) / 2).let { y -> r.contains(x, y) && q.bounds.contains(x, y) } } } &&
                 parts.none { (p, pr) -> pr === r && p.bounds.contains((q.bounds.left + q.bounds.right) / 2, (q.bounds.top + q.bounds.bottom) / 2) } }.map { it to r } }
-            s.commitNative { src, out ->
+            val ink = lineRects.maxByOrNull { it.width }?.let { inkOf161(sel.page, it) } ?: 0xFF000000.toInt()
+            if (cut) s.commitNative { src, out ->
                 // 1.5.9: only the chosen letters leave the line, the rest of it does not move
                 if (runCatching { io.github.karlagathon.signumpdf.pdf.TextCut159.cut(src, out, sel.page, chosen) }.getOrDefault(false)) return@commitNative
                 out.delete()
@@ -815,8 +825,8 @@ class DocActions(val st: WsState, val ctx: Context) {
             val first = chosen.firstOrNull()?.box ?: lineRects.first()
             val l = lineRects.minOf { it.left } - 2f; val t = first.top + first.height * (.9f / 1.12f) - size
             val o = io.github.karlagathon.signumpdf.pdf.Overlay(newId(), io.github.karlagathon.signumpdf.pdf.OverlayKind.TEXT, sel.page,
-                l + w / 2f, t + h / 2f, w, h, text = text, fontSize = size, bold = bold, italic = italic, fontFamilyId = family)
-            st.add(o)
+                l + w / 2f, t + h / 2f, w, h, text = text, fontSize = size, bold = bold, italic = italic, fontFamilyId = family, color = ink)
+            st.add(change(o))
             st.selected = o.id
         }
     }
@@ -994,7 +1004,7 @@ class DocActions(val st: WsState, val ctx: Context) {
         }
     }
 
-    fun editSelection(sel: TextSel, erase: Boolean = false, caseOnly: Boolean = false) {
+    fun editSelection(sel: TextSel, erase: Boolean = false, caseOnly: Boolean = false, case: io.github.karlagathon.signumpdf.pdf.TextCase? = null) {
         val cached = st.scans[st.scanKey(sel.page)] ?: return
         val n = sel.norm()
         val text = selectionText(cached, n)
@@ -1022,7 +1032,7 @@ class DocActions(val st: WsState, val ctx: Context) {
             }
             val d = Dlg.EditSel(sel.page, text, ok.map { it.second!!.opIndices to it.first }, ok.any { it.second!!.invisible },
                 caseOnly, s.current.rev, ok.singleOrNull()?.second, first = ok.first().second, styled = ok.all { !it.second!!.invisible && it.second!!.unicodeComplete })
-            if (erase) saveSelectionEdit(d, "", null) else if (caseOnly) st.dialog = d else startNativeEdit(d)
+            if (erase) saveSelectionEdit(d, "", null) else if (case != null) saveSelectionEdit(d, case.convert(text, java.util.Locale.getDefault()), null) else if (caseOnly) st.dialog = d else startNativeEdit(d)
         }
     }
 

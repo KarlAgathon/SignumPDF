@@ -897,6 +897,8 @@ object PdfEngine {
                                 cs.addRect(0f, 0f, o.w, o.h); cs.fill()
                                 cs.restoreGraphicsState()
                             }
+                            // 1.6.1: how strong a text is (its transparency)
+                            cs.saveGraphicsState(); alpha(cs, o.color)
                             cs.beginText()
                             cs.setFont(font, o.fontSize)
                             setFill(cs, o.color)
@@ -935,7 +937,7 @@ object PdfEngine {
                                 lines.forEachIndexed { i, line ->
                                     val down = o.h - (o.fontSize * 1.0f + i * o.fontSize * 1.25f) - o.fontSize * 0.12f
                                     val lineWidth = runCatching { font.getStringWidth(line) / 1000f * o.fontSize }.getOrDefault(0f)
-                                    if (lineWidth > 0f) { cs.moveTo(2f, down); cs.lineTo(2f + lineWidth, down) }
+                                    if (lineWidth > 0f) { val x = TextLayout145.lineX(o.align, lineWidth, o.w); cs.moveTo(x, down); cs.lineTo(x + lineWidth, down) }
                                 }
                                 cs.stroke()
                                 cs.restoreGraphicsState()
@@ -948,11 +950,12 @@ object PdfEngine {
                                 lines.forEachIndexed { i, line ->
                                     val mid = o.h - (o.fontSize * 1.0f + i * o.fontSize * 1.25f) + o.fontSize * 0.3f
                                     val lineWidth = runCatching { font.getStringWidth(line) / 1000f * o.fontSize }.getOrDefault(0f)
-                                    if (lineWidth > 0f) { cs.moveTo(2f, mid); cs.lineTo(2f + lineWidth, mid) }
+                                    if (lineWidth > 0f) { val x = TextLayout145.lineX(o.align, lineWidth, o.w); cs.moveTo(x, mid); cs.lineTo(x + lineWidth, mid) }
                                 }
                                 cs.stroke()
                                 cs.restoreGraphicsState()
                             }
+                            cs.restoreGraphicsState()
                         }
                         OverlayKind.RECT, OverlayKind.ELLIPSE, OverlayKind.LINE, OverlayKind.ARROW, OverlayKind.TRIANGLE -> {
                             val u = unitFrame(o, g)
