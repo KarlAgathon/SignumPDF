@@ -154,11 +154,13 @@ object CropCheck {
             // outward normal: away from the centre
             if (((ax + bx) / 2 - cx) * nx + ((ay + by) / 2 - cy) * ny < 0) { nx = -nx; ny = -ny }
             val d = share * size
-            val inside = band(px, w, h, ax, ay, bx, by, -nx * d * 0.5f, -ny * d * 0.5f)
-            val gained = band(px, w, h, ax, ay, bx, by, nx * d * 0.6f, ny * d * 0.6f)
-            if (inside == null || gained == null) continue
-            val paperLike = gained.first >= inside.first - 18 && gained.second < 0.04f
-            if (!paperLike) continue
+            val inside = band(px, w, h, ax, ay, bx, by, -nx * d * 0.5f, -ny * d * 0.5f) ?: continue
+            // 1.6.4 (owner's comparison 24.12.2026: a light sofa along the page): as bright as paper is not enough. Cloth is rough and
+            // has another colour, and the new edge itself has to lie on paper too; otherwise half the way is tried
+            fun paper(k: Float) = band(px, w, h, ax, ay, bx, by, nx * d * k, ny * d * k)?.let { it.light >= inside.light - 18 && it.dark < 0.04f &&
+                it.rough <= inside.rough + 3f && kotlin.math.abs(it.tone - inside.tone) < 0.06f } == true
+            val far = if (paper(0.6f) && paper(1.05f)) 1f else if (paper(0.3f) && paper(0.55f)) 0.5f else continue
+            nx *= far; ny *= far
             out[2 * i] = (ax + nx * d).coerceIn(0f, 1f); out[2 * i + 1] = (ay + ny * d).coerceIn(0f, 1f)
             out[2 * j] = (bx + nx * d).coerceIn(0f, 1f); out[2 * j + 1] = (by + ny * d).coerceIn(0f, 1f)
             // the next side starts from the moved corner
@@ -168,20 +170,24 @@ object CropCheck {
     }
 
     /** mean luminance and share of dark pixels along a side shifted by (dx, dy) — normalized coordinates */
-    private fun band(px: IntArray, w: Int, h: Int, ax: Float, ay: Float, bx: Float, by: Float, dx: Float, dy: Float): Pair<Int, Float>? {
+    private fun band(px: IntArray, w: Int, h: Int, ax: Float, ay: Float, bx: Float, by: Float, dx: Float, dy: Float): Band? {
         var sum = 0L; var n = 0; var dark = 0
-        val lums = IntArray(SAMPLES)
+        val lums = IntArray(SAMPLES); val tones = FloatArray(SAMPLES)
         for (k in 0 until SAMPLES) {
             val t = 0.08f + 0.84f * k / (SAMPLES - 1)
             val x = ((ax + (bx - ax) * t + dx) * w).toInt(); val y = ((ay + (by - ay) * t + dy) * h).toInt()
             if (x < 0 || y < 0 || x >= w || y >= h) continue
             val c = px[y * w + x]
             val l = (((c shr 16) and 255) * 299 + ((c shr 8) and 255) * 587 + (c and 255) * 114) / 1000
-            lums[n++] = l; sum += l
+            tones[n] = (c and 255).toFloat() / ((c shr 16) and 255).coerceAtLeast(1); lums[n++] = l; sum += l
         }
         if (n < SAMPLES / 2) return null
         val mean = (sum / n).toInt()
         for (k in 0 until n) if (lums[k] < mean - 60 || lums[k] < 70) dark++
-        return mean to dark.toFloat() / n
+        val steps = IntArray(n - 2) { kotlin.math.abs(lums[it + 2] - lums[it]) }.also { it.sort() }; val tone = tones.copyOf(n).also { it.sort() }
+        return Band(mean, dark.toFloat() / n, (steps[steps.size / 2] + steps[(steps.size - 1) / 2]) / 2f, tone[n / 2])
     }
+
+    /** a line along a side: how bright, how much of it is dark, how much it changes from point to point, blue against red */
+    private class Band(val light: Int, val dark: Float, val rough: Float, val tone: Float)
 }

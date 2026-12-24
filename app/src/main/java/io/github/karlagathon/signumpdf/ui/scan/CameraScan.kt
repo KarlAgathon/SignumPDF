@@ -191,6 +191,10 @@ internal fun CameraScan(
     var seen164 by remember { mutableStateOf(false) }
     val follow164 = remember { Follow164() }
     val turnShown164 = remember { TurnShown164() }
+    var turnCard164 by remember { mutableStateOf(true) }
+    val settle164 = remember { Settle164() }
+    // the outline of a paper rests: read by the thread of the camera
+    var rests164 by remember { mutableStateOf(false) }
     var frameAspect by remember { mutableFloatStateOf(3f / 4f) }
     var quality by remember { mutableStateOf(OpenCvScanner.Quality.NO_BOUNDARY) }
     var steady by remember { mutableFloatStateOf(0f) }
@@ -497,7 +501,7 @@ internal fun CameraScan(
     val turnAuto = { clearAutoPause(); auto = !auto; Prefs.scanAutoCapture = auto }
     val nextFlash = { flashMode = (flashMode + 1) % 3; Prefs.scanFlashMode = flashMode }
     val hasFlash = boundCamera?.cameraInfo?.hasFlashUnit() == true
-    val step164 = GuideMath164.step(seen164, cardBack && !backLooksDifferent, cardTooSmall, confirmed || capturing, capturedFlash != 0L)
+    val step164 = GuideMath164.step(seen164, cardBack && turnCard164, cardTooSmall, confirmed || capturing, capturedFlash != 0L)
     // 1.6.4: below the picture of a card stands what to do. The picture keeps its size, a little above and below it is only not shown,
     // the same on both sides, so the middle stays the middle
     val strip164 = if (!kind.idDocument) 0.dp else { val f = androidx.compose.ui.platform.LocalDensity.current.fontScale.coerceIn(1f, 1.5f); if (landscape) 58.dp * f.coerceAtMost(1.2f) else 78.dp * f.coerceAtMost(1.25f) }
@@ -802,7 +806,7 @@ internal fun CameraScan(
                                             }.getOrDefault(LiveHints152.Result())
                                             ContextCompat.getMainExecutor(vc).execute { if (attached.get() && frameKind == kindNow.value) live152 = seen }
                                         }
-                                        if (frameKind == ScanKind.DOCUMENT && autoNow.value) patient163.feed(gray, uw, false, detection.corners != null && (leanFull != null || aligned != null), now0)   // a paper finder must see it, not only edges
+                                        if (frameKind == ScanKind.DOCUMENT && autoNow.value) patient163.feed(gray, uw, false, detection.corners != null && (leanFull != null || aligned != null), now0, rests164)   // a paper finder must see it, not only edges
                                         val meanLight = detection.meanLuminance ?: gray.indices.step(97)
                                             .map { gray[it] }.average()
                                         val now = android.os.SystemClock.elapsedRealtime()
@@ -885,12 +889,12 @@ internal fun CameraScan(
                                             val stable = !adjustingZoom && !tooSmall && !wrongShape && now - autoTorchStarted >= 450L && gate.ready &&
                                                 ((detection.goodQuality && !detection.ambiguous) || relaxed)
                                             // the outline jumps between two sheets, but the telephone rests: that is enough
-                                            val still163 = !stable && frameKind == ScanKind.DOCUMENT && q != null && !wrongShape && !capturing && autoNow.value && detection.quality != OpenCvScanner.Quality.DARK && patient163.ready
-                                            latestScene = scene
+                                            // 1.6.4: also when the outline rests: the page check of before took the next page of a letter for the same one and waited 12 seconds
+                                            val still163 = frameKind == ScanKind.DOCUMENT && q != null && !wrongShape && !capturing && autoNow.value && detection.quality != OpenCvScanner.Quality.DARK && patient163.ready
+                                            rests164 = stable; latestScene = scene
                                             quality = detection.quality
                                             frameAspect = uw.toFloat() / uh; quad = sm; steady = st
-                                            if (frameKind.idDocument) { shown164 = follow164.feed(q?.takeIf { it.size == 8 && sm != null }, now); seen164 = shown164 != null || sm != null
-                                                turning164 = turnShown164.feed(cardBackNow.value && !backLooksDifferent && !capturing && capturedFlash == 0L, q?.takeIf { it.size == 8 }, now) }
+                                            if (frameKind.idDocument) { shown164 = follow164.feed(q?.takeIf { it.size == 8 && sm != null }, now); seen164 = shown164 != null || sm != null}
                                             trustedOutline = if (stable && sm != null) CaptureOutline(sm.copyOf(), frameAspect, frameKind, now)
                                                 else if (still163 && q != null) CaptureOutline(q.copyOf(), frameAspect, frameKind, now) else null
                                             if (sm != null && pv.width > 0 && pv.height > 0) {
@@ -952,6 +956,8 @@ internal fun CameraScan(
                                                 st2 == io.github.karlagathon.signumpdf.scan.RearSideGate.State.READY &&
                                                     io.github.karlagathon.signumpdf.scan.CarefulCard158.backMayCome(now - frontDone158, turned158)
                                             } else if (continuousNow.value || idDoc) pageTurn.canCapture(scene, stable, stationaryChanges = !idDoc, corners = q) || still163 else stable || still163
+                                            if (idDoc) { turnCard164 = settle164.feed(cardBackNow.value, if (q == null) null else !backLooksDifferent, now) || !cardBackNow.value
+                                                turning164 = turnShown164.feed(cardBackNow.value && turnCard164 && !capturing && capturedFlash == 0L, q?.takeIf { it.size == 8 }, now) }
                                             nextPageInView = pageTurn.nextPageInView
                                             duplicatePage = pageTurn.duplicateOf
                                             if (autoPaused && !capturing && rejectedTurn.waiting && rejectedTurn.canCapture(scene, stable)) {

@@ -230,6 +230,26 @@ internal fun levelText163(file: File, crop: FloatArray): FloatArray = runCatchin
 }.getOrDefault(crop)
 
 /**
+ * A bank or health card scanned as a document keeps its natural look. 1.6.4 (owner's comparison 24.12.2026: one page of a letter stayed grey):
+ * a page seen from the side is as slender as a card in the photo, so now the cut-out itself is measured, and what has lines of print
+ * from top to bottom is paper.
+ */
+internal fun cardInDocument164(file: File, crop: FloatArray): Boolean = runCatching {
+    if (crop.contentEquals(Perspective.FULL) || io.github.karlagathon.signumpdf.scan.CropDecision.area(crop) > .5f) return false
+    val small = PdfTools.loadBitmapOriented(file.path, 1800) ?: return false
+    try {
+        val flat = Perspective.warp(small, crop)
+        try {
+            if (maxOf(flat.width, flat.height).toDouble() / minOf(flat.width, flat.height) !in 1.48..1.75) return false
+            val h = (flat.height * 900f / flat.width).roundToInt().coerceIn(200, 2400); val even = Bitmap.createScaledBitmap(flat, 900, h, true)
+            val px = try { IntArray(900 * h).also { even.getPixels(it, 0, 900, 0, 0, 900, h) } } finally { if (even !== flat) even.recycle() }
+            val t = io.github.karlagathon.signumpdf.scan.TextLevel163
+            flat.width > flat.height || t.level(t.ink(px, 900, h), 900, h) == null
+        } finally { if (flat !== small) flat.recycle() }
+    } finally { small.recycle() }
+}.getOrDefault(false)
+
+/**
  * 15.12.2026 (owner, 2nd report: "Auto-detect edges finds it, the automatic crop does not"): when the photo's own
  * detection (the same one as the Auto-detect edges button) found a larger outline around the live one, the live
  * outline was kept (it could have been a table edge or a second sheet). Now the pixels decide: the photo's outline
@@ -353,13 +373,7 @@ private fun finishInBackground(source: File, kind: ScanKind, live: FloatArray, l
         startFilter == ScanFilter.DOCUMENT_CLEAN || startFilter == ScanFilter.BW
     val small = PdfTools.loadBitmapOriented(source.path, 640) ?: return Triple(crop, startFilter, uncertain)
     try {
-        val ratio = run {
-            fun d(a: Int, b: Int) = kotlin.math.hypot(((crop[a * 2] - crop[b * 2]) * small.width).toDouble(),
-                ((crop[a * 2 + 1] - crop[b * 2 + 1]) * small.height).toDouble())
-            val w = (d(0, 1) + d(3, 2)) / 2; val h = (d(0, 3) + d(1, 2)) / 2
-            maxOf(w, h) / minOf(w, h).coerceAtLeast(1.0)
-        }
-        if (ratio in 1.48..1.75) return Triple(crop, ScanFilter.AUTO, uncertain)
+        if (kind == ScanKind.DOCUMENT && cardInDocument164(source, crop)) return Triple(crop, ScanFilter.AUTO, uncertain)
         // 1.4.7 (owner 21.12.2026): every paper document page gets the same paper-white look (photos stay photos)
         val paperDoc = kind == ScanKind.DOCUMENT && (startFilter == ScanFilter.AUTO || (bwStart && startFilter != ScanFilter.DOCUMENT_BW_EXPLICIT))
         if (!bwStart && !paperDoc) return Triple(crop, startFilter, uncertain)
@@ -1354,16 +1368,7 @@ fun ScanScreen() {
                         // beta.22 (owner 14.12.2026, health card scanned in Document mode came out posterised): a card-shaped
                         // outline (ID-1 ratio) in Document mode is a card, not paper — it keeps the natural Auto look
                         // (photo-like, auto levels) instead of a document filter
-                        val cardShaped = kind == ScanKind.DOCUMENT && target == null && !refined.contentEquals(Perspective.FULL) && runCatching {
-                            val o = android.graphics.BitmapFactory.Options().apply { inJustDecodeBounds = true }
-                            android.graphics.BitmapFactory.decodeFile(source.path, o)
-                            val exif = runCatching { androidx.exifinterface.media.ExifInterface(source.path).rotationDegrees }.getOrDefault(0)
-                            val iw = if (exif % 180 == 0) o.outWidth else o.outHeight; val ih = if (exif % 180 == 0) o.outHeight else o.outWidth
-                            fun d(a: Int, b: Int) = kotlin.math.hypot(((refined[a * 2] - refined[b * 2]) * iw).toDouble(), ((refined[a * 2 + 1] - refined[b * 2 + 1]) * ih).toDouble())
-                            val wq = (d(0, 1) + d(3, 2)) / 2; val hq = (d(0, 3) + d(1, 2)) / 2
-                            val ratio = maxOf(wq, hq) / minOf(wq, hq).coerceAtLeast(1.0)
-                            ratio in 1.48..1.75
-                        }.getOrDefault(false)
+                        val cardShaped = kind == ScanKind.DOCUMENT && target == null && cardInDocument164(source, refined)
                         // beta.27 (owner 14.12.2026, Targobank letter with grey blotches): when no page edge was found the
                         // whole photo is kept — a document look would treat wall and table as paper and paint blotches,
                         // so the photo keeps its natural look until the user crops it

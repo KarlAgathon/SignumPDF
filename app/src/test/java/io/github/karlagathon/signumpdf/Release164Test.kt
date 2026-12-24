@@ -3,6 +3,7 @@ package io.github.karlagathon.signumpdf
 import androidx.compose.ui.geometry.Offset
 import io.github.karlagathon.signumpdf.ui.scan.Follow164
 import io.github.karlagathon.signumpdf.ui.scan.GuideMath164
+import io.github.karlagathon.signumpdf.ui.scan.Settle164
 import io.github.karlagathon.signumpdf.ui.scan.TurnShown164
 import org.junit.Assert.*
 import org.junit.Test
@@ -32,6 +33,32 @@ class Release164Test {
         val t = TurnShown164(); assertFalse(t.feed(false, card(), 1_000)); assertTrue(t.feed(true, card(), 1_200)); assertTrue("the hand trembles", t.feed(true, card(.52f), 1_400))
         assertFalse("taken away", t.feed(true, null, 1_600)); assertFalse("the back lies there", t.feed(true, card(), 1_800)); assertFalse(t.feed(true, card(), 3_900))
         assertTrue("the same side again for a while", t.feed(true, card(), 4_500)); assertFalse("pushed far away", t.feed(true, card(.75f), 4_700)); assertFalse(t.feed(false, card(), 4_900)); assertTrue("the next card", t.feed(true, card(), 5_100))
+    }
+
+    /** the sentence does not jump while the hand turns the card */
+    @Test fun turningIsSaidCalmly() {
+        val s = Settle164(); assertFalse(s.feed(false, true, 1_000)); assertTrue(s.feed(true, true, 1_200)); var n = 1_300L
+        repeat(12) { assertTrue("jump $it", s.feed(true, it % 2 == 0, n)); n += 170 }
+        assertTrue("no card in sight", s.feed(true, null, n)); assertTrue(s.feed(true, false, n + 170)); assertTrue(s.feed(true, false, n + 400)); assertFalse("the back lies there", s.feed(true, false, n + 560))
+        assertFalse(s.feed(true, true, n + 700)); assertFalse(s.feed(true, true, n + 1_700)); assertTrue("it is the front after all", s.feed(true, true, n + 2_000))
+    }
+
+    /** owner's comparison: the 2nd and 5th page were never taken, because a resting outline asked only the old check */
+    @Test fun aRestingPageIsAskedSoon() {
+        val p = io.github.karlagathon.signumpdf.scan.Patient163 { a, b, _, _ -> a[0] == b[0] }; var n = 1_000L; fun page(k: Int) = IntArray(48) { k }
+        repeat(6) { p.feed(page(1), 8, false, true, n, true); n += 170 }; assertTrue(p.ready); p.captured(); assertFalse(p.ready)
+        repeat(20) { p.feed(page(1), 8, false, true, n, true); n += 170 }; assertFalse("nothing moved: the same page", p.ready)
+        p.feed(page(1), 8, true, false, n); n += 170; repeat(12) { p.feed(page(1), 8, false, true, n, true); n += 170 }; assertFalse("moved, but the same page", p.ready)
+        p.feed(page(2), 8, true, false, n); n += 170; val t = n; while (!p.ready && n < t + 5_000) { p.feed(page(2), 8, false, true, n, true); n += 170 }; assertTrue("${n - t}", p.ready && n - t <= 900)
+    }
+
+    /** a light sofa along the page is no paper; more paper is */
+    @Test fun theMarginStaysOnPaper() {
+        val w = 600; val h = 840; val r = java.util.Random(3)
+        fun photo(cloth: Boolean) = IntArray(w * h) { i -> val x = i % w; val y = i / w
+            if (x in 90 until 510 && y in 100 until 740) 0xFF000000.toInt() or (190 shl 16) or (178 shl 8) or 156 else { val k = if (cloth) r.nextInt(33) - 16 else 0; val c = if (cloth) intArrayOf(186, 168, 126) else intArrayOf(190, 178, 156); 0xFF000000.toInt() or ((c[0] + k) shl 16) or ((c[1] + k) shl 8) or (c[2] + k) } }
+        val q = floatArrayOf(92f / w, 102f / h, 508f / w, 102f / h, 508f / w, 738f / h, 92f / w, 738f / h); val c = io.github.karlagathon.signumpdf.scan.CropCheck
+        assertArrayEquals("cloth", q, c.paperMargin(photo(true), w, h, q), 1e-6f); val more = c.paperMargin(photo(false), w, h, q); assertTrue(more[0] < q[0] - .004f && more[5] > q[5] + .004f)
     }
 
     /** the drawing turns with the card, also when it stands upright or lies askew */

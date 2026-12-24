@@ -22,14 +22,14 @@ class Patient163(private val same: (IntArray, IntArray, Int, Int) -> Boolean) {
     val ready: Boolean get() = go
 
     /** one frame of the camera in grey, whether it is moving, whether any outline was found */
-    fun feed(view: IntArray, w: Int, moving: Boolean, outline: Boolean, now: Long) {
+    fun feed(view: IntArray, w: Int, moving: Boolean, outline: Boolean, now: Long, rests: Boolean = false) {
         val before: IntArray
         synchronized(this) {
             last = view; width = w
             if (moving) { moved = true; rest(); return }
             if (calmSince == 0L) { rest(); calmSince = now }
             frames++; if (outline) found++
-            if (go || !moved || now - calmSince < REST || frames < 5 || found * 10 < frames * 7 || now - askedAt < AGAIN) return
+            if (go || !moved || now - calmSince < (if (rests) SOON else REST) || frames < (if (rests) 3 else 5) || found * 10 < frames * 7 || now - askedAt < AGAIN) return
             before = taken?.takeIf { it.size == view.size && takenWidth == w } ?: run { go = true; return }
             askedAt = now
         }
@@ -46,6 +46,8 @@ class Patient163(private val same: (IntArray, IntArray, Int, Int) -> Boolean) {
 
     companion object {
         const val REST = 1_300L
+        /** 1.6.4: the outline rests as well */
+        const val SOON = 450L
         const val AGAIN = 700L
     }
 }

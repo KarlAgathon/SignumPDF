@@ -116,6 +116,25 @@ internal class TurnShown164 {
     companion object { const val AGAIN = 2_600L }
 }
 
+/**
+ * "Turn the card" is said calmly: while the hand turns the card, the camera sees now the one side and now the other (his report 24.12.2026:
+ * eight times in three seconds). Only what stays for a moment counts, and with no card in sight nothing changes. Pure (tested).
+ */
+internal class Settle164 {
+    private var on = false
+    private var since = 0L
+    /** [back] = the back side is wanted, [front] = this looks like the front, null = no card is seen */
+    fun feed(back: Boolean, front: Boolean?, now: Long): Boolean {
+        if (!back) { on = false; since = 0L; begun = false; return false }
+        if (!begun) { begun = true; on = true; since = 0L; return true }
+        if (front == null || front == on) { since = 0L; return on }
+        if (since == 0L) since = now
+        if (now - since >= (if (on) 350L else 1_200L)) { on = front; since = 0L }
+        return on
+    }
+    private var begun = false
+}
+
 @Composable
 private fun still164(): Boolean = remember { runCatching { android.provider.Settings.Global.getFloat(io.github.karlagathon.signumpdf.ui.App.appCtx.contentResolver, android.provider.Settings.Global.ANIMATOR_DURATION_SCALE, 1f) == 0f }.getOrDefault(false) }
 

@@ -4,6 +4,9 @@ SIGNUM PDF 1.6.4 • build 151
 - [CHANGED] What to do stands in one place only, large, below the picture: place the card here, move closer, hold still, taken, turn the card over. Nothing stands above the picture any more.
 - [NEW] Turn the card over: the card on the screen turns in its own place. The drawing is gone as soon as the hand takes the card.
 - [CHANGED] The sentence no longer changes while the card is being turned. Done is enough for a card without a back side.
+- [FIXED] The next page of a letter is taken by itself also when the outline rests on it; before, the camera sometimes took it for the page before and waited.
+- [FIXED] A page photographed from the side keeps the chosen filter; before, one page of a letter could stay grey.
+- [FIXED] The few millimetres around a page are only added where there is paper, no longer on a light sofa or tablecloth.
 
 SIGNUM PDF 1.6.3 • build 150
 
