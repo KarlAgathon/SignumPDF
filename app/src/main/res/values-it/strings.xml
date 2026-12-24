@@ -2189,7 +2189,7 @@
     <string name="b144_snap">Aggancio</string>
     <string name="b144_snap_sub">Gli oggetti si agganciano dolcemente a bordi e centri di altri oggetti e della pagina</string>
     <string name="b144_guides">Linee guida</string>
-    <string name="b144_guides_sub">Mostra sottili linee dorate mentre sposti un oggetto</string>
+    <string name="b144_guides_sub">Mostra sottili linee blu mentre sposti un oggetto</string>
     <string name="b144_feedback">Avviso di allineamento</string>
     <string name="b144_feedback_sub">Mostra un breve \"Allineato\" quando un oggetto si allinea</string>
     <string name="b144_doc_protection">Protezione documento</string>
@@ -2721,7 +2721,7 @@
     <string name="w160_lens_hold">Tieni premuta una parola per selezionare il testo. Con due dita sposti la pagina.</string>
     <string name="w160_fill">Compila</string>
     <string name="w160_object">Oggetto</string>
-    <string name="w161_star">Preferito</string>
+    <string name="w161_star">Stella</string>
     <string name="w161_strength">Intensità</string>
     <string name="w161_place_text">Tocca dove va il testo</string>
     <string name="w161_place_field">Tocca dove va il campo</string>

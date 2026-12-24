@@ -2189,7 +2189,7 @@
     <string name="b144_snap">الالتقاط</string>
     <string name="b144_snap_sub">تلتصق العناصر بلطف بحواف ومراكز العناصر الأخرى والصفحة</string>
     <string name="b144_guides">خطوط إرشادية</string>
-    <string name="b144_guides_sub">إظهار خطوط ذهبية رفيعة أثناء تحريك عنصر</string>
+    <string name="b144_guides_sub">إظهار خطوط زرقاء رفيعة أثناء تحريك عنصر</string>
     <string name="b144_feedback">تنبيه المحاذاة</string>
     <string name="b144_feedback_sub">إظهار ملاحظة قصيرة \"تمت المحاذاة\" عند محاذاة عنصر</string>
     <string name="b144_doc_protection">حماية المستند</string>
@@ -2730,7 +2730,7 @@
     <string name="w160_lens_hold">اضغط مطولًا على كلمة لتحديد النص. حرّك الصفحة بإصبعين.</string>
     <string name="w160_fill">تعبئة</string>
     <string name="w160_object">عنصر</string>
-    <string name="w161_star">مفضّل</string>
+    <string name="w161_star">نجمة</string>
     <string name="w161_strength">الشدّة</string>
     <string name="w161_place_text">المس المكان الذي تريد النص فيه</string>
     <string name="w161_place_field">المس المكان الذي تريد الحقل فيه</string>

@@ -2189,7 +2189,7 @@
     <string name="b144_snap">Magnétisme</string>
     <string name="b144_snap_sub">Les objets s\'alignent doucement sur les bords et centres des autres objets et de la page</string>
     <string name="b144_guides">Repères</string>
-    <string name="b144_guides_sub">Afficher de fines lignes dorées pendant le déplacement d\'un objet</string>
+    <string name="b144_guides_sub">Afficher de fines lignes bleues pendant le déplacement d\'un objet</string>
     <string name="b144_feedback">Confirmation d\'alignement</string>
     <string name="b144_feedback_sub">Afficher un bref « Aligné » quand un objet s\'aligne</string>
     <string name="b144_doc_protection">Protection du document</string>
@@ -2721,7 +2721,7 @@
     <string name="w160_lens_hold">Maintenez un mot pour sélectionner du texte. Deux doigts déplacent la page.</string>
     <string name="w160_fill">Remplir</string>
     <string name="w160_object">Objet</string>
-    <string name="w161_star">Favori</string>
+    <string name="w161_star">Étoile</string>
     <string name="w161_strength">Intensité</string>
     <string name="w161_place_text">Touche l’endroit où va le texte</string>
     <string name="w161_place_field">Touche l’endroit où va le champ</string>

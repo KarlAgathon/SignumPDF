@@ -254,7 +254,7 @@ internal fun BoxScope.OneBar159(st: WsState, actions: DocActions) {
         }
         else -> pick159("doc159", One159.DOC, One159.DOC.filter { o -> when (o.key) {
             "edit", "insert", "sign" -> may; "undo" -> s.canUndo; "redo" -> s.canRedo; "way", "look" -> d.flat; "mark" -> info?.canAnnotate == true; "print" -> info?.canPrint != false; "star" -> doc161(s) != null; else -> true } }) { it.key }.map { o ->
-            BarItem157(o.key, if (o.key == "star" && starred) Icons.Outlined.Star else o.icon, if (o.key == "night" && night) original else names.getValue(o.key), on = o.key == "star" && starred, group = o.key == "insert" || o.key == "save") { when (o.key) {
+            BarItem157(o.key, if (o.key == "star" && starred) Icons.Outlined.Star else o.icon, if (o.key == "night" && night) original else names.getValue(o.key), on = o.key == "star" && starred, calm = o.key == "star", group = o.key == "insert" || o.key == "save") { when (o.key) {
                 "star" -> star161(s, !starred)
                 "edit" -> close(d.edit); "insert" -> st.one159 = "insert"; "save" -> st.one159 = "save"
                 "undo" -> scope.launch { st.selected = null; s.undo() }; "redo" -> scope.launch { st.selected = null; s.redo() }

@@ -2189,7 +2189,7 @@
     <string name="b144_snap">Yapışma</string>
     <string name="b144_snap_sub">Nesneler diğer nesnelerin ve sayfanın kenar ve merkezlerine hafifçe yapışır</string>
     <string name="b144_guides">Kılavuz çizgileri</string>
-    <string name="b144_guides_sub">Nesne taşınırken ince altın çizgiler göster</string>
+    <string name="b144_guides_sub">Nesne taşınırken ince mavi çizgiler göster</string>
     <string name="b144_feedback">Hizalama bildirimi</string>
     <string name="b144_feedback_sub">Bir nesne hizalandığında kısa \"Hizalandı\" notu göster</string>
     <string name="b144_doc_protection">Belge koruması</string>
@@ -2718,7 +2718,7 @@
     <string name="w160_lens_hold">Metin seçmek için bir kelimeye basılı tut. Sayfayı iki parmakla kaydır.</string>
     <string name="w160_fill">Doldur</string>
     <string name="w160_object">Nesne</string>
-    <string name="w161_star">Favori</string>
+    <string name="w161_star">Yıldız</string>
     <string name="w161_strength">Yoğunluk</string>
     <string name="w161_place_text">Metnin geleceği yere dokun</string>
     <string name="w161_place_field">Alanın geleceği yere dokun</string>

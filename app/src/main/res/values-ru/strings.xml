@@ -2189,7 +2189,7 @@
     <string name="b144_snap">Привязка</string>
     <string name="b144_snap_sub">Объекты мягко притягиваются к краям и центрам других объектов и страницы</string>
     <string name="b144_guides">Направляющие</string>
-    <string name="b144_guides_sub">Показывать тонкие золотые линии при перемещении объекта</string>
+    <string name="b144_guides_sub">Показывать тонкие синие линии при перемещении объекта</string>
     <string name="b144_feedback">Сообщение о выравнивании</string>
     <string name="b144_feedback_sub">Показывать краткое «Выровнено», когда объект выровнен</string>
     <string name="b144_doc_protection">Защита документа</string>
@@ -2724,7 +2724,7 @@
     <string name="w160_lens_hold">Удерживайте слово, чтобы выделить текст. Двумя пальцами двигайте страницу.</string>
     <string name="w160_fill">Заполнить</string>
     <string name="w160_object">Объект</string>
-    <string name="w161_star">Избранное</string>
+    <string name="w161_star">Звезда</string>
     <string name="w161_strength">Насыщенность</string>
     <string name="w161_place_text">Коснитесь места для текста</string>
     <string name="w161_place_field">Коснитесь места для поля</string>

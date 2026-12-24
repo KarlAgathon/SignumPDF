@@ -2189,7 +2189,7 @@
     <string name="b144_snap">Ajuste</string>
     <string name="b144_snap_sub">Los objetos se ajustan suavemente a bordes y centros de otros objetos y de la página</string>
     <string name="b144_guides">Guías</string>
-    <string name="b144_guides_sub">Mostrar líneas doradas finas al mover un objeto</string>
+    <string name="b144_guides_sub">Mostrar líneas azules finas al mover un objeto</string>
     <string name="b144_feedback">Aviso de alineación</string>
     <string name="b144_feedback_sub">Mostrar un breve \"Alineado\" cuando un objeto se alinea</string>
     <string name="b144_doc_protection">Protección del documento</string>
@@ -2721,7 +2721,7 @@
     <string name="w160_lens_hold">Mantén pulsada una palabra para seleccionar texto. Con dos dedos mueves la página.</string>
     <string name="w160_fill">Rellenar</string>
     <string name="w160_object">Objeto</string>
-    <string name="w161_star">Favorito</string>
+    <string name="w161_star">Estrella</string>
     <string name="w161_strength">Intensidad</string>
     <string name="w161_place_text">Toca donde va el texto</string>
     <string name="w161_place_field">Toca donde va el campo</string>

@@ -2189,7 +2189,7 @@
     <string name="b144_snap">Fäst</string>
     <string name="b144_snap_sub">Objekt fästs lätt mot kanter och mitten på andra objekt och sidan</string>
     <string name="b144_guides">Stödlinjer</string>
-    <string name="b144_guides_sub">Visa tunna guldlinjer när ett objekt flyttas</string>
+    <string name="b144_guides_sub">Visa tunna blå linjer när ett objekt flyttas</string>
     <string name="b144_feedback">Besked om justering</string>
     <string name="b144_feedback_sub">Visa ett kort \"Justerat\" när ett objekt linjerar</string>
     <string name="b144_doc_protection">Dokumentskydd</string>
@@ -2718,7 +2718,7 @@
     <string name="w160_lens_hold">Håll på ett ord för att markera text. Flytta sidan med två fingrar.</string>
     <string name="w160_fill">Fyll</string>
     <string name="w160_object">Objekt</string>
-    <string name="w161_star">Favorit</string>
+    <string name="w161_star">Stjärna</string>
     <string name="w161_strength">Styrka</string>
     <string name="w161_place_text">Tryck där texten ska stå</string>
     <string name="w161_place_field">Tryck där fältet ska vara</string>

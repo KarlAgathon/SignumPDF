@@ -13,7 +13,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.platform.testTag
@@ -107,20 +106,33 @@ internal fun BoxScope.Guides161(st: WsState) {
         modifier = Modifier.align(androidx.compose.ui.Alignment.TopCenter).padding(top = 10.dp).clip(RoundedCornerShape(12.dp)).background(Blue161).padding(horizontal = 12.dp, vertical = 5.dp).testTag("aligned144"))
     if (!Prefs.guides144) return
     val (from, scale) = st.pagePlacement[page] ?: return
-    val g = st.s.geoms.getOrNull(page) ?: return
     var origin by remember { mutableStateOf(Offset.Zero) }
     Canvas(Modifier.fillMaxSize().onGloballyPositioned { origin = it.positionInRoot() }.testTag("guides161")) {
-        val at = from - origin; val end = Offset(at.x + g.width * scale, at.y + g.height * scale)
-        val dash = PathEffect.dashPathEffect(floatArrayOf(6.dp.toPx(), 5.dp.toPx()))
-        fun line(a: Offset, b: Offset, full: Boolean) {
-            drawLine(Blue161.copy(alpha = .16f), a, b, 5.dp.toPx())
-            drawLine(Blue161, a, b, (if (full) 1.5f else 1.2f).dp.toPx(), pathEffect = if (full) null else dash)
-        }
-        fun x(v: Float, full: Boolean) { val p = at.x + v * scale; line(Offset(p, at.y), Offset(p, end.y), full) }
-        fun y(v: Float, full: Boolean) { val p = at.y + v * scale; line(Offset(at.x, p), Offset(end.x, p), full) }
+        val at = from - origin
+        // 1.6.2 (owner 24.12.2026: "tanje, suptilnije, previše je linija"): one hair line each way, only from the object to what it is level with
+        val near = st.s.current.overlays.filter { it.id != o.id && it.page == page } + Lines161.texts(st.scans[st.scanKey(page)], o)
+        fun hair(a: Offset, b: Offset) = drawLine(Blue161.copy(alpha = .8f), a, b, 1.dp.toPx().coerceAtLeast(1f))
+        val span = Guide162.of(o, near, xs.firstOrNull(), ys.firstOrNull())
+        span.up?.let { (v, a, b) -> hair(Offset(at.x + v * scale, at.y + a * scale), Offset(at.x + v * scale, at.y + b * scale)) }
+        span.across?.let { (v, a, b) -> hair(Offset(at.x + a * scale, at.y + v * scale), Offset(at.x + b * scale, at.y + v * scale)) }
+    }
+}
+
+/** how long the two lines are: (place, from, to). Pure (tested). */
+internal object Guide162 {
+    class Span(val up: Triple<Float, Float, Float>?, val across: Triple<Float, Float, Float>?)
+    private const val AIR = 5f
+
+    fun of(o: Overlay, others: List<Overlay>, x: Float?, y: Float?): Span {
         val l = o.cx - o.w / 2; val r = o.cx + o.w / 2; val t = o.cy - o.h / 2; val b = o.cy + o.h / 2
-        xs.forEach { m -> x(m, true); if (abs(m - l) > 1.5f) x(l, false); if (abs(m - r) > 1.5f) x(r, false) }
-        if (ys.isNotEmpty()) { y(b, true); y(t, false) }
+        val up = x?.let { v ->
+            val mate = others.filter { k -> listOf(k.cx - k.w / 2, k.cx, k.cx + k.w / 2).any { abs(it - v) < .8f } }.minByOrNull { abs(it.cy - o.cy) }
+            Triple(v, minOf(t, mate?.let { it.cy - it.h / 2 } ?: (t - 14f)) - AIR, maxOf(b, mate?.let { it.cy + it.h / 2 } ?: (b + 14f)) + AIR) }
+        val across = y?.let { v ->
+            val mate = others.filter { k -> listOf(k.cy - k.h / 2, k.cy, k.cy + k.h / 2).any { abs(it - v) < .8f } }.minByOrNull { abs(it.cx - o.cx) }
+            // through the middle a line would cross the letters, so it lies under them
+            Triple(if (abs(v - o.cy) < .8f) b else v, minOf(l, mate?.let { it.cx - it.w / 2 } ?: (l - 14f)) - AIR, maxOf(r, mate?.let { it.cx + it.w / 2 } ?: (r + 14f)) + AIR) }
+        return Span(up, across)
     }
 }
 

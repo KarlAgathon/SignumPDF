@@ -218,6 +218,16 @@ class Update162Test {
             for ((k, v) in listOf("save" to "save", "save_as" to "as", "continue" to "go", "discard" to "no")) { runCatching { rule.onNodeWithTag("unsaved145_$k", useUnmergedTree = true).performScrollTo() }; tap("unsaved145_$k"); assertEquals(v, last) } }
         turn(false)
     }
+    /** owner's video: his own text was on the page but not in the magnifier */
+    @Test fun g_lensSeesAdded() {
+        ui { Prefs.lensWords159 = true; Prefs.lensHow160 = 9 }; val id = open("Added", "Datum      Fahrtstrecke      KM"); val o = Overlay("t162", OverlayKind.TEXT, 0, 260f, 300f, 220f, 20f, text = "Haus am Hafen Kiel", fontSize = 14f)
+        ui { val s = io.github.karlagathon.signumpdf.data.Sessions.get(id)!!; s.setOverlays(s.current.overlays + o) }; Thread.sleep(700); ui { state(id).lens159 = true }; wait("lens159_bar"); Thread.sleep(700)
+        val (from, k) = rule.runOnUiThread { state(id).pagePlacement[0]!! }; stroke(from + Offset(200f * k, 300f * k), from + Offset(240f * k, 300f * k), 700); wait("lens159_sentence"); assertTrue(words("lens159_sentence"), "Haus am Hafen Kiel" in words("lens159_sentence")); shot("845_typed_$name")
+        tap("lens159_bar_words"); wait("lens159_page"); Thread.sleep(1200); shot("846_picture_$name")
+        // dark dots where the added text is: the page itself is empty there
+        val b = box("lens159_page"); val p = instr.uiAutomation.takeScreenshot()!!; var dark = 0; for (y in (b.top + b.height * .3f).toInt()..(b.top + b.height * .7f).toInt() step 2) for (x in (b.left + 40).toInt()..(b.right - 40).toInt() step 2) { val c = p.getPixel(x, y); if (android.graphics.Color.red(c) < 90) dark++ }
+        assertTrue("the text is in the magnifier: $dark", dark > 60); tap("lens159_bar_close"); ui { App.closeWorkspace(id) }
+    }
     @Test fun w_words() {
         val l = App.activity!!.resources.configuration.locales[0].language; ui { App.home(); App.go(Screen.Report) }; wait("report162_health"); Thread.sleep(700); shot("820_${l}_report"); ui { App.home() }
         ui { Prefs.lensHow160 = 9 }; val id = open("Lens", letter); turn(true); ui { state(id).lens159 = true }; wait("lens159_bar"); Thread.sleep(800); shot("821_${l}_lens"); turn(false); ui { App.closeWorkspace(id) }

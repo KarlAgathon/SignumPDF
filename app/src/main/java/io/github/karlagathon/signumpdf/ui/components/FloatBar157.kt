@@ -156,7 +156,9 @@ open class BarSpot157(val key: String) {
 class BarItem157(val key: String, val icon: ImageVector?, val label: String, val on: Boolean = false, val colour: Color? = null,
                  val draw: (@Composable () -> Unit)? = null, val long: (() -> Unit)? = null, val dim: Boolean = false,
                  /** 1.6.1: opens more of the same kind in the same row (small gold triangle) */
-                 val group: Boolean = false, val run: () -> Unit)
+                 val group: Boolean = false,
+                 /** 1.6.2: switched on without a frame round it (the filled star says it) */
+                 val calm: Boolean = false, val run: () -> Unit)
 
 /** [inside] replaces the entries while something is being chosen; [wide] entries stand only where there is much room */
 @Composable
@@ -341,7 +343,7 @@ internal fun End161(e: BarItem157, tag: String, modifier: Modifier = Modifier) {
 internal fun Entry157(e: BarItem157, tag: String, modifier: Modifier, lines: Int = 2, words: Boolean = true) {
     val shape = RoundedCornerShape(14.dp); val name = e.label
     Column(modifier.heightIn(min = if (words) 68.dp else 54.dp).padding(horizontal = 1.dp, vertical = 5.dp).clip(shape)
-        .then(if (e.on) Modifier.background(Champagne.Chosen).then(if (words) Modifier.border(1.dp, Champagne.Soft, shape) else Modifier) else Modifier)
+        .then(if (e.on && !e.calm) Modifier.background(Champagne.Chosen).then(if (words) Modifier.border(1.dp, Champagne.Soft, shape) else Modifier) else Modifier)
         // without words a held icon says its name
         .combinedClickable(enabled = !e.dim, role = Role.Button, onLongClick = e.long ?: if (words) null else ({ io.github.karlagathon.signumpdf.ui.App.toast(name) }), onClick = e.run)
         .semantics { selected = e.on; if (!words) contentDescription = name }.padding(vertical = if (words) 6.dp else 8.dp).testTag(tag).then(if (e.dim) Modifier.alpha(.38f) else Modifier),
@@ -353,6 +355,6 @@ internal fun Entry157(e: BarItem157, tag: String, modifier: Modifier, lines: Int
             if (e.group) androidx.compose.foundation.Canvas(Modifier.align(Alignment.BottomEnd).offset(6.dp, 1.dp).size(7.dp)) {
                 drawPath(androidx.compose.ui.graphics.Path().apply { moveTo(size.width, 0f); lineTo(size.width, size.height); lineTo(0f, size.height); close() }, Champagne.Soft) }
         }
-        if (words) AdaptiveLabel(e.label, if (e.on) Champagne.Soft else Color.White, Modifier.fillMaxWidth().padding(horizontal = 1.dp), maxSp = 13f, minSp = if (lines == 1) 10f else 8f, lines = lines)
+        if (words) AdaptiveLabel(e.label, if (e.on && !e.calm) Champagne.Soft else Color.White, Modifier.fillMaxWidth().padding(horizontal = 1.dp), maxSp = 13f, minSp = if (lines == 1) 10f else 8f, lines = lines)
     }
 }

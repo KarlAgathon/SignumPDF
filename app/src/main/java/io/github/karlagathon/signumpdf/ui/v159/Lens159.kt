@@ -1,5 +1,8 @@
 package io.github.karlagathon.signumpdf.ui.v159
 
+import androidx.compose.foundation.layout.wrapContentSize
+import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.foundation.clickable
 import kotlinx.coroutines.launch
 import android.graphics.Bitmap
@@ -168,9 +171,12 @@ internal fun BoxScope.Lens159(st: WsState, list: LazyListState, across: androidx
         val g = s.geoms.getOrNull(page) ?: return@BoxWithConstraints
         LaunchedEffect(page, s.current.rev) { loadScan(page) }
         val scan = st.scans[st.scanKey(page)]
-        val here = if (words) scan?.let { LensMath159.near(it, pt.x, pt.y) } else null
+        // 1.6.2 (owner's video 24.12.2026: his own text was not seen): what was added lies above the page and is read as well
+        val added = st.overlays.filter { it.page == page }
+        val typed = if (words) LensTyped162.at(added, scan, pt.x, pt.y) else null
+        val here = if (words && typed == null) scan?.let { LensMath159.near(it, pt.x, pt.y) } else null
         val picked = st.textSel?.takeIf { it.page == page }?.norm()
-        val said = remember(scan, here, picked) { if (scan != null && here != null) LensMath159.sentence(scan, here, chosen = picked?.let { it.a..it.b }) else null }
+        val said = if (typed != null) typed else remember(scan, here, picked) { if (scan != null && here != null) LensMath159.sentence(scan, here, chosen = picked?.let { it.a..it.b }) else null }
         /** the page and the character right under a finger; null = there is no text */
         fun charUnder(o: Offset): Pair<Int, Int>? {
             val r = origin + o
@@ -270,7 +276,8 @@ internal fun BoxScope.Lens159(st: WsState, list: LazyListState, across: androidx
             }
             val filter = when (paper) { 1 -> Cream159; 2 -> Black159; else -> null }
             val marks160 = picked?.let { r -> scan?.chars?.subList(r.a.coerceIn(0, scan.chars.size), (r.b + 1).coerceIn(0, scan.chars.size))?.map { it.box } }.orEmpty()
-            Canvas(lens.height(lh).testTag("lens159_page")) {
+            Box(lens.height(lh).testTag("lens159_page")) {
+            Canvas(Modifier.fillMaxSize()) {
                 val now = sharp
                 if (now != null && !now.second.isRecycled) drawImage(now.second.asImageBitmap(), colorFilter = filter)
                 else base?.takeIf { !it.isRecycled }?.let { b ->
@@ -281,8 +288,15 @@ internal fun BoxScope.Lens159(st: WsState, list: LazyListState, across: androidx
                     drawImage(b.asImageBitmap(), IntOffset(l.toInt(), t.toInt()), IntSize((rr - l).toInt().coerceAtLeast(1), (bb - t).toInt().coerceAtLeast(1)),
                         IntOffset(((l / bx - part[0]) * per).roundToInt(), ((t / by - part[1]) * per).roundToInt()), IntSize(((rr - l) / bx * per).roundToInt(), ((bb - t) / by * per).roundToInt()), colorFilter = filter, filterQuality = FilterQuality.Medium)
                 }
+            }
+            if (added.isNotEmpty()) Box(Modifier.fillMaxSize().then(if (filter == null) Modifier else Modifier.drawWithContent { drawIntoCanvas { c -> c.saveLayer(androidx.compose.ui.geometry.Rect(Offset.Zero, this.size), androidx.compose.ui.graphics.Paint().apply { colorFilter = filter }); drawContent(); c.restore() } })) {
+                Box(Modifier.wrapContentSize(Alignment.TopStart, unbounded = true).offset { IntOffset((-part[0] * per).roundToInt(), (-part[1] * per).roundToInt()) }.size(with(density) { (g.width * per).toDp() }, with(density) { (g.height * per).toDp() })) {
+                    io.github.karlagathon.signumpdf.ui.workspace.Added162(added, per) }
+            }
+            if (marks160.isNotEmpty()) Canvas(Modifier.fillMaxSize()) {
                 // the words that are being chosen
                 marks160.forEach { m -> drawRect(Color(0x66E3B23C), Offset((m.left - part[0]) * per, (m.top - part[1]) * per), androidx.compose.ui.geometry.Size((m.right - m.left) * per, (m.bottom - m.top) * per)) }
+            }
             }
         }
         // where the finger is (or was)
@@ -299,7 +313,7 @@ internal fun BoxScope.Lens159(st: WsState, list: LazyListState, across: androidx
             BarItem157("paper", Icons.Outlined.Contrast, stringResource(R.string.d159_paper)) { paper = (paper + 1) % 3; Prefs.lensPaper159 = paper })
         val close = BarItem157("close", Icons.Outlined.Close, stringResource(R.string.close), run = onClose)
         // a scanned page without text has no sentences: said once, and the page itself is shown
-        if (words && scan != null && scan.chars.isEmpty()) Plate159(Icons.Outlined.Info, stringResource(R.string.d159_no_text), null, "lens159_none", Modifier.align(Alignment.TopCenter).padding(12.dp).widthIn(max = 460.dp))
+        if (words && typed == null && scan != null && scan.chars.isEmpty()) Plate159(Icons.Outlined.Info, stringResource(R.string.d159_no_text), null, "lens159_none", Modifier.align(Alignment.TopCenter).padding(12.dp).widthIn(max = 460.dp))
         if (fit.low) Kit162(items, close, "lens159_bar", Modifier.align(Alignment.BottomEnd).padding(end = 6.dp, bottom = 8.dp))
         else Bar159(items, close, "lens159_bar", Modifier.align(Alignment.BottomCenter).padding(horizontal = 12.dp, vertical = 14.dp).widthIn(max = 560.dp).fillMaxWidth())
     }
@@ -334,5 +348,24 @@ private fun Kit162(items: List<BarItem157>, last: BarItem157, tag: String, modif
                 } } } }
         }
         io.github.karlagathon.signumpdf.ui.components.End161(last, "${tag}_${last.key}")
+    }
+}
+
+/** 1.6.2: the added text under the finger, or the nearest one when it is nearer than the printed text. Pure (tested). */
+internal object LensTyped162 {
+    fun at(added: List<io.github.karlagathon.signumpdf.pdf.Overlay>, scan: PageScan?, x: Float, y: Float): Triple<String, Int, Int>? {
+        val texts = added.filter { it.kind == io.github.karlagathon.signumpdf.pdf.OverlayKind.TEXT && it.text.isNotBlank() }
+        fun far(l: Float, t: Float, r: Float, b: Float): Float { val dx = maxOf(l - x, 0f, x - r); val dy = maxOf(t - y, 0f, y - b); return dx * dx + dy * dy * 6f }
+        // the last one lies on top
+        val o = texts.asReversed().minByOrNull { far(it.cx - it.w / 2, it.cy - it.h / 2, it.cx + it.w / 2, it.cy + it.h / 2) } ?: return null
+        val mine = far(o.cx - o.w / 2, o.cy - o.h / 2, o.cx + o.w / 2, o.cy + o.h / 2)
+        if (mine > 0f && scan != null && scan.chars.any { c -> far(c.box.left, c.box.top, c.box.right, c.box.bottom) < mine }) return null
+        val lines = o.text.split('\n'); val n = ((y - (o.cy - o.h / 2)) / (o.fontSize * 1.25f).coerceAtLeast(1f)).toInt().coerceIn(0, lines.lastIndex)
+        val all = lines.joinToString(" "); val start = lines.take(n).sumOf { it.length + 1 }; val line = lines[n]; if (line.isBlank()) return Triple(all, 0, 0)
+        val i = ((x - (o.cx - o.w / 2)) / o.w.coerceAtLeast(1f) * lines.maxOf { it.length }).toInt().coerceIn(0, line.length - 1)
+        var a = i; while (a > 0 && line[a].isWhitespace()) a--
+        var b = a; while (a > 0 && !line[a - 1].isWhitespace()) a--
+        while (b < line.length && !line[b].isWhitespace()) b++
+        return Triple(all, start + a, start + maxOf(a, b))
     }
 }

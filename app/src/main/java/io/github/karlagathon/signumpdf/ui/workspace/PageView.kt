@@ -1163,3 +1163,10 @@ internal fun pageInk(bmp: Bitmap?, r: RectF2, geom: PageGeom, bg: Color): Color 
     if (top.isEmpty()) return if (bg.luminance() < 0.4f) Color.White else Color.Black
     return Color(top.sumOf { it[1] } / top.size, top.sumOf { it[2] } / top.size, top.sumOf { it[3] } / top.size)
 }
+
+/** 1.6.2: what was added to a page (text, signature, marks), drawn like on the page itself but not to be touched */
+@Composable
+internal fun Added162(overlays: List<Overlay>, scale: Float) {
+    val none = rememberUpdatedState(remember { PageCallbacks(onTap = { _, _, _ -> }, onDoubleTap = { _, _, _, _ -> }, onInk = { _, _ -> }, onSelect = {}, onLive = {}, onCommit = {}, onLiveDropped = {}, onNativeLive = {}) })
+    overlays.forEach { o -> androidx.compose.runtime.key(o.id) { OverlayBox(o, scale, false, none, locked = true) } }
+}

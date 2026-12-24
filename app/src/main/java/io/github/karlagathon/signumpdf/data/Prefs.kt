@@ -109,7 +109,7 @@ object Prefs {
         }
         toolbar = loadToolbar()
         snap144 = sp.getBoolean("b144_snap", true); guides144 = sp.getBoolean("b144_guides", true)
-        feedback144 = sp.getBoolean("b144_feedback", true)
+        feedback144 = sp.getBoolean("b144_feedback162", false)
         unsavedWarn144 = sp.getBoolean("b144_unsaved_warn", true); autoRecovery144 = sp.getBoolean("b144_auto_recovery", true)
         recoverySeconds144 = sp.getInt("b144_recovery_s", 10).coerceIn(5, 300); recoveryDays144 = sp.getInt("b144_recovery_d", 7).coerceIn(1, 30)
         favorites = sp.getStringSet("favs", emptySet())!!.toSet()
@@ -598,11 +598,12 @@ object Prefs {
         private set
     var guides144 by mutableStateOf(true)
         private set
-    var feedback144 by mutableStateOf(true)
+    // 1.6.2: the note "Aligned" only for who wants it; the line says it
+    var feedback144 by mutableStateOf(false)
         private set
     fun putSnap144(v: Boolean) { snap144 = v; sp.edit().putBoolean("b144_snap", v).apply() }
     fun putGuides144(v: Boolean) { guides144 = v; sp.edit().putBoolean("b144_guides", v).apply() }
-    fun putFeedback144(v: Boolean) { feedback144 = v; sp.edit().putBoolean("b144_feedback", v).apply() }
+    fun putFeedback144(v: Boolean) { feedback144 = v; sp.edit().putBoolean("b144_feedback162", v).apply() }
     /** Settings › Document Protection */
     var unsavedWarn144 by mutableStateOf(true)
         private set

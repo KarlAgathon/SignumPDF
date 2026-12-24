@@ -2190,7 +2190,7 @@
     <string name="b144_snap">Snap</string>
     <string name="b144_snap_sub">Objects gently snap to edges and centres of others and of the page</string>
     <string name="b144_guides">Guide lines</string>
-    <string name="b144_guides_sub">Show thin gold lines while moving an object</string>
+    <string name="b144_guides_sub">Show thin blue lines while moving an object</string>
     <string name="b144_feedback">Alignment feedback</string>
     <string name="b144_feedback_sub">Show a short \"Aligned\" note when an object lines up</string>
     <string name="b144_doc_protection">Document protection</string>
@@ -2719,7 +2719,7 @@
     <string name="w160_lens_hold">Hold a word to choose text. Two fingers move the page.</string>
     <string name="w160_fill">Fill</string>
     <string name="w160_object">Object</string>
-    <string name="w161_star">Favourite</string>
+    <string name="w161_star">Star</string>
     <string name="w161_strength">Strength</string>
     <string name="w161_place_text">Tap where the text goes</string>
     <string name="w161_place_field">Tap where the field goes</string>

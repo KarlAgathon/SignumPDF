@@ -2189,7 +2189,7 @@
     <string name="b144_snap">Pripenjanje</string>
     <string name="b144_snap_sub">Predmeti se rahlo pripnejo na robove in središča drugih predmetov in strani</string>
     <string name="b144_guides">Vodila</string>
-    <string name="b144_guides_sub">Prikaži tanke zlate črte med premikanjem predmeta</string>
+    <string name="b144_guides_sub">Prikaži tanke modre črte med premikanjem predmeta</string>
     <string name="b144_feedback">Obvestilo o poravnavi</string>
     <string name="b144_feedback_sub">Prikaži kratko \"Poravnano\", ko se predmet poravna</string>
     <string name="b144_doc_protection">Zaščita dokumenta</string>
@@ -2724,7 +2724,7 @@
     <string name="w160_lens_hold">Pridrži besedo, da izbereš besedilo. Z dvema prstoma premikaš stran.</string>
     <string name="w160_fill">Izpolni</string>
     <string name="w160_object">Predmet</string>
-    <string name="w161_star">Priljubljen</string>
+    <string name="w161_star">Zvezda</string>
     <string name="w161_strength">Jakost</string>
     <string name="w161_place_text">Dotakni se mesta za besedilo</string>
     <string name="w161_place_field">Dotakni se mesta za polje</string>

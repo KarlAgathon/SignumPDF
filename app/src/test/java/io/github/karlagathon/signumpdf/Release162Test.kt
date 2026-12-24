@@ -70,4 +70,25 @@ class Release162Test {
         assertEquals("in the middle", b.width, a4[0] * 2 + a4[2], .01f); assertEquals(b.height, a4[1] * 2 + a4[3], .01f); assertEquals("not stretched", 1.4f, a4[3] / a4[2], .001f); assertTrue(a4[0] >= 23.9f && a4[1] >= 23.9f)
         assertTrue("a larger margin", t.imageBox(l(io.github.karlagathon.signumpdf.pdf.PdfTools.Paper.A4, 48f), 1000, 1400)[2] < a4[2])
     }
+    private fun words(id: String, cx: Float, cy: Float, text: String = "Haus am Hafen", w: Float = 100f, h: Float = 20f) = io.github.karlagathon.signumpdf.pdf.Overlay(id, io.github.karlagathon.signumpdf.pdf.OverlayKind.TEXT, 0, cx, cy, w, h, text = text, fontSize = 14f)
+    /** owner's video: too many blue lines over the whole page */
+    @Test fun oneShortLineEachWay() {
+        val o = words("a", 300f, 200f); val date = words("d", 60f, 200f, "25.12.26", 50f); val above = words("b", 300f, 150f)
+        val s = io.github.karlagathon.signumpdf.ui.workspace.Guide162.of(o, listOf(date, above), 250f, 200f)
+        assertEquals(250f, s.up!!.first, 0f); assertEquals("from the text above", 135f, s.up!!.second, .01f); assertEquals(215f, s.up!!.third, .01f)
+        assertEquals("under the letters", 210f, s.across!!.first, 0f); assertEquals("from the date", 30f, s.across!!.second, .01f); assertEquals(355f, s.across!!.third, .01f)
+        assertNull(io.github.karlagathon.signumpdf.ui.workspace.Guide162.of(o, emptyList(), null, null).up)
+    }
+    @Test fun inATableTheRowCatchesAndTheDateDecides() {
+        val snap = io.github.karlagathon.signumpdf.ui.workspace.Snap144; val o = words("a", 300f, 207f); val date = words("d", 60f, 201.5f, "25.12.26", 50f); val other = words("e", 60f, 208f, "x", 50f, 60f)
+        assertEquals("level with the date", 201.5f, snap.snap(o, listOf(date, other), 600f, 800f, 4f, true, listOf(185f, 200f, 215f).filter { it != 215f }).overlay.cy, .01f)
+        assertEquals("an empty row: its middle", 200f, snap.snap(o, listOf(other), 600f, 800f, 4f, true, listOf(185f, 200f)).overlay.cy, .01f)
+        // the beginning of one is never pulled to the middle of another
+        assertTrue(snap.snap(words("a", 300f, 600f), listOf(words("m", 251f, 100f, w = 30f)), 900f, 800f, 4f, true).xs.isEmpty())
+    }
+    @Test fun theMagnifierReadsAddedText() {
+        val t = io.github.karlagathon.signumpdf.ui.v159.LensTyped162; val o = words("a", 300f, 200f)
+        val r = t.at(listOf(o), null, 340f, 201f)!!; assertEquals("Haus am Hafen", r.first); assertEquals("Hafen", r.first.substring(r.second, r.third)); assertEquals("Haus", t.at(listOf(o), null, 252f, 201f)!!.let { it.first.substring(it.second, it.third) })
+        val two = words("b", 300f, 210f, "eins zwei\ndrei vier", h = 40f); assertEquals("drei", t.at(listOf(two), null, 256f, 215f)!!.let { it.first.substring(it.second, it.third) }); assertNull(t.at(emptyList(), null, 1f, 1f))
+    }
 }

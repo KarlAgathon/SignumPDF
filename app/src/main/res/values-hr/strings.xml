@@ -2189,7 +2189,7 @@
     <string name="b144_snap">Prianjanje</string>
     <string name="b144_snap_sub">Objekti se lagano poravnaju s rubovima i sredinama drugih objekata i stranice</string>
     <string name="b144_guides">Linije vodilje</string>
-    <string name="b144_guides_sub">Prikaži tanke zlatne linije dok pomičeš objekt</string>
+    <string name="b144_guides_sub">Prikaži tanke plave linije dok pomičeš objekt</string>
     <string name="b144_feedback">Potvrda poravnanja</string>
     <string name="b144_feedback_sub">Prikaži kratko \"Poravnato\" kad se objekt poravna</string>
     <string name="b144_doc_protection">Zaštita dokumenta</string>
@@ -2721,7 +2721,7 @@
     <string name="w160_lens_hold">Drži prst na riječi da označiš tekst. S dva prsta pomičeš stranicu.</string>
     <string name="w160_fill">Popuni</string>
     <string name="w160_object">Objekt</string>
-    <string name="w161_star">Omiljeni</string>
+    <string name="w161_star">Zvijezda</string>
     <string name="w161_strength">Jačina</string>
     <string name="w161_place_text">Dodirni gdje ide tekst</string>
     <string name="w161_place_field">Dodirni gdje ide polje</string>

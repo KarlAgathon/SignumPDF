@@ -2189,7 +2189,7 @@
     <string name="b144_snap">Aliniere automată</string>
     <string name="b144_snap_sub">Obiectele se aliniază ușor la marginile și centrele altor obiecte și ale paginii</string>
     <string name="b144_guides">Linii de ghidare</string>
-    <string name="b144_guides_sub">Afișează linii aurii subțiri când muți un obiect</string>
+    <string name="b144_guides_sub">Afișează linii albastre subțiri când muți un obiect</string>
     <string name="b144_feedback">Mesaj de aliniere</string>
     <string name="b144_feedback_sub">Afișează scurt „Aliniat” când un obiect se aliniază</string>
     <string name="b144_doc_protection">Protecția documentului</string>
@@ -2721,7 +2721,7 @@
     <string name="w160_lens_hold">Ține apăsat pe un cuvânt ca să selectezi text. Cu două degete muți pagina.</string>
     <string name="w160_fill">Completează</string>
     <string name="w160_object">Obiect</string>
-    <string name="w161_star">Favorit</string>
+    <string name="w161_star">Stea</string>
     <string name="w161_strength">Intensitate</string>
     <string name="w161_place_text">Atinge locul pentru text</string>
     <string name="w161_place_field">Atinge locul pentru câmp</string>

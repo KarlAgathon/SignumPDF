@@ -2189,7 +2189,7 @@
     <string name="b144_snap">Прилепване</string>
     <string name="b144_snap_sub">Обектите леко се прилепват към ръбовете и центровете на други обекти и страницата</string>
     <string name="b144_guides">Помощни линии</string>
-    <string name="b144_guides_sub">Показване на тънки златни линии при местене на обект</string>
+    <string name="b144_guides_sub">Показване на тънки сини линии при местене на обект</string>
     <string name="b144_feedback">Известие за подравняване</string>
     <string name="b144_feedback_sub">Кратко „Подравнено“, когато обектът се подравни</string>
     <string name="b144_doc_protection">Защита на документа</string>
@@ -2718,7 +2718,7 @@
     <string name="w160_lens_hold">Задръж дума, за да избереш текст. С два пръста местиш страницата.</string>
     <string name="w160_fill">Попълни</string>
     <string name="w160_object">Обект</string>
-    <string name="w161_star">Любим</string>
+    <string name="w161_star">Звезда</string>
     <string name="w161_strength">Плътност</string>
     <string name="w161_place_text">Докосни къде да бъде текстът</string>
     <string name="w161_place_field">Докосни къде да бъде полето</string>

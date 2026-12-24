@@ -2189,7 +2189,7 @@
     <string name="b144_snap">Fastgør</string>
     <string name="b144_snap_sub">Objekter fastgøres let til kanter og midter af andre objekter og siden</string>
     <string name="b144_guides">Hjælpelinjer</string>
-    <string name="b144_guides_sub">Vis tynde guldlinjer, mens et objekt flyttes</string>
+    <string name="b144_guides_sub">Vis tynde blå linjer, mens et objekt flyttes</string>
     <string name="b144_feedback">Besked om justering</string>
     <string name="b144_feedback_sub">Vis kort \"Justeret\", når et objekt flugter</string>
     <string name="b144_doc_protection">Dokumentbeskyttelse</string>
@@ -2718,7 +2718,7 @@
     <string name="w160_lens_hold">Hold på et ord for at vælge tekst. Flyt siden med to fingre.</string>
     <string name="w160_fill">Udfyld</string>
     <string name="w160_object">Objekt</string>
-    <string name="w161_star">Favorit</string>
+    <string name="w161_star">Stjerne</string>
     <string name="w161_strength">Styrke</string>
     <string name="w161_place_text">Tryk der, hvor teksten skal stå</string>
     <string name="w161_place_field">Tryk der, hvor feltet skal være</string>

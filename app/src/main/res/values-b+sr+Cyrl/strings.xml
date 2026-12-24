@@ -2189,7 +2189,7 @@
     <string name="b144_snap">Пријањање</string>
     <string name="b144_snap_sub">Објекти се лагано поравнају са ивицама и срединама других објеката и странице</string>
     <string name="b144_guides">Линије водиље</string>
-    <string name="b144_guides_sub">Прикажи танке златне линије док помераш објекат</string>
+    <string name="b144_guides_sub">Прикажи танке плаве линије док помераш објекат</string>
     <string name="b144_feedback">Потврда поравнања</string>
     <string name="b144_feedback_sub">Прикажи кратко \"Поравнато\" када се објекат поравна</string>
     <string name="b144_doc_protection">Заштита документа</string>
@@ -2721,7 +2721,7 @@
     <string name="w160_lens_hold">Држи прст на речи да означиш текст. Са два прста помераш страницу.</string>
     <string name="w160_fill">Попуни</string>
     <string name="w160_object">Објекат</string>
-    <string name="w161_star">Омиљени</string>
+    <string name="w161_star">Звезда</string>
     <string name="w161_strength">Јачина</string>
     <string name="w161_place_text">Додирни где иде текст</string>
     <string name="w161_place_field">Додирни где иде поље</string>

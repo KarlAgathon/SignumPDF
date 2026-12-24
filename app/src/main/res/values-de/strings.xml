@@ -2189,7 +2189,7 @@
     <string name="b144_snap">Einrasten</string>
     <string name="b144_snap_sub">Objekte rasten sanft an Kanten und Mitten anderer Objekte und der Seite ein</string>
     <string name="b144_guides">Hilfslinien</string>
-    <string name="b144_guides_sub">Dünne goldene Linien beim Verschieben zeigen</string>
+    <string name="b144_guides_sub">Dünne blaue Linien beim Verschieben zeigen</string>
     <string name="b144_feedback">Rückmeldung zur Ausrichtung</string>
     <string name="b144_feedback_sub">Kurz „Ausgerichtet“ anzeigen, wenn ein Objekt ausgerichtet ist</string>
     <string name="b144_doc_protection">Dokumentschutz</string>
@@ -2718,7 +2718,7 @@
     <string name="w160_lens_hold">Halte ein Wort gedrückt, um Text auszuwählen. Mit zwei Fingern bewegst du die Seite.</string>
     <string name="w160_fill">Ausfüllen</string>
     <string name="w160_object">Objekt</string>
-    <string name="w161_star">Favorit</string>
+    <string name="w161_star">Stern</string>
     <string name="w161_strength">Stärke</string>
     <string name="w161_place_text">Tippe an, wo der Text hin soll</string>
     <string name="w161_place_field">Tippe an, wo das Feld hin soll</string>

@@ -2189,7 +2189,7 @@
     <string name="b144_snap">Przyciąganie</string>
     <string name="b144_snap_sub">Obiekty delikatnie przyciągają się do krawędzi i środków innych obiektów i strony</string>
     <string name="b144_guides">Linie pomocnicze</string>
-    <string name="b144_guides_sub">Pokazuj cienkie złote linie podczas przesuwania obiektu</string>
+    <string name="b144_guides_sub">Pokazuj cienkie niebieskie linie podczas przesuwania obiektu</string>
     <string name="b144_feedback">Informacja o wyrównaniu</string>
     <string name="b144_feedback_sub">Pokaż krótkie „Wyrównane”, gdy obiekt się wyrówna</string>
     <string name="b144_doc_protection">Ochrona dokumentu</string>
@@ -2724,7 +2724,7 @@
     <string name="w160_lens_hold">Przytrzymaj słowo, aby zaznaczyć tekst. Dwoma palcami przesuwasz stronę.</string>
     <string name="w160_fill">Wypełnij</string>
     <string name="w160_object">Obiekt</string>
-    <string name="w161_star">Ulubione</string>
+    <string name="w161_star">Gwiazdka</string>
     <string name="w161_strength">Intensywność</string>
     <string name="w161_place_text">Dotknij miejsca na tekst</string>
     <string name="w161_place_field">Dotknij miejsca na pole</string>
