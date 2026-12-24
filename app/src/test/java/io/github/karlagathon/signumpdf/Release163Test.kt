@@ -43,12 +43,13 @@ class Release163Test {
         assertTrue("it grows: $far $near $still", far < near && near < still && still < 1f); assertEquals(1f, m.part(.5f, m.step(true, false, false, true)), 0f); assertEquals(0f, m.part(0f, m.step(false, false, false, false)), 0f)
     }
 
-    /** the frame, the drawing, the sentence and the button never lie over each other, on a phone upright and lying down and on a tablet */
+    /** the frame, the drawing, the sentence and the button never lie over each other, on a phone upright and lying down and on a tablet (in dp) */
     @Test fun theDrawingCoversNothing() {
-        for ((w, h) in listOf(1080f to 1440f, 1500f to 900f, 1200f to 1500f, 1700f to 1000f)) for (bottom in listOf(36f, 200f)) for (ratio in listOf(1.585f, 1.42f)) {
-            val (f, d) = io.github.karlagathon.signumpdf.ui.scan.GuideMath163.places(w, h, ratio, 200f, bottom, 45f); val s = "$w x $h, $bottom: $f $d"
-            for (r in listOf(f, d)) assertTrue(s, r.left >= 0f && r.right <= w && r.top >= 199f && r.bottom <= h - bottom + 1f && r.width > w * .2f && r.height > h * .12f)
-            assertFalse(s, f.overlaps(d)); assertEquals(s, ratio, f.width / f.height, .01f)
+        for ((w, h) in listOf(384f to 590f, 360f to 560f, 640f to 384f, 660f to 330f, 800f to 1000f, 1050f to 720f)) for (bottom in listOf(14f, 72f)) for (ratio in listOf(1.585f, 1.42f)) {
+            val aspect = if (h > w) .75f else 1.3333f; val cw = minOf(w, h * aspect); val ch = cw / aspect; val seen = androidx.compose.ui.geometry.Rect((w - cw) / 2, (h - ch) / 2, (w + cw) / 2, (h + ch) / 2)
+            val (f, d) = io.github.karlagathon.signumpdf.ui.scan.GuideMath163.places(w, h, seen, ratio, 72f, bottom, 16f, 168f); val s = "$w x $h, $bottom, $ratio: $f $d"
+            for (r in listOf(f, d)) assertTrue(s, r.left >= 0f && r.right <= w + .1f && r.top >= 71.9f && r.bottom <= h - bottom + .1f && r.width > 150f && r.height > 110f)
+            assertFalse(s, f.overlaps(d)); assertEquals(s, ratio, f.width / f.height, .01f); assertTrue("in the picture: $s", f.left >= seen.left - .1f && f.right <= seen.right + .1f && f.top >= seen.top && f.bottom <= seen.bottom)
         }
     }
 

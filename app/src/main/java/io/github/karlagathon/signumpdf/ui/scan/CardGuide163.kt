@@ -79,12 +79,21 @@ internal object GuideMath163 {
         Step163.STILL -> .92f
     }
 
-    /** where the frame stands and where the drawing stands: never one over the other, both free of the sentence ([top]) and of a button ([bottom]) */
-    fun places(w: Float, h: Float, ratio: Float, top: Float, bottom: Float, gap: Float): Pair<Rect, Rect> {
-        val room = (h - top - bottom).coerceAtLeast(h * .4f)
-        if (h > w) { val fw = minOf(w * .88f, (room - gap) * .6f * ratio); val fh = fw / ratio; val f = Rect(w / 2 - fw / 2, top, w / 2 + fw / 2, top + fh); return f to Rect(w * .06f, f.bottom + gap, w * .94f, top + room) }
-        val fw = minOf(w * .56f, room * ratio); val fh = fw / ratio; val x = w * .02f; val y = top + (room - fh) / 2
-        return Rect(x, y, x + fw, y + fh) to Rect(x + fw + gap, top, w * .985f, top + room)
+    /**
+     * Where the frame stands and where the drawing stands. The frame lies in what the camera sees ([seen]), as near to its middle as it
+     * can, because there the card is enlarged; the drawing gets at least [need] below it, or beside it when the phone lies down, and may
+     * stand beside the picture. Never one over the other, both free of the sentence ([top]) and of a button ([bottom]).
+     */
+    fun places(w: Float, h: Float, seen: Rect, ratio: Float, top: Float, bottom: Float, gap: Float, need: Float): Pair<Rect, Rect> {
+        val low = h - bottom; val upper = maxOf(top, seen.top + gap / 2)
+        if (h > w) {
+            val fw = minOf(seen.width * .88f, (low - upper - gap - need).coerceAtLeast(h * .2f) * ratio); val fh = fw / ratio
+            val y = minOf(seen.center.y - fh / 2, low - need - gap - fh).coerceAtLeast(upper); val x = seen.center.x - fw / 2
+            return Rect(x, y, x + fw, y + fh) to Rect(w * .05f, y + fh + gap, w * .95f, low)
+        }
+        val side = minOf(need * 1.22f, w * .36f); val left = seen.left + gap / 2; val right = minOf(seen.right - gap / 2, w - side - gap)
+        val room = low - top; val fw = minOf(right - left, room * ratio); val fh = fw / ratio; val y = (seen.center.y - fh / 2).coerceIn(top, maxOf(top, low - fh)); val x = right - fw
+        return Rect(x, y, x + fw, y + fh) to Rect(right + gap, top, minOf(w - gap / 4, right + gap + side * 1.25f), low)
     }
 }
 
@@ -105,12 +114,14 @@ internal fun CardGuide163(kind: ScanKind, aspect: Float, quad: FloatArray?, step
     Canvas(modifier.fillMaxSize().testTag("card_guide163")) {
         val cw: Float; val ch: Float
         if (size.width / size.height > aspect) { ch = size.height; cw = ch * aspect } else { cw = size.width; ch = cw / aspect }
-        val o = Offset((size.width - cw) / 2, (size.height - ch) / 2); val lying = size.width > size.height
-        val (f, d) = GuideMath163.places(size.width, size.height, ratio, 72.dp.toPx(), (if (button) 72 else 12).dp.toPx(), 16.dp.toPx())
-        val r = f.width * .05f; val round = RoundRect(f, CornerRadius(r)); val color = if (step == Step163.SURE) Green163 else Blue163
+        val o = Offset((size.width - cw) / 2, (size.height - ch) / 2)
+        val (f, d) = GuideMath163.places(size.width, size.height, Rect(o, Size(cw, ch)), ratio, 72.dp.toPx(), (if (size.height > size.width) 72 else if (button) 70 else 14).dp.toPx(), 16.dp.toPx(), 168.dp.toPx())
+        val r = f.width * .05f; val round = RoundRect(f, CornerRadius(r * .8f)); val color = if (step == Step163.SURE) Green163 else Blue163
         clipPath(Path().apply { addRoundRect(round) }, ClipOp.Difference) { drawRect(Color.Black.copy(alpha = .4f)) }
         val empty = step == Step163.PLACE
-        drawRoundRect(Color.White, f.topLeft, f.size, CornerRadius(r), style = Stroke(1.8.dp.toPx(), pathEffect = if (empty) PathEffect.dashPathEffect(floatArrayOf(11.dp.toPx(), 8.dp.toPx())) else null))
+val edge = Path().apply { moveTo(f.left + r, f.top); lineTo(f.right - r, f.top); quadraticTo(f.right, f.top, f.right, f.top + r); lineTo(f.right, f.bottom - r); quadraticTo(f.right, f.bottom, f.right - r, f.bottom)
+            lineTo(f.left + r, f.bottom); quadraticTo(f.left, f.bottom, f.left, f.bottom - r); lineTo(f.left, f.top + r); quadraticTo(f.left, f.top, f.left + r, f.top); close() }
+        drawPath(edge, Color.White, style = Stroke(1.8.dp.toPx(), pathEffect = if (empty) PathEffect.dashPathEffect(floatArrayOf(11.dp.toPx(), 8.dp.toPx())) else null))
         if (empty) person163(f)
         // it grows from the middle below to both sides and closes above
         if (part > .01f) for (side in listOf(-1f, 1f)) {
