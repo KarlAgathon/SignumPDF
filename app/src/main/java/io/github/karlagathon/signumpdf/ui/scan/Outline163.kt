@@ -25,7 +25,7 @@ import androidx.compose.ui.unit.sp
  * green when it is sure, and in the same moment the picture is taken. For papers and cards alike, as until 1.4.9.
  */
 internal fun DrawScope.outline163(points: List<Offset>, sure: Boolean) {
-    val green = Color(0xFF22C55E); val blue = Color(0xFF2196F3)
+    val green = Green163; val blue = Blue163
     val outline = Path().apply { moveTo(points[0].x, points[0].y); for (i in 1..3) lineTo(points[i].x, points[i].y); close() }
     drawPath(outline, if (sure) green else Color.White.copy(alpha = .9f), style = Stroke((if (sure) 2.5f else 1.5f).dp.toPx()))
     val dot = 5.dp.toPx(); val ring = 1.2.dp.toPx()

@@ -287,6 +287,9 @@ internal fun CameraScan(
     LaunchedEffect(kind, pages, cardBack, hold160) { idWaitTick = 0; while (kind.idDocument && !hold160) { kotlinx.coroutines.delay(1000); idWaitTick++ } }
     val manual150 = kind.idDocument && idWaitTick >= 10 && !capturing && !finishing
     var readyAt by remember { mutableStateOf(0L) }
+    // 1.6.3 (a tester's slower phone took much longer for a paper): when the outline was first seen, and what this phone can do
+    var foundAt163 by remember { mutableStateOf(0L) }
+    val pace163 = remember { io.github.karlagathon.signumpdf.scan.Pace163() }
     // 1.6.3 (owner 24.12.2026: "our old system: four points, then green, and it takes the picture"): the careful way, the guide and
     // the look at each side are gone; only the back still waits until the card was really turned
     var frontDone158 by remember { mutableStateOf(0L) }
@@ -334,6 +337,7 @@ internal fun CameraScan(
         if (capturing) { if (manual) wanted160 = true; Diagnostics.scanEvent(Diagnostics.ScanEvent.DUPLICATE_REQUEST_BLOCKED); return }
         if (finishing || !attached.get() || (!manual && autoPaused)) return
         capturing = true; wanted160 = false
+        val asked163 = android.os.SystemClock.elapsedRealtime(); val found163 = foundAt163
 
         Diagnostics.scanEvent(if (manual) Diagnostics.ScanEvent.MANUAL_ATTEMPT else Diagnostics.ScanEvent.AUTOMATIC_ATTEMPT)
         Diagnostics.scanEvent(Diagnostics.ScanEvent.QUEUE_ONE)
@@ -415,7 +419,7 @@ internal fun CameraScan(
                 var scores = withContext(kotlinx.coroutines.Dispatchers.Default) { shots.map { sharpnessOf(it) } }
                 // 1.5.9 (owner's report: the hand still moved, the lower half was blurred): a soft paper that was taken by itself is taken
                 // once more; the sharper one stays, never the softer one
-                val soft159 = if (!manual && shotKind == ScanKind.DOCUMENT) io.github.karlagathon.signumpdf.scan.Sharpness.SOFT * 1.5 else 0.0
+                val soft159 = if (!manual && shotKind == ScanKind.DOCUMENT && pace163.again(android.os.SystemClock.elapsedRealtime() - asked163)) io.github.karlagathon.signumpdf.scan.Sharpness.SOFT else 0.0
                 hand()
                 if (!byHand && !hdr && shots.size == 1 && scores[0] < soft159 && !finishing &&
                     io.github.karlagathon.signumpdf.scan.CarefulCard158.moved(capturedCorners, quad) <= io.github.karlagathon.signumpdf.scan.CarefulCard158.MOVED) {
@@ -425,6 +429,7 @@ internal fun CameraScan(
                     val scene = latestScene; val before = capturedScene
                     val same = scene == null || before == null || scene.size != before.size || ((PageTurnCapture.correlation(scene, before) ?: 1.0) > .8)
                     val better = ok && io.github.karlagathon.signumpdf.scan.CarefulCard158.better(scores[0], second, same)
+                    pace163.second(better)
                     Diagnostics.mark(if (better) "PAGE_SECOND_SHARPER" else "PAGE_FIRST_KEPT")
                     if (better) { shots.clear(); shots += f; scores = listOf(second) }
                     if (!attached.get()) return@launch
@@ -436,6 +441,9 @@ internal fun CameraScan(
                 hand()
                 if (accepted.value(best, shotKind, byHand, blurry, fairScan, liveOutline)) {
                     took = true
+                    // how long it was from the outline to the picture, and from the picture to the page (only two numbers)
+                    if (!byHand && found163 != 0L) Diagnostics.mark("TAKEN found_${asked163 - found163} page_${android.os.SystemClock.elapsedRealtime() - asked163} mp_${size163(best)}")
+                    foundAt163 = 0L
                     clearAutoPause()
                     capturedFlash = android.os.SystemClock.elapsedRealtime()
                     captureFeedback(ctx)
@@ -478,6 +486,7 @@ internal fun CameraScan(
     val turnAuto = { clearAutoPause(); auto = !auto; Prefs.scanAutoCapture = auto }
     val nextFlash = { flashMode = (flashMode + 1) % 3; Prefs.scanFlashMode = flashMode }
     val hasFlash = boundCamera?.cameraInfo?.hasFlashUnit() == true
+    val step163 = GuideMath163.step(quad != null, cardBack && !backLooksDifferent, cardTooSmall, confirmed || capturing)
     val previewArea: @Composable (Modifier) -> Unit = { previewModifier ->
             Box(previewModifier) {
                 if (granted) {
@@ -667,11 +676,12 @@ internal fun CameraScan(
                                         // beta.27 (owner 14.12.2026, white form on a white wall): the edge finder locked onto the
                                         // table inside the page. DocAligner also runs (less often) when the edge finder is sure,
                                         // and wins when it sees a clearly larger page around that outline.
-                                        if (((missingFrames >= 1 || doubt159) && now0 - lastAligner >= 300) || (missingFrames == 0 && now0 - lastAligner >= 600)) {
-                                            lastAligner = now0
+                                        if (((missingFrames >= 1 || doubt159) && now0 - lastAligner >= pace163.wait(300)) || (missingFrames == 0 && now0 - lastAligner >= pace163.wait(600))) {
+                                            lastAligner = now0; val began163 = android.os.SystemClock.elapsedRealtime()
                                             val frame = android.graphics.Bitmap.createBitmap(
                                                 IntArray(upright.size) { upright[it] or (0xff shl 24) }, uw, uh, android.graphics.Bitmap.Config.ARGB_8888)
                                             val found = try { io.github.karlagathon.signumpdf.scan.DocAlignerModel.detect(vc.applicationContext, frame) } finally { frame.recycle() }
+                                            pace163.took(android.os.SystemClock.elapsedRealtime() - began163)
                                             if (found != null && found.confidence >= .5f && io.github.karlagathon.signumpdf.scan.CropGeometry.valid(found.corners) &&
                                                 io.github.karlagathon.signumpdf.scan.CropDecision.area(found.corners) > .02f) {
                                                 alignerCorners = found.corners; alignerAt = now0; alignerRotation = rot
@@ -836,6 +846,7 @@ internal fun CameraScan(
                                                     )
                                                 }
                                             }
+                                            foundAt163 = if (sm == null || capturing) (if (capturing) foundAt163 else 0L) else if (foundAt163 == 0L) now else foundAt163
                                             searchingSince = if (sm == null) (if (searchingSince == 0L) now else searchingSince) else 0L
                                             darkSince = if (meanLight < 62.0) darkSince.takeIf { it != 0L } ?: now else 0L
                                             if (flashModeNow.value != 0) autoTorchSuppressed = false
@@ -944,16 +955,13 @@ internal fun CameraScan(
                         val cw: Float; val ch: Float
                         if (vw / vh > frameAspect) { ch = vh; cw = vh * frameAspect } else { cw = vw; ch = vw / frameAspect }
                         val ox = (vw - cw) / 2; val oy = (vh - ch) / 2
-                        // 1.6.3: until a card is found a thin dashed frame shows how large it may be; nothing else lies over the picture
-                        if (quad == null) guideQuad(kind, frameAspect)?.let { g ->
-                            val l = ox + g[0] * cw; val t = oy + g[1] * ch; val r = ox + g[2] * cw; val b = oy + g[5] * ch
-                            drawRoundRect(Color.White.copy(alpha = .8f), Offset(l, t), androidx.compose.ui.geometry.Size(r - l, b - t), androidx.compose.ui.geometry.CornerRadius((r - l) * 0.045f),
-                                style = Stroke(1.5.dp.toPx(), pathEffect = androidx.compose.ui.graphics.PathEffect.dashPathEffect(floatArrayOf(18f, 12f))))
-                        }
+                        if (kind.idDocument) return@Canvas
                         val q = quad ?: return@Canvas
                         val pts = (0 until 4).map { Offset(ox + q[it * 2] * cw, oy + q[it * 2 + 1] * ch) }
                         outline163(pts, confirmed)
                     }
+                    // a card or passport has its own guide: white, blue, green
+                    if (kind.idDocument) CardGuide163(kind, frameAspect, quad, step163)
                 }
                 val hint = when {
                     capturing -> R.string.cam_capturing
@@ -988,7 +996,16 @@ internal fun CameraScan(
                     hint == R.string.scan_card_closer -> stringResource(R.string.d158_closer)
                     else -> stringResource(hint)
                 }
-                Hint163(line, Modifier.align(Alignment.BottomCenter).padding(start = 16.dp, end = 16.dp, bottom = if (manual150 || cardBack && !capturing) 78.dp else 10.dp))
+if (kind.idDocument) Say163(step163, when {
+                        capturing -> stringResource(R.string.d158_still)
+                        hint == R.string.cam_tap || hint == R.string.cam_moving || hint == R.string.cam_bright || hint == R.string.cam_dark -> line
+                        step163 == Step163.TURN -> stringResource(R.string.scan_card_turn)
+                        step163 == Step163.CLOSER -> stringResource(R.string.d158_closer)
+                        step163 == Step163.PLACE -> stringResource(if (kind == ScanKind.PASSPORT) R.string.scan_passport_fit else R.string.d158_place)
+                        else -> stringResource(R.string.d158_still)
+                    }, hint == R.string.cam_bright || hint == R.string.cam_dark, hint == R.string.cam_tap && !capturing,
+                    Modifier.align(Alignment.TopCenter).padding(start = 14.dp, end = 14.dp, top = 12.dp))
+                else                 Hint163(line, Modifier.align(Alignment.BottomCenter).padding(start = 16.dp, end = 16.dp, bottom = 10.dp))
                 // 1.2.10 build 29: the big central "turn the card over" box covered the card; the instruction is now the
                 // compact status above the frame (with the flip icon), so the card and its corners stay visible
                 // 1.2.7: an ID card without a back side to scan
@@ -1074,6 +1091,9 @@ internal fun guideQuad(kind: ScanKind, frameAspect: Float): FloatArray? {
 /** Pictures taken per capture; the sharpest is kept (next update: shaking hands). */
 /** 1.2.10: one picture per capture, as in 1.2.4 (the 1.2.5 burst of 3 is off) */
 private const val BURST = 1
+
+/** the size of a picture in million dots, for the report */
+private fun size163(f: File): Int = runCatching { val o = android.graphics.BitmapFactory.Options().apply { inJustDecodeBounds = true }; android.graphics.BitmapFactory.decodeFile(f.path, o); (o.outWidth.toLong() * o.outHeight / 1_000_000).toInt() }.getOrDefault(0)
 
 /** Sharpness of a captured JPEG, measured on a ~800 px copy. */
 internal fun sharpnessOf(f: File): Double = runCatching {
