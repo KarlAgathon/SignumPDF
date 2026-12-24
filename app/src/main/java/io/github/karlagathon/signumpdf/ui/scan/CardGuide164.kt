@@ -63,6 +63,14 @@ internal object GuideMath164 {
         else -> Step164.STILL
     }
 
+    /**
+     * A nearer card has more dots for its small print. Under 40 % of the width it is not taken; up to 55 % the person is asked for a moment
+     * to come closer and gets the sharper picture, but is never kept waiting by it. [seen] = for how long the card has been in sight.
+     */
+    fun closer(width: Float, seen: Long): Boolean = width < CARD_LEAST163 || (width < GOOD && seen < ASK)
+    const val GOOD = .55f
+    const val ASK = 1_200L
+
     /** the corners so that the long side of the card is the first one, however the card lies: the drawing turns with it */
     fun along(p: List<Offset>): List<Offset> {
         val a = (p[1] - p[0]).getDistance() + (p[2] - p[3]).getDistance(); val b = (p[3] - p[0]).getDistance() + (p[2] - p[1]).getDistance()

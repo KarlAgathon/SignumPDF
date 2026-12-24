@@ -861,7 +861,7 @@ internal fun CameraScan(
                                             // blocking it (the picture is checked again, and the review offers a retake).
                                             steadySince = if (gate.ready && q != null) (if (steadySince == 0L) now else steadySince) else 0L
                                             val cardWidth = q?.let { (0..3).maxOf { i -> it[i * 2] } - (0..3).minOf { i -> it[i * 2] } } ?: 1f
-                                            val tooSmall = frameKind.idDocument && q != null && cardWidth < CARD_LEAST163
+                                            val tooSmall = frameKind.idDocument && q != null && GuideMath164.closer(cardWidth, if (foundAt163 == 0L) 0L else now - foundAt163)
                                             // beta.12 (owner screenshot 14.12.2026: an outline on the table, no card): an ID
                                             // card / passport outline must have the document's shape before it can be captured
                                             val wrongShape = (frameKind.idDocument || frameKind == ScanKind.DOCUMENT) && q != null && run {

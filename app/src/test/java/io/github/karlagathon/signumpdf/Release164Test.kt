@@ -20,6 +20,11 @@ class Release164Test {
         assertEquals("while the hand turns the card nothing else is asked", "TURN", m.step(false, true, false, false, false).name); assertEquals("TURN", m.step(true, true, true, false, false).name)
     }
 
+    /** nearer is sharper: asked for a moment, but nobody is kept waiting */
+    @Test fun closerIsAskedNotForced() {
+        val m = GuideMath164; assertTrue(m.closer(.35f, 9_000)); assertTrue(m.closer(.45f, 0)); assertTrue(m.closer(.5f, 900)); assertFalse(m.closer(.45f, 1_300)); assertFalse(m.closer(.56f, 0))
+    }
+
     /** the line lies on the card while the telephone moves, and does not tremble when the hand does */
     @Test fun theLineFollowsTheCard() {
         val f = Follow164(); assertNull(f.feed(null, 1_000)); assertArrayEquals(card(), f.feed(card(), 1_100), 0f)
