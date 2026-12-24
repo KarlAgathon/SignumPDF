@@ -247,6 +247,7 @@ class Update161Test {
 
     /** the page number while reading, the star, the magnifier that stands still, the row of a chosen part */
     @Test fun f_reading() {
+        ui { Prefs.lensWords159 = false }
         val id = open("Pages", (1..5).joinToString("\n") { p -> (1..60).joinToString("\n") { "Page $p line $it" } }); shot("750_number_$name"); whole("page_counter145"); assertTrue(words("page_counter145"), words("page_counter145").trim().startsWith("1 / "))
         for (land in ways()) { turn(land); tap(if (has("viewer_restore_controls")) "viewer_restore_controls" else "sr_menu_handle"); wait("one159"); Thread.sleep(500); shot("751_doc_${e(land)}"); reach("star"); val on = Prefs.favoriteDocs.size; tap("one159_star"); Thread.sleep(500); assertEquals(on + if (land) -1 else 1, Prefs.favoriteDocs.size); shot("752_star_${e(land)}")
             reach("notes"); shot("753_rest_${e(land)}"); tap("one159_close157"); gone("one159") }
@@ -262,7 +263,7 @@ class Update161Test {
         val had = io.github.karlagathon.signumpdf.data.MyData.fields(); val own = io.github.karlagathon.signumpdf.data.MyData.custom()
         try { ui { Prefs.hideTip("profile_smart_fill") }; for (land in ways()) { ui { Prefs.putProfile("", "", null); App.home() }; turn(land); ui { App.go(Screen.Profile) }; tap("profile_create"); wait("profile_save"); shot("760_new_${e(land)}"); whole("profile_photo161")
             rule.onNodeWithTag("profile_name", useUnmergedTree = true).performTextReplacement("Ana Anic"); rule.onNodeWithTag("profile_email", useUnmergedTree = true).performTextReplacement("ana@example.org"); keys(); Thread.sleep(900); shot("761_filled_${e(land)}"); runCatching { rule.onNodeWithTag("profile_save", useUnmergedTree = true).performScrollTo() }; tap("profile_save"); wait("profile_card161"); shot("762_saved_${e(land)}")
-            val hs = listOf("tile_signatures161", "tile_data161", "tile_certs161").map { box(it).height }; assertTrue("$hs", hs.max() - hs.min() < 2f); Thread.sleep(5000); tap("profile_edit161"); wait("profile_save"); back(); wait("profile_card161")
+            val hs = listOf("tile_signatures161", "tile_data161", "tile_certs161").map { box(it).height }; assertTrue("$hs", hs.max() - hs.min() < 2f); repeat(30) { rule.mainClock.advanceTimeBy(300); Thread.sleep(100) }; tap("profile_edit161"); wait("profile_save"); back(); wait("profile_card161")
             ui { App.go(Screen.MyData) }; wait("pd_save"); shot("763_data_${e(land)}"); whole("pd_save"); rule.onNodeWithTag("pd_city", useUnmergedTree = true).performScrollTo(); rule.onNodeWithTag("pd_city", useUnmergedTree = true).performTextReplacement(if (land) "Mostar" else "Zenica"); Thread.sleep(900); shot("764_data_typed_${e(land)}"); whole("pd_save"); tap("pd_save"); rule.waitUntil(8000) { io.github.karlagathon.signumpdf.data.MyData.fields()[io.github.karlagathon.signumpdf.data.PersonalField.CITY] == if (land) "Mostar" else "Zenica" } }
         } finally { ui { Prefs.putProfile("", "", null); runCatching { io.github.karlagathon.signumpdf.data.MyData.save(had, own) }; App.home() }; turn(false) }
     }
