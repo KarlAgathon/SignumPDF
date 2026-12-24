@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.github.karlagathon.signumpdf.Release160Test" tests="11" skipped="0" failures="0" errors="0" timestamp="2026-12-23T22:23:51" hostname="runnervmee2he" time="0.013">
+  <properties/>
+  <testcase name="aRowThatFitsUsesTheRoom" classname="io.github.karlagathon.signumpdf.Release160Test" time="0.001"/>
+  <testcase name="backLeadsToTheToolItCameFrom" classname="io.github.karlagathon.signumpdf.Release160Test" time="0.0"/>
+  <testcase name="everyKindBeginsWithItsOwnLook" classname="io.github.karlagathon.signumpdf.Release160Test" time="0.004"/>
+  <testcase name="onlyTheCarefulWayWaitsByItself" classname="io.github.karlagathon.signumpdf.Release160Test" time="0.001"/>
+  <testcase name="theExactPlace" classname="io.github.karlagathon.signumpdf.Release160Test" time="0.0"/>
+  <testcase name="nothingIsWrittenOver" classname="io.github.karlagathon.signumpdf.Release160Test" time="0.002"/>
+  <testcase name="aLongRowShowsHalfOfTheNextOne" classname="io.github.karlagathon.signumpdf.Release160Test" time="0.0"/>
+  <testcase name="version" classname="io.github.karlagathon.signumpdf.Release160Test" time="0.0"/>
+  <testcase name="pagesAsPicturesGetNumbers" classname="io.github.karlagathon.signumpdf.Release160Test" time="0.002"/>
+  <testcase name="whatHelpsLightsUp" classname="io.github.karlagathon.signumpdf.Release160Test" time="0.003"/>
+  <testcase name="theCardOfTheMagnifierNeverCoversTheFinger" classname="io.github.karlagathon.signumpdf.Release160Test" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

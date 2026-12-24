@@ -1,0 +1,9 @@
+BugHunt161Test > softEdgeKeptWhenItIsAJpeg FAILED
+BugHunt161Test > compressChangesASharedPictureOnEveryPage FAILED
+BugHunt161Test > softEdgeKeptPlain FAILED
+BugHunt161Test > compressKeepsAnInkOfItsOwn FAILED
+BugHunt161Test > colourTableWithSoftEdgeIsLiftedRight FAILED
+BugHunt161Test > compressKeepsTheColoursOfAColourTable FAILED
+473 tests completed, 6 failed
+> Task :app:testReleaseUnitTest FAILED
+BUILD FAILED in 40s
