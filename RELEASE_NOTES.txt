@@ -1,3 +1,17 @@
+SIGNUM PDF 1.6.2 • build 149
+
+- [FIXED] QR code: the screen can always be left. A code that was closed is no longer read again at once.
+- [FIXED] The magnifier also shows text, signatures and marks that were added, not only the page itself.
+- [FIXED] At the beginning of a page the magnifier no longer shows the hidden edge of the page before.
+- [CHANGED] Magnifier: a quick stroke moves the page, a slow finger reads. Near the edge the page goes faster. On a phone lying down the whole line stays in sight.
+- [FIXED] Signature on a scan: it lies in its frame and moves with the finger. Touch a place and it goes there; two fingers or the gold corner change the size. The page is larger while signing.
+- [CHANGED] Scan preview: a larger page, and Format shows the real paper with its margin.
+- [FIXED] A small dark corner of a scan is cleaned. The small pictures no longer go white after a change.
+- [CHANGED] Alignment: at most one fine short line each way. In a table the text sits level with the date of its row.
+- [CHANGED] The questions before leaving a scan or a document have one look: every answer with its own frame and picture.
+- [CHANGED] The star in the bar has the same size as the other icons.
+- [CHANGED] Diagnostics: the report first, on its own screen, with Send, Save and ZIP always at the top.
+
 SIGNUM PDF 1.6.1 • build 148
 
 - [CHANGED] One bar in one row: Undo, Text, Colour, Copy, Move and More open in the same row with an arrow back. Done is a round gold button that always stays in its place. Only one menu at a time.
