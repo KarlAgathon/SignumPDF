@@ -218,7 +218,7 @@ internal fun AfterPick160(key: String) {
             Box(Modifier.size(94.dp), contentAlignment = Alignment.Center) {
                 Canvas(Modifier.fillMaxSize()) { val w = 7.dp.toPx(); val o = Offset(w / 2, w / 2); val z = Size(size.width - w, size.height - w)
                     drawCircle(Color(0xFF0E0D0C), size.minDimension / 2 - w / 2); drawArc(Color(0xFF453B27), 0f, 360f, false, o, z, style = Stroke(w))
-                    val part = when (now) { 0 -> 0f; 2 -> .4f; 3 -> .6f; else -> 1f }
+                    val part = when (now) { 0 -> 0f; 1 -> .2f; 3 -> .6f; else -> 1f }
                     if (part > 0f) drawArc(Champagne.Soft, -90f, 360f * part, false, o, z, style = Stroke(w, cap = StrokeCap.Round))
                     for (k in 0 until 12) rotate(k * 30f) { drawLine(Color(0xFF80704E), Offset(size.width / 2, w + 5.dp.toPx()), Offset(size.width / 2, w + 9.dp.toPx()), 2.dp.toPx(), StrokeCap.Round) } }
                 if (now > 0) Text(stringResource(R.string.d160_sec, now), color = Color(0xFFF6E3B8), fontSize = (27f / androidx.compose.ui.platform.LocalDensity.current.fontScale).sp, fontWeight = FontWeight.ExtraBold, maxLines = 1)

@@ -81,8 +81,8 @@ internal class Shot160(val path: String, val back: Boolean, val kind: ScanKind, 
 internal fun afterKey160(kind: ScanKind): String = "K163_" + kind.name
 /** 1.6.3 (owner 24.12.2026): the camera goes on at once; everything is seen in the scan preview. Who wants to look chooses it in Settings */
 internal fun afterDefault160(@Suppress("UNUSED_PARAMETER") key: String): Int = 0
-/** none, 2, 3, 5 seconds, until touched */
-internal val AFTER160 = listOf(0, 2, 3, 5, -1)
+/** none, 1, 3, 5 seconds, until touched */
+internal val AFTER160 = listOf(0, 1, 3, 5, -1)
 
 /**
  * 1.6.0 (owner 23.12.2026: "too short, I want time to look, enlarge it, take it again"): the picture that was just taken stays for the
