@@ -5,6 +5,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -109,27 +110,13 @@ internal fun MkHeader(title: String, parent: String? = null, onBack: (() -> Unit
     }
 }
 
-/** one row of tiles; scrolls left/right; gold › at the edge and dots while there is more to see */
+/** 1.6.5 (owner 25.12.2026): the tiles stand in two rows (one on a phone lying down) and scroll up and down */
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
 internal fun MkRow(state: ScrollState = rememberScrollState(), content: @Composable RowScope.() -> Unit) {
-    Box(Modifier.fillMaxWidth()) {
-        Row(Modifier.fillMaxWidth().horizontalScroll(state).padding(horizontal = 8.dp), horizontalArrangement = Arrangement.spacedBy(4.dp),
-            verticalAlignment = Alignment.Top, content = content)
-        if (state.maxValue > 0 && state.value < state.maxValue) Box(Modifier.align(Alignment.CenterEnd).width(44.dp).height(68.dp)
-            .background(Brush.horizontalGradient(listOf(Color.Transparent, MkSurface))), contentAlignment = Alignment.CenterEnd) {
-            Icon(Icons.Outlined.ChevronRight, null, tint = MkGold, modifier = Modifier.padding(end = 4.dp).size(20.dp))
-        }
-    }
-    if (state.maxValue > 0) {
-        val pages = 2
-        val at = if (state.value >= state.maxValue - 4) 1 else 0
-        Row(Modifier.fillMaxWidth().padding(top = 6.dp), horizontalArrangement = Arrangement.Center) {
-            repeat(pages) { i ->
-                Box(Modifier.padding(horizontal = 2.dp).size(width = if (i == at) 14.dp else 5.dp, height = 5.dp).clip(CircleShape)
-                    .background(if (i == at) MkGold else Color(0xFF3A3A3E)))
-            }
-        }
-    }
+    val high = if (io.github.karlagathon.signumpdf.ui.components.rows165() == 1) 84.dp else 156.dp
+    androidx.compose.foundation.layout.FlowRow(Modifier.fillMaxWidth().heightIn(max = high).verticalScroll(state).padding(horizontal = 8.dp),
+        horizontalArrangement = Arrangement.spacedBy(4.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) { content() }
 }
 
 /**

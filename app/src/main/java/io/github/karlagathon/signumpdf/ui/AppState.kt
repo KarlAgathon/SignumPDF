@@ -143,13 +143,23 @@ object App {
 
     fun str(id: Int, vararg args: Any): String = (activity ?: appCtx).getString(id, *args)
 
-    fun toast(msg: String) { scope.launch { snack.currentSnackbarData?.dismiss(); snack.showSnackbar(msg) } }
+    /** 1.6.5 (owner 25.12.2026: "max 1 2 sekunde"): a message leaves after two seconds; errors stay the usual time */
+    private const val SHOWN_MS = 2000L
+
+    fun toast(msg: String) {
+        scope.launch {
+            snack.currentSnackbarData?.dismiss()
+            kotlinx.coroutines.withTimeoutOrNull(SHOWN_MS) { snack.showSnackbar(msg, duration = androidx.compose.material3.SnackbarDuration.Indefinite) }
+        }
+    }
+
+    private fun errorToast(msg: String) { scope.launch { snack.currentSnackbarData?.dismiss(); snack.showSnackbar(msg) } }
 
     /** 1.3.8: a message with one action, e.g. "Moved to trash · UNDO" */
     fun toastAction(msg: String, action: String, onAction: () -> Unit) {
         scope.launch {
             snack.currentSnackbarData?.dismiss()
-            val r = snack.showSnackbar(msg, actionLabel = action, duration = androidx.compose.material3.SnackbarDuration.Long)
+            val r = kotlinx.coroutines.withTimeoutOrNull(SHOWN_MS) { snack.showSnackbar(msg, actionLabel = action, duration = androidx.compose.material3.SnackbarDuration.Indefinite) }
             if (r == androidx.compose.material3.SnackbarResult.ActionPerformed) onAction()
         }
     }
@@ -167,7 +177,7 @@ object App {
             is java.io.IOException -> str(R.string.err_io)
             else -> str(fallback)
         }
-        toast(msg)
+        errorToast(msg)
     }
 
     fun launchBusy(text: String, block: suspend CoroutineScope.() -> Unit): Job =

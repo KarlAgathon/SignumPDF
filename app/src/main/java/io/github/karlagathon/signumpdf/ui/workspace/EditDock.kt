@@ -308,8 +308,9 @@ internal fun BoxScope.EditDock(st: WsState, actions: DocActions, listState: Lazy
 private fun RootTiles(st: WsState, actions: DocActions, listState: LazyListState, h: BarHooks, editable: Boolean,
                       go: (String) -> Unit, page: () -> Int) {
     val s = st.s
-    MkRow {
+    var open by remember { mutableStateOf(false) }
         val textOn = st.newTextStyle != null || st.textChain
+    val textTile: @Composable () -> Unit = {
         MkTile(Icons.Outlined.TextFields, stringResource(R.string.text), active = textOn, enabled = editable, tag = "dock_text") {
             // 1.4.0 (owner, VIKING CARE form): choosing Text again must never switch it off — a tap would then pick
             // the scanned page as an image. Text stays on until ✕ on the "Text · tap where you write" chip.
@@ -319,16 +320,28 @@ private fun RootTiles(st: WsState, actions: DocActions, listState: LazyListState
                 st.newTextStyle = NewTextStyle.remembered(DocumentFonts.DEFAULT_ID)
             }
         }
+    }
+    val insertTile: @Composable () -> Unit = {
         MkTile(Icons.Outlined.Add, stringResource(R.string.insert), tag = "dock_insert") { go("insert") }
+    }
+    val fillTile: @Composable () -> Unit = {
         if (Prefs.smartFill && editable) MkTile(Icons.Outlined.AutoFixHigh, stringResource(R.string.w160_fill), tag = "smart_fill_tool") {
             st.selected = null; st.textSel = null; st.smartTap = true
         }
+    }
+    val drawTile: @Composable () -> Unit = {
         MkTile(Icons.Outlined.Draw, stringResource(R.string.draw), active = st.tool == Tool.INK, tag = "dock_draw") { go("draw") }
+    }
+    val shapesTile: @Composable () -> Unit = {
         MkTile(Icons.Outlined.Category, stringResource(R.string.mk_shapes), active = st.tool in SHAPE_TOOLS, tag = "dock_shapes_root") { go("shapes") }
+    }
+    val eraserTile: @Composable () -> Unit = {
         MkTile(Icons.Outlined.AutoFixNormal, stringResource(R.string.eraser), active = st.tool == Tool.ERASER, tag = "dock_eraser_root") {
             st.tool = if (st.tool == Tool.ERASER) Tool.SELECT else Tool.ERASER
             if (st.tool == Tool.ERASER) App.helpTip("tool_eraser", App.str(R.string.eraser_hint))
         }
+    }
+    val pasteTile: @Composable () -> Unit = {
         OverlayClipboard.item?.let { clip ->
             MkTile(Icons.Outlined.ContentPaste, stringResource(R.string.paste), tag = "dock_paste") {
                 val p = page(); val g = s.geoms[p]
@@ -338,16 +351,33 @@ private fun RootTiles(st: WsState, actions: DocActions, listState: LazyListState
                 }
             }
         }
+    }
+    val objectTile: @Composable () -> Unit = {
         MkTile(Icons.Outlined.HighlightAlt, stringResource(R.string.w160_object), active = st.selectObjects, tag = "select_object_tool") {
             st.selectObjects = !st.selectObjects
         }
+    }
+    val cropTile: @Composable () -> Unit = {
         if (editable) MkTile(Icons.Outlined.Crop, stringResource(R.string.crop), tag = "dock_crop") {
             if (actions.redactionGate()) st.dialog = Dlg.PageCrop(page())
         }
+    }
+    val formsTile: @Composable () -> Unit = {
         MkTile(Icons.Outlined.FactCheck, stringResource(R.string.t_forms), tag = "dock_forms") { st.dialog = Dlg.Forms }
+    }
+    val searchTile: @Composable () -> Unit = {
         MkTile(Icons.Outlined.Search, stringResource(R.string.search), tag = "dock_search") { st.search156.start(s.lastPage) }
+    }
+    val readTile: @Composable () -> Unit = {
         MkTile(Icons.AutoMirrored.Outlined.MenuBook, stringResource(R.string.w160_smart), tag = "dock_read") { App.go(Screen.SmartRead(s.id)) }
-        MkTile(Icons.Outlined.MoreHoriz, stringResource(R.string.more), tag = "dock_more") { st.sheet = true }
+    }
+    val allTile: @Composable () -> Unit = {
+        MkTile(Icons.Outlined.MoreHoriz, stringResource(R.string.all_tools), tag = "dock_more") { st.sheet = true }
+    }
+    MkRow {
+        textTile(); insertTile(); drawTile(); shapesTile()
+        MkTile(Icons.Outlined.MoreHoriz, stringResource(R.string.more), active = open, tag = "dock_expand") { open = !open }
+        if (open) { fillTile(); eraserTile(); pasteTile(); objectTile(); cropTile(); formsTile(); searchTile(); readTile(); allTile() }
     }
 }
 

@@ -302,7 +302,7 @@ private fun RowScope.LongRow159(rowTag: String, list: List<BarItem157>, rowKey: 
         if (panel.isEmpty()) { SideEffect { bar.panel165 = null }; return }
         BoxWithConstraints(Modifier.fillMaxWidth().onGloballyPositioned { bar.panel165 = Rect(it.positionInWindow(), it.size.toSize()) }.panel165().testTag("${rowTag}_panel")) {
             val columns = (this.maxWidth.value / (76f * big)).toInt().coerceIn(3, 8)
-            Grid165(panel.size, columns, 72) { i, m -> val e = panel[i]; Entry157(e, itemTag(e.key), m, 1, true) }
+            Grid165(panel.size, columns, 72) { i, m -> val e = panel[i]; Entry157(e, itemTag(e.key), m, 1) }
         }
     }
     @Composable fun RowScope.entries(row: List<BarItem157>) = BoxWithConstraints(Modifier.weight(1f)) {
