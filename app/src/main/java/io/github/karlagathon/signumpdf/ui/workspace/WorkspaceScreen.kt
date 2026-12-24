@@ -378,14 +378,15 @@ fun WorkspaceScreen(scr: Screen.Workspace, st: WsState) {
 
     fun crossPage(o: io.github.karlagathon.signumpdf.pdf.Overlay): io.github.karlagathon.signumpdf.pdf.Overlay? {
         val g = s.geoms.getOrNull(o.page) ?: return null
-        if (o.cy in 0f..g.height) return null
+        val seen = st.frame162(o.page); if (o.cy in g.height * seen[1]..g.height * seen[3]) return null
         val (origin, scale) = st.pagePlacement[o.page] ?: return null
         val sx = origin.x + o.cx * scale; val sy = origin.y + o.cy * scale
         for (p in listOf(o.page + 1, o.page - 1)) {
             val g2 = s.geoms.getOrNull(p) ?: continue
             val (o2, sc2) = st.pagePlacement[p] ?: continue
             val x2 = (sx - o2.x) / sc2; val y2 = (sy - o2.y) / sc2
-            if (y2 in 0f..g2.height && x2 in -o.w..(g2.width + o.w)) {
+            val seen2 = st.frame162(p)
+            if (y2 in g2.height * seen2[1]..g2.height * seen2[3] && x2 in -o.w..(g2.width + o.w)) {
                 val moved = o.copy(page = p, cx = x2, cy = y2, w = o.w * scale / sc2, h = o.h * scale / sc2,
                     fontSize = if (o.kind == io.github.karlagathon.signumpdf.pdf.OverlayKind.TEXT) o.fontSize * scale / sc2 else o.fontSize)
                 return PageBounds.keepInside(moved, null, g2)
@@ -394,7 +395,7 @@ fun WorkspaceScreen(scr: Screen.Workspace, st: WsState) {
         return null
     }
     fun leavingPage(o: io.github.karlagathon.signumpdf.pdf.Overlay, g: io.github.karlagathon.signumpdf.pdf.PageGeom) =
-        (o.cy > g.height && o.page + 1 < s.geoms.size) || (o.cy < 0f && o.page > 0)
+        st.frame162(o.page).let { (o.cy > g.height * it[3] && o.page + 1 < s.geoms.size) || (o.cy < g.height * it[1] && o.page > 0) }
 
     fun autoZoomFor(page: Int, xPt: Float, yPt: Float, fontPt: Float) {
         val g = s.geoms.getOrNull(page) ?: return
@@ -1583,6 +1584,7 @@ fun WorkspaceScreen(scr: Screen.Workspace, st: WsState) {
                 if (fitWholePage && !landscape) minOf(widthLimit, heightLimit * (g.width / g.height.coerceAtLeast(1f))) else widthLimit
             // 1.5.7: with the white edges left out a page is wider than the screen; only its printed part is shown
             fun frame157(i: Int) = if (trimmed157) frame159(i) else io.github.karlagathon.signumpdf.ui.read.Trim157.WHOLE
+            st.frame162 = { frame157(it) }
             fun base157(i: Int, g: io.github.karlagathon.signumpdf.pdf.PageGeom) = if (trimmed157) frame157(i).let { boxW / (it[2] - it[0]).coerceAtLeast(.05f) } else baseWidth(g)
             fun pageWidth(i: Int, g: io.github.karlagathon.signumpdf.pdf.PageGeom) = base157(i, g) * st.zoom
             val pageW = if (trimmed157) boxW * st.zoom else (s.geoms.maxOfOrNull { baseWidth(it) } ?: widthLimit) * st.zoom
@@ -1746,7 +1748,7 @@ fun WorkspaceScreen(scr: Screen.Workspace, st: WsState) {
             st.touched159?.let { (page, spot) -> if (!st.lens159 && st.dialog == null) Touched159(spot.found, s.name.removeSuffix(".pdf"),
                 onMark = { st.touched159 = null; st.textSel = TextSel(page, spot.first, spot.last) }, onClose = { st.touched159 = null },
                 modifier = Modifier.align(Alignment.BottomCenter).padding(horizontal = 12.dp, vertical = 14.dp).fillMaxWidth()) }
-            if (st.lensOn160) Lens159(st, listState, docOrigin, { loadScan(it) }) { st.lens159 = false }
+            if (st.lensOn160) Lens159(st, listState, hScroll, docOrigin, { loadScan(it) }) { st.lens159 = false }
             NotePanel153(st, actions) { id ->
                 if (st.startEditing153()) {
                     fullScreen = false; st.selected = id

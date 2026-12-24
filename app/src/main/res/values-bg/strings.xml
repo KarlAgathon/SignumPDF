@@ -2731,4 +2731,26 @@
     <string name="w161_contact">Контакт</string>
     <string name="w161_vehicle">Автомобил</string>
     <string name="w161_x_of_y">%1$d от %2$d</string>
+    <string name="w162_report">Отчет</string>
+    <string name="w162_now">Сега</string>
+    <string name="w162_day">24 часа</string>
+    <string name="w162_week">7 дни</string>
+    <string name="w162_good">Всичко работи добре</string>
+    <string name="w162_bad">Имаше грешки</string>
+    <string name="w162_never">Нищо не се изпраща само. Ти избираш на кого.</string>
+    <string name="w162_device">Устройство</string>
+    <string name="w162_summary">Обобщение</string>
+    <string name="w162_memory">Памет</string>
+    <string name="w162_processor">Процесор</string>
+    <string name="w162_speed">Скорост</string>
+    <string name="w162_battery">Батерия</string>
+    <string name="w162_screens">Екрани</string>
+    <string name="w162_scanner">Скенер</string>
+    <string name="w162_documents">Документи</string>
+    <string name="w162_exits">Затваряния</string>
+    <string name="w162_notes">Бележки</string>
+    <string name="w162_formats">Формати</string>
+    <string name="w162_diagnostics">Диагностика</string>
+    <string name="w162_on">Включена · само на телефона</string>
+    <string name="w162_off">Изключена</string>
 </resources>

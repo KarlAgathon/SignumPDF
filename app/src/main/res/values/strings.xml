@@ -2732,4 +2732,26 @@
     <string name="w161_contact">Contact</string>
     <string name="w161_vehicle">Vehicle</string>
     <string name="w161_x_of_y">%1$d of %2$d</string>
+    <string name="w162_report">Report</string>
+    <string name="w162_now">Now</string>
+    <string name="w162_day">24 hours</string>
+    <string name="w162_week">7 days</string>
+    <string name="w162_good">Everything works well</string>
+    <string name="w162_bad">Something went wrong</string>
+    <string name="w162_never">Nothing is sent by itself. You choose who gets it.</string>
+    <string name="w162_device">Device</string>
+    <string name="w162_summary">Summary</string>
+    <string name="w162_memory">Memory</string>
+    <string name="w162_processor">Processor</string>
+    <string name="w162_speed">Speed</string>
+    <string name="w162_battery">Battery</string>
+    <string name="w162_screens">Screens</string>
+    <string name="w162_scanner">Scanner</string>
+    <string name="w162_documents">Documents</string>
+    <string name="w162_exits">Closed</string>
+    <string name="w162_notes">Notes</string>
+    <string name="w162_formats">Formats</string>
+    <string name="w162_diagnostics">Diagnostics</string>
+    <string name="w162_on">On · only on this phone</string>
+    <string name="w162_off">Off</string>
 </resources>

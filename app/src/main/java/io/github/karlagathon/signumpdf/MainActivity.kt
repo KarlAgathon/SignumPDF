@@ -260,6 +260,7 @@ fun AppRoot() {
             is Screen.ProfileSection -> Full157 { io.github.karlagathon.signumpdf.ui.settings.ProfileScreen(top.title) }
             Screen.Profile -> Full157 { io.github.karlagathon.signumpdf.ui.settings.ProfileScreen() }
             Screen.Saved -> io.github.karlagathon.signumpdf.ui.scan.SavedScreen160()
+            Screen.Report -> Full157 { io.github.karlagathon.signumpdf.diagnostics.ReportScreen162() }
             Screen.MyData -> Full157 { io.github.karlagathon.signumpdf.ui.settings.MyDataScreen() }
         }
         SnackbarHost(

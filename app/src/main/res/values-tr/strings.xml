@@ -2731,4 +2731,26 @@
     <string name="w161_contact">İletişim</string>
     <string name="w161_vehicle">Araç</string>
     <string name="w161_x_of_y">%1$d / %2$d</string>
+    <string name="w162_report">Rapor</string>
+    <string name="w162_now">Şimdi</string>
+    <string name="w162_day">24 saat</string>
+    <string name="w162_week">7 gün</string>
+    <string name="w162_good">Her şey yolunda</string>
+    <string name="w162_bad">Hatalar oldu</string>
+    <string name="w162_never">Hiçbir şey kendiliğinden gönderilmez. Kime gideceğini sen seçersin.</string>
+    <string name="w162_device">Cihaz</string>
+    <string name="w162_summary">Özet</string>
+    <string name="w162_memory">Bellek</string>
+    <string name="w162_processor">İşlemci</string>
+    <string name="w162_speed">Hız</string>
+    <string name="w162_battery">Pil</string>
+    <string name="w162_screens">Ekranlar</string>
+    <string name="w162_scanner">Tarayıcı</string>
+    <string name="w162_documents">Belgeler</string>
+    <string name="w162_exits">Kapanışlar</string>
+    <string name="w162_notes">Notlar</string>
+    <string name="w162_formats">Biçimler</string>
+    <string name="w162_diagnostics">Tanılama</string>
+    <string name="w162_on">Açık · yalnızca bu telefonda</string>
+    <string name="w162_off">Kapalı</string>
 </resources>

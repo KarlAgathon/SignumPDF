@@ -2734,4 +2734,26 @@
     <string name="w161_contact">Контакт</string>
     <string name="w161_vehicle">Возило</string>
     <string name="w161_x_of_y">%1$d од %2$d</string>
+    <string name="w162_report">Извештај</string>
+    <string name="w162_now">Сада</string>
+    <string name="w162_day">24 сата</string>
+    <string name="w162_week">7 дана</string>
+    <string name="w162_good">Све ради како треба</string>
+    <string name="w162_bad">Било је грешака</string>
+    <string name="w162_never">Ништа се не шаље само. Ти бираш коме.</string>
+    <string name="w162_device">Уређај</string>
+    <string name="w162_summary">Сажетак</string>
+    <string name="w162_memory">Меморија</string>
+    <string name="w162_processor">Процесор</string>
+    <string name="w162_speed">Брзина</string>
+    <string name="w162_battery">Батерија</string>
+    <string name="w162_screens">Екрани</string>
+    <string name="w162_scanner">Скенер</string>
+    <string name="w162_documents">Документи</string>
+    <string name="w162_exits">Затварања</string>
+    <string name="w162_notes">Напомене</string>
+    <string name="w162_formats">Формати</string>
+    <string name="w162_diagnostics">Дијагностика</string>
+    <string name="w162_on">Укључена · само на телефону</string>
+    <string name="w162_off">Искључена</string>
 </resources>

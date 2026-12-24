@@ -2743,4 +2743,26 @@
     <string name="w161_contact">الاتصال</string>
     <string name="w161_vehicle">المركبة</string>
     <string name="w161_x_of_y">%1$d من %2$d</string>
+    <string name="w162_report">التقرير</string>
+    <string name="w162_now">الآن</string>
+    <string name="w162_day">24 ساعة</string>
+    <string name="w162_week">7 أيام</string>
+    <string name="w162_good">كل شيء يعمل جيدًا</string>
+    <string name="w162_bad">حدثت أخطاء</string>
+    <string name="w162_never">لا يُرسل أي شيء تلقائيًا. أنت تختار المستلم.</string>
+    <string name="w162_device">الجهاز</string>
+    <string name="w162_summary">الملخص</string>
+    <string name="w162_memory">الذاكرة</string>
+    <string name="w162_processor">المعالج</string>
+    <string name="w162_speed">السرعة</string>
+    <string name="w162_battery">البطارية</string>
+    <string name="w162_screens">الشاشات</string>
+    <string name="w162_scanner">الماسح</string>
+    <string name="w162_documents">المستندات</string>
+    <string name="w162_exits">الإغلاق</string>
+    <string name="w162_notes">ملاحظات</string>
+    <string name="w162_formats">الصيغ</string>
+    <string name="w162_diagnostics">التشخيص</string>
+    <string name="w162_on">مفعّل · على هذا الهاتف فقط</string>
+    <string name="w162_off">متوقف</string>
 </resources>

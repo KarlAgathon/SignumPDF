@@ -2734,4 +2734,26 @@
     <string name="w161_contact">Contact</string>
     <string name="w161_vehicle">Vehicul</string>
     <string name="w161_x_of_y">%1$d din %2$d</string>
+    <string name="w162_report">Raport</string>
+    <string name="w162_now">Acum</string>
+    <string name="w162_day">24 de ore</string>
+    <string name="w162_week">7 zile</string>
+    <string name="w162_good">Totul funcționează bine</string>
+    <string name="w162_bad">Au fost erori</string>
+    <string name="w162_never">Nimic nu se trimite singur. Tu alegi cui.</string>
+    <string name="w162_device">Dispozitiv</string>
+    <string name="w162_summary">Rezumat</string>
+    <string name="w162_memory">Memorie</string>
+    <string name="w162_processor">Procesor</string>
+    <string name="w162_speed">Viteză</string>
+    <string name="w162_battery">Baterie</string>
+    <string name="w162_screens">Ecrane</string>
+    <string name="w162_scanner">Scaner</string>
+    <string name="w162_documents">Documente</string>
+    <string name="w162_exits">Închideri</string>
+    <string name="w162_notes">Observații</string>
+    <string name="w162_formats">Formate</string>
+    <string name="w162_diagnostics">Diagnostic</string>
+    <string name="w162_on">Activ · doar pe acest telefon</string>
+    <string name="w162_off">Oprit</string>
 </resources>

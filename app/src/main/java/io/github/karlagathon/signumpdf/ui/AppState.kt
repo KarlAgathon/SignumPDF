@@ -45,6 +45,8 @@ sealed interface Screen {
     data object MyData : Screen
     /** 1.6.0: a scan was saved: the document, its exact place, Send · Done · Open */
     data object Saved : Screen
+    /** 1.6.2: the diagnostic report on its own screen */
+    data object Report : Screen
 }
 
 data class Busy(val text: String, val fraction: Float? = null,

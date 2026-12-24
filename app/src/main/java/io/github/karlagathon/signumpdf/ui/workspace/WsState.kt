@@ -211,6 +211,9 @@ class WsState(val s: DocumentSession, initialMode: WsMode) {
     var dockPath by mutableStateOf(listOf<String>())
     var paletteSub by mutableStateOf<String?>(null)
     /** where each visible page is on screen: top-left in root pixels and pixels per PDF point */
+    /** 1.6.2: the part of a page that is shown (left, top, right, bottom as shares); with cut margins the hidden rest lies under the next page */
+    var lensPage162: Int? = null
+    var frame162: (Int) -> FloatArray = { io.github.karlagathon.signumpdf.ui.read.Trim157.WHOLE }
     val pagePlacement = mutableStateMapOf<Int, Pair<androidx.compose.ui.geometry.Offset, Float>>()
     var selAnchor = 0
     var selAnchorEnd = 0

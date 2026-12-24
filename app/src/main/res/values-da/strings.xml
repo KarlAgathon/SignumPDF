@@ -2731,4 +2731,26 @@
     <string name="w161_contact">Kontakt</string>
     <string name="w161_vehicle">Køretøj</string>
     <string name="w161_x_of_y">%1$d af %2$d</string>
+    <string name="w162_report">Rapport</string>
+    <string name="w162_now">Nu</string>
+    <string name="w162_day">24 timer</string>
+    <string name="w162_week">7 dage</string>
+    <string name="w162_good">Alt fungerer godt</string>
+    <string name="w162_bad">Der var fejl</string>
+    <string name="w162_never">Intet sendes af sig selv. Du vælger, hvem der får det.</string>
+    <string name="w162_device">Enhed</string>
+    <string name="w162_summary">Overblik</string>
+    <string name="w162_memory">Hukommelse</string>
+    <string name="w162_processor">Processor</string>
+    <string name="w162_speed">Hastighed</string>
+    <string name="w162_battery">Batteri</string>
+    <string name="w162_screens">Skærme</string>
+    <string name="w162_scanner">Scanner</string>
+    <string name="w162_documents">Dokumenter</string>
+    <string name="w162_exits">Lukninger</string>
+    <string name="w162_notes">Noter</string>
+    <string name="w162_formats">Formater</string>
+    <string name="w162_diagnostics">Diagnostik</string>
+    <string name="w162_on">Til · kun på telefonen</string>
+    <string name="w162_off">Fra</string>
 </resources>

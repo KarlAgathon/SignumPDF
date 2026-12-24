@@ -23,6 +23,7 @@ import androidx.compose.material.icons.outlined.ChevronRight
 import androidx.compose.material.icons.outlined.ExpandMore
 import androidx.compose.material.icons.outlined.Memory
 import androidx.compose.material.icons.outlined.Science
+import androidx.compose.material.icons.outlined.Tune
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -187,40 +188,14 @@ internal fun Diag2LevelCard() {
     }
 }
 
-/** the four detail groups of the master directive, folded */
+/** the four detail groups of the master directive and the recording level, as rows of one card (1.6.2) */
 @Composable
 internal fun Diag2Sections() {
-    val c = LocalSignum.current
-    var open by remember { mutableIntStateOf(-1) }
-    val groups: List<Triple<ImageVector, Int, Int>> = listOf(
-        Triple(Icons.Outlined.Memory, R.string.d145_g_models, R.string.d145_g_models_sub),
-        Triple(Icons.Outlined.CameraAlt, R.string.d145_g_camera, R.string.d145_g_camera_sub),
-        Triple(Icons.Outlined.Memory, R.string.d145_g_pdf, R.string.d145_g_pdf_sub),
-        Triple(Icons.Outlined.Science, R.string.d145_g_lab, R.string.d145_g_lab_sub),
-    )
-    groups.forEachIndexed { i, (icon, title, sub) ->
-        Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(c.surface)) {
-            Row(Modifier.fillMaxWidth().clickable(role = Role.Button) { open = if (open == i) -1 else i }.padding(12.dp)
-                .testTag("diag2_group_$i"), verticalAlignment = Alignment.CenterVertically) {
-                Box(Modifier.size(44.dp).clip(RoundedCornerShape(14.dp)).background(Color(0xFF3A3219)), contentAlignment = Alignment.Center) {
-                    Icon(icon, null, tint = GdL)
-                }
-                Column(Modifier.weight(1f).padding(start = 12.dp)) {
-                    Text(stringResource(title), color = c.text, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
-                    Text(stringResource(sub), color = c.text2, fontSize = 12.sp, maxLines = 2)
-                }
-                Icon(if (open == i) Icons.Outlined.ExpandMore else Icons.Outlined.ChevronRight, null, tint = c.text2)
-            }
-            if (open == i) Column(Modifier.padding(start = 14.dp, end = 14.dp, bottom = 14.dp)) {
-                when (i) {
-                    0 -> ModelsDetail()
-                    1 -> DeviceDetail()
-                    2 -> OpsDetail()
-                    else -> LabDetail()
-                }
-            }
-        }
-    }
+    Row162(Icons.Outlined.Memory, stringResource(R.string.d145_g_models), stringResource(R.string.d145_g_models_sub), "diag2_group_0") { ModelsDetail() }
+    Row162(Icons.Outlined.CameraAlt, stringResource(R.string.d145_g_camera), stringResource(R.string.d145_g_camera_sub), "diag2_group_1") { DeviceDetail() }
+    Row162(Icons.Outlined.Memory, stringResource(R.string.d145_g_pdf), stringResource(R.string.d145_g_pdf_sub), "diag2_group_2") { OpsDetail() }
+    Row162(Icons.Outlined.Science, stringResource(R.string.d145_g_lab), stringResource(R.string.d145_g_lab_sub), "diag2_group_3") { LabDetail() }
+    Row162(Icons.Outlined.Tune, stringResource(R.string.d145_level), Diag2.level.name, "diag2_group_4") { Diag2LevelCard() }
 }
 
 @Composable

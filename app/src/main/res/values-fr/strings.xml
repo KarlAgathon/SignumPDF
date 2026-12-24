@@ -2734,4 +2734,26 @@
     <string name="w161_contact">Contact</string>
     <string name="w161_vehicle">Véhicule</string>
     <string name="w161_x_of_y">%1$d sur %2$d</string>
+    <string name="w162_report">Rapport</string>
+    <string name="w162_now">Maintenant</string>
+    <string name="w162_day">24 heures</string>
+    <string name="w162_week">7 jours</string>
+    <string name="w162_good">Tout fonctionne bien</string>
+    <string name="w162_bad">Il y a eu des erreurs</string>
+    <string name="w162_never">Rien ne part tout seul. C’est toi qui choisis à qui.</string>
+    <string name="w162_device">Appareil</string>
+    <string name="w162_summary">Résumé</string>
+    <string name="w162_memory">Mémoire</string>
+    <string name="w162_processor">Processeur</string>
+    <string name="w162_speed">Vitesse</string>
+    <string name="w162_battery">Batterie</string>
+    <string name="w162_screens">Écrans</string>
+    <string name="w162_scanner">Scanner</string>
+    <string name="w162_documents">Documents</string>
+    <string name="w162_exits">Fermetures</string>
+    <string name="w162_notes">Remarques</string>
+    <string name="w162_formats">Formats</string>
+    <string name="w162_diagnostics">Diagnostic</string>
+    <string name="w162_on">Activé · seulement sur ce téléphone</string>
+    <string name="w162_off">Désactivé</string>
 </resources>

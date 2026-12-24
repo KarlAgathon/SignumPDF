@@ -2731,4 +2731,26 @@
     <string name="w161_contact">Kontakt</string>
     <string name="w161_vehicle">Fordon</string>
     <string name="w161_x_of_y">%1$d av %2$d</string>
+    <string name="w162_report">Rapport</string>
+    <string name="w162_now">Nu</string>
+    <string name="w162_day">24 timmar</string>
+    <string name="w162_week">7 dagar</string>
+    <string name="w162_good">Allt fungerar bra</string>
+    <string name="w162_bad">Det uppstod fel</string>
+    <string name="w162_never">Inget skickas av sig självt. Du väljer vem som får det.</string>
+    <string name="w162_device">Enhet</string>
+    <string name="w162_summary">Översikt</string>
+    <string name="w162_memory">Minne</string>
+    <string name="w162_processor">Processor</string>
+    <string name="w162_speed">Hastighet</string>
+    <string name="w162_battery">Batteri</string>
+    <string name="w162_screens">Skärmar</string>
+    <string name="w162_scanner">Skanner</string>
+    <string name="w162_documents">Dokument</string>
+    <string name="w162_exits">Stängningar</string>
+    <string name="w162_notes">Anmärkningar</string>
+    <string name="w162_formats">Format</string>
+    <string name="w162_diagnostics">Diagnostik</string>
+    <string name="w162_on">På · bara i telefonen</string>
+    <string name="w162_off">Av</string>
 </resources>

@@ -2731,4 +2731,26 @@
     <string name="w161_contact">Yhteystiedot</string>
     <string name="w161_vehicle">Ajoneuvo</string>
     <string name="w161_x_of_y">%1$d / %2$d</string>
+    <string name="w162_report">Raportti</string>
+    <string name="w162_now">Nyt</string>
+    <string name="w162_day">24 tuntia</string>
+    <string name="w162_week">7 päivää</string>
+    <string name="w162_good">Kaikki toimii hyvin</string>
+    <string name="w162_bad">Virheitä esiintyi</string>
+    <string name="w162_never">Mitään ei lähetetä itsestään. Sinä valitset, kenelle.</string>
+    <string name="w162_device">Laite</string>
+    <string name="w162_summary">Yhteenveto</string>
+    <string name="w162_memory">Muisti</string>
+    <string name="w162_processor">Suoritin</string>
+    <string name="w162_speed">Nopeus</string>
+    <string name="w162_battery">Akku</string>
+    <string name="w162_screens">Näkymät</string>
+    <string name="w162_scanner">Skanneri</string>
+    <string name="w162_documents">Asiakirjat</string>
+    <string name="w162_exits">Sulkemiset</string>
+    <string name="w162_notes">Huomautukset</string>
+    <string name="w162_formats">Muodot</string>
+    <string name="w162_diagnostics">Diagnostiikka</string>
+    <string name="w162_on">Päällä · vain tässä puhelimessa</string>
+    <string name="w162_off">Pois päältä</string>
 </resources>
