@@ -171,6 +171,27 @@ class Update163Test {
             shot("905_${if (sure) "sure" else "looking"}_${e(land)}") }
         turn(false)
     }
+    /** a letter with the same heading on every page: the same page is known again although the hand moved, another page is another page; and a slanted page is set level */
+    @Test fun e_samePage() {
+        io.github.karlagathon.signumpdf.scan.OpenCvScanner.initialize()
+        val r = java.util.Random(5); val word = listOf("Vertrag", "Leistung", "Arbeitszeit", "Zuschlag", "Kunde", "Betrag", "Monat", "gilt", "der", "und", "nach", "wird", "Frist", "Einsatz", "Regelung", "bis")
+        fun sheet(n: Int): Bitmap { val b = Bitmap.createBitmap(1240, 1754, Bitmap.Config.ARGB_8888); val c = android.graphics.Canvas(b); c.drawColor(android.graphics.Color.WHITE); val p = android.graphics.Paint(1).apply { textSize = 58f; isFakeBoldText = true }; c.drawText("NORDLICHT.PFLEGE", 620f, 170f, p); p.textSize = 27f; p.isFakeBoldText = false
+            for (k in 0 until 34 - n * 3) { val s = StringBuilder(); while (s.length < 62) s.append(word[r.nextInt(word.size)]).append(' '); c.drawText(s.toString(), 120f, 280f + k * (40f + n), p) }; return b }
+        fun view(b: Bitmap, dx: Float, dy: Float, turn: Float, size: Float, light: Int): IntArray { val o = Bitmap.createBitmap(720, 960, Bitmap.Config.ARGB_8888); val c = android.graphics.Canvas(o); c.drawColor(0xFF3A2C22.toInt()); val m = android.graphics.Matrix(); val k = 600f * size / b.width
+            m.postTranslate(-b.width / 2f, -b.height / 2f); m.postScale(k, k); m.postRotate(turn); m.postTranslate(360f + dx, 480f + dy); c.drawBitmap(b, m, android.graphics.Paint(android.graphics.Paint.FILTER_BITMAP_FLAG)); val px = IntArray(720 * 960).also { o.getPixels(it, 0, 720, 0, 0, 720, 960) }
+            return IntArray(px.size) { ((android.graphics.Color.green(px[it]) * light / 255) + r.nextInt(7) - 3).coerceIn(0, 255) } }
+        val s = io.github.karlagathon.signumpdf.scan.SameView163; val pages = (0..3).map { sheet(it) }; val first = pages.map { view(it, 0f, 0f, 0f, 1f, 165) }
+        for (k in 0..3) { val t0 = android.os.SystemClock.elapsedRealtime(); val same = s.fields(first[k], view(pages[k], 28f, -22f, 2f, 1.03f, 180), 720, 960); val ms = android.os.SystemClock.elapsedRealtime() - t0; val other = (0..3).filter { it != k }.maxOf { s.fields(first[k], view(pages[it], 10f, 8f, 1f, 1f, 165), 720, 960) }
+            println("S154 same page $same other $other in $ms ms"); assertTrue("same page: $same", same >= s.FIELDS); assertTrue("other page: $other", other < s.FIELDS) }
+        // slanted: on a table, the crop goes along another edge than the lines
+        val photo = Bitmap.createBitmap(1700, 2300, Bitmap.Config.ARGB_8888); android.graphics.Canvas(photo).apply { drawColor(0xFF3A2C22.toInt()); val m = android.graphics.Matrix(); m.setPolyToPoly(floatArrayOf(0f, 0f, 1240f, 0f, 1240f, 1754f, 0f, 1754f), 0, floatArrayOf(230f, 240f, 1450f, 300f, 1470f, 2060f, 220f, 2030f), 0, 4); drawBitmap(pages[0], m, android.graphics.Paint(android.graphics.Paint.FILTER_BITMAP_FLAG)) }
+        val f = ScanSession.newFile(ctx, "slanted"); f.outputStream().use { photo.compress(Bitmap.CompressFormat.JPEG, 93, it) }
+        fun q(vararg v: Float) = FloatArray(8) { v[it] / if (it % 2 == 0) 1700f else 2300f }
+        val straight = q(230f, 240f, 1450f, 300f, 1470f, 2060f, 220f, 2030f); val bad = q(230f, 300f, 1450f, 240f, 1470f, 2060f, 220f, 2030f)
+        val good = io.github.karlagathon.signumpdf.ui.scan.levelText163(f, bad); assertTrue("${good.toList()}", good[1] < bad[1] - .008f && good[3] > bad[3] + .008f); val left = io.github.karlagathon.signumpdf.ui.scan.levelText163(f, straight); assertTrue("a level page is left alone: ${left.toList()}", left.contentEquals(straight))
+        for ((n, c) in listOf("before" to bad, "after" to good)) io.github.karlagathon.signumpdf.scan.Perspective.warp(photo, c).let { b -> File(ctx.filesDir, "screens").apply { mkdirs() }.resolve("930_level_$n.png").outputStream().use { o -> Bitmap.createScaledBitmap(b, 600, b.height * 600 / b.width, true).compress(Bitmap.CompressFormat.PNG, 100, o) } }
+        f.delete()
+    }
     /** every step of the guide with the sentence of the camera, upright and lying down */
     @Test fun d_guide() {
         val l = App.activity!!.resources.configuration.locales[0].language

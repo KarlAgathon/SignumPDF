@@ -4,6 +4,8 @@ SIGNUM PDF 1.6.3 • build 150
 - [NEW] ID card and passport: a guide that everybody understands at once. White: put the card here. Blue: the frame fills while you come closer, and a see-through card shows how. Green: the picture is taken. No focusing step and no waiting picture between the two sides.
 - [CHANGED] ID card has one way only, without Careful and Fast. Whoever wants to look at each side chooses it in Settings, Scanning: Off, 1, 3 or 5 seconds, or until touched. Off is the default.
 - [FIXED] A card may be further away: it is taken from 40 % of the width of the picture on (55 % before), so "move closer" no longer holds it up.
+- [FIXED] Papers with other sheets below or a corner turned over are taken as soon as the phone is held still, instead of waiting for the outline to rest.
+- [FIXED] A slanted page is set level by its printed lines, above and below; only when it is clearly better and nothing written is cut.
 - [FIXED] Strong light from outside: the camera takes light away by itself instead of only waiting, and a blurred paper or card is focused again.
 - [FIXED] Papers are taken sooner on slower phones: no needless second picture, and the heavy corner finder no longer holds up the camera.
 - [CHANGED] The exact cut along the edge of the card is used for every card.

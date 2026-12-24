@@ -68,4 +68,32 @@ class Release163Test {
         val z = io.github.karlagathon.signumpdf.ui.scan.zoomRoom163(.35f, .22f, .65f, .38f); assertTrue("$z", z in 1.5f..1.7f); assertTrue(.5f + (.22f - .5f) * z >= .04f)
         assertTrue("in the middle there is room", io.github.karlagathon.signumpdf.ui.scan.zoomRoom163(.35f, .42f, .65f, .58f) >= 2f)
     }
+
+    /** two sheets over each other: the outline jumps, the telephone rests. The same page is never taken twice by this */
+    @Test fun theTelephoneRestsNotTheOutline() {
+        var asked = 0; val p = io.github.karlagathon.signumpdf.scan.Patient163 { a, b, _, _ -> asked++; a[0] == b[0] }; var n = 1_000L
+        fun page(k: Int) = IntArray(48) { k }
+        fun rest(k: Int, ms: Long, found: Boolean = true): Boolean { val end = n + ms; while (n < end) { p.feed(page(k), 8, false, found, n); n += 90 }; return p.ready }
+        fun move(k: Int) { p.feed(page(k), 8, true, false, n); n += 90 }
+        assertFalse(rest(1, 900)); assertTrue(rest(1, 700)); assertEquals("the first page needs no comparison", 0, asked); p.captured(); assertFalse(p.ready)
+        assertFalse("nothing moved", rest(1, 5_000)); assertEquals(0, asked); move(1); assertFalse("the same page", rest(1, 5_000)); assertTrue("not asked all the time: $asked", asked in 3..7)
+        move(2); assertTrue("another page", rest(2, 1_700)); move(2); assertFalse("moving again", p.ready); assertTrue(rest(2, 1_700)); p.captured(); move(3); assertFalse("no paper", rest(3, 4_000, false)); assertTrue(rest(3, 9_000).let { p.reset(); rest(3, 1_700) })
+    }
+
+    private fun slanted(top: Float, bottom: Float): IntArray { val w = 900; val h = 1270; val r = java.util.Random(3); val px = IntArray(w * h) { -1 }
+        for (l in 0 until 34) { var x = 90; val y0 = 120 + l * 31; while (x < 800) { val n = 14 + r.nextInt(70); for (c in 0 until n / 9) { val gx = x + c * 9
+            val t = (y0 / h.toFloat()).let { top + (bottom - top) * it }; val y = y0 + ((gx - w / 2) * kotlin.math.tan(Math.toRadians(t.toDouble()))).toInt()
+            for (yy in 0 until 11) for (xx in 0 until 6) if ((xx + yy * 3 + c) % 4 != 0) { val i = (y + yy) * w + gx + xx; if (i in px.indices) px[i] = 0xFF202020.toInt() } }; x += n + 12 } }
+        return px }
+
+    /** the lines say how slanted a page is, above and below; a level page is left alone, and a page without text as well */
+    @Test fun theLinesLevelThePage() {
+        val t = io.github.karlagathon.signumpdf.scan.TextLevel163; fun of(a: Float, b: Float) = t.level(t.ink(slanted(a, b), 900, 1270), 900, 1270)
+        val l = of(5f, 1.5f)!!; assertEquals(5f, l.top, .9f); assertEquals(1.5f, l.bottom, .9f); assertNull(t.corners(of(0f, 0f)!!, 900, 1270)); assertNull(t.level(t.ink(IntArray(900 * 1270) { -1 }, 900, 1270), 900, 1270))
+        val c = t.corners(l, 900, 1270)!!; assertTrue("${c.toList()}", c[1] < 0f && c[3] > 0f && c[5] > 1f && c[7] < 1f)
+        // the corners in the photo go through the perspective of the crop
+        val q = floatArrayOf(.1f, .1f, .9f, .15f, .95f, .9f, .05f, .85f); for ((k, uv) in listOf(0f to 0f, 1f to 0f, 1f to 1f, 0f to 1f).withIndex()) { val (x, y) = t.inPhoto(q, uv.first, uv.second, 3000f, 4000f); assertEquals(q[k * 2], x, .001f); assertEquals(q[k * 2 + 1], y, .001f) }
+        val n = t.crop(q, l, 900, 1270, 3000, 4000)!!; assertTrue(n.all { it in 0f..1f }); assertTrue(n[1] < q[1] && n[3] > q[3])
+        assertTrue(t.better(l, of(.3f, 0f), 1000, 990)); assertFalse("something was cut off", t.better(l, of(.3f, 0f), 1000, 900)); assertFalse("not better", t.better(l, of(4f, 1f), 1000, 1000)); assertFalse(t.better(l, null, 1000, 1000))
+    }
 }

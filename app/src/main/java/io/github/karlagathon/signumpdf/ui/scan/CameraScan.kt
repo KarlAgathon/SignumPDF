@@ -289,6 +289,7 @@ internal fun CameraScan(
     var readyAt by remember { mutableStateOf(0L) }
     // 1.6.3 (a tester's slower phone took much longer for a paper): when the outline was first seen, and what this phone can do
     var foundAt163 by remember { mutableStateOf(0L) }
+    val patient163 = remember { io.github.karlagathon.signumpdf.scan.Patient163(io.github.karlagathon.signumpdf.scan.SameView163::same) }
     val light163 = remember { io.github.karlagathon.signumpdf.scan.Light163() }
     val pace163 = remember { io.github.karlagathon.signumpdf.scan.Pace163() }
     // 1.6.3 (owner 24.12.2026: "our old system: four points, then green, and it takes the picture"): the careful way, the guide and
@@ -297,7 +298,7 @@ internal fun CameraScan(
     var turned158 by remember { mutableStateOf(false) }
     val hold160Now = rememberUpdatedState(hold160)
     // the same side is taken once more: it must not count as "already scanned"
-    LaunchedEffect(again160) { if (again160 > 0) { pageTurn.forget(); if (!cardBack) frontScene = null; rearGate.reset(); rearState = rearGate.state; backLooksDifferent = false } }
+    LaunchedEffect(again160) { if (again160 > 0) { pageTurn.forget(); patient163.reset(); if (!cardBack) frontScene = null; rearGate.reset(); rearState = rearGate.state; backLooksDifferent = false } }
     DisposableEffect(owner) {
         val observer = androidx.lifecycle.LifecycleEventObserver { _, event ->
             if (event == androidx.lifecycle.Lifecycle.Event.ON_STOP) {
@@ -444,7 +445,7 @@ internal fun CameraScan(
                     took = true
                     // how long it was from the outline to the picture, and from the picture to the page (only two numbers)
                     if (!byHand && found163 != 0L) Diagnostics.mark("TAKEN found_${asked163 - found163} page_${android.os.SystemClock.elapsedRealtime() - asked163} mp_${size163(best)}")
-                    foundAt163 = 0L
+                    foundAt163 = 0L; patient163.captured()
                     clearAutoPause()
                     capturedFlash = android.os.SystemClock.elapsedRealtime()
                     captureFeedback(ctx)
@@ -624,7 +625,7 @@ internal fun CameraScan(
                                             if (movingNow && now0 - movingSince > 1000) movingNow = false
                                         }
                                         if (movingNow) {
-                                            pick159.reset()
+                                            pick159.reset(); patient163.feed(gray, uw, true, false, now0)
                                             if (!cameraMovingSeen) { cameraMovingSeen = true; Diagnostics.scanEvent(Diagnostics.ScanEvent.CAMERA_MOVING_HOLD) }
                                             ContextCompat.getMainExecutor(vc).execute {
                                                 if (!attached.get()) return@execute
@@ -753,6 +754,7 @@ internal fun CameraScan(
                                             }.getOrDefault(LiveHints152.Result())
                                             ContextCompat.getMainExecutor(vc).execute { if (attached.get() && frameKind == kindNow.value) live152 = seen }
                                         }
+                                        if (frameKind == ScanKind.DOCUMENT && autoNow.value) patient163.feed(gray, uw, false, detection.corners != null, now0)
                                         val meanLight = detection.meanLuminance ?: gray.indices.step(97)
                                             .map { gray[it] }.average()
                                         val now = android.os.SystemClock.elapsedRealtime()
@@ -834,11 +836,13 @@ internal fun CameraScan(
                                             val relaxed = softOnly && steadySince != 0L && now - steadySince >= 450L
                                             val stable = !adjustingZoom && !tooSmall && !wrongShape && now - autoTorchStarted >= 450L && gate.ready &&
                                                 ((detection.goodQuality && !detection.ambiguous) || relaxed)
+                                            // the outline jumps between two sheets, but the telephone rests: that is enough
+                                            val still163 = !stable && frameKind == ScanKind.DOCUMENT && q != null && !wrongShape && !capturing && autoNow.value && detection.quality != OpenCvScanner.Quality.DARK && patient163.ready
                                             latestScene = scene
                                             quality = detection.quality
                                             frameAspect = uw.toFloat() / uh; quad = sm; steady = st
-                                            trustedOutline = if (stable && sm != null)
-                                                CaptureOutline(sm.copyOf(), frameAspect, frameKind, now) else null
+                                            trustedOutline = if (stable && sm != null) CaptureOutline(sm.copyOf(), frameAspect, frameKind, now)
+                                                else if (still163 && q != null) CaptureOutline(q.copyOf(), frameAspect, frameKind, now) else null
                                             if (sm != null && pv.width > 0 && pv.height > 0) {
                                                 val imageWidth = minOf(pv.width.toFloat(), pv.height * frameAspect)
                                                 val imageHeight = imageWidth / frameAspect
@@ -897,7 +901,7 @@ internal fun CameraScan(
                                                 if (q == null || (sm != null && st < .05f)) turned158 = true
                                                 st2 == io.github.karlagathon.signumpdf.scan.RearSideGate.State.READY &&
                                                     io.github.karlagathon.signumpdf.scan.CarefulCard158.backMayCome(now - frontDone158, turned158)
-                                            } else if (continuousNow.value || idDoc) pageTurn.canCapture(scene, stable, stationaryChanges = !idDoc, corners = q) else stable
+                                            } else if (continuousNow.value || idDoc) pageTurn.canCapture(scene, stable, stationaryChanges = !idDoc, corners = q) || still163 else stable || still163
                                             nextPageInView = pageTurn.nextPageInView
                                             duplicatePage = pageTurn.duplicateOf
                                             if (autoPaused && !capturing && rejectedTurn.waiting && rejectedTurn.canCapture(scene, stable)) {
@@ -931,6 +935,7 @@ internal fun CameraScan(
                                             if (armed) {
                                                 cooldown = now + 800
                                                 readyAt = android.os.SystemClock.elapsedRealtime()
+                                                if (still163) Diagnostics.mark("TAKEN_THOUGH_OUTLINE_JUMPS")
                                                 shootNow.value()
                                             }
                                         }

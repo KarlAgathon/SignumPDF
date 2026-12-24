@@ -210,6 +210,25 @@ private fun withPaperMargin(file: File, crop: FloatArray): FloatArray = runCatch
     } finally { small.recycle() }
 }.getOrDefault(crop)
 
+/** 1.6.3: the crop is turned to the printed lines when they are slanted (a corner turned over, a sheet below): only when it is really better, see [TextLevel163] */
+internal fun levelText163(file: File, crop: FloatArray): FloatArray = runCatching {
+    if (crop.contentEquals(Perspective.FULL)) return crop
+    val t = io.github.karlagathon.signumpdf.scan.TextLevel163
+    val small = PdfTools.loadBitmapOriented(file.path, 1800) ?: return crop
+    try {
+        fun page(q: FloatArray): Triple<IntArray, Int, Int> {
+            val flat = Perspective.warp(small, q); val h = (flat.height * 900f / flat.width).roundToInt().coerceIn(200, 2400); val even = Bitmap.createScaledBitmap(flat, 900, h, true)
+            try { return Triple(IntArray(900 * h).also { even.getPixels(it, 0, 900, 0, 0, 900, h) }, 900, h) } finally { if (even !== flat && even !== small) even.recycle(); if (flat !== small) flat.recycle() }
+        }
+        val (px, w, h) = page(crop); val ink = t.ink(px, w, h); val before = t.level(ink, w, h) ?: return crop
+        val next = t.crop(crop, before, w, h, small.width, small.height)?.takeIf { CropGeometry.valid(it) } ?: return crop
+        val (px2, w2, h2) = page(next); val ink2 = t.ink(px2, w2, h2)
+        // the page keeps its size apart from the turn, so the letters can be compared by their number of dots
+        val same = ink2.sumOf { it.toInt() }.toFloat() * h / h2
+        if (t.better(before, t.level(ink2, w2, h2), ink.sumOf { it.toInt() }, same.toInt())) { Diagnostics.mark("CROP_LEVELLED"); next } else { Diagnostics.mark("CROP_LEVEL_NOT_BETTER"); crop }
+    } finally { small.recycle() }
+}.getOrDefault(crop)
+
 /**
  * 15.12.2026 (owner, 2nd report: "Auto-detect edges finds it, the automatic crop does not"): when the photo's own
  * detection (the same one as the Auto-detect edges button) found a larger outline around the live one, the live
@@ -328,7 +347,7 @@ private fun finishInBackground(source: File, kind: ScanKind, live: FloatArray, l
     val detected = sameAsAutoDetect(source, kind, photo.corners, guarded, doubtful)
     val crop0 = detected ?: guarded
     // 15.12.2026 (owner: "pomjeri par milimetara na svim uglovima, previše odsiječe"): a few millimetres of margin
-    val crop = withPaperMargin(source, crop0)
+    val crop = withPaperMargin(source, crop0).let { if (kind == ScanKind.DOCUMENT) levelText163(source, it) else it }
     val uncertain = detected == null && doubtful
     val bwStart = startFilter == ScanFilter.DOCUMENT_BW || startFilter == ScanFilter.DOCUMENT_BW_EXPLICIT ||
         startFilter == ScanFilter.DOCUMENT_CLEAN || startFilter == ScanFilter.BW
@@ -1303,7 +1322,7 @@ fun ScanScreen() {
                                 // 1.4.3: when in doubt, the Auto-detect edges outline (if it cuts no print)
                                 val same = sameAsAutoDetect(jpeg, kind, detection.corners, guarded, cut || cropChoice.uncertain)
                                 if (same != null) autoDetected = true
-                                withPaperMargin(jpeg, same ?: guarded)
+                                levelText163(jpeg, withPaperMargin(jpeg, same ?: guarded))
                             }
                             else edges
                         } ?: Perspective.FULL.copyOf()
