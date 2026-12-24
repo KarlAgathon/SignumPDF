@@ -43,9 +43,28 @@ class Release163Test {
         assertTrue("it grows: $far $near $still", far < near && near < still && still < 1f); assertEquals(1f, m.part(.5f, m.step(true, false, false, true)), 0f); assertEquals(0f, m.part(0f, m.step(false, false, false, false)), 0f)
     }
 
-    /** lying down the frame leaves room for the sentence above and the button below */
-    @Test fun theFrameCoversNoWords() {
-        val m = io.github.karlagathon.signumpdf.ui.scan.GuideMath163
-        val low = m.frame(1500f, 900f, 1.585f, 180f, 190f); assertTrue("$low", low.top >= 180f && low.bottom <= 710f); val tall = m.frame(1080f, 1440f, 1.585f, 0f, 0f); assertEquals(720f, tall.center.y, .5f); assertEquals(1080f * .86f, tall.width, .5f)
+    /** the frame, the drawing, the sentence and the button never lie over each other, on a phone upright and lying down and on a tablet */
+    @Test fun theDrawingCoversNothing() {
+        for ((w, h) in listOf(1080f to 1440f, 1500f to 900f, 1200f to 1500f, 1700f to 1000f)) for (bottom in listOf(36f, 200f)) for (ratio in listOf(1.585f, 1.42f)) {
+            val (f, d) = io.github.karlagathon.signumpdf.ui.scan.GuideMath163.places(w, h, ratio, 200f, bottom, 45f); val s = "$w x $h, $bottom: $f $d"
+            for (r in listOf(f, d)) assertTrue(s, r.left >= 0f && r.right <= w && r.top >= 199f && r.bottom <= h - bottom + 1f && r.width > w * .2f && r.height > h * .12f)
+            assertFalse(s, f.overlaps(d)); assertEquals(s, ratio, f.width / f.height, .01f)
+        }
+    }
+
+    /** strong light from outside: less light step by step, back again when it is dim, and a blurred card is focused again */
+    @Test fun theCameraHelpsItself() {
+        val l = io.github.karlagathon.signumpdf.scan.Light163(); var n = 10_000L
+        fun run(mean: Double?, ms: Long): Int { val end = n + ms; while (n < end) { l.light(mean, n); n += 60 }; return l.less }
+        assertEquals("an ordinary page", 0, run(180.0, 5_000)); assertEquals(-2, run(245.0, 700)); assertEquals(-4, run(245.0, 900)); assertEquals("never more", -4, run(250.0, 5_000))
+        assertEquals("it stays while it is good", -4, run(170.0, 5_000)); assertEquals("nothing found: nothing changes", -4, run(null, 3_000)); assertEquals(0, run(90.0, 3_000))
+        val f = io.github.karlagathon.signumpdf.scan.Light163(); assertFalse(f.focus(true, true, 10_000)); assertTrue(f.focus(true, true, 10_400)); assertFalse("not all the time", f.focus(true, true, 11_000)); assertTrue(f.focus(true, true, 12_300)); assertFalse(f.focus(false, true, 20_000)); assertFalse(f.focus(true, false, 20_500))
+        val i = io.github.karlagathon.signumpdf.scan.Light163; assertEquals(-4, i.index(-4, 1f / 3, -12)); assertEquals(-8, i.index(-4, 1f / 6, -24)); assertEquals("a camera that can do less", -2, i.index(-4, 1f / 3, -2)); assertEquals(0, i.index(-2, 0f, -5)); assertEquals(0, i.index(0, .5f, -4))
+    }
+
+    /** a card that lies high in the picture stays in it when the camera enlarges */
+    @Test fun theZoomKeepsTheCard() {
+        val z = io.github.karlagathon.signumpdf.ui.scan.zoomRoom163(.35f, .22f, .65f, .38f); assertTrue("$z", z in 1.5f..1.7f); assertTrue(.5f + (.22f - .5f) * z >= .04f)
+        assertTrue("in the middle there is room", io.github.karlagathon.signumpdf.ui.scan.zoomRoom163(.35f, .42f, .65f, .58f) >= 2f)
     }
 }

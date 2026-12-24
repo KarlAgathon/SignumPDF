@@ -3,6 +3,7 @@ SIGNUM PDF 1.6.3 • build 150
 - [CHANGED] Camera: a thin white outline with four blue points while it looks, green when the paper or card is found, and the picture is taken at once.
 - [NEW] ID card and passport: a guide that everybody understands at once. White: put the card here. Blue: the frame fills while you come closer, and a see-through card shows how. Green: the picture is taken. No focusing step and no waiting picture between the two sides.
 - [FIXED] A card may be further away: it is taken from 40 % of the width of the picture on (55 % before), so "move closer" no longer holds it up.
+- [FIXED] Strong light from outside: the camera takes light away by itself instead of only waiting, and a blurred paper or card is focused again.
 - [FIXED] Papers are taken sooner on slower phones: no needless second picture, and the heavy corner finder no longer holds up the camera.
 - [CHANGED] The exact cut along the edge of the card is used for every card.
 - [FIXED] The small pictures of a scan show the page as it is: no yellow stains and no pale letters.

@@ -289,6 +289,7 @@ internal fun CameraScan(
     var readyAt by remember { mutableStateOf(0L) }
     // 1.6.3 (a tester's slower phone took much longer for a paper): when the outline was first seen, and what this phone can do
     var foundAt163 by remember { mutableStateOf(0L) }
+    val light163 = remember { io.github.karlagathon.signumpdf.scan.Light163() }
     val pace163 = remember { io.github.karlagathon.signumpdf.scan.Pace163() }
     // 1.6.3 (owner 24.12.2026: "our old system: four points, then green, and it takes the picture"): the careful way, the guide and
     // the look at each side are gone; only the back still waits until the card was really turned
@@ -400,7 +401,7 @@ internal fun CameraScan(
                     }
                     if (ok) shots += f
                 }
-                if (hdr) runCatching { camera.value?.cameraControl?.setExposureCompensationIndex(0) }
+                if (hdr) { light163.reset(); runCatching { camera.value?.cameraControl?.setExposureCompensationIndex(0) } }
                 if (hdr && shots.size == 3) {
                     val merged = File(dir, "hdr_${System.nanoTime()}.jpg")
                     pendingFiles += merged
@@ -419,7 +420,7 @@ internal fun CameraScan(
                 var scores = withContext(kotlinx.coroutines.Dispatchers.Default) { shots.map { sharpnessOf(it) } }
                 // 1.5.9 (owner's report: the hand still moved, the lower half was blurred): a soft paper that was taken by itself is taken
                 // once more; the sharper one stays, never the softer one
-                val soft159 = if (!manual && shotKind == ScanKind.DOCUMENT && pace163.again(android.os.SystemClock.elapsedRealtime() - asked163)) io.github.karlagathon.signumpdf.scan.Sharpness.SOFT else 0.0
+                val soft159 = if (!manual && (shotKind == ScanKind.DOCUMENT || shotKind.idDocument) && pace163.again(android.os.SystemClock.elapsedRealtime() - asked163)) io.github.karlagathon.signumpdf.scan.Sharpness.SOFT else 0.0
                 hand()
                 if (!byHand && !hdr && shots.size == 1 && scores[0] < soft159 && !finishing &&
                     io.github.karlagathon.signumpdf.scan.CarefulCard158.moved(capturedCorners, quad) <= io.github.karlagathon.signumpdf.scan.CarefulCard158.MOVED) {
@@ -791,7 +792,8 @@ internal fun CameraScan(
                                                 val bottom = (0..3).maxOf { q[it * 2 + 1] }
                                                 // 1.3.7 beta.2: zoom so the card fills ~62 % of the frame width (up to 2x),
                                                 // the sensor then delivers more real detail on the card (Adobe-like sharpness)
-                                                val target = minOf(2f, zoom.maxZoomRatio, .70f / (right - left).coerceAtLeast(.05f))
+                                                // 1.6.3: a card beside the middle must not leave the picture when it is enlarged
+                                                val target = minOf(minOf(2f, zoom.maxZoomRatio, .70f / (right - left).coerceAtLeast(.05f)), zoomRoom163(left, top, right, bottom))
                                                 if (right - left < .45f && left > .12f && right < .88f && top > .12f && bottom < .88f &&
                                                     zoom.zoomRatio < 1.05f && target >= 1.15f) {
                                                     cardZoomApplied = true
@@ -819,7 +821,15 @@ internal fun CameraScan(
                                                 ratio < want * .8 || ratio > want * 1.25
                                             }
                                             cardTooSmall = tooSmall
+                                            // too much light from outside: take some away; blurred: focus again
+                                            if (!capturing && !torch && light163.light(detection.meanLuminance.takeIf { q != null && (detection.quality == OpenCvScanner.Quality.BRIGHT || detection.goodQuality || detection.quality == OpenCvScanner.Quality.BLURRED) }, now)) {
+                                                camera.value?.let { cam -> val e = cam.cameraInfo.exposureState
+                                                    if (e.isExposureCompensationSupported) { runCatching { cam.cameraControl.setExposureCompensationIndex(io.github.karlagathon.signumpdf.scan.Light163.index(light163.less, e.exposureCompensationStep.toFloat(), e.exposureCompensationRange.lower)) }
+                                                        Diagnostics.mark("LIGHT_LESS ${-light163.less}") } }
+                                            }
+                                            val glaring = detection.quality == OpenCvScanner.Quality.BRIGHT
                                             val softOnly = detection.quality == OpenCvScanner.Quality.BLURRED ||
+                                                (glaring && steadySince != 0L && now - steadySince >= io.github.karlagathon.signumpdf.scan.Light163.PATIENCE) ||
                                                 (detection.goodQuality && detection.ambiguous)
                                             val relaxed = softOnly && steadySince != 0L && now - steadySince >= 450L
                                             val stable = !adjustingZoom && !tooSmall && !wrongShape && now - autoTorchStarted >= 450L && gate.ready &&
@@ -837,8 +847,10 @@ internal fun CameraScan(
                                                 val point = pv.meteringPointFactory.createPoint(x, y)
                                                 focusPoint = point
                                                 val previous = meteredOutline
-                                                if (!capturing && now - lastMetered > 4_000 &&
-                                                    (previous == null || sm.indices.any { kotlin.math.abs(sm[it] - previous[it]) > 0.08f })) {
+                                                val soft163 = !capturing && light163.focus(detection.quality == OpenCvScanner.Quality.BLURRED, gate.ready, now)
+                                                if (soft163) Diagnostics.mark("FOCUS_AGAIN")
+                                                if (!capturing && (soft163 || now - lastMetered > 4_000 &&
+                                                    (previous == null || sm.indices.any { kotlin.math.abs(sm[it] - previous[it]) > 0.08f }))) {
                                                     meteredOutline = sm
                                                     lastMetered = now
                                                     camera.value?.cameraControl?.startFocusAndMetering(
@@ -961,7 +973,7 @@ internal fun CameraScan(
                         outline163(pts, confirmed)
                     }
                     // a card or passport has its own guide: white, blue, green
-                    if (kind.idDocument) CardGuide163(kind, frameAspect, quad, step163)
+                    if (kind.idDocument) CardGuide163(kind, frameAspect, quad, step163, manual150 || cardBack && !capturing)
                 }
                 val hint = when {
                     capturing -> R.string.cam_capturing
@@ -1091,6 +1103,9 @@ internal fun guideQuad(kind: ScanKind, frameAspect: Float): FloatArray? {
 /** Pictures taken per capture; the sharpest is kept (next update: shaking hands). */
 /** 1.2.10: one picture per capture, as in 1.2.4 (the 1.2.5 burst of 3 is off) */
 private const val BURST = 1
+
+/** how far the picture may be enlarged round its middle so that everything between these edges (0..1) stays in it. Pure (tested) */
+internal fun zoomRoom163(left: Float, top: Float, right: Float, bottom: Float): Float = .45f / maxOf(.5f - left, right - .5f, .5f - top, bottom - .5f).coerceAtLeast(.05f)
 
 /** the size of a picture in million dots, for the report */
 private fun size163(f: File): Int = runCatching { val o = android.graphics.BitmapFactory.Options().apply { inJustDecodeBounds = true }; android.graphics.BitmapFactory.decodeFile(f.path, o); (o.outWidth.toLong() * o.outHeight / 1_000_000).toInt() }.getOrDefault(0)
