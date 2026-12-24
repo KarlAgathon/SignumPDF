@@ -125,7 +125,6 @@ object Prefs {
         appLock = sp.getBoolean("app_lock", false)
         nightView = sp.getBoolean("night_view", false)
         sepia157 = sp.getBoolean("paper_sepia157", false)
-        careful158State = sp.getBoolean("card_careful158", true)
         touch159State = sp.getBoolean("touch159", true)
         darkPagesMode = sp.getInt("dark_pages", if (nightView) 2 else 0).coerceIn(0, 2)
         textSize = sp.getInt("text_size", 1).coerceIn(0, 3)
@@ -344,17 +343,6 @@ object Prefs {
     var scanContinuous150: Boolean
         get() = sp.getBoolean("scan_continuous150", false)
         set(v) { sp.edit().putBoolean("scan_continuous150", v).apply() }
-    /** 1.5.8: an ID card is focused first, then taken ("Pažljivo"); off = exactly as in 1.5.7 ("Brzo").
-     *  Owner 23.12.2026, 17:54, for 1.6.0: "Pažljivo" is the default (before: "Brzo"); what the user chooses stays until the user changes it, also after closing the app */
-    var carefulCard158: Boolean
-        get() = careful158State
-        set(v) { careful158State = v; sp.edit().putBoolean("card_careful158", v).apply() }
-    private var careful158State by mutableStateOf(false)
-    /** 1.6.0: a passport has its own choice; until it is made the one of the ID card counts */
-    var carefulPass160: Boolean
-        get() = sp.getBoolean("pass_careful160", carefulCard158)
-        set(v) { sp.edit().putBoolean("pass_careful160", v).apply() }
-    fun careful160(passport: Boolean): Boolean = if (passport) carefulPass160 else carefulCard158
     /** 1.6.0: how long a picture stays after it was taken, in seconds; 0 = not at all, -1 = until touched ([key] see afterKey160) */
     fun after160(key: String): Int = sp.getInt("after160_$key", io.github.karlagathon.signumpdf.ui.scan.afterDefault160(key))
     fun setAfter160(key: String, seconds: Int) { sp.edit().putInt("after160_$key", seconds).apply() }
@@ -392,13 +380,6 @@ object Prefs {
     var lastKind158: String
         get() = sp.getString("scan_last_kind158", "DOCUMENT") ?: "DOCUMENT"
         set(v) { sp.edit().putString("scan_last_kind158", v).apply() }
-    /** 1.5.0: the ID card / passport guide (steps, gold corners, arrows); can be turned off in the camera's ⋮ */
-    var scanGuide150: Boolean
-        get() = sp.getBoolean("scan_guide150", true)
-        set(v) { sp.edit().putBoolean("scan_guide150", v).apply() }
-    var guidePass160: Boolean
-        get() = sp.getBoolean("scan_guide_pass160", scanGuide150)
-        set(v) { sp.edit().putBoolean("scan_guide_pass160", v).apply() }
     /** next update: "Easy view" (larger text and buttons, stronger contrast); observable so the UI switches at once */
     var easyView by mutableStateOf(false)
         private set

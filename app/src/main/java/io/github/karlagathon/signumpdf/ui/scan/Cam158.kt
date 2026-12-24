@@ -101,22 +101,3 @@ private fun TopKey158(icon: ImageVector, label: String, enabled: Boolean, on: Bo
         io.github.karlagathon.signumpdf.ui.components.AdaptiveLabel(label, Color.White, Modifier.fillMaxWidth().padding(horizontal = 2.dp, vertical = 3.dp), maxSp = 13f, minSp = 9f)
     }
 }
-
-/** one short sentence on a see-through plate: what to do now, and why */
-internal class Tip158(val icon: ImageVector, val title: String, val sub: String? = null)
-
-@Composable
-internal fun TipPlate158(tip: Tip158, modifier: Modifier) {
-    val shape = RoundedCornerShape(20.dp)
-    // a little darker than glass, so white letters stay readable on a white table too
-    Row(modifier.clip(shape).background(Color(0xB8101012)).border(1.dp, Color.White.copy(alpha = .2f), shape).padding(horizontal = 14.dp, vertical = 10.dp).testTag("cam_hint"), verticalAlignment = Alignment.CenterVertically) {
-        Box(Modifier.size(42.dp).clip(CircleShape).champagne(), contentAlignment = Alignment.Center) { Icon(tip.icon, null, tint = Color(0xFF18140C), modifier = Modifier.size(24.dp)) }
-        Column(Modifier.padding(start = 14.dp).weight(1f, fill = false)) {
-            Text(tip.title, color = Color.White, fontSize = 18.sp, lineHeight = 22.sp, fontWeight = FontWeight.Bold)
-            if (tip.sub != null) Text(tip.sub, color = Color(0xFFE9E6DF), fontSize = 15.sp, lineHeight = 19.sp)
-        }
-    }
-}
-
-/** the small picture beside "turn the card over"; the big one after a picture is After160 */
-internal fun takenPicture158(page: ScanPage): Bitmap? = runCatching { renderScanPage(page, 260, composeCard = false)?.bitmap?.apply { setHasMipMap(true) } }.getOrNull()

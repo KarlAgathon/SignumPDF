@@ -145,6 +145,10 @@ internal data class CaptureOutline(val corners: FloatArray, val aspect: Float, v
  * (zoomed) frame, so the phone is also brought a little closer and the sensor delivers real detail */
 private const val DIGITAL_CARD_ZOOM = true
 
+/** 1.6.3 (owner's video 24.12.2026: the card was found after a second and "move closer" stayed for 13): the least width of a card in the
+ * picture. 40 % of a 12 megapixel picture are still about 350 dots per inch; it was 55 % before */
+internal const val CARD_LEAST163 = .40f
+
 /**
  * Signum's own scanner camera: live page-edge detection, auto capture when the picture is steady, modes
  * (whiteboard, book, document, ID card, business card), flash, gallery and a running page count.
@@ -163,8 +167,6 @@ internal fun CameraScan(
     onNoCamera: () -> Unit,
     /** 1.2.7: ID card without a back side to scan */
     onSkipBack: () -> Unit = {},
-    /** 1.5.2: a small picture of the front already taken (shown beside "turn the card over"; display only) */
-    front152: android.graphics.Bitmap? = null,
     /** 1.5.8: a tap on the name above opens the choice of what is scanned */
     mayPick158: Boolean = false,
     onPickKind: () -> Unit = {},
@@ -274,22 +276,19 @@ internal fun CameraScan(
     var frontScene by remember { mutableStateOf<IntArray?>(null) }
     var backLooksDifferent by remember { mutableStateOf(false) }
     // 1.2.10 build 29: the back side, decided on the rectified card (see CardSides)
-    val rearGate = remember { io.github.karlagathon.signumpdf.scan.RearSideGate(needFrames = if (Prefs.careful160(kind == ScanKind.PASSPORT)) 4 else 2) }
+    val rearGate = remember { io.github.karlagathon.signumpdf.scan.RearSideGate(needFrames = 4) }
     var rearState by remember { mutableStateOf(io.github.karlagathon.signumpdf.scan.RearSideGate.State.TURN_CARD) }
     val cardBackNow = rememberUpdatedState(cardBack)
     var burstShot by remember { mutableIntStateOf(0) }
     // 1.3.7 beta (Master 26, item 11 / P0-B): white outline + blue dots = candidate (quality checks running);
     // green outline + green dots = confirmed — in Auto the capture request is issued in the same transition
     var confirmed by remember { mutableStateOf(false) }
-    val guide150 = remember(kind) { if (kind == ScanKind.PASSPORT) Prefs.guidePass160 else Prefs.scanGuide150 }
     var idWaitTick by remember { mutableIntStateOf(0) }
     LaunchedEffect(kind, pages, cardBack, hold160) { idWaitTick = 0; while (kind.idDocument && !hold160) { kotlinx.coroutines.delay(1000); idWaitTick++ } }
     val manual150 = kind.idDocument && idWaitTick >= 10 && !capturing && !finishing
     var readyAt by remember { mutableStateOf(0L) }
-    // 1.5.8 "Pažljivo": the gold frame fills while the card is focused; the back waits until the card was really turned
-    val careful158 = Prefs.careful160(kind == ScanKind.PASSPORT)
-    var focusing158 by remember { mutableStateOf(false) }
-    var focusPart158 by remember { mutableFloatStateOf(0f) }
+    // 1.6.3 (owner 24.12.2026: "our old system: four points, then green, and it takes the picture"): the careful way, the guide and
+    // the look at each side are gone; only the back still waits until the card was really turned
     var frontDone158 by remember { mutableStateOf(0L) }
     var turned158 by remember { mutableStateOf(false) }
     val hold160Now = rememberUpdatedState(hold160)
@@ -338,14 +337,13 @@ internal fun CameraScan(
 
         Diagnostics.scanEvent(if (manual) Diagnostics.ScanEvent.MANUAL_ATTEMPT else Diagnostics.ScanEvent.AUTOMATIC_ATTEMPT)
         Diagnostics.scanEvent(Diagnostics.ScanEvent.QUEUE_ONE)
-        var capturedScene = latestScene
-        var capturedCorners = quad
+        val capturedScene = latestScene
+        val capturedCorners = quad
         val shotKind = kindNow.value
         fun outlineNow() = trustedOutline?.takeIf {
             it.kind == shotKind && android.os.SystemClock.elapsedRealtime() - it.time <= 500L
         }
-        var liveOutline = outlineNow()
-        val careful = careful158 && !manual && shotKind.idDocument
+        val liveOutline = outlineNow()
         val dir = File(ctx.cacheDir, "camera").apply { mkdirs() }
         val shots = mutableListOf<File>()
         val pendingFiles = mutableListOf<File>()
@@ -353,30 +351,6 @@ internal fun CameraScan(
         fun hand() { if (wanted160) { byHand = true; wanted160 = false } }
         captureJob = scope.launch {
             try {
-                if (careful) {
-                    // focus on the card, wait for a sharp live picture (at most ~1 s), then take it
-                    focusing158 = true; focusPart158 = 0f
-                    val began = android.os.SystemClock.elapsedRealtime(); val start = capturedCorners
-                    var focused = false
-                    val focus = focusPoint?.let { pt -> runCatching {
-                        camera.value?.cameraControl?.startFocusAndMetering(androidx.camera.core.FocusMeteringAction.Builder(pt, androidx.camera.core.FocusMeteringAction.FLAG_AF)
-                            .setAutoCancelDuration(4, java.util.concurrent.TimeUnit.SECONDS).build()) }.getOrNull() }
-                    if (focus == null) focused = true else focus.addListener({ focused = true }, ContextCompat.getMainExecutor(ctx))
-                    var go = io.github.karlagathon.signumpdf.scan.CarefulCard158.Wait.AGAIN
-                    while (go == io.github.karlagathon.signumpdf.scan.CarefulCard158.Wait.AGAIN) {
-                        kotlinx.coroutines.delay(50)
-                        val since = android.os.SystemClock.elapsedRealtime() - began
-                        focusPart158 = (since / 900f).coerceAtMost(.96f)
-                        go = io.github.karlagathon.signumpdf.scan.CarefulCard158.next(since, (focused && since >= 250) || since >= io.github.karlagathon.signumpdf.scan.CarefulCard158.FOCUS,
-                            quality != OpenCvScanner.Quality.BLURRED, quad != null, io.github.karlagathon.signumpdf.scan.CarefulCard158.moved(start, quad))
-                        hand(); if (byHand) go = io.github.karlagathon.signumpdf.scan.CarefulCard158.Wait.TAKE
-                        if (!attached.get() || finishing) go = io.github.karlagathon.signumpdf.scan.CarefulCard158.Wait.STOP
-                    }
-                    Diagnostics.mark(if (go == io.github.karlagathon.signumpdf.scan.CarefulCard158.Wait.TAKE) "CARD_CAREFUL_TAKE" else "CARD_CAREFUL_MOVED")
-                    if (go == io.github.karlagathon.signumpdf.scan.CarefulCard158.Wait.STOP) return@launch
-                    focusPart158 = 1f
-                    capturedScene = latestScene ?: capturedScene; capturedCorners = quad ?: capturedCorners; liveOutline = outlineNow() ?: quad?.let { CaptureOutline(it.copyOf(), frameAspect, shotKind, android.os.SystemClock.elapsedRealtime()) } ?: liveOutline
-                }
                 // 1.2.10: as in 1.2.4, no extra focus wait (continuous autofocus on the page is kept)
                 if (BURST > 1) focusPoint?.let { pt ->
                     runCatching {
@@ -439,9 +413,9 @@ internal fun CameraScan(
                 }
                 if (!attached.get()) return@launch
                 var scores = withContext(kotlinx.coroutines.Dispatchers.Default) { shots.map { sharpnessOf(it) } }
-                // 1.5.8 "Pažljivo": a soft picture is taken once more; the sharper one stays, never the softer one
-                // 1.5.9 (owner's report: the hand still moved, the lower half was blurred): the same for a paper that was taken by itself
-                val soft159 = if (careful) io.github.karlagathon.signumpdf.scan.CarefulCard158.SOFT else if (!manual && shotKind == ScanKind.DOCUMENT) io.github.karlagathon.signumpdf.scan.Sharpness.SOFT * 1.5 else 0.0
+                // 1.5.9 (owner's report: the hand still moved, the lower half was blurred): a soft paper that was taken by itself is taken
+                // once more; the sharper one stays, never the softer one
+                val soft159 = if (!manual && shotKind == ScanKind.DOCUMENT) io.github.karlagathon.signumpdf.scan.Sharpness.SOFT * 1.5 else 0.0
                 hand()
                 if (!byHand && !hdr && shots.size == 1 && scores[0] < soft159 && !finishing &&
                     io.github.karlagathon.signumpdf.scan.CarefulCard158.moved(capturedCorners, quad) <= io.github.karlagathon.signumpdf.scan.CarefulCard158.MOVED) {
@@ -449,16 +423,16 @@ internal fun CameraScan(
                     val ok = kotlinx.coroutines.suspendCancellableCoroutine<Boolean> { k -> takeOne(cap, f) { saved -> if (k.isActive && attached.get()) k.resumeWith(Result.success(saved)) else f.delete() } }
                     val second = if (ok) withContext(kotlinx.coroutines.Dispatchers.Default) { sharpnessOf(f) } else 0.0
                     val scene = latestScene; val before = capturedScene
-                    val same = scene == null || before == null || scene.size != before.size || (if (careful) io.github.karlagathon.signumpdf.scan.CardSides.similarity(scene, before) > io.github.karlagathon.signumpdf.scan.CardSides.SAME_ABOVE else (PageTurnCapture.correlation(scene, before) ?: 1.0) > .8)
+                    val same = scene == null || before == null || scene.size != before.size || ((PageTurnCapture.correlation(scene, before) ?: 1.0) > .8)
                     val better = ok && io.github.karlagathon.signumpdf.scan.CarefulCard158.better(scores[0], second, same)
-                    Diagnostics.mark(if (careful) { if (better) "CARD_SECOND_SHARPER" else "CARD_FIRST_KEPT" } else if (better) "PAGE_SECOND_SHARPER" else "PAGE_FIRST_KEPT")
+                    Diagnostics.mark(if (better) "PAGE_SECOND_SHARPER" else "PAGE_FIRST_KEPT")
                     if (better) { shots.clear(); shots += f; scores = listOf(second) }
                     if (!attached.get()) return@launch
                 }
                 val best = shots[io.github.karlagathon.signumpdf.scan.Sharpness.best(scores)]
                 val blurry = scores.max() < io.github.karlagathon.signumpdf.scan.Sharpness.SOFT
                 val wasBack = cardBackNow.value
-                onSoft160(scores.max() < if (careful) io.github.karlagathon.signumpdf.scan.CarefulCard158.SOFT else io.github.karlagathon.signumpdf.scan.Sharpness.SOFT)
+                onSoft160(scores.max() < io.github.karlagathon.signumpdf.scan.Sharpness.SOFT)
                 hand()
                 if (accepted.value(best, shotKind, byHand, blurry, fairScan, liveOutline)) {
                     took = true
@@ -480,7 +454,6 @@ internal fun CameraScan(
             } finally {
                 pendingFiles.forEach { it.delete() }
                 burstShot = 0
-                focusing158 = false; focusPart158 = 0f
                 capturing = false
                 confirmed = false
                 readyAt = 0L
@@ -583,6 +556,7 @@ internal fun CameraScan(
                                 var maskRotation = -1
                                 var lastMetered = 0L
                                 var cardZoomApplied = false
+                                val why163 = io.github.karlagathon.signumpdf.scan.WhyWait163()
                                 var meteredOutline: FloatArray? = null
                                 var lastKind: ScanKind? = null
                                 var lastReason = ""
@@ -799,7 +773,7 @@ internal fun CameraScan(
                                             // beta.21 (owner ID test vs Adobe 14.12.2026: soft, little resolution): no digital zoom
                                             // any more — it made people hold the phone far away, so fewer real sensor pixels
                                             // fell on the card. Instead the card has to be big in the frame ("move closer").
-                                            if (DIGITAL_CARD_ZOOM && !careful158 && !cardZoomApplied && frameKind.idDocument && autoNow.value && !capturing &&
+                                            if (DIGITAL_CARD_ZOOM && !cardZoomApplied && frameKind.idDocument && autoNow.value && !capturing &&
                                                 !cardBackNow.value && gate.ready && q != null && !detection.ambiguous && zoom != null) {
                                                 val left = (0..3).minOf { q[it * 2] }
                                                 val right = (0..3).maxOf { q[it * 2] }
@@ -821,7 +795,7 @@ internal fun CameraScan(
                                             // blocking it (the picture is checked again, and the review offers a retake).
                                             steadySince = if (gate.ready && q != null) (if (steadySince == 0L) now else steadySince) else 0L
                                             val cardWidth = q?.let { (0..3).maxOf { i -> it[i * 2] } - (0..3).minOf { i -> it[i * 2] } } ?: 1f
-                                            val tooSmall = frameKind.idDocument && q != null && cardWidth < .55f
+                                            val tooSmall = frameKind.idDocument && q != null && cardWidth < CARD_LEAST163
                                             // beta.12 (owner screenshot 14.12.2026: an outline on the table, no card): an ID
                                             // card / passport outline must have the document's shape before it can be captured
                                             val wrongShape = (frameKind.idDocument || frameKind == ScanKind.DOCUMENT) && q != null && run {
@@ -896,10 +870,10 @@ internal fun CameraScan(
                                                     else -> Diagnostics.ScanEvent.REAR_OTHER_SIDE
                                                 })
                                                 backLooksDifferent = st2 != io.github.karlagathon.signumpdf.scan.RearSideGate.State.TURN_CARD
-                                                // 1.5.8 "Pažljivo": there is time to turn the card in peace
+                                                // there is time to turn the card in peace, and the front is never taken for the back
                                                 if (q == null || (sm != null && st < .05f)) turned158 = true
                                                 st2 == io.github.karlagathon.signumpdf.scan.RearSideGate.State.READY &&
-                                                    (!careful158 || io.github.karlagathon.signumpdf.scan.CarefulCard158.backMayCome(now - frontDone158, turned158))
+                                                    io.github.karlagathon.signumpdf.scan.CarefulCard158.backMayCome(now - frontDone158, turned158)
                                             } else if (continuousNow.value || idDoc) pageTurn.canCapture(scene, stable, stationaryChanges = !idDoc, corners = q) else stable
                                             nextPageInView = pageTurn.nextPageInView
                                             duplicatePage = pageTurn.duplicateOf
@@ -916,10 +890,13 @@ internal fun CameraScan(
                                                 q == null -> "geometry"
                                                 detection.ambiguous -> "ambiguous"
                                                 !detection.goodQuality -> detection.quality.name
+                                                tooSmall -> "too_small"
+                                                wrongShape -> "shape"
                                                 !gate.ready -> "stability"
                                                 !ready -> "duplicate_or_card_side"
                                                 else -> "ready"
                                             }
+                                            why163.feed(reason, now)?.let(Diagnostics::mark)
                                             if (reason != lastReason || now - lastReasonAt >= 2000) {
                                                 lastReason = reason
                                                 lastReasonAt = now
@@ -967,66 +944,15 @@ internal fun CameraScan(
                         val cw: Float; val ch: Float
                         if (vw / vh > frameAspect) { ch = vh; cw = vh * frameAspect } else { cw = vw; ch = vw / frameAspect }
                         val ox = (vw - cw) / 2; val oy = (vh - ch) / 2
-                        // 1.2.7: ID card / passport — a transparent card-shaped guide, the rest gently darkened
-                        guideQuad(kind, frameAspect)?.let { g ->
+                        // 1.6.3: until a card is found a thin dashed frame shows how large it may be; nothing else lies over the picture
+                        if (quad == null) guideQuad(kind, frameAspect)?.let { g ->
                             val l = ox + g[0] * cw; val t = oy + g[1] * ch; val r = ox + g[2] * cw; val b = oy + g[5] * ch
-                            val radius = androidx.compose.ui.geometry.CornerRadius((r - l) * 0.045f)
-                            val hole = Path().apply { addRoundRect(androidx.compose.ui.geometry.RoundRect(l, t, r, b, radius)) }
-                            val dim = if (quad == null) 0.42f else 0.18f
-                            clipPath(hole, androidx.compose.ui.graphics.ClipOp.Difference) {
-                                drawRect(Color.Black.copy(alpha = dim))
-                            }
-                            // 1.5.0 (owner 21.12.2026, "Lična vodič"): four rounded corners, gold once the card sits right;
-                            // the dashed frame stays when the guide is turned off in ⋮
-                            if (guide150) {
-                                if (quad == null || !kind.idDocument) guideCorners150(l, t, r, b, Color.White)
-                                if (quad == null && kind == ScanKind.CARD) ghost158(l, t, r, b, cardBack)
-                                if (quad != null && cardTooSmall && !capturing) closerArrows150(l, t, r, b)
-                            } else drawRoundRect(Color.White.copy(alpha = if (quad == null) 0.95f else 0.45f), Offset(l, t), androidx.compose.ui.geometry.Size(r - l, b - t), radius,
-                                style = Stroke(2.5.dp.toPx(), pathEffect = androidx.compose.ui.graphics.PathEffect.dashPathEffect(floatArrayOf(18f, 12f))))
-                            // beta.26 (mockup 1.7 passport): an open booklet — the upper page faintly above the fold, the
-                            // data page in the guide with the place of the photo, so it is clear which page goes where
-                            if (kind == ScanKind.PASSPORT && quad == null) {
-                                val pageH = b - t
-                                val top = (t - pageH * 0.55f).coerceAtLeast(oy)
-                                drawRoundRect(Color.White.copy(alpha = 0.28f), Offset(l, top), androidx.compose.ui.geometry.Size(r - l, t - top), radius,
-                                    style = Stroke(1.5.dp.toPx()))
-                                drawLine(Color.White.copy(alpha = 0.7f), Offset(l, t), Offset(r, t), 1.5.dp.toPx(),
-                                    pathEffect = androidx.compose.ui.graphics.PathEffect.dashPathEffect(floatArrayOf(10f, 8f)))
-                                val pw = (r - l) * 0.27f; val ph = pw * 1.28f
-                                drawRoundRect(Color.White.copy(alpha = 0.55f), Offset(l + (r - l) * 0.05f, t + pageH * 0.24f),
-                                    androidx.compose.ui.geometry.Size(pw, ph), androidx.compose.ui.geometry.CornerRadius(6f), style = Stroke(1.5.dp.toPx()))
-                                for (k in 0..1) drawLine(Color.White.copy(alpha = 0.45f),
-                                    Offset(l + (r - l) * 0.05f, b - pageH * (0.16f - k * 0.08f)), Offset(r - (r - l) * 0.05f, b - pageH * (0.16f - k * 0.08f)),
-                                    1.dp.toPx(), pathEffect = androidx.compose.ui.graphics.PathEffect.dashPathEffect(floatArrayOf(4f, 6f)))
-                            }
+                            drawRoundRect(Color.White.copy(alpha = .8f), Offset(l, t), androidx.compose.ui.geometry.Size(r - l, b - t), androidx.compose.ui.geometry.CornerRadius((r - l) * 0.045f),
+                                style = Stroke(1.5.dp.toPx(), pathEffect = androidx.compose.ui.graphics.PathEffect.dashPathEffect(floatArrayOf(18f, 12f))))
                         }
                         val q = quad ?: return@Canvas
-                        // 1.5.2 passport: the place of the two "<<<" lines turns gold when the camera sees both of them
-                        if (kind == ScanKind.PASSPORT && guide150 && q.size == 8 && live152.mrz) {
-                            fun p(u: Float, v: Float) = LiveHints152.at(q, u, v).let { (x, y) -> Offset(ox + x * cw, oy + y * ch) }
-                            val band = Path().apply { p(.03f, .74f).let { moveTo(it.x, it.y) }; for ((u, v) in listOf(.97f to .74f, .97f to .98f, .03f to .98f)) p(u, v).let { lineTo(it.x, it.y) }; close() }
-                            drawPath(band, Gold150.copy(alpha = .22f)); drawPath(band, Gold150, style = Stroke(2.dp.toPx()))
-                        }
                         val pts = (0 until 4).map { Offset(ox + q[it * 2] * cw, oy + q[it * 2 + 1] * ch) }
-                        // 1.5.8: the frame lies round the card itself and fills with gold until the picture is taken
-                        if (guide150 && kind.idDocument) {
-                            val c = Offset(pts.sumOf { it.x.toDouble() }.toFloat() / 4, pts.sumOf { it.y.toDouble() }.toFloat() / 4)
-                            val part = if (focusing158) .45f + .55f * focusPart158 else if (capturing) 1f else if (auto) steady * (if (careful158) .45f else 1f) else 0f
-                            path158(pts.map { c + (it - c) * 1.03f }, (pts[1] - pts[0]).getDistance() * .045f, part, 4.5.dp.toPx(), 3.dp.toPx())
-                            return@Canvas
-                        }
-                        val outline = Path().apply { moveTo(pts[0].x, pts[0].y); for (i in 1..3) lineTo(pts[i].x, pts[i].y); close() }
-                        // 1.3.7 beta: thin white outline + blue dots while checking; green outline + green dots when
-                        // confirmed (no white line under the green one); thin white rings; no glow, no pulse
-                        val green = Gold150; val blue = Color(0xFF2196F3)   // 1.5.0: confirmed = gold (gold / black / white)
-                        val ok = confirmed
-                        drawPath(outline, if (ok) green else Color.White.copy(alpha = 0.9f), style = Stroke((if (ok) 1.8f else 1.5f).dp.toPx()))
-                        val dot = 4.dp.toPx(); val ring = 1.dp.toPx()
-                        for (p in pts) {
-                            drawCircle(if (ok) green else blue, dot, p)
-                            drawCircle(Color.White, dot + ring / 2, p, style = Stroke(ring))
-                        }
+                        outline163(pts, confirmed)
                     }
                 }
                 val hint = when {
@@ -1052,30 +978,17 @@ internal fun CameraScan(
                     // 1.5.2: only in the place of the ordinary "hold still", so nothing more important is covered
                     kind == ScanKind.DOCUMENT && live152.hint == LiveHints152.Hint.FINGER -> R.string.d152_finger
                     kind == ScanKind.DOCUMENT && live152.hint == LiveHints152.Hint.SHADOW -> R.string.d152_shadow
-                    kind == ScanKind.PASSPORT && guide150 && !live152.mrz && steadySince != 0L &&
-                        android.os.SystemClock.elapsedRealtime() - steadySince > 1500 -> R.string.d152_mrz
                     else -> R.string.cam_blurred
                 }
-                val plain = if (hint == R.string.scan_already_scanned) stringResource(hint, duplicatePage) else stringResource(hint)
-                val taken = pages > 0 && !kind.idDocument
-                val tip = when {
-                    focusing158 -> Tip158(Icons.Outlined.CenterFocusStrong, stringResource(R.string.d158_focusing), stringResource(R.string.d158_hold))
-                    hint == R.string.cam_capturing || (hint == R.string.cam_blurred && auto) -> Tip158(Icons.Outlined.Check, stringResource(R.string.d158_still), stringResource(R.string.d158_i_shoot))
-                    hint == R.string.scan_card_turn -> Tip158(Icons.Outlined.Flip, stringResource(R.string.scan_card_turn), stringResource(R.string.d158_now_back))
-                    hint == R.string.scan_card_closer -> Tip158(Icons.Outlined.CenterFocusStrong, stringResource(R.string.d158_closer), stringResource(R.string.d158_fill))
-                    hint == R.string.scan_card_fit && !cardBack -> Tip158(Icons.Outlined.CenterFocusStrong, stringResource(R.string.d158_front), stringResource(R.string.d158_place))
-                    hint == R.string.scan_next_page || (taken && capturedFlash != 0L) -> Tip158(Icons.Outlined.Check, stringResource(R.string.d158_taken), stringResource(R.string.d158_more))
-                    hint == R.string.cam_tap -> Tip158(Icons.Outlined.PhotoCamera, stringResource(R.string.d158_ready), stringResource(R.string.d158_tap_gold))
-                    hint == R.string.cam_dark || hint == R.string.cam_bright -> Tip158(Icons.Outlined.Lightbulb, plain)
-                    else -> Tip158(Icons.Outlined.CenterFocusStrong, plain)
+                // 1.6.3: one short line, as before
+                val line = when {
+                    hint == R.string.scan_already_scanned -> stringResource(hint, duplicatePage)
+                    hint == R.string.scan_next_page || (pages > 0 && !kind.idDocument && capturedFlash != 0L) -> stringResource(R.string.d158_more)
+                    hint == R.string.cam_blurred && auto -> stringResource(R.string.d158_still)
+                    hint == R.string.scan_card_closer -> stringResource(R.string.d158_closer)
+                    else -> stringResource(hint)
                 }
-                val steps150 = guide150 && kind.idDocument
-                if (steps150) Column(Modifier.align(Alignment.TopCenter).padding(top = 12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                    StepChips150(kind, cardBack, Modifier)
-                    // 1.5.2: the front that was taken and a drawing of the turn; gone as soon as the back is in the picture
-                    if (kind == ScanKind.CARD && cardBack && !capturing && !backLooksDifferent && !landscape) TurnCard152(front152)
-                }
-                TipPlate158(tip, Modifier.align(Alignment.BottomCenter).padding(start = 14.dp, end = 14.dp, bottom = if (manual150 || cardBack && !capturing) 78.dp else 10.dp))
+                Hint163(line, Modifier.align(Alignment.BottomCenter).padding(start = 16.dp, end = 16.dp, bottom = if (manual150 || cardBack && !capturing) 78.dp else 10.dp))
                 // 1.2.10 build 29: the big central "turn the card over" box covered the card; the instruction is now the
                 // compact status above the frame (with the flip icon), so the card and its corners stay visible
                 // 1.2.7: an ID card without a back side to scan

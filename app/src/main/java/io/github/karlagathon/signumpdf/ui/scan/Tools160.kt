@@ -254,7 +254,7 @@ private fun filters160(d: Do160): List<Row160> = ScanFilter.documentOrder.map { 
     Row160("filter_" + f.name, null, stringResource(scanFilterLabels.getValue(f)), on, tag = "scan149_filter_${f.name.lowercase()}", draw = {
         var img by remember(page.file, page.crop.contentHashCode(), page.rotation, f) { mutableStateOf<android.graphics.Bitmap?>(null) }
         LaunchedEffect(page.file, page.crop.contentHashCode(), page.rotation, f) {
-            img = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { runCatching { renderScanPage(page.copy(filter = f, brightness = 0, contrast = 0, strength = 100, sign = null), 220)?.bitmap }.getOrNull() }
+            img = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { smallPicture163(page.copy(filter = f, brightness = 0, contrast = 0, strength = 100, sign = null), 220) }
         }
         Box(Modifier.size(48.dp, 40.dp).clip(RoundedCornerShape(9.dp)).background(Color.White).border(if (on) 2.5.dp else 1.dp, if (on) Gold160 else Color(0x55FFFFFF), RoundedCornerShape(9.dp))) {
             img?.let { Image(it.asImageBitmap(), null, Modifier.fillMaxSize().padding(if (on) 2.5.dp else 0.dp), contentScale = ContentScale.Crop, alignment = Alignment.TopCenter) } }

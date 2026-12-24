@@ -38,14 +38,14 @@ def through():
     return False
 check("install 1.5.7", "Success" in adb("install", "-r", old, t=600)); sh("logcat", "-c")
 start(); check("first start of 1.5.7", through()); pic("old_home")
-check("update in place to 1.6.2", "Success" in adb("install", "-r", new, t=600)); check("version", "versionName=1.6.2" in sh("dumpsys", "package", P))
+check("update in place to 1.6.3", "Success" in adb("install", "-r", new, t=600)); check("version", "versionName=1.6.3" in sh("dumpsys", "package", P))
 sh("logcat", "-c"); r = sh("cmd", "package", "compile", "-m", "verify", "-f", P, t=900); say("   verify: " + r.strip()[:80])
 v = [l for l in sh("logcat", "-d").splitlines() if re.search(r"VerifyError|Verifier rejected|[Vv]erification error|soft failure|hard failure|failed lock verification", l)]
 (out / "verify.txt").write_text("\n".join(v)); check("every class accepted", not any("signumpdf" in l and not "lock verification" in l for l in v), f"({len(v)} notes)")
 sh("pm", "grant", P, "android.permission.CAMERA"); start(); check("start after the update", through()); pic("home")
 for t in ("Tools", "Files", "Home"): check(t, bool(tap(t))); pic(t.lower()); alive("alive in " + t)
 tap("Files"); check("Sort", bool(tap("Sort"))); check("sort bar", {"Newest", "When", "Type"} <= seen()); pic("sort"); tap("Close"); tap("Home")
-check("Settings", bool(tap("Settings"))); tap("Scanning"); check("scan settings", {"Main scanner", "ID card", "Book"} <= seen()); pic("settings"); tap("ID card"); check("Careful / Fast", {"Careful", "Fast"} <= seen()); pic("card_way")
+check("Settings", bool(tap("Settings"))); tap("Scanning"); check("scan settings", {"Main scanner", "ID card", "Book"} <= seen()); pic("settings"); tap("ID card"); check("no careful way any more", not {"Careful", "Fast"} & seen()); pic("card_way")
 for _ in range(3): sh("input", "keyevent", "4"); time.sleep(1.5)
 start(); through(); check("Scan", bool(tap("Scan"))); time.sleep(3); s = seen(); check("What are you scanning?", "What are you scanning?" in s); pic("kinds")
 tap("Scan"); time.sleep(12); s = seen(); check("camera", "Gallery" in s, ", ".join(sorted(s))[:160]); pic("camera"); alive("alive in the camera")

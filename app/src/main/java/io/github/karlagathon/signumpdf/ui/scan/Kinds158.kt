@@ -104,9 +104,8 @@ internal fun kindText158(k: ScanKind): Pair<Int, Int> = when (k) {
 /** 1.5.8 (owner 22.12.2026, mockup "Šta skeniraš konačno"): one big picture, swiped left and right, its explanation below, one gold button. */
 @Composable
 internal fun Kinds158(first: ScanKind, onOpen: (ScanKind) -> Unit, onClose: () -> Unit) {
-    var way by remember { mutableStateOf(false) }
     io.github.karlagathon.signumpdf.ui.components.LowBars158()
-    BackHandler { if (way) way = false else onClose() }
+    BackHandler { onClose() }
     val pager = rememberPagerState(START158) { START158 * 2 }
     val now by remember { derivedStateOf { kindAt158(pager.currentPage, first) } }
     val scope = rememberCoroutineScope()
@@ -168,13 +167,6 @@ internal fun Kinds158(first: ScanKind, onOpen: (ScanKind) -> Unit, onClose: () -
                 Column(m, horizontalAlignment = Alignment.CenterHorizontally) {
                     Text(stringResource(a), color = Color(0xFFF7F4EC), fontSize = 18.sp, fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center, modifier = Modifier.testTag("kind_text158"))
                     Text(stringResource(b), color = Color(0xFFE6E2D8), fontSize = 17.sp, lineHeight = 23.sp, textAlign = TextAlign.Center, modifier = Modifier.padding(top = 4.dp))
-                    // the same choice as in Settings, right where it is needed
-                    Box(Modifier.heightIn(min = 48.dp), contentAlignment = Alignment.Center) {
-                        if (now == ScanKind.CARD) Row(Modifier.clip(RoundedCornerShape(12.dp)).clickable(role = Role.Button) { way = true }.padding(horizontal = 12.dp, vertical = 10.dp).testTag("kind_way158"), verticalAlignment = Alignment.CenterVertically) {
-                            Text(stringResource(R.string.d158_way_now, stringResource(if (Prefs.carefulCard158) R.string.d158_careful else R.string.d158_fast)), color = Gold150, fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
-                            Icon(Icons.AutoMirrored.Outlined.KeyboardArrowRight, null, tint = Gold150, modifier = Modifier.size(24.dp))
-                        }
-                    }
                 }
             }
             val go: @Composable () -> Unit = {
@@ -198,15 +190,6 @@ internal fun Kinds158(first: ScanKind, onOpen: (ScanKind) -> Unit, onClose: () -
             Box(Modifier.align(Alignment.TopStart).padding(4.dp).size(52.dp).clip(CircleShape).clickable(role = Role.Button, onClick = onClose).testTag("kinds_close158"), contentAlignment = Alignment.Center) {
                 Icon(Icons.Outlined.Close, stringResource(R.string.close), tint = Color.White, modifier = Modifier.size(28.dp)) }
         } }
-        if (way) Column(Modifier.matchParentSize().background(Color(0xFF0A0A0B)).clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) {}
-            .windowInsetsPadding(WindowInsets.safeDrawing).testTag("kinds_way158")) {
-            Row(Modifier.fillMaxWidth().padding(4.dp), verticalAlignment = Alignment.CenterVertically) {
-                Box(Modifier.size(52.dp).clip(CircleShape).clickable(role = Role.Button) { way = false }.testTag("way_back158"), contentAlignment = Alignment.Center) {
-                    Icon(Icons.AutoMirrored.Outlined.ArrowBack, stringResource(R.string.back), tint = Color.White) }
-                Text(stringResource(R.string.scan_kind_card), color = Color.White, fontSize = 21.sp, fontWeight = FontWeight.Bold)
-            }
-            Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 16.dp)) { CardWay158() }
-        }
     }
 }
 

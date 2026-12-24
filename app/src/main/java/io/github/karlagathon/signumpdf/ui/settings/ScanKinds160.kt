@@ -89,8 +89,6 @@ import io.github.karlagathon.signumpdf.ui.scan.Line160s
 import io.github.karlagathon.signumpdf.ui.scan.ScanKind
 import io.github.karlagathon.signumpdf.ui.scan.Switch160
 import io.github.karlagathon.signumpdf.ui.scan.afterKey160
-import io.github.karlagathon.signumpdf.ui.scan.carefulPicture158
-import io.github.karlagathon.signumpdf.ui.scan.fastPicture158
 import io.github.karlagathon.signumpdf.ui.scan.idDocument
 import io.github.karlagathon.signumpdf.ui.scan.kindPicture158
 import io.github.karlagathon.signumpdf.ui.scan.scanFilterLabels
@@ -144,10 +142,9 @@ private fun Row160s(icon: ImageVector, title: String, value: String?, tag: Strin
 @Composable
 private fun KindTile160(p: ScanPage158, modifier: Modifier, onClick: () -> Unit) {
     val c = LocalSignum.current; val kind = p.kind!!; val f = filterOf(kind); val low = fit157().low
-    val careful = Prefs.careful160(kind == ScanKind.PASSPORT); val sec = Prefs.after160(afterKey160(kind, careful))
+    val sec = Prefs.after160(afterKey160(kind))
     val clock = if (sec == 0) "" else " · " + if (sec < 0) stringResource(R.string.d160_after_wait_short) else stringResource(R.string.d160_sec, sec)
     val (icon, way) = when {
-        kind.idDocument -> (if (careful) Icons.Outlined.CenterFocusStrong else Icons.Outlined.Bolt) to stringResource(if (careful) R.string.d158_careful else R.string.d158_fast) + clock
         kind == ScanKind.BOOK -> Icons.Outlined.MenuBook to stringResource(when (Prefs.scanBookChoice) { "both" -> R.string.book_two_pages; "whole" -> R.string.book_one_picture; "left" -> R.string.scan_book_left; "right" -> R.string.scan_book_right; else -> R.string.d160_book_ask }) + clock
         sec == 0 -> Icons.Outlined.VisibilityOff to stringResource(R.string.d160_no_preview)
         else -> Icons.Outlined.Timer to seconds(sec)
@@ -197,36 +194,16 @@ private fun MainScanner160() {
 /** one kind: its own things first, then the picture afterwards, then the starting filter. The same order everywhere. */
 @Composable
 internal fun KindPage160(kind: ScanKind) {
-    val pass = kind == ScanKind.PASSPORT
-    var careful by remember(kind) { mutableStateOf(Prefs.careful160(pass)) }
     val own: @Composable () -> Unit = {
-        if (kind.idDocument) {
-            fun choose(v: Boolean) { careful = v; if (pass) Prefs.carefulPass160 = v else Prefs.carefulCard158 = v }
-            Box(Modifier.testTag("card_way158")) { Even160(2, 10.dp) { i, m -> Way160(careful == (i == 1), i == 1, m) { choose(i == 1) } } } }
         if (kind == ScanKind.BOOK) { Head160s(stringResource(R.string.open_book_sub)); Book160() }
     }
-    val key = afterKey160(kind, careful)
+    val key = afterKey160(kind)
     val after: @Composable () -> Unit = { AfterPick160(key) }
     val look: @Composable () -> Unit = { Head160s(stringResource(R.string.start_filter_title)); Looks160(kind) }
-    val guide: @Composable () -> Unit = { if (kind.idDocument) { var on by remember(kind) { mutableStateOf(if (pass) Prefs.guidePass160 else Prefs.scanGuide150) }
-        Box(Modifier.padding(top = 14.dp)) { Line160s(Icons.Outlined.TipsAndUpdates, stringResource(R.string.d160_guide), stringResource(R.string.d158_guide_sub), "scan_guide158", onClick = { on = !on; if (pass) Prefs.guidePass160 = on else Prefs.scanGuide150 = on }) { Switch160(on) } } } }
     if (fit157().lying) Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-        if (kind.idDocument || kind == ScanKind.BOOK) { Column(Modifier.weight(1f)) { own(); guide() }; Column(Modifier.weight(1f)) { after(); look() } }
+        if (kind == ScanKind.BOOK) { Column(Modifier.weight(1f)) { own() }; Column(Modifier.weight(1f)) { after(); look() } }
         else { Column(Modifier.weight(1f)) { after() }; Column(Modifier.weight(1f)) { look(); if (kind == ScanKind.DOCUMENT) Paper160() } }
-    } else Column(Modifier.fillMaxWidth().padding(vertical = 8.dp)) { own(); if (kind.idDocument || kind == ScanKind.BOOK) Box(Modifier.height(14.dp)); after(); look(); if (kind == ScanKind.DOCUMENT) Paper160(); guide() }
-}
-
-@Composable
-private fun Way160(on: Boolean, careful: Boolean, modifier: Modifier, onClick: () -> Unit) {
-    val c = LocalSignum.current
-    Box(modifier.pick160(on).clickable(role = Role.RadioButton, onClick = onClick).semantics { selected = on }.testTag(if (careful) "way_careful158" else "way_fast158")) {
-        Column(Modifier.fillMaxWidth().padding(horizontal = 9.dp, vertical = 12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-            Canvas(Modifier.fillMaxWidth().height(92.dp)) { val o = Offset(size.width / 2 + if (careful) 0f else 8.dp.toPx(), size.height / 2); val u = minOf(size.height / 205f, size.width / 330f); if (careful) carefulPicture158(o, u, .8f) else fastPicture158(o, u, .6f) }
-            AdaptiveLabel(stringResource(if (careful) R.string.d158_careful else R.string.d158_fast), if (on) c.homeIcon else c.text, Modifier.fillMaxWidth().padding(top = 6.dp), maxSp = 19f, minSp = 12f, lines = 1)
-            Text(stringResource(if (careful) R.string.d160_way_careful else R.string.d160_way_fast), color = c.text2, fontSize = 14.sp, lineHeight = 18.sp, textAlign = TextAlign.Center, modifier = Modifier.padding(top = 3.dp))
-        }
-        if (on) Tick160(Modifier.align(Alignment.TopEnd).padding(9.dp))
-    }
+    } else Column(Modifier.fillMaxWidth().padding(vertical = 8.dp)) { own(); if (kind == ScanKind.BOOK) Box(Modifier.height(14.dp)); after(); look(); if (kind == ScanKind.DOCUMENT) Paper160() }
 }
 
 /** the gold clock with a slider that stops at five places; drawn, dragged or simply touched */

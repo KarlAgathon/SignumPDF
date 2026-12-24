@@ -1157,14 +1157,7 @@ fun ScanScreen() {
             SignumDialog(stringResource(R.string.scan_quality_warning), { decision.complete(false) },
                 stringResource(R.string.scan_keep_capture), { decision.complete(true) }) {}
         }
-        // 1.5.2: a small picture of the card's front for the "turn it over" help; the pages themselves are only read
-        var front152 by remember { mutableStateOf<Bitmap?>(null) }
         val after160 = remember { After160() }
-        LaunchedEffect(backOf) {
-            front152 = null; androidx.compose.runtime.snapshotFlow { after160.now }.first { it == null }
-            val page = pages.firstOrNull { it.file.absolutePath == backOf } ?: return@LaunchedEffect
-            front152 = withContext(Dispatchers.IO) { takenPicture158(page) }
-        }
         Box(Modifier.fillMaxSize()) {
         CameraScan(scanKind, { scanKind = it }, pages.size, backOf != null, continuous && replacement == null,
             onShot = { jpeg, kind, manual, blurry, fairScan, liveOutline ->
@@ -1423,7 +1416,7 @@ fun ScanScreen() {
                 if (pages.isEmpty()) { ScanSession.clear(ctx); App.back() }
             }, onGallery = { internalCamera = false; importImages.launch(arrayOf("image/*")) },
             onNoCamera = { Diagnostics.scanEvent(Diagnostics.ScanEvent.CAMERA_DENIED_OR_UNAVAILABLE); internalCamera = false; googleError = R.string.scanner_internal_failed },
-            onSkipBack = { Diagnostics.scanEvent(Diagnostics.ScanEvent.REAR_SKIPPED); backOf = null; internalCamera = false }, front152 = front152,
+            onSkipBack = { Diagnostics.scanEvent(Diagnostics.ScanEvent.REAR_SKIPPED); backOf = null; internalCamera = false },
             mayPick158 = replacement == null && f159.wanted == null, onPickKind = { internalCamera = false; kinds158 = 2 },
             hold160 = after160.now != null, again160 = after160.again, onSoft160 = { after160.soft = it })
         AfterHost160(after160, pages, onRetake = { shot -> if (shot.back) backOf = shot.path else { backOf = null; val rest = pages.filter { it.file.absolutePath != shot.path }; commit(rest, (rest.size - 1).coerceAtLeast(0)) } },
@@ -2488,12 +2481,30 @@ internal val scanFilterLabels = mapOf(
 )
 
 
+/**
+ * 1.6.3 (owner's video 24.12.2026: yellow stains and pale letters in the small pictures, none in the page itself): a look worked out on
+ * 200 dots takes a shadow for colour. So the look is made on a page of a proper size, and only then made small.
+ */
+internal fun smallPicture163(page: ScanPage, side: Int): Bitmap? = runCatching {
+    val b = renderScanPage(page, maxOf(side, 1100))?.bitmap ?: return null
+    val k = side.toFloat() / maxOf(b.width, b.height); if (k >= 1f) return b
+    // halved step by step, so thin letters stay
+    var now = b
+    while (maxOf(now.width, now.height) > side) {
+        val f = maxOf(.5f, side.toFloat() / maxOf(now.width, now.height))
+        val next = Bitmap.createScaledBitmap(now, (now.width * f).roundToInt().coerceAtLeast(1), (now.height * f).roundToInt().coerceAtLeast(1), true)
+        if (next === now) break
+        now.recycle(); now = next
+    }
+    now
+}.getOrNull()
+
 /** beta.12: the thumbnail shows the finished page (crop + filter), not the raw photo */
 @Composable
 internal fun pageThumb(page: ScanPage, side: Int = 200): Bitmap? {
     // 1.6.2: the small picture stays until the new one is there (it went white after every change)
     var image by remember(page.file.absolutePath, side) { mutableStateOf<Bitmap?>(null) }
-    LaunchedEffect(page, side) { image = withContext(Dispatchers.IO) { runCatching { renderScanPage(page, side)?.bitmap }.getOrNull() } }
+    LaunchedEffect(page, side) { image = withContext(Dispatchers.IO) { smallPicture163(page, side) } }
     return image
 }
 

@@ -77,10 +77,10 @@ internal enum class Next160 { TURN, LAST, MORE }
 
 internal class Shot160(val path: String, val back: Boolean, val kind: ScanKind, val next: Next160, val soft: Boolean, val seconds: Int)
 
-/** Pure (tested): the setting belongs to what is scanned; a card has one for "Careful" and one for "Fast" */
-internal fun afterKey160(kind: ScanKind, careful: Boolean): String = if (kind.idDocument) kind.name + (if (careful) "_CAREFUL" else "_FAST") else kind.name
-/** 1.6.1 (owner 24.12.2026: "the picture stays, I look at it slowly and go on myself"): the careful way waits for a touch; nothing for everything that has to be quick */
-internal fun afterDefault160(key: String): Int = if (key.endsWith("_CAREFUL")) -1 else 0
+/** Pure (tested): the setting belongs to what is scanned. 1.6.3: one for each kind, without a careful and a fast way */
+internal fun afterKey160(kind: ScanKind): String = "K163_" + kind.name
+/** 1.6.3 (owner 24.12.2026): the camera goes on at once; everything is seen in the scan preview. Who wants to look chooses it in Settings */
+internal fun afterDefault160(@Suppress("UNUSED_PARAMETER") key: String): Int = 0
 /** none, 2, 3, 5 seconds, until touched */
 internal val AFTER160 = listOf(0, 2, 3, 5, -1)
 
@@ -97,7 +97,7 @@ internal class After160 {
 
     /** true = the picture is shown and [Next160.LAST] has to wait for it */
     fun show(page: ScanPage, next: Next160, back: Boolean = false): Boolean {
-        val s = Prefs.after160(afterKey160(page.kind, Prefs.careful160(page.kind == ScanKind.PASSPORT))); if (s == 0) return false
+        val s = Prefs.after160(afterKey160(page.kind)); if (s == 0) return false
         now = Shot160(page.file.absolutePath, back, page.kind, next, soft, s); return true
     }
 }

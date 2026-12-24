@@ -217,8 +217,8 @@ class Release159Test {
     }
 
     /** Fast is never touched by it */
-    @Test fun exactCutIsOnlyForCareful() {
-        val c = main("ui/scan/CardCut159.kt"); assertTrue(c.contains("kind != ScanKind.CARD || !Prefs.carefulCard158")); assertTrue(main("ui/scan/ScanScreen.kt").contains("cardCut159(jpeg, kind, edges) ?: CropGeometry.expand(edges, 1.025f)"))
+    @Test fun exactCutIsOnlyForCards() {
+        val c = main("ui/scan/CardCut159.kt"); assertTrue(c.contains("kind != ScanKind.CARD ||")); assertTrue(main("ui/scan/ScanScreen.kt").contains("cardCut159(jpeg, kind, edges) ?: CropGeometry.expand(edges, 1.025f)"))
     }
 
     /** every entry of the bar stands in one line, so its height never changes */

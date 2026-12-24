@@ -1,7 +1,6 @@
 package io.github.karlagathon.signumpdf.ui.scan
 
 import androidx.exifinterface.media.ExifInterface
-import io.github.karlagathon.signumpdf.data.Prefs
 import io.github.karlagathon.signumpdf.pdf.PdfTools
 import io.github.karlagathon.signumpdf.scan.CardEdge159
 import io.github.karlagathon.signumpdf.scan.CropGeometry
@@ -9,11 +8,11 @@ import java.io.File
 import kotlin.math.hypot
 
 /**
- * 1.5.9 (owner 23.12.2026): the exact cut of an ID card, only for Careful. Fast never comes here. null = the card is cut as it always
+ * 1.5.9 (owner 23.12.2026): the exact cut of an ID card (1.6.3: for every card). null = the card is cut as it always
  * was. The picture is only measured on a smaller copy; the photo itself, its resolution and its look stay untouched.
  */
 internal fun cardCut159(photo: File, kind: ScanKind, edges: FloatArray): FloatArray? {
-    if (kind != ScanKind.CARD || !Prefs.carefulCard158 || !CropGeometry.valid(edges)) return null
+    if (kind != ScanKind.CARD || !CropGeometry.valid(edges)) return null
     return runCatching {
         val bmp = PdfTools.loadBitmapOriented(photo.path, 2400) ?: return null
         val w = bmp.width; val h = bmp.height

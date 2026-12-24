@@ -92,7 +92,7 @@ class Update160Test {
     private fun view() = App.activity!!.window.decorView
 
     private val folder get() = File(ctx.filesDir, "documents/Papers").apply { mkdirs() }
-    @org.junit.After fun clean() { runCatching { ui { ScanSession.clear(ctx); Prefs.recents.filter { it.uri.startsWith("file") }.forEach { Prefs.removeRecent(it.uri) }; Prefs.saveMore160 = false; Prefs.saveAsk160 = false; Prefs.carefulCard158 = false; listOf("CARD_CAREFUL", "CARD_FAST", "DOCUMENT", "BOOK").forEach { k -> Prefs.setAfter160(k, afterDefault160(k)) } }; folder.deleteRecursively() } }
+    @org.junit.After fun clean() { runCatching { ui { ScanSession.clear(ctx); Prefs.recents.filter { it.uri.startsWith("file") }.forEach { Prefs.removeRecent(it.uri) }; Prefs.saveMore160 = false; Prefs.saveAsk160 = false; listOf("K163_CARD", "CARD_FAST", "DOCUMENT", "BOOK").forEach { k -> Prefs.setAfter160(k, afterDefault160(k)) } }; folder.deleteRecursively() } }
     private fun all(tag: String) = rule.onAllNodesWithTag(tag, useUnmergedTree = true).fetchSemanticsNodes()
     /** nothing is cut, and nothing hangs out of the screen */
     private fun whole(tag: String) { wait(tag); val v = App.activity!!.window.decorView; all(tag).forEach { n -> val b = n.boundsInWindow; assertTrue("$tag is cut: $b of ${n.size}", b.width >= n.size.width - 2 && b.height >= n.size.height - 2 && b.right <= v.width + 1 && b.bottom <= v.height + 1) } }
@@ -195,8 +195,8 @@ class Update160Test {
             val tiles = listOf("card", "passport", "document", "book", "business", "whiteboard").map { box("scan_page_$it") }; assertTrue("all the same size: ${tiles.map { it.width to it.height }}", tiles.all { kotlin.math.abs(it.width - tiles[0].width) < 3 })
             tap("scanner_dropdown"); wait("scanner_option_google"); shot("651_main_$e"); tap("scanner_option_signum"); gone("scanner_option_google")
             for (p in listOf("card", "passport", "document", "book", "business", "whiteboard", "shake", "sound")) { tap("scan_page_$p"); Thread.sleep(500); shot("652_${p}_$e")
-                if (p == "card") { tap("way_careful158"); wait("after160_2"); tap("after160_2"); Thread.sleep(300); assertTrue(words("after160_text"), "3" in words("after160_text")); runCatching { rule.onNodeWithTag("after160_3", useUnmergedTree = true).performScrollTo() }; tap("after160_3"); assertEquals(5, Prefs.after160("CARD_CAREFUL")); shot("653_five_$e")
-                    val a = box("after160_3"); val b = box("after160_0"); finger(Offset(a.center.x, a.top + a.height * .3f), Offset(b.center.x, a.top + a.height * .3f)); assertEquals("drawn to Off", 0, Prefs.after160("CARD_CAREFUL")); tap("after160_4"); assertEquals(-1, Prefs.after160("CARD_CAREFUL")); tap("after160_2"); tap("way_fast158"); assertEquals("fast stays quick", 0, Prefs.after160("CARD_FAST")) }
+                if (p == "card") { wait("after160_2"); tap("after160_2"); Thread.sleep(300); assertTrue(words("after160_text"), "3" in words("after160_text")); runCatching { rule.onNodeWithTag("after160_3", useUnmergedTree = true).performScrollTo() }; tap("after160_3"); assertEquals(5, Prefs.after160("K163_CARD")); shot("653_five_$e")
+                    val a = box("after160_3"); val b = box("after160_0"); finger(Offset(a.center.x, a.top + a.height * .3f), Offset(b.center.x, a.top + a.height * .3f)); assertEquals("drawn to Off", 0, Prefs.after160("K163_CARD")); tap("after160_4"); assertEquals(-1, Prefs.after160("K163_CARD")); tap("after160_2"); ui { Prefs.setAfter160("K163_CARD", 0) } }
                 if (p == "book") { tap("book_choice_whole"); assertEquals("whole", Prefs.scanBookChoice); tap("book_choice_both") }
                 if (p == "document") { runCatching { rule.onNodeWithTag("start_filter_document_original", useUnmergedTree = true).performScrollTo() }; tap("start_filter_document_original"); assertEquals("ORIGINAL", Prefs.scanStartFilter("DOCUMENT"));
                     runCatching { rule.onNodeWithTag("start_paper_A4", useUnmergedTree = true).performScrollTo() }; tap("start_paper_A4"); assertEquals("A4", Prefs.scanPaper); runCatching { rule.onNodeWithTag("start_margin_0", useUnmergedTree = true).performScrollTo() }; tap("start_margin_0"); assertEquals(0f, Prefs.scanMargin, .1f); shot("655_paper_$e"); tap("start_margin_24"); ui { Prefs.startPaper160 = "FIT" } }
@@ -212,11 +212,11 @@ class Update160Test {
     /** the gold button takes a picture although "takes by itself" is on (owner 23.12.2026) */
     @Test fun h_theButtonAlwaysTakes() {
         runCatching { instr.uiAutomation.grantRuntimePermission(ctx.packageName, android.Manifest.permission.CAMERA) }; val auto = Prefs.scanAutoCapture
-        try { ui { ScanSession.clear(ctx); Prefs.scanAutoCapture = true; Prefs.lastKind158 = "DOCUMENT"; Prefs.setAfter160("DOCUMENT", -1); App.home(); App.go(Screen.Scan) }; wait("kinds158"); tap("kinds_scan158"); wait("shutter"); Thread.sleep(5000)
+        try { ui { ScanSession.clear(ctx); Prefs.scanAutoCapture = true; Prefs.lastKind158 = "DOCUMENT"; Prefs.setAfter160("K163_DOCUMENT", -1); App.home(); App.go(Screen.Scan) }; wait("kinds158"); tap("kinds_scan158"); wait("shutter"); Thread.sleep(5000)
             rule.waitUntil(60_000) { val s = all("shutter").firstOrNull(); s != null && rule.runOnUiThread { !s.config.contains(androidx.compose.ui.semantics.SemanticsProperties.Disabled) } }; whole("cam_auto"); whole("cam_flash158"); shot("665_camera_$name"); tap("shutter"); runCatching { tap("shutter") }
             val end = android.os.SystemClock.uptimeMillis() + 180_000; while (ScanSession.load(ctx).isEmpty() && android.os.SystemClock.uptimeMillis() < end) { rule.mainClock.advanceTimeBy(100); rule.waitForIdle(); Thread.sleep(200) }
             assertTrue("taken", ScanSession.load(ctx).isNotEmpty()); wait("after160"); shot("666_after_$name"); tap("after160_done"); gone("cameraScan"); wait("scan_preview"); shot("667_preview_$name")
-        } finally { ui { Prefs.scanAutoCapture = auto; Prefs.setAfter160("DOCUMENT", 0); App.home(); ScanSession.clear(ctx) } }
+        } finally { ui { Prefs.scanAutoCapture = auto; Prefs.setAfter160("K163_DOCUMENT", 0); App.home(); ScanSession.clear(ctx) } }
     }
 
     /** a held word stays under the finger, also on a page that begins in the middle of the screen; and the page grows once, not with every word */
@@ -290,7 +290,7 @@ class Update160Test {
     /** the new words in the language of the app (set from outside) */
     @Test fun w_words() {
         val l = App.activity!!.resources.configuration.locales[0].language; ui { Prefs.saveMore160 = true }
-        ui { App.home(); App.go(Screen.Settings) }; tap("settings_section_${R.string.nav_scan}"); wait("scan_page_card"); Thread.sleep(700); shot("670_${l}_scanning"); tap("scan_page_card"); tap("way_careful158"); Thread.sleep(500); shot("671_${l}_card"); back(); tap("scan_page_book"); Thread.sleep(500); shot("672_${l}_book")
+        ui { App.home(); App.go(Screen.Settings) }; tap("settings_section_${R.string.nav_scan}"); wait("scan_page_card"); Thread.sleep(700); shot("670_${l}_scanning"); tap("scan_page_card"); Thread.sleep(500); shot("671_${l}_card"); back(); tap("scan_page_book"); Thread.sleep(500); shot("672_${l}_book")
         scan(listOf(1, 2), null); shot("673_${l}_tools"); tool("crop"); shot("674_${l}_crop"); tool("free"); wait("corner_0"); Thread.sleep(1500); shot("675_${l}_crop"); tap("crop_cancel"); back(); tap("scan_finish"); if (has("where159")) tap("where159_new"); wait("scan_fmt_pdf"); Thread.sleep(1500); shot("676_${l}_save"); turn(true); shot("677_${l}_save_land"); turn(false)
         ui { ScanSession.clear(ctx); App.saved160 = Saved160(android.net.Uri.parse("content://x/1"), "Letter 23.12.2026.pdf", "/storage/emulated/0/Documents/Signum/Letter 23.12.2026.pdf", null, 412_000, 2, "application/pdf"); App.home(); App.go(Screen.Saved) }; wait("saved160"); shot("678_${l}_saved")
         show { AfterView160(Shot160("w", false, ScanKind.CARD, Next160.TURN, false, -1), card(true), {}, {}, {}) }; wait("after160_picture"); shot("679_${l}_after"); turn(true); shot("680_${l}_after_land"); turn(false)

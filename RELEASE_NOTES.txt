@@ -1,3 +1,12 @@
+SIGNUM PDF 1.6.3 • build 150
+
+- [CHANGED] Camera: a thin white outline with four blue points while it looks, green when the paper or card is found, and the picture is taken at once.
+- [CHANGED] ID card and passport: no guide over the picture, no focusing step and no waiting picture between the two sides. Take the front, turn the card, the back is taken by itself. Both sides are seen in the scan preview and can be taken again there.
+- [FIXED] A card may be further away: it is taken from 40 % of the width of the picture on (55 % before), so "move closer" no longer holds it up.
+- [CHANGED] The exact cut along the edge of the card is used for every card.
+- [FIXED] The small pictures of a scan show the page as it is: no yellow stains and no pale letters.
+- [CHANGED] Diagnostics: when the camera waits, the report says why (too small, blurred, same side). Nothing of the document.
+
 SIGNUM PDF 1.6.2 • build 149
 
 - [FIXED] QR code: the screen can always be left. A code that was closed is no longer read again at once.

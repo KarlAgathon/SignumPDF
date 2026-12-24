@@ -53,9 +53,8 @@ class Release160Test {
         for (k in ScanKind.entries) assertTrue(look(k), io.github.karlagathon.signumpdf.scan.ScanFilter.entries.any { it.name == look(k) })
     }
 
-    @Test fun onlyTheCarefulWayWaitsByItself() {
-        assertEquals(-1, afterDefault160(afterKey160(ScanKind.CARD, true))); assertEquals(-1, afterDefault160(afterKey160(ScanKind.PASSPORT, true)))
-        for (k in ScanKind.entries) assertEquals(k.name, 0, afterDefault160(afterKey160(k, false)))
+    @Test fun nothingWaitsByItself() {
+        for (k in ScanKind.entries) assertEquals(k.name, 0, afterDefault160(afterKey160(k)))
         assertEquals("Off is always there", 0, AFTER160.first())
     }
 
@@ -69,6 +68,6 @@ class Release160Test {
 
     @Test fun version() {
         val g = listOf(java.io.File("build.gradle.kts"), java.io.File("app/build.gradle.kts")).first { it.exists() && it.readText().contains("versionCode") }.readText()
-        assertTrue(g.contains("versionCode = 149")); assertTrue(g.contains("versionName = \"1.6.2\""))
+        assertTrue(g.contains("versionCode = 150")); assertTrue(g.contains("versionName = \"1.6.3\""))
     }
 }

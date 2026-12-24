@@ -87,7 +87,7 @@ class Update158Test {
         ui { names.take(5).forEach { n -> val p = File(folder, "$n.pdf").absolutePath; if (p !in Prefs.favorites) Prefs.toggleFavorite(p) } }
     }
     @org.junit.After fun thread() { android.util.Log.i("SIGNUMTEST", "test thread id=" + Thread.currentThread().id) }
-    @org.junit.After fun clean() { runCatching { ui { folder.listFiles().orEmpty().forEach { if (it.absolutePath in Prefs.favorites) Prefs.toggleFavorite(it.absolutePath) }; Prefs.carefulCard158 = false }; folder.deleteRecursively() } }
+    @org.junit.After fun clean() { runCatching { ui { folder.listFiles().orEmpty().forEach { if (it.absolutePath in Prefs.favorites) Prefs.toggleFavorite(it.absolutePath) }}; folder.deleteRecursively() } }
     private fun all(tag: String) = rule.onAllNodesWithTag(tag, useUnmergedTree = true).fetchSemanticsNodes()
     /** nothing is cut: what is drawn is as big as what was measured */
     private fun whole(tag: String) = all(tag).forEach { n -> val b = n.boundsInWindow; assertTrue("$tag is cut: $b of ${n.size}", b.width >= n.size.width - 2 && b.height >= n.size.height - 2) }
@@ -145,9 +145,6 @@ class Update158Test {
             tap("settings_section_${R.string.nav_scan}"); wait("scan_page_card"); shot("320_scan_settings_$e")
             for (p in listOf("card", "book", "document", "shake", "sound")) {
                 tap("scan_page_$p"); assertTrue(!has("scan_page_card")); shot("321_${p}_$e")
-                if (p == "card") { tap("way_fast158"); assertTrue(!Prefs.carefulCard158); shot("322_fast_$e"); tap("way_careful158"); assertTrue(Prefs.carefulCard158)
-                    // written down, so it is still there after the app was closed; and a new read gives the same
-                    ui { Prefs.init(ctx) }; assertTrue("remembered", Prefs.carefulCard158); shot("323_careful_$e"); ui { Prefs.carefulCard158 = false } }
                 back(); wait("scan_page_card")
             }
             back(); wait("settings_section_${R.string.nav_scan}"); ui { App.back() }
@@ -162,12 +159,11 @@ class Update158Test {
             for (k in 0 until 7) {
                 whole("kinds_scan158"); whole("kinds_close158"); whole("kind_now158"); shot("330_kind_${k}_$e")
                 val now = all("kind_now158").first(); seen += rule.runOnIdle { now.config.getOrNull(androidx.compose.ui.semantics.SemanticsProperties.ContentDescription).toString() }
-                if (has("kind_way158")) { tap("kind_way158"); wait("card_way158"); shot("331_way_$e"); tap("way_careful158"); back(); assertTrue(Prefs.carefulCard158); ui { Prefs.carefulCard158 = false } }
                 val b = box("kind_now158"); finger(Offset(b.right - 20, b.center.y), Offset(b.left + 30, b.center.y)); Thread.sleep(500); rule.waitForIdle()
             }
             assertEquals("every kind comes by swiping: $seen", 7, seen.size)
             // round once: the document is in the middle again; the next one is the ID card
-            val b = box("kind_now158"); finger(Offset(b.right - 20, b.center.y), Offset(b.left + 30, b.center.y)); Thread.sleep(400); wait("kind_way158")
+            val b = box("kind_now158"); finger(Offset(b.right - 20, b.center.y), Offset(b.left + 30, b.center.y)); Thread.sleep(400); rule.waitUntil(5_000) { all("kind_now158").isNotEmpty() }
             tap("kinds_scan158"); assertEquals("CARD", Prefs.lastKind158); Thread.sleep(6000); rule.waitForIdle(); shot("332_camera_card_$e")
             if (has("cameraScan")) {
                 for (t in listOf("cam_close158", "cam_auto", "cam_flash158", "shutter", "cam_gallery150")) whole(t)
@@ -204,9 +200,9 @@ class Update158Test {
             ui { App.home(); io.github.karlagathon.signumpdf.scan.ScanSession.clear(ctx); Prefs.lastKind158 = "WHITEBOARD"; App.go(Screen.Scan) }
             wait("kinds158"); tap("kinds_scan158"); take(1); tap("cam_close158"); Thread.sleep(2500); shot("345_board_$name")
             // both ways of the card open, wait and close without trouble
-            for (careful in listOf(true, false)) { ui { App.home(); io.github.karlagathon.signumpdf.scan.ScanSession.clear(ctx); Prefs.scanAutoCapture = true; Prefs.carefulCard158 = careful; Prefs.lastKind158 = "CARD"; App.go(Screen.Scan) }
+            run { val careful = "one"; ui { App.home(); io.github.karlagathon.signumpdf.scan.ScanSession.clear(ctx); Prefs.scanAutoCapture = true; Prefs.lastKind158 = "CARD"; App.go(Screen.Scan) }
                 wait("kinds158"); tap("kinds_scan158"); wait("cameraScan"); Thread.sleep(12_000); rule.waitForIdle(); shot("346_card_${careful}_$name") }
-        } finally { ui { Prefs.scanAutoCapture = auto; Prefs.carefulCard158 = false; App.home(); io.github.karlagathon.signumpdf.scan.ScanSession.clear(ctx) } }
+        } finally { ui { Prefs.scanAutoCapture = auto; App.home(); io.github.karlagathon.signumpdf.scan.ScanSession.clear(ctx) } }
     }
 
     /** the new words in the language of the app (set from outside) */

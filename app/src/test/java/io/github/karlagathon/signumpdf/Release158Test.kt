@@ -1,7 +1,6 @@
 package io.github.karlagathon.signumpdf
 
 import io.github.karlagathon.signumpdf.scan.CarefulCard158
-import io.github.karlagathon.signumpdf.scan.CarefulCard158.Wait
 import io.github.karlagathon.signumpdf.ui.home.FKind
 import io.github.karlagathon.signumpdf.ui.home.FSort
 import io.github.karlagathon.signumpdf.ui.home.FSource
@@ -34,18 +33,6 @@ class Release158Test {
         }
     }
 
-    @Test fun carefulNeverWaitsForever() {
-        // sharp and focused: at once
-        assertEquals(Wait.TAKE, CarefulCard158.next(300, focused = true, sharp = true, seen = true, moved = .01f))
-        assertEquals(Wait.AGAIN, CarefulCard158.next(300, focused = false, sharp = true, seen = true, moved = .01f))
-        assertEquals(Wait.AGAIN, CarefulCard158.next(900, focused = true, sharp = false, seen = true, moved = .01f))
-        // whatever happens, after the longest wait there is a decision
-        for (f in listOf(true, false)) for (s in listOf(true, false)) for (v in listOf(true, false)) assertTrue(CarefulCard158.next(CarefulCard158.LONGEST, f, s, v, 0f) != Wait.AGAIN)
-        // the card was moved or taken away: no picture
-        assertEquals(Wait.STOP, CarefulCard158.next(300, true, true, true, .09f)); assertEquals(Wait.STOP, CarefulCard158.next(700, true, true, false, 0f))
-        assertTrue(CarefulCard158.LONGEST <= 1_200)
-    }
-
     @Test fun theBackWaitsForTheTurn() {
         assertFalse(CarefulCard158.backMayCome(900, true)); assertTrue(CarefulCard158.backMayCome(1_600, true))
         assertFalse(CarefulCard158.backMayCome(1_600, false)); assertTrue(CarefulCard158.backMayCome(4_000, false))
@@ -57,14 +44,11 @@ class Release158Test {
         assertFalse(CarefulCard158.better(60.0, 900.0, false))
     }
 
-    /** "Brzo" is the 1.5.7 way: the old rules stand unchanged, everything new only runs in the careful way */
-    @Test fun fastIsTheOldWay() {
+    /** 1.6.3: there is one way again, the one of 1.5.7: its rules stand unchanged */
+    @Test fun theOldWayStands() {
         val c = main("ui/scan/CameraScan.kt")
-        for (old in listOf("SteadyGate(.022f, 550L, 3)", "SteadyGate(.022f, 650L, 4)", "now - steadySince >= 450L", "private const val BURST = 1", "needFrames = if (Prefs.careful160(kind == ScanKind.PASSPORT)) 4 else 2",
-            "val careful = careful158 && !manual && shotKind.idDocument", "DIGITAL_CARD_ZOOM && !careful158 &&", "(!careful158 || io.github.karlagathon.signumpdf.scan.CarefulCard158.backMayCome")) assertTrue(old, c.contains(old))
-        assertTrue(main("data/Prefs.kt").contains("getBoolean(\"card_careful158\", true)"))
-        // the way the card is chosen never touches resolution or processing
-        assertFalse(main("ui/scan/ScanScreen.kt").contains("carefulCard158"))
+        for (old in listOf("SteadyGate(.022f, 550L, 3)", "SteadyGate(.022f, 650L, 4)", "now - steadySince >= 450L", "private const val BURST = 1", "if (DIGITAL_CARD_ZOOM && !cardZoomApplied", "CarefulCard158.backMayCome")) assertTrue(old, c.contains(old))
+        assertFalse(c.contains("careful158")); assertFalse(main("data/Prefs.kt").contains("card_careful158"))
     }
 
     @Test fun nothingLostInTheSortBar() {
