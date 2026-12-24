@@ -14,16 +14,16 @@ import org.opencv.features2d.ORB
 /**
  * 1.6.3: do two pictures of the camera show the same page, also when the hand has moved, turned or come nearer in between? Small marks of
  * the print are looked for in both; on the same page they fit together all over it. Pages of one letter share only their heading, so it
- * counts over how much of the picture they fit (measured on a real contract: same page 11 to 20 of 24 fields, other pages at most 6).
+ * counts over how much of the picture they fit (measured on a real contract: same page 14 to 20 of 24 fields, other pages at most 9).
  */
 internal object SameView163 {
-    const val FIELDS = 9
+    const val FIELDS = 12
 
     fun same(a: IntArray, b: IntArray, w: Int, h: Int): Boolean = runCatching { fields(a, b, w, h) >= FIELDS }.getOrDefault(false)
 
     fun fields(a: IntArray, b: IntArray, w: Int, h: Int): Int {
         val all = ArrayList<Mat>(); fun <T : Mat> keep(m: T): T { all += m; return m }
-        val orb = ORB.create(700, 1.2f, 6, 15, 0, 2, ORB.HARRIS_SCORE, 31, 10)
+        val orb = ORB.create(1200, 1.2f, 6, 30, 0, 2, ORB.HARRIS_SCORE, 61, 10)
         try {
             fun grey(v: IntArray): Mat = keep(Mat(h, w, CvType.CV_8UC1)).also { m -> m.put(0, 0, ByteArray(w * h) { v[it].toByte() }) }
             val none = keep(Mat()); val ka = keep(MatOfKeyPoint()); val kb = keep(MatOfKeyPoint()); val da = keep(Mat()); val db = keep(Mat())

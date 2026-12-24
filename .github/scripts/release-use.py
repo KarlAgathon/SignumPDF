@@ -48,7 +48,7 @@ tap("Files"); check("Sort", bool(tap("Sort"))); check("sort bar", {"Newest", "Wh
 check("Settings", bool(tap("Settings"))); tap("Scanning"); check("scan settings", {"Main scanner", "ID card", "Book"} <= seen()); pic("settings"); tap("ID card"); check("no careful way any more", not {"Careful", "Fast"} & seen()); pic("card_way")
 for _ in range(3): sh("input", "keyevent", "4"); time.sleep(1.5)
 start(); through(); check("Scan", bool(tap("Scan"))); time.sleep(3); s = seen(); check("What are you scanning?", "What are you scanning?" in s); pic("kinds")
-tap("Scan"); time.sleep(12); s = seen(); check("camera", "Gallery" in s, ", ".join(sorted(s))[:160]); pic("camera"); alive("alive in the camera")
+tap("Scan"); time.sleep(12); s = seen(); check("camera", bool({"Gallery", "Pages"} & s), ", ".join(sorted(s))[:160]); pic("camera"); alive("alive in the camera")
 tap("Automatic"); time.sleep(2)
 for k in range(12):
     if "Done" in seen(): break

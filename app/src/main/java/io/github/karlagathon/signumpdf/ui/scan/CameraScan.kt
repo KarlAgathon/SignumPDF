@@ -754,7 +754,7 @@ internal fun CameraScan(
                                             }.getOrDefault(LiveHints152.Result())
                                             ContextCompat.getMainExecutor(vc).execute { if (attached.get() && frameKind == kindNow.value) live152 = seen }
                                         }
-                                        if (frameKind == ScanKind.DOCUMENT && autoNow.value) patient163.feed(gray, uw, false, detection.corners != null, now0)
+                                        if (frameKind == ScanKind.DOCUMENT && autoNow.value) patient163.feed(gray, uw, false, detection.corners != null && (leanFull != null || aligned != null), now0)   // a paper finder must see it, not only edges
                                         val meanLight = detection.meanLuminance ?: gray.indices.step(97)
                                             .map { gray[it] }.average()
                                         val now = android.os.SystemClock.elapsedRealtime()
