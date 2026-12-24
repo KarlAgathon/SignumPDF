@@ -19,3 +19,15 @@ internal object LensMove162 {
     /** the page under a finger: only the part that is really shown counts. With cut margins the hidden rest of a page reaches under the next one. */
     fun page(y: Float, shown: List<Triple<Int, Float, Float>>): Int? = shown.minByOrNull { (_, top, bottom) -> maxOf(top - y, y - bottom, 0f) }?.first
 }
+
+/** How fast a finger is, from the way of its last 100 ms. The one of the system calls a finger still when its pictures come more than 40 ms apart, as on a slow phone. Pure (tested). */
+internal class Speed162 {
+    private val at = ArrayDeque<Triple<Long, Float, Float>>()
+    fun clear() = at.clear()
+    fun add(t: Long, x: Float, y: Float) { at.addLast(Triple(t, x, y)); while (at.size > 2 && t - at[1].first >= 100) at.removeFirst() }
+    /** pixels per second */
+    fun now(): Pair<Float, Float> {
+        val a = at.firstOrNull() ?: return 0f to 0f; val b = at.last(); val dt = b.first - a.first
+        return if (dt <= 0 || (at.size == 2 && dt > 250)) 0f to 0f else (b.second - a.second) * 1000f / dt to (b.third - a.third) * 1000f / dt
+    }
+}

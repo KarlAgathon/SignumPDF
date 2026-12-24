@@ -91,4 +91,9 @@ class Release162Test {
         val r = t.at(listOf(o), null, 340f, 201f)!!; assertEquals("Haus am Hafen", r.first); assertEquals("Hafen", r.first.substring(r.second, r.third)); assertEquals("Haus", t.at(listOf(o), null, 252f, 201f)!!.let { it.first.substring(it.second, it.third) })
         val two = words("b", 300f, 210f, "eins zwei\ndrei vier", h = 40f); assertEquals("drei", t.at(listOf(two), null, 256f, 215f)!!.let { it.first.substring(it.second, it.third) }); assertNull(t.at(emptyList(), null, 1f, 1f))
     }
+    @Test fun theSpeedOfAFingerAlsoOnASlowPhone() {
+        fun s(step: Long, by: Float, n: Int = 8) = io.github.karlagathon.signumpdf.ui.v159.Speed162().apply { for (k in 0 until n) add(k * step, 0f, k * by) }.now().second
+        assertEquals(1000f, s(8, 8f), 1f); assertEquals("one picture every 60 ms", 1000f, s(60, 60f), 1f); assertEquals(0f, s(10, 0f), 0f); assertEquals("a single touch", 0f, s(10, 9f, 1), 0f)
+        val stop = io.github.karlagathon.signumpdf.ui.v159.Speed162().apply { for (k in 0..5) add(k * 10L, 0f, k * 30f); for (k in 6..30) add(k * 10L, 0f, 150f) }; assertEquals("it has stopped", 0f, stop.now().second, 0f)
+    }
 }
