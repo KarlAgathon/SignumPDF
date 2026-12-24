@@ -1,5 +1,6 @@
 package io.github.karlagathon.signumpdf.ui.workspace
 
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
@@ -111,6 +112,7 @@ internal class BarHooks(
 )
 
 /** The workspace bottom bar: one relevant set of tools for the current state (selection, text, fill, Edit Form …). */
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
 internal fun WorkspaceBottomBar(st: WsState, actions: DocActions, listState: LazyListState, barScroll: ScrollState, h: BarHooks) {
     val s = st.s
@@ -165,9 +167,11 @@ internal fun WorkspaceBottomBar(st: WsState, actions: DocActions, listState: Laz
                     }
                 }, selected = true)
             }
-            Row(
-            Modifier.weight(1f).horizontalScroll(barScroll).padding(horizontal = 6.dp, vertical = 4.dp).heightIn(min = 60.dp),
-            horizontalArrangement = Arrangement.spacedBy(2.dp), verticalAlignment = Alignment.CenterVertically,
+            // 1.6.5 (owner 25.12.2026): two rows that scroll up and down instead of one that slides sideways
+            androidx.compose.foundation.layout.FlowRow(
+            Modifier.weight(1f).heightIn(min = 60.dp, max = if (io.github.karlagathon.signumpdf.ui.components.rows165() == 1) 72.dp else 140.dp)
+                .verticalScroll(barScroll).padding(horizontal = 6.dp, vertical = 4.dp),
+            horizontalArrangement = Arrangement.spacedBy(2.dp), verticalArrangement = Arrangement.spacedBy(4.dp),
         ) {
             when {
                 st.formEditMode -> {

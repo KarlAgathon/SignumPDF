@@ -1,5 +1,6 @@
 package io.github.karlagathon.signumpdf.ui.tools
 
+import androidx.compose.material.icons.outlined.MoreHoriz
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -285,20 +286,33 @@ fun PagesScreen(sessionId: String) {
             }
         }
         // 1.3.7 beta.5 (redesign 1.11): a floating bar for the chosen pages, otherwise the page tools
-        Box(Modifier.fillMaxWidth().windowInsetsPadding(WindowInsets.navigationBars).padding(horizontal = 10.dp, vertical = 8.dp)) {
+        var more165 by remember { mutableStateOf(false) }
+        fun act(key: String, icon: androidx.compose.ui.graphics.vector.ImageVector, label: String, dim: Boolean = false, run: () -> Unit) =
+            io.github.karlagathon.signumpdf.ui.components.BarItem157(key, icon, label, dim = dim, run = run)
+        val front165 = listOf(
+            act("rotate_right", Icons.Outlined.RotateRight, stringResource(R.string.rotate_right)) { rotate(90) },
+            act("share", Icons.Outlined.Share, stringResource(R.string.share)) { shareSelected() },
+            act("duplicate", Icons.Outlined.FilterNone, stringResource(R.string.duplicate)) { duplicate() },
+            act("delete", Icons.Outlined.Delete, stringResource(R.string.delete), sel.size >= n) { confirmDelete = true },
+        )
+        val rest165 = listOf(
+            act("rotate_left", Icons.Outlined.RotateLeft, stringResource(R.string.rotate_left)) { rotate(-90) },
+            act("extract", Icons.Outlined.ContentCut, stringResource(R.string.extract)) { extract() },
+            act("print", Icons.Outlined.Print, stringResource(R.string.t_print)) {
+                io.github.karlagathon.signumpdf.ui.home.QuickPrint.printSessionWith(s, false, sel.sorted().takeIf { it.size < n }, 1) },
+            act("crop", Icons.Outlined.Crop, stringResource(R.string.crop)) { cropDialog = true },
+        )
+        Column(Modifier.fillMaxWidth().windowInsetsPadding(WindowInsets.navigationBars).padding(horizontal = 10.dp, vertical = 8.dp)) {
+            if (any && more165) Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(22.dp)).background(c.surface).testTag("pages_more165")) {
+                io.github.karlagathon.signumpdf.ui.components.Grid165(rest165.size, 4, 80) { i, m ->
+                    io.github.karlagathon.signumpdf.ui.components.Entry157(rest165[i], "pages_" + rest165[i].key, m, 1) }
+            }
             Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(22.dp)).background(c.surface)
                 .border(1.dp, if (any) androidx.compose.ui.graphics.Color(0xFFC7AA72).copy(alpha = .6f) else c.separator, RoundedCornerShape(22.dp))
-                .horizontalScroll(rememberScrollState()).padding(4.dp).testTag(if (any) "pages_selection_bar" else "pages_tools")) {
+                .padding(4.dp).testTag(if (any) "pages_selection_bar" else "pages_tools")) {
                 if (any) {
-                    ToolButton(Icons.Outlined.RotateRight, stringResource(R.string.rotate_right), { rotate(90) })
-                    ToolButton(Icons.Outlined.RotateLeft, stringResource(R.string.rotate_left), { rotate(-90) })
-                    ToolButton(Icons.Outlined.ContentCut, stringResource(R.string.extract), { extract() })
-                    ToolButton(Icons.Outlined.FilterNone, stringResource(R.string.duplicate), { duplicate() })
-                    ToolButton(Icons.Outlined.Print, stringResource(R.string.t_print), {
-                        io.github.karlagathon.signumpdf.ui.home.QuickPrint.printSessionWith(s, false, sel.sorted().takeIf { it.size < n }, 1) })
-                    ToolButton(Icons.Outlined.Share, stringResource(R.string.share), { shareSelected() })
-                    ToolButton(Icons.Outlined.Crop, stringResource(R.string.crop), { cropDialog = true })
-                    ToolButton(Icons.Outlined.Delete, stringResource(R.string.delete), { confirmDelete = true }, enabled = sel.size < n)
+                    (front165 + act("more", Icons.Outlined.MoreHoriz, stringResource(R.string.more)) { more165 = !more165 }).forEach {
+                        io.github.karlagathon.signumpdf.ui.components.Entry157(it, "pages_" + it.key, Modifier.weight(1f), 1) }
                 } else {
                     ToolButton(Icons.Outlined.AddBox, stringResource(R.string.pages_add), { addMenu = true })
                     ToolButton(Icons.Outlined.CallSplit, stringResource(R.string.split), { splitMode = 0; splitDialog = true })

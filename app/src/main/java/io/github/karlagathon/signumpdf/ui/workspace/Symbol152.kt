@@ -1,5 +1,6 @@
 package io.github.karlagathon.signumpdf.ui.workspace
 
+import androidx.compose.material.icons.outlined.MoreHoriz
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -159,19 +160,21 @@ fun SymbolPanel(start: Overlay, onLive: (Overlay) -> Unit, onDone: (Overlay) -> 
                             set(cur.copy(filled = !cur.filled)) }
                     }
                 }
-                Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 6.dp, vertical = 6.dp).testTag("sym_tools")) {
-                    tools.forEach { k ->
-                        val on = k == shown
-                        Column(Modifier.width(74.dp).clip(RoundedCornerShape(16.dp)).clickable(role = Role.Tab) { tool = k }
+                var more165 by remember { mutableStateOf(false) }
+                val lines165 = if (tools.size <= 5) listOf(tools) else listOf(tools.take(4) + "more165") + if (more165) tools.drop(4).chunked(5) else emptyList()
+                Column(Modifier.fillMaxWidth().padding(horizontal = 6.dp, vertical = 6.dp).testTag("sym_tools")) { lines165.forEach { line165 -> Row(Modifier.fillMaxWidth()) {
+                    line165.forEach { k ->
+                        val on = if (k == "more165") more165 else k == shown
+                        Column(Modifier.weight(1f).clip(RoundedCornerShape(16.dp)).clickable(role = Role.Tab) { if (k == "more165") more165 = !more165 else tool = k }
                             .semantics { selected = on }.padding(vertical = 4.dp).testTag("sym_tool_$k"), horizontalAlignment = Alignment.CenterHorizontally) {
                             Box(Modifier.size(50.dp).clip(CircleShape).choice152(on, CircleShape), contentAlignment = Alignment.Center) {
-                                Icon(icon152(k), null, tint = Champagne.Soft, modifier = Modifier.size(25.dp))
+                                Icon(if (k == "more165") Icons.Outlined.MoreHoriz else icon152(k), null, tint = Champagne.Soft, modifier = Modifier.size(25.dp))
                             }
-                            io.github.karlagathon.signumpdf.ui.components.AdaptiveLabel(stringResource(title152(k)), if (on) Champagne.Soft else Color.White,
+                            io.github.karlagathon.signumpdf.ui.components.AdaptiveLabel(stringResource(if (k == "more165") R.string.more else title152(k)), if (on) Champagne.Soft else Color.White,
                                 Modifier.fillMaxWidth().padding(top = 4.dp, start = 2.dp, end = 2.dp), maxSp = 12.5f, minSp = 9f)
                         }
                     }
-                }
+                } } }
                 Row(Modifier.fillMaxWidth().padding(horizontal = 10.dp)) {
                     Text(stringResource(R.string.d152_back_to_start), color = if (cur != start) Color.White else Color(0xFF6A6A6E), fontSize = 15.sp,
                         fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center, modifier = Modifier.weight(1f).clip(RoundedCornerShape(16.dp))

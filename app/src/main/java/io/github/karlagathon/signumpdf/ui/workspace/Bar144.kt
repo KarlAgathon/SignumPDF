@@ -1,5 +1,9 @@
 package io.github.karlagathon.signumpdf.ui.workspace
 
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.getValue
+import io.github.karlagathon.signumpdf.ui.components.panel165
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -240,30 +244,26 @@ private fun BarButton144(icon: ImageVector, label: String, modifier: Modifier, e
 @Composable
 private fun SubRow144(name: String, items: List<Item144>, onOrder: () -> Unit, onBack: () -> Unit) {
     val c = LocalSignum.current
-    BoxWithConstraints(Modifier.fillMaxWidth().testTag("bar144_$name")) {
-        val backW = 58.dp
-        val avail = maxWidth - backW * 2
-        val count = if (avail < 420.dp) 4 else (avail.value / 96f).toInt().coerceAtLeast(4)
-        val itemW = avail / count
+    // 1.6.5 (owner 25.12.2026): four on the bar, the rest in rows above it
+    var open by remember(name) { mutableStateOf(false) }
+    val front = if (items.size <= 5) items else items.take(4)
+    val rest = if (items.size <= 5) emptyList() else items.drop(4)
+    Column(Modifier.fillMaxWidth().testTag("bar144_$name")) {
+        if (open && rest.isNotEmpty()) BoxWithConstraints(Modifier.fillMaxWidth().panel165().testTag("bar144_${name}_panel")) {
+            val columns = (maxWidth.value / 76f).toInt().coerceIn(3, 8)
+            io.github.karlagathon.signumpdf.ui.components.Grid165(rest.size, columns, 76) { i, m -> RowItem144(rest[i], m) }
+        }
         Row(verticalAlignment = Alignment.CenterVertically) {
+            val backW = 56.dp
             Column(Modifier.width(backW).heightIn(min = 64.dp).clickable(role = Role.Button, onClick = onBack).testTag("bar144_back").padding(vertical = 6.dp),
                 horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Icon(Icons.AutoMirrored.Outlined.ArrowBack, null, tint = Gold144, modifier = Modifier.size(28.dp))
                 Text(stringResource(R.string.back), color = Gold144, fontSize = 12.sp, maxLines = 1, softWrap = false)
             }
             Box(Modifier.width(1.dp).height(44.dp).background(c.separator))
-            if (items.isEmpty()) androidx.compose.foundation.layout.Spacer(Modifier.weight(1f))
-            else {
-            val n = items.size
-            val start = remember(name, n) { (Int.MAX_VALUE / 2).let { it - it % n } }
-            val state = rememberLazyListState(start)
-            LazyRow(state = state, modifier = Modifier.weight(1f)) {
-                items(Int.MAX_VALUE, key = null) { i ->
-                    val it = items[i % n]
-                    RowItem144(it, Modifier.width(itemW))
-                }
-            }
-            }
+            front.forEach { RowItem144(it, Modifier.weight(1f)) }
+            if (front.isEmpty()) androidx.compose.foundation.layout.Spacer(Modifier.weight(1f))
+            if (rest.isNotEmpty()) RowItem144(Item144("more165", stringResource(R.string.more), Icons.Outlined.MoreHoriz) { open = !open }, Modifier.weight(1f))
             // 1.5.3: order and on / off always at hand at the right end
             Box(Modifier.width(1.dp).height(44.dp).background(c.separator))
             Column(Modifier.width(backW).heightIn(min = 64.dp).clickable(role = Role.Button, onClick = onOrder).testTag("bar144_order153").padding(vertical = 6.dp),
