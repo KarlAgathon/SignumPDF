@@ -143,7 +143,7 @@ class Update159Test {
         val id = open("Lease", "Die Haltung von Kleintieren ist erlaubt. ".repeat(24) + "\n\n" + letter); spots(id); one("lens"); wait("lens159")
         val v = App.activity!!.window.decorView; val (o, s) = rule.runOnUiThread { state(id).pagePlacement[0]!! }; val b = spots(id).first { it.found.kind == Touch159.Kind.DATE }.boxes.first()
         val at = o + Offset(b.left * s, (b.top + b.bottom) / 2 * s); finger(Offset(v.width * .2f, at.y), at); Thread.sleep(900); shot("410_lens_$name"); whole("lens159_page")
-        assertTrue("the lens is as wide as the screen", box("lens159_page").width > v.width * .9f); assertTrue("the finger stays free", box("lens159_page").bottom < at.y)
+        assertTrue("the lens is as wide as the screen", box("lens159_page").width > v.width * .9f); assertTrue("the finger stays free", box("lens159_page").top > at.y)
         repeat(3) { tap("lens159_bar_more") }; Thread.sleep(700); shot("411_lens_large_$name"); repeat(3) { tap("lens159_bar_less") }
         tap("lens159_bar_words"); wait("lens159_sentence"); assertTrue(words("lens159_sentence"), "15.01.2027" in words("lens159_sentence")); shot("412_sentence_$name")
         tap("lens159_bar_paper"); shot("413_cream_$name"); tap("lens159_bar_paper"); shot("414_black_$name"); turn(true); Thread.sleep(2000)

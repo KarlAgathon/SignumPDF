@@ -282,3 +282,11 @@ internal fun BoxScope.Lens159(st: WsState, list: LazyListState, origin: Offset, 
 }
 
 
+
+/** 1.6.1: the magnifier stands at the bottom, so the last lines of a document can be moved above it */
+@Composable
+internal fun lensRoom161(st: WsState, usual: androidx.compose.foundation.layout.PaddingValues): androidx.compose.foundation.layout.PaddingValues {
+    if (!st.lens159 || st.editing153) return usual
+    val fit = fit157(); val left = usual.calculateLeftPadding(androidx.compose.ui.unit.LayoutDirection.Ltr)
+    return androidx.compose.foundation.layout.PaddingValues(start = left, end = left, top = usual.calculateTopPadding(), bottom = if (fit.low) 150.dp else if (fit.tablet) 330.dp else 280.dp)
+}

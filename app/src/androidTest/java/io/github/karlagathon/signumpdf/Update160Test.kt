@@ -280,7 +280,7 @@ class Update160Test {
             ui { st.textSel = null }; wait("lens159"); assertTrue("it is there again", rule.runOnUiThread { st.lens159 }); Thread.sleep(500)
             finger(p, p + Offset(v.width * .3f, 0f), hold = 900); rule.waitForIdle(); val more = rule.runOnUiThread { st.textSel!!.norm() }; assertTrue("drawn further: $one $more", more.b - more.a > one.b - one.a); ui { st.textSel = null }; wait("lens159_pad"); Thread.sleep(500)
             val y0 = rule.runOnUiThread { st.pagePlacement[0]!!.first.y }
-            rule.onNodeWithTag("lens159_pad", useUnmergedTree = true).performTouchInput { down(0, Offset(width * .3f, height * .7f)); down(1, Offset(width * .6f, height * .7f)); for (i in 1..10) { updatePointerTo(0, Offset(width * .3f, height * (.7f - .02f * i))); updatePointerTo(1, Offset(width * .6f, height * (.7f - .02f * i))); move() }; up(0); up(1) }
+            rule.onNodeWithTag("lens159_pad", useUnmergedTree = true).performTouchInput { down(0, Offset(width * .3f, height * .4f)); down(1, Offset(width * .6f, height * .4f)); for (i in 1..10) { updatePointerTo(0, Offset(width * .3f, height * (.4f - .02f * i))); updatePointerTo(1, Offset(width * .6f, height * (.4f - .02f * i))); move() }; up(0); up(1) }
             rule.waitForIdle(); Thread.sleep(500); rule.runOnUiThread { st.pagePlacement[0]?.first?.y ?: -9999f }.let { y1 -> assertTrue("the page moved: $y0 to $y1, $sentence", y1 < y0 - 100f) }; assertTrue("still on", has("lens159"))
             ui { st.lens159 = false }; Thread.sleep(400)
         }

@@ -251,25 +251,10 @@ class Update156Test {
         // a tap on the heading of the page, wherever the page stands
         val head = io.github.karlagathon.signumpdf.pdf.PdfEngine.scanPage(Sessions.get(id)!!.current.rev, 0).runs.first { it.text.contains("river gate") }.bounds
         val (p0, k0) = rule.runOnUiThread { io.github.karlagathon.signumpdf.ui.workspace.WsStateRegistry.find(id)!!.pagePlacement[0]!! }; finger(p0 + Offset((head.left + 20f) * k0, (head.top + head.bottom) / 2 * k0)); repeat(6) { rule.mainClock.advanceTimeBy(300); Thread.sleep(250) }; shot("111_text_tapped")
-        if (has("text_bar156")) { textBar(id); return }
-        for (t in rule.onAllNodes(androidx.compose.ui.test.hasClickAction(), useUnmergedTree = true).fetchSemanticsNodes().mapNotNull { n -> n.config.getOrNull(androidx.compose.ui.semantics.SemanticsProperties.TestTag) }.also { android.util.Log.i("S154", "tags $it") }.filter { it.endsWith("colour") }) if (has(t)) { tap(t); Thread.sleep(800); rule.waitForIdle(); shot("111b_$t"); if (has("text_bar156")) { textBar(id); return } }
-        raw("FAIL_no_bar"); org.junit.Assert.fail("no text bar"); android.util.Log.i("S154", "no text bar, tags: " + listOf("ctx_colour153", "ctx_font153").filter { has(it) } + " origin $o")
-    }
-    private fun textBar(id: String) {
-        if (!has("style156")) tap("text_colour156"); wait("style156"); shot("112_text_colours")
-        tap("colour156_1554B8"); tap("style_back156"); wait("text_font156"); shot("113_text_bar_blue")
-        val rev = Sessions.get(id)!!.current.rev
-        repeat(4) { if (!has("text_done156")) { val b = box("text_bar156"); finger(Offset(b.left + b.width * .75f, b.center.y) + origin(), Offset(b.left + b.width * .2f, b.center.y) + origin()) } }
-        shot("114_text_bar_end"); tap("text_done156")
-        val end = android.os.SystemClock.uptimeMillis() + 25_000
-        while (Sessions.get(id)!!.current.rev == rev && android.os.SystemClock.uptimeMillis() < end) { rule.mainClock.advanceTimeBy(200); rule.waitForIdle(); Thread.sleep(200) }
-        shot("115_text_is_blue")
-        val glyphs = io.github.karlagathon.signumpdf.pdf.PdfEngine.withDoc(Sessions.get(id)!!.current.rev) { d -> val p = d.getPage(0)
-            io.github.karlagathon.signumpdf.pdf.ContentScanner(p, io.github.karlagathon.signumpdf.pdf.PdfEngine.geom(p)).scan().glyphs.filter { (it.color and 0xFFFFFF) == 0x1554B8 }.joinToString("") { it.unicode.orEmpty() } }
-        android.util.Log.i("S154", "blue letters: $glyphs"); assertTrue("blue letters are in the PDF: $glyphs", glyphs.isNotBlank() && "Openingtherivergate".contains(glyphs.filterNot { it.isWhitespace() }))
-        var blue = 0
-        repeat(20) { if (blue < 60) { rule.mainClock.advanceTimeBy(300); Thread.sleep(400); val b = instr.uiAutomation.takeScreenshot().copy(Bitmap.Config.ARGB_8888, false)
-            blue = 0; for (x in 0 until b.width step 2) for (y in b.height / 5 until b.height * 9 / 10 step 2) if (b.getPixel(x, y).let { Color.blue(it) - Color.red(it) > 90 && Color.red(it) < 80 && Color.green(it) in 50..130 }) blue++ ; android.util.Log.i("S154", "blue seen $it: $blue") } }
-        shot("116_text_is_blue_later"); assertTrue("the page shows the new colour ($blue)", blue >= 60)
+        // 1.6.1: a text of the PDF is coloured from the group of the one bar
+        val st = io.github.karlagathon.signumpdf.ui.workspace.WsStateRegistry.find(id)!!; tap("tool153_colour"); wait("tool153_colour_1"); tap("tool153_colour_1")
+        rule.waitUntil(30_000) { rule.runOnUiThread { st.selectedOverlay() != null } }; Thread.sleep(800); shot("112_text_is_blue")
+        val o1 = rule.runOnUiThread { st.selectedOverlay()!! }; assertTrue("the same words: ${o1.text}", o1.text.filterNot { it.isWhitespace() } == "Openingtherivergate"); org.junit.Assert.assertEquals(0x1A237E, o1.color and 0xFFFFFF)
+        assertTrue("taken out of the page", io.github.karlagathon.signumpdf.pdf.PdfEngine.scanPage(Sessions.get(id)!!.current.rev, 0).runs.none { it.text.contains("river gate") })
     }
 }

@@ -297,7 +297,7 @@ internal fun row161(st: WsState, actions: DocActions, h: BarHooks, keyboard: Pai
     // ---------------------------------------------------------------- Move
     val movable = draft != null || (sel != null) || native != null
     if (movable && g != null) {
-        val m = remember(sel?.id, draft?.id, native?.img) { Mover161(st, sel, draft, native) }
+        val m = remember(sel?.id, draft?.id, native?.img, st.group161 == "move") { Mover161(st, sel, draft, native) }
         val nl = stringResource(R.string.move_left); val nr = stringResource(R.string.move_right); val nu = stringResource(R.string.move_up); val nd = stringResource(R.string.move_down)
         val step = st.precisionMm; val nCentre = stringResource(R.string.dp_center); val nTurnL = stringResource(R.string.rotate_left_1); val nTurnR = stringResource(R.string.rotate_right_1); val nBackThere = stringResource(R.string.dp_undo)
         rows["move"] = { listOfNotNull(

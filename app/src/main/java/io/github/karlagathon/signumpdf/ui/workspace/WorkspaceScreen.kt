@@ -1603,7 +1603,7 @@ fun WorkspaceScreen(scr: Screen.Workspace, st: WsState) {
                     modifier = Modifier.width(maxOf(boxW, pageW + side157)).fillMaxSize()
                         // never the page with its edges first and then without them
                         .graphicsLayer { alpha = if (trimOn157 && !trim157.ready && s.renderer != null) 0f else 1f },
-                    contentPadding = if (trimmed157) PaddingValues(vertical = 4.dp) else PaddingValues(8.dp),
+                    contentPadding = io.github.karlagathon.signumpdf.ui.v159.lensRoom161(st, if (trimmed157) PaddingValues(vertical = 4.dp) else PaddingValues(8.dp)),
                     verticalArrangement = if (s.geoms.size == 1 && fitWholePage && !landscape && st.zoom <= 1f)
                         Arrangement.Center else Arrangement.spacedBy(10.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,
