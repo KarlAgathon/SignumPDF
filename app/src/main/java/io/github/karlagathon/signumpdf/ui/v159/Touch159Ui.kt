@@ -45,7 +45,8 @@ internal object Go159 {
     }
     fun copy(t: String) {
         (App.appCtx.getSystemService(android.content.Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager).setPrimaryClip(android.content.ClipData.newPlainText("SIGNUM", t))
-        App.toast(App.str(R.string.d159_copied))
+        // 1.6.2: from Android 13 on the phone says it itself (it stood there twice)
+        if (android.os.Build.VERSION.SDK_INT < 33) App.toast(App.str(R.string.d159_copied))
     }
     fun share(t: String) = open(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, t), null))
     /** "Friday, 15.01.2027" in the language of the app */
