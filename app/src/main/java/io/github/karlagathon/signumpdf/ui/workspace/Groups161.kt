@@ -350,7 +350,7 @@ internal fun row161(st: WsState, actions: DocActions, h: BarHooks, keyboard: Pai
     val extras = if (ts == null) emptyList() else textExtras159(st, actions, ts).filter { it.key in setOf("all", "translate", "aloud", "dashed", "print") }.associateBy { it.key }
     rows["more"] = { when {
         draft != null -> listOfNotNull(
-            dates?.first?.let { v -> i("date", Icons.Outlined.Event, v) { st.newTextDraft = st.newTextDraft?.copy(text = v) } }, dates?.second?.let { v -> i("time", Icons.Outlined.Schedule, v) { st.newTextDraft = st.newTextDraft?.copy(text = v) } },
+            dates?.getOrNull(0)?.let { v -> i("date", Icons.Outlined.Event, v) { st.newTextDraft = st.newTextDraft?.copy(text = v) } }, dates?.getOrNull(1)?.let { v -> i("time", Icons.Outlined.Schedule, v) { st.newTextDraft = st.newTextDraft?.copy(text = v) } },
             sub("align", Icons.AutoMirrored.Outlined.FormatAlignLeft, nAlign, "more/align"), sub("list", Icons.AutoMirrored.Outlined.FormatListBulleted, nList, "more/list"), hideIt)
         ts != null -> listOfNotNull(
             i("change", Icons153.Pen, nWrite, enabled = may) { actions.editSelection(ts) }, i("note", Icons153.Note, nNote, enabled = annotate) { st.dialog = Dlg.Comment(ts) },
