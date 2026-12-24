@@ -2760,4 +2760,12 @@
     <string name="w162_on">Włączona · tylko w tym telefonie</string>
     <string name="w162_off">Wyłączona</string>
     <string name="w162_sign_hint">Przeciągnij · dwa palce na rozmiar</string>
+    <string name="w162_scan_open">Skan nie jest zapisany</string>
+    <string name="w162_scan_what">Co z nim zrobić?</string>
+    <string name="w162_as_pdf">jako PDF w telefonie</string>
+    <string name="w162_go_on">Kontynuuj</string>
+    <string name="w162_scan_stays">skan pozostaje otwarty</string>
+    <string name="w162_edit_back">powrót do dokumentu</string>
+    <string name="w162_discard">Odrzuć</string>
+    <string name="w162_pages_gone">strony zostaną usunięte</string>
 </resources>

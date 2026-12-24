@@ -72,8 +72,25 @@ internal object PageRim160 {
             val around = max(4, length / 90)
             for (a in 0 until length) { val m = middle(raw, a, around); runs[side][a] = if (raw[a] == 0) m else min(raw[a], m + 2) }
             if (runs[side].count { it > 0 } < length / 5) runs[side].fill(0)
+            // 1.6.2: a small dark corner alone (the corner of the sheet was folded or cut off)
+            if (side < 2) for (end in listOf(false, true)) corner(g, w, h, side, end, limit, levels[side])?.let { c -> for ((i, d) in c.withIndex()) { val a = if (end) length - 1 - i else i; runs[side][a] = max(runs[side][a], d) } }
         }
         return Rim(runs, levels, paper).takeIf { it.any }
+    }
+
+    /**
+     * The table seen at one corner: how deep it is in each line, counted from the corner. Only something really dark that begins in the
+     * corner itself, gets smaller and ends soon; a printed frame or a dark page runs on and is left alone.
+     */
+    private fun corner(g: IntArray, w: Int, h: Int, side: Int, end: Boolean, limit: Int, level: IntArray): IntArray? {
+        val length = if (side < 2) h else w; val most = (length * .09).roundToInt().coerceAtLeast(3); val out = ArrayList<Int>(); var white = 0; var top = 0
+        for (i in 0 until most) { val a = if (end) length - 1 - i else i; val cut = level[a] * .55f; var d = 0
+            while (d < limit && at(g, w, h, side, a, d) < cut) d++
+            if (d >= limit) return null
+            top = max(top, d); out.add(d); white = if (d == 0) white + 1 else 0
+            if (i == 3 && top < 2) return null
+            if (white >= 3 && top >= 2) return IntArray(out.size) { k -> val r = out[k]; if (r > 0) r + 1 else 0 }.also { it2 -> if (it2.count { v -> v > 0 } < 2) return null } }
+        return null
     }
 
     private fun middle(v: IntArray, at: Int, r: Int): Int { val p = v.copyOfRange(max(0, at - r), min(v.size, at + r + 1)); p.sort(); return p[p.size / 2] }

@@ -390,11 +390,7 @@ object PdfTools {
         }
     }
 
-    private fun addImagePage(document: PDDocument, image: PDImageXObject, width: Int, height: Int, layout: PageLayout,
-                             maxScale: Float = Float.MAX_VALUE) {
-        val size = pageBox(layout, width, height)
-        val page = PDPage(size)
-        document.addPage(page)
+    private fun imageScale(layout: PageLayout, size: PDRectangle, width: Int, height: Int): Float {
         val margin = if (layout.paper == Paper.FIT) 0f else layout.marginPt.coerceIn(0f, min(size.width, size.height) / 4)
         var scale = min((size.width - 2 * margin) / width, (size.height - 2 * margin) / height)
         if (layout.realSize != RealSize.FIT) {
@@ -402,6 +398,21 @@ object PdfTools {
             val real = max(layout.realSize.w, layout.realSize.h) / max(width, height)
             if (real < scale) scale = real
         }
+        return scale
+    }
+
+    /** where the scan stands on its page (left, top, width, height in points), the same in the preview and in the file */
+    fun imageBox(layout: PageLayout, width: Int, height: Int): FloatArray {
+        val size = pageBox(layout, width, height); val k = imageScale(layout, size, width, height)
+        return floatArrayOf((size.width - width * k) / 2, (size.height - height * k) / 2, width * k, height * k)
+    }
+
+    private fun addImagePage(document: PDDocument, image: PDImageXObject, width: Int, height: Int, layout: PageLayout,
+                             maxScale: Float = Float.MAX_VALUE) {
+        val size = pageBox(layout, width, height)
+        val page = PDPage(size)
+        document.addPage(page)
+        var scale = imageScale(layout, size, width, height)
         // 1.3.8: real size from the image's resolution — never larger than the page allows
         if (maxScale < scale) scale = maxScale
         val w = width * scale; val h = height * scale

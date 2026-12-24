@@ -2757,4 +2757,12 @@
     <string name="w162_on">Uključena · samo na telefonu</string>
     <string name="w162_off">Isključena</string>
     <string name="w162_sign_hint">Povuci · dva prsta za veličinu</string>
+    <string name="w162_scan_open">Sken nije sačuvan</string>
+    <string name="w162_scan_what">Šta da uradim s njim?</string>
+    <string name="w162_as_pdf">kao PDF u telefonu</string>
+    <string name="w162_go_on">Nastavi</string>
+    <string name="w162_scan_stays">sken ostaje otvoren</string>
+    <string name="w162_edit_back">nazad na dokument</string>
+    <string name="w162_discard">Odbaci</string>
+    <string name="w162_pages_gone">stranice se brišu</string>
 </resources>

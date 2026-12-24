@@ -130,7 +130,7 @@ internal val SCAN_TOOLS160 = listOf("filter", "crop", "rotate", "retake", "forma
 internal fun ScanThumbs149(count: Int, selected: Int, enabled: Boolean, thumb: @Composable (Int) -> android.graphics.Bitmap?,
                            warn: (Int) -> Boolean, onSelect: (Int) -> Unit, onWarn: (Int) -> Unit, onMove: (Int, Int) -> Unit,
                            onDuplicate: (Int) -> Unit, onRotate: (Int) -> Unit, onRemove: (Int) -> Unit,
-                           gap: io.github.karlagathon.signumpdf.scan.PageGap159.Gap? = null, onTake: (Int) -> Unit = {}) {
+                           gap: io.github.karlagathon.signumpdf.scan.PageGap159.Gap? = null, onTake: (Int) -> Unit = {}, stack: (@Composable (Modifier) -> Unit)? = null) {
     // 1.5.9: a missing page has its own dashed place between the others (negative = its number)
     val cells = remember(count, gap) { val by = gap?.missing.orEmpty().groupBy { io.github.karlagathon.signumpdf.scan.PageGap159.place(gap!!.seen, it) }
         (0..count).flatMap { k -> by[k].orEmpty().map { -it } + (if (k < count) listOf(k) else emptyList()) } }
@@ -144,8 +144,9 @@ internal fun ScanThumbs149(count: Int, selected: Int, enabled: Boolean, thumb: @
         var dx by remember { mutableFloatStateOf(0f) }
         var menuFor by remember { mutableIntStateOf(-1) }
         val move by rememberUpdatedState(onMove)
-        LazyRow(Modifier.fillMaxWidth().testTag("scan149_thumbs"), horizontalArrangement = Arrangement.spacedBy(8.dp),
-            contentPadding = PaddingValues(horizontal = 12.dp)) {
+        if (stack != null) stack(Modifier.align(Alignment.CenterEnd).padding(end = 12.dp).width(w).aspectRatio(.72f))
+        LazyRow(Modifier.fillMaxWidth().padding(end = if (stack != null) w + 20.dp else 0.dp).testTag("scan149_thumbs"), horizontalArrangement = Arrangement.spacedBy(8.dp),
+            contentPadding = PaddingValues(start = 12.dp, end = if (stack != null) 0.dp else 12.dp)) {
             items(cells.size) { cell ->
                 val i = cells[cell]
                 if (i < 0) { io.github.karlagathon.signumpdf.ui.v159.Gap159(-i, enabled, Modifier.width(w)) { onTake(-i) }; return@items }

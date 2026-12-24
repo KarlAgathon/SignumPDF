@@ -47,4 +47,27 @@ class Release162Test {
         for (t in 1100L..9000L step 200) assertFalse("still before the camera at $t", c.shows("a", t))
         assertTrue("away for a while and back", c.shows("a", 12_000)); c.close("a", 13_000); assertTrue("another code at once", c.shows("b", 13_100))
     }
+    private val pw = 640; private val ph = 900
+    private fun page(level: (Int, Int) -> Int = { _, _ -> 235 }) = IntArray(pw * ph) { level(it % pw, it / pw) }
+    /** owner's video: a small black corner stayed at the lower left */
+    @Test fun aDarkCornerIsPaper() {
+        val rim = io.github.karlagathon.signumpdf.scan.PageRim160
+        val g = page { x, y -> if (x < 14 - (ph - 1 - y) / 3) 15 else 235 }; val r = rim.wedges(g, pw, ph)
+        assertTrue("found", r != null); assertTrue("at the corner ${r!!.runs[0][ph - 1]}", r.runs[0][ph - 1] in 14..16); assertEquals("only there", 0, r.runs[0][ph / 2]); assertTrue(r.runs[1].all { it == 0 })
+        val cutOff = rim.wedges(page { x, y -> if (x > pw - 1 - (16 - y).coerceAtLeast(0)) 10 else 235 }, pw, ph); assertTrue("upper right", cutOff != null && cutOff.runs[1][0] >= 15)
+    }
+    @Test fun printNearTheCornerStays() {
+        val rim = io.github.karlagathon.signumpdf.scan.PageRim160
+        assertNull("a mark a little inside", rim.wedges(page { x, y -> if (x in 6..30 && y in ph - 12..ph - 9 || x in 6..9 && y in ph - 40..ph - 9) 10 else 235 }, pw, ph))
+        assertNull("a line that runs along the lower edge", rim.wedges(page { _, y -> if (y >= ph - 3) 10 else 235 }, pw, ph)?.takeIf { r -> r.runs[0].any { it > 0 } || r.runs[1].any { it > 0 } })
+        assertNull("one letter of grey", rim.wedges(page { x, y -> if (x < 5 && y > ph - 8) 190 else 235 }, pw, ph))
+    }
+    /** what is shown while a size is chosen stands in the file at the same place */
+    @Test fun theScanStandsOnItsPaper() {
+        val t = io.github.karlagathon.signumpdf.pdf.PdfTools; fun l(p: io.github.karlagathon.signumpdf.pdf.PdfTools.Paper, m: Float) = io.github.karlagathon.signumpdf.pdf.PdfTools.PageLayout(p, marginPt = m)
+        val fit = t.imageBox(l(io.github.karlagathon.signumpdf.pdf.PdfTools.Paper.FIT, 48f), 1000, 1400); assertEquals(0f, fit[0], .01f); assertEquals(842f, fit[3], .01f)
+        val a4 = t.imageBox(l(io.github.karlagathon.signumpdf.pdf.PdfTools.Paper.A4, 24f), 1000, 1400); val b = t.pageBox(l(io.github.karlagathon.signumpdf.pdf.PdfTools.Paper.A4, 24f), 1000, 1400)
+        assertEquals("in the middle", b.width, a4[0] * 2 + a4[2], .01f); assertEquals(b.height, a4[1] * 2 + a4[3], .01f); assertEquals("not stretched", 1.4f, a4[3] / a4[2], .001f); assertTrue(a4[0] >= 23.9f && a4[1] >= 23.9f)
+        assertTrue("a larger margin", t.imageBox(l(io.github.karlagathon.signumpdf.pdf.PdfTools.Paper.A4, 48f), 1000, 1400)[2] < a4[2])
+    }
 }

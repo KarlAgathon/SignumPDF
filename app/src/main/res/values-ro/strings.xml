@@ -2757,4 +2757,12 @@
     <string name="w162_on">Activ · doar pe acest telefon</string>
     <string name="w162_off">Oprit</string>
     <string name="w162_sign_hint">Trage · două degete pentru mărime</string>
+    <string name="w162_scan_open">Scanarea nu este salvată</string>
+    <string name="w162_scan_what">Ce fac cu ea?</string>
+    <string name="w162_as_pdf">ca PDF pe telefon</string>
+    <string name="w162_go_on">Continuă</string>
+    <string name="w162_scan_stays">scanarea rămâne deschisă</string>
+    <string name="w162_edit_back">înapoi la document</string>
+    <string name="w162_discard">Renunță</string>
+    <string name="w162_pages_gone">paginile se șterg</string>
 </resources>

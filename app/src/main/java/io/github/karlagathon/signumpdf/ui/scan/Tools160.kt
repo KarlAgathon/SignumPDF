@@ -301,7 +301,7 @@ private fun Format160(tool: String, open: (String?) -> Unit, back: () -> Unit) {
     fun store(p: PdfTools.Paper, m: Float) {
         paper = p; margin = m
         val real = when (p) { PdfTools.Paper.ID_CARD -> PdfTools.RealSize.ID_CARD; PdfTools.Paper.PASSPORT -> PdfTools.RealSize.PASSPORT; else -> PdfTools.RealSize.FIT }
-        Prefs.putScanLayout(p.name, now.orientation.name, m, real.name)
+        Prefs.putScanLayout(p.name, now.orientation.name, m, real.name); PaperRev162.intValue++
     }
     if (tool == "margin") {
         val margins = listOf(Triple(0f, R.string.scan_margin_none, 0f), Triple(12f, R.string.scan_margin_small, .1f), Triple(24f, R.string.scan_margin_normal, .2f), Triple(48f, R.string.scan_margin_large, .32f))

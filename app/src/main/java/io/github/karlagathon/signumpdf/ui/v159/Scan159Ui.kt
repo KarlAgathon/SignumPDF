@@ -56,15 +56,14 @@ internal object Left159 {
 
 /** 1.5.9 (his idea 23.12.2026): the number of pages under the scan; a touch opens all of them */
 @Composable
-internal fun Stack159(taken: Int, count: Int, enabled: Boolean, modifier: Modifier = Modifier, onOpen: () -> Unit) {
-    val shape = RoundedCornerShape(18.dp)
+internal fun Stack162(taken: Int, count: Int, enabled: Boolean, modifier: Modifier = Modifier, onOpen: () -> Unit) {
+    val shape = RoundedCornerShape(10.dp)
     val label = if (taken == count) pluralStringResource(R.plurals.p159_pages, count, count) else stringResource(R.string.d159_n_of, taken, count)
-    Row(modifier.clip(shape).background(Color(0xF0151515)).border(1.5.dp, Champagne.Soft, shape).clickable(enabled = enabled, role = Role.Button, onClick = onOpen).heightIn(min = 48.dp).padding(start = 14.dp, end = 10.dp).testTag("scan159_stack"),
-        verticalAlignment = Alignment.CenterVertically) {
-        Box(Modifier.size(38.dp, 36.dp)) {
-            for (k in listOf(0, 2, 1)) Box(Modifier.offset((7 + k * 6).dp, 2.dp).size(22.dp, 31.dp).rotate((k - 1) * 13f).clip(RoundedCornerShape(3.dp)).background(if (k == 1) Color.White else Color(0xFFCFCABD)).border(.7.dp, Color(0xFF888888), RoundedCornerShape(3.dp))) }
-        Text(label, color = Color.White, fontSize = 17.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, modifier = Modifier.padding(horizontal = 10.dp))
-        Icon(Icons.Outlined.ExpandMore, null, tint = Champagne.Soft, modifier = Modifier.size(26.dp))
+    Column(modifier.clip(shape).background(Color(0xFF1C1A15)).border(1.5.dp, if (enabled) Champagne.Soft else Champagne.Soft.copy(alpha = .4f), shape).clickable(enabled = enabled, role = Role.Button, onClick = onOpen).testTag("scan159_stack").padding(horizontal = 2.dp, vertical = 3.dp),
+        horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
+        Box(Modifier.weight(1f, fill = false).size(38.dp, 36.dp)) {
+            for (k in listOf(0, 2, 1)) Box(Modifier.offset((2 + k * 6).dp, 2.dp).size(22.dp, 31.dp).rotate((k - 1) * 13f).clip(RoundedCornerShape(3.dp)).background(if (k == 1) Color.White else Color(0xFFCFCABD)).border(.7.dp, Color(0xFF888888), RoundedCornerShape(3.dp))) }
+        io.github.karlagathon.signumpdf.ui.components.AdaptiveLabel(label, Color.White, Modifier.fillMaxWidth(), maxSp = 13.5f, minSp = 9f, lines = 2)
     }
 }
 

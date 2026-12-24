@@ -2754,4 +2754,12 @@
     <string name="w162_on">Включена · само на телефона</string>
     <string name="w162_off">Изключена</string>
     <string name="w162_sign_hint">Плъзни · два пръста за размера</string>
+    <string name="w162_scan_open">Сканът не е запазен</string>
+    <string name="w162_scan_what">Какво да направя с него?</string>
+    <string name="w162_as_pdf">като PDF в телефона</string>
+    <string name="w162_go_on">Продължи</string>
+    <string name="w162_scan_stays">сканът остава отворен</string>
+    <string name="w162_edit_back">обратно към документа</string>
+    <string name="w162_discard">Отхвърли</string>
+    <string name="w162_pages_gone">страниците се изтриват</string>
 </resources>

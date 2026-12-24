@@ -2755,4 +2755,12 @@
     <string name="w162_on">On · only on this phone</string>
     <string name="w162_off">Off</string>
     <string name="w162_sign_hint">Drag it · two fingers for the size</string>
+    <string name="w162_scan_open">The scan is not saved</string>
+    <string name="w162_scan_what">What should happen with it?</string>
+    <string name="w162_as_pdf">as a PDF on the phone</string>
+    <string name="w162_go_on">Continue</string>
+    <string name="w162_scan_stays">the scan stays open</string>
+    <string name="w162_edit_back">back to the document</string>
+    <string name="w162_discard">Discard</string>
+    <string name="w162_pages_gone">the pages are deleted</string>
 </resources>

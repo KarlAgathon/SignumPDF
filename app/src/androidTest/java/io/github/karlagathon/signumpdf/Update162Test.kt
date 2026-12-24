@@ -206,9 +206,22 @@ class Update162Test {
             show { QrScreen159(card) { left++ } }; wait("qr159_said"); tap("qr159_bar_close"); gone("qr159_said"); assertEquals(1, left); back(); rule.waitForIdle(); assertEquals("back leaves", 2, left) }
         turn(false)
     }
+    @Test fun h_scanPreview() {
+        scan(listOf(1, 2, 3), 3); for (land in ways()) { turn(land); ui { App.home(); App.go(Screen.Scan) }; wait("scan_preview"); wait("scan159_stack"); Thread.sleep(3000); shot("850_preview_${e(land)}"); whole("scan159_stack"); whole("scan_thumb_0")
+            runCatching { rule.onNodeWithTag("scan149_tools", useUnmergedTree = true).performScrollToKey("format") }; rule.waitForIdle(); tap("scan149_tool_format"); wait("scan149_paper_A4"); tap("scan149_paper_A4"); wait("paper162"); shot("851_a4_${e(land)}"); tap("scan149_paper_A5"); shot("852_a5_${e(land)}")
+            runCatching { rule.onNodeWithTag("scan149_tools", useUnmergedTree = true).performScrollToKey("paper_ID_CARD") }; rule.waitForIdle(); tap("scan149_paper_ID_CARD"); shot("853_card_${e(land)}"); runCatching { rule.onNodeWithTag("scan149_tools", useUnmergedTree = true).performScrollToKey("paper_FIT") }; rule.waitForIdle(); tap("scan149_paper_FIT"); tap("scan149_panel_back"); gone("paper162")
+            back(); wait("scan_leave162"); shot("854_leave_${e(land)}"); for (k in listOf("save", "stay", "discard")) whole("scan_leave_$k"); tap("scan_leave_stay"); gone("scan_leave162"); assertTrue(has("scan_preview")) }
+        turn(false); ui { ScanSession.clear(ctx); App.home() }
+    }
+    @Test fun i_unsaved() {
+        var last = ""; for (land in ways()) { turn(land); show { io.github.karlagathon.signumpdf.ui.workspace.UnsavedDialog145("Racun.pdf", { last = "go" }, { last = "save" }, { last = "as" }, { last = "no" }) }; wait("unsaved145"); shot("856_unsaved_${e(land)}")
+            for ((k, v) in listOf("save" to "save", "save_as" to "as", "continue" to "go", "discard" to "no")) { runCatching { rule.onNodeWithTag("unsaved145_$k", useUnmergedTree = true).performScrollTo() }; tap("unsaved145_$k"); assertEquals(v, last) } }
+        turn(false)
+    }
     @Test fun w_words() {
         val l = App.activity!!.resources.configuration.locales[0].language; ui { App.home(); App.go(Screen.Report) }; wait("report162_health"); Thread.sleep(700); shot("820_${l}_report"); ui { App.home() }
         ui { Prefs.lensHow160 = 9 }; val id = open("Lens", letter); turn(true); ui { state(id).lens159 = true }; wait("lens159_bar"); Thread.sleep(800); shot("821_${l}_lens"); turn(false); ui { App.closeWorkspace(id) }
         show { androidx.compose.foundation.layout.Column(androidx.compose.ui.Modifier.fillMaxSize().padding(16.dp).verticalScroll(androidx.compose.foundation.rememberScrollState())) { io.github.karlagathon.signumpdf.diagnostics.DiagnosticsScreen() } }; wait("diag2_export"); Thread.sleep(700); shot("822_${l}_diag")
+        show { io.github.karlagathon.signumpdf.ui.workspace.UnsavedDialog145("Racun.pdf", {}, {}, {}, {}) }; wait("unsaved145"); shot("823_${l}_unsaved"); scan(listOf(1, 2), null); back(); wait("scan_leave162"); shot("824_${l}_leave"); ui { ScanSession.clear(ctx); App.home() }
     }
 }

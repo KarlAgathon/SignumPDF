@@ -2760,4 +2760,12 @@
     <string name="w162_on">Vklopljena · samo na telefonu</string>
     <string name="w162_off">Izklopljena</string>
     <string name="w162_sign_hint">Povleci · dva prsta za velikost</string>
+    <string name="w162_scan_open">Sken ni shranjen</string>
+    <string name="w162_scan_what">Kaj naj naredim z njim?</string>
+    <string name="w162_as_pdf">kot PDF v telefonu</string>
+    <string name="w162_go_on">Nadaljuj</string>
+    <string name="w162_scan_stays">sken ostane odprt</string>
+    <string name="w162_edit_back">nazaj na dokument</string>
+    <string name="w162_discard">Zavrzi</string>
+    <string name="w162_pages_gone">strani se izbrišejo</string>
 </resources>

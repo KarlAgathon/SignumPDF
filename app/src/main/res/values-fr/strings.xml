@@ -2757,4 +2757,12 @@
     <string name="w162_on">Activé · seulement sur ce téléphone</string>
     <string name="w162_off">Désactivé</string>
     <string name="w162_sign_hint">Glisse · deux doigts pour la taille</string>
+    <string name="w162_scan_open">Le scan n’est pas enregistré</string>
+    <string name="w162_scan_what">Que faut-il en faire ?</string>
+    <string name="w162_as_pdf">en PDF sur le téléphone</string>
+    <string name="w162_go_on">Continuer</string>
+    <string name="w162_scan_stays">le scan reste ouvert</string>
+    <string name="w162_edit_back">retour au document</string>
+    <string name="w162_discard">Abandonner</string>
+    <string name="w162_pages_gone">les pages sont supprimées</string>
 </resources>

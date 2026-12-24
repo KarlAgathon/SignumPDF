@@ -112,6 +112,7 @@ internal class Closed162(private val away: Long = 2500) {
 internal fun QrScreen159(first: Qr159? = null, onClose: () -> Unit) {
     val ctx = LocalContext.current; val low = fit157().lying
     var found by remember { mutableStateOf(first) }
+    val closed = remember { Closed162() }; var said by remember { mutableStateOf(first?.raw) }
     var light by remember { mutableStateOf(false) }
     var camera by remember { mutableStateOf<Camera?>(null) }
     var granted by remember { mutableStateOf(ContextCompat.checkSelfPermission(ctx, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED) }
@@ -121,7 +122,6 @@ internal fun QrScreen159(first: Qr159? = null, onClose: () -> Unit) {
     val none = stringResource(R.string.d159_qr_none)
     val pick = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { u ->
         if (u != null) scope.launch { val t = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { QrRead159.picture(ctx, u) }; if (t == null) App.toast(none) else { said = t; found = Qr159.of(t) } } }
-    val closed = remember { Closed162() }; var said by remember { mutableStateOf<String?>(null) }
     fun shut() { closed.close(said, android.os.SystemClock.elapsedRealtime()); found = null }
     // Back closes the card first and then leaves; the X at the top always leaves
     BackHandler { if (found != null) shut() else onClose() }

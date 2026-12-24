@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.ui.semantics.selected
+import androidx.compose.material.icons.outlined.Save
 import androidx.compose.material.icons.outlined.ExpandMore
 import androidx.compose.material.icons.outlined.ExpandLess
 import io.github.karlagathon.signumpdf.io.writeDurably
@@ -1819,7 +1820,8 @@ fun ScanScreen() {
             "sign" to { if (io.github.karlagathon.signumpdf.ui.sign.VaultGate.open) openTool("sign")
                 else io.github.karlagathon.signumpdf.ui.sign.VaultGate.authenticate({ openTool("sign") }, {}) },
             "blank" to { detectBlank() },
-            "ocr" to { ocrOnSave149 = !ocrOnSave149; App.toast(App.str(if (ocrOnSave149) R.string.d149_ocr_on else R.string.d149_ocr_off)) },
+            // 1.6.2: the lit icon says it; only the first time a sentence explains what it does
+            "ocr" to { ocrOnSave149 = !ocrOnSave149; if (ocrOnSave149 && io.github.karlagathon.signumpdf.data.Prefs.firstOcr162) { io.github.karlagathon.signumpdf.data.Prefs.firstOcr162 = false; App.toast(App.str(R.string.d149_ocr_on)) } },
             "cut" to { cutBook160(page) },
             "gallery" to { importImages.launch(arrayOf("image/*")) },
             "duplicate" to { userCommit(pages.toMutableList().apply { add(selected + 1, page) }, selected + 1) },
@@ -1843,11 +1845,12 @@ fun ScanScreen() {
             val sheet158: @Composable (Modifier) -> Unit = { where -> Box(where.clipToBounds()) {
                 val original = if (holdOriginal149) originalPreview(page.file, 1600) else null
                 val shown = original ?: preview?.bitmap
-                // the number of pages stands below the page, not on it (lying down there is no height for that)
-                val stack159 = pages.size > 1 && tool149 == null && undoBar149 == null && !holdOriginal149
-                if (shown != null) Box(Modifier.fillMaxSize().padding(bottom = if (pages.size > 1 && !low158 && tool149 != "sign") 58.dp else 0.dp).testTag("scan_expand_preview")) {
+                // 1.6.2: the pages stand beside the small pictures, so the page gets that room; while a size is chosen the real paper is shown
+                val paper162 = (tool149 == "format" || tool149 == "margin") && original == null
+                if (shown != null) Box(Modifier.fillMaxSize().testTag("scan_expand_preview")) {
                     val spec162 = page.sign?.let(SignSpec149::parse)?.takeIf { original == null }
-                    if (placing162 && drawnSign162 == null && spec162 != null)
+                    if (paper162) { @Suppress("UNUSED_VARIABLE") val rev = PaperRev162.value; Paper162(shown, scanLayout()) }
+                    else if (placing162 && drawnSign162 == null && spec162 != null)
                         SignOnPage162(spec162, shown, io.github.karlagathon.signumpdf.sign.SignatureVault.loadBitmap(spec162.id), true) { next -> userCommit(pages.mapIndexed { i, p -> if (i == selected) p.copy(sign = next.encode()) else p }, selected) }
                     else {
                         ZoomImage(shown, reviewPage ?: page, onHold = { holdOriginal149 = it }) { if (tool149 != "sign") fullPreview = true }
@@ -1862,8 +1865,6 @@ fun ScanScreen() {
                     .testTag("scan149_original_label")) {
                     Text(stringResource(R.string.d149_original_hint), color = Color(0xFFE2C98F), fontSize = 15.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold)
                 }
-                if (stack159)
-                    io.github.karlagathon.signumpdf.ui.v159.Stack159(f159.taken(pages).size, pages.size, idle, Modifier.align(Alignment.BottomCenter).padding(bottom = 8.dp)) { f159.open = true }
                 undoBar149?.let { msg ->
                     Row(Modifier.align(Alignment.BottomCenter).padding(10.dp).fillMaxWidth().clip(RoundedCornerShape(16.dp))
                         .background(Color(0xFF26241F)).border(1.dp, Gold149, RoundedCornerShape(16.dp)).padding(horizontal = 14.dp, vertical = 6.dp)
@@ -1890,7 +1891,8 @@ fun ScanScreen() {
                     val next = pages.filterIndexed { k, _ -> k != i }
                     if (next.isEmpty()) discardDialog = true
                     else { userCommit(next, selected.coerceAtMost(next.lastIndex)); undoBar149 = App.str(R.string.d149_page_removed, i + 1) }
-                }, gap = f159.gapNow, onTake = { n -> take159(n) })
+                }, gap = f159.gapNow, onTake = { n -> take159(n) },
+                stack = { m -> io.github.karlagathon.signumpdf.ui.v159.Stack162(f159.taken(pages).size, pages.size, idle && tool149 == null, m) { f159.open = true } })
             if (f159.gapNow != null) GapPlate159(f159, idle) { take159(it) }
             ScanTools160(Do160(idle, page, pages.size, pageActs, { targets149() }, scope149, { k -> if (k == Scope149.PICKED) pick149 = true else scope149 = k }, tool149, { openTool(it) }, why160,
                 cutNote153 == page.file.absolutePath, ocrOnSave149, run,
@@ -1995,17 +1997,16 @@ fun ScanScreen() {
         }) {
         Hint(stringResource(googleError ?: R.string.scan_capture_unavailable))
     }
-    if (leaveDialog) SignumDialog(stringResource(R.string.scan_leave_title), { leaveDialog = false },
-        stringResource(R.string.scan_discard_session), { ScanSession.clear(ctx); App.back() },
-        dismissLabel = stringResource(R.string.scan_cancel_keep)) {
-        Hint(stringResource(R.string.scan_leave_text))
-        // 1.3.7 beta.3 (redesign 1.8): "Save and exit" first — leaving should not cost the pages
-        if (pages.isNotEmpty() && addTo == null) SButton(stringResource(R.string.save), {
+    if (leaveDialog) io.github.karlagathon.signumpdf.ui.components.Question162(Icons.Outlined.DocumentScanner, stringResource(R.string.w162_scan_open), stringResource(R.string.w162_scan_what), listOfNotNull(
+        // 1.3.7 beta.3 (redesign 1.8): Save first — leaving should not cost the pages
+        if (pages.isEmpty() || addTo != null) null else io.github.karlagathon.signumpdf.ui.components.Answer162(Icons.Outlined.Save, stringResource(R.string.save), stringResource(R.string.w162_as_pdf), "scan_leave_save", io.github.karlagathon.signumpdf.ui.components.Kind162.MAIN) {
             leaveDialog = false
             if (readyName.isBlank()) readyName = name()
             documentReady = true
-        }, Modifier.fillMaxWidth().padding(top = 8.dp).testTag("scan_leave_save"), primary = true, icon = Icons.Outlined.Check)
-    }
+        },
+        io.github.karlagathon.signumpdf.ui.components.Answer162(Icons.Outlined.PhotoCamera, stringResource(R.string.w162_go_on), stringResource(R.string.w162_scan_stays), "scan_leave_stay") { leaveDialog = false },
+        io.github.karlagathon.signumpdf.ui.components.Answer162(Icons.Outlined.Delete, stringResource(R.string.w162_discard), stringResource(R.string.w162_pages_gone), "scan_leave_discard", io.github.karlagathon.signumpdf.ui.components.Kind162.DANGER) { ScanSession.clear(ctx); App.back() }),
+        "scan_leave162") { leaveDialog = false }
     if (layoutDialog && isCard && page != null) IdSizeDialog(page, { layoutDialog = false }) { percent ->
         commit(pages.toMutableList().apply { set(selected, page.copy(cardScale = percent)) }, selected)
         cardTab = 0
