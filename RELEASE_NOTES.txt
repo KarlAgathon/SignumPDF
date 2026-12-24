@@ -1,3 +1,23 @@
+SIGNUM PDF 1.6.1 • build 148
+
+- [CHANGED] One bar in one row: Undo, Text, Colour, Copy, Move and More open in the same row with an arrow back. Done is a round gold button that always stays in its place. Only one menu at a time.
+- [CHANGED] A copy stands in the same column one row below, level with the date of that row.
+- [CHANGED] Alignment lines are thin and blue, over the whole page.
+- [NEW] After Copy: touch the page where it should stand. Hold an empty place for Paste.
+- [NEW] Four letter cases: AA, aa, Aa, AaBb. Colour by touch in the rainbow.
+- [NEW] Page number while reading; touch it to go to a page.
+- [NEW] Gold star in the bar of the document: into Favourites and out again.
+- [CHANGED] The magnifier stands still at the bottom over the whole width; the last lines can be moved above it.
+- [CHANGED] Profile and My data are new: groups, a large Save, a photo with one touch. My data stands directly in Settings.
+- [CHANGED] ID card begins with Careful and the picture waits until you touch it. Fast is unchanged.
+- [FIXED] Move in a table takes only the chosen column.
+- [FIXED] Paste always uses what was copied last.
+- [FIXED] A transparent picture no longer gets a black background; Compress keeps the colours.
+- [FIXED] A moved picture keeps its quality. Redaction also removes the hidden record.
+- [FIXED] Renaming no longer shows a false message, and Favourites carry the new name.
+- [FIXED] A damaged page no longer closes the app. Free memory when the app is not seen.
+- [FIXED] A touch beside the text only ends typing; Font no longer opens the keyboard.
+
 SIGNUM PDF 1.6.0 • build 147
 
 - [CHANGED] What are you scanning: the neighbours stand dimmed at both sides with picture and name, two large gold arrows, and the last choice is remembered.
