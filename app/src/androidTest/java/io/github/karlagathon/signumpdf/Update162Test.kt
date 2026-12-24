@@ -158,19 +158,19 @@ class Update162Test {
     }
     /** owner's video: at the beginning of a page the magnifier showed the hidden rest of the page before it */
     @Test fun b_edgeOfPages() {
-        ui { Prefs.lensWords159 = false; Prefs.lensHow160 = 9 }; val id = open("Edges", book()); ui { state(id).lens159 = true }; wait("lens159_page"); Thread.sleep(900); val v = view(); val x = v.width * .5f
+        ui { Prefs.lensWords159 = false; Prefs.lensHow160 = 9 }; val id = open("Edges", book()); turn(true); ui { state(id).lens159 = true }; wait("lens159_page"); Thread.sleep(900); val v = view(); val x = v.width * .5f
         var found: Pair<Int, Float>? = null
-        for (k in 1..30) { found = rule.runOnUiThread { val st = state(id); st.pagePlacement.entries.filter { it.key > 0 }.map { (p, o) -> p to o.first.y + io.github.karlagathon.signumpdf.data.Sessions.get(id)!!.geoms[p].height * st.frame162(p)[1] * o.second }.firstOrNull { it.second > v.height * .12f && it.second < v.height * .5f } }
-            if (found != null) break; stroke(Offset(x, v.height * .5f), Offset(x, v.height * .36f), 60) }
+        for (k in 1..30) { found = rule.runOnUiThread { val st = state(id); st.pagePlacement.entries.filter { it.key > 0 }.map { (p, o) -> p to o.first.y + io.github.karlagathon.signumpdf.data.Sessions.get(id)!!.geoms[p].height * st.frame162(p)[1] * o.second }.firstOrNull { it.second > v.height * .12f && it.second < v.height * .42f } }
+            if (found != null) break; stroke(Offset(x, v.height * .5f), Offset(x, v.height * .3f), 60) }
         assertTrue("a beginning of a page is seen", found != null); val (p, y) = found!!; val cut = rule.runOnUiThread { state(id).frame162(p) }; assertTrue("the margins are cut: ${cut.toList()}", cut[1] > .01f)
         stroke(Offset(x * .4f, y + 26f), Offset(x * .7f, y + 30f), 700); Thread.sleep(900); shot("805_edge_$name"); assertEquals("the page under the finger", p, rule.runOnUiThread { state(id).lensPage162 })
-        ui { App.closeWorkspace(id) }
+        turn(false); ui { App.closeWorkspace(id) }
     }
     @Test fun c_report() {
         ui { io.github.karlagathon.signumpdf.diagnostics.Diagnostics.setEnabled(App.activity!!, true); App.home(); App.go(Screen.Settings) }; tap("settings_section_${R.string.about}"); Thread.sleep(500)
         ui { App.home() }
         for (land in ways()) { turn(land); ui { App.home(); App.go(Screen.Report) }; wait("report162_send"); wait("report162_health"); Thread.sleep(700); shot("812_report_${e(land)}"); for (t in listOf("send", "save", "zip")) whole("report162_$t"); val v = view(); assertTrue("the buttons are at the top", box("report162_send").top < v.height * .3f)
-            tap("report162_part_1"); Thread.sleep(400); shot("813_open_${e(land)}"); runCatching { rule.onNodeWithTag("report162_formats", useUnmergedTree = true).performScrollTo() }; Thread.sleep(400); shot("814_end_${e(land)}"); whole("report162_send"); tap("report162_formats"); wait("diag2_share"); shot("815_formats_${e(land)}"); back(); rule.waitUntil(8000) { !has("diag2_share") }; back(); assertTrue("back leaves the report", App.top != Screen.Report) }
+            tap("report162_part_1"); Thread.sleep(400); shot("813_open_${e(land)}"); runCatching { rule.onNodeWithTag("report162_formats", useUnmergedTree = true).performScrollTo() }; Thread.sleep(400); shot("814_end_${e(land)}"); whole("report162_send"); tap("report162_formats"); wait("diag2_share"); shot("815_formats_${e(land)}"); back(); rule.waitUntil(8000) { !has("diag2_share") }; Thread.sleep(1200); back(); Thread.sleep(800); assertTrue("back leaves the report", App.top != Screen.Report) }
         for (land in ways()) { turn(land); show { androidx.compose.foundation.layout.Column(androidx.compose.ui.Modifier.fillMaxSize().padding(16.dp).verticalScroll(androidx.compose.foundation.rememberScrollState())) { io.github.karlagathon.signumpdf.diagnostics.DiagnosticsScreen() } }; wait("diag2_export"); Thread.sleep(700); shot("810_diag_${e(land)}"); whole("diag2_export"); for (t in listOf("current", "day", "week")) whole("diag_period_$t")
             runCatching { rule.onNodeWithTag("diag2_group_4", useUnmergedTree = true).performScrollTo() }; tap("diag2_group_4"); wait("diag2_level"); Thread.sleep(400); shot("811_diag_rows_${e(land)}") }
         turn(false)

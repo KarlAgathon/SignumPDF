@@ -206,7 +206,9 @@ internal fun BoxScope.Lens159(st: WsState, list: LazyListState, across: androidx
                 val first = awaitFirstDown(); first.consume(); glide?.cancel(); finger = first.position; down = true; sliding = false
                 val speed = androidx.compose.ui.input.pointer.util.VelocityTracker(); speed.addPosition(first.uptimeMillis, first.position)
                 fun now(): Offset = speed.calculateVelocity().let { Offset(it.x, it.y) / density.density }
-                fun throwIt() { val v = -now().y * density.density; glide = scope.launch { list.scroll { with(fling) { performFling(v) } } } }
+                // on a slow phone the last pictures of a finger can be so far apart that it seems to have stopped: then the last known speed counts
+                var lately = Offset.Zero; var latelyAt = 0L
+                fun throwIt(at: Long) { val n = now(); val v = -(if (kotlin.math.abs(n.y) < LensMove162.CALM && at - latelyAt < 120) lately else n).y * density.density; glide = scope.launch { list.scroll { with(fling) { performFling(v) } } } }
                 // 1.6.0 (owner's video 23.12.2026: "I have to switch it off to choose text"): one finger reads, a held word is chosen,
                 // two fingers move the page
                 try {
@@ -230,12 +232,12 @@ internal fun BoxScope.Lens159(st: WsState, list: LazyListState, across: androidx
                             // a finger that rests after a stroke reads again
                             val e = (if (sliding) withTimeoutOrNull(LensMove162.REST_MS) { awaitPointerEvent() } else awaitPointerEvent()) ?: run { sliding = false; speed.resetTracking(); null } ?: continue
                             val c = e.changes.firstOrNull { it.id == first.id } ?: break; val more = e.changes.count { it.pressed } > 1; val by = c.position - c.previousPosition; e.changes.forEach { it.consume() }
-                            if (!c.pressed) { if (start == null && now().let { sliding || LensMove162.slides(it.x, it.y) }) throwIt(); break }
+                            if (!c.pressed) { if (start == null && now().let { sliding || LensMove162.slides(it.x, it.y) }) throwIt(c.uptimeMillis); break }
                             if (more && start == null) { down = false; sliding = false; pan160(list, across); break }
                             finger = c.position; speed.addPosition(c.uptimeMillis, c.position)
-                            if (start == null) { val v = now()
+                            if (start == null) { val v = now(); if (kotlin.math.abs(v.y) >= LensMove162.CALM) { lately = v; latelyAt = c.uptimeMillis }
                                 if (!sliding) { if (LensMove162.slides(v.x, v.y)) { sliding = true; calm = c.uptimeMillis } }
-                                else { list.dispatchRawDelta(-by.y); if (v.getDistance() > LensMove162.CALM) calm = c.uptimeMillis else if (c.uptimeMillis - calm > LensMove162.REST_MS) { sliding = false; speed.resetTracking() } } }
+                                else { list.dispatchRawDelta(-by.y); if (v.getDistance() > LensMove162.CALM) calm = c.uptimeMillis else if (c.uptimeMillis - calm > LensMove162.REST_MS) { lately = Offset.Zero; sliding = false; speed.resetTracking() } } }
                             if (start != null && word != null && (c.position - first.position).getDistance() > viewConfiguration.touchSlop) under(c.position)?.takeIf { it.first == start.first }?.let { (p, i) ->
                                 val (a, b) = st.scans[st.scanKey(p)]?.let { wordAt(it, i) } ?: return@let
                                 st.textSel = TextSel(p, minOf(a, word.first), maxOf(b, word.second)) }
