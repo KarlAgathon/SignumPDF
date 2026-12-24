@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.github.karlagathon.signumpdf.Release156Test" tests="13" skipped="0" failures="0" errors="0" timestamp="2026-12-24T07:08:39" hostname="runnervmee2he" time="0.542">
+  <properties/>
+  <testcase name="markLookIsInThePdf" classname="io.github.karlagathon.signumpdf.Release156Test" time="0.04"/>
+  <testcase name="aTurnedPageBeginsWithTheLineThatDidNotFit" classname="io.github.karlagathon.signumpdf.Release156Test" time="0.03"/>
+  <testcase name="searchCountsEveryWordAndStartsAtThePage" classname="io.github.karlagathon.signumpdf.Release156Test" time="0.033"/>
+  <testcase name="colourBehindTheWordsComesBack" classname="io.github.karlagathon.signumpdf.Release156Test" time="0.04"/>
+  <testcase name="onlyTheChosenWordIsColoured" classname="io.github.karlagathon.signumpdf.Release156Test" time="0.04"/>
+  <testcase name="fontAndSizeOfALineInPieces" classname="io.github.karlagathon.signumpdf.Release156Test" time="0.043"/>
+  <testcase name="pageNumbersAndRunningLinesAreNotText" classname="io.github.karlagathon.signumpdf.Release156Test" time="0.035"/>
+  <testcase name="wordsThatDoNotFitAreRefusedAndNothingIsWritten" classname="io.github.karlagathon.signumpdf.Release156Test" time="0.035"/>
+  <testcase name="aLineInPiecesGetsANewColourAndKeepsItsLetters" classname="io.github.karlagathon.signumpdf.Release156Test" time="0.076"/>
+  <testcase name="ownColours" classname="io.github.karlagathon.signumpdf.Release156Test" time="0.058"/>
+  <testcase name="aWordWrittenInPiecesIsFoundInTheRealPdf" classname="io.github.karlagathon.signumpdf.Release156Test" time="0.029"/>
+  <testcase name="smallSignStandsBesideItsWord" classname="io.github.karlagathon.signumpdf.Release156Test" time="0.045"/>
+  <testcase name="contentsAreInOrder" classname="io.github.karlagathon.signumpdf.Release156Test" time="0.035"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

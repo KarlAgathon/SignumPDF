@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.github.karlagathon.signumpdf.Release159Test" tests="21" skipped="0" failures="0" errors="0" timestamp="2026-12-24T07:08:39" hostname="runnervmee2he" time="0.351">
+  <properties/>
+  <testcase name="sameDocuments" classname="io.github.karlagathon.signumpdf.Release159Test" time="0.001"/>
+  <testcase name="magnifier" classname="io.github.karlagathon.signumpdf.Release159Test" time="0.011"/>
+  <testcase name="theOutlineStaysOnThePaper" classname="io.github.karlagathon.signumpdf.Release159Test" time="0.039"/>
+  <testcase name="exactCutIsOnlyForCareful" classname="io.github.karlagathon.signumpdf.Release159Test" time="0.001"/>
+  <testcase name="oneBarOrder" classname="io.github.karlagathon.signumpdf.Release159Test" time="0.026"/>
+  <testcase name="pagesLeftOut" classname="io.github.karlagathon.signumpdf.Release159Test" time="0.001"/>
+  <testcase name="missingPages" classname="io.github.karlagathon.signumpdf.Release159Test" time="0.001"/>
+  <testcase name="proposedPassword" classname="io.github.karlagathon.signumpdf.Release159Test" time="0.012"/>
+  <testcase name="barStepsAside" classname="io.github.karlagathon.signumpdf.Release159Test" time="0.001"/>
+  <testcase name="messagesStandAboveTheBar" classname="io.github.karlagathon.signumpdf.Release159Test" time="0.0"/>
+  <testcase name="twoVersions" classname="io.github.karlagathon.signumpdf.Release159Test" time="0.018"/>
+  <testcase name="placesOnThePage" classname="io.github.karlagathon.signumpdf.Release159Test" time="0.005"/>
+  <testcase name="addressesAndMail" classname="io.github.karlagathon.signumpdf.Release159Test" time="0.001"/>
+  <testcase name="codes" classname="io.github.karlagathon.signumpdf.Release159Test" time="0.003"/>
+  <testcase name="cardIsCutAtItsEdge" classname="io.github.karlagathon.signumpdf.Release159Test" time="0.225"/>
+  <testcase name="barKeepsItsHeight" classname="io.github.karlagathon.signumpdf.Release159Test" time="0.0"/>
+  <testcase name="datesThatExist" classname="io.github.karlagathon.signumpdf.Release159Test" time="0.002"/>
+  <testcase name="onlyRealAccountNumbers" classname="io.github.karlagathon.signumpdf.Release159Test" time="0.001"/>
+  <testcase name="placeOnThePageStays" classname="io.github.karlagathon.signumpdf.Release159Test" time="0.001"/>
+  <testcase name="placedThingsAreNeverCutOff" classname="io.github.karlagathon.signumpdf.Release159Test" time="0.0"/>
+  <testcase name="telephoneNumbers" classname="io.github.karlagathon.signumpdf.Release159Test" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
