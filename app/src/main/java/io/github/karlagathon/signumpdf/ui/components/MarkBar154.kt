@@ -116,7 +116,7 @@ fun BoxScope.MarkBar154(bar: MarkBarState154, tool: MarkTool154?, extras: List<M
             extras.map { e -> BarItem157("x_" + e.key, e.icon, e.label) { e.run() } }
     }
     val all = entries(true); val row = arrange?.invoke(all) ?: all
-    FloatBar157(bar, "mark_bar154", tool?.icon ?: Icons153.Pen, { wide -> if (long) row else entries(wide) }, onClose, long = long, rowKey = extras.isEmpty(), hideTag = "mark_hide154", moveTag = "mark_move154", tabTag = "mark_tab154", closeTag = "mark_close157",
+    FloatBar157(bar, "mark_bar154", tool?.icon ?: Icons153.Pen, { _ -> row }, onClose, long = true, rowKey = extras.isEmpty(), hideTag = "mark_hide154", moveTag = "mark_move154", tabTag = "mark_tab154", closeTag = "mark_close157",
         itemTag = { k -> when (k) { "colour", "width", "opacity" -> "mark_${k}156"; else -> "mark_$k" } },
         inside = if (bar.styling == 0) null else { { StylePanel156(type, MarkStyles156.of(type), { MarkStyles156.put(type, it) }, { bar.styling = 0 }, part = bar.styling - 1) } })
 }

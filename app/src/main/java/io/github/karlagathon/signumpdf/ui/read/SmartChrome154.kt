@@ -6,7 +6,6 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.gestures.snapping.rememberSnapFlingBehavior
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -80,6 +79,8 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import io.github.karlagathon.signumpdf.R
 import io.github.karlagathon.signumpdf.ui.components.AdaptiveLabel
+import io.github.karlagathon.signumpdf.ui.components.Grid165
+import io.github.karlagathon.signumpdf.ui.components.Menu165
 import io.github.karlagathon.signumpdf.ui.components.Icons153
 import io.github.karlagathon.signumpdf.ui.components.goldTopLine
 import io.github.karlagathon.signumpdf.ui.theme.Champagne
@@ -185,37 +186,35 @@ internal object Options154 {
     fun seen(width: Float, all: Int): Int = (width / 68f).toInt().coerceIn(4, all.coerceAtLeast(4)).let { if (width < 480f) it.coerceAtMost(5) else it }
 }
 
-/** one row of round options at the bottom; it stops only where whole circles are seen, nothing covers anything */
+/**
+ * one row of round options at the bottom. 1.6.5 (owner 25.12.2026, "i na sve moguće načine čitanje"): four of them, More and
+ * Close; what is behind More stands above in two rows (one on a phone lying down) and scrolls up and down.
+ */
 @Composable
 internal fun BoxScope.OptionsRow154(items: List<Option154>, onClose: () -> Unit) {
-    val closeLabel = stringResource(R.string.close)
+    val closeLabel = stringResource(R.string.close); val moreLabel = stringResource(R.string.more)
+    var open by remember { mutableStateOf(false) }
+    val parts = Menu165.split(items)
+    val front = if (parts.second.isEmpty()) parts.first else parts.first + Option154("more", Icons.Outlined.MoreHoriz, moreLabel) { open = !open }
+    val row = front + Option154("close", Icons.Outlined.Close, closeLabel, onClose)
     BoxWithConstraints(Modifier.align(Alignment.BottomCenter).fillMaxWidth()
-        .background(Brush.verticalGradient(0f to Color(0x000B0B0C), .42f to Color(0xF20B0B0C), 1f to Color(0xFF0B0B0C)))
-        .windowInsetsPadding(WindowInsets.navigationBars).padding(top = 64.dp, bottom = 10.dp).testTag("sr_options154"), contentAlignment = Alignment.TopCenter) {
-        val seen = Options154.seen(maxWidth.value - 12f, items.size + 1)
-        val all = remember(items, seen) { Options154.order(items, Option154("close", Icons.Outlined.Close, closeLabel, onClose), seen) }
-        val w = (maxWidth - 12.dp) / seen
-        val row = rememberLazyListState()
-        val sheets = (all.size + seen - 1) / seen
-        val sheet by remember(all.size, seen) { derivedStateOf {
-            if (!row.canScrollForward) sheets - 1 else ((row.firstVisibleItemIndex + seen / 2) / seen).coerceIn(0, sheets - 1) } }
-        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            LazyRow(Modifier.width(w * seen), state = row, flingBehavior = rememberSnapFlingBehavior(row)) {
-                items(all.size) { i ->
-                    val o = all[i]; val gold = o.key == "close"
-                    var out by remember { mutableStateOf(false) }
-                    LaunchedEffect(Unit) { out = true }
-                    val t by animateFloatAsState(if (out) 1f else 0f, tween(170, delayMillis = (i % seen) * 25), label = "option")
-                    Column(Modifier.width(w).graphicsLayer { alpha = t; translationY = (1f - t) * 40.dp.toPx() }
-                        .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null, role = Role.Button, onClick = o.run)
-                        .semantics { contentDescription = o.label }.testTag("sr_opt_${o.key}"), horizontalAlignment = Alignment.CenterHorizontally) {
-                        Round154(o.icon, 54.dp, gold)
-                        AdaptiveLabel(o.label, if (gold) Soft154 else Color.White, Modifier.fillMaxWidth().padding(horizontal = 2.dp, vertical = 6.dp), maxSp = 13f, minSp = 8f)
-                    }
-                }
+        .background(Brush.verticalGradient(0f to Color(0x000B0B0C), .2f to Color(0xF20B0B0C), 1f to Color(0xFF0B0B0C)))
+        .windowInsetsPadding(WindowInsets.navigationBars).padding(top = 40.dp, bottom = 10.dp).testTag("sr_options154"), contentAlignment = Alignment.TopCenter) {
+        val whole = maxWidth - 12.dp
+        val w = minOf(whole / row.size, 92.dp)
+        val circle = minOf(54.dp, w - 8.dp)
+        @Composable fun option(o: Option154, m: Modifier, lit: Boolean) = Column(m.clickable(interactionSource = remember { MutableInteractionSource() }, indication = null, role = Role.Button, onClick = o.run)
+            .semantics { contentDescription = o.label }.testTag("sr_opt_${o.key}"), horizontalAlignment = Alignment.CenterHorizontally) {
+            Round154(o.icon, circle, lit)
+            AdaptiveLabel(o.label, if (lit) Soft154 else Color.White, Modifier.fillMaxWidth().padding(horizontal = 2.dp, vertical = 6.dp), maxSp = 13f, minSp = 8f)
+        }
+        Column(Modifier.widthIn(max = 760.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+            if (open && parts.second.isNotEmpty()) {
+                val columns = (minOf(whole, 760.dp).value / 76f).toInt().coerceIn(3, 8)
+                Grid165(parts.second.size, columns, 96, Modifier.padding(horizontal = 6.dp).testTag("sr_more165")) { i, m -> option(parts.second[i], m, false) }
             }
-            if (sheets > 1) Row(Modifier.padding(top = 2.dp), horizontalArrangement = Arrangement.spacedBy(7.dp), verticalAlignment = Alignment.CenterVertically) {
-                repeat(sheets) { i -> Box(Modifier.size(if (i == sheet) 6.dp else 5.dp).clip(CircleShape).background(if (i == sheet) Soft154 else Color(0xFF4A4A4E))) }
+            Row(Modifier.padding(top = 4.dp), verticalAlignment = Alignment.Top) {
+                row.forEach { o -> option(o, Modifier.width(w), o.key == "close" || (o.key == "more" && open)) }
             }
         }
     }

@@ -172,7 +172,7 @@ fun BoxScope.FloatBar157(bar: BarSpot157, tag: String, tab: ImageVector, items: 
                          closeTag: String = "${tag}_close157", hideTag: String = "${tag}_hide157", moveTag: String = "${tag}_move157", tabTag: String = "${tag}_tab157", itemTag: (String) -> String = { "${tag}_$it" },
                          inside: (@Composable RowScope.() -> Unit)? = null, lead: (@Composable RowScope.(Dp) -> Unit)? = null,
                          /** 1.5.9: many entries in one row that is swiped; [rowKey] = another row starts at its beginning */
-                         long: Boolean = false, rowKey: Any? = null,
+                         long: Boolean = true, rowKey: Any? = null,
                          /** 1.5.9: while editing the last entry is Done instead of Close */
                          end: BarItem157? = null,
                          /** 1.6.1: a row that opened out of another one has only icons (held = its name), and it is lower; [hide] = Hide stands at the end of the row */
@@ -252,7 +252,7 @@ fun BoxScope.FloatBar157(bar: BarSpot157, tag: String, tab: ImageVector, items: 
             }
             .testTag(tag), verticalAlignment = Alignment.CenterVertically) {
             if (inside != null) { inside(); return@Row }
-            if (long) { LongRow159("${tag}_row", items(true), rowKey, small, lead, barW, bar, itemTag, moveTag, hideTag, closeTag, onClose, end, words, hide, top) { scrolls = it }; return@Row }
+            if (long) { LongRow159("${tag}_row", items(barW > 540.dp), rowKey, small, lead, barW, bar, itemTag, moveTag, hideTag, closeTag, onClose, end, words, hide, top) { scrolls = it }; return@Row }
             val moveLabel = stringResource(R.string.dp_move)
             Box(Modifier.size(34.dp, 72.dp).semantics { contentDescription = moveLabel }.testTag(moveTag), contentAlignment = Alignment.Center) {
                 Icon(Icons.Outlined.DragIndicator, null, tint = Color(0xFFA0A0A0), modifier = Modifier.size(26.dp)) }
