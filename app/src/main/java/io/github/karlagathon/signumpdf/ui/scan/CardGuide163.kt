@@ -89,7 +89,7 @@ internal object GuideMath163 {
 }
 
 /**
- * 1.6.3 (owner 24.12.2026, after his wife and his son tried it: "whoever never used it has to know at once"): white = here goes the card,
+ * 1.6.3 (owner 24.12.2026, after people who had never used it tried it: "whoever never used it has to know at once"): white = here goes the card,
  * blue fills the frame while the phone comes nearer and a drawing beside it shows how, green = the picture is taken. Nothing ever covers the card.
  */
 @Composable
@@ -179,7 +179,7 @@ private fun DrawScope.scene163(d: Rect, near: Float, t: Float, step: Step163) {
     if (step != Step163.PLACE) (.32f + .46f * near).let { card(phone, a * it, b * it * .84f, 2.2f) }
     if (step == Step163.CLOSER) { val x = cx - 100f * k; val m = (high + right) / 2 + 12f * k + push * 7f * k
         drawPath(Path().apply { moveTo(x, m - 24f * k); lineTo(x, m + 22f * k); moveTo(x - 14f * k, m + 9f * k); lineTo(x, m + 24f * k); lineTo(x + 14f * k, m + 9f * k) }, Blue163, style = line(7f)) }
-    // the ruler beside it (his wife's choice, "it says best what to do"): the point goes down with the telephone, green = here it is right
+    // the ruler beside it (chosen by somebody who sees the app for the first time): the point goes down with the telephone, green = here it is right
     if (step != Step163.PLACE) { val x = cx + 104f * k; val w = 8f * k; val from = right - 16f * k
         drawLine(Color.White.copy(alpha = .4f), Offset(x, high), Offset(x, from), w, StrokeCap.Round); drawLine(Green163, Offset(x, from), Offset(x, low), w, StrokeCap.Round)
         val p = Offset(x, y + 4f * k); drawCircle(col, 11f * k, p); drawCircle(Color.White, 11f * k, p, style = line(2.6f)) }
