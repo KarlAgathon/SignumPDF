@@ -1,0 +1,1250 @@
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/8.9/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+> Task :app:buildKotlinToolingMetadata UP-TO-DATE
+> Task :app:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :app:preBuild UP-TO-DATE
+> Task :app:preReleaseBuild UP-TO-DATE
+> Task :app:generateReleaseBuildConfig UP-TO-DATE
+> Task :app:checkReleaseAarMetadata UP-TO-DATE
+> Task :app:generateReleaseResValues UP-TO-DATE
+> Task :app:mapReleaseSourceSetPaths UP-TO-DATE
+> Task :app:generateReleaseResources UP-TO-DATE
+> Task :app:mergeReleaseResources UP-TO-DATE
+> Task :app:packageReleaseResources UP-TO-DATE
+> Task :app:parseReleaseLocalResources UP-TO-DATE
+> Task :app:createReleaseCompatibleScreenManifests UP-TO-DATE
+> Task :app:extractDeepLinksRelease UP-TO-DATE
+> Task :app:processReleaseMainManifest UP-TO-DATE
+> Task :app:processReleaseManifest UP-TO-DATE
+> Task :app:processReleaseManifestForPackage UP-TO-DATE
+> Task :app:processReleaseResources UP-TO-DATE
+> Task :app:compileReleaseKotlin UP-TO-DATE
+> Task :app:javaPreCompileRelease UP-TO-DATE
+> Task :app:compileReleaseJavaWithJavac UP-TO-DATE
+> Task :app:bundleReleaseClassesToRuntimeJar UP-TO-DATE
+> Task :app:bundleReleaseClassesToCompileJar UP-TO-DATE
+> Task :app:compileReleaseUnitTestKotlin UP-TO-DATE
+> Task :app:preReleaseUnitTestBuild UP-TO-DATE
+> Task :app:javaPreCompileReleaseUnitTest UP-TO-DATE
+> Task :app:compileReleaseUnitTestJavaWithJavac NO-SOURCE
+> Task :app:mergeReleaseShaders UP-TO-DATE
+> Task :app:compileReleaseShaders NO-SOURCE
+> Task :app:generateReleaseAssets UP-TO-DATE
+> Task :app:mergeReleaseAssets UP-TO-DATE
+> Task :app:packageReleaseUnitTestForUnitTest UP-TO-DATE
+> Task :app:generateReleaseUnitTestConfig UP-TO-DATE
+> Task :app:processReleaseJavaRes UP-TO-DATE
+> Task :app:processReleaseUnitTestJavaRes UP-TO-DATE
+
+> Task :app:testReleaseUnitTest
+
+Release160Test > aRowThatFitsUsesTheRoom PASSED
+
+Release160Test > backLeadsToTheToolItCameFrom PASSED
+
+Release160Test > everyKindBeginsWithItsOwnLook PASSED
+
+Release160Test > theExactPlace PASSED
+
+Release160Test > nothingIsWrittenOver PASSED
+
+Release160Test > aLongRowShowsHalfOfTheNextOne PASSED
+
+Release160Test > version FAILED
+    java.lang.AssertionError
+        at org.junit.Assert.fail(Assert.java:87)
+        at org.junit.Assert.assertTrue(Assert.java:42)
+        at org.junit.Assert.assertTrue(Assert.java:53)
+        at io.github.karlagathon.signumpdf.Release160Test.version(Release160Test.kt:71)
+
+Release160Test > pagesAsPicturesGetNumbers PASSED
+
+Release160Test > whatHelpsLightsUp PASSED
+
+Release160Test > nothingWaitsByItself PASSED
+
+Release160Test > theCardOfTheMagnifierNeverCoversTheFinger PASSED
+
+AnnotateEditTest > smartReadKeepsBoldColourAndHeadingLevels PASSED
+
+AnnotateEditTest > tableOfContentsReflowsAsEntries PASSED
+
+AnnotateEditTest > scannedOcrTextIsEditedVisibly PASSED
+
+AnnotateEditTest > eraseWholeLine PASSED
+
+AnnotateEditTest > eraseRemovesOnlyTheSelectedWord PASSED
+
+AnnotateEditTest > nestedTextIsSelectableAndBecomesEditable PASSED
+
+AnnotateEditTest > editOnlyTheSelectedWordKeepsTheRestOfTheLine PASSED
+
+AnnotateEditTest > watermarkTextColorFontAndImage PASSED
+
+AnnotateEditTest > multiLineHighlightWithCommentAndVisibleInViewCopy PASSED
+
+AnnotateEditTest > charBoxesSupportWordAndMultiLineSelection PASSED
+
+AnnotateEditTest > formattedReplacementAndRepeatedEditing PASSED
+
+AnnotateEditTest > inkMovedAndScaledIsExportedAtNewPlace PASSED
+
+AnnotateEditTest > oldAnnotationCanBeFoundAndRemoved PASSED
+
+Beta137Beta2ScanTest > closerHintExistsInEveryLanguage PASSED
+
+Beta137Beta2ScanTest > automaticShotWithOutlineIsKept PASSED
+
+Beta137Beta2ScanTest > reviewAndIdPreviewKeepDetail PASSED
+
+Beta137ImageExportTest > listAndExportChosen PASSED
+
+Beta137PalettePlacementTest > besideALargeObjectAndAlwaysInside PASSED
+
+Beta137PalettePlacementTest > keyboardShrinksTheAreaAndTheMenuStaysAboveIt PASSED
+
+Beta137PalettePlacementTest > goesBelowNearTheTop PASSED
+
+Beta137PalettePlacementTest > droppedNearAnEdgeDocks PASSED
+
+Beta137PalettePlacementTest > edgeActionsWithoutDragging PASSED
+
+Beta137PalettePlacementTest > sitsAboveTheSelectionWhenThereIsRoom PASSED
+
+Beta137PalettePlacementTest > storedPositionSurvivesRotationInside PASSED
+
+Beta137PrintLayoutTest > pageChoices PASSED
+
+Beta137PrintLayoutTest > nUpMakesFewerSheets PASSED
+
+Beta137ShareTest > pagesAndHiddenInfo PASSED
+
+Beta137ShareTest > keepsInfoWhenNotAsked PASSED
+
+BugHunt161Test > softEdgeKeptWhenItIsAJpeg PASSED
+
+BugHunt161Test > compressChangesASharedPictureOnEveryPage PASSED
+
+BugHunt161Test > softEdgeKeptPlain PASSED
+
+BugHunt161Test > compressKeepsAnInkOfItsOwn PASSED
+
+BugHunt161Test > colourTableWithSoftEdgeIsLiftedRight PASSED
+
+BugHunt161Test > compressKeepsTheColoursOfAColourTable PASSED
+
+CenteredZoomTest > movingMidpointCarriesThePan PASSED
+
+CenteredZoomTest > pointUnderFingersStaysForCentreScaledImage PASSED
+
+CenteredZoomTest > clampKeepsImageCovering PASSED
+
+Crop143Test > wrongCropAcrossTwoSheetsTakesTheAutoDetectOutline PASSED
+
+Crop143Test > overlappingSheets PASSED
+
+Crop143Test > differentSizesOnWhiteTable PASSED
+
+Crop143Test > liveOutlineMovesPastTheHeaderToThePaperTop PASSED
+
+Crop143Test > uncertainPageIsNotShrunkToTheTextBlock PASSED
+
+Crop143Test > wovenSofaIsNotPrint PASSED
+
+DoubleTapAnchorTest > tappedPointStaysUnderFinger PASSED
+
+EngineTest > protectAndUnlock PASSED
+
+EngineTest > substitutionRemovesOldTextAndKeepsNewSearchable PASSED
+
+EngineTest > nativeTextReplacementUsesOriginalFont PASSED
+
+EngineTest > ocrLayerIsSearchableAndNotDuplicated PASSED
+
+EngineTest > replacementInSubsetFontIsCorrect PASSED
+
+EngineTest > signatureAsEditableStampAnnotation PASSED
+
+EngineTest > addedTextIsRealSearchableContent PASSED
+
+EngineTest > compareFindsChangedLine PASSED
+
+EngineTest > signatureEmbeddedWithSoftMaskOnRotatedPage PASSED
+
+EngineTest > existingImageCanBeMovedAndDeleted PASSED
+
+EngineTest > pageOperationsAndRanges PASSED
+
+FormEngineTest > uniqueNames PASSED
+
+FormEngineTest > refusesReadOnlyMaxLengthAndForeignChoice PASSED
+
+FormEngineTest > fillsRealValuesThatReopen PASSED
+
+FormEngineTest > propertiesAndNewFields PASSED
+
+FormEngineTest > readsEveryWidgetOfTheFixture PASSED
+
+FormEngineTest > editFormKeepsStructureWhole PASSED
+
+FormsCropTest > cropSetsCropBoxInDisplaySpace PASSED
+
+FormsCropTest > createFillRenameDeleteFields PASSED
+
+GeometryTest > displayUserRoundTripAllRotations PASSED
+
+GeometryTest > rotatedPageSizeSwaps PASSED
+
+GeometryTest > affineInverse PASSED
+
+MovePicture160Test > aPictureThatWasCutOnPurposeStaysCut PASSED
+
+MovePicture160Test > theOtherWayToMoveItToo PASSED
+
+MovePicture160Test > theFrameGoesAlong PASSED
+
+MovePicture160Test > withoutAFrameNothingChanges PASSED
+
+MovePicture160Test > whatElseIsInTheFrameStaysWhereItWas PASSED
+
+MovePicture160Test > aPageLyingDownToo PASSED
+
+MovePicture160Test > aFrameForTheWholePageToo PASSED
+
+NextUpdateTest > sameParentNameGroupsEvenOnDifferentLines PASSED
+
+NextUpdateTest > tremorOfTwoPercentStillCaptures PASSED
+
+NextUpdateTest > readOnlyAndFilledFieldsAreIgnored PASSED
+
+NextUpdateTest > autoPreservesPencilMidtonesOnWhitePaper PASSED
+
+NextUpdateTest > documentLookOnARealisticPageHasNoSpecksAndWhitePaper PASSED
+
+NextUpdateTest > blueHandwritingIsOfferedPrintIsNot PASSED
+
+NextUpdateTest > flashHotspotIsDistinctFromEvenlyLitWhitePaper PASSED
+
+NextUpdateTest > autoUsesDocumentForShadedMonochromeForms PASSED
+
+NextUpdateTest > genderTickBoxesOnOneLineFormOneQuestion PASSED
+
+NextUpdateTest > documentLookKeepsWhitePaperAndSoftInkEdges PASSED
+
+NextUpdateTest > movingToAnotherPageResetsTheGate PASSED
+
+NextUpdateTest > noPageNoCapture PASSED
+
+NextUpdateTest > autoPicksColourOnlyForColourfulPages PASSED
+
+NextUpdateTest > scanNameReadsLikeADocument PASSED
+
+NextUpdateTest > radioGroupWithoutChoiceIsReportedOnce PASSED
+
+NextUpdateTest > sharpestPictureOfTheBurstIsKept PASSED
+
+NextUpdateTest > signatureAndTextCoveredByPlacedObjectsCountAsFilled PASSED
+
+NextUpdateTest > autoUsesDocumentForPrintedPaperInUnevenWarmLight PASSED
+
+NextUpdateTest > oneTickedBoxAnswersTheGroup PASSED
+
+NextUpdateTest > oldRuleWouldNeverHaveFiredOnTheSameTremor PASSED
+
+OfficeAndRedactionTest > pdfToXlsxExtractsTableCells PASSED
+
+OfficeAndRedactionTest > pdfToDocxIsEditableReconstruction PASSED
+
+OfficeAndRedactionTest > redactionRemovesContentPermanently PASSED
+
+OfficeAndRedactionTest > xlsxToPdf PASSED
+
+OfficeAndRedactionTest > pptxToPdf PASSED
+
+OfficeAndRedactionTest > malformedOfficeFileIsRejected PASSED
+
+OfficeAndRedactionTest > xlsxFormulaWithoutCacheIsReported PASSED
+
+OfficeAndRedactionTest > docxToPdf PASSED
+
+PageRim160Test > aDarkPageIsLeftAlone PASSED
+
+PageRim160Test > anEvenStripIsCutAlsoInDimLight PASSED
+
+PageRim160Test > paperInTheShadowIsPaper PASSED
+
+PageRim160Test > ofAWedgeOnlyTheCommonPartIsCut PASSED
+
+PageRim160Test > theTableBesideThePageGoesAndThePrintStays PASSED
+
+PageTurn140Test > twentyFivePagesInARowEachTakenOnce PASSED
+
+PageTurn140Test > afterThePageWasTakenAwayTheNextIsTakenAtOnce PASSED
+
+PageTurn140Test > secondTextPageIsTakenWhileTheHandShakes PASSED
+
+PaperBoundsTest > blanketStripsAreCut PASSED
+
+PaperBoundsTest > plainPageIsNotCut PASSED
+
+Release110Test > sanitizerPhysicallyRemovesHiddenData PASSED
+
+Release110Test > pageNumbersHeaderFooter PASSED
+
+Release110Test > formDataXfdfFdfXmlRoundtripAndCalculation PASSED
+
+Release110Test > graphicObjectCanBeFoundMovedAndDeleted PASSED
+
+Release110Test > eraseAreaRemovesTextSoItCannotBeCopiedOrFound PASSED
+
+Release110Test > extractiveSummaryKeepsOrderAndLength PASSED
+
+Release110Test > repeatMonthCopiesFormWithNewDates PASSED
+
+Release110Test > noteTextCanBeReadAndChanged PASSED
+
+Release110Test > bookmarkIsStoredInOutline PASSED
+
+Release110Test > certificateSignatureVerifiesAndDetectsChanges PASSED
+
+Release110Test > scanNameAndBusinessCard PASSED
+
+Release110Test > pptxExportHasSlidesTextAndPicture PASSED
+
+Release110Test > excelCellsAreRealNumbersAndDates PASSED
+
+Release110Test > myDataMatchesFieldNames PASSED
+
+Release110Test > datesMoveByMonths PASSED
+
+Release110Test > batchFailureOnOneFileDoesNotStopTheOthers PASSED
+
+Release110Test > backupFileOfSettingsIsEncrypted PASSED
+
+Release110Test > whiteBoxAloneIsNotDeletion PASSED
+
+Release110Test > noTrackersAndOnlyApprovedNetworkHosts PASSED
+
+Release110Test > backupIsEncryptedAndWrongPasswordGivesNoAccess PASSED
+
+Release111UnitTest > verifiedDestinationCanReplaceLongerFileAndFailureKeepsOriginalBytes PASSED
+
+Release111UnitTest > protectedCurrentRevisionRetainsOwnerUserAndRestrictions PASSED
+
+Release111UnitTest > monochromeScanEmbedsOriginalResolutionAsOneBitImage PASSED
+
+Release111UnitTest > flatPageSignaturePlacementFitsAndDateIsNearLabel PASSED
+
+Release111UnitTest > localeTagsKeepSerbianCyrillicSeparateFromSerbianLatin PASSED
+
+Release111UnitTest > searchLocatesGlyphsAndNoteContents PASSED
+
+Release111UnitTest > everyNewScanSessionDefaultsToDocumentBlackAndWhite PASSED
+
+Release111UnitTest > targetCompressionUsesExactBytesAndCleansDiscardedAttempts PASSED
+
+Release111UnitTest > requiredImageCannotDisappearFromPdf PASSED
+
+Release111UnitTest > missingDocumentPolicyFailsClosedAndUserRightsAreIndependent PASSED
+
+Release111UnitTest > unicodeCaseConversionPreservesTheTextAndSeparators PASSED
+
+Release111UnitTest > removingImageFromNestedFormDoesNotChangeOtherPage PASSED
+
+Release111UnitTest > proportionalCropKeepsCenterAndRatioForEveryHandle PASSED
+
+Release111UnitTest > inlineImageAndNearbyPathsAreSelectedIndependently PASSED
+
+Release111UnitTest > noHardcodedTextInUi PASSED
+
+Release111UnitTest > scanSessionKeepsAcceptedPagesInOrder PASSED
+
+Release111UnitTest > coverUsesPageContentAndRetainsTextBelow PASSED
+
+Release111UnitTest > diagnosticsCpuUsesProcessCoreEquivalentsAndRejectsEmptyIntervals PASSED
+
+Release111UnitTest > freshInstallPromptsForLanguageUntilConfirmedAndDefaultsToDark PASSED
+
+Release111UnitTest > markupColourIsPredictable PASSED
+
+Release111UnitTest > backupRestoreIsCheckedBeforeAnythingChanges PASSED
+
+Release111UnitTest > scanFormatRestartsInAutomatic PASSED
+
+Release111UnitTest > pinVerifierAndLockout PASSED
+
+Release111UnitTest > reviewedReplacementChangesOnlyTheSelectedOperator PASSED
+
+Release111UnitTest > localFoldersSaveRenameAndRefuseNonEmptyDeletion PASSED
+
+Release111UnitTest > clearingRecentsLeavesWhatIsBeingRead PASSED
+
+Release111UnitTest > croppedPrintSelectionIsOnePageAndDashedUnderlineHasAppearance PASSED
+
+Release111UnitTest > allBundledDocumentFacesEmbedAndKeepMixedScriptTextExtractable PASSED
+
+Release111UnitTest > closingAnInactiveDocumentPreservesTheActiveWorkspace PASSED
+
+Release111UnitTest > noOutputBoundaryCanBypassMarkedRedaction PASSED
+
+Release111UnitTest > archivalCandidatePreservesSyntheticTextForIndependentValidation PASSED
+
+Release111UnitTest > recentHistoryUsesDocumentIdentityAndNeverDeletesFiles PASSED
+
+Release111UnitTest > lockFrom110IsKeptOnUpdateAndNotAskedAgain PASSED
+
+Release111UnitTest > existingInstallKeepsChosenThemeAndSkipsLanguageSetup PASSED
+
+Release111UnitTest > everyTextExistsInAllFiveLanguagesWithSamePlaceholders PASSED
+
+Release111UnitTest > historyLimitAndMultiStepUndoRedo PASSED
+
+Release111UnitTest > astralPageOneImageIsRemovedWhenFixtureIsProvided PASSED
+
+Release111UnitTest > redactionRemovesTextAndImagePixelsAndLeavesNoOldRevision PASSED
+
+Release111UnitTest > emptyPageCandidatesExcludeNativeTextNotesAndPendingMarks PASSED
+
+Release111UnitTest > relockTimeoutsUseTimeSinceBackground PASSED
+
+Release111UnitTest > dateHintsRespectAcrobatFormatAndLanguage PASSED
+
+Release111UnitTest > documentFontSizeAcceptsLocalizedFractionsAndRejectsInvalidInput PASSED
+
+Release111UnitTest > incompleteScanIndexOffersRecoveryAndKeepsOriginals PASSED
+
+Release111UnitTest > currentExportRefusesPendingRedaction PASSED
+
+Release1210ScannerTest > lostPageResetsTheGate PASSED
+
+Release1210ScannerTest > countdownShowsThreeTwoOneAndFiresOnce PASSED
+
+Release1210ScannerTest > gate124RestartsOnTwoPercentMovement PASSED
+
+Release1210ScannerTest > gate124NeedsEightHundredMillisecondsAndFourStillFrames PASSED
+
+Release1210Test > crashRecordHasNoMessage PASSED
+
+Release1211CardBoundaryTest > containsNeedsTheInnerOutlineInside PASSED
+
+Release1211CardBoundaryTest > aSheetUnderTheCardNeverWins PASSED
+
+Release1211CardBoundaryTest > aCutTopLeftCornerIsCompletedToTheRealCorner PASSED
+
+Release1211CardBoundaryTest > aWeakSlightlyLargerOutlineDoesNotReplaceAGoodOne PASSED
+
+Release1211CardBoundaryTest > aLongEdgeIsNeverTreatedAsACutCorner PASSED
+
+Release1211CardBoundaryTest > theCardWinsOverItsOwnPhotoBox PASSED
+
+Release1211CardSidesTest > samePageInOtherLightIsTheSameSide PASSED
+
+Release1211CardSidesTest > aPaleBackIsTheOtherSide PASSED
+
+Release1211CardSidesTest > backIsCapturedOnlyAfterThreeSteadyFrames PASSED
+
+Release1211CardSidesTest > sameSideTurnedBy180IsNeverTheBack PASSED
+
+Release1211CardSidesTest > noCardIsNoDecision PASSED
+
+Release1211CardSidesTest > undecidedSteadyCardOffersTheShutter PASSED
+
+Release123CompletionTest > onlyApprovedStableUpdatesAreOffered PASSED
+
+Release123CompletionTest > downloadedFileMustMatchHashAndSize PASSED
+
+Release123CompletionTest > precisionStepsAreMillimetres PASSED
+
+Release123CompletionTest > storageLocationsAreReadableWithoutGuessing PASSED
+
+Release123CompletionTest > countdownShowsThreeTwoOneAndResetsOnMovement PASSED
+
+Release123CompletionTest > copiesToSmallerPagesAreNeverCutSilently PASSED
+
+Release123CompletionTest > objectsStayOnThePageWithTransformedCorners PASSED
+
+Release126Test > scannedFormBlanksAreAdvisoryAndSkipWrittenPages PASSED
+
+Release126Test > autoKeepsCardsAndPhotosNatural PASSED
+
+Release126Test > agreeingCropUsesThePreciseOne PASSED
+
+Release126Test > printedTitleIsNotTakenForHandwriting PASSED
+
+Release126Test > smallCardCannotShiftIntoBackgroundBySeveralPercentOfFrame PASSED
+
+Release126Test > partialCropOfThePhotoIsNeverAccepted PASSED
+
+Release126Test > fingerInTheMarginIsPaintedWithPaper PASSED
+
+Release126Test > separatedSignaturePartsAreMergedIntoOne PASSED
+
+Release126Test > gentleLevelsKeepTheCardColour PASSED
+
+Release126Test > disagreeingCropsOpenTheEditor PASSED
+
+Release126Test > versionsKeepOnlyTheNewest PASSED
+
+Release126Test > bentBookPageIsStraightenedFlatPageUntouched PASSED
+
+Release127ScannerTest > cardFlickerOnABusyBackgroundIsNotADuplicate PASSED
+
+Release127ScannerTest > idGateNeedsAStillOutlineButNotAPerfectlyStillHand PASSED
+
+Release127ScannerTest > halfACardNeverWinsOverTheWholeCard PASSED
+
+Release127ScannerTest > guideFrameHasTheShapeOfTheDocument PASSED
+
+Release127SignatureTest > labelPointsToTheSignatureAndPrintedHintsAreMasked PASSED
+
+Release127SignatureTest > twoPrintedTitleLinesJoinedByAnAccentAreStillPrint PASSED
+
+Release127SignatureTest > printedPageOffersNoSignature PASSED
+
+Release127SignatureTest > signatureLabelsAreRecognisedInTheAppLanguages PASSED
+
+Release127SignatureTest > signatureOnAGreyCardAndOnABankCardStripIsFound PASSED
+
+Release127SignatureTest > tinyOrEmptyInputIsSafe PASSED
+
+Release127SignatureTest > everySignatureInAFormTableIsFound PASSED
+
+Release128Test > croatianAndSerbianReadTheBosnianNotes PASSED
+
+Release128Test > notesBecomeTitledItems PASSED
+
+Release135Test > smartLandscapeKeepsTallPagesLegibleAndWidePagesIntact PASSED
+
+Release144Test > mainBarAndMenusKeepTheAgreedOrder PASSED
+
+Release144Test > newStringsExistInAllLanguages PASSED
+
+Release144Test > snapPullsToNearbyEdgesAndCentres PASSED
+
+Release144Test > updaterPicksTheFileForThisPhone PASSED
+
+Release145Test > releaseIs145 PASSED
+
+Release145Test > statsShowSampleCountAndPrivacyCleans PASSED
+
+Release145Test > alignmentAndJustify PASSED
+
+Release145Test > smartBwKeepsOnlyRealColour PASSED
+
+Release145Test > cpuIsShareOfWholePhoneAndCores PASSED
+
+Release145Test > inkStyleKeepsTransparentBackground PASSED
+
+Release145Test > automaticPageHasNoWhiteBorder PASSED
+
+Release145Test > listsAddAndRemoveMarkers PASSED
+
+Release145Test > linksAndEmailsAreFoundNotInvented PASSED
+
+Release146Test > detailedChangesComeFromTheDetailsBlocks PASSED
+
+Release146Test > storagePathsBecomeReadablePlaces PASSED
+
+Release146Test > usableRejectsTinyAndInvalidOutlines PASSED
+
+Release146Test > versionIs146 PASSED
+
+Release146Test > reportSectionsAndNumbersAreReadFromTheReport PASSED
+
+Release146Test > sa24HeatmapsDecodeToOrderedCorners PASSED
+
+Release146Test > regionIsTheThingUnderTheFingerNotThePage PASSED
+
+Release146Test > oldSignatureOverAScanIsItsOwnObjectAndMoves PASSED
+
+Release146Test > savedSignatureComesBackAsALiveObject PASSED
+
+Release147Test > everyPageGetsSnowWhitePaperBlackTextAndKeepsTrueColour PASSED
+
+Release147Test > selectAllWidensWordThenLineThenPage PASSED
+
+Release147Test > versionIs147 PASSED
+
+Release147Test > greyHazeRoundTextBecomesWhiteColourStays PASSED
+
+Release149Test > selectAllAndCollapse PASSED
+
+Release149Test > signatureSpecRoundTrip PASSED
+
+Release149Test > versionIs149 PASSED
+
+Release149Test > loopRowShowsFirstItemFirst PASSED
+
+Release149Test > scopeChoosesPages PASSED
+
+Release149Test > alignmentLinesUpEveryLine PASSED
+
+Release149Test > dragOrderMovesRows PASSED
+
+Release150Test > versionIs150 PASSED
+
+Release150Test > goToPageParsesAndSteps PASSED
+
+Release151Test > marginsAreCutOnlyAroundThePrint PASSED
+
+Release151Test > smartReadBackAlwaysLeaves PASSED
+
+Release151Test > columnZoomCentresTheTappedHalf PASSED
+
+Release151Test > landscapeStartsWithoutMargins PASSED
+
+Release151Test > chapterIsTheLastEntryBeforeThePage PASSED
+
+Release151Test > marginlessFillsTheWidth PASSED
+
+Release151Test > readingFirstAndEditingTools PASSED
+
+Release152Test > theNumberCanBeDeletedCompletely PASSED
+
+Release152Test > aSignMustStayForAWhile PASSED
+
+Release152Test > sealedFilesComeBackIdentical PASSED
+
+Release152Test > pinHasAnyLengthFromFourDigits PASSED
+
+Release152Test > hintsNeverDecideACapture PASSED
+
+Release152Test > bothPassportLinesAreNeeded PASSED
+
+Release152Test > thePlainYellowIsGone PASSED
+
+Release152Test > shadowIsNotPrint PASSED
+
+Release152Test > shapeToolsFitTheShape PASSED
+
+Release152Test > aDraftFolderIsSealedAndOpenedAgain PASSED
+
+Release152Test > whenEncryptingFailsThePlainFileStays PASSED
+
+Release152Test > dinShapeOnlyWhenSeenStraight PASSED
+
+Release152Test > oldPlainListsAreStillRead PASSED
+
+Release152Test > changedOrCutFilesAreRefused PASSED
+
+Release152Test > fingerOnlyOverTheEdge PASSED
+
+Release152Test > theWaitDoesNotDependOnTheClock PASSED
+
+Release153Test > notesAreListedFromTopToBottomWithNothingMissing PASSED
+
+Release153Test > markedWordsKeepTheirSpaces PASSED
+
+Release153Test > aTurnedPictureKeepsItsMiddleAndStaysOnThePage PASSED
+
+Release153Test > thePagesScreenIsGone PASSED
+
+Release153Test > pdfDates PASSED
+
+Release153Test > sizeAndMove PASSED
+
+Release153Test > theReasonIsTheRealOne PASSED
+
+Release153Test > idCardsKeepTheirOwnWay PASSED
+
+Release153Test > oneReasonPerPage PASSED
+
+Release154Test > aMarkFromSmartReadIsInTheRealPdf PASSED
+
+Release154Test > timeIsOnlyShownWhenItIsKnown PASSED
+
+Release154Test > closeIsOneOfTheIconsAndNothingIsCut PASSED
+
+Release154Test > marksComeBackIntoTheText PASSED
+
+Release154Test > theSameWordsAreTakenWhereTheBlockIs PASSED
+
+Release154Test > ligaturesAndTwoColumns PASSED
+
+Release154Test > joinedHyphensAndLineBreaksAreFound PASSED
+
+Release154Test > thinLeftoversAreNoPictures PASSED
+
+Release154Test > nothingIsMarkedWhenTheWordsAreNotThere PASSED
+
+Release155Test > namesOnTheStartScreen PASSED
+
+Release156Test > markLookIsInThePdf PASSED
+
+Release156Test > aTurnedPageBeginsWithTheLineThatDidNotFit PASSED
+
+Release156Test > searchCountsEveryWordAndStartsAtThePage PASSED
+
+Release156Test > colourBehindTheWordsComesBack PASSED
+
+Release156Test > onlyTheChosenWordIsColoured PASSED
+
+Release156Test > fontAndSizeOfALineInPieces PASSED
+
+Release156Test > pageNumbersAndRunningLinesAreNotText PASSED
+
+Release156Test > wordsThatDoNotFitAreRefusedAndNothingIsWritten PASSED
+
+Release156Test > aLineInPiecesGetsANewColourAndKeepsItsLetters PASSED
+
+Release156Test > ownColours PASSED
+
+Release156Test > aWordWrittenInPiecesIsFoundInTheRealPdf PASSED
+
+Release156Test > smallSignStandsBesideItsWord PASSED
+
+Release156Test > contentsAreInOrder PASSED
+
+Release157Test > menusFillEveryScreen PASSED
+
+Release157Test > footersWithTheChapterAreNotText PASSED
+
+Release157Test > onlyTheBandsOnTheScreenAreDrawn PASSED
+
+Release157Test > oneLetterSizeAndNothingCut PASSED
+
+Release157Test > theTableAroundACardGoesAndTheCardIsNeverPainted PASSED
+
+Release157Test > aHeadingInTwoLinesIsOneHeading PASSED
+
+Release157Test > aBarStandsWhereItWasLeft PASSED
+
+Release158Test > theOldWayStands PASSED
+
+Release158Test > everyKindOnceAndEndless PASSED
+
+Release158Test > theBackWaitsForTheTurn PASSED
+
+Release158Test > nothingLostInTheSortBar PASSED
+
+Release158Test > theSharperPictureStays PASSED
+
+Release159Test > sameDocuments PASSED
+
+Release159Test > magnifier PASSED
+
+Release159Test > theOutlineStaysOnThePaper PASSED
+
+Release159Test > oneBarOrder PASSED
+
+Release159Test > pagesLeftOut PASSED
+
+Release159Test > missingPages PASSED
+
+Release159Test > proposedPassword PASSED
+
+Release159Test > barStepsAside PASSED
+
+Release159Test > messagesStandAboveTheBar PASSED
+
+Release159Test > twoVersions PASSED
+
+Release159Test > placesOnThePage PASSED
+
+Release159Test > addressesAndMail PASSED
+
+Release159Test > codes PASSED
+
+Release159Test > cardIsCutAtItsEdge PASSED
+
+Release159Test > barKeepsItsHeight PASSED
+
+Release159Test > datesThatExist PASSED
+
+Release159Test > onlyRealAccountNumbers PASSED
+
+Release159Test > placeOnThePageStays PASSED
+
+Release159Test > placedThingsAreNeverCutOff PASSED
+
+Release159Test > exactCutIsOnlyForCards PASSED
+
+Release159Test > telephoneNumbers PASSED
+
+Release161Test > ruledLinesAreFoundAndLettersAreNot PASSED
+
+Release161Test > aNewNameKeepsItsEnding PASSED
+
+Release161Test > theColourOfTheWritingIsRead PASSED
+
+Release161Test > aTableIsChosenByItsColumns PASSED
+
+Release161Test > aRenamedFileHasTheNewNameEverywhere PASSED
+
+Release161Test > aThingIsPulledIntoTheMiddleOfARow PASSED
+
+Release161Test > theBarGoesOneStepBack PASSED
+
+Release161Test > aCopyFollowsTheRowsOfARuledTable PASSED
+
+Release161Test > whatWasCopiedLastIsPasted PASSED
+
+Release161Test > fourWaysOfLetters PASSED
+
+Release161Test > aCopyStandsInTheSameColumnLevelWithTheDate PASSED
+
+Release162Test > aClosedCodeStaysClosed PASSED
+
+Release162Test > theShownPartDecides PASSED
+
+Release162Test > printNearTheCornerStays PASSED
+
+Release162Test > theSameProcessorNumberAsOnTheScreen PASSED
+
+Release162Test > oneShortLineEachWay PASSED
+
+Release162Test > wellOnlyWhenTheReportSaysSo PASSED
+
+Release162Test > theSignatureStaysOnThePaper PASSED
+
+Release162Test > nearerToTheEdgeIsFaster PASSED
+
+Release162Test > theSpeedOfAFingerAlsoOnASlowPhone PASSED
+
+Release162Test > theScanStandsOnItsPaper PASSED
+
+Release162Test > inATableTheRowCatchesAndTheDateDecides PASSED
+
+Release162Test > jobsAreCounted PASSED
+
+Release162Test > aQuickStrokeMovesASlowFingerReads PASSED
+
+Release162Test > aDarkCornerIsPaper PASSED
+
+Release162Test > theMagnifierReadsAddedText PASSED
+
+Release163Test > theZoomKeepsTheCard PASSED
+
+Release163Test > theCameraHelpsItself PASSED
+
+Release163Test > aSlowPhoneIsNotHeldUp PASSED
+
+Release163Test > aSmallerCardStillHasEnoughDots PASSED
+
+Release163Test > aReasonIsSaidOnceAndOnlyWhenItLasts PASSED
+
+Release163Test > theBackWaitsForTheTurn PASSED
+
+Release163Test > theTelephoneRestsNotTheOutline PASSED
+
+Release163Test > theLinesLevelThePage PASSED
+
+Release164Test > theDrawingGoesWhenTheHandComes PASSED
+
+Release164Test > theLineFollowsTheCard PASSED
+
+Release164Test > theMarginStaysOnPaper PASSED
+
+Release164Test > closerIsAskedNotForced PASSED
+
+Release164Test > turningIsSaidCalmly PASSED
+
+Release164Test > oneThingAtATime PASSED
+
+Release164Test > theDrawingLiesAsTheCardLies PASSED
+
+Release164Test > aRestingPageIsAskedSoon PASSED
+
+Scan124Test > photoStretchesAFlatImage PASSED
+
+Scan124Test > realSizeCardOnA4IsPrintedOneToOne PASSED
+
+Scan124Test > everyNewLookKeepsPaperWhiteAndInkDark PASSED
+
+Scan124Test > strengthBlendsWithThePhoto PASSED
+
+Scan124Test > receiptMakesFaintPrintReadable PASSED
+
+Scan124Test > pageBoxesHaveTheRealSizes PASSED
+
+Scan140FilterTest > documentKeepsBlueInkAndWhitePaper PASSED
+
+Scan140FilterTest > bluePenKeepsColour PASSED
+
+Scan140FilterTest > colourLookRemovesTheBrownShadow PASSED
+
+ScanAdjustTest > neutralLeavesPixelsUnchanged PASSED
+
+ScanAdjustTest > alphaIsKept PASSED
+
+ScanAdjustTest > contrastPivotsOnMidGrey PASSED
+
+ScanAdjustTest > binaryDetection PASSED
+
+ScanAdjustTest > brightnessRaisesAndClamps PASSED
+
+ScanCalibrationTest > foldStaysWhiteAndTextStaysBlackInNormalLight PASSED
+
+ScanCalibrationTest > lowLightWrinkledPageHasLittleSpeckleAndKeepsFineLines PASSED
+
+ScanCalibrationTest > stackedSheetsAreAmbiguousButOneClearPageIsNot PASSED
+
+ScanCalibrationTest > warmFlashCastIsRemovedFromPaper PASSED
+
+ScanCalibrationTest > automaticBlackAndWhiteNoLongerFallsBackToGrayOnACleanPage PASSED
+
+ScanCalibrationTest > boldStrokesAreFilledNotHollow PASSED
+
+ScanCoreTest > bookSplitsIntoTwoHalves PASSED
+
+ScanCoreTest > filterOrderAndLegacySessionNamesStayConsistent PASSED
+
+ScanCoreTest > continuousCaptureRejectsEmptyInitialFingerprint PASSED
+
+ScanCoreTest > documentFilterRetainsPaleFineTableRulesOrFallsBack PASSED
+
+ScanCoreTest > continuousCaptureWaitsForPageTurnAndStability PASSED
+
+ScanCoreTest > idCardFrontAndBackOnOneA4Page PASSED
+
+ScanCoreTest > findsPageOnDarkDesk PASSED
+
+ScanCoreTest > findsWhitePageOnLightDeskNotTheDeskEdgeOrTableLines PASSED
+
+ScanCoreTest > invalidFingerprintClearsAccumulatedMotionEvidence PASSED
+
+ScanCoreTest > horizontalDocumentWithMatchingCameraOutlinePassesBoundaryReview PASSED
+
+ScanCoreTest > rejectedAutoCaptureDoesNotRepeatOnTheSameScene PASSED
+
+ScanCoreTest > documentFilterKeepsThinGlyphsBlackOnShadowedPaper PASSED
+
+ScanCoreTest > nothingOnAnEmptyDesk PASSED
+
+ScanCoreTest > googleEdgeCheckKeepsMonochromeHeadersAndOutsideMarks PASSED
+
+ScanCoreTest > passingHandDoesNotRearmStationaryPageButRemovalAllowsIntentionalDuplicate PASSED
+
+ScanCoreTest > scanLookMakesShadowedPaperWhiteAndKeepsInkDark PASSED
+
+ScanCoreTest > documentFilterKeepsPreprocessedBlackWhiteWithoutRetoning PASSED
+
+ScanDetectV2Test > pageWithShadowOnBlanket PASSED
+
+ScanDetectV2Test > pageCutByTheFrame PASSED
+
+ScanDetectV2Test > rotatedAndSmallerPages PASSED
+
+ScanDetectV2Test > pageOnCarpet PASSED
+
+ScanDetectV2Test > pageOnKnittedBlanket PASSED
+
+ScanDetectV2Test > idCardOnBlanket PASSED
+
+ScanDetectV2Test > pageOnLightDeskLowContrast PASSED
+
+ScanDetectV2Test > whiteboard PASSED
+
+ScanDetectV2Test > emptyBackgroundsAreNotDocuments PASSED
+
+ScanDetectV2Test > pageOnCheckedCloth PASSED
+
+ScanDetectV2Test > idCardOnCarpet PASSED
+
+ScanDetectV2Test > pageOnWood PASSED
+
+ScanDetectV2Test > smallCardIsRightOrNothing PASSED
+
+ScannerBuild30Test > masksRejectBadShapeNonFiniteAndDegenerateCoverage PASSED
+
+ScannerBuild30Test > automaticFilterPreservesMixedTonesAndSanitizesExportNames PASSED
+
+ScannerBuild30Test > autoUsesDocumentForTextAndPreservesIdentityCardTones PASSED
+
+ScannerBuild30Test > googleRequiresAnExplicitScannerPreference PASSED
+
+ScannerBuild30Test > panningBetweenSimilarSheetsRearmsOnlyForChangedContent PASSED
+
+ScannerBuild30Test > outerBoundaryMustShareTheBrochureSides PASSED
+
+ScannerBuild30Test > similarStationaryPagesAdvanceWithoutRepeatingTheCurrentPage PASSED
+
+ScannerBuild30Test > rgbNormalizationAndBilinearCoordinates PASSED
+
+ScannerBuild30Test > shortBlurPausesCountdownAndLongBlurDisarmsIt PASSED
+
+ScannerBuild30Test > cameraRotationKeepsSegmentationInUprightCoordinates PASSED
+
+ScannerBuild30Test > delayedFramesStillShowAllThreeNumbersBeforeCapture PASSED
+
+ScannerBuild30Test > yoloRegionAccountsForLetterboxPaddingAndRemapsEdges PASSED
+
+SearchOptionsTest > punctuationIsLiteralAndCaseIsOptional PASSED
+
+SearchOptionsTest > wholeWordsRespectLatinCyrillicAndCombiningMarks PASSED
+
+ShapeMathTest > arrowFlipsDirection PASSED
+
+ShapeMathTest > triangleFlipsUpsideDown PASSED
+
+ShapeMathTest > mirrorTickPoints PASSED
+
+ShapeMathTest > symmetricShapesMirrorTheirTurn PASSED
+
+ShapeMathTest > strokeLimitsAndBold PASSED
+
+SigExtractTest > blackInkOnWhitePaper PASSED
+
+SigExtractTest > redInkWithShadow PASSED
+
+SigExtractTest > blueInkOnColouredPaper PASSED
+
+SigExtractTest > blueInkOnRuledPaperKeepsCrossingStrokes PASSED
+
+SigExtractTest > darkPaperNoWhiteHalo PASSED
+
+SigExtractTest > faintPencilIsKeptOrFlagged PASSED
+
+SigExtractTest > outputIsRealRgbaWithTransparentCorners PASSED
+
+SigExtractTest > homographyMapsCorners PASSED
+
+SigExtractTest > candidatesFindTheSignatureRegion PASSED
+
+SigExtractTest > patternedCardWithPrintedTextIsReportedHonestly PASSED
+
+SigExtractTest > thinStrokesSurvive PASSED
+
+SigExtractTest > blankImageIsEmpty PASSED
+
+SmartFillTest > flatTextLabelsGetTargetsRightOfLabel PASSED
+
+SmartFillTest > ocrSource PASSED
+
+SmartFillTest > targetBelowWhenLineIsFull PASSED
+
+SmartFillTest > prefilledIsNotSuggested PASSED
+
+SmartFillTest > tapRecognisesFieldFromNearbyLabel PASSED
+
+SmartFillTest > ambiguityAndThirdParties PASSED
+
+SmartFillTest > consentIsNeverSuggested PASSED
+
+SmartFillTest > nativeFieldCarriesItsBox PASSED
+
+SmartFillTest > contextLabelsFromThe123Package PASSED
+
+SmartFillTest > monthYearAndVehicleValues PASSED
+
+SmartFillTest > nativeFieldsWinAndKeepValues PASSED
+
+SmartFillTest > sentencesAreIgnored PASSED
+
+SmartFillTest > multilingualSynonyms PASSED
+
+SmartFillTest > valuesFromPersonalData PASSED
+
+TextEditMathTest > smallTextZoomsLargeTextStays PASSED
+
+TextEditMathTest > caretFollowsTap PASSED
+
+Unicode124Test > nativeEditOfNotEmbeddedFontEmbedsNewCharacters PASSED
+
+Unicode124Test > displayCopyGivesEveryNotEmbeddedFontAUnicodeProgram PASSED
+
+Unicode124Test > fieldsWithoutAppearanceAreShownWithEveryCharacter PASSED
+
+Unicode124Test > shapingKeepsLtrAndOrdersRtl PASSED
+
+Unicode124Test > everyLocaleStringSurvivesAFieldExactly PASSED
+
+Unicode124Test > substituteChoosesMatchingFace PASSED
+
+Unicode124Test > reproducesTheDefectInputs PASSED
+
+Unicode124Test > ownersFixtureFillSaveReopenKeepsEveryCharacter PASSED
+
+ZoomAnchorTest > zoomOutReturnsToSamePoint PASSED
+
+ZoomAnchorTest > specExampleStationaryCentroid PASSED
+
+ZoomAnchorTest > specExampleMovingCentroid PASSED
+
+ZoomAnchorTest > documentPointStaysUnderFingersAnywhere PASSED
+
+ZoomAnchorTest > movingCentroidNoDoublePan PASSED
+
+ZoomAnchorTest > clampOnlyAtBounds PASSED
+
+ZoomAnchorTest > verticalRoundTrip PASSED
+
+DurableCaptureTest > failedCopyCannotAppearAsARecoverablePhoto PASSED
+
+514 tests completed, 1 failed
+
+> Task :app:testReleaseUnitTest FAILED
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/tests-1798147164332.json
+
+FAILURE: Build failed with an exception.
+
+* What went wrong:
+Execution failed for task ':app:testReleaseUnitTest'.
+> There were failing tests. See the report at: file:///home/runner/work/SignumPDF/SignumPDF/app/build/reports/tests/testReleaseUnitTest/index.html
+
+* Try:
+> Run with --scan to get full insights.
+
+* Exception is:
+org.gradle.api.tasks.TaskExecutionException: Execution failed for task ':app:testReleaseUnitTest'.
+	at org.gradle.api.internal.tasks.execution.ExecuteActionsTaskExecuter.lambda$executeIfValid$1(ExecuteActionsTaskExecuter.java:130)
+	at org.gradle.internal.Try$Failure.ifSuccessfulOrElse(Try.java:293)
+	at org.gradle.api.internal.tasks.execution.ExecuteActionsTaskExecuter.executeIfValid(ExecuteActionsTaskExecuter.java:128)
+	at org.gradle.api.internal.tasks.execution.ExecuteActionsTaskExecuter.execute(ExecuteActionsTaskExecuter.java:116)
+	at org.gradle.api.internal.tasks.execution.FinalizePropertiesTaskExecuter.execute(FinalizePropertiesTaskExecuter.java:46)
+	at org.gradle.api.internal.tasks.execution.ResolveTaskExecutionModeExecuter.execute(ResolveTaskExecutionModeExecuter.java:51)
+	at org.gradle.api.internal.tasks.execution.SkipTaskWithNoActionsExecuter.execute(SkipTaskWithNoActionsExecuter.java:57)
+	at org.gradle.api.internal.tasks.execution.SkipOnlyIfTaskExecuter.execute(SkipOnlyIfTaskExecuter.java:74)
+	at org.gradle.api.internal.tasks.execution.CatchExceptionTaskExecuter.execute(CatchExceptionTaskExecuter.java:36)
+	at org.gradle.api.internal.tasks.execution.EventFiringTaskExecuter$1.executeTask(EventFiringTaskExecuter.java:77)
+	at org.gradle.api.internal.tasks.execution.EventFiringTaskExecuter$1.call(EventFiringTaskExecuter.java:55)
+	at org.gradle.api.internal.tasks.execution.EventFiringTaskExecuter$1.call(EventFiringTaskExecuter.java:52)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$CallableBuildOperationWorker.execute(DefaultBuildOperationRunner.java:209)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$CallableBuildOperationWorker.execute(DefaultBuildOperationRunner.java:204)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:66)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:59)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:166)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:59)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner.call(DefaultBuildOperationRunner.java:53)
+	at org.gradle.api.internal.tasks.execution.EventFiringTaskExecuter.execute(EventFiringTaskExecuter.java:52)
+	at org.gradle.execution.plan.LocalTaskNodeExecutor.execute(LocalTaskNodeExecutor.java:42)
+	at org.gradle.execution.taskgraph.DefaultTaskExecutionGraph$InvokeNodeExecutorsAction.execute(DefaultTaskExecutionGraph.java:331)
+	at org.gradle.execution.taskgraph.DefaultTaskExecutionGraph$InvokeNodeExecutorsAction.execute(DefaultTaskExecutionGraph.java:318)
+	at org.gradle.execution.taskgraph.DefaultTaskExecutionGraph$BuildOperationAwareExecutionAction.lambda$execute$0(DefaultTaskExecutionGraph.java:314)
+	at org.gradle.internal.operations.CurrentBuildOperationRef.with(CurrentBuildOperationRef.java:85)
+	at org.gradle.execution.taskgraph.DefaultTaskExecutionGraph$BuildOperationAwareExecutionAction.execute(DefaultTaskExecutionGraph.java:314)
+	at org.gradle.execution.taskgraph.DefaultTaskExecutionGraph$BuildOperationAwareExecutionAction.execute(DefaultTaskExecutionGraph.java:303)
+	at org.gradle.execution.plan.DefaultPlanExecutor$ExecutorWorker.execute(DefaultPlanExecutor.java:459)
+	at org.gradle.execution.plan.DefaultPlanExecutor$ExecutorWorker.run(DefaultPlanExecutor.java:376)
+	at org.gradle.internal.concurrent.ExecutorPolicy$CatchAndRecordFailures.onExecute(ExecutorPolicy.java:64)
+	at org.gradle.internal.concurrent.AbstractManagedExecutor$1.run(AbstractManagedExecutor.java:48)
+Caused by: org.gradle.api.internal.exceptions.MarkedVerificationException: There were failing tests. See the report at: file:///home/runner/work/SignumPDF/SignumPDF/app/build/reports/tests/testReleaseUnitTest/index.html
+	at org.gradle.api.tasks.testing.AbstractTestTask.handleTestFailures(AbstractTestTask.java:705)
+	at org.gradle.api.tasks.testing.AbstractTestTask.handleCollectedResults(AbstractTestTask.java:539)
+	at org.gradle.api.tasks.testing.AbstractTestTask.executeTests(AbstractTestTask.java:534)
+	at org.gradle.api.tasks.testing.Test.executeTests(Test.java:715)
+	at com.android.build.gradle.tasks.factory.AndroidUnitTest.executeTests(AndroidUnitTest.java:171)
+	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke0(Native Method)
+	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke(NativeMethodAccessorImpl.java:77)
+	at java.base/jdk.internal.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43)
+	at org.gradle.internal.reflect.JavaMethod.invoke(JavaMethod.java:125)
+	at org.gradle.api.internal.project.taskfactory.StandardTaskAction.doExecute(StandardTaskAction.java:58)
+	at org.gradle.api.internal.project.taskfactory.StandardTaskAction.execute(StandardTaskAction.java:51)
+	at org.gradle.api.internal.project.taskfactory.StandardTaskAction.execute(StandardTaskAction.java:29)
+	at org.gradle.api.internal.tasks.execution.TaskExecution$3.run(TaskExecution.java:244)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$1.execute(DefaultBuildOperationRunner.java:29)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$1.execute(DefaultBuildOperationRunner.java:26)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:66)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:59)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:166)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:59)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner.run(DefaultBuildOperationRunner.java:47)
+	at org.gradle.api.internal.tasks.execution.TaskExecution.executeAction(TaskExecution.java:229)
+	at org.gradle.api.internal.tasks.execution.TaskExecution.executeActions(TaskExecution.java:212)
+	at org.gradle.api.internal.tasks.execution.TaskExecution.executeWithPreviousOutputFiles(TaskExecution.java:195)
+	at org.gradle.api.internal.tasks.execution.TaskExecution.execute(TaskExecution.java:162)
+	at org.gradle.internal.execution.steps.ExecuteStep.executeInternal(ExecuteStep.java:105)
+	at org.gradle.internal.execution.steps.ExecuteStep.access$000(ExecuteStep.java:44)
+	at org.gradle.internal.execution.steps.ExecuteStep$1.call(ExecuteStep.java:59)
+	at org.gradle.internal.execution.steps.ExecuteStep$1.call(ExecuteStep.java:56)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$CallableBuildOperationWorker.execute(DefaultBuildOperationRunner.java:209)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$CallableBuildOperationWorker.execute(DefaultBuildOperationRunner.java:204)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:66)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:59)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:166)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:59)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner.call(DefaultBuildOperationRunner.java:53)
+	at org.gradle.internal.execution.steps.ExecuteStep.execute(ExecuteStep.java:56)
+	at org.gradle.internal.execution.steps.ExecuteStep.execute(ExecuteStep.java:44)
+	at org.gradle.internal.execution.steps.CancelExecutionStep.execute(CancelExecutionStep.java:42)
+	at org.gradle.internal.execution.steps.TimeoutStep.executeWithoutTimeout(TimeoutStep.java:75)
+	at org.gradle.internal.execution.steps.TimeoutStep.execute(TimeoutStep.java:55)
+	at org.gradle.internal.execution.steps.PreCreateOutputParentsStep.execute(PreCreateOutputParentsStep.java:50)
+	at org.gradle.internal.execution.steps.PreCreateOutputParentsStep.execute(PreCreateOutputParentsStep.java:28)
+	at org.gradle.internal.execution.steps.RemovePreviousOutputsStep.execute(RemovePreviousOutputsStep.java:67)
+	at org.gradle.internal.execution.steps.RemovePreviousOutputsStep.execute(RemovePreviousOutputsStep.java:37)
+	at org.gradle.internal.execution.steps.BroadcastChangingOutputsStep.execute(BroadcastChangingOutputsStep.java:61)
+	at org.gradle.internal.execution.steps.BroadcastChangingOutputsStep.execute(BroadcastChangingOutputsStep.java:26)
+	at org.gradle.internal.execution.steps.CaptureOutputsAfterExecutionStep.execute(CaptureOutputsAfterExecutionStep.java:69)
+	at org.gradle.internal.execution.steps.CaptureOutputsAfterExecutionStep.execute(CaptureOutputsAfterExecutionStep.java:46)
+	at org.gradle.internal.execution.steps.ResolveInputChangesStep.execute(ResolveInputChangesStep.java:40)
+	at org.gradle.internal.execution.steps.ResolveInputChangesStep.execute(ResolveInputChangesStep.java:29)
+	at org.gradle.internal.execution.steps.BuildCacheStep.executeWithoutCache(BuildCacheStep.java:189)
+	at org.gradle.internal.execution.steps.BuildCacheStep.lambda$execute$1(BuildCacheStep.java:75)
+	at org.gradle.internal.Either$Right.fold(Either.java:175)
+	at org.gradle.internal.execution.caching.CachingState.fold(CachingState.java:62)
+	at org.gradle.internal.execution.steps.BuildCacheStep.execute(BuildCacheStep.java:73)
+	at org.gradle.internal.execution.steps.BuildCacheStep.execute(BuildCacheStep.java:48)
+	at org.gradle.internal.execution.steps.StoreExecutionStateStep.execute(StoreExecutionStateStep.java:46)
+	at org.gradle.internal.execution.steps.StoreExecutionStateStep.execute(StoreExecutionStateStep.java:35)
+	at org.gradle.internal.execution.steps.SkipUpToDateStep.executeBecause(SkipUpToDateStep.java:75)
+	at org.gradle.internal.execution.steps.SkipUpToDateStep.lambda$execute$2(SkipUpToDateStep.java:53)
+	at org.gradle.internal.execution.steps.SkipUpToDateStep.execute(SkipUpToDateStep.java:53)
+	at org.gradle.internal.execution.steps.SkipUpToDateStep.execute(SkipUpToDateStep.java:35)
+	at org.gradle.internal.execution.steps.legacy.MarkSnapshottingInputsFinishedStep.execute(MarkSnapshottingInputsFinishedStep.java:37)
+	at org.gradle.internal.execution.steps.legacy.MarkSnapshottingInputsFinishedStep.execute(MarkSnapshottingInputsFinishedStep.java:27)
+	at org.gradle.internal.execution.steps.ResolveIncrementalCachingStateStep.executeDelegate(ResolveIncrementalCachingStateStep.java:49)
+	at org.gradle.internal.execution.steps.ResolveIncrementalCachingStateStep.executeDelegate(ResolveIncrementalCachingStateStep.java:27)
+	at org.gradle.internal.execution.steps.AbstractResolveCachingStateStep.execute(AbstractResolveCachingStateStep.java:71)
+	at org.gradle.internal.execution.steps.AbstractResolveCachingStateStep.execute(AbstractResolveCachingStateStep.java:39)
+	at org.gradle.internal.execution.steps.ResolveChangesStep.execute(ResolveChangesStep.java:65)
+	at org.gradle.internal.execution.steps.ResolveChangesStep.execute(ResolveChangesStep.java:36)
+	at org.gradle.internal.execution.steps.ValidateStep.execute(ValidateStep.java:105)
+	at org.gradle.internal.execution.steps.ValidateStep.execute(ValidateStep.java:54)
+	at org.gradle.internal.execution.steps.AbstractCaptureStateBeforeExecutionStep.execute(AbstractCaptureStateBeforeExecutionStep.java:64)
+	at org.gradle.internal.execution.steps.AbstractCaptureStateBeforeExecutionStep.execute(AbstractCaptureStateBeforeExecutionStep.java:43)
+	at org.gradle.internal.execution.steps.AbstractSkipEmptyWorkStep.executeWithNonEmptySources(AbstractSkipEmptyWorkStep.java:125)
+	at org.gradle.internal.execution.steps.AbstractSkipEmptyWorkStep.execute(AbstractSkipEmptyWorkStep.java:61)
+	at org.gradle.internal.execution.steps.AbstractSkipEmptyWorkStep.execute(AbstractSkipEmptyWorkStep.java:36)
+	at org.gradle.internal.execution.steps.legacy.MarkSnapshottingInputsStartedStep.execute(MarkSnapshottingInputsStartedStep.java:38)
+	at org.gradle.internal.execution.steps.LoadPreviousExecutionStateStep.execute(LoadPreviousExecutionStateStep.java:36)
+	at org.gradle.internal.execution.steps.LoadPreviousExecutionStateStep.execute(LoadPreviousExecutionStateStep.java:23)
+	at org.gradle.internal.execution.steps.HandleStaleOutputsStep.execute(HandleStaleOutputsStep.java:75)
+	at org.gradle.internal.execution.steps.HandleStaleOutputsStep.execute(HandleStaleOutputsStep.java:41)
+	at org.gradle.internal.execution.steps.AssignMutableWorkspaceStep.lambda$execute$0(AssignMutableWorkspaceStep.java:35)
+	at org.gradle.api.internal.tasks.execution.TaskExecution$4.withWorkspace(TaskExecution.java:289)
+	at org.gradle.internal.execution.steps.AssignMutableWorkspaceStep.execute(AssignMutableWorkspaceStep.java:31)
+	at org.gradle.internal.execution.steps.AssignMutableWorkspaceStep.execute(AssignMutableWorkspaceStep.java:22)
+	at org.gradle.internal.execution.steps.ChoosePipelineStep.execute(ChoosePipelineStep.java:40)
+	at org.gradle.internal.execution.steps.ChoosePipelineStep.execute(ChoosePipelineStep.java:23)
+	at org.gradle.internal.execution.steps.ExecuteWorkBuildOperationFiringStep.lambda$execute$2(ExecuteWorkBuildOperationFiringStep.java:67)
+	at org.gradle.internal.execution.steps.ExecuteWorkBuildOperationFiringStep.execute(ExecuteWorkBuildOperationFiringStep.java:67)
+	at org.gradle.internal.execution.steps.ExecuteWorkBuildOperationFiringStep.execute(ExecuteWorkBuildOperationFiringStep.java:39)
+	at org.gradle.internal.execution.steps.IdentityCacheStep.execute(IdentityCacheStep.java:46)
+	at org.gradle.internal.execution.steps.IdentityCacheStep.execute(IdentityCacheStep.java:34)
+	at org.gradle.internal.execution.steps.IdentifyStep.execute(IdentifyStep.java:48)
+	at org.gradle.internal.execution.steps.IdentifyStep.execute(IdentifyStep.java:35)
+	at org.gradle.internal.execution.impl.DefaultExecutionEngine$1.execute(DefaultExecutionEngine.java:61)
+	at org.gradle.api.internal.tasks.execution.ExecuteActionsTaskExecuter.executeIfValid(ExecuteActionsTaskExecuter.java:127)
+	at org.gradle.api.internal.tasks.execution.ExecuteActionsTaskExecuter.execute(ExecuteActionsTaskExecuter.java:116)
+	at org.gradle.api.internal.tasks.execution.FinalizePropertiesTaskExecuter.execute(FinalizePropertiesTaskExecuter.java:46)
+	at org.gradle.api.internal.tasks.execution.ResolveTaskExecutionModeExecuter.execute(ResolveTaskExecutionModeExecuter.java:51)
+	at org.gradle.api.internal.tasks.execution.SkipTaskWithNoActionsExecuter.execute(SkipTaskWithNoActionsExecuter.java:57)
+	at org.gradle.api.internal.tasks.execution.SkipOnlyIfTaskExecuter.execute(SkipOnlyIfTaskExecuter.java:74)
+	at org.gradle.api.internal.tasks.execution.CatchExceptionTaskExecuter.execute(CatchExceptionTaskExecuter.java:36)
+	at org.gradle.api.internal.tasks.execution.EventFiringTaskExecuter$1.executeTask(EventFiringTaskExecuter.java:77)
+	at org.gradle.api.internal.tasks.execution.EventFiringTaskExecuter$1.call(EventFiringTaskExecuter.java:55)
+	at org.gradle.api.internal.tasks.execution.EventFiringTaskExecuter$1.call(EventFiringTaskExecuter.java:52)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$CallableBuildOperationWorker.execute(DefaultBuildOperationRunner.java:209)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$CallableBuildOperationWorker.execute(DefaultBuildOperationRunner.java:204)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:66)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:59)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:166)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:59)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner.call(DefaultBuildOperationRunner.java:53)
+	at org.gradle.api.internal.tasks.execution.EventFiringTaskExecuter.execute(EventFiringTaskExecuter.java:52)
+	at org.gradle.execution.plan.LocalTaskNodeExecutor.execute(LocalTaskNodeExecutor.java:42)
+	at org.gradle.execution.taskgraph.DefaultTaskExecutionGraph$InvokeNodeExecutorsAction.execute(DefaultTaskExecutionGraph.java:331)
+	at org.gradle.execution.taskgraph.DefaultTaskExecutionGraph$InvokeNodeExecutorsAction.execute(DefaultTaskExecutionGraph.java:318)
+	at org.gradle.execution.taskgraph.DefaultTaskExecutionGraph$BuildOperationAwareExecutionAction.lambda$execute$0(DefaultTaskExecutionGraph.java:314)
+	at org.gradle.internal.operations.CurrentBuildOperationRef.with(CurrentBuildOperationRef.java:85)
+	at org.gradle.execution.taskgraph.DefaultTaskExecutionGraph$BuildOperationAwareExecutionAction.execute(DefaultTaskExecutionGraph.java:314)
+	at org.gradle.execution.taskgraph.DefaultTaskExecutionGraph$BuildOperationAwareExecutionAction.execute(DefaultTaskExecutionGraph.java:303)
+	at org.gradle.execution.plan.DefaultPlanExecutor$ExecutorWorker.execute(DefaultPlanExecutor.java:459)
+	at org.gradle.execution.plan.DefaultPlanExecutor$ExecutorWorker.run(DefaultPlanExecutor.java:376)
+	at org.gradle.internal.concurrent.ExecutorPolicy$CatchAndRecordFailures.onExecute(ExecutorPolicy.java:64)
+	at org.gradle.internal.concurrent.AbstractManagedExecutor$1.run(AbstractManagedExecutor.java:48)
+
+
+BUILD FAILED in 43s
+29 actionable tasks: 1 executed, 28 up-to-date
