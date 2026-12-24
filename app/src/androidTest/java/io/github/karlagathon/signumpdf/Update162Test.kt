@@ -183,6 +183,7 @@ class Update162Test {
         return ScanSession.newFile(ctx, "paper").also { f -> f.outputStream().use { b.compress(Bitmap.CompressFormat.JPEG, 92, it) }; b.recycle() }
     }
     private fun scan(numbers: List<Int>, of: Int?) { ui { ScanSession.clear(ctx) }; val f = numbers.map { paper(it, of) }; ScanSession.save(ctx, f.map { ScanSession.Page(it.absolutePath, filter = "ORIGINAL") }, io.github.karlagathon.signumpdf.scan.ScannerProvider.SIGNUM)
+        ui { App.home(); App.go(Screen.Scan) }; wait("scan_expand_preview"); Thread.sleep(1500); rule.waitForIdle() }
     /** owner's video: the signature lies in its frame, moves with the finger, and the finished page has it at the same place */
     @Test fun d_signOnScan() {
         val vault = io.github.karlagathon.signumpdf.sign.SignatureVault; val b = Bitmap.createBitmap(600, 200, Bitmap.Config.ARGB_8888); android.graphics.Canvas(b).drawLine(20f, 180f, 580f, 20f, android.graphics.Paint().apply { color = android.graphics.Color.BLUE; strokeWidth = 14f }); val sig = vault.addBitmap("Test", b)
