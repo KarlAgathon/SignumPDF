@@ -25,6 +25,7 @@ import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
@@ -68,6 +69,7 @@ import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.layout.positionInWindow
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -110,7 +112,7 @@ internal object Place157 {
         else -> null
     }
     /** 1.6.1: the least room a word needs in letters that are still easy to read */
-    fun word161(label: String): Float = (label.length * 5.6f + 2f).coerceAtMost(120f)
+    fun word161(label: String): Float = (label.length * 5.5f + 2f).coerceAtMost(120f)
     fun share(px: Float, room: Int): Float = if (room <= 0) .5f else (px / room).coerceIn(0f, 1f)
 }
 
@@ -174,7 +176,9 @@ fun BoxScope.FloatBar157(bar: BarSpot157, tag: String, tab: ImageVector, items: 
     val lying = areaW > areaH
     LaunchedEffect(lying, areaW > 0) { if (areaW > 0) bar.turned(lying) }
     val freeH = with(density) { 91.dp.roundToPx() }; val freeW = with(density) { 78.dp.roundToPx() }
-    val keys = WindowInsets.ime.getBottom(density)
+    // 1.6.1: only what the keyboard still covers of this place: where the screen already became smaller for it the bar went up twice
+    val under161 = LocalView.current.rootView.height - (areaTop + areaH)
+    val keys = (WindowInsets.ime.getBottom(density) - under161).toInt().let { if (areaH == 0 || WindowInsets.ime.getBottom(density) == 0) 0 else it.coerceAtLeast(0) }
     Box(Modifier.matchParentSize().windowInsetsPadding(WindowInsets.displayCutout.only(WindowInsetsSides.Horizontal)).padding(vertical = 8.dp).onSizeChanged { areaH = it.height; areaW = it.width }.onGloballyPositioned { areaTop = it.positionInWindow().y }) {
         if (areaW == 0) return@Box
         // 1.6.1: upright on a phone the bar always stands in the middle
@@ -279,18 +283,20 @@ private fun RowScope.LongRow159(rowTag: String, list: List<BarItem157>, rowKey: 
     }
     @Composable fun RowScope.entries(all: List<BarItem157>) = BoxWithConstraints(Modifier.weight(1f)) {
         // 1.6.1: whole entries only, at most six beside each other upright; when there are more the row is swiped
-        val big = LocalDensity.current.fontScale.coerceIn(1f, 1.5f); val room = this.maxWidth
+        val big = LocalDensity.current.fontScale.coerceIn(1f, 1.5f); val whole = this.maxWidth
         // a long word gets more room than a short one, so all of them are easy to read
-        fun need(e: BarItem157): Float = if (words) maxOf(42f, Place157.word161(e.label)) * (1f + (big - 1f) * .8f) else 47f
-        val sum = all.sumOf { need(it).toDouble() }.toFloat().coerceAtLeast(1f); val fits = sum <= room.value
-        val same = room / (room.value / (all.maxOfOrNull { need(it) } ?: 48f)).toInt().coerceIn(1, all.size.coerceAtLeast(1))
+        fun need(e: BarItem157): Float = if (words) maxOf(41f, Place157.word161(e.label)) * (1f + (big - 1f) * .8f) else 44f
+        val sum = all.sumOf { need(it).toDouble() }.toFloat().coerceAtLeast(1f); val fits = sum <= whole.value * 1.05f && (!small || all.size <= 7)
+        // the arrows that say "there is more" stand beside the entries, never on them
+        val edge = if (fits) 0.dp else 10.dp; val room = whole - edge * 2
+        val same = room / (room.value / (all.maxOfOrNull { need(it) } ?: 48f)).toInt().coerceIn(1, if (small) 6 else 12)
         fun wide(e: BarItem157): Dp = if (fits) room * (need(e) / sum) else same
         SideEffect { onScrolls(!fits) }
         androidx.compose.runtime.key(rowKey) {
             val row = rememberLazyListState()
-            LazyRow(Modifier.testTag(rowTag), state = row, flingBehavior = rememberSnapFlingBehavior(row), userScrollEnabled = !fits) { items(all.size, key = { all[it].key }) { i -> val e = all[i]; Entry157(e, itemTag(e.key), Modifier.width(wide(e)), 1, words) } }
-            if (row.canScrollForward) More159(true, Modifier.align(Alignment.CenterEnd))
-            if (row.canScrollBackward) More159(false, Modifier.align(Alignment.CenterStart))
+            LazyRow(Modifier.padding(horizontal = edge).testTag(rowTag), state = row, flingBehavior = rememberSnapFlingBehavior(row), userScrollEnabled = !fits) { items(all.size, key = { all[it].key }) { i -> val e = all[i]; Entry157(e, itemTag(e.key), Modifier.width(wide(e)), 1, words) } }
+            if (!fits && row.canScrollForward) More159(true, Modifier.align(Alignment.CenterEnd))
+            if (!fits && row.canScrollBackward) More159(false, Modifier.align(Alignment.CenterStart))
         }
     }
     if (small) Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
@@ -310,9 +316,8 @@ private fun RowScope.LongRow159(rowTag: String, list: List<BarItem157>, rowKey: 
 /** the row goes on here */
 @Composable
 private fun More159(right: Boolean, modifier: Modifier) {
-    val dark = Color(0xFF101012); val c = listOf(dark.copy(alpha = 0f), dark)
-    Box(modifier.size(18.dp, 46.dp).background(androidx.compose.ui.graphics.Brush.horizontalGradient(if (right) c else c.reversed())), contentAlignment = if (right) Alignment.CenterEnd else Alignment.CenterStart) {
-        Icon(if (right) Icons.AutoMirrored.Outlined.KeyboardArrowRight else Icons.AutoMirrored.Outlined.KeyboardArrowLeft, null, tint = Champagne.Soft, modifier = Modifier.size(20.dp)) }
+    Box(modifier.size(12.dp, 46.dp), contentAlignment = Alignment.Center) {
+        Icon(if (right) Icons.AutoMirrored.Outlined.KeyboardArrowRight else Icons.AutoMirrored.Outlined.KeyboardArrowLeft, null, tint = Champagne.Soft, modifier = Modifier.requiredSize(18.dp)) }
 }
 
 private fun size157(a: Int, b: Int) = if (a > 0) a else b

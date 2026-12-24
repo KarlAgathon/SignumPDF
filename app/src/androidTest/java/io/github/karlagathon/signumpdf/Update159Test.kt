@@ -283,7 +283,7 @@ class Update159Test {
         turn(false)
         // the order is the user's: Print leaves the bar, and comes back
         one("tune"); wait("editbar159"); shot("520_order_doc"); tap("editbar159_0"); Thread.sleep(500); shot("521_order_text"); turn(true); wait("editbar159"); shot("522_order_land"); turn(false); wait("editbar159"); back()
-        ui { Prefs.setBarLayout145("doc159", listOf("share" to true, "print" to false)) }; rule.waitForIdle(); Thread.sleep(500); if (!has("one159")) tap("viewer_restore_controls"); wait("one159_share")
+        ui { Prefs.setBarLayout145("doc159", listOf("share" to true, "print" to false)) }; rule.waitForIdle(); Thread.sleep(500); if (!has("one159")) tap("viewer_restore_controls"); if (has("one159_back")) tap("one159_back"); wait("one159_share")
         assertTrue("Share is the first", box("one159_share").left < box("one159_edit").left); reach("print"); assertTrue("Print is off", !has("one159_print")); ui { Prefs.setBarLayout145("doc159", null) }
         // a shape is put on the page from the bar
         one("insert"); entry("one159", "shapes"); tap("one159_shapes"); wait("one159_back"); Thread.sleep(500); entry("one159", "shape_rectangle"); tap("one159_shape_rectangle"); rule.waitUntil(10_000) { state(id).pendingPlace != null }; shot("523_place")

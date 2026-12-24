@@ -224,7 +224,7 @@ class Release159Test {
     /** every entry of the bar stands in one line, so its height never changes */
     @Test fun barKeepsItsHeight() {
         val b = main("ui/components/FloatBar157.kt"); val row = b.substringAfter("private fun RowScope.LongRow159(").substringBefore("/** the row goes on here */")
-        assertEquals(Regex("Entry157\\(").findAll(row).count(), Regex(", 1\\)").findAll(row).count())
+        assertEquals(Regex("Entry157\\(").findAll(row).count(), Regex(", 1(, words)?\\)").findAll(row).count())
         assertTrue(io.github.karlagathon.signumpdf.ui.workspace.One159.TEXT.indexOfFirst { it.key == "x_lens" } in 0..6); assertTrue(io.github.karlagathon.signumpdf.ui.workspace.One159.DOC.indexOfFirst { it.key == "lens" } in 0..5)
     }
 

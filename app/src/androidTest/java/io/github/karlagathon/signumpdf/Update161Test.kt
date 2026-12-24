@@ -40,6 +40,7 @@ import org.junit.Test
 import io.github.karlagathon.signumpdf.pdf.Overlay
 import io.github.karlagathon.signumpdf.pdf.OverlayKind
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.performTextReplacement
 import org.junit.runner.RunWith
 import org.junit.runners.MethodSorters
@@ -187,7 +188,7 @@ class Update161Test {
         tool("font"); val fam = sel(id).fontFamilyId; shot("713_fonts_$name"); val other = io.github.karlagathon.signumpdf.pdf.DocumentFonts.catalog.first { it.id != fam }.id; tool("font_$other"); assertEquals(other, sel(id).fontFamilyId); assertTrue("fonts do not open typing", state(id).newTextDraft == null); step(); step()
         group("colour"); tool("colour_8"); assertEquals(io.github.karlagathon.signumpdf.ui.workspace.PALETTE[8] and 0xFFFFFF, sel(id).color and 0xFFFFFF); tool("marker"); tool("mark_1"); assertTrue(sel(id).highlight != 0); tool("mark_none"); assertEquals(0, sel(id).highlight); step()
         tool("strength"); wait("strength161"); val s = box("strength161"); finger(Offset(s.right - 40, s.center.y), Offset(s.center.x, s.center.y)); Thread.sleep(500); val a = (sel(id).color ushr 24) and 255; assertTrue("half as strong: $a", a in 90..190); shot("714_strength_$name"); tap("tool153_strip_back"); wait("tool153_rainbow")
-        tool("rainbow"); wait("custom_hue"); val r = box("custom_hue"); shot("715_rainbow_$name"); finger(Offset(r.left + r.width * .1f, r.center.y), Offset(r.left + r.width * .66f, r.center.y)); Thread.sleep(500); shot("716_blue_$name")
+        tool("rainbow"); wait("custom_hue"); shot("715_rainbow_$name"); rule.onNodeWithTag("custom_hue", useUnmergedTree = true).performTouchInput { down(Offset(width * .1f, height / 2f)); for (i in 1..20) { moveTo(Offset(width * (.1f + .56f * i / 20f), height / 2f)); advanceEventTime(16) }; up() }; Thread.sleep(500); shot("716_blue_$name")
         rule.onNodeWithText(App.str(R.string.apply), useUnmergedTree = true).performClick(); Thread.sleep(700); assertTrue("blue now: %06x".format(sel(id).color), android.graphics.Color.blue(sel(id).color) > 150 && android.graphics.Color.red(sel(id).color) < 120); step()
         group("move"); val at = sel(id); tool("right"); tool("down"); assertEquals("1 mm", at.cx + 72f / 25.4f, sel(id).cx, .1f); assertEquals(at.cy + 72f / 25.4f, sel(id).cy, .1f)
         entry("edit_tools153", "knob"); val k = box("pad_knob"); val before = sel(id); val bar = box("edit_tools153"); finger(k.center, k.center + Offset(60f, 0f), steps = 60); Thread.sleep(700); assertTrue("the knob moves the text: ${before.cx} ${sel(id).cx}", sel(id).cx > before.cx + 1f); shot("717_knob_$name"); assertEquals("the bar stays", bar.left, box("edit_tools153").left, 2f)
@@ -237,9 +238,9 @@ class Update161Test {
     @Test fun e_typing() {
         val id = table(); one("edit"); one161(id)
         for (land in ways()) { turn(land); ui { state(id).selected = null; state(id).newTextStyle = io.github.karlagathon.signumpdf.ui.workspace.NewTextStyle("dejavu-sans", 12f, false, false, 0xFF000000.toInt()) }; wait("ask161"); shot("740_ask_${e(land)}"); whole("ask161_cancel")
-            finger(spot(id, 0).let { (o, z) -> o + Offset(170f * z, 330f * z) }); wait("tool153_keyboard"); instr.sendStringSync("Dom Lipa"); Thread.sleep(1500); shot("741_typing_${e(land)}"); only()
+            val y = if (land) 122f else 330f; finger(spot(id, 0).let { (o, z) -> o + Offset(170f * z, y * z) }); wait("tool153_keyboard"); Thread.sleep(1500); instr.sendStringSync("Dom Lipa"); Thread.sleep(1500); shot("741_typing_${e(land)}"); only()
             group("text"); tool("bold"); shot("742_typing_text_${e(land)}"); assertTrue(rule.runOnUiThread { state(id).newTextDraft!!.style.bold }); step(); keys(); Thread.sleep(900); shot("743_no_keys_${e(land)}")
-            finger(spot(id, 0).let { (o, z) -> o + Offset(420f * z, 330f * z) }); rule.waitUntil(10_000) { rule.runOnUiThread { state(id).newTextDraft == null } }; Thread.sleep(900); shot("744_ended_${e(land)}"); assertTrue("nothing else was chosen", rule.runOnUiThread { state(id).region146 == null && state(id).nativeSel == null && state(id).dialog == null }) }
+            val bar = box("edit_tools153"); val v = view(); finger(Offset(v.width * .9f, if (bar.top > v.height * .4f) bar.top - 60f else (bar.bottom + v.height) / 2)); rule.waitUntil(10_000) { rule.runOnUiThread { state(id).newTextDraft == null } }; Thread.sleep(900); shot("744_ended_${e(land)}"); assertTrue("nothing else was chosen", rule.runOnUiThread { state(id).region146 == null && state(id).nativeSel == null && state(id).dialog == null }) }
         turn(false); ui { App.closeWorkspace(id) }
     }
 

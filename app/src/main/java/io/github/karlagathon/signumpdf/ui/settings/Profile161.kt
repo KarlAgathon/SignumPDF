@@ -184,7 +184,7 @@ internal fun Tiles161() {
         @Composable fun tile(icon: ImageVector, n: Int, label: Int, tag: String, go: () -> Unit) = Column(Modifier.weight(1f).fillMaxHeight().heightIn(min = 104.dp).clip(Round161).background(c.surface).border(1.dp, c.cardOutline, Round161).clickable(role = Role.Button, onClick = go)
             .testTag(tag).padding(horizontal = 4.dp, vertical = 12.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(3.dp, Alignment.CenterVertically)) {
             Icon(icon, null, tint = c.accent, modifier = Modifier.size(25.dp)); Text("$n", color = c.text, fontSize = 21.sp, fontWeight = FontWeight.Bold)
-            io.github.karlagathon.signumpdf.ui.components.AdaptiveLabel(stringResource(label), c.text2, Modifier.fillMaxWidth(), maxSp = 14f, minSp = 11f, lines = 1)
+            Text(stringResource(label), color = c.text2, fontSize = 13.5.sp, lineHeight = 17.sp, textAlign = TextAlign.Center, maxLines = 2, modifier = Modifier.fillMaxWidth())
         }
         tile(Icons.Outlined.Draw, SignatureVault.items.size, R.string.bk_signatures, "tile_signatures161") { App.go(Screen.Signatures) }
         tile(Icons.Outlined.Badge, MyData.items.size, R.string.w161_data, "tile_data161") { App.go(Screen.MyData) }

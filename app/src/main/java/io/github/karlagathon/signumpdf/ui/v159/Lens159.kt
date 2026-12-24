@@ -267,7 +267,7 @@ internal fun BoxScope.Lens159(st: WsState, list: LazyListState, origin: Offset, 
         // one word cannot say it, so the first look does: said for a moment when it is switched on
         val hint160 = stringResource(R.string.d160_sentence_hint); val how160 = stringResource(R.string.w160_lens_hold)
         LaunchedEffect(Unit) { if (Prefs.lensHow160 < 3) { Prefs.lensHow160 += 1; io.github.karlagathon.signumpdf.ui.App.toast(how160) } }
-        androidx.compose.runtime.DisposableEffect(fit.low) { io.github.karlagathon.signumpdf.ui.App.snackLift159 = if (fit.low) 24f else 116f; onDispose { io.github.karlagathon.signumpdf.ui.App.snackLift159 = 80f } }
+        androidx.compose.runtime.DisposableEffect(fit.low, own) { io.github.karlagathon.signumpdf.ui.App.snackLift159 = with(density) { (under161 + own).toDp().value } + 14f; onDispose { io.github.karlagathon.signumpdf.ui.App.snackLift159 = 80f } }
         val items = listOf(
             BarItem157("more", Icons.Outlined.ZoomIn, stringResource(R.string.larger)) { step = (step + 1).coerceAtMost(LensMath159.ZOOM.lastIndex); Prefs.lensZoom159 = step },
             BarItem157("less", Icons.Outlined.ZoomOut, stringResource(R.string.smaller)) { step = (step - 1).coerceAtLeast(0); Prefs.lensZoom159 = step },

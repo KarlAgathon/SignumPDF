@@ -200,7 +200,7 @@ internal fun textExtras159(st: WsState, actions: DocActions, ts: TextSel): List<
     fun e(key: String, run: () -> Unit) = MarkExtra154(key.removePrefix("x_"), One159.TEXT.first { it.key == key }.icon, label.getValue(key), run)
     return listOfNotNull(
         // the text is taken by the finger at once, the pad with the arrows is one touch away
-        if (may) e("x_move") { d?.edit?.invoke(); actions.liftSelection(ts) } else null,
+        if (may) e("x_move") { d?.edit?.invoke(); st.group161 = "move"; actions.liftSelection(ts) } else null,
         if (may) e("x_change") { d?.edit?.invoke(); actions.editSelection(ts) } else null,
         if (copy) e("x_copy") { actions.copySelection(ts) } else null,
         // the magnifier opens right at the chosen words

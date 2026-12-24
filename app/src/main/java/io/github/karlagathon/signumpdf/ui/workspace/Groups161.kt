@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
@@ -467,10 +468,13 @@ internal fun Letters161(text: String, white: Boolean = false, below: String? = n
     }
 }
 
+/** the same two letters in every language: they only show the form of a font */
+private const val SAMPLE161 = "Aa"
+
 @Composable
 private fun FontSample161(id: String) {
     val ctx = LocalContext.current; val face = remember(id) { runCatching { documentTypeface(ctx, id, false, false) }.getOrNull() }
-    Text("Aa", color = Champagne.Soft, fontSize = with(LocalDensity.current) { 22.dp.toSp() }, fontFamily = face?.let { FontFamily(it) }, maxLines = 1)
+    Text(SAMPLE161, color = Champagne.Soft, fontSize = with(LocalDensity.current) { 22.dp.toSp() }, fontFamily = face?.let { FontFamily(it) }, maxLines = 1)
 }
 
 @Composable
@@ -495,7 +499,7 @@ private fun Knob161(st: WsState, onMove: (Float, Float) -> Unit, onEnd: () -> Un
     val scope = rememberCoroutineScope(); val move by rememberUpdatedState(onMove); val end by rememberUpdatedState(onEnd)
     var knob by remember { mutableStateOf(Offset.Zero) }; val r = with(LocalDensity.current) { 13.dp.toPx() }
     DisposableEffect(Unit) { onDispose { st.oneBar159.still161 = null; st.knob161 = false } }
-    Box(Modifier.size(40.dp).onGloballyPositioned { st.oneBar159.still161 = it.boundsInWindow() }.clip(CircleShape).background(Color(0xFF2A261D)).border(1.dp, Champagne.Line, CircleShape)
+    Box(Modifier.requiredSize(40.dp).onGloballyPositioned { st.oneBar159.still161 = it.boundsInWindow() }.clip(CircleShape).background(Color(0xFF2A261D)).border(1.dp, Champagne.Line, CircleShape)
         .pointerInput(Unit) { awaitEachGesture { awaitFirstDown(requireUnconsumed = false).consume() } }
         .pointerInput(Unit) {
             var job: kotlinx.coroutines.Job? = null

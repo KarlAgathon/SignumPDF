@@ -178,7 +178,7 @@ internal fun BoxScope.Region146Bar(st: WsState, actions: DocActions) {
     val c = LocalSignum.current
     var edit by remember(r) { mutableStateOf<Pair<String, Float>?>(null) }
     // 1.6.1 (owner 24.12.2026): the same bar as everywhere — it can be moved and hidden, one word under each icon
-    val nEdit = stringResource(R.string.sel_edit_short); val nMove = stringResource(R.string.dp_move); val nCover = stringResource(R.string.b144_cover); val nCut = stringResource(R.string.b144_cut)
+    val nEdit = stringResource(R.string.document_edit); val nMove = stringResource(R.string.dp_move); val nCover = stringResource(R.string.b144_cover); val nCut = stringResource(R.string.b144_cut)
     androidx.activity.compose.BackHandler { st.region146 = null }
     FloatBar157(st.oneBar159, "region146_bar", Icons.Outlined.AutoAwesome, { listOf(
         BarItem157("edit", Icons153.Pen, nEdit) { actions.ocrRegion(r) { t, size -> edit = t to size } },

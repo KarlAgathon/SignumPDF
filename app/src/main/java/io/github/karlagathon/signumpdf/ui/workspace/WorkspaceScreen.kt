@@ -1691,7 +1691,7 @@ fun WorkspaceScreen(scr: Screen.Workspace, st: WsState) {
                 if (chosen != null && st.one159 != null) LaunchedEffect(Unit) { st.one159 = null }
                 val quiet = !waying157 && !looking157 && st.note153 == null
                 val open159: () -> Unit = { quiet159(); st.oneBar159.again(); st.one159 = "doc" }
-                if (dots153 && chosen == null && st.note153 == null && st.tool == Tool.SELECT && (st.one159 == null || st.oneBar159.side != 0) && (!st.marking154 || st.markBar154.side != 0)) {
+                if (dots153 && chosen == null && st.region146 == null && st.note153 == null && st.tool == Tool.SELECT && (st.one159 == null || st.oneBar159.side != 0) && (!st.marking154 || st.markBar154.side != 0)) {
                     if (!flat157) Dots153(App.background != null, open159)
                     else Box(Modifier.align(Alignment.BottomEnd).padding(end = 10.dp, bottom = 12.dp)) {
                         io.github.karlagathon.signumpdf.ui.read.Dots154(if (s.geoms.size <= 1) 1f else (listState.firstVisibleItemIndex + 1f) / s.geoms.size, open159)
@@ -1699,7 +1699,7 @@ fun WorkspaceScreen(scr: Screen.Workspace, st: WsState) {
                     }
                 }
                 // 1.6.1: the page number also while reading, beside the three dots; above the bar while that is open
-                if (dots153 && chosen == null && st.note153 == null && st.tool == Tool.SELECT && !st.marking154 && st.dialog == null && !st.search156.open && !waying157 && !looking157)
+                if (dots153 && chosen == null && st.region146 == null && st.note153 == null && st.tool == Tool.SELECT && !st.marking154 && st.dialog == null && !st.search156.open && !waying157 && !looking157)
                     PageNo161(pageNo161(listState), s.geoms.size, if (st.one159 == null || st.oneBar159.side != 0) Modifier.align(Alignment.BottomEnd).padding(end = 72.dp, bottom = 18.dp) else Modifier.align(Alignment.TopEnd).padding(horizontal = 10.dp, vertical = 4.dp)) { st.dialog = Dlg.GoTo }
                 if (flat157 && chosen == null) {
                     if (waying157) WayBar157(wayBar157, io.github.karlagathon.signumpdf.ui.read.ReaderLayout.VERTICAL, true, { l ->
