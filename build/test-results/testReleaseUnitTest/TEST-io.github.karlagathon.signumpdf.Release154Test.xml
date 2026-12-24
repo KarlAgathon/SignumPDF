@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.github.karlagathon.signumpdf.Release154Test" tests="9" skipped="0" failures="0" errors="0" timestamp="2026-12-24T07:12:59" hostname="ip-10-0-137-84" time="0.103">
+  <properties/>
+  <testcase name="aMarkFromSmartReadIsInTheRealPdf" classname="io.github.karlagathon.signumpdf.Release154Test" time="0.02"/>
+  <testcase name="timeIsOnlyShownWhenItIsKnown" classname="io.github.karlagathon.signumpdf.Release154Test" time="0.011"/>
+  <testcase name="closeIsOneOfTheIconsAndNothingIsCut" classname="io.github.karlagathon.signumpdf.Release154Test" time="0.01"/>
+  <testcase name="marksComeBackIntoTheText" classname="io.github.karlagathon.signumpdf.Release154Test" time="0.009"/>
+  <testcase name="theSameWordsAreTakenWhereTheBlockIs" classname="io.github.karlagathon.signumpdf.Release154Test" time="0.01"/>
+  <testcase name="ligaturesAndTwoColumns" classname="io.github.karlagathon.signumpdf.Release154Test" time="0.009"/>
+  <testcase name="joinedHyphensAndLineBreaksAreFound" classname="io.github.karlagathon.signumpdf.Release154Test" time="0.009"/>
+  <testcase name="thinLeftoversAreNoPictures" classname="io.github.karlagathon.signumpdf.Release154Test" time="0.013"/>
+  <testcase name="nothingIsMarkedWhenTheWordsAreNotThere" classname="io.github.karlagathon.signumpdf.Release154Test" time="0.012"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
