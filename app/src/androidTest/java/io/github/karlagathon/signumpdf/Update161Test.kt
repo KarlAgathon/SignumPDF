@@ -115,6 +115,7 @@ class Update161Test {
     private fun one(key: String) { if (!has("one159")) tap(if (has("viewer_restore_controls")) "viewer_restore_controls" else "sr_menu_handle"); wait("one159_row"); reach(key); tap("one159_$key") }
     /** 1.6.1: what is not among the first eight waits under More */
     private fun reach(key: String) { fun roll(k: String) = runCatching { rule.onNodeWithTag("one159_row", useUnmergedTree = true).performScrollToKey(k) }
+        if (has("one159_back") && key != "tune") { roll(key); rule.waitForIdle(); if (!has("one159_$key")) { tap("one159_back"); Thread.sleep(400) } }
         roll(key); rule.waitForIdle(); if (!has("one159_$key") && has("one159_row")) { roll("more"); rule.waitForIdle(); tap("one159_more"); Thread.sleep(400); roll(key); rule.waitForIdle() } }
     private fun state(id: String) = io.github.karlagathon.signumpdf.ui.workspace.WsStateRegistry.find(id)!!
     private var shows = 0
@@ -191,7 +192,7 @@ class Update161Test {
         tool("rainbow"); wait("custom_hue"); shot("715_rainbow_$name"); rule.onNodeWithTag("custom_hue", useUnmergedTree = true).performTouchInput { down(Offset(width * .1f, height / 2f)); for (i in 1..20) { moveTo(Offset(width * (.1f + .56f * i / 20f), height / 2f)); advanceEventTime(16) }; up() }; Thread.sleep(500); shot("716_blue_$name")
         rule.onNodeWithText(App.str(R.string.apply), useUnmergedTree = true).performClick(); Thread.sleep(700); assertTrue("blue now: %06x".format(sel(id).color), android.graphics.Color.blue(sel(id).color) > 150 && android.graphics.Color.red(sel(id).color) < 120); step()
         group("move"); val at = sel(id); tool("right"); tool("down"); assertEquals("1 mm", at.cx + 72f / 25.4f, sel(id).cx, .1f); assertEquals(at.cy + 72f / 25.4f, sel(id).cy, .1f)
-        entry("edit_tools153", "knob"); val k = box("pad_knob"); val before = sel(id); val bar = box("edit_tools153"); finger(k.center, k.center + Offset(60f, 0f), steps = 60); Thread.sleep(700); assertTrue("the knob moves the text: ${before.cx} ${sel(id).cx}", sel(id).cx > before.cx + 1f); shot("717_knob_$name"); assertEquals("the bar stays", bar.left, box("edit_tools153").left, 2f)
+        entry("edit_tools153", "knob"); val k = box("pad_knob"); val before = sel(id); val bar = box("edit_tools153"); slow(k.center, k.center + Offset(60f, 0f)) { for (n in 1..12) { rule.mainClock.advanceTimeBy(60); Thread.sleep(20) } }; assertTrue("the knob moves the text: ${before.cx} ${sel(id).cx}", sel(id).cx > before.cx + 1f); shot("717_knob_$name"); assertEquals("the bar stays", bar.left, box("edit_tools153").left, 2f)
         tool("start"); assertEquals(at.cx, sel(id).cx, .1f); tool("turn_right"); assertEquals(1f, sel(id).rotation, .01f); step(); group("more"); tool("align"); tool("align_2"); assertEquals(2, sel(id).align); step(); shot("718_more_$name"); step()
         val steps = ses(id).undoSteps().size; tap("tool153_undo"); rule.waitUntil(10_000) { rule.runOnUiThread { ses(id).undoSteps().size } == steps - 1 }
         ui { App.closeWorkspace(id) }
@@ -240,7 +241,7 @@ class Update161Test {
         for (land in ways()) { turn(land); ui { state(id).selected = null; state(id).newTextStyle = io.github.karlagathon.signumpdf.ui.workspace.NewTextStyle("dejavu-sans", 12f, false, false, 0xFF000000.toInt()) }; wait("ask161"); shot("740_ask_${e(land)}"); whole("ask161_cancel")
             val y = if (land) 122f else 330f; finger(spot(id, 0).let { (o, z) -> o + Offset(170f * z, y * z) }); wait("tool153_keyboard"); Thread.sleep(1500); instr.sendStringSync("Dom Lipa"); Thread.sleep(1500); shot("741_typing_${e(land)}"); only()
             group("text"); tool("bold"); shot("742_typing_text_${e(land)}"); assertTrue(rule.runOnUiThread { state(id).newTextDraft!!.style.bold }); step(); keys(); Thread.sleep(900); shot("743_no_keys_${e(land)}")
-            val bar = box("edit_tools153"); val v = view(); finger(Offset(v.width * .9f, if (bar.top > v.height * .4f) bar.top - 60f else (bar.bottom + v.height) / 2)); rule.waitUntil(10_000) { rule.runOnUiThread { state(id).newTextDraft == null } }; Thread.sleep(900); shot("744_ended_${e(land)}"); assertTrue("nothing else was chosen", rule.runOnUiThread { state(id).region146 == null && state(id).nativeSel == null && state(id).dialog == null }) }
+            val bar = box("edit_tools153"); val v = view(); finger(Offset(v.width * .85f, if (bar.top > v.height * .5f) v.height * .3f else (bar.bottom + v.height) / 2)); rule.waitUntil(10_000) { rule.runOnUiThread { state(id).newTextDraft == null } }; Thread.sleep(900); shot("744_ended_${e(land)}"); assertTrue("nothing else was chosen", rule.runOnUiThread { state(id).region146 == null && state(id).nativeSel == null && state(id).dialog == null }) }
         turn(false); ui { App.closeWorkspace(id) }
     }
 
@@ -259,7 +260,7 @@ class Update161Test {
 
     @Test fun g_profile() {
         val had = io.github.karlagathon.signumpdf.data.MyData.fields(); val own = io.github.karlagathon.signumpdf.data.MyData.custom()
-        try { for (land in ways()) { ui { Prefs.putProfile("", "", null); App.home() }; turn(land); ui { App.go(Screen.Profile) }; tap("profile_create"); wait("profile_save"); shot("760_new_${e(land)}"); whole("profile_photo161")
+        try { ui { Prefs.hideTip("profile_smart_fill") }; for (land in ways()) { ui { Prefs.putProfile("", "", null); App.home() }; turn(land); ui { App.go(Screen.Profile) }; tap("profile_create"); wait("profile_save"); shot("760_new_${e(land)}"); whole("profile_photo161")
             rule.onNodeWithTag("profile_name", useUnmergedTree = true).performTextReplacement("Ana Anic"); rule.onNodeWithTag("profile_email", useUnmergedTree = true).performTextReplacement("ana@example.org"); keys(); Thread.sleep(900); shot("761_filled_${e(land)}"); runCatching { rule.onNodeWithTag("profile_save", useUnmergedTree = true).performScrollTo() }; tap("profile_save"); wait("profile_card161"); shot("762_saved_${e(land)}")
             val hs = listOf("tile_signatures161", "tile_data161", "tile_certs161").map { box(it).height }; assertTrue("$hs", hs.max() - hs.min() < 2f); tap("profile_edit161"); wait("profile_save"); back(); wait("profile_card161")
             ui { App.go(Screen.MyData) }; wait("pd_save"); shot("763_data_${e(land)}"); whole("pd_save"); rule.onNodeWithTag("pd_city", useUnmergedTree = true).performScrollTo(); rule.onNodeWithTag("pd_city", useUnmergedTree = true).performTextReplacement(if (land) "Mostar" else "Zenica"); Thread.sleep(900); shot("764_data_typed_${e(land)}"); whole("pd_save"); tap("pd_save"); rule.waitUntil(8000) { io.github.karlagathon.signumpdf.data.MyData.fields()[io.github.karlagathon.signumpdf.data.PersonalField.CITY] == if (land) "Mostar" else "Zenica" } }

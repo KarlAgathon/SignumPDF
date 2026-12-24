@@ -10,7 +10,7 @@ sleep 15; $A logcat -c || true
 timeout 300 adb install -r app/build/outputs/apk/debug/app-debug.apk
 timeout 120 adb install -r app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
 adb logcat -v time > "$OUT/logcat.txt" 2>/dev/null &
-for T in Update161Test#b_everyIconWorks Update161Test#e_typing Update161Test#g_profile Update161Test#f_reading Update159Test#m_oneBar Update159Test#p_moveKeepsEverythingElse BIG:Update161Test#a_oneRow BIG:Update161Test#e_typing BIG:Update161Test#g_profile TAB:Update161Test#a_oneRow TAB:Update161Test#e_typing TAB:Update161Test#g_profile L_de:Update161Test#w_words L_ar:Update161Test#w_words L_ru:Update161Test#w_words L_tr:Update161Test#w_words L_fi:Update161Test#w_words L_fr:Update161Test#w_words L_hr:Update161Test#w_words L_sr-Cyrl:Update161Test#w_words L_pl:Update161Test#w_words L_it:Update161Test#w_words L_es:Update161Test#w_words L_bg:Update161Test#w_words L_da:Update161Test#w_words L_ro:Update161Test#w_words L_sl:Update161Test#w_words L_sv:Update161Test#w_words L_bs:Update161Test#w_words; do
+for T in Update161Test#b_everyIconWorks Update161Test#e_typing Update161Test#g_profile Update159Test#m_oneBar BIG:Update161Test#e_typing BIG:Update161Test#g_profile TAB:Update161Test#e_typing TAB:Update161Test#g_profile; do
   # the size of a 10 inch tablet: 800 x 1280 dp
   case "$T" in TAB:*) $A shell wm size 1200x1920; $A shell wm density 240; T=${T#TAB:};; *) $A shell wm size reset; $A shell wm density reset;; esac
   case "$T" in L_*) $A shell cmd locale set-app-locales "$DBG" --locales "$(echo "${T%%:*}" | cut -c3-)"; T=${T#*:};; *) $A shell cmd locale set-app-locales "$DBG" --locales "";; esac
