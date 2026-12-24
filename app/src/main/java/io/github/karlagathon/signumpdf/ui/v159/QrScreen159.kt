@@ -88,6 +88,23 @@ internal object QrRead159 {
 }
 
 /**
+ * 1.6.2 (owner's video 24.12.2026: "bug sa qr kodom, ne može se izaći"): a code whose card was closed is still before the camera and was
+ * read again at once, so nobody could leave. A closed code stays closed until it has been out of sight for a while. Pure (tested).
+ */
+internal class Closed162(private val away: Long = 2500) {
+    private var text: String? = null
+    private var seen = 0L
+    fun close(t: String?, now: Long) { text = t; seen = now }
+    /** may this code be shown? */
+    fun shows(t: String, now: Long): Boolean {
+        if (t != text) { text = null; return true }
+        val back = now - seen > away; seen = now
+        if (back) text = null
+        return back
+    }
+}
+
+/**
  * 1.5.9 (owner 23.12.2026, mockup "QR kod"): the camera reads the code and shows what it says. Nothing is opened, paid or joined
  * by itself — that needs a touch, and then the phone's own app does it.
  */
@@ -103,17 +120,19 @@ internal fun QrScreen159(first: Qr159? = null, onClose: () -> Unit) {
     val scope = rememberCoroutineScope()
     val none = stringResource(R.string.d159_qr_none)
     val pick = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { u ->
-        if (u != null) scope.launch { val t = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { QrRead159.picture(ctx, u) }; if (t == null) App.toast(none) else found = Qr159.of(t) } }
-    BackHandler { if (found != null) found = null else onClose() }
-    fun close() { if (found != null) found = null else onClose() }
+        if (u != null) scope.launch { val t = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { QrRead159.picture(ctx, u) }; if (t == null) App.toast(none) else { said = t; found = Qr159.of(t) } } }
+    val closed = remember { Closed162() }; var said by remember { mutableStateOf<String?>(null) }
+    fun shut() { closed.close(said, android.os.SystemClock.elapsedRealtime()); found = null }
+    // Back closes the card first and then leaves; the X at the top always leaves
+    BackHandler { if (found != null) shut() else onClose() }
     io.github.karlagathon.signumpdf.ui.components.LowBars158()
 
     val view: @Composable (Modifier) -> Unit = { m ->
         Box(m.background(Color.Black).clipToBounds()) {
-            if (granted) Eye159(found == null, { camera = it }) { if (found == null) found = Qr159.of(it) }
+            if (granted) Eye159(found == null, { camera = it }) { if (found == null && closed.shows(it, android.os.SystemClock.elapsedRealtime())) { said = it; found = Qr159.of(it) } }
             if (found == null) Frame159(Modifier.align(Alignment.Center))
             Row(Modifier.align(Alignment.TopStart).fillMaxWidth().windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top)).padding(6.dp), verticalAlignment = Alignment.CenterVertically) {
-                Key159(Icons.Outlined.Close, stringResource(R.string.close), "qr159_close") { close() }
+                Key159(Icons.Outlined.Close, stringResource(R.string.close), "qr159_close") { onClose() }
                 Box(Modifier.weight(1f).padding(horizontal = 6.dp)) { Text(stringResource(R.string.d159_qr), color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, modifier = Modifier.clip(RoundedCornerShape(14.dp)).background(Color(0xB3101012)).padding(horizontal = 14.dp, vertical = 9.dp)) }
                 if (camera?.cameraInfo?.hasFlashUnit() == true) Key159(if (light) Icons.Outlined.FlashOn else Icons.Outlined.FlashOff, stringResource(if (light) R.string.d158_flash_on else R.string.d158_flash_off), "qr159_light") {
                     light = !light; camera?.cameraControl?.enableTorch(light) }
@@ -128,13 +147,13 @@ internal fun QrScreen159(first: Qr159? = null, onClose: () -> Unit) {
         view(Modifier.weight(if (f == null) 1f else .46f).fillMaxHeight())
         if (f != null) Column(Modifier.weight(.54f).fillMaxHeight().windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.End + WindowInsetsSides.Vertical)).padding(horizontal = 14.dp, vertical = 8.dp), verticalArrangement = Arrangement.Center) {
             Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState())) { Said159(f) }
-            Bar159(actions159(f), BarItem157("close", Icons.Outlined.Close, stringResource(R.string.close)) { found = null }, "qr159_bar", Modifier.fillMaxWidth().padding(top = 8.dp))
+            Bar159(actions159(f), BarItem157("close", Icons.Outlined.Close, stringResource(R.string.close)) { shut() }, "qr159_bar", Modifier.fillMaxWidth().padding(top = 8.dp))
         }
     } else Box(Modifier.fillMaxSize().background(Color.Black).testTag("qr159")) {
         view(Modifier.matchParentSize())
         if (f != null) BoxWithConstraints(Modifier.matchParentSize().windowInsetsPadding(WindowInsets.safeDrawing).padding(horizontal = 12.dp, vertical = 14.dp), contentAlignment = Alignment.BottomCenter) {
             val most = maxHeight * .6f
-            Bar159(actions159(f), BarItem157("close", Icons.Outlined.Close, stringResource(R.string.close)) { found = null }, "qr159_bar", Modifier.widthIn(max = 560.dp).fillMaxWidth(),
+            Bar159(actions159(f), BarItem157("close", Icons.Outlined.Close, stringResource(R.string.close)) { shut() }, "qr159_bar", Modifier.widthIn(max = 560.dp).fillMaxWidth(),
                 head = { Column(Modifier.heightIn(max = most).verticalScroll(rememberScrollState()).padding(horizontal = 14.dp, vertical = 10.dp)) { Said159(f) } })
         }
     }

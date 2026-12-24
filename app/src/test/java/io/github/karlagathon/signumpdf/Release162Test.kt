@@ -41,4 +41,10 @@ class Release162Test {
         val c = m.corner(s, .1f, tall); assertEquals(s.x, c.x, 0f); assertEquals(.42f, c.w, .001f); assertEquals(.45f, m.corner(s, 5f, tall).w, .001f)
         assertTrue("a very tall signature fits as well", m.keep(s.copy(w = 1f), 4f).let { it.w * 4f <= 1.001f })
     }
+    /** owner's video: the closed code was read again at once */
+    @Test fun aClosedCodeStaysClosed() {
+        val c = io.github.karlagathon.signumpdf.ui.v159.Closed162(2500); assertTrue(c.shows("a", 0)); c.close("a", 1000)
+        for (t in 1100L..9000L step 200) assertFalse("still before the camera at $t", c.shows("a", t))
+        assertTrue("away for a while and back", c.shows("a", 12_000)); c.close("a", 13_000); assertTrue("another code at once", c.shows("b", 13_100))
+    }
 }

@@ -199,6 +199,13 @@ class Update162Test {
             tap("scan162_sign_done"); gone("scan162_sign_pad"); Thread.sleep(4000); shot("833_signed_${e(land)}") } }
         finally { turn(false); ui { ScanSession.clear(ctx); App.home() }; vault.delete(sig.id) }
     }
+    /** owner's video: nobody could leave the QR screen while the code was before the camera */
+    @Test fun e_leaveQr() {
+        val card = io.github.karlagathon.signumpdf.scan.Qr159.of("WIFI:T:WPA;S:Gast;P:Beispiel1;;")
+        for (land in ways()) { turn(land); var left = 0; show { QrScreen159(card) { left++ } }; wait("qr159_said"); shot("840_qr_${e(land)}"); tap("qr159_close"); assertEquals("the X at the top leaves at once", 1, left)
+            show { QrScreen159(card) { left++ } }; wait("qr159_said"); tap("qr159_bar_close"); gone("qr159_said"); assertEquals(1, left); back(); rule.waitForIdle(); assertEquals("back leaves", 2, left) }
+        turn(false)
+    }
     @Test fun w_words() {
         val l = App.activity!!.resources.configuration.locales[0].language; ui { App.home(); App.go(Screen.Report) }; wait("report162_health"); Thread.sleep(700); shot("820_${l}_report"); ui { App.home() }
         ui { Prefs.lensHow160 = 9 }; val id = open("Lens", letter); turn(true); ui { state(id).lens159 = true }; wait("lens159_bar"); Thread.sleep(800); shot("821_${l}_lens"); turn(false); ui { App.closeWorkspace(id) }
