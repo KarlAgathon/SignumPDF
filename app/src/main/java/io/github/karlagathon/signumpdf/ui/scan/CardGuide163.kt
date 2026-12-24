@@ -154,11 +154,11 @@ private fun DrawScope.turning163(d: Rect, t: Float) {
 }
 
 /**
- * What the hand has to do (owner 24.12.2026, chosen "A"): the telephone, held flat, comes down to the card on the table. [near] 0 = far .. 1 = right,
+ * What the hand has to do (owner 24.12.2026, chosen "A", with the ruler: "A2"): the telephone, held flat, comes down to the card on the table. [near] 0 = far .. 1 = right,
  * [t] = the little push downwards that is repeated.
  */
 private fun DrawScope.scene163(d: Rect, near: Float, t: Float, step: Step163) {
-    val k = minOf(d.height / 196f, d.width / 236f); if (k <= 0f) return
+    val k = minOf(d.height / 196f, d.width / 240f); if (k <= 0f) return
     val cx = d.center.x; val col = when (step) { Step163.SURE -> Green163; Step163.PLACE -> Color.White; else -> Blue163 }
     val push = if (step == Step163.CLOSER) kotlin.math.sin(t * Math.PI).toFloat() else 0f
     val low = d.top + (d.height + 196f * k) / 2 - 22f * k; val high = low - 146f * k; val right = low - 50f * k; val y = high + (right - high) * near + push * 9f * k
@@ -177,9 +177,13 @@ private fun DrawScope.scene163(d: Rect, near: Float, t: Float, step: Step163) {
     drawPath(Path().apply { moveTo(phone.x - a - b * 1.29f, y + b); lineTo(phone.x + a - b * 1.29f, y + b); lineTo(phone.x + a + b * 1.29f, y - b); lineTo(phone.x + a + b * 1.29f, y - b + thick); lineTo(phone.x + a - b * 1.29f, y + b + thick); lineTo(phone.x - a - b * 1.29f, y + b + thick); close() }.also { drawPath(it, Color(0xFF3B3B42)) }, Color.White, style = line(2f))
     plane(phone, a, b).let { drawPath(it, Color(0xFF0D0D0F)); drawPath(it, Color.White, style = line(2.8f)) }; drawPath(plane(phone, a * .87f, b * .72f), Color(0xFF4A3A2C))
     if (step != Step163.PLACE) (.32f + .46f * near).let { card(phone, a * it, b * it * .84f, 2.2f) }
-    if (step == Step163.CLOSER || step == Step163.PLACE) for (side in listOf(-1f, 1f)) { val x = cx + side * 100f * k; val m = (high + right) / 2 + 12f * k + push * 7f * k; if (step == Step163.PLACE) continue
+    if (step == Step163.CLOSER) { val x = cx - 100f * k; val m = (high + right) / 2 + 12f * k + push * 7f * k
         drawPath(Path().apply { moveTo(x, m - 24f * k); lineTo(x, m + 22f * k); moveTo(x - 14f * k, m + 9f * k); lineTo(x, m + 24f * k); lineTo(x + 14f * k, m + 9f * k) }, Blue163, style = line(7f)) }
-    if (step == Step163.SURE) { val p = Offset(cx + 92f * k, y - 4f * k); drawCircle(Green163, 16f * k, p); drawCircle(Color.White, 16f * k, p, style = line(2.2f))
+    // the ruler beside it (his wife's choice, "it says best what to do"): the point goes down with the telephone, green = here it is right
+    if (step != Step163.PLACE) { val x = cx + 104f * k; val w = 8f * k; val from = right - 16f * k
+        drawLine(Color.White.copy(alpha = .4f), Offset(x, high), Offset(x, from), w, StrokeCap.Round); drawLine(Green163, Offset(x, from), Offset(x, low), w, StrokeCap.Round)
+        val p = Offset(x, y + 4f * k); drawCircle(col, 11f * k, p); drawCircle(Color.White, 11f * k, p, style = line(2.6f)) }
+    if (step == Step163.SURE) { val p = Offset(cx + 66f * k, y - 20f * k); drawCircle(Green163, 16f * k, p); drawCircle(Color.White, 16f * k, p, style = line(2.2f))
         drawPath(Path().apply { moveTo(p.x - 7.5f * k, p.y); lineTo(p.x - 2f * k, p.y + 5.5f * k); lineTo(p.x + 8f * k, p.y - 5.5f * k) }, Color.White, style = line(3.4f)) }
 }
 
