@@ -263,7 +263,7 @@ private fun SubRow144(name: String, items: List<Item144>, onOrder: () -> Unit, o
             Box(Modifier.width(1.dp).height(44.dp).background(c.separator))
             front.forEach { RowItem144(it, Modifier.weight(1f)) }
             if (front.isEmpty()) androidx.compose.foundation.layout.Spacer(Modifier.weight(1f))
-            if (rest.isNotEmpty()) RowItem144(Item144("more165", stringResource(R.string.more), Icons.Outlined.MoreHoriz) { open = !open }, Modifier.weight(1f))
+            if (rest.isNotEmpty()) RowItem144(Item144("more165", Icons.Outlined.MoreHoriz, stringResource(R.string.more)) { open = !open }, Modifier.weight(1f))
             // 1.5.3: order and on / off always at hand at the right end
             Box(Modifier.width(1.dp).height(44.dp).background(c.separator))
             Column(Modifier.width(backW).heightIn(min = 64.dp).clickable(role = Role.Button, onClick = onOrder).testTag("bar144_order153").padding(vertical = 6.dp),
