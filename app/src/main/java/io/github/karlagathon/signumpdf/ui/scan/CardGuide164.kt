@@ -230,13 +230,13 @@ private fun Nearer164(modifier: Modifier) {
 @Composable
 internal fun Say164(step: Step164, line: String, modifier: Modifier) {
     BoxWithConstraints(modifier.testTag("say164"), contentAlignment = Alignment.Center) {
-        val closer = step == Step164.CLOSER; val picture = if (closer) 98.dp else 0.dp; val measurer = rememberTextMeasurer(); val density = LocalDensity.current
+        val closer = step == Step164.CLOSER && line == androidx.compose.ui.res.stringResource(io.github.karlagathon.signumpdf.R.string.d158_closer); val picture = if (closer) 98.dp else 0.dp; val measurer = rememberTextMeasurer(); val density = LocalDensity.current
         val wide = with(density) { (maxWidth - picture - 32.dp).roundToPx() }.coerceAtLeast(1); val high = with(density) { (maxHeight - 6.dp).roundToPx() }.coerceAtLeast(1)
         fun style(dp: Float) = with(density) { TextStyle(fontSize = dp.dp.toSp(), lineHeight = (dp * 1.18f).dp.toSp(), fontWeight = FontWeight.Bold, textAlign = TextAlign.Center, lineBreak = LineBreak.Heading, hyphens = Hyphens.None) }
         // the size of the letters the person has chosen counts, up to what fits
         val size = remember(line, wide, high, density.fontScale) { var s = (28f * density.fontScale).coerceAtMost(42f); while (s > 13f) { val st = style(s)
             val longest = line.split(' ').maxOf { measurer.measure(it, st).size.width }; val r = measurer.measure(line, st, constraints = Constraints(maxWidth = wide)); if (longest <= wide && r.size.height <= high && r.lineCount <= 2) break; s -= 1f }; s }
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center) {
+        Row(Modifier.padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center) {
             if (closer) Nearer164(Modifier.size(86.dp, 62.dp))
             Text(line, color = if (step == Step164.TAKEN) Green163 else Color.White, style = style(size), modifier = Modifier.padding(start = if (closer) 12.dp else 0.dp).testTag("cam_hint"))
         }
