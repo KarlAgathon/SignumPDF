@@ -292,44 +292,6 @@ internal val EditIcon149: ImageVector get() = Icons.Outlined.Edit
 /** rotate-left icon re-export so ScanScreen keeps its imports small */
 internal val RotateLeftIcon149: ImageVector get() = Icons.AutoMirrored.Outlined.RotateLeft
 
-/**
- * the placed signature over the page picture: a gold frame that is moved with a finger; the gold corner makes it
- * bigger or smaller. Positions are fractions of the finished page, so the PDF gets exactly what is shown.
- */
-@Composable
-internal fun SignOnPage149(spec: SignSpec149, pageBitmap: android.graphics.Bitmap?, sig: android.graphics.Bitmap?, onChange: (SignSpec149) -> Unit) {
-    if (pageBitmap == null || sig == null) return
-    val density = LocalDensity.current
-    BoxWithConstraints(Modifier.fillMaxSize().padding(8.dp)) {
-        val boxW = with(density) { maxWidth.toPx() }; val boxH = with(density) { maxHeight.toPx() }
-        val k = minOf(boxW / pageBitmap.width, boxH / pageBitmap.height)
-        val imgW = pageBitmap.width * k; val imgH = pageBitmap.height * k
-        val ox = (boxW - imgW) / 2f; val oy = (boxH - imgH) / 2f
-        var cur by remember(spec) { mutableStateOf(spec) }
-        val latest by rememberUpdatedState(onChange)
-        val w = cur.w * imgW
-        val h = w * sig.height / sig.width.coerceAtLeast(1)
-        Box(Modifier.offset { IntOffset((ox + cur.x * imgW).roundToInt(), (oy + cur.y * imgH).roundToInt()) }
-            .size(with(density) { w.toDp() }, with(density) { h.toDp() })
-            .border(2.dp, Gold149)
-            .pointerInput(spec) {
-                detectDragGestures(onDragEnd = { latest(cur) }) { ch, d ->
-                    ch.consume()
-                    cur = cur.copy(x = (cur.x + d.x / imgW).coerceIn(0f, (1f - cur.w).coerceAtLeast(0f)),
-                        y = (cur.y + d.y / imgH).coerceIn(0f, (1f - h / imgH).coerceAtLeast(0f)))
-                }
-            }.testTag("scan149_sign_box")) {
-            Box(Modifier.align(Alignment.BottomEnd).offset(x = 12.dp, y = 12.dp).size(28.dp).clip(CircleShape).background(Gold149)
-                .pointerInput(spec) {
-                    detectDragGestures(onDragEnd = { latest(cur) }) { ch, d ->
-                        ch.consume()
-                        cur = cur.copy(w = (cur.w + d.x / imgW).coerceIn(.06f, (1f - cur.x).coerceAtLeast(.06f)))
-                    }
-                }.testTag("scan149_sign_resize"))
-        }
-    }
-}
-
 // ------------------------------------------------------------------------------------------------ 1.5.3
 
 /** what can be done with a set of pages (0-based) */

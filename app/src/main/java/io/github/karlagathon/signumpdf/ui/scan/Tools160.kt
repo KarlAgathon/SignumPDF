@@ -329,7 +329,7 @@ private fun Signs160(d: Do160, back: () -> Unit) {
     }) { d.onSign(s.id) } } +
         listOfNotNull(if (current == null) null else Row160("sig_remove", Icons.Outlined.Delete, stringResource(R.string.remove), tag = "scan149_sig_remove") { d.onSign(null) }) +
         Row160("sig_new", Icons.Outlined.Add, stringResource(R.string.w160_new), tag = "scan149_sig_new", run = d.onNewSign)
-    ToolArea160("sign", rows, back) { Which160(stringResource(if (saved.isEmpty()) R.string.d149_no_signatures else R.string.d149_tool_sign), null, d.count, d.onScope) }
+    ToolArea160("sign", rows, back) { Which160(stringResource(if (saved.isEmpty()) R.string.d149_no_signatures else if (current != null) R.string.w162_sign_hint else R.string.d149_tool_sign), null, d.count, d.onScope) }
 }
 
 /** the ID card: Filter, Crop, Rotate, Retake, size on the A4 sheet, Remove. On the sheet itself only what concerns both sides can be touched. */

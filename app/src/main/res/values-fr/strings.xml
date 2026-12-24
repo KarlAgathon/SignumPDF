@@ -2756,4 +2756,5 @@
     <string name="w162_diagnostics">Diagnostic</string>
     <string name="w162_on">Activé · seulement sur ce téléphone</string>
     <string name="w162_off">Désactivé</string>
+    <string name="w162_sign_hint">Glisse · deux doigts pour la taille</string>
 </resources>

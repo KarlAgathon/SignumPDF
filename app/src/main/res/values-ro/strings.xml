@@ -2756,4 +2756,5 @@
     <string name="w162_diagnostics">Diagnostic</string>
     <string name="w162_on">Activ · doar pe acest telefon</string>
     <string name="w162_off">Oprit</string>
+    <string name="w162_sign_hint">Trage · două degete pentru mărime</string>
 </resources>

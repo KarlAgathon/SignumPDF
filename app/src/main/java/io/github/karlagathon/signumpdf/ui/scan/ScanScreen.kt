@@ -1649,7 +1649,10 @@ fun ScanScreen() {
     val showingOtherSide = isCard && page?.back != null && cardTab == 2
     val editingSide = isCard && cardTab != 0
     val editPage = if (isCard) page?.cardSide(showingOtherSide) else page
-    val reviewPage = if (editingSide) editPage else page
+    // 1.6.2: while the signature is being placed it lies on the page itself, so the picture below is drawn without it
+    val placing162 = tool149 == "sign" && page?.sign != null && !editingSide
+    val reviewPage = if (editingSide) editPage else if (placing162) page?.copy(sign = null) else page
+    var drawnSign162 by remember(page?.file?.absolutePath) { mutableStateOf(page?.sign) }
 
     fun replaceEditedSide(edited: ScanPage) {
         requireNotNull(page)
@@ -1689,7 +1692,7 @@ fun ScanScreen() {
                         result.copy(bitmap = previewBitmap)
                     } else result
                 }
-                fresh160 = true
+                fresh160 = true; drawnSign162 = reviewPage.sign
             } catch (error: Exception) {
                 if (error is kotlinx.coroutines.CancellationException) throw error
                 previewFailed = true
@@ -1831,6 +1834,7 @@ fun ScanScreen() {
                     .testTag("scan149_undo"), contentAlignment = Alignment.Center) {
                     Icon(Icons.AutoMirrored.Outlined.Undo, stringResource(R.string.undo), tint = if (history149.isNotEmpty()) Gold149 else colors.muted)
                 }
+                if (tool149 == "sign") io.github.karlagathon.signumpdf.ui.components.End161(io.github.karlagathon.signumpdf.ui.components.BarItem157("done", Icons.Outlined.Check, stringResource(R.string.done)) { openTool(null) }, "scan162_sign_done")
             }
             // 1.6.0: a tablet lying down as well: below each other the page was left with nearly no height
             val low158 = io.github.karlagathon.signumpdf.ui.components.fit157().lying; val flat160 = io.github.karlagathon.signumpdf.ui.components.fit157().low
@@ -1841,8 +1845,15 @@ fun ScanScreen() {
                 val shown = original ?: preview?.bitmap
                 // the number of pages stands below the page, not on it (lying down there is no height for that)
                 val stack159 = pages.size > 1 && tool149 == null && undoBar149 == null && !holdOriginal149
-                if (shown != null) Box(Modifier.fillMaxSize().padding(bottom = if (pages.size > 1 && !low158) 58.dp else 0.dp).testTag("scan_expand_preview")) {
-                    ZoomImage(shown, reviewPage ?: page, onHold = { holdOriginal149 = it }) { fullPreview = true }
+                if (shown != null) Box(Modifier.fillMaxSize().padding(bottom = if (pages.size > 1 && !low158 && tool149 != "sign") 58.dp else 0.dp).testTag("scan_expand_preview")) {
+                    val spec162 = page.sign?.let(SignSpec149::parse)?.takeIf { original == null }
+                    if (placing162 && drawnSign162 == null && spec162 != null)
+                        SignOnPage162(spec162, shown, io.github.karlagathon.signumpdf.sign.SignatureVault.loadBitmap(spec162.id), true) { next -> userCommit(pages.mapIndexed { i, p -> if (i == selected) p.copy(sign = next.encode()) else p }, selected) }
+                    else {
+                        ZoomImage(shown, reviewPage ?: page, onHold = { holdOriginal149 = it }) { if (tool149 != "sign") fullPreview = true }
+                        // until the finished page is drawn the signature stays where it was put
+                        if (spec162 != null && drawnSign162 == null) SignOnPage162(spec162, shown, io.github.karlagathon.signumpdf.sign.SignatureVault.loadBitmap(spec162.id), false) {}
+                    }
                 } else Text(stringResource(if (previewFailed) R.string.scan_preview_failed else R.string.loading),
                     color = colors.text, modifier = Modifier.align(Alignment.Center).padding(12.dp))
                 if (shown != null && !fresh160 && !previewFailed) androidx.compose.material3.CircularProgressIndicator(Modifier.align(Alignment.Center).size(44.dp).testTag("scan160_wait"), color = Gold149, strokeWidth = 3.dp)
@@ -1850,12 +1861,6 @@ fun ScanScreen() {
                     .background(Color(0xFF26241F)).border(1.dp, Gold149, RoundedCornerShape(18.dp)).padding(horizontal = 16.dp, vertical = 8.dp)
                     .testTag("scan149_original_label")) {
                     Text(stringResource(R.string.d149_original_hint), color = Color(0xFFE2C98F), fontSize = 15.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold)
-                }
-                // idea 2: the placed signature is moved with a finger right on the page
-                if (tool149 == "sign") page.sign?.let(SignSpec149::parse)?.let { spec ->
-                    SignOnPage149(spec, preview?.bitmap, io.github.karlagathon.signumpdf.sign.SignatureVault.loadBitmap(spec.id)) { next ->
-                        commit(pages.mapIndexed { i, p -> if (i == selected) p.copy(sign = next.encode()) else p }, selected)
-                    }
                 }
                 if (stack159)
                     io.github.karlagathon.signumpdf.ui.v159.Stack159(f159.taken(pages).size, pages.size, idle, Modifier.align(Alignment.BottomCenter).padding(bottom = 8.dp)) { f159.open = true }
@@ -1874,7 +1879,7 @@ fun ScanScreen() {
             if (preview?.fallback == true) Text(stringResource(R.string.scan_gray_fallback), color = colors.text2,
                 modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp))
             // at most ~5 big thumbnails, the rest by swiping (owner: for weak eyes); 1.5.3: none for a single page
-            if (pages.size > 1 && !(flat160 && tool149 != null)) ScanThumbs149(pages.size, selected, idle, { i -> pageThumb(pages[i]) },
+            if (pages.size > 1 && tool149 != "sign" && !(flat160 && tool149 != null)) ScanThumbs149(pages.size, selected, idle, { i -> pageThumb(pages[i]) },
                 warn = { i -> pages.getOrNull(i)?.let { ScanWhy153.find(softPages, it.file.absolutePath) } != null },
                 onSelect = { index = it },
                 onWarn = { i -> index = i },
@@ -1897,7 +1902,8 @@ fun ScanScreen() {
                     if (t.size >= pages.size) removeAll153 = true else { pageActs.delete(t); openTool(null); undoBar149 = App.str(R.string.d153_pages_removed, t.size) } },
                 onOrder = { editor149 = true }))
             }
-            val bottom158: @Composable () -> Unit = { ScanBottom149(idle, onShare = { startShare153() }, onSave = { startSave153() }, onContinue = { val g = f159.gapNow; if (g != null) take159(g.missing.first()) else continue158() },
+            // 1.6.2: while signing the page gets this room as well; the gold circle above ends it
+            val bottom158: @Composable () -> Unit = { if (tool149 != "sign") ScanBottom149(idle, onShare = { startShare153() }, onSave = { startSave153() }, onContinue = { val g = f159.gapNow; if (g != null) take159(g.missing.first()) else continue158() },
                 taken = if (pages.size > 1) f159.taken(pages).size else 0, take = f159.gapNow?.missing?.first()) }
             // 1.5.8: a phone lying down — the page at the left with the whole height, everything else beside it
             if (low158) Row(Modifier.fillMaxWidth().weight(1f)) {
@@ -2484,7 +2490,8 @@ internal val scanFilterLabels = mapOf(
 /** beta.12: the thumbnail shows the finished page (crop + filter), not the raw photo */
 @Composable
 internal fun pageThumb(page: ScanPage, side: Int = 200): Bitmap? {
-    var image by remember(page, side) { mutableStateOf<Bitmap?>(null) }
+    // 1.6.2: the small picture stays until the new one is there (it went white after every change)
+    var image by remember(page.file.absolutePath, side) { mutableStateOf<Bitmap?>(null) }
     LaunchedEffect(page, side) { image = withContext(Dispatchers.IO) { runCatching { renderScanPage(page, side)?.bitmap }.getOrNull() } }
     return image
 }

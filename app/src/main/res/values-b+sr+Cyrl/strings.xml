@@ -2756,4 +2756,5 @@
     <string name="w162_diagnostics">Дијагностика</string>
     <string name="w162_on">Укључена · само на телефону</string>
     <string name="w162_off">Искључена</string>
+    <string name="w162_sign_hint">Повуци · два прста за величину</string>
 </resources>

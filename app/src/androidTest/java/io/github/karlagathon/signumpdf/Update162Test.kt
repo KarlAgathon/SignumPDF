@@ -175,6 +175,29 @@ class Update162Test {
             runCatching { rule.onNodeWithTag("diag2_group_4", useUnmergedTree = true).performScrollTo() }; tap("diag2_group_4"); wait("diag2_level"); Thread.sleep(400); shot("811_diag_rows_${e(land)}") }
         turn(false)
     }
+    private fun paper(n: Int, of: Int?): File {
+        val b = Bitmap.createBitmap(1240, 1754, Bitmap.Config.ARGB_8888); val c = android.graphics.Canvas(b); c.drawColor(android.graphics.Color.WHITE)
+        val p = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply { color = android.graphics.Color.BLACK; textSize = 60f }; c.drawText("Mietvertrag, Teil $n", 110f, 260f, p); p.textSize = 34f
+        for (k in 0 until 22) c.drawText("Der Mieter zahlt die Miete im Voraus. Absatz ${n * 30 + k}", 110f, 380f + k * 52f, p)
+        if (of != null) c.drawText("Seite $n von $of", 900f, 1680f, p)
+        return ScanSession.newFile(ctx, "paper").also { f -> f.outputStream().use { b.compress(Bitmap.CompressFormat.JPEG, 92, it) }; b.recycle() }
+    }
+    private fun scan(numbers: List<Int>, of: Int?) { ui { ScanSession.clear(ctx) }; val f = numbers.map { paper(it, of) }; ScanSession.save(ctx, f.map { ScanSession.Page(it.absolutePath, filter = "ORIGINAL") }, io.github.karlagathon.signumpdf.scan.ScannerProvider.SIGNUM)
+    /** owner's video: the signature lies in its frame, moves with the finger, and the finished page has it at the same place */
+    @Test fun d_signOnScan() {
+        val vault = io.github.karlagathon.signumpdf.sign.SignatureVault; val b = Bitmap.createBitmap(600, 200, Bitmap.Config.ARGB_8888); android.graphics.Canvas(b).drawLine(20f, 180f, 580f, 20f, android.graphics.Paint().apply { color = android.graphics.Color.BLUE; strokeWidth = 14f }); val sig = vault.addBitmap("Test", b)
+        try { scan(listOf(1, 2, 3), 3); for (land in ways()) { turn(land)
+            ui { App.home(); App.go(Screen.Scan) }; wait("scan_preview"); wait("scan_expand_preview"); Thread.sleep(3000); val before = box("scan_expand_preview")
+            runCatching { rule.onNodeWithTag("scan149_tools", useUnmergedTree = true).performScrollToKey("sign") }; rule.waitForIdle(); val tool = listOf("scan149_tool_sign", "scan160_sign", "scan_tool_sign").first { has(it) }; tap(tool); val n = vault.items.indexOfFirst { it.id == sig.id }; wait("scan149_sig_$n")
+            if (!has("scan162_sign_pad")) tap("scan149_sig_$n"); wait("scan162_sign_pad"); Thread.sleep(700); shot("830_sign_${e(land)}"); whole("scan162_sign_done"); if (!land) assertTrue("the page is larger while signing", box("scan_expand_preview").height > before.height * 1.25f)
+            val a = box("scan149_sign_box"); val o = origin(); stroke(o + a.center, o + a.center + Offset(-120f, -200f), 300); val c = box("scan149_sign_box"); shot("831_sign_moved_${e(land)}"); assertEquals("it follows the finger", a.center.x - 120f, c.center.x, 45f); assertTrue("up: ${a.center} ${c.center}", c.center.y < a.center.y - 120f)
+            // the gold corner makes it larger
+            stroke(o + c.bottomRight, o + c.bottomRight + Offset(90f, 30f), 300); val g = box("scan149_sign_box"); assertTrue("larger", g.width > c.width + 40f); assertEquals(c.left, g.left, 3f)
+            // touched somewhere else: it goes there
+            val p = box("scan_expand_preview"); finger(o + p.center + Offset(0f, -p.height * .15f)); val h = box("scan149_sign_box"); assertEquals(p.center.y - p.height * .15f, h.center.y, 12f); shot("832_sign_put_${e(land)}")
+            tap("scan162_sign_done"); gone("scan162_sign_pad"); Thread.sleep(4000); shot("833_signed_${e(land)}") } }
+        finally { turn(false); ui { ScanSession.clear(ctx); App.home() }; vault.delete(sig.id) }
+    }
     @Test fun w_words() {
         val l = App.activity!!.resources.configuration.locales[0].language; ui { App.home(); App.go(Screen.Report) }; wait("report162_health"); Thread.sleep(700); shot("820_${l}_report"); ui { App.home() }
         ui { Prefs.lensHow160 = 9 }; val id = open("Lens", letter); turn(true); ui { state(id).lens159 = true }; wait("lens159_bar"); Thread.sleep(800); shot("821_${l}_lens"); turn(false); ui { App.closeWorkspace(id) }

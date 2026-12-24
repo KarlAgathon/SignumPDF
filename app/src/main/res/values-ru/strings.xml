@@ -2759,4 +2759,5 @@
     <string name="w162_diagnostics">Диагностика</string>
     <string name="w162_on">Включена · только на телефоне</string>
     <string name="w162_off">Выключена</string>
+    <string name="w162_sign_hint">Перетащи · два пальца для размера</string>
 </resources>

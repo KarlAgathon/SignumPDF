@@ -32,4 +32,13 @@ class Release162Test {
     @Test fun jobsAreCounted() {
         assertEquals(12 to 1, Report162.jobs(listOf("PDF_OPEN success=10 failure=1 cancelled=0", "PDF_SAVE success=2 failure=0"))); assertNull(Report162.jobs(listOf("nothing")))
     }
+    @Test fun theSignatureStaysOnThePaper() {
+        val m = io.github.karlagathon.signumpdf.ui.scan.SignMath162; val s = io.github.karlagathon.signumpdf.ui.scan.SignSpec149("a", .55f, .78f, .32f); val tall = .25f
+        val far = m.move(s, 9f, 9f, tall); assertEquals(1f, far.x + far.w, .001f); assertEquals(1f, far.y + far.w * tall, .001f); assertEquals(0f, m.move(s, -9f, -9f, tall).x, 0f)
+        val put = m.put(s, .5f, .4f, tall); assertEquals(.5f, put.x + put.w / 2, .001f); assertEquals(.4f, put.y + put.w * tall / 2, .001f)
+        val big = m.grow(put, 1.5f, tall); assertEquals(.48f, big.w, .001f); assertEquals(.5f, big.x + big.w / 2, .001f); assertEquals(.4f, big.y + big.w * tall / 2, .001f)
+        assertEquals(1f, m.grow(s, 99f, tall).w, .001f); assertEquals(m.LEAST, m.grow(s, .0001f, tall).w, .001f)
+        val c = m.corner(s, .1f, tall); assertEquals(s.x, c.x, 0f); assertEquals(.42f, c.w, .001f); assertEquals(.45f, m.corner(s, 5f, tall).w, .001f)
+        assertTrue("a very tall signature fits as well", m.keep(s.copy(w = 1f), 4f).let { it.w * 4f <= 1.001f })
+    }
 }

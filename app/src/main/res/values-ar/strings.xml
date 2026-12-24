@@ -2765,4 +2765,5 @@
     <string name="w162_diagnostics">التشخيص</string>
     <string name="w162_on">مفعّل · على هذا الهاتف فقط</string>
     <string name="w162_off">متوقف</string>
+    <string name="w162_sign_hint">اسحب · إصبعان لتغيير الحجم</string>
 </resources>

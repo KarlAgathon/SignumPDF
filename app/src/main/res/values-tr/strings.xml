@@ -2753,4 +2753,5 @@
     <string name="w162_diagnostics">Tanılama</string>
     <string name="w162_on">Açık · yalnızca bu telefonda</string>
     <string name="w162_off">Kapalı</string>
+    <string name="w162_sign_hint">Sürükle · boyut için iki parmak</string>
 </resources>
