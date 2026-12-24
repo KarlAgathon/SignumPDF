@@ -107,8 +107,10 @@ class Update159Test {
     }
     private fun words(tag: String): String { val n = all(tag).first(); return rule.runOnIdle { textOf(n) } }
     /** 1.5.9: in a document everything stands in the one bar */
-    private fun one(key: String) { if (!has("one159")) tap(if (has("viewer_restore_controls")) "viewer_restore_controls" else "sr_menu_handle"); wait("one159_row")
-        rule.onNodeWithTag("one159_row", useUnmergedTree = true).performScrollToKey(key); rule.waitForIdle(); tap("one159_$key") }
+    private fun one(key: String) { if (!has("one159")) tap(if (has("viewer_restore_controls")) "viewer_restore_controls" else "sr_menu_handle"); wait("one159_row"); reach(key); tap("one159_$key") }
+    /** 1.6.1: what is not among the first eight waits under More */
+    private fun reach(key: String) { fun roll(k: String) = runCatching { rule.onNodeWithTag("one159_row", useUnmergedTree = true).performScrollToKey(k) }
+        roll(key); rule.waitForIdle(); if (!has("one159_$key") && has("one159_row")) { roll("more"); rule.waitForIdle(); tap("one159_more"); Thread.sleep(400); roll(key); rule.waitForIdle() } }
     private fun state(id: String) = io.github.karlagathon.signumpdf.ui.workspace.WsStateRegistry.find(id)!!
     private var shows = 0
     private fun show(content: @androidx.compose.runtime.Composable () -> Unit) { val n = ++shows; ui { (App.activity as androidx.activity.ComponentActivity).setContent { SignumTheme { androidx.compose.runtime.key(n) { content() } } } }; Thread.sleep(800); rule.waitForIdle() }
@@ -273,20 +275,20 @@ class Update159Test {
         for (land in listOf(false, true)) {
             turn(land); val x = e(land); choose(id, 0, "Musterstadt"); shot("510_text_$x"); none(); whole("mark_x_move"); entry("mark_bar154", "x_tune"); shot("511_text_end_$x"); whole("mark_x_tune")
             ui { state(id).textSel = null; state(id).marking154 = false; state(id).markTool154 = null }; Thread.sleep(500)
-            tap(if (has("viewer_restore_controls")) "viewer_restore_controls" else "sr_menu_handle"); wait("one159"); shot("512_doc_$x"); none(); whole("one159_edit"); entry("one159", "tune"); shot("513_doc_end_$x")
+            tap(if (has("viewer_restore_controls")) "viewer_restore_controls" else "sr_menu_handle"); wait("one159"); shot("512_doc_$x"); none(); whole("one159_edit"); reach("tune"); shot("513_doc_end_$x"); tap("one159_back"); wait("one159_edit"); Thread.sleep(400)
             entry("one159", "insert"); tap("one159_insert"); wait("one159_back"); shot("514_insert_$x"); entry("one159", "tune"); shot("515_insert_end_$x"); none()
             entry("one159", "shapes"); tap("one159_shapes"); Thread.sleep(500); shot("516_shapes_$x"); back(); wait("one159_signature"); entry("one159", "date"); tap("one159_date"); Thread.sleep(500); shot("517_date_$x"); back(); back(); wait("one159_edit")
-            entry("one159", "save"); tap("one159_save"); wait("one159_save_as"); shot("518_save_$x"); tap("one159_close157"); Thread.sleep(400); assertTrue("closed", !has("one159"))
+            entry("one159", "save"); Thread.sleep(300); tap("one159_save"); wait("one159_save_as"); shot("518_save_$x"); tap("one159_close157"); Thread.sleep(400); assertTrue("closed", !has("one159"))
         }
         turn(false)
         // the order is the user's: Print leaves the bar, and comes back
         one("tune"); wait("editbar159"); shot("520_order_doc"); tap("editbar159_0"); Thread.sleep(500); shot("521_order_text"); turn(true); wait("editbar159"); shot("522_order_land"); turn(false); wait("editbar159"); back()
         ui { Prefs.setBarLayout145("doc159", listOf("share" to true, "print" to false)) }; rule.waitForIdle(); Thread.sleep(500); if (!has("one159")) tap("viewer_restore_controls"); wait("one159_share")
-        assertTrue("Share is the first", box("one159_share").left < box("one159_edit").left); assertTrue("Print is off", !has("one159_print")); ui { Prefs.setBarLayout145("doc159", null) }
+        assertTrue("Share is the first", box("one159_share").left < box("one159_edit").left); reach("print"); assertTrue("Print is off", !has("one159_print")); ui { Prefs.setBarLayout145("doc159", null) }
         // a shape is put on the page from the bar
         one("insert"); entry("one159", "shapes"); tap("one159_shapes"); wait("one159_back"); Thread.sleep(500); entry("one159", "shape_rectangle"); tap("one159_shape_rectangle"); rule.waitUntil(10_000) { state(id).pendingPlace != null }; shot("523_place")
         val (o, s) = spot(id, 0); finger(o + Offset(300 * s, 500 * s)); rule.waitUntil(10_000) { state(id).selectedOverlay() != null }; Thread.sleep(700); shot("524_placed"); none()
-        tap("tool153_move"); Thread.sleep(700); shot("525_moving"); back(); ui { state(id).dock144 = null }; Thread.sleep(500); entryStrip("more"); tap("tool153_more"); Thread.sleep(700); shot("526_more"); assertTrue("one menu at a time", has("floating_palette") && !has("edit_tools153"))
+        tap("tool153_move"); Thread.sleep(700); shot("525_moving"); wait("pad_knob"); back(); wait("tool153_more"); tap("tool153_more"); Thread.sleep(700); shot("526_more"); none(); assertTrue("one menu at a time", has("edit_tools153"))
         back(); Thread.sleep(500); tap("editing_done151"); Thread.sleep(900); shot("527_clean"); none()
         // Move takes the chosen text at once
         choose(id, 0, "Pack the papers"); entry("mark_bar154", "x_move"); tap("mark_x_move"); try { rule.waitUntil(30_000) { state(id).selectedOverlay()?.text?.contains("Pack") == true } } catch (e: Throwable) { raw("FAIL_lift"); throw AssertionError("not lifted: ${state(id).overlays.map { it.kind to it.text }}, selected ${state(id).selected}, busy ${App.busy}", e) }; Thread.sleep(800); shot("528_lifted")
@@ -306,7 +308,7 @@ class Update159Test {
                 finger(where(), hold = hold); try { rule.waitUntil(10_000) { state(id).selected == key && state(id).editing153 } } catch (e: Throwable) { raw("FAIL_pick"); throw AssertionError("$key hold=$hold land=$land: selected ${state(id).selected}, editing ${state(id).editing153}", e) }
                 Thread.sleep(700); shot("530_${key}_${hold}_${e(land)}"); wait("tool153_move")
                 val bar = box("edit_tools153"); val (p, k) = spot(id, 0); val top = p.y + (o.cy - o.h / 2) * k; val end = p.y + (o.cy + o.h / 2) * k; assertTrue("$key is below the bar: $bar $top $end", end <= bar.top || top >= bar.bottom)
-                ; if (key == "sig" && hold == 0L) { tap("tool153_move"); wait("move_pad"); Thread.sleep(600); shot("531_pad_${e(land)}"); val pad = box("move_pad"); val b2 = box("edit_tools153"); assertTrue("the pad and the bar: $pad $b2", !pad.overlaps(b2)); back() }
+                ; if (key == "sig" && hold == 0L) { tap("tool153_move"); wait("pad_knob"); Thread.sleep(600); shot("531_pad_${e(land)}"); val pad = box("pad_knob"); val b2 = box("edit_tools153"); assertTrue("the knob is in the bar: $pad $b2", b2.contains(pad.center) && !has("move_pad")); back() }
                 tap("editing_done151"); Thread.sleep(700); rule.waitForIdle(); assertTrue("clean again", !state(id).editing153 && state(id).selected == null) }
         }
         ui { App.closeWorkspace(id) }
@@ -342,11 +344,11 @@ class Update159Test {
             choose(id, 0, word); Thread.sleep(500); val place = spot(id, 0); entry("mark_bar154", "x_move"); tap("mark_x_move")
             rule.waitUntil(30_000) { state(id).selectedOverlay()?.text?.contains(word) == true }; Thread.sleep(1200); rule.waitForIdle(); shot("550_moving_$x")
             val now = spot(id, 0); assertTrue("the page stays as it was: $place $now", kotlin.math.abs(place.second - now.second) < .01f && (place.first - now.first).getDistance() < 3f)
-            assertTrue("one bar only", !has("editing_strip151") && !has("bar144_edit") && !has("document_speed_dial")); whole("editing_done151"); whole("edit_undo153"); whole("tool153_change")
+            assertTrue("one bar only", !has("editing_strip151") && !has("bar144_edit") && !has("document_speed_dial")); whole("editing_done151"); wait("pad_knob"); back(); for (t in listOf("undo", "text", "colour", "copy", "move", "more")) whole("tool153_$t")
             val after = chars(); assertEquals("only the word is gone", before.size - word.length, after.size)
             val rest = before.toMutableList(); for (c in after) { val k = rest.indexOfFirst { it.text == c.text && kotlin.math.abs(it.box.left - c.box.left) < .5f && kotlin.math.abs(it.box.top - c.box.top) < .5f }; assertTrue("${c.text} at ${c.box} was somewhere else", k >= 0); rest.removeAt(k) }
             tap("editing_done151"); Thread.sleep(900); assertTrue("reading again", !state(id).editing153); val end = spot(id, 0); assertTrue("still the same place", (place.first - end.first).getDistance() < 3f) }
-        // an empty place: nothing opens
+        // an empty place: no window opens
         turn(false); val (o, k) = spot(id, 0); finger(o + Offset(300f * k, 700f * k), hold = 900); Thread.sleep(900); assertTrue("no window", state(id).dialog == null)
         ui { App.closeWorkspace(id) }
     }

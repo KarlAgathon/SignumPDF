@@ -132,13 +132,13 @@ private fun Entry160(e: Row160, width: Dp) {
 
 /** one line above, one row below; both keep their height whatever stands in them */
 @Composable
-internal fun ToolArea160(rowKey: String, items: List<Row160>, back: (() -> Unit)? = null, end: Row160? = null, quiet: Boolean = false, title: @Composable () -> Unit) {
+internal fun ToolArea160(rowKey: String, items: List<Row160>, back: (() -> Unit)? = null, end: Row160? = null, quiet: Boolean = false, twoLines: Boolean = false, title: @Composable () -> Unit) {
     val scale = LocalDensity.current.fontScale
     val line = with(LocalDensity.current) { 22.sp.toDp() }
     val word = { l: String -> Place157.word(l) * scale.coerceIn(1f, 1.35f) }
     Column(Modifier.fillMaxWidth().testTag(if (back == null) "scan160_area" else "scan149_panel")) {
         // nothing to say: a phone lying down gives this line to the tools, everywhere else the place stays, so the page never moves
-        if (!(quiet && io.github.karlagathon.signumpdf.ui.components.fit157().low)) Box(Modifier.fillMaxWidth().height(22.dp + line), contentAlignment = Alignment.Center) { title() }
+        if (!(quiet && io.github.karlagathon.signumpdf.ui.components.fit157().low)) Box(Modifier.fillMaxWidth().height(22.dp + if (twoLines && scale > 1.12f) line * 2 else line), contentAlignment = Alignment.Center) { title() }
         Row(Modifier.fillMaxWidth().height(56.dp + line).padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
             if (back != null) {
                 val name = stringResource(R.string.back)
@@ -356,7 +356,7 @@ internal fun CropRow160(ready: Boolean, free: Boolean, ratio: Boolean, straighte
         shape("a4", "A4", 1.4142f, .71f), shape("card", stringResource(R.string.crop_card), 85.6f / 53.98f, 1.5f), shape("letter", "Letter", 11f / 8.5f, .78f), shape("square", "1:1", 1f, 1f),
         Row160("straighten", Icons.AutoMirrored.Outlined.RotateRight, stringResource(R.string.d153_straighten), on = straighten, enabled = ready, tag = "crop_straighten", run = onStraighten),
         Row160("whole", Icons.Outlined.Fullscreen, stringResource(R.string.w160_whole), enabled = ready, tag = "crop_whole", run = onWhole),
-        Row160("zoom", Icons.Outlined.ZoomIn, stringResource(R.string.d153_zoom_in), on = zoom, enabled = ready, tag = "crop_zoom", run = onZoom))) {
+        Row160("zoom", Icons.Outlined.ZoomIn, stringResource(R.string.d153_zoom_in), on = zoom, enabled = ready, tag = "crop_zoom", run = onZoom)), twoLines = true) {
         if (straighten) Row(Modifier.fillMaxWidth().padding(horizontal = 18.dp), verticalAlignment = Alignment.CenterVertically) {
             Text("%+.1f°".format(java.util.Locale.ROOT, tilt), color = Gold160, fontSize = 16.sp, fontWeight = FontWeight.Bold, maxLines = 1, modifier = Modifier.width(66.dp))
             androidx.compose.material3.Slider(tilt, onTilt, valueRange = -15f..15f, onValueChangeFinished = onTiltDone, colors = androidx.compose.material3.SliderDefaults.colors(thumbColor = Gold160, activeTrackColor = Gold160, inactiveTrackColor = LocalSignum.current.separator),

@@ -2739,7 +2739,9 @@ internal fun CropScreen(p: ScanPage, onDone: (FloatArray) -> Unit, onCancel: () 
         val fit = io.github.karlagathon.signumpdf.ui.components.fit157()
         Column(Modifier.fillMaxSize().background(Color.Black).windowInsetsPadding(WindowInsets.safeDrawing).testTag("scan_crop")) {
             bar()
-            if (fit.low) Row(Modifier.weight(1f).fillMaxWidth()) { picture(Modifier.weight(1.15f).fillMaxSize()); Column(Modifier.weight(1f).fillMaxSize(), verticalArrangement = Arrangement.SpaceEvenly) { controls(true) } }
+            // 1.6.1: a tablet lying down as well: the page over the whole height, everything else at the right
+            val wide = fit.tablet && fit.lying
+            if (fit.low || wide) Row(Modifier.weight(1f).fillMaxWidth()) { picture(Modifier.weight(if (wide) 1.7f else 1.15f).fillMaxSize()); Column(Modifier.weight(1f).fillMaxSize(), verticalArrangement = Arrangement.SpaceEvenly) { controls(true) } }
             else { picture(Modifier.weight(1f).fillMaxWidth()); controls(false) }
         }
     }

@@ -252,7 +252,7 @@ class Update158Test {
         val o = session.current.overlays.first(); assertTrue(o.text, o.text.startsWith("\u2022") && o.text.endsWith("Mains power"))
         val moved = session.current.rev
         // not chosen, then dragged with one finger: choosing it cuts the touch off
-        ui { st.selected = null; st.dock144 = null }
+        ui { st.selected = null; st.dock144 = null; st.group161 = null }
         val k = pt(); fun at(x: Float, y: Float) = Offset(x * k, y * k)
         sheet().performTouchInput { down(at(o.cx, o.cy)); for (i in 1..10) { moveBy(Offset(0f, 14f)); advanceEventTime(16) }; up() }
         rule.waitForIdle(); Thread.sleep(500); shot("361_dragged")
