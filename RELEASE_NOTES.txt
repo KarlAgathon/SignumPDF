@@ -1,3 +1,10 @@
+SIGNUM PDF 1.6.4 • build 151
+
+- [CHANGED] ID card and passport: one outline only, and it lies on the card itself, also when the card lies askew. It follows the card at once.
+- [CHANGED] What to do stands in one place only, large, below the picture: place the card here, move closer, hold still, taken, turn the card over. Nothing stands above the picture any more.
+- [NEW] Turn the card over: the card on the screen turns in its own place. The drawing is gone as soon as the hand takes the card.
+- [CHANGED] The sentence no longer changes while the card is being turned. Done is enough for a card without a back side.
+
 SIGNUM PDF 1.6.3 • build 150
 
 - [CHANGED] Camera: a thin white outline with four blue points while it looks, green when the paper or card is found, and the picture is taken at once.

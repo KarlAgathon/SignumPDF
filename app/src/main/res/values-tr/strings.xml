@@ -1456,7 +1456,7 @@
     <string name="scan_real_size_hint">Gerçek boyutunda (1:1) kaydedilir, çıktı orijinalle aynı olur.</string>
     <string name="scan_session_format_hint">Bu taramanın tüm sayfaları için geçerli</string>
     <string name="scan_layout_title">Tarama biçimi</string>
-    <string name="scan_card_turn">Kartı çevirin</string>
+    <string name="scan_card_turn">Kartı çevir</string>
     <string name="scan_sig_found">Bir imza bulundu. İmzalarınıza kaydedilsin mi?</string>
     <string name="easy_view">Kolay görünüm</string>
     <string name="easy_view_sub">Daha büyük yazı ve düğmeler, daha güçlü kontrast</string>
@@ -1508,7 +1508,6 @@
     <string name="scan_card_fit">Kartı çerçevenin içine yerleştirin</string>
     <string name="scan_card_closer">Kart çerçeveyi dolduracak kadar yaklaşın</string>
     <string name="scan_passport_fit">Pasaportun fotoğraflı sayfasını çerçeveye yerleştirin</string>
-    <string name="scan_card_skip_back">Arka yüz yok</string>
     <string name="scan_sig_found_many">%1$d imza bulundu. Birini imzalarınıza kaydedilsin mi?</string>
     <string name="scan_fmt_auto">Otomatik</string>
     <string name="scan_fmt_auto_sub">Sayfa boyutu taramaya göre</string>
@@ -2555,7 +2554,6 @@
     <string name="d158_closer">Biraz yaklaş</string>
     <string name="d158_fill">Kart çerçeveyi doldurmalı</string>
     <string name="d158_front">Ön yüz</string>
-    <string name="d158_place">Kartı çerçeveye yerleştir</string>
     <string name="d158_taken">Çekildi</string>
     <string name="d158_more">Sonraki sayfa ya da Bitti</string>
     <string name="d158_ready">Hazır olunca çek</string>
@@ -2762,4 +2760,6 @@
     <string name="w162_edit_back">belgeye geri dön</string>
     <string name="w162_discard">Kaydetme</string>
     <string name="w162_pages_gone">sayfalar silinir</string>
+    <string name="k164_place">Kartı buraya yerleştir</string>
+    <string name="k164_passport">Fotoğraflı sayfayı buraya yerleştir</string>
 </resources>

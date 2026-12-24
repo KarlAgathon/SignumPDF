@@ -1509,7 +1509,6 @@
     <string name="scan_card_fit">Place the card inside the frame</string>
     <string name="scan_card_closer">Move closer so the card fills the frame</string>
     <string name="scan_passport_fit">Place the passport photo page inside the frame</string>
-    <string name="scan_card_skip_back">No back side</string>
     <string name="scan_sig_found_many">%1$d signatures found. Save one to your signatures?</string>
     <string name="scan_fmt_auto">Automatic</string>
     <string name="scan_fmt_auto_sub">Page size follows the scan</string>
@@ -2556,7 +2555,6 @@
     <string name="d158_closer">Move closer</string>
     <string name="d158_fill">The card should fill the frame</string>
     <string name="d158_front">Front</string>
-    <string name="d158_place">Place the card in the frame</string>
     <string name="d158_taken">Got it</string>
     <string name="d158_more">Next page, or Done</string>
     <string name="d158_ready">Take it when you are ready</string>
@@ -2763,4 +2761,6 @@
     <string name="w162_edit_back">back to the document</string>
     <string name="w162_discard">Discard</string>
     <string name="w162_pages_gone">the pages are deleted</string>
+    <string name="k164_place">Place the card here</string>
+    <string name="k164_passport">Place the photo page here</string>
 </resources>

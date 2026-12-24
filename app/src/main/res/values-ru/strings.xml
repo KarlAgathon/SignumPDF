@@ -1508,7 +1508,6 @@
     <string name="scan_card_fit">Поместите карту в рамку</string>
     <string name="scan_card_closer">Подойдите ближе, чтобы карта заполнила рамку</string>
     <string name="scan_passport_fit">Поместите страницу паспорта с фото в рамку</string>
-    <string name="scan_card_skip_back">Без оборотной стороны</string>
     <string name="scan_sig_found_many">Найдено подписей: %1$d. Сохранить одну в ваши подписи?</string>
     <string name="scan_fmt_auto">Автоматически</string>
     <string name="scan_fmt_auto_sub">Размер страницы по скану</string>
@@ -2561,7 +2560,6 @@
     <string name="d158_closer">Поднесите ближе</string>
     <string name="d158_fill">Карта должна заполнить рамку</string>
     <string name="d158_front">Лицевая сторона</string>
-    <string name="d158_place">Поместите карту в рамку</string>
     <string name="d158_taken">Снято</string>
     <string name="d158_more">Следующая страница или Готово</string>
     <string name="d158_ready">Снимайте, когда будете готовы</string>
@@ -2768,4 +2766,6 @@
     <string name="w162_edit_back">назад к документу</string>
     <string name="w162_discard">Не сохранять</string>
     <string name="w162_pages_gone">страницы удаляются</string>
+    <string name="k164_place">Поместите карту сюда</string>
+    <string name="k164_passport">Поместите сюда страницу с фото</string>
 </resources>

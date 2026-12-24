@@ -1508,7 +1508,6 @@
     <string name="scan_card_fit">Aseta kortti kehyksen sisään</string>
     <string name="scan_card_closer">Tule lähemmäs, jotta kortti täyttää kehyksen</string>
     <string name="scan_passport_fit">Aseta passin kuvasivu kehyksen sisään</string>
-    <string name="scan_card_skip_back">Ei kääntöpuolta</string>
     <string name="scan_sig_found_many">Löytyi %1$d allekirjoitusta. Tallennetaanko yksi allekirjoituksiisi?</string>
     <string name="scan_fmt_auto">Automaattinen</string>
     <string name="scan_fmt_auto_sub">Sivun koko seuraa skannausta</string>
@@ -2555,7 +2554,6 @@
     <string name="d158_closer">Mene lähemmäs</string>
     <string name="d158_fill">Kortin pitää täyttää kehys</string>
     <string name="d158_front">Etupuoli</string>
-    <string name="d158_place">Aseta kortti kehykseen</string>
     <string name="d158_taken">Kuvattu</string>
     <string name="d158_more">Seuraava sivu tai Valmis</string>
     <string name="d158_ready">Ota kuva, kun olet valmis</string>
@@ -2762,4 +2760,6 @@
     <string name="w162_edit_back">takaisin asiakirjaan</string>
     <string name="w162_discard">Hylkää</string>
     <string name="w162_pages_gone">sivut poistetaan</string>
+    <string name="k164_place">Aseta kortti tähän</string>
+    <string name="k164_passport">Aseta kuvasivu tähän</string>
 </resources>

@@ -1456,7 +1456,7 @@
     <string name="scan_real_size_hint">Shrani se v dejanski velikosti (1:1), zato je natis enak izvirniku.</string>
     <string name="scan_session_format_hint">Velja za vse strani tega branja</string>
     <string name="scan_layout_title">Oblika optičnega branja</string>
-    <string name="scan_card_turn">Obrnite kartico</string>
+    <string name="scan_card_turn">Obrni kartico</string>
     <string name="scan_sig_found">Najden je podpis. Ga shranim med vaše podpise?</string>
     <string name="easy_view">Lažji prikaz</string>
     <string name="easy_view_sub">Večje besedilo in gumbi, močnejši kontrast</string>
@@ -1508,7 +1508,6 @@
     <string name="scan_card_fit">Postavite kartico v okvir</string>
     <string name="scan_card_closer">Približajte se, da kartica zapolni okvir</string>
     <string name="scan_passport_fit">Postavite stran potnega lista s fotografijo v okvir</string>
-    <string name="scan_card_skip_back">Brez zadnje strani</string>
     <string name="scan_sig_found_many">Najdeni podpisi: %1$d. Želite enega shraniti med svoje podpise?</string>
     <string name="scan_fmt_auto">Samodejno</string>
     <string name="scan_fmt_auto_sub">Velikost strani sledi skenu</string>
@@ -2561,7 +2560,6 @@
     <string name="d158_closer">Približaj se</string>
     <string name="d158_fill">Kartica naj zapolni okvir</string>
     <string name="d158_front">Sprednja stran</string>
-    <string name="d158_place">Kartico položi v okvir</string>
     <string name="d158_taken">Posneto</string>
     <string name="d158_more">Naslednja stran ali Končano</string>
     <string name="d158_ready">Slikaj, ko želiš</string>
@@ -2768,4 +2766,6 @@
     <string name="w162_edit_back">nazaj na dokument</string>
     <string name="w162_discard">Zavrzi</string>
     <string name="w162_pages_gone">strani se izbrišejo</string>
+    <string name="k164_place">Kartico položi sem</string>
+    <string name="k164_passport">Sem položi stran s fotografijo</string>
 </resources>

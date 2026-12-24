@@ -32,6 +32,8 @@ import androidx.camera.view.PreviewView
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.requiredSize
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
@@ -165,8 +167,6 @@ internal fun CameraScan(
     onGallery: () -> Unit,
     onClose: () -> Unit,
     onNoCamera: () -> Unit,
-    /** 1.2.7: ID card without a back side to scan */
-    onSkipBack: () -> Unit = {},
     /** 1.5.8: a tap on the name above opens the choice of what is scanned */
     mayPick158: Boolean = false,
     onPickKind: () -> Unit = {},
@@ -184,6 +184,13 @@ internal fun CameraScan(
 
     var trustedOutline by remember { mutableStateOf<CaptureOutline?>(null) }
     var quad by remember { mutableStateOf<FloatArray?>(null) }
+    // 1.6.4: only what is drawn on a card; the outline that decides and that is cut along is [quad] as before
+    var shown164 by remember { mutableStateOf<FloatArray?>(null) }
+    var turning164 by remember { mutableStateOf(false) }
+    // was a card seen in the last picture that was looked at? While the telephone moves this stays, so the sentence does not jump
+    var seen164 by remember { mutableStateOf(false) }
+    val follow164 = remember { Follow164() }
+    val turnShown164 = remember { TurnShown164() }
     var frameAspect by remember { mutableFloatStateOf(3f / 4f) }
     var quality by remember { mutableStateOf(OpenCvScanner.Quality.NO_BOUNDARY) }
     var steady by remember { mutableFloatStateOf(0f) }
@@ -204,6 +211,8 @@ internal fun CameraScan(
     }
     fun finish() {
         finishing = true
+        // 1.6.4: "Done" is also the way out for a card without a back side
+        if (cardBack && !capturing) Diagnostics.scanEvent(Diagnostics.ScanEvent.REAR_SKIPPED)
         if (!capturing) exitCamera()
     }
     BackHandler { exitCamera() }
@@ -488,9 +497,47 @@ internal fun CameraScan(
     val turnAuto = { clearAutoPause(); auto = !auto; Prefs.scanAutoCapture = auto }
     val nextFlash = { flashMode = (flashMode + 1) % 3; Prefs.scanFlashMode = flashMode }
     val hasFlash = boundCamera?.cameraInfo?.hasFlashUnit() == true
-    val step163 = GuideMath163.step(quad != null, cardBack && !backLooksDifferent, cardTooSmall, confirmed || capturing)
-    val previewArea: @Composable (Modifier) -> Unit = { previewModifier ->
-            Box(previewModifier) {
+    val step164 = GuideMath164.step(seen164, cardBack && !backLooksDifferent, cardTooSmall, confirmed || capturing, capturedFlash != 0L)
+    // 1.6.4: below the picture of a card stands what to do. The picture keeps its size, a little above and below it is only not shown,
+    // the same on both sides, so the middle stays the middle
+    val strip164 = if (!kind.idDocument) 0.dp else { val f = androidx.compose.ui.platform.LocalDensity.current.fontScale.coerceIn(1f, 1.5f); if (landscape) 58.dp * f.coerceAtMost(1.2f) else 78.dp * f.coerceAtMost(1.25f) }
+    val previewArea: @Composable (Modifier) -> Unit = { previewModifier -> Column(previewModifier) {
+                val hint = when {
+                    capturing -> R.string.cam_capturing
+                    cameraMoving -> R.string.cam_moving
+                    autoPaused -> R.string.cam_tap
+                    auto && !capturing && quality == OpenCvScanner.Quality.BRIGHT -> R.string.cam_bright
+                    // next update: the back of an ID card — a clear "turn the card over"; it is captured by itself
+                    // 1.2.10 build 29: one status for the back — turn it / found, hold still / unsure, take it by hand
+                    cardBack && !capturing && rearState == io.github.karlagathon.signumpdf.scan.RearSideGate.State.UNSURE -> R.string.cam_tap
+                    cardBack && !capturing && quad != null && backLooksDifferent -> R.string.cam_blurred
+                    cardBack && !capturing -> R.string.scan_card_turn
+                    !capturing && pageTurn.waiting && auto && duplicatePage > 0 && quad != null -> R.string.scan_already_scanned
+                    !capturing && pageTurn.waiting && auto && !nextPageInView && quad != null && quality == OpenCvScanner.Quality.READY -> R.string.scan_next_page
+                    !auto -> R.string.cam_tap
+                    // 1.2.6: after ~6 s without a page, a concrete hint instead of endless searching
+                    quad == null && searchingSince != 0L && android.os.SystemClock.elapsedRealtime() - searchingSince > 6000 -> R.string.cam_search_hint
+                    quad != null && cardTooSmall && kind.idDocument -> R.string.scan_card_closer
+                    quad == null && kind == ScanKind.PASSPORT -> R.string.scan_passport_fit
+                    quad == null && kind == ScanKind.CARD -> R.string.scan_card_fit
+                    quad == null -> R.string.cam_looking
+                    quality == OpenCvScanner.Quality.DARK -> R.string.cam_dark
+                    // 1.5.2: only in the place of the ordinary "hold still", so nothing more important is covered
+                    kind == ScanKind.DOCUMENT && live152.hint == LiveHints152.Hint.FINGER -> R.string.d152_finger
+                    kind == ScanKind.DOCUMENT && live152.hint == LiveHints152.Hint.SHADOW -> R.string.d152_shadow
+                    else -> R.string.cam_blurred
+                }
+                // 1.6.3: one short line, as before
+                val line = when {
+                    hint == R.string.scan_already_scanned -> stringResource(hint, duplicatePage)
+                    hint == R.string.scan_next_page || (pages > 0 && !kind.idDocument && capturedFlash != 0L) -> stringResource(R.string.d158_more)
+                    hint == R.string.cam_blurred && auto -> stringResource(R.string.d158_still)
+                    hint == R.string.scan_card_closer -> stringResource(R.string.d158_closer)
+                    else -> stringResource(hint)
+                }
+            androidx.compose.foundation.layout.BoxWithConstraints(Modifier.weight(1f).fillMaxWidth().clipToBounds().testTag("cam_picture164"), contentAlignment = Alignment.Center) {
+            val hidden164 = with(androidx.compose.ui.platform.LocalDensity.current) { strip164.toPx() }
+            Box(Modifier.requiredSize(maxWidth, maxHeight + strip164)) {
                 if (granted) {
                     AndroidView(factory = { vc ->
                         val pv = PreviewView(vc).apply { keepScreenOn = true; scaleType = PreviewView.ScaleType.FIT_CENTER; implementationMode = PreviewView.ImplementationMode.COMPATIBLE }
@@ -631,6 +678,7 @@ internal fun CameraScan(
                                                 if (!attached.get()) return@execute
                                                 cameraMoving = true
                                                 quad = null; steady = 0f; trustedOutline = null; confirmed = false
+                                                if (kindNow.value.idDocument) shown164 = follow164.feed(null, now0)
                                                 gateFor(kindNow.value).reset()
                                             }
                                             return@setAnalyzer
@@ -841,6 +889,8 @@ internal fun CameraScan(
                                             latestScene = scene
                                             quality = detection.quality
                                             frameAspect = uw.toFloat() / uh; quad = sm; steady = st
+                                            if (frameKind.idDocument) { shown164 = follow164.feed(q?.takeIf { it.size == 8 && sm != null }, now); seen164 = shown164 != null || sm != null
+                                                turning164 = turnShown164.feed(cardBackNow.value && !backLooksDifferent && !capturing && capturedFlash == 0L, q?.takeIf { it.size == 8 }, now) }
                                             trustedOutline = if (stable && sm != null) CaptureOutline(sm.copyOf(), frameAspect, frameKind, now)
                                                 else if (still163 && q != null) CaptureOutline(q.copyOf(), frameAspect, frameKind, now) else null
                                             if (sm != null && pv.width > 0 && pv.height > 0) {
@@ -977,61 +1027,26 @@ internal fun CameraScan(
                         val pts = (0 until 4).map { Offset(ox + q[it * 2] * cw, oy + q[it * 2 + 1] * ch) }
                         outline163(pts, confirmed)
                     }
-                    // a card or passport has its own guide: white, blue, green
-                    if (kind.idDocument) CardGuide163(kind, frameAspect, quad, step163, manual150 || cardBack && !capturing)
+                    // a card or passport has its own guide, on the card itself
+                    if (kind.idDocument) CardGuide164(kind, frameAspect, shown164, step164, turning164 && step164 == Step164.TURN, hidden164)
                 }
-                val hint = when {
-                    capturing -> R.string.cam_capturing
-                    cameraMoving -> R.string.cam_moving
-                    autoPaused -> R.string.cam_tap
-                    auto && !capturing && quality == OpenCvScanner.Quality.BRIGHT -> R.string.cam_bright
-                    // next update: the back of an ID card — a clear "turn the card over"; it is captured by itself
-                    // 1.2.10 build 29: one status for the back — turn it / found, hold still / unsure, take it by hand
-                    cardBack && !capturing && rearState == io.github.karlagathon.signumpdf.scan.RearSideGate.State.UNSURE -> R.string.cam_tap
-                    cardBack && !capturing && quad != null && backLooksDifferent -> R.string.cam_blurred
-                    cardBack && !capturing -> R.string.scan_card_turn
-                    !capturing && pageTurn.waiting && auto && duplicatePage > 0 && quad != null -> R.string.scan_already_scanned
-                    !capturing && pageTurn.waiting && auto && !nextPageInView && quad != null && quality == OpenCvScanner.Quality.READY -> R.string.scan_next_page
-                    !auto -> R.string.cam_tap
-                    // 1.2.6: after ~6 s without a page, a concrete hint instead of endless searching
-                    quad == null && searchingSince != 0L && android.os.SystemClock.elapsedRealtime() - searchingSince > 6000 -> R.string.cam_search_hint
-                    quad != null && cardTooSmall && kind.idDocument -> R.string.scan_card_closer
-                    quad == null && kind == ScanKind.PASSPORT -> R.string.scan_passport_fit
-                    quad == null && kind == ScanKind.CARD -> R.string.scan_card_fit
-                    quad == null -> R.string.cam_looking
-                    quality == OpenCvScanner.Quality.DARK -> R.string.cam_dark
-                    // 1.5.2: only in the place of the ordinary "hold still", so nothing more important is covered
-                    kind == ScanKind.DOCUMENT && live152.hint == LiveHints152.Hint.FINGER -> R.string.d152_finger
-                    kind == ScanKind.DOCUMENT && live152.hint == LiveHints152.Hint.SHADOW -> R.string.d152_shadow
-                    else -> R.string.cam_blurred
-                }
-                // 1.6.3: one short line, as before
-                val line = when {
-                    hint == R.string.scan_already_scanned -> stringResource(hint, duplicatePage)
-                    hint == R.string.scan_next_page || (pages > 0 && !kind.idDocument && capturedFlash != 0L) -> stringResource(R.string.d158_more)
-                    hint == R.string.cam_blurred && auto -> stringResource(R.string.d158_still)
-                    hint == R.string.scan_card_closer -> stringResource(R.string.d158_closer)
-                    else -> stringResource(hint)
-                }
-if (kind.idDocument) Say163(step163, when {
-                        capturing -> stringResource(R.string.d158_still)
-                        hint == R.string.cam_tap || hint == R.string.cam_moving || hint == R.string.cam_bright || hint == R.string.cam_dark -> line
-                        step163 == Step163.TURN -> stringResource(R.string.scan_card_turn)
-                        step163 == Step163.CLOSER -> stringResource(R.string.d158_closer)
-                        step163 == Step163.PLACE -> stringResource(if (kind == ScanKind.PASSPORT) R.string.scan_passport_fit else R.string.d158_place)
-                        else -> stringResource(R.string.d158_still)
-                    }, hint == R.string.cam_bright || hint == R.string.cam_dark, hint == R.string.cam_tap && !capturing,
-                    Modifier.align(Alignment.TopCenter).padding(start = 14.dp, end = 14.dp, top = 12.dp))
-                else                 Hint163(line, Modifier.align(Alignment.BottomCenter).padding(start = 16.dp, end = 16.dp, bottom = 10.dp))
-                // 1.2.10 build 29: the big central "turn the card over" box covered the card; the instruction is now the
-                // compact status above the frame (with the flip icon), so the card and its corners stay visible
-                // 1.2.7: an ID card without a back side to scan
-                if (cardBack && !capturing) io.github.karlagathon.signumpdf.ui.components.SButton(stringResource(R.string.scan_card_skip_back), onSkipBack,
-                    Modifier.align(Alignment.BottomCenter).padding(bottom = 18.dp).testTag("cam_skip_back"))
-                // 1.5.0: an ID card or passport the camera has not taken after 10 s — "Snimi ručno", nobody stays stuck
-                else if (manual150) io.github.karlagathon.signumpdf.ui.components.SButton(stringResource(R.string.d150_manual), { shoot(true) },
-                    Modifier.align(Alignment.BottomCenter).padding(bottom = 18.dp).testTag("cam_manual150"))
+                if (!kind.idDocument) Hint163(line, Modifier.align(Alignment.BottomCenter).padding(start = 16.dp, end = 16.dp, bottom = 10.dp))
             }
+                // 1.5.0: an ID card or passport the camera has not taken after 10 s — "Snimi ručno", nobody stays stuck
+                if (manual150 && !cardBack) io.github.karlagathon.signumpdf.ui.components.SButton(stringResource(R.string.d150_manual), { shoot(true) },
+                    Modifier.align(Alignment.BottomCenter).padding(bottom = 10.dp).testTag("cam_manual150"))
+            }
+            if (kind.idDocument) Say164(step164, when {
+                capturing -> stringResource(R.string.d158_still)
+                step164 == Step164.TAKEN -> stringResource(R.string.d158_taken)
+                // while the card is turned the sentence stays the same
+                step164 == Step164.TURN && rearState != io.github.karlagathon.signumpdf.scan.RearSideGate.State.UNSURE -> stringResource(R.string.scan_card_turn)
+                hint == R.string.cam_tap || hint == R.string.cam_bright || hint == R.string.cam_dark -> line
+                step164 == Step164.CLOSER -> stringResource(R.string.d158_closer)
+                step164 == Step164.PLACE -> stringResource(if (kind == ScanKind.PASSPORT) R.string.k164_passport else R.string.k164_place)
+                else -> stringResource(R.string.d158_still)
+            }, Modifier.fillMaxWidth().height(strip164).background(Color.Black))
+        }
     }
     Box(Modifier.fillMaxSize().background(Color.Black).testTag("cameraScan")) {
         if (!landscape) Column(Modifier.fillMaxSize()) {

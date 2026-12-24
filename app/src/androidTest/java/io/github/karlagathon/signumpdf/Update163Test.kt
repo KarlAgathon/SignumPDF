@@ -33,10 +33,7 @@ import io.github.karlagathon.signumpdf.scan.ScanSession
 import io.github.karlagathon.signumpdf.ui.WsMode
 import io.github.karlagathon.signumpdf.ui.theme.SignumTheme
 import io.github.karlagathon.signumpdf.ui.v159.*
-import io.github.karlagathon.signumpdf.ui.scan.CardGuide163
-import io.github.karlagathon.signumpdf.ui.scan.Say163
 import io.github.karlagathon.signumpdf.ui.scan.ScanKind
-import io.github.karlagathon.signumpdf.ui.scan.Step163
 import io.github.karlagathon.signumpdf.ui.scan.outline163
 import androidx.compose.foundation.background
 import org.junit.Assert.assertEquals
@@ -191,20 +188,6 @@ class Update163Test {
         val good = io.github.karlagathon.signumpdf.ui.scan.levelText163(f, bad); assertTrue("${good.toList()}", good[1] < bad[1] - .008f && good[3] > bad[3] + .008f); val left = io.github.karlagathon.signumpdf.ui.scan.levelText163(f, straight); assertTrue("a level page is left alone: ${left.toList()}", left.contentEquals(straight))
         for ((n, c) in listOf("before" to bad, "after" to good)) io.github.karlagathon.signumpdf.scan.Perspective.warp(photo, c).let { b -> File(ctx.filesDir, "screens").apply { mkdirs() }.resolve("930_level_$n.png").outputStream().use { o -> Bitmap.createScaledBitmap(b, 600, b.height * 600 / b.width, true).compress(Bitmap.CompressFormat.PNG, 100, o) } }
         f.delete()
-    }
-    /** every step of the guide with the sentence of the camera, upright and lying down */
-    @Test fun d_guide() {
-        val l = App.activity!!.resources.configuration.locales[0].language
-        fun q(w: Float, a: Float) = floatArrayOf(.5f - w / 2, .5f - w * a / 3.17f, .5f + w / 2, .5f - w * a / 3.17f, .5f + w / 2, .5f + w * a / 3.17f, .5f - w / 2, .5f + w * a / 3.17f)
-        for (land in ways()) { turn(land); val a = if (land) 4f / 3 else 3f / 4
-            for ((name1, w, s) in listOf(Triple("place", 0f, Step163.PLACE), Triple("closer", .3f, Step163.CLOSER), Triple("still", .55f, Step163.STILL), Triple("sure", .7f, Step163.SURE), Triple("turn", 0f, Step163.TURN))) {
-                show { androidx.compose.foundation.layout.Box(androidx.compose.ui.Modifier.fillMaxSize().background(androidx.compose.ui.graphics.Color(0xFF6A5340))) {
-                    val b = if (w > 0f) q(w, a) else null
-                    CardGuide163(ScanKind.CARD, a, b, s)
-                    Say163(s, androidx.compose.ui.res.stringResource(when (s) { Step163.PLACE -> R.string.d158_place; Step163.TURN -> R.string.scan_card_turn; Step163.CLOSER -> R.string.d158_closer; else -> R.string.d158_still }), false, false,
-                        androidx.compose.ui.Modifier.align(androidx.compose.ui.Alignment.TopCenter).padding(14.dp)) } }
-                shot("920_${name1}_${l}_${e(land)}"); whole("cam_hint"); whole("card_guide163") } }
-        turn(false)
     }
     /** owner's video: yellow stains and pale letters in the small pictures. A page with a warm shadow, as it lies under a lamp */
     @Test fun c_smallPictures() {

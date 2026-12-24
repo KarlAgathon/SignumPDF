@@ -1508,7 +1508,6 @@
     <string name="scan_card_fit">Umieść kartę w ramce</string>
     <string name="scan_card_closer">Podejdź bliżej, aby karta wypełniła ramkę</string>
     <string name="scan_passport_fit">Umieść stronę paszportu ze zdjęciem w ramce</string>
-    <string name="scan_card_skip_back">Brak tyłu</string>
     <string name="scan_sig_found_many">Znaleziono podpisy: %1$d. Zapisać jeden w Twoich podpisach?</string>
     <string name="scan_fmt_auto">Automatycznie</string>
     <string name="scan_fmt_auto_sub">Rozmiar strony jak skan</string>
@@ -2561,7 +2560,6 @@
     <string name="d158_closer">Podejdź bliżej</string>
     <string name="d158_fill">Karta powinna wypełnić ramkę</string>
     <string name="d158_front">Przód</string>
-    <string name="d158_place">Umieść kartę w ramce</string>
     <string name="d158_taken">Zdjęcie zrobione</string>
     <string name="d158_more">Następna strona albo Gotowe</string>
     <string name="d158_ready">Zrób zdjęcie, kiedy chcesz</string>
@@ -2768,4 +2766,6 @@
     <string name="w162_edit_back">powrót do dokumentu</string>
     <string name="w162_discard">Odrzuć</string>
     <string name="w162_pages_gone">strony zostaną usunięte</string>
+    <string name="k164_place">Połóż kartę tutaj</string>
+    <string name="k164_passport">Połóż tutaj stronę ze zdjęciem</string>
 </resources>

@@ -1508,7 +1508,6 @@
     <string name="scan_card_fit">Karte in den Rahmen legen</string>
     <string name="scan_card_closer">Näher heran, bis die Karte den Rahmen füllt</string>
     <string name="scan_passport_fit">Bildseite des Reisepasses in den Rahmen legen</string>
-    <string name="scan_card_skip_back">Keine Rückseite</string>
     <string name="scan_sig_found_many">%1$d Unterschriften gefunden. Eine davon speichern?</string>
     <string name="scan_fmt_auto">Automatisch</string>
     <string name="scan_fmt_auto_sub">Seitengröße wie der Scan</string>
@@ -2555,7 +2554,6 @@
     <string name="d158_closer">Näher herangehen</string>
     <string name="d158_fill">Die Karte soll den Rahmen ausfüllen</string>
     <string name="d158_front">Vorderseite</string>
-    <string name="d158_place">Karte in den Rahmen legen</string>
     <string name="d158_taken">Aufgenommen</string>
     <string name="d158_more">Nächste Seite oder Fertig</string>
     <string name="d158_ready">Auslösen, wenn du so weit bist</string>
@@ -2762,4 +2760,6 @@
     <string name="w162_edit_back">zurück zum Dokument</string>
     <string name="w162_discard">Verwerfen</string>
     <string name="w162_pages_gone">die Seiten werden gelöscht</string>
+    <string name="k164_place">Karte hierhin legen</string>
+    <string name="k164_passport">Seite mit dem Foto hierhin legen</string>
 </resources>

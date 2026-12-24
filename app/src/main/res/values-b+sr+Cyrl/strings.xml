@@ -1508,7 +1508,6 @@
     <string name="scan_card_fit">Ставите картицу у оквир</string>
     <string name="scan_card_closer">Приближите се да картица испуни оквир</string>
     <string name="scan_passport_fit">Ставите страницу пасоша са сликом у оквир</string>
-    <string name="scan_card_skip_back">Нема задње стране</string>
     <string name="scan_sig_found_many">Пронађено потписа: %1$d. Сачувати један у ваше потписе?</string>
     <string name="scan_fmt_auto">Аутоматски</string>
     <string name="scan_fmt_auto_sub">Величина странице према скену</string>
@@ -2558,7 +2557,6 @@
     <string name="d158_closer">Приђи ближе</string>
     <string name="d158_fill">Нека картица испуни оквир</string>
     <string name="d158_front">Предња страна</string>
-    <string name="d158_place">Стави картицу у оквир</string>
     <string name="d158_taken">Сликано</string>
     <string name="d158_more">Стави следећу или Готово</string>
     <string name="d158_ready">Сликај кад си спреман</string>
@@ -2765,4 +2763,6 @@
     <string name="w162_edit_back">назад на документ</string>
     <string name="w162_discard">Одбаци</string>
     <string name="w162_pages_gone">странице се бришу</string>
+    <string name="k164_place">Стави картицу овде</string>
+    <string name="k164_passport">Стави страну са сликом овде</string>
 </resources>

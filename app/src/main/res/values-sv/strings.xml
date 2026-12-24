@@ -1508,7 +1508,6 @@
     <string name="scan_card_fit">Lägg kortet inom ramen</string>
     <string name="scan_card_closer">Gå närmare så att kortet fyller ramen</string>
     <string name="scan_passport_fit">Lägg passets bildsida inom ramen</string>
-    <string name="scan_card_skip_back">Ingen baksida</string>
     <string name="scan_sig_found_many">%1$d underskrifter hittades. Spara en bland dina underskrifter?</string>
     <string name="scan_fmt_auto">Automatiskt</string>
     <string name="scan_fmt_auto_sub">Sidstorleken följer skanningen</string>
@@ -2555,7 +2554,6 @@
     <string name="d158_closer">Gå närmare</string>
     <string name="d158_fill">Kortet ska fylla ramen</string>
     <string name="d158_front">Framsida</string>
-    <string name="d158_place">Lägg kortet i ramen</string>
     <string name="d158_taken">Bilden är tagen</string>
     <string name="d158_more">Nästa sida eller Klar</string>
     <string name="d158_ready">Ta bilden när du är redo</string>
@@ -2762,4 +2760,6 @@
     <string name="w162_edit_back">tillbaka till dokumentet</string>
     <string name="w162_discard">Kasta</string>
     <string name="w162_pages_gone">sidorna tas bort</string>
+    <string name="k164_place">Lägg kortet här</string>
+    <string name="k164_passport">Lägg sidan med bilden här</string>
 </resources>

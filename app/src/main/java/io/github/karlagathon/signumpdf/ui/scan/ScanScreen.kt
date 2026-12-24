@@ -1435,7 +1435,6 @@ fun ScanScreen() {
                 if (pages.isEmpty()) { ScanSession.clear(ctx); App.back() }
             }, onGallery = { internalCamera = false; importImages.launch(arrayOf("image/*")) },
             onNoCamera = { Diagnostics.scanEvent(Diagnostics.ScanEvent.CAMERA_DENIED_OR_UNAVAILABLE); internalCamera = false; googleError = R.string.scanner_internal_failed },
-            onSkipBack = { Diagnostics.scanEvent(Diagnostics.ScanEvent.REAR_SKIPPED); backOf = null; internalCamera = false },
             mayPick158 = replacement == null && f159.wanted == null, onPickKind = { internalCamera = false; kinds158 = 2 },
             hold160 = after160.now != null, again160 = after160.again, onSoft160 = { after160.soft = it })
         AfterHost160(after160, pages, onRetake = { shot -> if (shot.back) backOf = shot.path else { backOf = null; val rest = pages.filter { it.file.absolutePath != shot.path }; commit(rest, (rest.size - 1).coerceAtLeast(0)) } },

@@ -1456,7 +1456,7 @@
     <string name="scan_real_size_hint">Запазва се в реален размер (1:1), така разпечатката съвпада с оригинала.</string>
     <string name="scan_session_format_hint">Важи за всички страници от това сканиране</string>
     <string name="scan_layout_title">Формат на сканиране</string>
-    <string name="scan_card_turn">Обърнете картата</string>
+    <string name="scan_card_turn">Обърни картата</string>
     <string name="scan_sig_found">Открит е подпис. Да се запази ли във вашите подписи?</string>
     <string name="easy_view">Лесен изглед</string>
     <string name="easy_view_sub">По-голям текст и бутони, по-силен контраст</string>
@@ -1508,7 +1508,6 @@
     <string name="scan_card_fit">Поставете картата в рамката</string>
     <string name="scan_card_closer">Приближете се, за да запълни картата рамката</string>
     <string name="scan_passport_fit">Поставете страницата на паспорта със снимката в рамката</string>
-    <string name="scan_card_skip_back">Без гръб</string>
     <string name="scan_sig_found_many">Намерени подписи: %1$d. Да се запази ли един в подписите ви?</string>
     <string name="scan_fmt_auto">Автоматично</string>
     <string name="scan_fmt_auto_sub">Размерът на страницата следва сканирането</string>
@@ -2555,7 +2554,6 @@
     <string name="d158_closer">Приближи се</string>
     <string name="d158_fill">Картата трябва да запълни рамката</string>
     <string name="d158_front">Лицева страна</string>
-    <string name="d158_place">Постави картата в рамката</string>
     <string name="d158_taken">Готова снимка</string>
     <string name="d158_more">Следваща страница или Готово</string>
     <string name="d158_ready">Снимай, когато си готов</string>
@@ -2762,4 +2760,6 @@
     <string name="w162_edit_back">обратно към документа</string>
     <string name="w162_discard">Отхвърли</string>
     <string name="w162_pages_gone">страниците се изтриват</string>
+    <string name="k164_place">Постави картата тук</string>
+    <string name="k164_passport">Постави тук страницата със снимката</string>
 </resources>

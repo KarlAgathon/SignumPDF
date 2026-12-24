@@ -1508,7 +1508,6 @@
     <string name="scan_card_fit">Posiziona la carta nella cornice</string>
     <string name="scan_card_closer">Avvicinati finché la carta riempie la cornice</string>
     <string name="scan_passport_fit">Posiziona la pagina con la foto del passaporto nella cornice</string>
-    <string name="scan_card_skip_back">Nessun retro</string>
     <string name="scan_sig_found_many">Trovate %1$d firme. Salvarne una nelle tue firme?</string>
     <string name="scan_fmt_auto">Automatico</string>
     <string name="scan_fmt_auto_sub">Il formato segue la scansione</string>
@@ -2558,7 +2557,6 @@
     <string name="d158_closer">Avvicinati</string>
     <string name="d158_fill">La tessera deve riempire il riquadro</string>
     <string name="d158_front">Fronte</string>
-    <string name="d158_place">Metti la tessera nel riquadro</string>
     <string name="d158_taken">Foto scattata</string>
     <string name="d158_more">Pagina successiva o Fatto</string>
     <string name="d158_ready">Scatta quando vuoi</string>
@@ -2765,4 +2763,6 @@
     <string name="w162_edit_back">torna al documento</string>
     <string name="w162_discard">Scarta</string>
     <string name="w162_pages_gone">le pagine vengono eliminate</string>
+    <string name="k164_place">Metti qui la tessera</string>
+    <string name="k164_passport">Metti qui la pagina con la foto</string>
 </resources>

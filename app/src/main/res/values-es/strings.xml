@@ -1508,7 +1508,6 @@
     <string name="scan_card_fit">Coloque la tarjeta dentro del marco</string>
     <string name="scan_card_closer">Acérquese para que la tarjeta llene el marco</string>
     <string name="scan_passport_fit">Coloque la página de la foto del pasaporte dentro del marco</string>
-    <string name="scan_card_skip_back">Sin reverso</string>
     <string name="scan_sig_found_many">Se encontraron %1$d firmas. ¿Guardar una en sus firmas?</string>
     <string name="scan_fmt_auto">Automático</string>
     <string name="scan_fmt_auto_sub">El tamaño de página sigue al escaneo</string>
@@ -2558,7 +2557,6 @@
     <string name="d158_closer">Acércate más</string>
     <string name="d158_fill">La tarjeta debe llenar el marco</string>
     <string name="d158_front">Anverso</string>
-    <string name="d158_place">Coloca la tarjeta en el marco</string>
     <string name="d158_taken">Foto hecha</string>
     <string name="d158_more">Pon la siguiente o toca Listo</string>
     <string name="d158_ready">Haz la foto cuando quieras</string>
@@ -2765,4 +2763,6 @@
     <string name="w162_edit_back">volver al documento</string>
     <string name="w162_discard">Descartar</string>
     <string name="w162_pages_gone">las páginas se borran</string>
+    <string name="k164_place">Coloca la tarjeta aquí</string>
+    <string name="k164_passport">Coloca aquí la página de la foto</string>
 </resources>
