@@ -2763,6 +2763,6 @@
     <string name="w162_go_on">Continuă</string>
     <string name="w162_scan_stays">scanarea rămâne deschisă</string>
     <string name="w162_edit_back">înapoi la document</string>
-    <string name="w162_discard">Renunță</string>
+    <string name="w162_discard">Nu salva</string>
     <string name="w162_pages_gone">paginile se șterg</string>
 </resources>

@@ -6,7 +6,7 @@ package io.github.karlagathon.signumpdf.ui.v159
  */
 internal object LensMove162 {
     /** from here on a stroke moves the page */
-    const val QUICK = 520f
+    const val QUICK = 340f
     /** below this the finger has come to rest, and it reads again without being lifted */
     const val CALM = 45f
     const val REST_MS = 220L

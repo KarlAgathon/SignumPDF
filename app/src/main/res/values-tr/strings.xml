@@ -2760,6 +2760,6 @@
     <string name="w162_go_on">Devam</string>
     <string name="w162_scan_stays">tarama açık kalır</string>
     <string name="w162_edit_back">belgeye geri dön</string>
-    <string name="w162_discard">Vazgeç</string>
+    <string name="w162_discard">Kaydetme</string>
     <string name="w162_pages_gone">sayfalar silinir</string>
 </resources>

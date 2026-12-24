@@ -145,7 +145,8 @@ class Update160Test {
         for (land in ways()) { turn(land); wait("scan_expand_preview"); Thread.sleep(1200); val page = box("scan_expand_preview"); shot("610_tools_${e(land)}"); oneLine(); for (t in listOf("scan_review_share", "scan_finish", "scan_continue")) whole(t)
             assertTrue("Save is the biggest", box("scan_finish").height >= box("scan_review_share").height)
             for (k in listOf("filter", "crop", "rotate", "format", "pages", "sign")) { tool(k); wait("scan149_panel"); shot("611_${k}_${e(land)}"); oneLine()
-                if (!(land && name != "tab")) assertEquals("the page keeps its size with $k", page.height, box("scan_expand_preview").height, 2f); back(); wait("scan160_area") } }
+                // 1.6.2: while signing the page is larger
+                if (k != "sign" && !(land && name != "tab")) assertEquals("the page keeps its size with $k", page.height, box("scan_expand_preview").height, 2f); back(); wait("scan160_area") } }
         turn(false); tool("filter"); tool("adjust"); wait("scan149_brightness_plus"); tap("scan149_brightness_plus"); Thread.sleep(800); assertEquals(10, ScanSession.load(ctx)[0].brightness); shot("612_light_$name"); back(); wait("scan149_panel"); back(); wait("scan160_area")
         tool("format"); tool("margin"); shot("613_margin_$name"); back(); back(); wait("scan160_area"); tool("pages"); tool("duplicate"); rule.waitUntil(15_000) { ScanSession.load(ctx).size == 4 }
         tool("remove"); wait("scan149_panel"); shot("614_remove_$name"); back(); back(); wait("scan160_area")

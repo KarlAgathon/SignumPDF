@@ -12,7 +12,7 @@ import org.junit.Test
 class Release162Test {
     @Test fun aQuickStrokeMovesASlowFingerReads() {
         assertTrue(LensMove162.slides(80f, -900f)); assertTrue(LensMove162.slides(0f, 700f))
-        assertFalse("reading along a line", LensMove162.slides(1500f, 120f)); assertFalse("slowly down", LensMove162.slides(10f, 240f)); assertFalse("diagonal", LensMove162.slides(800f, 900f))
+        assertFalse("reading along a line", LensMove162.slides(1500f, 120f)); assertFalse("slowly down", LensMove162.slides(10f, 230f)); assertFalse("diagonal", LensMove162.slides(800f, 900f))
     }
     @Test fun nearerToTheEdgeIsFaster() {
         assertEquals(0f, LensMove162.edge(0f), 0f); assertEquals(0f, LensMove162.edge(-1f), 0f); assertTrue(LensMove162.edge(.2f) < 130f); assertTrue(LensMove162.edge(1f) > 800f); assertEquals(LensMove162.edge(1f), LensMove162.edge(4f), 0f)

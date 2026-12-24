@@ -132,7 +132,7 @@ class Update162Test {
     /** a finger with the given time for its way; [rest] = how long it then stays before it is lifted */
     private fun stroke(a: Offset, b: Offset, ms: Long, rest: Long = 0, during: () -> Unit = {}) {
         val t0 = android.os.SystemClock.uptimeMillis(); fun send(what: Int, o: Offset) = android.view.MotionEvent.obtain(t0, android.os.SystemClock.uptimeMillis(), what, o.x, o.y, 0).also { it.source = android.view.InputDevice.SOURCE_TOUCHSCREEN; instr.uiAutomation.injectInputEvent(it, true); it.recycle() }
-        send(android.view.MotionEvent.ACTION_DOWN, a); val n = (ms / 12).toInt().coerceAtLeast(4); for (i in 1..n) { Thread.sleep(12); send(android.view.MotionEvent.ACTION_MOVE, a + (b - a) * (i / n.toFloat())) }
+        send(android.view.MotionEvent.ACTION_DOWN, a); val n = (if (ms < 200) ms / 25 else ms / 12).toInt().coerceAtLeast(3); for (i in 1..n) { Thread.sleep(12); send(android.view.MotionEvent.ACTION_MOVE, a + (b - a) * (i / n.toFloat())) }
         if (rest > 0) { for (k in 1..(rest / 50)) { Thread.sleep(50); send(android.view.MotionEvent.ACTION_MOVE, b + Offset(k % 2f, 0f)) }; during() }
         send(android.view.MotionEvent.ACTION_UP, b); rule.waitForIdle(); Thread.sleep(900); rule.waitForIdle()
     }

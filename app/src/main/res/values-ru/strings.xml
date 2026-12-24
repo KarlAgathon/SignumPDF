@@ -2766,6 +2766,6 @@
     <string name="w162_go_on">Продолжить</string>
     <string name="w162_scan_stays">скан остаётся открытым</string>
     <string name="w162_edit_back">назад к документу</string>
-    <string name="w162_discard">Отменить</string>
+    <string name="w162_discard">Не сохранять</string>
     <string name="w162_pages_gone">страницы удаляются</string>
 </resources>

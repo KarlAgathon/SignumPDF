@@ -951,7 +951,7 @@ class Release111Test {
         rule.onNodeWithTag("scan149_panel_back").performClick()
         // leaving asks first, nothing is lost
         rule.onNodeWithContentDescription("Back").performClick()
-        rule.onNodeWithText("Keep scanning").performClick()
+        rule.onNodeWithTag("scan_leave_stay", useUnmergedTree = true).performClick(); rule.waitForIdle()
         assertEquals(source.absolutePath, ScanSession.load(ctx).single().file)
         ui { ScanSession.clear(ctx); App.home() }
     }
