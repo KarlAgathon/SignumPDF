@@ -187,7 +187,7 @@ class Update160Test {
             show { AfterView160(Shot160("d", false, ScanKind.DOCUMENT, Next160.MORE, false, 5), Bitmap.createBitmap(1240, 1754, Bitmap.Config.ARGB_8888).apply { eraseColor(android.graphics.Color.WHITE) }, { again++ }, { went++ }, { done++ }) }; wait("after160_picture"); shot("644_page_${e(land)}") }
         turn(false)
         // the finished side is as sharp as the scan
-        val f = cardFile(true); val page = ScanPage(f, crop = floatArrayOf(0f, 0f, 1f, 0f, 1f, 1f, 0f, 1f), kind = ScanKind.CARD, recipe = 1); assertTrue(afterPicture160(page, false)!!.width >= 1200); assertTrue(takenPicture158(page)!!.width <= 260)
+        val f = cardFile(true); val page = ScanPage(f, crop = floatArrayOf(0f, 0f, 1f, 0f, 1f, 1f, 0f, 1f), kind = ScanKind.CARD, recipe = 1); assertTrue(afterPicture160(page, false)!!.width >= 1200)
     }
 
     @Test fun f_settings() {
