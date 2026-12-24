@@ -1,0 +1,1500 @@
+            ~~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values/strings.xml:493: Warning: The resource R.string.edit_sel_hint appears to be unused [UnusedResources]
+    <string name="edit_sel_hint">Only the selected text is changed; the rest of the line stays as it is. Bold, size and colour apply to the selected part.</string>
+            ~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values/strings.xml:494: Warning: The resource R.string.sel_edit_text appears to be unused [UnusedResources]
+    <string name="sel_edit_text">Edit text</string>
+            ~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values/strings.xml:495: Warning: The resource R.string.sel_copy_text appears to be unused [UnusedResources]
+    <string name="sel_copy_text">Copy text</string>
+            ~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values/strings.xml:496: Warning: The resource R.string.sel_read_aloud appears to be unused [UnusedResources]
+    <string name="sel_read_aloud">Read aloud</string>
+            ~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values/strings.xml:497: Warning: The resource R.string.sel_stop_reading appears to be unused [UnusedResources]
+    <string name="sel_stop_reading">Stop reading</string>
+            ~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values/strings.xml:499: Warning: The resource R.string.sel_edit_hint_bar appears to be unused [UnusedResources]
+    <string name="sel_edit_hint_bar">Select text (long-press) to edit, copy or mark it.</string>
+            ~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values/strings.xml:502: Warning: The resource R.string.ocr_here appears to be unused [UnusedResources]
+    <string name="ocr_here">No selectable text here (logo, picture or outlined text). Recognise this page?</string>
+            ~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values/strings.xml:511: Warning: The resource R.string.scan_start appears to be unused [UnusedResources]
+    <string name="scan_start">Scan</string>
+            ~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values/strings.xml:512: Warning: The resource R.string.scan_more appears to be unused [UnusedResources]
+    <string name="scan_more">Scan more pages</string>
+            ~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values/strings.xml:513: Warning: The resource R.string.scan_smart appears to be unused [UnusedResources]
+    <string name="scan_smart">Google scanner</string>
+            ~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values/strings.xml:514: Warning: The resource R.string.scan_smart_sub appears to be unused [UnusedResources]
+    <string name="scan_smart_sub">Use the Google Play services scanner instead of Signum\'s own camera.</string>
+            ~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values/strings.xml:515: Warning: The resource R.string.scan_smart_unavailable appears to be unused [UnusedResources]
+    <string name="scan_smart_unavailable">Smart scanner is not available on this phone – using the camera app.</string>
+            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values/strings.xml:519: Warning: The resource R.string.scan_hint2 appears to be unused [UnusedResources]
+    <string name="scan_hint2">Pages get a clean scanned look: white paper, sharp text, no shadows. ID card: front and back are placed on one A4 page at real size. Book: the two facing pages become two pages.</string>
+            ~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values/strings.xml:520: Warning: The resource R.string.f_document_bw appears to be unused [UnusedResources]
+    <string name="f_document_bw">Document (B&amp;W)</string>
+            ~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values/strings.xml:522: Warning: The resource R.string.f_scan appears to be unused [UnusedResources]
+    <string name="f_scan">Scan</string>
+            ~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values/strings.xml:523: Warning: The resource R.string.f_gray appears to be unused [UnusedResources]
+    <string name="f_gray">Gray</string>
+            ~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values/strings.xml:524: Warning: The resource R.string.f_bw appears to be unused [UnusedResources]
+    <string name="f_bw">B&amp;W</string>
+            ~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values/strings.xml:525: Warning: The resource R.string.f_original appears to be unused [UnusedResources]
+    <string name="f_original">Photo</string>
+            ~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values/strings.xml:526: Warning: The resource R.string.scan_card_both appears to be unused [UnusedResources]
+    <string name="scan_card_both">Front + back on one page</string>
+            ~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values/strings.xml:531: Warning: The resource R.string.export_failed appears to be unused [UnusedResources]
+    <string name="export_failed">Could not convert this document</string>
+            ~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values/strings.xml:546: Warning: The resource R.string.fmt_pdf appears to be unused [UnusedResources]
+    <string name="fmt_pdf">PDF (.pdf)</string>
+            ~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values/strings.xml:547: Warning: The resource R.string.fmt_docx appears to be unused [UnusedResources]
+    <string name="fmt_docx">Word (.docx)</string>
+            ~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values/strings.xml:548: Warning: The resource R.string.fmt_xlsx appears to be unused [UnusedResources]
+    <string name="fmt_xlsx">Excel (.xlsx)</string>
+            ~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values/strings.xml:549: Warning: The resource R.string.fmt_txt appears to be unused [UnusedResources]
+    <string name="fmt_txt">Text (.txt)</string>
+            ~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values/strings.xml:550: Warning: The resource R.string.fmt_jpg appears to be unused [UnusedResources]
+    <string name="fmt_jpg">Image JPG – page in view</string>
+            ~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values/strings.xml:551: Warning: The resource R.string.fmt_png appears to be unused [UnusedResources]
+    <string name="fmt_png">Image PNG – page in view</string>
+            ~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values/strings.xml:552: Warning: The resource R.string.fmt_zip_jpg appears to be unused [UnusedResources]
+    <string name="fmt_zip_jpg">All pages as JPG (.zip)</string>
+            ~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values/strings.xml:553: Warning: The resource R.string.fmt_zip_png appears to be unused [UnusedResources]
+    <string name="fmt_zip_png">All pages as PNG (.zip)</string>
+            ~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values/strings.xml:554: Warning: The resource R.string.fmt_hint appears to be unused [UnusedResources]
+    <string name="fmt_hint">Everything you placed (signatures, text, drawings) is included. You choose the folder and name; Google Drive, Dropbox or OneDrive appear there when their app is installed.</string>
+            ~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values/strings.xml:585: Warning: The resource R.string.cam_auto_on appears to be unused [UnusedResources]
+    <string name="cam_auto_on">Auto</string>
+            ~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values/strings.xml:586: Warning: The resource R.string.cam_auto_off appears to be unused [UnusedResources]
+    <string name="cam_auto_off">Manual</string>
+            ~~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values/strings.xml:587: Warning: The resource R.string.cam_flash appears to be unused [UnusedResources]
+    <string name="cam_flash">Flash</string>
+            ~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values/strings.xml:591: Warning: The resource R.string.f_whiteboard appears to be unused [UnusedResources]
+    <string name="f_whiteboard">Board</string>
+            ~~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values/strings.xml:592: Warning: The resource R.string.card_contact appears to be unused [UnusedResources]
+    <string name="card_contact">Business card</string>
+            ~~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values/strings.xml:593: Warning: The resource R.string.card_save_contact appears to be unused [UnusedResources]
+    <string name="card_save_contact">Save as contact</string>
+            ~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values/strings.xml:594: Warning: The resource R.string.no_contacts_app appears to be unused [UnusedResources]
+    <string name="no_contacts_app">No contacts app found</string>
+            ~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values/strings.xml:597: Warning: The resource R.string.card_phone appears to be unused [UnusedResources]
+    <string name="card_phone">Phone</string>
+            ~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values/strings.xml:599: Warning: The resource R.string.card_web appears to be unused [UnusedResources]
+    <string name="card_web">Website</string>
+            ~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values/strings.xml:600: Warning: The resource R.string.card_address appears to be unused [UnusedResources]
+    <string name="card_address">Address</string>
+            ~~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values/strings.xml:601: Warning: The resource R.string.files_device appears to be unused [UnusedResources]
+    <string name="files_device">On this device</string>
+            ~~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values/strings.xml:605: Warning: The resource R.string.files_need_access appears to be unused [UnusedResources]
+    <string name="files_need_access">Allow access to all files so Signum can list your PDFs here.</string>
+            ~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values/strings.xml:606: Warning: The resource R.string.files_select_hint appears to be unused [UnusedResources]
+    <string name="files_select_hint">Long-press files to select several</string>
+            ~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values/strings.xml:607: Warning: The resource R.string.files_select appears to be unused [UnusedResources]
+    <string name="files_select">Select</string>
+            ~~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values/strings.xml:610: Warning: The resource R.string.sort_date appears to be unused [UnusedResources]
+    <string name="sort_date">Date</string>
+            ~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values/strings.xml:611: Warning: The resource R.string.sort_name appears to be unused [UnusedResources]
+    <string name="sort_name">Name</string>
+            ~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values/strings.xml:613: Warning: The resource R.string.files_all_folders appears to be unused [UnusedResources]
+    <string name="files_all_folders">All</string>
+            ~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values/strings.xml:614: Warning: The resource R.string.batch appears to be unused [UnusedResources]
+    <string name="batch">Batch</string>
+            ~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values/strings.xml:619: Warning: The resource R.string.files_delete_confirm appears to be unused [UnusedResources]
+    <string name="files_delete_confirm">Delete %1$d file(s) from the phone? This cannot be undone.</string>
+            ~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values/strings.xml:627: Warning: The resource R.string.cat_all appears to be unused [UnusedResources]
+    <string name="cat_all">All</string>
+            ~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values/strings.xml:648: Warning: The resource R.string.profile_hint appears to be unused [UnusedResources]
+    <string name="profile_hint">Your name and email are used as author of notes and in certificates. Everything stays on this device.</string>
+            ~~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values/strings.xml:650: Warning: The resource R.string.backup_hint appears to be unused [UnusedResources]
+    <string name="backup_hint">Creates one encrypted file with settings, toolbar, signatures, stamps, my data and certificates. Without the password nobody can open it. Not included: app lock / PIN and AI API keys (they stay on this phone).</string>
+            ~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values/strings.xml:668: Warning: The resource R.string.md_birth appears to be unused [UnusedResources]
+    <string name="md_birth">Date of birth</string>
+            ~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values/strings.xml:669: Warning: The resource R.string.md_car appears to be unused [UnusedResources]
+    <string name="md_car">License plate</string>
+            ~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values/strings.xml:670: Warning: The resource R.string.md_city appears to be unused [UnusedResources]
+    <string name="md_city">ZIP and city</string>
+            ~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values/strings.xml:671: Warning: The resource R.string.md_email appears to be unused [UnusedResources]
+    <string name="md_email">Email</string>
+            ~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values/strings.xml:672: Warning: The resource R.string.md_name appears to be unused [UnusedResources]
+    <string name="md_name">Full name</string>
+            ~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values/strings.xml:673: Warning: The resource R.string.md_phone appears to be unused [UnusedResources]
+    <string name="md_phone">Phone</string>
+            ~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values/strings.xml:674: Warning: The resource R.string.md_staff_no appears to be unused [UnusedResources]
+    <string name="md_staff_no">Staff number</string>
+            ~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values/strings.xml:675: Warning: The resource R.string.md_street appears to be unused [UnusedResources]
+    <string name="md_street">Street and number</string>
+            ~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values/strings.xml:676: Warning: The resource R.string.md_hint appears to be unused [UnusedResources]
+    <string name="md_hint">Stored encrypted on this device. Use it to fill forms quickly.</string>
+            ~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values/strings.xml:684: Warning: The resource R.string.ai_check_device appears to be unused [UnusedResources]
+    <string name="ai_check_device">Check this phone</string>
+            ~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values/strings.xml:685: Warning: The resource R.string.ai_check_key appears to be unused [UnusedResources]
+    <string name="ai_check_key">Check key</string>
+            ~~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values/strings.xml:686: Warning: The resource R.string.ai_checking appears to be unused [UnusedResources]
+    <string name="ai_checking">Checking key…</string>
+            ~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values/strings.xml:690: Warning: The resource R.string.ai_key appears to be unused [UnusedResources]
+    <string name="ai_key">API key</string>
+            ~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values/strings.xml:691: Warning: The resource R.string.ai_key_bad appears to be unused [UnusedResources]
+    <string name="ai_key_bad">The key was not accepted: %1$s</string>
+            ~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values/strings.xml:692: Warning: The resource R.string.ai_key_hint appears to be unused [UnusedResources]
+    <string name="ai_key_hint">The key is stored encrypted on this phone only and is never part of a backup. Costs are billed by the provider to your account.</string>
+            ~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values/strings.xml:693: Warning: The resource R.string.ai_key_ok appears to be unused [UnusedResources]
+    <string name="ai_key_ok">Key works</string>
+            ~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values/strings.xml:694: Warning: The resource R.string.ai_key_saved appears to be unused [UnusedResources]
+    <string name="ai_key_saved">Key saved (encrypted)</string>
+            ~~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values/strings.xml:696: Warning: The resource R.string.ai_mode_a_sub appears to be unused [UnusedResources]
+    <string name="ai_mode_a_sub">Picks the most important sentences from the document. Any language, no internet, nothing leaves the phone.</string>
+            ~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values/strings.xml:698: Warning: The resource R.string.ai_mode_b_sub appears to be unused [UnusedResources]
+    <string name="ai_mode_b_sub">Real AI summary on the phone itself. Only on supported phones (e.g. Pixel 9 and newer, some Samsung Galaxy S24/S25) and only for English text.</string>
+            ~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values/strings.xml:700: Warning: The resource R.string.ai_mode_c_sub appears to be unused [UnusedResources]
+    <string name="ai_mode_c_sub">Gemini, Claude or OpenAI with your own API key. Best quality, every language. You confirm each time before the text is sent.</string>
+            ~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values/strings.xml:701: Warning: The resource R.string.ai_nano_download appears to be unused [UnusedResources]
+    <string name="ai_nano_download">Supported – the model is downloaded by the system on first use</string>
+            ~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values/strings.xml:704: Warning: The resource R.string.ai_nano_unsupported appears to be unused [UnusedResources]
+    <string name="ai_nano_unsupported">This phone does not support Gemini Nano – use A or C</string>
+            ~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values/strings.xml:712: Warning: The resource R.string.batch_action appears to be unused [UnusedResources]
+    <string name="batch_action">Action</string>
+            ~~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values/strings.xml:714: Warning: The resource R.string.batch_hint appears to be unused [UnusedResources]
+    <string name="batch_hint">Every file is processed separately: if one fails, the others still finish. Results are saved as new files in the folder you choose; originals stay unchanged.</string>
+            ~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values/strings.xml:715: Warning: The resource R.string.batch_result appears to be unused [UnusedResources]
+    <string name="batch_result">Done: %1$d of %2$d</string>
+            ~~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values/strings.xml:717: Warning: The resource R.string.batch_start appears to be unused [UnusedResources]
+    <string name="batch_start">Start (%1$d files) and choose folder</string>
+            ~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values/strings.xml:728: Warning: The resource R.string.compare_page_diff appears to be unused [UnusedResources]
+    <string name="compare_page_diff">Differences marked red on the right</string>
+            ~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values/strings.xml:729: Warning: The resource R.string.compare_page_same appears to be unused [UnusedResources]
+    <string name="compare_page_same">This page looks the same</string>
+            ~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values/strings.xml:730: Warning: The resource R.string.compare_visual appears to be unused [UnusedResources]
+    <string name="compare_visual">Visual comparison</string>
+            ~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values/strings.xml:736: Warning: The resource R.string.fmt_docx_exact appears to be unused [UnusedResources]
+    <string name="fmt_docx_exact">Word (.docx) – exact look (pages as pictures)</string>
+            ~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values/strings.xml:737: Warning: The resource R.string.fmt_pptx appears to be unused [UnusedResources]
+    <string name="fmt_pptx">PowerPoint (.pptx) – editable text</string>
+            ~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values/strings.xml:738: Warning: The resource R.string.fmt_pptx_exact appears to be unused [UnusedResources]
+    <string name="fmt_pptx_exact">PowerPoint (.pptx) – exact look</string>
+            ~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values/strings.xml:747: Warning: The resource R.string.my_data appears to be unused [UnusedResources]
+    <string name="my_data">My data</string>
+            ~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values/strings.xml:756: Warning: The resource R.string.pn_position appears to be unused [UnusedResources]
+    <string name="pn_position">Position</string>
+            ~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values/strings.xml:790: Warning: The resource R.string.translate_hint appears to be unused [UnusedResources]
+    <string name="translate_hint">Runs on the phone. Each language pack is downloaded once (about 30 MB), then works offline. Bosnian uses the Croatian model.</string>
+            ~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values/strings.xml:814: Warning: The resource R.string.app_lock_title appears to be unused [UnusedResources]
+    <string name="app_lock_title">App lock</string>
+            ~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values/strings.xml:815: Warning: The resource R.string.lock_status_off appears to be unused [UnusedResources]
+    <string name="lock_status_off">off</string>
+            ~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values/strings.xml:816: Warning: The resource R.string.lock_status_bio appears to be unused [UnusedResources]
+    <string name="lock_status_bio">fingerprint / face</string>
+            ~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values/strings.xml:817: Warning: The resource R.string.lock_status_pin appears to be unused [UnusedResources]
+    <string name="lock_status_pin">PIN</string>
+            ~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values/strings.xml:818: Warning: The resource R.string.lock_status_bio_pin appears to be unused [UnusedResources]
+    <string name="lock_status_bio_pin">fingerprint / face and PIN</string>
+            ~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values/strings.xml:820: Warning: The resource R.string.lock_change appears to be unused [UnusedResources]
+    <string name="lock_change">Change</string>
+            ~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values/strings.xml:854: Warning: The resource R.string.profile_create appears to be unused [UnusedResources]
+    <string name="profile_create">Create profile</string>
+            ~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values/strings.xml:864: Warning: The resource R.string.profile_local_badge appears to be unused [UnusedResources]
+    <string name="profile_local_badge">Local profile · only on this phone</string>
+            ~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values/strings.xml:871: Warning: The resource R.string.backup_manual_cloud appears to be unused [UnusedResources]
+    <string name="backup_manual_cloud">To keep the backup in the cloud, choose your cloud (e.g. Google Drive) as the place to save in the file dialog. Signum itself does not log in anywhere.</string>
+            ~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values/strings.xml:874: Warning: The resource R.string.scan_add_pages appears to be unused [UnusedResources]
+    <string name="scan_add_pages">Add pages</string>
+            ~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values/strings.xml:876: Warning: The resource R.string.scan_finish appears to be unused [UnusedResources]
+    <string name="scan_finish">Finish scanning</string>
+            ~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values/strings.xml:877: Warning: The resource R.string.scan_front_only appears to be unused [UnusedResources]
+    <string name="scan_front_only">Front side only</string>
+            ~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values/strings.xml:878: Warning: The resource R.string.scan_discard appears to be unused [UnusedResources]
+    <string name="scan_discard">Discard scan</string>
+            ~~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values/strings.xml:880: Warning: The resource R.string.scan_keep_scanning appears to be unused [UnusedResources]
+    <string name="scan_keep_scanning">Keep the pages</string>
+            ~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values/strings.xml:881: Warning: The resource R.string.scan_leave_title appears to be unused [UnusedResources]
+    <string name="scan_leave_title">Leave the scan?</string>
+            ~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values/strings.xml:882: Warning: The resource R.string.scan_leave_text appears to be unused [UnusedResources]
+    <string name="scan_leave_text">The scan is not saved yet. Do you want to save it?</string>
+            ~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values/strings.xml:883: Warning: The resource R.string.scan_no_edges_adjust appears to be unused [UnusedResources]
+    <string name="scan_no_edges_adjust">Page edges not found – adjust the corners with Crop</string>
+            ~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values/strings.xml:884: Warning: The resource R.string.scan_page_n_cam appears to be unused [UnusedResources]
+    <string name="scan_page_n_cam">Page %1$d</string>
+            ~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values/strings.xml:885: Warning: The resource R.string.scan_page_preview appears to be unused [UnusedResources]
+    <string name="scan_page_preview">Page %1$d – preview</string>
+            ~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values/strings.xml:886: Warning: The resource R.string.scan_preview_back_hint appears to be unused [UnusedResources]
+    <string name="scan_preview_back_hint">Choose Retake, Continue scanning or Finish scanning</string>
+            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values/strings.xml:887: Warning: The resource R.string.scan_quality_high appears to be unused [UnusedResources]
+    <string name="scan_quality_high">Quality: high</string>
+            ~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values/strings.xml:888: Warning: The resource R.string.scan_quality_std appears to be unused [UnusedResources]
+    <string name="scan_quality_std">Quality: standard</string>
+            ~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values/strings.xml:890: Warning: The resource R.string.scan_resume appears to be unused [UnusedResources]
+    <string name="scan_resume">Continue</string>
+            ~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values/strings.xml:891: Warning: The resource R.string.scan_resume_text appears to be unused [UnusedResources]
+    <string name="scan_resume_text">A scan with %1$d pages was not finished. Continue with these pages?</string>
+            ~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values/strings.xml:892: Warning: The resource R.string.scan_resume_title appears to be unused [UnusedResources]
+    <string name="scan_resume_title">Unfinished scan</string>
+            ~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values/strings.xml:894: Warning: The resource R.string.scan_review_title appears to be unused [UnusedResources]
+    <string name="scan_review_title">Review – %1$d pages</string>
+            ~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values/strings.xml:896: Warning: The resource R.string.scanner_choose appears to be unused [UnusedResources]
+    <string name="scanner_choose">Which scanner do you want to use?</string>
+            ~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values/strings.xml:897: Warning: The resource R.string.scanner_signum appears to be unused [UnusedResources]
+    <string name="scanner_signum">Signum Scanner</string>
+            ~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values/strings.xml:898: Warning: The resource R.string.scanner_signum_sub appears to be unused [UnusedResources]
+    <string name="scanner_signum_sub">Internal camera · every page in full screen before it is added · works offline</string>
+            ~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values/strings.xml:900: Warning: The resource R.string.scanner_google_sub appears to be unused [UnusedResources]
+    <string name="scanner_google_sub">Google ML Kit Document Scanner · Google shows its own preview, the pages then come into Signum\'s review</string>
+            ~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values/strings.xml:901: Warning: The resource R.string.scanner_google_missing appears to be unused [UnusedResources]
+    <string name="scanner_google_missing">Google Scanner is not available on this phone (Google Play services missing or not up to date). Use the Signum Scanner.</string>
+            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values/strings.xml:902: Warning: The resource R.string.scanner_google_failed appears to be unused [UnusedResources]
+    <string name="scanner_google_failed">Google Scanner could not be started. On first use Google may need to download the scanner module (internet). You can continue with the Signum Scanner.</string>
+            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values/strings.xml:903: Warning: The resource R.string.scanner_choice_hint appears to be unused [UnusedResources]
+    <string name="scanner_choice_hint">You choose once per scan; in the review you can add pages with the other scanner. Scans are never uploaded by Signum.</string>
+            ~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values/strings.xml:904: Warning: The resource R.string.scanner_use_signum appears to be unused [UnusedResources]
+    <string name="scanner_use_signum">Use Signum Scanner</string>
+            ~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values/strings.xml:910: Warning: The resource R.string.page_of_current appears to be unused [UnusedResources]
+    <string name="page_of_current">%1$d / %2$d</string>
+            ~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values/strings.xml:923: Warning: The resource R.string.scan_multiple appears to be unused [UnusedResources]
+    <string name="scan_multiple">Multiple scan</string>
+            ~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values/strings.xml:927: Warning: The resource R.string.dashed_underline appears to be unused [UnusedResources]
+    <string name="dashed_underline">Dashed underline</string>
+            ~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values/strings.xml:944: Warning: The resource R.string.scan_cut_in_half appears to be unused [UnusedResources]
+    <string name="scan_cut_in_half">Split this page into two equal parts?</string>
+            ~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values/strings.xml:947: Warning: The resource R.string.scan_edit_page appears to be unused [UnusedResources]
+    <string name="scan_edit_page">Edit page</string>
+            ~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values/strings.xml:954: Warning: The resource R.string.scan_save_to appears to be unused [UnusedResources]
+    <string name="scan_save_to">Save to</string>
+            ~~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values/strings.xml:956: Warning: The resource R.string.home_view_all appears to be unused [UnusedResources]
+    <string name="home_view_all">View all</string>
+            ~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values/strings.xml:957: Warning: The resource R.string.home_open_pdf appears to be unused [UnusedResources]
+    <string name="home_open_pdf">Open PDF</string>
+            ~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values/strings.xml:958: Warning: The resource R.string.home_edit_pdf appears to be unused [UnusedResources]
+    <string name="home_edit_pdf">Edit PDF</string>
+            ~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values/strings.xml:959: Warning: The resource R.string.home_sign_pdf appears to be unused [UnusedResources]
+    <string name="home_sign_pdf">Sign PDF</string>
+            ~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values/strings.xml:960: Warning: The resource R.string.home_print_pdf appears to be unused [UnusedResources]
+    <string name="home_print_pdf">Print PDF</string>
+            ~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values/strings.xml:961: Warning: The resource R.string.quick_actions appears to be unused [UnusedResources]
+    <string name="quick_actions">Quick actions</string>
+            ~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values/strings.xml:962: Warning: The resource R.string.quick_new_pdf appears to be unused [UnusedResources]
+    <string name="quick_new_pdf">New PDF</string>
+            ~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values/strings.xml:964: Warning: The resource R.string.quick_merge appears to be unused [UnusedResources]
+    <string name="quick_merge">Merge PDFs</string>
+            ~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values/strings.xml:965: Warning: The resource R.string.quick_convert appears to be unused [UnusedResources]
+    <string name="quick_convert">Convert File</string>
+            ~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values/strings.xml:967: Warning: The resource R.string.cat_create_scan appears to be unused [UnusedResources]
+    <string name="cat_create_scan">Create &amp; Scan</string>
+            ~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values/strings.xml:971: Warning: The resource R.string.document_tools_header appears to be unused [UnusedResources]
+    <string name="document_tools_header">Document tools</string>
+            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values/strings.xml:975: Warning: The resource R.string.scan_cancel_keep appears to be unused [UnusedResources]
+    <string name="scan_cancel_keep">Keep scanning</string>
+            ~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values/strings.xml:990: Warning: The resource R.string.diag_on appears to be unused [UnusedResources]
+    <string name="diag_on">Recording enabled</string>
+            ~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values/strings.xml:991: Warning: The resource R.string.diag_off appears to be unused [UnusedResources]
+    <string name="diag_off">Recording disabled</string>
+            ~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values/strings.xml:993: Warning: The resource R.string.diag_status appears to be unused [UnusedResources]
+    <string name="diag_status">Sessions: %1$d · Approx. size: %2$s · Last recorded: %3$s</string>
+            ~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values/strings.xml:997: Warning: The resource R.string.diag_full appears to be unused [UnusedResources]
+    <string name="diag_full">Create full diagnostic report</string>
+            ~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values/strings.xml:1002: Warning: The resource R.string.diag_preview appears to be unused [UnusedResources]
+    <string name="diag_preview">Report preview</string>
+            ~~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values/strings.xml:1003: Warning: The resource R.string.diag_export_notice appears to be unused [UnusedResources]
+    <string name="diag_export_notice">The English TXT report includes technical device and app details. Review it before sharing. Recipients can read whatever you share.</string>
+            ~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values/strings.xml:1014: Warning: The resource R.string.viewer_more_options appears to be unused [UnusedResources]
+    <string name="viewer_more_options">More document options</string>
+            ~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values/strings.xml:1017: Warning: The resource R.string.viewer_exit_full_screen appears to be unused [UnusedResources]
+    <string name="viewer_exit_full_screen">Exit full screen</string>
+            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values/strings.xml:1034: Warning: The resource R.string.crop_free appears to be unused [UnusedResources]
+    <string name="crop_free">Free crop</string>
+            ~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values/strings.xml:1035: Warning: The resource R.string.scanner_choice appears to be unused [UnusedResources]
+    <string name="scanner_choice">Choose scanner</string>
+            ~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values/strings.xml:1037: Warning: The resource R.string.scanner_internal_sub appears to be unused [UnusedResources]
+    <string name="scanner_internal_sub">Advanced controls. Scans several pages automatically. Works offline.</string>
+            ~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values/strings.xml:1038: Warning: The resource R.string.scanner_google_subtitle appears to be unused [UnusedResources]
+    <string name="scanner_google_subtitle">Quick and simple scanning for everyday documents.</string>
+            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values/strings.xml:1040: Warning: The resource R.string.scan_turn_page appears to be unused [UnusedResources]
+    <string name="scan_turn_page">Page captured. Turn the page.</string>
+            ~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values/strings.xml:1078: Warning: The resource R.string.scan_session_mode appears to be unused [UnusedResources]
+    <string name="scan_session_mode">Scan mode</string>
+            ~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values/strings.xml:1079: Warning: The resource R.string.scan_single_mode appears to be unused [UnusedResources]
+    <string name="scan_single_mode">Single Scan</string>
+            ~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values/strings.xml:1080: Warning: The resource R.string.scan_single_mode_sub appears to be unused [UnusedResources]
+    <string name="scan_single_mode_sub">Capture one page and open the preview.</string>
+            ~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values/strings.xml:1081: Warning: The resource R.string.scan_continuous_mode appears to be unused [UnusedResources]
+    <string name="scan_continuous_mode">Continuous Scan</string>
+            ~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values/strings.xml:1082: Warning: The resource R.string.scan_continuous_mode_sub appears to be unused [UnusedResources]
+    <string name="scan_continuous_mode_sub">Capture multiple pages; tap Done to review.</string>
+            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values/strings.xml:1085: Warning: The resource R.string.scan_cat_edit appears to be unused [UnusedResources]
+    <string name="scan_cat_edit">Edit</string>
+            ~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values/strings.xml:1086: Warning: The resource R.string.scan_cat_enhance appears to be unused [UnusedResources]
+    <string name="scan_cat_enhance">Enhance</string>
+            ~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values/strings.xml:1090: Warning: The resource R.string.scanner_choice_sub appears to be unused [UnusedResources]
+    <string name="scanner_choice_sub">Select a scanner for your document</string>
+            ~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values/strings.xml:1091: Warning: The resource R.string.scanner_beta appears to be unused [UnusedResources]
+    <string name="scanner_beta">Beta</string>
+            ~~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values/strings.xml:1158: Warning: The resource R.string.default_pdf_help appears to be unused [UnusedResources]
+    <string name="default_pdf_help">To open PDFs from other apps directly in SIGNUM, choose it in Android\'s settings. Android asks you to confirm; SIGNUM never changes this by itself. If no PDF entry is listed there, open any PDF from a file manager, pick SIGNUM and tap Always.</string>
+            ~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values/strings.xml:1159: Warning: The resource R.string.default_pdf_open appears to be unused [UnusedResources]
+    <string name="default_pdf_open">Open Android settings</string>
+            ~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values/strings.xml:1171: Warning: The resource R.string.sym_props appears to be unused [UnusedResources]
+    <string name="sym_props">Symbol properties</string>
+            ~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values/strings.xml:1192: Warning: The resource R.string.info_unknown appears to be unused [UnusedResources]
+    <string name="info_unknown">Unknown</string>
+            ~~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values/strings.xml:1201: Warning: The resource R.string.info_version appears to be unused [UnusedResources]
+    <string name="info_version">PDF version</string>
+            ~~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values/strings.xml:1202: Warning: The resource R.string.info_page_size appears to be unused [UnusedResources]
+    <string name="info_page_size">Page size</string>
+            ~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values/strings.xml:1274: Warning: The resource R.string.default_pdf_sub appears to be unused [UnusedResources]
+    <string name="default_pdf_sub">Open PDFs from other apps in SIGNUM</string>
+            ~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values/strings.xml:1276: Warning: The resource R.string.updates_sub appears to be unused [UnusedResources]
+    <string name="updates_sub">Smart Update and version</string>
+            ~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values/strings.xml:1284: Warning: The resource R.string.default_pdf_try appears to be unused [UnusedResources]
+    <string name="default_pdf_try">Open a test PDF (choose SIGNUM, then “Always”)</string>
+            ~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values/strings.xml:1289: Warning: The resource R.string.later appears to be unused [UnusedResources]
+    <string name="later">Later</string>
+            ~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values/strings.xml:1300: Warning: The resource R.string.update_failed appears to be unused [UnusedResources]
+    <string name="update_failed">Update not possible: %1$s</string>
+            ~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values/strings.xml:1310: Warning: The resource R.string.update_offer_title appears to be unused [UnusedResources]
+    <string name="update_offer_title">Update available</string>
+            ~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values/strings.xml:1311: Warning: The resource R.string.update_offer_hint appears to be unused [UnusedResources]
+    <string name="update_offer_hint">Later keeps the current version. You can update any time in Settings → Updates.</string>
+            ~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values/strings.xml:1325: Warning: The resource R.string.info_copy_location appears to be unused [UnusedResources]
+    <string name="info_copy_location">Copy location</string>
+            ~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values/strings.xml:1326: Warning: The resource R.string.info_location_fallback appears to be unused [UnusedResources]
+    <string name="info_location_fallback">This app does not reveal a folder path. The location shown is what Android provides.</string>
+            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values/strings.xml:1327: Warning: The resource R.string.select_object appears to be unused [UnusedResources]
+    <string name="select_object">Select object</string>
+            ~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values/strings.xml:1328: Warning: The resource R.string.sig_create_title appears to be unused [UnusedResources]
+    <string name="sig_create_title">Create a signature</string>
+            ~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values/strings.xml:1390: Warning: The resource R.string.scan_look_document appears to be unused [UnusedResources]
+    <string name="scan_look_document">Document colour</string>
+            ~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values/strings.xml:1411: Warning: The resource R.string.scan_paper_id_card appears to be unused [UnusedResources]
+    <string name="scan_paper_id_card">ID card (85.6 × 54 mm)</string>
+            ~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values/strings.xml:1412: Warning: The resource R.string.scan_paper_passport appears to be unused [UnusedResources]
+    <string name="scan_paper_passport">Passport (125 × 88 mm)</string>
+            ~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values/strings.xml:1413: Warning: The resource R.string.scan_layout_real appears to be unused [UnusedResources]
+    <string name="scan_layout_real">Real size of the document</string>
+            ~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values/strings.xml:1414: Warning: The resource R.string.scan_real_fit appears to be unused [UnusedResources]
+    <string name="scan_real_fit">Fit to page</string>
+            ~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values/strings.xml:1422: Warning: The resource R.string.cat_convert_read appears to be unused [UnusedResources]
+    <string name="cat_convert_read">Convert and read</string>
+            ~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values/strings.xml:1444: Warning: The resource R.string.scan_continue_short appears to be unused [UnusedResources]
+    <string name="scan_continue_short">Continue</string>
+            ~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values/strings.xml:1445: Warning: The resource R.string.scan_done_save_title appears to be unused [UnusedResources]
+    <string name="scan_done_save_title">Save the scan?</string>
+            ~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values/strings.xml:1446: Warning: The resource R.string.scan_done_save_body appears to be unused [UnusedResources]
+    <string name="scan_done_save_body">This scan is not saved yet. Pages: %1$d</string>
+            ~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values/strings.xml:1447: Warning: The resource R.string.scan_done_without_saving appears to be unused [UnusedResources]
+    <string name="scan_done_without_saving">Don\'t save</string>
+            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values/strings.xml:1448: Warning: The resource R.string.scan_export_pdf appears to be unused [UnusedResources]
+    <string name="scan_export_pdf">PDF</string>
+            ~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values/strings.xml:1449: Warning: The resource R.string.cam_captured_n appears to be unused [UnusedResources]
+    <string name="cam_captured_n">Captured ✓  Pages: %1$d</string>
+            ~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values/strings.xml:1450: Warning: The resource R.string.cam_torch_on appears to be unused [UnusedResources]
+    <string name="cam_torch_on">Turn on the light</string>
+            ~~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values/strings.xml:1451: Warning: The resource R.string.cam_hold appears to be unused [UnusedResources]
+    <string name="cam_hold">Page found – capturing</string>
+            ~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values/strings.xml:1455: Warning: The resource R.string.scan_group_pages appears to be unused [UnusedResources]
+    <string name="scan_group_pages">Pages</string>
+            ~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values/strings.xml:1456: Warning: The resource R.string.scan_group_documents appears to be unused [UnusedResources]
+    <string name="scan_group_documents">Documents</string>
+            ~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values/strings.xml:1458: Warning: The resource R.string.scan_session_format_hint appears to be unused [UnusedResources]
+    <string name="scan_session_format_hint">Applies to every page of this scan</string>
+            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values/strings.xml:1461: Warning: The resource R.string.scan_sig_found appears to be unused [UnusedResources]
+    <string name="scan_sig_found">A signature was found. Save it to your signatures?</string>
+            ~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values/strings.xml:1465: Warning: The resource R.string.reader_settings appears to be unused [UnusedResources]
+    <string name="reader_settings">Reading settings</string>
+            ~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values/strings.xml:1489: Warning: The resource R.string.bar_sign appears to be unused [UnusedResources]
+    <string name="bar_sign">Sign</string>
+            ~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values/strings.xml:1490: Warning: The resource R.string.scan_filter_hint appears to be unused [UnusedResources]
+    <string name="scan_filter_hint">Not happy with the scan? Try the filters.</string>
+            ~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values/strings.xml:1493: Warning: The resource R.string.scan_shake_sub appears to be unused [UnusedResources]
+    <string name="scan_shake_sub">On: captures even if your hand shakes a little. Off: waits for a very steady hand.</string>
+            ~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values/strings.xml:1501: Warning: The resource R.string.scan_book_forget appears to be unused [UnusedResources]
+    <string name="scan_book_forget">Ask again for open books</string>
+            ~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values/strings.xml:1502: Warning: The resource R.string.default_pdf_help_short appears to be unused [UnusedResources]
+    <string name="default_pdf_help_short">Tap below, choose SIGNUM and then “Always”.</string>
+            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values/strings.xml:1503: Warning: The resource R.string.default_pdf_set appears to be unused [UnusedResources]
+    <string name="default_pdf_set">Set SIGNUM as default</string>
+            ~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values/strings.xml:1513: Warning: The resource R.string.scan_sig_found_many appears to be unused [UnusedResources]
+    <string name="scan_sig_found_many">%1$d signatures found. Save one to your signatures?</string>
+            ~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values/strings.xml:1524: Warning: The resource R.string.scan_crop_title appears to be unused [UnusedResources]
+    <string name="scan_crop_title">Drag the four corners to the edges of the document</string>
+            ~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values/strings.xml:1525: Warning: The resource R.string.scan_paper_fit appears to be unused [UnusedResources]
+    <string name="scan_paper_fit">Automatic</string>
+            ~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values/strings.xml:1527: Warning: The resource R.string.update_current_version appears to be unused [UnusedResources]
+    <string name="update_current_version">Current version: %1$s</string>
+            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values/strings.xml:1528: Warning: The resource R.string.update_download_install appears to be unused [UnusedResources]
+    <string name="update_download_install">Download and install</string>
+            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values/strings.xml:1529: Warning: The resource R.string.update_data_kept appears to be unused [UnusedResources]
+    <string name="update_data_kept">Your documents, signatures and settings stay.</string>
+            ~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values/strings.xml:1534: Warning: The resource R.string.scanner_selection appears to be unused [UnusedResources]
+    <string name="scanner_selection">Scanner selection</string>
+            ~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values/strings.xml:1535: Warning: The resource R.string.scanner_smart appears to be unused [UnusedResources]
+    <string name="scanner_smart">Smart</string>
+            ~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values/strings.xml:1536: Warning: The resource R.string.scanner_always_ask appears to be unused [UnusedResources]
+    <string name="scanner_always_ask">Always ask</string>
+            ~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values/strings.xml:1537: Warning: The resource R.string.scanner_remember appears to be unused [UnusedResources]
+    <string name="scanner_remember">Remember scanner</string>
+            ~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values/strings.xml:1538: Warning: The resource R.string.scan_document_ready appears to be unused [UnusedResources]
+    <string name="scan_document_ready">Document ready</string>
+            ~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values/strings.xml:1539: Warning: The resource R.string.scan_document_ready_count appears to be unused [UnusedResources]
+    <string name="scan_document_ready_count">%1$d pages · PDF</string>
+            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values/strings.xml:1540: Warning: The resource R.string.scan_share_to appears to be unused [UnusedResources]
+    <string name="scan_share_to">Share to</string>
+            ~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values/strings.xml:1541: Warning: The resource R.string.scan_share_without_saving appears to be unused [UnusedResources]
+    <string name="scan_share_without_saving">Share without saving a copy</string>
+            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values/strings.xml:1542: Warning: The resource R.string.scan_back_to_editing appears to be unused [UnusedResources]
+    <string name="scan_back_to_editing">Back to editing</string>
+            ~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values/strings.xml:1548: Warning: The resource R.string.cam_flash_auto appears to be unused [UnusedResources]
+    <string name="cam_flash_auto">Automatic flash</string>
+            ~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values/strings.xml:1549: Warning: The resource R.string.cam_flash_off appears to be unused [UnusedResources]
+    <string name="cam_flash_off">Flash off</string>
+            ~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values/strings.xml:1551: Warning: The resource R.string.update_no_notes appears to be unused [UnusedResources]
+    <string name="update_no_notes">No release notes were provided.</string>
+            ~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values/strings.xml:1559: Warning: The resource R.string.reader_scale appears to be unused [UnusedResources]
+    <string name="reader_scale">Page scale</string>
+            ~~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values/strings.xml:1562: Warning: The resource R.string.reader_navigation appears to be unused [UnusedResources]
+    <string name="reader_navigation">Page navigation</string>
+            ~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values/strings.xml:1563: Warning: The resource R.string.reader_pager_fits appears to be unused [UnusedResources]
+    <string name="reader_pager_fits">Swipe and book layouts fit the whole page. Your scale applies in Scroll.</string>
+            ~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values/strings.xml:1566: Warning: The resource R.string.privacy_connections appears to be unused [UnusedResources]
+    <string name="privacy_connections">SIGNUM checks for updates online when enabled. Language downloads and optional cloud AI use the internet. Scanning, recognition and diagnostics run locally. Diagnostics are shared only when you choose.</string>
+            ~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values/strings.xml:1569: Warning: The resource R.string.backup_excludes_files appears to be unused [UnusedResources]
+    <string name="backup_excludes_files">PDFs, other files and unsaved drafts are excluded.</string>
+            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values/strings.xml:1575: Warning: The resource R.string.palette_collapse appears to be unused [UnusedResources]
+    <string name="palette_collapse">Minimize menu</string>
+            ~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values/strings.xml:1588: Warning: The resource R.string.scan_save_as appears to be unused [UnusedResources]
+    <string name="scan_save_as">Save as</string>
+            ~~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values/strings.xml:1592: Warning: The resource R.string.scan_save_pw appears to be unused [UnusedResources]
+    <string name="scan_save_pw">Protect with password</string>
+            ~~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values/strings.xml:1596: Warning: The resource R.string.scan_saved_title appears to be unused [UnusedResources]
+    <string name="scan_saved_title">Saved</string>
+            ~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values/strings.xml:1597: Warning: The resource R.string.scan_save_btn appears to be unused [UnusedResources]
+    <string name="scan_save_btn">Save</string>
+            ~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values/strings.xml:1633: Warning: The resource R.string.scanner_which appears to be unused [UnusedResources]
+    <string name="scanner_which">Which scanner</string>
+            ~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values/strings.xml:1634: Warning: The resource R.string.scanner_smart_sub appears to be unused [UnusedResources]
+    <string name="scanner_smart_sub">Picks the best one for the document</string>
+            ~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values/strings.xml:1635: Warning: The resource R.string.scanner_signum_card_sub appears to be unused [UnusedResources]
+    <string name="scanner_signum_card_sub">All tools, several pages, offline</string>
+            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values/strings.xml:1636: Warning: The resource R.string.scanner_google_card_sub appears to be unused [UnusedResources]
+    <string name="scanner_google_card_sub">Quick and simple, needs internet the first time</string>
+            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values/strings.xml:1637: Warning: The resource R.string.badge_recommended appears to be unused [UnusedResources]
+    <string name="badge_recommended">RECOMMENDED</string>
+            ~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values/strings.xml:1643: Warning: The resource R.string.start_filter_sub appears to be unused [UnusedResources]
+    <string name="start_filter_sub">Its own for each kind · swipe left-right</string>
+            ~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values/strings.xml:1644: Warning: The resource R.string.kind_doc_sub appears to be unused [UnusedResources]
+    <string name="kind_doc_sub">Paper, form, letter</string>
+            ~~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values/strings.xml:1645: Warning: The resource R.string.kind_card_sub appears to be unused [UnusedResources]
+    <string name="kind_card_sub">ID card, passport, cards</string>
+            ~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values/strings.xml:1646: Warning: The resource R.string.kind_book_sub appears to be unused [UnusedResources]
+    <string name="kind_book_sub">Open book</string>
+            ~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values/strings.xml:1647: Warning: The resource R.string.kind_whiteboard_sub appears to be unused [UnusedResources]
+    <string name="kind_whiteboard_sub">Whiteboard, flipchart</string>
+            ~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values/strings.xml:1648: Warning: The resource R.string.kind_business_sub appears to be unused [UnusedResources]
+    <string name="kind_business_sub">Business cards</string>
+            ~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values/strings.xml:1649: Warning: The resource R.string.open_book_title appears to be unused [UnusedResources]
+    <string name="open_book_title">Open book</string>
+            ~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values/strings.xml:1653: Warning: The resource R.string.book_ask appears to be unused [UnusedResources]
+    <string name="book_ask">Ask</string>
+            ~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values/strings.xml:1691: Warning: The resource R.string.diag_sc_title appears to be unused [UnusedResources]
+    <string name="diag_sc_title">Scanner (this session)</string>
+            ~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values/strings.xml:1742: Warning: The resource R.string.stamp_shape appears to be unused [UnusedResources]
+    <string name="stamp_shape">Shape</string>
+            ~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values/strings.xml:1746: Warning: The resource R.string.stamp_saved appears to be unused [UnusedResources]
+    <string name="stamp_saved">Saved stamps</string>
+            ~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values/strings.xml:1748: Warning: The resource R.string.wm_own_image appears to be unused [UnusedResources]
+    <string name="wm_own_image">Own picture</string>
+            ~~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values/strings.xml:1749: Warning: The resource R.string.wm_choose_image appears to be unused [UnusedResources]
+    <string name="wm_choose_image">Choose a picture (logo)</string>
+            ~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values/strings.xml:1805: Warning: The resource R.string.diag_sessions_short appears to be unused [UnusedResources]
+    <string name="diag_sessions_short">%1$d sessions · %2$s</string>
+            ~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values/strings.xml:1821: Warning: The resource R.string.ai_nano_unsupported_a appears to be unused [UnusedResources]
+    <string name="ai_nano_unsupported_a">This phone does not support Gemini Nano – use A (offline)</string>
+            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values/strings.xml:1830: Warning: The resource R.string.mk_image_logo appears to be unused [UnusedResources]
+    <string name="mk_image_logo">Image / logo</string>
+            ~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values/strings.xml:1831: Warning: The resource R.string.mk_fill appears to be unused [UnusedResources]
+    <string name="mk_fill">Fill in</string>
+            ~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values/strings.xml:1844: Warning: The resource R.string.diag_share_zip appears to be unused [UnusedResources]
+    <string name="diag_share_zip">Share as ZIP (report + timeline)</string>
+            ~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values/strings.xml:1900: Warning: The resource R.string.press_title appears to be unused [UnusedResources]
+    <string name="press_title">Here on the page</string>
+            ~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values/strings.xml:1901: Warning: The resource R.string.press_select_image appears to be unused [UnusedResources]
+    <string name="press_select_image">Select the page image</string>
+            ~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values/strings.xml:1902: Warning: The resource R.string.press_select_image_sub appears to be unused [UnusedResources]
+    <string name="press_select_image_sub">move, crop or replace the scan or a picture</string>
+            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values/strings.xml:1903: Warning: The resource R.string.press_mark_text appears to be unused [UnusedResources]
+    <string name="press_mark_text">Mark text here</string>
+            ~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values/strings.xml:1904: Warning: The resource R.string.press_mark_text_sub appears to be unused [UnusedResources]
+    <string name="press_mark_text_sub">copy, highlight, underline</string>
+            ~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values/strings.xml:1905: Warning: The resource R.string.press_copy_line appears to be unused [UnusedResources]
+    <string name="press_copy_line">Copy this line</string>
+            ~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values/strings.xml:1906: Warning: The resource R.string.press_no_image appears to be unused [UnusedResources]
+    <string name="press_no_image">There is no picture here.</string>
+            ~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values/strings.xml:2066: Warning: The resource R.string.files_select_many appears to be unused [UnusedResources]
+    <string name="files_select_many">Select several</string>
+            ~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values/strings.xml:2069: Warning: The resource R.string.files_process_all appears to be unused [UnusedResources]
+    <string name="files_process_all">Process all</string>
+            ~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values/strings.xml:2070: Warning: The resource R.string.fs_title appears to be unused [UnusedResources]
+    <string name="fs_title">Sort and filter</string>
+            ~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values/strings.xml:2071: Warning: The resource R.string.fs_sort appears to be unused [UnusedResources]
+    <string name="fs_sort">Order</string>
+            ~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values/strings.xml:2076: Warning: The resource R.string.fs_reverse_hint appears to be unused [UnusedResources]
+    <string name="fs_reverse_hint">Tap again to reverse the order</string>
+            ~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values/strings.xml:2077: Warning: The resource R.string.fs_source appears to be unused [UnusedResources]
+    <string name="fs_source">Where it came from</string>
+            ~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values/strings.xml:2089: Warning: The resource R.string.fs_special appears to be unused [UnusedResources]
+    <string name="fs_special">Special (PDF only)</string>
+            ~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values/strings.xml:2093: Warning: The resource R.string.fs_show appears to be unused [UnusedResources]
+    <string name="fs_show">Show %d documents</string>
+            ~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values/strings.xml:2128: Warning: The resource R.string.sr_font appears to be unused [UnusedResources]
+    <string name="sr_font">Font</string>
+            ~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values/strings.xml:2129: Warning: The resource R.string.sr_keep_on appears to be unused [UnusedResources]
+    <string name="sr_keep_on">Keep the screen on</string>
+            ~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values/strings.xml:2140: Warning: The resource R.string.b2_folder appears to be unused [UnusedResources]
+    <string name="b2_folder">Choose a folder</string>
+            ~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values/strings.xml:2160: Warning: The resource R.string.sr_background appears to be unused [UnusedResources]
+    <string name="sr_background">Background</string>
+            ~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values/strings.xml:2161: Warning: The resource R.string.sr_spacing_font appears to be unused [UnusedResources]
+    <string name="sr_spacing_font">Line spacing · Font</string>
+            ~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values/strings.xml:2186: Warning: The resource R.string.b144_paste_text appears to be unused [UnusedResources]
+    <string name="b144_paste_text">Paste as text</string>
+            ~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values/strings.xml:2187: Warning: The resource R.string.b144_save_as appears to be unused [UnusedResources]
+    <string name="b144_save_as">Save as</string>
+            ~~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values/strings.xml:2188: Warning: The resource R.string.b144_discard_changes appears to be unused [UnusedResources]
+    <string name="b144_discard_changes">Discard changes</string>
+            ~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values/strings.xml:2240: Warning: The resource R.string.u145_text appears to be unused [UnusedResources]
+    <string name="u145_text">“%1$s” has changes that are not saved yet.</string>
+            ~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values/strings.xml:2242: Warning: The resource R.string.u145_continue appears to be unused [UnusedResources]
+    <string name="u145_continue">Continue editing</string>
+            ~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values/strings.xml:2243: Warning: The resource R.string.g145_go appears to be unused [UnusedResources]
+    <string name="g145_go">Go</string>
+            ~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values/strings.xml:2320: Warning: The resource R.plurals.p146_pages_pdf appears to be unused [UnusedResources]
+    <plurals name="p146_pages_pdf">
+             ~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values/strings.xml:2338: Warning: The resource R.string.r146_found appears to be unused [UnusedResources]
+    <string name="r146_found">Only this part is selected</string>
+            ~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values/strings.xml:2340: Warning: The resource R.string.r146_edit_text_sub appears to be unused [UnusedResources]
+    <string name="r146_edit_text_sub">reads only this part</string>
+            ~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values/strings.xml:2341: Warning: The resource R.string.r146_move appears to be unused [UnusedResources]
+    <string name="r146_move">Move</string>
+            ~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values/strings.xml:2342: Warning: The resource R.string.r146_move_sub appears to be unused [UnusedResources]
+    <string name="r146_move_sub">old place is covered</string>
+            ~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values/strings.xml:2343: Warning: The resource R.string.r146_cover appears to be unused [UnusedResources]
+    <string name="r146_cover">Cover with white</string>
+            ~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values/strings.xml:2344: Warning: The resource R.string.r146_cover_sub appears to be unused [UnusedResources]
+    <string name="r146_cover_sub">part of the scanned image</string>
+            ~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values/strings.xml:2345: Warning: The resource R.string.r146_png appears to be unused [UnusedResources]
+    <string name="r146_png">Cut out PNG</string>
+            ~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values/strings.xml:2357: Warning: The resource R.string.d146_sessions appears to be unused [UnusedResources]
+    <string name="d146_sessions">%1$s sessions</string>
+            ~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values/strings.xml:2360: Warning: The resource R.string.d146_memory appears to be unused [UnusedResources]
+    <string name="d146_memory">avg. memory</string>
+            ~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values/strings.xml:2361: Warning: The resource R.string.d146_cpu appears to be unused [UnusedResources]
+    <string name="d146_cpu">CPU</string>
+            ~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values/strings.xml:2363: Warning: The resource R.string.d146_export_label appears to be unused [UnusedResources]
+    <string name="d146_export_label">Export</string>
+            ~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values/strings.xml:2379: Warning: The resource R.string.d149_crop_auto appears to be unused [UnusedResources]
+    <string name="d149_crop_auto">Auto edges</string>
+            ~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values/strings.xml:2380: Warning: The resource R.string.d149_crop_free appears to be unused [UnusedResources]
+    <string name="d149_crop_free">Free crop</string>
+            ~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values/strings.xml:2381: Warning: The resource R.string.d149_crop_whole appears to be unused [UnusedResources]
+    <string name="d149_crop_whole">Whole photo</string>
+            ~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values/strings.xml:2386: Warning: The resource R.string.d149_new_signature appears to be unused [UnusedResources]
+    <string name="d149_new_signature">New</string>
+            ~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values/strings.xml:2389: Warning: The resource R.string.d149_ocr_off appears to be unused [UnusedResources]
+    <string name="d149_ocr_off">Text recognition is off.</string>
+            ~~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values/strings.xml:2399: Warning: The resource R.string.d149_tool_blank appears to be unused [UnusedResources]
+    <string name="d149_tool_blank">Blank pages</string>
+            ~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values/strings.xml:2400: Warning: The resource R.string.d149_tool_edges_all appears to be unused [UnusedResources]
+    <string name="d149_tool_edges_all">All edges</string>
+            ~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values/strings.xml:2401: Warning: The resource R.string.d149_tool_edit appears to be unused [UnusedResources]
+    <string name="d149_tool_edit">Edit</string>
+            ~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values/strings.xml:2404: Warning: The resource R.string.d149_tool_images appears to be unused [UnusedResources]
+    <string name="d149_tool_images">As images</string>
+            ~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values/strings.xml:2406: Warning: The resource R.string.d149_tool_ocr appears to be unused [UnusedResources]
+    <string name="d149_tool_ocr">Text (OCR)</string>
+            ~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values/strings.xml:2408: Warning: The resource R.string.d150_doc_sub appears to be unused [UnusedResources]
+    <string name="d150_doc_sub">Letters, contracts, A4 / A5</string>
+            ~~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values/strings.xml:2409: Warning: The resource R.string.d150_card_sub appears to be unused [UnusedResources]
+    <string name="d150_card_sub">Front and back on one page</string>
+            ~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values/strings.xml:2410: Warning: The resource R.string.d150_pass_sub appears to be unused [UnusedResources]
+    <string name="d150_pass_sub">The page with the photo</string>
+            ~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values/strings.xml:2411: Warning: The resource R.string.d150_board_sub appears to be unused [UnusedResources]
+    <string name="d150_board_sub">Whiteboard or blackboard</string>
+            ~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values/strings.xml:2412: Warning: The resource R.string.d150_book_sub appears to be unused [UnusedResources]
+    <string name="d150_book_sub">An open book, two pages</string>
+            ~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values/strings.xml:2413: Warning: The resource R.string.d150_continue_title appears to be unused [UnusedResources]
+    <string name="d150_continue_title">Continue scanning</string>
+            ~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values/strings.xml:2414: Warning: The resource R.string.d150_continue_sub appears to be unused [UnusedResources]
+    <string name="d150_continue_sub">What are you scanning next?</string>
+            ~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values/strings.xml:2415: Warning: The resource R.string.d150_multi appears to be unused [UnusedResources]
+    <string name="d150_multi">Several pages in a row</string>
+            ~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values/strings.xml:2416: Warning: The resource R.string.d150_multi_sub appears to be unused [UnusedResources]
+    <string name="d150_multi_sub">The camera waits for the next page; Done when you finish</string>
+            ~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values/strings.xml:2417: Warning: The resource R.string.d150_open_camera appears to be unused [UnusedResources]
+    <string name="d150_open_camera">Open camera</string>
+            ~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values/strings.xml:2418: Warning: The resource R.string.d150_swipe appears to be unused [UnusedResources]
+    <string name="d150_swipe">swipe left or right</string>
+            ~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values/strings.xml:2420: Warning: The resource R.string.d150_shoot appears to be unused [UnusedResources]
+    <string name="d150_shoot">Capture</string>
+            ~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values/strings.xml:2426: Warning: The resource R.string.d150_guide appears to be unused [UnusedResources]
+    <string name="d150_guide">Card and passport guide</string>
+            ~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values/strings.xml:2427: Warning: The resource R.string.d150_auto appears to be unused [UnusedResources]
+    <string name="d150_auto">Automatic capture</string>
+            ~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values/strings.xml:2428: Warning: The resource R.string.d150_title appears to be unused [UnusedResources]
+    <string name="d150_title">%1$s · page %2$d</string>
+            ~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values/strings.xml:2429: Warning: The resource R.string.d150_title_step appears to be unused [UnusedResources]
+    <string name="d150_title_step">%1$s · %2$s</string>
+            ~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values/strings.xml:2470: Warning: The resource R.string.d153_find_edges appears to be unused [UnusedResources]
+    <string name="d153_find_edges">Find edges</string>
+            ~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values/strings.xml:2476: Warning: The resource R.string.d153_shoot_again appears to be unused [UnusedResources]
+    <string name="d153_shoot_again">Take again</string>
+            ~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values/strings.xml:2505: Warning: The resource R.string.d154_goto appears to be unused [UnusedResources]
+    <string name="d154_goto">Go to page</string>
+            ~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values/strings.xml:2565: Warning: The resource R.string.d158_now_turn appears to be unused [UnusedResources]
+    <string name="d158_now_turn">Now turn the card over</string>
+            ~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values/strings.xml:2571: Warning: The resource R.string.d158_sub_which appears to be unused [UnusedResources]
+    <string name="d158_sub_which">SIGNUM or Google</string>
+            ~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values/strings.xml:2572: Warning: The resource R.string.d158_sub_card appears to be unused [UnusedResources]
+    <string name="d158_sub_card">How the card is photographed</string>
+            ~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values/strings.xml:2573: Warning: The resource R.string.d158_sub_book appears to be unused [UnusedResources]
+    <string name="d158_sub_book">Which pages are kept</string>
+            ~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values/strings.xml:2574: Warning: The resource R.string.d158_sub_filter appears to be unused [UnusedResources]
+    <string name="d158_sub_filter">One for each kind</string>
+            ~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values/strings.xml:2575: Warning: The resource R.string.d158_sub_shake appears to be unused [UnusedResources]
+    <string name="d158_sub_shake">How much movement is allowed</string>
+            ~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values/strings.xml:2576: Warning: The resource R.string.d158_sub_sound appears to be unused [UnusedResources]
+    <string name="d158_sub_sound">Vibration, picture quality</string>
+            ~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values/strings.xml:2696: Warning: The resource R.string.d160_more_pages appears to be unused [UnusedResources]
+    <string name="d160_more_pages">More pages</string>
+            ~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values/strings.xml:2710: Warning: The resource R.string.w160_paper appears to be unused [UnusedResources]
+    <string name="w160_paper">Paper</string>
+            ~~~~~~~~~~~~~~~~~
+
+   Explanation for issues of type "UnusedResources":
+   Unused resources make applications larger and slow down builds.
+
+
+   The unused resource check can ignore tests. If you want to include
+   resources that are only referenced from tests, consider packaging them in a
+   test source set instead.
+
+   You can include test sources in the unused resource check by setting the
+   system property lint.unused-resources.include-tests =true, and to exclude
+   them (usually for performance reasons), use
+   lint.unused-resources.exclude-tests =true.
+   ,
+
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values-ar/strings.xml:56: Warning: Replace "-" with an "en dash" character (–, &#8211;) ? [TypographyDashes]
+    <string name="copy_to_pages_hint">يضع العنصر نفسه في الموضع نفسه في الصفحات التي تحددها (مثل 1-3، 5). لا يوضع أي شيء تلقائيًا في كل الصفحات.</string>
+                                      ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values-b+sr+Cyrl/strings.xml:56: Warning: Replace "-" with an "en dash" character (–, &#8211;) ? [TypographyDashes]
+    <string name="copy_to_pages_hint">Поставља исти објекат на исти положај на задатим страницама (нпр. 1-3, 5). Ништа се аутоматски не поставља на све странице.</string>
+                                      ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values-bg/strings.xml:56: Warning: Replace "-" with an "en dash" character (–, &#8211;) ? [TypographyDashes]
+    <string name="copy_to_pages_hint">Поставя същия обект на същото място на посочените страници (напр. 1-3, 5). Нищо не се поставя автоматично на всички страници.</string>
+                                      ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values-bs/strings.xml:56: Warning: Replace "-" with an "en dash" character (–, &#8211;) ? [TypographyDashes]
+    <string name="copy_to_pages_hint">Postavlja isti objekt na isto mjesto na zadanim stranicama (npr. 1-3, 5). Ništa se automatski ne postavlja na sve stranice.</string>
+                                      ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values-da/strings.xml:56: Warning: Replace "-" with an "en dash" character (–, &#8211;) ? [TypographyDashes]
+    <string name="copy_to_pages_hint">Placerer det samme objekt på samme sted på de sider, du angiver (f.eks. 1-3, 5). Intet placeres automatisk på alle sider.</string>
+                                      ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values-de/strings.xml:56: Warning: Replace "-" with an "en dash" character (–, &#8211;) ? [TypographyDashes]
+    <string name="copy_to_pages_hint">Platziert dasselbe Objekt an derselben Stelle auf den angegebenen Seiten (z. B. 1-3, 5). Es wird nichts automatisch auf allen Seiten platziert.</string>
+                                      ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values-es/strings.xml:56: Warning: Replace "-" with an "en dash" character (–, &#8211;) ? [TypographyDashes]
+    <string name="copy_to_pages_hint">Coloca el mismo objeto en la misma posición en las páginas que indiques (p. ej., 1-3, 5). Nunca se coloca automáticamente en todas las páginas.</string>
+                                      ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values-fi/strings.xml:56: Warning: Replace "-" with an "en dash" character (–, &#8211;) ? [TypographyDashes]
+    <string name="copy_to_pages_hint">Sijoittaa saman objektin samaan kohtaan antamillesi sivuille (esim. 1-3, 5). Mitään ei sijoiteta automaattisesti kaikille sivuille.</string>
+                                      ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values-fr/strings.xml:56: Warning: Replace "-" with an "en dash" character (–, &#8211;) ? [TypographyDashes]
+    <string name="copy_to_pages_hint">Place le même objet au même endroit sur les pages indiquées (ex. 1-3, 5). Rien n\'est jamais placé automatiquement sur toutes les pages.</string>
+                                      ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values-hr/strings.xml:56: Warning: Replace "-" with an "en dash" character (–, &#8211;) ? [TypographyDashes]
+    <string name="copy_to_pages_hint">Postavlja isti objekt na isti položaj na zadanim stranicama (npr. 1-3, 5). Ništa se automatski ne postavlja na sve stranice.</string>
+                                      ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values-it/strings.xml:56: Warning: Replace "-" with an "en dash" character (–, &#8211;) ? [TypographyDashes]
+    <string name="copy_to_pages_hint">Posiziona lo stesso oggetto nella stessa posizione sulle pagine indicate (es. 1-3, 5). Nulla viene mai inserito automaticamente su tutte le pagine.</string>
+                                      ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values-pl/strings.xml:56: Warning: Replace "-" with an "en dash" character (–, &#8211;) ? [TypographyDashes]
+    <string name="copy_to_pages_hint">Umieszcza ten sam obiekt w tym samym miejscu na podanych stronach (np. 1-3, 5). Nic nie jest automatycznie umieszczane na wszystkich stronach.</string>
+                                      ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values-ro/strings.xml:56: Warning: Replace "-" with an "en dash" character (–, &#8211;) ? [TypographyDashes]
+    <string name="copy_to_pages_hint">Plasează același obiect în aceeași poziție pe paginile indicate (de ex. 1-3, 5). Nimic nu este plasat automat pe toate paginile.</string>
+                                      ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values-ru/strings.xml:56: Warning: Replace "-" with an "en dash" character (–, &#8211;) ? [TypographyDashes]
+    <string name="copy_to_pages_hint">Размещает тот же объект в том же месте на указанных страницах (например, 1-3, 5). Ничего не размещается автоматически на всех страницах.</string>
+                                      ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values-sl/strings.xml:56: Warning: Replace "-" with an "en dash" character (–, &#8211;) ? [TypographyDashes]
+    <string name="copy_to_pages_hint">Isti predmet postavi na isto mesto na stranih, ki jih navedete (npr. 1-3, 5). Nič ni samodejno postavljeno na vse strani.</string>
+                                      ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values-sv/strings.xml:56: Warning: Replace "-" with an "en dash" character (–, &#8211;) ? [TypographyDashes]
+    <string name="copy_to_pages_hint">Placerar samma objekt på samma ställe på de sidor du anger (t.ex. 1-3, 5). Inget placeras automatiskt på alla sidor.</string>
+                                      ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values-tr/strings.xml:56: Warning: Replace "-" with an "en dash" character (–, &#8211;) ? [TypographyDashes]
+    <string name="copy_to_pages_hint">Aynı nesneyi girdiğiniz sayfalarda aynı konuma yerleştirir (örn. 1-3, 5). Hiçbir şey otomatik olarak tüm sayfalara yerleştirilmez.</string>
+                                      ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values/strings.xml:57: Warning: Replace "-" with an "en dash" character (–, &#8211;) ? [TypographyDashes]
+    <string name="copy_to_pages_hint">Places the same object at the same position on the pages you enter (e.g. 1-3, 5). Nothing is placed on all pages automatically.</string>
+                                      ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values-ar/strings.xml:277: Warning: Replace "-" with an "en dash" character (–, &#8211;) ? [TypographyDashes]
+    <string name="pages_range">الصفحات، مثل 1-3، 5، 8-</string>
+                               ~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values-b+sr+Cyrl/strings.xml:277: Warning: Replace "-" with an "en dash" character (–, &#8211;) ? [TypographyDashes]
+    <string name="pages_range">Странице, на пример 1-3, 5, 8...</string>
+                               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values-bg/strings.xml:277: Warning: Replace "-" with an "en dash" character (–, &#8211;) ? [TypographyDashes]
+    <string name="pages_range">Страници, напр. 1-3, 5, 8-</string>
+                               ~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values-bs/strings.xml:277: Warning: Replace "-" with an "en dash" character (–, &#8211;) ? [TypographyDashes]
+    <string name="pages_range">Stranice, npr. 1-3, 5, 8-</string>
+                               ~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values-da/strings.xml:277: Warning: Replace "-" with an "en dash" character (–, &#8211;) ? [TypographyDashes]
+    <string name="pages_range">Sider, f.eks. 1-3, 5, 8-</string>
+                               ~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values-de/strings.xml:277: Warning: Replace "-" with an "en dash" character (–, &#8211;) ? [TypographyDashes]
+    <string name="pages_range">Seiten, z. B. 1-3, 5, 8-</string>
+                               ~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values-es/strings.xml:277: Warning: Replace "-" with an "en dash" character (–, &#8211;) ? [TypographyDashes]
+    <string name="pages_range">Páginas, p. ej., 1-3, 5, 8-</string>
+                               ~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values-fi/strings.xml:277: Warning: Replace "-" with an "en dash" character (–, &#8211;) ? [TypographyDashes]
+    <string name="pages_range">Sivut, esim. 1-3, 5, 8-</string>
+                               ~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values-fr/strings.xml:277: Warning: Replace "-" with an "en dash" character (–, &#8211;) ? [TypographyDashes]
+    <string name="pages_range">Pages, ex. 1-3, 5, 8-</string>
+                               ~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values-hr/strings.xml:277: Warning: Replace "-" with an "en dash" character (–, &#8211;) ? [TypographyDashes]
+    <string name="pages_range">Stranice, npr. 1-3, 5, 8-</string>
+                               ~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values-it/strings.xml:277: Warning: Replace "-" with an "en dash" character (–, &#8211;) ? [TypographyDashes]
+    <string name="pages_range">Pagine, es. 1-3, 5, 8-</string>
+                               ~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values-pl/strings.xml:277: Warning: Replace "-" with an "en dash" character (–, &#8211;) ? [TypographyDashes]
+    <string name="pages_range">Strony, np. 1-3, 5, 8-</string>
+                               ~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values-ro/strings.xml:277: Warning: Replace "-" with an "en dash" character (–, &#8211;) ? [TypographyDashes]
+    <string name="pages_range">Pagini, de ex. 1-3, 5, 8-</string>
+                               ~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values-ru/strings.xml:277: Warning: Replace "-" with an "en dash" character (–, &#8211;) ? [TypographyDashes]
+    <string name="pages_range">Страницы, например 1-3, 5, 8-</string>
+                               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values-sl/strings.xml:277: Warning: Replace "-" with an "en dash" character (–, &#8211;) ? [TypographyDashes]
+    <string name="pages_range">Strani, npr. 1-3, 5, 8-</string>
+                               ~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values-sv/strings.xml:277: Warning: Replace "-" with an "en dash" character (–, &#8211;) ? [TypographyDashes]
+    <string name="pages_range">Sidor, t.ex. 1-3, 5, 8-</string>
+                               ~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values-tr/strings.xml:277: Warning: Replace "-" with an "en dash" character (–, &#8211;) ? [TypographyDashes]
+    <string name="pages_range">Sayfalar, örn. 1-3, 5, 8-</string>
+                               ~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values-ar/strings.xml:278: Warning: Replace "-" with an "en dash" character (–, &#8211;) ? [TypographyDashes]
+    <string name="pages_range_optional">الصفحات (فارغ = الكل)، مثل 1-3، 5</string>
+                                        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values-b+sr+Cyrl/strings.xml:278: Warning: Replace "-" with an "en dash" character (–, &#8211;) ? [TypographyDashes]
+    <string name="pages_range_optional">Странице (празне = све), нпр. 1-3, 5</string>
+                                        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values-bg/strings.xml:278: Warning: Replace "-" with an "en dash" character (–, &#8211;) ? [TypographyDashes]
+    <string name="pages_range_optional">Страници (празно = всички), напр. 1-3, 5</string>
+                                        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values-bs/strings.xml:278: Warning: Replace "-" with an "en dash" character (–, &#8211;) ? [TypographyDashes]
+    <string name="pages_range_optional">Stranice (prazno = sve), npr. 1-3, 5</string>
+                                        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values-da/strings.xml:278: Warning: Replace "-" with an "en dash" character (–, &#8211;) ? [TypographyDashes]
+    <string name="pages_range_optional">Sider (tom = alle), f.eks. 1-3, 5</string>
+                                        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values-de/strings.xml:278: Warning: Replace "-" with an "en dash" character (–, &#8211;) ? [TypographyDashes]
+    <string name="pages_range_optional">Seiten (leer = alle), z. B. 1-3, 5</string>
+                                        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values-es/strings.xml:278: Warning: Replace "-" with an "en dash" character (–, &#8211;) ? [TypographyDashes]
+    <string name="pages_range_optional">Páginas (vacío = todas), p. ej., 1-3, 5</string>
+                                        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values-fi/strings.xml:278: Warning: Replace "-" with an "en dash" character (–, &#8211;) ? [TypographyDashes]
+    <string name="pages_range_optional">Sivut (tyhjä = kaikki), esim. 1-3, 5</string>
+                                        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values-fr/strings.xml:278: Warning: Replace "-" with an "en dash" character (–, &#8211;) ? [TypographyDashes]
+    <string name="pages_range_optional">Pages (vide = toutes), ex. 1-3, 5</string>
+                                        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values-hr/strings.xml:278: Warning: Replace "-" with an "en dash" character (–, &#8211;) ? [TypographyDashes]
+    <string name="pages_range_optional">Stranice (prazne = sve), npr. 1-3, 5</string>
+                                        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values-it/strings.xml:278: Warning: Replace "-" with an "en dash" character (–, &#8211;) ? [TypographyDashes]
+    <string name="pages_range_optional">Pagine (vuoto = tutte), es. 1-3, 5</string>
+                                        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values-pl/strings.xml:278: Warning: Replace "-" with an "en dash" character (–, &#8211;) ? [TypographyDashes]
+    <string name="pages_range_optional">Strony (puste = wszystkie), np. 1-3, 5</string>
+                                        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values-ro/strings.xml:278: Warning: Replace "-" with an "en dash" character (–, &#8211;) ? [TypographyDashes]
+    <string name="pages_range_optional">Pagini (gol = toate), de ex. 1-3, 5</string>
+                                        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values-ru/strings.xml:278: Warning: Replace "-" with an "en dash" character (–, &#8211;) ? [TypographyDashes]
+    <string name="pages_range_optional">Страницы (пусто = все), например 1-3, 5</string>
+                                        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values-sl/strings.xml:278: Warning: Replace "-" with an "en dash" character (–, &#8211;) ? [TypographyDashes]
+    <string name="pages_range_optional">Strani (prazno = vse), npr. 1-3, 5</string>
+                                        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values-sv/strings.xml:278: Warning: Replace "-" with an "en dash" character (–, &#8211;) ? [TypographyDashes]
+    <string name="pages_range_optional">Sidor (tomt = alla), t.ex. 1-3, 5</string>
+                                        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values-tr/strings.xml:278: Warning: Replace "-" with an "en dash" character (–, &#8211;) ? [TypographyDashes]
+    <string name="pages_range_optional">Sayfalar (boş = tümü), örn. 1-3, 5</string>
+                                        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values/strings.xml:278: Warning: Replace "-" with an "en dash" character (–, &#8211;) ? [TypographyDashes]
+    <string name="pages_range">Pages, e.g. 1-3, 5, 8-</string>
+                               ~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values/strings.xml:279: Warning: Replace "-" with an "en dash" character (–, &#8211;) ? [TypographyDashes]
+    <string name="pages_range_optional">Pages (empty = all), e.g. 1-3, 5</string>
+                                        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values-ar/strings.xml:316: Warning: Replace "-" with an "en dash" character (–, &#8211;) ? [TypographyDashes]
+    <string name="range_hint">يصبح كل نطاق مفصول بفاصلة ملفًا واحدًا، مثل 1-3، 4-6، 7-</string>
+                              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values-b+sr+Cyrl/strings.xml:316: Warning: Replace "-" with an "en dash" character (–, &#8211;) ? [TypographyDashes]
+    <string name="range_hint">Сваки опсег раздвојен зарезом постаје један фајл, на пример 1-3, 4-6, 7...</string>
+                              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values-bg/strings.xml:316: Warning: Replace "-" with an "en dash" character (–, &#8211;) ? [TypographyDashes]
+    <string name="range_hint">Всеки диапазон, отделен със запетая, става един файл, напр. 1-3, 4-6, 7-</string>
+                              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values-bs/strings.xml:316: Warning: Replace "-" with an "en dash" character (–, &#8211;) ? [TypographyDashes]
+    <string name="range_hint">Svaki opseg odvojen zarezom postaje jedan fajl, npr. 1-3, 4-6, 7-</string>
+                              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values-da/strings.xml:316: Warning: Replace "-" with an "en dash" character (–, &#8211;) ? [TypographyDashes]
+    <string name="range_hint">Hvert kommaadskilt interval bliver én fil, f.eks. 1-3, 4-6, 7-</string>
+                              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values-de/strings.xml:316: Warning: Replace "-" with an "en dash" character (–, &#8211;) ? [TypographyDashes]
+    <string name="range_hint">Jeder durch Komma getrennte Bereich wird eine Datei, z. B. 1-3, 4-6, 7-</string>
+                              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values-es/strings.xml:316: Warning: Replace "-" with an "en dash" character (–, &#8211;) ? [TypographyDashes]
+    <string name="range_hint">Cada intervalo separado por comas se convierte en un archivo, p. ej., 1-3, 4-6, 7-</string>
+                              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values-fi/strings.xml:316: Warning: Replace "-" with an "en dash" character (–, &#8211;) ? [TypographyDashes]
+    <string name="range_hint">Jokaisesta pilkulla erotetusta alueesta tulee yksi tiedosto, esim. 1-3, 4-6, 7-</string>
+                              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values-fr/strings.xml:316: Warning: Replace "-" with an "en dash" character (–, &#8211;) ? [TypographyDashes]
+    <string name="range_hint">Chaque plage séparée par une virgule devient un fichier, ex. 1-3, 4-6, 7-</string>
+                              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values-hr/strings.xml:316: Warning: Replace "-" with an "en dash" character (–, &#8211;) ? [TypographyDashes]
+    <string name="range_hint">Svaki raspon odvojen zarezom postaje jedna datoteka, npr. 1-3, 4-6, 7-</string>
+                              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values-it/strings.xml:316: Warning: Replace "-" with an "en dash" character (–, &#8211;) ? [TypographyDashes]
+    <string name="range_hint">Ogni intervallo separato da virgola diventa un file, es. 1-3, 4-6, 7-</string>
+                              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values-pl/strings.xml:316: Warning: Replace "-" with an "en dash" character (–, &#8211;) ? [TypographyDashes]
+    <string name="range_hint">Każdy zakres oddzielony przecinkiem staje się jednym plikiem, np. 1-3, 4-6, 7-</string>
+                              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values-ro/strings.xml:316: Warning: Replace "-" with an "en dash" character (–, &#8211;) ? [TypographyDashes]
+    <string name="range_hint">Fiecare interval separat prin virgulă devine un fișier, de ex. 1-3, 4-6, 7-</string>
+                              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values-ru/strings.xml:316: Warning: Replace "-" with an "en dash" character (–, &#8211;) ? [TypographyDashes]
+    <string name="range_hint">Каждый диапазон через запятую становится отдельным файлом, например 1-3, 4-6, 7-</string>
+                              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values-sl/strings.xml:316: Warning: Replace "-" with an "en dash" character (–, &#8211;) ? [TypographyDashes]
+    <string name="range_hint">Vsak obseg, ločen z vejico, postane ena datoteka, npr. 1-3, 4-6, 7-</string>
+                              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values-sv/strings.xml:316: Warning: Replace "-" with an "en dash" character (–, &#8211;) ? [TypographyDashes]
+    <string name="range_hint">Varje kommaseparerat intervall blir en fil, t.ex. 1-3, 4-6, 7-</string>
+                              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values-tr/strings.xml:316: Warning: Replace "-" with an "en dash" character (–, &#8211;) ? [TypographyDashes]
+    <string name="range_hint">Virgülle ayrılan her aralık bir dosya olur, örn. 1-3, 4-6, 7-</string>
+                              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values/strings.xml:317: Warning: Replace "-" with an "en dash" character (–, &#8211;) ? [TypographyDashes]
+    <string name="range_hint">Each comma-separated range becomes one file, e.g. 1-3, 4-6, 7-</string>
+                              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values-ar/strings.xml:1603: Warning: Replace "-" with an "en dash" character (–, &#8211;) ? [TypographyDashes]
+    <string name="print_range_hint">مثال 1-3, 7</string>
+                                    ~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values-b+sr+Cyrl/strings.xml:1603: Warning: Replace "-" with an "en dash" character (–, &#8211;) ? [TypographyDashes]
+    <string name="print_range_hint">нпр. 1-3, 7</string>
+                                    ~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values-bg/strings.xml:1603: Warning: Replace "-" with an "en dash" character (–, &#8211;) ? [TypographyDashes]
+    <string name="print_range_hint">напр. 1-3, 7</string>
+                                    ~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values-bs/strings.xml:1603: Warning: Replace "-" with an "en dash" character (–, &#8211;) ? [TypographyDashes]
+    <string name="print_range_hint">npr. 1-3, 7</string>
+                                    ~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values-da/strings.xml:1603: Warning: Replace "-" with an "en dash" character (–, &#8211;) ? [TypographyDashes]
+    <string name="print_range_hint">f.eks. 1-3, 7</string>
+                                    ~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values-de/strings.xml:1603: Warning: Replace "-" with an "en dash" character (–, &#8211;) ? [TypographyDashes]
+    <string name="print_range_hint">z. B. 1-3, 7</string>
+                                    ~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values-es/strings.xml:1603: Warning: Replace "-" with an "en dash" character (–, &#8211;) ? [TypographyDashes]
+    <string name="print_range_hint">p. ej. 1-3, 7</string>
+                                    ~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values-fi/strings.xml:1603: Warning: Replace "-" with an "en dash" character (–, &#8211;) ? [TypographyDashes]
+    <string name="print_range_hint">esim. 1-3, 7</string>
+                                    ~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values-fr/strings.xml:1603: Warning: Replace "-" with an "en dash" character (–, &#8211;) ? [TypographyDashes]
+    <string name="print_range_hint">ex. 1-3, 7</string>
+                                    ~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values-hr/strings.xml:1603: Warning: Replace "-" with an "en dash" character (–, &#8211;) ? [TypographyDashes]
+    <string name="print_range_hint">npr. 1-3, 7</string>
+                                    ~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values-it/strings.xml:1603: Warning: Replace "-" with an "en dash" character (–, &#8211;) ? [TypographyDashes]
+    <string name="print_range_hint">es. 1-3, 7</string>
+                                    ~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values-pl/strings.xml:1603: Warning: Replace "-" with an "en dash" character (–, &#8211;) ? [TypographyDashes]
+    <string name="print_range_hint">np. 1-3, 7</string>
+                                    ~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values-ro/strings.xml:1603: Warning: Replace "-" with an "en dash" character (–, &#8211;) ? [TypographyDashes]
+    <string name="print_range_hint">ex. 1-3, 7</string>
+                                    ~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values-ru/strings.xml:1603: Warning: Replace "-" with an "en dash" character (–, &#8211;) ? [TypographyDashes]
+    <string name="print_range_hint">напр. 1-3, 7</string>
+                                    ~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values-sl/strings.xml:1603: Warning: Replace "-" with an "en dash" character (–, &#8211;) ? [TypographyDashes]
+    <string name="print_range_hint">npr. 1-3, 7</string>
+                                    ~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values-sv/strings.xml:1603: Warning: Replace "-" with an "en dash" character (–, &#8211;) ? [TypographyDashes]
+    <string name="print_range_hint">t.ex. 1-3, 7</string>
+                                    ~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values-tr/strings.xml:1603: Warning: Replace "-" with an "en dash" character (–, &#8211;) ? [TypographyDashes]
+    <string name="print_range_hint">örn. 1-3, 7</string>
+                                    ~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values/strings.xml:1604: Warning: Replace "-" with an "en dash" character (–, &#8211;) ? [TypographyDashes]
+    <string name="print_range_hint">e.g. 1-3, 7</string>
+                                    ~~~~~~~~~~~
+
+   Explanation for issues of type "TypographyDashes":
+   The "n dash" (u2013, &#8211;) and the "m dash" (u2014, &#8212;) characters
+   are used for ranges (n dash) and breaks (m dash). Using these instead of
+   plain hyphens can make text easier to read and your application will look
+   more polished.
+
+   https://en.wikipedia.org/wiki/Dash
+
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values-hr/strings.xml:17: Warning: Replace "..." with ellipsis character (…, &#8230;) ? [TypographyEllipsis]
+    <string name="applying">Primjena...</string>
+                            ~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values-b+sr+Cyrl/strings.xml:41: Warning: Replace "..." with ellipsis character (…, &#8230;) ? [TypographyEllipsis]
+    <string name="comparing">Упореди...</string>
+                             ~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values-hr/strings.xml:41: Warning: Replace "..." with ellipsis character (…, &#8230;) ? [TypographyEllipsis]
+    <string name="comparing">Uspoređujem...</string>
+                             ~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values-b+sr+Cyrl/strings.xml:50: Warning: Replace "..." with ellipsis character (…, &#8230;) ? [TypographyEllipsis]
+    <string name="compressing">Компресујем...</string>
+                               ~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values-hr/strings.xml:50: Warning: Replace "..." with ellipsis character (…, &#8230;) ? [TypographyEllipsis]
+    <string name="compressing">Kompresiram...</string>
+                               ~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values-b+sr+Cyrl/strings.xml:51: Warning: Replace "..." with ellipsis character (…, &#8230;) ? [TypographyEllipsis]
+    <string name="converting">Претварам...</string>
+                              ~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values-hr/strings.xml:51: Warning: Replace "..." with ellipsis character (…, &#8230;) ? [TypographyEllipsis]
+    <string name="converting">Pretvorim...</string>
+                              ~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values-b+sr+Cyrl/strings.xml:59: Warning: Replace "..." with ellipsis character (…, &#8230;) ? [TypographyEllipsis]
+    <string name="creating">Стварам...</string>
+                            ~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values-hr/strings.xml:59: Warning: Replace "..." with ellipsis character (…, &#8230;) ? [TypographyEllipsis]
+    <string name="creating">Stvaram...</string>
+                            ~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values-b+sr+Cyrl/strings.xml:141: Warning: Replace "..." with ellipsis character (…, &#8230;) ? [TypographyEllipsis]
+    <string name="exporting">Извоз...</string>
+                             ~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values-hr/strings.xml:141: Warning: Replace "..." with ellipsis character (…, &#8230;) ? [TypographyEllipsis]
+    <string name="exporting">Izvoz...</string>
+                             ~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values-b+sr+Cyrl/strings.xml:207: Warning: Replace "..." with ellipsis character (…, &#8230;) ? [TypographyEllipsis]
+    <string name="loading">Учитавам...</string>
+                           ~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values-hr/strings.xml:207: Warning: Replace "..." with ellipsis character (…, &#8230;) ? [TypographyEllipsis]
+    <string name="loading">Učitavam...</string>
+                           ~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values-b+sr+Cyrl/strings.xml:214: Warning: Replace "..." with ellipsis character (…, &#8230;) ? [TypographyEllipsis]
+    <string name="merging">Склапање...</string>
+                           ~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values-hr/strings.xml:214: Warning: Replace "..." with ellipsis character (…, &#8230;) ? [TypographyEllipsis]
+    <string name="merging">Spajam se...</string>
+                           ~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values-b+sr+Cyrl/strings.xml:264: Warning: Replace "..." with ellipsis character (…, &#8230;) ? [TypographyEllipsis]
+    <string name="opening">Отварање...</string>
+                           ~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values-hr/strings.xml:264: Warning: Replace "..." with ellipsis character (…, &#8230;) ? [TypographyEllipsis]
+    <string name="opening">Otvaram...</string>
+                           ~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values-b+sr+Cyrl/strings.xml:277: Warning: Replace "..." with ellipsis character (…, &#8230;) ? [TypographyEllipsis]
+    <string name="pages_range">Странице, на пример 1-3, 5, 8...</string>
+                               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values-b+sr+Cyrl/strings.xml:294: Warning: Replace "..." with ellipsis character (…, &#8230;) ? [TypographyEllipsis]
+    <string name="preparing">Припремам...</string>
+                             ~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values-hr/strings.xml:294: Warning: Replace "..." with ellipsis character (…, &#8230;) ? [TypographyEllipsis]
+    <string name="preparing">Pripremam...</string>
+                             ~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values-b+sr+Cyrl/strings.xml:295: Warning: Replace "..." with ellipsis character (…, &#8230;) ? [TypographyEllipsis]
+    <string name="preparing_print">Припремам штампање...</string>
+                                   ~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values-hr/strings.xml:295: Warning: Replace "..." with ellipsis character (…, &#8230;) ? [TypographyEllipsis]
+    <string name="preparing_print">Pripremam ispis...</string>
+                                   ~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values-hr/strings.xml:303: Warning: Replace "..." with ellipsis character (…, &#8230;) ? [TypographyEllipsis]
+    <string name="printing_help">Tiskare nalaze se od strane Androidovih usluga štampanja (Uobičajena tiskarska usluga, Mopria ili proizvođačev priključak iz HP-a, Brata, Canona, Epsona, Samsunga, Kyocera, Xerox...). Ako se ne pojavi pisač: provjerite da su pisač i telefon na istoj mreži i da je omogućena usluga ispisa.</string>
+                                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values-b+sr+Cyrl/strings.xml:310: Warning: Replace "..." with ellipsis character (…, &#8230;) ? [TypographyEllipsis]
+    <string name="protect_save_as">Заштити и сачувај као...</string>
+                                   ~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values-hr/strings.xml:310: Warning: Replace "..." with ellipsis character (…, &#8230;) ? [TypographyEllipsis]
+    <string name="protect_save_as">Zaštiti i spremi kao...</string>
+                                   ~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values-b+sr+Cyrl/strings.xml:314: Warning: Replace "..." with ellipsis character (…, &#8230;) ? [TypographyEllipsis]
+    <string name="protecting">Заштита...</string>
+                              ~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values-hr/strings.xml:314: Warning: Replace "..." with ellipsis character (…, &#8230;) ? [TypographyEllipsis]
+    <string name="protecting">Zaštita...</string>
+                              ~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values-b+sr+Cyrl/strings.xml:316: Warning: Replace "..." with ellipsis character (…, &#8230;) ? [TypographyEllipsis]
+    <string name="range_hint">Сваки опсег раздвојен зарезом постаје један фајл, на пример 1-3, 4-6, 7...</string>
+                              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values-b+sr+Cyrl/strings.xml:372: Warning: Replace "..." with ellipsis character (…, &#8230;) ? [TypographyEllipsis]
+    <string name="splitting">Раздвајање...</string>
+                             ~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values-hr/strings.xml:372: Warning: Replace "..." with ellipsis character (…, &#8230;) ? [TypographyEllipsis]
+    <string name="splitting">Razdvoji...</string>
+                             ~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values-b+sr+Cyrl/strings.xml:412: Warning: Replace "..." with ellipsis character (…, &#8230;) ? [TypographyEllipsis]
+    <string name="unlocking">Откључавам...</string>
+                             ~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values-hr/strings.xml:412: Warning: Replace "..." with ellipsis character (…, &#8230;) ? [TypographyEllipsis]
+    <string name="unlocking">Otključam...</string>
+                             ~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values-b+sr+Cyrl/strings.xml:478: Warning: Replace "..." with ellipsis character (…, &#8230;) ? [TypographyEllipsis]
+    <string name="scan_detecting">Откривам ивице страница...</string>
+                                  ~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values-hr/strings.xml:478: Warning: Replace "..." with ellipsis character (…, &#8230;) ? [TypographyEllipsis]
+    <string name="scan_detecting">Otkrivanje rubova stranica...</string>
+                                  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values-b+sr+Cyrl/strings.xml:484: Warning: Replace "..." with ellipsis character (…, &#8230;) ? [TypographyEllipsis]
+    <string name="preparing_edit">Припремам текст за уређивање...</string>
+                                  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values-hr/strings.xml:484: Warning: Replace "..." with ellipsis character (…, &#8230;) ? [TypographyEllipsis]
+    <string name="preparing_edit">Priprema teksta za uređivanje...</string>
+                                  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values-b+sr+Cyrl/strings.xml:507: Warning: Replace "..." with ellipsis character (…, &#8230;) ? [TypographyEllipsis]
+    <string name="tts_starting">Читам наглас...</string>
+                                ~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values-hr/strings.xml:507: Warning: Replace "..." with ellipsis character (…, &#8230;) ? [TypographyEllipsis]
+    <string name="tts_starting">Čitam naglas...</string>
+                                ~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values-b+sr+Cyrl/strings.xml:529: Warning: Replace "..." with ellipsis character (…, &#8230;) ? [TypographyEllipsis]
+    <string name="save_as_format">Сачувај као...</string>
+                                  ~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values-hr/strings.xml:529: Warning: Replace "..." with ellipsis character (…, &#8230;) ? [TypographyEllipsis]
+    <string name="save_as_format">Spremi kao...</string>
+                                  ~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values-b+sr+Cyrl/strings.xml:603: Warning: Replace "..." with ellipsis character (…, &#8230;) ? [TypographyEllipsis]
+    <string name="files_browse">Прегледај...</string>
+                                ~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values-hr/strings.xml:603: Warning: Replace "..." with ellipsis character (…, &#8230;) ? [TypographyEllipsis]
+    <string name="files_browse">Pregledaj...</string>
+                                ~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values-hr/strings.xml:614: Warning: Replace "..." with ellipsis character (…, &#8230;) ? [TypographyEllipsis]
+    <string name="files_move">Premjesti u...</string>
+                              ~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values-b+sr+Cyrl/strings.xml:654: Warning: Replace "..." with ellipsis character (…, &#8230;) ? [TypographyEllipsis]
+    <string name="backup_restoring">Повратак...</string>
+                                    ~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values-hr/strings.xml:654: Warning: Replace "..." with ellipsis character (…, &#8230;) ? [TypographyEllipsis]
+    <string name="backup_restoring">Obnavljam...</string>
+                                    ~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values-b+sr+Cyrl/strings.xml:685: Warning: Replace "..." with ellipsis character (…, &#8230;) ? [TypographyEllipsis]
+    <string name="ai_checking">Проверавам кључ...</string>
+                               ~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values-hr/strings.xml:685: Warning: Replace "..." with ellipsis character (…, &#8230;) ? [TypographyEllipsis]
+    <string name="ai_checking">Provjera ključa...</string>
+                               ~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values-b+sr+Cyrl/strings.xml:715: Warning: Replace "..." with ellipsis character (…, &#8230;) ? [TypographyEllipsis]
+    <string name="batch_running">Обрађујем...</string>
+                                 ~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values-hr/strings.xml:715: Warning: Replace "..." with ellipsis character (…, &#8230;) ? [TypographyEllipsis]
+    <string name="batch_running">Obrada...</string>
+                                 ~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values-b+sr+Cyrl/strings.xml:726: Warning: Replace "..." with ellipsis character (…, &#8230;) ? [TypographyEllipsis]
+    <string name="checking">Проверавам...</string>
+                            ~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values-hr/strings.xml:726: Warning: Replace "..." with ellipsis character (…, &#8230;) ? [TypographyEllipsis]
+    <string name="checking">Provjera...</string>
+                            ~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values-b+sr+Cyrl/strings.xml:769: Warning: Replace "..." with ellipsis character (…, &#8230;) ? [TypographyEllipsis]
+    <string name="sanitizing">Уклањам скривене податке...</string>
+                              ~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values-hr/strings.xml:769: Warning: Replace "..." with ellipsis character (…, &#8230;) ? [TypographyEllipsis]
+    <string name="sanitizing">Uklanjanje skrivenih podataka...</string>
+                              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values-b+sr+Cyrl/strings.xml:774: Warning: Replace "..." with ellipsis character (…, &#8230;) ? [TypographyEllipsis]
+    <string name="sign_save_as">Потпиши и сачувај као...</string>
+                                ~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values-hr/strings.xml:774: Warning: Replace "..." with ellipsis character (…, &#8230;) ? [TypographyEllipsis]
+    <string name="sign_save_as">Potpiši i spremi kao...</string>
+                                ~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values-b+sr+Cyrl/strings.xml:775: Warning: Replace "..." with ellipsis character (…, &#8230;) ? [TypographyEllipsis]
+    <string name="signing">Потписујем...</string>
+                           ~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values-hr/strings.xml:775: Warning: Replace "..." with ellipsis character (…, &#8230;) ? [TypographyEllipsis]
+    <string name="signing">Potpisujem...</string>
+                           ~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values-b+sr+Cyrl/strings.xml:780: Warning: Replace "..." with ellipsis character (…, &#8230;) ? [TypographyEllipsis]
+    <string name="summarizing">Сумирам...</string>
+                               ~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values-hr/strings.xml:780: Warning: Replace "..." with ellipsis character (…, &#8230;) ? [TypographyEllipsis]
+    <string name="summarizing">Sažetak...</string>
+                               ~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values-b+sr+Cyrl/strings.xml:790: Warning: Replace "..." with ellipsis character (…, &#8230;) ? [TypographyEllipsis]
+    <string name="translating">Транслатинг...</string>
+                               ~~~~~~~~~~~~~~
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/values-hr/strings.xml:790: Warning: Replace "..." with ellipsis character (…, &#8230;) ? [TypographyEllipsis]
+    <string name="translating">Prevodim...</string>
+                               ~~~~~~~~~~~
+
+   Explanation for issues of type "TypographyEllipsis":
+   You can replace the string "..." with a dedicated ellipsis character,
+   ellipsis character (u2026, &#8230;). This can help make the text more
+   readable.
+
+   https://en.wikipedia.org/wiki/Ellipsis
+
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml:2: Warning: The application adaptive icon is missing a monochrome tag [MonochromeLauncherIcon]
+<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+^
+
+   Explanation for issues of type "MonochromeLauncherIcon":
+   If android:roundIcon and android:icon are both in your manifest, you must
+   either remove the reference to android:roundIcon if it is not needed; or,
+   supply the monochrome icon in the drawable defined by the android:roundIcon
+   and android:icon attribute.
+
+   For example, if android:roundIcon and android:icon are both in the
+   manifest, a launcher might choose to use android:roundIcon over
+   android:icon to display the adaptive app icon. Therefore, your themed
+   application iconwill not show if your monochrome attribute is not also
+   specified in android:roundIcon.
+
+/home/runner/work/SignumPDF/SignumPDF/app/src/main/java/io/github/karlagathon/signumpdf/MainActivity.kt:153: Information: Calling this method indicates use of dynamic shortcuts, but there are no calls to methods that track shortcut usage, such as pushDynamicShortcut or reportShortcutUsed. Calling these methods is recommended, as they track shortcut usage and allow launchers to adjust which shortcuts appear based on activation history. Please see https://developer.android.com/develop/ui/views/launch/shortcuts/managing-shortcuts#track-usage [ReportShortcutUsage]
+        androidx.core.content.pm.ShortcutManagerCompat.setDynamicShortcuts(this, listOf(
+        ^
+
+   Explanation for issues of type "ReportShortcutUsage":
+   Reporting shortcut usage is important to improving the ranking of
+   shortcuts
+
+   https://developer.android.com/develop/ui/views/launch/shortcuts/managing-shortcuts
+
+0 errors, 724 warnings
