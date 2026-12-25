@@ -1,5 +1,6 @@
 package io.github.karlagathon.signumpdf.ui.home
 
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.foundation.border
 import androidx.compose.foundation.background
@@ -218,7 +219,7 @@ fun ToolsBody(embedded: Boolean, initialQuery: String = "") {
         }
         if (!low) STextField(query, { query = it }, stringResource(R.string.search_tools),
             Modifier.padding(horizontal = Dims.margin, vertical = 8.dp).focusRequester(searchFocus))
-        androidx.compose.foundation.layout.BoxWithConstraints(Modifier.weight(1f)) { val room = maxHeight
+        androidx.compose.foundation.layout.Box(Modifier.weight(1f)) {
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = Dims.margin),
             verticalArrangement = Arrangement.spacedBy(8.dp)) {
             if (cat == 0 && query.isBlank()) {
@@ -236,42 +237,36 @@ fun ToolsBody(embedded: Boolean, initialQuery: String = "") {
                 val fit = io.github.karlagathon.signumpdf.ui.components.fit157()
                 val fontScale = androidx.compose.ui.platform.LocalDensity.current.fontScale
                 val columns = fit.groups(fontScale)
-                val height = if (fontScale <= 1.15f) 124.dp else 150.dp
+                // 1.6.8 (approved "All tools" mockup of 25.12.2026, missed until now): one slim row per group, no numbers
                 val summaries = mapOf(
-                    C_CREATE to listOf(R.string.t_scan, R.string.t_create, R.string.t_edit),
-                    C_PAGES to listOf(R.string.t_pages),
+                    C_CREATE to listOf(R.string.t_scan, R.string.t_sign, R.string.t_edit),
+                    C_PAGES to listOf(R.string.merge, R.string.split, R.string.compress),
                     C_CONVERT to listOf(R.string.cv_pdf_docx),
-                    C_SECURE to listOf(R.string.t_protect, R.string.unlock),
-                    C_READ to listOf(R.string.t_ocr, R.string.translate),
+                    C_SECURE to listOf(R.string.t_protect, R.string.redact),
+                    C_READ to listOf(R.string.t_ocr, R.string.read_aloud),
                     C_ADV to listOf(R.string.compare, R.string.batch_title),
                 )
-                // beta.26 (redesign 1.2, tiles C2-d): each group a tile with its own coloured icon and the number of tools
-                categories.chunked(columns).forEach { row ->
-                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                categories.chunked(if (columns >= 3) 3 else 1).forEach { row ->
+                    Row(Modifier.fillMaxWidth().height(androidx.compose.foundation.layout.IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                         row.forEach { (id, icon, title) ->
-                            val shape = RoundedCornerShape(20.dp)
+                            val shape = RoundedCornerShape(16.dp)
                             val (ca, cb) = groupColours(id)
-                            Column(Modifier.weight(1f).height(if (low && columns == 3) ((room - 14.dp) / 2).coerceIn((62 + 42 * fontScale).dp, 142.dp) else height + 18.dp).clip(shape).background(c.surface)
+                            Row(Modifier.weight(1f).fillMaxHeight().heightIn(min = 64.dp).clip(shape).background(c.surface)
                                 .border(Dims.border, c.cardOutline, shape)
-                                .clickable(role = Role.Button) { cat = id }.testTag("tools_category_$id").padding(horizontal = 14.dp, vertical = if (low) 8.dp else 14.dp),
-                                verticalArrangement = Arrangement.SpaceBetween) {
-                                Row(verticalAlignment = Alignment.CenterVertically) {
-                                    Box(Modifier.size(if (low) 36.dp else 46.dp).clip(RoundedCornerShape(if (low) 11.dp else 14.dp))
-                                        .background(androidx.compose.ui.graphics.Brush.linearGradient(listOf(ca, cb))), contentAlignment = Alignment.Center) {
-                                        Icon(icon, null, tint = androidx.compose.ui.graphics.Color.White, modifier = Modifier.size(26.dp))
-                                    }
-                                    Spacer(Modifier.weight(1f))
-                                    Text("${tools.count { it.cat == id }}", color = c.text2, style = MaterialTheme.typography.titleMedium)
+                                .clickable(role = Role.Button) { cat = id }.testTag("tools_category_$id").padding(horizontal = 12.dp, vertical = if (low) 8.dp else 10.dp),
+                                horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
+                                Box(Modifier.size(40.dp).clip(RoundedCornerShape(11.dp))
+                                    .background(androidx.compose.ui.graphics.Brush.linearGradient(listOf(ca, cb))), contentAlignment = Alignment.Center) {
+                                    Icon(icon, null, tint = androidx.compose.ui.graphics.Color.White, modifier = Modifier.size(22.dp))
                                 }
-                                Column {
-                                    Text(stringResource(title), color = c.text, style = MaterialTheme.typography.titleMedium,
-                                        maxLines = if (low) 1 else 2, overflow = TextOverflow.Ellipsis)
+                                Column(Modifier.weight(1f)) {
+                                    Text(stringResource(title), color = c.text, style = MaterialTheme.typography.titleSmall, maxLines = 2)
                                     Text(summaries.getValue(id).joinToString(" · ") { App.str(it) },
-                                        color = c.muted, style = MaterialTheme.typography.bodySmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                        color = c.muted, style = MaterialTheme.typography.bodySmall, maxLines = 2, overflow = TextOverflow.Ellipsis)
                                 }
                             }
                         }
-                        repeat(columns - row.size) { Spacer(Modifier.weight(1f)) }
+                        if (columns >= 3) repeat(3 - row.size) { Spacer(Modifier.weight(1f)) }
                     }
                 }
             } else {
