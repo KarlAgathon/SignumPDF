@@ -106,7 +106,7 @@ class Update157Test {
     }
     private fun has(tag: String) = rule.onAllNodesWithTag(tag, useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty()
     private fun wait(tag: String, ms: Long = 40_000) = try { rule.waitUntil(ms) { rule.openMoreFor(tag); has(tag) } } catch (e: Throwable) { raw("FAIL_wait_$tag"); throw AssertionError("$tag not shown, top=${App.top}", e) }
-    private fun tap(tag: String) { wait(tag); rule.onNodeWithTag(tag, useUnmergedTree = true).performClick(); rule.waitForIdle() }
+    private fun tap(tag: String) { Thread.sleep(300); if (!has(tag) && tag == "mark_hide154" && has("mark_more")) rule.onNodeWithTag("mark_more", useUnmergedTree = true).performClick(); wait(tag); rule.onNodeWithTag(tag, useUnmergedTree = true).performClick(); rule.waitForIdle() }
     /** a real finger through the whole system, not a simulated Compose event */
     private fun finger(a: Offset, b: Offset? = null, hold: Long = 0, steps: Int = 12) {
         val pts = listOfNotNull(a, b)
@@ -254,7 +254,7 @@ class Update157Test {
             for ((n, to) in listOf("left_top" to Offset(0f, 0f), "right_top" to Offset(v.width.toFloat(), 0f), "left_low" to Offset(0f, v.height.toFloat()), "right_low" to Offset(v.width - 5f, v.height - 5f), "middle" to Offset(v.width * .5f, v.height * .4f))) {
                 // a corner by the grip, the middle by any icon
                 val b = box("mark_bar154"); val from = if (n == "middle") b.center else box("mark_move154").center
-                finger(from + origin(), to + (from - b.center).let { if (n.startsWith("left")) Offset(20f, it.y) else if (n == "middle") Offset.Zero else Offset(from.x - b.right, it.y) } + origin(), steps = 25); val at = box("mark_bar154")
+                finger(from + origin(), to + (from - b.center).let { if (n.startsWith("left")) Offset(20f, it.y) else if (n == "middle") Offset.Zero else Offset(from.x - b.right, it.y) } + origin(), steps = 25); if (has("mark_tab154")) tap("mark_tab154"); val at = box("mark_bar154")
                 fits("mark_bar154"); assertTrue("off the dots", !at.overlaps(box("sr_menu_handle")))
                 if (n.startsWith("left")) assertTrue("at the left $at", at.left < v.width * .14f); if (n.startsWith("right")) assertTrue("at the right $at", at.right > v.width * .86f)
                 if (n.endsWith("top")) assertTrue("at the top $at", at.top < v.height * .22f)

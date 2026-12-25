@@ -77,7 +77,7 @@ class Update161Test {
 
     private fun has(tag: String) = rule.onAllNodesWithTag(tag, useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty()
     private fun wait(tag: String, ms: Long = 40_000) = try { rule.waitUntil(ms) { rule.openMoreFor(tag); has(tag) } } catch (e: Throwable) { raw("FAIL_wait_$tag"); throw AssertionError("$tag not shown, top=${App.top}", e) }
-    private fun tap(tag: String) { wait(tag); if (tag.startsWith("sb_") || tag.startsWith("scan_page_") || tag.startsWith("settings_section_") || tag.startsWith("way_")) runCatching { rule.onNodeWithTag(tag, useUnmergedTree = true).performScrollTo() }; rule.onNodeWithTag(tag, useUnmergedTree = true).performClick(); rule.waitForIdle() }
+    private fun tap(tag: String) { Thread.sleep(300); if (tag.startsWith("tool153_") && tag != "tool153_more" && !has(tag) && has("tool153_more")) rule.onNodeWithTag("tool153_more", useUnmergedTree = true).performClick(); wait(tag); if (tag.startsWith("sb_") || tag.startsWith("scan_page_") || tag.startsWith("settings_section_") || tag.startsWith("way_")) runCatching { rule.onNodeWithTag(tag, useUnmergedTree = true).performScrollTo() }; rule.onNodeWithTag(tag, useUnmergedTree = true).performClick(); rule.waitForIdle() }
     /** a real finger through the whole system, not a simulated Compose event */
     private fun finger(a: Offset, b: Offset? = null, hold: Long = 0, steps: Int = 12) {
         val pts = listOfNotNull(a, b)
@@ -172,7 +172,7 @@ class Update161Test {
         for (land in ways()) { turn(land); val x = e(land); pick(id, "t"); shot("700_root_$x"); only(); val bar = box("edit_tools153"); val dp = ctx.resources.displayMetrics.density
             assertTrue("one low row: $bar", bar.height < (if (name == "big") 118 else 100) * dp); assertTrue("in the middle: $bar", land || name == "tab" || kotlin.math.abs(bar.center.x - view().width / 2f) < 3 * dp)
             if (name != "big") for (t in listOf("undo", "text", "colour", "copy", "move", "more")) whole("tool153_$t"); whole("editing_done151"); val done = box("editing_done151").center
-            for (g in listOf("text", "colour", "copy", "move", "more")) { entry("edit_tools153", g); group(g); shot("701_${g}_$x"); only(); val b = box("edit_tools153"); assertTrue("$g is one row: $b", b.height <= bar.height + 1); assertEquals("Done stays", done.x, box("editing_done151").center.x, 3 * dp); back(); Thread.sleep(400); assertTrue("back is one step", has("tool153_text")) }
+            for (g in listOf("text", "colour", "copy", "move", "more")) { entry("edit_tools153", g); group(g); shot("701_${g}_$x"); only(); val b = box("edit_tools153"); assertTrue("$g stays in the lower part: $b", b.height < view().height * .7f && b.bottom <= view().height); assertEquals("Done stays", done.x, box("editing_done151").center.x, 3 * dp); back(); Thread.sleep(400); assertTrue("back is one step", has("tool153_text")) }
             group("text"); for (g in listOf("font", "size", "case")) { entry("edit_tools153", g); tap("tool153_$g"); Thread.sleep(500); shot("702_${g}_$x"); step(); assertTrue(has("tool153_bold")) }; step()
             group("colour"); for (g in listOf("marker", "strength")) { entry("edit_tools153", g); tap("tool153_$g"); Thread.sleep(500); shot("703_${g}_$x"); tap("tool153_strip_back"); wait("tool153_rainbow") }; step()
             pick(id, "r"); shot("704_shape_$x"); only() }

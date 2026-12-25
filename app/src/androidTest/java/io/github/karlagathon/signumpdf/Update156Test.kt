@@ -106,7 +106,7 @@ class Update156Test {
     }
     private fun has(tag: String) = rule.onAllNodesWithTag(tag, useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty()
     private fun wait(tag: String, ms: Long = 40_000) = try { rule.waitUntil(ms) { rule.openMoreFor(tag); has(tag) } } catch (e: Throwable) { raw("FAIL_wait_$tag"); throw AssertionError("$tag not shown, top=${App.top}", e) }
-    private fun tap(tag: String) { wait(tag); rule.onNodeWithTag(tag, useUnmergedTree = true).performClick(); rule.waitForIdle() }
+    private fun tap(tag: String) { Thread.sleep(300); if (!has(tag) && tag == "mark_hide154" && has("mark_more")) rule.onNodeWithTag("mark_more", useUnmergedTree = true).performClick(); wait(tag); rule.onNodeWithTag(tag, useUnmergedTree = true).performClick(); rule.waitForIdle() }
     /** a real finger through the whole system, not a simulated Compose event */
     private fun finger(a: Offset, b: Offset? = null, hold: Long = 0, steps: Int = 12) {
         val pts = listOfNotNull(a, b)

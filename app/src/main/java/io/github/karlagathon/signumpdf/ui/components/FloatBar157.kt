@@ -315,11 +315,11 @@ private fun RowScope.LongRow159(rowTag: String, list: List<BarItem157>, rowKey: 
         Box(Modifier.fillMaxWidth().height(14.dp).semantics { contentDescription = moveLabel }.testTag(moveTag), contentAlignment = Alignment.Center) { Box(Modifier.size(38.dp, 4.dp).clip(CircleShape).background(Color(0xFF6A665E))) }
         if (panel.isEmpty()) SideEffect { bar.panel165 = null }
         else Box(Modifier.onGloballyPositioned { bar.panel165 = Rect(it.positionInWindow(), it.size.toSize()) }.testTag("${rowTag}_panel")) {
-            Centred166(panel.size, columns, cell, 70) { i, m -> val e = panel[i]; Entry157(e, itemTag(e.key), m, 1) }
+            Centred166(panel.size, columns, cell, 70) { i, m -> val e = panel[i]; Entry157(e, if (e.key == "hide") hideTag else itemTag(e.key), m, 1) }
         }
         Row(Modifier.testTag(rowTag), verticalAlignment = Alignment.CenterVertically) {
             if (lead != null) Box(Modifier.width(cell), contentAlignment = Alignment.Center) { Row { lead.invoke(this, area) } }
-            shown.forEach { e -> Entry157(e, itemTag(e.key), Modifier.width(cell), 1, words) }
+            shown.forEach { e -> Entry157(e, if (e.key == "hide") hideTag else itemTag(e.key), Modifier.width(cell), 1, words) }
             if (grid) Spacer(Modifier.width(cell * (columns - leads - 1).coerceAtLeast(0)))
             End166(end, closeTag, Modifier.width(cell), words)
         }
