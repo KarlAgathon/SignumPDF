@@ -383,7 +383,7 @@ class Release111Test {
         val filename = bounds(rule.onNodeWithTag("action_sheet_filename", useUnmergedTree = true))
         assertTrue(filename.top > sheet.top + density && filename.bottom <= sheet.bottom)
         assertTrue(filename.left >= sheet.left && filename.right <= sheet.right)
-        rule.onNodeWithTag("document_print").assertExists()
+        rule.onNodeWithTag("document_search").assertExists()
         rule.onNodeWithTag("document_export").assertExists()
         for (index in 0..5) {
             val node = rule.onNodeWithTag("document_category_$index", useUnmergedTree = true)
@@ -400,7 +400,7 @@ class Release111Test {
         shot("41_action_menu")
         val scroll = rule.onNodeWithTag("document_actions_scroll", useUnmergedTree = true)
         val menu = rule.onNodeWithTag("document_actions_sheet", useUnmergedTree = true)
-        rule.onNodeWithTag("document_print").performScrollTo()
+        rule.onNodeWithTag("document_search").performScrollTo()
         scroll.performTouchInput { swipeDown() }
         menu.assertIsDisplayed()
         scroll.performTouchInput { swipeUp() }
