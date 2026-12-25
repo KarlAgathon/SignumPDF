@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.github.karlagathon.signumpdf.Release127SignatureTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-12-25T08:06:00" hostname="ip-10-0-140-144" time="0.413">
+  <properties/>
+  <testcase name="labelPointsToTheSignatureAndPrintedHintsAreMasked" classname="io.github.karlagathon.signumpdf.Release127SignatureTest" time="0.085"/>
+  <testcase name="twoPrintedTitleLinesJoinedByAnAccentAreStillPrint" classname="io.github.karlagathon.signumpdf.Release127SignatureTest" time="0.097"/>
+  <testcase name="printedPageOffersNoSignature" classname="io.github.karlagathon.signumpdf.Release127SignatureTest" time="0.057"/>
+  <testcase name="signatureLabelsAreRecognisedInTheAppLanguages" classname="io.github.karlagathon.signumpdf.Release127SignatureTest" time="0.001"/>
+  <testcase name="signatureOnAGreyCardAndOnABankCardStripIsFound" classname="io.github.karlagathon.signumpdf.Release127SignatureTest" time="0.077"/>
+  <testcase name="tinyOrEmptyInputIsSafe" classname="io.github.karlagathon.signumpdf.Release127SignatureTest" time="0.002"/>
+  <testcase name="everySignatureInAFormTableIsFound" classname="io.github.karlagathon.signumpdf.Release127SignatureTest" time="0.094"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
