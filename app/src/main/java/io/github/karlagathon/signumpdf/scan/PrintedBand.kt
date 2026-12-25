@@ -28,6 +28,9 @@ internal object PrintedBand {
             val dark = mat(); Imgproc.threshold(small, dark, 0.45 * paper, 255.0, Imgproc.THRESH_BINARY_INV)
             val nine = Imgproc.getStructuringElement(Imgproc.MORPH_RECT, Size(9.0, 9.0)).also(owned::add)
             Imgproc.morphologyEx(dark, dark, Imgproc.MORPH_CLOSE, nine)
+            // thin things that only touch the band (lines of text near it) are cut off again
+            val eleven = Imgproc.getStructuringElement(Imgproc.MORPH_RECT, Size(11.0, 11.0)).also(owned::add)
+            Imgproc.morphologyEx(dark, dark, Imgproc.MORPH_OPEN, eleven)
             val labels = mat(); val stats = mat(); val centres = mat()
             val count = Imgproc.connectedComponentsWithStats(dark, labels, stats, centres, 8, CvType.CV_32S)
             val of = IntArray(w * h).also { labels.get(0, 0, it) }
