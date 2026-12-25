@@ -304,8 +304,9 @@ private fun RowScope.LongRow159(rowTag: String, list: List<BarItem157>, rowKey: 
     var open by remember(rowKey) { mutableStateOf(false) }
     val leads = if (lead == null) 0 else 1
     val most = Grid166.most(area.value)
-    // a row that was opened out of another one shows everything at once
-    val grid = !top && all.size + leads + 1 > most
+    // a row that was opened out of another one shows everything at once, and is never wider than the row it came from, so Done stays
+    val limit = if (!top && bar.columns172 > 0) minOf(most, bar.columns172) else most
+    val grid = !top && all.size + leads + 1 > limit
     val parts = if (top) Menu165.split(all, if (front > 0) front else Grid166.front(area.value)) else all to emptyList()
     val shown = when {
         grid -> emptyList()
@@ -313,7 +314,7 @@ private fun RowScope.LongRow159(rowTag: String, list: List<BarItem157>, rowKey: 
         else -> parts.first + BarItem157("more", Icons.Outlined.MoreHoriz, moreName, on = open) { open = !open }
     }
     val panel = if (grid) all else if (open) parts.second else emptyList()
-    val natural = if (grid) minOf(all.size, most).coerceAtLeast(3) else shown.size + leads + 1
+    val natural = if (grid) minOf(all.size, limit).coerceAtLeast(3) else shown.size + leads + 1
     if (top) bar.columns172 = natural
     val columns = if (top) natural else maxOf(natural, bar.columns172)
     // 1.7.2: Back closes More before it does anything else
