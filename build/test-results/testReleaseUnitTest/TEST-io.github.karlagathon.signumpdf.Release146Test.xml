@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.github.karlagathon.signumpdf.Release146Test" tests="9" skipped="0" failures="0" errors="0" timestamp="2026-12-25T11:48:39" hostname="runnervmee2he" time="0.196">
+  <properties/>
+  <testcase name="detailedChangesComeFromTheDetailsBlocks" classname="io.github.karlagathon.signumpdf.Release146Test" time="0.02"/>
+  <testcase name="storagePathsBecomeReadablePlaces" classname="io.github.karlagathon.signumpdf.Release146Test" time="0.016"/>
+  <testcase name="usableRejectsTinyAndInvalidOutlines" classname="io.github.karlagathon.signumpdf.Release146Test" time="0.013"/>
+  <testcase name="versionIs146" classname="io.github.karlagathon.signumpdf.Release146Test" time="0.013"/>
+  <testcase name="reportSectionsAndNumbersAreReadFromTheReport" classname="io.github.karlagathon.signumpdf.Release146Test" time="0.013"/>
+  <testcase name="sa24HeatmapsDecodeToOrderedCorners" classname="io.github.karlagathon.signumpdf.Release146Test" time="0.057"/>
+  <testcase name="regionIsTheThingUnderTheFingerNotThePage" classname="io.github.karlagathon.signumpdf.Release146Test" time="0.033"/>
+  <testcase name="oldSignatureOverAScanIsItsOwnObjectAndMoves" classname="io.github.karlagathon.signumpdf.Release146Test" time="0.013"/>
+  <testcase name="savedSignatureComesBackAsALiveObject" classname="io.github.karlagathon.signumpdf.Release146Test" time="0.018"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
