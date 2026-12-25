@@ -109,6 +109,12 @@ class MainActivity : FragmentActivity() {
         }
     }
 
+    /** 1.6.9: fingers are only counted (for "taps in one scan"), never where they were */
+    override fun dispatchTouchEvent(ev: android.view.MotionEvent): Boolean {
+        if (ev.actionMasked == android.view.MotionEvent.ACTION_UP) io.github.karlagathon.signumpdf.diagnostics.Resources169.tap()
+        return super.dispatchTouchEvent(ev)
+    }
+
     override fun onPause() {
         io.github.karlagathon.signumpdf.update.BackgroundUpdate.foreground = false
         Diagnostics.stop()

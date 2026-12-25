@@ -624,6 +624,8 @@ internal fun CameraScan(
                                 var lastReason = ""
                                 var lastReasonAt = 0L
                                 ana.setAnalyzer(exec) { img ->
+                                    // 1.6.9: the first picture from the camera ends "Opening" (counted once)
+                                    io.github.karlagathon.signumpdf.diagnostics.Resources169.cameraReady()
                                     // battery: edge detection ~6 times per second is enough for a steady frame
                                     val now0 = android.os.SystemClock.elapsedRealtime()
                                     if (now0 - lastRun < 160) { img.close(); return@setAnalyzer }

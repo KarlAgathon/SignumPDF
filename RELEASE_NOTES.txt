@@ -1,9 +1,16 @@
+SIGNUM PDF 1.6.9 • build 156
+
+- [CHANGED] All tools: the six groups are slim rows without numbers, as in the approved drawing.
+- [CHANGED] More in a document: four actions on top and the six coloured groups of All tools.
+- [CHANGED] Reorder: choose what stands on the bar of a chosen thing and what waits under More. Delete stays.
+- [FIXED] Scan preview: choosing a filter or paper size no longer makes the page smaller.
+- [NEW] Diagnostics: memory and processor over time and by screen, the time of one scan, heat and battery, storage with cleaning of temporary files, and versions compared. Numbers only, kept on the phone, while Diagnostics is on.
+
 SIGNUM PDF 1.6.8 • build 155
 
 - [NEW] Reading: hold a word to choose text; pull the gold ends; Copy, Highlight, Magnifier or Edit.
 - [NEW] Reading and Smart Read: the magnifier is behind More as well. Closing it leads back to reading.
 - [NEW] Smart Read: chosen text also offers Magnifier and Edit.
-- [CHANGED] All tools: the six groups are slim rows without numbers, as in the approved drawing.
 - [NEW] Magnifier with the sentence: draw over the words, then Copy or Edit. These buttons show only inside the magnifier.
 
 SIGNUM PDF 1.6.7 • build 154

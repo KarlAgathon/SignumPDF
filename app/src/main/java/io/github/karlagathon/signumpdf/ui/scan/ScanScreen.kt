@@ -1731,6 +1731,7 @@ fun ScanScreen() {
         replaceEditedSide(editable.copy(rotation = (editable.rotation + degrees) % 360))
     }
     fun retakeCurrent() {
+        io.github.karlagathon.signumpdf.diagnostics.Resources169.retake()
         if (showingOtherSide && page != null) capture(cardFront = page.file.absolutePath)
         else capture(selected)
     }
@@ -1767,6 +1768,7 @@ fun ScanScreen() {
         }
     }
     val preview = rendered
+    if (preview != null) androidx.compose.runtime.SideEffect { io.github.karlagathon.signumpdf.diagnostics.Resources169.pageShown() }
     val enabled = preview != null && fresh160 && !capturing && App.busy == null && !pendingSave && imageExport == null
 
     val pageActs = PageActs153(
@@ -1776,7 +1778,7 @@ fun ScanScreen() {
             },
             autoEdges = { set ->
                 val snapshot = pages
-                App.launchBusy(App.str(R.string.p145_auto_edges), Diagnostics.Operation.SCAN_SAVE) {
+                App.launchBusy(App.str(R.string.p145_auto_edges)) {
                     var missed = 0
                     val found = withContext(Dispatchers.IO) {
                         io.github.karlagathon.signumpdf.scan.FairScanModel(App.appCtx).use { model ->

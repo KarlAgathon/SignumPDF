@@ -200,6 +200,7 @@ internal object Diagnostics {
 
     fun start(activity: Activity) {
         if (!enabled || session != null) return
+        Resources169.start(activity)
         val current = Session(activity)
         session = current
         sessionId = current.id
@@ -230,6 +231,7 @@ internal object Diagnostics {
     }
 
     fun stop() {
+        Resources169.stop()
         val current = session
         session = null
         sampler?.cancel()
@@ -246,7 +248,7 @@ internal object Diagnostics {
         }
     }
 
-    fun navigate(route: Route) { CrashRecorder.screen = route.name; session?.let { it.routes[route.ordinal]++ } }
+    fun navigate(route: Route) { Resources169.navigate(route); CrashRecorder.screen = route.name; session?.let { it.routes[route.ordinal]++ } }
 
     private var scanStart: Pair<Long, Long>? = null
     private var returnedScan: Triple<Long, Long, Outcome>? = null
@@ -256,6 +258,7 @@ internal object Diagnostics {
 
     fun scanEvent(event: ScanEvent) {
         if (enabled) session?.scanEvents?.let { it[event.ordinal]++ }
+        if (event == ScanEvent.AUTOMATIC_ATTEMPT || event == ScanEvent.MANUAL_ATTEMPT) Resources169.shot()
         mark("SCAN " + event.name)
     }
 
@@ -322,6 +325,7 @@ internal object Diagnostics {
         if (ticket == null || ticket.sessionId != current.id) return
         val ms = (SystemClock.elapsedRealtime() - ticket.start).coerceAtLeast(0)
         record(current, ticket.op, outcome, ms)
+        if (outcome == Outcome.SUCCESS && (ticket.op == Operation.SCAN_SAVE || ticket.op == Operation.SCAN_SHARE)) Resources169.scanDone()
         mark("${ticket.op.name} ${outcome.name} ${ms}ms")
     }
 
@@ -453,6 +457,7 @@ internal object Diagnostics {
         enabled = false
         stop()
         sessionId = null
+        Resources169.clear()
         writer.launch {
             segments().forEach { AtomicFile(it).delete() }
             tempReports().listFiles().orEmpty().forEach { it.delete() }
@@ -585,6 +590,7 @@ internal object Diagnostics {
             buildString {
                 appendLine(if (crashes) "SIGNUM PDF CRASH REPORT" else "SIGNUM PDF DIAGNOSTIC REPORT")
                 appendLine("schema_version=1")
+                append(Resources169.report())
                 appendLine("app_version=${BuildConfig.VERSION_NAME}")
                 appendLine("version_code=${BuildConfig.VERSION_CODE}")
                 appendLine("build_type=${BuildConfig.BUILD_TYPE}")
