@@ -315,8 +315,10 @@ private fun RowScope.LongRow159(rowTag: String, list: List<BarItem157>, rowKey: 
     }
     val panel = if (grid) all else if (open) parts.second else emptyList()
     val natural = if (grid) minOf(all.size, limit).coerceAtLeast(3) else shown.size + leads + 1
-    if (top) bar.columns172 = natural
-    val columns = if (top) natural else maxOf(natural, bar.columns172)
+    // lying down and on a tablet the first row is as wide as the widest short group (the text one, nine cells): that group
+    // stays one low row above the keyboard and Done stays where it is
+    if (top) bar.columns172 = if (Grid166.roomy(area.value)) maxOf(natural, minOf(most, 9)) else natural
+    val columns = if (top) bar.columns172 else maxOf(natural, bar.columns172)
     // 1.7.2: Back closes More before it does anything else
     androidx.activity.compose.BackHandler(enabled = open) { open = false }
     val cell = Grid166.cell(area.value, columns).dp
@@ -331,8 +333,11 @@ private fun RowScope.LongRow159(rowTag: String, list: List<BarItem157>, rowKey: 
         }
         Row(Modifier.testTag(rowTag), verticalAlignment = Alignment.CenterVertically) {
             if (lead != null) Box(Modifier.width(cell), contentAlignment = Alignment.Center) { Row { lead.invoke(this, area) } }
+            // what is free is shared, so the entries of a wide first row stand in its middle
+            val free = (columns - leads - shown.size - 1).coerceAtLeast(0); val ahead = if (top) free / 2 else 0
+            Spacer(Modifier.width(cell * ahead))
             shown.forEach { e -> Entry157(e, if (e.key == "hide") hideTag else itemTag(e.key), Modifier.width(cell), 1, words) }
-            Spacer(Modifier.width(cell * (columns - leads - shown.size - 1).coerceAtLeast(0)))
+            Spacer(Modifier.width(cell * (free - ahead)))
             End166(end, closeTag, Modifier.width(cell), words)
         }
         Spacer(Modifier.height(2.dp))
