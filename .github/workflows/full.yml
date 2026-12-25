@@ -46,7 +46,8 @@ jobs:
           sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
       - run: bash tools/scanner_ai/stage_offline_models.sh offline-scan-assets
       - if: matrix.name != 'release'
-        run: bash ./gradlew assembleDebug assembleDebugAndroidTest --no-daemon --max-workers=2 -PsignumEmulatorTarget=true -PsignumOfflineModelAssetsDir=../offline-scan-assets
+        shell: bash
+        run: bash ./gradlew assembleDebug assembleDebugAndroidTest --no-daemon --max-workers=2 -PsignumEmulatorTarget=true -PsignumOfflineModelAssetsDir=../offline-scan-assets 2>&1 | tee build.log
       - name: The released form for the emulator, the last Stable and this one (signed with the throw-away test key of this machine)
         if: matrix.name == 'release'
         run: |
@@ -78,6 +79,8 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           mkdir -p emu-out && cd emu-out && echo "run ${{ github.run_number }} commit ${{ github.sha }}" > RUN.txt
+          # compiler errors, when the tests could not even be built
+          grep -hE "^e: |error:|What went wrong" -A2 ../build.log > compile.txt 2>/dev/null || rm -f compile.txt
           git init -q -b log && git add -A
           git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm "device tests ${{ github.run_number }}"
           git push -qf "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git" "log:refs/heads/ci-evidence/full-${{ matrix.name }}"
