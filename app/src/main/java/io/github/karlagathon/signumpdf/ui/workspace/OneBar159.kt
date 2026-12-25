@@ -207,7 +207,7 @@ internal fun textExtras159(st: WsState, actions: DocActions, ts: TextSel): List<
         if (copy) e("x_copy") { actions.copySelection(ts) } else null,
         // the magnifier opens right at the chosen words
         if (d != null && !st.editing153) e("x_lens") { val n = ts.norm(); st.lensAt159 = st.scans[st.scanKey(ts.page)]?.chars?.getOrNull(n.a)?.box?.let { b -> Triple(ts.page, (b.left + b.right) / 2, (b.top + b.bottom) / 2) }
-            st.textSel = null; d.lens() } else null,
+            st.lensSel173 = n; st.textSel = null; d.lens() } else null,
         e("x_all") { widen159(st, ts) },
         if (may) e("x_erase") { actions.eraseSelection(ts) } else null,
         if (copy && d != null) e("x_translate") { d.translate(ts) } else null,

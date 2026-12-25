@@ -365,6 +365,8 @@ class WsState(val s: DocumentSession, initialMode: WsMode) {
     val lensOn160 get() = lens159 && !editing153 && (textSel == null || selDragging)
     /** where the magnifier opens: page and place on it; null = the middle of the screen */
     var lensAt159: Triple<Int, Float, Float>? = null
+    /** 1.7.3: the words that were marked on the page when the magnifier was asked for; they stay marked in it */
+    var lensSel173: TextSel? = null
 
     /** the first tab of the order / on-off sheet (0 main, 1 Edit, 2 Insert) */
     var orderTab153 by mutableIntStateOf(0)

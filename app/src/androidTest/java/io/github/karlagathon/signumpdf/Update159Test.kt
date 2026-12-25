@@ -357,6 +357,9 @@ class Update159Test {
     /** the magnifier opens at the chosen words */
     @Test fun q_magnifierForChosenText() {
         val id = open("Lens", letter); choose(id, 0, "Musterstadt"); entry("mark_bar154", "x_lens"); tap("mark_x_lens"); wait("lens159"); Thread.sleep(900); shot("551_lens_$name"); whole("lens159_page"); tap("lens159_bar_close"); gone("lens159")
+        // 1.7.3 (owner's video 25.12.2026): several marked words are all still marked in the magnifier, and Edit takes all of them
+        val many = choose(id, 0, "Stadtwerke Musterstadt"); entry("mark_bar154", "x_lens"); tap("mark_x_lens"); wait("lens168_edit"); Thread.sleep(900); shot("552_lens_many_$name"); tap("lens168_edit")
+        rule.waitUntil(20_000) { state(id).editing153 && state(id).textSel != null }; val got = state(id).textSel!!.norm(); assertEquals("from the first marked letter", many.a, got.a); assertEquals("to the last one", many.b, got.b)
         ui { App.closeWorkspace(id) }
     }
 

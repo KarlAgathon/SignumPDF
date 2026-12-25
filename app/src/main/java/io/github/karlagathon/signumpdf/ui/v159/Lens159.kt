@@ -159,7 +159,9 @@ internal fun BoxScope.Lens159(st: WsState, list: LazyListState, across: androidx
     var words by remember { mutableStateOf(Prefs.lensWords159) }
     var paper by remember { mutableIntStateOf(Prefs.lensPaper159) }
     var finger by remember { mutableStateOf(st.lensAt159?.let { (p, x, y) -> st.pagePlacement[p]?.let { (o, k) -> o + Offset(x * k, y * k) - origin } } ?: Offset.Unspecified) }
-    LaunchedEffect(Unit) { st.lensAt159 = null; st.marking154 = false; st.markTool154 = null }
+    // 1.7.3 (owner's video 25.12.2026: marked words, then Magnifier: only the first word was left): kept until the finger moves on
+    var carried by remember { mutableStateOf(st.lensSel173) }
+    LaunchedEffect(Unit) { st.lensAt159 = null; st.lensSel173 = null; st.marking154 = false; st.markTool154 = null }
     val view = androidx.compose.ui.platform.LocalView.current
     var down by remember { mutableStateOf(false) }
     // 1.6.2: a quick stroke moves the page, and it glides on when the finger leaves
@@ -197,9 +199,11 @@ internal fun BoxScope.Lens159(st: WsState, list: LazyListState, across: androidx
         val scan = st.scans[st.scanKey(page)]
         // 1.6.2 (owner's video 24.12.2026: his own text was not seen): what was added lies above the page and is read as well
         val added = st.overlays.filter { it.page == page }
-        val typed = if (words) LensTyped162.at(added, scan, pt.x, pt.y) else null
-        val here = if (words && typed == null) scan?.let { LensMath159.near(it, pt.x, pt.y) } else null
-        val picked = st.textSel?.takeIf { it.page == page }?.norm()
+        // the marked words are taken as they are, also when the lens had to stand a little away from them
+        val kept = carried?.takeIf { it.page == page }
+        val typed = if (words && kept == null) LensTyped162.at(added, scan, pt.x, pt.y) else null
+        val here = if (words && typed == null) scan?.let { sc -> kept?.a?.takeIf { it in sc.chars.indices } ?: LensMath159.near(sc, pt.x, pt.y) } else null
+        val picked = st.textSel?.takeIf { it.page == page }?.norm() ?: kept
         val said = if (typed != null) typed else remember(scan, here, picked) { if (scan != null && here != null) LensMath159.sentence(scan, here, chosen = picked?.let { it.a..it.b }) else null }
         /** the page and the character right under a finger; null = there is no text */
         fun charUnder(o: Offset): Pair<Int, Int>? {
@@ -227,7 +231,7 @@ internal fun BoxScope.Lens159(st: WsState, list: LazyListState, across: androidx
         }
         Box(Modifier.fillMaxSize().pointerInput(Unit) {
             awaitEachGesture {
-                val first = awaitFirstDown(); first.consume(); glide?.cancel(); finger = first.position; down = true; sliding = false
+                val first = awaitFirstDown(); first.consume(); carried = null; glide?.cancel(); finger = first.position; down = true; sliding = false
                 val speed = Speed162(); speed.add(first.uptimeMillis, first.position.x, first.position.y)
                 fun now(): Offset = speed.now().let { (x, y) -> Offset(x, y) / density.density }
                 fun throwIt() { val v = -now().y * density.density; glide = scope.launch { list.scroll { with(fling) { performFling(v) } } } }
