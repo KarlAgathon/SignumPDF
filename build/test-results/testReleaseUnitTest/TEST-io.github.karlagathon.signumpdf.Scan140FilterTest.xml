@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.github.karlagathon.signumpdf.Scan140FilterTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-25T21:44:29" hostname="runnervmee2he" time="0.046">
+  <properties/>
+  <testcase name="documentKeepsBlueInkAndWhitePaper" classname="io.github.karlagathon.signumpdf.Scan140FilterTest" time="0.021"/>
+  <testcase name="bluePenKeepsColour" classname="io.github.karlagathon.signumpdf.Scan140FilterTest" time="0.017"/>
+  <testcase name="colourLookRemovesTheBrownShadow" classname="io.github.karlagathon.signumpdf.Scan140FilterTest" time="0.008"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
