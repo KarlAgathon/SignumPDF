@@ -106,9 +106,12 @@ internal fun <T> TilePages(
                 }
             }
         }
-        // after turning the phone the old position may lie between two pages
-        LaunchedEffect(pagePx, pages.size) {
-            scroll.scrollTo((scroll.value.toFloat() / pagePx).roundToInt().coerceIn(0, pages.size - 1) * pagePx)
+        // after turning the phone (or when the bars come and go) the old position may lie between two pages.
+        // It is put right only once the new length of the list is known: earlier it would be held to the old one.
+        LaunchedEffect(scroll, pagePx, pages.size) {
+            snapshotFlow { scroll.maxValue }.collect { most ->
+                if (most != Int.MAX_VALUE) scroll.scrollTo((scroll.value.toFloat() / pagePx).roundToInt().coerceIn(0, pages.size - 1) * pagePx)
+            }
         }
         Column(Modifier.fillMaxSize().verticalScroll(scroll, flingBehavior = rememberSnapFlingBehavior(snap))) {
             pages.forEach { lines ->
