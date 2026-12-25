@@ -72,6 +72,19 @@ class Update173Test {
         assertNotNull(SignumD.run(page()))
     }
 
+    @Test fun d_printed_band_stays_dark() {
+        val b = Bitmap.createBitmap(900, 1200, Bitmap.Config.ARGB_8888); val c = Canvas(b); val p = Paint()
+        c.drawColor(Color.rgb(195, 190, 185))
+        p.color = Color.rgb(25, 25, 25); c.drawRect(0f, 1080f, 900f, 1200f, p)
+        c.drawRect(200f, 400f, 700f, 440f, p)
+        p.color = Color.WHITE; c.drawRect(300f, 1125f, 600f, 1150f, p)
+        check(io.github.karlagathon.signumpdf.scan.OpenCvScanner.initialize())
+        val out = io.github.karlagathon.signumpdf.scan.OpenCvScanner.enhance(b, ScanFilter.WHITEBOARD).bitmap
+        assertTrue("paper is not white", Color.red(out.getPixel(100, 200)) > 235)
+        for (x in listOf(40, 200, 850)) assertTrue("the band was bleached at $x", Color.red(out.getPixel(x, 1100)) < 110)
+        assertTrue("the white writing on the band is gone", Color.red(out.getPixel(450, 1137)) > 200)
+    }
+
     @Test fun c_warning_before_it_is_chosen() {
         var chosen = false
         instr.runOnMainSync { SignumDAsk.ask(ScanFilter.WHITEBOARD) { chosen = true } }

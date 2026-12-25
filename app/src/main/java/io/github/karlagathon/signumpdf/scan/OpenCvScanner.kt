@@ -661,6 +661,7 @@ internal object OpenCvScanner {
             }
             filter == ScanFilter.GRAY -> normalized
             else -> {
+                if (!card) PrintedBand.keep(gray, background)
                 // beta.21: every channel is divided by the SAME gray paper level (so no channel gets its own halo round
                 // dark letters), times one white-balance gain per channel taken from the paper itself (so a warm or
                 // cool light cast still goes away — the reason 1.2.3 used separate levels).
