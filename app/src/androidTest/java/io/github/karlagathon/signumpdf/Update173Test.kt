@@ -79,6 +79,23 @@ class Update173Test {
         assertNotNull(SignumD.run(page()))
     }
 
+    /** 1.7.4: a page is computed once; asked again it is taken from the memory, also without a living model process */
+    @Test fun f_a_page_is_computed_once() {
+        giveModel()
+        SignumD.enable(ScanFilter.WHITEBOARD)
+        val name = "test-page-${System.nanoTime()}"
+        val first = SignumD.run(page(), name)!!
+        SignumD.dieNextRun = true
+        val again = SignumD.run(page(), name)
+        assertNotNull("computed a second time", again)
+        assertTrue("another picture came back", first.sameAs(again))
+        assertFalse(SignumD.blocked)
+        // another size of the same page uses what the model already said and stays close to the first
+        SignumD.dieNextRun = false
+        val small = SignumD.run(Bitmap.createScaledBitmap(page(), 450, 600, true), name)!!
+        assertTrue(kotlin.math.abs(Color.red(small.getPixel(30, 40)) - Color.red(first.getPixel(60, 80))) < 14)
+    }
+
     @Test fun d_printed_band_stays_dark() {
         val b = Bitmap.createBitmap(900, 1200, Bitmap.Config.ARGB_8888); val c = Canvas(b); val p = Paint()
         c.drawColor(Color.rgb(195, 190, 185))

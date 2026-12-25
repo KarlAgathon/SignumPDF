@@ -914,6 +914,29 @@ object ScanLooks {
         }
     }
 
+    /**
+     * 1.7.4, the board look of a scanned page. [dark]: how much darker each spot is than the paper round it (0..255).
+     * Paper and glare become white; thin print that is clearly darker than its surroundings stays readable; only real
+     * colour (markers, stamps) is made stronger, so black print does not get coloured seams.
+     */
+    fun whiteboard(px: IntArray, dark: ByteArray) {
+        val curve = FloatArray(256) { val v = it / 255f; if (v >= 0.86f) 1f else (v / 0.86f) * (v / 0.86f) }
+        for (i in px.indices) {
+            val p = px[i]; val r0 = p shr 16 and 255; val g0 = p shr 8 and 255; val b0 = p and 255
+            var r = curve[r0]; var g = curve[g0]; var b = curve[b0]
+            val m = (r + g + b) / 3f
+            val chroma = (maxOf(r0, g0, b0) - minOf(r0, g0, b0)) / 255f
+            val k = 1f + 0.7f * ((chroma - 0.15f) / 0.15f).coerceIn(0f, 1f)
+            r = (m + (r - m) * k).coerceIn(0f, 1f); g = (m + (g - m) * k).coerceIn(0f, 1f); b = (m + (b - m) * k).coerceIn(0f, 1f)
+            val d = dark[i].toInt() and 255
+            if (d > 22) {
+                val ink = ((255f - d * 1.8f) / 255f).coerceAtLeast(0f); val light = 0.299f * r + 0.587f * g + 0.114f * b
+                if (light > ink) { val f = 1f - ((d - 22) / 16f).coerceAtMost(1f) * (1f - ink / light); r *= f; g *= f; b *= f }
+            }
+            px[i] = (0xff shl 24) or ((r * 255f + 0.5f).toInt() shl 16) or ((g * 255f + 0.5f).toInt() shl 8) or (b * 255f + 0.5f).toInt()
+        }
+    }
+
     /** finishes [px] in place for [filter]; [whiteboardCurve]: the WHITEBOARD look still needs its curve */
     fun finish(px: IntArray, filter: ScanFilter, whiteboardCurve: Boolean = false) {
         when (filter) {

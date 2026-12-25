@@ -39,13 +39,16 @@ class SignumDProvider : ContentProvider() {
             val input = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
             val bytes = File(extras.getString("in")!!).readBytes()
             input.copyPixelsFromBuffer(ByteBuffer.wrap(bytes))
-            val out = SignumDModel.clean(context!!, input, extras.getString("model")?.takeIf { io.github.karlagathon.signumpdf.BuildConfig.DEBUG })
+            val steps = LongArray(3)
+            val out = SignumDModel.clean(context!!, input, extras.getString("model")?.takeIf { io.github.karlagathon.signumpdf.BuildConfig.DEBUG },
+                extras.getString("gain")?.let(::File), steps)
             val buffer = ByteBuffer.allocate(out.byteCount); out.copyPixelsToBuffer(buffer)
             File(extras.getString("out")!!).writeBytes(buffer.array())
             Bundle().apply {
                 putBoolean("ok", true)
                 putLong("ms", android.os.SystemClock.elapsedRealtime() - started)
                 putInt("peak_mb", peakMb())
+                putLong("load_ms", steps[0]); putLong("model_ms", steps[1]); putLong("apply_ms", steps[2])
             }
         } catch (e: Throwable) {
             Bundle().apply { putBoolean("ok", false); putString("error", e.javaClass.simpleName) }
@@ -57,6 +60,7 @@ class SignumDProvider : ContentProvider() {
     }.getOrDefault(-1)
 
     override fun onCreate() = true
+    override fun onTrimMemory(level: Int) { SignumDModel.release() }
     override fun query(uri: Uri, projection: Array<out String>?, selection: String?, selectionArgs: Array<out String>?, sortOrder: String?): Cursor? = null
     override fun getType(uri: Uri): String? = null
     override fun insert(uri: Uri, values: ContentValues?): Uri? = null
@@ -73,7 +77,17 @@ object SignumDModel {
     private const val H = 256
     private const val W = 192
 
-    fun clean(context: Context, input: Bitmap, file: String? = null): Bitmap {
+    // 1.7.4: the model stays loaded while pages keep coming, and is let go after a minute of rest
+    private var session: OrtSession? = null
+    private var sessionOf: String? = null
+    private val rest by lazy { android.os.Handler(android.os.Looper.getMainLooper()) }
+    private val letGo = Runnable { release() }
+
+    @Synchronized fun release() { session?.close(); session = null; sessionOf = null }
+
+    /** [kept]: where what the model said about this page is remembered; [steps]: ms for loading, the model, the large photo */
+    @Synchronized fun clean(context: Context, input: Bitmap, file: String? = null, kept: File? = null, steps: LongArray? = null): Bitmap {
+        rest.removeCallbacks(letGo)
         check(OpenCvScanner.initialize())
         val owned = ArrayList<Mat>()
         fun mat() = Mat().also(owned::add)
@@ -83,28 +97,34 @@ object SignumDModel {
             rgba.release()
             val turned = full.cols() > full.rows()
             val page = if (turned) mat().also { Core.rotate(full, it, Core.ROTATE_90_COUNTERCLOCKWISE) } else full
-            val k = min(H.toDouble() / page.rows(), W.toDouble() / page.cols())
-            val sw = max(1, (page.cols() * k).toInt()); val sh = max(1, (page.rows() * k).toInt())
-            val small = mat(); Imgproc.resize(page, small, Size(sw.toDouble(), sh.toDouble()), 0.0, 0.0, Imgproc.INTER_AREA)
-            val x = mat(); Core.copyMakeBorder(small, x, 0, H - sh, 0, W - sw, Core.BORDER_REFLECT)
-            val prompt = prompt(x, ::mat)
-            val y = run(context, file, x, prompt, ::mat)
-            // gain = how much lighter the model made the background at every spot
-            val before = background(x, ::mat); val after = background(y, ::mat)
-            val b = mat(); before.convertTo(b, CvType.CV_32FC3)
-            val a = mat(); after.convertTo(a, CvType.CV_32FC3)
-            Core.max(a, org.opencv.core.Scalar(1.0, 1.0, 1.0), a)
-            val small32 = mat(); Core.divide(b, a, small32)
-            val cropped = small32.submat(0, sh, 0, sw).also(owned::add)
-            val soft = mat(); Imgproc.GaussianBlur(cropped, soft, Size(0.0, 0.0), 1.2)
+            val soft = kept?.let { readGain(it, ::mat) } ?: run {
+                val k = min(H.toDouble() / page.rows(), W.toDouble() / page.cols())
+                val sw = max(1, (page.cols() * k).toInt()); val sh = max(1, (page.rows() * k).toInt())
+                val small = mat(); Imgproc.resize(page, small, Size(sw.toDouble(), sh.toDouble()), 0.0, 0.0, Imgproc.INTER_AREA)
+                val x = mat(); Core.copyMakeBorder(small, x, 0, H - sh, 0, W - sw, Core.BORDER_REFLECT)
+                val prompt = prompt(x, ::mat)
+                val y = run(context, file, x, prompt, ::mat, steps)
+                // gain = how much lighter the model made the background at every spot
+                val before = background(x, ::mat); val after = background(y, ::mat)
+                val b = mat(); before.convertTo(b, CvType.CV_32FC3)
+                val a = mat(); after.convertTo(a, CvType.CV_32FC3)
+                Core.max(a, org.opencv.core.Scalar(1.0, 1.0, 1.0), a)
+                val small32 = mat(); Core.divide(b, a, small32)
+                val cropped = small32.submat(0, sh, 0, sw).also(owned::add)
+                val blurred = mat(); Imgproc.GaussianBlur(cropped, blurred, Size(0.0, 0.0), 1.2)
+                kept?.let { writeGain(it, blurred) }
+                blurred
+            }
+            val applying = android.os.SystemClock.elapsedRealtime()
             val gain = mat(); Imgproc.resize(soft, gain, Size(page.cols().toDouble(), page.rows().toDouble()), 0.0, 0.0, Imgproc.INTER_LINEAR)
             val result = applyGain(page, gain, ::mat)
             val blur = mat(); Imgproc.GaussianBlur(result, blur, Size(0.0, 0.0), 1.4)
             Core.addWeighted(result, 1.35, blur, -0.35, 0.0, result)
             val upright = if (turned) mat().also { Core.rotate(result, it, Core.ROTATE_90_CLOCKWISE) } else result
             val outRgba = mat(); Imgproc.cvtColor(upright, outRgba, Imgproc.COLOR_BGR2RGBA)
-            return Bitmap.createBitmap(input.width, input.height, Bitmap.Config.ARGB_8888).also { Utils.matToBitmap(outRgba, it) }
-        } finally { owned.forEach { it.release() } }
+            return Bitmap.createBitmap(input.width, input.height, Bitmap.Config.ARGB_8888).also { Utils.matToBitmap(outRgba, it)
+                steps?.set(2, android.os.SystemClock.elapsedRealtime() - applying) }
+        } finally { owned.forEach { it.release() }; rest.postDelayed(letGo, 60_000) }
     }
 
     private fun prompt(x: Mat, mat: () -> Mat): Mat {
@@ -127,28 +147,51 @@ object SignumDModel {
         return out
     }
 
-    private fun run(context: Context, file: String?, x: Mat, prompt: Mat, mat: () -> Mat): Mat {
+    private fun writeGain(file: File, gain: Mat) {
+        val values = FloatArray(gain.rows() * gain.cols() * 3).also { gain.get(0, 0, it) }
+        val buffer = ByteBuffer.allocate(8 + values.size * 4).putInt(gain.rows()).putInt(gain.cols())
+        buffer.asFloatBuffer().put(values)
+        runCatching { val part = File(file.path + ".part"); part.writeBytes(buffer.array()); part.renameTo(file) }
+    }
+
+    private fun readGain(file: File, mat: () -> Mat): Mat? = runCatching {
+        if (!file.isFile) return@runCatching null
+        val buffer = ByteBuffer.wrap(file.readBytes()); val rows = buffer.int; val cols = buffer.int
+        if (rows !in 1..H || cols !in 1..W || buffer.remaining() != rows * cols * 12) return@runCatching null
+        val values = FloatArray(rows * cols * 3).also { buffer.asFloatBuffer().get(it) }
+        mat().also { it.create(rows, cols, CvType.CV_32FC3); it.put(0, 0, values) }
+    }.getOrNull()
+
+    private fun loaded(context: Context, file: String?): OrtSession {
+        val wanted = file ?: ASSET
+        session?.let { if (sessionOf == wanted) return it }
+        release()
+        val bytes = if (file != null) File(file).readBytes() else context.assets.open(ASSET).use { it.readBytes() }
+        return OrtSession.SessionOptions().use { options ->
+            options.setIntraOpNumThreads(4)
+            // less memory matters more here than the last bit of speed
+            options.setCPUArenaAllocator(false)
+            options.setMemoryPatternOptimization(false)
+            OrtEnvironment.getEnvironment().createSession(bytes, options)
+        }.also { session = it; sessionOf = wanted }
+    }
+
+    private fun run(context: Context, file: String?, x: Mat, prompt: Mat, mat: () -> Mat, steps: LongArray?): Mat {
         val image = ByteArray(H * W * 3).also { x.get(0, 0, it) }
         val extra = ByteArray(H * W * 3).also { prompt.get(0, 0, it) }
         val values = ByteBuffer.allocateDirect(4 * 6 * H * W).order(ByteOrder.nativeOrder()).asFloatBuffer()
         for (source in listOf(image, extra)) for (c in 0 until 3) for (i in 0 until H * W) values.put((source[i * 3 + c].toInt() and 255) / 255f)
         values.rewind()
-        val environment = OrtEnvironment.getEnvironment()
-        val bytes = if (file != null) File(file).readBytes() else context.assets.open(ASSET).use { it.readBytes() }
-        OrtSession.SessionOptions().use { options ->
-            options.setIntraOpNumThreads(4)
-            // less memory matters more here than the last bit of speed
-            options.setCPUArenaAllocator(false)
-            options.setMemoryPatternOptimization(false)
-            environment.createSession(bytes, options).use { session ->
-                OnnxTensor.createTensor(environment, values, longArrayOf(1, 6, H.toLong(), W.toLong())).use { tensor ->
-                    session.run(mapOf("x" to tensor)).use { result ->
-                        val data = (result[0] as OnnxTensor).floatBuffer
-                        val pixels = ByteArray(H * W * 3)
-                        for (c in 0 until 3) for (i in 0 until H * W) pixels[i * 3 + c] = (data.get(c * H * W + i).coerceIn(0f, 1f) * 255).toInt().toByte()
-                        return mat().also { it.create(H, W, CvType.CV_8UC3); it.put(0, 0, pixels) }
-                    }
-                }
+        val began = android.os.SystemClock.elapsedRealtime()
+        val model = loaded(context, file)
+        val ready = android.os.SystemClock.elapsedRealtime()
+        OnnxTensor.createTensor(OrtEnvironment.getEnvironment(), values, longArrayOf(1, 6, H.toLong(), W.toLong())).use { tensor ->
+            model.run(mapOf("x" to tensor)).use { result ->
+                val data = (result[0] as OnnxTensor).floatBuffer
+                val pixels = ByteArray(H * W * 3)
+                for (c in 0 until 3) for (i in 0 until H * W) pixels[i * 3 + c] = (data.get(c * H * W + i).coerceIn(0f, 1f) * 255).toInt().toByte()
+                steps?.set(0, ready - began); steps?.set(1, android.os.SystemClock.elapsedRealtime() - ready)
+                return mat().also { it.create(H, W, CvType.CV_8UC3); it.put(0, 0, pixels) }
             }
         }
     }

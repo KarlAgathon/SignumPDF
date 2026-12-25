@@ -23,6 +23,7 @@ import androidx.compose.material.icons.outlined.ContentCut
 import androidx.compose.material.icons.outlined.PhotoLibrary
 import androidx.compose.material.icons.outlined.Image
 import android.graphics.Bitmap
+import kotlinx.coroutines.asCoroutineDispatcher
 import kotlinx.coroutines.ensureActive
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -570,7 +571,10 @@ internal data class ScanRender(val bitmap: Bitmap, val fallback: Boolean, val bi
 private fun finishLook(b: Bitmap, filter: ScanFilter, whiteboardCurve: Boolean, sharpen: Boolean, original: Bitmap?): Bitmap {
     val w = b.width; val h = b.height
     val px = IntArray(w * h).also { b.getPixels(it, 0, w, 0, 0, w, h) }
-    io.github.karlagathon.signumpdf.scan.ScanLooks.finish(px, filter, whiteboardCurve)
+    // 1.7.4 (owner's samples 25.12.2026: thin letters of a form broke apart): the board look sees how much darker
+    // every spot is than the paper round it
+    if (filter == ScanFilter.WHITEBOARD && whiteboardCurve) io.github.karlagathon.signumpdf.scan.ScanLooks.whiteboard(px, darkerThanRound(px, w, h))
+    else io.github.karlagathon.signumpdf.scan.ScanLooks.finish(px, filter, whiteboardCurve)
     if (original != null && (filter == ScanFilter.DOCUMENT_COLOR || filter == ScanFilter.SHADOW_FREE)) {
         val row = IntArray(w)
         for (y in 0 until h) {
@@ -582,6 +586,27 @@ private fun finishLook(b: Bitmap, filter: ScanFilter, whiteboardCurve: Boolean, 
     val out = Bitmap.createBitmap(px, w, h, Bitmap.Config.ARGB_8888)
     b.recycle()
     return out
+}
+
+private fun darkerThanRound(px: IntArray, w: Int, h: Int): ByteArray {
+    check(OpenCvScanner.initialize())
+    val gray = ByteArray(w * h) { i -> val p = px[i]; (((p shr 16 and 255) * 77 + (p shr 8 and 255) * 150 + (p and 255) * 29) shr 8).toByte() }
+    val source = org.opencv.core.Mat(h, w, org.opencv.core.CvType.CV_8UC1).also { it.put(0, 0, gray) }
+    val reach = 2.0 * (minOf(w, h) / 250).coerceAtLeast(2) + 1
+    val kernel = org.opencv.imgproc.Imgproc.getStructuringElement(org.opencv.imgproc.Imgproc.MORPH_RECT, org.opencv.core.Size(reach, reach))
+    val dark = org.opencv.core.Mat()
+    try {
+        org.opencv.imgproc.Imgproc.morphologyEx(source, dark, org.opencv.imgproc.Imgproc.MORPH_BLACKHAT, kernel)
+        return ByteArray(w * h).also { dark.get(0, 0, it) }
+    } finally { source.release(); kernel.release(); dark.release() }
+}
+
+private object Early174 {
+    val lane by lazy {
+        java.util.concurrent.Executors.newSingleThreadExecutor { job ->
+            Thread({ android.os.Process.setThreadPriority(android.os.Process.THREAD_PRIORITY_BACKGROUND); job.run() }, "signum-early")
+        }.asCoroutineDispatcher()
+    }
 }
 
 /** Filtered page plus the optional brightness / contrast adjustment (applied once, on the rendered copy). */
@@ -781,7 +806,7 @@ private fun renderIdSheet(page: ScanPage, maxSide: Int): ScanRender? {
                 val trimmed = OpenCvScanner.cleanExterior(source, card = false)
                 if (trimmed !== source) { source.recycle(); source = trimmed }
             }
-            val cleaned = io.github.karlagathon.signumpdf.scan.SignumD.run(source)
+            val cleaned = io.github.karlagathon.signumpdf.scan.SignumD.run(source, "${file.absolutePath}|${file.length()}|${file.lastModified()}|${crop.joinToString()}|${page.rotation}|${page.recipe}")
             source.recycle()
             return if (cleaned != null) ScanRender(cleaned, false, false)
                 else renderScanPageBase(page.copy(filter = io.github.karlagathon.signumpdf.scan.SignumD.previous()), maxSide)
@@ -914,6 +939,26 @@ fun ScanScreen() {
     val backgroundScope = rememberCoroutineScope()
     val backgroundLane = remember { Dispatchers.IO.limitedParallelism(1) }
     var backgroundBusy by remember { mutableIntStateOf(0) }
+    // 1.7.4 (owner: "scanning is fast, the processing takes long"): Signum D pages are worked out while he goes on,
+    // the newest first, on one quiet thread and only while the phone has memory to spare
+    val early174 = remember { HashSet<String>() }
+    LaunchedEffect(pages, backgroundBusy) {
+        if (backgroundBusy > 0 || !io.github.karlagathon.signumpdf.scan.SignumD.early) return@LaunchedEffect
+        val wanted = pages.filter { it.filter == ScanFilter.SIGNUM_D && !it.kind.idDocument }
+            .map { it to "${it.file.absolutePath}|${it.crop.joinToString()}|${it.rotation}" }.filter { it.second !in early174 }
+        if (wanted.isEmpty()) return@LaunchedEffect
+        kotlinx.coroutines.delay(250)
+        for ((page, key) in wanted.asReversed()) {
+            val memory = android.app.ActivityManager.MemoryInfo().also {
+                (ctx.getSystemService(android.content.Context.ACTIVITY_SERVICE) as android.app.ActivityManager).getMemoryInfo(it) }
+            if (memory.lowMemory || memory.availMem < 1_500_000_000L) break
+            withContext(Early174.lane) {
+                io.github.karlagathon.signumpdf.scan.SignumD.ahead.set(true)
+                try { runCatching { renderScanPage(page)?.bitmap?.recycle() } } finally { io.github.karlagathon.signumpdf.scan.SignumD.ahead.set(false) }
+            }
+            early174.add(key)
+        }
+    }
     var doneDialog by remember { mutableStateOf(false) }
     // 1.4.5 items 01–06: the Pages screen (grid with ticks) and "save only the ticked pages"
     /** 1.5.3: the page that was just cut out cleanly ("Papir je izrezan", gone after a moment) */
