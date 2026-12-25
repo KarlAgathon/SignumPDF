@@ -1,3 +1,12 @@
+SIGNUM PDF 1.6.6 • build 153
+
+- [CHANGED] Menus: one tidy grid everywhere. The bar stands at the bottom and is only as wide as its icons; the row above stands centred, exactly over the icons below.
+- [CHANGED] A phone held upright shows four tools and More, a phone lying down eight and More. Reading has the same compact bar, and more of the page stays in sight.
+- [CHANGED] Holding a button says what it does. What takes something away is red. Short messages leave after two seconds.
+- [CHANGED] Moving a thing: a larger joystick.
+- [CHANGED] Go to page: on a phone lying down it is a window in the middle, with the page, the steps, the slider and Go.
+- [NEW] Save after scanning: the page, Name, Location, Share and Save. Location shows where the file really goes and another folder can be chosen. After saving, Save comes back only when something was changed; saving again then makes a new file. File type, size and password are behind the small sign at the top.
+
 SIGNUM PDF 1.6.4 • build 151
 
 - [CHANGED] ID card and passport: one outline only, and it lies on the card itself, also when the card lies askew. It follows the card at once.
