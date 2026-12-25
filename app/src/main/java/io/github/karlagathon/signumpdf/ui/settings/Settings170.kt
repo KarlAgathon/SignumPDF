@@ -30,6 +30,7 @@ import io.github.karlagathon.signumpdf.R
 import io.github.karlagathon.signumpdf.ui.components.AdaptiveLabel
 import io.github.karlagathon.signumpdf.ui.theme.Dims
 import io.github.karlagathon.signumpdf.ui.theme.LocalSignum
+import io.github.karlagathon.signumpdf.update.UpdateBadge
 
 /** one setting: [section] is what SettingsScreen opens (and the test tag), [name] one word, [hint] what it is for */
 private class Entry170(val section: Int, val name: Int, val hint: Int, val icon: ImageVector)
