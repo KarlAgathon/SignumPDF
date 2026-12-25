@@ -276,13 +276,14 @@ fun ToolsBody(embedded: Boolean, initialQuery: String = "") {
                     }
                 }
             } else if (home) {
-                val s = (maxWidth.value / 384f).coerceIn(.85f, 1.4f)
+                val across = maxWidth
+                val s = (across.value / 384f).coerceIn(.85f, 1.4f)
                 Column(Modifier.fillMaxSize()) {
                     val quickHeight = (88f * s * grow).dp
                     Row(Modifier.fillMaxWidth().padding(horizontal = Dims.margin, vertical = 4.dp).height(quickHeight), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         top.forEach { quickTile(it, Modifier.weight(1f).fillMaxHeight(), 34f * s, 15f * s) }
                     }
-                    val columns = if (maxWidth >= 600.dp) 3 else if (maxWidth / font < 250.dp) 1 else 2
+                    val columns = if (across >= 600.dp) 3 else if (across / font < 250.dp) 1 else 2
                     TilePages(listOf(TileGroup(null, categories)), columns, { room, cell ->
                         val rows = (categories.size + columns - 1) / columns
                         ((room - 10.dp * (rows - 1)) / rows).coerceIn(128.dp * grow, maxOf(128.dp * grow, cell * 1.3f))
