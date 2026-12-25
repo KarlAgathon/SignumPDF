@@ -1,6 +1,7 @@
 SIGNUM PDF 1.7.2 • build 159
 
 - [CHANGED] Settings and All tools: big tiles of one size, with larger pictures and writing that adapt to the screen.
+- [CHANGED] Settings: black tiles with a gold rim and gold rings around the pictures.
 - [CHANGED] Scrolling comes to rest on whole tiles only; no tile stays cut off. Small dots show that there is more.
 
 SIGNUM PDF 1.7.1 • build 158

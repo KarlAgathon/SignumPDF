@@ -11,7 +11,12 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -152,3 +157,24 @@ internal fun Modifier.bigTile(run: () -> Unit, edge: Boolean = false): Modifier 
 
 /** how much pictures and names grow or shrink with the height of their tile */
 internal fun tileScale(height: Dp): Float = (height.value / 146f).coerceIn(.8f, 1.25f)
+
+/** 1.7.2 (approved 25.12.2026, "A without glow"), Settings: a gold rim that catches the light, no glow */
+@Composable
+internal fun Modifier.goldTile(run: () -> Unit): Modifier {
+    val c = LocalSignum.current
+    val shape = RoundedCornerShape(22.dp)
+    val face = if (c.dark) Brush.verticalGradient(listOf(Color(0xFF1B1A17), Color(0xFF141413))) else SolidColor(c.surface)
+    val rim = if (c.dark) Brush.linearGradient(0f to Color(0xFFF7DFA0), .35f to Color(0xFF8A6A2C), .65f to Color(0xFF3B3220), 1f to Color(0xFFC9A464))
+        else SolidColor(c.accent)
+    return clip(shape).background(face).border(1.5.dp, rim, shape).clickable(role = Role.Button, onClick = run)
+}
+
+/** the picture of a setting stands in a thin gold ring */
+@Composable
+internal fun GoldRing(icon: ImageVector, size: Dp) {
+    val c = LocalSignum.current
+    Box(Modifier.size(size).clip(CircleShape).background(if (c.dark) Color(0xFF1F1C14) else c.surface2)
+        .border(1.5.dp, if (c.dark) Color(0xFFB8944F) else c.accent, CircleShape), contentAlignment = Alignment.Center) {
+        Icon(icon, null, tint = if (c.dark) Color(0xFFF6DC9B) else c.accent, modifier = Modifier.size(size * .58f))
+    }
+}

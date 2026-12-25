@@ -4,7 +4,6 @@ import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.layout.*
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.*
-import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -20,9 +19,10 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.github.karlagathon.signumpdf.R
 import io.github.karlagathon.signumpdf.ui.components.AdaptiveLabel
+import io.github.karlagathon.signumpdf.ui.components.GoldRing
 import io.github.karlagathon.signumpdf.ui.components.TileGroup
 import io.github.karlagathon.signumpdf.ui.components.TilePages
-import io.github.karlagathon.signumpdf.ui.components.bigTile
+import io.github.karlagathon.signumpdf.ui.components.goldTile
 import io.github.karlagathon.signumpdf.ui.components.tileScale
 import io.github.karlagathon.signumpdf.ui.theme.LocalSignum
 import io.github.karlagathon.signumpdf.update.UpdateBadge
@@ -66,7 +66,7 @@ internal fun Settings170(modifier: Modifier, scroll: ScrollState, update: Boolea
         }
         val grow = 1f + (font - 1f).coerceAtLeast(0f) * .5f
         TilePages(groups, columns, { room, cell ->
-            val wanted = if (land && maxHeight < 520.dp) ((room - 70.dp) / 2).coerceIn(108.dp, 160.dp) else (cell * .82f).coerceIn(128.dp, 180.dp)
+            val wanted = if (land && maxHeight < 520.dp) ((room - 70.dp) / 2).coerceIn(108.dp, 160.dp) else (cell * .9f).coerceIn(140.dp, 190.dp)
             wanted * grow
         }, scroll) { e, height, m -> Tile170(e, height, update, m) { open(e.section) } }
     }
@@ -78,15 +78,17 @@ private fun Tile170(e: Entry170, height: Dp, update: Boolean, modifier: Modifier
     val c = LocalSignum.current
     val s = tileScale(height)
     val font = LocalDensity.current.fontScale
+    // on a low tile (phone lying down) the ring gives way to the words
+    val ring = minOf(62f * s, height.value * .44f)
     val hintLines = when {
-        height.value >= 42f * s + (24f * s + 36f * s) * font + 22f -> 2
-        height.value >= 42f * s + (24f * s + 18f * s) * font + 20f -> 1
+        height.value >= ring + (24f * s + 36f * s) * font + 18f -> 2
+        height.value >= ring + (24f * s + 18f * s) * font + 14f -> 1
         else -> 0
     }
-    Column(modifier.bigTile(run).testTag("settings_section_${e.section}").padding(horizontal = 6.dp, vertical = 6.dp),
+    Column(modifier.goldTile(run).testTag("settings_section_${e.section}").padding(horizontal = 6.dp, vertical = 6.dp),
         horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
         Box {
-            Icon(e.icon, null, tint = c.accent, modifier = Modifier.size((42f * s).dp))
+            GoldRing(e.icon, ring.dp)
             if (update && e.section == R.string.updates_title) Box(Modifier.align(Alignment.TopEnd)) { UpdateBadge() }
         }
         Spacer(Modifier.height((6f * s).dp))
