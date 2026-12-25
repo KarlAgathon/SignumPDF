@@ -158,6 +158,8 @@ open class BarSpot157(val key: String) {
     var still161: androidx.compose.ui.geometry.Rect? = null
     /** 1.6.5: the panel above the bar scrolls itself, a finger on it never moves the bar */
     var panel165: androidx.compose.ui.geometry.Rect? = null
+    /** 1.7.2: how wide the first row of this menu is; a row opened out of it is never narrower, so Done stays where it is */
+    var columns172 = 0
 }
 
 /** an entry of a bar */
@@ -306,7 +308,11 @@ private fun RowScope.LongRow159(rowTag: String, list: List<BarItem157>, rowKey: 
         else -> parts.first + BarItem157("more", Icons.Outlined.MoreHoriz, moreName, on = open) { open = !open }
     }
     val panel = if (grid) all else if (open) parts.second else emptyList()
-    val columns = if (grid) minOf(all.size, most).coerceAtLeast(3) else shown.size + leads + 1
+    val natural = if (grid) minOf(all.size, most).coerceAtLeast(3) else shown.size + leads + 1
+    if (top) bar.columns172 = natural
+    val columns = if (top) natural else maxOf(natural, bar.columns172)
+    // 1.7.2: Back closes More before it does anything else
+    androidx.activity.compose.BackHandler(enabled = open) { open = false }
     val cell = Grid166.cell(area.value, columns).dp
     val end = last ?: BarItem157("close", Icons.Outlined.Close, stringResource(R.string.close), run = onClose)
     SideEffect { onScrolls(false) }
@@ -320,7 +326,7 @@ private fun RowScope.LongRow159(rowTag: String, list: List<BarItem157>, rowKey: 
         Row(Modifier.testTag(rowTag), verticalAlignment = Alignment.CenterVertically) {
             if (lead != null) Box(Modifier.width(cell), contentAlignment = Alignment.Center) { Row { lead.invoke(this, area) } }
             shown.forEach { e -> Entry157(e, if (e.key == "hide") hideTag else itemTag(e.key), Modifier.width(cell), 1, words) }
-            if (grid) Spacer(Modifier.width(cell * (columns - leads - 1).coerceAtLeast(0)))
+            Spacer(Modifier.width(cell * (columns - leads - shown.size - 1).coerceAtLeast(0)))
             End166(end, closeTag, Modifier.width(cell), words)
         }
         Spacer(Modifier.height(2.dp))

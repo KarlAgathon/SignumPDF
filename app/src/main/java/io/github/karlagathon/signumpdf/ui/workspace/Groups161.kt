@@ -412,7 +412,7 @@ internal fun row161(st: WsState, actions: DocActions, h: BarHooks, keyboard: Pai
     val others = listOfNotNull(
         if (isText) sub("text", Icons.Outlined.TextFields, nText, "text") else null,
         if (isText || (!picture && inked && sel?.kind != OverlayKind.WHITEOUT)) sub("colour", Icons.Outlined.Palette, nColour, "colour") else null,
-        if (movable) moveIt else null, copyIt,
+        if (movable || (ts != null && may)) moveIt else null, copyIt,
         if (picture) sub("picture", if (sel?.kind == OverlayKind.SIGNATURE) Icons.Outlined.Draw else Icons.Outlined.Image, nPicture, "picture") else null,
         if (!isText && !picture) sub("shape", Icons.Outlined.PhotoSizeSelectLarge, nShape, "shape") else null) + rows.getValue("more")()
     @Suppress("UNUSED_VARIABLE") val rev = Prefs.barRevision145

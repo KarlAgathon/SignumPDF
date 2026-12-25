@@ -164,7 +164,7 @@ class Update161Test {
     private fun one161(id: String) { if (!rule.runOnUiThread { state(id).editing153 }) one("edit"); rule.waitUntil(15_000) { rule.runOnUiThread { state(id).editing153 } }; Thread.sleep(600); rule.waitForIdle() }
     private fun pick(id: String, o: String) { ui { state(id).group161 = null; state(id).selected = o }; wait("tool153_more"); Thread.sleep(500) }
     private fun sel(id: String) = rule.runOnUiThread { state(id).selectedOverlay()!! }
-    private fun group(key: String) { tap("tool153_$key"); wait("tool153_strip_back"); Thread.sleep(400) }
+    private fun group(key: String) { tap("tool153_$key"); wait(if (key == "more") "edit_tools153_row_panel" else "tool153_strip_back"); Thread.sleep(400) }
     private fun tool(key: String) { entry("edit_tools153", key); tap("tool153_$key"); Thread.sleep(350) }
     private fun step() { tap("tool153_strip_back"); Thread.sleep(350) }
     private fun only() { for (t in listOf("move_pad", "floating_palette", "ctx144", "kbd144", "object_menu_dots", "dock144_panel")) assertTrue("$t is a second menu", !has(t)) }
@@ -196,7 +196,7 @@ class Update161Test {
         rule.onNodeWithText(App.str(R.string.apply), useUnmergedTree = true).performClick(); Thread.sleep(700); assertTrue("blue now: %06x".format(sel(id).color), android.graphics.Color.blue(sel(id).color) > 150 && android.graphics.Color.red(sel(id).color) < 120); step()
         group("move"); val at = sel(id); tool("right"); tool("down"); assertEquals("1 mm", at.cx + 72f / 25.4f, sel(id).cx, .1f); assertEquals(at.cy + 72f / 25.4f, sel(id).cy, .1f)
         entry("edit_tools153", "knob"); val k = box("pad_knob"); val before = sel(id); val bar = box("edit_tools153"); slow(k.center, k.center + Offset(60f, 0f)) { for (n in 1..12) { rule.mainClock.advanceTimeBy(60); Thread.sleep(20) } }; assertTrue("the knob moves the text: ${before.cx} ${sel(id).cx}", sel(id).cx > before.cx + 1f); shot("717_knob_$name"); assertEquals("the bar stays", bar.left, box("edit_tools153").left, 2f)
-        tool("start"); assertEquals(at.cx, sel(id).cx, .1f); tool("turn_right"); assertEquals(1f, sel(id).rotation, .01f); step(); group("more"); tool("align"); tool("align_2"); assertEquals(2, sel(id).align); step(); shot("718_more_$name"); step()
+        tool("start"); assertEquals(at.cx, sel(id).cx, .1f); tool("turn_right"); assertEquals(1f, sel(id).rotation, .01f); step(); group("more"); tool("align"); tool("align_2"); assertEquals(2, sel(id).align); step(); shot("718_more_$name"); if (has("tool153_strip_back")) step()
         val steps = ses(id).undoSteps().size; tap("tool153_undo"); rule.waitUntil(10_000) { rule.runOnUiThread { ses(id).undoSteps().size } == steps - 1 }
         ui { App.closeWorkspace(id) }
     }

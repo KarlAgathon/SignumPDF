@@ -276,7 +276,7 @@ class Update159Test {
         for (land in listOf(false, true)) {
             turn(land); val x = e(land); choose(id, 0, "Musterstadt"); shot("510_text_$x"); none(); whole("mark_x_move"); entry("mark_bar154", "x_tune"); shot("511_text_end_$x"); wait("mark_x_tune"); rule.onNodeWithTag("mark_x_tune", useUnmergedTree = true).performScrollTo(); rule.waitForIdle(); whole("mark_x_tune")
             ui { state(id).textSel = null; state(id).marking154 = false; state(id).markTool154 = null }; Thread.sleep(500)
-            tap(if (has("viewer_restore_controls")) "viewer_restore_controls" else "sr_menu_handle"); wait("one159"); shot("512_doc_$x"); none(); whole("one159_edit"); reach("tune"); shot("513_doc_end_$x"); tap("one159_back"); wait("one159_edit"); Thread.sleep(400)
+            tap(if (has("viewer_restore_controls")) "viewer_restore_controls" else "sr_menu_handle"); wait("one159"); shot("512_doc_$x"); none(); whole("one159_edit"); reach("tune"); shot("513_doc_end_$x"); tap(if (has("one159_back")) "one159_back" else "one159_more"); wait("one159_edit"); Thread.sleep(400)
             entry("one159", "insert"); tap("one159_insert"); wait("one159_back"); shot("514_insert_$x"); entry("one159", "tune"); shot("515_insert_end_$x"); none()
             entry("one159", "shapes"); tap("one159_shapes"); Thread.sleep(500); shot("516_shapes_$x"); back(); wait("one159_signature"); entry("one159", "date"); tap("one159_date"); Thread.sleep(500); shot("517_date_$x"); back(); back(); wait("one159_edit")
             entry("one159", "save"); Thread.sleep(300); tap("one159_save"); wait("one159_save_as"); shot("518_save_$x"); tap("one159_close157"); Thread.sleep(400); assertTrue("closed", !has("one159"))

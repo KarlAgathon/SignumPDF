@@ -166,14 +166,15 @@ class Update160Test {
         turn(true); shot("631_save_${name}_land"); whole("scan_ready_save"); tap("scan160_more"); wait("scan_fmt_pdf"); Thread.sleep(1500); shot("632_more_${name}_land"); turn(false); shot("633_more_$name")
         // 1.6.6: the options stay behind their icon and are not remembered as open
         for (f in listOf("pdf", "jpg", "png", "docx", "pptx")) { wait("scan_fmt_$f"); val b = box("scan_fmt_$f"); assertTrue(b.width > 40) }
-        back(); wait("scan160_name_card"); tap("scan160_name_card"); rule.onNodeWithTag("scan160_name", useUnmergedTree = true).performTextReplacement(stem); rule.waitForIdle(); keys(); Thread.sleep(800); tap("scan_ready_save"); wait("saved160", 90_000); Thread.sleep(1500); shot("634_saved_$name")
-        val f = File(dir, "$stem.pdf"); assertTrue("really there: $f ${App.saved160?.path}", f.isFile && f.length() > 1000 && App.saved160!!.path == f.absolutePath); assertTrue(words("saved160_path"), "Documents › Signum" in words("saved160_path")); assertEquals(0, ScanSession.load(ctx).size)
-        for (t in listOf("saved160_send", "saved160_done", "saved160_open", "saved160_place")) whole(t); turn(true); for (t in listOf("saved160_send", "saved160_done", "saved160_open")) whole(t); shot("635_saved_${name}_land"); turn(false)
-        tap("saved160_done"); wait("home_fresh160"); shot("636_home_$name"); assertEquals(f.absolutePath, Prefs.recents.first().path)
+        back(); wait("scan160_name_card"); tap("scan160_name_card"); rule.onNodeWithTag("scan160_name", useUnmergedTree = true).performTextReplacement(stem); rule.waitForIdle(); keys(); Thread.sleep(800); tap("scan_ready_save"); wait("scan167_done", 90_000); Thread.sleep(1500); shot("634_saved_$name")
+        // 1.6.7: after Save the same screen stays; Done goes Home
+        val f = File(dir, "$stem.pdf"); assertTrue("really there: $f", f.isFile && f.length() > 1000)
+        for (t in listOf("scan166_share", "scan167_done")) whole(t); turn(true); for (t in listOf("scan166_share", "scan167_done")) whole(t); shot("635_saved_${name}_land"); turn(false)
+        tap("scan167_done"); wait("home_fresh160"); shot("636_home_$name"); assertEquals(f.absolutePath, Prefs.recents.first().path); assertEquals(0, ScanSession.load(ctx).size)
         // the same name again is never written over; and every kind of file really arrives
         for ((x, n) in listOf("pdf" to "$stem (2).pdf", "jpg" to "$stem-1.jpg", "docx" to "$stem.docx", "pptx" to "$stem.pptx", "png" to "$stem-2.png")) { scan(listOf(1, 2), null); tap("scan_finish"); if (has("where159")) tap("where159_new"); wait("scan160_more"); if (!has("scan_fmt_$x")) tap("scan160_more"); tap("scan_fmt_$x")
-            back(); wait("scan160_name_card"); tap("scan160_name_card"); rule.onNodeWithTag("scan160_name", useUnmergedTree = true).performTextReplacement(stem); rule.waitForIdle(); keys(); Thread.sleep(800); if (x == "docx") shot("637_word_$name"); tap("scan_ready_save"); wait("saved160", 120_000); Thread.sleep(700); assertTrue("$n is there: ${dir.list()?.toList()}", File(dir, n).length() > 500); if (x == "jpg") shot("638_saved_jpg_$name")
-            if (x == "docx") { tap("saved160_place"); Thread.sleep(3000); shot("639_place_$name") }; ui { App.home() } }
+            back(); wait("scan160_name_card"); tap("scan160_name_card"); rule.onNodeWithTag("scan160_name", useUnmergedTree = true).performTextReplacement(stem); rule.waitForIdle(); keys(); Thread.sleep(800); if (x == "docx") shot("637_word_$name"); tap("scan_ready_save"); wait("scan167_done", 120_000); Thread.sleep(700); assertTrue("$n is there: ${dir.list()?.toList()}", File(dir, n).length() > 500); if (x == "jpg") shot("638_saved_jpg_$name")
+            tap("scan167_done"); wait("home_fresh160"); ui { App.home() } }
         dir.listFiles().orEmpty().filter { it.name.startsWith(stem) }.forEach { it.delete() }
     }
 

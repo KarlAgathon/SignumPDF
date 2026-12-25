@@ -12,6 +12,7 @@ import androidx.compose.ui.test.performClick
 private val MORE = listOf(
     Triple("tool153_", "tool153_more", "edit_tools153_row_panel"),
     Triple("mark_", "mark_more", "mark_bar154_row_panel"),
+    Triple("look157_", "look157_more", "look157_row_panel"),
     Triple("scan149_tool_", "scan165_tool_more", "scan165_more"),
     Triple("sr_opt_", "sr_opt_more", "sr_more165"),
 )
