@@ -137,7 +137,10 @@ class Update161Test {
         val rev = io.github.karlagathon.signumpdf.data.Sessions.get(id)!!.current.rev; val sc = PdfEngine.scanPage(rev, page); val all = sc.chars.joinToString("") { it.text }; val w = if (word in all) word else word.replace(" ", ""); val from = all.indexOf(w); assertTrue("$word in $all", from >= 0)
         val sel = TextSel159(page, from, from + w.length - 1); ui { state(id).scans[state(id).scanKey(page)] = sc; state(id).textSel = sel }; wait("mark_bar154"); return sel
     }
-    private fun entry(row: String, key: String) { wait("${row}_row"); val r = rule.onNodeWithTag("${row}_row", useUnmergedTree = true)
+    private fun entry(row: String, key: String) {
+        // the move menu is a large joystick with its choices beside it, not a row
+        if (row == "edit_tools153" && has("pad_knob")) { if (key != "knob") { wait("tool153_$key"); rule.onNodeWithTag("tool153_$key", useUnmergedTree = true).performScrollTo(); rule.waitForIdle() }; return }
+        wait("${row}_row"); val r = rule.onNodeWithTag("${row}_row", useUnmergedTree = true)
         // a row that fits as a whole cannot be scrolled
         if (r.fetchSemanticsNode().config.contains(androidx.compose.ui.semantics.SemanticsActions.ScrollToIndex)) r.performScrollToKey(key); rule.waitForIdle() }
     private fun spot(id: String, page: Int) = rule.runOnUiThread { state(id).pagePlacement[page]!! }
