@@ -15,6 +15,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
@@ -47,7 +48,10 @@ object BackgroundUpdate {
                 if (io.github.karlagathon.signumpdf.ui.App.activity != null && foreground) SmartUpdate.install(app, apk)
                 else UpdateService.notifyReady(app)
             } finally {
-                runCatching { app.stopService(Intent(app, UpdateService::class.java)) }
+                // 1.7.2: stopping a foreground service before it has shown its notification crashes the app
+                // (ForegroundServiceDidNotStartInTimeException); a service that is not up yet stops itself
+                val mine = job == null || job === coroutineContext[Job]
+                if (mine && UpdateService.up) runCatching { app.stopService(Intent(app, UpdateService::class.java)) }
             }
         }
     }
@@ -69,6 +73,8 @@ class UpdateService : Service() {
         ensureChannel(this)
         val n = progress(this)
         if (Build.VERSION.SDK_INT >= 29) startForeground(ID, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC) else startForeground(ID, n)
+        up = true
+        if (!BackgroundUpdate.running) { stopSelf(); return START_NOT_STICKY }
         scope.launch {
             while (isActive) {
                 delay(1000)
@@ -78,9 +84,11 @@ class UpdateService : Service() {
         return START_NOT_STICKY
     }
 
-    override fun onDestroy() { scope.launch { }.cancel(); super.onDestroy() }
+    override fun onDestroy() { up = false; scope.cancel(); super.onDestroy() }
 
     companion object {
+        /** true once the notification is shown: only then may somebody else stop the service */
+        @Volatile var up = false
         private const val CHANNEL = "signum_updates"
         private const val ID = 4501
         private const val ID_READY = 4502
