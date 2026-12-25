@@ -30,6 +30,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.automirrored.outlined.VolumeUp
 import androidx.compose.material.icons.outlined.BorderColor
 import androidx.compose.material.icons.outlined.ContentCopy
+import androidx.compose.material.icons.outlined.ZoomIn
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.Image
 import androidx.compose.material.icons.outlined.Pageview
@@ -384,6 +385,23 @@ fun SmartReadScreen(sessionId: String, autoPlay: Boolean = false) {
         s.lastPage = p; s.sourceUri?.let { Prefs.setPagePosition(it.toString(), p) }; leaveTo151(s.id, action)
     }
     fun pageNow(): Int = blocks?.getOrNull(firstShown())?.page ?: 0
+    /** 1.6.8: the magnifier or Edit at the place of the chosen words (null = the page that is being read) */
+    fun jumpFrom(c: Chosen154?, action: StartAction) {
+        val block = c?.let { blocks?.getOrNull(it.from.block) }
+        val p = block?.page ?: pageNow()
+        App.scope.launch {
+            val lines = if (c != null && block != null) runCatching {
+                val to = if (c.to.block == c.from.block) c.to.at + 1 else block.text.length
+                Match154.lines(block.text, mapOf(c.from.block, block), c.from.at, to.coerceIn(c.from.at, block.text.length), charsOf(p)) }.getOrNull() else null
+            val g = s.geoms.getOrNull(p) ?: return@launch
+            val a = lines?.firstOrNull(); val b = lines?.lastOrNull()
+            val back = if (action == StartAction.LENS) io.github.karlagathon.signumpdf.ui.Screen.SmartRead(s.id) else null
+            Hand168.next = if (a != null && b != null) Jump168(s.id, p, a.left + 1f, (a.top + a.bottom) / 2, b.right - 1f, (b.top + b.bottom) / 2, true, back)
+                else Jump168(s.id, p, g.width / 2, g.height * .3f, back = back)
+            chosen = null; marking = false; tool = null
+            toPage(p, action)
+        }
+    }
     /** shows block [i]; folded sections above it open */
     fun showBlock(i: Int, then: suspend () -> Unit = {}) {
         val b = blocks ?: return
@@ -846,7 +864,9 @@ fun SmartReadScreen(sessionId: String, autoPlay: Boolean = false) {
                     ctx.getSystemService(android.content.ClipboardManager::class.java)?.setPrimaryClip(android.content.ClipData.newPlainText("text", text))
                     App.toast(App.str(R.string.copied)); chosen = null
                 }
-            }) } ?: emptyList(), onClose = { closeMarking() }) { use(it) }
+            },
+            MarkExtra154("magnifier", Icons.Outlined.ZoomIn, stringResource(R.string.d159_lens)) { jumpFrom(c, StartAction.LENS) },
+            MarkExtra154("edit", Icons153.Pen, stringResource(R.string.document_edit)) { jumpFrom(c, StartAction.EDIT) }) } ?: emptyList(), onClose = { closeMarking() }) { use(it) }
         if (waying && !sheetOpen && !choosing) WayBar157(wayBar, wayNow, twoFit, { way = it; ReaderPrefs.setSmart(it, lying157); waying = false }) { waying = false }
         if (dots && !options && openMark == null && chosen == null) Row(Modifier.align(Alignment.BottomEnd).windowInsetsPadding(WindowInsets.displayCutout).padding(end = 10.dp, bottom = 12.dp),
             verticalAlignment = Alignment.CenterVertically) {
@@ -864,6 +884,7 @@ fun SmartReadScreen(sessionId: String, autoPlay: Boolean = false) {
                 opt("contents", Icons.AutoMirrored.Outlined.List, stringResource(R.string.d154_contents)) { contents = true },
                 opt("notes", Icons153.Note, stringResource(R.string.d153_fan_notes)) { notes = true },
                 opt("search", Icons.Outlined.Search, stringResource(R.string.search)) { openSearch() },
+                opt("magnifier", Icons.Outlined.ZoomIn, stringResource(R.string.d159_lens)) { jumpFrom(null, StartAction.LENS) },
                 opt("way", WayIcon157, stringResource(R.string.d157_way)) { closeMarking(); panel = false; wayBar.side = 0; waying = true },
                 opt("look", Icons.Outlined.FormatSize, stringResource(R.string.sr_look)) { closeMarking(); waying = false; lookBar.side = 0; lookBar.open = null; panel = true },
                 opt("aloud", if (speaking) Icons.Outlined.Pause else Icons.AutoMirrored.Outlined.VolumeUp, stringResource(R.string.d154_aloud)) { toggleSpeech() },

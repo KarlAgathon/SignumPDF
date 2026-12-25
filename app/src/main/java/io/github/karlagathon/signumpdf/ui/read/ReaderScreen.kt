@@ -90,6 +90,8 @@ import androidx.compose.foundation.layout.only
 import androidx.compose.material.icons.automirrored.outlined.List
 import androidx.compose.material.icons.automirrored.outlined.VolumeUp
 import androidx.compose.material.icons.outlined.BorderColor
+import androidx.compose.material.icons.outlined.ContentCopy
+import androidx.compose.material.icons.outlined.ZoomIn
 import androidx.compose.material.icons.outlined.DarkMode
 import androidx.compose.material.icons.outlined.FormatSize
 import androidx.compose.material.icons.outlined.LightMode
@@ -224,9 +226,19 @@ fun ReaderScreen(sessionId: String) {
     fun keepPage(p: Int) { page = p; s.lastPage = p; Prefs.setPagePosition(key, p); Prefs.setPageCount151(key, count) }
     var jump151 by remember { mutableStateOf<Int?>(null) }
     var goto151 by remember { mutableStateOf(false) }
+    // 1.6.8: text can be chosen while reading; the pages' letters are read only for the pages on screen
+    val scans = remember(revision) { androidx.compose.runtime.mutableStateMapOf<Int, io.github.karlagathon.signumpdf.pdf.PageScan>() }
+    var picked by remember(revision) { mutableStateOf<io.github.karlagathon.signumpdf.ui.workspace.TextSel?>(null) }
+    var picking by remember { mutableStateOf(false) }
+    val scope168 = androidx.compose.runtime.rememberCoroutineScope()
+    fun loadScan(i: Int) { if (scans[i] == null) scope168.launch {
+        kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { runCatching { io.github.karlagathon.signumpdf.pdf.PdfEngine.scanPage(revision.rev, i) }.getOrNull() }?.let { scans[i] = it } } }
+    val over168: @Composable (Int, PageGeom, FloatArray?) -> Unit = { i, g, crop ->
+        Box(Modifier.fillMaxSize()) { Pick168(i, g, crop, scans[i], picked, { loadScan(i) }, { picked = it; options = false }, { picking = it }) { App.toast(App.str(R.string.d159_no_text)) } }
+    }
     fun leave(action: io.github.karlagathon.signumpdf.ui.StartAction) { s.lastPage = page; Prefs.setPagePosition(key, page); leaveTo151(s.id, action) }
     BackHandler {
-        when { find.list -> find.list = false; find.open -> find.close(); options -> options = false; waying -> waying = false; panel -> panel = false; else -> App.back() }
+        when { picked != null -> picked = null; find.list -> find.list = false; find.open -> find.close(); options -> options = false; waying -> waying = false; panel -> panel = false; else -> App.back() }
     }
 
     // The fold follows the gesture directly. Pager settling still obeys Android animation settings.
@@ -284,7 +296,8 @@ fun ReaderScreen(sessionId: String) {
             val gestures = Modifier
                 .pointerInput(boxW, boxH) {
                     awaitEachGesture {
-                        awaitFirstDown(requireUnconsumed = false)
+                        val start = awaitFirstDown(requireUnconsumed = false)
+                        var moved = false
                         do {
                             val ev = awaitPointerEvent(androidx.compose.ui.input.pointer.PointerEventPass.Initial)
                             val fingers = ev.changes.count { it.pressed }
@@ -292,7 +305,8 @@ fun ReaderScreen(sessionId: String) {
                                 val z = (zoom * ev.calculateZoom()).coerceIn(1f, 4f)
                                 movePan(ev.calculatePan(), z); zoom = z
                                 ev.changes.forEach { it.consume() }
-                            } else if (fingers == 1 && zoom > 1.01f) {
+                            } else if (fingers == 1 && zoom > 1.01f && !picking && (moved || ev.changes.any { (it.position - start.position).getDistance() > viewConfiguration.touchSlop }.also { moved = it })) {
+                                // 1.6.8: a finger that rests may choose a word; only a finger that moves shifts the zoomed page
                                 movePan(ev.calculatePan(), zoom)
                                 ev.changes.forEach { it.consume() }
                             }
@@ -302,7 +316,7 @@ fun ReaderScreen(sessionId: String) {
                 }
                 .pointerInput(Unit) {
                     detectTapGestures(
-                        onTap = { if (options) options = false else dots = !dots },
+                        onTap = { if (picked != null) picked = null else if (options) options = false else dots = !dots },
                         // 1.5.1 (owner 21.12.2026, "pametni zum"): double tap zooms the half (column) that was tapped to the
                         // full width; a double tap on the other half moves to that column, on the same half returns to fit
                         onDoubleTap = { at ->
@@ -366,7 +380,7 @@ fun ReaderScreen(sessionId: String) {
                             val aspect = ((g.width * cw) / (g.height * ch).coerceAtLeast(1f)).coerceAtLeast(.01f)
                             val width = readerPageWidth(viewportW, viewportH, aspect, scale)
                             if (width > 0f) ReaderPage(renderer, i, g,
-                                Modifier.width(with(density) { width.toDp() }).aspectRatio(aspect), filter, sharp, crop = crop, marks = find.marks(i))
+                                Modifier.width(with(density) { width.toDp() }).aspectRatio(aspect), filter, sharp, crop = crop, marks = find.marks(i), over = { over168(i, g, crop) })
                         }
                     }
                 }
@@ -426,7 +440,7 @@ fun ReaderScreen(sessionId: String) {
                                 Box(Modifier.fillMaxSize().then(if (spread == pager.currentPage) zoomLayer else Modifier).verticalScroll(down, enabled = zoom <= 1.01f).testTag("reader_tall158"),
                                     contentAlignment = Alignment.TopCenter) {
                                     val dens = LocalDensity.current
-                                    ReaderPage(renderer, i, g, Modifier.padding(vertical = 6.dp).size(with(dens) { wide.toDp() }, with(dens) { tall.toDp() }), filter, sharp, crop = crop, marks = find.marks(i))
+                                    ReaderPage(renderer, i, g, Modifier.padding(vertical = 6.dp).size(with(dens) { wide.toDp() }, with(dens) { tall.toDp() }), filter, sharp, crop = crop, marks = find.marks(i), over = { over168(i, g, crop) })
                                 }
                                 return@HorizontalPager
                             }
@@ -437,7 +451,7 @@ fun ReaderScreen(sessionId: String) {
                             val dens = LocalDensity.current
                             geoms.forEachIndexed { k, (i, g) ->
                                 ReaderPage(renderer, i, g, Modifier.size(with(dens) { (hPx * aspects[k]).toDp() }, with(dens) { hPx.toDp() }), filter, sharp, fold,
-                                    crop = crops[k], marks = if (fold == 0f) find.marks(i) else emptyList())
+                                    crop = crops[k], marks = if (fold == 0f) find.marks(i) else emptyList(), over = { over168(i, g, crops[k]) })
                             }
                         }
                     }
@@ -459,7 +473,7 @@ fun ReaderScreen(sessionId: String) {
             SearchBar156(find.query, find.at, find.total, { find.query = it }, { find.step(it) }, { find.list = true }) { find.close() }
             if (find.list) SearchSheet156(find.query, find.hits, find.at, find.options, { find.options = it }, onPick = { find.pick(it); find.list = false }, onDismiss = { find.list = false })
         }
-        if (dots && !options && !panel) Box(Modifier.align(Alignment.BottomEnd).windowInsetsPadding(WindowInsets.displayCutout).padding(end = 10.dp, bottom = 12.dp)) {
+        if (dots && !options && !panel && picked == null) Box(Modifier.align(Alignment.BottomEnd).windowInsetsPadding(WindowInsets.displayCutout).padding(end = 10.dp, bottom = 12.dp)) {
             Dots154(if (count <= 1) 1f else (page + 1f) / count, { options = true }) }
         if (options) {
             fun opt(key: String, icon: androidx.compose.ui.graphics.vector.ImageVector, label: String, run: () -> Unit) = Option154(key, icon, label) { options = false; run() }
@@ -471,12 +485,40 @@ fun ReaderScreen(sessionId: String) {
                 opt("way", WayIcon157, stringResource(R.string.d157_way)) { wayBar.side = 0; waying = true },
                 opt("look", Icons.Outlined.FormatSize, stringResource(R.string.sr_look)) { panel = true },
                 opt("aloud", Icons.AutoMirrored.Outlined.VolumeUp, stringResource(R.string.d154_aloud)) { s.lastPage = page; App.go(io.github.karlagathon.signumpdf.ui.Screen.SmartRead(s.id, autoPlay = true)) },
+                opt("magnifier", Icons.Outlined.ZoomIn, stringResource(R.string.d159_lens)) {
+                    val g = s.geoms.getOrNull(page)
+                    if (g != null) { Hand168.next = Jump168(s.id, page, g.width / 2, g.height * .3f, back = io.github.karlagathon.signumpdf.ui.Screen.Reader(s.id)); leave(io.github.karlagathon.signumpdf.ui.StartAction.LENS) } },
                 opt("smart", Icons.Outlined.AutoStories, stringResource(R.string.w160_smart)) { s.lastPage = page; App.go(io.github.karlagathon.signumpdf.ui.Screen.SmartRead(s.id)) },
                 opt("night", if (tone == ReaderTone.NIGHT) Icons.Outlined.LightMode else Icons.Outlined.DarkMode, stringResource(if (tone == ReaderTone.NIGHT) R.string.reader_original else R.string.reader_night)) {
                     tone = if (tone == ReaderTone.NIGHT) ReaderTone.ORIGINAL else ReaderTone.NIGHT; ReaderPrefs.setTone(tone) },
                 opt("mark", Icons.Outlined.BorderColor, stringResource(R.string.d154_mark)) { leave(io.github.karlagathon.signumpdf.ui.StartAction.MARK) },
                 opt("edit", io.github.karlagathon.signumpdf.ui.components.Icons153.Pen, stringResource(R.string.document_edit)) { leave(io.github.karlagathon.signumpdf.ui.StartAction.EDIT) },
                 opt("tools", io.github.karlagathon.signumpdf.ui.components.Icons153.Bars, stringResource(R.string.d153_fan_tools)) { leave(io.github.karlagathon.signumpdf.ui.StartAction.TOOLS) })) { options = false }
+        }
+        // 1.6.8: what can be done with the chosen text
+        val t168 = picked; val sc168 = t168?.let { scans[it.page] }
+        if (t168 != null && sc168 != null && !picking && !options) {
+            val n = t168.norm()
+            fun hand(action: io.github.karlagathon.signumpdf.ui.StartAction, back: io.github.karlagathon.signumpdf.ui.Screen?) {
+                val a = sc168.chars.getOrNull(n.a)?.box ?: return; val b = sc168.chars.getOrNull(n.b)?.box ?: return
+                Hand168.next = Jump168(s.id, n.page, (a.left + a.right) / 2, (a.top + a.bottom) / 2, (b.left + b.right) / 2, (b.top + b.bottom) / 2, true, back)
+                picked = null; page = n.page; leave(action)
+            }
+            OptionsRow154(listOf(
+                Option154("copy", Icons.Outlined.ContentCopy, stringResource(R.string.sel_copy_short)) {
+                    if (s.info?.canCopy == false) App.toast(App.str(R.string.restricted_text)) else {
+                        ctxR.getSystemService(android.content.ClipboardManager::class.java)?.setPrimaryClip(android.content.ClipData.newPlainText("text", io.github.karlagathon.signumpdf.ui.workspace.selectionText(sc168, n)))
+                        App.toast(App.str(R.string.copied)); picked = null } },
+                Option154("highlight", Icons.Outlined.BorderColor, stringResource(R.string.highlight)) {
+                    if (s.info?.canAnnotate != true) App.toast(App.str(R.string.restricted_text)) else {
+                        val lines = io.github.karlagathon.signumpdf.ui.workspace.selectionLines(sc168, n)
+                        val look = io.github.karlagathon.signumpdf.ui.components.MarkStyles156.of(io.github.karlagathon.signumpdf.pdf.MarkupType.HIGHLIGHT)
+                        picked = null
+                        App.scope.launch { runCatching { s.commitNative(access = io.github.karlagathon.signumpdf.data.DocumentAccess.ANNOTATE) { a, b ->
+                            io.github.karlagathon.signumpdf.pdf.PdfTools.addMarkup(a, b, n.page, lines, io.github.karlagathon.signumpdf.pdf.MarkupType.HIGHLIGHT, look.argb, null, width = look.width, opacity = look.opacity) } }
+                            .onFailure { App.fail(it) } } } },
+                Option154("magnifier", Icons.Outlined.ZoomIn, stringResource(R.string.d159_lens)) { hand(io.github.karlagathon.signumpdf.ui.StartAction.LENS, io.github.karlagathon.signumpdf.ui.Screen.Reader(s.id)) },
+                Option154("edit", io.github.karlagathon.signumpdf.ui.components.Icons153.Pen, stringResource(R.string.document_edit)) { hand(io.github.karlagathon.signumpdf.ui.StartAction.EDIT, null) })) { picked = null }
         }
         if (waying && !options && !panel) WayBar157(wayBar, layout, landscape151 || androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp >= 600, {
             chooseLayout(it); waying = false }) { waying = false }
@@ -516,7 +558,8 @@ internal fun rememberReducedMotion(panel: Boolean): Boolean {
 
 @Composable
 private fun ReaderPage(renderer: io.github.karlagathon.signumpdf.pdf.PageRenderer?, index: Int, geom: PageGeom, modifier: Modifier, filter: ColorFilter?, sharp: Float = 1f, fold: Float = 0f, crop: FloatArray? = null,
-                       marks: List<Pair<io.github.karlagathon.signumpdf.pdf.RectF2, Boolean>> = emptyList()) {
+                       marks: List<Pair<io.github.karlagathon.signumpdf.pdf.RectF2, Boolean>> = emptyList(),
+                       over: (@Composable () -> Unit)? = null) {
     BoxWithConstraints(if (fold == 0f) modifier.background(Color.White) else modifier) {
         // bounded: at most ~3000 px wide even when zoomed (memory); with "Bez margina" the whole page is rendered
         // wider so the printed part fills the box
@@ -568,6 +611,7 @@ private fun ReaderPage(renderer: io.github.karlagathon.signumpdf.pdf.PageRendere
                 if (on) drawRoundRect(Color(0xFF7A5A12), at, sz, r, style = androidx.compose.ui.graphics.drawscope.Stroke(1.5.dp.toPx()))
             }
         }
+        if (fold == 0f) over?.invoke()
     }
 }
 

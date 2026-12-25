@@ -3,6 +3,7 @@ package io.github.karlagathon.signumpdf.ui.workspace
 import io.github.karlagathon.signumpdf.ui.v159.Lens159
 import io.github.karlagathon.signumpdf.ui.v159.Touched159
 import io.github.karlagathon.signumpdf.ui.read.WayBar157
+import androidx.compose.foundation.gestures.scrollBy
 import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.draw.drawWithContent
@@ -331,6 +332,13 @@ fun WorkspaceScreen(scr: Screen.Workspace, st: WsState) {
         if (part > 0f) listState.layoutInfo.visibleItemsInfo.firstOrNull { it.index == page }?.let { listState.scrollToItem(page, io.github.karlagathon.signumpdf.ui.read.Spot159.offset(part, frame(page), it.size)) }
         snapshotFlow { listState.firstVisibleItemIndex to listState.firstVisibleItemScrollOffset }.collect { (i, o) ->
             listState.layoutInfo.visibleItemsInfo.firstOrNull { it.index == i }?.let { place157[0] = i.toFloat(); place157[1] = io.github.karlagathon.signumpdf.ui.read.Spot159.share(o, frame(i), it.size) } }
+    }
+    // 1.6.8: closing a magnifier that a reading view opened leads back to that view
+    var lensBack168 by remember(s.id) { mutableStateOf<Screen?>(null) }
+    fun closeLens168() {
+        st.lens159 = false
+        val back = lensBack168
+        if (back != null) { lensBack168 = null; st.textSel = null; App.go(back) }
     }
     fun cleanPage153() { fullScreen = true; dots153 = true; bars153 = false }
     val readerIdle = st.mode != WsMode.REDACT && st.tool == Tool.SELECT && !showEditingTools && !st.editing153 &&
@@ -697,6 +705,19 @@ fun WorkspaceScreen(scr: Screen.Workspace, st: WsState) {
     LaunchedEffect(s, scr.action) {
         if (scr.action == StartAction.NONE) return@LaunchedEffect
         if (App.top == scr) App.replace(scr.copy(action = StartAction.NONE))
+        // 1.6.8: a reading view asked for the magnifier or for Edit at one place of one page
+        val jump = if (scr.action == StartAction.EDIT || scr.action == StartAction.LENS) io.github.karlagathon.signumpdf.ui.read.Hand168.take(s.id) else null
+        if (jump != null && jump.page in s.geoms.indices) {
+            listState.scrollToItem(jump.page)
+            repeat(3) { androidx.compose.runtime.withFrameNanos { } }
+            st.pagePlacement[jump.page]?.let { (o, k) -> listState.scrollBy(o.y + jump.y * k - docOrigin.y - listState.layoutInfo.viewportSize.height * .3f) }
+            repeat(2) { androidx.compose.runtime.withFrameNanos { } }
+        }
+        fun choose(sc: PageScan, page: Int, j: io.github.karlagathon.signumpdf.ui.read.Jump168) {
+            val a = io.github.karlagathon.signumpdf.ui.v159.LensMath159.near(sc, j.x, j.y) ?: return
+            val b = io.github.karlagathon.signumpdf.ui.v159.LensMath159.near(sc, j.x2, j.y2) ?: a
+            st.textSel = TextSel(page, minOf(wordAt(sc, a).first, wordAt(sc, b).first), maxOf(wordAt(sc, a).second, wordAt(sc, b).second))
+        }
         when (scr.action) {
             StartAction.SIGN -> st.dialog = Dlg.SigChooser
             StartAction.OCR -> st.dialog = Dlg.Ocr
@@ -713,10 +734,14 @@ fun WorkspaceScreen(scr: Screen.Workspace, st: WsState) {
             StartAction.EXPORT -> st.dialog = Dlg.Export
             StartAction.SAVE_FORMAT -> st.dialog = Dlg.SaveFormat
             StartAction.TRANSLATE -> App.launchBusy(App.str(R.string.loading)) { actions.pageTexts().let { t -> st.dialog = Dlg.TranslatePick(t.joinToString("\n\n").take(20000), t) } }
-            StartAction.EDIT -> if (st.startEditing153()) { fullScreen = false; st.one159 = null }
+            StartAction.EDIT -> if (st.startEditing153()) { fullScreen = false; st.one159 = null
+                if (jump != null && jump.chosen) loadScan(jump.page) { choose(it, jump.page, jump) } }
             StartAction.MARK -> { cleanPage153(); if (s.info?.canAnnotate == true) { st.markBar154.side = 0; st.marking154 = true; st.markTool154 = io.github.karlagathon.signumpdf.ui.components.MarkTool154.HIGHLIGHT } else st.dialog = Dlg.Restricted }
             StartAction.TOOLS -> { fullScreen = false; bars153 = true }
-            StartAction.LENS -> { cleanPage153(); st.lens159 = true }
+            StartAction.LENS -> { cleanPage153()
+                if (jump != null) { st.lensAt159 = Triple(jump.page, jump.x, jump.y); lensBack168 = jump.back
+                    if (jump.chosen) loadScan(jump.page) { choose(it, jump.page, jump) } }
+                st.lens159 = true }
             StartAction.NONE -> Unit
         }
     }
@@ -1346,7 +1371,7 @@ fun WorkspaceScreen(scr: Screen.Workspace, st: WsState) {
         val palette = paletteKind(st)
         when {
             // 1.4.4: Back closes the open choice list, then the object menu / Arrange, the dock panel, the submenu row
-            st.lensOn160 -> st.lens159 = false
+            st.lensOn160 -> closeLens168()
             waying157 -> waying157 = false
             looking157 && lookBar157.open != null -> lookBar157.open = null
             looking157 -> looking157 = false
@@ -1748,7 +1773,10 @@ fun WorkspaceScreen(scr: Screen.Workspace, st: WsState) {
             st.touched159?.let { (page, spot) -> if (!st.lens159 && st.dialog == null) Touched159(spot.found, s.name.removeSuffix(".pdf"),
                 onMark = { st.touched159 = null; st.textSel = TextSel(page, spot.first, spot.last) }, onClose = { st.touched159 = null },
                 modifier = Modifier.align(Alignment.BottomCenter).padding(horizontal = 12.dp, vertical = 14.dp).fillMaxWidth()) }
-            if (st.lensOn160) Lens159(st, listState, hScroll, docOrigin, { loadScan(it) }) { st.lens159 = false }
+            if (st.lensOn160) Lens159(st, listState, hScroll, docOrigin, { loadScan(it) }, onEdit = { page, a, b ->
+                lensBack168 = null
+                if (st.startEditing153()) { fullScreen = false; st.one159 = null; st.textSel = TextSel(page, a, b) }
+            }) { closeLens168() }
             NotePanel153(st, actions) { id ->
                 if (st.startEditing153()) {
                     fullScreen = false; st.selected = id

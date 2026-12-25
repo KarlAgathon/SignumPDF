@@ -1,5 +1,11 @@
 package io.github.karlagathon.signumpdf.ui.v159
 
+import io.github.karlagathon.signumpdf.ui.components.Icons153
+import androidx.compose.material.icons.outlined.ContentCopy
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.draw.drawWithContent
@@ -136,7 +142,8 @@ private val Black159 = ColorFilter.colorMatrix(ColorMatrix(floatArrayOf(-1f, 0f,
  * the text, the lens stands above it. "Sentence" shows the whole sentence in large letters. Nothing in the document is changed.
  */
 @Composable
-internal fun BoxScope.Lens159(st: WsState, list: LazyListState, across: androidx.compose.foundation.ScrollState, origin: Offset, loadScan: (Int) -> Unit, onClose: () -> Unit) {
+internal fun BoxScope.Lens159(st: WsState, list: LazyListState, across: androidx.compose.foundation.ScrollState, origin: Offset, loadScan: (Int) -> Unit,
+                             onEdit: (Int, Int, Int) -> Unit, onClose: () -> Unit) {
     val s = st.s; val fit = fit157(); val density = LocalDensity.current
     var step by remember { mutableIntStateOf(Prefs.lensZoom159) }
     var words by remember { mutableStateOf(Prefs.lensWords159) }
@@ -150,6 +157,7 @@ internal fun BoxScope.Lens159(st: WsState, list: LazyListState, across: androidx
     val fling = androidx.compose.foundation.gestures.ScrollableDefaults.flingBehavior(); val scope = androidx.compose.runtime.rememberCoroutineScope()
     var glide by remember { mutableStateOf<kotlinx.coroutines.Job?>(null) }
     BackHandler { onClose() }
+    val ctx168 = androidx.compose.ui.platform.LocalContext.current
     BoxWithConstraints(Modifier.matchParentSize().testTag("lens159")) {
         // 1.6.2 (owner's video 24.12.2026): the tools of a lying phone stand beside the magnifier, no longer over the end of the lines
         val kit162 = if (fit.low) 212.dp else 0.dp
@@ -251,16 +259,45 @@ internal fun BoxScope.Lens159(st: WsState, list: LazyListState, across: androidx
             .width(with(density) { w.toDp() } - 12.dp - kit162).onSizeChanged { own = it.height }.shadow(18.dp, shape).clip(shape).background(colours.first).border(3.dp, Champagne.Soft, shape)
         val size = LensMath159.ZOOM[step]
         val most = h * (if (fit.low) .55f else .4f)
-        if (words && said != null) Box(lens.heightIn(max = with(density) { most.toDp() })
-            // only a sentence that is too long takes the finger; else the page under the card can be touched as well
-            .then(if (own >= most - 3f) Modifier.verticalScroll(rememberScrollState()) else Modifier).padding(horizontal = 18.dp, vertical = 15.dp).testTag("lens159_words")) {
+        if (words && said != null) Column(lens.padding(horizontal = 14.dp, vertical = 12.dp).testTag("lens159_words")) {
+            // 1.6.8 (owner 25.12.2026): draw over the words to choose them, then Copy or Edit. All of this is only here, in the magnifier.
+            var cut by remember(said.first) { mutableStateOf<IntRange?>(null) }
+            var laid by remember(said.first) { mutableStateOf<androidx.compose.ui.text.TextLayoutResult?>(null) }
+            val long = rememberScrollState()
             // letters by themselves, so this grows less steeply than the picture
             val sp = (17f + 5f * step).sp
-            Text(buildAnnotatedString {
-                append(said.first.substring(0, said.second))
-                withStyle(SpanStyle(background = Color(0xFFF0D492), color = Color(0xFF1B1B1B), fontWeight = FontWeight.SemiBold)) { append(said.first.substring(said.second, said.third)) }
-                append(said.first.substring(said.third))
-            }, color = colours.second, fontSize = sp, lineHeight = sp * 1.42f, modifier = Modifier.testTag("lens159_sentence"))
+            fun wordIn(at: Int): IntRange { val line = said.first; var x = at.coerceIn(0, (line.length - 1).coerceAtLeast(0)); var y = x
+                while (x > 0 && !line[x - 1].isWhitespace()) x--
+                while (y < line.length - 1 && !line[y + 1].isWhitespace()) y++
+                return x..y }
+            Box(Modifier.fillMaxWidth().heightIn(max = (with(density) { most.toDp() } - 74.dp).coerceAtLeast(40.dp)).verticalScroll(long)) {
+                Text(buildAnnotatedString {
+                    append(said.first)
+                    val c2 = cut
+                    if (c2 != null) addStyle(SpanStyle(background = Color(0xFFB7D3F5), color = Color(0xFF1B1B1B)), c2.first, (c2.last + 1).coerceAtMost(said.first.length))
+                    else addStyle(SpanStyle(background = Color(0xFFF0D492), color = Color(0xFF1B1B1B), fontWeight = FontWeight.SemiBold), said.second, said.third)
+                }, color = colours.second, fontSize = sp, lineHeight = sp * 1.42f, onTextLayout = { laid = it },
+                    modifier = Modifier.fillMaxWidth().pointerInput(said.first) {
+                        var from = 0..0
+                        fun under(p: Offset) = laid?.let { wordIn(it.getOffsetForPosition(p)) }
+                        androidx.compose.foundation.gestures.detectDragGestures(
+                            onDragStart = { p -> under(p)?.let { from = it; cut = it } },
+                            onDrag = { change, _ -> change.consume(); under(change.position)?.let { cut = minOf(it.first, from.first)..maxOf(it.last, from.last) } })
+                    }.pointerInput(said.first) {
+                        androidx.compose.foundation.gestures.detectTapGestures { p -> laid?.let { cut = wordIn(it.getOffsetForPosition(p)) } }
+                    }.testTag("lens159_sentence"))
+            }
+            Row(Modifier.fillMaxWidth().padding(top = 10.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                Act168(Icons.Outlined.ContentCopy, androidx.compose.ui.res.stringResource(R.string.sel_copy_short), true, "lens168_copy", Modifier.weight(1f)) {
+                    if (s.info?.canCopy == false) io.github.karlagathon.signumpdf.ui.App.toast(io.github.karlagathon.signumpdf.ui.App.str(R.string.restricted_text)) else {
+                        val c2 = cut; val text = if (c2 != null) said.first.substring(c2.first, (c2.last + 1).coerceAtMost(said.first.length)) else said.first
+                        ctx168.getSystemService(android.content.ClipboardManager::class.java)?.setPrimaryClip(android.content.ClipData.newPlainText("text", text))
+                        io.github.karlagathon.signumpdf.ui.App.toast(io.github.karlagathon.signumpdf.ui.App.str(R.string.copied)) }
+                }
+                // added text is not part of the page's letters: it is edited with Edit of the document itself
+                if (typed == null && scan != null && here != null) Act168(Icons153.Pen, androidx.compose.ui.res.stringResource(R.string.document_edit), false, "lens168_edit", Modifier.weight(1f)) {
+                    val (wa, wb) = wordAt(scan, here); onEdit(page, wa, wb) }
+            }
         } else {
             val lh = if (fit.low) KIT162 else if (fit.tablet) 200.dp else 150.dp
             val lw = w - with(density) { (12.dp + kit162).toPx() }; val lhPx = with(density) { lh.toPx() }
@@ -367,5 +404,16 @@ internal object LensTyped162 {
         var b = a; while (a > 0 && !line[a - 1].isWhitespace()) a--
         while (b < line.length && !line[b].isWhitespace()) b++
         return Triple(all, start + a, start + maxOf(a, b))
+    }
+}
+
+/** a button of the magnifier's card */
+@Composable
+private fun Act168(icon: androidx.compose.ui.graphics.vector.ImageVector, label: String, gold: Boolean, tag: String, modifier: Modifier, onClick: () -> Unit) {
+    val shape = RoundedCornerShape(13.dp)
+    Row(modifier.heightIn(min = 48.dp).clip(shape).background(if (gold) Champagne.Soft else Color(0xFF121214)).border(1.dp, Champagne.Line, shape)
+        .clickable(role = androidx.compose.ui.semantics.Role.Button, onClick = onClick).testTag(tag), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
+        androidx.compose.material3.Icon(icon, null, tint = if (gold) Champagne.Ink else Champagne.Soft, modifier = Modifier.size(20.dp))
+        Text(label, color = if (gold) Champagne.Ink else Champagne.Soft, fontSize = 16.sp, fontWeight = FontWeight.Bold, maxLines = 1, modifier = Modifier.padding(start = 8.dp))
     }
 }

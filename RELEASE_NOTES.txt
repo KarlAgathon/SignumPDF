@@ -1,3 +1,10 @@
+SIGNUM PDF 1.6.8 • build 155
+
+- [NEW] Reading: hold a word to choose text; pull the gold ends; Copy, Highlight, Magnifier or Edit.
+- [NEW] Reading and Smart Read: the magnifier is behind More as well. Closing it leads back to reading.
+- [NEW] Smart Read: chosen text also offers Magnifier and Edit.
+- [NEW] Magnifier with the sentence: draw over the words, then Copy or Edit. These buttons show only inside the magnifier.
+
 SIGNUM PDF 1.6.7 • build 154
 
 - [CHANGED] Save after scanning: no question about another document first. The page, the name, the location, Share and Save appear at once.
