@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.github.karlagathon.signumpdf.Beta137Beta2ScanTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-25T18:56:13" hostname="ip-10-0-141-208" time="0.1">
+  <properties/>
+  <testcase name="closerHintExistsInEveryLanguage" classname="io.github.karlagathon.signumpdf.Beta137Beta2ScanTest" time="0.097"/>
+  <testcase name="automaticShotWithOutlineIsKept" classname="io.github.karlagathon.signumpdf.Beta137Beta2ScanTest" time="0.001"/>
+  <testcase name="reviewAndIdPreviewKeepDetail" classname="io.github.karlagathon.signumpdf.Beta137Beta2ScanTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
