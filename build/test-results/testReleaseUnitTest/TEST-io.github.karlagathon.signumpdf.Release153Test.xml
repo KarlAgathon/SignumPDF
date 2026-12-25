@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.github.karlagathon.signumpdf.Release153Test" tests="9" skipped="0" failures="0" errors="0" timestamp="2026-12-25T20:15:15" hostname="runnervmee2he" time="0.006">
+  <properties/>
+  <testcase name="notesAreListedFromTopToBottomWithNothingMissing" classname="io.github.karlagathon.signumpdf.Release153Test" time="0.002"/>
+  <testcase name="markedWordsKeepTheirSpaces" classname="io.github.karlagathon.signumpdf.Release153Test" time="0.0"/>
+  <testcase name="aTurnedPictureKeepsItsMiddleAndStaysOnThePage" classname="io.github.karlagathon.signumpdf.Release153Test" time="0.0"/>
+  <testcase name="thePagesScreenIsGone" classname="io.github.karlagathon.signumpdf.Release153Test" time="0.001"/>
+  <testcase name="pdfDates" classname="io.github.karlagathon.signumpdf.Release153Test" time="0.001"/>
+  <testcase name="sizeAndMove" classname="io.github.karlagathon.signumpdf.Release153Test" time="0.001"/>
+  <testcase name="theReasonIsTheRealOne" classname="io.github.karlagathon.signumpdf.Release153Test" time="0.0"/>
+  <testcase name="idCardsKeepTheirOwnWay" classname="io.github.karlagathon.signumpdf.Release153Test" time="0.001"/>
+  <testcase name="oneReasonPerPage" classname="io.github.karlagathon.signumpdf.Release153Test" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
