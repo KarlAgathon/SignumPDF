@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 1.7.4: a bent page is laid flat -->
+    <string name="d174_flat">Aplanir</string>
+    <string name="d174_flat_off">Original</string>
+    <string name="d174_flat_on">Aplanie</string>
+    <string name="d174_flat_fail">Impossible d’aplanir cette page.</string>
+    <string name="d174_flat_lic">Aplanit les pages courbées</string>
+</resources>

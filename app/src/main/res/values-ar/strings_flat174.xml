@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 1.7.4: a bent page is laid flat -->
+    <string name="d174_flat">تسطيح</string>
+    <string name="d174_flat_off">الأصل</string>
+    <string name="d174_flat_on">مسطّحة</string>
+    <string name="d174_flat_fail">تعذّر تسطيح هذه الصفحة.</string>
+    <string name="d174_flat_lic">يسطّح الصفحات المنحنية</string>
+</resources>

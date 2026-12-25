@@ -43,6 +43,8 @@ import androidx.compose.material.icons.outlined.Description
 import androidx.compose.material.icons.outlined.Draw
 import androidx.compose.material.icons.outlined.Fullscreen
 import androidx.compose.material.icons.outlined.Info
+import androidx.compose.material.icons.outlined.CropOriginal
+import androidx.compose.material.icons.outlined.Straighten
 import androidx.compose.material.icons.outlined.Margin
 import androidx.compose.material.icons.outlined.PhotoCamera
 import androidx.compose.material.icons.outlined.PhotoLibrary
@@ -256,6 +258,10 @@ internal fun ScanTools160(d: Do160) {
             item("r90", Icons.AutoMirrored.Outlined.RotateRight, stringResource(R.string.w160_right)) { d.acts.rotate(d.targets(), 90) },
             item("l90", RotateLeftIcon149, stringResource(R.string.w160_left)) { d.acts.rotate(d.targets(), 270) },
             item("r180", Icons.Outlined.Sync, "180°") { d.acts.rotate(d.targets(), 180) }), back) { Which160(stringResource(R.string.scan_rotate), d.scope, d.count, d.onScope) }
+        // 1.7.4: the two pictures to compare; Back keeps what is chosen
+        "flat" -> ToolArea160("flat", listOf(
+            item("flat_off", Icons.Outlined.CropOriginal, stringResource(R.string.d174_flat_off), on = !d.page.flat) { d.acts.flat(d.targets(), false) },
+            item("flat_on", Icons.Outlined.Straighten, stringResource(R.string.d174_flat_on), on = d.page.flat) { d.acts.flat(d.targets(), true) }), back) { Which160(stringResource(R.string.d174_flat), d.scope, d.count, d.onScope) }
         "format", "margin" -> Format160(d.tool, d.open, back)
         "pages" -> ToolArea160("pages", listOf(
             item("gallery", Icons.Outlined.PhotoLibrary, stringResource(R.string.gallery), run = d.run.getValue("gallery")),
@@ -269,10 +275,13 @@ internal fun ScanTools160(d: Do160) {
             @Suppress("UNUSED_VARIABLE") val changed = Prefs.barRevision145
             val row = Prefs.barLayout145("scan160", SCAN_TOOLS160).filter { it.second }.mapNotNull { (k, _) -> all[k]?.let { (l, ic) ->
                 Row160(k, ic, l, on = k in help || (k == "ocr" && d.ocr), enabled = d.idle || k == "ocr", run = d.run.getValue(k)) } }
+            // 1.7.4: its own button, waiting under More; never for an identity document
+            val flat = if (d.page.kind.idDocument) emptyList()
+                else listOf(Row160("flat", Icons.Outlined.Straighten, stringResource(R.string.d174_flat), on = d.page.flat, enabled = d.idle, run = d.run.getValue("flat")))
             // only with diagnostics switched on, and never for an identity document
             val sample = if (io.github.karlagathon.signumpdf.diagnostics.Diagnostics.enabled && Sample173.allowed(d.page))
                 listOf(Row160("sample", Icons.Outlined.Outbox, stringResource(R.string.k173_sample), run = d.run.getValue("sample"))) else emptyList()
-            ToolArea160("tools", row + sample + Row160("edit", Icons.Outlined.Tonality, stringResource(R.string.d159_bar_tune), tag = "scan149_tool_edit", draw = { Icon(EditIcon149, null, tint = Gold160, modifier = Modifier.size(26.dp)) }, run = d.onOrder), quiet = d.why == null && !d.cut) { Note160(d.why, d.cut) }
+            ToolArea160("tools", row + flat + sample + Row160("edit", Icons.Outlined.Tonality, stringResource(R.string.d159_bar_tune), tag = "scan149_tool_edit", draw = { Icon(EditIcon149, null, tint = Gold160, modifier = Modifier.size(26.dp)) }, run = d.onOrder), quiet = d.why == null && !d.cut) { Note160(d.why, d.cut) }
         }
     }
 }
@@ -283,8 +292,8 @@ private fun filters160(d: Do160): List<Row160> = ScanFilter.documentOrder.filter
     val page = d.page
     val on = page.filter == f || (f == ScanFilter.DOCUMENT_BW && page.filter == ScanFilter.DOCUMENT_BW_EXPLICIT)
     Row160("filter_" + f.name, null, stringResource(scanFilterLabels.getValue(f)), on, tag = "scan149_filter_${f.name.lowercase()}", draw = {
-        var img by remember(page.file, page.crop.contentHashCode(), page.rotation, f) { mutableStateOf<android.graphics.Bitmap?>(null) }
-        LaunchedEffect(page.file, page.crop.contentHashCode(), page.rotation, f) {
+        var img by remember(page.file, page.crop.contentHashCode(), page.rotation, page.flat, f) { mutableStateOf<android.graphics.Bitmap?>(null) }
+        LaunchedEffect(page.file, page.crop.contentHashCode(), page.rotation, page.flat, f) {
             if (f != ScanFilter.SIGNUM_D) img = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { smallPicture163(page.copy(filter = f, brightness = 0, contrast = 0, strength = 100, sign = null), 220) }
         }
         Box(Modifier.size(48.dp, 40.dp).clip(RoundedCornerShape(9.dp)).background(Color.White).border(if (on) 2.5.dp else 1.dp, if (on) Gold160 else Color(0x55FFFFFF), RoundedCornerShape(9.dp))) {

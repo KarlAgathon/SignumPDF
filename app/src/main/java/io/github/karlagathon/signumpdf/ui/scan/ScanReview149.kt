@@ -301,6 +301,7 @@ internal class PageActs153(
     val autoEdges: (Set<Int>) -> Unit,
     val rotate: (Set<Int>, Int) -> Unit,
     val adjust: (Set<Int>, Int, Int, Int) -> Unit,
+    val flat: (Set<Int>, Boolean) -> Unit,
     val move: (Int, Int) -> Unit,
     val delete: (Set<Int>) -> Unit,
 )

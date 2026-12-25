@@ -520,13 +520,15 @@ data class ScanPage(
     val backEdits: ScanSideEdits? = null,
     /** 1.4.9 idea 2: a saved signature placed on the page ("id|x|y|w", fractions of the finished page) */
     val sign: String? = null,
+    /** 1.7.4: the owner asked for this bent page to be laid flat */
+    val flat: Boolean = false,
 )
 
 private fun ScanPage.toStore() = ScanSession.Page(file.absolutePath, rotation, crop, filter.name, back?.absolutePath, backCrop, kind.name, high, recipe,
-    brightness = brightness, contrast = contrast, strength = strength, cardScale = cardScale, backEdits = backEdits, sign = sign)
+    brightness = brightness, contrast = contrast, strength = strength, cardScale = cardScale, backEdits = backEdits, sign = sign, flat = flat)
 private fun ScanSession.Page.toPage() = ScanPage(File(file), rotation, crop, ScanFilter.restore(filter),
     back?.let { File(it) }, backCrop, runCatching { ScanKind.valueOf(kind) }.getOrDefault(ScanKind.DOCUMENT), high, recipe = recipe,
-    brightness = brightness, contrast = contrast, strength = strength, cardScale = cardScale, backEdits = backEdits, sign = sign)
+    brightness = brightness, contrast = contrast, strength = strength, cardScale = cardScale, backEdits = backEdits, sign = sign, flat = flat)
 
 private fun ScanPage.edits() = ScanSideEdits(rotation, filter.name, recipe, brightness, contrast, strength)
 
@@ -560,6 +562,37 @@ private fun straight(f: File, crop: FloatArray, rotation: Int, maxSide: Int, int
         bmp = upright
     }
     return bmp
+}
+
+/**
+ * 1.7.4: the page laid flat, in the shape the four corners give it (so the paper keeps its proportions). null = it could
+ * not be done; the page is then shown as it was, and the owner is told.
+ */
+private fun flattened(f: File, crop: FloatArray, rotation: Int, maxSide: Int, internal: Boolean): Bitmap? = try {
+    val shape = straight(f, crop, rotation, maxSide, internal)
+    if (shape == null) null else {
+        val w = shape.width; val h = shape.height; shape.recycle()
+        fun around(side: Int): Bitmap {
+            val whole = checkNotNull(PdfTools.loadBitmapOriented(f.absolutePath, side))
+            val r = io.github.karlagathon.signumpdf.scan.Flatten174.frame(crop)
+            val left = (r[0] * whole.width).toInt().coerceIn(0, whole.width - 2); val top = (r[1] * whole.height).toInt().coerceIn(0, whole.height - 2)
+            val part = Bitmap.createBitmap(whole, left, top, ((r[2] * whole.width).roundToInt() - left).coerceIn(1, whole.width - left),
+                ((r[3] * whole.height).roundToInt() - top).coerceIn(1, whole.height - top))
+            if (part !== whole) whole.recycle()
+            if (rotation == 0) return part
+            val turned = Bitmap.createBitmap(part, 0, 0, part.width, part.height, android.graphics.Matrix().apply { postRotate(rotation.toFloat()) }, true)
+            if (turned !== part) part.recycle()
+            return turned
+        }
+        val key = "${f.absolutePath}|${f.length()}|${f.lastModified()}|${crop.joinToString()}|$rotation"
+        val net = io.github.karlagathon.signumpdf.scan.Flatten174.net(io.github.karlagathon.signumpdf.ui.App.appCtx, key) { around(1600) }
+        val photo = around(maxSide)
+        try { io.github.karlagathon.signumpdf.scan.Flatten174.apply(photo, net, w, h) } finally { photo.recycle() }
+    }
+} catch (failure: Throwable) {
+    Diagnostics.mark("FLATTEN_FAILED_${failure.javaClass.simpleName}")
+    android.os.Handler(android.os.Looper.getMainLooper()).post { App.toast(App.str(R.string.d174_flat_fail)) }
+    null
 }
 
 /** longest side of the review image (1.3.7 beta.2) */
@@ -799,14 +832,15 @@ private fun renderIdSheet(page: ScanPage, maxSide: Int): ScanRender? {
     fun filter(file: File, crop: FloatArray): ScanRender? {
         val internal = page.recipe == 1
         if (internal) check(OpenCvScanner.initialize())
-        var source = straight(file, crop, page.rotation, maxSide, internal) ?: return null
+        var source = (if (page.flat && !page.kind.idDocument) flattened(file, crop, page.rotation, maxSide, internal) else null)
+            ?: straight(file, crop, page.rotation, maxSide, internal) ?: return null
         if (page.filter == ScanFilter.SIGNUM_D) {
             check(OpenCvScanner.initialize())
             if (!crop.contentEquals(Perspective.FULL)) {
                 val trimmed = OpenCvScanner.cleanExterior(source, card = false)
                 if (trimmed !== source) { source.recycle(); source = trimmed }
             }
-            val cleaned = io.github.karlagathon.signumpdf.scan.SignumD.run(source, "${file.absolutePath}|${file.length()}|${file.lastModified()}|${crop.joinToString()}|${page.rotation}|${page.recipe}")
+            val cleaned = io.github.karlagathon.signumpdf.scan.SignumD.run(source, "${file.absolutePath}|${file.length()}|${file.lastModified()}|${crop.joinToString()}|${page.rotation}|${page.recipe}|${page.flat}")
             source.recycle()
             return if (cleaned != null) ScanRender(cleaned, false, false)
                 else renderScanPageBase(page.copy(filter = io.github.karlagathon.signumpdf.scan.SignumD.previous()), maxSide)
@@ -1898,6 +1932,7 @@ fun ScanScreen() {
                 }
             },
             rotate = { set, deg -> userCommit(pages.mapIndexed { i, p -> if (i in set) p.copy(rotation = (p.rotation + deg) % 360) else p }, selected) },
+            flat = { set, on -> userCommit(pages.mapIndexed { i, p -> if (i in set && !p.kind.idDocument) p.copy(flat = on) else p }, selected) },
             adjust = { set, b, k, st -> userCommit(pages.mapIndexed { i, p -> if (i in set) p.copy(brightness = b, contrast = k, strength = st) else p }, selected) },
             move = { from, to -> if (from in pages.indices && to in pages.indices)
                 userCommit(pages.toMutableList().apply { add(to, removeAt(from)) }, if (selected == from) to else selected) },
@@ -1974,6 +2009,7 @@ fun ScanScreen() {
             "crop" to { if (pages.size > 1) openTool("crop") else crop = true },
             "free" to { crop = true },
             "rotate" to { openTool("rotate") },
+            "flat" to { openTool("flat") },
             "retake" to { retakeCurrent() },
             "format" to { openTool("format") },
             "pages" to { openTool("pages") },

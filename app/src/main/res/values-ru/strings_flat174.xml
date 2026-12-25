@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 1.7.4: a bent page is laid flat -->
+    <string name="d174_flat">Выровнять</string>
+    <string name="d174_flat_off">Оригинал</string>
+    <string name="d174_flat_on">Выровнено</string>
+    <string name="d174_flat_fail">Не удалось выровнять эту страницу.</string>
+    <string name="d174_flat_lic">Выравнивает изогнутые страницы</string>
+</resources>

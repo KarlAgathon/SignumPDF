@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 1.7.4: a bent page is laid flat -->
+    <string name="d174_flat">Netezire</string>
+    <string name="d174_flat_off">Original</string>
+    <string name="d174_flat_on">Netezită</string>
+    <string name="d174_flat_fail">Această pagină nu a putut fi netezită.</string>
+    <string name="d174_flat_lic">Netezește paginile îndoite</string>
+</resources>

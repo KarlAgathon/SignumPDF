@@ -86,6 +86,7 @@ internal fun LicencesList() {
             Lic("AndroidX · Jetpack Compose · Kotlin", R.string.lic_androidx, Icons.Outlined.Code, "Apache 2.0", APACHE, listOf("fonts/LICENSE-Apache-2.0.txt")),
             Lic("Fonts", R.string.lic_fonts, Icons.Outlined.FontDownload, "OFL · Apache 2.0", OFL, fonts),
             Lic("ICC colour profiles", R.string.lic_icc, Icons.Outlined.Palette, "GPL-2+ · free", GPL, listOf("licenses/icc-profiles-free.txt")),
+            Lic("UVDoc", R.string.d174_flat_lic, Icons.Outlined.ViewQuilt, "MIT", MIT, listOf("licenses/models/UVDoc-MIT.txt")),
         )
     }
     V2Label(stringResource(R.string.licenses))

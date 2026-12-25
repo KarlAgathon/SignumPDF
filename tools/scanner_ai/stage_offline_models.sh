@@ -48,3 +48,7 @@ stage docaligner_fastvit_sa24.onnx \
 stage signumd.onnx \
   1b24859a7129d3a2ced99f3ca7aaad1d02c6d096a10fc88a3537f94b11cdb1f0 \
   https://raw.githubusercontent.com/KarlAgathon/SignumPDF/c64d035bac09e9dc3196b9069cef3dbcd0ef5e1a/signumd.onnx
+# 1.7.4: UVDoc (MIT, licence beside the file) lays a bent page flat, only when asked — required.
+stage uvdoc.onnx \
+  9e15ad6fc0a598d4e71e8e4066ef803cfdac5582e5a08e463d075b44e456849c \
+  https://raw.githubusercontent.com/KarlAgathon/SignumPDF/ffa51ebe333fb50bc2fab7f032655aa9e3dc0bde/uvdoc.onnx

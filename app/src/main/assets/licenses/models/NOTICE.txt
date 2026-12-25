@@ -32,3 +32,8 @@ SHA-256: 4882f465e4fc57b6b1ade4d50efe0f245fd73e5bb294f74f2d97256ca4fcf48c
 Permission is hereby granted, free of charge, to any person obtaining a copy of this software and
 associated documentation files, to deal in the Software without restriction, subject to the MIT
 licence notice: THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND.
+
+UVDoc page unwarping model uvdoc.onnx (SIGNUM 1.7.4)
+Copyright (c) 2023 Tanguy Magne, https://github.com/tanguymagne/UVDoc (licence: MIT, UVDoc-MIT.txt)
+Weights unchanged, exported from model/best_model.pkl to ONNX.
+SHA-256: 9e15ad6fc0a598d4e71e8e4066ef803cfdac5582e5a08e463d075b44e456849c

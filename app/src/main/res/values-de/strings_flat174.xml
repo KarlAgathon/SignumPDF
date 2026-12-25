@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 1.7.4: a bent page is laid flat -->
+    <string name="d174_flat">Glätten</string>
+    <string name="d174_flat_off">Original</string>
+    <string name="d174_flat_on">Geglättet</string>
+    <string name="d174_flat_fail">Diese Seite ließ sich nicht glätten.</string>
+    <string name="d174_flat_lic">Glättet gebogene Seiten</string>
+</resources>

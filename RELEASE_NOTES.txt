@@ -5,6 +5,7 @@ SIGNUM PDF 1.7.4 • build 161 (test)
 - [NEW] Signum D makes plain paper white, creases and soft shadows included; colours stay.
 - [FIXED] Whiteboard no longer breaks thin print apart.
 - [FIXED] Words marked on a page stay marked when the magnifier opens.
+- [NEW] Flatten under More lays a bent or folded page flat; Original and Flat can be compared. Never for ID cards and passports.
 - [NEW] Diagnostics time every step of Signum D.
 
 SIGNUM PDF 1.7.3 • build 160 (test)

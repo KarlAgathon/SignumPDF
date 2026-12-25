@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 1.7.4: a bent page is laid flat -->
+    <string name="d174_flat">Poravnaj</string>
+    <string name="d174_flat_off">Izvirnik</string>
+    <string name="d174_flat_on">Poravnano</string>
+    <string name="d174_flat_fail">Te strani ni bilo mogoče poravnati.</string>
+    <string name="d174_flat_lic">Poravna upognjene strani</string>
+</resources>
