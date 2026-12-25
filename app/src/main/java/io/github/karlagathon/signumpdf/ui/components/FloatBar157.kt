@@ -182,7 +182,9 @@ fun BoxScope.FloatBar157(bar: BarSpot157, tag: String, tab: ImageVector, items: 
                          /** 1.6.5: the first row of a menu shows some entries and More; a row opened out of it shows all of them */
                          top: Boolean = true,
                          /** 1.6.6: how many stand in front of More; 0 = four upright, eight where there is much room */
-                         front: Int = 0) {
+                         front: Int = 0,
+                         /** 1.7.2: the three dots stand on this screen too, so even a long bar stops above them */
+                         dots: Boolean = false) {
     var areaH by remember { mutableIntStateOf(0) }; var areaW by remember { mutableIntStateOf(0) }
     var ownH by remember { mutableIntStateOf(0) }; var ownW by remember { mutableIntStateOf(0) }
     var areaTop by remember { mutableFloatStateOf(0f) }
@@ -197,7 +199,7 @@ fun BoxScope.FloatBar157(bar: BarSpot157, tag: String, tab: ImageVector, items: 
         if (areaW == 0) return@Box
         // 1.6.1: upright on a phone the bar always stands in the middle
         val middle = long && bar.side == 0 && with(density) { areaW.toDp() } < 600.dp
-        fun at(w: Int, h: Int) = bar.place(areaW, areaH, w, h, if (long && bar.side == 0) 0 else freeW, freeH, keys).let { if (middle) IntOffset((areaW - w) / 2, it.y) else it }
+        fun at(w: Int, h: Int) = bar.place(areaW, areaH, w, h, if (long && !dots && bar.side == 0) 0 else freeW, freeH, keys).let { if (middle) IntOffset((areaW - w) / 2, it.y) else it }
         if (bar.side != 0) {
             val left = bar.side < 0; val r = 22.dp
             val shape = if (left) RoundedCornerShape(topEnd = r, bottomEnd = r) else RoundedCornerShape(topStart = r, bottomStart = r)
@@ -212,7 +214,7 @@ fun BoxScope.FloatBar157(bar: BarSpot157, tag: String, tab: ImageVector, items: 
                 Icon(tab, null, tint = Champagne.Soft, modifier = Modifier.size(26.dp)) }
             return@Box
         }
-        LaunchedEffect(bar, bar.clear159, ownH, areaH, areaW, keys) { bar.step159(areaW, areaH, ownW, ownH, if (long) 0 else freeW, freeH, keys, areaTop) }
+        LaunchedEffect(bar, bar.clear159, ownH, areaH, areaW, keys) { bar.step159(areaW, areaH, ownW, ownH, if (long && !dots) 0 else freeW, freeH, keys, areaTop) }
         // a short message stands above an open bar, never on it
         LaunchedEffect(bar, long, keys, density) {
             androidx.compose.runtime.snapshotFlow { if (ownH == 0) 80f else with(density) { Place157.lift((areaH - at(ownW, ownH).y).toDp().value, ownH.toDp().value) } }
