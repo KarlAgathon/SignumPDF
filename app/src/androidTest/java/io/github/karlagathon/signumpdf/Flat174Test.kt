@@ -65,10 +65,14 @@ class Flat174Test {
         runCatching { rule.onNodeWithTag(tag, useUnmergedTree = true).performScrollTo() }
         rule.onNodeWithTag(tag, useUnmergedTree = true).performClick(); rule.waitForIdle()
     }
-    private fun shot(name: String) {
-        rule.waitForIdle(); Thread.sleep(2500)
+    /** waits for the new picture, keeps a screenshot and gives back the part with the page */
+    private fun shot(name: String): Bitmap {
+        rule.waitUntil(90_000) { !has("scan160_wait") }; rule.waitForIdle(); Thread.sleep(1500)
         val dir = File(ctx.filesDir, "screens").apply { mkdirs() }
-        instr.uiAutomation.takeScreenshot()?.let { b -> File(dir, "$name.png").outputStream().use { b.compress(Bitmap.CompressFormat.PNG, 100, it) } }
+        val all = checkNotNull(instr.uiAutomation.takeScreenshot())
+        File(dir, "$name.png").outputStream().use { all.compress(Bitmap.CompressFormat.PNG, 100, it) }
+        val r = rule.onAllNodesWithTag("scan_expand_preview", useUnmergedTree = true).fetchSemanticsNodes()[0].boundsInWindow
+        return Bitmap.createBitmap(all, r.left.toInt().coerceAtLeast(0), r.top.toInt().coerceAtLeast(0), r.width.toInt().coerceAtMost(all.width - r.left.toInt()), r.height.toInt().coerceAtMost(all.height - r.top.toInt()))
     }
     private fun turn(land: Boolean) { ui { App.activity?.requestedOrientation = if (land) ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE else ActivityInfo.SCREEN_ORIENTATION_PORTRAIT }; Thread.sleep(3000); rule.waitForIdle() }
 
@@ -88,10 +92,11 @@ class Flat174Test {
                 tap("scan149_tool_flat")
                 tap("scan149_tool_flat_on")
                 rule.waitUntil(20_000) { ScanSession.load(ctx)[0].flat }
-                shot("900_flat_" + if (land) "land" else "port")
+                val flat = shot("900_flat_" + if (land) "land" else "port")
                 tap("scan149_tool_flat_off")
                 rule.waitUntil(20_000) { !ScanSession.load(ctx)[0].flat }
-                shot("901_bent_" + if (land) "land" else "port")
+                val bent = shot("901_bent_" + if (land) "land" else "port")
+                assertTrue("the picture did not change", !flat.sameAs(bent))
                 tap("scan149_panel_back")
             }
         } finally {
