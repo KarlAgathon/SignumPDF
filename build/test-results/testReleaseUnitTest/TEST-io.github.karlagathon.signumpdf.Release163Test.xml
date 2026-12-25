@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.github.karlagathon.signumpdf.Release163Test" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-12-25T11:25:01" hostname="runnervmee2he" time="0.249">
+  <properties/>
+  <testcase name="theZoomKeepsTheCard" classname="io.github.karlagathon.signumpdf.Release163Test" time="0.0"/>
+  <testcase name="theCameraHelpsItself" classname="io.github.karlagathon.signumpdf.Release163Test" time="0.001"/>
+  <testcase name="aSlowPhoneIsNotHeldUp" classname="io.github.karlagathon.signumpdf.Release163Test" time="0.0"/>
+  <testcase name="aSmallerCardStillHasEnoughDots" classname="io.github.karlagathon.signumpdf.Release163Test" time="0.0"/>
+  <testcase name="aReasonIsSaidOnceAndOnlyWhenItLasts" classname="io.github.karlagathon.signumpdf.Release163Test" time="0.001"/>
+  <testcase name="theBackWaitsForTheTurn" classname="io.github.karlagathon.signumpdf.Release163Test" time="0.0"/>
+  <testcase name="theTelephoneRestsNotTheOutline" classname="io.github.karlagathon.signumpdf.Release163Test" time="0.001"/>
+  <testcase name="theLinesLevelThePage" classname="io.github.karlagathon.signumpdf.Release163Test" time="0.246"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
