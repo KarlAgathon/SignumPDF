@@ -85,6 +85,20 @@ class Update173Test {
         assertTrue("the white writing on the band is gone", Color.red(out.getPixel(450, 1137)) > 200)
     }
 
+    @Test fun e_coloured_header_and_side_band_stay() {
+        check(io.github.karlagathon.signumpdf.scan.OpenCvScanner.initialize())
+        for (side in listOf(false, true)) {
+            val b = Bitmap.createBitmap(900, 1200, Bitmap.Config.ARGB_8888); val c = Canvas(b); val p = Paint()
+            c.drawColor(Color.rgb(195, 190, 185))
+            p.color = if (side) Color.rgb(20, 30, 60) else Color.rgb(190, 40, 40)
+            if (side) c.drawRect(0f, 0f, 90f, 1200f, p) else c.drawRect(0f, 0f, 900f, 110f, p)
+            val out = io.github.karlagathon.signumpdf.scan.OpenCvScanner.enhance(b, ScanFilter.WHITEBOARD).bitmap
+            val at = if (side) out.getPixel(45, 600) else out.getPixel(700, 55)
+            assertTrue("band was washed out (side=$side)", if (side) Color.red(at) < 90 else Color.green(at) < 90)
+            assertTrue("paper is not white", Color.red(out.getPixel(500, 700)) > 235)
+        }
+    }
+
     @Test fun c_warning_before_it_is_chosen() {
         var chosen = false
         instr.runOnMainSync { SignumDAsk.ask(ScanFilter.WHITEBOARD) { chosen = true } }

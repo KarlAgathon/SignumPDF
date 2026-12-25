@@ -15,7 +15,7 @@ import kotlin.math.max
  * much darker than the paper, with light paper right beside it. A page without such a band is not changed by a single pixel.
  */
 internal object PrintedBand {
-    fun keep(gray: Mat, level: Mat) {
+    fun keep(gray: Mat, colour: Mat, level: Mat) {
         val owned = ArrayList<Mat>()
         fun mat() = Mat().also(owned::add)
         try {
@@ -26,6 +26,14 @@ internal object PrintedBand {
             val values = ByteArray(w * h).also { small.get(0, 0, it) }
             val paper = percentile(values, null, 0.8)
             val dark = mat(); Imgproc.threshold(small, dark, 0.45 * paper, 255.0, Imgproc.THRESH_BINARY_INV)
+            // a red or blue band is not as dark as a black one, but far more colourful than any shadow on paper
+            val tiny = mat(); Imgproc.resize(colour, tiny, small.size(), 0.0, 0.0, Imgproc.INTER_AREA)
+            val rgb = mat(); Imgproc.cvtColor(tiny, rgb, Imgproc.COLOR_RGBA2RGB); Imgproc.medianBlur(rgb, rgb, 3)
+            val hsv = mat(); Imgproc.cvtColor(rgb, hsv, Imgproc.COLOR_RGB2HSV)
+            val saturation = mat(); Core.extractChannel(hsv, saturation, 1)
+            val strong = mat(); Imgproc.threshold(saturation, strong, 120.0, 255.0, Imgproc.THRESH_BINARY)
+            val below = mat(); Imgproc.threshold(small, below, 0.75 * paper, 255.0, Imgproc.THRESH_BINARY_INV)
+            Core.bitwise_and(strong, below, strong); Core.bitwise_or(dark, strong, dark)
             val nine = Imgproc.getStructuringElement(Imgproc.MORPH_RECT, Size(9.0, 9.0)).also(owned::add)
             Imgproc.morphologyEx(dark, dark, Imgproc.MORPH_CLOSE, nine)
             // thin things that only touch the band (lines of text near it) are cut off again
