@@ -173,6 +173,7 @@ internal object Resources169 {
             d.peaks.forEach { (version, screens) -> appendLine("memory_peak_kib_$version=" + screens.entries.joinToString(",") { "${it.key}:${it.value}" }) }
             d.beforeScanner?.let { b -> d.afterScanner?.let { a -> appendLine("scanner_memory_kib_before_after=$b,$a") } }
             Measure169.average(d.scans)?.let { appendLine("scan_avg_ms=open:${it.opening},frame:${it.framing},process:${it.processing},save:${it.saving},taps:${it.taps},retakes:${it.retakes},n:${d.scans.size}") }
+            runCatching { io.github.karlagathon.signumpdf.scan.SignumD.report() }.getOrNull()?.let { appendLine(it) }
             d.heat?.let { appendLine("scanner_heat_highest=$it") }
             if (d.batteryMs > 0) appendLine("scanner_battery_percent_ms=${d.batteryDrop},${d.batteryMs}")
         }

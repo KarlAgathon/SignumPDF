@@ -3,6 +3,9 @@ SIGNUM PDF 1.7.3 • build 160 (test)
 - [NEW] Experimental filter Signum D, for paper documents only. It asks before it is switched on and switches itself off after a failure.
 - [FIXED] A printed dark or coloured band along an edge of the page is no longer washed out.
 - [FIXED] Menu panels show whole rows only.
+- [FIXED] A printed band along the foot of a page is no longer painted white under its lettering.
+- [FIXED] Edit in the magnifier takes everything that is marked, not one word.
+- [FIXED] Names under the crop buttons are whole on a phone lying down.
 - [FIXED] Back is no longer cut off in the filter row of a phone lying down.
 
 SIGNUM PDF 1.7.2 • build 159

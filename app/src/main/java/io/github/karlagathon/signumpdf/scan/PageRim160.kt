@@ -60,17 +60,24 @@ internal object PageRim160 {
             val strip = IntArray(to - limit)
             val own = IntArray(length) { a -> for (d in strip.indices) strip[d] = at(g, w, h, side, a, limit + d); strip.sort(); strip[(strip.size * .75).toInt()] }
             val near = max(4, length / 40)
+            // 1.7.3: a run is only table when paper follows it; under the letters of a printed band the band follows (owner's folder, 25.12.2026)
+            val printed = BooleanArray(length)
             val raw = IntArray(length) { a ->
                 val level = middle(own, a, near); levels[side][a] = level
                 if (level < paper * .5f) 0 else {
                     val cut = level - max(26f, level * .2f); var d = 0
                     while (d < limit && at(g, w, h, side, a, d) < cut) d++
                     // a run that reaches the limit is not a wedge but content or a dark page border: leave the line
+                    if (d in 1 until limit) {
+                        var light = 0; var seen = 0
+                        for (e in d + 1..min(depth - 1, d + limit)) { seen++; if (at(g, w, h, side, a, e) >= cut) light++ }
+                        if (light * 10 < seen * 6) { printed[a] = true; d = 0 }
+                    }
                     if (d < limit) d else 0
                 }
             }
             val around = max(4, length / 90)
-            for (a in 0 until length) { val m = middle(raw, a, around); runs[side][a] = if (raw[a] == 0) m else min(raw[a], m + 2) }
+            for (a in 0 until length) { val m = middle(raw, a, around); runs[side][a] = if (printed[a]) 0 else if (raw[a] == 0) m else min(raw[a], m + 2) }
             if (runs[side].count { it > 0 } < length / 5) runs[side].fill(0)
             // 1.6.2: a small dark corner alone (the corner of the sheet was folded or cut off)
             if (side < 2) for (end in listOf(false, true)) corner(g, w, h, side, end, limit, levels[side])?.let { c -> for ((i, d) in c.withIndex()) { val a = if (end) length - 1 - i else i; runs[side][a] = max(runs[side][a], d) } }

@@ -44,5 +44,15 @@ class PageRim160Test {
         assertTrue(PageRim160.trim(g, w, h)[0] in 3..9)
     }
 
+    @Test fun theBandUnderItsOwnAddressIsNotPaintedOver() {
+        // a made-up folder back: a dark band at the foot with light lettering close to the lower edge
+        val g = IntArray(w * h) { i ->
+            val x = i % w; val y = i / w
+            if (y < 780) 235 else if (y in 852..878 && x in 140..500 && (x / 6) % 2 == 0) 245 else 30
+        }
+        val r = PageRim160.wedges(g, w, h)
+        assertTrue("nothing under the lettering is painted", r == null || r.runs[3].all { it == 0 })
+    }
+
     @Test fun aDarkPageIsLeftAlone() { assertNull(PageRim160.wedges(IntArray(w * h) { 60 }, w, h)) }
 }
