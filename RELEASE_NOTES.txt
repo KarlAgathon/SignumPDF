@@ -3,7 +3,6 @@ SIGNUM PDF 1.6.8 • build 155
 - [NEW] Reading: hold a word to choose text; pull the gold ends; Copy, Highlight, Magnifier or Edit.
 - [NEW] Reading and Smart Read: the magnifier is behind More as well. Closing it leads back to reading.
 - [NEW] Smart Read: chosen text also offers Magnifier and Edit.
-- [CHANGED] All tools: the six groups are slim rows without numbers, as in the approved drawing.
 - [NEW] Magnifier with the sentence: draw over the words, then Copy or Edit. These buttons show only inside the magnifier.
 
 SIGNUM PDF 1.6.7 • build 154
