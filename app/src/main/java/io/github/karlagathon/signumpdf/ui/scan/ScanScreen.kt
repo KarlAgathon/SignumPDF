@@ -878,12 +878,6 @@ fun ScanScreen() {
                 }
             }, modifier = Modifier.testTag("sample173_go")) { Text(stringResource(R.string.k173_sample_send)) } })
     }
-    LaunchedEffect(cardDone173) {
-        val done = cardDone173 ?: return@LaunchedEffect
-        kotlinx.coroutines.delay(1000)
-        cardDone173 = null
-        if (internalCamera && !after160.show(done, Next160.LAST, back = true)) internalCamera = false
-    }
     var continuous by rememberSaveable { mutableStateOf(false) }
     // 1.5.8: "Šta skeniraš?" — opened at the start, from the name in the camera and by "continue"
     // 0 = closed, 1 = at the start, 2 = from the camera, 3 = "continue"
@@ -1238,6 +1232,12 @@ fun ScanScreen() {
                 stringResource(R.string.scan_keep_capture), { decision.complete(true) }) {}
         }
         val after160 = remember { After160() }
+    LaunchedEffect(cardDone173) {
+        val done = cardDone173 ?: return@LaunchedEffect
+        kotlinx.coroutines.delay(1000)
+        cardDone173 = null
+        if (internalCamera && !after160.show(done, Next160.LAST, back = true)) internalCamera = false
+    }
         Box(Modifier.fillMaxSize()) {
         CameraScan(scanKind, { scanKind = it }, pages.size, backOf != null, done173 = cardDone173 != null, continuous = continuous && replacement == null,
             onShot = { jpeg, kind, manual, blurry, fairScan, liveOutline ->
@@ -1487,9 +1487,9 @@ fun ScanScreen() {
                 replacement = null
                 backOf = null
                 if (pages.isEmpty()) { ScanSession.clear(ctx); App.back() }
-            }, onGallery = { internalCamera = false; importImages.launch(arrayOf("image/*")) },
+            }, onGallery = { cardDone173 = null; internalCamera = false; importImages.launch(arrayOf("image/*")) },
             onNoCamera = { Diagnostics.scanEvent(Diagnostics.ScanEvent.CAMERA_DENIED_OR_UNAVAILABLE); internalCamera = false; googleError = R.string.scanner_internal_failed },
-            mayPick158 = replacement == null && f159.wanted == null, onPickKind = { internalCamera = false; kinds158 = 2 },
+            mayPick158 = replacement == null && f159.wanted == null, onPickKind = { cardDone173 = null; internalCamera = false; kinds158 = 2 },
             hold160 = after160.now != null || cardDone173 != null, again160 = after160.again, onSoft160 = { after160.soft = it })
         AfterHost160(after160, pages, onRetake = { shot -> if (shot.back) backOf = shot.path else { backOf = null; val rest = pages.filter { it.file.absolutePath != shot.path }; commit(rest, (rest.size - 1).coerceAtLeast(0)) } },
             onNext = { shot -> if (shot.next == Next160.LAST) internalCamera = false },
