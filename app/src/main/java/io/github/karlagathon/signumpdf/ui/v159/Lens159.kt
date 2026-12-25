@@ -1,5 +1,7 @@
 package io.github.karlagathon.signumpdf.ui.v159
 
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.gestures.detectDragGestures
 import io.github.karlagathon.signumpdf.ui.components.Icons153
 import androidx.compose.material.icons.outlined.ContentCopy
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -280,11 +282,11 @@ internal fun BoxScope.Lens159(st: WsState, list: LazyListState, across: androidx
                     modifier = Modifier.fillMaxWidth().pointerInput(said.first) {
                         var from = 0..0
                         fun under(p: Offset) = laid?.let { wordIn(it.getOffsetForPosition(p)) }
-                        androidx.compose.foundation.gestures.detectDragGestures(
+                        detectDragGestures(
                             onDragStart = { p -> under(p)?.let { from = it; cut = it } },
                             onDrag = { change, _ -> change.consume(); under(change.position)?.let { cut = minOf(it.first, from.first)..maxOf(it.last, from.last) } })
                     }.pointerInput(said.first) {
-                        androidx.compose.foundation.gestures.detectTapGestures { p -> laid?.let { cut = wordIn(it.getOffsetForPosition(p)) } }
+                        detectTapGestures { p -> laid?.let { cut = wordIn(it.getOffsetForPosition(p)) } }
                     }.testTag("lens159_sentence"))
             }
             Row(Modifier.fillMaxWidth().padding(top = 10.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {

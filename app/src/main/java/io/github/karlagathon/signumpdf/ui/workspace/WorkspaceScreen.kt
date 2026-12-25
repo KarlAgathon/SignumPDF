@@ -333,6 +333,15 @@ fun WorkspaceScreen(scr: Screen.Workspace, st: WsState) {
         snapshotFlow { listState.firstVisibleItemIndex to listState.firstVisibleItemScrollOffset }.collect { (i, o) ->
             listState.layoutInfo.visibleItemsInfo.firstOrNull { it.index == i }?.let { place157[0] = i.toFloat(); place157[1] = io.github.karlagathon.signumpdf.ui.read.Spot159.share(o, frame(i), it.size) } }
     }
+    fun loadScan(page: Int, then: (PageScan) -> Unit = {}) {
+        val key = st.scanKey(page)
+        st.scans[key]?.let { then(it); return }
+        val rev = s.current.rev
+        scope.launch {
+            val sc = runCatching { withContext(Dispatchers.IO) { PdfEngine.scanPage(rev, page) } }.getOrNull()
+            if (sc != null) { st.scans[key] = sc; if (rev == s.current.rev) then(sc) }
+        }
+    }
     // 1.6.8: closing a magnifier that a reading view opened leads back to that view
     var lensBack168 by remember(s.id) { mutableStateOf<Screen?>(null) }
     fun closeLens168() {
@@ -765,15 +774,6 @@ fun WorkspaceScreen(scr: Screen.Workspace, st: WsState) {
     }
     LaunchedEffect(listState) { snapshotFlow { listState.firstVisibleItemIndex }.collect { s.lastPage = it; s.sourceUri?.let { u -> Prefs.setPagePosition(u.toString(), it); Prefs.setPageCount151(u.toString(), s.geoms.size) } } }
 
-    fun loadScan(page: Int, then: (PageScan) -> Unit = {}) {
-        val key = st.scanKey(page)
-        st.scans[key]?.let { then(it); return }
-        val rev = s.current.rev
-        scope.launch {
-            val sc = runCatching { withContext(Dispatchers.IO) { PdfEngine.scanPage(rev, page) } }.getOrNull()
-            if (sc != null) { st.scans[key] = sc; if (rev == s.current.rev) then(sc) }
-        }
-    }
     // in edit mode show editable lines/images of visible pages
     LaunchedEffect(st.mode, s.current.rev, listState.firstVisibleItemIndex, st.marking154) {
         if (!readerIdle || st.marking154) {
