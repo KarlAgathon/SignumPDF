@@ -160,6 +160,8 @@ open class BarSpot157(val key: String) {
     var panel165: androidx.compose.ui.geometry.Rect? = null
     /** 1.7.2: how wide the first row of this menu is; a row opened out of it is never narrower, so Done stays where it is */
     var columns172 = 0
+    /** 1.7.2: the room around Done at the end of a row drawn by its owner (the joystick), so it stands where the grid has it */
+    var slot172 = 56f
 }
 
 /** an entry of a bar */
@@ -225,7 +227,10 @@ fun BoxScope.FloatBar157(bar: BarSpot157, tag: String, tab: ImageVector, items: 
         val shape = RoundedCornerShape(20.dp)
         // upright on a phone it is a little narrower than the screen, so it can be moved to the sides too
         val small = long && with(density) { areaW.toDp() } < 600.dp
-        val barW = with(density) { val a = areaW.toDp(); if (long) minOf(maxOf(maxWidth, 760.dp), a - 16.dp) else minOf(maxWidth, if (a < 600.dp) (a * .9f).coerceAtLeast(minOf(a, 320.dp)) else a - 20.dp) }
+        // 1.7.2: what is drawn in place of the entries is as wide as the grid of the menu, so Done does not move
+        val cell172 = if (long && bar.columns172 > 0) Grid166.cell(with(density) { areaW.toDp() }.value, bar.columns172) else 0f
+        if (cell172 > 0f) bar.slot172 = cell172 + 8f
+        val barW = if (inside != null && cell172 > 0f) (cell172 * bar.columns172 + 8f).dp else with(density) { val a = areaW.toDp(); if (long) minOf(maxOf(maxWidth, 760.dp), a - 16.dp) else minOf(maxWidth, if (a < 600.dp) (a * .9f).coerceAtLeast(minOf(a, 320.dp)) else a - 20.dp) }
         // pushed on against the edge it goes behind it, like with Hide
         var push by remember { mutableFloatStateOf(0f) }
         val moveNow by rememberUpdatedState<(Offset) -> Unit> { d -> val now = at(ownW, ownH); push = if (middle) push + d.x else Place157.push(push, now.x + d.x, areaW - ownW)

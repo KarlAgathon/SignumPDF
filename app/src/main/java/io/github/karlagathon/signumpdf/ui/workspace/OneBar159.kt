@@ -321,7 +321,8 @@ internal fun BoxScope.EditOne159(st: WsState, actions: DocActions, h: BarHooks, 
             Entry157(BarItem157("back", Icons.AutoMirrored.Outlined.ArrowBack, back) { b() }, "tool153_strip_back", Modifier.width(44.dp), 1, false) } }
         FloatBar157(st.oneBar159, "edit_tools153", Icons153.Pen, { items }, { d.leave() }, closeTag = "editing_done151", itemTag = { "tool153_$it" }, long = true, rowKey = row?.key ?: "none", end = done,
             words = row?.words != false, hide = row == null, lead = lead, top = row?.back == null, front = Menu165.FRONT,
-            inside = row?.inside?.let { body -> { lead?.invoke(this, 0.dp); body(); io.github.karlagathon.signumpdf.ui.components.End161(done, "editing_done151") } })
+            inside = row?.inside?.let { body -> { lead?.invoke(this, 0.dp); body()
+                androidx.compose.foundation.layout.Box(Modifier.width(st.oneBar159.slot172.dp), contentAlignment = Alignment.Center) { io.github.karlagathon.signumpdf.ui.components.End161(done, "editing_done151") } } })
     }
 }
 

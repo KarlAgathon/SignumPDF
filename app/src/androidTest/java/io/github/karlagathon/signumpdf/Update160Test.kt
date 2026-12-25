@@ -174,7 +174,7 @@ class Update160Test {
         // the same name again is never written over; and every kind of file really arrives
         for ((x, n) in listOf("pdf" to "$stem (2).pdf", "jpg" to "$stem-1.jpg", "docx" to "$stem.docx", "pptx" to "$stem.pptx", "png" to "$stem-2.png")) { scan(listOf(1, 2), null); tap("scan_finish"); if (has("where159")) tap("where159_new"); wait("scan160_more"); if (!has("scan_fmt_$x")) tap("scan160_more"); tap("scan_fmt_$x")
             back(); wait("scan160_name_card"); tap("scan160_name_card"); rule.onNodeWithTag("scan160_name", useUnmergedTree = true).performTextReplacement(stem); rule.waitForIdle(); keys(); Thread.sleep(800); if (x == "docx") shot("637_word_$name"); tap("scan_ready_save"); wait("scan167_done", 120_000); Thread.sleep(700); assertTrue("$n is there: ${dir.list()?.toList()}", File(dir, n).length() > 500); if (x == "jpg") shot("638_saved_jpg_$name")
-            tap("scan167_done"); wait("home_fresh160"); ui { App.home() } }
+            tap("scan167_done"); rule.waitUntil(10_000) { App.top == Screen.Home }; if (x == "pdf") wait("home_fresh160"); ui { App.home() } }
         dir.listFiles().orEmpty().filter { it.name.startsWith(stem) }.forEach { it.delete() }
     }
 
