@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="k173_frame">Nella cornice</string>
+    <string name="k173_finding">Cerco gli angoli</string>
+    <string name="k173_scanning">Scansione</string>
+    <string name="k173_slowly">Lentamente</string>
+    <string name="k173_front">Fronte · 1 di 2</string>
+    <string name="k173_back">Retro · 2 di 2</string>
+    <string name="k173_done">FATTO</string>
+    <string name="k173_two">2 di 2</string>
+    <string name="k173_noback">Senza retro</string>
+    <string name="k173_sample">Campione</string>
+    <string name="k173_sample_title">Inviare un campione?</string>
+    <string name="k173_sample_warn">Il campione contiene la foto di questo foglio. Viene inviato solo dove scegli tu. Non usarlo per documenti di pazienti o di altre persone.</string>
+    <string name="k173_sample_send">Continua</string>
+    <string name="k173_sample_fail">Impossibile creare il campione</string>
+</resources>

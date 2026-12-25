@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="k173_frame">In den Rahmen</string>
+    <string name="k173_finding">Ecken werden gesucht</string>
+    <string name="k173_scanning">Wird gescannt</string>
+    <string name="k173_slowly">Langsam</string>
+    <string name="k173_front">Vorderseite · 1 von 2</string>
+    <string name="k173_back">Rückseite · 2 von 2</string>
+    <string name="k173_done">FERTIG</string>
+    <string name="k173_two">2 von 2</string>
+    <string name="k173_noback">Ohne Rückseite</string>
+    <string name="k173_sample">Probe</string>
+    <string name="k173_sample_title">Probe senden?</string>
+    <string name="k173_sample_warn">Die Probe enthält das Foto dieses Papiers. Sie wird nur dorthin gesendet, wo du es willst. Nicht für Unterlagen über Patienten oder andere Personen verwenden.</string>
+    <string name="k173_sample_send">Weiter</string>
+    <string name="k173_sample_fail">Die Probe konnte nicht erstellt werden</string>
+</resources>

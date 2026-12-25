@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="k173_frame">I rammen</string>
+    <string name="k173_finding">Finder hjørnerne</string>
+    <string name="k173_scanning">Scanner</string>
+    <string name="k173_slowly">Langsomt</string>
+    <string name="k173_front">Forside · 1 af 2</string>
+    <string name="k173_back">Bagside · 2 af 2</string>
+    <string name="k173_done">FÆRDIG</string>
+    <string name="k173_two">2 af 2</string>
+    <string name="k173_noback">Uden bagside</string>
+    <string name="k173_sample">Prøve</string>
+    <string name="k173_sample_title">Send en prøve?</string>
+    <string name="k173_sample_warn">Prøven indeholder billedet af dette papir. Den sendes kun derhen, hvor du vælger. Brug den ikke til papirer om patienter eller andre personer.</string>
+    <string name="k173_sample_send">Fortsæt</string>
+    <string name="k173_sample_fail">Prøven kunne ikke laves</string>
+</resources>

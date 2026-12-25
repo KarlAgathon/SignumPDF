@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="k173_frame">În chenar</string>
+    <string name="k173_finding">Caut colțurile</string>
+    <string name="k173_scanning">Scanez</string>
+    <string name="k173_slowly">Încet</string>
+    <string name="k173_front">Față · 1 din 2</string>
+    <string name="k173_back">Verso · 2 din 2</string>
+    <string name="k173_done">GATA</string>
+    <string name="k173_two">2 din 2</string>
+    <string name="k173_noback">Fără verso</string>
+    <string name="k173_sample">Mostră</string>
+    <string name="k173_sample_title">Trimiteți o mostră?</string>
+    <string name="k173_sample_warn">Mostra conține fotografia acestei foi. Se trimite doar unde alegeți dumneavoastră. Nu o folosiți pentru hârtii despre pacienți sau alte persoane.</string>
+    <string name="k173_sample_send">Continuă</string>
+    <string name="k173_sample_fail">Mostra nu a putut fi creată</string>
+</resources>

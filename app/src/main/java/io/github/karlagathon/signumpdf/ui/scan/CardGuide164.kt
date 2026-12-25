@@ -158,7 +158,7 @@ internal fun CardGuide164(kind: ScanKind, aspect: Float, quad: FloatArray?, step
     val empty by animateFloatAsState(if (step == Step164.PLACE && quad == null) 1f else 0f, tween(260), label = "empty164")
     val dark by animateFloatAsState(if (quad != null) 1f else 0f, tween(260), label = "dark164")
     // only while it is needed, so nothing is drawn sixty times a second for no reason
-    val turn = if (turning && quad != null && !still) rememberInfiniteTransition(label = "turn164").animateFloat(0f, 1f, infiniteRepeatable(tween(1300, 450, FastOutSlowInEasing), RepeatMode.Restart), label = "turn164") else null
+    val turn = if (turning && quad != null && !still) rememberInfiniteTransition(label = "turn164").animateFloat(0f, 1f, infiniteRepeatable(tween(2600, 700, FastOutSlowInEasing), RepeatMode.Restart), label = "turn164") else null
     Canvas(modifier.fillMaxSize().testTag("card_guide164")) {
         val cw: Float; val ch: Float
         if (size.width / size.height > aspect) { ch = size.height; cw = ch * aspect } else { cw = size.width; ch = cw / aspect }

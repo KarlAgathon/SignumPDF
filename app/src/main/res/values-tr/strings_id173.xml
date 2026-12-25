@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="k173_frame">Çerçeveye</string>
+    <string name="k173_finding">Köşeler aranıyor</string>
+    <string name="k173_scanning">Taranıyor</string>
+    <string name="k173_slowly">Yavaşça</string>
+    <string name="k173_front">Ön yüz · 1 / 2</string>
+    <string name="k173_back">Arka yüz · 2 / 2</string>
+    <string name="k173_done">BİTTİ</string>
+    <string name="k173_two">2 / 2</string>
+    <string name="k173_noback">Arka yüz yok</string>
+    <string name="k173_sample">Örnek</string>
+    <string name="k173_sample_title">Örnek gönderilsin mi?</string>
+    <string name="k173_sample_warn">Örnek bu kâğıdın fotoğrafını içerir. Yalnızca seçtiğiniz yere gönderilir. Hastalara veya başka kişilere ait belgeler için kullanmayın.</string>
+    <string name="k173_sample_send">Devam</string>
+    <string name="k173_sample_fail">Örnek oluşturulamadı</string>
+</resources>

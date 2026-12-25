@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="k173_frame">W ramce</string>
+    <string name="k173_finding">Szukam rogów</string>
+    <string name="k173_scanning">Skanuję</string>
+    <string name="k173_slowly">Powoli</string>
+    <string name="k173_front">Przód · 1 z 2</string>
+    <string name="k173_back">Tył · 2 z 2</string>
+    <string name="k173_done">GOTOWE</string>
+    <string name="k173_two">2 z 2</string>
+    <string name="k173_noback">Bez tylnej strony</string>
+    <string name="k173_sample">Próbka</string>
+    <string name="k173_sample_title">Wysłać próbkę?</string>
+    <string name="k173_sample_warn">Próbka zawiera zdjęcie tej kartki. Trafi tylko tam, gdzie wybierzesz. Nie używaj jej do dokumentów pacjentów ani innych osób.</string>
+    <string name="k173_sample_send">Dalej</string>
+    <string name="k173_sample_fail">Nie udało się utworzyć próbki</string>
+</resources>

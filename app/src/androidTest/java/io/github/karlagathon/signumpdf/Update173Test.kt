@@ -20,6 +20,13 @@ import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import androidx.activity.compose.setContent
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.systemBarsPadding
+import androidx.compose.ui.unit.dp
 import java.io.File
 
 /** 1.7.3 test: Signum D really runs in its own process, and when that process dies the app lives and switches the filter off. */
@@ -107,4 +114,26 @@ class Update173Test {
         assertFalse(chosen)
         assertFalse(has("signumd_warning"))
     }
+
+    /** the panel under a card in every state, upright and lying: nothing cut; the pictures are looked at */
+    @Test fun f_card_panel() {
+        val ctx = instr.targetContext
+        for (land in listOf(false, true)) {
+            instr.runOnMainSync { rule.activity.requestedOrientation = if (land) android.content.pm.ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE else android.content.pm.ActivityInfo.SCREEN_ORIENTATION_PORTRAIT }
+            Thread.sleep(3000); rule.waitForIdle()
+            for ((n, state) in io.github.karlagathon.signumpdf.ui.scan.Panel173.entries.withIndex()) {
+                instr.runOnMainSync { rule.activity.setContent { io.github.karlagathon.signumpdf.ui.theme.SignumTheme { androidx.compose.runtime.key(n, land) {
+                    androidx.compose.foundation.layout.Column(androidx.compose.ui.Modifier.fillMaxSize().background(androidx.compose.ui.graphics.Color.DarkGray).systemBarsPadding()) {
+                        androidx.compose.foundation.layout.Spacer(androidx.compose.ui.Modifier.weight(1f))
+                        io.github.karlagathon.signumpdf.ui.scan.IdPanel173(state, io.github.karlagathon.signumpdf.ui.scan.ScanKind.CARD, false, .5f, "Tap the button to take the picture", {},
+                            androidx.compose.ui.Modifier.fillMaxWidth().height(if (land) 92.dp else 144.dp))
+                    } } } } }
+                Thread.sleep(900); rule.waitForIdle()
+                assertTrue("no line in $state", has("cam_hint"))
+                val dir = File(ctx.filesDir, "screens").apply { mkdirs() }
+                instr.uiAutomation.takeScreenshot()?.let { b -> File(dir, "960_panel_${state.name}${if (land) "_land" else ""}.png").outputStream().use { b.compress(Bitmap.CompressFormat.PNG, 100, it) } }
+            }
+        }
+    }
 }
+

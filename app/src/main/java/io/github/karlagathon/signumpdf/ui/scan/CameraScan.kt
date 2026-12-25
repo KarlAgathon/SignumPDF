@@ -160,7 +160,7 @@ internal fun CameraScan(
     kind: ScanKind,
     onKind: (ScanKind) -> Unit,
     pages: Int,
-    cardBack: Boolean,
+    cardBack: Boolean, done173: Boolean = false,
     continuous: Boolean,
     /** The staged picture, capture flags and the session model used for independent photo analysis. */
     onShot: suspend (File, ScanKind, Boolean, Boolean, io.github.karlagathon.signumpdf.scan.FairScanModel, CaptureOutline?) -> Boolean,
@@ -326,6 +326,7 @@ internal fun CameraScan(
     }
 
     var capturedFlash by remember { mutableStateOf(0L) }
+    val opened173 = remember { android.os.SystemClock.elapsedRealtime() }
     LaunchedEffect(capturedFlash) {
         if (capturedFlash != 0L) {
             kotlinx.coroutines.delay(1000)
@@ -462,6 +463,7 @@ internal fun CameraScan(
                     clearAutoPause()
                     capturedFlash = android.os.SystemClock.elapsedRealtime()
                     captureFeedback(ctx)
+                    if (shotKind.idDocument) Diagnostics.mark(if (wasBack) "ID_BACK_AFTER_${android.os.SystemClock.elapsedRealtime() - frontDone158}ms" else "ID_FRONT_AFTER_${android.os.SystemClock.elapsedRealtime() - opened173}ms")
                     if (shotKind.idDocument && !wasBack) { frontScene = capturedScene; backLooksDifferent = false
                         frontDone158 = android.os.SystemClock.elapsedRealtime(); turned158 = false }
                     if (shotKind.idDocument) { rearGate.reset(); rearState = rearGate.state }
@@ -504,7 +506,7 @@ internal fun CameraScan(
     val step164 = GuideMath164.step(seen164, cardBack && turnCard164, cardTooSmall, confirmed || capturing, capturedFlash != 0L)
     // 1.6.4: below the picture of a card stands what to do. The picture keeps its size, a little above and below it is only not shown,
     // the same on both sides, so the middle stays the middle
-    val strip164 = if (!kind.idDocument) 0.dp else { val f = androidx.compose.ui.platform.LocalDensity.current.fontScale.coerceIn(1f, 1.5f); if (landscape) 58.dp * f.coerceAtMost(1.2f) else 78.dp * f.coerceAtMost(1.25f) }
+    val strip164 = if (!kind.idDocument) 0.dp else { val f = androidx.compose.ui.platform.LocalDensity.current.fontScale.coerceIn(1f, 1.5f); if (landscape) 92.dp * f.coerceAtMost(1.2f) else 144.dp * f.coerceAtMost(1.25f) }
     val previewArea: @Composable (Modifier) -> Unit = { previewModifier -> Column(previewModifier) {
                 val hint = when {
                     capturing -> R.string.cam_capturing
@@ -1044,16 +1046,12 @@ internal fun CameraScan(
                 if (manual150 && !cardBack) io.github.karlagathon.signumpdf.ui.components.SButton(stringResource(R.string.d150_manual), { shoot(true) },
                     Modifier.align(Alignment.BottomCenter).padding(bottom = 10.dp).testTag("cam_manual150"))
             }
-            if (kind.idDocument) Say164(step164, when {
-                capturing -> stringResource(R.string.d158_still)
-                step164 == Step164.TAKEN -> stringResource(R.string.d158_taken)
-                // while the card is turned the sentence stays the same
-                step164 == Step164.TURN && rearState != io.github.karlagathon.signumpdf.scan.RearSideGate.State.UNSURE -> stringResource(R.string.scan_card_turn)
-                hint == R.string.cam_tap || hint == R.string.cam_bright || hint == R.string.cam_dark -> line
-                step164 == Step164.CLOSER -> stringResource(R.string.d158_closer)
-                step164 == Step164.PLACE -> stringResource(if (kind == ScanKind.PASSPORT) R.string.k164_passport else R.string.k164_place)
-                else -> stringResource(R.string.d158_still)
-            }, Modifier.fillMaxWidth().height(strip164).background(Color.Black))
+            if (kind.idDocument) {
+                // the special sentences (take it by hand, too bright, too dark) keep their place
+                val note173 = hint == R.string.cam_tap || hint == R.string.cam_bright || hint == R.string.cam_dark
+                IdPanel173(PanelMath173.state(step164, done173, capturing, note173), kind, cardBack, steady, line, { finish() },
+                    Modifier.fillMaxWidth().height(strip164))
+            }
         }
     }
     Box(Modifier.fillMaxSize().background(Color.Black).testTag("cameraScan")) {

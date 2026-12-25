@@ -167,6 +167,12 @@ internal fun BoxScope.Lens159(st: WsState, list: LazyListState, across: androidx
     val fling = androidx.compose.foundation.gestures.ScrollableDefaults.flingBehavior(); val scope = androidx.compose.runtime.rememberCoroutineScope()
     var glide by remember { mutableStateOf<kotlinx.coroutines.Job?>(null) }
     BackHandler { onClose() }
+    // 1.7.3: how long the magnifier takes to open and whether the picture stops meanwhile (his video 25.12.2026)
+    LaunchedEffect(Unit) {
+        val began = withFrameNanos { it }; var last = began; var worst = 0L; var frames = 0
+        while (last - began < 1_000_000_000L) { val t = withFrameNanos { it }; worst = maxOf(worst, t - last); last = t; if (++frames == 1) io.github.karlagathon.signumpdf.diagnostics.Diagnostics.mark("LENS_FIRST_FRAME_${(t - began) / 1_000_000}ms") }
+        io.github.karlagathon.signumpdf.diagnostics.Diagnostics.mark("LENS_WORST_FRAME_${worst / 1_000_000}ms")
+    }
     val ctx168 = androidx.compose.ui.platform.LocalContext.current
     BoxWithConstraints(Modifier.matchParentSize().testTag("lens159")) {
         // 1.6.2 (owner's video 24.12.2026): the tools of a lying phone stand beside the magnifier, no longer over the end of the lines

@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="k173_frame">En el marco</string>
+    <string name="k173_finding">Buscando las esquinas</string>
+    <string name="k173_scanning">Escaneando</string>
+    <string name="k173_slowly">Despacio</string>
+    <string name="k173_front">Anverso · 1 de 2</string>
+    <string name="k173_back">Reverso · 2 de 2</string>
+    <string name="k173_done">LISTO</string>
+    <string name="k173_two">2 de 2</string>
+    <string name="k173_noback">Sin reverso</string>
+    <string name="k173_sample">Muestra</string>
+    <string name="k173_sample_title">¿Enviar una muestra?</string>
+    <string name="k173_sample_warn">La muestra contiene la foto de este papel. Solo se envía adonde tú elijas. No la uses con papeles de pacientes u otras personas.</string>
+    <string name="k173_sample_send">Continuar</string>
+    <string name="k173_sample_fail">No se pudo crear la muestra</string>
+</resources>

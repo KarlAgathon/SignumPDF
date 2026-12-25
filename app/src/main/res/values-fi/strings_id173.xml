@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="k173_frame">Kehykseen</string>
+    <string name="k173_finding">Etsitään kulmia</string>
+    <string name="k173_scanning">Skannataan</string>
+    <string name="k173_slowly">Hitaasti</string>
+    <string name="k173_front">Etupuoli · 1/2</string>
+    <string name="k173_back">Takapuoli · 2/2</string>
+    <string name="k173_done">VALMIS</string>
+    <string name="k173_two">2/2</string>
+    <string name="k173_noback">Ilman takapuolta</string>
+    <string name="k173_sample">Näyte</string>
+    <string name="k173_sample_title">Lähetetäänkö näyte?</string>
+    <string name="k173_sample_warn">Näyte sisältää kuvan tästä paperista. Se lähetetään vain valitsemaasi paikkaan. Älä käytä sitä potilaita tai muita ihmisiä koskeviin papereihin.</string>
+    <string name="k173_sample_send">Jatka</string>
+    <string name="k173_sample_fail">Näytettä ei voitu tehdä</string>
+</resources>

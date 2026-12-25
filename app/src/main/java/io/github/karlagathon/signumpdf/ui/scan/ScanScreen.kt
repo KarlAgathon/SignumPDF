@@ -586,7 +586,10 @@ private fun finishLook(b: Bitmap, filter: ScanFilter, whiteboardCurve: Boolean, 
 
 /** Filtered page plus the optional brightness / contrast adjustment (applied once, on the rendered copy). */
 internal fun renderScanPage(page: ScanPage, maxSide: Int = Int.MAX_VALUE, composeCard: Boolean = true): ScanRender? {
+    val began173 = android.os.SystemClock.elapsedRealtime()
     val r = renderScanPage0(page, maxSide, composeCard) ?: return null
+    // 1.7.3: which look and how long, only for pictures that are kept (not for thumbnails)
+    if (maxSide >= 2400) Diagnostics.mark("PAGE_${page.filter.name}_${android.os.SystemClock.elapsedRealtime() - began173}ms_${r.bitmap.width}x${r.bitmap.height}")
     val spec = page.sign?.let(SignSpec149::parse) ?: return r
     // 1.4.9 idea 2: the signature is drawn on the finished page (the original photo is never changed)
     val sig = io.github.karlagathon.signumpdf.sign.SignatureVault.loadBitmap(spec.id) ?: return r
@@ -860,6 +863,27 @@ fun ScanScreen() {
     var provider by rememberSaveable { mutableStateOf(restored.provider.takeIf { restored.pages.isNotEmpty() }) }
     var chooser by rememberSaveable { mutableStateOf(restored.pages.isEmpty() && !restored.needsReview) }
     var internalCamera by rememberSaveable { mutableStateOf(false) }
+    var cardDone173 by remember { mutableStateOf<ScanPage?>(null) }
+    var sample173 by remember { mutableStateOf<ScanPage?>(null) }
+    val sampleScope173 = rememberCoroutineScope()
+    sample173?.let { chosen ->
+        androidx.compose.material3.AlertDialog(onDismissRequest = { sample173 = null }, modifier = Modifier.testTag("sample173"),
+            title = { Text(stringResource(R.string.k173_sample_title)) }, text = { Text(stringResource(R.string.k173_sample_warn)) },
+            dismissButton = { androidx.compose.material3.TextButton(onClick = { sample173 = null }) { Text(stringResource(R.string.cancel)) } },
+            confirmButton = { androidx.compose.material3.TextButton(onClick = {
+                sample173 = null
+                sampleScope173.launch {
+                    runCatching { Sample173.share(ctx, withContext(Dispatchers.IO) { Sample173.write(ctx, chosen) }) }
+                        .onFailure { App.toast(App.str(R.string.k173_sample_fail)) }
+                }
+            }, modifier = Modifier.testTag("sample173_go")) { Text(stringResource(R.string.k173_sample_send)) } })
+    }
+    LaunchedEffect(cardDone173) {
+        val done = cardDone173 ?: return@LaunchedEffect
+        kotlinx.coroutines.delay(1000)
+        cardDone173 = null
+        if (internalCamera && !after160.show(done, Next160.LAST, back = true)) internalCamera = false
+    }
     var continuous by rememberSaveable { mutableStateOf(false) }
     // 1.5.8: "Šta skeniraš?" — opened at the start, from the name in the camera and by "continue"
     // 0 = closed, 1 = at the start, 2 = from the camera, 3 = "continue"
@@ -1215,7 +1239,7 @@ fun ScanScreen() {
         }
         val after160 = remember { After160() }
         Box(Modifier.fillMaxSize()) {
-        CameraScan(scanKind, { scanKind = it }, pages.size, backOf != null, continuous && replacement == null,
+        CameraScan(scanKind, { scanKind = it }, pages.size, backOf != null, done173 = cardDone173 != null, continuous = continuous && replacement == null,
             onShot = { jpeg, kind, manual, blurry, fairScan, liveOutline ->
                 val target = replacement
                 val ticket = Diagnostics.begin(Diagnostics.Operation.SIGNUM_CAPTURE)
@@ -1412,7 +1436,8 @@ fun ScanScreen() {
                         val paired = pages[position].retakeCardSide(true, accepted)
                         commit(pages.toMutableList().apply { set(position, paired) }, position)
                         backOf = null
-                        if (!after160.show(paired, Next160.LAST, back = true)) internalCamera = false
+                        // the camera stays for a second and says in gold that both sides are there
+                        cardDone173 = paired
                     } else if (target != null) {
                         require(target in pages.indices)
                         val previous = pages[target]
@@ -1457,6 +1482,7 @@ fun ScanScreen() {
                 result.isSuccess
             }, onClose = {
                 internalCamera = false
+                cardDone173 = null
                 if (f159.wanted != null) { f159.wanted = null; continuous = true }
                 replacement = null
                 backOf = null
@@ -1464,7 +1490,7 @@ fun ScanScreen() {
             }, onGallery = { internalCamera = false; importImages.launch(arrayOf("image/*")) },
             onNoCamera = { Diagnostics.scanEvent(Diagnostics.ScanEvent.CAMERA_DENIED_OR_UNAVAILABLE); internalCamera = false; googleError = R.string.scanner_internal_failed },
             mayPick158 = replacement == null && f159.wanted == null, onPickKind = { internalCamera = false; kinds158 = 2 },
-            hold160 = after160.now != null, again160 = after160.again, onSoft160 = { after160.soft = it })
+            hold160 = after160.now != null || cardDone173 != null, again160 = after160.again, onSoft160 = { after160.soft = it })
         AfterHost160(after160, pages, onRetake = { shot -> if (shot.back) backOf = shot.path else { backOf = null; val rest = pages.filter { it.file.absolutePath != shot.path }; commit(rest, (rest.size - 1).coerceAtLeast(0)) } },
             onNext = { shot -> if (shot.next == Next160.LAST) internalCamera = false },
             onDone = { shot -> if (shot.next == Next160.TURN) Diagnostics.scanEvent(Diagnostics.ScanEvent.REAR_SKIPPED); backOf = null; internalCamera = false })
@@ -1913,6 +1939,7 @@ fun ScanScreen() {
             "ocr" to { ocrOnSave149 = !ocrOnSave149; if (ocrOnSave149 && io.github.karlagathon.signumpdf.data.Prefs.firstOcr162) { io.github.karlagathon.signumpdf.data.Prefs.firstOcr162 = false; App.toast(App.str(R.string.d149_ocr_on)) } },
             "cut" to { cutBook160(page) },
             "gallery" to { importImages.launch(arrayOf("image/*")) },
+            "sample" to { sample173 = page },
             "duplicate" to { userCommit(pages.toMutableList().apply { add(selected + 1, page) }, selected + 1) },
             // 1.5.3: with several pages Remove asks which — this one, picked ones or all
             "remove" to { if (pages.size > 1) openTool("remove") else discardDialog = true },

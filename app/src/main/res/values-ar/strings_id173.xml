@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="k173_frame">داخل الإطار</string>
+    <string name="k173_finding">جارٍ البحث عن الزوايا</string>
+    <string name="k173_scanning">جارٍ المسح</string>
+    <string name="k173_slowly">ببطء</string>
+    <string name="k173_front">الوجه الأمامي · 1 من 2</string>
+    <string name="k173_back">الوجه الخلفي · 2 من 2</string>
+    <string name="k173_done">تم</string>
+    <string name="k173_two">2 من 2</string>
+    <string name="k173_noback">بدون الوجه الخلفي</string>
+    <string name="k173_sample">عيّنة</string>
+    <string name="k173_sample_title">إرسال عيّنة؟</string>
+    <string name="k173_sample_warn">تحتوي العيّنة على صورة هذه الورقة. لا تُرسل إلا إلى المكان الذي تختاره. لا تستخدمها لأوراق تخص المرضى أو أشخاصًا آخرين.</string>
+    <string name="k173_sample_send">متابعة</string>
+    <string name="k173_sample_fail">تعذّر إنشاء العيّنة</string>
+</resources>

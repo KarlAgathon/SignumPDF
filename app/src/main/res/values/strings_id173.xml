@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="k173_frame">In the frame</string>
+    <string name="k173_finding">Looking for corners</string>
+    <string name="k173_scanning">Scanning</string>
+    <string name="k173_slowly">Slowly</string>
+    <string name="k173_front">Front · 1 of 2</string>
+    <string name="k173_back">Back · 2 of 2</string>
+    <string name="k173_done">DONE</string>
+    <string name="k173_two">2 of 2</string>
+    <string name="k173_noback">Without back side</string>
+    <string name="k173_sample">Sample</string>
+    <string name="k173_sample_title">Send a sample?</string>
+    <string name="k173_sample_warn">The sample holds the photo of this paper. It is sent only where you choose. Do not use it for papers about patients or other people.</string>
+    <string name="k173_sample_send">Continue</string>
+    <string name="k173_sample_fail">The sample could not be made</string>
+</resources>

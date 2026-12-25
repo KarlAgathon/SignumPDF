@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="k173_frame">V okvir</string>
+    <string name="k173_finding">Iščem vogale</string>
+    <string name="k173_scanning">Skeniram</string>
+    <string name="k173_slowly">Počasi</string>
+    <string name="k173_front">Sprednja · 1 od 2</string>
+    <string name="k173_back">Zadnja · 2 od 2</string>
+    <string name="k173_done">KONČANO</string>
+    <string name="k173_two">2 od 2</string>
+    <string name="k173_noback">Brez zadnje strani</string>
+    <string name="k173_sample">Vzorec</string>
+    <string name="k173_sample_title">Pošljem vzorec?</string>
+    <string name="k173_sample_warn">Vzorec vsebuje fotografijo tega lista. Pošlje se samo tja, kamor izberete. Ne uporabljajte ga za listine o bolnikih ali drugih osebah.</string>
+    <string name="k173_sample_send">Nadaljuj</string>
+    <string name="k173_sample_fail">Vzorca ni bilo mogoče pripraviti</string>
+</resources>

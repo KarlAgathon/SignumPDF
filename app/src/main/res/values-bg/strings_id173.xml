@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="k173_frame">В рамката</string>
+    <string name="k173_finding">Търся ъглите</string>
+    <string name="k173_scanning">Сканиране</string>
+    <string name="k173_slowly">Бавно</string>
+    <string name="k173_front">Лице · 1 от 2</string>
+    <string name="k173_back">Гръб · 2 от 2</string>
+    <string name="k173_done">ГОТОВО</string>
+    <string name="k173_two">2 от 2</string>
+    <string name="k173_noback">Без гръб</string>
+    <string name="k173_sample">Мостра</string>
+    <string name="k173_sample_title">Да се изпрати ли мостра?</string>
+    <string name="k173_sample_warn">Мострата съдържа снимка на този лист. Изпраща се само там, където изберете. Не я ползвайте за документи за пациенти или други хора.</string>
+    <string name="k173_sample_send">Напред</string>
+    <string name="k173_sample_fail">Мострата не можа да бъде направена</string>
+</resources>

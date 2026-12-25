@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="k173_frame">I ramen</string>
+    <string name="k173_finding">Söker hörnen</string>
+    <string name="k173_scanning">Skannar</string>
+    <string name="k173_slowly">Långsamt</string>
+    <string name="k173_front">Framsida · 1 av 2</string>
+    <string name="k173_back">Baksida · 2 av 2</string>
+    <string name="k173_done">KLART</string>
+    <string name="k173_two">2 av 2</string>
+    <string name="k173_noback">Utan baksida</string>
+    <string name="k173_sample">Prov</string>
+    <string name="k173_sample_title">Skicka ett prov?</string>
+    <string name="k173_sample_warn">Provet innehåller fotot av det här papperet. Det skickas bara dit du väljer. Använd det inte för papper om patienter eller andra personer.</string>
+    <string name="k173_sample_send">Fortsätt</string>
+    <string name="k173_sample_fail">Provet kunde inte skapas</string>
+</resources>

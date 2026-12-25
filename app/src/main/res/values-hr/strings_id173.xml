@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="k173_frame">U okvir</string>
+    <string name="k173_finding">Tražim kutove</string>
+    <string name="k173_scanning">Skeniram</string>
+    <string name="k173_slowly">Polako</string>
+    <string name="k173_front">Prednja · 1 od 2</string>
+    <string name="k173_back">Stražnja · 2 od 2</string>
+    <string name="k173_done">GOTOVO</string>
+    <string name="k173_two">2 od 2</string>
+    <string name="k173_noback">Bez stražnje strane</string>
+    <string name="k173_sample">Uzorak</string>
+    <string name="k173_sample_title">Poslati uzorak?</string>
+    <string name="k173_sample_warn">Uzorak sadrži sliku ovog papira. Šalje se samo onamo gdje ti odabereš. Ne koristi ga za papire o pacijentima ili drugim osobama.</string>
+    <string name="k173_sample_send">Nastavi</string>
+    <string name="k173_sample_fail">Uzorak nije bilo moguće izraditi</string>
+</resources>

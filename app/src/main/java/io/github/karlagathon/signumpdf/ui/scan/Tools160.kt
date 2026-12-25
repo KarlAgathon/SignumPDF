@@ -1,5 +1,6 @@
 package io.github.karlagathon.signumpdf.ui.scan
 
+import androidx.compose.material.icons.outlined.Outbox
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -268,7 +269,10 @@ internal fun ScanTools160(d: Do160) {
             @Suppress("UNUSED_VARIABLE") val changed = Prefs.barRevision145
             val row = Prefs.barLayout145("scan160", SCAN_TOOLS160).filter { it.second }.mapNotNull { (k, _) -> all[k]?.let { (l, ic) ->
                 Row160(k, ic, l, on = k in help || (k == "ocr" && d.ocr), enabled = d.idle || k == "ocr", run = d.run.getValue(k)) } }
-            ToolArea160("tools", row + Row160("edit", Icons.Outlined.Tonality, stringResource(R.string.d159_bar_tune), tag = "scan149_tool_edit", draw = { Icon(EditIcon149, null, tint = Gold160, modifier = Modifier.size(26.dp)) }, run = d.onOrder), quiet = d.why == null && !d.cut) { Note160(d.why, d.cut) }
+            // only with diagnostics switched on, and never for an identity document
+            val sample = if (io.github.karlagathon.signumpdf.diagnostics.Diagnostics.enabled && Sample173.allowed(d.page))
+                listOf(Row160("sample", Icons.Outlined.Outbox, stringResource(R.string.k173_sample), run = d.run.getValue("sample"))) else emptyList()
+            ToolArea160("tools", row + sample + Row160("edit", Icons.Outlined.Tonality, stringResource(R.string.d159_bar_tune), tag = "scan149_tool_edit", draw = { Icon(EditIcon149, null, tint = Gold160, modifier = Modifier.size(26.dp)) }, run = d.onOrder), quiet = d.why == null && !d.cut) { Note160(d.why, d.cut) }
         }
     }
 }

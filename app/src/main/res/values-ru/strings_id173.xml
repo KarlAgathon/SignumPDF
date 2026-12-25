@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="k173_frame">В рамку</string>
+    <string name="k173_finding">Ищу углы</string>
+    <string name="k173_scanning">Сканирую</string>
+    <string name="k173_slowly">Медленно</string>
+    <string name="k173_front">Лицевая · 1 из 2</string>
+    <string name="k173_back">Обратная · 2 из 2</string>
+    <string name="k173_done">ГОТОВО</string>
+    <string name="k173_two">2 из 2</string>
+    <string name="k173_noback">Без обратной стороны</string>
+    <string name="k173_sample">Образец</string>
+    <string name="k173_sample_title">Отправить образец?</string>
+    <string name="k173_sample_warn">Образец содержит фото этого листа. Он отправляется только туда, куда вы выберете. Не используйте его для бумаг о пациентах или других людях.</string>
+    <string name="k173_sample_send">Дальше</string>
+    <string name="k173_sample_fail">Не удалось создать образец</string>
+</resources>

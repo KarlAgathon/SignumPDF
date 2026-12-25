@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="k173_frame">Dans le cadre</string>
+    <string name="k173_finding">Recherche des coins</string>
+    <string name="k173_scanning">Numérisation</string>
+    <string name="k173_slowly">Doucement</string>
+    <string name="k173_front">Recto · 1 sur 2</string>
+    <string name="k173_back">Verso · 2 sur 2</string>
+    <string name="k173_done">TERMINÉ</string>
+    <string name="k173_two">2 sur 2</string>
+    <string name="k173_noback">Sans le verso</string>
+    <string name="k173_sample">Échantillon</string>
+    <string name="k173_sample_title">Envoyer un échantillon ?</string>
+    <string name="k173_sample_warn">L\'échantillon contient la photo de ce papier. Il n\'est envoyé qu\'à l\'endroit que vous choisissez. Ne l\'utilisez pas pour des papiers de patients ou d\'autres personnes.</string>
+    <string name="k173_sample_send">Continuer</string>
+    <string name="k173_sample_fail">Impossible de créer l\'échantillon</string>
+</resources>

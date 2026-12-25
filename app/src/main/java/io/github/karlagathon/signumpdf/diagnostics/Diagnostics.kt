@@ -488,7 +488,7 @@ internal object Diagnostics {
         val observedFrames = data.sumOf { it.optLong("deadline_samples") }
         val missedFrames = data.sumOf { it.optLong("missed") }
         Status(logs.size, logs.sumOf(File::length), logs.maxOfOrNull(File::lastModified),
-            exits.any { it.first in crashReasons }, elapsed.takeIf { data.isNotEmpty() },
+            exits.any { it.first.substringBefore(' ') in crashReasons }, elapsed.takeIf { data.isNotEmpty() },
             if (pss > 0) data.sumOf { it.optLong("pss_sum_kib") } / pss / 1024 else null,
             cpuPercent(data.sumOf { it.optLong("cpu_ms") }, elapsed),
             if (observedFrames > 0) 100.0 - missedFrames * 100.0 / observedFrames else null,
@@ -522,7 +522,9 @@ internal object Diagnostics {
                         ApplicationExitInfo.REASON_PACKAGE_UPDATED -> "PACKAGE_UPDATED"
                         else -> "OTHER"
                     }
-                    reason to (result.timestamp / HOUR * HOUR)
+                    // 1.7.3: which part of the app it was ("main", "signumd" …)
+                    val part = result.processName.substringAfter(':', "main").filter { it.isLetterOrDigit() || it == '_' }.take(24)
+                    "$reason $part" to (result.timestamp / HOUR * HOUR)
                 }
         }.getOrDefault(emptyList())
     }
@@ -613,7 +615,7 @@ internal object Diagnostics {
                 appendLine("first_home_compose_frame_since_resume_ms=${latest?.opt("first_window_frame_ms") ?: "N/A"}")
                 appendLine("foreground_ms=${if (combined.isEmpty()) "N/A" else seconds}")
                 appendLine("observed_crashes=${if (Build.VERSION.SDK_INT >= 30 && cutoff != 0L) exits.count { it.first.startsWith("CRASH") } else "N/A"}")
-                appendLine("observed_anrs=${if (Build.VERSION.SDK_INT >= 30 && cutoff != 0L) exits.count { it.first == "ANR" } else "N/A"}")
+                appendLine("observed_anrs=${if (Build.VERSION.SDK_INT >= 30 && cutoff != 0L) exits.count { it.first.substringBefore(' ') == "ANR" } else "N/A"}")
                 appendLine("handled_failures=${combined.sumOf { it.optInt("handled") }}")
                 if (!crashes) {
                     appendLine("\n[MEMORY]")
