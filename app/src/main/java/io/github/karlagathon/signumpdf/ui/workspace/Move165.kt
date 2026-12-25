@@ -73,7 +73,7 @@ internal fun RowScope.MovePanel165(st: WsState, items: List<BarItem157>, modifie
 @Composable
 internal fun Reorder169(layout: String, items: List<Pair<String, BarItem157>>, default: List<Pair<String, Boolean>>, close: () -> Unit) {
     val by = items.toMap()
-    var order by remember { mutableStateOf(Bar169.merge(Prefs.savedBar169(layout), default)) }
+    var order by remember(default, Prefs.barRevision145) { mutableStateOf(Bar169.merge(Prefs.savedBar169(layout), default)) }
     fun store(next: List<Pair<String, Boolean>>) { order = next; Prefs.setBarLayout145(layout, next) }
     Dialog(close, androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false)) {
         BoxWithConstraints(Modifier.fillMaxSize().background(Color(0xFF0B0B0C)).windowInsetsPadding(WindowInsets.safeDrawing).testTag("reorder165")) {
@@ -99,7 +99,8 @@ internal fun Reorder169(layout: String, items: List<Pair<String, BarItem157>>, d
                 } else Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) { part(true); part(false) }
                 val shape = androidx.compose.foundation.shape.RoundedCornerShape(14.dp)
                 Box(Modifier.fillMaxWidth().padding(top = 8.dp).heightIn(min = 48.dp).clip(shape).border(1.dp, Champagne.Line, shape)
-                    .clickable { Prefs.setBarLayout145(layout, null); order = Bar169.merge(null, default) }.testTag("reorder169_reset"), contentAlignment = Alignment.Center) {
+                    // back to how it came: what was chosen in an earlier version goes as well
+                    .clickable { Prefs.setBarLayout145(layout.replace("sel169_", "sel165_"), null); Prefs.setBarLayout145(layout, null) }.testTag("reorder169_reset"), contentAlignment = Alignment.Center) {
                     Text(stringResource(R.string.t145_reset), color = Champagne.Soft, fontSize = 16.sp)
                 }
             }
