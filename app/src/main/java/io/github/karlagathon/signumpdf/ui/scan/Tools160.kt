@@ -155,7 +155,8 @@ internal fun ToolArea160(rowKey: String, items: List<Row160>, back: (() -> Unit)
             val beside = (if (back != null) maxOf(word(name), 58f) else 0f) + (if (end != null) maxOf(word(end.label), 62f) else 0f)
             // 1.6.9: on the upright preview, looks and paper sizes slide sideways in one row. Several rows of them took the
             // page's room, and the page must keep its size while one is being chosen
-            val slide = rowKey in SLIDING169 && !io.github.karlagathon.signumpdf.ui.components.fit157().low
+            // 1.7.3 (owner 25.12.2026): lying down too: rows of choices above the bar pushed Back half out of the panel
+            val slide = rowKey in SLIDING169
             val grid = !slide && choices && items.sumOf { maxOf(word(it.label), 54f).toDouble() } > whole - beside
             val split = if (choices) items to emptyList<Row160>() else io.github.karlagathon.signumpdf.ui.components.Menu165.split(items)
             val columns = (whole / widest).toInt().coerceIn(3, 8)

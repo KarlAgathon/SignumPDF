@@ -1,5 +1,14 @@
 package io.github.karlagathon.signumpdf.ui.components
 
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.size
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.material3.Icon
+import androidx.compose.material.icons.outlined.KeyboardArrowUp
+import androidx.compose.material.icons.outlined.KeyboardArrowDown
+import androidx.compose.material.icons.Icons
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Column
@@ -50,16 +59,35 @@ internal object Menu165 {
 
 /** how many rows of a panel are seen */
 @Composable
-internal fun rows165(): Int = if (LocalConfiguration.current.screenHeightDp < 500) 1 else 2
+internal fun rows165(): Int = LocalConfiguration.current.screenHeightDp.let { if (it < 500) 1 else if (it < 760) 2 else 3 }
+
+/** 1.7.3 (owner 25.12.2026): every row that is seen is seen whole. More rows: an arrow says so, and scrolling stops on a row */
+@Composable
+private fun Rows173(lines: Int, seen: Int, row: Int, modifier: Modifier, content: @Composable () -> Unit) {
+    val high = row * LocalDensity.current.fontScale.coerceIn(1f, 1.35f)
+    val step = with(LocalDensity.current) { high.dp.roundToPx() }
+    val scroll = rememberScrollState()
+    LaunchedEffect(scroll.isScrollInProgress) {
+        if (!scroll.isScrollInProgress && step > 0 && scroll.value % step != 0 && scroll.value < scroll.maxValue)
+            scroll.animateScrollTo(((scroll.value + step / 2) / step) * step)
+    }
+    Column(modifier, horizontalAlignment = Alignment.CenterHorizontally) {
+        Column(Modifier.heightIn(max = (high * minOf(seen, lines)).dp).verticalScroll(scroll)) { content() }
+        if (lines > seen) Icon(if (scroll.value >= scroll.maxValue) Icons.Outlined.KeyboardArrowUp else Icons.Outlined.KeyboardArrowDown,
+            null, tint = io.github.karlagathon.signumpdf.ui.theme.LocalSignum.current.homeIcon, modifier = Modifier.size(16.dp))
+    }
+}
+
 
 /** cells of one width in rows; more than fit are reached by scrolling, a strip of the next row shows that there is more */
 @Composable
 internal fun Grid165(count: Int, columns: Int, row: Int, modifier: Modifier = Modifier, cell: @Composable (Int, Modifier) -> Unit) {
     val seen = rows165()
     val lines = (count + columns - 1) / columns.coerceAtLeast(1)
-    Column(modifier.fillMaxWidth().heightIn(max = (row * seen + if (lines > seen) 16 else 0).dp).verticalScroll(rememberScrollState())) {
+    val high = row * LocalDensity.current.fontScale.coerceIn(1f, 1.35f)
+    Rows173(lines, seen, row, modifier.fillMaxWidth()) {
         (0 until count).chunked(columns.coerceAtLeast(1)).forEach { line ->
-            Row(Modifier.fillMaxWidth()) {
+            Row(Modifier.fillMaxWidth().height(high.dp)) {
                 line.forEach { i -> cell(i, Modifier.weight(1f)) }
                 repeat(columns - line.size) { Spacer(Modifier.weight(1f)) }
             }
@@ -92,9 +120,10 @@ internal object Grid166 {
 internal fun Centred166(count: Int, columns: Int, cell: Dp, row: Int, modifier: Modifier = Modifier, content: @Composable (Int, Modifier) -> Unit) {
     val per = Grid166.perRow(count, columns)
     val lines = (0 until count).chunked(per)
-    Column(modifier.width(cell * columns).heightIn(max = (row * 2 + if (lines.size > 2) 16 else 0).dp).verticalScroll(rememberScrollState())) {
+    val high = row * LocalDensity.current.fontScale.coerceIn(1f, 1.35f)
+    Rows173(lines.size, rows165(), row, modifier.width(cell * columns)) {
         lines.forEach { line ->
-            Row {
+            Row(Modifier.height(high.dp)) {
                 Spacer(Modifier.width(cell * Grid166.before(line.size, columns)))
                 line.forEach { i -> content(i, Modifier.width(cell)) }
             }
