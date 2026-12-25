@@ -105,7 +105,7 @@ class Update156Test {
         return id!!
     }
     private fun has(tag: String) = rule.onAllNodesWithTag(tag, useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty()
-    private fun wait(tag: String, ms: Long = 40_000) = try { rule.waitUntil(ms) { has(tag) } } catch (e: Throwable) { raw("FAIL_wait_$tag"); throw AssertionError("$tag not shown, top=${App.top}", e) }
+    private fun wait(tag: String, ms: Long = 40_000) = try { rule.waitUntil(ms) { rule.openMoreFor(tag); has(tag) } } catch (e: Throwable) { raw("FAIL_wait_$tag"); throw AssertionError("$tag not shown, top=${App.top}", e) }
     private fun tap(tag: String) { wait(tag); rule.onNodeWithTag(tag, useUnmergedTree = true).performClick(); rule.waitForIdle() }
     /** a real finger through the whole system, not a simulated Compose event */
     private fun finger(a: Offset, b: Offset? = null, hold: Long = 0, steps: Int = 12) {
@@ -143,7 +143,7 @@ class Update156Test {
         if (!has("sr_options154")) tap("sr_menu_handle")
         wait("sr_opt_close"); val y = box("sr_opt_close").center.y; val vw = App.activity!!.window.decorView.width.toFloat()
         fun inside() = has("sr_opt_$key") && box("sr_opt_$key").let { it.left >= 0f && it.right <= vw && it.width > 40f }
-        for (k in 0 until 6) { if (inside()) break; finger(Offset(vw * .85f, y) + origin(), Offset(vw * .25f, y) + origin()) }
+        rule.openMoreFor("sr_opt_$key"); rule.waitForIdle()
         assertTrue("$key can be reached", inside()); tap("sr_opt_$key")
     }
     /** down, half way, a picture, on and up */

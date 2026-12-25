@@ -77,7 +77,7 @@ class Update162Test {
     }
 
     private fun has(tag: String) = rule.onAllNodesWithTag(tag, useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty()
-    private fun wait(tag: String, ms: Long = 40_000) = try { rule.waitUntil(ms) { has(tag) } } catch (e: Throwable) { raw("FAIL_wait_$tag"); throw AssertionError("$tag not shown, top=${App.top}", e) }
+    private fun wait(tag: String, ms: Long = 40_000) = try { rule.waitUntil(ms) { rule.openMoreFor(tag); has(tag) } } catch (e: Throwable) { raw("FAIL_wait_$tag"); throw AssertionError("$tag not shown, top=${App.top}", e) }
     private fun tap(tag: String) { wait(tag); if (tag.startsWith("sb_") || tag.startsWith("scan_page_") || tag.startsWith("settings_section_") || tag.startsWith("way_")) runCatching { rule.onNodeWithTag(tag, useUnmergedTree = true).performScrollTo() }; rule.onNodeWithTag(tag, useUnmergedTree = true).performClick(); rule.waitForIdle() }
     /** a real finger through the whole system, not a simulated Compose event */
     private fun finger(a: Offset, b: Offset? = null, hold: Long = 0, steps: Int = 12) {
@@ -189,7 +189,7 @@ class Update162Test {
         val vault = io.github.karlagathon.signumpdf.sign.SignatureVault; val b = Bitmap.createBitmap(600, 200, Bitmap.Config.ARGB_8888); android.graphics.Canvas(b).drawLine(20f, 180f, 580f, 20f, android.graphics.Paint().apply { color = android.graphics.Color.BLUE; strokeWidth = 14f }); val sig = vault.addBitmap("Test", b)
         try { scan(listOf(1, 2, 3), 3); for (land in ways()) { turn(land)
             ui { App.home(); App.go(Screen.Scan) }; wait("scan_preview"); wait("scan_expand_preview"); Thread.sleep(3000); val before = box("scan_expand_preview")
-            runCatching { rule.onNodeWithTag("scan149_tools", useUnmergedTree = true).performScrollToKey("sign") }; rule.waitForIdle(); val tool = listOf("scan149_tool_sign", "scan160_sign", "scan_tool_sign").first { has(it) }; tap(tool); val n = vault.items.indexOfFirst { it.id == sig.id }; wait("scan149_sig_$n")
+            runCatching { rule.onNodeWithTag("scan149_tools", useUnmergedTree = true).performScrollToKey("sign") }; rule.waitForIdle(); rule.openMoreFor("scan149_tool_sign"); rule.waitForIdle(); val tool = listOf("scan149_tool_sign", "scan160_sign", "scan_tool_sign").first { has(it) }; tap(tool); val n = vault.items.indexOfFirst { it.id == sig.id }; wait("scan149_sig_$n")
             if (!has("scan162_sign_pad")) tap("scan149_sig_$n"); wait("scan162_sign_pad"); Thread.sleep(700); shot("830_sign_${e(land)}"); whole("scan162_sign_done"); if (!land) assertTrue("the page is larger while signing", box("scan_expand_preview").height > before.height * 1.25f)
             val a = box("scan149_sign_box"); val o = origin(); stroke(o + a.center, o + a.center + Offset(-120f, -200f), 300); val c = box("scan149_sign_box"); shot("831_sign_moved_${e(land)}"); assertEquals("it follows the finger", a.center.x - 120f, c.center.x, 45f); assertTrue("up: ${a.center} ${c.center}", c.center.y < a.center.y - 120f)
             // the gold corner makes it larger

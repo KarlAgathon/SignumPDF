@@ -177,7 +177,7 @@ class Release111Test {
             assertEquals(0, ScanSession.load(ctx).single().rotation)
             assertEquals(90, ScanSession.load(ctx).single().backEdits?.rotation)
             rule.onNodeWithTag("scan_id_tab_0").assertIsSelected()
-            rule.onNodeWithTag("scan_id_size").performClick()
+            rule.openMoreFor("scan149_tool_x"); rule.waitForIdle(); rule.onNodeWithTag("scan_id_size").performClick()
             rule.onNodeWithTag("scan_id_scale_150").performScrollTo().performClick()
             assertEquals(100, ScanSession.load(ctx).single().cardScale)
             rule.onNodeWithText(ctx.getString(R.string.apply)).performClick()
@@ -611,9 +611,7 @@ class Release111Test {
     }
 
     private fun look156() {
-        rule.waitForIdle()
-        repeat(4) { if (runCatching { rule.onNodeWithTag("sr_opt_look", useUnmergedTree = true).assertIsDisplayed() }.isFailure)
-            rule.onNodeWithTag("sr_opt_close", useUnmergedTree = true).performTouchInput { swipe(center, center.copy(x = center.x - 600f), 200) } }
+        rule.waitForIdle(); rule.openMoreFor("sr_opt_look"); rule.waitForIdle()
         rule.onNodeWithTag("sr_opt_look", useUnmergedTree = true).performClick()
     }
 
@@ -753,16 +751,21 @@ class Release111Test {
         try { assertTrue(engine.cleanExterior(ink)===ink) } finally { ink.recycle() }
     }
 
-    @Test fun editToolbarOffersCurrentPageCropWithoutChangingOnCancel() {
-        val id=open(WsMode.EDIT)
+    /** since 1.5.9 pages are cropped in the page tools, under More */
+    @Test fun pageToolsOfferCropWithoutChangingOnCancel() {
+        val id=open(WsMode.VIEW)
         val session=checkNotNull(Sessions.get(id))
         val before=session.current.rev
         try {
-            rule.onNodeWithTag("dock_crop").performScrollTo().performClick()
-            rule.onNodeWithText("Apply").assertExists()
-            rule.onNodeWithText("Cancel").performClick()
+            ui { App.go(Screen.Pages(id)) }
+            rule.waitUntil(15_000) { rule.onAllNodesWithTag("page_0",useUnmergedTree=true).fetchSemanticsNodes().isNotEmpty() }
+            rule.onNodeWithTag("page_0",useUnmergedTree=true).performClick()
+            rule.onNodeWithTag("pages_more",useUnmergedTree=true).performClick()
+            rule.onNodeWithTag("pages_crop",useUnmergedTree=true).performClick()
+            rule.onNodeWithText(ctx.getString(R.string.apply)).assertExists()
+            rule.onNodeWithText(ctx.getString(R.string.cancel)).performClick()
             assertEquals(before,session.current.rev)
-        } finally { ui { Sessions.close(id); App.home() } }
+        } finally { ui { App.home() } }
     }
 
     @Test fun openCvFindsColouredPageOnTextureAtEveryRightAngle() {

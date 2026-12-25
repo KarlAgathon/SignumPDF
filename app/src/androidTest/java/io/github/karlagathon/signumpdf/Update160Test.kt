@@ -68,7 +68,7 @@ class Update160Test {
     }
 
     private fun has(tag: String) = rule.onAllNodesWithTag(tag, useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty()
-    private fun wait(tag: String, ms: Long = 40_000) = try { rule.waitUntil(ms) { has(tag) } } catch (e: Throwable) { raw("FAIL_wait_$tag"); throw AssertionError("$tag not shown, top=${App.top}", e) }
+    private fun wait(tag: String, ms: Long = 40_000) = try { rule.waitUntil(ms) { rule.openMoreFor(tag); has(tag) } } catch (e: Throwable) { raw("FAIL_wait_$tag"); throw AssertionError("$tag not shown, top=${App.top}", e) }
     private fun tap(tag: String) { wait(tag); if (tag.startsWith("sb_") || tag.startsWith("scan_page_") || tag.startsWith("settings_section_") || tag.startsWith("way_")) runCatching { rule.onNodeWithTag(tag, useUnmergedTree = true).performScrollTo() }; rule.onNodeWithTag(tag, useUnmergedTree = true).performClick(); rule.waitForIdle() }
     /** a real finger through the whole system, not a simulated Compose event */
     private fun finger(a: Offset, b: Offset? = null, hold: Long = 0, steps: Int = 12) {
@@ -163,14 +163,15 @@ class Update160Test {
     @Test fun d_saveInOneTouch() {
         val dir = io.github.karlagathon.signumpdf.io.SaveHere160.folder(); val stem = "Test paper ${System.currentTimeMillis() % 100000}"
         scan(listOf(1, 2), null); tap("scan_finish"); if (has("where159")) tap("where159_new"); wait("scan_save_sheet"); Thread.sleep(1500); shot("630_save_$name"); whole("scan_ready_save"); assertTrue(!has("scan_fmt_pdf"))
-        turn(true); shot("631_save_${name}_land"); whole("scan_ready_save"); tap("scan160_more"); wait("scan_fmt_pdf"); Thread.sleep(1500); shot("632_more_${name}_land"); turn(false); shot("633_more_$name"); assertTrue("remembered", Prefs.saveMore160)
+        turn(true); shot("631_save_${name}_land"); whole("scan_ready_save"); tap("scan160_more"); wait("scan_fmt_pdf"); Thread.sleep(1500); shot("632_more_${name}_land"); turn(false); shot("633_more_$name")
+        // 1.6.6: the options stay behind their icon and are not remembered as open
         for (f in listOf("pdf", "jpg", "png", "docx", "pptx")) { wait("scan_fmt_$f"); val b = box("scan_fmt_$f"); assertTrue(b.width > 40) }
         rule.onNodeWithTag("scan160_name", useUnmergedTree = true).performTextReplacement(stem); rule.waitForIdle(); keys(); Thread.sleep(800); tap("scan_ready_save"); wait("saved160", 90_000); Thread.sleep(1500); shot("634_saved_$name")
         val f = File(dir, "$stem.pdf"); assertTrue("really there: $f ${App.saved160?.path}", f.isFile && f.length() > 1000 && App.saved160!!.path == f.absolutePath); assertTrue(words("saved160_path"), "Documents › Signum" in words("saved160_path")); assertEquals(0, ScanSession.load(ctx).size)
         for (t in listOf("saved160_send", "saved160_done", "saved160_open", "saved160_place")) whole(t); turn(true); for (t in listOf("saved160_send", "saved160_done", "saved160_open")) whole(t); shot("635_saved_${name}_land"); turn(false)
         tap("saved160_done"); wait("home_fresh160"); shot("636_home_$name"); assertEquals(f.absolutePath, Prefs.recents.first().path)
         // the same name again is never written over; and every kind of file really arrives
-        for ((x, n) in listOf("pdf" to "$stem (2).pdf", "jpg" to "$stem-1.jpg", "docx" to "$stem.docx", "pptx" to "$stem.pptx", "png" to "$stem-2.png")) { scan(listOf(1, 2), null); tap("scan_finish"); if (has("where159")) tap("where159_new"); wait("scan_fmt_$x"); tap("scan_fmt_$x")
+        for ((x, n) in listOf("pdf" to "$stem (2).pdf", "jpg" to "$stem-1.jpg", "docx" to "$stem.docx", "pptx" to "$stem.pptx", "png" to "$stem-2.png")) { scan(listOf(1, 2), null); tap("scan_finish"); if (has("where159")) tap("where159_new"); wait("scan160_more"); if (!has("scan_fmt_$x")) tap("scan160_more"); tap("scan_fmt_$x")
             rule.onNodeWithTag("scan160_name", useUnmergedTree = true).performTextReplacement(stem); rule.waitForIdle(); keys(); Thread.sleep(800); if (x == "docx") shot("637_word_$name"); tap("scan_ready_save"); wait("saved160", 120_000); Thread.sleep(700); assertTrue("$n is there: ${dir.list()?.toList()}", File(dir, n).length() > 500); if (x == "jpg") shot("638_saved_jpg_$name")
             if (x == "docx") { tap("saved160_place"); Thread.sleep(3000); shot("639_place_$name") }; ui { App.home() } }
         dir.listFiles().orEmpty().filter { it.name.startsWith(stem) }.forEach { it.delete() }
