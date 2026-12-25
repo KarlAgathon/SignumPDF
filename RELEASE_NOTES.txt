@@ -5,6 +5,9 @@ SIGNUM PDF 1.7.2 • build 159
 - [CHANGED] Scrolling comes to rest on whole tiles only; no tile stays cut off. Small dots show that there is more.
 - [FIXED] The app could close by itself in Settings while an update was being checked or downloaded.
 - [FIXED] The marking bar in reading no longer covers the menu button.
+- [FIXED] Move is offered again for chosen text of the PDF while editing.
+- [FIXED] Done stays in its place when a group of the menu is opened, upright and lying down.
+- [FIXED] Back closes More first.
 
 SIGNUM PDF 1.7.1 • build 158
 
