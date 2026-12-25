@@ -1,3 +1,7 @@
+SIGNUM PDF 1.7.5 • build 162 (test)
+
+- [FIXED] Signum D: the page on the screen no longer waits behind small pictures and pages worked on ahead.
+
 SIGNUM PDF 1.7.4 • build 161 (test)
 
 - [FIXED] Signum D computes a page once; preview, Save, Send and Sample use it again.

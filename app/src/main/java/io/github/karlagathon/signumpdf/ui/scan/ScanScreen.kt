@@ -637,7 +637,8 @@ private fun darkerThanRound(px: IntArray, w: Int, h: Int): ByteArray {
 private object Early174 {
     val lane by lazy {
         java.util.concurrent.Executors.newSingleThreadExecutor { job ->
-            Thread({ android.os.Process.setThreadPriority(android.os.Process.THREAD_PRIORITY_BACKGROUND); job.run() }, "signum-early")
+            Thread({ // 1.7.5: not the slow background class any more: the page on the screen may be waiting for what runs here
+                android.os.Process.setThreadPriority(android.os.Process.THREAD_PRIORITY_DEFAULT + 2); job.run() }, "signum-early")
         }.asCoroutineDispatcher()
     }
 }
@@ -825,7 +826,10 @@ private fun renderIdSheet(page: ScanPage, maxSide: Int): ScanRender? {
     } finally { renders.forEach { it.bitmap.recycle() } }
 }
 
-@Synchronized private fun renderScanPageBase(page: ScanPage, maxSide: Int = Int.MAX_VALUE): ScanRender? {
+private fun renderScanPageBase(page: ScanPage, maxSide: Int = Int.MAX_VALUE): ScanRender? =
+    io.github.karlagathon.signumpdf.scan.Turn175.pages.take { renderScanPageBase0(page, maxSide) }
+
+private fun renderScanPageBase0(page: ScanPage, maxSide: Int): ScanRender? {
     // Signum D never touches identity documents; switched off after a failure it gives way to the filter from before
     if (page.filter == ScanFilter.SIGNUM_D && (page.kind.idDocument || io.github.karlagathon.signumpdf.scan.SignumD.blocked))
         return renderScanPageBase(page.copy(filter = if (page.kind.idDocument) ScanFilter.AUTO else io.github.karlagathon.signumpdf.scan.SignumD.previous()), maxSide)
@@ -982,13 +986,15 @@ fun ScanScreen() {
             .map { it to "${it.file.absolutePath}|${it.crop.joinToString()}|${it.rotation}" }.filter { it.second !in early174 }
         if (wanted.isEmpty()) return@LaunchedEffect
         kotlinx.coroutines.delay(250)
-        for ((page, key) in wanted.asReversed()) {
+        // 1.7.5: the page he stands on first, then the newest
+        val shown = pages.getOrNull(index.coerceIn(0, (pages.size - 1).coerceAtLeast(0)))?.file
+        for ((page, key) in wanted.asReversed().sortedByDescending { it.first.file == shown }) {
             val memory = android.app.ActivityManager.MemoryInfo().also {
                 (ctx.getSystemService(android.content.Context.ACTIVITY_SERVICE) as android.app.ActivityManager).getMemoryInfo(it) }
             if (memory.lowMemory || memory.availMem < 1_500_000_000L) break
             withContext(Early174.lane) {
                 io.github.karlagathon.signumpdf.scan.SignumD.ahead.set(true)
-                try { runCatching { renderScanPage(page)?.bitmap?.recycle() } } finally { io.github.karlagathon.signumpdf.scan.SignumD.ahead.set(false) }
+                try { runCatching { io.github.karlagathon.signumpdf.scan.Turn175.pages.at(io.github.karlagathon.signumpdf.scan.Turn175.AHEAD) { renderScanPage(page)?.bitmap?.recycle() } } } finally { io.github.karlagathon.signumpdf.scan.SignumD.ahead.set(false) }
             }
             early174.add(key)
         }
@@ -2693,7 +2699,9 @@ internal val scanFilterLabels = mapOf(
  * 200 dots takes a shadow for colour. So the look is made on a page of a proper size, and only then made small.
  */
 internal fun smallPicture163(page: ScanPage, side: Int): Bitmap? = runCatching {
-    val b = renderScanPage(page, maxOf(side, 1100))?.bitmap ?: return null
+    // 1.7.5: a small picture never goes before the page on the screen
+    val turn = io.github.karlagathon.signumpdf.scan.Turn175
+    val b = turn.pages.at(turn.SMALL) { renderScanPage(page, maxOf(side, 1100)) }?.bitmap ?: return null
     val k = side.toFloat() / maxOf(b.width, b.height); if (k >= 1f) return b
     // halved step by step, so thin letters stay
     var now = b
