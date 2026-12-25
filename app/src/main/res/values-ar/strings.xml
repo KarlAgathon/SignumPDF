@@ -2829,4 +2829,24 @@
     <string name="r_editor">المحرر</string>
     <string name="r_reading">القراءة</string>
     <string name="r_other">أخرى</string>
+    <string name="s170_me">أنا</string>
+    <string name="s170_system">النظام</string>
+    <string name="s170_data">البيانات</string>
+    <string name="s170_signatures">التوقيعات</string>
+    <string name="s170_saving">الحفظ</string>
+    <string name="s170_summary">الملخص</string>
+    <string name="s170_printing">الطباعة</string>
+    <string name="s170_default">الافتراضي</string>
+    <string name="s170_diagnostics">التشخيص</string>
+    <string name="s170_h_profile">حسابك</string>
+    <string name="s170_h_data">لتعبئة النماذج</string>
+    <string name="s170_h_appearance">المظهر واللغة</string>
+    <string name="s170_h_scanning">الكاميرا والفلاتر</string>
+    <string name="s170_h_saving">الملفات والتصدير</string>
+    <string name="s170_h_printing">الورق والصفحات</string>
+    <string name="s170_h_default">تطبيق PDF</string>
+    <string name="s170_h_backup">استعادة</string>
+    <string name="s170_h_updates">إصدار جديد</string>
+    <string name="s170_h_diagnostics">التقارير</string>
+    <string name="s170_h_about">الإصدار</string>
 </resources>

@@ -2817,4 +2817,24 @@
     <string name="r_editor">Editor</string>
     <string name="r_reading">Lesen</string>
     <string name="r_other">Sonstiges</string>
+    <string name="s170_me">Ich</string>
+    <string name="s170_system">System</string>
+    <string name="s170_data">Daten</string>
+    <string name="s170_signatures">Unterschriften</string>
+    <string name="s170_saving">Speichern</string>
+    <string name="s170_summary">Zusammenfassung</string>
+    <string name="s170_printing">Drucken</string>
+    <string name="s170_default">Standard</string>
+    <string name="s170_diagnostics">Diagnose</string>
+    <string name="s170_h_profile">Dein Konto</string>
+    <string name="s170_h_data">Für Formulare</string>
+    <string name="s170_h_appearance">Aussehen, Sprache</string>
+    <string name="s170_h_scanning">Kamera, Filter</string>
+    <string name="s170_h_saving">Dateien, Export</string>
+    <string name="s170_h_printing">Papier, Seiten</string>
+    <string name="s170_h_default">PDF-App</string>
+    <string name="s170_h_backup">Wiederherstellen</string>
+    <string name="s170_h_updates">Neue Version</string>
+    <string name="s170_h_diagnostics">Berichte</string>
+    <string name="s170_h_about">Version</string>
 </resources>

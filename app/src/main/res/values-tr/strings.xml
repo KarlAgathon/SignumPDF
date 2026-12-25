@@ -2817,4 +2817,24 @@
     <string name="r_editor">Düzenleyici</string>
     <string name="r_reading">Okuma</string>
     <string name="r_other">Diğer</string>
+    <string name="s170_me">Ben</string>
+    <string name="s170_system">Sistem</string>
+    <string name="s170_data">Bilgiler</string>
+    <string name="s170_signatures">İmzalar</string>
+    <string name="s170_saving">Kaydetme</string>
+    <string name="s170_summary">Özet</string>
+    <string name="s170_printing">Yazdırma</string>
+    <string name="s170_default">Varsayılan</string>
+    <string name="s170_diagnostics">Tanılama</string>
+    <string name="s170_h_profile">Hesabın</string>
+    <string name="s170_h_data">Formlar için</string>
+    <string name="s170_h_appearance">Görünüm, dil</string>
+    <string name="s170_h_scanning">Kamera, filtreler</string>
+    <string name="s170_h_saving">Dosyalar, dışa aktarma</string>
+    <string name="s170_h_printing">Kâğıt, sayfalar</string>
+    <string name="s170_h_default">PDF uygulaması</string>
+    <string name="s170_h_backup">Geri yükleme</string>
+    <string name="s170_h_updates">Yeni sürüm</string>
+    <string name="s170_h_diagnostics">Raporlar</string>
+    <string name="s170_h_about">Sürüm</string>
 </resources>

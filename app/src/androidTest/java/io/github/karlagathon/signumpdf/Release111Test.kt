@@ -311,11 +311,8 @@ class Release111Test {
             for ((section, label) in sections) {
                 ui { App.home() }
                 ui { App.go(Screen.Settings) }
-                // redesign 1.4.9: Diagnostics and Default PDF app are tiles inside About
-                if (section == R.string.diag_title || section == R.string.default_pdf_title) {
-                    rule.onNodeWithTag("settings_section_${R.string.about}").performScrollTo().performClick()
-                    rule.onNodeWithTag("about_tile_$section").performScrollTo().performClick()
-                } else rule.onNodeWithTag("settings_section_$section").performScrollTo().performClick()
+                // 1.7.0: every section stands on the main Settings page
+                rule.onNodeWithTag("settings_section_$section").performScrollTo().performClick()
                 rule.onNodeWithText(ctx.getString(section)).assertExists()
                 shot("135_settings_$label")
             }
@@ -351,13 +348,12 @@ class Release111Test {
             assertEquals(lastChecked, updater.lastSuccess)
             rule.onNodeWithTag("update_badge", useUnmergedTree = true).assertExists()
             rule.onNodeWithTag("nav_settings").performClick()
-            // redesign 1.4.9: the gold dot sits on the About row; Updates is a tile inside About
-            val aboutRow = rule.onNodeWithTag("settings_section_${R.string.about}")
-            aboutRow.performScrollTo().assertIsDisplayed()
+            // 1.7.0: Updates is a field of its own on the main page
+            val updatesRow = rule.onNodeWithTag("settings_section_${R.string.updates_title}")
+            updatesRow.performScrollTo().assertIsDisplayed()
             rule.onNodeWithTag("update_available").assertDoesNotExist()
             shot("134_settings_update_row")
-            aboutRow.performClick()
-            rule.onNodeWithTag("about_tile_${R.string.updates_title}").performScrollTo().performClick()
+            updatesRow.performClick()
             rule.onNodeWithTag("update_available").assertIsDisplayed()
             shot("134_updates_offline")
             assertTrue(check { manifest(BuildConfig.VERSION_CODE + 1) })

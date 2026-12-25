@@ -2820,4 +2820,24 @@
     <string name="r_editor">Editor</string>
     <string name="r_reading">Citire</string>
     <string name="r_other">Altele</string>
+    <string name="s170_me">Eu</string>
+    <string name="s170_system">Sistem</string>
+    <string name="s170_data">Date</string>
+    <string name="s170_signatures">Semnături</string>
+    <string name="s170_saving">Salvare</string>
+    <string name="s170_summary">Rezumat</string>
+    <string name="s170_printing">Imprimare</string>
+    <string name="s170_default">Implicită</string>
+    <string name="s170_diagnostics">Diagnosticare</string>
+    <string name="s170_h_profile">Contul tău</string>
+    <string name="s170_h_data">Pentru formulare</string>
+    <string name="s170_h_appearance">Aspect, limbă</string>
+    <string name="s170_h_scanning">Cameră, filtre</string>
+    <string name="s170_h_saving">Fișiere, export</string>
+    <string name="s170_h_printing">Hârtie, pagini</string>
+    <string name="s170_h_default">Aplicație PDF</string>
+    <string name="s170_h_backup">Restaurare</string>
+    <string name="s170_h_updates">Versiune nouă</string>
+    <string name="s170_h_diagnostics">Rapoarte</string>
+    <string name="s170_h_about">Versiune</string>
 </resources>

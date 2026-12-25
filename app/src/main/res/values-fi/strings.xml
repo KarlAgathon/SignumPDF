@@ -2817,4 +2817,24 @@
     <string name="r_editor">Muokkaus</string>
     <string name="r_reading">Lukeminen</string>
     <string name="r_other">Muut</string>
+    <string name="s170_me">Minä</string>
+    <string name="s170_system">Järjestelmä</string>
+    <string name="s170_data">Tiedot</string>
+    <string name="s170_signatures">Allekirjoitukset</string>
+    <string name="s170_saving">Tallennus</string>
+    <string name="s170_summary">Tiivistelmä</string>
+    <string name="s170_printing">Tulostus</string>
+    <string name="s170_default">Oletus</string>
+    <string name="s170_diagnostics">Diagnostiikka</string>
+    <string name="s170_h_profile">Oma tilisi</string>
+    <string name="s170_h_data">Lomakkeisiin</string>
+    <string name="s170_h_appearance">Ulkoasu, kieli</string>
+    <string name="s170_h_scanning">Kamera, suodattimet</string>
+    <string name="s170_h_saving">Tiedostot, vienti</string>
+    <string name="s170_h_printing">Paperi, sivut</string>
+    <string name="s170_h_default">PDF-sovellus</string>
+    <string name="s170_h_backup">Palautus</string>
+    <string name="s170_h_updates">Uusi versio</string>
+    <string name="s170_h_diagnostics">Raportit</string>
+    <string name="s170_h_about">Versio</string>
 </resources>

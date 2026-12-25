@@ -2820,4 +2820,24 @@
     <string name="r_editor">Editor</string>
     <string name="r_reading">Lectura</string>
     <string name="r_other">Otros</string>
+    <string name="s170_me">Yo</string>
+    <string name="s170_system">Sistema</string>
+    <string name="s170_data">Datos</string>
+    <string name="s170_signatures">Firmas</string>
+    <string name="s170_saving">Guardado</string>
+    <string name="s170_summary">Resumen</string>
+    <string name="s170_printing">Impresión</string>
+    <string name="s170_default">Predeterminada</string>
+    <string name="s170_diagnostics">Diagnóstico</string>
+    <string name="s170_h_profile">Tu cuenta</string>
+    <string name="s170_h_data">Para formularios</string>
+    <string name="s170_h_appearance">Aspecto, idioma</string>
+    <string name="s170_h_scanning">Cámara, filtros</string>
+    <string name="s170_h_saving">Archivos, exportar</string>
+    <string name="s170_h_printing">Papel, páginas</string>
+    <string name="s170_h_default">App de PDF</string>
+    <string name="s170_h_backup">Restaurar</string>
+    <string name="s170_h_updates">Versión nueva</string>
+    <string name="s170_h_diagnostics">Informes</string>
+    <string name="s170_h_about">Versión</string>
 </resources>

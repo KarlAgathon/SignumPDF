@@ -2817,4 +2817,24 @@
     <string name="r_editor">Redigering</string>
     <string name="r_reading">Läsning</string>
     <string name="r_other">Övrigt</string>
+    <string name="s170_me">Jag</string>
+    <string name="s170_system">System</string>
+    <string name="s170_data">Uppgifter</string>
+    <string name="s170_signatures">Signaturer</string>
+    <string name="s170_saving">Sparande</string>
+    <string name="s170_summary">Sammanfattning</string>
+    <string name="s170_printing">Utskrift</string>
+    <string name="s170_default">Standard</string>
+    <string name="s170_diagnostics">Diagnostik</string>
+    <string name="s170_h_profile">Ditt konto</string>
+    <string name="s170_h_data">För formulär</string>
+    <string name="s170_h_appearance">Utseende, språk</string>
+    <string name="s170_h_scanning">Kamera, filter</string>
+    <string name="s170_h_saving">Filer, export</string>
+    <string name="s170_h_printing">Papper, sidor</string>
+    <string name="s170_h_default">PDF-app</string>
+    <string name="s170_h_backup">Återställ</string>
+    <string name="s170_h_updates">Ny version</string>
+    <string name="s170_h_diagnostics">Rapporter</string>
+    <string name="s170_h_about">Version</string>
 </resources>

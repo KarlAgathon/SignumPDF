@@ -196,47 +196,65 @@ fun ToolsBody(embedded: Boolean, initialQuery: String = "") {
         Triple(C_ADV, Icons.Outlined.Tune, R.string.cat_advanced),
     )
     BackHandler(enabled = cat != 0 || query.isNotEmpty()) { if (query.isNotEmpty()) query = "" else cat = 0 }
+    val scroll = rememberScrollState()
+    var titleGone by remember { mutableStateOf(false) }
+    // 1.7.0: the title steps aside once the groups move; the limit keeps it from coming and going by itself
+    androidx.compose.runtime.LaunchedEffect(scroll) {
+        androidx.compose.runtime.snapshotFlow { scroll.value to scroll.maxValue }.collect { (at, most) ->
+            if (!titleGone && at > 24 && most > 200) titleGone = true else if (titleGone && at == 0) titleGone = false
+        }
+    }
+    val home = cat == 0 && query.isBlank()
+    val quick: @Composable (Modifier) -> Unit = { modifier ->
+        // 1.6.5: the four that are used most stand on top; 1.7.0: they never scroll away
+        Row(modifier, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            listOf(R.string.t_scan, R.string.t_sign, R.string.merge, R.string.compress).mapNotNull { id -> tools.firstOrNull { it.title == id } }.forEach { e ->
+                val shape = RoundedCornerShape(16.dp)
+                Column(Modifier.weight(1f).heightIn(min = 60.dp).clip(shape).background(c.surface).border(Dims.border, c.accent, shape).clickable(role = Role.Button, onClick = e.run)
+                    .testTag("tools_top_${e.title}").padding(vertical = 6.dp, horizontal = 2.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                    Icon(e.icon, null, tint = c.accent, modifier = Modifier.size(24.dp))
+                    io.github.karlagathon.signumpdf.ui.components.AdaptiveLabel(stringResource(e.title), c.text, Modifier.fillMaxWidth(), maxSp = 13f, minSp = 9f, lines = 2)
+                }
+            }
+        }
+    }
     Column(Modifier.fillMaxSize()) {
         val low = io.github.karlagathon.signumpdf.ui.components.fit157().low
-        if (low) Row(Modifier.fillMaxWidth().then(if (embedded) Modifier.windowInsetsPadding(WindowInsets.statusBars) else Modifier).padding(horizontal = Dims.margin).padding(top = 7.dp, bottom = 7.dp), verticalAlignment = Alignment.CenterVertically) {
-            // 1.5.8 (mockup "Telefon položeno" 3): the name and the search in one row, all six groups below without scrolling
-            if (embedded) Wordmark(Modifier.weight(1f), showVersion = false)
-            Search158(query, { query = it }, stringResource(R.string.search_tools), Modifier.weight(1f).focusRequester(searchFocus))
-        }
-        else if (embedded) {
-            Column(Modifier.windowInsetsPadding(WindowInsets.statusBars)) {
-                Row(Modifier.fillMaxWidth().height(60.dp).padding(start = Dims.margin, end = 4.dp),
-                    verticalAlignment = Alignment.CenterVertically) {
-                    Wordmark(Modifier.weight(1f), showVersion = true)
-                    IconButton(onClick = { searchFocus.requestFocus() }) {
-                        Icon(Icons.Outlined.Search, stringResource(R.string.search_tools), tint = c.text)
-                    }
-                }
-                HorizontalDivider(color = c.separator)
+        if (low) {
+            if (embedded) Row(Modifier.fillMaxWidth().windowInsetsPadding(WindowInsets.statusBars).padding(horizontal = Dims.margin, vertical = 4.dp),
+                verticalAlignment = Alignment.CenterVertically) { Wordmark(Modifier.weight(1f), showVersion = false) }
+            Row(Modifier.fillMaxWidth().padding(horizontal = Dims.margin, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                Search158(query, { query = it }, stringResource(R.string.search_tools), Modifier.weight(if (home) .7f else 1f).focusRequester(searchFocus))
+                if (home) quick(Modifier.weight(1f))
             }
-            Text(stringResource(R.string.nav_tools), style = MaterialTheme.typography.headlineSmall,
-                color = c.text, modifier = Modifier.padding(start = Dims.margin, top = 14.dp))
-        }
-        if (!low) STextField(query, { query = it }, stringResource(R.string.search_tools),
-            Modifier.padding(horizontal = Dims.margin, vertical = 8.dp).focusRequester(searchFocus))
-        androidx.compose.foundation.layout.Box(Modifier.weight(1f)) {
-        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = Dims.margin),
-            verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            if (cat == 0 && query.isBlank()) {
-                // 1.6.5: the four that are used most stand on top
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    listOf(R.string.t_scan, R.string.t_sign, R.string.merge, R.string.compress).mapNotNull { id -> tools.firstOrNull { it.title == id } }.forEach { e ->
-                        val shape = RoundedCornerShape(16.dp)
-                        Column(Modifier.weight(1f).heightIn(min = 66.dp).clip(shape).background(c.surface).border(Dims.border, c.accent, shape).clickable(role = Role.Button, onClick = e.run)
-                            .testTag("tools_top_${e.title}").padding(vertical = 8.dp, horizontal = 2.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                            Icon(e.icon, null, tint = c.accent, modifier = Modifier.size(26.dp))
-                            io.github.karlagathon.signumpdf.ui.components.AdaptiveLabel(stringResource(e.title), c.text, Modifier.fillMaxWidth(), maxSp = 13f, minSp = 9f, lines = 2)
+        } else {
+            if (embedded) {
+                Column(Modifier.windowInsetsPadding(WindowInsets.statusBars)) {
+                    Row(Modifier.fillMaxWidth().height(60.dp).padding(start = Dims.margin, end = 4.dp),
+                        verticalAlignment = Alignment.CenterVertically) {
+                        Wordmark(Modifier.weight(1f), showVersion = true)
+                        IconButton(onClick = { searchFocus.requestFocus() }) {
+                            Icon(Icons.Outlined.Search, stringResource(R.string.search_tools), tint = c.text)
                         }
                     }
+                    HorizontalDivider(color = c.separator)
                 }
+                if (!titleGone) Text(stringResource(R.string.nav_tools), style = MaterialTheme.typography.headlineSmall,
+                    color = c.text, modifier = Modifier.padding(start = Dims.margin, top = 10.dp))
+            }
+            Search158(query, { query = it }, stringResource(R.string.search_tools),
+                Modifier.fillMaxWidth().padding(horizontal = Dims.margin, vertical = 6.dp).focusRequester(searchFocus))
+            if (home) quick(Modifier.fillMaxWidth().padding(horizontal = Dims.margin).padding(bottom = 8.dp))
+        }
+        HorizontalDivider(color = c.separator)
+        androidx.compose.foundation.layout.Box(Modifier.weight(1f)) {
+        Column(Modifier.fillMaxSize().verticalScroll(scroll).padding(horizontal = Dims.margin).padding(top = 8.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            if (home) {
                 val fit = io.github.karlagathon.signumpdf.ui.components.fit157()
                 val fontScale = androidx.compose.ui.platform.LocalDensity.current.fontScale
-                val columns = fit.groups(fontScale)
+                val columns = if (low) minOf(2, fit.groups(fontScale)) else fit.groups(fontScale)
                 // 1.6.8 (approved "All tools" mockup of 25.12.2026, missed until now): one slim row per group, no numbers
                 val summaries = mapOf(
                     C_CREATE to listOf(R.string.t_scan, R.string.t_sign, R.string.t_edit),
@@ -246,14 +264,14 @@ fun ToolsBody(embedded: Boolean, initialQuery: String = "") {
                     C_READ to listOf(R.string.t_ocr, R.string.read_aloud),
                     C_ADV to listOf(R.string.compare, R.string.batch_title),
                 )
-                categories.chunked(if (columns >= 3) 3 else 1).forEach { row ->
+                categories.chunked(columns.takeIf { low || it >= 3 } ?: 1).forEach { row ->
                     Row(Modifier.fillMaxWidth().height(androidx.compose.foundation.layout.IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                         row.forEach { (id, icon, title) ->
                             val shape = RoundedCornerShape(16.dp)
                             val (ca, cb) = groupColours(id)
-                            Row(Modifier.weight(1f).fillMaxHeight().heightIn(min = 64.dp).clip(shape).background(c.surface)
+                            Row(Modifier.weight(1f).fillMaxHeight().heightIn(min = 58.dp).clip(shape).background(c.surface)
                                 .border(Dims.border, c.cardOutline, shape)
-                                .clickable(role = Role.Button) { cat = id }.testTag("tools_category_$id").padding(horizontal = 12.dp, vertical = if (low) 8.dp else 10.dp),
+                                .clickable(role = Role.Button) { cat = id }.testTag("tools_category_$id").padding(horizontal = 12.dp, vertical = 6.dp),
                                 horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
                                 Box(Modifier.size(40.dp).clip(RoundedCornerShape(11.dp))
                                     .background(androidx.compose.ui.graphics.Brush.linearGradient(listOf(ca, cb))), contentAlignment = Alignment.Center) {
@@ -266,7 +284,7 @@ fun ToolsBody(embedded: Boolean, initialQuery: String = "") {
                                 }
                             }
                         }
-                        if (columns >= 3) repeat(3 - row.size) { Spacer(Modifier.weight(1f)) }
+                        if (low || columns >= 3) repeat((if (low) columns else 3) - row.size) { Spacer(Modifier.weight(1f)) }
                     }
                 }
             } else {

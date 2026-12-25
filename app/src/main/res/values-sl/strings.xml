@@ -2823,4 +2823,24 @@
     <string name="r_editor">Urejevalnik</string>
     <string name="r_reading">Branje</string>
     <string name="r_other">Drugo</string>
+    <string name="s170_me">Jaz</string>
+    <string name="s170_system">Sistem</string>
+    <string name="s170_data">Podatki</string>
+    <string name="s170_signatures">Podpisi</string>
+    <string name="s170_saving">Shranjevanje</string>
+    <string name="s170_summary">Povzetek</string>
+    <string name="s170_printing">Tiskanje</string>
+    <string name="s170_default">Privzeta</string>
+    <string name="s170_diagnostics">Diagnostika</string>
+    <string name="s170_h_profile">Tvoj račun</string>
+    <string name="s170_h_data">Za obrazce</string>
+    <string name="s170_h_appearance">Videz, jezik</string>
+    <string name="s170_h_scanning">Kamera, filtri</string>
+    <string name="s170_h_saving">Datoteke, izvoz</string>
+    <string name="s170_h_printing">Papir, strani</string>
+    <string name="s170_h_default">Aplikacija PDF</string>
+    <string name="s170_h_backup">Obnovitev</string>
+    <string name="s170_h_updates">Nova različica</string>
+    <string name="s170_h_diagnostics">Poročila</string>
+    <string name="s170_h_about">Različica</string>
 </resources>

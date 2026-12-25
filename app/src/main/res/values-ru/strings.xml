@@ -2823,4 +2823,24 @@
     <string name="r_editor">Редактор</string>
     <string name="r_reading">Чтение</string>
     <string name="r_other">Прочее</string>
+    <string name="s170_me">Я</string>
+    <string name="s170_system">Система</string>
+    <string name="s170_data">Данные</string>
+    <string name="s170_signatures">Подписи</string>
+    <string name="s170_saving">Сохранение</string>
+    <string name="s170_summary">Сводка</string>
+    <string name="s170_printing">Печать</string>
+    <string name="s170_default">По умолчанию</string>
+    <string name="s170_diagnostics">Диагностика</string>
+    <string name="s170_h_profile">Ваш аккаунт</string>
+    <string name="s170_h_data">Для анкет</string>
+    <string name="s170_h_appearance">Вид, язык</string>
+    <string name="s170_h_scanning">Камера, фильтры</string>
+    <string name="s170_h_saving">Файлы, экспорт</string>
+    <string name="s170_h_printing">Бумага, страницы</string>
+    <string name="s170_h_default">Приложение PDF</string>
+    <string name="s170_h_backup">Восстановление</string>
+    <string name="s170_h_updates">Новая версия</string>
+    <string name="s170_h_diagnostics">Отчёты</string>
+    <string name="s170_h_about">Версия</string>
 </resources>

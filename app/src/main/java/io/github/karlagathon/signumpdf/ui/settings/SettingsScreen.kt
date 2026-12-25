@@ -125,45 +125,16 @@ fun SettingsScreen() {
             }
         }
     }
-    val sections = listOf(
-        Triple(R.string.profile, Icons.Outlined.Person, R.string.profile_backup_certs),
-        Triple(R.string.t_my_data, androidx.compose.material.icons.Icons.Outlined.Badge, R.string.d_my_data),
-        Triple(R.string.appearance, Icons.Outlined.DarkMode, R.string.language),
-        Triple(R.string.nav_scan, Icons.Outlined.DocumentScanner, R.string.d158_scan_sub),
-        Triple(R.string.t_edit, Icons.Outlined.Edit, R.string.settings_saving_section),
-        Triple(R.string.my_signatures, Icons.Outlined.Draw, R.string.certs),
-        Triple(R.string.security, Icons.Outlined.Shield, R.string.privacy),
-        Triple(R.string.backup, Icons.Outlined.Save, R.string.backup_restore),
-        Triple(R.string.ai_summary, Icons.Outlined.Translate, R.string.translate),
-        // redesign 1.4.9: Updates, Default PDF app, Printing and Diagnostics live under About (colour tiles)
-        Triple(R.string.about, Icons.Outlined.Info, R.string.about_hub_sub),
-    )
-    // redesign 1.4 (S1): grouped list — headers before these entries
-    val groupBefore = mapOf(R.string.appearance to R.string.settings_group_app, R.string.my_signatures to R.string.settings_group_sign,
-        R.string.backup to R.string.settings_group_data, R.string.about to R.string.about)
-    // the sections opened from the About tiles go back to About
-    fun up() { if (section == R.string.nav_scan && scanPage != null) scanPage = null else section = if (section in setOf(R.string.updates_title, R.string.default_pdf_title, R.string.diag_title, R.string.t_print)) R.string.about else null }
+    fun up() { if (section == R.string.nav_scan && scanPage != null) scanPage = null else section = null }
     BackHandler(enabled = section != null) { up() }
     ScreenColumn {
         SignumTopBar(stringResource((if (section == R.string.nav_scan) scanPage?.title else null) ?: section?.let { if (it == R.string.nav_scan) R.string.d158_scanning else it } ?: R.string.settings), onBack = { if (section != null) up() else App.back() })
-        Column(Modifier.weight(1f).windowInsetsPadding(WindowInsets.navigationBars).verticalScroll(if (section == null) categoryScroll else sectionScroll).padding(horizontal = Dims.margin, vertical = 8.dp)) {
-            if (section == null) Column(Modifier.padding(vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                sections.forEach { (title, icon, subtitle) ->
-                    groupBefore[title]?.let { g ->
-                        Text(stringResource(g).uppercase(), color = c.text2, style = MaterialTheme.typography.labelMedium,
-                            letterSpacing = .8.sp, modifier = Modifier.padding(top = 10.dp, start = 4.dp))
-                    }
-                    val isUpdate = title == R.string.about
-                    val highlight = isUpdate && available
-                    CategoryRow(icon, stringResource(if (title == R.string.nav_scan) R.string.d158_scanning else title),
-                        stringResource(if (highlight) R.string.update_dialog_title else subtitle),
-                        Modifier.testTag("settings_section_$title"),
-                        highlighted = highlight, trailing = if (highlight) ({ UpdateBadge() }) else null) {
-                        // 1.2.3 item 04: Profile and Backup open their screen directly (no in-between "Profile" button)
-                        if (title == R.string.profile || title == R.string.backup) App.go(Screen.ProfileSection(title)) else if (title == R.string.t_my_data) App.go(Screen.MyData) else section = title
-                    }
-                }
-            }
+        // 1.7.0 (approved drawing 5): every setting on one page, in four groups
+        if (section == null) Settings170(Modifier.weight(1f).windowInsetsPadding(WindowInsets.navigationBars), categoryScroll, available) { title ->
+            // 1.2.3 item 04: Profile and Backup open their screen directly
+            if (title == R.string.profile || title == R.string.backup) App.go(Screen.ProfileSection(title)) else if (title == R.string.t_my_data) App.go(Screen.MyData) else section = title
+        }
+        else Column(Modifier.weight(1f).windowInsetsPadding(WindowInsets.navigationBars).verticalScroll(sectionScroll).padding(horizontal = Dims.margin, vertical = 8.dp)) {
             if (section == R.string.diag_title) io.github.karlagathon.signumpdf.diagnostics.DiagnosticsScreen()
             if (section == R.string.default_pdf_title) DefaultPdfSection()
             if (section == R.string.t_print) PrintSettings()   // beta.18: 1.4.9 Printing
@@ -281,35 +252,6 @@ fun SettingsScreen() {
                     Text(stringResource(R.string.update_installed, packageInfo.versionName ?: BuildConfig.VERSION_NAME,
                         io.github.karlagathon.signumpdf.update.UpdateRules.installedCode(ctx)), color = c.text2)
                 }
-                // redesign 1.4.9: four colour tiles
-                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    listOf(
-                        listOf(Triple(R.string.updates_title, Icons.Outlined.SystemUpdate, 0xFF3B82F6), Triple(R.string.default_pdf_title, Icons.Outlined.PictureAsPdf, 0xFFE5484D)),
-                        listOf(Triple(R.string.t_print, Icons.Outlined.Print, 0xFF22A05A), Triple(R.string.diag_title, Icons.Outlined.MonitorHeart, 0xFF8B5CF6)),
-                    ).forEach { row ->
-                        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                            row.forEach { (t, ic, col) ->
-                                val colr = androidx.compose.ui.graphics.Color(col)
-                                Column(Modifier.weight(1f).clip(RoundedCornerShape(18.dp)).background(c.surface)
-                                    .border(1.dp, c.cardOutline, RoundedCornerShape(18.dp))
-                                    .clickable {
-                                        section = t
-                                    }.padding(14.dp).testTag("about_tile_$t")) {
-                                    Box(Modifier.size(46.dp).clip(RoundedCornerShape(13.dp))
-                                        .background(androidx.compose.ui.graphics.Brush.linearGradient(listOf(colr, colr.copy(alpha = .7f)))),
-                                        contentAlignment = Alignment.Center) {
-                                        Icon(ic, null, tint = androidx.compose.ui.graphics.Color.White, modifier = Modifier.size(26.dp))
-                                    }
-                                    Row(Modifier.padding(top = 10.dp), verticalAlignment = Alignment.CenterVertically) {
-                                        Text(stringResource(t), color = c.text, style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f, fill = false))
-                                        if (t == R.string.updates_title && available) Box(Modifier.padding(start = 6.dp)) { UpdateBadge() }
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
-                Spacer(Modifier.size(10.dp))
                 // 1.4.0: licences as a list right here; technical details in one small card
                 LicencesList()
                 TechCard(packageInfo.versionName ?: BuildConfig.VERSION_NAME, packageInfo.packageName,

@@ -2818,4 +2818,24 @@
     <string name="r_editor">Editor</string>
     <string name="r_reading">Reading</string>
     <string name="r_other">Other</string>
+    <string name="s170_me">Me</string>
+    <string name="s170_system">System</string>
+    <string name="s170_data">Data</string>
+    <string name="s170_signatures">Signatures</string>
+    <string name="s170_saving">Saving</string>
+    <string name="s170_summary">Summary</string>
+    <string name="s170_printing">Printing</string>
+    <string name="s170_default">Default</string>
+    <string name="s170_diagnostics">Diagnostics</string>
+    <string name="s170_h_profile">Your account</string>
+    <string name="s170_h_data">Form filling</string>
+    <string name="s170_h_appearance">Look, language</string>
+    <string name="s170_h_scanning">Camera, filters</string>
+    <string name="s170_h_saving">Files, export</string>
+    <string name="s170_h_printing">Paper, pages</string>
+    <string name="s170_h_default">PDF app</string>
+    <string name="s170_h_backup">Restore</string>
+    <string name="s170_h_updates">New version</string>
+    <string name="s170_h_diagnostics">Reports</string>
+    <string name="s170_h_about">Version</string>
 </resources>

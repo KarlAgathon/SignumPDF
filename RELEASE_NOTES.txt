@@ -1,3 +1,9 @@
+SIGNUM PDF 1.7.0 • build 157
+
+- [CHANGED] Settings: one page in four groups (Me, App, Security, System), black and gold, each with a short explanation. Printing, default PDF app, updates and diagnostics are one tap away.
+- [CHANGED] Settings lying down and on a tablet: columns down to the bottom edge, bigger pictures on a tablet.
+- [CHANGED] All tools: the search and the four most used tools stay at the top; only the groups scroll.
+
 SIGNUM PDF 1.6.9 • build 156
 
 - [CHANGED] All tools: the six groups are slim rows without numbers, as in the approved drawing.

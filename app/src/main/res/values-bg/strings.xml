@@ -2817,4 +2817,24 @@
     <string name="r_editor">Редактор</string>
     <string name="r_reading">Четене</string>
     <string name="r_other">Други</string>
+    <string name="s170_me">Аз</string>
+    <string name="s170_system">Система</string>
+    <string name="s170_data">Данни</string>
+    <string name="s170_signatures">Подписи</string>
+    <string name="s170_saving">Запазване</string>
+    <string name="s170_summary">Резюме</string>
+    <string name="s170_printing">Печат</string>
+    <string name="s170_default">По подразбиране</string>
+    <string name="s170_diagnostics">Диагностика</string>
+    <string name="s170_h_profile">Твоят профил</string>
+    <string name="s170_h_data">За формуляри</string>
+    <string name="s170_h_appearance">Изглед, език</string>
+    <string name="s170_h_scanning">Камера, филтри</string>
+    <string name="s170_h_saving">Файлове, експорт</string>
+    <string name="s170_h_printing">Хартия, страници</string>
+    <string name="s170_h_default">PDF приложение</string>
+    <string name="s170_h_backup">Възстановяване</string>
+    <string name="s170_h_updates">Нова версия</string>
+    <string name="s170_h_diagnostics">Отчети</string>
+    <string name="s170_h_about">Версия</string>
 </resources>
