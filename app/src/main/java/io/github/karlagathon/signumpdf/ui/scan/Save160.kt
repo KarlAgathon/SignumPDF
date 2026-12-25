@@ -29,6 +29,11 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.material.icons.outlined.Close
+import androidx.compose.material.icons.outlined.NoteAdd
+import androidx.compose.ui.text.TextRange
+import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
@@ -154,7 +159,9 @@ internal class Saving160(val idle: Boolean, val pages: Int, val first: ScanPage?
                          val small: Boolean, val onSmall: (Boolean) -> Unit, val estimate: Long?, val pwOn: Boolean, val onPwOn: (Boolean) -> Unit, val pw: String, val onPw: (String) -> Unit,
                          val canSave: Boolean, val onSave: () -> Unit, val onBack: () -> Unit,
                          /** 1.6.6: saved exactly as it stands; Save comes back only after a change */
-                         val saved: Boolean, val onShare: () -> Unit, val tree: String, val onTree: (String) -> Unit)
+                         val saved: Boolean, val onShare: () -> Unit, val tree: String, val onTree: (String) -> Unit,
+                         /** 1.6.7: "Add to a document" behind the small sign; null = not offered. [addSub] = the last document */
+                         val onAdd: (() -> Unit)?, val addSub: String?)
 
 /**
  * 1.6.6 (owner 25.12.2026, mockup "SIGNUM_K_Save_novo"): the page, its name, its place, Share and Save. Simple enough for
@@ -201,6 +208,7 @@ internal fun SaveScreen160(s: Saving160) {
             Line160s(Icons.Outlined.Lock, stringResource(R.string.password), stringResource(R.string.scan_save_pw_sub), "scan_save_pw", onClick = { if (s.idle) s.onPwOn(!s.pwOn) }) { Switch160(s.pwOn) }
             if (s.pwOn) STextField(s.pw, s.onPw, stringResource(R.string.password), password = true)
         }
+        s.onAdd?.let { add -> Line160s(Icons.Outlined.NoteAdd, stringResource(R.string.n167_add), s.addSub ?: stringResource(R.string.d159_other_doc), "scan167_add", onClick = { if (s.idle) add() }) { Icon(Icons.AutoMirrored.Outlined.KeyboardArrowRight, null, tint = c.homeIcon, modifier = Modifier.size(22.dp)) } }
         Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             val date = java.text.DateFormat.getDateInstance(java.text.DateFormat.MEDIUM).format(java.util.Date())
             listOf(R.string.scan_kind_doc, R.string.scan_kind_card, R.string.scan_kind_passport, R.string.scan_kind_book, R.string.scan_kind_whiteboard).forEach { l -> val label = stringResource(l)
@@ -210,10 +218,14 @@ internal fun SaveScreen160(s: Saving160) {
     val name: @Composable () -> Unit = {
         val focus = remember { FocusRequester() }
         var had by remember { mutableStateOf(false) }
-        Card166(Icons.Outlined.Description, stringResource(R.string.n166_name), "scan160_name_card", { if (s.idle) editing = true }, Icons.Outlined.Edit) {
+        var field by remember { mutableStateOf(TextFieldValue(s.name)) }
+        fun edit() { if (s.idle) { field = TextFieldValue(s.name, TextRange(0, s.name.length)); editing = true } }
+        Row166(Icons.Outlined.Description, stringResource(R.string.n166_name), "scan160_name_card", ::edit, if (editing) Icons.Outlined.Close else Icons.Outlined.Edit,
+            onEnd = { if (editing) { field = TextFieldValue(""); s.onName("") } else edit() }) {
             if (editing) {
                 LaunchedEffect(Unit) { had = false; focus.requestFocus() }
-                BasicTextField(s.name, s.onName, Modifier.fillMaxWidth().focusRequester(focus).onFocusChanged { if (it.isFocused) had = true else if (had) editing = false }.testTag("scan160_name"),
+                BasicTextField(if (field.text == s.name) field else TextFieldValue(s.name, TextRange(s.name.length)), { field = it; s.onName(it.text) },
+                    Modifier.fillMaxWidth().focusRequester(focus).onFocusChanged { if (it.isFocused) had = true else if (had) editing = false }.testTag("scan160_name"),
                     singleLine = true, textStyle = TextStyle(color = c.text, fontSize = 17.sp), cursorBrush = SolidColor(c.homeIcon),
                     keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done), keyboardActions = KeyboardActions(onDone = { editing = false }))
                 Box(Modifier.fillMaxWidth().height(2.dp).background(c.homeIcon))
@@ -225,20 +237,23 @@ internal fun SaveScreen160(s: Saving160) {
     val place: @Composable () -> Unit = {
         val storage = when (at?.store) { Place166.Store.CARD -> card; Place166.Store.OTHER -> at.provider.orEmpty(); else -> phone }
         val folders = when { at != null -> at.folders.joinToString(" › ").ifEmpty { storage }; SaveHere160.possible(ctx) -> "Documents › Signum"; else -> choose }
-        Card166(Icons.Outlined.Folder, stringResource(R.string.info_location), "scan160_folder", { if (s.idle) runCatching { pick.launch(null) }.onFailure { App.fail(it) } }, Icons.AutoMirrored.Outlined.KeyboardArrowRight) {
+        Row166(Icons.Outlined.Folder, stringResource(R.string.info_location), "scan160_folder", { if (s.idle) runCatching { pick.launch(null) }.onFailure { App.fail(it) } }, Icons.AutoMirrored.Outlined.KeyboardArrowRight) {
             Text(folders, color = c.text, fontSize = 17.sp, lineHeight = 21.sp, modifier = Modifier.testTag("scan160_path"))
             if (storage.isNotEmpty() && storage != folders) Text(storage, color = c.text2, fontSize = 13.sp)
         }
     }
+    val done: @Composable () -> Unit = {
+        if (s.saved) Row(Modifier.fillMaxWidth().padding(vertical = 4.dp).testTag("scan166_saved"), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally)) {
+            Icon(Icons.Outlined.CheckCircle, null, tint = c.homeIcon, modifier = Modifier.size(22.dp))
+            Text(stringResource(R.string.saved), color = c.homeIcon, fontSize = 17.sp, fontWeight = FontWeight.Bold)
+        }
+    }
     val buttons: @Composable () -> Unit = {
         Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
-            if (s.saved) Row(Modifier.padding(bottom = 10.dp).testTag("scan166_saved"), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Icon(Icons.Outlined.CheckCircle, null, tint = c.homeIcon, modifier = Modifier.size(20.dp))
-                Text(stringResource(R.string.saved), color = c.homeIcon, fontSize = 16.sp)
-            }
             Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                 Button166(Icons.Outlined.Share, stringResource(R.string.share), false, s.canSave, "scan166_share", s.onShare)
                 if (!s.saved) Button166(Icons.Outlined.Save, stringResource(R.string.save), true, s.canSave, "scan_ready_save") { editing = false; s.onSave() }
+                else Button166(Icons.Outlined.Check, stringResource(R.string.done), true, s.idle, "scan167_done", s.onBack)
             }
         }
     }
@@ -253,32 +268,43 @@ internal fun SaveScreen160(s: Saving160) {
         }
         if (options) Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 18.dp, vertical = 8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             Column(Modifier.widthIn(max = 620.dp).fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) { Column { types() }; rest() }
-        } else if (low) Row(Modifier.weight(1f).fillMaxWidth().padding(horizontal = 18.dp), horizontalArrangement = Arrangement.spacedBy(18.dp)) {
-            picture(Modifier.weight(.6f).fillMaxHeight().padding(vertical = 12.dp))
-            Column(Modifier.weight(1f).fillMaxHeight()) {
-                Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(vertical = 6.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) { name(); place() }
-                Box(Modifier.padding(vertical = 8.dp)) { buttons() }
-            }
         } else {
-            Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 18.dp, vertical = 8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                Column(Modifier.widthIn(max = 620.dp).fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    picture(Modifier.fillMaxWidth().heightIn(max = 300.dp)); if (s.pages > 1) Text(count, color = c.text2, fontSize = 15.sp, modifier = Modifier.align(Alignment.CenterHorizontally))
-                    name(); place()
+            // 1.6.7 (owner 25.12.2026, mockup "SIGNUM_K_Save"): the page, and below it (lying: beside it) one sheet with name,
+            // place, Share and Save. While the name is typed only the name and the buttons stay, so nothing hides under the keyboard.
+            val fields: @Composable () -> Unit = {
+                done(); name()
+                if (!editing) { Box(Modifier.fillMaxWidth().padding(start = 46.dp).height(1.dp).background(c.cardOutline)); place() }
+            }
+            if (low) Row(Modifier.weight(1f).fillMaxWidth()) {
+                if (!editing) picture(Modifier.weight(.6f).fillMaxHeight().padding(14.dp))
+                Column(Modifier.weight(1f).fillMaxHeight().clip(RoundedCornerShape(topStart = 24.dp)).background(c.surface).padding(horizontal = 16.dp, vertical = 8.dp)) {
+                    Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) { fields() }
+                    Box(Modifier.padding(top = 6.dp)) { buttons() }
+                }
+            } else BoxWithConstraints(Modifier.weight(1f).fillMaxWidth()) {
+                val most = maxHeight * .55f
+                Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally) {
+                    picture(Modifier.weight(1f).fillMaxWidth().padding(horizontal = 18.dp, vertical = 12.dp))
+                    if (s.pages > 1 && !editing) Text(count, color = c.text2, fontSize = 15.sp, modifier = Modifier.padding(bottom = 8.dp))
+                    Column(Modifier.widthIn(max = 620.dp).fillMaxWidth().clip(RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp)).background(c.surface).padding(horizontal = 16.dp, vertical = 12.dp)) {
+                        Column(Modifier.heightIn(max = most).verticalScroll(rememberScrollState())) { fields() }
+                        Box(Modifier.padding(top = 8.dp)) { buttons() }
+                    }
                 }
             }
-            Box(Modifier.fillMaxWidth().padding(vertical = 14.dp)) { buttons() }
         }
     }
 }
 
 /** a line of the save screen: gold sign, small name of the line, what stands in it, and what a touch does */
 @Composable
-private fun Card166(icon: ImageVector, title: String, tag: String, onClick: () -> Unit, end: ImageVector, content: @Composable () -> Unit) {
-    val c = LocalSignum.current; val shape = RoundedCornerShape(18.dp)
-    Row(Modifier.fillMaxWidth().clip(shape).background(c.surface).border(1.dp, c.cardOutline, shape).clickable(role = Role.Button, onClick = onClick).padding(14.dp).testTag(tag), verticalAlignment = Alignment.CenterVertically) {
-        Box(Modifier.size(42.dp).clip(RoundedCornerShape(12.dp)).champagne(), contentAlignment = Alignment.Center) { Icon(icon, null, tint = Champagne.Ink, modifier = Modifier.size(22.dp)) }
-        Column(Modifier.weight(1f).padding(horizontal = 12.dp)) { Text(title, color = c.homeIcon, fontSize = 13.sp, fontWeight = FontWeight.SemiBold); content() }
-        Icon(end, null, tint = c.homeIcon, modifier = Modifier.size(22.dp))
+private fun Row166(icon: ImageVector, title: String, tag: String, onClick: () -> Unit, end: ImageVector, onEnd: (() -> Unit)? = null, content: @Composable () -> Unit) {
+    val c = LocalSignum.current
+    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).clickable(role = Role.Button, onClick = onClick).padding(vertical = 10.dp).testTag(tag), verticalAlignment = Alignment.CenterVertically) {
+        Icon(icon, null, tint = c.homeIcon, modifier = Modifier.size(26.dp))
+        Column(Modifier.weight(1f).padding(horizontal = 16.dp)) { Text(title, color = c.text2, fontSize = 13.sp); content() }
+        Box(Modifier.size(40.dp).clip(CircleShape).then(if (onEnd != null) Modifier.clickable(role = Role.Button, onClick = onEnd) else Modifier), contentAlignment = Alignment.Center) {
+            Icon(end, null, tint = c.text2, modifier = Modifier.size(22.dp)) }
     }
 }
 

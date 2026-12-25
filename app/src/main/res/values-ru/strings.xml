@@ -2781,6 +2781,7 @@
     <string name="h165_ink">Меняет темноту и чёткость чернил.</string>
     <string name="h165_swap">Ставит другую картинку на то же место.</string>
     <string name="h165_note">Добавляет комментарий в этом месте.</string>
+    <string name="n167_add">Добавить в документ</string>
     <string name="n166_name">Название</string>
     <string name="n166_phone">Память телефона</string>
     <string name="n166_card">SD-карта</string>

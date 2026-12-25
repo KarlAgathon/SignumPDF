@@ -1,3 +1,10 @@
+SIGNUM PDF 1.6.7 • build 154
+
+- [CHANGED] Save after scanning: no question about another document first. The page, the name, the location, Share and Save appear at once.
+- [CHANGED] After saving: Saved, then Share or Done.
+- [CHANGED] "Add to a document", file type, size and password are behind the small sign at the top.
+- [FIXED] While the name is typed, the name and the buttons stay above the keyboard.
+
 SIGNUM PDF 1.6.6 • build 153
 
 - [CHANGED] Menus: one tidy grid everywhere. The bar stands at the bottom and is only as wide as its icons; the row above stands centred, exactly over the icons below.

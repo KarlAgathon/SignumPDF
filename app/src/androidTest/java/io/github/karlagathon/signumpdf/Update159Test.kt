@@ -199,7 +199,7 @@ class Update159Test {
 
     @Test fun f_intoADocument() {
         val id = open("Contract of the flat", "Page one of the contract\n" + "Some lines. ".repeat(900)); val n = rule.runOnUiThread { io.github.karlagathon.signumpdf.data.Sessions.get(id)!!.geoms.size }; assertTrue("several pages: $n", n >= 3); val f = File(folder, "Contract of the flat.pdf")
-        ui { App.closeWorkspace(id); App.home() }; scan(listOf(1, 2), null); Thread.sleep(1500); tap("scan_finish"); wait("where159"); Thread.sleep(600); shot("450_where_$name"); assertTrue(words("where159_last"), "$n" in words("where159_last"))
+        ui { App.closeWorkspace(id); App.home() }; scan(listOf(1, 2), null); Thread.sleep(1500); tap("scan_finish"); tap("scan160_more"); tap("scan167_add"); wait("where159"); Thread.sleep(600); shot("450_where_$name"); assertTrue(words("where159_last"), "$n" in words("where159_last"))
         turn(true); wait("where159"); shot("451_where_${name}_land"); whole("where159_new"); turn(false)
         tap("where159_last"); wait("place159"); Thread.sleep(2500); shot("452_end_$name"); turn(true); Thread.sleep(1500); whole("place159_add"); whole("place159_cancel"); shot("453_end_${name}_land"); turn(false); tap("place159_first"); Thread.sleep(700); shot("454_start_$name"); tap("place159_after"); Thread.sleep(700); shot("455_after_$name")
         tap("place159_add"); rule.waitUntil(60_000) { App.top is Screen.Workspace }; Thread.sleep(3000); shot("456_added_$name")

@@ -2775,6 +2775,7 @@
     <string name="h165_ink">Mürekkebin koyuluğunu ve netliğini değiştirir.</string>
     <string name="h165_swap">Aynı yere başka bir resim koyar.</string>
     <string name="h165_note">Bu yere yorum ekler.</string>
+    <string name="n167_add">Bir belgeye ekle</string>
     <string name="n166_name">Ad</string>
     <string name="n166_phone">Telefon hafızası</string>
     <string name="n166_card">SD kart</string>

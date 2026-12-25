@@ -1681,7 +1681,8 @@ fun ScanScreen() {
                         else -> { pendingSave = true
                             runCatching { if (count > 1) saveTree.launch(null) else saveAny.launch(filename to saveFormat.mime) }.onFailure { pendingSave = false; App.fail(it) } }
                     }
-                } }, onBack = { backToReview() }, saved = saved, onShare = { if (filename != null) share166(filename, going159) }, tree = saveTree166, onTree = { saveTree166 = it; Prefs.saveTree166 = it }))
+                } }, onBack = { backToReview() }, saved = saved, onShare = { if (filename != null) share166(filename, going159) }, tree = saveTree166, onTree = { saveTree166 = it; Prefs.saveTree166 = it },
+            onAdd = if (addTo == null && pages.none { it.kind.idDocument }) ({ documentReady = false; f159.where = true }) else null, addSub = f159.last?.name))
         if (doneDialog) SignumDialog(stringResource(R.string.scan_finish_without_saving), { doneDialog = false },
             stringResource(R.string.scan_discard_and_exit), { doneDialog = false; completeScan() },
             dismissLabel = stringResource(R.string.cancel)) {
@@ -1816,7 +1817,7 @@ fun ScanScreen() {
     }
     fun openSave153(only: Set<Int>?) { saveOnly = only; if (readyName.isBlank()) readyName = name(); documentReady = true }
     fun startShare153() { if (f159.taken(pages).isEmpty()) f159.open = true else share(only = f159.part(pages)) }
-    fun startSave153() { if (f159.taken(pages).isEmpty()) f159.open = true else if (f159.last != null && addTo == null && pages.none { it.kind.idDocument }) f159.where = true else openSave153(f159.part(pages)) }
+    fun startSave153() { if (f159.taken(pages).isEmpty()) f159.open = true else openSave153(f159.part(pages)) }
     fun take159(n: Int) { f159.gapOff = ""; f159.wanted = n; continuous = false; scanKind = ScanKind.DOCUMENT; provider = ScannerProvider.SIGNUM; capture(askMode = false) }
     Flow159Work(f159, pages, backgroundBusy, addTo != null)
     if (f159.screen(pages, isCard)) {

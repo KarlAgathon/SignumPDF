@@ -63,7 +63,7 @@ internal class Flow159 {
     fun taken(pages: List<ScanPage>) = Left159.taken(files(pages), off)
     /** null = all of them */
     fun part(pages: List<ScanPage>): Set<Int>? = taken(pages).takeIf { it.size < pages.size }
-    fun screen(pages: List<ScanPage>, card: Boolean) = place != null || (where && last != null) || (open && pages.size > 1 && !card)
+    fun screen(pages: List<ScanPage>, card: Boolean) = place != null || where || (open && pages.size > 1 && !card)
     companion object { val Saver = listSaver<Flow159, Any>({ listOf(ArrayList(it.off), it.open, it.gapOff, it.wanted ?: 0, it.gap?.of ?: 0, ArrayList(it.gap?.seen.orEmpty())) }, { l -> Flow159().apply {
         @Suppress("UNCHECKED_CAST") run { off = (l[0] as List<String>).toSet(); open = l[1] as Boolean; gapOff = l[2] as String
             // the camera is open for one missing page while the phone is turned: it still belongs to its own place
@@ -163,7 +163,7 @@ internal fun Flow159Screens(f: Flow159, pages: List<ScanPage>, enabled: Boolean,
     val pick = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { u -> if (u != null) target(u) }
     val s = f.place; val l = f.last
     if (s != null) Place159(s, taken.size, { k -> taken.sorted().getOrNull(k)?.let { pageThumb(pages[it]) } }, { addAt159(f, pages, s, it, ctx) }) { f.place = null; Sessions.close(s.id); f.where = true }
-    else if (f.where && l != null) Where159(taken.size, l, { f.where = false; onNew() }, { target(Uri.parse(l.uri)) }, { pick.launch(arrayOf("application/pdf")) }) { f.where = false }
+    else if (f.where) Where159(taken.size, l, { f.where = false; onNew() }, { l?.let { target(Uri.parse(it.uri)) } }, { pick.launch(arrayOf("application/pdf")) }) { f.where = false; onNew() }
     else {
         val keys = f.keys(pages)
         Pages159(pages.size, taken, enabled, { i -> pages.getOrNull(i)?.let { pageThumb(it, 320) } }, big = { i, close -> val b = pages.getOrNull(i)?.let { pageThumb(it, 2000) }; if (b != null) ZoomImage(b, i) { close() } },

@@ -155,10 +155,10 @@ internal class Target159(val uri: String, val name: String, val pages: Int)
 
 /** 1.5.9: where the scan goes — a document of its own (first), the one used last, or any other */
 @Composable
-internal fun Where159(pages: Int, last: Target159, onNew: () -> Unit, onLast: () -> Unit, onOther: () -> Unit, onClose: () -> Unit) {
+internal fun Where159(pages: Int, last: Target159?, onNew: () -> Unit, onLast: () -> Unit, onOther: () -> Unit, onClose: () -> Unit) {
     val fit = fit157(); io.github.karlagathon.signumpdf.ui.components.LowBars158(); BackHandler { onClose() }
     val new: @Composable (Modifier) -> Unit = { m -> Choice159(Art159.NEW, stringResource(R.string.d159_new_doc), stringResource(R.string.d159_new_doc_sub), true, "where159_new", m, if (fit.low) 120.dp else 138.dp, onNew) }
-    val old: @Composable (Modifier) -> Unit = { m -> Choice159(Art159.ADD, last.name, if (last.pages > 0) stringResource(R.string.d159_add_sub, last.pages) else stringResource(R.string.d159_add_sub0), null, "where159_last", m, if (fit.low) 120.dp else 138.dp, onLast) }
+    val old: @Composable (Modifier) -> Unit = { m -> if (last != null) Choice159(Art159.ADD, last.name, if (last.pages > 0) stringResource(R.string.d159_add_sub, last.pages) else stringResource(R.string.d159_add_sub0), null, "where159_last", m, if (fit.low) 120.dp else 138.dp, onLast) }
     val other: @Composable (Modifier) -> Unit = { m -> val s = RoundedCornerShape(20.dp)
         Row(m.clip(s).background(Color(0xFF151518)).border(1.dp, Color(0xFF34343A), s).clickable(role = Role.Button, onClick = onOther).heightIn(min = 56.dp).padding(horizontal = 16.dp).testTag("where159_other"), verticalAlignment = Alignment.CenterVertically) {
             Icon(Icons.Outlined.FolderOpen, null, tint = Champagne.Soft, modifier = Modifier.size(26.dp))
@@ -168,7 +168,7 @@ internal fun Where159(pages: Int, last: Target159, onNew: () -> Unit, onLast: ()
         Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             val wide = Modifier.widthIn(max = 860.dp).fillMaxWidth()
             Text(pluralStringResource(R.plurals.p159_pages, pages, pages), color = Color(0xFFC9C5BC), fontSize = 16.sp, modifier = wide)
-            if (fit.one) Row(wide.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(14.dp)) { new(Modifier.weight(1f).fillMaxHeight()); old(Modifier.weight(1f).fillMaxHeight()) } else { new(wide); old(wide) }
+            if (fit.one && last != null) Row(wide.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(14.dp)) { new(Modifier.weight(1f).fillMaxHeight()); old(Modifier.weight(1f).fillMaxHeight()) } else { new(wide); old(wide) }
             other(wide)
         }
     }
