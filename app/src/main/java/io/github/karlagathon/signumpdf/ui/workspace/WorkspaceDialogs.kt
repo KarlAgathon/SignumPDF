@@ -158,6 +158,9 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.material.icons.outlined.IosShare
+import androidx.compose.material.icons.outlined.NoteAdd
 import java.io.File
 
 @Composable
@@ -166,8 +169,8 @@ fun ActionsSheet(st: WsState, a: DocActions) {
     val s = st.s
     fun act(f: () -> Unit) { st.sheet = false; f() }
     var category by remember { mutableIntStateOf(-1) }
-    val titles = listOf(R.string.g_edit, R.string.t_pages, R.string.g_convert,
-        R.string.cat_read_translate, R.string.g_security, R.string.cat_document_management)
+    val titles = listOf(R.string.g_edit, R.string.cat_pages_organise, R.string.t_convert,
+        R.string.cat_read_translate, R.string.g_security, R.string.cat_advanced)
     val rootScroll = rememberScrollState()
     val categoryScroll = remember(category) { androidx.compose.foundation.ScrollState(0) }
     fun back() {
@@ -195,8 +198,10 @@ fun ActionsSheet(st: WsState, a: DocActions) {
                     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                         if (category >= 0) SButton(stringResource(R.string.back), { category = -1 },
                             Modifier.testTag("document_actions_back"), outlined = false)
-                        Text(stringResource(if (category >= 0) titles[category] else R.string.viewer_document_options),
-                            color = c.text, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
+                        Text(if (category >= 0) stringResource(titles[category]) else s.name,
+                            color = c.text, style = MaterialTheme.typography.titleMedium, maxLines = 1,
+                            overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+                            modifier = Modifier.weight(1f).padding(start = 4.dp).then(if (category < 0) Modifier.testTag("action_sheet_filename") else Modifier))
                         SButton(stringResource(R.string.close), { st.sheet = false },
                             Modifier.testTag("document_actions_close"), outlined = false)
                     }
@@ -204,8 +209,6 @@ fun ActionsSheet(st: WsState, a: DocActions) {
                         .verticalScroll(if (category < 0) rootScroll else categoryScroll)
                         .testTag("document_actions_scroll"),
                         verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Text(s.name, color = c.text2, style = MaterialTheme.typography.bodySmall, maxLines = 1,
-                            modifier = Modifier.testTag("action_sheet_filename"))
                         val items: List<Triple<androidx.compose.ui.graphics.vector.ImageVector, Int, () -> Unit>> = listOf<Triple<androidx.compose.ui.graphics.vector.ImageVector, Int, () -> Unit>>(
                             Triple(Icons.Outlined.SwapHoriz, R.string.t_convert) { st.dialog = Dlg.SaveFormat },
                             Triple(Icons.Outlined.TextFields, R.string.t_ocr) { st.dialog = Dlg.Ocr },
@@ -235,13 +238,13 @@ fun ActionsSheet(st: WsState, a: DocActions) {
                         ).filter { Prefs.aiSummary || it.second != R.string.t_summary }   // 1.4.0: off = not offered
                         val groups = listOf(
                             setOf(R.string.t_forms, R.string.watermark, R.string.flatten_annotations, R.string.t_stamps, R.string.t_repeat_month),
-                            setOf(R.string.t_pages, R.string.page_thumbs, R.string.bookmark_add, R.string.t_page_numbers),
+                            setOf(R.string.t_pages, R.string.page_thumbs, R.string.bookmark_add, R.string.t_page_numbers, R.string.compress),
                             setOf(R.string.t_convert, R.string.extract_images),
                             setOf(R.string.t_ocr, R.string.t_smart_read, R.string.t_summary, R.string.read_aloud, R.string.translate),
                             setOf(R.string.t_protect, R.string.redact, R.string.t_cert_sign, R.string.t_verify, R.string.t_sanitize),
                         )
-                        val icons = listOf(Icons.Outlined.Draw, Icons.Outlined.Layers, Icons.Outlined.SwapHoriz,
-                            Icons.AutoMirrored.Outlined.MenuBook, Icons.Outlined.Shield, Icons.Outlined.Info)
+                        val icons = listOf(Icons.Outlined.NoteAdd, Icons.Outlined.Layers, Icons.Outlined.SwapHoriz,
+                            Icons.AutoMirrored.Outlined.MenuBook, Icons.Outlined.Shield, Icons.Outlined.Tune)
                         fun permitted(label: Int): Boolean {
                             val info = s.info ?: return false
                             return when (label) {
@@ -255,32 +258,36 @@ fun ActionsSheet(st: WsState, a: DocActions) {
                             }
                         }
                         fun group(title: Int) = groups.indexOfFirst { title in it }.let { if (it < 0) 5 else it }
+                        // 1.3.8: Delete — the file goes to the trash (30 days to restore); only a real file on the device
+                        val trashPath = remember(s.id) {
+                            io.github.karlagathon.signumpdf.data.Prefs.recents.firstOrNull { it.uri == s.sourceUri?.toString() }
+                                ?.takeIf { io.github.karlagathon.signumpdf.ui.home.trashable(it) }?.path
+                        }
+                        // 1.6.9 (approved drawing "More"): four things at once, then the same groups and colours as All tools
                         if (category < 0) {
-                            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                                SButton(stringResource(R.string.t_print), { act { a.print() } },
-                                    Modifier.weight(1f).testTag("document_print"), enabled = permitted(R.string.t_print), icon = Icons.Outlined.Print)
-                                SButton(stringResource(R.string.export), { act { st.dialog = Dlg.Export } },
-                                    Modifier.weight(1f).testTag("document_export"), enabled = permitted(R.string.export), icon = Icons.Outlined.FileDownload)
-                                SButton(stringResource(R.string.search), { act { st.search156.start(s.lastPage) } },
-                                    Modifier.weight(1f).testTag("document_search"), icon = Icons.Outlined.Search)
+                            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                Quick169(Icons.Outlined.Search, stringResource(R.string.search), "document_search") { act { st.search156.start(s.lastPage) } }
+                                Quick169(Icons.Outlined.IosShare, stringResource(R.string.export), "document_export", permitted(R.string.export)) { act { st.dialog = Dlg.Export } }
+                                Quick169(Icons.Outlined.DocumentScanner, stringResource(R.string.t_scan), "document_scan_add", permitted(R.string.t_pages)) { act { App.scanTarget = s.id; App.go(Screen.Scan) } }
+                                Quick169(Icons.AutoMirrored.Outlined.MenuBook, stringResource(R.string.dm169_read), "document_reader") { act { App.go(Screen.Reader(s.id)) } }
                             }
-                            CategoryRow(Icons.AutoMirrored.Outlined.MenuBook, stringResource(R.string.reader_mode),
-                                modifier = Modifier.testTag("document_reader")) { act { App.go(Screen.Reader(s.id)) } }
+                            val wide = this@BoxWithConstraints.maxWidth >= 600.dp
+                            titles.indices.chunked(if (wide) 3 else 1).forEach { line ->
+                                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    line.forEach { index ->
+                                        val summary = items.filter { group(it.second) == index }.take(2).map { stringResource(it.second) }.joinToString(" · ")
+                                        Group169(index, icons[index], stringResource(titles[index]), summary, Modifier.weight(1f)) { category = index }
+                                    }
+                                }
+                            }
+                        } else if (category == 5) {
+                            items.filter { group(it.second) == category }.forEach { (icon, label, action) ->
+                                CategoryRow(icon, stringResource(label), modifier = Modifier.testTag("menu_tile"), enabled = permitted(label)) { act(action) }
+                            }
                             // 1.4.9 item 9: the bar editor can be found (before: only a long press on the bar)
                             CategoryRow(Icons.Outlined.Tune, stringResource(R.string.d149_edit_bars),
                                 modifier = Modifier.testTag("document_edit_bars")) { act { st.closeMenus144(); st.choice144 = "customize" } }
                             if (s.sourceUri != null) CategoryRow(Icons.Outlined.History, stringResource(R.string.versions_title), modifier = Modifier.testTag("document_versions")) { act { st.dialog = Dlg.Versions } }
-                            CategoryRow(Icons.Outlined.DocumentScanner, stringResource(R.string.scan_add_page), modifier = Modifier.testTag("document_scan_add"),
-                                enabled = permitted(R.string.t_pages)) { act { App.scanTarget = s.id; App.go(Screen.Scan) } }
-                            // 1.3.8: Delete — the file goes to the trash (30 days to restore); only a real file on the device
-                            val trashPath = remember(s.id) {
-                                io.github.karlagathon.signumpdf.data.Prefs.recents.firstOrNull { it.uri == s.sourceUri?.toString() }
-                                    ?.takeIf { io.github.karlagathon.signumpdf.ui.home.trashable(it) }?.path
-                            }
-                            titles.forEachIndexed { index, title ->
-                                val summary = items.filter { group(it.second) == index }.take(3).map { stringResource(it.second) }.joinToString(" · ")
-                                CategoryRow(icons[index], stringResource(title), summary, Modifier.testTag("document_category_$index")) { category = index }
-                            }
                             if (trashPath != null) CategoryRow(Icons.Outlined.DeleteOutline, stringResource(R.string.trash_delete_doc),
                                 modifier = Modifier.testTag("document_trash")) { act { st.dialog = Dlg.TrashDoc(trashPath) } }
                         } else items.filter { group(it.second) == category }.forEach { (icon, label, action) ->
@@ -293,6 +300,41 @@ fun ActionsSheet(st: WsState, a: DocActions) {
         }
     }
 }
+
+/** one of the four buttons on top of the document menu: a picture with one word */
+@Composable
+private fun androidx.compose.foundation.layout.RowScope.Quick169(icon: androidx.compose.ui.graphics.vector.ImageVector, label: String, tag: String, enabled: Boolean = true, run: () -> Unit) {
+    val c = LocalSignum.current
+    val shape = RoundedCornerShape(14.dp)
+    Column(Modifier.weight(1f).graphicsLayer { alpha = if (enabled) 1f else .38f }.heightIn(min = 66.dp).clip(shape).background(c.surface2)
+        .border(1.dp, c.separator, shape).clickable(enabled = enabled, role = androidx.compose.ui.semantics.Role.Button, onClick = run).testTag(tag).padding(vertical = 8.dp),
+        horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
+        Icon(icon, null, tint = if (c.dark) c.homeIcon else c.accent, modifier = Modifier.size(24.dp))
+        io.github.karlagathon.signumpdf.ui.components.AdaptiveLabel(label, c.text, Modifier.padding(horizontal = 4.dp, vertical = 2.dp), maxSp = 13f, minSp = 10f)
+    }
+}
+
+/** a group of the document menu, in the colour it has in All tools */
+@Composable
+private fun Group169(index: Int, icon: androidx.compose.ui.graphics.vector.ImageVector, title: String, summary: String, modifier: Modifier, run: () -> Unit) {
+    val c = LocalSignum.current
+    val shape = RoundedCornerShape(16.dp)
+    val (light, deep) = GROUPS169[index]
+    Row(modifier.heightIn(min = 64.dp).clip(shape).background(c.surface2).border(1.dp, c.separator, shape)
+        .clickable(role = androidx.compose.ui.semantics.Role.Button, onClick = run).testTag("document_category_$index").padding(horizontal = 12.dp, vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        Box(Modifier.size(40.dp).clip(RoundedCornerShape(11.dp)).background(androidx.compose.ui.graphics.Brush.linearGradient(listOf(Color(light), Color(deep)))),
+            contentAlignment = Alignment.Center) { Icon(icon, null, tint = Color.White, modifier = Modifier.size(22.dp)) }
+        Column(Modifier.weight(1f)) {
+            Text(title, color = c.text, fontSize = 16.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold)
+            if (summary.isNotEmpty()) Text(summary, color = c.text2, fontSize = 13.sp, maxLines = 2, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+        }
+    }
+}
+
+/** edit, pages, convert, read, security, advanced — as in All tools */
+private val GROUPS169 = listOf(0xFFC9A464 to 0xFF8E6E33, 0xFF3B82F6 to 0xFF1E40AF, 0xFFA855F7 to 0xFF6D28D9,
+    0xFF22C55E to 0xFF15803D, 0xFFEF4444 to 0xFF991B1B, 0xFF64748B to 0xFF334155)
 
 @Composable
 fun WorkspaceDialogs(st: WsState, a: DocActions, list: LazyListState, scope: CoroutineScope) {
