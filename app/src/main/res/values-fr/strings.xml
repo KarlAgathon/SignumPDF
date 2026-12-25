@@ -2778,4 +2778,8 @@
     <string name="h165_ink">Règle la noirceur et la netteté de l’encre.</string>
     <string name="h165_swap">Met une autre image au même endroit.</string>
     <string name="h165_note">Ajoute un commentaire à cet endroit.</string>
+    <string name="n166_name">Nom</string>
+    <string name="n166_phone">Mémoire du téléphone</string>
+    <string name="n166_card">Carte SD</string>
+    <string name="n166_choose">Choisir un dossier</string>
 </resources>

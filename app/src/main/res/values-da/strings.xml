@@ -2775,4 +2775,8 @@
     <string name="h165_ink">Ændrer hvor mørkt og tydeligt blækket er.</string>
     <string name="h165_swap">Sætter et andet billede på samme sted.</string>
     <string name="h165_note">Tilføjer en kommentar her.</string>
+    <string name="n166_name">Navn</string>
+    <string name="n166_phone">Telefonens lager</string>
+    <string name="n166_card">SD-kort</string>
+    <string name="n166_choose">Vælg mappe</string>
 </resources>

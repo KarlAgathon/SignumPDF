@@ -2778,4 +2778,8 @@
     <string name="h165_ink">Cambia lo oscura y nítida que es la tinta.</string>
     <string name="h165_swap">Pone otra imagen en el mismo lugar.</string>
     <string name="h165_note">Añade un comentario en este punto.</string>
+    <string name="n166_name">Nombre</string>
+    <string name="n166_phone">Memoria del teléfono</string>
+    <string name="n166_card">Tarjeta SD</string>
+    <string name="n166_choose">Elegir carpeta</string>
 </resources>

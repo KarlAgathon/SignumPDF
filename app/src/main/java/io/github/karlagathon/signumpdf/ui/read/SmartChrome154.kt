@@ -78,6 +78,11 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import io.github.karlagathon.signumpdf.R
+import io.github.karlagathon.signumpdf.ui.components.BarItem157
+import io.github.karlagathon.signumpdf.ui.components.End166
+import io.github.karlagathon.signumpdf.ui.components.Entry157
+import io.github.karlagathon.signumpdf.ui.components.Centred166
+import io.github.karlagathon.signumpdf.ui.components.Grid166
 import io.github.karlagathon.signumpdf.ui.components.AdaptiveLabel
 import io.github.karlagathon.signumpdf.ui.components.Grid165
 import io.github.karlagathon.signumpdf.ui.components.Menu165
@@ -187,34 +192,30 @@ internal object Options154 {
 }
 
 /**
- * one row of round options at the bottom. 1.6.5 (owner 25.12.2026, "i na sve moguće načine čitanje"): four of them, More and
- * Close; what is behind More stands above in two rows (one on a phone lying down) and scrolls up and down.
+ * The options of reading at the bottom. 1.6.6 (owner 25.12.2026): the same compact grid as the other bars, only as wide as
+ * its icons; four and More upright, eight and More with much room; what is behind More stands centred above.
  */
 @Composable
 internal fun BoxScope.OptionsRow154(items: List<Option154>, onClose: () -> Unit) {
     val closeLabel = stringResource(R.string.close); val moreLabel = stringResource(R.string.more)
     var open by remember { mutableStateOf(false) }
-    val parts = Menu165.split(items)
-    val front = if (parts.second.isEmpty()) parts.first else parts.first + Option154("more", Icons.Outlined.MoreHoriz, moreLabel) { open = !open }
-    val row = front + Option154("close", Icons.Outlined.Close, closeLabel, onClose)
-    BoxWithConstraints(Modifier.align(Alignment.BottomCenter).fillMaxWidth()
-        .background(Brush.verticalGradient(0f to Color(0x000B0B0C), .2f to Color(0xF20B0B0C), 1f to Color(0xFF0B0B0C)))
-        .windowInsetsPadding(WindowInsets.navigationBars).padding(top = 40.dp, bottom = 10.dp).testTag("sr_options154"), contentAlignment = Alignment.TopCenter) {
-        val whole = maxWidth - 12.dp
-        val w = minOf(whole / row.size, 92.dp)
-        val circle = minOf(54.dp, w - 8.dp)
-        @Composable fun option(o: Option154, m: Modifier, lit: Boolean) = Column(m.clickable(interactionSource = remember { MutableInteractionSource() }, indication = null, role = Role.Button, onClick = o.run)
-            .semantics { contentDescription = o.label }.testTag("sr_opt_${o.key}"), horizontalAlignment = Alignment.CenterHorizontally) {
-            Round154(o.icon, circle, lit)
-            AdaptiveLabel(o.label, if (lit) Soft154 else Color.White, Modifier.fillMaxWidth().padding(horizontal = 2.dp, vertical = 6.dp), maxSp = 13f, minSp = 8f)
-        }
-        Column(Modifier.widthIn(max = 760.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-            if (open && parts.second.isNotEmpty()) {
-                val columns = (minOf(whole, 760.dp).value / 76f).toInt().coerceIn(3, 8)
-                Grid165(parts.second.size, columns, 96, Modifier.padding(horizontal = 6.dp).testTag("sr_more165")) { i, m -> option(parts.second[i], m, false) }
+    BoxWithConstraints(Modifier.align(Alignment.BottomCenter).windowInsetsPadding(WindowInsets.navigationBars).padding(bottom = 6.dp).fillMaxWidth(), contentAlignment = Alignment.BottomCenter) {
+        val area = maxWidth.value
+        val parts = Menu165.split(items, Grid166.front(area))
+        val front = if (parts.second.isEmpty()) parts.first else parts.first + Option154("more", Icons.Outlined.MoreHoriz, moreLabel) { open = !open }
+        val columns = front.size + 1
+        val cell = Grid166.cell(area, columns).dp
+        val shape = RoundedCornerShape(20.dp)
+        fun item(o: Option154, on: Boolean = false) = BarItem157(o.key, o.icon, o.label, on = on, run = o.run)
+        Column(Modifier.clip(shape).background(Color(0xFF101012)).border(1.dp, Color(0xFF5A5038), shape)
+            .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) {}
+            .padding(horizontal = 4.dp, vertical = 4.dp).testTag("sr_options154"), horizontalAlignment = Alignment.CenterHorizontally) {
+            if (open && parts.second.isNotEmpty()) Box(Modifier.testTag("sr_more165")) {
+                Centred166(parts.second.size, columns, cell, 70) { i, m -> val o = parts.second[i]; Entry157(item(o), "sr_opt_${o.key}", m, 1) }
             }
-            Row(Modifier.padding(top = 4.dp), verticalAlignment = Alignment.Top) {
-                row.forEach { o -> option(o, Modifier.width(w), o.key == "close" || (o.key == "more" && open)) }
+            Row {
+                front.forEach { o -> Entry157(item(o, o.key == "more" && open), "sr_opt_${o.key}", Modifier.width(cell), 1) }
+                End166(BarItem157("close", Icons.Outlined.Close, closeLabel, run = onClose), "sr_opt_close", Modifier.width(cell))
             }
         }
     }

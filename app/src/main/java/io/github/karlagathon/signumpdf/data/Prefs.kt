@@ -347,6 +347,10 @@ object Prefs {
     fun after160(key: String): Int = sp.getInt("after160_$key", io.github.karlagathon.signumpdf.ui.scan.afterDefault160(key))
     fun setAfter160(key: String, seconds: Int) { sp.edit().putInt("after160_$key", seconds).apply() }
     /** 1.6.0: the save screen: "More options" stays as it was left, and where a scan goes (false = Documents/Signum at once) */
+    /** 1.6.6: the folder a scan is saved into when it was chosen; empty = Documents/Signum */
+    var saveTree166: String
+        get() = sp.getString("save_tree166", "").orEmpty()
+        set(v) { sp.edit().putString("save_tree166", v).apply() }
     var saveMore160: Boolean
         get() = sp.getBoolean("save_more160", false)
         set(v) { sp.edit().putBoolean("save_more160", v).apply() }
@@ -564,9 +568,9 @@ object Prefs {
         get() = sp.getString("own_colours156", "").orEmpty().split(',').mapNotNull { it.toIntOrNull() }
         set(v) { sp.edit().putString("own_colours156", v.distinct().take(5).joinToString(",")).apply() }
     /** 1.5.7: where a bar was left (share of the free room), upright and lying down apart */
-    fun barX157(key: String, lying: Boolean): Float = sp.getFloat("bar157_${key}_${lying}_x", .5f).coerceIn(0f, 1f)
-    fun barY157(key: String, lying: Boolean): Float = sp.getFloat("bar157_${key}_${lying}_y", if (key == "mark") .96f else .8f).coerceIn(0f, 1f)
-    fun putBar157(key: String, lying: Boolean, x: Float, y: Float) { sp.edit().putFloat("bar157_${key}_${lying}_x", x).putFloat("bar157_${key}_${lying}_y", y).apply() }
+    fun barX157(key: String, lying: Boolean): Float = sp.getFloat("bar166_${key}_${lying}_x", .5f).coerceIn(0f, 1f)
+    fun barY157(key: String, lying: Boolean): Float = sp.getFloat("bar166_${key}_${lying}_y", 1f).coerceIn(0f, 1f)
+    fun putBar157(key: String, lying: Boolean, x: Float, y: Float) { sp.edit().putFloat("bar166_${key}_${lying}_x", x).putFloat("bar166_${key}_${lying}_y", y).apply() }
     /** 1.5.7: the pages of a document look like old paper (display only) */
     var sepia157 by mutableStateOf(false)
         private set

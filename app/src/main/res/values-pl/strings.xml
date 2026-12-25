@@ -2781,4 +2781,8 @@
     <string name="h165_ink">Zmienia, jak ciemny i wyraźny jest tusz.</string>
     <string name="h165_swap">Wstawia inne zdjęcie w to samo miejsce.</string>
     <string name="h165_note">Dodaje komentarz w tym miejscu.</string>
+    <string name="n166_name">Nazwa</string>
+    <string name="n166_phone">Pamięć telefonu</string>
+    <string name="n166_card">Karta SD</string>
+    <string name="n166_choose">Wybierz folder</string>
 </resources>

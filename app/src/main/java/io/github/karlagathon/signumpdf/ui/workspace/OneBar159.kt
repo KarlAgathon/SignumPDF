@@ -111,6 +111,7 @@ import io.github.karlagathon.signumpdf.ui.components.DragOrder149
 import io.github.karlagathon.signumpdf.ui.components.DragRow149
 import io.github.karlagathon.signumpdf.ui.components.Entry157
 import io.github.karlagathon.signumpdf.ui.components.FloatBar157
+import io.github.karlagathon.signumpdf.ui.components.Menu165
 import io.github.karlagathon.signumpdf.ui.components.Icons153
 import io.github.karlagathon.signumpdf.ui.components.Line157
 import io.github.karlagathon.signumpdf.ui.components.MarkExtra154
@@ -319,7 +320,7 @@ internal fun BoxScope.EditOne159(st: WsState, actions: DocActions, h: BarHooks, 
         val lead: (@Composable androidx.compose.foundation.layout.RowScope.(androidx.compose.ui.unit.Dp) -> Unit)? = row?.back?.let { b -> { _ ->
             Entry157(BarItem157("back", Icons.AutoMirrored.Outlined.ArrowBack, back) { b() }, "tool153_strip_back", Modifier.width(44.dp), 1, false) } }
         FloatBar157(st.oneBar159, "edit_tools153", Icons153.Pen, { items }, { d.leave() }, closeTag = "editing_done151", itemTag = { "tool153_$it" }, long = true, rowKey = row?.key ?: "none", end = done,
-            words = row?.words != false, hide = row == null, lead = lead, top = row?.back == null,
+            words = row?.words != false, hide = row == null, lead = lead, top = row?.back == null, front = Menu165.FRONT,
             inside = row?.inside?.let { body -> { lead?.invoke(this, 0.dp); body(); io.github.karlagathon.signumpdf.ui.components.End161(done, "editing_done151") } })
     }
 }

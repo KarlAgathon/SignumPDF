@@ -2775,4 +2775,8 @@
     <string name="h165_ink">Ändert, wie dunkel und klar die Tinte ist.</string>
     <string name="h165_swap">Setzt ein anderes Bild an dieselbe Stelle.</string>
     <string name="h165_note">Fügt an dieser Stelle einen Kommentar hinzu.</string>
+    <string name="n166_name">Name</string>
+    <string name="n166_phone">Telefonspeicher</string>
+    <string name="n166_card">SD-Karte</string>
+    <string name="n166_choose">Ordner wählen</string>
 </resources>

@@ -2775,4 +2775,8 @@
     <string name="h165_ink">Muuttaa musteen tummuutta ja selkeyttä.</string>
     <string name="h165_swap">Vaihtaa toisen kuvan samaan kohtaan.</string>
     <string name="h165_note">Lisää kommentin tähän kohtaan.</string>
+    <string name="n166_name">Nimi</string>
+    <string name="n166_phone">Puhelimen muisti</string>
+    <string name="n166_card">SD-kortti</string>
+    <string name="n166_choose">Valitse kansio</string>
 </resources>

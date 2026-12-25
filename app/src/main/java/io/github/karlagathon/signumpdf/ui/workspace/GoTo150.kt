@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -73,6 +74,7 @@ import io.github.karlagathon.signumpdf.ui.theme.Champagne
 import io.github.karlagathon.signumpdf.ui.theme.champagne
 import androidx.compose.foundation.horizontalScroll
 
+private class Quick150(val icon: ImageVector, val label: String, val tag: String, val run: () -> Unit)
 private val G150 = Champagne.Soft
 private val T150 = Champagne.Card
 private val Gr150 = Color(0xFF9A9A9A)
@@ -160,26 +162,71 @@ internal fun GoToSheet150(
         }
     }
 
+    @Composable fun quicks(m: Modifier, share: Boolean) {
+        Row(m.fillMaxWidth().then(if (share) Modifier else Modifier.horizontalScroll(rememberScrollState())), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            // 1.5.2: back to the page that was being read before the last jump (stored per document)
+            val last = lastRead?.let { GoTo150.lastRead(it, current, total) }
+            val list = listOfNotNull(
+                last?.let { p -> Quick150(Icons.Outlined.History, stringResource(R.string.d152_last_read, p), "goto_last_read152") { onGo(p) } },
+                Quick150(Icons.Outlined.FirstPage, stringResource(R.string.g145_first), "goto_first") { onGo(1) },
+                Quick150(Icons.Outlined.LastPage, stringResource(R.string.g145_last), "goto_last") { onGo(total) },
+                onOverview?.let { Quick150(Icons.Outlined.GridView, stringResource(R.string.page_thumbs), "goto_overview150", it) },
+                onBookmarks?.let { Quick150(Icons.Outlined.Bookmarks, stringResource(R.string.outline), "goto_bookmarks150", it) })
+            list.forEach { q ->
+                Column((if (share) Modifier.weight(1f) else Modifier.width(84.dp)).clip(RoundedCornerShape(16.dp)).background(T150).border(1.dp, Champagne.Edge, RoundedCornerShape(16.dp))
+                    .clickable(role = Role.Button, onClick = q.run)
+                    .heightIn(min = if (share) 64.dp else 76.dp).padding(6.dp).testTag(q.tag), horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.Center) {
+                    Icon(q.icon, null, tint = G150, modifier = Modifier.size(24.dp))
+                    Text(q.label, color = Color.White, fontSize = 13.sp, lineHeight = 16.sp, maxLines = 2, textAlign = TextAlign.Center, overflow = TextOverflow.Ellipsis)
+                }
+            }
+        }
+    }
+    @Composable fun slider(m: Modifier) {
+        Slider(target.toFloat(), { set(it.toInt()) }, valueRange = 1f..total.toFloat(),
+            colors = SliderDefaults.colors(thumbColor = G150, activeTrackColor = G150, inactiveTrackColor = Color(0xFF3A3A3A),
+                activeTickColor = Color.Transparent, inactiveTickColor = Color.Transparent),
+            modifier = m.testTag("goto_slider"))
+    }
+
     Dialog(onDismiss, DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
         Box(Modifier.fillMaxSize().background(Color(0x99000000))
             .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null, onClick = onDismiss).testTag("goto_sheet150")) {
-            Column(Modifier.align(Alignment.BottomCenter).fillMaxWidth().windowInsetsPadding(WindowInsets.statusBars)
+            // 1.6.6 (owner 25.12.2026): lying down it is a window in the middle, the document stays visible around it
+            if (flat) Column(Modifier.align(Alignment.Center).windowInsetsPadding(WindowInsets.statusBars).windowInsetsPadding(WindowInsets.navigationBars).windowInsetsPadding(WindowInsets.ime)
+                .padding(8.dp).widthIn(max = 660.dp).fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(Color(0xFF101012)).border(1.dp, Color(0xFF5A5038), RoundedCornerShape(24.dp))
+                .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) {}
+                .verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 8.dp).testTag("goto_flat152")) {
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    Text(stringResource(R.string.go_to_page), color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.Bold, maxLines = 1)
+                    Text(stringResource(R.string.d150_goto_now, current, total), color = Gr150, fontSize = 14.sp, maxLines = 1,
+                        overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f).padding(horizontal = 14.dp))
+                    Box(Modifier.size(44.dp).clip(RoundedCornerShape(22.dp)).clickable(role = Role.Button, onClick = onDismiss).testTag("goto_close152"),
+                        contentAlignment = Alignment.Center) { Icon(Icons.Outlined.Close, stringResource(R.string.close), tint = Color.White) }
+                }
+                Row(Modifier.fillMaxWidth().padding(top = 4.dp), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                    preview(120, 160)
+                    Column(Modifier.weight(1f)) {
+                        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            step(-10, Modifier.weight(1f)); step(-1, Modifier.weight(1f)); numberField(Modifier.weight(2.2f)); step(1, Modifier.weight(1f)); step(10, Modifier.weight(1f))
+                        }
+                        if (total > 1) slider(Modifier.fillMaxWidth().height(44.dp))
+                        quicks(Modifier.padding(top = 4.dp), true)
+                        Row(Modifier.align(Alignment.End).padding(top = 8.dp).width(180.dp).heightIn(min = 52.dp).clip(RoundedCornerShape(16.dp))
+                            .champagne(valid, Color(0xFF3A3A3E)).clickable(enabled = valid, role = Role.Button) { onGo(target) }.testTag("goto_go150"),
+                            horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
+                            Icon(Icons.AutoMirrored.Outlined.ArrowForward, null, tint = Champagne.Ink, modifier = Modifier.size(24.dp))
+                            Text(if (valid) stringResource(R.string.d150_goto_go, target) else stringResource(R.string.go_to_page), color = Champagne.Ink, fontSize = 16.sp,
+                                fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(start = 8.dp))
+                        }
+                    }
+                }
+            } else Column(Modifier.align(Alignment.BottomCenter).fillMaxWidth().windowInsetsPadding(WindowInsets.statusBars)
                 .clip(RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)).background(Color(0xFF101012))
                 .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) {}
                 .windowInsetsPadding(WindowInsets.navigationBars).windowInsetsPadding(WindowInsets.ime)
                 .verticalScroll(rememberScrollState()).padding(horizontal = 18.dp, vertical = 8.dp)) {
-                if (flat) {
-                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                        Text(stringResource(R.string.go_to_page), color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.Bold, maxLines = 1)
-                        Text(stringResource(R.string.d150_goto_now, current, total), color = Gr150, fontSize = 14.sp, maxLines = 1,
-                            overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f).padding(horizontal = 14.dp))
-                        Box(Modifier.size(44.dp).clip(RoundedCornerShape(22.dp)).clickable(role = Role.Button, onClick = onDismiss).testTag("goto_close152"),
-                            contentAlignment = Alignment.Center) { Icon(Icons.Outlined.Close, stringResource(R.string.close), tint = Color.White) }
-                    }
-                    Row(Modifier.fillMaxWidth().testTag("goto_flat152"), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                        numberField(Modifier.weight(1.3f)); preview(52, 60); step(-1, Modifier.width(60.dp)); step(1, Modifier.width(60.dp)); go(Modifier.weight(1f), 56)
-                    }
-                } else {
                     Box(Modifier.align(Alignment.CenterHorizontally).size(56.dp, 5.dp).clip(RoundedCornerShape(3.dp)).background(Color(0xFF5A5A5A)))
                     Spacer(Modifier.height(12.dp))
                     Text(stringResource(R.string.go_to_page), color = Color.White, fontSize = 24.sp, fontWeight = FontWeight.Bold)
@@ -187,42 +234,20 @@ internal fun GoToSheet150(
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         numberField(Modifier.weight(1f)); Spacer(Modifier.width(14.dp)); preview(86, 110)
                     }
-                }
                 Row(Modifier.fillMaxWidth().padding(top = 14.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    (if (flat) listOf(-10, 10) else listOf(-10, -1, 1, 10)).forEach { by -> step(by, Modifier.weight(1f)) }
+                    listOf(-10, -1, 1, 10).forEach { by -> step(by, Modifier.weight(1f)) }
                 }
                 if (total > 1) {
                     Box(Modifier.fillMaxWidth().padding(top = 12.dp)) {
-                        Slider(target.toFloat(), { set(it.toInt()) }, valueRange = 1f..total.toFloat(),
-                            colors = SliderDefaults.colors(thumbColor = G150, activeTrackColor = G150, inactiveTrackColor = Color(0xFF3A3A3A),
-                                activeTickColor = Color.Transparent, inactiveTickColor = Color.Transparent),
-                            modifier = Modifier.fillMaxWidth().height(48.dp).testTag("goto_slider"))
+                        slider(Modifier.fillMaxWidth().height(48.dp))
                     }
                     Row(Modifier.fillMaxWidth()) {
                         Text("1", color = Gr150, fontSize = 13.sp, modifier = Modifier.weight(1f))
                         Text("$total", color = Gr150, fontSize = 13.sp)
                     }
                 }
-                Row(Modifier.fillMaxWidth().padding(top = 12.dp).horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    @Composable fun quick(icon: ImageVector, label: String, tag: String, run: () -> Unit) {
-                        Column(Modifier.width(84.dp).clip(RoundedCornerShape(16.dp)).background(T150).border(1.dp, Champagne.Edge, RoundedCornerShape(16.dp))
-                            .clickable(role = Role.Button, onClick = run)
-                            .heightIn(min = 76.dp).padding(6.dp).testTag(tag), horizontalAlignment = Alignment.CenterHorizontally,
-                            verticalArrangement = Arrangement.Center) {
-                            Icon(icon, null, tint = G150, modifier = Modifier.size(26.dp))
-                            Text(label, color = Color.White, fontSize = 13.sp, maxLines = 2, textAlign = TextAlign.Center,
-                                overflow = TextOverflow.Ellipsis)
-                        }
-                    }
-                    // 1.5.2: back to the page that was being read before the last jump (stored per document)
-                    val last = lastRead?.let { GoTo150.lastRead(it, current, total) }
-                    if (last != null) quick(Icons.Outlined.History, stringResource(R.string.d152_last_read, last), "goto_last_read152") { onGo(last) }
-                    quick(Icons.Outlined.FirstPage, stringResource(R.string.g145_first), "goto_first") { onGo(1) }
-                    quick(Icons.Outlined.LastPage, stringResource(R.string.g145_last), "goto_last") { onGo(total) }
-                    if (onOverview != null) quick(Icons.Outlined.GridView, stringResource(R.string.page_thumbs), "goto_overview150", onOverview)
-                    if (onBookmarks != null) quick(Icons.Outlined.Bookmarks, stringResource(R.string.outline), "goto_bookmarks150", onBookmarks)
-                }
-                if (!flat) go(Modifier.fillMaxWidth().padding(top = 14.dp, bottom = 6.dp))
+                quicks(Modifier.padding(top = 12.dp), false)
+                go(Modifier.fillMaxWidth().padding(top = 14.dp, bottom = 6.dp))
             }
         }
     }

@@ -1561,12 +1561,18 @@ fun ScanScreen() {
     var saveSmaller by rememberSaveable { mutableStateOf(false) }
     var savePwOn by rememberSaveable { mutableStateOf(false) }
     var savePw by remember { mutableStateOf("") }
+    // 1.6.6: the screen stays after saving; [savedKey166] = exactly what was saved, [savedUri166] = the file
+    var savedKey166 by remember { mutableStateOf<String?>(null) }
+    var savedUri166 by remember { mutableStateOf<String?>(null) }
+    var saveTree166 by remember { mutableStateOf(Prefs.saveTree166) }
+    fun key166(): String = listOf(readyName, saveFormat, saveSmaller, savePwOn, savePw.hashCode(), saveTree166, pages.hashCode(), scanLayout().hashCode()).joinToString("|")
     /** [direct] = the file name when it goes straight into Documents/Signum (1.6.0); else [target] tells where */
     fun runSave(target: (Int) -> android.net.Uri?, count: Int, direct: String? = null) {
         val snapshot = saveOnly?.let { o -> pages.filterIndexed { i, _ -> i in o } }?.takeIf { it.isNotEmpty() } ?: pages
         val layout = scanLayout()
         val format = saveFormat
         val pw = savePw.takeIf { savePwOn && format == ScanSaveFormat.PDF }
+        val key = key166()
         App.launchBusy(App.str(R.string.saving), Diagnostics.Operation.SCAN_SAVE) {
             var first: android.net.Uri? = null
             withContext(Dispatchers.IO) {
@@ -1577,7 +1583,7 @@ fun ScanScreen() {
                         writeScanAs(snapshot, layout, format, temp, ctx.cacheDir, saveSmaller, pw, page = n)
                         // 1.4.9 idea 1 (owner: OCR only when he asks): "Text (OCR)" in the scan tools makes the PDF searchable
                         if (ocrOnSave149 && format == ScanSaveFormat.PDF) ocrScanPdf149(temp, pw)
-                        val uri = if (chosen != null) chosen.also { FileIO.writeToUri(ctx, temp, it) }
+                        val uri = if (chosen != null) chosen.also { try { FileIO.writeToUri(ctx, temp, it) } catch (e: Throwable) { runCatching { android.provider.DocumentsContract.deleteDocument(ctx.contentResolver, it) }; throw e } }
                             else io.github.karlagathon.signumpdf.io.SaveHere160.put(ctx, temp, numbered160(direct!!, n, count), format.mime)
                         if (first == null) first = uri
                     } finally { temp.delete() }
@@ -1599,8 +1605,9 @@ fun ScanScreen() {
             // first in Recents with a short "Saved · Open" bar. A cancelled folder picker or a failed write never gets
             // here (the user stays on this screen and nothing is lost).
             val done = first ?: return@launchBusy
-            // 1.6.0: then the screen "Saved" with the document, its exact place and Send · Done · Open
-            finished160(ctx, done, format, snapshot.size, filenameOf(done))
+            // 1.6.6: the screen stays; Save is gone until something is changed, leaving it goes Home
+            record166(ctx, done, format, filenameOf(done))
+            savedUri166 = done.toString(); savedKey166 = key
         }
     }
     val saveAny = rememberLauncherForActivityResult(io.github.karlagathon.signumpdf.ui.workspace.CreateAnyDocument()) { uri ->
@@ -1618,23 +1625,63 @@ fun ScanScreen() {
                 "$stem-${n + 1}.${format.ext}") }, saveOnly?.count { it in pages.indices }?.takeIf { it > 0 } ?: pages.size)
         }
     }
+    /** 1.6.6: Share from the save screen gives away the file as it would be saved */
+    fun share166(filename: String, count: Int) {
+        val snapshot = saveOnly?.let { o -> pages.filterIndexed { i, _ -> i in o } }?.takeIf { it.isNotEmpty() } ?: pages
+        val layout = scanLayout()
+        val format = saveFormat
+        val pw = savePw.takeIf { savePwOn && format == ScanSaveFormat.PDF }
+        App.launchBusy(App.str(R.string.saving), Diagnostics.Operation.SCAN_SHARE) {
+            val files = withContext(Dispatchers.IO) {
+                val root = File(ctx.cacheDir, "share/scans").apply { mkdirs() }
+                val cutoff = System.currentTimeMillis() - 3L * 24 * 60 * 60 * 1000
+                root.listFiles()?.filter { it.lastModified() < cutoff }?.forEach { it.deleteRecursively() }
+                val folder = java.nio.file.Files.createTempDirectory(root.toPath(), "share_").toFile()
+                try {
+                    List(if (format.image) count else 1) { n ->
+                        File(folder, numbered160(filename, n, if (format.image) count else 1)).also { out ->
+                            writeScanAs(snapshot, layout, format, out, ctx.cacheDir, saveSmaller, pw, page = n)
+                            if (ocrOnSave149 && format == ScanSaveFormat.PDF) ocrScanPdf149(out, pw)
+                        }
+                    }
+                } catch (failure: Throwable) { folder.deleteRecursively(); throw failure }
+            }
+            App.activity?.startActivity(FileIO.shareIntent(ctx, files, format.mime))
+        }
+    }
     if (documentReady && pages.isNotEmpty()) {
         Part160 {
         // beta.28: pages still being finished in the background are not saved half-done
         val idle = App.busy == null && !pendingSave && backgroundBusy == 0
         val filename = scanFileName(readyName, saveFormat)
         val going159 = saveOnly?.count { it in pages.indices }?.takeIf { it > 0 } ?: pages.size
-        fun backToReview() { if (idle) { documentReady = false; saveOnly = null } }
+        val saved = savedKey166 == key166()
+        fun backToReview() {
+            if (!idle) return
+            // saved as it stands: the scan is done, the file waits on Home
+            if (saved) { App.fresh160 = savedUri166; completeScan() } else { documentReady = false; saveOnly = null }
+        }
         // beta.26 (1.10): the expected file size, measured by really writing the first page this way
         var estimate by remember { mutableStateOf<Long?>(null) }
         LaunchedEffect(saveFormat, saveSmaller, pages.size) { estimate = null; pages.firstOrNull()?.let { estimate = estimate160(ctx, it, scanLayout(), saveFormat, saveSmaller, going159) } }
         SaveScreen160(Saving160(idle, going159, pages.getOrNull(saveOnly?.minOrNull() ?: 0), readyName, filename, { readyName = it }, saveFormat, { saveFormat = it }, saveSmaller, { saveSmaller = it }, estimate,
             savePwOn, { savePwOn = it }, savePw, { savePw = it }, idle && filename != null && (!savePwOn || saveFormat != ScanSaveFormat.PDF || savePw.isNotEmpty()), onSave = {
                 if (filename != null) {
-                    if (!Prefs.saveAsk160 && io.github.karlagathon.signumpdf.io.SaveHere160.possible(ctx)) runSave({ null }, if (saveFormat.image) going159 else 1, filename)
-                    else { pendingSave = true
-                        runCatching { if (saveFormat.image && going159 > 1) saveTree.launch(null) else saveAny.launch(filename to saveFormat.mime) }.onFailure { pendingSave = false; App.fail(it) } }
-                } }, onBack = { backToReview() }))
+                    val count = if (saveFormat.image) going159 else 1
+                    val tree = saveTree166
+                    when {
+                        tree.isNotEmpty() -> {
+                            val root = android.net.Uri.parse(tree)
+                            val mime = saveFormat.mime
+                            runSave({ n -> android.provider.DocumentsContract.createDocument(ctx.contentResolver,
+                                android.provider.DocumentsContract.buildDocumentUriUsingTree(root, android.provider.DocumentsContract.getTreeDocumentId(root)), mime, numbered160(filename, n, count)) }, count)
+                        }
+                        io.github.karlagathon.signumpdf.io.SaveHere160.possible(ctx) -> runSave({ null }, count, filename)
+                        // no folder of its own here: Android asks where
+                        else -> { pendingSave = true
+                            runCatching { if (count > 1) saveTree.launch(null) else saveAny.launch(filename to saveFormat.mime) }.onFailure { pendingSave = false; App.fail(it) } }
+                    }
+                } }, onBack = { backToReview() }, saved = saved, onShare = { if (filename != null) share166(filename, going159) }, tree = saveTree166, onTree = { saveTree166 = it; Prefs.saveTree166 = it }))
         if (doneDialog) SignumDialog(stringResource(R.string.scan_finish_without_saving), { doneDialog = false },
             stringResource(R.string.scan_discard_and_exit), { doneDialog = false; completeScan() },
             dismissLabel = stringResource(R.string.cancel)) {

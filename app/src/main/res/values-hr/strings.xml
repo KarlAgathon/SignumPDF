@@ -2778,4 +2778,8 @@
     <string name="h165_ink">Mijenja koliko je tinta tamna i jasna.</string>
     <string name="h165_swap">Stavlja drugu sliku na isto mjesto.</string>
     <string name="h165_note">Dodaje komentar na ovo mjesto.</string>
+    <string name="n166_name">Naziv</string>
+    <string name="n166_phone">Pohrana telefona</string>
+    <string name="n166_card">SD kartica</string>
+    <string name="n166_choose">Odaberi mapu</string>
 </resources>

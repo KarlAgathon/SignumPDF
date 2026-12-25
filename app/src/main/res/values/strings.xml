@@ -2776,4 +2776,8 @@
     <string name="h165_ink">Changes how dark and clear the ink is.</string>
     <string name="h165_swap">Puts another picture in the same place.</string>
     <string name="h165_note">Adds a comment at this place.</string>
+    <string name="n166_name">Name</string>
+    <string name="n166_phone">Phone storage</string>
+    <string name="n166_card">SD card</string>
+    <string name="n166_choose">Choose folder</string>
 </resources>

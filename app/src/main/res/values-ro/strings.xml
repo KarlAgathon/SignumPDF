@@ -2778,4 +2778,8 @@
     <string name="h165_ink">Schimbă cât de închisă și clară e cerneala.</string>
     <string name="h165_swap">Pune altă imagine în același loc.</string>
     <string name="h165_note">Adaugă un comentariu în acest loc.</string>
+    <string name="n166_name">Nume</string>
+    <string name="n166_phone">Memoria telefonului</string>
+    <string name="n166_card">Card SD</string>
+    <string name="n166_choose">Alege un dosar</string>
 </resources>
