@@ -160,8 +160,13 @@ class Update162Test {
     @Test fun b_edgeOfPages() {
         ui { Prefs.lensWords159 = false; Prefs.lensHow160 = 9 }; val id = open("Edges", book()); turn(true); ui { state(id).lens159 = true }; wait("lens159_page"); Thread.sleep(900); val v = view(); val x = v.width * .5f
         var found: Pair<Int, Float>? = null
-        for (k in 1..30) { found = rule.runOnUiThread { val st = state(id); st.pagePlacement.entries.filter { it.key > 0 }.map { (p, o) -> p to o.first.y + io.github.karlagathon.signumpdf.data.Sessions.get(id)!!.geoms[p].height * st.frame162(p)[1] * o.second }.firstOrNull { it.second > v.height * .12f && it.second < v.height * .42f } }
-            if (found != null) break; stroke(Offset(x, v.height * .5f), Offset(x, v.height * .3f), 60) }
+        // a quick finger glides on, so the beginning can be run past: then the finger goes back, always by a short way
+        for (k in 1..60) { val seen = rule.runOnUiThread { val st = state(id); st.pagePlacement.entries.filter { it.key > 0 }.map { (p, o) -> p to o.first.y + io.github.karlagathon.signumpdf.data.Sessions.get(id)!!.geoms[p].height * st.frame162(p)[1] * o.second } }
+            found = seen.firstOrNull { it.second > v.height * .12f && it.second < v.height * .42f }
+            if (found != null) break
+            val near = seen.minByOrNull { kotlin.math.abs(it.second - v.height * .27f) }
+            val way = if (near == null || near.second > v.height * .27f) -1f else 1f
+            stroke(Offset(x, v.height * .45f), Offset(x, v.height * (.45f + way * .12f)), 90) }
         assertTrue("a beginning of a page is seen", found != null); val (p, y) = found!!; val cut = rule.runOnUiThread { state(id).frame162(p) }; assertTrue("the margins are cut: ${cut.toList()}", cut[1] > .01f)
         stroke(Offset(x * .4f, y + 26f), Offset(x * .7f, y + 30f), 700); Thread.sleep(900); shot("805_edge_$name"); assertEquals("the page under the finger", p, rule.runOnUiThread { state(id).lensPage162 })
         turn(false); ui { App.closeWorkspace(id) }
