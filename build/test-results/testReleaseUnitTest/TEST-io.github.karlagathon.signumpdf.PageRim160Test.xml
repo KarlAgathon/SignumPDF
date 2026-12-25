@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.github.karlagathon.signumpdf.PageRim160Test" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-12-25T13:49:43" hostname="runnervmee2he" time="0.125">
+  <properties/>
+  <testcase name="aDarkPageIsLeftAlone" classname="io.github.karlagathon.signumpdf.PageRim160Test" time="0.005"/>
+  <testcase name="anEvenStripIsCutAlsoInDimLight" classname="io.github.karlagathon.signumpdf.PageRim160Test" time="0.024"/>
+  <testcase name="paperInTheShadowIsPaper" classname="io.github.karlagathon.signumpdf.PageRim160Test" time="0.058"/>
+  <testcase name="ofAWedgeOnlyTheCommonPartIsCut" classname="io.github.karlagathon.signumpdf.PageRim160Test" time="0.014"/>
+  <testcase name="theTableBesideThePageGoesAndThePrintStays" classname="io.github.karlagathon.signumpdf.PageRim160Test" time="0.022"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

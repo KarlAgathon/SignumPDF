@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.github.karlagathon.signumpdf.MovePicture160Test" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-12-25T13:49:42" hostname="runnervmee2he" time="0.196">
+  <properties/>
+  <testcase name="aPictureThatWasCutOnPurposeStaysCut" classname="io.github.karlagathon.signumpdf.MovePicture160Test" time="0.031"/>
+  <testcase name="theOtherWayToMoveItToo" classname="io.github.karlagathon.signumpdf.MovePicture160Test" time="0.028"/>
+  <testcase name="theFrameGoesAlong" classname="io.github.karlagathon.signumpdf.MovePicture160Test" time="0.027"/>
+  <testcase name="withoutAFrameNothingChanges" classname="io.github.karlagathon.signumpdf.MovePicture160Test" time="0.021"/>
+  <testcase name="whatElseIsInTheFrameStaysWhereItWas" classname="io.github.karlagathon.signumpdf.MovePicture160Test" time="0.03"/>
+  <testcase name="aPageLyingDownToo" classname="io.github.karlagathon.signumpdf.MovePicture160Test" time="0.026"/>
+  <testcase name="aFrameForTheWholePageToo" classname="io.github.karlagathon.signumpdf.MovePicture160Test" time="0.031"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
