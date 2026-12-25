@@ -125,7 +125,7 @@ class Update160Test {
         p.color = 0xFF16202A.toInt(); p.textSize = 84f; c.drawText(if (front) "MUSTERKARTE" else "RUECKSEITE", 560f, 190f, p); p.textSize = 52f; listOf("Name  Mustermann", "Vorname  Erika", "Nummer  0000 0000 00", "Nur ein Muster").forEachIndexed { k, s -> c.drawText(s, 560f, 340f + k * 120f, p) }; return b }
     private fun cardFile(front: Boolean) = ScanSession.newFile(ctx, "card").also { f -> f.outputStream().use { card(front).compress(Bitmap.CompressFormat.JPEG, 95, it) } }
     /** one finger on the entry of a row, rolled into sight first */
-    private fun tool(key: String, tag: String = "scan149_tool_$key") { wait("scan149_tools"); runCatching { val rows = rule.onAllNodesWithTag("scan149_tools", useUnmergedTree = true); rows[rows.fetchSemanticsNodes().size - 1].performScrollToKey(key) }; rule.waitForIdle(); tap(tag); Thread.sleep(500) }
+    private fun tool(key: String, tag: String = "scan149_tool_$key") { wait("scan149_tools"); runCatching { val rows = rule.onAllNodesWithTag("scan149_tools", useUnmergedTree = true); rows[rows.fetchSemanticsNodes().size - 1].performScrollToKey(key) }; runCatching { rule.onNodeWithTag(tag, useUnmergedTree = true).performScrollTo() }; rule.waitForIdle(); tap(tag); Thread.sleep(500) }
     /** all names of the row stand in one line */
     private fun oneLine() { val r = all("scan149_tools").last().boundsInWindow; assertTrue("one row: $r", r.height < 190 * ctx.resources.displayMetrics.density) }
 
@@ -154,7 +154,7 @@ class Update160Test {
 
     @Test fun c_crop() {
         scan(listOf(1), null)
-        for (land in ways()) { turn(land); tool("crop"); wait("scan_crop"); wait("corner_0"); Thread.sleep(1500); shot("620_crop_${e(land)}"); oneLine(); for (t in listOf("crop_cancel", "crop_apply", "crop_find")) whole(t); val a = box("corner_0"); val d = box("corner_2")
+        for (land in ways()) { turn(land); tool("crop"); wait("scan_crop"); wait("corner_0"); Thread.sleep(1500); shot("620_crop_${e(land)}"); oneLine(); for (t in listOf("crop_cancel", "crop_apply", "crop_find")) whole(t); for (t in listOf("crop_cancel", "crop_apply", "crop_find")) assertTrue("the name under $t has room: ${box(t)}", box(t).height >= 72 * ctx.resources.displayMetrics.density); val a = box("corner_0"); val d = box("corner_2")
             tool("straighten", "crop_straighten"); wait("crop_tilt"); shot("621_straighten_${e(land)}"); assertEquals("the picture stays where it is", a.center.x, box("corner_0").center.x, 2f); assertEquals(d.center.y, box("corner_2").center.y, 2f)
             tool("square", "crop_square"); Thread.sleep(500); shot("622_square_${e(land)}"); tool("whole", "crop_whole"); tap("crop_cancel"); gone("scan_crop") }
         turn(false)

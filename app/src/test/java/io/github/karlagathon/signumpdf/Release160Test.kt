@@ -66,6 +66,20 @@ class Release160Test {
         }
     }
 
+    @Test fun editInTheMagnifierTakesAllThatIsMarked() {
+        val m = io.github.karlagathon.signumpdf.ui.v159.LensMath159
+        val chars = ArrayList<io.github.karlagathon.signumpdf.pdf.CharBox>()
+        fun line(t: String, run: Int) { var sp = false; t.forEachIndexed { i, ch -> if (ch == ' ') sp = true else {
+            chars += io.github.karlagathon.signumpdf.pdf.CharBox(ch.toString(), io.github.karlagathon.signumpdf.pdf.RectF2(i * 5f, run * 14f, i * 5f + 5f, run * 14f + 10f), run, sp); sp = false } } }
+        line("To scan a paper,", 0); line("open the app.", 1)
+        val sc = io.github.karlagathon.signumpdf.pdf.PageScan(emptyList(), emptyList(), emptyList(), true, chars)
+        val said = m.sentence(sc, 0).first
+        org.junit.Assert.assertEquals("To scan a paper, open the app.", said)
+        // two words, then the whole sentence over both lines
+        org.junit.Assert.assertEquals(2..6, m.letters(sc, 0, said.indexOf("scan")..said.indexOf("scan") + 5))
+        org.junit.Assert.assertEquals(0 until chars.size, m.letters(sc, 0, said.indices))
+    }
+
     @Test fun version() {
         val g = listOf(java.io.File("build.gradle.kts"), java.io.File("app/build.gradle.kts")).first { it.exists() && it.readText().contains("versionCode") }.readText()
         assertTrue(g.contains("versionCode = 160")); assertTrue(g.contains("versionName = \"1.7.3\""))

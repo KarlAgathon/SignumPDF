@@ -93,7 +93,7 @@ internal object LensMath159 {
     }
 
     /** the sentence around character [i]: text, and where the touched word stands in it */
-    fun sentence(sc: PageScan, i: Int, most: Int = 420, chosen: IntRange? = null): Triple<String, Int, Int> {
+    fun sentence(sc: PageScan, i: Int, most: Int = 420, chosen: IntRange? = null, places: MutableList<Pair<Int, Int>>? = null): Triple<String, Int, Int> {
         val c = sc.chars
         fun height(k: Int) = (c[k].box.bottom - c[k].box.top).coerceAtLeast(1f)
         // a new paragraph, a heading or another column is another sentence
@@ -118,10 +118,18 @@ internal object LensMath159 {
                 } else if (c[k].spaceBefore) sb.append(' ')
             }
             if (k == wa) from = sb.length
+            places?.add(k to sb.length)
             sb.append(c[k].text)
             if (k == wb) to = sb.length
         }
         return Triple(sb.toString(), from.coerceAtMost(sb.length), to.coerceIn(from.coerceAtMost(sb.length), sb.length))
+    }
+
+    /** 1.7.3: the letters of the page behind the part [marked] of the sentence around [i]; null = none */
+    fun letters(sc: PageScan, i: Int, marked: IntRange, chosen: IntRange? = null): IntRange? {
+        val places = ArrayList<Pair<Int, Int>>(); sentence(sc, i, chosen = chosen, places = places)
+        val inside = places.filter { it.second in marked }
+        return if (inside.isEmpty()) null else inside.first().first..inside.last().first
     }
 }
 
@@ -298,7 +306,10 @@ internal fun BoxScope.Lens159(st: WsState, list: LazyListState, across: androidx
                 }
                 // added text is not part of the page's letters: it is edited with Edit of the document itself
                 if (typed == null && scan != null && here != null) Act168(Icons153.Pen, androidx.compose.ui.res.stringResource(R.string.document_edit), false, "lens168_edit", Modifier.weight(1f)) {
-                    val (wa, wb) = wordAt(scan, here); onEdit(page, wa, wb) }
+                    // 1.7.3 (owner's video 25.12.2026: a marked sentence, only one word edited): everything marked is edited
+                    val marked = cut ?: (said.second until said.third)
+                    val all = LensMath159.letters(scan, here, marked, picked?.let { it.a..it.b })
+                    if (all != null) onEdit(page, all.first, all.last) else wordAt(scan, here).let { (wa, wb) -> onEdit(page, wa, wb) } }
             }
         } else {
             val lh = if (fit.low) KIT162 else if (fit.tablet) 200.dp else 150.dp

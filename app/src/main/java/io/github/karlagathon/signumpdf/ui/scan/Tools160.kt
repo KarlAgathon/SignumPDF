@@ -163,7 +163,8 @@ internal fun ToolArea160(rowKey: String, items: List<Row160>, back: (() -> Unit)
             Column {
                 if (grid) Grid165(items.size, columns, 80, Modifier.testTag("scan149_tools")) { i, m -> Box(m, contentAlignment = Alignment.Center) { Entry160(items[i], (whole / columns).dp) } }
                 else if (open && split.second.isNotEmpty()) Grid165(split.second.size, columns, 80, Modifier.testTag("scan165_more")) { i, m -> Box(m, contentAlignment = Alignment.Center) { Entry160(split.second[i], (whole / columns).dp) } }
-                Row(Modifier.fillMaxWidth().heightIn(min = 56.dp + line), verticalAlignment = Alignment.CenterVertically) {
+                // 1.7.3 (owner's lying phone: Cancel, Done and Edges had their names cut off): no empty row under a grid with nothing beside it
+                if (!grid || back != null || end != null) Row(Modifier.fillMaxWidth().heightIn(min = 56.dp + line), verticalAlignment = Alignment.CenterVertically) {
                     if (back != null) {
                         Entry160(Row160("back", Icons.AutoMirrored.Outlined.ArrowBack, name, tag = "scan149_panel_back", run = back), maxOf(word(name), 54f).dp)
                         Line160()
