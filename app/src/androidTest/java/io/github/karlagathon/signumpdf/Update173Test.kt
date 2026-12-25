@@ -1,0 +1,83 @@
+package io.github.karlagathon.signumpdf
+
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.graphics.Color
+import android.graphics.Paint
+import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onAllNodesWithTag
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.platform.app.InstrumentationRegistry
+import io.github.karlagathon.signumpdf.data.Prefs
+import io.github.karlagathon.signumpdf.scan.ScanFilter
+import io.github.karlagathon.signumpdf.scan.SignumD
+import io.github.karlagathon.signumpdf.ui.scan.SignumDAsk
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import java.io.File
+
+/** 1.7.3 test: Signum D really runs in its own process, and when that process dies the app lives and switches the filter off. */
+@RunWith(AndroidJUnit4::class)
+class Update173Test {
+    @get:Rule val rule = createAndroidComposeRule<MainActivity>()
+    private val instr get() = InstrumentationRegistry.getInstrumentation()
+    private fun has(tag: String) = rule.onAllNodesWithTag(tag, useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty()
+
+    /** a grey sheet with a shadow on one side and black bars for text */
+    private fun page(): Bitmap {
+        val b = Bitmap.createBitmap(900, 1200, Bitmap.Config.ARGB_8888); val c = Canvas(b); val p = Paint()
+        for (x in 0 until 900) { val v = 130 + x * 70 / 900; p.color = Color.rgb(v, v, v - 8); c.drawRect(x.toFloat(), 0f, x + 1f, 1200f, p) }
+        p.color = Color.rgb(30, 30, 30)
+        for (line in 0 until 14) c.drawRect(120f, 150f + line * 60, 700f, 172f + line * 60, p)
+        return b
+    }
+
+    private fun giveModel() {
+        val f = File(instr.targetContext.cacheDir, "signumd-test.onnx")
+        instr.context.assets.open("models/signumd.onnx").use { input -> f.outputStream().use { input.copyTo(it) } }
+        SignumD.testModel = f.path
+    }
+
+    @Test fun a_model_cleans_the_page() {
+        giveModel()
+        SignumD.enable(ScanFilter.WHITEBOARD)
+        val source = page()
+        val out = SignumD.run(source)
+        assertNotNull("model process gave no picture", out)
+        assertEquals(source.width, out!!.width); assertEquals(source.height, out.height)
+        assertTrue("paper did not get lighter", Color.red(out.getPixel(60, 80)) > Color.red(source.getPixel(60, 80)) + 40)
+        assertTrue("text got lost", Color.red(out.getPixel(400, 160)) < 110)
+        android.util.Log.i("SIGNUMD", SignumD.report())
+    }
+
+    @Test fun b_dead_model_process_switches_the_filter_off() {
+        giveModel()
+        Prefs.setScanStartFilter("DOCUMENT", ScanFilter.SIGNUM_D.name)
+        SignumD.enable(ScanFilter.WHITEBOARD)
+        SignumD.dieNextRun = true
+        assertNull(SignumD.run(page()))
+        assertTrue(SignumD.blocked)
+        assertEquals("WHITEBOARD", Prefs.scanStartFilter("DOCUMENT"))
+        rule.waitUntil(20_000) { has("signumd_off") }
+        instr.runOnMainSync { SignumD.seen() }; rule.waitForIdle()
+        assertFalse(has("signumd_off"))
+        // switched on again by the user it works again
+        SignumD.enable(ScanFilter.WHITEBOARD)
+        assertNotNull(SignumD.run(page()))
+    }
+
+    @Test fun c_warning_before_it_is_chosen() {
+        var chosen = false
+        instr.runOnMainSync { SignumDAsk.ask(ScanFilter.WHITEBOARD) { chosen = true } }
+        rule.waitUntil(20_000) { has("signumd_warning") }
+        instr.runOnMainSync { SignumDAsk.close() }; rule.waitForIdle()
+        assertFalse(chosen)
+        assertFalse(has("signumd_warning"))
+    }
+}

@@ -273,17 +273,18 @@ internal fun ScanTools160(d: Do160) {
 
 /** this very page in every look, small; the chosen one has a gold edge */
 @Composable
-private fun filters160(d: Do160): List<Row160> = ScanFilter.documentOrder.map { f ->
+private fun filters160(d: Do160): List<Row160> = ScanFilter.documentOrder.filter { it != ScanFilter.SIGNUM_D || !d.page.kind.idDocument }.map { f ->
     val page = d.page
     val on = page.filter == f || (f == ScanFilter.DOCUMENT_BW && page.filter == ScanFilter.DOCUMENT_BW_EXPLICIT)
     Row160("filter_" + f.name, null, stringResource(scanFilterLabels.getValue(f)), on, tag = "scan149_filter_${f.name.lowercase()}", draw = {
         var img by remember(page.file, page.crop.contentHashCode(), page.rotation, f) { mutableStateOf<android.graphics.Bitmap?>(null) }
         LaunchedEffect(page.file, page.crop.contentHashCode(), page.rotation, f) {
-            img = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { smallPicture163(page.copy(filter = f, brightness = 0, contrast = 0, strength = 100, sign = null), 220) }
+            if (f != ScanFilter.SIGNUM_D) img = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { smallPicture163(page.copy(filter = f, brightness = 0, contrast = 0, strength = 100, sign = null), 220) }
         }
         Box(Modifier.size(48.dp, 40.dp).clip(RoundedCornerShape(9.dp)).background(Color.White).border(if (on) 2.5.dp else 1.dp, if (on) Gold160 else Color(0x55FFFFFF), RoundedCornerShape(9.dp))) {
-            img?.let { Image(it.asImageBitmap(), null, Modifier.fillMaxSize().padding(if (on) 2.5.dp else 0.dp), contentScale = ContentScale.Crop, alignment = Alignment.TopCenter) } }
-    }) { d.acts.filter(d.targets(), f) }
+            img?.let { Image(it.asImageBitmap(), null, Modifier.fillMaxSize().padding(if (on) 2.5.dp else 0.dp), contentScale = ContentScale.Crop, alignment = Alignment.TopCenter) }
+            if (f == ScanFilter.SIGNUM_D) SignumDBadge(22.dp, Modifier.align(Alignment.Center)) }
+    }) { if (f == ScanFilter.SIGNUM_D && !on) { val set = d.targets(); SignumDAsk.ask(page.filter) { d.acts.filter(set, f) } } else d.acts.filter(d.targets(), f) }
 }
 
 /** brightness, contrast and strength: chosen in the row, changed with − and + above it */

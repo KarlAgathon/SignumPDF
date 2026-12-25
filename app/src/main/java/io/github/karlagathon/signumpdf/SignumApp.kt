@@ -10,10 +10,14 @@ class SignumApp : Application() {
 
     override fun onCreate() {
         super.onCreate()
+        // 1.7.3: the model process of Signum D starts nothing of the app (no settings, no trash, no cache cleaning)
+        val process = if (android.os.Build.VERSION.SDK_INT >= 28) getProcessName() else runCatching { File("/proc/self/cmdline").readText().trimEnd('\u0000') }.getOrDefault("")
+        if (process.endsWith(":signumd")) return
         PDFBoxResourceLoader.init(applicationContext)
         Prefs.init(this)
         io.github.karlagathon.signumpdf.diagnostics.Diagnostics.init(this)
         io.github.karlagathon.signumpdf.diagnostics.Diag2.init(this)
+        io.github.karlagathon.signumpdf.scan.SignumD.init(this)
         // 1.2.10: a crash leaves its type and code position for the next diagnostics report
         io.github.karlagathon.signumpdf.diagnostics.CrashRecorder.init(this)
         io.github.karlagathon.signumpdf.ui.lock.AppLock.init(this)

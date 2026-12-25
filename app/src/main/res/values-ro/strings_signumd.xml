@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="signumd_title">Filtru experimental</string>
+    <string name="signumd_warning">Are nevoie de mai multă memorie. Pe dispozitivele mai slabe aplicația se poate închide. Folosește-l cu grijă.</string>
+    <string name="signumd_enable">Activează</string>
+    <string name="signumd_off_title">Filtrul este dezactivat</string>
+    <string name="signumd_off_text">Data trecută Signum D s-a oprit. S-a revenit la filtrul anterior: %1$s. Imaginea este salvată.</string>
+</resources>

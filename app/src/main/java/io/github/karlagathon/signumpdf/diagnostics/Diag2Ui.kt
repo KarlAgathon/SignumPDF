@@ -102,6 +102,7 @@ object Diag2Export {
             put("export_utc", java.time.Instant.now().toString()); put("level", Diag2.level.name); put("period", p.name)
             put("session", Diag2.sessionId); put("units", JSONObject().put("time", "ms").put("size", "bytes").put("memory", "MB"))
             put("device", Diag2.device())
+            put("signum_d", io.github.karlagathon.signumpdf.scan.SignumD.report())
             put("models", JSONArray(Models.all().map { it.json(withChecksum = true) }))
             put("operation_stats", JSONObject(opStats as Map<*, *>)); put("model_stats", JSONObject(execStats as Map<*, *>))
             put("decisions", JSONArray(events.filter { it.optString("kind") == "decision" }.takeLast(300)))
@@ -133,6 +134,7 @@ object Diag2Export {
         val j = json(p, null)
         appendLine("SIGNUM PDF — ADVANCED DIAGNOSTICS ${Diag2.SCHEMA}")
         appendLine("app ${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE}) · level ${Diag2.level} · period ${p.name}")
+        appendLine(j.optString("signum_d"))
         appendLine("events ${j.optInt("event_count")} · dropped ${Diag2.dropped.get()} · nothing is sent automatically")
         appendLine(); appendLine("[MODELS]")
         Models.all().forEach { m ->

@@ -89,6 +89,7 @@ class MainActivity : FragmentActivity() {
                 if (App.locked) io.github.karlagathon.signumpdf.ui.lock.LockScreen(confirm = false, onUnlocked = { App.locked = false }, onCancel = {})
                 else if (Prefs.languageSetupNeeded && !underTest()) LanguageSetup()
                 else AppRoot()
+                if (!App.locked) io.github.karlagathon.signumpdf.ui.scan.SignumDDialogs()
                 App.reauth?.let { action ->
                     androidx.compose.ui.window.Dialog({ App.reauth = null }, androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
                         io.github.karlagathon.signumpdf.ui.lock.LockScreen(confirm = true, onUnlocked = { App.reauth = null; action() }, onCancel = { App.reauth = null })

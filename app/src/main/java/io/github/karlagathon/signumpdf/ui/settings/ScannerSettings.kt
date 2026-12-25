@@ -199,6 +199,7 @@ private fun InfoBox(text: String) {
 internal fun FilterSwatch(f: ScanFilter, size: androidx.compose.ui.unit.Dp, small: Boolean = false) {
     val paper = when (f) { ScanFilter.ORIGINAL, ScanFilter.PHOTO -> Color(0xFFE6DFD0); ScanFilter.GRAY, ScanFilter.RECEIPT -> Color(0xFFEDEDED)
         ScanFilter.WHITEBOARD -> Color(0xFFF4F6F2); ScanFilter.DOCUMENT_COLOR, ScanFilter.SCAN -> Color(0xFFFFFDF6); else -> Color.White }
+    if (f == ScanFilter.SIGNUM_D) { io.github.karlagathon.signumpdf.ui.scan.SignumDBadge(size); return }
     val ink: List<Color> = when (f) {
         ScanFilter.DOCUMENT_COLOR, ScanFilter.SCAN, ScanFilter.HIGH_CONTRAST -> listOf(Color(0xFF2350D8), Color(0xFF2350D8), Color(0xFFD83A3A), Color(0xFF2350D8))
         ScanFilter.WHITEBOARD -> listOf(Color(0xFF1FAE5B), Color(0xFFD83A3A), Color(0xFF1FAE5B), Color(0xFF2350D8))

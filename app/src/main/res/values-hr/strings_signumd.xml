@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="signumd_title">Eksperimentalni filtar</string>
+    <string name="signumd_warning">Zahtijeva više memorije. Na slabijim uređajima aplikacija se može srušiti. Koristi oprezno.</string>
+    <string name="signumd_enable">Uključi</string>
+    <string name="signumd_off_title">Filtar je isključen</string>
+    <string name="signumd_off_text">Signum D prošli je put prestao raditi. Vraćen je tvoj prijašnji filtar: %1$s. Slika je spremljena.</string>
+</resources>

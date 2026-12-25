@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="signumd_title">Экспериментальный фильтр</string>
+    <string name="signumd_warning">Ему нужно больше памяти. На слабых устройствах приложение может закрыться. Используйте с осторожностью.</string>
+    <string name="signumd_enable">Включить</string>
+    <string name="signumd_off_title">Фильтр выключен</string>
+    <string name="signumd_off_text">В прошлый раз Signum D перестал работать. Возвращён прежний фильтр: %1$s. Снимок сохранён.</string>
+</resources>

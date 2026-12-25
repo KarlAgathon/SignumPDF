@@ -44,6 +44,13 @@
         android:theme="@style/Theme.Signum"
         tools:targetApi="35">
 
+        <!-- 1.7.3: Signum D model in its own process, so a crash there never takes the app down -->
+        <provider
+            android:name=".scan.SignumDProvider"
+            android:authorities="${applicationId}.signumd"
+            android:exported="false"
+            android:process=":signumd" />
+
         <activity
             android:name=".MainActivity"
             android:exported="true"

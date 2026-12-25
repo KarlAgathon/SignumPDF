@@ -765,10 +765,24 @@ private fun renderIdSheet(page: ScanPage, maxSide: Int): ScanRender? {
 }
 
 @Synchronized private fun renderScanPageBase(page: ScanPage, maxSide: Int = Int.MAX_VALUE): ScanRender? {
+    // Signum D never touches identity documents; switched off after a failure it gives way to the filter from before
+    if (page.filter == ScanFilter.SIGNUM_D && (page.kind.idDocument || io.github.karlagathon.signumpdf.scan.SignumD.blocked))
+        return renderScanPageBase(page.copy(filter = if (page.kind.idDocument) ScanFilter.AUTO else io.github.karlagathon.signumpdf.scan.SignumD.previous()), maxSide)
     fun filter(file: File, crop: FloatArray): ScanRender? {
         val internal = page.recipe == 1
         if (internal) check(OpenCvScanner.initialize())
         var source = straight(file, crop, page.rotation, maxSide, internal) ?: return null
+        if (page.filter == ScanFilter.SIGNUM_D) {
+            check(OpenCvScanner.initialize())
+            if (!crop.contentEquals(Perspective.FULL)) {
+                val trimmed = OpenCvScanner.cleanExterior(source, card = false)
+                if (trimmed !== source) { source.recycle(); source = trimmed }
+            }
+            val cleaned = io.github.karlagathon.signumpdf.scan.SignumD.run(source)
+            source.recycle()
+            return if (cleaned != null) ScanRender(cleaned, false, false)
+                else renderScanPageBase(page.copy(filter = io.github.karlagathon.signumpdf.scan.SignumD.previous()), maxSide)
+        }
         // 1.2.6 S04: open book pages — straighten the bend, clean a finger from the margin (original untouched)
         if (page.kind == ScanKind.BOOK && page.filter != ScanFilter.ORIGINAL) {
             val w0 = source.width; val h0 = source.height
@@ -913,6 +927,15 @@ fun ScanScreen() {
         pages = next
         index = at
         ScanSession.prune(ctx, (next + history149.flatMap { it.first }).flatMap { listOfNotNull(it.file.absolutePath, it.back?.absolutePath) })
+    }
+    // Signum D switched itself off: its pages get the filter from before
+    val signumDOff = io.github.karlagathon.signumpdf.scan.SignumD.notice
+    LaunchedEffect(signumDOff) {
+        if (!signumDOff) return@LaunchedEffect
+        val back = io.github.karlagathon.signumpdf.scan.SignumD.previous()
+        if (filterDraft == ScanFilter.SIGNUM_D) filterDraft = back
+        val next = pages.map { if (it.filter == ScanFilter.SIGNUM_D) it.copy(filter = back) else it }
+        if (next != pages) commit(next, selected)
     }
 
     /** 1.4.9 idea 6: a change the user made — kept for Undo (up to 20 steps) */
@@ -2090,7 +2113,7 @@ fun ScanScreen() {
         LaunchedEffect(editable) {
             try {
                 thumbnails = withContext(Dispatchers.Default) {
-                    ScanFilter.documentOrder.associateWith { filter ->
+                    ScanFilter.documentOrder.filter { it != ScanFilter.SIGNUM_D }.associateWith { filter ->
                         val choice = if (filter.isDocumentBw) ScanFilter.DOCUMENT_BW_EXPLICIT else filter
                         renderScanPage(editable.copy(filter = choice), 256, composeCard = false)?.bitmap ?: throw java.io.IOException()
                     }
@@ -2174,7 +2197,8 @@ fun ScanScreen() {
                     val shape = RoundedCornerShape(10.dp)
                     Column(modifier.clip(shape).border(if (tileSelected(f)) 2.dp else 1.dp, if (tileSelected(f)) colors.accent else colors.separator, shape)
                         .clickable(role = androidx.compose.ui.semantics.Role.Button) {
-                            filterDraft = f
+                            if (f == ScanFilter.SIGNUM_D && draft != f) SignumDAsk.ask(editable.filter) { filterDraft = f }
+                            else filterDraft = f
                             if (f == ScanFilter.ORIGINAL) { brightness = 0; contrast = 0; strength = 100 }
                         }
                         .semantics { this.selected = tileSelected(f) }
@@ -2182,6 +2206,7 @@ fun ScanScreen() {
                         Box(Modifier.fillMaxWidth().height(if (f in ScanFilter.main) 120.dp else 72.dp).background(Color.White), contentAlignment = Alignment.Center) {
                             val t = thumbnails[f]
                             if (t != null) Image(t.asImageBitmap(), null, Modifier.fillMaxSize(), contentScale = ContentScale.Fit)
+                            else if (f == ScanFilter.SIGNUM_D) SignumDBadge(30.dp)
                         }
                         Text(stringResource(scanFilterLabels.getValue(f)), color = if (tileSelected(f)) colors.accent else colors.text,
                             style = MaterialTheme.typography.labelLarge, maxLines = 1, modifier = Modifier.padding(top = 4.dp))
@@ -2195,7 +2220,7 @@ fun ScanScreen() {
                     Text(stringResource(R.string.scan_filters_other), color = colors.accent, modifier = Modifier.weight(1f))
                     Icon(if (showOthers) Icons.Outlined.ExpandLess else Icons.Outlined.ExpandMore, null, tint = colors.accent)
                 }
-                if (showOthers) ScanFilter.others.chunked(3).forEach { row ->
+                if (showOthers) ScanFilter.others.filter { it != ScanFilter.SIGNUM_D || (!isCard && !editable.kind.idDocument) }.chunked(3).forEach { row ->
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         row.forEach { LookTile(it, Modifier.weight(1f)) }
                         repeat(3 - row.size) { Spacer(Modifier.weight(1f)) }
@@ -2551,6 +2576,7 @@ internal val scanFilterLabels = mapOf(
     ScanFilter.WHITEBOARD to R.string.scan_look_whiteboard,
     ScanFilter.PHOTO to R.string.scan_look_photo,
     ScanFilter.SMART_BW to R.string.p145_smart_bw,
+    ScanFilter.SIGNUM_D to R.string.scan_look_signum_d,
 )
 
 

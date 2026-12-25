@@ -197,7 +197,7 @@ jobs:
           # 1.7.1: 1.7.0 was built without the scanner models because the patterns above stopped at 1.6. Every tag and
           # beta build now has to carry them, whatever its number is.
           if [[ "$GITHUB_REF" == refs/tags/v* || "$GITHUB_REF" == refs/heads/beta-* ]]; then
-            for MODEL in fairscan-v1.2.0.tflite yolo_doc_v1.onnx doccornernet_lean.onnx docaligner_fastvit_sa24.onnx docaligner_fastvit_t8.onnx; do
+            for MODEL in fairscan-v1.2.0.tflite yolo_doc_v1.onnx doccornernet_lean.onnx docaligner_fastvit_sa24.onnx docaligner_fastvit_t8.onnx signumd.onnx; do
               unzip -l "$APK" "assets/models/$MODEL" > /dev/null || { echo "::error::scanner model missing: $MODEL"; exit 1; }
             done
           fi

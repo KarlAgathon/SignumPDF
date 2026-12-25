@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="signumd_title">Experimental filter</string>
+    <string name="signumd_warning">It needs more memory. On weaker devices the app may crash. Use it with care.</string>
+    <string name="signumd_enable">Turn on</string>
+    <string name="signumd_off_title">Filter is off</string>
+    <string name="signumd_off_text">Signum D stopped working last time. Your previous filter is back: %1$s. The picture is saved.</string>
+    <string name="scan_look_signum_d" translatable="false">Signum D</string>
+</resources>

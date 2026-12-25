@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="signumd_title">Експериментален филтър</string>
+    <string name="signumd_warning">Нужна му е повече памет. На по-слаби устройства приложението може да се срине. Използвайте внимателно.</string>
+    <string name="signumd_enable">Включи</string>
+    <string name="signumd_off_title">Филтърът е изключен</string>
+    <string name="signumd_off_text">Signum D спря да работи предишния път. Върнат е предишният ви филтър: %1$s. Снимката е запазена.</string>
+</resources>

@@ -44,3 +44,7 @@ stage doccornernet_lean.onnx \
 stage docaligner_fastvit_sa24.onnx \
   7f9f5a8935b2eb22b3ee0245d34996063f54562df390d34714af2d76928695bc \
   https://github.com/DocsaidLab/DocAligner/releases/download/1.1.1/fastvit_sa24_h_e_bifpn_256_fp32.onnx
+# 1.7.3 test: Signum D = DocRes (MIT, licence beside the file) made small by this project — required.
+stage signumd.onnx \
+  1b24859a7129d3a2ced99f3ca7aaad1d02c6d096a10fc88a3537f94b11cdb1f0 \
+  https://raw.githubusercontent.com/KarlAgathon/SignumPDF/c64d035bac09e9dc3196b9069cef3dbcd0ef5e1a/signumd.onnx

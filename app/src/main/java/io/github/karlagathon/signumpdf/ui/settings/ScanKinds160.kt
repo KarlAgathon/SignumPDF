@@ -249,13 +249,16 @@ internal fun AfterPick160(key: String) {
 @Composable
 private fun Looks160(kind: ScanKind) {
     val c = LocalSignum.current; val tag = kind.name.lowercase()
-    var now by remember(kind) { mutableStateOf(filterOf(kind)) }
-    val all = remember { listOf(ScanFilter.AUTO) + ScanFilter.documentOrder.filter { it != ScanFilter.AUTO } }
+    var now by remember(kind, io.github.karlagathon.signumpdf.scan.SignumD.notice) { mutableStateOf(filterOf(kind)) }
+    val all = remember(kind) { listOf(ScanFilter.AUTO) + ScanFilter.documentOrder.filter { it != ScanFilter.AUTO && (it != ScanFilter.SIGNUM_D || !kind.idDocument) } }
     // the chosen one is in view from the start, with the one before it
     val step = with(androidx.compose.ui.platform.LocalDensity.current) { 86.dp.toPx() }; val scroll = rememberScrollState(((all.indexOf(now) - 1.4f) * step).toInt().coerceAtLeast(0))
     Row(Modifier.fillMaxWidth().horizontalScroll(scroll).testTag("start_filter_$tag"), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
         all.forEach { f -> val on = f == now
-            Column(Modifier.width(80.dp).clip(RoundedCornerShape(16.dp)).clickable(role = Role.RadioButton) { now = f; Prefs.setScanStartFilter(kind.name, f.name) }.semantics { selected = on }.padding(vertical = 4.dp).testTag("start_filter_${tag}_${f.name.lowercase()}"), horizontalAlignment = Alignment.CenterHorizontally) {
+            Column(Modifier.width(80.dp).clip(RoundedCornerShape(16.dp)).clickable(role = Role.RadioButton) {
+                fun choose() { now = f; Prefs.setScanStartFilter(kind.name, f.name) }
+                if (f == ScanFilter.SIGNUM_D && !on) io.github.karlagathon.signumpdf.ui.scan.SignumDAsk.ask(now) { choose() } else choose()
+            }.semantics { selected = on }.padding(vertical = 4.dp).testTag("start_filter_${tag}_${f.name.lowercase()}"), horizontalAlignment = Alignment.CenterHorizontally) {
                 Box(Modifier.border(if (on) 2.5.dp else 1.dp, if (on) c.homeIcon else c.cardOutline, RoundedCornerShape(14.dp)).padding(4.dp)) { FilterSwatch(f, 56.dp) }
                 AdaptiveLabel(stringResource(scanFilterLabels[f] ?: R.string.scan_filter_auto), if (on) c.homeIcon else c.text2, Modifier.fillMaxWidth().padding(top = 5.dp, start = 1.dp, end = 1.dp), maxSp = 14f, minSp = 9f)
             } }

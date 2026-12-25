@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="signumd_title">Filtro sperimentale</string>
+    <string name="signumd_warning">Richiede più memoria. Sui dispositivi meno potenti l’app può bloccarsi. Usalo con cautela.</string>
+    <string name="signumd_enable">Attiva</string>
+    <string name="signumd_off_title">Filtro disattivato</string>
+    <string name="signumd_off_text">L’ultima volta Signum D si è interrotto. È tornato il filtro di prima: %1$s. L’immagine è salvata.</string>
+</resources>
