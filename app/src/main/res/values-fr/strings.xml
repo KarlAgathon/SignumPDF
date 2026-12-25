@@ -2784,4 +2784,6 @@
     <string name="n166_card">Carte SD</string>
     <string name="n166_choose">Choisir un dossier</string>
     <string name="dm169_read">Lire</string>
+    <string name="dm169_on_bar">Sur la barre (%1$d max.)</string>
+    <string name="dm169_in_more">Dans « Plus »</string>
 </resources>

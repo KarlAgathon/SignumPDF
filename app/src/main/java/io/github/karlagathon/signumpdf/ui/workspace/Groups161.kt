@@ -416,13 +416,20 @@ internal fun row161(st: WsState, actions: DocActions, h: BarHooks, keyboard: Pai
         if (picture) sub("picture", if (sel?.kind == OverlayKind.SIGNATURE) Icons.Outlined.Draw else Icons.Outlined.Image, nPicture, "picture") else null,
         if (!isText && !picture) sub("shape", Icons.Outlined.PhotoSizeSelectLarge, nShape, "shape") else null) + rows.getValue("more")()
     @Suppress("UNUSED_VARIABLE") val rev = Prefs.barRevision145
-    val layout = "sel165_$context"
-    val mine = One159.pick(Prefs.barLayout145(layout, others.map { it.key }), others) { it.key }
-    val off = others - mine.toSet()
+    // what was chosen in 1.6.5–1.6.8 is the starting point; Delete stands fourth unless it is dragged elsewhere
+    val old = "sel165_$context"
+    val mine = One159.pick(Prefs.barLayout145(old, others.map { it.key }), others) { it.key }
+    val start = listOfNotNull("undo" to undo) + mine.take(2).map { it.key to it } + listOfNotNull(deleteIt?.let { it.key to it }) +
+        (mine.drop(2) + (others - mine.toSet())).map { it.key to it }
+    val onFirst = 1 + mine.take(2).size + (if (deleteIt != null) 1 else 0)
+    val default = start.mapIndexed { n, e -> e.first to (n < onFirst) }
+    val layout = "sel169_$context"
+    val by = start.toMap()
+    val shownFirst = Bar169.merge(Prefs.savedBar169(layout), default).mapNotNull { by[it.first] }
     var reorder by remember { mutableStateOf(false) }
     val tune = BarItem157("tune", Icons.Outlined.Tune, stringResource(R.string.d159_bar_tune)) { reorder = true }
-    if (reorder) Reorder165(layout, others) { reorder = false }
-    return Row161("${context}_", listOfNotNull(undo) + mine.take(2) + listOfNotNull(deleteIt) + mine.drop(2) + off + tune, true, null)
+    if (reorder) Reorder169(layout, start, default) { reorder = false }
+    return Row161("${context}_", shownFirst + tune, true, null)
 }
 
 private fun cover161(st: WsState, at: Pair<Int, RectF2>?) {

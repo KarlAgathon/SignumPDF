@@ -2781,4 +2781,6 @@
     <string name="n166_card">SD-kort</string>
     <string name="n166_choose">Vælg mappe</string>
     <string name="dm169_read">Læs</string>
+    <string name="dm169_on_bar">På bjælken (højst %1$d)</string>
+    <string name="dm169_in_more">Under „Mere“</string>
 </resources>

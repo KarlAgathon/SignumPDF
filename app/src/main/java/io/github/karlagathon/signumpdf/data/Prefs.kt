@@ -461,6 +461,10 @@ object Prefs {
         }.orEmpty().distinctBy { it.first }
         return saved + defaults.filter { d -> saved.none { it.first == d } }.map { it to true }
     }
+    /** 1.6.9: the saved choice as it is, null when nothing was ever chosen */
+    fun savedBar169(key: String): List<Pair<String, Boolean>>? = sp.getString("bar145_$key", null)?.split(',')?.mapNotNull { e ->
+        val p = e.split(':'); if (p.size == 2) p[0] to (p[1] == "1") else null
+    }
     fun setBarLayout145(key: String, layout: List<Pair<String, Boolean>>?) {
         if (layout == null) sp.edit().remove("bar145_$key").apply()
         else sp.edit().putString("bar145_$key", layout.joinToString(",") { "${it.first}:${if (it.second) 1 else 0}" }).apply()

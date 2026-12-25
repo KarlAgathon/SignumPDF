@@ -1,5 +1,7 @@
 package io.github.karlagathon.signumpdf.ui.components
 
+import androidx.compose.material.icons.outlined.Lock
+import androidx.compose.material.icons.Icons
 import io.github.karlagathon.signumpdf.ui.theme.Champagne
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -58,9 +60,10 @@ object DragOrder149 {
     }
 }
 
-class DragRow149(val id: String, val label: String, val icon: ImageVector?, val on: Boolean, val locked: Boolean = false)
+class DragRow149(val id: String, val label: String, val icon: ImageVector?, val on: Boolean, val locked: Boolean = false, val danger: Boolean = false)
 
 private val Gold = Color(0xFFE2C98F)
+private val Danger169 = Color(0xFFE5484D)
 
 /**
  * 1.4.9 item 9 (owner 21.12.2026: "hold the dots and drag up/down — not arrows; a small switch to turn off"):
@@ -116,11 +119,12 @@ fun DragList149(rows: List<DragRow149>, onMove: (Int, Int) -> Unit, onToggle: (S
                         }
                     }
                 }
-                if (r.icon != null) Icon(r.icon, null, tint = if (r.on) Gold else muted, modifier = Modifier.size(28.dp))
-                Text(r.label, color = if (r.on) text else muted, fontSize = 18.sp, fontWeight = FontWeight.Medium, maxLines = 1,
+                if (r.icon != null) Icon(r.icon, null, tint = if (r.danger) Danger169 else if (r.on) Gold else muted, modifier = Modifier.size(28.dp))
+                Text(r.label, color = if (r.danger) Danger169 else if (r.on) text else muted, fontSize = 18.sp, fontWeight = FontWeight.Medium, maxLines = 1,
                     overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f).padding(start = 14.dp))
-                // switch
-                Box(Modifier.padding(end = 14.dp).size(width = 50.dp, height = 28.dp).clip(RoundedCornerShape(14.dp))
+                // switch; what may not be taken away carries a lock instead
+                if (r.danger) Icon(Icons.Outlined.Lock, null, tint = muted, modifier = Modifier.padding(end = 26.dp).size(24.dp))
+                else Box(Modifier.padding(end = 14.dp).size(width = 50.dp, height = 28.dp).clip(RoundedCornerShape(14.dp))
                     .background(if (r.on) Color(0xFF3A3324) else Color(0xFF242427))
                     .border(1.dp, if (r.on) Champagne.Line else Color(0xFF4A4A4F), RoundedCornerShape(14.dp))
                     .clickable(enabled = !r.locked, role = Role.Switch) { onToggle(r.id) }

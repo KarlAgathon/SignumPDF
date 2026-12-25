@@ -2781,4 +2781,6 @@
     <string name="n166_card">SD kart</string>
     <string name="n166_choose">Klasör seç</string>
     <string name="dm169_read">Oku</string>
+    <string name="dm169_on_bar">Çubukta (en fazla %1$d)</string>
+    <string name="dm169_in_more">„Daha fazla” içinde</string>
 </resources>
