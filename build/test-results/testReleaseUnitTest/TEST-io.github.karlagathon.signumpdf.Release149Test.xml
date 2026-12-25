@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.github.karlagathon.signumpdf.Release149Test" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-12-25T11:01:51" hostname="runnervmee2he" time="0.017">
+  <properties/>
+  <testcase name="selectAllAndCollapse" classname="io.github.karlagathon.signumpdf.Release149Test" time="0.013"/>
+  <testcase name="signatureSpecRoundTrip" classname="io.github.karlagathon.signumpdf.Release149Test" time="0.001"/>
+  <testcase name="versionIs149" classname="io.github.karlagathon.signumpdf.Release149Test" time="0.0"/>
+  <testcase name="loopRowShowsFirstItemFirst" classname="io.github.karlagathon.signumpdf.Release149Test" time="0.001"/>
+  <testcase name="scopeChoosesPages" classname="io.github.karlagathon.signumpdf.Release149Test" time="0.0"/>
+  <testcase name="alignmentLinesUpEveryLine" classname="io.github.karlagathon.signumpdf.Release149Test" time="0.0"/>
+  <testcase name="dragOrderMovesRows" classname="io.github.karlagathon.signumpdf.Release149Test" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
