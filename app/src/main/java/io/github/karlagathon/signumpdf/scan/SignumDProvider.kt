@@ -120,6 +120,7 @@ object SignumDModel {
             val result = applyGain(page, gain, ::mat)
             val blur = mat(); Imgproc.GaussianBlur(result, blur, Size(0.0, 0.0), 1.4)
             Core.addWeighted(result, 1.35, blur, -0.35, 0.0, result)
+            snow(result, ::mat)
             val upright = if (turned) mat().also { Core.rotate(result, it, Core.ROTATE_90_CLOCKWISE) } else result
             val outRgba = mat(); Imgproc.cvtColor(upright, outRgba, Imgproc.COLOR_BGR2RGBA)
             return Bitmap.createBitmap(input.width, input.height, Bitmap.Config.ARGB_8888).also { Utils.matToBitmap(outRgba, it)
@@ -145,6 +146,44 @@ object SignumDModel {
         val kernel = Imgproc.getStructuringElement(Imgproc.MORPH_RECT, Size(5.0, 5.0))
         val out = mat(); Imgproc.dilate(source, out, kernel); Imgproc.medianBlur(out, out, 7); kernel.release()
         return out
+    }
+
+    /**
+     * 1.7.4 (owner: "the board look makes paper white as snow, that is what Signum D still lacks"): what is left of creases
+     * and soft shadows is levelled out. Only where the paper has no colour of its own: coloured fields, stamps and ink stay.
+     */
+    private fun snow(page: Mat, mat: () -> Mat) {
+        val w = page.cols(); val h = page.rows()
+        val gray = mat(); Imgproc.cvtColor(page, gray, Imgproc.COLOR_BGR2GRAY)
+        val stroke = ((min(w, h) / 60).coerceIn(7, 41) or 1).toDouble()
+        val quiet = mat(); Imgproc.medianBlur(gray, quiet, 5)
+        val kernel = Imgproc.getStructuringElement(Imgproc.MORPH_RECT, Size(stroke, stroke))
+        val bare = mat(); Imgproc.dilate(quiet, bare, kernel); kernel.release()
+        val reduced = mat(); Imgproc.resize(bare, reduced, Size(max(1, w / 8).toDouble(), max(1, h / 8).toDouble()), 0.0, 0.0, Imgproc.INTER_AREA)
+        Imgproc.medianBlur(reduced, reduced, 5); Imgproc.GaussianBlur(reduced, reduced, Size(7.0, 7.0), 0.0)
+        val level = mat(); Imgproc.resize(reduced, level, page.size(), 0.0, 0.0, Imgproc.INTER_LINEAR)
+        val planes = ArrayList<Mat>(); Core.split(page, planes)
+        val most = mat(); Core.max(planes[0], planes[1], most); Core.max(most, planes[2], most)
+        val least = mat(); Core.min(planes[0], planes[1], least); Core.min(least, planes[2], least)
+        planes.forEach { it.release() }
+        val colour = mat(); Core.subtract(most, least, colour); Imgproc.GaussianBlur(colour, colour, Size(0.0, 0.0), 2.0)
+        val px = ByteArray(w * 3); val paper = ByteArray(w); val tint = ByteArray(w)
+        for (y in 0 until h) {
+            page.get(y, 0, px); level.get(y, 0, paper); colour.get(y, 0, tint)
+            for (x in 0 until w) {
+                val around = paper[x].toInt() and 255
+                val share = ((32 - (tint[x].toInt() and 255)) / 14f).coerceIn(0f, 1f) * ((around - 150) / 30f).coerceIn(0f, 1f)
+                if (share <= 0f) continue
+                val lift = 250f / around.coerceIn(175, 250)
+                for (i in x * 3 until x * 3 + 3) {
+                    val v = (px[i].toInt() and 255).toFloat()
+                    var white = min(v * lift, 255f)
+                    if (white > 215f) white += (255f - white) * ((white - 215f) / 25f).coerceAtMost(1f)
+                    px[i] = (v + (white - v) * share + 0.5f).toInt().toByte()
+                }
+            }
+            page.put(y, 0, px)
+        }
     }
 
     private fun writeGain(file: File, gain: Mat) {

@@ -60,6 +60,8 @@ class Update173Test {
         assertEquals(source.width, out!!.width); assertEquals(source.height, out.height)
         assertTrue("paper did not get lighter", Color.red(out.getPixel(60, 80)) > Color.red(source.getPixel(60, 80)) + 40)
         assertTrue("text got lost", Color.red(out.getPixel(400, 160)) < 110)
+        // 1.7.4: the shadowed side and the light side are the same white
+        for (x in listOf(60, 840)) assertTrue("paper is not white at $x: ${Color.red(out.getPixel(x, 80))}", Color.red(out.getPixel(x, 80)) > 244)
         android.util.Log.i("SIGNUMD", SignumD.report())
     }
 

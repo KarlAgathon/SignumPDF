@@ -2,6 +2,7 @@ SIGNUM PDF 1.7.4 • build 161 (test)
 
 - [FIXED] Signum D computes a page once; preview, Save, Send and Sample use it again.
 - [NEW] Signum D keeps its model ready while you scan and works on pages while you go on.
+- [NEW] Signum D makes plain paper white, creases and soft shadows included; colours stay.
 - [FIXED] Whiteboard no longer breaks thin print apart.
 - [FIXED] Words marked on a page stay marked when the magnifier opens.
 - [NEW] Diagnostics time every step of Signum D.
