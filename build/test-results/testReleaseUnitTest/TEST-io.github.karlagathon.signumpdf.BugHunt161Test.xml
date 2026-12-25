@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.github.karlagathon.signumpdf.BugHunt161Test" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-12-25T15:26:35" hostname="runnervmee2he" time="2.683">
+  <properties/>
+  <testcase name="softEdgeKeptWhenItIsAJpeg" classname="io.github.karlagathon.signumpdf.BugHunt161Test" time="2.404"/>
+  <testcase name="compressChangesASharedPictureOnEveryPage" classname="io.github.karlagathon.signumpdf.BugHunt161Test" time="0.103"/>
+  <testcase name="softEdgeKeptPlain" classname="io.github.karlagathon.signumpdf.BugHunt161Test" time="0.033"/>
+  <testcase name="compressKeepsAnInkOfItsOwn" classname="io.github.karlagathon.signumpdf.BugHunt161Test" time="0.057"/>
+  <testcase name="colourTableWithSoftEdgeIsLiftedRight" classname="io.github.karlagathon.signumpdf.BugHunt161Test" time="0.047"/>
+  <testcase name="compressKeepsTheColoursOfAColourTable" classname="io.github.karlagathon.signumpdf.BugHunt161Test" time="0.039"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
