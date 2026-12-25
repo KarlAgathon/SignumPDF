@@ -1,3 +1,8 @@
+SIGNUM PDF 1.7.1 • build 158
+
+- [FIXED] The scanner models are in the app again (the 1.7.0 file was built without them).
+- [FIXED] The small file for old 32-bit phones is built again.
+
 SIGNUM PDF 1.7.0 • build 157
 
 - [CHANGED] Settings: one page in four groups (Me, App, Security, System), black and gold, each with a short explanation. Printing, default PDF app, updates and diagnostics are one tap away.
