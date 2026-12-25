@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.github.karlagathon.signumpdf.Release161Test" tests="11" skipped="0" failures="0" errors="0" timestamp="2026-12-25T12:32:28" hostname="runnervmee2he" time="0.297">
+  <properties/>
+  <testcase name="ruledLinesAreFoundAndLettersAreNot" classname="io.github.karlagathon.signumpdf.Release161Test" time="0.027"/>
+  <testcase name="aNewNameKeepsItsEnding" classname="io.github.karlagathon.signumpdf.Release161Test" time="0.019"/>
+  <testcase name="theColourOfTheWritingIsRead" classname="io.github.karlagathon.signumpdf.Release161Test" time="0.027"/>
+  <testcase name="aTableIsChosenByItsColumns" classname="io.github.karlagathon.signumpdf.Release161Test" time="0.019"/>
+  <testcase name="aRenamedFileHasTheNewNameEverywhere" classname="io.github.karlagathon.signumpdf.Release161Test" time="0.028"/>
+  <testcase name="aThingIsPulledIntoTheMiddleOfARow" classname="io.github.karlagathon.signumpdf.Release161Test" time="0.023"/>
+  <testcase name="theBarGoesOneStepBack" classname="io.github.karlagathon.signumpdf.Release161Test" time="0.051"/>
+  <testcase name="aCopyFollowsTheRowsOfARuledTable" classname="io.github.karlagathon.signumpdf.Release161Test" time="0.026"/>
+  <testcase name="whatWasCopiedLastIsPasted" classname="io.github.karlagathon.signumpdf.Release161Test" time="0.025"/>
+  <testcase name="fourWaysOfLetters" classname="io.github.karlagathon.signumpdf.Release161Test" time="0.028"/>
+  <testcase name="aCopyStandsInTheSameColumnLevelWithTheDate" classname="io.github.karlagathon.signumpdf.Release161Test" time="0.022"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
