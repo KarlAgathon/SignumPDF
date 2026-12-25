@@ -2,6 +2,7 @@ package io.github.karlagathon.signumpdf
 
 import android.content.pm.ActivityInfo
 import android.graphics.Bitmap
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
@@ -43,7 +44,8 @@ class Update170Test {
             for (land in listOf(false, true)) {
                 turn(land); val e = if (land) "land" else "port"
                 ui { App.home(); App.go(Screen.Settings) }
-                wait("settings_section_${R.string.appearance}"); shot("700_settings_$e")
+                wait("settings_section_${R.string.appearance}"); Thread.sleep(3000)
+                rule.onNodeWithTag("settings_section_${R.string.appearance}", useUnmergedTree = true).assertIsDisplayed(); shot("700_settings_$e")
                 for (section in opened + elsewhere) {
                     ui { App.home(); App.go(Screen.Settings) }
                     wait("settings_section_$section")
@@ -61,6 +63,9 @@ class Update170Test {
             for (land in listOf(false, true)) {
                 turn(land); val e = if (land) "land" else "port"
                 ui { App.home(); App.go(Screen.Tools) }
+                Thread.sleep(1500)
+                // the group that was open stays open: go back to the start of All tools first
+                if (has("tools_group_back")) { rule.onNodeWithTag("tools_group_back", useUnmergedTree = true).performClick(); rule.waitForIdle() }
                 wait("tools_top_${R.string.t_scan}"); shot("701_tools_$e")
                 runCatching { rule.onNodeWithTag("tools_category_7", useUnmergedTree = true).performScrollTo() }
                 wait("tools_top_${R.string.compress}"); shot("702_tools_scrolled_$e")
