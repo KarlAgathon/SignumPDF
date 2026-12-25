@@ -8,6 +8,10 @@ import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipeUp
+import org.junit.Assert.assertEquals
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import io.github.karlagathon.signumpdf.ui.App
@@ -70,6 +74,31 @@ class Update170Test {
                 runCatching { rule.onNodeWithTag("tools_category_7", useUnmergedTree = true).performScrollTo() }
                 wait("tools_top_${R.string.compress}"); shot("702_tools_scrolled_$e")
                 rule.onNodeWithTag("tools_category_7", useUnmergedTree = true).performClick(); rule.waitForIdle(); shot("703_tools_group_$e")
+            }
+        } finally { turn(false); ui { App.home() } }
+    }
+
+    /** 1.7.2: all tiles one size, and wherever the list comes to rest none is cut */
+    @Test fun c_tiles() {
+        val tags = listOf(R.string.profile, R.string.t_my_data, R.string.my_signatures, R.string.appearance, R.string.nav_scan, R.string.t_edit, R.string.ai_summary,
+            R.string.t_print, R.string.default_pdf_title, R.string.security, R.string.backup, R.string.updates_title, R.string.diag_title, R.string.about).map { "settings_section_$it" }
+        fun nodes() = tags.map { rule.onNodeWithTag(it, useUnmergedTree = true).fetchSemanticsNode() }
+        fun check(where: String) {
+            val all = nodes()
+            assertEquals("$where: one height", 1, all.map { it.size.height }.distinct().size)
+            assertEquals("$where: one width", true, all.maxOf { it.size.width } - all.minOf { it.size.width } <= 1)
+            all.forEach { n -> val seen = n.boundsInRoot.height; assertEquals("$where: cut tile, $seen of ${n.size.height}", true, seen <= 0f || seen >= n.size.height - 2) }
+        }
+        try {
+            for (land in listOf(false, true)) {
+                turn(land); val e = if (land) "land" else "port"
+                ui { App.home(); App.go(Screen.Settings) }
+                wait(tags[3]); Thread.sleep(1500)
+                for (step in 0..3) {
+                    check("$e $step"); shot("720_tiles_${e}_$step")
+                    rule.onRoot().performTouchInput { swipeUp(startY = height * .8f, endY = height * .35f) }
+                    rule.waitForIdle(); Thread.sleep(900)
+                }
             }
         } finally { turn(false); ui { App.home() } }
     }

@@ -1,6 +1,13 @@
 package io.github.karlagathon.signumpdf.ui.home
 
 import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.sp
+import io.github.karlagathon.signumpdf.ui.components.TileGroup
+import io.github.karlagathon.signumpdf.ui.components.TilePages
+import io.github.karlagathon.signumpdf.ui.components.bigTile
+import io.github.karlagathon.signumpdf.ui.components.tileScale
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.foundation.border
 import androidx.compose.foundation.background
@@ -196,139 +203,135 @@ fun ToolsBody(embedded: Boolean, initialQuery: String = "") {
         Triple(C_ADV, Icons.Outlined.Tune, R.string.cat_advanced),
     )
     BackHandler(enabled = cat != 0 || query.isNotEmpty()) { if (query.isNotEmpty()) query = "" else cat = 0 }
-    val scroll = rememberScrollState()
-    var titleGone by remember { mutableStateOf(false) }
-    // 1.7.0: the title steps aside once the groups move; the limit keeps it from coming and going by itself
-    androidx.compose.runtime.LaunchedEffect(scroll) {
-        androidx.compose.runtime.snapshotFlow { scroll.value to scroll.maxValue }.collect { (at, most) ->
-            if (!titleGone && at > 24 && most > 200) titleGone = true else if (titleGone && at == 0) titleGone = false
+    // every view (home, one group, search) keeps its own place
+    val scroll = androidx.compose.runtime.key(cat, query) { rememberScrollState() }
+    val home = cat == 0 && query.isBlank()
+    val font = androidx.compose.ui.platform.LocalDensity.current.fontScale
+    val summaries = mapOf(
+        C_CREATE to listOf(R.string.t_scan, R.string.t_sign, R.string.t_edit),
+        C_PAGES to listOf(R.string.merge, R.string.split, R.string.compress),
+        C_CONVERT to listOf(R.string.cv_pdf_docx),
+        C_SECURE to listOf(R.string.t_protect, R.string.redact),
+        C_READ to listOf(R.string.t_ocr, R.string.read_aloud),
+        C_ADV to listOf(R.string.compare, R.string.batch_title),
+    )
+    // 1.6.5: the four that are used most stand on top; 1.7.0: they never scroll away
+    val top = listOf(R.string.t_scan, R.string.t_sign, R.string.merge, R.string.compress).mapNotNull { id -> tools.firstOrNull { it.title == id } }
+    val quickTile: @Composable (ToolEntry, Modifier, Float, Float) -> Unit = { e, modifier, picture, name ->
+        Column(modifier.bigTile(e.run, edge = true).testTag("tools_top_${e.title}").padding(horizontal = 3.dp, vertical = 4.dp),
+            horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
+            Icon(e.icon, null, tint = c.accent, modifier = Modifier.size(picture.dp))
+            io.github.karlagathon.signumpdf.ui.components.AdaptiveLabel(stringResource(e.title), c.text, Modifier.fillMaxWidth().padding(top = 4.dp), maxSp = name, minSp = 9f, lines = 1)
         }
     }
-    val home = cat == 0 && query.isBlank()
-    val quick: @Composable (Modifier) -> Unit = { modifier ->
-        // 1.6.5: the four that are used most stand on top; 1.7.0: they never scroll away
-        Row(modifier, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            listOf(R.string.t_scan, R.string.t_sign, R.string.merge, R.string.compress).mapNotNull { id -> tools.firstOrNull { it.title == id } }.forEach { e ->
-                val shape = RoundedCornerShape(16.dp)
-                Column(Modifier.weight(1f).heightIn(min = 60.dp).clip(shape).background(c.surface).border(Dims.border, c.accent, shape).clickable(role = Role.Button, onClick = e.run)
-                    .testTag("tools_top_${e.title}").padding(vertical = 6.dp, horizontal = 2.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                    Icon(e.icon, null, tint = c.accent, modifier = Modifier.size(24.dp))
-                    io.github.karlagathon.signumpdf.ui.components.AdaptiveLabel(stringResource(e.title), c.text, Modifier.fillMaxWidth(), maxSp = 13f, minSp = 9f, lines = 2)
-                }
-            }
-        }
+    val groupTile: @Composable (Triple<Int, ImageVector, Int>, Dp, Modifier, Boolean) -> Unit = { (id, icon, title), height, modifier, sub ->
+        BigTile172(icon, stringResource(title), if (sub) summaries.getValue(id).joinToString(" · ") { App.str(it) } else null,
+            groupColours(id), height, modifier.bigTile({ cat = id }).testTag("tools_category_$id"))
     }
     Column(Modifier.fillMaxSize()) {
-        val low = io.github.karlagathon.signumpdf.ui.components.fit157().low
-        if (low) {
-            if (embedded) Row(Modifier.fillMaxWidth().windowInsetsPadding(WindowInsets.statusBars).padding(horizontal = Dims.margin, vertical = 4.dp),
-                verticalAlignment = Alignment.CenterVertically) { Wordmark(Modifier.weight(1f), showVersion = false) }
-            Row(Modifier.fillMaxWidth().padding(horizontal = Dims.margin, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                Search158(query, { query = it }, stringResource(R.string.search_tools), Modifier.weight(if (home) .7f else 1f).focusRequester(searchFocus))
-                if (home) quick(Modifier.weight(1f))
-            }
-        } else {
-            if (embedded) {
-                Column(Modifier.windowInsetsPadding(WindowInsets.statusBars)) {
-                    Row(Modifier.fillMaxWidth().height(60.dp).padding(start = Dims.margin, end = 4.dp),
-                        verticalAlignment = Alignment.CenterVertically) {
-                        Wordmark(Modifier.weight(1f), showVersion = true)
-                        IconButton(onClick = { searchFocus.requestFocus() }) {
-                            Icon(Icons.Outlined.Search, stringResource(R.string.search_tools), tint = c.text)
-                        }
+        val fit = io.github.karlagathon.signumpdf.ui.components.fit157()
+        if (embedded) {
+            Column(Modifier.windowInsetsPadding(WindowInsets.statusBars)) {
+                if (fit.low) Row(Modifier.fillMaxWidth().padding(horizontal = Dims.margin, vertical = 4.dp),
+                    verticalAlignment = Alignment.CenterVertically) { Wordmark(Modifier.weight(1f), showVersion = false) }
+                else Row(Modifier.fillMaxWidth().height(60.dp).padding(start = Dims.margin, end = 4.dp),
+                    verticalAlignment = Alignment.CenterVertically) {
+                    Wordmark(Modifier.weight(1f), showVersion = true)
+                    IconButton(onClick = { searchFocus.requestFocus() }) {
+                        Icon(Icons.Outlined.Search, stringResource(R.string.search_tools), tint = c.text)
                     }
-                    HorizontalDivider(color = c.separator)
                 }
-                if (!titleGone) Text(stringResource(R.string.nav_tools), style = MaterialTheme.typography.headlineSmall,
-                    color = c.text, modifier = Modifier.padding(start = Dims.margin, top = 10.dp))
+                HorizontalDivider(color = c.separator)
             }
-            Search158(query, { query = it }, stringResource(R.string.search_tools),
-                Modifier.fillMaxWidth().padding(horizontal = Dims.margin, vertical = 6.dp).focusRequester(searchFocus))
-            if (home) quick(Modifier.fillMaxWidth().padding(horizontal = Dims.margin).padding(bottom = 8.dp))
         }
-        HorizontalDivider(color = c.separator)
-        androidx.compose.foundation.layout.Box(Modifier.weight(1f)) {
-        Column(Modifier.fillMaxSize().verticalScroll(scroll).padding(horizontal = Dims.margin).padding(top = 8.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            if (home) {
-                val fit = io.github.karlagathon.signumpdf.ui.components.fit157()
-                val fontScale = androidx.compose.ui.platform.LocalDensity.current.fontScale
-                val columns = if (low) minOf(2, fit.groups(fontScale)) else fit.groups(fontScale)
-                // 1.6.8 (approved "All tools" mockup of 25.12.2026, missed until now): one slim row per group, no numbers
-                val summaries = mapOf(
-                    C_CREATE to listOf(R.string.t_scan, R.string.t_sign, R.string.t_edit),
-                    C_PAGES to listOf(R.string.merge, R.string.split, R.string.compress),
-                    C_CONVERT to listOf(R.string.cv_pdf_docx),
-                    C_SECURE to listOf(R.string.t_protect, R.string.redact),
-                    C_READ to listOf(R.string.t_ocr, R.string.read_aloud),
-                    C_ADV to listOf(R.string.compare, R.string.batch_title),
-                )
-                categories.chunked(columns.takeIf { low || it >= 3 } ?: 1).forEach { row ->
-                    Row(Modifier.fillMaxWidth().height(androidx.compose.foundation.layout.IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                        row.forEach { (id, icon, title) ->
-                            val shape = RoundedCornerShape(16.dp)
-                            val (ca, cb) = groupColours(id)
-                            Row(Modifier.weight(1f).fillMaxHeight().heightIn(min = 58.dp).clip(shape).background(c.surface)
-                                .border(Dims.border, c.cardOutline, shape)
-                                .clickable(role = Role.Button) { cat = id }.testTag("tools_category_$id").padding(horizontal = 12.dp, vertical = 6.dp),
-                                horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
-                                Box(Modifier.size(40.dp).clip(RoundedCornerShape(11.dp))
-                                    .background(androidx.compose.ui.graphics.Brush.linearGradient(listOf(ca, cb))), contentAlignment = Alignment.Center) {
-                                    Icon(icon, null, tint = androidx.compose.ui.graphics.Color.White, modifier = Modifier.size(22.dp))
-                                }
-                                Column(Modifier.weight(1f)) {
-                                    Text(stringResource(title), color = c.text, style = MaterialTheme.typography.titleSmall, maxLines = 2)
-                                    Text(summaries.getValue(id).joinToString(" · ") { App.str(it) },
-                                        color = c.muted, style = MaterialTheme.typography.bodySmall, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                                }
+        Search158(query, { query = it }, stringResource(R.string.search_tools),
+            Modifier.fillMaxWidth().padding(horizontal = Dims.margin, vertical = if (fit.low) 4.dp else 6.dp).height(if (fit.low) 42.dp else 52.dp).focusRequester(searchFocus))
+        if (cat != 0 && query.isBlank()) {
+            // beta.18: the open group is a heading with a back arrow, not a card that looks like a tool
+            val (_, icon, title) = categories.first { it.first == cat }
+            Row(Modifier.fillMaxWidth().clickable(role = Role.Button) { cat = 0 }
+                .padding(vertical = 8.dp, horizontal = Dims.margin).testTag("tools_group_back"), verticalAlignment = Alignment.CenterVertically) {
+                Icon(androidx.compose.material.icons.Icons.AutoMirrored.Outlined.ArrowBack, stringResource(R.string.all_tools), tint = c.text, modifier = Modifier.size(28.dp))
+                Icon(icon, null, tint = c.accent, modifier = Modifier.padding(start = 14.dp).size(28.dp))
+                Text(stringResource(title), color = c.text, style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(start = 10.dp))
+            }
+        }
+        BoxWithConstraints(Modifier.weight(1f).fillMaxWidth()) {
+            val wide = maxWidth > maxHeight && maxWidth >= 600.dp
+            val grow = 1f + (font - 1f).coerceAtLeast(0f) * .5f
+            if (home && wide) {
+                // lying down: five equal tiles in two rows, everything on one screen
+                val order = listOf<Any>(R.string.t_scan, R.string.t_sign, C_CREATE, C_PAGES, C_CONVERT, R.string.merge, R.string.compress, C_SECURE, C_READ, C_ADV)
+                val height = ((maxHeight - 26.dp) / 2).coerceIn(96.dp, 220.dp)
+                Column(Modifier.fillMaxSize().verticalScroll(scroll).padding(horizontal = Dims.margin, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    order.chunked(5).forEachIndexed { line, row ->
+                        Row(Modifier.fillMaxWidth().height(height), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                            row.forEachIndexed { i, key ->
+                                val m = Modifier.weight(1f).fillMaxHeight()
+                                // the first two of each row are tools, the other three are groups
+                                if (i < 2) top.firstOrNull { it.title == key }?.let { quickTile(it, m, 44f * tileScale(height), 18f) }
+                                else groupTile(categories.first { it.first == key }, height, m, false)
                             }
                         }
-                        if (low || columns >= 3) repeat((if (low) columns else 3) - row.size) { Spacer(Modifier.weight(1f)) }
                     }
+                }
+            } else if (home) {
+                val s = (maxWidth.value / 384f).coerceIn(.85f, 1.4f)
+                Column(Modifier.fillMaxSize()) {
+                    val quickHeight = (88f * s * grow).dp
+                    Row(Modifier.fillMaxWidth().padding(horizontal = Dims.margin, vertical = 4.dp).height(quickHeight), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        top.forEach { quickTile(it, Modifier.weight(1f).fillMaxHeight(), 34f * s, 15f * s) }
+                    }
+                    val columns = if (maxWidth >= 600.dp) 3 else if (maxWidth / font < 250.dp) 1 else 2
+                    TilePages(listOf(TileGroup(null, categories)), columns, { room, cell ->
+                        val rows = (categories.size + columns - 1) / columns
+                        ((room - 10.dp * (rows - 1)) / rows).coerceIn(128.dp * grow, maxOf(128.dp * grow, cell * 1.3f))
+                    }, scroll, Modifier.weight(1f)) { group, height, m -> groupTile(group, height, m, true) }
                 }
             } else {
-                if (query.isBlank()) {
-                    // beta.18: the open group is a heading with a back arrow, not a card that looks like a tool
-                    val (_, icon, title) = categories.first { it.first == cat }
-                    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).clickable(role = Role.Button) { cat = 0 }
-                        .padding(vertical = 10.dp, horizontal = 4.dp).testTag("tools_group_back"), verticalAlignment = Alignment.CenterVertically) {
-                        Icon(androidx.compose.material.icons.Icons.AutoMirrored.Outlined.ArrowBack, stringResource(R.string.all_tools), tint = c.text2)
-                        Icon(icon, null, tint = c.accent, modifier = Modifier.padding(start = 12.dp).size(22.dp))
-                        Text(stringResource(title), color = c.text, style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(start = 10.dp))
-                    }
-                }
-                // beta.26 (1.2): the tools of a group (or of a search) as tiles, two per row on phones
+                // the tools of a group (or of a search) as equal tiles
                 val shown = tools.filter { entry ->
                     val label = App.str(entry.title); val summary = App.str(entry.sub)
                     (query.isBlank() && entry.cat == cat) || (query.isNotBlank() &&
                         (label.contains(query.trim(), true) || summary.contains(query.trim(), true)))
                 }
-                val fit = io.github.karlagathon.signumpdf.ui.components.fit157()
-                val fontScale = androidx.compose.ui.platform.LocalDensity.current.fontScale
-                val columns = fit.tools(fontScale)
-                shown.chunked(columns).forEach { row ->
-                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                        row.forEach { entry ->
-                            val (ca, cb) = toolColours(entry)
-                            val shape = RoundedCornerShape(18.dp)
-                            Column(Modifier.weight(1f).heightIn(min = 132.dp).clip(shape).background(c.surface)
-                                .border(Dims.border, c.cardOutline, shape).clickable(role = Role.Button, onClick = entry.run)
-                                .testTag("tool_${entry.title}").padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                                Box(Modifier.size(42.dp).clip(RoundedCornerShape(12.dp))
-                                    .background(androidx.compose.ui.graphics.Brush.linearGradient(listOf(ca, cb))), contentAlignment = Alignment.Center) {
-                                    Icon(entry.icon, null, tint = androidx.compose.ui.graphics.Color.White, modifier = Modifier.size(23.dp))
-                                }
-                                Text(stringResource(entry.title), color = c.text, style = MaterialTheme.typography.titleSmall, maxLines = 2)
-                                Text(stringResource(entry.sub), color = c.muted, style = MaterialTheme.typography.bodySmall, maxLines = 3,
-                                    overflow = TextOverflow.Ellipsis)
-                            }
-                        }
-                        repeat(columns - row.size) { Spacer(Modifier.weight(1f)) }
-                    }
+                val columns = when {
+                    maxWidth >= 900.dp -> 4
+                    maxWidth >= 600.dp -> 3
+                    maxWidth / font < 250.dp -> 1
+                    wide -> 3
+                    else -> 2
+                }
+                TilePages(listOf(TileGroup(null, shown)), columns, { room, cell ->
+                    val wanted = if (wide && room < 420.dp) ((room - 10.dp) / 2).coerceIn(120.dp, 170.dp) else (cell * .95f).coerceIn(150.dp, 200.dp)
+                    wanted * grow
+                }, scroll) { entry, height, m ->
+                    BigTile172(entry.icon, stringResource(entry.title), stringResource(entry.sub), toolColours(entry), height,
+                        m.bigTile(entry.run).testTag("tool_${entry.title}"))
                 }
             }
         }
+    }
+}
+
+/** 1.7.2: a picture in the colour of its group, the name, and what it does where the tile has room for it */
+@Composable
+private fun BigTile172(icon: ImageVector, name: String, sub: String?, colours: Pair<androidx.compose.ui.graphics.Color, androidx.compose.ui.graphics.Color>,
+                       height: Dp, modifier: Modifier) {
+    val c = LocalSignum.current
+    val s = tileScale(height)
+    val font = androidx.compose.ui.platform.LocalDensity.current.fontScale
+    val picture = 56f * s
+    val left = height.value - picture - 24f - 23f * s * font
+    val subLines = if (sub == null) 0 else (left / (18f * s * font)).toInt().coerceIn(0, 3)
+    Column(modifier.padding(horizontal = 6.dp, vertical = 6.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
+        Box(Modifier.size(picture.dp).clip(RoundedCornerShape((15f * s).dp)).background(androidx.compose.ui.graphics.Brush.linearGradient(listOf(colours.first, colours.second))),
+            contentAlignment = Alignment.Center) {
+            Icon(icon, null, tint = androidx.compose.ui.graphics.Color.White, modifier = Modifier.size((31f * s).dp))
         }
+        Spacer(Modifier.height((6f * s).dp))
+        io.github.karlagathon.signumpdf.ui.components.AdaptiveLabel(name, c.text, Modifier.fillMaxWidth(), maxSp = 18f * s, minSp = 12f, lines = 1)
+        if (subLines > 0) Text(sub!!, color = c.text2, fontSize = (14.5f * s).sp, lineHeight = (18f * s).sp, textAlign = TextAlign.Center,
+            maxLines = subLines, overflow = TextOverflow.Ellipsis)
     }
 }
