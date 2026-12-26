@@ -75,7 +75,8 @@ object SignumD2 {
                 val top = maxOf(r, g, b)
                 val pen = if (stroke > .10f && top > .02f) ((chroma - .07f) / .07f).coerceIn(0f, 1f) * ((chroma / top - .20f) / .20f).coerceIn(0f, 1f) else 0f
                 if (stroke > .10f) v *= 1f - ((stroke - .10f) / .30f).coerceAtMost(1f) * .28f * (1f - pen)
-                if (pen > 0f) v += (minOf(1f, l * 1.10f) - v) * pen
+                // a very dark blue or green ballpoint is lifted a little, or nobody sees that it is not black (26.12.2026)
+                if (pen > 0f) v += (minOf(1f, maxOf(l * 1.10f, .12f)) - v) * pen
                 val k = if (l > .004f) v / l else 0f
                 r *= k; g *= k; b *= k
                 val m = .299f * r + .587f * g + .114f * b
