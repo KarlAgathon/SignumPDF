@@ -32,9 +32,14 @@ object SignumD2 {
                 val i = y * w + x
                 val p = px[i]
                 val t = tx[x]; val a = x0[x]; val b = x1[x]
-                val r = level(p shr 16 and 255, row[0][a] * (1 - t) + row[0][b] * t)
-                val g = level(p shr 8 and 255, row[1][a] * (1 - t) + row[1][b] * t)
-                val bl = level(p and 255, row[2][a] * (1 - t) + row[2][b] * t)
+                var fr = (p shr 16 and 255) * FULL / (row[0][a] * (1 - t) + row[0][b] * t)
+                var fg = (p shr 8 and 255) * FULL / (row[1][a] * (1 - t) + row[1][b] * t)
+                var fb = (p and 255) * FULL / (row[2][a] * (1 - t) + row[2][b] * t)
+                // 1.7.8 (owner's red letterhead turned pink): where the light under a printed area was guessed too low, all three
+                // channels go down together; cutting off only the brightest one would change the colour
+                val most = maxOf(fr, fg, fb); val room = if (most - minOf(fr, fg, fb) > .25f * most) FULL else 255f
+                if (most > room) { val down = room / most; fr *= down; fg *= down; fb *= down }
+                val r = (fr + .5f).toInt(); val g = (fg + .5f).toInt(); val bl = (fb + .5f).toInt()
                 px[i] = (0xff shl 24) or (r shl 16) or (g shl 8) or bl
                 flat[i] = minOf(255, (r * 77 + g * 150 + bl * 29) shr 8).toByte()
             }
@@ -184,8 +189,6 @@ object SignumD2 {
             }
         }
     }
-
-    private fun level(v: Int, paper: Float): Int = minOf(255, (v * FULL / paper + .5f).toInt())
 
     private fun median(values: FloatArray): Float = values.also { it.sort() }.let { if (it.isEmpty()) 0f else it[it.size / 2] }
 

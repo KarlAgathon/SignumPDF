@@ -498,14 +498,16 @@ internal object OpenCvScanner {
             Imgproc.INTER_CUBIC,Core.BORDER_REPLICATE) }
     }
 
-    fun rectify(input: Bitmap, q: FloatArray): Bitmap {
+    /** [trueShape]: a sheet of paper gets its real proportions ([PageShape178]); cards keep the way they were measured */
+    fun rectify(input: Bitmap, q: FloatArray, trueShape: Boolean = false): Bitmap {
         if (q.contentEquals(Perspective.FULL)) return input
         return Mats().use { m ->
             val src = m.mat()
             Utils.bitmapToMat(input,src)
             fun distance(a: Int,b: Int) = hypot((q[2*a]-q[2*b])*input.width,(q[2*a+1]-q[2*b+1])*input.height)
-            val w = max(distance(0,1),distance(2,3)).roundToInt().coerceAtLeast(2)
-            val h = max(distance(1,2),distance(3,0)).roundToInt().coerceAtLeast(2)
+            val shape = if (trueShape) PageShape178.size(q,input.width,input.height) else null
+            val w = shape?.first ?: max(distance(0,1),distance(2,3)).roundToInt().coerceAtLeast(2)
+            val h = shape?.second ?: max(distance(1,2),distance(3,0)).roundToInt().coerceAtLeast(2)
             val flat = warp(src,q,w,h,m)
             Bitmap.createBitmap(w,h,Bitmap.Config.ARGB_8888).also { Utils.matToBitmap(flat,it) }
         }

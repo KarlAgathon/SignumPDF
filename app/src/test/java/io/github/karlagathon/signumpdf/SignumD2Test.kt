@@ -64,6 +64,15 @@ class SignumD2Test {
         of(3).let { (r, g, b) -> assertTrue("black $r $g $b", maxOf(r, g, b) < 50) }
     }
 
+    /** 1.7.8: a red letterhead that is lit more strongly than the paper below it stays red and does not turn pink */
+    @Test fun aBrightLetterheadKeepsItsRed() {
+        val letter = IntArray(w * h) { i -> val x = i % w; val y = i / w
+            if (y in 14..100 && x in 12..587) rgb(225, 72, 90) else if (y > 130 && (y / 12) % 3 == 0 && x in 80..500 && (x / 4) % 3 != 0) rgb(40, 40, 40) else rgb(170, 168, 160) }
+        SignumD2.clean(letter, w, h)
+        val c = letter[60 * w + 300]; val r = c shr 16 and 255; val g = c shr 8 and 255; val b = c and 255
+        assertTrue("$r $g $b", r > 200 && g < r * .36f && b < r * .47f)
+    }
+
     @Test fun aTinyPictureIsLeftAloneAndTheFilterIsForPaperOnly() {
         val tiny = IntArray(64) { rgb(1, 2, 3) }
         SignumD2.clean(tiny, 8, 8)

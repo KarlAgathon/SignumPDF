@@ -35,6 +35,14 @@ class PageRim160Test {
         assertTrue("painted: ${r?.runs?.get(3)?.count { it > 0 }}", r == null || r.runs[3].all { it == 0 })
     }
 
+    /** 1.7.8: a letterhead band close to the upper edge, and a wedge of a dark chair above the white margin */
+    @Test fun theChairAboveALetterheadGoes() {
+        fun chair(x: Int) = 3 + 14 * x / w
+        val g = IntArray(w * h) { i -> val x = i % w; val y = i / w; if (y < chair(x)) 30 else if (y in 34..110 && x in 14..620) 95 else 215 }
+        val r = PageRim160.wedges(g, w, h); assertNotNull(r)
+        for (x in 40 until w - 40) assertTrue("line $x: ${r!!.runs[2][x]} of ${chair(x)}", r.runs[2][x] in chair(x) - 2..chair(x) + 3)
+    }
+
     @Test fun theTableBesideThePageGoesAndThePrintStays() {
         val g = letter(); fun table(y: Int) = 12 * (h - y) / h     // a wedge on the left: 12 px at the top, nothing at the bottom
         for (y in 0 until h) for (x in 0 until table(y)) g[y * w + x] = 60 + (x * 7 + y * 3) % 20

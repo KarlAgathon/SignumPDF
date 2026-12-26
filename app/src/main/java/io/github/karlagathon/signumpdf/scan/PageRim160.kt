@@ -79,9 +79,12 @@ internal object PageRim160 {
                     if (d < limit) d else 0
                 }
             }
+            tableBeforeMargin(g, w, h, side, limit, paper)?.let { t -> for (a in 0 until length) if (t[a] > 0 && raw[a] == 0) { raw[a] = t[a]; levels[side][a] = max(paper, at(g, w, h, side, a, min(depth - 1, t[a] + 2))); printed[a] = false } }
             val around = max(4, length / 90)
             for (a in 0 until length) { val m = middle(raw, a, around); runs[side][a] = if (printed[a]) 0 else if (raw[a] == 0) m else min(raw[a], m + 2) }
             if (runs[side].count { it > 0 } < length / 5) runs[side].fill(0)
+            // 1.7.8: beside a printed band the strip further in is dark; the colour to paint with is that of the margin right there
+            for (a in 0 until length) runs[side][a].let { d -> if (d > 0) levels[side][a] = max(levels[side][a], at(g, w, h, side, a, min(depth - 1, d + 2))) }
             // 1.6.2: a small dark corner alone (the corner of the sheet was folded or cut off)
             if (side < 2) for (end in listOf(false, true)) corner(g, w, h, side, end, limit, levels[side])?.let { c -> for ((i, d) in c.withIndex()) { val a = if (end) length - 1 - i else i; runs[side][a] = max(runs[side][a], d) } }
         }
@@ -101,6 +104,32 @@ internal object PageRim160 {
             if (i == 3 && top < 2) return null
             if (white >= 3 && top >= 2) return IntArray(out.size) { k -> val r = out[k]; if (r > 0) r + 1 else 0 }.also { it2 -> if (it2.count { v -> v > 0 } < 2) return null } }
         return null
+    }
+
+    /**
+     * 1.7.8 (owner's letterhead on a dark chair): a coloured band lies close to the edge, so the lines were not looked at and a dark
+     * wedge of the chair stayed above it. The wedge begins at the very edge, ends in one step on the white margin, and its depth
+     * changes evenly from line to line; under lettering in a dark band the depth jumps, so that is left alone.
+     */
+    private fun tableBeforeMargin(g: IntArray, w: Int, h: Int, side: Int, limit: Int, paper: Int): IntArray? {
+        val length = if (side < 2) h else w; val dark = paper * .42f; val white = paper * .74f
+        val found = IntArray(length) { a ->
+            var d = 0; while (d < limit && at(g, w, h, side, a, d) < dark) d++
+            if (d < 2 || d >= limit) 0 else {
+                var e = d; while (e < min(d + 4, limit + 4) && at(g, w, h, side, a, e) < white) e++
+                if (e < d + 4 && at(g, w, h, side, a, e + 1) >= white) e else 0
+            }
+        }
+        val near = max(10, length / 40); val out = IntArray(length); var any = false
+        for (a in 0 until length) if (found[a] > 0) {
+            var same = 0; var seen = 0
+            for (k in max(0, a - near)..min(length - 1, a + near)) { seen++; if (found[k] > 0 && kotlin.math.abs(found[k] - found[a]) <= 1 + kotlin.math.abs(k - a) / 8) same++ }
+            if (same * 10 >= seen * 9) { out[a] = found[a]; any = true }
+        }
+        // a single line that did not fit (a crumb, a hair) goes with those beside it
+        val steady = out.copyOf()
+        for (a in 0 until length) if (steady[a] == 0) { val m = middle(steady, a, 6); if (m > 0) out[a] = m }
+        return if (any) out else null
     }
 
     /** how bright the paper between the letters is from [from] until [to] */
