@@ -170,7 +170,7 @@ fun UpdateSection() {
     if (phase == UpdatePhase.DOWNLOADING) Hint(stringResource(R.string.u145_continues))
     when (phase) {
         UpdatePhase.DOWNLOADING, UpdatePhase.VERIFYING, UpdatePhase.STAGING ->
-            SButton(stringResource(R.string.u145_pause), { BackgroundUpdate.pause(); job?.cancel() }, Modifier.fillMaxWidth().testTag("update_pause"))
+            SButton(stringResource(R.string.u145_pause), { BackgroundUpdate.pause(ctx); job?.cancel() }, Modifier.fillMaxWidth().testTag("update_pause"))
         UpdatePhase.AVAILABLE, UpdatePhase.READY -> if (!SmartUpdate.stale) {
             SButton(stringResource(if (phase == UpdatePhase.READY) R.string.update_install else R.string.update_now),
                 { beginDownload() }, Modifier.fillMaxWidth().testTag("update_now"), primary = true)

@@ -45,7 +45,7 @@ class SignumD2Test {
         }
         SignumD2.clean(card, w, h)
         fun of(x: Int, y: Int) = card[y * w + x].let { Triple(it shr 16 and 255, it shr 8 and 255, it and 255) }
-        for (x in listOf(40, 300, 560)) { val (r, g, b) = of(x, 650); assertTrue("$x: $r $g $b", g > r + 45 && g > b + 15 && g in 100..230) }
+        for (x in listOf(40, 300, 560)) { val (r, g, b) = of(x, 650); assertTrue("$x: $r $g $b", g > r + 45 && g > b + 15 && g in 78..200) }
         // 1.7.8 (owner prefers it close to the photo): half of the light is taken out, not all of it
         assertTrue("more even light", kotlin.math.abs(of(40, 650).second - of(560, 650).second) < 48)
         val fresh = of(300, 650); assertTrue("fresher, not neon: $fresh", (fresh.second - fresh.first) / fresh.second.toFloat() in .51f..(.75f))
@@ -104,7 +104,27 @@ class SignumD2Test {
             if (y in 14..100 && x in 12..587) rgb(225, 72, 90) else if (y > 130 && (y / 12) % 3 == 0 && x in 80..500 && (x / 4) % 3 != 0) rgb(40, 40, 40) else rgb(170, 168, 160) }
         SignumD2.clean(letter, w, h)
         val c = letter[60 * w + 300]; val r = c shr 16 and 255; val g = c shr 8 and 255; val b = c and 255
-        assertTrue("$r $g $b", r > 200 && g < r * .36f && b < r * .47f)
+        assertTrue("$r $g $b", r in 170..212 && g < r * .36f && b < r * .47f)
+    }
+
+    /** owner 26.12.2026: every printed colour a little darker, but yellow and orange markers stay clean, or they turn olive and brown */
+    @Test fun strongColoursGetDeeperMarkersStayClean() {
+        assertEquals(.22f, SignumD2.tint(.75f, .35f, .6f), .001f)
+        assertEquals(0f, SignumD2.tint(1f, .45f, .93f), .001f) // yellow marker
+        assertEquals(0f, SignumD2.tint(.9f, .84f, .7f), .001f) // grey and pale paper
+        assertTrue(SignumD2.tint(.28f, .1f, .15f) < .06f) // dark already
+    }
+
+    /** owner's four pens under a warm lamp: black ink is brown in the photo and must come out black, red stays red, blue stays blue */
+    @Test fun blackInkUnderAWarmLampIsNotBrown() {
+        val inks = listOf(rgb(66, 58, 84), rgb(136, 70, 58), rgb(84, 64, 44), rgb(78, 60, 42))
+        val sheet = IntArray(w * h) { rgb(200, 184, 160) }
+        for ((n, ink) in inks.withIndex()) for (k in 0 until 12) for (y in 100 + n * 150 + k * 9..101 + n * 150 + k * 9) for (x in 80 until 500) if (x / 20 % 4 != 3) sheet[y * w + x] = ink
+        SignumD2.clean(sheet, w, h)
+        fun of(n: Int) = sheet[(145 + n * 150) * w + 285].let { Triple(it shr 16 and 255, it shr 8 and 255, it and 255) }
+        for (n in 2..3) of(n).let { (r, g, b) -> assertTrue("black $n: $r $g $b", maxOf(r, g, b) - minOf(r, g, b) < 26) }
+        of(1).let { (r, g, b) -> assertTrue("red $r $g $b", r > g + 60 && r > b + 60) }
+        of(0).let { (r, g, b) -> assertTrue("blue $r $g $b", b > r + 25 && b > g + 25) }
     }
 
     /** 1.7.8: an invented blue box under a warm lamp, darker band on top, big cream lettering: the letters turn white, the band stays darker */

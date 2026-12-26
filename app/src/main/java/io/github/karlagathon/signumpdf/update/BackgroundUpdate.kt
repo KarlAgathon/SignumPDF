@@ -35,7 +35,10 @@ object BackgroundUpdate {
     fun start(ctx: Context) {
         if (running) return
         val app = ctx.applicationContext
+        SmartUpdate.want(app, true)
         job = scope.launch {
+            // the processor must not fall asleep with the screen off in the middle of the file
+            val awake = runCatching { app.getSystemService(android.os.PowerManager::class.java).newWakeLock(android.os.PowerManager.PARTIAL_WAKE_LOCK, "signum:update").apply { setReferenceCounted(false); acquire(60 * 60_000L) } }.getOrNull()
             runCatching { app.startForegroundService(Intent(app, UpdateService::class.java)) }
             try {
                 if (!SmartUpdate.canInstall(app)) {
@@ -44,10 +47,11 @@ object BackgroundUpdate {
                         android.net.Uri.parse("package:" + app.packageName)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
                     return@launch
                 }
-                val apk = SmartUpdate.download(app) ?: return@launch
+                val apk = SmartUpdate.download(app) ?: run { if (!foreground) UpdateService.notifyStopped(app); return@launch }
                 if (io.github.karlagathon.signumpdf.ui.App.activity != null && foreground) SmartUpdate.install(app, apk)
                 else UpdateService.notifyReady(app)
             } finally {
+                runCatching { awake?.release() }
                 // 1.7.2: stopping a foreground service before it has shown its notification crashes the app
                 // (ForegroundServiceDidNotStartInTimeException); a service that is not up yet stops itself
                 val mine = job == null || job === coroutineContext[Job]
@@ -57,7 +61,20 @@ object BackgroundUpdate {
     }
 
     /** Pause keeps what was already downloaded; the next start continues from there */
-    fun pause() { job?.cancel(); job = null }
+    fun pause(ctx: Context) { SmartUpdate.want(ctx.applicationContext, false); job?.cancel(); job = null }
+
+    /**
+     * 1.7.8: the user pressed Update, left, and is back. What is left to do goes on by itself: Android's question that could not be shown in the
+     * background, a finished download, or one that was cut off. Only on Home and in Settings, never in the middle of a scan or a document.
+     */
+    suspend fun goOn(ctx: Context) {
+        delay(1200) // an answer of Android that is on its way comes first
+        val ui = io.github.karlagathon.signumpdf.ui.App
+        if (!foreground || running || ui.locked || !(ui.top == io.github.karlagathon.signumpdf.ui.Screen.Home || ui.top == io.github.karlagathon.signumpdf.ui.Screen.Settings)) return
+        if (SmartUpdate.askAgain(ctx)) return
+        if (SmartUpdate.configured && SmartUpdate.wanted(ctx) && SmartUpdate.canInstall(ctx) && SmartUpdate.info != null &&
+            SmartUpdate.phase in setOf(UpdatePhase.AVAILABLE, UpdatePhase.READY, UpdatePhase.FAILED)) start(ctx)
+    }
 
     /** set by the activity (onResume / onPause) */
     @Volatile var foreground = false
@@ -69,7 +86,7 @@ class UpdateService : Service() {
     override fun onBind(intent: Intent?): IBinder? = null
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
-        if (intent?.action == ACTION_PAUSE) { BackgroundUpdate.pause(); stopSelf(); return START_NOT_STICKY }
+        if (intent?.action == ACTION_PAUSE) { BackgroundUpdate.pause(this); stopSelf(); return START_NOT_STICKY }
         ensureChannel(this)
         val n = progress(this)
         if (Build.VERSION.SDK_INT >= 29) startForeground(ID, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC) else startForeground(ID, n)
@@ -83,6 +100,9 @@ class UpdateService : Service() {
         }
         return START_NOT_STICKY
     }
+
+    /** Android 15 ends such a service after six hours; what is there already is kept */
+    override fun onTimeout(startId: Int, fgsType: Int) { stopSelf() }
 
     override fun onDestroy() { up = false; scope.cancel(); super.onDestroy() }
 
@@ -124,11 +144,14 @@ class UpdateService : Service() {
                 .build()
         }
 
-        fun notifyReady(ctx: Context) {
+        fun notifyReady(ctx: Context) = tell(ctx, R.string.u145_ready_title, R.string.u145_ready_text, android.R.drawable.stat_sys_download_done)
+        fun notifyStopped(ctx: Context) = tell(ctx, R.string.updates_title, R.string.update_check_failed, android.R.drawable.stat_notify_error)
+
+        private fun tell(ctx: Context, title: Int, text: Int, icon: Int) {
             ensureChannel(ctx)
-            val n = Notification.Builder(ctx, CHANNEL).setSmallIcon(android.R.drawable.stat_sys_download_done)
-                .setContentTitle(ctx.getString(R.string.u145_ready_title))
-                .setContentText(ctx.getString(R.string.u145_ready_text))
+            val n = Notification.Builder(ctx, CHANNEL).setSmallIcon(icon)
+                .setContentTitle(ctx.getString(title))
+                .setContentText(ctx.getString(text))
                 .setAutoCancel(true).setContentIntent(openApp(ctx)).build()
             runCatching { ctx.getSystemService(NotificationManager::class.java).notify(ID_READY, n) }
         }

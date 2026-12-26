@@ -107,6 +107,7 @@ class MainActivity : FragmentActivity() {
         Diagnostics.start(this)
         if (!underTest()) lifecycleScope.launch {
             io.github.karlagathon.signumpdf.update.SmartUpdate.startupCheck(applicationContext)
+            io.github.karlagathon.signumpdf.update.BackgroundUpdate.goOn(applicationContext)
         }
     }
 
@@ -138,12 +139,6 @@ class MainActivity : FragmentActivity() {
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
-        // 1.4.5 item 30: the update notification opens Settings › Updates (install is confirmed there by the user)
-        if (intent.getBooleanExtra("open_updates", false)) {
-            io.github.karlagathon.signumpdf.update.SmartUpdate.revealSettingsUpdate = true
-            App.go(io.github.karlagathon.signumpdf.ui.Screen.Settings)
-            return
-        }
         handleIntent(intent)
     }
 
@@ -166,6 +161,13 @@ class MainActivity : FragmentActivity() {
 
     private fun handleIntent(i: Intent?) {
         i ?: return
+        // 1.4.5 item 30: the update notification opens Settings › Updates (install is confirmed there by the user);
+        // 1.7.8: also when the app was closed in the meantime
+        if (i.getBooleanExtra("open_updates", false)) {
+            io.github.karlagathon.signumpdf.update.SmartUpdate.revealSettingsUpdate = true
+            App.go(io.github.karlagathon.signumpdf.ui.Screen.Settings)
+            return
+        }
         when (i.action) {
             ACTION_SCAN -> { App.home(); App.go(Screen.Scan) }
             ACTION_SIGN -> { App.home(); App.homeRequest = io.github.karlagathon.signumpdf.ui.home.HomeAction.SIGN }

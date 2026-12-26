@@ -142,6 +142,51 @@ object UpdateRules {
 
 enum class UpdatePhase { IDLE, CHECKING, UP_TO_DATE, AVAILABLE, DOWNLOADING, VERIFYING, READY, STAGING, INSTALLING, CONFIRMATION, UNRESOLVED, COMPLETED, FAILED, NOT_CONFIGURED }
 
+/**
+ * 1.7.8 (owner 26.12.2026: "does the update finish when I leave the app?"): the file is fetched piece by piece. A lost connection (Wi-Fi to
+ * mobile data, a lift) is tried again by itself from the place where it stopped; a file that was complete but not yet checked when the phone
+ * closed the app is not asked for again. A server without ranges answers 200 and the file starts from zero.
+ */
+internal object PartFile {
+    suspend fun fetch(part: File, size: Long, on: (Long, Long) -> Unit, tries: Int = 8,
+                      wait: suspend (Long) -> Unit = { kotlinx.coroutines.delay(it) }, open: (Long) -> HttpURLConnection) {
+        var failed = 0
+        while (true) {
+            coroutineContext.ensureActive()
+            if (size > 0 && part.length() > size) part.delete()
+            val have = part.length() // 0 when there is no file
+            if (size > 0 && have == size) { on(have, size); return }
+            try {
+                val c = open(have)
+                try {
+                    val code = c.responseCode
+                    if (code == 416 && have > 0) { part.delete(); throw java.io.IOException("HTTP 416") }
+                    if (code == 429 || code >= 500) throw java.io.IOException("HTTP $code")
+                    val resumed = code == 206 && have > 0
+                    if (code != 200 && !resumed) error("HTTP $code")
+                    var got = if (resumed) have else 0L
+                    val all = if (size > 0) size else c.contentLengthLong.coerceAtLeast(0) + got
+                    on(got, all)
+                    c.inputStream.use { ins -> java.io.FileOutputStream(part, resumed).use { os ->
+                        val b = ByteArray(64 * 1024)
+                        while (true) {
+                            coroutineContext.ensureActive()
+                            val n = ins.read(b); if (n < 0) break
+                            os.write(b, 0, n); got += n; on(got, all)
+                        }
+                    } }
+                    if (size > 0 && got < size) throw java.io.IOException("cut off at $got")
+                    return
+                } finally { c.disconnect() }
+            } catch (e: java.io.IOException) {
+                if (part.length() > have + 256 * 1024) failed = 0 // it moves on, only the line is bad
+                if (++failed >= tries) throw e
+                wait((1000L shl failed).coerceAtMost(30_000L))
+            }
+        }
+    }
+}
+
 /** One update flow for the whole app (Settings and the start-up check share it). */
 object SmartUpdate {
     var phase by mutableStateOf(UpdatePhase.IDLE); private set
@@ -282,28 +327,15 @@ object SmartUpdate {
                     if (!out.delete()) error("Cannot replace cached download")
                     phase = UpdatePhase.DOWNLOADING
                 }
-                // 1.4.5 item 30: an interrupted download continues where it stopped (HTTP Range); a server that ignores
-                // the range answers 200 and the file starts again from zero
-                val have = if (part.exists()) part.length() else 0L
-                val c = (URL(i.apkUrl).openConnection() as HttpURLConnection).apply {
-                    connectTimeout = 15_000; readTimeout = 30_000
-                    if (have > 0) setRequestProperty("Range", "bytes=$have-")
+                // files of older versions only take room
+                dir(ctx).listFiles()?.forEach { if (it.name != out.name && it.name != part.name) it.delete() }
+                PartFile.fetch(part, i.sizeBytes, { got, all -> bytes = got; if (total <= 0) total = all }) { have ->
+                    val c = (URL(i.apkUrl).openConnection() as HttpURLConnection).apply {
+                        connectTimeout = 15_000; readTimeout = 30_000
+                        if (have > 0) setRequestProperty("Range", "bytes=$have-")
+                    }
+                    try { c.responseCode; if (c.url.protocol != "https") error("redirected to ${c.url.protocol}"); c } catch (e: Exception) { c.disconnect(); throw e }
                 }
-                try {
-                    val resumed = c.responseCode == 206 && have > 0
-                    if (c.responseCode != 200 && !resumed) error("HTTP ${c.responseCode}")
-                    if (c.url.protocol != "https") error("redirected to ${c.url.protocol}")
-                    if (total <= 0) total = (c.contentLengthLong.coerceAtLeast(0) + if (resumed) have else 0L)
-                    bytes = if (resumed) have else 0L
-                    c.inputStream.use { ins -> java.io.FileOutputStream(part, resumed).use { os ->
-                        val b = ByteArray(64 * 1024)
-                        while (true) {
-                            coroutineContext.ensureActive()
-                            val n = ins.read(b); if (n < 0) break
-                            os.write(b, 0, n); bytes += n
-                        }
-                    } }
-                } finally { c.disconnect() }
                 phase = UpdatePhase.VERIFYING
                 UpdateRules.verifyDownload(part, i)?.let { error(it) }
                 UpdateRules.verifyArchive(ctx, part, i, UpdateRules.installedCode(ctx))?.let { error(it) }
@@ -361,7 +393,13 @@ object SmartUpdate {
         }
         val session = ctx.packageManager.packageInstaller.getSessionInfo(id)
         if (session?.appPackageName == UpdateRules.PACKAGE) {
-            if (phase != UpdatePhase.CONFIRMATION) phase = UpdatePhase.INSTALLING
+            if (phase != UpdatePhase.CONFIRMATION && phase != UpdatePhase.INSTALLING) {
+                // 1.7.8: the app was closed while Android's question was still open; nobody can answer it any more, so it is taken back
+                // and the update is offered again (the checked file is still there) instead of waiting for ever
+                runCatching { ctx.packageManager.packageInstaller.abandonSession(id) }
+                clearInstaller(ctx)
+                return false
+            }
         } else {
             clearInstaller(ctx)
             phase = UpdatePhase.UNRESOLVED
@@ -411,6 +449,7 @@ object SmartUpdate {
                         phase = UpdatePhase.INSTALLING
                         session.commit(PendingIntent.getBroadcast(ctx, id, intent, flags).intentSender)
                         committed = true
+                        want(ctx, false)
                     }
                 }
             }
@@ -428,6 +467,21 @@ object SmartUpdate {
         }
     }
 
+    /** Android's own question, kept because Android does not let an app in the background open it */
+    private var question: Intent? = null
+
+    /** the user asked for the update: remembered for half an hour, so it goes on when he comes back to the app */
+    fun want(ctx: Context, on: Boolean) { cache(ctx).edit().apply { if (on) putLong("wanted_at", System.currentTimeMillis()) else remove("wanted_at") }.apply() }
+    fun wanted(ctx: Context): Boolean = stillWanted(cache(ctx).getLong("wanted_at", 0L), System.currentTimeMillis())
+    internal fun stillWanted(at: Long, now: Long) = at > 0 && now - at in 0..30 * 60_000L
+
+    /** back in the app: opens Android's question again when it is still waiting. true = there was one */
+    fun askAgain(ctx: Context): Boolean {
+        val q = question ?: return false
+        if (phase != UpdatePhase.CONFIRMATION) { question = null; return false }
+        return runCatching { ctx.startActivity(Intent(q).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }.isSuccess
+    }
+
     internal fun installResult(ctx: Context, intent: Intent) {
         val id = intent.getIntExtra(PackageInstaller.EXTRA_SESSION_ID, -1)
         if (id < 0 || cache(ctx).getInt("installer_session", -1) != id) return
@@ -436,7 +490,9 @@ object SmartUpdate {
                 phase = UpdatePhase.CONFIRMATION
                 val confirm = if (Build.VERSION.SDK_INT >= 33) intent.getParcelableExtra(Intent.EXTRA_INTENT, Intent::class.java)
                     else @Suppress("DEPRECATION") intent.getParcelableExtra(Intent.EXTRA_INTENT)
-                if (confirm == null || runCatching { ctx.startActivity(confirm.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }.isFailure) {
+                question = confirm
+                if (confirm != null && !BackgroundUpdate.foreground) UpdateService.notifyReady(ctx) // opened by askAgain when the user comes back
+                else if (confirm == null || runCatching { ctx.startActivity(confirm.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }.isFailure) {
                     runCatching { ctx.packageManager.packageInstaller.abandonSession(id) }
                     clearInstaller(ctx)
                     phase = UpdatePhase.UNRESOLVED

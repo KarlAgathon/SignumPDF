@@ -13,7 +13,18 @@ object Stripe176 {
     fun extend(argb: IntArray, w: Int, h: Int, crop: FloatArray): FloatArray {
         require(argb.size == w * h && crop.size == 8)
         val pic = Pic(argb, w, h)
-        return words(pic, stripe(pic, crop))
+        val wide = words(pic, stripe(pic, crop))
+        return if (spoils(crop, wide, w, h)) crop else wide
+    }
+
+    /**
+     * 1.7.8 (owner's signatures on a dark chair, 26.12.2026: "first it is right, then it moves and shows the chair"): an outline that already has the
+     * proportions of A4 and loses them by growing was the whole sheet; what was added is the table. Pure (tested).
+     */
+    internal fun spoils(before: FloatArray, after: FloatArray, w: Int, h: Int): Boolean {
+        fun off(q: FloatArray): Double? = PageShape178.ratio(q, w, h)?.let { r -> Math.abs(maxOf(r, 1 / r) / 1.41421356 - 1) }
+        val a = off(before) ?: return false; val b = off(after) ?: return false
+        return a < .035 && b > .045 && b > a + .025
     }
 
     private class Pic(argb: IntArray, val w: Int, val h: Int) {
@@ -163,11 +174,23 @@ object Stripe176 {
                     }
                     d += 2
                 }
+                if (sameAsTable(pic, side, col, e)) continue
                 if (asked > 0 && plain > .6 * (hi - lo) * nt && straight > .8 * nt && diff > 20 && own < .35 * asked) best = e
             }
             best?.let { grow(out, i, side, it.toDouble()) }
         }
         return back(pic, out)
+    }
+
+    /** the "stripe" looks like what lies beside the page: a dark chair in uneven light is no printed foot (owner 26.12.2026) */
+    private fun sameAsTable(pic: Pic, side: Side, col: FloatArray, e: Int): Boolean {
+        val one = FloatArray(3)
+        fun alike(ts: DoubleArray): Double {
+            var same = 0; var all = 0; var d = -.12 * side.length
+            while (d < e) { for (t in ts) { pic.lab(side.x(d, t), side.y(d, t), one, 0); all++; if (far(one, 0, col) < 26) same++ }; d += 3 }
+            return same / all.coerceAtLeast(1).toDouble()
+        }
+        return alike(doubleArrayOf(-.04, -.06, -.09)) > .5 || alike(doubleArrayOf(1.04, 1.06, 1.09)) > .5
     }
 
     private fun words(pic: Pic, crop: FloatArray): FloatArray {

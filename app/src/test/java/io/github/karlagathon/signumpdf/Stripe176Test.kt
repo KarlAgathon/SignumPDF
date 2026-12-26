@@ -19,11 +19,21 @@ class Stripe176Test {
     private val paper = rgb(215, 214, 210)
 
     @Test fun aDarkFootIsTakenIn() {
-        val px = picture { fill -> fill(100, 150, 500, 700, paper); fill(100, 700, 500, 750, rgb(45, 52, 54)) }
-        val out = Stripe176.extend(px, w, h, crop(700))
-        assertEquals(750f, out[5] * h, 6f)
-        assertEquals(750f, out[7] * h, 6f)
+        val px = picture { fill -> fill(100, 150, 500, 666, paper); fill(100, 666, 500, 716, rgb(45, 52, 54)) }
+        val out = Stripe176.extend(px, w, h, crop(666))
+        assertEquals(716f, out[5] * h, 6f)
+        assertEquals(716f, out[7] * h, 6f)
         assertEquals("the top stays", 150f, out[1] * h, 1f)
+    }
+
+    /** 1.7.8 (owner's signatures, 26.12.2026): the front of a dark chair between the sheet and the seam is no printed foot */
+    @Test fun aDarkChairBelowTheSheetIsNotTaken() {
+        fun chair(side: Int) = IntArray(w * h) { i -> val x = i % w; val y = i / w
+            if (y > 770) rgb(120, 126, 130) else { val v = if (y > 700 && x in 90..510) 14 else side; rgb(v + 4, v + 1, v) } }
+        for (side in listOf(16, 34)) for (bottom in listOf(716, 640)) {
+            val px = chair(side); for (y in 150 until bottom) for (x in 100 until 500) px[y * w + x] = paper
+            assertArrayEquals("$side $bottom", crop(bottom), Stripe176.extend(px, w, h, crop(bottom)), .002f)
+        }
     }
 
     @Test fun aPageWithoutAStripeStaysAsItWas() {

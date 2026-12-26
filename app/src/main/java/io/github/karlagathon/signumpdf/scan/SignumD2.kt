@@ -102,7 +102,8 @@ object SignumD2 {
                 var pen = 0f; var calm = 1f
                 if (stroke > .10f && round > .52f && !ink.rule[i]) {
                     val spot = minOf(ink.h - 1, y / ink.cell) * ink.w + minOf(ink.w - 1, x / ink.cell)
-                    pen = ink.sure[spot] * ((round - .52f) / .12f).coerceAtMost(1f)
+                    // right beside a pen stroke lies paper; the grain of a printed colour is no pen, or the colour gets blotches (owner's lifebelt, 26.12.2026)
+                    pen = ink.sure[spot] * ((round - .52f) / .12f).coerceAtMost(1f) * maxOf(((closed[i].toInt() and 255) / FULL - .76f) / .10f, (.50f - l) / .10f).coerceIn(0f, 1f)
                     if (pen > 0f) {
                         // the whole stroke has one colour: a spot the camera saw almost black gets the colour of its stroke
                         val m0 = .299f * r + .587f * g + .114f * b
@@ -130,6 +131,11 @@ object SignumD2 {
                     val sure = strong.coerceIn(0f, 1f) * ((.78f - l) / .14f).coerceIn(0f, 1f)
                     val down = if (high > DEEP) 1f - (1f - (DEEP + (high - DEEP) * .35f) / high) * sure else 1f
                     r *= down; g *= down; b *= down
+                    // owner 26.12.2026: "every colour a little darker, 22 %, but leave the signatures alone": thin strokes are not touched here
+                    // around: the mean of the spot, or the grain of a print would come out in blotches; a stroke counts only on paper
+                    val thin = 1f - ((stroke - .12f) / .08f).coerceIn(0f, 1f) * ((round - .72f) / .12f).coerceIn(0f, 1f)
+                    val more = minOf(1f, (1f - tint(high, low, around) * thin) / down).coerceAtLeast(.88f - .10f * ((down - .88f) / .12f).coerceIn(0f, 1f))
+                    r *= more; g *= more; b *= more
                 }
                 px[i] = (0xff shl 24) or ((r * 255f + .5f).toInt() shl 16) or ((g * 255f + .5f).toInt() shl 8) or (b * 255f + .5f).toInt()
             }
@@ -184,14 +190,19 @@ object SignumD2 {
         // small black print is often a little reddish in a photo (owner's letter with captions, 26.12.2026); on a page with much black ink, red has to be surer
         var black = 0; var all = 0
         for (c in 0 until n) if (near[c] >= .15f) { all++; val r = nr[c] / near[c]; val g = ng[c] / near[c]; val b = nb[c] / near[c]; if (maxOf(r, g, b) - minOf(r, g, b) < .05f) black++ }
-        val reddish = if (black > all * .3f) .085f else .040f
+        val lamp = lampCast(nr, ng, nb, near)
+        val reddish = if (lamp[0] > 0f) .105f else if (black > all * .3f) .085f else .040f
+        // only brown and red spots are touched, never further than to grey: blue and green ink is right as it is
+        fun off(r: Float, g: Float, b: Float) = if (lamp[0] <= 0f || r < g || g < b) 0f else ((r - b) / (lamp[0] - lamp[2])).coerceIn(0f, 1f)
         for (c in 0 until n) {
             if (near[c] < .02f) continue
             var r = nr[c] / near[c]; var g = ng[c] / near[c]; var b = nb[c] / near[c]
+            off(r, g, b).let { r -= lamp[0] * it; g -= lamp[1] * it; b -= lamp[2] * it }
             var sure = if (near[c] < .15f) 0f else coloured(r, g, b, reddish)
             val far = c / iw / 3 * ww + c % iw / 3
             if (sure < 1f && count[far] > .2f) {
-                val wr = sr[far] / count[far]; val wg = sg[far] / count[far]; val wb = sb[far] / count[far]
+                var wr = sr[far] / count[far]; var wg = sg[far] / count[far]; var wb = sb[far] / count[far]
+                off(wr, wg, wb).let { wr -= lamp[0] * it; wg -= lamp[1] * it; wb -= lamp[2] * it }
                 // only where the spot itself leans the same way a little; black print beside a signature does not
                 val lean = if (wb > wr) ((b - (r + g) / 2 - .012f) / .014f).coerceIn(0f, 1f) else ((r - g - reddish * .55f) / .014f).coerceIn(0f, 1f) * (if (r > b) 1f else 0f)
                 val word = coloured(wr, wg, wb, reddish) * lean
@@ -209,6 +220,25 @@ object SignumD2 {
         }
         return out
     }
+
+    /**
+     * Owner's four pens (26.12.2026): under a warm lamp black ink is brown in the photo and was taken for a coloured pen. Brown means that red, green
+     * and blue go down in about equal steps; a red pen has nearly equal green and blue. When a good part of the ink is such a brown, that is the lamp,
+     * and it is taken off all the ink before the pens are told apart. All zero = no such cast.
+     */
+    private fun lampCast(r: FloatArray, g: FloatArray, b: FloatArray, near: FloatArray): FloatArray {
+        val a = Array(3) { ArrayList<Float>() }; var all = 0
+        for (c in near.indices) { if (near[c] < .15f) continue; all++
+            val x = r[c] / near[c]; val y = g[c] / near[c]; val z = b[c] / near[c]
+            if (x < y || y <= z || x - z < .045f || x - z > .20f || x - y > 1.7f * (y - z)) continue
+            val m = .299f * x + .587f * y + .114f * z; a[0].add(x - m); a[1].add(y - m); a[2].add(z - m) }
+        return if (all == 0 || a[0].size < all * .12f) FloatArray(3) else FloatArray(3) { median(a[it].toFloatArray()) }
+    }
+
+    private const val TINT = .22f
+    /** how much darker a printed colour is made: highlighters and pale tints stay clean (yellow would turn olive), what is dark already hardly changes; the hue stays */
+    internal fun tint(high: Float, low: Float, light: Float): Float =
+        TINT * ((.82f - light) / .12f).coerceIn(0f, 1f) * (((high - low) / high.coerceAtLeast(.01f) - .16f) / .26f).coerceIn(0f, 1f) * ((high - .22f) / .26f).coerceIn(0f, 1f)
 
     private const val DEEP = .76f // what is brighter in a strong printed colour is taken down (his FEK letter: 235 in the scan, 204 on the paper; good scans stay)
     private const val BLUE_CALM = .22f // how much darker blue ink is made (owner chose 22 % of 15, 22 and 30, 26.12.2026)
@@ -335,7 +365,8 @@ object SignumD2 {
                 val low = m - minOf(r, g, b); val up = maxOf(r, g, b) - m
                 if (low > 0f) fresh = minOf(fresh, maxOf(1f, m * .92f / low))
                 if (up > 0f) fresh = minOf(fresh, maxOf(1f, (250f - m) / up))
-                fun out(c: Float) = (m + (c - m) * fresh + .5f).toInt().coerceIn(0, 255)
+                val dark = 1f - tint(most.coerceAtMost(255f) / 255f, least / most.coerceAtLeast(1f) * most.coerceAtMost(255f) / 255f, m / 255f)
+                fun out(c: Float) = ((m + (c - m) * fresh) * dark + .5f).toInt().coerceIn(0, 255)
                 px[y * w + x] = (0xff shl 24) or (out(r) shl 16) or (out(g) shl 8) or out(b)
             }
         }
