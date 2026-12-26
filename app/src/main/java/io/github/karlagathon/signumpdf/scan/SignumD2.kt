@@ -78,6 +78,7 @@ object SignumD2 {
                 val p = px[i]
                 var r = (p shr 16 and 255) / FULL; var g = (p shr 8 and 255) / FULL; var b = (p and 255) / FULL
                 val chroma = maxOf(r, g, b) - minOf(r, g, b)
+                val stroke = ((closed[i].toInt() and 255) - here[x]) / FULL
                 // paper and its grain: white
                 if (chroma < .09f && (l >= WHITE || (l > .85f && around >= .865f) || crumbs[minOf(gh - 1, y / cell) * gw + minOf(gw - 1, x / cell)])) { px[i] = -1; continue }
                 val coloured = ((chroma - .08f) / .14f).coerceIn(0f, 1f)
@@ -87,8 +88,9 @@ object SignumD2 {
                     l >= KEEP -> KEEP + (l - KEEP) / (WHITE - KEEP) * (1f - KEEP)
                     else -> KEEP * Math.pow((l / KEEP).toDouble(), 1.0 + .55 * (1 - coloured)).toFloat()
                 }
+                // a pale grey watermark or crease that is no stroke goes softly to white, so no patch stays round a word
+                if (chroma < .09f && stroke < .07f && l > .765f) v += (1f - v) * ((l - .765f) / .035f).coerceAtMost(1f)
                 v += (l.coerceAtMost(1f) - v) * coloured * coloured // a panel or highlighter keeps its own lightness
-                val stroke = ((closed[i].toInt() and 255) - here[x]) / FULL
                 // unsharp on edges only
                 val edge = l - around
                 if (kotlin.math.abs(edge) > .045f) v = (v + edge * .7f).coerceIn(0f, 1f)
@@ -154,7 +156,9 @@ object SignumD2 {
             if (coloured(r / full, g / full, b / full, .040f) < .5f) for (k in 0 until size) rule[start + k * step] = true
         }
         for (y in 0 until h) { var from = 0; for (x in 0..w) if (x == w || !inked(y * w + x)) { if (x - from >= long) mark(y * w + from, 1, x - from); from = x + 1 } }
-        for (x in 0 until w) { var from = 0; for (y in 0..h) if (y == h || !inked(y * w + x)) { if (y - from >= long) mark(from * w + x, w, y - from); from = y + 1 } }
+        // down the page, but read line by line: jumping from line to line is slow on a phone
+        val since = IntArray(w)
+        for (y in 0..h) for (x in 0 until w) if (y == h || !inked(y * w + x)) { if (y - since[x] >= long) mark(since[x] * w + x, w, y - since[x]); since[x] = y + 1 }
         var sr = FloatArray(n); var sg = FloatArray(n); var sb = FloatArray(n); var count = FloatArray(n)
         for (y in 0 until h) for (x in 0 until w) {
             val i = y * w + x
@@ -165,7 +169,8 @@ object SignumD2 {
         fun spread(times: Int) = repeat(times) { sr = blur(sr, iw, ih); sg = blur(sg, iw, ih); sb = blur(sb, iw, ih); count = blur(count, iw, ih) }
         spread(3)
         val nr = sr; val ng = sg; val nb = sb; val near = count
-        spread(18) // the same over a few letters: the thin end of a coloured stroke belongs to its word
+        // the same over a few letters: the thin end of a coloured stroke belongs to its word. On a grid of a third, so it costs nothing
+        val ww = (iw + 2) / 3; sr = wide(sr, iw, ih); sg = wide(sg, iw, ih); sb = wide(sb, iw, ih); count = wide(count, iw, ih)
         // small black print is often a little reddish in a photo (owner's letter with captions, 26.12.2026); on a page with much black ink, red has to be surer
         var black = 0; var all = 0
         for (c in 0 until n) if (near[c] >= .15f) { all++; val r = nr[c] / near[c]; val g = ng[c] / near[c]; val b = nb[c] / near[c]; if (maxOf(r, g, b) - minOf(r, g, b) < .05f) black++ }
@@ -174,8 +179,9 @@ object SignumD2 {
             if (near[c] < .02f) continue
             var r = nr[c] / near[c]; var g = ng[c] / near[c]; var b = nb[c] / near[c]
             var sure = if (near[c] < .15f) 0f else coloured(r, g, b, reddish)
-            if (sure < 1f && count[c] > .02f) {
-                val wr = sr[c] / count[c]; val wg = sg[c] / count[c]; val wb = sb[c] / count[c]
+            val far = c / iw / 3 * ww + c % iw / 3
+            if (sure < 1f && count[far] > .2f) {
+                val wr = sr[far] / count[far]; val wg = sg[far] / count[far]; val wb = sb[far] / count[far]
                 // only where the spot itself leans the same way a little; black print beside a signature does not
                 val lean = if (wb > wr) ((b - (r + g) / 2 - .012f) / .014f).coerceIn(0f, 1f) else ((r - g - reddish * .55f) / .014f).coerceIn(0f, 1f) * (if (r > b) 1f else 0f)
                 val word = coloured(wr, wg, wb, reddish) * lean
@@ -426,11 +432,24 @@ object SignumD2 {
         return out
     }
 
-    private fun blur(a: FloatArray, gw: Int, gh: Int): FloatArray = FloatArray(a.size) { i ->
-        val gx = i % gw; val gy = i / gw
-        var sum = 0f
-        for (dy in -1..1) for (dx in -1..1) sum += a[(gy + dy).coerceIn(0, gh - 1) * gw + (gx + dx).coerceIn(0, gw - 1)]
-        sum / 9f
+    /** mean of 3 x 3 places; two passes of plain additions, because it is asked for many times on a phone */
+    private fun blur(a: FloatArray, gw: Int, gh: Int): FloatArray {
+        val mid = FloatArray(a.size); val out = FloatArray(a.size)
+        for (y in 0 until gh) { val o = y * gw
+            if (gw == 1) mid[o] = a[o] * 3 else {
+                for (x in 1 until gw - 1) mid[o + x] = a[o + x - 1] + a[o + x] + a[o + x + 1]
+                mid[o] = a[o] * 2 + a[o + 1]; mid[o + gw - 1] = a[o + gw - 1] * 2 + a[o + gw - 2] } }
+        for (y in 0 until gh) { val o = y * gw; val u = maxOf(0, y - 1) * gw; val d = minOf(gh - 1, y + 1) * gw
+            for (x in 0 until gw) out[o + x] = (mid[u + x] + mid[o + x] + mid[d + x]) / 9f }
+        return out
+    }
+
+    /** a wide mean (about 20 places across) on a grid of a third */
+    private fun wide(a: FloatArray, gw: Int, gh: Int): FloatArray {
+        val w = (gw + 2) / 3; val h = (gh + 2) / 3; var s = FloatArray(w * h)
+        for (y in 0 until gh) { val o = y / 3 * w; for (x in 0 until gw) s[o + x / 3] += a[y * gw + x] }
+        s = blur(blur(s, w, h), w, h)
+        return s
     }
 
     private fun luma(p: Int) = ((p shr 16 and 255) * 77 + (p shr 8 and 255) * 150 + (p and 255) * 29) shr 8
