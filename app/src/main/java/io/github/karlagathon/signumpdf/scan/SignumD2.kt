@@ -258,14 +258,21 @@ object SignumD2 {
      * clearly above it, on every sample; brown (red, green and blue going down in equal steps) is black in warm light, a red pen has equal green and blue. Pure (tested).
      */
     internal fun decide(words: List<Word>) {
-        val grey = words.filter { it.red > -.02f && it.red < .06f && it.blue > -.13f && it.blue < .006f }
+        val grey = words.filter { it.red > -.02f && it.red < .06f && it.blue > -.13f && it.blue < .012f }
         val known = grey.isNotEmpty() && grey.sumOf { it.ink.toDouble() } > words.sumOf { it.ink.toDouble() } * .10
         fun mid(f: (Word) -> Float) = if (known) median(FloatArray(grey.size) { f(grey[it]) }) else 0f
         val m = { w: Word -> .299f * w.r + .587f * w.g + .114f * w.b }
         val lr = mid { it.r - m(it) }; val lg = mid { it.g - m(it) }; val lb = mid { it.b - m(it) }
         val lampBlue = minOf(0f, lb - (lr + lg) / 2); val lampRed = maxOf(0f, lr - lg)
+        // a pen stands apart from black ink. When there are many words in between, black print is slowly getting bluish across the page: that is the light
+        // (a letter from another phone, 26.12.2026), and a faint blue word is left as it is
+        val edge = lampBlue + .036f
+        val top = if (known) FloatArray(grey.size) { grey[it].blue }.also { it.sort() }[(grey.size - 1) * 9 / 10] else 0f // the bluest of the black words
+        val between = words.sumOf { if (it.red < .06f && it.blue > top + .012f && it.blue < edge) it.ink.toDouble() else 0.0 }
+        val faint = words.sumOf { if (it.red < .06f && it.blue >= edge && it.blue < .07f) it.ink.toDouble() else 0.0 }
+        val light = known && between > faint * .8
         for (w in words) {
-            val blue = if (w.b <= w.g || w.red >= .06f) 0f
+            val blue = if (w.b <= w.g || w.red >= .06f || (light && w.blue < .07f)) 0f
                 else if (!known) ((w.blue - .012f) / .008f).coerceIn(0f, 1f) // black ink alone never leans to blue
                 else minOf((w.blue - lampBlue - .040f) / .010f, (w.blue - .008f) / .006f).coerceIn(0f, 1f)
             val red = ((w.red - maxOf(0f, lampRed - .015f) - .062f) / .018f).coerceIn(0f, 1f) * ((w.red - 2.1f * w.warm) / (.4f * w.warm.coerceAtLeast(.004f))).coerceIn(0f, 1f) * ((w.warm + .008f) / .008f).coerceIn(0f, 1f) // small print in a photo is reddish too, but towards violet

@@ -154,6 +154,8 @@ class SignumD2Test {
         assertTrue(blue.pen > .9f && red.pen > .9f); for (p in listOf(black, brown, caption)) assertEquals(0f, p.pen, 0f); assertTrue(black.plain && brown.plain && !blue.plain && !red.plain)
         // the same faint blue beside black ink that is quite neutral is black writing in cool light (his list of signatures)
         val faint = word(.52f, .527f, .543f); SignumD2.decide(listOf(faint, word(.5f, .492f, .492f))); assertEquals(0f, faint.pen, 0f)
+        // black print that gets bluish little by little is light, not a pen
+        val print = (0..10).map { word(.40f, .40f, .40f + it * .005f) }; SignumD2.decide(print); for (p in print) assertEquals(0f, p.pen, 0f)
     }
 
     /** 1.7.8: an invented blue box under a warm lamp, darker band on top, big cream lettering: the letters turn white, the band stays darker */
