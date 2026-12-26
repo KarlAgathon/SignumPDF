@@ -183,8 +183,8 @@ class Update178Test {
         turn(true); assertEquals("Documents", words("scan160_path").trim()); turn(false); save(); assertTrue(File(base, "$stem once.pdf").length() > 500); assertEquals("downloads", Prefs.saveTree166); tap("scan167_done"); rule.waitUntil(10_000) { App.top == Screen.Home }
         kindScan("DOCUMENT"); toSave("$stem next"); assertEquals("Downloads › Signum › Documents", words("scan160_path").trim())
         // a folder whose right was taken back: the scan goes to Documents, nothing crashes
-        ui { Prefs.saveTree166 = "content://com.android.externalstorage.documents/tree/primary%3AGone" }; kindScan("CARD"); wait("scan_finish"); 
-        (dir.listFiles().orEmpty() + base.listFiles().orEmpty()).filter { it.name.startsWith(stem) }.forEach { it.delete() }
+        ui { Prefs.saveTree166 = "content://com.android.externalstorage.documents/tree/primary%3AGone" }; kindScan("BOOK"); toSave("$stem gone"); assertEquals("Documents › Signum › Books", words("scan160_path").trim())
+        for (d in listOf(dir, base)) d.listFiles().orEmpty().forEach { f -> if (f.name.startsWith(stem)) f.delete() }
     }
 
     @Test fun e_everyLanguage() {
