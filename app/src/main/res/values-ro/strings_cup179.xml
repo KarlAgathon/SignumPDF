@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="cup179_label">Cafea</string>
+    <string name="cup179_title">Oferă-mi o cafea</string>
+    <string name="cup179_text">O donație îl ajută pe autor să dezvolte în continuare Signum.</string>
+    <string name="cup179_all">Toate funcțiile sunt deja deblocate</string>
+    <string name="cup179_ads">Fără reclame</string>
+    <string name="cup179_nothing">Donația nu deblochează nimic în plus</string>
+    <string name="cup179_go">Continuă la PayPal</string>
+    <string name="cup179_free">Complet voluntar</string>
+</resources>

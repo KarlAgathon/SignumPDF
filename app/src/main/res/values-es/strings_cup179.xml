@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="cup179_label">Café</string>
+    <string name="cup179_title">Invítame a un café</string>
+    <string name="cup179_text">Una donación ayuda al autor a seguir desarrollando Signum.</string>
+    <string name="cup179_all">Todas las funciones ya están desbloqueadas</string>
+    <string name="cup179_ads">Sin anuncios</string>
+    <string name="cup179_nothing">La donación no desbloquea nada más</string>
+    <string name="cup179_go">Continuar a PayPal</string>
+    <string name="cup179_free">Totalmente voluntario</string>
+</resources>

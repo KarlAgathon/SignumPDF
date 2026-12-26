@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="cup179_label">Kahvi</string>
+    <string name="cup179_title">Tarjoa minulle kahvi</string>
+    <string name="cup179_text">Lahjoitus auttaa tekijää jatkamaan Signumin kehittämistä.</string>
+    <string name="cup179_all">Kaikki toiminnot ovat jo käytössä</string>
+    <string name="cup179_ads">Ei mainoksia</string>
+    <string name="cup179_nothing">Lahjoitus ei avaa mitään lisää</string>
+    <string name="cup179_go">Jatka PayPaliin</string>
+    <string name="cup179_free">Täysin vapaaehtoista</string>
+</resources>

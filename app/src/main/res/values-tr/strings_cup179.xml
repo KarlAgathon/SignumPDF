@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="cup179_label">Kahve</string>
+    <string name="cup179_title">Bana bir kahve ısmarla</string>
+    <string name="cup179_text">Bağış, geliştiricinin Signum’u geliştirmeye devam etmesine yardımcı olur.</string>
+    <string name="cup179_all">Tüm özellikler zaten açık</string>
+    <string name="cup179_ads">Reklam yok</string>
+    <string name="cup179_nothing">Bağış ek bir özellik açmaz</string>
+    <string name="cup179_go">PayPal’a devam et</string>
+    <string name="cup179_free">Tamamen gönüllü</string>
+</resources>

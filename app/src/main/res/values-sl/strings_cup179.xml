@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="cup179_label">Kava</string>
+    <string name="cup179_title">Povabi me na kavo</string>
+    <string name="cup179_text">Donacija avtorju pomaga, da naprej razvija Signum.</string>
+    <string name="cup179_all">Vse možnosti so že odklenjene</string>
+    <string name="cup179_ads">Brez oglasov</string>
+    <string name="cup179_nothing">Donacija ne odklene ničesar dodatnega</string>
+    <string name="cup179_go">Nadaljuj na PayPal</string>
+    <string name="cup179_free">Povsem prostovoljno</string>
+</resources>

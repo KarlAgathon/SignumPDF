@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="cup179_label">Kawa</string>
+    <string name="cup179_title">Postaw mi kawę</string>
+    <string name="cup179_text">Darowizna pomaga autorowi dalej rozwijać Signum.</string>
+    <string name="cup179_all">Wszystkie funkcje są już odblokowane</string>
+    <string name="cup179_ads">Bez reklam</string>
+    <string name="cup179_nothing">Darowizna nie odblokowuje niczego więcej</string>
+    <string name="cup179_go">Przejdź do PayPal</string>
+    <string name="cup179_free">Całkowicie dobrowolne</string>
+</resources>

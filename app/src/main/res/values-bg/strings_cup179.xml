@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="cup179_label">Кафе</string>
+    <string name="cup179_title">Почерпи ме с кафе</string>
+    <string name="cup179_text">Дарението помага на автора да продължи да развива Signum.</string>
+    <string name="cup179_all">Всички функции вече са отключени</string>
+    <string name="cup179_ads">Без реклами</string>
+    <string name="cup179_nothing">Дарението не отключва нищо допълнително</string>
+    <string name="cup179_go">Продължи към PayPal</string>
+    <string name="cup179_free">Напълно доброволно</string>
+</resources>

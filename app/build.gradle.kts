@@ -12,8 +12,8 @@ android {
         applicationId = "io.github.karlagathon.signumpdf"
         minSdk = 26
         targetSdk = 35
-        versionCode = 173
-        versionName = "1.7.8"
+        versionCode = 174
+        versionName = "1.7.9"
         buildConfigField("boolean", "DIAGNOSTICS_INVITE", (project.findProperty("signumDiagnosticsInvite") == "true").toString())
         // 1.2.3 Smart Update: a public HTTPS manifest chosen by the owner (no token, no source code); empty = not set up
         // 1.2.6 (owner decision 07.12.2026): Stable channel in the public update repo (manifest + signed APK only,
@@ -57,7 +57,7 @@ android {
             // beside the released one. Tags are always built without it.
             if (providers.gradleProperty("signumBeta").orNull == "true") {
                 applicationIdSuffix = ".beta"
-                versionNameSuffix = "-BETA9"
+                versionNameSuffix = "-BETA1"
                 manifestPlaceholders["appLabel"] = "Signum Beta"
                 manifestPlaceholders["appIcon"] = "@mipmap/ic_launcher_beta"
             }

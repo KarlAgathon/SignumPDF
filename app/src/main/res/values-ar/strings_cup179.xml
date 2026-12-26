@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="cup179_label">قهوة</string>
+    <string name="cup179_title">ادعُني إلى فنجان قهوة</string>
+    <string name="cup179_text">التبرع يساعد المطوّر على مواصلة تطوير Signum.</string>
+    <string name="cup179_all">جميع الميزات مفتوحة بالفعل</string>
+    <string name="cup179_ads">بدون إعلانات</string>
+    <string name="cup179_nothing">التبرع لا يفتح أي ميزة إضافية</string>
+    <string name="cup179_go">المتابعة إلى PayPal</string>
+    <string name="cup179_free">طوعي تمامًا</string>
+</resources>

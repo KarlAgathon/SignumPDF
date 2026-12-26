@@ -360,6 +360,10 @@ object Prefs {
         get() = io.github.karlagathon.signumpdf.scan.Speed178.of(sp.getString("scan_speed178", null))
         set(v) { sp.edit().putString("scan_speed178", v.name).apply() }
     /** 1.7.8: the window about SD2 was shown once */
+    /** 1.7.9: when he last went on to PayPal; the cup is quiet for 30 days then */
+    var cupWent179: Long
+        get() = sp.getLong("cup_went179", 0L)
+        set(v) { sp.edit().putLong("cup_went179", v).apply() }
     var sd2Seen178: Boolean
         get() = sp.getBoolean("sd2_seen178", false)
         set(v) { sp.edit().putBoolean("sd2_seen178", v).apply() }

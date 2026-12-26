@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="cup179_label">Кофе</string>
+    <string name="cup179_title">Угостите меня кофе</string>
+    <string name="cup179_text">Пожертвование помогает автору развивать Signum дальше.</string>
+    <string name="cup179_all">Все функции уже открыты</string>
+    <string name="cup179_ads">Без рекламы</string>
+    <string name="cup179_nothing">Пожертвование не открывает ничего дополнительно</string>
+    <string name="cup179_go">Перейти в PayPal</string>
+    <string name="cup179_free">Полностью добровольно</string>
+</resources>

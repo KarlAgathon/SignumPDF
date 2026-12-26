@@ -240,6 +240,7 @@ fun HomeScreen() {
     }
 
     val low = io.github.karlagathon.signumpdf.ui.components.fit157().low
+    CupWindow179()
     ScreenColumn {
         if (tab == 1) Column(Modifier.weight(1f)) { ToolsBody(embedded = true, initialQuery = toolQuery) }
         if (tab == 2) Column(Modifier.weight(1f)) { if (!low) SignumTopBar(stringResource(R.string.nav_files)); FilesScreen() }
@@ -258,6 +259,7 @@ fun HomeScreen() {
                     IconButton(onClick = { searching = !searching; query = "" }) {
                         Icon(if (searching) Icons.Outlined.Close else Icons.Outlined.Search, stringResource(R.string.search), tint = c.text)
                     }
+                    CupKey179(low)
                 }
                 HorizontalDivider(color = c.separator)
             }
