@@ -2115,10 +2115,7 @@ fun ScanScreen() {
             val low158 = io.github.karlagathon.signumpdf.ui.components.fit157().lying; val flat160 = io.github.karlagathon.signumpdf.ui.components.fit157().low
             // the page; tap = whole screen (idea 7), hold = the original photo (idea 3)
             val why160 = ScanWhy153.find(softPages, page.file.absolutePath)
-            // 1.7.8 (Leo: a golden dot in the middle of the page that goes away when it is touched): on some phones this part of the screen was not drawn
-            // again when the finished page came, so the small first picture stayed with the last trace of the waiting ring. It now gets a new layer then
-            val zoom178 = remember(reviewPage ?: page) { Zoom178() }
-            val sheet158: @Composable (Modifier) -> Unit = { where -> androidx.compose.runtime.key(fresh160) { Box(where.clipToBounds()) {
+            val sheet158: @Composable (Modifier) -> Unit = { where -> Box(where.clipToBounds()) {
                 val original = if (holdOriginal149) originalPreview(page.file, 1600) else null
                 val shown = original ?: preview?.bitmap
                 // 1.6.2: the pages stand beside the small pictures, so the page gets that room; while a size is chosen the real paper is shown
@@ -2129,13 +2126,13 @@ fun ScanScreen() {
                     else if (placing162 && drawnSign162 == null && spec162 != null)
                         SignOnPage162(spec162, shown, io.github.karlagathon.signumpdf.sign.SignatureVault.loadBitmap(spec162.id), true) { next -> userCommit(pages.mapIndexed { i, p -> if (i == selected) p.copy(sign = next.encode()) else p }, selected) }
                     else {
-                        ZoomImage(shown, reviewPage ?: page, onHold = { holdOriginal149 = it }, zoom = zoom178) { if (tool149 != "sign") fullPreview = true }
+                        ZoomImage(shown, reviewPage ?: page, onHold = { holdOriginal149 = it }) { if (tool149 != "sign") fullPreview = true }
                         // until the finished page is drawn the signature stays where it was put
                         if (spec162 != null && drawnSign162 == null) SignOnPage162(spec162, shown, io.github.karlagathon.signumpdf.sign.SignatureVault.loadBitmap(spec162.id), false) {}
                     }
                 } else Text(stringResource(if (previewFailed) R.string.scan_preview_failed else R.string.loading),
                     color = colors.text, modifier = Modifier.align(Alignment.Center).padding(12.dp))
-                if (shown != null && !fresh160 && !previewFailed) androidx.compose.material3.CircularProgressIndicator(Modifier.align(Alignment.Center).size(44.dp).testTag("scan160_wait"), color = Gold149, strokeWidth = 3.dp)
+                if (shown != null && !fresh160 && !previewFailed) Wait178(Modifier.align(Alignment.Center).size(44.dp).testTag("scan160_wait"), Gold149)
                 if (holdOriginal149) Box(Modifier.align(Alignment.TopCenter).padding(top = 10.dp).clip(RoundedCornerShape(18.dp))
                     .background(Color(0xFF26241F)).border(1.dp, Gold149, RoundedCornerShape(18.dp)).padding(horizontal = 16.dp, vertical = 8.dp)
                     .testTag("scan149_original_label")) {
@@ -2151,7 +2148,7 @@ fun ScanScreen() {
                     }
                     LaunchedEffect(msg) { kotlinx.coroutines.delay(4000); if (undoBar149 == msg) undoBar149 = null }
                 }
-            } } }
+            } }
             val below158: @Composable androidx.compose.foundation.layout.ColumnScope.() -> Unit = {
             if (preview?.fallback == true) Text(stringResource(R.string.scan_gray_fallback), color = colors.text2,
                 modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp))
@@ -2807,13 +2804,10 @@ private fun originalPreview(file: File, maxSide: Int): Bitmap? {
     return image
 }
 
-/** how far a page is enlarged and moved; kept outside the picture, so a new picture of the same page stays where it is */
-internal class Zoom178 { var scale by mutableFloatStateOf(1f); var offset by mutableStateOf(Offset.Zero) }
-
 @Composable
-internal fun ZoomImage(b: Bitmap, key: Any, onHold: ((Boolean) -> Unit)? = null, zoom: Zoom178 = remember(key) { Zoom178() }, onTap: () -> Unit) {
-    var scale by zoom::scale
-    var offset by zoom::offset
+internal fun ZoomImage(b: Bitmap, key: Any, onHold: ((Boolean) -> Unit)? = null, onTap: () -> Unit) {
+    var scale by remember(key) { mutableFloatStateOf(1f) }
+    var offset by remember(key) { mutableStateOf(Offset.Zero) }
     var area by remember { mutableStateOf(IntSize.Zero) }
     Image(
         b.asImageBitmap(), null,
@@ -2836,7 +2830,7 @@ internal fun ZoomImage(b: Bitmap, key: Any, onHold: ((Boolean) -> Unit)? = null,
             .pointerInput(key) {
                 detectTapGestures(onTap = { onTap() },
                     // 1.4.9 idea 3: hold a finger on the page = the original photo, let go = the filter again
-                    onPress = { if (onHold != null) try { tryAwaitRelease() } finally { onHold(false) } },
+                    onPress = { if (onHold != null) { tryAwaitRelease(); onHold(false) } },
                     onLongPress = { onHold?.invoke(true) }, onDoubleTap = {
                     if (scale > 1f) { scale = 1f; offset = Offset.Zero } else scale = 2.5f
                 })

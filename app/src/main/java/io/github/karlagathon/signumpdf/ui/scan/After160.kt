@@ -166,7 +166,7 @@ internal fun AfterView160(shot: Shot160, picture: Bitmap?, onRetake: () -> Unit,
             Row(verticalAlignment = Alignment.CenterVertically) { Icon(Icons.Outlined.CheckCircle, null, tint = Gold150, modifier = Modifier.size(24.dp))
                 Text(stringResource(if (picture == null) R.string.d158_taken else if (calm) R.string.d160_calm else if (shot.soft) R.string.d158_taken else R.string.d158_sharp), color = Color.White, fontSize = if (calm) 21.sp else 18.sp, lineHeight = 25.sp, fontWeight = if (calm) FontWeight.Bold else FontWeight.SemiBold, modifier = Modifier.padding(start = 9.dp).testTag("after160_words")) }
             // the clock is not running before the picture is there
-            if (picture == null) androidx.compose.material3.CircularProgressIndicator(Modifier.padding(top = 10.dp).size(28.dp), color = Gold150, strokeWidth = 3.dp)
+            if (picture == null) Wait178(Modifier.padding(top = 10.dp).size(28.dp), Gold150)
             else if (calm) Text(stringResource(R.string.d160_calm_sub), color = Color(0xFFD9D5CB), fontSize = 16.sp, lineHeight = 21.sp, textAlign = TextAlign.Center, modifier = Modifier.padding(top = 4.dp))
             else Row(Modifier.padding(top = 9.dp), verticalAlignment = Alignment.CenterVertically) {
                 Text(stringResource(when (shot.next) { Next160.TURN -> R.string.d160_in_back; Next160.LAST -> R.string.d160_in_done; Next160.MORE -> R.string.d160_in_next }), color = Color.White, fontSize = 21.sp, lineHeight = 26.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f, fill = false).testTag("after160_next_words"))
