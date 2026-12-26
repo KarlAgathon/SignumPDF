@@ -97,7 +97,7 @@ class Update179Test {
 
     private fun e(land: Boolean) = name + (if (land) "_land" else "") + "_" + ctx.resources.configuration.locales[0].language
     private fun nodes(tag: String) = rule.onAllNodesWithTag(tag, useUnmergedTree = true).fetchSemanticsNodes()
-    private fun inside(tag: String) { wait(tag); val v = view(); nodes(tag).forEach { n -> val b = n.boundsInWindow; assertTrue("$tag is cut: $b of ${n.size}", b.width >= n.size.width - 2 && b.height >= n.size.height - 2 && b.left >= -1 && b.right <= v.width + 1 && b.bottom <= v.height + 1) } }
+    private fun inside(tag: String) { wait(tag); val v = view(); nodes(tag).forEach { n -> val b = n.boundsInWindow; assertTrue("$tag is cut: $b of ${n.size}", (tag == "move_pad" || b.width >= n.size.width - 2 && b.height >= n.size.height - 2) && b.left >= -1 && b.right <= v.width + 1 && b.bottom <= v.height + 1) } }
     private fun gone(tag: String) = rule.waitUntil(15_000) { nodes(tag).isEmpty() }
 
     @Test fun a_cup() { val went = Prefs.cupWent179; try { for (land in listOf(false, true)) { ui { App.home() }; turn(land); wait("home_cup"); inside("home_cup"); shot("900_home_${e(land)}")
@@ -144,9 +144,9 @@ class Update179Test {
             tap(dots); wait("one159"); Thread.sleep(700); shot("912_row_$x"); apart("one159"); tap("one159_insert"); Thread.sleep(900); shot("913_insert_$x"); apart("one159"); back(); Thread.sleep(400); if (has("one159")) back(); waitDots()
             // Text and Shapes: one thing is open at a time; the panel can be moved and never comes onto the icons
             for (k in listOf("text", "shapes")) { tap("dock144_$k"); wait("dock144_panel"); Thread.sleep(700); shot("914_${k}_$x"); assertTrue("the dots wait", !has(dots) && !has("one159")); apart("dock144_panel"); inside("dock144_panel")
-                val g = box("dock144_panel_handle"); finger(g.center, Offset(2f, g.center.y)); apart("dock144_panel"); val r = box("dock144_panel_resize"); finger(r.center, Offset(w - 3f, h - 3f)); Thread.sleep(300); shot("915_${k}_large_$x"); apart("dock144_panel"); tap("dock144_close"); gone("dock144_panel"); waitDots() }
+                val g = box("dock144_panel_handle"); finger(g.center, Offset(2f, g.center.y)); apart("dock144_panel"); val r = box("dock144_panel_resize"); finger(r.center, Offset(if (g.center.x < r.center.x) w - 3f else 3f, h - 3f)); Thread.sleep(300); shot("915_${k}_large_$x"); apart("dock144_panel"); tap("dock144_close"); gone("dock144_panel"); waitDots() }
             // the signature is touched: handles and joystick, no bar
-            roll(id, 470f); finger(at(id, 342f, 480f)); rule.waitUntil(10_000) { on { state(id).selected } == "sig" }; wait("move_pad"); Thread.sleep(700); shot("916_joystick_$x"); assertTrue("no bar by itself", !has("edit_tools153")); apart("move_pad", dots); inside("move_pad")
+            roll(id, 470f); finger(at(id, 342f, 480f)); rule.waitUntil(10_000) { on { state(id).selected } == "sig" }; wait("move_pad"); Thread.sleep(700); shot("916_joystick_$x"); assertTrue("no bar by itself", !has("edit_tools153")); apart("move_pad", dots); inside("move_pad"); inside("pad146_holder")
             val before = on { state(id).selectedOverlay()!! }; tap("pad_right"); Thread.sleep(500); assertTrue(on { state(id).selectedOverlay()!!.cx } > before.cx); val p = box("move_pad"); finger(Offset(p.left + 30, p.top + 30), Offset(5f, 5f)); Thread.sleep(500); shot("917_moved_$x"); apart("move_pad"); finger(Offset(box("move_pad").left + 30, box("move_pad").top + 30), Offset(p.left + 30, p.top + 30))
             // put away it stays away, the icon brings it back
             tap("move_pad_hide"); gone("move_pad"); shot("918_away_$x"); roll(id, 470f); finger(at(id, 480f, 560f)); rule.waitUntil(10_000) { on { !state(id).editing153 } }; waitDots(); finger(at(id, 342f, 480f)); rule.waitUntil(10_000) { on { state(id).selected } == "sig" }; Thread.sleep(900); assertTrue("stays away", !has("move_pad")); tap("dock144_move"); wait("move_pad")

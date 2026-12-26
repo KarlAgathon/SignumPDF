@@ -69,6 +69,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.foundation.gestures.detectDragGestures
+import androidx.compose.foundation.systemGestureExclusion
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.layout
@@ -220,7 +221,7 @@ internal fun BoxScope.DockPanel144(title: String, onClose: () -> Unit, key: Stri
             }
             // resize corner
             Box(Modifier.align(Alignment.BottomEnd).size(30.dp).clip(RoundedCornerShape(topStart = 12.dp, bottomEnd = 18.dp))
-                .background(G144.copy(alpha = .85f))
+                .background(G144.copy(alpha = .85f)).systemGestureExclusion()
                 .pointerInput(key) {
                     detectDragGestures(onDragEnd = { save() }) { ch, d ->
                         ch.consume()
@@ -443,7 +444,8 @@ internal fun ScaledPad144(onDrag: (androidx.compose.ui.geometry.Offset) -> Unit 
     // 1.4.6 item 9: drag anywhere on the pad (not on the knob or a button, which use the touch themselves); the
     // deltas here are real screen pixels at every size, so a small pad moves as freely as a big one
     val drag = androidx.compose.runtime.rememberUpdatedState(onDrag)
-    Box(Modifier.pointerInput(Unit) { detectDragGestures { ch, d -> ch.consume(); drag.value(d) } }.testTag("pad146_holder")) {
+    // 1.7.9: at the edge of the screen a drag on the joystick must not be taken for the phone's Back gesture
+    Box(Modifier.systemGestureExclusion().pointerInput(Unit) { detectDragGestures { ch, d -> ch.consume(); drag.value(d) } }.testTag("pad146_holder")) {
         Box(Modifier.layout { m, _ ->
             val p = m.measure(androidx.compose.ui.unit.Constraints())
             layout((p.width * scale).roundToInt(), (p.height * scale).roundToInt()) {
