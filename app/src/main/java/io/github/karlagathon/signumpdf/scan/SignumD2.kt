@@ -169,7 +169,14 @@ object SignumD2 {
                 val p = px[y * w + x]
                 val r = p shr 16 and 255; val g = p shr 8 and 255; val b = p and 255
                 val k = minOf(lift * (page / l.coerceAtLeast(1f)).coerceIn(.6f, 1.8f), 255f / maxOf(1, r, g, b))
-                px[y * w + x] = (0xff shl 24) or ((r * k + .5f).toInt() shl 16) or ((g * k + .5f).toInt() shl 8) or (b * k + .5f).toInt()
+                // the colour a little fresher: away from its own grey, so the hue stays; lettering and glare are not coloured, nothing is clipped
+                val m = .299f * r + .587f * g + .114f * b
+                var fresh = 1f + .28f * ((saturation(p) - .22f) / .16f).coerceIn(0f, 1f)
+                val low = m - minOf(r, g, b); val up = maxOf(r, g, b) - m
+                if (low > 0f) fresh = minOf(fresh, maxOf(1f, m * .92f / low))
+                if (up > 0f) fresh = minOf(fresh, maxOf(1f, (250f / k - m) / up))
+                fun out(c: Int) = ((m + (c - m) * fresh) * k + .5f).toInt().coerceIn(0, 255)
+                px[y * w + x] = (0xff shl 24) or (out(r) shl 16) or (out(g) shl 8) or out(b)
             }
         }
     }

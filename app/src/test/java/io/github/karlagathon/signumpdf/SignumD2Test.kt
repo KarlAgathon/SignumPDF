@@ -47,6 +47,7 @@ class SignumD2Test {
         fun of(x: Int, y: Int) = card[y * w + x].let { Triple(it shr 16 and 255, it shr 8 and 255, it and 255) }
         for (x in listOf(40, 300, 560)) { val (r, g, b) = of(x, 650); assertTrue("$x: $r $g $b", g > r + 45 && g > b + 15 && g in 100..230) }
         assertTrue("even light", kotlin.math.abs(of(40, 650).second - of(560, 650).second) < 25)
+        val fresh = of(300, 650); assertTrue("fresher, not neon: $fresh", (fresh.second - fresh.first) / fresh.second.toFloat() in .51f..(.75f))
         val (r, g, b) = of(88, 385); assertTrue("lettering $r $g $b", minOf(r, g, b) > of(40, 650).second + 25)
     }
 

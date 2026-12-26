@@ -871,7 +871,10 @@ private fun renderScanPageBase0(page: ScanPage, maxSide: Int): ScanRender? {
             val began = android.os.SystemClock.elapsedRealtime()
             if (!crop.contentEquals(Perspective.FULL)) {
                 check(OpenCvScanner.initialize())
-                val trimmed = OpenCvScanner.cleanExterior(source, card = false)
+                // a page in one strong colour has no paper colour to paint its rim with (owner's green card, 26.12.2026)
+                val coloured = IntArray(source.width * source.height).let { source.getPixels(it, 0, source.width, 0, 0, source.width, source.height)
+                    io.github.karlagathon.signumpdf.scan.SignumD2.colouredPage(it, source.width, source.height) }
+                val trimmed = OpenCvScanner.cleanExterior(source, card = coloured)
                 if (trimmed !== source) { source.recycle(); source = trimmed }
             }
             val w = source.width; val h = source.height
