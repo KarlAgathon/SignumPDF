@@ -289,7 +289,7 @@ class Update159Test {
         // a shape is put on the page from the bar
         one("insert"); entry("one159", "shapes"); tap("one159_shapes"); wait("one159_back"); Thread.sleep(500); entry("one159", "shape_rectangle"); tap("one159_shape_rectangle"); rule.waitUntil(10_000) { state(id).pendingPlace != null }; shot("523_place")
         val (o, s) = spot(id, 0); finger(o + Offset(300 * s, 500 * s)); rule.waitUntil(10_000) { state(id).selectedOverlay() != null }; Thread.sleep(700); shot("524_placed"); none()
-        tap("tool153_move"); Thread.sleep(700); shot("525_moving"); wait("pad_knob"); if (!has("tool153_more")) tap("sr_menu_handle"); wait("tool153_more"); tap("tool153_more"); Thread.sleep(700); shot("526_more"); none(); assertTrue("one menu at a time", has("edit_tools153"))
+        if (!has("pad_knob")) tap("tool153_move"); Thread.sleep(700); shot("525_moving"); wait("pad_knob"); if (!has("tool153_more")) tap("sr_menu_handle"); wait("tool153_more"); tap("tool153_more"); Thread.sleep(700); shot("526_more"); none(); assertTrue("one menu at a time", has("edit_tools153"))
         back(); Thread.sleep(500); tap("editing_done151"); Thread.sleep(900); shot("527_clean"); none()
         // Move takes the chosen text at once
         choose(id, 0, "Pack the papers"); entry("mark_bar154", "x_move"); tap("mark_x_move"); try { rule.waitUntil(30_000) { state(id).selectedOverlay()?.text?.contains("Pack") == true } } catch (e: Throwable) { raw("FAIL_lift"); throw AssertionError("not lifted: ${state(id).overlays.map { it.kind to it.text }}, selected ${state(id).selected}, busy ${App.busy}", e) }; Thread.sleep(800); shot("528_lifted")
@@ -309,7 +309,7 @@ class Update159Test {
                 finger(where(), hold = hold); try { rule.waitUntil(10_000) { state(id).selected == key && state(id).editing153 } } catch (e: Throwable) { raw("FAIL_pick"); throw AssertionError("$key hold=$hold land=$land: selected ${state(id).selected}, editing ${state(id).editing153}", e) }
                 Thread.sleep(700); shot("530_${key}_${hold}_${e(land)}"); wait("tool153_move")
                 val bar = box("edit_tools153"); val (p, k) = spot(id, 0); val top = p.y + (o.cy - o.h / 2) * k; val end = p.y + (o.cy + o.h / 2) * k; assertTrue("$key is below the bar: $bar $top $end", end <= bar.top || top >= bar.bottom)
-                ; if (key == "sig" && hold == 0L) { tap("tool153_move"); wait("pad_knob"); Thread.sleep(600); shot("531_pad_${e(land)}"); val pad = box("pad_knob"); val b2 = box("edit_tools153"); assertTrue("the knob is in the bar: $pad $b2", b2.contains(pad.center) && !has("move_pad")); back() }
+                ; if (key == "sig" && hold == 0L) { if (!has("pad_knob")) tap("tool153_move"); wait("pad_knob"); Thread.sleep(600); shot("531_pad_${e(land)}"); val pad = box("pad_knob"); val b2 = box("edit_tools153"); assertTrue("the classic joystick stands beside the bar: $pad $b2", has("move_pad") && !b2.contains(pad.center)); back() }
                 tap("editing_done151"); Thread.sleep(700); rule.waitForIdle(); assertTrue("clean again", !state(id).editing153 && state(id).selected == null) }
         }
         ui { App.closeWorkspace(id) }
