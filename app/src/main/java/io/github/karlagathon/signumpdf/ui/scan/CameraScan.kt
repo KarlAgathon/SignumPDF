@@ -303,6 +303,7 @@ internal fun CameraScan(
     // 1.6.3 (a tester's slower phone took much longer for a paper): when the outline was first seen, and what this phone can do
     var foundAt163 by remember { mutableStateOf(0L) }
     val patient163 = remember { io.github.karlagathon.signumpdf.scan.Patient163(io.github.karlagathon.signumpdf.scan.SameView163::same) }
+    val calm178 = remember { io.github.karlagathon.signumpdf.scan.Calm178() }
     val patience178 = remember { io.github.karlagathon.signumpdf.scan.Patience178() }
     val light163 = remember { io.github.karlagathon.signumpdf.scan.Light163() }
     val pace163 = remember { io.github.karlagathon.signumpdf.scan.Pace163() }
@@ -912,7 +913,7 @@ internal fun CameraScan(
                                                 val previous = meteredOutline
                                                 val soft163 = !capturing && light163.focus(detection.quality == OpenCvScanner.Quality.BLURRED, gate.ready, now)
                                                 if (soft163) Diagnostics.mark("FOCUS_AGAIN")
-                                                if (!capturing && (soft163 || now - lastMetered > 4_000 &&
+                                                if (!capturing && !(frameKind.idDocument && now - lastMetered < 1_500) && (soft163 || now - lastMetered > 4_000 &&
                                                     (previous == null || sm.indices.any { kotlin.math.abs(sm[it] - previous[it]) > 0.08f }))) {
                                                     meteredOutline = sm
                                                     lastMetered = now
@@ -970,7 +971,18 @@ internal fun CameraScan(
                                             }
                                             val wanted178 = autoNow.value && !hold160Now.value && !autoPaused && ready && now > cooldown && sm != null && !capturing && !finishing
                                             // 1.7.8: an outline that cannot be a sheet gets one more second, never longer; its picture is then taken all the same
-                                            val armed = if (kindNow.value == ScanKind.DOCUMENT) patience178.may(wanted178, sm, frameAspect, now) else wanted178
+                                            val armed = if (kindNow.value == ScanKind.DOCUMENT) patience178.may(wanted178, sm, frameAspect, now)
+                                                else if (idDoc) calm178.may(wanted178, sm, detection.quality == OpenCvScanner.Quality.BLURRED || glaring, cardBackNow.value, now) { number ->
+                                                    // the focus belongs to the card before the picture, not after it
+                                                    val point = focusPoint; val control = camera.value?.cameraControl
+                                                    lastMetered = now; meteredOutline = sm
+                                                    if (point == null || control == null) calm178.focus(number, true)
+                                                    else runCatching {
+                                                        val f = control.startFocusAndMetering(androidx.camera.core.FocusMeteringAction.Builder(point, androidx.camera.core.FocusMeteringAction.FLAG_AF or androidx.camera.core.FocusMeteringAction.FLAG_AE)
+                                                            .setAutoCancelDuration(6, java.util.concurrent.TimeUnit.SECONDS).build())
+                                                        f.addListener({ calm178.focus(number, runCatching { f.get().isFocusSuccessful }.getOrDefault(false)) }, ContextCompat.getMainExecutor(vc))
+                                                    }.onFailure { calm178.focus(number, true) }
+                                                } else wanted178
                                             val reason = when {
                                                 !autoNow.value -> "manual"
                                                 capturing || finishing -> "busy"
@@ -998,6 +1010,7 @@ internal fun CameraScan(
                                             if (armed) {
                                                 cooldown = now + 800
                                                 readyAt = android.os.SystemClock.elapsedRealtime()
+                                                if (idDoc) Diagnostics.mark("CARD_CALMED_${calm178.took}ms" + if (calm178.gaveUp) "_LATE" else "")
                                                 if (still163) Diagnostics.mark("TAKEN_THOUGH_OUTLINE_JUMPS")
                                                 if (patience178.gaveUp && kindNow.value == ScanKind.DOCUMENT) Diagnostics.mark("TAKEN_WITH_ODD_OUTLINE")
                                                 shootNow.value()
