@@ -254,7 +254,7 @@ internal fun editTools159(st: WsState, actions: DocActions, h: BarHooks): EditRo
             },
             Item144("remove", Icons.Outlined.Delete, remove) { st.remove(sel.id) })
         native != null -> listOfNotNull(
-            Item144("move", Icons.Outlined.OpenWith, move, canModify) { st.sub153 = "move" },
+            Item144("move", Icons.Outlined.OpenWith, move, canModify) { st.dock144 = if (st.dock144 == "move") null else "move" },
             Item144("size", Icons.Outlined.PhotoSizeSelectLarge, size, canModify) { st.sub153 = "size" },
             // a vector logo has no picture to turn or replace, so these two are not offered for it
             if (native.graphic == null) Item144("turn", Icons.AutoMirrored.Outlined.RotateRight, turn, canModify) { actions.turnNativeImage(native) } else null,

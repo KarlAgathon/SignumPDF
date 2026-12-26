@@ -126,6 +126,7 @@ object Prefs {
         nightView = sp.getBoolean("night_view", false)
         sepia157 = sp.getBoolean("paper_sepia157", false)
         touch159State = sp.getBoolean("touch159", true)
+        dial179State = sp.getBoolean("dial179", true)
         darkPagesMode = sp.getInt("dark_pages", if (nightView) 2 else 0).coerceIn(0, 2)
         textSize = sp.getInt("text_size", 1).coerceIn(0, 3)
         aiSummary = sp.getBoolean("ai_summary_on", false)
@@ -378,6 +379,15 @@ object Prefs {
         get() = touch159State
         set(v) { touch159State = v; sp.edit().putBoolean("touch159", v).apply() }
     private var touch159State by mutableStateOf(true)
+    /** 1.7.9: the joystick was put away; it comes only when it is called */
+    var padAway179: Boolean
+        get() = sp.getBoolean("pad_away179", false)
+        set(v) { sp.edit().putBoolean("pad_away179", v).apply() }
+    /** 1.7.9: Text, Shapes and the joystick on the left of every document */
+    var dial179: Boolean
+        get() = dial179State
+        set(v) { dial179State = v; sp.edit().putBoolean("dial179", v).apply() }
+    private var dial179State by mutableStateOf(true)
     /** 1.5.9 the wide magnifier: how large, whole sentence or the page itself, paper (0 white, 1 cream, 2 black) */
     var lensZoom159: Int
         get() = sp.getInt("lens_zoom159", 1).coerceIn(0, 4)

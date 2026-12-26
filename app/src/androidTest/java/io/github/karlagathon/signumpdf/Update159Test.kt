@@ -289,7 +289,7 @@ class Update159Test {
         // a shape is put on the page from the bar
         one("insert"); entry("one159", "shapes"); tap("one159_shapes"); wait("one159_back"); Thread.sleep(500); entry("one159", "shape_rectangle"); tap("one159_shape_rectangle"); rule.waitUntil(10_000) { state(id).pendingPlace != null }; shot("523_place")
         val (o, s) = spot(id, 0); finger(o + Offset(300 * s, 500 * s)); rule.waitUntil(10_000) { state(id).selectedOverlay() != null }; Thread.sleep(700); shot("524_placed"); none()
-        tap("tool153_move"); Thread.sleep(700); shot("525_moving"); wait("pad_knob"); back(); wait("tool153_more"); tap("tool153_more"); Thread.sleep(700); shot("526_more"); none(); assertTrue("one menu at a time", has("edit_tools153"))
+        tap("tool153_move"); Thread.sleep(700); shot("525_moving"); wait("pad_knob"); if (!has("tool153_more")) tap("sr_menu_handle"); wait("tool153_more"); tap("tool153_more"); Thread.sleep(700); shot("526_more"); none(); assertTrue("one menu at a time", has("edit_tools153"))
         back(); Thread.sleep(500); tap("editing_done151"); Thread.sleep(900); shot("527_clean"); none()
         // Move takes the chosen text at once
         choose(id, 0, "Pack the papers"); entry("mark_bar154", "x_move"); tap("mark_x_move"); try { rule.waitUntil(30_000) { state(id).selectedOverlay()?.text?.contains("Pack") == true } } catch (e: Throwable) { raw("FAIL_lift"); throw AssertionError("not lifted: ${state(id).overlays.map { it.kind to it.text }}, selected ${state(id).selected}, busy ${App.busy}", e) }; Thread.sleep(800); shot("528_lifted")

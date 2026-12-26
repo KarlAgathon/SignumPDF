@@ -138,6 +138,8 @@ open class BarSpot157(val key: String) {
     private var aside by mutableStateOf<Int?>(null)
     /** its upper edge in the window while it is open, -1 = not there: other panels stand above it */
     var top159 by mutableFloatStateOf(-1f)
+    /** 1.7.9: its lower edge: the icons on the left stand above or below it */
+    var bottom179 by mutableFloatStateOf(-1f)
     internal fun step159(aw: Int, ah: Int, w: Int, h: Int, freeW: Int, freeH: Int, keys: Int, areaTop: Float) {
         val c = clear159; aside = null
         aside = if (c == null || h == 0 || ah == 0) null else Place157.dodge(place(aw, ah, w, h, freeW, freeH, keys).y, h, ah, (c.first - areaTop).roundToInt(), (c.second - areaTop).roundToInt())
@@ -223,7 +225,7 @@ fun BoxScope.FloatBar157(bar: BarSpot157, tag: String, tab: ImageVector, items: 
         LaunchedEffect(bar, long, keys, density) {
             androidx.compose.runtime.snapshotFlow { if (ownH == 0) 80f else with(density) { Place157.lift((areaH - at(ownW, ownH).y).toDp().value, ownH.toDp().value) } }
                 .collect { io.github.karlagathon.signumpdf.ui.App.snackLift159 = it } }
-        DisposableEffect(bar) { onDispose { io.github.karlagathon.signumpdf.ui.App.snackLift159 = 80f; bar.top159 = -1f } }
+        DisposableEffect(bar) { onDispose { io.github.karlagathon.signumpdf.ui.App.snackLift159 = 80f; bar.top159 = -1f; bar.bottom179 = -1f } }
         val shape = RoundedCornerShape(20.dp)
         // upright on a phone it is a little narrower than the screen, so it can be moved to the sides too
         val small = long && with(density) { areaW.toDp() } < 600.dp
@@ -239,7 +241,7 @@ fun BoxScope.FloatBar157(bar: BarSpot157, tag: String, tab: ImageVector, items: 
         var scrolls by remember { mutableStateOf(false) }
         var stands by remember { mutableStateOf(Offset.Zero) }
         val slides by rememberUpdatedState(inside != null || scrolls)
-        Row(Modifier.align(Alignment.TopStart).offset { if (ownH == 0) IntOffset(areaW * 2, 0) else at(ownW, ownH) }.then(if (long && inside == null) Modifier else Modifier.width(barW)).onGloballyPositioned { stands = it.positionInWindow(); if (ownH > 0) bar.top159 = stands.y }
+        Row(Modifier.align(Alignment.TopStart).offset { if (ownH == 0) IntOffset(areaW * 2, 0) else at(ownW, ownH) }.then(if (long && inside == null) Modifier else Modifier.width(barW)).onGloballyPositioned { stands = it.positionInWindow(); if (ownH > 0) { bar.top159 = stands.y; bar.bottom179 = stands.y + it.size.height } }
             .onSizeChanged { ownH = it.height; ownW = it.width }.shadow(10.dp, shape).clip(shape).background(Color(0xFF101012)).border(1.dp, Color(0xFF5A5038), shape).goldTopLine()
             // any part of the bar moves it; where the icons can scroll, a movement along the row scrolls them
             .pointerInput(bar, small) {

@@ -207,7 +207,9 @@ internal fun BoxScope.FloatingPalette(st: WsState, actions: DocActions, hooks: P
     val density = LocalDensity.current
     val rootHeight = LocalView.current.rootView.height
     val ime = WindowInsets.ime.getBottom(density)
-    val areaW = hostSize.width.toFloat()
+    // 1.7.9: the three icons on the left stay free
+    val gut179 = if (st.editing153 && Prefs.dial179) with(density) { Dock179.BESIDE.dp.toPx() - 12.dp.toPx() } else 0f
+    val areaW = hostSize.width.toFloat() - gut179
     val areaH = (if (ime > 0) minOf(hostSize.height.toFloat(), rootHeight - ime - hostOrigin.y) else hostSize.height.toFloat()).coerceAtLeast(1f)
     val margin = with(density) { 12.dp.toPx() }
     val landscape = hostSize.width > hostSize.height
@@ -224,7 +226,7 @@ internal fun BoxScope.FloatingPalette(st: WsState, actions: DocActions, hooks: P
     val w = size.width.toFloat(); val h = size.height.toFloat()
     val target = paletteTarget(st, kind)?.let { (page, r) ->
         st.pagePlacement[page]?.let { (origin, scale) ->
-            val ox = origin.x - hostOrigin.x; val oy = origin.y - hostOrigin.y
+            val ox = origin.x - hostOrigin.x - gut179; val oy = origin.y - hostOrigin.y
             PalettePlacement.Box(ox + r.left * scale, oy + r.top * scale, ox + r.right * scale, oy + r.bottom * scale)
         }
     }
@@ -275,7 +277,7 @@ internal fun BoxScope.FloatingPalette(st: WsState, actions: DocActions, hooks: P
         }
     // Uredi v2 (15.12.2026): ‹ goes back one submenu; ✕ ends the edit and keeps what was done (no Done button)
     MkCard(
-        Modifier.offset { IntOffset(pos.x.roundToInt(), pos.y.roundToInt()) }
+        Modifier.offset { IntOffset((pos.x + gut179).roundToInt(), pos.y.roundToInt()) }
             .onSizeChanged { size = it }
             .graphicsLayer { alpha = if (size == IntSize.Zero) 0f else 1f }
             .widthIn(max = maxW)

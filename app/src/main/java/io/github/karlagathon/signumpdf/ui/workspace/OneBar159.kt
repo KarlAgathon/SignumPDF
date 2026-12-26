@@ -202,7 +202,7 @@ internal fun textExtras159(st: WsState, actions: DocActions, ts: TextSel): List<
     fun e(key: String, run: () -> Unit) = MarkExtra154(key.removePrefix("x_"), One159.TEXT.first { it.key == key }.icon, label.getValue(key), run)
     return listOfNotNull(
         // the text is taken by the finger at once, the pad with the arrows is one touch away
-        if (may) e("x_move") { d?.edit?.invoke(); st.group161 = "move"; actions.liftSelection(ts) } else null,
+        if (may) e("x_move") { d?.edit?.invoke(); st.quick179 = true; st.bar179 = false; st.group161 = "move"; actions.liftSelection(ts) } else null,
         if (may) e("x_change") { d?.edit?.invoke(); actions.editSelection(ts) } else null,
         if (copy) e("x_copy") { actions.copySelection(ts) } else null,
         // the magnifier opens right at the chosen words
@@ -237,7 +237,7 @@ internal fun BoxScope.OneBar159(st: WsState, actions: DocActions) {
     BackHandler { st.one159 = One159.back(row) }
     fun close(run: () -> Unit) { st.one159 = null; run() }
     /** the thing is placed while editing, where it can be moved, resized and removed */
-    fun into(watch: Boolean = true, run: () -> Unit) { st.one159 = null; if (!may) { st.dialog = Dlg.Restricted; return }; d.edit(); if (watch) st.inserting159 = s.current; run() }
+    fun into(watch: Boolean = true, run: () -> Unit) { st.one159 = null; if (!may) { st.dialog = Dlg.Restricted; return }; d.edit(); st.quick179 = true; st.bar179 = false; if (watch) st.inserting159 = s.current; run() }
     val starred = doc161(s)?.let { Prefs.isFavoriteDoc(it) } == true;
     val night = darkPagesNow(); val back = stringResource(R.string.back); val tune = stringResource(R.string.d159_bar_tune); val original = stringResource(R.string.reader_original)
     val names = (One159.DOC).associate { it.key to stringResource(it.label) }
@@ -404,7 +404,7 @@ internal fun heldPages159(st: WsState, list: androidx.compose.foundation.lazy.La
 @Composable
 internal fun Insert159(st: WsState) {
     val began = st.inserting159 ?: return
-    val busy = st.dialog != null || App.busy != null || st.pendingPlace != null || st.newTextStyle != null || st.newTextDraft != null || st.selected != null || st.tool != Tool.SELECT || st.smartTap || st.smartPick != null || st.sfRun != null || st.region146 != null
+    val busy = panel179(st) || st.dialog != null || App.busy != null || st.pendingPlace != null || st.newTextStyle != null || st.newTextDraft != null || st.selected != null || st.tool != Tool.SELECT || st.smartTap || st.smartPick != null || st.sfRun != null || st.region146 != null
     LaunchedEffect(busy) { if (!busy) { kotlinx.coroutines.delay(700); st.inserting159 = null; if (st.editing153 && st.s.current === began) st.does159?.leave?.invoke() } }
 }
 

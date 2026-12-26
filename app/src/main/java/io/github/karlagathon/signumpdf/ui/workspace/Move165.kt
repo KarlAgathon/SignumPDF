@@ -55,20 +55,6 @@ import io.github.karlagathon.signumpdf.ui.components.Grid165
 import io.github.karlagathon.signumpdf.ui.components.panel165
 import io.github.karlagathon.signumpdf.ui.theme.Champagne
 
-/** 1.6.5 (owner 25.12.2026, "ne vidim više joystick"): a large joystick, the arrows and the rest beside it in two rows */
-@Composable
-internal fun RowScope.MovePanel165(st: WsState, items: List<BarItem157>, modifier: Modifier) {
-    DisposableEffect(Unit) { onDispose { st.oneBar159.panel165 = null } }
-    Row(modifier.padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-        items.firstOrNull { it.key == "knob" }?.let { k -> Box(Modifier.padding(horizontal = 4.dp).testTag("tool153_knob")) { k.draw?.invoke() } }
-        val others = items.filter { it.key != "knob" }
-        BoxWithConstraints(Modifier.weight(1f).onGloballyPositioned { st.oneBar159.panel165 = Rect(it.positionInWindow(), it.size.toSize()) }.panel165()) {
-            val columns = (maxWidth.value / 58f).toInt().coerceIn(2, 8)
-            Grid165(others.size, columns, 68) { i, m -> val e = others[i]; Entry157(e, "tool153_${e.key}", m, 1, true) }
-        }
-    }
-}
-
 /** 1.6.9 (approved drawing "Reorder"): what stands on the bar and what waits under More, each part in its own order */
 @Composable
 internal fun Reorder169(layout: String, items: List<Pair<String, BarItem157>>, default: List<Pair<String, Boolean>>, close: () -> Unit) {

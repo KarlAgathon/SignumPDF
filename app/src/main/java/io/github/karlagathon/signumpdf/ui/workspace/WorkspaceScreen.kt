@@ -747,6 +747,9 @@ fun WorkspaceScreen(scr: Screen.Workspace, st: WsState) {
                 if (jump != null && jump.chosen) loadScan(jump.page) { choose(it, jump.page, jump) } }
             StartAction.MARK -> { cleanPage153(); if (s.info?.canAnnotate == true) { st.markBar154.side = 0; st.marking154 = true; st.markTool154 = io.github.karlagathon.signumpdf.ui.components.MarkTool154.HIGHLIGHT } else st.dialog = Dlg.Restricted }
             StartAction.TOOLS -> { fullScreen = false; bars153 = true }
+            // 1.7.9: the icons of Reading and Smart Read
+            StartAction.DIAL_TEXT, StartAction.DIAL_SHAPES -> { cleanPage153(); st.dock144 = if (scr.action == StartAction.DIAL_TEXT) "text" else "shapes" }
+            StartAction.DIAL_MOVE -> if (st.startEditing153(quick = true)) { fullScreen = false; dots153 = true; st.one159 = null; st.dock144 = "move" }
             StartAction.LENS -> { cleanPage153()
                 if (jump != null) { st.lensAt159 = Triple(jump.page, jump.x, jump.y); lensBack168 = jump.back
                     if (jump.chosen) loadScan(jump.page) { choose(it, jump.page, jump) } }
@@ -1034,7 +1037,7 @@ fun WorkspaceScreen(scr: Screen.Workspace, st: WsState) {
         // 1.4.4: a tap on an added object selects it (handles at once), also while just reading
         if (readerIdle && hit != null && s.info?.canModify == true && st.dialog == null && !st.marking154) {
             // 1.5.9 (owner 23.12.2026): also on the clean page, after the gold check — it could not be picked again there
-            if (fullScreen) { if (st.startEditing153()) { fullScreen = false; st.one159 = null; st.selected = hit.id }; return }
+            if (fullScreen) { if (st.startEditing153(quick = true)) { fullScreen = false; st.one159 = null; st.selected = hit.id }; return }
             st.mode = WsMode.EDIT; st.closeMenus144(); st.selected = hit.id; return
         }
         if (readerIdle && st.dialog == null) {
@@ -1059,7 +1062,8 @@ fun WorkspaceScreen(scr: Screen.Workspace, st: WsState) {
                         // 1.5.6: a tapped mark can get another colour, also without a note
                         (st.markTool154 == null && annotation.subtype in setOf("Highlight", "Underline", "StrikeOut"))) ->
                         st.note153 = Note153(page, Notes153.kindOf(annotation.subtype), annotation.bounds, annotation.contents.trim(), annotation.date, annotation, null)
-                    fullScreen -> dots153 = !dots153
+                    // 1.7.9: an open panel is closed first; the three icons on the left go and come with the dots
+                    fullScreen -> if (st.dock144 != null) st.dock144 = null else dots153 = !dots153
                     hit != null -> Unit
                     annotation == null -> cleanPage153()
                     !fullScreen && s.info?.canAnnotate == true -> {
@@ -1097,11 +1101,12 @@ fun WorkspaceScreen(scr: Screen.Workspace, st: WsState) {
                     if (st.textChain && st.selected != null) {
                         st.selected = null; st.textChain = false; st.newTextStyle = null; if (st.tool == Tool.TEXT) st.tool = Tool.SELECT; return
                     }
+                    val calm179 = st.selected == null && st.annotSel == null && st.bar144 == null && st.choice144 == null && !st.ctxMenu144 && st.group161 == null
                     // 1.4.4 Smart Commit: a tap on an empty spot confirms what was done, deselects, closes the menus and
                     // panels — and does nothing else (no word gets picked, no new text starts)
                     if (st.selected != null || st.annotSel != null || st.bar144 != null || st.choice144 != null || st.ctxMenu144) {
                         st.selected = null; st.annotSel = null; st.closeMenus144(); st.dock144 = null
-                        if (!st.editing153) return
+                        if (!st.editing153 || st.quick179) return
                     }
                     st.selected = null
                     // a plain tap follows links, or picks an object that is already in the PDF (old signature, drawing,
@@ -1159,6 +1164,8 @@ fun WorkspaceScreen(scr: Screen.Workspace, st: WsState) {
                                 else st.textSel = TextSel(page, start, end)
                             } else if (st.tool == Tool.SELECT) {
                                 actions.pickGraphic(page, x, y) {
+                                    // 1.7.9: nothing here and nothing was chosen: the icons go or come back
+                                    if (st.editing153 && calm179) { if (st.dock144 != null) st.dock144 = null else dots153 = !dots153 }
                                     io.github.karlagathon.signumpdf.pdf.DateHint.near(sc.chars, x, y)?.takeIf { !st.editing153 && io.github.karlagathon.signumpdf.data.Prefs.offerDate }?.let {
                                         st.dialog = Dlg.NewText(page, x, y, null, dateHint = it)
                                     }
@@ -1253,7 +1260,7 @@ fun WorkspaceScreen(scr: Screen.Workspace, st: WsState) {
             if (io.github.karlagathon.signumpdf.BuildConfig.DEBUG) android.util.Log.d("SIGNUM_TAP", "hold $page $x,$y object ${st.objectGesture} field ${st.fieldEdit != null}")
             if (st.objectGesture || st.fieldEdit != null || st.formEditMode) return@sel
             if (fullScreen && !st.marking154 && s.info?.canModify == true) st.overlays.lastOrNull { it.page == page && (hitOverlay(it, x, y) || hitInk159(it, x, y)) }?.let { o ->
-                if (st.startEditing153()) { fullScreen = false; st.one159 = null; st.selected = o.id }; return@sel }
+                if (st.startEditing153(quick = true)) { fullScreen = false; st.one159 = null; st.selected = o.id }; return@sel }
             st.selected = null; st.selDragging = true
             // 1.13 smart focus: a long press also brings the pressed spot ~30 % closer, the spot stays
             // under the finger
@@ -1695,7 +1702,7 @@ fun WorkspaceScreen(scr: Screen.Workspace, st: WsState) {
             // and the keyboard chip while a text is being typed
             if (!fullScreen) {
                 // 1.5.3: while editing, the bar already has the tools of the tapped thing; the left side is for typing and More
-                if (!st.editing153 || st.bar144 == "edit" || st.inlineEdit != null)
+                if (!st.editing153)
                     LeftDock144(st, showEditingTools || st.mode != WsMode.VIEW) { symbolPanel = it }
                 ContextMenu144(st, actions)
                 Guides161(st); PasteHere161(st) { o, p, x, y -> place(o, p, x, y) }
@@ -1716,9 +1723,9 @@ fun WorkspaceScreen(scr: Screen.Workspace, st: WsState) {
                 val chosen = st.textSel?.takeIf { !st.selDragging && st.dialog == null }
                 if (chosen != null && !st.marking154) LaunchedEffect(Unit) { st.marking154 = true }
                 if (chosen != null && st.one159 != null) LaunchedEffect(Unit) { st.one159 = null }
-                val quiet = !waying157 && !looking157 && st.note153 == null
-                val open159: () -> Unit = { quiet159(); st.oneBar159.again(); st.one159 = "doc" }
-                if (dots153 && chosen == null && st.region146 == null && st.note153 == null && st.tool == Tool.SELECT && (st.one159 == null || st.oneBar159.side != 0) && (!st.marking154 || st.markBar154.side != 0)) {
+                val quiet = !waying157 && !looking157 && st.note153 == null && !panel179(st)
+                val open159: () -> Unit = { quiet159(); st.dock144 = null; st.oneBar159.again(); st.one159 = "doc" }
+                if (dots153 && !panel179(st) && chosen == null && st.region146 == null && st.note153 == null && st.tool == Tool.SELECT && (st.one159 == null || st.oneBar159.side != 0) && (!st.marking154 || st.markBar154.side != 0)) {
                     if (!flat157) Dots153(App.background != null, open159)
                     else Box(Modifier.align(Alignment.BottomEnd).padding(end = 10.dp, bottom = 12.dp)) {
                         io.github.karlagathon.signumpdf.ui.read.Dots154(if (s.geoms.size <= 1) 1f else (listState.firstVisibleItemIndex + 1f) / s.geoms.size, open159)
@@ -1726,7 +1733,7 @@ fun WorkspaceScreen(scr: Screen.Workspace, st: WsState) {
                     }
                 }
                 // 1.6.1: the page number also while reading, beside the three dots; above the bar while that is open
-                if (dots153 && chosen == null && st.region146 == null && st.note153 == null && st.tool == Tool.SELECT && !st.marking154 && st.dialog == null && !st.search156.open && !waying157 && !looking157)
+                if (dots153 && chosen == null && st.region146 == null && st.note153 == null && st.tool == Tool.SELECT && !st.marking154 && st.dialog == null && !st.search156.open && !waying157 && !looking157 && !panel179(st))
                     PageNo161(pageNo161(listState), s.geoms.size, if (st.one159 == null || st.oneBar159.side != 0) Modifier.align(Alignment.BottomEnd).padding(end = 72.dp, bottom = 18.dp) else Modifier.align(Alignment.TopEnd).padding(horizontal = 10.dp, vertical = 4.dp)) { st.dialog = Dlg.GoTo }
                 if (flat157 && chosen == null) {
                     if (waying157) WayBar157(wayBar157, io.github.karlagathon.signumpdf.ui.read.ReaderLayout.VERTICAL, true, { l ->
@@ -1738,19 +1745,27 @@ fun WorkspaceScreen(scr: Screen.Workspace, st: WsState) {
                 if (st.marking154 && st.dialog == null && quiet) MarkLayer154(st, actions)
             } else if (!fullScreen && !st.search156.open) PageNo161(pageNo161(listState), s.geoms.size, Modifier.align(Alignment.TopEnd).padding(horizontal = 10.dp, vertical = 4.dp)) { st.dialog = Dlg.GoTo }
             Insert159(st); Lifted159(st)
+            // 1.7.9: Text, Shapes and the joystick on the left, while reading and while editing
+            Quick179(st)
+            if (fullScreen || st.editing153) LeftDock179(st, dots153 && st.dialog == null && !st.sheet && !st.search156.open && !st.lensOn160 && st.touched159 == null && st.note153 == null && st.region146 == null && !st.marking154 &&
+                !waying157 && !looking157 && st.pendingPlace == null && st.pendingField == null && st.newTextStyle == null && !st.smartTap && st.smartPick == null && (st.textSel == null || st.editing153) && !st.selDragging && st.nativeEdit == null &&
+                st.tool != Tool.INK && st.group161 == null) { symbolPanel = it }
             // 1.5.9: while editing nothing takes room from the page; the tools stand on it in the one bar
             if (st.editing153 && !fullScreen && !st.search156.open) {
                 val keys161 = WindowInsets.ime.getBottom(androidx.compose.ui.platform.LocalDensity.current) > 0
                 when {
+                    panel179(st) -> Unit
                     st.region146 != null && st.newTextDraft == null && st.newTextStyle == null -> Unit
+                    st.newTextDraft != null && !st.bar179 -> QuickDots179(st, s.geoms.size, listState.firstVisibleItemIndex)
                     st.newTextDraft != null -> EditOne159(st, actions, bars159, keys161 to { if (keys161) textKeyboard?.hide() else textKeyboard?.show() })
                     st.newTextStyle != null || st.pendingPlace != null || st.pendingField != null -> Ask161(st, actions, bars159)
+                    !st.bar179 && bar144Visible(st) && st.bar144 == null -> QuickDots179(st, s.geoms.size, listState.firstVisibleItemIndex)
                     bar144Visible(st) && st.bar144 == null -> if (st.inserting159 == null || editTarget144(st) || st.selectedOverlay() != null) EditOne159(st, actions, bars159)
                     st.nativeEdit != null -> Unit
                     else -> EditCard159 { WorkspaceBottomBar(st, actions, listState, barScroll, bars159) }
                 }
             }
-            if (st.editing153 && !fullScreen && st.inserting159 == null && st.pendingPlace == null && st.newTextStyle == null && st.tool == Tool.SELECT && !st.smartTap && !editTarget144(st) && st.selectedOverlay() == null && st.newTextDraft == null && st.nativeEdit == null && st.inlineEdit == null &&
+            if (st.editing153 && !panel179(st) && !fullScreen && (!st.quick179 || st.dock144 == "move") && st.inserting159 == null && st.pendingPlace == null && st.newTextStyle == null && st.tool == Tool.SELECT && !st.smartTap && !editTarget144(st) && st.selectedOverlay() == null && st.newTextDraft == null && st.nativeEdit == null && st.inlineEdit == null &&
                 st.region146 == null && st.dialog == null && App.busy == null) EditHint153(flat157)
             // 1.5.6: the search bar over the page, the same as in Reading and Smart Read
             val find = st.search156

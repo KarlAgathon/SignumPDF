@@ -130,6 +130,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.github.karlagathon.signumpdf.R
+import io.github.karlagathon.signumpdf.ui.workspace.Dial179
 import io.github.karlagathon.signumpdf.data.Prefs
 import io.github.karlagathon.signumpdf.data.ReadTheme
 import io.github.karlagathon.signumpdf.data.Sessions
@@ -876,6 +877,7 @@ fun SmartReadScreen(sessionId: String, autoPlay: Boolean = false) {
             }
             Dots154(read, { options = true })
         }
+        if (dots && !sheetOpen && openMark == null && chosen == null && !waying && !panel && !marking && !choosing && !searching && noteFor == null && Prefs.dial179 && s.info?.canModify == true) Dial179(null, false) { toPage(pageNow(), dial179(it)) }
         openMark?.let { m -> MarkPanel154(m.hit?.contents.orEmpty(), mayMark && m.hit != null, { removeMark(m) }, m.type, MarkStyle156(m.argb, m.width, m.opacity), restyle, { restyle = it }, { applyRestyle(m) }) { openMark = null } }
         if (options) {
             fun opt(key: String, icon: androidx.compose.ui.graphics.vector.ImageVector, label: String, run: () -> Unit) = Option154(key, icon, label) { options = false; run() }
@@ -1128,6 +1130,9 @@ private fun Sign156(f: java.io.File, sp: Float) {
 }
 
 /** 1.5.1: leave Smart Read to the document underneath (or open it when Smart Read was the first screen). */
+/** 1.7.9: what an icon on the left opens in the document */
+internal fun dial179(key: String): StartAction = when (key) { "text" -> StartAction.DIAL_TEXT; "shapes" -> StartAction.DIAL_SHAPES; else -> StartAction.DIAL_MOVE }
+
 internal fun leaveTo151(sessionId: String, action: StartAction) {
     val below = App.stack.getOrNull(App.stack.size - 2)
     if (below is Screen.Workspace && below.sessionId == sessionId) {

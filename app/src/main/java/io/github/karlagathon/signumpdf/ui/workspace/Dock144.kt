@@ -174,18 +174,23 @@ private fun DockButton144(icon: ImageVector, label: String, tag: String, on: Boo
  * (70–140 %). The panel is always kept fully on screen; place and size are remembered per panel.
  */
 @Composable
-private fun BoxScope.DockPanel144(title: String, onClose: () -> Unit, key: String = "panel", content: @Composable () -> Unit) {
+internal fun BoxScope.DockPanel144(title: String, onClose: () -> Unit, key: String = "panel", content: @Composable () -> Unit) {
     val density = LocalDensity.current
     var parent by remember { mutableStateOf(IntSize.Zero) }
     var own by remember { mutableStateOf(IntSize.Zero) }
     val saved = remember(key) { Prefs.panel149(key) }
     var pos by remember(key) { mutableStateOf(Offset(saved.first, saved.second)) }
     var scale by remember(key) { mutableStateOf(saved.third.coerceIn(.7f, 1.4f)) }
-    val startX = with(density) { 58.dp.toPx() }
+    // 1.7.9: the icons beside it stay free at every place and size, upright and lying
+    val startX = with(density) { Dock179.BESIDE.dp.toPx() }
+    val rtl = androidx.compose.ui.platform.LocalLayoutDirection.current == androidx.compose.ui.unit.LayoutDirection.Rtl
+    val wide179 = with(density) { 330.dp.toPx() }
+    val most = if (parent.width == 0) 1.4f else ((parent.width - startX) / wide179).coerceIn(.5f, 1.4f)
+    scale = scale.coerceIn(minOf(.7f, most), most)
     fun clamp(p: Offset): Offset {
         if (parent == IntSize.Zero || own == IntSize.Zero) return p
         val w = own.width * scale; val h = own.height * scale
-        return Offset(p.x.coerceIn(0f, (parent.width - w).coerceAtLeast(0f)), p.y.coerceIn(0f, (parent.height - h).coerceAtLeast(0f)))
+        return Offset(p.x.coerceIn(startX, (parent.width - w).coerceAtLeast(startX)), p.y.coerceIn(0f, (parent.height - h).coerceAtLeast(0f)))
     }
     fun save() { Prefs.putPanel149(key, pos.x, pos.y, scale) }
     Box(Modifier.fillMaxSize().onSizeChanged { parent = it }) {
@@ -202,13 +207,13 @@ private fun BoxScope.DockPanel144(title: String, onClose: () -> Unit, key: Strin
             }
             .widthIn(max = 330.dp).onSizeChanged { if (scale > 0f) own = IntSize((it.width / scale).roundToInt(), (it.height / scale).roundToInt()) }
             .testTag("dock144_panel_holder")) {
-            MkCard(Modifier.fillMaxWidth().heightIn(max = 460.dp).testTag("dock144_panel")) {
+            MkCard(Modifier.fillMaxWidth().heightIn(max = if (parent.height == 0) 460.dp else minOf(460.dp, with(density) { (parent.height / scale).toDp() })).testTag("dock144_panel")) {
                 MkHeader(title, onClose = onClose, closeTag = "dock144_close",
                     handle = Modifier.pointerInput(key) {
                         detectDragGestures(onDragEnd = { save() }) { ch, d ->
                             ch.consume()
                             val base = if (pos.x.isNaN() || pos.y.isNaN()) at else pos
-                            pos = clamp(base + d)
+                            pos = clamp(base + if (rtl) Offset(-d.x, d.y) else d)
                         }
                     }.testTag("dock144_panel_handle"))
                 Column(Modifier.verticalScroll(rememberScrollState())) { content() }
@@ -220,7 +225,7 @@ private fun BoxScope.DockPanel144(title: String, onClose: () -> Unit, key: Strin
                     detectDragGestures(onDragEnd = { save() }) { ch, d ->
                         ch.consume()
                         val w = own.width.coerceAtLeast(1)
-                        scale = (scale + d.x / w).coerceIn(.7f, 1.4f)
+                        scale = (scale + (if (rtl) -d.x else d.x) / w).coerceIn(minOf(.7f, most), most)
                         if (!pos.x.isNaN()) pos = clamp(pos)
                     }
                 }.semantics { contentDescription = App.str(R.string.d149_resize) }.testTag("dock144_panel_resize"),
@@ -233,14 +238,14 @@ private fun BoxScope.DockPanel144(title: String, onClose: () -> Unit, key: Strin
 
 /** the next text's font, size, colour and styles — kept across documents and restarts until changed */
 @Composable
-private fun TextDefaults144(st: WsState) {
+internal fun TextDefaults144(st: WsState) {
     var style by remember { mutableStateOf(NewTextStyle.remembered(DocumentFonts.DEFAULT_ID)) }
     fun set(s: NewTextStyle) { style = s; NewTextStyle.remember(s) }
     // 1.4.9 (owner 21.12.2026: "the text panel opens, but I can't insert text from it"): one gold button —
     // the panel closes and the next tap on the page starts a text in these settings
     Box(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 6.dp).height(52.dp).clip(RoundedCornerShape(16.dp))
         .champagne().clickable(role = Role.Button) {
-            if (st.s.info?.canModify == true) {
+            if (st.s.info?.canModify == true && begin179(st)) {
                 st.dock144 = null; st.selected = null; st.textChain = true; st.tool = Tool.TEXT
                 st.mode = io.github.karlagathon.signumpdf.ui.WsMode.EDIT; st.newTextStyle = style
             }
@@ -282,13 +287,13 @@ private fun SmallTool144(icon: ImageVector, label: String, on: Boolean, onClick:
 
 /** the shape library (same engine and defaults as INSERT › Shapes) with the kept colour / thickness / fill */
 @Composable
-private fun ShapesDefaults144(st: WsState) {
+internal fun ShapesDefaults144(st: WsState) {
     // 1.4.9 (owner 21.12.2026: "row 1 all shapes, row 2 colours, row 3 thickness — each scrolls left/right"):
     // three rows instead of a big grid, so the panel is about half as tall
     val items = shapeItems144(st)
     LoopRow149(items, tag = "dock144_shapes_row") { it ->
         Column(Modifier.width(76.dp).heightIn(min = 78.dp).clip(RoundedCornerShape(14.dp)).background(Color(0xFF222225))
-            .clickable(role = Role.Button) { st.dock144 = null; it.onClick() }.testTag("dock144_" + it.key).padding(6.dp),
+            .clickable(role = Role.Button) { if (begin179(st)) { st.dock144 = null; it.onClick() } }.testTag("dock144_" + it.key).padding(6.dp),
             horizontalAlignment = Alignment.CenterHorizontally) {
             Box(Modifier.size(36.dp), contentAlignment = Alignment.Center) {
                 if (it.glyph != null) it.glyph.invoke(GL144) else if (it.icon != null) Icon(it.icon, null, tint = GL144, modifier = Modifier.size(32.dp))

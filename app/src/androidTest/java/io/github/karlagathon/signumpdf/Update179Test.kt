@@ -106,4 +106,64 @@ class Update179Test {
         // nothing is chosen for him, and without an amount there is no way to PayPal
         tap("cup_go"); assertTrue(nodes("cup_window").isNotEmpty()); assertEquals(went, Prefs.cupWent179); shot("901_open_${e(land)}")
         tap("cup_5"); inside("cup_go"); shot("902_chosen_${e(land)}"); back(); gone("cup_window"); assertEquals(went, Prefs.cupWent179) } } finally { turn(false) } }
+
+    private val folder get() = File(ctx.filesDir, "documents/Papers").apply { mkdirs() }
+    @org.junit.After fun clean() { runCatching { ui { Prefs.recents.filter { it.uri.startsWith("file") }.forEach { Prefs.removeRecent(it.uri) }; Prefs.padAway179 = false; Prefs.dial179 = true }; folder.deleteRecursively() } }
+    private fun state(id: String) = io.github.karlagathon.signumpdf.ui.workspace.WsStateRegistry.find(id)!!
+    private fun ses(id: String) = io.github.karlagathon.signumpdf.data.Sessions.get(id)!!
+    private fun <T> on(run: () -> T): T = rule.runOnUiThread { run() }
+    private val letter = "Stadtwerke Musterstadt\nMusterweg 12, 24500 Musterstadt\nTelefon 04321 123456\nservice@example.de\n\nSehr geehrte Damen und Herren,\nbitte zahlen Sie den offenen Betrag bis zum 15.01.2027.\nIBAN DE89 3704 0044 0532 0130 00\n\nDer Mieter zahlt kleine Reparaturen bis zu einem Betrag von 80 Euro im Einzelfall. Die Ruhezeiten von 22 Uhr bis 6 Uhr sind einzuhalten.\nMit freundlichen Gruessen"
+    private fun open(name: String, text: String): String {
+        val f = File(folder, "$name.pdf"); PdfTools.textToPdf(text, f, 13f); var id = ""
+        ui { App.home(); App.openDocument(android.net.Uri.fromFile(f)) { s -> id = s.id; App.go(Screen.Workspace(s.id, WsMode.VIEW)) } }
+        rule.waitUntil(30_000) { id.isNotEmpty() && App.top is Screen.Workspace }; Thread.sleep(2500); rule.waitForIdle(); return id
+    }
+
+    private val o1 = io.github.karlagathon.signumpdf.pdf.Overlay("sig", io.github.karlagathon.signumpdf.pdf.OverlayKind.INK, 0, 330f, 470f, 160f, 60f, color = 0xFF1A1466.toInt(), strokeWidth = 2f, points = listOf(0f, 60f, 20f, 0f, 40f, 60f, 120f, 5f, 160f, 60f))
+    private fun text() = io.github.karlagathon.signumpdf.ui.workspace.OverlayRender.measureText(ctx, "Dom Breza", 16f, false).let { (w, h) -> io.github.karlagathon.signumpdf.pdf.Overlay("t", io.github.karlagathon.signumpdf.pdf.OverlayKind.TEXT, 0, 330f, 380f, w, h, text = "Dom Breza", fontSize = 16f) }
+    private fun at(id: String, x: Float, y: Float): Offset { val (p, k) = on { state(id).pagePlacement[0]!! }; return p + Offset(x * k, y * k) }
+    /** the place is in the free middle of the screen */
+    private fun roll(id: String, y: Float) { for (n in 0 until 6) { val p = at(id, 300f, y).y; if (p > h * .25f && p < h * .6f) return; val up = p >= h * .6f; finger(Offset(w * .7f, h * if (up) .7f else .35f), Offset(w * .7f, h * if (up) .4f else .65f)); Thread.sleep(900); rule.waitForIdle() } }
+    private val dial = listOf("dock144_text", "dock144_shapes", "dock144_move")
+    /** nothing of what is seen lies on something else */
+    private fun apart(vararg tags: String) { val all = (dial + tags).filter { has(it) }.map { it to box(it) }; for (i in all.indices) for (j in i + 1 until all.size) { val a = all[i].second; val b = all[j].second
+        assertTrue("${all[i].first} lies on ${all[j].first}: $a $b", a.right <= b.left + 1 || b.right <= a.left + 1 || a.bottom <= b.top + 1 || b.bottom <= a.top + 1) } }
+    private fun dialEqual() { for (t in dial) inside(t); val b = dial.map { box(it) }; assertTrue("equal icons $b", b.map { it.width.toInt() to it.height.toInt() }.toSet().size == 1 && b.map { it.left }.toSet().size == 1) }
+
+    /** Leo's speed dial: there at once, one touch hides all, a touched thing gets only the joystick, the bar opens only when it is called */
+    @Test fun b_dial() { ui { Prefs.padAway179 = false; Prefs.dial179 = true }; val id = open("Dial", letter); ui { ses(id).setOverlays(ses(id).current.overlays + o1 + text()) }; Thread.sleep(900); rule.waitForIdle()
+        for (land in listOf(false, true)) { turn(land); val x = e(land)
+            wait("dock144_text"); dialEqual(); wait("sr_menu_handle"); assertTrue("no bar by itself", !has("one159") && !has("edit_tools153")); apart("sr_menu_handle"); shot("910_start_$x")
+            val free = Offset(w * .6f, h * if (land) .12f else .1f)
+            roll(id, 700f); val empty = at(id, 480f, 650f).let { if (it.y in h * .1f..h * .85f) it else free }
+            finger(empty); rule.waitUntil(10_000) { !has("dock144_text") }; assertTrue(!has("sr_menu_handle")); shot("911_hidden_$x"); finger(empty); wait("dock144_text"); wait("sr_menu_handle")
+            // the three dots: the row opens, the icons stay and nothing lies on them
+            tap("sr_menu_handle"); wait("one159"); Thread.sleep(700); shot("912_row_$x"); apart("one159"); tap("one159_insert"); Thread.sleep(900); shot("913_insert_$x"); apart("one159"); back(); Thread.sleep(400); if (has("one159")) back(); wait("sr_menu_handle")
+            // Text and Shapes: one thing is open at a time; the panel can be moved and never comes onto the icons
+            for (k in listOf("text", "shapes")) { tap("dock144_$k"); wait("dock144_panel"); Thread.sleep(700); shot("914_${k}_$x"); assertTrue("the dots wait", !has("sr_menu_handle") && !has("one159")); apart("dock144_panel"); inside("dock144_panel")
+                val g = box("dock144_panel_handle"); finger(g.center, Offset(2f, g.center.y)); apart("dock144_panel"); val r = box("dock144_panel_resize"); finger(r.center, Offset(w - 3f, h - 3f)); Thread.sleep(300); shot("915_${k}_large_$x"); apart("dock144_panel"); tap("dock144_close"); gone("dock144_panel"); wait("sr_menu_handle") }
+            // the signature is touched: handles and joystick, no bar
+            roll(id, 470f); finger(at(id, 342f, 480f)); rule.waitUntil(10_000) { on { state(id).selected } == "sig" }; wait("move_pad"); Thread.sleep(700); shot("916_joystick_$x"); assertTrue("no bar by itself", !has("edit_tools153")); apart("move_pad", "sr_menu_handle"); inside("move_pad")
+            val before = on { state(id).selectedOverlay()!! }; tap("pad_right"); Thread.sleep(500); assertTrue(on { state(id).selectedOverlay()!!.cx } > before.cx); val p = box("move_pad"); finger(Offset(p.left + 30, p.top + 30), Offset(5f, 5f)); Thread.sleep(500); shot("917_moved_$x"); apart("move_pad"); finger(Offset(box("move_pad").left + 30, box("move_pad").top + 30), Offset(p.left + 30, p.top + 30))
+            // put away it stays away, the icon brings it back
+            tap("move_pad_hide"); gone("move_pad"); shot("918_away_$x"); roll(id, 470f); finger(at(id, 480f, 560f)); rule.waitUntil(10_000) { on { !state(id).editing153 } }; wait("sr_menu_handle"); finger(at(id, 342f, 480f)); rule.waitUntil(10_000) { on { state(id).selected } == "sig" }; Thread.sleep(900); assertTrue("stays away", !has("move_pad")); tap("dock144_move"); wait("move_pad")
+            // the dots open what can be done with it; Hide puts it back into the dots
+            tap("sr_menu_handle"); wait("edit_tools153"); Thread.sleep(800); shot("919_called_$x"); apart("edit_tools153", "move_pad"); finger(at(id, 480f, 560f)); rule.waitUntil(10_000) { on { !state(id).editing153 } }; wait("sr_menu_handle")
+            // a text: the second touch opens it with its options
+            roll(id, 380f); finger(at(id, 330f, 380f)); rule.waitUntil(10_000) { on { state(id).selected } == "t" }; Thread.sleep(700); shot("920_text_$x"); assertTrue(!has("edit_tools153")); finger(at(id, 330f, 380f)); rule.waitUntil(10_000) { on { state(id).newTextDraft != null } }; wait("edit_tools153"); Thread.sleep(1200); shot("921_writing_$x"); apart("edit_tools153")
+            keys(); Thread.sleep(900); shot("922_writing_no_keys_$x"); roll(id, 380f); finger(at(id, 480f, 560f)); Thread.sleep(700); if (on { state(id).editing153 }) finger(at(id, 480f, 560f)); rule.waitUntil(10_000) { on { !state(id).editing153 } }; assertTrue("still there", on { ses(id).current.overlays.any { it.id == "sig" } && ses(id).current.overlays.any { it.text == "Dom Breza" } }) }
+        turn(false); ui { App.closeWorkspace(id) } }
+
+    /** from Reading and Smart Read the icons lead to the same place in the document; the switch takes them away */
+    @Test fun c_reading() { val id = open("Read", letter + "\n\n" + letter)
+        for ((k, s) in listOf("reader" to Screen.Reader(id), "smart" to Screen.SmartRead(id))) for (land in listOf(false, true)) { ui { App.go(s) }; turn(land); wait("sr_menu_handle"); wait("dock144_text"); Thread.sleep(700); dialEqual(); apart("sr_menu_handle"); shot("930_${k}_${e(land)}")
+            tap("dock144_text"); wait("dock144_panel"); assertTrue(App.top is Screen.Workspace); tap("dock144_insert_text"); rule.waitUntil(10_000) { on { state(id).newTextStyle != null } }; val p = at(id, 300f, 600f); finger(if (p.y in h * .1f..h * .8f) p else Offset(w * .6f, h * .5f)); rule.waitUntil(10_000) { on { state(id).newTextDraft != null } }; back(); Thread.sleep(700); for (n in 0 until 4) if (on { state(id).editing153 }) { back(); Thread.sleep(700) } }
+        turn(false); ui { Prefs.dial179 = false }; Thread.sleep(700); assertTrue("switched off", !has("dock144_text")); ui { Prefs.dial179 = true; App.closeWorkspace(id) } }
+
+    /** the app comes back from the background and is turned while everything is open: nothing falls over */
+    @Test fun d_rough() { val id = open("Rough", letter); ui { ses(id).setOverlays(ses(id).current.overlays + o1 + text()) }; Thread.sleep(800); rule.waitForIdle()
+        for (k in listOf("text", "shapes", "move")) { wait("dock144_$k"); for (n in 0 until 5) { tap("dock144_$k"); Thread.sleep(150) }; turn(true); turn(false); ui { state(id).dock144 = null }; Thread.sleep(1200); rule.waitForIdle() }
+        ui { state(id).selected = null; ses(id).setOverlays(emptyList()) }; Thread.sleep(800); wait("dock144_text"); ui { App.closeWorkspace(id) } }
+
+    private fun keys() = ui { ctx.getSystemService(android.view.inputmethod.InputMethodManager::class.java).hideSoftInputFromWindow(view().windowToken, 0) }
 }

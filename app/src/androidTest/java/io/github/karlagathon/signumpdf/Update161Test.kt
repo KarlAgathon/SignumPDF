@@ -138,8 +138,6 @@ class Update161Test {
         val sel = TextSel159(page, from, from + w.length - 1); ui { state(id).scans[state(id).scanKey(page)] = sc; state(id).textSel = sel }; wait("mark_bar154"); return sel
     }
     private fun entry(row: String, key: String) {
-        // the move menu is a large joystick with its choices beside it, not a row
-        if (row == "edit_tools153" && has("pad_knob")) { if (key != "knob") { wait("tool153_$key"); rule.onNodeWithTag("tool153_$key", useUnmergedTree = true).performScrollTo(); rule.waitForIdle() }; return }
         wait("${row}_row"); val r = rule.onNodeWithTag("${row}_row", useUnmergedTree = true)
         // a row that fits as a whole cannot be scrolled
         if (r.fetchSemanticsNode().config.contains(androidx.compose.ui.semantics.SemanticsActions.ScrollToIndex)) r.performScrollToKey(key); rule.waitForIdle() }
@@ -167,7 +165,7 @@ class Update161Test {
     private fun group(key: String) { tap("tool153_$key"); wait(if (key == "more") "edit_tools153_row_panel" else "tool153_strip_back"); Thread.sleep(400) }
     private fun tool(key: String) { entry("edit_tools153", key); tap("tool153_$key"); Thread.sleep(350) }
     private fun step() { tap("tool153_strip_back"); Thread.sleep(350) }
-    private fun only() { for (t in listOf("move_pad", "floating_palette", "ctx144", "kbd144", "object_menu_dots", "dock144_panel")) assertTrue("$t is a second menu", !has(t)) }
+    private fun only() { for (t in listOf("floating_palette", "ctx144", "kbd144", "object_menu_dots", "dock144_panel")) assertTrue("$t is a second menu", !has(t)) }
 
     /** six icons, one row, everything whole; every group opens in the same row and goes back */
     @Test fun a_oneRow() {
@@ -175,7 +173,7 @@ class Update161Test {
         for (land in ways()) { turn(land); val x = e(land); pick(id, "t"); shot("700_root_$x"); only(); val bar = box("edit_tools153"); val dp = ctx.resources.displayMetrics.density
             assertTrue("one low row: $bar", bar.height < (if (name == "big") 118 else 100) * dp); assertTrue("in the middle: $bar", land || name == "tab" || kotlin.math.abs(bar.center.x - view().width / 2f) < 3 * dp)
             if (name != "big") for (t in listOf("undo", "text", "colour", "copy", "move", "more")) whole("tool153_$t"); whole("editing_done151"); val done = box("editing_done151").center
-            for (g in listOf("text", "colour", "copy", "move", "more")) { entry("edit_tools153", g); group(g); shot("701_${g}_$x"); only(); val b = box("edit_tools153"); assertTrue("$g stays in the lower part: $b", b.height < view().height * .7f && b.bottom <= view().height); assertEquals("Done stays", done.x, box("editing_done151").center.x, 3 * dp); back(); Thread.sleep(400); assertTrue("back is one step", has("tool153_text")) }
+            for (g in listOf("text", "colour", "copy", "more")) { entry("edit_tools153", g); group(g); shot("701_${g}_$x"); only(); val b = box("edit_tools153"); assertTrue("$g stays in the lower part: $b", b.height < view().height * .7f && b.bottom <= view().height); assertEquals("Done stays", done.x, box("editing_done151").center.x, 3 * dp); back(); Thread.sleep(400); assertTrue("back is one step", has("tool153_text")) }
             group("text"); for (g in listOf("font", "size", "case")) { entry("edit_tools153", g); tap("tool153_$g"); Thread.sleep(500); shot("702_${g}_$x"); step(); assertTrue(has("tool153_bold")) }; step()
             group("colour"); for (g in listOf("marker", "strength")) { entry("edit_tools153", g); tap("tool153_$g"); Thread.sleep(500); shot("703_${g}_$x"); tap("tool153_strip_back"); wait("tool153_rainbow") }; step()
             pick(id, "r"); shot("704_shape_$x"); only() }
@@ -194,9 +192,9 @@ class Update161Test {
         tool("strength"); wait("strength161"); val s = box("strength161"); finger(Offset(s.right - 40, s.center.y), Offset(s.center.x, s.center.y)); Thread.sleep(500); val a = (sel(id).color ushr 24) and 255; assertTrue("half as strong: $a", a in 90..190); shot("714_strength_$name"); tap("tool153_strip_back"); wait("tool153_rainbow")
         tool("rainbow"); wait("custom_hue"); shot("715_rainbow_$name"); rule.onNodeWithTag("custom_hue", useUnmergedTree = true).performTouchInput { down(Offset(width * .1f, height / 2f)); for (i in 1..20) { moveTo(Offset(width * (.1f + .56f * i / 20f), height / 2f)); advanceEventTime(16) }; up() }; Thread.sleep(500); shot("716_blue_$name")
         rule.onNodeWithText(App.str(R.string.apply), useUnmergedTree = true).performClick(); Thread.sleep(700); assertTrue("blue now: %06x".format(sel(id).color), android.graphics.Color.blue(sel(id).color) > 150 && android.graphics.Color.red(sel(id).color) < 120); step()
-        group("move"); val at = sel(id); tool("right"); tool("down"); assertEquals("1 mm", at.cx + 72f / 25.4f, sel(id).cx, .1f); assertEquals(at.cy + 72f / 25.4f, sel(id).cy, .1f)
-        entry("edit_tools153", "knob"); val k = box("pad_knob"); val before = sel(id); val bar = box("edit_tools153"); slow(k.center, k.center + Offset(60f, 0f)) { for (n in 1..12) { rule.mainClock.advanceTimeBy(60); Thread.sleep(20) } }; assertTrue("the knob moves the text: ${before.cx} ${sel(id).cx}", sel(id).cx > before.cx + 1f); shot("717_knob_$name"); assertEquals("the bar stays", bar.left, box("edit_tools153").left, 2f)
-        tool("start"); assertEquals(at.cx, sel(id).cx, .1f); tool("turn_right"); assertEquals(1f, sel(id).rotation, .01f); step(); group("more"); tool("align"); tool("align_2"); assertEquals(2, sel(id).align); step(); shot("718_more_$name"); if (has("tool153_strip_back")) step()
+        ui { Prefs.padAway179 = false; state(id).dock144 = null }; tool("move"); wait("move_pad"); val at = sel(id); tap("pad_right"); tap("pad_down"); Thread.sleep(500); assertTrue("to the right and down", sel(id).cx > at.cx + 1f && sel(id).cy > at.cy + 1f)
+        val k = box("pad_knob"); val before = sel(id); val bar = box("edit_tools153"); slow(k.center, k.center + Offset(60f, 0f)) { for (n in 1..12) { rule.mainClock.advanceTimeBy(60); Thread.sleep(20) } }; assertTrue("the knob moves the text: ${before.cx} ${sel(id).cx}", sel(id).cx > before.cx + 1f); shot("717_knob_$name"); assertEquals("the bar stays", bar.left, box("edit_tools153").left, 2f)
+        tap("move_pad_hide"); gone("move_pad"); group("more"); tool("align"); tool("align_2"); assertEquals(2, sel(id).align); step(); shot("718_more_$name"); if (has("tool153_strip_back")) step()
         val steps = ses(id).undoSteps().size; tap("tool153_undo"); rule.waitUntil(10_000) { rule.runOnUiThread { ses(id).undoSteps().size } == steps - 1 }
         ui { App.closeWorkspace(id) }
     }

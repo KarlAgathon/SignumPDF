@@ -102,6 +102,7 @@ import io.github.karlagathon.signumpdf.ui.components.SearchBar156
 import io.github.karlagathon.signumpdf.ui.components.SearchSheet156
 import kotlinx.coroutines.flow.first
 import io.github.karlagathon.signumpdf.R
+import io.github.karlagathon.signumpdf.ui.workspace.Dial179
 import io.github.karlagathon.signumpdf.data.Prefs
 import io.github.karlagathon.signumpdf.data.Sessions
 import io.github.karlagathon.signumpdf.pdf.PageGeom
@@ -475,6 +476,8 @@ fun ReaderScreen(sessionId: String) {
         }
         if (dots && !options && !panel && picked == null) Box(Modifier.align(Alignment.BottomEnd).windowInsetsPadding(WindowInsets.displayCutout).padding(end = 10.dp, bottom = 12.dp)) {
             Dots154(if (count <= 1) 1f else (page + 1f) / count, { options = true }) }
+        // 1.7.9: the same three icons as in the document; what is added there is added on this page
+        if (dots && !options && !panel && !waying && picked == null && !find.open && !contents && !notes && !goto151 && Prefs.dial179 && s.info?.canModify == true) Dial179(null, false) { leave(dial179(it)) }
         if (options) {
             fun opt(key: String, icon: androidx.compose.ui.graphics.vector.ImageVector, label: String, run: () -> Unit) = Option154(key, icon, label) { options = false; run() }
             OptionsRow154(listOf(

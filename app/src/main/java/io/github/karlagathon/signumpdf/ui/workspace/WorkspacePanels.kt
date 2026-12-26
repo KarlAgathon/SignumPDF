@@ -98,6 +98,7 @@ internal fun BoxScope.WorkspaceFloatingPanels(st: WsState, maxH: Dp, h: PanelHoo
         st.dock144 != "move" -> null
         draftNow != null -> "draft"
         selO != null && selO.kind != OverlayKind.REDACT -> "object"
+        st.nativeSel != null && s.info?.canModify == true -> "native"
         else -> null
     }
     if (padFor == "object" && selO != null && st.padStart?.id != selO.id) st.padStart = selO
@@ -123,18 +124,24 @@ internal fun BoxScope.WorkspaceFloatingPanels(st: WsState, maxH: Dp, h: PanelHoo
         // not from fixed 214 x 400 dp — so it reaches the top bar and every edge at any size
         var padSize by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(androidx.compose.ui.unit.IntSize.Zero) }
         val margin = with(density) { 24.dp.toPx() }
-        val padRoomX = (with(density) { screenW.toPx() } - padSize.width - margin).coerceAtLeast(0f)
+        // 1.7.9: never over the three icons on the left
+        val padRoomX = (with(density) { screenW.toPx() - (if (padFor == "field") 0 else Dock179.BESIDE).dp.toPx() } - padSize.width - margin / 2).coerceAtLeast(0f)
+        val rtl179 = androidx.compose.ui.platform.LocalLayoutDirection.current == androidx.compose.ui.unit.LayoutDirection.Rtl
+        val mover179 = androidx.compose.runtime.remember(st.nativeSel?.img, st.nativeSel?.page) { Mover161(st, null, null, st.nativeSel) }
         // 1.5.9: the pad stands above the bar, never below it
         var floor159 by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(0f) }
         Box(Modifier.align(Alignment.BottomStart).size(1.dp).onGloballyPositioned { floor159 = it.positionInWindow().y + it.size.height })
         val barTop = st.oneBar159.top159
-        val lift159 = if (padFor == "field" || barTop < floor159 / 2) 0f else (floor159 - barTop).coerceAtLeast(0f)
+        // 1.7.9: also above the three dots, but never out of the screen
+        val dots179 = padFor != "field" && st.editing153 && !st.bar179
+        val lift159 = (if (padFor == "field") 0f else if (dots179) with(density) { 64.dp.toPx() } else if (barTop < floor159 / 2) 0f else (floor159 - barTop).coerceAtLeast(0f))
+            .coerceAtMost((with(density) { maxH.toPx() } - padSize.height - margin).coerceAtLeast(0f))
         val padRoomY = (with(density) { maxH.toPx() } - padSize.height - margin - lift159).coerceAtLeast(0f)
         androidx.compose.runtime.LaunchedEffect(padSize, padRoomX, padRoomY) {
             st.padOffset = androidx.compose.ui.geometry.Offset(st.padOffset.x.coerceIn(-padRoomX, 0f), st.padOffset.y.coerceIn(-padRoomY, 0f))
         }
         val dragPad: (androidx.compose.ui.geometry.Offset) -> Unit = { d ->
-            val n = st.padOffset + d
+            val n = st.padOffset + if (rtl179) androidx.compose.ui.geometry.Offset(-d.x, d.y) else d
             st.padOffset = androidx.compose.ui.geometry.Offset(n.x.coerceIn(-padRoomX, 0f), n.y.coerceIn(-padRoomY, 0f))
         }
         Box(Modifier.align(Alignment.BottomEnd).padding(12.dp)
@@ -150,7 +157,8 @@ internal fun BoxScope.WorkspaceFloatingPanels(st: WsState, maxH: Dp, h: PanelHoo
         // 1.4.4: 70 % of the old size by default; its bottom-right corner resizes it (double tap = default, kept)
         ScaledPad144(onDrag = dragPad) { MovePad(stepMm = st.precisionMm, onStepMm = { st.precisionMm = it }, offsetMm = off, rotate = padFor == "object",
             onMove = { dx, dy ->
-                if (padFor == "draft") st.newTextDraft?.let { d -> s.geoms.getOrNull(d.page)?.let { g ->
+                if (padFor == "native") mover179.by(dx, dy)
+                else if (padFor == "draft") st.newTextDraft?.let { d -> s.geoms.getOrNull(d.page)?.let { g ->
                     val r = PageBounds.nudge(draftBox(d), dx, dy, g); st.newTextDraft = d.copy(x = r.left, y = r.top) } }
                 else if (padFor == "field") st.formSel?.let { w -> s.geoms.getOrNull(w.page)?.let { g -> st.formLive = PageBounds.nudge(st.formLive ?: w.bounds, dx, dy, g) } }
                 else st.selectedOverlay()?.let { o -> s.geoms.getOrNull(o.page)?.let { g -> st.live = PageBounds.nudge(st.live?.takeIf { it.id == o.id } ?: o, dx, dy, g) } }
@@ -161,15 +169,16 @@ internal fun BoxScope.WorkspaceFloatingPanels(st: WsState, maxH: Dp, h: PanelHoo
                 else if (padFor == "object") st.live?.let { st.update(it) }
             },
             onUndo = {
-                if (padFor == "draft") st.newTextDraft?.let { d -> st.padDraftStart?.takeIf { it.first == d.id }?.let { o ->
+                if (padFor == "native") mover179.back()
+                else if (padFor == "draft") st.newTextDraft?.let { d -> st.padDraftStart?.takeIf { it.first == d.id }?.let { o ->
                     st.newTextDraft = d.copy(x = o.second, y = o.third) } }
                 else st.padStart?.let { o -> st.live = o; st.update(o) }
             },
-            onCenter = { if (padFor == "draft") st.newTextDraft?.let { d -> s.geoms.getOrNull(d.page)?.let { g ->
+            onCenter = { if (padFor == "native") mover179.centre() else if (padFor == "draft") st.newTextDraft?.let { d -> s.geoms.getOrNull(d.page)?.let { g ->
                 val w = draftBox(d).width; st.newTextDraft = d.copy(x = ((g.width - w) / 2f).coerceAtLeast(0f)) } }
                 else st.selectedOverlay()?.let { o -> s.geoms.getOrNull(o.page)?.let { g ->
                 val c = PageBounds.nudge(o, (g.width / 2 - o.cx) / PageBounds.mmToPt(1f), 0f, g); st.live = c; st.update(c) } } },
-            onHide = { if (padFor == "field") st.padHidden = true else st.dock144 = null },
+            onHide = { if (padFor == "field") st.padHidden = true else { io.github.karlagathon.signumpdf.data.Prefs.padAway179 = true; st.dock144 = null } },
             onDragPad = dragPad) }
     }
     }

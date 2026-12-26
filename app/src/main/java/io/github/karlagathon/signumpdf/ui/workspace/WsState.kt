@@ -323,7 +323,11 @@ class WsState(val s: DocumentSession, initialMode: WsMode) {
     var ctxArrange144 by mutableStateOf(false)
     /** live alignment guides while an object is dragged (page, vertical x list, horizontal y list), never saved */
     /** 1.6.1: the open group of the one bar ("text", "text/size", "colour" …), the last copy waits for its place, a finger was held on an empty place */
-    var group161 by mutableStateOf<String?>(null)
+    private var openGroup161 by mutableStateOf<String?>(null)
+    /** 1.7.9 (owner 26.12.2026): Move is no row of the bar any more; from everywhere it opens the classic joystick */
+    var group161: String?
+        get() = openGroup161
+        set(v) { if (v == "move") { openGroup161 = null; padHidden = false; io.github.karlagathon.signumpdf.data.Prefs.padAway179 = false; dock144 = "move" } else openGroup161 = v }
     internal var grid161 by mutableStateOf<Grid161?>(null)
     /** the knob of the bar is held: neither the bar nor the page moves away meanwhile */
     var knob161 by mutableStateOf(false)
@@ -372,10 +376,14 @@ class WsState(val s: DocumentSession, initialMode: WsMode) {
     var orderTab153 by mutableIntStateOf(0)
 
     /** never greyed: a document that may not be changed says why */
-    fun startEditing153(): Boolean {
+    /** 1.7.9 (owner and Leo 26.12.2026): a thing was only touched: its handles and the joystick, no bar; the page is clean again as soon as it is let go */
+    var quick179 by mutableStateOf(false)
+    /** the bar of editing is open; false = it waits in the three dots */
+    var bar179 by mutableStateOf(true)
+    fun startEditing153(quick: Boolean = false): Boolean {
         if (s.info?.canModify != true) { dialog = Dlg.Restricted; return false }
         closeMenus144(); dock144 = null; sub153 = null; note153 = null; marking154 = false; markTool154 = null
-        tool = Tool.SELECT; mode = WsMode.EDIT; editing153 = true; lens159 = false
+        tool = Tool.SELECT; mode = WsMode.EDIT; editing153 = true; lens159 = false; quick179 = quick; bar179 = !quick
         return true
     }
 

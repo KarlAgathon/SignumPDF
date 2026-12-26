@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="dial179_title">Iconos rápidos a la izquierda</string>
+    <string name="dial179_sub">Texto, formas y joystick junto a cada documento. Un toque en la página los oculta.</string>
+</resources>

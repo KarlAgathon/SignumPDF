@@ -297,20 +297,6 @@ internal fun row161(st: WsState, actions: DocActions, h: BarHooks, keyboard: Pai
 
     // ---------------------------------------------------------------- Move
     val movable = draft != null || (sel != null) || native != null
-    if (movable && g != null) {
-        val m = remember(sel?.id, draft?.id, native?.img, st.group161 == "move") { Mover161(st, sel, draft, native) }
-        val nl = stringResource(R.string.move_left); val nr = stringResource(R.string.move_right); val nu = stringResource(R.string.move_up); val nd = stringResource(R.string.move_down)
-        val step = st.precisionMm; val nCentre = stringResource(R.string.dp_center); val nTurnL = stringResource(R.string.rotate_left_1); val nTurnR = stringResource(R.string.rotate_right_1); val nBackThere = stringResource(R.string.dp_undo)
-        rows["move"] = { listOfNotNull(
-            BarItem157("knob", null, nMove, draw = { Knob161(st, { x, y -> m.by(x * st.precisionMm, y * st.precisionMm) }, m::end, if (rows165() == 1) 72.dp else 104.dp) }) { },
-            i("left", Icons.AutoMirrored.Outlined.ArrowBack, nl) { m.by(-step, 0f); m.end() }, i("right", Icons.AutoMirrored.Outlined.ArrowForward, nr) { m.by(step, 0f); m.end() },
-            i("up", Icons.Outlined.ArrowUpward, nu) { m.by(0f, -step); m.end() }, i("down", Icons.Outlined.ArrowDownward, nd) { m.by(0f, step); m.end() },
-            i("step", null, "${if (step < 1f) formatPt(step) else step.toInt().toString()} mm", draw = { Letters161(if (step < 1f) formatPt(step) else step.toInt().toString(), true, "mm") }) { st.precisionMm = when { step < 1f -> 1f; step < 5f -> 5f; else -> .5f } },
-            i("centre", Icons.Outlined.CenterFocusStrong, nCentre) { m.centre() },
-            if (sel != null && sel.kind != OverlayKind.REDACT) i("turn_left", Icons.Outlined.RotateLeft, nTurnL) { m.turn(-1f) } else null,
-            if (sel != null && sel.kind != OverlayKind.REDACT) i("turn_right", Icons.Outlined.RotateRight, nTurnR) { m.turn(1f) } else null,
-            i("start", Icons.Outlined.RestartAlt, nBackThere) { m.back() }) }
-    }
 
     // ---------------------------------------------------------------- Picture, signature, shape
     val nTurn = stringResource(R.string.scan_rotate); val nSwap = stringResource(R.string.replace_image); val nCrop = stringResource(R.string.crop); val nFlipH = stringResource(R.string.flip_horizontal); val nFlipV = stringResource(R.string.flip_vertical)
@@ -395,8 +381,6 @@ internal fun row161(st: WsState, actions: DocActions, h: BarHooks, keyboard: Pai
         val back = { st.group161 = Path161.back(shown) }
         if (shown == "colour/strength") return Row161(shown, emptyList(), false, back) { Strength161(((look?.color ?: sel?.color ?: -1) ushr 24).let { if (it == 0) 255 else it }, Modifier.weight(1f), isTs = ts != null) { a ->
             val o = st.selectedOverlay(); if (o != null && o.kind != OverlayKind.TEXT) st.update(o.copy(color = (o.color and 0xFFFFFF) or (a shl 24))) else change { it.copy(color = (it.color and 0xFFFFFF) or (a shl 24)) } } }
-        // the joystick stands large beside its arrows
-        if (shown == "move") return Row161(shown, rows.getValue(shown)(), true, back) { MovePanel165(st, rows.getValue(shown)(), Modifier.weight(1f)) }
         return Row161(shown, rows.getValue(shown)(), true, back)
     }
     val undo = if (keyboard != null) i("keyboard", if (keyboard.first) Icons.Outlined.KeyboardHide else Icons.Outlined.Keyboard, stringResource(R.string.d156_keyboard)) { keyboard.second() }
@@ -405,7 +389,7 @@ internal fun row161(st: WsState, actions: DocActions, h: BarHooks, keyboard: Pai
         if (inked) sub("colour", Icons.Outlined.Palette, nColour, "colour") else null, i("remove", Icons.Outlined.Delete, nDelete) { actions.deleteAnnotation(annot.first, annot.second) }), true, null)
     val copyIt = sub("copy", Icons.Outlined.ContentCopy, nCopy, "copy")
     // a text of the PDF is taken by the finger at once, the arrows are there as well
-    val moveIt = i("move", Icons.Outlined.OpenWith, nMove, enabled = may, group = true) { open("move"); if (ts != null) actions.liftSelection(ts) }
+    val moveIt = i("move", Icons.Outlined.OpenWith, nMove, on = st.dock144 == "move", enabled = may) { if (st.dock144 == "move") st.dock144 = null else { open("move"); if (ts != null) actions.liftSelection(ts) } }
     // 1.6.5: Delete stands on the bar itself; the first four are seen, everything else waits under More in two rows
     val deleteIt = rows.getValue("copy")().firstOrNull { it.key == "delete" }
     val context = if (isText) "text" else if (picture) "picture" else "shape"
@@ -447,7 +431,7 @@ private fun reorder161(st: WsState, sel: Overlay, to: Int) {
 }
 
 /** moves what is chosen: an added thing, the text that is typed, a picture of the PDF */
-private class Mover161(private val st: WsState, private val sel0: Overlay?, private val draft0: NewTextDraft?, private val native0: NativeSel?) {
+internal class Mover161(private val st: WsState, private val sel0: Overlay?, private val draft0: NewTextDraft?, private val native0: NativeSel?) {
     private fun geom(p: Int) = st.s.geoms.getOrNull(p)
     private fun box(d: NewTextDraft): RectF2 { val (w, h) = OverlayRender.measureText(App.appCtx, d.text.ifEmpty { " " }, d.style.size, d.style.bold, d.style.familyId, d.style.italic); return RectF2(d.x, d.y, d.x + maxOf(w, d.style.size * 2f), d.y + maxOf(h, d.style.size * 1.2f)) }
     fun by(x: Float, y: Float) {
@@ -514,20 +498,3 @@ private fun Strength161(now: Int, modifier: Modifier, isTs: Boolean, onPick: (In
     Box(Modifier.width(48.dp), contentAlignment = Alignment.Center) { Text("${(v * 100).roundToInt()} %", color = Color.White, fontSize = with(LocalDensity.current) { 14.dp.toSp() }, maxLines = 1) }
 }
 
-/** the joystick in the bar: drag the gold knob, the thing glides; further out is faster, let go and it springs back */
-@Composable
-private fun Knob161(st: WsState, onMove: (Float, Float) -> Unit, onEnd: () -> Unit, across: androidx.compose.ui.unit.Dp = 40.dp) {
-    val scope = rememberCoroutineScope(); val move by rememberUpdatedState(onMove); val end by rememberUpdatedState(onEnd)
-    var knob by remember { mutableStateOf(Offset.Zero) }; val r = with(LocalDensity.current) { (across * .33f).toPx() }
-    DisposableEffect(Unit) { onDispose { st.oneBar159.still161 = null; st.knob161 = false } }
-    Box(Modifier.requiredSize(across).onGloballyPositioned { st.oneBar159.still161 = it.boundsInWindow() }.clip(CircleShape).background(Color(0xFF2A261D)).border(1.dp, Champagne.Line, CircleShape)
-        .pointerInput(Unit) { awaitEachGesture { awaitFirstDown(requireUnconsumed = false).consume() } }
-        .pointerInput(Unit) {
-            var job: kotlinx.coroutines.Job? = null
-            fun stop() { job?.cancel(); knob = Offset.Zero; end(); st.knob161 = false }
-            detectDragGestures(onDragStart = { st.knob161 = true; job = scope.launch { while (true) { val v = knob / r; if (hypot(v.x, v.y) > .15f) move(v.x, v.y); delay(60) } } }, onDragEnd = { stop() }, onDragCancel = { stop() }) { ch, d ->
-                ch.consume(); val n = knob + d; val len = hypot(n.x, n.y); knob = if (len > r) n * (r / len) else n }
-        }.testTag("pad_knob"), contentAlignment = Alignment.Center) {
-        Box(Modifier.offset { IntOffset(knob.x.roundToInt(), knob.y.roundToInt()) }.size(across * .5f).clip(CircleShape).background(Brush.radialGradient(listOf(Champagne.Light, Champagne.Line))))
-    }
-}
