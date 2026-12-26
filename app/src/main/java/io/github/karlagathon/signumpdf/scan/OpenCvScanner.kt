@@ -527,7 +527,7 @@ internal object OpenCvScanner {
         try { sample.getPixels(px,0,sw,0,0,sw,sh) }
         finally { if(sample!==input) sample.recycle() }
         val gray=QuadDetector.luminance(px)
-        val rim=PageRim160.trim(gray,sw,sh)
+        val rim=PageRim160.trim(gray,sw,sh,px)
         val l=(rim[0]*w.toDouble()/sw).roundToInt()
         val r=(rim[1]*w.toDouble()/sw).roundToInt()
         val t=(rim[2]*h.toDouble()/sh).roundToInt()
@@ -549,7 +549,7 @@ internal object OpenCvScanner {
         val px=IntArray(sw*sh)
         try { sample.getPixels(px,0,sw,0,0,sw,sh) } finally { if(sample!==input) sample.recycle() }
         val gray=QuadDetector.luminance(px)
-        val rim=PageRim160.wedges(gray,sw,sh) ?: return input
+        val rim=PageRim160.wedges(gray,sw,sh,px) ?: return input
         // 1.7.3: how much of each side is painted (percent of its lines), so a damaged band shows in the report
         fun share(side:Int) = rim.runs[side].count { it>0 } * 100 / rim.runs[side].size.coerceAtLeast(1)
         io.github.karlagathon.signumpdf.diagnostics.Diagnostics.mark("RIM_L${share(0)}_R${share(1)}_T${share(2)}_B${share(3)}")

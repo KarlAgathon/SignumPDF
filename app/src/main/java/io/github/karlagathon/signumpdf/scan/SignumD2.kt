@@ -122,6 +122,15 @@ object SignumD2 {
                 // printed areas keep exactly the colour they have (owner: his letterhead is raspberry pink, not red); only thin pens are freshened
                 val s = if (pen > 0f) 1f + .25f * pen else if (chroma < .06f || (stroke > .10f && chroma < .12f)) .35f else 1f
                 r = (m + (r - m) * s).coerceIn(0f, 1f) * calm; g = (m + (g - m) * s).coerceIn(0f, 1f) * calm; b = (m + (b - m) * s).coerceIn(0f, 1f) * calm
+                // a printed area is never lighter than it looks on the paper (owner 26.12.2026: "do not make the colours too light"): strong, bright colours
+                // are taken down evenly, so their hue stays; highlighters and pale tints are left alone
+                if (coloured > 0f && pen == 0f) {
+                    val high = maxOf(r, g, b); val low = minOf(r, g, b)
+                    val strong = ((high - low) / high.coerceAtLeast(.01f) - .28f) / .17f
+                    val sure = strong.coerceIn(0f, 1f) * ((.78f - l) / .14f).coerceIn(0f, 1f)
+                    val down = if (high > DEEP) 1f - (1f - (DEEP + (high - DEEP) * .35f) / high) * sure else 1f
+                    r *= down; g *= down; b *= down
+                }
                 px[i] = (0xff shl 24) or ((r * 255f + .5f).toInt() shl 16) or ((g * 255f + .5f).toInt() shl 8) or (b * 255f + .5f).toInt()
             }
             val swap = above; above = here; here = swap
@@ -201,6 +210,7 @@ object SignumD2 {
         return out
     }
 
+    private const val DEEP = .76f // what is brighter in a strong printed colour is taken down (his FEK letter: 235 in the scan, 204 on the paper; good scans stay)
     private const val BLUE_CALM = .22f // how much darker blue ink is made (owner chose 22 % of 15, 22 and 30, 26.12.2026)
     /**
      * 1.7.8 (owner's letter under a lamp, 26.12.2026: "the colours are too light"): stray light in the lens lies like a haze over the whole

@@ -25,9 +25,11 @@ internal object PageRim160 {
     }
 
     /** how much of each side is cut away: a narrow strip that is there along most of the side */
-    fun trim(g: IntArray, w: Int, h: Int): IntArray {
+    fun trim(g: IntArray, w: Int, h: Int, argb: IntArray? = null): IntArray {
         val paper = paper(g, w, h)
         return IntArray(4) { side ->
+            // 1.7.8: a printed band in colour that reaches the edge is part of the page
+            if (argb != null) { val p = printed(argb, w, h, side); if (p.count { it } > p.size / 4) return@IntArray 0 }
             val depth = if (side < 2) w else h; val length = if (side < 2) h else w
             val limit = (depth * .03).roundToInt().coerceIn(2, 36); val probe = (limit + 4).coerceAtMost(depth - 1)
             val runs = ArrayList<Int>(); var started = 0
@@ -51,7 +53,33 @@ internal object PageRim160 {
     /** [runs]: for each side and line how many pixels from outside are not paper; [level]: the brightness of the paper beside them */
     class Rim(val runs: Array<IntArray>, val level: Array<IntArray>, val paper: Int) { val any get() = runs.any { r -> r.any { it > 0 } } }
 
-    fun wedges(g: IntArray, w: Int, h: Int): Rim? {
+    /**
+     * 1.7.8 (owner's letter with a violet band at its side, 26.12.2026: "as if somebody had gone over it with a brush"): the crop ran through the
+     * band, so the band began at the very edge and was taken for the table. Tables and wood are grey, black or brown; what is violet, pink,
+     * red, blue or green at the edge is print. The answer is given for every line of the side, smoothed over its neighbours.
+     */
+    fun printed(argb: IntArray, w: Int, h: Int, side: Int): BooleanArray {
+        val depth = if (side < 2) w else h; val length = if (side < 2) h else w; val far = max(4, depth / 90); val deep = min(depth, max(6, depth * 5 / 100))
+        val grey = IntArray(w * h / 7 + 1) { val c = argb[min(it * 7, w * h - 1)]; (c shr 16 and 255) * 77 + (c shr 8 and 255) * 150 + (c and 255) * 29 shr 8 }; grey.sort()
+        val dark = grey[grey.size * 7 / 10] * 72 / 100 // clearly darker than the paper
+        val one = IntArray(length) { a ->
+            // the first dark places from outside; light lettering may stand right at the edge
+            var r = 0; var g = 0; var b = 0; var n = 0; var d = 1
+            while (d < deep && n < far) { val c = at(argb, w, h, side, a, d++); val cr = c shr 16 and 255; val cg = c shr 8 and 255; val cb = c and 255
+                if (cr * 77 + cg * 150 + cb * 29 shr 8 < dark) { r += cr; g += cg; b += cb; n++ } else if (n >= 1) break } // what comes after a light gap is something else (a chair, the margin, then the band)
+            if (n < 2) return@IntArray 0
+            r /= n; g /= n; b /= n; val top = max(r, max(g, b)); val low = min(r, min(g, b))
+            if (top < max(46, dark * 52 / 100) || (top - low) < top * .24f) 0 else {
+                // orange, brown and yellow can be wood; everything else is a printing colour
+                val span = (top - low).toFloat(); val hue = when (top) { r -> ((g - b) / span * 60 + 360) % 360; g -> (b - r) / span * 60 + 120; else -> (r - g) / span * 60 + 240 }
+                if (hue > 8 && hue < 78) 0 else 1 } }
+        val near = max(6, length / 36); val sum = IntArray(length + 1); for (a in 0 until length) sum[a + 1] = sum[a] + one[a]
+        // a band along most of the side is one piece: a dim or damaged place in it is print too
+        if (sum[length] * 5 >= length * 2) return BooleanArray(length) { true }
+        return BooleanArray(length) { a -> val from = max(0, a - near); val to = min(length, a + near + 1); (sum[to] - sum[from]) * 2 > to - from }
+    }
+
+    fun wedges(g: IntArray, w: Int, h: Int, argb: IntArray? = null): Rim? {
         val paper = paper(g, w, h); if (paper < 100) return null
         val runs = Array(4) { IntArray(if (it < 2) h else w) }; val levels = Array(4) { IntArray(if (it < 2) h else w) }
         for (side in 0 until 4) {
@@ -85,6 +113,7 @@ internal object PageRim160 {
             if (runs[side].count { it > 0 } < length / 5) runs[side].fill(0)
             // 1.7.8: beside a printed band the strip further in is dark; the colour to paint with is that of the margin right there
             for (a in 0 until length) runs[side][a].let { d -> if (d > 0) levels[side][a] = max(levels[side][a], at(g, w, h, side, a, min(depth - 1, d + 2))) }
+            if (argb != null) { val p = printed(argb, w, h, side); for (a in 0 until length) if (p[a]) runs[side][a] = 0 }
             // 1.6.2: a small dark corner alone (the corner of the sheet was folded or cut off)
             if (side < 2) for (end in listOf(false, true)) corner(g, w, h, side, end, limit, levels[side])?.let { c -> for ((i, d) in c.withIndex()) { val a = if (end) length - 1 - i else i; runs[side][a] = max(runs[side][a], d) } }
         }

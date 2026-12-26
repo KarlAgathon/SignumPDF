@@ -73,5 +73,15 @@ class PageRim160Test {
         assertTrue("nothing under the lettering is painted", r == null || r.runs[3].all { it == 0 })
     }
 
+    /** 1.7.8: a violet band with light lettering begins at the very edge: nothing of it is painted or cut; a brown table there still goes */
+    @Test fun aColouredBandAtTheEdgeIsPrint() {
+        fun page(colour: Int) = IntArray(w * h) { i -> val x = i % w; val y = i / w
+            if (x < 26 && y in 40..h - 40) { if (x in 14..20 && y in 80..h / 2 && (y / 5) % 2 == 0) 0xffe8e0e4.toInt() else colour } else 0xffdcd8d2.toInt() }
+        fun grey(p: IntArray) = IntArray(p.size) { ((p[it] shr 16 and 255) * 77 + (p[it] shr 8 and 255) * 150 + (p[it] and 255) * 29) shr 8 }
+        val band = page(0xff5a3a60.toInt()); val r = PageRim160.wedges(grey(band), w, h, band)
+        assertTrue("band painted", r == null || r.runs[0].all { it == 0 }); assertEquals(0, PageRim160.trim(grey(band), w, h, band)[0])
+        assertTrue(PageRim160.printed(page(0xffc0446a.toInt()), w, h, 0)[h / 2]); assertTrue(!PageRim160.printed(page(0xff8a5a32.toInt()), w, h, 0)[h / 2]); assertTrue(!PageRim160.printed(page(0xff3a3a3c.toInt()), w, h, 0)[h / 2])
+    }
+
     @Test fun aDarkPageIsLeftAlone() { assertNull(PageRim160.wedges(IntArray(w * h) { 60 }, w, h)) }
 }
