@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.github.karlagathon.signumpdf.AnnotateEditTest" tests="13" skipped="0" failures="0" errors="0" timestamp="2026-12-26T07:37:50" hostname="ip-10-0-135-145" time="3.324">
+  <properties/>
+  <testcase name="smartReadKeepsBoldColourAndHeadingLevels" classname="io.github.karlagathon.signumpdf.AnnotateEditTest" time="2.211"/>
+  <testcase name="tableOfContentsReflowsAsEntries" classname="io.github.karlagathon.signumpdf.AnnotateEditTest" time="0.101"/>
+  <testcase name="scannedOcrTextIsEditedVisibly" classname="io.github.karlagathon.signumpdf.AnnotateEditTest" time="0.1"/>
+  <testcase name="eraseWholeLine" classname="io.github.karlagathon.signumpdf.AnnotateEditTest" time="0.075"/>
+  <testcase name="eraseRemovesOnlyTheSelectedWord" classname="io.github.karlagathon.signumpdf.AnnotateEditTest" time="0.064"/>
+  <testcase name="nestedTextIsSelectableAndBecomesEditable" classname="io.github.karlagathon.signumpdf.AnnotateEditTest" time="0.103"/>
+  <testcase name="editOnlyTheSelectedWordKeepsTheRestOfTheLine" classname="io.github.karlagathon.signumpdf.AnnotateEditTest" time="0.071"/>
+  <testcase name="watermarkTextColorFontAndImage" classname="io.github.karlagathon.signumpdf.AnnotateEditTest" time="0.245"/>
+  <testcase name="multiLineHighlightWithCommentAndVisibleInViewCopy" classname="io.github.karlagathon.signumpdf.AnnotateEditTest" time="0.083"/>
+  <testcase name="charBoxesSupportWordAndMultiLineSelection" classname="io.github.karlagathon.signumpdf.AnnotateEditTest" time="0.048"/>
+  <testcase name="formattedReplacementAndRepeatedEditing" classname="io.github.karlagathon.signumpdf.AnnotateEditTest" time="0.134"/>
+  <testcase name="inkMovedAndScaledIsExportedAtNewPlace" classname="io.github.karlagathon.signumpdf.AnnotateEditTest" time="0.047"/>
+  <testcase name="oldAnnotationCanBeFoundAndRemoved" classname="io.github.karlagathon.signumpdf.AnnotateEditTest" time="0.036"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
