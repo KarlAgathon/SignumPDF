@@ -1,0 +1,12 @@
+ok    Update162Test#d_signOnScan
+ok    Update162Test#h_scanPreview
+ok    Update162Test#d_signOnScan
+ok    Update162Test#h_scanPreview
+ok    Update162Test#d_signOnScan
+ok    Update162Test#h_scanPreview
+ok    Update162Test#d_signOnScan
+ok    Update162Test#h_scanPreview
+ok    Update162Test#d_signOnScan
+ok    Update162Test#h_scanPreview
+ok    Update162Test#d_signOnScan
+ok    Update162Test#h_scanPreview
