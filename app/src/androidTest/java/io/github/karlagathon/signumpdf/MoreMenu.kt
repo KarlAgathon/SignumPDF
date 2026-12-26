@@ -23,7 +23,8 @@ fun SemanticsNodeInteractionsProvider.openMoreFor(tag: String) {
     // 1.7.9: after a quick touch the bar of editing waits in the three dots
     if (tag.startsWith("tool153_") || tag == "editing_done151" || tag == "edit_tools153") {
         val st = (io.github.karlagathon.signumpdf.ui.App.top as? io.github.karlagathon.signumpdf.ui.Screen.Workspace)?.let { io.github.karlagathon.signumpdf.ui.workspace.WsStateRegistry.find(it.sessionId) }
-        if (st != null && st.editing153 && !st.bar179 && has("sr_menu_handle")) { runCatching { onNodeWithTag("sr_menu_handle", useUnmergedTree = true).performClick() }; return }
+        val dots = listOf("viewer_restore_controls", "sr_menu_handle").firstOrNull { has(it) }
+        if (st != null && st.editing153 && !st.bar179 && dots != null) { runCatching { onNodeWithTag(dots, useUnmergedTree = true).performClick() }; return }
     }
     val (_, more, panel) = MORE.firstOrNull { tag.startsWith(it.first) } ?: return
     if (tag != more && has(more) && !has(panel)) runCatching { onNodeWithTag(more, useUnmergedTree = true).performClick() }

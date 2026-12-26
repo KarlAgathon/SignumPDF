@@ -124,6 +124,9 @@ class Update179Test {
     private fun at(id: String, x: Float, y: Float): Offset { val (p, k) = on { state(id).pagePlacement[0]!! }; return p + Offset(x * k, y * k) }
     /** the place is in the free middle of the screen */
     private fun roll(id: String, y: Float) { for (n in 0 until 6) { val p = at(id, 300f, y).y; if (p > h * .25f && p < h * .6f) return; val up = p >= h * .6f; finger(Offset(w * .7f, h * if (up) .7f else .35f), Offset(w * .7f, h * if (up) .4f else .65f)); Thread.sleep(900); rule.waitForIdle() } }
+    /** the three dots have another name upright and lying */
+    private val dots get() = if (has("viewer_restore_controls")) "viewer_restore_controls" else "sr_menu_handle"
+    private fun waitDots() = rule.waitUntil(20_000) { has("viewer_restore_controls") || has("sr_menu_handle") }
     private val dial = listOf("dock144_text", "dock144_shapes", "dock144_move")
     /** nothing of what is seen lies on something else */
     private fun apart(vararg tags: String) { val all = (dial + tags).filter { has(it) }.map { it to box(it) }; for (i in all.indices) for (j in i + 1 until all.size) { val a = all[i].second; val b = all[j].second
@@ -133,22 +136,22 @@ class Update179Test {
     /** Leo's speed dial: there at once, one touch hides all, a touched thing gets only the joystick, the bar opens only when it is called */
     @Test fun b_dial() { ui { Prefs.padAway179 = false; Prefs.dial179 = true }; val id = open("Dial", letter); ui { ses(id).setOverlays(ses(id).current.overlays + o1 + text()) }; Thread.sleep(900); rule.waitForIdle()
         for (land in listOf(false, true)) { turn(land); val x = e(land)
-            wait("dock144_text"); dialEqual(); wait("sr_menu_handle"); assertTrue("no bar by itself", !has("one159") && !has("edit_tools153")); apart("sr_menu_handle"); shot("910_start_$x")
+            wait("dock144_text"); dialEqual(); waitDots(); assertTrue("no bar by itself", !has("one159") && !has("edit_tools153")); apart(dots); shot("910_start_$x")
             val free = Offset(w * .6f, h * if (land) .12f else .1f)
             roll(id, 700f); val empty = at(id, 480f, 650f).let { if (it.y in h * .1f..h * .85f) it else free }
-            finger(empty); rule.waitUntil(10_000) { !has("dock144_text") }; assertTrue(!has("sr_menu_handle")); shot("911_hidden_$x"); finger(empty); wait("dock144_text"); wait("sr_menu_handle")
+            finger(empty); rule.waitUntil(10_000) { !has("dock144_text") }; assertTrue(!has(dots)); shot("911_hidden_$x"); finger(empty); wait("dock144_text"); waitDots()
             // the three dots: the row opens, the icons stay and nothing lies on them
-            tap("sr_menu_handle"); wait("one159"); Thread.sleep(700); shot("912_row_$x"); apart("one159"); tap("one159_insert"); Thread.sleep(900); shot("913_insert_$x"); apart("one159"); back(); Thread.sleep(400); if (has("one159")) back(); wait("sr_menu_handle")
+            tap(dots); wait("one159"); Thread.sleep(700); shot("912_row_$x"); apart("one159"); tap("one159_insert"); Thread.sleep(900); shot("913_insert_$x"); apart("one159"); back(); Thread.sleep(400); if (has("one159")) back(); waitDots()
             // Text and Shapes: one thing is open at a time; the panel can be moved and never comes onto the icons
-            for (k in listOf("text", "shapes")) { tap("dock144_$k"); wait("dock144_panel"); Thread.sleep(700); shot("914_${k}_$x"); assertTrue("the dots wait", !has("sr_menu_handle") && !has("one159")); apart("dock144_panel"); inside("dock144_panel")
-                val g = box("dock144_panel_handle"); finger(g.center, Offset(2f, g.center.y)); apart("dock144_panel"); val r = box("dock144_panel_resize"); finger(r.center, Offset(w - 3f, h - 3f)); Thread.sleep(300); shot("915_${k}_large_$x"); apart("dock144_panel"); tap("dock144_close"); gone("dock144_panel"); wait("sr_menu_handle") }
+            for (k in listOf("text", "shapes")) { tap("dock144_$k"); wait("dock144_panel"); Thread.sleep(700); shot("914_${k}_$x"); assertTrue("the dots wait", !has(dots) && !has("one159")); apart("dock144_panel"); inside("dock144_panel")
+                val g = box("dock144_panel_handle"); finger(g.center, Offset(2f, g.center.y)); apart("dock144_panel"); val r = box("dock144_panel_resize"); finger(r.center, Offset(w - 3f, h - 3f)); Thread.sleep(300); shot("915_${k}_large_$x"); apart("dock144_panel"); tap("dock144_close"); gone("dock144_panel"); waitDots() }
             // the signature is touched: handles and joystick, no bar
-            roll(id, 470f); finger(at(id, 342f, 480f)); rule.waitUntil(10_000) { on { state(id).selected } == "sig" }; wait("move_pad"); Thread.sleep(700); shot("916_joystick_$x"); assertTrue("no bar by itself", !has("edit_tools153")); apart("move_pad", "sr_menu_handle"); inside("move_pad")
+            roll(id, 470f); finger(at(id, 342f, 480f)); rule.waitUntil(10_000) { on { state(id).selected } == "sig" }; wait("move_pad"); Thread.sleep(700); shot("916_joystick_$x"); assertTrue("no bar by itself", !has("edit_tools153")); apart("move_pad", dots); inside("move_pad")
             val before = on { state(id).selectedOverlay()!! }; tap("pad_right"); Thread.sleep(500); assertTrue(on { state(id).selectedOverlay()!!.cx } > before.cx); val p = box("move_pad"); finger(Offset(p.left + 30, p.top + 30), Offset(5f, 5f)); Thread.sleep(500); shot("917_moved_$x"); apart("move_pad"); finger(Offset(box("move_pad").left + 30, box("move_pad").top + 30), Offset(p.left + 30, p.top + 30))
             // put away it stays away, the icon brings it back
-            tap("move_pad_hide"); gone("move_pad"); shot("918_away_$x"); roll(id, 470f); finger(at(id, 480f, 560f)); rule.waitUntil(10_000) { on { !state(id).editing153 } }; wait("sr_menu_handle"); finger(at(id, 342f, 480f)); rule.waitUntil(10_000) { on { state(id).selected } == "sig" }; Thread.sleep(900); assertTrue("stays away", !has("move_pad")); tap("dock144_move"); wait("move_pad")
+            tap("move_pad_hide"); gone("move_pad"); shot("918_away_$x"); roll(id, 470f); finger(at(id, 480f, 560f)); rule.waitUntil(10_000) { on { !state(id).editing153 } }; waitDots(); finger(at(id, 342f, 480f)); rule.waitUntil(10_000) { on { state(id).selected } == "sig" }; Thread.sleep(900); assertTrue("stays away", !has("move_pad")); tap("dock144_move"); wait("move_pad")
             // the dots open what can be done with it; Hide puts it back into the dots
-            tap("sr_menu_handle"); wait("edit_tools153"); Thread.sleep(800); shot("919_called_$x"); apart("edit_tools153", "move_pad"); finger(at(id, 480f, 560f)); rule.waitUntil(10_000) { on { !state(id).editing153 } }; wait("sr_menu_handle")
+            tap(dots); wait("edit_tools153"); Thread.sleep(800); shot("919_called_$x"); apart("edit_tools153", "move_pad"); finger(at(id, 480f, 560f)); rule.waitUntil(10_000) { on { !state(id).editing153 } }; waitDots()
             // a text: the second touch opens it with its options
             roll(id, 380f); finger(at(id, 330f, 380f)); rule.waitUntil(10_000) { on { state(id).selected } == "t" }; Thread.sleep(700); shot("920_text_$x"); assertTrue(!has("edit_tools153")); finger(at(id, 330f, 380f)); rule.waitUntil(10_000) { on { state(id).newTextDraft != null } }; wait("edit_tools153"); Thread.sleep(1200); shot("921_writing_$x"); apart("edit_tools153")
             keys(); Thread.sleep(900); shot("922_writing_no_keys_$x"); roll(id, 380f); finger(at(id, 480f, 560f)); Thread.sleep(700); if (on { state(id).editing153 }) finger(at(id, 480f, 560f)); rule.waitUntil(10_000) { on { !state(id).editing153 } }; assertTrue("still there", on { ses(id).current.overlays.any { it.id == "sig" } && ses(id).current.overlays.any { it.text == "Dom Breza" } }) }
@@ -156,7 +159,7 @@ class Update179Test {
 
     /** from Reading and Smart Read the icons lead to the same place in the document; the switch takes them away */
     @Test fun c_reading() { val id = open("Read", letter + "\n\n" + letter)
-        for ((k, s) in listOf("reader" to Screen.Reader(id), "smart" to Screen.SmartRead(id))) for (land in listOf(false, true)) { ui { App.go(s) }; turn(land); wait("sr_menu_handle"); wait("dock144_text"); Thread.sleep(700); dialEqual(); apart("sr_menu_handle"); shot("930_${k}_${e(land)}")
+        for ((k, s) in listOf("reader" to Screen.Reader(id), "smart" to Screen.SmartRead(id))) for (land in listOf(false, true)) { ui { App.go(s) }; turn(land); waitDots(); wait("dock144_text"); Thread.sleep(700); dialEqual(); apart(dots); shot("930_${k}_${e(land)}")
             tap("dock144_text"); wait("dock144_panel"); assertTrue(App.top is Screen.Workspace); tap("dock144_insert_text"); rule.waitUntil(10_000) { on { state(id).newTextStyle != null } }; val p = at(id, 300f, 600f); finger(if (p.y in h * .1f..h * .8f) p else Offset(w * .6f, h * .5f)); rule.waitUntil(10_000) { on { state(id).newTextDraft != null } }; back(); Thread.sleep(700); for (n in 0 until 4) if (on { state(id).editing153 }) { back(); Thread.sleep(700) } }
         turn(false); ui { Prefs.dial179 = false }; Thread.sleep(700); assertTrue("switched off", !has("dock144_text")); ui { Prefs.dial179 = true; App.closeWorkspace(id) } }
 

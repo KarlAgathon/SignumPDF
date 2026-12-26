@@ -159,8 +159,9 @@ private fun menu179(st: WsState) = st.dock144 in setOf("text", "object") && pale
 
 /** the bar of editing, put away: the same three dots as while reading */
 @Composable
-internal fun BoxScope.QuickDots179(st: WsState, pages: Int, page: Int) {
+internal fun BoxScope.QuickDots179(st: WsState, flat: Boolean, pages: Int, page: Int) {
     if (menu179(st) || st.dialog != null) return
+    if (!flat) { Dots153(App.background != null) { st.oneBar159.again(); st.bar179 = true }; return }
     Box(Modifier.align(Alignment.BottomEnd).windowInsetsPadding(WindowInsets.displayCutout.only(WindowInsetsSides.Horizontal)).padding(end = 10.dp, bottom = 12.dp)) {
         io.github.karlagathon.signumpdf.ui.read.Dots154(if (pages <= 1) 1f else (page + 1f) / pages, { st.oneBar159.again(); st.bar179 = true }) }
 }

@@ -1756,10 +1756,10 @@ fun WorkspaceScreen(scr: Screen.Workspace, st: WsState) {
                 when {
                     panel179(st) -> Unit
                     st.region146 != null && st.newTextDraft == null && st.newTextStyle == null -> Unit
-                    st.newTextDraft != null && !st.bar179 -> QuickDots179(st, s.geoms.size, listState.firstVisibleItemIndex)
+                    st.newTextDraft != null && !st.bar179 -> QuickDots179(st, flat157, s.geoms.size, listState.firstVisibleItemIndex)
                     st.newTextDraft != null -> EditOne159(st, actions, bars159, keys161 to { if (keys161) textKeyboard?.hide() else textKeyboard?.show() })
                     st.newTextStyle != null || st.pendingPlace != null || st.pendingField != null -> Ask161(st, actions, bars159)
-                    !st.bar179 && bar144Visible(st) && st.bar144 == null -> QuickDots179(st, s.geoms.size, listState.firstVisibleItemIndex)
+                    !st.bar179 && bar144Visible(st) && st.bar144 == null -> QuickDots179(st, flat157, s.geoms.size, listState.firstVisibleItemIndex)
                     bar144Visible(st) && st.bar144 == null -> if (st.inserting159 == null || editTarget144(st) || st.selectedOverlay() != null) EditOne159(st, actions, bars159)
                     st.nativeEdit != null -> Unit
                     else -> EditCard159 { WorkspaceBottomBar(st, actions, listState, barScroll, bars159) }
