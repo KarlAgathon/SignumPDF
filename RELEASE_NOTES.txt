@@ -1,30 +1,16 @@
-SIGNUM PDF 1.7.8 • build 172 (eighth beta, an app of its own)
+SIGNUM PDF 1.7.8 • build 173
 
-- [NEW] Settings, Scanning, Save folder: scans go to Documents, Downloads or a folder you choose. With "Sort into folders" on, a Signum folder is made with one folder for each kind (Documents, ID cards, Passports, Books, Whiteboards, Business cards). A place chosen while saving counts for that scan only.
-- [FIXED] Scan with SD2: the outline no longer slips from the sheet onto a dark chair or table a second after the capture.
-- [FIXED] SD2: under strong lamps blue ink stays blue, red stays red and black stays black along the whole word, in the first preview and in the finished page.
-- [NEW] Scanner: Speed, four steps from fast to slow, in the camera and in Settings, Scanning.
-- [FIXED] Scanner: the camera first focuses and waits until the card or paper lies still, then takes the picture; the front of an ID card was often soft.
-- [FIXED] Scan preview: the waiting ring is a turning ring on every phone, not a golden dot on the page.
-- [CHANGED] SD2: printed colours are up to 22 % deeper; signatures, highlighters and pale colours stay as they are.
-- [CHANGED] Diagnostics are on from the first start. They stay on this phone, nothing is sent; you can switch them off in Settings.
-- [FIXED] Update: the download survives a lost connection and a closed app, and goes on by itself when you come back.
-- [FIXED] Save folder: when the chosen folder was deleted, it is made again; where that is not possible the scan goes to Documents and the screen says so.
-- [CHANGED] SD2 is the second filter, right after Auto, with a blue sign that tells what it is.
-- [FIXED] SD2: blue signatures are blue along the whole stroke and calmer; thin red pens stay red; orange marker has no blotches; words on a pale watermark have no grey patch; crumbs of a light table at the edge are gone.
-- [FASTER] SD2 is as fast as in the first beta again; pale grey patches behind signatures are gone.
-- [FIXED] SD2: under a lamp the colours came out too light; the haze is taken off.
-- [FIXED] A printed band in colour at the edge of a page is never painted over.
-- [CHANGED] SD2: strong printed colours are a little deeper, as on the paper.
-- [FIXED] White paper on a light table: when one corner lands on the table, it is found again on the paper.
-- [FIXED] A poster or sheet seen from an angle is not taken for a card.
-
-SIGNUM PDF 1.7.8 • build 165 (beta, an app of its own)
-
-- [CHANGED] The filters Signum D and Signum D2 are now called SD1 and SD2. Paper documents begin with SD2 unless you chose another filter.
+- [NEW] Filter SD2 for paper documents, now the starting filter: white paper, yellow forms too; stamps, signatures and coloured print keep their colour, faint watermarks are cleaned. The former Signum D is called SD1.
+- [NEW] Scanner: Speed, four steps from fast to slow, in the camera and in Settings, Scanning. It begins with Slow.
+- [NEW] The camera focuses first and waits until the card or paper lies still. The picture is always taken in the end.
+- [CHANGED] ID card, passport and business card: the picture stays for 3 seconds. Touch it to enlarge it, or take it again. Settings, Scanning changes the time.
+- [NEW] Settings, Scanning, Save folder: Documents, Downloads or a folder of your own, sorted into folders for each kind if you like. A deleted folder is made again.
 - [NEW] A sheet photographed from an angle gets its real proportions: A4 comes out as A4.
-- [FIXED] SD2: red, blue and green pens keep their colour; printed colours stay exactly as they are; on a page in one colour light lettering stays white; the table above a letterhead is cleaned away.
-- [CHANGED] Camera: when the outline cannot be a sheet, it looks for a better one for one more second at most; the picture is always taken.
+- [FIXED] The outline no longer slips from the sheet onto a dark chair or a light table.
+- [FIXED] Printed bands in colour at the edge of a page are kept.
+- [FIXED] Update: the download survives a lost connection and a closed app.
+- [CHANGED] Diagnostics are on from the first start. They stay on this phone and nothing is sent by itself; you can switch them off in Settings.
+- [NEW] "Sample" under More packs one page for repair, never an ID card or passport. You choose whether and where it is sent.
 - [FASTER] After a page is taken it is worked out in full size once, not twice.
 
 SIGNUM PDF 1.7.7 • build 164 (test)

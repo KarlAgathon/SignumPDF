@@ -48,7 +48,7 @@ class Calm178Test {
         for (v in Speed178.entries) { val t = run(Calm178(), v.calm, v.longest(true)) + Speed178.OUTLINE
             assertTrue("$v $t", t in v.rest * 100L..v.rest * 100L + 200 || v == Speed178.FAST && t <= 1_000); assertTrue(t > before && v.turn > 0); before = t
             assertTrue(run(Calm178(), v.calm, v.longest(false), soft = { true }) in v.calm..5_000L); assertTrue(run(Calm178(), v.calm, v.longest(true), where = { q -> (q / 100 % 2) * .1f }) in 0L..8_000L) }
-        assertEquals(Speed178.NORMAL, Speed178.of(null)); assertEquals(Speed178.SLOW, Speed178.of("SLOW")); assertEquals(Speed178.NORMAL, Speed178.of("?"))
+        assertEquals(Speed178.SLOW, Speed178.of(null)); assertEquals(Speed178.SLOW, Speed178.of("SLOW")); assertEquals(Speed178.NORMAL, Speed178.of("NORMAL"))
         assertFalse(io.github.karlagathon.signumpdf.scan.CarefulCard158.backMayCome(2_500, true, Speed178.CALM.turn)); assertTrue(io.github.karlagathon.signumpdf.scan.CarefulCard158.backMayCome(3_100, true, Speed178.CALM.turn))
     }
 

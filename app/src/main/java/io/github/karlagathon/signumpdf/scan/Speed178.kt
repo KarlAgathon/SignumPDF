@@ -16,6 +16,7 @@ enum class Speed178(val rest: Int, /** the pause for turning a card */ val turn:
 
     companion object {
         const val OUTLINE = 600L
-        fun of(name: String?): Speed178 = entries.firstOrNull { it.name == name } ?: NORMAL
+        /** without a choice: the calmest (owner 26.12.2026) */
+        fun of(name: String?): Speed178 = entries.firstOrNull { it.name == name } ?: SLOW
     }
 }

@@ -173,10 +173,10 @@ internal object Diagnostics {
     /** 1.7.8 (owner 26.12.2026): on from the first start, only on this phone; who switches it off keeps it off. Pure (tested) */
     internal fun startsOn(stored: String?, asks: Boolean): Boolean = when (stored) { "on", "auto" -> true; null -> !asks; else -> false }
 
-    /** switched on by the user himself (not only by default): tools for sending a sample of a page are shown only then, and in the beta */
+    /** switched on by the user himself, not only by default. "Sample" is there for everybody while diagnostics are on (owner 26.12.2026); it sends nothing by itself */
     var byHand by mutableStateOf(false)
         private set
-    val samples: Boolean get() = enabled && (byHand || BuildConfig.APPLICATION_ID.endsWith(".beta"))
+    val samples: Boolean get() = enabled
 
     fun dismissInvitation() {
         invitationPending = false
