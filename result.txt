@@ -1,0 +1,4 @@
+ok    Update159Test#f_intoADocument
+ok    Update159Test#g_whatHasChanged
+ok    Update159Test#h_sendLocked
+ok    Update159Test#i_sameDocuments
