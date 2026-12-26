@@ -46,6 +46,7 @@ object SignumD2 {
                 flat[i] = minOf(255, (r * 77 + g * 150 + bl * 29) shr 8).toByte()
             }
         }
+        clearHaze(px, flat, w, h)
         // thin strokes: how much darker a spot is than what closes over it
         val radius = maxOf(2, minOf(w, h) / 420)
         val closed = extreme(extreme(flat, w, h, radius, true), w, h, radius, false)
@@ -201,6 +202,33 @@ object SignumD2 {
     }
 
     private const val BLUE_CALM = .22f // how much darker blue ink is made (owner chose 22 % of 15, 22 and 30, 26.12.2026)
+    /**
+     * 1.7.8 (owner's letter under a lamp, 26.12.2026: "the colours are too light"): stray light in the lens lies like a haze over the whole
+     * picture, so black print is grey and every colour is washed out. How much there is can be read from the blackest print of the page:
+     * it is taken off every channel. Only when the page has enough black print, so pens and markers alone are never misread.
+     */
+    private fun clearHaze(px: IntArray, flat: ByteArray, w: Int, h: Int) {
+        val count = IntArray(256); var all = 0
+        for (y in h / 20 until h - h / 20 step 2) for (x in w / 20 until w - w / 20 step 2) {
+            all++
+            val i = y * w + x; val p = px[i]; val r = p shr 16 and 255; val g = p shr 8 and 255; val b = p and 255
+            if (maxOf(r, g, b) - minOf(r, g, b) < .10f * FULL) count[flat[i].toInt() and 255]++
+        }
+        // the blackest neutral places, a few of ten thousand
+        var acc = 0; var black = 0; while (black < 255) { acc += count[black]; if (acc * 2500L >= all) break; black++ }
+        val haze = black / FULL
+        if (haze < .09f || haze > .36f) return
+        // real print has much of about the same black, not only a dot
+        var print = 0; for (v in black..minOf(255, black + (.16f * FULL).toInt())) print += count[v]
+        if (print * 200L < all) return
+        val off = haze * FULL; val k = 1f / (1f - haze); val map = IntArray(256) { ((it - off) * k + .5f).toInt().coerceIn(0, 255) }
+        for (i in 0 until w * h) {
+            val p = px[i]; val r = map[p shr 16 and 255]; val g = map[p shr 8 and 255]; val b = map[p and 255]
+            px[i] = (0xff shl 24) or (r shl 16) or (g shl 8) or b
+            flat[i] = minOf(255, (r * 77 + g * 150 + b * 29) shr 8).toByte()
+        }
+    }
+
     private const val FULL = 232f   // value of the paper itself in the levelled picture (room above it for glare)
     private const val KEEP = .80f  // print darker than this is made a little stronger
     private const val EVEN = .75   // how much of the light is taken out of a page in one colour; a little stays, or its edges glow

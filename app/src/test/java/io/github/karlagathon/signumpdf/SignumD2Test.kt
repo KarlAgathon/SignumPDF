@@ -80,6 +80,17 @@ class SignumD2Test {
         for (x in listOf(111, 201, 306)) { val (r, g, b) = of(x, 543); assertTrue("print $r $g $b", maxOf(r, g, b) < 60 && b - r < 12) }
     }
 
+    /** 1.7.8: the same invented letter once clear and once through a haze: black is black and the violet band as deep in both; without black print nothing is taken off */
+    @Test fun aHazeIsTakenOffTheColours() {
+        fun letter(haze: Float, print: Boolean) = IntArray(w * h) { i -> val x = i % w; val y = i / w
+            val c = if (x in 40..80 && y in 40..760) intArrayOf(112, 62, 122) else if (print && y > 100 && (y / 6) % 3 == 0 && x in 120..520 && (x / 4) % 3 != 0) intArrayOf(8, 8, 8) else intArrayOf(205, 200, 190)
+            val t = intArrayOf(205, 200, 190).mapIndexed { k, full -> (c[k] * (1 - haze) + full * haze).toInt() }; rgb(t[0], t[1], t[2]) }.also { SignumD2.clean(it, w, h) }
+        fun band(p: IntArray) = p[400 * w + 60].let { Triple(it shr 16 and 255, it shr 8 and 255, it and 255) }
+        val clear = band(letter(0f, true)); val hazy = band(letter(.22f, true)); val alone = band(letter(.22f, false))
+        assertTrue("$clear $hazy", kotlin.math.abs(clear.first - hazy.first) < 14 && kotlin.math.abs(clear.second - hazy.second) < 14 && kotlin.math.abs(clear.third - hazy.third) < 14)
+        assertTrue("$clear $alone", alone.second > clear.second + 25)
+    }
+
     /** 1.7.8: glare on yellowish paper is white, not blue */
     @Test fun glareStaysWhite() {
         val sheet = IntArray(w * h) { i -> if (i % w < 40 && i / w < 60) rgb(255, 255, 255) else rgb(226, 218, 190) }

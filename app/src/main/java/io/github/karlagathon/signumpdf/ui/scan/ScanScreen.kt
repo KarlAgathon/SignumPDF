@@ -246,6 +246,21 @@ internal fun levelText163(file: File, crop: FloatArray): FloatArray = runCatchin
     } finally { small.recycle() }
 }.getOrDefault(crop)
 
+/** 1.7.8 (owner's letter on a white table, 26.12.2026): one corner lay on the corner of the table; see FourthCorner178. Paper only, and only when the outline cannot be a sheet */
+private fun mendCorner178(file: File, crop: FloatArray): FloatArray = runCatching {
+    if (crop.contentEquals(Perspective.FULL)) return crop
+    val small = PdfTools.loadBitmapOriented(file.path, 1200) ?: return crop
+    try {
+        val w = small.width; val h = small.height; val f = io.github.karlagathon.signumpdf.scan.FourthCorner178
+        if (!f.odd(crop, w.toFloat() / h)) return crop
+        val px = IntArray(w * h).also { small.getPixels(it, 0, w, 0, 0, w, h) }
+        for (i in px.indices) { val c = px[i]; px[i] = ((c shr 16 and 255) * 77 + (c shr 8 and 255) * 150 + (c and 255) * 29) shr 8 }
+        val next = f.mend(px, w, h, crop)?.takeIf { CropGeometry.valid(it) }
+        Diagnostics.mark(if (next != null) "CROP_FOURTH_CORNER_MENDED" else "CROP_ODD_SHAPE_KEPT")
+        next ?: crop
+    } finally { small.recycle() }
+}.getOrDefault(crop)
+
 /**
  * A bank or health card scanned as a document keeps its natural look. 1.6.4 (owner's comparison 24.12.2026: one page of a letter stayed grey):
  * a page seen from the side is as slender as a card in the photo, so now the cut-out itself is measured, and what has lines of print
@@ -384,7 +399,7 @@ private fun finishInBackground(source: File, kind: ScanKind, live: FloatArray, l
     val doubtful = guardCut || choice.uncertain || (choice.source == "live" && (fit?.supportedSides ?: 0) < 3)
     // 1.4.3: when in doubt, the Auto-detect edges outline (if it cuts no print)
     val detected = sameAsAutoDetect(source, kind, photo.corners, guarded, doubtful)
-    val crop0 = detected ?: guarded
+    val crop0 = (detected ?: guarded).let { if (kind == ScanKind.DOCUMENT) mendCorner178(source, it) else it }
     // 15.12.2026 (owner: "pomjeri par milimetara na svim uglovima, previše odsiječe"): a few millimetres of margin
     val crop = wholeStripe176(source, withPaperMargin(source, crop0).let { if (kind == ScanKind.DOCUMENT) levelText163(source, it) else it },
         kind, startFilter)
@@ -1506,7 +1521,7 @@ fun ScanScreen() {
                                 // 1.4.3: when in doubt, the Auto-detect edges outline (if it cuts no print)
                                 val same = sameAsAutoDetect(jpeg, kind, detection.corners, guarded, cut || cropChoice.uncertain)
                                 if (same != null) autoDetected = true
-                                wholeStripe176(jpeg, levelText163(jpeg, withPaperMargin(jpeg, same ?: guarded)), kind, captureFilter)
+                                wholeStripe176(jpeg, levelText163(jpeg, withPaperMargin(jpeg, mendCorner178(jpeg, same ?: guarded))), kind, captureFilter)
                             }
                             else edges
                         } ?: Perspective.FULL.copyOf()
@@ -1972,7 +1987,7 @@ fun ScanScreen() {
                                 runCatching { detectCapturedPage(p.file, p.kind, model).corners }.getOrNull()?.let {
                                     val edges = io.github.karlagathon.signumpdf.scan.CaptureEdges.refine(p.file, it)
                                     if (p.kind.idDocument || p.kind == ScanKind.BUSINESS) CropGeometry.expand(edges, 1.04f)
-                                    else wholeStripe176(p.file, edges, p.kind, p.filter)
+                                    else wholeStripe176(p.file, if (p.kind == ScanKind.DOCUMENT) mendCorner178(p.file, edges) else edges, p.kind, p.filter)
                                 }
                             }
                         }
@@ -3001,7 +3016,7 @@ internal fun CropScreen(p: ScanPage, onDone: (FloatArray) -> Unit, onCancel: () 
                         }?.let {
                             val edges = io.github.karlagathon.signumpdf.scan.CaptureEdges.refine(p.file, it)
                             if (p.kind.idDocument || p.kind == ScanKind.BUSINESS) CropGeometry.expand(edges, 1.04f)
-                            else wholeStripe176(p.file, edges, p.kind, p.filter)
+                            else wholeStripe176(p.file, if (p.kind == ScanKind.DOCUMENT) mendCorner178(p.file, edges) else edges, p.kind, p.filter)
                         }
                     }
                     if (d == null) App.toast(App.str(R.string.scan_no_edges)) else {
