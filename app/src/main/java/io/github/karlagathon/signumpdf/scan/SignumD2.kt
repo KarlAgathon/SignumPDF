@@ -97,6 +97,7 @@ object SignumD2 {
 
     private const val FULL = 232f   // value of the paper itself in the levelled picture (room above it for glare)
     private const val KEEP = .80f  // print darker than this is made a little stronger
+    private const val EVEN = .75   // how much of the light is taken out of a page in one colour; a little stays, or its edges glow
     private const val WHITE = .875f // from here on it is paper
 
     private fun saturation(p: Int): Float {
@@ -133,62 +134,86 @@ object SignumD2 {
         return if (yellow) light > seen * .02f else (top - minOf(mr, mg, mb)) / top > .36f || light > seen * .02f
     }
 
-    /** the light is made even with one factor for all three channels, so every colour stays the colour it is */
+    /**
+     * The light is made even with one factor for all three channels, so every colour stays the colour it is. 1.7.8 (owner's blue box,
+     * 26.12.2026): only what has the page's own colour tells about the light; lettering and a second, darker blue are print. The light
+     * is a smooth curve over the whole page, so a printed pattern keeps its lighter and darker parts, and light lettering becomes white.
+     */
     private fun evenLight(px: IntArray, w: Int, h: Int, cell: Int, gw: Int, gh: Int) {
-        val n = gw * gh
-        var light = FloatArray(n)
+        fun share(p: Int, c: Int): Float { val r = p shr 16 and 255; val g = p shr 8 and 255; val b = p and 255; return (if (c == 0) r else if (c == 1) g else b) / (r + g + b).coerceAtLeast(1).toFloat() }
+        val step = maxOf(1, minOf(w, h) / 300)
+        // the page's own colour, and the lightest print on it
+        val own = Array(3) { ArrayList<Float>() }
+        for (y in 0 until h step step) for (x in 0 until w step step) { val p = px[y * w + x]; if (saturation(p) >= .30f && luma(p) >= 24) for (c in 0..2) own[c].add(share(p, c)) }
+        val hue = FloatArray(3) { median(own[it].toFloatArray()) }
+        fun ofPage(p: Int) = saturation(p) >= .22f && (0..2).all { kotlin.math.abs(share(p, it) - hue[it]) < .035f }
+        // brightness of every cell that has this colour, over places from -1 to 1
+        val us = ArrayList<Float>(); val vs = ArrayList<Float>(); val ls = ArrayList<Float>()
         for (gy in 0 until gh) for (gx in 0 until gw) {
-            var sum = 0L; var k = 0
-            for (y in gy * cell until minOf(h, gy * cell + cell)) for (x in gx * cell until minOf(w, gx * cell + cell)) {
-                val p = px[y * w + x]
-                if (saturation(p) >= .22f) { sum += luma(p); k++ }
-            }
-            light[gy * gw + gx] = if (k * 3 >= cell * cell) sum.toFloat() / k else 0f
+            var sum = 0L; var k = 0; var all = 0
+            for (y in gy * cell until minOf(h, gy * cell + cell) step 2) for (x in gx * cell until minOf(w, gx * cell + cell) step 2) { val p = px[y * w + x]; all++; if (ofPage(p)) { sum += luma(p); k++ } }
+            if (k * 10 >= all * 8 && sum > 0) { us.add((gx + .5f) / gw * 2 - 1); vs.add((gy + .5f) / gh * 2 - 1); ls.add(kotlin.math.ln(sum.toFloat() / k)) }
         }
-        val page = median(light.filter { it > 0f }.toFloatArray()).coerceAtLeast(1f)
-        for (i in 0 until n) if (light[i] < page * .4f) light[i] = 0f // print and dark things are no light
-        // lettering takes its light from the colour round it
-        var guard = gw + gh
-        while (light.any { it == 0f } && guard-- > 0) {
-            val before = light.copyOf()
-            for (gy in 0 until gh) for (gx in 0 until gw) if (before[gy * gw + gx] == 0f) {
-                var sum = 0f; var k = 0
-                for (dy in -1..1) for (dx in -1..1) {
-                    val x = gx + dx; val y = gy + dy
-                    if (x in 0 until gw && y in 0 until gh && before[y * gw + x] > 0f) { sum += before[y * gw + x]; k++ }
-                }
-                if (k > 0) light[gy * gw + gx] = sum / k
-            }
+        val curve = if (ls.size >= 40) surface(us, vs, ls) else DoubleArray(6)
+        fun light(u: Double, v: Double) = curve[0] + curve[1] * u + curve[2] * v + curve[3] * u * u + curve[4] * u * v + curve[5] * v * v
+        val middle = if (ls.isEmpty()) 0.0 else { val m = FloatArray(ls.size) { light(us[it].toDouble(), vs[it].toDouble()).toFloat() }; median(m).toDouble() }
+        // light lettering tells the colour of the lamp and how far the page can be lifted
+        val page = if (ls.isEmpty()) 0.0 else Math.exp(middle)
+        val lr = ArrayList<Float>(); val lg = ArrayList<Float>(); val lb = ArrayList<Float>(); val tops = ArrayList<Float>()
+        for (y in h / 40 until h - h / 40 step step) for (x in w / 40 until w - w / 40 step step) {
+            val p = px[y * w + x]; val k = Math.exp(EVEN * (middle - light((x + .5) / w * 2 - 1, (y + .5) / h * 2 - 1))).toFloat().coerceIn(.6f, 1.8f)
+            tops.add(maxOf(p shr 16 and 255, p shr 8 and 255, p and 255) * k)
+            if (luma(p) > page * 1.45 && saturation(p) < .30f && !ofPage(p)) { lr.add((p shr 16 and 255) * k); lg.add((p shr 8 and 255) * k); lb.add((p and 255) * k) }
         }
-        repeat(maxOf(4, minOf(gw, gh) / 12)) { light = blur(light, gw, gh) }
-        // as bright as it goes without burning out the lightest print
-        val histogram = IntArray(256); var seen = 0
-        val step = maxOf(1, minOf(w, h) / 400)
-        for (y in 0 until h step step) for (x in 0 until w step step) {
-            val p = px[y * w + x]; val l = light[minOf(gh - 1, y / cell) * gw + minOf(gw - 1, x / cell)].coerceAtLeast(1f)
-            histogram[(maxOf(p shr 16 and 255, p shr 8 and 255, p and 255) * page / l).toInt().coerceIn(0, 255)]++; seen++
+        tops.sort()
+        val lamp = FloatArray(3) { 1f }
+        var high = if (tops.isEmpty()) 246f else tops[((tops.size - 1) * .99f).toInt()]
+        if (lr.size > tops.size / 150) {
+            val white = floatArrayOf(median(lr.toFloatArray()), median(lg.toFloatArray()), median(lb.toFloatArray())); val best = maxOf(white[0], white[1], white[2])
+            for (c in 0..2) lamp[c] = (best / white[c].coerceAtLeast(1f)).coerceIn(1f, 1.3f)
+            high = best
         }
-        var acc = 0; var high = 255
-        for (v in 255 downTo 0) { acc += histogram[v]; if (acc > seen * .01f) { high = v; break } }
-        val lift = (246f / high.coerceAtLeast(1)).coerceIn(1f, 1.5f)
+        val lift = (246f / high.coerceAtLeast(1f)).coerceIn(1f, 1.15f)
         for (y in 0 until h) {
-            val fy = ((y + .5f) / cell - .5f).coerceIn(0f, (gh - 1).toFloat()); val y0 = fy.toInt(); val y1 = minOf(gh - 1, y0 + 1); val ty = fy - y0
+            val v = (y + .5) / h * 2 - 1
             for (x in 0 until w) {
-                val fx = ((x + .5f) / cell - .5f).coerceIn(0f, (gw - 1).toFloat()); val x0 = fx.toInt(); val x1 = minOf(gw - 1, x0 + 1); val tx = fx - x0
-                val l = (light[y0 * gw + x0] * (1 - tx) + light[y0 * gw + x1] * tx) * (1 - ty) + (light[y1 * gw + x0] * (1 - tx) + light[y1 * gw + x1] * tx) * ty
+                val k = lift * Math.exp(EVEN * (middle - light((x + .5) / w * 2 - 1, v))).toFloat().coerceIn(.6f, 1.8f)
                 val p = px[y * w + x]
-                val r = p shr 16 and 255; val g = p shr 8 and 255; val b = p and 255
-                val k = minOf(lift * (page / l.coerceAtLeast(1f)).coerceIn(.6f, 1.8f), 255f / maxOf(1, r, g, b))
+                var r = (p shr 16 and 255) * k * lamp[0]; var g = (p shr 8 and 255) * k * lamp[1]; var b = (p and 255) * k * lamp[2]
+                val most = maxOf(r, g, b); val least = minOf(r, g, b)
+                if (most > 255f) { val down = 255f / most; r *= down; g *= down; b *= down }
                 // the colour a little fresher: away from its own grey, so the hue stays; lettering and glare are not coloured, nothing is clipped
                 val m = .299f * r + .587f * g + .114f * b
-                var fresh = 1f + .28f * ((saturation(p) - .22f) / .16f).coerceIn(0f, 1f)
+                var fresh = 1f + .22f * (((most - least) / most.coerceAtLeast(1f) - .30f) / .16f).coerceIn(0f, 1f)
                 val low = m - minOf(r, g, b); val up = maxOf(r, g, b) - m
                 if (low > 0f) fresh = minOf(fresh, maxOf(1f, m * .92f / low))
-                if (up > 0f) fresh = minOf(fresh, maxOf(1f, (250f / k - m) / up))
-                fun out(c: Int) = ((m + (c - m) * fresh) * k + .5f).toInt().coerceIn(0, 255)
+                if (up > 0f) fresh = minOf(fresh, maxOf(1f, (250f - m) / up))
+                fun out(c: Float) = (m + (c - m) * fresh + .5f).toInt().coerceIn(0, 255)
                 px[y * w + x] = (0xff shl 24) or (out(r) shl 16) or (out(g) shl 8) or out(b)
             }
         }
+    }
+
+    /** a smooth curve through the brightness of the page; places far from it (glare, a pattern) count less in the second and third round */
+    private fun surface(us: List<Float>, vs: List<Float>, ls: List<Float>): DoubleArray {
+        val n = ls.size; val weight = DoubleArray(n) { 1.0 }; var c = DoubleArray(6)
+        repeat(3) {
+            val m = Array(6) { DoubleArray(7) }
+            for (i in 0 until n) {
+                val u = us[i].toDouble(); val v = vs[i].toDouble(); val f = doubleArrayOf(1.0, u, v, u * u, u * v, v * v)
+                for (a in 0..5) { for (b in 0..5) m[a][b] += weight[i] * f[a] * f[b]; m[a][6] += weight[i] * f[a] * ls[i] }
+            }
+            for (a in 1..5) m[a][a] += n * .002 // a page that is only partly seen does not get a wild curve
+            for (a in 0..5) {
+                var best = a; for (q in a..5) if (kotlin.math.abs(m[q][a]) > kotlin.math.abs(m[best][a])) best = q
+                val t = m[a]; m[a] = m[best]; m[best] = t
+                if (kotlin.math.abs(m[a][a]) < 1e-9) return DoubleArray(6).also { it[0] = ls.average() }
+                for (b in 0..5) if (b != a) { val k = m[b][a] / m[a][a]; for (j in a..6) m[b][j] -= k * m[a][j] }
+            }
+            c = DoubleArray(6) { m[it][6] / m[it][it] }
+            for (i in 0 until n) { val u = us[i]; val v = vs[i]; val off = ls[i] - (c[0] + c[1] * u + c[2] * v + c[3] * u * u + c[4] * u * v + c[5] * v * v); weight[i] = 1.0 / (1.0 + off * off / .01) }
+        }
+        return c
     }
 
     private fun median(values: FloatArray): Float = values.also { it.sort() }.let { if (it.isEmpty()) 0f else it[it.size / 2] }

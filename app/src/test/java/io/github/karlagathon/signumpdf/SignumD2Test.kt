@@ -73,6 +73,17 @@ class SignumD2Test {
         assertTrue("$r $g $b", r > 200 && g < r * .36f && b < r * .47f)
     }
 
+    /** 1.7.8: an invented blue box under a warm lamp, darker band on top, big cream lettering: the letters turn white, the band stays darker */
+    @Test fun aBlueBoxKeepsItsBandAndGetsWhiteLetters() {
+        val box = IntArray(w * h) { i -> val x = i % w; val y = i / w
+            if (y in 60..130 && x in 60..540 && (x / 24) % 2 == 0) rgb(228, 212, 184) else if (y < 230) rgb(32, 60, 104) else rgb(48, 92, 136) }
+        SignumD2.clean(box, w, h)
+        fun of(x: Int, y: Int) = box[y * w + x].let { Triple(it shr 16 and 255, it shr 8 and 255, it and 255) }
+        val letter = of(60, 95); assertTrue("letter $letter", minOf(letter.first, letter.second, letter.third) > 225)
+        val band = of(300, 200); val page = of(300, 500)
+        assertTrue("band $band page $page", band.second < page.second - 12 && page.third > page.first + 60 && band.third > band.first + 45)
+    }
+
     @Test fun aTinyPictureIsLeftAloneAndTheFilterIsForPaperOnly() {
         val tiny = IntArray(64) { rgb(1, 2, 3) }
         SignumD2.clean(tiny, 8, 8)
