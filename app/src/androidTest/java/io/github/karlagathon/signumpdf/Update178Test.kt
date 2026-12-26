@@ -183,8 +183,13 @@ class Update178Test {
         ui { Prefs.saveTree166 = "downloads"; Prefs.saveSort178 = true }; kindScan("DOCUMENT"); toSave("$stem once"); tap("scan160_folder"); assertTrue(outside("Use this folder")); outside("Allow"); Thread.sleep(1500); rule.waitForIdle(); wait("scan178_once"); assertEquals("Documents", words("scan160_path").trim()); shot("831_once_$name")
         turn(true); assertEquals("Documents", words("scan160_path").trim()); turn(false); save(); assertTrue(File(base, "$stem once.pdf").length() > 500); assertEquals("downloads", Prefs.saveTree166); tap("scan167_done"); rule.waitUntil(10_000) { App.top == Screen.Home }
         kindScan("DOCUMENT"); toSave("$stem next"); assertEquals("Downloads › Signum › Documents", words("scan160_path").trim())
-        // a folder whose right was taken back: the scan goes to Documents, nothing crashes
-        ui { Prefs.saveTree166 = "content://com.android.externalstorage.documents/tree/primary%3AGone" }; kindScan("BOOK"); toSave("$stem gone"); assertEquals("Documents › Signum › Books", words("scan160_path").trim())
+        // a folder that is gone: at the top of the phone it cannot be made again, so the scan goes to Documents and the screen says so
+        ui { Prefs.saveTree166 = "content://com.android.externalstorage.documents/tree/primary%3AGone" }; kindScan("BOOK"); toSave("$stem gone"); wait("scan178_lost"); assertTrue(words("scan160_path"), words("scan160_path").trim().startsWith("Documents › Signum › Books")); shot("832_lost_$name"); save(); tap("scan167_done"); rule.waitUntil(10_000) { App.top == Screen.Home }
+        assertTrue(File(own.folder(listOf("Documents", "Signum", "Books")), "$stem gone.pdf").length() > 500)
+        // below Download it is made again (his video, 26.12.2026)
+        ui { Prefs.saveTree166 = "content://com.android.externalstorage.documents/tree/primary%3ADownload%2FS%20I%20G%20N%20U%20M"; Prefs.saveSort178 = true }; val lost = own.folder(listOf("Download", "S I G N U M")); shell("rm -rf ${lost.absolutePath.replace(" ", "\\ ")}")
+        kindScan("DOCUMENT"); toSave("$stem again"); assertEquals("Download › S I G N U M › Signum › Documents", words("scan160_path").trim()); save(); tap("scan167_done"); rule.waitUntil(10_000) { App.top == Screen.Home }
+        assertTrue(File(lost, "Signum/Documents/$stem again.pdf").length() > 500); lost.deleteRecursively()
         for (d in listOf(dir, base)) d.listFiles().orEmpty().forEach { f -> if (f.name.startsWith(stem)) f.delete() }
     }
 

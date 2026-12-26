@@ -56,8 +56,8 @@ import io.github.karlagathon.signumpdf.ui.components.fit157
 import io.github.karlagathon.signumpdf.ui.scan.Switch160
 import io.github.karlagathon.signumpdf.ui.theme.LocalSignum
 
-/** the place that counts now; a folder that is gone counts as Documents, exactly as when saving */
-private fun placeNow178(ctx: android.content.Context) = Prefs.saveTree166.let { if (SavePlace178.usable(ctx, it)) it else SavePlace178.DOCUMENTS }
+/** the place that counts now; a folder that is gone and cannot be made again counts as Documents, exactly as when saving */
+private fun placeNow178(ctx: android.content.Context) = Prefs.saveTree166.let { if (SavePlace178.way(ctx, it, false, null).lost) SavePlace178.DOCUMENTS else it }
 private fun base178(ctx: android.content.Context, place: String): List<String> = when {
     !SavePlace178.chosen(place) -> SavePlace178.own(place, false, null)
     else -> Place166.of(ctx, Uri.parse(place)).let { a -> a.folders.ifEmpty { listOfNotNull(a.provider) } }

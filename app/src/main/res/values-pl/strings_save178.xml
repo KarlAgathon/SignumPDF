@@ -17,4 +17,5 @@
     <string name="sd2_paper">Biały papier bez cieni</string>
     <string name="sd2_use">Użyj SD2</string>
     <string name="sd2_about">O filtrze SD2</string>
+    <string name="save178_lost">Wybranego folderu już nie ma. Zapis trafia tutaj.</string>
 </resources>

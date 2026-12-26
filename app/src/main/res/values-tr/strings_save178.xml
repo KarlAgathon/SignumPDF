@@ -17,4 +17,5 @@
     <string name="sd2_paper">Gölgesiz beyaz kâğıt</string>
     <string name="sd2_use">SD2 kullan</string>
     <string name="sd2_about">SD2 hakkında</string>
+    <string name="save178_lost">Seçilen klasör artık yok. Buraya kaydediliyor.</string>
 </resources>

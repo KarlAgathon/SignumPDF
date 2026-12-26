@@ -21,7 +21,7 @@ object SaveHere160 {
         ctx.checkSelfPermission(android.Manifest.permission.WRITE_EXTERNAL_STORAGE) == android.content.pm.PackageManager.PERMISSION_GRANTED
 
     /** 1.7.8: [folders] as they are shown ("Documents" or "Downloads" first, see [SavePlace178]) */
-    private fun top(folders: List<String>) = if (folders.first() == "Downloads") Environment.DIRECTORY_DOWNLOADS else Environment.DIRECTORY_DOCUMENTS
+    private fun top(folders: List<String>) = if (folders.first() == "Downloads" || folders.first() == "Download") Environment.DIRECTORY_DOWNLOADS else Environment.DIRECTORY_DOCUMENTS
     fun folder(folders: List<String>): File = folders.drop(1).fold(Environment.getExternalStoragePublicDirectory(top(folders))) { d, n -> File(d, n) }
 
     /** Pure (tested): "Letter.pdf" → "Letter (2).pdf" while [taken] says that the name is used */

@@ -30,5 +30,12 @@ class SavePlace178Test {
         assertEquals(emptyList<String>(), p.below(listOf("Work"), false, "CARD"))
     }
 
+    /** beta 6: his folder below Download was deleted; the app can make it again. A folder at the top of the phone or on a card it cannot */
+    @Test fun whatCanBeMadeAgain() {
+        fun at(id: String) = io.github.karlagathon.signumpdf.io.Place166.parse("com.android.externalstorage.documents", id)!!
+        assertEquals(listOf("Download", "S I G N U M"), p.again(at("primary:Download/S I G N U M"))); assertEquals(listOf("Documents", "Work"), p.again(at("primary:Documents/Work")))
+        assertEquals(null, p.again(at("primary:Mine"))); assertEquals(null, p.again(at("1A2B-3C4D:Documents/Work")))
+    }
+
     @Test fun onlyAnAddressIsAChosenFolder() { assertTrue(!p.chosen(p.DOCUMENTS) && !p.chosen(p.DOWNLOADS) && p.chosen("content://x/tree/primary%3AWork")) }
 }

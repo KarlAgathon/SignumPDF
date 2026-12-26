@@ -39,6 +39,32 @@ object SavePlace178 {
         val uri = Uri.parse(place); ctx.contentResolver.persistedUriPermissions.any { it.isWritePermission && it.uri == uri }
     }.getOrDefault(false)
 
+    /**
+     * 1.7.8 beta 6 (owner's video 26.12.2026: "Storage error", eight times): the right to write was still there, but the chosen folder had been
+     * deleted on the phone. false only when Android clearly says that it is gone; other storage (a cloud) is not asked, it may be slow.
+     */
+    fun there(ctx: Context, place: String): Boolean {
+        if (!chosen(place)) return true
+        val tree = Uri.parse(place); if (tree.authority != "com.android.externalstorage.documents") return true
+        return try {
+            ctx.contentResolver.query(DocumentsContract.buildDocumentUriUsingTree(tree, DocumentsContract.getTreeDocumentId(tree)), arrayOf(DocumentsContract.Document.COLUMN_MIME_TYPE), null, null, null)
+                ?.use { it.moveToFirst() && it.getString(0) == DocumentsContract.Document.MIME_TYPE_DIR } ?: false
+        } catch (_: Exception) { false }
+    }
+
+    /** Pure (tested): a deleted folder of the phone that Android lets the app make again by itself: everything below Documents and Download. null = it cannot */
+    fun again(at: Place166.At): List<String>? = at.folders.takeIf { at.store == Place166.Store.PHONE && it.firstOrNull() in setOf("Documents", "Download") }
+
+    /** where a scan really goes: [folders] = written by the app itself, else into the chosen folder; [lost] = the chosen folder is gone and cannot be made again */
+    class Way(val folders: List<String>?, val lost: Boolean)
+
+    fun way(ctx: Context, place: String, sorted: Boolean, kind: String?): Way {
+        if (!chosen(place)) return Way(own(place, sorted, kind), false)
+        if (usable(ctx, place) && there(ctx, place)) return Way(null, false)
+        val base = runCatching { again(Place166.of(ctx, Uri.parse(place))) }.getOrNull()
+        return if (base != null) Way(base + below(base, sorted, kind), false) else Way(own(DOCUMENTS, true, kind), true)
+    }
+
     /** the folder to write into below the chosen one. When a folder cannot be made there, the scan goes into the chosen folder itself: sorting never costs a scan. */
     fun parent(ctx: Context, tree: Uri, below: List<String>): Uri {
         val root = DocumentsContract.buildDocumentUriUsingTree(tree, DocumentsContract.getTreeDocumentId(tree))

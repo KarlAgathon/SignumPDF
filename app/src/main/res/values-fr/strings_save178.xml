@@ -17,4 +17,5 @@
     <string name="sd2_paper">Papier blanc sans ombres</string>
     <string name="sd2_use">Utiliser SD2</string>
     <string name="sd2_about">À propos de SD2</string>
+    <string name="save178_lost">Le dossier choisi n’existe plus. Enregistrement ici.</string>
 </resources>

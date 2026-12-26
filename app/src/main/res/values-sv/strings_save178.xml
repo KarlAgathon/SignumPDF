@@ -17,4 +17,5 @@
     <string name="sd2_paper">Vitt papper utan skuggor</string>
     <string name="sd2_use">Använd SD2</string>
     <string name="sd2_about">Om SD2</string>
+    <string name="save178_lost">Den valda mappen finns inte längre. Sparas här i stället.</string>
 </resources>

@@ -17,4 +17,5 @@
     <string name="sd2_paper">ورق أبيض بلا ظلال</string>
     <string name="sd2_use">استخدام SD2</string>
     <string name="sd2_about">حول SD2</string>
+    <string name="save178_lost">المجلد المختار لم يعد موجودًا. يتم الحفظ هنا.</string>
 </resources>

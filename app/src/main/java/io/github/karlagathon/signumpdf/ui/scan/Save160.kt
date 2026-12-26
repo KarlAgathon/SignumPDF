@@ -161,7 +161,7 @@ internal class Saving160(val idle: Boolean, val pages: Int, val first: ScanPage?
                          /** 1.6.6: saved exactly as it stands; Save comes back only after a change */
                          val saved: Boolean, val onShare: () -> Unit, val tree: String, val onTree: (String) -> Unit,
                          /** 1.7.8: sorted into folders by [kind]; [once] = the place was chosen for this scan only */
-                         val sorted: Boolean, val kind: String?, val once: Boolean,
+                         val sorted: Boolean, val kind: String?, val once: Boolean, val way: io.github.karlagathon.signumpdf.io.SavePlace178.Way,
                          /** 1.6.7: "Add to a document" behind the small sign; null = not offered. [addSub] = the last document */
                          val onAdd: (() -> Unit)?, val addSub: String?)
 
@@ -236,14 +236,15 @@ internal fun SaveScreen160(s: Saving160) {
     }
     val phone = stringResource(R.string.n166_phone); val card = stringResource(R.string.n166_card); val choose = stringResource(R.string.n166_choose)
     val places = io.github.karlagathon.signumpdf.io.SavePlace178
-    val at = remember(s.tree) { if (!places.chosen(s.tree)) null else Place166.of(ctx, Uri.parse(s.tree)) }
+    val at = remember(s.tree, s.way) { if (s.way.folders != null) null else Place166.of(ctx, Uri.parse(s.tree)) }
     val place: @Composable () -> Unit = {
         val storage = when (at?.store) { Place166.Store.CARD -> card; Place166.Store.OTHER -> at.provider.orEmpty(); else -> phone }
-        val folders = when { at != null -> (at.folders + places.below(at.folders, s.sorted, s.kind)).joinToString(" › ").ifEmpty { storage }; SaveHere160.possible(ctx) -> places.own(s.tree, s.sorted, s.kind).joinToString(" › "); else -> choose }
+        val folders = when { at != null -> (at.folders + places.below(at.folders, s.sorted, s.kind)).joinToString(" › ").ifEmpty { storage }; SaveHere160.possible(ctx) -> s.way.folders.orEmpty().joinToString(" › "); else -> choose }
         Row166(Icons.Outlined.Folder, stringResource(R.string.info_location), "scan160_folder", { if (s.idle) runCatching { pick.launch(io.github.karlagathon.signumpdf.io.SavePlace178.start(s.tree)) }.onFailure { App.fail(it) } }, Icons.AutoMirrored.Outlined.KeyboardArrowRight) {
             Text(folders, color = c.text, fontSize = 17.sp, lineHeight = 21.sp, modifier = Modifier.testTag("scan160_path"))
             if (storage.isNotEmpty() && storage != folders) Text(storage, color = c.text2, fontSize = 13.sp)
-            if (s.once) Text(stringResource(R.string.save178_once), color = c.homeIcon, fontSize = 13.sp, modifier = Modifier.testTag("scan178_once"))
+            if (s.way.lost) Text(stringResource(R.string.save178_lost), color = c.homeIcon, fontSize = 13.sp, lineHeight = 17.sp, modifier = Modifier.testTag("scan178_lost"))
+            else if (s.once) Text(stringResource(R.string.save178_once), color = c.homeIcon, fontSize = 13.sp, modifier = Modifier.testTag("scan178_once"))
         }
     }
     val done: @Composable () -> Unit = {

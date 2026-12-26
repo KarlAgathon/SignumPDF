@@ -17,4 +17,5 @@
     <string name="sd2_paper">White paper without shadows</string>
     <string name="sd2_use">Use SD2</string>
     <string name="sd2_about">About SD2</string>
+    <string name="save178_lost">The chosen folder is gone. It is saved here instead.</string>
 </resources>

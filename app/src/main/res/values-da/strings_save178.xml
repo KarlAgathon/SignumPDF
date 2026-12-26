@@ -17,4 +17,5 @@
     <string name="sd2_paper">Hvidt papir uden skygger</string>
     <string name="sd2_use">Brug SD2</string>
     <string name="sd2_about">Om SD2</string>
+    <string name="save178_lost">Den valgte mappe findes ikke længere. Gemmes her i stedet.</string>
 </resources>

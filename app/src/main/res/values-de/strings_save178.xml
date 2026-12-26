@@ -17,4 +17,5 @@
     <string name="sd2_paper">Weißes Papier ohne Schatten</string>
     <string name="sd2_use">SD2 verwenden</string>
     <string name="sd2_about">Über SD2</string>
+    <string name="save178_lost">Der gewählte Ordner ist nicht mehr da. Gespeichert wird hier.</string>
 </resources>

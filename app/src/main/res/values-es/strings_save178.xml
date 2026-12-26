@@ -17,4 +17,5 @@
     <string name="sd2_paper">Papel blanco sin sombras</string>
     <string name="sd2_use">Usar SD2</string>
     <string name="sd2_about">Acerca de SD2</string>
+    <string name="save178_lost">La carpeta elegida ya no existe. Se guarda aquí.</string>
 </resources>

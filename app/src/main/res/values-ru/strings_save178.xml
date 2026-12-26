@@ -17,4 +17,5 @@
     <string name="sd2_paper">Белая бумага без теней</string>
     <string name="sd2_use">Использовать SD2</string>
     <string name="sd2_about">О фильтре SD2</string>
+    <string name="save178_lost">Выбранной папки больше нет. Сохраняется сюда.</string>
 </resources>

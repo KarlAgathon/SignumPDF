@@ -17,4 +17,5 @@
     <string name="sd2_paper">Hârtie albă, fără umbre</string>
     <string name="sd2_use">Folosește SD2</string>
     <string name="sd2_about">Despre SD2</string>
+    <string name="save178_lost">Dosarul ales nu mai există. Se salvează aici.</string>
 </resources>

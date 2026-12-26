@@ -1757,7 +1757,7 @@ fun ScanScreen() {
     var once178 by rememberSaveable { mutableStateOf<String?>(null) }
     LaunchedEffect(documentReady) { if (documentReady) {
         saveSort178 = Prefs.saveSort178
-        saveTree166 = Prefs.saveTree166.let { if (io.github.karlagathon.signumpdf.io.SavePlace178.usable(ctx, it)) it else io.github.karlagathon.signumpdf.io.SavePlace178.DOCUMENTS }
+        saveTree166 = Prefs.saveTree166
     } }
     val place178 = once178 ?: saveTree166; val sorted178 = once178 == null && saveSort178
     fun key166(): String = listOf(readyName, saveFormat, saveSmaller, savePwOn, savePw.hashCode(), place178, sorted178, pages.hashCode(), scanLayout().hashCode()).joinToString("|")
@@ -1852,6 +1852,7 @@ fun ScanScreen() {
         val going159 = saveOnly?.count { it in pages.indices }?.takeIf { it > 0 } ?: pages.size
         val saved = savedKey166 == key166()
         val kind178 = pages.getOrNull(saveOnly?.minOrNull() ?: 0)?.kind?.name
+        val way178 = remember(place178, sorted178, kind178, saved) { io.github.karlagathon.signumpdf.io.SavePlace178.way(ctx, place178, sorted178, kind178) }
         fun backToReview() {
             if (!idle) return
             // saved as it stands: the scan is done, the file waits on Home
@@ -1865,8 +1866,10 @@ fun ScanScreen() {
                 if (filename != null) {
                     val count = if (saveFormat.image) going159 else 1
                     val tree = place178; val places = io.github.karlagathon.signumpdf.io.SavePlace178
+                    // asked again at this very moment: the folder may have been deleted while the scan was open
+                    val way = places.way(ctx, tree, sorted178, kind178)
                     when {
-                        places.chosen(tree) -> {
+                        way.folders == null -> {
                             val root = android.net.Uri.parse(tree)
                             val mime = saveFormat.mime
                             val below = places.below(io.github.karlagathon.signumpdf.io.Place166.of(ctx, root).folders, sorted178, kind178)
@@ -1874,12 +1877,12 @@ fun ScanScreen() {
                             runSave({ n -> val parent = into ?: places.parent(ctx, root, below).also { into = it }
                                 android.provider.DocumentsContract.createDocument(ctx.contentResolver, parent, mime, numbered160(filename, n, count)) }, count)
                         }
-                        io.github.karlagathon.signumpdf.io.SaveHere160.possible(ctx) -> runSave({ null }, count, filename, places.own(tree, sorted178, kind178))
+                        io.github.karlagathon.signumpdf.io.SaveHere160.possible(ctx) -> runSave({ null }, count, filename, way.folders)
                         // no folder of its own here: Android asks where
                         else -> { pendingSave = true
                             runCatching { if (count > 1) saveTree.launch(null) else saveAny.launch(filename to saveFormat.mime) }.onFailure { pendingSave = false; App.fail(it) } }
                     }
-                } }, onBack = { backToReview() }, saved = saved, onShare = { if (filename != null) share166(filename, going159) }, tree = place178, onTree = { once178 = it }, sorted = sorted178, kind = kind178, once = once178 != null,
+                } }, onBack = { backToReview() }, saved = saved, onShare = { if (filename != null) share166(filename, going159) }, tree = place178, onTree = { once178 = it }, sorted = sorted178, kind = kind178, once = once178 != null, way = way178,
             onAdd = if (addTo == null && pages.none { it.kind.idDocument }) ({ documentReady = false; f159.where = true }) else null, addSub = f159.last?.name))
         if (doneDialog) SignumDialog(stringResource(R.string.scan_finish_without_saving), { doneDialog = false },
             stringResource(R.string.scan_discard_and_exit), { doneDialog = false; completeScan() },
