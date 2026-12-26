@@ -145,7 +145,7 @@ internal fun BoxScope.LeftDock179(st: WsState, show: Boolean, openSymbolPanel: (
     // whatever is touched gets the joystick by itself; once it was put away it comes only when it is called
     LaunchedEffect(st.selected) {
         val o = st.selectedOverlay() ?: return@LaunchedEffect
-        if (st.editing153 && !Prefs.padAway179 && st.dock144 == null && st.newTextDraft == null && o.kind != OverlayKind.REDACT) st.dock144 = "move"
+        if (st.editing153 && !st.bar179 && !Prefs.padAway179 && st.dock144 == null && st.newTextDraft == null && o.kind != OverlayKind.REDACT) st.dock144 = "move"
     }
     if (show && Prefs.dial179) Dial179(st.dock144, movable179(st), aside = st.oneBar159.side < 0, barTop = st.oneBar159.top159, barBottom = st.oneBar159.bottom179, onPick = ::pick)
     if (panel179(st)) when (st.dock144) {
@@ -157,13 +157,16 @@ internal fun BoxScope.LeftDock179(st: WsState, show: Boolean, openSymbolPanel: (
 /** the menu of the chosen text or object from the left stands open */
 private fun menu179(st: WsState) = st.dock144 in setOf("text", "object") && paletteKind(st) != null
 
+/** the bar instead of the joystick: only one of them is open */
+private fun openBar179(st: WsState) { st.oneBar159.again(); if (st.dock144 == "move") st.dock144 = null; st.bar179 = true }
+
 /** the bar of editing, put away: the same three dots as while reading */
 @Composable
 internal fun BoxScope.QuickDots179(st: WsState, flat: Boolean, pages: Int, page: Int) {
     if (menu179(st) || st.dialog != null) return
-    if (!flat) { Dots153(App.background != null) { st.oneBar159.again(); st.bar179 = true }; return }
+    if (!flat) { Dots153(App.background != null) { openBar179(st) }; return }
     Box(Modifier.align(Alignment.BottomEnd).windowInsetsPadding(WindowInsets.displayCutout.only(WindowInsetsSides.Horizontal)).padding(end = 10.dp, bottom = 12.dp)) {
-        io.github.karlagathon.signumpdf.ui.read.Dots154(if (pages <= 1) 1f else (page + 1f) / pages, { st.oneBar159.again(); st.bar179 = true }) }
+        io.github.karlagathon.signumpdf.ui.read.Dots154(if (pages <= 1) 1f else (page + 1f) / pages, { openBar179(st) }) }
 }
 
 /** what happens by itself: writing opens the options of the text, Hide puts the bar into the dots, and after a quick touch the page is clean again */
@@ -172,7 +175,10 @@ internal fun Quick179(st: WsState) {
     if (!st.editing153) return
     val typing = st.newTextDraft != null || st.inlineEdit != null || st.nativeEdit != null
     LaunchedEffect(typing) { if (typing) { st.bar179 = true; if (st.dock144 == "move") st.dock144 = null } else if (st.quick179) st.bar179 = false }
-    LaunchedEffect(st.oneBar159.side) { if (st.oneBar159.side != 0) { st.oneBar159.side = 0; st.group161 = null; st.bar179 = false } }
+    LaunchedEffect(st.oneBar159.side) { if (st.oneBar159.side != 0) { st.oneBar159.side = 0; st.group161 = null; st.bar179 = false
+        if (st.dock144 == null && !typing && !Prefs.padAway179 && movable179(st)) st.dock144 = "move" } }
+    // owner 26.12.2026: "if I tapped Move, what do I need the other one for?" - the bar goes into the dots while the joystick is there
+    LaunchedEffect(st.dock144 == "move") { if (st.dock144 == "move" && !typing) { st.group161 = null; st.bar179 = false } }
     val busy = typing || st.dock144 != null || st.dialog != null || App.busy != null || st.pendingPlace != null || st.pendingField != null || st.newTextStyle != null || st.selected != null || st.textSel != null || st.nativeSel != null ||
         st.annotSel != null || st.tool != Tool.SELECT || st.smartTap || st.smartPick != null || st.sfRun != null || st.fieldEdit != null || st.fillSession || st.formEditMode || st.region146 != null || st.live != null || st.sheet || st.lifted159 != null
     LaunchedEffect(busy, st.quick179) { if (st.quick179 && !busy) { kotlinx.coroutines.delay(500); if (st.editing153 && st.quick179) st.does159?.leave?.invoke() } }

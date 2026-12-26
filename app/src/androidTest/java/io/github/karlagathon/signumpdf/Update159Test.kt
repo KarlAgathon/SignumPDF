@@ -309,7 +309,7 @@ class Update159Test {
                 finger(where(), hold = hold); try { rule.waitUntil(10_000) { state(id).selected == key && state(id).editing153 } } catch (e: Throwable) { raw("FAIL_pick"); throw AssertionError("$key hold=$hold land=$land: selected ${state(id).selected}, editing ${state(id).editing153}", e) }
                 Thread.sleep(700); shot("530_${key}_${hold}_${e(land)}"); wait("tool153_move")
                 val bar = box("edit_tools153"); val (p, k) = spot(id, 0); val top = p.y + (o.cy - o.h / 2) * k; val end = p.y + (o.cy + o.h / 2) * k; assertTrue("$key is below the bar: $bar $top $end", end <= bar.top || top >= bar.bottom)
-                ; if (key == "sig" && hold == 0L) { if (!has("pad_knob")) tap("tool153_move"); wait("pad_knob"); Thread.sleep(600); shot("531_pad_${e(land)}"); val pad = box("pad_knob"); val b2 = box("edit_tools153"); assertTrue("the classic joystick stands beside the bar: $pad $b2", has("move_pad") && !b2.contains(pad.center)); back() }
+                ; if (key == "sig" && hold == 0L) { if (!has("pad_knob")) tap("tool153_move"); wait("pad_knob"); Thread.sleep(600); shot("531_pad_${e(land)}"); assertTrue("the classic joystick alone", has("move_pad") && !has("edit_tools153")); back() }
                 tap("editing_done151"); Thread.sleep(700); rule.waitForIdle(); assertTrue("clean again", !state(id).editing153 && state(id).selected == null) }
         }
         ui { App.closeWorkspace(id) }
