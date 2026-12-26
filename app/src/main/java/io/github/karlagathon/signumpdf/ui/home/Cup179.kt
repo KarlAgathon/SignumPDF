@@ -90,7 +90,8 @@ object Cup179 {
     /** who has gone to PayPal is left in peace for 30 days; a clock that was put back does not silence it for ever */
     fun beats(now: Long, went: Long): Boolean = went <= 0L || now < went || now - went >= QUIET
     /** two soft beats like a heart; [t] in seconds, the answer 0..1 */
-    fun beat(t: Float): Float { fun b(at: Float, w: Float) = exp(-((t - at) / w) * ((t - at) / w)); return if (t <= 0f || t >= BEAT / 1000f) 0f else maxOf(b(.25f, .13f), .7f * b(.65f, .15f)) }
+    fun beat(t: Float): Float = if (t <= 0f || t >= BEAT / 1000f) 0f else maxOf(bump(t, .25f, .13f), .7f * bump(t, .65f, .15f))
+    private fun bump(t: Float, at: Float, w: Float): Float { val x = (t - at) / w; return exp(-x * x) }
 
     internal var open by mutableStateOf(false)
     /** a test looks at the beat itself */
