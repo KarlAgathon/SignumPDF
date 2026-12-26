@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.github.karlagathon.signumpdf.Board174Test" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-12-26T12:08:37" hostname="runnervmee2he" time="0.001">
+  <properties/>
+  <testcase name="faintThinPrintStays" classname="io.github.karlagathon.signumpdf.Board174Test" time="0.0"/>
+  <testcase name="blackStaysBlack" classname="io.github.karlagathon.signumpdf.Board174Test" time="0.001"/>
+  <testcase name="paperIsWhite" classname="io.github.karlagathon.signumpdf.Board174Test" time="0.0"/>
+  <testcase name="blackPrintGetsNoColouredSeam" classname="io.github.karlagathon.signumpdf.Board174Test" time="0.0"/>
+  <testcase name="markerColourStaysStrong" classname="io.github.karlagathon.signumpdf.Board174Test" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
