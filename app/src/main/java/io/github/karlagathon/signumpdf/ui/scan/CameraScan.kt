@@ -303,6 +303,7 @@ internal fun CameraScan(
     // 1.6.3 (a tester's slower phone took much longer for a paper): when the outline was first seen, and what this phone can do
     var foundAt163 by remember { mutableStateOf(0L) }
     val patient163 = remember { io.github.karlagathon.signumpdf.scan.Patient163(io.github.karlagathon.signumpdf.scan.SameView163::same) }
+    val patience178 = remember { io.github.karlagathon.signumpdf.scan.Patience178() }
     val light163 = remember { io.github.karlagathon.signumpdf.scan.Light163() }
     val pace163 = remember { io.github.karlagathon.signumpdf.scan.Pace163() }
     // 1.6.3 (owner 24.12.2026: "our old system: four points, then green, and it takes the picture"): the careful way, the guide and
@@ -967,7 +968,9 @@ internal fun CameraScan(
                                             if (autoPaused && !capturing && rejectedTurn.waiting && rejectedTurn.canCapture(scene, stable)) {
                                                 clearAutoPause()
                                             }
-                                            val armed = autoNow.value && !hold160Now.value && !autoPaused && ready && now > cooldown && sm != null && !capturing && !finishing
+                                            val wanted178 = autoNow.value && !hold160Now.value && !autoPaused && ready && now > cooldown && sm != null && !capturing && !finishing
+                                            // 1.7.8: an outline that cannot be a sheet gets one more second, never longer; its picture is then taken all the same
+                                            val armed = if (kindNow.value == ScanKind.DOCUMENT) patience178.may(wanted178, sm, frameAspect, now) else wanted178
                                             val reason = when {
                                                 !autoNow.value -> "manual"
                                                 capturing || finishing -> "busy"
@@ -996,6 +999,7 @@ internal fun CameraScan(
                                                 cooldown = now + 800
                                                 readyAt = android.os.SystemClock.elapsedRealtime()
                                                 if (still163) Diagnostics.mark("TAKEN_THOUGH_OUTLINE_JUMPS")
+                                                if (patience178.gaveUp && kindNow.value == ScanKind.DOCUMENT) Diagnostics.mark("TAKEN_WITH_ODD_OUTLINE")
                                                 shootNow.value()
                                             }
                                         }
