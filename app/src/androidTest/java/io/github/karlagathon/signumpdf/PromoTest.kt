@@ -166,7 +166,7 @@ class PromoTest {
     @Test fun a_home() { ui { App.home() }; Thread.sleep(1500); shot("p01_home") }
     @Test fun b_kinds() { ui { ScanSession.clear(ctx); App.home(); App.go(Screen.Scan) }; wait("kinds158"); Thread.sleep(1500); shot("p02_kinds") }
     @Test fun c_original() { open("ORIGINAL"); shot("p03_original") }
-    @Test fun d_sd2() { open("SIGNUM_D2"); shot("p04_sd2"); tool("filter"); Thread.sleep(5000); shot("p05_filters") }
+    @Test fun d_sd2() { open("SIGNUM_D2"); Thread.sleep(45000); shot("p04_sd2"); Thread.sleep(60000); shot("p05_sd2") }
     @Test fun e_save() { open("SIGNUM_D2"); tap("scan_finish"); if (has("where159")) tap("where159_new"); wait("scan160_name_card"); Thread.sleep(3000); shot("p06_save") }
     @Test fun f_settings() { settings(); shot("p07_scanning"); press("scan_page_speed"); wait("speed178_row_slow"); shot("p08_speed"); back(); press("scan_page_folder"); wait("save178_sort"); shot("p09_folder"); back(); press("scan_page_card"); Thread.sleep(800); shot("p10_card") }
     @Test fun g_sd2window() { settings(); ui { Prefs.setScanStartFilter("DOCUMENT", "AUTO"); Prefs.sd2Seen178 = false }; press("scan_page_document"); wait("start_filter_document_signum_d2"); press("start_filter_document_signum_d2"); wait("sd2_window"); Thread.sleep(800); shot("p11_sd2"); tap("sd2_use") }
