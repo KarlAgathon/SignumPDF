@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.github.karlagathon.signumpdf.Release157Test" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-12-26T16:53:41" hostname="ip-10-0-135-201" time="0.259">
+  <properties/>
+  <testcase name="menusFillEveryScreen" classname="io.github.karlagathon.signumpdf.Release157Test" time="0.024"/>
+  <testcase name="footersWithTheChapterAreNotText" classname="io.github.karlagathon.signumpdf.Release157Test" time="0.018"/>
+  <testcase name="onlyTheBandsOnTheScreenAreDrawn" classname="io.github.karlagathon.signumpdf.Release157Test" time="0.019"/>
+  <testcase name="oneLetterSizeAndNothingCut" classname="io.github.karlagathon.signumpdf.Release157Test" time="0.019"/>
+  <testcase name="theTableAroundACardGoesAndTheCardIsNeverPainted" classname="io.github.karlagathon.signumpdf.Release157Test" time="0.133"/>
+  <testcase name="aHeadingInTwoLinesIsOneHeading" classname="io.github.karlagathon.signumpdf.Release157Test" time="0.028"/>
+  <testcase name="aBarStandsWhereItWasLeft" classname="io.github.karlagathon.signumpdf.Release157Test" time="0.017"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

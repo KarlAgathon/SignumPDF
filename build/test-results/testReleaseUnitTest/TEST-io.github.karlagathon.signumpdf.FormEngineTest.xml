@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.github.karlagathon.signumpdf.FormEngineTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-12-26T16:53:27" hostname="ip-10-0-135-201" time="0.825">
+  <properties/>
+  <testcase name="uniqueNames" classname="io.github.karlagathon.signumpdf.FormEngineTest" time="0.032"/>
+  <testcase name="refusesReadOnlyMaxLengthAndForeignChoice" classname="io.github.karlagathon.signumpdf.FormEngineTest" time="0.112"/>
+  <testcase name="fillsRealValuesThatReopen" classname="io.github.karlagathon.signumpdf.FormEngineTest" time="0.156"/>
+  <testcase name="propertiesAndNewFields" classname="io.github.karlagathon.signumpdf.FormEngineTest" time="0.398"/>
+  <testcase name="readsEveryWidgetOfTheFixture" classname="io.github.karlagathon.signumpdf.FormEngineTest" time="0.029"/>
+  <testcase name="editFormKeepsStructureWhole" classname="io.github.karlagathon.signumpdf.FormEngineTest" time="0.096"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
