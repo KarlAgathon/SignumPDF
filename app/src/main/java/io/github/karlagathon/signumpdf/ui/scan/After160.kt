@@ -113,7 +113,7 @@ internal fun AfterHost160(a: After160, pages: List<ScanPage>, onRetake: (Shot160
     val page = pages.firstOrNull { it.file.absolutePath == shot.path }
     if (page == null) { LaunchedEffect(shot) { a.now = null }; return }
     var picture by remember(shot) { mutableStateOf<Bitmap?>(null) }
-    LaunchedEffect(shot, page) { val b = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { afterPicture160(page, shot.back) }
+    LaunchedEffect(shot, page) { io.github.karlagathon.signumpdf.scan.Settled178.await(shot.path); val b = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { afterPicture160(page, shot.back) }
         if (b != null) picture = b else if (picture == null) { a.now = null; onNext(shot) } }
     AfterView160(shot, picture, { a.again++; a.now = null; onRetake(shot) }, { a.now = null; onNext(shot) }, { a.now = null; onDone(shot) })
 }

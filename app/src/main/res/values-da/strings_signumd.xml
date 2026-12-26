@@ -4,5 +4,5 @@
     <string name="signumd_warning">Det kræver mere hukommelse. På svagere enheder kan appen gå ned. Brug det med omtanke.</string>
     <string name="signumd_enable">Slå til</string>
     <string name="signumd_off_title">Filteret er slået fra</string>
-    <string name="signumd_off_text">Signum D holdt op med at virke sidst. Dit tidligere filter er tilbage: %1$s. Billedet er gemt.</string>
+    <string name="signumd_off_text">SD1 holdt op med at virke sidst. Dit tidligere filter er tilbage: %1$s. Billedet er gemt.</string>
 </resources>

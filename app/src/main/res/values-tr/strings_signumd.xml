@@ -4,5 +4,5 @@
     <string name="signumd_warning">Daha fazla bellek gerektirir. Zayıf cihazlarda uygulama kapanabilir. Dikkatli kullan.</string>
     <string name="signumd_enable">Aç</string>
     <string name="signumd_off_title">Filtre kapatıldı</string>
-    <string name="signumd_off_text">Signum D geçen sefer çalışmayı durdurdu. Önceki filtren geri getirildi: %1$s. Görüntü kaydedildi.</string>
+    <string name="signumd_off_text">SD1 geçen sefer çalışmayı durdurdu. Önceki filtren geri getirildi: %1$s. Görüntü kaydedildi.</string>
 </resources>

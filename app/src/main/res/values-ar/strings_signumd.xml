@@ -4,5 +4,5 @@
     <string name="signumd_warning">يحتاج إلى ذاكرة أكبر. قد يتوقف التطبيق على الأجهزة الأضعف. استخدمه بحذر.</string>
     <string name="signumd_enable">تشغيل</string>
     <string name="signumd_off_title">تم إيقاف المرشّح</string>
-    <string name="signumd_off_text">توقف Signum D في المرة السابقة. تمت استعادة مرشّحك السابق: %1$s. الصورة محفوظة.</string>
+    <string name="signumd_off_text">توقف SD1 في المرة السابقة. تمت استعادة مرشّحك السابق: %1$s. الصورة محفوظة.</string>
 </resources>

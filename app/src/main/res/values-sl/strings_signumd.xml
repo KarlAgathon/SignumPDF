@@ -4,5 +4,5 @@
     <string name="signumd_warning">Potrebuje več pomnilnika. Na šibkejših napravah se lahko aplikacija sesuje. Uporabljaj previdno.</string>
     <string name="signumd_enable">Vklopi</string>
     <string name="signumd_off_title">Filter je izklopljen</string>
-    <string name="signumd_off_text">Signum D je zadnjič prenehal delovati. Vrnjen je tvoj prejšnji filter: %1$s. Slika je shranjena.</string>
+    <string name="signumd_off_text">SD1 je zadnjič prenehal delovati. Vrnjen je tvoj prejšnji filter: %1$s. Slika je shranjena.</string>
 </resources>

@@ -30,7 +30,7 @@ enum class ScanFilter { SCAN, GRAY, BW, ORIGINAL, WHITEBOARD, DOCUMENT_BW, DOCUM
         /** the first four keep their 1.2.3 places; the new looks follow */
         /** next update: the four shown first (Auto, Document, Colour, Original); the rest sit under "Other filters" */
         val main = listOf(AUTO, DOCUMENT_CLEAN, DOCUMENT_COLOR, ORIGINAL)
-        val others = listOf(SMART_BW, DOCUMENT_BW, GRAY, SCAN, SHADOW_FREE, HIGH_CONTRAST, RECEIPT, INK, WHITEBOARD, PHOTO, SIGNUM_D2, SIGNUM_D)
+        val others = listOf(SIGNUM_D2, SMART_BW, DOCUMENT_BW, GRAY, SCAN, SHADOW_FREE, HIGH_CONTRAST, RECEIPT, INK, WHITEBOARD, PHOTO, SIGNUM_D)
         val documentOrder = main + others
 
         fun restore(name: String): ScanFilter = entries.firstOrNull { it.name == name } ?: DOCUMENT_BW

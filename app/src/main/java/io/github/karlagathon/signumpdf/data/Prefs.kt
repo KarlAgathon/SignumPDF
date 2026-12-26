@@ -538,8 +538,8 @@ object Prefs {
         set(v) { sp.edit().putInt("scan_quality", v.coerceIn(0, 2)).apply() }
     /** redesign 1.4.3: the filter a new page of each kind starts with ("AUTO" = Signum picks) */
     fun scanStartFilter(kind: String): String = sp.getString("scan_start_filter_$kind", null) ?: if (kind == "PASSPORT") scanStartFilter("CARD") else startLook160(kind)
-    /** 1.6.0 (owner 23.12.2026): what each kind begins with until the user chooses something else */
-    fun startLook160(kind: String): String = when (kind) { "DOCUMENT", "BUSINESS", "WHITEBOARD" -> "WHITEBOARD"; "BOOK" -> "DOCUMENT_BW"; else -> "AUTO" }
+    /** 1.6.0 (owner 23.12.2026): what each kind begins with until the user chooses something else. 1.7.8 (owner 26.12.2026): paper documents begin with SD2 */
+    fun startLook160(kind: String): String = when (kind) { "DOCUMENT" -> "SIGNUM_D2"; "BUSINESS", "WHITEBOARD" -> "WHITEBOARD"; "BOOK" -> "DOCUMENT_BW"; else -> "AUTO" }
     fun setScanStartFilter(kind: String, filter: String) { sp.edit().putString("scan_start_filter_$kind", filter).apply() }
     /** 1.2.6 S04: remembered open-book choice ("left", "right", "both", "whole"); empty = ask each time (1.5.8: both pages unless chosen otherwise) */
     var scanBookChoice: String

@@ -1,3 +1,10 @@
+SIGNUM PDF 1.7.8 • build 165 (beta, an app of its own)
+
+- [CHANGED] The filters Signum D and Signum D2 are now called SD1 and SD2. Paper documents begin with SD2 unless you chose another filter.
+- [NEW] A sheet photographed from an angle gets its real proportions: A4 comes out as A4.
+- [FIXED] SD2: red, blue and green pens keep their colour; a printed red stays red; the table above a letterhead is cleaned away.
+- [FASTER] After a page is taken it is worked out in full size once, not twice.
+
 SIGNUM PDF 1.7.7 • build 164 (test)
 
 - [NEW] Filter "Signum D2": white paper (yellow forms too), stripes, stamps, signatures keep their colour, faint watermarks are cleaned. No model.

@@ -12,8 +12,8 @@ android {
         applicationId = "io.github.karlagathon.signumpdf"
         minSdk = 26
         targetSdk = 35
-        versionCode = 164
-        versionName = "1.7.7"
+        versionCode = 165
+        versionName = "1.7.8"
         buildConfigField("boolean", "DIAGNOSTICS_INVITE", (project.findProperty("signumDiagnosticsInvite") == "true").toString())
         // 1.2.3 Smart Update: a public HTTPS manifest chosen by the owner (no token, no source code); empty = not set up
         // 1.2.6 (owner decision 07.12.2026): Stable channel in the public update repo (manifest + signed APK only,
@@ -23,6 +23,8 @@ android {
         buildConfigField("String", "UPDATE_MANIFEST_URL", "\"$updateUrl\"")
         // the only certificate an update may be signed with (the SIGNUM release key)
         buildConfigField("String", "RELEASE_CERT_SHA256", "\"c62672aa3282d152ccdc62426bce3e01822f7ed0a68ce8ee831bf7baf600929b\"")
+        manifestPlaceholders["appLabel"] = "@string/app_name"
+        manifestPlaceholders["appIcon"] = "@mipmap/ic_launcher"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
@@ -51,6 +53,14 @@ android {
             isMinifyEnabled = true
             isShrinkResources = true
             isDebuggable = false
+            // 1.7.8 (owner 26.12.2026): -PsignumBeta=true is an app of its own ("Signum Beta", own data, no updates) that stands
+            // beside the released one. Tags are always built without it.
+            if (providers.gradleProperty("signumBeta").orNull == "true") {
+                applicationIdSuffix = ".beta"
+                versionNameSuffix = "-BETA"
+                manifestPlaceholders["appLabel"] = "Signum Beta"
+                manifestPlaceholders["appIcon"] = "@mipmap/ic_launcher_beta"
+            }
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
             // Without the owner key the build is signed with the debug key and labelled TEST by CI, never Stable.
             signingConfig = if (hasReleaseKey) signingConfigs.getByName("signum") else signingConfigs.getByName("debug")

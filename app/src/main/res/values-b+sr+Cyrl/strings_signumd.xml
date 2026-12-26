@@ -4,5 +4,5 @@
     <string name="signumd_warning">Захтева више меморије. На слабијим уређајима апликација може да се сруши. Користи пажљиво.</string>
     <string name="signumd_enable">Укључи</string>
     <string name="signumd_off_title">Филтер је искључен</string>
-    <string name="signumd_off_text">Signum D је прошли пут прекинуо рад. Враћен је твој ранији филтер: %1$s. Слика је сачувана.</string>
+    <string name="signumd_off_text">SD1 је прошли пут прекинуо рад. Враћен је твој ранији филтер: %1$s. Слика је сачувана.</string>
 </resources>

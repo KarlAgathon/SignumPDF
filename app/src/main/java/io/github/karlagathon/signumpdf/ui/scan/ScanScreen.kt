@@ -569,9 +569,10 @@ private fun ScanPage.retakeCardSide(rear: Boolean, shot: ScanPage): ScanPage {
     return replaceCardSide(rear, updated)
 }
 
-private fun straight(f: File, crop: FloatArray, rotation: Int, maxSide: Int, internal: Boolean): Bitmap? {
+/** [sheet]: a paper document gets its real proportions (1.7.8, PageShape178); cards, books and boards stay as they were */
+private fun straight(f: File, crop: FloatArray, rotation: Int, maxSide: Int, internal: Boolean, sheet: Boolean): Bitmap? {
     val src = PdfTools.loadBitmapOriented(f.absolutePath, maxSide) ?: return null
-    var bmp = if (internal) OpenCvScanner.rectify(src, crop) else Perspective.warp(src, crop)
+    var bmp = if (internal) OpenCvScanner.rectify(src, crop, trueShape = sheet) else Perspective.warp(src, crop)
     if (bmp !== src) src.recycle()
     if (rotation != 0) {
         val upright = Bitmap.createBitmap(bmp, 0, 0, bmp.width, bmp.height, android.graphics.Matrix().apply { postRotate(rotation.toFloat()) }, true)
@@ -585,8 +586,8 @@ private fun straight(f: File, crop: FloatArray, rotation: Int, maxSide: Int, int
  * 1.7.4: the page laid flat, in the shape the four corners give it (so the paper keeps its proportions). null = it could
  * not be done; the page is then shown as it was, and the owner is told.
  */
-private fun flattened(f: File, crop: FloatArray, rotation: Int, maxSide: Int, internal: Boolean): Bitmap? = try {
-    val shape = straight(f, crop, rotation, maxSide, internal)
+private fun flattened(f: File, crop: FloatArray, rotation: Int, maxSide: Int, internal: Boolean, sheet: Boolean): Bitmap? = try {
+    val shape = straight(f, crop, rotation, maxSide, internal, sheet)
     if (shape == null) null else {
         val w = shape.width; val h = shape.height; shape.recycle()
         fun around(side: Int): Bitmap {
@@ -854,8 +855,8 @@ private fun renderScanPageBase0(page: ScanPage, maxSide: Int): ScanRender? {
     fun filter(file: File, crop: FloatArray): ScanRender? {
         val internal = page.recipe == 1
         if (internal) check(OpenCvScanner.initialize())
-        var source = (if (page.flat && !page.kind.idDocument) flattened(file, crop, page.rotation, maxSide, internal) else null)
-            ?: straight(file, crop, page.rotation, maxSide, internal) ?: return null
+        var source = (if (page.flat && !page.kind.idDocument) flattened(file, crop, page.rotation, maxSide, internal, page.kind == ScanKind.DOCUMENT) else null)
+            ?: straight(file, crop, page.rotation, maxSide, internal, page.kind == ScanKind.DOCUMENT) ?: return null
         if (page.filter == ScanFilter.SIGNUM_D) {
             check(OpenCvScanner.initialize())
             if (!crop.contentEquals(Perspective.FULL)) {
@@ -1379,6 +1380,7 @@ fun ScanScreen() {
                             io.github.karlagathon.signumpdf.scan.CaptureEdges.mapLive(source, liveOutline.corners, liveOutline.aspect)
                         } ?: liveOutline.corners.copyOf()
                         val provisional = ScanPage(source, crop = mapped, filter = startFilter, kind = kind, recipe = 1)
+                        io.github.karlagathon.signumpdf.scan.Settled178.open(source.absolutePath)
                         commit(pages + provisional, pages.size); after160.show(provisional, Next160.MORE)
                         Diagnostics.scanEvent(Diagnostics.ScanEvent.CROP_FROM_LIVE_OUTLINE)
                         Diagnostics.scanEvent(Diagnostics.ScanEvent.BACKGROUND_PAGE)
@@ -1404,7 +1406,7 @@ fun ScanScreen() {
                                 }
                             } catch (cancel: kotlinx.coroutines.CancellationException) { throw cancel }
                             catch (failure: Exception) { android.util.Log.w("SignumScan", "background page failed", failure) }
-                            finally { backgroundBusy-- }
+                            finally { io.github.karlagathon.signumpdf.scan.Settled178.done(source.absolutePath); backgroundBusy-- }
                         }
                         true
                     }
@@ -1912,6 +1914,8 @@ fun ScanScreen() {
         if (reviewPage != null) {
             try {
                 if (rendered == null) rendered = withContext(Dispatchers.Default) { runCatching { renderScanPage(reviewPage, 1100, composeCard = !editingSide) }.getOrNull() }
+                // 1.7.8: the full picture waits until the outline is final, or every page would be worked out twice
+                io.github.karlagathon.signumpdf.scan.Settled178.await(reviewPage.file.absolutePath)
                 rendered = withContext(Dispatchers.Default) {
                     val result = renderScanPage(reviewPage, if (isCard) 3508 else Int.MAX_VALUE, composeCard = !editingSide) ?: throw java.io.IOException()
                     val bitmap = result.bitmap

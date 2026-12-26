@@ -4,5 +4,5 @@
     <string name="signumd_warning">Necesita más memoria. En dispositivos menos potentes la app puede cerrarse. Úsalo con cuidado.</string>
     <string name="signumd_enable">Activar</string>
     <string name="signumd_off_title">Filtro desactivado</string>
-    <string name="signumd_off_text">Signum D dejó de funcionar la última vez. Se ha recuperado tu filtro anterior: %1$s. La imagen está guardada.</string>
+    <string name="signumd_off_text">SD1 dejó de funcionar la última vez. Se ha recuperado tu filtro anterior: %1$s. La imagen está guardada.</string>
 </resources>

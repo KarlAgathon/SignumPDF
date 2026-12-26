@@ -4,5 +4,5 @@
     <string name="signumd_warning">Se tarvitsee enemmän muistia. Heikommilla laitteilla sovellus voi kaatua. Käytä harkiten.</string>
     <string name="signumd_enable">Ota käyttöön</string>
     <string name="signumd_off_title">Suodatin on pois käytöstä</string>
-    <string name="signumd_off_text">Signum D lakkasi toimimasta viimeksi. Aiempi suodattimesi palautettiin: %1$s. Kuva on tallessa.</string>
+    <string name="signumd_off_text">SD1 lakkasi toimimasta viimeksi. Aiempi suodattimesi palautettiin: %1$s. Kuva on tallessa.</string>
 </resources>
