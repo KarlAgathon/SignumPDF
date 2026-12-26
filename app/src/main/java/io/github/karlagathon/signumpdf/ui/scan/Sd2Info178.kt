@@ -66,7 +66,7 @@ internal fun Sd2Dialog178() {
             Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState())) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     val s = RoundedCornerShape(15.dp)
-                    Box(Modifier.size(50.dp).clip(s).background(c.homeIcon.copy(alpha = .14f)).border(1.dp, c.cardOutline, s), contentAlignment = Alignment.Center) { Text("SD2", color = c.homeIcon, fontSize = 17.sp, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false) }
+                    Box(Modifier.size(50.dp).clip(s).background(c.homeIcon.copy(alpha = .14f)).border(1.dp, c.cardOutline, s), contentAlignment = Alignment.Center) { Text(stringResource(R.string.scan_look_signum_d2), color = c.homeIcon, fontSize = 17.sp, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false) }
                     Column(Modifier.weight(1f).padding(start = 14.dp)) { Text(title, color = c.text, fontSize = 19.sp, lineHeight = 24.sp, fontWeight = FontWeight.Bold)
                         Text(stringResource(R.string.sd2_sub), color = c.text2, fontSize = 14.sp, lineHeight = 18.sp) }
                 }

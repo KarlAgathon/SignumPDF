@@ -9,6 +9,7 @@ import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performImeAction
 import androidx.compose.ui.test.performScrollToKey
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTouchInput
@@ -134,7 +135,7 @@ class Update178Test {
     @org.junit.After fun placeBack() { runCatching { ui { Prefs.saveTree166 = ""; Prefs.saveSort178 = true; io.github.karlagathon.signumpdf.ui.scan.Sd2Info178.close() } } }
     private fun shell(c: String) { android.os.ParcelFileDescriptor.AutoCloseInputStream(instr.uiAutomation.executeShellCommand(c)).use { it.readBytes() } }
     private fun kindScan(kind: String) { scan(listOf(1), null); val p = ScanSession.load(ctx); ScanSession.save(ctx, p.map { it.copy(kind = kind) }, io.github.karlagathon.signumpdf.scan.ScannerProvider.SIGNUM); ui { App.home(); App.go(Screen.Scan) }; wait("scan_expand_preview"); Thread.sleep(1200); rule.waitForIdle() }
-    private fun toSave(stem: String) { tap("scan_finish"); if (has("where159")) tap("where159_new"); wait("scan160_name_card"); tap("scan160_name_card"); rule.onNodeWithTag("scan160_name", useUnmergedTree = true).performTextReplacement(stem); rule.waitForIdle(); keys(); Thread.sleep(900) }
+    private fun toSave(stem: String) { tap("scan_finish"); if (has("where159")) tap("where159_new"); wait("scan160_name_card"); tap("scan160_name_card"); rule.onNodeWithTag("scan160_name", useUnmergedTree = true).performTextReplacement(stem); rule.waitForIdle(); rule.onNodeWithTag("scan160_name", useUnmergedTree = true).performImeAction(); keys(); wait("scan160_path"); Thread.sleep(700) }
     private fun save() { tap("scan_ready_save"); wait("scan167_done", 90_000); Thread.sleep(800) }
     private fun settings() { ui { App.home() }; Thread.sleep(500); ui { App.go(Screen.Settings) }; Thread.sleep(700); tap("settings_section_${R.string.nav_scan}"); wait("scan_page_folder") }
     private fun press(tag: String) { wait(tag); runCatching { rule.onNodeWithTag(tag, useUnmergedTree = true).performScrollTo() }; tap(tag) }
