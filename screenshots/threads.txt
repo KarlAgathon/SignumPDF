@@ -1,0 +1,32 @@
+test thread 47
+thread 2 main · MessageQueue.nativePollOnce < MessageQueue.next < Looper.loopOnce < Looper.loop < ActivityThread.main < Method.invoke
+thread 35 Signal Catcher · 
+thread 37 HeapTaskDaemon · 
+thread 38 ReferenceQueueDaemon · Object.wait < Object.wait < Object.wait < Daemons$ReferenceQueueDaemon.runInternal < Daemons$Daemon.run < Thread.run
+thread 39 FinalizerDaemon · Object.wait < Object.wait < ReferenceQueue.remove < ReferenceQueue.remove < Daemons$FinalizerDaemon.runInternal < Daemons$Daemon.run
+thread 40 FinalizerWatchdogDaemon · Thread.sleep < Thread.sleep < Thread.sleep < Daemons$FinalizerWatchdogDaemon.sleepForNanos < Daemons$FinalizerWatchdogDaemon.waitForProgress < Daemons$FinalizerWatchdogDaemon.runInternal
+thread 41 binder:6779_1 · 
+thread 42 binder:6779_2 · 
+thread 43 Jit thread pool worker thread 0 · 
+thread 44 binder:6779_3 · 
+thread 45 Profile Saver · 
+thread 46 MLHandler · MessageQueue.nativePollOnce < MessageQueue.next < Looper.loopOnce < Looper.loop < HandlerThread.run
+thread 47 Instr: androidx.test.runner.AndroidJUnitRunner · VMStack.getThreadStackTrace < Thread.getStackTrace < Thread.getAllStackTraces < Release123PerfTest.thread < Method.invoke < FrameworkMethod$1.runReflectiveCall
+thread 49 pool-2-thread-1 · Unsafe.park < LockSupport.park < AbstractQueuedSynchronizer$ConditionNode.block < ForkJoinPool.unmanagedBlock < ForkJoinPool.managedBlock < AbstractQueuedSynchronizer$ConditionObject.await
+thread 53 InstrumentationConnectionThread · MessageQueue.nativePollOnce < MessageQueue.next < Looper.loopOnce < Looper.loop < HandlerThread.run
+thread 54 RenderThread · 
+thread 55 DefaultDispatcher-worker-1 · Unsafe.park < LockSupport.parkNanos < CoroutineScheduler$Worker.park < CoroutineScheduler$Worker.tryPark < CoroutineScheduler$Worker.runWorker < CoroutineScheduler$Worker.run
+thread 56 DefaultDispatcher-worker-2 · Unsafe.park < LockSupport.parkNanos < CoroutineScheduler$Worker.park < CoroutineScheduler$Worker.tryPark < CoroutineScheduler$Worker.runWorker < CoroutineScheduler$Worker.run
+thread 57 DefaultDispatcher-worker-3 · Unsafe.park < LockSupport.parkNanos < CoroutineScheduler$Worker.park < CoroutineScheduler$Worker.tryPark < CoroutineScheduler$Worker.runWorker < CoroutineScheduler$Worker.run
+thread 58 kotlinx.coroutines.DefaultExecutor · Unsafe.park < LockSupport.parkNanos < DefaultExecutor.run < Thread.run
+thread 59 signum-frame-metrics · MessageQueue.nativePollOnce < MessageQueue.next < Looper.loopOnce < Looper.loop < HandlerThread.run
+thread 60 binder:6779_4 · 
+thread 61 SurfaceSyncGroupTimer · MessageQueue.nativePollOnce < MessageQueue.next < Looper.loopOnce < Looper.loop < HandlerThread.run
+thread 62 hwuiTask1 · 
+thread 63 hwuiTask0 · 
+thread 65 binder:6779_5 · 
+thread 66 DefaultDispatcher-worker-4 · Unsafe.park < LockSupport.parkNanos < CoroutineScheduler$Worker.park < CoroutineScheduler$Worker.tryPark < CoroutineScheduler$Worker.runWorker < CoroutineScheduler$Worker.run
+thread 67 DefaultDispatcher-worker-5 · Unsafe.park < LockSupport.parkNanos < CoroutineScheduler$Worker.park < CoroutineScheduler$Worker.tryPark < CoroutineScheduler$Worker.runWorker < CoroutineScheduler$Worker.run
+thread 68 DefaultDispatcher-worker-6 · Unsafe.park < LockSupport.parkNanos < CoroutineScheduler$Worker.park < CoroutineScheduler$Worker.tryPark < CoroutineScheduler$Worker.runWorker < CoroutineScheduler$Worker.run
+thread 69 DefaultDispatcher-worker-7 · Unsafe.park < LockSupport.parkNanos < CoroutineScheduler$Worker.park < CoroutineScheduler$Worker.tryPark < CoroutineScheduler$Worker.runWorker < CoroutineScheduler$Worker.run
+thread 70 DefaultDispatcher-worker-8 · Unsafe.park < LockSupport.parkNanos < CoroutineScheduler$Worker.park < CoroutineScheduler$Worker.tryPark < CoroutineScheduler$Worker.runWorker < CoroutineScheduler$Worker.run
