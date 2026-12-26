@@ -126,6 +126,8 @@ class Update179Test {
     private fun roll(id: String, y: Float) { for (n in 0 until 6) { val p = at(id, 300f, y).y; if (p > h * .25f && p < h * .6f) return; val up = p >= h * .6f; finger(Offset(w * .7f, h * if (up) .7f else .35f), Offset(w * .7f, h * if (up) .4f else .65f)); Thread.sleep(900); rule.waitForIdle() } }
     /** the three dots have another name upright and lying */
     private val dots get() = if (has("viewer_restore_controls")) "viewer_restore_controls" else "sr_menu_handle"
+    /** an empty place of the page that is on the screen: while typing the page is large */
+    private fun beside(id: String): Offset = listOf(330f to 620f, 330f to 560f, 480f to 560f, 330f to 415f, 150f to 440f).map { at(id, it.first, it.second) }.firstOrNull { it.x in w * .2f..w * .95f && it.y in h * .12f..h * .74f } ?: Offset(w * .5f, h * .7f)
     private fun waitDots() = rule.waitUntil(20_000) { has("viewer_restore_controls") || has("sr_menu_handle") }
     private val dial = listOf("dock144_text", "dock144_shapes", "dock144_move")
     /** nothing of what is seen lies on something else */
@@ -135,7 +137,7 @@ class Update179Test {
 
     /** Leo's speed dial: there at once, one touch hides all, a touched thing gets only the joystick, the bar opens only when it is called */
     @Test fun b_dial() { ui { Prefs.padAway179 = false; Prefs.dial179 = true }; val id = open("Dial", letter); ui { ses(id).setOverlays(ses(id).current.overlays + o1 + text()) }; Thread.sleep(900); rule.waitForIdle()
-        for (land in listOf(false, true)) { turn(land); val x = e(land)
+        for (land in listOf(false, true)) { turn(land); ui { state(id).zoom = 1f }; Thread.sleep(700); val x = e(land)
             wait("dock144_text"); dialEqual(); waitDots(); assertTrue("no bar by itself", !has("one159") && !has("edit_tools153")); apart(dots); shot("910_start_$x")
             val free = Offset(w * .6f, h * if (land) .12f else .1f)
             roll(id, 700f); val empty = at(id, 480f, 650f).let { if (it.y in h * .1f..h * .85f) it else free }
@@ -154,7 +156,7 @@ class Update179Test {
             tap(dots); wait("edit_tools153"); Thread.sleep(800); shot("919_called_$x"); apart("edit_tools153"); assertTrue("one is open at a time", !has("move_pad")); tap("tool153_move"); wait("move_pad"); rule.waitUntil(10_000) { !has("edit_tools153") }; Thread.sleep(500); shot("919b_move_$x"); apart("move_pad", dots); finger(at(id, 480f, 560f)); rule.waitUntil(10_000) { on { !state(id).editing153 } }; waitDots()
             // a text: the second touch opens it with its options
             roll(id, 380f); finger(at(id, 330f, 380f)); rule.waitUntil(10_000) { on { state(id).selected } == "t" }; Thread.sleep(700); shot("920_text_$x"); assertTrue(!has("edit_tools153")); finger(at(id, 330f, 380f)); rule.waitUntil(10_000) { on { state(id).newTextDraft != null } }; wait("edit_tools153"); Thread.sleep(1200); shot("921_writing_$x"); apart("edit_tools153")
-            keys(); Thread.sleep(900); shot("922_writing_no_keys_$x"); roll(id, 380f); finger(at(id, 480f, 560f)); Thread.sleep(700); if (on { state(id).editing153 }) finger(at(id, 480f, 560f)); rule.waitUntil(10_000) { on { !state(id).editing153 } }; assertTrue("still there", on { ses(id).current.overlays.any { it.id == "sig" } && ses(id).current.overlays.any { it.text == "Dom Breza" } }) }
+            keys(); Thread.sleep(900); shot("922_writing_no_keys_$x"); roll(id, 380f); finger(beside(id)); Thread.sleep(900); if (on { state(id).editing153 }) finger(beside(id)); rule.waitUntil(10_000) { on { !state(id).editing153 } }; assertTrue("still there", on { ses(id).current.overlays.any { it.id == "sig" } && ses(id).current.overlays.any { it.text == "Dom Breza" } }) }
         turn(false); ui { App.closeWorkspace(id) } }
 
     /** from Reading and Smart Read the icons lead to the same place in the document; the switch takes them away */

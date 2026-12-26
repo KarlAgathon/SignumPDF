@@ -158,7 +158,7 @@ internal fun BoxScope.LeftDock179(st: WsState, show: Boolean, openSymbolPanel: (
 private fun menu179(st: WsState) = st.dock144 in setOf("text", "object") && paletteKind(st) != null
 
 /** the bar instead of the joystick: only one of them is open */
-private fun openBar179(st: WsState) { st.oneBar159.again(); if (st.dock144 == "move") st.dock144 = null; st.bar179 = true }
+private fun openBar179(st: WsState) { st.wantMove179 = false; st.oneBar159.again(); if (st.dock144 == "move") st.dock144 = null; st.bar179 = true }
 
 /** the bar of editing, put away: the same three dots as while reading */
 @Composable
@@ -177,6 +177,9 @@ internal fun Quick179(st: WsState) {
     LaunchedEffect(typing) { if (typing) { st.bar179 = true; if (st.dock144 == "move") st.dock144 = null } else if (st.quick179) st.bar179 = false }
     LaunchedEffect(st.oneBar159.side) { if (st.oneBar159.side != 0) { st.oneBar159.side = 0; st.group161 = null; st.bar179 = false
         if (st.dock144 == null && !typing && !Prefs.padAway179 && movable179(st)) st.dock144 = "move" } }
+    LaunchedEffect(st.wantMove179, st.selected, st.dock144, typing) { if (st.wantMove179) {
+        if (st.selected == null || typing) { kotlinx.coroutines.delay(20_000); st.wantMove179 = false }
+        else { if (!Prefs.padAway179 && movable179(st)) { st.dock144 = "move"; st.group161 = null; st.bar179 = false }; kotlinx.coroutines.delay(400); st.wantMove179 = false } } }
     // owner 26.12.2026: "if I tapped Move, what do I need the other one for?" - the bar goes into the dots while the joystick is there
     LaunchedEffect(st.dock144 == "move") { if (st.dock144 == "move" && !typing) { st.group161 = null; st.bar179 = false } }
     val busy = typing || st.dock144 != null || st.dialog != null || App.busy != null || st.pendingPlace != null || st.pendingField != null || st.newTextStyle != null || st.selected != null || st.textSel != null || st.nativeSel != null ||

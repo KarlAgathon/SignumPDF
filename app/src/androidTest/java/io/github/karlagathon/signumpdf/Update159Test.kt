@@ -345,7 +345,7 @@ class Update159Test {
             choose(id, 0, word); Thread.sleep(500); val place = spot(id, 0); entry("mark_bar154", "x_move"); tap("mark_x_move")
             rule.waitUntil(30_000) { state(id).selectedOverlay()?.text?.contains(word) == true }; Thread.sleep(1200); rule.waitForIdle(); shot("550_moving_$x")
             val now = spot(id, 0); assertTrue("the page stays as it was: $place $now", kotlin.math.abs(place.second - now.second) < .01f && (place.first - now.first).getDistance() < 3f)
-            assertTrue("one bar only", !has("editing_strip151") && !has("bar144_edit") && !has("document_speed_dial")); whole("editing_done151"); wait("pad_knob"); back(); for (t in listOf("undo", "text", "colour", "copy", "move", "more")) whole("tool153_$t")
+            assertTrue("one bar only", !has("editing_strip151") && !has("bar144_edit") && !has("document_speed_dial")); wait("pad_knob"); assertTrue("the joystick alone", !has("edit_tools153")); whole("editing_done151"); for (t in listOf("undo", "text", "colour", "copy", "move", "more")) whole("tool153_$t")
             val after = chars(); assertEquals("only the word is gone", before.size - word.length, after.size)
             val rest = before.toMutableList(); for (c in after) { val k = rest.indexOfFirst { it.text == c.text && kotlin.math.abs(it.box.left - c.box.left) < .5f && kotlin.math.abs(it.box.top - c.box.top) < .5f }; assertTrue("${c.text} at ${c.box} was somewhere else", k >= 0); rest.removeAt(k) }
             tap("editing_done151"); Thread.sleep(900); assertTrue("reading again", !state(id).editing153); val end = spot(id, 0); assertTrue("still the same place", (place.first - end.first).getDistance() < 3f) }

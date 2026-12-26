@@ -327,7 +327,9 @@ class WsState(val s: DocumentSession, initialMode: WsMode) {
     /** 1.7.9 (owner 26.12.2026): Move is no row of the bar any more; from everywhere it opens the classic joystick */
     var group161: String?
         get() = openGroup161
-        set(v) { if (v == "move") { openGroup161 = null; padHidden = false; io.github.karlagathon.signumpdf.data.Prefs.padAway179 = false; dock144 = "move" } else openGroup161 = v }
+        set(v) { if (v == "move") { openGroup161 = null; padHidden = false; io.github.karlagathon.signumpdf.data.Prefs.padAway179 = false; wantMove179 = true; dock144 = "move" } else openGroup161 = v }
+    /** Move was asked for, but what is moved (a lifted word, a part of the page) is chosen only a moment later: the joystick waits for it */
+    var wantMove179 by mutableStateOf(false)
     internal var grid161 by mutableStateOf<Grid161?>(null)
     /** the knob of the bar is held: neither the bar nor the page moves away meanwhile */
     var knob161 by mutableStateOf(false)
