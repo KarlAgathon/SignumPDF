@@ -18,4 +18,20 @@
     <string name="sd2_use">Използвай SD2</string>
     <string name="sd2_about">За SD2</string>
     <string name="save178_lost">Избраната папка вече я няма. Запазва се тук.</string>
+    <string name="speed178_title">Скорост</string>
+    <string name="speed178_sub">Колко време стои неподвижно преди снимката</string>
+    <string name="speed178_fast">Бързо</string>
+    <string name="speed178_normal">Нормално</string>
+    <string name="speed178_calm">Спокойно</string>
+    <string name="speed178_slow">Бавно</string>
+    <string name="speed178_sec">%1$s с</string>
+    <string name="speed178_fast_sub">За спокойна ръка и много страници</string>
+    <string name="speed178_normal_sub">Добро за повечето сканирания</string>
+    <string name="speed178_calm_sub">Време ръката да се успокои</string>
+    <string name="speed178_slow_sub">За трепереща ръка, без бързане</string>
+    <string name="speed178_all">Важи за всички видове сканиране</string>
+    <string name="speed178_focus">Първо фокус</string>
+    <string name="speed178_focus_sub">При всяка скорост камерата фокусира преди снимката</string>
+    <string name="speed178_turn">Обръщане на личната карта</string>
+    <string name="speed178_turn_sub">Колкото по-бавно, толкова по-дълга пауза</string>
 </resources>

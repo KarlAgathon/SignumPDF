@@ -18,4 +18,20 @@
     <string name="sd2_use">SD2 kullan</string>
     <string name="sd2_about">SD2 hakkında</string>
     <string name="save178_lost">Seçilen klasör artık yok. Buraya kaydediliyor.</string>
+    <string name="speed178_title">Hız</string>
+    <string name="speed178_sub">Fotoğraftan önce ne kadar hareketsiz durduğu</string>
+    <string name="speed178_fast">Hızlı</string>
+    <string name="speed178_normal">Olağan</string>
+    <string name="speed178_calm">Sakin</string>
+    <string name="speed178_slow">Yavaş</string>
+    <string name="speed178_sec">%1$s sn</string>
+    <string name="speed178_fast_sub">Sabit bir el ve çok sayfa için</string>
+    <string name="speed178_normal_sub">Çoğu tarama için uygun</string>
+    <string name="speed178_calm_sub">Elin sakinleşmesi için zaman</string>
+    <string name="speed178_slow_sub">Titreyen bir el için, acele etmeden</string>
+    <string name="speed178_all">Tüm tarama türleri için geçerli</string>
+    <string name="speed178_focus">Önce odaklama</string>
+    <string name="speed178_focus_sub">Kamera her hızda fotoğraftan önce odaklanır</string>
+    <string name="speed178_turn">Kimlik kartını çevirme</string>
+    <string name="speed178_turn_sub">Ne kadar yavaşsa ara o kadar uzun</string>
 </resources>

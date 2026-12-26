@@ -18,4 +18,20 @@
     <string name="sd2_use">Uporabi SD2</string>
     <string name="sd2_about">O filtru SD2</string>
     <string name="save178_lost">Izbrane mape ni več. Shrani se sem.</string>
+    <string name="speed178_title">Hitrost</string>
+    <string name="speed178_sub">Kako dolgo miruje pred sliko</string>
+    <string name="speed178_fast">Hitro</string>
+    <string name="speed178_normal">Običajno</string>
+    <string name="speed178_calm">Mirno</string>
+    <string name="speed178_slow">Počasi</string>
+    <string name="speed178_sec">%1$s s</string>
+    <string name="speed178_fast_sub">Za mirno roko in veliko strani</string>
+    <string name="speed178_normal_sub">Dobro za večino skenov</string>
+    <string name="speed178_calm_sub">Čas, da se roka umiri</string>
+    <string name="speed178_slow_sub">Za tresočo roko, brez naglice</string>
+    <string name="speed178_all">Velja za vse vrste skeniranja</string>
+    <string name="speed178_focus">Najprej izostri</string>
+    <string name="speed178_focus_sub">Pri vsaki hitrosti kamera izostri pred sliko</string>
+    <string name="speed178_turn">Obračanje osebne izkaznice</string>
+    <string name="speed178_turn_sub">Počasneje kot je, daljši je premor</string>
 </resources>

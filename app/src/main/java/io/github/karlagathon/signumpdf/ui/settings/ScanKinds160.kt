@@ -40,7 +40,9 @@ import androidx.compose.material.icons.outlined.Timer
 import androidx.compose.material.icons.outlined.TipsAndUpdates
 import androidx.compose.material.icons.outlined.TouchApp
 import androidx.compose.material.icons.outlined.VisibilityOff
+import androidx.compose.material.icons.outlined.Speed
 import androidx.compose.material.icons.outlined.VolumeUp
+import io.github.karlagathon.signumpdf.ui.scan.title
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -120,6 +122,8 @@ internal fun ScanHome160(onPage: (ScanPage158) -> Unit) {
         val c = LocalSignum.current; val s = RoundedCornerShape(20.dp)
         Column(Modifier.fillMaxWidth().clip(s).background(c.surface).border(1.dp, c.cardOutline, s)) {
             Row160s(Icons.Outlined.Folder, stringResource(R.string.save178_title), null, "folder", placeName178()) { onPage(ScanPage158.FOLDER) }
+            Box(Modifier.fillMaxWidth().padding(horizontal = 14.dp).height(1.dp).background(c.separator))
+            Row160s(Icons.Outlined.Speed, stringResource(R.string.speed178_title), stringResource(Prefs.scanSpeed178.title), "speed") { onPage(ScanPage158.SPEED) }
             Box(Modifier.fillMaxWidth().padding(horizontal = 14.dp).height(1.dp).background(c.separator))
             Row160s(Icons.Outlined.PanTool, stringResource(R.string.scan_shake_title), Prefs.scanShakeLevel.toString(), "shake") { onPage(ScanPage158.SHAKE) }
             Box(Modifier.fillMaxWidth().padding(horizontal = 14.dp).height(1.dp).background(c.separator))

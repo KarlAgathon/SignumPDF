@@ -12,7 +12,7 @@ object CarefulCard158 {
     fun moved(a: FloatArray?, b: FloatArray?): Float = if (a == null || b == null || a.size != b.size) 0f else a.indices.maxOf { kotlin.math.abs(a[it] - b[it]) }
 
     /** may the back be taken? [turned] = the card was seen moving or gone since the front */
-    fun backMayCome(sinceFront: Long, turned: Boolean): Boolean = sinceFront >= TURN && (turned || sinceFront >= TURN_LONGEST)
+    fun backMayCome(sinceFront: Long, turned: Boolean, pause: Long = TURN): Boolean = sinceFront >= pause && (turned || sinceFront >= maxOf(TURN_LONGEST, pause + TURN))
 
     /** the second picture counts only when it is really sharper and still shows the same side */
     fun better(first: Double, second: Double, sameSide: Boolean): Boolean = sameSide && second > first * 1.05

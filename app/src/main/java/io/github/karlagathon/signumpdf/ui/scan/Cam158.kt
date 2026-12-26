@@ -60,7 +60,7 @@ import io.github.karlagathon.signumpdf.ui.theme.champagne
 
 /** 1.5.8 (mockup "Skeniranje čisto"): close, what is scanned (a tap changes it), takes by itself / by hand, light — nothing else */
 @Composable
-internal fun CamTop158(title: String, mayChange: Boolean, onClose: () -> Unit, onTitle: () -> Unit, auto: Boolean, onAuto: () -> Unit, flash: Int, lit: Boolean, hasFlash: Boolean, onFlash: () -> Unit) {
+internal fun CamTop158(title: String, mayChange: Boolean, onClose: () -> Unit, onTitle: () -> Unit, auto: Boolean, onAuto: () -> Unit, flash: Int, lit: Boolean, hasFlash: Boolean, onFlash: () -> Unit, speed: io.github.karlagathon.signumpdf.scan.Speed178, speedOpen: Boolean, onSpeed: () -> Unit) {
     Row(Modifier.fillMaxWidth().windowInsetsPadding(WindowInsets.statusBars).padding(horizontal = 4.dp, vertical = 6.dp), verticalAlignment = Alignment.Top) {
         val close = stringResource(R.string.close)
         Box(Modifier.size(52.dp).clip(CircleShape).clickable(role = Role.Button, onClick = onClose).semantics { contentDescription = close }.testTag("cam_close158"), contentAlignment = Alignment.Center) {
@@ -70,15 +70,16 @@ internal fun CamTop158(title: String, mayChange: Boolean, onClose: () -> Unit, o
             io.github.karlagathon.signumpdf.ui.components.AdaptiveLabel(title, Color.White, Modifier.weight(1f, fill = false), maxSp = 20f, minSp = 13f)
             if (mayChange) Icon(Icons.Outlined.KeyboardArrowDown, null, tint = Gold150, modifier = Modifier.padding(start = 4.dp).size(24.dp))
         }
-        TopKey158(if (auto) Icons.Outlined.MotionPhotosAuto else Icons.Outlined.TouchApp, stringResource(if (auto) R.string.d158_auto else R.string.d158_manual), true, false, "cam_auto", onAuto)
+        TopKey158(null, stringResource(R.string.speed178_title), true, speedOpen, "cam_speed178", onSpeed, 66.dp) { Gauge178(speed, it, Modifier.size(28.dp)) }
+        TopKey158(if (auto) Icons.Outlined.MotionPhotosAuto else Icons.Outlined.TouchApp, stringResource(if (auto) R.string.d158_auto else R.string.d158_manual), true, false, "cam_auto", onAuto, 66.dp)
         TopKey158(when (flash) { 1 -> Icons.Outlined.FlashOn; 2 -> Icons.Outlined.FlashOff; else -> Icons.Outlined.FlashAuto },
-            stringResource(when (flash) { 1 -> R.string.d158_flash_on; 2 -> R.string.d158_flash_off; else -> R.string.d158_flash_auto }), hasFlash, lit, "cam_flash158", onFlash)
+            stringResource(when (flash) { 1 -> R.string.d158_flash_on; 2 -> R.string.d158_flash_off; else -> R.string.d158_flash_auto }), hasFlash, lit, "cam_flash158", onFlash, 66.dp)
     }
 }
 
 /** the same for a camera lying down: beside the picture, so the picture keeps the whole height */
 @Composable
-internal fun CamSide158(title: String, mayChange: Boolean, onClose: () -> Unit, onTitle: () -> Unit, auto: Boolean, onAuto: () -> Unit, flash: Int, lit: Boolean, hasFlash: Boolean, onFlash: () -> Unit, modifier: Modifier) {
+internal fun CamSide158(title: String, mayChange: Boolean, onClose: () -> Unit, onTitle: () -> Unit, auto: Boolean, onAuto: () -> Unit, flash: Int, lit: Boolean, hasFlash: Boolean, onFlash: () -> Unit, speed: io.github.karlagathon.signumpdf.scan.Speed178, speedOpen: Boolean, onSpeed: () -> Unit, modifier: Modifier) {
     Column(modifier, horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.SpaceBetween) {
         val close = stringResource(R.string.close)
         Box(Modifier.size(52.dp).clip(CircleShape).clickable(role = Role.Button, onClick = onClose).semantics { contentDescription = close }.testTag("cam_close158"), contentAlignment = Alignment.Center) {
@@ -87,17 +88,19 @@ internal fun CamSide158(title: String, mayChange: Boolean, onClose: () -> Unit, 
             io.github.karlagathon.signumpdf.ui.components.AdaptiveLabel(title, Color.White, Modifier.fillMaxWidth(), maxSp = 17f, minSp = 10f)
             if (mayChange) Icon(Icons.Outlined.KeyboardArrowDown, null, tint = Gold150, modifier = Modifier.size(24.dp))
         }
-        TopKey158(if (auto) Icons.Outlined.MotionPhotosAuto else Icons.Outlined.TouchApp, stringResource(if (auto) R.string.d158_auto else R.string.d158_manual), true, false, "cam_auto", onAuto)
+        TopKey158(null, stringResource(R.string.speed178_title), true, speedOpen, "cam_speed178", onSpeed, low = true) { Gauge178(speed, it, Modifier.size(26.dp)) }
+        TopKey158(if (auto) Icons.Outlined.MotionPhotosAuto else Icons.Outlined.TouchApp, stringResource(if (auto) R.string.d158_auto else R.string.d158_manual), true, false, "cam_auto", onAuto, low = true)
         TopKey158(when (flash) { 1 -> Icons.Outlined.FlashOn; 2 -> Icons.Outlined.FlashOff; else -> Icons.Outlined.FlashAuto },
-            stringResource(when (flash) { 1 -> R.string.d158_flash_on; 2 -> R.string.d158_flash_off; else -> R.string.d158_flash_auto }), hasFlash, lit, "cam_flash158", onFlash)
+            stringResource(when (flash) { 1 -> R.string.d158_flash_on; 2 -> R.string.d158_flash_off; else -> R.string.d158_flash_auto }), hasFlash, lit, "cam_flash158", onFlash, low = true)
     }
 }
 
 @Composable
-private fun TopKey158(icon: ImageVector, label: String, enabled: Boolean, on: Boolean, tag: String, run: () -> Unit) {
-    Column(Modifier.width(74.dp).clip(RoundedCornerShape(14.dp)).clickable(enabled = enabled, role = Role.Button, onClick = run).alpha(if (enabled) 1f else .4f).testTag(tag), horizontalAlignment = Alignment.CenterHorizontally) {
-        Box(Modifier.padding(top = 3.dp).size(44.dp).clip(CircleShape).then(if (on) Modifier.champagne() else Modifier.background(Color(0xB3101012))).border(1.dp, Color.White.copy(alpha = .22f), CircleShape), contentAlignment = Alignment.Center) {
-            Icon(icon, null, tint = if (on) Color(0xFF18140C) else Gold150, modifier = Modifier.size(24.dp)) }
+private fun TopKey158(icon: ImageVector?, label: String, enabled: Boolean, on: Boolean, tag: String, run: () -> Unit, wide: androidx.compose.ui.unit.Dp = 74.dp, low: Boolean = false, picture: @Composable (Color) -> Unit = {}) {
+    Column(Modifier.width(wide).clip(RoundedCornerShape(14.dp)).clickable(enabled = enabled, role = Role.Button, onClick = run).alpha(if (enabled) 1f else .4f).testTag(tag), horizontalAlignment = Alignment.CenterHorizontally) {
+        Box(Modifier.padding(top = if (low) 1.dp else 3.dp).size(if (low) 38.dp else 44.dp).clip(CircleShape).then(if (on) Modifier.champagne() else Modifier.background(Color(0xB3101012))).border(1.dp, Color.White.copy(alpha = .22f), CircleShape), contentAlignment = Alignment.Center) {
+            val tint = if (on) Color(0xFF18140C) else Gold150
+            if (icon != null) Icon(icon, null, tint = tint, modifier = Modifier.size(24.dp)) else picture(tint) }
         io.github.karlagathon.signumpdf.ui.components.AdaptiveLabel(label, Color.White, Modifier.fillMaxWidth().padding(horizontal = 2.dp, vertical = 3.dp), maxSp = 13f, minSp = 9f)
     }
 }

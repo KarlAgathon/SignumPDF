@@ -18,4 +18,20 @@
     <string name="sd2_use">Käytä SD2:ta</string>
     <string name="sd2_about">Tietoja SD2:sta</string>
     <string name="save178_lost">Valittua kansiota ei enää ole. Tallennetaan tänne.</string>
+    <string name="speed178_title">Nopeus</string>
+    <string name="speed178_sub">Kuinka kauan se on paikallaan ennen kuvaa</string>
+    <string name="speed178_fast">Nopea</string>
+    <string name="speed178_normal">Tavallinen</string>
+    <string name="speed178_calm">Rauhallinen</string>
+    <string name="speed178_slow">Hidas</string>
+    <string name="speed178_sec">%1$s s</string>
+    <string name="speed178_fast_sub">Vakaalle kädelle ja monelle sivulle</string>
+    <string name="speed178_normal_sub">Sopii useimpiin skannauksiin</string>
+    <string name="speed178_calm_sub">Käsi ehtii rauhoittua</string>
+    <string name="speed178_slow_sub">Tärisevälle kädelle, ilman kiirettä</string>
+    <string name="speed178_all">Koskee kaikkia skannauksia</string>
+    <string name="speed178_focus">Ensin tarkennus</string>
+    <string name="speed178_focus_sub">Kamera tarkentaa ennen kuvaa kaikilla nopeuksilla</string>
+    <string name="speed178_turn">Henkilökortin kääntäminen</string>
+    <string name="speed178_turn_sub">Mitä hitaampi, sitä pidempi tauko</string>
 </resources>

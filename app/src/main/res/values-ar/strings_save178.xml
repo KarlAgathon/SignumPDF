@@ -18,4 +18,20 @@
     <string name="sd2_use">استخدام SD2</string>
     <string name="sd2_about">حول SD2</string>
     <string name="save178_lost">المجلد المختار لم يعد موجودًا. يتم الحفظ هنا.</string>
+    <string name="speed178_title">السرعة</string>
+    <string name="speed178_sub">مدة الثبات قبل الصورة</string>
+    <string name="speed178_fast">سريع</string>
+    <string name="speed178_normal">عادي</string>
+    <string name="speed178_calm">هادئ</string>
+    <string name="speed178_slow">بطيء</string>
+    <string name="speed178_sec">%1$s ث</string>
+    <string name="speed178_fast_sub">ليد ثابتة وصفحات كثيرة</string>
+    <string name="speed178_normal_sub">مناسب لمعظم عمليات المسح</string>
+    <string name="speed178_calm_sub">وقت كافٍ لتهدأ اليد</string>
+    <string name="speed178_slow_sub">ليد مرتجفة، دون عجلة</string>
+    <string name="speed178_all">لكل أنواع المسح</string>
+    <string name="speed178_focus">التركيز أولاً</string>
+    <string name="speed178_focus_sub">تركّز الكاميرا قبل الصورة عند كل سرعة</string>
+    <string name="speed178_turn">قلب بطاقة الهوية</string>
+    <string name="speed178_turn_sub">كلما كان أبطأ طالت المهلة</string>
 </resources>

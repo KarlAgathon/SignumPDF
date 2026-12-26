@@ -22,7 +22,9 @@ import io.github.karlagathon.signumpdf.data.Prefs
 import io.github.karlagathon.signumpdf.ui.App
 import io.github.karlagathon.signumpdf.ui.Screen
 import androidx.activity.compose.setContent
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.outlined.Check
 import androidx.compose.ui.unit.dp
@@ -193,8 +195,33 @@ class Update178Test {
         for (d in listOf(dir, base)) d.listFiles().orEmpty().forEach { f -> if (f.name.startsWith(stem)) f.delete() }
     }
 
+    /** owner 26.12.2026: four speeds in the scanner and in the settings, every box of the same size, in every language, upright, lying and on a tablet */
+    private fun speeds(n: String) {
+        val names = listOf("fast", "normal", "calm", "slow")
+        ui { Prefs.scanSpeed178 = io.github.karlagathon.signumpdf.scan.Speed178.NORMAL }; settings(); wait("scan_page_speed"); runCatching { rule.onNodeWithTag("scan_page_speed", useUnmergedTree = true).performScrollTo() }; shot("840_row_$n"); tap("scan_page_speed"); wait("speed178_row_slow"); shot("841_page_$n")
+        names.forEach { runCatching { rule.onNodeWithTag("speed178_row_$it", useUnmergedTree = true).performScrollTo() }; whole("speed178_row_$it") }; assertEquals("rows of one size", 1, names.map { all("speed178_row_$it")[0].size }.toSet().size)
+        runCatching { rule.onNodeWithTag("speed178_row_calm", useUnmergedTree = true).performScrollTo() }; tap("speed178_row_calm"); assertEquals("CALM", Prefs.scanSpeed178.name); shot("842_calm_$n"); ui { App.home() }
+    }
+    private fun camera(n: String, lang: String?) {
+        val land = ctx.resources.displayMetrics.let { App.activity!!.window.decorView.width > App.activity!!.window.decorView.height }; var picked: io.github.karlagathon.signumpdf.scan.Speed178? = null; val now = io.github.karlagathon.signumpdf.scan.Speed178.CALM
+        show { val base = androidx.compose.ui.platform.LocalContext.current; val conf = android.content.res.Configuration(base.resources.configuration).apply { if (lang != null) setLocale(java.util.Locale.forLanguageTag(lang)) }
+            androidx.compose.runtime.CompositionLocalProvider(androidx.compose.ui.platform.LocalContext provides object : android.view.ContextThemeWrapper(base, 0) { private val r = base.createConfigurationContext(conf).resources; override fun getResources() = r }, androidx.compose.ui.platform.LocalConfiguration provides conf) {
+                androidx.compose.foundation.layout.Box(androidx.compose.ui.Modifier.fillMaxSize()) {
+                    if (land) CamSide158("Dokument", true, {}, {}, true, {}, 0, false, true, {}, now, true, {}, androidx.compose.ui.Modifier.width(108.dp).fillMaxHeight().padding(vertical = 30.dp))
+                    else CamTop158("Dokument", true, {}, {}, true, {}, 0, false, true, {}, now, true, {})
+                    SpeedPanel178(now, {}) { picked = it } } } }
+        wait("speed178_panel"); val t = listOf("fast", "normal", "calm", "slow").map { "speed178_$it" }; t.forEach { whole(it) }; whole("cam_speed178"); whole("cam_auto"); whole("cam_flash158"); assertEquals("boxes of one size in $lang", 1, t.map { all(it)[0].size }.toSet().size)
+        if (lang == null || lang == "de" || lang == "ru" || lang == "fi") shot("843_camera_${lang ?: "en"}_$n"); tap("speed178_slow"); assertEquals("SLOW", picked?.name)
+    }
+    @Test fun f_speed() {
+        val before = Prefs.scanSpeed178
+        try { for (land in ways()) { ui { App.home() }; turn(land); speeds(e(land)); for (l in listOf(null, "de", "ru", "fi", "bg", "fr", "ar", "tr", "pl")) camera(e(land), l) } } finally { turn(false); ui { Prefs.scanSpeed178 = before } }
+    }
+    @Test fun g_speedTablet() { shell("wm size 1600x2560"); shell("wm density 320"); Thread.sleep(4000)
+        try { for (land in ways()) { ui { App.home() }; turn(land); speeds("tab" + if (land) "_land" else ""); camera("tab" + if (land) "_land" else "", null) } } finally { shell("wm size reset"); shell("wm density reset"); Thread.sleep(3000); ui { Prefs.scanSpeed178 = io.github.karlagathon.signumpdf.scan.Speed178.NORMAL } } }
+
     @Test fun e_everyLanguage() {
-        val r = listOf(R.string.save178_title, R.string.save178_sort_on, R.string.save178_once, R.string.sd2_text, R.string.sd2_use)
+        val r = listOf(R.string.save178_title, R.string.save178_sort_on, R.string.save178_once, R.string.sd2_text, R.string.sd2_use, R.string.speed178_slow, R.string.speed178_sub, R.string.speed178_focus_sub, R.string.speed178_turn_sub)
         val en = r.map { ctx.createConfigurationContext(android.content.res.Configuration(ctx.resources.configuration).apply { setLocale(java.util.Locale.ENGLISH) }).getString(it) }
         for (l in listOf("ar", "bg", "bs", "da", "de", "es", "fi", "fr", "hr", "it", "pl", "ro", "ru", "sl", "sv", "tr", "sr-Cyrl")) { val c = ctx.createConfigurationContext(android.content.res.Configuration(ctx.resources.configuration).apply { setLocale(java.util.Locale.forLanguageTag(l)) }); r.forEachIndexed { i, s -> assertTrue("$l: ${c.getString(s)}", c.getString(s) != en[i]) } }
     }

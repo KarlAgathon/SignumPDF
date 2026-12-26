@@ -18,4 +18,20 @@
     <string name="sd2_use">Folosește SD2</string>
     <string name="sd2_about">Despre SD2</string>
     <string name="save178_lost">Dosarul ales nu mai există. Se salvează aici.</string>
+    <string name="speed178_title">Viteză</string>
+    <string name="speed178_sub">Cât stă nemișcat înainte de poză</string>
+    <string name="speed178_fast">Rapid</string>
+    <string name="speed178_normal">Obișnuit</string>
+    <string name="speed178_calm">Liniștit</string>
+    <string name="speed178_slow">Lent</string>
+    <string name="speed178_sec">%1$s s</string>
+    <string name="speed178_fast_sub">Pentru o mână sigură și multe pagini</string>
+    <string name="speed178_normal_sub">Bun pentru majoritatea scanărilor</string>
+    <string name="speed178_calm_sub">Timp ca mâna să se liniștească</string>
+    <string name="speed178_slow_sub">Pentru o mână care tremură, fără grabă</string>
+    <string name="speed178_all">Pentru toate tipurile de scanare</string>
+    <string name="speed178_focus">Întâi focalizarea</string>
+    <string name="speed178_focus_sub">La orice viteză, camera focalizează înainte de poză</string>
+    <string name="speed178_turn">Întoarcerea buletinului</string>
+    <string name="speed178_turn_sub">Cu cât mai lent, cu atât pauza e mai lungă</string>
 </resources>

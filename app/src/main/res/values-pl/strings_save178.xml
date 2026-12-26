@@ -18,4 +18,20 @@
     <string name="sd2_use">Użyj SD2</string>
     <string name="sd2_about">O filtrze SD2</string>
     <string name="save178_lost">Wybranego folderu już nie ma. Zapis trafia tutaj.</string>
+    <string name="speed178_title">Szybkość</string>
+    <string name="speed178_sub">Jak długo leży nieruchomo przed zdjęciem</string>
+    <string name="speed178_fast">Szybko</string>
+    <string name="speed178_normal">Normalnie</string>
+    <string name="speed178_calm">Spokojnie</string>
+    <string name="speed178_slow">Wolno</string>
+    <string name="speed178_sec">%1$s s</string>
+    <string name="speed178_fast_sub">Dla pewnej ręki i wielu stron</string>
+    <string name="speed178_normal_sub">Dobre dla większości skanów</string>
+    <string name="speed178_calm_sub">Czas, by ręka się uspokoiła</string>
+    <string name="speed178_slow_sub">Dla drżącej ręki, bez pośpiechu</string>
+    <string name="speed178_all">Dla wszystkich rodzajów skanów</string>
+    <string name="speed178_focus">Najpierw ostrość</string>
+    <string name="speed178_focus_sub">Przy każdej szybkości aparat ustawia ostrość przed zdjęciem</string>
+    <string name="speed178_turn">Obracanie dowodu</string>
+    <string name="speed178_turn_sub">Im wolniej, tym dłuższa przerwa</string>
 </resources>

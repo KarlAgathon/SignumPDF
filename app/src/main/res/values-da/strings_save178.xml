@@ -18,4 +18,20 @@
     <string name="sd2_use">Brug SD2</string>
     <string name="sd2_about">Om SD2</string>
     <string name="save178_lost">Den valgte mappe findes ikke længere. Gemmes her i stedet.</string>
+    <string name="speed178_title">Hastighed</string>
+    <string name="speed178_sub">Hvor længe det ligger stille før billedet</string>
+    <string name="speed178_fast">Hurtig</string>
+    <string name="speed178_normal">Almindelig</string>
+    <string name="speed178_calm">Rolig</string>
+    <string name="speed178_slow">Langsom</string>
+    <string name="speed178_sec">%1$s s</string>
+    <string name="speed178_fast_sub">Til en rolig hånd og mange sider</string>
+    <string name="speed178_normal_sub">God til de fleste scanninger</string>
+    <string name="speed178_calm_sub">Tid til at hånden falder til ro</string>
+    <string name="speed178_slow_sub">Til en rystende hånd, uden hastværk</string>
+    <string name="speed178_all">Gælder alle slags scanninger</string>
+    <string name="speed178_focus">Fokus først</string>
+    <string name="speed178_focus_sub">Ved hver hastighed fokuserer kameraet før billedet</string>
+    <string name="speed178_turn">Vende id-kortet</string>
+    <string name="speed178_turn_sub">Jo langsommere, desto længere pause</string>
 </resources>

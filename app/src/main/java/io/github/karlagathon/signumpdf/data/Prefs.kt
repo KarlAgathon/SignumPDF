@@ -355,6 +355,10 @@ object Prefs {
     var saveSort178: Boolean
         get() = sp.getBoolean("save_sort178", saveTree166.isEmpty())
         set(v) { sp.edit().putBoolean("save_sort178", v).apply() }
+    /** 1.7.8: how calmly the camera takes a picture, see scan/Speed178 */
+    var scanSpeed178: io.github.karlagathon.signumpdf.scan.Speed178
+        get() = io.github.karlagathon.signumpdf.scan.Speed178.of(sp.getString("scan_speed178", null))
+        set(v) { sp.edit().putString("scan_speed178", v.name).apply() }
     /** 1.7.8: the window about SD2 was shown once */
     var sd2Seen178: Boolean
         get() = sp.getBoolean("sd2_seen178", false)

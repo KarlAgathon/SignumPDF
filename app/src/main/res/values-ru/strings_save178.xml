@@ -18,4 +18,20 @@
     <string name="sd2_use">Использовать SD2</string>
     <string name="sd2_about">О фильтре SD2</string>
     <string name="save178_lost">Выбранной папки больше нет. Сохраняется сюда.</string>
+    <string name="speed178_title">Скорость</string>
+    <string name="speed178_sub">Сколько лежит неподвижно перед снимком</string>
+    <string name="speed178_fast">Быстро</string>
+    <string name="speed178_normal">Обычно</string>
+    <string name="speed178_calm">Спокойно</string>
+    <string name="speed178_slow">Медленно</string>
+    <string name="speed178_sec">%1$s с</string>
+    <string name="speed178_fast_sub">Для твёрдой руки и многих страниц</string>
+    <string name="speed178_normal_sub">Подходит для большинства сканов</string>
+    <string name="speed178_calm_sub">Есть время, чтобы рука успокоилась</string>
+    <string name="speed178_slow_sub">Для дрожащей руки, без спешки</string>
+    <string name="speed178_all">Для всех видов сканирования</string>
+    <string name="speed178_focus">Сначала фокус</string>
+    <string name="speed178_focus_sub">На любой скорости камера фокусируется перед снимком</string>
+    <string name="speed178_turn">Переворот удостоверения</string>
+    <string name="speed178_turn_sub">Чем медленнее, тем длиннее пауза</string>
 </resources>

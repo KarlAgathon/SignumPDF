@@ -304,6 +304,9 @@ internal fun CameraScan(
     var foundAt163 by remember { mutableStateOf(0L) }
     val patient163 = remember { io.github.karlagathon.signumpdf.scan.Patient163(io.github.karlagathon.signumpdf.scan.SameView163::same) }
     val calm178 = remember { io.github.karlagathon.signumpdf.scan.Calm178() }
+    // 1.7.8: how calmly the picture is taken; nothing is taken while the four steps stand open
+    var speed178 by remember { mutableStateOf(Prefs.scanSpeed178) }; var speedOpen178 by remember { mutableStateOf(false) }
+    val speedNow178 = rememberUpdatedState(speed178); val speedOpenNow178 = rememberUpdatedState(speedOpen178)
     val patience178 = remember { io.github.karlagathon.signumpdf.scan.Patience178() }
     val light163 = remember { io.github.karlagathon.signumpdf.scan.Light163() }
     val pace163 = remember { io.github.karlagathon.signumpdf.scan.Pace163() }
@@ -504,6 +507,10 @@ internal fun CameraScan(
     val pickKind = { if (attached.compareAndSet(true, false)) { captureJob?.cancel(); onPickKind() } }
     val turnAuto = { clearAutoPause(); auto = !auto; Prefs.scanAutoCapture = auto }
     val nextFlash = { flashMode = (flashMode + 1) % 3; Prefs.scanFlashMode = flashMode }
+    val turnSpeed178 = { speedOpen178 = !speedOpen178 }
+    val speedPanel178: @Composable androidx.compose.foundation.layout.BoxScope.() -> Unit = {
+        if (speedOpen178) SpeedPanel178(speed178, { speedOpen178 = false }) { speed178 = it; Prefs.scanSpeed178 = it; calm178.reset(); speedOpen178 = false }
+    }
     val hasFlash = boundCamera?.cameraInfo?.hasFlashUnit() == true
     val step164 = GuideMath164.step(seen164, cardBack && turnCard164, cardTooSmall, confirmed || capturing, capturedFlash != 0L)
     // 1.6.4: below the picture of a card stands what to do. The picture keeps its size, a little above and below it is only not shown,
@@ -960,7 +967,7 @@ internal fun CameraScan(
                                                 // there is time to turn the card in peace, and the front is never taken for the back
                                                 if (q == null || (sm != null && st < .05f)) turned158 = true
                                                 st2 == io.github.karlagathon.signumpdf.scan.RearSideGate.State.READY &&
-                                                    io.github.karlagathon.signumpdf.scan.CarefulCard158.backMayCome(now - frontDone158, turned158)
+                                                    io.github.karlagathon.signumpdf.scan.CarefulCard158.backMayCome(now - frontDone158, turned158, speedNow178.value.turn)
                                             } else if (continuousNow.value || idDoc) pageTurn.canCapture(scene, stable, stationaryChanges = !idDoc, corners = q) || still163 else stable || still163
                                             if (idDoc) { turnCard164 = settle164.feed(cardBackNow.value, if (q == null) null else !backLooksDifferent, now) || !cardBackNow.value
                                                 turning164 = turnShown164.feed(cardBackNow.value && turnCard164 && !capturing && capturedFlash == 0L, q?.takeIf { it.size == 8 }, now) }
@@ -969,19 +976,18 @@ internal fun CameraScan(
                                             if (autoPaused && !capturing && rejectedTurn.waiting && rejectedTurn.canCapture(scene, stable)) {
                                                 clearAutoPause()
                                             }
-                                            val wanted178 = autoNow.value && !hold160Now.value && !autoPaused && ready && now > cooldown && sm != null && !capturing && !finishing
+                                            val wanted178 = autoNow.value && !hold160Now.value && !speedOpenNow178.value && !autoPaused && ready && now > cooldown && sm != null && !capturing && !finishing
                                             // 1.7.8: an outline that cannot be a sheet gets one more second, never longer; its picture is then taken all the same
-                                            val armed = if (kindNow.value == ScanKind.DOCUMENT && still163 && !stable) wanted178 // the telephone has rested long enough already
+                                            val armed = if (kindNow.value == ScanKind.DOCUMENT && still163 && !stable && speedNow178.value.hurry) wanted178 // the telephone has rested long enough already
                                                 else if (kindNow.value == ScanKind.DOCUMENT && sm != null && !io.github.karlagathon.signumpdf.scan.Patience178.sheet(sm, frameAspect)) patience178.may(wanted178, sm, frameAspect, now)
-                                                else calm178.may(wanted178, sm, detection.quality == OpenCvScanner.Quality.BLURRED || glaring,
-                                                    if (!idDoc) io.github.karlagathon.signumpdf.scan.Calm178.Pace.PAPER else if (cardBackNow.value) io.github.karlagathon.signumpdf.scan.Calm178.Pace.BACK else io.github.karlagathon.signumpdf.scan.Calm178.Pace.FRONT, now) { number ->
+                                                else calm178.may(wanted178, sm, detection.quality == OpenCvScanner.Quality.BLURRED || glaring, speedNow178.value.calm, speedNow178.value.longest(idDoc), now) { number ->
                                                     // the focus belongs before the picture, not after it
                                                     val point = focusPoint; val control = camera.value?.cameraControl
                                                     lastMetered = now; meteredOutline = sm
                                                     if (point == null || control == null) calm178.focus(number, true)
                                                     else runCatching {
                                                         val f = control.startFocusAndMetering(androidx.camera.core.FocusMeteringAction.Builder(point, androidx.camera.core.FocusMeteringAction.FLAG_AF or androidx.camera.core.FocusMeteringAction.FLAG_AE)
-                                                            .setAutoCancelDuration(6, java.util.concurrent.TimeUnit.SECONDS).build())
+                                                            .setAutoCancelDuration(9, java.util.concurrent.TimeUnit.SECONDS).build())
                                                         f.addListener({ calm178.focus(number, runCatching { f.get().isFocusSuccessful }.getOrDefault(false)) }, ContextCompat.getMainExecutor(vc))
                                                     }.onFailure { calm178.focus(number, true) }
                                                 }
@@ -1075,16 +1081,16 @@ internal fun CameraScan(
     }
     Box(Modifier.fillMaxSize().background(Color.Black).testTag("cameraScan")) {
         if (!landscape) Column(Modifier.fillMaxSize()) {
-            CamTop158(stringResource(kindLabel150(kind)), mayPick, { exitCamera() }, pickKind, auto, turnAuto, flashMode, torch, hasFlash, nextFlash)
-            previewArea(Modifier.weight(1f).fillMaxWidth())
+            CamTop158(stringResource(kindLabel150(kind)), mayPick, { exitCamera() }, pickKind, auto, turnAuto, flashMode, torch, hasFlash, nextFlash, speed178, speedOpen178, turnSpeed178)
+            Box(Modifier.weight(1f).fillMaxWidth()) { previewArea(Modifier.fillMaxSize()); speedPanel178() }
             // 1.5.8: what is scanned is chosen before; below the picture only what is needed now
             CamBottom150(pages, steady, auto, shutterEnabled = capture.value != null && !finishing,
                 sideEnabled = !cardBack && !capturing && !finishing, doneEnabled = pages > 0 || capturing,
                 onPages = { finish() }, onGallery = onGallery, onShoot = { shoot(true) }, onDone = { finish() })
         } else Row(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.displayCutout.only(androidx.compose.foundation.layout.WindowInsetsSides.Horizontal))) {
-            CamSide158(stringResource(kindLabel150(kind)), mayPick, { exitCamera() }, pickKind, auto, turnAuto, flashMode, torch, hasFlash, nextFlash,
+            CamSide158(stringResource(kindLabel150(kind)), mayPick, { exitCamera() }, pickKind, auto, turnAuto, flashMode, torch, hasFlash, nextFlash, speed178, speedOpen178, turnSpeed178,
                 Modifier.width(108.dp).fillMaxHeight().windowInsetsPadding(WindowInsets.statusBars).windowInsetsPadding(WindowInsets.navigationBars.only(androidx.compose.foundation.layout.WindowInsetsSides.Bottom)).padding(horizontal = 6.dp, vertical = 8.dp))
-            previewArea(Modifier.weight(1f).fillMaxHeight().windowInsetsPadding(WindowInsets.statusBars).windowInsetsPadding(WindowInsets.navigationBars.only(androidx.compose.foundation.layout.WindowInsetsSides.Bottom)))
+            Box(Modifier.weight(1f).fillMaxHeight().windowInsetsPadding(WindowInsets.statusBars).windowInsetsPadding(WindowInsets.navigationBars.only(androidx.compose.foundation.layout.WindowInsetsSides.Bottom))) { previewArea(Modifier.fillMaxSize()); speedPanel178() }
             // 15.12.2026 (owner: "orijentacija modernije i preglednije", mockup "Kamera položeno v2"): one calm dark rail —
             // the document kinds in a card (the chosen one a gold pill), gallery + big shutter, gold Done with the page count;
             // the rail keeps clear of the status bar and the navigation bar

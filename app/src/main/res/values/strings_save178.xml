@@ -18,4 +18,20 @@
     <string name="sd2_use">Use SD2</string>
     <string name="sd2_about">About SD2</string>
     <string name="save178_lost">The chosen folder is gone. It is saved here instead.</string>
+    <string name="speed178_title">Speed</string>
+    <string name="speed178_sub">How long it lies still before the picture</string>
+    <string name="speed178_fast">Fast</string>
+    <string name="speed178_normal">Normal</string>
+    <string name="speed178_calm">Calm</string>
+    <string name="speed178_slow">Slow</string>
+    <string name="speed178_sec">%1$s s</string>
+    <string name="speed178_fast_sub">For a steady hand and many pages</string>
+    <string name="speed178_normal_sub">Good for most scans</string>
+    <string name="speed178_calm_sub">Time for the hand to come to rest</string>
+    <string name="speed178_slow_sub">For a shaking hand, without hurry</string>
+    <string name="speed178_all">For every kind of scan</string>
+    <string name="speed178_focus">Focus first</string>
+    <string name="speed178_focus_sub">At every speed the camera focuses before the picture</string>
+    <string name="speed178_turn">Turning the ID card</string>
+    <string name="speed178_turn_sub">The slower, the longer the pause</string>
 </resources>

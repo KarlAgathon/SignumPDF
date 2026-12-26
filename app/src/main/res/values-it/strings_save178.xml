@@ -18,4 +18,20 @@
     <string name="sd2_use">Usa SD2</string>
     <string name="sd2_about">Informazioni su SD2</string>
     <string name="save178_lost">La cartella scelta non c’è più. Si salva qui.</string>
+    <string name="speed178_title">Velocità</string>
+    <string name="speed178_sub">Quanto resta fermo prima della foto</string>
+    <string name="speed178_fast">Veloce</string>
+    <string name="speed178_normal">Normale</string>
+    <string name="speed178_calm">Calmo</string>
+    <string name="speed178_slow">Lento</string>
+    <string name="speed178_sec">%1$s s</string>
+    <string name="speed178_fast_sub">Per una mano ferma e molte pagine</string>
+    <string name="speed178_normal_sub">Va bene per la maggior parte delle scansioni</string>
+    <string name="speed178_calm_sub">Il tempo perché la mano si fermi</string>
+    <string name="speed178_slow_sub">Per una mano che trema, senza fretta</string>
+    <string name="speed178_all">Per tutti i tipi di scansione</string>
+    <string name="speed178_focus">Prima la messa a fuoco</string>
+    <string name="speed178_focus_sub">A ogni velocità la fotocamera mette a fuoco prima della foto</string>
+    <string name="speed178_turn">Girare la carta d’identità</string>
+    <string name="speed178_turn_sub">Più è lento, più lunga è la pausa</string>
 </resources>

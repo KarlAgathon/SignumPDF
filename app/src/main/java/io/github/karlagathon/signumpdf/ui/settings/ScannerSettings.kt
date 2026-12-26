@@ -75,6 +75,8 @@ internal enum class ScanPage158(val title: Int, val kind: ScanKind? = null) {
     BUSINESS(R.string.scan_kind_business, ScanKind.BUSINESS), WHITEBOARD(R.string.scan_kind_whiteboard, ScanKind.WHITEBOARD), SHAKE(R.string.scan_shake_title), SOUND(R.string.d158_sound),
     /** 1.7.8: where every scan is saved */
     FOLDER(R.string.save178_title),
+    /** 1.7.8: how calmly a picture is taken */
+    SPEED(R.string.speed178_title),
 }
 
 @Composable
@@ -84,6 +86,7 @@ internal fun ScannerSettings(page: ScanPage158?, onPage: (ScanPage158) -> Unit) 
         ScanPage158.SHAKE -> ShakePage158()
         ScanPage158.SOUND -> SoundPage158()
         ScanPage158.FOLDER -> SaveFolder178()
+        ScanPage158.SPEED -> SpeedPage178()
         else -> KindPage160(page.kind ?: return)
     }
 }

@@ -18,4 +18,20 @@
     <string name="sd2_use">Користи SD2</string>
     <string name="sd2_about">О филтеру SD2</string>
     <string name="save178_lost">Изабрана фасцикла више не постоји. Чува се овде.</string>
+    <string name="speed178_title">Брзина</string>
+    <string name="speed178_sub">Колико мирује пре слике</string>
+    <string name="speed178_fast">Брзо</string>
+    <string name="speed178_normal">Нормално</string>
+    <string name="speed178_calm">Мирно</string>
+    <string name="speed178_slow">Споро</string>
+    <string name="speed178_sec">%1$s с</string>
+    <string name="speed178_fast_sub">За мирну руку и много страница</string>
+    <string name="speed178_normal_sub">Добро за већину скенова</string>
+    <string name="speed178_calm_sub">Има времена да се рука смири</string>
+    <string name="speed178_slow_sub">За немирну руку, без журбе</string>
+    <string name="speed178_all">Важи за све врсте скенирања</string>
+    <string name="speed178_focus">Прво изоштри</string>
+    <string name="speed178_focus_sub">На свакој брзини камера изоштри пре слике</string>
+    <string name="speed178_turn">Окретање личне карте</string>
+    <string name="speed178_turn_sub">Што спорије, то дужа пауза</string>
 </resources>
