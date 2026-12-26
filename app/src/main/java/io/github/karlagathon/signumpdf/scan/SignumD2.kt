@@ -85,8 +85,9 @@ object SignumD2 {
                 val k = if (l > .004f) v / l else 0f
                 r *= k; g *= k; b *= k
                 val m = .299f * r + .587f * g + .114f * b
-                // grey and black ink loses the colour cast of the camera; colours get a little richer, pens more
-                val s = if (chroma < .06f) .35f else maxOf(1f + .20f * coloured, 1f + .55f * pen)
+                // grey and black ink loses the colour cast of the camera; colours stay, thin pens get richer
+                // printed areas keep exactly the colour they have (owner: his letterhead is raspberry pink, not red); only thin pens are freshened
+                val s = if (chroma < .06f) .35f else 1f + .55f * pen
                 r = (m + (r - m) * s).coerceIn(0f, 1f); g = (m + (g - m) * s).coerceIn(0f, 1f); b = (m + (b - m) * s).coerceIn(0f, 1f)
                 px[i] = (0xff shl 24) or ((r * 255f + .5f).toInt() shl 16) or ((g * 255f + .5f).toInt() shl 8) or (b * 255f + .5f).toInt()
             }
