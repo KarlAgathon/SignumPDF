@@ -1,29 +1,15 @@
-SIGNUM PDF 1.7.5 • build 162 (test)
+SIGNUM PDF 1.7.5 • build 162
 
-- [FIXED] Signum D: the page on the screen no longer waits behind small pictures and pages worked on ahead.
-
-SIGNUM PDF 1.7.4 • build 161 (test)
-
-- [FIXED] Signum D computes a page once; preview, Save, Send and Sample use it again.
-- [NEW] Signum D keeps its model ready while you scan and works on pages while you go on.
-- [NEW] Signum D makes plain paper white, creases and soft shadows included; colours stay.
-- [FIXED] Whiteboard no longer breaks thin print apart.
-- [FIXED] Words marked on a page stay marked when the magnifier opens.
+- [NEW] Experimental filter Signum D, for paper documents only: makes plain paper white, creases and soft shadows included. It asks before it is switched on and switches itself off after a failure.
 - [NEW] Flatten under More lays a bent or folded page flat; Original and Flat can be compared. Never for ID cards and passports.
-- [NEW] Diagnostics time every step of Signum D.
-
-SIGNUM PDF 1.7.3 • build 160 (test)
-
-- [NEW] Experimental filter Signum D, for paper documents only. It asks before it is switched on and switches itself off after a failure.
-- [FIXED] A printed dark or coloured band along an edge of the page is no longer washed out.
-- [FIXED] Menu panels show whole rows only.
-- [FIXED] A printed band along the foot of a page is no longer painted white under its lettering.
-- [FIXED] Edit in the magnifier takes everything that is marked, not one word.
-- [FIXED] Names under the crop buttons are whole on a phone lying down.
 - [NEW] ID card and passport: a clear panel below the picture, a calmer turning card, and a gold "done" for one second.
 - [NEW] With diagnostics on, "Sample" under More packs one page for repair; you choose where it is sent.
-- [NEW] Diagnostics show the look and time of a page, edge cleaning, the part of the app closed for memory and magnifier timing.
-- [FIXED] Back is no longer cut off in the filter row of a phone lying down.
+- [NEW] Diagnostics show more about pages, memory, magnifier timing and every step of Signum D.
+- [FIXED] Whiteboard no longer breaks thin print apart.
+- [FIXED] Printed dark or coloured bands along an edge or the foot of a page are no longer washed out.
+- [FIXED] Magnifier: marked words stay marked when it opens, and Edit takes everything that is marked.
+- [FIXED] Menu panels show whole rows only.
+- [FIXED] Lying down: names under the crop buttons are whole and Back is no longer cut off in the filter row.
 
 SIGNUM PDF 1.7.2 • build 159
 
