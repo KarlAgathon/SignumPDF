@@ -166,18 +166,21 @@ object SignumD2 {
             if (luma(p) > page * 1.45 && saturation(p) < .30f && !ofPage(p)) { lr.add((p shr 16 and 255) * k); lg.add((p shr 8 and 255) * k); lb.add((p and 255) * k) }
         }
         tops.sort()
-        val lamp = FloatArray(3) { 1f }
+        val lamp = FloatArray(3) { 1f }; var warm = false
         var high = if (tops.isEmpty()) 246f else tops[((tops.size - 1) * .99f).toInt()]
         if (lr.size > tops.size / 150) {
             val white = floatArrayOf(median(lr.toFloatArray()), median(lg.toFloatArray()), median(lb.toFloatArray())); val best = maxOf(white[0], white[1], white[2])
-            for (c in 0..2) lamp[c] = (best / white[c].coerceAtLeast(1f)).coerceIn(1f, 1.3f)
+            // only the yellow light of a room lamp is taken out; bluish daylight stays, or a green card gets lighter than it is (owner 26.12.2026)
+            warm = white[0] > white[2] * 1.03f
+            if (warm) for (c in 0..2) lamp[c] = (best / white[c].coerceAtLeast(1f)).coerceIn(1f, 1.3f)
             high = best
         }
-        val lift = (246f / high.coerceAtLeast(1f)).coerceIn(1f, 1.15f)
+        val even = if (warm) EVEN else .5 // otherwise the page stays closer to the photo
+        val lift = (246f / high.coerceAtLeast(1f)).coerceIn(1f, if (warm) 1.15f else 1.04f)
         for (y in 0 until h) {
             val v = (y + .5) / h * 2 - 1
             for (x in 0 until w) {
-                val k = lift * Math.exp(EVEN * (middle - light((x + .5) / w * 2 - 1, v))).toFloat().coerceIn(.6f, 1.8f)
+                val k = lift * Math.exp(even * (middle - light((x + .5) / w * 2 - 1, v))).toFloat().coerceIn(.6f, 1.8f)
                 val p = px[y * w + x]
                 var r = (p shr 16 and 255) * k * lamp[0]; var g = (p shr 8 and 255) * k * lamp[1]; var b = (p and 255) * k * lamp[2]
                 val most = maxOf(r, g, b); val least = minOf(r, g, b)
