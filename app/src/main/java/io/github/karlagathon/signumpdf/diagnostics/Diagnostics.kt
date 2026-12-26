@@ -164,10 +164,19 @@ internal object Diagnostics {
         val settings = runCatching { AtomicFile(File(root, "consent")).readFully().decodeToString().split(',') }.getOrNull()
         cutoff = settings?.getOrNull(1)?.toLongOrNull() ?: 0L
         consentEnd = settings?.getOrNull(2)?.toLongOrNull() ?: Long.MAX_VALUE
-        enabled = settings?.firstOrNull() == "on"
         invitationPending = BuildConfig.DIAGNOSTICS_INVITE && settings == null
+        enabled = startsOn(settings?.firstOrNull(), BuildConfig.DIAGNOSTICS_INVITE)
+        byHand = settings?.firstOrNull() == "on"
         if (enabled) writer.launch { runCatching { prune() } }
     }
+
+    /** 1.7.8 (owner 26.12.2026): on from the first start, only on this phone; who switches it off keeps it off. Pure (tested) */
+    internal fun startsOn(stored: String?, asks: Boolean): Boolean = when (stored) { "on", "auto" -> true; null -> !asks; else -> false }
+
+    /** switched on by the user himself (not only by default): tools for sending a sample of a page are shown only then, and in the beta */
+    var byHand by mutableStateOf(false)
+        private set
+    val samples: Boolean get() = enabled && (byHand || BuildConfig.APPLICATION_ID.endsWith(".beta"))
 
     fun dismissInvitation() {
         invitationPending = false
@@ -176,7 +185,8 @@ internal object Diagnostics {
 
     fun setEnabled(activity: Activity, value: Boolean) {
         invitationPending = false
-        if (enabled == value) return
+        byHand = value
+        if (enabled == value) { persistConsent(); return }
         if (!value) {
             enabled = false
             consentEnd = System.currentTimeMillis()
@@ -192,7 +202,7 @@ internal object Diagnostics {
     }
 
     private fun persistConsent() {
-        val status = if (enabled) "on" else "off"
+        val status = if (!enabled) "off" else if (byHand) "on" else "auto"
         val since = cutoff
         val until = consentEnd
         writer.launch { runCatching { writeAtomic(File(root, "consent"), "$status,$since,$until") } }

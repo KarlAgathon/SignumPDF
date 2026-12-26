@@ -278,8 +278,8 @@ internal fun ScanTools160(d: Do160) {
             // 1.7.4: its own button, waiting under More; never for an identity document
             val flat = if (d.page.kind.idDocument) emptyList()
                 else listOf(Row160("flat", Icons.Outlined.Straighten, stringResource(R.string.d174_flat), on = d.page.flat, enabled = d.idle, run = d.run.getValue("flat")))
-            // only with diagnostics switched on, and never for an identity document
-            val sample = if (io.github.karlagathon.signumpdf.diagnostics.Diagnostics.enabled && Sample173.allowed(d.page))
+            // only with diagnostics switched on by hand (or in the beta), and never for an identity document
+            val sample = if (io.github.karlagathon.signumpdf.diagnostics.Diagnostics.samples && Sample173.allowed(d.page))
                 listOf(Row160("sample", Icons.Outlined.Outbox, stringResource(R.string.k173_sample), run = d.run.getValue("sample"))) else emptyList()
             ToolArea160("tools", row + flat + sample + Row160("edit", Icons.Outlined.Tonality, stringResource(R.string.d159_bar_tune), tag = "scan149_tool_edit", draw = { Icon(EditIcon149, null, tint = Gold160, modifier = Modifier.size(26.dp)) }, run = d.onOrder), quiet = d.why == null && !d.cut) { Note160(d.why, d.cut) }
         }

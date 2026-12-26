@@ -4,6 +4,7 @@ SIGNUM PDF 1.7.8 • build 170 (sixth beta, an app of its own)
 - [FIXED] Scan with SD2: the outline no longer slips from the sheet onto a dark chair or table a second after the capture.
 - [FIXED] SD2: black ink under a warm lamp stays black and does not turn brown.
 - [CHANGED] SD2: printed colours are up to 22 % deeper; signatures, highlighters and pale colours stay as they are.
+- [CHANGED] Diagnostics are on from the first start. They stay on this phone, nothing is sent; you can switch them off in Settings.
 - [FIXED] Update: the download survives a lost connection and a closed app, and goes on by itself when you come back.
 - [FIXED] Save folder: when the chosen folder was deleted, it is made again; where that is not possible the scan goes to Documents and the screen says so.
 - [CHANGED] SD2 is the second filter, right after Auto, with a blue sign that tells what it is.
