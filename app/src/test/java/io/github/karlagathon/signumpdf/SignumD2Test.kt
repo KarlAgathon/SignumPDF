@@ -37,6 +37,19 @@ class SignumD2Test {
         assertEquals(255, at(460, 550).second)
     }
 
+    /** an invented green card with light lettering, darker towards one side: it stays green and the lettering light */
+    @Test fun aCardInOneColourKeepsIt() {
+        val card = IntArray(w * h) { i ->
+            val x = i % w; val y = i / w; val k = 1f - .45f * x / w
+            if (y in 350..420 && x in 80..520 && (x / 14) % 2 == 0) rgb((205 * k).toInt(), (212 * k).toInt(), (235 * k).toInt()) else rgb((70 * k).toInt(), (140 * k).toInt(), (108 * k).toInt())
+        }
+        SignumD2.clean(card, w, h)
+        fun of(x: Int, y: Int) = card[y * w + x].let { Triple(it shr 16 and 255, it shr 8 and 255, it and 255) }
+        for (x in listOf(40, 300, 560)) { val (r, g, b) = of(x, 650); assertTrue("$x: $r $g $b", g > r + 45 && g > b + 15 && g in 100..230) }
+        assertTrue("even light", kotlin.math.abs(of(40, 650).second - of(560, 650).second) < 25)
+        val (r, g, b) = of(88, 385); assertTrue("lettering $r $g $b", minOf(r, g, b) > of(40, 650).second + 25)
+    }
+
     @Test fun aTinyPictureIsLeftAloneAndTheFilterIsForPaperOnly() {
         val tiny = IntArray(64) { rgb(1, 2, 3) }
         SignumD2.clean(tiny, 8, 8)

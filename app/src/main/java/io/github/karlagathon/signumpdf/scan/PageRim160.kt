@@ -72,6 +72,9 @@ internal object PageRim160 {
                         var light = 0; var seen = 0
                         for (e in d + 1..min(depth - 1, d + limit)) { seen++; if (at(g, w, h, side, a, e) >= cut) light++ }
                         if (light * 10 < seen * 6) { printed[a] = true; d = 0 }
+                        // 1.7.7 (owner's list, 26.12.2026): the light falls off softly towards a lifted lower edge, so paper there was "table" and the
+                        // small print was painted over in stripes. A table ends with a step; in a shadow the paper just outside is about as bright as just inside
+                        else if (upper(g, w, h, side, a, 0, d) >= upper(g, w, h, side, a, d + 1, min(depth, d + 11)) * .8f) { printed[a] = true; d = 0 }
                     }
                     if (d < limit) d else 0
                 }
@@ -98,6 +101,12 @@ internal object PageRim160 {
             if (i == 3 && top < 2) return null
             if (white >= 3 && top >= 2) return IntArray(out.size) { k -> val r = out[k]; if (r > 0) r + 1 else 0 }.also { it2 -> if (it2.count { v -> v > 0 } < 2) return null } }
         return null
+    }
+
+    /** how bright the paper between the letters is from [from] until [to] */
+    private fun upper(g: IntArray, w: Int, h: Int, side: Int, a: Int, from: Int, to: Int): Int {
+        if (to <= from) return 0
+        val p = IntArray(to - from) { at(g, w, h, side, a, from + it) }; p.sort(); return p[((p.size - 1) * .75f).toInt()]
     }
 
     private fun middle(v: IntArray, at: Int, r: Int): Int { val p = v.copyOfRange(max(0, at - r), min(v.size, at + r + 1)); p.sort(); return p[p.size / 2] }

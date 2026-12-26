@@ -7,6 +7,7 @@ import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import kotlin.math.max
 
 /** 1.6.0 (owner's video 23.12.2026): the edge of a page is cleaned without touching the print */
 class PageRim160Test {
@@ -22,6 +23,16 @@ class PageRim160Test {
     @Test fun paperInTheShadowIsPaper() {
         assertNull("nothing is painted", PageRim160.wedges(letter(), w, h)); assertArrayEquals(intArrayOf(0, 0, 0, 0), PageRim160.trim(letter(), w, h))
         assertNull(PageRim160.wedges(letter(false), w, h))
+    }
+
+    /** 1.7.7: the lower edge is lifted and lies in a deep soft shadow, small print in it */
+    @Test fun printInADeepSoftShadowStays() {
+        val g = IntArray(w * h) { i ->
+            val x = i % w; val y = i / w; val paper = 150 - (max(0, y - 730) * 60 / 170)
+            if (y in 858..884 && x in 40..600 && (y / 5) % 2 == 0 && (x / 3) % 3 != 0 || y == 890) paper / 3 else paper
+        }
+        val r = PageRim160.wedges(g, w, h)
+        assertTrue("painted: ${r?.runs?.get(3)?.count { it > 0 }}", r == null || r.runs[3].all { it == 0 })
     }
 
     @Test fun theTableBesideThePageGoesAndThePrintStays() {

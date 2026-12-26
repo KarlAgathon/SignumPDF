@@ -14,6 +14,7 @@ object SignumD2 {
         val cell = maxOf(4, maxOf(w, h) / CELLS)
         val gw = (w + cell - 1) / cell
         val gh = (h + cell - 1) / cell
+        if (colouredPage(px, w, h)) { evenLight(px, w, h, cell, gw, gh); return }
         val paper = paperLight(px, w, h, cell, gw, gh)
         val flat = ByteArray(w * h) // brightness against the paper, 200 = paper
         val x0 = IntArray(w); val x1 = IntArray(w); val tx = FloatArray(w)
@@ -87,6 +88,91 @@ object SignumD2 {
     private const val FULL = 232f   // value of the paper itself in the levelled picture (room above it for glare)
     private const val KEEP = .80f  // print darker than this is made a little stronger
     private const val WHITE = .875f // from here on it is paper
+
+    private fun saturation(p: Int): Float {
+        val r = p shr 16 and 255; val g = p shr 8 and 255; val b = p and 255
+        val top = maxOf(r, g, b)
+        return if (top == 0) 0f else (top - minOf(r, g, b)) / top.toFloat()
+    }
+
+    /**
+     * A card or cover printed in one strong colour (owner's green card, 26.12.2026) is not paper that should turn white. Most of the page
+     * is coloured, and it is either no paper colour at all or has print that is lighter than the page itself. Yellow forms stay paper.
+     */
+    internal fun colouredPage(px: IntArray, w: Int, h: Int): Boolean {
+        val step = maxOf(1, minOf(w, h) / 200)
+        val r = ArrayList<Float>(); val g = ArrayList<Float>(); val b = ArrayList<Float>()
+        var seen = 0; var strong = 0
+        for (y in h / 20 until h - h / 20 step step) for (x in w / 20 until w - w / 20 step step) {
+            val p = px[y * w + x]
+            seen++
+            if (saturation(p) < .30f || luma(p) < 24) continue
+            strong++
+            r.add((p shr 16 and 255).toFloat()); g.add((p shr 8 and 255).toFloat()); b.add((p and 255).toFloat())
+        }
+        if (seen == 0 || strong < seen * .6f) return false
+        val mr = median(r.toFloatArray()); val mg = median(g.toFloatArray()); val mb = median(b.toFloatArray())
+        val top = maxOf(mr, mg, mb).coerceAtLeast(1f)
+        val yellow = mb <= mr && mb <= mg && minOf(mr, mg) > top * .78f
+        val page = .299f * mr + .587f * mg + .114f * mb
+        var light = 0
+        for (y in h / 20 until h - h / 20 step step) for (x in w / 20 until w - w / 20 step step) {
+            val p = px[y * w + x]
+            if (luma(p) > page * 1.3f && saturation(p) < .22f) light++
+        }
+        return if (yellow) light > seen * .02f else (top - minOf(mr, mg, mb)) / top > .36f || light > seen * .02f
+    }
+
+    /** the light is made even with one factor for all three channels, so every colour stays the colour it is */
+    private fun evenLight(px: IntArray, w: Int, h: Int, cell: Int, gw: Int, gh: Int) {
+        val n = gw * gh
+        var light = FloatArray(n)
+        for (gy in 0 until gh) for (gx in 0 until gw) {
+            var sum = 0L; var k = 0
+            for (y in gy * cell until minOf(h, gy * cell + cell)) for (x in gx * cell until minOf(w, gx * cell + cell)) {
+                val p = px[y * w + x]
+                if (saturation(p) >= .22f) { sum += luma(p); k++ }
+            }
+            light[gy * gw + gx] = if (k * 3 >= cell * cell) sum.toFloat() / k else 0f
+        }
+        val page = median(light.filter { it > 0f }.toFloatArray()).coerceAtLeast(1f)
+        for (i in 0 until n) if (light[i] < page * .4f) light[i] = 0f // print and dark things are no light
+        // lettering takes its light from the colour round it
+        var guard = gw + gh
+        while (light.any { it == 0f } && guard-- > 0) {
+            val before = light.copyOf()
+            for (gy in 0 until gh) for (gx in 0 until gw) if (before[gy * gw + gx] == 0f) {
+                var sum = 0f; var k = 0
+                for (dy in -1..1) for (dx in -1..1) {
+                    val x = gx + dx; val y = gy + dy
+                    if (x in 0 until gw && y in 0 until gh && before[y * gw + x] > 0f) { sum += before[y * gw + x]; k++ }
+                }
+                if (k > 0) light[gy * gw + gx] = sum / k
+            }
+        }
+        repeat(maxOf(4, minOf(gw, gh) / 12)) { light = blur(light, gw, gh) }
+        // as bright as it goes without burning out the lightest print
+        val histogram = IntArray(256); var seen = 0
+        val step = maxOf(1, minOf(w, h) / 400)
+        for (y in 0 until h step step) for (x in 0 until w step step) {
+            val p = px[y * w + x]; val l = light[minOf(gh - 1, y / cell) * gw + minOf(gw - 1, x / cell)].coerceAtLeast(1f)
+            histogram[(maxOf(p shr 16 and 255, p shr 8 and 255, p and 255) * page / l).toInt().coerceIn(0, 255)]++; seen++
+        }
+        var acc = 0; var high = 255
+        for (v in 255 downTo 0) { acc += histogram[v]; if (acc > seen * .01f) { high = v; break } }
+        val lift = (246f / high.coerceAtLeast(1)).coerceIn(1f, 1.5f)
+        for (y in 0 until h) {
+            val fy = ((y + .5f) / cell - .5f).coerceIn(0f, (gh - 1).toFloat()); val y0 = fy.toInt(); val y1 = minOf(gh - 1, y0 + 1); val ty = fy - y0
+            for (x in 0 until w) {
+                val fx = ((x + .5f) / cell - .5f).coerceIn(0f, (gw - 1).toFloat()); val x0 = fx.toInt(); val x1 = minOf(gw - 1, x0 + 1); val tx = fx - x0
+                val l = (light[y0 * gw + x0] * (1 - tx) + light[y0 * gw + x1] * tx) * (1 - ty) + (light[y1 * gw + x0] * (1 - tx) + light[y1 * gw + x1] * tx) * ty
+                val p = px[y * w + x]
+                val r = p shr 16 and 255; val g = p shr 8 and 255; val b = p and 255
+                val k = minOf(lift * (page / l.coerceAtLeast(1f)).coerceIn(.6f, 1.8f), 255f / maxOf(1, r, g, b))
+                px[y * w + x] = (0xff shl 24) or ((r * k + .5f).toInt() shl 16) or ((g * k + .5f).toInt() shl 8) or (b * k + .5f).toInt()
+            }
+        }
+    }
 
     private fun level(v: Int, paper: Float): Int = minOf(255, (v * FULL / paper + .5f).toInt())
 
